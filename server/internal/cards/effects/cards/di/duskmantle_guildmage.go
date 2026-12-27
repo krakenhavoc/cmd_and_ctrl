@@ -83,7 +83,7 @@ var duskmantleGuildmageCondition = game.DelayedCondition("graveyard/card-into-an
 			return false
 		}
 		c, ok := g.LookupCardForEffect(ev.CardID)
-		return ok && !c.IsToken() && c.Owner != dt.Controller
+		return ok && !c.IsToken() && g.IsOpponent(dt.Controller, c.Owner)
 	})
 
 // duskmantleGuildmageBody makes the owner of the card the event named lose

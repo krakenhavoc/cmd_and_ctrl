@@ -62,7 +62,7 @@ func maeveThatCreatureAttacksAnOpponent(ev game.Event, dt *game.DelayedTrigger, 
 		return false
 	}
 	opp := effects.AttackedPlayer(g, ev)
-	return opp != uuid.Nil && opp != dt.Controller
+	return opp != uuid.Nil && g.IsOpponent(dt.Controller, opp)
 }
 
 // maeveGoadAndWatch goads the target and schedules the draw watch for

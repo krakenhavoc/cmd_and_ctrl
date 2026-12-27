@@ -47,7 +47,7 @@ func CantUntapMoreThan(label string, n int, match CardPredicate) game.UntapCap {
 // tapping it on the previous turn is exactly how the card is played.
 func CantUntapMoreThanWhileSourceUntapped(label string, n int, match CardPredicate) game.UntapCap {
 	out := CantUntapMoreThan(label, n, match)
-	out.Applies = func(_ *game.Game, source *game.Card, _ uuid.UUID) bool {
+	out.Applies = func(g *game.Game, source *game.Card, _ uuid.UUID) bool {
 		return source != nil && !source.Tapped
 	}
 	return out
@@ -67,13 +67,13 @@ func MayChooseNotToUntapSelf(label string) game.UntapOptOut {
 
 // opponentsCantUntapMoreThan is "Your opponents can't untap more than N
 // <kind> during their untap steps" — Dovin Baan's emblem (ADR 0109 §5).
-// The cap binds only an untap step whose active player is not the
-// source's controller; for an emblem the source is the emblem, so "your"
+// The cap binds only an untap step whose active player is an opponent of
+// the source's controller; for an emblem the source is the emblem, so "your"
 // is its owner (CR 114.2), who never changes.
 func OpponentsCantUntapMoreThan(label string, n int, match CardPredicate) game.UntapCap {
 	out := CantUntapMoreThan(label, n, match)
-	out.Applies = func(_ *game.Game, source *game.Card, activePlayer uuid.UUID) bool {
-		return source != nil && source.Controller != activePlayer
+	out.Applies = func(g *game.Game, source *game.Card, activePlayer uuid.UUID) bool {
+		return source != nil && g.IsOpponent(source.Controller, activePlayer)
 	}
 	return out
 }

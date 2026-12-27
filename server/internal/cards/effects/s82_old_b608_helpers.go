@@ -55,7 +55,7 @@ var oldB608GainOneLife = PayUnlessBranches("pay-unless/old-b608-gain-1-life",
 // Mountain (as the Enchantment's text now says the word, CR 612.2) was tapped
 // for mana by an opponent of its controller.
 func OldB608AnOpponentTappedAMountain(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-	if source == nil || ev.Actor == source.Controller || !B20LandTappedForMana(ev, g) {
+	if source == nil || !g.IsOpponent(source.Controller, ev.Actor) || !B20LandTappedForMana(ev, g) {
 		return false
 	}
 	land, ok := g.LookupCardForEffect(ev.Source)

@@ -162,7 +162,7 @@ func OldB137AshiokCastFromExile(g *game.Game, item *game.StackItem) error {
 	var ids []uuid.UUID
 	if g.Exile != nil {
 		for _, c := range g.Exile.Cards {
-			if c.FaceDown || c.IsLand() || c.IsToken() || c.Owner == item.Controller {
+			if c.FaceDown || c.IsLand() || c.IsToken() || !g.IsOpponent(item.Controller, c.Owner) {
 				continue
 			}
 			if p := g.PlayerByIDForEffect(c.Owner); p == nil || p.Eliminated {

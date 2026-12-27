@@ -203,6 +203,16 @@ const HEARTBEAT_INTERVAL_MS = 5_000;
 const HEARTBEAT_TIMEOUT_MS = HEARTBEAT_INTERVAL_MS * 2;
 const CLOSE_HEARTBEAT_TIMEOUT = 4002;
 
+// DIAL_TIMEOUT_MS is how long one dial may go without opening before it
+// counts as failed (#8776). A browser waits minutes on a network that
+// drops packets silently, and the ladder only moves when a socket closes.
+export const DIAL_TIMEOUT_MS = 10_000;
+
+// DIAL_GRACE_MS is how old a dial must be before "Try now", or coming
+// back to the tab, replaces it. A younger one is an ordinary dial in
+// progress, and replacing it on every press would never let it open.
+export const DIAL_GRACE_MS = 2_000;
+
 // AdminModeHandler is that handler: "reconnect" dials now, "leave"
 // stops for good, and "retry" (GET /me did not answer) waits a rung of
 // the backoff ladder and asks again, never dialling in between.
@@ -331,6 +341,13 @@ export class GameClient {
   private socket: WebSocket | null = null;
   private heartbeatTimer: ReturnType<typeof setInterval> | null = null;
   private visibilityChangeHandler: (() => void) | null = null;
+  // dialTimer fails a dial that never opens, and dialedAt is when the
+  // current one began (#8776).
+  private dialTimer: ReturnType<typeof setTimeout> | null = null;
+  private dialedAt = 0;
+  // wakeHandler is installed from connect() until the client stops for
+  // good (#8777); null while it is not installed.
+  private wakeHandler: (() => void) | null = null;
   private lastInboundAt = 0;
   // highestSeq tracks the largest `seq` seen so far, WITHIN the
   // current restore generation (#523, ADR 0044 decision 5). The
@@ -367,8 +384,9 @@ export class GameClient {
   // verdict is discarded rather than acted on.
   private reconnectGeneration = 0;
   // sessionCheckDone / sessionCheckInFlight bound the dead-session
-  // probe to ONE per failure streak: done once a probe has resolved
-  // (so a long outage doesn't keep hitting the server), and in-flight
+  // probe to one ANSWER per failure streak: done once the server has
+  // said alive or dead (#8778: "unknown" is a server still down, so the
+  // next failed dial asks again, at the ladder's pace), and in-flight
   // while its fetch is still out (so two probes never race). Both are
   // cleared alongside reconnectAttempts on the next successful open,
   // so a fresh run of failures after a healthy stretch gets a fresh
@@ -483,6 +501,7 @@ export class GameClient {
     this.resetReconnectAttempts();
     this.resetSnapshotTracking();
     this.status.set("connecting");
+    this.watchForWake();
     this.open();
   }
 
@@ -501,6 +520,7 @@ export class GameClient {
     const url = this.dialURL();
     const socket = new WebSocket(url);
     this.socket = socket;
+    this.armDialTimeout(socket);
 
     // Each listener captures `socket` in its closure and ignores events
     // from any socket other than the currently active one. Without this
@@ -516,6 +536,7 @@ export class GameClient {
     socket.addEventListener("open", () => {
       if (!isCurrent()) return;
       opened = true;
+      this.clearDialTimeout();
       this.status.set("connected");
       this.resetReconnectAttempts();
       this.startHeartbeat(socket);
@@ -555,6 +576,7 @@ export class GameClient {
 
     socket.addEventListener("close", (ev: CloseEvent) => {
       if (!isCurrent()) return;
+      this.clearDialTimeout();
       this.stopHeartbeat();
       // Deliberate teardown (disconnect()) nulls this.socket before
       // closing, so a close event that reaches this point was not
@@ -599,6 +621,74 @@ export class GameClient {
       if (!isCurrent()) return;
       this.append("error", "socket error");
     });
+  }
+
+  // armDialTimeout gives up on `socket` if it has not opened in
+  // DIAL_TIMEOUT_MS and takes the ordinary failed-dial path (#8776).
+  private armDialTimeout(socket: WebSocket): void {
+    this.clearDialTimeout();
+    this.dialedAt = Date.now();
+    this.dialTimer = setTimeout(() => {
+      this.dialTimer = null;
+      if (this.socket !== socket || socket.readyState !== WebSocket.CONNECTING) return;
+      this.append("info", "dial timed out");
+      this.abandonDial(socket);
+      this.scheduleReconnect();
+      this.checkTableClosed();
+    }, DIAL_TIMEOUT_MS);
+  }
+
+  private clearDialTimeout(): void {
+    if (this.dialTimer === null) return;
+    clearTimeout(this.dialTimer);
+    this.dialTimer = null;
+  }
+
+  // abandonDial drops a socket that has not opened. The field is nulled
+  // first, so its close event is ignored.
+  private abandonDial(socket: WebSocket): void {
+    this.clearDialTimeout();
+    this.socket = null;
+    socket.close();
+  }
+
+  // dropStaleDial abandons a dial older than DIAL_GRACE_MS that still has
+  // not opened, and reports whether no socket is left in the way.
+  private dropStaleDial(): boolean {
+    const socket = this.socket;
+    if (!socket) return true;
+    if (socket.readyState !== WebSocket.CONNECTING) return false;
+    if (Date.now() - this.dialedAt < DIAL_GRACE_MS) return false;
+    this.abandonDial(socket);
+    return true;
+  }
+
+  // watchForWake retries at once when the network comes back or the tab
+  // is shown again (#8777), instead of serving out a wait of up to
+  // RECONNECT_CAP_MS while the player looks at the banner. It acts only
+  // while the client is reconnecting: an open socket has its heartbeat.
+  private watchForWake(): void {
+    if (this.wakeHandler) return;
+    const handler = (): void => {
+      if (typeof document !== "undefined" && document.hidden) return;
+      const waiting = this.reconnectTimer !== null;
+      if (!waiting && !(this.socket && this.dropStaleDial())) return;
+      this.cancelReconnect();
+      this.status.set("reconnecting");
+      this.append("info", "back in front or online: reconnecting now");
+      this.redial();
+    };
+    this.wakeHandler = handler;
+    if (typeof document !== "undefined") document.addEventListener("visibilitychange", handler);
+    if (typeof window !== "undefined") window.addEventListener?.("online", handler);
+  }
+
+  private stopWatchingForWake(): void {
+    const handler = this.wakeHandler;
+    if (!handler) return;
+    this.wakeHandler = null;
+    if (typeof document !== "undefined") document.removeEventListener("visibilitychange", handler);
+    if (typeof window !== "undefined") window.removeEventListener?.("online", handler);
   }
 
   private startHeartbeat(socket: WebSocket): void {
@@ -690,12 +780,18 @@ export class GameClient {
       // A deliberate connect() may have raced the timer; don't stack
       // a second socket on top of it.
       if (this.socket) return;
-      if (this.adminRecheck) {
-        this.recheckAdminMode();
-        return;
-      }
-      this.open();
+      this.redial();
     }, delay);
+  }
+
+  // redial is one rung of the ladder: ask the 4001 handler first when one
+  // is pending, otherwise dial.
+  private redial(): void {
+    if (this.adminRecheck) {
+      this.recheckAdminMode();
+      return;
+    }
+    this.open();
   }
 
   // recheckAdminMode asks the 4001 handler, then acts on its verdict
@@ -747,12 +843,12 @@ export class GameClient {
     this.sessionCheckInFlight = true;
     const generation = this.reconnectGeneration;
     void checkSessionAlive().then((result) => {
-      this.sessionCheckInFlight = false;
-      this.sessionCheckDone = true;
       // Stale: a successful open or a deliberate connect()/disconnect()
       // happened while the fetch was out. Whatever it found no longer
       // describes the world this client is in.
       if (generation !== this.reconnectGeneration) return;
+      this.sessionCheckInFlight = false;
+      this.sessionCheckDone = result !== "unknown";
       if (result === "dead") {
         this.append("info", "session check: server says 401 — the session is gone");
         this.enterSessionEnded();
@@ -789,6 +885,8 @@ export class GameClient {
   // way enterSessionEnded stops it on "session_ended".
   private enterTableClosed(): void {
     this.cancelReconnect();
+    this.clearDialTimeout();
+    this.stopWatchingForWake();
     this.stopHeartbeat();
     const socket = this.socket;
     this.socket = null;
@@ -804,6 +902,8 @@ export class GameClient {
   // scheduling one more reconnect on top of this.
   private enterSessionEnded(): void {
     this.cancelReconnect();
+    this.clearDialTimeout();
+    this.stopWatchingForWake();
     this.stopHeartbeat();
     const socket = this.socket;
     this.socket = null;
@@ -857,11 +957,12 @@ export class GameClient {
   // already was, so a player leaning on the button cannot reset the
   // backoff into a tight dial loop against a server that is still down.
   //
-  // A no-op while a socket exists — one is already open or dialling,
-  // and stacking a second on top of it is the bug the isCurrent()
-  // guard in open() exists to survive.
+  // A no-op while a socket is open or freshly dialling: stacking a
+  // second on top of it is the bug the isCurrent() guard in open()
+  // exists to survive. A dial that has hung past DIAL_GRACE_MS is
+  // replaced (#8776); leaving it there made this button do nothing.
   retryNow(): void {
-    if (this.socket) return;
+    if (!this.dropStaleDial()) return;
     this.cancelReconnect();
     this.status.set("reconnecting");
     this.append("info", "manual reconnect requested");
@@ -886,6 +987,8 @@ export class GameClient {
 
   disconnect(): void {
     this.cancelReconnect();
+    this.clearDialTimeout();
+    this.stopWatchingForWake();
     this.stopHeartbeat();
     this.resetReconnectAttempts();
     const socket = this.socket;
@@ -1032,7 +1135,17 @@ export class GameClient {
   // `reason` is for a send the client made on the player's behalf
   // (#3343: an automatic pass). It never goes on the wire; it is written
   // into the log line a bug report attaches, so the report says why.
-  sendAction(type: ActionType, player?: string, params?: unknown, reason?: string): string | null {
+  //
+  // `ifSeq` is for an automatic pass (#8774): the seq of the snapshot it
+  // was decided on. The server refuses the pass if the table has moved
+  // since, so one meant for an earlier window never passes a later one.
+  sendAction(
+    type: ActionType,
+    player?: string,
+    params?: unknown,
+    reason?: string,
+    ifSeq?: number,
+  ): string | null {
     if (!this.socket || this.socket.readyState !== WebSocket.OPEN) {
       // Every card click, every priority pass, every mana tap funnels
       // through here. This branch is the one a player meets during a
@@ -1045,7 +1158,7 @@ export class GameClient {
       v: PROTOCOL_VERSION,
       kind: "action",
       id,
-      payload: { type, player, params },
+      payload: { type, player, params, if_seq: ifSeq },
     };
     const wire = JSON.stringify(frame);
     this.socket.send(wire);

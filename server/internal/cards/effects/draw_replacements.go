@@ -96,7 +96,7 @@ func (d DrawBecomes) Build() game.ReplacementEffect {
 			if d.FirstTimeEachTurn && g.ReplacementAppliedThisTurnForEffect(src, d.Label) {
 				return false
 			}
-			return d.scopeMatches(ev.DrawPlayer, src)
+			return d.scopeMatches(g, ev.DrawPlayer, src)
 		},
 		Replace: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) error {
 			if d.FirstTimeEachTurn {
@@ -116,13 +116,13 @@ func (d DrawBecomes) Build() game.ReplacementEffect {
 }
 
 // scopeMatches answers "is this a draw this card cares about?".
-func (d DrawBecomes) scopeMatches(drawer uuid.UUID, src *game.Card) bool {
+func (d DrawBecomes) scopeMatches(g *game.Game, drawer uuid.UUID, src *game.Card) bool {
 	if src == nil || src.Controller == uuid.Nil {
 		return false
 	}
 	switch d.Scope {
 	case DrawsByOpponents:
-		return drawer != src.Controller
+		return g.IsOpponent(src.Controller, drawer)
 	case DrawsByController:
 		return drawer == src.Controller
 	}

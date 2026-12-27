@@ -36,7 +36,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		CastCondition: func(g *game.Game, controller uuid.UUID, _ game.Card) bool {
 			active := effects.ActivePlayerIDOf(g)
-			return game.PhaseOf(g.Turn.Step) == game.PhaseCombat && active != uuid.Nil && active != controller
+			return game.PhaseOf(g.Turn.Step) == game.PhaseCombat && active != uuid.Nil && g.IsOpponent(controller, active)
 		},
 		CastConditionLabel: "Cast this spell only during combat on an opponent's turn.",
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

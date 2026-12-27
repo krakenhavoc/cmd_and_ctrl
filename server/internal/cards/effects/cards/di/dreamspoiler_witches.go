@@ -21,7 +21,7 @@ import (
 // No simplification.
 func init() {
 	cast := effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-		return ev.Actor == source.Controller && !effects.IsActivePlayer(g, source.Controller)
+		return ev.Actor == source.Controller && effects.GapB127IsOpponentsTurn(g, source.Controller)
 	}, "Dreamspoiler Witches — target creature gets -1/-1 until end of turn",
 		effects.BoostTargetUntilEOT("Dreamspoiler Witches — -1/-1 until end of turn", -1, -1))
 	effects.Register(effects.Spec{

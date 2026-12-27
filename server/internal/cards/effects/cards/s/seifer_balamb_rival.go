@@ -77,7 +77,7 @@ func seiferBlockedByTwoOrMore(ev game.Event, source *game.Card, _ game.Character
 // seiferAttacksAnOpponentOf reports whether the attacker is attacking a
 // player (not a planeswalker or battle) who is an opponent of `you`.
 func seiferAttacksAnOpponentOf(g *game.Game, attacker game.Card, you uuid.UUID) bool {
-	if attacker.AttackingTarget == uuid.Nil || attacker.AttackingTarget == you {
+	if attacker.AttackingTarget == uuid.Nil || !g.IsOpponent(you, attacker.AttackingTarget) {
 		return false
 	}
 	return g.PlayerByIDForEffect(attacker.AttackingTarget) != nil

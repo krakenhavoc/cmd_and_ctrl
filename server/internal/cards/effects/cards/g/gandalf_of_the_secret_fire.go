@@ -38,7 +38,7 @@ func init() {
 		})
 	inner := mark.AppliesTo
 	mark.AppliesTo = func(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
-		return ev.OldZone == game.ZoneHand && !effects.IsActivePlayer(g, source.Controller) && inner(ev, source, ch, g)
+		return ev.OldZone == game.ZoneHand && effects.GapB127IsOpponentsTurn(g, source.Controller) && inner(ev, source, ch, g)
 	}
 	effects.Register(effects.Spec{
 		OracleID:     "cbad35cd-9026-43ea-8333-94f3b34459e3",

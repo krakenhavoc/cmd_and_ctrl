@@ -35,7 +35,7 @@ func (g *Game) searchCausedByForbiddenLocked(searcher uuid.UUID) bool {
 	}
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
-		if c.Controller == uuid.Nil || c.Controller == searcher || !g.playerInGameLocked(c.Controller) {
+		if c.Controller == uuid.Nil || !g.IsOpponent(c.Controller, searcher) || !g.playerInGameLocked(c.Controller) {
 			continue
 		}
 		if key := catalogAbilityKeyOf(c); key != "" && CatalogOpponentsCantCauseSearch(key) {

@@ -88,7 +88,7 @@ func jaceArchitectPlusOne(g *game.Game, item *game.StackItem) error {
 // is a seated player other than the trigger's controller.
 var jaceArchitectOpponentCreatureAttacksCondition = game.DelayedCondition("attack/a-creature-an-opponent-controls-attacks",
 	func(ev game.Event, dt *game.DelayedTrigger, g *game.Game, _ game.EffectParams) bool {
-		if ev.Kind != game.EventAttack || ev.Actor == uuid.Nil || ev.Actor == dt.Controller {
+		if ev.Kind != game.EventAttack || ev.Actor == uuid.Nil || !g.IsOpponent(dt.Controller, ev.Actor) {
 			return false
 		}
 		p := g.PlayerByIDForEffect(ev.Actor)

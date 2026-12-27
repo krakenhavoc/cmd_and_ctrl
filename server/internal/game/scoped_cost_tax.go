@@ -89,7 +89,7 @@ func (g *Game) appendScopedCostTaxLocked(out []boundCostModifier, q CostQuery) [
 					if everyCaster {
 						return q.Controller != uuid.Nil
 					}
-					return you != uuid.Nil && q.Controller != uuid.Nil && q.Controller != you
+					return you != uuid.Nil && q.Controller != uuid.Nil && g.IsOpponent(you, q.Controller)
 				},
 				Amount: func(CostQuery) int { return n },
 			}

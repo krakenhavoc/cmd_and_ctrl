@@ -212,7 +212,7 @@ func davrielPlusOne(g *game.Game, item *game.StackItem) error {
 // on-disk key: never renamed, never reused.
 var davrielOpponentAttacksYou = game.DelayedCondition("attack/s82-gap11-k014-davriel-opponent-attacks-you",
 	func(ev game.Event, dt *game.DelayedTrigger, g *game.Game, _ game.EffectParams) bool {
-		if ev.Kind != game.EventAttack || ev.Actor == uuid.Nil || ev.Actor == dt.Controller ||
+		if ev.Kind != game.EventAttack || ev.Actor == uuid.Nil || !g.IsOpponent(dt.Controller, ev.Actor) ||
 			g.PlayerByIDForEffect(ev.Actor) == nil || ev.Target == uuid.Nil {
 			return false
 		}

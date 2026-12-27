@@ -46,7 +46,7 @@ func init() {
 			}),
 			effects.Instruction(func(ctx *effects.Context) error {
 				for _, seat := range effects.ApnapLivingSeats(ctx.Game) {
-					if seat == ctx.Controller() {
+					if !ctx.Game.IsOpponent(ctx.Controller(), seat) {
 						continue
 					}
 					if n := ctx.StepRecord(record(seat)).N() - 1; n > 0 {

@@ -220,7 +220,9 @@ async function main() {
   }
   token = login.json.token;
   const d = await api("GET", "/decks", undefined, { track: false });
-  decks = (d.json?.decks ?? []).map((x) => x.id);
+  // Commander decks only: the tables are Commander tables, and a preview
+  // deck needs cards an older card file does not have yet.
+  decks = (d.json?.decks ?? []).filter((x) => !x.format && !x.preview).map((x) => x.id);
   log({
     ev: "start",
     run: RUN,

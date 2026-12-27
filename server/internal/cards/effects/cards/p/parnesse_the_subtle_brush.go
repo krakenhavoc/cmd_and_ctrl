@@ -62,7 +62,7 @@ func s82SncParnesseYouAreTargeted(ev game.Event, source *game.Card, _ game.Chara
 		return false
 	}
 	you := source.Controller
-	if you == uuid.Nil || ev.Actor == you || g.PlayerByIDForEffect(ev.Actor) == nil {
+	if you == uuid.Nil || !g.IsOpponent(you, ev.Actor) || g.PlayerByIDForEffect(ev.Actor) == nil {
 		return false
 	}
 	if ev.CardID == uuid.Nil {

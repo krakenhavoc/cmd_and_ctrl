@@ -58,7 +58,7 @@ func S82OldB615OpponentPutYourLandInYourGraveyard(ev game.Event, source *game.Ca
 	if ev.OldZone != game.ZoneBattlefield || ev.NewZone != game.ZoneGraveyard {
 		return false
 	}
-	if ev.LeaveController == uuid.Nil || ev.LeaveController == source.Controller {
+	if ev.LeaveController == uuid.Nil || !g.IsOpponent(source.Controller, ev.LeaveController) {
 		return false
 	}
 	c, ok := g.LookupCardForEffect(ev.CardID)

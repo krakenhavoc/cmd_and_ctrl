@@ -38,11 +38,9 @@ type DrawStepPermission struct {
 	// AppliesTo reports whether this source contributes an extra draw
 	// during `activePlayer`'s draw step. Every printed card of this
 	// family so far reads "each OPPONENT's draw step", which is
-	// `activePlayer != source.Controller`: the active player already
-	// gets their own CR 504.1 draw, so a permission that also fired
-	// there would double it. (No teams in this engine, so "opponent"
-	// and "each other player" coincide — see
-	// eachOtherPlayersUntapStep's identical note.)
+	// IsOpponent(source.Controller, activePlayer): the active player
+	// already gets their own CR 504.1 draw, so a permission that also
+	// fired there would double it, and a teammate is no opponent.
 	//
 	// Nil means "never contributes" and the permission is skipped —
 	// declaring one without both funcs is a programming error.

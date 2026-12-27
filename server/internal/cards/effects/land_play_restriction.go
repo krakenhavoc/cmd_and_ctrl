@@ -43,7 +43,7 @@ func YouCantPlayLands(label string) game.LandPlayRestriction {
 }
 
 // OpponentsCantPlayLandsFrom is Tomik's "Your opponents can't play land
-// cards from graveyards": every player except the source's controller,
+// cards from graveyards": every opponent of the source's controller,
 // for a land played out of one of `zones`.
 func OpponentsCantPlayLandsFrom(label string, zones ...game.ZoneKind) game.LandPlayRestriction {
 	banned := make(map[game.ZoneKind]bool, len(zones))
@@ -53,7 +53,7 @@ func OpponentsCantPlayLandsFrom(label string, zones ...game.ZoneKind) game.LandP
 	return game.LandPlayRestriction{
 		Label: label,
 		Forbids: func(q game.LandPlayQuery) bool {
-			return q.Source.Controller != q.Player && banned[q.FromZone]
+			return q.Game.IsOpponent(q.Source.Controller, q.Player) && banned[q.FromZone]
 		},
 	}
 }
@@ -73,14 +73,14 @@ func CantPlayLandsNamed(label string, isName func(name string) bool) game.LandPl
 }
 
 // OpponentsWithMoreLandsCantPlayLands is Ward of Bones's "Each opponent
-// who controls more lands than you can't play lands": every player but
-// the source's controller, who controls more lands than that controller
+// who controls more lands than you can't play lands": every opponent of
+// the source's controller who controls more lands than that controller
 // does right now.
 func OpponentsWithMoreLandsCantPlayLands(label string) game.LandPlayRestriction {
 	return game.LandPlayRestriction{
 		Label: label,
 		Forbids: func(q game.LandPlayQuery) bool {
-			return q.Source.Controller != q.Player &&
+			return q.Game.IsOpponent(q.Source.Controller, q.Player) &&
 				controlsMoreThan(q.Game, q.Player, q.Source.Controller, QueryType("land"))
 		},
 	}
@@ -95,7 +95,7 @@ func OpponentsWithMoreCantCast(label string, q game.PermanentQuery, match CardPr
 	return game.CastRestriction{
 		Label: label,
 		Forbids: func(cq game.CastQuery) bool {
-			return cq.Source.Controller != cq.Controller &&
+			return cq.Game.IsOpponent(cq.Controller, cq.Source.Controller) &&
 				controlsMoreThan(cq.Game, cq.Controller, cq.Source.Controller, q) &&
 				MatchCastCard(cq.Game, match, cq.Controller, cq.Card)
 		},

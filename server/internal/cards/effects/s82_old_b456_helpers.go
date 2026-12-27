@@ -94,7 +94,7 @@ func S82OldB456EachOpponentSacrificesN(ctx *Context, n int, question string) err
 	var legs []game.ChooseCardsPrompt
 	spec := SacrificeSpec("a creature", Creature())
 	for _, seat := range ApnapLivingSeats(g) {
-		if seat == ctx.Controller() || !g.CanEffectCauseSacrificeForEffect(seat) {
+		if !g.IsOpponent(ctx.Controller(), seat) || !g.CanEffectCauseSacrificeForEffect(seat) {
 			continue
 		}
 		candidates := g.EffectSacrificeCandidatesForEffect(seat, spec)

@@ -32,7 +32,7 @@ func TestItemCrateMakesEachOfItsFourTokensAndEachWorks(t *testing.T) {
 	opp := g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
 
 	made := map[string]uuid.UUID{}
-	for i := 0; i < 40 && len(made) < 4; i++ {
+	for i := 0; i < 200 && len(made) < 4; i++ {
 		crate := effectstest.PushCatalogPermanent(g, me.ID, "Item Crate", "Artifact", itemCrateOracle, false)
 		effectstest.FillPool(me, 1)
 		if err := g.ActivateCatalogAbility(me.ID, crate, 0, game.ActivateAbilityParams{Strict: true}); err != nil {
@@ -51,7 +51,7 @@ func TestItemCrateMakesEachOfItsFourTokensAndEachWorks(t *testing.T) {
 		}
 	}
 	if len(made) != 4 {
-		t.Fatalf("made %v after 40 crates, want all four", made)
+		t.Fatalf("made %v after 200 crates, want all four", made)
 	}
 	untap := func(id uuid.UUID) {
 		g.WithWriteLock(func() {

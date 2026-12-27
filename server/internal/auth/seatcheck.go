@@ -80,16 +80,46 @@ func (a *seatCheckAuthenticator) Validate(ctx context.Context, credential string
 	if err != nil {
 		return Principal{}, err
 	}
+	if a.removed(p) {
+		return Principal{}, ErrSeatRemoved
+	}
+	return p, nil
+}
+
+// removed reports whether the seat or spectator session p names has been
+// taken away by its table.
+func (a *seatCheckAuthenticator) removed(p Principal) bool {
 	if p.Role == RolePlayer && p.GameID != uuid.Nil && p.PlayerID != uuid.Nil &&
 		a.seats.SeatRemoved(p.GameID, p.PlayerID) {
-		return Principal{}, ErrSeatRemoved
+		return true
 	}
 	if p.Role == RoleSpectator && p.GameID != uuid.Nil && p.SpectatorID != uuid.Nil {
 		if sc, ok := a.seats.(SpectatorChecker); ok && sc.SpectatorRemoved(p.GameID, p.SpectatorID) {
-			return Principal{}, ErrSeatRemoved
+			return true
 		}
 	}
-	return p, nil
+	return false
+}
+
+// RemovedSeatSession returns the principal behind a credential that a
+// refuses with ErrSeatRemoved and nothing else: it is genuine, unexpired
+// and unrevoked, and only its seat (or its spectator place) is gone. ok
+// is false for every other credential, a good one included, and for an
+// authenticator that WithSeatCheck did not wrap.
+//
+// It exists so that being removed from a table does not end a person's
+// sign-in (#8859). A caller must never act on the seat the principal
+// names; what is still true about it is who it belongs to.
+func RemovedSeatSession(ctx context.Context, a Authenticator, credential string) (p Principal, ok bool) {
+	sc, wrapped := a.(*seatCheckAuthenticator)
+	if !wrapped || credential == "" {
+		return Principal{}, false
+	}
+	p, err := sc.inner.Validate(ctx, credential)
+	if err != nil || !sc.removed(p) {
+		return Principal{}, false
+	}
+	return p, true
 }
 
 func (a *seatCheckAuthenticator) Revoke(ctx context.Context, credential string) error {

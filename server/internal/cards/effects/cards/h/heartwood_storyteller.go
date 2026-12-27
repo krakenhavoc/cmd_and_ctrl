@@ -76,7 +76,7 @@ func init() {
 func b38EachOpponentOfMayDraw(g *game.Game, item *game.StackItem, caster uuid.UUID) error {
 	ctx := effects.NewContext(g, item)
 	for _, p := range g.Seats {
-		if p == nil || p.Eliminated || p.ID == caster {
+		if p == nil || p.Eliminated || !g.IsOpponent(caster, p.ID) {
 			continue
 		}
 		who := p.ID

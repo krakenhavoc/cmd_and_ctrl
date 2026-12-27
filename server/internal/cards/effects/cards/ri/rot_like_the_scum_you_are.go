@@ -47,7 +47,7 @@ var rotLikeTheScumCounters = effects.CardTail("tail/rot-like-the-scum-you-are-co
 	}
 	n := 0
 	for _, c := range ctx.Game.BattlefieldCardsForEffect() {
-		if c.IsLand() && c.Controller != ctx.Controller() {
+		if c.IsLand() && ctx.Game.IsOpponent(ctx.Controller(), c.Controller) {
 			n++
 		}
 	}

@@ -102,7 +102,7 @@ func (g *Game) stampAsCastOpponentsLocked(card Card, item *StackItem) {
 		item.CastValues = map[string]int{}
 	}
 	for _, p := range g.Seats {
-		if p == nil || p.ID == item.Controller {
+		if p == nil || !g.IsOpponent(item.Controller, p.ID) {
 			continue
 		}
 		for _, min := range mins {

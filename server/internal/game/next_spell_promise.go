@@ -395,14 +395,14 @@ func (g *Game) affinityCountLocked(player uuid.UUID, cardType string) int {
 }
 
 // undauntedCountLocked is the number of opponents `player` has, for
-// undaunted (CR 702.125a): every other seat still in the game
+// undaunted (CR 702.125a): each one still in the game
 // (CR 702.125b).
 //
 // Caller must hold g.mu (read or write).
 func (g *Game) undauntedCountLocked(player uuid.UUID) int {
 	n := 0
 	for _, p := range g.Seats {
-		if p != nil && !p.Eliminated && p.ID != player {
+		if p != nil && !p.Eliminated && g.IsOpponent(player, p.ID) {
 			n++
 		}
 	}

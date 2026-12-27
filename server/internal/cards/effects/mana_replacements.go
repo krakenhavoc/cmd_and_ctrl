@@ -84,7 +84,7 @@ const (
 func (m ManaProducedBecomes) Build() game.ReplacementEffect {
 	return game.ReplacementEffect{
 		Watches: []game.EventKind{game.EventManaAdded},
-		AppliesTo: func(ev *game.ReplacementEvent, _ *game.Game, src *game.Card) bool {
+		AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
 			if ev.Kind != game.RepEventProduceMana || len(ev.ManaColors) == 0 {
 				// Already replaced away, or never a production of
 				// anything: "one or more mana" is the printed
@@ -99,7 +99,7 @@ func (m ManaProducedBecomes) Build() game.ReplacementEffect {
 				// and Wild Growth's extra {G} are not doubled.
 				return false
 			}
-			return m.scopeMatches(ev.ManaPlayer, src)
+			return m.scopeMatches(g, ev.ManaPlayer, src)
 		},
 		Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 			ev.MultiplyMana(m.Times)
@@ -118,18 +118,16 @@ func (m ManaProducedBecomes) Build() game.ReplacementEffect {
 
 // scopeMatches answers "is this a production this card cares about?".
 //
-// Anyone-else rather than a seat-by-seat opponent check, the posture
-// MillBecomes and OpponentsSpell take: the game has no teams, so every
-// other player at a Commander table is an opponent, and a source with
+// "Opponents" is CR 102.3's: a teammate's tap is not one. A source with
 // no controller (a fixture, a token mid-construction) matches nobody
 // rather than everybody.
-func (m ManaProducedBecomes) scopeMatches(tapper uuid.UUID, src *game.Card) bool {
+func (m ManaProducedBecomes) scopeMatches(g *game.Game, tapper uuid.UUID, src *game.Card) bool {
 	if src == nil || src.Controller == uuid.Nil {
 		return false
 	}
 	switch m.Scope {
 	case ManaTapsByOpponents:
-		return tapper != src.Controller
+		return g.IsOpponent(src.Controller, tapper)
 	case ManaTapsByController:
 		return tapper == src.Controller
 	}

@@ -19,7 +19,7 @@ func (s *TargetSpec) moreLandsThanChooserAdmits(g *Game, src TargetSource, p *Pl
 		return true
 	}
 	who := triggerChooserOf(src)
-	if who == uuid.Nil || p == nil || p.ID == who || p.Eliminated {
+	if who == uuid.Nil || p == nil || !g.IsOpponent(who, p.ID) || p.Eliminated {
 		return false
 	}
 	return g.landsControlledByLocked(p.ID) > g.landsControlledByLocked(who)

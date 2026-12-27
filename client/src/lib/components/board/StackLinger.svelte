@@ -279,6 +279,7 @@
       seats: v.seats,
       battlefield: v.battlefield,
       exile: v.exile,
+      planes: v.planechase?.face_up,
       viewerID,
       priorityHolder: null,
       splitSecondActive: false,

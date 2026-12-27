@@ -8,12 +8,12 @@ import (
 
 // s82GapB24OpponentDrawsExceptTheFirst is the AppliesTo shared by Notion
 // Thief and Hullbreacher: "if an opponent would draw a card except the first
-// one they draw in each of their draw steps". The drawer is a player still in
-// the game other than the source's controller, and the draw is not the first
+// one they draw in each of their draw steps". The drawer is an opponent of
+// the source's controller still in the game, and the draw is not the first
 // one of their own draw step (a draw expanded by another replacement keeps its
 // first card exempt).
 func S82GapB24OpponentDrawsExceptTheFirst(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
-	if ev.Kind != game.RepEventDraw || ev.DrawPlayer == src.Controller {
+	if ev.Kind != game.RepEventDraw || !g.IsOpponent(src.Controller, ev.DrawPlayer) {
 		return false
 	}
 	if g.PlayerByIDForEffect(ev.DrawPlayer) == nil {

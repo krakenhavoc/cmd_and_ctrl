@@ -47,12 +47,13 @@ test.describe("#5082 a closed table says so", () => {
       adminToken,
       `Closed Join ${Date.now()}`,
     );
-    await archive(request, adminToken, game.id);
 
+    // Closed while the page is open: the join is refused, and says why.
     await page.goto(
       `/#/games/${game.id}/join?t=${encodeURIComponent(game.invite_token!)}`,
     );
     await page.getByPlaceholder("your name").fill("Late Player");
+    await archive(request, adminToken, game.id);
     await page.getByRole("button", { name: "join" }).click();
     await expect(page.getByRole("alert")).toContainText(L.gameClosed);
     await expect(page).toHaveURL(/\/join\?t=/);
@@ -60,10 +61,13 @@ test.describe("#5082 a closed table says so", () => {
     await page.goto(
       `/#/games/${game.id}/join?t=${encodeURIComponent(game.spectator_invite!)}&spectator=1`,
     );
-    await page.getByPlaceholder("your name (chat label)").fill("Late Watcher");
-    await page.getByRole("button", { name: "watch" }).click();
+    // Already closed when the page opens (#8861): it says so at once and
+    // offers no way in that would be refused.
     await expect(page.getByRole("alert")).toContainText(L.gameClosed);
-    await expect(page).toHaveURL(/\/join\?t=/);
+    await expect(page.getByPlaceholder("your name (chat label)")).toHaveCount(
+      0,
+    );
+    await expect(page.getByRole("button", { name: "watch" })).toHaveCount(0);
   });
 
   test("a seat at a table that is closed under it stops and says so", async ({

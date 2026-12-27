@@ -47,7 +47,7 @@ func init() {
 					ev := item.Trigger.Event
 					carry := []uuid.UUID{ev.CardID, uuid.Nil}
 					for _, p := range g.Seats {
-						if p != nil && !p.Eliminated && p.ID != ev.Actor {
+						if p != nil && !p.Eliminated && g.IsOpponent(ev.Actor, p.ID) {
 							carry = append(carry, p.ID)
 						}
 					}

@@ -353,7 +353,7 @@ func (g *Game) fromSourceMeetsLocked(e ScopedEffect, m Mod, ev *ReplacementEvent
 		// 609.7b), last-known once it has left the battlefield (CR
 		// 608.2h).
 		v, ok := g.damageSourceViewLocked(ev)
-		if !ok || (len(m.Queries) > 0 && !queriesMatchView(m.Queries, v)) || !sourceFilterMatches(e, m.SourceFilter[0], v) {
+		if !ok || (len(m.Queries) > 0 && !queriesMatchView(m.Queries, v)) || !sourceFilterMatches(g, e, m.SourceFilter[0], v) {
 			return false
 		}
 		if m.SourceFilter[0].CausedByTargeting && !g.resolvingTargetsLocked(ev.DamageTarget) {

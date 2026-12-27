@@ -51,7 +51,7 @@ func containsID(list []uuid.UUID, id uuid.UUID) bool {
 func F219OtherOpponents(g *game.Game, you, target uuid.UUID) []uuid.UUID {
 	var out []uuid.UUID
 	for _, seat := range ApnapLivingSeats(g) {
-		if seat != you && seat != target {
+		if g.IsOpponent(you, seat) && seat != target {
 			out = append(out, seat)
 		}
 	}

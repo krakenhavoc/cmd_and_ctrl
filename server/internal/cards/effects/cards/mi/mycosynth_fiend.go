@@ -24,7 +24,7 @@ func init() {
 			effects.PumpSelfCreatureOrAttachedPer(1, 1, func(g *game.Game, source *game.Card) int {
 				n := 0
 				for _, p := range g.Seats {
-					if p == nil || p.Eliminated || p.ID == source.Controller {
+					if p == nil || p.Eliminated || !g.IsOpponent(source.Controller, p.ID) {
 						continue
 					}
 					n += p.Poison

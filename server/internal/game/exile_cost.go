@@ -697,7 +697,7 @@ func (g *Game) exileCostOwnerOKLocked(playerID, sourceID uuid.UUID, cost *ExileC
 		src := PermissionCardRef(g.sourceObjectRefLocked(sourceID))
 		return src.ID != uuid.Nil && c.ExiledWith == src && c.Owner != uuid.Nil && g.playerByIDLocked(c.Owner) != nil
 	}
-	return c.Owner != uuid.Nil && c.Owner != playerID && g.playerByIDLocked(c.Owner) != nil
+	return c.Owner != uuid.Nil && g.IsOpponent(playerID, c.Owner) && g.playerByIDLocked(c.Owner) != nil
 }
 
 // ExileCostOptionsForEffect lists the cards in `playerID`'s hand or

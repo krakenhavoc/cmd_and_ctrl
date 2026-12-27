@@ -362,7 +362,7 @@ func (g *Game) redirectDamageAppliesLocked(e ScopedEffect, m Mod, ev *Replacemen
 		// 609.7b) — "unblocked" is CR 509.1h's status then — as #2026's
 		// filtered shield does.
 		v, ok := g.damageSourceViewLocked(ev)
-		if !ok || (len(m.Queries) > 0 && !queriesMatchView(m.Queries, v)) || !sourceFilterMatches(e, m.SourceFilter[0], v) {
+		if !ok || (len(m.Queries) > 0 && !queriesMatchView(m.Queries, v)) || !sourceFilterMatches(g, e, m.SourceFilter[0], v) {
 			return false
 		}
 	} else if len(m.Queries) > 0 && !queriesMatchCharacteristic(m.Queries, ev.SourceLKI) {

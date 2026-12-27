@@ -114,7 +114,7 @@ var kaitoDrawPerOpponentWhoLostLife = effects.CardTail("kaito-bane-of-nightmares
 	func(ctx *effects.Context, _ game.TailOutcome) error {
 		n := 0
 		for _, seat := range ctx.Game.Seats {
-			if seat != nil && seat.ID != ctx.Controller() && ctx.Game.TurnTallyFor(seat.ID).LifeLost > 0 {
+			if seat != nil && ctx.Game.IsOpponent(ctx.Controller(), seat.ID) && ctx.Game.TurnTallyFor(seat.ID).LifeLost > 0 {
 				n++
 			}
 		}

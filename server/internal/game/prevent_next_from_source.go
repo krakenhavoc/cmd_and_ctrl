@@ -405,7 +405,7 @@ func (g *Game) nextFromSourceAppliesLocked(e ScopedEffect, m Mod, ev *Replacemen
 	// the same way (CR 615.9).
 	if len(m.SourceFilter) == 1 {
 		v, ok := g.damageSourceViewLocked(ev)
-		if !ok || !sourceFilterMatches(e, m.SourceFilter[0], v) {
+		if !ok || !sourceFilterMatches(g, e, m.SourceFilter[0], v) {
 			return false
 		}
 	}

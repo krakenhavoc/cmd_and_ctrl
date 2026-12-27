@@ -11,7 +11,7 @@ import (
 // source to a player who is not the source's controller. Damage to a
 // planeswalker or a battle is not damage to an opponent.
 func ThisDealtCombatDamageToAnOpponent(ev game.Event, source *game.Card, c game.Characteristic, g *game.Game) bool {
-	return ThisDealtCombatDamageToAPlayer(ev, source, c, g) && ev.Target != source.Controller
+	return ThisDealtCombatDamageToAPlayer(ev, source, c, g) && g.IsOpponent(source.Controller, ev.Target)
 }
 
 // arcbondCondition and arcbondBody are Arcbond's delayed trigger, "Whenever that creature is

@@ -24,7 +24,7 @@ func init() {
 			return false
 		}
 		for _, p := range effects.LivePlayers(g) {
-			if p.ID != source.Controller && p.Life <= 10 {
+			if g.IsOpponent(source.Controller, p.ID) && p.Life <= 10 {
 				return true
 			}
 		}

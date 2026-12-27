@@ -450,6 +450,34 @@ describe("while the table waits for a prompt", () => {
   });
 });
 
+describe("once you are out of the game", () => {
+  it("disables hold, skip to my turn and bluff (#8853)", () => {
+    const disabled = (eliminated: boolean) => {
+      const seats = [{ ...seat(ME, "Me", 0), eliminated }, seat(OPP, "Opp", 1)];
+      const { q } = mountDock({ view: gameView({ seats }), viewerID: ME });
+      const got = [".action.hold", ".skip-to-my-turn", ".bluff-main"].map(
+        (sel) => q<HTMLButtonElement>(sel)?.disabled,
+      );
+      cleanup();
+      return got;
+    };
+    expect(disabled(false)).toEqual([false, false, false]);
+    expect(disabled(true)).toEqual([true, true, true]);
+  });
+
+  it("does not show skip to my turn as on, though it was", () => {
+    const pressed = (eliminated: boolean) => {
+      const seats = [{ ...seat(ME, "Me", 0), eliminated }, seat(OPP, "Opp", 1)];
+      const { q } = mountDock({ view: gameView({ seats }), viewerID: ME, autopassEnabled: true });
+      const got = q(".skip-to-my-turn")?.getAttribute("aria-pressed");
+      cleanup();
+      return got;
+    };
+    expect(pressed(false)).toBe("true");
+    expect(pressed(true)).toBe("false");
+  });
+});
+
 describe("the dock's one Undo", () => {
   it("sits last in the toggles row with the count left, and undoes", () => {
     let undone = 0;

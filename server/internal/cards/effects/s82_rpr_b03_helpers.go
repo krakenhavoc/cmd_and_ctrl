@@ -24,7 +24,7 @@ func RprB03AbilitiesFromOpponentsCantTargetThis(label string) game.TargetingRest
 		Label: label,
 		Zones: []game.ZoneKind{game.ZoneBattlefield},
 		Forbids: func(q game.TargetingQuery) bool {
-			if q.Card.InstanceID != q.Source.InstanceID || q.Controller == q.Card.Controller {
+			if q.Card.InstanceID != q.Source.InstanceID || !q.Game.IsOpponent(q.Card.Controller, q.Controller) {
 				return false
 			}
 			return q.Controller != uuid.Nil && !q.By.IsSpell()

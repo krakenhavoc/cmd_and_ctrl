@@ -119,7 +119,7 @@ func B18OpponentDiscarded(ev game.Event, source *game.Card, g *game.Game) bool {
 
 // b18OpponentsCreatureDied is "whenever a creature an opponent
 // controls dies" (Sangromancer): the dead creature was controlled, as
-// it last existed, by someone other than the source's controller
+// it last existed, by an opponent of the source's controller
 // (leftUnderControlOf, #1682).
 func B18OpponentsCreatureDied(ev game.Event, source *game.Card, g *game.Game) bool {
 	dead, ok := DiedCreature(ev, g)

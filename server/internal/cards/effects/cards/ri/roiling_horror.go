@@ -41,7 +41,7 @@ func init() {
 				}
 				first := true
 				for _, p := range g.Seats {
-					if p == nil || p.ID == source.Controller || p.Eliminated {
+					if p == nil || !g.IsOpponent(source.Controller, p.ID) || p.Eliminated {
 						continue
 					}
 					if first || p.Life > most {

@@ -82,7 +82,7 @@ func B10NoncreatureSpellCastByYou(ev game.Event, source *game.Card, _ game.Chara
 // IsCommander flag is the deck importer's — the same field Bastion
 // Protector reads.
 func B10CommanderYouControlDealtCombatDamageToOpponent(ev game.Event, source *game.Card, g *game.Game) bool {
-	if !CombatDamageToPlayerBy(ev, source.Controller, g) || ev.Target == source.Controller {
+	if !CombatDamageToPlayerBy(ev, source.Controller, g) || !g.IsOpponent(source.Controller, ev.Target) {
 		return false
 	}
 	src, ok := g.LookupCardForEffect(ev.Source)

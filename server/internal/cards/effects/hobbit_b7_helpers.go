@@ -30,7 +30,7 @@ func HobB7GreatestArtifactsAnOpponentControls() func(q game.CostQuery) int {
 		perPlayer := map[uuid.UUID]int{}
 		greatest := 0
 		for _, c := range q.Game.Battlefield.Cards {
-			if c.Controller == q.Controller || !c.IsArtifact() {
+			if !q.Game.IsOpponent(q.Controller, c.Controller) || !c.IsArtifact() {
 				continue
 			}
 			perPlayer[c.Controller]++

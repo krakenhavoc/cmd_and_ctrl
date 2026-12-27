@@ -115,9 +115,7 @@ func (g *Game) HandRevealedLocked(player uuid.UUID) []string {
 			case HandRevealEachPlayer:
 				add(EffectiveOf(c).Name)
 			case HandRevealOpponents:
-				// Every other player is an opponent (the engine has
-				// no teams).
-				if c.Controller != player {
+				if g.IsOpponent(c.Controller, player) {
 					add(EffectiveOf(c).Name)
 				}
 			case HandRevealYou:
@@ -139,7 +137,7 @@ func (g *Game) HandRevealedLocked(player uuid.UUID) []string {
 			case HandRevealEachPlayer:
 				add(e.Name)
 			case HandRevealOpponents:
-				if e.Controller != player {
+				if g.IsOpponent(e.Controller, player) {
 					add(e.Name)
 				}
 			case HandRevealYou:

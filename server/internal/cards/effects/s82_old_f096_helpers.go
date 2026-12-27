@@ -58,7 +58,7 @@ func OldF096EberhartCostModifiers() []game.CostModifier {
 			}),
 		CostsMore(1, "Spells cast from among cards your opponents drew this turn cost {1} more to cast.",
 			func(q game.CostQuery) bool {
-				return q.Controller != q.Source.Controller && OldF096CardDrawnThisTurnBy(q.Game, q.Controller, q.Card.InstanceID)
+				return q.Game.IsOpponent(q.Source.Controller, q.Controller) && OldF096CardDrawnThisTurnBy(q.Game, q.Controller, q.Card.InstanceID)
 			}),
 	}
 }

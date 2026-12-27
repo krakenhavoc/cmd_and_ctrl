@@ -52,6 +52,23 @@ func UntapDuringEachOtherPlayersUntapStep(label string, match func(game.Card) bo
 	}
 }
 
+// UntapDuringEachOpponentsUntapStep is
+// UntapDuringEachOtherPlayersUntapStep for the cards that print "during each
+// OPPONENT's untap step" (Teferi, Who Slows the Sunset's emblem; I Know All,
+// I See All): not a teammate's (CR 102.3).
+func UntapDuringEachOpponentsUntapStep(label string, match func(game.Card) bool) game.UntapStepPermission {
+	p := UntapDuringEachOtherPlayersUntapStep(label, match)
+	p.AppliesTo = duringAnOpponentsStep
+	return p
+}
+
+// duringAnOpponentsStep is the AppliesTo of an untap- or draw-step permission
+// that says "each opponent's": the step belongs to an opponent of the
+// source's controller.
+func duringAnOpponentsStep(g *game.Game, source *game.Card, activePlayer uuid.UUID) bool {
+	return activePlayer != uuid.Nil && g.IsOpponent(source.Controller, activePlayer)
+}
+
 // untapSelfDuringEachOtherPlayersUntapStep is the same clause aimed
 // at the source alone — Bender's Waterskin's "untap this artifact
 // during each other player's untap step", which is how a mana rock

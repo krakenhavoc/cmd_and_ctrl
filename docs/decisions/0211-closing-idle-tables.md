@@ -277,3 +277,9 @@ Both shipped in one PR. What the build settled that the plan left open:
 - **The runbook entry** is `docs/environments.md` › Capacity › "Idle tables close on their own". §8's hand-archiving entry was never added, the sweep having shipped first.
 - **Nothing new about a person is stored.** The reason and the last activity are a table's; the warned flag and the play-out are in memory. ADR 0149's inventory is unchanged.
 - **Still to build:** nothing in this ADR. §10's follow-ups stand.
+
+## Amendment (2026-12-27, #8900): one play-out at a time
+
+A fast-paced table has no pause between decisions, so it takes all the CPU it is given. With a cap's worth of bot-only tables (17) the sweep sped all of them up on the same tick, and a move at a table of people went from about 12 ms to about 400 ms. At most `MaxPlayOuts` (1) games now play out fast at once. The others keep their table's pace and take a turn on a later sweep, once the game before them has ended or closed.
+
+Owner decision 2 stands: such a game still plays out before the one-hour close. What changes is that a game waiting its turn may reach that close first, and one that stalls while playing out holds the turn until its own close.

@@ -42,7 +42,7 @@ func OldB035OpponentLandsThatCouldProduceColorless(q game.CostQuery) int {
 	}
 	n := 0
 	for _, c := range q.Game.Battlefield.Cards {
-		if c.Controller == q.Controller || !c.IsLand() {
+		if !q.Game.IsOpponent(q.Controller, c.Controller) || !c.IsLand() {
 			continue
 		}
 		if OldB035CouldProduceColorless(q.Game, c) {

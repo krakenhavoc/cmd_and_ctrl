@@ -93,6 +93,34 @@ func TestConcedeForAwayIsAConcessionNotARemoval(t *testing.T) {
 	}
 }
 
+// #8843: a bot never ends a vote, so one its seat's player called is
+// closed at the hand-over, and only that one.
+func TestHandingASeatToABotEndsTheVoteItCalled(t *testing.T) {
+	p := newDepartureProbe(t)
+	other := p.g.Seats[0]
+	if other.ID == p.b.ID {
+		other = p.g.Seats[1]
+	}
+	if _, err := p.g.StartVote(p.b.ID, "Draw?", []string{"yes", "no"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := p.g.NoteAwaySeat(uuid.Nil, other.ID, AwayStandIn, 3); err != nil {
+		t.Fatal(err)
+	}
+	if p.g.Vote == nil {
+		t.Fatal("another seat's hand-over ended the vote")
+	}
+	if err := p.g.NoteAwaySeat(uuid.Nil, p.b.ID, AwayStandIn, 3); err != nil {
+		t.Fatal(err)
+	}
+	if p.g.Vote != nil {
+		t.Error("the vote is still open and nobody can end it")
+	}
+	if _, err := p.g.StartVote(other.ID, "Again?", []string{"yes", "no"}); err != nil {
+		t.Errorf("a new vote: %v", err)
+	}
+}
+
 func TestNoteAwaySeatLogsWithoutChangingTheGame(t *testing.T) {
 	p := newDepartureProbe(t)
 	before := len(p.g.Events)

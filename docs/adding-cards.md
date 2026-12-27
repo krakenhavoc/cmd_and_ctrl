@@ -505,6 +505,10 @@ rewrite any old name it brought.
    102.3, #8732), and a coverage test holds each file to the printed
    wording. In a hand-written check, ask `g.IsOpponent(you, c.Controller)`
    for an opponent, never `c.Controller != you`.
+   The same goes for a seat, an event's player, an owner or "an
+   opponent's turn" (#8805). For "each other player" and "another player",
+   which keep the teammate, use `ctx.OtherPlayers()`, `OtherPlayers` and
+   `AnotherPlayer()`.
    Predicates compose with `And` / `Or` / `Not`; add missing ones to
    `targets.go`, not to the card file. Multi-target clauses set the
    count on the same spec — `TargetCreature("two target nonartifact

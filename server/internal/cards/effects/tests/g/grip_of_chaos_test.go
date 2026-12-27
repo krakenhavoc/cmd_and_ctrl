@@ -255,9 +255,9 @@ func TestGripOfChaosReselectsAnActivatedAbility(t *testing.T) {
 // included in the legal set (an enchantment).
 func TestGripOfChaosReselectsAPlacedTrigger(t *testing.T) {
 	seen := map[uuid.UUID]bool{}
-	for key := byte(0); key < 48 && len(seen) < 3; key++ {
+	for key := 0; key < effectstest.D5681Keys && len(seen) < 3; key++ {
 		g := effectstest.NewCatalogGame(t)
-		g.SetRNGKeyForTest(effectstest.RandomModesKey(key))
+		g.SetRNGKeyForTest(effectstest.D5681SearchKey(key))
 		me, opp := g.Seats[0], g.Seats[1]
 		grip := effectstest.PushCatalogPermanent(g, me.ID, "Grip of Chaos", "Enchantment", gripOfChaosOracle, false)
 		mountain := effectstest.PushTypedCard(g, opp.ID, "Mountain", "Basic Land — Mountain", "")
@@ -285,7 +285,7 @@ func TestGripOfChaosReselectsAPlacedTrigger(t *testing.T) {
 		seen[got[0].ID] = true
 	}
 	if len(seen) < 3 {
-		t.Errorf("48 draws reached %d of the 3 legal permanents", len(seen))
+		t.Errorf("%d draws reached %d of the 3 legal permanents", effectstest.D5681Keys, len(seen))
 	}
 }
 

@@ -29,7 +29,7 @@ func init() {
 				effects.WhenThisEnters("Landscaper Colos — put target card from an opponent's graveyard on the bottom of their library",
 					effects.SocB37PutTargetGraveyardCardOnBottom),
 				effects.TargetCardInGraveyard("target card from an opponent's graveyard",
-					func(_ *game.Game, caster uuid.UUID, c game.Card) bool { return c.Owner != caster })),
+					func(g *game.Game, caster uuid.UUID, c game.Card) bool { return g.IsOpponent(caster, c.Owner) })),
 		},
 		Activated: []effects.ActivatedAbility{effects.BasicLandcycling("{1}{W}")},
 	})

@@ -110,19 +110,21 @@
           enabled={model.priority.viewerHolds}
           onActivate={controls.activate}
         />
-        <button
-          type="button"
-          class="act counter-btn"
-          disabled={!model.priority.viewerHolds}
-          aria-label={`Counter ${top.name}`}
-          onclick={(e) => {
-            e.stopPropagation();
-            controls.counter(top);
-          }}
-          title={counterTitle()}
-        >
-          Counter
-        </button>
+        {#if controls.counter}
+          <button
+            type="button"
+            class="act counter-btn"
+            disabled={!model.priority.viewerHolds}
+            aria-label={`Counter ${top.name}`}
+            onclick={(e) => {
+              e.stopPropagation();
+              controls.counter?.(top);
+            }}
+            title={counterTitle()}
+          >
+            Counter
+          </button>
+        {/if}
       </div>
     </div>
   {/if}
@@ -192,19 +194,21 @@
               enabled={model.priority.viewerHolds}
               onActivate={controls.activate}
             />
-            <button
-              type="button"
-              class="act counter-btn"
-              disabled={!model.priority.viewerHolds}
-              aria-label={`Counter ${item.name}`}
-              onclick={(e) => {
-                e.stopPropagation();
-                controls.counter(item);
-              }}
-              title={counterTitle()}
-            >
-              Counter
-            </button>
+            {#if controls.counter}
+              <button
+                type="button"
+                class="act counter-btn"
+                disabled={!model.priority.viewerHolds}
+                aria-label={`Counter ${item.name}`}
+                onclick={(e) => {
+                  e.stopPropagation();
+                  controls.counter?.(item);
+                }}
+                title={counterTitle()}
+              >
+                Counter
+              </button>
+            {/if}
           </li>
         {/each}
       </ol>

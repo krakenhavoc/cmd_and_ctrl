@@ -67,7 +67,7 @@ func (g *Game) DefinedXValuesLocked(player uuid.UUID, dx *DefinedX) []int {
 	}
 	var out []int
 	for _, p := range g.Seats {
-		if p == nil || p.ID == player || p.Eliminated {
+		if p == nil || !g.IsOpponent(player, p.ID) || p.Eliminated {
 			continue
 		}
 		n := 0
@@ -217,6 +217,11 @@ func (g *Game) MayActivateForEffect(player uuid.UUID, source Card, zone ZoneKind
 	if g.reachesOpponentsArtifactLocked(player, source, zone) &&
 		MayActivate(player, asThoughControlled(source, player), zone, ab, origin) {
 		return true
+	}
+	// "Only your opponents may activate this ability": not a teammate (CR
+	// 102.3), which MayActivate, holding no game, can't tell.
+	if ab.OpponentsOnly && (zone == ZoneBattlefield || zone == ZoneStack) && g.AreTeammates(source.Controller, player) {
+		return false
 	}
 	return MayActivate(player, source, zone, ab, origin)
 }

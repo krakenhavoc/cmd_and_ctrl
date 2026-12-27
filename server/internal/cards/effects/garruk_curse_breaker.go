@@ -86,7 +86,7 @@ func garrukCurseBreakerMinusFour(g *game.Game, item *game.StackItem) error {
 // other than the trigger's controller.
 var garrukCurseBreakerAttacksOpponentCondition = game.DelayedCondition("attack/attacks-an-opponent-of-the-controller",
 	func(ev game.Event, dt *game.DelayedTrigger, g *game.Game, _ game.EffectParams) bool {
-		if ev.Kind != game.EventAttack || ev.Target == uuid.Nil || ev.Target == dt.Controller {
+		if ev.Kind != game.EventAttack || ev.Target == uuid.Nil || !g.IsOpponent(dt.Controller, ev.Target) {
 			return false
 		}
 		return g.PlayerByIDForEffect(ev.Target) != nil

@@ -40,7 +40,7 @@ func opposingDrawPunishers(g *game.Game, seat uuid.UUID) map[uuid.UUID]int {
 	var out map[uuid.UUID]int
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
-		if c.Controller == seat || !firesOnOpponentDraw(c) {
+		if !g.IsOpponent(seat, c.Controller) || !firesOnOpponentDraw(c) {
 			continue
 		}
 		if out == nil {

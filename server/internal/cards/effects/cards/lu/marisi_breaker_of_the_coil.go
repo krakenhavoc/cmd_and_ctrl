@@ -32,7 +32,7 @@ func init() {
 		CastRestrictions: []game.CastRestriction{{
 			Label: "Marisi — your opponents can't cast spells during combat.",
 			Forbids: func(q game.CastQuery) bool {
-				return q.Source.Controller != q.Controller && effects.InCombatStep(q.Game.Turn.Step)
+				return q.Game.IsOpponent(q.Controller, q.Source.Controller) && effects.InCombatStep(q.Game.Turn.Step)
 			},
 		}},
 		Triggered: []game.TriggeredAbility{

@@ -125,6 +125,20 @@ describe("the draft socket", () => {
     expect(id).toBeTruthy();
   });
 
+  it("sends what is chosen for a pick, and that nothing is (#8792)", () => {
+    const { sock } = open();
+    last().frame("draft", view(1));
+    sock.select(1, 5, ["c41"]);
+    sock.select(1, 5, []);
+    const sent = last()
+      .frames()
+      .filter((f) => f.kind === "draft_select");
+    expect(sent.map((f) => f.payload)).toEqual([
+      { round: 1, pick: 5, cards: ["c41"] },
+      { round: 1, pick: 5, cards: [] },
+    ]);
+  });
+
   it("sends the face-up cards a pick uses (CR 905.2c, #6102)", () => {
     const { sock } = open();
     last().frame("draft", view(1));

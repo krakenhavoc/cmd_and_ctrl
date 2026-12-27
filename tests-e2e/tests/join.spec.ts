@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { adminLogin, createGame } from "./lobby-api";
 
 test.describe("invite → join", () => {
-  test("invalid invite token shows an error on submit", async ({
+  test("invalid invite token says so and offers no join", async ({
     page,
     request,
   }) => {
@@ -21,9 +21,12 @@ test.describe("invite → join", () => {
     await expect(
       page.getByRole("heading", { name: "join game" }),
     ).toBeVisible();
-    await page.getByPlaceholder("your name").fill("Rejected Player");
-    await page.getByRole("button", { name: "join" }).click();
-    await expect(page.getByRole("alert")).toBeVisible();
+    // #8861: the page asked the server about the link and says so, rather
+    // than taking a name for a join that would be refused.
+    await expect(page.getByRole("alert")).toContainText(
+      "This link doesn't work.",
+    );
+    await expect(page.getByPlaceholder("your name")).toHaveCount(0);
     // We stay on the join page — no redirect to the game view.
     await expect(page).toHaveURL(/\/join\?t=/);
   });

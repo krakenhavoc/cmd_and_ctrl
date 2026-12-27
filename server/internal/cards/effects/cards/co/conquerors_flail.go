@@ -43,7 +43,7 @@ func init() {
 					if q.Source.AttachedTo.Kind != game.TargetCard {
 						return false
 					}
-					if q.Source.Controller == q.Controller {
+					if !q.Game.IsOpponent(q.Controller, q.Source.Controller) {
 						return false
 					}
 					if !effects.IsActivePlayer(q.Game, q.Source.Controller) {

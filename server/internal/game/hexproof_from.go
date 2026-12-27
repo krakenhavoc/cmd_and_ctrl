@@ -127,8 +127,8 @@ func HexproofFromToken(q ProtectionQuality) string { return hexproofFromPrefix +
 // the source's controller is an opponent of the card's (CR 702.11b).
 // The source snapshot is built at most once, and only for a card that
 // has the ability at all.
-func hexproofFromRefuses(c *Card, src TargetSource) bool {
-	if c == nil || c.Controller == src.Controller {
+func hexproofFromRefuses(g *Game, c *Card, src TargetSource) bool {
+	if c == nil || !opponentsOrNoGame(g, c.Controller, src.Controller) {
 		return false
 	}
 	var (

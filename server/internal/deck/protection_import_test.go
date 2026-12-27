@@ -122,10 +122,10 @@ func TestImportedProtectionIsEnforced(t *testing.T) {
 	if len(qs) != 1 || qs[0].Value != "R" || qs[0].Printed != "red" {
 		t.Fatalf("the engine reads %+v off the imported card", qs)
 	}
-	if !game.ProtectedFrom(&c, &game.Characteristic{Colors: []string{"R"}}) {
+	if !game.ProtectedFrom(nil, &c, &game.Characteristic{Colors: []string{"R"}}) {
 		t.Error("an imported Kor Firewalker is not protected from red")
 	}
-	if game.ProtectedFrom(&c, &game.Characteristic{Colors: []string{"W"}}) {
+	if game.ProtectedFrom(nil, &c, &game.Characteristic{Colors: []string{"W"}}) {
 		t.Error("...nor should it be protected from white")
 	}
 }
