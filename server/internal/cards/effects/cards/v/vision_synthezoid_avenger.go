@@ -30,11 +30,7 @@ import (
 // No simplification.
 func init() {
 	cast := effects.On(game.EventCast, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
-		if ev.Actor == uuid.Nil || g.Turn.ActiveSeat < 0 || g.Turn.ActiveSeat >= len(g.Seats) {
-			return false
-		}
-		active := g.Seats[g.Turn.ActiveSeat]
-		return active != nil && active.ID != ev.Actor
+		return ev.Actor != uuid.Nil && !effects.IsYourTurn(g, ev.Actor)
 	}, "Vision — choose one: a +1/+1 counter on Vision, or Vision phases out",
 		func(*game.Game, *game.StackItem) error { return nil })
 	cast.Modes = effects.ChooseOne(

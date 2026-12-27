@@ -21,8 +21,10 @@ func init() {
 		Name:         "Myr Sire",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Myr Sire — create a 1/1 colorless Phyrexian Myr artifact creature token",
+			// #8834: the Myr it leaves, declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Myr Sire — create a 1/1 colorless Phyrexian Myr artifact creature token",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 colorless Phyrexian Myr artifact"), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1}),
 		},
 	})
 }

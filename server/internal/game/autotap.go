@@ -1683,7 +1683,7 @@ func gatherSourcesRaw(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool
 	// (Manabarbs, Price of Glory), read once per gather. Nil on nearly
 	// every board.
 	tolls := g.tapTollsLocked(controller)
-	active := g.activePlayerIDLocked()
+	ownTurn := g.IsActiveTeamPlayerLocked(controller)
 	for _, c := range g.Battlefield.Cards {
 		foreign := c.Controller != controller
 		if foreign && (!piracy || !c.IsLand()) {
@@ -1876,7 +1876,7 @@ func gatherSourcesRaw(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool
 				// #1242: Frozen is a claim about an UNTAP the source would
 				// miss, so it is asked only of a source this plan taps. A
 				// sacrifice-only source is gone, not tapped.
-				Frozen:             picked.TapCost && (sourceFrozenLocked(g, c, restrictions, controller) || tapTollLoss(tolls, c, controller, active)),
+				Frozen:             picked.TapCost && (sourceFrozenLocked(g, c, restrictions, controller) || tapTollLoss(tolls, c, controller, ownTurn)),
 				Wanted:             wanted,
 				Sacrifices:         picked.SacrificeCost || depletesLast,
 				SacrificesCreature: picked.SacrificeCost && c.IsCreature(),
@@ -1899,8 +1899,8 @@ func gatherSourcesRaw(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool
 				// once-each-turn one.
 				FreeOncePerTurn: autoTapFreeOncePerTurn(*picked),
 				// #2392: life the payment spends.
-				Pain:  picked.LifeCost + picked.RiderSelfDamage + g.selfLifeGainLossLocked(controller, c.InstanceID, picked) + tapTriggerSelfDamage(&c, picked) + tapTollDamage(tolls, c, picked, controller, active),
-				Table: picked.touchesOpponents() || tapTollGift(tolls, c, picked, controller, active),
+				Pain:  picked.LifeCost + picked.RiderSelfDamage + g.selfLifeGainLossLocked(controller, c.InstanceID, picked) + tapTriggerSelfDamage(&c, picked) + tapTollDamage(tolls, c, picked, controller, ownTurn),
+				Table: picked.touchesOpponents() || tapTollGift(tolls, c, picked, controller, ownTurn),
 				// ADR 0129 §5: energy the payment spends.
 				Energy: picked.EnergyCost,
 				// #2455: the mana the ability owes; zero unless costed.
@@ -2486,7 +2486,7 @@ func (g *Game) autoTapAbilitiesGatedFor(asker uuid.UUID, source Card, spend *Man
 		// ADR 0155 Decision 7: a lent row of a once-each-turn borrow is
 		// never planned. The executor writes no per-row tally, so it is
 		// left to the click, which does.
-		if o.Borrowed && o.Lent != nil && o.Lent.EachOncePerTurn {
+		if o.lentOncePerTurn() {
 			continue
 		}
 		if !g.autoTapAbilityAcceptsGatedFor(asker, source, abilities[i], spend, gate) {
@@ -2594,50 +2594,22 @@ func (g *Game) autoTapAbilityAcceptsGatedFor(asker uuid.UUID, source Card, a Man
 // `gate` answers "does anything impose a sacrifice?" for the pass (nil
 // asks the board each time).
 func (g *Game) autoTapAcceptsBesidesManaCost(asker uuid.UUID, source Card, a ManaAbilityShape, spend *ManaSpendContext, gate *ImposedSacrificeGate) bool {
+	// #8121: what the ability's shape alone rules out, for every board.
+	if a.tapperRefusesShape() {
+		return false
+	}
 	// CR 113.6 (#1228): an ability that functions only from a
 	// HAND is not a battlefield permanent's mana ability, even
 	// when the card somehow reaches the battlefield — a Simian
 	// Spirit Guide cast as a creature is a 2/2 Ape with no
 	// abilities, which is the paper card. Its own picker is
 	// autoManaExileAbilityFor.
-	// S82: a mana ability that waits on an "unless any player pays"
-	// offer (Rhystic Cave) is never planned: it is activated only as an
-	// instant, never mid-payment (rhystic_mana.go).
-	if a.UnlessAnyPlayerPays != "" {
-		return false
-	}
 	if !ManaAbilityFunctionsFromZone(a, ZoneBattlefield) {
-		return false
-	}
-	// #1242: a {T} OR the source itself. A sacrifice-ONLY ability
-	// (a Gold token, an Eldrazi Spawn) is a plan entry like any
-	// other now — the executor reads ab.TapCost to decide whether
-	// to tap it. See the demand in the doc above.
-	//
-	// #1621: OR nothing at all, bounded by a declared "once each
-	// turn" (Vivi Ornitier's {0}) — the last-resort tier.
-	if !a.TapCost && !a.SacrificeCost && !autoTapFreeOncePerTurn(a) {
-		return false
-	}
-	// #1215: the sacrifice-OTHER half only. Sacrificing the source
-	// itself is plannable — see the bullet above.
-	if a.SacrificeOther != nil {
 		return false
 	}
 	// #6205: nor a row the board makes cost a sacrifice (Drought on a
 	// filter land): the permanents are the player's choice.
 	if folded, _ := g.ImposedSacrificeManaAbilityWith(gate, asker, source, a); folded.SacrificeOther != nil {
-		return false
-	}
-	// ADR 0130 §4 (owner decision 3): an exert is a cost the PLAYER
-	// chooses, so the planner never pays one on its own — not as a last
-	// resort, not at all. Arena of Glory's "{R}, {T}, Exert this land"
-	// and Oasis Ritualist's "{T}, Exert this creature" are paid only
-	// when the player activates the row; the same permanents' plain
-	// "{T}: Add …" rows stay ordinary candidates. The cast gate, the
-	// preview and the enumerator ask this same predicate, so none of
-	// them counts an exert row's mana as mana the seat can auto-pay.
-	if a.ExertCost {
 		return false
 	}
 	// #1183: "Activate each exhaust ability only once", and this
@@ -2647,17 +2619,6 @@ func (g *Game) autoTapAcceptsBesidesManaCost(asker uuid.UUID, source Card, a Man
 	// tapped, which is the failure mode every check around this
 	// one exists to prevent.
 	if g.ManaAbilityExhausted(asker, source.InstanceID, a) {
-		return false
-	}
-	// #2392: a life cost is plannable — the automatic payment pays it
-	// (CR 119.4: only from a life total at least that large; CR 119.8:
-	// not at all while the total can't change) — and so is a rider
-	// that declares the damage it deals. #4185: and so is one that
-	// declares the life it gains (The Great Henge), which spends
-	// nothing. #4189: and one that declares what it does to each
-	// opponent (Grove of the Burnwillows, Zhur-Taa Druid). An opaque
-	// rider stays out: the planner cannot know what it does.
-	if a.Rider != nil && !a.riderDeclared() {
 		return false
 	}
 	if a.LifeCost > 0 && !g.CanPayLifeForManaAbilityLocked(g.playerByIDLocked(asker), a.LifeCost) {
@@ -2672,84 +2633,6 @@ func (g *Game) autoTapAcceptsBesidesManaCost(asker uuid.UUID, source Card, a Man
 	// #3874, #7847: restricted output only for a payment it admits — see the
 	// RESTRICTED bullet above and autoTapAdmitsRestricted.
 	if manaAbilityRestricted(a) && !g.autoTapAdmitsRestricted(asker, source, a, spend) {
-		return false
-	}
-	// #789: a cost that PUTS a counter on the source spends a
-	// resource the player never agreed to spend, exactly as a
-	// life cost does — Devoted Druid's -1/-1 is permanent and
-	// the planner must not decide to take it. A cost that
-	// REMOVES counters may be plannable; whether this particular
-	// one is depends on the permanent, so it is asked separately
-	// by manaCounterCostPlannable.
-	if a.AddCounter != nil {
-		return false
-	}
-	// #758: a cost that taps OTHER permanents spends a resource
-	// the player was never asked about — auto-tapping Springleaf
-	// Drum would tap a creature that was being kept back to
-	// block. The same bar the life cost fails, and the planner
-	// has no way to weigh it.
-	if !a.TapOthers.Empty() {
-		return false
-	}
-	// #1213: a discard cost, on the same ground one zone over —
-	// auto-tapping Skirge Familiar would pitch a card the player
-	// never offered, and WHICH card is a decision the planner
-	// makes none of. A hand-clicked Skirge Familiar is a mana
-	// source; an auto-tapped one is not.
-	//
-	// #1600: "Discard your hand" asks no WHICH, and is refused all
-	// the same — on two further grounds. Throwing away a hand to pay
-	// for a spell is a resource the player never agreed to spend,
-	// even when the hand is empty and the price is nothing. And both
-	// printed cards (Lion's Eye Diamond, Diamond Lion) say "Activate
-	// only as an instant": the planner runs in the middle of a cast,
-	// which is exactly where they may not be activated, and it cannot
-	// read that out of their Condition closure. This line is the
-	// whole of what keeps them out of a plan.
-	if a.DiscardCards != nil {
-		return false
-	}
-	// #1283: the exile-a-card clause, on the discard's ground one
-	// verb over — Cadaverous Bloom asks which card leaves the hand.
-	if a.ExileCards != nil {
-		return false
-	}
-	// #6125: an X to announce (Wizard's Rockets, Springjack Pasture) —
-	// how much to pay is the player's decision.
-	if a.DemandsX() {
-		return false
-	}
-	// #6101: "Choose a player. That player adds …" (Spectral
-	// Searchlight) — which player is the activator's decision, and the
-	// colour is the chosen player's. Never planned, whoever it would
-	// choose (owner decision on #6101).
-	if a.ChosenPlayerAdds {
-		return false
-	}
-	// #5458 (S82): {Q} (Pili-Pala) untaps its source, which would have to
-	// be tapped first: never a source the planner pays with.
-	if a.UntapCost {
-		return false
-	}
-	// #6085: "Reveal any number of …" (Rosheen, Roaring Prophet) asks
-	// which cards to show, and keeping them hidden is the player's call.
-	if a.RevealCards != nil {
-		return false
-	}
-	// #1600: and the exile-a-permanent clause one zone over — Food
-	// Chain asks which creature leaves the battlefield, and exiling a
-	// creature the player was keeping is a decision the planner makes
-	// none of.
-	if !a.ExilePermanents.Empty() {
-		return false
-	}
-	// #5397: an either/or cost (forage, Thornvault Forager) asks which
-	// way to pay — three cards from the graveyard or a Food — and
-	// spending either is a decision the planner makes none of. A
-	// hand-clicked forage row is a mana source; an auto-tapped one is
-	// never.
-	if a.Branched() {
 		return false
 	}
 	return true
@@ -2816,7 +2699,7 @@ func (ctx ManaSpendContext) plansRestricted() bool {
 // admitsPlanned reports whether mana carrying `rs` may be planned for
 // this payment: `allows`, less the symbol-level tag it cannot answer.
 func (ctx ManaSpendContext) admitsPlanned(rs []string) bool {
-	return !slices.Contains(rs, ManaRestrictNoGeneric) && ctx.allows(rs)
+	return !restrictionsNeverPlanned(rs) && ctx.allows(rs)
 }
 
 // autoTapFreeOncePerTurn reports whether a battlefield mana ability
@@ -2968,27 +2851,10 @@ func (g *Game) autoManaExileAccepts(asker uuid.UUID, source Card, a ManaAbilityS
 	if !ManaAbilityFunctionsFromZone(a, zone) {
 		return false
 	}
-	// The payment, and the whole of it. TapCost and
-	// SacrificeCost are unpayable here (effects.Register refuses
-	// them at boot) and a costless mana source would be an
-	// infinite one, so the picker demands the exile rather than
-	// merely tolerating it.
-	if !a.ExileSelf || a.TapCost || a.SacrificeCost || a.SacrificeOther != nil {
+	if a.exilePickerRefusesShape() {
 		return false
 	}
 	if g.ManaAbilityExhausted(asker, source.InstanceID, a) {
-		return false
-	}
-	if a.LifeCost > 0 || a.EnergyCost > 0 || a.ExertCost || a.Rider != nil {
-		return false
-	}
-	if len(a.Restrictions) > 0 || a.RestrictionsFunc != nil {
-		return false
-	}
-	if a.AddCounter != nil || a.RemoveCounters != nil {
-		return false
-	}
-	if !a.TapOthers.Empty() || a.DiscardCards != nil || a.ExileCards != nil || a.RevealCards != nil || !a.ExilePermanents.Empty() || a.Branched() {
 		return false
 	}
 	return true
@@ -3034,7 +2900,7 @@ func manaCounterCostPlannable(c *Card, ab *ManaAbilityShape) bool {
 	if rc == nil {
 		return true
 	}
-	if rc.From != nil || rc.Among || rc.Variable || rc.Counter == "" || rc.N < 1 {
+	if !counterRemovalPrinted(rc) {
 		return false
 	}
 	return c.Counters[rc.Counter] >= rc.N

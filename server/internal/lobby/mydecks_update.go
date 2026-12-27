@@ -522,7 +522,7 @@ func missingCards(r *deckcoverage.Report) []deckcoverage.Card {
 	if r == nil {
 		return nil
 	}
-	return append(r.CardsIn(deckcoverage.Manual), r.CardsIn(deckcoverage.Unreviewed)...)
+	return append(r.Requestable(deckcoverage.Manual), r.Requestable(deckcoverage.Unreviewed)...)
 }
 
 // requestedCards turns report cards into the rows a request records.

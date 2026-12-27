@@ -24,7 +24,9 @@ import (
 // No simplification.
 func init() {
 	body := effects.Do(effects.CreateToken{Template: effects.FoodToken(), N: 1})
-	dies := effects.WhenThisDies("Bartered Cow — create a Food token", body)
+	// #8834: the Food it leaves is declared.
+	dies := effects.TriggerWithPurpose(effects.WhenThisDies("Bartered Cow — create a Food token", body),
+		game.Purpose{Fires: game.FiresSelfDies, Tokens: 1})
 	discarded := effects.WhereverDiscarded(effects.On(game.EventDiscardCard,
 		func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 			return ev.CardID == source.InstanceID && ev.Actor == source.Owner

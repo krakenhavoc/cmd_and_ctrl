@@ -25,8 +25,7 @@ func init() {
 		Name:         "Starting Town",
 		Completeness: effects.CompletenessFull,
 		Replacements: []game.ReplacementEffect{effects.SelfEntersTappedUnless(func(g *game.Game, controller uuid.UUID) bool {
-			return g.Turn.ActiveSeat >= 0 && g.Turn.ActiveSeat < len(g.Seats) &&
-				g.Seats[g.Turn.ActiveSeat].ID == controller && g.TurnsBegunFor(controller) <= 3
+			return effects.IsWithinYourFirstTurns(g, controller, 3)
 		})},
 		ManaAbilities: []effects.ManaAbility{
 			{

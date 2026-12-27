@@ -312,6 +312,7 @@
       inviteToken={$route.inviteToken}
       spectator={$route.spectator}
       serverFull={$route.serverFull === true}
+      nameTaken={$route.nameTaken === true}
     />
   {/key}
 {:else if $route.name === "reclaim"}

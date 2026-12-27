@@ -29,7 +29,9 @@ func init() {
 		PrintedKeywords: []string{game.KeywordEvolve},
 		Discovers:       true,
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.WhenThisDies("Dinosaur Egg — discover X", func(g *game.Game, item *game.StackItem) error {
+			// #8831: the discover is declared, so a bot's kill of the Egg is
+			// priced less the card it gives.
+			effects.TriggerWithPurpose(effects.Optional(effects.WhenThisDies("Dinosaur Egg — discover X", func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				info, ok := ctx.TriggeringPermanent()
 				if !ok {
@@ -37,6 +39,7 @@ func init() {
 				}
 				return effects.Discover{N: info.Toughness}.Apply(ctx)
 			}), "Dinosaur Egg — discover X, where X is its toughness?"),
+				game.Purpose{Fires: game.FiresSelfDies, DiscoverCounted: game.DiscoverCountSourceToughness}),
 		},
 	})
 }

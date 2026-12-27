@@ -124,6 +124,14 @@ describe("canRequestCards", () => {
     expect(canRequestCards(r)).toBe(true);
   });
 
+  it("does not count a card C2 has decided not to play", () => {
+    const lotus = card({ name: "Mox Lotus", bucket: "manual", out_of_scope: true });
+    const counts = { manual: 1, unreviewed: 0, caveats: 0, automated: 40, no_effect: 20 };
+    expect(canRequestCards(report({ counts, cards: [lotus] }))).toBe(false);
+    const two = [lotus, card({ name: "Real Gap", bucket: "manual" })];
+    expect(canRequestCards(report({ counts: { ...counts, manual: 2 }, cards: two }))).toBe(true);
+  });
+
   it("is false for a link check that is fully automated or caveated", () => {
     const r = report({
       counts: { manual: 0, unreviewed: 0, caveats: 6, automated: 40, no_effect: 20 },

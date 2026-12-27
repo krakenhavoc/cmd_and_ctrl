@@ -27,7 +27,9 @@ import "github.com/google/uuid"
 
 // recordLastTurnAttacksLocked copies the ending turn's attacks onto the
 // player whose turn it was. It runs as the turn ends, before the rotation
-// replaces g.Turn and the tally. Caller must hold g.mu.
+// replaces g.Turn and the tally. Under shared team turns the turn was
+// each active player's (CR 805.4a), and each keeps the attacks of the
+// creatures they controlled. Caller must hold g.mu.
 func (g *Game) recordLastTurnAttacksLocked() {
 	seat := g.Turn.ActiveSeat
 	if seat < 0 || seat >= len(g.Seats) || g.Seats[seat] == nil {
@@ -35,7 +37,19 @@ func (g *Game) recordLastTurnAttacksLocked() {
 	}
 	// A fresh slice, never a shared backing array: the undo clone holds
 	// the old record (the reason turn_tally.go gives for Attacks).
-	g.Seats[seat].LastTurnAttacks = append([]AttackRecord(nil), g.TurnTally.Attacks...)
+	if !g.sharedTeamLocked() {
+		g.Seats[seat].LastTurnAttacks = append([]AttackRecord(nil), g.TurnTally.Attacks...)
+		return
+	}
+	for _, id := range g.activeTeamPlayersLocked() {
+		var theirs []AttackRecord
+		for _, a := range g.TurnTally.Attacks {
+			if g.attackIsPlayersLocked(a, id) {
+				theirs = append(theirs, a)
+			}
+		}
+		g.playerByIDLocked(id).LastTurnAttacks = theirs
+	}
 }
 
 // AttackedDuringControllersLastTurn reports whether the object `c` was

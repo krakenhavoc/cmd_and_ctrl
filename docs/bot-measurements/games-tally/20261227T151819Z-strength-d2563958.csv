@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-27T15:18:19Z,strength,wt/8121@472ae2e1ab83,"otc-most-wanted,otc-desert-bloom,otc-grand-larceny,otc-quick-draw;m3c-tricky-terrain,m3c-graveyard-overdrive,m3c-eldrazi-incursion,m3c-creative-energy",4,12,0,heuristic vs heuristic-without:DropOpaqueRiderMana

@@ -140,6 +140,8 @@ func (f TribeFilter) Matches(target *game.Card, g *game.Game, source *game.Card)
 
 // TribalAnthem is a lord's "+N/+N" half: Layer 7c, applied to every
 // creature the filter matches.
+//
+//go:noinline
 func TribalAnthem(f TribeFilter, power, toughness int) game.StaticAbility {
 	return game.StaticAbility{
 		Label:     f.subject() + " get " + SignedPT(power, toughness) + ".",
@@ -205,6 +207,8 @@ func TribalKeywordGrant(f TribeFilter, keywords ...string) game.StaticAbility {
 // redundant keyword is appended once, and a CUMULATIVE one — toxic —
 // every time, so Karumonix's "other Rats you control have toxic 1" on
 // a Rat that prints toxic 1 gives a total of 2 (CR 702.164b).
+//
+//go:noinline
 func KeywordGrant(applies func(target *game.Card, g *game.Game, source *game.Card) bool, keywords ...string) game.StaticAbility {
 	return game.StaticAbility{
 		Label:          "Grants " + joinWords(keywords) + ".",

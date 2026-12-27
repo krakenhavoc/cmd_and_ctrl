@@ -3,6 +3,7 @@ import { guardedWritable } from "./guardedStore";
 import { GAME_CLOSED_MESSAGE, isGameClosedBody } from "./gameClosed";
 import { signedInUserID } from "./myGames";
 import { navigate, route } from "./router";
+import { SESSION_KEY as STORAGE_KEY, mayStoreSession } from "./sessionTabs";
 
 // Session is the client-side view of a server-issued Principal.
 // Mirrors auth.Principal in server/internal/auth/auth.go — new
@@ -55,8 +56,6 @@ export interface Session {
   admin_mode?: boolean;
   admin_mode_ends_at?: number;
 }
-
-const STORAGE_KEY = "cmdctrl.session";
 
 // Read any previously-persisted session out of localStorage. Runs
 // once at module load — components just read the store.
@@ -483,7 +482,7 @@ export function sessionFromOAuth(f: OAuthFragment, now: Date = new Date()): Sess
 // clears state at the TTL rather than quietly 401-ing mid-match.
 session.subscribe((s) => {
   scheduleExpiry(s);
-  if (typeof localStorage === "undefined") return;
+  if (typeof localStorage === "undefined" || !mayStoreSession(s)) return;
   // #720: persistence is best-effort, the same as settings.ts's
   // saveSettings. setItem throws on a full quota and in Safari
   // private browsing, and this runs inside a subscribe callback —

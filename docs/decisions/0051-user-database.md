@@ -704,6 +704,13 @@ something differently from how it reads.
   This narrows decision 7's "for a signed-in user it additionally
   creates or updates a decks row" from every upload to the subset that
   is actually a paste.
+- **Amended 2026-12-27 (#8953, owner decision): seating a deck never
+  replaces a different saved one.** The rule below lost decks: two lists
+  on one commander share a name, and the second took the first's place
+  without a word. A deck seated at a table is now saved beside it with a
+  number after its name, and the player is told. The same list or the
+  same link still updates the deck it came from. The rule below holds for
+  `POST /me/decks`, whose button says "Replace" first.
 - **The update rule is same owner, same name.** A caller's existing
   deck with the same `name` is overwritten in place (source, commanders,
   card_count, updated_at; the id and created_at do not move); anything

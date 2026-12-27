@@ -25,8 +25,10 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Tokens: 1},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEntersOrDies("Cynette, Jelly Drover — create a 1/1 blue Jellyfish with flying",
+			// #8834: what the death leaves.
+			effects.TriggerWithPurpose(effects.WhenThisEntersOrDies("Cynette, Jelly Drover — create a 1/1 blue Jellyfish with flying",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 blue Jellyfish with flying"), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1, CreatureTokenKeywords: "flying"}),
 		},
 		Static: []game.StaticAbility{effects.CreaturesYouControlWithFlyingGetPlusOne()},
 	})

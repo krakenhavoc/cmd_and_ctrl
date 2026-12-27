@@ -5108,6 +5108,21 @@
   /* Opening-hand roll-call: one pill per seat. */
   .mulligan-banner {
     gap: 8px;
+    /* It stays up, so it covers nobody's name (#4537): it hangs below the
+       opponents' names and avatars, where no card is down yet. */
+    margin-top: 110px;
+  }
+  /* Beside a lone opponent's name there is room for it at the top. */
+  @media (min-width: 1160px) {
+    :global(.board[data-opp-count="1"]) .mulligan-banner {
+      margin-top: 0;
+    }
+  }
+  /* A phone's strip lies over the seats whatever its height. */
+  @media (max-width: 599px) {
+    .mulligan-banner {
+      margin-top: 0;
+    }
   }
   .opening-roll {
     display: inline-flex;

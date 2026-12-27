@@ -26,8 +26,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"reach"},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Pestbrood Sloth — create two 1/1 Pests that gain you life when they attack",
+			// #8834: the two Pests it leaves, declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Pestbrood Sloth — create two 1/1 Pests that gain you life when they attack",
 				effects.Do(effects.CreateToken{Template: effects.PestAttackToken(), N: 2})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 2, CreatureTokens: 2, CreatureTokenPower: 1, CreatureTokenToughness: 1}),
 		},
 	})
 }

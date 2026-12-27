@@ -6,16 +6,14 @@ import "github.com/google/uuid"
 // instruction: replacing the first draw with milling leaves the exception
 // available for the next draw. Caller holds g.mu.
 func (g *Game) FirstDrawInOwnDrawStepForEffect(player uuid.UUID) bool {
-	return g.Turn.Step == StepDraw && g.Turn.ActiveSeat >= 0 && g.Turn.ActiveSeat < len(g.Seats) &&
-		g.Seats[g.Turn.ActiveSeat] != nil && g.Seats[g.Turn.ActiveSeat].ID == player && g.DrawnThisStep[player] == 0
+	return g.Turn.Step == StepDraw && g.IsActiveTeamPlayerLocked(player) && g.DrawnThisStep[player] == 0
 }
 
 // FirstCompletedDrawInOwnDrawStepForEffect is the corresponding test for
 // a draw trigger. The actual draw has already incremented the tally when
 // its event is emitted.
 func (g *Game) FirstCompletedDrawInOwnDrawStepForEffect(player uuid.UUID) bool {
-	return g.Turn.Step == StepDraw && g.Turn.ActiveSeat >= 0 && g.Turn.ActiveSeat < len(g.Seats) &&
-		g.Seats[g.Turn.ActiveSeat] != nil && g.Seats[g.Turn.ActiveSeat].ID == player && g.DrawnThisStep[player] == 1
+	return g.Turn.Step == StepDraw && g.IsActiveTeamPlayerLocked(player) && g.DrawnThisStep[player] == 1
 }
 
 // A pre-v8 restore has no tally. The step boundary and completed draw

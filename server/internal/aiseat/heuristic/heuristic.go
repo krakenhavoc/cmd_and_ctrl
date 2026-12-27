@@ -62,6 +62,9 @@ type Policy struct {
 	// computedMana is withComputedMana's battlefield copy of the last
 	// view (perf9, computed_mana.go).
 	computedMana computedManaMemo
+	// unplannedMana is withoutUnplannedMana's battlefield copy of the
+	// last view (opaque_rider_mana.go, #8121).
+	unplannedMana unplannedManaMemo
 
 	mu sync.Mutex
 	// agg is the aggression rotation (threat.go).
@@ -526,6 +529,8 @@ type state struct {
 	crackCmdr bool
 	// crackAnswered is Config.CrackBackAnswered for raceAfter (#6791).
 	crackAnswered bool
+	// crackSpare is Config.CrackBackSpare for raceAfter (#8700).
+	crackSpare bool
 	// readGoad is Config.CrackBackReadsGoad (goad_crack.go, #7170).
 	readGoad bool
 	// coordinate is Config.TeamCoordination (teams_play.go, #8521).
@@ -591,6 +596,10 @@ func (p *Policy) newState(in aiseat.Input) *state {
 			// judged84: and a land in the bot's own hand.
 			in.View = withComputedHandMana(in.View, in.Seat.String())
 		}
+	}
+	if p.cfg.DropOpaqueRiderMana {
+		// #8121: a row of its own that auto-pay never plans is no mana.
+		in.View = withoutUnplannedMana(in.View, in.Seat.String(), &p.unplannedMana)
 	}
 	if !p.cfg.CombatReadsPrevention {
 		in.View = withoutDamageLimits(in.View)
@@ -665,6 +674,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		raceNeedsPower:       p.cfg.RaceNeedsPower,
 		crackCmdr:            p.cfg.CrackBackCommanderDamage,
 		crackAnswered:        p.cfg.CrackBackAnswered,
+		crackSpare:           p.cfg.CrackBackSpare,
 		readGoad:             p.cfg.CrackBackReadsGoad,
 		coordinate:           p.cfg.TeamCoordination,
 		teamRace:             p.cfg.TeamRace,
@@ -1118,6 +1128,11 @@ func (p *Policy) decideAll(ctx context.Context, in aiseat.Input) (aiseat.Decisio
 	} else if d2, ok := p.rockBeforeIdleEnters(st, in.Moves, d); ok {
 		// #6655 (idle_enters.go): a rock before an enters effect that
 		// does nothing yet.
+		d, plan = d2, nil
+	}
+	if d2, ok := p.equipBeforeEquipmentCast(st, in.Moves, d); ok {
+		// #8189 (equip_before_equipment_cast.go): the Equipment in play
+		// is equipped before another Equipment is cast.
 		d, plan = d2, nil
 	}
 	if d2, ok := p.creatureBeforeEquip(st, in.Moves, d); ok {
