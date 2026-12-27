@@ -45,7 +45,7 @@
   } from "../lib/api";
   import { awayOfferFor, awayOfferRequest, standInSelf, type AwayAction } from "../lib/away";
   import StandInBanner from "../lib/components/board/StandInBanner.svelte";
-  import { rematchHash, rematchPlan } from "../lib/rematch";
+  import { notStartedText, rematchHash, rematchPlan } from "../lib/rematch";
   import { reportTargets } from "../lib/moderation";
   import { canLinkDiscord, linkDiscordLabel, signedInUserID } from "../lib/myGames";
   import { castPreviewParamsFromPayload } from "../lib/castPreview";
@@ -3806,6 +3806,13 @@
                     Sideboard
                   </button>
                 {/if}
+              </div>
+            {:else if view.state === "lobby"}
+              <!-- #8797: a table that has not started looks like an empty
+                   board, and only the lobby can start it. -->
+              <div class="att" role="status">
+                <span class="att-label">Not started</span>
+                <span class="att-text">{notStartedText(view, viewerID)}</span>
               </div>
             {:else if mulligansOpen && !gameEnded}
               <div class="att mulligan-banner" aria-label={L.openingHandDecisions}>

@@ -72,4 +72,4 @@ On an ended table the dock's Back to lobby gains a **Rematch** button for the ho
 ## Amendment 2026-12-27 (#8796, #8797): every option comes along, and the host lands in the lobby
 
 - The new table has **every** setting of the old one, not only the numbers §1 lists. `completeSettingsPatch` left out Planechase, Vanguard, Ranks, Archenemy, Two-Headed Giant and Emperor, so a rematch and a saved setup (ADR 0110) dropped them. A test walks `SettingsPatch`'s fields, so a later option cannot be left out.
-- Offering a rematch, and reopening its table, take the **host** to the lobby, where the table's Start button is (§1). They used to land on the board of a table that had not started, which cannot start it. A player who accepts still goes to the board, which comes alive when the host starts.
+- Offering a rematch, and reopening its table, take the **host** to the lobby, where the table's Start button is (§1). They used to land on the board of a table that had not started, which cannot start it. A player who accepts still goes to the board, which comes alive when the host starts. Until then the board of a table that has not started says who it is waiting for.
