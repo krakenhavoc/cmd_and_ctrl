@@ -46,7 +46,7 @@ func TestRowsThatPutACreatureOntoTheBattlefieldMakeABlocker(t *testing.T) {
 		{"Vivien's Arkbow", "efe3204d-2013-47a1-ad68-adfbb2d0be8f"},
 		{"Yisan, the Wanderer Bard", "7f4b0233-a2b0-41a2-8448-2df1f845148c"},
 		{"Zoologist", "878e4e3b-c546-4174-906e-6fe8e64d9d41"},
-		{, "07f9c121-8a12-4f28-ae89-ec71f073b9ba"},
+		{"Chief Montgomery Scott", "07f9c121-8a12-4f28-ae89-ec71f073b9ba"},
 	} {
 		spec, ok := effects.Lookup(r.oracleID)
 		if !ok {
