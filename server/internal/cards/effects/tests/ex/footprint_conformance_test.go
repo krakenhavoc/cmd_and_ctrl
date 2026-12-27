@@ -175,6 +175,11 @@ type conformanceCase struct {
 	// and emits no event (GrantNextSpellPromise, #8581): the probe proves
 	// it did something by the new promise.
 	promises bool
+	// reflexive is a WhenYouDoIfSourceCounters step at its threshold
+	// that declares what its reflexive trigger does (GrowsChosen,
+	// #8576): the trigger is made, its target is the source, and it
+	// resolves before the probe reads what changed.
+	reflexive bool
 }
 
 // ifCase is an If case: its condition is made to hold by setup, and its
@@ -245,6 +250,15 @@ var footprintConformanceCases = map[string]conformanceCase{
 		Label: "conformance — when you do", Body: effects.AntManCounterBody}, inert: true,
 		setup: func(t *testing.T, g *game.Game, _ *game.Player, src uuid.UUID) {
 			if err := g.AddCounterForEffect(src, "quest", 2); err != nil {
+				t.Fatalf("quest counters on the source: %v", err)
+			}
+		}},
+	// #8576: the same step at its threshold, declaring its reflexive
+	// +1/+1 counter on a creature its controller chooses (the source).
+	"WhenYouDoIfSourceCounters:charged": {step: effects.WhenYouDoIfSourceCounters{Kind: "quest", AtLeast: 4,
+		Label: "conformance — when you do", Body: effects.AntManCounterBody, GrowsChosen: true}, reflexive: true,
+		setup: func(t *testing.T, g *game.Game, _ *game.Player, src uuid.UUID) {
+			if err := g.AddCounterForEffect(src, "quest", 4); err != nil {
 				t.Fatalf("quest counters on the source: %v", err)
 			}
 		}},
@@ -1145,6 +1159,9 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 			if applyErr != nil {
 				t.Fatalf("Apply: %v", applyErr)
 			}
+			if c.reflexive {
+				effectstest.AssistCardSettle(t, g, me.ID, &game.TargetRef{Kind: game.TargetCard, ID: src}, true)
+			}
 			answerConformancePrompts(t, g)
 			if c.copies {
 				for i := 0; i < len(g.Seats) && g.Stack.Size() > 1; i++ {
@@ -1195,6 +1212,13 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 				}
 				if grew != 1 {
 					t.Errorf("%d creatures grew, want the one other attacker", grew)
+				}
+			case c.reflexive:
+				if got := effectstest.CounterCount(g, src, game.CounterPlusOne); got != 1 {
+					t.Errorf("the source has %d +1/+1 counters, want the reflexive one: the probe proves nothing", got)
+				}
+				if !decl.Writes[src] || !decl.Reads[src] {
+					t.Error("the reflexive trigger can choose the source and the step does not declare it read and written")
 				}
 			case c.inert:
 				if len(emitted) > 0 {

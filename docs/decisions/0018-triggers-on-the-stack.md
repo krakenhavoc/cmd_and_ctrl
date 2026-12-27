@@ -9173,3 +9173,35 @@ on-disk answer key keeps its name.
 - `effects/tests/ex/footprint_conformance_test.go`: a case for each step, the Hacker's both ways.
 
 **Back-out.** Restoring the closures brings the prompts back.
+
+## Amendment 2026-12-27 (ninety-ninth) — a charged Earthbender Ascension's reflexive counter, described (#8576) · Accepted · S75
+
+The eighty-second amendment declared Earthbender Ascension's "When you do, if it has four or more quest counters on it"
+only while it can't happen. From three quest counters on, the row was refused, so a charged Ascension asked beside
+everything, Druid Class's "you gain 1 life" included.
+
+1. **`FootprintStep.ReflexiveGrowsChosen`** (`effects.WhenYouDoIfSourceCounters.GrowsChosen`). A step that sets it
+   declares its reflexive trigger as "put a +1/+1 counter on target creature you control; it gains a keyword until end
+   of turn", and nothing else. Once the source, with this item's own counters, holds N or more, the trigger is made,
+   goes on the stack above the batch's other items and resolves right after this item (CR 603.12, CR 603.3b). Its
+   target is chosen then, so the check doesn't know which creature it will be: every creature the controller controls
+   is read, written and may get the counter (`countersOn`), and the set of creatures is read (`creatureSetReads`), so
+   a creature another item makes earlier in the batch could be the target and that batch asks. The step emits
+   `EventTrigger`, `EventBecomesTarget`, `EventResolve` and `EventCounterPlaced`: the trigger is made, its target becomes a
+   target, and it resolves.
+2. A step without `GrowsChosen` is still refused at its threshold. Earthbender Ascension is the only row that sets it.
+3. Below the threshold nothing changes.
+
+**Still not shared with #8489's "when you do" (Aetherstorm Roc).** The Roc's reflexive trigger follows a payment and
+deals damage; `GrowsChosen` describes only a counter and a keyword on a creature chosen as the trigger is made.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_reflexive_quest_8576_test.go`: with 3 or 5 quest counters, a land played
+  under Ascension and Druid Class gives no prompt; the gain happens and the Bear gets the reflexive counter. On the
+  base it asked "can't yet compare Earthbender Ascension's trigger." With 3, beside Rampaging Baloths' Beast or Mossborn
+  Hydra's doubling, it still asks; with 2 it doesn't name Ascension.
+- `effects/tests/ex/footprint_conformance_test.go`: a `WhenYouDoIfSourceCounters:charged` case on a source with four
+  quest counters, whose reflexive trigger targets the source and resolves before the probe reads what changed.
+
+**Back-out.** Dropping `GrowsChosen` from Earthbender Ascension's row brings back the prompts for a charged Ascension.
