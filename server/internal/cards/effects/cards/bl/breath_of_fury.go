@@ -46,6 +46,9 @@ func init() {
 			Key: "Breath of Fury — sacrifice it and attach this Aura to a creature you control; if you do, untap all creatures you control and there is an additional combat phase",
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
+				if !ctx.YouStillControl(item.Trigger.Event.Source) {
+					return nil
+				}
 				return effects.SacrificePermanent{Target: item.Trigger.Event.Source, ThenTail: ctx.ItemTail(breathOfFurySacrificed)}.Apply(ctx)
 			},
 		}},

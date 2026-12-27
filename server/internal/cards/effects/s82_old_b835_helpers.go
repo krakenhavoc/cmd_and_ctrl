@@ -18,7 +18,7 @@ var oldB835SacrificeTheObjectBody = game.DelayedBody("sacrifice/old-b835-the-obj
 	if !ok || c.ObjectEpoch != p.Object.Epoch || !OnBattlefield(g, p.Object.ID) {
 		return nil
 	}
-	return SacrificePermanent{Target: p.Object.ID}.Apply(NewContext(g, item))
+	return SacrificePermanent{Target: p.Object.ID, ByItsController: true}.Apply(NewContext(g, item))
 })
 
 // oldB835SacrificeAtNextEndStep schedules the sacrifice of `id` at the

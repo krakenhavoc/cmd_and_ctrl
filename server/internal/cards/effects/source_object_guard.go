@@ -112,6 +112,34 @@ func (c *Context) SourceLeftBattlefield(target uuid.UUID) bool {
 	return c.Game.AbilitySourceLeftBattlefieldForEffect(c.Item)
 }
 
+// YouStillControl reports whether `target` is on the battlefield under
+// this ability's controller. "Sacrifice that permanent" asks it of a
+// permanent other than the source, which can have changed hands since the
+// ability began to follow it (CR 701.21a).
+func (c *Context) YouStillControl(target uuid.UUID) bool {
+	if c == nil || c.Item == nil || c.Game == nil || !OnBattlefield(c.Game, target) {
+		return false
+	}
+	card, ok := c.Game.LookupCardForEffect(target)
+	return ok && card.Controller == c.Item.Controller
+}
+
+// SourceControlledByAnother reports whether `target` is this context's
+// own source, still on the battlefield, and controlled by a player other
+// than the ability's controller: someone gained control of it after the
+// ability was put on the stack. "Sacrifice this permanent" does nothing
+// then (CR 701.21a). Honours AsGroupMember like IsNewSourceObject.
+func (c *Context) SourceControlledByAnother(target uuid.UUID) bool {
+	if c == nil || c.groupMember || c.Item == nil || c.Game == nil || target == uuid.Nil || target != c.Item.SourceCardID {
+		return false
+	}
+	if !OnBattlefield(c.Game, target) {
+		return false
+	}
+	card, ok := c.Game.LookupCardForEffect(target)
+	return ok && card.Controller != c.Item.Controller
+}
+
 // sourceIsNewObject is isNewSourceObject for a body written against
 // (g, item) — the shape every triggered and activated Effect has — and
 // the check a card file makes before it calls a game mutator on its

@@ -35,7 +35,7 @@ func GraftedSacrificeOnUnattach(label string) game.TriggeredAbility {
 			if host == uuid.Nil {
 				return nil
 			}
-			if z := ctx.Game.FindCardZoneForEffect(host); z == nil || z.Kind != game.ZoneBattlefield {
+			if !ctx.YouStillControl(host) {
 				return nil
 			}
 			return SacrificePermanent{Target: host}.Apply(ctx)

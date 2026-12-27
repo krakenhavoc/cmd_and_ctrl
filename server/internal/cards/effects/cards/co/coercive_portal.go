@@ -44,7 +44,7 @@ func init() {
 
 func coercivePortalVote(g *game.Game, item *game.StackItem) error {
 	var portal []uuid.UUID
-	if effects.OnBattlefield(g, item.SourceCardID) && !effects.SourceIsNewObject(g, item) {
+	if effects.NewContext(g, item).YouStillControl(item.SourceCardID) && !effects.SourceIsNewObject(g, item) {
 		portal = []uuid.UUID{item.SourceCardID}
 	}
 	return effects.Vote{
