@@ -50,12 +50,7 @@ func (st *state) sweepDeaths(sweeps []protocol.SweepView, x int, spares map[stri
 func (st *state) sweepsKill(c *protocol.CardView, sweeps []protocol.SweepView, x int) bool {
 	for k := range sweeps {
 		s := &sweeps[k]
-		switch s.How {
-		case "destroy", "damage", "minus", "sacrifice":
-		default:
-			continue
-		}
-		if st.sweepRemoves(c, s, st.me, x) >= 1 {
+		if sweepIsDeath(s) && st.sweepRemoves(c, s, st.me, x) >= 1 {
 			return true
 		}
 	}
@@ -63,9 +58,14 @@ func (st *state) sweepsKill(c *protocol.CardView, sweeps []protocol.SweepView, x
 }
 
 // sweepAftermath is, by seat, what the deaths of sweeps at X give back
-// (negative) or take besides (positive), for sweepValueFor's loss map.
+// (negative) or take besides (positive), for sweepValueFor's loss map. A
+// partial sweep's deaths count in expectation (sweep_partial_deaths.go).
 func (st *state) sweepAftermath(sweeps []protocol.SweepView, x int, spares map[string]bool) map[string]float64 {
-	dead := st.sweepDeaths(sweeps, x, spares)
+	return st.expectedDeathValue(sweeps, x, spares, st.deathAftermath)
+}
+
+// deathAftermath is sweepAftermath for the creatures in dead.
+func (st *state) deathAftermath(dead map[string]bool) map[string]float64 {
 	if len(dead) == 0 {
 		return nil
 	}

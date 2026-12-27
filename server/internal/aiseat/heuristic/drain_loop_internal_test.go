@@ -88,20 +88,20 @@ func TestASweepIntoAnAssembledLoopIsRefused(t *testing.T) {
 	bond, blood := loopEnchantment("bond", b, bondRow), loopEnchantment("blood", b, bloodRow)
 
 	st := deathBoard(t, p, [3]int{12, 8, 20}, nil, konrad, mine, bond, blood)
-	if !st.sweepStartsDrainLoop(p.cfg, destroyAll, 0) {
+	if !st.sweepStartsDrainLoop(p.cfg, destroyAll, 0, nil) {
 		t.Errorf("Day of Judgment into Konrad beside the loop does not read as starting it")
 	}
-	if _, refused := p.sweepDrainCost(st, destroyAll, 0); !refused {
+	if _, refused := p.sweepDrainCost(st, destroyAll, 0, nil); !refused {
 		t.Errorf("the sweep that starts the loop is not refused")
 	}
 	// Konrad alone dies: "another creature" sees nothing, nothing fires.
 	st = deathBoard(t, p, [3]int{12, 8, 20}, nil, konrad, bond, blood)
-	if st.sweepStartsDrainLoop(p.cfg, destroyAll, 0) {
+	if st.sweepStartsDrainLoop(p.cfg, destroyAll, 0, nil) {
 		t.Errorf("a sweep that kills only Konrad reads as starting the loop")
 	}
 	// Without Exquisite Blood the same sweep is a 1-life price, not a death.
 	st = deathBoard(t, p, [3]int{12, 8, 20}, nil, konrad, mine, bond)
-	if _, refused := p.sweepDrainCost(st, destroyAll, 0); refused {
+	if _, refused := p.sweepDrainCost(st, destroyAll, 0, nil); refused {
 		t.Errorf("without the loop the sweep is refused at 12 life for a 1-point drain")
 	}
 }

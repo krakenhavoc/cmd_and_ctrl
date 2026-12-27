@@ -142,5 +142,5 @@ func (p *Policy) sweepTokensKill(st *state, card *protocol.CardView, sweeps []pr
 // sweepOpposingTokensLoss is sweepOpposingDeathTokens for sweeps at X,
 // sparing spares.
 func (st *state) sweepOpposingTokensLoss(sweeps []protocol.SweepView, x int, spares map[string]bool) map[string]float64 {
-	return st.sweepOpposingDeathTokens(st.sweepDeaths(sweeps, x, spares))
+	return st.expectedDeathValue(sweeps, x, spares, st.sweepOpposingDeathTokens)
 }
