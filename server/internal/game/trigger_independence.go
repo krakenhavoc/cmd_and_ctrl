@@ -5823,6 +5823,22 @@ var cardDefFieldClass = map[string]defFieldClass{
 	"GameActionReplacements": defFieldRules, "DiceModifiers": defFieldRules,
 }
 
+// combatDamageOnly reports "can't be prevented" statics that each cover
+// only combat damage (Frenzied Baloth; Questing Beast's, for creatures
+// its controller controls). Combat damage is dealt only in the combat
+// damage step, by attacking and blocking creatures; the damage a
+// resolving trigger deals is noncombat damage. So such a static changes
+// nothing an item of a trigger batch does, and the check reads past it
+// (#8682).
+func combatDamageOnly(sts []UnpreventableDamageStatic) bool {
+	for i := range sts {
+		if sts[i].Scope != UnpreventableCombat && sts[i].Scope != UnpreventableCombatByYourCreatures {
+			return false
+		}
+	}
+	return len(sts) > 0
+}
+
 // defBearsRules reports whether a definition has a rules slot set
 // (global: the board is opaque) or an own-rules slot set (own: changing
 // this permanent changes the rules).
@@ -5832,6 +5848,9 @@ func defBearsRules(d *CardDef) (global, own bool) {
 	for i := 0; i < v.NumField(); i++ {
 		f := ty.Field(i)
 		if !f.IsExported() || v.Field(i).IsZero() {
+			continue
+		}
+		if f.Name == "DamageCantBePrevented" && combatDamageOnly(d.DamageCantBePrevented) {
 			continue
 		}
 		switch class, ok := cardDefFieldClass[f.Name]; {
