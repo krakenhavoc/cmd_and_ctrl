@@ -55,8 +55,7 @@ export type EffectMotion = "full" | "short" | "still";
  * effectMotion folds the signals. Any of them makes a cue still: the
  * animations master switch off, `animations.effects` off, the setting
  * `accessibility.reduceMotion`, or the OS's `prefers-reduced-motion`
- * (DESIGN.md §4, all three). accessibility.reduceMotion is never pushed
- * into animations.ts, so the caller passes every signal.
+ * (DESIGN.md §4, all three). The caller passes every signal.
  */
 export function effectMotion(s: {
   enabled: boolean;

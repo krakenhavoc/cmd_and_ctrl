@@ -387,7 +387,6 @@
     font-size: 9px;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    opacity: 0.6;
   }
   .ctx-label {
     padding: 5px 6px 2px;
@@ -395,7 +394,6 @@
     font-size: 9px;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    opacity: 0.55;
   }
   .ctx-item {
     display: flex;
@@ -446,9 +444,6 @@
     background: var(--ready-soft);
     border-color: var(--ready);
   }
-  .ctx-item.back {
-    opacity: 0.75;
-  }
   .ctx-text {
     flex: 1;
     overflow: hidden;
@@ -462,7 +457,6 @@
   .ctx-empty {
     margin: 0;
     padding: 6px;
-    opacity: 0.7;
     line-height: 1.35;
   }
   .ctx-form {
@@ -482,7 +476,6 @@
     font-size: 9px;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    opacity: 0.6;
   }
   .ctx-field input {
     flex: 1 1 auto;

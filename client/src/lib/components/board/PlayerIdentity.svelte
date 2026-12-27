@@ -21,7 +21,7 @@
   import { scryfallImageURL } from "../../cardImage";
   import { targeting, isLegalPlayerTarget, isPicked } from "../../targeting";
   import { joinNames, stackTargets } from "../../stackTargetMarks";
-  import { settings } from "../../settings";
+  import { reducedMotion, settings } from "../../settings";
   import {
     LIFE_POPUP_MAX_LINES,
     emptyLifeTracker,
@@ -303,7 +303,7 @@
         combatMotion({
           enabled: st.animations.enabled,
           combat: st.animations.combat,
-          reduceMotion: st.accessibility.reduceMotion,
+          reduceMotion: reducedMotion(st),
         }),
         typeof document === "undefined" ? undefined : document.visibilityState,
       ),
@@ -1111,6 +1111,25 @@
       0 0 0 3px #ffe69a,
       0 0 28px rgba(255, 230, 154, 0.8);
   }
+  /* Forced colours drop the rings above and paint every border alike. */
+  @media (forced-colors: active) {
+    .identity.active .avatar-wrap {
+      outline: 2px solid CanvasText;
+      outline-offset: 2px;
+    }
+    .identity.priority .avatar-wrap {
+      outline: 6px double CanvasText;
+      outline-offset: 1px;
+    }
+    .identity:is(.targetable, .cast-targetable) .avatar-wrap {
+      outline: 3px dashed Highlight;
+      outline-offset: 2px;
+    }
+    .identity.cast-picked .avatar-wrap {
+      outline: 5px solid Highlight;
+      outline-offset: 1px;
+    }
+  }
   .identity.eliminated {
     opacity: 0.5;
     filter: grayscale(0.6);
@@ -1627,7 +1646,7 @@
     gap: 3px;
     margin-top: 0;
     margin-bottom: 2px;
-    color: var(--accent);
+    color: var(--accent-strong);
     border-color: rgba(255, 208, 122, 0.4);
     background: rgba(255, 208, 122, 0.12);
   }

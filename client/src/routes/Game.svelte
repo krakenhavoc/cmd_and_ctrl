@@ -241,7 +241,7 @@
   import { createCueTracker, turnBeginCue } from "../lib/interfaceCues";
   import { createVoiceCueTracker } from "../lib/fx/voiceCues";
   import { speakCue } from "../lib/fx/voiceWiring";
-  import { openSettings, settings, toggleMutedSetting } from "../lib/settings";
+  import { openSettings, reducedMotion, settings, toggleMutedSetting } from "../lib/settings";
   import {
     autopassSuspended,
     blockDeclarationPending,
@@ -1666,7 +1666,7 @@
       combatMotion({
         enabled: st.animations.enabled,
         combat: st.animations.combat,
-        reduceMotion: st.accessibility.reduceMotion,
+        reduceMotion: reducedMotion(st),
       }),
       typeof document === "undefined" ? undefined : document.visibilityState,
     );
@@ -5341,6 +5341,13 @@
       padding: 16px 0 32px;
     }
   }
+  /* 200% browser zoom: smaller again (ActionDock's short stage). */
+  @media (min-width: 600px) and (max-height: 620px) {
+    .mulligan-cards {
+      --fan-w: min(calc((100vw - 160px) / (var(--n, 7) * 0.95)), calc(27vh * 5 / 7));
+      padding: 8px 0 28px;
+    }
+  }
   .mulligan-card {
     position: relative;
     flex: none;
@@ -5474,6 +5481,13 @@
     display: flex;
     flex-direction: column;
     gap: 0.6rem;
+  }
+  /* A <section> inside the route's own: not the full-screen one. */
+  .life-history-seat {
+    position: static;
+    flex: none;
+    padding: 0;
+    gap: 0;
   }
   .life-history-seat-name {
     display: flex;
