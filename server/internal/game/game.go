@@ -1057,6 +1057,14 @@ type Game struct {
 	stateTriggerHold     int
 	stateTriggerChecking bool
 
+	// lifelinkHold counts the open sections of simultaneous damage, and
+	// lifelinkOwed is the lifelink life their sources owe so far, paid
+	// as one gain per source when the outermost closes
+	// (lifelink_credit.go). Both are empty between actions, so neither is
+	// snapshotted or cloned.
+	lifelinkHold int
+	lifelinkOwed []lifelinkCredit
+
 	// landingEntryCounters is the permanent whose "enters with"
 	// counters applyEntryCountersLocked is putting on right now. Those
 	// counters land after the move and before EventETB, so the turn

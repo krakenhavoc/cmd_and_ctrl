@@ -12311,6 +12311,8 @@ func (g *Game) assignAndDealCombatDamageLocked(step string) {
 	// taken half of it is not a game state, so the per-event CR 603.8
 	// check waits until every assignment here has been dealt.
 	defer g.holdStateTriggersLocked()()
+	// One lifelink gain per source for the step (lifelink_credit.go).
+	defer g.holdLifelinkLocked()()
 	// ADR 0108 §7 decision 6, CR 615.7: while a charged shield is live,
 	// the step's damage is collected and dealt all at once as the loop
 	// ends, once each shield it meets more of than it can cover has

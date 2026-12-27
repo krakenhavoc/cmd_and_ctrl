@@ -185,6 +185,8 @@ func (g *Game) settleHeldCombatDamageLocked() bool {
 	// CR 603.8 check after all of it (ADR 0107 §1), and one CR 615.7
 	// group while a charged shield is live (ADR 0108 §7).
 	defer g.holdStateTriggersLocked()()
+	// One lifelink gain per source for the step (lifelink_credit.go).
+	defer g.holdLifelinkLocked()()
 	if g.anyChargedShieldLocked() {
 		if prev, staged := g.openDamageStageLocked(g.combatDamageInstanceLocked(), true, false); staged {
 			defer g.closeDamageStageLocked(prev)
