@@ -390,7 +390,12 @@ func plainAttack(m legal.Move) bool {
 // decideAttack picks one attacker to declare, or reports that the bot
 // is done attacking this turn.
 func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, bool) {
-	d, ok := p.decideAttackAny(st, moves)
+	// #8697 (goad_buffer.go): no attack that finishes the goad's buffer.
+	safe, back := p.bufferSafeMoves(st, moves)
+	d, ok := p.decideAttackAny(st, safe)
+	if ok && back != nil {
+		d.Index = back[d.Index]
+	}
 	// #8521 (teams_play.go): a commander's attack stays on the opponent
 	// its commander damage is on.
 	if ok {
@@ -464,6 +469,12 @@ func (p *Policy) decideAttackAny(st *state, moves []legal.Move) (aiseat.Decision
 	// #3615: one kill at a time, and nothing more at a seat that is
 	// already dead (lethal_push.go).
 	secured := p.trimLethalPush(st, push)
+	// #8697: the seat that keeps a goaded army off the bot is no kill
+	// (goad_buffer.go).
+	for seat := range p.goadBuffers(st) {
+		delete(push, seat)
+		delete(secured, seat)
+	}
 	// #7450: a creature alone, with Squall's double strike or exalted,
 	// kills a seat no all-in swing does (lone_attack.go).
 	if len(push) == 0 && len(secured) == 0 {
