@@ -19,6 +19,7 @@ import {
   TABLE_ERROR_NOTICE,
 } from "./session";
 import {
+  CHAT_BOT_NOTICE,
   PROTOCOL_VERSION,
   uuid,
   type ActionType,
@@ -1364,6 +1365,13 @@ export class GameClient {
           `snapshot seq=${p.seq} generation=${p.generation} turn=${p.game?.turn?.number} seat=${p.game?.turn?.active_seat} step=${p.game?.turn?.step}`,
         );
         this.highestSeq = p.seq;
+        // The next game of a match is at the same table. What was said
+        // about the last one, "any player can undo this" included, is over.
+        // A notice is about the seat, is sent once and still holds.
+        const played = get(this.snapshot)?.match?.game;
+        if (played && played !== p.game?.match?.game) {
+          this.chat.update((lines) => lines.filter((m) => m.kind === CHAT_BOT_NOTICE));
+        }
         // Unchanged cards, seats and log lines keep their identity, so only
         // what changed re-renders.
         this.snapshot.set(p.game ? shareUnchanged(get(this.snapshot), p.game) : p.game);
