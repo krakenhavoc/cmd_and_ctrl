@@ -160,27 +160,13 @@ func Cmdr2S33StashCounters(g *game.Game, _, source uuid.UUID) int {
 // subtype tag (an alternation, game.ManaRestrictAnyType's shape).
 const Cmdr2S33OutlawSubtypes = "Assassin|Mercenary|Pirate|Rogue|Warlock"
 
-// cmdr2S33YouCastYourFirstOutlawSpellEachTurn is "whenever you cast your
+// Cmdr2S33YouCastYourFirstOutlawSpellEachTurn is "whenever you cast your
 // first outlaw spell each turn": the cast is an outlaw spell of the source's
-// controller and no earlier cast this turn by that player was one (the event
-// log keeps the order, as Torgal's "first Human" does).
+// controller, and the turn's cast tally, which counted it before the event,
+// holds no other. The tally reads each spell as it became cast (CR 601.2i), so
+// Petty Theft, the Adventure of an outlaw card, is not one.
 func Cmdr2S33YouCastYourFirstOutlawSpellEachTurn(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-	outlaw := B40Outlaw()
-	if !YouCast(outlaw)(ev, source, lki, g) {
-		return false
-	}
-	for _, prev := range g.EventsThisTurn() {
-		if prev.Seq >= ev.Seq {
-			break
-		}
-		if prev.Kind != game.EventCast || prev.Actor != ev.Actor {
-			continue
-		}
-		if c, ok := g.LookupCardForEffect(prev.CardID); ok && outlaw(g, ev.Actor, c) {
-			return false
-		}
-	}
-	return true
+	return YouCast(B40Outlaw())(ev, source, lki, g) && g.CastTallyFor(ev.Actor).Outlaw == 1
 }
 
 // cmdr2S33ReturnTargetedCardsTogether is "return the targets to the

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log/slog"
 	"math/bits"
+	"slices"
 	"strings"
 	"sync"
 
@@ -14076,6 +14077,10 @@ func (g *Game) castTargetsACreatureLocked(targets []TargetRef) bool {
 	return false
 }
 
+// outlawSubtypes is the five creature types that make a card an outlaw, as
+// the reminder text of Outlaws of Thunder Junction lists them.
+var outlawSubtypes = []string{"Assassin", "Mercenary", "Pirate", "Rogue", "Warlock"}
+
 // tallyCastSpellLocked is `tally` with spell `sc`, cast from zone `src`,
 // counted by its characteristics (CR 601.2i): its colours, card types and
 // subtypes, and its mana value. mv is that mana value, when it can be
@@ -14146,6 +14151,23 @@ func (g *Game) tallyCastSpellLocked(tally CastTally, sc *Card, src ZoneKind) (_ 
 	// Serah Farron's "first legendary creature spell you cast each turn".
 	if characteristicHasType(ch, "Creature") && characteristicHasSupertype(ch, "Legendary") {
 		tally.LegendaryCreature++
+	}
+	// Torgal, A Fine Hound's "first Human creature spell each turn".
+	if characteristicHasType(ch, "Creature") {
+		tally = tally.withCreatureSpell(ch)
+	}
+	// Discreet Retreat's "first outlaw spell each turn".
+	if slices.ContainsFunc(outlawSubtypes, func(s string) bool { return characteristicHasSubtype(ch, s) }) {
+		tally.Outlaw++
+	}
+	// Peri Brown's "first historic spell you cast each turn" (CR 700.6)
+	// and Ashad's "first nonlegendary artifact spell".
+	artifact, legendary := characteristicHasType(ch, "Artifact"), characteristicHasSupertype(ch, "Legendary")
+	if artifact || legendary || characteristicHasSubtype(ch, "Saga") {
+		tally.Historic++
+	}
+	if artifact && !legendary {
+		tally.NonlegendaryArtifact++
 	}
 	// Momo, Friendly Flier's "first non-Lemur creature spell with
 	// flying" (#5075).
