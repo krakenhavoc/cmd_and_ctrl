@@ -1,6 +1,7 @@
 package heuristic
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
@@ -63,13 +64,19 @@ func (st *state) stackHarmToBesides(c *protocol.CardView, removals, abilities bo
 		return h, false
 	}
 	items := st.view.StackItems
-	if st.pendingBatch && abilities && len(st.view.PendingTriggers) > 0 {
+	var pending []protocol.StackItemView
+	if st.pendingBatch && abilities {
 		// #7025 (spread_triggers.go): an announced batch-mate's picks
 		// are on their way onto the stack.
-		items = append(append([]protocol.StackItemView(nil), items...), st.view.PendingTriggers...)
+		pending = st.view.PendingTriggers
 	}
-	for i := range items {
-		it := &items[i]
+	for i := range len(items) + len(pending) {
+		var it *protocol.StackItemView
+		if i < len(items) {
+			it = &items[i]
+		} else {
+			it = &pending[i-len(items)]
+		}
 		if removals && abilities && st.selfSacrificed(it, c) {
 			// #7963 (self_sacrifice_doom.go): its own upkeep trigger
 			// sacrifices it (Eldrazi Monument with no creature).
@@ -82,6 +89,11 @@ func (st *state) stackHarmToBesides(c *protocol.CardView, removals, abilities bo
 		if removals && abilities && st.itemDestroys(it, c) {
 			// #7831 (stack_destroy_rows.go): a loyalty or enters destroy.
 			h.removed, found = true, true
+			continue
+		}
+		if !slices.ContainsFunc(it.Targets, func(ref protocol.TargetRefView) bool { return ref.ID == c.InstanceID }) {
+			// Before the item's own row is looked up: on a wide board
+			// most of the stack points at something else (#8623).
 			continue
 		}
 		var card *protocol.CardView

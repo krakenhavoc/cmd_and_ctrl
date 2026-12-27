@@ -51,9 +51,10 @@ func counterAnthemPumped(st *state, attackers []*protocol.CardView) []*protocol.
 	var pumps []protocol.PumpView
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
-		if c.Controller != st.me || c.Unimplemented || st.doomedOnStack(c, true, true) {
+		if c.Controller != st.me || c.Unimplemented {
 			continue
 		}
+		from := len(pumps)
 		for ri := range c.AbilityRows {
 			r := &c.AbilityRows[ri]
 			if r.Kind != "triggered" || r.Purpose == nil || r.Purpose.Fires != "creature_attacks" || r.Purpose.CounterAnthem == nil {
@@ -63,6 +64,10 @@ func counterAnthemPumped(st *state, attackers []*protocol.CardView) []*protocol.
 			if have := c.Counters[ca.Kind]; have < ca.Threshold && have+declared >= ca.Threshold {
 				pumps = append(pumps, ca.Pump)
 			}
+		}
+		// Asked last: it walks the stack (#8623, attackPingRows).
+		if len(pumps) > from && st.doomedOnStack(c, true, true) {
+			pumps = pumps[:from]
 		}
 	}
 	if len(pumps) == 0 {
