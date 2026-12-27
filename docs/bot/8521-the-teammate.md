@@ -162,6 +162,13 @@ of the controller alone. Data119's arena games on roll-up 121 caught:
   the teammate's only creature, its commander. `enterEdictValue` now charges
   the teammate's cheapest qualifying creature.
 
+- **Harmful counters and shrinks at the teammate's creature (#8620).** Bounty
+  Board marked the teammate's commander, and the counter pays the other team
+  when that creature dies. `lastingMarkValue`, `lastingShrinkValue`,
+  `opposingShrinkValue` and a harm until end of turn in `temporaryEffectValue`
+  now charge the teammate's creature as the bot's own.
+  [The games](../bot-measurements/8620-harmful-counters-on-the-teammates-creature.md).
+
 On the same seeds, all-heuristic 2HG tables went from 23 picks aimed to harm a
 teammate in 16 games to none. The removals still counted as teammate fire come
 from symmetric effects such as Supreme Verdict, Austere Command and Grave Pact,
