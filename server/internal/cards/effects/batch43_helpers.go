@@ -107,7 +107,7 @@ func B43ALandAnOpponentControlsEntered(ev game.Event, source *game.Card, g *game
 		return uuid.Nil, false
 	}
 	c, ok := g.LookupCardForEffect(ev.CardID)
-	if !ok || !c.IsLand() || c.Controller == source.Controller {
+	if !ok || !c.IsLand() || !g.IsOpponent(source.Controller, c.Controller) {
 		return uuid.Nil, false
 	}
 	if p := g.PlayerByIDForEffect(c.Controller); p == nil {

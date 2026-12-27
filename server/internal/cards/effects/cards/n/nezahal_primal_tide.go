@@ -34,7 +34,7 @@ func init() {
 		Purpose:         game.Purpose{Draws: 1},
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				if ev.Kind != game.EventCast || ev.Actor == source.Controller {
+				if ev.Kind != game.EventCast || !g.IsOpponent(source.Controller, ev.Actor) {
 					return false
 				}
 				spell, ok := g.LookupCardForEffect(ev.CardID)

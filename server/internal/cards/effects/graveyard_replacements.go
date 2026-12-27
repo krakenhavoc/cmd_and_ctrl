@@ -184,7 +184,7 @@ func (r GraveyardBecomesExile) Build() game.ReplacementEffect {
 			if r.YoursOnly && (ev.NewZoneOwner == uuid.Nil || ev.NewZoneOwner != src.Controller) {
 				return false
 			}
-			if r.OpponentsOnly && (ev.NewZoneOwner == uuid.Nil || ev.NewZoneOwner == src.Controller) {
+			if r.OpponentsOnly && (ev.NewZoneOwner == uuid.Nil || !g.IsOpponent(src.Controller, ev.NewZoneOwner)) {
 				return false
 			}
 			if r.NotControlledByYou {

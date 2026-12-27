@@ -227,7 +227,7 @@ func (g *Game) TargetRelationMatchesForEffect(clause *TargetClause, ref TargetRe
 		return anchor.Kind == TargetPlayer && anchor.ID != uuid.Nil && z.Kind == ZoneGraveyard && z.Owner == anchor.ID
 	case TargetControlledByOpponentOfPlayer:
 		return anchor.Kind == TargetPlayer && anchor.ID != uuid.Nil && z.Kind == ZoneBattlefield &&
-			c.Controller != anchor.ID
+			g.IsOpponent(anchor.ID, c.Controller)
 	case TargetControlledByTargetPlayer:
 		return anchor.Kind == TargetPlayer && anchor.ID != uuid.Nil && z.Kind == ZoneBattlefield &&
 			c.Controller == anchor.ID

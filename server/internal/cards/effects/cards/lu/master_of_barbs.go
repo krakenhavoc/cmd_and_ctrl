@@ -25,7 +25,7 @@ func init() {
 		PrintedKeywords: []string{"menace"},
 		Triggered: []game.TriggeredAbility{
 			effects.OncePerBatch(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return !ev.Combat && ev.Amount > 0 && ev.Target != source.Controller &&
+				return !ev.Combat && ev.Amount > 0 && g.IsOpponent(source.Controller, ev.Target) &&
 					g.PlayerByIDForEffect(ev.Target) != nil
 			}, "Master of Barbs — creatures you control get +1/+0 until end of turn",
 				effects.Do(effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 1, Label: "Master of Barbs — +1/+0"}))),

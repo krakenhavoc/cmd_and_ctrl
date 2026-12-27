@@ -49,7 +49,7 @@ func callousOppressorAsEnters(card *game.Card, ctx *effects.Context) error {
 	g := ctx.Game
 	var opponents []uuid.UUID
 	for _, p := range g.Seats {
-		if p != nil && !p.Eliminated && p.ID != card.Controller {
+		if p != nil && !p.Eliminated && g.IsOpponent(card.Controller, p.ID) {
 			opponents = append(opponents, p.ID)
 		}
 	}

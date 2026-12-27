@@ -39,7 +39,7 @@ func init() {
 			Watches:     []game.EventKind{game.EventDealDamage},
 			DamageWatch: game.DamageWatch{CombatOnly: true},
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return ev.Source == source.InstanceID && ev.Target != source.Controller &&
+				return ev.Source == source.InstanceID && g.IsOpponent(source.Controller, ev.Target) &&
 					effects.CombatDamageToPlayerBy(ev, source.Controller, g)
 			},
 			TargetsFrom: s82MomB12RaptorTargets,

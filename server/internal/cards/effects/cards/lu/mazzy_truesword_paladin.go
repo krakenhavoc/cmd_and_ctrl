@@ -39,7 +39,7 @@ func init() {
 					return false
 				}
 				p := effects.AttackedPlayer(g, ev)
-				if p == uuid.Nil || p == source.Controller {
+				if p == uuid.Nil || !g.IsOpponent(source.Controller, p) {
 					return false
 				}
 				c, ok := g.LookupCardForEffect(ev.CardID)

@@ -25,8 +25,8 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"trample"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventChangeLife, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return ev.Kind == game.EventChangeLife && ev.Amount > 0 && ev.Target != source.Controller
+			effects.On(game.EventChangeLife, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				return ev.Kind == game.EventChangeLife && ev.Amount > 0 && g.IsOpponent(source.Controller, ev.Target)
 			}, name+" — put that many +1/+1 counters on it", effects.PutThatManyCountersOnThisFromTheEvent),
 		},
 	})

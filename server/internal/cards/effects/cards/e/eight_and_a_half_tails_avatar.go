@@ -48,7 +48,7 @@ func eightAndAHalfTailsAvatarProtect(g *game.Game, item *game.StackItem) error {
 	}
 	var open []string
 	for _, color := range []string{"W", "U", "B", "R", "G"} {
-		if !game.ProtectedFrom(&c, &game.Characteristic{Colors: []string{color}}) {
+		if !game.ProtectedFrom(g, &c, &game.Characteristic{Colors: []string{color}}) {
 			open = append(open, color)
 		}
 	}

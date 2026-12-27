@@ -640,7 +640,7 @@ func (g *Game) PlayerProtectedFromLocked(p *Player, src *Characteristic) (Protec
 		//
 		// "Each of your opponents" (#2745) is bound, to this player.
 		q = bindPlayerProtectionQuality(p.ID, q)
-		if q.Matches(src) {
+		if q.matchesAt(g, src) {
 			out, found = q, true
 			return false
 		}
@@ -719,7 +719,7 @@ func (g *Game) canPlayerBeTargetedByLocked(p *Player, src TargetSource) bool {
 			// on the battlefield lets this source's controller
 			// target the player as though they didn't have it
 			// (Kaya, Bane of the Dead; #1560).
-			if p.ID != src.Controller && !g.playerHexproofBypassedLocked(p, src.Controller) {
+			if g.IsOpponent(p.ID, src.Controller) && !g.playerHexproofBypassedLocked(p, src.Controller) {
 				allowed = false
 				return false
 			}
@@ -730,7 +730,7 @@ func (g *Game) canPlayerBeTargetedByLocked(p *Player, src TargetSource) bool {
 		// protection's, and the waiver is hexproof's too.
 		if IsHexproofFromToken(tok) {
 			hq, hok := ParseHexproofFromQuality(tok)
-			if !hok || p.ID == src.Controller {
+			if !hok || !g.IsOpponent(p.ID, src.Controller) {
 				return true
 			}
 			if !charsRead {
@@ -752,7 +752,7 @@ func (g *Game) canPlayerBeTargetedByLocked(p *Player, src TargetSource) bool {
 		// Bound the way PlayerProtectedFromLocked binds — see its
 		// comment.
 		q = bindPlayerProtectionQuality(p.ID, q)
-		if q.Matches(chars) {
+		if q.matchesAt(g, chars) {
 			allowed = false
 			return false
 		}

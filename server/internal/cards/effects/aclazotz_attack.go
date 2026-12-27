@@ -30,7 +30,7 @@ var aclazotzDraw = game.RegisterPromptRunThen("prompt-run/aclazotz-draw", func(g
 	discards := r.Discards()
 	cant := 0
 	for _, p := range g.Seats {
-		if p == nil || p.Eliminated || p.ID == you {
+		if p == nil || p.Eliminated || !g.IsOpponent(you, p.ID) {
 			continue
 		}
 		if len(discards.By(p.ID)) == 0 {

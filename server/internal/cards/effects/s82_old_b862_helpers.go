@@ -58,7 +58,7 @@ func S82OldB862NamelessRaceCap(g *game.Game, source *game.Card) int {
 		return c.HasColor(white) && !IsToken(c)
 	})
 	for _, p := range g.Seats {
-		if p == nil || p.Eliminated || p.ID == source.Controller || p.Graveyard == nil {
+		if p == nil || p.Eliminated || !g.IsOpponent(source.Controller, p.ID) || p.Graveyard == nil {
 			continue
 		}
 		for _, c := range p.Graveyard.Cards {

@@ -315,7 +315,7 @@ func (g *Game) damageRecipientsMatchLocked(e ScopedEffect, m Mod, target uuid.UU
 	if p := g.playerByIDLocked(target); p != nil {
 		switch m.Recipients {
 		case DamageRecipientsOpponents, DamageRecipientsOpponentsAndTheirPermanents:
-			return e.Controller != uuid.Nil && p.ID != e.Controller
+			return e.Controller != uuid.Nil && g.IsOpponent(e.Controller, p.ID)
 		case DamageRecipientsPlayerAndTheirPermanents:
 			return p.ID == m.Player
 		case DamageRecipientsPlayersAndBattles:
@@ -329,7 +329,7 @@ func (g *Game) damageRecipientsMatchLocked(e ScopedEffect, m Mod, target uuid.UU
 	}
 	switch m.Recipients {
 	case DamageRecipientsOpponentsAndTheirPermanents:
-		return e.Controller != uuid.Nil && c.Controller != uuid.Nil && c.Controller != e.Controller
+		return e.Controller != uuid.Nil && c.Controller != uuid.Nil && g.IsOpponent(e.Controller, c.Controller)
 	case DamageRecipientsPlayerAndTheirPermanents:
 		return c.Controller == m.Player
 	case DamageRecipientsCreatures:

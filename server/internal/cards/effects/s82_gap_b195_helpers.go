@@ -40,7 +40,7 @@ func GapB195AnAttackerAttackedYou(ev game.Event, source *game.Card, _ game.Chara
 // one of your opponents": an attack declaration at a player other than the
 // source's controller.
 func GapB195AnAttackerAttackedOneOfYourOpponents(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-	return ev.Kind == game.EventAttack && ev.CardID != uuid.Nil && ev.Target != source.Controller &&
+	return ev.Kind == game.EventAttack && ev.CardID != uuid.Nil && g.IsOpponent(source.Controller, ev.Target) &&
 		g.PlayerByIDForEffect(ev.Target) != nil
 }
 

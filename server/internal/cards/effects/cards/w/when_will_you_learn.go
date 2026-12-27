@@ -33,7 +33,7 @@ func init() {
 					ctx := effects.NewContext(g, item)
 					var tops []uuid.UUID
 					for _, seat := range effects.ApnapLivingSeats(g) {
-						if seat == item.Controller {
+						if !g.IsOpponent(item.Controller, seat) {
 							continue
 						}
 						if p := g.PlayerByIDForEffect(seat); p != nil && p.Library != nil && len(p.Library.Cards) > 0 {

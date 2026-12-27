@@ -64,7 +64,7 @@ var roarOfResistancePaid = effects.PayUnlessBranches("pay-unless/roar-of-resista
 					return false
 				}
 				defender := g.DefendingPlayerForAttackForEffect(c.AttackingTarget)
-				return defender != uuid.Nil && defender != you
+				return defender != uuid.Nil && g.IsOpponent(you, defender)
 			},
 			Label: "Roar of Resistance — +2/+0",
 		}.Apply(ctx)

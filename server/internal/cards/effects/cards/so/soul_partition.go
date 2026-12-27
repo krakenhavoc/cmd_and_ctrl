@@ -41,7 +41,7 @@ func init() {
 // ceases to exist in exile (CR 111.7), so the grant over it never lands.
 func soulPartitionTax(ctx *effects.Context, id uuid.UUID) int {
 	c, ok := ctx.Game.LookupCardForEffect(id)
-	if ok && c.Owner != ctx.Controller() {
+	if ok && ctx.Game.IsOpponent(ctx.Controller(), c.Owner) {
 		return 2
 	}
 	return 0

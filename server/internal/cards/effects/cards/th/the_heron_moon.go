@@ -64,7 +64,7 @@ func init() {
 						return false
 					}
 					c, ok := g.LookupCardForEffect(ev.CardID)
-					return ok && c.Owner != uuid.Nil && c.Owner != source.Controller
+					return ok && c.Owner != uuid.Nil && g.IsOpponent(source.Controller, c.Owner)
 				},
 				Key:    name + " — cards an opponent owns were put into exile: a release counter",
 				Effect: heronMoonRelease,

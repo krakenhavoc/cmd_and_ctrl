@@ -81,5 +81,5 @@ func StrixhavenCreatureDealtCombatDamageToYou(ev game.Event, source *game.Card, 
 // strixhavenYourCreatureDealtCombatDamageToAnOpponent — a creature the
 // source's controller controls dealt combat damage to an opponent.
 func strixhavenYourCreatureDealtCombatDamageToAnOpponent(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-	return ev.Target != source.Controller && CombatDamageToPlayerBy(ev, source.Controller, g)
+	return g.IsOpponent(source.Controller, ev.Target) && CombatDamageToPlayerBy(ev, source.Controller, g)
 }

@@ -18,11 +18,11 @@ import (
 // The first line is LooksAtFaceDownCreatures (game/face_down_look.go,
 // #5251): while Found Footage is on the battlefield with its abilities,
 // its controller's view shows the card under every face-down creature
-// another player controls, and nobody else's view changes (a spectator,
+// an opponent controls, and nobody else's view changes (a spectator,
 // another opponent and the replay keep seeing a face-down 2/2). It is
 // read on every frame and never stored, so the look ends the moment the
-// Clue is sacrificed or leaves. Every other player is an opponent in a
-// free-for-all (CR 806.1).
+// Clue is sacrificed or leaves. A teammate's creatures stay hidden (CR
+// 102.3).
 //
 // The sacrifice is Test of Priorities' "Surveil 2, then draw a card":
 // the draw rides the surveil prompt's keyed continuation, so the card

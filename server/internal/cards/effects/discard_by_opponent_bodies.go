@@ -91,8 +91,8 @@ func ObjectStillInAGraveyard(g *game.Game, o game.ObjectRef) bool {
 }
 
 // opponentCausedYourDiscard is opponentCausedYourDiscardCondition.
-func opponentCausedYourDiscard(ev game.Event, dt *game.DelayedTrigger, _ *game.Game, _ game.EffectParams) bool {
-	return game.DiscardCausedByOpponentOf(ev, dt.Controller)
+func opponentCausedYourDiscard(ev game.Event, dt *game.DelayedTrigger, g *game.Game, _ game.EffectParams) bool {
+	return game.DiscardCausedByOpponentOf(g, ev, dt.Controller)
 }
 
 // scheduleReturnOfThisCard schedules a "return this card from your

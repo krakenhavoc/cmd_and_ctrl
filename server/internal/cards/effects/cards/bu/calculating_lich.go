@@ -37,7 +37,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				opp := effects.AttackedPlayer(g, ev)
-				return opp != uuid.Nil && opp != source.Controller
+				return opp != uuid.Nil && g.IsOpponent(source.Controller, opp)
 			}, "Calculating Lich — the attacked player loses 1 life", calculatingLichDrain),
 		},
 	})

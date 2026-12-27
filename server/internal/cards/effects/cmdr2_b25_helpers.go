@@ -114,7 +114,7 @@ func Cmdr2B25OpponentCreatureDiedWithACounter(ev game.Event, source *game.Card, 
 	if !ok {
 		return false
 	}
-	if controller := LeftUnderControlOf(ev, dead); controller == source.Controller || g.PlayerByIDForEffect(controller) == nil {
+	if controller := LeftUnderControlOf(ev, dead); !g.IsOpponent(source.Controller, controller) || g.PlayerByIDForEffect(controller) == nil {
 		return false
 	}
 	counters := g.LastKnownCountersForEffect(ev.CardID)

@@ -39,7 +39,7 @@ func init() {
 				}),
 			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				_, controller, ok := effects.S82BroB08ArtifactLeft(ev, g)
-				return ok && controller != source.Controller
+				return ok && g.IsOpponent(source.Controller, controller)
 			}, "Sardian Avenger — 1 damage to that player", func(g *game.Game, item *game.StackItem) error {
 				if item.Trigger == nil {
 					return nil

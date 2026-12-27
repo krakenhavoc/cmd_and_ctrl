@@ -33,7 +33,7 @@ func TrekB22AbilitiesFromOpponentsArtifactSourcesCantTargetThis(label string) ga
 		Label: label,
 		Zones: []game.ZoneKind{game.ZoneBattlefield},
 		Forbids: func(q game.TargetingQuery) bool {
-			if q.Card.InstanceID != q.Source.InstanceID || q.Controller == q.Card.Controller {
+			if q.Card.InstanceID != q.Source.InstanceID || !q.Game.IsOpponent(q.Card.Controller, q.Controller) {
 				return false
 			}
 			if q.Controller == uuid.Nil || q.By.IsSpell() {

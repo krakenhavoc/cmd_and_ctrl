@@ -1065,7 +1065,7 @@ func scopedReplacementMeetsLocked(g *Game, e ScopedEffect, m Mod, ev *Replacemen
 	case ModMultiplyTokens:
 		return multiplyTokensAppliesLocked(m, ev)
 	case ModRedirectTokens:
-		return redirectTokensAppliesLocked(m, ev)
+		return redirectTokensAppliesLocked(g, m, ev)
 	case ModLandManaIsColor:
 		return landManaColorAppliesLocked(g, m, ev)
 	case ModLandManaOfChosenColor:

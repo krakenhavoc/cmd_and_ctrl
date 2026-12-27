@@ -169,7 +169,7 @@ func (g *Game) scopedHexproofWaiverLocked(by uuid.UUID, card *Card, player *Play
 			continue
 		}
 		if player != nil {
-			if scopeCoversPlayer(e.Scope, e.Controller, player.ID) {
+			if scopeCoversPlayer(g, e.Scope, e.Controller, player.ID) {
 				return true
 			}
 			continue
@@ -200,8 +200,8 @@ func scopedEffectHasMod(e *ScopedEffect, k ModKind) bool {
 // that names players at all — "your opponents", the "you" being
 // `controller` — so every other scope covers none, and no record
 // written before it changes meaning.
-func scopeCoversPlayer(scope AffectedScope, controller, player uuid.UUID) bool {
-	return scope == ScopeOpponentsAndTheirCreatures && player != uuid.Nil && player != controller
+func scopeCoversPlayer(g *Game, scope AffectedScope, controller, player uuid.UUID) bool {
+	return scope == ScopeOpponentsAndTheirCreatures && player != uuid.Nil && g.IsOpponent(controller, player)
 }
 
 // anyHexproofBypassLocked walks every waiver on the battlefield,

@@ -26,7 +26,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Answers: game.AnswerRestrict},
 		CastCondition: func(g *game.Game, caster uuid.UUID, _ game.Card) bool {
-			return g.Turn.Step == game.StepUpkeep && !effects.IsYourTurn(g, caster)
+			return g.Turn.Step == game.StepUpkeep && effects.GapB127IsOpponentsTurn(g, caster)
 		},
 		CastConditionLabel: "Cast this spell only during an opponent's upkeep.",
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

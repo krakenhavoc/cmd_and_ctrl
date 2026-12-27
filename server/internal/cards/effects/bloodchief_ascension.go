@@ -109,7 +109,7 @@ func B06CardInOpponentsGraveyard(ev game.Event, controller uuid.UUID, g *game.Ga
 		return uuid.Nil, false
 	}
 	z := g.FindCardZoneForEffect(ev.CardID)
-	if z == nil || z.Kind != game.ZoneGraveyard || z.Owner == uuid.Nil || z.Owner == controller {
+	if z == nil || z.Kind != game.ZoneGraveyard || z.Owner == uuid.Nil || !g.IsOpponent(controller, z.Owner) {
 		return uuid.Nil, false
 	}
 	if g.PlayerByIDForEffect(z.Owner) == nil {

@@ -38,7 +38,7 @@ func init() {
 					return false
 				}
 				p := g.PlayerByIDForEffect(ev.DamageTarget)
-				return p != nil && p.ID != src.Controller
+				return p != nil && g.IsOpponent(src.Controller, p.ID)
 			},
 			Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 				ev.DamageAmount += 2

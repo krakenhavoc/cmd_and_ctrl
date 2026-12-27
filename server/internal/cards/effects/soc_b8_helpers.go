@@ -87,7 +87,7 @@ func SocB8ExileTokensAtNextEndStep(key, label string) game.TailRef {
 // player who is an opponent of `player` — the player, not a planeswalker
 // or battle that player controls or protects (CR 508.1b).
 func SocB8AttackingAnOpponentOf(g *game.Game, player uuid.UUID, c game.Card) bool {
-	if c.AttackingTarget == uuid.Nil || c.AttackingTarget == player {
+	if c.AttackingTarget == uuid.Nil || !g.IsOpponent(player, c.AttackingTarget) {
 		return false
 	}
 	return EachOpponent(g, player, func(opp uuid.UUID) bool { return opp == c.AttackingTarget })

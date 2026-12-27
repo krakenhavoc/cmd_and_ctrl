@@ -88,7 +88,7 @@ func weddingRingOpponentGainedLife(ev game.Event, source *game.Card, _ game.Char
 // opponent of the source's controller, controls an artifact named
 // Wedding Ring, and it is their turn.
 func weddingRingHolderOnTheirTurn(g *game.Game, source *game.Card, player uuid.UUID) bool {
-	if player == source.Controller || !IsYourTurn(g, player) {
+	if !g.IsOpponent(source.Controller, player) || !IsYourTurn(g, player) {
 		return false
 	}
 	for _, c := range g.BattlefieldCardsForEffect() {

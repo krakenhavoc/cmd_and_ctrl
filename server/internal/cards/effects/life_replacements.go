@@ -80,11 +80,11 @@ func (l LifeGainBecomes) Build() game.ReplacementEffect {
 	return game.ReplacementEffect{
 		ScalesOnly: scales,
 		Watches:    []game.EventKind{game.EventChangeLife},
-		AppliesTo: func(ev *game.ReplacementEvent, _ *game.Game, src *game.Card) bool {
+		AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
 			if ev.Kind != game.RepEventLife || ev.LifeDelta <= 0 {
 				return false
 			}
-			return l.scopeMatches(ev.LifePlayer, src)
+			return l.scopeMatches(g, ev.LifePlayer, src)
 		},
 		Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 			if l.Amount == nil {
@@ -102,13 +102,13 @@ func (l LifeGainBecomes) Build() game.ReplacementEffect {
 }
 
 // scopeMatches answers "is this a gain this card cares about?".
-func (l LifeGainBecomes) scopeMatches(gainer uuid.UUID, src *game.Card) bool {
+func (l LifeGainBecomes) scopeMatches(g *game.Game, gainer uuid.UUID, src *game.Card) bool {
 	if src == nil || src.Controller == uuid.Nil {
 		return false
 	}
 	switch l.Scope {
 	case LifeGainByOpponents:
-		return gainer != src.Controller
+		return g.IsOpponent(src.Controller, gainer)
 	case LifeGainByController:
 		return gainer == src.Controller
 	}
@@ -140,7 +140,7 @@ func OpponentsLoseTwiceThatMuchLifeDuringYourTurn(label string) game.Replacement
 			if ev.Kind != game.RepEventLife || ev.LifeDelta >= 0 {
 				return false
 			}
-			if src == nil || src.Controller == uuid.Nil || ev.LifePlayer == src.Controller {
+			if src == nil || src.Controller == uuid.Nil || !g.IsOpponent(src.Controller, ev.LifePlayer) {
 				return false
 			}
 			return IsActivePlayer(g, src.Controller)

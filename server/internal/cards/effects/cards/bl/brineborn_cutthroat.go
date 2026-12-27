@@ -24,7 +24,7 @@ func init() {
 				if ev.Actor != source.Controller {
 					return false
 				}
-				return !effects.IsActivePlayer(g, source.Controller)
+				return effects.GapB127IsOpponentsTurn(g, source.Controller)
 			}, "Brineborn Cutthroat — +1/+1 counter", effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
 		},
 	})

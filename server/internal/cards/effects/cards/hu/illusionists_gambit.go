@@ -42,7 +42,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		CastCondition: func(g *game.Game, controller uuid.UUID, _ game.Card) bool {
 			active := effects.ActivePlayerIDOf(g)
-			return active != uuid.Nil && active != controller && g.Turn.Step == game.StepDeclareBlockers
+			return active != uuid.Nil && g.IsOpponent(controller, active) && g.Turn.Step == game.StepDeclareBlockers
 		},
 		CastConditionLabel: "Cast this spell only during the declare blockers step on an opponent's turn.",
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

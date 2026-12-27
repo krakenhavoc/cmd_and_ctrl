@@ -96,7 +96,7 @@ func gontiCombatDamageToYourOpponent(ev game.Event, source *game.Card, _ game.Ch
 	if ev.Kind != game.EventDealDamage || !ev.Combat || ev.Amount <= 0 {
 		return false
 	}
-	if ev.Target == source.Controller {
+	if !g.IsOpponent(source.Controller, ev.Target) {
 		return false
 	}
 	if p := g.PlayerByIDForEffect(ev.Target); p == nil {

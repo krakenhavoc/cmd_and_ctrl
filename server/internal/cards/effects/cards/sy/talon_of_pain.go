@@ -29,7 +29,7 @@ func init() {
 		XMatters:     true,
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				if ev.Amount <= 0 || ev.Source == source.InstanceID || ev.Target == source.Controller || g.PlayerByIDForEffect(ev.Target) == nil {
+				if ev.Amount <= 0 || ev.Source == source.InstanceID || !g.IsOpponent(source.Controller, ev.Target) || g.PlayerByIDForEffect(ev.Target) == nil {
 					return false
 				}
 				controller, ok := effects.B34DamageSourceController(ev, g)

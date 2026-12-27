@@ -67,7 +67,7 @@ func init() {
 // other than you, from a creature you control that is an Assassin. "Assassin"
 // is a word of the source's text (CR 612.2).
 func etrataAssassinHitAnOpponent(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-	if !effects.CombatDamageToPlayerBy(ev, source.Controller, g) || ev.Target == source.Controller {
+	if !effects.CombatDamageToPlayerBy(ev, source.Controller, g) || !g.IsOpponent(source.Controller, ev.Target) {
 		return false
 	}
 	src, ok := g.LookupCardForEffect(ev.Source)

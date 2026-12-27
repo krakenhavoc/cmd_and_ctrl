@@ -49,7 +49,7 @@ func frontierWarmongerAttackedAnOpponentOrTheirWalker(ev game.Event, source *gam
 		return false
 	}
 	defender := effects.B17DefendingPlayer(g, ev)
-	if defender == uuid.Nil || defender == source.Controller {
+	if defender == uuid.Nil || !g.IsOpponent(source.Controller, defender) {
 		return false
 	}
 	if p := g.PlayerByIDForEffect(defender); p == nil || p.Eliminated {

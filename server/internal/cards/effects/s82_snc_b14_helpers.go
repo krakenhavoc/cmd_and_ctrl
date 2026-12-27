@@ -33,7 +33,7 @@ func S82SncB14AnOpponentDrewAtLeast(n int) CostPredicate {
 			return false
 		}
 		for _, p := range q.Game.Seats {
-			if p == nil || p.Eliminated || p.ID == q.Controller {
+			if p == nil || p.Eliminated || !q.Game.IsOpponent(q.Controller, p.ID) {
 				continue
 			}
 			if len(q.Game.DrawnThisTurn[p.ID]) >= n {

@@ -2840,7 +2840,7 @@ func planDamage(g *game.Game, c *game.PendingChoice) (splitPlan, bool) {
 				// which is held, not marked, until the step is dealt.
 				pl.cost[i] = max(b.LethalDamageThreshold()-b.DamageMarked-g.HeldCombatDamageToForEffect(id), 1)
 			}
-			pl.value[i] = killValue(b, attacker)
+			pl.value[i] = killValue(g, b, attacker)
 		}
 		need += pl.cost[i]
 	}
@@ -3147,11 +3147,11 @@ func (pl splitPlan) label(s DamageSplit) string {
 // attacker, whose damage is prevented (CR 702.16e).
 // heuristic.orderedKills prices a kill the same way from the view, so
 // a bot's combat plan and the split it is offered agree.
-func killValue(b, attacker *game.Card) int {
+func killValue(g *game.Game, b, attacker *game.Card) int {
 	if game.IsIndestructible(b) {
 		return 0
 	}
-	if attacker != nil && game.HasProtection(b) && game.ProtectedFrom(b, game.SourceCharacteristics(attacker)) {
+	if attacker != nil && game.HasProtection(b) && game.ProtectedFrom(g, b, game.SourceCharacteristics(attacker)) {
 		return 0
 	}
 	return 1 + b.CurrentPower() + max(b.CurrentToughness(), 0)

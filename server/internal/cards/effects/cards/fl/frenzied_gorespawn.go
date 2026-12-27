@@ -41,7 +41,7 @@ func init() {
 			enters,
 			effects.OncePerBatchPerPlayer(effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				defender := effects.AttackedPlayer(g, ev)
-				if defender == uuid.Nil || defender == source.Controller {
+				if defender == uuid.Nil || !g.IsOpponent(source.Controller, defender) {
 					return false
 				}
 				p := g.PlayerByIDForEffect(defender)

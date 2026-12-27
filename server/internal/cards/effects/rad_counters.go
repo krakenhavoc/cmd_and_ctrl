@@ -47,10 +47,10 @@ func EachPlayerGetsRadCounters(g *game.Game, giver uuid.UUID, n int) error {
 }
 
 // eachOpponentGetsRadCounters is "each opponent gets n rad counters":
-// every player still in the game other than `giver`.
+// every opponent of `giver` still in the game.
 func EachOpponentGetsRadCounters(g *game.Game, giver uuid.UUID, n int) error {
 	for _, p := range g.Seats {
-		if p == nil || p.Eliminated || p.ID == giver {
+		if p == nil || p.Eliminated || !g.IsOpponent(giver, p.ID) {
 			continue
 		}
 		if err := PlayerGetsRadCounters(g, giver, p.ID, n); err != nil {

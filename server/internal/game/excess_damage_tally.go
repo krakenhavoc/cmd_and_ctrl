@@ -108,14 +108,13 @@ func (g *Game) recordExcessDamageLocked(c *Card, amount int, deathtouch bool) in
 
 // OpponentPermanentDealtExcessDamageThisTurn reports whether a creature
 // or planeswalker that an opponent of `you` controlled was dealt excess
-// damage this turn. Every other player is an opponent, one who has
-// since left the game included. Caller must hold g.mu.
+// damage this turn, one who has since left the game included. Caller must hold g.mu.
 func (g *Game) OpponentPermanentDealtExcessDamageThisTurn(you uuid.UUID) bool {
 	if you == uuid.Nil {
 		return false
 	}
 	for _, r := range g.TurnTally.ExcessDamaged {
-		if r.Controller != you {
+		if g.IsOpponent(you, r.Controller) {
 			return true
 		}
 	}

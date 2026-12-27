@@ -184,17 +184,17 @@ func TestProtectedFromMatchesTheSourcesCharacteristics(t *testing.T) {
 	white := &Characteristic{Colors: []string{"W"}, Types: []string{"Instant"}}
 	colourless := &Characteristic{Types: []string{"Artifact"}}
 
-	if !ProtectedFrom(&proRed, red) {
+	if !ProtectedFrom(nil, &proRed, red) {
 		t.Error("a red source must be refused")
 	}
-	if ProtectedFrom(&proRed, white) {
+	if ProtectedFrom(nil, &proRed, white) {
 		t.Error("a white source must not be")
 	}
-	if ProtectedFrom(&proRed, colourless) {
+	if ProtectedFrom(nil, &proRed, colourless) {
 		t.Error("a colourless source must not be")
 	}
 	// An unknown source (nil LKI) prevents nothing — errs weaker.
-	if ProtectedFrom(&proRed, nil) {
+	if ProtectedFrom(nil, &proRed, nil) {
 		t.Error("an unknown source must not match")
 	}
 
@@ -202,7 +202,7 @@ func TestProtectedFromMatchesTheSourcesCharacteristics(t *testing.T) {
 	everything.TypeLine = "Creature — Hydra Avatar"
 	everything.Keywords = []string{"protection from everything"}
 	for _, src := range []*Characteristic{red, white, colourless, nil} {
-		if !ProtectedFrom(&everything, src) {
+		if !ProtectedFrom(nil, &everything, src) {
 			t.Errorf("protection from everything must match %+v, including an unknown source (CR 702.16j)", src)
 		}
 	}
@@ -222,16 +222,16 @@ func TestChangelingCountsAsTheSubtype(t *testing.T) {
 	realDemon := &Characteristic{Types: []string{"Creature"}, Subtypes: []string{"Demon"}}
 	changeling := &Characteristic{Types: []string{"Creature"}, Subtypes: []string{"Shapeshifter"}, AllCreatureTypes: true}
 
-	if ProtectedFrom(&angel, plainBear) {
+	if ProtectedFrom(nil, &angel, plainBear) {
 		t.Error("a Bear is neither a Demon nor a Dragon")
 	}
-	if !ProtectedFrom(&angel, realDemon) {
+	if !ProtectedFrom(nil, &angel, realDemon) {
 		t.Error("a Demon must be refused")
 	}
-	if !ProtectedFrom(&angel, changeling) {
+	if !ProtectedFrom(nil, &angel, changeling) {
 		t.Error("a changeling is every creature type (CR 702.73a), so it is a Demon to Baneslayer Angel")
 	}
-	q, ok := MatchedProtection(&angel, changeling)
+	q, ok := MatchedProtection(nil, &angel, changeling)
 	if !ok || q.Printed != "Demons" {
 		t.Errorf("the matched quality must be nameable for the block sentence: %+v (%v)", q, ok)
 	}
@@ -245,10 +245,10 @@ func TestProtectionFromACardTypeReadsEffectiveTypes(t *testing.T) {
 	c.TypeLine = "Creature — Bear"
 	c.Keywords = []string{"protection from artifacts"}
 
-	if !ProtectedFrom(&c, &Characteristic{Types: []string{"Artifact", "Creature"}}) {
+	if !ProtectedFrom(nil, &c, &Characteristic{Types: []string{"Artifact", "Creature"}}) {
 		t.Error("an artifact creature is an artifact")
 	}
-	if ProtectedFrom(&c, &Characteristic{Types: []string{"Creature"}}) {
+	if ProtectedFrom(nil, &c, &Characteristic{Types: []string{"Creature"}}) {
 		t.Error("a plain creature is not an artifact")
 	}
 }

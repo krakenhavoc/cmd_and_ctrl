@@ -28,7 +28,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.InterveningIfYou("it's an opponent's turn", func(g *game.Game, you uuid.UUID) bool {
-				return !effects.IsActivePlayer(g, you)
+				return effects.GapB127IsOpponentsTurn(g, you)
 			}, effects.On(game.EventBeginEndStep, effects.AnyPlayer,
 				"Discordant Spirit — put a +1/+1 counter on it for each 1 damage dealt to you this turn",
 				func(g *game.Game, item *game.StackItem) error {

@@ -37,7 +37,7 @@ func init() {
 			Apply: func(c *game.Characteristic, _ *game.Card, g *game.Game, source *game.Card) {
 				n := 0
 				for _, e := range g.Exile.Cards {
-					if e.Owner != source.Controller && !e.IsToken() {
+					if g.IsOpponent(source.Controller, e.Owner) && !e.IsToken() {
 						n++
 					}
 				}

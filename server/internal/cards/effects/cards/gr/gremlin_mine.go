@@ -57,7 +57,7 @@ func init() {
 							Unit:     game.PayAmountCounters,
 							Goal: func(ctx *effects.Context) int {
 								// The bot strips an opponent's artifact and leaves its own alone.
-								if o, ok := ctx.Game.LookupCardForEffect(t.ID); ok && o.Controller != ctx.Controller() {
+								if o, ok := ctx.Game.LookupCardForEffect(t.ID); ok && ctx.Game.IsOpponent(ctx.Controller(), o.Controller) {
 									return most
 								}
 								return 0

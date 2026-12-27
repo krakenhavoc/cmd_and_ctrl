@@ -274,19 +274,18 @@ func (r AttackRequirement) obeyedBy(g *Game, target uuid.UUID) bool {
 
 // isMostLifeOpponentLocked reports whether `target` is a player still
 // in the game who is an opponent of `you` and has the most life among
-// your opponents (#2744). Every other seat is an opponent: this engine
-// seats no teams.
+// your opponents (#2744).
 //
 // Caller must hold g.mu.
 func (g *Game) isMostLifeOpponentLocked(you, target uuid.UUID) bool {
-	if target == you || g.classifyAttackTargetLocked(target) != AttackTargetPlayer {
+	if !g.IsOpponent(you, target) || g.classifyAttackTargetLocked(target) != AttackTargetPlayer {
 		return false
 	}
 	most, found := 0, false
 	var targetLife int
 	targetIn := false
 	for _, p := range g.Seats {
-		if p == nil || p.ID == you || p.Eliminated {
+		if p == nil || !g.IsOpponent(you, p.ID) || p.Eliminated {
 			continue
 		}
 		if !found || p.Life > most {

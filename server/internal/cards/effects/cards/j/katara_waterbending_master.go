@@ -40,7 +40,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return ev.Actor == source.Controller && !effects.IsActivePlayer(g, source.Controller)
+				return ev.Actor == source.Controller && effects.GapB127IsOpponentsTurn(g, source.Controller)
 			}, castLabel, effects.GetAnExperienceCounter),
 			effects.WheneverThisAttacks(attackLabel, kataraMayDrawPerExperience),
 		},

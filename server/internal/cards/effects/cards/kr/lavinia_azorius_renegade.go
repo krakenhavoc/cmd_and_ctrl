@@ -36,7 +36,7 @@ func init() {
 		CastRestrictions: []game.CastRestriction{{
 			Label: "Each opponent can't cast noncreature spells with mana value greater than the number of lands that player controls.",
 			ManaValueCeiling: func(q game.CastQuery) (int, bool) {
-				if q.Source.Controller == q.Controller || effects.MatchCastCard(q.Game, effects.Creature(), q.Controller, q.Card) {
+				if !q.Game.IsOpponent(q.Controller, q.Source.Controller) || effects.MatchCastCard(q.Game, effects.Creature(), q.Controller, q.Card) {
 					return 0, false
 				}
 				return effects.B02CountLandsControlledBy(q.Game, q.Controller), true

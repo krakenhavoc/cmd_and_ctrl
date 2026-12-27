@@ -44,7 +44,7 @@ func init() {
 // damage … by a Warrior": combat damage to a player other than the
 // Render's controller, from a Warrior.
 func mindbladeRenderWarriorHitAnOpponent(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-	if ev.Kind != game.EventDealDamage || !ev.Combat || ev.Amount <= 0 || ev.Target == source.Controller {
+	if ev.Kind != game.EventDealDamage || !ev.Combat || ev.Amount <= 0 || !g.IsOpponent(source.Controller, ev.Target) {
 		return false
 	}
 	if g.PlayerByIDForEffect(ev.Target) == nil {

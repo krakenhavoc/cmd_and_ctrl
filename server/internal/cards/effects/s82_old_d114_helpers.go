@@ -44,11 +44,18 @@ func MyojinOfDivinity(oracleID, name, text string, purpose game.Purpose, effect 
 	}
 }
 
+// SourceYouControlDamagedAnOpponent is the trigger condition "a source you
+// control deals damage to an opponent" (Quest for Pure Flame):
+// SourceYouControlDamagedAnotherPlayer, but not a teammate (CR 102.3).
+func SourceYouControlDamagedAnOpponent(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+	return g.IsOpponent(source.Controller, ev.Target) && SourceYouControlDamagedAnotherPlayer(ev, source, lki, g)
+}
+
 // SourceYouControlDamagedAnotherPlayer is the trigger condition "a source you
-// control deals damage to an opponent / another player" (Quest for Pure Flame,
-// Night Dealings): one damage event of more than zero whose target is a player
-// other than the permanent's controller and whose source its controller
-// controls. Each source hitting a player is its own event.
+// control deals damage to another player" (Night Dealings): one damage event
+// of more than zero whose target is a player other than the permanent's
+// controller and whose source its controller controls. Each source hitting a
+// player is its own event.
 func SourceYouControlDamagedAnotherPlayer(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 	if ev.Amount <= 0 || ev.Target == source.Controller || g.PlayerByIDForEffect(ev.Target) == nil {
 		return false

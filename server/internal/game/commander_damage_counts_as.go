@@ -49,7 +49,7 @@ func (g *Game) damageCountsAsCommanderDamageLocked(ev *ReplacementEvent, t *dama
 		return
 	}
 	d := catalogDef(catalogAbilityKeyOf(src))
-	if d == nil || !d.DamageCountsAsYourCommanderDamage || src.Controller == p.ID || src.Controller == uuid.Nil {
+	if d == nil || !d.DamageCountsAsYourCommanderDamage || src.Controller == uuid.Nil || !g.IsOpponent(src.Controller, p.ID) {
 		return
 	}
 	cmds := g.OwnedCommandersForEffect(src.Controller)

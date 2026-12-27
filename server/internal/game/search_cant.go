@@ -49,7 +49,7 @@ func (g *Game) searchCantLocked(searcher uuid.UUID) bool {
 		if d := catalogDef(key); d != nil && d.PlayersCantSearchLibraries && !g.effectIgnoredLocked(searcher, c) {
 			return true
 		}
-		if c.Controller != searcher && CatalogOpponentsCantSearch != nil && CatalogOpponentsCantSearch(key) {
+		if g.IsOpponent(c.Controller, searcher) && CatalogOpponentsCantSearch != nil && CatalogOpponentsCantSearch(key) {
 			return true
 		}
 	}

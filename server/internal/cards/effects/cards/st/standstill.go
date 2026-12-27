@@ -41,7 +41,7 @@ func init() {
 var standstillSacrifice = effects.SacrificeThisThen("then/standstill-opponents-draw-three", func(ctx *effects.Context) error {
 	caster := ctx.Item.Trigger.Event.Actor
 	for _, p := range effects.ApnapPlayers(ctx.Game) {
-		if p == caster {
+		if !ctx.Game.IsOpponent(caster, p) {
 			continue
 		}
 		if err := (effects.DrawCards{Player: p, N: 3}).Apply(ctx); err != nil {

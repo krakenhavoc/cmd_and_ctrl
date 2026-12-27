@@ -118,7 +118,7 @@ var cruelGrimnarchGain = game.RegisterPromptRunThen("prompt-run/cruel-grimnarch-
 	discards := r.Discards()
 	cant := 0
 	for _, p := range g.Seats {
-		if p == nil || p.Eliminated || p.ID == you {
+		if p == nil || p.Eliminated || !g.IsOpponent(you, p.ID) {
 			continue
 		}
 		if len(discards.By(p.ID)) == 0 {

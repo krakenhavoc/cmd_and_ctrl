@@ -91,7 +91,7 @@ func lilianaWakerDiscard(ctx *effects.Context) error {
 			continue
 		}
 		if p.Hand.Size() == 0 {
-			if p.ID != ctx.Controller() {
+			if ctx.Game.IsOpponent(ctx.Controller(), p.ID) {
 				if err := (effects.GainLife{Player: p.ID, Amount: -3}).Apply(ctx); err != nil {
 					return err
 				}

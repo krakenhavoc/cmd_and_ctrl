@@ -84,7 +84,7 @@ func init() {
 					return false
 				}
 				who := effects.LeftUnderControlOf(ev, dead)
-				return who != uuid.Nil && who != source.Controller
+				return who != uuid.Nil && g.IsOpponent(source.Controller, who)
 			}, "Summer — The Underworld Fantasy Queen — put a +1/+1 counter on Her Majesty", effects.PlusOneCountersOnThis(1)),
 			effects.Targeting(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 				return fall(source) && effects.AnotherCreatureDied(ev, source, lki, g)

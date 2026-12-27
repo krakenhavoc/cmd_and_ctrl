@@ -28,7 +28,7 @@ func init() {
 			effects.Targeting(
 				effects.Optional(
 					effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-						return ev.Kind == game.EventCast && ev.Actor == source.Controller && !effects.IsActivePlayer(g, source.Controller)
+						return ev.Kind == game.EventCast && ev.Actor == source.Controller && effects.GapB127IsOpponentsTurn(g, source.Controller)
 					}, "Glen Elendra Pranksters — you may return target creature you control to its owner's hand",
 						effects.Do(effects.OnTheTargetCard(func(ctx *effects.Context, id uuid.UUID) error {
 							return effects.BounceToHand{Target: id}.Apply(ctx)

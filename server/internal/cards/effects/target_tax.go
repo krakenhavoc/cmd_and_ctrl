@@ -36,7 +36,7 @@ func OpponentsSpellsTargetingThisCostLife(life int, label string) game.TargetTax
 		Label: label,
 		Life:  life,
 		AppliesTo: func(q game.TargetTaxQuery) bool {
-			return q.Target.InstanceID == q.Source.InstanceID && q.Caster != q.Source.Controller
+			return q.Target.InstanceID == q.Source.InstanceID && q.Game.IsOpponent(q.Source.Controller, q.Caster)
 		},
 	}
 }

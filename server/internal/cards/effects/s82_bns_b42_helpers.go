@@ -11,7 +11,7 @@ import (
 // non-combat EventDealDamage whose target is a player other than the
 // source's controller.
 func BnsB42OpponentDealtNoncombatDamage(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-	return !ev.Combat && ev.Amount > 0 && ev.Target != source.Controller &&
+	return !ev.Combat && ev.Amount > 0 && g.IsOpponent(source.Controller, ev.Target) &&
 		g.PlayerByIDForEffect(ev.Target) != nil
 }
 

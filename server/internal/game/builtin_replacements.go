@@ -296,7 +296,7 @@ func (g *Game) protectionPreventsDamageLocked(ev *ReplacementEvent) bool {
 		return g.playerProtectionPreventsDamageLocked(ev)
 	}
 	c := &g.Battlefield.Cards[idx]
-	return HasProtection(c) && ProtectedFrom(c, ev.SourceLKI)
+	return HasProtection(c) && ProtectedFrom(g, c, ev.SourceLKI)
 }
 
 // playerProtectionPreventsDamageLocked is the player half of

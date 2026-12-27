@@ -14,7 +14,7 @@ import (
 // controls.
 func SpellOrAbilityTargetingYourLand() StackItemPredicate {
 	return func(g *game.Game, chooser uuid.UUID, item *game.StackItem) bool {
-		if item.Controller == chooser {
+		if !g.IsOpponent(chooser, item.Controller) {
 			return false
 		}
 		for _, t := range item.Targets {

@@ -42,7 +42,7 @@ func init() {
 					return false
 				}
 				p := g.PlayerByIDForEffect(ev.Target)
-				return p != nil && p.ID != source.Controller
+				return p != nil && g.IsOpponent(source.Controller, p.ID)
 			},
 			Key:    "Super State — the enchanted creature deals that much damage to each other opponent",
 			Effect: superStateSplash,

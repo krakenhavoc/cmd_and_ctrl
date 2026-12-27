@@ -85,7 +85,7 @@ func snarlfangVerminDrain() game.TriggeredAbility {
 			return false
 		}
 		info, ok := g.LastKnownPermanentForEffect(ev.CardID)
-		return ok && info.Suspected && effects.LeftUnderControlOf(ev, dead) != source.Controller
+		return ok && info.Suspected && g.IsOpponent(source.Controller, effects.LeftUnderControlOf(ev, dead))
 	}, label, func(g *game.Game, item *game.StackItem) error {
 		ctx := effects.NewContext(g, item)
 		if item.Params.Player == uuid.Nil {

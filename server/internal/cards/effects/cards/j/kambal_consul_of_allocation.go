@@ -42,7 +42,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{{
 			Watches: []game.EventKind{game.EventCast},
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				if ev.Actor == source.Controller {
+				if !g.IsOpponent(source.Controller, ev.Actor) {
 					return false // "an OPPONENT casts"
 				}
 				spell, ok := g.LookupCardForEffect(ev.CardID)

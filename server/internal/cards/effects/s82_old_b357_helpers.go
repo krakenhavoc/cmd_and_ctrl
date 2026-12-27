@@ -26,7 +26,7 @@ func S82OldB357OpponentOwnsExiledCard(g *game.Game, you uuid.UUID) bool {
 		return false
 	}
 	for _, c := range g.Exile.Cards {
-		if c.Owner != you && c.Owner != uuid.Nil {
+		if g.IsOpponent(you, c.Owner) && c.Owner != uuid.Nil {
 			return true
 		}
 	}

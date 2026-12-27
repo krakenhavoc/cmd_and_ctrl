@@ -44,7 +44,7 @@ func init() {
 					return nil
 				}),
 			effects.Optional(effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return effects.AttachedCreatureDealtCombatDamageToPlayer(ev, source, g) && ev.Target != source.Controller
+				return effects.AttachedCreatureDealtCombatDamageToPlayer(ev, source, g) && g.IsOpponent(source.Controller, ev.Target)
 			}, "Bob the Claymore — search your library for a Praetor card, reveal it, put it into your hand, then shuffle",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)

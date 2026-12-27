@@ -74,7 +74,7 @@ var twilightProphetDrain = effects.RegisterThenSteps("then-steps/twilight-prophe
 	effects.Instruction(func(ctx *effects.Context) error {
 		x := ctx.StepRecord(twilightProphetRecord).N()
 		for _, p := range ctx.Game.Seats {
-			if p == nil || p.Eliminated || p.ID == ctx.Controller() {
+			if p == nil || p.Eliminated || !ctx.Game.IsOpponent(ctx.Controller(), p.ID) {
 				continue
 			}
 			if err := ctx.Game.ChangePlayerLifeForEffect(ctx.Source(), p.ID, -x); err != nil {

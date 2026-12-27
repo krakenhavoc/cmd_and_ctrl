@@ -168,7 +168,7 @@ func (g *Game) entryControllerCandidatesLocked(chooser uuid.UUID) []uuid.UUID {
 	var out []uuid.UUID
 	for k := first; k < first+len(g.Seats); k++ {
 		p := g.Seats[g.SeatInTurnOrderForEffect(from, k)]
-		if p == nil || p.ID == chooser || p.Eliminated {
+		if p == nil || !g.IsOpponent(chooser, p.ID) || p.Eliminated {
 			continue
 		}
 		out = append(out, p.ID)
