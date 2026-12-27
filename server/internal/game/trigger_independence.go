@@ -1797,6 +1797,9 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 	if id, reached := g.counterThresholdReachedLocked(accs); reached {
 		return triggerOrderWhy{reason: TriggerOrderReasonRules, card: g.whyCardNameLocked(id)}
 	}
+	if id, crossed := g.ownCounterThresholdCrossedLocked(accs); crossed {
+		return triggerOrderWhy{reason: TriggerOrderReasonRules, card: g.whyCardNameLocked(id)}
+	}
 	// A state trigger the board check read past (#8153) still makes the
 	// batch ask when an item could make its state true: then it triggers
 	// partway through the batch, after some items and before others.

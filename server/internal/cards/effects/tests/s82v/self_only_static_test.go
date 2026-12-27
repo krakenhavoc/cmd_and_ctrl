@@ -61,7 +61,7 @@ func selfOnlyProblems(t *testing.T, oracle, name string, st game.StaticAbility) 
 		// another object's.
 		g.WithWriteLock(func() {
 			for i := range g.Battlefield.Cards {
-				g.Battlefield.Cards[i].Counters = map[string]int{st.WhileOwnCounter: 1}
+				g.Battlefield.Cards[i].Counters = map[string]int{st.WhileOwnCounter: max(st.WhileOwnCounterAtLeast, 1)}
 			}
 		})
 		check("with a " + st.WhileOwnCounter + " counter on everything")
