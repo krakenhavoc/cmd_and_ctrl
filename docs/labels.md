@@ -379,6 +379,7 @@ registered, or when this file is stale.
 | `whoCanSee` | `Who can see what I'm doing on CMD & CTRL` | radiogroup | aria | `routes/Friends.svelte` | the #/friends setting: my friends (default), my friends and people I've played with, or nobody (ADR 0213 §5); stored now, shown to others from slice 4 |
 | `historyWithPeople` | `With people` | button | text | `lib/tablesPage.ts` | Tables › History's filter for a table where another person (not a bot) sat; ADR 0158 called it With friends until ADR 0213 §9 |
 | `historyWithFriends` | `With friends` | button | text | `lib/tablesPage.ts` | Tables › History's filter for a table where one of your current friends sat (ADR 0213 §9) |
+| `historyArchived` | `Archived` | button | text | `lib/tablesPage.ts`<br>`routes/Lobby.svelte` | Tables › History's filter for archived tables, the mark beside a finished game's result once its table is archived, and the result of a table archived before it finished (#8875) |
 | `signInWithDiscord` | `Sign in with Discord` | link | text | `routes/FrontPage.svelte` | the front page's Discord sign-in, shown when the server has Discord sign-in configured |
 | `joinDiscordServer` | `Join our Discord server` | link | text | `routes/FrontPage.svelte` | the front page's link to the C2 Discord invite; hidden when GET /community names none |
 | `tryPracticeGame` | `Try a practice game` | link | text | `routes/FrontPage.svelte`<br>`routes/RequestAccess.svelte` | the front page's and the gate page's way in without an account: #/practice, a guest practice game when signed out |

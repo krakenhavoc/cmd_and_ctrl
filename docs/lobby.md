@@ -3694,7 +3694,11 @@ authenticated, you are just not a person.
   hour with only bots playing and nobody at the table). It is absent for
   an open table and for an admin's archive, and an unarchive clears it.
   It stays on the row after the closed table is unloaded. Tables ›
-  History shows it as the row's result ("Closed: no moves").
+  History shows it as the row's result ("Closed: no moves"). A finished
+  game keeps its own result there after an admin archives its table, with
+  Archived as a separate mark; "finished" is `state: "ended"` with a
+  `winner_seat` or an `outcome`, since an unloaded idle close also reads
+  `ended`.
 - No invite token appears anywhere in the response.
 
 ### Cubes: `GET`, `POST /me/cubes`; `GET`, `PUT`, `DELETE /me/cubes/{id}`
