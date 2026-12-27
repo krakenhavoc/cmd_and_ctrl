@@ -977,3 +977,11 @@ export function summarize(
   }
   return targets ? `${head}, targeting ${targets}` : head;
 }
+
+// counterTitle is the Counter button's description, in every stack style
+// (#9267): it is the manual counter, not a card's, and pays for nothing.
+export function counterTitle(viewerHoldsPriority: boolean): string {
+  return viewerHoldsPriority
+    ? "counter this item by hand: a manual action that costs nothing"
+    : "you don't hold priority";
+}

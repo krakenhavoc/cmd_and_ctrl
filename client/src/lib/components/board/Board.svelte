@@ -4903,7 +4903,9 @@
     floatingStackStyle !== null && stackLaneLive(view.stack_items, view.pending_triggers),
   );
 
-  // Countering a stack item, from either surface.
+  // Countering a stack item, from either surface. #9267: not while a target
+  // is being chosen, where Counter sat beside "Target <spell>" and countered
+  // it for nothing. A spectator has none (#8825).
   function counterStackItem(item: StackItemView): void {
     const verb = item.kind === "spell" ? "counter_spell" : "counter_ability";
     guardedSendAction(verb, { instance_id: item.id });
@@ -4911,6 +4913,7 @@
 </script>
 
 <svelte:window onkeydown={onExpandKey} />
+  const onCounterItem = $derived(isSpectator || $targeting ? undefined : counterStackItem);
 
 <!-- One seat's PlayerPanel, on the table or (ADR 0120 §3) a second time
      in the expanded overlay, with exactly the same props and handlers, so
@@ -5196,7 +5199,7 @@
       {boardEl}
       style={floatingStackStyle}
       considering={consideringSeatID !== null && consideringSeatID === prioritySeatID}
-      onCounter={isSpectator ? undefined : counterStackItem}
+      onCounter={onCounterItem}
       onTargetStackItem={(item) => completeTargetedCast("card", item.id)}
       onActivateAbility={isSpectator ? undefined : handleActivateAbility}
       position={savedStackPosition(view, viewerID)}
@@ -5224,7 +5227,7 @@
           consideringSeatID === prioritySeatID}
         waitingFor={tableWaitShort(view, viewerID)}
         splitSecondActive={view.split_second_active === true}
-        onCounter={isSpectator ? undefined : counterStackItem}
+        onCounter={onCounterItem}
         onTargetStackItem={(item) => completeTargetedCast("card", item.id)}
         onActivateAbility={isSpectator ? undefined : handleActivateAbility}
         {boardEl}

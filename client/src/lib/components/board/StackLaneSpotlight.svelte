@@ -8,7 +8,12 @@
   // shared model in lib/stackLane.ts so it can never say something the
   // model didn't derive honestly.
 
-  import type { StackLaneItem, StackLaneStyle, StackLaneStyleProps } from "../../stackLane";
+  import {
+    counterTitle,
+    type StackLaneItem,
+    type StackLaneStyle,
+    type StackLaneStyleProps,
+  } from "../../stackLane";
   import StackAbilityButtons from "./StackAbilityButtons.svelte";
   import { cardImageURL } from "../../cardImage";
   import { cardArt } from "../../cardArt";
@@ -44,10 +49,6 @@
     if (item.kind === "triggered") return "trigger";
     if (item.kind === "activated") return "ability";
     return null;
-  }
-
-  function counterTitle(): string {
-    return model.priority.viewerHolds ? "counter this item" : "you don't hold priority";
   }
 </script>
 
@@ -120,7 +121,7 @@
               e.stopPropagation();
               controls.counter?.(top);
             }}
-            title={counterTitle()}
+            title={counterTitle(model.priority.viewerHolds)}
           >
             Counter
           </button>
@@ -204,7 +205,7 @@
                   e.stopPropagation();
                   controls.counter?.(item);
                 }}
-                title={counterTitle()}
+                title={counterTitle(model.priority.viewerHolds)}
               >
                 Counter
               </button>
