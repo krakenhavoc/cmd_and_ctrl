@@ -162,9 +162,19 @@ func DamageToFirstTarget(n int) Effect {
 // permanent that became a new object in response (CR 400.7). Gossip's
 // Talent and Treasure Nabber.
 func BuildPinnedToEventSource(label string) func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {
+	return buildPinnedTo(label, func(ev game.Event) uuid.UUID { return ev.Source })
+}
+
+// BuildPinnedToEventTarget is BuildPinnedToEventSource for the object the
+// event's Target names: the creature that was dealt damage (Charisma).
+func BuildPinnedToEventTarget(label string) func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {
+	return buildPinnedTo(label, func(ev game.Event) uuid.UUID { return ev.Target })
+}
+
+func buildPinnedTo(label string, which func(game.Event) uuid.UUID) func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {
 	return func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {
 		item := game.NewTriggeredItem(source, label)
-		if c, ok := g.LookupCardForEffect(ev.Source); ok {
+		if c, ok := g.LookupCardForEffect(which(ev)); ok {
 			item.Params.Object = game.ObjectRef{ID: c.InstanceID, Epoch: c.ObjectEpoch}
 		}
 		return item
