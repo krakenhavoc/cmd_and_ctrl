@@ -2931,7 +2931,7 @@ func (g *Game) markRulesLocked(a *triggerAccess) {
 		}
 	}
 	for id := range a.pumped {
-		if !a.writes[id] && !g.objectInertLocked(id) {
+		if !a.writes[id] && !g.pumpInertLocked(id) {
 			a.pumpRules = true
 		}
 	}
@@ -4132,6 +4132,52 @@ func (g *Game) objectInertLocked(id uuid.UUID) bool {
 		d = &rest
 	}
 	global, own := defBearsRules(d)
+	return !global && !own
+}
+
+// pumpInertLocked reports an object a pump can't reach past: one
+// objectInertLocked calls inert, or one whose only own-rules slot is
+// trigger doublers that each read no power or toughness
+// (TriggerDoubler.ReadsNoPowerToughness, #8671). A pump changes only
+// power and toughness and emits no event, so such a doubler doubles the
+// same triggers before it as after it. Every other change to the object
+// still goes through objectInertLocked: once a destroy or a bounce takes
+// the doubler away, it doubles nothing.
+//
+// Caller must hold g.mu.
+func (g *Game) pumpInertLocked(id uuid.UUID) bool {
+	if g.objectInertLocked(id) {
+		return true
+	}
+	c, ok := g.LookupCardForEffect(id)
+	if !ok || Unimplemented(c) || c.AttachedTo.ID != uuid.Nil || len(c.GrantedAbilities) > 0 {
+		return false
+	}
+	if g.Battlefield != nil {
+		for i := range g.Battlefield.Cards {
+			if g.Battlefield.Cards[i].AttachedTo.ID == id {
+				return false
+			}
+		}
+	}
+	d := catalogDef(catalogAbilityKeyOf(&c))
+	if d == nil || len(d.TriggerDoublers) == 0 {
+		return false
+	}
+	for i := range d.TriggerDoublers {
+		if !d.TriggerDoublers[i].ReadsNoPowerToughness {
+			return false
+		}
+	}
+	rest := *d
+	rest.TriggerDoublers = nil
+	if g.Battlefield != nil && g.Battlefield.Contains(id) && len(rest.Replacements) > 0 && allEntryOnly(rest.Replacements) {
+		rest.Replacements = nil
+	}
+	if len(rest.Static) > 0 && allReachOnlyTheirSource(rest.Static) {
+		rest.Static = nil
+	}
+	global, own := defBearsRules(&rest)
 	return !global && !own
 }
 
