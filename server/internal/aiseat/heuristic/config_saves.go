@@ -120,6 +120,12 @@ type SaveConfig struct {
 	// (shield_commander.go, #7626). Off, it moves only to a better body. On
 	// in DefaultConfig; off in BaselineConfig.
 	ShieldCommanderAfterCombat bool
+	// ShieldCommanderBeforeCombat judges the same move in the first main
+	// phase by the same shield, when neither creature is summoning-sick, so
+	// the haste does nothing for the attack (shield_commander.go, #9290).
+	// Off, it moves only to a better body there. On in DefaultConfig; off
+	// in BaselineConfig.
+	ShieldCommanderBeforeCombat bool
 	// FogBeforeRemoval credits a creature's own Fog (Spore Frog's
 	// "Sacrifice this creature: Prevent all combat damage that would be
 	// dealt this turn") with shieldLethalSave on an opponent's turn before
@@ -408,6 +414,8 @@ func saveDefaults(c *SaveConfig) {
 	// creature.
 	c.HoldCommanderShields = true
 	c.ShieldCommanderAfterCombat = true
+	// bot258: and before combat, between two creatures that can attack.
+	c.ShieldCommanderBeforeCombat = true
 	// #7172: a Fog creature is sacrificed under removal before a
 	// lethal attack.
 	c.FogBeforeRemoval = true
@@ -464,6 +472,7 @@ func saveBaseline(c *SaveConfig) {
 	c.ShieldSpendTieBreak = false
 	c.HoldCommanderShields = false
 	c.ShieldCommanderAfterCombat = false
+	c.ShieldCommanderBeforeCombat = false
 	c.FogBeforeRemoval = false
 	c.DrawSavesFromLethal = false
 	c.PreventShieldsHelpPick = false

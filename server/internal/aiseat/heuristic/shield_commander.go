@@ -30,13 +30,29 @@ import (
 // The first main phase, a first equip, a move between two creatures that are
 // not the commander, and an Equipment that grants anything else keep their
 // rules.
+//
+// Config.ShieldCommanderBeforeCombat (#9290, bot258) brings the first main phase
+// and the beginning of combat in, for a move between two creatures that are
+// neither summoning-sick nor new this turn: the haste then does nothing for
+// the attack either way, so the shield is all the move changes. There the
+// rule only refuses a move whose shield is worth less on the new host; one
+// it would pay for still has to pass the other rules. Without it
+// equip_move.go's body comparison took the Greaves off the commander before
+// each attack and this rule put them back after it: in seed 25800001 turns 6
+// to 8 Lightning Greaves left a 15/5 Adeline, Resplendent Cathar for an
+// unsick Lyra Dawnbringer in every first main phase and came back in every
+// second, leaving the commander open through each of the bot's combats.
 
 // shieldAfterCombat judges an equip that moves src to or from the bot's
 // commander after its combat. ruled is true when this rule, not idleEquip,
 // judges the move; pays is then whether the shield is worth more on the new
 // host, net of the mana.
 func (p *Policy) shieldAfterCombat(st *state, src *protocol.CardView, cp activateParams, mana int) (pays, ruled bool) {
-	if !p.cfg.ShieldCommanderAfterCombat || src == nil || src.Controller != st.me || !st.myTurn || st.step != "postcombat_main" {
+	if src == nil || src.Controller != st.me || !st.myTurn {
+		return false, false
+	}
+	before := st.step == "precombat_main" || st.step == "begin_combat"
+	if !(p.cfg.ShieldCommanderAfterCombat && st.step == "postcombat_main") && !(p.cfg.ShieldCommanderBeforeCombat && before) {
 		return false, false
 	}
 	row := rowAt(src, cp.AbilityIndex)
@@ -50,6 +66,12 @@ func (p *Policy) shieldAfterCombat(st *state, src *protocol.CardView, cp activat
 	}
 	mine := func(c *protocol.CardView) bool { return c.IsCommander && c.Owner == st.me }
 	if mine(host) == mine(target) {
+		return false, false
+	}
+	// Before combat the haste can still matter: a creature that is sick,
+	// or entered this turn, is the haste rules' (equip_haste.go,
+	// haste_equip_move.go, equip_move.go's hostNeedsHaste).
+	if before && (st.sickForHaste(host) || st.sickForHaste(target)) {
 		return false, false
 	}
 	g, ok := shieldOnlyGrant(src)
@@ -72,7 +94,10 @@ func (p *Policy) shieldAfterCombat(st *state, src *protocol.CardView, cp activat
 		}
 		return share * st.w.CreatureValue(&bare)
 	}
-	return worth(target)-worth(host) > float64(mana)*p.cfg.AttackTaxPenalty, true
+	pays = worth(target)-worth(host) > float64(mana)*p.cfg.AttackTaxPenalty
+	// Before combat the rule only refuses: a move it would pay for is left
+	// to the rules that weigh the attack.
+	return pays, !before || !pays
 }
 
 // shieldOnlyGrant is src's grant when all src does is give its creature
@@ -99,4 +124,11 @@ func shieldOnlyGrant(src *protocol.CardView) (attachGrant, bool) {
 		}
 	}
 	return g, shield
+}
+
+// sickForHaste reports whether c can't attack this turn without haste: it
+// is summoning-sick, or it entered this turn (the wire's flag reads as the
+// creature stands, haste and all).
+func (st *state) sickForHaste(c *protocol.CardView) bool {
+	return c.SummoningSick || st.enteredThisTurn(c.InstanceID)
 }
