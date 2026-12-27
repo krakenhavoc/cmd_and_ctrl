@@ -532,6 +532,8 @@ func everyFieldCastSurface(lt *LegalTargetsView) CastSurfaceView {
 		FlashbackCost: "{2}{R}",
 		// #7242: and the life it pays beside the mana.
 		FlashbackLife: 3,
+		// #9047: and that the owner's cast of it can't be countered.
+		CantBeCountered: true,
 		// #6639: jump-start's and retrace's mana.
 		JumpStartCost: "{1}{U}",
 		RetraceCost:   "{R}",
@@ -1009,8 +1011,10 @@ var castSurfaceScopes = map[string]castSurfaceScope{
 	// shown the hand card reads it as it reads the mana cost.
 	"FlashbackCost": surfacePublicAnywhere,
 	"FlashbackLife": surfacePublicAnywhere, // #7242: printed beside FlashbackCost
-	"JumpStartCost": surfacePublicAnywhere,
-	"RetraceCost":   surfacePublicAnywhere,
+	// #9047: one seat's answer about its own cast.
+	"CantBeCountered": surfacePrivate,
+	"JumpStartCost":   surfacePublicAnywhere,
+	"RetraceCost":     surfacePublicAnywhere,
 	// #1686: derived from whose turn it is, the stack, and the
 	// battlefield's own grants — all public, the same reasoning
 	// ActivatedAbilityView.TimingClosed's doc gives.

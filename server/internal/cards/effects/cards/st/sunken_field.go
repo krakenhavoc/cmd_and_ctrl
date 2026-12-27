@@ -27,7 +27,7 @@ func init() {
 			Key: "sunken-field/counter",
 			Activated: []effects.ActivatedAbility{{
 				Label:   "{T}: Counter target spell unless its controller pays {1}.",
-				Purpose: game.Purpose{Answers: game.AnswerRemove},
+				Purpose: game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 				Cost:    effects.TapCost(),
 				Targets: effects.TargetSpell("target spell"),
 				Effect: func(g *game.Game, item *game.StackItem) error {

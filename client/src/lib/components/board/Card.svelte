@@ -2430,7 +2430,7 @@
     top: auto;
     bottom: 3px;
     left: 3px;
-    color: var(--accent);
+    color: var(--accent-strong);
     background: rgba(60, 44, 0, 0.85);
     border: 1px solid rgba(200, 168, 106, 0.7);
   }
@@ -2929,5 +2929,28 @@
   .card:focus-visible {
     outline: 2px solid var(--accent-strong);
     outline-offset: 4px;
+  }
+  /* Forced colours drop every box-shadow above, so the state is drawn as a
+     border inside the frame, a different line for each: the outline is
+     already the ready, target-of-a-spell or focus ring. */
+  @media (forced-colors: active) {
+    .card:is(.selected, .targetable, .picked, .attacking, .blocking)::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      border-radius: inherit;
+      pointer-events: none;
+      border: 6px double CanvasText;
+    }
+    .card.blocking::after {
+      border: 5px dotted CanvasText;
+    }
+    .card.targetable::after {
+      border: 4px dashed Highlight;
+    }
+    .card:is(.selected, .picked)::after {
+      border: 5px solid Highlight;
+    }
   }
 </style>

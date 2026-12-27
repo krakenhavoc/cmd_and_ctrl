@@ -233,3 +233,24 @@ func TestOutKindOutBySeatAndTurnPosition(t *testing.T) {
 		t.Errorf("life lost to combat: Bo %d, Cy %d; want 20 and 7", g.Seats[1].LifeLostToCombat, g.Seats[2].LifeLostToCombat)
 	}
 }
+
+// #9022: a game several players won at once has a win kind, by the last
+// exit among the others.
+func TestWinKindOfASharedWin(t *testing.T) {
+	shared := func(log []protocol.LogEvent, winners ...int) Game {
+		v := table()
+		v.Seats[1].Eliminated = false
+		v.Outcome = &protocol.OutcomeView{Kind: "win", WinnerSeats: winners}
+		return Compute(Input{View: v, Log: log, Outcome: "win"})
+	}
+	g := shared([]protocol.LogEvent{step(4, "upkeep"), out(4, 2, "concede", 1), out(4, 3, "concede", 1)}, 0, 1)
+	if g.WinKind != KindConcession || g.WinTurn == nil || *g.WinTurn != 4 {
+		t.Errorf("win kind %q on turn %v, want a concession on turn 4", g.WinKind, g.WinTurn)
+	}
+	// Either winner's actions make a combo.
+	g = shared(cat(uses(5, 1, protocol.LogActivate, "bo-cmdr", ComboRepeatsMin),
+		[]protocol.LogEvent{out(5, 2, "life", 1), out(5, 3, "life", 1)}), 0, 1)
+	if g.WinKind != KindCombo || g.ComboRule != ComboRepeats {
+		t.Errorf("win kind %q by %q, want a combo by repeats", g.WinKind, g.ComboRule)
+	}
+}

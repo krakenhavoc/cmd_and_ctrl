@@ -30,7 +30,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Tap two untapped Merfolk you control: Untap this creature. It gains shroud until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerProtect},
+			Purpose: game.Purpose{Answers: game.AnswerProtect, SurvivesSourceOnly: true},
 			Cost:    effects.TapTwoUntapped("two untapped Merfolk you control", "Merfolk"),
 			Effect:  effects.S82OldB554UntapThisAndItGainsShroud,
 		}},

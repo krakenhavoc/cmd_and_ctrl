@@ -18,7 +18,8 @@ import (
 //
 // The trigger is Buster Sword's free cast, to anything Aisha hits (a creature
 // or a player), not only a player: the damage is read off the trigger's event,
-// so lifelink, a doubler or a prevented half counts what was actually dealt.
+// so lifelink, a doubler or a prevented half counts what was actually dealt. All she deals
+// at one time (a blocker and the player, with trample) is one trigger.
 // The offer is a pick among the hand cards with a sorcery spell of mana value
 // no greater than the damage, judged on the face being cast (CR 601.3e, 709.3a),
 // or none; the pick opens the cast at once, at any timing (CR 608.2g), through
@@ -48,7 +49,7 @@ func init() {
 			},
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			effects.WithAtBatchEnd(effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return ev.Kind == game.EventDealDamage && ev.Combat && ev.Amount > 0 && ev.Source == source.InstanceID
 			}, "Aisha of Sparks and Smoke — you may cast a sorcery spell from your hand with mana value less than or equal to that damage without paying its mana cost",
 				func(g *game.Game, item *game.StackItem) error {
@@ -61,7 +62,7 @@ func init() {
 						"a sorcery spell with mana value "+strconv.Itoa(damage)+" or less",
 						effects.FreeCastSpell{Filter: game.PermissionFilter{CardTypesAny: "sorcery"}}.WithManaValueAtMost(damage))
 					return nil
-				}),
+				}), effects.ThatMuchDamageDealtAtLeast(1)),
 		},
 	})
 }

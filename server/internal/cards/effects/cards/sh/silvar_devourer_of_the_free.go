@@ -33,7 +33,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Sacrifice a Human: Put a +1/+1 counter on Silvar. It gains indestructible until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerSurvive | game.AnswerSacOutlet},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive | game.AnswerSacOutlet, SurvivesSourceOnly: true},
 			Cost:    game.AbilityCost{SacrificeOther: effects.SacrificeSpec("a Human", effects.HasSubtype("Human"))},
 			Effect: effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}, effects.Instruction(func(ctx *effects.Context) error {
 				if !effects.OnBattlefield(ctx.Game, ctx.Source()) {

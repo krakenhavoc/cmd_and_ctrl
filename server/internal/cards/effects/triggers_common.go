@@ -1067,6 +1067,16 @@ func WheneverYouActivateAnExhaustAbility(label string, effect Effect) game.Trigg
 // Compose Optional() over the result for a "you may" (Runic
 // Armasaur), exactly as with any other trigger.
 func WheneverAnOpponentActivates(label string, of ActivationSourceClause, includeMana bool, build func(activator uuid.UUID) Effect) game.TriggeredAbility {
+	return WheneverAnOpponentActivatesDo(label, of, includeMana, func(g *game.Game, item *game.StackItem) error {
+		return build(TriggeringActor(item))(g, item)
+	})
+}
+
+// WheneverAnOpponentActivatesDo is WheneverAnOpponentActivates for an
+// effect that doesn't name the activator (Runic Armasaur's "you may draw
+// a card"). The row's Effect is `effect` itself, so a Do declares its
+// footprint (#9070).
+func WheneverAnOpponentActivatesDo(label string, of ActivationSourceClause, includeMana bool, effect Effect) game.TriggeredAbility {
 	kinds := []game.EventKind{game.EventActivateAbility}
 	if includeMana {
 		kinds = TheTwoActivationKinds
@@ -1080,9 +1090,7 @@ func WheneverAnOpponentActivates(label string, of ActivationSourceClause, includ
 			}
 			return ActivationSourceMatches(g, ev, of)
 		},
-		Effect: func(g *game.Game, item *game.StackItem) error {
-			return build(TriggeringActor(item))(g, item)
-		},
+		Effect: effect,
 	}
 }
 

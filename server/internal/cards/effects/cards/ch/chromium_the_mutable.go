@@ -37,7 +37,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Discard a card: Until end of turn, Chromium becomes a Human with base power and toughness 1/1, loses all abilities, and gains hexproof. It can't be blocked this turn.",
 			Cost:    effects.DiscardACard(),
-			Purpose: game.Purpose{Answers: game.AnswerProtect | game.AnswerCombatGrant},
+			Purpose: game.Purpose{Answers: game.AnswerProtect | game.AnswerCombatGrant, SurvivesSourceOnly: true},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				id := item.SourceCardID

@@ -37,6 +37,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Remove a ki counter from Jaraku: Counter target spell unless its controller pays {2}.",
+			Purpose: effects.ForTargets(effects.CountersTarget(0)),
 			Cost:    effects.RemoveAKiCounter(),
 			Targets: effects.TargetSpell("target spell"),
 			Effect: func(g *game.Game, item *game.StackItem) error {

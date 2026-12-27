@@ -26,6 +26,10 @@ var keyedFootprintCases = map[string]func(g *Game, src *Card) *StackItem{
 	exaltedPumpBody.key: func(g *Game, src *Card) *StackItem {
 		return exaltedTrigger.Build(Event{Kind: EventAttack, Actor: src.Controller, CardID: src.InstanceID}, src, Characteristic{}, g)
 	},
+	// #8656: decayed's attack trigger, which only schedules the sacrifice.
+	decayedScheduleKey: func(g *Game, src *Card) *StackItem {
+		return decayedTrigger.Build(Event{Kind: EventAttack, Actor: src.Controller, CardID: src.InstanceID}, src, Characteristic{}, g)
+	},
 	// The probe has attacked seat 1 this combat, so its melee counts one
 	// opponent (#8683).
 	meleePumpBody.key: func(g *Game, src *Card) *StackItem {
@@ -167,8 +171,14 @@ func TestKeyedBodyFootprintsDoOnlyWhatTheyDeclare(t *testing.T) {
 					t.Errorf("new object %s undeclared", o)
 				}
 			}
+			// A step that only schedules leaves one delayed trigger about its
+			// source, and reads nothing (#8656).
+			schedules := keyedBodyFootprints[body][0].Kind == FootprintScheduleForObject
+			if schedules && (len(g.DelayedTriggers) != 1 || g.DelayedTriggers[0].Params.Object.ID != id) {
+				t.Errorf("delayed triggers %+v, want one about the source", g.DelayedTriggers)
+			}
 			// A new continuing effect may name only written objects.
-			if len(g.ScopedEffects) == scoped {
+			if len(g.ScopedEffects) == scoped && !schedules {
 				t.Error("the body registered nothing: the probe did nothing, so it proves nothing")
 			}
 			for _, se := range g.ScopedEffects[scoped:] {
@@ -186,7 +196,7 @@ func TestKeyedBodyFootprintsDoOnlyWhatTheyDeclare(t *testing.T) {
 					}
 				}
 			}
-			if !acc.reads[id] {
+			if !acc.reads[id] && !schedules {
 				t.Error("the footprint does not read its source")
 			}
 		})

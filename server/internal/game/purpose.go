@@ -354,6 +354,19 @@ type Purpose struct {
 	// other kind goes beside it. Server-side only, not on the wire: the
 	// bot prices the tap as before.
 	TapsCreature bool
+	// HitsUntargetedPermanents is set on a spell, mode or ability that has
+	// a target and also destroys, damages, exiles or returns permanents it
+	// doesn't target, where no Sweep says so (#8243): Cleansing Beam's
+	// "target creature and each other creature that shares a color with
+	// it", Chandra Nalaar's "target player or planeswalker and each
+	// creature that player [...] controls". Aimed at one permanent of
+	// yours, it can still take another, so smart auto-pass reads a save
+	// against it as against a sweep. Permanents with the target's own name
+	// (Maelstrom Pulse) and what is attached to it need no declaration:
+	// the window compares those itself. Server-side only, not on the wire.
+	// TestHitsOnUntargetedPermanentsAreDeclared (internal/cards/coverage)
+	// finds a card that prints it and declares nothing.
+	HitsUntargetedPermanents bool
 	// SelfReturn is set on a triggered or activated row that returns its
 	// own card from the graveyard (#7242), so a holder knows that
 	// discarding the card costs little: Bloodghast's landfall, Master of
@@ -1011,6 +1024,20 @@ type Purpose struct {
 	// Refused on every other slot, and one that itself gains life.
 	// A pointer so Purpose stays comparable.
 	LifeGainPayoff *LifeGainPayoff
+	// TargetPunish is set on a TRIGGERED row that takes life from a player
+	// when a permanent becomes the target of a spell or ability
+	// (Bonecrusher Giant, Thunderbreak Regent, #9045), and says who loses
+	// what, and which targetings fire it. It is its own trigger event, so
+	// it stands beside Fires on a row that also fires on another one
+	// (Giggling Skitterspike's attack). Nil is "targeting costs nobody
+	// life". Ward is not one: its cost is read off the row's label.
+	// Refused on every other slot. A pointer so Purpose stays comparable.
+	TargetPunish *TargetPunish
+	// CountersManaValue is set on a TRIGGERED row that counters each spell
+	// cast, by any player, whose mana value is a number read off the source
+	// (#9047): Chalice of the Void, "source_charge_counters". Refused on
+	// every other slot and on a row that counters no spell.
+	CountersManaValue SpellCountedMV
 	// CastPayoff is set on a TRIGGERED row that pays out whenever its
 	// controller casts a spell of a kind ("whenever you cast a
 	// noncreature spell": Kessig Flamebreather's and Firebrand Archer's
@@ -1881,16 +1908,22 @@ type Purpose struct {
 	// Refused off an activated row, and on one that declares neither
 	// answer.
 	Saves *Saves
-	// SurvivesSourceOnly is set on an activated `survive` row whose
-	// indestructible or regeneration is of its own source and nothing
-	// else (#8243): Mondrak, Glory Dominus's "Put an indestructible
-	// counter on Mondrak." A nil Saves promises the same, but about 129
-	// catalog rows cover more without declaring Saves, so smart auto-pass
-	// narrows only the rows that say so: under an opponent's item aimed at
-	// another permanent of yours, `survive` matches nothing. A sweep, an
-	// edict or a combat that involves the seat still matches, as for
-	// Saves (#7396). Server-side only: internal/legal reads it; it is not
-	// on the wire. Only beside AnswerSurvive, without Saves.
+	// SurvivesSourceOnly is set on an activated `survive` or `protect` row
+	// whose body saves its own source and nothing else (#8243): Mondrak,
+	// Glory Dominus's "Put an indestructible counter on Mondrak.",
+	// Morphling's "This creature gains shroud", Blinking Spirit's return to
+	// hand. A nil Saves promises the same, but many catalog rows cover more
+	// without declaring Saves, so smart auto-pass narrows only the rows
+	// that say so: under an opponent's item aimed at another permanent of
+	// yours, neither `survive` nor `protect` matches. A sweep, an edict or
+	// a combat that involves the seat still matches, as for Saves (#7396),
+	// and so does an item aimed at the source, or one that could take the
+	// source with its target. A row that also covers its host, what is
+	// attached to it, a class or a chosen permanent must not set it:
+	// TestSourceOnlySavesDeclareSurvivesSourceOnly (internal/decks)
+	// resolves each row and says which do. Server-side only: internal/legal
+	// reads it; it is not on the wire. Only beside AnswerSurvive or
+	// AnswerProtect, without Saves.
 	SurvivesSourceOnly bool
 
 	// Aura says which way an Aura cuts for the permanent it enchants
@@ -3396,6 +3429,67 @@ type GraveyardLeavePayoff struct {
 // gained life whenever its controller gained life would trigger itself.
 type LifeGainPayoff LandfallPayoff
 
+// TargetPunish is what a "becomes the target of a spell or ability"
+// trigger takes from a player (Purpose.TargetPunish, #9045). One of
+// Damage, DamageSourcePower and LifeLoss is set.
+type TargetPunish struct {
+	// Damage is a printed amount of damage, DamageSourcePower damage equal
+	// to the source's power as the trigger resolves (Giggling
+	// Skitterspike), LifeLoss a printed life loss (Forsaken Wastes).
+	Damage            int
+	DamageSourcePower bool
+	LifeLoss          int
+	// Hits is who takes it.
+	Hits TargetPunishHits
+	// Watches is whose becoming a target fires it; the zero value is the
+	// source itself.
+	Watches TargetPunishWatch
+	// SpellsOnly: "becomes the target of a spell". An ability that targets
+	// it doesn't fire the row.
+	SpellsOnly bool
+	// OpponentsOnly: "of a spell or ability an opponent controls". The
+	// row's controller targeting its own permanent doesn't fire it.
+	OpponentsOnly bool
+}
+
+// TargetPunishHits is TargetPunish.Hits.
+type TargetPunishHits string
+
+const (
+	// PunishTargeter is the controller of the spell or ability that did the
+	// targeting (Bonecrusher Giant).
+	PunishTargeter TargetPunishHits = "targeter"
+	// PunishEachOpponent is each opponent of the row's controller, whoever
+	// did the targeting (Giggling Skitterspike).
+	PunishEachOpponent TargetPunishHits = "each_opponent"
+	// PunishAnyTarget is any target the row's controller picks (Livewire
+	// Lash).
+	PunishAnyTarget TargetPunishHits = "any_target"
+	// PunishController is the row's own controller (Tethered Skirge).
+	PunishController TargetPunishHits = "controller"
+)
+
+// TargetPunishWatch is TargetPunish.Watches.
+type TargetPunishWatch string
+
+const (
+	// PunishWatchesDragons is each Dragon the row's controller controls,
+	// once per target (Thunderbreak Regent).
+	PunishWatchesDragons TargetPunishWatch = "your_dragons"
+	// PunishWatchesYours is the row's controller and each permanent they
+	// control, once per spell or ability however many of them it targets
+	// (Leyline of Combustion).
+	PunishWatchesYours TargetPunishWatch = "you_or_your_permanents"
+)
+
+// SpellCountedMV is Purpose.CountersManaValue: where the mana value a row
+// counters is read (#9047).
+type SpellCountedMV string
+
+// CountersMVChargeCounters is the charge counters on the source (Chalice of
+// the Void).
+const CountersMVChargeCounters SpellCountedMV = "source_charge_counters"
+
 // IsZero reports whether nothing is declared.
 func (p Purpose) IsZero() bool {
 	return p == Purpose{}
@@ -3939,6 +4033,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 			(o.PreventsOnlyDamageToYou || !o.Answers.Has(AnswerPrevent)),
 		DamagesUntargetedPlayer:     p.DamagesUntargetedPlayer || o.DamagesUntargetedPlayer,
 		TapsCreature:                p.TapsCreature || o.TapsCreature,
+		HitsUntargetedPermanents:    p.HitsUntargetedPermanents || o.HitsUntargetedPermanents,
 		EachOpponentMills:           p.EachOpponentMills + o.EachOpponentMills,
 		EachOpponentMillsCounted:    cmp.Or(p.EachOpponentMillsCounted, o.EachOpponentMillsCounted),
 		ManaOnly:                    p.ManaOnly && o.ManaOnly,
@@ -4153,6 +4248,8 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	if out.LifeGainPayoff == nil {
 		out.LifeGainPayoff = o.LifeGainPayoff
 	}
+	out.TargetPunish = cmp.Or(p.TargetPunish, o.TargetPunish)
+	out.CountersManaValue = cmp.Or(p.CountersManaValue, o.CountersManaValue)
 	if out.CastPayoff == nil {
 		out.CastPayoff = o.CastPayoff
 	}

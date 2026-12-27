@@ -3966,7 +3966,9 @@ ModeWithPurpose(ModeDoing("Draw a card.", nil, draw), game.Purpose{Draws: 1, Ans
   its pick, a spell that can be copied onto new targets (storm), and a
   spell with a rider that can answer the window by itself: life for you, a
   creature token, a free cast, damage, life loss or a forced draw for an
-  opponent. A removal spell that returns something to
+  opponent. An activated row that only counters its pick declares it the same
+  way (`TestActivatedCountersDeclareCounters`); its costs are read for you. A
+  removal spell that returns something to
   the controller (Swords to Plowshares, Generous Gift) is still `remove`.
 - Protection for your own permanents is `survive` (indestructible, phase
   out), `protect` (hexproof, protection from a colour) or both, and a
@@ -3992,6 +3994,16 @@ seat, and count in combat otherwise
 ([ADR 0009 amendment #3555](decisions/0009-smart-priority-autopass.md#amendment-a-free-answer-stops-you-only-for-a-threat-3555)).
 Don't declare `value` or a combat answer to keep a row from stopping
 players.
+
+An activated `survive` or `protect` row whose body saves only its own
+source ("Regenerate this creature", "This creature gains hexproof",
+"Return this creature to its owner's hand") also sets
+`SurvivesSourceOnly: true`, so it doesn't stop a player for removal aimed
+at something else (#8243). Leave it off a row that also covers a host, a
+class, a chosen permanent or what is attached to it. A spell, mode or
+ability that has a target and also takes permanents it doesn't target
+declares a `Sweep`, or `HitsUntargetedPermanents` where no sweep class
+fits. Tests fail on a row that gets either wrong.
 
 **A declaration is matched to the window (#4734).** Every cast,
 activation and mana move that declares something other than `value` or
@@ -15437,8 +15449,9 @@ Activated: []ActivatedAbility{{ …, Effect: func(g *game.Game, item *game.Stack
 
 `Hideaway` looks, asks for the one card, exiles it face down as
 `FaceDownHidden` linked to the permanent OBJECT and bottoms the rest at
-random; `PlayHiddenCard` grants the free play of the card THAT object
-hid. The link is an object reference, so a triggered payoff captures
+random; `PlayHiddenCard` offers the free play of the card THAT object
+hid, while the ability resolves: a spell is cast then or stays hidden,
+and so is a land (#9082). The link is an object reference, so a triggered payoff captures
 `game.ObjectRefOf(*source)` in its `Build` (Rabble Rousing) rather than
 re-reading the source at resolution. The three Lorwyn lands are a table
 in `hideaway_lands.go`; a new land of the same shape is a row.

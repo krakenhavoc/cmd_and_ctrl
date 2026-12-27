@@ -273,3 +273,57 @@ func TestGapB84VislorTurloughDrawsThenLosesLifeForTheHand(t *testing.T) {
 		t.Errorf("hand %d life %d, want 4 cards and %d life (drew one, lost life equal to the hand)", me.Hand.Size(), me.Life, life-4)
 	}
 }
+
+// An opponent leaves while the question is open: their option goes away, and
+// each option left still names the player it hands Vislor to.
+func TestGapB84VislorTurloughGoesToTheNamedOpponentAfterAnotherLeaves(t *testing.T) {
+	for _, want := range []int{2, 3} {
+		g := effectstest.NewCatalogGame(t)
+		me, gone, to := g.Seats[0], g.Seats[1], g.Seats[want]
+		vislor := gapB84Cast(t, g, me, game.Card{Name: "Vislor Turlough", TypeLine: "Legendary Creature — Rogue", ManaCost: "{3}{B}", OracleID: gapB84Vislor, Power: 2, Toughness: 5}, "BCCC", game.CastSpellParams{})
+		effectstest.PassPriorityAroundTable(t, g)
+		if err := g.Concede(gone.ID); err != nil {
+			t.Fatal(err)
+		}
+		c := effectstest.LatestOptionPickFor(g, me.ID)
+		if c == nil {
+			t.Fatal("no prompt for the Black Guardian deal")
+		}
+		idx := -1
+		for i, o := range c.PickOptions {
+			switch o.Label {
+			case "Have " + gone.Name + " gain control of it":
+				t.Errorf("%s has left and is still offered", gone.Name)
+			case "Have " + to.Name + " gain control of it":
+				idx = i
+			}
+		}
+		if idx < 0 {
+			t.Fatalf("no option naming %s: %+v", to.Name, c.PickOptions)
+		}
+		if err := g.ResolveOptionPick(c.ID, me.ID, idx); err != nil {
+			t.Fatal(err)
+		}
+		if got := effectstest.LayeredCard(t, g, vislor).Controller; got != to.ID {
+			t.Errorf("chose %s, Vislor went to %v, want %v", to.Name, got, to.ID)
+		}
+	}
+}
+
+// Keeping Vislor still keeps it once the options have shifted.
+func TestGapB84VislorTurloughIsKeptAfterAnOpponentLeaves(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	vislor := gapB84Cast(t, g, me, game.Card{Name: "Vislor Turlough", TypeLine: "Legendary Creature — Rogue", ManaCost: "{3}{B}", OracleID: gapB84Vislor, Power: 2, Toughness: 5}, "BCCC", game.CastSpellParams{})
+	effectstest.PassPriorityAroundTable(t, g)
+	if err := g.Concede(g.Seats[1].ID); err != nil {
+		t.Fatal(err)
+	}
+	c := effectstest.LatestOptionPickFor(g, me.ID)
+	if err := g.ResolveOptionPick(c.ID, me.ID, len(c.PickOptions)-1); err != nil {
+		t.Fatal(err)
+	}
+	if got := effectstest.LayeredCard(t, g, vislor).Controller; got != me.ID {
+		t.Errorf("Vislor went to %v though its controller kept it", got)
+	}
+}

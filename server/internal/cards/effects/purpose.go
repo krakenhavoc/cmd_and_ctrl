@@ -50,6 +50,10 @@ import (
 //     row declares no Targets (#7317);
 //   - a LifeGainPayoff anywhere but a triggered row, one that pays
 //     nothing or a negative amount, or one that gains life (#4979);
+//   - a TargetPunish anywhere but a triggered row, one that takes nothing
+//     or more than one kind of amount, or an unknown Hits or Watches
+//     (#9045); a CountersManaValue anywhere but a triggered row that
+//     counters the spell it triggers on, or an unknown one (#9047);
 //   - a Pump or PreventCombatDamageToSelf anywhere but a triggered or
 //     activated row, or a Pump that gives nothing (ADR 0130's
 //     amendment of 2026-10-07);
@@ -664,6 +668,10 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.TapsCreature && (!onActivated(slot) || p.Answers&^game.AnswerRestrict != 0) {
 		fail("sets TapsCreature off an activated row or beside Answers other than AnswerRestrict — it says that tapping its target creature is all the row does, which has its own windows (#8258)")
 	}
+	if p.HitsUntargetedPermanents && slot != PurposeOnCard && slot != PurposeOnSpellMode && slot != PurposeOnActivated &&
+		slot != PurposeOnAnyPlayerActivated && slot != PurposeOnTriggered {
+		fail("sets HitsUntargetedPermanents off the card, a spell's mode, or an activated or triggered row — nothing reads it there (#8243)")
+	}
 	if p.NeedsExiledCard && slot != PurposeOnActivated {
 		fail("sets NeedsExiledCard off an activated row — it says the row does nothing while no card is exiled with its source (#7459)")
 	}
@@ -884,6 +892,10 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 		}
 	}
 	checkLifeGainPayoff(p.LifeGainPayoff, fail)
+	checkTargetPunish(p.TargetPunish, slot, fail)
+	if c := p.CountersManaValue; c != "" && (slot != PurposeOnTriggered || c != game.CountersMVChargeCounters) {
+		fail("sets CountersManaValue off a triggered row, or to a count other than source_charge_counters (#9047)")
+	}
 	checkSweep(p.Sweep, fail)
 	checkPickedRemoval(p.PickedRemoval, slot, fail)
 	checkSacrificePayoff(p.SacrificePayoff, slot, fail)
@@ -1279,16 +1291,17 @@ func checkSaves(p game.Purpose, slot PurposeSlot, fail func(string)) {
 }
 
 // checkSurvivesSourceOnly is checkPurpose's half for SurvivesSourceOnly
-// (#8243): an activated survive row that names no class of its own.
+// (#8243): an activated survive or protect row that names no class of its
+// own.
 func checkSurvivesSourceOnly(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	if !p.SurvivesSourceOnly {
 		return
 	}
 	if !onActivated(slot) {
-		fail("sets SurvivesSourceOnly off an activated row — it narrows a survive row's save to its source (#8243)")
+		fail("sets SurvivesSourceOnly off an activated row — it narrows a row's save to its source (#8243)")
 	}
-	if !p.Answers.Has(game.AnswerSurvive) {
-		fail("sets SurvivesSourceOnly without AnswerSurvive — it narrows the survive answer it sits beside (#8243)")
+	if !p.Answers.HasAny(game.AnswerSurvive | game.AnswerProtect) {
+		fail("sets SurvivesSourceOnly without AnswerSurvive or AnswerProtect — it narrows the save it sits beside (#8243)")
 	}
 	if p.Saves != nil {
 		fail("sets SurvivesSourceOnly beside Saves — a row covers its source alone or a class, not both (#8243)")
@@ -1479,6 +1492,36 @@ func checkLifeGainPayoff(g *game.LifeGainPayoff, fail func(string)) {
 	}
 	if g.LifeGain != 0 {
 		fail("is a lifegain payoff that gains life — it would trigger itself; leave LifeGain out (#4979)")
+	}
+}
+
+// checkTargetPunish is checkPurpose's half for a declared TargetPunish
+// (#9045): on a triggered row only, one kind of amount, and known words.
+func checkTargetPunish(t *game.TargetPunish, slot PurposeSlot, fail func(string)) {
+	if t == nil {
+		return
+	}
+	if slot != PurposeOnTriggered {
+		fail("sets TargetPunish off a triggered row — it is a \"becomes the target\" trigger (#9045)")
+	}
+	kinds := 0
+	for _, set := range []bool{t.Damage != 0, t.DamageSourcePower, t.LifeLoss != 0} {
+		if set {
+			kinds++
+		}
+	}
+	if kinds != 1 || t.Damage < 0 || t.LifeLoss < 0 {
+		fail("is a TargetPunish that takes nothing, a negative amount or more than one kind — set one of Damage, DamageSourcePower and LifeLoss (#9045)")
+	}
+	switch t.Hits {
+	case game.PunishTargeter, game.PunishEachOpponent, game.PunishAnyTarget, game.PunishController:
+	default:
+		fail("is a TargetPunish with no known Hits (#9045)")
+	}
+	switch t.Watches {
+	case "", game.PunishWatchesDragons, game.PunishWatchesYours:
+	default:
+		fail("is a TargetPunish with an unknown Watches (#9045)")
 	}
 }
 
@@ -1708,6 +1751,9 @@ func CheckConditionalPurposes(spec Spec) {
 		case p.DamagesUntargetedPlayer:
 			// #7313: nothing reads it here, like the answers below.
 			fail("declares DamagesUntargetedPlayer — declare it on the card")
+		case p.HitsUntargetedPermanents:
+			// #8243: nor this.
+			fail("declares HitsUntargetedPermanents — declare it on the card")
 		case p.Answers != 0:
 			// #2877: what a spell answers is declared on the card, as the
 			// union of everything it can do (ADR 0142 sweep ruling 4), so
@@ -1802,6 +1848,12 @@ func checkActivatedPurpose(name, where string, a ActivatedAbility, instantLoyalt
 // target entry against, so it may not declare one.
 func checkTriggeredPurpose(name, where string, t game.TriggeredAbility) {
 	CheckPurpose(name, where, PurposeOnTriggered, t.Purpose)
+	if t.Purpose.CountersManaValue != "" && !t.CountersEventSpell {
+		panic(fmt.Sprintf("effects.Register: %q %s declares CountersManaValue on a row that doesn't counter the spell it triggers on (#9047)", name, where))
+	}
+	if t.Purpose.TargetPunish != nil && !slices.Contains(t.Watches, game.EventBecomesTarget) {
+		panic(fmt.Sprintf("effects.Register: %q %s declares TargetPunish on a row that doesn't watch EventBecomesTarget (#9045)", name, where))
+	}
 	checkTargetPurposes(name, where, t.Purpose, t.Targets, t.Targets != nil || t.TargetsFrom == nil)
 	checkModePurposes(name, where, PurposeOnMode, t.Modes)
 }
@@ -2681,6 +2733,20 @@ func DamagingUntargetedPlayer(p game.Purpose) game.Purpose {
 // kept.
 func TriggerDamagingUntargetedPlayer(t game.TriggeredAbility) game.TriggeredAbility {
 	t.Purpose = DamagingUntargetedPlayer(t.Purpose)
+	return t
+}
+
+// HittingUntargetedPermanents is p with HitsUntargetedPermanents set
+// (#8243), for a purpose a constructor builds.
+func HittingUntargetedPermanents(p game.Purpose) game.Purpose {
+	p.HitsUntargetedPermanents = true
+	return p
+}
+
+// TriggerHittingUntargetedPermanents is a triggered row that also takes
+// permanents it doesn't target (#8243), its other declarations kept.
+func TriggerHittingUntargetedPermanents(t game.TriggeredAbility) game.TriggeredAbility {
+	t.Purpose = HittingUntargetedPermanents(t.Purpose)
 	return t
 }
 

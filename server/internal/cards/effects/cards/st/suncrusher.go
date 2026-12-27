@@ -36,7 +36,7 @@ func init() {
 			},
 			{
 				Label:   "{2}, Remove a +1/+1 counter from this creature: Return this creature to its owner's hand.",
-				Purpose: game.Purpose{Answers: game.AnswerSurvive},
+				Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 				Cost:    effects.Plus(effects.ManaCost("{2}"), effects.RemoveCountersFromThis(game.CounterPlusOne, 1)),
 				Effect:  effects.ReturnThisPermanentToOwnersHand,
 			},

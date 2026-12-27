@@ -137,7 +137,7 @@ func bobLastSync(notes []string) (int, bool) {
 func bobReconcile(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
 	bob, ok := g.LookupCardForEffect(item.SourceCardID)
-	if !ok || !effects.OnBattlefield(g, item.SourceCardID) {
+	if !ok || !effects.SourceIsStillThisPermanent(g, item) {
 		return nil
 	}
 	loyalty := bob.Counters[game.CounterLoyalty]

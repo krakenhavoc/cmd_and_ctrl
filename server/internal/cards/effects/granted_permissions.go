@@ -188,6 +188,10 @@ type OfferGraveyardCast struct {
 	SourceName string
 	// FollowUp is a registered game.RegisterCastFollowUp key, or empty.
 	FollowUp game.CastFollowUpKey
+	// FollowUpObject is the object the follow-up acts on, handed to it as
+	// CastFollowUp.Object: "put a counter on <this>" is about the permanent
+	// whose ability it is, not a new object (CR 400.7). Zero for none.
+	FollowUpObject game.ObjectRef
 }
 
 func (e OfferGraveyardCast) Apply(ctx *Context) error {
@@ -200,6 +204,10 @@ func (e OfferGraveyardCast) Apply(ctx *Context) error {
 	if !ok || z == nil || z.Kind != game.ZoneGraveyard || c.Owner != ctx.Controller() {
 		return nil
 	}
+	var object *game.ObjectRef
+	if e.FollowUpObject.ID != uuid.Nil {
+		object = &e.FollowUpObject
+	}
 	g.GrantCastPermissionToCardsForEffect(game.CastPermission{
 		Player:                  ctx.Controller(),
 		Zone:                    game.ZoneGraveyard,
@@ -210,6 +218,7 @@ func (e OfferGraveyardCast) Apply(ctx *Context) error {
 		ExileInsteadOfGraveyard: true,
 		LapseOnPass:             game.LapseStaysInHand,
 		FollowUp:                e.FollowUp,
+		FollowUpObject:          object,
 		Source:                  ctx.Source(),
 		SourceName:              e.SourceName,
 		Label:                   e.SourceName + " — cast " + c.Name + " from your graveyard",

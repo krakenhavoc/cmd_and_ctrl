@@ -186,6 +186,21 @@ func (g *Game) SpellCantBeCounteredForEffect(id uuid.UUID) bool {
 	return g.spellCantBeCounteredLocked(id)
 }
 
+// CastCantBeCounteredLocked reports whether `card`, cast by `caster` as the
+// board stands, would be a spell that can't be countered (#9047): sources
+// 1, 4 and 5 of spellCantBeCounteredLocked asked before there is a stack
+// item, and the "next spell you cast" promise the cast would spend. The
+// conditional printed rider and the mana's are read off the item, so they
+// answer false here. Caller must hold g.mu with fresh layers.
+func (g *Game) CastCantBeCounteredLocked(caster uuid.UUID, card Card) bool {
+	if spellPrintsCantBeCountered(card) {
+		return true
+	}
+	item := &StackItem{Kind: StackItemSpell, Controller: caster}
+	return g.counterShieldOnBattlefieldLocked(item, card) || g.counterShieldGrantedLocked(item, card) ||
+		g.counterShieldPromisedLocked(item, card)
+}
+
 // AbilityCantBeCounteredForEffect is abilityCantBeCounteredLocked for a
 // caller that already holds the lock — the view's chip on an activated
 // or triggered item (#2014). A spell, or an id not on the stack,
@@ -342,7 +357,7 @@ func (g *Game) counterShieldOnBattlefieldLocked(item *StackItem, spell Card) boo
 		if caster == uuid.Nil {
 			caster = controller
 		}
-		copied = item.IsCopy
+		copied = item.IsCopy && !item.WasCast()
 	}
 	for i := range g.Battlefield.Cards {
 		src := &g.Battlefield.Cards[i]

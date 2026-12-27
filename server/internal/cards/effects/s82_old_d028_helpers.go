@@ -41,8 +41,8 @@ func OldD028SharesTypeWithTheDead(ev game.Event, c *game.Card) bool {
 }
 
 // OldD028GuiltyConscience is "Whenever enchanted creature deals damage, this Aura
-// deals that much damage to that creature": one trigger per damage event the
-// enchanted creature deals (any target, combat or not). The amount and the
+// deals that much damage to that creature": one trigger for all the damage
+// the enchanted creature deals at one time (any target, combat or not). The amount and the
 // creature are recorded as the trigger goes on the stack (CR 400.7).
 func OldD028GuiltyConscience(label string) game.TriggeredAbility {
 	t := On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
@@ -54,6 +54,7 @@ func OldD028GuiltyConscience(label string) game.TriggeredAbility {
 		}
 		return DealDamage{Source: item.SourceCardID, Target: obj.ID, Amount: item.Params.Amount}.Apply(NewContext(g, item))
 	})
+	t.AtBatchEnd = ThatMuchDamageDealtAtLeast(1)
 	t.Build = BuildRecordingDamageAndItsSource(label)
 	return t
 }

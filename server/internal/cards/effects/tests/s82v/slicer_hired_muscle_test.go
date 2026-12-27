@@ -140,3 +140,17 @@ func TestSlicerBackFaceConvertsAtEndOfCombat(t *testing.T) {
 		t.Errorf("turn-overs = %d, want 2 (converted once by the two hits)", c.TurnOvers)
 	}
 }
+
+// The player whose upkeep it is leaves with the question open. They can't gain
+// control of Slicer (CR 800.4b), so "if you don't, convert it" applies.
+func TestSlicerConvertsWhenTheUpkeepPlayerLeaves(t *testing.T) {
+	g, me, opp, id := slicerAtOpponentsUpkeep(t)
+	if err := g.Concede(opp.ID); err != nil {
+		t.Fatal(err)
+	}
+	effectstest.AnswerMayChoice(t, g, me.ID, true)
+	c := effectstest.WantFace(t, g, id, 1, "Slicer, High-Speed Antagonist")
+	if c.Controller != me.ID {
+		t.Errorf("controller = %v, want unchanged", c.Controller)
+	}
+}

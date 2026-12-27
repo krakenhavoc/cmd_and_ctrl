@@ -77,6 +77,10 @@ type Room struct {
 	// means the server rebuilt this room from an earlier point on
 	// purpose and the client must discard and re-render.
 	generation uint64
+	// restoredSeq is the seq the restore point held, zero for a room
+	// never rebuilt from disk. Written like generation, once, before the
+	// room is registered.
+	restoredSeq uint64
 
 	// dumpDir is the root for crash-recovery snapshots. Empty string
 	// disables disk writes entirely. Each snapshot lands at
@@ -1193,6 +1197,14 @@ func (r *Room) Generation() uint64 {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	return r.generation
+}
+
+// RestoredSeq returns the seq this room came back at when it was last
+// rebuilt from disk, or zero.
+func (r *Room) RestoredSeq() uint64 {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.restoredSeq
 }
 
 // captureLocked is the common state-capture path used by both Apply

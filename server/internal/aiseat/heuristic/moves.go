@@ -54,6 +54,14 @@ const suicideValue = eliminatedStrength
 // inside each branch of the switch would be four copies of the same
 // arithmetic and a fifth one forgotten.
 func (p *Policy) valueOf(st *state, m legal.Move) (float64, string) {
+	v, reason := p.valueBeforePunish(st, m)
+	// #9045 (target_punish.go): and what its targets' own "becomes the
+	// target" triggers take from the bot.
+	return p.chargeTargetPunish(st, m, v, reason)
+}
+
+// valueBeforePunish is valueOf before the life the move's targets charge.
+func (p *Policy) valueBeforePunish(st *state, m legal.Move) (float64, string) {
 	// #8307 (held_steals.go): a pick this move only changes stays, so a
 	// Sower it changes keeps what it holds.
 	defer st.keepsTargets(m.Label)()
@@ -416,6 +424,9 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		// #8273: and the life an opponent's Kaervek may take for it
 		// (cast_punisher.go).
 		v, reason = p.chargeCastPunishers(st, m, v, reason)
+		// #9047 (chalice_counters.go): and the bot's own cards a Chalice
+		// of the Void at this X would counter.
+		v, reason = p.chargeChaliceLockout(st, m, v, reason)
 		// #4324: haste that lets a fresh creature use its {T} ability
 		// (haste_tap.go).
 		if g := p.hasteTapGain(st, m); g > 0 {
@@ -1029,6 +1040,9 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			}
 			if p.purposePriced(ps) {
 				v, reason, purposed = p.purposeValue(st, ps, cp.XValue, nil, false), "activate (declared purpose)", true
+				// #9043 (activated_sweep_net.go): a partial wipe at half of
+				// the whole wipe's price.
+				v -= p.activatedSweepExcess(st, ps, cp.XValue)
 				// #7632 (searched_land_drop.go): a landcycling's land is
 				// this turn's drop. Only a declared one: Knight of the
 				// Reliquary's row declares `lands` and `tutors` for one land.
@@ -1047,6 +1061,14 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 						return suicideValue, "activate declined: the death drains it sets off would kill the bot"
 					}
 					v -= dv
+					// #9044 (sweep_life_joined.go): with the life the row costs.
+					if p.cfg.PriceSweepDrains {
+						dv, refuse = p.joinedSweepLife(st, []int{moveLife(m)}, []int{st.sweepDrainLoss(ps.sweeps, cp.XValue, ps.sweepSpares, p.cfg.DrainOthersOnly)})
+						if refuse {
+							return suicideValue, "activate declined: the life it pays and its deaths' drains would take it below the floor"
+						}
+						v -= dv
+					}
 				}
 				// #8368 (sweep_stops_kill.go): at low life, the wipe that
 				// stops the attack that kills the bot next, as a cast one.
@@ -1676,6 +1698,10 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	if castSacrificesAll(card) {
 		return sacrificeAllDeclined, "cast declined: its cost sacrifices everything (#2097)"
 	}
+	// #9047 (chalice_counters.go): a Chalice of the Void counters it.
+	if p.castCounteredByMV(st, card, cp) {
+		return chaliceCountered, "cast declined: a permanent counters each spell of its mana value (#9047)"
+	}
 	// #3712: cast now, it is sacrificed at cleanup before it does anything.
 	if p.holdsFlashSacrifice(st, card, cp) {
 		return flashSacrificeDeclined, "cast declined: sacrificed at cleanup, held for the main phase (#3712)"
@@ -2095,6 +2121,13 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 			} else {
 				v -= dv
 			}
+		}
+		// #9044 (sweep_life_joined.go): and both come out of the life the
+		// cast leaves, not out of the bot's full life.
+		if life, refuse := p.castSweepLife(st, m, card, cp, ps); refuse {
+			return suicideValue, "cast declined: the life it pays and its deaths' drains would take it below the floor"
+		} else {
+			v -= life
 		}
 		// #8305 (sweep_opposing_tokens.go): nor one whose deaths give an
 		// opponent the tokens that kill the bot next.

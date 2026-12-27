@@ -34,26 +34,8 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{DrawsCounted: game.DrawCountSubtypeYouControl, DrawCountSubtype: "Vampire", DrawLosesLife: true},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Champion of Dusk — draw a card and lose 1 life for each Vampire you control", championOfDuskDrawAndLose),
+			effects.WhenThisEnters("Champion of Dusk — draw a card and lose 1 life for each Vampire you control",
+				effects.Do(effects.DrawAndLoseLifeForEachOfTypeYouControl{Subtype: "Vampire"})),
 		},
 	})
-}
-
-// championOfDuskDrawAndLose is the printed body. Caller holds g.mu.
-func championOfDuskDrawAndLose(g *game.Game, item *game.StackItem) error {
-	ctx := effects.NewContext(g, item)
-	vampire := g.TextReaderForEffect(item).TextSubtype("Vampire")
-	x := 0
-	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.Controller == item.Controller && c.HasSubtype(vampire) {
-			x++
-		}
-	}
-	if x <= 0 {
-		return nil
-	}
-	if err := (effects.DrawCards{Player: item.Controller, N: x}).Apply(ctx); err != nil {
-		return err
-	}
-	return g.ChangePlayerLifeForEffect(item.SourceCardID, item.Controller, -x)
 }

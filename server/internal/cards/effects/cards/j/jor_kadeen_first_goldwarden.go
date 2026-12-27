@@ -19,8 +19,8 @@ import (
 // CR 301.5); Jor Kadeen counts if he is equipped. "Then if" is a check inside
 // the resolution and not an intervening "if" (CR 603.4): his power is read
 // through the layered view after the pump has applied, so a power of 4 reached
-// by the pump draws. A Jor Kadeen that has left the battlefield is neither
-// pumped nor drawn for.
+// by the pump draws. A Jor Kadeen that has left the battlefield is not pumped,
+// and the power he last had there decides the draw (CR 608.2h).
 //
 // No simplification.
 func init() {
@@ -43,10 +43,7 @@ func init() {
 						}.Apply(ctx)
 					}),
 					effects.Instruction(func(ctx *effects.Context) error {
-						if !effects.SourceIsStillThisPermanent(ctx.Game, ctx.Item) {
-							return nil
-						}
-						if effects.B31CurrentPowerOf(ctx.Game, ctx.Item.SourceCardID) < 4 {
+						if effects.SourcePowerNow(ctx) < 4 {
 							return nil
 						}
 						return effects.DrawCards{N: 1}.Apply(ctx)

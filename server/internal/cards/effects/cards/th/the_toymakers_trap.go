@@ -137,7 +137,7 @@ var toymakersTrapRevealed = effects.VoteResultThen("secret/toymakers-trap", func
 		return effects.DrawCards{N: 1}.Apply(ctx)
 	}
 	src, ok := ctx.Game.LookupCardForEffect(ctx.Source())
-	if !ok || !effects.OnBattlefield(ctx.Game, ctx.Source()) || src.Controller != ctx.Controller() {
+	if !ok || !effects.SourceIsStillThisPermanent(ctx.Game, ctx.Item) || src.Controller != ctx.Controller() {
 		return nil
 	}
 	return effects.SacrificePermanent{Target: ctx.Source()}.Apply(ctx)

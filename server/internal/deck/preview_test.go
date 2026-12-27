@@ -130,7 +130,7 @@ func TestASpoiledCardAtAStandardTableSaysItIsNotOutYet(t *testing.T) {
 	fixToday(t, "2026-12-26")
 	c := nauctisCard("Abyssal Lotus", "Artifact")
 	if msg := notLegalMessage(c, "standard", c.Legalities["standard"]); !strings.Contains(msg, "not released yet (it comes out 2027-02-05)") ||
-		!strings.Contains(msg, "standard format") || !strings.Contains(msg, "Casual: any card") {
+		!strings.Contains(msg, "not legal in Standard") || !strings.Contains(msg, "Casual: any card") {
 		t.Errorf("standard refusal = %q", msg)
 	}
 	banned := c

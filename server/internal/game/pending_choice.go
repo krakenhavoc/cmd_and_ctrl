@@ -4153,6 +4153,7 @@ func (g *Game) ResolveDamageAssignment(
 //
 // Caller must hold g.mu.
 func (g *Game) applyDamageAssignmentLocked(frame *DamageAssignmentFrame, ordered []DamageAssignmentEntry, trampleToPlayer int, split walkerSplit) {
+	defer g.holdLifelinkLocked()()
 	for _, e := range ordered {
 		if e.Amount <= 0 {
 			continue

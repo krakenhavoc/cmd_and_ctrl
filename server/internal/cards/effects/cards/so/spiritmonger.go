@@ -40,7 +40,7 @@ func init() {
 			effects.RegenerateThisRow("{B}"),
 			{
 				Label:   "{G}: This creature becomes the color of your choice until end of turn.",
-				Purpose: game.Purpose{Answers: game.AnswerProtect},
+				Purpose: game.Purpose{Answers: game.AnswerProtect, SurvivesSourceOnly: true},
 				Cost:    effects.ManaCost("{G}"),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					if !effects.SourceIsStillThisPermanent(g, item) {

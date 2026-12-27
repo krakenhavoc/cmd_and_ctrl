@@ -31,7 +31,7 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{R}: This creature gains protection from red until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerProtect},
+			Purpose: game.Purpose{Answers: game.AnswerProtect, SurvivesSourceOnly: true},
 			Cost:    effects.ManaCost("{R}"),
 			Effect:  effects.ThisGainsKeywordUntilEndOfTurn("protection from red", "Thick-Skinned Goblin — protection from red until end of turn"),
 		}},

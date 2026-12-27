@@ -207,7 +207,7 @@ func colorIdentityViolations(list *List, allowed map[string]struct{}) []Violatio
 		vs = append(vs, Violation{
 			Code:    CodeColorIdentity,
 			Card:    c.Name,
-			Message: fmt.Sprintf("%q has color identity %v but commander allows %v", c.Name, c.ColorIdentity, allowedList),
+			Message: offIdentityMessage(c, off, allowedList, "your commander's"),
 		})
 	}
 	// One colour for every such spell: keep the colour with the most cards
@@ -232,8 +232,8 @@ func colorIdentityViolations(list *List, allowed map[string]struct{}) []Violatio
 				vs = append(vs, Violation{
 					Code: CodeColorIdentity,
 					Card: c.Name,
-					Message: fmt.Sprintf("%q has color identity %v: instants and sorceries may include only one color outside the commander's (%s here)",
-						c.Name, c.ColorIdentity, keep),
+					Message: fmt.Sprintf("%q has %s in its color identity: instants and sorceries may include only one color outside your commander's (%s here)",
+						c.Name, colorWords([]string{sym}), colorWords([]string{keep})),
 				})
 			}
 		}

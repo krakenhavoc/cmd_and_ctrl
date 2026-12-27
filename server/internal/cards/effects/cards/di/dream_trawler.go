@@ -32,7 +32,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Discard a card: This creature gains hexproof until end of turn. Tap it.",
-			Purpose: game.Purpose{Answers: game.AnswerProtect},
+			Purpose: game.Purpose{Answers: game.AnswerProtect, SurvivesSourceOnly: true},
 			Cost:    effects.DiscardACard(),
 			Effect:  effects.Cmdr2S22HexproofAndTapThis("Dream Trawler — hexproof until end of turn"),
 		}},

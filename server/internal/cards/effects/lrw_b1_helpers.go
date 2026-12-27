@@ -65,7 +65,7 @@ func LrwB1RegenerateTargetRow(label string, cost game.AbilityCost, target *game.
 func LrwB1RegenerateThisRow(cost string) ActivatedAbility {
 	return ActivatedAbility{
 		Label:   cost + ": Regenerate this creature.",
-		Purpose: game.Purpose{Answers: game.AnswerSurvive},
+		Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 		Cost:    ManaCost(cost),
 		Effect: func(g *game.Game, item *game.StackItem) error {
 			return Regenerate{Target: item.SourceCardID}.Apply(NewContext(g, item))

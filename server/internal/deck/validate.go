@@ -1,6 +1,7 @@
 package deck
 
 import (
+	"errors"
 	"fmt"
 	"regexp"
 	"slices"
@@ -177,7 +178,33 @@ func TableOf(s game.TableSettings) Table {
 
 // ValidateAt is Validate at a table: a Casual table accepts any card
 // (Table.Casual).
+//
+// A deck with four copies of a banned card breaks one rule once, so a
+// violation is listed once however many copies earn it. A client may key
+// its list on what a violation says (#9203).
 func ValidateAt(list *List, t Table) error {
+	err := validateAt(list, t)
+	var ve *ValidationError
+	if errors.As(err, &ve) {
+		ve.Violations = distinctViolations(ve.Violations)
+	}
+	return err
+}
+
+// distinctViolations drops every repeat of an earlier violation.
+func distinctViolations(vs []Violation) []Violation {
+	seen := make(map[Violation]bool, len(vs))
+	out := vs[:0]
+	for _, v := range vs {
+		if !seen[v] {
+			seen[v] = true
+			out = append(out, v)
+		}
+	}
+	return out
+}
+
+func validateAt(list *List, t Table) error {
 	if list == nil {
 		return fmt.Errorf("deck: nil list")
 	}
@@ -237,7 +264,7 @@ func validateCommander(list *List, casual bool) error {
 	// partner ability allows more than two (CR 702.124g).
 	switch len(list.Commanders) {
 	case 0:
-		vs = append(vs, Violation{Code: CodeMissingCommander, Message: "deck has no commander"})
+		vs = append(vs, Violation{Code: CodeMissingCommander, Message: noCommanderMessage})
 	case 1:
 		if v := loneCommanderViolation(list.Commanders[0]); v != nil {
 			vs = append(vs, *v)
@@ -288,18 +315,18 @@ func validateCommander(list *List, casual bool) error {
 		if total < minCards {
 			vs = append(vs, Violation{
 				Code:    CodeWrongCardCount,
-				Message: fmt.Sprintf("deck has %d cards; expected at least %d", total, minCards),
+				Message: cardCountMessage(total, minCards, 0),
 			})
 		}
 	} else if ranged && (total < minCards || total > 100) {
 		vs = append(vs, Violation{
 			Code:    CodeWrongCardCount,
-			Message: fmt.Sprintf("deck has %d cards; expected %d to 100", total, minCards),
+			Message: cardCountMessage(total, minCards, 100),
 		})
 	} else if !ranged && total != 100 {
 		vs = append(vs, Violation{
 			Code:    CodeWrongCardCount,
-			Message: fmt.Sprintf("deck has %d cards; expected 100", total),
+			Message: cardCountMessage(total, 100, 100),
 		})
 	}
 	// Sovereign's Realm: no basic land cards.
@@ -330,9 +357,9 @@ func validateCommander(list *List, casual bool) error {
 		if lim.any || n <= lim.max {
 			continue
 		}
-		msg := fmt.Sprintf("%q appears %d times; Commander is singleton", name, n)
+		msg := fmt.Sprintf("%q is in the deck %d times; a Commander deck can have one", name, n)
 		if slices.ContainsFunc(list.Commanders, func(c cards.Card) bool { return c.Name == name }) {
-			msg = fmt.Sprintf("%q appears %d times, counting your commander; Commander is singleton", name, n)
+			msg = fmt.Sprintf("%q is in the deck %d times, counting your commander; a Commander deck can have one", name, n)
 		}
 		if lim.max > 1 {
 			msg = fmt.Sprintf("%q appears %d times; a deck can have up to %d cards named %s", name, n, lim.max, name)
@@ -512,13 +539,13 @@ func notLegalCommanderMessage(c cards.Card, casual bool) string {
 	types, _ := splitTypeLine(frontTypeLine(c))
 	switch {
 	case canLeadADeck(c) && !casual:
-		why = "it is not legal in the commander format"
+		why = "it is not legal in Commander"
 		legal := c.Legalities["commander"]
 		switch {
 		case legal == "banned":
-			why = "it is banned in the commander format" + casualHint
+			why = "it is banned in Commander" + casualHint
 		case unreleased(c, legal):
-			why = fmt.Sprintf("it is not released yet (it comes out %s), so it is not legal in the commander format%s",
+			why = fmt.Sprintf("it is not released yet (it comes out %s), so it is not legal in Commander%s",
 				c.ReleasedAt, casualPreviewHint)
 		default:
 			why += casualHint

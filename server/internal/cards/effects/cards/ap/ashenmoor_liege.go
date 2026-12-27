@@ -32,7 +32,7 @@ func init() {
 			effects.B16Anthem(effects.G2OtherCreaturesYouControlOfColor("R"), 1, 1),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventBecomesTarget, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+			effects.TriggerWithPurpose(effects.On(game.EventBecomesTarget, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 				return effects.Self(ev, source, lki, g) && effects.ActorIsAnOpponent(ev, source, g) &&
 					g.PlayerByIDForEffect(ev.Actor) != nil
 			}, "Ashenmoor Liege — that player loses 4 life", func(g *game.Game, item *game.StackItem) error {
@@ -41,7 +41,7 @@ func init() {
 					return nil
 				}
 				return g.ChangePlayerLifeForEffect(item.SourceCardID, who, -4)
-			}),
+			}), game.Purpose{TargetPunish: &game.TargetPunish{LifeLoss: 4, Hits: game.PunishTargeter, OpponentsOnly: true}}),
 		},
 	})
 }

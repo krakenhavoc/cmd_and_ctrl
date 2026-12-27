@@ -22,7 +22,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{3}, Return a land you control to its owner's hand: Counter target spell unless its controller pays {3}.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 			Cost:    effects.Plus(effects.ManaCost("{3}"), effects.ReturnAPermanentToHand("a land you control", effects.Land())),
 			Targets: effects.TargetSpell("target spell"),
 			Effect:  effects.CounterTheTargetSpellUnlessPaid("Soratami Savant", "{3}"),

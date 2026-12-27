@@ -247,6 +247,10 @@ type SeatInfo struct {
 	// when the seat is still using the placeholder deck handed out
 	// at join time.
 	DeckName string `json:"deck_name,omitempty"`
+	// deckLabel is the name made from the list of a deck that has none
+	// of its own; DeckName is then empty here, and redactMetaFor fills it
+	// in for a viewer who may know the list (deck_label.go).
+	deckLabel string
 	// DeckPower is the seated library deck's estimated power level on
 	// the Commander Bracket scale, 1 to 5 in half steps, or 0 (omitted)
 	// when the deck is unrated or did not come from a library (#3671,
@@ -1510,6 +1514,10 @@ var ErrDeckNotUploaded = errors.New("lobby: not every seat has uploaded a deck")
 // Marks the seat's DeckUploaded flag so Start can refuse to
 // transition until every seat has a real deck.
 func (l *Lobby) SetDeck(gameID, playerID uuid.UUID, deckName string, cards []game.Card) (GameMeta, error) {
+	return l.setDeck(gameID, playerID, deckName, "", cards)
+}
+
+func (l *Lobby) setDeck(gameID, playerID uuid.UUID, deckName, deckLabel string, cards []game.Card) (GameMeta, error) {
 	// Registered before the lock defer so it runs after l.mu is
 	// released — see applyLocked.
 	var broadcast func()
@@ -1556,7 +1564,7 @@ func (l *Lobby) SetDeck(gameID, playerID uuid.UUID, deckName string, cards []gam
 		return GameMeta{}, err
 	}
 
-	seat.DeckName = deckName
+	seat.DeckName, seat.deckLabel = deckName, deckLabel
 	seat.DeckUploaded = true
 	// ADR 0212 phase B2: the new deck's commanders replace the old
 	// deck's, or clear them when this one has none the index knows.

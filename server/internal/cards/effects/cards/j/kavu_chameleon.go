@@ -18,7 +18,7 @@ func init() {
 		CantBeCountered: true,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{G}: This creature becomes the color of your choice until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerProtect},
+			Purpose: game.Purpose{Answers: game.AnswerProtect, SurvivesSourceOnly: true},
 			Cost:    effects.ManaCost("{G}"),
 			Effect:  effects.S82OldB646ThisBecomesChosenColor("Kavu Chameleon"),
 		}},

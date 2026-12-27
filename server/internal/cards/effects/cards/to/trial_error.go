@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "a40bebe3-6f00-4754-9f70-351055e3b524",
 		Name:         "Trial",
+		Purpose:      game.Purpose{HitsUntargetedPermanents: true},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve:    effects.TrialBounceBlockersAndBlocked,

@@ -25,7 +25,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Angel of Renewal — you gain 1 life for each creature you control", effects.Cmdr2S37GainLifePerCreature),
+			effects.WhenThisEnters("Angel of Renewal — you gain 1 life for each creature you control", effects.Do(effects.GainLifeForEachCreatureYouControl())),
 		},
 	})
 }

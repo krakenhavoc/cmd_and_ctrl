@@ -33,6 +33,7 @@ func init() {
 			},
 			{
 				Label:   "{2}{U}: Counter target activated ability.",
+				Purpose: effects.ForTargets(effects.CountersTarget(0)),
 				Cost:    effects.ManaCost("{2}{U}"),
 				Targets: effects.TargetSpellOrAbility("target activated ability", effects.AnActivatedAbilityItem()),
 				Effect:  effects.CounterTheChosenSpell,

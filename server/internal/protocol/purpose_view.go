@@ -515,6 +515,14 @@ type PurposeView struct {
 	// whenever its controller gains life, and says what it pays for each
 	// life-gain event (#4979).
 	LifeGainPayoff *LifeGainPayoffView `json:"life_gain_payoff,omitempty"`
+	// TargetPunish is present on a triggered row that takes life from a
+	// player when a permanent becomes the target of a spell or ability, and
+	// says who loses what and which targetings fire it (#9045).
+	TargetPunish *TargetPunishView `json:"target_punish,omitempty"`
+	// CountersManaValue is present on a triggered row that counters each
+	// spell cast whose mana value is a number read off its source (#9047):
+	// "source_charge_counters" (Chalice of the Void).
+	CountersManaValue string `json:"counters_mana_value,omitempty"`
 	// CastPayoff is present on a triggered row that pays out whenever
 	// its controller casts a spell of a kind: what it pays per cast
 	// (#6610).
@@ -1204,6 +1212,10 @@ func (p *PurposeView) Priced() bool {
 	q.EntersSteals, q.EntersStealsUpToX, q.DoublesTokens = "", false, false
 	// Nor does a damage doubler's chosen player (#8217, damage_doubler.go).
 	q.DoublesDamageToChosen = false
+	// Nor what targeting a permanent costs, or which casts are countered,
+	// which the bot's own moves read (#9045, target_punish.go; #9047,
+	// chalice_counters.go).
+	q.TargetPunish, q.CountersManaValue = nil, ""
 	// And one that exiles a permanent of each opponent (#7986,
 	// enter_exile_each.go).
 	q.EntersExilesEachOpponent = false
@@ -1904,6 +1916,20 @@ type GraveyardLeavePayoffView struct {
 // LandfallPayoffView's fields. Its life_gain is always absent.
 type LifeGainPayoffView LandfallPayoffView
 
+// TargetPunishView is game.TargetPunish on the wire (#9045). `hits` is
+// "targeter", "each_opponent", "any_target" or "controller"; `watches` is
+// absent for the source itself, else "your_dragons" or
+// "you_or_your_permanents".
+type TargetPunishView struct {
+	Damage            int    `json:"damage,omitempty"`
+	DamageSourcePower bool   `json:"damage_source_power,omitempty"`
+	LifeLoss          int    `json:"life_loss,omitempty"`
+	Hits              string `json:"hits"`
+	Watches           string `json:"watches,omitempty"`
+	SpellsOnly        bool   `json:"spells_only,omitempty"`
+	OpponentsOnly     bool   `json:"opponents_only,omitempty"`
+}
+
 // SelfReturnView is game.SelfReturn on the wire (#7242): `to` is "hand" or
 // "battlefield"; `mana` and `life` are the price of one return, absent
 // for a free one.
@@ -2044,7 +2070,11 @@ type EntryCounterView struct {
 func viewOfPurpose(p game.Purpose) *PurposeView {
 	// Server-side only (#7313): a purpose that says nothing else is no view.
 	p.DamagesUntargetedPlayer = false
-	p.TapsCreature = false // #8258, the same
+	p.TapsCreature = false             // #8258, the same
+	p.HitsUntargetedPermanents = false // likewise (#8243)
+	if len(viewedTargets(p.Targets)) == 0 {
+		p.Targets = nil // an activated row that says only Counters (#7787)
+	}
 	if p.IsZero() {
 		return nil
 	}
@@ -2367,6 +2397,11 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		pay := LifeGainPayoffView(*g)
 		v.LifeGainPayoff = &pay
 	}
+	if t := p.TargetPunish; t != nil {
+		v.TargetPunish = &TargetPunishView{Damage: t.Damage, DamageSourcePower: t.DamageSourcePower, LifeLoss: t.LifeLoss,
+			Hits: string(t.Hits), Watches: string(t.Watches), SpellsOnly: t.SpellsOnly, OpponentsOnly: t.OpponentsOnly}
+	}
+	v.CountersManaValue = string(p.CountersManaValue)
 	if c := p.CastPayoff; c != nil {
 		v.CastPayoff = &CastPayoffView{Spells: c.Spells, MinManaValue: c.MinManaValue,
 			DamageEachOpponent: c.DamageEachOpponent, LoseLifeEachOpponent: c.LoseLifeEachOpponent,

@@ -44,7 +44,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:     label,
-			Purpose:   game.Purpose{Answers: game.AnswerSurvive},
+			Purpose:   game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 			Cost:      game.AbilityCost{SacrificeOther: effects.Another(effects.SacrificeSpec("another creature", effects.Creature()))},
 			Condition: effects.OncePerTurnActivation(label),
 			Effect: func(g *game.Game, item *game.StackItem) error {

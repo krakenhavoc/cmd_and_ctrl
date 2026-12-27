@@ -128,6 +128,8 @@ func (r *damageEachRun) after(dealt int) *damageEachRun {
 //
 // Caller must hold g.mu (write).
 func (g *Game) dealDamageEachKeyedStepLocked(r *damageEachRun) error {
+	// The walk is one source's one instance: one lifelink gain.
+	defer g.holdLifelinkLocked()()
 	rest := r.Rest
 	for len(rest) > 0 {
 		next := rest[0]
@@ -143,6 +145,10 @@ func (g *Game) dealDamageEachKeyedStepLocked(r *damageEachRun) error {
 		if findBattlefieldCard(g, next) != nil {
 			return g.dealDamageToPermanentTailLocked(r.Source, nil, next, r.Amount, DamageMarks{}, r.Instance, damageThen{each: leg})
 		}
+	}
+	if r.Owned {
+		// Before the walk's follow-ups and its tail, which may read the life.
+		g.payLifelinkLocked(r.Instance)
 	}
 	paused := r.Owned && g.endDamageInstanceLocked(r.Instance)
 	then := restoreKeyedTail(r.Then)

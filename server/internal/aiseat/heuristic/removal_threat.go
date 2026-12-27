@@ -213,5 +213,8 @@ func (st *state) threatRemovalValue(cfg Config, c *protocol.CardView, full float
 	// #8587 (one_draw_lethal.go): the creature that puts its seat's next
 	// swing at the bot within one card of lethal.
 	v = max(v, st.oneDrawLethalFloor(cfg, c))
+	// #9055 (ready_sweep_removal.go): the board an opponent's Disk is
+	// about to take.
+	v = max(v, st.readySweepFloor(cfg, c))
 	return v
 }

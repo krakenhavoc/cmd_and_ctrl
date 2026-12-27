@@ -12,9 +12,9 @@ import (
 //	 Whenever enchanted creature deals damage, this Aura deals that much damage
 //	 to that creature."
 //
-// Backfire's recorded-amount trigger (OldD028GuiltyConscience): one for each
-// damage event the enchanted creature deals, to a player or a creature, combat
-// or not. The Aura is the source of the damage dealt back.
+// Backfire's recorded-amount trigger (OldD028GuiltyConscience): one for all
+// the damage the enchanted creature deals at one time, to players and creatures,
+// combat or not. The Aura is the source of the damage dealt back.
 //
 // No simplification.
 func init() {

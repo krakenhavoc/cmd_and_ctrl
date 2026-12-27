@@ -33,10 +33,8 @@ func init() {
 				ok := effects.B20LandPlayed(ev, g)
 				return ok
 			},
-			Key: "Horn of Greed — that player draws a card",
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				return effects.DrawCards{Player: item.Trigger.Event.Actor, N: 1}.Apply(effects.NewContext(g, item))
-			},
+			Key:    "Horn of Greed — that player draws a card",
+			Effect: effects.Do(effects.TheLandPlayerDraws{N: 1}),
 		}},
 	})
 }

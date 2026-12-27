@@ -51,12 +51,7 @@ func init() {
 			AppliesTo: effects.Self,
 			Targets:   effects.Beneficial(effects.TargetCreature("target creature")),
 			Key:       "Duskshell Crawler — a +1/+1 counter on target creature",
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {
-					return nil
-				}
-				return effects.AddCounter{Target: item.Targets[0].ID, Kind: "+1/+1", N: 1}.Apply(effects.NewContext(g, item))
-			},
+			Effect:    effects.Do(effects.CounterOnChosenTarget{Kind: game.CounterPlusOne, N: 1}),
 		}},
 	})
 }

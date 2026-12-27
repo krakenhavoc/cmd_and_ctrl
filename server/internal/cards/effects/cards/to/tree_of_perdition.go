@@ -110,6 +110,11 @@ func treeOfPerditionExchange(g *game.Game, item *game.StackItem) error {
 	if toughness == life {
 		return nil
 	}
+	// CR 701.12g: a player who can't gain or lose the life stops the whole
+	// exchange, so the Tree keeps its toughness.
+	if !g.LifeTotalCanBecomeLocked(p, toughness) {
+		return nil
+	}
 	// A data record (ADR 0041 phase 3, #1497): the set lasts the rest
 	// of the game, and as a closure it kept the table off the restore
 	// path for all of it. Pinned to the Tree, so a Tree that leaves

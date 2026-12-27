@@ -3,10 +3,13 @@ package main
 import (
 	"context"
 	"io"
+	"os"
+	"path/filepath"
 	"runtime/debug"
 	"strings"
 	"testing"
 
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/tiers"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/botarena"
 )
 
@@ -72,7 +75,7 @@ func TestStrengthSuiteReportsByArea(t *testing.T) {
 	// collect sooner (5.8 GB RSS, same wall time) and grades exactly the
 	// same positions.
 	defer debug.SetMemoryLimit(debug.SetMemoryLimit(strengthSuiteMemoryLimit))
-	rep, err := strengthSuite(context.Background(), "../../"+defaultStrengthSuiteDir, botarena.SeatSpec{})
+	rep, err := strengthSuite(context.Background(), "../../"+defaultStrengthSuiteDir, botarena.SeatSpec{Tier: tiers.Heuristic})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -111,3 +114,57 @@ func TestStrengthSuiteReportsByArea(t *testing.T) {
 // keeps the heap near it rather than doubling it. It is soft: as the
 // suite grows past it the GC collects more often, it never fails.
 const strengthSuiteMemoryLimit = 5 << 29
+
+// TestStrengthSuiteAsksTheContestant (#9153): the suite half asks the
+// contestant --current names, not today's heuristic under its name.
+func TestStrengthSuiteAsksTheContestant(t *testing.T) {
+	// A position only GraveyardExilePaysPayoffs passes (#8220).
+	const pos = "judged-6e67dd6b-2169-s1.json.gz"
+	raw, err := os.ReadFile(filepath.Join("../..", defaultStrengthSuiteDir, pos))
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, pos), raw, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for name, want := range map[string]int{
+		"heuristic": 1,
+		"heuristic-without:GraveyardExilePaysPayoffs": 0,
+		"heuristic-baseline":                          0,
+	} {
+		spec, err := botarena.ParseContestant(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		rep, err := strengthSuite(context.Background(), dir, spec)
+		if err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		if rep.Current.Labelled != 1 || rep.Current.Agree != want {
+			t.Errorf("%s passes %d of %d, want %d of 1", name, rep.Current.Agree, rep.Current.Labelled, want)
+		}
+		if md := strengthMarkdown(strengthOutput{Suite: &rep}); !strings.Contains(md, "**current** ("+name+")") {
+			t.Errorf("%s: the report does not name it:\n%s", name, md)
+		}
+	}
+	// The pin answers as the report's own pinned column does.
+	pin, err := strengthSuite(context.Background(), dir, botarena.SeatSpec{Tier: tiers.Heuristic, Variant: botarena.VariantPinned})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if pin.Current.Agree != pin.Baseline.Agree {
+		t.Errorf("heuristic-pinned passes %d, the pinned column %d", pin.Current.Agree, pin.Baseline.Agree)
+	}
+	for _, spec := range []botarena.SeatSpec{
+		{},
+		{Tier: tiers.Random},
+		{Tier: tiers.Assisted},
+		{Tier: tiers.Heuristic, Variant: "nosuch"},
+		{Tier: tiers.Heuristic, Variant: "without:NoSuchSwitch"},
+	} {
+		if _, err := strengthSuite(context.Background(), dir, spec); err == nil {
+			t.Errorf("%q ran the suite, want an error", spec.Contestant())
+		}
+	}
+}

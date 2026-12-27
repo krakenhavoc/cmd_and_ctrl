@@ -12,7 +12,7 @@ import (
 //	"Whenever a noncreature source you control deals damage, you gain that
 //	 much life."
 //
-// One trigger per damage event, gaining the amount that event dealt (CR 120.3,
+// One trigger per source and moment, gaining all the damage it dealt then (CR 120.3,
 // CR 603.2c). The source is a noncreature permanent or spell as it was when it
 // dealt the damage: a permanent that has since left the battlefield (a
 // sacrifice cost) is read from its last-known information (CR 608.2h). A
@@ -26,9 +26,9 @@ func init() {
 		Name:         "Tamanoa",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, tamanoaNoncreatureSourceYouControlDealt,
+			effects.WithAtBatchEnd(effects.On(game.EventDealDamage, tamanoaNoncreatureSourceYouControlDealt,
 				"Tamanoa — you gain that much life",
-				effects.S82OldB562GainThatMuchLife),
+				effects.S82OldB562GainThatMuchLife), effects.ThatMuchDamageDealtAtLeast(1)),
 		},
 	})
 }
