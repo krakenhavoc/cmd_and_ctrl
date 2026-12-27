@@ -999,6 +999,14 @@ type FootprintStep struct {
 	// resolves (Betor, Ancestor's Voice, #8741). N is unused. Another
 	// item that gains that player life changes it (lifeReads).
 	AmountFromLifeGained bool
+	// AmountFromDefendersYouControl marks a FootprintCreateToken step
+	// whose count is the number of creatures with defender the item's
+	// controller controls, read through the layers as it resolves
+	// (Wingmantle Chaplain, #8990). N is unused. Each permanent of theirs
+	// with defender is read, and another item that can add one to the
+	// set, take one away or change what has defender changes it
+	// (triggerAccess.defenderCountReads, defenderSetMayChangeLocked).
+	AmountFromDefendersYouControl bool
 	// ManaCost is the cost of a FootprintMayPayMana step ("{1}{U}",
 	// #8508).
 	ManaCost string
@@ -1165,6 +1173,10 @@ type triggerAccess struct {
 	// that died this turn as it resolves (AmountFromNontokenDeaths,
 	// #8741).
 	deathCountReads bool
+	// defenderCountReads is set when a step counts the creatures with
+	// defender under the item's controller as it resolves
+	// (AmountFromDefendersYouControl, #8990).
+	defenderCountReads bool
 	// handMoves are the hands the item moves a card out of or into by a
 	// land it puts onto the battlefield or returns (#8572), by direction.
 	// A draw is draws'.
@@ -1372,6 +1384,11 @@ type footprintEntry struct {
 	untapped bool
 	// attacking marks a token that enters attacking (#8537).
 	attacking bool
+	// keywordsKnown marks a token whose printed keywords are keywords,
+	// the token step's template's (#8990). False is the conservative
+	// value: the permanent might have any keyword.
+	keywordsKnown bool
+	keywords      []string
 }
 
 // withoutUntapped is b without the entries known to enter untapped, for
@@ -1476,6 +1493,9 @@ func (b batchEntries) mayMatch(controller uuid.UUID, w EntryWatch, tc boardTypeC
 			continue
 		}
 		if w.Creature && !e.mayBeCreature(tc.cardTypes) {
+			continue
+		}
+		if w.Keyword != "" && e.keywordsKnown && !keywordsInclude(e.keywords, w.Keyword) {
 			continue
 		}
 		return true
@@ -2174,6 +2194,11 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	// permanent already there emits EventLTB, or is refused.
 	if b.deathCountReads && (a.emits[EventLTB] || a.mayPutCreatureCard() && statics().pt) {
 		return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: g.whyCardNameLocked(b.source), event: EventLTB}
+	}
+	// b counts its controller's creatures with defender (#8990), and a
+	// can change which those are.
+	if b.defenderCountReads && g.defenderSetMayChangeLocked(a, b.controller) {
+		return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: g.whyCardNameLocked(b.source), event: EventETB}
 	}
 	if b.allAttackersRead && a.attackersMayGrow() {
 		return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: g.whyCardNameLocked(b.source), event: EventETB}
@@ -4240,6 +4265,23 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 	case FootprintEnergy, FootprintPlayerCounter:
 		a.emit(EventPlayerCounterPlaced)
 	case FootprintCreateToken, FootprintInvestigate:
+		if s.AmountFromDefendersYouControl {
+			// CmdrB17DefendersControlled's read: every permanent the
+			// controller controls with defender, through the layers. A
+			// noncreature one is read too, since a type change could
+			// make it count. The set itself is read.
+			if s.Kind != FootprintCreateToken {
+				return false
+			}
+			for i := range g.Battlefield.Cards {
+				c := &g.Battlefield.Cards[i]
+				if c.Controller == you && HasKeyword(c, "defender") {
+					a.reads[c.InstanceID] = true
+				}
+			}
+			a.traitReads = true
+			a.defenderCountReads = true
+		}
 		if s.AmountFromNontokenDeaths {
 			a.deathCountReads = true
 			if g.TurnTally.NontokenCreaturesDied <= 0 {
@@ -4281,7 +4323,8 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			}
 		}
 		a.entries = append(a.entries, footprintEntry{controller: creator, nonland: s.TokenNonland, typeLine: s.TokenTypeLine, changeling: s.TokenChangeling,
-			token: true, power: s.TokenPower, powerKnown: s.TokenPowerKnown, untapped: s.TokenUntapped, attacking: s.TokenAttacking})
+			token: true, power: s.TokenPower, powerKnown: s.TokenPowerKnown, untapped: s.TokenUntapped, attacking: s.TokenAttacking,
+			keywordsKnown: !s.TokenManual, keywords: s.TokenKeywords})
 		a.tokenStep = true
 		a.emit(EventTokenCreated, EventETB, EventZoneMove)
 		a.tokenStep = false
@@ -5852,7 +5895,7 @@ func suspendLastCounterSetAside(t TriggeredAbility, c Card, counters batchCounte
 //
 // Caller must hold g.mu.
 func (g *Game) entryWatchSetAsideLocked(t TriggeredAbility, c *Card, emits map[EventKind]bool, entries batchEntries, typesChange **boardTypeChange) bool {
-	if !t.EntryWatch.Land && len(t.EntryWatch.Subtypes) == 0 && !t.EntryWatch.Creature && !t.EntryWatch.Nontoken && t.EntryWatch.MinPower == 0 && !t.EntryWatch.Tapped {
+	if !t.EntryWatch.Land && len(t.EntryWatch.Subtypes) == 0 && !t.EntryWatch.Creature && !t.EntryWatch.Nontoken && t.EntryWatch.MinPower == 0 && !t.EntryWatch.Tapped && t.EntryWatch.Keyword == "" {
 		return false
 	}
 	// A subtype filter reads the row's words, which a text change can
@@ -5876,7 +5919,15 @@ func (g *Game) entryWatchSetAsideLocked(t TriggeredAbility, c *Card, emits map[E
 	if t.EntryWatch.Tapped && !g.boardMayTapEntriesLocked() {
 		entries = entries.withoutUntapped()
 	}
-	return !entries.mayMatch(c.Controller, t.EntryWatch, **typesChange, powerChanges)
+	w := t.EntryWatch
+	// A keyword filter is read off a token's template only while no
+	// static on the board could give it that keyword (#8990).
+	if w.Keyword != "" {
+		if g.keywordStaticInPlayLocked(w.Keyword) {
+			w.Keyword = ""
+		}
+	}
+	return !entries.mayMatch(c.Controller, w, **typesChange, powerChanges)
 }
 
 // boardMayTapEntriesLocked reports whether a replacement on the
@@ -6691,7 +6742,7 @@ func battlefieldRow(r *TriggeredAbility) bool {
 // same thing resolved against the maker's item: one about its controller
 // alone.
 func foldableTokenEntryStep(s FootprintStep) bool {
-	if s.AmountFromItem || s.AmountFromSubject || len(s.Options) > 0 {
+	if s.AmountFromItem || s.AmountFromSubject || s.AmountFromDefendersYouControl || len(s.Options) > 0 {
 		return false
 	}
 	switch s.Kind {

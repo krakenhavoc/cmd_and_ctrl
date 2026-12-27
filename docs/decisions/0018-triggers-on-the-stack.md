@@ -9201,3 +9201,50 @@ No snapshot, wire or closure-field change.
   with Warmonger still ask for another reason: "Something else in play is keeping track of Mirko", not examined here.
 
 **Back-out.** Dropping `NextSpell` from `playerStaticReadable` brings the prompts back.
+
+## Amendment 2026-12-27 (hundred-and-second) — a token count of creatures with defender, and an entry filter by keyword (#8990) · Accepted · S75
+
+The trig113 audit (24 games on the six precon tables, develop `a028c5ea1`) saw Wingmantle Chaplain's batches ask "The
+game can't yet compare Wingmantle Chaplain's trigger with the others" twice, on seed 11300003 turns 8 and 9. Its enter
+row, "create a 1/1 white Bird creature token with flying for each creature with defender you control", was a closure,
+so it declared nothing. Its other row, "whenever another creature you control with defender enters, create a Bird",
+watched every entry, so it was read as reacting to the Birds and to Thopter Engineer's Thopter.
+
+1. **`FootprintStep.AmountFromDefendersYouControl`** marks a token step whose count is the item's controller's
+   creatures with defender, read through the layers as it resolves (`effects.CreateTokensForEachDefenderYouControl`).
+   The step reads every permanent of that player with defender (a noncreature one too, since a type change could make
+   it count), so a write to one is an object tie. `defenderSetMayChangeLocked` also asks beside an item that:
+   - puts a card onto the battlefield under that player, whose keywords the footprint doesn't know;
+   - makes a token there whose template has defender, or an entry it doesn't record;
+   - takes a permanent off the battlefield or changes control of one;
+   - grants keywords, subtypes or abilities (`FootprintKeywordOnSubject`, `FootprintGrantTargets`);
+   - changes anything at all while a static on the board could grant or remove defender, or change what is a creature
+     (`keywordStaticInPlayLocked`). That covers every static except a layer-7 P/T change that removes no abilities, an
+     attack permission for its own source, and a keyword grant that declares `GrantsKeywords` without the keyword.
+     Thopter Engineer's haste is one of the skipped kinds.
+2. **`EntryWatch.Keyword`** narrows an entry watcher to permanents entering with that keyword. A token entry now
+   carries its template's keywords. The filter is read off them only while `keywordStaticInPlayLocked` finds no
+   static. A card entering might have any keyword, so it always matches. The Chaplain's second row declares
+   `{Creature, YourControl, Keyword: "defender"}`.
+3. **Not folded.** A copy's or a land's own enter row with this step is not folded into the item that put it there
+   (`foldableTokenEntryStep`, `foldableLandEntryStep`), because the count would read a board the copy isn't on yet.
+
+**Still asks:** the Chaplain's offspring copy (#8488), Tataru Taru's enter row (a closure in which an opponent decides
+whether to draw), and every case in point 1.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `trigger_defender_count_8990_test.go` (game): what the count reads, and the reason given beside a Thopter, a draw, a
+  gain, a counter on another creature, a Plant with defender, a destroy, a counter on the defender and a manifest.
+  Statics: a haste grant and an anthem don't ask; a defender grant, an undeclared layer-6 static and a type change do.
+  The keyword entry filter: a Bird doesn't match, but a Plant with defender, a token with unknown keywords, and a card
+  do.
+- `trigger_independence_defender_count_8990_test.go` (`effects/tests/to`): the Chaplain and Thopter Engineer entering
+  together don't ask, with 1 Bird made. With a second Chaplain already in play they make 3 Birds. Both asked before
+  this change. Every row with a keyword entry filter is probed against its `AppliesTo`.
+- `footprint_conformance_test.go`: the step does only what it declares, on a board with two defenders of mine, one
+  creature of mine without defender, and an opponent's defender.
+
+**Back-out.** Restoring the Chaplain's closure and dropping its `EntryWatch` brings the prompts back.
