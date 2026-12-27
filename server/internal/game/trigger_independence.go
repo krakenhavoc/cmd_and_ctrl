@@ -514,6 +514,19 @@ const (
 	// turn" for the creature that attacked alone (trig60). The step also
 	// reads the item's source, which names the record.
 	FootprintPumpObject FootprintKind = "pump_object"
+	// FootprintEvolve: CR 702.100a's "if that creature's power is greater
+	// than this creature's power and/or that creature's toughness is
+	// greater than this creature's toughness, put a +1/+1 counter on this
+	// creature" (resolveEvolve, #8648). The intervening "if" (CR 603.4)
+	// reads both creatures through the layers as the item resolves: the
+	// one that entered (Trigger.Object), live or as it last existed, and
+	// the item's source. The counter goes on the source while it is on
+	// the battlefield, through the counter window, and EventEvolved
+	// follows it (CR 702.100b). Another item that changes either
+	// creature, or that a static reading their power and toughness sees,
+	// makes the order show; so do two evolve triggers on one creature,
+	// each of which changes what the other compares.
+	FootprintEvolve FootprintKind = "evolve"
 	// FootprintDoubleSourcePower: the item's source gets +X/+0 until end
 	// of turn, X its power as the item resolves ("double this creature's
 	// power", CR 701.10b; Devilish Valet, #7836), if it is still the
@@ -781,6 +794,10 @@ var keyedBodyFootprints = map[string][]FootprintStep{
 	// is suspended, remove a time counter from it" (suspendTick), for a
 	// card in exile with two or more (#8488).
 	"suspend/tick": {{Kind: FootprintRemoveTimeCounterFromSource}},
+	// CR 702.100a: evolve's "put a +1/+1 counter on this creature" if the
+	// creature that entered is greater (resolveEvolve, #8648). It reads
+	// both creatures and writes only a +1/+1 counter on its source.
+	evolveGrowKey: {{Kind: FootprintEvolve}},
 }
 
 // KeyedBodyFootprint is the declared footprint of an engine keyword
@@ -1483,6 +1500,14 @@ type layerStatics struct {
 //
 // Caller must hold g.mu.
 func (g *Game) layerStaticsLocked() layerStatics {
+	return g.layerStaticsSkippingLocked(nil)
+}
+
+// layerStaticsSkippingLocked is layerStaticsLocked without the statics
+// skip reports true for, given the card that has them.
+//
+// Caller must hold g.mu.
+func (g *Game) layerStaticsSkippingLocked(skip func(st *StaticAbility, c *Card) bool) layerStatics {
 	var out layerStatics
 	zones := []*Zone{g.Battlefield}
 	for _, p := range g.Seats {
@@ -1500,6 +1525,9 @@ func (g *Game) layerStaticsLocked() layerStatics {
 				continue
 			}
 			for _, st := range d.Static {
+				if skip != nil && skip(&st, &z.Cards[i]) {
+					continue
+				}
 				out.anyLife = out.anyLife || st.DependsOnLifeTotal
 				out.anyCards = out.anyCards || st.DependsOnHandSize || st.DependsOnLibraryTop
 				if st.Layer == Layer7PT || st.Layer == Layer1Copy || st.RemovesAbilities {
@@ -1901,6 +1929,9 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 			if sameTapOfOneTarget(items[i], items[j], &accs[i], &accs[j]) {
 				continue
 			}
+			if sameKeywordOnOneSubject(items[i], items[j], &accs[i], &accs[j]) {
+				continue
+			}
 			if w := g.accessesConflictLocked(&accs[i], &accs[j], eliminable, statics); w.reason != "" {
 				return w
 			}
@@ -1995,7 +2026,7 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	// something a static on the board could read to compute it: a life
 	// total for a static that declares it reads one, anything else for
 	// any static that can change power or toughness (#3013).
-	if card, conflict := characteristicReadConflict(a, b, statics); conflict {
+	if card, conflict := characteristicReadConflict(a, b, g.staticsReadByLocked(b, statics)); conflict {
 		return triggerOrderWhy{reason: TriggerOrderReasonCharacteristic, card: card, life: accessLifeDirection(a)}
 	}
 	if a.monarch && b.monarch {
@@ -2369,6 +2400,37 @@ func accessLifeDirection(a *triggerAccess) lifeDirection {
 	return d
 }
 
+// staticsReadByLocked is the statics characteristicReadConflict should
+// weigh for b. For an item whose only steps are evolve's (#8648), whose
+// characteristic reads are exactly the two creatures it compares (both in
+// b.reads), a P/T static that declares SelfOnly and whose source is
+// neither creature is left out: it changes only its own source's power
+// and toughness, which the comparison doesn't read (Zinnia, Valley's
+// Voice's +X/+0 beside two evolve triggers). Every other item gets the
+// board's statics.
+//
+// Caller must hold g.mu.
+func (g *Game) staticsReadByLocked(b *triggerAccess, statics func() layerStatics) func() layerStatics {
+	if !b.charReads || len(b.steps) == 0 {
+		return statics
+	}
+	for _, s := range b.steps {
+		if s.Kind != FootprintEvolve {
+			return statics
+		}
+	}
+	var st *layerStatics
+	return func() layerStatics {
+		if st == nil {
+			v := g.layerStaticsSkippingLocked(func(sa *StaticAbility, c *Card) bool {
+				return sa.SelfOnly && sa.Layer == Layer7PT && !sa.RemovesAbilities && !b.reads[c.InstanceID]
+			})
+			st = &v
+		}
+		return *st
+	}
+}
+
 // characteristicReadConflict reports whether b reads a characteristic
 // through the layers and a changes something a static on the board
 // could read to compute it: a life total for a static that declares it
@@ -2486,7 +2548,7 @@ func (g *Game) identicalBatchOrderShowsLocked(items []*StackItem, mode TriggerOr
 					}
 				}
 			}
-			if card, conflict := characteristicReadConflict(&accs[i], &accs[j], statics); conflict {
+			if card, conflict := characteristicReadConflict(&accs[i], &accs[j], g.staticsReadByLocked(&accs[j], statics)); conflict {
 				return triggerOrderWhy{
 					reason: TriggerOrderReasonCharacteristic, card: card, life: accessLifeDirection(&accs[i]), identical: true,
 				}, true
@@ -2872,6 +2934,52 @@ func sameTapOfOneTarget(a, b *StackItem, aa, ba *triggerAccess) bool {
 		reflect.DeepEqual(a.Params, b.Params)
 }
 
+// sameKeywordOnOneSubject reports two items of one ability, under one
+// controller, with no targets, that do nothing but give the same object
+// the same keywords until end of turn (FootprintKeywordOnSubject): two
+// Rapid Augmenters' "it gains haste until end of turn" on one entering
+// token (#8674). Each registers the same layer-6 record on that object
+// whichever resolves first, so the object ends the batch with the same
+// abilities either way. The object is the same entering object (its
+// snapshot's ID and epoch) or, on an attack, the same declared attacker.
+//
+// They must be one ability: two different grants (haste and menace, say)
+// still commute, but their labels and records differ, and nothing here
+// compares keyword lists. A second step or a "you may" is another write
+// or a decision, so neither is covered. What another item reads or writes
+// of the object is that pair's own conflict.
+func sameKeywordOnOneSubject(a, b *StackItem, aa, ba *triggerAccess) bool {
+	return keywordOnSubjectOnly(aa) && keywordOnSubjectOnly(ba) &&
+		a.Body == CatalogTriggeredBodyKey && a.Body == b.Body &&
+		a.Controller == b.Controller && a.Label == b.Label &&
+		len(a.Targets) == 0 && len(b.Targets) == 0 &&
+		reflect.DeepEqual(a.Params, b.Params) &&
+		sameTriggerSubject(a.Trigger, b.Trigger)
+}
+
+// keywordOnSubjectOnly reports an item whose whole footprint is one
+// FootprintKeywordOnSubject step it resolves without a decision.
+func keywordOnSubjectOnly(a *triggerAccess) bool {
+	return !a.optional && len(a.steps) == 1 && a.steps[0].Kind == FootprintKeywordOnSubject
+}
+
+// sameTriggerSubject reports two triggering events that name one object
+// the way FootprintKeywordOnSubject reads it: on an attack the declared
+// attacker, on an entry the entering object's ID and epoch (CR 400.7).
+func sameTriggerSubject(a, b *TriggerContext) bool {
+	if a == nil || b == nil || a.Event.Kind != b.Event.Kind {
+		return false
+	}
+	switch a.Event.Kind {
+	case EventAttack:
+		return a.Event.CardID != uuid.Nil && a.Event.CardID == b.Event.CardID
+	case EventETB:
+		return a.Object != nil && b.Object != nil &&
+			a.Object.ID == b.Object.ID && a.Object.Epoch == b.Object.Epoch
+	}
+	return false
+}
+
 // tapsOnly reports an item whose whole footprint is one
 // FootprintTapTargets step it resolves without a decision.
 func tapsOnly(a *triggerAccess) bool {
@@ -3141,6 +3249,28 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			}
 		}
 		a.emit(EventCounterPlaced)
+	case FootprintEvolve:
+		// resolveEvolve: the entered creature rides on item.Trigger, read
+		// live or as it last existed (CR 608.2h); the source is read live,
+		// and nothing happens once it has left (CR 400.7). Both are read
+		// through the layers, so a static that sees what another item
+		// changes can change the comparison.
+		if t.Trigger == nil || t.Trigger.Event.Kind != EventETB || t.Trigger.Object == nil {
+			return false
+		}
+		a.reads[t.Trigger.Object.ID] = true
+		a.reads[t.SourceCardID] = true
+		a.ownReads = true
+		a.charReads = true
+		a.countersOn[t.SourceCardID] = true
+		if z := g.findCardZoneLocked(t.SourceCardID); z != nil && z.Kind == ZoneBattlefield {
+			a.writes[t.SourceCardID] = true
+			if a.sourceCounters == nil {
+				a.sourceCounters = map[string]int{}
+			}
+			a.sourceCounters[CounterPlusOne]++
+		}
+		a.emit(EventCounterPlaced, EventEvolved)
 	case FootprintReflexiveIfSourceCounters:
 		if s.Counter == "" || s.N <= 0 {
 			return false

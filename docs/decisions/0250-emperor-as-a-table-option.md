@@ -81,6 +81,12 @@ Hands follow CR 809.7: a teammate's hand is shown to its partners, through the s
 - **Triggers (CR 801.7).** `harvestMatchLocked` lets an ability trigger only if its event happens entirely within its source's controller's range. That means the event's actor, its target and its card. An object that has left the battlefield is placed where it is now, with its owner (the after-state of 801.7a). The beginning of a step names no object and isn't gated.
 - **Choices (CR 801.5a).** `QueueChoosePlayerForEffect`, its as-enters form and `QueueChoosePermanentAsEntersForEffect` offer only players and permanents within the chooser's range.
 
+**Since em4 (#8523), four more** (each with its test in `emperor_reach_test.go`, or in `protocol/emperor_view_test.go` for the hand):
+- **The keyed effect entry points (CR 801.10).** The batch doors with a continuation, `DestroyPermanentsKeyedForEffect`, `SacrificeAllKeyedForEffect`, `ExileCardsKeyedForEffect` (and its single-card form), `BounceCardsToHandKeyedForEffect` and `TuckCardsToLibraryKeyedForEffect`, leave out what the resolving effect can't reach, so the continuation is told only what really moved. `ChangePlayerLifeKeyedForEffect` out of range tells its continuation zero, as for a player who has left the game. The "each player" prompt runs, which are the sacrifice legs (`sacrificeTogetherLegsLocked`) and the discard runs (`discardRunLocked`, `discardRunKeyedLocked`), don't ask a player out of range. That covers both the fire-and-forget form and the keyed form.
+- **Choices among cards (CR 801.5a).** `QueueChooseCardsForEffect` offers only the cards within the chooser's range, and the pick's floor and ceiling drop with the candidates. When none is in range the offer stands as it is, the free-for-all reading, because CR 801.5c's "closest appropriate player to the left makes the choice" isn't modelled.
+- **The world rule (CR 801.12).** `worldRuleDoomedLocked` judges each world permanent against the world permanents its controller can reach. So two emperors' worlds, three seats apart, both stay.
+- **Hands (CR 809.7).** Teammates may review each other's hands. The view already showed them through the team seam's hand-review rule (ADR 0248 §6, CR 810.5). `TestEmperorTeammateSeesTheHand` now pins that rule at an Emperor table: both generals and the emperor see each other's hands, and the other team sees none.
+
 ### 4. Turn order and the first turn (CR 809.4)
 
 Every player takes their own turn, and turns go to the left in seat order. There are no shared turns. The opening roll picks a seat at random, and that seat's team's emperor takes the first turn (`emperorStartingSeatLocked`, called where Two-Headed Giant's primary seat is). With teams of equal size, each emperor is equally likely to go first. No player skips their first draw (CR 103.8c).
@@ -101,7 +107,7 @@ The rules, not a card, give every creature the ability. It is a layer-6 grant, b
 
 Since it is an ordinary activated ability, it uses the stack, can be responded to, and is re-checked as it resolves (CR 608.2b). The teammate must be in range (CR 801.4), and the creature arrives with summoning sickness (CR 302.6). Nothing new is persisted: the grant is re-derived from the setting on every layer pass. The closure ratchet doesn't move.
 
-### 7. Lobby and client: built, not yet offered
+### 7. Lobby and client: offered since #8605
 
 The lobby takes `emperor` on `POST /games` and `PATCH /settings`. `GameMeta.emperor` and `max_seats` 6 come from the engine's settings, and `GET /config` reports `features.emperor`. The client has the create-form box and the settings-panel switch (`L.emperorSetting`), seat tiles that read "Emperor" or "General" (`L.emperorRole`, `L.generalRole`), and an Emperor or General tag on the board.
 
@@ -147,12 +153,12 @@ The one change is in the measurement. ADR 0148's ceiling was found with four-bot
 
 1. ~~**The six-seat board** (client), then flip `EmperorOffered`~~: done in [#8605](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8605) (§7).
 2. **The rest of CR 801.** Until each lands, the per-table reading applies, which is weaker than the rules require, never stronger. Activating (801.6), Auras and Equipment (801.8, 801.9), "each opponent" (801.10) and "you win" (801.14) landed in #8605. Damage (801.2, 801.10), other effects at the fire-and-forget entry points (801.10), triggers (801.7) and choices of a player or a permanent as it enters (801.5a) landed in em3 (§3). Left:
-   - the keyed effect entry points (a continuation hangs off the answer), which need the continuation told that nothing happened;
-   - choices among cards (`QueueChooseCardsForEffect`), which need a floor that drops with the candidates, and CR 801.5c's "closest player to the left makes the choice";
+   - the keyed effect entry points that take one object or player and a continuation other than the life change (a keyed scry, mill, discard of named cards, damage is already gated at its door). The batch doors, the keyed life change and the "each player" runs landed in em4 (§3);
+   - CR 801.5c's "closest appropriate player to the left makes the choice". Choices among cards landed in em4 (§3);
    - information read from out of range (801.11), beyond "each opponent";
    - draws (801.15, 801.16, 809.5c): a draw for some players while the game goes on needs a departure that is neither a loss nor the game's end, which the outcome model doesn't have yet;
-   - the world rule (801.12) and replacement and prevention shields (801.13).
-3. **CR 809.7's "teammates can't manipulate each other's cards"**, beyond the deploy ability, which is allowed.
+   - replacement and prevention shields (801.13). The world rule (801.12) landed in em4 (§3).
+3. **CR 809.7's "teammates can't manipulate each other's cards"**, beyond the deploy ability, which is allowed. No verb lets one player act with another player's cards. The shared-turn and team-block reads that let a Two-Headed Giant teammate use a teammate's turn or block for them are gated on `sharedTeamLocked`, which is false at an Emperor table. The rule's other half, reviewing hands, is pinned by a test since em4 (§3).
 4. **CR 809.6's larger teams.**
 
 ## Consequences

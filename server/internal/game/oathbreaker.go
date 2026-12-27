@@ -24,10 +24,13 @@ import (
 //     same event." That is commanderZoneReplacement (CR 903.9b's
 //     built-in), widened at an Oathbreaker table to a graveyard and exile
 //     (oathbreakerReturnReplacesLocked), so the Oathbreaker never reaches
-//     either when its owner says yes. A move that cannot stop to ask (a
-//     cost paid in one step) still lands it there, and CR 903.9a's
-//     state-based action then asks, as a fallback. A "no" is not asked
-//     again (ReplacementEvent.oathbreakerDeclined).
+//     either when its owner says yes. A cost that would sacrifice,
+//     discard or exile it asks before anything is paid (#8655,
+//     oathbreakerCostMovesLocked). Only a mana ability, which cannot stop
+//     to ask, still lands it there, and CR 903.9a's state-based action
+//     then asks, as a fallback. A "no" is not asked again
+//     (ReplacementEvent.oathbreakerDeclined, and for a cost
+//     clearOathbreakerDeclinedDueLocked).
 //   - Oathbreakers are subject to the legend rule (906.3c). Nothing
 //     exempts them: the CR 704.5j check reads every legendary permanent.
 //   - Abilities that refer to cards owned outside the game don't function
@@ -265,4 +268,52 @@ var signatureSpellZoneReplacement = ReplacementEffect{
 		return card.CommanderPlayer()
 	},
 	Label: "Signature spell returns to the command zone",
+}
+
+// oathbreakerCostMovesLocked is rule 906.10 for a COST (#8655): the
+// cards a payment is about to put into a graveyard or exile that are an
+// Oathbreaker at an Oathbreaker table, each paired with that zone, for
+// askCostCommanderLocked. Since ADR 0115 the ask-first gate takes only
+// hand and library moves, and a commander sacrificed, discarded or
+// exiled to pay a cost is offered the command zone afterwards (CR
+// 903.9a). Rule 906.10 is a replacement for those moves as well, so the
+// Oathbreaker is asked BEFORE the payment, the same way a returned
+// commander is, and on a yes it never reaches the graveyard or exile:
+// the answer rides each move (zoneRoute.commanderAnswer) and the
+// built-in applies as a mandatory replacement there. At any other table,
+// and for every other card, it returns nothing, so Commander is
+// unchanged.
+//
+// A mana ability is the one payment that still cannot ask: CR 605.3a
+// gives it no window, and it has no parked announcement to make again.
+// An Oathbreaker paid to one lands first and CR 903.9a asks afterwards.
+//
+// Caller must hold g.mu.
+func (g *Game) oathbreakerCostMovesLocked(to ZoneKind, ids ...uuid.UUID) []costCommanderMove {
+	if !g.isOathbreakerTableLocked() {
+		return nil
+	}
+	var out []costCommanderMove
+	for _, id := range ids {
+		c, ok := g.LookupCardForEffect(id)
+		if !ok || !g.oathbreakerReturnReplacesLocked(c) {
+			continue
+		}
+		out = append(out, costCommanderMove{card: id, to: to})
+	}
+	return out
+}
+
+// clearOathbreakerDeclinedDueLocked is the cost half of a "no" to rule
+// 906.10 (#8655): the owner answered before the payment, so the
+// Oathbreaker that landed in a graveyard or exile is not asked again by
+// CR 903.9a. A commander at any other table keeps its mark.
+//
+// Caller must hold g.mu.
+func (g *Game) clearOathbreakerDeclinedDueLocked(cardID uuid.UUID) {
+	c := g.findCardByIDLocked(cardID)
+	if c == nil || !c.CommanderReturnDue || !g.oathbreakerReturnReplacesLocked(*c) {
+		return
+	}
+	c.CommanderReturnDue = false
 }

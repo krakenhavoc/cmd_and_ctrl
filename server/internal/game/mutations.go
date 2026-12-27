@@ -2399,6 +2399,17 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	asking = append(asking, costCommanderMovesTo(ZoneHand, spliceReturnIDsOf(params.SplicePayments)...)...)
 	// #5247: and the additional cost's return to hand (Fear of Isolation).
 	asking = append(asking, costCommanderMovesTo(ZoneHand, params.ReturnIDs...)...)
+	// #8655, Oathbreaker rule 906.10: at an Oathbreaker table the
+	// Oathbreaker is asked first on its way to a graveyard or exile too:
+	// a discard, a sacrifice, an alternative cost's card, a delve or an
+	// exile. See oathbreakerCostMovesLocked.
+	asking = append(asking, g.oathbreakerCostMovesLocked(ZoneGraveyard, append(append([]uuid.UUID(nil), allDiscards...), params.SacrificeIDs...)...)...)
+	if alt == nil || alt.ReturnToHand == nil {
+		asking = append(asking, g.oathbreakerCostMovesLocked(ZoneExile, params.AltCostIDs...)...)
+	}
+	exileBound := append(append(append(append([]uuid.UUID(nil), params.DelveIDs...), params.ExilePermanentIDs...), params.ExileFromHandIDs...), params.ExileIDs...)
+	exileBound = append(append(exileBound, spliceSpent...), beholdExileMoving(costPlan, params.RevealIDs)...)
+	asking = append(asking, g.oathbreakerCostMovesLocked(ZoneExile, exileBound...)...)
 	// #5771, CR 700.2e: an opponent's mode choice still to be made parks
 	// the cast here, at the same point and for the same reason: the
 	// caster names an opponent (when more than one could choose), that
@@ -7527,6 +7538,11 @@ func (g *Game) routeBattlefieldExitInBatchLocked(cardID uuid.UUID, r zoneRoute, 
 //
 // Caller must hold g.mu.
 func (g *Game) finishBattlefieldLeaveLocked(ev *ReplacementEvent, owner *Player) error {
+	// #8655: a "no" to rule 906.10 given before a cost was paid, as
+	// executeZoneRouteLocked does for every other move.
+	if ev.commanderAnswer == commanderZoneDecline {
+		defer g.clearOathbreakerDeclinedDueLocked(ev.CardID)
+	}
 	closeBatch := func() {}
 	if ev.zoneRoute != nil {
 		closeBatch = g.publishSimultaneousExitLocked(ev.zoneRoute.simultaneousExit)

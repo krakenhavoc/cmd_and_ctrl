@@ -144,7 +144,7 @@ func TestOathbreakerReturnIsAReplacementFromAnywhere(t *testing.T) {
 }
 
 // A move that lands the Oathbreaker without asking (a raw move standing in
-// for a cost paid in one step) still gets CR 903.9a's question afterwards,
+// for a mana ability's cost, the one payment that can't ask, #8655) still gets CR 903.9a's question afterwards,
 // so no route loses the return.
 func TestOathbreakerUnaskedMoveStillOffersTheCommandZone(t *testing.T) {
 	g, me, id := oathbreakerOnBattlefield(t)
