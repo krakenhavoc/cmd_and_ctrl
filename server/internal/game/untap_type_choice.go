@@ -138,6 +138,44 @@ func (g *Game) askUntapTypeChoiceLocked(activePlayer uuid.UUID, sources, set []u
 	return false
 }
 
+// askUntapTypeChoicesLocked asks each of players in turn the type pick of
+// every live source, the first of them first, and reports whether a
+// prompt was queued. Under shared team turns the untap step is each
+// active player's (CR 805.4), so Storage Matrix's "each player chooses
+// ... during their untap step" asks each of them, the active seat first
+// (untapDeterminersLocked); at a free-for-all table players is the active
+// player alone.
+//
+// Caller must hold g.mu in write mode.
+func (g *Game) askUntapTypeChoicesLocked(players, set []uuid.UUID) bool {
+	if len(players) == 0 {
+		return false
+	}
+	sources := g.liveUntapTypeChoiceSourcesLocked()
+	for _, p := range players {
+		if g.askUntapTypeChoiceLocked(p, sources, set) {
+			return true
+		}
+	}
+	return false
+}
+
+// untapTypePickCovers reports whether chooser's type pick narrows c: "that
+// player can untap only permanents of the chosen type this step". At a
+// free-for-all table (one determiner) it is every permanent in the set,
+// as it always was. Under shared team turns each active player's pick
+// covers the permanents they control, and the active seat's also covers
+// what no active player controls (a Seedborn Muse's).
+func untapTypePickCovers(c *Card, chooser uuid.UUID, determiners []uuid.UUID) bool {
+	if len(determiners) < 2 {
+		return true
+	}
+	if c.Controller == chooser {
+		return true
+	}
+	return chooser == determiners[0] && !slices.Contains(determiners, c.Controller)
+}
+
 // titleWord capitalises a lowercase type for an option label.
 func titleWord(s string) string {
 	if s == "" {
@@ -157,14 +195,23 @@ func untapTypeChoiceAnswered(g *Game, r OptionPicked) error {
 	sources := append([]uuid.UUID(nil), r.Carry[:nSources]...)
 	set := append([]uuid.UUID(nil), r.Carry[nSources:]...)
 	active := g.activePlayerIDLocked()
+	determiners := g.untapDeterminersLocked(active)
 	if r.Option != nil && r.Index >= 0 && r.Index < len(r.Words) {
 		chosen := r.Words[r.Index]
 		set = slices.DeleteFunc(set, func(id uuid.UUID) bool {
 			c := findBattlefieldCard(g, id)
-			return c == nil || !hasCardType(c, chosen)
+			if c == nil {
+				return true
+			}
+			return untapTypePickCovers(c, r.Chooser, determiners) && !hasCardType(c, chosen)
 		})
 	}
-	if g.askUntapTypeChoiceLocked(active, sources, set) {
+	if g.askUntapTypeChoiceLocked(r.Chooser, sources, set) {
+		return nil
+	}
+	// CR 805.4 (ADR 0248 §7): the active players after this one choose
+	// theirs, each over every live source.
+	if i := slices.Index(determiners, r.Chooser); i >= 0 && g.askUntapTypeChoicesLocked(determiners[i+1:], set) {
 		return nil
 	}
 	if g.determineUntapLocked(active, set) {
