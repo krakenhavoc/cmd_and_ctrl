@@ -7,6 +7,7 @@
 
 import { applyFavicon, rootFaviconColours } from "./favicon";
 import { openingRollAsk, openingRollModel } from "./openingRoll";
+import { controlledByViewer, controllerOfViewer } from "./playingAs";
 import type { GameView } from "./protocol";
 import { blockDeclarationPending, owesBlockDecision } from "./priority";
 import { tableHeld } from "./tableWait";
@@ -32,12 +33,17 @@ export function waitingOnViewer(
     return ask.kind === "roll" || ask.kind === "choose";
   }
   if (view.mulligans_open) return seat.mulligan_turn === true;
-  return (
-    (hasPriority(view, viewerID) && !willPass && !tableHeld(view)) ||
-    owesBlockDecision(view, viewerID) ||
-    blockDeclarationPending(view, viewerID) ||
-    (view.discard_pending?.[viewerID] ?? 0) > 0 ||
-    !!view.pending_choices?.some((c) => c.chooser === viewerID)
+  if (view.pending_choices?.some((c) => c.chooser === viewerID)) return true;
+  // ADR 0167: while another player plays this seat's turn, its decisions
+  // are theirs, and the player of two seats is waited on for either.
+  if (controllerOfViewer(view, viewerID)) return false;
+  const played = controlledByViewer(view, viewerID)?.controlled;
+  return [viewerID, ...(played ? [played] : [])].some(
+    (id) =>
+      (hasPriority(view, id) && !willPass && !tableHeld(view)) ||
+      owesBlockDecision(view, id) ||
+      blockDeclarationPending(view, id) ||
+      (view.discard_pending?.[id] ?? 0) > 0,
   );
 }
 

@@ -72,6 +72,18 @@ describe("waitingOnViewer", () => {
     expect(waitingOnViewer(roll([mine, theirs], { chooser: 0 }), ME)).toBe(true);
     expect(waitingOnViewer(roll([mine, theirs], { chooser: 1 }), ME)).toBe(false);
   });
+  it("follows the player who plays the turn, not the seat whose turn it is", () => {
+    const control = (controller: string, controlled: string) => ({
+      player_controls: [{ controller, controlled, until: "turn" }],
+    });
+    const theirs = { turn: { priority_holder: 1 } };
+    expect(waitingOnViewer(view({ ...theirs, ...control(ME, OTHER) }), ME)).toBe(true);
+    expect(waitingOnViewer(view({ ...theirs, ...control(ME, OTHER) }), ME, true)).toBe(false);
+    const mine = { turn: { priority_holder: 0 }, discard_pending: { [ME]: 1 } };
+    expect(waitingOnViewer(view({ ...mine, ...control(OTHER, ME) }), ME)).toBe(false);
+    const discard = { discard_pending: { [OTHER]: 1 }, ...control(ME, OTHER) };
+    expect(waitingOnViewer(view(discard), ME)).toBe(true);
+  });
   it("is false while a bot plays the viewer's seat", () => {
     const seats = [{ id: ME, stand_in: { tier: "heuristic", since: "" } }, { id: OTHER }];
     const mine = { turn: { priority_holder: 0 }, pending_choices: [{ chooser: ME }] };
