@@ -130,3 +130,55 @@ func TestAniktheaCopiesARoomAsALockedZombieRoom(t *testing.T) {
 	effectstest.RoomsDUnlock(t, g, me, id, game.DoorLeft)
 	zombie(id, "Unholy Annex", 3, 1)
 }
+
+// A permanent that becomes a copy of a Room (Mirage Mirror) has neither
+// door unlocked, unlocks its own, and is itself again when the copy ends.
+func TestMirageMirrorAsARoomShowsOnlyItsOwnDoors(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[g.Turn.ActiveSeat]
+	effectstest.AdvanceToMain(t, g)
+	room := roomCopyAnnex(me.ID)
+	effectstest.RoomsDCast(t, g, me, room, 0)
+	mirror := effectstest.DcSeed(g, me.ID, "Mirage Mirror", "Artifact", effectstest.OracleMirageMirror, 0, 0)
+	effectstest.DcMana(t, g, me.ID, "{C}{C}")
+	if err := g.ActivateCatalogAbility(me.ID, mirror, 0, game.ActivateAbilityParams{
+		Targets: []game.TargetRef{{Kind: game.TargetCard, ID: room.InstanceID}},
+	}); err != nil {
+		t.Fatalf("activate Mirage Mirror: %v", err)
+	}
+	effectstest.RoomsDSettle(t, g, me.ID)
+
+	c := roomCopyWantDoors(t, g, mirror, "", 0, 2)
+	if len(c.Effective().Colors) != 0 {
+		t.Errorf("a locked Room copy has colours %v, want none", c.Effective().Colors)
+	}
+	effectstest.RoomsDUnlock(t, g, me, mirror, game.DoorRight)
+	roomCopyWantDoors(t, g, mirror, "Ritual Chamber", 5, 1)
+	if n := effectstest.RoomsDCountNamed(g, "Demon"); n != 1 {
+		t.Errorf("unlocking the copy's right door made %d Demons, want 1", n)
+	}
+	effectstest.DcCleanup(g)
+	roomCopyWantDoors(t, g, mirror, "Mirage Mirror", 2, 0)
+}
+
+// A Room that is a copy of another Room for the turn and has a door
+// unlocked meanwhile keeps that door when the copy ends.
+func TestRoomKeepsADoorUnlockedWhileItWasACopy(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[g.Turn.ActiveSeat]
+	effectstest.AdvanceToMain(t, g)
+	room, other := roomCopyAnnex(me.ID), roomCopyAnnex(me.ID)
+	effectstest.RoomsDCast(t, g, me, room, 0)
+	effectstest.RoomsDCast(t, g, me, other, 1)
+	g.WithWriteLock(func() {
+		v, ok := g.CopiableValuesForEffect(other.InstanceID)
+		if !ok {
+			t.Fatal("no copiable values")
+		}
+		g.BecomeCopyForEffect(uuid.Nil, other.InstanceID, []uuid.UUID{room.InstanceID}, v, g.UntilEndOfTurnDuration(), "a copy until end of turn")
+	})
+	roomCopyWantDoors(t, g, room.InstanceID, "Unholy Annex", 3, 1)
+	effectstest.RoomsDUnlock(t, g, me, room.InstanceID, game.DoorRight)
+	effectstest.DcCleanup(g)
+	roomCopyWantDoors(t, g, room.InstanceID, "Unholy Annex // Ritual Chamber", 8, 0)
+}

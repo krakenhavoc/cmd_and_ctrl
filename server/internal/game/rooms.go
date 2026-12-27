@@ -113,6 +113,27 @@ func (c *Card) materialiseDoors() {
 	c.TypeLine = c.Faces[0].TypeLine
 }
 
+// withDoorsOf is v as the permanent c would show it: a Room's values with
+// the names, costs and colours of the halves c's own unlocked designations
+// open (CR 709.5), and any other values as they are. Designations are not
+// copied, so a permanent that becomes a copy of a Room starts locked
+// unless it has a designation of its own. A face-down c shows no halves;
+// finishTurnFaceUpLocked materialises them when it turns up.
+func (v PrintedValues) withDoorsOf(c *Card) PrintedValues {
+	if c.FaceDownIsPermanent() {
+		return v
+	}
+	var shown Card
+	shown.Layout, shown.Faces = v.Layout, v.Faces
+	if !hasSharedTypeLine(&shown) {
+		return v
+	}
+	shown.setPrintedValues(v)
+	shown.Unlocked = c.Unlocked
+	shown.materialiseDoors()
+	return printedValuesOf(shown)
+}
+
 // settleRoomToken makes a token minted from a copy of a Room (CR 709.5) a
 // Room of its own: neither door is unlocked, since designations are not
 // copied, and it shows the halves it has unlocked, which is none. The type
