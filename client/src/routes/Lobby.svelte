@@ -87,6 +87,7 @@
     HISTORY_FIRST,
     HISTORY_ID,
     HISTORY_STEP,
+    hasBotSeat,
     heldSlot,
     archivedMark,
     historyRows,
@@ -710,6 +711,10 @@
       void loadCardSettings(list);
       games = list;
       listed = true;
+      // The last seat was taken with the bot picker open: there is nothing
+      // left to add to, and the card's primary is the table's again.
+      const picking = list.find((g) => g.id === botPickerFor);
+      if (picking && !hasBotSeat(picking)) botPickerFor = null;
       if (isAdmin) archived = await listGames({ archived: true });
       else archived = [];
       listError = "";

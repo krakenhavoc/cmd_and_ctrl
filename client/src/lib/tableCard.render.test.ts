@@ -742,6 +742,35 @@ describe("the bot picker", () => {
     expect(c.querySelector("section[aria-labelledby]")).toBeNull();
   });
 
+  it("closes once the last seat is taken, and gives the primary back", async () => {
+    setSession(seated(HOST));
+    const people = (n: number) => ({
+      players: [HOST, BOB, "c", "d"].slice(0, n).map((player_id, seat) => ({
+        player_id,
+        name: `P${seat}`,
+        seat,
+        deck_uploaded: true,
+        is_host: seat === 0,
+      })),
+    });
+    hostRoutes(people(3));
+    routes["GET /bot/options"] = () => options;
+    stubServer();
+    const { container } = render(Lobby as never, {} as never);
+    await settle();
+    const c = card(container);
+    click(button(c.querySelector('li[aria-label="seat 4: open"]')!, /Add bot/)!);
+    await settle();
+    expect(primary(c).textContent?.trim()).toBe("Add bot");
+
+    // Somebody else sits down in it.
+    routes["GET /games"] = () => ({ games: [meta(people(4))] });
+    window.dispatchEvent(new Event("focus"));
+    await settle();
+    expect(c.textContent).not.toContain("Add a bot to seat");
+    expect(primary(c).textContent?.trim()).toBe("Start game");
+  });
+
   it("closes the deck picker to open, and Cancel gives the region back", async () => {
     setSession(seated(HOST));
     hostRoutes();

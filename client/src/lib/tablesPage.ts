@@ -139,6 +139,12 @@ export function heldSlot(g: GameMeta, slots: (SeatInfo | null)[], i: number): bo
   return openAfter < (g.held_seats ?? 0);
 }
 
+// hasBotSeat: a seat is left for a bot to take, one that is open and not held.
+export function hasBotSeat(g: GameMeta): boolean {
+  const slots = lobbySlots(g);
+  return slots.some((p, i) => p === null && !heldSlot(g, slots, i));
+}
+
 // seatReady: a seat with its deck in, which is what Start waits for
 // (owner decision 4: no Ready toggle). A bot arrives with its deck.
 export function seatReady(p: SeatInfo): boolean {
