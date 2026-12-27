@@ -852,11 +852,14 @@ func TestB18KederektParasitePingsADrawingOpponentWhileYouControlRed(t *testing.T
 	if effectstest.B18TriggerPromptCount(g, me.ID) != 0 {
 		t.Error("your own draw is not an opponent's")
 	}
-	// The intervening if is checked again on resolution.
+	// The intervening if is checked again on resolution, before the "you
+	// may" is asked (CR 603.4, #8616).
 	g.WithWriteLock(func() { _ = g.DrawNForEffect(opp.ID, 1) })
 	g.WithWriteLock(func() { _ = g.DestroyPermanentForEffect(red) })
-	effectstest.AnswerLatestTriggerPrompt(t, g, me.ID, true)
 	effectstest.PassPriorityAroundTable(t, g)
+	if len(g.PendingChoices) != 0 || !effectstest.StackFullyEmpty(g) {
+		t.Fatalf("red permanent gone in response: %d prompts, want the trigger gone with no question", len(g.PendingChoices))
+	}
 	if opp.Life != life-2 {
 		t.Errorf("red permanent gone in response: opp %d, want %d", opp.Life, life-2)
 	}

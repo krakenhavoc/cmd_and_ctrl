@@ -83,6 +83,11 @@ type conformanceCase struct {
 	// (ExileTheDiscardedCard, #8508). The probe proves it did something
 	// by that card reaching exile linked to the source.
 	discarded bool
+	// copies gives the item a triggering cast: an artifact spell of mine,
+	// on the stack as the probe runs (CopyTriggeringSpell, #8616). The copy
+	// it makes is resolved before the board is compared, since the step
+	// answers for the token too.
+	copies bool
 	// grants is a step that registers a keyword record on the item's
 	// subject (with attacked, on the attacking source) and emits no event (TheEnteredGainsUntilEOT, #8128): it
 	// needs subject, the probe proves it did something by the subject's
@@ -179,7 +184,15 @@ var footprintConformanceCases = map[string]conformanceCase{
 	// S9-06: the head chef and a player counter with no rule of its own.
 	"BecomeHeadChef":    {step: effects.BecomeHeadChef{}},
 	"GetPlayerCounters": {step: effects.GetPlayerCounters{Kind: effects.CounterAcorn, N: 2}},
-	"CounterOnThis":     {step: effects.CounterOnThis{Kind: game.CounterPlusOne, N: 2}},
+	// #8616: Arixmethes' slumber counter, off a source with three.
+	"CounterOffThis": {step: effects.CounterOffThis{Kind: "slumber", N: 1}, setup: func(t *testing.T, g *game.Game, _ *game.Player, src uuid.UUID) {
+		if err := g.AddCounterForEffect(src, "slumber", 3); err != nil {
+			t.Fatalf("seeding the source's counters: %v", err)
+		}
+	}},
+	// #8616: Salinae's copy of an artifact spell, resolved into its token.
+	"CopyTriggeringSpell": {step: effects.CopyTriggeringSpell{Size: 1, Subtype: "Fish"}, copies: true},
+	"CounterOnThis":       {step: effects.CounterOnThis{Kind: game.CounterPlusOne, N: 2}},
 	// #8576: Earthbender Ascension's "When you do, if it has four or more
 	// quest counters on it", on a source with two: the step is declared
 	// only while it can't make its reflexive trigger, so it does nothing.
@@ -803,6 +816,16 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 					Event: game.Event{Kind: game.EventCast, Actor: opp.ID, CardID: uuid.New()},
 				}
 			}
+			if c.copies {
+				effectstest.ToMain(t, g)
+				rock := effectstest.PushHandCardWithManaCost(me, "Conformance Rock", "Artifact", "{0}")
+				if err := g.CastSpell(me.ID, rock, game.CastSpellParams{}); err != nil {
+					t.Fatalf("casting the artifact: %v", err)
+				}
+				item.Trigger = &game.TriggerContext{
+					Event: game.Event{Kind: game.EventCast, Actor: me.ID, CardID: rock},
+				}
+			}
 			var dead uuid.UUID
 			if c.imprints {
 				dead = effectstest.PushBattlefieldCreature(g, opp.ID)
@@ -885,6 +908,16 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 				t.Fatalf("Apply: %v", applyErr)
 			}
 			answerConformancePrompts(t, g)
+			if c.copies {
+				for i := 0; i < len(g.Seats) && g.Stack.Size() > 1; i++ {
+					if err := g.PassPriority(); err != nil {
+						t.Fatalf("resolving the copy: %v", err)
+					}
+				}
+				if n := g.Stack.Size(); n != 1 {
+					t.Fatalf("%d spells on the stack after the copy resolved, want the copied one alone", n)
+				}
+			}
 			after := captureConformance(g)
 
 			// Event kinds.

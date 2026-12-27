@@ -9442,7 +9442,9 @@ the keyed mill; Ruin Crab, #8159),
 subject as it resolves). "This creature gets +N/+M until end of turn"
 is `ThisGetsUntilEndOfTurn(n, m, label)`, already a `Do` of
 `ThisGetsUntilEOT`; it declares a pump of its source when neither value
-is negative (#7817). An intervening "if" re-checked as the
+is negative (#7817). "Remove a counter from this" is `CounterOffThis`; a
+static that only asks whether that counter is there sets `WhileOwnCounter`
+and `SelfOnly` (#8616). An intervening "if" re-checked as the
 ability resolves (CR 603.4) is `If{Cond, Then}` inside the `Do`, with a
 named condition from `cards/effects/footprint_if.go`
 (`Do(If{Cond: CondLifeGained{AtLeast: 3}, Then: []Applier{DrawCards{N: 1}}})`);
