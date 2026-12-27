@@ -6,7 +6,7 @@ import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
-// counter_war_lethal.go is Config.CounterWarGuardsLethal (#6770, bot241's
+// counter_war_lethal.go is Config.CounterWarGuardsLethal (#8964, bot241's
 // stack-response audit): a counter that protects the spell the bot cast as
 // this turn's kill is never kept.
 //

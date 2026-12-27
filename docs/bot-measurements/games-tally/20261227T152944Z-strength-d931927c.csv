@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-27T15:29:44Z,strength,feat/bot-r11-bot241-3@5dccc93e35dd,curated,4,72,0,heuristic vs heuristic-without:CounterWarGuardsLethal
