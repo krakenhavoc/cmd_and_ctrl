@@ -53,7 +53,7 @@ func amyRoseAttack(g *game.Game, item *game.StackItem) error {
 		return nil
 	}
 	// CR 608.2h: her power now, or as she last existed if she has gone.
-	power := effects.SourcePowerOrLastKnown(ctx)
+	power := effects.SourcePowerNow(ctx)
 	if power <= 0 {
 		return nil
 	}
