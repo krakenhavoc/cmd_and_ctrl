@@ -2028,34 +2028,7 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	// can't tap five creatures at a three-mana spell.
 	tapCost := g.tapCostForCastParamsLocked(playerID, card, params)
 	if !tapCost.Empty() || len(params.TapIDs) > 0 {
-		budget := 0
-		var chainTotal ParsedCost
-		chainChecked := false
-		if base, _, berr := g.printedCostLocked(p, card, params); berr == nil {
-			budget = tapPermanentsBudget(tapCost, base, params.XValue)
-			if tapCost.HasChain() {
-				// #4177: a cast that owes more than one tap cost (Hama's
-				// waterbend of a convoke spell). The budget bounds the
-				// list; the split below decides whether each tap pays.
-				untapped := params
-				untapped.TapIDs, untapped.DelveIDs, untapped.LoyaltyPayments = nil, nil, nil
-				if total, terr := g.costAfterModifiersLocked(base, p, card, untapped); terr == nil {
-					budget = tapChainBudget(tapCost, total, params.XValue)
-					chainTotal, chainChecked = total, true
-				}
-			} else if !tapCost.Empty() && tapCost.InCost {
-				// #3989: a waterbend that IS the cost (Hama's grant)
-				// is measured against the total the modifiers leave,
-				// as an activated ability's is (WaterbendBudget): a
-				// reduction that took a {1} off leaves no symbol for
-				// a tap to pay (CR 118.9d, 701.67b).
-				untapped := params
-				untapped.TapIDs, untapped.DelveIDs, untapped.LoyaltyPayments = nil, nil, nil
-				if total, terr := g.costAfterModifiersLocked(base, p, card, untapped); terr == nil {
-					budget = WaterbendBudget(tapCost, total, params.XValue)
-				}
-			}
-		}
+		budget, chainTotal, chainChecked := g.castTapBudgetLocked(p, card, params, tapCost)
 		if err := g.validateTapPermanentsCostLocked(playerID, tapCost, params.TapIDs, budget); err != nil {
 			slog.Warn("cast_spell rejected: bad tap-permanents cost payment",
 				"card_name", card.Name,
@@ -14167,4 +14140,57 @@ func (g *Game) tallyCastSpellLocked(tally CastTally, sc *Card, src ZoneKind) (_ 
 		return tally, mv, true
 	}
 	return tally, 0, false
+}
+
+// castTapBudgetLocked is how many permanents a cast announced with
+// `params` may tap for `tapCost`, the number CastSpell's validator holds
+// TapIDs to, measured against the cost the cast owes BEFORE any tapping,
+// so a caster can't tap five creatures at a three-mana spell. Convoke
+// and improvise are measured on the total after the board's cost
+// modifiers (#7734); a waterbend added on top keeps its own {N}. For a
+// chain of tap costs (#4177) it also returns the total the split is
+// checked against, and true. The legal enumerator reads the same number
+// (CastTapBudgetForEffect, #7706). Caller must hold g.mu.
+func (g *Game) castTapBudgetLocked(p *Player, card Card, params CastSpellParams, tapCost *TapPermanentsCost) (int, ParsedCost, bool) {
+	budget := 0
+	var chainTotal ParsedCost
+	chainChecked := false
+	if base, _, berr := g.printedCostLocked(p, card, params); berr == nil {
+		budget = tapPermanentsBudget(tapCost, base, params.XValue)
+		if !tapCost.Empty() && !tapCost.HasChain() && !tapCost.InCost && tapCost.Extra == "" {
+			// #7734, CR 702.51a / 702.126a: convoke and improvise count
+			// the generic (and, for convoke, the coloured) mana in the
+			// spell's TOTAL cost, which CR 601.2f fixes after the board's
+			// increases and reductions. So a tax (Thalia) can be tapped
+			// for, and a reduction (Goblin Electromancer) leaves fewer
+			// symbols to tap for: the total the chained path below reads.
+			untapped := params
+			untapped.TapIDs, untapped.DelveIDs, untapped.LoyaltyPayments = nil, nil, nil
+			if total, terr := g.costAfterModifiersLocked(base, p, card, untapped); terr == nil {
+				budget = tapPermanentsBudget(tapCost, total, params.XValue)
+			}
+		} else if tapCost.HasChain() {
+			// #4177: a cast that owes more than one tap cost (Hama's
+			// waterbend of a convoke spell). The budget bounds the
+			// list; the split below decides whether each tap pays.
+			untapped := params
+			untapped.TapIDs, untapped.DelveIDs, untapped.LoyaltyPayments = nil, nil, nil
+			if total, terr := g.costAfterModifiersLocked(base, p, card, untapped); terr == nil {
+				budget = tapChainBudget(tapCost, total, params.XValue)
+				chainTotal, chainChecked = total, true
+			}
+		} else if !tapCost.Empty() && tapCost.InCost {
+			// #3989: a waterbend that IS the cost (Hama's grant)
+			// is measured against the total the modifiers leave,
+			// as an activated ability's is (WaterbendBudget): a
+			// reduction that took a {1} off leaves no symbol for
+			// a tap to pay (CR 118.9d, 701.67b).
+			untapped := params
+			untapped.TapIDs, untapped.DelveIDs, untapped.LoyaltyPayments = nil, nil, nil
+			if total, terr := g.costAfterModifiersLocked(base, p, card, untapped); terr == nil {
+				budget = WaterbendBudget(tapCost, total, params.XValue)
+			}
+		}
+	}
+	return budget, chainTotal, chainChecked
 }
