@@ -45,7 +45,13 @@
   import { adminNotice, isAdmin as isAdminSession } from "../lib/admin";
   import { signedInUserID, type MyGame } from "../lib/myGames";
   import { community } from "../lib/community";
-  import { GUEST_CODE_MESSAGE, inviteHash, joinBoxFor, myTables } from "../lib/signedInHome";
+  import {
+    GUEST_CODE_MESSAGE,
+    inviteHash,
+    joinBoxFor,
+    myTables,
+    unlistedTable,
+  } from "../lib/signedInHome";
   import { seatColor } from "../lib/colors";
   import { avatarURL } from "../lib/api";
   import { settings } from "../lib/settings";
@@ -1415,6 +1421,7 @@
   // for an admin, a signed-in person's own, and a guest's view as it
   // always was. Now is the part of it in the lobby or in play.
   const visibleGames = $derived(myTables(games, $session, { admin: isAdmin, rejoinable }));
+  const unlisted = $derived(unlistedTable(games, $session));
   const now = $derived(nowTables(visibleGames));
   const nowIDs = $derived(new Set(now.map((g) => g.id)));
 
@@ -1864,6 +1871,9 @@
           <p class="muted empty">
             {#if canCreate}
               No tables right now. Make one with New table, then send the invite link to your pod.
+            {:else if unlisted}
+              Your game isn't listed here: practice games and draft matches never are.
+              <a href="#/games/{unlisted}">{L.openTable}</a>
             {:else}
               You're not seated at a table yet. Ask for an invite link.
             {/if}

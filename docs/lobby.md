@@ -1954,6 +1954,11 @@ instead (same shape, each carrying `archived_at`), so the default
 answer to "what tables are there" does not grow without bound as old
 games pile up.
 
+A session with no account (a guest seat or a guest spectator) gets only the
+table it is at, in both lists ([#8943](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8943)).
+A practice table and a draft match are never listed, so a guest there gets an
+empty list.
+
 **Response 200**
 
 ```json
