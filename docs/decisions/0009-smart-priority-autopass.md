@@ -5366,3 +5366,37 @@ Divination still on the stack and the backup's stop back, and
 `TestAnswersNowSecondCounterInATeamGame` plays one in Two-Headed Giant. Server-side only;
 no wire or snapshot change, and the smart-pass agreement fixture is
 unchanged.
+
+### Amendment of 2026-12-27 (#7806): the catalog's plain counterspells declare `Counters`
+
+#7787 declared `TargetPurpose.Counters` on the 15 counterspells the arena
+decks hold. It is now on 205 more, 220 in all: every single-faced, non-modal
+instant whose clauses that target the stack only counter their pick, and
+that does nothing else that could answer the window. Each was read against
+its Oracle text.
+
+Left undeclared, so each keeps its stop:
+
+- copies and storm (Flusterstorm, Lose Focus): a copy may choose new
+  targets;
+- modal, spree, split and entwined spells;
+- life for the caster (Absorb, Fall of the Gavel, Offering to Asha,
+  Overrule): it can outlast an uncounterable burn spell;
+- a creature token (Access Denied, Geist Snatch, Launch Mishap, Repel
+  Intruders, Summoner's Bane): a blocker, or what an edict takes;
+- a free cast (Reinterpret, Hurl into History), a dungeon room (Bar the
+  Gate) or the Ring (Glorious Gale);
+- anything done to an opponent whether or not the spell is countered:
+  Quash's search, Ionize's damage, Undermine's life loss, a mill, a
+  discard, and a draw they can't decline (Dream Fracture, Long River's
+  Pull's gift).
+
+A cost that gives up a permanent doesn't keep a card off: `paymentAnswers`
+(#7787) reads it for the window, so Familiar's Ruse still stops you under
+Supreme Verdict.
+
+**Tests.** `TestCountersDeclarationsAnswerNothingElse` (internal/decks)
+keeps those off the list. `answer_window_counter_sweep_test.go`
+(internal/legal): Mana Leak, Familiar's Ruse, Double Negative, and Stifle at
+an ability under Spider-Punk or under the seat's own Voidslime fail without
+the change.

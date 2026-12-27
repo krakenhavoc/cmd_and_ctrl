@@ -27,7 +27,7 @@ func init() {
 		Name:             "Fervent Denial",
 		Completeness:     effects.CompletenessFull,
 		Targets:          effects.TargetSpell("target spell"),
-		Purpose:          game.Purpose{Answers: game.AnswerRemove},
+		Purpose:          game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{5}{U}{U}")},
 		OnResolve:        effects.CounterTheTargetSpell,

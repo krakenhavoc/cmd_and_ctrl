@@ -556,6 +556,51 @@ func TestRitualsDeclareManaOnly(t *testing.T) {
 	}
 }
 
+// TestCountersDeclarationsAnswerNothingElse guards TargetPurpose.Counters
+// (#7787, #7806): smart auto-pass passes a declared counter where the
+// counter does nothing, so nothing else the card does may answer that
+// window. A declared card is not modal, answers only remove and value, and
+// declares no life for its caster, creature token, dungeon or free cast.
+// The named cards do one of those, or make an opponent draw, and must stay
+// undeclared whether or not their purpose says so.
+func TestCountersDeclarationsAnswerNothingElse(t *testing.T) {
+	never := map[string]string{
+		"Absorb": "life", "Fall of the Gavel": "life", "Offering to Asha": "life", "Overrule": "life", "Punish Ignorance": "life",
+		"Access Denied": "creature tokens", "Geist Snatch": "a creature token", "Launch Mishap": "a creature token",
+		"Summoner's Bane": "a creature token", "Repel Intruders": "creature tokens", "Mystic Genesis": "a creature token",
+		"Reinterpret": "a free cast", "Hurl into History": "a free cast", "Counterlash": "a free cast",
+		"Bar the Gate": "a dungeon room", "Glorious Gale": "the Ring",
+		"Dream Fracture": "a forced draw", "Long River's Pull": "a gifted draw",
+		"Flusterstorm": "storm copies", "Lose Focus": "replicate copies", "Quash": "a search",
+		"Ionize": "damage", "Undermine": "life loss", "Mindbreak Trap": "an exile", "Unsubstantiate": "a return",
+	}
+	declared := 0
+	for _, spec := range effects.All() {
+		p := spec.Purpose
+		counters := false
+		for _, e := range p.Targets.List() {
+			counters = counters || e.Counters
+		}
+		if !counters {
+			continue
+		}
+		declared++
+		if why, ok := never[spec.Name]; ok {
+			t.Errorf("%s declares Counters, but it also gives %s", spec.Name, why)
+		}
+		if spec.Modes != nil {
+			t.Errorf("%s declares Counters and is modal", spec.Name)
+		}
+		if p.Answers&^(game.AnswerRemove|game.AnswerValue) != 0 || p.LifeGain != 0 || p.GainLifeX || p.CreatureTokens != 0 ||
+			p.Ventures != 0 || p.FreeCastTop != "" || p.FreeCastFromHandMaxMV != 0 || p.Storm != 0 {
+			t.Errorf("%s declares Counters beside something that can answer the window by itself: %+v", spec.Name, p)
+		}
+	}
+	if declared < 200 {
+		t.Errorf("%d cards declare Counters, want the catalog's plain counterspells (200 or more)", declared)
+	}
+}
+
 // TestFightCountersDeclareCountsFightCreatures pins the value instants whose
 // amount a fight can shrink (#7816), so smart auto-pass still stops for them
 // in their controller's own combat.

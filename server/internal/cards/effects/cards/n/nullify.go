@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "5ea295af-e117-49cc-836b-da16b5d5bbdf",
 		Name:         "Nullify",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Targets:      effects.TargetSpell("target creature or Aura spell", effects.Or(effects.Creature(), effects.Subtype("Aura"))),
 		OnResolve:    effects.CounterTheTargetSpell,
 	})

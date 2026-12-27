@@ -24,7 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "90865918-2f9a-4ab6-a881-e86f61a527cc",
 		Name:         "Burnout",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpell("target instant spell", effects.Instant()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

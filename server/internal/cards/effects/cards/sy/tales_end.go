@@ -37,7 +37,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "8ebb6fe0-3ed1-4cc9-bcb1-5317de199efc",
 		Name:         "Tale's End",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetSpellOrAbility(
 			"target activated ability, triggered ability, or legendary spell",
