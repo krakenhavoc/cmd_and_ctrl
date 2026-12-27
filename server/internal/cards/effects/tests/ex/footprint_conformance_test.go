@@ -76,6 +76,17 @@ type conformanceCase struct {
 	// trigger it queued, which must name that card, and holds it to
 	// declaring the card read.
 	died bool
+	// exilesDead is died for a step that exiles the dead card from its
+	// graveyard with no link (ExileTheDeadCard, #8657): the probe proves it
+	// did something by the card reaching exile, and holds the step to
+	// declaring it written.
+	exilesDead bool
+	// ptTarget is a step that registers a power and toughness record on
+	// its one card target and emits no event (SwitchEachTargetPTUntilEOT,
+	// TargetHasBasePTUntilEOT, #8657): the probe proves it did something
+	// by the target's power and toughness changing, and holds it to
+	// declaring the target written.
+	ptTarget bool
 	// imprints is died for a step that exiles the dead card with its
 	// source and returns the cards already exiled with it
 	// (ExileDeadCardReturnOthers, #8298). An opponent's card is exiled
@@ -268,6 +279,11 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"DamageEachOpponent": {step: effects.DamageEachOpponent{N: 2}},
 	// #8659: Giggling Skitterspike's damage equal to its power.
 	"ThisDealsDamageEqualToItsPowerToEachOpponent": {step: effects.ThisDealsDamageEqualToItsPowerToEachOpponent{}, stamped: true},
+	// #8657: Inversion Behemoth's switch, Octavia's base 8/8 and Patron of
+	// the Vein's exile of the dead card.
+	"SwitchEachTargetPTUntilEOT": {step: effects.SwitchEachTargetPTUntilEOT{Label: "probe switch"}, target: true, ptTarget: true, board: conformanceLopsidedTarget},
+	"TargetHasBasePTUntilEOT":    {step: effects.TargetHasBasePTUntilEOT{Power: 8, Toughness: 8, Label: "probe base"}, target: true, ptTarget: true},
+	"ExileTheDeadCard":           {step: effects.ExileTheDeadCard{}, exilesDead: true},
 	// #7817: Steppe Lynx's and Brazen Wolves' pump of their own source.
 	"ThisGetsUntilEOT": {step: effects.ThisGetsUntilEOT{Power: 2, Toughness: 2, Label: "probe pump"}, pumps: true},
 	// #8508: Demolisher Spawn's "other attacking creatures get +4/+4".
@@ -920,7 +936,7 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 					Event: game.Event{Kind: game.EventDiscardCard, Actor: me.ID, CardID: dead},
 				}
 			}
-			if c.died {
+			if c.died || c.exilesDead {
 				dead = effectstest.PushBattlefieldCreature(g, opp.ID)
 				g.WithWriteLock(func() {
 					if err := g.DestroyPermanentForEffect(dead); err != nil {
@@ -953,6 +969,19 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 				return 0
 			}
 			var powerBefore, powerAfter int
+			var targetPTBefore, targetPT [2]int
+			targetPower := func() [2]int {
+				if !c.ptTarget || len(item.Targets) == 0 {
+					return [2]int{}
+				}
+				for _, card := range g.Battlefield.Cards {
+					if card.InstanceID == item.Targets[0].ID {
+						e := card.Effective()
+						return [2]int{e.Power, e.Toughness}
+					}
+				}
+				return [2]int{}
+			}
 			var delayed int
 			if c.board != nil {
 				c.board(g, me)
@@ -966,10 +995,11 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 				events = len(g.Events)
 				delayed = len(g.DelayedTriggers)
 				powerBefore = power()
+				targetPTBefore = targetPower()
 				applyErr = c.step.Apply(effects.NewContext(g, item))
 			})
 			// A snapshot read runs the layer pass the record joins.
-			g.ReadSnapshot(func() { powerAfter = power() })
+			g.ReadSnapshot(func() { powerAfter, targetPT = power(), targetPower() })
 			if !ok {
 				t.Fatalf("the check refuses %s on this board", name)
 			}
@@ -1104,6 +1134,26 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 				}
 				if !decl.Writes[granted] {
 					t.Error("the step changes the subject and does not declare it written")
+				}
+			case c.exilesDead:
+				if z := g.FindCardZoneForEffect(dead); z == nil || z.Kind != game.ZoneExile {
+					t.Errorf("the dead card is in %v, want exile", z)
+				}
+				if !decl.Writes[dead] {
+					t.Error("the step moves the dead card and does not declare it written")
+				}
+				if len(emitted) == 0 {
+					t.Errorf("emitted no event: the probe did nothing, so it proves nothing")
+				}
+			case c.ptTarget:
+				if len(emitted) > 0 {
+					t.Errorf("a power and toughness record emitted %v", emitted)
+				}
+				if targetPT == targetPTBefore {
+					t.Errorf("the target is still %v: the probe did nothing, so it proves nothing", targetPT)
+				}
+				if !decl.Writes[item.Targets[0].ID] {
+					t.Error("the step changes its target and does not declare it written")
 				}
 			case c.died:
 				if len(emitted) > 0 {
@@ -1319,4 +1369,16 @@ func touchesOnlyWrites(b, a confPlayer, decl game.FootprintDeclaration) bool {
 	return diff(b.library, a.library) && diff(a.library, b.library) &&
 		diff(b.hand, a.hand) && diff(a.hand, b.hand) &&
 		diff(b.graveyard, a.graveyard) && diff(a.graveyard, b.graveyard)
+}
+
+// conformanceLopsidedTarget makes the opponent's creatures 3/2, so a switch
+// of power and toughness shows.
+func conformanceLopsidedTarget(g *game.Game, me *game.Player) {
+	g.WithWriteLock(func() {
+		for i := range g.Battlefield.Cards {
+			if c := &g.Battlefield.Cards[i]; c.Controller != me.ID {
+				c.Power, c.Toughness = 3, 2
+			}
+		}
+	})
 }
