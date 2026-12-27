@@ -204,3 +204,67 @@ func (g *Game) attackDeclarationHandsToTeammateLocked() bool {
 	}
 	return g.IsActiveTeamPlayerLocked(g.Seats[next].ID)
 }
+
+// teamTurnSeatLocked is the seat whose turns `seat`'s player takes: the
+// seat itself or, under shared team turns, their team's primary seat (CR
+// 805.4, 805.2). CR 805.8: an extra turn given to a player is their
+// team's, so it is queued on this seat, and Turn.ActiveSeat stays the
+// team's primary player.
+//
+// Caller must hold g.mu.
+func (g *Game) teamTurnSeatLocked(seat int) int {
+	if !g.teamTurnPassesSeatLocked(seat) {
+		return seat
+	}
+	primary := g.PrimaryPlayerLocked(g.Seats[seat].Team)
+	for i, q := range g.Seats {
+		if q != nil && q.ID == primary {
+			return i
+		}
+	}
+	return seat
+}
+
+// turnSeatPlayersLocked are the players whose turns `seat` takes: the
+// seat's player and, under shared team turns, their teammates (CR 805.4,
+// 805.8). A "skip your next turn" of any of them is spent by this seat's
+// next turn. Nil for a seat out of range.
+//
+// Caller must hold g.mu.
+func (g *Game) turnSeatPlayersLocked(seat int) []uuid.UUID {
+	if seat < 0 || seat >= len(g.Seats) || g.Seats[seat] == nil {
+		return nil
+	}
+	out := []uuid.UUID{g.Seats[seat].ID}
+	for _, q := range g.sharedTeammatesLocked(g.Seats[seat]) {
+		out = append(out, q.ID)
+	}
+	return out
+}
+
+// onePlayerPerTeamLocked keeps, in order, the first of players from each
+// team under shared team turns; at any other table it is players
+// unchanged. CR 805.8: "If a single effect causes more than one player on
+// the same team to add or skip the same step, phase, or turn, that team
+// adds or skips only that step, phase, or turn." The ...ForPlayersForEffect
+// entry points are a single effect, and they give each team one.
+//
+// Caller must hold g.mu.
+func (g *Game) onePlayerPerTeamLocked(players []uuid.UUID) []uuid.UUID {
+	if !g.sharedTeamLocked() {
+		return players
+	}
+	var out []uuid.UUID
+	seen := make(map[int]bool)
+	for _, id := range players {
+		p := g.playerByIDLocked(id)
+		if p != nil && p.Team != 0 {
+			if seen[p.Team] {
+				continue
+			}
+			seen[p.Team] = true
+		}
+		out = append(out, id)
+	}
+	return out
+}

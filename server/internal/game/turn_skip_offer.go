@@ -89,8 +89,20 @@ func (g *Game) offerTurnSkipLocked(seat int, declined []uuid.UUID) bool {
 	if seat < 0 || seat >= len(g.Seats) || g.Seats[seat] == nil || g.Seats[seat].Eliminated {
 		return false
 	}
-	player := g.Seats[seat].ID
-	src, offer, ok := g.liveTurnSkipOfferLocked(player, declined)
+	// CR 805.8: under shared team turns the turn about to begin is each
+	// teammate's too, and a skip either of them takes is the team's.
+	var (
+		player uuid.UUID
+		src    uuid.UUID
+		offer  TurnSkipOffer
+		ok     bool
+	)
+	for _, id := range g.turnSeatPlayersLocked(seat) {
+		if src, offer, ok = g.liveTurnSkipOfferLocked(id, declined); ok {
+			player = id
+			break
+		}
+	}
 	if !ok {
 		return false
 	}

@@ -406,8 +406,13 @@ func (g *Game) startTurnLocked(extraEffects []ScopedEffect) {
 	g.sweepSkipThisTurnLocked()
 	// #4973: an extra turn that really begins (CR 500.7) — the one
 	// count "haven't begun an extra turn this game" reads.
+	// CR 805.8: under shared team turns the team takes it, so it begins
+	// for each of its players.
 	if s := g.Turn.ActiveSeat; g.Turn.Extra && s >= 0 && s < len(g.Seats) && g.Seats[s] != nil {
 		g.Seats[s].ExtraTurnsBegun++
+		for _, q := range g.activeTeammatesLocked() {
+			q.ExtraTurnsBegun++
+		}
 	}
 	// CR 901.6: the planar controller is whoever the active player is.
 	g.followActivePlayerAsPlanarControllerLocked()
