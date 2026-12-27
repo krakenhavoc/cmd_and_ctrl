@@ -30,6 +30,11 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 //     1190004): enterEdictValue charged the bot its own creature and
 //     credited the opponents', and left the teammate's out.
 //
+//   - Bounty Board's counter went on the teammate's commander, whose death
+//     then pays the other team (seed 12160203, #8620): a lasting harm
+//     (lasting_marks.go) and -1/-1 counters (lasting_shrinks.go,
+//     combat_picks.go) read any seat but the bot's as an opponent.
+//
 // Each of those sites now reads teamLossCard or teamLossSeat beside its
 // own-side test. Everything reads the view (AGENTS.md §5). With no teams
 // on the wire st.mates is nil, so a free-for-all table is unchanged.
