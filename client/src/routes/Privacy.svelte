@@ -373,10 +373,11 @@
       <h2 id="delete-info-title">Deleting your account</h2>
       <p class="help">
         A signed-in Discord account can be deleted from the account menu, or here. It removes your
-        decks, drafts, cubes, deck-request history, playmats, settings, last table setup,
-        notification settings, stats settings and Discord sign-in, signs you out everywhere, and
-        turns your seat in every table that has ended into “Deleted player”, so the other players
-        keep their games. It is refused while you hold a seat at a table that has not ended.
+        decks, drafts, cubes, deck-request history, playmats, friends and blocks, pod memberships,
+        AI model key, settings, last table setup, notification settings, stats settings and Discord
+        sign-in, cancels the scheduled tables you host, signs you out everywhere, and turns your
+        seat in every table that has ended into “Deleted player”, so the other players keep their
+        games. It is refused while you hold a seat at a table that has not ended.
       </p>
       <p class="help">
         Some things are not ours to delete. Issues already filed on GitHub are public; ask through
@@ -388,7 +389,7 @@
       </div>
     </section>
 
-    <p class="help dim">
+    <p class="help">
       Contact: <a href={CONTACT_URL}>{CONTACT_TEXT}</a>. Questions about what is stored are welcome.
     </p>
   </div>
@@ -431,9 +432,6 @@
     color: var(--fg-muted);
     font-size: 13px;
     line-height: 1.6;
-  }
-  .dim {
-    color: var(--fg-dim);
   }
   .rows {
     list-style: none;

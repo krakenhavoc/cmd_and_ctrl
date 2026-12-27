@@ -32,6 +32,7 @@ func init() {
 	ew := effects.OnAny([]game.EventKind{game.EventETB, game.EventBeginUpkeep}, effects.EntersOrFirstUpkeepAsYourCommander,
 		"Ew-minance — The Gunky Runner — shuffle three Gunk cards into each opponent's library",
 		effects.ShuffleThreeGunkIntoEachOpponentsLibrary)
+	ew.OwnEntry = true // its entry half is its own alone (#8687)
 	ew.Zones = []game.ZoneKind{game.ZoneBattlefield, game.ZoneCommand}
 	effects.Register(effects.Spec{
 		OracleID:     oracle,

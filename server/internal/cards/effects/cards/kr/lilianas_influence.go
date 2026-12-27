@@ -24,7 +24,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, Amount: 1, OpponentsOnly: true}},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
-			for _, c := range effects.MatchingBattlefield(ctx, effects.And(effects.OpponentControls(), effects.Creature())) {
+			for _, c := range effects.MatchingBattlefield(ctx, effects.And(effects.YouDontControl(), effects.Creature())) {
 				if err := (effects.AddCounter{Target: c.InstanceID, Kind: game.CounterMinusOne, N: 1}).Apply(ctx); err != nil {
 					return err
 				}

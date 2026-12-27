@@ -28,7 +28,7 @@ func init() {
 		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Modes: effects.ChooseN("Choose one or both", 1, 2,
 			effects.ModeDoing("Exile target creature you don't control.",
-				effects.TargetCreature("target creature you don't control", effects.OpponentControls()),
+				effects.TargetCreature("target creature you don't control", effects.YouDontControl()),
 				effects.MurdocksExileTheModesTarget),
 			effects.ModeDoing("Exile target creature you control, then return it to the battlefield under its owner's control.",
 				effects.TargetCreature("target creature you control", effects.YouControl()),

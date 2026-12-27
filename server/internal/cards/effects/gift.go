@@ -215,6 +215,7 @@ func (g *Gift) entryTrigger(cardName string) game.TriggeredAbility {
 	label := cardName + " — " + g.Label
 	return game.TriggeredAbility{
 		Watches: []game.EventKind{game.EventETB},
+		Enters:  true,
 		AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 			return ev.CardID == source.InstanceID && source.GiftPromised()
 		},

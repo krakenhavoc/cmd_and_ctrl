@@ -23,9 +23,7 @@ import (
 // No simplification.
 func init() {
 	cast := effects.WhenYouCastThisSpell("Abundant Maw — target opponent loses 3 life and you gain 3 life",
-		func(g *game.Game, item *game.StackItem) error {
-			return effects.TargetOpponentLosesAndYouGain(g, item, 3)
-		})
+		effects.Do(effects.TargetPlayerLosesYouGain{N: 3}))
 	cast.Targets = effects.TargetPlayer("target opponent", effects.Opponent())
 	effects.Register(effects.Spec{
 		OracleID:         "3676b745-001d-46e6-880f-2fe26476a38d",

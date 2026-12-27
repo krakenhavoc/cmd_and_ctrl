@@ -2,7 +2,7 @@
 
 import { describe, it, expect } from "vitest";
 
-import { creatureNameAnswer, creatureNameRows } from "./creatureCardName";
+import { creatureNameAnswer, plainNameAnswer, creatureNameRows } from "./creatureCardName";
 
 describe("creatureNameRows", () => {
   const suggestions = ["Serra Angel", "Grizzly Bears", "Angel of Sanctions"];
@@ -43,5 +43,19 @@ describe("creatureNameAnswer", () => {
     expect(creatureNameAnswer("Lightning Bolt", [])).toBeUndefined();
     expect(creatureNameAnswer("griz", ["Grizzly Bears", "Grizzled Outrider"])).toBeUndefined();
     expect(creatureNameAnswer("  ", ["Grizzly Bears"])).toBeUndefined();
+  });
+});
+
+describe("plainNameAnswer (#8784)", () => {
+  const options = ["Lim-Dûl's Vault", "Sol Ring"];
+
+  it("sends a listed name as listed", () => {
+    expect(plainNameAnswer("lim-dul’s vault ", options)).toBe("Lim-Dûl's Vault");
+  });
+
+  it("sends any other name as typed, with a plain apostrophe", () => {
+    expect(plainNameAnswer(" Atraxa, Praetors’ Voice ", options)).toBe("Atraxa, Praetors' Voice");
+    expect(plainNameAnswer("sol", options)).toBe("sol");
+    expect(plainNameAnswer("  ", options)).toBe("");
   });
 });

@@ -32,7 +32,7 @@ func init() {
 		Replacements: []game.ReplacementEffect{{
 			Watches: []game.EventKind{game.EventTokenCreated},
 			AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
-				if ev.Kind != game.RepEventCreateTokens || ev.TokenController == src.Controller || ev.TokenController == uuid.Nil {
+				if ev.Kind != game.RepEventCreateTokens || !g.IsOpponent(src.Controller, ev.TokenController) || ev.TokenController == uuid.Nil {
 					return false
 				}
 				return effects.TreasuresBeyondTheFirst(g, ev, ev.TokenController) > 0

@@ -57,7 +57,7 @@ func init() {
 				Cost:    effects.LoyaltyCost(-25),
 				Purpose: game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, Partial: true}},
 				Effect: func(g *game.Game, item *game.StackItem) error {
-					return effects.DestroyAllMatching{Match: effects.And(effects.Creature(), effects.OpponentControls())}.Apply(effects.NewContext(g, item))
+					return effects.DestroyAllMatching{Match: effects.And(effects.Creature(), effects.YouDontControl())}.Apply(effects.NewContext(g, item))
 				},
 			},
 		},

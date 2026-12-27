@@ -46,7 +46,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(t, effects.Clauses(
 				effects.TargetPermanent("target nonland permanent you control", effects.Nonland(), effects.YouControl()),
-				effects.TargetPermanent("up to two target nonland permanents you don't control", effects.Nonland(), effects.OpponentControls()).WithCount(0, 2),
+				effects.TargetPermanent("up to two target nonland permanents you don't control", effects.Nonland(), effects.YouDontControl()).WithCount(0, 2),
 			)),
 		},
 	})

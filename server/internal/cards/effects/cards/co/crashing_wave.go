@@ -67,7 +67,7 @@ func init() {
 func crashingWaveCandidates(g *game.Game, you uuid.UUID) []uuid.UUID {
 	var out []uuid.UUID
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.Controller != you && c.Tapped && c.IsCreature() {
+		if g.IsOpponent(you, c.Controller) && c.Tapped && c.IsCreature() {
 			out = append(out, c.InstanceID)
 		}
 	}

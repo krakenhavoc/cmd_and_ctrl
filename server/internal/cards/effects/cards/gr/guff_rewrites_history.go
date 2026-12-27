@@ -18,9 +18,9 @@ import (
 //	 without paying its mana cost."
 //
 // THE TARGETS. One required clause per player, each bound to its
-// player: the caster's own ("you control"), then one per opponent seat
-// (ForNthOpponent, Blatant Thievery's shape, #4128). A seat with no
-// live opponent is not required; a player at the table who controls no
+// player: the caster's own ("you control"), then one per other player's
+// seat (ForNthPlayer, Blatant Thievery's shape, #4128). A seat with no
+// live player is not required; a player at the table who controls no
 // nonenchantment, nonland permanent leaves their clause unfillable, so
 // the spell can't be cast then, the reading Blatant Thievery takes of
 // CR 601.2c. Each pick is re-checked against its own player on
@@ -60,8 +60,8 @@ func guffRewritesHistoryClauses() *game.TargetSpec {
 		effects.Not(effects.Enchantment()), effects.Nonland(), effects.YouControl())
 	var rest []*game.TargetSpec
 	for n := 1; n <= game.MaxPlayers-1; n++ {
-		rest = append(rest, effects.ForNthOpponent(n, effects.TargetPermanent(
-			"target nonenchantment, nonland permanent controlled by the "+effects.NthOpponentWords[n]+" opponent after you in turn order",
+		rest = append(rest, effects.ForNthPlayer(n, effects.TargetPermanent(
+			"target nonenchantment, nonland permanent controlled by the "+effects.NthOpponentWords[n]+" player after you in turn order",
 			effects.Not(effects.Enchantment()), effects.Nonland())))
 	}
 	return effects.Clauses(mine, rest...)

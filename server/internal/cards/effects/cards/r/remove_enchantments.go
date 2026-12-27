@@ -67,7 +67,7 @@ func oldB876RemoveEnchantmentsSet(g *game.Game, you uuid.UUID, returning bool, e
 		if isAura && c.AttachedTo.ID != uuid.Nil {
 			if h, ok := host[c.AttachedTo.ID]; ok {
 				onYours = h.Controller == you
-				onAttacking = h.IsCreature() && h.AttackingTarget != uuid.Nil && h.Controller != you
+				onAttacking = h.IsCreature() && h.AttackingTarget != uuid.Nil && g.IsOpponent(you, h.Controller)
 			}
 		}
 		var hit bool

@@ -24,7 +24,7 @@ func OpponentsWhoCastASpellThisTurnCantAttack() game.StaticAbility {
 		Layer:               game.Layer6Ability,
 		DependsOnSpellsCast: true,
 		AppliesTo: func(target *game.Card, g *game.Game, source *game.Card) bool {
-			if !target.IsCreature() || target.Controller == source.Controller {
+			if !target.IsCreature() || !g.IsOpponent(source.Controller, target.Controller) {
 				return false
 			}
 			return g.CastTallyFor(target.Controller).Total > 0

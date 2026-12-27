@@ -38,7 +38,7 @@ func init() {
 			effects.Targeting(
 				effects.WhenThisDies("Gnawing Vermin — target creature you don't control gets -1/-1 until end of turn",
 					effects.BoostTargetUntilEOT("Gnawing Vermin", -1, -1)),
-				effects.TargetCreature("target creature you don't control", effects.OpponentControls()),
+				effects.TargetCreature("target creature you don't control", effects.YouDontControl()),
 			),
 		},
 	})

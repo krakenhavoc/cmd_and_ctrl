@@ -46,7 +46,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
 				effects.WhenThisEnters(name+" — target nonbasic land loses all abilities except mana abilities", townRazerTyrantBlight),
-				effects.TargetPermanent("target nonbasic land you don't control", effects.And(effects.NonbasicLand(), effects.OpponentControls()))),
+				effects.TargetPermanent("target nonbasic land you don't control", effects.And(effects.NonbasicLand(), effects.YouDontControl()))),
 		},
 	})
 }

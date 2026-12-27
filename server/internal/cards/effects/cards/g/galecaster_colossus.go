@@ -28,7 +28,7 @@ func init() {
 			Label:   "Tap an untapped Wizard you control: Return target nonland permanent you don't control to its owner's hand.",
 			Purpose: game.Purpose{Answers: game.AnswerRemove},
 			Cost:    effects.TapAnUntapped("an untapped Wizard you control", effects.HasSubtype("Wizard")),
-			Targets: effects.TargetPermanent("target nonland permanent you don't control", effects.And(effects.Nonland(), effects.OpponentControls())),
+			Targets: effects.TargetPermanent("target nonland permanent you don't control", effects.And(effects.Nonland(), effects.YouDontControl())),
 			Effect:  effects.BounceTheTargetToHand,
 		}},
 	})

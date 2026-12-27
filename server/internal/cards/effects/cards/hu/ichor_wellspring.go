@@ -29,9 +29,7 @@ func init() {
 	}
 	etb := drawOne("Ichor Wellspring — draw a card (entered)")
 	etb.Watches = []game.EventKind{game.EventETB}
-	etb.AppliesTo = func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-		return ev.CardID == source.InstanceID
-	}
+	etb.AppliesTo = effects.Self
 	dies := drawOne("Ichor Wellspring — draw a card (died)")
 	dies.Watches = []game.EventKind{game.EventLTB}
 	dies.AppliesTo = func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {

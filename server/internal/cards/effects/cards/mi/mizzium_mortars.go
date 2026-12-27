@@ -17,7 +17,7 @@ import (
 // machinery carries both halves — the {3}{R}{R}{R} paid instead of
 // {1}{R}, and the deletion of the target clause, which turns "target
 // creature you don't control" into "each creature you don't
-// control". The predicate — And(Creature(), OpponentControls()) — is
+// control". The predicate — And(Creature(), YouDontControl()) — is
 // the target clause in one mode and the sweep's filter in the other,
 // applied at resolution to whatever is on the battlefield then, and
 // the damage is the spell's in both. Your own creatures are never a
@@ -25,12 +25,12 @@ import (
 //
 // No simplification.
 func init() {
-	creatureYouDontControl := effects.And(effects.Creature(), effects.OpponentControls())
+	creatureYouDontControl := effects.And(effects.Creature(), effects.YouDontControl())
 	effects.Register(effects.Spec{
 		OracleID:     "48ddba1e-2ad7-463f-9307-d2379a800e51",
 		Name:         "Mizzium Mortars",
 		Completeness: effects.CompletenessFull,
-		Targets:      effects.TargetCreature("target creature you don't control", effects.OpponentControls()),
+		Targets:      effects.TargetCreature("target creature you don't control", effects.YouDontControl()),
 		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 4)),
 		AlternativeCosts: []game.AlternativeCost{
 			effects.CostWithPurpose(effects.Overload("{3}{R}{R}{R}"), game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 4, OpponentsOnly: true}}),

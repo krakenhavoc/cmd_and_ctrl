@@ -42,14 +42,17 @@ func init() {
 				},
 				Targets: effects.TargetCardInGraveyard("up to one target Eldrazi creature card from your graveyard", effects.YouOwn(), effects.Creature(), effects.HasSubtype("Eldrazi")).WithCount(0, 1),
 				Key:     b28SpawnbedProtectorLabel,
-				Effect:  effects.B28ReturnChosenGraveyardCardToHandThenScions,
+				Effect:  effects.Do(effects.ReturnChosenGraveyardCardsToHand{}, b28SpawnbedScions),
 			},
 			effects.On(game.EventBeginEndStep, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return ev.Actor == source.Controller && !effects.B28GraveyardHasCreatureCardOfSubtype(g, source.Controller, source.TextSubtype("Eldrazi"))
-			}, b28SpawnbedProtectorLabel, effects.B28ReturnChosenGraveyardCardToHandThenScions),
+			}, b28SpawnbedProtectorLabel, effects.Do(b28SpawnbedScions)),
 		},
 	})
 }
+
+// b28SpawnbedScions is the sentence both declarations end with.
+var b28SpawnbedScions = effects.CreateToken{Template: effects.B28EldraziScionToken(), N: 2}
 
 // b28SpawnbedProtectorLabel is the stack label both declarations
 // share — one printed ability, one name on the stack.

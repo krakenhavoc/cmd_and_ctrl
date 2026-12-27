@@ -11,6 +11,8 @@
 // them (there is no jsdom in this project).
 
 /** How faithfully the engine implements a card's printed text. */
+import { searchQuery, searchText } from "./searchText";
+
 export type Completeness = "full" | "caveats" | "unreviewed";
 
 export interface CatalogFace {
@@ -186,17 +188,29 @@ export function matchesColor(entry: CatalogEntry, color: ColorFilter): boolean {
  * cards do not need relevance ordering.
  */
 export function matchesQuery(entry: CatalogEntry, query: string): boolean {
-  const q = query.trim().toLowerCase();
+  const q = searchQuery(query);
   if (!q) return true;
-  const haystack = [
-    entry.name,
-    entry.type_line ?? "",
-    entry.oracle_text ?? "",
-    ...(entry.faces ?? []).flatMap((f) => [f.name, f.type_line ?? "", f.oracle_text ?? ""]),
-  ]
-    .join("\n")
-    .toLowerCase();
-  return haystack.includes(q);
+  return haystackOf(entry).includes(q);
+}
+
+// The catalogue is tens of thousands of cards, searched on every
+// keystroke, so each card's text is folded once.
+const haystacks = new WeakMap<CatalogEntry, string>();
+
+function haystackOf(entry: CatalogEntry): string {
+  let text = haystacks.get(entry);
+  if (text === undefined) {
+    text = searchText(
+      [
+        entry.name,
+        entry.type_line ?? "",
+        entry.oracle_text ?? "",
+        ...(entry.faces ?? []).flatMap((f) => [f.name, f.type_line ?? "", f.oracle_text ?? ""]),
+      ].join("\n"),
+    );
+    haystacks.set(entry, text);
+  }
+  return text;
 }
 
 /**
@@ -360,7 +374,7 @@ export function setOptionLabel(s: CatalogSet): string {
  * newest first; an empty query returns every set in that order.
  */
 export function searchSets(sets: CatalogSet[], query: string): CatalogSet[] {
-  const q = query.trim().toLowerCase();
+  const q = searchQuery(query);
   if (!q) return sets.slice();
   const exactCode: CatalogSet[] = [];
   const namePrefix: CatalogSet[] = [];
@@ -368,7 +382,7 @@ export function searchSets(sets: CatalogSet[], query: string): CatalogSet[] {
   const codePrefix: CatalogSet[] = [];
   for (const s of sets) {
     const code = s.code.toLowerCase();
-    const name = s.name.toLowerCase();
+    const name = searchText(s.name);
     if (code === q) exactCode.push(s);
     else if (name.startsWith(q)) namePrefix.push(s);
     else if (name.includes(q)) nameContains.push(s);
@@ -521,4 +535,19 @@ export function catalogHash(loc: CatalogLocation): string {
   if (loc.size !== DEFAULT_PAGE_SIZE) params.set("size", String(loc.size));
   const s = params.toString();
   return s ? `#/catalog?${s}` : "#/catalog";
+}
+
+/**
+ * Whether two hashes name the same place, however each is escaped. A
+ * malformed escape ("?q=100%", a link cut short) is compared as written.
+ */
+export function sameHash(a: string, b: string): boolean {
+  const plain = (h: string) => {
+    try {
+      return decodeURIComponent(h);
+    } catch {
+      return h;
+    }
+  };
+  return plain(a) === plain(b);
 }

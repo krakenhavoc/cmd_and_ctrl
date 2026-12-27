@@ -41,7 +41,7 @@ func init() {
 			ModeWithPurpose(Mode("Put a +1/+1 counter on target creature you control. It deals damage equal to its power to target creature you don't control.",
 				Clauses(
 					TargetCreature("target creature you control", YouControl()),
-					TargetCreature("target creature you don't control", OpponentControls()),
+					TargetCreature("target creature you don't control", YouDontControl()),
 				)),
 				ForTargets(game.TargetPurpose{Slot: 0, Bites: true, BiterCounters: 1})),
 			Mode("Exile target artifact or enchantment.",

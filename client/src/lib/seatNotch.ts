@@ -11,6 +11,8 @@
 // PlayerPanel measures the boxes and hands them here; these functions
 // are the decisions, pinned by seatNotch.test.ts.
 
+import { BACK_GAP } from "./backRow";
+
 /** A vertical span in panel pixels. */
 export interface VSpan {
   top: number;
@@ -150,12 +152,18 @@ export interface BackRowParts<Z extends string> {
  * keep their order: the first ones go left while the left part's share
  * of the weight stays within its share of the width, the rest right, so
  * each part shrink-fits a fair load and none has to scroll.
+ *
+ * A group shrinks only so far, though, and the left part spills off the
+ * board's edge, where nothing can scroll to it (#8765). So a group whose
+ * least width (`min`) no longer fits left goes right if the rest fit
+ * there, whatever the weights say.
  */
 export function partBackRow<Z extends string>(
   landWeight: number,
-  zones: readonly { zone: Z; weight: number }[],
+  zones: readonly { zone: Z; weight: number; min?: number }[],
   leftWidth: number,
   rightWidth: number,
+  landMin = 0,
 ): BackRowParts<Z> {
   const total = Math.max(0, landWeight) + zones.reduce((a, z) => a + Math.max(0, z.weight), 0);
   const room = leftWidth + rightWidth;
@@ -163,17 +171,25 @@ export function partBackRow<Z extends string>(
   const left: Z[] = [];
   const right: Z[] = [];
   let weight = Math.max(0, landWeight);
-  for (const z of zones) {
+  // The least width of what is left so far, and of zones i.. on the right.
+  let used = landMin;
+  const leastFrom = (i: number) =>
+    zones.slice(i).reduce((a, z, k) => a + (z.min ?? 0) + (k > 0 ? BACK_GAP : 0), 0);
+  for (const [i, z] of zones.entries()) {
     const next = weight + Math.max(0, z.weight);
+    const nextUsed = used + (used > 0 ? BACK_GAP : 0) + (z.min ?? 0);
+    const mustGoRight = nextUsed > leftWidth && leastFrom(i) <= rightWidth;
     // Take the group left if that leaves the left part nearer its share
     // than leaving it out would.
     if (
       right.length === 0 &&
+      !mustGoRight &&
       total > 0 &&
       Math.abs(next / total - leftShare) <= Math.abs(weight / total - leftShare)
     ) {
       left.push(z.zone);
       weight = next;
+      used = nextUsed;
     } else {
       right.push(z.zone);
     }

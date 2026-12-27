@@ -36,6 +36,7 @@ func init() {
 	game.RegisterGrantedOptionalEntryTrigger(effects.JacesBloomburrowBiteKey, game.TriggeredAbility{
 		Watches:   []game.EventKind{game.EventETB},
 		AppliesTo: effects.Self,
+		Enters:    true,
 		Targets:   effects.TargetCreature("target creature an opponent controls", effects.OpponentControls()),
 		Build: func(_ game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) *game.StackItem {
 			return game.NewKeyedTriggeredItem(source, source.Name+" — it bites target creature an opponent controls (Jace's Bloomburrow)",

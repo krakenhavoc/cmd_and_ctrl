@@ -32,9 +32,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
 				effects.WhenThisIsTurnedFaceUp("Alley Assailant — target opponent loses 3 life and you gain 3 life",
-					func(g *game.Game, item *game.StackItem) error {
-						return effects.TargetOpponentLosesAndYouGain(g, item, 3)
-					}),
+					effects.Do(effects.TargetPlayerLosesYouGain{N: 3})),
 				effects.TargetPlayer("target opponent", effects.Opponent())),
 		},
 	})

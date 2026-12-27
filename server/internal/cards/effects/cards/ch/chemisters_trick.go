@@ -25,12 +25,12 @@ func init() {
 		Name:         "Chemister's Trick",
 		Completeness: effects.CompletenessFull,
 		Purpose:      effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, -2, 0)), game.AnswerRemove),
-		Targets:      effects.TargetCreature("target creature you don't control", effects.OpponentControls()),
+		Targets:      effects.TargetCreature("target creature you don't control", effects.YouDontControl()),
 		AlternativeCosts: []game.AlternativeCost{
 			effects.Overload("{3}{U}{R}"),
 		},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
-			id, match, ok := effects.OldB424Subject(ctx, effects.OpponentControls())
+			id, match, ok := effects.OldB424Subject(ctx, effects.YouDontControl())
 			if !ok {
 				return nil
 			}

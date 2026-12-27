@@ -34,7 +34,7 @@ func init() {
 		})
 	enters.Targets = Clauses(
 		TargetCreature("target creature you control", YouControl()),
-		TargetCreature("up to one target creature you don't control", OpponentControls()).WithCount(0, 1),
+		TargetCreature("up to one target creature you don't control", YouDontControl()).WithCount(0, 1),
 	)
 	Register(Spec{
 		OracleID:     InvasionOfMuragandaOracleID,

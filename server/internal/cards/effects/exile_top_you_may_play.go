@@ -21,6 +21,13 @@ const (
 	// the source and the item's label, so no other source's step reads
 	// it, and two of the same source's items only add to it.
 	ImpulseWhileExiledWithSource
+	// ImpulseLinkedBySourceStatic: "exile the top N cards of your
+	// library", linked to the item's source, with no grant of its own: a
+	// static of the source plays them from among the cards exiled with it
+	// (Theater of Horrors' gated "play cards exiled with this
+	// enchantment", #8680). The cards move as ImpulseWhileExiledWithSource
+	// moves them, and nothing is stamped on them.
+	ImpulseLinkedBySourceStatic
 )
 
 // ExileTopYouMayPlay is impulse draw as a Do step: "exile the top N
@@ -48,6 +55,8 @@ func (s ExileTopYouMayPlay) Apply(ctx *Context) error {
 		return ExileTopLinked(ctx, ctx.Controller(), s.N, &game.CastPermission{
 			Duration: game.WhileInZoneDuration(),
 		}, game.KeyedTail{})
+	case ImpulseLinkedBySourceStatic:
+		return ExileTopLinked(ctx, ctx.Controller(), s.N, nil, game.KeyedTail{})
 	default:
 		you := ctx.Controller()
 		return ExileTopWithPermission{From: you, GrantTo: you, N: s.N}.Apply(ctx)
@@ -57,5 +66,5 @@ func (s ExileTopYouMayPlay) Apply(ctx *Context) error {
 // Footprint: the controller's impulse exile; a row that exiles nothing,
 // or names a window this does not know, declares none.
 func (s ExileTopYouMayPlay) Footprint() (game.FootprintStep, bool) {
-	return game.FootprintStep{Kind: game.FootprintImpulseExile, N: s.N}, s.N > 0 && s.Window <= ImpulseWhileExiledWithSource
+	return game.FootprintStep{Kind: game.FootprintImpulseExile, N: s.N}, s.N > 0 && s.Window <= ImpulseLinkedBySourceStatic
 }

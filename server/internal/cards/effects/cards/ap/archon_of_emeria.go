@@ -38,7 +38,7 @@ func init() {
 					return false
 				}
 				entering, ok := g.LookupCardForEffect(ev.CardID)
-				if !ok || entering.Controller == src.Controller {
+				if !ok || !g.IsOpponent(src.Controller, entering.Controller) {
 					return false
 				}
 				return effects.B10NonbasicLand()(g, uuid.Nil, entering)

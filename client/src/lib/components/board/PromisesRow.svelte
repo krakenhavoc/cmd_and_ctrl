@@ -69,19 +69,21 @@
       {/if}
       <span class="seg owe">
         <span class="label">You owe</span>
-        <button
-          type="button"
-          title="One fewer promise you owe them"
-          aria-label="decrement promise"
-          onclick={() => bump(-1)}>−</button
-        >
-        <span class="count">{owedToOpponent}</span>
-        <button
-          type="button"
-          title="One more promise you owe them"
-          aria-label="increment promise"
-          onclick={() => bump(1)}>+</button
-        >
+        <span class="steps">
+          <button
+            type="button"
+            title="One fewer promise you owe them"
+            aria-label="decrement promise"
+            onclick={() => bump(-1)}>−</button
+          >
+          <span class="count">{owedToOpponent}</span>
+          <button
+            type="button"
+            title="One more promise you owe them"
+            aria-label="increment promise"
+            onclick={() => bump(1)}>+</button
+          >
+        </span>
       </span>
     </div>
   {/if}
@@ -96,16 +98,28 @@
     color: var(--fg-dim);
     padding: 2px 12px 0;
   }
+  /* Beside an avatar on a narrow board (820px) the label goes over the
+     stepper, which stays in one piece (#8766). */
   .seg {
     display: inline-flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 4px;
-    padding: 2px 8px;
-    border-radius: 999px;
+    justify-content: center;
+    max-width: 100%;
+    box-sizing: border-box;
+    gap: 1px 4px;
+    padding: 2px 6px;
+    border-radius: 10px;
     background: rgba(0, 0, 0, 0.25);
     border: 1px solid color-mix(in srgb, var(--overlay-ink) 5%, transparent);
   }
+  .steps {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
   .label {
+    white-space: nowrap;
     font-size: 11px;
     color: var(--fg-dim);
     line-height: 1;

@@ -36,8 +36,8 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return ev.CardID == source.InstanceID && effects.B16EnteredFromStack(g, source.InstanceID)
+			effects.WhenThisEntersIf(func(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				return effects.B16EnteredFromStack(g, source.InstanceID)
 			}, "Tiamat — search for up to five differently named Dragon cards", func(g *game.Game, item *game.StackItem) error {
 				return effects.B28SearchDragonsNotNamed(g, item, "Tiamat", "Tiamat: up to five Dragon cards not named Tiamat with different names")
 			}),

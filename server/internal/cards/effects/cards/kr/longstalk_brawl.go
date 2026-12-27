@@ -30,7 +30,7 @@ func init() {
 		Gift:         effects.GiftATappedFish(),
 		Targets: effects.Clauses(
 			effects.TargetCreature("target creature you control", effects.YouControl()),
-			effects.TargetCreature("target creature you don't control", effects.OpponentControls()),
+			effects.TargetCreature("target creature you don't control", effects.YouDontControl()),
 		),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {

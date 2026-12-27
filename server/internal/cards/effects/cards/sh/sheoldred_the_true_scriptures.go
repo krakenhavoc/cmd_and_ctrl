@@ -103,7 +103,7 @@ func trueScripturesChapterOneClauses(tc game.TriggerContext, source *game.Card, 
 	}
 	var clauses []*game.TargetSpec
 	for _, p := range g.Seats {
-		if p == nil || p.ID == controller {
+		if p == nil || !g.IsOpponent(controller, p.ID) {
 			continue
 		}
 		clauses = append(clauses, effects.TargetPermanent("up to one target creature or planeswalker "+p.Name+" controls",

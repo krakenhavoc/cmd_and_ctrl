@@ -26,7 +26,7 @@ func init() {
 		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, AmountIsX: true, OpponentsOnly: true}},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			x := effects.InstantAndSorceryCardsInGraveyard(ctx.Game, ctx.Controller())
-			return effects.DamageEachMatching(ctx, effects.And(effects.Or(effects.Creature(), effects.Planeswalker()), effects.OpponentControls()), x)
+			return effects.DamageEachMatching(ctx, effects.And(effects.Or(effects.Creature(), effects.Planeswalker()), effects.YouDontControl()), x)
 		},
 	})
 }

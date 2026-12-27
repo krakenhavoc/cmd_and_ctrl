@@ -30,13 +30,11 @@ func init() {
 			Purpose: effects.ForTargets(effects.DamageToTarget(0, 2)),
 			Cost:    effects.TapCost(),
 			Targets: &game.TargetSpec{
-				Mode:    "any",
-				Label:   "target opponent, battle, or planeswalker",
-				Players: true,
-				PlayerOK: func(_ *game.Game, caster uuid.UUID, p *game.Player) bool {
-					return p.ID != caster
-				},
-				Zones: []game.ZoneKind{game.ZoneBattlefield},
+				Mode:     "any",
+				Label:    "target opponent, battle, or planeswalker",
+				Players:  true,
+				PlayerOK: effects.Opponent(),
+				Zones:    []game.ZoneKind{game.ZoneBattlefield},
 				CardOK: func(_ *game.Game, _ uuid.UUID, c game.Card, _ game.ZoneKind) bool {
 					return c.IsPlaneswalker() || c.IsBattle()
 				},

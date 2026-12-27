@@ -31,8 +31,8 @@ func init() {
 			Label:    "Creatures your opponents control have base toughness 1.",
 			Layer:    game.Layer7PT,
 			SubLayer: game.SubLayer7B_Set,
-			AppliesTo: func(target *game.Card, _ *game.Game, source *game.Card) bool {
-				return target.IsCreature() && target.Controller != source.Controller
+			AppliesTo: func(target *game.Card, g *game.Game, source *game.Card) bool {
+				return target.IsCreature() && g.IsOpponent(source.Controller, target.Controller)
 			},
 			Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
 				c.Toughness = 1

@@ -43,7 +43,7 @@ func init() {
 			effects.Targeting(
 				effects.WhenThisEnters(skyclaveApparitionExileLabel, effects.ExileLinkedTargetsEffect),
 				effects.TargetPermanent("up to one target nonland, nontoken permanent you don't control with mana value 4 or less",
-					effects.Nonland(), effects.Not(effects.IsTokenPredicate()), effects.OpponentControls(), effects.ManaValueLE(4)).WithCount(0, 1)),
+					effects.Nonland(), effects.Not(effects.IsTokenPredicate()), effects.YouDontControl(), effects.ManaValueLE(4)).WithCount(0, 1)),
 			effects.On(game.EventLTB, effects.Self, "Skyclave Apparition — the exiled card's owner creates an X/X blue Illusion creature token",
 				skyclaveApparitionPayOwner),
 		},

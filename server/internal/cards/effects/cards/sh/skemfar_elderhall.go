@@ -34,7 +34,7 @@ func init() {
 			Label:        "{2}{B}{B}{G}, {T}, Sacrifice this land: Up to one target creature you don't control gets -2/-2 until end of turn. Create two 1/1 green Elf Warrior creature tokens. Activate only as a sorcery.",
 			Purpose:      effects.ForTargets(effects.HarmUntilEOT(0, -2, -2)),
 			Cost:         effects.Plus(effects.ManaCost("{2}{B}{B}{G}"), effects.TapCost(), effects.SacrificeThis()),
-			Targets:      effects.TargetCreature("up to one target creature you don't control", effects.OpponentControls()).WithCount(0, 1),
+			Targets:      effects.TargetCreature("up to one target creature you don't control", effects.YouDontControl()).WithCount(0, 1),
 			SorcerySpeed: true,
 			Effect:       skemfarElderhallResolve,
 		}},

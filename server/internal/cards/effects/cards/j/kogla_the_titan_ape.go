@@ -33,7 +33,7 @@ func init() {
 				Watches:   []game.EventKind{game.EventETB},
 				AppliesTo: effects.Self,
 				Key:       "Kogla, the Titan Ape — it fights up to one target creature you don't control",
-				Targets:   effects.TargetCreature("up to one target creature you don't control", effects.OpponentControls()).WithCount(0, 1),
+				Targets:   effects.TargetCreature("up to one target creature you don't control", effects.YouDontControl()).WithCount(0, 1),
 				Effect:    effects.ItFightsTheFirstTarget,
 			},
 			{

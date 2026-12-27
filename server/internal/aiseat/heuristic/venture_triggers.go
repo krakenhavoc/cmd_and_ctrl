@@ -20,7 +20,12 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 //     creatures dealing combat damage on engineCombatShare of them (the
 //     nearest declared measure of how often it attacks);
 //   - self_dies: ventureDeathShare of one firing, since the death may
-//     come after the game is decided.
+//     come after the game is decided;
+//   - with PriceVentureCastTriggers, you_cast: the spells of its kind in
+//     hand the bot expects to cast over the window (expectedSpellCasts),
+//     at most engineTurns for a once-a-turn row (Varis, Silverymoon
+//     Ranger); creature_enters: the creature cards in hand it expects to
+//     cast (expectedCreatureCasts, Radiant Solar's others).
 //
 // Later ventures go deeper into the dungeon, but they are priced at the
 // next room, as a second venture of one effect is.
@@ -48,6 +53,18 @@ func (p *Policy) ventureTriggerValue(st *state, card *protocol.CardView) float64
 			firings += n * engineTurns * engineCombatShare
 		case "self_dies":
 			firings += n * ventureDeathShare
+		case "you_cast":
+			if p.cfg.PriceVentureCastTriggers {
+				k := float64(st.expectedSpellCasts(card, r.Purpose.CastSpells))
+				if r.Purpose.OncePerTurn {
+					k = min(k, engineTurns)
+				}
+				firings += n * k
+			}
+		case "creature_enters":
+			if p.cfg.PriceVentureCastTriggers {
+				firings += n * float64(len(st.expectedCreatureCasts(card)))
+			}
 		}
 	}
 	if firings == 0 {

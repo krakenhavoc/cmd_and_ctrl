@@ -25,7 +25,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.DestroyAllMatching{
-				Match:             effects.And(effects.OpponentControls(), effects.Creature()),
+				Match:             effects.And(effects.YouDontControl(), effects.Creature()),
 				CantBeRegenerated: true,
 			}.Apply(ctx)
 		},

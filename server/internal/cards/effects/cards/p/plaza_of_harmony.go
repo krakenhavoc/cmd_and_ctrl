@@ -33,7 +33,7 @@ func init() {
 			},
 			{
 				Cost: effects.ManaAbilityCost{Tap: true},
-				DerivedMatch: func(c game.Card, controller uuid.UUID) bool {
+				DerivedMatch: func(_ *game.Game, c game.Card, controller uuid.UUID) bool {
 					return c.Controller == controller && c.IsLand() && c.HasSubtype("Gate")
 				},
 				DerivedColorsOnly:       false,

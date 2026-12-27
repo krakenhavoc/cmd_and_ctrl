@@ -40,7 +40,7 @@ func kadenasSilencerCounter(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
 	var abilities []uuid.UUID
 	for id, other := range g.StackMeta {
-		if other == nil || id == item.ID || other.Controller == item.Controller {
+		if other == nil || id == item.ID || !g.IsOpponent(item.Controller, other.Controller) {
 			continue
 		}
 		switch other.Kind {

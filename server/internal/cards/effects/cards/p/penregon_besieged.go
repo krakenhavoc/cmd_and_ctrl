@@ -28,7 +28,7 @@ var penregonBesiegedPick = effects.Gap7ChooseAmong("choose-cards/gap7-f118-penre
 		var ids []uuid.UUID
 		least := 0
 		for _, c := range g.BattlefieldCardsForEffect() {
-			if !c.IsCreature() || c.Controller == item.Controller {
+			if !c.IsCreature() || !g.IsOpponent(item.Controller, c.Controller) {
 				continue
 			}
 			t := c.CurrentToughness()
@@ -54,7 +54,7 @@ func init() {
 			effects.AtYourEndStep("Penregon Besieged — choose a creature with the least toughness among creatures your opponents control; it perpetually gets -1/-1", penregonBesiegedPick),
 			effects.WhenState("Penregon Besieged — sacrifice it when your opponents control no creatures", func(g *game.Game, source *game.Card, controller uuid.UUID) bool {
 				for _, c := range g.BattlefieldCardsForEffect() {
-					if c.IsCreature() && c.Controller != controller {
+					if c.IsCreature() && g.IsOpponent(controller, c.Controller) {
 						return false
 					}
 				}

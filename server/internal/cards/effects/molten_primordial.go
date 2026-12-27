@@ -89,7 +89,7 @@ func MoltenPrimordialClauses(tc game.TriggerContext, source *game.Card, g *game.
 	}
 	var clauses []*game.TargetSpec
 	for _, p := range g.Seats {
-		if p == nil || p.ID == controller {
+		if p == nil || !g.IsOpponent(controller, p.ID) {
 			continue
 		}
 		clauses = append(clauses, TargetCreature("up to one target creature "+p.Name+" controls",

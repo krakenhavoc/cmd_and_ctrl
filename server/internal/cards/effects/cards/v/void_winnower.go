@@ -42,8 +42,8 @@ func init() {
 			{
 				Label: "Your opponents can't block with creatures with even mana values.",
 				Layer: game.Layer6Ability,
-				AppliesTo: func(target *game.Card, _ *game.Game, source *game.Card) bool {
-					return target.IsCreature() && target.Controller != source.Controller && target.ManaValue()%2 == 0
+				AppliesTo: func(target *game.Card, g *game.Game, source *game.Card) bool {
+					return target.IsCreature() && g.IsOpponent(source.Controller, target.Controller) && target.ManaValue()%2 == 0
 				},
 				Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
 					c.Restrictions |= game.CantBlock

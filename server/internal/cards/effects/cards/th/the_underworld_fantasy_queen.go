@@ -88,7 +88,7 @@ func init() {
 			}, "Summer — The Underworld Fantasy Queen — put a +1/+1 counter on Her Majesty", effects.PlusOneCountersOnThis(1)),
 			effects.Targeting(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 				return fall(source) && effects.AnotherCreatureDied(ev, source, lki, g)
-			}, "Fall — The Underworld Fantasy Queen — target opponent loses 1 life and you gain 1 life", effects.DrainTargetOpponentOne),
+			}, "Fall — The Underworld Fantasy Queen — target opponent loses 1 life and you gain 1 life", effects.Do(effects.TargetPlayerLosesYouGain{N: 1})),
 				effects.TargetPlayer("target opponent", effects.Opponent())),
 		},
 	})

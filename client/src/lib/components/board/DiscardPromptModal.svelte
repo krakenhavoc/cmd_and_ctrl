@@ -131,7 +131,11 @@
     grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
     gap: 8px;
   }
+  /* A column: the name goes under the card, not in the sliver beside it
+     that the shared button's row leaves (#8764). */
   .card-pick {
+    flex-direction: column;
+    min-width: 0;
     background: transparent;
     border: 2px solid transparent;
     border-radius: var(--radius);
