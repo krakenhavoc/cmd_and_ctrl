@@ -82,6 +82,17 @@ describe("the activated cost (§E)", () => {
     expect(activatedCostOf("{X}{R}: Deal X damage.")).toBe("{X}{R}");
   });
 
+  it("counts a keyword's cost once when its reminder text repeats it", () => {
+    expect(
+      activatedCostOf(
+        "Commander ninjutsu {U}{B} ({U}{B}, Return an unblocked attacker you control to hand: Put this card onto the battlefield from your hand or the command zone tapped and attacking.)",
+      ),
+    ).toBe("{U}{B}");
+    expect(activatedCostOf("Cycling {3} ({3}, Discard this card: Draw a card.)")).toBe("{3}");
+    // A land whose whole ability is printed as reminder text.
+    expect(activatedCostOf("({T}: Add {W}.)")).toBe("{T}");
+  });
+
   it("reads a keyword ability's cost after its keyword", () => {
     expect(activatedCostOf("Equip {2}")).toBe("{2}");
     expect(activatedCostOf("Equip legendary creature {3}")).toBe("{3}");

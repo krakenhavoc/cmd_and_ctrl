@@ -3592,6 +3592,9 @@ func writeAutoTapPreview(
 // the table — and the WHEN gate above becomes defence in depth
 // rather than the only thing standing between a seated player and
 // the whole pod's hidden information.
+//
+// WHERE. The table need not be in memory: storedReplay applies the same
+// rules to its rows, and refuses whatever they cannot vouch for (#9027).
 func downloadReplay(c Config, w http.ResponseWriter, r *http.Request) error {
 	id, err := gameIDFromPath(r)
 	if err != nil {
@@ -3602,6 +3605,15 @@ func downloadReplay(c Config, w http.ResponseWriter, r *http.Request) error {
 		return httpError(http.StatusInternalServerError, "missing principal")
 	}
 	admin := c.isAdmin(p)
+	room := c.Lobby.RoomOf(id)
+	if room == nil {
+		// Not in memory: the same rules, read from the rows (#9027).
+		viewerID, path, err := c.Lobby.storedReplay(id, p, admin)
+		if err != nil {
+			return err
+		}
+		return serveReplay(c, w, r, id, p, admin, viewerID, path)
+	}
 	viewerID := replayViewerID(p)
 	if !admin && p.GameID != id {
 		// A signed-in person whose session is bound elsewhere may still
@@ -3618,14 +3630,17 @@ func downloadReplay(c Config, w http.ResponseWriter, r *http.Request) error {
 		}
 		viewerID = seat.PlayerID.String()
 	}
-	room := c.Lobby.RoomOf(id)
-	if room == nil {
-		return httpError(http.StatusNotFound, "game not found")
-	}
 	if !admin && room.Game.CurrentState() != game.StateEnded {
 		return httpError(http.StatusForbidden, "replay is available once the game has ended")
 	}
-	path := room.ReplayPath()
+	return serveReplay(c, w, r, id, p, admin, viewerID, room.ReplayPath())
+}
+
+// serveReplay answers a replay request that has been allowed: the file at
+// path, verbatim for an admin and filtered for viewerID for anyone else. A
+// HEAD gets the same status and no body, without reading the file through:
+// the client asks one first, so it can say why a download won't come.
+func serveReplay(c Config, w http.ResponseWriter, r *http.Request, id uuid.UUID, p auth.Principal, admin bool, viewerID, path string) error {
 	if path == "" {
 		return httpError(http.StatusServiceUnavailable, "replay log disabled (no dump dir)")
 	}
@@ -3649,6 +3664,9 @@ func downloadReplay(c Config, w http.ResponseWriter, r *http.Request) error {
 		"Content-Disposition",
 		`attachment; filename="`+id.String()+`.jsonl"`,
 	)
+	if r.Method == http.MethodHead {
+		return nil
+	}
 	if admin {
 		logAdminAction(c.Log, "replay download", p, "game_id", id.String())
 		// Verbatim. ServeContent is a zero-copy sendfile path and

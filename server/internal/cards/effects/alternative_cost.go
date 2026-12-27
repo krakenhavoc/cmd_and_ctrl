@@ -695,6 +695,9 @@ func NumberWord(n int) string {
 // end step, then you may cast it from exile on a later turn.)" —
 // CR 702.185, and the fix for #324.
 //
+// Bound to the hand, as the text says: a commander with warp (Haliya,
+// Guided by Light) can't be warped from the command zone.
+//
 // Unlike flashback, warp is paid from HAND: it is a discount now in
 // exchange for the real card later, which is why it needs no
 // CastableZones declaration. The later cast is an ordinary cast from
@@ -712,6 +715,7 @@ func Warp(cost string) game.AlternativeCost {
 		Key:       "warp",
 		Label:     "Warp " + cost,
 		ManaCost:  cost,
+		FromZone:  game.ZoneHand,
 		WarpExile: true,
 	}
 }

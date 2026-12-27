@@ -32,6 +32,7 @@ func init() {
 			Key: wrenchTapGrant,
 			Activated: []effects.ActivatedAbility{{
 				Label:   "{3}, {T}: Tap target creature.",
+				Purpose: effects.TapsCreature(),
 				Cost:    effects.Plus(effects.ManaCost("{3}"), effects.TapCost()),
 				Targets: effects.TargetCreature("target creature"),
 				Effect:  effects.TapChosenPermanent,

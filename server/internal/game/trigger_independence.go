@@ -316,6 +316,41 @@ const (
 	// written, with an EventUntapCard: an untapped permanent doesn't
 	// untap (CR 701.26b), and an item that taps one first ties on the read.
 	FootprintUntapCounteredYouControl FootprintKind = "untap_countered_you_control"
+	// FootprintUntapNonlandYouControl: every nonland permanent the item's
+	// controller controls untaps (Paradox Engine, #8833). Read and written
+	// as FootprintUntapCounteredYouControl's are; the set is read
+	// (triggerAccess.nonlandUntapReads), so a permanent that could enter
+	// tapped under that player ties.
+	FootprintUntapNonlandYouControl FootprintKind = "untap_nonland_you_control"
+	// FootprintDamageCaster and FootprintCasterLosesLife: N damage to, or
+	// N life lost by, the player who cast the triggering spell ("to that
+	// player", Pyrostatic Pillar, #8833), read from the event's Actor.
+	FootprintDamageCaster    FootprintKind = "damage_caster"
+	FootprintCasterLosesLife FootprintKind = "caster_loses_life"
+	// FootprintPumpTargets: each of the item's targets gets +N/+N until
+	// end of turn, neither number negative (Silverquill Apprentice,
+	// #8833). Recorded as a pump, like FootprintPumpObject.
+	FootprintPumpTargets FootprintKind = "pump_targets"
+	// FootprintReturnSourceToHand and FootprintTapSource: the item's
+	// source goes to its owner's hand (Jackalope Herd), or is tapped
+	// (Ogre Recluse, #8833), as FootprintReturnToHandTargets and
+	// FootprintTapTargets do to a target.
+	FootprintReturnSourceToHand FootprintKind = "return_source_to_hand"
+	FootprintTapSource          FootprintKind = "tap_source"
+	// FootprintUntapTargets: each of the item's targets untaps.
+	FootprintUntapTargets FootprintKind = "untap_targets"
+	// FootprintTapOrUntapTargets: the controller taps or untaps each of the
+	// item's targets, choosing which as it resolves (Merrow Reejerey,
+	// #8838). A choice, so read as a "you may".
+	FootprintTapOrUntapTargets FootprintKind = "tap_or_untap_targets"
+	// FootprintAlterTargets: each of the item's targets gains a keyword, a
+	// restriction or another layer record until end of turn (Rhonas's
+	// Monument's trample, #8833). Written, with no event.
+	FootprintAlterTargets FootprintKind = "alter_targets"
+	// FootprintLoot: the controller draws N cards, then discards a card
+	// of their choice, or the other way round (Gale, Temporal Conduit,
+	// #8833). See addLootLocked.
+	FootprintLoot FootprintKind = "loot"
 	// FootprintManifest: the controller manifests the top N cards of
 	// their library (Primordial Mist, #8741): each enters face down as a
 	// 2/2 creature with no name, subtypes or abilities (CR 701.40a, CR
@@ -708,6 +743,10 @@ const (
 	// FootprintCondCitysBlessing: the item's controller has the city's
 	// blessing, which is never lost once had (CR 702.131c).
 	FootprintCondCitysBlessing FootprintCond = "citys_blessing"
+	// FootprintCondTriggeringSpell: something of the triggering spell's
+	// own, such as "if that spell's mana value is 5 or greater" (#8833),
+	// which no described step changes (CastAmount).
+	FootprintCondTriggeringSpell FootprintCond = "triggering_spell"
 	// FootprintCondNoSpellsCast: the item's controller cast no spells
 	// this turn (Edgar). No step in the vocabulary casts a spell.
 	FootprintCondNoSpellsCast FootprintCond = "no_spells_cast"
@@ -1045,6 +1084,17 @@ type FootprintStep struct {
 	// resolves (Betor, Ancestor's Voice, #8741). N is unused. Another
 	// item that gains that player life changes it (lifeReads).
 	AmountFromLifeGained bool
+	// AmountFromCast scales N by a number read off the triggering spell or
+	// the turn's casts: "you gain 1 life for each spell you've cast this
+	// turn" is a FootprintGainLife of N 1 by CastAmountSpellsYouCast
+	// (Aetherflux Reservoir, #8833). TokenSizeFromCast is that number as
+	// the power and toughness of a FootprintCreateToken step's X/X token
+	// (Shark Typhoon). settleCastAmountLocked reads both.
+	AmountFromCast    CastAmount
+	TokenSizeFromCast CastAmount
+	// PlainKeywords marks a keyword grant that adds none of the keywords
+	// damage reads off its source (PlainDamageKeywords, #8838).
+	PlainKeywords bool
 	// ManaCost is the cost of a FootprintMayPayMana step ("{1}{U}",
 	// #8508).
 	ManaCost string
@@ -1229,6 +1279,12 @@ type triggerAccess struct {
 	// step untaps every permanent with a counter under the item's
 	// controller as it resolves (#8741).
 	counteredUntapReads bool
+	// nonlandUntapReads is the same for a FootprintUntapNonlandYouControl
+	// step (#8833).
+	nonlandUntapReads bool
+	// damageTargets are the cards a FootprintDamageTargetPlayer step
+	// damages (#8838).
+	damageTargets map[uuid.UUID]bool
 	// deathCountReads is set when a step counts the nontoken creatures
 	// that died this turn as it resolves (AmountFromNontokenDeaths,
 	// #8741).
@@ -2263,7 +2319,7 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	}
 	// b untaps its controller's permanents with counters on them (#8741),
 	// and a can add one to them.
-	if b.counteredUntapReads && g.counteredSetMayGrowLocked(a, b.controller) {
+	if b.counteredUntapReads && g.counteredSetMayGrowLocked(a, b.controller) || b.nonlandUntapReads && entersTappedUnder(a, b.controller) {
 		return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: g.whyCardNameLocked(b.source), event: EventCounterPlaced}
 	}
 	// b counts the creatures that died this turn (#8741), and a takes a
@@ -2348,7 +2404,7 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 			continue
 		}
 		if b.writes[id] || b.reads[id] {
-			if pumpsCommuteOn(a, b, id) || countersAndGrantsCommuteOn(a, b, id) || (untapsOnly(a) && untapsOnly(b)) {
+			if pumpsCommuteOn(a, b, id) || countersAndGrantsCommuteOn(a, b, id) || (untapsOnly(a) && untapsOnly(b)) || damageSourceSpared(a, b, id) {
 				continue
 			}
 			return triggerOrderWhy{reason: TriggerOrderReasonObjectTie, card: g.whyCardNameLocked(id), both: b.writes[id]}
@@ -2407,7 +2463,7 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 // that is not negative): a layer-7c record that emits no event. Doubling
 // a power is not one: it reads the power it doubles.
 var pumpOnlySteps = map[FootprintKind]bool{
-	FootprintPumpSource: true, FootprintPumpObject: true, FootprintPumpOtherAttackers: true,
+	FootprintPumpSource: true, FootprintPumpObject: true, FootprintPumpOtherAttackers: true, FootprintPumpTargets: true,
 }
 
 // pumpOnlyAccess reports an item whose every step is a pumpOnlySteps step.
@@ -2737,6 +2793,8 @@ func (g *Game) addConditionReadLocked(a *triggerAccess, t *StackItem, s Footprin
 			g.PermanentDealtDamageThisTurnByKindForEffect(t.Trigger.Event.Target, you, true, "Giant", "Wizard")
 	case FootprintCondMonarch:
 		a.monarchRead = true
+	case FootprintCondTriggeringSpell:
+		// Nothing a footprinted step does changes a spell that was cast.
 	case FootprintCondInitiative:
 		// Nothing a footprinted step does moves the initiative.
 	case FootprintCondNotStartingPlayer:
@@ -3118,7 +3176,7 @@ func (g *Game) triggerAccessLocked(t *StackItem) (triggerAccess, bool) {
 		}
 	}
 	g.markRulesLocked(&a)
-	a.steps = append(footprint[:len(footprint):len(footprint)], a.folded...)
+	a.steps = append(g.settledCastStepsLocked(t, footprint), a.folded...)
 	if a.readAs != nil && len(footprint) == 1 {
 		a.steps = a.readAs
 	}
@@ -3248,7 +3306,8 @@ func footprintReveals(steps []FootprintStep) bool {
 			FootprintCounterOnEachSubtype, FootprintCounterOnEachCreature, FootprintExileTargets, FootprintCounterOnTargets, FootprintEnergy, FootprintPlayerCounter, FootprintCreateToken,
 			FootprintInvestigate, FootprintMonarch, FootprintHeadChef, FootprintPumpSource, FootprintPumpObject,
 			FootprintScheduleForEventCard, FootprintKeywordOnSubject, FootprintUntapSource, FootprintRestrictSource, FootprintTapTargets, FootprintCondition,
-			FootprintUntapLandsYouControl, FootprintUntapCounteredYouControl, FootprintDamageTargetPlayer, FootprintExileDeadCardWithSource, FootprintExileDiscardedCard, FootprintExileEventAttacker,
+			FootprintUntapLandsYouControl, FootprintUntapCounteredYouControl, FootprintUntapNonlandYouControl, FootprintDamageTargetPlayer, FootprintDamageCaster, FootprintCasterLosesLife,
+			FootprintPumpTargets, FootprintUntapTargets, FootprintTapOrUntapTargets, FootprintAlterTargets, FootprintReturnSourceToHand, FootprintTapSource, FootprintExileDeadCardWithSource, FootprintExileDiscardedCard, FootprintExileEventAttacker,
 			FootprintWardTax, FootprintAddMana, FootprintEventAttackerDamagesController, FootprintProliferate,
 			FootprintPumpOtherAttackers, FootprintSubjectDamagesTarget,
 			FootprintSwitchTargetsPT, FootprintBasePTTargets, FootprintExileDeadCard,
@@ -3308,7 +3367,8 @@ func footprintDecides(steps []FootprintStep) bool {
 			FootprintCreateToken, FootprintInvestigate, FootprintMonarch, FootprintHeadChef,
 			FootprintPumpSource, FootprintPumpObject, FootprintScheduleForEventCard, FootprintKeywordOnSubject,
 			FootprintManifest, FootprintImpulseExile, FootprintUntapSource, FootprintRestrictSource, FootprintTapTargets, FootprintCondition,
-			FootprintUntapLandsYouControl, FootprintUntapCounteredYouControl, FootprintDamageTargetPlayer, FootprintExileDeadCardWithSource, FootprintExileDiscardedCard, FootprintDamagedPlayerMills,
+			FootprintUntapLandsYouControl, FootprintUntapCounteredYouControl, FootprintUntapNonlandYouControl, FootprintDamageTargetPlayer, FootprintDamageCaster, FootprintCasterLosesLife,
+			FootprintPumpTargets, FootprintUntapTargets, FootprintTapOrUntapTargets, FootprintAlterTargets, FootprintReturnSourceToHand, FootprintTapSource, FootprintExileDeadCardWithSource, FootprintExileDiscardedCard, FootprintDamagedPlayerMills,
 			FootprintExileEventAttacker, FootprintEventAttackerDamagesController, FootprintExileBottomEachOpponent,
 			FootprintPumpOtherAttackers, FootprintSubjectDamagesTarget,
 			FootprintSwitchTargetsPT, FootprintBasePTTargets, FootprintExileDeadCard,
@@ -3374,7 +3434,7 @@ func untapsOnly(a *triggerAccess) bool {
 		return false
 	}
 	for _, s := range a.steps {
-		if s.Kind != FootprintUntapLandsYouControl && s.Kind != FootprintUntapCounteredYouControl {
+		if s.Kind != FootprintUntapLandsYouControl && s.Kind != FootprintUntapCounteredYouControl && s.Kind != FootprintUntapNonlandYouControl {
 			return false
 		}
 	}
@@ -3426,6 +3486,12 @@ func (g *Game) counteredSetMayGrowLocked(a *triggerAccess, p uuid.UUID) bool {
 			return true
 		}
 	}
+	return entersTappedUnder(a, p)
+}
+
+// entersTappedUnder reports whether a can put a permanent onto the
+// battlefield under p that might be tapped.
+func entersTappedUnder(a *triggerAccess, p uuid.UUID) bool {
 	if a.emits[EventETB] && len(a.entries) == 0 {
 		return true
 	}
@@ -3615,6 +3681,14 @@ func builtItemIsPlain(t *StackItem, row TriggeredAbility) bool {
 // addFootprintStepLocked adds one step's reads, writes and events.
 func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s FootprintStep, targets []uuid.UUID) bool {
 	you := t.Controller
+	if s.TokenSizeFromCast != "" || (s.AmountFromCast != "" && s.AmountFromCast != CastAmountSpellsYouCast) {
+		// The amount is the triggering spell's or its caster's.
+		a.ownReads = true
+	}
+	s, nothing, ok := g.settleCastAmountLocked(t, s)
+	if !ok || nothing {
+		return ok
+	}
 	switch s.Kind {
 	case FootprintGainLife:
 		if s.AmountFromSubject {
@@ -3713,17 +3787,22 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.life[defender.ID] |= lifeDown
 		a.lifeLoss[defender.ID] += s.N
 		a.emit(EventDealDamage, EventChangeLife)
-	case FootprintDamageDrawer, FootprintDrawerLosesLife:
-		// The player who drew, from the triggering event. No draw event,
-		// or a player who has left the game: refused.
-		if t.Trigger == nil || t.Trigger.Event.Kind != EventDrawCard {
+	case FootprintDamageDrawer, FootprintDrawerLosesLife, FootprintDamageCaster, FootprintCasterLosesLife:
+		// The player who drew, or who cast the spell (#8833), from the
+		// triggering event. Another event, or a player who has left the
+		// game: refused.
+		want := EventDrawCard
+		if s.Kind == FootprintDamageCaster || s.Kind == FootprintCasterLosesLife {
+			want = EventCast
+		}
+		if s.N <= 0 || t.Trigger == nil || t.Trigger.Event.Kind != want {
 			return false
 		}
 		drawer := g.playerByIDLocked(t.Trigger.Event.Actor)
 		if drawer == nil || drawer.Eliminated {
 			return false
 		}
-		if s.Kind == FootprintDamageDrawer {
+		if s.Kind == FootprintDamageDrawer || s.Kind == FootprintDamageCaster {
 			if !g.footprintDamageSourceLocked(a, t.SourceCardID) {
 				return false
 			}
@@ -3893,6 +3972,22 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.traitReads = true
 		a.landSetReads = true
 		a.emit(EventUntapCard)
+	case FootprintUntapNonlandYouControl:
+		// Paradox Engine's set (#8833): what could join it tapped is
+		// entersTappedUnder's.
+		for i := range g.Battlefield.Cards {
+			c := &g.Battlefield.Cards[i]
+			if c.Controller != you || c.IsLand() {
+				continue
+			}
+			a.reads[c.InstanceID] = true
+			if c.Tapped {
+				a.writes[c.InstanceID] = true
+				a.emit(EventUntapCard)
+			}
+		}
+		a.traitReads = true
+		a.nonlandUntapReads = true
 	case FootprintUntapCounteredYouControl:
 		for i := range g.Battlefield.Cards {
 			c := &g.Battlefield.Cards[i]
@@ -3934,29 +4029,16 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.graveyardFeed = true
 		a.emit(EventDiscardCard, EventZoneMove)
 	case FootprintDamageTargetPlayer:
-		// The first target, which must be a player (TargetAny's choice).
-		// A card target is damage to a permanent: refused.
-		if s.N <= 0 || len(targets) > 0 {
-			return false
-		}
-		var target uuid.UUID
-		for _, ref := range t.Targets {
-			if ref.Kind == TargetPlayer {
-				target = ref.ID
-				break
-			}
-		}
-		victim := g.playerByIDLocked(target)
-		if target == uuid.Nil || victim == nil || victim.Eliminated {
-			return false
-		}
-		if !g.footprintDamageSourceLocked(a, t.SourceCardID) {
-			return false
-		}
-		a.playerReads[target] = true
-		a.life[target] |= lifeDown
-		a.lifeLoss[target] += s.N
-		a.emit(EventDealDamage, EventChangeLife)
+		return g.addTargetDamageLocked(a, t, s.N, targets)
+	case FootprintPumpTargets, FootprintUntapTargets, FootprintTapOrUntapTargets, FootprintAlterTargets:
+		return g.addTargetsLocked(a, s, targets)
+	case FootprintReturnSourceToHand, FootprintTapSource:
+		s.Kind = map[FootprintKind]FootprintKind{
+			FootprintReturnSourceToHand: FootprintReturnToHandTargets, FootprintTapSource: FootprintTapTargets}[s.Kind]
+		a.reads[t.SourceCardID] = true
+		return g.addFootprintStepLocked(a, t, s, []uuid.UUID{t.SourceCardID})
+	case FootprintLoot:
+		return g.addLootLocked(a, t, s)
 	case FootprintExileDiscardedCard:
 		// The discarded card, from the triggering discard. No discard,
 		// or one that names no card: refused. It is exiled only from a
@@ -4045,6 +4127,13 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		}
 		a.emit(EventSacrifice, EventZoneMove, EventLTB, EventUnattach)
 	case FootprintPutLandFromHand:
+		// "If you don't, draw N cards" (Hakbal, #8838): one of the two
+		// happens, and both are declared.
+		if s.N > 0 {
+			a.cards[you] = true
+			a.draws[you] += s.N
+			a.emit(EventDrawCard)
+		}
 		return g.addPutLandFromHandLocked(a, t)
 	case FootprintReturnLandYouControl:
 		return g.addReturnLandYouControlLocked(a, you)
@@ -4490,7 +4579,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.countersOn[t.SourceCardID] = true
 		a.emit(EventCounterPlaced)
 	case FootprintRemoveCounterFromSource:
-		if s.N <= 0 || !inertCounterKind(s.Counter) {
+		if s.N <= 0 || (!inertCounterKind(s.Counter) && s.Counter != CounterMinusOne) {
 			return false
 		}
 		a.reads[t.SourceCardID] = true
@@ -6968,7 +7057,7 @@ func battlefieldRow(r *TriggeredAbility) bool {
 // same thing resolved against the maker's item: one about its controller
 // alone.
 func foldableTokenEntryStep(s FootprintStep) bool {
-	if s.AmountFromItem || s.AmountFromSubject || len(s.Options) > 0 {
+	if s.AmountFromItem || s.AmountFromSubject || s.AmountFromCast != "" || s.TokenSizeFromCast != "" || len(s.Options) > 0 {
 		return false
 	}
 	switch s.Kind {

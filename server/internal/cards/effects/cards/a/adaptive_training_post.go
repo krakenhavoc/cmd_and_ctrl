@@ -38,12 +38,7 @@ func init() {
 					return fewerThanThree(g, source)
 				}),
 				"Adaptive Training Post — put a charge counter on it",
-				func(g *game.Game, item *game.StackItem) error {
-					if c, ok := g.LookupCardForEffect(item.SourceCardID); !ok || !fewerThanThree(g, &c) {
-						return nil
-					}
-					return effects.PutChargeCounterOnThis(g, item)
-				}),
+				effects.Do(effects.If{Cond: effects.CondFewerCountersOnThis{Kind: "charge", N: 3}, Then: []effects.Applier{effects.CounterOnThis{Kind: "charge", N: 1}}})),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label: "Remove three charge counters from this artifact: When you next cast an instant or sorcery spell this turn, copy it and you may choose new targets for the copy.",

@@ -3467,6 +3467,10 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
 - **Draws, lands, tutors and tokens** are declared for the curated decks'
   cards (`TestCuratedDeckPurposes` in `internal/decks`). An amount that
   is X or counted at resolution is not declared.
+- **"When you cast this spell, each player sacrifices X creatures"** is
+  `effects.TriggerCastEdictX(n, WhenYouCastThisSpell(…))`: n is the +1/+1
+  counters the source enters with for each creature so sacrificed
+  (Gluttonous Hellkite 2, #8951), 0 for none. A bot then prices the X.
 - **`DeathPayoff`** goes on the triggered row that pays out when a
   creature its controller controls dies (Blood Artist, Grave Pact).
 - **`TriggeredAbility.DamagedPayoff`** (not a purpose field) marks a
@@ -3810,13 +3814,21 @@ amendment Q2 (a)), and is not required to. Undeclared, its move carries
 Declared, smart autopass matches it by its kind, like any other row: Mother
 of Runes (`protect`) stops you when an opponent's item targets a creature
 of yours, and not at an empty end step. Declare a protective, pump or
-prevent row when you add or touch it; nothing else needs one. Declare the
+prevent row when you add or touch it; besides those, only a row that does
+nothing but tap a target creature needs a declaration (below). Declare the
 union of what it gives its target, and never `value`, which no reader
 acts on there (the guard refuses it):
 
 ```go
 Purpose: game.Purpose{Answers: game.AnswerProtect, Targets: game.ForTargets(BenefitUntilEOT(0, 0, 0, "protection"))}, // Mother of Runes
 ```
+
+**A row that only taps a creature** ("{T}: Tap target creature.") declares
+`Purpose: effects.TapsCreature()` (#8258). It stops you only before attacks
+on an opponent's turn and before blocks on yours, while the target could
+still be declared. Don't use it on a row that does more (a stun counter,
+"doesn't untap", tap or untap) or that can tap another kind of permanent.
+`TestTapCreatureRowsDeclareTapsCreature` checks both ways.
 
 **The vocabulary.** Use the smallest set that is true. The tier is fixed
 in code, not declared.
@@ -9507,6 +9519,25 @@ source while it is still the object that triggered; Thermo-Alchemist,
 `UntapLandsYouControl` and `UntapCounteredPermanentsYouControl` ("untap
 all lands you control", "untap each permanent you control with a counter
 on it"; Wilderness Reclamation, Xolatoyac, #8741),
+`UntapNonlandPermanentsYouControl` (Paradox Engine), and on a chosen
+target `UntapChosenTarget`, `TapChosenTarget`, `TapOrUntapChosenTarget`
+(Merrow Reejerey), `ReturnChosenTargetToHand` (Tidespout Tyrant,
+#8833) and `TheTargetGetsUntilEOT` ("target creature gets
++N/+M and gains <keyword> until end of turn"; Silverquill Apprentice),
+`DamageChosenTargets` ("N damage to any target", a creature or a
+planeswalker included; Skysovereign, #8838),
+`ByCast` (a step whose number is read off the spell that was cast or
+the turn's casts: "gain 1 life for each spell you've cast this turn",
+"a +1/+1 counter for each of that spell's colors", an X/X token; its
+`Amount` is a `game.CastAmount`; Aetherflux Reservoir, #8833), with
+`TriggeringSpellMVAtLeast` as the condition for "if that spell's mana
+value is N or greater",
+`DamageTheCaster` and `TheCasterLosesLife` ("that player", who cast the
+spell; Pyrostatic Pillar, Soot Imp, #8833),
+`SacrificeThisPermanent`, `ReturnThisToHand` and `TapThis` (the row's own
+source: Illusory Demon, Jackalope Herd, Ogre Recluse, #8833),
+`Loot` ("draw N cards, then discard a card"; Gale, Temporal Conduit),
+`MayPutALandFromHandOrDraw` (Hakbal, #8838),
 `ReturnChosenGraveyardCardsToHand` (Spawnbed Protector, #8741) and
 `Manifest` for the item's own controller (Primordial Mist, #8741),
 `MillEachOpponent` ("each opponent mills N cards", each in turn through
@@ -12245,6 +12276,11 @@ be flashed back for its printed `{R}`); a zone with no bound offer
 charges the printed cost, which is Gravecrawler. `Register` panics on
 an offer whose `FromZone` is not in `CastableZones`, because such an
 offer is unclaimable.
+
+A commander is cast from the command zone for any alternative cost it
+prints, so an offer bound to the hand only to tell it from a graveyard
+twin (Brokkos, Sabin) sets `OrCommandZone`. One whose text says "from
+your hand" (warp, miracle) doesn't (#8982).
 
 Use the keyword constructor, never a hand-rolled `game.AlternativeCost`,
 for the same reason overload and evoke have one: `Flashback` bundles

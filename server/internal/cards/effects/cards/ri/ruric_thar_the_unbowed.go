@@ -35,7 +35,7 @@ func init() {
 				}
 				spell, ok := g.LookupCardForEffect(ev.CardID)
 				return ok && !spell.IsCreature()
-			}, "Ruric Thar — 6 damage to that player", effects.ScgB1DamageThatPlayer(6)),
+			}, "Ruric Thar — 6 damage to that player", effects.Do(effects.DamageTheCaster{N: 6})),
 		},
 	})
 }

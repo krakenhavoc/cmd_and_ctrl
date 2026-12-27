@@ -21,7 +21,7 @@ func init() {
 		Name:         "Spellshock",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventCast, effects.AnyPlayer, "Spellshock — 2 damage to that player", effects.ScgB1DamageThatPlayer(2)),
+			effects.On(game.EventCast, effects.AnyPlayer, "Spellshock — 2 damage to that player", effects.Do(effects.DamageTheCaster{N: 2})),
 		},
 	})
 }

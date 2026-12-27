@@ -33,6 +33,7 @@ func printedOldD087GoldmeadowHarrierToken() TokenTemplate {
 		Text: "{W}, {T}: Tap target creature.",
 		Activated: ActivatedShapes([]ActivatedAbility{{
 			Label:   "{W}, {T}: Tap target creature.",
+			Purpose: TapsCreature(),
 			Cost:    Plus(ManaCost("{W}"), TapCost()),
 			Targets: TargetCreature("target creature"),
 			Effect:  TapChosenPermanent,

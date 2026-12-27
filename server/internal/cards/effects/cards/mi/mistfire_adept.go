@@ -20,13 +20,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
 				effects.On(game.EventCast, effects.B10NoncreatureSpellCastByYou, label,
-					func(g *game.Game, item *game.StackItem) error {
-						ctx := effects.NewContext(g, item)
-						if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard || !ctx.IsTargetLegal(item.Targets[0]) {
-							return nil
-						}
-						return effects.GrantKeywordUntilEOT{Target: item.Targets[0].ID, Keywords: []string{"flying"}, Label: label}.Apply(ctx)
-					}),
+					effects.Do(effects.TheTargetGetsUntilEOT{Keywords: []string{"flying"}, Label: label})),
 				effects.TargetCreature("target creature")),
 		},
 	})

@@ -9329,6 +9329,58 @@ Arena and Isle of Vesuva are not covered here.
 **Back-out.** Dropping `CreaturesYouControlGainUntilEOT`'s `Footprint` and the `arrivingKeywordStatics` branch brings the
 prompts back.
 
+## Amendment 2026-12-27 (hundred and first) — what a cast trigger does, read off its spell (#8833, #8838) · Accepted · S75
+
+A sweep of every "whenever you cast a spell" row (#8833) found that most were still closures, so any two of them asked
+for an order, however plain. This amendment adds the steps they needed and converts the rows whose effect the steps
+describe exactly. The rest keep asking.
+
+1. **Amounts off the spell.** `ByCast{Amount, Make}` reads one number as the trigger resolves: the spell's mana value,
+   its number of colors, or how many spells (or noncreature spells) you or its caster have cast this turn. No described
+   step casts a spell or changes one on the stack, and a spell that has left is read as it last existed there
+   (CR 608.2h), so the number is the same in every order. The step is described with that number, and not at all when
+   it is 0. `TriggeringSpellMVAtLeast{N}` is the same reading as a condition.
+2. **The caster.** `DamageTheCaster`, `TheCasterLosesLife` and `TheCasterDraws` act on the player who cast the spell.
+3. **Chosen targets.** Pump, keyword, restriction, tap, untap, "tap or untap", lose all abilities, type counters, damage
+   and return to hand, each read against the targets the item has already chosen. Damage describes a death only when it
+   can kill. A row must declare its target clause.
+4. **The source.** Sacrifice, return to hand and tap of the item's own source, and removing a -1/-1 counter from it.
+   Fixed damage from a source is not affected by a pump, a +1/+1 counter or a keyword damage doesn't read on that
+   source, so those pairs no longer ask. Lifelink, deathtouch, infect, wither and toxic still do.
+5. **Loot, and untapping your nonland permanents** (Paradox Engine).
+6. **#8838.** Deeproot Waters' token, Hakbal's explore and its "put a land from your hand or draw", and the rows beside
+   them (Skysovereign, Merrow Reejerey, Warkite Marauder, Xolatoyac's attack row, Omo) use these steps. Hakbal beside
+   Svyelun and Deeproot Waters beside Defiler of Vigor still ask, because there the order matters.
+
+### What changed in play
+
+- A spell countered in response keeps the X it was cast with for Manaplasm, Geometric Nexus, Endrek Sahr, Shark
+  Typhoon, Metallurgic Summonings, Prismari Apprentice, and Dancing from Dark to Dawn (CR 608.2h). They read it as 0.
+- "For each of that spell's colors" (Ramos, Ancient Cornucopia) reads the color the spell has now, not its printed one.
+- "Tap it, and it doesn't untap" names the player who tapped it, so Icewrought Sentry and Solitary Sanctuary see it.
+- Jalira's Showroom waits for its draw to finish before the discard, and its prompt names the card.
+
+### What still asks, on purpose
+
+Rows that copy, counter or change a spell, cast one for free, dig through or search a library, or make a choice as they
+resolve; rows whose step would be refused anyway (a lifelink source, a type-changing static); and rows that each need a
+step of their own. #8833 lists them. Team pumps wait for #8757 and #8852, and self keyword grants for
+`FootprintKeywordOnSource`.
+
+**Measured.** A probe put each of 1,672 cards with a cast trigger beside Young Pyromancer (a sorcery is cast) and beside
+Beast Whisperer (a creature is cast), and played both orders. Over 3,344 boards the prompts fell from 458 to 360. No
+board asks that didn't before, no skipped prompt had orders that ended differently, and the four whose orders do
+differ still ask.
+
+No snapshot, wire or closure-field change; on-disk answer keys keep their names.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_cast_8833*_test.go`: each converted row beside a quiet trigger gives no prompt,
+  pairs whose order matters still ask, and what each row does is checked.
+- `game/cast_amount_footprint_test.go`: the amounts, and when a changed source spares fixed damage.
+- `effects/tests/ex/footprint_conformance_test.go`: a case for each step.
+
 ## Amendment 2026-12-27 (hundred and fourth) — five "whenever you gain life" rows declare what they do (#8817) · Accepted · S75
 
 Blech, Loafing Pest, Spider-Man, Peter Parker, Heroic Feast, The Destined White Mage and Prize Pig were closures, so a

@@ -31,8 +31,9 @@ import (
 //     not shuffled.
 //   - The search is an ordinary search of their own library for a card
 //     with a stated quality, a name, so they may fail to find it even
-//     when it is there (CR 701.23b): the search prompt is Optional and
-//     taking nothing still shuffles. The card found is revealed to the
+//     when it is there (CR 701.23b): taking nothing still shuffles. The
+//     search is not Optional, which would ask "do you search?" a second
+//     time after the MayChoice's yes. The card found is revealed to the
 //     table (CR 701.23e: the instruction says to) and goes to the hand.
 //
 // The row declares its Effect (ADR 0041 P9), so a trigger waiting on
@@ -94,7 +95,6 @@ var partnerWithAnswer = MayYes("confirm/partner-with-search", func(ctx *Context,
 		Limit:     1,
 		Reveal:    true,
 		Shuffle:   true,
-		Optional:  true,
 		Reason:    "Partner with — choose a card named " + partner + " to reveal and put into your hand",
 	}.Apply(ctx)
 })

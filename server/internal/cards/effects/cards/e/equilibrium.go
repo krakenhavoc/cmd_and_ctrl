@@ -23,25 +23,14 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WheneverYouCast(effects.Creature(), "Equilibrium — you may pay {1}; if you do, return target creature to its owner's hand",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.MayPay{
-						Chooser:  item.Controller,
-						Cost:     "{1}",
-						Question: "Equilibrium — pay {1} to return the target creature to its owner's hand?",
-						Then:     equilibriumPaid,
-					}.Apply(effects.NewContext(g, item))
-				}),
+				effects.Do(effects.MayPay{
+					Cost:     "{1}",
+					Question: "Equilibrium — pay {1} to return the target creature to its owner's hand?",
+					Then:     equilibriumPaid,
+				})),
 				effects.TargetCreature("target creature")),
 		},
 	})
 }
 
-var equilibriumPaid = effects.PayUnlessBranches("pay-unless/equilibrium-bounce",
-	func(ctx *effects.Context, _ game.PayUnlessAnswer) error {
-		for _, t := range ctx.LegalTargets() {
-			if t.Kind == game.TargetCard {
-				return effects.BounceToHand{Target: t.ID}.Apply(ctx)
-			}
-		}
-		return nil
-	}, nil)
+var equilibriumPaid = effects.MayPayStep("pay-unless/equilibrium-bounce", effects.ReturnChosenTargetToHand{})

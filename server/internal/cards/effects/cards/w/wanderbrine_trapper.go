@@ -24,7 +24,8 @@ func init() {
 		Name:         "Wanderbrine Trapper",
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
-			Label: "{1}, {T}, Tap another untapped creature you control: Tap target creature an opponent controls.",
+			Label:   "{1}, {T}, Tap another untapped creature you control: Tap target creature an opponent controls.",
+			Purpose: effects.TapsCreature(),
 			Cost: effects.Plus(effects.ManaCost("{1}"), effects.TapCost(),
 				effects.TapAnotherUntapped("another untapped creature you control", effects.Creature())),
 			Targets: effects.TargetCreature("target creature an opponent controls", effects.OpponentControls()),

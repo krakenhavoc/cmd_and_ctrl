@@ -24,6 +24,7 @@ func init() {
 		PrintedKeywords: []string{game.KeywordDevoid},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{C}, {T}: Tap target creature.",
+			Purpose: effects.TapsCreature(),
 			Cost:    effects.Plus(effects.ManaCost("{C}"), effects.TapCost()),
 			Targets: effects.TargetCreature("target creature"),
 			Effect:  effects.TapChosenPermanent,

@@ -21,7 +21,7 @@ import (
 //
 // No simplification.
 func init() {
-	tap := effects.WheneverYouCast(effects.OfColor("U"), "Iceman and Firestar — tap up to one target creature", effects.Msc13TapTheLegalTargets)
+	tap := effects.WheneverYouCast(effects.OfColor("U"), "Iceman and Firestar — tap up to one target creature", effects.Do(effects.TapChosenTarget{}))
 	tap.Targets = effects.UpToOneTargetCreature("up to one target creature")
 	const lootLabel = "Iceman and Firestar — you may discard a card; if you do, draw a card"
 	loot := effects.WheneverYouCast(effects.OfColor("R"), lootLabel, func(g *game.Game, item *game.StackItem) error {

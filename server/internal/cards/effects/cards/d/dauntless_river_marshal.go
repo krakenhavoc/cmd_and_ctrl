@@ -31,6 +31,7 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{3}{U}: Tap target creature.",
+			Purpose: effects.TapsCreature(),
 			Cost:    effects.ManaCost("{3}{U}"),
 			Targets: effects.TargetCreature("target creature"),
 			Effect:  effects.TapChosenPermanent,

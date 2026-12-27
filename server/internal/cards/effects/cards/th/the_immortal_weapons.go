@@ -36,17 +36,9 @@ func init() {
 			),
 			effects.TriggerWithPurpose(effects.Targeting(
 				effects.WheneverYouCast(effects.Noncreature(), "The Immortal Weapons — target creature gets +2/+0 and gains menace until end of turn",
-					func(g *game.Game, item *game.StackItem) error {
-						ctx := effects.NewContext(g, item)
-						id, ok := effects.B16FirstLegalTargetCard(ctx)
-						if !ok {
-							return nil
-						}
-						if err := (effects.BoostUntilEOT{Target: id, Power: 2, Label: "The Immortal Weapons — +2/+0"}).Apply(ctx); err != nil {
-							return err
-						}
-						return effects.GrantKeywordUntilEOT{Target: id, Keywords: []string{"menace"}, Label: "The Immortal Weapons — menace"}.Apply(ctx)
-					}),
+					effects.Do(
+						effects.TheTargetGetsUntilEOT{Power: 2, Label: "The Immortal Weapons — +2/+0"},
+						effects.TheTargetGetsUntilEOT{Keywords: []string{"menace"}, Label: "The Immortal Weapons — menace"})),
 				effects.TargetCreature("target creature")),
 				effects.ForTargets(effects.BenefitUntilEOT(0, 2, 0, "menace"))),
 		},

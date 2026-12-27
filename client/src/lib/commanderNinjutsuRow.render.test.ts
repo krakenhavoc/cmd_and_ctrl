@@ -12,10 +12,15 @@
 import { describe, it, expect, afterEach } from "vitest";
 
 import ExileStrip from "./components/board/ExileStrip.svelte";
+import { legalActionsOf } from "./legalActions";
+import { closeAbilityPopover } from "./abilityPopover";
 import type { CardView, GameView } from "./protocol";
 import { render, click, cleanup, flushSync } from "./test/render.svelte";
 
-afterEach(cleanup);
+afterEach(() => {
+  closeAbilityPopover();
+  cleanup();
+});
 
 const yuriko = (returnCards: string[], withRows = true): CardView =>
   ({
@@ -133,5 +138,91 @@ describe("commander ninjutsu in the strip beside the hand", () => {
   it("offers nothing without an ability handler", () => {
     const strip = mountStrip(yuriko(["rat"]), false);
     expect(ninjutsuRow(openPopover(strip.container))).toBeUndefined();
+  });
+});
+
+// The commander can't be cast in the declare blockers step, but the
+// ability the server lists for it is live: the card is lit and not dimmed,
+// and a plain click opens the popover, as a hand card's does (#3280).
+describe("a commander with a live command-zone ability", () => {
+  const pass = { type: "pass_priority", player: "me", kind: "pass", label: "pass" };
+  const cast = {
+    type: "cast_spell",
+    player: "me",
+    kind: "cast",
+    label: "Cast",
+    source: "yuriko",
+    params: { instance_id: "yuriko", from_zone: "command" },
+  };
+  function mount(opts: { live: boolean; castable?: boolean }) {
+    const view = {
+      ...snap(yuriko(["rat"])),
+      legal_moves: opts.castable ? [pass, cast] : [pass],
+      legal_actions: {
+        pass: true,
+        sources: {
+          ...(opts.live || opts.castable
+            ? {
+                yuriko: {
+                  kinds: [...(opts.live ? ["activate"] : []), ...(opts.castable ? ["cast"] : [])],
+                  zones: ["command"],
+                  moves: 1,
+                  ...(opts.live ? { abilities: ["own:0"] } : {}),
+                },
+              }
+            : {}),
+        },
+      },
+    } as unknown as GameView;
+    view.seats[0].command.cards![0].zone_abilities![0].ref = "own:0";
+    const fired: Array<[string, number]> = [];
+    const casts: string[] = [];
+    const legal = legalActionsOf(view);
+    const { container } = render(
+      ExileStrip as never,
+      {
+        view,
+        viewerID: "me",
+        legal,
+        legalGate: legal,
+        onCastCard: (c: CardView) => casts.push(c.instance_id),
+        onActivateAbility: (c: CardView, index: number) => fired.push([c.instance_id, index]),
+      } as never,
+    );
+    const card = container.querySelector<HTMLElement>(".card[aria-label^='Yuriko']")!;
+    return { container, card, slot: card.closest<HTMLElement>(".strip-slot")!, fired, casts };
+  }
+
+  it("is lit, and a click opens the popover that activates it", () => {
+    const m = mount({ live: true });
+    expect(m.slot.classList.contains("blocked")).toBe(false);
+    expect(m.slot.title).toContain("Click for its other abilities.");
+    expect(m.card.querySelector(".ready-pips")).not.toBeNull();
+    click(m.card);
+    flushSync();
+    const row = ninjutsuRow(m.container.ownerDocument.querySelectorAll('[role="menuitem"]'));
+    expect(row).toBeDefined();
+    click(row!);
+    flushSync();
+    expect(m.fired).toEqual([["yuriko", 0]]);
+    expect(m.casts).toEqual([]);
+  });
+
+  it("stays dimmed and inert while the server lists no move for it", () => {
+    const m = mount({ live: false });
+    expect(m.slot.classList.contains("blocked")).toBe(true);
+    expect(m.slot.title).not.toContain("Click for");
+    expect(m.card.querySelector(".ready-pips")).toBeNull();
+    click(m.card);
+    flushSync();
+    expect(m.container.ownerDocument.querySelector('[role="menuitem"]')).toBeNull();
+  });
+
+  it("keeps the click as the cast while it can be cast", () => {
+    const m = mount({ live: true, castable: true });
+    expect(m.card.querySelector(".ready-pips")).not.toBeNull();
+    click(m.card);
+    flushSync();
+    expect(m.casts).toEqual(["yuriko"]);
   });
 });

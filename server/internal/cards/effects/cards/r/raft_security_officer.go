@@ -25,8 +25,9 @@ func init() {
 		Name:         "Raft Security Officer",
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
-			Label: "{2}, {T}: Tap target creature. This ability costs {1} less to activate if it targets a creature with power 3 or less.",
-			Cost:  effects.Plus(effects.ManaCost("{2}"), effects.TapCost()),
+			Label:   "{2}, {T}: Tap target creature. This ability costs {1} less to activate if it targets a creature with power 3 or less.",
+			Purpose: effects.TapsCreature(),
+			Cost:    effects.Plus(effects.ManaCost("{2}"), effects.TapCost()),
 			CostModifiers: []game.CostModifier{
 				effects.CostsLessIfItTargets(1, "This ability costs {1} less to activate if it targets a creature with power 3 or less.", effects.And(effects.Creature(), effects.PowerLE(3))),
 			},

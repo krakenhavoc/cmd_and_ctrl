@@ -58,6 +58,8 @@ import (
 //   - BlockersFromCombat without AnswerMakesBlocker (#8052);
 //   - DamagesUntargetedPlayer anywhere but the card, a spell's mode, or an
 //     activated or triggered row (#7313);
+//   - TapsCreature anywhere but an activated row, or beside Answers other
+//     than AnswerRestrict (#8258);
 //   - EdictPlayer off a triggered row, or without AnswerRemove (#7595);
 //   - NeedsExiledCard off an activated row (#7459), or ExiledCardForToken
 //     without it (#6665);
@@ -120,6 +122,8 @@ import (
 //     condition or kind that is not declared (#6655);
 //   - PlayerSacrifices off an upkeep trigger, and SacrificedWithout off a
 //     triggered row (#7617);
+//   - EachPlayerSacrificesX off a triggered row or without AnswerRemove,
+//     and CountersPerSacrificed without it (#8951);
 //   - CommanderGrant off the card, giving nothing, or with a Does that
 //     does not say when it fires (#8402, ADR 0251);
 //   - NeedsLandTypes off the card, or naming a word that is no land type
@@ -634,6 +638,12 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	default:
 		fail("names an EdictPlayer this build does not know (#7595)")
 	}
+	if p.EachPlayerSacrificesX != "" && (p.EachPlayerSacrificesX != game.SacrificesCreature || slot != PurposeOnTriggered || !p.Answers.Has(game.AnswerRemove)) {
+		fail("sets EachPlayerSacrificesX off a triggered row, without AnswerRemove, or to an unknown kind of permanent — it is what a cast trigger takes for the spell's X (#8951)")
+	}
+	if p.CountersPerSacrificed < 0 || p.CountersPerSacrificed > 0 && p.EachPlayerSacrificesX == "" {
+		fail("sets CountersPerSacrificed below zero or without EachPlayerSacrificesX — it is what each permanent so sacrificed adds to the source (#8951)")
+	}
 	if p.PreventsCombatDamageOnly && !p.Answers.Has(game.AnswerPrevent) {
 		fail("sets PreventsCombatDamageOnly without AnswerPrevent — it narrows the prevent answer it sits beside (#7251)")
 	}
@@ -646,6 +656,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.DamagesUntargetedPlayer && slot != PurposeOnCard && slot != PurposeOnSpellMode && slot != PurposeOnActivated &&
 		slot != PurposeOnAnyPlayerActivated && slot != PurposeOnTriggered {
 		fail("sets DamagesUntargetedPlayer off the card, a spell's mode, or an activated or triggered row — nothing reads it there (#7313)")
+	}
+	if p.TapsCreature && (!onActivated(slot) || p.Answers&^game.AnswerRestrict != 0) {
+		fail("sets TapsCreature off an activated row or beside Answers other than AnswerRestrict — it says that tapping its target creature is all the row does, which has its own windows (#8258)")
 	}
 	if p.NeedsExiledCard && slot != PurposeOnActivated {
 		fail("sets NeedsExiledCard off an activated row — it says the row does nothing while no card is exiled with its source (#7459)")
@@ -2342,6 +2355,13 @@ func TapsTarget(slot int) game.TargetPurpose {
 	return game.TargetPurpose{Slot: slot, Taps: game.TapEffectTap}
 }
 
+// TapsCreature is the purpose of an activated row whose whole effect is to
+// tap the creature it targets (#8258): "{T}: Tap target creature." Smart
+// auto-pass stops for it only while the tap can keep the target out of a
+// combat (game.Purpose.TapsCreature). A row that stuns, holds its target
+// tapped, or can tap an artifact or a land does not declare it.
+func TapsCreature() game.Purpose { return game.Purpose{TapsCreature: true} }
+
 // TapsOrUntapsTarget is TapsTarget for "you may tap or untap target
 // permanent" (Merrow Reejerey, #7627).
 func TapsOrUntapsTarget(slot int) game.TargetPurpose {
@@ -2700,6 +2720,19 @@ func TriggerEdictOf(who game.EdictPlayer, t game.TriggeredAbility) game.Triggere
 func TriggerUpkeepEdict(fires game.TriggerFrequency, t game.TriggeredAbility) game.TriggeredAbility {
 	t = TriggerEdictOf(game.EdictEventActor, t)
 	t.Purpose.Fires, t.Purpose.PlayerSacrifices = fires, game.SacrificesCreature
+	return t
+}
+
+// TriggerCastEdictX is TriggerEdict for "when you cast this spell, each
+// player sacrifices X creatures. This creature enters with <n> +1/+1
+// counters on it for each creature sacrificed this way" (#8951), with what
+// it takes and what the source gains declared, so a bot prices the X it
+// announces. perSacrificed is n, 0 when the source gains nothing.
+//
+//	TriggerCastEdictX(2, WhenYouCastThisSpell("Gluttonous Hellkite — each player sacrifices X creatures; ...", ...))
+func TriggerCastEdictX(perSacrificed int, t game.TriggeredAbility) game.TriggeredAbility {
+	t = TriggerEdict(t)
+	t.Purpose.EachPlayerSacrificesX, t.Purpose.CountersPerSacrificed = game.SacrificesCreature, perSacrificed
 	return t
 }
 

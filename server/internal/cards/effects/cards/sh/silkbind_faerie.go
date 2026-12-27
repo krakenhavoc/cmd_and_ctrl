@@ -23,6 +23,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{W/U}, {Q}: Tap target creature.",
+			Purpose: effects.TapsCreature(),
 			Cost:    effects.OldB531UntapCost("{1}{W/U}"),
 			Targets: effects.TargetCreature("target creature"),
 			Effect:  effects.TapChosenPermanent,

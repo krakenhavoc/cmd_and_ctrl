@@ -25,15 +25,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
 				effects.Magecraft("Silverquill Apprentice — target creature gets +1/+0 until end of turn (magecraft)",
-					func(g *game.Game, item *game.StackItem) error {
-						ctx := effects.NewContext(g, item)
-						for _, t := range ctx.LegalTargets() {
-							if t.Kind == game.TargetCard {
-								return effects.BoostUntilEOT{Target: t.ID, Power: 1, Label: "Silverquill Apprentice — +1/+0"}.Apply(ctx)
-							}
-						}
-						return nil
-					}),
+					effects.Do(effects.TheTargetGetsUntilEOT{Power: 1, Label: "Silverquill Apprentice — +1/+0"})),
 				effects.TargetCreature("target creature")),
 		},
 	})

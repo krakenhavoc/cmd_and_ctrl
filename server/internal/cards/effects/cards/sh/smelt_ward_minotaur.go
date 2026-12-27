@@ -25,16 +25,7 @@ func init() {
 			effects.Targeting(effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.InstantOrSorceryCastByYou(ev, source, g)
 			}, "Smelt-Ward Minotaur — target creature an opponent controls can't block this turn",
-				func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
-					for _, t := range ctx.LegalTargets() {
-						if t.Kind == game.TargetCard {
-							return effects.RestrictUntilEOT{Target: t.ID, Restrictions: game.CantBlock,
-								Label: "Smelt-Ward Minotaur — can't block"}.Apply(ctx)
-						}
-					}
-					return nil
-				}),
+				effects.Do(effects.TheTargetGetsUntilEOT{Restrict: game.CantBlock, Label: "Smelt-Ward Minotaur — can't block"})),
 				effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())),
 		},
 	})

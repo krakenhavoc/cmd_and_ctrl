@@ -136,3 +136,44 @@ test("with four seats the roll call covers no name or life total", async ({ brow
     await closeAll(...players);
   }
 });
+
+// #9084: a table that has not started says so in the same strip, for as long
+// as the host waits.
+test("with four seats the Not started message covers no name", async ({ browser, request }) => {
+  test.setTimeout(120_000);
+  const players: JoinedPlayer[] = [];
+  try {
+    const adminToken = await adminLogin(request);
+    const game = await createGame(request, adminToken, `Not started ${Date.now()}`);
+    if (!game.invite_token) throw new Error("invite token missing");
+    for (const name of ["Seat One", "Christopher Wellington", "Bartholomew Winterbourne", "Dee"]) {
+      players.push(await joinAsPlayer(browser, game.id, game.invite_token, name));
+    }
+    const { page } = players[0];
+    await page.goto(`/#/games/${game.id}`);
+    const message = page.getByRole("status").filter({ hasText: "Not started" });
+    await expect(message).toBeVisible({ timeout: 30_000 });
+    const names = page.locator(".panel .identity .name-line");
+    const covered = () =>
+      message.evaluate((el) => {
+        const b = el.getBoundingClientRect();
+        return [...document.querySelectorAll(".panel .identity .name-line")]
+          .filter((n) => {
+            const r = n.getBoundingClientRect();
+            return r.left < b.right && b.left < r.right && r.top < b.bottom && b.top < r.bottom;
+          })
+          .map((n) => (n.textContent ?? "").trim());
+      });
+    for (const size of [
+      { width: 1440, height: 900 },
+      { width: 1024, height: 768 },
+      { width: 820, height: 1180 },
+    ]) {
+      await page.setViewportSize(size);
+      await expect(names).toHaveCount(4);
+      await expect.poll(covered, { message: `covered at ${size.width}px` }).toEqual([]);
+    }
+  } finally {
+    await closeAll(...players);
+  }
+});

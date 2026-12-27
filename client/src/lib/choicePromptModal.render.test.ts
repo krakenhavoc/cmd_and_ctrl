@@ -93,6 +93,26 @@ function mountPrompt(): {
 const alertText = (container: HTMLElement): string | null =>
   container.querySelector('[role="alert"]')?.textContent?.replace(/\s+/g, " ").trim() ?? null;
 
+describe("a prompt from a commander in the command zone", () => {
+  // Inalla's eminence asks from the command zone.
+  it("names the commander, not a nameless trigger", () => {
+    const snap = snapWithPrompt();
+    snap.seats[0].command = {
+      kind: "command",
+      count: 1,
+      cards: [{ instance_id: "inalla", name: "Inalla, Archmage Ritualist" }],
+    } as never;
+    snap.pending_choices![0].source = "inalla";
+    const { container } = render(
+      ChoiceDockHarness as never,
+      { snap, viewerID: "me", sendAction: () => {}, lastError: null } as never,
+    );
+    const text = container.textContent?.replace(/\s+/g, " ") ?? "";
+    expect(text).toContain("let Inalla, Archmage Ritualist do its thing");
+    expect(text).not.toContain("Triggered ability");
+  });
+});
+
 describe("ChoicePromptModal — the server's refusal of the open prompt", () => {
   it("renders the prompt for the choice addressed to the viewer", () => {
     const { container } = mountPrompt();

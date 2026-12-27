@@ -24,9 +24,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverYouCast(nil, "Illusory Demon — sacrifice this creature", func(g *game.Game, item *game.StackItem) error {
-				return effects.SacrificeThisIfStillHere(effects.NewContext(g, item))
-			}),
+			effects.WheneverYouCast(nil, "Illusory Demon — sacrifice this creature", effects.Do(effects.SacrificeThisPermanent{})),
 		},
 	})
 }

@@ -26,27 +26,10 @@ import (
 // No simplification.
 func init() {
 	damage := effects.WheneverYouCast(effects.OfColor("R"), "Aragorn, the Uniter — 3 damage to target opponent",
-		func(g *game.Game, item *game.StackItem) error {
-			for _, t := range item.Targets {
-				if t.Kind != game.TargetPlayer {
-					continue
-				}
-				return effects.DealDamage{Source: item.SourceCardID, Target: t.ID, Amount: 3}.Apply(effects.NewContext(g, item))
-			}
-			return nil
-		})
+		effects.Do(effects.DamageChosenTargets{N: 3}))
 	damage.Targets = effects.TargetPlayer("target opponent", effects.Opponent())
 	pump := effects.WheneverYouCast(effects.OfColor("G"), "Aragorn, the Uniter — target creature gets +4/+4 until end of turn",
-		func(g *game.Game, item *game.StackItem) error {
-			ctx := effects.NewContext(g, item)
-			for _, t := range ctx.LegalTargets() {
-				if t.Kind != game.TargetCard {
-					continue
-				}
-				return effects.BoostUntilEOT{Target: t.ID, Power: 4, Toughness: 4, Label: "Aragorn, the Uniter — +4/+4"}.Apply(ctx)
-			}
-			return nil
-		})
+		effects.Do(effects.TheTargetGetsUntilEOT{Power: 4, Toughness: 4, Label: "Aragorn, the Uniter — +4/+4"}))
 	pump.Targets = effects.TargetCreature("target creature")
 	effects.Register(effects.Spec{
 		OracleID:     "3f31c423-d45c-4c3e-b7d4-ca125be0f92c",

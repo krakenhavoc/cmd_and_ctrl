@@ -22,7 +22,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{U}, {T}, Sacrifice this creature: Tap up to three target creatures without flying.",
-			Purpose: game.Purpose{Answers: game.AnswerRestrict},
+			Purpose: game.Purpose{Answers: game.AnswerRestrict, TapsCreature: true},
 			Cost:    effects.Plus(effects.ManaCost("{U}"), effects.TapCost(), effects.SacrificeThis()),
 			Targets: effects.TargetCreature("up to three target creatures without flying", effects.WithoutKeyword("flying")).WithCount(0, 3),
 			Effect:  effects.TapLegalCardTargets,
