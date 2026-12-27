@@ -291,7 +291,12 @@
     tracker = frame.tracker;
     if (!frame.popup) return;
     const causes = untrack(() => causesFor?.(seat.id, frame.popup!.deltas) ?? []);
-    const view = lifePopupView(frame.popup, LIFE_POPUP_MAX_LINES, causes);
+    const view = lifePopupView(
+      frame.popup,
+      LIFE_POPUP_MAX_LINES,
+      causes,
+      isSelf ? "You" : untrack(() => displayLabel),
+    );
     popup = { key: frame.popup.key, view };
     // #4432, #4543: a combat hit to this seat is a face_hit tier, played by the strike
     // layer at contact (or here, when no strike plays), never damage too.
