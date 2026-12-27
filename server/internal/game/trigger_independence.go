@@ -317,6 +317,15 @@ const (
 	// write of the source alone: registering the record emits no event,
 	// the argument FootprintPumpSource makes (#7817).
 	FootprintRestrictSource FootprintKind = "restrict_source"
+	// FootprintKeywordOnSource: the item's source gains or loses keywords
+	// until end of turn, a layer-6 record pinned to it, if it is still on
+	// the battlefield (Snapping Creeper's "this creature gains vigilance
+	// until end of turn", Shoal Serpent's "loses defender", #8724). The
+	// access FootprintRestrictSource declares: a write of the source
+	// alone, and registering the record emits no event. Anything that
+	// reads or writes the source ties with it, and a static reading
+	// characteristics sees the write.
+	FootprintKeywordOnSource FootprintKind = "keyword_on_source"
 	// FootprintGrantTargets: each chosen target still on the battlefield
 	// gains subtypes and abilities, by one record pinned to it
 	// (Clavileño, First of the Blessed: "becomes a Demon in addition to
@@ -2946,7 +2955,7 @@ func footprintReveals(steps []FootprintStep) bool {
 			FootprintTargetPlayerLosesLife, FootprintDamageAttackedPlayer, FootprintCounterOnSource, FootprintDoubleCountersOnSource,
 			FootprintCounterOnEachSubtype, FootprintCounterOnEachCreature, FootprintExileTargets, FootprintCounterOnTargets, FootprintEnergy, FootprintPlayerCounter, FootprintCreateToken,
 			FootprintInvestigate, FootprintMonarch, FootprintHeadChef, FootprintPumpSource, FootprintPumpObject,
-			FootprintScheduleForEventCard, FootprintKeywordOnSubject, FootprintUntapSource, FootprintRestrictSource, FootprintTapTargets, FootprintCondition,
+			FootprintScheduleForEventCard, FootprintKeywordOnSubject, FootprintUntapSource, FootprintRestrictSource, FootprintKeywordOnSource, FootprintTapTargets, FootprintCondition,
 			FootprintUntapLandsYouControl, FootprintDamageTargetPlayer, FootprintExileDeadCardWithSource, FootprintExileDiscardedCard, FootprintExileEventAttacker,
 			FootprintWardTax, FootprintAddMana, FootprintEventAttackerDamagesController, FootprintProliferate,
 			FootprintPumpOtherAttackers, FootprintSubjectDamagesTarget,
@@ -2981,7 +2990,7 @@ func footprintDecides(steps []FootprintStep) bool {
 			FootprintDraw, FootprintMill, FootprintMillEachOpponent, FootprintEnergy, FootprintPlayerCounter,
 			FootprintCreateToken, FootprintInvestigate, FootprintMonarch, FootprintHeadChef,
 			FootprintPumpSource, FootprintPumpObject, FootprintScheduleForEventCard, FootprintKeywordOnSubject,
-			FootprintImpulseExile, FootprintUntapSource, FootprintRestrictSource, FootprintTapTargets, FootprintCondition,
+			FootprintImpulseExile, FootprintUntapSource, FootprintRestrictSource, FootprintKeywordOnSource, FootprintTapTargets, FootprintCondition,
 			FootprintUntapLandsYouControl, FootprintDamageTargetPlayer, FootprintExileDeadCardWithSource, FootprintExileDiscardedCard, FootprintDamagedPlayerMills,
 			FootprintExileEventAttacker, FootprintEventAttackerDamagesController, FootprintExileBottomEachOpponent,
 			FootprintPumpOtherAttackers, FootprintSubjectDamagesTarget,
@@ -3582,7 +3591,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		}
 		a.graveyardFeed = true
 		a.emit(EventZoneMove)
-	case FootprintRestrictSource:
+	case FootprintRestrictSource, FootprintKeywordOnSource:
 		a.reads[t.SourceCardID] = true
 		if z := g.findCardZoneLocked(t.SourceCardID); z != nil && z.Kind == ZoneBattlefield {
 			a.writes[t.SourceCardID] = true

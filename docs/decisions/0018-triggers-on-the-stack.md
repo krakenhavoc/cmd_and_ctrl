@@ -8961,3 +8961,43 @@ No snapshot, wire or closure-field change.
 
 **Back-out.** Restoring the four rows' closures, dropping `WhileOwnCounterAtLeast` from Voice and dropping
 `plusCountersCommuteOn` brings the prompts back.
+
+## Amendment 2026-12-27 (ninety-sixth) — a keyword its source gains or loses, with a footprint (#8724, #8726) · Accepted · S75
+
+The trig101 audit (#8724) put each catalog landfall card beside 17 common ones and played a Forest. A row whose whole
+effect is "this creature gains <keyword> until end of turn" was a closure, so it asked "The game can't yet compare
+Snapping Creeper's trigger with the others" beside every partner. (Numbered ninety-sixth: `feat/bot-r11-trig103-1` and
+`feat/bot-r11-trig104-1` each carry a ninety-fourth, and `claude/lucid-lamport-ys39ku` a ninety-fifth, not yet on
+`develop`.)
+
+1. **`FootprintKeywordOnSource`** ("keyword_on_source"): the item's source gains or loses keywords until end of turn,
+   a layer-6 record pinned to it (CR 613.1f), if it is still on the battlefield. Its access is
+   `FootprintRestrictSource`'s (the eightieth amendment): the source is read, and written while it is on the
+   battlefield. Registering the record emits no event. So anything that reads or writes the source ties with it, a
+   static that reads characteristics sees the write, and a board-reading condition sees it as it sees any write.
+2. **`effects.ThisKeywordsUntilEOT{Keywords, Lose, Label}`** is the Do step that declares it. It does what the
+   closures `ThisGainsKeywordUntilEndOfTurn` and `ThisLosesKeywordUntilEndOfTurn` did, and does nothing once the
+   source has left the battlefield or come back as a new object (CR 400.7), as Nirkana Assassin's closure did. Snapping Creeper, Fledgling Griffin, Geyser Glider, Belligerent Whiptail,
+   Surrakar Marauder and Shoal Serpent ("loses defender") use it for their landfall rows, and Baloth Woodcrasher's
+   "+4/+4 and trample" is `Do(ThisGetsUntilEOT, ThisKeywordsUntilEOT)`. Three lifegain payoffs from #8726 use it too:
+   Kalastria Nightwatch (flying), Nirkana Assassin (deathtouch) and Rodolf Duskbringer (indestructible). Lurking Roper
+   and Famished Paladin's "untap it" on a gain are `Do(UntapThis{})`, Thermo-Alchemist's step
+   (`FootprintUntapSource`). The labels are the ones they had. Activated
+   rows keep the closures: the check reads only triggers.
+3. **Why the order can't show.** A keyword grant changes only its source. Every item that reads that creature (its
+   power, its abilities, a damage it deals, a target) ties on it, and a two-item batch that touches it otherwise
+   never sees the keyword.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_self_keyword_8724_test.go`: each of the seven beside Courser of Kruphix's
+  gain and beside Rampaging Baloths' Beast gives no prompt and changes the keyword. On the base each asked. Snapping
+  Creeper, a Plant, beside Avenger of Zendikar's counter on each Plant still asks.
+- `effects/tests/to/trigger_independence_lifegain_self_8726_test.go`: each of the five lifegain payoffs beside Ajani's
+  Pridemate, with 3 life gained, gives no prompt and gains its keyword or untaps. On the base each asked.
+- `effects/tests/ex/footprint_conformance_test.go`: a `ThisKeywordsUntilEOT` case, which must change the source's
+  keywords, declare the source written and emit nothing.
+
+**Back-out.** Restoring the twelve closures brings the prompts back.
