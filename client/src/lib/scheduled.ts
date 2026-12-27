@@ -30,6 +30,7 @@ export interface PlanOptions {
   lfg?: boolean;
   results?: boolean;
   planechase?: boolean;
+  casual?: boolean;
   setup?: string;
   fill_bots?: boolean;
 }
@@ -120,6 +121,7 @@ export interface NewPlan {
   lfg?: boolean;
   results?: boolean;
   planechase?: boolean;
+  casual?: boolean;
   setup?: "last";
   fill_bots?: boolean;
   /** 1 weekly, 2 every other week; absent for a one-off (slice 8). */

@@ -5996,8 +5996,8 @@ with the same answer, `This table can't take your reservation` (**403**).
 
 **Doors-open** (§1). The table is created as the host's (its creator, and
 its named host until they sit down), with the plan's name and create
-options: Planechase, the last setup's settings (not its bots: the seats are
-held), the voice room, #lfg and results. Nobody is seated, the host
+options: Planechase, Casual, the last setup's settings (not its bots: the
+seats are held), the voice room, #lfg and results. Nobody is seated, the host
 included. Opening skips the open-table cap and the create rate limit but
 not the load cap: a full server is tried every minute until the grace
 ends, and then the plan is `missed`. After a restart, a plan more than an
@@ -6156,6 +6156,7 @@ part by start.
   "name": "Friday pod", "starts_at": 1793998800000, "zone": "America/New_York",
   "players": 4, "length_minutes": 180,
   "voice_room": true, "lfg": true, "results": false, "planechase": false,
+  "casual": false,
   "setup": "last", "fill_bots": true,
   "friends": ["<user uuid>"]
 }
