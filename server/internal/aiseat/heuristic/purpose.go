@@ -647,7 +647,8 @@ func (st *state) sweepValueFor(cfg Config, sweeps []protocol.SweepView, x int, s
 		}
 		if s > 0 {
 			// #6924 (passing_control.go): Alexios is the next opponent's.
-			loss[st.sweepLoser(cfg, c)] += s * st.permanentValue(c)
+			// #8512 (sweep_commander.go): a commander at its recast.
+			loss[st.sweepLoser(cfg, c)] += s * st.sweptValue(cfg, c)
 		}
 	}
 	// #6793 (symmetric_damage.go): a Descent that kills the bot first is
@@ -657,7 +658,7 @@ func (st *state) sweepValueFor(cfg Config, sweeps []protocol.SweepView, x int, s
 		c := &cards[i]
 		if s := share[c.InstanceID]; s > 0 {
 			if v := st.symmetricDamageThreat(cfg, c); v > 0 {
-				loss[st.sweepLoser(cfg, c)] -= s * st.permanentValue(c)
+				loss[st.sweepLoser(cfg, c)] -= s * st.sweptValue(cfg, c)
 				answers += s * v
 			}
 		}
