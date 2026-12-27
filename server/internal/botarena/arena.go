@@ -6502,6 +6502,12 @@ type Config struct {
 	// each its emperor (EmperorTeamOrder, teams.go), Pressure on, and the
 	// team tally and teammate fire in the Summary. Off by default.
 	Emperor bool
+	// EmperorTeamSize and EmperorTeams are an Emperor run's layout (CR
+	// 809.6, ADR 0250 §12): players a team and how many teams. Zero is
+	// CR 809.1's two teams of three. cfg.Seats is then dealt to teams in
+	// runs of the team size, and len(cfg.Seats) must be their product.
+	EmperorTeamSize int
+	EmperorTeams    int
 	// Note is free-form text recorded in the report — the model's
 	// quantisation, what was being tested, whatever the next reader
 	// will wish somebody had written down.
@@ -6554,8 +6560,11 @@ func (c Config) Validate() error {
 	if max := game.MaxPlayers; len(c.Seats) > max && !c.Emperor {
 		return fmt.Errorf("botarena: %d seats, the engine seats at most %d", len(c.Seats), max)
 	}
-	if c.Emperor && (len(c.Seats) != EmperorSeats || c.TwoHeadedGiant) {
-		return fmt.Errorf("botarena: an Emperor table seats %d and is no Two-Headed Giant table, got %d seats", EmperorSeats, len(c.Seats))
+	if !c.Emperor && (c.EmperorTeamSize != 0 || c.EmperorTeams != 0) {
+		return fmt.Errorf("botarena: an Emperor layout needs the Emperor option")
+	}
+	if want := c.emperorSettings().EmperorSeatCount(); c.Emperor && (len(c.Seats) != want || c.TwoHeadedGiant) {
+		return fmt.Errorf("botarena: this Emperor table seats %d and is no Two-Headed Giant table, got %d seats", want, len(c.Seats))
 	}
 	if c.Games < 1 {
 		return fmt.Errorf("botarena: need at least 1 game, got %d", c.Games)
@@ -7332,8 +7341,12 @@ type GameResult struct {
 	// Winners is every winning position when several players won the
 	// game at once (Team-Up!, Princess Twilight Sparkle); Winner is then
 	// -1 (#8316, effect_winner.go). Empty otherwise.
-	Winners []int         `json:"winners,omitempty"`
-	Elapsed time.Duration `json:"elapsed_ns"`
+	Winners []int `json:"winners,omitempty"`
+	// TeamSize is an Emperor game's players a team (ADR 0250 §12), so a
+	// position's team is position/TeamSize + 1. Zero at every other
+	// table.
+	TeamSize int           `json:"team_size,omitempty"`
+	Elapsed  time.Duration `json:"elapsed_ns"`
 	// Stalled is true when the table stopped committing moves. It is
 	// REPORTED, not fatal: a stalled game still played twenty turns
 	// of real decisions, and throwing those away would lose the
@@ -7443,7 +7456,7 @@ func Play(ctx context.Context, cfg Config, seed uint64, order []int) (GameResult
 	g := game.NewGame()
 	// ADR 0250: an Emperor table seats six, so the option comes before
 	// the seats.
-	if err := setEmperor(g, cfg.Emperor); err != nil {
+	if err := setEmperor(g, cfg.Emperor, cfg.EmperorTeamSize, cfg.EmperorTeams); err != nil {
 		return GameResult{}, err
 	}
 	for pos := 0; pos < n; pos++ {
@@ -7483,6 +7496,9 @@ func Play(ctx context.Context, cfg Config, seed uint64, order []int) (GameResult
 
 	room := ws.NewRoom(g, cfg.Log, cfg.ReplayDir)
 	res := GameResult{Seed: seed, GameID: g.ID, Order: append([]int(nil), order...), Winner: -1}
+	if cfg.Emperor {
+		res.TeamSize = cfg.emperorSettings().EffectiveEmperorTeamSize()
+	}
 	if cfg.ReplayDir != "" {
 		res.Replay = filepath.Join(cfg.ReplayDir, "replays", g.ID.String()+".jsonl")
 	}
@@ -10409,7 +10425,8 @@ func Run(ctx context.Context, cfg Config, sink func(GameResult)) (Summary, error
 			order = TeamOrder(i, cfg.Rotate)
 		}
 		if cfg.Emperor {
-			order = EmperorTeamOrder(i, cfg.Rotate)
+			es := cfg.emperorSettings()
+			order = EmperorTeamOrderOf(i, cfg.Rotate, es.EffectiveEmperorTeamSize(), es.EffectiveEmperorTeams())
 		}
 		res, err := Play(ctx, cfg, cfg.Seed+uint64(i), order)
 		if err != nil {
@@ -10469,7 +10486,8 @@ func finishSummary(sum *Summary, acc *runAcc, cfg Config, started time.Time) {
 		sum.Config.Chairs = TeamChairCounts(played, cfg.Rotate)
 	}
 	if cfg.Emperor {
-		sum.Config.Chairs = EmperorChairCounts(played, cfg.Rotate)
+		es := cfg.emperorSettings()
+		sum.Config.Chairs = EmperorChairCountsOf(played, cfg.Rotate, es.EffectiveEmperorTeamSize(), es.EffectiveEmperorTeams())
 	}
 	sum.Config.ChairWarning = ChairBalanceWarning(len(cfg.Seats), played, cfg.Rotate)
 }

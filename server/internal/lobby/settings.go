@@ -65,6 +65,12 @@ func (l *Lobby) UpdateSettings(id, actor uuid.UUID, patch game.SettingsPatch) (g
 	if patch.TurnsOnEmperor() && !emperorOffered {
 		return game.TableSettings{}, game.ErrEmperorNotOffered
 	}
+	// ADR 0250 §12: and any Emperor layout but two teams of three, until
+	// the board draws more than five opponents and ADR 0148 weighs a
+	// larger table (game.EmperorLayoutOffered).
+	if patch.AsksForEmperorLayout() && !game.EmperorLayoutOffered {
+		return game.TableSettings{}, game.ErrEmperorLayoutNotOffered
+	}
 	l.mu.Lock()
 	defer l.mu.Unlock()
 

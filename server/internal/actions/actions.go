@@ -2030,6 +2030,11 @@ func dispatch(g *game.Game, a Action) error {
 		if p.TurnsOnEmperor() && !game.EmperorOffered {
 			return game.ErrEmperorNotOffered
 		}
+		// ADR 0250 §12: larger Emperor teams are built in the engine but
+		// not offered at a table yet.
+		if p.AsksForEmperorLayout() && !game.EmperorLayoutOffered {
+			return game.ErrEmperorLayoutNotOffered
+		}
 		return g.UpdateSettings(a.Caller, p)
 
 	case TypeCounterSpell:
