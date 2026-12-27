@@ -1057,6 +1057,14 @@ type Game struct {
 	stateTriggerHold     int
 	stateTriggerChecking bool
 
+	// lifelinkHold counts the open sections of simultaneous damage, and
+	// lifelinkOwed is the lifelink life their sources owe so far, paid
+	// as one gain per source when the outermost closes
+	// (lifelink_credit.go). Both are empty between actions, so neither is
+	// snapshotted or cloned.
+	lifelinkHold int
+	lifelinkOwed []lifelinkCredit
+
 	// landingEntryCounters is the permanent whose "enters with"
 	// counters applyEntryCountersLocked is putting on right now. Those
 	// counters land after the move and before EventETB, so the turn
@@ -2553,6 +2561,21 @@ type CastTally struct {
 	// through CastFlyingCreatureSpellWithout. Additive within the
 	// snapshot version.
 	FlyingCreatureSubtypes string `json:"flyingCreatureSubtypes,omitempty"`
+	// CreatureSubtypes is FlyingCreatureSubtypes over every creature spell
+	// the player cast this turn, in the same form: Torgal, A Fine Hound's
+	// "your first Human creature spell each turn". Read through
+	// CreatureSpellsCastOfSubtype. Additive within the snapshot version.
+	CreatureSubtypes string `json:"creatureSubtypes,omitempty"`
+	// Outlaw, Historic and NonlegendaryArtifact count the outlaw spells
+	// (an Assassin, Mercenary, Pirate, Rogue or Warlock), the historic
+	// spells (an artifact, a legendary or a Saga, CR 700.6) and the
+	// artifact spells that are not legendary the player cast this turn,
+	// read as each spell became cast like Artifact (CR 601.2i): Discreet
+	// Retreat, Peri Brown, Ashad, the Lone Cyberman. Additive within the
+	// snapshot version.
+	Outlaw               int `json:"outlaw,omitempty"`
+	Historic             int `json:"historic,omitempty"`
+	NonlegendaryArtifact int `json:"nonlegendaryArtifact,omitempty"`
 	// NotFromHand counts the spells the player cast this turn from
 	// anywhere but their hand (#5235): a graveyard, exile, the command
 	// zone, the top of a library, outside the game. The zone is the one
@@ -2622,15 +2645,47 @@ func (t CastTally) CastFlyingCreatureSpellWithout(subtype string) bool {
 // withFlyingCreatureSpell records one creature spell with flying and the
 // characteristics it had as it became cast.
 func (t CastTally) withFlyingCreatureSpell(ch *Characteristic) CastTally {
+	t.FlyingCreatureSubtypes = appendSpellSubtypes(t.FlyingCreatureSubtypes, ch)
+	return t
+}
+
+// withCreatureSpell records one creature spell and the subtypes it had as
+// it became cast.
+func (t CastTally) withCreatureSpell(ch *Characteristic) CastTally {
+	t.CreatureSubtypes = appendSpellSubtypes(t.CreatureSubtypes, ch)
+	return t
+}
+
+// appendSpellSubtypes adds one spell's entry to a list of the
+// FlyingCreatureSubtypes form.
+func appendSpellSubtypes(list string, ch *Characteristic) string {
 	entry := strings.Join(ch.Subtypes, ",")
 	if ch.AllCreatureTypes {
 		entry = "*"
 	}
-	if t.FlyingCreatureSubtypes != "" {
-		t.FlyingCreatureSubtypes += ";"
+	if list != "" {
+		list += ";"
 	}
-	t.FlyingCreatureSubtypes += entry
-	return t
+	return list + entry
+}
+
+// CreatureSpellsCastOfSubtype is how many creature spells with the creature
+// type `sub` the player cast this turn, as each was when it became cast.
+func (t CastTally) CreatureSpellsCastOfSubtype(sub string) int {
+	n := 0
+	for _, entry := range strings.Split(t.CreatureSubtypes, ";") {
+		if entry == "*" && IsCreatureType(sub) {
+			n++
+			continue
+		}
+		for _, have := range strings.Split(entry, ",") {
+			if have != "" && strings.EqualFold(have, sub) {
+				n++
+				break
+			}
+		}
+	}
+	return n
 }
 
 // Expended reports whether the spell just cast spent the player's Nth

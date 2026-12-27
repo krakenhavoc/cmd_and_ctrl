@@ -89,7 +89,7 @@ func TestRebindUserSessionsClosesOnlyTheWrongAdminBit(t *testing.T) {
 
 func assertClosed4001(t *testing.T, name string, c *websocket.Conn) {
 	t.Helper()
-	_ = c.SetReadDeadline(time.Now().Add(2 * time.Second))
+	_ = c.SetReadDeadline(time.Now().Add(frameWait))
 	for {
 		_, _, err := c.ReadMessage()
 		if err == nil {

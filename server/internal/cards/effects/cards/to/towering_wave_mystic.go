@@ -28,7 +28,8 @@ func init() {
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 					return ev.Amount > 0 && ev.Source == source.InstanceID
 				},
-				Key: "Towering-Wave Mystic — target player mills that many cards",
+				Key:        "Towering-Wave Mystic — target player mills that many cards",
+				AtBatchEnd: effects.ThatMuchDamageDealtAtLeast(1),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					for _, t := range ctx.LegalTargets() {

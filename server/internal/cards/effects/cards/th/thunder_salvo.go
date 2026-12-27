@@ -12,8 +12,8 @@ import (
 //	 the number of other spells you've cast this turn."
 //
 // X is read as the spell resolves, from its controller's cast tally
-// (CastTally.Total), less one for this spell's own cast. A copy was never
-// cast (CR 707.10), so it subtracts nothing and counts the original among
+// (CastTally.Total), less one for this spell's own cast. A copy put onto the
+// stack was never cast (CR 707.10), so it subtracts nothing and counts the original among
 // the "other spells", as Call Forth the Tempest's tally does. A target
 // that is gone or no longer a creature takes nothing (CR 608.2b).
 //
@@ -27,7 +27,7 @@ func init() {
 		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 2)), game.AnswerRemove),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			other := ctx.Game.CastTallyFor(ctx.Controller()).Total
-			if !item.IsCopy {
+			if item.WasCast() {
 				other--
 			}
 			return effects.DamageToFirstTargetStep(2+max(other, 0))(item, ctx)

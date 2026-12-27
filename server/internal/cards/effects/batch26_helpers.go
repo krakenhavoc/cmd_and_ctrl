@@ -182,24 +182,6 @@ func B26NonbasicLandsControlled(g *game.Game, player uuid.UUID) int {
 	return n
 }
 
-// b26GreatestPowerOfOracleYouControl is the current power of the
-// biggest permanent with `oracleID` that `controller` controls —
-// "Carmen's power" read from inside a target predicate, where the
-// source is not to hand. -1 when they control none, so a mana-value
-// comparison against it admits nothing.
-func B26GreatestPowerOfOracleYouControl(g *game.Game, controller uuid.UUID, oracleID string) int {
-	best := -1
-	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.Controller != controller || c.OracleID != oracleID {
-			continue
-		}
-		if p := c.CurrentPower(); p > best {
-			best = p
-		}
-	}
-	return best
-}
-
 // b26ControlsCommanderCreatureOwnedBy reports whether `controller`
 // controls a creature that is a commander `owner` owns — the
 // permanent Inspiring Leader hangs its granted static on. The two
@@ -221,19 +203,15 @@ func B26ControlsCommanderCreatureOwnedBy(g *game.Game, controller, owner uuid.UU
 
 // --- target specs ------------------------------------------------
 
-// b26TargetPermanentCardInYourGraveyardWithManaValueAtMostPowerOf is
-// Carmen's attack target: "up to one target permanent card with mana
-// value less than or equal to Carmen's power from your graveyard".
-// The power is Carmen's current power, read when the legal set is
-// computed and again at resolution, so a counter placed in response
-// widens the set and a shrink narrows it, as CR 608.2b asks.
-func B26TargetPermanentCardInYourGraveyardWithManaValueAtMostPowerOf(oracleID string) *game.TargetSpec {
-	return TargetCardInGraveyard("up to one target permanent card with mana value less than or equal to Carmen's power from your graveyard",
-		YouOwn(), Permanent(),
-		func(g *game.Game, caster uuid.UUID, c game.Card) bool {
-			return c.ManaValue() <= B26GreatestPowerOfOracleYouControl(g, caster, oracleID)
-		},
-	).WithCount(0, 1)
+// B26CarmenAttackTarget is Carmen's attack target: "up to one target
+// permanent card with mana value less than or equal to Carmen's power from
+// your graveyard". The power is that of the Carmen whose ability it is, not
+// of another one, and her last known power once she has left (CR 608.2h).
+func B26CarmenAttackTarget() *game.TargetSpec {
+	return RelativeToSource(
+		TargetCardInGraveyard("up to one target permanent card with mana value less than or equal to Carmen's power from your graveyard",
+			YouOwn(), Permanent()).WithCount(0, 1),
+		ManaValueNoGreaterThanPower())
 }
 
 // --- effect bodies -----------------------------------------------

@@ -70,7 +70,7 @@ func billFernyHorse(item *game.StackItem, ctx *effects.Context, occ int) error {
 	if !ok || c.Controller != opp.ID {
 		return nil
 	}
-	if effects.OnBattlefield(ctx.Game, item.SourceCardID) {
+	if effects.SourceIsStillThisPermanent(ctx.Game, item) {
 		if err := ctx.Game.RemoveFromCombatForEffect(item.SourceCardID); err != nil && err != game.ErrNotInCombat {
 			return err
 		}

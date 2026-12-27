@@ -15,8 +15,8 @@ import (
 //
 // Shock's damage, then a draw gated on the controller's cast tally as
 // the spell resolves. The tally counts Slick Sequence itself when it was
-// cast, so "another spell" is one more than that; a copy was never cast
-// (CR 707.10), so for a copy any spell in the tally is another one. The
+// cast, so "another spell" is one more than that; a copy put onto the stack
+// was never cast (CR 707.10), so for one any spell in the tally is another one. The
 // draw waits behind the damage's own prompts (a CR 616 order, CR
 // 608.2c). With its only target gone by resolution the spell does
 // nothing at all, the draw included (CR 608.2b).
@@ -43,7 +43,7 @@ func init() {
 					return nil
 				}
 				others := ctx.Game.CastTallyFor(ctx.Controller()).Total
-				if !ctx.Item.IsCopy {
+				if ctx.Item.WasCast() {
 					others--
 				}
 				if others <= 0 {

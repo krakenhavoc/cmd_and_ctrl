@@ -55,18 +55,9 @@ var oldB605GrimReminderTail = CardTail("then/old-b605-grim-reminder", func(ctx *
 })
 
 // OldB605CastASpellNamed reports whether `player` cast a spell this turn
-// whose card has `name`: the turn's cast events, read as the cards they
-// named (a countered spell is still the card it was).
+// named `name`, as each spell was when it became cast (CR 601.2i).
 func OldB605CastASpellNamed(g *game.Game, player uuid.UUID, name string) bool {
-	for _, ev := range g.EventsThisTurn() {
-		if ev.Kind != game.EventCast || ev.Actor != player {
-			continue
-		}
-		if c, ok := g.LookupCardForEffect(ev.CardID); ok && c.Name == name {
-			return true
-		}
-	}
-	return false
+	return g.CastSpellNamedThisTurnForEffect(player, game.Card{Name: name})
 }
 
 // OldB605EquippedCreatureDealtDamageToACreature is the condition of Sword of

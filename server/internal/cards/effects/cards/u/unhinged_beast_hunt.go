@@ -20,7 +20,7 @@ const (
 //	{TK}{TK} — 4/1
 //	{TK}{TK}{TK} — 2/6
 //
-// The first sticker gives an ability that taps the permanent and gains 1 life. The second gives an attack trigger that taps each creature an opponent controls with the same power and/or the same toughness as this creature, read as the ability resolves (the creature as it is then).
+// The first sticker gives an ability that taps the permanent and gains 1 life. The second gives an attack trigger that taps each creature an opponent controls with the same power and/or the same toughness as this creature, read as the ability resolves (the creature as it is then, or as it last was once it has left: CR 608.2h).
 //
 // The name, power and toughness, and art stickers are the rules' (CR 123.6, 123.8, 123.9).
 //
@@ -60,23 +60,20 @@ func init() {
 // tapOpponentsCreaturesWithTheSamePowerOrToughness is Unhinged Beast Hunt's
 // attack trigger: the creatures the controller's opponents control whose
 // power equals the source's, or whose toughness does, are tapped. The set
-// is read as the ability resolves.
+// is read as the ability resolves; a source that has left is read as it last
+// existed (CR 608.2h).
 func tapOpponentsCreaturesWithTheSamePowerOrToughness(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
-	if ctx.IsNewSourceObject(item.SourceCardID) {
-		return nil
-	}
-	src, ok := g.LookupCardForEffect(item.SourceCardID)
+	src, ok := ctx.SourcePermanent()
 	if !ok {
 		return nil
 	}
-	power, toughness := src.CurrentPower(), src.CurrentToughness()
 	var victims []uuid.UUID
 	for _, c := range g.BattlefieldCardsForEffect() {
 		if !g.IsOpponent(item.Controller, c.Controller) || !c.IsCreature() {
 			continue
 		}
-		if c.CurrentPower() == power || c.CurrentToughness() == toughness {
+		if c.PowerForComparison() == src.Power || c.CurrentToughness() == src.Toughness {
 			victims = append(victims, c.InstanceID)
 		}
 	}

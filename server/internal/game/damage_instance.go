@@ -181,11 +181,13 @@ func (g *Game) DamageInstanceForEffect(fn func() error) error {
 	// meet are staged and dealt as the scope ends, once the shield has
 	// been divided among them (divide_shield.go).
 	prev, staged := g.openDamageStageLocked(inst, false, true)
+	payLifelink := g.holdLifelinkLocked()
 	defer func() {
 		g.openDamageInstance = 0
 		if staged {
 			g.closeDamageStageLocked(prev)
 		}
+		payLifelink()
 		g.endDamageInstanceLocked(inst)
 	}()
 	return fn()
