@@ -68,6 +68,29 @@ test("a signed-out visitor opens a guest practice game from the front page", asy
   expect(role).toBe("player");
 });
 
+test("Back from a guest practice game returns to the front page (#8907)", async ({ page }) => {
+  let opened = 0;
+  page.on("request", (r) => {
+    if (r.method() === "POST" && r.url().endsWith("/games/practice/guest")) opened++;
+  });
+  await page.goto("/");
+  await page.locator('a[href="#/practice"]').first().click();
+  await expect(page).toHaveURL(/#\/games\//);
+  await page.goBack();
+  await expect(page.locator('a[href="#/practice"]').first()).toBeVisible();
+  expect(new URL(page.url()).hash).not.toMatch(/practice|games/);
+  expect(opened).toBe(1);
+});
+
+test("a wrong invite code is about the code, not a session (#8908)", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("textbox", { name: "invite code or link" }).fill("WRONGCODE");
+  await page.locator('form.invite input[name="name"]').fill("Alice");
+  await page.locator('form.invite button[type="submit"]').click();
+  await expect(page.getByText("That code doesn’t work")).toBeVisible();
+  await expect(page.getByText("session expired")).toHaveCount(0);
+});
+
 test("#/admin leads with the token form and hides the invite paste", async ({ page }) => {
   // The admin route is the same component with `admin` set: no
   // invite card, an explanatory note, and a link back to the
