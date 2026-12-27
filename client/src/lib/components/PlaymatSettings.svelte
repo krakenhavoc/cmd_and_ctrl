@@ -504,7 +504,7 @@
     accent-color: var(--accent);
   }
   .help {
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-size: 11.5px;
     line-height: 1.45;
     margin: 4px 0 8px;
@@ -576,7 +576,7 @@
   .wash-value {
     min-width: 3.5ch;
     font-variant-numeric: tabular-nums;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .none {
     margin: 0 0 10px;
@@ -672,12 +672,12 @@
   }
   .thumb-none {
     font-size: 11.5px;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .size {
     margin: 0;
     font-size: 11.5px;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-variant-numeric: tabular-nums;
   }
   .size {
