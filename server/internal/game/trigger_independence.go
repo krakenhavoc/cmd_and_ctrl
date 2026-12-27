@@ -1237,17 +1237,7 @@ func (g *Game) minusCountersSpareLocked(id uuid.UUID, n int) bool {
 	if !c.ToughnessIsKnown() || c.CurrentToughness()-n <= c.DamageMarked {
 		return false
 	}
-	if CatalogReplacements == nil || g.Battlefield == nil {
-		return true
-	}
-	for i := range g.Battlefield.Cards {
-		for _, r := range CatalogReplacements(catalogAbilityKeyOf(&g.Battlefield.Cards[i])) {
-			if !r.EntryOnly && (len(r.Watches) == 0 || triggerWatches(r.Watches, EventCounterPlaced)) {
-				return false
-			}
-		}
-	}
-	return true
+	return !g.counterPlacementReplacedLocked()
 }
 
 // footprintEntry is one permanent a step puts onto the battlefield: the
