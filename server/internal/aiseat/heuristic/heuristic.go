@@ -1259,6 +1259,11 @@ func (p *Policy) decideAll(ctx context.Context, in aiseat.Input) (aiseat.Decisio
 		// cast, which the next window offers again.
 		d, plan = d2, nil
 	}
+	if d2, ok := p.miracleBeforeHold(st, in.Moves, d); ok {
+		// #7970 (miracle_window.go): the hold's pass would end the
+		// miracle window.
+		d, plan = d2, nil
+	}
 	if d2, ok := p.rollSpareManaDie(st, in.Moves, d); ok {
 		// #8328 (planar_die_spare.go): a paid planar die with the mana
 		// the turn's last main phase would lose.

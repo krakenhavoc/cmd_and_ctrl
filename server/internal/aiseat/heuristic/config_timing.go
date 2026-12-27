@@ -177,6 +177,13 @@ type TimingConfig struct {
 	// keeps, the sorcery-speed casts don't (flash_hold_rest.go, #7733).
 	// On in DefaultConfig; off in BaselineConfig.
 	FlashHoldCastsTheRest bool
+	// MiracleWindowCloses makes a miracle cast in the window that offers
+	// it: a granted miracle (Aminatou, Veil Piercer) is let go by the
+	// wait-for-the-main-phase gate like a printed one, and a hold's pass
+	// makes the best miracle cast above PassThreshold first
+	// (miracle_window.go, #7970). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:MiracleWindowCloses`.
+	MiracleWindowCloses bool
 	// FlashHoldRestKeepsMana skips, among FlashHoldCastsTheRest's casts,
 	// one that leaves the held card unpayable when half the held card's
 	// price is worth more (flash_hold_rest.go, #8200): Mirko from the command zone at 3
@@ -544,6 +551,8 @@ func timingDefaults(c *TimingConfig) {
 	c.HoldFlashCreatures = true
 	// #7733: and its pass keeps the sorcery-speed casts.
 	c.FlashHoldCastsTheRest = true
+	// #7970: a miracle cast's window closes when the bot passes.
+	c.MiracleWindowCloses = true
 	// #8200: but not with the held card's mana.
 	c.FlashHoldRestKeepsMana = true
 	// #8218: and not past a discount only this combat gives.
@@ -654,6 +663,7 @@ func timingBaseline(c *TimingConfig) {
 	c.EndStepDrawEdge = 0
 	c.HoldFlashCreatures = false
 	c.FlashHoldCastsTheRest = false
+	c.MiracleWindowCloses = false
 	c.FlashHoldRestKeepsMana = false
 	c.FlashHoldReleasesCombatDiscount = false
 	c.HoldModalInstants = false
