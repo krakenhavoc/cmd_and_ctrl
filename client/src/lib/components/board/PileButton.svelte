@@ -176,7 +176,7 @@
     display: inline-block;
     font-family: var(--font-ui);
     font-size: 10px;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-weight: 600;
   }
   .label::first-letter {

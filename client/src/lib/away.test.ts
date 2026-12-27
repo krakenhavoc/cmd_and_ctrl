@@ -136,6 +136,10 @@ describe("the take-back banner and the setting", () => {
     expect(standInSelf(table([me, seat("ana")]), "bo")?.id).toBe("bo");
     expect(standInSelf(table([me, seat("ana")]), "ana")).toBeNull();
   });
+  it("has no seat to take back once the bot has lost with it", () => {
+    const me = seat("bo", { stand_in: { tier: "heuristic", since: ago(5) }, eliminated: true });
+    expect(standInSelf(table([me, seat("ana")]), "bo")).toBeNull();
+  });
   it("describes the away time", () => {
     expect(describeAwayAfter(0)).toMatch(/^Never/);
     expect(describeAwayAfter(1)).toContain("1 minute,");

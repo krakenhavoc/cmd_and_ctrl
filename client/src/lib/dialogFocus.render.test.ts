@@ -7,6 +7,8 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { tick } from "svelte";
 import { get } from "svelte/store";
 
+import TokenGroupModal from "./components/board/TokenGroupModal.svelte";
+import ZoneBrowserModal from "./components/board/ZoneBrowserModal.svelte";
 import Settings from "./components/Settings.svelte";
 import ShortcutsOverlay from "./components/ShortcutsOverlay.svelte";
 import { dialogFocus, tabStops } from "./dialogFocus";
@@ -139,6 +141,78 @@ describe("the dialogs around a game", () => {
     expect(document.activeElement?.getAttribute("aria-label")).toBe("close keyboard shortcuts");
     closeShortcutsHelp();
     flushSync();
+    expect(document.activeElement).toBe(opener);
+  });
+
+  const card = (id: string) => ({
+    instance_id: id,
+    name: "Lightning Bolt",
+    owner: "me",
+    controller: "me",
+    type_line: "Instant",
+    known_by_you: true,
+  });
+  const zone = (kind: string, cards: object[] = []) => ({ kind, count: cards.length, cards });
+  const seat = {
+    id: "me",
+    name: "Me",
+    seat: 0,
+    life: 40,
+    library: zone("library"),
+    hand: zone("hand"),
+    graveyard: zone("graveyard", [card("bolt")]),
+    command: zone("command"),
+  };
+  const view = {
+    seats: [seat],
+    battlefield: zone("battlefield"),
+    exile: zone("exile"),
+    stack: zone("stack"),
+  };
+
+  it("a graveyard takes focus, keeps Tab in, and gives it back to the pile", async () => {
+    const { destroy } = render(
+      ZoneBrowserModal as never,
+      {
+        view,
+        viewerID: "me",
+        zoneKind: "graveyard",
+        ownerSeat: { id: "me", name: "Me" },
+        sendAction: () => {},
+        onClose: () => {},
+      } as never,
+    );
+    await tick();
+    const dialog = document.querySelector<HTMLElement>('[role="dialog"]')!;
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("close");
+    tabStops(dialog).at(-1)!.focus();
+    tab();
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("close");
+    destroy();
+    expect(document.activeElement).toBe(opener);
+  });
+
+  it("the list of a pile's copies takes focus and gives it back", async () => {
+    const members = [card("a"), card("b")];
+    const { destroy } = render(
+      TokenGroupModal as never,
+      {
+        groupKey: "g",
+        members,
+        attachmentsByHost: {},
+        view,
+        viewerID: "me",
+        combatMode: null,
+        canTap: true,
+        onUse: () => {},
+        onTarget: () => true,
+        onTapToggle: () => {},
+        onClose: () => {},
+      } as never,
+    );
+    await tick();
+    expect(document.querySelector('[role="dialog"]')?.contains(document.activeElement)).toBe(true);
+    destroy();
     expect(document.activeElement).toBe(opener);
   });
 });

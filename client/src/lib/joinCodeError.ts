@@ -7,8 +7,8 @@ const NOT_REACHED =
 
 // The server's sentences for a table that takes nobody (server/internal/lobby/lobby.go).
 const REFUSALS: Record<string, string> = {
-  "lobby: game is full": "That table is full. Ask the host if a seat opens up.",
-  "lobby: game already started": "That game has already started, so nobody can join it now.",
+  "game is full": "That table is full. Ask the host if a seat opens up.",
+  "game already started": "That game has already started, so nobody can join it now.",
 };
 
 /**

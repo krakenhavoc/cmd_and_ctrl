@@ -11,7 +11,7 @@ import (
 //	"Whenever you attack with two or more creatures, draw a card."
 //
 // Chivalric Alliance's trigger on its own: one draw per declaration of
-// two or more attackers (OncePerBatch), never one per attacker.
+// two or more attackers, in every combat of the turn, never one per attacker.
 //
 // No simplification.
 func init() {
@@ -21,9 +21,7 @@ func init() {
 		Name:         "Military Intelligence",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return ev.Actor == source.Controller && effects.B16PlayerAttackedWithAtLeast(ev, source, g, 2, label)
-			}, label, effects.Do(effects.DrawCards{N: 1}))),
+			effects.WheneverYouAttackWithAtLeast(2, label, effects.Do(effects.DrawCards{N: 1})),
 		},
 	})
 }

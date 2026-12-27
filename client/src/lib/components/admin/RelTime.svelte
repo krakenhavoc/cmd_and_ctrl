@@ -27,6 +27,6 @@
     white-space: nowrap;
   }
   .dim {
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
 </style>

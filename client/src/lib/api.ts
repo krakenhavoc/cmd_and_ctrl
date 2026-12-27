@@ -356,6 +356,27 @@ export async function getGame(id: string): Promise<GameMeta> {
   return (await res.json()) as GameMeta;
 }
 
+// fetchSeatTable reads the table this browser's seat is at, for the
+// pages around it (lib/guestSeat.ts): its meta, null when the server has
+// no such table, and undefined when it can't say. Plain fetch for the
+// reason tableIsClosed gives: a 401 here must not sign the tab out.
+export async function fetchSeatTable(gameID: string): Promise<GameMeta | null | undefined> {
+  const token = currentSession()?.token;
+  try {
+    const res = await fetch(`/games/${encodeURIComponent(gameID)}`, {
+      method: "GET",
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      credentials: "same-origin",
+    });
+    if (res.status === 404) return null;
+    if (!res.ok) return undefined;
+    const meta = (await res.json()) as GameMeta;
+    return { ...meta, players: meta.players ?? [] };
+  } catch {
+    return undefined;
+  }
+}
+
 // tableIsClosed answers the Game route's question after a failed dial
 // (#5082, ADR 0211 §4): was this table closed? A refused upgrade to an
 // archived table reaches the browser as a bare 1006, so the socket alone
@@ -1464,6 +1485,11 @@ export async function rejoinMyGame(path: string): Promise<Session> {
   };
   setSession(s);
   return s;
+}
+
+// rejoinTable is rejoinMyGame for a table known only by its id.
+export function rejoinTable(gameID: string): Promise<Session> {
+  return rejoinMyGame(`/me/games/${encodeURIComponent(gameID)}/session`);
 }
 
 // Rematch (#3285, ADR 0164). The caller is a seat at the finished table.

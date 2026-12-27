@@ -216,12 +216,20 @@
      shared class name renders unstyled here. Same tokens, same shape,
      the same trade BotFeed makes for the same reason; if the strip is
      ever extracted into a component of its own, both collapse into
-     it. */
+     it.
+
+     #8950: the strip is about 135px wide at 1180px with three opponents,
+     so the line has the strip's dismissible messages' least width (.toast)
+     and wraps like them: the text, then the cards, take a row of their own
+     when the row has no room. The close button keeps the corner. */
   .reveal-line {
+    position: relative;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
-    padding: 9px 10px 9px 14px;
+    gap: 4px 10px;
+    width: max(100%, 280px);
+    padding: 9px 40px 9px 14px;
     background: color-mix(in srgb, var(--surface) 94%, transparent);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
@@ -239,7 +247,7 @@
     letter-spacing: 0.14em;
     text-transform: uppercase;
     font-weight: 700;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -250,15 +258,16 @@
     color: var(--accent-strong);
   }
   .text {
-    flex: 1;
+    flex: 1 1 140px;
     min-width: 0;
+    overflow-wrap: anywhere;
   }
   .text strong {
     color: var(--fg);
     font-weight: 700;
   }
   .muted {
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .seat-dot {
     display: inline-block;
@@ -269,7 +278,9 @@
     margin-right: 4px;
   }
   .close {
-    flex: 0 0 auto;
+    position: absolute;
+    top: 5px;
+    right: 8px;
     width: 26px;
     height: 26px;
     padding: 0;

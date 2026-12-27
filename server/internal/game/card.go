@@ -1209,7 +1209,9 @@ type Card struct {
 	// snapshot and by clone, cleared when this permanent leaves the
 	// battlefield, and NOT a copiable value (CR 707.2). Written by
 	// Game.SetLinkedPermanentForEffect and read with
-	// Game.LinkedPermanentForEffect (linked_permanent.go).
+	// Game.LinkedPermanentForEffect (linked_permanent.go). The ref may name
+	// a card in exile instead: each of Timothar, Baron of Bats' Bats names
+	// "the exiled card" (#8895), which its own reader looks for in exile.
 	LinkedPermanent ObjectRef
 
 	// ChosenCard is the CARD one of this permanent's abilities chose last

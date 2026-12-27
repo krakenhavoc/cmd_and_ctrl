@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { L } from "../../client/src/lib/labels";
+import { adminLogin, createGame } from "./lobby-api";
 
 // Smoke tests validate the app boots and the router hands us the
 // expected entry view. They make no assumptions about server state
@@ -150,4 +151,22 @@ test("health endpoint is reachable through the client proxy", async ({ request }
   const res = await request.get("/healthz");
   expect(res.status()).toBe(200);
   expect(await res.text()).toBe("ok");
+});
+
+test("a visitor at a practice game is shown no other table, and the way back (#8943)", async ({
+  page,
+  context,
+  request,
+}) => {
+  const admin = await adminLogin(request);
+  const other = await createGame(request, admin, "Somebody else's table");
+  await page.goto("/");
+  await page.locator('a[href="#/practice"]').first().click();
+  await expect(page).toHaveURL(/#\/games\//);
+  const mine = new URL(page.url()).hash;
+
+  const tab = await context.newPage();
+  await tab.goto("/#/lobby");
+  await expect(tab.locator(`a[href="${mine}"]`)).toBeVisible();
+  await expect(tab.getByText(other.name)).toHaveCount(0);
 });

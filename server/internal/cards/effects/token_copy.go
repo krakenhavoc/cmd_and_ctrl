@@ -137,12 +137,68 @@ func (c CreateTokenCopiesTogether) Apply(ctx *Context) error {
 	}, c.Then)
 }
 
+// TokensGainHaste is "that token gains haste" over the tokens a creation
+// made: an effect on each token with no duration, not an exception to the
+// copy, so a copy of the token does not have haste (CR 707.2, Helm of the
+// Host's 2018-04-27 ruling, #8878). Run it from the creation's keyed tail,
+// so a creation that stops to ask a question still grants it.
+func TokensGainHaste(ctx *Context, ids []uuid.UUID, card string) error {
+	for _, id := range ids {
+		if err := (ScopedEffectFor{Target: id, Mods: []game.Mod{game.AddKeywordsMod("haste")},
+			Duration: game.IndefiniteDuration(), Label: card + " — haste"}).Apply(ctx); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// ThenTokensGainHaste is TokensGainHaste as the whole of what follows a
+// creation, the card's name the tail's Word. An on-disk key: never
+// renamed, never reused.
+var ThenTokensGainHaste = CardTail("then/created-tokens-gain-haste", func(ctx *Context, o game.TailOutcome) error {
+	return TokensGainHaste(ctx, o.IDs, o.Tail.Word)
+})
+
+// thenHasteAndExileAtNextEndStep is "It gains haste. Exile it at the
+// beginning of the next end step." over the tokens a creation made, for the
+// tail's Player: the card's name is the tail's Word. An on-disk key: never
+// renamed, never reused.
+var thenHasteAndExileAtNextEndStep = CardTail("then/created-tokens-gain-haste-exile-at-next-end-step", func(ctx *Context, o game.TailOutcome) error {
+	if len(o.IDs) == 0 {
+		return nil
+	}
+	if err := TokensGainHaste(ctx, o.IDs, o.Tail.Word); err != nil {
+		return err
+	}
+	return ScheduleDelayedTrigger{
+		At:         game.StepEnd,
+		Controller: o.Tail.Player,
+		Label:      o.Tail.Word + " — exile the token",
+		Cards:      append([]uuid.UUID(nil), o.IDs...),
+		Body:       ExileListedCardsBody,
+	}.Apply(ctx)
+})
+
+// CreateHastyTokenExiledAtNextEndStep is "Create a token that's a copy of
+// <tmpl>. It gains haste. Exile it at the beginning of the next end step."
+// (Mimic Vat) for `controller`, `card` naming the card that says so.
+func CreateHastyTokenExiledAtNextEndStep(ctx *Context, controller uuid.UUID, tmpl game.Card, card string) error {
+	then := WithWord(ctx.ItemTail(thenHasteAndExileAtNextEndStep), card)
+	then.Player = controller
+	return ctx.Game.CreateTokensKeyedForEffect(game.TokenCreation{
+		Controller: controller,
+		Source:     ctx.Source(),
+		Groups:     []game.TokenGroup{{Template: CopiedToken(tmpl), Count: 1}},
+	}, then)
+}
+
 // TokenCopyGainsHaste is the "except it has haste" exception clause
 // shared by every hasty-token-copy card — Reflection of Kiki-Jiki's
 // activated ability and Electroduplicate's sorcery both print exactly
 // this fragment on top of a scheduled sacrifice. Haste rides the
-// token's printed Keywords, not a Layer 6 grant: a token has no
-// catalog key of its own to hang one off.
+// token's printed Keywords, because an exception is part of what a later
+// copy copies (CR 707.9a). "That token GAINS haste" is not an exception:
+// use TokensGainHaste.
 func TokenCopyGainsHaste(t *game.Card) {
 	for _, kw := range t.Keywords {
 		if kw == "haste" {

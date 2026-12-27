@@ -40,8 +40,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"first strike", "haste"},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverThisAttacks("Kellogg, Dangerous Mind — create a Treasure",
+			// #8698: declared, so the bot prices what its own attack sets off.
+			effects.TriggerWithPurpose(effects.WheneverThisAttacks("Kellogg, Dangerous Mind — create a Treasure",
 				effects.Do(effects.CreateToken{Template: effects.TreasureToken(), N: 1})),
+				game.Purpose{Fires: game.FiresSelfAttacks, Tokens: 1}),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:        label,

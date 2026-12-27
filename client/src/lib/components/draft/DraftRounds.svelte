@@ -60,8 +60,8 @@
       <p class="help">This draft has closed. What is on this page stays until you leave it.</p>
     {/if}
     <div class="frow">
-      <a class="link-arrow" href={DRAFT_NEW_HASH}>{L.draftNewDraft} →</a>
-      {#if kept}<a class="link-arrow" href="#/drafts">{L.myDrafts} →</a>{/if}
+      <a class="link-arrow" href={DRAFT_NEW_HASH}>{L.draftNewDraft}</a>
+      {#if kept}<a class="link-arrow" href="#/drafts">{L.myDrafts}</a>{/if}
     </div>
   {:else if play}
     <div class="head">

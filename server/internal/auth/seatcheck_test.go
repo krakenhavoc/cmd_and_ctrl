@@ -62,8 +62,8 @@ type removedSpectators struct {
 	gone map[[2]uuid.UUID]bool
 }
 
-func (r removedSpectators) SpectatorRemoved(game, spec uuid.UUID) bool {
-	return r.gone[[2]uuid.UUID{game, spec}]
+func (r removedSpectators) SpectatorRemoved(p Principal) bool {
+	return r.gone[[2]uuid.UUID{p.GameID, p.SpectatorID}]
 }
 
 func TestWithSeatCheckRefusesARemovedSpectatorSession(t *testing.T) {

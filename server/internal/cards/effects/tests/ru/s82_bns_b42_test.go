@@ -212,6 +212,37 @@ func TestBNS42WildfireElementalAndZealotOfTheGodPharaoh(t *testing.T) {
 	}
 }
 
+// "Whenever an opponent is dealt noncombat damage" names one player, so one
+// ability that damages all three opponents is three triggers (CR 603.2c,
+// #8899). Master of Barbs' "one or more opponents" beside it is one.
+func TestBNS42WildfireElementalTriggersForEachOpponentDamaged(t *testing.T) {
+	const gearSmasher, masterOfBarbs = "01e81249-6c45-4fae-86ee-9ef5fbec99ec", "e8c36337-135c-460d-a1da-cc01743dda71"
+	for _, tc := range []struct {
+		name, oracle string
+		want         int
+	}{
+		{"Wildfire Elemental", bns42Wildfire, 3},
+		{"Master of Barbs", masterOfBarbs, 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			g := effectstest.NewCatalogGame(t)
+			me := g.Seats[0]
+			effectstest.AdvanceToMain(t, g)
+			effectstest.PushCatalogPermanent(g, me.ID, tc.name, "Creature", tc.oracle, false)
+			smasher := effectstest.PushCatalogPermanent(g, me.ID, "Embraal Gear-Smasher", "Creature — Human Warrior", gearSmasher, false)
+			rock := effectstest.PushCatalogPermanent(g, me.ID, "Rock", "Artifact", "", false)
+			bear := effectstest.B12Creature(g, me.ID, "Bear", "Creature — Bear", 2, 2)
+			if err := g.ActivateCatalogAbility(me.ID, smasher, 0, game.ActivateAbilityParams{SacrificeIDs: []uuid.UUID{rock}}); err != nil {
+				t.Fatalf("activate: %v", err)
+			}
+			effectstest.SettleWithoutPrompts(t, g)
+			if p, _ := effectstest.EffectivePTOf(t, g, bear); p != 2+tc.want {
+				t.Errorf("Bear power = %d after three opponents were damaged at once, want %d", p, 2+tc.want)
+			}
+		})
+	}
+}
+
 func TestBNS42WoodlandChampionCountsTokensAndFungalPlotsMakesThem(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	me := g.Seats[0]

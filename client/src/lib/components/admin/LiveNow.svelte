@@ -235,7 +235,7 @@
     font-size: 10px;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .totals dd {
     margin: 4px 0 0;
@@ -247,7 +247,7 @@
   .help {
     margin: -4px 0 0;
     font-size: 12px;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .tables {
     list-style: none;
@@ -308,7 +308,7 @@
     font-weight: 600;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .people {
     list-style: none;

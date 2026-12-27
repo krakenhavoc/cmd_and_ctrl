@@ -16,8 +16,9 @@ import (
 //	 end step."
 //
 // Okaun's flip-until-you-lose chain, carrying the entering creature and the
-// number of flips won. The first lost flip ends it and makes that many hasty
-// copies in one creation, which the keyed tail exiles at the next end step.
+// number of flips won. The first lost flip ends it and makes that many
+// copies in one creation, whose keyed tail gives them haste and exiles them at
+// the next end step.
 // The copy reads the creature's last-known values if it has left (CR 608.2h).
 //
 // No simplification.
@@ -73,7 +74,6 @@ func init() {
 		if !ok {
 			return nil
 		}
-		effects.TokenCopyGainsHaste(&tmpl)
 		return ctx.Game.CreateTokensKeyedForEffect(game.TokenCreation{
 			Controller: ctx.Controller(),
 			Source:     ctx.Source(),
@@ -82,5 +82,5 @@ func init() {
 	})
 }
 
-var mirrorMarchExile = effects.SocB8ExileTokensAtNextEndStep("mirror-march/exile-the-copies",
+var mirrorMarchExile = effects.HasteAndExileTokensAtNextEndStep("mirror-march/exile-the-copies", "Mirror March",
 	"Mirror March — exile the tokens")

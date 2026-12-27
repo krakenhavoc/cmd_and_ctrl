@@ -7,8 +7,8 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 
 // incubateThatSpellsManaValue is "incubate X, where X is that spell's
 // mana value" on a cast trigger (Chrome Host Seedshark, Brimaz, Blight
-// of Oreskos): the spell wherever it is now, with its announced X while
-// it is still on the stack (triggeringSpellManaValue).
+// of Oreskos): the spell on the stack with its announced X, or as it last
+// existed there (triggeringSpellManaValue).
 func IncubateThatSpellsManaValue(g *game.Game, item *game.StackItem) error {
 	return Incubate{N: TriggeringSpellManaValue(g, item)}.Apply(NewContext(g, item))
 }

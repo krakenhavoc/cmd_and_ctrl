@@ -1,6 +1,7 @@
 package testsl
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/google/uuid"
@@ -297,5 +298,108 @@ func TestLeftGraveyardALandPlayThenACastInOneWindowTriggerTwice(t *testing.T) {
 				t.Errorf("%d triggers for a land play and a flashback cast in one priority window, want 2", got)
 			}
 		})
+	}
+}
+
+// #8890: a leaves-a-graveyard trigger looks back in time (CR 603.10a), so a
+// permanent does not see its own return, nor the return of cards that enter
+// together with it. It sees a card that leaves later as usual.
+
+// leftGraveyardWithReturners is every card of the table plus the two that can
+// watch their own return in play without help.
+func leftGraveyardWithReturners() []leftGraveyardCard {
+	return append(slices.Clone(leftGraveyardCards),
+		leftGraveyardCard{name: "Skeleton Crew", typeLine: "Creature — Skeleton Pirate", oracle: leftGraveyardSkeletonCrewOracle, creatureOnly: true},
+		leftGraveyardCard{name: "Teval's Judgment", typeLine: "Enchantment", oracle: "71fc2393-f55c-4b06-897c-fb7d4199b5f5"},
+	)
+}
+
+// leftGraveyardSaw is leftGraveyardTriggers plus src's triggers still waiting
+// for a mode: Teval's Judgment goes on the stack once its mode is chosen.
+func leftGraveyardSaw(g *game.Game, src uuid.UUID) int {
+	n := leftGraveyardTriggers(g, src)
+	for _, c := range g.PendingChoices {
+		if c != nil && c.Source == src {
+			n++
+		}
+	}
+	return n
+}
+
+const leftGraveyardSkeletonCrewOracle = "2536750c-3c4f-4e00-b517-680ad4fd2ecc"
+
+func TestLeftGraveyardASourceDoesNotSeeItsOwnReturn(t *testing.T) {
+	for _, tc := range leftGraveyardWithReturners() {
+		// Where the card stands among those returning with it: alone, or
+		// announced first, between or last.
+		for _, at := range []struct {
+			name          string
+			before, after int
+		}{{"alone", 0, 0}, {"first of three", 0, 2}, {"second of three", 1, 1}, {"last of three", 2, 0}} {
+			t.Run(tc.name+"/"+at.name, func(t *testing.T) {
+				g := effectstest.NewCatalogGame(t)
+				effectstest.AdvanceToMainOf(t, g, 0)
+				me := g.Seats[0]
+				src := effectstest.PushCatalogGraveyardCard(me, tc.name, tc.typeLine, tc.oracle, 3, 3)
+				var entries []game.BatchEntry
+				for i := 0; i < at.before; i++ {
+					entries = append(entries, game.BatchEntry{CardID: effectstest.SocB11GraveyardCreature(me, "Dead Bear"), From: game.ZoneGraveyard})
+				}
+				entries = append(entries, game.BatchEntry{CardID: src, From: game.ZoneGraveyard})
+				for i := 0; i < at.after; i++ {
+					entries = append(entries, game.BatchEntry{CardID: effectstest.SocB11GraveyardCreature(me, "Dead Bear"), From: game.ZoneGraveyard})
+				}
+				g.WithWriteLock(func() {
+					if err := g.PutOntoBattlefieldTogetherKeyedForEffect(entries, game.ZoneEntryOptions{}, game.KeyedTail{}); err != nil {
+						t.Fatalf("return: %v", err)
+					}
+				})
+				if !effects.OnBattlefield(g, src) {
+					t.Fatal("the card did not return")
+				}
+				if got := leftGraveyardSaw(g, src); got != 0 {
+					t.Errorf("%d triggers for its own return and the cards that came with it, want 0", got)
+				}
+				later := effectstest.SocB11GraveyardCreature(me, "Later Bear")
+				g.WithWriteLock(func() {
+					if err := g.ReturnFromGraveyardForEffect(later, game.ZoneBattlefield); err != nil {
+						t.Fatalf("later return: %v", err)
+					}
+				})
+				if got := leftGraveyardSaw(g, src); got != 1 {
+					t.Errorf("%d triggers after another card left later, want 1", got)
+				}
+			})
+		}
+	}
+}
+
+func TestSkeletonCrewsOwnAbilityMakesNoToken(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	effectstest.ActivateFromGraveyard(t, g, "Skeleton Crew", "Creature — Skeleton Pirate", leftGraveyardSkeletonCrewOracle, 3, 3,
+		"{C}{C}{C}{C}{C}{B}", game.ActivateAbilityParams{})
+	effectstest.PassPriorityAroundTable(t, g)
+	if effectstest.FindBattlefieldByName(g, "Skeleton Crew") == uuid.Nil {
+		t.Fatal("Skeleton Crew did not return")
+	}
+	if n := len(effectstest.BattlefieldIDsNamed(g, "Skeleton Pirate")); n != 0 {
+		t.Errorf("its own return made %d tokens, want 0", n)
+	}
+}
+
+func TestSyrKonradDoesNotSeeTheCardsReturnedWithHim(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	effectstest.PushCatalogGraveyardCard(me, "Bear", "Creature — Bear", "", 2, 2)
+	effectstest.PushCatalogGraveyardCard(me, "Syr Konrad, the Grim", "Legendary Creature — Human Knight", "14c3ff84-1e82-4606-a433-869fc52cc382", 5, 4)
+	effectstest.PushCatalogGraveyardCard(me, "Bear", "Creature — Bear", "", 2, 2)
+	life := opp.Life
+	effectstest.CastCatalogSpell(t, g, "Rise of the Dark Realms", "Sorcery", "e5223a09-f732-4747-8914-e6546ab0ef4c", nil)
+	effectstest.PassPriorityAroundTable(t, g)
+	if effectstest.FindBattlefieldByName(g, "Syr Konrad, the Grim") == uuid.Nil {
+		t.Fatal("Syr Konrad did not return")
+	}
+	if opp.Life != life {
+		t.Errorf("an opponent's life changed by %d, want 0", opp.Life-life)
 	}
 }

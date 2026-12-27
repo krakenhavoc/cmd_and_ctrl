@@ -272,6 +272,64 @@ func TestCharismaticConquerorOpponentRefusesAndGivesAVampire(t *testing.T) {
 	}
 }
 
+// #8891, the card's ruling: a permanent that is tapped, or no longer on the
+// battlefield, as the trigger resolves can't be tapped, so the opponent is
+// not asked and the Vampire is made. A permanent that left and came back is
+// a new object (CR 400.7), so it is gone too.
+func TestCharismaticConquerorMakesAVampireWhenThePermanentCantBeTapped(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		respond func(t *testing.T, g *game.Game, theirs uuid.UUID)
+	}{
+		{"tapped in response", func(t *testing.T, g *game.Game, theirs uuid.UUID) {
+			if err := g.TapTargetForEffect(theirs); err != nil {
+				t.Fatalf("tap: %v", err)
+			}
+		}},
+		{"sacrificed in response", func(t *testing.T, g *game.Game, theirs uuid.UUID) {
+			if err := g.SacrificePermanentForEffect(theirs); err != nil {
+				t.Fatalf("sacrifice: %v", err)
+			}
+		}},
+		{"left and came back", func(t *testing.T, g *game.Game, theirs uuid.UUID) {
+			if err := g.SacrificePermanentForEffect(theirs); err != nil {
+				t.Fatalf("sacrifice: %v", err)
+			}
+			if err := g.ReturnFromGraveyardForEffect(theirs, game.ZoneBattlefield); err != nil {
+				t.Fatalf("return: %v", err)
+			}
+		}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			g := effectstest.NewCatalogGame(t)
+			me, opp := g.Seats[0], g.Seats[1]
+			conqueror := effectstest.B12Push(g, me.ID, "Charismatic Conqueror", "Creature — Vampire Soldier", effectstest.CharismaticConquerorOracl, 2, 2)
+			theirs := effectstest.B12Permanent(g, opp.ID, "Their Rock", "Artifact")
+			g.WithWriteLock(func() { g.EmitEvent(game.Event{Kind: game.EventETB, Actor: opp.ID, CardID: theirs}) })
+			// The first trigger goes on the stack before the response.
+			effectstest.CastCatalogSpell(t, g, "Nothing", "Instant", "", nil)
+			if effectstest.TriggerOnStack(g, conqueror) == nil {
+				t.Fatal("the Conqueror's trigger is not on the stack")
+			}
+			// A returned permanent would trigger the Conqueror again, so the
+			// Conqueror is not there to see it: its trigger still resolves.
+			g.WithWriteLock(func() {
+				if tc.name == "left and came back" {
+					_ = g.ExileCardForEffect(conqueror)
+				}
+				tc.respond(t, g, theirs)
+			})
+			effectstest.PassPriorityAroundTable(t, g)
+			if effectstest.LatestConfirmFor(g, opp.ID) != nil {
+				t.Error("the opponent was asked to tap a permanent that can't be tapped")
+			}
+			if got := countVampireTokens(g, me.ID); got != 1 {
+				t.Errorf("Vampires %d, want 1", got)
+			}
+		})
+	}
+}
+
 // #7617: the prompt says what each answer does (the permanent a yes taps,
 // the token a no gives), and a restore keeps it.
 func TestCharismaticConquerorPromptDeclaresTheTapAndTheToken(t *testing.T) {

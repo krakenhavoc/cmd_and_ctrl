@@ -48,7 +48,7 @@ func init() {
 		}},
 		Static: []game.StaticAbility{
 			{
-				Label:     "Other creatures are Food artifacts in addition to their other types.",
+				Label:     "Other creatures are Food artifacts in addition to their other types and have \"{2}, {T}, Sacrifice this permanent: You gain 3 life.\"",
 				Layer:     game.Layer4Type,
 				AppliesTo: otherCreatures,
 				Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
@@ -60,7 +60,7 @@ func init() {
 					}
 				},
 			},
-			effects.GrantAbilities(otherCreatures, ygraFoodGrant),
+			effects.ContinuesFromEarlierLayer(effects.GrantAbilities(otherCreatures, ygraFoodGrant)),
 		},
 		Triggered: []game.TriggeredAbility{
 			effects.Ward(effects.WardSacrifice("a Food", effects.HasSubtype("Food")), "Ygra, Eater of All — ward, sacrifice a Food"),

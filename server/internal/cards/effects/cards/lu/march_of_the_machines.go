@@ -23,7 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Static: []game.StaticAbility{
 			{
-				Label:     "Each noncreature artifact is an artifact creature.",
+				Label:     "Each noncreature artifact is an artifact creature with power and toughness each equal to its mana value.",
 				Layer:     game.Layer4Type,
 				AppliesTo: marchOfTheMachinesApplies,
 				Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
@@ -37,6 +37,8 @@ func init() {
 				Layer:     game.Layer7PT,
 				SubLayer:  game.SubLayer7B_Set,
 				AppliesTo: marchOfTheMachinesAppliesToPT,
+				// CR 613.6: one printed effect, begun in layer 4.
+				ContinuesAfterRemoval: true,
 				Apply: func(c *game.Characteristic, target *game.Card, _ *game.Game, _ *game.Card) {
 					mv := target.ManaValue()
 					c.Power, c.Toughness = mv, mv

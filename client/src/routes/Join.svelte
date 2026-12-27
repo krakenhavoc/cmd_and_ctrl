@@ -483,7 +483,7 @@
     min-width: 0;
   }
   .sname.dim {
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-weight: 500;
   }
   .seat.open.yours .sname.dim {
@@ -501,7 +501,7 @@
     overflow: hidden;
   }
   .sstat.you {
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .seat.open.yours .sstat.you {
     color: var(--accent-strong);
@@ -519,7 +519,7 @@
     background: var(--accent);
   }
   .help.dim {
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .chips {
     display: flex;
@@ -545,7 +545,7 @@
   .meta {
     font-family: var(--font-mono);
     font-size: 11px;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     letter-spacing: 0.04em;
   }
   .meta code {
@@ -589,7 +589,7 @@
     font-size: 10px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .divider::before,
   .divider::after {

@@ -501,6 +501,127 @@ func TestC2B10TimotharExilesADeadVampireForABatThatReturnsIt(t *testing.T) {
 	}
 }
 
+// c2b10Bats puts Timothar out, kills a Vampire card and pays {1}; the Bats
+// it makes can attack.
+func c2b10Bats(t *testing.T, g *game.Game, me *game.Player, want int) (vamp uuid.UUID, bats []uuid.UUID) {
+	t.Helper()
+	effectstest.B12Push(g, me.ID, "Timothar, Baron of Bats", "Legendary Creature — Vampire Noble", c2b10Timothar, 4, 4)
+	vamp = effectstest.B12Creature(g, me.ID, "Dead Vampire", "Creature — Vampire", 2, 2)
+	effectstest.B15Destroy(t, g, vamp)
+	effectstest.B06AddMana(me, "B")
+	effectstest.AnswerPayUnless(t, g, me.ID, true)
+	effectstest.PassPriorityAroundTable(t, g)
+	bats = effectstest.BattlefieldIDsNamed(g, "Bat")
+	if len(bats) != want || !g.Exile.Contains(vamp) {
+		t.Fatalf("%d Bats, want %d (Vampire exiled: %v)", len(bats), want, g.Exile.Contains(vamp))
+	}
+	g.WithWriteLock(func() {
+		for i := range g.Battlefield.Cards {
+			g.Battlefield.Cards[i].SummonedThisTurn = false
+		}
+	})
+	return vamp, bats
+}
+
+// #8895: only Timothar has ward. A Bolt at the Bat resolves with nothing
+// asked; one at Timothar asks for the discard (the control).
+func TestC2B10TimotharsBatHasNoWard(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	_, bats := c2b10Bats(t, g, me, 1)
+	effectstest.BoltWardedCreature(t, g, opp, bats[0])
+	if it := effectstest.TriggerOnStack(g, bats[0]); it != nil {
+		t.Errorf("a spell at the Bat triggered %q", it.Label)
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	if g.Battlefield.Contains(bats[0]) {
+		t.Error("the Bolt did not kill the Bat")
+	}
+	timothar := effectstest.FindBattlefieldByName(g, "Timothar, Baron of Bats")
+	effectstest.BoltWardedCreature(t, g, opp, timothar)
+	if effectstest.TriggerOnStack(g, timothar) == nil {
+		t.Error("a spell at Timothar did not trigger his ward")
+	}
+}
+
+// #8895: with a token doubler every Bat has the ability and the link (the
+// card's ruling), across a restore. The Bat that connects is sacrificed and
+// returns the card, whichever of the two it is, also when the other is
+// already dead; the other is then only sacrificed.
+func TestC2B10TimotharWithADoublerEachBatReturnsTheCard(t *testing.T) {
+	const procession = "7246d45b-2185-4cdd-981b-5419b7d52bce"
+	for _, tc := range []struct {
+		name     string
+		attack   []int
+		killed   int // -1: neither
+		wantBats int
+	}{
+		{"the first connects", []int{0}, -1, 1},
+		{"the second connects", []int{1}, -1, 1},
+		{"the second connects after the first died", []int{1}, 0, 0},
+		{"both connect", []int{0, 1}, -1, 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			g := effectstest.NewCatalogGame(t)
+			effectstest.B12Push(g, g.Seats[0].ID, "Anointed Procession", "Enchantment", procession, 0, 0)
+			_, bats := c2b10Bats(t, g, g.Seats[0], 2)
+			g = effectstest.RestoreRoundTrip(t, g, true)
+			if tc.killed >= 0 {
+				effectstest.B15Destroy(t, g, bats[tc.killed])
+			}
+			var attackers []uuid.UUID
+			for _, i := range tc.attack {
+				attackers = append(attackers, bats[i])
+			}
+			effectstest.DeclareAttack(t, g, g.Seats[1].ID, attackers...)
+			effectstest.AdvanceTo(t, g, game.StepCombatDamage)
+			// Two triggers at once ask for their order; either will do.
+			effectstest.AnswerAnyTriggerOrderPrompt(t, g, g.Seats[0].ID)
+			effectstest.PassPriorityAroundTable(t, g)
+			if got := len(effectstest.BattlefieldIDsNamed(g, "Bat")); got != tc.wantBats {
+				t.Errorf("%d Bats left, want %d", got, tc.wantBats)
+			}
+			if got := len(effectstest.BattlefieldIDsNamed(g, "Dead Vampire")); got != 1 {
+				t.Fatalf("%d Dead Vampires on the battlefield, want 1", got)
+			}
+			if back, _ := findCardByName(g, "Dead Vampire"); !back.Tapped {
+				t.Error("the Vampire did not return tapped")
+			}
+		})
+	}
+}
+
+// The Bat's trigger names the card also when the Bat dies in response
+// (CR 608.2h), and a Bat saved by a binary from before the per-Bat link
+// still returns its card through the card's own link (#8895).
+func TestC2B10TimotharsBatFindsTheCardWhenDeadOrFromAnOldSave(t *testing.T) {
+	for _, tc := range []struct {
+		name            string
+		dies, noOwnLink bool
+	}{{"the Bat died in response", true, false}, {"an old save", false, true}} {
+		t.Run(tc.name, func(t *testing.T) {
+			g := effectstest.NewCatalogGame(t)
+			_, bats := c2b10Bats(t, g, g.Seats[0], 1)
+			if tc.noOwnLink {
+				g.WithWriteLock(func() { g.SetLinkedPermanentForEffect(bats[0], game.ObjectRef{}) })
+			}
+			effectstest.DeclareAttack(t, g, g.Seats[1].ID, bats[0])
+			effectstest.AdvanceTo(t, g, game.StepCombatDamage)
+			if effectstest.TriggerOnStack(g, bats[0]) == nil {
+				t.Fatal("the Bat's trigger is not on the stack")
+			}
+			if tc.dies {
+				g.WithWriteLock(func() { _ = g.SacrificePermanentForEffect(bats[0]) })
+			}
+			g = effectstest.RestoreRoundTrip(t, g, true)
+			effectstest.PassPriorityAroundTable(t, g)
+			if effectstest.FindBattlefieldByName(g, "Dead Vampire") == uuid.Nil {
+				t.Error("the Vampire did not return")
+			}
+		})
+	}
+}
+
 func TestC2B10TimotharDeclinedOrTokenOrOtherPlayersVampireDoesNothing(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	me, opp := g.Seats[0], g.Seats[1]

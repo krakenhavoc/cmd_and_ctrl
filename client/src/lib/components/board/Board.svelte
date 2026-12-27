@@ -6257,7 +6257,7 @@
     border-radius: 6px;
     border: 1px solid var(--border);
     background: var(--surface);
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-size: 12px;
     line-height: 1;
     cursor: pointer;
@@ -6349,7 +6349,7 @@
     border-radius: 6px;
     border: 1px solid var(--border);
     background: var(--surface);
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     line-height: 1;
     cursor: pointer;
   }

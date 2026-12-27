@@ -57,6 +57,17 @@ func (g *Game) beginSimultaneousEntryLocked() (release func()) {
 	return func() { g.entryOrdinalShared = 0 }
 }
 
+// EnteredTogetherForEffect reports whether both permanents are on the
+// battlefield and entered it in one simultaneous entry. It is what a
+// trigger that looks back in time asks (CR 603.10a): a permanent that
+// entered with the card whose move it watches was not on the battlefield
+// before that move, so it does not see it (#8890). False for a permanent
+// restored from a file older than the ordinal. Caller must hold g.mu.
+func (g *Game) EnteredTogetherForEffect(a, b uuid.UUID) bool {
+	ca, cb := findBattlefieldCard(g, a), findBattlefieldCard(g, b)
+	return ca != nil && cb != nil && ca.EntryOrdinal != 0 && ca.EntryOrdinal == cb.EntryOrdinal
+}
+
 // restoreEntryOrdinalsLocked is the restore half: the counter resumes
 // past every ordinal a restored permanent carries — phased-out ones
 // included, since phasing is not an entry (CR 702.26d) — so the next

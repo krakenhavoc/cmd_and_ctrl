@@ -1,6 +1,7 @@
 package aiseat
 
 import (
+	"slices"
 	"sort"
 
 	"github.com/google/uuid"
@@ -46,7 +47,16 @@ type DeckCard struct {
 	// (game.Purpose.TutorsAnyCard, #8588): Demonic Tutor. Read off the
 	// card's own catalog row, as Wipe is.
 	TutorsAnyCard bool
-	Count         int
+	// Creature is set for a creature card one of the deck's own spells
+	// could return from its owner's graveyard (#8549), with its printed
+	// body: what a player who built a reanimator deck knows its targets
+	// are worth. ReturnedBy names those spells, sorted
+	// (game.ReanimationsAmongForEffect).
+	Creature         bool
+	Power, Toughness int
+	Keywords         []string
+	ReturnedBy       []string
+	Count            int
 }
 
 // OwnDeckReader is an optional Policy extension (ADR 0247 §1): a policy
@@ -69,6 +79,7 @@ func OwnDeckOf(g *game.Game, seat uuid.UUID) []DeckCard {
 		return nil
 	}
 	byName := map[string]*DeckCard{}
+	var owned []*game.Card
 	add := func(z *game.Zone) {
 		if z == nil {
 			return
@@ -78,6 +89,7 @@ func OwnDeckOf(g *game.Game, seat uuid.UUID) []DeckCard {
 			if c.Owner != seat || c.IsToken() || c.Name == "" {
 				continue
 			}
+			owned = append(owned, c)
 			d := byName[c.Name]
 			if d == nil {
 				d = &DeckCard{Name: c.Name, Land: c.IsLand(), ManaValue: c.ManaValue(), Wipe: deckCardWipes(c), TutorsAnyCard: game.CardPurposeOfPtr(c).TutorsAnyCard > 0}
@@ -100,6 +112,15 @@ func OwnDeckOf(g *game.Game, seat uuid.UUID) []DeckCard {
 		add(g.Stack)
 		add(g.Exile)
 		add(g.PhasedOut)
+		returned := g.ReanimationsAmongForEffect(seat, owned)
+		for _, c := range owned {
+			d := byName[c.Name]
+			if by := returned[c.Name]; len(by) > 0 && !d.Creature {
+				d.Creature, d.ReturnedBy = true, by
+				d.Power, d.Toughness = c.Power, c.Toughness
+				d.Keywords = slices.Clone(c.Keywords)
+			}
+		}
 	})
 	out := make([]DeckCard, 0, len(byName))
 	for _, d := range byName {

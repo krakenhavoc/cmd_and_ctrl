@@ -371,6 +371,33 @@ func TestSweepDOzolithAddsACounterToYourArtifactsAndCreatures(t *testing.T) {
 	}
 }
 
+// "Cycling {2}" (#8898): from the hand, for {2}, the Ozolith is discarded and
+// its owner draws a card. The counter ability keeps row 0.
+func TestSweepDOzolithCycles(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	effectstest.AdvanceToMain(t, g)
+	oz := effectstest.PushCatalogHandCard(me, "Ozolith, the Shattered Spire", "Legendary Artifact", sweepDOzolithOracle)
+	top := uuid.New()
+	me.Library.PushTop(game.Card{InstanceID: top, Name: "Top Card", TypeLine: "Instant", Owner: me.ID, Controller: me.ID})
+	if err := g.ActivateCatalogAbility(me.ID, oz, 1, game.ActivateAbilityParams{Strict: true}); err == nil {
+		t.Fatal("cycled with no mana")
+	}
+	if err := g.AddManaForEffect(me.ID, uuid.Nil, "{C}{C}"); err != nil {
+		t.Fatalf("AddManaForEffect: %v", err)
+	}
+	if err := g.ActivateCatalogAbility(me.ID, oz, 1, game.ActivateAbilityParams{Strict: true}); err != nil {
+		t.Fatalf("cycle: %v", err)
+	}
+	if !me.Graveyard.Contains(oz) {
+		t.Error("the Ozolith was not discarded as the cost")
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	if !me.Hand.Contains(top) {
+		t.Error("cycling did not draw the top card")
+	}
+}
+
 func TestSweepDMoraugPumpsByTimesAttacked(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	me := g.Seats[0]
