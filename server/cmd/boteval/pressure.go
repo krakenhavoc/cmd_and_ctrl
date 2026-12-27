@@ -49,8 +49,11 @@ func runPressure(args []string) int {
 		label = fmt.Sprintf("contestant %d", *watch)
 	}
 	s := botarena.SummarizePressure(games, *watch, label)
+	if s.OtherSizes > 0 {
+		fmt.Fprintf(os.Stderr, "boteval pressure: skipped %d games that didn't seat four: the summary's roles are a four-seat table's (the arena report's teammate fire covers an Emperor table)\n", s.OtherSizes)
+	}
 	if s.Games == 0 {
-		fmt.Fprintln(os.Stderr, "boteval pressure: no game carries a pressure record: play them with `boteval arena --pressure`")
+		fmt.Fprintln(os.Stderr, "boteval pressure: no four-seat game carries a pressure record: play them with `boteval arena --pressure`")
 		return 1
 	}
 	if *asJSON {
