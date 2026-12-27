@@ -291,13 +291,14 @@ func (p *Policy) counterWary(st *state, moves []legal.Move, d aiseat.Decision) (
 	now, later, wait := p.counterWaitTest(risk, v, cp.FromZone == "command")
 	threshold := p.cfg.PassThreshold
 	alt, altVal, altCost := -1, 0.0, 0
+	held := p.baitHeldCards(st, moves, d.Index, card, cost, risk)
 	for j := range moves {
 		if j == d.Index || moves[j].Kind != legal.KindCast || !planEligible(moves[j]) || vals[j] <= threshold {
 			continue
 		}
 		jcp := decode[castParams](moves[j].Params)
 		jc := st.castCard(jcp)
-		if jc == nil || isLand(jc) || jc.InstanceID == card.InstanceID {
+		if jc == nil || isLand(jc) || jc.InstanceID == card.InstanceID || held[jc.InstanceID] {
 			continue
 		}
 		jcost, ok := st.planCastCost(moves[j], jc, jcp)
