@@ -15,8 +15,8 @@ import (
 //	 Choose a Background (You can have a Background as a second commander.)"
 //
 // X is read as the trigger resolves (CR 608.2h): the current power of each other
-// Dragon on the battlefield and the printed power of each Dragon card in the
-// graveyard. The pump is pinned to this object, so a Skanos that has left and
+// Dragon on the battlefield and the power of each Dragon card in the
+// graveyard (a * by its own ability, CR 208.2a). The pump is pinned to this object, so a Skanos that has left and
 // come back is not pumped (CR 400.7). Choose a Background is a deck-building
 // rule the deck validator applies (deck/partner.go).
 //
