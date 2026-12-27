@@ -54,6 +54,12 @@ type ownLibrary struct {
 	// spellsAt[i] is the expected nonland cards of mana value i, the
 	// last one counting that value and above.
 	spellsAt [ownLibraryMaxMV + 1]float64
+	// known is the library cards the bot knows, by their depth (0 is the
+	// top), and pool the make-up of the rest (known_library.go, #8625).
+	// Both are nil when it knows none, or with the switch off; the
+	// fields above count known cards and pool together.
+	known map[int]knownCard
+	pool  *ownLibrary
 }
 
 // ownLibraryMaxMV is the last mana value ownLibrary.spellsAt keeps apart.
@@ -115,10 +121,11 @@ func (p *Policy) ownLibraryFor(st *state) *ownLibrary {
 		count(&st.view.Exile)
 		count(&st.view.PhasedOut)
 	}
+	known, knownNames := p.knownLibraryCards(st)
 	var lands, wipes, total float64
 	var spells [ownLibraryMaxMV + 1]float64
 	for _, d := range p.ownDeck {
-		left := d.Count - seen[d.Name]
+		left := d.Count - seen[d.Name] - knownNames[d.Name]
 		if left <= 0 {
 			continue
 		}
@@ -132,14 +139,20 @@ func (p *Policy) ownLibraryFor(st *state) *ownLibrary {
 		}
 		spells[min(max(d.ManaValue, 0), ownLibraryMaxMV)] += float64(left)
 	}
-	if total <= 0 {
+	if total <= 0 && len(known) == 0 {
 		return nil
 	}
-	lib := st.seat.Library.Count
-	scale := float64(lib) / total
+	lib := st.seat.Library.Count - len(known)
+	scale := 0.0
+	if total > 0 {
+		scale = float64(lib) / total
+	}
 	m := &ownLibrary{lib: lib, lands: lands * scale, wipes: wipes * scale, names: p.ownNames}
 	for i := range spells {
 		m.spellsAt[i] = spells[i] * scale
+	}
+	if len(known) > 0 {
+		return m.withKnown(known)
 	}
 	return m
 }
@@ -205,13 +218,16 @@ func (st *state) spellShareOr(maxMV int, base float64) float64 {
 
 // drawFindsLand is the chance that n cards drawn hold at least one land:
 // hypergeometric on the library under the switch, and independent draws
-// at `base` without it.
-func (st *state) drawFindsLand(n int, base float64) float64 {
+// at drawnLandShare without it.
+func (st *state) drawFindsLand(n int) float64 {
 	if n <= 0 {
 		return 0
 	}
 	if st.ownLib == nil {
-		return 1 - math.Pow(1-base, float64(n))
+		return 1 - math.Pow(1-drawnLandShare, float64(n))
+	}
+	if st.ownLib.known != nil {
+		return st.ownLib.nextHoldsLand(n)
 	}
 	return hypergeomAny(st.ownLib.lib, st.ownLib.landCount(), n)
 }

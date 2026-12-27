@@ -35,6 +35,9 @@ func (st *state) wipeOutsShare(cfg Config) float64 {
 	if !cfg.WipeReserveCountsOuts || st.ownLib == nil {
 		return 1
 	}
+	if st.ownLib.known != nil {
+		return 1 - st.ownLib.nextHoldsWipe(wipeOutsDraws)
+	}
 	return 1 - hypergeomAny(st.ownLib.lib, st.ownLib.wipeCount(), wipeOutsDraws)
 }
 

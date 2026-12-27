@@ -24,6 +24,8 @@ func printedGapB43TarmogoyfToken() TokenTemplate {
 			Layer:    game.Layer7PT,
 			Label:    "Power is the number of card types among cards in all graveyards; toughness is that plus 1.",
 			SubLayer: game.SubLayer7A_CDA,
+			// #8617: its toughness is 1 with no card in any graveyard.
+			GraveyardCDA: true,
 			AppliesTo: func(target *game.Card, _ *game.Game, source *game.Card) bool {
 				return target.InstanceID == source.InstanceID
 			},

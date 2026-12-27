@@ -2,6 +2,7 @@ package heuristic
 
 import (
 	"math"
+	"reflect"
 	"testing"
 
 	"github.com/google/uuid"
@@ -117,7 +118,7 @@ func TestOwnLibraryNeedsTheSwitchAndThisSeatsDeck(t *testing.T) {
 	}
 	// With the switch off every consumer keeps its constant.
 	st.ownLib = nil
-	if st.libraryLandShare() != 0.4 || st.spellShareOr(3, 0.4) != 0.4 || !near(st.drawFindsLand(2, 0.36), 1-0.64*0.64) {
+	if st.libraryLandShare() != 0.4 || st.spellShareOr(3, 0.4) != 0.4 || !near(st.drawFindsLand(2), 1-0.64*0.64) {
 		t.Error("a consumer moved off its constant with no model")
 	}
 }
@@ -135,7 +136,7 @@ func TestOwnLibraryReadsNothingOfAnotherSeat(t *testing.T) {
 	opp.Graveyard.Cards = nil
 	st.view.Exile.Cards = libCards(9, "Bear", libOpp, "Creature — Bear")
 	after := *p.ownLibraryFor(st)
-	if before != after {
+	if !reflect.DeepEqual(before, after) {
 		t.Errorf("the opponent's zones moved the model: %+v → %+v", before, after)
 	}
 }
@@ -144,7 +145,7 @@ func TestDrawFindsLandIsHypergeometric(t *testing.T) {
 	p, st := libState(89)
 	st.ownLib = p.ownLibraryFor(st)
 	want := 1 - (66.0/89)*(65.0/88)
-	if got := st.drawFindsLand(2, 0.36); !near(got, want) {
+	if got := st.drawFindsLand(2); !near(got, want) {
 		t.Errorf("two draws find a land %.4f, want %.4f", got, want)
 	}
 	if hypergeomAny(10, 10, 1) != 1 || hypergeomAny(10, 0, 5) != 0 || hypergeomAny(5, 1, 9) != 1 {
