@@ -35,14 +35,11 @@ func init() {
 		PrintedKeywords: []string{"menace"},
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventSacrifice, effects.JmpB1YouSacrificedACreature, "Kels, Fight Fixer — pay {U/B} to draw a card",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.MayPay{
-						Chooser:  item.Controller,
-						Cost:     "{U/B}",
-						Question: "Kels, Fight Fixer — pay {U/B} to draw a card?",
-						Then:     effects.MayPayDrawACard,
-					}.Apply(effects.NewContext(g, item))
-				}),
+				effects.Do(effects.MayPay{
+					Cost:     "{U/B}",
+					Question: "Kels, Fight Fixer — pay {U/B} to draw a card?",
+					Then:     effects.MayPayDrawACard,
+				})),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}, Sacrifice a creature: Kels gains indestructible until end of turn.",
