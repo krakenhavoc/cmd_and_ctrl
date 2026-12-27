@@ -2141,17 +2141,19 @@ body, or `{}`, is the plain one. See [Scheduled tables](#scheduled-tables-adr-02
 | 404 | game not found |
 | 409 | not enough players (min 2), or a Two-Headed Giant table without exactly four seats or with Archenemy on (ADR 0248), or one or more seats haven't uploaded a deck, or a Planechase table whose communal planar deck the server cannot build (no card database, or fewer cards than CR 901.15a's minimum); or the table has been archived (`code: "game_closed"`); or seats are still held (`code: "seats_held"`) |
 
-### Rematch: `POST /games/{id}/rematch`, `/rematch/accept`, `/rematch/leave` (ADR 0164, #3285)
+### Rematch: `POST /games/{id}/rematch`, `/rematch/accept`, `/rematch/leave`, `/rematch/watch` (ADR 0164, #3285)
 
 The host of a finished table offers the same game again. Each route is called
 with a **seat session at the finished table** (`Authorization: Bearer`, or the
-cookie); the admin token and a spectator are refused (403).
+cookie); the admin token and a spectator are refused (403). `/rematch/watch` is
+the other way round: a **spectator session** at the finished table, and nobody else.
 
 | Route | Who | Answers |
 |---|---|---|
 | `POST /games/{id}/rematch` | the table's host | 201, a seat session at the **new** table |
 | `POST /games/{id}/rematch/accept` | another human seat, while the offer is open | 200, a seat session at the new table |
 | `POST /games/{id}/rematch/leave` | another human seat | 204 |
+| `POST /games/{id}/rematch/watch` | a spectator of the finished table, once a rematch was offered | 200, a spectator session at the new table |
 
 "The host" is the table's host. When every human has lost and the bots won, the
 engine has nobody left to host, and the **first human seat** is the host for this
@@ -2175,6 +2177,11 @@ came from.
 **Accepting** seats the caller at the new table with their own deck, and answers
 the same way. **Leaving** records a no; the caller may still accept while the
 offer is open, but not after accepting.
+
+**Watching** (#8963) answers with a spectator session at the new table, as
+`POST /games/{id}/spectate` does. The new table has no invite, so the session at
+the old one is the credential. It works after the offer has closed, and shares the
+join and spectate rate limit. A person either table has blocked is refused (403).
 
 The offer is `GameView.rematch` on the old table ([protocol.md](protocol.md)): the
 new table's id, the host, whether the offer is `open`, and the viewer's own part.

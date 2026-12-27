@@ -1518,6 +1518,11 @@ export function acceptRematch(gameID: string): Promise<Session> {
   return rematchSession(`/games/${encodeURIComponent(gameID)}/rematch/accept`);
 }
 
+/** A spectator of the finished table goes to watch the new one (#8963). */
+export function watchRematch(gameID: string): Promise<Session> {
+  return rematchSession(`/games/${encodeURIComponent(gameID)}/rematch/watch`);
+}
+
 export async function leaveRematch(gameID: string): Promise<void> {
   await authFetch(`/games/${encodeURIComponent(gameID)}/rematch/leave`, { method: "POST" });
 }

@@ -40,6 +40,7 @@
     offerRematch,
     acceptRematch,
     leaveRematch,
+    watchRematch,
     answerAwaySeat,
     takeBackSeat,
     rejoinTable,
@@ -4084,6 +4085,16 @@
                 {#if !dockShown}
                   <!-- ADR 0111 PR 5: with the dock on screen, Back to
                        lobby is its primary; the banner stays here. -->
+                  {#if rematch.kind === "watch" && !matchDraft}
+                    <button
+                      type="button"
+                      class="att-btn"
+                      disabled={rematchBusy}
+                      onclick={() => void runRematch(() => watchRematch(gameID))}
+                    >
+                      {L.watchRematch}
+                    </button>
+                  {/if}
                   <button type="button" class="primary att-btn" onclick={back}>
                     {matchDraft ? L.draftBackToDraft : "Back to lobby"}
                   </button>

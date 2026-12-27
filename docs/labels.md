@@ -368,6 +368,7 @@ registered, or when this file is stale.
 | `inviteInApp` | `Invite in the app` | button | text | `lib/components/TablematePicker.svelte` | the friend picker's in-app invite (POST /games/{id}/invites/friend): the person sees it in their friends drawer and joins with one click; needs no bot (ADR 0213 §8) |
 | `takeFriendInvite` | `Take the seat` | button | text | `lib/components/PlayedWithDrawer.svelte` | takes the seat an in-app invite offers, from the drawer's Invites (POST /games/{id}/join with via friend, ADR 0213 §8) |
 | `declineFriendInvite` | `Dismiss` | button | text | `lib/components/PlayedWithDrawer.svelte` | drops an in-app invite from the drawer's Invites, silently (ADR 0213 §8) |
+| `watchRematch` | `Watch the rematch` | button | text | `routes/Game.svelte` | a finished table's banner, for a spectator once the rematch's table exists (#8963) |
 | `watchFriendsTable` | `Watch their table` | button | text | `lib/components/PlayedWithDrawer.svelte` | watches a friend's table: from their presence where the host lets friends of the players watch, or from an in-app invite to watch (ADR 0213 §8) |
 | `askToJoin` | `Ask to join` | button | text | `lib/components/PlayedWithDrawer.svelte` | asks a friend at a lobby table with an empty seat to let you in; they answer from their drawer (ADR 0213 §8) |
 | `askToWatch` | `Ask to watch` | button | text | `lib/components/PlayedWithDrawer.svelte` | asks a friend at a table to let you watch; they answer from their drawer (ADR 0213 §8) |
