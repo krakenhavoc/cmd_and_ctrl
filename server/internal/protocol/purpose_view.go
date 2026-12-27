@@ -1741,6 +1741,9 @@ type SacrificePayoffView struct {
 	// MillsAtPower: its controller mills cards equal to the sacrificed
 	// creature's power (#7804).
 	MillsAtPower bool `json:"mills_at_power,omitempty"`
+	// Of is the class of permanent given up: "land", "creature",
+	// "artifact" or "creature_or_artifact" (#8698).
+	Of string `json:"of,omitempty"`
 }
 
 // LandfallPayoffView is game.LandfallPayoff on the wire: what a landfall
@@ -2418,6 +2421,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 			Counters:                       sp.Counters,
 			DrawsAtPower:                   sp.DrawsAtPower,
 			MillsAtPower:                   sp.MillsAtPower,
+			Of:                             string(sp.Of),
 		}
 	}
 	if w := p.Answers.Wire(); len(w) > 0 {

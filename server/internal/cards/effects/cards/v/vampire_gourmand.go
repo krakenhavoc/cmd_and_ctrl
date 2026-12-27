@@ -27,11 +27,11 @@ func init() {
 		Name:         "Vampire Gourmand",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WithSacrificePayoff(effects.WheneverThisAttacks("Vampire Gourmand — you may sacrifice another creature to draw a card and be unblockable",
+			effects.AttackSacrificePayoff(effects.WheneverThisAttacks("Vampire Gourmand — you may sacrifice another creature to draw a card and be unblockable",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.MaySacrificeOne(g, item, "Vampire Gourmand — sacrifice another creature to draw a card, and this creature can't be blocked this turn?",
 						effects.Creature(), true, vampireGourmandSacrificed)
-				}), game.SacrificePayoff{Draws: 1}),
+				}), game.SacrificePayoff{Draws: 1, Of: game.SacrificeOfCreature}),
 		},
 	})
 }

@@ -31,8 +31,10 @@ func init() {
 			effects.MaxBlockers(effects.OnMatching(effects.And(effects.Creature(), effects.YouControl(), effects.B41HasACounter())), 1),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEntersOrAttacks("Michelangelo, Mutant BFF — create a Mutagen token",
+			// #8698: the attack half, declared so the bot prices its own attack.
+			effects.TriggerWithPurpose(effects.WhenThisEntersOrAttacks("Michelangelo, Mutant BFF — create a Mutagen token",
 				effects.Do(effects.CreateToken{Template: effects.MutagenToken(), N: 1})),
+				game.Purpose{Fires: game.FiresSelfAttacks, Tokens: 1}),
 		},
 	})
 }
