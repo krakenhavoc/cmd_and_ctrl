@@ -29,7 +29,7 @@ func init() {
 			}),
 			effects.Targeting(
 				effects.WheneverYouCast(effects.OfColor("U"), "Gadwick — tap target nonland permanent an opponent controls",
-					effects.B36TapChosenCreature),
+					effects.Do(effects.TapChosenTarget{})),
 				effects.TargetPermanent("target nonland permanent an opponent controls", effects.Nonland(), effects.OpponentControls())),
 		},
 	})

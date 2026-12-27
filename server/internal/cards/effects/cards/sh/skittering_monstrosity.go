@@ -22,7 +22,7 @@ func init() {
 		Name:         "Skittering Monstrosity",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverYouCast(effects.Creature(), "Skittering Monstrosity — sacrifice this creature", effects.SacrificeThisIfStillOnBattlefield),
+			effects.WheneverYouCast(effects.Creature(), "Skittering Monstrosity — sacrifice this creature", effects.Do(effects.SacrificeThisPermanent{})),
 		},
 	})
 }

@@ -24,9 +24,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WhenThisEntersOrAttacks("Xolatoyac, the Smiling Flood — put a flood counter on target land",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.FloodTargetLand(effects.NewContext(g, item), "Xolatoyac, the Smiling Flood")
-				}), effects.TargetPermanent("target land", effects.Land())),
+				effects.Do(effects.TypeCounterOnTheTargets{Kind: "flood", CardName: "Xolatoyac, the Smiling Flood"})), effects.TargetPermanent("target land", effects.Land())),
 			effects.AtYourEndStep("Xolatoyac, the Smiling Flood — untap each permanent you control with a counter on it",
 				effects.Do(effects.UntapCounteredPermanentsYouControl{})),
 		},

@@ -33,17 +33,9 @@ func init() {
 		}},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WheneverYouCast(effects.Creature(), "Pavitr's Seva — put a +1/+1 counter on target creature you control; it gains flying until end of turn",
-				func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
-					id, ok := effects.B16FirstLegalTargetCard(ctx)
-					if !ok || !effects.OnBattlefield(g, id) {
-						return nil
-					}
-					if err := (effects.AddCounter{Target: id, Kind: game.CounterPlusOne, N: 1}).Apply(ctx); err != nil {
-						return err
-					}
-					return effects.GrantKeywordUntilEOT{Target: id, Keywords: []string{"flying"}, Label: "Pavitr's Seva — flying until end of turn"}.Apply(ctx)
-				}),
+				effects.Do(
+					effects.CounterOnChosenTarget{Kind: game.CounterPlusOne, N: 1},
+					effects.TheTargetGetsUntilEOT{Keywords: []string{"flying"}, Label: "Pavitr's Seva — flying until end of turn"})),
 				effects.TargetCreature("target creature you control", effects.YouControl())),
 		},
 	})

@@ -188,6 +188,7 @@ func TestOldB482AngelheartVialStoresDamageAndSpendsFour(t *testing.T) {
 	effectstest.AdvanceToMain(t, g)
 	vial := effectstest.B12Push(g, me.ID, "Angelheart Vial", "Artifact", oldB482VialOracle, 0, 0)
 	effectstest.GptB1DamagePlayer(g, me.ID, 5)
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	effectstest.AnswerLatestTriggerPrompt(t, g, me.ID, true)
 	effectstest.PassPriorityAroundTable(t, g)
@@ -195,6 +196,7 @@ func TestOldB482AngelheartVialStoresDamageAndSpendsFour(t *testing.T) {
 		t.Fatalf("charge counters %d, want 5 (damage dealt)", n)
 	}
 	effectstest.GptB1DamagePlayer(g, me.ID, 2)
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	effectstest.AnswerLatestTriggerPrompt(t, g, me.ID, false)
 	effectstest.PassPriorityAroundTable(t, g)

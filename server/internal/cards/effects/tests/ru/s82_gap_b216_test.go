@@ -180,6 +180,7 @@ func TestGapB216SwinemasterMakesATappedAttackingBoarWhenYouPay(t *testing.T) {
 		effectstest.PassPriorityAroundTable(t, g)
 		gapB216Mana(t, g, me, 1, "{G}")
 		effectstest.AnswerPayUnless(t, g, me.ID, pay)
+		effectstest.PassAndSettleAttackSplit(t, g, me.ID)
 		n := effectstest.B16CountNamed(g, "Boar")
 		if !pay && n != 0 {
 			t.Errorf("declined: %d Boars, want none", n)

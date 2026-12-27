@@ -12,11 +12,15 @@ import (
 // F154YoureDealtDamage is "whenever you're dealt damage," as an augment
 // condition: damage dealt to the combined creature's controller.
 func F154YoureDealtDamage() AugmentTrigger {
-	return AugmentWhen([]game.EventKind{game.EventDealDamage},
+	when := AugmentWhen([]game.EventKind{game.EventDealDamage},
 		func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 			_, ok := B43YouWereDealtDamage(ev, source, g)
 			return ok
 		})
+	// #9065: once each time, however many sources hit you together.
+	return func(h game.TriggeredAbility, label string) game.TriggeredAbility {
+		return WithAtBatchEnd(when(h, label), ThatMuchDamage())
+	}
 }
 
 // F154NontokenCreatureYouControlDied is "whenever a nontoken creature you

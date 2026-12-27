@@ -28,9 +28,9 @@ func init() {
 		Activated:    []effects.ActivatedAbility{effects.Monstrosity(effects.ManaCost("{4}{G}{G}"), 2)},
 		Static:       []game.StaticAbility{effects.MonstrousKeywords("reach")},
 		Triggered: []game.TriggeredAbility{
-			effects.OnCombatDamage(swarmbornGiantDealtCombatDamage,
+			effects.WithAtBatchEnd(effects.OnCombatDamage(swarmbornGiantDealtCombatDamage,
 				"Swarmborn Giant — sacrifice this creature",
-				effects.Do(effects.Instruction(effects.SacrificeThisIfStillHere))),
+				effects.Do(effects.Instruction(effects.SacrificeThisIfStillHere))), effects.ThatMuchDamage()),
 		},
 	})
 }

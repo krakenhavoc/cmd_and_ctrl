@@ -31,7 +31,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}, Remove X ki counters from this creature: Tap X target creatures.",
-			Purpose: game.Purpose{Answers: game.AnswerRestrict},
+			Purpose: game.Purpose{Answers: game.AnswerRestrict, TapsCreature: true},
 			Cost:    effects.Plus(effects.ManaCost("{1}"), effects.RemoveCountersXFromThis("ki", 0)),
 			Targets: effects.TargetsCountedByTheCountersRemoved(effects.TargetCreature("X target creatures")),
 			Effect:  effects.S82OldB726TapEachLegalTarget,

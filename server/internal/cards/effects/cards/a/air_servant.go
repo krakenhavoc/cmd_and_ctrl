@@ -22,6 +22,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}{U}: Tap target creature with flying.",
+			Purpose: effects.TapsCreature(),
 			Cost:    effects.ManaCost("{2}{U}"),
 			Targets: effects.TargetCreature("target creature with flying", effects.HasKeyword("flying")),
 			Effect:  effects.TapTheFirstLegalTarget,

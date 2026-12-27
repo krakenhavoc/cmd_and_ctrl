@@ -53,7 +53,7 @@ func init() {
 				}
 				mv, ok := g.ManaValueForEffect(spell)
 				return ok && mv >= 3
-			}, "Y'shtola, Night's Blessed — 2 damage to each opponent, you gain 2 life", effects.DamageEachOpponentThenGainLife(2)),
+			}, "Y'shtola, Night's Blessed — 2 damage to each opponent, you gain 2 life", effects.Do(effects.DamageEachOpponent{N: 2}, effects.GainLife{Amount: 2})),
 				game.CastPayoff{Spells: game.CastPayoffNoncreature, MinManaValue: 3, DamageEachOpponent: 2}),
 		},
 	})

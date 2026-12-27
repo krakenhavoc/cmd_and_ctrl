@@ -28,17 +28,9 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventCast, func(ev game.Event, _ *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return ev.Actor != uuid.Nil
-			}, "Rug of Smothering — that player loses 1 life for each spell they've cast this turn", func(g *game.Game, item *game.StackItem) error {
-				caster := effects.TriggeringActor(item)
-				if caster == uuid.Nil {
-					return nil
-				}
-				n := g.CastTallyFor(caster).Total
-				if n <= 0 {
-					return nil
-				}
-				return g.ChangePlayerLifeForEffect(item.SourceCardID, caster, -n)
-			}),
+			}, "Rug of Smothering — that player loses 1 life for each spell they've cast this turn", effects.Do(effects.ByCast{Amount: game.CastAmountSpellsTheyCast, Make: func(n int) effects.Applier {
+				return effects.TheCasterLosesLife{N: n}
+			}})),
 		},
 	})
 }

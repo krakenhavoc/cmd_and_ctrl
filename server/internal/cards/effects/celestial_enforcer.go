@@ -19,6 +19,7 @@ func init() {
 		Completeness: CompletenessFull,
 		Activated: []ActivatedAbility{{
 			Label:     "{1}{W}, {T}: Tap target creature. Activate only if you control a creature with flying.",
+			Purpose:   TapsCreature(),
 			Cost:      Plus(ManaCost("{1}{W}"), TapCost()),
 			Targets:   TargetCreature("target creature"),
 			Condition: ControlsAtLeast(1, BnsB27CreatureWithFlying),

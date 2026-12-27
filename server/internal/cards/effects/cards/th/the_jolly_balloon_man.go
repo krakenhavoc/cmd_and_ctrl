@@ -66,9 +66,7 @@ func jollyBalloonManCopy(g *game.Game, item *game.StackItem) error {
 				}
 				tok.Colors = colors
 				tok.TypeLine = effects.WithSubtypeInAddition(tok.TypeLine, balloon)
-				tok.Power, tok.Toughness = 1, 1
-				tok.VariableToughness = false
-				tok.PrintedPTKnown = true
+				tok.SetCopyExceptionPT(1, 1)
 				for _, kw := range []string{"flying", "haste"} {
 					if !slices.Contains(tok.Keywords, kw) {
 						tok.Keywords = append(tok.Keywords, kw)

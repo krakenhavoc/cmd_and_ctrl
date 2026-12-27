@@ -30,7 +30,7 @@ func init() {
 			Effect:  effects.BoostTargetUntilEOT("Leonin Battlemage — +1/+1", 1, 1),
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.WheneverYouCast(nil, "Leonin Battlemage — untap it", effects.B31UntapSelf),
+			effects.Optional(effects.WheneverYouCast(nil, "Leonin Battlemage — untap it", effects.Do(effects.UntapThis{})),
 				"Leonin Battlemage — untap this creature?"),
 		},
 	})

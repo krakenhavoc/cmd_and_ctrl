@@ -23,14 +23,11 @@ func OldB847TalismanSpec(oracleID, name, letter, word string) Spec {
 		Completeness: CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			Targeting(On(game.EventCast, OldB608CastASpellOfColor(letter), label,
-				func(g *game.Game, item *game.StackItem) error {
-					return MayPay{
-						Chooser:  item.Controller,
-						Cost:     "{3}",
-						Question: name + " — pay {3} to untap target permanent?",
-						Then:     oldB847TalismanUntap,
-					}.Apply(NewContext(g, item))
-				}), TargetPermanent("target permanent")),
+				Do(MayPay{
+					Cost:     "{3}",
+					Question: name + " — pay {3} to untap target permanent?",
+					Then:     oldB847TalismanUntap,
+				})), TargetPermanent("target permanent")),
 		},
 	}
 }
@@ -38,12 +35,4 @@ func OldB847TalismanSpec(oracleID, name, letter, word string) Spec {
 // oldB847TalismanUntap is the paid branch: untap the permanent the trigger
 // targeted, if it is still a legal target. An on-disk key: never renamed,
 // never reused.
-var oldB847TalismanUntap = PayUnlessBranches("pay-unless/old-b847-talisman-untap",
-	func(ctx *Context, _ game.PayUnlessAnswer) error {
-		for _, t := range ctx.LegalTargets() {
-			if t.Kind == game.TargetCard {
-				return UntapTarget{Target: t.ID}.Apply(ctx)
-			}
-		}
-		return nil
-	}, nil)
+var oldB847TalismanUntap = MayPayStep("pay-unless/old-b847-talisman-untap", UntapChosenTarget{})

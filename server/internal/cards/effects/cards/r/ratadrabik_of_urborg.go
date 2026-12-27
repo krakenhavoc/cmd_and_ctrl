@@ -64,10 +64,7 @@ func ratadrabikExceptionFor(reader *game.Card) func(t *game.Card) {
 
 func ratadrabikExceptionAs(t *game.Card, black, zombie string) {
 	t.TypeLine = effects.AddedSubtypeTypeLine(effects.RemoveLegendaryFromTypeLine(t.TypeLine), zombie)
-	t.Power = 2
-	t.Toughness = 2
-	t.VariableToughness = false
-	t.PrintedPTKnown = true
+	t.SetCopyExceptionPT(2, 2)
 	colors := append([]string(nil), t.Colors...)
 	for _, c := range colors {
 		if c == black {

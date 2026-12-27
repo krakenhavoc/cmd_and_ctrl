@@ -22,6 +22,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{W}, {T}: Tap target nonenchantment creature.",
+			Purpose: effects.TapsCreature(),
 			Cost:    effects.Plus(effects.ManaCost("{1}{W}"), effects.TapCost()),
 			Targets: effects.TargetCreature("target nonenchantment creature", effects.Not(effects.Enchantment())),
 			Effect:  effects.TapChosenPermanent,

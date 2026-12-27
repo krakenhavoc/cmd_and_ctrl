@@ -370,6 +370,7 @@ func MoveCard(src, dst *Zone, id uuid.UUID) (Card, error) {
 		// #2322 / CR 400.7: a colour exception's dropped devoid belongs to
 		// the copy object, not the card; a new object has its own text.
 		c.ColorCDADropped = false
+		c.PTCDADropped = false
 		// #5675 / CR 400.7: and so does a keyword a copy exception took.
 		c.LostKeywords = nil
 		c.CopyLostAbilities = nil

@@ -26,7 +26,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "Remove a crystal counter from this enchantment: Tap target creature.",
-				Purpose: game.Purpose{Answers: game.AnswerRestrict},
+				Purpose: game.Purpose{Answers: game.AnswerRestrict, TapsCreature: true},
 				Cost:    effects.RemoveCountersFromThis(effects.S82OldB310CrystalCounter, 1),
 				Targets: effects.Harmful(effects.TargetCreature("target creature")),
 				Effect:  effects.TapTheFirstLegalTarget,

@@ -22,21 +22,15 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverYouCast(effects.Creature(), "Stalking Tiger Avatar — you may pay {1}; if you do, draw a card",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.MayPay{
-						Chooser:  item.Controller,
-						Cost:     "{1}",
-						Question: "Stalking Tiger Avatar — pay {1} to draw a card?",
-						Then:     stalkingTigerAvatarPaid,
-					}.Apply(effects.NewContext(g, item))
-				}),
+				effects.Do(effects.MayPay{
+					Cost:     "{1}",
+					Question: "Stalking Tiger Avatar — pay {1} to draw a card?",
+					Then:     stalkingTigerAvatarPaid,
+				})),
 		},
 	})
 }
 
 // stalkingTigerAvatarPaid is the paid branch. An on-disk key: never renamed,
 // never reused.
-var stalkingTigerAvatarPaid = effects.PayUnlessBranches("pay-unless/stalking-tiger-avatar-draw",
-	func(ctx *effects.Context, _ game.PayUnlessAnswer) error {
-		return effects.DrawCards{N: 1}.Apply(ctx)
-	}, nil)
+var stalkingTigerAvatarPaid = effects.MayPayStep("pay-unless/stalking-tiger-avatar-draw", effects.DrawCards{N: 1})

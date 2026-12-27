@@ -27,6 +27,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{W}, {T}: Tap target creature with power less than or equal to the highest number you noted for cards named Custodi Peacekeeper.",
+			Purpose: effects.TapsCreature(),
 			Cost:    effects.Plus(effects.ManaCost("{W}"), effects.TapCost()),
 			Targets: effects.TargetCreature("target creature with power less than or equal to the highest number you noted for cards named Custodi Peacekeeper", effects.PowerAtMostDraftNoted("Custodi Peacekeeper")),
 			Effect:  effects.TapChosenPermanent,

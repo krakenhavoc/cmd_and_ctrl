@@ -933,7 +933,6 @@ func TestFinB14EveryOtherCardIsRegisteredFull(t *testing.T) {
 		finB14LeviathanOracle:    "Summon: Leviathan",
 		finB14RaubahnOracle:      "Raubahn, Bull of Ala Mhigo",
 		finB14GenjiOracle:        "Genji Glove",
-		finB14HideawayOracle:     "Clive's Hideaway",
 		finB14FirionOracle:       "Firion, Wild Rose Warrior",
 	} {
 		spec, ok := effects.Lookup(oracle)

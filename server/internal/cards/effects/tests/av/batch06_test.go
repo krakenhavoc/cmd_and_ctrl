@@ -707,6 +707,112 @@ func TestB06WhipOfErebosExilesInsteadOfLettingItDie(t *testing.T) {
 	}
 }
 
+// A returned Clone asks what to copy before it enters (CR 614.12a), so the
+// rest of the effect has to wait for the answer: the creature still gains
+// haste, is still exiled at the next end step and, for the cards that say so,
+// is still exiled instead of going anywhere else. Every card here prints
+// "It gains haste. Exile it at the beginning of the next end step."
+func TestReturnedForTheTurnCloneStillGainsHasteAndIsExiled(t *testing.T) {
+	cloneOracle := oracleIDNamed(t, "Clone")
+	seed := func(g *game.Game, me *game.Player, oracle string) uuid.UUID {
+		id := uuid.New()
+		me.Graveyard.PushTop(game.Card{
+			InstanceID: id, Name: "Clone", TypeLine: "Legendary Creature — Shapeshifter", ManaCost: "{3}{U}",
+			OracleID: oracle, Owner: me.ID, Controller: me.ID,
+		})
+		return id
+	}
+	target := func(id uuid.UUID) []game.TargetRef { return []game.TargetRef{{Kind: game.TargetCard, ID: id}} }
+	activate := func(name, typeLine string) func(*testing.T, *game.Game, *game.Player, uuid.UUID) {
+		return func(t *testing.T, g *game.Game, me *game.Player, clone uuid.UUID) {
+			src := effectstest.PushCatalogPermanent(g, me.ID, name, typeLine, oracleIDNamed(t, name), false)
+			effectstest.B06AddMana(me, "B", "B", "B", "B", "C")
+			if err := g.ActivateCatalogAbility(me.ID, src, 0, game.ActivateAbilityParams{Targets: target(clone)}); err != nil {
+				t.Fatalf("activate %s: %v", name, err)
+			}
+		}
+	}
+	cast := func(name string, targeted bool) func(*testing.T, *game.Game, *game.Player, uuid.UUID) {
+		return func(t *testing.T, g *game.Game, _ *game.Player, clone uuid.UUID) {
+			var targets []game.TargetRef
+			if targeted {
+				targets = target(clone)
+			}
+			effectstest.CastCatalogSpell(t, g, name, "Instant", oracleIDNamed(t, name), targets)
+		}
+	}
+	for _, tc := range []struct {
+		name            string
+		start           func(*testing.T, *game.Game, *game.Player, uuid.UUID)
+		insteadOfLeaves bool
+	}{
+		{"Whip of Erebos", activate("Whip of Erebos", "Legendary Enchantment Artifact"), true},
+		{"Goryo's Vengeance", cast("Goryo's Vengeance", true), false},
+		{"Shallow Grave", cast("Shallow Grave", false), false},
+		{"Corpse Dance", cast("Corpse Dance", false), false},
+	} {
+		returned := func(t *testing.T) (*game.Game, *game.Player, uuid.UUID) {
+			g := effectstest.NewCatalogGame(t)
+			me := g.Seats[g.Turn.ActiveSeat]
+			opp := g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+			effectstest.AdvanceToMainOf(t, g, g.Turn.ActiveSeat)
+			giant := effectstest.SeedCreature(g, "Giant", opp.ID)
+			clone := seed(g, me, cloneOracle)
+			tc.start(t, g, me, clone)
+			effectstest.PassPriorityAroundTable(t, g)
+			var asked *game.PendingChoice
+			for _, c := range g.PendingChoices {
+				if c.Kind == game.PendingChoiceCopyTarget {
+					asked = c
+				}
+			}
+			if asked == nil {
+				t.Fatal("the returning Clone should ask what to copy")
+			}
+			if err := g.ResolveCopyTarget(asked.ID, asked.Chooser, giant); err != nil {
+				t.Fatalf("ResolveCopyTarget: %v", err)
+			}
+			if !g.Battlefield.Contains(clone) {
+				t.Fatal("the Clone should be on the battlefield")
+			}
+			return g, me, clone
+		}
+		t.Run(tc.name, func(t *testing.T) {
+			g, _, clone := returned(t)
+			if !effectstest.HasEffectiveKeyword(t, g, clone, "haste") {
+				t.Error("it gains haste")
+			}
+			effectstest.AdvanceToEndStepOf(t, g, g.Turn.ActiveSeat)
+			effectstest.PassPriorityAroundTable(t, g)
+			if g.Battlefield.Contains(clone) || !effectstest.ExileHas(g, clone) {
+				t.Error("at the beginning of the next end step it is exiled")
+			}
+		})
+		if !tc.insteadOfLeaves {
+			continue
+		}
+		t.Run(tc.name+" dies first", func(t *testing.T) {
+			g, me, clone := returned(t)
+			effectstest.CastCatalogSpell(t, g, "Murder", "Instant", oracleIDNamed(t, "Murder"), target(clone))
+			effectstest.PassPriorityAroundTable(t, g)
+			if me.Graveyard.Contains(clone) || !effectstest.ExileHas(g, clone) {
+				t.Error("it is exiled instead of going to the graveyard")
+			}
+		})
+	}
+}
+
+func oracleIDNamed(t *testing.T, name string) string {
+	t.Helper()
+	for _, spec := range effects.All() {
+		if spec.Name == name {
+			return spec.OracleID
+		}
+	}
+	t.Fatalf("no catalog card named %s", name)
+	return ""
+}
+
 // TestB06WhipOfErebosExilesInsteadOfBouncing pins the fix for the
 // caveat #539's exit-primitive rework closed: BounceToHandForEffect
 // now routes through routeCardToZoneLocked / executeZoneRouteLocked,
@@ -1176,6 +1282,59 @@ func TestB06BloodchiefAscensionDrainsOncePerCardIntoAnOpponentsGraveyard(t *test
 	effectstest.B06AnswerAllTriggerPrompts(t, g, me.ID, false)
 	if opp.Life != oppLife-8 || me.Life != myLife+8 {
 		t.Error("'you may' — declining must change nothing")
+	}
+}
+
+// A token isn't a card (CR 108.2b), so a token an opponent owns dying is not
+// "a card is put into an opponent's graveyard", for the Ascension or for The
+// Haunt of Hightower, which reads the same clause. A creature card still is.
+func TestB06OpponentsGraveyardTriggersIgnoreADyingToken(t *testing.T) {
+	const (
+		hauntOfHightowerOracle = "e70f5520-1b9c-4351-8484-30f0dc692e01"
+		murderOracle           = "938b4e2c-88d9-4637-bc00-e228920c9a78"
+	)
+	murder := func(t *testing.T, g *game.Game, opp *game.Player, token bool) {
+		t.Helper()
+		var victim uuid.UUID
+		if token {
+			g.WithWriteLock(func() { _ = g.CreateTokenForEffect(opp.ID, effects.TokenCard("3/3 green Beast"), 1) })
+			victim = effectstest.FindBattlefieldByName(g, "Beast")
+		} else {
+			victim = effectstest.SeedCreature(g, "Bear", opp.ID)
+		}
+		effectstest.CastCatalogSpell(t, g, "Murder", "Instant", murderOracle,
+			[]game.TargetRef{{Kind: game.TargetCard, ID: victim}})
+		effectstest.PassPriorityAroundTable(t, g)
+		if g.Battlefield.Contains(victim) {
+			t.Fatal("Murder should have destroyed the creature")
+		}
+	}
+	for _, tc := range []struct {
+		name  string
+		token bool
+		want  int
+	}{{"token", true, 0}, {"card", false, 1}} {
+		t.Run("Bloodchief Ascension/"+tc.name, func(t *testing.T) {
+			g := effectstest.NewCatalogGame(t)
+			me, opp := g.Seats[g.Turn.ActiveSeat], g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+			b06QuestedAscension(g, me.ID, 3)
+			myLife, oppLife := me.Life, opp.Life
+			murder(t, g, opp, tc.token)
+			effectstest.B06AnswerAllTriggerPrompts(t, g, me.ID, true)
+			if opp.Life != oppLife-2*tc.want || me.Life != myLife+2*tc.want {
+				t.Errorf("opponent %d → %d, me %d → %d; want %d drain(s) of 2", oppLife, opp.Life, myLife, me.Life, tc.want)
+			}
+		})
+		t.Run("The Haunt of Hightower/"+tc.name, func(t *testing.T) {
+			g := effectstest.NewCatalogGame(t)
+			me, opp := g.Seats[g.Turn.ActiveSeat], g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+			haunt := effectstest.PushCatalogPermanent(g, me.ID, "The Haunt of Hightower", "Legendary Creature — Vampire", hauntOfHightowerOracle, false)
+			murder(t, g, opp, tc.token)
+			effectstest.PassPriorityAroundTable(t, g)
+			if n := effectstest.CounterCount(g, haunt, game.CounterPlusOne); n != tc.want {
+				t.Errorf("%d +1/+1 counters, want %d", n, tc.want)
+			}
+		})
 	}
 }
 

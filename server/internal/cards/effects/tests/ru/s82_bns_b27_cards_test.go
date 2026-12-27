@@ -89,16 +89,19 @@ func TestBnsB27ChandrasSpitfireGrowsOnNoncombatDamageToAnOpponent(t *testing.T) 
 	spit := effectstest.B12Push(g, me.ID, "Chandra's Spitfire", "Creature — Elemental", bnsB27Spitfire, 1, 3)
 	src := effectstest.B16Creature(g, me.ID, "Pinger", "Creature — Wizard", 1, 1)
 	g.WithWriteLock(func() { _ = g.DealDamageToPlayerForEffect(src, opp.ID, 2) })
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	if p, _ := effectstest.RfPT(t, g, spit); p != 4 {
 		t.Errorf("power %d, want 4 after noncombat damage to an opponent", p)
 	}
 	g.WithWriteLock(func() { _ = g.DealDamageToPlayerForEffect(src, me.ID, 2) })
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	if p, _ := effectstest.RfPT(t, g, spit); p != 4 {
 		t.Errorf("power %d: damage to its controller must not grow it", p)
 	}
 	g.WithWriteLock(func() { _ = g.DealDamageToPlayerForEffect(src, opp.ID, 1) })
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	if p, _ := effectstest.RfPT(t, g, spit); p != 7 {
 		t.Errorf("power %d, want 7 after a second hit", p)

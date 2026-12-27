@@ -200,3 +200,48 @@ func TestTerrorOfThePeaksIsComplete(t *testing.T) {
 		t.Errorf("Terror of the Peaks: %+v, want a Full catalog entry (#3860)", spec.Completeness)
 	}
 }
+
+// The damage is the creature's power as the trigger resolves, or as it last
+// existed on the battlefield once it has gone (CR 608.2h), not the power it
+// entered with. Flayer of the Hatebound reads the same clause.
+func TestEnteredPowerDamageUsesTheLastKnownPower(t *testing.T) {
+	flayer := "ba9f3c5d-556f-48d1-8d87-723f7893cfcd"
+	reanimate := ""
+	for _, spec := range effects.All() {
+		if spec.Name == "Reanimate" {
+			reanimate = spec.OracleID
+		}
+	}
+	for _, tc := range []struct{ name, typeLine, oracle string }{
+		{"Terror of the Peaks", "Creature — Dragon", effectstest.B04TerrorOfThePeaksOracle},
+		{"Flayer of the Hatebound", "Creature — Devil", flayer},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			g := effectstest.NewCatalogGame(t)
+			me, opp := g.Seats[0], g.Seats[1]
+			effectstest.PushCatalogPermanent(g, me.ID, tc.name, tc.typeLine, tc.oracle, false)
+			giant := effectstest.PushToGraveyard(g, me, game.Card{
+				InstanceID: uuid.New(), Name: "Giant", TypeLine: "Creature — Giant", ManaCost: "{4}{R}",
+				Power: 5, Toughness: 5, Owner: me.ID, Controller: me.ID,
+			})
+			effectstest.CastCatalogSpell(t, g, "Reanimate", "Sorcery", reanimate,
+				[]game.TargetRef{{Kind: game.TargetCard, ID: giant}})
+			effectstest.PassPriorityAroundTable(t, g)
+			effectstest.PickPlayer(t, g, me.ID, opp.ID)
+
+			// With the trigger on the stack, -5/-5 kills the 5/5 as a 0/0.
+			before := opp.Life
+			effectstest.CastCatalogSpell(t, g, "Dismember", "Instant", dismemberOracle,
+				[]game.TargetRef{{Kind: game.TargetCard, ID: giant}})
+			for i := 0; i < 4 && !effectstest.StackFullyEmpty(g); i++ {
+				effectstest.PassPriorityAroundTable(t, g)
+			}
+			if g.Battlefield.Contains(giant) {
+				t.Fatal("the giant should have died to -5/-5")
+			}
+			if opp.Life != before {
+				t.Errorf("dealt %d damage, want 0: the giant's power was 0 when it left", before-opp.Life)
+			}
+		})
+	}
+}

@@ -29,6 +29,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "{1}, {T}: Tap target creature. This ability costs {1} less to activate during your turn.",
+				Purpose: effects.TapsCreature(),
 				Cost:    effects.Plus(effects.ManaCost("{1}"), effects.TapCost()),
 				Targets: effects.TargetCreature("target creature"),
 				CostModifiers: []game.CostModifier{

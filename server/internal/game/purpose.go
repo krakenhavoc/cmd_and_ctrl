@@ -338,6 +338,22 @@ type Purpose struct {
 	// (internal/cards/coverage) finds a card that prints it and declares
 	// nothing.
 	DamagesUntargetedPlayer bool
+	// TapsCreature is set on an activated row whose whole effect is to
+	// tap the creature it targets (#8258): Ballynock Trapper's "{T}: Tap
+	// target creature.", Drowner of Hope's Scion sacrifice. It keeps one
+	// creature out of one combat, so internal/legal matches such a move
+	// only at an opponent's beginning of combat, while the target could
+	// still be declared as an attacker, and in its controller's own
+	// declare attackers step, while the target could still be declared as
+	// a blocker (the owner's decision of 2026-12-27,
+	// answer_window_tap_creature.go). A row that does more (a stun
+	// counter, "doesn't untap", tap or untap) or that can tap another
+	// kind of permanent does not declare it. Beside AnswerRestrict, which
+	// five such rows and two that tap several creatures declared before,
+	// this decides the window and the kind is only what the bot reads; no
+	// other kind goes beside it. Server-side only, not on the wire: the
+	// bot prices the tap as before.
+	TapsCreature bool
 	// SelfReturn is set on a triggered or activated row that returns its
 	// own card from the graveyard (#7242), so a holder knows that
 	// discarding the card costs little: Bloodghast's landfall, Master of
@@ -1129,6 +1145,17 @@ type Purpose struct {
 	// sacrifices a creature". Refused unless Fires is opponent_upkeep or
 	// each_upkeep, and for a narrower class ("a non-Elf creature").
 	PlayerSacrifices string
+	// EachPlayerSacrificesX is the kind of permanent of which each player,
+	// its controller among them, sacrifices the X its source was cast for,
+	// each of their own choice (#8951): "creature" (SacrificesCreature) for
+	// Gluttonous Hellkite's "when you cast this spell, each player
+	// sacrifices X creatures". The source is still on the stack, so it is
+	// never among them. Declared on a triggered row with AnswerRemove.
+	EachPlayerSacrificesX string
+	// CountersPerSacrificed is how many +1/+1 counters the row's source
+	// enters with for each permanent EachPlayerSacrificesX takes, whoever
+	// sacrificed it (#8951): Gluttonous Hellkite 2. Refused without it.
+	CountersPerSacrificed int
 	// SacrificedWithout is set on a "when you control no <permanents>,
 	// sacrifice this" state trigger (#7617): the words the type line of
 	// one other permanent its controller controls must hold to keep the
@@ -3967,6 +3994,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 			(p.PreventsOnlyDamageToYou || !p.Answers.Has(AnswerPrevent)) &&
 			(o.PreventsOnlyDamageToYou || !o.Answers.Has(AnswerPrevent)),
 		DamagesUntargetedPlayer:     p.DamagesUntargetedPlayer || o.DamagesUntargetedPlayer,
+		TapsCreature:                p.TapsCreature || o.TapsCreature,
 		EachOpponentMills:           p.EachOpponentMills + o.EachOpponentMills,
 		EachOpponentMillsCounted:    cmp.Or(p.EachOpponentMillsCounted, o.EachOpponentMillsCounted),
 		ManaOnly:                    p.ManaOnly && o.ManaOnly,
@@ -4093,6 +4121,8 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	out.FiresSubtype = p.FiresSubtype
 	out.FiresIf = p.FiresIf
 	out.PlayerSacrifices = cmp.Or(p.PlayerSacrifices, o.PlayerSacrifices)
+	out.EachPlayerSacrificesX = cmp.Or(p.EachPlayerSacrificesX, o.EachPlayerSacrificesX)
+	out.CountersPerSacrificed = p.CountersPerSacrificed + o.CountersPerSacrificed
 	out.SacrificedWithout = cmp.Or(p.SacrificedWithout, o.SacrificedWithout)
 	if out.Fires == "" {
 		out.Fires, out.EnteringCounters, out.DrawsAtPower, out.LoseLifeThatMuch, out.DrawerLosesLife = o.Fires, o.EnteringCounters, o.DrawsAtPower, o.LoseLifeThatMuch, o.DrawerLosesLife

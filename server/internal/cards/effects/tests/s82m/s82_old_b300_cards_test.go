@@ -241,7 +241,7 @@ func TestOldB300CaptainsClawsPumpsAndMakesAnAttackingKorAlly(t *testing.T) {
 		t.Fatal(err)
 	}
 	effectstest.LockInAttacks(t, g)
-	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.PassAndSettleAttackSplit(t, g, me.ID)
 	ally := effectstest.BattlefieldTokenNamed(t, g, "Kor Ally")
 	if !ally.Tapped || ally.AttackingTarget != foe.ID {
 		t.Errorf("the Kor Ally is tapped %v, attacking %v; want tapped and attacking the same player", ally.Tapped, ally.AttackingTarget)

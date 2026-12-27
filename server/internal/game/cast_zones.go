@@ -341,6 +341,12 @@ func castZoneFromWire(fromZone string) (ZoneKind, bool) {
 	}
 }
 
+// boundElsewhere reports whether the offer is bound to a cast zone that
+// `zone` is not (FromZone, OrCommandZone).
+func (ac *AlternativeCost) boundElsewhere(zone ZoneKind) bool {
+	return ac.FromZone != "" && ac.FromZone != zone && !(ac.OrCommandZone && zone == ZoneCommand)
+}
+
 // zoneBoundAlternativeCosts returns the card's alternative costs
 // that are claimable only from `zone`. Used by the cast path to
 // answer "does casting out of here REQUIRE one of these", and by the
@@ -737,6 +743,12 @@ func permissionClaimOK(card Card, alt *AlternativeCost, grant *CastPermission) b
 	if grant.AltCostKey == "" && !grant.NamesPrice() {
 		return true
 	}
+	// #9064: "you may cast it" under a claim of its own (Mission Briefing):
+	// the card's own alternative costs may be paid too. A cast at the mana
+	// cost still claims the permission's offer.
+	if alt != nil && grant.atPrintedCost() {
+		return true
+	}
 	// #4680: "You may cast creature spells from your graveyard using
 	// their sneak abilities" opens the zone to a sneak claim of a
 	// creature spell, the card's own sneak or the granted one, and to
@@ -819,7 +831,7 @@ func (g *Game) validateCastPathLocked(card Card, srcKind ZoneKind, alt *Alternat
 	// ADR 0107 §4, CR 712.11d: a disturbed card is judged by the zone
 	// its FRONT face opens, though the spell is its back face.
 	key := castPathKey(card, alt)
-	if alt != nil && alt.FromZone != "" && alt.FromZone != srcKind {
+	if alt != nil && alt.boundElsewhere(srcKind) {
 		return ErrCastZoneNotAllowed
 	}
 	// #1665, miracle: an offer that needs a permission to be claimed

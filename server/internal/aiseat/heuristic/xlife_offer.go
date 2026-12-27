@@ -33,10 +33,12 @@ import (
 var _ aiseat.XOfferer = (*Policy)(nil)
 
 // XOffer implements aiseat.XOfferer: the X values of a pay-X-life sweep
-// (Config.OfferXLifeSteps) and of an enters steal bounded by X
-// (Config.StealAtCheapestX, enter_steal_x.go). Nil with both off.
+// (Config.OfferXLifeSteps), of an enters steal bounded by X
+// (Config.StealAtCheapestX, enter_steal_x.go) and of a cast trigger that
+// makes each player sacrifice X creatures (Config.PriceCastEdictX,
+// cast_edict_x.go). Nil with all three off.
 func (p *Policy) XOffer(in aiseat.Input) legal.XOffer {
-	if !p.cfg.OfferXLifeSteps && !p.cfg.StealAtCheapestX {
+	if !p.cfg.OfferXLifeSteps && !p.cfg.StealAtCheapestX && !p.cfg.PriceCastEdictX {
 		return nil
 	}
 	p.mu.Lock()
@@ -52,6 +54,9 @@ func (p *Policy) XOffer(in aiseat.Input) legal.XOffer {
 		// Priced as kicked: the hook is not told which costs the cast
 		// pays, and an unkicked cast opens no X unless its own cost has one.
 		if xs := p.stealXs(st, c, castParams{InstanceID: card.String(), OptionalCosts: []int{0}}, lo, hi); len(xs) > 0 {
+			return xs
+		}
+		if xs := p.castEdictXs(st, c, lo, hi); len(xs) > 0 {
 			return xs
 		}
 		return life(c, lo, hi)

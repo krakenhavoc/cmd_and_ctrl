@@ -28,14 +28,9 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverYouCast(effects.Or(effects.Instant(), effects.Sorcery()),
 				"Erratic Cyclops — this creature gets +X/+0 until end of turn, where X is that spell's mana value",
-				func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
-					x, ok := g.LastKnownSpellManaValueForEffect(ctx.Trigger().Event.CardID)
-					if !ok || x <= 0 {
-						return nil
-					}
-					return effects.BoostUntilEOT{Target: item.SourceCardID, Power: x, Label: "Erratic Cyclops — +X/+0"}.Apply(ctx)
-				}),
+				effects.Do(effects.ByCast{Amount: game.CastAmountManaValue, Make: func(x int) effects.Applier {
+					return effects.ThisGetsUntilEOT{Power: x, Label: "Erratic Cyclops — +X/+0"}
+				}})),
 		},
 	})
 }

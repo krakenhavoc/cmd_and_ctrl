@@ -34,9 +34,7 @@ func init() {
 				AppliesTo: func(ev game.Event, _ *game.Card, _ game.Characteristic, _ *game.Game) bool {
 					return ev.Kind == game.EventCast && ev.Actor != uuid.Nil
 				},
-				Effect: func(g *game.Game, item *game.StackItem) error {
-					return effects.DrawCards{Player: item.Trigger.Event.Actor, N: 1}.Apply(effects.NewContext(g, item))
-				},
+				Effect: effects.Do(effects.TheCasterDraws{N: 1}),
 				OptionalPrompt: &game.TriggerOptionalPrompt{
 					Question: "Minamo — draw a card?",
 					Chooser: func(ev game.Event, _ *game.Card, _ *game.Game) uuid.UUID {

@@ -25,9 +25,7 @@ func init() {
 		Name:         "Paradox Engine",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverYouCast(nil, "Paradox Engine — untap all nonland permanents you control", func(g *game.Game, item *game.StackItem) error {
-				return effects.B16UntapAllYouControlMatching(effects.NewContext(g, item), item.Controller, func(c game.Card) bool { return !c.IsLand() })
-			}),
+			effects.WheneverYouCast(nil, "Paradox Engine — untap all nonland permanents you control", effects.Do(effects.UntapNonlandPermanentsYouControl{})),
 		},
 	})
 }

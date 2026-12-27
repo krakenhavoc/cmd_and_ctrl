@@ -90,7 +90,8 @@ func blasterMoveCounters(g *game.Game, item *game.StackItem) error {
 		if t.Kind != game.TargetCard || t.ID == uuid.Nil {
 			continue
 		}
-		if effects.OnBattlefield(g, item.SourceCardID) && !effects.SourceIsNewObject(g, item) && x > 0 {
+		if effects.OnBattlefield(g, item.SourceCardID) && !effects.SourceIsNewObject(g, item) && x > 0 &&
+			!g.CantHaveCountersForEffect(t.ID) { // CR 122.5
 			blaster, _ := g.LookupCardForEffect(item.SourceCardID)
 			n := min(x, blaster.Counters[game.CounterPlusOne])
 			if n > 0 {

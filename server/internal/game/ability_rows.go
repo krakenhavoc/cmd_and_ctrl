@@ -212,7 +212,7 @@ func appendStaticRows(out []AbilityRow, c *Card, names []string, onBattlefield b
 	if d == nil {
 		return out
 	}
-	statics := activeOnly(c, d.Static, func(s StaticAbility) Designation { return s.ActiveWhen })
+	statics := activeOnly(c, c.withoutPTCDA(d.Static), func(s StaticAbility) Designation { return s.ActiveWhen })
 	for _, s := range statics {
 		// A keyword row is on the keyword chips already, and a
 		// ContinuesAfterRemoval row is the later-layer half of an

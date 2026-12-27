@@ -41,9 +41,7 @@ func init() {
 						Copy:       t.ID,
 						N:          3,
 						Except: func(tok *game.Card) {
-							tok.Power, tok.Toughness = 3, 3
-							tok.VariableToughness = false
-							tok.PrintedPTKnown = true
+							tok.SetCopyExceptionPT(3, 3)
 							tok.TypeLine = effects.CmdrB23WithCardTypesInAddition(tok.TypeLine, "Creature")
 							for _, kw := range []string{"vigilance", "menace"} {
 								if !slices.Contains(tok.Keywords, kw) {

@@ -1210,6 +1210,18 @@ func (p *Policy) attackValueOf(st *state, atk *protocol.CardView, def *SeatEval,
 	// PriceOutnumberLoss, a defender that kills THIS attacker for free
 	// still gets that choice even when attackers outnumber blockers.
 	free := len(blockers) - declared
+	// #8501 (attack_gang_declared.go): only the declared attackers these
+	// blockers could stop draw them.
+	var blockable []*protocol.CardView
+	if p.cfg.AttackGangPastDeclared {
+		blockable = blockableDeclared(st, def.ID, atk, blockers, p.cfg.FocusNeedsValue)
+		if len(blockable) > declared {
+			// A caller that prices the attacker as if fewer were declared
+			// (the extra combat's swing) keeps its count.
+			blockable = blockable[:declared]
+		}
+		free = len(blockers) - len(blockable)
+	}
 	exposed := false
 	if free <= 0 && p.cfg.PriceOutnumberLoss {
 		for _, b := range blockers {
@@ -1226,6 +1238,16 @@ func (p *Policy) attackValueOf(st *state, atk *protocol.CardView, def *SeatEval,
 	// #8317 (held_steals.go): a Sower holding a card is worth a block.
 	if free <= 0 && !exposed {
 		exposed = p.holderExposed(st, atk, blockers)
+	}
+	// #8501: a gang that kills it is worth letting a declared one by.
+	if free <= 0 && !exposed && p.cfg.AttackGangPastDeclared {
+		killed := st.w.CombatValue(atk) + p.commanderDeath(atk)
+		if p.cfg.AttackKeepsBlockers {
+			killed = max(st.w.CombatValue(atk), st.permanentValue(atk)) + p.commanderDeath(atk)
+		}
+		if g, ok := p.gangPastDeclared(st, atk, def, blockers, blockable, free, killed); ok && g > 0 {
+			exposed = true
+		}
 	}
 	if free <= 0 && !exposed {
 		if (declaredPower+combatPower(atk))*dbl >= def.Life && !(p.cfg.ReadLockedLife && def.CantLoseLife) {
@@ -1287,6 +1309,10 @@ func (p *Policy) attackValueOf(st *state, atk *protocol.CardView, def *SeatEval,
 				worst, reason = gain, "gang-blocked at a loss"
 			}
 		}
+	}
+	// #8501: a gang that takes blockers the declared attackers draw.
+	if g, ok := p.gangPastDeclared(st, atk, def, blockers, blockable, free, killed); ok && g > worst {
+		worst, reason = g, "gang-blocked at a loss"
 	}
 	if worst <= 0 {
 		// Nothing they can do about it profitably.

@@ -70,8 +70,6 @@ func absorbingManExcept(v *game.PrintedValues) {
 	v.AddCardType("Creature")
 	v.AddSubtype("Human")
 	v.AddSubtype("Villain")
-	v.Power, v.Toughness = 4, 4
-	v.VariableToughness = false
-	v.PrintedPTKnown = true
+	v.SetPowerToughness(4, 4)
 	v.AddKeyword("vigilance")
 }

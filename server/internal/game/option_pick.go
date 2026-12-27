@@ -299,7 +299,7 @@ func (o ChoiceOption) subject() uuid.UUID {
 // "what is waiting on this prompt" is a question about the prompt, not
 // about its kind. A fourth verb then needs no fourth case here.
 //
-// THREE SHAPES A DROPPED PROMPT CAN HAVE, in the order they are asked
+// SHAPES A DROPPED PROMPT CAN HAVE, in the order they are asked
 // (#1225):
 //
 //  1. It is one LEG OF A RUN. The leg settles with nothing moved and
@@ -324,7 +324,12 @@ func (o ChoiceOption) subject() uuid.UUID {
 //     keep "choose nothing" as an answer the engine cannot refuse.
 //  3. It is a KEYED OPTION PICK. NoChoiceIndex, as since #1006.
 //
-// A prompt with none of the three — a Thoughtseize-shaped pick whose
+// A turn-order chain hangs its next link off other kinds too, and each
+// has an outcome that already means "they did nothing": a confirm's
+// declined branch, a search that found nothing, a scry, surveil or look
+// that moved nothing, no colour named, and a coin that was not flipped.
+//
+// A prompt with none of these — a Thoughtseize-shaped pick whose
 // caller wanted nothing after it — still runs nothing.
 //
 // Caller must hold g.mu, and must already have taken the prompt out of
@@ -352,6 +357,26 @@ func (g *Game) defaultDroppedChoiceLocked(c *PendingChoice) {
 		// speaks; an ANSWER can never be empty (CanonicalCreatureType
 		// refuses it), so it cannot be mistaken for one.
 		err = chooseValueFrameOf(c).runWithNoChoice(g)
+	case c.Kind == PendingChoiceConfirm:
+		// "You may" with nobody left to accept: the rest of the card runs
+		// as it does for a no, which is where a turn-order chain asks the
+		// next player.
+		if f := confirmFrameOf(c); f != nil && f.onDecline != nil {
+			err = f.onDecline(g)
+		}
+	case c.Kind == PendingChoiceSearchLibrary && c.searchResume != nil:
+		// The library left with its owner, so there is no search to finish,
+		// only the rest of the effect, which found nothing.
+		err = g.runSearchThenLocked(c.searchResume.spec(), nil)
+	case c.Kind == PendingChoiceScry, c.Kind == PendingChoiceSurveil, c.Kind == PendingChoiceLookAtTop:
+		// Nothing was looked at and nothing moved; what follows still
+		// happens.
+		err = g.runKeyedTailLocked(c.scryThen, nil, 0)
+	case c.Kind == PendingChoiceCoinCall:
+		// No coin was flipped: the outcome a stopped call reports.
+		if spec, ok := coinFlipSpecOf(c); ok {
+			err = g.runCoinFlipThen(spec, CoinFlipResult{Stopped: true})
+		}
 	case c.Kind == PendingChoiceOptionPick && c.CouncilVote != nil:
 		// ADR 0146: a ballot whose voter left casts nothing, and the
 		// vote goes on to the next player (CR 800.4a). When someone was

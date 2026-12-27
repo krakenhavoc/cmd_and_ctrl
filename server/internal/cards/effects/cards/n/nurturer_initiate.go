@@ -25,24 +25,14 @@ func init() {
 				spell, ok := g.LookupCardForEffect(ev.CardID)
 				return ev.Kind == game.EventCast && ok && spell.HasColorWord("G")
 			}, "Nurturer Initiate — you may pay {1}; if you do, target creature gets +1/+1 until end of turn",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.MayPay{
-						Chooser:  item.Controller,
-						Cost:     "{1}",
-						Question: "Nurturer Initiate — pay {1} to give target creature +1/+1 until end of turn?",
-						Then:     nurturerInitiatePaid,
-					}.Apply(effects.NewContext(g, item))
-				}),
+				effects.Do(effects.MayPay{
+					Cost:     "{1}",
+					Question: "Nurturer Initiate — pay {1} to give target creature +1/+1 until end of turn?",
+					Then:     nurturerInitiatePaid,
+				})),
 				effects.TargetCreature("target creature")),
 		},
 	})
 }
 
-var nurturerInitiatePaid = effects.PayUnlessBranches("pay-unless/nurturer-initiate-pump",
-	func(ctx *effects.Context, _ game.PayUnlessAnswer) error {
-		id, ok := effects.B16FirstLegalTargetCard(ctx)
-		if !ok {
-			return nil
-		}
-		return effects.BoostUntilEOT{Target: id, Power: 1, Toughness: 1, Label: "Nurturer Initiate — +1/+1 until end of turn"}.Apply(ctx)
-	}, nil)
+var nurturerInitiatePaid = effects.MayPayStep("pay-unless/nurturer-initiate-pump", effects.TheTargetGetsUntilEOT{Power: 1, Toughness: 1, Label: "Nurturer Initiate — +1/+1 until end of turn"})

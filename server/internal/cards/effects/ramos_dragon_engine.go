@@ -24,9 +24,9 @@ import (
 //     colours, not the colours of the mana that paid for it (that is
 //     converge's question, and Ramos does not ask it). A colourless
 //     spell adds nothing; a five-colour one adds five. The count is
-//     read as the trigger is built, while the spell is still on the
-//     stack, and captured on the item: by resolution the spell may
-//     have been countered or resolved away.
+//     read as the trigger resolves, off the spell on the stack or, if
+//     it was countered in response, as it last existed there
+//     (CR 608.2h).
 //   - The payout is a mana ability with NO tap cost — Ramos does not
 //     tap, and a summoning-sick Ramos can still fire it the turn it
 //     lands — whose whole cost is removing five +1/+1 counters.
@@ -59,22 +59,9 @@ func init() {
 				// when this fires, so it never counts its own cast.
 				return source != nil && ev.Actor == source.Controller
 			},
-			Build: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {
-				item := game.NewTriggeredItem(source,
-					"Ramos, Dragon Engine — a +1/+1 counter for each of that spell's colors")
-				item.Params.Amount = SpellColorCount(g, ev.CardID)
-				return item
-			},
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				if item.Params.Amount <= 0 {
-					return nil
-				}
-				return AddCounter{
-					Target: item.SourceCardID,
-					Kind:   game.CounterPlusOne,
-					N:      item.Params.Amount,
-				}.Apply(NewContext(g, item))
-			},
+			Effect: Do(ByCast{Amount: game.CastAmountColors, Make: func(n int) Applier {
+				return CounterOnThis{Kind: game.CounterPlusOne, N: n}
+			}}),
 		}},
 		ManaAbilities: []ManaAbility{{
 			Cost: ManaAbilityCost{
@@ -88,7 +75,7 @@ func init() {
 }
 
 // spellColorCount is how many colours a spell on the stack is, for
-// "for each of that spell's colors" (Ramos). Zero for a colourless
+// "for each of that spell's colors" (Ancient Cornucopia). Zero for a colourless
 // spell and for one that is no longer findable — a spell countered in
 // response to the trigger is last-known information (CR 608.2h), and
 // the count was taken when the trigger was built.
@@ -98,7 +85,7 @@ func SpellColorCount(g *game.Game, spellID uuid.UUID) int {
 		return 0
 	}
 	seen := map[string]bool{}
-	for _, col := range c.Colors {
+	for _, col := range c.EffectiveColors() {
 		if col != "" && col != "C" {
 			seen[col] = true
 		}

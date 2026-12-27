@@ -97,7 +97,7 @@ func TestGapB199LaunchTheFleetGrantsTheSoldierTriggerToEachTarget(t *testing.T) 
 	effectstest.LockInAttacks(t, g)
 	// Two granted triggers go on the stack together: the controller orders them (CR 603.3b).
 	effectstest.AnswerAnyTriggerOrderPrompt(t, g, me.ID)
-	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.PassAndSettleAttackSplit(t, g, me.ID)
 	if got := effectstest.BattlefieldCountNamed(g, me.ID, "Soldier"); got != 2 {
 		t.Errorf("Soldier tokens after attacking with two granted creatures and one not: %d, want 2", got)
 	}

@@ -184,6 +184,7 @@ func TestS82OldB902LichDamageSacrificesThatManyNontokenPermanents(t *testing.T) 
 			t.Fatal(err)
 		}
 	})
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	effectstest.AnswerSacrifice(t, g, me.ID, a)
 	effectstest.AnswerSacrifice(t, g, me.ID, b)
@@ -209,6 +210,7 @@ func TestS82OldB902LichLosesTheGameWhenItCantSacrificeEnough(t *testing.T) {
 			t.Fatal(err)
 		}
 	})
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	g.RunStateChecksForTest()
 	if !me.Eliminated {

@@ -31,7 +31,9 @@ import (
 //     catalog's instant-speed cards, until ADR 0142's sweep declares
 //     them), a row carried on a card instance that declares nothing, a
 //     targeted row that declares nothing. A targeted row that declares (Q2, from slice 7) is judged
-//     by its kind like any other;
+//     by its kind like any other, and one that only taps a creature by
+//     the declaration it can still stop (answer_window_tap_creature.go,
+//     #8258);
 //   - a move whose only answer is `value`: #2877's value_only covers a
 //     cast, and a value activation was never a response, but for an
 //     untargeted {T} row at the end step just before the seat's turn

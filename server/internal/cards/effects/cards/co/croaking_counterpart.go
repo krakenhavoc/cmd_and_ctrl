@@ -39,9 +39,7 @@ func init() {
 					Copy:       t.ID,
 					N:          1,
 					Except: func(tok *game.Card) {
-						tok.Power, tok.Toughness = 1, 1
-						tok.VariableToughness = false
-						tok.PrintedPTKnown = true
+						tok.SetCopyExceptionPT(1, 1)
 						tok.SetCopyExceptionColors("G")
 						tok.TypeLine = effects.S82MidB11TypeLineWithCreatureType(tok.TypeLine, frog)
 					},

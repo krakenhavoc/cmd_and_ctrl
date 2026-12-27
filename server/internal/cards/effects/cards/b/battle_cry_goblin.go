@@ -15,8 +15,7 @@ import (
 //	 Goblin creature token that's tapped and attacking."
 //
 // The Goblins are the ones you control as the ability resolves (CR 611.2c). The
-// token is Adeline's: it enters tapped and attacking the player the Goblin
-// attacked, and was never declared as an attacker (CR 508.4), so it is not
+// token enters tapped and attacking what its controller chooses, and was never declared as an attacker (CR 508.4), so it is not
 // counted by pack tactics.
 //
 // No simplification.
@@ -26,7 +25,7 @@ func init() {
 		Name:         "Battle Cry Goblin",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.S82AfrB09PackTactics("Battle Cry Goblin — pack tactics: a tapped and attacking Goblin", effects.OldB351TappedAttackingTokenLikeTheAttacker("1/1 red Goblin")),
+			effects.S82AfrB09PackTactics("Battle Cry Goblin — pack tactics: a tapped and attacking Goblin", effects.OldB351TappedAttackingTokenLikeTheAttacker("Battle Cry Goblin", "1/1 red Goblin")),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{R}: Goblins you control get +1/+0 and gain haste until end of turn.",

@@ -64,7 +64,7 @@ func init() {
 					v.GrantAbility(brenardFoodGrant)
 					t.TypeLine = v.TypeLine
 					t.GrantedAbilities = v.GrantedAbilities
-					t.Power, t.Toughness, t.VariableToughness = 1, 1, false
+					t.SetCopyExceptionPT(1, 1)
 				}),
 		},
 	})
