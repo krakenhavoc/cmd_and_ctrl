@@ -80,12 +80,12 @@ The opening roll picks the first player at random from the five, as at any table
 
 `Config.StarAware` (on by default; the arena's `heuristic-without:StarAware`). The bot reads `PlayerView.star_enemies` and never imports the engine (AGENTS.md §5).
 
-- **Its enemies are its targets.** An enemy's strength counts `StarEnemyWeight` (2) times in `ScoreEval`, and its threat the same in the opponent ranking, so the focus of its attacks and removal is an enemy whenever one is in the game. The threat model is fixed by seats, not by who leads the table.
+- **Its enemies are its targets.** An enemy's strength counts `StarEnemyWeight` (2) times in `ScoreEval`, and its threat the same in the opponent ranking (`rankOpponents`) and in the table threat model (`AssessTable`, which prices each point of attack damage). The threat model is fixed by seats, not by who leads the table.
 - **Its allies are allies of convenience.** An ally's strength and threat count `StarAllyWeight` (0.5): it still competes with the bot, but taking it out wins the bot nothing.
 - **Except an ally about to win.** An ally whose own first enemy is already out is one elimination from winning, which ends the bot's game. Its weight rises to `StarRacingAllyWeight` (1.5), so the bot stops helping it over the line.
-- **It does not attack an ally while an enemy is attackable.** The ranking above puts enemies first; the aggression rotation (`threat.go`) may still turn to an ally after three ineffective turns into an enemy's blockers, which is the rotation working as designed.
+- **Enemies rank first.** The opponent ranking puts the enemies and a racing ally above every other ally, whatever their boards, so the bot's attack focus is an enemy whenever one is in the game. An ally can still be attacked: by a lethal swing, or when the aggression rotation (`threat.go`) turns away after three ineffective turns into an enemy's blockers.
 
-Arena runs pass `--star` (`botarena.Config.Star`) with five deck specs; `StarSeatOrder` rotates the five decks round the table over five games, so each deck sits in each chair. The arena reports wins by `star_enemies_out` against last-standing and effect wins.
+Arena runs pass `--star` (`botarena.Config.Star`) with five deck specs. `--rotate` turns the five specs round the table (the ordinary `Order`), so over five games each deck sits in each chair. The report's Star section counts how the games ended (`star_enemies_out`, last standing, none) and the attacks and removals aimed at enemies against allies, from the pressure record. A shared Star win counts as a win for each of its winners in the Play tables, not as a draw.
 
 ### 7. Capacity (ADR 0148)
 
