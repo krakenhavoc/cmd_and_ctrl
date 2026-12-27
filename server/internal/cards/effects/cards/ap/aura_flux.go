@@ -24,14 +24,11 @@ func init() {
 		Grants: []effects.AbilityGrant{{
 			Key: auraFluxGrant,
 			Triggered: []game.TriggeredAbility{
-				effects.AtYourUpkeep("Aura Flux — sacrifice this enchantment unless you pay {2}", func(g *game.Game, item *game.StackItem) error {
-					return effects.UpkeepPayUnless{
-						Chooser:  item.Controller,
-						Cost:     "{2}",
-						Question: "Aura Flux — pay {2} or sacrifice this enchantment?",
-						Else:     effects.UpkeepSacrificeSource,
-					}.Apply(effects.NewContext(g, item))
-				}),
+				effects.AtYourUpkeep("Aura Flux — sacrifice this enchantment unless you pay {2}", effects.Do(effects.UpkeepPayUnless{
+					Cost:     "{2}",
+					Question: "Aura Flux — pay {2} or sacrifice this enchantment?",
+					Else:     effects.UpkeepSacrificeSource,
+				})),
 			},
 			Text: "At the beginning of your upkeep, sacrifice this enchantment unless you pay {2}.",
 		}},

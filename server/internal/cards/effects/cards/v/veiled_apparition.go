@@ -24,14 +24,11 @@ func init() {
 		Grants: []effects.AbilityGrant{{
 			Key: veiledApparitionUpkeepGrant,
 			Triggered: []game.TriggeredAbility{
-				effects.AtYourUpkeep("Veiled Apparition — sacrifice this creature unless you pay {1}{U}", func(g *game.Game, item *game.StackItem) error {
-					return effects.UpkeepPayUnless{
-						Chooser:  item.Controller,
-						Cost:     "{1}{U}",
-						Question: "Veiled Apparition — pay {1}{U} or sacrifice this creature?",
-						Else:     effects.UpkeepSacrificeSource,
-					}.Apply(effects.NewContext(g, item))
-				}),
+				effects.AtYourUpkeep("Veiled Apparition — sacrifice this creature unless you pay {1}{U}", effects.Do(effects.UpkeepPayUnless{
+					Cost:     "{1}{U}",
+					Question: "Veiled Apparition — pay {1}{U} or sacrifice this creature?",
+					Else:     effects.UpkeepSacrificeSource,
+				})),
 			},
 			Text: "At the beginning of your upkeep, sacrifice this creature unless you pay {1}{U}.",
 		}},

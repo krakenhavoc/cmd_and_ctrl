@@ -1415,7 +1415,8 @@ func (p PayUnless) Apply(ctx *Context) error {
 // is named for the family every printed card of it belongs to.
 type UpkeepPayUnless struct {
 	// Chooser is the player asked to pay — the permanent's
-	// controller, which is who the printed clause always means.
+	// controller, which is who the printed clause always means. Zero
+	// is the item's controller.
 	Chooser uuid.UUID
 
 	// Cost is the printed payment ("{U}", "{3}{U}{U}"). With an Action
@@ -1452,6 +1453,11 @@ type UpkeepPayUnless struct {
 }
 
 func (p UpkeepPayUnless) Apply(ctx *Context) error {
+	// Zero is the item's controller, the form a Do row writes and the
+	// only one with a footprint (upkeep_pay_unless_footprint.go).
+	if p.Chooser == uuid.Nil {
+		p.Chooser = ctx.Controller()
+	}
 	prompt := game.UpkeepPayUnlessPrompt{
 		Chooser:      p.Chooser,
 		Source:       ctx.Source(),

@@ -28,15 +28,11 @@ func init() {
 		UntapStepRestrictions: []game.UntapStepRestriction{effects.EnchantedDoesntUntap()},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Thirst — tap enchanted creature", effects.TapEnchantedCreatureOnEntry),
-			effects.AtYourUpkeep("Thirst — sacrifice this Aura unless you pay {U}",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.UpkeepPayUnless{
-						Chooser:  item.Controller,
-						Cost:     "{U}",
-						Question: "Thirst — pay {U} or sacrifice Thirst?",
-						Else:     effects.UpkeepSacrificeSource,
-					}.Apply(effects.NewContext(g, item))
-				}),
+			effects.AtYourUpkeep("Thirst — sacrifice this Aura unless you pay {U}", effects.Do(effects.UpkeepPayUnless{
+				Cost:     "{U}",
+				Question: "Thirst — pay {U} or sacrifice Thirst?",
+				Else:     effects.UpkeepSacrificeSource,
+			})),
 		},
 	})
 }

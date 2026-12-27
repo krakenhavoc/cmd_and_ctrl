@@ -332,9 +332,13 @@ var footprintConformanceCases = map[string]conformanceCase{
 	}},
 	// #8508: "you may pay {1}. If you do, …", paid with a Plains: a card
 	// (Mentor of the Meek) and a copy of the source (Copy Catchers).
-	"MayPay:draw":           {step: effects.MayPay{Cost: "{1}", Question: "Pay {1}?", Then: effects.MayPayDrawACard}, board: conformancePlains},
-	"MayPay:copy":           {step: effects.MayPay{Cost: "{1}", Question: "Pay {1}?", Then: conformancePaidCopy}, board: conformancePlains},
-	"CreateTokenCopyOfThis": {step: effects.CreateTokenCopyOfThis{}},
+	"MayPay:draw": {step: effects.MayPay{Cost: "{1}", Question: "Pay {1}?", Then: effects.MayPayDrawACard}, board: conformancePlains},
+	"MayPay:copy": {step: effects.MayPay{Cost: "{1}", Question: "Pay {1}?", Then: conformancePaidCopy}, board: conformancePlains},
+	// #9282 (trig118): "sacrifice this unless you pay {1}", paid with a
+	// Plains, and declined (no mana, so the source is sacrificed).
+	"UpkeepPayUnless:paid":     {step: trig118SacrificeUnlessPaid, board: conformancePlains},
+	"UpkeepPayUnless:declined": {step: trig118SacrificeUnlessPaid},
+	"CreateTokenCopyOfThis":    {step: effects.CreateTokenCopyOfThis{}},
 	"If:delirium": ifCase(effects.B24CondDelirium{}, effects.MillCards{N: 2},
 		func(_ *testing.T, _ *game.Game, me *game.Player, _ uuid.UUID) {
 			for _, tl := range []string{"Artifact", "Enchantment", "Creature — Bear", "Land"} {
@@ -994,6 +998,9 @@ func conformanceGraveyardType(line string) func(*testing.T, *game.Game, *game.Pl
 		me.Graveyard.Cards[len(me.Graveyard.Cards)-1].TypeLine = line
 	}
 }
+
+// trig118SacrificeUnlessPaid is Nicol Bolas's upkeep body with a {1} cost.
+var trig118SacrificeUnlessPaid = effects.UpkeepPayUnless{Cost: "{1}", Question: "Pay {1}?", Else: effects.UpkeepSacrificeSource}
 
 func conformancePlains(g *game.Game, me *game.Player) {
 	effectstest.PushCatalogPermanent(g, me.ID, "Plains", "Basic Land — Plains", "", false)

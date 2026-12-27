@@ -25,14 +25,11 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.AtYourUpkeep("Junún Efreet — sacrifice unless you pay {B}{B}", func(g *game.Game, item *game.StackItem) error {
-				return effects.UpkeepPayUnless{
-					Chooser:  item.Controller,
-					Cost:     "{B}{B}",
-					Question: "Junún Efreet — pay {B}{B} or sacrifice Junún Efreet?",
-					Else:     effects.UpkeepSacrificeSource,
-				}.Apply(effects.NewContext(g, item))
-			}),
+			effects.AtYourUpkeep("Junún Efreet — sacrifice unless you pay {B}{B}", effects.Do(effects.UpkeepPayUnless{
+				Cost:     "{B}{B}",
+				Question: "Junún Efreet — pay {B}{B} or sacrifice Junún Efreet?",
+				Else:     effects.UpkeepSacrificeSource,
+			})),
 		},
 	})
 }

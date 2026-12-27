@@ -21,15 +21,11 @@ func init() {
 		Name:         "Darba",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.AtYourUpkeep("Darba — sacrifice this creature unless you pay {G}{G}",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.UpkeepPayUnless{
-						Chooser:  item.Controller,
-						Cost:     "{G}{G}",
-						Question: "Darba — pay {G}{G} or sacrifice Darba?",
-						Else:     effects.UpkeepSacrificeSource,
-					}.Apply(effects.NewContext(g, item))
-				}),
+			effects.AtYourUpkeep("Darba — sacrifice this creature unless you pay {G}{G}", effects.Do(effects.UpkeepPayUnless{
+				Cost:     "{G}{G}",
+				Question: "Darba — pay {G}{G} or sacrifice Darba?",
+				Else:     effects.UpkeepSacrificeSource,
+			})),
 		},
 	})
 }
