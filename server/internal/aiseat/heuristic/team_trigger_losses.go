@@ -39,11 +39,15 @@ import (
 //     Treasure;
 //   - enterRemovalValue and enterDestroyValue credit a cast only with
 //     the other team's permanents (opposingCard).
+//   - a cast whose enters exile must take the bot's own or the
+//     teammate's permanent, with no opposing one to take, is charged the
+//     cheapest of them (forcedOwnExileCost): the Oblivion Ring above was
+//     cast at +1.50 with only the teammate's permanents on the board.
 //
 // Off (the baseline and `heuristic-without:TeamTriggerLosses`) every path
 // reads the controller alone, as before. With no teams on the wire
-// st.mates is empty, so only the exile pick of the bot's own changes a
-// free-for-all table.
+// st.mates is empty, so only the exile pick and the forced exile of the
+// bot's own change a free-for-all table.
 
 // ownOrMateCard reports whether permanent c is the bot's own, or, with
 // the switch, its teammate's.
@@ -133,4 +137,68 @@ func (p *Policy) exileTriggerOwnValue(st *state, ch *protocol.PendingChoiceView,
 	// opponentsChoiceValue prices the bot's own permanent, and with
 	// TeamLosses the teammate's, at what losing it costs.
 	return v + st.opponentsChoiceValue(p.cfg, st.me, own), true
+}
+
+// forcedOwnExileCost is what casting c costs when its enters trigger must
+// exile a permanent and every permanent it could take is the bot's own or
+// the teammate's: the cheapest of them, which exileTriggerOwnValue then
+// picks. judged104's Oblivion Ring (seed 10400003, turn 3) was cast at
+// the bare enchantment's +1.50 with only the teammate's Signet and
+// commander to take. A trigger that may take nothing ("up to"), or only
+// an opponent's permanent, costs nothing; so does one with an opposing
+// permanent to take, or none at all.
+func (p *Policy) forcedOwnExileCost(st *state, c *protocol.CardView) float64 {
+	if !p.cfg.TeamTriggerLosses || c == nil || st.view == nil {
+		return 0
+	}
+	var cost float64
+	for i := range c.AbilityRows {
+		r := &c.AbilityRows[i]
+		if r.Kind != "triggered" || !r.Enters || !exileOnlyLabel(r.Label) {
+			continue
+		}
+		l := strings.ToLower(r.Label)
+		if strings.Contains(l, "up to") || strings.Contains(l, "opponent") || strings.Contains(l, "don't control") {
+			continue
+		}
+		least, found := 0.0, false
+		opposing := false
+		for j := range st.view.Battlefield.Cards {
+			b := &st.view.Battlefield.Cards[j]
+			if b.InstanceID == c.InstanceID || !exileLabelTakes(l, b) {
+				continue
+			}
+			if p.opposingCard(st, b) {
+				opposing = true
+				break
+			}
+			loss := -st.opponentsChoiceValue(p.cfg, st.me, []targetRef{{Kind: "card", ID: b.InstanceID}})
+			if !found || loss < least {
+				least, found = loss, true
+			}
+		}
+		if !opposing && found && least > 0 {
+			cost += least
+		}
+	}
+	return cost
+}
+
+// exileLabelTakes reports whether permanent b is of a kind the lowercase
+// trigger text l targets: "nonland" rules out a land, and a named card
+// type (creature, artifact, enchantment, planeswalker) limits it to those.
+func exileLabelTakes(l string, b *protocol.CardView) bool {
+	if strings.Contains(l, "nonland") && isType(b, "land") {
+		return false
+	}
+	named := false
+	for _, k := range []string{"creature", "artifact", "enchantment", "planeswalker"} {
+		if strings.Contains(l, k) {
+			named = true
+			if isType(b, k) {
+				return true
+			}
+		}
+	}
+	return !named
 }
