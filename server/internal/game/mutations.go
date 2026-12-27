@@ -1807,11 +1807,12 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	// against the life total with every other life cost of this cast, and
 	// paid with them below.
 	_, commanderLife := commanderTaxLocked(p, card, params.FromZone)
+	// tap71 (#8664), #8676: every life cost of this cast but its
+	// Phyrexian symbols, by the function the auto-tap preview reads too
+	// (CastLifeOwed), for CR 119.4 and the auto-tap's pain budget.
+	params.lifeOwed = castLifeOwed(commanderLife, targetTax, costPlan, params.XValue, alt)
 	if commanderLife > 0 {
-		owed := commanderLife + targetTax + planLife(costPlan, params.XValue) + params.PhyrexianLife*PhyrexianLifePerSymbol
-		if alt != nil {
-			owed += alt.Life
-		}
+		owed := params.lifeOwed + params.PhyrexianLife*PhyrexianLifePerSymbol
 		if !g.CanPayLifeToCastOrActivateLocked(p, owed) {
 			slog.Warn("cast_spell rejected: can't pay the commander tax in life",
 				"card_name", card.Name,
@@ -1823,10 +1824,7 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 		}
 	}
 	if targetTax > 0 {
-		owed := commanderLife + targetTax + planLife(costPlan, params.XValue) + params.PhyrexianLife*PhyrexianLifePerSymbol
-		if alt != nil {
-			owed += alt.Life
-		}
+		owed := params.lifeOwed + params.PhyrexianLife*PhyrexianLifePerSymbol
 		if !g.CanPayLifeToCastOrActivateLocked(p, owed) {
 			slog.Warn("cast_spell rejected: can't pay the targeting tax",
 				"card_name", card.Name,
@@ -1836,13 +1834,6 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 			)
 			return targetTaxRefusal(targetTaxLines, targetTax)
 		}
-	}
-	// tap71 (#8664): every life cost of this cast but its Phyrexian
-	// symbols (applyAutoTapLocked strikes those itself), for the
-	// auto-tap's pain budget.
-	params.lifeOwed = commanderLife + targetTax + planLife(costPlan, params.XValue)
-	if alt != nil {
-		params.lifeOwed += alt.Life
 	}
 	// #1727, CR 118.3: one permanent pays one sacrifice. The
 	// alternative cost's sacrifice (AltCostIDs) and the additional
