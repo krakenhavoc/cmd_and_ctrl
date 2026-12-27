@@ -243,7 +243,13 @@ describe("oauthCompleteTarget (§1 item 2)", () => {
   });
 
   it("never follows a return route that is not the decks page or an admin view", () => {
-    for (const bad of ["#/lobby", "#/games/g1", "https://evil.example/", "#/nowhere", ""]) {
+    for (const bad of [
+      "#/lobby",
+      "#/games/g1/reclaim?t=x",
+      "https://evil.example/",
+      "#/nowhere",
+      "",
+    ]) {
       expect(oauthCompleteTarget(sess("identified", USER), bad)).toBe("#/lobby");
     }
   });
@@ -302,8 +308,36 @@ describe("the admin views' gate (ADR 0124 §7)", () => {
   });
 
   it("stores nothing for any other gated route", () => {
-    for (const hash of ["#/lobby", "#/my-games", "#/games/g1"]) {
+    for (const hash of ["#/lobby", "#/my-games", "#/games/g1/join?t=abc"]) {
       expect(returnRouteFor(parseHash(hash), null, hash)).toBeNull();
+    }
+  });
+});
+
+describe("a table's address opened signed out (#8933)", () => {
+  const hash = "#/games/g1";
+  it("is stored, so the sign-in comes back to the table", () => {
+    expect(returnRouteFor(parseHash(hash), null, hash)).toBe(hash);
+    expect(oauthCompleteTarget(sess("identified", USER), hash)).toBe(hash);
+  });
+  it("is rebuilt from the table's id, whatever else the address held", () => {
+    const long = "#/games/g1?next=https://evil.example/";
+    const back = returnRouteFor(parseHash(long), null, long);
+    if (back !== null) expect(back).toMatch(/^#\/games\/[^/?:]+$/);
+  });
+  it("is not stored for someone who signed out at the table, or a session still there", () => {
+    expect(returnRouteFor(parseHash(hash), null, hash, true)).toBeNull();
+    expect(returnRouteFor(parseHash(hash), sess("identified", USER), hash)).toBeNull();
+  });
+  it("never follows a stored value that is not a page of this site", () => {
+    for (const bad of [
+      "https://evil.example/#/games/g1",
+      "//evil.example",
+      "#/games/g1/join?t=abc",
+      "#/games/g1?next=https://evil.example/",
+      "javascript:alert(1)",
+    ]) {
+      expect(oauthCompleteTarget(sess("identified", USER), bad)).toBe("#/lobby");
     }
   });
 });

@@ -90,9 +90,22 @@ export function isPublicRoute(r: Route): boolean {
 
 // returnRouteFor is the hash to store before the router sends a
 // signed-out visitor on r to #/login, so the sign-in brings them back:
-// the admin views only (ADR 0124 §7). Everything else is null.
-export function returnRouteFor(r: Route, s: Session | null, hash: string): string | null {
-  if (s || r.name !== "adminViews") return null;
+// the admin views (ADR 0124 §7), and a table (#8933), whose address is
+// rebuilt from its id. Everything else is null. left says the visitor has
+// just signed out here or been removed from the table (sessionLeft): they
+// are done with it, and the next sign-in may be another person's. A
+// session that ran out is not that, and comes back.
+export function returnRouteFor(
+  r: Route,
+  s: Session | null,
+  hash: string,
+  left = false,
+): string | null {
+  if (s) return null;
+  if (r.name === "game") {
+    return left ? null : `#/games/${encodeURIComponent(r.gameID)}`;
+  }
+  if (r.name !== "adminViews") return null;
   return hash.startsWith("#/admin/") ? hash : null;
 }
 
