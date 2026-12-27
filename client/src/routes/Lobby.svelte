@@ -87,6 +87,7 @@
     HISTORY_ID,
     HISTORY_STEP,
     heldSlot,
+    archivedMark,
     historyRows,
     lobbyPrimary,
     lobbySlots,
@@ -1471,11 +1472,13 @@
   }
 
   // Replay, as the server's gate allows it: an admin after the lobby,
-  // and anyone who sat at a game once it has ended.
+  // and anyone who sat at a game once it has ended. An archived table
+  // still serves a finished game's; one closed before it finished and
+  // since let go by the server has none.
   function replayFor(r: HistoryRow): string | null {
-    const allowed =
-      (isAdmin && r.state !== "lobby") ||
-      (r.state === "ended" && (r.seated || $session?.gameID === r.id));
+    const allowed = r.finished
+      ? isAdmin || r.seated || $session?.gameID === r.id
+      : isAdmin && r.state === "active";
     return allowed ? replayURL(r.id) : null;
   }
 
@@ -1489,7 +1492,7 @@
 
   function historyMore(r: HistoryRow): MoreItem[] {
     const items: MoreItem[] = [];
-    if (r.state === "ended" && r.seated && $visibleShops.length > 0) {
+    if (r.finished && r.seated && $visibleShops.length > 0) {
       items.push({
         label: cardsOpen.includes(r.id) ? "Hide cards from this game" : "Cards from this game",
         onclick: () => toggleCards(r.id),
@@ -1501,7 +1504,8 @@
         disabled: opening !== null,
         onclick: () => void openMine(r.id, r.state),
       });
-    } else if (isAdmin || $session?.gameID === r.id) {
+    } else if (isAdmin || ($session?.gameID === r.id && !r.archived)) {
+      // An archived table is closed to everyone but an admin (ADR 0211).
       items.push({ label: "Open", onclick: () => openGame(r.id) });
     }
     if (isAdmin) {
@@ -2587,7 +2591,12 @@
               {@const ritems = historyMore(r)}
               <li class="hrow">
                 <span class="hname">{r.name}</span>
-                <span><span class="chip result {r.result.tone}">{r.result.label}</span></span>
+                <span class="hresult">
+                  <span class="chip result {r.result.tone}">{r.result.label}</span>
+                  {#if archivedMark(r)}
+                    <span class="chip archived">{L.historyArchived}</span>
+                  {/if}
+                </span>
                 <span class="hwith">{r.others || "nobody else"}</span>
                 <span class="hwhen">{whenLabel(r)}</span>
                 <span class="hact">
@@ -2600,7 +2609,7 @@
                     <MoreMenu label={`more for ${r.name}`} items={ritems} />
                   {/if}
                 </span>
-                {#if r.state === "ended" && cardsOpen.includes(r.id)}
+                {#if r.finished && cardsOpen.includes(r.id)}
                   <div class="hconfirm">
                     <GameCardsPanel gameID={r.id} />
                   </div>
@@ -3499,6 +3508,11 @@
     justify-content: flex-end;
     gap: 8px;
   }
+  .hresult {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
   .chip.result.won {
     color: var(--accent-strong);
     border-color: var(--accent-line);
@@ -3509,7 +3523,7 @@
     color: var(--fg-muted);
     border-color: var(--border-strong);
   }
-  .chip.result.archived {
+  .chip.archived {
     color: var(--fg-muted);
     border-color: var(--border-strong);
     border-style: dashed;

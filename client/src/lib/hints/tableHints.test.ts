@@ -266,7 +266,7 @@ describe("each hint's own condition", () => {
 
   it("table.shortcuts names the player's own keys", () => {
     const [d, rebound, none] = COPY_CONTEXTS.map((k) => copyText(byID("table.shortcuts").body, k));
-    expect(d).toBe("Press ? to see every keyboard shortcut. Space presses Next (or Pass).");
+    expect(d).toBe("Press ? to see the keyboard shortcuts. Space presses Next (or Pass).");
     expect(rebound).toContain("Ctrl+Shift+F12");
     expect(rebound).toContain("Ctrl+Shift+Enter presses Next (or Pass).");
     expect(none).toMatch(/Settings/);

@@ -2692,6 +2692,10 @@ func (g *Game) queueOptionalReplacementPromptLocked(ev *ReplacementEvent, chosen
 		// built-in has no source card of its own, so the prompt names
 		// the moving card, as the cost path's does.
 		choice.Source = ev.CardID
+		if ev.OldZone == ZoneCommand {
+			// Campfire (#8876): it is there now, so a "yes" keeps it.
+			choice.Reason = "Keep your commander in the command zone?"
+		}
 	}
 	g.QueueChoiceForEffect(choice)
 }

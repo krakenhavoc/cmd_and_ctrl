@@ -3537,7 +3537,7 @@
     <!-- #3378: a spectator has no action dock, so nothing else says
          whose turn it is or which step. The dock's own header, read
          only, laid out on one line. -->
-    {#if isSpectator && view && !dockShown}
+    {#if isSpectator && view && view.state !== "lobby" && !dockShown}
       <div class="bar-phase">
         <PhaseDisplay
           readOnly
@@ -3888,7 +3888,10 @@
                    board, and only the lobby can start it. -->
               <div class="att" role="status">
                 <span class="att-label">Not started</span>
-                <span class="att-text">{notStartedText(view, viewerID)}</span>
+                <span class="att-text">
+                  {notStartedText(view, viewerID)}
+                  {seats.length === 1 ? "1 player is" : `${seats.length || "No"} players are`} seated.
+                </span>
               </div>
             {:else if mulligansOpen && !gameEnded}
               <div class="att mulligan-banner" aria-label={L.openingHandDecisions}>

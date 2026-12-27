@@ -117,7 +117,11 @@ type scheduledView struct {
 	OpenSeats     int              `json:"open_seats"`
 	Waitlist      int              `json:"waitlist"`
 	Options       schedule.Options `json:"options"`
-	IsHost        bool             `json:"is_host,omitempty"`
+	// MovedFrom is the start before the plan's last move, Unix
+	// milliseconds, until the doors open: only for a caller whose
+	// reservation, or whose saved seat, is older than the move (#8877).
+	MovedFrom int64 `json:"moved_from,omitempty"`
+	IsHost    bool  `json:"is_host,omitempty"`
 	// MovesLeft is the host's only.
 	MovesLeft *int `json:"moves_left,omitempty"`
 	// DiscordEvent is the host's only, and only where the Discord event
@@ -314,6 +318,13 @@ func msOrZero(t time.Time) int64 {
 	return t.UnixMilli()
 }
 
+// movedFrom is the view's moved_from for someone who reserved, or was
+// saved a seat, at since: 0 when the plan has not moved since.
+func movedFrom(p schedule.Plan, since time.Time) int64 {
+	from, _ := p.MovedSince(since)
+	return msOrZero(from)
+}
+
 func seatState(s schedule.State) bool {
 	return s == schedule.StateSeat || s == schedule.StateHeld || s == schedule.StateSeated
 }
@@ -360,6 +371,9 @@ func viewOf(c Config, p schedule.Plan, rs []schedule.RSVP, viewer auth.Principal
 	}
 	v.OpenSeats = c.Lobby.planOpenSeats(p, seats, held, seated)
 	onList := mine != nil && mine.OnList()
+	if onList && !isHost {
+		v.MovedFrom = movedFrom(p, mine.At)
+	}
 	if isHost {
 		v.IsHost = true
 		left := max(0, schedule.MaxMoves-p.Moves)
@@ -464,18 +478,17 @@ func listScheduled(c Config, w http.ResponseWriter, r *http.Request) error {
 	out := scheduledListResponse{Plans: make([]scheduledView, 0, len(all)), MaxUpcomingPerHost: schedule.MaxUpcomingPerHost}
 	var lastMade time.Time
 	// Seats saved for the caller (slice 9) read as theirs.
-	savedForMe := map[string]bool{}
+	savedForMe := map[string]time.Time{}
 	if p.UserID != uuid.Nil {
-		if mine, serr := c.Schedule.SavedFor(r.Context(), p.UserID.String()); serr == nil {
-			for _, it := range mine {
-				savedForMe[it.Plan.ID] = true
-			}
+		if mine, serr := c.Schedule.SavedAtFor(r.Context(), p.UserID.String()); serr == nil {
+			savedForMe = mine
 		}
 	}
 	for _, it := range all {
 		v := viewOf(c, it.Plan, it.RSVPs, p, p.UserID != uuid.Nil, false)
-		if v.You == nil && savedForMe[it.Plan.ID] {
+		if at, ok := savedForMe[it.Plan.ID]; ok && v.You == nil {
 			v.You = &scheduledYou{State: stateSaved}
+			v.MovedFrom = movedFrom(it.Plan, at)
 		}
 		out.Plans = append(out.Plans, v)
 		// §2: /c2-schedule's zone defaults to the person's last plan's.

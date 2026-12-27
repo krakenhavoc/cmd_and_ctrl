@@ -136,8 +136,20 @@ describe("myGameStatus", () => {
     );
   });
 
-  it("puts archived ahead of the state", () => {
+  it("puts archived ahead of the state of an unfinished game", () => {
     expect(myGameStatus(game({ state: "active", archived_at: 1 })).tone).toBe("archived");
+  });
+
+  // #8875: archiving the table does not take the result away.
+  it("keeps a finished game's result after its table is archived", () => {
+    const others = [{ seat: 1, name: "Bob" }];
+    const put = (over: Partial<MyGame>) =>
+      myGameStatus(game({ state: "ended", archived_at: 1, seat: 0, others, ...over }));
+    expect(put({ winner_seat: 0, outcome: "win" })).toEqual({ label: "you won", tone: "won" });
+    expect(put({ winner_seat: 1, outcome: "win" })).toEqual({ label: "Bob won", tone: "ended" });
+    expect(put({ outcome: "draw" })).toEqual({ label: "ended", tone: "ended" });
+    // Ended with nothing recorded: the server let an unfinished table go.
+    expect(put({})).toEqual({ label: "archived", tone: "archived" });
   });
 
   // ADR 0211 owner decision 4: a table the server closed says why.
