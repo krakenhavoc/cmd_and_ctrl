@@ -807,6 +807,15 @@ type AnswerConfig struct {
 	// `heuristic-nodestroyindestructible`, the pick is priced as removal.
 	// On in DefaultConfig; off in BaselineConfig.
 	PriceDestroyIndestructible bool
+	// DestroyRowsSeeKeptPicks prices a destroy-only trigger's or
+	// activated row's pick at an opposing creature (destroyOnlyLabel:
+	// Ravenous Chupacabra, Acidic Slime, a "{T}: Destroy target creature"
+	// row) at keptPickPrice, as a cast's destroy is: a free save, an
+	// undying or persist return and a shield the destroy only takes
+	// (destroy_rows_kept.go, #8669). Off (the baseline and
+	// `heuristic-without:DestroyRowsSeeKeptPicks`) only indestructible is
+	// read.
+	DestroyRowsSeeKeptPicks bool
 	// PriceVictimDies prices a kill of one opposing creature less the
 	// creature tokens its own declared self_dies rows make for its
 	// controller (victim_dies.go, #6917): Wurmcoil Engine's two 3/3s,
@@ -1273,6 +1282,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.DamageLordShrink = true
 	// #6699: no destroy at an indestructible permanent.
 	c.PriceDestroyIndestructible = true
+	// #8669: and what a destroy row's pick's controller keeps.
+	c.DestroyRowsSeeKeptPicks = true
 	// #6917: and less what its own death makes.
 	c.PriceVictimDies = true
 	// #7810: and less the creature its death steals.
@@ -1542,6 +1553,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.RemovalSeesLeaving = false
 	c.DamageLordShrink = false
 	c.PriceDestroyIndestructible = false
+	c.DestroyRowsSeeKeptPicks = false
 	c.PriceVictimDies = false
 	c.PriceVictimSteals = false
 	c.PriceRedirectChoices = false
