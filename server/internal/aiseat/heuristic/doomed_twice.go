@@ -176,6 +176,9 @@ func (p *Policy) copiedSweepValue(st *state, it *protocol.StackItemView, price f
 			if s.AmountIsX {
 				n = it.XValue
 			}
+			if s.How == "damage" {
+				n = st.sweepDamageTo(c, n) // #9175 (doubled_pick.go)
+			}
 			b.hurt += n
 		}
 		b.gone = b.gone || (b.hurt > 0 && b.hurt >= effectiveToughness(c))

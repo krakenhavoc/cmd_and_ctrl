@@ -36,6 +36,17 @@ type SaveConfig struct {
 	// payment's price). Off (the baseline and
 	// `heuristic-without:CountsDamageDoublers`) the damage is read undoubled.
 	CountsDamageDoublers bool
+	// SweepReadsDamageDoublers doubles a damage sweep's amount at each
+	// creature whose controller such a permanent chose (doubled_pick.go,
+	// #9175). Off (the baseline and
+	// `heuristic-without:SweepReadsDamageDoublers`), Kozilek's Return for 2
+	// was priced as leaving the bot's 3/4 commander, and killed it.
+	SweepReadsDamageDoublers bool
+	// PickReadsDamageDoublers does the same for declared damage aimed at a
+	// creature or a planeswalker, and for what the stack already deals one
+	// (doubled_pick.go, #9175). Off in the baseline and
+	// `heuristic-without:PickReadsDamageDoublers`.
+	PickReadsDamageDoublers bool
 	// ReadsStackAttackPumps adds an opponent's attack-trigger team pump
 	// still on the stack (a triggered item whose row declares Fires
 	// you_attack or self_attacks with a TeamPump: Salvation Colossus's
@@ -396,6 +407,9 @@ func saveDefaults(c *SaveConfig) {
 	c.ShieldsTakeTeamTricks = true
 	// #8217: and a Sawhorn Nemesis that chose the bot.
 	c.CountsDamageDoublers = true
+	// #9175: and in the damage dealt to that player's permanents.
+	c.SweepReadsDamageDoublers = true
+	c.PickReadsDamageDoublers = true
 	// #8217: and an attack-trigger pump still on the stack.
 	c.ReadsStackAttackPumps = true
 	// #7169: a fog that does something else too.
@@ -464,6 +478,8 @@ func saveBaseline(c *SaveConfig) {
 	c.SaveRowsSaveCombatDeaths = false
 	c.ShieldsTakeTeamTricks = false
 	c.CountsDamageDoublers = false
+	c.SweepReadsDamageDoublers = false
+	c.PickReadsDamageDoublers = false
 	c.ReadsStackAttackPumps = false
 	c.ShieldsWithExtras = false
 	c.ShieldSkipsExile = false

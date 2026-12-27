@@ -752,6 +752,9 @@ func (st *state) sweepShare(c *protocol.CardView, s *protocol.SweepView, x int) 
 		if s.AmountIsX {
 			n = x
 		}
+		if s.How == "damage" {
+			n = st.sweepDamageTo(c, n) // #9175 (doubled_pick.go)
+		}
 		if c.Toughness > n {
 			return 0
 		}

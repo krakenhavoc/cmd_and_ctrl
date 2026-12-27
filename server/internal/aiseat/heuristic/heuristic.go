@@ -599,6 +599,10 @@ type state struct {
 	// damageDoublers is Config.CountsDamageDoublers for damageToMeFactor
 	// (#8217).
 	damageDoublers bool
+	// sweepDoublers and pickDoublers are Config.SweepReadsDamageDoublers
+	// and Config.PickReadsDamageDoublers with a doubler on the battlefield
+	// (doubled_pick.go, #9175).
+	sweepDoublers, pickDoublers bool
 	// stackSelfSacrifice is Config.StackSelfSacrifice for stackHarmTo
 	// (self_sacrifice_doom.go, #7963).
 	stackSelfSacrifice bool
@@ -823,6 +827,10 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	st.stackDestroyRows = p.cfg.StackDestroyRows
 	st.stackEachExile = p.cfg.StackDoomReadsEachExile
 	st.damageDoublers = p.cfg.CountsDamageDoublers
+	if anyDoubler(v) {
+		st.sweepDoublers = p.cfg.SweepReadsDamageDoublers
+		st.pickDoublers = p.cfg.PickReadsDamageDoublers
+	}
 	st.stackSelfSacrifice = p.cfg.StackSelfSacrifice
 	// #8521: under shared team turns the next turn may be the team's.
 	ns := nextTurnSeat(v)

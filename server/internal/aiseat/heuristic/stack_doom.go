@@ -162,7 +162,7 @@ func (st *state) stackHarmToBesides(c *protocol.CardView, removals, abilities bo
 			case e.Exiles:
 				h.exiled, found = true, true
 			case e.Damage > 0 && !e.DamageIsX:
-				h.damage += e.Damage
+				h.damage += st.pickDamageTo(c, e.Damage) // #9175 (doubled_pick.go)
 				if h.source == nil {
 					h.source = card
 				}

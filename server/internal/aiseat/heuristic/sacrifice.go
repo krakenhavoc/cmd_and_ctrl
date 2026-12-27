@@ -285,6 +285,9 @@ func (st *state) sweepRemoves(c *protocol.CardView, s *protocol.SweepView, caste
 		if s.AmountIsX {
 			n = x
 		}
+		if s.How == "damage" {
+			n = st.sweepDamageTo(c, n) // #9175 (doubled_pick.go)
+		}
 		if !isCreature(c) || effectiveToughness(c) > n {
 			return 0
 		}
