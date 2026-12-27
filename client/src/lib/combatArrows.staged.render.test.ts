@@ -148,4 +148,23 @@ describe("staged attackers' lines (#4327)", () => {
     await settle();
     expect(container.querySelectorAll("path")).toHaveLength(0);
   });
+
+  // Turning a tablet: the board resizes once, then the rows refit their
+  // cards over several frames. The line follows the creature to where it
+  // ends up, with no new snapshot.
+  it("follows a creature that is still moving after the board has resized", async () => {
+    let left = 100;
+    Element.prototype.getBoundingClientRect = function (this: Element) {
+      const x = (this as HTMLElement).dataset?.instanceId === "w1" ? left : 0;
+      return { left: x, top: 50, width: 40, height: 60, right: x + 40, bottom: 110 } as DOMRect;
+    };
+    const { container } = mountArrows([creature("w1")], [{ attacker: "w1", target: "bob" }]);
+    const cap = () =>
+      Number(container.querySelector(".line.pending circle.seat-cap")!.getAttribute("cx"));
+    await settle();
+    const before = cap();
+    left = 400;
+    await settle();
+    expect(cap() - before).toBeCloseTo(300, 0);
+  });
 });

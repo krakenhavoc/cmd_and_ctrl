@@ -1752,13 +1752,10 @@ func TestCommandBeaconPutsTheCommanderInHand(t *testing.T) {
 		t.Fatalf("ActivateCatalogAbility: %v", err)
 	}
 	effectstest.PassPriorityAroundTable(t, g)
-	// A commander headed for a hand gets the CR 903.9b offer, from the
-	// command zone like anywhere else. Declining is what the card is
-	// for.
+	// No CR 903.9b offer: the commander is already in the command zone,
+	// so a "yes" would only throw the land away (#8876).
 	if offer := effectstest.LatestChoiceOfKind(g, game.PendingChoiceOptionalReplacement); offer != nil {
-		if err := g.ResolveOptionalReplacement(offer.ID, me.ID, false); err != nil {
-			t.Fatalf("ResolveOptionalReplacement: %v", err)
-		}
+		t.Fatalf("asked %q about a commander leaving the command zone", offer.Reason)
 	}
 	if g.Battlefield.Contains(beacon) {
 		t.Error("the sacrifice cost did not eat the land")

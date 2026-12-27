@@ -582,7 +582,7 @@
   }
   .tsp-hint {
     margin: 0.2rem 0 0;
-    color: var(--fg-dim, #6c7a99);
+    color: var(--fg-muted, #8fa3ba);
     font-size: 0.78em;
     line-height: 1.45;
     max-width: 44ch;

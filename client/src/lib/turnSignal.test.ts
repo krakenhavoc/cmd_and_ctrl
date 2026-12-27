@@ -39,6 +39,30 @@ describe("waitingOnViewer", () => {
     expect(waitingOnViewer(view({ ...open, seats: seats(true) }), ME)).toBe(true);
     expect(waitingOnViewer(view({ ...open, seats: seats(false) }), ME)).toBe(false);
   });
+  it("is true for an owed opening roll, and for the choice of who goes first", () => {
+    // Nobody has a mulligan turn, and nobody holds priority, until the roll is done.
+    const roll = (rolls: unknown[], over: Record<string, unknown> = {}) =>
+      view({
+        mulligans_open: true,
+        seats: [
+          { id: ME, seat: 0 },
+          { id: OTHER, seat: 1 },
+        ],
+        turn: { priority_holder: -1 },
+        opening_roll: { rounds: [{ seats: [0, 1], rolls }], ...over },
+      });
+    const mine = { seat: 0, result: 15 };
+    const theirs = { seat: 1, result: 9 };
+    expect(waitingOnViewer(roll([theirs]), ME)).toBe(true);
+    expect(waitingOnViewer(roll([mine]), ME)).toBe(false);
+    expect(waitingOnViewer(roll([mine, theirs], { chooser: 0 }), ME)).toBe(true);
+    expect(waitingOnViewer(roll([mine, theirs], { chooser: 1 }), ME)).toBe(false);
+  });
+  it("is false while a bot plays the viewer's seat", () => {
+    const seats = [{ id: ME, stand_in: { tier: "heuristic", since: "" } }, { id: OTHER }];
+    const mine = { turn: { priority_holder: 0 }, pending_choices: [{ chooser: ME }] };
+    expect(waitingOnViewer(view({ ...mine, seats }), ME)).toBe(false);
+  });
   it("never signals a spectator, a finished game or an eliminated seat", () => {
     const mine = { turn: { priority_holder: 0 } };
     expect(waitingOnViewer(view(mine), null)).toBe(false);

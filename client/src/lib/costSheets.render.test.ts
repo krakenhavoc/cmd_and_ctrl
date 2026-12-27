@@ -809,3 +809,32 @@ describe("the crew picker's counted power", () => {
     expect(sheetPanel()!.textContent).toContain("not enough");
   });
 });
+
+// The rule named beside the title is the kind of cost the sheet asks for.
+describe("the cost picker's rule tag", () => {
+  const tag = (extra: Partial<CardView>): string | undefined => {
+    const spell = card("spell", "Spell", { mana_cost: "{1}{U}", ...extra });
+    const props = { card: spell, onConfirm: () => {}, onCancel: () => {} };
+    render(DockHarness as never, { component: AlternativeCostModal as never, props } as never);
+    flushSync();
+    return dockRegion()?.querySelector(".prompt-src")?.textContent?.trim();
+  };
+  const kicker = [{ index: 0, key: "kicker", label: "Kicker {1}", mana_cost: "{1}" }];
+  const overload = [{ key: "overload", label: "Overload {6}{U}", mana_cost: "{6}{U}" }];
+
+  it("calls a kicker on its own an additional cost", () => {
+    expect(tag({ optional_costs: kicker })).toBe("additional cost · CR 118.8");
+  });
+
+  it("calls an overload an alternative cost, with or without a kicker beside it", () => {
+    expect(tag({ alternative_costs: overload })).toBe("alternative cost · CR 118.9");
+    cleanup();
+    expect(tag({ alternative_costs: overload, optional_costs: kicker })).toBe(
+      "alternative cost · CR 118.9",
+    );
+  });
+
+  it("calls assist on its own assist", () => {
+    expect(tag({ assist: { max: 3, players: ["opp"] } })).toBe("assist · CR 702.132a");
+  });
+});

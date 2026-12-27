@@ -119,12 +119,20 @@
                 <summary>Recent chat ({r.excerpt.length})</summary>
                 <ol class="excerpt">
                   {#each r.excerpt as line, i (i)}
-                    <li class:reported={line.author === r.reported.name}>
-                      <span class="author">{line.author}</span>
+                    <li class:reported={line.reported === true}>
+                      <span class="author"
+                        >{line.author}{line.reported === true ? " (reported)" : ""}</span
+                      >
                       <span class="text">{line.text}</span>
                     </li>
                   {/each}
                 </ol>
+                {#if r.excerpt.some((line) => line.reported === undefined)}
+                  <p class="dim">
+                    This report is from before C2 kept track of which lines the reported player
+                    wrote.
+                  </p>
+                {/if}
               </details>
             {:else}
               <p class="dim">No chat was recorded at this table.</p>

@@ -289,7 +289,7 @@ func TestAmplifiersDeclareTheirBonus(t *testing.T) {
 		{"City on Fire", "41eec4e8-92d3-4f98-9346-3a3e3cc602ce", game.DamageBonus{Times: 3}},
 		{"Twinflame Tyrant", "321b5cc6-8df6-4292-97a0-a6a3a22f3b55", game.DamageBonus{Times: 2}},
 		{"Angrath's Marauders", "2d4976d4-649c-4d42-ac5a-ada4b46a480c", game.DamageBonus{Times: 2}},
-		{"Gisela, Blade of Goldnight", "66f9f325-5e8e-4ebf-b5b3-c6410d80f2c5", game.DamageBonus{Times: 2, HalvesTaken: true}},
+		{"Gisela, Blade of Goldnight", "66f9f325-5e8e-4ebf-b5b3-c6410d80f2c5", game.DamageBonus{Times: 2, HalvesTaken: true, AnySource: true}},
 	} {
 		s, ok := effects.Lookup(c.oracle)
 		if !ok {

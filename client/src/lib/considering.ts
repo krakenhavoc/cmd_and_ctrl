@@ -51,6 +51,8 @@ function hasBlockingChoice(view: GameView | null | undefined): boolean {
 // neither is a response window, however long either one takes.
 export function isResponseWindowFor(view: GameView | null | undefined, seat: number): boolean {
   if (!view?.turn) return false;
+  // A finished game keeps its last holder, who is not deciding anything (#8830).
+  if (view.state === "ended") return false;
   if (view.turn.priority_holder !== seat) return false;
   const stackNonEmpty = stackDepth(view) > 0;
   const holderNotActive = view.turn.priority_holder !== view.turn.active_seat;
@@ -69,7 +71,13 @@ export function isResponseWindowFor(view: GameView | null | undefined, seat: num
 // landing on the stack) always does.
 export function responseWindowKey(view: GameView | null | undefined): string {
   if (!view?.turn) return "";
-  return [view.turn.seq, view.turn.step, view.turn.priority_holder, stackDepth(view)].join("|");
+  return [
+    view.state,
+    view.turn.seq,
+    view.turn.step,
+    view.turn.priority_holder,
+    stackDepth(view),
+  ].join("|");
 }
 
 // CONSIDERING_DELAY_MS is how long a human seat must hold priority in

@@ -21,6 +21,8 @@
   // `.first()`, so this must stay the only element on the page with
   // either class.
 
+  import { untrack } from "svelte";
+
   import type { AttackDirectionView, PlayerView, TurnView } from "../../protocol";
   import { seatColor } from "../../colors";
   import { avatarURL } from "../../api";
@@ -115,6 +117,33 @@
     announcer = announceArrival(announcer, readyActions);
     readyLine = announcer.text;
   });
+
+  // Whose turn it is, once per turn, so a screen reader hears it change.
+  // Steps are left out: a round has dozens. The turn a page opens on is
+  // not news. The key below redraws the line, so a second turn running
+  // for the same player is read out too.
+  const turnKey = $derived(mulligansOpen ? "opening hands" : `turn ${turn.seq}`);
+  let heardTurn: string | null = null;
+  let turnLine = $state({ key: "", text: "" });
+  $effect(() => {
+    const key = turnKey;
+    if (key === heardTurn) return;
+    const first = heardTurn === null;
+    heardTurn = key;
+    if (first || mulligansOpen) return;
+    turnLine = untrack(() => ({ key, text: turnAnnouncement() }));
+  });
+  function turnAnnouncement(): string {
+    const mine = activeTeam.length
+      ? activeTeam.some((p) => p.id === viewerId)
+      : !!viewerId && activePlayer?.id === viewerId;
+    const whose = mine
+      ? "Your"
+      : activeTeam.length
+        ? `${L.teamName(turn.active_team ?? 0)}'s`
+        : `${activePlayer?.name ?? `Seat ${activeSeat}`}'s`;
+    return `${whose} ${turn.extra ? "extra turn" : "turn"}, round ${turn.number}`;
+  }
 
   const unpreventableLine = $derived(damageCantBePreventedLine(damageCantBePrevented));
   const exileOnDeathLine = $derived(exileIfCreaturesDieLine(exileIfCreaturesDie));
@@ -334,6 +363,10 @@
     {/each}
   </div>
 
+  <span class="sr-only" role="status" aria-live="polite" aria-atomic="true" data-turn-announcer
+    >{#key turnLine.key}<span>{turnLine.text}</span>{/key}</span
+  >
+
   <!-- ADR 0105 §7 (#1789): the spoken half of the ready highlights.
        Always mounted, so a screen reader is already listening when the
        line arrives; empty between decisions, so the same line is news
@@ -409,7 +442,7 @@
     font-weight: 700;
     letter-spacing: 0.04em;
     white-space: nowrap;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .next-extra {
     opacity: 0.75;
@@ -488,7 +521,7 @@
     letter-spacing: 0.06em;
     text-transform: uppercase;
     white-space: nowrap;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     transition: color 160ms var(--ease);
   }
   .phase-group.current-phase .phase-caption {
@@ -580,7 +613,7 @@
   }
 
   .no-priority {
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-weight: 500;
     letter-spacing: 0;
     text-transform: none;

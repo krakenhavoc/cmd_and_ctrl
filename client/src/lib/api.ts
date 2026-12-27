@@ -1466,6 +1466,11 @@ export async function rejoinMyGame(path: string): Promise<Session> {
   return s;
 }
 
+// rejoinTable is rejoinMyGame for a table known only by its id.
+export function rejoinTable(gameID: string): Promise<Session> {
+  return rejoinMyGame(`/me/games/${encodeURIComponent(gameID)}/session`);
+}
+
 // Rematch (#3285, ADR 0164). The caller is a seat at the finished table.
 // Offering (the host) and accepting (anyone else) answer with a session
 // for the caller's seat at the NEW table, installed here as a join's is;

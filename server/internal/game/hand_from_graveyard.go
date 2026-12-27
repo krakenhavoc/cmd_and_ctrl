@@ -1,6 +1,10 @@
 package game
 
-import "github.com/google/uuid"
+import (
+	"slices"
+
+	"github.com/google/uuid"
+)
 
 // hand_from_graveyard.go answers what a card in hand would still be good
 // for if it were discarded (#7242): a land a standing permission lets its
@@ -83,14 +87,8 @@ func (g *Game) HandFromGraveyardForEffect(playerID uuid.UUID) []HandFromGraveyar
 func (g *Game) reanimationClausesLocked(p *Player) []reanimationClause {
 	var out []reanimationClause
 	add := func(c *Card, spec *TargetSpec, purpose Purpose) {
-		if spec == nil || spec.ClauseCount() > 1 || spec.Total != nil || boundStatistic(spec) != "" || !purpose.reanimatesFirstTarget() {
-			return
-		}
-		for _, z := range spec.Zones {
-			if z == ZoneGraveyard {
-				out = append(out, reanimationClause{id: c.InstanceID, src: SourceObject(p.ID, c), spec: spec})
-				return
-			}
+		if r, ok := reanimationClauseOf(p.ID, c, spec, purpose); ok {
+			out = append(out, r)
 		}
 	}
 	for i := range p.Hand.Cards {
@@ -109,6 +107,55 @@ func (g *Game) reanimationClausesLocked(p *Player) []reanimationClause {
 				add(c, a.Targets, a.Purpose)
 			}
 		}
+	}
+	return out
+}
+
+// reanimationClauseOf is the reanimation c declares on spec, its single
+// graveyard target clause; false for any other clause.
+func reanimationClauseOf(playerID uuid.UUID, c *Card, spec *TargetSpec, purpose Purpose) (reanimationClause, bool) {
+	if spec == nil || spec.ClauseCount() > 1 || spec.Total != nil || boundStatistic(spec) != "" || !purpose.reanimatesFirstTarget() {
+		return reanimationClause{}, false
+	}
+	for _, z := range spec.Zones {
+		if z == ZoneGraveyard {
+			return reanimationClause{id: c.InstanceID, src: SourceObject(playerID, c), spec: spec}, true
+		}
+	}
+	return reanimationClause{}, false
+}
+
+// ReanimationsAmongForEffect is, for each creature card of `deck`, a seat's
+// own cards, the names of the deck's spells whose declared reanimation would
+// take it from its owner's graveyard (#8549): Persist takes no legendary
+// creature. It reads what the cards print, not the board, so a player who
+// built the deck knows it before the game. A creature that leaves the
+// graveyard on its own (CardLeavesGraveyard) is left out.
+// Caller must hold g.mu with fresh layers.
+func (g *Game) ReanimationsAmongForEffect(playerID uuid.UUID, deck []*Card) map[string][]string {
+	clauses := map[string]reanimationClause{}
+	for _, c := range deck {
+		if c.IsLand() {
+			continue
+		}
+		if r, ok := reanimationClauseOf(playerID, c, TargetSpecFor(catalogKeyOf(c)), CardPurposeOfPtr(c)); ok {
+			clauses[c.Name] = r
+		}
+	}
+	if len(clauses) == 0 {
+		return nil
+	}
+	out := map[string][]string{}
+	for _, c := range deck {
+		if _, done := out[c.Name]; done || !c.IsCreature() || CardLeavesGraveyard(*c) {
+			continue
+		}
+		for name, r := range clauses {
+			if r.id != c.InstanceID && g.graveyardClauseAdmitsLocked(nil, r.src, r.spec, c) {
+				out[c.Name] = append(out[c.Name], name)
+			}
+		}
+		slices.Sort(out[c.Name])
 	}
 	return out
 }

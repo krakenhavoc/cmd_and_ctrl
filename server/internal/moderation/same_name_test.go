@@ -2,7 +2,7 @@ package moderation
 
 import "testing"
 
-func TestSameName(t *testing.T) {
+func TestKeyTellsNamesAtOneTableApart(t *testing.T) {
 	for _, c := range []struct {
 		a, b string
 		want bool
@@ -22,8 +22,8 @@ func TestSameName(t *testing.T) {
 		{"李", "王", false},
 		{"Ana", "Bob", false},
 	} {
-		if got := SameName(c.a, c.b); got != c.want {
-			t.Errorf("SameName(%q, %q) = %v, want %v", c.a, c.b, got, c.want)
+		if got := Key(c.a) == Key(c.b); got != c.want {
+			t.Errorf("Key(%q) == Key(%q) is %v, want %v", c.a, c.b, got, c.want)
 		}
 	}
 }

@@ -43,8 +43,8 @@ afterEach(() => {
 
 describe("the join page for a link that opens nothing", () => {
   it.each([
-    [401, "lobby: invalid invite token"],
-    [404, "lobby: game not found"],
+    [401, "invalid invite token"],
+    [404, "game not found"],
   ])("a %i says the link doesn't work and offers no join", async (status, error) => {
     answer(status, { error });
     const el = await open();

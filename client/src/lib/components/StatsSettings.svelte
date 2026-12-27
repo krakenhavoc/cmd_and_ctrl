@@ -52,7 +52,7 @@
 
 <style>
   .help {
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-size: 11.5px;
     line-height: 1.45;
     margin: 4px 0 8px;

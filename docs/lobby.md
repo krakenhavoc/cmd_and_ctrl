@@ -3713,7 +3713,11 @@ authenticated, you are just not a person.
   hour with only bots playing and nobody at the table). It is absent for
   an open table and for an admin's archive, and an unarchive clears it.
   It stays on the row after the closed table is unloaded. Tables ›
-  History shows it as the row's result ("Closed: no moves").
+  History shows it as the row's result ("Closed: no moves"). A finished
+  game keeps its own result there after an admin archives its table, with
+  Archived as a separate mark; "finished" is `state: "ended"` with a
+  `winner_seat` or an `outcome`, since an unloaded idle close also reads
+  `ended`.
 - No invite token appears anywhere in the response.
 
 ### Cubes: `GET`, `POST /me/cubes`; `GET`, `PUT`, `DELETE /me/cubes/{id}`
@@ -6004,7 +6008,10 @@ once the doors open, Take your seat (`POST …/claim`, then the table). The
 host and the people on the list see the names; the host has Remove
 reservation and Cancel table. A signed-out visitor's Sign in comes back to
 the page. **Change table** (`PATCH`) edits the name, start and zone, players
-and length before the doors open, and sends only what changed.
+and length before the doors open, and sends only what changed. After a move,
+the people who reserved or were saved a seat before it see "Time changed. It
+was …" on the page, and a shorter form on the row on Tables, until the doors
+open (`moved_from` below).
 
 Scheduling, reserving and claiming need a signed-in person. No credential
 is **401**; a guest's seat or spectator session and the admin token are
@@ -6097,6 +6104,12 @@ Every route but `GET /scheduled` answers a plan:
 - `open_seats` and `waitlist` are for everyone. `list` and `game_id` are
   for the host and the people on the list (§11); `discord_id` on each row,
   `moves_left` and the removed rows are the host's only.
+- `moved_from` is the start before the plan's last move (#8877, migration
+  0050), on this answer and on `GET /scheduled`, only while the plan is
+  `scheduled` and only for a caller whose reservation, or whose saved seat,
+  is older than the move. The host, a stranger and someone who reserved since
+  never get it. Only a new `starts_at` is a move, and moving straight back to
+  the start before the last move clears it.
 - `source` on a row is `discord` when that person's latest action was
   Interested on the Discord event (slice 5); the page shows "Reserved in
   Discord". A member with no account has an empty `display_name`.
@@ -6512,7 +6525,7 @@ What a block keys on, and so what it holds against:
 | The removed seat was | Blocked by | A person gets back in by |
 |---|---|---|
 | signed in with Discord | their account and their Discord id | nothing short of a different Discord account; **or** signing out and joining as a guest under another name |
-| a guest | their name, folded (case, spacing, accents, leetspeak: `Bob`, `b0b` and `B O B` are one guest) | typing a different name |
+| a guest | their name, folded (case, spacing, accents, leetspeak: `Bob`, `b0b` and `B O B` are one guest; `Player 2` and `Player 6` are two, except to a block saved before #8920, which still matches the old, looser way) | typing a different name |
 
 A guest has no account, no stable id and no address the server keeps, so
 a name is all there is; the block is a speed bump for them, not a wall. A
@@ -6586,7 +6599,8 @@ same record in the same list, with the reported line reading `<name>
 **Response 201** `{"id": "<report id>"}`. The report keeps both seats'
 names and account ids, the table's name, the reason (at most 300
 characters), and up to 10 recent chat lines (everyone's, with the seat
-names they were written under, already masked). Nobody is notified, the
+names they were written under, already masked, and whether the reported
+player wrote each). Nobody is notified, the
 reported player is not told, and nothing happens to them automatically.
 
 **Rate limit:** per reporter (their account, or their seat for a guest),
@@ -6645,7 +6659,10 @@ this table." The session marker is a `table_blocks` row (kind
 `spectator`, migration 0017), so a restart does not bring it back. With
 `?block=true` the spectator's identities are blocked too, exactly as a
 seat's: account and Discord id for a signed-in spectator, the folded name
-for a guest who gave one. The answer is **200**
+for a guest who gave one. A block on an account, made here or with its
+seat, also ends every spectator session that account has at the table, in
+any browser; a block on a guest's name is checked only when someone joins
+or starts watching. The answer is **200**
 `{"blocked": bool, "spectators": [...]}`; `blocked` is **false** when a
 block was asked of a guest who gave no name, who has no identity a block
 can hold: they can come back with a new session while the spectator link
@@ -6768,10 +6785,16 @@ The reports, newest first, for the admin **Reports** tab (`#/admin/reports`).
     "reporter": { "player_id": "<uuid>", "user_id": "<uuid, signed-in only>", "name": "Alice" },
     "reported": { "player_id": "<uuid>", "name": "Bob" },
     "reason": "slurs in chat",
-    "excerpt": [{ "author": "Bob", "text": "you are ********", "at": "2026-10-13T11:51:00Z" }]
+    "excerpt": [{ "author": "Bob", "text": "you are ********", "at": "2026-10-13T11:51:00Z", "reported": true }]
   }]
 }
 ```
+
+`reported` on a chat line says whether the reported player or spectator
+wrote it, decided when the report is filed by seat or spectator session,
+never by name: two guests can share one. It is absent on every line of a
+report filed before the server kept it (#8862), and the tab then marks
+none.
 
 A report is removed **90 days** after it is filed (`lobby.ReportRetention`,
 swept every 6 hours and on every filing and read), or sooner, oldest

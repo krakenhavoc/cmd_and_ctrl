@@ -44,6 +44,7 @@
     type GroupListMode,
   } from "../../tokenGroups";
   import ModalLayer from "../ModalLayer.svelte";
+  import { dialogFocus } from "../../dialogFocus";
 
   interface Props {
     // Which group is open; a change resets the selection.
@@ -283,6 +284,7 @@
     aria-modal="true"
     aria-labelledby="tg-title"
     use:portal
+    use:dialogFocus
   >
     <div class="prompt-modal tg-modal">
       <h2 id="tg-title">

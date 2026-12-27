@@ -364,7 +364,7 @@
     font-family: var(--font-ui);
     font-size: 10px;
     font-weight: 600;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     text-align: center;
     white-space: nowrap;
   }

@@ -7,7 +7,8 @@
 // convention, imported from ws.ts so the two cannot drift:
 //
 //   - the backoff ladder (reconnectDelayMs), retried for as long as the
-//     page is open;
+//     page is open, and cut short when the tab is shown or the network
+//     comes back (#8827);
 //   - close 1000 is terminal (isTerminalClose): the server sends it with
 //     the reason "draft closed" when a draft closes, and redialling
 //     would be dialling for something that is not there;
@@ -25,7 +26,13 @@
 
 import type { DraftView } from "./draft";
 import { ErrorCode, PROTOCOL_VERSION, uuid, type DraftSelectPayload, type Kind } from "./protocol";
-import { DEAD_SESSION_CHECK_AFTER_FAILURES, isTerminalClose, reconnectDelayMs } from "./ws";
+import {
+  DEAD_SESSION_CHECK_AFTER_FAILURES,
+  DIAL_GRACE_MS,
+  isTerminalClose,
+  onWake,
+  reconnectDelayMs,
+} from "./ws";
 
 /**
  * connecting: the first dial. connected: frames are flowing.
@@ -90,6 +97,7 @@ export interface DraftSocketOptions {
   rand?: () => number;
 }
 
+const CONNECTING = 0;
 const OPEN = 1;
 
 export class DraftSocket {
@@ -107,19 +115,21 @@ export class DraftSocket {
   private beat: ReturnType<typeof setInterval> | null = null;
   private checking = false;
   private detach: (() => void) | null = null;
+  private stopWake: (() => void) | null = null;
+  private dialedAt = 0;
 
   constructor(private readonly opts: DraftSocketOptions) {}
 
   /** Dial. Safe to call once; disconnect() ends it. */
   connect(): void {
     if (this.stopped || this.socket) return;
+    this.stopWake ??= onWake(() => this.wake());
     this.dial();
   }
 
   /** Hang up for good, from this side: no redial, no status change. */
   disconnect(): void {
-    this.stopped = true;
-    this.clearTimers();
+    this.stop();
     this.dropSocket(1000, "leaving");
   }
 
@@ -212,6 +222,7 @@ export class DraftSocket {
       return;
     }
     this.socket = socket;
+    this.dialedAt = Date.now();
     this.gotViewThisDial = false;
     this.quietBeats = 0;
 
@@ -221,8 +232,7 @@ export class DraftSocket {
       this.release();
       if (isTerminalClose(ev.code ?? 0)) {
         // 1000: the draft closed (reason "draft closed"). Do not redial.
-        this.stopped = true;
-        this.clearTimers();
+        this.stop();
         this.setStatus("closed");
         return;
       }
@@ -312,6 +322,30 @@ export class DraftSocket {
     }
   }
 
+  /** No redial from here on. */
+  private stop(): void {
+    this.stopped = true;
+    this.clearTimers();
+    this.stopWake?.();
+    this.stopWake = null;
+  }
+
+  // wake dials now instead of serving out the ladder's wait (#8827): the
+  // server picks for a seat with no socket ten seconds into each pick. A
+  // dial that has hung since before the wake is replaced; an open socket
+  // is left to its heartbeat.
+  private wake(): void {
+    if (this.stopped) return;
+    if (this.socket) {
+      if (this.socket.readyState !== CONNECTING) return;
+      if (Date.now() - this.dialedAt < DIAL_GRACE_MS) return;
+      this.dropSocket(1000, "redialling");
+    }
+    if (this.retry) clearTimeout(this.retry);
+    this.retry = null;
+    this.dial();
+  }
+
   private clearTimers(): void {
     if (this.retry) clearTimeout(this.retry);
     this.retry = null;
@@ -347,8 +381,7 @@ export class DraftSocket {
       .then((answer) => {
         this.checking = false;
         if (answer !== "gone" || this.stopped) return;
-        this.stopped = true;
-        this.clearTimers();
+        this.stop();
         this.dropSocket(1000, "gone");
         this.setStatus("gone");
       });

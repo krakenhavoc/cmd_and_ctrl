@@ -56,6 +56,8 @@
     aside?: string[];
     /** Called with the chosen cards each time they change. */
     onselect?: (cards: string[]) => void;
+    /** The pick bar's height, read back by the page (#8884). */
+    barHeight?: number;
     onpick: (cards: string[]) => void;
     /** Called just before `onpick` with the picked cards that go to the Sideboard. */
     onaside?: (cards: string[]) => void;
@@ -72,6 +74,7 @@
     selected = $bindable([]),
     aside = $bindable([]),
     onselect,
+    barHeight = $bindable(0),
     onpick,
     onaside,
     timer,
@@ -210,7 +213,7 @@
   <!-- Sticks to the foot of the window while the pack scrolls, so the
        timer and the pick are always in reach. z 5: above the cards,
        under the site header (30) and everything that floats. -->
-  <div class="bar">
+  <div class="bar" bind:offsetHeight={barHeight}>
     {@render timer?.()}
     <p class="prompt" class:warn={blocked !== ""}>{prompt}</p>
     <button type="button" class="btn primary" disabled={busy || !ready} onclick={confirm}>

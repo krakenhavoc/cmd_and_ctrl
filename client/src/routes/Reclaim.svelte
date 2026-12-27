@@ -64,7 +64,7 @@
     } catch (err) {
       error =
         err instanceof LobbyApiError
-          ? err.message.replace(/^lobby: i/, "I")
+          ? err.message.replace(/^(lobby: )?i/, "I")
           : "Couldn’t return you to your seat. Ask a site admin for a fresh link.";
     }
   }

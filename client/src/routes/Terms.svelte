@@ -188,11 +188,11 @@
     <section aria-labelledby="shops-title">
       <h2 id="shops-title">Shop links</h2>
       <p>
-        Where the site is set up for it, the Decks and Catalog pages show optional links to buy the
-        real cards at a card shop, such as TCGplayer or Card Kingdom. {SHOP_DISCLOSURE} A link opens the
-        shop’s own site: anything you buy there is between you and the shop, under its own terms and privacy
-        policy. We don’t sell cards, set or show prices, or choose what a shop has in stock. The links
-        never appear on the game table during a game, and you can hide them in Settings.
+        Where the site is set up for it, the Decks, Catalog, Tables and Stats pages show optional
+        links to buy the real cards at a card shop, such as TCGplayer or Card Kingdom. {SHOP_DISCLOSURE}
+        A link opens the shop’s own site: anything you buy there is between you and the shop, under its
+        own terms and privacy policy. We don’t sell cards, set or show prices, or choose what a shop has
+        in stock. The links never appear on the game table during a game, and you can hide them in Settings.
       </p>
       <p>
         The <a href={FUNDING_HASH}>funding page</a> may also link to a third party where you can choose

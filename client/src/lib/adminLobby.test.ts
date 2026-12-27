@@ -94,8 +94,8 @@ describe("archiving", () => {
   });
 
   it("surfaces the server's reason rather than a generic failure", async () => {
-    stubFetch({ status: 404, body: { error: "lobby: game not found" } });
-    await expect(archiveGame(GAME)).rejects.toThrow("lobby: game not found");
+    stubFetch({ status: 404, body: { error: "game not found" } });
+    await expect(archiveGame(GAME)).rejects.toThrow("game not found");
   });
 });
 
@@ -156,16 +156,16 @@ describe("seat reclaim", () => {
 
   it("reports a spent or expired ticket as the server described it", async () => {
     setSession(null);
-    stubFetch({ status: 401, body: { error: "lobby: invalid or expired reclaim link" } });
+    stubFetch({ status: 401, body: { error: "invalid or expired reclaim link" } });
     await expect(redeemSeatReclaim(GAME, "used-already")).rejects.toThrow(
-      "lobby: invalid or expired reclaim link",
+      "invalid or expired reclaim link",
     );
   });
 
   it("does not clear an existing session when a ticket is refused", async () => {
     // A host testing a link in their own browser must not get logged
     // out by a 401 that was about the ticket, not about them.
-    stubFetch({ status: 401, body: { error: "lobby: invalid or expired reclaim link" } });
+    stubFetch({ status: 401, body: { error: "invalid or expired reclaim link" } });
     await expect(redeemSeatReclaim(GAME, "nope")).rejects.toBeInstanceOf(LobbyApiError);
     expect(currentSession()?.token).toBe("admin-tok");
   });
@@ -201,8 +201,8 @@ describe("invite rotation", () => {
   });
 
   it("surfaces a non-admin refusal rather than swallowing it", async () => {
-    stubFetch({ status: 403, body: { error: "lobby: caller is not an admin" } });
-    await expect(rotateInvite(GAME, "player")).rejects.toThrow("lobby: caller is not an admin");
+    stubFetch({ status: 403, body: { error: "caller is not an admin" } });
+    await expect(rotateInvite(GAME, "player")).rejects.toThrow("caller is not an admin");
   });
 
   it("surfaces a bad kind as the server described it", async () => {

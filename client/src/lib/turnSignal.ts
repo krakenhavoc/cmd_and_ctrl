@@ -2,10 +2,11 @@
 // table is waiting on them, with the tab title and a dot on the favicon.
 //
 // "Waiting on you" is not defined here: it is the union of the signals
-// the board already reads (priority.ts, timing.ts and the pending-choice
-// and discard queues the modals are driven by).
+// the board already reads (priority.ts, timing.ts, openingRoll.ts and the
+// pending-choice and discard queues the modals are driven by).
 
 import { applyFavicon, rootFaviconColours } from "./favicon";
+import { openingRollAsk, openingRollModel } from "./openingRoll";
 import type { GameView } from "./protocol";
 import { blockDeclarationPending, owesBlockDecision } from "./priority";
 import { hasPriority } from "./timing";
@@ -17,7 +18,12 @@ export function waitingOnViewer(
 ): boolean {
   if (!view || !viewerID || view.state !== "active") return false;
   const seat = view.seats?.find((s) => s.id === viewerID);
-  if (!seat || seat.eliminated) return false;
+  // While a bot plays the seat (ADR 0177), the table waits on the bot.
+  if (!seat || seat.eliminated || seat.stand_in) return false;
+  if (view.opening_roll) {
+    const ask = openingRollAsk(openingRollModel(view), view.seats, seat.seat, false);
+    return ask.kind === "roll" || ask.kind === "choose";
+  }
   if (view.mulligans_open) return seat.mulligan_turn === true;
   return (
     hasPriority(view, viewerID) ||

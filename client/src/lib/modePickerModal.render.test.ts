@@ -81,3 +81,24 @@ describe("ModePickerModal — Spree's per-mode cost (CR 702.172a)", () => {
     expect(summary?.textContent).toBe("+{2} {1}{U}");
   });
 });
+
+describe("ModePickerModal — the hint", () => {
+  it("ends the card's prompt before the next sentence starts", () => {
+    const card = threeStepsAhead();
+    card.modes!.options[0]!.legal_targets = { min: 1, max: 1, cards: ["s"] } as never;
+    const { container } = render(
+      DockHarness as never,
+      {
+        component: ModePickerModal,
+        props: { card, onConfirm: () => {}, onCancel: () => {} },
+      } as never,
+    );
+    const hint = () =>
+      container.querySelector(".prompt-hint")!.textContent!.replace(/\s+/g, " ").trim();
+    expect(hint()).toBe("Spree (choose one or more)");
+    click(optionButtons(container)[0]);
+    expect(hint()).toBe(
+      "Spree (choose one or more). Each chosen mode with a target is picked next, in this order.",
+    );
+  });
+});

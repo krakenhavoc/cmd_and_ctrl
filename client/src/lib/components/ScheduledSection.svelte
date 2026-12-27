@@ -11,6 +11,7 @@
   import {
     fetchScheduled,
     isOff,
+    movedShort,
     scheduledHash,
     seatsLine,
     startLine,
@@ -42,6 +43,7 @@
     <ul class="plans" aria-label={L.scheduledList}>
       {#each plans as p (p.id)}
         {@const chip = youChip(p)}
+        {@const moved = movedShort(p)}
         <li>
           <a class="plan" href={scheduledHash(p.id)}>
             <span class="top">
@@ -52,6 +54,7 @@
               {/if}
             </span>
             <span class="when">{startLine(p)}</span>
+            {#if moved}<span class="moved">{moved}</span>{/if}
             <span class="sub">Hosted by {p.host}</span>
             {#if !isOff(p)}<span class="sub mono">{seatsLine(p)}</span>{/if}
           </a>
@@ -139,6 +142,10 @@
   }
   .when {
     font-size: 0.88rem;
+  }
+  .moved {
+    font-size: 0.78rem;
+    font-weight: 600;
   }
   .sub {
     font-size: 0.78rem;

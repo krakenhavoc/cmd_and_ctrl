@@ -107,7 +107,8 @@ export function stepStopFor(
 export interface AutopassGates {
   // The viewer holds priority right now.
   viewerHasPriority: boolean;
-  // Mulligans open, game over, or the viewer is eliminated.
+  // Mulligans open, game over, the viewer is eliminated, or a bot is
+  // playing their seat (ADR 0177).
   tableBusy: boolean;
   // The viewer has an unanswered pending_choice.
   hasPendingChoice: boolean;

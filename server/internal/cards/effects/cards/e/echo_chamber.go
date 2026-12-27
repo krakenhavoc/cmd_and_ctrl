@@ -15,9 +15,10 @@ import (
 //
 // The target is an opponent's pick among the creatures they control
 // (Preacher's TheyControl(OfAnOpponentsChoice)). The token is created under
-// the Chamber's controller, as Rionya, Fire Dancer's copies are: haste rides
-// the token's keywords, which is the same as "until end of turn" because the
-// token is exiled at the next end step of the same turn (CR 603.7). The
+// the Chamber's controller, as Rionya, Fire Dancer's copies are: the
+// token gains haste as an effect, not as part of the copy (CR 707.2), which lasts
+// as long as the token: it is exiled at the next end step of the same turn
+// (CR 603.7). The
 // target is read again as the ability resolves (CR 608.2b).
 //
 // No simplification.
@@ -42,7 +43,6 @@ func init() {
 				if !ok {
 					return nil
 				}
-				effects.TokenCopyGainsHaste(&tmpl)
 				return g.CreateTokensKeyedForEffect(game.TokenCreation{
 					Controller: ctx.Controller(),
 					Source:     ctx.Source(),
@@ -53,7 +53,7 @@ func init() {
 	})
 }
 
-// echoChamberExileTheCopy is "exile the token at the beginning of the next
+// echoChamberExileTheCopy is "that token gains haste. Exile the token at the beginning of the next
 // end step". An on-disk key.
-var echoChamberExileTheCopy = effects.SocB8ExileTokensAtNextEndStep("echo-chamber/exile-the-copy",
+var echoChamberExileTheCopy = effects.HasteAndExileTokensAtNextEndStep("echo-chamber/exile-the-copy", "Echo Chamber",
 	"Echo Chamber — exile the token")
