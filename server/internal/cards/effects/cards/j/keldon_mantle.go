@@ -14,8 +14,8 @@ import (
 //
 // Three abilities of the Aura itself, each finding its host as it resolves
 // (Blessing of Leeches' regeneration, Shiv's Embrace's firebreathing and
-// Pemmin's Aura's keyword grant), so an Aura that has fallen off by then does
-// nothing. Anyone who controls the Aura may pay.
+// Pemmin's Aura's keyword grant), and an Aura that has left by then
+// means the creature it last enchanted (CR 608.2h). Anyone who controls the Aura may pay.
 //
 // No simplification.
 func init() {

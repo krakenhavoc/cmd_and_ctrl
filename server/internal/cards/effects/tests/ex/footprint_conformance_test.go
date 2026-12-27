@@ -668,6 +668,18 @@ var footprintConformanceCases = map[string]conformanceCase{
 	// #8089: Strixhaven Rivalry's and Ten Wizards Mountain's "put a +1/+1
 	// counter on up to one target creature".
 	"CounterOnChosenTarget": {step: effects.CounterOnChosenTarget{Kind: game.CounterPlusOne, N: 1}, target: true},
+	// #8489: Aetherstorm Roc's payment, made, with its counter and tap; the
+	// tap on its own; and Satya's attacking copy of a target, its energy and
+	// the delayed sacrifice.
+	"MayPayEnergy": {step: effects.MayPayEnergy{N: 2, Question: "pay?", Then: conformanceEnergyPaid}, target: true,
+		setup: func(t *testing.T, g *game.Game, me *game.Player, _ uuid.UUID) {
+			if err := g.AddPlayerCounterForEffect(me.ID, game.CounterEnergy, 3); err != nil {
+				t.Fatalf("seeding energy: %v", err)
+			}
+		}},
+	"TapChosenTarget": {step: effects.TapChosenTarget{}, target: true},
+	"AttackingCopyOfTargetAndEnergy": {step: effects.AttackingCopyOfTargetAndEnergy{N: 2, Label: "Footprint conformance — sacrifice it",
+		EndStep: conformanceReturnBody}, target: true, attacked: true},
 	// #8617: Demonic Covenant's token, mill and self-sacrifice, with a
 	// tail that always sacrifices.
 	"CreateTokenThenMillMaySacrificeThis": {step: effects.CreateTokenThenMillMaySacrificeThis{
@@ -890,7 +902,7 @@ func answerConformancePrompts(t *testing.T, g *game.Game) {
 			// Every permanent and player offered (#8464).
 			err = g.ResolveProliferate(c.ID, c.Chooser, append(append([]uuid.UUID(nil), c.ChooseCards...), c.ChoosePlayers...))
 		case game.PendingChoicePayUnless:
-			// A "may pay" (#8508): paid.
+			// A "may pay" (#8508) or an energy payment (#8489): paid.
 			err = g.ResolvePayUnless(c.ID, c.Chooser, true)
 		case game.PendingChoiceEntryPayLife:
 			// A shockland's life, paid (#8572).
@@ -1412,6 +1424,10 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 		})
 	}
 }
+
+// conformanceEnergyPaid is the paid half of MayPayEnergy's case.
+var conformanceEnergyPaid = effects.EnergyPaidSteps("footprint-conformance/energy-paid",
+	effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}, effects.TapChosenTarget{})
 
 // conformanceReturnBody is the delayed body ScheduleForTheDeadCard's case
 // queues. The probe never lets it trigger.

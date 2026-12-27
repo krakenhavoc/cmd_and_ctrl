@@ -260,6 +260,21 @@ func Labelled(s game.StaticAbility, label string) game.StaticAbility {
 	return s
 }
 
+// ContinuesFromEarlierLayer marks a static the later-layer part of one
+// printed effect whose first part is another row of the same card: "other
+// creatures are Food artifacts … and have '…'" (Ygra). CR 613.6: once the
+// type half has applied in layer 4, this half applies too, even if the
+// source has lost its abilities by then (#8894). A separate printed ability
+// must not be marked: it stops with its source.
+//
+// A permanent's ability list shows one row for one ability and leaves this
+// half out (game.AbilityRowsOf), so the FIRST row's label must carry the
+// whole printed sentence.
+func ContinuesFromEarlierLayer(s game.StaticAbility) game.StaticAbility {
+	s.ContinuesAfterRemoval = true
+	return s
+}
+
 // attachedTypesLabel words SetAttachedTypes: "Attached permanent becomes
 // an Elk creature."
 func attachedTypesLabel(types, subtypes []string) string {

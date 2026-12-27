@@ -751,12 +751,27 @@ describe("the dock's requests", () => {
     expect(buttonsNamed(d.container, "End turn")).toHaveLength(1);
   });
 
-  it("focuses the blockers primary when it opens and focus is on the body", () => {
+  it("takes focus on the block dialog, never on No blocks, when focus is on the body (#8912)", () => {
     (document.activeElement as HTMLElement | null)?.blur?.();
+    let finished = 0;
     const d = mountDock();
-    pushDockRequest(blockRequest(0, () => {}));
+    const h = pushDockRequest(blockRequest(0, () => finished++));
     flushSync();
-    expect(document.activeElement).toBe(buttonsNamed(d.container, "No blocks")[0]);
+    const dlg = dialog(d.container, "declare blockers")!;
+    expect(document.activeElement).toBe(dlg);
+    // The key that passed into the step, pressed again.
+    const enter = () =>
+      dlg.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }),
+      );
+    enter();
+    expect(finished).toBe(0);
+    // With a blocker staged, Enter there is Done blocking.
+    h.update(blockRequest(1, () => finished++));
+    flushSync();
+    expect(document.activeElement).toBe(dlg);
+    enter();
+    expect(finished).toBe(1);
   });
 
   it("does not take focus from a control the player is on", () => {

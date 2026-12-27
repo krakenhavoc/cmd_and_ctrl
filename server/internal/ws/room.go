@@ -350,6 +350,10 @@ type undoEntry struct {
 	// room stamps on the chooser's view while this entry is the top of
 	// the stack (stampUndoAutoAnswerLocked).
 	autoAnswerSeq uint64
+
+	// autoPass marks a pass the caller's client made by itself (#8909).
+	// The dock's Undo takes it back together with the move under it.
+	autoPass bool
 }
 
 // undoBarrier says why an undo entry holds no clone (ADR 0194). The
@@ -501,7 +505,7 @@ func (r *Room) apply(caller uuid.UUID, fn func() error, st *commitStat) (_ proto
 	}
 	st.applied = true
 	r.clearIdleWarning(st.human)
-	r.pushUndoLocked(undoEntry{pre: pre, barrier: barrier, caller: caller})
+	r.pushUndoLocked(undoEntry{pre: pre, barrier: barrier, caller: caller, autoPass: st.autoPass})
 	r.dropUndoAcrossMatchGamesLocked(number, between)
 	return r.autoAnswerThenCaptureLocked()
 }
@@ -925,8 +929,20 @@ func (r *Room) Undo(caller uuid.UUID) (protocol.GameView, uint64, error) {
 // an admin bound to a seat undoes as that seat, but the idle clock
 // does not count it as the seat's move (ADR 0211 §1).
 func (r *Room) UndoBy(caller uuid.UUID, admin bool) (protocol.GameView, uint64, error) {
+	return r.undoAndNotify(caller, admin, false)
+}
+
+// UndoPastAutomaticBy is UndoBy for the player taking back their last
+// move (#8909, ADR 0009): passes their client made by itself on top of it
+// go with it, for one undo. When no move of theirs is in reach under the
+// pass, it is UndoBy.
+func (r *Room) UndoPastAutomaticBy(caller uuid.UUID, admin bool) (protocol.GameView, uint64, error) {
+	return r.undoAndNotify(caller, admin, true)
+}
+
+func (r *Room) undoAndNotify(caller uuid.UUID, admin, pastAutomatic bool) (protocol.GameView, uint64, error) {
 	human := r.humanMove(ActionTag{Actor: caller, Admin: admin})
-	view, seq, err := r.undo(caller, human)
+	view, seq, err := r.undo(caller, human, pastAutomatic)
 	if err == nil {
 		r.noteActed(caller)
 		r.noteHuman(human)
@@ -935,7 +951,7 @@ func (r *Room) UndoBy(caller uuid.UUID, admin bool) (protocol.GameView, uint64, 
 	return view, seq, err
 }
 
-func (r *Room) undo(caller uuid.UUID, human bool) (_ protocol.GameView, _ uint64, err error) {
+func (r *Room) undo(caller uuid.UUID, human, pastAutomatic bool) (_ protocol.GameView, _ uint64, err error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if r.ClosedByPanic() {
@@ -991,9 +1007,14 @@ func (r *Room) undo(caller uuid.UUID, human bool) (_ protocol.GameView, _ uint64
 		}
 	}
 
-	r.undoStack = r.undoStack[:len(r.undoStack)-1]
+	to := len(r.undoStack) - 1
+	if pastAutomatic {
+		to = r.moveUnderAutoPassLocked(caller)
+	}
+	pre := r.undoStack[to].pre
+	r.undoStack = r.undoStack[:to]
 	r.Game.WithWriteLock(func() {
-		r.Game.RestoreFrom(top.pre)
+		r.Game.RestoreFrom(pre)
 	})
 	if ended && r.Game.CurrentState() != game.StateEnded {
 		r.reopens.Add(1)
@@ -1023,6 +1044,29 @@ func (r *Room) undo(caller uuid.UUID, human bool) (_ protocol.GameView, _ uint64
 	}
 	r.clearIdleWarning(human)
 	return r.captureLocked(true)
+}
+
+// moveUnderAutoPassLocked is the index of the entry an undo past automatic
+// passes goes back to (#8909): the caller's first real move under the
+// passes their client made by itself, or the top entry when that is no
+// such pass or no move of theirs is in reach. Every entry on the way must
+// pass the gates the top one did; standing answers (ADR 0127) are not
+// moves either. Caller MUST hold r.mu, with a non-empty stack.
+func (r *Room) moveUnderAutoPassLocked(caller uuid.UUID) int {
+	top := len(r.undoStack) - 1
+	if !r.undoStack[top].autoPass {
+		return top
+	}
+	for i := top - 1; i >= 0; i-- {
+		e := r.undoStack[i]
+		if e.barrier != barrierNone || e.caller != caller || r.revealedSecretVoteSinceLocked(e) {
+			return top
+		}
+		if !e.autoPass && e.autoAnswered == uuid.Nil {
+			return i
+		}
+	}
+	return top
 }
 
 // revealedSecretVoteSinceLocked reports whether the live game revealed

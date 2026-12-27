@@ -47,6 +47,7 @@
   import { POLL_MS, copyText, type CopyContext } from "../../tutorial";
   import { effectiveBindings, formatChord, isMacLike } from "../../shortcuts";
   import { L } from "../../labels";
+  import { hoveredCard } from "../../cardTypes";
   import TipCard from "./TipCard.svelte";
 
   interface Props {
@@ -138,6 +139,26 @@
           Math.abs(pa.top - pb.top) < 0.5))
     );
   }
+
+  // #8922: a table tip is out of sight while a card zoom is open. The
+  // engine is not told: the tip is still the one on screen, so it is not
+  // marked seen, read out again or started over. It goes at once and
+  // comes back only when the zoom has stayed shut for longer than the
+  // rest that opens the next one, so moving along a row of cards does
+  // not blink it.
+  const ZOOM_GAP_MS = 150;
+  let underZoom = $state(false);
+  $effect(() => {
+    if ($hoveredCard) {
+      underZoom = true;
+      return;
+    }
+    const t = setTimeout(
+      () => (underZoom = false),
+      get(settings).display.hoverDelayMs + ZOOM_GAP_MS,
+    );
+    return () => clearTimeout(t);
+  });
 
   function show(tip: ActiveTip | null, anchor: Element | null): void {
     if (!sameTip(get(activeTip), tip)) setActiveTip(tip);
@@ -255,7 +276,7 @@
 <div class="hint-live" aria-live="polite">{announcement}</div>
 
 {#if $activeTip && $activeTip.hint.place !== "settings" && $activeTip.placement.kind !== "inline"}
-  <TipCard tip={$activeTip} />
+  <TipCard tip={$activeTip} underZoom={underZoom && $activeTip.hint.place === "table"} />
 {/if}
 
 <style>

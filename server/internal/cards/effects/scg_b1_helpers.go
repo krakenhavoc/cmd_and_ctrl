@@ -40,12 +40,12 @@ func ScgB1DamageThatPlayer(n int) Effect {
 }
 
 // scgB1HostGainsUntilEOT is "enchanted creature gains <keyword> until end
-// of turn" for an Aura's own ability (Pemmin's Aura). The host is found
-// through the Aura as the ability resolves, so an Aura that has fallen off
-// by then grants nothing.
+// of turn" for an Aura's own ability (Pemmin's Aura). The host is the
+// creature the Aura enchants as the ability resolves, or last enchanted
+// (LastAttachedHost).
 func ScgB1HostGainsUntilEOT(keyword, label string) Effect {
 	return func(g *game.Game, item *game.StackItem) error {
-		host := AttachedHostFor(g, item.SourceCardID)
+		host := LastAttachedHost(g, item)
 		if host == nil {
 			return nil
 		}
@@ -57,7 +57,7 @@ func ScgB1HostGainsUntilEOT(keyword, label string) Effect {
 // turn" for an Aura's own ability, read the same way as
 // scgB1HostGainsUntilEOT.
 func ScgB1HostGetsUntilEOT(ctx *Context, power, toughness int, label string) error {
-	host := AttachedHostFor(ctx.Game, ctx.Item.SourceCardID)
+	host := LastAttachedHost(ctx.Game, ctx.Item)
 	if host == nil {
 		return nil
 	}

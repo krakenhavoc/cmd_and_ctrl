@@ -32,6 +32,7 @@
   import { findCard, locateCard } from "../../contextMenu.logic";
   import { manaAbilityOptions, placePopover, type ManaPickOption } from "../../manaSource";
   import type { ManaSourcePickerOpen } from "../../manaSourcePicker";
+  import { cardTile, keepFocus } from "../../keepFocus";
   import { splitMemoryKey, stepperSlots } from "../../manaStepper";
   import ModalLayer from "../ModalLayer.svelte";
   import ManaSplitStepper from "./ManaSplitStepper.svelte";
@@ -155,6 +156,14 @@
     return () => window.removeEventListener("click", onDown, true);
   });
 
+  // #8912: the focus goes back to the card, or the next Space would pass
+  // priority with the mana floating.
+  function close(): void {
+    const id = open.cardID;
+    keepFocus(() => cardTile(document, id));
+    onClose();
+  }
+
   function pick(o: ManaPickOption): void {
     // Read the card BEFORE closing. Board mounts this picker off the
     // store that onClose empties, so after it `open` is null and the
@@ -168,7 +177,7 @@
       chosen = { open, index: o.abilityIndex };
       return;
     }
-    onClose();
+    close();
     onPick(source, o.abilityIndex, o.colors);
   }
 
@@ -176,7 +185,7 @@
     const source = card;
     const index = stepIndex;
     if (!source || index === null) return;
-    onClose();
+    close();
     onPick(source, index, colors);
   }
 </script>
@@ -202,7 +211,7 @@
       {:else}
         <span class="title">Tap <strong>{card.name}</strong> for</span>
       {/if}
-      <button type="button" class="close" aria-label="cancel" title="Cancel (Esc)" onclick={onClose}
+      <button type="button" class="close" aria-label="cancel" title="Cancel (Esc)" onclick={close}
         >×</button
       >
     </div>
@@ -215,14 +224,14 @@
           {memoryKey}
           disabled={stepDisabled}
           onConfirm={confirmSplit}
-          onCancel={onClose}
+          onCancel={close}
         />
       {/key}
     {:else}
       <ManaSymbolPicker
         {options}
         onPick={pick}
-        onCancel={onClose}
+        onCancel={close}
         label={`mana abilities of ${card.name}`}
       />
     {/if}

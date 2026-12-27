@@ -4,7 +4,7 @@
 // detours over them.
 
 import type { StepContext } from "../tutorial";
-import type { CardView, GameView } from "../protocol";
+import type { CardView, GameView, PendingChoiceView } from "../protocol";
 import { manaPoolOf } from "../manaPool";
 
 export const ME = "me";
@@ -66,12 +66,26 @@ export interface Board {
   roll?: Roll;
   /** The opening hands are open; `kept` is the viewer's. */
   mulligan?: { kept: boolean };
+  /** Choices the viewer owes, e.g. `putBackPick`; the chooser defaults to the viewer. */
+  choices?: Partial<PendingChoiceView>[];
+  /** How many cards the viewer owes to the discard to hand size. */
+  discard?: number;
   /**
    * The server's move list, as the instance ids of the cards it lists a
    * cast for (plus a pass). Absent: no move list at all.
    */
   casts?: string[];
 }
+
+/** The London mulligan's two prompts, as the server sends them to their chooser. */
+export const putBackPick = (n: number): Partial<PendingChoiceView> => ({
+  id: "pick",
+  kind: "choose_cards",
+  choose_min: n,
+  choose_max: n,
+  choose_destination: "library_bottom",
+});
+export const putBackOrder: Partial<PendingChoiceView> = { id: "order", kind: "put_in_library" };
 
 export function board(b: Board = {}): GameView {
   const zone = (kind: string, cards: CardView[] = []) => ({ kind, count: cards.length, cards });
@@ -108,6 +122,8 @@ export function board(b: Board = {}): GameView {
       step: b.step ?? "precombat_main",
     },
     mulligans_open: !!b.mulligan,
+    ...(b.choices ? { pending_choices: b.choices.map((c) => ({ chooser: ME, ...c })) } : {}),
+    ...(b.discard ? { discard_pending: { [ME]: b.discard } } : {}),
     ...(b.casts
       ? {
           legal_moves: [

@@ -147,6 +147,11 @@ func (g *Game) SetEnchantReturnedForEffect(auraID uuid.UUID, ref ObjectRef) bool
 // off-battlefield host is judged by Card.AttachedEpoch always, as
 // attachmentLegalLocked judges it. PermanentInfo.AttachedObject.
 //
+// A host that leaves in the same batch as `c` is still the object it was
+// attached to: the two leave at once, though the batch moves them one at a
+// time, so which one moved first must not decide the answer (Followed
+// Footsteps's and Mechanized Production's rulings, #8893).
+//
 // Caller must hold g.mu.
 func (g *Game) attachedObjectLocked(c *Card) *ObjectRef {
 	if c == nil || c.AttachedTo.Kind != TargetCard || c.AttachedTo.ID == uuid.Nil {
@@ -157,10 +162,23 @@ func (g *Game) attachedObjectLocked(c *Card) *ObjectRef {
 	if z == nil || (z.Kind == ZoneBattlefield && !c.AttachedPinned) {
 		return nil
 	}
-	if g.cardObjectEpochLocked(id) != c.AttachedEpoch {
+	if g.cardObjectEpochLocked(id) != c.AttachedEpoch && !g.leavingTogetherLocked(c, id) {
 		return nil
 	}
 	return &ObjectRef{ID: id, Epoch: c.AttachedEpoch}
+}
+
+// leavingTogetherLocked reports whether `c` and the permanent `hostID` it is
+// attached to are both leaving in the batch now open, the host as the object
+// the link was made to.
+//
+// Caller must hold g.mu.
+func (g *Game) leavingTogetherLocked(c *Card, hostID uuid.UUID) bool {
+	if _, ok := g.simultaneousExitCardLocked(c.InstanceID); !ok {
+		return false
+	}
+	host, ok := g.simultaneousExitCardLocked(hostID)
+	return ok && c.AttachedPinned && host.ObjectEpoch == c.AttachedEpoch
 }
 
 // EnchantedCardObjectForEffect is "the enchanted card" as an Aura's

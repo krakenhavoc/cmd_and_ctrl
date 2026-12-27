@@ -293,3 +293,44 @@ func TestPuppetMasterTreasureFromAnyGoadedCreatureConnecting(t *testing.T) {
 		t.Errorf("treasures = %d, want 1", treasures)
 	}
 }
+
+// TestPuppetMasterMakesATreasureForEachOpponentHit: "to one of your
+// opponents" names a player, so the trigger is one per opponent the
+// goaded creatures hit in a combat damage step (CR 603.2c), however many
+// of them hit that opponent (#8899).
+func TestPuppetMasterMakesATreasureForEachOpponentHit(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		targets []int // the attackers' defenders, as seats after the active one
+		want    int
+	}{
+		{"three goaded creatures hit one opponent", []int{2, 2, 2}, 1},
+		{"two hit one opponent and one hits another", []int{2, 2, 3}, 2},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			g := effectstest.NewCatalogGame(t)
+			active := g.Turn.ActiveSeat
+			attacker, me := g.Seats[active], g.Seats[(active+1)%len(g.Seats)]
+			effectstest.PushPermanentForTest(g, me.ID, "Puppet Master, String Puller", puppetMasterOracle, "Legendary Creature — Human Artificer Villain")
+			var bears []uuid.UUID
+			for range tc.targets {
+				bears = append(bears, effectstest.PushBattlefieldCardWithTimestamp(g, game.Card{
+					InstanceID: uuid.New(), Name: "Goaded Bear", TypeLine: "Creature — Bear",
+					Power: 2, Toughness: 2, Owner: attacker.ID, Controller: attacker.ID, Keywords: []string{"haste"},
+					Goads: []game.Goad{{By: me.ID, ExpiresAtTurnsBegun: 99}},
+				}))
+			}
+			effectstest.AdvanceTo(t, g, game.StepDeclareAttackers)
+			for i, bear := range bears {
+				if err := g.DeclareAttacker(bear, g.Seats[(active+tc.targets[i])%len(g.Seats)].ID); err != nil {
+					t.Fatalf("DeclareAttacker: %v", err)
+				}
+			}
+			effectstest.AdvanceTo(t, g, game.StepCombatDamage)
+			effectstest.SettleWithoutPrompts(t, g)
+			if n := effectstest.CountTreasures(g, me.ID); n != tc.want {
+				t.Errorf("Treasures = %d, want %d", n, tc.want)
+			}
+		})
+	}
+}

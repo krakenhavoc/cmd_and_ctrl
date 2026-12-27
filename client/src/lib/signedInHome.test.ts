@@ -13,6 +13,7 @@ import {
   oauthCompleteTarget,
   returnRouteFor,
   routeRedirect,
+  unlistedTable,
 } from "./signedInHome";
 
 // ADR 0112 §1, the signed-in home: who stays on #/login, where the
@@ -411,16 +412,22 @@ describe("myTables: what the Lobby lists (§1 item 6, owner answer 3)", () => {
     expect(myTables(all, person, { admin: true, rejoinable })).toEqual(all);
   });
 
-  it("keeps a guest's view as it was", () => {
-    // A guest seat: its own table and the ones it created, else all.
-    expect(
-      myTables(all, sess("player", NIL), { admin: false, rejoinable }).map((g) => g.id),
-    ).toEqual(["g1", "mine-created"]);
-    const elsewhere = sess("player", NIL, { gameID: "gone" });
-    const noneOfMine = [game("a"), game("b")];
-    expect(myTables(noneOfMine, elsewhere, { admin: false, rejoinable })).toEqual(noneOfMine);
-    // A guest spectator sees the room.
-    expect(myTables(all, sess("spectator"), { admin: false, rejoinable })).toEqual(all);
+  it("shows a guest the table they are at and no other (#8943)", () => {
+    const opts = { admin: false, rejoinable };
+    expect(myTables(all, sess("player", NIL), opts).map((g) => g.id)).toEqual(["g1"]);
+    expect(myTables(all, sess("spectator"), opts).map((g) => g.id)).toEqual(["g1"]);
+    // At a practice table or a draft match, which are never listed.
+    const elsewhere = sess("player", NIL, { gameID: "unlisted" });
+    expect(myTables(all, elsewhere, opts)).toEqual([]);
+  });
+
+  it("finds the unlisted game a guest is seated at, and nobody else's", () => {
+    const elsewhere = { gameID: "unlisted" };
+    expect(unlistedTable(all, sess("player", NIL, elsewhere))).toBe("unlisted");
+    expect(unlistedTable(all, sess("player", NIL))).toBeNull();
+    expect(unlistedTable(all, sess("player", USER, elsewhere))).toBeNull();
+    expect(unlistedTable(all, sess("spectator", NIL, elsewhere))).toBeNull();
+    expect(unlistedTable(all, null)).toBeNull();
   });
 });
 

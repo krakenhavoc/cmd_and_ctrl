@@ -38,8 +38,8 @@ func init() {
 			{Key: equipGrant, Activated: []effects.ActivatedAbility{effects.EquipAbility("{1}")}, Text: "Equip {1}"},
 		},
 		Static: []game.StaticAbility{
-			effects.AreAlsoEquipment("Noncreature, non-Equipment artifacts you control are Equipment in addition to their other types.", effects.GapB87NoncreatureNonEquipmentArtifactsYouControl),
-			effects.Labelled(effects.GrantAbilities(effects.GapB87DanLewisGrantSet, pumpGrant, equipGrant),
+			effects.AreAlsoEquipment("Noncreature, non-Equipment artifacts you control are Equipment in addition to their other types and have \"Equipped creature gets +1/+0\" and equip {1}.", effects.GapB87NoncreatureNonEquipmentArtifactsYouControl),
+			effects.Labelled(effects.ContinuesFromEarlierLayer(effects.GrantAbilities(effects.GapB87DanLewisGrantSet, pumpGrant, equipGrant)),
 				"Noncreature, non-Equipment artifacts you control have \"Equipped creature gets +1/+0\" and \"Equip {1}\"."),
 		},
 	})

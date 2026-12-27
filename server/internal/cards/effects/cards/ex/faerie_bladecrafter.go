@@ -15,9 +15,10 @@ import (
 //	 When this creature dies, each opponent loses X life and you gain X
 //	 life, where X is its power."
 //
-// The counter trigger is "one or more": Alela's Faerie condition under
-// OncePerBatch, so any number of Faeries connecting in one combat damage
-// step is one trigger (CR 603.2c). The Bladecrafter is a Faerie and counts.
+// The counter trigger is "one or more ... to a player": Alela's Faerie
+// condition under OncePerBatchPerPlayer, so it is one trigger for each
+// player hit in a combat damage step, however many Faeries hit that player
+// (CR 603.2c, #8899). The Bladecrafter is a Faerie and counts.
 // The death trigger reads the power the creature last had on the
 // battlefield (CR 603.10a, 608.2h) through the source's last-known
 // information, counters and all; a power of zero or less drains nothing.
@@ -30,7 +31,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.OncePerBatchPerPlayer(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B33FaerieYouControlDealtCombatDamageToPlayer(ev, source, g)
 			}, "Faerie Bladecrafter — put a +1/+1 counter on this creature",
 				effects.Do(effects.CounterOnThis{N: 1, Kind: game.CounterPlusOne}))),

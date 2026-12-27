@@ -312,6 +312,36 @@ describe("anchorRects: one hole per anchor", () => {
   });
 });
 
+// #8919: a sheet grows up out of the dock, outside the box of the dock
+// and of its own dialog.
+describe("an anchor with a dock sheet open", () => {
+  const dock = (sheet: string) => {
+    document.body.innerHTML = `
+      <section aria-label="${L.actions}" id="dock">
+        <div role="dialog" aria-label="${L.chooseFirstTurn}" id="dialog">${sheet}</div></section>`;
+    place(document.getElementById("dock")!, 1000, 700, 340, 60);
+    place(document.getElementById("dialog")!, 1000, 711, 340, 29);
+    const el = document.querySelector(".dock-sheet");
+    if (el) place(el, 900, 460, 440, 240);
+  };
+  const lit = { left: 900, top: 460, width: 440, height: 280 };
+  const dialog = { left: 1000, top: 711, width: 340, height: 29 };
+
+  it("lights the sheet with the dialog or the dock it belongs to", () => {
+    dock('<div class="dock-sheet"></div>');
+    expect(anchorRects([{ label: L.chooseFirstTurn }])).toEqual([lit]);
+    expect(anchorRect([{ label: L.chooseFirstTurn }])).toEqual(lit);
+    expect(anchorRects([{ label: L.actions }])).toEqual([{ ...lit, height: 300 }]);
+  });
+
+  it("leaves out a folded sheet, and a stage, which covers the table", () => {
+    for (const s of ['class="dock-sheet minimised" hidden', 'class="dock-sheet stage"']) {
+      dock(`<div ${s}></div>`);
+      expect(anchorRects([{ label: L.chooseFirstTurn }]), s).toEqual([dialog]);
+    }
+  });
+});
+
 describe("TutorialCoach", () => {
   const spot: TutorialStep = {
     id: "read-hand",

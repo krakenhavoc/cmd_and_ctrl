@@ -50,6 +50,9 @@ type ActionTag struct {
 	// Admin marks an admin connection, which counts as "admin" even
 	// while it plays as a seat.
 	Admin bool
+	// AutoPass marks a pass the seat's client made by itself, for the
+	// undo entry (undoEntry.autoPass, #8909). It is not counted.
+	AutoPass bool
 
 	// fixedType and seatKind are set by the room itself for the commits
 	// that are not one action: a bundle and a lobby setup step.
@@ -86,12 +89,14 @@ type commitStat struct {
 	// human is whether the commit is a person's own move (humanMove,
 	// ADR 0211 §1): it clears the idle warning and stamps LastHumanAt.
 	human bool
+	// autoPass is the tag's, for the undo entry.
+	autoPass bool
 }
 
 // startCommit labels a commit before it takes the room lock. It reads
 // the actor's seat under the game's read lock, never the room's.
 func (r *Room) startCommit(tag ActionTag) commitStat {
-	return commitStat{typ: tag.typeLabel(), kind: r.seatKind(tag), human: r.humanMove(tag)}
+	return commitStat{typ: tag.typeLabel(), kind: r.seatKind(tag), human: r.humanMove(tag), autoPass: tag.AutoPass}
 }
 
 func (r *Room) seatKind(tag ActionTag) string {

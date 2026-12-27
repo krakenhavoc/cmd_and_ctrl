@@ -2289,6 +2289,13 @@ type Event struct {
 	// castPaidAdditionalCostLocked. Additive within the snapshot version.
 	AdditionalCostPaid bool `json:"additional_cost_paid,omitempty"`
 
+	// TreasureManaSpent marks an EventCast that mana from a Treasure helped
+	// pay for (#8896, Rain of Riches), off the spell's payment record. "The
+	// first spell you cast each turn that mana from a Treasure was spent to
+	// cast" counts spells that have since left the stack and taken that
+	// record with them. Additive within the snapshot version.
+	TreasureManaSpent bool `json:"treasure_mana_spent,omitempty"`
+
 	// DiscardCause is why a discard happened, on EventDiscardCard: an
 	// effect's instruction, a cost, or the cleanup step's turn-based
 	// action (CR 701.9a, 601.2h, 514.1). Empty on every other kind.
