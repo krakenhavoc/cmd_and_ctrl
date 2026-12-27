@@ -42,22 +42,21 @@ func Extort(name string) game.TriggeredAbility {
 }
 
 // extortPayToDrain offers the {W/B} and, when it is paid, drains each
-// opponent for 1 and gains the total.
+// opponent for 1 and gains the total. A Do of a MayPay whose paid half is
+// the declared drain, so the trigger-order check reads it as "you may pay
+// {W/B}; each opponent loses 1 life and you gain the total" (#8680): the
+// controller, who pays, is the effect's (Chooser zero).
 func extortPayToDrain(name string) Effect {
-	return func(g *game.Game, item *game.StackItem) error {
-		return MayPay{
-			Chooser:  item.Controller,
-			Cost:     "{W/B}",
-			Question: name + " — extort: pay {W/B} to have each opponent lose 1 life and gain that much?",
-			Then:     ExtortDrain,
-		}.Apply(NewContext(g, item))
-	}
+	return Do(MayPay{
+		Cost:     "{W/B}",
+		Question: name + " — extort: pay {W/B} to have each opponent lose 1 life and gain that much?",
+		Then:     ExtortDrain,
+	})
 }
 
 // extortDrain is extort's paid half, keyed (#4264): the extorting
 // permanent is the prompt's source and its controller the stand-in's, so
-// a table waiting on the payer is a restore point.
-var ExtortDrain = PayUnlessBranches("pay-unless/extort-drain",
-	func(ctx *Context, _ game.PayUnlessAnswer) error {
-		return B21DrainEachOpponentAndGainTheTotal(ctx.Game, ctx.Item, 1)
-	}, nil)
+// a table waiting on the payer is a restore point. Its one step is
+// DrainEachOpponentGainTheTotal, so the branch and the footprint the row
+// declares are one value (MayPayStep, #8680).
+var ExtortDrain = MayPayStep("pay-unless/extort-drain", DrainEachOpponentGainTheTotal{N: 1})
