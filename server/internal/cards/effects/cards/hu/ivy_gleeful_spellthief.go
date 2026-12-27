@@ -47,7 +47,7 @@ func ivyCopyTheSpell(g *game.Game, item *game.StackItem) error {
 		return nil
 	}
 	spell := item.Trigger.Event.CardID
-	target, ok := g.StackItemSoleTargetForEffect(spell)
+	target, ok := g.SpellSoleTargetForEffect(spell)
 	if !ok || target.Kind != game.TargetCard {
 		return nil
 	}
