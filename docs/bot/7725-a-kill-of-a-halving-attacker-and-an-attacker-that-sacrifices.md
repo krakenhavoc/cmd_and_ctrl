@@ -26,3 +26,4 @@ The charge also reaches the attack: the race reads what the defender's blocks ar
 worth to it the same way. On `judged-b21546e3-2424-s2` the bot's Evolution Sage
 wears its Skullclamp, so an Ape token that trades for it hands the bot two cards.
 The Sage attacks Lord Windgrace, as judged.
+[Measurement](../bot-measurements/7750-incoming-amplifiers.md).
