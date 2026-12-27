@@ -107,17 +107,26 @@ var meleeTrigger = TriggeredAbility{
 // count. Each opponent counts once, an attack on a planeswalker or a
 // battle counts no player, and a creature that attacked and has since
 // left combat still counts (the attack records are history). Zero when
-// `you` is not the active player, who alone declares attackers (CR
-// 508.1).
+// `you` is not an active player, the only ones who declare attackers (CR
+// 508.1): the active seat, and under shared team turns its teammates too
+// (CR 805.10b, #8692).
+//
+// Only the attacks of creatures `you` controlled count ("you attacked
+// with a creature"): at a team table a teammate's attack is theirs, not
+// yours. A record written before attack records named their controller
+// (S82) is counted, as it always was.
 //
 // Caller must hold g.mu.
 func (g *Game) OpponentsAttackedThisCombat(you uuid.UUID) int {
-	if you == uuid.Nil || g.activePlayerIDLocked() != you {
+	if you == uuid.Nil || !g.IsActiveTeamPlayerLocked(you) {
 		return 0
 	}
 	seen := map[uuid.UUID]bool{}
 	for _, a := range g.TurnTally.Attacks {
 		if a.PhaseID != g.Turn.PhaseID || a.Defender == you || seen[a.Defender] {
+			continue
+		}
+		if a.Controller != uuid.Nil && a.Controller != you {
 			continue
 		}
 		if g.playerByIDLocked(a.Defender) == nil {
