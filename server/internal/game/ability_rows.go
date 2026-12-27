@@ -146,6 +146,15 @@ type AbilityRow struct {
 	// the card wherever it is (#7901: Whip of Erebos's team lifelink, on
 	// the card in hand). Nil for every other row.
 	GrantsKeywords []string
+	// InGraveyard is true on a row that functions while its card is in a
+	// graveyard (CR 113.6, #9054): Bridge from Below's triggers,
+	// Bloodghast's landfall return, Reassembling Skeleton's "{1}{B}:
+	// Return this card", a Static-list row that declares the graveyard.
+	// Read off the ability's
+	// declared zones, so the catalog declares nothing more; a trigger on
+	// the card's own arrival there (TriggeredAbility.OwnArrival) is not
+	// one, since it has fired by then.
+	InGraveyard bool
 	// Generic is true when the catalog gave the row no wording and Label
 	// is only what kind of effect it is ("Replacement effect"). Never on
 	// the wire: it is how a test counts the rows still waiting for a
@@ -192,7 +201,7 @@ func abilityRowsOf(c *Card, onBattlefield bool) []AbilityRow {
 			continue
 		}
 		label, generic := abilityRowText(t.Key, names, "Triggered ability")
-		out = append(out, AbilityRow{Kind: AbilityRowTriggered, Label: label, Generic: generic, Purpose: t.Purpose, Exert: t.Exert, Dies: t.Dies, DamagedPayoff: t.DamagedPayoff, Enters: t.Enters, OwnEntry: t.OwnEntry, Spent: onBattlefield && (t.Enters || t.TurnedUp || t.FromStack), HostTrigger: hostTriggerOf(c, &t), EntersTreasures: t.EntersTreasures, DeathTreasures: t.DeathTreasures, Chaos: IsChaosEnsuesRow(t, c)})
+		out = append(out, AbilityRow{Kind: AbilityRowTriggered, Label: label, Generic: generic, Purpose: t.Purpose, Exert: t.Exert, Dies: t.Dies, DamagedPayoff: t.DamagedPayoff, Enters: t.Enters, OwnEntry: t.OwnEntry, Spent: onBattlefield && (t.Enters || t.TurnedUp || t.FromStack), HostTrigger: hostTriggerOf(c, &t), EntersTreasures: t.EntersTreasures, DeathTreasures: t.DeathTreasures, Chaos: IsChaosEnsuesRow(t, c), InGraveyard: zonesHaveGraveyard(t.Zones) && !t.OwnArrival})
 	}
 	out = appendStaticRows(out, c, names, onBattlefield)
 	for _, a := range activatedAbilitiesOf(c) {
@@ -200,9 +209,20 @@ func abilityRowsOf(c *Card, onBattlefield bool) []AbilityRow {
 			continue
 		}
 		label, generic := abilityRowText(a.Label, names, "Activated ability")
-		out = append(out, AbilityRow{Kind: AbilityRowActivated, Label: label, Generic: generic, Purpose: a.Purpose, SacrificeOutlet: sacrificeOutletRow(a), SacrificeSelf: a.Cost.SacrificeSelf})
+		out = append(out, AbilityRow{Kind: AbilityRowActivated, Label: label, Generic: generic, Purpose: a.Purpose, SacrificeOutlet: sacrificeOutletRow(a), SacrificeSelf: a.Cost.SacrificeSelf, InGraveyard: zonesHaveGraveyard(a.Zones)})
 	}
 	return out
+}
+
+// zonesHaveGraveyard reports whether an ability's declared zones include
+// the graveyard (AbilityRow.InGraveyard).
+func zonesHaveGraveyard(zs []ZoneKind) bool {
+	for _, z := range zs {
+		if z == ZoneGraveyard {
+			return true
+		}
+	}
+	return false
 }
 
 // appendStaticRows adds the object's static rows: its Static list, then
@@ -230,7 +250,7 @@ func appendStaticRows(out []AbilityRow, c *Card, names []string, onBattlefield b
 				label, generic = "Grants: "+text, false
 			}
 		}
-		out = append(out, AbilityRow{Kind: AbilityRowStatic, Label: label, Generic: generic})
+		out = append(out, AbilityRow{Kind: AbilityRowStatic, Label: label, Generic: generic, InGraveyard: zonesHaveGraveyard(s.Zones)})
 	}
 	def := reflect.ValueOf(d).Elem()
 	for i, slot := range staticRowSlots {

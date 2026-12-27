@@ -1279,8 +1279,11 @@ func ThisWasPutIntoYourGraveyardFromYourLibrary(ev game.Event, source *game.Card
 // over that condition, already scoped to the graveyard — the zone the
 // card is in when it triggers.
 func WhenThisIsPutIntoYourGraveyardFromYourLibrary(label string, effect Effect) game.TriggeredAbility {
-	return InGraveyard(OnAny([]game.EventKind{game.EventMill, game.EventZoneMove},
+	t := InGraveyard(OnAny([]game.EventKind{game.EventMill, game.EventZoneMove},
 		ThisWasPutIntoYourGraveyardFromYourLibrary, label, effect))
+	// #9054: it fires on the card's own arrival, not while it is there.
+	t.OwnArrival = true
+	return t
 }
 
 // --- control changes (#930, CR 613.1b) ------------------------------

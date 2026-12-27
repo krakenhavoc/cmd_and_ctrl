@@ -5292,6 +5292,14 @@ its controller's turn, with no other condition. A narrower lock, or one
 with a condition (Conqueror's Flail, only while attached), leaves it out.
 It is bot data a client may ignore.
 
+**`ability_rows[i].in_graveyard`** (#9054) is `true` on a row that
+works while its card is in a graveyard (CR 113.6):
+Bridge from Below's triggers, Bloodghast's landfall return, Fleshless
+Gladiator's "Return this card from your graveyard". The server reads it
+off the ability's declared zones. A trigger on the card's own arrival in
+the graveyard (Narcomoeba, the Eldrazi titans) leaves it out, since it
+has fired by then. It is bot data a client may ignore.
+
 **`ability_rows[i].stops_deaths`**
 ([ADR 0241](decisions/0241-how-often-a-trigger-fires.md), amendment of
 2026-12-23) is on a static row that sends creatures elsewhere when they

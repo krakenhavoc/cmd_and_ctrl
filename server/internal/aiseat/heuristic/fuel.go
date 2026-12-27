@@ -155,7 +155,9 @@ func (p *Policy) fuelValue(st *state, id string) float64 {
 		}
 		// #7899 (reanimation_fuel.go): a creature card the bot can bring
 		// back is more than idle.
-		return p.cfg.FuelIdle + p.reanimationFuel(st, c)
+		// #9054 (graveyard_ability_fuel.go): and so is a card with an
+		// ability that works from there, by its own way back or its use.
+		return p.cfg.FuelIdle + max(p.reanimationFuel(st, c), p.graveyardAbilityFuel(st, c))
 	}
 	return p.cfg.FuelIdle + p.cfg.FuelRecast*(st.w.Hand+p.resolvedValue(st, c))
 }
