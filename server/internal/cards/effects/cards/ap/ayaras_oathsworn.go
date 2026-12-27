@@ -32,7 +32,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"menace"},
 		Triggered: []game.TriggeredAbility{
-			effects.InterveningIf(ayarasOathswornFewerThanFour, effects.On(game.EventDealDamage,
+			effects.InterveningIf(ayarasOathswornFewerThanFour, effects.OnCombatDamage(
 				effects.AllOf(effects.ThisDealtCombatDamageToAPlayer,
 					func(_ game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 						return source.Counters[game.CounterPlusOne] < 4

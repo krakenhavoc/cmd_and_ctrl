@@ -24,8 +24,9 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(game.TriggeredAbility{
-				Watches:   []game.EventKind{game.EventDealDamage},
-				AppliesTo: effects.ThisDealtCombatDamageToAPlayer,
+				Watches:     []game.EventKind{game.EventDealDamage},
+				DamageWatch: game.DamageWatch{CombatOnly: true},
+				AppliesTo:   effects.ThisDealtCombatDamageToAPlayer,
 				TargetsFrom: func(tc game.TriggerContext, _ *game.Card, _ *game.Game) *game.TargetSpec {
 					return effects.TargetCardInGraveyard("target card from that player's graveyard", effects.OwnedBy(tc.Event.Target))
 				},

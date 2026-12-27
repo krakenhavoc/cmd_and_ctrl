@@ -33,7 +33,8 @@ func init() {
 		Grants: []effects.AbilityGrant{{
 			Key: koseiGrant,
 			Triggered: []game.TriggeredAbility{{
-				Watches: []game.EventKind{game.EventDealDamage},
+				Watches:     []game.EventKind{game.EventDealDamage},
+				DamageWatch: game.DamageWatch{CombatOnly: true},
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return effects.B38ThisDealtCombatDamageToAnOpponent(ev, source, g)
 				},

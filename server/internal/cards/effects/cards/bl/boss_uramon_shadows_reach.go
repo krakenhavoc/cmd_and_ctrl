@@ -33,7 +33,7 @@ func init() {
 				func(c *game.Card) bool { return ninjaOrRogue(*c) }, "deathtouch"),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatchPerPlayer(effects.On(game.EventDealDamage,
+			effects.OncePerBatchPerPlayer(effects.OnCombatDamage(
 				func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return g.PlayerByIDForEffect(ev.Target) != nil &&
 						effects.S82CombatDamageToPlayerOrBattleBy(ev, source.Controller, g, ninjaOrRogue)

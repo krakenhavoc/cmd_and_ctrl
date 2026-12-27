@@ -39,7 +39,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"reach"},
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatchPerPlayer(effects.On(game.EventDealDamage,
+			effects.OncePerBatchPerPlayer(effects.OnCombatDamage(
 				func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return effects.CombatDamageToPlayerBy(ev, source.Controller, g)
 				},

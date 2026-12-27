@@ -29,7 +29,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"shadow"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, shadowCreatureYouControlHitAPlayer, "Lyna, Veil of Vengeance — draw a card",
+			effects.OnCombatDamage(shadowCreatureYouControlHitAPlayer, "Lyna, Veil of Vengeance — draw a card",
 				effects.Do(effects.DrawCards{N: 1})),
 		},
 		Activated: []effects.ActivatedAbility{{

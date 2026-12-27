@@ -25,7 +25,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Static:       []game.StaticAbility{effects.RestrictSelf(game.CantBlock)},
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			effects.OncePerBatch(effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return ev.Combat && ev.Amount > 0 && ev.Source == source.InstanceID
 			}, label, func(g *game.Game, item *game.StackItem) error {
 				g.PlayerSacrificesForEffect(item.SourceCardID, item.Controller, nil, label)

@@ -28,9 +28,10 @@ func init() {
 		Name:         "Queen of Ice",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{{
-			Watches:   []game.EventKind{game.EventDealDamage},
-			AppliesTo: effects.ThisDealtCombatDamageToACreature,
-			Key:       label,
+			Watches:     []game.EventKind{game.EventDealDamage},
+			DamageWatch: game.DamageWatch{CombatOnly: true},
+			AppliesTo:   effects.ThisDealtCombatDamageToACreature,
+			Key:         label,
 			Build: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {
 				item := game.NewTriggeredItem(source, label)
 				item.Params.Object = effects.DamagedCreatureRef(g, ev.Target)

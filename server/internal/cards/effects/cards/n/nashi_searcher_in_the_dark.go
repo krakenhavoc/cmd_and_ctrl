@@ -30,9 +30,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"menace"},
 		Triggered: []game.TriggeredAbility{{
-			Watches:   []game.EventKind{game.EventDealDamage},
-			AppliesTo: effects.ThisDealtCombatDamageToAPlayer,
-			Key:       "Nashi, Searcher in the Dark — mill that many cards, then put legendary and/or enchantment cards from among them into your hand",
+			Watches:     []game.EventKind{game.EventDealDamage},
+			DamageWatch: game.DamageWatch{CombatOnly: true},
+			AppliesTo:   effects.ThisDealtCombatDamageToAPlayer,
+			Key:         "Nashi, Searcher in the Dark — mill that many cards, then put legendary and/or enchantment cards from among them into your hand",
 			Build: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) *game.StackItem {
 				item := game.NewTriggeredItem(source, "Nashi, Searcher in the Dark — mill that many cards")
 				item.Params.Amount = ev.Amount

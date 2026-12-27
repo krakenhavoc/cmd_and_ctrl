@@ -31,7 +31,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"menace"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+			effects.OnCombatDamage(func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 				return effects.ThisDealtCombatDamageToAPlayer(ev, source, lki, g) && !effects.B11TriggeredThisTurn(g, source.InstanceID, label)
 			}, label, effects.Do(effects.UntapAttackingCreatures{}, effects.ExtraCombatAfterThisPhase())),
 		},
