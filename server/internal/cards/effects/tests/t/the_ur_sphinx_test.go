@@ -163,21 +163,20 @@ func TestUrSphinxFreeCastFromAnOpponentsGraveyardResolves(t *testing.T) {
 	effectstest.LockInAttacks(t, g)
 	effectstest.PassPriorityAroundTable(t, g)
 	for i := 0; i < 8; i++ {
-		pick := effectstest.ChooseCardsChoiceFor(g, me.ID)
-		if pick == nil {
+		offer := effectstest.ResolutionCastOfferFor(g, me.ID)
+		if offer == nil {
 			break
 		}
-		if effectstest.HasID(pick.ChooseCards, prize) {
-			effectstest.AnswerChooseCards(t, g, me.ID, prize)
-		} else {
-			effectstest.AnswerChooseCards(t, g, me.ID)
+		if !effectstest.HasID(offer.DiscardOptions, prize) {
+			effectstest.DeclineResolutionCast(t, g, me.ID)
+			continue
 		}
-	}
-	if !opp.Graveyard.Contains(prize) {
-		t.Fatal("the prize was not milled into the opponent's graveyard")
-	}
-	if err := g.CastSpell(me.ID, prize, game.CastSpellParams{FromZone: string(game.ZoneGraveyard)}); err != nil {
-		t.Fatalf("casting the milled card for free: %v", err)
+		if !opp.Graveyard.Contains(prize) {
+			t.Fatal("the prize was not milled into the opponent's graveyard")
+		}
+		if err := effectstest.CastThroughResolutionCast(t, g, me.ID, prize, game.CastSpellParams{}); err != nil {
+			t.Fatalf("casting the milled card for free: %v", err)
+		}
 	}
 	effectstest.PassPriorityAroundTable(t, g)
 	c, ok := effectstest.BattlefieldCard(g, prize)
@@ -240,37 +239,33 @@ func TestUrSphinxAttackMillsThatManyAndOffersAFreeCastFromEachPile(t *testing.T)
 	}
 
 	// One prompt per player whose pile has a castable card: three (not the
-	// opponent with two lands), each from that player's own graveyard.
-	var granted []uuid.UUID
+	// opponent with two lands), each from that player's own graveyard, and
+	// each spent by one cast ("you may cast A card").
+	var cast []uuid.UUID
 	for i := 0; i < 8; i++ {
-		pick := effectstest.ChooseCardsChoiceFor(g, me.ID)
-		if pick == nil {
+		offer := effectstest.ResolutionCastOfferFor(g, me.ID)
+		if offer == nil {
 			break
 		}
-		if pick.ChooseMin != 0 || pick.ChooseMax != 1 {
-			t.Errorf("bounds %d..%d, want 0..1 — \"you MAY cast a card\"", pick.ChooseMin, pick.ChooseMax)
+		if len(offer.DiscardOptions) != 2 {
+			t.Errorf("%d cards on offer, want both the player milled", len(offer.DiscardOptions))
 		}
-		for _, id := range pick.ChooseCards {
+		for _, id := range offer.DiscardOptions {
 			if c, ok := g.LookupCardForEffect(id); !ok || c.IsLand() {
 				t.Errorf("a land (or a missing card) was offered as castable: %v", c.Name)
 			}
 		}
-		first := pick.ChooseCards[0]
-		effectstest.AnswerChooseCards(t, g, me.ID, first)
-		granted = append(granted, first)
-	}
-	if len(granted) != len(g.Seats)-1 {
-		t.Fatalf("%d free-cast prompts, want %d (every pile but the lands)", len(granted), len(g.Seats)-1)
-	}
-	for _, id := range granted {
-		perm := g.CastPermissionOnCardByIDForEffect(id)
-		if perm == nil {
-			t.Errorf("no cast permission was granted over %s", id)
-			continue
+		first, second := offer.DiscardOptions[0], offer.DiscardOptions[1]
+		if err := effectstest.CastThroughResolutionCast(t, g, me.ID, first, game.CastSpellParams{}); err != nil {
+			t.Fatalf("cast a milled card: %v", err)
 		}
-		if perm.Cost != "{0}" || perm.Player != me.ID {
-			t.Errorf("permission = cost %q player %s, want {0} for me", perm.Cost, perm.Player)
+		if next := effectstest.ResolutionCastOfferFor(g, me.ID); next != nil && effectstest.HasID(next.DiscardOptions, second) {
+			t.Error("a second card from one player's pile is still on offer")
 		}
+		cast = append(cast, first)
+	}
+	if len(cast) != len(g.Seats)-1 {
+		t.Fatalf("%d free-cast prompts, want %d (every pile but the lands)", len(cast), len(g.Seats)-1)
 	}
 }
 
@@ -294,12 +289,12 @@ func TestUrSphinxAttackMillsOnePerSphinxAndDeclineGrantsNothing(t *testing.T) {
 	}
 	var milled []uuid.UUID
 	for i := 0; i < 8; i++ {
-		pick := effectstest.ChooseCardsChoiceFor(g, me.ID)
-		if pick == nil {
+		offer := effectstest.ResolutionCastOfferFor(g, me.ID)
+		if offer == nil {
 			break
 		}
-		milled = append(milled, pick.ChooseCards...)
-		effectstest.AnswerChooseCards(t, g, me.ID) // decline
+		milled = append(milled, offer.DiscardOptions...)
+		effectstest.DeclineResolutionCast(t, g, me.ID)
 	}
 	if len(milled) == 0 {
 		t.Fatal("no free-cast prompt was offered")
