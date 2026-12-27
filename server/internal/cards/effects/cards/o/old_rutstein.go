@@ -15,13 +15,12 @@ import (
 //	 Insect creature token. If a noncreature, nonland card is milled
 //	 this way, create a Blood token."
 //
-// One trigger on two events (Gathering Stone's enters-or-upkeep). The
-// milled card is read back from the mill's own tail (Dune Chanter's
-// "milled this way"), where it is in the graveyard; a card a
-// replacement sent elsewhere was not milled and makes nothing. The
-// three sentences are independent ifs on the one card, so a land
-// creature (Dryad Arbor) makes both a Treasure and an Insect, and a
-// noncreature nonland card makes only the Blood.
+// One trigger on two events (Gathering Stone's enters-or-upkeep). The milled
+// card is read back from the mill's own tail (Dune Chanter's "milled this
+// way"), wherever it went (CR 701.17c). The three sentences are independent
+// ifs on the one card, so a land creature (Dryad Arbor) makes both a
+// Treasure and an Insect, and a noncreature nonland card makes only the
+// Blood.
 //
 // No simplification.
 func init() {

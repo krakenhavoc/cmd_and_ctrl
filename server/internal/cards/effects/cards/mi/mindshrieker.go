@@ -12,10 +12,10 @@ import (
 //	 {2}: Target player mills a card. This creature gets +X/+X until end of
 //	 turn, where X is the milled card's mana value."
 //
-// The mill is the keyed mill, so the boost waits for a replacement's prompt
-// and reads only the card that actually reached the graveyard (CR 400.7); with
-// an empty library there is no milled card and X is 0. The card's mana value is
-// read as it was in the library (CR 608.2h).
+// The mill is the keyed mill, so the boost waits for a replacement's prompt and
+// reads the milled card, wherever it went (CR 701.17c); with an empty library
+// there is no milled card and X is 0. The card's mana value is read as it was
+// in the library (CR 608.2h).
 //
 // No simplification.
 func init() {
@@ -48,10 +48,11 @@ var mindshriekerMilled = effects.CardTail("mindshrieker/boost-by-milled-mana-val
 	if len(o.IDs) == 0 || !effects.B15OnBattlefield(ctx.Game, ctx.Item.SourceCardID) || ctx.IsNewSourceObject(ctx.Item.SourceCardID) {
 		return nil
 	}
-	c, ok := ctx.Game.LookupCardForEffect(o.IDs[0])
-	if !ok {
-		return nil
+	x := 0
+	for _, id := range o.IDs { // a doubled mill adds them up (CR 701.17d)
+		if c, ok := ctx.Game.LookupCardForEffect(id); ok {
+			x += c.ManaValue()
+		}
 	}
-	x := c.ManaValue()
 	return effects.BoostUntilEOT{Target: ctx.Item.SourceCardID, Power: x, Toughness: x, Label: "Mindshrieker — +X/+X"}.Apply(ctx)
 })

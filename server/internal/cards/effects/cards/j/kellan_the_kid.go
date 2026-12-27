@@ -31,8 +31,8 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying", "lifelink"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return effects.B25CastFromNotHand(ev, source.Controller)
+			effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				return effects.B25CastFromNotHand(ev, source.Controller, g)
 			}, "Kellan, the Kid — you may cast a permanent spell with equal or lesser mana value from your hand without paying its mana cost; if you don't, you may put a land card from your hand onto the battlefield",
 				kellanTheKidTrigger),
 		},

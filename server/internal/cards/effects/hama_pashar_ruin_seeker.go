@@ -32,8 +32,10 @@ func init() {
 // for a granted copy is the recipient's.
 func RoomAbilitiesOfDungeonsYouOwnDoubler(label string) game.TriggerDoubler {
 	return game.TriggerDoubler{
-		Label:    label,
-		RowLabel: "Room abilities of dungeons you own trigger an additional time.",
+		Label: label,
+		// A dungeon is not a permanent (CR 309.2).
+		NotOnlyPermanents: true,
+		RowLabel:          "Room abilities of dungeons you own trigger an additional time.",
 		Applies: func(_ *game.Game, q game.TriggerDoublingQuery) bool {
 			return strings.HasPrefix(q.Source.OracleID, game.DungeonKeyPrefix) && q.Source.Owner == q.Doubler.Controller
 		},

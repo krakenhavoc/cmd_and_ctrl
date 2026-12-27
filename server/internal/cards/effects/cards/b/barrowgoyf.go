@@ -38,7 +38,7 @@ import (
 // up is a choose-cards prompt inside the mill's continuation. That
 // ordering is not cosmetic — the second question is only worth
 // answering once the first one's cards have landed, and the cards it
-// offers are the ones that landed.
+// offers are the ones milled.
 //
 // The size is current at once, including after its own mill: the
 // layer cache is invalidated whenever a card enters or leaves any

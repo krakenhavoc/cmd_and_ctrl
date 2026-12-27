@@ -13,13 +13,9 @@ import (
 // Two shapes, and the printed wording is the difference:
 //
 //   - "from among THEM" (Barrowgoyf, Six) offers only the cards this
-//     mill put there. A card that was already in the graveyard is not
-//     among them, and neither is one the mill sent somewhere else —
-//     a commander that answered CR 903.9, or a card an "if it would
-//     be put into a graveyard, exile it instead" replacement caught.
-//     That is why the candidate list is built from MillToZone.ThenTail's
-//     `milled` and re-checked against the graveyard rather than
-//     re-derived from the pile.
+//     mill moved. A card that was already in the graveyard is not
+//     among them; one Rest in Peace exiled instead is, and is taken from
+//     exile (CR 701.17c).
 //   - "from YOUR GRAVEYARD" (Overlord of the Balemurk) offers the
 //     whole pile, the four cards just milled included. The mill still
 //     has to finish first, which is why it is written inside the
@@ -29,15 +25,87 @@ import (
 // always an answer, and a matching card that is not there is not an
 // error (CR 608.2c).
 
+// StillFindableMilled reports whether an effect that refers to a milled card
+// can still find it: it is in the graveyard, or in exile, the other public zone
+// a replacement sends a milled card to (CR 701.17c). A milled commander is in
+// one of those two until the effect has resolved (CR 903.9a).
+func StillFindableMilled(g *game.Game, id uuid.UUID) bool {
+	z := g.FindCardZoneForEffect(id)
+	return z != nil && (z.Kind == game.ZoneGraveyard || z.Kind == game.ZoneExile)
+}
+
+// MilledIntoGraveyard is the milled cards that were "put into a graveyard this
+// way": not the ones a replacement exiled instead.
+func MilledIntoGraveyard(g *game.Game, milled []uuid.UUID) []uuid.UUID {
+	var out []uuid.UUID
+	for _, id := range milled {
+		if z := g.FindCardZoneForEffect(id); z != nil && z.Kind == game.ZoneGraveyard {
+			out = append(out, id)
+		}
+	}
+	return out
+}
+
+// MilledPickZone is ChooseCardsPrompt.LiveZone for a pick among milled cards:
+// the zone they are all in, or no live re-check when one mill's cards ended up
+// in two (Dryad Militant exiles only the instants and sorceries).
+func MilledPickZone(g *game.Game, cards []uuid.UUID) game.ZoneKind {
+	var kind game.ZoneKind
+	for _, id := range cards {
+		z := g.FindCardZoneForEffect(id)
+		if z == nil || (kind != "" && z.Kind != kind) {
+			return ""
+		}
+		kind = z.Kind
+	}
+	return kind
+}
+
+// PutMilled is ReturnFromGraveyard for a card an effect milled: it moves the
+// card from exile when that is where it was put instead (CR 701.17c). Never
+// use it for a targeted graveyard card, which is lost once it is exiled.
+type PutMilled struct {
+	Target     uuid.UUID
+	Dest       game.ZoneKind
+	Controller uuid.UUID
+}
+
+func (p PutMilled) Apply(ctx *Context) error {
+	z := ctx.Game.FindCardZoneForEffect(p.Target)
+	if z == nil || z.Kind != game.ZoneExile {
+		return ReturnFromGraveyard{Target: p.Target, Dest: p.Dest, Controller: p.Controller}.Apply(ctx)
+	}
+	switch p.Dest {
+	case game.ZoneBattlefield:
+		return ReturnFromExile{Target: p.Target, Controller: p.Controller}.Apply(ctx)
+	case game.ZoneLibrary:
+		return ctx.Game.TuckToLibraryForEffect(p.Target, false)
+	}
+	return ctx.Game.BounceToHandForEffect(p.Target)
+}
+
+// DeclineLeaveMilled is the decline label of a cast offered over milled cards.
+func DeclineLeaveMilled(g *game.Game, cards []uuid.UUID) string {
+	if MilledPickZone(g, cards) == game.ZoneExile {
+		return DeclineLeaveInExile
+	}
+	return DeclineLeaveInGraveyard
+}
+
+// PutMilledIntoHand puts each picked milled card into its owner's hand.
+func PutMilledIntoHand(ctx *Context, picked []uuid.UUID) error {
+	for _, id := range picked {
+		if err := (PutMilled{Target: id, Dest: game.ZoneHand}).Apply(ctx); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 // mayTakeOneFromAmongThem is "you may put a <match> card from among
 // them into your hand", asked of the resolving effect's controller.
 //
-// `milled` is MillToZone.ThenTail's list, in library order. Candidates
-// are filtered to cards that both match and are still in the
-// controller's graveyard — the second half matters, because anything
-// could have moved a card out of the pile between the mill and this
-// prompt, and offering it would queue a pick the submit-side zone
-// check then refuses.
+// `milled` is MillToZone.ThenTail's list, in library order.
 func MayTakeOneFromAmongThem(ctx *Context, milled []uuid.UUID, match CardPredicate, question string) error {
 	player := ctx.Controller()
 	var candidates []uuid.UUID
@@ -46,7 +114,7 @@ func MayTakeOneFromAmongThem(ctx *Context, milled []uuid.UUID, match CardPredica
 		if !ok || !match(ctx.Game, player, c) {
 			continue
 		}
-		if z := ctx.Game.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneGraveyard {
+		if !StillFindableMilled(ctx.Game, id) {
 			continue
 		}
 		candidates = append(candidates, id)
@@ -73,7 +141,8 @@ func MayTakeOneFromYourGraveyard(ctx *Context, match CardPredicate, question str
 }
 
 // mayTakeOneIntoYourHand queues the shared prompt: pick at most one of
-// `candidates` and move it from the graveyard to its owner's hand.
+// `candidates` (cards in a graveyard, or milled cards) and move it to its
+// owner's hand.
 //
 // Nothing to offer queues nothing. A floor of zero with an empty
 // candidate list would be a prompt whose only answer is "none", which
@@ -100,7 +169,7 @@ func TakeOneIntoYourHand(ctx *Context, candidates []uuid.UUID, question string, 
 		Cards:    candidates,
 		Min:      min,
 		Max:      1,
-		LiveZone: game.ZoneGraveyard,
+		LiveZone: MilledPickZone(ctx.Game, candidates),
 		ThenKey:  takeOneIntoHandPick,
 		Asked:    game.NewAskedItem(ctx.Item),
 	})
@@ -114,5 +183,5 @@ var takeOneIntoHandPick = AskedPick("choose-cards/take-one-from-graveyard-into-h
 	if len(r.Picked) == 0 {
 		return nil
 	}
-	return ReturnFromGraveyard{Target: r.Picked[0], Dest: game.ZoneHand}.Apply(ctx)
+	return PutMilled{Target: r.Picked[0], Dest: game.ZoneHand}.Apply(ctx)
 })

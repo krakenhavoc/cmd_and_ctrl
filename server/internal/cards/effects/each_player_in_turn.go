@@ -122,8 +122,9 @@ func eachPlayerStepFrom(g *game.Game, step game.KeyedTail, remaining []uuid.UUID
 
 // millEachPlayerInTurn is "each of these players mills N cards": each library
 // in APNAP order, one prompt at a time, then `done`, a registered tail, is
-// told every card that reached a graveyard, library by library. `n` is asked
-// once per player BEFORE any of them mills, so a count that reads the table
+// told every card milled, library by library, one exiled instead included
+// (CR 701.17c); a card that says "put into a graveyard this way" keeps only
+// MilledIntoGraveyard (Dread Summons). `n` is asked once per player BEFORE any of them mills, so a count that reads the table
 // ("cards equal to the number of cards in their hand", Folio of Fancies) is
 // read as the instruction begins, as the paper instruction does, and not
 // after an earlier player's mill. A player whose N is not positive mills
@@ -138,7 +139,7 @@ var millEachStep = RegisterEachPlayerStep("each-player/mill-step", millEachAct)
 // millEachAct mills `n` cards from one player's library, the keyed mill
 // (#4253 slice 9), so a leg's CR 616 prompt is a restore point.
 func millEachAct(ctx *Context, player uuid.UUID, n int, step game.KeyedTail) error {
-	return ctx.Game.MillToZoneKeyedForEffect(player, n, game.ZoneGraveyard, game.MillUntil{}, step)
+	return ctx.Game.MillToZoneKeyedMovedForEffect(player, n, game.ZoneGraveyard, step)
 }
 
 // exileTopEachPlayerInTurn is "exile the top card of each of these players'

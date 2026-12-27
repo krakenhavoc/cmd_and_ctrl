@@ -154,22 +154,8 @@ func megatronStrike(g *game.Game, item *game.StackItem, p game.EffectParams) err
 			break
 		}
 	}
-	victim, ok := g.LookupCardForEffect(target)
-	if target == uuid.Nil || !ok {
-		return nil
-	}
-	lethal := max(victim.CurrentToughness()-victim.DamageMarked, 0)
-	toCreature, excess := amount, 0
-	if amount > lethal {
-		toCreature, excess = lethal, amount-lethal
-	}
-	if err := (DealDamage{Source: item.SourceCardID, Target: target, Amount: toCreature}).Apply(ctx); err != nil {
-		return err
-	}
-	if excess <= 0 {
-		return nil
-	}
-	if err := (DealDamage{Source: item.SourceCardID, Target: victim.Controller, Amount: excess}).Apply(ctx); err != nil {
+	excess, err := DamageExcessToControllerInstead(ctx, item.SourceCardID, target, amount)
+	if err != nil || excess <= 0 {
 		return err
 	}
 	return ConvertThis{}.Apply(ctx)

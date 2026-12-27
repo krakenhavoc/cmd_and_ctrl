@@ -43,7 +43,7 @@ func init() {
 				return nil
 			}
 			tail := ctx.ItemTail(brokenVisageSpirit)
-			tail.Nums = []int{c.Power, c.Toughness}
+			tail.Nums = []int{c.CurrentPower(), c.CurrentToughness()}
 			return ctx.Game.DestroyPermanentsKeyedForEffect([]uuid.UUID{t.ID}, tail, game.DestroyOptions{CantBeRegenerated: true})
 		},
 	})

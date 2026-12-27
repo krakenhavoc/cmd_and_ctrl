@@ -16,13 +16,13 @@ import (
 //	 Flashback—{3}{U}{R}, Exile X cards from your graveyard."
 //
 // Amass Orcs X is the amass primitive with the spell's X. The mill reports
-// the cards that reached the graveyard to a keyed tail (CR 701.17c, "among
-// them"), which offers ONE free cast over just those cards — Diviner of
-// Mist's permission with the mana value cap read from X rather than printed
+// the milled cards to a keyed tail (CR 701.17c, "among them"), which offers
+// ONE free cast over just those cards — Diviner of Mist's permission with
+// the mana value cap read from X rather than printed
 // (CastPermission.MaxSpellManaValue, judged face by face), offered as the
 // spell resolves (CR 608.2g) after the mill has settled. A milled card that
 // is not an instant or sorcery, or is over the cap, is not on offer; passing
-// leaves every card in the graveyard.
+// leaves every card where it is.
 //
 // The flashback cost is the #6122 seam (flashback_exile_x.go): X is
 // announced with the cast and names exactly X graveyard cards to exile.
@@ -55,7 +55,6 @@ var summonsOfSarumanMilled = effects.CardTail("summons-of-saruman/milled", func(
 	limit := ctx.X()
 	perm := game.CastPermission{
 		Player:      you,
-		Zone:        game.ZoneGraveyard,
 		Duration:    g.UntilEndOfTurnDuration(),
 		Cost:        "{0}",
 		AltCostKey:  game.AltCostKeyGrantedCost,
@@ -74,7 +73,7 @@ var summonsOfSarumanMilled = effects.CardTail("summons-of-saruman/milled", func(
 		if !ok {
 			continue
 		}
-		if z := g.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneGraveyard {
+		if !effects.StillFindableMilled(g, id) {
 			continue
 		}
 		if perm.OffersASpell(c) {
@@ -92,7 +91,7 @@ var summonsOfSarumanMilled = effects.CardTail("summons-of-saruman/milled", func(
 		Permission:   &perm,
 		Keyword:      game.MayCastKeywordFreeCast,
 		AcceptLabel:  "Cast it free",
-		DeclineLabel: effects.DeclineLeaveInGraveyard,
+		DeclineLabel: effects.DeclineLeaveMilled(g, offered),
 	})
 	return nil
 })

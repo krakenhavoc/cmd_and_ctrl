@@ -69,18 +69,20 @@ func graveBetrayalReturn(g *game.Game, item *game.StackItem, p game.EffectParams
 	if z := g.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneGraveyard {
 		return nil
 	}
-	entered, err := g.ReturnFromGraveyardWithCountersForEffect(id, item.Controller, false, map[string]int{game.CounterPlusOne: 1})
-	if err != nil {
-		return effects.NothingIfGone(err)
-	}
-	if entered == uuid.Nil {
+	return g.ReturnFromGraveyardWithCountersKeyedForEffect(id, item.Controller, false, map[string]int{game.CounterPlusOne: 1},
+		effects.NewContext(g, item).ItemTail(graveBetrayalEntered))
+}
+
+// graveBetrayalEntered makes the returned creature a black Zombie as well. An
+// on-disk key.
+var graveBetrayalEntered = effects.EnteredTail("grave-betrayal/entered", func(ctx *effects.Context, entered uuid.UUID, _ game.TailOutcome) error {
+	if !effects.OnBattlefield(ctx.Game, entered) {
 		return nil
 	}
-	ctx := effects.NewContext(g, item)
 	return effects.ScopedEffectFor{
 		Target:   entered,
 		Mods:     []game.Mod{game.AddSubtypesMod(ctx.TextSubtypes("Zombie")...), game.AddColorsMod(ctx.TextColors("B")...)},
-		Duration: g.PinnedTo(game.IndefiniteDuration(), entered),
+		Duration: ctx.Game.PinnedTo(game.IndefiniteDuration(), entered),
 		Label:    "Grave Betrayal — it is a black Zombie in addition to its other colors and types",
 	}.Apply(ctx)
-}
+})

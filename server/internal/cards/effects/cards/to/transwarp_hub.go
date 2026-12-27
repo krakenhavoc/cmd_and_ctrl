@@ -15,12 +15,11 @@ import (
 //	 equal to its power on this Spacecraft. Station only as a sorcery.)
 //	 3+ | {T}: Target creature can't be blocked this turn."
 //
-// The enter trigger is Silvan Rally's mill-then-take: only the cards
-// this mill put into the graveyard are offered, and only those still
-// there. It prints no P/T box, so no CR 721.2b line ever makes it a
-// creature; the 3+ line is a gated activated ability (CR 721.2a),
-// absent below three charge counters. Its {T} is not a creature's, so
-// it can be activated the turn the Hub enters.
+// The enter trigger is Silvan Rally's mill-then-take: only the cards this
+// mill moved are offered. It prints no P/T box, so no CR 721.2b line ever
+// makes it a creature; the 3+ line is a gated activated ability (CR 721.2a),
+// absent below three charge counters. Its {T} is not a creature's, so it can
+// be activated the turn the Hub enters.
 //
 // No simplification.
 func init() {

@@ -13,7 +13,7 @@ import (
 //	 dealt to that creature this way."
 //
 // Overkill that pays you back. X rides the cast; the damage goes
-// through b27DealDamageWithExcess, which reads the creature's lethal
+// through DealDamageWithExcess, which reads the creature's lethal
 // requirement (toughness less damage already marked, CR 120.4a)
 // before the damage lands and the amount actually dealt off the
 // event afterwards, so a prevention shield lowers the excess along
@@ -34,7 +34,7 @@ func init() {
 				if t.Kind != game.TargetCard {
 					continue
 				}
-				excess, err := effects.B27DealDamageWithExcess(ctx, t.ID, ctx.X())
+				excess, err := effects.DealDamageWithExcess(ctx, t.ID, ctx.X())
 				if err != nil {
 					return err
 				}

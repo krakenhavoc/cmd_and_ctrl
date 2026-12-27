@@ -16,7 +16,7 @@ import (
 //
 // Ainok Wayfarer's mill-then-take shape (bro6MillThreeTakeOne), offering a
 // Plains card or a creature card with mana value 3 or less from the cards
-// this mill put into the graveyard.
+// this mill moved.
 //
 // No simplification.
 func init() {

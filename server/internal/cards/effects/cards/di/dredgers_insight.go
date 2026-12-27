@@ -14,12 +14,12 @@ import (
 //	 artifact, creature, or land card from among the milled cards into
 //	 your hand."
 //
-// The first ability is Desecrated Tomb's batch trigger (OncePerBatch,
-// CR 603.2c) over "artifact and/or creature" cards, in any direction and
-// by any route (left_graveyard.go): the card put into the hand by the
-// second ability leaves the graveyard too, and gains the life. The mill is
-// Eerie Gravestone's: the pick is made from among the cards the mill
-// really put into the graveyard, as the ability resolves (CR 608.2c).
+// The first ability is Desecrated Tomb's batch trigger (OncePerBatch, CR
+// 603.2c) over "artifact and/or creature" cards, in any direction and by any
+// route (left_graveyard.go): the card put into the hand by the second
+// ability leaves the graveyard too, and gains the life. The mill is Eerie
+// Gravestone's: the pick is made from among the milled cards, as the ability
+// resolves (CR 608.2c).
 //
 // No simplification.
 func init() {

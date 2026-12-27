@@ -155,6 +155,10 @@ type CastCounts struct {
 	// every entry that was not a resolving spell.
 	CastFrom ZoneKind
 
+	// CastFromOwnHand is "if you cast it from your hand": CastFrom is the
+	// hand, and the caster's own (FromOwnHand).
+	CastFromOwnHand bool
+
 	// EntryRoll is the total of the dice the spell's own "As this
 	// permanent enters, roll X d6" clause rolled (StackItem.EntryRolls,
 	// #5682): the kept results, after any replacement of the roll. Zero
@@ -292,10 +296,13 @@ func castCountsFor(card Card, item *StackItem) CastCounts {
 		ManaSpent:   item.Paid.ManaSpentCount(),
 		Spent:       item.Paid.Spent(),
 		CastFrom:    item.CastFromZone,
-		EntryRoll:   sumInts(item.EntryRolls),
-		Convoked:    len(item.Paid.Convoked),
-		Beheld:      OptionalCostTimesPaid(card, item.Paid.OptionalCosts, BeholdKey),
-		CastValues:  item.CastValues,
+
+		CastFromOwnHand: FromOwnHand(spellCasterOf(item), card.Owner, item.CastFromZone),
+
+		EntryRoll:  sumInts(item.EntryRolls),
+		Convoked:   len(item.Paid.Convoked),
+		Beheld:     OptionalCostTimesPaid(card, item.Paid.OptionalCosts, BeholdKey),
+		CastValues: item.CastValues,
 	}
 }
 

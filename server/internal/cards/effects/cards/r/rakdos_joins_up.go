@@ -17,17 +17,11 @@ import (
 //
 // A reanimation spell that stays to punish every legend's death.
 // The entry trigger targets a creature card in the controller's
-// graveyard and brings it back under the controller's control, then
-// puts the two counters on it. The dies trigger is diedCreature
+// graveyard and brings it back under the controller's control with
+// the two counters on it (CR 614.1c). The dies trigger is diedCreature
 // narrowed to a legendary creature the controller controlled, with
 // the opponent picked at the prompt and the dead legend's power read
 // as the trigger resolves.
-//
-// One shape note, not a caveat: the counters land a beat AFTER the
-// entry rather than as part of it (the reanimation path carries no
-// counter option). Nothing in the catalog reads a creature's counters
-// between its arrival and the next event, and Doubling Season doubles
-// them either way.
 //
 // The dead legend's power — previously a declared gap — is closed by
 // #1379's resolution-time LKI: ctx.TriggeringPermanent() reads

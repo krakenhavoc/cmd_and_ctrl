@@ -56,7 +56,7 @@ func init() {
 // over-fire.
 func spm8PlayedFromOutsideHand(g *game.Game, player uuid.UUID) bool {
 	for _, ev := range g.EventsThisTurn() {
-		if ev.Actor != player || ev.OldZone == "" || ev.OldZone == game.ZoneHand {
+		if ev.Actor != player || !g.PlayedFromElsewhereForEffect(ev) {
 			continue
 		}
 		if ev.Kind == game.EventCast || effects.B20LandPlayed(ev, g) {

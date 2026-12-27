@@ -28,9 +28,9 @@ import (
 // through Anowon's own words (CR 612.2) and as it was when it dealt the
 // damage.
 //
-// The mill is MillToZone with its registered tail, told the cards that
-// reached the graveyard; one creature card among them draws one card, however
-// many there are (the ruling).
+// The mill is MillToZone with its registered tail, told the milled cards; one
+// creature card among them draws one card, however many there are (the
+// ruling).
 //
 // No simplification.
 func init() {

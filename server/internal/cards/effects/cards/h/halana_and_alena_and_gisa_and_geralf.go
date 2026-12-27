@@ -18,12 +18,12 @@ import (
 //	 enters the battlefield with X +1/+1 counters on it, where X is Halana
 //	 and Alena and Gisa and Geralf's power."
 //
-// The mill finishes first (CR 608.2c). Then the creature cards it put into
-// the graveyard are offered through the resolution_cast prompt (CR 608.2g):
-// the cast pays the card's own costs, at any timing because it is part of
-// the resolution, and a pass leaves the card in the graveyard. "When you do"
-// is a reflexive trigger (CR 603.12) put on the stack above the spell once it
-// has been cast, with the resolving ability as its parent
+// The mill finishes first (CR 608.2c). Then the creature cards milled are
+// offered through the resolution_cast prompt (CR 608.2g): the cast pays the
+// card's own costs, at any timing because it is part of the resolution, and a
+// pass leaves the card where it is. "When you do" is a reflexive trigger (CR
+// 603.12) put on the stack above the spell once it has been cast, with the
+// resolving ability as its parent
 // (game.QueueReflexiveTriggerFromResolvingForEffect). As it resolves, while
 // the spell is still that object on the stack, the spell gains haste and
 // becomes a Zombie in addition to its other types (records pinned to the
@@ -52,14 +52,13 @@ func init() {
 	})
 }
 
-// halanaOfferCast offers the creature cards the mill put into the
-// graveyard. An on-disk key: never renamed, never reused.
+// halanaOfferCast offers the milled creature cards. An on-disk key: never
+// renamed, never reused.
 var halanaOfferCast = effects.CardTail("then/halana-and-alena-cast-a-milled-creature", func(ctx *effects.Context, o game.TailOutcome) error {
 	g := ctx.Game
 	you := ctx.Controller()
 	perm := game.CastPermission{
 		Player:      you,
-		Zone:        game.ZoneGraveyard,
 		Duration:    g.UntilEndOfTurnDuration(),
 		AltCostKey:  game.AltCostKeyGrantedCost,
 		Filter:      game.PermissionFilter{CreatureOnly: true},
@@ -72,9 +71,8 @@ var halanaOfferCast = effects.CardTail("then/halana-and-alena-cast-a-milled-crea
 	}
 	var ids []uuid.UUID
 	for _, id := range o.IDs {
-		z := g.FindCardZoneForEffect(id)
 		c, ok := g.LookupCardForEffect(id)
-		if ok && z != nil && z.Kind == game.ZoneGraveyard && z.Owner == you && perm.OffersASpell(c) {
+		if ok && effects.StillFindableMilled(g, id) && perm.OffersASpell(c) {
 			ids = append(ids, id)
 		}
 	}
@@ -89,7 +87,7 @@ var halanaOfferCast = effects.CardTail("then/halana-and-alena-cast-a-milled-crea
 		Permission:   &perm,
 		Keyword:      game.MayCastKeywordPaidCast,
 		AcceptLabel:  "Cast it",
-		DeclineLabel: effects.DeclineLeaveInGraveyard,
+		DeclineLabel: effects.DeclineLeaveMilled(g, ids),
 		Then:         halanaWhenYouDo,
 		Carry:        ids,
 	})

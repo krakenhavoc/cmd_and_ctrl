@@ -15,7 +15,7 @@ import (
 // The excess is CR 120.10's: the damage that landed beyond what was
 // lethal, counting damage already marked (the ruling), read after the
 // damage is dealt so a prevention shield shrinks it too
-// (socB20DealDamageWithExcess, which also honours a deathtouch source).
+// (DealDamageWithExcess, which also honours a deathtouch source).
 // A target illegal on resolution is dealt nothing and no life is gained
 // (CR 608.2b).
 //
@@ -32,7 +32,7 @@ func init() {
 			if !ok {
 				return nil
 			}
-			excess, err := effects.SocB20DealDamageWithExcess(ctx, id, 4)
+			excess, err := effects.DealDamageWithExcess(ctx, id, 4)
 			if err != nil || excess <= 0 {
 				return err
 			}

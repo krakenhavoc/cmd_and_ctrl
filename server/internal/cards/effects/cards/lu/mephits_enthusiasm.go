@@ -15,7 +15,7 @@ import (
 //
 // The excess is CR 120.10's: beyond lethal damage for a creature, beyond
 // loyalty for a planeswalker, read after the damage so a prevention
-// shield lowers it (S82MomB12DealDamageWithExcess). The noted number
+// shield lowers it (DealDamageWithExcess). The noted number
 // rides the boon itself (game.CreateEmblemWithNumberForEffect), and the
 // boon's one trigger reads it as it triggers, so two boons from two
 // castings keep their own numbers. The +X/+0 is a perpetual change to the

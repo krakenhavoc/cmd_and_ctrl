@@ -111,7 +111,7 @@ func CopyExiledWithAndCast(g *game.Game, item *game.StackItem) error {
 
 // S82OldB400MindseekerMill is Jace's Mindseeker's trigger as it resolves: the
 // target opponent mills five, and the cast is offered over the cards that mill
-// put into the graveyard.
+// moved.
 func S82OldB400MindseekerMill(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
 	opp := TargetedPlayerOf(ctx)
@@ -129,13 +129,12 @@ var s82OldB400MindseekerCast = CardTail("then/jaces-mindseeker-cast", func(ctx *
 	g := ctx.Game
 	var ids []uuid.UUID
 	for _, id := range o.IDs {
-		if z := g.FindCardZoneForEffect(id); z != nil && z.Kind == game.ZoneGraveyard {
+		if StillFindableMilled(g, id) {
 			ids = append(ids, id)
 		}
 	}
 	perm := FreeInstantOrSorcery().On(game.CastPermission{
 		Player:      ctx.Controller(),
-		Zone:        game.ZoneGraveyard,
 		Duration:    g.UntilEndOfTurnDuration(),
 		Cost:        "{0}",
 		AltCostKey:  game.AltCostKeyGrantedCost,
@@ -158,7 +157,7 @@ var s82OldB400MindseekerCast = CardTail("then/jaces-mindseeker-cast", func(ctx *
 		Permission:   &perm,
 		Keyword:      game.MayCastKeywordFreeCast,
 		AcceptLabel:  "Cast it free",
-		DeclineLabel: DeclineLeaveInGraveyard,
+		DeclineLabel: DeclineLeaveMilled(g, candidates),
 	})
 	return nil
 })

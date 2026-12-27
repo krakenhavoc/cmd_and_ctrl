@@ -100,7 +100,8 @@ func WithWord(t game.KeyedTail, w string) game.KeyedTail {
 
 // thenCreatedGainKeywordUntilEOT is "they gain <keyword> until end of turn"
 // over the tokens a creation made (Sokenzan, Crucible of Defiance's haste,
-// Mardu Charm's first strike): the keyword is the tail's Word, any more
+// Mardu Charm's first strike) or the card a return put onto the battlefield
+// (Scrap Welder): the keyword is the tail's Word, any more
 // keywords its Words (Mardu Monument's "menace and haste"), and the
 // effect's label the source card's name. An on-disk key.
 var ThenCreatedGainKeywordUntilEOT = CardTail("then/created-gain-keyword-until-eot", func(ctx *Context, o game.TailOutcome) error {

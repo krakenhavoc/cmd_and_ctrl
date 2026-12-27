@@ -16,7 +16,7 @@ import (
 //	 planeswalker an opponent controls.""
 //
 // Mephit's Enthusiasm's shape: the excess is CR 120.10's, read after the
-// damage (S82MomB12DealDamageWithExcess); the noted number rides the boon
+// damage (DealDamageWithExcess); the noted number rides the boon
 // (CreateEmblemWithNumberForEffect) and the boon's one trigger reads it as it
 // triggers, so two boons keep their own numbers. The boon's trigger has its
 // own target, an opponent's creature or planeswalker, and the boon (not the

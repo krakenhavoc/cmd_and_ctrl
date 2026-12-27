@@ -69,8 +69,9 @@ func init() {
 // itself and an emblem its controller owns, so it is its own predicate.
 func MasamuneDoubler() game.TriggerDoubler {
 	return game.TriggerDoubler{
-		Label:    "The Masamune — a creature dying causes a triggered ability to trigger an additional time",
-		RowLabel: "If a creature dying causes a triggered ability of this creature or an emblem you own to trigger, that ability triggers an additional time.",
+		Label:             "The Masamune — a creature dying causes a triggered ability to trigger an additional time",
+		RowLabel:          "If a creature dying causes a triggered ability of this creature or an emblem you own to trigger, that ability triggers an additional time.",
+		NotOnlyPermanents: true, // the emblem
 		Applies: func(_ *game.Game, q game.TriggerDoublingQuery) bool {
 			if q.FromSpell || !q.HasSubject || !effects.IsDying(q.Event) {
 				return false
