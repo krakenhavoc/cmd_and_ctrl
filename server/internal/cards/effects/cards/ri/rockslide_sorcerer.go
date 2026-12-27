@@ -25,7 +25,7 @@ func init() {
 			effects.Targeting(
 				effects.WheneverYouCast(effects.Or(effects.Instant(), effects.Sorcery(), effects.HasSubtype("Wizard")),
 					"Rockslide Sorcerer — it deals 1 damage to any target",
-					effects.B33DamageChosenTargetFromSource(1)),
+					effects.Do(effects.DamageChosenTargets{N: 1})),
 				effects.TargetAny()),
 		},
 	})

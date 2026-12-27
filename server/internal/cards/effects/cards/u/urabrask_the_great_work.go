@@ -56,17 +56,7 @@ func init() {
 		PrintedKeywords: []string{"first strike"},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.WheneverYouCast(effects.Or(effects.Instant(), effects.Sorcery()), castLabel, func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
-					t := ctx.LegalTargets()
-					if len(t) == 0 || t[0].Kind != game.TargetPlayer {
-						return nil
-					}
-					if err := (effects.DealDamage{Source: item.SourceCardID, Target: t[0].ID, Amount: 1}).Apply(ctx); err != nil {
-						return err
-					}
-					return effects.AddMana{Produced: "{R}"}.Apply(ctx)
-				}),
+				effects.WheneverYouCast(effects.Or(effects.Instant(), effects.Sorcery()), castLabel, effects.Do(effects.DamageChosenTargets{N: 1}, effects.AddMana{Produced: "{R}"})),
 				effects.TargetPlayer("target opponent", effects.Opponent())),
 		},
 		Activated: []effects.ActivatedAbility{{

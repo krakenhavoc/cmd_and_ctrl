@@ -28,23 +28,9 @@ func init() {
 		},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.On(game.EventCast, effects.YouCast(effects.Creature()), "Rhonas's Monument — target creature you control gets +2/+2 and gains trample until end of turn",
-				func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
-					for _, t := range ctx.LegalTargets() {
-						if t.Kind != game.TargetCard {
-							continue
-						}
-						if err := (effects.BoostUntilEOT{Target: t.ID, Power: 2, Toughness: 2, Label: "Rhonas's Monument — +2/+2"}).Apply(ctx); err != nil {
-							return err
-						}
-						return effects.GrantKeywordUntilEOT{
-							Target:   t.ID,
-							Keywords: []string{"trample"},
-							Label:    "Rhonas's Monument — trample",
-						}.Apply(ctx)
-					}
-					return nil
-				}), effects.TargetCreature("target creature you control", effects.YouControl())),
+				effects.Do(
+					effects.TheTargetGetsUntilEOT{Power: 2, Toughness: 2, Label: "Rhonas's Monument — +2/+2"},
+					effects.TheTargetGetsUntilEOT{Keywords: []string{"trample"}, Label: "Rhonas's Monument — trample"})), effects.TargetCreature("target creature you control", effects.YouControl())),
 		},
 	})
 }

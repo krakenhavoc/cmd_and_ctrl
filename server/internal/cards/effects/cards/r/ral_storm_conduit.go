@@ -27,7 +27,7 @@ func init() {
 		StartingLoyalty: 4,
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.Magecraft("Ral, Storm Conduit — 1 damage to target opponent or planeswalker", effects.DealDamageToTheTarget(1)),
+				effects.Magecraft("Ral, Storm Conduit — 1 damage to target opponent or planeswalker", effects.Do(effects.DamageChosenTargets{N: 1})),
 				effects.TargetOpponentOrPlaneswalker()),
 		},
 		Activated: []effects.ActivatedAbility{
