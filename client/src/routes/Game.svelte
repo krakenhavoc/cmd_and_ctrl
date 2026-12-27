@@ -3420,6 +3420,7 @@
       role: sess?.principal.role,
       discordEnabled,
       isBotSeat: Boolean(viewerSeat?.is_bot),
+      practice: $practiceTable?.gameID === gameID,
     })
       ? { href: discordLinkHref(gameID), label: linkDiscordLabel(Boolean(viewerSeat?.discord_id)) }
       : null,

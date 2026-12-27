@@ -90,18 +90,27 @@ describe("canJoinByCode", () => {
 });
 
 describe("canLinkDiscord", () => {
+  const seated = {
+    role: "player",
+    discordEnabled: true,
+    isBotSeat: false,
+    practice: false,
+  } as const;
+
   it("is offered to a seated human player when Discord is configured", () => {
-    expect(canLinkDiscord({ role: "player", discordEnabled: true, isBotSeat: false })).toBe(true);
+    expect(canLinkDiscord(seated)).toBe(true);
   });
 
   it("is withheld without Discord, from bot seats, admins and spectators", () => {
-    expect(canLinkDiscord({ role: "player", discordEnabled: false, isBotSeat: false })).toBe(false);
-    expect(canLinkDiscord({ role: "player", discordEnabled: true, isBotSeat: true })).toBe(false);
-    expect(canLinkDiscord({ role: "admin", discordEnabled: true, isBotSeat: false })).toBe(false);
-    expect(canLinkDiscord({ role: "spectator", discordEnabled: true, isBotSeat: false })).toBe(
-      false,
-    );
-    expect(canLinkDiscord({ role: undefined, discordEnabled: true, isBotSeat: false })).toBe(false);
+    expect(canLinkDiscord({ ...seated, discordEnabled: false })).toBe(false);
+    expect(canLinkDiscord({ ...seated, isBotSeat: true })).toBe(false);
+    expect(canLinkDiscord({ ...seated, role: "admin" })).toBe(false);
+    expect(canLinkDiscord({ ...seated, role: "spectator" })).toBe(false);
+    expect(canLinkDiscord({ ...seated, role: undefined })).toBe(false);
+  });
+
+  it("is withheld at a practice table, which ends when its page is left (#8941)", () => {
+    expect(canLinkDiscord({ ...seated, practice: true })).toBe(false);
   });
 
   it("names a relink for a seat that already has an account", () => {

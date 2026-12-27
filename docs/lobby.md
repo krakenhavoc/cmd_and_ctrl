@@ -7399,7 +7399,9 @@ item 4: it attaches an account to a seat, so the person sees which
 account it is), and the callback comes back to the same seat. Works
 in any game state. A guest who signs in mid-game becomes that seat's
 user, and a seat already linked to one Discord account can be moved
-to another.
+to another. The client does not offer it at a practice table (#8941):
+leaving that page ends the game and its session, so there is no seat
+to come back to.
 
 Needs a `player` session (401 without a session, 403 for any other
 role). Optional `?game=<uuid>`: when present it must be the session's
