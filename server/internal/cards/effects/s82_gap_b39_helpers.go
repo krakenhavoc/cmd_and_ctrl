@@ -16,9 +16,7 @@ import (
 // the copied ones, and flying added to its abilities.
 func GapB39ThopterCopyException(thopter string) func(tok *game.Card) {
 	return func(tok *game.Card) {
-		tok.Power, tok.Toughness = 0, 2
-		tok.VariableToughness = false
-		tok.PrintedPTKnown = true
+		tok.SetCopyExceptionPT(0, 2)
 		super, types, subs := game.ParseTypeLine(tok.TypeLine)
 		have := map[string]bool{}
 		for _, t := range types {

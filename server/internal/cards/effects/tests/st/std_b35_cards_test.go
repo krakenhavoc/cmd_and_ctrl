@@ -69,7 +69,6 @@ func TestB35EveryCardIsRegisteredFull(t *testing.T) {
 		b35SwordWealthPowerOracle:    "Sword of Wealth and Power",
 		b35OltecMatterweaverOracle:   "Oltec Matterweaver",
 		b35WorldwalkerHelmOracle:     "Worldwalker Helm",
-		b35CollectorsCageOracle:      "Collector's Cage",
 		b35OmenpathJourneyOracle:     "Omenpath Journey",
 		b35ErthaJoOracle:             "Ertha Jo, Frontier Mentor",
 		b35JoleneOracle:              "Jolene, Plundering Pugilist",

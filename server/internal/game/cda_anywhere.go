@@ -36,7 +36,7 @@ func (g *Game) PowerAnywhereForEffect(c Card) int {
 func (g *Game) cdaAnywhereLocked(c Card) Characteristic {
 	ch := effectiveOf(&c)
 	if CatalogStaticAbilities != nil {
-		for _, s := range CatalogStaticAbilities(catalogAbilityKeyOf(&c)) {
+		for _, s := range c.withoutPTCDA(CatalogStaticAbilities(catalogAbilityKeyOf(&c))) {
 			if s.Layer != Layer7PT || s.SubLayer != SubLayer7A_CDA || s.Apply == nil {
 				continue
 			}

@@ -84,7 +84,6 @@ func S82OldB285HarnessOffer(name string) Effect {
 				Player:      item.Controller,
 				Zone:        game.ZoneGraveyard,
 				Duration:    g.UntilEndOfTurnDuration(),
-				Cost:        c.ManaCost,
 				AltCostKey:  game.AltCostKeyGrantedCost,
 				Timing:      game.TimingFlash,
 				CastOnly:    true,

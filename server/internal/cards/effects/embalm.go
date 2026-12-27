@@ -100,12 +100,7 @@ func EmbalmException(t *game.Card) {
 // eternalizeException is "except it's a 4/4 black Zombie in addition
 // to its other types and it has no mana cost" (CR 702.129a).
 func EternalizeException(t *game.Card) {
-	t.Power = 4
-	t.Toughness = 4
-	// A printed 4, not a `*` stand-in (#683): an eternalized
-	// Tarmogoyf is a 4/4 and its toughness is a real number.
-	t.VariableToughness = false
-	t.PrintedPTKnown = true
+	t.SetCopyExceptionPT(4, 4)
 	t.SetCopyExceptionColors("B")
 	t.ManaCost = ""
 	t.TypeLine = AddedSubtypeTypeLine(t.TypeLine, "Zombie")

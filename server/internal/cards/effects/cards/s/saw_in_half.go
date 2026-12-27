@@ -64,11 +64,7 @@ func init() {
 				Copy:       target,
 				N:          2,
 				Except: func(t *game.Card) {
-					t.Power = (power + 1) / 2
-					t.Toughness = (toughness + 1) / 2
-					// The exception sets a number, so the copy's
-					// toughness is no `*` stand-in (#683).
-					t.VariableToughness = false
+					t.SetCopyExceptionPT((power+1)/2, (toughness+1)/2)
 				},
 			}.Apply(ctx)
 		},

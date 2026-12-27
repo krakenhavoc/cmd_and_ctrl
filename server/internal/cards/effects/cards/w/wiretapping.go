@@ -23,14 +23,16 @@ import (
 // the hand after the card has really landed even when the draw pauses on a
 // prompt. The free play is grantHiddenPlay (ADR 0091).
 //
-// No simplification.
+// Simplification: a hidden spell may wait until later in the turn
+// (effects.HiddenPlayCaveat).
 const wiretappingLabel = "Wiretapping — draw a card, then if you have nine or more cards in hand, you may play the exiled card"
 
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "befc5986-f06c-40a4-98ee-ffcace4ceaa8",
 		Name:         "Wiretapping",
-		Completeness: effects.CompletenessFull,
+		Completeness: effects.CompletenessCaveats,
+		Caveats:      []string{effects.HiddenPlayCaveat},
 		Triggered: []game.TriggeredAbility{
 			effects.Hideaway("Wiretapping", 5),
 			{

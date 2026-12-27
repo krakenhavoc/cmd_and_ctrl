@@ -41,7 +41,7 @@ func init() {
 						Copy:       item.Trigger.Event.CardID,
 						N:          1,
 						Except: func(t *game.Card) {
-							t.Power, t.Toughness = 1, 1
+							t.SetCopyExceptionPT(1, 1)
 						},
 					}.Apply(effects.NewContext(g, item))
 				}),

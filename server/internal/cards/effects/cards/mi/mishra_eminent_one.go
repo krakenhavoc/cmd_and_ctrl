@@ -106,8 +106,5 @@ func mishrasWarformExceptionAs(t *game.Card, construct string) {
 	v.AddSubtype(construct)
 	t.TypeLine = v.TypeLine
 	t.Name = "Mishra's Warform"
-	t.Power = 4
-	t.Toughness = 4
-	t.VariableToughness = false
-	t.PrintedPTKnown = true
+	t.SetCopyExceptionPT(4, 4)
 }

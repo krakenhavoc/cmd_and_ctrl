@@ -135,6 +135,7 @@ func faceOfCard(c *Card) Face {
 		Power:             c.Power,
 		Toughness:         c.Toughness,
 		VariableToughness: c.VariableToughness,
+		PTCDADropped:      c.PTCDADropped,
 		StartingLoyalty:   c.StartingLoyalty,
 		StartingDefense:   c.StartingDefense,
 		Keywords:          append([]string(nil), c.Keywords...),

@@ -46,9 +46,7 @@ var offspringsRevengeCopy = effects.CardTail("then/offsprings-revenge-copy", fun
 	if !ok {
 		return nil
 	}
-	tmpl.Power, tmpl.Toughness = 1, 1
-	tmpl.VariableToughness = false
-	tmpl.PrintedPTKnown = true
+	tmpl.SetCopyExceptionPT(1, 1)
 	made, err := ctx.Game.CreateTokensForEffect(ctx.Controller(), effects.CopiedToken(tmpl), 1, game.TokenEntryOptions{})
 	if err != nil {
 		return err
