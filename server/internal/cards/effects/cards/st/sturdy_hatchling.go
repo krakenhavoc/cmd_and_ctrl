@@ -35,8 +35,10 @@ func init() {
 			Effect:  effects.ThisGainsKeywordUntilEndOfTurn("shroud", "Sturdy Hatchling — shroud until end of turn"),
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.EveB1RemoveCounterOnCast("Sturdy Hatchling", "G"),
-			effects.EveB1RemoveCounterOnCast("Sturdy Hatchling", "U"),
+			effects.WheneverYouCast(effects.OfColor("G"), "Sturdy Hatchling — green spell: remove a -1/-1 counter from this creature",
+				effects.Do(effects.RemoveFromThis{Kind: game.CounterMinusOne})),
+			effects.WheneverYouCast(effects.OfColor("U"), "Sturdy Hatchling — blue spell: remove a -1/-1 counter from this creature",
+				effects.Do(effects.RemoveFromThis{Kind: game.CounterMinusOne})),
 		},
 	})
 }

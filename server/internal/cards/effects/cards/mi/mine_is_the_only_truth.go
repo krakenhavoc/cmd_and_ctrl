@@ -29,9 +29,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventCast, func(game.Event, *game.Card, game.Characteristic, *game.Game) bool { return true },
 				"Mine Is the Only Truth — a player cast a spell; you draw a card",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.DrawCards{Player: item.Controller, N: 1}.Apply(effects.NewContext(g, item))
-				}),
+				effects.Do(effects.DrawCards{N: 1})),
 			{
 				Watches: []game.EventKind{game.EventBeginUpkeep},
 				Key:     "Mine Is the Only Truth — if you drew a card last turn, abandon this scheme",

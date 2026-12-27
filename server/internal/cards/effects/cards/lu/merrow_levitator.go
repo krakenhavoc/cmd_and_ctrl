@@ -12,7 +12,7 @@ import (
 //	 Whenever you cast a blue spell, you may untap this creature."
 //
 // Flying Carpet's grant as a tap ability, and the optional cast-trigger
-// untap (eveB1UntapOnCast).
+// untap, declared as a step (UntapThis).
 //
 // No simplification.
 func init() {
@@ -27,6 +27,9 @@ func init() {
 			Targets: effects.TargetCreature("target creature"),
 			Effect:  effects.EbTargetCreatureGainsUntilEOT("flying", "Merrow Levitator — flying until end of turn"),
 		}},
-		Triggered: []game.TriggeredAbility{effects.EveB1UntapOnCast("Merrow Levitator", "U")},
+		Triggered: []game.TriggeredAbility{
+			effects.Optional(effects.WheneverYouCast(effects.OfColor("U"), "Merrow Levitator — untap it", effects.Do(effects.UntapThis{})),
+				"Merrow Levitator — untap this creature?"),
+		},
 	})
 }

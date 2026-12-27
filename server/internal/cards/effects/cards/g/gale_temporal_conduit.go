@@ -13,7 +13,7 @@ import (
 //	 card."
 //
 // A cast trigger over instants and sorceries (Balmor's) with the loot's own
-// helper: the draw lands first so the drawn card can be discarded, and the
+// step: the draw lands first so the drawn card can be discarded, and the
 // discard is the controller's choice.
 //
 // No simplification.
@@ -24,7 +24,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverYouCast(effects.Or(effects.Instant(), effects.Sorcery()), "Gale, Temporal Conduit — draw a card, then discard a card",
-				func(g *game.Game, item *game.StackItem) error { return effects.B16DrawThenDiscard(g, item, 1) }),
+				effects.Do(effects.Loot{Draw: 1})),
 		},
 	})
 }
