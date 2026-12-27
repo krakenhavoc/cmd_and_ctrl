@@ -772,6 +772,16 @@ type AttackConfig struct {
 	// in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:TapCostKeepsSavers`.
 	TapCostKeepsSavers bool
+	// SaverEvasionNeedsKill lets SaverHoldsIdleTap count a saver's
+	// protection grant as evasion only where the attack it joins can kill:
+	// every attacker at its player connecting reaches that player's life
+	// (or the pick's commander damage reaches the limit), or those at a
+	// planeswalker reach its loyalty (saver_evasion_kill.go, #8610). Mother
+	// of Runes was tapped on the bot's turn for 1 point of evasion at a
+	// seat on 40, and could save nothing for the turn cycle. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:SaverEvasionNeedsKill`.
+	SaverEvasionNeedsKill bool
 	// AttackReadsMenace prices an attacker with menace as unblocked where
 	// fewer than two of the defender's untapped creatures could block it
 	// (attack_menace.go, #7630). A 3/3 with menace stayed home from a seat
@@ -1270,6 +1280,8 @@ func attackDefaults(c *AttackConfig) {
 	c.SaverHoldsIdleTap = true
 	// #8518: a crew or tap cost doesn't spend a saver's tap.
 	c.TapCostKeepsSavers = true
+	// #8610: and her evasion grant only for a kill.
+	c.SaverEvasionNeedsKill = true
 	// #8478 (crack_lifelink.go).
 	c.KeepCountsLifelink = true
 	// #7630: one creature cannot block a menace attacker.
@@ -1390,6 +1402,7 @@ func attackBaseline(c *AttackConfig) {
 	c.AttackKeepsSavers = false
 	c.SaverHoldsIdleTap = false
 	c.TapCostKeepsSavers = false
+	c.SaverEvasionNeedsKill = false
 	c.KeepCountsLifelink = false
 	c.AttackReadsMenace = false
 	c.AttackKeepsHomeJobs = false

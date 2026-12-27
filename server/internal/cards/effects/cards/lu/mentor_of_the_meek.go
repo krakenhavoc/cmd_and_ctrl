@@ -30,14 +30,11 @@ func init() {
 			effects.WithEntryCreature(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, true)
 				return ok && c.IsCreature() && c.CurrentPower() <= 2
-			}, "Mentor of the Meek — pay {1} to draw a card", func(g *game.Game, item *game.StackItem) error {
-				return effects.MayPay{
-					Chooser:  item.Controller,
-					Cost:     "{1}",
-					Question: "Mentor of the Meek — pay {1} to draw a card?",
-					Then:     effects.MayPayDrawACard,
-				}.Apply(effects.NewContext(g, item))
-			}), true),
+			}, "Mentor of the Meek — pay {1} to draw a card", effects.Do(effects.MayPay{
+				Cost:     "{1}",
+				Question: "Mentor of the Meek — pay {1} to draw a card?",
+				Then:     effects.MayPayDrawACard,
+			})), true),
 		},
 	})
 }

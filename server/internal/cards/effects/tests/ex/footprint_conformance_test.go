@@ -134,6 +134,10 @@ type conformanceCase struct {
 	// emits no event (ThisGetsUntilEOT, #7817): the probe proves it did
 	// something by the source's power instead, and it must emit nothing.
 	pumps bool
+	// pumpsOther is pumps for a step that pumps every other attacker: the
+	// creature board puts there, named "Conformance Attacker", grows, is
+	// declared written, and the step emits nothing.
+	pumpsOther bool
 	// silent is a step that registers a layer-7c record on its source and
 	// emits no event (DoubleThisPower, #7836). The probe proves it did
 	// something by the source's power instead, and holds it to declaring
@@ -143,6 +147,16 @@ type conformanceCase struct {
 	// (WhenYouDoIfSourceCounters below its threshold, #8576): it must
 	// emit nothing and declare its source read.
 	inert bool
+	// graveyardTarget puts a creature card of the controller's with this
+	// mana cost in their graveyard as the item's one card target, and
+	// experience gives them that many experience counters
+	// (ReturnChosenCardByExperience, #8581).
+	graveyardTarget string
+	experience      int
+	// promises is a step that grants its controller a next-spell promise
+	// and emits no event (GrantNextSpellPromise, #8581): the probe proves
+	// it did something by the new promise.
+	promises bool
 }
 
 // ifCase is an If case: its condition is made to hold by setup, and its
@@ -255,6 +269,41 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"DamageEachOpponent": {step: effects.DamageEachOpponent{N: 2}},
 	// #7817: Steppe Lynx's and Brazen Wolves' pump of their own source.
 	"ThisGetsUntilEOT": {step: effects.ThisGetsUntilEOT{Power: 2, Toughness: 2, Label: "probe pump"}, pumps: true},
+	// #8508: Demolisher Spawn's "other attacking creatures get +4/+4".
+	"OtherAttackersGetUntilEOT": {step: effects.OtherAttackersGetUntilEOT{Power: 4, Toughness: 4, Label: "probe pump"}, pumpsOther: true,
+		board: func(g *game.Game, _ *game.Player) {
+			id := effectstest.B21Push(g, g.Seats[1].ID, "Conformance Attacker", "Creature — Bear", "", 2, 2)
+			g.WithWriteLock(func() {
+				for i := range g.Battlefield.Cards {
+					if c := &g.Battlefield.Cards[i]; c.InstanceID == id {
+						c.AttackingTarget = g.Seats[0].ID
+					}
+				}
+			})
+		}},
+	// #8508: Pyrogoyf's "that creature deals damage equal to its power to
+	// any target", at a player, at a creature that dies and at one that
+	// lives.
+	"TheEnteredDamagesTarget:player": {step: effects.TheEnteredDamagesTarget{}, subject: true, targetPlayer: true},
+	"TheEnteredDamagesTarget:lethal": {step: effects.TheEnteredDamagesTarget{}, subject: true, target: true},
+	"TheEnteredDamagesTarget:survives": {step: effects.TheEnteredDamagesTarget{}, subject: true, target: true, board: func(g *game.Game, me *game.Player) {
+		for i := range g.Battlefield.Cards {
+			if c := &g.Battlefield.Cards[i]; c.Controller != me.ID {
+				c.Toughness = 9
+			}
+		}
+	}},
+	// #8508: "you may pay {1}. If you do, …", paid with a Plains: a card
+	// (Mentor of the Meek) and a copy of the source (Copy Catchers).
+	"MayPay:draw":           {step: effects.MayPay{Cost: "{1}", Question: "Pay {1}?", Then: effects.MayPayDrawACard}, board: conformancePlains},
+	"MayPay:copy":           {step: effects.MayPay{Cost: "{1}", Question: "Pay {1}?", Then: conformancePaidCopy}, board: conformancePlains},
+	"CreateTokenCopyOfThis": {step: effects.CreateTokenCopyOfThis{}},
+	"If:delirium": ifCase(effects.B24CondDelirium{}, effects.MillCards{N: 2},
+		func(_ *testing.T, _ *game.Game, me *game.Player, _ uuid.UUID) {
+			for _, tl := range []string{"Artifact", "Enchantment", "Creature — Bear", "Land"} {
+				effectstest.PushGraveyardPermanent(me, "Grave "+tl, tl, "{1}")
+			}
+		}),
 	"DamageEachOpponent:departed": {
 		step: effects.DamageEachOpponent{N: 2}, departed: true,
 	},
@@ -290,6 +339,11 @@ var footprintConformanceCases = map[string]conformanceCase{
 	// #8579: Frontier Warmonger's menace, on the attacker its event names
 	// (with attacked, grants checks the attacking source).
 	"TheAttackerGainsUntilEOT": {step: effects.TheAttackerGainsUntilEOT{Keywords: []string{"haste"}, Label: "probe haste"}, attacked: true, grants: true},
+	// #8581: Meren of Clan Nel Toth's end step, both ways, and
+	// Mycosynthwave's chaos.
+	"ReturnChosenCardByExperience:hand":        {step: effects.ReturnChosenCardByExperience{}, graveyardTarget: "{2}{G}"},
+	"ReturnChosenCardByExperience:battlefield": {step: effects.ReturnChosenCardByExperience{}, graveyardTarget: "{1}", experience: 1},
+	"GrantNextSpellPromise":                    {step: effects.GrantNextSpellPromise{From: "probe", Promise: game.NextSpellPromise{AffinityFor: "Artifact", Text: "probe"}}, promises: true},
 	// #8487: Marauding Raptor's damage to the creature that entered, the
 	// 2/3 surviving it, and the same damage made lethal.
 	"DamageTheEnteredPermanent":        {step: effects.DamageTheEnteredPermanent{N: 2}, subject: true},
@@ -685,6 +739,13 @@ func confZoneOf(fp string) string {
 // answerConformancePrompts answers every scry or surveil prompt the
 // step opened, sending every card away, so the move it makes is seen, and
 // a Food-or-Treasure pick with its first option.
+// conformancePaidCopy is Copy Catchers' paid branch under a test's own key.
+var conformancePaidCopy = effects.MayPayStep("test/footprint-conformance-paid-copy", effects.CreateTokenCopyOfThis{})
+
+func conformancePlains(g *game.Game, me *game.Player) {
+	effectstest.PushCatalogPermanent(g, me.ID, "Plains", "Basic Land — Plains", "", false)
+}
+
 func answerConformancePrompts(t *testing.T, g *game.Game) {
 	t.Helper()
 	for i := 0; i < 8 && len(g.PendingChoices) > 0; i++ {
@@ -704,6 +765,9 @@ func answerConformancePrompts(t *testing.T, g *game.Game) {
 		case game.PendingChoiceProliferate:
 			// Every permanent and player offered (#8464).
 			err = g.ResolveProliferate(c.ID, c.Chooser, append(append([]uuid.UUID(nil), c.ChooseCards...), c.ChoosePlayers...))
+		case game.PendingChoicePayUnless:
+			// A "may pay" (#8508): paid.
+			err = g.ResolvePayUnless(c.ID, c.Chooser, true)
 		case game.PendingChoiceEntryPayLife:
 			// A shockland's life, paid (#8572).
 			err = g.ResolveEntryPayLife(c.ID, c.Chooser, true)
@@ -750,6 +814,16 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 			item.Params.Amount = c.amount
 			if c.targetPlayer {
 				item.Targets = []game.TargetRef{{Kind: game.TargetPlayer, ID: opp.ID}}
+			}
+			if c.graveyardTarget != "" {
+				card := game.Card{InstanceID: uuid.New(), Name: "Conformance Graveyard Bear", TypeLine: "Creature — Bear",
+					ManaCost: c.graveyardTarget, Power: 2, Toughness: 2, Owner: me.ID, Controller: me.ID}
+				me.Graveyard.PushTop(card)
+				item.Targets = []game.TargetRef{{Kind: game.TargetCard, ID: card.InstanceID}}
+				if me.Counters == nil {
+					me.Counters = map[string]int{}
+				}
+				me.Counters[game.CounterExperience] = c.experience
 			}
 			if c.departed {
 				g.WithWriteLock(func() {
@@ -943,6 +1017,23 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 				if got := effectstest.EffectivePower(t, g, src); got <= pumpPower {
 					t.Errorf("the source's power went %d → %d: the probe did nothing, so it proves nothing", pumpPower, got)
 				}
+			case c.pumpsOther:
+				if len(emitted) > 0 {
+					t.Errorf("a pump emitted %v", emitted)
+				}
+				grew := 0
+				for _, card := range g.Battlefield.Cards {
+					if card.Effective().Power <= card.Power {
+						continue
+					}
+					grew++
+					if card.Name != "Conformance Attacker" || !decl.Writes[card.InstanceID] {
+						t.Errorf("%s grew, declared written %v", card.Name, decl.Writes[card.InstanceID])
+					}
+				}
+				if grew != 1 {
+					t.Errorf("%d creatures grew, want the one other attacker", grew)
+				}
 			case c.inert:
 				if len(emitted) > 0 {
 					t.Errorf("emitted %v: a step declared only where it does nothing did something", emitted)
@@ -1009,6 +1100,19 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 				}
 				if !decl.Writes[item.Targets[0].ID] {
 					t.Error("the step changes its target and does not declare it written")
+				}
+			case c.promises:
+				if len(emitted) > 0 {
+					t.Errorf("a next-spell promise emitted %v", emitted)
+				}
+				promised := false
+				for _, st := range me.Statics {
+					if st.NextSpell.Active && st.Label == "probe" {
+						promised = true
+					}
+				}
+				if !promised {
+					t.Error("no promise was granted: the probe did nothing, so it proves nothing")
 				}
 			case c.grants:
 				granted := subject

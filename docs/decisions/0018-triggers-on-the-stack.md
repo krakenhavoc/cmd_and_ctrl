@@ -8716,7 +8716,91 @@ asks; its other prompts wait on the other row (Carmen, Majestic Heliopterus, Red
 
 **Back-out.** Restoring the closures brings the prompts back.
 
-## Amendment 2026-12-27 (eighty-eighth) — a keyword grant beside steps that read no keyword (#8089, #8488) · Accepted · S83
+## Amendment 2026-12-27 (eighty-eighth) — Demolisher Spawn, Pyrogoyf and "you may pay", with footprints (#8508) · Accepted · S75
+
+The data113 audit (#8508) found five more rows written as closures, so each asked "The game can't yet compare X's
+trigger with the others" beside anything. Four now declare a footprint. Winter, Cynical Opportunist's end-step pick
+keeps asking (point 5). What the cards do is unchanged.
+
+1. **Demolisher Spawn's pump.** `FootprintPumpOtherAttackers` ("pump_other_attackers") pumps every attacking creature
+   but the source, whoever controls it, and reads the whole set of attackers. A token or card that could enter
+   attacking ties with it, and so does an item that changes one of the attackers. Its "if" is
+   `FootprintCondCardTypesInGraveyard` ("card_types_in_graveyard"), which `B24CondDelirium` now declares, so the other
+   delirium rows written with it gain the read too. While there are enough types, only an item that takes a card out
+   of that graveyard can break it (`graveyardMayShrinkLocked`), so Winter's mill beside it doesn't ask. While there
+   aren't, any move into a graveyard ties. A card in a library or hand that triggers as it is milled (Kozilek) could
+   empty the graveyard. The check looks at both zones together, so the prompt doesn't say which one holds it.
+2. **Pyrogoyf's damage.** `FootprintSubjectDamagesTarget` ("subject_damages_target") is the creature that entered
+   dealing its power to the one target. The subject is read with its power through the layers and its damage traits,
+   so anything that feeds a graveyard ties. The step is refused, and the batch asks, when the subject has left, when
+   it has lifelink, infect or wither, when the target is a planeswalker or battle, and when a replacement on the board
+   watches damage.
+3. **"You may pay {N}. If you do, …".** `FootprintMayPayMana` ("may_pay_mana") comes before the paid step's own
+   footprint. The item is optional and decided by its controller (#7821), so it asks beside anything that shows them
+   a hidden card. The payment writes every permanent with a mana ability they control, since any may be tapped, and
+   emits the events of tapping for and spending mana. Another item ties with it when it spends that player's mana, adds
+   mana, puts a permanent under them or untaps their lands (`mayPayConflictLocked`). So two such abilities always ask,
+   except two triggers of one ability of one object, which are the same two decisions in either order. A mana ability
+   that reads the board ties with any item that changes something. The step is refused when the cost could be paid with
+   life, when a mana ability costs more than tapping (a Treasure), when another player's permanent has a mana ability
+   anyone may activate, and when a triggered mana ability is on the board. Ward's rule (#8342) is unchanged.
+4. **The cards.** `MayPay` with no `Chooser` is the controller's and has a footprint when its branch was registered by
+   `MayPayStep(key, step)`. Mentor of the Meek and the fifteen other rows with the same closure and
+   `pay-unless/draw-a-card` use it. Copy Catchers' branch is `CreateTokenCopyOfThis`, which declares offspring's
+   `FootprintCreateTokenCopyOfSource` (#8488). Both on-disk keys are the ones they had.
+5. **Winter keeps asking.** The pick puts any permanent card from the graveyard onto the battlefield, chosen as the
+   ability resolves, so a footprint would have to describe whatever that card does. The audit's partners aren't
+   described either (Whisperwood Elemental's manifest, Bowie Base One's goad). And a manifest shows its controller a
+   hidden card, which can change the pick, so that prompt is right by #7821.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_{demolisher_spawn,pyrogoyf,may_pay}_8508_test.go`: the issue's batches give no
+  prompt, and the same batch asked in both orders ends in the same state. Each file holds the batches that must still
+  ask: two payments, a draw, a mill, watchers, a Treasure, Mana Flare, K'rrik, a damage doubler, a token entering.
+- `trigger_independence_winter_8508_test.go`: Winter beside a mill and beside a manifest still asks.
+- `effects/tests/ex/footprint_conformance_test.go`: a case for each new step.
+
+### What a replay showed
+
+18 all-heuristic games on the decks with these cards played to the same results before and after, and asked 81 times
+both times. The nine prompts that named Copy Catchers or Demolisher Spawn now give another reason. Three have two or
+more Copy Catchers, which should ask. The other six meet a rule this amendment leaves alone: "something in play watches
+cards changing zones" (four), a landfall row that declares no entry filter (Hedron Crab), and a record that names a
+Swamp the payment could tap. No batch in those games had Pyrogoyf or Mentor of the Meek in it.
+
+**Back-out.** Restoring the closures brings the prompts back.
+
+## Amendment 2026-12-26 (eighty-ninth) — a next-spell promise, and Meren's return by experience (#8581) · Accepted · S75
+
+The data117 audit (#8581) found two closures that `feat/trig85-1` left: Mycosynthwave's "the next spell you cast this
+turn has affinity for artifacts" (6 prompts, seed 11710704 r4–8) and Meren of Clan Nel Toth's end-step return (5
+prompts beside the monarch's draw, 11710604 r5–10). Each asked "The game can't yet compare X's trigger with the
+others".
+
+1. **`FootprintNextSpellPromise`.** `effects.GrantNextSpellPromise` to the item's controller declares it. The promise
+   is a player static read only as that player casts a spell (CR 601.2f), and no described step casts one, so the step
+   writes nothing, reads nothing and emits nothing. Two promises both apply to the next spell, whichever came first.
+2. **`FootprintReturnTargetByExperience`.** `effects.ReturnChosenCardByExperience`, Meren's body, declares it. The
+   check reads the controller's experience counters now and describes the chosen card's move where they send it: to
+   the battlefield as `FootprintReturnFromGraveyard` does, or to hand as `FootprintReturnToHandTargets`' graveyard
+   leg does. Where the card goes is read as the item resolves, so the step records the player's experience as read,
+   and another item that emits `EventPlayerCounterPlaced` (any player counter, since that step does not name one, or a
+   proliferate) conflicts with it as a condition.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_trig88_8581_test.go`: Mycosynthwave's chaos beside Brazen Dwarf's damage
+  gives no prompt, and Meren's return beside the monarch's draw gives none either, whether the card goes to hand (no
+  counters) or to the battlefield (three). On the base each asked with the audit's sentence.
+- `game/footprint_return_by_experience_test.go`: the return asks beside an experience counter and beside energy, and
+  not beside a draw, a life gain or a promise. A promise touches nothing.
+- `effects/tests/ex/footprint_conformance_test.go`: `ReturnChosenCardByExperience` both ways, and
+  `GrantNextSpellPromise`, with `graveyardTarget` and `promises` probes.
+
+**Back-out.** Dropping the two `Footprint` methods brings the prompts back.
+
+## Amendment 2026-12-27 (ninetieth) — a keyword grant beside steps that read no keyword (#8089, #8488) · Accepted · S83
 
 Two batches asked for an order that cannot show. Ten Wizards Mountain's chaos roll puts "a +1/+1 counter on up to one
 target creature" beside "creatures you control gain flying until end of turn", which had no footprint (#8089). Offspring's

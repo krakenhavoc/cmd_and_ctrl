@@ -46,6 +46,13 @@ type AnswerConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-leftoveranswers`.
 	LeftoverKeepsAnswers bool
+	// LeftoverReadsBareModes reads a chosen mode that declares no purpose
+	// of its own with the card's when LeftoverKeepsAnswers asks whether a
+	// pick is removal (leftover_answers.go, #8612), as
+	// KeepAnswersReadBareModes does for keepsAnswer. Off (BaselineConfig
+	// and `heuristic-without:LeftoverReadsBareModes`) Prismari Command's
+	// "Destroy target artifact." at a Mind Stone went on the leftover bar.
+	LeftoverReadsBareModes bool
 	// KeepAnswers keeps the only instant answers in hand for a real
 	// threat (keep_answers.go, #6626): an instant that removes an opposing
 	// permanent priced below KeepAnswerThreat, shared among the instant
@@ -1300,6 +1307,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.WeakPickKeepsCard = true
 	// #6696: leftover mana does not spend a removal card.
 	c.LeftoverKeepsAnswers = true
+	// #8612: and a bare modal bullet reads the card's "remove".
+	c.LeftoverReadsBareModes = true
 	c.KeepAnswers = true
 	c.KeepAnswerThreat = keepAnswerThreat
 	// #8227: and a sorcery answer too.
@@ -1537,6 +1546,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.UpToRemovalNeedsPick = false
 	c.WeakPickKeepsCard = false
 	c.LeftoverKeepsAnswers = false
+	c.LeftoverReadsBareModes = false
 	c.KeepAnswers = false
 	c.KeepSorceryAnswers = false
 	c.KeepOverloadAnswers = false
