@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "a30724f0-d174-408e-8baf-4bba3cbc45b5",
 		Name:         "Traumatic Visions",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Targets:      effects.TargetSpell("target spell"),
 		OnResolve:    effects.CounterTheTargetSpell,
 		Activated:    []effects.ActivatedAbility{effects.BasicLandcycling("{1}{U}")},

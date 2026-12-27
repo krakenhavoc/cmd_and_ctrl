@@ -43,8 +43,8 @@ func TestRoomStampsRematchOnEveryCapture(t *testing.T) {
 	if got := room.ViewFor("carol").Rematch; got == nil || got.You != protocol.RematchUndecided {
 		t.Errorf("carol's view = %+v, want undecided", got)
 	}
-	if got := room.ViewFor(protocol.SpectatorViewerID).Rematch; got != nil {
-		t.Errorf("a spectator sees the offer: %+v", got)
+	if got := room.ViewFor(protocol.SpectatorViewerID).Rematch; got == nil || got.You != protocol.RematchSpectator || got.Accepted != nil {
+		t.Errorf("a spectator's view = %+v, want spectator, with no seat's answer (#8963)", got)
 	}
 
 	room.SetRematch(nil)

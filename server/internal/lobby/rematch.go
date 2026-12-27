@@ -767,3 +767,32 @@ func (l *Lobby) closeAbsentRematch(entry *gameEntry, offer *rematchOffer, presen
 	}
 	return false, broadcast
 }
+
+// WatchRematch is the new table of oldID's rematch, for someone watching
+// oldID (#8963). It is open to them for as long as the offer is
+// remembered, whether or not it still asks anyone. A person either table
+// has blocked is refused, as at any table.
+func (l *Lobby) WatchRematch(oldID, userID uuid.UUID, discordID, name string) (GameMeta, error) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	old, ok := l.games[oldID]
+	if !ok {
+		return GameMeta{}, ErrGameNotFound
+	}
+	if old.rematch == nil || old.rematch.newID == uuid.Nil {
+		return GameMeta{}, ErrNoRematch
+	}
+	entry, ok := l.games[old.rematch.newID]
+	if !ok {
+		return GameMeta{}, ErrGameNotFound
+	}
+	if entry.meta.Archived() {
+		return GameMeta{}, ErrGameArchived
+	}
+	for _, e := range []*gameEntry{old, entry} {
+		if e.blockedLocked(userID, discordID, name) {
+			return GameMeta{}, ErrBlockedFromWatching
+		}
+	}
+	return copyMeta(entry.meta), nil
+}

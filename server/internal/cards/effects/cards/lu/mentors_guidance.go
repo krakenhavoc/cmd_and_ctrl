@@ -30,7 +30,7 @@ func init() {
 			if effects.CountYouControl(ctx, mentor) == 0 {
 				return nil
 			}
-			return effects.CopySpell{StackID: item.SourceCardID}.Apply(ctx)
+			return effects.CopySpell{StackID: item.SourceCardID, FromLastKnown: true}.Apply(ctx)
 		})
 	effects.Register(effects.Spec{
 		OracleID:     "ba961e01-315a-4195-a6d5-694a97a70b5a",

@@ -339,6 +339,7 @@
     src={defenderName}
     width={560}
     sheetKey={`attack:${defenderSeatID}`}
+    holdsPlays={false}
     count={cap !== null
       ? `${liveSelected.length} / ${cap} allowed`
       : `${liveSelected.length} / ${eligible.length} attacking`}

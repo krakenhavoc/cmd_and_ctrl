@@ -27,7 +27,7 @@ func init() {
 	copyOnCast := effects.WhenYouCastThisSpell("Ancestral Communion — copy this spell; you may choose a new target for the copy",
 		func(g *game.Game, item *game.StackItem) error {
 			ctx := effects.NewContext(g, item)
-			return effects.CopySpell{StackID: item.SourceCardID, ChooseNewTargets: true}.Apply(ctx)
+			return effects.CopySpell{StackID: item.SourceCardID, ChooseNewTargets: true, FromLastKnown: true}.Apply(ctx)
 		})
 	copyOnCast.AppliesTo = func(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
 		return effects.Self(ev, source, ch, g) && effects.B18ControlsYourCommander(g, ev.Actor)

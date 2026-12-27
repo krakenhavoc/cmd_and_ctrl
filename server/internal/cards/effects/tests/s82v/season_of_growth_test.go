@@ -75,3 +75,24 @@ func TestSeasonOfGrowthDoesNotDrawForAnOpponentsCreature(t *testing.T) {
 		t.Errorf("a spell targeting an opponent's creature should not draw: %d, want %d", me.Hand.Size(), hand)
 	}
 }
+
+// "A creature you control" is a permanent (CR 109.2): a creature card in your
+// graveyard is not one, so Raise Dead draws nothing.
+func TestSeasonOfGrowthDoesNotDrawForACreatureCardInYourGraveyard(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	effectstest.PushBattlefieldCardWithTimestamp(g, game.Card{
+		InstanceID: uuid.New(), Name: "Season of Growth", TypeLine: "Enchantment",
+		OracleID: seasonOfGrowthOracle, Owner: me.ID, Controller: me.ID,
+	})
+	dead := effectstest.Batch01GraveyardCard(me, "Dead Bear", "Creature — Bear")
+	hand := me.Hand.Size()
+
+	effectstest.CastCatalogSpell(t, g, "Raise Dead", "Sorcery", "raise-dead-test",
+		[]game.TargetRef{{Kind: game.TargetCard, ID: dead}})
+	effectstest.PassPriorityAroundTable(t, g)
+
+	if me.Hand.Size() != hand {
+		t.Errorf("hand after a spell targeting a creature card in your graveyard: %d, want %d", me.Hand.Size(), hand)
+	}
+}

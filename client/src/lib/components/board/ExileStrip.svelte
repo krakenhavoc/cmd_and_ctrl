@@ -57,6 +57,7 @@
   import { settings } from "../../settings";
   import { fetchAutoTapPreview, type AutoTapPreview } from "../../api";
   import { cardImageURL } from "../../cardImage";
+  import { PLAYS_HELD_REASON, playsHeld } from "../../dock";
   import {
     CAST_ZONE_MARGIN_PX,
     IDLE,
@@ -146,9 +147,10 @@
   // card(s)` (labels.ts commandZone).
   const viewerSeat = $derived(view.seats.find((s) => s.id === viewerID));
   // A commander's abilities that work from the command zone, wired to
-  // Board's announce chain, or undefined when it has none.
+  // Board's announce chain, or undefined when it has none, and while a cost
+  // sheet is open (#8886).
   function activateFor(e: CastStripEntry): ((abilityIndex: number) => void) | undefined {
-    if (e.zone !== "command" || !onActivateAbility) return undefined;
+    if ($playsHeld || e.zone !== "command" || !onActivateAbility) return undefined;
     if ((e.card.zone_abilities ?? []).length === 0) return undefined;
     return (abilityIndex: number) => onActivateAbility(e.card, abilityIndex);
   }
@@ -221,6 +223,8 @@
   // #2202: castStripLegality, which asks a commander the command zone
   // panel's own gate.
   function legalityFor(e: CastStripEntry): Legality {
+    // #8886: nothing here is cast while a cost sheet is open, as in the hand.
+    if ($playsHeld) return { legal: false, reason: PLAYS_HELD_REASON };
     return castStripLegality(e, view, viewerID);
   }
 
@@ -581,7 +585,7 @@
           card={e.card}
           showManaCost={badge === null}
           {pips}
-          ready={legal.castableFrom(e.card.instance_id, e.zone) || hasPips(pips)}
+          ready={!$playsHeld && (legal.castableFrom(e.card.instance_id, e.zone) || hasPips(pips))}
           readyZone={e.zone}
           {legal}
           onClick={leg.legal && onCastCard
@@ -590,7 +594,11 @@
               ? () => openAbilityPopover(e.card.instance_id, surface)
               : undefined}
           onCastAnyway={castAnywayHere(e) ? () => castAnyway(e) : undefined}
-          castAnywayBlocked={castAnywayHere(e) ? castStripCastAnywayBlocked(e, view, viewerID) : ""}
+          castAnywayBlocked={castAnywayHere(e)
+            ? $playsHeld
+              ? PLAYS_HELD_REASON
+              : castStripCastAnywayBlocked(e, view, viewerID)
+            : ""}
           onActivateAbility={activateFor(e)}
           {sorcerySpeedBlocked}
           {legalGate}

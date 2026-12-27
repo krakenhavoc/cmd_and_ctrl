@@ -451,6 +451,45 @@ function possessive(name: string): string {
 
 // ---------------------------------------------------------------- //
 
+/**
+ * A card that is always face up and public: a face-up plane, a vanguard,
+ * a Rank card. The server stamps no `known_by_you` on one, and an absent
+ * stamp reads as "not known", which drew the card back.
+ */
+function publicCard(c: CardView): CardView {
+  return c.known_by_you ? c : { ...c, known_by_you: true };
+}
+
+/** The cards of a seat's command zone the view holds outside a battlefield, hand or pile. */
+function commandZoneCards(s: PlayerView): CardView[] {
+  return [
+    ...(s.command?.cards ?? []),
+    ...(s.conspiracies ?? []),
+    ...(s.vanguard ? [publicCard(s.vanguard.card)] : []),
+    ...(s.rank ? [publicCard(s.rank)] : []),
+  ];
+}
+
+const NIL_ID = "00000000-0000-0000-0000-000000000000";
+
+/**
+ * True for an ability the game itself makes, which has no source card:
+ * the monarch's, the initiative's, rad counters', the planeswalking
+ * ability (CR 901.8). The server sends the nil id for it.
+ */
+function isGameAbility(item: Pick<StackItemView, "kind" | "source_card_id">): boolean {
+  return item.kind !== "spell" && (!item.source_card_id || item.source_card_id === NIL_ID);
+}
+
+/**
+ * CR 901.8's planeswalking ability, by the label the server gives it
+ * (queuePlaneswalkingAbilityLocked): "planeswalking ability — Bot 2
+ * planeswalks".
+ */
+function isPlaneswalkingAbility(item: StackItemView): boolean {
+  return isGameAbility(item) && labelSource(item.label) === "planeswalking ability";
+}
+
 export function buildStackLane(input: StackLaneInput): StackLaneModel {
   const {
     stack,
@@ -474,22 +513,23 @@ export function buildStackLane(input: StackLaneInput): StackLaneModel {
   // Every card an item might need to name or draw: stack (spells),
   // battlefield (ability sources, most targets), exile and graveyards
   // (dies-trigger sources, exiled / graveyard targets), and the command
-  // zones (a commander's ability that works from there). The zone is
+  // zone (a commander's ability that works from there: eminence, Derevi,
+  // commander ninjutsu; a conspiracy; and #8970 a vanguard or Rank card,
+  // CR 902.7). The zone is
   // kept so a target can say where it lives.
   const anyCard = new Map<string, { card: CardView; zone: "stack" | "battlefield" | "other" }>();
   for (const c of stack.cards) anyCard.set(c.instance_id, { card: c, zone: "stack" });
-  for (const c of input.planes ?? []) anyCard.set(c.instance_id, { card: c, zone: "other" });
+  const planes = (input.planes ?? []).map(publicCard);
+  for (const c of planes) anyCard.set(c.instance_id, { card: c, zone: "other" });
+  for (const s of seats) {
+    for (const c of commandZoneCards(s)) anyCard.set(c.instance_id, { card: c, zone: "other" });
+  }
   for (const c of battlefield?.cards ?? []) {
     anyCard.set(c.instance_id, { card: c, zone: "battlefield" });
   }
   for (const c of exile?.cards ?? []) anyCard.set(c.instance_id, { card: c, zone: "other" });
   for (const s of seats) {
     for (const c of s.graveyard?.cards ?? []) {
-      anyCard.set(c.instance_id, { card: c, zone: "other" });
-    }
-    // An ability can come from the command zone: eminence, Derevi,
-    // commander ninjutsu.
-    for (const c of s.command?.cards ?? []) {
       anyCard.set(c.instance_id, { card: c, zone: "other" });
     }
   }
@@ -508,6 +548,9 @@ export function buildStackLane(input: StackLaneInput): StackLaneModel {
 
   function artCardFor(item: StackItemView): CardView | undefined {
     if (item.kind === "spell") return stackCards.get(item.id);
+    // #8976: the planeswalking ability has no source (CR 901.8). The
+    // plane being left is what it is about, so it wears that.
+    if (isPlaneswalkingAbility(item)) return planes[0];
     return anyCard.get(item.source_card_id)?.card;
   }
 

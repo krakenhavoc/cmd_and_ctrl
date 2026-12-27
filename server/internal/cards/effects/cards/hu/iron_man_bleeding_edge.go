@@ -54,7 +54,8 @@ func ironManBleedingEdgeCopy(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
 	effects.B28NoteDoneThisTurn(g, item.SourceCardID, ironManBleedingEdgeDone)
 	return effects.CopySpell{
-		StackID: ctx.Trigger().Event.CardID,
-		Except:  func(v *game.PrintedValues) { v.RemoveSupertype("Legendary") },
+		StackID:       ctx.Trigger().Event.CardID,
+		FromLastKnown: true,
+		Except:        func(v *game.PrintedValues) { v.RemoveSupertype("Legendary") },
 	}.Apply(ctx)
 }

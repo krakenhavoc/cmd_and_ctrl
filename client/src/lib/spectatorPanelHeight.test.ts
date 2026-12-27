@@ -169,8 +169,22 @@ describe("the .panel --card-h-max ceiling", () => {
     expect(block).not.toContain("--card-scale-opponent");
   });
 
+  it("fits a short panel's back row above the seat's name (#9135)", () => {
+    const at = panelSvelte.indexOf(".panel.opponent.spectator:not(.flipped) {");
+    expect(at).toBeGreaterThan(0);
+    const block = panelSvelte.slice(at, panelSvelte.indexOf("\n    }", at));
+    // Two seats at 1280x720: 302px of panel, and 154px of it is not cards.
+    const m = /min\(52cqh - 33px, \(100cqh - (\d+)px\) \/ 1\.5\)/.exec(block);
+    const small = /--card-h-sm: max\((\d+)px, calc\(var\(--card-h\) \* 0\.5\)\)/.exec(block);
+    expect(m && small, "the card-size rules moved").toBeTruthy();
+    const panel = 302;
+    const card = Math.min(0.52 * panel - 33, (panel - Number(m![1])) / 1.5);
+    const land = Math.max(Number(small![1]), card / 2);
+    expect(card + land + 154).toBeLessThanOrEqual(panel + 0.5);
+  });
+
   it("leaves the opponent formula's floor and slope untouched", () => {
-    // Only the ceiling moves for a spectator. #2336 changed the
+    // Only the ceiling moves for a spectator, on a panel with the room. #2336 changed the
     // opponent formula itself (90px floor, "52cqh - 33px": the creature
     // card is what the panel has left once the back row and the hand
     // are placed); a spectator's panel still uses it as it is.

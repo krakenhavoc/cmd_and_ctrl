@@ -23,7 +23,7 @@ import (
 // No simplification.
 func init() {
 	feast := effects.WheneverYouGainLife("Heroic Feast — put a +1/+1 counter on each of up to that many target creatures you control",
-		heroicFeastCounters)
+		effects.Do(effects.CounterOnEachChosenTarget{Kind: game.CounterPlusOne, N: 1}))
 	feast.TargetsFrom = func(tc game.TriggerContext, _ *game.Card, _ *game.Game) *game.TargetSpec {
 		n := tc.Event.Amount
 		return effects.TargetCreature("up to "+strconv.Itoa(n)+" target creatures you control", effects.YouControl()).WithCount(0, n)
@@ -37,18 +37,4 @@ func init() {
 			feast,
 		},
 	})
-}
-
-// heroicFeastCounters puts a +1/+1 counter on each target still legal.
-func heroicFeastCounters(g *game.Game, item *game.StackItem) error {
-	ctx := effects.NewContext(g, item)
-	for _, t := range item.Targets {
-		if t.Kind != game.TargetCard || !ctx.IsTargetLegal(t) {
-			continue
-		}
-		if err := (effects.AddCounter{Target: t.ID, Kind: game.CounterPlusOne, N: 1}).Apply(ctx); err != nil {
-			return err
-		}
-	}
-	return nil
 }

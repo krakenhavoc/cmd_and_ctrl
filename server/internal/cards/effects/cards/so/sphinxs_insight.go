@@ -25,7 +25,7 @@ func init() {
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error { return effects.DrawCards{N: 2}.Apply(ctx) }),
 			effects.Instruction(func(ctx *effects.Context) error {
-				if !effects.B14InYourMainPhase(ctx.Game, ctx.Controller()) {
+				if !effects.CastInYourMainPhase(ctx) {
 					return nil
 				}
 				return effects.GainLife{Amount: 2}.Apply(ctx)

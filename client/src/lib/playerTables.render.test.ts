@@ -273,9 +273,12 @@ describe("the lobby's create flow for a signed-in player", () => {
     flushSync();
     expect(container.querySelector("form.new-table")).not.toBeNull();
     // Planechase on every deployment (ADR 0216 owner answer 3, amended)
+    // Vanguard and Rank cards (ADR 0232)
     // and Casual (#8042), and no last-setup box.
     expect(optionTexts(container)).toEqual([
       expect.stringMatching(/Planechase/),
+      expect.stringMatching(/Vanguard/),
+      expect.stringMatching(/Rank cards/),
       expect.stringMatching(/Casual: any card/),
     ]);
 

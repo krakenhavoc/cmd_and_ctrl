@@ -59,5 +59,5 @@ var (
 			}
 		}
 		return nil
-	})
+	}).PinsCards(game.ZoneBattlefield)
 )

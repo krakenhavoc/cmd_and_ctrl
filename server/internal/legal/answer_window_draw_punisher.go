@@ -85,14 +85,24 @@ func drawPunisherHealth(c *game.Card) int {
 	return 0
 }
 
+// pickedUnder is the clauses a move's targets were picked under: the
+// arguments of game.AnnouncedClauses.
+type pickedUnder struct {
+	spec     *game.TargetSpec
+	modeSpec *game.ModeSpec
+	modes    []int
+}
+
 // drawPunisherVerdict is the match: true for a move with no verdict that
 // targets one of w.drawPunishers, else v. A target clause whose declared
 // purpose only deals a fixed amount of damage (damageOnlyClause) matches
 // only when that damage would remove the punisher (#7752): Lightning
 // Strike's 3 doesn't kill Sheoldred, the Apocalypse, whose row fires on
 // the draw all the same. A damage clause the reading can't size (X, per
-// tapped, the cast's mana value) still matches.
-func (w *answerWindow) drawPunisherVerdict(targets []game.TargetRef, slots *game.TargetPurposes, v *bool) *bool {
+// tapped, the cast's mana value) still matches. A target picked under a
+// clause of the announcement `an` declared Beneficial never matches:
+// Kiora's Follower untapping it leaves it where it is.
+func (w *answerWindow) drawPunisherVerdict(targets []game.TargetRef, slots *game.TargetPurposes, an pickedUnder, v *bool) *bool {
 	if v != nil || len(w.drawPunishers) == 0 {
 		return v
 	}
@@ -105,6 +115,9 @@ func (w *answerWindow) drawPunisherVerdict(targets []game.TargetRef, slots *game
 			continue
 		}
 		if dmg := fixedDamageOnly(slots, r.Slot); dmg > 0 && health > 0 && dmg < health {
+			continue
+		}
+		if game.AnnouncedTargetBeneficial(an.spec, an.modeSpec, an.modes, r) {
 			continue
 		}
 		yes := true

@@ -1257,6 +1257,38 @@ describe("mode_pick is a sheet", () => {
   });
 });
 
+// #8889
+describe("what a pick's text claims about its card", () => {
+  it("does not call a discard free", () => {
+    mount(
+      snap({
+        kind: "choose_cards",
+        reason: "Prismari Command — discard two cards",
+        choose_min: 2,
+        choose_max: 2,
+        options: ["a", "b", "c"].map((id) => card(id, id)),
+      }),
+    );
+    const text = dockDialog()!.textContent!.replace(/\s+/g, " ");
+    expect(text).toContain("Pick 2 of these.");
+    expect(text).not.toContain("costs nothing");
+    expect(text).not.toContain("the card's business");
+  });
+
+  it("names a spell that asks while it is on the stack", () => {
+    const view = snap({
+      kind: "pay_amount",
+      source: "wave",
+      pay_amount: { min: 0, max: 3, unit: "damage", resource: "none" },
+    });
+    view.stack = { ...view.stack, count: 1, cards: [card("wave", "Wave of Reckoning")] };
+    mount(view);
+    const text = dockDialog()!.textContent!;
+    expect(text).toContain("Wave of Reckoning");
+    expect(text).not.toContain("Triggered ability");
+  });
+});
+
 describe("the type and name pickers are sheets", () => {
   it("creature type: the filter takes focus, a click answers, no bar", () => {
     const { sent } = mount(
@@ -1267,6 +1299,18 @@ describe("the type and name pickers are sheets", () => {
     expect(barPrimary()).toBeNull();
     click(inSheet("button.type-pick").find((b) => nameOf(b) === "Goblin")!);
     expect(sent[0].params).toEqual({ choice_id: "choice-1", creature_type: "Goblin" });
+  });
+
+  // #8889: Kindred Dominance is a sorcery. Neither its type pick nor a
+  // name pick may say that something enters or stays on the battlefield.
+  it("say nothing of entering or staying, which a sorcery doesn't", () => {
+    for (const kind of ["choose_creature_type", "choose_card_name"] as const) {
+      mount(snap({ kind, type_options: ["Elf"], name_options: ["Sol Ring"] }));
+      expect(dockDialog()!.textContent).not.toMatch(/enters|battlefield/i);
+      cleanup();
+      resetDock();
+      resetModals();
+    }
   });
 
   it("card name: Name “…” waits for text, then Enter sends it", () => {

@@ -288,7 +288,8 @@ func (g *Game) libraryOrderCardLiveLocked(how libraryOrderHow, id uuid.UUID) boo
 // are the cards going on top of their owners' libraries and `bottom`
 // the ones going under them, BOTH listed top-first.
 //
-// Every card the prompt named must appear in exactly one list, and a
+// Every card the prompt named and that is still there must appear in
+// exactly one list (partitionChoiceCards), and a
 // lane the placement does not open must be empty — a card put in the
 // wrong lane is refused rather than moved, because "the rest on the
 // bottom" put on top is a different (and much better) card.
@@ -317,16 +318,16 @@ func (g *Game) ResolvePutInLibrary(choiceID, chooserID uuid.UUID, bottom, topOrd
 	if choice.Chooser != chooserID {
 		return ErrNotTheChooser
 	}
-	if err := checkPutInLibraryAnswer(choice.LibraryPlacement, choice.LibraryTopCount, choice.ScryCards, bottom, topOrder); err != nil {
+	live := g.LiveLookedAtCardsLocked(choice)
+	under, top, err := checkPutInLibraryAnswer(choice.LibraryPlacement, choice.LibraryTopCount, choice.ScryCards, live, bottom, topOrder)
+	if err != nil {
 		return err
 	}
 	g.dequeueChoiceLocked(idx)
 	if k := choice.libraryOrderKeyed; k != nil {
-		// #4301: the keyed form, rebuilt from its data. Copies, so a
-		// replay of the same continuation after an undo never sees this
-		// call's slices.
-		top := append([]uuid.UUID(nil), topOrder...)
-		under := append([]uuid.UUID(nil), bottom...)
+		// #4301: the keyed form, rebuilt from its data. Both lanes are
+		// this call's own copies (partitionChoiceCards), so a replay of
+		// the same continuation after an undo never sees the caller's.
 		if err := g.placeInLibraryInOrderLocked(choice.Chooser, k.how, top, under, k.then); err != nil {
 			g.EmitEvent(Event{
 				Kind:     EventEffectError,
@@ -343,43 +344,68 @@ func (g *Game) ResolvePutInLibrary(choiceID, chooserID uuid.UUID, bottom, topOrd
 // checkPutInLibraryAnswer validates an answer's shape: the lanes the
 // placement opens, the top lane's exact count when the prompt has one
 // (#1298 — Cream of the Crop's "put ONE of those cards on top"), and
-// every card exactly once.
-func checkPutInLibraryAnswer(p LibraryPlacement, topCount int, cards, bottom, topOrder []uuid.UUID) error {
+// every card of `live` exactly once. Returns the two lanes without the
+// cards that have left (partitionChoiceCards).
+func checkPutInLibraryAnswer(p LibraryPlacement, topCount int, cards, live, bottom, topOrder []uuid.UUID) (under, top []uuid.UUID, err error) {
 	if len(topOrder) > 0 && !p.allowsTop() {
-		return ErrInvalidParam
+		return nil, nil, ErrInvalidParam
 	}
 	if len(bottom) > 0 && !p.allowsBottom() {
-		return ErrInvalidParam
+		return nil, nil, ErrInvalidParam
 	}
-	if topCount > 0 && len(topOrder) != topCount {
-		return ErrInvalidParam
+	under, top, err = partitionChoiceCards(cards, live, bottom, topOrder)
+	if err != nil {
+		return nil, nil, err
 	}
-	_, err := partitionChoiceCards(cards, bottom, topOrder)
-	return err
+	if topCount > 0 && len(top) != min(topCount, len(live)) {
+		return nil, nil, ErrInvalidParam
+	}
+	return under, top, nil
 }
 
 // partitionChoiceCards checks that `away` and `topOrder` together name
-// every card of `cards` exactly once, and returns `cards` as a lookup.
-// The shape rule every member of the scry family shares; the
-// library-membership re-check is partitionLookedAtCards' own.
-func partitionChoiceCards(cards, away, topOrder []uuid.UUID) (map[uuid.UUID]bool, error) {
-	want := make(map[uuid.UUID]bool, len(cards))
+// every card of `live` exactly once and nothing that is not in `cards`,
+// the prompt's own list. The shape rule every member of the scry family
+// shares.
+//
+// `live` is the cards of the prompt still where it found them
+// (LiveLookedAtCardsLocked). A card that has left since it was looked at
+// may be named or not, and is dropped from the lanes returned (#8910): it
+// is not there to place, and refusing the answer for it would leave a
+// prompt nobody can answer. A card the prompt never listed is refused.
+func partitionChoiceCards(cards, live, away, topOrder []uuid.UUID) (awayLive, topLive []uuid.UUID, err error) {
+	// Whether each card of the prompt is still there.
+	there := make(map[uuid.UUID]bool, len(cards))
 	for _, id := range cards {
-		want[id] = true
+		there[id] = false
 	}
-	seen := make(map[uuid.UUID]bool, len(want))
-	for _, list := range [][]uuid.UUID{away, topOrder} {
-		for _, id := range list {
-			if !want[id] || seen[id] {
-				return nil, ErrInvalidParam
+	for _, id := range live {
+		there[id] = true
+	}
+	seen := make(map[uuid.UUID]bool, len(cards))
+	lane := func(ids []uuid.UUID) ([]uuid.UUID, bool) {
+		out := make([]uuid.UUID, 0, len(ids))
+		for _, id := range ids {
+			still, offered := there[id]
+			if !offered || seen[id] {
+				return nil, false
 			}
 			seen[id] = true
+			if still {
+				out = append(out, id)
+			}
 		}
+		return out, true
 	}
-	if len(seen) != len(want) {
-		return nil, ErrInvalidParam
+	awayLive, ok := lane(away)
+	if !ok {
+		return nil, nil, ErrInvalidParam
 	}
-	return want, nil
+	topLive, ok = lane(topOrder)
+	if !ok || len(awayLive)+len(topLive) != len(live) {
+		return nil, nil, ErrInvalidParam
+	}
+	return awayLive, topLive, nil
 }
 
 // libraryOrderLeg is one card of a placement: where it goes, and how

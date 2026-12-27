@@ -69,7 +69,7 @@ func sarumanMill(g *game.Game, item *game.StackItem) error {
 	}
 	ctx := effects.NewContext(g, item)
 	tail := ctx.ItemTail(sarumanMilled)
-	tail.N = effects.SpellManaValueForEffect(g, item.Trigger.Event.CardID)
+	tail.N = effects.TriggeringSpellManaValue(g, item)
 	return effects.MillEachPlayerInTurn(ctx, ctx.Opponents(), effects.ConstantMill(2), tail)
 }
 

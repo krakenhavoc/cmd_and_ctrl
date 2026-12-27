@@ -221,7 +221,7 @@ describe("a table that would not have this tab", () => {
 
 describe("offlineSendMessage", () => {
   it("names the thing that did not happen", () => {
-    expect(offlineSendMessage('action "pass_priority"')).toContain('action "pass_priority"');
+    expect(offlineSendMessage("last action")).toContain("your last action was not sent");
   });
 
   it("says the send failed, not that it is pending", () => {

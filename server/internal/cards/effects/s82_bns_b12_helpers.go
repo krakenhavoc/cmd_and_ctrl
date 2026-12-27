@@ -47,7 +47,7 @@ func S82BnsB12HeraldCast(g *game.Game, item *game.StackItem) error {
 	if err := (CounterOnThis{Kind: game.CounterPlusOne, N: 2}).Apply(ctx); err != nil {
 		return err
 	}
-	if SpellManaValueForEffect(g, item.Trigger.Event.CardID) < 5 {
+	if TriggeringSpellManaValue(g, item) < 5 {
 		return nil
 	}
 	self, ok := g.LookupCardForEffect(item.SourceCardID)

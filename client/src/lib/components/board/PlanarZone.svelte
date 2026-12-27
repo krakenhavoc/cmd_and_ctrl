@@ -10,8 +10,13 @@
   // gesture away in the hover zoom, read from Scryfall, never written by
   // C2.
   //
-  // Where it sits is Board's call (DESIGN.md §5): never over the dock,
-  // the stack pile, the hover zoom or an avatar. This file only draws.
+  // At rest it is a tab with the plane's name (#8799): the card itself
+  // covered the creatures beside it. The tab opens on hover, tap, click or
+  // Enter, and closes as DungeonChip's card does, or once one of the
+  // plane's abilities is chosen. A bolt on the tab says one is usable now.
+  //
+  // Where the tab sits is Board's call (DESIGN.md §5): on the line between
+  // the opponents' boards and yours, where no permanent is drawn.
   //
   // A planeswalk (a new card in face_up) slides the old plane out and
   // the new one in. With any reduced-motion signal the swap is instant;
@@ -75,99 +80,223 @@
   );
   const hairline = $derived(controller ? seatColor(controller.seat) : "var(--border-strong)");
   const motion = $derived($settings.animations.enabled && !$settings.accessibility.reduceMotion);
+  const tabName = $derived(
+    faceUp.length > 0 ? faceUp.map((c) => c.name).join(", ") : "no plane yet",
+  );
+  // An ability the viewer could use now, which the closed tab must not hide.
+  const usable = $derived(
+    faceUp.some(
+      (c) =>
+        (onActivateAbility &&
+          (c.zone_abilities ?? []).some((row) => emblemAbilityBlocked(row, hasPriority) === "")) ||
+        (onActivateManaAbility &&
+          (c.zone_mana_abilities ?? []).some((row) => manaRowBlocked(row) === "")),
+    ),
+  );
+
+  let zone = $state<HTMLElement | null>(null);
+  let tab = $state<HTMLButtonElement | null>(null);
+  let hovered = $state(false);
+  let pinned = $state(false);
+  const open = $derived(hovered || pinned);
+
+  function close(): void {
+    hovered = false;
+    pinned = false;
+  }
+  function onPointerEnter(e: PointerEvent): void {
+    if (e.pointerType === "mouse" || e.pointerType === "pen") hovered = true;
+  }
+  // A click pins what the pointer had opened; the next one closes it.
+  function onTabClick(e: MouseEvent): void {
+    e.stopPropagation();
+    if (pinned) close();
+    else pinned = true;
+  }
+  function onKeydown(e: KeyboardEvent): void {
+    if (e.key !== "Escape" || !open) return;
+    e.stopPropagation();
+    close();
+    tab?.focus();
+  }
+  function onWindowPointerDown(e: PointerEvent): void {
+    if (open && zone && !zone.contains(e.target as Node)) close();
+  }
+
   const deckWord = $derived(pc?.deck_count === 1 ? "plane" : "planes");
 </script>
 
+<svelte:window onpointerdown={onWindowPointerDown} />
+
 {#if pc}
+  <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
   <section
+    bind:this={zone}
     class="planar-zone"
     class:motion
     role="group"
     aria-label={L.planarZone}
     style:--planar-line={hairline}
     data-testid="planar-zone"
+    onpointerenter={onPointerEnter}
+    onpointerleave={() => (hovered = false)}
+    onkeydown={onKeydown}
   >
-    {#each faceUp as card (card.instance_id)}
-      <div class="plane" title={card.name}>
-        <div class="landscape">
-          <div class="turn">
-            <Card {card} />
-          </div>
-        </div>
-        <span class="plane-name">{card.name}</span>
-        {#if onActivateAbility}
-          {#each card.zone_abilities ?? [] as row (row.index)}
-            {@const why = emblemAbilityBlocked(row, hasPriority)}
-            <button
-              type="button"
-              class="plane-ability"
-              disabled={why !== ""}
-              aria-label={L.planeAbility(card.name, emblemAbilityCost(row))}
-              title={why === "" ? (row.label ?? "") : `${row.label ?? ""} (${why})`}
-              onclick={(e) => {
-                e.stopPropagation();
-                onActivateAbility(card, row.index);
-              }}
-            >
-              <Icon name="bolt" size={11} />{emblemAbilityCost(row)}
-            </button>
-          {/each}
-        {/if}
-        {#if onActivateManaAbility}
-          {#each card.zone_mana_abilities ?? [] as row (row.index)}
-            {@const why = manaRowBlocked(row)}
-            <button
-              type="button"
-              class="plane-ability"
-              disabled={why !== ""}
-              aria-label={L.planeAbility(card.name, manaRowCost(row))}
-              title={why === "" ? (row.label ?? "") : `${row.label ?? ""} (${why})`}
-              onclick={(e) => {
-                e.stopPropagation();
-                onActivateManaAbility(card, row.index);
-              }}
-            >
-              <Icon name="bolt" size={11} />{manaRowCost(row)}
-            </button>
-          {/each}
-        {/if}
-      </div>
-    {:else}
-      <!-- CR 901.5: the first plane turns up once every hand is kept. -->
-      <div class="plane waiting">
-        <div class="landscape empty" aria-hidden="true"></div>
-        <span class="plane-name muted">The first plane turns up after the mulligans</span>
-      </div>
-    {/each}
-    <span class="tag deck" role="status" aria-label={L.planarDeck(pc.deck_count)}
-      >{pc.deck_count} {deckWord}</span
+    <button
+      type="button"
+      class="tab"
+      class:usable
+      bind:this={tab}
+      aria-label={L.planarTab(tabName)}
+      aria-expanded={open}
+      onclick={onTabClick}
     >
-    {#if controller}
-      <span class="controller">
-        <span class="dot" style:background={hairline} aria-hidden="true"></span>
-        {controller.name}
-      </span>
+      <span class="dot" aria-hidden="true"></span>
+      <!-- Each name stands in for its card while the tab is closed, so an
+           arrow from a plane's ability still starts at the plane. -->
+      <span class="tab-name"
+        >{#each faceUp as card, i (card.instance_id)}{i > 0 ? ", " : ""}<span
+            data-instance-id={card.instance_id}>{card.name}</span
+          >{:else}{tabName}{/each}</span
+      >
+      {#if usable}<Icon name="bolt" size={11} />{/if}
+    </button>
+    {#if open}
+      <div class="panel">
+        {#each faceUp as card (card.instance_id)}
+          <div class="plane" title={card.name}>
+            <div class="landscape">
+              <div class="turn">
+                <Card {card} />
+              </div>
+            </div>
+            <span class="plane-name">{card.name}</span>
+            {#if onActivateAbility}
+              {#each card.zone_abilities ?? [] as row (row.index)}
+                {@const why = emblemAbilityBlocked(row, hasPriority)}
+                <button
+                  type="button"
+                  class="plane-ability"
+                  disabled={why !== ""}
+                  aria-label={L.planeAbility(card.name, emblemAbilityCost(row))}
+                  title={why === "" ? (row.label ?? "") : `${row.label ?? ""} (${why})`}
+                  onclick={(e) => {
+                    e.stopPropagation();
+                    close();
+                    onActivateAbility(card, row.index);
+                  }}
+                >
+                  <Icon name="bolt" size={11} />{emblemAbilityCost(row)}
+                </button>
+              {/each}
+            {/if}
+            {#if onActivateManaAbility}
+              {#each card.zone_mana_abilities ?? [] as row (row.index)}
+                {@const why = manaRowBlocked(row)}
+                <button
+                  type="button"
+                  class="plane-ability"
+                  disabled={why !== ""}
+                  aria-label={L.planeAbility(card.name, manaRowCost(row))}
+                  title={why === "" ? (row.label ?? "") : `${row.label ?? ""} (${why})`}
+                  onclick={(e) => {
+                    e.stopPropagation();
+                    close();
+                    onActivateManaAbility(card, row.index);
+                  }}
+                >
+                  <Icon name="bolt" size={11} />{manaRowCost(row)}
+                </button>
+              {/each}
+            {/if}
+          </div>
+        {:else}
+          <!-- CR 901.5: the first plane turns up once every hand is kept. -->
+          <div class="plane waiting">
+            <div class="landscape empty" aria-hidden="true"></div>
+            <span class="plane-name muted">The first plane turns up after the mulligans</span>
+          </div>
+        {/each}
+        <span class="tag deck" role="status" aria-label={L.planarDeck(pc.deck_count)}
+          >{pc.deck_count} {deckWord}</span
+        >
+        {#if controller}
+          <span class="controller">
+            <span class="dot" style:background={hairline} aria-hidden="true"></span>
+            {controller.name}
+          </span>
+        {/if}
+      </div>
     {/if}
   </section>
 {/if}
 
 <style>
-  /* A command-zone card on its side: --planar-h tall, 88:63 wide. */
   .planar-zone {
-    --planar-h: 76px;
+    position: relative;
+    pointer-events: auto;
+  }
+  /* 24px: the least a finger may be given (WCAG 2.5.8) and the most the
+     line between the boards has room for. */
+  .tab {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    max-width: 132px;
+    height: 24px;
+    padding: 0 8px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--fg);
+    font: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .tab > :global(svg) {
+    flex: none;
+    color: var(--accent-strong);
+  }
+  .tab .dot {
+    background: var(--planar-line);
+  }
+  .tab-name {
+    overflow: hidden;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tab:hover,
+  .tab[aria-expanded="true"],
+  .tab.usable {
+    border-color: var(--accent-line);
+  }
+  .tab:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  /* A card on its side: --planar-h tall, 88:63 wide. It touches the tab,
+     so the pointer crosses no gap on its way in. */
+  .panel {
+    --planar-h: 120px;
     --planar-w: calc(var(--planar-h) * 88 / 63);
+    position: absolute;
+    left: 0;
+    top: 100%;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: 4px;
     width: var(--planar-w);
+    box-sizing: content-box;
     padding: 6px;
     border: 1px solid var(--border);
     border-top: 2px solid var(--planar-line);
     border-radius: var(--radius);
-    background: color-mix(in srgb, var(--surface) 92%, transparent);
-    box-shadow: var(--shadow-sm);
-    pointer-events: auto;
+    background: var(--surface);
+    box-shadow: var(--shadow);
   }
   .plane {
     display: flex;

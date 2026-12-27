@@ -1448,7 +1448,7 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 												e.answerWindow().handSizeActivationVerdict(source, zone, ab.Cost,
 													e.answerWindow().ninjutsuVerdict(ab.Ninjutsu,
 														e.answerWindow().outsideDamageVerdict(ab.Purpose, source, len(sacs) > 0,
-															e.answerWindow().combatTargetVerdict(targets, ab.Purpose.Targets, ab.Purpose.Answers.Has(game.AnswerRemove),
+															e.answerWindow().combatTargetVerdict(targets, ab.Purpose.Targets, pickedUnder{ab.Targets, ab.Modes, ann.modes}, ab.Purpose.Answers.Has(game.AnswerRemove),
 																e.answerWindow().targetedEvasionVerdict(ab.Purpose, targets, ab.Cost.SacrificeSelf || len(sacs) > 0,
 																	e.answerWindow().redirectVerdict(g, targets, ab.Purpose.Targets,
 																		e.answerWindow().playerTapVerdict(ab, targets, selfSacrificed(source, zone, ab.Cost.SacrificeSelf),
@@ -1457,7 +1457,7 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 																				// #7925: a payment that gives up none of
 																				// the targeted permanents answers no
 																				// target-only sac_outlet.
-																				sacs, rets, perms, selfPayment(source, ab.Cost.SacrificeSelf && zone == game.ZoneBattlefield)))))))))))))))),
+																				sacs, rets, perms, selfPayment(source, ab.Cost.SacrificeSelf && zone == game.ZoneBattlefield))))))))))))))))),
 									Params: mustJSON(activateParams{
 										SourceCardID:      source.InstanceID.String(),
 										AbilityIndex:      wireIndex,

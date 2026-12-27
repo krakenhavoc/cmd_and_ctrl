@@ -41,7 +41,7 @@ func (p *Policy) sweepStopsKillValue(st *state, card *protocol.CardView, sweeps 
 	if life <= 0 || life > st.w.DangerLife {
 		return 0, ""
 	}
-	if (x > 0 && card != nil && paysXLife(card)) || st.sweepDrainLoss(sweeps, x, p.cfg.DrainOthersOnly) > 0 {
+	if (x > 0 && card != nil && paysXLife(card)) || st.sweepDrainLoss(sweeps, x, spares, p.cfg.DrainOthersOnly) > 0 {
 		return 0, ""
 	}
 	saved := st.freelySaved(p.cfg, sweeps)

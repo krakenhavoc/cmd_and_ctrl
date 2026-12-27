@@ -57,6 +57,7 @@
   import Tombstone from "./Tombstone.svelte";
   import CompanionSlot from "./CompanionSlot.svelte";
   import ConspiracySlot from "./ConspiracySlot.svelte";
+  import VanguardSlot from "./VanguardSlot.svelte";
   import { seatColor } from "../../colors";
   import { L } from "../../labels";
 
@@ -449,6 +450,7 @@
       <!-- ADR 0172: the seat's revealed companion, public, view only. -->
       <CompanionSlot {seat} compact />
       <ConspiracySlot {seat} compact />
+      <VanguardSlot {seat} compact />
       {@render expandControl()}
     </div>
 
