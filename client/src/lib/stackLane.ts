@@ -451,6 +451,25 @@ function possessive(name: string): string {
 
 // ---------------------------------------------------------------- //
 
+/**
+ * A card that is always face up and public: a face-up plane, a vanguard,
+ * a Rank card. The server stamps no `known_by_you` on one, and an absent
+ * stamp reads as "not known", which drew the card back.
+ */
+function publicCard(c: CardView): CardView {
+  return c.known_by_you ? c : { ...c, known_by_you: true };
+}
+
+/** The cards of a seat's command zone the view holds outside a battlefield, hand or pile. */
+function commandZoneCards(s: PlayerView): CardView[] {
+  return [
+    ...(s.command?.cards ?? []),
+    ...(s.conspiracies ?? []),
+    ...(s.vanguard ? [publicCard(s.vanguard.card)] : []),
+    ...(s.rank ? [publicCard(s.rank)] : []),
+  ];
+}
+
 export function buildStackLane(input: StackLaneInput): StackLaneModel {
   const {
     stack,
@@ -473,11 +492,17 @@ export function buildStackLane(input: StackLaneInput): StackLaneModel {
 
   // Every card an item might need to name or draw: stack (spells),
   // battlefield (ability sources, most targets), exile and graveyards
-  // (dies-trigger sources, exiled / graveyard targets). The zone is
+  // (dies-trigger sources, exiled / graveyard targets), and the command
+  // zone (eminence, a conspiracy, and #8970 a vanguard or Rank card, whose
+  // abilities work from there, CR 902.7). The zone is
   // kept so a target can say where it lives.
   const anyCard = new Map<string, { card: CardView; zone: "stack" | "battlefield" | "other" }>();
   for (const c of stack.cards) anyCard.set(c.instance_id, { card: c, zone: "stack" });
-  for (const c of input.planes ?? []) anyCard.set(c.instance_id, { card: c, zone: "other" });
+  for (const c of (input.planes ?? []).map(publicCard))
+    anyCard.set(c.instance_id, { card: c, zone: "other" });
+  for (const s of seats) {
+    for (const c of commandZoneCards(s)) anyCard.set(c.instance_id, { card: c, zone: "other" });
+  }
   for (const c of battlefield?.cards ?? []) {
     anyCard.set(c.instance_id, { card: c, zone: "battlefield" });
   }

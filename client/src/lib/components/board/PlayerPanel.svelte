@@ -71,7 +71,7 @@
     type BattlefieldClickPlan,
     type LoneAbilityRow,
   } from "../../contextMenu.logic";
-  import { canActivateSorcerySpeedAbility } from "../../timing";
+  import { canActivateSorcerySpeedAbility, hasPriority as viewerHoldsPriority } from "../../timing";
   import { manaAbilityNeedsPrompt } from "../../manaAbilityCost";
   import { untrack } from "svelte";
   import {
@@ -96,6 +96,7 @@
   import CommandStrip from "./CommandStrip.svelte";
   import CompanionSlot from "./CompanionSlot.svelte";
   import ConspiracySlot from "./ConspiracySlot.svelte";
+  import VanguardSlot from "./VanguardSlot.svelte";
   import IgnoreEffects from "./IgnoreEffects.svelte";
   import PayToCancel from "./PayToCancel.svelte";
   import Ransoms from "./Ransoms.svelte";
@@ -353,6 +354,7 @@
   // viewer's own panel that is the seat's. On an opponent's panel the
   // only rows the popover lists are any-player rows, and the player
   // who activates one pays its cost (CR 602.1a): the viewer.
+  const viewerHasPriority = $derived(viewerHoldsPriority(view, viewerID));
   const payerLife = $derived(isSelf ? seat.life : view.seats.find((s) => s.id === viewerID)?.life);
 
   // ADR 0105 sub-PR 5: the combat rings. Unlike the pips these reach
@@ -579,6 +581,9 @@
   // Both are read off the laid-out boxes (seatNotch.ts decides), and are
   // zero and null where the identity is not seated (a phone's rail).
   let seatNotch = $state(0);
+  // ADR 0232: how wide your vanguard and Rank card are drawn, which a wide
+  // board's bottom row keeps clear beside the dock.
+  let vanguardW = $state(0);
   let ownHandNotch = $state<HandNotch | null>(null);
   function sameSplit(a: BackRowSplit | null, b: BackRowSplit | null): boolean {
     return (
@@ -616,6 +621,10 @@
       const life = id.querySelector(".life-row")?.getBoundingClientRect();
       const kw = id.querySelector(".seat-keywords")?.getBoundingClientRect();
       const lowest = Math.max(ir.bottom, life?.bottom ?? 0, kw?.bottom ?? 0);
+      // Another seat's vanguard and Rank card stand in the same band.
+      const vg = node.classList.contains("docked")
+        ? undefined
+        : node.querySelector(":scope > .rail > .vanguard-room")?.getBoundingClientRect();
       const br = bottom.getBoundingClientRect();
       // Every seat keeps the band its avatar reaches into clear, yours
       // included (call 3): the back row is laid out as it always was, so
@@ -640,7 +649,10 @@
       const v = split
         ? 0
         : seatOverhang({
-            identity: { top: ir.top - p.top, bottom: lowest - p.top },
+            identity: {
+              top: Math.min(ir.top, vg?.top ?? ir.top) - p.top,
+              bottom: Math.max(lowest, vg?.bottom ?? lowest) - p.top,
+            },
             handRow: { top: br.top - p.top, bottom: br.bottom - p.top },
             rowGap: parseFloat(getComputedStyle(node).rowGap) || 0,
             handOnTop: flip,
@@ -687,6 +699,7 @@
     ro.observe(node);
     for (const sel of [
       ":scope > .rail > .identity",
+      ":scope > .rail > .vanguard-room",
       ":scope > .grid-bottom",
       ":scope > .grid-bottom > .hand-zone",
       ":scope > .grid-middle",
@@ -1085,6 +1098,7 @@
   style:--seat-color={seatColor(seat.seat)}
   style:--creature-min={creatureDemand?.used ? `${creatureDemand.used}px` : undefined}
   style:--seat-notch={seatNotch ? `${seatNotch}px` : undefined}
+  style:--vanguard-w={vanguardW ? `${vanguardW}px` : undefined}
   class:back-split={backSplit !== null}
   style:--seat-split-left={backSplit ? `${backSplit.left}px` : undefined}
   style:--seat-split-notch={backSplit ? `${backSplit.notch}px` : undefined}
@@ -1229,6 +1243,7 @@
       <CommandStrip {seat} row />
       <CompanionSlot {seat} />
       <ConspiracySlot {seat} />
+      <VanguardSlot {seat} {onActivateAbility} hasPriority={viewerHasPriority} />
     {/if}
   </div>
   {#snippet backZone(z: BackZone)}
@@ -1366,6 +1381,9 @@
       <!-- S82 GAP12: your library cards with an ability that works from the
            library (_____, Stroopwafel Cafe's top-card Food). Renders nothing
            without one. -->
+      {#if expanded}
+        <VanguardSlot {seat} {onActivateAbility} hasPriority={viewerHasPriority} />
+      {/if}
       <LibraryAbilitySlot {seat} {onActivateAbility} {hasPriority} />
       <!-- #1986 (CR 116.2d): "ignore this effect until end of turn" for
            the price of a permanent of your choice (Damping Engine).
@@ -1426,6 +1444,14 @@
       {@render identity(false)}
     {/if}
     <div class="rail-gap"></div>
+    {#if !expanded && (seat.vanguard || seat.rank)}
+      <!-- ADR 0232: the seat's vanguard and Rank card, with the abilities
+           the viewer may activate from the command zone. In the rail on a
+           phone; placed over the panel otherwise (.vanguard-room). -->
+      <div class="vanguard-room" bind:offsetWidth={vanguardW}>
+        <VanguardSlot {seat} mini={!isSelf} {onActivateAbility} hasPriority={viewerHasPriority} />
+      </div>
+    {/if}
     <PileBar
       {seat}
       {exile}
@@ -2496,6 +2522,103 @@
   }
   .flipped .rail :global(.pile .label) {
     display: none;
+  }
+
+  /* ADR 0232: a seat's vanguard and Rank card. They stand by its commander
+     and never over a permanent: another seat's are in the band its avatar
+     keeps clear (--seat-notch counts them, seatRoom above), as its hand's
+     row has no width to give them on a tablet, and yours are in the bottom
+     row. On a phone they are in the rail. */
+  .vanguard-room {
+    --vanguard-h: 40px;
+  }
+  @media (min-width: 600px) {
+    .vanguard-room {
+      position: absolute;
+      z-index: 5;
+    }
+    /* Another seat's: small, under what shows of its commander. */
+    .panel.opponent .vanguard-room {
+      --vanguard-h: clamp(30px, min(8cqh, 12cqw), 56px);
+      max-width: var(--seat-side);
+    }
+    .panel.opponent.flipped .vanguard-room {
+      /* The commander's --strip-h, half of which hangs into the panel. */
+      --strip-room: calc(var(--seat-side) - 28px);
+      left: 8px;
+      top: calc(min(max(168px, var(--card-h)), var(--strip-room) * 7 / 5) / 2 + 4px);
+    }
+    /* "Facing me" draws the whole commander, so it is drawn at half the
+       size and ends in the same place. */
+    .panel.opponent.flipped.faces-viewer:has(.vanguard-room) :global(.command-strip) {
+      --strip-h: calc(min(max(168px, var(--card-h)), var(--strip-room) * 7 / 5) / 2);
+    }
+    /* An upright seat's are over its piles, across from its commander,
+       where the promise tokens are. */
+    .panel.opponent:not(.flipped) .vanguard-room {
+      left: 8px;
+      bottom: calc(8px + var(--thumb-h) + 34px);
+    }
+    /* Yours, on a board as narrow as this: the bottom row is as tall as
+       the dock, and the room left of your avatar over the piles is free. */
+    .panel.self .vanguard-room {
+      --vanguard-h: 56px;
+      left: 8px;
+      /* Over the piles (a tile is its thumbnail and 24px). */
+      bottom: calc(8px + var(--thumb-h) + 24px + 6px);
+      width: max-content;
+      /* Up to your avatar (its own left, above), the rank under the
+         vanguard where the two do not fit side by side. */
+      max-width: calc(
+        clamp(
+            56px,
+            calc((100cqw - var(--dock-w, 0px)) / 2),
+            calc(100cqw - var(--dock-w, 0px) - 130px)
+          ) -
+          var(--avatar-size-base) * var(--card-scale, 1) / 2 - 12px
+      );
+    }
+    /* Narrower, your avatar is above the dock: they have the room left of
+       the dock to themselves. */
+    @container (max-width: 489px) {
+      .panel.self .vanguard-room {
+        max-width: calc(100cqw - var(--dock-w, 0px) - 16px);
+      }
+    }
+    /* And under this the dock leaves none: they stand above it too,
+       beside your avatar. */
+    @container (max-width: 440px) {
+      .panel.self .vanguard-room {
+        bottom: calc(8px + var(--dock-h, 170px) + 8px);
+        max-width: calc(50cqw - var(--avatar-size-base) * var(--card-scale, 1) / 2 - 12px);
+      }
+    }
+    @container (max-width: 319px) {
+      .panel.opponent.flipped .vanguard-room {
+        --strip-room: calc(var(--seat-side) - 4px);
+      }
+    }
+    @container (max-width: 1099px) {
+      /* A short one, whose back row parts around your avatar: the left
+         part starts past them. */
+      .panel.self.docked.back-split:has(.vanguard-room) .grid-middle {
+        padding-left: calc(var(--vanguard-w, 0px) + 12px);
+      }
+    }
+    /* On a wide board the bottom row is only the hand's peek, and its right
+       end, between your commander and the dock, is kept clear for them. */
+    @container (min-width: 1100px) {
+      .panel.self.docked .vanguard-room {
+        --vanguard-h: calc(var(--card-h) * var(--hand-peek, 0.4) - 6px);
+        max-width: none;
+        left: auto;
+        right: calc(8px + var(--dock-w, 0px) + 8px);
+        bottom: 8px;
+      }
+      .panel.self.docked:has(.vanguard-room) .dock-spacer {
+        margin-left: calc(var(--vanguard-w, 0px) + 8px);
+      }
+    }
   }
 
   /* ADR 0120 as amended 2026-10-18 (#4122): the expanded overlay's copy

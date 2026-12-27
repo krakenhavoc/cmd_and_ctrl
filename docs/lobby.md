@@ -1266,6 +1266,11 @@ through the engine's settings exactly as `PATCH /games/{id}/settings` with
 starts. Every deployment offers it (ADR 0216 owner answer 3, amended
 2026-12-24).
 
+`vanguard` and `ranks` are optional and independent (#8970). `true` deals each
+player a random vanguard card, or a random Rank card, when the game starts
+([ADR 0232](decisions/0232-vanguard-as-a-table-option.md)). Each is applied and
+can be changed as `planechase` is.
+
 `two_headed_giant` is optional. `true` makes the table a Two-Headed Giant
 table (#8521, ADR 0248): two teams of two, the first two seats and the last
 two, which the host arranges with
@@ -1702,6 +1707,8 @@ sets it back to 1.
 | `allow_spawn` | bool | Whether the host and admin may spawn cards and tokens on a live table. |
 | `free_mulligans` | `-1`, or 0..7 | How many of each seat's mulligans are free (#3387; [ADR 0168](decisions/0168-the-london-mulligan.md)'s amendments). `0`, the default, is the rules: one free in a game of three or more (CR 103.5c), none at two players. `N` gives N at any table, never fewer than the rules. `-1` makes every mulligan free. Omitted from the response when 0. **Rejected once the game is active.** |
 | `planechase` | bool | Plays the game with a communal planar deck of every plane in the card database, one card per oracle ID, shuffled per game ([ADR 0216](decisions/0216-planechase-as-a-table-option.md)). Default off, and omitted from the response when off. **Rejected once the game is active** (422, "planechase cannot change once the game has started"). Offered on every deployment (ADR 0216 owner answer 3, amended 2026-12-24). A Planechase table refuses `POST /games/{id}/start` with 409 when the server has no card database or the deck breaks CR 901.15a. |
+| `vanguard` | bool | Deals each player a vanguard card at random, face up in their command zone, whose hand and life modifiers change their hand size and starting life ([ADR 0232](decisions/0232-vanguard-as-a-table-option.md)). Default off, and omitted from the response when off. **Rejected once the game is active.** |
+| `ranks` | bool | Deals each player a Rank card at random into their command zone (ADR 0232's Rank cards amendment). Default off, and omitted from the response when off. **Rejected once the game is active.** |
 | `casual` | bool | The **Casual: any card** option (seam S7-32, #6479). The deck check accepts cards Scryfall marks `not_legal` or `banned` in the table's format (Un, acorn, playtest, Alchemy and banned cards); the deck's shape (size, copies, commander, colour identity) is still the format's. Every deck route reads it, a bot seat's included; without it such a card is refused with `not_legal_in_format` and a message naming the option. Default off, and omitted from the response when off. **Rejected once the game is active** (422, "the casual option cannot change once the game has started"). Turning it **off** is rejected with 422 once a seat has a deck ("Casual cannot be turned off once a seat has a deck"); turning it on is always allowed. A saved setup carries it. |
 | `away_after` | 0..30 | Minutes a seat the table is waiting on must be offline before the table is offered a way on without it ([ADR 0177](decisions/0177-away-players-and-moving-the-table-on.md) §7). Default 3; `0` never offers. Changeable at any time, and a change applies to the clocks already running. Practice tables never offer. |
 
@@ -6050,7 +6057,7 @@ with the same answer, `This table can't take your reservation` (**403**).
 
 **Doors-open** (§1). The table is created as the host's (its creator, and
 its named host until they sit down), with the plan's name and create
-options: Planechase, Casual, the last setup's settings (not its bots: the
+options: Planechase, Vanguard, Rank cards, Casual, the last setup's settings (not its bots: the
 seats are held), the voice room, #lfg and results. Nobody is seated, the host
 included. Opening skips the open-table cap and the create rate limit but
 not the load cap: a full server is tried every minute until the grace
@@ -6216,6 +6223,7 @@ part by start.
   "name": "Friday pod", "starts_at": 1793998800000, "zone": "America/New_York",
   "players": 4, "length_minutes": 180,
   "voice_room": true, "lfg": true, "results": false, "planechase": false,
+  "vanguard": false, "ranks": false,
   "casual": false,
   "setup": "last", "fill_bots": true,
   "friends": ["<user uuid>"]

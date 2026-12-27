@@ -50,6 +50,22 @@ func TestCreatingATableWithPlanechaseTurnsTheOptionOn(t *testing.T) {
 	}
 }
 
+// #8970 (ADR 0232): the create request's vanguard and ranks turn on that
+// option alone.
+func TestCreatingATableWithVanguardAndRanks(t *testing.T) {
+	s := newTableStack(t)
+	alice, _ := s.signIn(t, "discord-8970", "Alice")
+	for _, want := range []struct{ vanguard, ranks bool }{{true, true}, {true, false}, {false, true}} {
+		code, out, _, raw := s.create(t, alice, createGameRequest{Name: "Avatars", Vanguard: want.vanguard, Ranks: want.ranks})
+		if code != http.StatusCreated {
+			t.Fatalf("create: %d %s", code, raw)
+		}
+		if ts := settingsOf(t, s.lobby, out.ID); ts.Vanguard != want.vanguard || ts.Ranks != want.ranks {
+			t.Errorf("asked for %+v, got vanguard %v ranks %v", want, ts.Vanguard, ts.Ranks)
+		}
+	}
+}
+
 func TestPlanechaseIsSetInTheLobbyAndLockedAtStart(t *testing.T) {
 	srv, l, a := newTestHTTPStack(t)
 	meta, _, aliceTok, _ := settingsTable(t, l, a)

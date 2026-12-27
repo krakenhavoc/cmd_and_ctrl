@@ -52,3 +52,10 @@ The Unknown Event's six Rank cards (Captain, First Officer, Navigator, Chief Eng
 
 First Officer is not built: "Second in Command — {2}: You may activate another player's rank ability this turn (even if they already have)" needs a player to activate an ability of a card in another player's command zone (the activation verb, the enumerator and the view all hold a command-zone source to its owner) and a ruling on whether that use spends the owner's "only once". It is left out until the owner decides, and so it is never dealt.
 
+
+## Amendment 2026-12-27 — the client slice (#8970)
+
+1. **Turning them on.** Vanguard and Rank cards are switches in the table settings panel, the new-table form and the schedule form, beside Planechase, and the settings line names them. `POST /games` and a scheduled table take `vanguard` and `ranks` as they take `planechase`: a missing or false field changes nothing.
+2. **On the board** (`VanguardSlot`). Each seat's vanguard, with its hand and life modifiers in words, and its Rank card, drawn landscape as it is printed. Hovering either opens the full card. They cover no permanent. Another seat's stand under its commander, in the band the avatar already keeps clear of the back row (ADR 0204), so its hand keeps its width. Yours stand between your commander and the dock, where your hand gives up the width, or on a narrow board over your piles. On a phone they are in the player rail, which scrolls.
+3. **Abilities.** One button per `zone_abilities` row, live while you hold priority. The server sends a row only to a player who may use it, so the client draws what it is sent, another player's rank under First Officer (S10-04) included.
+4. **On the stack.** An ability from a vanguard, a Rank card or a commander in the command zone wears that card.

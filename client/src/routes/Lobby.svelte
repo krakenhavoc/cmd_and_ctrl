@@ -337,6 +337,9 @@
   // ADR 0216 §1: a Planechase table, offered on every deployment (owner
   // answer 3, amended 2026-12-24).
   let wantPlanechase = $state(false);
+  // ADR 0232: the Vanguard and Rank cards options, offered as Planechase is.
+  let wantVanguard = $state(false);
+  let wantRanks = $state(false);
   // Seam S7-32 (#8042): "Casual: any card" from the start, the same
   // `casual` table setting the Settings panel changes.
   let wantCasual = $state(false);
@@ -754,6 +757,8 @@
         lfg: $community.lfg === true && !lfgCreateBlocked && wantLFG,
         results: $community.results === true && wantResults,
         planechase: wantPlanechase && newFormat === "commander",
+        vanguard: wantVanguard && newFormat === "commander",
+        ranks: wantRanks && newFormat === "commander",
         twoHeadedGiant: $twoHeadedGiantOffered && wantTwoHeadedGiant,
         emperor: $emperorOffered && wantEmperor && !wantTwoHeadedGiant,
         casual: wantCasual,
@@ -1831,6 +1836,20 @@
             <span>
               {L.planechaseSetting}
               <span class="setup-sum">a shared deck of planes and the planar die</span>
+            </span>
+          </label>
+          <label class="use-setup">
+            <input type="checkbox" bind:checked={wantVanguard} />
+            <span>
+              {L.vanguardSetting}
+              <span class="setup-sum">{L.vanguardSettingSummary}</span>
+            </span>
+          </label>
+          <label class="use-setup">
+            <input type="checkbox" bind:checked={wantRanks} />
+            <span>
+              {L.ranksSetting}
+              <span class="setup-sum">{L.ranksSettingSummary}</span>
             </span>
           </label>
         {/if}

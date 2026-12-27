@@ -424,7 +424,8 @@ export interface CreateGameResponse extends GameMeta {
 // `voiceRoom` asks for a Discord voice room (ADR 0159 §1), and `lfg`
 // posts it to the Discord's #lfg board (ADR 0161 §1), and `results` opts
 // it in to a results post when its game ends (ADR 0174 §1), and
-// `planechase` makes it a Planechase table (ADR 0216 §1), and `casual`
+// `planechase` makes it a Planechase table (ADR 0216 §1), and `vanguard`
+// and `ranks` deal each player a vanguard and a Rank card (ADR 0232), and `casual`
 // turns on "Casual: any card" (seam S7-32, #8042), and `format` picks the table's format
 // (ADR 0222 §1; Commander is the default and is not sent).
 export async function createGame(
@@ -435,6 +436,8 @@ export async function createGame(
     lfg?: boolean;
     results?: boolean;
     planechase?: boolean;
+    vanguard?: boolean;
+    ranks?: boolean;
     // #8521 (ADR 0248): a Two-Headed Giant table, where the server offers it.
     twoHeadedGiant?: boolean;
     // #8523 (ADR 0250): an Emperor table, where the server offers it.
@@ -452,6 +455,8 @@ export async function createGame(
     lfg?: boolean;
     results?: boolean;
     planechase?: boolean;
+    vanguard?: boolean;
+    ranks?: boolean;
     two_headed_giant?: boolean;
     emperor?: boolean;
     casual?: boolean;
@@ -463,6 +468,8 @@ export async function createGame(
   if (opts.lfg) body.lfg = true;
   if (opts.results) body.results = true;
   if (opts.planechase) body.planechase = true;
+  if (opts.vanguard) body.vanguard = true;
+  if (opts.ranks) body.ranks = true;
   if (opts.twoHeadedGiant) body.two_headed_giant = true;
   if (opts.emperor) body.emperor = true;
   if (opts.casual) body.casual = true;

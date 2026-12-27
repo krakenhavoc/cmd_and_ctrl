@@ -675,3 +675,37 @@ describe("a plane's ability", () => {
     expect(row.sourceName).toBe("Two Streams Facility");
   });
 });
+
+// #8970: a vanguard, a Rank card and a commander work from the command zone.
+describe("an ability from the command zone", () => {
+  it("draws and previews its card", () => {
+    // The server stamps no known_by_you on these two: they are public.
+    const vanguard = card("v1", "Morinfen Avatar", "a", { known_by_you: undefined });
+    const rank = card("r1", "Navigator (Rank)", "a", {
+      layout: "planar",
+      known_by_you: undefined,
+    });
+    const commander = card("c1", "Edgar Markov", "a");
+    const alice = {
+      ...seat("a", "Alice", 0),
+      vanguard: { card: vanguard, hand_modifier: 1, life_modifier: 13 },
+      rank,
+      command: { kind: "command", count: 1, cards: [commander] },
+    } as PlayerView;
+    const rows = buildStackLane(
+      input({
+        seats: [alice],
+        stackItems: [
+          trigger("t1", "a", "v1", "Morinfen Avatar — lose 1 life"),
+          trigger("t2", "a", "r1", "Navigator — draw"),
+          trigger("t3", "a", "c1", "Edgar Markov — a Vampire"),
+        ],
+      }),
+    ).stackItems;
+    expect(rows.map((r) => r.previewCard?.name)).toEqual([
+      "Edgar Markov",
+      "Navigator (Rank)",
+      "Morinfen Avatar",
+    ]);
+  });
+});

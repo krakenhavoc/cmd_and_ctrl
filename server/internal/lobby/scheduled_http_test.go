@@ -366,20 +366,20 @@ func (s *schedStack) claim(t *testing.T, plan string, who podPerson) (int, sessi
 // changes one without touching the other.
 func TestDoorsOpenApplyTheTableOptions(t *testing.T) {
 	s := newSchedStack(t, nil)
-	_, gid := s.doorsOpen(t, map[string]any{"casual": true, "planechase": true})
+	_, gid := s.doorsOpen(t, map[string]any{"casual": true, "planechase": true, "vanguard": true, "ranks": true})
 	g, err := s.lobby.LookupGame(gid)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if ts := g.TableSettingsSnapshot(); !ts.Casual || !ts.Planechase {
-		t.Errorf("settings at doors-open = %+v, want Casual and Planechase", ts)
+	if ts := g.TableSettingsSnapshot(); !ts.Casual || !ts.Planechase || !ts.Vanguard || !ts.Ranks {
+		t.Errorf("settings at doors-open = %+v, want Casual, Planechase, Vanguard and Rank cards", ts)
 	}
 
 	p := s.schedule(t, s.bea, map[string]any{"planechase": true})
-	if code, raw := s.call(t, "PATCH", "/scheduled/"+p.ID, s.bea.tok, map[string]any{"casual": true}); code != http.StatusOK {
+	if code, raw := s.call(t, "PATCH", "/scheduled/"+p.ID, s.bea.tok, map[string]any{"casual": true, "vanguard": true, "ranks": true}); code != http.StatusOK {
 		t.Fatalf("patch: %d %s", code, raw)
 	}
-	if o := s.plan(t, p.ID).Options; !o.Casual || !o.Planechase {
+	if o := s.plan(t, p.ID).Options; !o.Casual || !o.Planechase || !o.Vanguard || !o.Ranks {
 		t.Errorf("options after the patch = %+v", o)
 	}
 }
