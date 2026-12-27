@@ -1115,6 +1115,17 @@ type Purpose struct {
 	// sacrifices a creature". Refused unless Fires is opponent_upkeep or
 	// each_upkeep, and for a narrower class ("a non-Elf creature").
 	PlayerSacrifices string
+	// EachPlayerSacrificesX is the kind of permanent of which each player,
+	// its controller among them, sacrifices the X its source was cast for,
+	// each of their own choice (#8951): "creature" (SacrificesCreature) for
+	// Gluttonous Hellkite's "when you cast this spell, each player
+	// sacrifices X creatures". The source is still on the stack, so it is
+	// never among them. Declared on a triggered row with AnswerRemove.
+	EachPlayerSacrificesX string
+	// CountersPerSacrificed is how many +1/+1 counters the row's source
+	// enters with for each permanent EachPlayerSacrificesX takes, whoever
+	// sacrificed it (#8951): Gluttonous Hellkite 2. Refused without it.
+	CountersPerSacrificed int
 	// SacrificedWithout is set on a "when you control no <permanents>,
 	// sacrifice this" state trigger (#7617): the words the type line of
 	// one other permanent its controller controls must hold to keep the
@@ -4018,6 +4029,8 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	out.FiresSubtype = p.FiresSubtype
 	out.FiresIf = p.FiresIf
 	out.PlayerSacrifices = cmp.Or(p.PlayerSacrifices, o.PlayerSacrifices)
+	out.EachPlayerSacrificesX = cmp.Or(p.EachPlayerSacrificesX, o.EachPlayerSacrificesX)
+	out.CountersPerSacrificed = p.CountersPerSacrificed + o.CountersPerSacrificed
 	out.SacrificedWithout = cmp.Or(p.SacrificedWithout, o.SacrificedWithout)
 	if out.Fires == "" {
 		out.Fires, out.EnteringCounters, out.DrawsAtPower, out.LoseLifeThatMuch, out.DrawerLosesLife = o.Fires, o.EnteringCounters, o.DrawsAtPower, o.LoseLifeThatMuch, o.DrawerLosesLife
