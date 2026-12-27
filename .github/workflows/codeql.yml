@@ -1,0 +1,82 @@
+name: cmd_and_ctrl CodeQL
+
+# Code scanning (#9071). This replaces GitHub's "default setup", which has no
+# concurrency setting, so every push to a promotion PR left the outdated scan
+# running. The two cannot run together: while default setup is on, GitHub
+# rejects the results this workflow uploads. The switch, and why the Go scan is
+# slow, are in docs/environments.md, "Code scanning".
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    # Weekly, so new queries reach code that has not changed.
+    - cron: "17 3 * * 6"
+
+permissions:
+  contents: read
+
+concurrency:
+  # A newer push to a PR cancels that PR's outdated scan. Every other run gets a
+  # group of its own: a shared group keeps only one run waiting, so a second
+  # push to main would drop a waiting scan even with cancel-in-progress off.
+  group: cmdctrl-codeql-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ matrix.timeout }}
+    permissions:
+      # Find main's saved database, which is what makes a PR scan quick.
+      actions: read
+      contents: read
+      # Upload the results.
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - language: actions
+            build-mode: none
+            timeout: 30
+          - language: go
+            build-mode: autobuild
+            # A full Go scan took up to 173 minutes in December 2026.
+            timeout: 300
+          - language: javascript-typescript
+            build-mode: none
+            timeout: 30
+          - language: python
+            build-mode: none
+            timeout: 30
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        if: matrix.language == 'go'
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.27"
+          check-latest: true
+          cache: false
+
+      # No `queries` and no config file: that is the default query suite over all
+      # the code, and adding either can turn the quick PR scan off.
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
+          dependency-caching: true
+
+      - name: Analyze
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          category: "/language:${{ matrix.language }}"
