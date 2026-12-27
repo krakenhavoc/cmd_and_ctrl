@@ -55,6 +55,17 @@ func selfOnlyProblems(t *testing.T, oracle, name string, st game.StaticAbility) 
 		})
 	}
 	check("at low devotion")
+	if st.WhileOwnCounter != "" {
+		// A static gated on a counter of its source's (#8616): one on
+		// everything, so it applies to the source and shows if it reads
+		// another object's.
+		g.WithWriteLock(func() {
+			for i := range g.Battlefield.Cards {
+				g.Battlefield.Cards[i].Counters = map[string]int{st.WhileOwnCounter: 1}
+			}
+		})
+		check("with a " + st.WhileOwnCounter + " counter on everything")
+	}
 	// Devotion of five or more to every colour, for a gate that reads it.
 	for i := 0; i < 2; i++ {
 		id := effectstest.PushCatalogPermanent(g, me.ID, "Devotion Rock", "Artifact", "", false)
