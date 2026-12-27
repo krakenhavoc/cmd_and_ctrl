@@ -226,7 +226,7 @@ func init() {
 		"the seat's own, by its seat number": "AutoAnswerKey",
 		"rebuilt from the frame, or hidden": "cardName cardKnowers targetName targetKnowers sourceKnowers actorName targetSeatName " +
 			"seatNames ability cardFound",
-		"not in the file, and the line is kept or worded without it": "revealSeq revealIDs revealNames revealTo batchSeq cardHint " +
+		"not in the file, and the line is kept or worded without it": "revealSeq revealIDs revealNames revealTo batchSeq revealHints cardHint " +
 			"targetHint cardThen targetThen",
 	} {
 		for _, n := range strings.Fields(names) {

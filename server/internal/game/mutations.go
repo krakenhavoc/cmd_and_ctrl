@@ -6984,6 +6984,8 @@ func (g *Game) leaveGameLocked(p *Player, cause LossCause, source uuid.UUID) boo
 		CardID: source,
 		Label:  string(cause),
 		Amount: asBegan,
+		// The names the log keeps for what is about to go.
+		PublicNames: g.departingPublicNamesLocked(p),
 	})
 	// #769 / CR 800.4a: everything they own leaves the game, their
 	// control effects end, and anything still controlled by them is
@@ -13018,6 +13020,17 @@ func (g *Game) concedeLocked(p *Player) {
 	// priority is parked for their declaration was the one the table
 	// was waiting on; if nobody else is, the declaration is over.
 	g.settleBlockDeclarationLocked()
+	// CR 603.3, 704.3: what the departure triggered ("whenever a player
+	// loses the game", the initiative's venture as it changes hands) and
+	// what it left due go before anyone acts again. A departure that
+	// ended the turn ran its own boundary; one during another player's
+	// turn has no other, and the trigger waited for the next step or
+	// for the stack's top item to resolve first. Not while a prompt is
+	// open or nobody has priority: answering it, or the grant, runs it.
+	if g.State == StateActive && !g.MulligansOpen && !g.TurnChangePending &&
+		g.Turn.PriorityHolder >= 0 && g.blockingChoiceLocked() == nil {
+		g.runStateChecksLocked()
+	}
 }
 
 // PassTurn skips to the next player's untap step, regardless of

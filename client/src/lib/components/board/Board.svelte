@@ -4377,6 +4377,9 @@
     for (const s of view.seats) {
       for (const c of s.graveyard?.cards ?? []) if (c.instance_id === id) return c;
       for (const c of s.hand?.cards ?? []) if (c.instance_id === id) return c;
+      // An eminence trigger's source is a commander still in its
+      // command zone (Arahbo's "target Cat").
+      for (const c of s.command?.cards ?? []) if (c.instance_id === id) return c;
     }
     return undefined;
   }

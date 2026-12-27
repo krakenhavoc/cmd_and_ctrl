@@ -297,6 +297,29 @@ describe("stack lane items", () => {
   });
 });
 
+// Eminence, Derevi and commander ninjutsu: the source is a commander,
+// face up in its command zone, so every player may see it.
+describe("an ability from the command zone", () => {
+  const derevi = card("derevi", "Derevi, Empyrial Tactician", BOT1);
+  const seats = [
+    seat(ME, "LUke", 0),
+    { ...seat(BOT1, "Bot 1", 1), command: zone("command", [derevi]) } as PlayerView,
+  ];
+  const label = "{1}{G}{W}{U}: Put Derevi onto the battlefield from the command zone.";
+  const ability = { ...trigger("a", BOT1, "derevi", label), kind: "activated" } as StackItemView;
+
+  it("names and draws the commander it came from", () => {
+    const [it] = buildStackLane(input({ stackItems: [ability], seats })).stackItems;
+    expect(it.sourceName).toBe("Derevi, Empyrial Tactician");
+    expect(it.previewCard?.instance_id).toBe("derevi");
+  });
+
+  it("says whose ability resolves next", () => {
+    const lane = buildStackLane(input({ stackItems: [ability], seats }));
+    expect(lane.summary).toContain("Derevi, Empyrial Tactician's ability");
+  });
+});
+
 describe("stack lane targets", () => {
   it("resolves a permanent, a player, a stack item and a graveyard card", () => {
     const gy = card("gyc", "Sol Ring", BOT1);

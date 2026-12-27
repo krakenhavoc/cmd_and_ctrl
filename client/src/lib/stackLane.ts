@@ -513,8 +513,9 @@ export function buildStackLane(input: StackLaneInput): StackLaneModel {
   // Every card an item might need to name or draw: stack (spells),
   // battlefield (ability sources, most targets), exile and graveyards
   // (dies-trigger sources, exiled / graveyard targets), and the command
-  // zone (eminence, a conspiracy, and #8970 a vanguard or Rank card, whose
-  // abilities work from there, CR 902.7). The zone is
+  // zone (a commander's ability that works from there: eminence, Derevi,
+  // commander ninjutsu; a conspiracy; and #8970 a vanguard or Rank card,
+  // CR 902.7). The zone is
   // kept so a target can say where it lives.
   const anyCard = new Map<string, { card: CardView; zone: "stack" | "battlefield" | "other" }>();
   for (const c of stack.cards) anyCard.set(c.instance_id, { card: c, zone: "stack" });
