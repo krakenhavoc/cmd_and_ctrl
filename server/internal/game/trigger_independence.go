@@ -864,6 +864,16 @@ type FootprintStep struct {
 	// it, or a change a power-setting static could see, still asks
 	// (footprintSourcePowerLocked).
 	AmountFromSourcePower bool
+	// AmountFromDepartedSourcePower marks such a step whose amount is the
+	// power its source had as it left the battlefield, the triggering
+	// object's last-known power (Heartfire Hero's "When this creature
+	// dies, it deals damage equal to its power to each opponent", #8684),
+	// and SubjectDealsByPower one whose damage is dealt by the trigger's
+	// subject, equal to that creature's power (Champion of the Path's
+	// "it deals damage equal to its power to each opponent", #8684).
+	// footprintDepartedSourcePowerLocked and footprintSubjectPowerLocked.
+	AmountFromDepartedSourcePower bool
+	SubjectDealsByPower           bool
 	// Cond is the state a FootprintCondition step reads, with N its
 	// threshold where it has one.
 	Cond FootprintCond
@@ -3169,13 +3179,17 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.emit(EventChangeLife)
 	case FootprintDamageEachOpponent:
 		n := s.N
-		if s.AmountFromSourcePower {
-			var ok bool
-			if n, ok = g.footprintSourcePowerLocked(a, t); !ok {
-				return false
-			}
+		dealer := t.SourceCardID
+		ok := true
+		switch {
+		case s.AmountFromSourcePower:
+			n, ok = g.footprintSourcePowerLocked(a, t)
+		case s.AmountFromDepartedSourcePower:
+			n, ok = g.footprintDepartedSourcePowerLocked(t)
+		case s.SubjectDealsByPower:
+			dealer, n, ok = g.footprintSubjectPowerLocked(a, t)
 		}
-		if !g.footprintDamageSourceLocked(a, t.SourceCardID) {
+		if !ok || !g.footprintDamageSourceLocked(a, dealer) {
 			return false
 		}
 		for _, p := range g.Seats {
