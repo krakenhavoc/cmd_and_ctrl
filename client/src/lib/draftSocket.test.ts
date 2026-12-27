@@ -7,7 +7,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { DraftView } from "./draft";
 import {
-  DRAFT_CLOSED_REASON,
   DRAFT_HEARTBEAT_INTERVAL_MS,
   DRAFT_HEARTBEAT_TIMEOUT_MS,
   DraftSocket,
@@ -74,18 +73,22 @@ const view = (seq: number, over: Partial<DraftView> = {}): DraftView =>
 function open(check?: DraftGoneCheck) {
   const views: DraftView[] = [];
   const statuses: DraftSocketStatus[] = [];
+  const reasons: string[] = [];
   const errors: DraftError[] = [];
   const sock = new DraftSocket({
     url: URL,
     onView: (v) => views.push(v),
-    onStatus: (s) => statuses.push(s),
+    onStatus: (s, reason) => {
+      statuses.push(s);
+      reasons.push(reason);
+    },
     onError: (e) => errors.push(e),
     check,
     socket: FakeSocket as never,
     rand: () => 1,
   });
   sock.connect();
-  return { sock, views, statuses, errors };
+  return { sock, views, statuses, reasons, errors };
 }
 
 beforeEach(() => {
@@ -186,13 +189,18 @@ describe("the draft socket", () => {
     expect(errors).toEqual([]);
   });
 
-  it("does not redial after close 1000, draft closed", () => {
-    const { statuses } = open();
-    last().frame("draft", view(1));
-    last().drop(1000, DRAFT_CLOSED_REASON);
-    vi.advanceTimersByTime(RECONNECT_CAP_MS * 4);
-    expect(FakeSocket.opened).toHaveLength(1);
-    expect(statuses).toEqual(["connected", "closed"]);
+  it("does not redial after close 1000, whatever the reason, and hands the reason on", () => {
+    // "draft closed" is every ending from a server before #9237.
+    for (const reason of ["draft closed", "draft replaced", "draft idle", "a reason to come"]) {
+      FakeSocket.opened = [];
+      const { statuses, reasons } = open();
+      last().frame("draft", view(1));
+      last().drop(1000, reason);
+      vi.advanceTimersByTime(RECONNECT_CAP_MS * 4);
+      expect(FakeSocket.opened).toHaveLength(1);
+      expect(statuses).toEqual(["connected", "closed"]);
+      expect(reasons).toEqual(["", reason]);
+    }
   });
 
   it("redials a dropped socket on the ladder and picks up where it was", () => {
@@ -207,6 +215,16 @@ describe("the draft socket", () => {
     last().frame("draft", view(4));
     expect(statuses).toEqual(["connected", "reconnecting", "connected"]);
     expect(views.map((v) => v.seq)).toEqual([4, 4]);
+  });
+
+  it("stops for good when the check says a restart took the draft (#9238)", async () => {
+    const { statuses, reasons } = open(() => Promise.resolve("restarted"));
+    last().drop(1006);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(statuses).toEqual(["gone"]);
+    expect(reasons).toEqual(["restarted"]);
+    await vi.advanceTimersByTimeAsync(RECONNECT_CAP_MS * 4);
+    expect(FakeSocket.opened).toHaveLength(1);
   });
 
   it("treats a deploy's 1001 as a drop, not an ending", () => {
@@ -374,7 +392,7 @@ describe("#8827: coming back redials at once", () => {
 
     const closed = away();
     closed.win.dispatchEvent(new Event("online"));
-    last().drop(1000, DRAFT_CLOSED_REASON);
+    last().drop(1000, "draft closed");
     const n = FakeSocket.opened.length;
     closed.win.dispatchEvent(new Event("online"));
     expect(FakeSocket.opened).toHaveLength(n);

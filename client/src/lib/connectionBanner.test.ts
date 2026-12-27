@@ -16,11 +16,14 @@ import {
   boardIsStale,
   connectionAnnouncement,
   connectionBanner,
+  dialingStopped,
   offlineSendMessage,
   usesFreezeVocabulary,
 } from "./connectionBanner";
 import { GUEST_RETURN_ADVICE } from "./joinRecovery";
 import { L } from "./labels";
+import { REMOVED_NOTICE } from "./session";
+import type { TablePlace } from "./tablePlace";
 import type { ConnectionStatus } from "./ws";
 
 const ALL_STATUSES: ConnectionStatus[] = [
@@ -34,7 +37,14 @@ const ALL_STATUSES: ConnectionStatus[] = [
   "no_seat",
   "seat_lost",
   "seat_elsewhere",
+  "watch_lost",
+  "admin_lost",
+  "removed",
 ];
+
+const DRAFT = "#/draft/d-1";
+const PRACTICE: TablePlace = { kind: "practice" };
+const MATCH: TablePlace = { kind: "match", draftHref: DRAFT, draftSeat: true };
 
 describe("boardIsStale", () => {
   it("is true while the client is retrying", () => {
@@ -219,6 +229,88 @@ describe("a table that would not have this tab", () => {
   });
 });
 
+const at = (status: ConnectionStatus, place: TablePlace, signedIn = false) =>
+  connectionBanner(status, 0, signedIn, false, false, place);
+
+describe("a draft match (#9240)", () => {
+  const ENDED = ALL_STATUSES.filter(dialingStopped);
+
+  it("offers the draft in every ended state, when the tab knows it", () => {
+    for (const status of ENDED) {
+      for (const signedIn of [false, true]) {
+        expect(at(status, MATCH, signedIn)?.link, status).toEqual({
+          href: DRAFT,
+          label: L.draftBackToDraft,
+        });
+        expect(at(status, { kind: "match" }, signedIn)?.link?.label).not.toBe(L.draftBackToDraft);
+      }
+    }
+  });
+
+  it("says a closed table is closed, for good", () => {
+    for (const status of ["table_missing", "table_closed"] as const) {
+      const b = at(status, MATCH);
+      expect(b?.headline).toBe(L.matchTableClosed);
+      expect(b?.retryLabel).toBe("");
+    }
+  });
+
+  it("never sends a player who still has the draft seat to a site admin", () => {
+    for (const status of ENDED) {
+      expect(at(status, MATCH)?.detail).not.toContain(GUEST_RETURN_ADVICE);
+    }
+    expect(at("seat_lost", MATCH)?.detail).toContain("still has your seat in the draft");
+    expect(at("seat_lost", { ...MATCH, draftSeat: false })?.detail).toContain("no longer has");
+  });
+
+  it("talks of no invite, which a match has not got", () => {
+    expect(at("no_seat", MATCH)?.detail).not.toContain("invite");
+    expect(at("no_seat", { kind: "match" })?.detail).not.toContain("invite");
+  });
+});
+
+describe("a practice game (#9241)", () => {
+  it("has ended, and offers another", () => {
+    for (const status of ["table_missing", "table_closed"] as const) {
+      const b = at(status, PRACTICE);
+      expect(b).toMatchObject({ headline: L.practiceEnded, retryLabel: "" });
+      expect(b?.link).toMatchObject({ href: "#/practice", label: L.anotherPracticeGame });
+      expect(b?.also?.href).toBe("#/lobby");
+    }
+  });
+
+  it("promises a guest no way back into it", () => {
+    for (const status of ["seat_lost", "no_seat"] as const) {
+      const b = at(status, PRACTICE);
+      expect(b?.detail).not.toContain(GUEST_RETURN_ADVICE);
+      expect(b?.detail).not.toContain("invite");
+    }
+  });
+
+  it("still gives a signed-in person their seat back", () => {
+    expect(at("seat_elsewhere", PRACTICE, true)?.retryLabel).toBe(L.backToSeat);
+  });
+});
+
+describe("someone who had no seat (#9242)", () => {
+  it("reads about the way they were here, not about seats", () => {
+    for (const status of ["watch_lost", "admin_lost"] as const) {
+      const b = connectionBanner(status, 0);
+      expect(b?.detail).not.toMatch(/seat/i);
+      expect(b?.headline).not.toBe(L.notAtTable);
+    }
+    expect(connectionBanner("watch_lost", 0)?.detail).toContain("spectator link");
+  });
+});
+
+describe("a removal (#9243)", () => {
+  it("keeps its reason and has nothing to press but the way out", () => {
+    const b = connectionBanner("removed", 0);
+    expect(b).toMatchObject({ headline: REMOVED_NOTICE, retryLabel: "", tone: "ended" });
+    expect(b?.link?.href).toBe("#/lobby");
+  });
+});
+
 describe("offlineSendMessage", () => {
   it("names the thing that did not happen", () => {
     expect(offlineSendMessage("last action")).toContain("your last action was not sent");
@@ -271,6 +363,12 @@ describe("distinctness from the #266 freeze surface", () => {
       const banner = connectionBanner(s, 2);
       return banner ? [banner.headline, banner.detail, banner.retryLabel] : [];
     }),
+    ...ALL_STATUSES.flatMap((s) =>
+      [PRACTICE, MATCH].flatMap((p) => [
+        connectionAnnouncement(s, 2, false, p),
+        at(s, p)?.detail ?? "",
+      ]),
+    ),
   ];
 
   it("never reaches for #266's vocabulary", () => {

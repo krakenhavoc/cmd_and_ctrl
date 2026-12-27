@@ -12,9 +12,9 @@
   import { describeThrown } from "../lib/guardedStore";
   import { navigate } from "../lib/router";
   import { HISTORY_HASH } from "../lib/tablesPage";
-  import { draftHash, draftOfMatch, rememberDraftMatch } from "../lib/draft";
+  import { draftHash, draftOfMatch, rememberDraftMatch, storedDraftSeat } from "../lib/draft";
   import { isPracticeGame, practiceTable, replayPractice } from "../lib/practiceTable";
-  import { removedNotice, session, type Session } from "../lib/session";
+  import { REMOVED_NOTICE, removedNotice, session, type Session } from "../lib/session";
   import { serverFull } from "../lib/serverFull";
   import {
     adminChipFor,
@@ -371,7 +371,8 @@
   import ModalLayer from "../lib/components/ModalLayer.svelte";
   import { devFeature } from "../lib/env";
   import { gameWSURL } from "../lib/gameURL";
-  import { RefusedDial } from "../lib/tableRefusal";
+  import { RefusedDial, type UnlistedTable } from "../lib/tableRefusal";
+  import { noteViewing, wasPracticeGame, type TablePlace } from "../lib/tablePlace";
   import { firstTurnHeadline, openingRollText, openingRollWinner } from "../lib/startingPlayer";
   import {
     freeMulliganCount,
@@ -473,8 +474,21 @@
       .finally(() => (takingSeat = false));
   });
 
+  // #9243: the removal this page learned of, by the socket or by a request.
+  // It outlives the notice, which can be dismissed. A notice already up
+  // when the page opened is about another table.
+  let removedHere = $state(false);
+  const noticeBefore = get(removedNotice) !== "";
   $effect(() => {
-    if (takingSeat) return;
+    if ($removedNotice !== REMOVED_NOTICE || noticeBefore) return;
+    removedHere = true;
+    noteViewing(gameID, null);
+  });
+
+  $effect(() => {
+    // A removed person's session is swapped for their sign-in, which has
+    // no way in here.
+    if (takingSeat || untrack(() => removedHere)) return;
     client.disconnect();
     client.setURL(wsURL);
     client.connect();
@@ -499,10 +513,45 @@
   // After a failed dial (or the 1000 that closes a table's sockets) the
   // client asks the server why, and stops on a definite answer. A seat of
   // this person's own is taken back instead, once per drop.
-  const refusedDial = new RefusedDial(untrack(() => gameID));
+  let unlisted = $state.raw<UnlistedTable | null>(null);
+  const refusedDial = new RefusedDial(
+    untrack(() => gameID),
+    (t) => {
+      unlisted = t;
+      // This browser drafted here, though not from this tab.
+      if (!matchDraft && t.draftID && storedDraftSeat(t.draftID)) {
+        rememberDraftMatch(gameID, t.draftID);
+        matchDraft = t.draftID;
+      }
+    },
+  );
   client.setRefusalCheck((refused) => refusedDial.why(refused));
   $effect(() => {
     if ($status === "connected") refusedDial.arm();
+  });
+  // #9242: whoever is here without a seat is noted, for when this
+  // browser's session has moved on and no longer says so.
+  $effect(() => {
+    if ($status !== "connected" || !sess || removedHere) return;
+    const here = (sess.gameID ?? sess.principal.game_id) === gameID;
+    if (here) noteViewing(gameID, sess.principal.role === "spectator" ? "watch" : null);
+    else if (isAdminSession(sess)) noteViewing(gameID, "admin");
+  });
+  // What the connection banner says of a practice game or a draft match.
+  const shownStatus = $derived(removedHere ? "removed" : $status);
+  const place = $derived.by<TablePlace>(() => {
+    if ($practiceTable?.gameID === gameID || unlisted?.practice || wasPracticeGame(gameID)) {
+      return { kind: "practice" };
+    }
+    if (matchDraft) {
+      return {
+        kind: "match",
+        draftHref: draftHash(matchDraft),
+        // Read again at each change: another tab may have left the draft.
+        draftSeat: dialingStopped(shownStatus) && storedDraftSeat(matchDraft) !== null,
+      };
+    }
+    return { kind: unlisted?.draftID ? "match" : "table" };
   });
   onDestroy(() => refusedDial.leave());
   function retryConnection(): void {
@@ -3744,10 +3793,10 @@
         >spawning on</span
       >
     {/if}
-    <span class={`status status-${$status}`} title={`seq ${$lastSeq}`}>
+    <span class={`status status-${shownStatus}`} title={`seq ${$lastSeq}`}>
       <i class="dot" aria-hidden="true"></i><span
         class="status-word"
-        class:sr-only={$status === "connected"}>{$status.replace("_", " ")}</span
+        class:sr-only={shownStatus === "connected"}>{shownStatus.replace("_", " ")}</span
       >
     </span>
     <!-- Pass turn moved to the action dock's action bar (ADR 0111 §7). -->
@@ -3900,7 +3949,7 @@
     <RemovedNotice withLink />
   {:else}
     <ConnectionBanner
-      status={$status}
+      status={shownStatus}
       attempt={$reconnectAttempt}
       onRetry={retryConnection}
       signedIn={lastKnownSignedIn}
@@ -3908,6 +3957,7 @@
       hasBoard={!!view}
       onLeave={back}
       leaveLabel={matchDraft ? L.draftBackToDraft : undefined}
+      {place}
     />
   {/if}
   {#if standInSeat}
@@ -4824,7 +4874,10 @@
   .status-table_missing .dot,
   .status-no_seat .dot,
   .status-seat_lost .dot,
-  .status-seat_elsewhere .dot {
+  .status-seat_elsewhere .dot,
+  .status-watch_lost .dot,
+  .status-admin_lost .dot,
+  .status-removed .dot {
     background: var(--danger);
     box-shadow: 0 0 8px var(--danger);
   }

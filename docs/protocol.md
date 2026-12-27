@@ -2746,8 +2746,25 @@ picked for 10 seconds into the pick. A bot seat picks at once.
 
 ### Closing
 
-When a draft closes (idle, or its last person left) its sockets
-are closed with code 1000 and reason `draft closed`. Do not redial.
+When a draft closes, or a seat's place in it ends, the sockets that lose it
+are closed with code 1000. Do not redial, whatever the reason. The reason
+says which ending it was (#9237):
+
+| Reason | What happened | Is the draft over? |
+|---|---|---|
+| `draft replaced` | its creator created another draft, which ends the first | yes |
+| `draft left` | this seat left, from this tab or another (`POST /draft/{id}/leave`) | only if nobody was left in it |
+| `session revoked` | the sign-in the seat was taken with was withdrawn (sign out everywhere, an admin's revocation, a deleted account) | no |
+| `draft idle` | the idle sweep closed it | yes |
+| `draft closed` | none of the above. Before #9237 it was sent for every ending but a revocation. | not known |
+
+A client treats a reason it does not know as `draft closed`. The web
+client's sentence for each is in `client/src/lib/draftEnding.ts`.
+
+A server that shuts down closes with 1001, as on `/ws`, and a client redials.
+The draft does not come back with the server: the redial is refused, and
+[`GET /draft/{id}`](lobby.md#get-draftidinvitecode) with the seat token
+answers 404 `draft_lost_in_restart`.
 
 ---
 

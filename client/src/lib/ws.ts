@@ -64,13 +64,20 @@ import { shareUnchanged } from "./shareUnchanged";
 //     is now somebody else's: a guest's at another table, usually.
 //   - "seat_elsewhere": the person's seat is still theirs, but another
 //     tab took the shared session again after this one took it back.
+//   - "watch_lost", "admin_lost" (#9242): "no_seat" for someone who was
+//     watching, or viewing as an admin, and never had one.
 // retryNow still dials from any of them.
+//
+// "removed" (#9243) needs no question: the server's close says the host
+// removed this seat or watcher, and no dial will be accepted again.
 export type StoppedByServer =
   | "table_closed"
   | "table_missing"
   | "no_seat"
   | "seat_lost"
-  | "seat_elsewhere";
+  | "seat_elsewhere"
+  | "watch_lost"
+  | "admin_lost";
 
 export type ConnectionStatus =
   | "connecting"
@@ -78,6 +85,7 @@ export type ConnectionStatus =
   | "reconnecting"
   | "disconnected"
   | "session_ended"
+  | "removed"
   | StoppedByServer;
 
 export type LogDirection = "sent" | "received" | "error" | "info";
@@ -187,6 +195,11 @@ export const DEAD_SESSION_CHECK_AFTER_FAILURES = 3;
 // process (ADR 0041), and the client hung up on it for good.
 export const CLOSE_NORMAL = 1000;
 export const CLOSE_GOING_AWAY = 1001;
+
+// SESSION_REVOKED_REASON is the server's reason on the 1000 it closes a
+// person's sockets with when they sign out everywhere or an admin revokes
+// their sessions (ws.SessionRevokedReason).
+export const SESSION_REVOKED_REASON = "session revoked";
 
 // isTerminalClose reports whether a server-initiated close means "stop
 // dialling" (ADR 0044 decision 2).
@@ -659,22 +672,31 @@ export class GameClient {
       // one, so it takes the retry ladder like any other drop.
       this.socket = null;
       if (isTerminalClose(ev.code)) {
-        // #2785: the host removed this seat. Say so, rather than leave a
-        // "disconnected" banner offering a reconnect that would be refused.
-        if (ev.reason === SEAT_REMOVED_MESSAGE) removedNotice.set(REMOVED_NOTICE);
-        // ADR 0244: the server closed this table after an error on it.
-        if (ev.reason === TABLE_ERROR_MESSAGE) removedNotice.set(TABLE_ERROR_NOTICE);
         this.append(
           "info",
           `socket closed by server (${ev.code}${ev.reason ? `: ${ev.reason}` : ""})`,
         );
+        switch (ev.reason) {
+          // #2785, #9243: the host removed this seat or this watcher.
+          case SEAT_REMOVED_MESSAGE:
+            removedNotice.set(REMOVED_NOTICE);
+            this.stopOn("removed");
+            return;
+          // ADR 0244: the server closed this table after an error on it,
+          // and answers for it as for any table it doesn't have loaded.
+          case TABLE_ERROR_MESSAGE:
+            removedNotice.set(TABLE_ERROR_NOTICE);
+            this.stopOn("table_missing");
+            return;
+          case SESSION_REVOKED_REASON:
+            this.stopOn("session_ended");
+            return;
+        }
         this.status.set("disconnected");
         // #5082: archiving a table closes its sockets with this same
         // 1000 as deleting one does. Ask which it was, so a closed table
         // says so instead of offering a Reconnect that would be refused.
-        if (ev.reason !== SEAT_REMOVED_MESSAGE && ev.reason !== TABLE_ERROR_MESSAGE) {
-          this.checkRefusal(false);
-        }
+        this.checkRefusal(false);
         return;
       }
       this.append("info", `socket closed (${ev.code}${ev.reason ? `: ${ev.reason}` : ""})`);
@@ -949,7 +971,7 @@ export class GameClient {
   // closes any live socket the same way disconnect() does, so a close
   // event that socket still delivers is ignored (isCurrent() is keyed off
   // `this.socket`) rather than scheduling one more reconnect.
-  private stopOn(status: StoppedByServer | "session_ended"): void {
+  private stopOn(status: StoppedByServer | "session_ended" | "removed"): void {
     this.cancelReconnect();
     this.clearDialTimeout();
     this.stopWatchingForWake();
