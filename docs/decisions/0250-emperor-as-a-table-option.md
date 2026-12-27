@@ -69,6 +69,12 @@ Hands follow CR 809.7: a teammate's hand is shown to its partners, through the s
 
 **"Target opponent" (CR 102.3).** `effects.Opponent()` now asks `IsOpponent`, so at any team table a teammate is no longer a legal "target opponent". This is part of ADR 0248's slice 2b. At a free-for-all table it is "another player", as before.
 
+**Since #8605, four more parts** (each with its test in `emperor_test.go` or `tests/cr/deploy_creatures_test.go`):
+- **Activating (CR 801.6).** `MayActivateForEffect` and `MayActivateManaLocked`, the gates the activation, the enumerator and the view share, refuse an ability of an object outside the activator's range. An object is placed with its controller, so this only ever refuses an "any player may activate" row and its kin.
+- **Auras and Equipment (CR 801.8, 801.9).** `attachmentLegalLocked` holds an attachment's host to its controller's range (`attachmentWithinInfluenceLocked`). The state-based action then puts an Aura into its owner's graveyard (CR 704.5m) and unattaches an Equipment or Fortification (CR 704.5n), as for any other illegal attachment. A deployed creature that leaves its Equipment's controller's range drops it.
+- **"Each opponent" (CR 801.10, 801.11, and CR 102.3).** `effects.Context.Opponents()`, which "each opponent" effects iterate, leaves out a teammate at any team table, and an opponent outside the controller's range at an Emperor table. This also completes ADR 0248's slice 2b for "each opponent". A free-for-all table is unchanged.
+- **"You win the game" (CR 801.14).** `WinTheGameForEffect` makes each of the winner's opponents within their range lose instead, as one batch, each through their own "can't lose" gate. An emperor's win takes out both opposing generals but not the other emperor. A lost emperor takes their team (CR 809.5b).
+
 ### 4. Turn order and the first turn (CR 809.4)
 
 Every player takes their own turn, and turns go to the left in seat order. There are no shared turns. The opening roll picks a seat at random, and that seat's team's emperor takes the first turn (`emperorStartingSeatLocked`, called where Two-Headed Giant's primary seat is). With teams of equal size, each emperor is equally likely to go first. No player skips their first draw (CR 103.8c).
@@ -132,14 +138,12 @@ The one change is in the measurement. ADR 0148's ceiling was found with four-bot
 ### 11. Later slices
 
 1. ~~**The six-seat board** (client), then flip `EmperorOffered`~~: done in [#8605](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8605) (§7).
-2. **The rest of CR 801.** Until each lands, the per-table reading applies, which is weaker than the rules require, never stronger:
-   - "each opponent" and "each player" effects limited to the range (801.10), with ADR 0248's slice 2b adoption of `IsOpponent`;
+2. **The rest of CR 801.** Until each lands, the per-table reading applies, which is weaker than the rules require, never stronger. Activating (801.6), Auras and Equipment (801.8, 801.9), "each opponent" (801.10) and "you win" (801.14) landed in #8605 (§3). Left:
+   - "each player" effects, and permanents swept by "each creature", limited to the range (801.10): there is no one helper for them, as `Context.Opponents()` is for "each opponent";
    - choices of a player or object (801.5);
    - triggers whose event happens out of range (801.7);
-   - Auras and Equipment attached out of range (801.8, 801.9);
-   - "you win the game" making only the opponents in range lose (801.14);
-   - draws (801.15, 809.5c);
-   - activating an ability of an object out of range (801.6).
+   - information read from out of range (801.11), beyond "each opponent";
+   - draws (801.15, 809.5c): a draw for some players while the game goes on needs a departure that is neither a loss nor the game's end, which the outcome model doesn't have yet.
 3. **CR 809.7's "teammates can't manipulate each other's cards"**, beyond the deploy ability, which is allowed.
 
 ## Consequences

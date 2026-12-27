@@ -36,10 +36,13 @@ import (
 //	804.2   each creature has "{T}: Target teammate gains control of this
 //	        creature. Activate only as a sorcery."
 //
-// ADR 0250 §3 pins which parts of CR 801 this slice enforces: attacking
-// (801.3 through 809.3c) and targeting (801.4). The rest of 801 (non-
-// targeted effects, choices, triggers, Auras and Equipment, "you win")
-// is its §8 list of later slices.
+// ADR 0250 §3 pins which parts of CR 801 are enforced: attacking (801.3
+// through 809.3c) and targeting (801.4), then (#8605) activating (801.6,
+// MayActivateForEffect), Auras and Equipment (801.8–801.9,
+// attachmentWithinInfluenceLocked), "each opponent" (801.10,
+// effects.Context.Opponents) and "you win" (801.14, rangedWinLocked). The
+// rest of 801 (other non-targeted effects, choices, triggers, draws) is
+// its §11 list of later slices.
 //
 // # Seats
 //
