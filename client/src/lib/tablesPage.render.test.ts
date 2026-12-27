@@ -231,10 +231,35 @@ describe("History (§1 item 3)", () => {
     expect(names()).toEqual(["With Cara"]);
     click(buttonNamed(history, /^Archived$/)!);
     expect(names()).toEqual(["Put away"]);
-    expect(history.querySelector(".result.archived")?.textContent).toBe("Archived");
+    // #8875: the result stays, and Archived is a mark beside it.
+    const chips = () => [...history.querySelectorAll("li.hrow .chip")].map((c) => c.textContent);
+    expect(chips()).toEqual(["Bot 1 won", L.historyArchived]);
     click(buttonNamed(history, /^All$/)!);
     expect(names()).toHaveLength(4);
     expect(calls()).toBe(before);
+  });
+
+  // #8875: an archived table serves a finished game's replay, and refuses
+  // everyone but an admin at the table itself.
+  it("offers an archived table's replay only when it finished, and never Open", async () => {
+    const put = { archived_at: Date.now() - DAY };
+    mine = [
+      myGame(1, { ...put, name: "Won it", winner_seat: 0, outcome: "win" }),
+      myGame(2, { ...put, name: "Left it", winner_seat: null, closed_reason: "idle_game" }),
+    ];
+    const s = identity();
+    setSession({ ...s, gameID: "g-1", principal: { ...s.principal, role: "player" } });
+    stubServer();
+    const { container } = render(Lobby as never, {} as never);
+    await settle();
+    const [left, won] = [...container.querySelectorAll("#history li.hrow")];
+    const chips = (li: Element) => [...li.querySelectorAll(".chip")].map((c) => c.textContent);
+    expect(chips(won)).toEqual(["You won", L.historyArchived]);
+    expect(won.querySelector("a[download]")).not.toBeNull();
+    expect(chips(left)).toEqual([L.closedIdleGame]);
+    expect(left.querySelector("a[download]")).toBeNull();
+    // Open would be the only menu item, so there is no menu.
+    expect(won.querySelector('[aria-label="more for Won it"]')).toBeNull();
   });
 });
 

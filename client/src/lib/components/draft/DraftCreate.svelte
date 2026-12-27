@@ -200,14 +200,14 @@
     {#if held.length > 0}
       <p class="held">
         <span>You have a draft open in this browser.</span>
-        <a class="link-arrow" href={draftHash(held[held.length - 1])}>{L.draftReturn} →</a>
+        <a class="link-arrow" href={draftHash(held[held.length - 1])}>{L.draftReturn}</a>
       </p>
     {/if}
 
     {#if signedIn}
       <p class="held">
         <span>The drafts you have finished are kept for you.</span>
-        <a class="link-arrow" href="#/drafts">{L.myDrafts} →</a>
+        <a class="link-arrow" href="#/drafts">{L.myDrafts}</a>
       </p>
     {/if}
 
@@ -224,7 +224,7 @@
         <p class="help">
           A set opens for drafting once every card its packs can contain is fully built.
         </p>
-        <a class="link-arrow" href={DRAFT_SETS_HASH}>{L.draftSeeSets} →</a>
+        <a class="link-arrow" href={DRAFT_SETS_HASH}>{L.draftSeeSets}</a>
       </div>
     {:else}
       <form class="card form" onsubmit={submit}>

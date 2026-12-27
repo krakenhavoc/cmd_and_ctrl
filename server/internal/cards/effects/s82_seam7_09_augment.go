@@ -101,11 +101,12 @@ func AugmentWhen(kinds []game.EventKind, when When) AugmentTrigger {
 // more creatures,": once per declaration of attackers, by the combined
 // creature's controller.
 func AugmentWhenYouAttackWithTwoOrMore() AugmentTrigger {
-	return func(h game.TriggeredAbility, label string) game.TriggeredAbility {
+	return func(h game.TriggeredAbility, _ string) game.TriggeredAbility {
 		h.Watches = []game.EventKind{game.EventAttack}
 		h.OncePerBatch = true
-		h.AppliesTo = func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-			return ev.Actor == source.Controller && B16PlayerAttackedWithAtLeast(ev, source, g, 2, label)
+		h.AtBatchEnd = ThatManyEventsAtLeast(2)
+		h.AppliesTo = func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			return AttackDeclaredByYou(ev, source.Controller)
 		}
 		return h
 	}

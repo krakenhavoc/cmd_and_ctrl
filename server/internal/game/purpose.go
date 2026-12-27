@@ -545,6 +545,12 @@ type Purpose struct {
 	// Cathar. The tokens its controller makes as it attacks add to the
 	// damage it deals. Declared on the card only.
 	PowerCountsCreatures bool
+	// DamageSacrificesPermanents is set on a creature whose controller
+	// sacrifices that many permanents instead of it being dealt damage
+	// (#7727): Dralnu, Lich Lord. Damage never kills it, and each point a
+	// block deals it costs its controller a permanent. Declared on the
+	// card only.
+	DamageSacrificesPermanents bool
 	// SizeCounts is set on a creature whose power and toughness are each
 	// the number of permanents of one kind its controller controls
 	// (#6699): SizeCountsLands (Lumra, Bellow of the Woods) or
@@ -2164,6 +2170,12 @@ const (
 	// FiresYouSacrificeClue: once for each Clue its controller sacrifices
 	// (#8338; Thorough Investigation).
 	FiresYouSacrificeClue TriggerFrequency = "you_sacrifice_clue"
+	// FiresYourCardBinned: once for each card of FiresSubtype, no token,
+	// put into its controller's graveyard from anywhere (#8698; Yuma,
+	// Proud Protector's "whenever a Desert card is put into your graveyard
+	// from anywhere"). The row's amounts are what one firing does; the bot
+	// adds them to a permanent of its own it gives up.
+	FiresYourCardBinned TriggerFrequency = "your_card_binned"
 )
 
 // TriggerCondition is Purpose.FiresIf: what must also be true for a firing
@@ -2190,7 +2202,7 @@ func (c TriggerCondition) Known() bool {
 func (f TriggerFrequency) Known() bool {
 	switch f {
 	case FiresYourUpkeep, FiresOpponentUpkeep, FiresEachUpkeep, FiresYourFirstMain, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouSurveil, FiresYouAttack, FiresYouAttackPlayer, FiresSelfDies, FiresSelfLeaves, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresYourEndStep, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies, FiresOpponentSearch, FiresCountersOnSelf, FiresOpponentLosesLife, FiresOpponentSecondDraw, FiresYourNontokenCreatureDies, FiresOpponentNontokenCreatureDies, FiresNontokenCreatureDies,
-		FiresHostAttacks, FiresSelfDamaged, FiresSelfUntaps, FiresYourCreatureCardBinned, FiresYouSacrificeClue:
+		FiresHostAttacks, FiresSelfDamaged, FiresSelfUntaps, FiresYourCreatureCardBinned, FiresYouSacrificeClue, FiresYourCardBinned:
 		return true
 	}
 	return false
@@ -2985,6 +2997,36 @@ type SacrificePayoff struct {
 	// MillsAtPower: its controller mills cards equal to the sacrificed
 	// creature's power (#7804: Altar of the Wretched, after its draw).
 	MillsAtPower bool
+	// Of is the class of permanent the row asks its controller to give up
+	// (#8698: Yuma, Proud Protector's land). Required on a row that
+	// declares Fires, whose event the bot prices before the prompt that
+	// names the candidates exists. The source itself is never counted, so
+	// "another creature" and "a creature" declare the same class.
+	Of SacrificeClass
+}
+
+// SacrificeClass is what a SacrificePayoff's sacrifice takes (#8698).
+type SacrificeClass string
+
+const (
+	// SacrificeOfLand is "a land": Yuma, Proud Protector.
+	SacrificeOfLand SacrificeClass = "land"
+	// SacrificeOfCreature is "another creature": Vampire Gourmand.
+	SacrificeOfCreature SacrificeClass = "creature"
+	// SacrificeOfArtifact is "an artifact": Benthic Criminologists.
+	SacrificeOfArtifact SacrificeClass = "artifact"
+	// SacrificeOfCreatureOrArtifact is "another creature or artifact":
+	// Beetle-Headed Merchants.
+	SacrificeOfCreatureOrArtifact SacrificeClass = "creature_or_artifact"
+)
+
+// Known reports whether c is one of the declared classes.
+func (c SacrificeClass) Known() bool {
+	switch c {
+	case SacrificeOfLand, SacrificeOfCreature, SacrificeOfArtifact, SacrificeOfCreatureOrArtifact:
+		return true
+	}
+	return false
 }
 
 // SacrificeDamageTo is what a SacrificePayoff's damage may be dealt to,
@@ -3857,6 +3899,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		EntersDamagesCreature:       max(p.EntersDamagesCreature, o.EntersDamagesCreature),
 		UpkeepDamageEachPlayerGrows: p.UpkeepDamageEachPlayerGrows + o.UpkeepDamageEachPlayerGrows,
 		PowerCountsCreatures:        p.PowerCountsCreatures || o.PowerCountsCreatures,
+		DamageSacrificesPermanents:  p.DamageSacrificesPermanents || o.DamageSacrificesPermanents,
 		SizeCounts:                  cmp.Or(p.SizeCounts, o.SizeCounts),
 		TargetsSpell:                p.TargetsSpell || o.TargetsSpell,
 		Storm:                       max(p.Storm, o.Storm),
@@ -4152,6 +4195,12 @@ type DamageBonus struct {
 	// damage while its controller is the active player, and never on
 	// damage to a permanent.
 	OpponentsLifeOnOwnTurn bool
+	// AnySource: the bonus applies to damage from any source, not only
+	// the controller's, dealt to an opponent of the controller or a
+	// permanent one controls (#7750): Gisela, Blade of Goldnight. A
+	// reader counts a third seat's AnySource amplifier on another
+	// opponent's attackers at the bot.
+	AnySource bool
 }
 
 // The ways an activated graveyard row returns its card (#7009,

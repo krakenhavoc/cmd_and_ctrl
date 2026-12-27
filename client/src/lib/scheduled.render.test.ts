@@ -11,7 +11,7 @@ import ScheduledSection from "./components/ScheduledSection.svelte";
 import Scheduled from "../routes/Scheduled.svelte";
 import ScheduleTable from "../routes/ScheduleTable.svelte";
 import { L } from "./labels";
-import type { Plan } from "./scheduled";
+import { movedLine, movedShort, type Plan } from "./scheduled";
 import { session, setSession, type Session } from "./session";
 import { cleanup, click, flushSync, render } from "./test/render.svelte";
 
@@ -300,6 +300,31 @@ describe("a scheduled table's page", () => {
     expect(container.textContent).toContain("can’t change again");
   });
 
+  it("says the time changed until the doors open (#8877)", async () => {
+    setSession(sess("identified", ME));
+    const moved = { moved_from: START - 86_400_000, you: { state: "seat", position: 2 } } as const;
+    current = base(moved);
+    const { container } = render(Scheduled, { id: "p1" });
+    await settle();
+    expect(movedLine(current)).toMatch(/^Time changed\. It was /);
+    expect(container.textContent).toContain(movedLine(current));
+
+    current = base({ ...moved, status: "open", you: { state: "held", position: 2 } });
+    document.dispatchEvent(new Event("visibilitychange"));
+    await settle();
+    expect(container.textContent).toContain("The doors are open.");
+    expect(container.textContent).not.toContain("Time changed");
+  });
+
+  it("says nothing of a change to someone it isn't news to (#8877)", async () => {
+    setSession(sess("identified", ME));
+    current = base({ you: { state: "seat", position: 2 } });
+    const { container } = render(Scheduled, { id: "p1" });
+    await settle();
+    expect(container.textContent).toContain("You have a seat");
+    expect(container.textContent).not.toContain("Time changed");
+  });
+
   it("says a plan is gone on a 404", async () => {
     const { container } = render(Scheduled, { id: "nope" });
     await settle();
@@ -370,6 +395,20 @@ describe("Tables' Scheduled section", () => {
     expect(list?.textContent).toContain("Friday pod");
     expect(list?.textContent).toContain("Host");
     expect(list?.querySelector("a")?.getAttribute("href")).toBe("#/scheduled/p1");
+  });
+
+  it("says a row's time changed until the doors open (#8877)", async () => {
+    const moved = base({ id: "m1", moved_from: START - 86_400_000 });
+    const rows = [moved, base({ id: "m2", moved_from: moved.moved_from, status: "open" }), base()];
+    const { container } = render(ScheduledSection, { load: async () => ({ plans: rows }) });
+    await settle();
+    const text = (id: string) =>
+      container.querySelector(`a[href="#/scheduled/${id}"]`)?.textContent ?? "";
+    expect(movedShort(moved)).toMatch(/^Time changed from /);
+    expect(text("m1")).toContain(movedShort(moved));
+    expect(text("m2")).toContain("Doors open");
+    expect(text("m2")).not.toContain("Time changed");
+    expect(text("p1")).not.toContain("Time changed");
   });
 
   it("draws nothing with nothing to list", async () => {

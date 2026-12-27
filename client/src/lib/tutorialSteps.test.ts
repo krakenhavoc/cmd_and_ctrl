@@ -154,7 +154,7 @@ describe("the script", () => {
     expect(anchorsOf(WATCH_BOT, ctx(v))).toEqual([{ label: "Skip to my turn", within: "actions" }]);
     expect(anchorsOf(ATTACK, ctx(v))).toEqual([
       { label: "creatures", within: "your board" },
-      { seatID: BOT },
+      { label: L.attackWith.any, within: L.actions },
       { label: L.attackAll.any, within: L.actions },
     ]);
   });
@@ -178,13 +178,11 @@ describe("the script", () => {
         .join(" ");
       // Every sentence that names Undo says where it is: the dock.
       for (const m of text.match(/[^.]*\bUndo\b[^.]*/g) ?? []) {
-        expect(m, s.id).toMatch(/in the dock beside Skip to my turn/);
+        expect(m, s.id).toMatch(/in the dock/);
         expect(m, s.id).not.toContain("⋯");
       }
     }
-    expect(copyText(TAP_LAND.recover?.hint, keys)).toMatch(
-      /Undo, in the dock beside Skip to my turn/,
-    );
+    expect(copyText(TAP_LAND.recover?.hint, keys)).toMatch(/Undo, the curved arrow in the dock/);
   });
 });
 
@@ -193,7 +191,7 @@ describe("the script", () => {
 describe("step 1: welcome", () => {
   it("says a click on a card your lands can pay for taps them", () => {
     expect(WELCOME.body).toBe(
-      "You are seated against a practice bot. Click a card your lands can pay for and the game taps them for you. You can undo, so nothing here can go wrong.",
+      "You are seated against a practice bot. Click a card your lands can pay for and the game taps them for you. It's only practice, so nothing here can go wrong.",
     );
   });
 });
@@ -753,6 +751,14 @@ describe("step 12: abilities live on right-click", () => {
 });
 
 describe("step 13: attack", () => {
+  // Against one opponent the creature is staged by its own click, so the
+  // portrait does nothing: the step names the button that attacks (#8914).
+  it("sends the player to the dock's attack button, not the portrait", () => {
+    expect(copyText(ATTACK.body, keys)).toBe(
+      "Click one of your creatures to choose it, then press Attack with 1 (Space) in the dock. That declares the attack.",
+    );
+  });
+
   const ready = () => elves();
 
   it("completes when one of your creatures is attacking", () => {

@@ -80,6 +80,9 @@ let realWebSocket: unknown;
 let realFetch: unknown;
 
 beforeEach(() => {
+  // jsdom has no audio, and a new turn plays its cue (#8902).
+  vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
+  vi.spyOn(HTMLMediaElement.prototype, "load").mockImplementation(() => {});
   const g = globalThis as Record<string, unknown>;
   realWebSocket = g.WebSocket;
   realFetch = g.fetch;

@@ -51,12 +51,10 @@ import (
 // A Ring whose trigger is countered or removed gives no shield at
 // all, which falls out of the model rather than needing a rule.
 //
-// Two narrow consequences of the Ring leaving the battlefield mid-
-// resolution, both weaker than printed and neither worth a caveat of
-// its own: a Ring bounced in response to its tap ability puts no
-// counter on and draws nothing, and one bounced in response to its
-// upkeep trigger costs no life. CR 608.2 would use the counters it
-// last had; the engine reads the card where it is.
+// A Ring that has left by the time either ability resolves is read as
+// it last existed on the battlefield (CR 608.2h, #8880): the tap ability
+// puts no counter on it but still draws a card for each one it had, and
+// the upkeep trigger still costs that much life.
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "3aa83ed2-f48b-4ce6-a614-2c54ddf50538",
@@ -103,11 +101,7 @@ func theOneRingShield(g *game.Game, item *game.StackItem) error {
 
 // theOneRingUpkeepBurden is the upkeep drain, counted at resolution.
 func theOneRingUpkeepBurden(g *game.Game, item *game.StackItem) error {
-	c, ok := g.LookupCardForEffect(item.SourceCardID)
-	if !ok || !effects.OnBattlefield(g, item.SourceCardID) {
-		return nil
-	}
-	n := c.Counters[theOneRingBurden]
+	n := effects.SourceCounters(effects.NewContext(g, item), theOneRingBurden)
 	if n <= 0 {
 		return nil
 	}
@@ -125,10 +119,11 @@ func theOneRingUpkeepBurden(g *game.Game, item *game.StackItem) error {
 // CR 616 prompt, and reading before it resumes would draw for the
 // pre-placement count.
 func theOneRingTapDraw(g *game.Game, item *game.StackItem) error {
-	if !effects.OnBattlefield(g, item.SourceCardID) || effects.SourceIsNewObject(g, item) { // #1432
-		return nil
+	ctx := effects.NewContext(g, item)
+	if !effects.SourceIsStillThisPermanent(g, item) { // #1432: a new object takes no counter
+		return effects.DrawCards{Player: item.Controller, N: effects.SourceCounters(ctx, theOneRingBurden)}.Apply(ctx)
 	}
-	then := effects.NewContext(g, item).ItemTail(effects.ThenDrawPerCounter)
+	then := ctx.ItemTail(effects.ThenDrawPerCounter)
 	then.Carry = []uuid.UUID{item.SourceCardID}
 	then.Word = theOneRingBurden
 	return g.AddCounterByKeyedForEffect(uuid.Nil, item.SourceCardID, theOneRingBurden, 1, then)

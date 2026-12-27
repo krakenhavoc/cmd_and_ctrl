@@ -28,8 +28,10 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverAnotherCreatureEntersUnderYourControl("Slash — alliance: 2 damage to each opponent",
 				effects.Do(effects.DamageEachOpponent{N: 2})),
-			effects.WheneverThisAttacks("Slash — create a 2/2 red Mutant creature token",
+			// #8698: declared, so the bot prices what its own attack sets off.
+			effects.TriggerWithPurpose(effects.WheneverThisAttacks("Slash — create a 2/2 red Mutant creature token",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 red Mutant"), N: 1})),
+				game.Purpose{Fires: game.FiresSelfAttacks, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 2, CreatureTokenToughness: 2}),
 		},
 	})
 }

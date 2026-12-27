@@ -387,7 +387,7 @@
     font-size: 10px;
     text-transform: uppercase;
     letter-spacing: 0.14em;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-weight: 700;
   }
   .queue ol {
@@ -438,7 +438,7 @@
     flex: 0 0 auto;
     font-family: var(--font-mono);
     font-size: 12px;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     text-align: center;
     font-variant-numeric: tabular-nums;
   }
@@ -489,7 +489,7 @@
     font-size: 9px;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     flex: 0 0 auto;
   }
   .q-sub {

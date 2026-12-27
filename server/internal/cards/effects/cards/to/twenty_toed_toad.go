@@ -37,14 +37,12 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		HandSize:     []game.HandSizeStatic{effects.YourMaxHandSizeIs(20)},
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return ev.Actor == source.Controller && effects.B16PlayerAttackedWithAtLeast(ev, source, g, 2, twentyToedToadAttackLabel)
-			}, twentyToedToadAttackLabel, func(g *game.Game, item *game.StackItem) error {
+			effects.WheneverYouAttackWithAtLeast(2, twentyToedToadAttackLabel, func(g *game.Game, item *game.StackItem) error {
 				if err := effects.PutACounterOnThis(game.CounterPlusOne)(g, item); err != nil {
 					return err
 				}
 				return effects.DrawCards{Player: item.Controller, N: 1}.Apply(effects.NewContext(g, item))
-			})),
+			}),
 			effects.WheneverThisAttacks("Twenty-Toed Toad — you win the game with twenty counters or twenty cards in hand", func(g *game.Game, item *game.StackItem) error {
 				// CR 608.2h: a Toad that has left is read as it last
 				// existed on the battlefield.

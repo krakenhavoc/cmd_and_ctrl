@@ -632,6 +632,17 @@ describe("sounds", () => {
       expect(played()[0].volume).toBe(1);
     });
 
+    it("does not duck for an interface cue whose volume is 0", async () => {
+      const m = await load();
+      const duck: number[] = [];
+      m.onDuck((f) => duck.push(f));
+      m.setCategoryVolume("interface", 0);
+      m.play("attack");
+      m.play("your_turn");
+      expect(played()[0].volume).toBe(1);
+      expect(duck).toEqual([1]);
+    });
+
     it("ducks a voice line as well (#4410)", async () => {
       const m = await load();
       const { VoiceBus } = await import("./fx/voices");
@@ -665,6 +676,29 @@ describe("sounds", () => {
     expect(played()).toHaveLength(0);
   });
 
+  it("stops the sounds already playing when muted, and lets the music back up", async () => {
+    const m = await load();
+    const duck: number[] = [];
+    m.onDuck((f) => duck.push(f));
+    m.play("damage");
+    m.play("win");
+    const [damage, win] = played();
+    expect(duck.at(-1)).toBe(m.DUCK_FACTOR);
+    m.setMuted(true);
+    expect(damage.pause).toHaveBeenCalledTimes(1);
+    expect(win.pause).toHaveBeenCalledTimes(1);
+    expect(duck.at(-1)).toBe(1);
+  });
+
+  it("stays silent when a file turns out to be missing after a mute", async () => {
+    const m = await load();
+    for (const u of m.SOUND_MANIFEST.your_turn) FakeAudio.broken.add(u);
+    m.play("your_turn");
+    m.setMuted(true);
+    await settle();
+    expect(played()).toHaveLength(1);
+  });
+
   describe("length cap (#4567)", () => {
     it("caps the war cry at 2 s and fades the last 300 ms", async () => {
       const m = await load();
@@ -680,6 +714,15 @@ describe("sounds", () => {
       expect(a.pause).not.toHaveBeenCalled();
       vi.advanceTimersByTime(300);
       expect(a.volume).toBe(0);
+      expect(a.pause).toHaveBeenCalledTimes(1);
+    });
+
+    it("caps the turn change at 1.5 s", async () => {
+      const m = await load();
+      m.play("turn_change");
+      const [a] = played();
+      expect(a.pause).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(1500);
       expect(a.pause).toHaveBeenCalledTimes(1);
     });
 

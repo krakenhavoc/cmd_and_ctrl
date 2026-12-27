@@ -111,6 +111,11 @@ function targetingQuestion(state: TargetingState, batch: BatchPosition | null = 
   // line names the clause it is asking about right now (and the detail
   // says where in the walk the player is). Without this a two-slot card
   // asks the same question twice with no way to tell which slot is open.
+  // A mode's step is labelled with the mode's own sentence ("Destroy target
+  // land."), not with a target to put after "click".
+  if (state.steps.length > 1 && /^[A-Z].*\.$/.test(state.label ?? "")) {
+    return `${name} — ${state.label}`;
+  }
   if (state.steps.length > 1) return `${name} — click ${state.label || modeHint(state.mode)}`;
   return `Click ${modeHint(state.mode)} to target ${name}`;
 }

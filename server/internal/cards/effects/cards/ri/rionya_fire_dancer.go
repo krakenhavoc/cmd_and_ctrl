@@ -22,8 +22,8 @@ import (
 //
 // The copies are the target's copiable values (CR 707.2; the ruling: an
 // X in the mana cost is 0, and nothing but copiable values is copied),
-// each given haste as the token is made (TokenCopyGainsHaste); the tokens
-// are exiled this turn anyway, so "gain haste" has no duration to get wrong.
+// and each token that landed gains haste (TokensGainHaste), which a copy of
+// one does not have.
 // The tokens that actually landed are handed to the end step exile through
 // the creation's keyed tail (socB8ExileTokensAtNextEndStep, CR 603.7), the
 // shape Manaform Hellkite uses: a table waiting on a replacement prompt for
@@ -55,7 +55,6 @@ func rionyaCopies(g *game.Game, item *game.StackItem) error {
 	if !ok {
 		return nil
 	}
-	effects.TokenCopyGainsHaste(&tmpl)
 	x := 1 + g.CastTallyFor(ctx.Controller()).InstantSorcery
 	return g.CreateTokensKeyedForEffect(game.TokenCreation{
 		Controller: ctx.Controller(),
@@ -64,7 +63,7 @@ func rionyaCopies(g *game.Game, item *game.StackItem) error {
 	}, ctx.ItemTail(rionyaExileTheCopies))
 }
 
-// rionyaExileTheCopies is "exile them at the beginning of the next end
-// step". An on-disk key.
-var rionyaExileTheCopies = effects.SocB8ExileTokensAtNextEndStep("rionya-fire-dancer/exile-the-copies",
+// rionyaExileTheCopies is "they gain haste. Exile them at the beginning of
+// the next end step". An on-disk key.
+var rionyaExileTheCopies = effects.HasteAndExileTokensAtNextEndStep("rionya-fire-dancer/exile-the-copies", "Rionya, Fire Dancer",
 	"Rionya, Fire Dancer — exile the tokens")

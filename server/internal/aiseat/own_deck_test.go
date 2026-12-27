@@ -3,6 +3,7 @@ package aiseat_test
 import (
 	"context"
 	"math/rand/v2"
+	"reflect"
 	"sort"
 	"sync"
 	"testing"
@@ -84,7 +85,7 @@ func checkOwnRedDeck(t *testing.T, deck []aiseat.DeckCard) {
 		t.Errorf("decklist = %+v, want %+v", deck, want)
 	}
 	for name, w := range want {
-		if got[name] != w {
+		if !reflect.DeepEqual(got[name], w) {
 			t.Errorf("%s = %+v, want %+v", name, got[name], w)
 		}
 	}
@@ -137,7 +138,7 @@ func TestOwnDeckOfDoesNotDependOnLibraryOrder(t *testing.T) {
 		t.Fatalf("%+v != %+v", da, db)
 	}
 	for i := range da {
-		if da[i] != db[i] {
+		if !reflect.DeepEqual(da[i], db[i]) {
 			t.Errorf("entry %d: %+v != %+v", i, da[i], db[i])
 		}
 	}
@@ -280,5 +281,62 @@ func TestOwnDeckOfMarksTheSeatsAnyCardTutors(t *testing.T) {
 	}
 	if _, leak := got["Their Demonic Tutor"]; leak {
 		t.Errorf("another seat's tutor in this seat's library reached its list")
+	}
+}
+
+// TestOwnDeckOfMarksWhatTheSeatsSpellsReturn (#8549): a creature one of the
+// seat's own reanimation spells would take carries its printed body and
+// those spells' names. Persist takes no legendary creature, a creature no
+// spell returns is not marked, and another seat's creature and spell name
+// nothing.
+func TestOwnDeckOfMarksWhatTheSeatsSpellsReturn(t *testing.T) {
+	const (
+		oraclePersist = "367d4cf2-270f-4236-af10-7d5e8ea8c9fe"
+		oracleRites   = "d48e1545-7997-45ed-83a1-aee45b3d3d20"
+	)
+	list := func(t *testing.T, spells func(me, them uuid.UUID) []game.Card) map[string]aiseat.DeckCard {
+		room := newSecretRoom(t)
+		g := room.Game
+		me, them := g.Seats[0], g.Seats[1]
+		g.WithWriteLock(func() {
+			wurm := game.NewCard("Big Wurm", me.ID)
+			wurm.TypeLine, wurm.ManaCost, wurm.Power, wurm.Toughness, wurm.Keywords = "Creature — Wurm", "{7}", 6, 5, []string{"trample"}
+			king := game.NewCard("Old King", me.ID)
+			king.TypeLine, king.ManaCost, king.Power, king.Toughness = "Legendary Creature — Human", "{6}", 7, 7
+			theirs := game.NewCard("Their Wurm", them.ID)
+			theirs.TypeLine, theirs.ManaCost, theirs.Power, theirs.Toughness = "Creature — Wurm", "{7}", 6, 6
+			me.Library.Cards = append(me.Library.Cards, wurm, king, theirs)
+			me.Library.Cards = append(me.Library.Cards, spells(me.ID, them.ID)...)
+		})
+		got := map[string]aiseat.DeckCard{}
+		for _, d := range aiseat.OwnDeckOf(g, me.ID) {
+			got[d.Name] = d
+		}
+		if _, leak := got["Their Wurm"]; leak {
+			t.Error("another seat's creature reached this seat's list")
+		}
+		return got
+	}
+	spell := func(name, oracle string, owner uuid.UUID) game.Card {
+		c := game.NewCard(name, owner)
+		c.OracleID, c.TypeLine, c.ManaCost = oracle, "Sorcery", "{1}{B}"
+		return c
+	}
+
+	got := list(t, func(me, _ uuid.UUID) []game.Card {
+		return []game.Card{spell("Persist", oraclePersist, me), spell("Unburial Rites", oracleRites, me)}
+	})
+	wurm := aiseat.DeckCard{Name: "Big Wurm", ManaValue: 7, Creature: true, Power: 6, Toughness: 5, Keywords: []string{"trample"},
+		ReturnedBy: []string{"Persist", "Unburial Rites"}, Count: 1}
+	if !reflect.DeepEqual(got["Big Wurm"], wurm) {
+		t.Errorf("Big Wurm = %+v, want %+v", got["Big Wurm"], wurm)
+	}
+	if k := got["Old King"]; !reflect.DeepEqual(k.ReturnedBy, []string{"Unburial Rites"}) {
+		t.Errorf("Old King is returned by %v, want Unburial Rites alone", k.ReturnedBy)
+	}
+
+	got = list(t, func(_, them uuid.UUID) []game.Card { return []game.Card{spell("Unburial Rites", oracleRites, them)} })
+	if w := got["Big Wurm"]; w.Creature || w.ReturnedBy != nil {
+		t.Errorf("with only another seat's Unburial Rites, Big Wurm = %+v, want nothing marked", w)
 	}
 }

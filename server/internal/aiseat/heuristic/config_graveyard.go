@@ -10,6 +10,14 @@ type GraveyardConfig struct {
 	// off in BaselineConfig and the arena's
 	// `heuristic-without:GraveyardDrainFirst`.
 	GraveyardDrainFirst bool
+	// ReanimationWaitsForSetup charges a reanimation cast what a better
+	// creature is worth that a card the bot can use now would put into its
+	// graveyard first (Entomb, Buried Alive, a discard outlet), less a
+	// turn's wait, and credits that card's cast with it
+	// (reanimation_setup.go, #8549). It needs DrawsReadOwnLibrary for the
+	// library's creatures. On in DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:ReanimationWaitsForSetup`.
+	ReanimationWaitsForSetup bool
 	// MillsKeepLibrary refuses an optional mill of the bot's own library, a
 	// "you may mill" confirm (PendingChoiceView.AcceptMills) or a row whose
 	// effect mills it (Purpose.SelfMills), that would leave the library
@@ -511,6 +519,7 @@ type GraveyardConfig struct {
 func graveyardDefaults(c *GraveyardConfig) {
 	c.PriceReanimation = true
 	c.SelfMillWeight = 0.50
+	c.ReanimationWaitsForSetup = true
 	// #4559: a mana sink spent last, an exile priced by what it takes.
 	c.PriceGraveyardExile = true
 	// #3870: a mill cost priced like the dredge's mill.
@@ -656,6 +665,7 @@ func graveyardBaseline(c *GraveyardConfig) {
 	c.ReturnSeesSurveilKill = false
 	c.PriceGraveyardToHand = false
 	c.SelfMillWeight = 0
+	c.ReanimationWaitsForSetup = false
 	c.ActivationReturnsTokenCost = false
 	c.ReturnReadsNonbasicDiscard = false
 	// #3870: a mill cost, read as free before it.

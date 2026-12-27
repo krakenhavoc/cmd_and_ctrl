@@ -19,9 +19,9 @@ import (
 // is the first main phase on an ordinary turn, and the mana arrives
 // when the trigger resolves, so it empties with the pool at the end
 // of the step like any other (CR 106.4). The count is read when the
-// trigger RESOLVES from the live permanent, so a counter added in
-// response is included; a Market that has left the battlefield by
-// then adds nothing.
+// trigger RESOLVES, so a counter added in response is included; a
+// Market that has left the battlefield by then is read as it last
+// existed there (CR 608.2h).
 //
 // No simplification.
 func init() {
@@ -35,14 +35,11 @@ func init() {
 				return ok
 			}, "Black Market — put a charge counter", effects.Do(effects.CounterOnThis{Kind: game.CounterCharge, N: 1})),
 			effects.AtYourPrecombatMain("Black Market — add {B} for each charge counter", func(g *game.Game, item *game.StackItem) error {
-				if effects.SourceIsNewObject(g, item) {
+				n := effects.SourceCounters(effects.NewContext(g, item), game.CounterCharge)
+				if n <= 0 {
 					return nil
 				}
-				src, ok := g.LookupCardForEffect(item.SourceCardID)
-				if !ok || src.Counters["charge"] == 0 {
-					return nil
-				}
-				return g.AddManaWithOptionsForEffect(item.Controller, item.SourceCardID, "", game.AddManaOptions{Amount: effects.ManaN(src.Counters["charge"], "B")})
+				return g.AddManaWithOptionsForEffect(item.Controller, item.SourceCardID, "", game.AddManaOptions{Amount: effects.ManaN(n, "B")})
 			}),
 		},
 	})

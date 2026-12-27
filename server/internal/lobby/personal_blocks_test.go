@@ -175,7 +175,7 @@ func TestPersonalBlockLeavesASeatedPersonSeated(t *testing.T) {
 		t.Errorf("a seated Bob's preview: %+v", a)
 	}
 	a := s.join(t, s.bobTok, gid, invite)
-	if a.status != http.StatusConflict || !strings.Contains(a.body, ErrAlreadySeated.Error()) {
+	if a.status != http.StatusConflict || !strings.Contains(a.body, refusalText(ErrAlreadySeated)) {
 		t.Errorf("a seated Bob joining again: %+v; want the already-seated blockAnswer", a)
 	}
 }

@@ -64,6 +64,14 @@ function serve(routes: Record<string, Answer>): void {
 const sent = (method: string, path: string): Call[] =>
   calls.filter((c) => c.method === method && c.url.split("?")[0] === path);
 
+// jsdom has none; the pick bar's height is read with it (#8884).
+class FakeObserver {
+  observe(): void {}
+  unobserve(): void {}
+  disconnect(): void {}
+}
+(globalThis as { ResizeObserver?: unknown }).ResizeObserver ??= FakeObserver;
+
 // ---- A WebSocket that the test drives ----
 
 class FakeSocket {
@@ -1838,7 +1846,7 @@ describe("a draft that is gone, and a lost connection", () => {
     const note = c.querySelector('[data-testid="draft-reconnecting"]')!;
     expect(note.getAttribute("role")).toBe("status");
     expect(text(note)).toContain("Connection lost. Reconnecting…");
-    expect(text(note)).toContain("a card is picked for you when the timer runs out");
+    expect(text(note)).toContain("a card is picked for you after 10 seconds");
     expect(text(c.querySelector('[data-testid="draft-pool"]'))).toContain("Thundertrap Trainer");
     expect(button(c, "Pick 1 card").disabled).toBe(true);
 
@@ -2811,5 +2819,23 @@ describe("the card chosen when the timer runs out (#8792)", () => {
     expect(pile("side")).toContain(mine.name);
     expect(pile("main")).toContain(other.name);
     await afterDrag();
+  });
+});
+
+describe("the corner buttons and the pick bar on a phone (#8884)", () => {
+  it("lifts the buttons by the bar's height while there is a pack to pick from", async () => {
+    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(109);
+    const c = await room(view());
+    const fabs = c.querySelector<HTMLElement>('[data-testid="draft-corner-buttons"]')!;
+    expect(fabs.classList.contains("lifted")).toBe(true);
+    expect(fabs.style.getPropertyValue("--lift")).toBe("109px");
+    // Deck view has no pick bar, nor has the wait for the others.
+    const deck = fabs.querySelector<HTMLButtonElement>('[data-testid="draft-deck-view-button"]')!;
+    click(deck);
+    expect(fabs.classList.contains("lifted")).toBe(false);
+    click(deck);
+    expect(fabs.classList.contains("lifted")).toBe(true);
+    socket().frame("draft", view({ seq: 13, pack: undefined, take: 0 }));
+    expect(fabs.classList.contains("lifted")).toBe(false);
   });
 });

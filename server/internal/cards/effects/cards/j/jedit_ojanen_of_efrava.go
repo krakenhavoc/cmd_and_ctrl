@@ -23,9 +23,11 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"forestwalk"},
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventAttack, game.EventBlock}, effects.ThisAttacksOrBlocks,
+			// #8698: the attack half, declared so the bot prices its own attack.
+			effects.TriggerWithPurpose(effects.OnAny([]game.EventKind{game.EventAttack, game.EventBlock}, effects.ThisAttacksOrBlocks,
 				"Jedit Ojanen of Efrava — create a 2/2 green Cat Warrior creature token with forestwalk",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 green Cat Warrior with forestwalk"), N: 1})),
+				game.Purpose{Fires: game.FiresSelfAttacks, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 2, CreatureTokenToughness: 2, CreatureTokenKeywords: "forestwalk"}),
 		},
 	})
 }

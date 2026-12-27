@@ -1,7 +1,7 @@
 // Interface cues (ADR 0209 §2, #4394): the sounds that tell the local seat
 // the game is waiting on them, before they read anything.
 //
-//   your_turn      your turn begins (the untap step reaches your seat)
+//   your_turn      your turn begins
 //   priority       you hold priority and it is a real decision
 //   prompt         a choice is waiting for you
 //   timer_warning  a turn clock is running out (no clock exists yet; the
@@ -49,16 +49,19 @@ export function isRealPriority(f: CueFrame): boolean {
 }
 
 /**
- * turnBeginCue is the sound for a step change: `your_turn` when the untap
- * step begins on the viewer's turn, `turn_change` when it begins on anyone
- * else's, and null for every other step change.
+ * turnBeginCue is the sound for a new turn: `your_turn` when it is the
+ * viewer's, `turn_change` when it is anyone else's. A turn is told by
+ * `TurnView.seq`, not by the untap step: nobody gets priority in that step
+ * (CR 502.4), so the server walks through it and the first frame of a turn
+ * is normally its upkeep. The first frame is the baseline and is silent,
+ * and so is a lower number (an undo, or the next game on the same page).
  */
 export function turnBeginCue(
-  prevStep: string | null,
-  step: string,
+  prevSeq: number | null,
+  seq: number,
   viewerIsActive: boolean,
 ): SoundName | null {
-  if (prevStep === null || step === prevStep || step !== "untap") return null;
+  if (prevSeq === null || seq <= prevSeq) return null;
   return viewerIsActive ? "your_turn" : "turn_change";
 }
 

@@ -932,7 +932,7 @@
     background: none;
     border: 1px solid var(--border);
     border-radius: 6px;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     cursor: pointer;
     font-size: 13px;
     line-height: 1;
@@ -995,7 +995,7 @@
     display: inline-flex;
     width: 11px;
     height: 11px;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .kw :global(svg) {
     width: 100%;
@@ -1013,7 +1013,7 @@
   }
   .struct-pip .counter {
     font-variant-numeric: tabular-nums;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .stat strong {
     font-variant-numeric: tabular-nums;
@@ -1031,7 +1031,7 @@
     background: none;
     border: none;
     padding: 0;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font: inherit;
     font-size: 11px;
     cursor: pointer;
@@ -1044,7 +1044,7 @@
     color: var(--fg);
   }
   .quiet {
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-size: 11px;
   }
 </style>

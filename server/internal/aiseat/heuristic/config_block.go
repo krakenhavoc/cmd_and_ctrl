@@ -637,6 +637,14 @@ type BlockConfig struct {
 	// it deal (block_own_amps.go, #7141). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-blockownamps`.
 	BlockOwnDamageBonus bool
+	// BlockIncomingAmps has a block read the damage amplifiers on each
+	// opposing attacker aimed at the bot or its permanents: its
+	// controller's (Angrath's Marauders, Torbran), and a third seat's
+	// AnySource one (Gisela); and an own-turn life doubler (Bloodletter)
+	// on the life the bot can lose (block_incoming_amps.go, #7750). Needs
+	// DamageAmplifiers. On in DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:BlockIncomingAmps`.
+	BlockIncomingAmps bool
 	// BlockFreeGangKills credits each step of a gang block with the
 	// attacker's kill when every blocker in it dies for free under the
 	// bot's own death payoffs and the free blockers on offer complete
@@ -717,6 +725,21 @@ type BlockConfig struct {
 	// graveyard on its own trigger worth nothing (block_returns.go,
 	// #7637). Off (the baseline) it is a card gone for good.
 	BlockKillReturns bool
+	// BlockKillsHalvers prices the kill of a declared halving attacker
+	// (Purpose.HalvesLife: Shredder, Shadow Master) with the halvings it
+	// would go on dealing, counted in opposing_yield.go's yield as a
+	// removal target's are, and charges a kill the cards its controller's
+	// clamp draws as it dies (Skullclamp; block_halvers.go, #7725). Off
+	// (the baseline) a halving row yields nothing past this combat and the
+	// kill's draws are not counted.
+	BlockKillsHalvers bool
+	// BlockReadsDamageSacrifices reads an attacker whose controller
+	// sacrifices permanents instead of it being dealt damage
+	// (Purpose.DamageSacrificesPermanents: Dralnu, Lich Lord;
+	// damage_sacrifices.go, #7727): a block kills nothing of it, and each
+	// point its blockers deal it is worth its controller's cheapest
+	// permanent. Off (the baseline) it is a body damage kills.
+	BlockReadsDamageSacrifices bool
 	// BlockKillReturnsDying makes killing an attacker that a permanent of
 	// its controller's returns as it dies (Luminous Broodmoth, a nontoken
 	// creature without flying) worth nothing, as BlockKillReturns prices
@@ -946,6 +969,8 @@ func blockDefaults(c *BlockConfig) {
 	c.BlockStopsHits = true
 	// #7141: Gisela's doubling and halving in a block.
 	c.BlockOwnDamageBonus = true
+	// #7750: and the attackers' amplifiers on their damage at it.
+	c.BlockIncomingAmps = true
 	// #7141: a gang of free deaths built up to a kill.
 	c.BlockFreeGangKills = true
 	// #7724: an earthbent land that dies in a block comes back.
@@ -969,6 +994,10 @@ func blockDefaults(c *BlockConfig) {
 	c.BlockDropsSpentEnters = true
 	c.BlockCountsEnterBurn = true
 	c.BlockKillReturns = true
+	// #7725: a halving attacker's kill stops its later halvings.
+	c.BlockKillsHalvers = true
+	// #7727: damage to Dralnu sacrifices permanents instead.
+	c.BlockReadsDamageSacrifices = true
 	// #8176: and one its controller's Luminous Broodmoth returns.
 	c.BlockKillReturnsDying = true
 	// #7550: a 1/1 can't block Questing Beast.
@@ -1048,6 +1077,7 @@ func blockBaseline(c *BlockConfig) {
 	c.BlockSpendsSaves = false
 	c.BlockStopsHits = false
 	c.BlockOwnDamageBonus = false
+	c.BlockIncomingAmps = false
 	c.BlockFreeGangKills = false
 	c.BlockEarthbendReturns = false
 	c.BlockSourceGrowth = false
@@ -1095,6 +1125,8 @@ func blockBaseline(c *BlockConfig) {
 	c.BlockDropsSpentEnters = false
 	c.BlockCountsEnterBurn = false
 	c.BlockKillReturns = false
+	c.BlockKillsHalvers = false
+	c.BlockReadsDamageSacrifices = false
 	c.BlockKillReturnsDying = false
 	c.ReadBlockerBars = false
 	c.ReadAttackerBars = false

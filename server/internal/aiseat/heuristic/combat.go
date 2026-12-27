@@ -1544,6 +1544,9 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 	if st.myEval != nil {
 		life = st.myEval.Life
 	}
+	// #7750 (Config.BlockIncomingAmps): under the attacker's Bloodletter
+	// each point costs two (block_incoming_amps.go).
+	life = p.blockLife(st, life)
 	// #6791 (Config.BlockLifeGainDrains): the life the attackers'
 	// lifelink drains take, whatever is blocked.
 	sureDrain, pickedDrain := p.combatLifeGainDrains(st)
@@ -1593,6 +1596,7 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 	// #8231 (Config.BlockSetReadsShields): nor under a shield already up.
 	if p.cfg.BlockSetSurvives && !fogCovers && !(shielded && p.cfg.BlockSetReadsShields) {
 		b := newBlockSet(st, moves)
+		b.life = p.blockLife(st, b.life)
 		b.fsTramples = p.cfg.BlockFirstStrikeTramples
 		if deaths != nil {
 			b.deaths = deaths

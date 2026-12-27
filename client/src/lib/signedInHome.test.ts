@@ -9,6 +9,7 @@ import {
   isPublicRoute,
   joinBoxFor,
   myTables,
+  needsOwnSeat,
   oauthCompleteTarget,
   returnRouteFor,
   routeRedirect,
@@ -331,6 +332,22 @@ describe("joinBoxFor (§1 item 3)", () => {
     expect(GUEST_CODE_MESSAGE).toBe(
       "This browser is seated as a guest. Open the invite link instead, or link Discord from your table's menu.",
     );
+  });
+});
+
+describe("needsOwnSeat: a table opened by its address (ADR 0162 §3)", () => {
+  it("asks for a signed-in person's seat at a table their session is not bound to", () => {
+    expect(needsOwnSeat(sess("identified", USER), "g1")).toBe(true);
+    expect(needsOwnSeat(sess("player", USER, { gameID: "g2" }), "g1")).toBe(true);
+    expect(needsOwnSeat(sess("spectator", USER, { gameID: "g2" }), "g1")).toBe(true);
+  });
+  it("leaves a seat at this table, a guest, an admin and a visitor alone", () => {
+    expect(needsOwnSeat(sess("player", USER, { gameID: "g1" }), "g1")).toBe(false);
+    expect(needsOwnSeat(sess("spectator", USER, { gameID: "g1" }), "g1")).toBe(false);
+    expect(needsOwnSeat(sess("player", NIL, { gameID: "g2" }), "g1")).toBe(false);
+    expect(needsOwnSeat(sess("identified", USER, { admin: true }), "g1")).toBe(false);
+    expect(needsOwnSeat(sess("admin"), "g1")).toBe(false);
+    expect(needsOwnSeat(null, "g1")).toBe(false);
   });
 });
 

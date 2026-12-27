@@ -8,6 +8,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -200,6 +201,52 @@ func TestReportsAreRateLimitedPerReporter(t *testing.T) {
 	}
 	// Another reporter at the same table still has their own allowance.
 	wantCode(t, s.report(t, meta.ID, carol.Token, bob.PlayerID, "me too"), http.StatusCreated)
+}
+
+// Two people at a table can write under one name (#8862): only the
+// reported seat's own lines are marked, and an excerpt carries no ids.
+func TestReportMarksOnlyTheReportedSeatsLines(t *testing.T) {
+	s := newReportStack(t, nil)
+	meta, alice, bob, carol := s.reportTable(t)
+	room := s.l.RoomOf(meta.ID)
+	say := func(id, text string) {
+		room.RecordChat(protocol.ChatPayload{AuthorID: id, AuthorName: "Bob", Text: text, Timestamp: "2026-10-13T00:00:00Z"})
+	}
+	say(carol.PlayerID.String(), "innocent")
+	say(bob.PlayerID.String(), "nasty")
+	say("", "from a spectator called Bob")
+	wantCode(t, s.report(t, meta.ID, alice.Token, bob.PlayerID, "rude"), http.StatusCreated)
+
+	got := map[string]bool{}
+	for _, l := range s.adminList(t).Reports[0].Excerpt {
+		if l.Reported == nil {
+			t.Fatalf("line %q does not say who wrote it", l.Text)
+		}
+		got[l.Text] = *l.Reported
+	}
+	if len(got) != 3 || got["innocent"] || !got["nasty"] || got["from a spectator called Bob"] {
+		t.Errorf("marks = %v, want only Bob's own line", got)
+	}
+}
+
+// A report stored before #8862 has no mark, which must read as unknown
+// and not as "somebody else wrote it".
+func TestAnOlderReportsLinesCarryNoMark(t *testing.T) {
+	s := newReportStack(t, NewSQLStore(openTestDB(t, t.TempDir())))
+	ctx, cancel := storeCtx()
+	defer cancel()
+	if err := s.l.store.AddReport(ctx, ReportRecord{
+		ID: uuid.New(), CreatedAt: time.Now().UTC(), GameID: uuid.New(), ReportedName: "Bob", Reason: "x",
+		Excerpt: []ReportLine{{Author: "Bob", Text: "old", At: "t"}},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	resp := doGet(t, s.srv, "/admin/reports", adminSession(t, s.a))
+	defer resp.Body.Close()
+	body, _ := io.ReadAll(resp.Body)
+	if !strings.Contains(string(body), `"excerpt":[{"author":"Bob","text":"old","at":"t"}]`) {
+		t.Errorf("an older report's line gained a field: %s", body)
+	}
 }
 
 func TestAdminDismissesAReport(t *testing.T) {

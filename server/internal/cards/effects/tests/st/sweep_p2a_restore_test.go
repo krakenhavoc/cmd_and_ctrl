@@ -270,8 +270,8 @@ func TestDeterminedIterationPopulatePickIsARestorePoint(t *testing.T) {
 	if copyID == uuid.Nil {
 		t.Fatal("no copy was made after the restored answer")
 	}
-	if cp, _ := g.LookupCardForEffect(copyID); !effectstest.HasKeywordForTest(cp.Keywords, "haste") {
-		t.Errorf("the restored copy has no haste: %v", cp.Keywords)
+	if !effectstest.HasEffectiveKeyword(t, g, copyID, "haste") {
+		t.Error("the restored copy has no haste")
 	}
 	effectstest.AdvanceTo(t, g, game.StepEnd)
 	effectstest.PassPriorityAroundTable(t, g)

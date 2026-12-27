@@ -248,7 +248,7 @@
     align-items: center;
     gap: 6px;
     font-size: 12.5px;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .ghost-link {
     display: inline-flex;
