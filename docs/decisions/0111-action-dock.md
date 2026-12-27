@@ -495,9 +495,10 @@ While a `flow` request with a Cancel or Back is open, Undo now presses that butt
 
 ---
 
-## Amendment: the same key twice (#8912)
+## Amendment: the same key twice (#8912, #8913)
 
 2026-12-27. §1's keyboard focus put a keyboard player one repeated key from something bigger than they meant.
 
 - **A block declaration's dialog takes the focus, not its primary.** The Space that passes into declare blockers is often pressed again, and "No blocks" cannot be taken back. It now opens as a yes/no question does (`focus: "dialog"`): Enter on the dialog presses nothing while the button reads **No blocks**, and **Done blocking** once a blocker is staged. Space does not pass either: a defender who still owes blocks holds no priority, and the shortcut says so. This supersedes "the primary button takes focus" in §1 for block declarations; the other primary requests keep it.
 - **The focus outlives the element that had it.** A land that taps moves to another pile, and a card in a scry, a surveil, the trigger order or the sideboarding screen moves to another place in a list. The keyboard focus stays on the card, or goes to the same button in the place it left. It never falls to the page, where Space is Pass and Enter is Done. A focus that only a mouse click left is still let go (#8787).
+- **A card's ability menu takes the keyboard like the ⋯ menu.** Opened from the keyboard, its first enabled row has the focus; the arrow keys, Home and End move; Escape, Tab and choosing a row give the focus back to the card. Opened with the mouse, the focus stays put until an arrow key is pressed.

@@ -415,7 +415,9 @@ Every PR that touches UI meets this:
 - **Visible focus on every interactive element.** Buttons and `.btn` get a 2px
   `--accent-strong` outline at 2px offset on `:focus-visible`; inputs get an
   `--accent` border and a 3px `--accent-soft` ring. Links get the browser's ring
-  unless their component styles one. Never remove an outline without a replacement. The
+  unless their component styles one. A board card's is the button's, at 4px, outside
+  the ring its state draws (target, pick, selection, attack, block), so both read;
+  it stands in for the ready ring. Never remove an outline without a replacement. The
   `accessibility.alwaysShowFocus` setting forces outlines on `:focus` too.
 - **Contrast.** Body text is `--fg` or `--fg-muted` on a surface (both above
   6:1 in every picker skin). `--fg-dim` is for non-essential text only. Text on
