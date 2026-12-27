@@ -46,7 +46,7 @@
   } from "../lib/api";
   import { awayOfferFor, awayOfferRequest, standInSelf, type AwayAction } from "../lib/away";
   import StandInBanner from "../lib/components/board/StandInBanner.svelte";
-  import { rematchPlan } from "../lib/rematch";
+  import { notStartedText, rematchHash, rematchPlan } from "../lib/rematch";
   import { reportTargets } from "../lib/moderation";
   import { canLinkDiscord, linkDiscordLabel, signedInUserID } from "../lib/myGames";
   import { castPreviewParamsFromPayload } from "../lib/castPreview";
@@ -3295,15 +3295,19 @@
     return () => clearTimeout(t);
   });
   // #3285, ADR 0164: the host's Rematch, and the others' Join / No thanks.
-  // Offering and accepting swap this tab to a seat at the new table.
+  // Offering and accepting swap this tab to a seat at the new table: the
+  // host lands in the lobby to start it, the others on its board.
   const rematch = $derived(rematchPlan(view, viewerID, isPracticeGame(gameID)));
   let rematchBusy = $state(false);
-  async function runRematch(go: () => Promise<{ gameID?: string } | void>): Promise<void> {
+  async function runRematch(
+    go: () => Promise<{ gameID?: string } | void>,
+    role: "host" | "guest" = "guest",
+  ): Promise<void> {
     if (rematchBusy) return;
     rematchBusy = true;
     try {
       const s = await go();
-      if (s && s.gameID) navigate(`#/games/${s.gameID}`);
+      if (s && s.gameID) navigate(rematchHash(role, s.gameID));
     } catch (err) {
       lastError.set({
         code: "rematch",
@@ -3315,8 +3319,8 @@
     }
   }
   const rematchActions = {
-    onOffer: () => void runRematch(() => offerRematch(gameID)),
-    onOpen: (id: string) => navigate(`#/games/${id}`),
+    onOffer: () => void runRematch(() => offerRematch(gameID), "host"),
+    onOpen: (id: string) => navigate(rematchHash("host", id)),
     onAccept: () => void runRematch(() => acceptRematch(gameID)),
     onLeave: () => void runRematch(() => leaveRematch(gameID)),
   };
@@ -3846,6 +3850,13 @@
                     {L.sideboardOpen}
                   </button>
                 {/if}
+              </div>
+            {:else if view.state === "lobby"}
+              <!-- #8797: a table that has not started looks like an empty
+                   board, and only the lobby can start it. -->
+              <div class="att" role="status">
+                <span class="att-label">Not started</span>
+                <span class="att-text">{notStartedText(view, viewerID)}</span>
               </div>
             {:else if mulligansOpen && !gameEnded}
               <div class="att mulligan-banner" aria-label={L.openingHandDecisions}>

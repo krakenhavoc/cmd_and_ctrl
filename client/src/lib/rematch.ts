@@ -15,6 +15,7 @@
 // is left to host, the first human seat. Only that seat can offer, so a
 // button shown to anyone else would only fail.
 
+import { L } from "./labels";
 import type { GameView, PlayerView } from "./protocol";
 
 export type RematchPlan =
@@ -63,4 +64,25 @@ export function rematchPlan(
     return { kind: "none" };
   }
   return rematchHostSeat(view)?.id === viewerID ? { kind: "offer" } : { kind: "none" };
+}
+
+/**
+ * Where the host goes once the rematch's table is made, and again from
+ * "open table": the lobby, where the table has its Start button (ADR 0164
+ * §1). The board of a table that has not started has no way to start it
+ * (#8797). A player who accepts goes to the board, which comes alive when
+ * the host starts.
+ */
+export function rematchHash(role: "host" | "guest", gameID: string): string {
+  return role === "host" ? "#/lobby" : `#/games/${gameID}`;
+}
+
+/**
+ * What the board of a table that has not started says (#8797): who it is
+ * waiting for, or for the host, where Start is.
+ */
+export function notStartedText(view: GameView, viewerID: string | null): string {
+  const host = rematchHostSeat(view);
+  if (host && host.id === viewerID) return "Start the game from the lobby.";
+  return `${L.waitingFor(`${host?.name || "the host"} to start`)}.`;
 }

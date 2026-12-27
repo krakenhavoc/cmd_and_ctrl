@@ -29,9 +29,9 @@ const (
 // reachable and the controller never is.
 func TestKnightRampagerMustAttackAnOpponentChosenAtRandom(t *testing.T) {
 	seen := map[int]bool{}
-	for key := byte(0); key < 48 && len(seen) < 3; key++ {
+	for key := 0; key < effectstest.D5681Keys && len(seen) < 3; key++ {
 		g := effectstest.NewCatalogGame(t)
-		g.SetRNGKeyForTest(effectstest.RandomModesKey(key))
+		g.SetRNGKeyForTest(effectstest.D5681SearchKey(key))
 		me := g.Seats[0]
 		knight := effectstest.B12Push(g, me.ID, "Knight Rampager", "Artifact Creature — Knight", knightRampagerOracle, 6, 5)
 		effectstest.AdvanceTo(t, g, game.StepBeginCombat)
@@ -51,7 +51,7 @@ func TestKnightRampagerMustAttackAnOpponentChosenAtRandom(t *testing.T) {
 		seen[seatOfPlayer(g, must[0])] = true
 	}
 	if len(seen) != 3 {
-		t.Errorf("48 draws reached %d of the 3 opponents", len(seen))
+		t.Errorf("%d draws reached %d of the 3 opponents", effectstest.D5681Keys, len(seen))
 	}
 }
 
@@ -59,9 +59,9 @@ func TestKnightRampagerMustAttackAnOpponentChosenAtRandom(t *testing.T) {
 // stack, and the Knight deals that opponent 4.
 func TestKnightRampagerDiesAndHitsAnOpponentChosenAtRandom(t *testing.T) {
 	seen := map[int]bool{}
-	for key := byte(0); key < 48 && len(seen) < 3; key++ {
+	for key := 0; key < effectstest.D5681Keys && len(seen) < 3; key++ {
 		g := effectstest.NewCatalogGame(t)
-		g.SetRNGKeyForTest(effectstest.RandomModesKey(key))
+		g.SetRNGKeyForTest(effectstest.D5681SearchKey(key))
 		me := g.Seats[0]
 		knight := effectstest.B12Push(g, me.ID, "Knight Rampager", "Artifact Creature — Knight", knightRampagerOracle, 6, 5)
 		effectstest.AdvanceToMain(t, g)
@@ -92,17 +92,17 @@ func TestKnightRampagerDiesAndHitsAnOpponentChosenAtRandom(t *testing.T) {
 		seen[hit] = true
 	}
 	if len(seen) != 3 {
-		t.Errorf("48 draws reached %d of the 3 opponents", len(seen))
+		t.Errorf("%d draws reached %d of the 3 opponents", effectstest.D5681Keys, len(seen))
 	}
 }
 
 // kissGame casts `spell` for seat 0 at `targets` and has seat 1 answer
 // it with Chef's Kiss, under the RNG key `key`. Returns the game, the
 // spell and the Kiss, with the Kiss on top of the stack.
-func kissGame(t *testing.T, key byte, setup func(g *game.Game), name, typeLine, oracle string, targets func(g *game.Game) []game.TargetRef) (*game.Game, uuid.UUID, uuid.UUID) {
+func kissGame(t *testing.T, key int, setup func(g *game.Game), name, typeLine, oracle string, targets func(g *game.Game) []game.TargetRef) (*game.Game, uuid.UUID, uuid.UUID) {
 	t.Helper()
 	g := effectstest.NewCatalogGame(t)
-	g.SetRNGKeyForTest(effectstest.RandomModesKey(key))
+	g.SetRNGKeyForTest(effectstest.D5681SearchKey(key))
 	if setup != nil {
 		setup(g)
 	}
@@ -163,7 +163,7 @@ func boltAtSeat1(g *game.Game) []game.TargetRef {
 // — never at the Kiss's controller, and every one of them reachable.
 func TestChefsKissStealsCopiesAndReselectsAtRandom(t *testing.T) {
 	seen := map[int]bool{}
-	for key := byte(0); key < 48 && len(seen) < 3; key++ {
+	for key := 0; key < 48 && len(seen) < 3; key++ {
 		g, bolt, kiss := kissGame(t, key, nil, "Lightning Bolt", "Instant", effectstest.LightningBoltOracle, boltAtSeat1)
 		you := g.Seats[1].ID
 		resolveKiss(t, g, kiss)
@@ -195,7 +195,7 @@ func TestChefsKissStealsCopiesAndReselectsAtRandom(t *testing.T) {
 // a third player can be reselected onto that same player.
 func TestChefsKissCanRedrawTheCurrentTarget(t *testing.T) {
 	redrawn := false
-	for key := byte(0); key < 48 && !redrawn; key++ {
+	for key := 0; key < effectstest.D5681Keys && !redrawn; key++ {
 		g, bolt, kiss := kissGame(t, key, nil, "Lightning Bolt", "Instant", effectstest.LightningBoltOracle, func(g *game.Game) []game.TargetRef {
 			return []game.TargetRef{{Kind: game.TargetPlayer, ID: g.Seats[2].ID}}
 		})
@@ -205,7 +205,7 @@ func TestChefsKissCanRedrawTheCurrentTarget(t *testing.T) {
 		}
 	}
 	if !redrawn {
-		t.Error("48 draws never landed on the Bolt's current target; a reselection draws over all legal targets")
+		t.Errorf("%d draws never landed on the Bolt's current target; a reselection draws over all legal targets", effectstest.D5681Keys)
 	}
 }
 
@@ -214,7 +214,7 @@ func TestChefsKissCanRedrawTheCurrentTarget(t *testing.T) {
 // Kiss controller's, and its own creature lives.
 func TestChefsKissNeverPicksAPermanentYouControl(t *testing.T) {
 	seen := map[string]bool{}
-	for key := byte(0); key < 48 && len(seen) < 2; key++ {
+	for key := 0; key < 48 && len(seen) < 2; key++ {
 		var mine, mine2, other0, other2 uuid.UUID
 		setup := func(g *game.Game) {
 			other0 = effectstest.B12Creature(g, g.Seats[0].ID, "Bear Zero", "Creature — Bear", 2, 2)
@@ -282,7 +282,7 @@ func TestChefsKissKeepsTargetsWhenNothingElseCanBeSelected(t *testing.T) {
 // The draw is the keyed stream: an undo of the Kiss's resolution and a
 // second resolution points the spell and the copy where the first did.
 func TestChefsKissReplaysTheDrawAfterUndo(t *testing.T) {
-	for key := byte(0); key < 6; key++ {
+	for key := 0; key < 6; key++ {
 		g, bolt, kiss := kissGame(t, key, nil, "Lightning Bolt", "Instant", effectstest.LightningBoltOracle, boltAtSeat1)
 		pre := g.Clone()
 		resolve := func() (game.TargetRef, game.TargetRef) {
@@ -365,9 +365,9 @@ func TestTargetsOnlyASinglePermanentOrPlayer(t *testing.T) {
 // opponents as it goes on the stack, and that opponent gets it.
 func TestWitchHuntGoesToAnOpponentChosenAtRandom(t *testing.T) {
 	seen := map[int]bool{}
-	for key := byte(0); key < 48 && len(seen) < 3; key++ {
+	for key := 0; key < effectstest.D5681Keys && len(seen) < 3; key++ {
 		g := effectstest.NewCatalogGame(t)
-		g.SetRNGKeyForTest(effectstest.RandomModesKey(key))
+		g.SetRNGKeyForTest(effectstest.D5681SearchKey(key))
 		me := g.Seats[0]
 		wh := effectstest.B12Push(g, me.ID, "Witch Hunt", "Enchantment", witchHuntOracle, 0, 0)
 		effectstest.AdvanceToEndStepOf(t, g, 0)
@@ -389,7 +389,7 @@ func TestWitchHuntGoesToAnOpponentChosenAtRandom(t *testing.T) {
 		}
 	}
 	if len(seen) != 3 {
-		t.Errorf("48 draws reached %d of the 3 opponents", len(seen))
+		t.Errorf("%d draws reached %d of the 3 opponents", effectstest.D5681Keys, len(seen))
 	}
 }
 

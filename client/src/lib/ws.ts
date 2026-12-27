@@ -1,4 +1,4 @@
-import { type Writable } from "svelte/store";
+import { get, type Writable } from "svelte/store";
 import { recordClientError } from "./clientErrors";
 import { OFFLINE_ERROR_CODE, offlineSendMessage, REWIND_NOTICE } from "./connectionBanner";
 import { describeThrown, guardedWritable } from "./guardedStore";
@@ -29,6 +29,7 @@ import {
   type GameView,
 } from "./protocol";
 import { SERVER_FULL_CODE, serverFull } from "./serverFull";
+import { shareUnchanged } from "./shareUnchanged";
 
 // "reconnecting" is the automatic-retry state after a non-deliberate
 // close (network blip, server restart). Deliberate teardown via
@@ -1162,7 +1163,9 @@ export class GameClient {
           `snapshot seq=${p.seq} generation=${p.generation} turn=${p.game?.turn?.number} seat=${p.game?.turn?.active_seat} step=${p.game?.turn?.step}`,
         );
         this.highestSeq = p.seq;
-        this.snapshot.set(p.game);
+        // Unchanged cards, seats and log lines keep their identity, so only
+        // what changed re-renders.
+        this.snapshot.set(p.game ? shareUnchanged(get(this.snapshot), p.game) : p.game);
         this.lastSeq.set(p.seq);
         break;
       }

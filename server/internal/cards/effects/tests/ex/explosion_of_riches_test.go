@@ -110,9 +110,9 @@ func TestExplosionOfRichesOwnDrawTriggersAlone(t *testing.T) {
 // three opponents are hit and the caster never is.
 func TestExplosionOfRichesTargetsVaryAcrossOpponents(t *testing.T) {
 	hit := map[int]bool{}
-	for seed := 0; seed < 40 && len(hit) < 3; seed++ {
+	for seed := 0; seed < effectstest.D5681Keys && len(hit) < 3; seed++ {
 		g := effectstest.NewCatalogGame(t)
-		g.SetRNGKeyForTest(effectstest.RandomModesKey(byte(seed)))
+		g.SetRNGKeyForTest(effectstest.D5681SearchKey(seed))
 		me := g.Seats[0]
 		effectstest.CastCatalogSpell(t, g, "Explosion of Riches", "Sorcery", eorOracle, nil)
 		effectstest.PassPriorityAroundTable(t, g)

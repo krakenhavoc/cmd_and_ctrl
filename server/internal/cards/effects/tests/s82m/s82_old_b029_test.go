@@ -378,12 +378,10 @@ func TestOldB029AsmoranomardicadaistinaculdacarSacrificesTwoFoodsForSixToItself(
 // coin called heads, under the RNG key `key`. It returns the coins won and
 // lost, the cards drawn, the life lost and whether a spell paid for with
 // nothing can be cast afterwards.
-func oldB029YusriAttack(t *testing.T, key byte, n int) (won, lost, drawn, life int, freeCast bool) {
+func oldB029YusriAttack(t *testing.T, key int, n int) (won, lost, drawn, life int, freeCast bool) {
 	t.Helper()
 	g := effectstest.NewCatalogGame(t)
-	var k [32]byte
-	k[0] = key
-	g.SetRNGKeyForTest(k)
+	g.SetRNGKeyForTest(effectstest.D5681SearchKey(key))
 	me, opp := g.Seats[0], g.Seats[1]
 	effectstest.AdvanceToMain(t, g)
 	oldB029Library(me, 30)
@@ -433,7 +431,7 @@ func oldB029YusriAttack(t *testing.T, key byte, n int) (won, lost, drawn, life i
 
 func TestOldB029YusriDrawsForWinsAndTakesTwoForLosses(t *testing.T) {
 	var sawLoss, sawWin bool
-	for key := byte(1); key < 40 && !(sawLoss && sawWin); key++ {
+	for key := 1; key < 40 && !(sawLoss && sawWin); key++ {
 		won, lost, drawn, life, free := oldB029YusriAttack(t, key, 3)
 		if won+lost != 3 {
 			t.Fatalf("key %d: %d flips, want 3", key, won+lost)
@@ -452,8 +450,8 @@ func TestOldB029YusriDrawsForWinsAndTakesTwoForLosses(t *testing.T) {
 }
 
 func TestOldB029YusriFiveWinsLetYouCastFromHandForFree(t *testing.T) {
-	for key := 1; key < 700; key++ {
-		won, lost, drawn, life, free := oldB029YusriAttack(t, byte(key), 5)
+	for key := 0; key < effectstest.D5681Keys; key++ {
+		won, lost, drawn, life, free := oldB029YusriAttack(t, key, 5)
 		if won != 5 {
 			if free {
 				t.Fatalf("key %d: won %d and could cast for free", key, won)
@@ -465,5 +463,5 @@ func TestOldB029YusriFiveWinsLetYouCastFromHandForFree(t *testing.T) {
 		}
 		return
 	}
-	t.Skip("no RNG key in range won five flips")
+	t.Fatalf("no key in 0..%d won five flips", effectstest.D5681Keys-1)
 }

@@ -247,7 +247,7 @@ func Check(idx *cards.Index, isFull func(uuid.UUID) bool, entries []deck.Entry, 
 		rep.Cards += e.Count
 		row := Row{Name: strings.TrimSpace(e.Name), Count: e.Count}
 		if idx != nil {
-			if c, ok := idx.FindByName(e.Name); ok {
+			if c, ok := e.Find(idx); ok {
 				row.Known, row.Name = true, c.Name
 				named := e.PrintingID != uuid.Nil || e.SetCode != ""
 				if p, found := idx.FindPrintingOf(c, e.PrintingID, e.SetCode, e.CollectorNo); found {

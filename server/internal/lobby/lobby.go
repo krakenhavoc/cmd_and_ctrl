@@ -200,9 +200,16 @@ type GameMeta struct {
 	// with its emperor in the middle. A cache of the engine's table
 	// settings, like Format.
 	Emperor bool `json:"emperor,omitempty"`
-	// MaxSeats is how many seats the table's format has, omitted at a
-	// four-seat table.
+	// MaxSeats is how many seats the table has: its format's, or the
+	// plan's players at a smaller scheduled table. Omitted at a four-seat
+	// table.
 	MaxSeats int `json:"max_seats,omitempty"`
+	// HeldSeats is how many seats a scheduled table holds for the people
+	// who reserved them, and HeldUntil when the last hold runs out, Unix
+	// ms (ADR 0215 §3). Public like the plan's open_seats, and never who
+	// they are for (§11). Copied from the plan (syncSeatsLocked).
+	HeldSeats int   `json:"held_seats,omitempty"`
+	HeldUntil int64 `json:"held_until,omitempty"`
 	// BestOf is the length of the table's match (ADR 0222 §3): 3, or
 	// omitted for a best-of-one and for a table with no match. A cache
 	// of the engine's table settings, like Format. Once a best-of-three
@@ -1717,6 +1724,7 @@ func (l *Lobby) start(id uuid.UUID, dropHolds bool) (GameMeta, error) {
 	}
 	if entry.sched != nil {
 		entry.sched.holds = nil
+		syncSeatsLocked(entry)
 	}
 	l.syncStateLocked(entry)
 	l.startWatchLocked(entry)

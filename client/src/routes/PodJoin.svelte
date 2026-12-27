@@ -21,6 +21,7 @@
     PODS_HASH,
     type JoinPreview,
   } from "../lib/pods";
+  import { rememberInviteReturn } from "../lib/decksPage";
   import { navigate } from "../lib/router";
   import { LobbyApiError, session } from "../lib/session";
 
@@ -74,7 +75,11 @@
   {#if !isPerson}
     <div class="card note">
       <p>Sign in with Discord to join this pod.</p>
-      <a class="btn primary" href="#/login">Sign in with Discord</a>
+      <a
+        class="btn primary"
+        href="#/login"
+        onclick={() => rememberInviteReturn(window.location.hash)}>Sign in with Discord</a
+      >
     </div>
   {:else if loading}
     <p class="card note" role="status">Loading…</p>

@@ -351,14 +351,14 @@ func TestGapB227MasterChefAddsACounterToOtherCreaturesAndTheCommander(t *testing
 // gap227Journey runs Journey to the Lost City's upkeep trigger on a table
 // whose d20 shows `natural`. The roll is not the first draw from the
 // source's stream (the exile before it draws too), so the table is built
-// under each of 256 RNG keys until the roll the trigger actually made is the
+// under one RNG key after another until the roll the trigger actually made is the
 // wanted one.
 func gap227Journey(t *testing.T, natural int, types [4]string) (*game.Game, *game.Player, uuid.UUID, []uuid.UUID) {
 	t.Helper()
-	for k := 0; k < 256; k++ {
+	for k := 0; k < effectstest.D5681Keys; k++ {
 		source := uuid.New()
 		g := effectstest.NewCatalogGame(t)
-		g.SetRNGKeyForTest(effectstest.RandomModesKey(byte(k)))
+		g.SetRNGKeyForTest(effectstest.D5681SearchKey(k))
 		me := g.Seats[0]
 		effectstest.PushCatalogPermanentWithID(g, source, me.ID, "Journey to the Lost City", "Enchantment", gap227JourneyOracle, false)
 		var top []uuid.UUID

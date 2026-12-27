@@ -18,7 +18,7 @@ import (
 //	 {2}: Target Ninja creature can't be blocked this turn."
 //
 // The keyword is Ninjutsu("{2}{U}{U}") (ninjutsu.go). The search is the
-// printed "you may search" (SearchLibrary.Optional), so the controller
+// printed "you may search" (MaySearchForSubtypeToHand), so the controller
 // may decline both the card and the shuffle. The activated ability is
 // Rogue's Passage's RestrictUntilEOT with CantBeBlocked on one Ninja
 // creature, any player's.
@@ -33,18 +33,8 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverThisDealsCombatDamageToAPlayer(
 				"Higure, the Still Wind — you may search your library for a Ninja card",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.SearchLibrary{
-						Player:    item.Controller,
-						Predicate: func(c game.Card) bool { return c.HasSubtypeWord("Ninja") },
-						Dest:      game.ZoneHand,
-						Limit:     1,
-						Reveal:    true,
-						Shuffle:   true,
-						Optional:  true,
-						Reason:    "Higure, the Still Wind — a Ninja card",
-					}.Apply(effects.NewContext(g, item))
-				}),
+				// A declared step (#8742).
+				effects.Do(effects.MaySearchForSubtypeToHand{Subtype: "Ninja", Reason: "Higure, the Still Wind — a Ninja card"})),
 		},
 		Activated: []effects.ActivatedAbility{
 			effects.Ninjutsu("{2}{U}{U}"),

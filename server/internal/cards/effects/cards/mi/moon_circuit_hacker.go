@@ -27,22 +27,10 @@ func init() {
 		Activated:    []effects.ActivatedAbility{effects.Ninjutsu("{U}")},
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverThisDealsCombatDamageToAPlayer("Moon-Circuit Hacker — you may draw a card; if you do, discard a card unless this creature entered this turn",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.MayChoice{
-						Question: "Moon-Circuit Hacker — draw a card? (Then discard a card unless this creature entered this turn.)",
-						Draws:    1,
-						YesLabel: "Draw",
-						NoLabel:  "Decline",
-						Then:     moonCircuitHackerAnswer,
-					}.Apply(effects.NewContext(g, item))
-				}),
+				// A declared step (#8742).
+				effects.Do(effects.MayDrawThenDiscardUnlessEntered{
+					Question: "Moon-Circuit Hacker — draw a card? (Then discard a card unless this creature entered this turn.)",
+				})),
 		},
 	})
 }
-
-var moonCircuitHackerAnswer = effects.MayYes("confirm/moon-circuit-hacker-draw", func(ctx *effects.Context, _ game.ConfirmAnswer) error {
-	if ctx.Game.EnteredThisTurn(ctx.Source()) {
-		return ctx.Game.DrawNForEffect(ctx.Controller(), 1)
-	}
-	return effects.DrawThenDiscard(ctx.Game, ctx.Controller(), ctx.Source(), 1, 1, "")
-})

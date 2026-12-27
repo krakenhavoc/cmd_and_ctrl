@@ -289,7 +289,11 @@
   // The announcer: each roll read once, when its die settles (at once
   // with motion off). Always mounted, so additions are read reliably.
 
-  let lines = $state.raw<{ seq: number; text: string }[]>([]);
+  // Keyed by a number of its own, not the log's seq: an undo rewinds the
+  // log, so a roll made again has the seq of the line still up from the
+  // first one, and two lines on one key take the whole board down (#8791).
+  let lines = $state.raw<{ id: number; text: string }[]>([]);
+  let lineID = 0;
   $effect(() => {
     void queue.tick;
     const log = view.log;
@@ -300,12 +304,12 @@
       // A rewound roll that is rolled again is read again. A table roll
       // whose line an undo wrote again keeps its key, so it is not.
       for (const key of [...announced]) if (!present.has(key)) announced.delete(key);
-      const fresh: { seq: number; text: string }[] = [];
+      const fresh: { id: number; text: string }[] = [];
       for (const r of rolls) {
         if (announced.has(r.key) || !queue.released(r.seq, t)) continue;
         announced.add(r.key);
         if (queue.wasPrimed(r.seq)) continue;
-        fresh.push({ seq: r.seq, text: r.text });
+        fresh.push({ id: ++lineID, text: r.text });
       }
       if (fresh.length > 0) lines = [...lines, ...fresh].slice(-3);
     });
@@ -508,7 +512,7 @@
 
 <!-- Real text for a screen reader: the layer above is aria-hidden. -->
 <div class="dice-announcer" role="status" aria-live="polite">
-  {#each lines as line (line.seq)}
+  {#each lines as line (line.id)}
     <p>{line.text}</p>
   {/each}
 </div>

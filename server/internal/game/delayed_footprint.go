@@ -212,7 +212,7 @@ func (g *Game) delayedTriggerAccessLocked(t *StackItem, steps []FootprintStep) (
 		}
 	}
 	g.markRulesLocked(&a)
-	a.steps = steps
+	a.steps = append(steps[:len(steps):len(steps)], a.folded...)
 	return a, true
 }
 
