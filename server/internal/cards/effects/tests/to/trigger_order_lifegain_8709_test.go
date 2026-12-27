@@ -101,6 +101,10 @@ func TestLifegainPayoffPairsDoNotAsk(t *testing.T) {
 		{[2]string{"Archangel of Thune", "Sanguine Bond"}, 37, map[string]int{"Archangel of Thune": 1}},
 		{[2]string{"Archangel of Thune", "Epicure of Blood"}, 39, map[string]int{"Archangel of Thune": 1, "Epicure of Blood": 1}},
 		{[2]string{"Archangel of Thune", "Enduring Tenacity"}, 37, map[string]int{"Archangel of Thune": 1, "Enduring Tenacity": 1}},
+		// Two +1/+1 counter items on one creature sum the same either way.
+		{[2]string{"Archangel of Thune", "Ajani's Pridemate"}, 40, map[string]int{"Archangel of Thune": 1, "Ajani's Pridemate": 2}},
+		{[2]string{"Archangel of Thune", "Karlov of the Ghost Council"}, 40, map[string]int{"Archangel of Thune": 1, "Karlov of the Ghost Council": 3}},
+		{[2]string{"Archangel of Thune", "Archangel of Thune"}, 40, nil},
 		{[2]string{"Heliod, Sun-Crowned", "Sanguine Bond"}, 37, nil},
 		{[2]string{"Heliod, Sun-Crowned", "Dina, Soul Steeper"}, 39, nil},
 		{[2]string{"Voice of the Blessed", "Ajani's Pridemate"}, 40, map[string]int{"Voice of the Blessed": 1, "Ajani's Pridemate": 1}},
@@ -142,7 +146,9 @@ func TestTwoVoicesOfTheBlessedEachGetOneCounter(t *testing.T) {
 // Heliod's counter lands on the creature or enchantment it targets.
 func TestHeliodBesideAPayoffPutsItsCounterOnItsTarget(t *testing.T) {
 	g, me, ids := t8709Board(t, "Heliod, Sun-Crowned", "Ajani's Pridemate")
-	t8709Gain(t, g, me, 1)
+	if ch := t8709Gain(t, g, me, 1); ch != nil {
+		t.Fatalf("asked: %q", ch.TriggerOrderWhy)
+	}
 	if got := t8709Counters(g, ids["Heliod, Sun-Crowned"]) + t8709Counters(g, ids["Ajani's Pridemate"]); got != 2 {
 		t.Errorf("%d +1/+1 counters between the two, want Pridemate's one and Heliod's one", got)
 	}

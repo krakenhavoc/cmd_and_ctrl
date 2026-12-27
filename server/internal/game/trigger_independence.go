@@ -2087,10 +2087,11 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 		return triggerOrderWhy{reason: TriggerOrderReasonCondition, card: g.whyCardNameLocked(b.source)}
 	}
 	// A tie on one object asks, whatever the two do to it, unless both
-	// only pump it (pumpsCommuteOn).
+	// only pump it (pumpsCommuteOn) or only put +1/+1 counters on it
+	// (plusCountersCommuteOn).
 	for _, id := range sortedIDs(a.writes) {
 		if b.writes[id] || b.reads[id] {
-			if pumpsCommuteOn(a, b, id) {
+			if pumpsCommuteOn(a, b, id) || plusCountersCommuteOn(a, b, id) {
 				continue
 			}
 			return triggerOrderWhy{reason: TriggerOrderReasonObjectTie, card: g.whyCardNameLocked(id), both: b.writes[id]}
@@ -2176,6 +2177,42 @@ func pumpOnlyAccess(a *triggerAccess) bool {
 // creature in either case.
 func pumpsCommuteOn(a, b *triggerAccess, id uuid.UUID) bool {
 	return a.pumped[id] && b.pumped[id] && pumpOnlyAccess(a) && pumpOnlyAccess(b)
+}
+
+// plusCounterSteps are the steps that do nothing but put N +1/+1
+// counters on permanents: their source, each creature their controller
+// controls, or their target. Each emits EventCounterPlaced, which the
+// reactor rules read apart.
+var plusCounterSteps = map[FootprintKind]bool{
+	FootprintCounterOnSource: true, FootprintCounterOnEachCreature: true, FootprintCounterOnTargets: true,
+}
+
+// plusCounterOnlyAccess reports an item whose every step is a
+// plusCounterSteps step of +1/+1 counters.
+func plusCounterOnlyAccess(a *triggerAccess) bool {
+	if len(a.steps) == 0 || a.rules {
+		return false
+	}
+	for _, s := range a.steps {
+		if !plusCounterSteps[s.Kind] || s.Counter != CounterPlusOne || s.N <= 0 {
+			return false
+		}
+	}
+	return true
+}
+
+// plusCountersCommuteOn reports two items that both only put +1/+1
+// counters on permanents, id among them (#8709): Archangel of Thune's
+// counter on each creature beside Ajani's Pridemate's on itself, two
+// Archangels, Heliod's counter on its target beside the target's own. The
+// object ends the batch with the sum of the two in either order, and a
+// +1/+1 counter only raises its toughness, so none dies between them. A
+// static of the object's that reads its counters makes it rules-bearing
+// (rules), unless it turns on at a count, which
+// ownCounterThresholdCrossedLocked checks; a trigger on a counter being
+// placed is a reactor, read apart. So the order leaves the same object.
+func plusCountersCommuteOn(a, b *triggerAccess, id uuid.UUID) bool {
+	return a.writes[id] && b.writes[id] && plusCounterOnlyAccess(a) && plusCounterOnlyAccess(b)
 }
 
 // boardConditionSees reports whether what a does can change a board
