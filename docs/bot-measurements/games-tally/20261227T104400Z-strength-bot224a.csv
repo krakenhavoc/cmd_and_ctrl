@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-27T10:44:00Z,strength,feat/bot-r11-bot224-1@8217a0a8a30e,"m3c-graveyard-overdrive,dsc-death-toll,esper-control,simic-ramp",4,28,0,heuristic vs heuristic-without:BaitHoldsWholeCard; 28 of 64 games played before the run was stopped (row added by hand)
