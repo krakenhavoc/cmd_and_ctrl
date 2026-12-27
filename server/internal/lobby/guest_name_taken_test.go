@@ -52,7 +52,7 @@ func TestAGuestsOwnNameIsNotTakenFromThem(t *testing.T) {
 	var got struct{ Error, Code string }
 	_ = json.NewDecoder(resp.Body).Decode(&got)
 	resp.Body.Close()
-	if got.Code == CodeNameTaken || got.Error != ErrAlreadySeated.Error() {
+	if got.Code == CodeNameTaken || !strings.HasSuffix(got.Error, alreadySeatedText) {
 		t.Errorf("their own seat: got %+v, want %q", got, ErrAlreadySeated)
 	}
 	// A reclaim link returns the seat, name and all.

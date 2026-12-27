@@ -41,7 +41,7 @@ let state: Record<string, "lobby" | "active" | "ended"> = {};
 let removed = false;
 let myGames: unknown[] = [];
 let joinStatus = 200;
-const SEATED = "lobby: you already hold a seat at this table";
+const SEATED = "you already hold a seat at this table";
 let joinError = SEATED;
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 const minted = (id: string) => ({

@@ -167,7 +167,9 @@ describe("lookUpSeat", () => {
 });
 
 it("isAlreadySeated knows the server's refusal", () => {
-  const msg = "lobby: you already hold a seat at this table";
+  const msg = "you already hold a seat at this table";
+  // The server is dropping the package name from its refusals (#8968).
+  expect(isAlreadySeated(new LobbyApiError(409, `lobby: ${msg}`))).toBe(true);
   expect(isAlreadySeated(new LobbyApiError(409, msg))).toBe(true);
   expect(isAlreadySeated(new LobbyApiError(409, "lobby: game is full"))).toBe(false);
 });

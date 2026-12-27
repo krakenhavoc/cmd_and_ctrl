@@ -25,7 +25,7 @@ func TestAGuestIsNotSeatedTwiceAtOneTable(t *testing.T) {
 		resp := postJSON(t, s.srv, path, bob.Token, body)
 		got, _ := io.ReadAll(resp.Body)
 		resp.Body.Close()
-		if resp.StatusCode != http.StatusConflict || !strings.Contains(string(got), ErrAlreadySeated.Error()) {
+		if resp.StatusCode != http.StatusConflict || !strings.Contains(string(got), alreadySeatedText) {
 			t.Errorf("%s: got %d %s, want 409 %q", name, resp.StatusCode, got, ErrAlreadySeated)
 		}
 	}
@@ -89,3 +89,7 @@ func TestDiscordCallbackDoesNotSeatASeatedGuestTwice(t *testing.T) {
 		t.Errorf("seats = %d, want 1", n)
 	}
 }
+
+// alreadySeatedText is what the join page looks for in the refusal
+// (client/src/lib/heldSeat.ts), with or without the package name before it.
+const alreadySeatedText = "you already hold a seat at this table"

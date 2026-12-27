@@ -298,8 +298,8 @@ Any other session, and a credential that no longer validates, joins by
 
 **One seat per person.** A signed-in person who already holds a seat at
 the table, and a guest whose request carries the session of a seat they
-hold there (#8870), get the **409** `lobby: you already hold a seat at
-this table`, agent joins included. A guest is known only by that session,
+hold there (#8870), get the **409** `you already hold a seat at this
+table`, agent joins included. A guest is known only by that session,
 so two browsers always get two seats, and a guest whose seat was removed
 may join again. The Discord sign-in that carries an invite sends such a
 guest back to the join page, which offers the seat they hold.
