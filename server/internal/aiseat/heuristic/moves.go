@@ -1042,7 +1042,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				// planeswalker's minus, pays the death drains it sets
 				// off, as a cast one does.
 				if p.cfg.PriceActivatedSweepDrains && p.cfg.PriceSweeps && len(ps.sweeps) > 0 {
-					dv, refuse := p.sweepDrainCost(st, ps.sweeps, cp.XValue)
+					dv, refuse := p.sweepDrainCost(st, ps.sweeps, cp.XValue, ps.sweepSpares)
 					if refuse {
 						return suicideValue, "activate declined: the death drains it sets off would kill the bot"
 					}
@@ -2081,7 +2081,7 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		v -= st.wipeReserve(p.cfg, ps.sweeps) * st.wipeReserveShare(p.cfg, ps.sweeps, cp.XValue, ps.sweepSpares) * st.wipeOutsShare(p.cfg) * st.wipeHandOutShare(p.cfg, cp.InstanceID)
 		// #6712 (sweep_drains.go): and what the deaths drain from the bot.
 		if p.cfg.PriceSweeps && len(ps.sweeps) > 0 {
-			if dv, refuse := p.sweepDrainCost(st, ps.sweeps, cp.XValue); refuse {
+			if dv, refuse := p.sweepDrainCost(st, ps.sweeps, cp.XValue, ps.sweepSpares); refuse {
 				return suicideValue, "cast declined: the death drains it sets off would kill the bot"
 			} else {
 				v -= dv
