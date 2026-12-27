@@ -290,6 +290,13 @@ type AnswerConfig struct {
 	// passed under Go for the Throat at the creature. On in
 	// DefaultConfig; off in BaselineConfig.
 	DeclaredRemovalDooms bool
+	// EntersRemovalDooms extends DeclaredRemovalDooms to an opposing enters
+	// trigger that destroys its target, from a card declaring
+	// EntersRemovesCreature (Noxious Gearhulk, Ravenous Chupacabra;
+	// enters_removal_dooms.go, #9293). Off (BaselineConfig and
+	// `heuristic-without:EntersRemovalDooms`), Gearhulk's trigger took Sun
+	// Titan with Viscera Seer on offer.
+	EntersRemovalDooms bool
 	// SweepOnlyKeyword reads a sweep's declared OnlyKeyword
 	// (only_keyword_sweep.go, #8100): Whiptongue Hydra's "destroy all
 	// creatures with flying" removes no creature without flying, and
@@ -1450,6 +1457,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.DamageToPlayer = 1.20
 	// #8054: a declared removal spell's target is lost for certain.
 	c.DeclaredRemovalDooms = true
+	// #9293: and an enters trigger that destroys.
+	c.EntersRemovalDooms = true
 	// #8100: "destroy all creatures with flying" spares the rest.
 	c.SweepOnlyKeyword = true
 	// #8191: "each creature without flying" spares the fliers.
@@ -1522,6 +1531,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.NetRemoval = false
 	c.PriceSweeps = false
 	c.DeclaredRemovalDooms = false
+	c.EntersRemovalDooms = false
 	c.SweepOnlyKeyword = false
 	c.SweepSparesKeyword = false
 	c.SweepSparesCounter = false

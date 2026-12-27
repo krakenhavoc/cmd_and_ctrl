@@ -73,6 +73,29 @@ Leyline Dowser's dig on offer, and the Disk took the Dowser unused.
 `BaselineConfig()` turns it off; `heuristic-doomedtapwaits` seats today's
 heuristic without it.
 
+With `EntersRemovalDooms` on (#9293, `enters_removal_dooms.go`), an
+opponent's enters trigger that destroys its target dooms that target for
+certain, as #8054's `DeclaredRemovalDooms` does for a declared removal
+spell. The trigger counts when its source declares `EntersRemovesCreature`
+(Noxious Gearhulk, Ravenous Chupacabra, Meteor Golem) and its label
+destroys. An exile (Amphin Mutineer, which also gives a 4/4) keeps
+`RemovalConfidence`. Before, the trigger was read at 0.80, and a fifth of
+Sun Titan cost more than Spawning Pit's counter, so Gearhulk destroyed it
+and its controller gained 6 life. `BaselineConfig()` turns it off;
+`heuristic-without:EntersRemovalDooms` seats today's heuristic without it.
+
+With `HeldRemovalBeforeSacrifice` on (#9292, `held_removal_sacrifice.go`),
+a take that sacrifices permanents to remove a target gives way to a held
+instant removal aimed at the same target when the held card is worth
+more. The held card is cast now in the take's place, since removing the
+target now has already given up the hold's timing. Before, the bot held
+Generous Gift for Avenger of Zendikar (+99.92) and exiled Avenger with
+Teysa, Orzhov Scion (+87.35) instead, sacrificing its whole board,
+commander included. A row that sacrifices nothing is left alone.
+`BaselineConfig()` turns it off;
+`heuristic-without:HeldRemovalBeforeSacrifice` seats today's heuristic
+without it.
+
 A blocker that dies in combat is dying anyway, but sacrificing it before
 combat damage moves its death ahead of the damage. With
 `EarlyDeathGrowth` on (#6700, `early_death_growth.go`), a sacrifice of

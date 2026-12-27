@@ -239,6 +239,13 @@ type TimingConfig struct {
 	// (held_spend.go, #7084). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-instantspendsheld`.
 	InstantKeepsHeldMana bool
+	// HeldRemovalBeforeSacrifice casts a held instant removal now when the
+	// window's take sacrifices permanents to remove the same target and the
+	// held card is worth more (held_removal_sacrifice.go, #9292). Off
+	// (BaselineConfig and `heuristic-without:HeldRemovalBeforeSacrifice`),
+	// Teysa, Orzhov Scion gave its whole board, commander included, to exile
+	// the Avenger of Zendikar a held Generous Gift was waiting for.
+	HeldRemovalBeforeSacrifice bool
 	// TakeKeepsFlashMana extends InstantKeepsHeldMana, in the bot's own
 	// turn, to the flash creature the window holds for the end step before
 	// the bot's next turn (flash_hold.go): a take that would leave it
@@ -538,6 +545,8 @@ func timingDefaults(c *TimingConfig) {
 	c.HoldCounterReadsGas = false
 	// #7084: an instant-speed spend keeps a held card's mana.
 	c.InstantKeepsHeldMana = true
+	// #9292: a sacrifice does not remove what a held card would.
+	c.HeldRemovalBeforeSacrifice = true
 	// #8268: and the mana of a held flash creature.
 	c.TakeKeepsFlashMana = true
 	// #6770: an instant-speed spend keeps a held X draw's X.
@@ -636,6 +645,7 @@ func timingBaseline(c *TimingConfig) {
 	c.HoldUpKeepsTurn = false
 	c.HoldCounterReadsGas = false
 	c.InstantKeepsHeldMana = false
+	c.HeldRemovalBeforeSacrifice = false
 	c.TakeKeepsFlashMana = false
 	c.InstantKeepsHeldX = false
 	c.HoldUpChargesSpecials = false

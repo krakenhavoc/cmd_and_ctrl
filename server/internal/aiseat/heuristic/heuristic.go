@@ -1670,6 +1670,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		// expiring cast's would be lost.
 		take, takeVal, takeReason = e, eVal, why
 	}
+	if h, ok := p.heldRemovalBeforeSacrifice(moves, take, takeVal, heldRemAll, heldRemAllVals); ok {
+		// #9292 (held_removal_sacrifice.go): the take sacrifices to remove
+		// what a held card worth more is kept for; the card goes now.
+		take, takeVal, takeReason = h, vals[h], "cast held removal over a sacrifice for the same target"
+	}
 	// #7084: held removal only. A held draw or flash creature is priced
 	// at its whole cast, which the next window still makes.
 	heldIdx := []int{heldRem}

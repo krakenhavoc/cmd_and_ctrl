@@ -143,6 +143,10 @@ func (p *Policy) dyingAnyway(st *state, c *protocol.CardView) float64 {
 		if p.cfg.DeclaredRemovalDooms && st.declaredRemovalAt(c.InstanceID) {
 			d = 1
 		}
+		// #9293 (enters_removal_dooms.go): and an enters trigger's.
+		if p.cfg.EntersRemovalDooms && st.entersRemovalAt(c.InstanceID) {
+			d = 1
+		}
 	}
 	if s := st.stackSweepShare(c); s > d {
 		d = s
