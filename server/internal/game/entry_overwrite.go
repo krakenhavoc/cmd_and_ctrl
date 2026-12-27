@@ -270,10 +270,15 @@ func (g *Game) applyEntryOverwriteLocked(entered uuid.UUID, ev *ReplacementEvent
 type entryOverwriteView struct {
 	card      uuid.UUID
 	effective Characteristic
+	// faceDown and listed are the state the card enters in (CR 708.3), so
+	// a filter reading past the characteristics finds a face-down card too.
+	faceDown FaceDownKind
+	listed   *FaceDownListing
 }
 
 // entryOverwriteViewLocked sets the view for an entry event that carries
-// an overwrite or a copy to enter as (#8183), or whose card stops being
+// an overwrite or a copy to enter as (#8183), that puts the card in face
+// down (CR 708.3), or whose card stops being
 // what its own text makes it off the battlefield (#5427), and returns the function that clears it. It
 // does nothing for any other event, or for a caller holding only a read lock (the dry
 // run writes the battlefield slice for its span).
@@ -286,7 +291,10 @@ func (g *Game) entryOverwriteViewLocked(ev *ReplacementEvent, readOnly bool) fun
 	// 616.1c), so Authority of the Consuls reads a Phyrexian Metamorph
 	// copying Sol Ring as the artifact it will be, not the artifact
 	// creature on the stack.
-	if readOnly || ev == nil || (ev.entersAs == nil && ev.EntersAsCopyOf == nil && !g.entryDropsOffBattlefieldSelfLocked(ev)) || ev.Kind != RepEventMove || ev.NewZone != ZoneBattlefield ||
+	// And a manifested card, face up in its library until it lands, is
+	// read as the 2/2 it will be: judged by the hidden card, whether it
+	// entered tapped or with a counter told the table what it was.
+	if readOnly || ev == nil || (ev.entersAs == nil && ev.EntersAsCopyOf == nil && ev.FaceDown == FaceDownNone && !g.entryDropsOffBattlefieldSelfLocked(ev)) || ev.Kind != RepEventMove || ev.NewZone != ZoneBattlefield ||
 		g.entryView != nil || g.Battlefield == nil || g.Battlefield.Contains(ev.CardID) {
 		return func() {}
 	}
@@ -294,7 +302,7 @@ func (g *Game) entryOverwriteViewLocked(ev *ReplacementEvent, readOnly bool) fun
 	if !ok || perm.effective == nil {
 		return func() {}
 	}
-	g.entryView = &entryOverwriteView{card: ev.CardID, effective: *perm.effective}
+	g.entryView = &entryOverwriteView{card: ev.CardID, effective: *perm.effective, faceDown: ev.FaceDown, listed: ev.FaceDownListed}
 	return func() { g.entryView = nil }
 }
 
@@ -305,6 +313,9 @@ func (g *Game) viewEnteringCardLocked(c Card) Card {
 	v := g.entryView
 	if v == nil || v.card != c.InstanceID {
 		return c
+	}
+	if v.faceDown != FaceDownNone {
+		c.SetFaceDownListed(v.faceDown, v.listed)
 	}
 	ch := v.effective
 	c.effective = &ch
