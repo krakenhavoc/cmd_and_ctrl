@@ -52,7 +52,7 @@ func init() {
 			// #6719: the target's damage. #7381: and the damage a copy of it deals.
 			effects.TriggerWithPurpose(effects.Targeting(effects.On(game.EventETB, pyrogoyfLhurgoyfEntered,
 				"Pyrogoyf — that creature deals damage equal to its power to any target",
-				pyrogoyfDamage), effects.TargetAny()),
+				effects.Do(effects.TheEnteredDamagesTarget{})), effects.TargetAny()),
 				game.Purpose{
 					Targets:          game.ForTargets(game.TargetPurpose{Slot: 0, DamageIsEnteredPower: true}),
 					EntryPowerDamage: &game.EntryPowerDamage{Subtype: "lhurgoyf"},
@@ -69,23 +69,4 @@ func pyrogoyfLhurgoyfEntered(ev game.Event, source *game.Card, _ game.Characteri
 	}
 	c, ok := effects.EnteredUnderYourControl(ev, source, g, true)
 	return ok && c.IsCreature() && c.HasSubtype(source.TextSubtype("Lhurgoyf"))
-}
-
-// pyrogoyfDamage has the entering creature deal damage equal to its power,
-// read now or as it last existed, to the trigger's target.
-func pyrogoyfDamage(g *game.Game, item *game.StackItem) error {
-	ctx := effects.NewContext(g, item)
-	info, ok := ctx.TriggeringPermanent()
-	if !ok || info.Power <= 0 {
-		return nil
-	}
-	targets := ctx.LegalTargets()
-	if len(targets) == 0 {
-		return nil
-	}
-	return effects.DealDamage{
-		Source: item.Trigger.Event.CardID,
-		Target: targets[0].ID,
-		Amount: info.Power,
-	}.Apply(ctx)
 }

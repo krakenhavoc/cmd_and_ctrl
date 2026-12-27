@@ -78,14 +78,11 @@ func OldB887UrzasMiterTrigger(label string) game.TriggeredAbility {
 		}
 		info, ok := g.LastKnownPermanentForEffect(ev.CardID)
 		return ok && info.Controller == source.Controller
-	}, label, func(g *game.Game, item *game.StackItem) error {
-		return MayPay{
-			Chooser:  item.Controller,
-			Cost:     "{3}",
-			Question: "Urza's Miter — pay {3} to draw a card?",
-			Then:     MayPayDrawACard,
-		}.Apply(NewContext(g, item))
-	})
+	}, label, Do(MayPay{
+		Cost:     "{3}",
+		Question: "Urza's Miter — pay {3} to draw a card?",
+		Then:     MayPayDrawACard,
+	}))
 }
 
 // oldB887LeftBySacrifice reports whether the battlefield exit just announced for `id` was a sacrifice:

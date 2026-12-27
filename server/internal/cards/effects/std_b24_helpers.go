@@ -11,16 +11,18 @@ import (
 
 // b24CondDelirium is the intervening "if there are four or more card types
 // among cards in your graveyard" (delirium, CR 207.2c) as a Condition, for
-// InterveningIf and If. It declares no footprint: the graveyard's card types
-// are not a state the trigger-independence analysis models, so a row that
-// carries it is simply not reordered.
+// InterveningIf and If. It declares game.FootprintCondCardTypesInGraveyard
+// (#8508): while four types are there, only an item that takes a card out of
+// the graveyard can break it.
 type B24CondDelirium struct{}
 
 func (B24CondDelirium) Holds(ctx *Context) bool {
 	return B16CardTypesInGraveyard(ctx.Game, ctx.Controller()) >= 4
 }
 
-func (B24CondDelirium) Condition() (game.FootprintStep, bool) { return game.FootprintStep{}, false }
+func (B24CondDelirium) Condition() (game.FootprintStep, bool) {
+	return CondStep(game.FootprintCondCardTypesInGraveyard, 4), true
+}
 
 // b24CreatureThatPlayerControls is the TargetsFrom clause "target creature
 // that player controls" for a trigger about damage dealt to a player: "that

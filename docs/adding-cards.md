@@ -9484,6 +9484,14 @@ row with `XFromCast: true`; "a token for each …" on the battlefield is
 `CreateTokensForEach`; and a subject that is the event's source ("that
 creature" that dealt the damage) is `SubjectIsEventSource: true` with
 `GainLifeEqualToSubject`.
+"You may pay {1}. If you do, draw a card" is
+`Do(MayPay{Cost: "{1}", Question: "…", Then: MayPayDrawACard})` with no
+`Chooser`. Another paid half is one step registered with
+`MayPayStep(key, step)`, which gives the row a footprint when the step has
+one (Copy Catchers, #8508). "Other attacking creatures get +N/+N until end
+of turn" is `OtherAttackersGetUntilEOT`, "that creature deals damage equal
+to its power to any target" is `TheEnteredDamagesTarget{}` and "create a
+token that's a copy of this creature" is `CreateTokenCopyOfThis{}`.
 A hand-written closure doing the same thing keeps its batches asking. The coverage audit
 `TestOneSentenceTriggersDeclareFootprints` reads the oracle fixtures
 and fails on a new card whose one-sentence trigger ("…, put a +1/+1

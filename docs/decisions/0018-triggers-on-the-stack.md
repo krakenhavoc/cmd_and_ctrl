@@ -8715,3 +8715,58 @@ asks; its other prompts wait on the other row (Carmen, Majestic Heliopterus, Red
 - `trigger_hand_moves_test.go`: a hand-size "if" sees a land leave or join that hand, in the direction that can break it.
 
 **Back-out.** Restoring the closures brings the prompts back.
+
+## Amendment 2026-12-27 (eighty-eighth) — Demolisher Spawn, Pyrogoyf and "you may pay", with footprints (#8508) · Accepted · S75
+
+The data113 audit (#8508) found five more rows written as closures, so each asked "The game can't yet compare X's
+trigger with the others" beside anything. Four now declare a footprint. Winter, Cynical Opportunist's end-step pick
+keeps asking (point 5). What the cards do is unchanged.
+
+1. **Demolisher Spawn's pump.** `FootprintPumpOtherAttackers` ("pump_other_attackers") pumps every attacking creature
+   but the source, whoever controls it, and reads the whole set of attackers. A token or card that could enter
+   attacking ties with it, and so does an item that changes one of the attackers. Its "if" is
+   `FootprintCondCardTypesInGraveyard` ("card_types_in_graveyard"), which `B24CondDelirium` now declares, so the other
+   delirium rows written with it gain the read too. While there are enough types, only an item that takes a card out
+   of that graveyard can break it (`graveyardMayShrinkLocked`), so Winter's mill beside it doesn't ask. While there
+   aren't, any move into a graveyard ties. A card in a library or hand that triggers as it is milled (Kozilek) could
+   empty the graveyard. The check looks at both zones together, so the prompt doesn't say which one holds it.
+2. **Pyrogoyf's damage.** `FootprintSubjectDamagesTarget` ("subject_damages_target") is the creature that entered
+   dealing its power to the one target. The subject is read with its power through the layers and its damage traits,
+   so anything that feeds a graveyard ties. The step is refused, and the batch asks, when the subject has left, when
+   it has lifelink, infect or wither, when the target is a planeswalker or battle, and when a replacement on the board
+   watches damage.
+3. **"You may pay {N}. If you do, …".** `FootprintMayPayMana` ("may_pay_mana") comes before the paid step's own
+   footprint. The item is optional and decided by its controller (#7821), so it asks beside anything that shows them
+   a hidden card. The payment writes every permanent with a mana ability they control, since any may be tapped, and
+   emits the events of tapping for and spending mana. Another item ties with it when it spends that player's mana, adds
+   mana, puts a permanent under them or untaps their lands (`mayPayConflictLocked`). So two such abilities always ask,
+   except two triggers of one ability of one object, which are the same two decisions in either order. A mana ability
+   that reads the board ties with any item that changes something. The step is refused when the cost could be paid with
+   life, when a mana ability costs more than tapping (a Treasure), when another player's permanent has a mana ability
+   anyone may activate, and when a triggered mana ability is on the board. Ward's rule (#8342) is unchanged.
+4. **The cards.** `MayPay` with no `Chooser` is the controller's and has a footprint when its branch was registered by
+   `MayPayStep(key, step)`. Mentor of the Meek and the fifteen other rows with the same closure and
+   `pay-unless/draw-a-card` use it. Copy Catchers' branch is `CreateTokenCopyOfThis`, which declares offspring's
+   `FootprintCreateTokenCopyOfSource` (#8488). Both on-disk keys are the ones they had.
+5. **Winter keeps asking.** The pick puts any permanent card from the graveyard onto the battlefield, chosen as the
+   ability resolves, so a footprint would have to describe whatever that card does. The audit's partners aren't
+   described either (Whisperwood Elemental's manifest, Bowie Base One's goad). And a manifest shows its controller a
+   hidden card, which can change the pick, so that prompt is right by #7821.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_{demolisher_spawn,pyrogoyf,may_pay}_8508_test.go`: the issue's batches give no
+  prompt, and the same batch asked in both orders ends in the same state. Each file holds the batches that must still
+  ask: two payments, a draw, a mill, watchers, a Treasure, Mana Flare, K'rrik, a damage doubler, a token entering.
+- `trigger_independence_winter_8508_test.go`: Winter beside a mill and beside a manifest still asks.
+- `effects/tests/ex/footprint_conformance_test.go`: a case for each new step.
+
+### What a replay showed
+
+18 all-heuristic games on the decks with these cards played to the same results before and after, and asked 81 times
+both times. The nine prompts that named Copy Catchers or Demolisher Spawn now give another reason. Three have two or
+more Copy Catchers, which should ask. The other six meet a rule this amendment leaves alone: "something in play watches
+cards changing zones" (four), a landfall row that declares no entry filter (Hedron Crab), and a record that names a
+Swamp the payment could tap. No batch in those games had Pyrogoyf or Mentor of the Meek in it.
+
+**Back-out.** Restoring the closures brings the prompts back.
