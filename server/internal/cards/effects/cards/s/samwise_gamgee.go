@@ -32,9 +32,7 @@ func init() {
 		Name:         "Samwise Gamgee",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return effects.B15AnotherNontokenCreatureYouControlEntered(ev, source, g)
-			}, "Samwise Gamgee — create a Food token", effects.Do(effects.CreateToken{Template: effects.FoodToken(), N: 1})),
+			effects.On(game.EventETB, effects.AnotherNontokenCreatureEnteredUnderYourControl, "Samwise Gamgee — create a Food token", effects.Do(effects.CreateToken{Template: effects.FoodToken(), N: 1})),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Sacrifice three Foods: Return target historic card from your graveyard to your hand.",
