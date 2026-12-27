@@ -134,7 +134,7 @@
     type Span,
   } from "../../boardExpand";
   import { seatSelector } from "../../boardAnchor";
-  import { currentDockRequest, dockKeyFor } from "../../dock";
+  import { currentDockRequest, dockKeyFor, playsHeld } from "../../dock";
   import { foreignModalOpen } from "../../modalLayers";
   import { onDestroy, tick, untrack } from "svelte";
   import { get } from "svelte/store";
@@ -201,6 +201,7 @@
     tapCostXSlots,
     alternativeCostsOf,
     alternativeCostByKey,
+    payLifeXMax,
     xCeilingFor,
     castTargetOverride,
     modesUnderChoices,
@@ -702,6 +703,18 @@
       if (t.includes("land") || (c.mana_abilities?.length ?? 0) > 0) sources++;
     }
     return Math.max(0, floating + sources - 1);
+  });
+
+  // #8887: the cast the X picker is open for, as the frame has it now. A
+  // life payment while it is open (Mana Confluence tapped for the spell)
+  // lowers what "pay X life" may ask for, and the server restamps that on
+  // the live card, not on the one the click handed over.
+  const xPromptLifeMax = $derived.by(() => {
+    if (!xPromptCard) return undefined;
+    const live = findCard(view, xPromptCard.instance_id);
+    const face = xPromptChoices.face;
+    const now = live && face !== undefined ? cardAsFace(live, face) : live;
+    return payLifeXMax(now ?? xPromptCard);
   });
 
   // The ability picker's opening guess. Same mana estimate, divided
@@ -2153,6 +2166,15 @@
     afterFace(card, base);
   }
 
+  // startPlay is handlePlayCard for a card the player clicked, dragged or
+  // pressed on the table, in a pile or in the zone browser. #8886: it does
+  // nothing while a cost sheet is open. The sheet is not modal, so a click
+  // on a card in hand meant for "Discard a card" used to play it.
+  function startPlay(...args: Parameters<typeof handlePlayCard>): void {
+    if ($playsHeld) return;
+    handlePlayCard(...args);
+  }
+
   // ADR 0103: a door button on a Room (Card.svelte's door strip) asks
   // for an unlock through the roomDoors store; the Board is the one
   // place that sends it, as the context menu's rows are.
@@ -2187,7 +2209,8 @@
   $effect(() => {
     const p = $castAnywayPending;
     if (!p) return;
-    if (locateCard(view, p.card.instance_id)?.zone !== p.zone) clearCastAnyway();
+    // #8886: nor is it asked while a cost sheet is open.
+    if ($playsHeld || locateCard(view, p.card.instance_id)?.zone !== p.zone) clearCastAnyway();
   });
 
   // ADR 0131 §4: the card menu's "Pay life for {B}…" row only sets
@@ -4910,7 +4933,7 @@
       {onDeclareAttack}
       {onDeclareBlock}
       onTapToggle={handleTapToggle}
-      onPlayCard={handlePlayCard}
+      onPlayCard={startPlay}
       onDrawCard={handleDrawCard}
       onTargetPlayer={handleTargetPlayer}
       onTargetCard={handleTargetCard}
@@ -4940,7 +4963,7 @@
       {onDeclareAttack}
       {onDeclareBlock}
       onTapToggle={handleTapToggle}
-      onPlayCard={handlePlayCard}
+      onPlayCard={startPlay}
       onDrawCard={handleDrawCard}
       onTargetPlayer={handleTargetPlayer}
       onTargetCard={handleTargetCard}
@@ -5256,6 +5279,8 @@
     options={blightOptions}
     count={1}
     verb="Choose"
+    castName={blightPrompt?.card.name}
+    additional
     onConfirm={confirmBlight}
     onCancel={() => (blightPrompt = null)}
   />
@@ -5266,6 +5291,8 @@
     options={revealOptions}
     count={revealPrompt?.count ?? 1}
     verb={revealPrompt?.exile ? "Exile" : "Choose"}
+    castName={revealPrompt?.card.name}
+    additional
     onConfirm={confirmReveal}
     onCancel={() => (revealPrompt = null)}
   />
@@ -5307,6 +5334,8 @@
     options={exilePromptOptions}
     count={exilePrompt?.count ?? 1}
     verb="Exile"
+    castName={exilePrompt?.card.name}
+    additional
     onConfirm={confirmExilePermanent}
     onCancel={() => (exilePrompt = null)}
   />
@@ -5321,6 +5350,7 @@
     countIsX={returnPrompt?.countFromX === true}
     verb="Return"
     castName={returnPrompt?.card.name}
+    additional
     onConfirm={confirmReturnPermanent}
     onCancel={() => (returnPrompt = null)}
   />
@@ -5441,7 +5471,7 @@
     eachOf={altSacPromptClause?.each_of}
     countIsX={altSacPromptClause?.count_from_x === true}
     prices={altSacPromptPrices}
-    castName={altSacPromptPrices ? altSacPromptCard?.name : undefined}
+    castName={altSacPromptCard?.name}
     onConfirm={confirmAltSacrifice}
     onCancel={() => {
       altSacPromptCard = null;
@@ -5792,6 +5822,8 @@
     countIsX={sacrificePromptClause?.count_from_x === true}
     eachOf={sacrificePromptClause?.each_of}
     all={sacrificesAll(sacrificePromptClause)}
+    castName={sacrificePromptCard?.name}
+    additional
     onConfirm={confirmSacrificeCost}
     onCancel={() => {
       sacrificePromptCard = null;
@@ -5825,6 +5857,9 @@
     suggestedMax={xPromptCard?.additional_cost?.blight_x
       ? Math.min(suggestedX, xPromptCard.additional_cost.blight_x_max ?? 0)
       : suggestedX}
+    maxX={xPromptLifeMax}
+    maxXUnit={xPromptLifeMax !== undefined ? "life" : undefined}
+    life={viewerLife}
     xCeiling={xPromptCard ? xCeilingFor(xPromptCard, xPromptChoices.altCost) : undefined}
     xValues={xPromptCard?.x_values}
     minX={xPromptCard ? optionalCostXFloor(xPromptCard, xPromptChoices.optionalCosts) : 0}
@@ -5849,7 +5884,12 @@
     maxX={xAbilityPrompt
       ? abilityMaxX(xAbilityPrompt.ability, viewerEnergy, xAbilityLoyalty)
       : undefined}
-    maxXUnit={xAbilityPrompt?.ability.loyalty_cost_x ? "loyalty" : "energy"}
+    maxXUnit={xAbilityPrompt?.ability.life_cost_x
+      ? "life"
+      : xAbilityPrompt?.ability.loyalty_cost_x
+        ? "loyalty"
+        : "energy"}
+    life={viewerLife}
     xValues={xAbilityPrompt?.ability.x_values}
     confirmVerb="Activate"
     onConfirm={confirmAbilityX}
@@ -6085,7 +6125,7 @@
       sendAction={guardedSendAction}
       onClose={closeZoneBrowser}
       onTargetCard={handleTargetCard}
-      onCastCard={handlePlayCard}
+      onCastCard={$playsHeld ? undefined : startPlay}
       onActivateAbility={handleActivateAbility}
       onActivateManaAbility={(card, index) => handleMenuActivate(card, { kind: "mana", index })}
       sorcerySpeedBlocked={browsedZoneSorcerySpeedBlocked}

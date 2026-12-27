@@ -1,6 +1,10 @@
 package game
 
-import "github.com/google/uuid"
+import (
+	"slices"
+
+	"github.com/google/uuid"
+)
 
 // graveyard_order_prompt.go — "then reorder your graveyard as you choose"
 // (Fossil Find, #5458). CR 404.2: "Each graveyard is kept in a single
@@ -57,10 +61,10 @@ func cardIDs(cards []Card) []uuid.UUID {
 }
 
 // ResolveGraveyardOrder answers a PendingChoiceGraveyardOrder: `topOrder`
-// names every card of the chooser's graveyard once, top-first. An answer
-// that omits a card, repeats one, names one that is not in the graveyard
-// or no longer matches the pile is refused before the prompt is consumed,
-// so the chooser can try again.
+// names every card of the prompt once, top-first. An answer that omits a
+// card still in the graveyard, repeats one or names one the prompt did not
+// list is refused before the prompt is consumed, so the chooser can try
+// again.
 //
 // No card changes zone, so nothing triggers and no object becomes a new
 // one (CR 400.7 is about zone changes).
@@ -82,14 +86,20 @@ func (g *Game) ResolveGraveyardOrder(choiceID, chooserID uuid.UUID, topOrder []u
 	if choice.Chooser != chooserID {
 		return ErrNotTheChooser
 	}
-	if _, err := partitionChoiceCards(choice.ScryCards, nil, topOrder); err != nil {
-		return err
-	}
 	p := g.playerByIDLocked(chooserID)
 	if p == nil || p.Graveyard == nil {
 		return ErrPlayerNotFound
 	}
-	if err := g.ReorderGraveyardForEffect(chooserID, topOrder); err != nil {
+	_, ordered, err := partitionChoiceCards(choice.ScryCards, g.LiveLookedAtCardsLocked(choice), nil, topOrder)
+	if err != nil {
+		return err
+	}
+	// #8910: a card put into the graveyard by hand while the prompt was
+	// open was not in it. It stays above the pile, where it landed.
+	pile := topOfPileOrder(cardIDs(p.Graveyard.Cards), len(p.Graveyard.Cards))
+	order := slices.DeleteFunc(pile, func(id uuid.UUID) bool { return slices.Contains(choice.ScryCards, id) })
+	order = append(order, ordered...)
+	if err := g.ReorderGraveyardForEffect(chooserID, order); err != nil {
 		return err
 	}
 	g.dequeueChoiceLocked(idx)

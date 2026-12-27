@@ -38,6 +38,7 @@
     label={L.proposeLoop}
     title={recording.name ?? "Your loop"}
     src="CR 732.2a"
+    holdsPlays={false}
     width={480}
     sheetKey="loop-propose"
     primary={confirmAction(`Propose ×${count}`, () => onPropose(count))}

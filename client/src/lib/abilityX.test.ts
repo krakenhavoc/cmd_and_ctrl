@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   abilityDemandsX,
   abilityEnergyMaxX,
+  abilityLifeMaxX,
   abilityLoyaltyMaxX,
   abilityMaxX,
   abilityMinX,
@@ -154,6 +155,23 @@ describe("beginForAbility carries the announced X into targeting", () => {
     expect(state?.ability).toBeTruthy();
     expect(state?.ability?.xValue).toBeUndefined();
     targeting.set(null);
+  });
+});
+
+// #8887: "Pay X life" (Krumar Initiate). The ceiling is the server's, and
+// the mana says nothing about how much life the player wants to spend.
+describe("a Pay X life cost", () => {
+  const lifeX = ability({ mana_cost: "{X}{B}", life_cost_x: true, life_x_max: 7, demands_x: true });
+
+  it("caps X at the server's ceiling, absent being 0", () => {
+    expect(abilityMaxX(lifeX, 9, 0)).toBe(7);
+    expect(abilityMaxX({ ...lifeX, life_x_max: undefined }, 9, 0)).toBe(0);
+    expect(abilityLifeMaxX(ability({ life_cost: 2 }))).toBeUndefined();
+  });
+
+  it("suggests the least X the ability allows, not the lands", () => {
+    expect(suggestedAbilityX(lifeX, 10)).toBe(0);
+    expect(suggestedAbilityX({ ...lifeX, min_x: 1 }, 10)).toBe(1);
   });
 });
 

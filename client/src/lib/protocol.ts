@@ -4024,6 +4024,11 @@ export interface AdditionalCostView {
   // and the announced X is both the life paid and the number the
   // spell's own text uses.
   demands_x?: boolean;
+  // #8887: the X above is paid in life. `demands_x` alone doesn't say so
+  // (discard X, blight X and exile X set it too). `pay_life_x_max` is the
+  // largest X the server lets the viewer pay right now, absent at 0.
+  pay_life_x?: boolean;
+  pay_life_x_max?: number;
   label?: string;
   // ADR 0100 §2: an either/or additional cost — "sacrifice an artifact
   // or discard a card". Each branch is one of these views, with its
@@ -4981,6 +4986,11 @@ export interface ActivatedAbilityView {
   // ("Not enough energy (have 2, need 3)").
   energy_cost?: number;
   energy_cost_x?: boolean;
+  // #8887: "Pay X life" (Krumar Initiate): the announced X is added to
+  // life_cost, and demands_x is set. `life_x_max` is the largest X the
+  // server lets the activator pay right now, absent at 0.
+  life_cost_x?: boolean;
+  life_x_max?: number;
   sorcery_speed?: boolean;
   // #1208: true when the engine will refuse this activation RIGHT NOW
   // for timing (CR 602.5d, CR 606.3), as modified by any per-player
