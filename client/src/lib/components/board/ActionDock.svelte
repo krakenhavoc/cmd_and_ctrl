@@ -190,7 +190,12 @@
   const preGame = $derived(!!view.opening_roll);
   // #8769: nor is there one between two games of a match (ADR 0222 §3).
   // Undo stays: it can take back the concession that ended the game.
-  const noTurn = $derived(preGame || sideboardingOf(view) !== null);
+  // #8853: nor for a player who is out of the game.
+  const viewerOut = $derived(
+    viewerID != null && !!view.seats.find((s) => s.id === viewerID)?.eliminated,
+  );
+  const skipping = $derived(autopassEnabled && !viewerOut);
+  const noTurn = $derived(preGame || viewerOut || sideboardingOf(view) !== null);
   // #8786: nor while the table waits for a prompt. The server refuses
   // every pass until it is answered, and End turn with it.
   const held = $derived(tableHeld(view));
@@ -648,25 +653,21 @@
     <button
       type="button"
       class="action skip-to-my-turn"
-      class:on={autopassEnabled && !autopassPaused}
+      class:on={skipping && !autopassPaused}
       class:paused={autopassPaused}
       aria-label={L.skipToMyTurn}
-      aria-pressed={autopassEnabled}
+      aria-pressed={skipping}
       aria-keyshortcuts={ariaKeys(keys.toggleAutopass)}
       disabled={noTurn}
       onclick={onToggleAutopass}
       title={(autopassPaused
         ? "Skip to my turn PAUSED — a loop is resolving (CR 732). Use next to step through it; passing resumes on the next real play"
-        : autopassEnabled
+        : skipping
           ? "Skip to my turn ON — passes and resolves everything until your next main phase, stopping only for a choice you have to make; click to turn off"
           : "Skip to my turn — pass and resolve everything until your next main phase. It stops only for a choice you have to make, or a pinned phase icon") +
         keyHint(keys.toggleAutopass)}
     >
-      {autopassPaused
-        ? "skip to my turn ⏸"
-        : autopassEnabled
-          ? "skip to my turn ✓"
-          : "skip to my turn"}
+      {autopassPaused ? "skip to my turn ⏸" : skipping ? "skip to my turn ✓" : "skip to my turn"}
     </button>
     <!-- ADR 0111 §5: always shown, set up or not. -->
     <BluffChip

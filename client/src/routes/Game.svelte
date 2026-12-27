@@ -1368,6 +1368,13 @@
   );
   const viewerIsActive = $derived(viewerID !== null && activePlayer?.id === viewerID);
   const viewerEliminated = $derived(viewerSeat?.eliminated === true);
+  // #8856: the notice lies over the opponent across the table, so it can
+  // be put away. Back in the game (an undo, the next game of a match), it
+  // is ready for the next time.
+  let eliminatedNoticeClosed = $state(false);
+  $effect(() => {
+    if (!viewerEliminated) eliminatedNoticeClosed = false;
+  });
 
   // Game-end state. The server names the result on GameView.outcome
   // (ADR 0057): an effect win ends the game with the other seats still
@@ -3972,10 +3979,18 @@
                   </button>
                 {/if}
               </div>
-            {:else if viewerEliminated && !sideboarding}
+            {:else if viewerEliminated && !sideboarding && !eliminatedNoticeClosed}
               <div class="att eliminated" role="status">
                 <span class="att-label danger">eliminated</span>
                 <span class="att-text">You have been eliminated. Spectating.</span>
+                <button
+                  type="button"
+                  class="ghost att-close"
+                  onclick={() => (eliminatedNoticeClosed = true)}
+                  aria-label="dismiss"
+                >
+                  <Icon name="x" size={12} />
+                </button>
               </div>
             {/if}
           {/snippet}

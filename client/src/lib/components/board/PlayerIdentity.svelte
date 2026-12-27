@@ -126,6 +126,10 @@
     rangeNames = [],
   }: Props = $props();
 
+  // The steppers and marker toggles are for a seat still in the game
+  // (#8853). Once out, yours reads as everyone else's does.
+  const canAdjust = $derived(isSelf && !seat.eliminated);
+
   const targetableByCast = $derived.by(() => {
     const t = $targeting;
     if (!t) return false;
@@ -536,7 +540,7 @@
            beside it in the same row, rather than overlaying the
            avatar a second time. -->
       <div class="life-row">
-        {#if isSelf}
+        {#if canAdjust}
           <span class="life-chip">
             <button
               type="button"
@@ -684,7 +688,7 @@
           aria-label={L.draftNotes}><Icon name="book" size={12} /></span
         >
       {/if}
-      {#if isSelf}
+      {#if canAdjust}
         <div class="crown-row">
           <button
             type="button"
