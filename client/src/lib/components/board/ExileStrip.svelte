@@ -708,8 +708,7 @@
     font-weight: 700;
     letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: var(--accent);
-    opacity: 0.75;
+    color: var(--accent-strong);
     pointer-events: none;
   }
   .strip-cards {

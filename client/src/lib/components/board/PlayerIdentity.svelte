@@ -1627,7 +1627,7 @@
     gap: 3px;
     margin-top: 0;
     margin-bottom: 2px;
-    color: var(--accent);
+    color: var(--accent-strong);
     border-color: rgba(255, 208, 122, 0.4);
     background: rgba(255, 208, 122, 0.12);
   }

@@ -7,7 +7,7 @@
   // a neutral colour and the first 3 characters of the name as the
   // chip text.
 
-  import { counterStyle } from "../../counterTypes";
+  import { counterStyle, pipInk } from "../../counterTypes";
 
   interface Props {
     counters?: Record<string, number>;
@@ -37,6 +37,7 @@
         class="pip"
         data-counter={name}
         style:background={style.color}
+        style:color={pipInk(style.color)}
         title={`${count}× ${name}`}
       >
         <span class="pip-abbr">{style.abbr}</span>
@@ -64,10 +65,8 @@
     gap: 3px;
     padding: 2px 7px;
     border-radius: 999px;
-    color: #0c1426;
     font-size: 10px;
     font-weight: 800;
-    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
     box-shadow:
       0 2px 4px rgba(0, 0, 0, 0.55),
       inset 0 1px 0 rgba(255, 255, 255, 0.35),
@@ -76,7 +75,6 @@
     letter-spacing: 0.01em;
   }
   .pip-abbr {
-    opacity: 0.85;
     font-size: 9px;
     letter-spacing: 0.02em;
   }
@@ -85,11 +83,10 @@
     font-weight: 900;
     font-size: 11px;
     padding: 0 2px;
-    background: rgba(0, 0, 0, 0.22);
+    background: rgba(0, 0, 0, 0.45);
     border-radius: 999px;
     min-width: 14px;
     text-align: center;
-    text-shadow: none;
     color: rgba(255, 255, 255, 0.95);
   }
 </style>

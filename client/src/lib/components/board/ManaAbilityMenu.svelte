@@ -698,7 +698,6 @@
     font-size: 9px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    opacity: 0.6;
   }
 
   .mana-menu {
@@ -765,7 +764,6 @@
   }
   .cost {
     font-weight: 700;
-    opacity: 0.75;
   }
   /* ADR 0130 §4: the exert chip, a word rather than a symbol. */
   .cost.exert {

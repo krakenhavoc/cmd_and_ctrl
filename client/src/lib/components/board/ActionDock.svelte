@@ -1329,7 +1329,6 @@
     padding: 1px 5px;
     border-radius: 4px;
     border: 1px solid currentColor;
-    opacity: 0.6;
     letter-spacing: 0;
   }
 
@@ -1541,7 +1540,6 @@
   .dock-btn.request-primary .note {
     color: inherit;
     font-weight: 500;
-    opacity: 0.85;
   }
 
   /* ADR 0111 §3 (PR 6): a sheet grows up out of the dock, right-aligned

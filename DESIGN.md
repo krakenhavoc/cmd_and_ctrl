@@ -84,14 +84,14 @@ Values shown are the default skin, **War room** (the bare `:root` block).
 
 ### The accent family
 
-| Token                                    | War room                 | Role                                                                                                                                           |
-| ---------------------------------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--accent`                               | `#ff7a1a`                | The one chrome accent: the primary button, selection, the current page's underline in the header, the wordmark's Cs, focus outlines on inputs. |
-| `--accent-strong`                        | `#ffa55e`                | Hover of the primary, link colour, `:focus-visible` outline on buttons.                                                                        |
-| `--accent-soft`                          | `rgba(255,122,26,0.16)`  | Selected-row wash, input focus ring, `::selection`.                                                                                            |
-| `--accent-fg`                            | `#1f0b00`                | Text on an `--accent` fill.                                                                                                                    |
-| `--accent-line`, `--accent-glow`         | 50% and 7% of `--accent` | Derived borders and glows; follow any skin or custom accent.                                                                                   |
-| `--gold`, `--gold-strong`, `--gold-soft` | aliases of the accent    | **Legacy names** from before skins. New code uses `--accent` for chrome and `--priority` for the turn.                                         |
+| Token                                    | War room                 | Role                                                                                                                                                                                           |
+| ---------------------------------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--accent`                               | `#ff7a1a`                | The one chrome accent: the primary button, selection, the current page's underline in the header, the wordmark's Cs, focus outlines on inputs.                                                 |
+| `--accent-strong`                        | `#ffa55e`                | Hover of the primary, link colour, `:focus-visible` outline on buttons, and accent words under 12px on a tinted ground or over the table, where `--accent` is under 4.5:1 in Arcade and Prism. |
+| `--accent-soft`                          | `rgba(255,122,26,0.16)`  | Selected-row wash, input focus ring, `::selection`.                                                                                                                                            |
+| `--accent-fg`                            | `#1f0b00`                | Text on an `--accent` fill.                                                                                                                                                                    |
+| `--accent-line`, `--accent-glow`         | 50% and 7% of `--accent` | Derived borders and glows; follow any skin or custom accent.                                                                                                                                   |
+| `--gold`, `--gold-strong`, `--gold-soft` | aliases of the accent    | **Legacy names** from before skins. New code uses `--accent` for chrome and `--priority` for the turn.                                                                                         |
 
 A player can override the accent with one colour (`display.accent`);
 `accentVars` in [`lib/skins.ts`](client/src/lib/skins.ts) derives
@@ -422,6 +422,10 @@ Every PR that touches UI meets this:
 - **Contrast.** Body text is `--fg` or `--fg-muted` on a surface (both
   5.6:1 or better in every picker skin). `--fg-dim` is never for words (section 2). Text on
   an accent fill is `--accent-fg`. Check a new colour pair under High contrast.
+- **Small words are never faded.** No `opacity` on a word to make it quieter (a
+  disabled control may fade): use `--fg-muted`, or its own accent at full strength. A counter pip's letters are black
+  or white, whichever reads on its colour (`pipInk`). `smallTextContrast.test.ts`
+  checks the table's small words in every picker skin.
 - **Not colour alone.** Every signal also has a shape, an outline, a word or a
   position (ADR 0105 §7). Seat colours are paired with names.
 - **Reduced motion** as in §4.

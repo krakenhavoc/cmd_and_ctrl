@@ -2391,7 +2391,7 @@
     top: auto;
     bottom: 3px;
     left: 3px;
-    color: var(--accent);
+    color: var(--accent-strong);
     background: rgba(60, 44, 0, 0.85);
     border: 1px solid rgba(200, 168, 106, 0.7);
   }
