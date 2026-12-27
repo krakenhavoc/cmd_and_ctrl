@@ -194,6 +194,8 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"ExileTopYouMayPlay:until-next-turn": {step: effects.ExileTopYouMayPlay{N: 1, Window: effects.ImpulseUntilEndOfYourNextTurn}},
 	// #8460: Valakut Exploration's, linked to its source.
 	"ExileTopYouMayPlay:while-exiled-with-source": {step: effects.ExileTopYouMayPlay{N: 1, Window: effects.ImpulseWhileExiledWithSource}},
+	// #8680: Theater of Horrors' exile, linked to its source with no grant.
+	"ExileTopYouMayPlay:linked-by-source-static": {step: effects.ExileTopYouMayPlay{N: 1, Window: effects.ImpulseLinkedBySourceStatic}},
 	"Scry": {step: effects.Scry{N: 2}},
 	// A proliferate (#8464) over a creature with a +1/+1 counter and a
 	// player with an experience counter, every candidate chosen.
