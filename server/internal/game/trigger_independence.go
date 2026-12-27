@@ -1140,6 +1140,11 @@ type triggerAccess struct {
 	// item of the same ability may do something else
 	// (interchangeableItems, #7455).
 	ownReads bool
+	// powerCompared are the two objects a
+	// FootprintCondSubjectOutpowersSource condition compares the powers
+	// of: the triggering creature and the item's source (#8754). Zero
+	// when the item has none.
+	powerCompared [2]uuid.UUID
 	// ownResolutionsAtMost is a FootprintCondOwnResolutionsAtMost step's
 	// N: the item is described only while every item of its row in the
 	// batch resolves within the first N this turn (#8534). Zero: none.
@@ -2070,6 +2075,9 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	if b.boardReads && boardConditionSees(a, statics) {
 		return triggerOrderWhy{reason: TriggerOrderReasonCondition, card: g.whyCardNameLocked(b.source)}
 	}
+	if g.powerComparisonSeesLocked(a, b) {
+		return triggerOrderWhy{reason: TriggerOrderReasonCondition, card: g.whyCardNameLocked(b.source)}
+	}
 	if playerConditionSees(a, b) {
 		return triggerOrderWhy{reason: TriggerOrderReasonCondition, card: g.whyCardNameLocked(b.source)}
 	}
@@ -2083,7 +2091,7 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	// printed damage from it (ptAddBesideFixedDamageLocked, #8722).
 	for _, id := range sortedIDs(a.writes) {
 		if b.writes[id] || b.reads[id] {
-			if pumpsCommuteOn(a, b, id) || plusCountersCommuteOn(a, b, id) || ptAddsCommuteOn(a, b, id) || g.ptAddBesideFixedDamageLocked(a, b, id) {
+			if pumpsCommuteOn(a, b, id) || plusCountersCommuteOn(a, b, id) || ptAddsCommuteOn(a, b, id) || g.ptAddBesideFixedDamageLocked(a, b, id) || g.comparisonCommutesOnLocked(a, b, id) {
 				continue
 			}
 			return triggerOrderWhy{reason: TriggerOrderReasonObjectTie, card: g.whyCardNameLocked(id), both: b.writes[id]}
@@ -2432,6 +2440,8 @@ func (g *Game) addConditionReadLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.boardReads = a.boardReads || g.boardChangesTypesLocked()
 	case FootprintCondBoard:
 		a.boardReads = true
+	case FootprintCondSubjectOutpowersSource:
+		return g.addPowerComparisonLocked(a, t)
 	case FootprintCondLands:
 		a.landReads = true
 	case FootprintCondGraveyard:
