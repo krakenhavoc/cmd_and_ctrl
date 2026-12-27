@@ -323,3 +323,21 @@ export function filterBySeat(entries: readonly LogEvent[], seat: number | null):
   if (seat === null || seat < 0) return [...entries];
   return entries.filter((e) => e.kind === "step" || entrySeats(e).includes(seat));
 }
+
+// PUBLIC_LOG_MAX is the most entries the server keeps. Keep in step with
+// protocol.PublicLogMax (Go).
+export const PUBLIC_LOG_MAX = 200;
+
+// logCountText is the drawer's count: "71 entries", "2 of 71" with the
+// filter on, and "last 200" once older entries have gone. Turn headers
+// are not entries.
+export function logCountText(entries: readonly LogEvent[], seat: number | null): string {
+  const lines = (es: readonly LogEvent[]): number => es.filter((e) => e.kind !== "step").length;
+  const full = entries.length >= PUBLIC_LOG_MAX;
+  const total = lines(entries);
+  if (seat !== null) {
+    return `${lines(filterBySeat(entries, seat))} of ${full ? `last ${PUBLIC_LOG_MAX}` : total}`;
+  }
+  if (full) return `last ${PUBLIC_LOG_MAX}`;
+  return total === 1 ? "1 entry" : `${total} entries`;
+}

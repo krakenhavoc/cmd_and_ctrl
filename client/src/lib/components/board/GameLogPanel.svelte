@@ -15,7 +15,10 @@
   // next frame.
 
   import type { GameView } from "../../protocol";
-  import { filterBySeat, groupLog, logIcon, logTone, seatName } from "../../gameLog";
+  import { filterBySeat, groupLog, logCountText, logIcon, logTone, seatName } from "../../gameLog";
+  import { currentDockRequest, dockKeyFor } from "../../dock";
+  import { foreignModalOpen } from "../../modalLayers";
+  import { pinnedZoom } from "../../touchInspect";
   import { seatColor } from "../../colors";
   import Icon from "../Icon.svelte";
 
@@ -36,8 +39,13 @@
   const viewerSeat = $derived(view.seats.findIndex((s) => s.id === viewerID));
   let mineOnly = $state(false);
   const filterSeat = $derived(mineOnly && viewerSeat >= 0 ? viewerSeat : null);
-  const groups = $derived(groupLog(filterBySeat(view.log ?? [], filterSeat)));
+  const shown = $derived(filterBySeat(view.log ?? [], filterSeat));
+  // Turn headers survive the filter, so a filtered log can be headers
+  // and nothing else: then it says so instead.
+  const noneOfMine = $derived(filterSeat !== null && !shown.some((e) => e.kind !== "step"));
+  const groups = $derived(noneOfMine ? [] : groupLog(shown));
   const total = $derived(view.log?.length ?? 0);
+  const count = $derived(logCountText(view.log ?? [], filterSeat));
 
   // Tail-following. `atBottom` is recomputed on every scroll; the
   // effect below only scrolls when it is true, so a reader parked
@@ -69,14 +77,32 @@
     void overStage;
     followTail();
   });
+
+  // Escape closes the log last: not a key something already took, and not
+  // one a dialog, a popup or the open request was there for. That is read
+  // before anyone acts on the key, because what it closes is gone after.
+  let taken = false;
+  function onKeyCapture(e: KeyboardEvent): void {
+    if (e.key !== "Escape") return;
+    taken =
+      $foreignModalOpen ||
+      $pinnedZoom !== null ||
+      !!document.querySelector("[data-escape-owner]") ||
+      !!dockKeyFor(e, currentDockRequest(), { modalOpen: false });
+  }
+  function onKey(e: KeyboardEvent): void {
+    if (e.key !== "Escape" || taken || e.defaultPrevented || e.isComposing) return;
+    e.preventDefault();
+    onClose();
+  }
 </script>
 
-<svelte:window onresize={followTail} />
+<svelte:window onresize={followTail} onkeydowncapture={onKeyCapture} onkeydown={onKey} />
 
 <aside class="log-panel" class:over-stage={overStage} aria-label="game log">
   <header class="log-head">
     <span class="log-title"><Icon name="scroll" size={14} /> game log</span>
-    <span class="muted log-count">{total} entries</span>
+    <span class="muted log-count">{count}</span>
     {#if viewerSeat >= 0}
       <label class="log-filter" title="show only entries involving your seat">
         <input type="checkbox" bind:checked={mineOnly} />
@@ -90,7 +116,9 @@
 
   <div class="log-body" bind:this={body} onscroll={onScroll}>
     {#if groups.length === 0}
-      <p class="muted log-empty">Nothing has happened yet.</p>
+      <p class="muted log-empty">
+        {noneOfMine && total > 0 ? "Nothing involving you yet." : "Nothing has happened yet."}
+      </p>
     {/if}
     {#each groups as group (group.key)}
       <section class="log-group">

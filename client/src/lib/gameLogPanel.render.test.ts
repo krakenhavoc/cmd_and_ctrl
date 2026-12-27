@@ -7,11 +7,14 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import GameLogPanel from "./components/board/GameLogPanel.svelte";
-import type { GameView, LogEvent, PlayerView } from "./protocol";
-import { cleanup, render } from "./test/render.svelte";
+import { cancelAction, pushDockRequest } from "./dock";
+import { pushModalLayer } from "./modalLayers";
+import type { CardView, GameView, LogEvent, PlayerView } from "./protocol";
+import { cleanup, flushSync, render } from "./test/render.svelte";
+import { pinZoom } from "./touchInspect";
 
 afterEach(() => cleanup());
 
@@ -121,6 +124,69 @@ describe("GameLogPanel", () => {
       size.clientHeight = 300;
       window.dispatchEvent(new Event("resize"));
       expect(body.scrollTop).toBe(1000);
+    });
+  });
+
+  it("says so when none of it is the reader's, instead of that nothing happened", () => {
+    const { container } = render(GameLogPanel, {
+      view: view([line(1, "step", "Turn 1"), { ...line(2, "cast", "Bob cast Opt"), seat: 1 }]),
+      viewerID: "p1",
+      onClose: () => {},
+    });
+    const count = () => container.querySelector(".log-count")?.textContent;
+    expect(count()).toBe("1 entry");
+    container.querySelector<HTMLInputElement>(".log-filter input")!.click();
+    flushSync();
+    expect(count()).toBe("0 of 1");
+    expect(container.querySelector(".log-body")?.textContent?.trim()).toBe(
+      "Nothing involving you yet.",
+    );
+  });
+
+  describe("Escape", () => {
+    function open() {
+      const onClose = vi.fn();
+      render(GameLogPanel, { view: view([]), viewerID: "p1", onClose });
+      const press = () =>
+        document.body.dispatchEvent(
+          new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }),
+        );
+      return { onClose, press };
+    }
+
+    it("closes the log", () => {
+      const { onClose, press } = open();
+      press();
+      expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it("leaves it open for a dialog that closes on the same key", () => {
+      const { onClose, press } = open();
+      const drop = pushModalLayer();
+      document.body.addEventListener("keydown", () => drop(), { once: true });
+      press();
+      expect(onClose).not.toHaveBeenCalled();
+      press();
+      expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it("leaves it open for a prompt whose Cancel is on the key", () => {
+      const { onClose, press } = open();
+      const cancel = cancelAction(() => {});
+      const request = pushDockRequest({ rank: "flow", label: "pick a target", primary: cancel });
+      press();
+      expect(onClose).not.toHaveBeenCalled();
+      request.close();
+    });
+
+    it("closes a card's zoom first", async () => {
+      const { onClose, press } = open();
+      pinZoom({ instance_id: "c1", name: "Opt" } as unknown as CardView);
+      await new Promise((r) => setTimeout(r, 1)); // it takes the key from the next task
+      press();
+      expect(onClose).not.toHaveBeenCalled();
+      press();
+      expect(onClose).toHaveBeenCalledTimes(1);
     });
   });
 
