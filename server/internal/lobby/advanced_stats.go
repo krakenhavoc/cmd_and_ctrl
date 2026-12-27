@@ -243,20 +243,14 @@ func advancedDeckRows(seats []gamestats.SeatRow) []advancedDeckRow {
 	var order []string
 	for i := range seats {
 		s := &seats[i]
-		if s.DeckID == "" && s.DeckName == "" {
-			continue
-		}
 		key := s.DeckID
 		if key == "" {
 			key = "name:" + s.DeckName
 		}
 		row := m[key]
 		if row == nil {
-			name := s.DeckName // seats run newest first: the latest name
-			if name == "" {
-				name = "Unnamed deck"
-			}
-			row = &advancedDeckRow{DeckID: s.DeckID, Name: name, Last: []gamestats.Result{}}
+			// Seats run newest first: the latest name.
+			row = &advancedDeckRow{DeckID: s.DeckID, Name: s.DeckName, Last: []gamestats.Result{}}
 			m[key] = row
 			order = append(order, key)
 		}

@@ -2437,6 +2437,7 @@ func redactMetaFor(p auth.Principal, admin bool, id uuid.UUID, meta GameMeta) Ga
 	meta.CreatedBy = uuid.Nil
 	meta = withSeatCommanders(meta, tablesOwnPeople(p, admin, meta.IsCreator, id, meta))
 	meta = withSecretCommanders(meta, p, id)
+	meta = withDeckLabels(meta, p, id)
 	// The game's creator keeps both invites wherever they are (ADR
 	// 0110 §5 item 4): sharing them is what a creator is for, and
 	// rotating them (CanRotateInvites) would hand over fresh ones
@@ -4214,7 +4215,11 @@ func uploadDeck(c Config, w http.ResponseWriter, r *http.Request) error {
 	}
 
 	gameCards := list.ToGameCards()
-	meta, err := c.Lobby.SetDeck(id, body.PlayerID, list.Name, gameCards)
+	setDeck, deckName := c.Lobby.SetDeck, list.Name
+	if deckName == "" {
+		setDeck, deckName = c.Lobby.SetUnnamedDeck, fallbackDeckName(list, table.Format)
+	}
+	meta, err := setDeck(id, body.PlayerID, deckName, gameCards)
 	if err != nil {
 		return err
 	}

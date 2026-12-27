@@ -2077,7 +2077,12 @@ seats (a player session of this table, or a signed-in person holding a
 seat here through another session), its spectators, its creator and the
 admin, before the game starts and after. Every other caller of `GET
 /games` and `GET /games/{id}` still gets `deck_name` and `deck_power`,
-but no commander. They go out only through the redaction every listed
+but no commander. A pasted list has no name of its own, so its seat is
+named as the deck library names it, after its commanders, or after one
+card for a format without them (#9023, `deck_label.go`). That name would
+say who the commanders are, so `deck_name` carries it only for the seat's
+own player and for a caller who is sent that seat's `commander_cards`;
+anyone else sees `deck_uploaded` with no `deck_name`. They go out only through the redaction every listed
 meta passes (`redactMetaFor`), so the routes that answer with a table
 without it never carry them: the invite preview (`GET
 /games/{id}/preview`, read before a session exists), the join, spectate
@@ -3735,6 +3740,14 @@ authenticated, you are just not a person.
   when unknown, for a table that has not ended, one an admin closed,
   and any game that ended before `games.outcome` existed (migration
   0007, [ADR 0057](decisions/0057-win-and-lose-by-effect.md) Decision 7).
+- `winner_seats` (omitempty) is every winning seat, lowest first, of a
+  game several players won at once: a Two-Headed Giant team's win, or an
+  effect that names more than one winner. `outcome` is then `"win"` and
+  `winner_seat` is `null` (#9022). It comes from the engine while the
+  table is live and from the game's statistics record afterwards, so such
+  a game with no record leaves it out and reads as just ended. Tables ›
+  History says "You won" to each winner and names the winners to everyone
+  else ("Cleo and Dov won"), and shows a draw as "Draw".
 - `seat` is the caller's seat. `others` is every other seat in seat
   order. A seat's `name` is its user's current display name when it
   has one, so a friend who renamed themselves on Discord reads
@@ -5994,8 +6007,9 @@ pod was made.
   first. `turn_order` is the first-turn effect over sharing members' seats
   at four-seat pod games (a rate needs 3 games, `Rate`'s rule).
 - `head_to_head` has one row per pair of **visible, sharing** members who
-  sat together: wins in the games both sat in; `others` are games a third
-  seat won, or a draw.
+  sat together: how often each won a game the other did not; `others` are
+  the rest, which a third seat won, nobody won, or the two won together as
+  a team (#9022).
 
 **`/leaderboard` response 200**
 
