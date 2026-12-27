@@ -470,6 +470,26 @@ function commandZoneCards(s: PlayerView): CardView[] {
   ];
 }
 
+const NIL_ID = "00000000-0000-0000-0000-000000000000";
+
+/**
+ * True for an ability the game itself makes, which has no source card:
+ * the monarch's, the initiative's, rad counters', the planeswalking
+ * ability (CR 901.8). The server sends the nil id for it.
+ */
+function isGameAbility(item: Pick<StackItemView, "kind" | "source_card_id">): boolean {
+  return item.kind !== "spell" && (!item.source_card_id || item.source_card_id === NIL_ID);
+}
+
+/**
+ * CR 901.8's planeswalking ability, by the label the server gives it
+ * (queuePlaneswalkingAbilityLocked): "planeswalking ability — Bot 2
+ * planeswalks".
+ */
+function isPlaneswalkingAbility(item: StackItemView): boolean {
+  return isGameAbility(item) && labelSource(item.label) === "planeswalking ability";
+}
+
 export function buildStackLane(input: StackLaneInput): StackLaneModel {
   const {
     stack,
@@ -498,8 +518,8 @@ export function buildStackLane(input: StackLaneInput): StackLaneModel {
   // kept so a target can say where it lives.
   const anyCard = new Map<string, { card: CardView; zone: "stack" | "battlefield" | "other" }>();
   for (const c of stack.cards) anyCard.set(c.instance_id, { card: c, zone: "stack" });
-  for (const c of (input.planes ?? []).map(publicCard))
-    anyCard.set(c.instance_id, { card: c, zone: "other" });
+  const planes = (input.planes ?? []).map(publicCard);
+  for (const c of planes) anyCard.set(c.instance_id, { card: c, zone: "other" });
   for (const s of seats) {
     for (const c of commandZoneCards(s)) anyCard.set(c.instance_id, { card: c, zone: "other" });
   }
@@ -527,6 +547,9 @@ export function buildStackLane(input: StackLaneInput): StackLaneModel {
 
   function artCardFor(item: StackItemView): CardView | undefined {
     if (item.kind === "spell") return stackCards.get(item.id);
+    // #8976: the planeswalking ability has no source (CR 901.8). The
+    // plane being left is what it is about, so it wears that.
+    if (isPlaneswalkingAbility(item)) return planes[0];
     return anyCard.get(item.source_card_id)?.card;
   }
 

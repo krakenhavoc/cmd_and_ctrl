@@ -9,7 +9,9 @@
   //   - the source's art crop across the top, its name over the art's
   //     lower edge in the display voice. A source the viewer may not see
   //     (`previewCard` null, #697) shows the card back's pattern and the
-  //     name the model gives;
+  //     name the model gives. An ability with no card at all (`artCard`
+  //     null: the monarch's, rad counters', #8976) shows a bolt on the
+  //     sunken surface, so it never looks like a face-down card;
   //   - the cost badge on the art's top-left corner: a loyalty ability's
   //     signed cost, an activated ability's symbols ({T} included). None
   //     for a triggered ability (lib/stackAbilityCard.ts);
@@ -27,6 +29,7 @@
   import { abilityCardKind, abilityCostOf, abilityKindLine } from "../../stackAbilityCard";
   import { cardImageURL } from "../../cardImage";
   import { cardArt } from "../../cardArt";
+  import Icon from "../Icon.svelte";
   import ManaCost from "./ManaCost.svelte";
 
   interface Props {
@@ -38,7 +41,8 @@
   const kind = $derived(abilityCardKind(item) ?? "activated");
   const cost = $derived(abilityCostOf(item));
   const art = $derived(item.previewCard ? cardImageURL(item.previewCard, "art_crop") : null);
-  const hidden = $derived(item.previewCard === null);
+  const noCard = $derived(item.artCard === null);
+  const hidden = $derived(item.previewCard === null && !noCard);
   const sourceName = $derived(
     item.previewCard?.name || item.sourceName || (hidden ? "face-down card" : item.name),
   );
@@ -54,6 +58,8 @@
   <div class="art">
     {#if art}
       <img class="art-img" src={art} {alt} decoding="async" use:cardArt={art} />
+    {:else if noCard}
+      <span class="no-card" role="img" aria-label={alt}><Icon name="bolt" size={40} /></span>
     {:else}
       <img class="art-img back" src="/card-back.jpg" {alt} decoding="async" />
     {/if}
@@ -103,6 +109,12 @@
   .art-img.back {
     object-position: center 45%;
     transform: scale(1.6);
+  }
+  .no-card {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    color: var(--seat-color, var(--fg-muted));
   }
   .source-name {
     position: absolute;

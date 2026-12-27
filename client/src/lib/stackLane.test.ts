@@ -709,3 +709,32 @@ describe("an ability from the command zone", () => {
     ]);
   });
 });
+
+// #8976: the planeswalking ability has no source (CR 901.8).
+describe("an ability the game makes", () => {
+  const NIL = "00000000-0000-0000-0000-000000000000";
+  // The server stamps no known_by_you on a face-up plane.
+  const plane = card("p1", "Two Streams Facility", "a", {
+    layout: "planar",
+    known_by_you: undefined,
+  });
+
+  it("shows the plane being left for the planeswalking ability", () => {
+    const item = trigger("t1", "a", NIL, "planeswalking ability — Alice planeswalks");
+    const row = buildStackLane(input({ stackItems: [item], planes: [plane] })).stackItems[0];
+    expect(row.artCard?.instance_id).toBe("p1");
+    expect(row.previewCard?.instance_id).toBe("p1");
+    expect(row.sourceName).toBe("planeswalking ability");
+  });
+
+  it("claims no card for any other", () => {
+    const item = trigger("t1", "a", NIL, "the monarch — draw a card");
+    const row = buildStackLane(input({ stackItems: [item], planes: [plane] })).stackItems[0];
+    expect(row.artCard).toBeNull();
+    // Nor for a plane's own ability labelled alike.
+    const own = trigger("t2", "a", "gone", "planeswalking ability — a plane's");
+    expect(
+      buildStackLane(input({ stackItems: [own], planes: [plane] })).stackItems[0].artCard,
+    ).toBeNull();
+  });
+});

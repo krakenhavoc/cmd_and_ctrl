@@ -388,3 +388,7 @@ Slice 5 ships §7. CR 312.2, 312.5–312.7, 701.31d and 704.6f are quoted in `ga
 2. **`GET /config` stays additive.** `features.planechase` is still served, always `true` (`clientFeatures` in `lobby/devconfig.go`), so a client built before this change draws the option. The current client no longer reads it: the lobby's Planechase box (at a Commander table), the Schedule form's box and the Settings row are always drawn.
 3. Item 1 of the 2026-11-09 slice 3 amendment, the dev-only switch, is superseded by this amendment; the rest of that amendment stands.
 
+
+## Amendment 2026-12-27 (#8976): what the planeswalking ability looks like
+
+The planeswalking ability has no source (CR 901.8), so on the stack and as it resolves it wears the face-up plane it is about to leave. Any other ability with no card (the monarch's draw, rad counters) is drawn on a bolt; a card back means a card the viewer may not see.
