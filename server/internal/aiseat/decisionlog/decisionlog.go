@@ -140,6 +140,9 @@ type Decision struct {
 	// Err is the policy's error as text. An `error` does not survive
 	// a round trip through JSON and the message is the whole value.
 	Err string `json:"err,omitempty"`
+	// KeepPrices is aiseat.Decision's: when set, the cast was paid with
+	// locked sources chosen by it, not the ones its move lists (#8821).
+	KeepPrices map[string]float64 `json:"keep_prices,omitempty"`
 }
 
 // Final is what the runner actually dispatched, and what the engine
@@ -257,7 +260,7 @@ func FromEvent(ev aiseat.DecisionEvent, mode Mode) Record {
 		Priority:   turn.PriorityHolder,
 		Policy:     ev.Policy,
 		Trace:      ev.Trace,
-		Decision:   Decision{Index: ev.Decision.Index, Reason: ev.Decision.Reason, Err: errText(ev.DecisionErr)},
+		Decision:   Decision{Index: ev.Decision.Index, Reason: ev.Decision.Reason, Err: errText(ev.DecisionErr), KeepPrices: ev.Decision.KeepPrices},
 		Final: Final{
 			Index:          ev.Index,
 			Label:          ev.Label,
