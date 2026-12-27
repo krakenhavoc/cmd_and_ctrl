@@ -20,7 +20,7 @@ func init() {
 		Name:         "Perilous Voyage",
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
-		Targets:      effects.TargetPermanent("target nonland permanent you don't control", effects.Nonland(), effects.OpponentControls()),
+		Targets:      effects.TargetPermanent("target nonland permanent you don't control", effects.Nonland(), effects.YouDontControl()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			t, ok := ctx.ClauseTarget(0)
 			if !ok || t.Kind != game.TargetCard || !ctx.IsTargetLegal(t) {

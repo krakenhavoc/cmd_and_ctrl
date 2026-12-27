@@ -30,7 +30,7 @@ func ExcessNoncombatDamageToOpponentCreature(ev game.Event, source *game.Card, g
 		return 0
 	}
 	target, ok := g.LookupCardForEffect(ev.Target)
-	if !ok || !target.IsCreature() || target.Controller == source.Controller {
+	if !ok || !target.IsCreature() || !g.IsOpponent(source.Controller, target.Controller) {
 		return 0
 	}
 	prior := target.DamageMarked - ev.Amount

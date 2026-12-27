@@ -30,7 +30,7 @@ func init() {
 		Targets: effects.Clauses(
 			effects.TargetCreature("target creature you control", effects.YouControl()),
 			effects.TargetPermanent("target creature or planeswalker you don't control",
-				effects.Or(effects.Creature(), effects.Planeswalker()), effects.OpponentControls()),
+				effects.Or(effects.Creature(), effects.Planeswalker()), effects.YouDontControl()),
 		),
 		OnResolve: effects.OneSidedBite,
 	})

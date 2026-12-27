@@ -82,7 +82,7 @@ func init() {
 				// on its controller's next untap step.
 				Purpose: effects.ForTargets(effects.PhasesOutTarget(0)),
 				Targets: effects.TargetCreature("target creature you don't control",
-					effects.OpponentControls()),
+					effects.YouDontControl()),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					// CR 608.2b: a target that became illegal in

@@ -64,6 +64,10 @@ type graveyardPlan struct {
 	// worth prices a creature card on the battlefield; nil is its body
 	// (Weights.CreatureValue). graveyard_pick_worth.go sets it.
 	worth func(*protocol.CardView) float64
+	// conditional is what a creature card is worth to the bot's returns
+	// with terms (Victimize), nil when it holds none.
+	// withConditionalReturns (conditional_returns.go) sets it.
+	conditional func(*protocol.CardView) float64
 }
 
 // worthOf is c on the battlefield, by pl's worth.
@@ -135,6 +139,9 @@ func (st *state) graveyardPickValue(cfg Config, pl graveyardPlan, c *protocol.Ca
 	if isCreature(c) {
 		cv := pl.worthOf(st, c)
 		back = pl.share * (max(cv-pl.best, 0) + graveyardPickBackup*min(cv, pl.best))
+		if pl.conditional != nil {
+			back = max(back, pl.conditional(c))
+		}
 	}
 	switch {
 	case c.CastsFromGraveyard && returnsCreatures(c):
@@ -169,7 +176,7 @@ func rowsReanimate(c *protocol.CardView) bool {
 			continue
 		}
 		for _, t := range *pp.Targets {
-			if t.Reanimates {
+			if t.Reanimates && t.ReturnTerms == nil {
 				return true
 			}
 		}

@@ -33,11 +33,11 @@ func init() {
 		Targets: effects.Clauses(
 			effects.TargetCreature("target creature you control", effects.YouControl()),
 			effects.TargetPermanent("target creature or planeswalker you don't control",
-				effects.Or(effects.Creature(), effects.Planeswalker()), effects.OpponentControls()),
+				effects.Or(effects.Creature(), effects.Planeswalker()), effects.YouDontControl()),
 		),
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsLessIfItTargets(3, "This spell costs {3} less to cast if it targets a blue permanent you don't control.",
-				effects.And(effects.OfColor("U"), effects.OpponentControls())),
+				effects.And(effects.OfColor("U"), effects.YouDontControl())),
 		},
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {

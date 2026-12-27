@@ -32,7 +32,7 @@ func OldB248PreventOneFromOpponentsToYou() game.ReplacementEffect {
 				return false
 			}
 			ch, ok := DamageSourceCharacteristics(ev, g)
-			return ok && ch.Controller != uuid.Nil && ch.Controller != src.Controller
+			return ok && ch.Controller != uuid.Nil && g.IsOpponent(src.Controller, ch.Controller)
 		},
 		Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 			ev.DamageAmount--

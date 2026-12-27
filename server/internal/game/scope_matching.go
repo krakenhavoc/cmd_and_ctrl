@@ -72,7 +72,7 @@ func MatchingRestrictionMod(r Restriction, queries []PermanentQuery) Mod {
 
 // matchingQueriesPredicate is the AppliesTo of a query-filtered record:
 // every creature that matches any of the mods' queries, and — for the
-// opponents' form — that the record's controller does not control.
+// opponents' form — that an opponent of the record's controller controls.
 //
 // The queries read EFFECTIVE characteristics (matchesLocked), so the
 // keyword in "creatures with defender" is the layered answer and a
@@ -88,7 +88,7 @@ func matchingQueriesPredicate(mods []Mod, scope AffectedScope, controller uuid.U
 		if target == nil || g == nil || !target.IsCreature() {
 			return false
 		}
-		if opponentsOnly && target.Controller == controller {
+		if opponentsOnly && !g.IsOpponent(controller, target.Controller) {
 			return false
 		}
 		for _, q := range queries {

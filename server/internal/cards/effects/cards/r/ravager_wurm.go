@@ -46,7 +46,7 @@ func ravagerWurmTrigger() game.TriggeredAbility {
 	t := effects.WhenThisEnters(ravagerWurmLabel, func(*game.Game, *game.StackItem) error { return nil })
 	t.Modes = effects.ChooseN("Choose up to one", 0, 1,
 		effects.ModeDoing("This creature fights target creature you don't control.",
-			effects.Harmful(effects.TargetCreature("target creature you don't control", effects.OpponentControls())),
+			effects.Harmful(effects.TargetCreature("target creature you don't control", effects.YouDontControl())),
 			effects.ThisFightsTheModesTarget),
 		effects.ModeDoing("Destroy target land with an activated ability that isn't a mana ability.",
 			effects.Harmful(effects.TargetPermanent("target land with an activated ability that isn't a mana ability", effects.Land(), LandWithNonManaActivatedAbility)),

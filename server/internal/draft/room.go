@@ -611,6 +611,21 @@ func (r *Room) ReportMatch(round, index, winner, winsA, winsB int) error {
 	return nil
 }
 
+// CorrectMatch replaces a played match's result (Draft.CorrectMatch).
+func (r *Room) CorrectMatch(round, index, winner, winsA, winsB int) error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.closed {
+		return ErrNoSuchMatch
+	}
+	if err := r.d.CorrectMatch(round, index, winner, winsA, winsB); err != nil {
+		return err
+	}
+	r.lastHuman = r.clock()
+	r.changedLocked()
+	return nil
+}
+
 // Touch notes that a person is still here, for the idle sweep: they
 // are playing a match at one of the draft's tables, which the draft's
 // own sockets do not see.

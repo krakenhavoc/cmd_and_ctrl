@@ -17,7 +17,7 @@ import (
 //
 // One "up to one" clause per possible opponent, each bound to the
 // graveyard of the n-th live opponent after the caster in turn order
-// (trekB36OwnedByNthOpponent, opponent_clauses.go's seat numbering), so
+// (OwnedByNthOpponent, opponent_clauses.go's seat numbering), so
 // two picks can never come from one graveyard and an absent seat offers
 // nothing. "Put there from the battlefield this turn" is Samwise's
 // reading (putThereFromTheBattlefieldThisTurn): the card's newest arrival
@@ -37,7 +37,7 @@ func init() {
 	for n := 1; n <= game.MaxPlayers-1; n++ {
 		clauses = append(clauses, effects.TargetCardInGraveyard(
 			"up to one target creature card in the graveyard of the "+effects.NthOpponentWords[n]+" opponent after you in turn order that was put there from the battlefield this turn",
-			effects.TrekB36OwnedByNthOpponent(n), effects.Creature(), effects.PutThereFromTheBattlefieldThisTurn).WithCount(0, 1))
+			effects.OwnedByNthOpponent(n), effects.Creature(), effects.PutThereFromTheBattlefieldThisTurn).WithCount(0, 1))
 	}
 	effects.Register(effects.Spec{
 		OracleID:     "2147101f-d24a-45bb-a141-b69ef7841f53",

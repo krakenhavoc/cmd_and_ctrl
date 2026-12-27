@@ -57,5 +57,5 @@ var backForMoreFightBody = game.ReflexiveBody("s82-bns-b02/back-for-more-fight",
 		return effects.B10Fight(ctx, returned[0], id)
 	}),
 	effects.ConstTargets(func() *game.TargetSpec {
-		return effects.TargetCreature("up to one target creature you don't control", effects.OpponentControls()).WithCount(0, 1)
+		return effects.TargetCreature("up to one target creature you don't control", effects.YouDontControl()).WithCount(0, 1)
 	}))

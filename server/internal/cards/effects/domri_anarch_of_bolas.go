@@ -51,7 +51,7 @@ func init() {
 				Cost:  LoyaltyCost(-2),
 				Targets: Clauses(
 					TargetCreature("target creature you control", YouControl()),
-					TargetCreature("target creature you don't control", OpponentControls()),
+					TargetCreature("target creature you don't control", YouDontControl()),
 				),
 				Effect: DomriFight,
 			},

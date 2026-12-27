@@ -35,7 +35,7 @@ func init() {
 				effects.WhenThisEntersIf(effects.AllOf(effects.DiminisherWitchWasBargained),
 					"Agatha's Champion — it fights up to one target creature you don't control",
 					effects.B30SourceFightsFirstLegalTarget),
-				effects.TargetCreature("up to one target creature you don't control", effects.OpponentControls()).WithCount(0, 1)),
+				effects.TargetCreature("up to one target creature you don't control", effects.YouDontControl()).WithCount(0, 1)),
 		},
 	})
 }

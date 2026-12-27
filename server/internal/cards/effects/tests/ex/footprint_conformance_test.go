@@ -445,6 +445,36 @@ var footprintConformanceCases = map[string]conformanceCase{
 			}
 		}},
 	"DamageChosenTargets": {step: effects.DamageChosenTargets{N: 2}, targetPlayer: true},
+	// #8741: Xolatoyac's untap, on a tapped creature with a counter, one
+	// with none and an opponent's.
+	"UntapCounteredPermanentsYouControl": {step: effects.UntapCounteredPermanentsYouControl{},
+		board: func(g *game.Game, me *game.Player) {
+			counted := effectstest.PushBattlefieldCreature(g, me.ID)
+			bare := effectstest.PushBattlefieldCreature(g, me.ID)
+			theirs := effectstest.PushBattlefieldCreature(g, g.Seats[1].ID)
+			g.WithWriteLock(func() {
+				for _, id := range []uuid.UUID{counted, theirs} {
+					_ = g.AddCounterForEffect(id, "flood", 1)
+				}
+				for _, id := range []uuid.UUID{counted, bare, theirs} {
+					_ = g.TapTargetForEffect(id)
+				}
+			})
+		}},
+	// #8741: Gadrak's Treasures, two nontoken creatures dead this turn.
+	"CreateTokensForEachNontokenDeathThisTurn": {step: effects.CreateTokensForEachNontokenDeathThisTurn{Template: effects.TreasureToken()},
+		setup: func(_ *testing.T, g *game.Game, _ *game.Player, _ uuid.UUID) { g.TurnTally.NontokenCreaturesDied = 2 }},
+	// #8741: Spawnbed Protector's return to hand, Primordial Mist's
+	// manifest and Betor's two sentences.
+	"ReturnChosenGraveyardCardsToHand": {step: effects.ReturnChosenGraveyardCardsToHand{}, graveyardTarget: "{2}{G}"},
+	"Manifest":                         {step: effects.Manifest{N: 2}},
+	"CountersForLifeGainedOnClause": {step: effects.CountersForLifeGainedOnClause{}, target: true,
+		setup: func(t *testing.T, g *game.Game, me *game.Player, src uuid.UUID) {
+			if err := g.ChangePlayerLifeForEffect(src, me.ID, 3); err != nil {
+				t.Fatal(err)
+			}
+		}},
+	"ReanimateClause": {step: effects.ReanimateClause{}, graveyardTarget: "{2}{G}"},
 	// #8298: Mimic Vat's "exile that card; if you do, return each other
 	// card exiled with it".
 	"ExileDeadCardReturnOthers": {step: effects.ExileDeadCardReturnOthers{}, imprints: true},
@@ -595,6 +625,11 @@ var footprintConformanceCases = map[string]conformanceCase{
 	// #8089: Strixhaven Rivalry's and Ten Wizards Mountain's "put a +1/+1
 	// counter on up to one target creature".
 	"CounterOnChosenTarget": {step: effects.CounterOnChosenTarget{Kind: game.CounterPlusOne, N: 1}, target: true},
+	// #8617: Demonic Covenant's token, mill and self-sacrifice, with a
+	// tail that always sacrifices.
+	"CreateTokenThenMillMaySacrificeThis": {step: effects.CreateTokenThenMillMaySacrificeThis{
+		Template: effects.TokenCard("5/5 black Demon with flying"), Mill: 2, Then: conformanceMillThenSacrifice,
+	}},
 	// #8536: Persistent Constrictor's -1/-1 counter.
 	"CounterOnChosenTarget:minus": {step: effects.CounterOnChosenTarget{Kind: game.CounterMinusOne, N: 1}, target: true},
 	// #8673: "create a 0/0 Fractal. Put N +1/+1 counters on it", a fixed N
@@ -1284,6 +1319,13 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 					slices.ContainsFunc(decl.Entries, func(e game.FootprintEntryDeclaration) bool { return e.Controller == h && !e.Nonland }) {
 					continue
 				}
+				// A card manifested from a declared library (#8741): face
+				// down, whatever it is, by a step that declares the entry.
+				if h := cardZoneHolder(b); h != uuid.Nil && decl.Cards[h] && still && confZoneOf(b) == "library" &&
+					confZoneOf(a) == "battlefield" && strings.HasSuffix(a, "|true") && decl.Emits[game.EventETB] &&
+					slices.ContainsFunc(decl.Entries, func(e game.FootprintEntryDeclaration) bool { return e.Controller == h }) {
+					continue
+				}
 				t.Errorf("object %s changed undeclared: %q → %q", id, b, a)
 			}
 			for id, a := range after.objects {
@@ -1305,6 +1347,19 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 // queues. The probe never lets it trigger.
 var conformanceReturnBody = game.DelayedBody("footprint-conformance/return-it", func(*game.Game, *game.StackItem, game.EffectParams) error {
 	return nil
+})
+
+// conformanceMillThenSacrifice is CreateTokenThenMillMaySacrificeThis's
+// tail: mill two, then sacrifice the source whatever they were.
+var conformanceMillThenSacrifice = effects.CardTail("test/8617-conformance-mill", func(ctx *effects.Context, _ game.TailOutcome) error {
+	return ctx.Game.MillToZoneKeyedMovedForEffect(ctx.Controller(), 2, game.ZoneGraveyard, ctx.ItemTail(conformanceSacrificeSource))
+})
+
+var conformanceSacrificeSource = effects.CardTail("test/8617-conformance-sacrifice", func(ctx *effects.Context, o game.TailOutcome) error {
+	if len(o.IDs) != 2 {
+		return nil
+	}
+	return effects.SacrificePermanent{Target: ctx.Item.SourceCardID}.Apply(ctx)
 })
 
 // footprintDeclarationOfSteps is the union of the check's reading of

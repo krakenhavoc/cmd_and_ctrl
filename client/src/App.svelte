@@ -42,6 +42,7 @@
   import SiteFooter from "./lib/components/SiteFooter.svelte";
   import EnvBadge from "./lib/components/EnvBadge.svelte";
   import { route, navigate } from "./lib/router";
+  import { pageTitle } from "./lib/pageTitle";
   import { session, sessionFromOAuth, setSession } from "./lib/session";
   import { armAdminLapse, loadAdminStatus, needsAdminCheck, onVisibleAgain } from "./lib/admin";
   import { oauthCompleteTarget, returnRouteFor, routeRedirect } from "./lib/signedInHome";
@@ -83,6 +84,14 @@
   // on subsequent calls.
   $effect(() => {
     if ($route.name === "game") armMusicOnFirstGesture();
+  });
+
+  // Each page names itself in the tab, the history and to a screen reader
+  // (#8782). By route name, so a query change at the table does not wipe
+  // the turn signal off the title.
+  const tabTitle = $derived(pageTitle($route.name));
+  $effect(() => {
+    document.title = tabTitle;
   });
 
   // Enforce the auth gate as a side effect of routing. Running this

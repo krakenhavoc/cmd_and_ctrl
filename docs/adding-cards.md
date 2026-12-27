@@ -500,6 +500,11 @@ rewrite any old name it brought.
    on the later clause: the chooser is the controller of the first
    clause's pick, named by the engine, never asked of the controller. Not on a mode, and never divided or "up to"
    (`effects.Register` refuses them). #2055, ADR 0019 amendment 2026-10-16.
+   "An opponent controls" is `OpponentControls()`; "you don't control" is
+   `YouDontControl()`. Only the second takes a teammate's permanent (CR
+   102.3, #8732), and a coverage test holds each file to the printed
+   wording. In a hand-written check, ask `g.IsOpponent(you, c.Controller)`
+   for an opponent, never `c.Controller != you`.
    Predicates compose with `And` / `Or` / `Not`; add missing ones to
    `targets.go`, not to the card file. Multi-target clauses set the
    count on the same spec — `TargetCreature("two target nonartifact
@@ -552,7 +557,7 @@ rewrite any old name it brought.
    Targets: Clauses(
        TargetCreature("target creature you control", YouControl()),
        TargetPermanent("target creature or planeswalker you don't control",
-           Or(Creature(), Planeswalker()), OpponentControls()),
+           Or(Creature(), Planeswalker()), YouDontControl()),
    ),
    // "a SECOND target permanent you control" — must differ from the first:
    Targets: Clauses(
@@ -3732,6 +3737,16 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   stops a player holding a free answer for an opponent's trigger that
   declares either and reaches something they control (ADR 0009, #3882).
   A permanent whose enters effect is a wipe keeps its `Sweep` on the card.
+- **A targeted return from a graveyard to the battlefield** declares
+  `ForTargets(Reanimates(slot))` when the caster keeps the card with no
+  strings, and `ReanimatesForTurn` when it gains haste and is exiled at the
+  end step. Any other condition or charge goes in
+  `ReanimatesUnder(slot, game.ReturnTerms{...})` (#8543): Victimize's two
+  cards for a creature sacrificed as it resolves, Footsteps of the Goryo's
+  sacrifice at the end step, a blight, a mana value limit. A return the
+  terms can't say (Torrent of Souls' "if {B} was spent") stays undeclared,
+  because a bare `Reanimates` promises more than the card does. A new term
+  needs a reader in `aiseat/heuristic/conditional_returns.go`.
 - `effects.Register` refuses a negative amount, `ControllerLosesLife` off
   an any-player row, `DeathPayoff` or `LandfallPayoff` off a triggered
   row, a `LandfallPayoff` that pays nothing, and a malformed `Sweep`.
@@ -9455,6 +9470,11 @@ end of your next turn"; Stella Lee, Wild Card, #8129),
 `UntapThis` ("untap this creature" in a triggered row, the item's
 source while it is still the object that triggered; Thermo-Alchemist,
 #8151),
+`UntapLandsYouControl` and `UntapCounteredPermanentsYouControl` ("untap
+all lands you control", "untap each permanent you control with a counter
+on it"; Wilderness Reclamation, Xolatoyac, #8741),
+`ReturnChosenGraveyardCardsToHand` (Spawnbed Protector, #8741) and
+`Manifest` for the item's own controller (Primordial Mist, #8741),
 `MillEachOpponent` ("each opponent mills N cards", each in turn through
 the keyed mill; Ruin Crab, #8159),
 `EachOpponentLosesLife` (a drain is
@@ -9557,6 +9577,19 @@ template has none of them. `TestEntryWatchSubtypeRowsMatchOnlyTheirFilter`
 registry, so write the condition as one of those rather than a closure
 around it (#8340). The check then sets it aside beside a Treasure, Food
 or Clue.
+
+A row that sees only creatures leave the battlefield ("whenever a creature
+with a coin counter on it dies or is put into exile", Athreos,
+Shroud-Veiled) can be wrapped in `effects.WatchingCreaturesLeave(row)`
+(#8617). The check then sets it aside beside a noncreature permanent that
+sacrifices itself. `TestLeaveWatchRowsMatchOnlyTheirFilter` fails on a row
+that declares it and matches a noncreature.
+
+A token whose power and toughness are defined by the cards in graveyards
+(Disa the Restless' Tarmogoyf) declares `GraveyardCDA: true` on that static,
+so the check can read the token as inert (#8617). Declare it only when the
+toughness is never below 1 and nothing but graveyards is read.
+`TestGraveyardCDAStaticsSizeOnlyTheirSource` holds each declaration to it.
 
 **Combat declarations (#830, #859):** BOTH combat declarations
 announce once, at their **lock-in** — the first priority boundary of
@@ -14326,6 +14359,10 @@ one clause per opponent in turn order, each bound to its opponent
 response is an illegal target for the clause it was chosen under.
 Molten Primordial's `TargetsFrom` is the same idea for a trigger that can
 name seats directly.
+At a team table a teammate gets no clause (CR 102.3). For "for each
+**player**" use `ControlledByNthPlayer(n)`, `OwnedByNthPlayer(n)` or, when
+every pick is required, `ForNthPlayer(n, spec)`: those keep the teammate's
+(#8732).
 
 **"For each opponent, … target … that player controls", every pick
 required** (Blatant Thievery) is `perOpponentRequiredClauses` in
@@ -19282,8 +19319,8 @@ ctx.Game.LookAtFaceDownCreaturesThisTurnForEffect(source, you, label)  // Lumber
 - **The static** is `Spec.LooksAtFaceDownCreatures`, read from the battlefield
   through `CatalogAbilityKey` (`game/face_down_look.go`), so a source that has
   lost its abilities grants nothing and the look ends the frame the source
-  leaves. "Your opponents control" and "you don't control" are the same set
-  here: the engine has no teams (CR 806.1).
+  leaves. "You don't control" includes a teammate's creatures at a team
+  table (CR 102.3).
 - **The until-end-of-turn form** is a `game.ModLookAtFaceDownCreatures`
   scoped record naming the activator, swept at cleanup (CR 514.2) and kept by
   a restore point. It lasts whether or not its source stays (CR 611.2a).

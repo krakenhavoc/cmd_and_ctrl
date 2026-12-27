@@ -22,8 +22,8 @@ func init() {
 		Name:            "One-Eyed Scarecrow",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"defender"},
-		Static: []game.StaticAbility{effects.B16Anthem(func(target *game.Card, _ *game.Game, source *game.Card) bool {
-			return effects.CrosswindsCreaturesWithFlying(target, nil, source) && target.Controller != source.Controller
+		Static: []game.StaticAbility{effects.B16Anthem(func(target *game.Card, g *game.Game, source *game.Card) bool {
+			return effects.CrosswindsCreaturesWithFlying(target, nil, source) && g.IsOpponent(source.Controller, target.Controller)
 		}, -1, 0)},
 	})
 }

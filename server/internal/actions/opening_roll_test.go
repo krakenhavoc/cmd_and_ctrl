@@ -184,6 +184,38 @@ func TestConcedeIsAllowedWhileTheOpeningRollIsOpen(t *testing.T) {
 	}
 }
 
+// #8770: conceding the match is conceding too, and the menu offers it
+// while the roll is on.
+func TestConcedeMatchIsAllowedWhileTheOpeningRollIsOpen(t *testing.T) {
+	g := game.NewGame()
+	std, three := game.FormatStandard, 3
+	if err := g.UpdateSettings(uuid.Nil, game.SettingsPatch{Format: &std, BestOf: &three}); err != nil {
+		t.Fatal(err)
+	}
+	for i := range 2 {
+		deck := make([]game.Card, 0, 60)
+		for j := range 60 {
+			deck = append(deck, game.NewCard(fmt.Sprintf("Filler %d", j+1), uuid.Nil))
+		}
+		if _, err := g.AddPlayer(fmt.Sprintf("P%d", i+1), deck); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := g.StartWithOpeningRoll(rand.New(rand.NewPCG(22, 2048))); err != nil {
+		t.Fatal(err)
+	}
+	if !g.OpeningRollOpen() {
+		t.Fatal("setup: the opening roll is not open")
+	}
+	loser, winner := g.Seats[0].ID, g.Seats[1].ID
+	if err := Dispatch(g, Action{Type: TypeConcedeMatch, Player: loser, Caller: loser}); err != nil {
+		t.Fatal(err)
+	}
+	if g.State != game.StateEnded || !g.Match.Over || g.Match.Winner != winner || g.Match.ConcededBy != loser {
+		t.Fatalf("state %v, match %+v; want it over, won by the other player", g.State, g.Match)
+	}
+}
+
 func TestMintsNoUndo(t *testing.T) {
 	open := newOpeningRollGame(t)
 	closed := newGame(t)

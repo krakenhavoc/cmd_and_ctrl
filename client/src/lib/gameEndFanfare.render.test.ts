@@ -128,6 +128,25 @@ describe("GameEndFanfare", () => {
     expect(q("[role=dialog]")).not.toBeNull();
   });
 
+  // #8768: a draft's match goes back to its draft and has no rematch.
+  it("names the way out it is given, and draws no rematch without one", () => {
+    const onback = vi.fn();
+    const r = render(GameEndFanfare, {
+      fanfare: fanfareFor(ended(WIN), "b")!,
+      motion: false,
+      backLabel: "Back to the draft",
+      onback,
+      ondismiss: vi.fn(),
+    });
+    const buttons = [...r.container.querySelectorAll("button")];
+    expect(buttons.map((b) => b.textContent?.trim())).toEqual([
+      "Back to the draft",
+      "Keep looking at the board",
+    ]);
+    buttons[0].click();
+    expect(onback).toHaveBeenCalledTimes(1);
+  });
+
   // #2919's grace covers the card's Back to lobby too: a click meant for
   // the last pass must not take the player off the table.
   it("refuses Back to lobby until the game-over grace has passed", () => {

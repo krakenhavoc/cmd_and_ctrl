@@ -56,7 +56,7 @@ func ExcessNoncombatDamageToOpponentPermanent(ev game.Event, source *game.Card, 
 		return 0
 	}
 	target, ok := g.LookupCardForEffect(ev.Target)
-	if !ok || target.Controller == source.Controller || (!target.IsCreature() && !target.IsPlaneswalker()) {
+	if !ok || !g.IsOpponent(source.Controller, target.Controller) || (!target.IsCreature() && !target.IsPlaneswalker()) {
 		return 0
 	}
 	return ev.ExcessDamage

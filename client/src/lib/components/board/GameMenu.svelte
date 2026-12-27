@@ -532,7 +532,8 @@
         </button>
       {/if}
       <button class="mi" role="menuitem" onclick={via(props.onBack)}>
-        <Icon name="chevronLeft" size={15} /> Back to lobby
+        <Icon name="chevronLeft" size={15} />
+        {props.backLabel ?? "Back to lobby"}
       </button>
       <!-- ADR 0125 §6: Help, after Table. The tutorial is replayed on
            the practice table only; a real table offers no practice

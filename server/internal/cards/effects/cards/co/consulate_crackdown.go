@@ -45,7 +45,7 @@ func consulateCrackdownExile(g *game.Game, item *game.StackItem) error {
 	}
 	var ids []uuid.UUID
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.IsArtifact() && c.Controller != item.Controller {
+		if c.IsArtifact() && g.IsOpponent(item.Controller, c.Controller) {
 			ids = append(ids, c.InstanceID)
 		}
 	}

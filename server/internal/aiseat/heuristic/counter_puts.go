@@ -1,6 +1,7 @@
 package heuristic
 
 import (
+	"cmp"
 	"slices"
 	"strings"
 
@@ -151,6 +152,8 @@ func teamPumpOf(c *protocol.CardView, it *protocol.StackItemView) *protocol.Purp
 func (st *state) reanimatedThreat(cfg Config, c *protocol.CardView, it *protocol.StackItemView) (float64, bool) {
 	cp := castParams{AlternativeCost: it.AltCost, Modes: it.Modes}
 	v, ok := 0.0, false
+	var terms *protocol.ReturnTermsView
+	var returned []*protocol.CardView
 	for _, ref := range it.Targets {
 		if ref.Kind != "card" {
 			continue
@@ -164,11 +167,17 @@ func (st *state) reanimatedThreat(cfg Config, c *protocol.CardView, it *protocol
 			continue
 		}
 		ok = true
+		terms, returned = cmp.Or(terms, e.ReturnTerms), append(returned, g)
 		if isCreature(g) {
 			v += st.w.CreatureValue(g)
 		} else {
 			v += st.w.permanentValue(g)
 		}
+	}
+	if ok && terms != nil {
+		// #8543 (conditional_returns.go).
+		v = st.threatUnderTerms(terms, it.Controller, returned, v)
+		ok = v > 0
 	}
 	if !ok {
 		return 0, false

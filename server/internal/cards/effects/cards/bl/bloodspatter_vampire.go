@@ -32,9 +32,9 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Replacements: []game.ReplacementEffect{{
 			Watches: []game.EventKind{game.EventTokenCreated},
-			AppliesTo: func(ev *game.ReplacementEvent, _ *game.Game, src *game.Card) bool {
+			AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
 				return ev.Kind == game.RepEventCreateTokens && ev.TokenController != uuid.Nil &&
-					ev.TokenController != src.Controller && ev.TokenTemplatesMatch(isClue)
+					g.IsOpponent(src.Controller, ev.TokenController) && ev.TokenTemplatesMatch(isClue)
 			},
 			Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 				ev.ReplaceTokenKindsWhere(isClue, effects.BloodToken())

@@ -1,6 +1,7 @@
 package heuristic
 
 import (
+	"cmp"
 	"math"
 	"strings"
 
@@ -167,6 +168,9 @@ func (p *Policy) freeCastTopValue(st *state, subtype string, maxMana int) float6
 	}
 	share := st.spellShareOr(maxMana, min(cheapSpellShare*float64(maxMana)/freeCastBaseMana, 0.6))
 	hit := 1 - math.Pow(1-share, float64(n))
+	if st.ownLib != nil && st.ownLib.known != nil {
+		hit = st.ownLib.nextHoldsSpell(n, maxMana)
+	}
 	return hit * (st.w.Hand + p.cfg.DiscoverPerMana*float64(maxMana))
 }
 
@@ -183,5 +187,8 @@ func (p *Policy) freeCastCountValue(st *state, n, maxMana int) float64 {
 		mana = maxMana
 	}
 	hit := 1 - math.Pow(1-share, float64(n))
+	if st.ownLib != nil && st.ownLib.known != nil {
+		hit = st.ownLib.nextHoldsSpell(n, cmp.Or(maxMana, -1))
+	}
 	return hit * (st.w.Hand + p.cfg.DiscoverPerMana*float64(mana))
 }

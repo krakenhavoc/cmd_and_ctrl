@@ -34,7 +34,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WhenThisEnters("Case of the Gateway Express — each creature you control deals 1 damage to target creature you don't control",
 				caseOfTheGatewayExpressDamage),
-				effects.TargetCreature("target creature you don't control", effects.OpponentControls())),
+				effects.TargetCreature("target creature you don't control", effects.YouDontControl())),
 			effects.ToSolve("Case of the Gateway Express — to solve: three or more creatures attacked this turn",
 				threeOrMoreCreaturesAttackedThisTurn),
 		},

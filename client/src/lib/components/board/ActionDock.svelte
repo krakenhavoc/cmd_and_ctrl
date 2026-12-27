@@ -52,6 +52,7 @@
   // a restore chip takes the prompt area. The sheet's own modal layer
   // ("sheet") stands the global shortcuts down but not this handler.
 
+  import { sideboardingOf } from "../../match";
   import type { GameView } from "../../protocol";
   import PhaseDisplay from "./PhaseDisplay.svelte";
   import BluffChip from "./BluffChip.svelte";
@@ -184,8 +185,11 @@
   // `next`, Pass turn and the toggles are disabled (never hidden: the
   // e2e suite and the tutorial read them). The ⋯ menu stays.
   const preGame = $derived(!!view.opening_roll);
-  const canPass = $derived(viewerHasPriority && !preGame);
-  const canPassTurn = $derived(viewerIsActive && !preGame);
+  // #8769: nor is there one between two games of a match (ADR 0222 §3).
+  // Undo stays: it can take back the concession that ended the game.
+  const noTurn = $derived(preGame || sideboardingOf(view) !== null);
+  const canPass = $derived(viewerHasPriority && !noTurn);
+  const canPassTurn = $derived(viewerIsActive && !noTurn);
 
   // #3267: the primary says what pressing it does — Pass with something
   // on the stack, No attacks when creatures could attack and none has,
@@ -596,7 +600,7 @@
       class:on={$holdPriority}
       aria-pressed={$holdPriority}
       aria-keyshortcuts={ariaKeys(keys.holdPriority)}
-      disabled={preGame}
+      disabled={noTurn}
       onclick={toggleHoldPriority}
       title={($holdPriority
         ? "hold ON — you keep priority on every stack item, yours and opponents', until the stack empties; click to release"
@@ -618,7 +622,7 @@
       aria-label={L.skipToMyTurn}
       aria-pressed={autopassEnabled}
       aria-keyshortcuts={ariaKeys(keys.toggleAutopass)}
-      disabled={preGame}
+      disabled={noTurn}
       onclick={onToggleAutopass}
       title={(autopassPaused
         ? "Skip to my turn PAUSED — a loop is resolving (CR 732). Use next to step through it; passing resumes on the next real play"
@@ -637,7 +641,7 @@
     <BluffChip
       keyHint={keyHint(keys.toggleBluff)}
       keyShortcuts={ariaKeys(keys.toggleBluff)}
-      locked={preGame}
+      locked={noTurn}
     />
     {#each outside?.chips ?? [] as chip (chip.kind + (chip.cardID ?? ""))}
       <!-- The cards you own outside the game are reached only through an
@@ -664,7 +668,7 @@
         type="button"
         class="action hold planar-die"
         data-testid="roll-planar-die"
-        disabled={!planarDie.button.enabled || preGame}
+        disabled={!planarDie.button.enabled || noTurn}
         title={planarDie.button.title}
         aria-describedby="planar-die-cost"
         onclick={() => planarDie?.onPress()}
@@ -906,7 +910,7 @@
       <!-- ADR 0143 §4.2: End turn is the active player's alone, so it is
            drawn only on your own turn. next keeps the corner either way
            (its margin-left: auto). -->
-      {#if viewerIsActive && !preGame}
+      {#if viewerIsActive && !noTurn}
         <button
           type="button"
           class="dock-btn secondary end-turn"

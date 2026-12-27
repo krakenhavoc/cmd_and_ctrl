@@ -14,6 +14,7 @@
   import { settings, openSettings } from "../settings";
   import { shortcutContext, shortcutsHelpOpen, closeShortcutsHelp } from "../shortcutRuntime";
   import { L } from "../labels";
+  import { dialogFocus } from "../dialogFocus";
   import {
     SHORTCUTS,
     GROUP_ORDER,
@@ -95,7 +96,14 @@
   <!-- svelte-ignore a11y_click_events_have_key_events -->
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div class="sc-backdrop" onclick={onBackdropClick}>
-    <div class="sc-panel" role="dialog" aria-modal="true" aria-labelledby="sc-title" tabindex="-1">
+    <div
+      class="sc-panel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="sc-title"
+      tabindex="-1"
+      use:dialogFocus={".sc-close"}
+    >
       <header>
         <h2 id="sc-title">{L.keyboardShortcuts}</h2>
         <button class="sc-close" aria-label="close keyboard shortcuts" onclick={closeShortcutsHelp}

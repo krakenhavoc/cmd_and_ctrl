@@ -24,9 +24,8 @@ func init() {
 		Name:         "Wilderness Reclamation",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.AtYourEndStep("Wilderness Reclamation — untap all lands you control", func(g *game.Game, item *game.StackItem) error {
-				return effects.UntapAllLandsControlledBy(g, item.Controller, effects.NewContext(g, item))
-			}),
+			effects.AtYourEndStep("Wilderness Reclamation — untap all lands you control",
+				effects.Do(effects.UntapLandsYouControl{})),
 		},
 	})
 }

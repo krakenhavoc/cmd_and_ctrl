@@ -47,7 +47,7 @@ func sepulchralPrimordialClauses(tc game.TriggerContext, source *game.Card, g *g
 	}
 	var clauses []*game.TargetSpec
 	for _, p := range g.Seats {
-		if p == nil || p.ID == controller {
+		if p == nil || !g.IsOpponent(controller, p.ID) {
 			continue
 		}
 		clauses = append(clauses, TargetCardInGraveyard("up to one target creature card in "+p.Name+"'s graveyard",

@@ -29,7 +29,7 @@ func init() {
 				func(g *game.Game, item *game.StackItem) error {
 					n := 0
 					for _, c := range g.BattlefieldCardsForEffect() {
-						if c.Controller != item.Controller && (c.IsArtifact() || c.IsEnchantment()) {
+						if g.IsOpponent(item.Controller, c.Controller) && (c.IsArtifact() || c.IsEnchantment()) {
 							n++
 						}
 					}

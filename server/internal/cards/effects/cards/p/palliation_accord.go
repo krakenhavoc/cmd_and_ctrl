@@ -30,7 +30,7 @@ func init() {
 			Watches: []game.EventKind{game.EventTapCard, game.EventAttack},
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := g.LookupCardForEffect(ev.CardID)
-				if !ok || !effects.OnBattlefield(g, ev.CardID) || !c.IsCreature() || c.Controller == source.Controller {
+				if !ok || !effects.OnBattlefield(g, ev.CardID) || !c.IsCreature() || !g.IsOpponent(source.Controller, c.Controller) {
 					return false
 				}
 				return ev.Kind == game.EventTapCard || c.Tapped

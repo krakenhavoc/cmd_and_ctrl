@@ -33,7 +33,7 @@ func init() {
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					return effects.ScopedEffectFor{
-						Match:    effects.And(effects.Creature(), effects.OpponentControls()),
+						Match:    effects.And(effects.Creature(), effects.YouDontControl()),
 						Mods:     []game.Mod{game.ModifyPTMod(-2, 0)},
 						Duration: effects.DurationUntilYourNextTurn(ctx, item.Controller),
 						Label:    "Behold the Unspeakable — creatures you don't control get -2/-0",

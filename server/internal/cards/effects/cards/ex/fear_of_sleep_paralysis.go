@@ -45,8 +45,8 @@ func init() {
 		},
 		CounterRemovalLocks: []game.CounterRemovalLock{{
 			Counter: game.CounterStun,
-			Locks: func(target *game.Card, _ *game.Game, source *game.Card) bool {
-				return target.Controller != source.Controller
+			Locks: func(target *game.Card, g *game.Game, source *game.Card) bool {
+				return g.IsOpponent(source.Controller, target.Controller)
 			},
 			Label: "Stun counters can't be removed from permanents your opponents control.",
 		}},

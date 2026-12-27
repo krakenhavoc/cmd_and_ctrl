@@ -45,7 +45,7 @@ func init() {
 				}),
 				effects.Clauses(
 					effects.TargetCreature("target creature you control", effects.YouControl()),
-					effects.TargetCreature("target creature you don't control", effects.OpponentControls()),
+					effects.TargetCreature("target creature you don't control", effects.YouDontControl()),
 				)),
 			effects.AtLevel(2, effects.TriggerWithPurpose(effects.OncePerBatch(effects.Targeting(
 				effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {

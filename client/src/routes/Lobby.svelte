@@ -2728,7 +2728,7 @@
     font-family: var(--font-mono);
     font-size: 12px;
     font-weight: 500;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
 
   /* A signed-in person's empty Now (ADR 0112 §1 item 7). */
@@ -3280,7 +3280,7 @@
   .confirm .hint {
     margin-top: 4px;
     font-size: 11.5px;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .confirm-actions {
     display: flex;
@@ -3424,9 +3424,6 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .hwhen {
-    color: var(--fg-dim);
-  }
   .hact {
     display: flex;
     align-items: center;
@@ -3444,7 +3441,7 @@
     border-color: var(--border-strong);
   }
   .chip.result.archived {
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     border-color: var(--border-strong);
     border-style: dashed;
   }

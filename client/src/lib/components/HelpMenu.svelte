@@ -84,7 +84,7 @@
   }
 
   function shortcuts(): void {
-    close(false);
+    close(true);
     openShortcutsHelp();
   }
 

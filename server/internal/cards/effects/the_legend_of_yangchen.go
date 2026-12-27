@@ -124,7 +124,7 @@ func yangchenChoose(ctx *Context, players []uuid.UUID, i int, chosen []uuid.UUID
 		Candidates: func(g *game.Game, _ uuid.UUID) ([]uuid.UUID, int, int) {
 			var pool []uuid.UUID
 			for _, c := range g.Battlefield.Cards {
-				if c.Controller == controller || slices.Contains(taken, c.InstanceID) {
+				if !g.IsOpponent(controller, c.Controller) || slices.Contains(taken, c.InstanceID) {
 					continue
 				}
 				if mv, ok := g.ManaValueForEffect(c); ok && mv >= 3 {

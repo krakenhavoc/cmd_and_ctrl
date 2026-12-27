@@ -46,6 +46,7 @@
     setSummary,
     catalogImageURL,
     catalogHash,
+    sameHash,
     clampPage,
     pageCount,
     pageRange,
@@ -133,7 +134,7 @@
     }
     const want = hrefFor(page);
     if (!location.hash.startsWith("#/catalog")) return;
-    if (decodeURIComponent(location.hash) !== decodeURIComponent(want)) {
+    if (!sameHash(location.hash, want)) {
       history.replaceState(history.state, "", want);
     }
   });

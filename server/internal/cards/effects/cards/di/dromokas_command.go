@@ -41,7 +41,7 @@ func init() {
 			effects.Mode("Target creature you control fights target creature you don't control.",
 				effects.Clauses(
 					effects.TargetCreature("target creature you control", effects.YouControl()),
-					effects.TargetCreature("target creature you don't control", effects.OpponentControls()),
+					effects.TargetCreature("target creature you don't control", effects.YouDontControl()),
 				)),
 		),
 		// Each bullet is a step, in printed order: the sacrifice's question, and the

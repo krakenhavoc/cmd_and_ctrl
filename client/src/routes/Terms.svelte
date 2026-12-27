@@ -340,6 +340,6 @@
     font-size: 13px;
   }
   .dim {
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
 </style>

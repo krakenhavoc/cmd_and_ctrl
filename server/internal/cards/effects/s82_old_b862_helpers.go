@@ -37,7 +37,7 @@ func S82OldB862DestroyTheTarget(g *game.Game, item *game.StackItem) error {
 func S82OldB862OpponentsPermanentsCount(g *game.Game, controller uuid.UUID, match func(game.Card) bool) int {
 	n := 0
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.Controller == controller || !match(c) {
+		if !g.IsOpponent(controller, c.Controller) || !match(c) {
 			continue
 		}
 		if p := g.PlayerByIDForEffect(c.Controller); p == nil || p.Eliminated {

@@ -70,7 +70,7 @@ func olindaClauses(tc game.TriggerContext, source *game.Card, g *game.Game) *gam
 	noOdor := func(_ *game.Game, _ uuid.UUID, c game.Card) bool { return c.Counters["odor"] <= 0 }
 	var clauses []*game.TargetSpec
 	for _, p := range g.Seats {
-		if p == nil || p.ID == controller {
+		if p == nil || !g.IsOpponent(controller, p.ID) {
 			continue
 		}
 		clauses = append(clauses, effects.TargetCreature("up to one target creature "+p.Name+" controls without an odor counter on it",

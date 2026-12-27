@@ -173,9 +173,9 @@ func PipeString(symbols []string) string {
 // Declare it with DerivesFromOtherSources: true, so CR 106.7's reader
 // knows to route through the visited set rather than a plain
 // ProducedFunc call.
-func DerivedFromOpponentLands() func(game.Card, uuid.UUID) bool {
-	return func(c game.Card, controller uuid.UUID) bool {
-		return c.Controller != controller && c.IsLand()
+func DerivedFromOpponentLands() func(*game.Game, game.Card, uuid.UUID) bool {
+	return func(g *game.Game, c game.Card, controller uuid.UUID) bool {
+		return g.IsOpponent(controller, c.Controller) && c.IsLand()
 	}
 }
 
@@ -187,8 +187,8 @@ func DerivedFromOpponentLands() func(game.Card, uuid.UUID) bool {
 // and game.derivedManaLocked excludes the source from its own match —
 // the printed ruling is that a lone Reflecting Pool produces nothing,
 // and that holds independently of the visited-set cycle guard.
-func DerivedFromOwnLands() func(game.Card, uuid.UUID) bool {
-	return func(c game.Card, controller uuid.UUID) bool {
+func DerivedFromOwnLands() func(*game.Game, game.Card, uuid.UUID) bool {
+	return func(_ *game.Game, c game.Card, controller uuid.UUID) bool {
 		return c.Controller == controller && c.IsLand()
 	}
 }

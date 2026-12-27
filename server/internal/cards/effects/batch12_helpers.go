@@ -216,15 +216,13 @@ func B12CounterTotalBefore(ev game.Event, g *game.Game) int {
 // not control.
 func B12TargetOpponentOrTheirCreatureOrPlaneswalker() *game.TargetSpec {
 	return &game.TargetSpec{
-		Mode:    "any",
-		Label:   "target opponent, creature an opponent controls, or planeswalker an opponent controls",
-		Players: true,
-		PlayerOK: func(_ *game.Game, caster uuid.UUID, p *game.Player) bool {
-			return p.ID != caster
-		},
-		Zones: []game.ZoneKind{game.ZoneBattlefield},
-		CardOK: func(_ *game.Game, caster uuid.UUID, c game.Card, _ game.ZoneKind) bool {
-			return c.Controller != caster && (c.IsCreature() || c.IsPlaneswalker())
+		Mode:     "any",
+		Label:    "target opponent, creature an opponent controls, or planeswalker an opponent controls",
+		Players:  true,
+		PlayerOK: Opponent(),
+		Zones:    []game.ZoneKind{game.ZoneBattlefield},
+		CardOK: func(g *game.Game, caster uuid.UUID, c game.Card, _ game.ZoneKind) bool {
+			return g.IsOpponent(caster, c.Controller) && (c.IsCreature() || c.IsPlaneswalker())
 		},
 		Min: 1, Max: 1,
 	}

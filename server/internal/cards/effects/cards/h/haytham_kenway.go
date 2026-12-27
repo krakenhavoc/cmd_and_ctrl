@@ -68,8 +68,8 @@ func haythamOpponentClause(ordinal string, nth int) *game.TargetSpec {
 		}).WithCount(0, 1)
 }
 
-// haythamNthOpponent is the nth (from 0) player still in the game after the
-// caster in turn order.
+// haythamNthOpponent is the caster's nth (from 0) opponent still in the game
+// after them in turn order.
 func haythamNthOpponent(g *game.Game, caster uuid.UUID, nth int) (uuid.UUID, bool) {
 	start := -1
 	for i, p := range g.Seats {
@@ -83,7 +83,7 @@ func haythamNthOpponent(g *game.Game, caster uuid.UUID, nth int) (uuid.UUID, boo
 	seen := 0
 	for k := 1; k < len(g.Seats); k++ {
 		p := g.Seats[g.SeatInTurnOrderForEffect(start, k)]
-		if p == nil || p.Eliminated || p.ID == caster {
+		if p == nil || p.Eliminated || !g.IsOpponent(caster, p.ID) {
 			continue
 		}
 		if seen == nth {

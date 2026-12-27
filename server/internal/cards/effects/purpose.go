@@ -1682,6 +1682,11 @@ func CheckConditionalPurposes(spec Spec) {
 				"with two kickers the view cannot say which was paid (#7780)", spec.Name))
 		}
 	}
+	for _, e := range spec.Purpose.Targets.List() {
+		if rt := e.ReturnTerms; rt != nil && rt.KickedGainsLife && (len(spec.OptionalCosts) != 1 || spec.OptionalCosts[0].Key != game.KickerKey) {
+			panic(fmt.Sprintf("effects.Register: %q declares ReturnTerms.KickedGainsLife but not exactly one kicker optional cost (#8543)", spec.Name))
+		}
+	}
 	if spec.Purpose.KickedEach {
 		// #7823: what each kick of a multikicker does.
 		if spec.Purpose.Kicked == nil || len(spec.OptionalCosts) != 1 || spec.OptionalCosts[0].Key != game.MultikickerKey {
@@ -1754,6 +1759,35 @@ func checkTriggeredPurpose(name, where string, t game.TriggeredAbility) {
 	CheckPurpose(name, where, PurposeOnTriggered, t.Purpose)
 	checkTargetPurposes(name, where, t.Purpose, t.Targets, t.Targets != nil || t.TargetsFrom == nil)
 	checkModePurposes(name, where, PurposeOnMode, t.Modes)
+}
+
+// checkReturnTerms refuses a TargetPurpose.ReturnTerms (#8543) that
+// nothing can read: one that says nothing or a negative amount, one
+// without Reanimates or beside another return's own flag, a Cards that is
+// not the clause's exact count, SacrificesCreature or an OffMainBlight on
+// a statement with a second clause (whose effect would hang on it too), and a
+// KickedGainsLife off the card or without the loss it replaces.
+func checkReturnTerms(e game.TargetPurpose, clause *game.TargetSpec, clauses int, losesLife bool, where string, fail func(string)) {
+	rt := e.ReturnTerms
+	if rt == nil {
+		return
+	}
+	switch {
+	case *rt == game.ReturnTerms{}:
+		fail(fmt.Sprintf("sets ReturnTerms that say nothing on slot %d — leave them nil (#8543)", e.Slot))
+	case !e.Reanimates || e.ReanimatesForTurn || e.LesserPower:
+		fail(fmt.Sprintf("sets ReturnTerms on slot %d without a plain Reanimates (#8543)", e.Slot))
+	case rt.Cards < 0 || rt.OffMainBlight < 0 || rt.MaxManaValue < 0:
+		fail(fmt.Sprintf("has a negative ReturnTerms amount on slot %d (#8543)", e.Slot))
+	case rt.Cards != 0 && (rt.Cards == 1 || clause.Min != rt.Cards || clause.Max != rt.Cards):
+		fail(fmt.Sprintf("sets ReturnTerms.Cards %d on slot %d, whose clause %q does not name exactly that many (#8543)", rt.Cards, e.Slot, clause.Label))
+	case rt.Cards == 0 && clause.Min > 1:
+		fail(fmt.Sprintf("leaves ReturnTerms.Cards out on slot %d, whose clause %q names at least %d (#8543)", e.Slot, clause.Label, clause.Min))
+	case (rt.SacrificesCreature || rt.OffMainBlight != 0) && clauses != 1:
+		fail(fmt.Sprintf("sets a ReturnTerms condition on slot %d of a statement with another clause (#8543)", e.Slot))
+	case rt.KickedGainsLife && (where != "card" || !losesLife):
+		fail(fmt.Sprintf("sets ReturnTerms.KickedGainsLife on slot %d off the card or without LosesLifeTargetManaValue (#8543)", e.Slot))
+	}
 }
 
 // checkTargetPurposes is the guard for Purpose.Targets (ADR 0126's
@@ -1887,6 +1921,7 @@ func checkTargetPurposes(name, where string, p game.Purpose, stmt *game.TargetSp
 		if e.ReanimatesForTurn && !e.Reanimates {
 			fail(fmt.Sprintf("reanimates slot %d for the turn without reanimating it (#7901)", e.Slot))
 		}
+		checkReturnTerms(e, clause, stmt.ClauseCount(), p.LosesLifeTargetManaValue, where, fail)
 		if e.Exiles && e.Reanimates {
 			fail(fmt.Sprintf("both exiles and reanimates slot %d (#4559)", e.Slot))
 		}
@@ -2381,6 +2416,13 @@ func Reanimates(slot int) game.TargetPurpose {
 // less power than the row's source (#7331): Mirko, Obsessive Theorist.
 func ReanimatesLesserPower(slot int) game.TargetPurpose {
 	return game.TargetPurpose{Slot: slot, Reanimates: true, LesserPower: true}
+}
+
+// ReanimatesUnder is Reanimates for a return with a condition or a charge
+// (#8543): Victimize is ForTargets(ReanimatesUnder(0, game.ReturnTerms{
+// Cards: 2, SacrificesCreature: true, Tapped: true})).
+func ReanimatesUnder(slot int, terms game.ReturnTerms) game.TargetPurpose {
+	return game.TargetPurpose{Slot: slot, Reanimates: true, ReturnTerms: &terms}
 }
 
 // ReanimatesForTurn is Reanimates for a return that gains haste and is

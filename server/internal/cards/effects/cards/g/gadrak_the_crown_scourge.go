@@ -43,13 +43,7 @@ func init() {
 		}},
 		Triggered: []game.TriggeredAbility{
 			effects.AtYourEndStep("Gadrak, the Crown-Scourge — create a Treasure token for each nontoken creature that died this turn",
-				func(g *game.Game, item *game.StackItem) error {
-					n := g.TurnTally.NontokenCreaturesDied
-					if n <= 0 {
-						return nil
-					}
-					return effects.CreateToken{Template: effects.TreasureToken(), N: n}.Apply(effects.NewContext(g, item))
-				}),
+				effects.Do(effects.CreateTokensForEachNontokenDeathThisTurn{Template: effects.TreasureToken()})),
 		},
 	})
 }

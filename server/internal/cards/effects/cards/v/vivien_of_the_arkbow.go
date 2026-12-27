@@ -44,7 +44,7 @@ func init() {
 				Cost:  effects.LoyaltyCost(-3),
 				Targets: effects.Clauses(
 					effects.TargetCreature("target creature you control", effects.YouControl()),
-					effects.TargetCreature("target creature you don't control", effects.OpponentControls()),
+					effects.TargetCreature("target creature you don't control", effects.YouDontControl()),
 				),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.OneSidedBite(item, effects.NewContext(g, item))
