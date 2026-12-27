@@ -549,6 +549,13 @@ func (g *Game) attachmentLegalLocked(c *Card) bool {
 		}
 		return !c.IsAura() || (TargetSpecFor(catalogKeyOf(c)) == nil && !c.IsRole())
 	}
+	// CR 801.8, 801.9 (an Emperor table, ADR 0250 §11): an Aura can't
+	// enchant, and an Equipment or Fortification can't equip or fortify,
+	// an object or player outside its controller's range of influence.
+	// attachmentSBALocked gives each its own outcome (CR 704.5m, 704.5n).
+	if !g.attachmentWithinInfluenceLocked(c) {
+		return false
+	}
 	// CR 702.16c-d: a permanent with protection from a quality can't
 	// be enchanted, equipped or fortified by anything WITH that
 	// quality. Checked here, ahead of the catalogued-Aura branch
@@ -979,4 +986,25 @@ func (g *Game) equipmentAttachOnlyAdmitsLocked(c *Card, host TargetRef) bool {
 // Caller must hold g.mu with fresh layers.
 func (g *Game) hostCantBeEquippedLocked(host *Card) bool {
 	return host != nil && ThirdRestrictionsOn(host).Has(CantBeEquipped)
+}
+
+// attachmentWithinInfluenceLocked reports whether c's host is within the
+// range of influence of c's controller (CR 801.8, 801.9): a permanent by
+// its controller (CR 801.2d), a player by their seat. Always true at a
+// table without limited ranges.
+//
+// Caller must hold g.mu.
+func (g *Game) attachmentWithinInfluenceLocked(c *Card) bool {
+	if !g.emperorInPlayLocked() {
+		return true
+	}
+	switch c.AttachedTo.Kind {
+	case TargetCard:
+		if host := findBattlefieldCard(g, c.AttachedTo.ID); host != nil {
+			return g.objectWithinInfluenceLocked(c.Controller, host, ZoneBattlefield)
+		}
+	case TargetPlayer:
+		return g.WithinInfluenceLocked(c.Controller, c.AttachedTo.ID)
+	}
+	return true
 }

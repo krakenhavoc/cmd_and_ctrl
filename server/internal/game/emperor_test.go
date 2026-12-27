@@ -531,3 +531,49 @@ func TestEmperorWinMakesOpponentsInRangeLose(t *testing.T) {
 		t.Fatalf("free-for-all win: ended %v, err %v, outcome %+v", ended, err, ffa.Outcome)
 	}
 }
+
+// CR 801.8: an Aura can't enchant an object or player outside its
+// controller's range of influence, and one that is goes to its owner's
+// graveyard as a state-based action. CR 801.9: an Equipment that equips
+// an object out of range becomes unattached and stays on the
+// battlefield. The general on seat 0 reaches seat 5, not seat 3.
+func TestEmperorAttachmentsOutOfRange(t *testing.T) {
+	g := newEmperorGame(t)
+	me, far, near := g.Seats[0], g.Seats[3], g.Seats[5]
+	farBear := pushAttachTestCard(g, far.ID, "Far Bear", "Creature — Bear")
+	nearBear := pushAttachTestCard(g, near.ID, "Near Bear", "Creature — Bear")
+	sword := pushAttachTestCard(g, me.ID, "Far Sword", "Artifact — Equipment")
+	nearSword := pushAttachTestCard(g, me.ID, "Near Sword", "Artifact — Equipment")
+	aura := pushAttachTestCard(g, me.ID, "Far Aura", "Enchantment — Aura")
+	curse := pushAttachTestCard(g, me.ID, "Far Curse", "Enchantment — Aura Curse")
+	g.WithWriteLock(func() {
+		_ = g.AttachForEffect(sword, TargetRef{Kind: TargetCard, ID: farBear})
+		_ = g.AttachForEffect(nearSword, TargetRef{Kind: TargetCard, ID: nearBear})
+		_ = g.AttachForEffect(aura, TargetRef{Kind: TargetCard, ID: farBear})
+		_ = g.AttachForEffect(curse, TargetRef{Kind: TargetPlayer, ID: far.ID})
+		g.runStateChecksLocked()
+	})
+	got, ok := battlefieldCardByID(g, sword)
+	if !ok || got.IsAttached() {
+		t.Errorf("CR 801.9: the out-of-range Equipment is attached %v, on the battlefield %v; want unattached and staying", got.IsAttached(), ok)
+	}
+	if got, _ := battlefieldCardByID(g, nearSword); !got.IsAttachedTo(nearBear) {
+		t.Error("the Equipment on a creature in range fell off")
+	}
+	for _, id := range []uuid.UUID{aura, curse} {
+		if _, ok := battlefieldCardByID(g, id); ok || !graveyardHas(me, id) {
+			t.Errorf("CR 801.8: Aura %v enchanting out of range is still on the battlefield", id)
+		}
+	}
+	// A free-for-all table keeps the same attachments (no range).
+	ffa := newFourPlayerActiveGame(t)
+	b := pushAttachTestCard(ffa, ffa.Seats[2].ID, "Bear", "Creature — Bear")
+	s := pushAttachTestCard(ffa, ffa.Seats[0].ID, "Sword", "Artifact — Equipment")
+	ffa.WithWriteLock(func() {
+		_ = ffa.AttachForEffect(s, TargetRef{Kind: TargetCard, ID: b})
+		ffa.runStateChecksLocked()
+	})
+	if got, _ := battlefieldCardByID(ffa, s); !got.IsAttachedTo(b) {
+		t.Error("a free-for-all table unattached an Equipment across the table")
+	}
+}
