@@ -2,8 +2,10 @@
   import { onMount } from "svelte";
   import { redeemSeatReclaim } from "../lib/api";
   import { navigate } from "../lib/router";
-  import { LobbyApiError } from "../lib/session";
+  import { LobbyApiError, session } from "../lib/session";
+  import { lookUpSeat, seatSituation, type SeatSituation } from "../lib/heldSeat";
   import AskAdminLink from "../lib/components/AskAdminLink.svelte";
+  import HeldSeatCard from "../lib/components/HeldSeatCard.svelte";
   import Icon from "../lib/components/Icon.svelte";
   import Page from "../lib/components/Page.svelte";
 
@@ -19,6 +21,9 @@
   // board. That is deliberate. A confirmation step here would buy
   // nothing (the holder already decided to click) and would cost
   // the person who is trying to get back into a game in progress.
+  // The one exception is a guest this browser has seated at ANOTHER
+  // table: redeeming replaces that seat's session, so they are asked
+  // first (#8869, lib/heldSeat.ts).
   //
   // The ticket is single use, so this runs exactly once — a refresh
   // after a successful redeem lands on "already used", which is the
@@ -31,10 +36,18 @@
 
   let error = $state("");
   let done = $state(false);
+  let losing = $state<Extract<SeatSituation, { kind: "elsewhere" }> | null>(null);
 
   onMount(() => {
-    void redeem();
+    void start();
   });
+
+  async function start(): Promise<void> {
+    const s = $session;
+    const now = seatSituation(s, gameID, ticket ? await lookUpSeat(s, gameID) : null);
+    if (now.kind === "elsewhere") losing = now;
+    else await redeem();
+  }
 
   let ran = false;
   async function redeem(): Promise<void> {
@@ -57,7 +70,13 @@
   }
 </script>
 
-<Page title="Welcome back" lede="Returning you to your seat." width="prose">
+<Page
+  title={losing ? "You already have a seat" : "Welcome back"}
+  lede={losing
+    ? "This link puts you in a seat at a different table."
+    : "Returning you to your seat."}
+  width="prose"
+>
   <div class="stack">
     <div class="card">
       {#if error}
@@ -71,6 +90,17 @@
         </p>
         <div class="frow">
           <a class="btn-link" href="#/login">Go to sign in</a>
+        </div>
+      {:else if losing}
+        <div class="held">
+          <HeldSeatCard
+            situation={losing}
+            action="reclaim"
+            onGiveUp={() => {
+              losing = null;
+              void redeem();
+            }}
+          />
         </div>
       {:else if done}
         <p class="help" aria-live="polite">You're in. Taking you to the table…</p>
@@ -114,6 +144,11 @@
     color: var(--fg-muted);
     line-height: 1.5;
     margin: 10px 0 0;
+  }
+  .held {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
   }
   .frow {
     display: flex;
