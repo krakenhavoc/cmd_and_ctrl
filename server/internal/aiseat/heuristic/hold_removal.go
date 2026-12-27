@@ -60,6 +60,12 @@ func (p *Policy) holdsRemoval(st *state, m legal.Move) bool {
 // holdsRemovalUnless is holdsRemoval with fights saying which picks are in
 // a combat with the bot that lets the removal go (hold_chip_attack.go).
 func (p *Policy) holdsRemovalUnless(st *state, m legal.Move, fights func(id string) bool) bool {
+	return p.holdsRemovalOpening(st, m, fights, true)
+}
+
+// holdsRemovalOpening is holdsRemovalUnless with opening saying whether the
+// attack a pick's removal opens lets the cast go (opened_pick.go).
+func (p *Policy) holdsRemovalOpening(st *state, m legal.Move, fights func(id string) bool, opening bool) bool {
 	if p.turnGrantEnds(st, m) {
 		// #8253 (turn_grant_hold.go): its grant ends before the turn the
 		// hold waits for.
@@ -111,7 +117,7 @@ func (p *Policy) holdsRemovalUnless(st *state, m legal.Move, fights func(id stri
 	if len(targets) == 0 {
 		return false
 	}
-	opensAttack := st.myTurn && attackAhead(st.step) && !(p.cfg.OpensAttackOnEmptyStack && st.stackBusy())
+	opensAttack := opening && st.myTurn && attackAhead(st.step) && !(p.cfg.OpensAttackOnEmptyStack && st.stackBusy())
 	for _, t := range targets {
 		if t.Kind != "card" {
 			return false

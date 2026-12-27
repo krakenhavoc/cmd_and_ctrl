@@ -51,3 +51,23 @@ at nothing by `PriceCombatDoom` above, so this decides a blocker that
 survives the combat (a 0/5 Wall). `heuristic-blockerpick` turns it off. The
 measurement is in
 [the measurement](../bot-measurements/6767-a-blockers-release-weighed-against-the-cards-best-pick.md).
+
+A cast let go in the bot's own turn because removing its pick opens the
+bot's attack (`hold_removal.go`'s `removalOpens` over `opensAttackBar`) is
+weighed the same way since #9038. With `Config.BestPickKeepsOpening` (on;
+off in `BaselineConfig`, `opened_pick.go`) the pick is priced with the
+attack it opens, under the same margin (not the ratio: the opened swing is
+priced), before the cast moves to
+the card's best held pick. Before, Swords to Plowshares let go at Laurine,
+the Diversion for an attack at a seat on 8 life was moved to another seat's
+Whisperwood Elemental, which opened nothing, and the bot attacked nobody
+(seed 24600102, turn 9; the suite's `removal-timing-975d1fb8-1772-s2`).
+With `Config.BestPickKeepsResponse` (on; off in `BaselineConfig`) a pick
+released because an opponent's stack item targets it keeps the card unless
+the best held pick is worth `InCombatPickRatio` times its price, since what
+the response stops is not priced. Before, Path to Exile let go at Body of
+Knowledge in answer to the kicked Inscription of Abundance that had it
+fight the bot's Angelic Aberration was moved to another seat's Sanguinary
+Priest, and the fight killed the Aberration (seed 24600102, turn 11;
+`removal-timing-975d1fb8-2272-s3`). `heuristic-without:BestPickKeepsOpening`
+and `heuristic-without:BestPickKeepsResponse` turn them off.
