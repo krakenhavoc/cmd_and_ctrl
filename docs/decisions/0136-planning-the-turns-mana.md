@@ -715,6 +715,8 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Never weaker or stronger.** Ordering only (#1212): the candidates and the cost are the same. Manual tapping is untouched. The tests are in `tests/a/autotap_tap63_lone_colour_test.go`. `TestTap63HeldDemandStillBeatsTheLoneColour` is the guard: a held `{W}{W}` keeps both Plains, and the Forest pays.
 
+**A held ability out of reach (tap68, 2026-12-26).** The held judge's colour demand and coverage (`heldJudge.judge`) counted every held ability's colours, payable or not. So Castle Ardenvale's `{2}{W}{W}` beside two Plains and Arcane Signet kept both Plains back from a `{1}{W}{U}` and the only Forest paid, though no payment leaves the ability payable. A held ability now adds its colours to `need` and `pips` only for a plan that leaves it payable. A card in hand counts as before. `TestTap68HeldAbilityOutOfReachKeepsNoColour` fails without it; `TestTap68HeldAbilityInReachStillKeepsItsColour` (a Swamp pays `{1}{B}` so the Castle keeps both Plains) is the guard.
+
 ---
 
 ### Amendment 2026-12-22: the held-card judge widens its costed solve to every candidate ([#7292](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7292))
