@@ -719,11 +719,18 @@ type AttackConfig struct {
 	// attacker with one blocker take a second one (attack_wide_gang.go,
 	// race_gang.go, #8490): menace needs two blockers (CR 702.111b), and
 	// the cheapest other blocker that can block it joins. The race's
-	// gangs (raceGangs) do not read it yet. Off (the baseline and
+	// gangs read RaceMenaceGangJoins. Off (the baseline and
 	// `heuristic-without:MenaceGangJoins`) such a gang was dropped, so a
 	// menace attacker that any one blocker kills was priced unblockable:
 	// Satya 3/5 went at two Oblivion Sowers 5/8 as "6 through".
 	MenaceGangJoins bool
+	// RaceMenaceGangJoins is MenaceGangJoins for the race's and the
+	// attrition search's model of the defender (gangTheBest, race_gang.go,
+	// #8490's second half): a menace attacker that one blocker kills is
+	// gangable by that blocker and the cheapest other one. Off (the
+	// baseline and `heuristic-without:RaceMenaceGangJoins`) the race
+	// priced such an attacker as one no gang could kill.
+	RaceMenaceGangJoins bool
 	// AttackOpenSeats sends an attacker that has a legal seat with
 	// nothing able to block it only at such a seat, unless the whole
 	// swing kills the other seat this turn, and points an attack a
@@ -1291,6 +1298,7 @@ func attackDefaults(c *AttackConfig) {
 	// bot62: first strikers that kill it together, none alone.
 	c.RaceFirstStrikeGang = true
 	c.MenaceGangJoins = true
+	c.RaceMenaceGangJoins = true
 	// #6609: an attacker goes at a seat it connects with.
 	c.AttackOpenSeats = true
 	// #6608: an attacker is worth what it blocks next turn.
@@ -1422,6 +1430,7 @@ func attackBaseline(c *AttackConfig) {
 	c.RaceFindsGangKill = false
 	c.RaceFirstStrikeGang = false
 	c.MenaceGangJoins = false
+	c.RaceMenaceGangJoins = false
 	c.AttackOpenSeats = false
 	c.AttackKeepsBlockers = false
 	c.AttackKeepsCastMana = false

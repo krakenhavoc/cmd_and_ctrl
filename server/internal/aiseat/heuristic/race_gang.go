@@ -43,7 +43,7 @@ func (p *Policy) gangTheBest(st *state, def *SeatEval, swing, blockers []*protoc
 		if d.blockedMine[a.InstanceID] && !d.survives(st, def.ID, a) {
 			continue
 		}
-		gang := p.anchoredGang(st, def, a, blockers, false)
+		gang := p.anchoredGang(st, def, a, blockers, p.cfg.RaceMenaceGangJoins)
 		if gang == nil {
 			continue
 		}
