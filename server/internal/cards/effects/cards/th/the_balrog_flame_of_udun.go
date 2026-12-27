@@ -34,7 +34,7 @@ func init() {
 					return false
 				}
 				who := effects.LeftUnderControlOf(ev, dead)
-				return who != source.Controller
+				return g.IsOpponent(source.Controller, who)
 			}, "The Balrog, Flame of Udûn — put The Balrog on the bottom of its owner's library",
 				func(g *game.Game, item *game.StackItem) error {
 					if !effects.OnBattlefield(g, item.SourceCardID) {

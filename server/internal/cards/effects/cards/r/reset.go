@@ -25,7 +25,7 @@ func init() {
 		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		CastCondition: func(g *game.Game, controller uuid.UUID, _ game.Card) bool {
 			active := effects.ActivePlayerIDOf(g)
-			return active != uuid.Nil && active != controller &&
+			return active != uuid.Nil && g.IsOpponent(controller, active) &&
 				g.Turn.Step != game.StepUntap && g.Turn.Step != game.StepUpkeep
 		},
 		CastConditionLabel: "Cast this spell only during an opponent's turn after their upkeep step.",

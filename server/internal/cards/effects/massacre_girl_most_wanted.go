@@ -63,7 +63,7 @@ func anotherCreatureOrPlaneswalkerYouControlDied(ev game.Event, source *game.Car
 // noncombat damage": a damage event that is not combat damage, to a
 // player other than the source's controller.
 func AnOpponentWasDealtNoncombatDamage(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-	if ev.Kind != game.EventDealDamage || ev.Combat || ev.Amount <= 0 || ev.Target == uuid.Nil || ev.Target == source.Controller {
+	if ev.Kind != game.EventDealDamage || ev.Combat || ev.Amount <= 0 || ev.Target == uuid.Nil || !g.IsOpponent(source.Controller, ev.Target) {
 		return false
 	}
 	return g.PlayerByIDForEffect(ev.Target) != nil

@@ -34,6 +34,8 @@
     clampMulligan,
     concedeTitle,
     parseVote,
+    voteOptionsProblem,
+    VOTE_TOPIC_MAX,
     tableRollTitle,
     type GameMenuOptions,
   } from "../../gameMenu";
@@ -103,6 +105,7 @@
   const spectatorReportable = $derived(watchers.length > 0);
   let topic = $state("");
   let optionsText = $state("yes, no");
+  const voteProblem = $derived(voteOptionsProblem(optionsText));
 
   const cannotConcede = $derived(props.eliminated === true || props.gameEnded === true);
 
@@ -600,13 +603,18 @@
         bind:value={topic}
         placeholder="topic (e.g. 'monarchy?')"
         aria-label="vote topic"
+        maxlength={VOTE_TOPIC_MAX}
       />
       <input
         type="text"
         bind:value={optionsText}
         placeholder="options, comma-separated"
         aria-label="vote options"
+        aria-describedby={voteProblem ? "vote-problem" : undefined}
       />
+      {#if voteProblem}
+        <p class="report-note" id="vote-problem" role="status">{voteProblem}</p>
+      {/if}
       <div class="pop-actions">
         <button type="button" onclick={() => close(true)}>cancel</button>
         <button type="submit" class="go" disabled={parseVote(topic, optionsText) === null}

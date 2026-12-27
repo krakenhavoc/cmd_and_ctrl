@@ -54,7 +54,7 @@ func necroskitterCondition(ev game.Event, source *game.Card, _ game.Characterist
 	if !ok {
 		return false
 	}
-	if controller := effects.LeftUnderControlOf(ev, dead); controller == source.Controller || g.PlayerByIDForEffect(controller) == nil {
+	if controller := effects.LeftUnderControlOf(ev, dead); !g.IsOpponent(source.Controller, controller) || g.PlayerByIDForEffect(controller) == nil {
 		return false
 	}
 	return g.LastKnownCountersForEffect(ev.CardID)[game.CounterMinusOne] > 0

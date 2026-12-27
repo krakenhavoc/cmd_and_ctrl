@@ -147,6 +147,16 @@ func (g *Game) IsOpponent(a, b uuid.UUID) bool {
 	return a != b && !g.AreTeammates(a, b)
 }
 
+// opponentsOrNoGame is IsOpponent for a reader that may hold no game (the
+// exported CanBeTargetedBy asks through a nil one): without teams to read,
+// every other player is an opponent.
+func opponentsOrNoGame(g *Game, a, b uuid.UUID) bool {
+	if g == nil {
+		return a != b
+	}
+	return g.IsOpponent(a, b)
+}
+
 // TeammatesLocked are p's teammates in seat order, those who have left
 // included; nil at a table without teams.
 //

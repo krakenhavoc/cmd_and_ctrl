@@ -33,7 +33,7 @@ func init() {
 						return false
 					}
 					for _, c := range q.Game.BattlefieldCardsForEffect() {
-						if c.Controller != q.Controller && c.Controller != uuid.Nil && c.HasColorWord("G") {
+						if q.Game.IsOpponent(q.Controller, c.Controller) && c.Controller != uuid.Nil && c.HasColorWord("G") {
 							return true
 						}
 					}

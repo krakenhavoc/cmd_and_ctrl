@@ -104,5 +104,5 @@ func S82OldB100OpponentsCreatureDied(ev game.Event, source *game.Card, _ game.Ch
 		return false
 	}
 	owner := LeftUnderControlOf(ev, dead)
-	return owner != uuid.Nil && owner != source.Controller
+	return owner != uuid.Nil && g.IsOpponent(source.Controller, owner)
 }

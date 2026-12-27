@@ -27,7 +27,7 @@ func init() {
 			effects.WhenStateIfThisIsAnEnchantment("Lurking Jackals — it becomes a 3/2 Jackal creature",
 				func(g *game.Game, _ *game.Card, controller uuid.UUID) bool {
 					for _, p := range effects.LivePlayers(g) {
-						if p.ID != controller && p.Life <= 10 {
+						if g.IsOpponent(controller, p.ID) && p.Life <= 10 {
 							return true
 						}
 					}

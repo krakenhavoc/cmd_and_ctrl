@@ -24,7 +24,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				dead, ok := effects.DiedCreature(ev, g)
-				return ok && source.HasCardType("enchantment") && dead.Owner != source.Controller
+				return ok && source.HasCardType("enchantment") && g.IsOpponent(source.Controller, dead.Owner)
 			}, "Lurking Skirge — it becomes a 3/2 Phyrexian Imp creature with flying",
 				effects.OldB717BecomesACreature([]string{"Phyrexian", "Imp"}, 3, 2, "Lurking Skirge — a 3/2 Phyrexian Imp creature with flying",
 					game.AddKeywordsMod("flying"))),

@@ -64,7 +64,7 @@ func anotherOpponentNotBeingAttacked(g *game.Game, attacker, defender uuid.UUID)
 		}
 	}
 	for _, p := range g.Seats {
-		if p == nil || p.Eliminated || p.ID == attacker || p.ID == defender {
+		if p == nil || p.Eliminated || !g.IsOpponent(attacker, p.ID) || p.ID == defender {
 			continue
 		}
 		if !attacked[p.ID] {

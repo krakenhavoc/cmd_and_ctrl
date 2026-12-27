@@ -241,11 +241,11 @@ func TestScopeCoversPlayerOnlyForTheNewScope(t *testing.T) {
 	me, opp := uuid.New(), uuid.New()
 	for _, s := range []AffectedScope{ScopeNone, ScopeOpponentsCreatures, ScopeGame, ScopeYourPermanents,
 		ScopeYourCreatures, ScopeCreaturesWithoutFlying, ScopeCreaturesThatArentLands} {
-		if scopeCoversPlayer(s, me, opp) {
+		if scopeCoversPlayer(&Game{}, s, me, opp) {
 			t.Errorf("scope %q must name no player", s)
 		}
 	}
-	if !scopeCoversPlayer(ScopeOpponentsAndTheirCreatures, me, opp) || scopeCoversPlayer(ScopeOpponentsAndTheirCreatures, me, me) {
+	if !scopeCoversPlayer(&Game{}, ScopeOpponentsAndTheirCreatures, me, opp) || scopeCoversPlayer(&Game{}, ScopeOpponentsAndTheirCreatures, me, me) {
 		t.Error("opponentsAndTheirCreatures names the controller's opponents and not the controller")
 	}
 }

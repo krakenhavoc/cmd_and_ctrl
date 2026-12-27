@@ -13,10 +13,10 @@ const captainRexNebulaOracle = "984adc49-421b-488f-b316-ed7323c5735b"
 
 // captainRexTable puts Captain Rex Nebula and a mana value 2 Bear on the
 // active player's battlefield, and resolves the combat trigger on the Bear.
-func captainRexTable(t *testing.T, key byte) (*game.Game, *game.Player, *game.Player, uuid.UUID, uuid.UUID) {
+func captainRexTable(t *testing.T, key int) (*game.Game, *game.Player, *game.Player, uuid.UUID, uuid.UUID) {
 	t.Helper()
 	g := effectstest.NewCatalogGame(t)
-	g.SetRNGKeyForTest(effectstest.RandomModesKey(key))
+	g.SetRNGKeyForTest(effectstest.D5681SearchKey(key))
 	me := g.Seats[0]
 	opp := g.Seats[1]
 	rex := effectstest.PushCatalogPermanent(g, me.ID, "Captain Rex Nebula", "Legendary Creature — Human Pilot Employee", captainRexNebulaOracle, false)
@@ -72,8 +72,8 @@ func TestCaptainRexNebulaMakesAVehicleWithCrewTwo(t *testing.T) {
 // target, and on any other roll nothing happens.
 func TestCaptainRexNebulaCrashLand(t *testing.T) {
 	seen := map[bool]bool{}
-	for k := 0; k < 60 && len(seen) < 2; k++ {
-		g, me, opp, _, bear := captainRexTable(t, byte(k))
+	for k := 0; k < effectstest.D5681Keys && len(seen) < 2; k++ {
+		g, me, opp, _, bear := captainRexTable(t, k)
 		g.WithWriteLock(func() {
 			if err := g.DealDamageToPlayerForEffect(bear, opp.ID, 1); err != nil {
 				t.Fatal(err)

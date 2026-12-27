@@ -30,7 +30,7 @@ func init() {
 					first, lowest := true, 0
 					var opponents []*game.Player
 					for _, seat := range effects.ApnapLivingSeats(g) {
-						if p := g.PlayerByIDForEffect(seat); seat != item.Controller && p != nil {
+						if p := g.PlayerByIDForEffect(seat); g.IsOpponent(item.Controller, seat) && p != nil {
 							opponents = append(opponents, p)
 							if first || p.Life < lowest {
 								lowest, first = p.Life, false

@@ -64,7 +64,7 @@ var chooseYourChampionChosen = effects.ChoosePlayerThen("option-pick/choose-your
 			}
 		}
 		for _, x := range all {
-			if x == you || x == chosen {
+			if !g.IsOpponent(you, x) || x == chosen {
 				continue
 			}
 			g.GrantCastBanForEffect(x, game.CastBanRule{Kind: game.CastBanOutright}, chooseYourChampionLabel, ctx.Source(), g.UntilYourNextTurnDuration(you))

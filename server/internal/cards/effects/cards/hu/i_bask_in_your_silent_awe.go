@@ -34,7 +34,7 @@ func init() {
 		CastRestrictions: []game.CastRestriction{{
 			Label: name + " — each opponent can't cast more than one spell each turn",
 			Forbids: func(q game.CastQuery) bool {
-				return q.Controller != q.Source.Controller && q.Game.CastTallyFor(q.Controller).Total >= 1
+				return q.Game.IsOpponent(q.Source.Controller, q.Controller) && q.Game.CastTallyFor(q.Controller).Total >= 1
 			},
 		}},
 		Triggered: []game.TriggeredAbility{

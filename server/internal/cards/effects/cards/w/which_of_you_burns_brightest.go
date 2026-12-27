@@ -71,12 +71,12 @@ func whichOfYouBurnsBrightestGoal(ctx *effects.Context, ceiling int) int {
 	you := ctx.Controller()
 	id := targets[0].ID
 	if p := ctx.Game.PlayerByIDForEffect(id); p != nil {
-		if p.ID == you {
+		if !ctx.Game.IsOpponent(you, p.ID) {
 			return 0
 		}
 		return ceiling
 	}
-	if c, ok := ctx.Game.LookupCardForEffect(id); ok && c.Controller != you {
+	if c, ok := ctx.Game.LookupCardForEffect(id); ok && ctx.Game.IsOpponent(you, c.Controller) {
 		return ceiling
 	}
 	return 0

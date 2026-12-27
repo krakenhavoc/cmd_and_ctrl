@@ -47,7 +47,7 @@ var peerPressureTypeChosen = effects.CreatureTypeChosen("then/old-d048-peer-pres
 		}
 	}
 	mine := counts[ctx.Controller()]
-	for _, p := range ctx.Opponents() {
+	for _, p := range ctx.OtherPlayers() {
 		if counts[p] >= mine {
 			return nil
 		}

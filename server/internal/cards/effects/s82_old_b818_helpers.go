@@ -91,8 +91,8 @@ const (
 func OldB818PreviouslyDamagedOpponent(_ game.TriggerContext, source *game.Card, _ *game.Game) *game.TargetSpec {
 	noted := source.PlayersNoted(oldB818DamagedNote)
 	return TargetPlayer("target opponent previously dealt damage by it",
-		func(_ *game.Game, caster uuid.UUID, p *game.Player) bool {
-			if p.ID == caster {
+		func(g *game.Game, caster uuid.UUID, p *game.Player) bool {
+			if !g.IsOpponent(caster, p.ID) {
 				return false
 			}
 			for _, id := range noted {

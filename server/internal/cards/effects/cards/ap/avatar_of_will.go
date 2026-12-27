@@ -30,7 +30,7 @@ func init() {
 						return false
 					}
 					for _, p := range q.Game.Seats {
-						if p != nil && p.ID != q.Controller && effects.OldB529HandIsEmpty(q.Game, p.ID) {
+						if p != nil && q.Game.IsOpponent(q.Controller, p.ID) && effects.OldB529HandIsEmpty(q.Game, p.ID) {
 							return true
 						}
 					}

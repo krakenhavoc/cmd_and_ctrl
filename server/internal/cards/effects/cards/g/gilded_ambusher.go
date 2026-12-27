@@ -89,7 +89,7 @@ var gildedAmbusherBody = game.SimpleDelayedBody("gilded-ambusher/each-opponent-e
 func gildedAmbusherOpponents(g *game.Game, you uuid.UUID) []uuid.UUID {
 	var out []uuid.UUID
 	for _, p := range effects.ApnapPlayers(g) {
-		if pl := g.PlayerByIDForEffect(p); p != you && pl != nil && !pl.Eliminated {
+		if pl := g.PlayerByIDForEffect(p); g.IsOpponent(you, p) && pl != nil && !pl.Eliminated {
 			out = append(out, p)
 		}
 	}

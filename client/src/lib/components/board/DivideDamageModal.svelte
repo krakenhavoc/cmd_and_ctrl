@@ -32,11 +32,23 @@
     // #1657: "up to that many" — the shares may add up to less.
     upTo?: boolean;
     total: number;
+    // #8885: a trigger's targets are a `choice` in the dock, which outranks
+    // a `flow`. The sheet that follows them has to rank with them, or it
+    // opens and is never drawn.
+    rank?: "choice" | "flow";
     onConfirm: (dist: Record<string, number>) => void;
     onCancel: () => void;
   }
 
-  const { sourceName, targets, total, upTo = false, onConfirm, onCancel }: Props = $props();
+  const {
+    sourceName,
+    targets,
+    total,
+    upTo = false,
+    rank = "flow",
+    onConfirm,
+    onCancel,
+  }: Props = $props();
 
   let shares = $state<Record<string, number>>({});
 
@@ -72,6 +84,7 @@
 
 {#if sourceName !== null}
   <DockSheet
+    {rank}
     label={`Divide ${upTo ? "up to " : ""}${total} — ${sourceName}`}
     width={440}
     sheetKey={`divide:${total}:${ids.join(",")}`}

@@ -459,6 +459,12 @@ func Opponent() PlayerPredicate {
 	}
 }
 
+// AnotherPlayer passes for players other than the caster, a teammate
+// included: "another target player" (Splinter, Aging Champion).
+func AnotherPlayer() PlayerPredicate {
+	return func(_ *game.Game, caster uuid.UUID, p *game.Player) bool { return p.ID != caster }
+}
+
 // --- spec constructors ------------------------------------------
 
 // TargetAny — "any target" (CR 115.4): a player, creature,

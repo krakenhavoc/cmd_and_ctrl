@@ -26,7 +26,7 @@ func init() {
 		CastRestrictions: []game.CastRestriction{{
 			Label: "Your opponents can't cast spells from anywhere other than their hands.",
 			Forbids: func(q game.CastQuery) bool {
-				return q.Source.Controller != q.Controller && q.FromZone != game.ZoneHand
+				return q.Game.IsOpponent(q.Controller, q.Source.Controller) && q.FromZone != game.ZoneHand
 			},
 		}},
 	})

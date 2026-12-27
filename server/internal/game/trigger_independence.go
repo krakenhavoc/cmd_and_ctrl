@@ -2604,7 +2604,7 @@ func (g *Game) addConditionReadLocked(a *triggerAccess, t *StackItem, s Footprin
 		return tally.LifeLost >= atLeast
 	case FootprintCondOpponentLostLife:
 		for _, seat := range g.Seats {
-			if seat != nil && seat.ID != you && g.TurnTallyFor(seat.ID).LifeLost > 0 {
+			if seat != nil && g.IsOpponent(you, seat.ID) && g.TurnTallyFor(seat.ID).LifeLost > 0 {
 				return true
 			}
 		}
@@ -3531,6 +3531,9 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		if !ok || !g.footprintDamageSourceLocked(a, dealer) {
 			return false
 		}
+		// A teammate is counted too, here and in the other each-opponent
+		// steps: they aren't touched (CR 102.3), and a step that claims
+		// more than it touches only asks for an order that didn't matter.
 		for _, p := range g.Seats {
 			if p == nil || p.Eliminated || p.ID == you {
 				continue
@@ -5277,7 +5280,7 @@ func (g *Game) inducedFirstLossItemsLocked(accs []triggerAccess, drawRowsInduced
 				continue
 			}
 			row := inducedRow{c.InstanceID, t.Key}
-			if loser == uuid.Nil || loser != active || loser == c.Controller || g.TurnTallyFor(loser).LifeLost > 0 {
+			if loser == uuid.Nil || loser != active || !g.IsOpponent(c.Controller, loser) || g.TurnTallyFor(loser).LifeLost > 0 {
 				if rows == nil {
 					rows = map[inducedRow]bool{}
 				}

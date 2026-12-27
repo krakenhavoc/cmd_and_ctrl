@@ -54,8 +54,8 @@ func IsActivePlayer(g *game.Game, playerID uuid.UUID) bool {
 	return active != nil && active.ID == playerID
 }
 
-// anOpponentHasMoreLands reports whether any player other than
-// controller controls strictly more lands. Backs Loyal Warhound's
+// anOpponentHasMoreLands reports whether any opponent of controller
+// controls strictly more lands. Backs Loyal Warhound's
 // intervening-if (CR 603.4), which is checked both when the trigger
 // would go on the stack and again on resolution — so a land dropped
 // in response correctly fizzles the fetch.
@@ -71,7 +71,7 @@ func AnOpponentHasMoreLands(g *game.Game, controller uuid.UUID) bool {
 	}
 	mine := counts[controller]
 	for owner, n := range counts {
-		if owner != controller && n > mine {
+		if g.IsOpponent(controller, owner) && n > mine {
 			return true
 		}
 	}

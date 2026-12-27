@@ -36,7 +36,7 @@ func init() {
 					ctx := effects.NewContext(g, item)
 					var revealed, hits []uuid.UUID
 					for _, seat := range effects.ApnapLivingSeats(g) {
-						if seat == item.Controller {
+						if !g.IsOpponent(item.Controller, seat) {
 							continue
 						}
 						run, hit := effects.RevealUntil(ctx, seat, func(c game.Card) bool { return c.IsCreature() }, name+" — reveal until a creature card")

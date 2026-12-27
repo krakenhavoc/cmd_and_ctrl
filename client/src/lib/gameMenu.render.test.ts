@@ -19,7 +19,7 @@ import { join } from "node:path";
 import { tick } from "svelte";
 
 import GameMenu from "./components/board/GameMenu.svelte";
-import { clampMulligan, parseVote, type GameMenuOptions } from "./gameMenu";
+import { clampMulligan, parseVote, voteOptionsProblem, type GameMenuOptions } from "./gameMenu";
 import { L } from "./labels";
 import { PROTOCOL_VERSION, type GameView, type PlayerView } from "./protocol";
 import { session, type Session } from "./session";
@@ -589,6 +589,11 @@ describe("gameMenu rules", () => {
     expect(parseVote("  ", "a, b")).toBeNull();
     expect(parseVote("x", "a")).toBeNull();
     expect(parseVote(" x ", "a, , b ,")).toEqual({ topic: "x", options: ["a", "b"] });
+    expect(voteOptionsProblem("a, b")).toBeNull();
+    for (const over of [`a, ${"n".repeat(41)}`, "a,b,c,d,e,f,g,h,i,j,k"]) {
+      expect(voteOptionsProblem(over)).not.toBeNull();
+      expect(parseVote("x", over)).toBeNull();
+    }
   });
 });
 

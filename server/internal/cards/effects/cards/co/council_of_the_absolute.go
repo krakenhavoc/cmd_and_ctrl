@@ -37,7 +37,7 @@ func init() {
 		CastRestrictions: []game.CastRestriction{{
 			Label: "Your opponents can't cast spells with the chosen name.",
 			Forbids: func(q game.CastQuery) bool {
-				return q.Controller != q.Source.Controller && named(q.Source, q.Card)
+				return q.Game.IsOpponent(q.Source.Controller, q.Controller) && named(q.Source, q.Card)
 			},
 		}},
 		CostModifiers: []game.CostModifier{

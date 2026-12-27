@@ -23,12 +23,12 @@ import "github.com/google/uuid"
 // more creatures by then makes the ability not resolve) and the bot's
 // moves are one answer. The chooser is triggerChooserOf, the same reading
 // ChosenByTriggerActor's own walk asks. A walk with no chooser admits
-// nobody, never everybody. In a free-for-all game every other player
-// still in the game is an opponent (GiftOpponentsLocked's rule).
+// nobody, never everybody. A teammate of the chooser is not an opponent
+// (CR 102.3).
 
 // playerChooserAdmits is MoreCreaturesThanChooser's gate on one player
-// candidate: true without the flag; with it, a player other than the
-// clause's chooser who controls more creatures than the chooser does.
+// candidate: true without the flag; with it, an opponent of the clause's
+// chooser who controls more creatures than the chooser does.
 //
 // Caller must hold g.mu.
 func (s *TargetSpec) playerChooserAdmits(g *Game, src TargetSource, p *Player) bool {
@@ -42,7 +42,7 @@ func (s *TargetSpec) playerChooserAdmits(g *Game, src TargetSource, p *Player) b
 		return true
 	}
 	who := triggerChooserOf(src)
-	if who == uuid.Nil || p == nil || p.ID == who || p.Eliminated {
+	if who == uuid.Nil || p == nil || !g.IsOpponent(who, p.ID) || p.Eliminated {
 		return false
 	}
 	if s.MoreCreaturesThanChooser && g.creaturesControlledByLocked(p.ID) <= g.creaturesControlledByLocked(who) {

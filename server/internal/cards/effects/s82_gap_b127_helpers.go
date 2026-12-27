@@ -50,7 +50,7 @@ func GapB127IsOpponentsTurn(g *game.Game, you uuid.UUID) bool {
 	if s < 0 || s >= len(g.Seats) || g.Seats[s] == nil {
 		return false
 	}
-	return g.Seats[s].ID != you
+	return g.IsOpponent(you, g.Seats[s].ID)
 }
 
 // gapB127PlayerAttackedYouThisTurn is "they attacked you this turn": some

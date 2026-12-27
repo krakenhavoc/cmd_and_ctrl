@@ -42,7 +42,7 @@ func init() {
 // that controller controls.
 func chandrasPhoenixDamage(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 	if ev.Kind != game.EventDealDamage || ev.Amount <= 0 || ev.Source == uuid.Nil || ev.Target == uuid.Nil ||
-		ev.Target == source.Controller || g.PlayerByIDForEffect(ev.Target) == nil {
+		!g.IsOpponent(source.Controller, ev.Target) || g.PlayerByIDForEffect(ev.Target) == nil {
 		return false
 	}
 	if spell, item, ok := g.ResolvingSpellForEffect(ev.Source); ok {

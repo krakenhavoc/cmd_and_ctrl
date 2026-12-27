@@ -133,7 +133,7 @@ func oldB51PermanentYouControlTargetedByOpponent(ev game.Event, source *game.Car
 		return false
 	}
 	you := source.Controller
-	if you == uuid.Nil || ev.Actor == uuid.Nil || ev.Actor == you || g.PlayerByIDForEffect(ev.Actor) == nil {
+	if you == uuid.Nil || ev.Actor == uuid.Nil || !g.IsOpponent(you, ev.Actor) || g.PlayerByIDForEffect(ev.Actor) == nil {
 		return false
 	}
 	c, ok := g.LookupCardForEffect(ev.CardID)

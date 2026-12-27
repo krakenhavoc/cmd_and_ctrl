@@ -39,7 +39,7 @@ func init() {
 				}
 				who := effects.LeftUnderControlOf(ev, c)
 				p := g.PlayerByIDForEffect(who)
-				return who != uuid.Nil && who != source.Controller && p != nil && !p.Eliminated
+				return who != uuid.Nil && g.IsOpponent(source.Controller, who) && p != nil && !p.Eliminated
 			}, "Prince of Thralls — put that card onto the battlefield under your control unless that opponent pays 3 life",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)

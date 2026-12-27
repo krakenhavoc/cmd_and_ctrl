@@ -28,7 +28,7 @@ func init() {
 		Purpose:      game.Purpose{Answers: game.AnswerMakesBlocker},
 		CastCondition: func(g *game.Game, caster uuid.UUID, _ game.Card) bool {
 			return game.PhaseOf(g.Turn.Step) == game.PhaseCombat &&
-				g.Turn.ActiveSeat >= 0 && g.Turn.ActiveSeat < len(g.Seats) && g.Seats[g.Turn.ActiveSeat].ID != caster
+				g.Turn.ActiveSeat >= 0 && g.Turn.ActiveSeat < len(g.Seats) && g.IsOpponent(caster, g.Seats[g.Turn.ActiveSeat].ID)
 		},
 		CastConditionLabel: "Cast this spell only during combat on an opponent's turn.",
 		Targets: effects.TargetsCountedByX(effects.TargetCardInGraveyard("X target creature cards from your graveyard",

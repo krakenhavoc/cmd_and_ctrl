@@ -9,7 +9,7 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 // opponent's turn": the caster is the source's controller and is not the
 // active player (Katara, Waterbending Master's condition).
 func StdB64YouCastDuringAnOpponentsTurn(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-	return ev.Actor == source.Controller && !IsActivePlayer(g, source.Controller)
+	return ev.Actor == source.Controller && GapB127IsOpponentsTurn(g, source.Controller)
 }
 
 // stdB64PermanentCardsToYourGraveyard is "one or more permanent cards are

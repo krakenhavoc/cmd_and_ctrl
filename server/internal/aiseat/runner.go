@@ -662,6 +662,11 @@ func (r *Runner) step(ctx context.Context) bool {
 			out.index, out.reason = idx, reason
 		}
 		mv := moves[idx]
+		if out.fallback == "" && out.forced == "" && idx == out.decision.Index {
+			// #8821 (plan_keep.go): the same cast, paid from sources that
+			// leave the plan's next one payable.
+			mv = r.repaid(mv, opts, out.decision.KeepPrices)
+		}
 		// #628, CR 732: the engine has flagged a trigger loop, so
 		// automatic passing is suspended for the whole table. A bot's
 		// pass is as automatic as a browser's autopass toggle, so the

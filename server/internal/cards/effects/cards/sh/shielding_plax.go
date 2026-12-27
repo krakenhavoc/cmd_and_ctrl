@@ -40,7 +40,7 @@ func init() {
 				if q.Source.AttachedTo.ID != q.Card.InstanceID {
 					return false
 				}
-				return q.Controller != q.Source.Controller
+				return q.Game.IsOpponent(q.Source.Controller, q.Controller)
 			},
 		}},
 	})

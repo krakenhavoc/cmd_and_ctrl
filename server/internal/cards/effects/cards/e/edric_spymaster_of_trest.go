@@ -34,7 +34,7 @@ func init() {
 				if ev.Kind != game.EventDealDamage || !ev.Combat || ev.Amount <= 0 {
 					return false
 				}
-				if ev.Target == source.Controller {
+				if !g.IsOpponent(source.Controller, ev.Target) {
 					return false // damage to Edric's own controller is not "one of your opponents"
 				}
 				if p := g.PlayerByIDForEffect(ev.Target); p == nil {

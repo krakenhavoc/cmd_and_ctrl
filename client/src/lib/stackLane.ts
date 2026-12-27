@@ -298,6 +298,8 @@ export interface StackLaneInput {
   seats: PlayerView[];
   battlefield?: ZoneView;
   exile?: ZoneView;
+  /** The face-up planes (ADR 0216): their abilities' sources, in no zone of the view (#8818). */
+  planes?: CardView[];
   /** The viewer's seat id; null for a spectator (no "your"). */
   viewerID: string | null;
   /** The priority holder's seat id, or null. */
@@ -313,8 +315,8 @@ export interface StackLaneInput {
 
 /** The actions a lane style wires to its buttons. Every style gets the same set. */
 export interface StackLaneControls {
-  /** Counter an item (counter_spell / counter_ability). */
-  counter(item: StackLaneItem): void;
+  /** Counter an item (counter_spell / counter_ability). Absent for a spectator (#8825). */
+  counter?(item: StackLaneItem): void;
   /**
    * #1865: activate one of the item's `abilities` (by its wire index)
    * through Board's announce chain. Absent where nothing can announce
@@ -475,6 +477,7 @@ export function buildStackLane(input: StackLaneInput): StackLaneModel {
   // kept so a target can say where it lives.
   const anyCard = new Map<string, { card: CardView; zone: "stack" | "battlefield" | "other" }>();
   for (const c of stack.cards) anyCard.set(c.instance_id, { card: c, zone: "stack" });
+  for (const c of input.planes ?? []) anyCard.set(c.instance_id, { card: c, zone: "other" });
   for (const c of battlefield?.cards ?? []) {
     anyCard.set(c.instance_id, { card: c, zone: "battlefield" });
   }

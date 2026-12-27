@@ -52,7 +52,7 @@ func BokB1PermanentPutIntoAnOpponentsGraveyard(ev game.Event, source *game.Card,
 		return uuid.Nil, false
 	}
 	c, ok := g.LookupCardForEffect(ev.CardID)
-	if !ok || c.Owner == uuid.Nil || c.Owner == source.Controller {
+	if !ok || c.Owner == uuid.Nil || !g.IsOpponent(source.Controller, c.Owner) {
 		return uuid.Nil, false
 	}
 	return c.Owner, true

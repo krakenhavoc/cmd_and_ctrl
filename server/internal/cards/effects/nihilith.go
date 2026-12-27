@@ -104,7 +104,7 @@ func cardPutIntoAnOpponentsGraveyard(ev game.Event, you uuid.UUID, g *game.Game)
 		return uuid.Nil, false
 	}
 	z := g.FindCardZoneForEffect(ev.CardID)
-	if z == nil || z.Kind != game.ZoneGraveyard || z.Owner == uuid.Nil || z.Owner == you {
+	if z == nil || z.Kind != game.ZoneGraveyard || z.Owner == uuid.Nil || !g.IsOpponent(you, z.Owner) {
 		return uuid.Nil, false
 	}
 	if c, ok := g.LookupCardForEffect(ev.CardID); !ok || c.IsToken() {

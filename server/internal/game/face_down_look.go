@@ -19,11 +19,10 @@ import (
 //     don't control any time" (ModLookAtFaceDownCreatures, a
 //     ScopedEffect swept at cleanup, CR 514.2).
 //
-// "Your opponents control" and "you don't control" are the same set of
-// creatures here: the engine has no teams, and in a free-for-all every
-// other player plays as an individual against you (CR 806.1), so every
-// other player is an opponent. A creature you control you may already
-// look at (CR 708.5).
+// A teammate's face-down creature is one "you don't control" but not one
+// "your opponents control" (CR 102.3), so the static reaches fewer creatures
+// than the record at a team table, and the same ones in a free-for-all. A
+// creature you control you may already look at (CR 708.5).
 //
 // NOTHING IS WRITTEN INTO Card.KnownBy, for the reason library_top.go and
 // hand_revealed.go give for their standing looks (ADR 0199): the set of
@@ -68,10 +67,19 @@ func (g *Game) LookAtFaceDownCreaturesThisTurnForEffect(sourceID, player uuid.UU
 		[]Mod{{Kind: ModLookAtFaceDownCreatures, Player: player}}, g.UntilEndOfTurnDuration(), label)
 }
 
+// faceDownLookHolder is one player with a look grant.
+type faceDownLookHolder struct {
+	player uuid.UUID
+	// teammatesToo: the grant says "you don't control", so it reaches a
+	// teammate's creatures. False for "your opponents control".
+	teammatesToo bool
+}
+
 // faceDownLookHoldersLocked is every seated player who may look at
-// face-down creatures they don't control right now, without repeats, in
-// the order the grants were found: each controller of a battlefield
-// permanent with the static, then each live record's player.
+// face-down creatures other players control right now, without repeats,
+// in the order the grants were found: each controller of a battlefield
+// permanent with the static, then each live record's player. Two grants
+// of one player are read as the wider.
 //
 // The static is read through catalogAbilityKeyOf, so a Found Footage
 // that has lost its abilities (CR 613.1f) grants nothing, and a
@@ -81,22 +89,26 @@ func (g *Game) LookAtFaceDownCreaturesThisTurnForEffect(sourceID, player uuid.UU
 // the sweeps.
 //
 // Caller must hold g.mu (read or write).
-func (g *Game) faceDownLookHoldersLocked() []uuid.UUID {
-	var out []uuid.UUID
-	add := func(id uuid.UUID) {
-		if id == uuid.Nil || slices.Contains(out, id) {
+func (g *Game) faceDownLookHoldersLocked() []faceDownLookHolder {
+	var out []faceDownLookHolder
+	add := func(id uuid.UUID, teammatesToo bool) {
+		if id == uuid.Nil {
+			return
+		}
+		if i := slices.IndexFunc(out, func(h faceDownLookHolder) bool { return h.player == id }); i >= 0 {
+			out[i].teammatesToo = out[i].teammatesToo || teammatesToo
 			return
 		}
 		if p := g.playerByIDLocked(id); p == nil || p.Eliminated {
 			return
 		}
-		out = append(out, id)
+		out = append(out, faceDownLookHolder{player: id, teammatesToo: teammatesToo})
 	}
 	if g.Battlefield != nil {
 		for i := range g.Battlefield.Cards {
 			src := &g.Battlefield.Cards[i]
 			if def := catalogDef(catalogAbilityKeyOf(src)); def != nil && def.LooksAtFaceDownCreatures {
-				add(src.Controller)
+				add(src.Controller, false)
 			}
 		}
 	}
@@ -106,7 +118,7 @@ func (g *Game) faceDownLookHoldersLocked() []uuid.UUID {
 			if m.Kind != ModLookAtFaceDownCreatures || g.durationExpiredLocked(e.Duration, false) {
 				continue
 			}
-			add(m.Player)
+			add(m.Player, true)
 		}
 	}
 	return out
@@ -144,13 +156,13 @@ func (g *Game) FaceDownLookGrantsLocked() map[uuid.UUID][]uuid.UUID {
 			continue
 		}
 		for _, h := range holders {
-			if h == c.Controller {
+			if h.player == c.Controller || (!h.teammatesToo && !g.IsOpponent(h.player, c.Controller)) {
 				continue
 			}
 			if out == nil {
 				out = make(map[uuid.UUID][]uuid.UUID)
 			}
-			out[c.InstanceID] = append(out[c.InstanceID], h)
+			out[c.InstanceID] = append(out[c.InstanceID], h.player)
 		}
 	}
 	return out

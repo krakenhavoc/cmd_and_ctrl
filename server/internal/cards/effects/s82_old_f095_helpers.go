@@ -198,7 +198,7 @@ func OldF095MostPrevalentCreatureType(g *game.Game, player uuid.UUID, d game.Ran
 func OldF095SerpentNotesTypes(card *game.Card, ctx *Context) error {
 	var noted []string
 	for _, opp := range ctx.Game.Seats {
-		if opp == nil || opp.ID == card.Controller || opp.Eliminated {
+		if opp == nil || !ctx.Game.IsOpponent(card.Controller, opp.ID) || opp.Eliminated {
 			continue
 		}
 		t := OldF095MostPrevalentCreatureType(ctx.Game, opp.ID, game.RandomDraw{Player: card.Controller, Source: card.InstanceID})

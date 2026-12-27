@@ -34,10 +34,9 @@ func init() {
 		Replacements: []game.ReplacementEffect{{
 			Watches:                    []game.EventKind{game.EventDrawCard},
 			DrawInstructionEachDrawOne: true,
-			AppliesTo: func(ev *game.ReplacementEvent, _ *game.Game, src *game.Card) bool {
-				// A Commander table has no teams: every other player is an opponent.
+			AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
 				return ev.Kind == game.RepEventDraw && ev.DrawInstruction && ev.DrawCount >= 2 &&
-					src != nil && ev.DrawPlayer != src.Controller
+					src != nil && g.IsOpponent(src.Controller, ev.DrawPlayer)
 			},
 			Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID {
 				return src.Controller

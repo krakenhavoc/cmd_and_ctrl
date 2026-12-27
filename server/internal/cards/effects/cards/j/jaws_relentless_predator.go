@@ -45,7 +45,7 @@ func init() {
 					// One printed instruction: one instance of damage (CR 615.8).
 					return g.DamageInstanceForEffect(func() error {
 						for _, p := range g.Seats {
-							if p == nil || p.Eliminated || p.ID == item.Controller {
+							if p == nil || p.Eliminated || !g.IsOpponent(item.Controller, p.ID) {
 								continue
 							}
 							if err := (effects.DealDamage{Source: item.SourceCardID, Target: p.ID, Amount: 1}).Apply(ctx); err != nil {

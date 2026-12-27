@@ -25,7 +25,7 @@ func init() {
 		if !effects.YouCast(nil)(ev, source, ch, g) {
 			return false
 		}
-		return g.Seats[g.Turn.ActiveSeat].ID != source.Controller
+		return g.IsOpponent(source.Controller, g.Seats[g.Turn.ActiveSeat].ID)
 	}, "Thoughtsteal Sprites — draft a card from Thoughtsteal Sprites's spellbook, then discard a card",
 		effects.Do(effects.DraftFromSpellbook{Book: effects.CheckSpellbook("Thoughtsteal Sprites"), ThenTail: thoughtstealSpritesDiscard}))
 	effects.Register(effects.Spec{

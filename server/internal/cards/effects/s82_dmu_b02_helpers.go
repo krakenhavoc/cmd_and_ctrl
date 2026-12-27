@@ -20,7 +20,7 @@ func DmuB02OpponentCastTwoOrMoreSpells() CostPredicate {
 			return false
 		}
 		for _, p := range q.Game.Seats {
-			if p == nil || p.Eliminated || p.ID == q.Controller {
+			if p == nil || p.Eliminated || !q.Game.IsOpponent(q.Controller, p.ID) {
 				continue
 			}
 			if q.Game.CastTallyFor(p.ID).Total >= 2 {

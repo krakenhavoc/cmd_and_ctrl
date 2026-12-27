@@ -25,7 +25,7 @@ func CantAttackUnlessYouControlAnother(queries ...game.PermanentQuery) game.Stat
 // the modifier's controller.
 func LoyaltyAbilityOfAnOpponentsPlaneswalker() CostPredicate {
 	return func(q game.CostQuery) bool {
-		return q.Ability != nil && q.Ability.Loyalty && q.Card.Controller != uuid.Nil && q.Card.Controller != q.Source.Controller
+		return q.Ability != nil && q.Ability.Loyalty && q.Card.Controller != uuid.Nil && q.Game.IsOpponent(q.Source.Controller, q.Card.Controller)
 	}
 }
 

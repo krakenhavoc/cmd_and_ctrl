@@ -45,7 +45,7 @@ var indenturedDjinnDrawOptions = []game.ChoiceOption{
 // Shah of Naar Isle's shape under its own prompt and key.
 func indenturedDjinnEachOtherMayDraw(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
-	return indenturedDjinnAskOthers(ctx, effects.OpponentsInTurnOrderAfter(ctx, item.Controller), nil)
+	return indenturedDjinnAskOthers(ctx, effects.OtherPlayersInTurnOrderAfter(ctx, item.Controller), nil)
 }
 
 // indenturedDjinnAskOthers asks each of `others` in order how many cards to draw, then

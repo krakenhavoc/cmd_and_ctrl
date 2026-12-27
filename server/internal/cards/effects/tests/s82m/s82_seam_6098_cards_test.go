@@ -278,10 +278,10 @@ func TestSeam6098EmrakulHasProtectionFromSpellsAndPermanentsCastThisTurn(t *test
 	g.WithWriteLock(func() {
 		g.RecomputeLayersIfStaleLocked()
 		e := effectstest.FindBattlefieldCardForTest(g, emrakul)
-		if _, ok := game.MatchedProtection(e, &game.Characteristic{SourceIsSpell: true}); !ok {
+		if _, ok := game.MatchedProtection(nil, e, &game.Characteristic{SourceIsSpell: true}); !ok {
 			t.Error("Emrakul has no protection from a colorless spell")
 		}
-		if _, ok := game.MatchedProtection(e, &game.Characteristic{SourceIsPermanent: true}); ok {
+		if _, ok := game.MatchedProtection(nil, e, &game.Characteristic{SourceIsPermanent: true}); ok {
 			t.Error("Emrakul has protection from an ability of a permanent that was not cast this turn")
 		}
 	})

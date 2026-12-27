@@ -51,8 +51,7 @@ const (
 	// GateYou — the gate's own player ("you can't lose the game").
 	GateYou GateScope = iota + 1
 	// GateOpponents — each opponent of that player ("your opponents
-	// can't win the game"). With no teams in this engine every other
-	// player is an opponent.
+	// can't win the game"), CR 102.3's.
 	GateOpponents
 	// GateEachPlayer — every player (Everybody Lives!). No catalogued
 	// card uses it yet; the scope is read so the first one is a Spec

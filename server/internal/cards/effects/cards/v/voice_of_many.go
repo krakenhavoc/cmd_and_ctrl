@@ -35,7 +35,7 @@ func c19VoiceOfManyDraw(g *game.Game, item *game.StackItem) error {
 	mine := effects.B04CreaturesControlled(g, item.Controller)
 	n := 0
 	for _, p := range g.Seats {
-		if p == nil || p.Eliminated || p.ID == item.Controller {
+		if p == nil || p.Eliminated || !g.IsOpponent(item.Controller, p.ID) {
 			continue
 		}
 		if effects.B04CreaturesControlled(g, p.ID) < mine {

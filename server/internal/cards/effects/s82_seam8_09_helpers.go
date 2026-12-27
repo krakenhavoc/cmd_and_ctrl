@@ -198,7 +198,7 @@ const GrantedAltCostSpectacle = game.GrantedAltCostSpectacle
 func AVehicleOrSpacecraftYouControlHitAnOpponentThisTurn(g *game.Game, you uuid.UUID) bool {
 	for _, sub := range []string{"Vehicle", "Spacecraft"} {
 		for victim := range g.PlayersDealtCombatDamageThisTurnBySubtype(you, sub) {
-			if victim != you {
+			if g.IsOpponent(you, victim) {
 				return true
 			}
 		}

@@ -15,7 +15,7 @@ import (
 //
 // The untap permission is Seedborn Muse's, read from the face-up scheme in the
 // command zone as an emblem's is (CR 314.4): every permanent the archenemy
-// controls untaps during each other player's untap step. The end-step trigger
+// controls untaps during each opponent's untap step. The end-step trigger
 // fires at every player's end step (CR 513.1), is an intervening "if" (CR 603.4)
 // read from the archenemy's per-turn tally of cards put into their graveyard from
 // anywhere, and is checked again as it resolves.
@@ -28,7 +28,7 @@ func init() {
 		Name:         name,
 		Completeness: effects.CompletenessFull,
 		UntapStep: []game.UntapStepPermission{
-			effects.UntapDuringEachOtherPlayersUntapStep(name+" — untap all permanents you control", nil),
+			effects.UntapDuringEachOpponentsUntapStep(name+" — untap all permanents you control", nil),
 		},
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventBeginEndStep, func(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {

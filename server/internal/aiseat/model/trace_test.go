@@ -2,6 +2,7 @@ package model
 
 import (
 	"context"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -166,7 +167,7 @@ func TestDecideAndDecideTracedAgree(t *testing.T) {
 			if (err1 == nil) != (err2 == nil) {
 				t.Fatalf("errors differ: %v vs %v", err1, err2)
 			}
-			if plain != traced {
+			if !reflect.DeepEqual(plain, traced) {
 				t.Errorf("Decide gave %+v, DecideTraced gave %+v — they must be the same decision", plain, traced)
 			}
 			if tr.Layer == "" {

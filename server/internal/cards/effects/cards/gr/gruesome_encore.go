@@ -28,7 +28,7 @@ func init() {
 		OracleID:     "f87bf51e-6218-4418-ae3e-98055e9601e4",
 		Name:         "Gruesome Encore",
 		Completeness: effects.CompletenessFull,
-		Targets:      effects.TargetCardInGraveyard("target creature card from an opponent's graveyard", effects.Creature(), func(_ *game.Game, caster uuid.UUID, c game.Card) bool { return c.Owner != caster }),
+		Targets:      effects.TargetCardInGraveyard("target creature card from an opponent's graveyard", effects.Creature(), func(g *game.Game, caster uuid.UUID, c game.Card) bool { return g.IsOpponent(caster, c.Owner) }),
 		Purpose:      effects.ForTargets(effects.Reanimates(0)),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			t, ok := effects.FirstLegalTarget(ctx)

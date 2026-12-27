@@ -28,7 +28,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				if ev.Kind != game.EventDealDamage || ev.Amount < 3 || ev.Target == uuid.Nil || ev.Target == source.Controller {
+				if ev.Kind != game.EventDealDamage || ev.Amount < 3 || ev.Target == uuid.Nil || !g.IsOpponent(source.Controller, ev.Target) {
 					return false
 				}
 				return g.PlayerByIDForEffect(ev.Target) != nil

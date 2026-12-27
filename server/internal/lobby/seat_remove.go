@@ -57,6 +57,7 @@ package lobby
 // invite is the way to stop everyone else, and the Remove control says so.
 
 import (
+	"context"
 	"errors"
 	"net/http"
 
@@ -382,6 +383,18 @@ type leaveSeatResponse struct {
 	Session *sessionResponse `json:"session,omitempty"`
 }
 
+// identityFromSeat mints the identity-only session a Discord sign-in
+// gives, from the seat (or spectator) session p it replaces, so it lives
+// no longer than that did. p must carry a user.
+func identityFromSeat(ctx context.Context, c Config, p auth.Principal) (string, auth.Principal, error) {
+	next := withIdentity(auth.Principal{
+		Role:   auth.RoleIdentified,
+		UserID: p.UserID,
+		Name:   p.Name,
+	}, principalIdentity(p))
+	return issueFor(ctx, c, next, &p)
+}
+
 // leaveOwnSeat is removeSeat's self-removal (#3494).
 func leaveOwnSeat(c Config, w http.ResponseWriter, r *http.Request, p auth.Principal, admin bool, id, playerID uuid.UUID) error {
 	meta, err := c.Lobby.LeaveSeat(id, playerID)
@@ -390,14 +403,7 @@ func leaveOwnSeat(c Config, w http.ResponseWriter, r *http.Request, p auth.Princ
 	}
 	out := leaveSeatResponse{GameMeta: redactMetaFor(p, admin, id, meta)}
 	if p.UserID != uuid.Nil {
-		// The identity-only session a Discord sign-in gives, from the
-		// seat session it replaces, so it lives no longer than that did.
-		next := withIdentity(auth.Principal{
-			Role:   auth.RoleIdentified,
-			UserID: p.UserID,
-			Name:   p.Name,
-		}, principalIdentity(p))
-		tok, issued, ierr := issueFor(r.Context(), c, next, &p)
+		tok, issued, ierr := identityFromSeat(r.Context(), c, p)
 		if ierr != nil {
 			return ierr
 		}

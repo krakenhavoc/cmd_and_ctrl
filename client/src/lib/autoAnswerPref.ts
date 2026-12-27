@@ -34,10 +34,20 @@ export interface AutoAnswersPrefState {
   // canonical JSON. Stops a refused or slow action being re-sent every
   // frame.
   lastSent: string | null;
+  // The local list last seen reflected on the seat, on this connection.
+  // While it is still the local list, a seat that differs was changed by
+  // another device, and its change stands (#8775, as triggerOrderPref.ts).
+  settled: string | null;
 }
 
 export function newAutoAnswersPrefState(): AutoAnswersPrefState {
-  return { lastSent: null };
+  return { lastSent: null, settled: null };
+}
+
+/** Forgets the last connection, so a new one reconciles again. */
+export function resetAutoAnswersPrefState(state: AutoAnswersPrefState): void {
+  state.lastSent = null;
+  state.settled = null;
 }
 
 /** The wire form of a rule list: `{key, answer}`, sorted by key. */
@@ -72,9 +82,11 @@ export function autoAnswersToSend(
   const wantJSON = canonicalJSON(want);
   if (canonicalJSON(seatRules(me)) === wantJSON) {
     state.lastSent = null;
+    state.settled = wantJSON;
     return null;
   }
-  if (state.lastSent === wantJSON) return null;
+  if (state.lastSent === wantJSON || state.settled === wantJSON) return null;
+  state.settled = null;
   state.lastSent = wantJSON;
   return want;
 }

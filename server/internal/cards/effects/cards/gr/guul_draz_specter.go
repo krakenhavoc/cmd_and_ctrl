@@ -47,7 +47,7 @@ func guulDrazSpecterPump() game.StaticAbility {
 				return false
 			}
 			for _, p := range g.Seats {
-				if p != nil && p.ID != source.Controller && !p.Eliminated && effects.CardsInHand(g, p.ID) == 0 {
+				if p != nil && g.IsOpponent(source.Controller, p.ID) && !p.Eliminated && effects.CardsInHand(g, p.ID) == 0 {
 					return true
 				}
 			}

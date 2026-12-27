@@ -80,7 +80,7 @@ func B38ArtifactPutIntoAnOpponentsGraveyard(ev game.Event, source *game.Card, g 
 		return false
 	}
 	c, ok := g.LookupCardForEffect(ev.CardID)
-	return ok && c.Owner != source.Controller
+	return ok && g.IsOpponent(source.Controller, c.Owner)
 }
 
 // b38ThisDealtCombatDamageToAnOpponent is Hydra Omnivore's condition:

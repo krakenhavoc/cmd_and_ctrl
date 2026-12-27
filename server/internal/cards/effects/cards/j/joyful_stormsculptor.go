@@ -45,6 +45,6 @@ func init() {
 // battleAnOpponentProtects is "each battle they protect", "they" being
 // the controller's opponents: a battle whose protector (CR 310.9) is a
 // player other than `controller`.
-func battleAnOpponentProtects(_ *game.Game, controller uuid.UUID, c game.Card) bool {
-	return c.IsBattle() && c.ProtectorPlayerID != uuid.Nil && c.ProtectorPlayerID != controller
+func battleAnOpponentProtects(g *game.Game, controller uuid.UUID, c game.Card) bool {
+	return c.IsBattle() && c.ProtectorPlayerID != uuid.Nil && g.IsOpponent(controller, c.ProtectorPlayerID)
 }

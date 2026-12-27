@@ -18,7 +18,7 @@ import (
 //	        TargetCreature("any number of target attacking creatures their opponents control", AttackingCreature()).WithCount(0, 0), 0),
 //	)
 //
-// Each pick must be controlled by a player other than the anchor as the
+// Each pick must be controlled by an opponent of the anchor as the
 // ability is put on the stack (CR 601.2c) and is judged again on its own as
 // it resolves (CR 608.2b): a permanent that changed controller to the
 // player is dropped and the rest stay.

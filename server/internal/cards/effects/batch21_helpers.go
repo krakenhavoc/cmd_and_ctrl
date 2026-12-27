@@ -166,12 +166,22 @@ func B21DrainEachOpponentAndGainTheTotal(g *game.Game, item *game.StackItem, n i
 	if n <= 0 {
 		return nil
 	}
-	ctx := NewContext(g, item)
-	controller, source := item.Controller, ctx.Source()
+	return drainAndGainTheTotal(g, item, NewContext(g, item).Opponents(), n)
+}
+
+// DrainEachOtherPlayerAndGainTheTotal is
+// B21DrainEachOpponentAndGainTheTotal for "each other player loses N life"
+// (Urborg Syphon-Mage), a teammate included.
+func DrainEachOtherPlayerAndGainTheTotal(g *game.Game, item *game.StackItem, n int) error {
+	return drainAndGainTheTotal(g, item, NewContext(g, item).OtherPlayers(), n)
+}
+
+func drainAndGainTheTotal(g *game.Game, item *game.StackItem, players []uuid.UUID, n int) error {
+	source := item.SourceCardID
 	// #4253 slice 3: the batch and the gain are data, so a CR 616
 	// ordering prompt over an opponent's loss is a restore point.
-	return g.LoseLifeEachKeyedForEffect(source, ctx.Opponents(), n,
-		game.KeyedTail{Ref: drainGainTheTotal, Player: controller, Source: source})
+	return g.LoseLifeEachKeyedForEffect(source, players, n,
+		game.KeyedTail{Ref: drainGainTheTotal, Player: item.Controller, Source: source})
 }
 
 // DrainEachOpponentGainTheTotal is B21DrainEachOpponentAndGainTheTotal as
