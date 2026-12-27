@@ -1070,6 +1070,11 @@ func (p *Policy) decideAll(ctx context.Context, in aiseat.Input) (aiseat.Decisio
 		// #7978 (counter_wary.go): a key spell waits out likely counter
 		// mana, behind a bait or for a later turn.
 		d, plan = d2, nil
+		if d3, ok := p.counterHoldRock(st, in.Moves, d); ok {
+			// #8681 (counter_wary_rock.go): the turn's idle mana casts a
+			// rock before the hold's pass.
+			d = d3
+		}
 	}
 	d, plan = p.atBestPick(st, in.Moves, d, plan)
 	// #7828 (punisher_pick.go): nor at a draw punisher in the upkeep.
