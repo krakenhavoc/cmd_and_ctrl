@@ -250,6 +250,15 @@ type AttackConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-attackerpick`.
 	BestPickInCombat bool
+	// BestPickKeepsResponse extends BestPickInCombat to a pick released
+	// because an opponent's stack item targets it (stack_hold.go): the card
+	// leaves it for its best held pick, which no such item targets, only
+	// past InCombatPickRatio of its price, since what the response stops
+	// is not priced (response_pick.go, #9038). Off, Path to Exile let go at Body of
+	// Knowledge in answer to the fight that kills the bot's Angelic
+	// Aberration went at another seat's 2/4. On in DefaultConfig; off in
+	// BaselineConfig.
+	BestPickKeepsResponse bool
 	// HoldThroughChip keeps held instant removal through an attack at the
 	// bot that costs it no more than PassThreshold on the life curve
 	// (hold_chip_attack.go, #7608). Off, any attacker at the bot lets the
@@ -1393,6 +1402,8 @@ func attackDefaults(c *AttackConfig) {
 	c.KeepBestPick = true
 	// #6767: an attacker's release is weighed against the best pick.
 	c.BestPickInCombat = true
+	// #9038: and a response's, at the ratio.
+	c.BestPickKeepsResponse = true
 	// #7608: a 1/1's attack at 40 life lets no held removal go.
 	c.HoldThroughChip = true
 	// #9955: and a hit worth less than the card's better held pick is too.
@@ -1778,6 +1789,7 @@ func attackBaseline(c *AttackConfig) {
 	c.PriceAttackPings = false
 	c.KeepBestPick = false
 	c.BestPickInCombat = false
+	c.BestPickKeepsResponse = false
 	c.HoldThroughChip = false
 	c.ChipBarHeldGap = false
 	c.BestPickBlockers = false

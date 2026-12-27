@@ -51,3 +51,19 @@ at nothing by `PriceCombatDoom` above, so this decides a blocker that
 survives the combat (a 0/5 Wall). `heuristic-blockerpick` turns it off. The
 measurement is in
 [the measurement](../bot-measurements/6767-a-blockers-release-weighed-against-the-cards-best-pick.md).
+
+A cast let go because an opponent's stack item targets its pick
+(`stack_hold.go`) is weighed too since #9038. With
+`Config.BestPickKeepsResponse` (on; off in `BaselineConfig`,
+`response_pick.go`) the pick keeps the card unless the best held pick is
+worth `InCombatPickRatio` times its price, since what the response stops is
+not priced. Before, Path to Exile let go at Body of Knowledge in answer to
+the kicked Inscription of Abundance that had it fight the bot's Angelic
+Aberration was moved to another seat's Sanguinary Priest, and the fight
+killed the Aberration (seed 24600102, turn 11;
+`removal-timing-975d1fb8-2272-s3`). `heuristic-without:BestPickKeepsResponse`
+turns it off. A cast let go for the attack its removal opens is not weighed
+this way yet: its window (`removal-timing-975d1fb8-1772-s2`, Swords to
+Plowshares moved from Laurine, the Diversion to Whisperwood Elemental) is
+already held by develop's hold rules, and is a known miss for another
+reason (#10172).
