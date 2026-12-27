@@ -3151,6 +3151,12 @@ type ReplacementOptionView struct {
 	// the only kind it may remember. Absent on an unkeyed prompt and on
 	// every other kind. The chooser's alone, like AutoAnswerKey.
 	Row int `json:"row,omitempty"`
+	// DoubledBy / DoubledByName are, on a "trigger_order" prompt's option,
+	// the public permanent that made this additional trigger (CR 603.2d),
+	// as on its StackItemView. Absent on the original and on every other
+	// kind (#9103).
+	DoubledBy     string `json:"doubled_by,omitempty"`
+	DoubledByName string `json:"doubled_by_name,omitempty"`
 
 	// hidden marks a row that names a card in a hidden zone (#7555);
 	// filterPendingChoices takes its words and card from everyone but the
@@ -13716,6 +13722,10 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 					if t != nil && t.ID == id {
 						opt.Label = t.Label
 						opt.SourceCardID = t.SourceCardID.String()
+						if t.DoubledBy != uuid.Nil {
+							opt.DoubledBy = t.DoubledBy.String()
+							opt.DoubledByName = t.DoubledByName
+						}
 						break
 					}
 				}

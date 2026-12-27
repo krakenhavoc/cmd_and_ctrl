@@ -111,6 +111,7 @@
     triggerRuns,
     type TriggerRun,
   } from "../../triggerOrderGroups";
+  import { doubledRunLabel } from "../../triggerDoubling";
   import {
     rejectionForPrompt,
     type ChoiceRejection,
@@ -4197,6 +4198,9 @@
           {#each triggerRunList as run (`${run.placed ? "p" : "w"}${run.ids[0]}`)}
             {@const name = runName(run)}
             {@const front = isAtFront(run)}
+            {@const doubled = doubledRunLabel(
+              replacementOptions.filter((o) => run.ids.includes(o.id)),
+            )}
             <li class="trigger-run">
               <button
                 type="button"
@@ -4207,7 +4211,7 @@
                   ordered = toggleRun(ordered, run);
                 }}
                 aria-pressed={run.placed}
-                aria-label={`${run.placed ? "deselect" : "select"} ${run.ids.length > 1 ? `all ${run.ids.length} ` : ""}${name}`}
+                aria-label={`${run.placed ? "deselect" : "select"} ${run.ids.length > 1 ? `all ${run.ids.length} ` : ""}${name}${doubled ? `, ${doubled}` : ""}`}
               >
                 <span class="prompt-num run-num">{runPosition(run)}</span>
                 <span class="order-label">
@@ -4217,6 +4221,9 @@
                       >{/if}</strong
                   >
                   {#if run.source}<span class="order-src">{run.source}</span>{/if}
+                  {#if doubled}<span class="order-doubled" class:several={run.ids.length > 1}
+                      >{doubled}</span
+                    >{/if}
                 </span>
               </button>
               <div class="run-moves">
@@ -4253,6 +4260,7 @@
           {#each replacementOptions as opt (opt.id)}
             {@const pos = positionFor(opt.id)}
             {@const src = sourceCardName(opt)}
+            {@const doubled = doubledRunLabel([opt])}
             <li>
               <button
                 type="button"
@@ -4260,12 +4268,13 @@
                 class:on={pos > 0}
                 onclick={() => toggleReplacement(opt.id)}
                 aria-pressed={pos > 0}
-                aria-label={`${pos > 0 ? "deselect" : "select"} ${opt.label || "effect"}`}
+                aria-label={`${pos > 0 ? "deselect" : "select"} ${opt.label || "effect"}${doubled ? `, ${doubled}` : ""}`}
               >
                 <span class="prompt-num">{pos > 0 ? pos : "·"}</span>
                 <span class="order-label">
                   <strong>{opt.label || "Replacement effect"}</strong>
                   {#if src}<span class="order-src">{src}</span>{/if}
+                  {#if doubled}<span class="order-doubled">{doubled}</span>{/if}
                 </span>
               </button>
             </li>
@@ -5096,6 +5105,23 @@
   .order-src {
     color: var(--fg-muted);
     font-size: 11.5px;
+  }
+  /* #9103: which doubler made this trigger, as the stack's flag chip
+     (StackOverlay.svelte) says it. A row of several can name several
+     doublers and wrap, so its note is a plain line, not a pill. */
+  .order-doubled {
+    align-self: flex-start;
+    color: var(--accent-strong);
+    font-size: 11.5px;
+  }
+  .order-doubled:not(.several) {
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    border-radius: 999px;
+    padding: 1px 8px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
   }
   /* #8084: a grouped trigger row — the row's toggle, then its moves,
      in fixed columns so every row's toggle is the same width. */
