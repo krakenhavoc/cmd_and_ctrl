@@ -93,9 +93,9 @@ func TestDungeonMasterSkeletonGoesToTheTargetOpponent(t *testing.T) {
 
 func TestDungeonMasterD20SkipsOnAOneAndDrawsOnTwelveOrMore(t *testing.T) {
 	seen := map[string]bool{}
-	for k := 0; k < 256 && len(seen) < 3; k++ {
+	for k := 0; k < effectstest.D5681Keys && len(seen) < 3; k++ {
 		g := effectstest.NewCatalogGame(t)
-		g.SetRNGKeyForTest(effectstest.RandomModesKey(byte(k)))
+		g.SetRNGKeyForTest(effectstest.D5681SearchKey(k))
 		effectstest.AdvanceToMain(t, g)
 		me := g.Seats[g.Turn.ActiveSeat]
 		dm := dungeonMasterOnBattlefield(t, g, me.ID, 3)
@@ -131,7 +131,7 @@ func TestDungeonMasterD20SkipsOnAOneAndDrawsOnTwelveOrMore(t *testing.T) {
 		}
 	}
 	if len(seen) < 3 {
-		t.Fatalf("only saw %v across 256 keys", seen)
+		t.Fatalf("only saw %v across %d keys", seen, effectstest.D5681Keys)
 	}
 }
 

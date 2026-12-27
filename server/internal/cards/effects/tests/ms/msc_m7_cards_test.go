@@ -400,7 +400,7 @@ func TestMscM7PortalDoesNotFlipBelowFourCreatureCards(t *testing.T) {
 
 func TestMscM7PortalFlipLoseSacrificesAndReturnsOneExiledCardWinKeepsIt(t *testing.T) {
 	sawWin, sawLoss := false, false
-	for burn := 0; burn < 16 && !(sawWin && sawLoss); burn++ {
+	for burn := 0; burn < 64 && !(sawWin && sawLoss); burn++ {
 		g, me, opp, portal, exiled, call := mscM7PortalUpkeep(t, 4, burn)
 		if call == nil {
 			t.Fatalf("burn %d: no coin prompt with four creature cards exiled", burn)

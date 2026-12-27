@@ -667,11 +667,12 @@ func TestGapb62GunnerConscriptMakesJunkOnlyForWhatWasAttachedWhenItDied(t *testi
 // gapb62RollKey finds an RNG key under which `dice` six-sided dice rolled
 // for the source `id` by seat 0 total something `want` accepts, by peeking at
 // the roll on a throwaway table.
-func gapb62RollKey(t *testing.T, id uuid.UUID, dice int, want func(sum int) bool) byte {
+func gapb62RollKey(t *testing.T, id uuid.UUID, dice int, want func(sum int) bool) [32]byte {
 	t.Helper()
-	for n := 0; n < 256; n++ {
+	for n := 0; n < effectstest.D5681Keys; n++ {
+		key := effectstest.D5681SearchKey(n)
 		g := effectstest.NewCatalogGame(t)
-		g.SetRNGKeyForTest(effectstest.RandomModesKey(byte(n)))
+		g.SetRNGKeyForTest(key)
 		var kept []int
 		g.WithWriteLock(func() {
 			kept, _ = g.RollDiceIgnoringLowestForEffect(game.RandomDraw{Player: g.Seats[0].ID, Source: id}, 6, dice, 0)
@@ -681,11 +682,11 @@ func gapb62RollKey(t *testing.T, id uuid.UUID, dice int, want func(sum int) bool
 			sum += k
 		}
 		if len(kept) == dice && want(sum) {
-			return byte(n)
+			return key
 		}
 	}
-	t.Fatal("no key in 0..255 gives the wanted roll")
-	return 0
+	t.Fatalf("no key in 0..%d gives the wanted roll", effectstest.D5681Keys-1)
+	return [32]byte{}
 }
 
 // gapb62House rolls Mr. House's ability under a key that gives the total
@@ -696,7 +697,7 @@ func gapb62House(t *testing.T, want func(sum int) bool, treasureMana int) (*game
 	dice := 1 + treasureMana
 	key := gapb62RollKey(t, id, dice, want)
 	g := effectstest.NewCatalogGame(t)
-	g.SetRNGKeyForTest(effectstest.RandomModesKey(key))
+	g.SetRNGKeyForTest(key)
 	me := g.Seats[0]
 	effectstest.AdvanceToMain(t, g)
 	effectstest.PushBattlefieldCardWithTimestamp(g, game.Card{
