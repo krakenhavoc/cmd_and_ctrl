@@ -184,6 +184,24 @@ func TestCompleteSettingsPatchNamesEverySetting(t *testing.T) {
 	}
 }
 
+// #8796: a saved "off" does not undo a box ticked in the create form,
+// and a saved "on" still applies.
+func TestTheLastSetupNeverUndoesATickedOption(t *testing.T) {
+	s := newTableStack(t)
+	alice, aliceID := s.signIn(t, "discord-99", "Alice")
+	saved := game.DefaultTableSettings()
+	saved.Vanguard = true
+	s.putSetup(t, aliceID, tablesetups.Setup{Settings: settingsJSON(t, completeSettingsPatch(saved))})
+	code, out, _, raw := s.create(t, alice, createGameRequest{Name: "again", Setup: "last", Planechase: true, Casual: true, TwoHeadedGiant: true})
+	if code != http.StatusCreated {
+		t.Fatalf("create: %d %s", code, raw)
+	}
+	g, _ := s.lobby.LookupGame(out.ID)
+	if ts := g.TableSettingsSnapshot(); !ts.Planechase || !ts.Casual || !ts.TwoHeadedGiant || !ts.Vanguard {
+		t.Errorf("settings = %+v, want the three ticked options and the setup's Vanguard", ts)
+	}
+}
+
 func TestCreateWithTheLastSetup(t *testing.T) {
 	s := newTableStack(t)
 	alice, aliceID := s.signIn(t, "discord-99", "Alice")
