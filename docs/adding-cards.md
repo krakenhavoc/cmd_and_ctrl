@@ -9483,7 +9483,8 @@ all lands you control", "untap each permanent you control with a counter
 on it"; Wilderness Reclamation, Xolatoyac, #8741),
 `UntapNonlandPermanentsYouControl` (Paradox Engine), and on a chosen
 target `UntapChosenTarget`, `TapChosenTarget`, `TapOrUntapChosenTarget`
-(Merrow Reejerey) and `TheTargetGetsUntilEOT` ("target creature gets
+(Merrow Reejerey), `ReturnChosenTargetToHand` (Tidespout Tyrant,
+#8833) and `TheTargetGetsUntilEOT` ("target creature gets
 +N/+M and gains <keyword> until end of turn"; Silverquill Apprentice),
 `DamageChosenTargets` ("N damage to any target", a creature or a
 planeswalker included; Skysovereign, #8838),
@@ -9495,6 +9496,8 @@ the turn's casts: "gain 1 life for each spell you've cast this turn",
 value is N or greater",
 `DamageTheCaster` and `TheCasterLosesLife` ("that player", who cast the
 spell; Pyrostatic Pillar, Soot Imp, #8833),
+`SacrificeThisPermanent`, `ReturnThisToHand` and `TapThis` (the row's own
+source: Illusory Demon, Jackalope Herd, Ogre Recluse, #8833),
 `Loot` ("draw N cards, then discard a card"; Gale, Temporal Conduit),
 `MayPutALandFromHandOrDraw` (Hakbal, #8838),
 `ReturnChosenGraveyardCardsToHand` (Spawnbed Protector, #8741) and
