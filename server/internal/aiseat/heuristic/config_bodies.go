@@ -159,6 +159,12 @@ type BodyConfig struct {
 	// equip and the move rule could pick different hosts, and the bot paid
 	// the equip twice in one main phase.
 	FirstEquipAtRest bool
+	// FirstEquipCountsTheMove credits a first equip onto a host the move
+	// rule would take the Equipment off again with no more than what it adds
+	// on the host it moves to, less the second equip (attach_host.go,
+	// #9313). Off, that host keeps its own gain less the second equip. On
+	// in DefaultConfig; off in BaselineConfig.
+	FirstEquipCountsTheMove bool
 	// PriceAttachHosts prices the first equip of an Equipment and the
 	// cast of a buff Aura at one of the bot's creatures by what the
 	// attachment's static grant adds to that creature against the best
@@ -1002,6 +1008,7 @@ func bodyDefaults(c *BodyConfig) {
 	c.PriceReconfigure = true
 	// #7864: a first equip onto a host the move rule leaves it on.
 	c.FirstEquipAtRest = true
+	c.FirstEquipCountsTheMove = true
 	// #7205: an attachment's host by what its grant adds there.
 	c.PriceAttachHosts = true
 	// #7618: a free +1/+1 counter where it does the most.
@@ -1250,6 +1257,7 @@ func bodyBaseline(c *BodyConfig) {
 	c.PriceTemporaryEffects = false
 	c.PriceReconfigure = false
 	c.FirstEquipAtRest = false
+	c.FirstEquipCountsTheMove = false
 	// #7205: the first equip was flat on every host.
 	c.PriceAttachHosts = false
 	// #7618: a gift of counters goes on the first creature listed.
