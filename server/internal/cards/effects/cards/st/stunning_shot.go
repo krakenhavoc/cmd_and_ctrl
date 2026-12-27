@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "0c0bb9b0-e7e0-465e-826b-2e56032aed1b",
 		Name:         "Stunning Shot",
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.Clauses(
 			effects.TargetCreature("up to one target creature you control", effects.YouControl()).WithCount(0, 1),

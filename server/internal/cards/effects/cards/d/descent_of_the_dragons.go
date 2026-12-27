@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "d32c6f64-c4b0-4451-8986-a0abc1fc2bb3",
 		Name:         "Descent of the Dragons",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, Partial: true}},
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, Partial: true}},
 		Targets:      effects.TargetCreature("any number of target creatures").WithCount(0, 0),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			var ids []uuid.UUID

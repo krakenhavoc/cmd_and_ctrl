@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "8ac493f2-9519-44d7-b6ac-8c020ad2cede",
 		Name:         "Consign to Dust",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerRemove},
 		Targets:      effects.TargetPermanent("any number of target artifacts and/or enchantments", effects.Or(effects.Artifact(), effects.Enchantment())).WithCount(0, 0),
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsMorePerTargetBeyondFirst("{2}{G}", "Strive — This spell costs {2}{G} more to cast for each target beyond the first."),

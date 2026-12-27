@@ -34,7 +34,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordSplitSecond},
 		Targets:         effects.TargetCreature("any number of target creatures with equal toughness").WithCount(0, 0).AllShare(effects.WithEqualToughness()),
-		Purpose:         game.Purpose{Answers: game.AnswerRemove},
+		Purpose:         game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerRemove},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			var doomed []uuid.UUID
 			for _, t := range ctx.LegalTargets() {

@@ -25,7 +25,7 @@ func init() {
 		OracleID:     "eff0a1ad-ecc6-416f-a4ae-96b26cd8a905",
 		Name:         "The Elderspell",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerRemove},
 		Targets:      effects.TargetPermanent("any number of target planeswalkers", effects.Planeswalker()).WithCount(0, 0),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			var ids []uuid.UUID
