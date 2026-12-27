@@ -206,6 +206,14 @@ type PermanentConfig struct {
 	// off in BaselineConfig and the arena's
 	// `heuristic-without:PriceCommanderGrants`.
 	PriceCommanderGrants bool
+	// GrantYieldsToCastableCommander gives a Background no in-reach credit
+	// for its commander creature while the bot can cast that commander now
+	// but not beside it, except what the commander's entry fires
+	// (commander_grant.go, #8644: Inspiring Leader went down ahead of a
+	// castable Abdel Adrian, who waited a turn). On in DefaultConfig; off
+	// in BaselineConfig and the arena's
+	// `heuristic-without:GrantYieldsToCastableCommander`.
+	GrantYieldsToCastableCommander bool
 	// VoidSelfTargetSacrifice prices an activation whose cost sacrifices
 	// its source, with that source as its only pick, at minus the
 	// source: the ability cannot resolve (self_target_sacrifice.go,
@@ -510,6 +518,7 @@ func permanentDefaults(c *PermanentConfig) {
 	// #6719: and an opposing engine's yield.
 	c.PriceOpposingYield = true
 	c.PriceCommanderGrants = true
+	c.GrantYieldsToCastableCommander = true
 	// #7182: Seal of Cleansing is not sacrificed at itself.
 	c.VoidSelfTargetSacrifice = true
 	// #7086: a flicker removes only a token.
@@ -624,6 +633,7 @@ func permanentBaseline(c *PermanentConfig) {
 	c.PriceEnterDamage = false
 	c.PriceOpposingYield = false
 	c.PriceCommanderGrants = false
+	c.GrantYieldsToCastableCommander = false
 	c.VoidSelfTargetSacrifice = false
 	c.PriceFlickers = false
 	c.PriceSagaChapters = false
