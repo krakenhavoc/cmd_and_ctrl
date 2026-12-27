@@ -112,8 +112,13 @@ func (e ExchangeControl) Apply(ctx *Context) error {
 
 // ApplyAndReport is Apply that also says whether control was
 // exchanged (CR 701.12a: false when either object is gone) - Gilded
-// Drake's "if you don't or can't make an exchange" (#2182).
+// Drake's "if you don't or can't make an exchange" (#2182). A source that
+// left and came back is a new object, so "this permanent" is gone (CR
+// 400.7).
 func (e ExchangeControl) ApplyAndReport(ctx *Context) (bool, error) {
+	if ctx.IsNewSourceObject(e.A) || ctx.IsNewSourceObject(e.B) {
+		return false, nil
+	}
 	return ctx.Game.ExchangeControlForEffect(ctx.Source(), e.A, e.B,
 		eotLabel(e.Label, "exchange control")), nil
 }
