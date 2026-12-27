@@ -159,7 +159,7 @@ func MergeAutoTapExclusions(dst, src map[uuid.UUID]bool) {
 // autoTapMayUse is the planner's question about one candidate: may it
 // plan `ab` on the permanent or card `id`? Not when the set excludes it
 // outright; when it is sacrifice-named, only an ability that does not
-// sacrifice it (ADR 0135 §4).
+// sacrifice or exile it (ADR 0135 §4).
 func autoTapMayUse(excluded map[uuid.UUID]bool, id uuid.UUID, ab *ManaAbilityShape) bool {
 	full, named := excluded[id]
 	if !named {
@@ -168,7 +168,9 @@ func autoTapMayUse(excluded map[uuid.UUID]bool, id uuid.UUID, ab *ManaAbilitySha
 	if full {
 		return false
 	}
-	return ab == nil || !ab.SacrificeCost
+	// #8934: nor one that exiles it (Abyssal Lotus), which would leave
+	// the sacrifice nothing to pay with just the same.
+	return ab == nil || (!ab.SacrificeCost && !ab.ExileSelf)
 }
 
 // AbilityAutoTapExclusions is the same set for a CR 602 activation's
