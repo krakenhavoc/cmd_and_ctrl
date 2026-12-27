@@ -196,3 +196,29 @@ func TestTeamTriggerLossesIsOnByDefault(t *testing.T) {
 		t.Error("TeamTriggerLosses is on in BaselineConfig")
 	}
 }
+
+// judged104, Two-Headed Giant seed 10400003, turn 3: Oblivion Ring was
+// cast at the bare enchantment's +1.50 with only the teammate's Signet and
+// commander for its enters exile to take. The cast is charged the
+// cheapest of them, so it falls below passing; with an opponent's
+// permanent on the battlefield it is priced as before.
+func TestAnOblivionRingThatMustTakeTheTeammatesPermanentIsNotCast(t *testing.T) {
+	cast := func(on bool, extra ...protocol.CardView) float64 {
+		ring := oRing(cardID(20))
+		seats := teamSeats(30, 30)
+		seats[0].Hand.Cards = []protocol.CardView{ring}
+		veyran := creature(cardID(1), 1, "Veyran, Voice of Duality", 2, 2, func(c *protocol.CardView) {
+			c.TypeLine, c.ManaCost, c.IsCommander = "Legendary Creature — Efreet Wizard", "{1}{U}{R}", true
+		})
+		board := append([]protocol.CardView{veyran, artifact(cardID(2), 1, "Izzet Signet")}, manaLands(3, 0, 100)...)
+		v := newView(seats, withBattlefield(append(board, extra...)...), withTurn(3, 0, "precombat_main"))
+		return valueOf(t, triggerLossPolicy(on), v, 1, passMove(0), castMove(t, 0, ring.InstanceID, "Cast Oblivion Ring"))
+	}
+	if on, off := cast(true), cast(false); on >= 0 || off <= 0 {
+		t.Errorf("cast is %.2f with the switch, %.2f without; want below passing only with it", on, off)
+	}
+	theirs := artifact(cardID(3), 2, "Sol Ring")
+	if on, off := cast(true, theirs), cast(false, theirs); on != off {
+		t.Errorf("with the other team's Sol Ring the cast is %.2f with the switch, %.2f without; want no change", on, off)
+	}
+}
