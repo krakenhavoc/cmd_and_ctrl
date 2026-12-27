@@ -30,7 +30,8 @@ import (
 //   - "Draw that many cards instead" is a replacement on the controller's life
 //     gain (CR 614.1a): the gain is cancelled and each point is one draw.
 //   - The damage trigger reads the damage dealt (Angelheart Vial's
-//     B43YouWereDealtDamage). The sacrifices are the controller's choice among
+//     B43YouWereDealtDamage), once for the total of every source that dealt it
+//     together (Lich's ruling). The sacrifices are the controller's choice among
 //     nontoken permanents; with fewer than that many they can't, and lose.
 //   - The last is a trigger on this card going from the battlefield to a
 //     graveyard (CR 700.4's zone change, an enchantment included).
@@ -81,7 +82,9 @@ func init() {
 		},
 		Triggered: []game.TriggeredAbility{
 			{
-				Watches: []game.EventKind{game.EventDealDamage},
+				Key:        "Lich — sacrifice that many nontoken permanents, or lose the game",
+				AtBatchEnd: effects.ThatMuchDamage(),
+				Watches:    []game.EventKind{game.EventDealDamage},
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					_, ok := effects.B43YouWereDealtDamage(ev, source, g)
 					return ok

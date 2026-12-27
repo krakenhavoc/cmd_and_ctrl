@@ -178,12 +178,14 @@ func TestLivingArtifactCountsDamageToItsControllerAndTurnsCountersIntoLife(t *te
 	aura := effectstest.PushAuraOnLand(t, g, me.ID, "Living Artifact", b895LivingOracle, rock)
 	src := effectstest.B12Creature(g, opp.ID, "Bear", "Creature — Bear", 2, 2)
 	effectstest.EmitNoncombatDamage(g, src, me.ID, 3)
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	if c, _ := effectstest.BattlefieldCard(g, aura); c.Counters["vitality"] != 3 {
 		t.Fatalf("the Aura has %d vitality counters, want 3", c.Counters["vitality"])
 	}
 	// Damage to the artifact's controller is not damage to me.
 	effectstest.EmitNoncombatDamage(g, src, opp.ID, 2)
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	if c, _ := effectstest.BattlefieldCard(g, aura); c.Counters["vitality"] != 3 {
 		t.Errorf("damage to the other player changed the counters: %d", c.Counters["vitality"])

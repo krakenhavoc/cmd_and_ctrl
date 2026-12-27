@@ -674,10 +674,16 @@ func (g *Game) grantedOfferClaimableLocked(card Card, zone ZoneKind, alt *Altern
 		return nil
 	}
 	under := grant.ForClaim(alt)
-	if err := g.validateCastPathLocked(card, zone, nil, under); err != nil {
+	// #9064: under "you may cast it" the mana cost is paid by claiming the
+	// permission's own offer, so that is the claim to ask about.
+	var manaCost *AlternativeCost
+	if under.atPrintedCost() {
+		manaCost = under.AlternativeCostFor(card)
+	}
+	if err := g.validateCastPathLocked(card, zone, manaCost, under); err != nil {
 		return err
 	}
-	if under != nil && (under.NamesPrice() || under.AltCostKey != "") {
+	if under != nil && !under.atPrintedCost() {
 		return ErrCastCostRequired
 	}
 	return nil

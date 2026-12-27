@@ -124,6 +124,10 @@ type Face struct {
 	// The zero value (omitted on the wire and on disk) on every printed
 	// face. A value, not a pointer: a Face is plain data (ScopedEffect).
 	Borrow FaceBorrow `json:",omitzero"`
+
+	// PTCDADropped is Card.PTCDADropped for this face: a copy exception
+	// set this face's size. False on every printed face.
+	PTCDADropped bool `json:",omitempty"`
 }
 
 // facesCarryKeywords reports whether the importer recorded per-face
@@ -244,6 +248,7 @@ func (c *Card) SetFace(i int) {
 	c.Power = f.Power
 	c.Toughness = f.Toughness
 	c.VariableToughness = f.VariableToughness
+	c.PTCDADropped = f.PTCDADropped
 	c.StartingLoyalty = f.StartingLoyalty
 	c.StartingDefense = f.StartingDefense
 	// #3860: the face that is up is the face whose text is read for

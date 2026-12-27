@@ -153,7 +153,7 @@ func populateAllAlike(g *game.Game, ids []uuid.UUID) bool {
 func sameCopiableValues(a, b game.Card) bool {
 	if a.Name != b.Name || a.OracleID != b.OracleID || a.ScryfallID != b.ScryfallID ||
 		a.TypeLine != b.TypeLine || a.Power != b.Power || a.Toughness != b.Toughness ||
-		a.VariableToughness != b.VariableToughness || a.ManaCost != b.ManaCost {
+		a.VariableToughness != b.VariableToughness || a.PTCDADropped != b.PTCDADropped || a.ManaCost != b.ManaCost {
 		return false
 	}
 	return sameStrings(a.Colors, b.Colors) && sameStrings(a.Keywords, b.Keywords)

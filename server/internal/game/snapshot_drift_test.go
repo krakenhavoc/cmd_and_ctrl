@@ -672,6 +672,7 @@ var cardFields = plan(
 	// #2322 / CR 707.9d: a colour-setting copy exception dropped the
 	// copied devoid. Carried: nothing else on the card says so.
 	"ColorCDADropped", carried, "",
+	"PTCDADropped", carried, "",
 	"LostKeywords", carried, "",
 	// S8-23 / CR 707.9b: own ability rows a copy exception left out.
 	"CopyLostAbilities", carried, "",

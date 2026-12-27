@@ -78,9 +78,7 @@ func saheeliRadiantCreatorCopy(g *game.Game, item *game.StackItem) error {
 		N:          1,
 		Except: func(tok *game.Card) {
 			tok.TypeLine = effects.CmdrB23WithCardTypesInAddition(tok.TypeLine, "Artifact", "Creature")
-			tok.Power, tok.Toughness = 5, 5
-			tok.VariableToughness = false
-			tok.PrintedPTKnown = true
+			tok.SetCopyExceptionPT(5, 5)
 			effects.TokenCopyGainsHaste(tok)
 		},
 	}).Apply(ctx); err != nil {

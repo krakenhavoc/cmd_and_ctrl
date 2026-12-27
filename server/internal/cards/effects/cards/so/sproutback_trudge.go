@@ -61,7 +61,6 @@ func sproutbackTrudgeOffer(g *game.Game, item *game.StackItem) error {
 		Player:      item.Controller,
 		Zone:        game.ZoneGraveyard,
 		Duration:    g.UntilEndOfTurnDuration(),
-		Cost:        c.ManaCost,
 		AltCostKey:  game.AltCostKeyGrantedCost,
 		Timing:      game.TimingFlash,
 		CastOnly:    true,

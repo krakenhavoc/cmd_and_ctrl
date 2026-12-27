@@ -28,12 +28,14 @@ import (
 // single hideaway card is — a land now with the turn's land drop, a spell as
 // a {0} grant (ADR 0091). The other stays hidden for a later hit.
 //
-// No simplification.
+// Simplification: a hidden spell may wait until later in the turn
+// (effects.HiddenPlayCaveat).
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "65c32889-3d70-449f-af76-05385c78c5a9",
 		Name:            "Evercoat Ursine",
-		Completeness:    effects.CompletenessFull,
+		Completeness:    effects.CompletenessCaveats,
+		Caveats:         []string{effects.HiddenPlayCaveat},
 		PrintedKeywords: []string{"trample"},
 		Triggered: []game.TriggeredAbility{
 			effects.Hideaway("Evercoat Ursine", 3),

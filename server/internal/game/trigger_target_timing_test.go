@@ -165,6 +165,72 @@ func TestTriggerTargetsAreRecomputedAfterTheResolvingSpellLeaves(t *testing.T) {
 	}
 }
 
+// A graveyard clause with nothing legal as the event happens is not over
+// until the resolution is: the spell itself is on its way there (CR 608.2n).
+// While the resolution waits on a prompt of its own, the pick with nothing on
+// offer is not asked, and the prompt that is open can be answered.
+func TestTriggerWaitsForACardStillOnItsWayToTheGraveyard(t *testing.T) {
+	g, me, wizard := tt809Game(t)
+	spec := tt809StackSpellSpec()
+	spec.Label, spec.Zones = "target instant or sorcery card in a graveyard", []ZoneKind{ZoneGraveyard}
+	withCatalogTriggers(t, func(id string) []TriggeredAbility {
+		if id != tt809WizardOracle {
+			return nil
+		}
+		return []TriggeredAbility{{
+			Watches: []EventKind{EventETB},
+			AppliesTo: func(ev Event, source *Card, _ Characteristic, _ *Game) bool {
+				return ev.CardID == source.InstanceID
+			},
+			Targets: spec,
+			Build: func(_ Event, source *Card, _ Characteristic, _ *Game) *StackItem {
+				return newTriggeredItemForTest(source, "return it", func(_ *Game, _ *StackItem) error { return nil })
+			},
+		}}
+	})
+	withEffectHooks(t,
+		func(g *Game, item *StackItem, oracleID string) error {
+			if oracleID != tt809ReanimateOracle {
+				return nil
+			}
+			if err := g.ReturnFromGraveyardForEffect(wizard, ZoneBattlefield); err != nil {
+				return err
+			}
+			g.ScryForEffect(me.ID, item.SourceCardID, 1)
+			return nil
+		},
+		nil,
+		func(oracleID string) bool { return oracleID == tt809ReanimateOracle },
+	)
+	spell := tt809Cast(t, g, me, "Reanimate", "Instant", tt809ReanimateOracle)
+	tt809ResolveTop(t, g)
+
+	pick := findPickTarget(g, me.ID)
+	if pick == nil || len(pick.PickTargetCards) != 0 {
+		t.Fatalf("want the trigger held with nothing on offer during the scry, got %+v", pick)
+	}
+	if g.ChoiceWaitsFor(pick) != me.ID {
+		t.Error("a pick with nothing on offer must wait for the open prompt")
+	}
+	for _, c := range append([]*PendingChoice(nil), g.PendingChoices...) {
+		if c.Kind == PendingChoiceScry {
+			if err := g.ResolveScry(c.ID, me.ID, nil, c.ScryCards); err != nil {
+				t.Fatalf("ResolveScry: %v", err)
+			}
+		}
+	}
+	pick = findPickTarget(g, me.ID)
+	if pick == nil || len(pick.PickTargetCards) != 1 || pick.PickTargetCards[0] != spell {
+		t.Fatalf("want the pick to offer the spell that resolved, got %+v", pick)
+	}
+	if g.ChoiceWaitsFor(pick) != uuid.Nil {
+		t.Error("the pick is asked now")
+	}
+	if err := g.ResolvePickTarget(pick.ID, me.ID, TargetRef{Kind: TargetCard, ID: spell}); err != nil {
+		t.Fatalf("ResolvePickTarget: %v", err)
+	}
+}
+
 func hasTargetID(ids []uuid.UUID, id uuid.UUID) bool {
 	for _, x := range ids {
 		if x == id {

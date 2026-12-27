@@ -154,16 +154,20 @@ hidden with nothing able to play it, which is the printed outcome.
 
 | Card | Shape | Completeness |
 |---|---|---|
-| Rabble Rousing | Hideaway 5; one Citizen per attacker (OncePerBatch), then ten creatures opens the card | full |
-| Mosswort Bridge (#294) | Hideaway 4 land; total power 10 | full |
-| Windbrisk Heights (#298) | Hideaway 4 land; attacked with three creatures this turn | full |
-| Spinerock Knoll (#299) | Hideaway 4 land; one opponent dealt 7 damage this turn | full |
+| Rabble Rousing | Hideaway 5; one Citizen per attacker (OncePerBatch), then ten creatures opens the card | caveat (amended below) |
+| Mosswort Bridge (#294) | Hideaway 4 land; total power 10 | caveat (amended below) |
+| Windbrisk Heights (#298) | Hideaway 4 land; attacked with three creatures this turn | caveat (amended below) |
+| Spinerock Knoll (#299) | Hideaway 4 land; one opponent dealt 7 damage this turn | caveat (amended below) |
 
 The three lands are the ones on the card-coverage roadmap, written as one table
 (`hideaway_lands.go`). Each condition is part of the effect ("you may play … if …"), so it is asked
 when the ability **resolves**. Rabble Rousing's check reads the board after its Citizens land, because
 it runs in the token creation's continuation. The grant-not-inline deviation is ADR-level and shared
 by every card, so none of the four carries a per-card caveat.
+
+**Amended 2026-12-27 (#9066).** The deviation is a player's business too: every card whose hidden
+spell is this grant is now `CompletenessCaveats` with the shared `HiddenPlayCaveat`, the four above
+included. Nothing in the engine changed.
 
 ## Out of scope
 

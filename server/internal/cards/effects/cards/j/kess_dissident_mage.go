@@ -32,6 +32,7 @@ func init() {
 			CastOnly:                true,
 			Filter:                  game.PermissionFilter{InstantOrSorceryOnly: true},
 			AltCostKey:              "kess_dissident_mage",
+			KeyIsOnlyAClaim:         true,
 			PerType:                 []string{game.PermissionTypePermanent},
 			Timing:                  game.TimingYourTurnOnly,
 			ExileInsteadOfGraveyard: true,

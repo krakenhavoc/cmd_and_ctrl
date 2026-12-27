@@ -474,7 +474,7 @@ func staticAbilitiesOf(c *Card) []StaticAbility {
 	if key == "" {
 		return nil
 	}
-	return activeOnly(c, CatalogStaticAbilities(key), func(a StaticAbility) Designation {
+	return activeOnly(c, c.withoutPTCDA(CatalogStaticAbilities(key)), func(a StaticAbility) Designation {
 		return a.ActiveWhen
 	})
 }

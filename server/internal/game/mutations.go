@@ -1152,6 +1152,15 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	if grant != nil {
 		grantSource = grant.Source
 	}
+	// #9064: "if that spell would be put into a graveyard, exile it
+	// instead" is about the spell cast this way, whichever cost was paid
+	// (Mission Briefing over an overload card).
+	exileInstead := alt != nil && alt.ExileInsteadOfGraveyard
+	bottomInstead := alt != nil && alt.BottomInsteadOfGraveyard
+	if grant != nil && g.castUsesGrantLocked(card, src.Kind, alt) {
+		exileInstead = exileInstead || grant.exilesInsteadOfGraveyard(card)
+		bottomInstead = (bottomInstead || grant.BottomInsteadOfGraveyard) && !exileInstead
+	}
 	grantCard := card
 	// CR 708.4, ADR 0082 decision 2: the whole of "casting a card
 	// face down" is this line, and where it sits is the decision.
@@ -2647,10 +2656,10 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 		// #3863: "if that spell would be put into your graveyard,
 		// exile it instead" — the narrower clause, carried for the same
 		// reason.
-		ExileInsteadOfGraveyard: alt != nil && alt.ExileInsteadOfGraveyard && !card.PrepareCopy && !card.CardCopy,
+		ExileInsteadOfGraveyard: exileInstead && !card.PrepareCopy && !card.CardCopy,
 		// The same clause with the owner's library bottom as the
 		// destination (Quintorius, Loremaster).
-		BottomInsteadOfGraveyard: alt != nil && alt.BottomInsteadOfGraveyard && !card.PrepareCopy && !card.CardCopy,
+		BottomInsteadOfGraveyard: bottomInstead && !card.PrepareCopy && !card.CardCopy,
 		CastFromZone:             src.Kind,
 		// #761: the mana that actually paid, or the fact that the
 		// engine waived the charge. Stamped here for the reason

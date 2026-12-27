@@ -37,12 +37,15 @@ import (
 // from the damage's continuation, only on a creature that was dealt more
 // than 0 damage (ADR 0108 §1 decision 3).
 //
-// No simplifications.
+// Simplification (#9066): cascade and discover exile their cards one at a
+// time, which is one trigger for each card. The engine exiles them as one
+// batch, so The War Doctor gets one counter.
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "d97553bf-6763-4a7b-8d82-1b438a22aa62",
 		Name:         "The War Doctor",
-		Completeness: effects.CompletenessFull,
+		Completeness: effects.CompletenessCaveats,
+		Caveats:      []string{"When several cards are exiled one after another, such as until a nonland card turns up, The War Doctor gets one time counter instead of one for each card."},
 		Triggered: []game.TriggeredAbility{
 			effects.OncePerBatch(effects.On(game.EventPhaseOut, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return ev.CardID != source.InstanceID

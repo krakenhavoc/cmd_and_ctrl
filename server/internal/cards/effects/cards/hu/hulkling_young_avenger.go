@@ -59,9 +59,7 @@ func hulklingCopy(g *game.Game, item *game.StackItem) error {
 		Of:      targets[0].ID,
 		Except: func(v *game.PrintedValues) {
 			v.SetName("Hulkling, Young Avenger")
-			v.Power, v.Toughness = 4, 4
-			v.VariableToughness = false
-			v.PrintedPTKnown = true
+			v.SetPowerToughness(4, 4)
 			v.AddKeyword("flying")
 			v.GrantAbility(hulklingGrant)
 		},
