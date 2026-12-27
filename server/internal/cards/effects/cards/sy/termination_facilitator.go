@@ -13,10 +13,10 @@ import (
 //	 Whenever a creature or planeswalker an opponent controls with a bounty
 //	 counter on it is dealt damage, destroy it."
 //
-// Bounty Board's counter at sorcery speed. The destroy trigger fires per
-// damage event that dealt damage (after prevention) to a permanent an
-// opponent of the Facilitator's controller controls that has a counter;
-// it destroys the permanent only if that same object is still on the
+// Bounty Board's counter at sorcery speed. The destroy trigger fires once
+// each time damage is dealt (after prevention), by one source or several at
+// once, to a permanent an opponent of the Facilitator's controller controls
+// that has a counter; it destroys the permanent only if that same object is still on the
 // battlefield (CR 400.7).
 //
 // No simplification.
@@ -41,7 +41,7 @@ func init() {
 			},
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WithAtBatchEnd(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if ev.Kind != game.EventDealDamage || ev.Amount <= 0 {
 					return false
 				}
@@ -51,7 +51,7 @@ func init() {
 				}
 				return c.IsCreature() || c.IsPlaneswalker()
 			}, "Termination Facilitator — destroy it",
-				effects.S82OldB091DestroyTheDamagedPermanent),
+				effects.S82OldB091DestroyTheDamagedPermanent), effects.ThatMuchDamage()),
 		},
 	})
 }

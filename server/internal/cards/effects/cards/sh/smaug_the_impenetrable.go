@@ -17,8 +17,9 @@ import (
 // (Screaming Nemesis's condition, b35SelfWasDealtDamage, narrowed to damage
 // that is not combat damage, CR 510). The amount is the event's: the damage
 // actually dealt, so damage prevented does not count, and it is read from the
-// triggering event as the ability resolves. Being indestructible, Smaug stays
-// to collect however much lands on him.
+// triggering event as the ability resolves. Damage several sources deal at once
+// is one trigger for the total (ThatMuchDamage, ADR 0108). Being
+// indestructible, Smaug stays to collect however much lands on him.
 //
 // No simplification.
 func init() {
@@ -28,7 +29,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying", "indestructible", "haste"},
 		Triggered: []game.TriggeredAbility{
-			effects.PaysWhenDamaged(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			effects.PaysWhenDamaged(effects.WithAtBatchEnd(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return !ev.Combat && effects.B35SelfWasDealtDamage(ev, source)
 			}, "Smaug the Impenetrable — create that many Treasure tokens",
 				func(g *game.Game, item *game.StackItem) error {
@@ -36,7 +37,7 @@ func init() {
 						return nil
 					}
 					return effects.CreateToken{Controller: item.Controller, Template: effects.TreasureToken(), N: item.Trigger.Event.Amount}.Apply(effects.NewContext(g, item))
-				})),
+				}), effects.ThatMuchDamage())),
 		},
 	})
 }

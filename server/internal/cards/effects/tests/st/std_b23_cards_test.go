@@ -575,6 +575,7 @@ func TestStdB23SporogenicInfectionTargetPlayerSacrificesAnotherCreatureThenDamag
 	}
 	// Damage to the enchanted creature destroys it, however small.
 	g.WithWriteLock(func() { _ = g.DealDamageToCreatureForEffect(uuid.Nil, host, 1) })
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	if g.Battlefield.Contains(host) {
 		t.Error("the enchanted creature survived being dealt damage")
