@@ -81,6 +81,74 @@ describe("fanfareFor", () => {
   });
 });
 
+// #8974: the card after a match's last game.
+describe("fanfareFor a finished match", () => {
+  const over = (match: Partial<NonNullable<GameView["match"]>>, outcome = WIN): GameView => ({
+    ...ended(outcome),
+    match: { best_of: 3, game: 3, wins: [1, 2], over: true, winner_seat: 1, ...match },
+  });
+
+  it("names the match and its score, winner's games first, to each viewer", () => {
+    const own = fanfareFor(over({}), "b")!;
+    expect(own).toMatchObject({
+      tone: "own-win",
+      kicker: "Match won",
+      headline: "Bob",
+      detail: "You won the match 2–1.",
+      celebrate: true,
+      summary: "Bob wins the match 2–1.",
+    });
+    for (const [viewer, tone] of [
+      ["a", "loss"],
+      [null, "watch"],
+    ] as const) {
+      expect(fanfareFor(over({}), viewer)).toMatchObject({
+        tone,
+        kicker: "Match winner",
+        headline: "Bob",
+        detail: "Won the match 2–1.",
+      });
+    }
+  });
+
+  it("says who conceded it", () => {
+    const f = fanfareFor(over({ wins: [0, 1], game: 2, conceded_seat: 0 }), "b")!;
+    expect(f.detail).toBe("You won the match. Alice conceded it at 1–0.");
+  });
+
+  it("calls a drawn match a draw, whoever won its last game", () => {
+    const f = fanfareFor(over({ wins: [1, 1], winner_seat: undefined }), "b")!;
+    expect(f).toMatchObject({
+      tone: "draw",
+      kicker: "Match over",
+      headline: "A draw",
+      detail: "The match is a draw, 1–1.",
+      celebrate: false,
+    });
+  });
+
+  it("shows the score on the card", () => {
+    const { q } = mount(fanfareFor(over({}), "a")!, false);
+    expect(q(".kicker")!.textContent?.trim()).toBe("Match winner");
+    expect(q("#fanfare-detail")!.textContent).toBe("Won the match 2–1.");
+  });
+
+  it("leaves a single game's card as it was", () => {
+    const single = over({ best_of: 1, game: 1, wins: [0, 1] });
+    for (const viewer of ["a", "b", null]) {
+      expect(fanfareFor(single, viewer)).toEqual(fanfareFor(ended(WIN), viewer));
+    }
+    expect(fanfareFor(single, "b")).toMatchObject({
+      kicker: "Victory",
+      detail: "You are the last one standing.",
+    });
+    expect(fanfareFor(single, "a")).toMatchObject({
+      kicker: "Winner",
+      detail: "Better luck next game.",
+    });
+  });
+});
+
 describe("GameEndFanfare", () => {
   it("win: names the winner in their seat colour with confetti", () => {
     const { q } = mount(fanfareFor(ended(WIN), "b")!, true);

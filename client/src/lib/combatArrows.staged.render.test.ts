@@ -55,13 +55,17 @@ const creature = (id: string, extra: Partial<CardView> = {}): CardView =>
     ...extra,
   }) as unknown as CardView;
 
-function mountArrows(cards: CardView[], staged: { attacker: string; target: string }[]) {
+function mountArrows(
+  cards: CardView[],
+  staged: { attacker: string; target: string }[],
+  over: Partial<GameView> = {},
+) {
   const board = document.createElement("div");
   board.innerHTML =
     cards.map((c) => `<div data-instance-id="${c.instance_id}"></div>`).join("") +
     '<div data-seat-id="bob"></div><div data-instance-id="walker"></div>';
   document.body.appendChild(board);
-  const v = dockTestView({});
+  const v = dockTestView(over);
   v.seats = [...v.seats, { ...v.seats[1], id: "bob", name: "Bob", seat: 2 }];
   v.battlefield = {
     kind: "battlefield",
@@ -141,6 +145,44 @@ describe("staged attackers' lines (#4327)", () => {
     const { container } = mountArrows([creature("w1", { attacking_target: "walker" })], []);
     await settle();
     expect(container.querySelectorAll("path.attack")).toHaveLength(1);
+  });
+
+  // #8974: the view keeps its last combat once the game is finished.
+  it("draws no attack, block or staged line once the game is over or between games", async () => {
+    const between = {
+      match: {
+        best_of: 3,
+        game: 1,
+        wins: [1, 0],
+        sideboarding: {
+          deadline: "2026-11-11T00:03:00Z",
+          seconds_left: 125,
+          ready: [],
+          chooser_seat: 1,
+          deck_min: 60,
+          sideboard_max: 15,
+        },
+      },
+    } satisfies Partial<GameView>;
+    const cards = [
+      creature("w1", { attacking_target: "bob" }),
+      creature("b1", { controller: "bob", blocking_target: "w1" }),
+      creature("w2"),
+    ];
+    const staged = [{ attacker: "w2", target: "bob" }];
+    const live = mountArrows(cards, staged);
+    await settle();
+    expect(live.container.querySelectorAll(".line")).toHaveLength(3);
+    cleanup();
+    document.body.innerHTML = "";
+    for (const over of [{ state: "ended" as const }, between]) {
+      const { container } = mountArrows(cards, staged, over);
+      await settle();
+      expect(container.querySelectorAll("path")).toHaveLength(0);
+      expect(container.querySelectorAll(".node")).toHaveLength(0);
+      cleanup();
+      document.body.innerHTML = "";
+    }
   });
 
   it("draws nothing for a staged creature that has left the battlefield", async () => {

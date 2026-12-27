@@ -14,12 +14,14 @@ const isBackground = (c: CardView): boolean => /\bBackground\b/.test(c.type_line
  * stolen one is still its owner's face. A seat with two keeps the same one
  * wherever they are: a creature before its Background, then by instance
  * id, never by zone order, which changes as they are cast and come back.
+ * An Oathbreaker deck's signature spell is flagged a commander too, and is
+ * nobody's face (#8972).
  */
 export function commanderPortraitID(seat: PortraitSeat, view: PortraitView): string | null {
   const zones = [seat.command, view.battlefield, view.stack, view.exile, seat.graveyard];
   const own = zones
     .flatMap((z) => z?.cards ?? [])
-    .filter((c) => c.is_commander && c.owner === seat.id && c.scryfall_id);
+    .filter((c) => c.is_commander && !c.is_signature_spell && c.owner === seat.id && c.scryfall_id);
   own.sort(
     (a, b) =>
       Number(isBackground(a)) - Number(isBackground(b)) ||

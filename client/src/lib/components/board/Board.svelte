@@ -47,6 +47,7 @@
     seatPlacements,
     type SeatPosition,
   } from "../../cardTypes";
+  import { gameFinished } from "../../match";
   import { consideringDelayMs, isResponseWindowFor, responseWindowKey } from "../../considering";
   import { activeSeatID as activeSeatOf, prioritySeatID as prioritySeatOf } from "../../turnSeats";
   import { tableWaitShort } from "../../tableWait";
@@ -718,7 +719,9 @@
   const viewerLife = $derived(view.seats.find((s) => s.id === viewerID)?.life ?? 0);
 
   const activeSeatID = $derived(activeSeatOf(view));
-  const prioritySeatID = $derived(prioritySeatOf(view));
+  // #8974: nobody has priority once the game is finished, though the view
+  // keeps its last holder; a bot would read "thinking…" for good.
+  const prioritySeatID = $derived(gameFinished(view) ? null : prioritySeatOf(view));
   const monarchID = $derived(view.monarch ?? null);
   const initiativeID = $derived(view.initiative ?? null);
 
@@ -5106,7 +5109,7 @@
     <div class="planar-anchor">
       <PlanarZone
         {view}
-        hasPriority={viewerID === prioritySeatID}
+        hasPriority={viewerID !== null && viewerID === prioritySeatID}
         onActivateAbility={isSpectator ? undefined : handleActivateAbility}
         onActivateManaAbility={isSpectator
           ? undefined
@@ -5166,7 +5169,7 @@
         stackItems={view.stack_items ?? []}
         pendingTriggers={view.pending_triggers ?? []}
         seats={view.seats}
-        viewerHasPriority={prioritySeatID === viewerID}
+        viewerHasPriority={viewerID !== null && prioritySeatID === viewerID}
         priorityHolderName={view.seats.find((s) => s.id === prioritySeatID)?.name ?? null}
         priorityHolderConsidering={consideringSeatID !== null &&
           consideringSeatID === prioritySeatID}
