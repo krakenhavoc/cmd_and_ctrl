@@ -65,9 +65,7 @@ func CmdrB1CreatureAttacksYouOrYourPlaneswalker(ev game.Event, source *game.Card
 // cmdrB1IsYourFirstThreeTurns reports that it is `player`'s own turn
 // and one of the first three they have begun.
 func CmdrB1IsYourFirstThreeTurns(g *game.Game, player uuid.UUID) bool {
-	mine := g.Turn.ActiveSeat >= 0 && g.Turn.ActiveSeat < len(g.Seats) &&
-		g.Seats[g.Turn.ActiveSeat].ID == player
-	return mine && g.TurnsBegunFor(player) <= 3
+	return IsWithinYourFirstTurns(g, player, 3)
 }
 
 // cmdrB1GraspExiledOne is one exile settled, then the next pick, for

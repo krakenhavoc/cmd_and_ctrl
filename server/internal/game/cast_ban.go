@@ -173,7 +173,7 @@ func (g *Game) NextTurnNumberForEffect(player uuid.UUID) int {
 // tested by the caller, not here, exactly as CastTimingRule.CoversCast
 // leaves its own duration to castTimingVerdictLocked.
 func (r CastBanRule) forbids(g *Game, playerID uuid.UUID, card Card, zone ZoneKind) bool {
-	if r.OnTurnBegun != 0 && (g.activePlayerIDLocked() != playerID || g.turnsBegunForLocked(playerID) != r.OnTurnBegun) {
+	if r.OnTurnBegun != 0 && (!g.IsActiveTeamPlayerLocked(playerID) || g.turnsBegunForLocked(playerID) != r.OnTurnBegun) {
 		return false
 	}
 	switch r.Kind {

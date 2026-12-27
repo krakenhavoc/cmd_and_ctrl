@@ -41,7 +41,7 @@ func init() {
 				Label:          "Cast an instant or sorcery spell from your graveyard, paying 1 life in addition (Festival of Embers)",
 			},
 			Condition: func(g *game.Game, you uuid.UUID, _ uuid.UUID) bool {
-				return g.Turn.ActiveSeat >= 0 && g.Turn.ActiveSeat < len(g.Seats) && g.Seats[g.Turn.ActiveSeat].ID == you
+				return effects.IsYourTurn(g, you)
 			},
 		}},
 		Replacements: []game.ReplacementEffect{

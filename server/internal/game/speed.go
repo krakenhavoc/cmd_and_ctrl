@@ -224,16 +224,21 @@ func (speedTriggers) OnEvent(g *Game, ev Event) {
 //
 // Caller must hold g.mu in write mode.
 func (g *Game) speedTriggerLocked(loser uuid.UUID) {
-	if loser == uuid.Nil {
+	if loser == uuid.Nil || g.playerByIDLocked(loser) == nil {
 		return
 	}
-	active := g.activePlayerIDLocked()
-	if active == uuid.Nil || active == loser {
-		return
+	// CR 805.4a: under shared team turns it is each active player's turn,
+	// and each has a speed of their own.
+	for _, active := range g.activeTeamPlayersLocked() {
+		if g.IsOpponent(active, loser) {
+			g.speedTriggerForLocked(active)
+		}
 	}
-	if g.playerByIDLocked(loser) == nil {
-		return
-	}
+}
+
+// speedTriggerForLocked is speedTriggerLocked for one active player whose
+// opponent lost life. Caller must hold g.mu in write mode.
+func (g *Game) speedTriggerForLocked(active uuid.UUID) {
 	p := g.playerByIDLocked(active)
 	if p == nil || p.Eliminated || p.Speed <= 0 || p.Speed >= MaxSpeed {
 		return

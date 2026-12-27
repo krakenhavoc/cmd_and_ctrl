@@ -130,7 +130,7 @@ func printedSneakClaim(card Card, claim string) bool {
 // blockers step: the half of CR 702.190a's window that is not "any time
 // you could cast an instant". Caller must hold g.mu.
 func (g *Game) sneakWindowOpenLocked(playerID uuid.UUID) bool {
-	return g.State == StateActive && g.Turn.Step == StepDeclareBlockers && g.activeSeatIDLocked() == playerID
+	return g.State == StateActive && g.Turn.Step == StepDeclareBlockers && g.IsActiveTeamPlayerLocked(playerID)
 }
 
 // opensOwnCastWindow reports whether claiming this offer opens

@@ -521,7 +521,7 @@ func (g *Game) SpecialActionTimingOKLocked(playerID uuid.UUID, card Card, kind S
 		//
 		// Cosmos Charger: "can be done on any player's turn" opens the other
 		// players' turns to its controller.
-		return g.activeSeatIDLocked() == playerID || g.foretellOnAnyTurnLocked(playerID)
+		return g.IsActiveTeamPlayerLocked(playerID) || g.foretellOnAnyTurnLocked(playerID)
 
 	case SpecialActionSuspend:
 		// CR 702.62c: "any time you could begin to cast this card".

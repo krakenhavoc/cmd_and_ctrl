@@ -66,10 +66,7 @@ func gapB05YumeHelper(ev game.Event, source *game.Card, g *game.Game) uuid.UUID 
 	if ev.Kind != game.EventCast || ev.Actor != source.Controller {
 		return uuid.Nil
 	}
-	if g.Turn.ActiveSeat < 0 || g.Turn.ActiveSeat >= len(g.Seats) {
-		return uuid.Nil
-	}
-	if active := g.Seats[g.Turn.ActiveSeat]; active == nil || active.ID != source.Controller {
+	if !effects.IsYourTurn(g, source.Controller) {
 		return uuid.Nil
 	}
 	if g.CastTallyFor(source.Controller).Total != 1 {

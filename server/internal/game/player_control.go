@@ -285,7 +285,7 @@ func (g *Game) LandPlayWindowOpenLocked(p, card uuid.UUID) bool {
 	if g.SorcerySpeedOpenLocked(p) {
 		return true
 	}
-	return g.ControlledPlayCardLocked(p, card) && g.activeSeatIDLocked() == p
+	return g.ControlledPlayCardLocked(p, card) && g.IsActiveTeamPlayerLocked(p)
 }
 
 // choiceIndexLocked is the queue index of the prompt with that ID, or

@@ -54,7 +54,7 @@ func lokiGodOfLiesEffect(g *game.Game, item *game.StackItem) error {
 	}).Apply(ctx); err != nil {
 		return err
 	}
-	if g.Seats[g.Turn.ActiveSeat].ID != item.Controller {
+	if !effects.IsYourTurn(g, item.Controller) {
 		return nil
 	}
 	if err := (effects.UntapTarget{Target: target}).Apply(ctx); err != nil {

@@ -34,7 +34,5 @@ func printedYellowHatEquipmentToken() TokenTemplate {
 // begun this game (extra turns count, as for Serra Avenger): "you can't cast this during your first
 // seven turns of the game".
 func IsWithinYourFirstTurns(g *game.Game, player uuid.UUID, n int) bool {
-	mine := g.Turn.ActiveSeat >= 0 && g.Turn.ActiveSeat < len(g.Seats) &&
-		g.Seats[g.Turn.ActiveSeat].ID == player
-	return mine && g.TurnsBegunFor(player) <= n
+	return IsYourTurn(g, player) && g.TurnsBegunFor(player) <= n
 }
