@@ -1120,6 +1120,11 @@ func (p *Policy) decideAll(ctx context.Context, in aiseat.Input) (aiseat.Decisio
 		// does nothing yet.
 		d, plan = d2, nil
 	}
+	if d2, ok := p.equipBeforeEquipmentCast(st, in.Moves, d); ok {
+		// #8189 (equip_before_equipment_cast.go): the Equipment in play
+		// is equipped before another Equipment is cast.
+		d, plan = d2, nil
+	}
 	if d2, ok := p.creatureBeforeEquip(st, in.Moves, d); ok {
 		// #7635 (creature_before_equip.go): a creature before the first
 		// equip of a plain pump.
