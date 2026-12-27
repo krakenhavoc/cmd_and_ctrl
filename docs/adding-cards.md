@@ -9492,6 +9492,11 @@ source while it is still the object that triggered; Thermo-Alchemist,
 `UntapLandsYouControl` and `UntapCounteredPermanentsYouControl` ("untap
 all lands you control", "untap each permanent you control with a counter
 on it"; Wilderness Reclamation, Xolatoyac, #8741),
+`CounterOnChosenTarget` and `CountersOnEachChosenTarget` ("put a +1/+1
+counter on [each of up to two] target creature[s]"; the bodies
+`PlusOneCounterOnTheTarget`, `PlusOneCounterOnChosenTarget`,
+`PlusOneCounterOnChosenTargets` and `B36CounterOnChosenAnimal` are `Do`s
+of them, #9069),
 `ReturnChosenGraveyardCardsToHand` (Spawnbed Protector, #8741) and
 `Manifest` for the item's own controller (Primordial Mist, #8741),
 `MillEachOpponent` ("each opponent mills N cards", each in turn through

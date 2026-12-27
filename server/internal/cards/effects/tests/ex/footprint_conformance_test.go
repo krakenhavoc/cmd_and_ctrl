@@ -680,6 +680,8 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"TapChosenTarget": {step: effects.TapChosenTarget{}, target: true},
 	"AttackingCopyOfTargetAndEnergy": {step: effects.AttackingCopyOfTargetAndEnergy{N: 2, Label: "Footprint conformance — sacrifice it",
 		EndStep: conformanceReturnBody}, target: true, attacked: true},
+	// #9069: the counter on each chosen target (Vineshaper Mystic).
+	"CountersOnEachChosenTarget": {step: effects.CountersOnEachChosenTarget{Kind: game.CounterPlusOne, N: 1}, target: true},
 	// #8617: Demonic Covenant's token, mill and self-sacrifice, with a
 	// tail that always sacrifices.
 	"CreateTokenThenMillMaySacrificeThis": {step: effects.CreateTokenThenMillMaySacrificeThis{

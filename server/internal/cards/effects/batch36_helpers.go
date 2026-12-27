@@ -295,14 +295,10 @@ func BounceChosenTarget(g *game.Game, item *game.StackItem) error {
 
 // b36CounterOnChosenAnimal is Animal Sanctuary's body: a +1/+1
 // counter on the announced permanent, if still legal.
-func B36CounterOnChosenAnimal(g *game.Game, item *game.StackItem) error {
-	ctx := NewContext(g, item)
-	id, ok := B16FirstLegalTargetCard(ctx)
-	if !ok {
-		return nil
-	}
-	return AddCounter{Target: id, Kind: game.CounterPlusOne, N: 1}.Apply(ctx)
-}
+//
+// A Do of CounterOnChosenTarget, so the row declares its footprint
+// (#9069).
+var B36CounterOnChosenAnimal = Do(CounterOnChosenTarget{Kind: game.CounterPlusOne, N: 1})
 
 // b36TapChosenCreature is Lossarnach Captain's entry body: the
 // announced creature, if still legal, is tapped.

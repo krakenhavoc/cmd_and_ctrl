@@ -173,13 +173,13 @@ func TestTwoJunkWindersAtTheSameTargetDoNotAsk(t *testing.T) {
 	t8578WantOneTap(t, g, theirs[0])
 }
 
-// What still asks: a trigger the check can't describe (Ivy Lane Denizen's
-// counter, here on the permanent the taps chose), and a permanent that
-// watches it being tapped (Solitary Sanctuary). A described item that
+// What still asks: another trigger that changes the permanent the taps
+// chose (Ivy Lane Denizen's counter, described since #9069, ties on it),
+// and a permanent that watches it being tapped (Solitary Sanctuary). A described item that
 // touches the tapped permanent is in game's trigger_same_tap_8578_test.go.
 func TestJunkWinderTwiceAtTheSameTargetStillAsksBeside(t *testing.T) {
 	for _, c := range []struct{ name, typeLine, token, why string }{
-		{"Ivy Lane Denizen", "Creature — Elf Warrior", "1/1 green Saproling", "Ivy Lane Denizen"},
+		{"Ivy Lane Denizen", "Creature — Elf Warrior", "1/1 green Saproling", "both change Grizzly Bears"},
 		{"Solitary Sanctuary", "Enchantment", "1/1 colorless Soldier artifact", "Solitary Sanctuary"},
 	} {
 		t.Run(c.name, func(t *testing.T) {
