@@ -68,6 +68,36 @@ func TestEmperorOfferedCreatesTheTable(t *testing.T) {
 	}
 }
 
+// ADR 0250 §12: the engine plays CR 809.6's larger teams, but the lobby
+// offers only two teams of three until the board draws more than five
+// opponents and ADR 0148 weighs a larger table. The default layout named
+// outright is still accepted.
+func TestEmperorLargerTeamsNotOfferedYet(t *testing.T) {
+	if game.EmperorLayoutOffered {
+		t.Skip("offered on this server")
+	}
+	s := newSeatRemoveStack(t)
+	meta, err := s.l.Create("empire")
+	if err != nil {
+		t.Fatal(err)
+	}
+	on := true
+	for _, patch := range []game.SettingsPatch{
+		{Emperor: &on, EmperorTeamSize: new(4)},
+		{Emperor: &on, EmperorTeams: new(3)},
+	} {
+		if _, err := s.l.UpdateSettings(meta.ID, uuid.Nil, patch); err != game.ErrEmperorLayoutNotOffered {
+			t.Errorf("UpdateSettings(%+v) = %v, want ErrEmperorLayoutNotOffered", patch, err)
+		}
+	}
+	if !emperorOffered {
+		return
+	}
+	if _, err := s.l.UpdateSettings(meta.ID, uuid.Nil, game.SettingsPatch{Emperor: &on, EmperorTeamSize: new(3), EmperorTeams: new(2)}); err != nil {
+		t.Errorf("the default layout named outright: %v", err)
+	}
+}
+
 func TestClientConfigReportsEmperorOffer(t *testing.T) {
 	rec := httptest.NewRecorder()
 	if err := clientConfig(Config{}, rec, httptest.NewRequest(http.MethodGet, "/config", nil)); err != nil {
@@ -91,6 +121,8 @@ func TestEmperorErrorStatuses(t *testing.T) {
 	}{
 		{game.ErrEmperorNotOffered, http.StatusBadRequest},
 		{game.ErrEmperorFormat, http.StatusBadRequest},
+		{game.ErrEmperorLayout, http.StatusBadRequest},
+		{game.ErrEmperorLayoutNotOffered, http.StatusBadRequest},
 		{game.ErrEmperorLocked, http.StatusUnprocessableEntity},
 		{game.ErrEmperorSeats, http.StatusConflict},
 		{game.ErrEmperorVariant, http.StatusConflict},

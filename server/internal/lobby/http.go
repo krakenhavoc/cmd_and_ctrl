@@ -5520,7 +5520,8 @@ func writeLobbyError(w http.ResponseWriter, err error) {
 	case errors.Is(err, game.ErrInvalidSetting),
 		errors.Is(err, game.ErrArchenemyNotOffered), errors.Is(err, game.ErrBestOfFormat),
 		errors.Is(err, game.ErrTwoHeadedGiantNotOffered),
-		errors.Is(err, game.ErrEmperorNotOffered), errors.Is(err, game.ErrEmperorFormat):
+		errors.Is(err, game.ErrEmperorNotOffered), errors.Is(err, game.ErrEmperorFormat),
+		errors.Is(err, game.ErrEmperorLayoutNotOffered), errors.Is(err, game.ErrEmperorLayout):
 		status = http.StatusBadRequest
 	case errors.Is(err, game.ErrStartingLifeLocked), errors.Is(err, game.ErrFreeMulliganLocked),
 		errors.Is(err, game.ErrPlanechaseLocked), errors.Is(err, game.ErrVanguardLocked), errors.Is(err, game.ErrRanksLocked), errors.Is(err, game.ErrArchenemyLocked),

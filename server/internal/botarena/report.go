@@ -690,8 +690,8 @@ func (s Summary) Markdown() string {
 			fmt.Fprintf(&b, "| %s | %d | %d | %.0f–%.0f%% |\n", l, t.Wins[l], t.Games, 100*lo, 100*hi)
 		}
 		fmt.Fprintf(&b, "| no team won | %d | %d |\n", t.NoWinner, t.Games)
-		fmt.Fprintf(&b, "\nTeammate fire: %d attacks and %d removals at a teammate (%d games with any), %d damage and %d other life loss from a teammate's sources.\n",
-			t.Fire.Attacks, t.Fire.Removed, t.FireGames, t.Fire.Damage, t.Fire.LifeLoss)
+		fmt.Fprintf(&b, "\nTeammate fire: %d attacks and %d removals at a teammate (%d of them targeted; %d games with any), %d damage and %d other life loss from a teammate's sources.\n",
+			t.Fire.Attacks, t.Fire.Removed, t.Fire.RemovedTargeted, t.FireGames, t.Fire.Damage, t.Fire.LifeLoss)
 	}
 
 	b.WriteString("\n### Play\n\n")

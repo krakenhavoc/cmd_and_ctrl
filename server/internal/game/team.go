@@ -228,8 +228,9 @@ func (g *Game) assignTeamsLocked() {
 		case g.Settings.TwoHeadedGiant:
 			p.Team = teamOfSeat(i)
 		case g.Settings.Emperor:
-			// ADR 0250 §2: three seats a team, the emperor in the middle.
-			p.Team = emperorTeamOfSeat(i)
+			// ADR 0250 §2: three seats a team (or the table's larger
+			// teams, §12), the emperor in the middle.
+			p.Team = g.Settings.emperorTeamOfSeat(i)
 		}
 	}
 	if !g.Settings.TwoHeadedGiant {

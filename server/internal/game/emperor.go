@@ -55,17 +55,47 @@ import (
 // 2 reaches the two opposing generals but never the other emperor (CR
 // 809.6a's seating). The lobby moves a player between roles by moving
 // their seat (SwapSeats), as Two-Headed Giant does.
+//
+// CR 809.6's larger teams (ADR 0250 §12) keep the same shape: seats go
+// to teams in runs of TableSettings.EffectiveEmperorTeamSize, the
+// emperor in the middle of each run, and every range is 809.6a's
+// minimum number for the seating the game began with (emperorRangeAt).
 
-// EmperorSeats is CR 809.1's two teams of three.
+// EmperorSeats is CR 809.1's default table: two teams of three.
 const EmperorSeats = 6
 
-// EmperorTeamSize is the players on one Emperor team (CR 809.1).
+// EmperorTeamSize is the players on one Emperor team by default (CR
+// 809.1). CR 809.6 allows larger teams: TableSettings.EmperorTeamSize.
 const EmperorTeamSize = 3
 
-// EmperorRangeOfInfluence and GeneralRangeOfInfluence are CR 809.3a's.
+// EmperorTeamCount is the default number of Emperor teams (CR 809.1:
+// "two or more teams").
+const EmperorTeamCount = 2
+
+// The layouts CR 809.6 allows that this server builds (ADR 0250 §12):
+// teams of three to five, two or three teams, at most EmperorMaxSeats
+// seats in all. A team needs a middle seat and a general on each side
+// (CR 809.2), so three is the smallest.
+const (
+	EmperorMinTeamSize = 3
+	EmperorMaxTeamSize = 5
+	EmperorMaxTeams    = 3
+	EmperorMaxSeats    = 10
+)
+
+// EmperorRangeOfInfluence and GeneralRangeOfInfluence are CR 809.3a's,
+// for teams of three. Larger teams use CR 809.6a's minimum numbers
+// (emperorRangeAt).
 const (
 	EmperorRangeOfInfluence = 2
 	GeneralRangeOfInfluence = 1
+)
+
+// SettingEmperorTeamSize and SettingEmperorTeams are the settings keys
+// for TableSettings.EmperorTeamSize and EmperorTeams.
+const (
+	SettingEmperorTeamSize = "emperor_team_size"
+	SettingEmperorTeams    = "emperor_teams"
 )
 
 // SettingEmperor is the settings key for TableSettings.Emperor.
@@ -80,9 +110,18 @@ const DeployCreaturesGrantKey = "rules/deploy-creatures"
 var (
 	// ErrEmperorLocked refuses an Emperor change after Start.
 	ErrEmperorLocked = errors.New("game: emperor can't change once the game has started")
-	// ErrEmperorSeats refuses Start unless exactly six seats are filled
-	// (CR 809.1).
-	ErrEmperorSeats = errors.New("game: emperor needs exactly six players, two teams of three")
+	// ErrEmperorSeats refuses Start unless every seat of the layout is
+	// filled: six for two teams of three (CR 809.1), or the table's
+	// larger layout (CR 809.6).
+	ErrEmperorSeats = errors.New("game: emperor needs every seat filled: two teams of three, or the table's larger teams")
+	// ErrEmperorLayout refuses a team size or team count outside what
+	// ADR 0250 §12 builds, or a layout whose seating CR 809.6a refuses.
+	ErrEmperorLayout = errors.New("game: emperor teams are three to five players, two or three teams, at most ten seats")
+	// ErrEmperorLayoutNotOffered is the lobby's refusal of a layout other
+	// than two teams of three (ADR 0250 §12): the board draws at most
+	// five opponents, and a table of more than six seats has no ADR 0148
+	// weighing yet.
+	ErrEmperorLayoutNotOffered = errors.New("game: emperor teams larger than three, or more than two teams, are not offered on this server yet")
 	// ErrEmperorVariant refuses Emperor with Archenemy or Two-Headed
 	// Giant: each seats the table its own way.
 	ErrEmperorVariant = errors.New("game: emperor can't be played with archenemy or two-headed giant")
@@ -102,16 +141,131 @@ var (
 // and GET /config tells the client not to draw it.
 const EmperorOffered = true
 
+// EmperorLayoutOffered is whether this server lets a table pick an
+// Emperor layout other than two teams of three (CR 809.6, ADR 0250 §12).
+// The engine, the bot and the arena play every layout; the lobby and
+// set_table_settings refuse the others with ErrEmperorLayoutNotOffered
+// while this is false, because the board draws at most five opponents
+// and ADR 0148 has not weighed a table above six seats.
+const EmperorLayoutOffered = false
+
+// AsksForEmperorLayout reports whether the patch asks for an Emperor
+// layout other than the default two teams of three.
+func (p SettingsPatch) AsksForEmperorLayout() bool {
+	return (p.EmperorTeamSize != nil && *p.EmperorTeamSize != EmperorTeamSize) ||
+		(p.EmperorTeams != nil && *p.EmperorTeams != EmperorTeamCount)
+}
+
 // TurnsOnEmperor reports whether the patch asks for the option on.
 func (p SettingsPatch) TurnsOnEmperor() bool {
 	return p.Emperor != nil && *p.Emperor
 }
 
-// emperorTeamOfSeat is the team a seat is on at an Emperor table.
-func emperorTeamOfSeat(seat int) int { return seat/EmperorTeamSize + 1 }
+// EffectiveEmperorTeamSize is the players on each Emperor team: the
+// stored size, or CR 809.1's three when none is stored.
+func (s TableSettings) EffectiveEmperorTeamSize() int {
+	if s.EmperorTeamSize <= 0 {
+		return EmperorTeamSize
+	}
+	return s.EmperorTeamSize
+}
 
-// emperorSeat reports whether a seat is its team's middle seat.
-func emperorSeat(seat int) bool { return seat%EmperorTeamSize == 1 }
+// EffectiveEmperorTeams is the number of Emperor teams: the stored
+// count, or CR 809.1's two when none is stored.
+func (s TableSettings) EffectiveEmperorTeams() int {
+	if s.EmperorTeams <= 0 {
+		return EmperorTeamCount
+	}
+	return s.EmperorTeams
+}
+
+// EmperorSeatCount is how many seats an Emperor table has: its team size
+// times its team count (CR 809.1, 809.6).
+func (s TableSettings) EmperorSeatCount() int {
+	return s.EffectiveEmperorTeamSize() * s.EffectiveEmperorTeams()
+}
+
+// validEmperorLayout reports whether a team size and count is one ADR
+// 0250 §12 builds.
+func validEmperorLayout(size, teams int) bool {
+	return size >= EmperorMinTeamSize && size <= EmperorMaxTeamSize &&
+		teams >= 2 && teams <= EmperorMaxTeams && size*teams <= EmperorMaxSeats
+}
+
+// emperorTeamOfSeat is the team a seat is on at an Emperor table: seats
+// are dealt to teams in runs of the team size (CR 809.2: each team sits
+// together).
+func (s TableSettings) emperorTeamOfSeat(seat int) int {
+	return seat/s.EffectiveEmperorTeamSize() + 1
+}
+
+// emperorSeat reports whether a seat is its team's emperor's: the middle
+// seat of its run (CR 809.2), or for an even team the one just left of
+// the middle. For teams of three that is the second seat, as before.
+func (s TableSettings) emperorSeat(seat int) bool {
+	k := s.EffectiveEmperorTeamSize()
+	return seat%k == (k-1)/2
+}
+
+// emperorRangeAt is CR 809.6a's range of influence for `seat` at a table
+// of these settings, counted over the whole table as it begins the game:
+// for a general, the least number of seats that reaches one general of
+// another team; for an emperor, the least that reaches two. For teams of
+// three this is CR 809.3a's 1 and 2.
+func (s TableSettings) emperorRangeAt(seat int) int {
+	n := s.EmperorSeatCount()
+	if seat < 0 || seat >= n {
+		return 0
+	}
+	need := 1
+	if s.emperorSeat(seat) {
+		need = 2
+	}
+	me := s.emperorTeamOfSeat(seat)
+	for r := 1; r <= n/2; r++ {
+		found := 0
+		for o := 0; o < n; o++ {
+			if s.emperorTeamOfSeat(o) == me || s.emperorSeat(o) {
+				continue
+			}
+			if ringDistance(seat, o, n) <= r {
+				found++
+			}
+		}
+		if found >= need {
+			return r
+		}
+	}
+	return n / 2
+}
+
+// emperorSeatingOK is CR 809.6a's last sentence: no emperor begins the
+// game within the range of influence of another emperor.
+func (s TableSettings) emperorSeatingOK() bool {
+	n := s.EmperorSeatCount()
+	for a := 0; a < n; a++ {
+		if !s.emperorSeat(a) {
+			continue
+		}
+		r := s.emperorRangeAt(a)
+		for b := 0; b < n; b++ {
+			if b != a && s.emperorSeat(b) && ringDistance(a, b, n) <= r {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+// ringDistance is how many seats apart a and b sit around a table of n,
+// the shorter way round.
+func ringDistance(a, b, n int) int {
+	d := a - b
+	if d < 0 {
+		d = -d
+	}
+	return min(d, n-d)
+}
 
 // emperorInPlayLocked reports whether this is an Emperor game under way:
 // the option is on and Start has seated the teams.
@@ -129,16 +283,21 @@ func (g *Game) EmperorInPlay() bool { return g.emperorInPlayLocked() }
 //
 // Caller must hold g.mu.
 func (g *Game) IsEmperorLocked(p *Player) bool {
-	return p != nil && p.Team != 0 && g.emperorInPlayLocked() && emperorSeat(p.Seat)
+	return p != nil && p.Team != 0 && g.emperorInPlayLocked() && g.Settings.emperorSeat(p.Seat)
 }
 
-// RangeOfInfluenceLocked is p's range of influence in seats (CR 809.3a),
-// or 0 for no limit (every table but Emperor).
+// RangeOfInfluenceLocked is p's range of influence in seats (CR 809.3a,
+// and for larger teams 809.6a), or 0 for no limit (every table but
+// Emperor). It is fixed by the seating the game began with: a player
+// leaving shortens distances (CR 801.2c), never the range itself.
 //
 // Caller must hold g.mu.
 func (g *Game) RangeOfInfluenceLocked(p *Player) int {
 	if p == nil || !g.emperorInPlayLocked() {
 		return 0
+	}
+	if r := g.Settings.emperorRangeAt(p.Seat); r > 0 {
+		return r
 	}
 	if g.IsEmperorLocked(p) {
 		return EmperorRangeOfInfluence
@@ -146,8 +305,9 @@ func (g *Game) RangeOfInfluenceLocked(p *Player) int {
 	return GeneralRangeOfInfluence
 }
 
-// checkEmperorStartLocked is the Start check: six seats (CR 809.1), and
-// not with another variant that seats the table.
+// checkEmperorStartLocked is the Start check: every seat of the layout
+// filled (CR 809.1, 809.6), a seating CR 809.6a allows, and not with
+// another variant that seats the table.
 //
 // Caller must hold g.mu.
 func (g *Game) checkEmperorStartLocked() error {
@@ -163,7 +323,10 @@ func (g *Game) checkEmperorStartLocked() error {
 			n++
 		}
 	}
-	if n != EmperorSeats || len(g.Seats) != EmperorSeats {
+	if !validEmperorLayout(g.Settings.EffectiveEmperorTeamSize(), g.Settings.EffectiveEmperorTeams()) || !g.Settings.emperorSeatingOK() {
+		return ErrEmperorLayout
+	}
+	if want := g.Settings.EmperorSeatCount(); n != want || len(g.Seats) != want {
 		return ErrEmperorSeats
 	}
 	return nil
@@ -175,10 +338,12 @@ func (g *Game) checkEmperorStartLocked() error {
 //
 // Caller must hold g.mu.
 func (g *Game) emperorStartingSeatLocked(seat int) int {
-	if !g.Settings.Emperor || seat < 0 || seat >= len(g.Seats) || len(g.Seats) != EmperorSeats {
+	n := g.Settings.EmperorSeatCount()
+	if !g.Settings.Emperor || seat < 0 || seat >= len(g.Seats) || len(g.Seats) != n {
 		return -1
 	}
-	return (seat/EmperorTeamSize)*EmperorTeamSize + 1
+	k := g.Settings.EffectiveEmperorTeamSize()
+	return (seat/k)*k + (k-1)/2
 }
 
 // noteInfluenceSeatsLocked records who is in the game as a turn begins
