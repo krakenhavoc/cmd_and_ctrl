@@ -421,7 +421,7 @@ export function rememberLink(token: string | null, createdAt?: number): void {
       localStorage.setItem(LINK_KEY, JSON.stringify({ token, created_at: createdAt }));
     else localStorage.removeItem(LINK_KEY);
   } catch {
-    // Private mode or blocked storage: Copy makes a new link next time.
+    // Private mode or blocked storage: Copy can't show this link on a later visit.
   }
 }
 
