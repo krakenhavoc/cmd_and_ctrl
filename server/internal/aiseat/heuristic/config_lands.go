@@ -580,6 +580,13 @@ type LandConfig struct {
 	// WipeReserveCountsOuts. Off (the baseline and the arena's
 	// `heuristic-without:WipeOutsCountHand`) only the draws are outs.
 	WipeOutsCountHand bool
+	// KnownLibraryCards reads the cards of its own library the bot knows
+	// (a scry's, a look's), which the view shows where they lie, in place
+	// of spreading them over the whole library (known_library.go, ADR 0247
+	// amendment 4, #8625). It needs DrawsReadOwnLibrary. Off (the baseline
+	// and the arena's `heuristic-without:KnownLibraryCards`) a land put on
+	// the bottom is as likely a draw as any other.
+	KnownLibraryCards bool
 	// LandsWantedReadsLibrary raises the mana sources a land is wanted up
 	// to (LandsWanted, landWantedValue and drawFit) to the highest mana
 	// value, at most landsWantedCap, at which the bot's own library is
@@ -837,6 +844,7 @@ func landDefaults(c *LandConfig) {
 	// #8588: and costs nothing when a second wipe, or a tutor for one, is
 	// in hand.
 	c.WipeOutsCountHand = true
+	c.KnownLibraryCards = true
 	// #8666: a land stays wanted while the library holds the top end.
 	c.LandsWantedReadsLibrary = true
 	// judged36: a shockland's life buys only a spell that can be cast.
@@ -961,6 +969,7 @@ func landBaseline(c *LandConfig) {
 	c.DrawsReadOwnLibrary = false
 	c.WipeReserveCountsOuts = false
 	c.WipeOutsCountHand = false
+	c.KnownLibraryCards = false
 	c.LandsWantedReadsLibrary = false
 	c.ShockPayNeedsTarget = false
 	c.PutSeesLandSubtype = false
