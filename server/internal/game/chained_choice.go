@@ -342,15 +342,15 @@ func (g *Game) QueueChooseCardsForEffect(p ChooseCardsPrompt) uuid.UUID {
 	if from == uuid.Nil {
 		from = p.Chooser
 	}
-	// CR 801.5a (ADR 0250 §11): at a table with a limited range the
+	// CR 801.5a (ADR 0250 §3): at a table with a limited range the
 	// chooser is offered only the cards within their range of influence,
 	// and the bounds drop with the candidates. When none is in range the
-	// offer stands as it is, the free-for-all reading: CR 801.5c's
-	// "closest appropriate player to the left" is not modelled.
-	offer := p.Cards
-	if in := g.chooserReachesAllLocked(p.Chooser, offer); len(in) > 0 {
-		offer = in
-	}
+	// offer is empty and nothing is chosen: "they must choose one within
+	// their range of influence" leaves no card to choose. (CR 801.5c names
+	// who decides when nobody in range can; for an opponent's decision the
+	// asking card picks that player before it queues this prompt,
+	// ClosestDeciderToTheLeftForEffect.)
+	offer := g.chooserReachesAllLocked(p.Chooser, p.Cards)
 	hi := p.Max
 	if hi <= 0 || hi > len(offer) {
 		hi = len(offer)
