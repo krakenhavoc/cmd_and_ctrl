@@ -48,6 +48,7 @@
     type SeatPosition,
   } from "../../cardTypes";
   import { consideringDelayMs, isResponseWindowFor, responseWindowKey } from "../../considering";
+  import { tableWaitShort } from "../../tableWait";
   import PlayerPanel from "./PlayerPanel.svelte";
   import SeatSummary from "./SeatSummary.svelte";
   import {
@@ -5162,6 +5163,7 @@
         priorityHolderName={view.seats[view.turn.priority_holder]?.name ?? null}
         priorityHolderConsidering={consideringSeatID !== null &&
           consideringSeatID === prioritySeatID}
+        waitingFor={tableWaitShort(view, viewerID)}
         splitSecondActive={view.split_second_active === true}
         onCounter={counterStackItem}
         onTargetStackItem={(item) => completeTargetedCast("card", item.id)}

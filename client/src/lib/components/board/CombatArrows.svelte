@@ -160,8 +160,13 @@
     const out: Pair[] = [];
     const byID = new Map<string, CardView>();
     for (const c of view.battlefield.cards) byID.set(c.instance_id, c);
+    // #8789: a creature whose planeswalker or battle has left is still
+    // attacking, but it attacks nothing (CR 506.4c). Its old target can be
+    // the top card of a graveyard, which is on screen too, so the arrow is
+    // drawn only to a seat or a permanent.
+    const attackable = (id: string) => byID.has(id) || view.seats.some((s) => s.id === id);
     for (const c of view.battlefield.cards) {
-      if (c.attacking_target) {
+      if (c.attacking_target && attackable(c.attacking_target)) {
         out.push({
           kind: "attack",
           id: `atk-${c.instance_id}`,

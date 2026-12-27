@@ -62,6 +62,7 @@ function mountArrows(cards: CardView[], staged: { attacker: string; target: stri
     '<div data-seat-id="bob"></div><div data-instance-id="walker"></div>';
   document.body.appendChild(board);
   const v = dockTestView({});
+  v.seats = [...v.seats, { ...v.seats[1], id: "bob", name: "Bob", seat: 2 }];
   v.battlefield = {
     kind: "battlefield",
     count: cards.length,
@@ -123,6 +124,22 @@ describe("staged attackers' lines (#4327)", () => {
     );
     await settle();
     expect(container.querySelectorAll("path.attack-pending")).toHaveLength(0);
+    expect(container.querySelectorAll("path.attack")).toHaveLength(1);
+  });
+
+  // #8789, CR 506.4c: it is still attacking, but it attacks nothing.
+  it("draws no arrow to a planeswalker that has died, though its card is on screen", async () => {
+    const { container } = mountArrows([creature("w1", { attacking_target: "dead" })], []);
+    const pile = document.createElement("div");
+    pile.dataset.instanceId = "dead";
+    document.querySelector("[data-seat-id]")!.parentElement!.appendChild(pile);
+    await settle();
+    expect(container.querySelectorAll("path")).toHaveLength(0);
+  });
+
+  it("draws the arrow to a planeswalker still on the battlefield", async () => {
+    const { container } = mountArrows([creature("w1", { attacking_target: "walker" })], []);
+    await settle();
     expect(container.querySelectorAll("path.attack")).toHaveLength(1);
   });
 
