@@ -169,21 +169,37 @@ func (p *Policy) crackBackSwings(st *state, home []*protocol.CardView, skip map[
 // crackSwingOf is one swing of theirs at the bot's home: what gets
 // through, and whether it kills.
 func (p *Policy) crackSwingOf(st *state, theirs, home []*protocol.CardView, weight func(*protocol.CardView) float64, life, budget int, cantLose bool) (crackSwing, bool) {
-	lost, poisoned, cmdrDead := 0, 0, false
-	for _, a := range crackUnblocked(st, theirs, home, weight) {
-		cmdrDead = cmdrDead || (p.cfg.CrackBackCommanderDamage && st.cmdrKills(a))
+	s := p.crackTally(st, crackUnblocked(st, theirs, home, weight), cantLose)
+	if s.kills(life, budget, cantLose) {
+		// #8707 (crack_kills_menace.go): two blockers stop a menace attacker.
+		s = p.menacePairedSwing(st, theirs, home, weight, s, life, budget, cantLose)
+	}
+	s.lost = p.gangAbsorbedLoss(st, theirs, home, s.lost) // #8419
+	return s, s.kills(life, budget, cantLose)
+}
+
+// crackTally is what the unblocked attackers of one swing do to the bot.
+func (p *Policy) crackTally(st *state, unblocked []*protocol.CardView, cantLose bool) crackSwing {
+	var s crackSwing
+	for _, a := range unblocked {
+		s.commander = s.commander || (p.cfg.CrackBackCommanderDamage && st.cmdrKills(a))
 		if hasKeyword(a, "infect") {
-			poisoned += combatPower(a)
+			s.poison += combatPower(a)
 		} else {
-			lost += combatPower(a)
+			s.lost += combatPower(a)
 		}
-		poisoned += toxic(a)
+		s.poison += toxic(a)
 	}
 	if cantLose {
-		lost = 0
+		s.lost = 0
 	}
-	lost = p.gangAbsorbedLoss(st, theirs, home, lost) // #8419
-	return crackSwing{lost: lost, poison: poisoned, commander: cmdrDead}, (!cantLose && lost >= life) || poisoned >= budget || cmdrDead
+	return s
+}
+
+// kills is whether the swing ends the bot: its life, its poison budget,
+// or an opposing commander's 21.
+func (s crackSwing) kills(life, budget int, cantLose bool) bool {
+	return (!cantLose && s.lost >= life) || s.poison >= budget || s.commander
 }
 
 // attackPumped is one opponent's attackers as their own attack triggers
