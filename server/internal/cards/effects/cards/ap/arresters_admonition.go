@@ -27,7 +27,12 @@ func init() {
 			if !ok {
 				return nil
 			}
-			return effects.BounceToHand{Target: id, ThenTail: ctx.Tail(arrestersAdmonitionDraw)}.Apply(ctx)
+			bounce := effects.BounceToHand{Target: id}
+			// A copy wasn't cast, and is gone by the time the tail runs.
+			if effects.CastInYourMainPhase(ctx) {
+				bounce.ThenTail = ctx.Tail(arrestersAdmonitionDraw)
+			}
+			return bounce.Apply(ctx)
 		},
 	})
 }

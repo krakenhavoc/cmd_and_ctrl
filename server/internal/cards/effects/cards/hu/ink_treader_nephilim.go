@@ -58,7 +58,7 @@ func inkTreaderCopies(g *game.Game, item *game.StackItem) error {
 		return nil
 	}
 	spell := item.Trigger.Event.CardID
-	sole, ok := g.StackItemSoleTargetForEffect(spell)
+	sole, ok := g.SpellSoleTargetForEffect(spell)
 	if !ok || sole.Kind != game.TargetCard || sole.ID != item.SourceCardID {
 		return nil // the intervening "if" no longer holds (CR 603.4)
 	}

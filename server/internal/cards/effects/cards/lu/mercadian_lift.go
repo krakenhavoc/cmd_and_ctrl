@@ -32,7 +32,7 @@ func init() {
 			},
 			{
 				Label:   "{T}, Remove X winch counters from this artifact: You may put a creature card with mana value X from your hand onto the battlefield.",
-				Purpose: game.Purpose{Answers: game.AnswerValue},
+				Purpose: game.Purpose{Answers: game.AnswerMakesBlocker},
 				Cost:    effects.Plus(effects.TapCost(), effects.RemoveCountersXFromThis("winch", 0)),
 				Effect:  effects.S82OldB698PutCreatureOfManaValueXFromHand("Mercadian Lift"),
 			},

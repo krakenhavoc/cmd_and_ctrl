@@ -20,7 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "48390b8d-db41-48a5-9bac-316660ab7252",
 		Name:         "Mystical Dispute",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpell("target spell"),
 		SelfCostModifiers: []game.CostModifier{

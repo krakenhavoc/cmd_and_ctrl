@@ -34,6 +34,8 @@
   import { cardArt } from "../../cardArt";
   import { isToken } from "../../tokenGroups";
   import { stickerText } from "../../stickers";
+  import { costWords } from "../../manaSymbol";
+  import { pinnedZoom } from "../../touchInspect";
   import { metaFor, type CardMeta } from "../../cardMetaCache";
   import type { GameView, PlayerView } from "../../protocol";
   import { playerColor } from "../../avatarColor";
@@ -282,6 +284,40 @@
         : undefined,
   );
 
+  // A zoom opened with Z (or a long press) is read out: the panel takes no
+  // focus, so nothing else says it opened. One a mouse opens is not.
+  const spoken = $derived.by((): string => {
+    if (!card || $pinnedZoom !== card.instance_id) return "";
+    const side = (f: PrintedFace): (string | undefined | null | false)[] => [
+      f.name,
+      f.mana_cost && `costs ${costWords(f.mana_cost)}`,
+      f.type_line,
+      f.stats && (/^[a-z]/i.test(f.stats) ? f.stats : `${f.statsTitle ?? ""} ${f.stats}`.trim()),
+      f.oracle_text,
+    ];
+    const lines = [
+      upName,
+      upCost && `costs ${costWords(upCost)}`,
+      upType,
+      livePT && `power and toughness ${livePT}`,
+      upLoyalty && `loyalty ${upLoyalty}`,
+      card.text_box_from && `Has the text box of ${card.text_box_from}`,
+      card.text_changes?.length && `Text changed: ${card.text_changes.join(", ")}`,
+      upText,
+      ...(card.granted_abilities ?? []).map(
+        (g) => `${g.source_name ? `From ${g.source_name}` : "Granted"}: ${g.text}`,
+      ),
+      card.unimplemented && "Rules not implemented, resolve this card by hand",
+      ...(otherSide ? [`${otherSide.heading}:`, ...side(otherSide.face)] : []),
+      L.cardZoomClose,
+    ];
+    return lines
+      .filter((l): l is string => !!l)
+      .map((l) => l.replace("◈ ", "").trim())
+      .map((l) => (/[.:!?"]$/.test(l) ? l : `${l}.`))
+      .join(" ");
+  });
+
   // #4106 — hold Shift to see the other side big. While Shift is down
   // the big image shows the face that is NOT up and the inset the one
   // that is; letting go swaps them back. Only the images swap: the text
@@ -356,6 +392,11 @@
   onpointermovecapture={onPointerMove}
 />
 <svelte:document onvisibilitychange={releaseShift} />
+
+<!-- Always mounted, so a screen reader is already listening to it. -->
+<div class="sr-only" role="status" aria-live="polite" aria-atomic="true" data-zoom-announcer>
+  {spoken}
+</div>
 
 {#if card}
   <!-- #4106: no longer aria-hidden. The panel is still non-interactive
@@ -646,6 +687,17 @@
 {/if}
 
 <style>
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
   /* #4213: the zoom scales with the screen, height first. The art is
      240px up to a 800px-tall viewport (a laptop keeps the size it had),
      then 30vh, up to 380px on a 1440p monitor; the panel is the art plus

@@ -36,14 +36,37 @@ func (g *Game) LifeXCeilingLocked(p *Player, cost AbilityCost, printed, maxX int
 	if !cost.LifeX || p == nil {
 		return -1
 	}
-	x := p.Life - printed
-	if x > maxX {
-		x = maxX
+	return g.lifeXCeilingLocked(p, printed, maxX)
+}
+
+// PayLifeXCeilingForEffect is the same question for a spell's "pay X life"
+// (AdditionalCost.PayLifeX, Toxic Deluge): the largest X `caster` may pay on
+// top of the clause's own fixed life, never below zero, since X = 0 pays
+// nothing and is always legal. The view ships it so the client's X picker
+// stops where validateAdditionalCostLocked refuses (#8887).
+//
+// Caller must hold g.mu (read or write).
+func (g *Game) PayLifeXCeilingForEffect(caster uuid.UUID, cost *AdditionalCost) int {
+	p := g.playerByIDLocked(caster)
+	if cost == nil || !cost.PayLifeX || p == nil {
+		return 0
 	}
-	for ; x >= 0; x-- {
-		if g.CanPayLifeToCastOrActivateLocked(p, printed+x) {
-			return x
-		}
+	return max(0, g.lifeXCeilingLocked(p, cost.PayLife, MaxAnnouncedX))
+}
+
+// lifeXCeilingLocked is the read both share: the largest X up to maxX with
+// `printed`+X life payable, -1 when not even X = 0 is. An amount within the
+// life total is refused only while the player can't pay any life at all, so
+// one question settles every smaller X but a payment of nothing.
+func (g *Game) lifeXCeilingLocked(p *Player, printed, maxX int) int {
+	x := min(p.Life-printed, maxX)
+	switch {
+	case x < 0:
+		return -1
+	case g.CanPayLifeToCastOrActivateLocked(p, printed+x):
+		return x
+	case printed <= 0:
+		return 0
 	}
 	return -1
 }

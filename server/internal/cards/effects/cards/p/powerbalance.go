@@ -38,11 +38,7 @@ func init() {
 
 func powerbalanceAsk(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
-	spell, ok := g.LookupCardForEffect(ctx.Trigger().Event.CardID)
-	if !ok {
-		return nil
-	}
-	mv, _ := g.ManaValueForEffect(spell)
+	mv := effects.TriggeringSpellManaValue(g, item)
 	return effects.MayChoice{
 		Question: "Powerbalance — reveal the top card of your library?",
 		Then:     powerbalanceRevealed,

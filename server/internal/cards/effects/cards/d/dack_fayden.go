@@ -78,14 +78,10 @@ func init() {
 }
 
 // dackFaydenSpellPermanentTargets is the battlefield permanents a spell on the
-// stack targets.
+// stack targets, or targeted as it last existed there (CR 608.2h).
 func dackFaydenSpellPermanentTargets(g *game.Game, spell uuid.UUID) []uuid.UUID {
-	item := g.StackItemForEffect(spell)
-	if item == nil || item.Kind != game.StackItemSpell {
-		return nil
-	}
 	var ids []uuid.UUID
-	for _, t := range item.Targets {
+	for _, t := range g.LastKnownSpellTargetsForEffect(spell) {
 		if t.Kind == game.TargetCard && t.ID != uuid.Nil && g.Battlefield.Contains(t.ID) {
 			ids = append(ids, t.ID)
 		}

@@ -77,7 +77,19 @@ describe("#1659 — the dock's targeting prompt shows the divided amount", () =>
       card("Arc Lightning", { legal_targets: { min: 1, max: 3, divide: { total: 3 } } }),
       "any",
     );
-    expect(lineOf(current())).toContain("divide 3 damage among up to 3 targets");
+    expect(lineOf(current())).toContain("divide 3 among up to 3 targets");
+  });
+
+  // #8889: Verdurous Gearhulk divides +1/+1 counters, and was said to divide
+  // damage. The clause carries only the number.
+  it("does not say what is divided", () => {
+    begin(
+      card("Verdurous Gearhulk", { legal_targets: { min: 0, max: 0, divide: { total: 4 } } }),
+      "creature",
+    );
+    const line = lineOf(current());
+    expect(line).toContain("divide 4 among any number of targets");
+    expect(line).not.toContain("damage");
   });
 
   it("an X-based divide shows the announced X once it is known", () => {
@@ -86,7 +98,7 @@ describe("#1659 — the dock's targeting prompt shows the divided amount", () =>
       "any",
       { xValue: 5 },
     );
-    expect(lineOf(current())).toContain("divide 5 damage among any number of targets");
+    expect(lineOf(current())).toContain("divide 5 among any number of targets");
   });
 
   it("an X-based divide falls back to 'X' rather than inventing 0", () => {
@@ -95,8 +107,8 @@ describe("#1659 — the dock's targeting prompt shows the divided amount", () =>
       "any",
     );
     const line = lineOf(current());
-    expect(line).toContain("divide X damage among any number of targets");
-    expect(line).not.toContain("divide 0 damage");
+    expect(line).toContain("divide X among any number of targets");
+    expect(line).not.toContain("divide 0");
   });
 
   it("a clause with no divide shows nothing about dividing", () => {

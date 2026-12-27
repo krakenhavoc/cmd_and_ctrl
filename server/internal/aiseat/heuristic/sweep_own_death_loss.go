@@ -48,14 +48,16 @@ func (st *state) sweepOwnDeathLoss(sweeps []protocol.SweepView, x int, spares ma
 	if per == 0 {
 		return 0
 	}
-	dead := st.sweepDeaths(sweeps, x, spares)
-	n := 0
-	for _, c := range st.bf {
-		if dead[c.InstanceID] && !c.IsToken {
-			n++
+	mult := 1 + st.seatDeathExtraTriggers(st.me)
+	return st.expectedDeathLoss(sweeps, x, spares, func(dead map[string]bool) int {
+		n := 0
+		for _, c := range st.bf {
+			if dead[c.InstanceID] && !c.IsToken {
+				n++
+			}
 		}
-	}
-	return per * n * (1 + st.seatDeathExtraTriggers(st.me))
+		return per * n * mult
+	})
 }
 
 // sweepOwnDeathCost is what the bot's own death triggers cost it for a
@@ -73,7 +75,7 @@ func (p *Policy) sweepOwnDeathCost(st *state, card *protocol.CardView, sweeps []
 		life -= x
 	}
 	if p.cfg.PriceSweepDrains {
-		life -= st.sweepDrainLoss(sweeps, x, p.cfg.DrainOthersOnly)
+		life -= st.sweepDrainLoss(sweeps, x, spares, p.cfg.DrainOthersOnly)
 	}
 	if life-loss < p.cfg.LifeFloor {
 		return 0, true

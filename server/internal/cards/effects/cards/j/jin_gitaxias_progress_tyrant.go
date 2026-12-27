@@ -65,6 +65,7 @@ func jinCopyThatSpell(g *game.Game, item *game.StackItem) error {
 	return effects.CopySpell{
 		StackID:          ctx.Trigger().Event.CardID,
 		ChooseNewTargets: true,
+		FromLastKnown:    true,
 	}.Apply(ctx)
 }
 

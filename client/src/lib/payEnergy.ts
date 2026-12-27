@@ -84,13 +84,14 @@ export function payAmountCanSubmit(pa: PayAmountView, n: number): boolean {
   return payAmountAnswerable(pa, n) && (n > 0 || !payAmountPays(pa));
 }
 
-const UNIT_WORDS: Record<PayAmountView["unit"], string> = {
+// #8889: "other" has no words. All the client knows of it is that the
+// number means something to the card, whose question says what.
+const UNIT_WORDS: Partial<Record<PayAmountView["unit"], string>> = {
   damage: "1 damage",
   counters: "1 counter",
   cards: "1 card",
   power: "+1 to the X",
   tax: "{1} more to pay",
-  other: "1 more",
   assist: "{1} of the spell's cost",
 };
 
@@ -99,7 +100,7 @@ const UNIT_WORDS: Record<PayAmountView["unit"], string> = {
 export function payAmountHint(pa: PayAmountView, sourceName: string): string {
   const goal = pa.goal ?? 0;
   const amount = pa.min > 0 ? "one or more" : "any amount of";
-  const each = UNIT_WORDS[pa.unit] ?? "1 more";
+  const each = UNIT_WORDS[pa.unit];
   let parts: string[];
   switch (payAmountResource(pa)) {
     case "mana":
@@ -113,7 +114,7 @@ export function payAmountHint(pa: PayAmountView, sourceName: string): string {
     case "life":
       parts = [
         `Pay ${amount} life, up to ${pa.max}, or nothing.`,
-        `Each life is ${each} for ${sourceName}.`,
+        each ? `Each life is ${each} for ${sourceName}.` : "",
       ];
       break;
     case "none":
@@ -121,15 +122,25 @@ export function payAmountHint(pa: PayAmountView, sourceName: string): string {
         pa.no_max
           ? `Choose any number from ${pa.min} up.`
           : `Choose a number from ${pa.min} to ${pa.max}.`,
-        `Each point is ${each} for ${sourceName}${pa.self_damage ? ", and you are dealt the same amount" : ""}.`,
+        each
+          ? `Each point is ${each} for ${sourceName}${pa.self_damage ? ", and you are dealt the same amount" : ""}.`
+          : "",
       ];
       break;
     default:
       parts = [
         `Pay ${amount} energy, up to ${pa.max}, or nothing.`,
-        `Each energy is ${each} for ${sourceName}.`,
+        each ? `Each energy is ${each} for ${sourceName}.` : "",
       ];
   }
-  if (goal > 0) parts.push(`The stepper starts at ${goal}, the amount the card is asking for.`);
-  return parts.join(" ");
+  // A number that is chosen and not paid starts at a suggestion: the card
+  // asks for none in particular.
+  if (goal > 0) {
+    parts.push(
+      payAmountPays(pa)
+        ? `The stepper starts at ${goal}, the amount the card is asking for.`
+        : `The stepper starts at ${goal}, a suggestion.`,
+    );
+  }
+  return parts.filter((p) => p !== "").join(" ");
 }

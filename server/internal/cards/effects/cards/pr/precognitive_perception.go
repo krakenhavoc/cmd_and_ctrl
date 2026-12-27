@@ -23,7 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Draws: 3, Answers: game.AnswerValue, Scry: 3},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
-			if effects.B14InYourMainPhase(ctx.Game, ctx.Controller()) {
+			if effects.CastInYourMainPhase(ctx) {
 				return effects.Scry{Player: ctx.Controller(), N: 3, ThenTail: ctx.Tail(precognitivePerceptionDraw)}.Apply(ctx)
 			}
 			return effects.DrawCards{N: 3}.Apply(ctx)

@@ -32,12 +32,18 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // whole life refuses it.
 
 // sweepDrainLoss is the life the opponents' declared death drains take
-// from the bot when the sweeps resolve at X.
-func (st *state) sweepDrainLoss(sweeps []protocol.SweepView, x int, othersOnly bool) int {
+// from the bot when the sweeps resolve at X, sparing spares. A partial
+// sweep's deaths count in expectation (sweep_partial_deaths.go).
+func (st *state) sweepDrainLoss(sweeps []protocol.SweepView, x int, spares map[string]bool, othersOnly bool) int {
 	if len(sweeps) == 0 || st.view == nil {
 		return 0
 	}
-	return st.deathDrainsOn(st.me, "", st.sweepDeaths(sweeps, x, nil), othersOnly)
+	if !st.partialSweepDeaths {
+		spares = nil // #9144: the cast's spares were charged as deaths
+	}
+	return st.expectedDeathLoss(sweeps, x, spares, func(dead map[string]bool) int {
+		return st.deathDrainsOn(st.me, "", dead, othersOnly)
+	})
 }
 
 // deathDrainsOn is the life the declared death drains take from seat
@@ -136,15 +142,15 @@ func (st *state) closestToDeadFor(id, loser string) bool {
 
 // sweepDrainCost is what the drains cost the bot at its life, and
 // whether the sweep must be refused because they would kill it.
-func (p *Policy) sweepDrainCost(st *state, sweeps []protocol.SweepView, x int) (float64, bool) {
-	if st.sweepStartsDrainLoop(p.cfg, sweeps, x) {
+func (p *Policy) sweepDrainCost(st *state, sweeps []protocol.SweepView, x int, spares map[string]bool) (float64, bool) {
+	if st.sweepStartsDrainLoop(p.cfg, sweeps, x, spares) {
 		// #8011 (drain_loop.go): the deaths start an opponent's loop.
 		return 0, true
 	}
 	if !p.cfg.PriceSweepDrains {
 		return 0, false
 	}
-	loss := st.sweepDrainLoss(sweeps, x, p.cfg.DrainOthersOnly)
+	loss := st.sweepDrainLoss(sweeps, x, spares, p.cfg.DrainOthersOnly)
 	if loss <= 0 {
 		return 0, false
 	}

@@ -30,7 +30,7 @@
 // StackLinger.svelte measures, draws and flies.
 
 import type { GameView, LogEvent, StackItemView } from "./protocol";
-import type { StackLaneModel } from "./stackLane";
+import type { StackLaneItem, StackLaneModel } from "./stackLane";
 import { cardImageURL } from "./cardImage";
 import { cardSelector } from "./boardAnchor";
 import { emptyBeatTracker, track, type BeatTracker } from "./combatBeats";
@@ -184,15 +184,21 @@ export function trackLinger(
   return { tracker, lingers, fades, primed: false };
 }
 
+function imageOf(it: StackLaneItem, size: "normal" | "small", back: string): string | null {
+  if (it.previewCard) return cardImageURL(it.previewCard, size);
+  return it.artCard === null && it.raw.kind !== "spell" ? null : back;
+}
+
 /** The items the stack draws, as the linger keeps them. */
 export function lingerItemsFrom(model: Pick<StackLaneModel, "stackItems">): LingerItem[] {
   return model.stackItems.map((it) => ({
     id: it.id,
     kind: it.raw.kind,
     name: it.name,
-    // As the pile draws it: a card the viewer may not see is a back.
-    image: it.previewCard ? cardImageURL(it.previewCard, "normal") : "/card-back.jpg",
-    thumb: it.previewCard ? cardImageURL(it.previewCard, "small") : "/card-back-small.jpg",
+    // As the pile draws it: a card the viewer may not see is a back, and
+    // an ability with no card to show has no image (#8976).
+    image: imageOf(it, "normal", "/card-back.jpg"),
+    thumb: imageOf(it, "small", "/card-back-small.jpg"),
     casterColor: it.casterColor,
     isCopy: it.raw.is_copy === true,
   }));

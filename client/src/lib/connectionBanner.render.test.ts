@@ -82,7 +82,7 @@ describe("the connection banner", () => {
     expect(el?.classList.contains("tone-ended")).toBe(true);
     expect(el?.textContent).toContain(L.gameClosed);
     expect(container.querySelector("button.retry")).toBeNull();
-    expect(container.querySelector("a.retry")?.getAttribute("href")).toBe("#/lobby");
+    expect(container.querySelector("a.leave")?.getAttribute("href")).toBe("#/lobby");
   });
 
   // The whole point: it goes away on its own when the table comes
@@ -117,16 +117,66 @@ describe("the retry control", () => {
     const onRetry = vi.fn();
     const { container } = mount({ status: "session_ended", onRetry });
     expect(container.querySelector("button.retry")).toBeNull();
-    const link = container.querySelector("a.retry");
+    const link = container.querySelector("a.leave");
     expect(link).not.toBeNull();
     expect(link?.getAttribute("href")).toBe("#/login");
   });
 
   it("links a signed-in identity to Tables instead", () => {
     const { container } = mount({ status: "session_ended", signedIn: true });
-    const link = container.querySelector("a.retry");
+    const link = container.querySelector("a.leave");
     expect(link?.getAttribute("href")).toBe("#/lobby");
     expect(link?.textContent).toContain("Tables");
+  });
+});
+
+// #8860: the strip lies over the command bar and its Lobby button.
+describe("the way out", () => {
+  const ALL_BANNERS = [
+    "reconnecting",
+    "disconnected",
+    "session_ended",
+    "table_closed",
+    "table_missing",
+    "no_seat",
+    "seat_lost",
+    "seat_elsewhere",
+  ] as const;
+
+  it.each(ALL_BANNERS)("is in the %s banner", (status) => {
+    const { container } = mount({ status, onRetry: vi.fn(), onLeave: vi.fn() });
+    expect(banner(container)?.querySelectorAll(".leave").length).toBe(1);
+  });
+
+  it("is the table's own while the client is still trying", () => {
+    const onLeave = vi.fn();
+    const { container } = mount({ status: "reconnecting", onLeave, leaveLabel: "Back to draft" });
+    const button = container.querySelector("button.leave");
+    expect(button?.textContent).toBe("Back to draft");
+    click(button as Element);
+    expect(onLeave).toHaveBeenCalledTimes(1);
+  });
+
+  it("sits beside Try again for a missing table and Back to your seat", () => {
+    const onRetry = vi.fn();
+    const { container, setProps } = mount({ status: "table_missing", onRetry });
+    expect(container.querySelector("button.retry")?.textContent).toBe("Try again");
+    expect(container.querySelector("a.leave")?.getAttribute("href")).toBe("#/lobby");
+    setProps({ status: "seat_elsewhere", onRetry });
+    expect(container.querySelector("button.retry")?.textContent).toBe(L.backToSeat);
+    click(container.querySelector("button.retry") as Element);
+    expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("with no board behind it", () => {
+  it("is a card once the client has its answer, and a strip until then", () => {
+    const { container, setProps } = mount({ status: "reconnecting", attempt: 1, hasBoard: false });
+    expect(banner(container)?.classList.contains("as-card")).toBe(false);
+    setProps({ status: "no_seat", hasBoard: false });
+    expect(banner(container)?.classList.contains("as-card")).toBe(true);
+    setProps({ status: "no_seat", hasBoard: true });
+    expect(banner(container)?.classList.contains("as-card")).toBe(false);
   });
 });
 

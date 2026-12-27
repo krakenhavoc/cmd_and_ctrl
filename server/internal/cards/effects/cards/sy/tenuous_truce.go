@@ -32,7 +32,7 @@ func init() {
 		Name:         "Tenuous Truce",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantPlayer(effects.Opponent()),
-		Purpose:      game.Purpose{Aura: game.AuraHarm},
+		Purpose:      game.Purpose{Aura: game.AuraHarm, EnchantedPlayerDraws: 1},
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventBeginEndStep, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return source.AttachedTo.Kind == game.TargetPlayer && source.AttachedTo.ID != uuid.Nil && ev.Actor == source.AttachedTo.ID

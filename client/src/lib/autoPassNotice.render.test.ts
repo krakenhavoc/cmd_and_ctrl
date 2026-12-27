@@ -10,7 +10,13 @@ import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
 import AutoPassNotice from "./components/board/AutoPassNotice.svelte";
 import { _resetForTests as resetDock } from "./dock";
 import { L } from "./labels";
-import { PASS_NOTICE_MS, type PassNotice, type PassNoticeFacts } from "./passReason";
+import {
+  PASS_NOTICE_MS,
+  UNMATCHED_ANSWER_PASS_REASON,
+  VALUE_INSTANT_PASS_REASON,
+  type PassNotice,
+  type PassNoticeFacts,
+} from "./passReason";
 import type { PlayerView } from "./protocol";
 import { GameClient } from "./ws";
 import { render, click, cleanup, flushSync } from "./test/render.svelte";
@@ -123,6 +129,20 @@ describe("the auto-pass chip (#3343)", () => {
     mount();
     expect(chip()).not.toBeNull();
     expect(text(chip())).toContain("Passed for you: nothing to respond with");
+  });
+
+  it("is read out only when the viewer held a card they could have cast", () => {
+    const live = (): string | null | undefined =>
+      chip()?.querySelector(".dock-question")?.getAttribute("aria-live");
+    mount();
+    expect(chip()).not.toBeNull();
+    expect(live()).toBeNull();
+    cleanup();
+    mount({ notice: { ...notice(), reason: UNMATCHED_ANSWER_PASS_REASON } });
+    expect(live()).toBe("polite");
+    cleanup();
+    mount({ notice: { ...notice(), reason: `stack hold ended, ${VALUE_INSTANT_PASS_REASON}` } });
+    expect(live()).toBe("polite");
   });
 
   it("offers Undo, which sends the ordinary undo action and closes the chip", () => {

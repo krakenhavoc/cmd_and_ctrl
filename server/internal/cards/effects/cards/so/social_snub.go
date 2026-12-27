@@ -58,9 +58,9 @@ func init() {
 }
 
 // socialSnubCopy is the "yes" of the cast trigger: copy the spell it came
-// from, which is still on the stack beneath the trigger.
+// from, as it last existed on the stack if it was countered (CR 608.2h).
 var socialSnubCopy = effects.MayYes("confirm/social-snub-copy", func(ctx *effects.Context, r game.ConfirmAnswer) error {
-	return effects.CopySpell{StackID: ctx.Source(), Controller: r.Chooser}.Apply(ctx)
+	return effects.CopySpell{StackID: ctx.Source(), Controller: r.Chooser, FromLastKnown: true}.Apply(ctx)
 })
 
 // socialSnubDrain is "each opponent loses 1 life and you gain 1 life", once

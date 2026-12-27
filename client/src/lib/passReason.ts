@@ -171,6 +171,17 @@ export function passNoticeUndoable(n: PassNotice, f: PassNoticeFacts): boolean {
   return f.undoBlocked === null;
 }
 
+/**
+ * passNoticeSpoken: whether a screen reader is told of the pass. Auto-pass
+ * runs at almost every step, so only a pass made while the viewer held a
+ * card they could have cast is read out; the chip shows them all.
+ */
+export function passNoticeSpoken(n: PassNotice): boolean {
+  return (
+    n.reason.includes(VALUE_INSTANT_PASS_REASON) || n.reason.includes(UNMATCHED_ANSWER_PASS_REASON)
+  );
+}
+
 /** The chip's sentence. */
 export function passNoticeText(n: PassNotice): string {
   return `Passed for you: ${n.reason}`;
@@ -194,7 +205,7 @@ export function passNoticeRequest(
     tag: "auto-pass",
     tone: "plain",
     question: passNoticeText(n),
-    live: true,
+    live: passNoticeSpoken(n),
     row: undoable
       ? [
           {

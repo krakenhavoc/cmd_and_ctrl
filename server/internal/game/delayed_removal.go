@@ -114,6 +114,12 @@ func (g *Game) RemovalForView(dt *DelayedTrigger) (DelayedRemoval, []uuid.UUID) 
 		for _, o := range dt.Params.Objects {
 			add(o.ID, o.Epoch, true)
 		}
+		// A listed card a pinned body has no pin for (delayed_pins.go).
+		for _, id := range dt.Cards {
+			if _, pinned := pinnedEpoch(dt.Params.Objects, id); !pinned {
+				add(id, 0, false)
+			}
+		}
 	case dt.Params.Object.ID != uuid.Nil:
 		add(dt.Params.Object.ID, dt.Params.Object.Epoch, true)
 	case len(dt.Cards) > 0:

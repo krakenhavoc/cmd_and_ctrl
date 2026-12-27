@@ -56,8 +56,11 @@
     // action's {X} (Aurelia's Vindicator's turn face up {X}{3}{W}), whose
     // ceiling is the server's own `x_max`: every X up to it is payable, so
     // there is no preview to ask for (the preview prices a cast or an
-    // ability, never a special action).
-    maxXUnit?: "energy" | "loyalty" | "mana";
+    // ability, never a special action). #8887: "life" for "pay X life"
+    // (Toxic Deluge, Krumar Initiate), whose ceiling the server counts.
+    maxXUnit?: "energy" | "loyalty" | "mana" | "life";
+    // The viewer's life total, shown beside an X paid in life.
+    life?: number;
     // #2581: a spell's printed "X can't be greater than <count>" —
     // the card's `x_max`, read for the viewer. The server refuses more
     // (CR 601.2b), so the input does too. The live preview reports the
@@ -90,6 +93,7 @@
     minX = 0,
     maxX = undefined,
     maxXUnit = "energy",
+    life = 0,
     xCeiling = undefined,
     xValues = undefined,
     castParams = {},
@@ -136,7 +140,14 @@
     const key = card ? `${card.instance_id}:${abilityIndex ?? "cast"}` : null;
     if (key !== lastKey) {
       lastKey = key;
-      x = xValues ? snapToValues(suggestedMax) : capX(Math.max(floor, suggestedMax));
+      // #8887: an X paid in life opens at the least the player may pay. The
+      // mana says nothing about how much life they want to spend, and Enter
+      // is one key away.
+      x = xValues
+        ? snapToValues(suggestedMax)
+        : maxXUnit === "life"
+          ? floor
+          : capX(Math.max(floor, suggestedMax));
       preview = null;
       bestX = undefined;
       bestAskedFor = null;
@@ -194,10 +205,11 @@
   }
 
   // openAtBest moves the field to the server's largest payable X, unless
-  // the player has already typed one. No answer leaves the field alone.
+  // the player has already typed one. No answer leaves the field alone, and
+  // so does an X paid in life (#8887): the mana it could pay is no advice.
   function openAtBest(best: number | undefined): void {
     bestX = best;
-    if (best === undefined || touched) return;
+    if (best === undefined || touched || maxXUnit === "life") return;
     x = capX(Math.max(floor, best));
   }
 
@@ -263,22 +275,29 @@
     {:else if maxXUnit === "mana"}
       <!-- #5249: the server priced every X up to maxX already. -->
       <p class="prompt-hint">{L.xPickerManaCeiling(maxX ?? 0)}</p>
-    {:else if card.additional_cost?.demands_x}
+    {:else if maxXUnit === "life"}
       <!-- S23: Toxic Deluge's X is paid in LIFE, not mana, so the
            auto-tap line below is about the flat printed cost and
            says nothing about whether the X itself is affordable.
            Name the real price instead of letting a green
-           "affordable" imply it covers both. -->
-      <p class="prompt-hint">
-        {card.additional_cost.label ?? "Pay X life"} as an additional cost. You'll pay {x} life.
-      </p>
+           "affordable" imply it covers both. #8887: and the life there
+           is to pay it from. -->
+      <p class="prompt-hint">{L.xPickerLife(x, life, maxX ?? 0)}</p>
+    {:else if card.additional_cost?.demands_x}
+      <!-- The other costs that count X (discard, exile, blight X): paid
+           in neither mana nor life. -->
+      <p class="prompt-hint">{card.additional_cost.label ?? "Choose X"} as an additional cost.</p>
     {:else}
       <p class="prompt-hint">
         Pick a value for X. The check below reads your untapped sources and says whether auto-tap
         can pay for it.
       </p>
     {/if}
-    {#if bestX !== undefined && maxXUnit !== "mana" && !card.additional_cost?.demands_x}
+    {#if bestX !== undefined && maxXUnit === "life"}
+      <!-- #8887: {X} in the mana cost beside "pay X life" (Bond of Agony):
+           X is bounded by both. -->
+      <p class="prompt-hint">{L.xPickerManaCeiling(Math.min(bestX, maxX ?? 0))}</p>
+    {:else if bestX !== undefined && maxXUnit !== "mana" && !card.additional_cost?.demands_x}
       <!-- #7578: the server's largest payable X, where the field opened. -->
       <p class="prompt-hint">{L.xPickerManaCeiling(bestX)}</p>
     {/if}

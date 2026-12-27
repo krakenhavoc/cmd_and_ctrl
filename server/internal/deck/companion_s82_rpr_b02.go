@@ -54,8 +54,10 @@ func init() {
 		}),
 	}
 	// Lutri, the Spellchaser: "Each nonland card in your starting deck has a
-	// different name."
-	companionConditions["158a6225-a246-4fd6-aa57-0df8067b4383"] = companionCondition{
+	// different name." A singleton deck always meets it, which is why
+	// Commander bans Lutri as a companion (companionViolations); the
+	// condition still counts at a Casual table and in a 60-card format.
+	companionConditions[lutriOracleID] = companionCondition{
 		Text:      "each nonland card in your starting deck must have a different name",
 		Offenders: lutriOffenders,
 	}
@@ -68,6 +70,12 @@ func init() {
 		}),
 	}
 }
+
+// lutriOracleID is Lutri, the Spellchaser. Commander bans it as a companion
+// only (the February 9, 2026 announcement, which unbanned it in the deck
+// and as a commander), and Scryfall's legality has no value for that: it
+// reads "legal". So the ban is kept here.
+const lutriOracleID = "158a6225-a246-4fd6-aa57-0df8067b4383"
 
 // kaheeraTypes are the creature types Kaheera's condition allows.
 var kaheeraTypes = []string{"Cat", "Elemental", "Nightmare", "Dinosaur", "Beast"}

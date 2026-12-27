@@ -101,6 +101,10 @@ func (g *Game) DrawCard(playerID uuid.UUID) error {
 	if err := g.drawCardLocked(playerID); err != nil {
 		return err
 	}
+	// #8910: a draw is not a route, so it does not run the prune a card
+	// moved by hand does, and the drawn card can be the last one an open
+	// pick from the library still offered.
+	g.pruneCardSetChoicesLocked()
 	// Sandbox draw is a special action; the drawer keeps priority
 	// and CR 117.5 puts SBAs + the trigger drain here (Smothering
 	// Tithe, Consecrated Sphinx watch draws).
@@ -13886,8 +13890,8 @@ func (g *Game) SetUndoLimit(actor uuid.UUID, limit int) error {
 
 // SpendUndo decrements the named player's UndosRemaining if they
 // have any to spend; returns ErrNoUndosRemaining when the budget is
-// exhausted. Called from the room layer immediately before a successful
-// RestoreFrom so the budget is only debited on a successful undo.
+// exhausted. Called from the room layer immediately after a successful
+// RestoreForUndo so the budget is only debited on a successful undo.
 //
 // Returns ErrPlayerNotFound for an unseated playerID. Admin / spectator
 // undos (callerID uuid.Nil) bypass this entirely — the room layer

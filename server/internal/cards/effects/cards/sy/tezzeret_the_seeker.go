@@ -21,8 +21,8 @@ import (
 // −X is LoyaltyMinusX: X is announced with the activation, no more than
 // Tezzeret's loyalty (CR 606.6), and read at resolution. X = 0 still
 // finds a mana value 0 artifact, so the guard allowlists it rather than
-// declaring XMatters. The search is SearchLibrary's, which shuffles
-// afterwards; finding nothing is legal (CR 701.23b).
+// declaring XMatters. The library is shuffled afterwards whether or not
+// a card is found; finding nothing is legal (CR 701.23b).
 //
 // −5 locks the set of artifacts you control as it resolves (CR 611.2c):
 // one that arrives later this turn is not animated. Each becomes a
@@ -65,10 +65,11 @@ func init() {
 						Predicate: func(c game.Card) bool {
 							return c.IsArtifact() && c.ManaValue() <= x
 						},
-						Dest:   game.ZoneBattlefield,
-						Limit:  1,
-						Reason: "Tezzeret the Seeker — an artifact card with mana value X or less",
-						Source: ctx.Source(),
+						Dest:    game.ZoneBattlefield,
+						Limit:   1,
+						Shuffle: true,
+						Reason:  "Tezzeret the Seeker — an artifact card with mana value X or less",
+						Source:  ctx.Source(),
 					}.Apply(ctx)
 				},
 			},

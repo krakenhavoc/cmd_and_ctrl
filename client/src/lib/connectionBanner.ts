@@ -20,7 +20,7 @@
 // build time. That matters: ws.ts imports OFFLINE_ERROR_CODE and
 // offlineSendMessage from HERE, so turning this into a value import
 // would close a genuine runtime cycle. It stays `import type`.
-import { SIGNED_IN_RETURN_LINK } from "./joinRecovery";
+import { GUEST_RETURN_ADVICE, SIGNED_IN_RETURN_LINK } from "./joinRecovery";
 import { L } from "./labels";
 import { SERVER_FULL_MESSAGE } from "./serverFull";
 import type { ConnectionStatus } from "./ws";
@@ -76,7 +76,8 @@ export function usesFreezeVocabulary(text: string): boolean {
 
 // offlineSendMessage is the toast text for a frame that could not be
 // sent because the socket is down. `what` names the frame in the
-// player's terms — `action "pass_priority"`, `chat message`, `ping`.
+// player's terms, never by its wire name (#9136): `last action`,
+// `chat message`, `ping`.
 //
 // It says three things in order, all of which were previously
 // unsaid: the connection is the problem, the specific thing you just
@@ -89,7 +90,8 @@ export function offlineSendMessage(what: string): string {
 // ladder; "lost" is a connection that will not come back on its own
 // but might, later, with no action from the player; "ended" (#1475)
 // is the banner that will NEVER clear itself — the session is gone
-// and only signing in again fixes it, or (#5082) the table was closed.
+// and only signing in again fixes it, or the server would not have this
+// tab at this table (#5082, #8860).
 export type BannerTone = "retrying" | "lost" | "ended";
 
 export interface ConnectionBannerState {
@@ -98,12 +100,12 @@ export interface ConnectionBannerState {
   headline: string;
   /** What is on screen and what is not happening. */
   detail: string;
-  /** Label for the manual retry control. Empty when `link` is set instead. */
+  /** Label for the manual retry control. Empty when retrying cannot help. */
   retryLabel: string;
   /**
-   * Where to send the player instead of retrying (#1475's "ended"
-   * tone only). A dead session cannot be fixed by dialling harder, so
-   * this replaces the retry button with a real navigation.
+   * Where to send the player (the "ended" tone only). A dead session
+   * cannot be fixed by dialling harder (#1475), so there this replaces
+   * the retry button with a real navigation.
    */
   link?: { href: string; label: string };
 }
@@ -116,12 +118,23 @@ export interface ConnectionBannerState {
 // its own "waiting for snapshot…" state for that. Marking it stale
 // would put a scary banner on every normal page load.
 export function boardIsStale(status: ConnectionStatus): boolean {
-  return (
-    status === "reconnecting" ||
-    status === "disconnected" ||
-    status === "session_ended" ||
-    status === "table_closed"
-  );
+  return status === "reconnecting" || status === "disconnected" || dialingStopped(status);
+}
+
+// dialingStopped reports a status only the player can leave: the client
+// has an answer and is not dialling.
+export function dialingStopped(status: ConnectionStatus): boolean {
+  switch (status) {
+    case "session_ended":
+    case "table_closed":
+    case "table_missing":
+    case "no_seat":
+    case "seat_lost":
+    case "seat_elsewhere":
+      return true;
+    default:
+      return false;
+  }
 }
 
 // actionsDisabled reports whether action affordances should be shown
@@ -155,14 +168,21 @@ function attemptPhrase(attempt: number): string {
 // the time that status lands, the dead session itself has usually
 // already been cleared (authFetch's own 401 handling), so the caller
 // passes what it last knew about who was signed in rather than this
-// module reading a session store that may already be empty.
+// module reading a session store that may already be empty. "seat_lost"
+// reads it too: a guest's seat needs a new link, a person's a sign-in.
+//
+// `hasBoard` is false when no snapshot ever came, so nothing here may
+// talk about a board that is not on screen (#8860).
 export function connectionBanner(
   status: ConnectionStatus,
   attempt: number,
   signedIn = false,
   full = false,
+  hasBoard = true,
 ): ConnectionBannerState | null {
   if (!boardIsStale(status)) return null;
+  const about = (detail: string): string =>
+    hasBoard ? `${STALE_BOARD_SENTENCE} ${detail}` : detail;
   // Turned away at the server's connection cap (ADR 0148): not a
   // dropped link, so the banner says what is true instead.
   if (full && status === "reconnecting") {
@@ -177,7 +197,7 @@ export function connectionBanner(
     return {
       tone: "retrying",
       headline: "Connection lost — reconnecting",
-      detail: `${STALE_BOARD_SENTENCE} ${attemptPhrase(attempt)}`,
+      detail: about(attemptPhrase(attempt)),
       retryLabel: "Try now",
     };
   }
@@ -188,8 +208,54 @@ export function connectionBanner(
     return {
       tone: "ended",
       headline: L.gameClosed,
-      detail: `${STALE_BOARD_SENTENCE} Head to Tables to find another game.`,
+      detail: about("Head to Tables to find another game."),
       retryLabel: "",
+      link: SIGNED_IN_RETURN_LINK,
+    };
+  }
+  // #8860. Not "deleted": a table the last boot left on disk answers the
+  // same and can come back, so this one keeps a way to try again.
+  if (status === "table_missing") {
+    return {
+      tone: "ended",
+      headline: L.tableMissing,
+      detail: about("It may have been deleted. If you expected it to be here, try again later."),
+      retryLabel: "Try again",
+      link: SIGNED_IN_RETURN_LINK,
+    };
+  }
+  if (status === "no_seat") {
+    return {
+      tone: "ended",
+      headline: L.notAtTable,
+      detail: about(
+        signedIn
+          ? "To play or watch, open an invite link for it."
+          : `To play or watch, open an invite link for it. ${GUEST_RETURN_ADVICE}`,
+      ),
+      retryLabel: "",
+      link: SIGNED_IN_RETURN_LINK,
+    };
+  }
+  if (status === "seat_lost") {
+    return {
+      tone: "ended",
+      headline: L.seatLost,
+      detail: about(
+        signedIn
+          ? "Another tab changed who is signed in. Sign in as yourself again to get back to your seat."
+          : `Another tab joined a different table or signed in, and a browser keeps only one guest seat. ${GUEST_RETURN_ADVICE}`,
+      ),
+      retryLabel: "",
+      link: SIGNED_IN_RETURN_LINK,
+    };
+  }
+  if (status === "seat_elsewhere") {
+    return {
+      tone: "ended",
+      headline: L.seatElsewhere,
+      detail: about("Your seat here is still yours."),
+      retryLabel: L.backToSeat,
       link: SIGNED_IN_RETURN_LINK,
     };
   }
@@ -198,8 +264,8 @@ export function connectionBanner(
       tone: "ended",
       headline: "Your session ended — sign in again",
       detail: signedIn
-        ? `${STALE_BOARD_SENTENCE} Head to Tables to get back to an open table.`
-        : `${STALE_BOARD_SENTENCE} Nothing you do will reach the game until you sign in again.`,
+        ? about("Head to Tables to get back to an open table.")
+        : about("Nothing you do will reach the game until you sign in again."),
       retryLabel: "",
       link: signedIn ? SIGNED_IN_RETURN_LINK : { href: "#/login", label: "Sign in" },
     };
@@ -207,14 +273,14 @@ export function connectionBanner(
   return {
     tone: "lost",
     headline: "Disconnected from the table",
-    detail: `${STALE_BOARD_SENTENCE} Nothing you do will reach the game until the connection is back.`,
+    detail: about("Nothing you do will reach the game until the connection is back."),
     retryLabel: "Reconnect",
   };
 }
 
 // connectionAnnouncement is the line read into the aria-live region on
 // a status change. Separate from the banner copy because it covers all
-// six states, not just the four that render a banner: a screen-reader
+// states, not just the ones that render a banner: a screen-reader
 // user needs to be told the table came BACK at least as much as they
 // need to be told it went away, and the banner says that by vanishing
 // silently.
@@ -232,5 +298,13 @@ export function connectionAnnouncement(status: ConnectionStatus, attempt: number
       return "Your session ended. Sign in again to get back to the table.";
     case "table_closed":
       return `${L.gameClosed} The board is not live.`;
+    case "table_missing":
+      return `${L.tableMissing} You can try again, or go to Tables.`;
+    case "no_seat":
+      return `${L.notAtTable} Go to Tables to find another game.`;
+    case "seat_lost":
+      return `${L.seatLost} Go to Tables to find another game.`;
+    case "seat_elsewhere":
+      return `${L.seatElsewhere} Your seat here is still yours.`;
   }
 }

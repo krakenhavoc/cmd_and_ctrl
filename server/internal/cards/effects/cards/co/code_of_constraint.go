@@ -15,7 +15,7 @@ import (
 //	 creature and it doesn't untap during its controller's next untap step."
 //
 // The -4/-0, then the draw, then the addendum, read as the spell resolves
-// with b14InYourMainPhase (the stack has to empty for a step to end, so that
+// with CastInYourMainPhase (the stack has to empty for a step to end, so that
 // is where it was cast). The tap and the freeze are TapAndFreeze (CR 611.2c).
 // A target that became illegal counters the whole spell, draw included
 // (CR 608.2b).
@@ -38,7 +38,7 @@ func init() {
 			}),
 			effects.Instruction(func(ctx *effects.Context) error { return effects.DrawCards{N: 1}.Apply(ctx) }),
 			effects.Instruction(func(ctx *effects.Context) error {
-				if !effects.B14InYourMainPhase(ctx.Game, ctx.Controller()) {
+				if !effects.CastInYourMainPhase(ctx) {
 					return nil
 				}
 				id, ok := effects.B16FirstLegalTargetCard(ctx)

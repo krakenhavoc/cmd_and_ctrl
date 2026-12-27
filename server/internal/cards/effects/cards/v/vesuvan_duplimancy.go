@@ -36,7 +36,7 @@ func init() {
 					if item.Trigger == nil {
 						return nil
 					}
-					target, ok := g.StackItemSoleTargetForEffect(item.Trigger.Event.CardID)
+					target, ok := g.SpellSoleTargetForEffect(item.Trigger.Event.CardID)
 					if !ok || target.Kind != game.TargetCard {
 						return nil
 					}

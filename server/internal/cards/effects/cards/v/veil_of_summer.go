@@ -1,7 +1,7 @@
 package cardsv
 
 import (
-	"github.com/google/uuid"
+	"strings"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
@@ -17,11 +17,12 @@ import (
 //
 // Three sentences, in printed order:
 //
-//   - THE DRAW reads the turn's casts (anOpponentCastASpellThisTurn):
-//     any EventCast this turn by an opponent whose spell was blue or
-//     black. The colour is read off the card where it is now, the
-//     catalog's existing reading of a past cast (b25CastIsMulticolored);
-//     a copy is not cast (CR 707.10) and never counts.
+//   - THE DRAW reads the turn's casts (anOpponentCastASpellOfColorThisTurn):
+//     any spell an opponent cast this turn that was blue or black as it
+//     became cast (CR 601.2i), so an Adventure counts by its own colour
+//     and one half of a split card by that half's (CR 709.3b, CR 715.3b),
+//     whatever the card is now. A copy is not cast (CR 707.10) and never
+//     counts.
 //   - "SPELLS YOU CONTROL CAN'T BE COUNTERED THIS TURN" is a "this turn"
 //     grant (ADR 0106 §4 decision 2, #1806), read at the counter gate,
 //     so it covers spells already on the stack and spells cast later
@@ -45,7 +46,7 @@ func init() {
 			// The rest of the spell waits for a prompt the draw asks (CR 608.2c, #4155).
 			effects.Instruction(func(ctx *effects.Context) error {
 				blue, black := ctx.TextColor("U"), ctx.TextColor("B")
-				if !anOpponentCastASpellThisTurn(ctx, func(c game.Card) bool { return c.HasColor(blue) || c.HasColor(black) }) {
+				if !anOpponentCastASpellOfColorThisTurn(ctx, blue, black) {
 					return nil
 				}
 				return effects.DrawCards{N: 1}.Apply(ctx)
@@ -80,25 +81,16 @@ func init() {
 	})
 }
 
-// anOpponentCastASpellThisTurn reports whether an opponent of the
-// context's controller has cast a spell this turn that `match` admits —
-// Veil of Summer's "if an opponent has cast a blue or black spell this
-// turn". A filtered scan over g.EventsThisTurn(), the bounded slice
-// that starts at the real turn boundary, with each spell's card looked
-// up where it sits now (b25CastIsMulticolored's reading): a spell
-// whose card has since left every tracked zone is not counted, which
-// is the weaker answer. Copies emit no EventCast (CR 707.10).
-func anOpponentCastASpellThisTurn(ctx *effects.Context, match func(game.Card) bool) bool {
-	opponents := map[uuid.UUID]bool{}
+// anOpponentCastASpellOfColorThisTurn reports whether an opponent of the
+// context's controller has cast a spell this turn that was one of `colors`,
+// read off the cast tally: the colours each spell had as it became cast.
+func anOpponentCastASpellOfColorThisTurn(ctx *effects.Context, colors ...string) bool {
 	for _, id := range ctx.Opponents() {
-		opponents[id] = true
-	}
-	for _, ev := range ctx.Game.EventsThisTurn() {
-		if ev.Kind != game.EventCast || !opponents[ev.Actor] {
-			continue
-		}
-		if c, ok := ctx.Game.LookupCardForEffect(ev.CardID); ok && match(c) {
-			return true
+		cast := ctx.Game.CastTallyFor(id).Colors
+		for _, c := range colors {
+			if c != "" && strings.Contains(cast, c) {
+				return true
+			}
 		}
 	}
 	return false

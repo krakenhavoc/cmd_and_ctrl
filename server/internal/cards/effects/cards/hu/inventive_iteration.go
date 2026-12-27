@@ -86,14 +86,7 @@ func inventiveIterationReturnOrDraw(g *game.Game, item *game.StackItem) error {
 // mana value of the spell just cast until the controller's next turn.
 func livingBreakthroughBan(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
-	spell, ok := g.LookupCardForEffect(item.Trigger.Event.CardID)
-	if !ok {
-		return nil
-	}
-	mv, ok := g.ManaValueForEffect(spell)
-	if !ok {
-		return nil
-	}
+	mv := effects.TriggeringSpellManaValue(g, item)
 	for _, opp := range ctx.Opponents() {
 		if err := (effects.RestrictCasting{
 			Player: opp,

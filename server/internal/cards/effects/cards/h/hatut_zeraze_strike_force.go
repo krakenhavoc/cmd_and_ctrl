@@ -35,7 +35,7 @@ func init() {
 					if n == 0 {
 						return nil
 					}
-					return effects.CopySpell{StackID: item.SourceCardID, Count: n}.Apply(effects.NewContext(g, item))
+					return effects.CopySpell{StackID: item.SourceCardID, Count: n, FromLastKnown: true}.Apply(effects.NewContext(g, item))
 				}),
 			effects.Targeting(effects.WhenThisEnters("Hatut Zeraze Strike Force — destroy up to one target artifact or enchantment", func(g *game.Game, item *game.StackItem) error {
 				return effects.DestroyEachLegalTarget(item, effects.NewContext(g, item))

@@ -77,7 +77,8 @@ const (
 	// AnswerAnimate becomes a creature until end of turn: a creature
 	// land, a Vehicle that animates itself, crew.
 	AnswerAnimate
-	// AnswerMakesBlocker creates one or more creature tokens at instant
+	// AnswerMakesBlocker creates one or more creature tokens, or puts an
+	// untapped creature onto the battlefield (sweep ruling 7), at instant
 	// speed.
 	AnswerMakesBlocker
 	// AnswerValue is the declared "answers nothing": draw, mana, ramp, a

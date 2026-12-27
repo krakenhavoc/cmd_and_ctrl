@@ -198,6 +198,25 @@ export function commanderCostBadge(card: CardView, casts = 0): ExileCostBadge | 
   };
 }
 
+/**
+ * chargedCost is the mana a cast of `card` is charged when it claims
+ * `key` (undefined: its printed cost), read off the server's own price:
+ * the commander tax (CR 903.8) and every cost modifier are in it. The
+ * cost prompts quote it, so a commander cast twice reads {X}{4}{W}
+ * there as it does on its price tag. `quoted` is the string the prompt
+ * would show otherwise, kept for a card the server sends no prices for
+ * (a card in hand) and for a free offer that really is free.
+ */
+export function chargedCost(
+  card: CardView,
+  key: string | undefined,
+  quoted: string | undefined,
+): string | undefined {
+  const price = card.cast_prices?.find((p) => p.alternative_cost === key);
+  if (!price || (!quoted && price.cost === "{0}")) return quoted;
+  return price.cost;
+}
+
 /** The strip's price tag for any entry, or null for none. */
 export function castStripBadge(entry: CastStripEntry): ExileCostBadge | null {
   return entry.zone === "command"

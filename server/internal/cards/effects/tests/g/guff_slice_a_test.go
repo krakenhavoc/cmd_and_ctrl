@@ -396,11 +396,16 @@ func TestGuffaTezzeretMinusXFindsAnArtifactOfManaValueXOrLess(t *testing.T) {
 	if got := effectstest.LoyaltyOf(g, tez); got != 2 {
 		t.Errorf("loyalty after −2 = %d, want 2", got)
 	}
+	from := len(g.Events)
 	effectstest.PassPriorityAroundTable(t, g)
 	effectstest.TakeSearchPrompts(t, g)
 	effectstest.PassPriorityAroundTable(t, g)
 	if _, ok := effectstest.BattlefieldCard(g, small); !ok {
 		t.Error("the mana value 2 artifact was not put onto the battlefield")
+	}
+	// "… then shuffle."
+	if n, shuffled := effectstest.SearchEventsSince(g, from); n != 1 || !shuffled {
+		t.Errorf("%d searches, shuffled %v; want one search and a shuffled library", n, shuffled)
 	}
 	for _, id := range []uuid.UUID{big, bear} {
 		if _, wrong := effectstest.BattlefieldCard(g, id); wrong {

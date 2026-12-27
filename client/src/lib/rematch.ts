@@ -7,8 +7,10 @@
 //   offer       the viewer may offer one and nobody has: a Rematch button
 //   open-table  the viewer offered one: a way back to the new table
 //   ask         the host offered and the offer is open: Join / No thanks
-//   none        nothing (a spectator, a bot's seat, a practice table, an
-//               offer already answered or closed)
+//   watch       the viewer is watching, and the new table exists: Watch
+//               the rematch (#8963)
+//   none        nothing (a bot's seat, a practice table, an offer already
+//               answered or closed)
 //
 // "May offer" is the server's rule, mirrored (lobby.rematchHostLocked): the
 // table's host, or, when every human lost and the bots won so that nobody
@@ -22,7 +24,8 @@ export type RematchPlan =
   | { kind: "none" }
   | { kind: "offer" }
   | { kind: "open-table"; gameID: string }
-  | { kind: "ask"; hostName: string; gameID: string };
+  | { kind: "ask"; hostName: string; gameID: string }
+  | { kind: "watch" };
 
 /** Whether a seat is a person who plays for themselves. */
 function isHuman(s: PlayerView): boolean {
@@ -50,7 +53,9 @@ export function rematchPlan(
   viewerID: string | null,
   practice = false,
 ): RematchPlan {
-  if (practice || !view || view.state !== "ended" || !viewerID) return { kind: "none" };
+  if (practice || !view || view.state !== "ended") return { kind: "none" };
+  if (view.rematch?.you === "spectator") return { kind: "watch" };
+  if (!viewerID) return { kind: "none" };
   const viewer = (view.seats ?? []).find((s) => s.id === viewerID);
   if (!viewer || !isHuman(viewer)) return { kind: "none" };
   const offer = view.rematch;

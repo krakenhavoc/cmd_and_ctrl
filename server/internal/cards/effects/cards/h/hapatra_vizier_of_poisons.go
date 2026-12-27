@@ -19,7 +19,9 @@ import (
 // (CR 608.2b), puts nothing. The second is "you put", the placement's own
 // actor (Nest of Scarabs' b33YouPutMinusCountersOnACreature): Hapatra's own
 // counter makes a Snake, an opponent's counters on their own creatures make
-// none for this controller, and several counters in one event are one Snake.
+// none for this controller. Several counters put on a creature at the same time
+// are one Snake, two creatures with wither damaging it together included
+// (OncePerCombatDamageCounters).
 //
 // No simplification.
 func init() {
@@ -33,10 +35,10 @@ func init() {
 					"Hapatra — you may put a -1/-1 counter on target creature", effects.PutACounterOnTheTarget(game.CounterMinusOne)),
 				effects.Harmful(effects.TargetCreature("target creature"))),
 				"Hapatra — put a -1/-1 counter on the target creature?"),
-			effects.On(game.EventCounterPlaced, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.OncePerCombatDamageCounters(effects.On(game.EventCounterPlaced, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B33YouPutMinusCountersOnACreature(ev, source, g)
 			}, "Hapatra — create a 1/1 green Snake creature token with deathtouch",
-				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 green Snake with deathtouch"), N: 1})),
+				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 green Snake with deathtouch"), N: 1}))),
 		},
 	})
 }

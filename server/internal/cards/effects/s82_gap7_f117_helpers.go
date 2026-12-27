@@ -70,7 +70,7 @@ func Gap7F117LizardDied(ev game.Event, source *game.Card, _ game.Characteristic,
 	if ev.CardID == source.InstanceID {
 		return true
 	}
-	return LeftUnderControlOf(ev, dead) == source.Controller && dead.HasSubtype(source.TextSubtype("Lizard"))
+	return LeftUnderControlOf(ev, dead) == source.Controller && LeftAsSubtype(ev, dead, source.TextSubtype("Lizard"))
 }
 
 // Gap7F117Drain is "target opponent loses 1 life and you gain 1 life"

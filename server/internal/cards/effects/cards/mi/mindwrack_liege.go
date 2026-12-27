@@ -31,7 +31,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{U/R}{U/R}{U/R}{U/R}: You may put a blue or red creature card from your hand onto the battlefield.",
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Answers: game.AnswerMakesBlocker},
 			Cost:    effects.ManaCost("{U/R}{U/R}{U/R}{U/R}"),
 			Effect: effects.Do(effects.PutFromHandOntoBattlefield{
 				Match:    effects.And(effects.Creature(), effects.Or(effects.OfColor("U"), effects.OfColor("R"))),
