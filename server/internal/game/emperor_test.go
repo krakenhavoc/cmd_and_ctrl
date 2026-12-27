@@ -445,3 +445,38 @@ func TestEmperorViewLists(t *testing.T) {
 		t.Error("a free-for-all table lists a range")
 	}
 }
+
+// CR 801.6: a player can't activate the activated abilities of an object
+// outside their range of influence. An "any player may activate" row on
+// an artifact the far emperor controls is out of the active emperor's
+// reach; the same row on a general's artifact two seats away is not.
+func TestEmperorActivatesOnlyWithinRange(t *testing.T) {
+	g := newEmperorGame(t)
+	advanceTo(t, g, StepPrecombatMain)
+	a := g.Turn.ActiveSeat
+	active := g.Seats[a]
+	if !g.IsEmperorLocked(active) {
+		t.Fatalf("seat %d is active, want an emperor (CR 809.4)", a)
+	}
+	var resolvedFor uuid.UUID
+	stubAnyPlayerCard(t, &resolvedFor)
+	far := pushGateCard(g, "Far Hourglass", "Artifact", anyPlayerOracle, g.Seats[(a+3)%6].ID)
+	near := pushGateCard(g, "Near Hourglass", "Artifact", anyPlayerOracle, g.Seats[(a+2)%6].ID)
+	active.ManaPool.AddMana(ManaToken{Color: "C"}, ManaToken{Color: "C"})
+	if err := g.ActivateCatalogAbility(active.ID, far, 1, ActivateAbilityParams{Strict: true}); err == nil {
+		t.Fatal("the emperor activated an ability of the other emperor's artifact, three seats away")
+	}
+	if active.ManaPool.Total() != 2 {
+		t.Fatal("a refused activation spent mana")
+	}
+	if err := g.ActivateCatalogAbility(active.ID, near, 1, ActivateAbilityParams{Strict: true}); err != nil {
+		t.Fatalf("the emperor can't activate the row on a general's artifact two seats away: %v", err)
+	}
+	// Off the variant the same reach is open (the free-for-all reading).
+	ffa := newFourPlayerActiveGame(t)
+	c := ffa.findCardByIDLocked(pushGateCard(ffa, "Hourglass", "Artifact", anyPlayerOracle, ffa.Seats[2].ID))
+	ab := ActivatedAbilitiesForCard(*c)[1]
+	if !ffa.MayActivateForEffect(ffa.Seats[0].ID, *c, ZoneBattlefield, ab, AbilityOrigin{}) {
+		t.Error("a free-for-all table refuses an any-player row across the table")
+	}
+}
