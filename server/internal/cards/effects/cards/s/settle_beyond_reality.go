@@ -30,9 +30,9 @@ func init() {
 			effects.ModeDoing("Exile target creature you don't control.",
 				effects.TargetCreature("target creature you don't control", effects.YouDontControl()),
 				effects.MurdocksExileTheModesTarget),
-			effects.ModeDoing("Exile target creature you control, then return it to the battlefield under its owner's control.",
+			effects.ModeWithPurpose(effects.ModeDoing("Exile target creature you control, then return it to the battlefield under its owner's control.",
 				effects.TargetCreature("target creature you control", effects.YouControl()),
-				effects.FlickerTheModesTarget),
+				effects.FlickerTheModesTarget), effects.ForTargets(effects.FlickersTarget(0))),
 		),
 	})
 }

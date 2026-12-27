@@ -95,7 +95,7 @@ func (p *Policy) triggerTargetValue(st *state, ch *protocol.PendingChoiceView, t
 	v, priced := p.pricedTargetsValue(st, targets, entryOf, nil, src)
 	// #6699: the life the trigger takes for the card it returns
 	// (return_aftermath.go).
-	return v + p.recastKill(st, src, pu, targets) - p.returnLifeLoss(st, pu, targets), priced
+	return v + p.recastKill(st, src, pu, targets) + p.flickerUntaps(st, targets, entryOf) - p.returnLifeLoss(st, pu, targets), priced
 }
 
 // triggerRowTargets is the purpose of src's triggered row with declared

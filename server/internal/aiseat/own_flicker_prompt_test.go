@@ -26,7 +26,26 @@ func TestARunnerDeclinesAFlickerAtALoss(t *testing.T) {
 	}
 }
 
+// Brago's combat damage trigger may take no target at all, so the bot leaves
+// a Hangarback Walker with counters out of it.
+func TestARunnerLeavesCountersOutOfBragosFlicker(t *testing.T) {
+	for _, on := range []bool{true, false} {
+		cfg := heuristic.DefaultConfig()
+		cfg.OwnFlickerChargesLoss = on
+		if kept := walkerKeepsCounters(t, cfg, "Brago, King Eternal", "Legendary Creature — Spirit Noble", "{2}{W}{U}", "fcb0c7db-bd07-4c25-b7f8-b6c207e4f6be", 2, 4); kept != on {
+			t.Errorf("OwnFlickerChargesLoss %v: the Walker kept its counters: %v, want %v", on, kept, on)
+		}
+	}
+}
+
 func soulherderEndStep(t *testing.T, cfg heuristic.Config) (kept bool) {
+	t.Helper()
+	return walkerKeepsCounters(t, cfg, "Soulherder", "Creature — Spirit", "{1}{W}{U}", "92019547-f6db-4ea6-8356-d0a90ace5662", 1, 1)
+}
+
+// walkerKeepsCounters plays one turn of a bot whose board is the named
+// creature and a Hangarback Walker with three +1/+1 counters.
+func walkerKeepsCounters(t *testing.T, cfg heuristic.Config, name, typeLine, cost, oracle string, p, tough int) (kept bool) {
 	t.Helper()
 	g := newSettledTable(t, 8223)
 	advanceToStep(t, g, game.StepPrecombatMain)
@@ -42,7 +61,7 @@ func soulherderEndStep(t *testing.T, cfg heuristic.Config) (kept bool) {
 			s.Hand.Cards = nil
 			s.Command.Cards = nil
 		}
-		g.Battlefield.PushTop(card(uuid.New(), "Soulherder", "Creature — Spirit", "{1}{W}{U}", "92019547-f6db-4ea6-8356-d0a90ace5662", 1, 1))
+		g.Battlefield.PushTop(card(uuid.New(), name, typeLine, cost, oracle, p, tough))
 		w := card(walker, "Hangarback Walker", "Artifact Creature — Construct", "{X}{X}", "dde55256-5259-44e7-a267-fca45a7f0d04", 0, 0)
 		w.Counters = map[string]int{game.CounterPlusOne: 3}
 		g.Battlefield.PushTop(w)

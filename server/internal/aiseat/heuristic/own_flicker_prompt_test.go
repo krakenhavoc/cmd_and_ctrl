@@ -103,3 +103,32 @@ func TestAFlickerResetsLoyalty(t *testing.T) {
 		t.Errorf("the pick is %s with and without the switch, want the walker on 1 loyalty with it", on)
 	}
 }
+
+// Brago's flicker is worth a tapped rock, which comes back untapped, and not
+// a creature's counters. An untapped rock gains nothing.
+func TestATriggersFlickerUntapsARock(t *testing.T) {
+	brago := creature(cardID(1), 0, "Brago", 2, 4, func(c *protocol.CardView) {
+		c.AbilityRows = []protocol.AbilityRowView{{Kind: "triggered", Label: "Exile any number of target nonland permanents you control, then return them",
+			Purpose: &protocol.PurposeView{Targets: &[]protocol.TargetPurposeView{{Slot: 0, Flickers: true}}}}}
+	})
+	herder := creature(cardID(2), 0, "Soulherder", 3, 3, withCounters("+1/+1", 2))
+	ring := rock(cardID(3), 0, "Sol Ring", "{1}", protocol.ManaAbilityView{TapCost: true, Produced: "{C}{C}"})
+	ring.Tapped = true
+	pick := func(cands ...protocol.CardView) string {
+		in := upToInput(t, protocol.LegalTargetsView{Max: 1}, brago.InstanceID, append([]protocol.CardView{brago}, cands...), cands...)
+		return chose(t, in, decide(t, heuristic.New(), in))
+	}
+	if got := pick(herder, ring); got != "Sol Ring" {
+		t.Errorf("the bot chose %q, want the tapped Sol Ring", got)
+	}
+	if got := pick(herder); got != noTarget {
+		t.Errorf("with only a creature's counters to lose the bot chose %q, want %q", got, noTarget)
+	}
+	loot := creature(cardID(4), 0, "Cloudblazer", 2, 2, func(c *protocol.CardView) {
+		c.AbilityRows = []protocol.AbilityRowView{{Kind: "triggered", Label: "When this creature enters, you gain 2 life and draw two cards.", Enters: true}}
+		c.Purpose = &protocol.PurposeView{Draws: 2, LifeGain: 2}
+	})
+	if got := pick(ring, loot); got != "Cloudblazer" {
+		t.Errorf("the bot chose %q, want Cloudblazer's two cards over an untap", got)
+	}
+}

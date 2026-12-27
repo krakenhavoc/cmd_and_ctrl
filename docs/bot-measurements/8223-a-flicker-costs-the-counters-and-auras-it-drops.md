@@ -79,3 +79,23 @@ Tests: `heuristic/own_flicker_prompt_test.go` (each kind of loss, a save from a
 removal under the trigger, loyalty) and `aiseat/own_flicker_prompt_test.go`, which
 plays Soulherder's end step with Hangarback Walker as its only target on the real
 engine: the Walker keeps its counters with the switch and dies without it.
+
+## Brago and twelve more cards
+
+The runs above left out Brago, King Eternal, the main case in #8223, and twelve
+other cards that return their pick at once. With them declared, and a tapped rock
+priced (`flickerUntaps`), on develop `96cf96b236`:
+
+| run | result |
+|---|---|
+| `boteval strength --no-games` | 2769 / 2960, no new miss |
+| `strength --no-suite --seeds 24 --seed 8223800`, on against `heuristic-without:OwnFlickersPriced+DeclineOwnFlicker+OwnFlickerResetsLoyalty` | 26 / 48, 54.2% (95% CI 40.3%–67.4%) |
+
+No stalls. The table is the one above with the local list under Brago instead of
+Yorion. **No difference is detectable**, and how often Brago's trigger chose
+differently was not counted.
+
+Tests: `TestARunnerLeavesCountersOutOfBragosFlicker` (`aiseat`) deals Brago's combat
+damage on the real engine: Hangarback Walker keeps its counters, and loses them with
+`OwnFlickerChargesLoss` off. `TestATriggersFlickerUntapsARock` (`heuristic`) picks a
+tapped Sol Ring over a countered creature, and Cloudblazer over the Sol Ring.
