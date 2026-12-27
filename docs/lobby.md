@@ -6137,7 +6137,8 @@ with the same answer, `This table can't take your reservation` (**403**).
 **Doors-open** (§1). The table is created as the host's (its creator, and
 its named host until they sit down), with the plan's name and create
 options: Planechase, Vanguard, Rank cards, Casual, the last setup's settings (not its bots: the
-seats are held), the voice room, #lfg and results. Nobody is seated, the host
+seats are held; the setup is read now, and one of a format other than Commander is
+skipped, since a scheduled table is a Commander table), the voice room, #lfg and results. Nobody is seated, the host
 included. Opening skips the open-table cap and the create rate limit but
 not the load cap: a full server is tried every minute until the grace
 ends, and then the plan is `missed`. After a restart, a plan more than an
