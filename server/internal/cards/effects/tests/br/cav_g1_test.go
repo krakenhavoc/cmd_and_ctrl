@@ -250,8 +250,8 @@ func TestBusterSwordDrawsThenOffersAFreeCastCappedByTheDamage(t *testing.T) {
 
 // "Equipped creature gets +3/+3 and has protection from each color that's
 // not in your commander's color identity." With a white-blue commander the
-// wearer gets protection from black, red and green; with no commander the
-// identity is colourless and it gets all five.
+// wearer gets protection from black, red and green, with a colourless one
+// from all five, and with no commander from none (the card's rulings).
 func TestCommandersPlateGrantsProtectionFromColorsOutsideTheIdentity(t *testing.T) {
 	for _, tc := range []struct {
 		name     string
@@ -260,7 +260,8 @@ func TestCommandersPlateGrantsProtectionFromColorsOutsideTheIdentity(t *testing.
 		not      []string
 	}{
 		{"white-blue commander", []string{"W", "U"}, []string{"black", "red", "green"}, []string{"white", "blue"}},
-		{"no commander", nil, []string{"white", "blue", "black", "red", "green"}, nil},
+		{"colourless commander", []string{}, []string{"white", "blue", "black", "red", "green"}, nil},
+		{"no commander", nil, nil, []string{"white", "blue", "black", "red", "green"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			g := effectstest.NewCatalogGame(t)
@@ -269,7 +270,7 @@ func TestCommandersPlateGrantsProtectionFromColorsOutsideTheIdentity(t *testing.
 				effectstest.PushBattlefieldCardWithTimestamp(g, game.Card{
 					InstanceID: uuid.New(), Name: "General", TypeLine: "Legendary Creature — Human Soldier",
 					Power: 2, Toughness: 2, Owner: me.ID, Controller: me.ID, IsCommander: true,
-					ColorIdentity: tc.identity,
+					ColorIdentity: tc.identity, OracleID: "11111111-1111-4111-8111-111111111111",
 				})
 			}
 			effectstest.AdvanceToMain(t, g)
@@ -286,7 +287,7 @@ func TestCommandersPlateGrantsProtectionFromColorsOutsideTheIdentity(t *testing.
 			}
 			for _, colour := range tc.not {
 				if effectstest.HasEffectiveKeyword(t, g, bear, "protection from "+colour) {
-					t.Errorf("protection from %s is in the commander's identity", colour)
+					t.Errorf("unexpected protection from %s", colour)
 				}
 			}
 		})

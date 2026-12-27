@@ -24,10 +24,9 @@ import (
 // controller's commander identity (CR 109.5: "your" is the Plate's
 // controller, not the wearer's) through game.CommanderIdentityColorsForEffect
 // and granting "protection from <colour>" for each of the five colours
-// outside it. A controller with no commander has a colourless identity, so
-// the creature is protected from every colour, as the rules read it
-// (CR 903.4f); an identity the engine cannot read grants nothing, never
-// more than printed.
+// outside it: all five for a colourless commander, and none with no
+// commander at all (both are the card's 2020-11-10 rulings). An identity the
+// engine cannot read grants nothing either, never more than printed.
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "cae166de-e681-40a0-83a8-3c17cf40e2fc",
