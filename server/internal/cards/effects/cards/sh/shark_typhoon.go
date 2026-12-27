@@ -15,8 +15,9 @@ import (
 //	 with flying."
 //
 // The cast trigger reads the spell's mana value as the trigger resolves
-// (CR 202.3e: an {X} counts only while the spell is on the stack), and
-// a spell that has already left the stack counts as zero.
+// (CR 202.3e: an {X} is the number chosen while the spell is on the
+// stack), and a spell countered before then as it last existed there
+// (CR 608.2h).
 //
 // The cycling half is the printed pair: the cycling ability draws the
 // card, and a separate "when you cycle this card" trigger, fired from
@@ -46,7 +47,7 @@ func init() {
 					if item.Trigger == nil {
 						return nil
 					}
-					return effects.RfReprintBSharkToken(effects.NewContext(g, item), item.Controller, effects.SpellManaValueForEffect(g, item.Trigger.Event.CardID))
+					return effects.RfReprintBSharkToken(effects.NewContext(g, item), item.Controller, effects.TriggeringSpellManaValue(g, item))
 				}),
 		},
 	})
