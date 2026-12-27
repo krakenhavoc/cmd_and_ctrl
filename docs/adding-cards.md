@@ -9477,6 +9477,22 @@ source while it is still the object that triggered; Thermo-Alchemist,
 `UntapLandsYouControl` and `UntapCounteredPermanentsYouControl` ("untap
 all lands you control", "untap each permanent you control with a counter
 on it"; Wilderness Reclamation, Xolatoyac, #8741),
+`UntapNonlandPermanentsYouControl` (Paradox Engine), and on a chosen
+target `UntapChosenTarget`, `TapChosenTarget`, `TapOrUntapChosenTarget`
+(Merrow Reejerey) and `TheTargetGetsUntilEOT` ("target creature gets
++N/+M and gains <keyword> until end of turn"; Silverquill Apprentice),
+`DamageChosenTargets` ("N damage to any target", a creature or a
+planeswalker included; Skysovereign, #8838),
+`ByCast` (a step whose number is read off the spell that was cast or
+the turn's casts: "gain 1 life for each spell you've cast this turn",
+"a +1/+1 counter for each of that spell's colors", an X/X token; its
+`Amount` is a `game.CastAmount`; Aetherflux Reservoir, #8833), with
+`TriggeringSpellMVAtLeast` as the condition for "if that spell's mana
+value is N or greater",
+`DamageTheCaster` and `TheCasterLosesLife` ("that player", who cast the
+spell; Pyrostatic Pillar, Soot Imp, #8833),
+`Loot` ("draw N cards, then discard a card"; Gale, Temporal Conduit),
+`MayPutALandFromHandOrDraw` (Hakbal, #8838),
 `ReturnChosenGraveyardCardsToHand` (Spawnbed Protector, #8741) and
 `Manifest` for the item's own controller (Primordial Mist, #8741),
 `MillEachOpponent` ("each opponent mills N cards", each in turn through
