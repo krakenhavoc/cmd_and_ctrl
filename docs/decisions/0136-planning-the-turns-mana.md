@@ -1351,6 +1351,16 @@ Left out: a land face (played, not cast), a fused cast (CR 702.102, both halves 
 
 **Back-out** is in `tests/t/tap_counter_before_mana_left_test.go`: without the key, `TestTapCounterSparedBesideATwoManaCreature` fails on all five boards. `TestTapCounterStillPaysForAHeldCard` is the guard and passes both ways.
 
+### Amendment 2026-12-27: a held-cards swap may give up a spend rider for a held card ([#8730](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8730))
+
+**Why.** tap74's probe (48 real deck lists, two of a deck's spells on a random board of its own lands and rocks) found Forger's Foundry left untapped for a creature's `{U}`. Its rider fires only for a cheap instant or sorcery, so the planner holds it back (`RiderRank` +1, #3853). The swap step (`swapHeldLocked`) kept every alternative to the first plan's rider count, so the swap that pays with the Foundry was refused. On the Quick Draw precon's board, Training Center's `{R}` paid for Stella Lee, Wild Card and stranded a held Mass Mutiny `{3}{R}{R}`.
+
+**What changes.** A swap that leaves strictly more held cards payable may spend more rider sources than the first plan (`swapSpendsNoDearer`). This is #6954's rule for the climb and #7366's "one more mana beats a rider kept for a later spell". Every other bound stands: no more life, dear sources, energy, frozen sources or taps. Once a swap gives up riders, later swaps are bounded by its count. A swap that leaves as many cards payable keeps every rider, so with nothing at stake the Foundry still waits for its instant.
+
+**Never weaker or stronger.** Ordering only: the same cost from the same candidates, carried out on a clone first. Manual tapping and the preview's locks are unchanged.
+
+**Back-out** is in `tests/a/autotap_tap74_rider_swap_test.go`. Reverting `swapSpendsNoDearer` to `noDearerThan(first)` fails `TestAutoTapGivesUpAHeldBackRiderForAHeldCard`. `TestAutoTapStillHoldsForgersFoundryBackWithNothingAtStake` is the guard and passes both ways.
+
 ## Measurements
 
 PRs 4c and 5 add their rows under PR 2's baseline, and PR 6 records the exit run against P1–P7. PRs 4, 4b and 4d reported theirs in their pull requests (#2752, #2776, #2778).
