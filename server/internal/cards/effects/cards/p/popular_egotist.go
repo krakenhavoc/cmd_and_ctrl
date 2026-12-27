@@ -39,7 +39,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{B}, Sacrifice another creature or enchantment: This creature gains indestructible until end of turn. Tap it.",
-			Purpose: game.Purpose{Answers: game.AnswerSurvive | game.AnswerSacOutlet},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive | game.AnswerSacOutlet, SurvivesSourceOnly: true},
 			Cost:    effects.Plus(effects.ManaCost("{1}{B}"), effects.B23SacrificeAnotherCreatureOrEnchantment()),
 			Effect:  effects.B23IndestructibleAndTapThis("Popular Egotist — indestructible until end of turn"),
 		}},

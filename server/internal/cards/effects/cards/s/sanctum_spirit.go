@@ -26,7 +26,7 @@ func init() {
 		PrintedKeywords: []string{"lifelink"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Discard a historic card: This creature gains indestructible until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerProtect},
+			Purpose: game.Purpose{Answers: game.AnswerProtect, SurvivesSourceOnly: true},
 			Cost:    effects.DiscardCardsMatching(1, "a historic card", effects.B09IsHistoric),
 			Effect:  effects.ThisGainsKeywordUntilEndOfTurn("indestructible", label),
 		}},

@@ -35,6 +35,7 @@ func init() {
 		})},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{U}, Sacrifice this creature: Counter target spell that targets an artifact or creature you control.",
+			Purpose: effects.ForTargets(effects.CountersTarget(0)),
 			Cost:    effects.Plus(effects.ManaCost("{U}"), effects.SacrificeThis()),
 			Targets: effects.TargetSpell("target spell that targets an artifact or creature you control", effects.TmtB8SpellTargetsArtifactOrCreatureYouControl()),
 			Effect: func(g *game.Game, item *game.StackItem) error {

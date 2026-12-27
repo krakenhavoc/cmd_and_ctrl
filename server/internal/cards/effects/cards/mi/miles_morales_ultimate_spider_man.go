@@ -61,7 +61,7 @@ func init() {
 		PrintedKeywords: []string{"first strike", "haste"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Camouflage — {2}: Put a +1/+1 counter on Ultimate Spider-Man. He gains hexproof and becomes colorless until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerPump | game.AnswerProtect},
+			Purpose: game.Purpose{Answers: game.AnswerPump | game.AnswerProtect, SurvivesSourceOnly: true},
 			Cost:    effects.ManaCost("{2}"),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				if !effects.SourceIsStillThisPermanent(g, item) {

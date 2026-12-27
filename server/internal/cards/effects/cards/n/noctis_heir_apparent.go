@@ -50,7 +50,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Warp-Strike — {3}: Exile Noctis. Return it to the battlefield under its owner's control tapped and attacking at the beginning of that player's next declare attackers step. It can't be blocked that combat.",
 			Cost:    effects.ManaCost("{3}"),
-			Purpose: game.Purpose{Answers: game.AnswerSurvive},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				if !effects.SourceIsStillThisPermanent(g, item) {

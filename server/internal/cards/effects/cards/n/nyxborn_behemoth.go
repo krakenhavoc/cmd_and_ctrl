@@ -32,7 +32,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{G}, Sacrifice another enchantment: This creature gains indestructible until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerSurvive | game.AnswerSacOutlet},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive | game.AnswerSacOutlet, SurvivesSourceOnly: true},
 			Cost:    effects.Plus(effects.ManaCost("{1}{G}"), effects.SacrificeAnotherN(1, "another enchantment", effects.Enchantment())),
 			Effect:  effects.ThisGainsKeywordUntilEndOfTurn("indestructible", "Nyxborn Behemoth — indestructible until end of turn"),
 		}},

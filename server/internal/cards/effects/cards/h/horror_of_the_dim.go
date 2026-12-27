@@ -22,7 +22,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{U}: This creature gains hexproof until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerProtect},
+			Purpose: game.Purpose{Answers: game.AnswerProtect, SurvivesSourceOnly: true},
 			Cost:    effects.ManaCost("{U}"),
 			Effect:  effects.ThisGainsKeywordUntilEndOfTurn("hexproof", "Horror of the Dim — hexproof until end of turn"),
 		}},

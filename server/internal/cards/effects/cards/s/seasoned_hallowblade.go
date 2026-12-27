@@ -24,7 +24,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Discard a card: Tap this creature. It gains indestructible until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerSurvive},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 			Cost:    effects.DiscardACard(),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				if err := (effects.TapTarget{Target: item.SourceCardID}).Apply(effects.NewContext(g, item)); err != nil {

@@ -24,7 +24,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Discard an artifact card: Return this creature to its owner's hand.",
-			Purpose: game.Purpose{Answers: game.AnswerSurvive},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 			Cost:    effects.DiscardCardsMatching(1, "an artifact card", game.Card.IsArtifact),
 			Effect:  effects.ReturnThisPermanentToOwnersHand,
 		}},

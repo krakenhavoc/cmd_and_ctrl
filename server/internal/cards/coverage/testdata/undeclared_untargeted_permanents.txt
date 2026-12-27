@@ -1,0 +1,29 @@
+# Catalog cards whose text looks like a target beside a group of permanents
+# it destroys, damages, exiles or returns, and that declare neither a Sweep
+# nor Purpose.HitsUntargetedPermanents (#8243, ADR 0009's amendment of
+# 2026-12-27). One "<card> | <reason>" a line.
+# TestHitsOnUntargetedPermanentsAreDeclared holds it both ways: a new hit
+# fails until it is declared or listed here, and a line that no longer
+# matches fails until it is deleted.
+
+Abyssal Harvester | exiles only its controller's own tokens
+Aurelia's Fury | only its targets take damage
+Barrin's Unmaking | the group is only counted
+Brawl | the group gains an ability, an item of its own
+Mudhole | the lands are in a graveyard
+Nameless Inversion | the group is the creature types its target loses
+Orcus, Prince of Undeath | the -X/-X mode has no target
+Overblaze | a replacement of its target's own damage
+Overwhelming Victory | the group is its controller's own creatures, which it helps
+Psionic Sliver | the group has the ability; the target is one
+Rakdos Charm | the mode with a group makes each creature damage its controller
+Sarkhan the Mad | the group deals the damage; the target takes it
+Signature Slam | the group deals the damage; the target takes it
+Splintering Wind | the damage is a later trigger of the token, an item of its own
+The Bears of Littjara | the group deals the damage; the target takes it
+The Eagles Are Coming! | returns only its targets
+Titan of Eternal Fire | the group has the ability; the target is one
+Tsabo's Assassin | the group is only counted
+Ugin's Binding | the return is a trigger with no target, an item of its own
+Will of the Sultai | the lands are in a graveyard
+Yet Another Night in Vegas | the exile is a mode with no target

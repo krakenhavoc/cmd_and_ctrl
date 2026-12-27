@@ -27,7 +27,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Discard a card: Regenerate this creature.",
-			Purpose: game.Purpose{Answers: game.AnswerSurvive},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 			Cost:    effects.DiscardACard(),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.Regenerate{Target: item.SourceCardID}.Apply(effects.NewContext(g, item))

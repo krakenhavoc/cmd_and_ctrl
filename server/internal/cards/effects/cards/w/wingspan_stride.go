@@ -31,7 +31,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}{U}: Return this Aura to its owner's hand.",
-			Purpose: game.Purpose{Answers: game.AnswerSurvive},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 			Cost:    effects.ManaCost("{2}{U}"),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.BounceToHand{Target: item.SourceCardID}.Apply(effects.NewContext(g, item))

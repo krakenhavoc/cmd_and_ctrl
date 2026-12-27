@@ -30,7 +30,7 @@ func init() {
 			},
 			{
 				Label:   "{W/B}{W/B}{W/B}: This creature gains indestructible until end of turn.",
-				Purpose: game.Purpose{Answers: game.AnswerSurvive},
+				Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 				Cost:    effects.ManaCost("{W/B}{W/B}{W/B}"),
 				Effect:  effects.ThisGainsKeywordUntilEndOfTurn("indestructible", "Resolute Rider — indestructible until end of turn"),
 			},

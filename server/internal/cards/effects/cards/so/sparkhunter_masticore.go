@@ -45,7 +45,7 @@ func init() {
 			{
 				Label:   "{3}: This creature gains indestructible until end of turn.",
 				Cost:    effects.ManaCost("{3}"),
-				Purpose: game.Purpose{Answers: game.AnswerSurvive},
+				Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 				Effect:  effects.ThisGainsKeywordUntilEndOfTurn("indestructible", "Sparkhunter Masticore — indestructible until end of turn"),
 			},
 		},

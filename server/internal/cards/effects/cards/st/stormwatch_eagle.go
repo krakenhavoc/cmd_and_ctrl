@@ -24,7 +24,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Sacrifice a land: Return this creature to its owner's hand.",
-			Purpose: game.Purpose{Answers: game.AnswerSurvive},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 			Cost:    effects.B08SacrificeALand(),
 			Effect:  effects.ReturnThisPermanentToOwnersHand,
 		}},

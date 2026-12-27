@@ -37,7 +37,7 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{G}, {T}, Discard a card: Return this creature to its owner's hand.",
-			Purpose: game.Purpose{Answers: game.AnswerSurvive},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 			Cost:    effects.Plus(effects.ManaCost("{1}{G}"), effects.TapCost(), effects.DiscardACard()),
 			Effect:  effects.ReturnThisPermanentToOwnersHand,
 		}},

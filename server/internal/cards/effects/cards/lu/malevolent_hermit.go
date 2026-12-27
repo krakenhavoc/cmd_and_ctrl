@@ -40,6 +40,7 @@ func init() {
 		AlternativeCosts: []game.AlternativeCost{effects.Disturb("{2}{U}")},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{U}, Sacrifice this creature: Counter target noncreature spell unless its controller pays {3}.",
+			Purpose: effects.ForTargets(effects.CountersTarget(0)),
 			Cost:    effects.Plus(effects.ManaCost("{U}"), effects.SacrificeThis()),
 			Targets: effects.TargetSpell("target noncreature spell", effects.Noncreature()),
 			Effect:  malevolentHermitCounter,

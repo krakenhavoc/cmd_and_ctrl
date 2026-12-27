@@ -28,7 +28,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}, Sacrifice another creature or artifact: This creature gains indestructible until end of turn. Tap it.",
-			Purpose: game.Purpose{Answers: game.AnswerSurvive | game.AnswerSacOutlet},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive | game.AnswerSacOutlet, SurvivesSourceOnly: true},
 			Cost: effects.Plus(effects.ManaCost("{1}"), game.AbilityCost{
 				SacrificeOther: effects.Another(effects.SacrificeSpec("another creature or artifact", effects.Or(effects.Creature(), effects.Artifact()))),
 			}),

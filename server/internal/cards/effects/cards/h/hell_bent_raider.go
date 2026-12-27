@@ -26,7 +26,7 @@ func init() {
 		PrintedKeywords: []string{"first strike", "haste"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Discard a card at random: This creature gains protection from white until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerProtect},
+			Purpose: game.Purpose{Answers: game.AnswerProtect, SurvivesSourceOnly: true},
 			Cost:    effects.DiscardAtRandom(1, "a card at random"),
 			Effect:  effects.ThisCreatureUntilEOT("Hell-Bent Raider — protection from white", 0, 0, "protection from white"),
 		}},

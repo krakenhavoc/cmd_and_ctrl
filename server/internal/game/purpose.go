@@ -354,6 +354,19 @@ type Purpose struct {
 	// other kind goes beside it. Server-side only, not on the wire: the
 	// bot prices the tap as before.
 	TapsCreature bool
+	// HitsUntargetedPermanents is set on a spell, mode or ability that has
+	// a target and also destroys, damages, exiles or returns permanents it
+	// doesn't target, where no Sweep says so (#8243): Cleansing Beam's
+	// "target creature and each other creature that shares a color with
+	// it", Chandra Nalaar's "target player or planeswalker and each
+	// creature that player [...] controls". Aimed at one permanent of
+	// yours, it can still take another, so smart auto-pass reads a save
+	// against it as against a sweep. Permanents with the target's own name
+	// (Maelstrom Pulse) and what is attached to it need no declaration:
+	// the window compares those itself. Server-side only, not on the wire.
+	// TestHitsOnUntargetedPermanentsAreDeclared (internal/cards/coverage)
+	// finds a card that prints it and declares nothing.
+	HitsUntargetedPermanents bool
 	// SelfReturn is set on a triggered or activated row that returns its
 	// own card from the graveyard (#7242), so a holder knows that
 	// discarding the card costs little: Bloodghast's landfall, Master of
@@ -1881,16 +1894,22 @@ type Purpose struct {
 	// Refused off an activated row, and on one that declares neither
 	// answer.
 	Saves *Saves
-	// SurvivesSourceOnly is set on an activated `survive` row whose
-	// indestructible or regeneration is of its own source and nothing
-	// else (#8243): Mondrak, Glory Dominus's "Put an indestructible
-	// counter on Mondrak." A nil Saves promises the same, but about 129
-	// catalog rows cover more without declaring Saves, so smart auto-pass
-	// narrows only the rows that say so: under an opponent's item aimed at
-	// another permanent of yours, `survive` matches nothing. A sweep, an
-	// edict or a combat that involves the seat still matches, as for
-	// Saves (#7396). Server-side only: internal/legal reads it; it is not
-	// on the wire. Only beside AnswerSurvive, without Saves.
+	// SurvivesSourceOnly is set on an activated `survive` or `protect` row
+	// whose body saves its own source and nothing else (#8243): Mondrak,
+	// Glory Dominus's "Put an indestructible counter on Mondrak.",
+	// Morphling's "This creature gains shroud", Blinking Spirit's return to
+	// hand. A nil Saves promises the same, but many catalog rows cover more
+	// without declaring Saves, so smart auto-pass narrows only the rows
+	// that say so: under an opponent's item aimed at another permanent of
+	// yours, neither `survive` nor `protect` matches. A sweep, an edict or
+	// a combat that involves the seat still matches, as for Saves (#7396),
+	// and so does an item aimed at the source, or one that could take the
+	// source with its target. A row that also covers its host, what is
+	// attached to it, a class or a chosen permanent must not set it:
+	// TestSourceOnlySavesDeclareSurvivesSourceOnly (internal/decks)
+	// resolves each row and says which do. Server-side only: internal/legal
+	// reads it; it is not on the wire. Only beside AnswerSurvive or
+	// AnswerProtect, without Saves.
 	SurvivesSourceOnly bool
 
 	// Aura says which way an Aura cuts for the permanent it enchants
@@ -3939,6 +3958,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 			(o.PreventsOnlyDamageToYou || !o.Answers.Has(AnswerPrevent)),
 		DamagesUntargetedPlayer:     p.DamagesUntargetedPlayer || o.DamagesUntargetedPlayer,
 		TapsCreature:                p.TapsCreature || o.TapsCreature,
+		HitsUntargetedPermanents:    p.HitsUntargetedPermanents || o.HitsUntargetedPermanents,
 		EachOpponentMills:           p.EachOpponentMills + o.EachOpponentMills,
 		EachOpponentMillsCounted:    cmp.Or(p.EachOpponentMillsCounted, o.EachOpponentMillsCounted),
 		ManaOnly:                    p.ManaOnly && o.ManaOnly,
