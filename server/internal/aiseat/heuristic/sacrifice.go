@@ -94,6 +94,9 @@ func (p *Policy) sacrificeCost(st *state, ids []string) float64 {
 		// bot192 (last_outlet.go): the last free outlet, the deaths it
 		// would still feed.
 		lost += p.lastOutletKeep(st, c, ids)
+		// #9118 (keep_payoff.go): a death payoff, the deaths it
+		// would still drain for.
+		lost += p.keptPayoffCost(st, c, ids)
 		v += keep * lost
 		if p.cfg.DeathPayoff != 0 && isCreature(c) {
 			if payoffs < 0 {
