@@ -471,6 +471,11 @@ export interface HistoryRow {
   // that, even one whose state reads "ended" because the server has let
   // it go: it has no replay or cards to offer.
   finished: boolean;
+  // The game may have a replay for the people who were at it: the server
+  // recorded a win or a draw. A table it could not bring back after a
+  // restart also reads "ended", and it refuses that one's (#9027). A row
+  // from GET /games carries no result, so it goes by finished.
+  played: boolean;
   // Whether this person held a seat (a GET /me/games entry): their
   // replay of a finished game is theirs to download.
   seated: boolean;
@@ -516,6 +521,7 @@ function fromMine(g: MyGame): HistoryRow {
     withFriends: others.some((o) => o.friend === true),
     archived: g.archived_at != null,
     finished: g.state === "ended" && (g.archived_at == null || hasResult(g)),
+    played: hasResult(g),
     seated: true,
     rejoin: g.rejoin,
   };
@@ -548,6 +554,7 @@ function fromListed(g: GameMeta): HistoryRow {
     withFriends: false,
     archived,
     finished: g.state === "ended",
+    played: g.state === "ended",
     seated: false,
   };
 }
