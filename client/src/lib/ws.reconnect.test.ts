@@ -18,7 +18,7 @@ import {
   TABLE_ERROR_NOTICE,
   type Session,
 } from "./session";
-import { REWIND_NOTICE } from "./connectionBanner";
+import { REWIND_NOTICE, UNANSWERED_ERROR_CODE, UNANSWERED_MESSAGE } from "./connectionBanner";
 import { PROTOCOL_VERSION } from "./protocol";
 
 // Cover for #518: a deploy must not disconnect the table permanently.
@@ -749,6 +749,88 @@ describe("#8774: a pass names the snapshot it was decided on", () => {
   });
 });
 
+describe("an action the socket died with", () => {
+  const snap = (seq: number, generation = 1): { data: string } => ({
+    data: JSON.stringify({
+      v: PROTOCOL_VERSION,
+      kind: "snapshot",
+      id: "s",
+      payload: { seq, generation, game: minimalView(1) },
+    }),
+  });
+  const reply = (kind: string, id: string, payload: unknown): { data: string } => ({
+    data: JSON.stringify({ v: PROTOCOL_VERSION, kind, id, payload }),
+  });
+  // seated is a client with a board on screen, at seq 7.
+  function seated(): { client: GameClient; socket: FakeSocket } {
+    const c = connected();
+    c.socket.emit("message", snap(7));
+    return c;
+  }
+  function reconnect(socket: FakeSocket): FakeSocket {
+    closeFrom(socket, CLOSE_ABNORMAL);
+    vi.advanceTimersByTime(1_000);
+    const next = lastSocket();
+    expect(next).not.toBe(socket);
+    next.emit("open", {});
+    return next;
+  }
+
+  it("is named with the first snapshot after the reconnect, and the player is told", () => {
+    const { client, socket } = seated();
+    const id = client.sendAction("draw_card")!;
+    const next = reconnect(socket);
+    expect(get(client.droppedFrames)).toBeNull();
+    expect(client.awaitingAnswer(id)).toBe(true);
+    next.emit("message", snap(7));
+    expect([...get(client.droppedFrames)!]).toEqual([id]);
+    expect(client.awaitingAnswer(id)).toBe(false);
+    expect(get(client.lastError)).toMatchObject({
+      code: UNANSWERED_ERROR_CODE,
+      message: UNANSWERED_MESSAGE,
+      replyTo: id,
+    });
+    client.disconnect();
+  });
+
+  it("says nothing about one the server acked or refused", () => {
+    const { client, socket } = seated();
+    const acked = client.sendAction("draw_card")!;
+    const refused = client.sendAction("cast_spell")!;
+    socket.emit("message", snap(8));
+    socket.emit("message", reply("ack", acked, { seq: 8, generation: 1 }));
+    socket.emit("message", reply("error", refused, { code: "bad_request", message: "no" }));
+    client.lastError.set(null);
+    reconnect(socket).emit("message", snap(8));
+    expect(get(client.droppedFrames)!.size).toBe(0);
+    expect(get(client.lastError)).toBeNull();
+    client.disconnect();
+  });
+
+  it("names what the client sends again by itself without telling the player", () => {
+    const { client, socket } = seated();
+    const pass = client.sendAction("pass_priority", "p-1", undefined, "why", 7)!;
+    const pref = client.sendAction("set_auto_answers", "p-1", { rules: [] })!;
+    const deck = client.sendAction("set_match_deck", "p-1", { main: [] })!;
+    reconnect(socket).emit("message", snap(7));
+    expect([...get(client.droppedFrames)!]).toEqual([pass, pref, deck]);
+    expect(get(client.lastError)).toBeNull();
+    client.disconnect();
+  });
+
+  it("keeps it through a socket that dropped before its first snapshot", () => {
+    const { client, socket } = seated();
+    const id = client.sendAction("draw_card")!;
+    const second = reconnect(socket);
+    closeFrom(second, CLOSE_ABNORMAL);
+    vi.advanceTimersByTime(2_000);
+    lastSocket().emit("open", {});
+    lastSocket().emit("message", snap(7));
+    expect([...get(client.droppedFrames)!]).toEqual([id]);
+    client.disconnect();
+  });
+});
+
 // minimalView is just enough of a GameView for the "did it get
 // rendered" checks below to read something back — the shape of the
 // board is not what #523 is about. Untyped on purpose (mirrors
@@ -822,6 +904,28 @@ describe("#523 — restore generation", () => {
     socket.emit("message", { data: snapshotFrame(75, 2) });
 
     expect(get(client.lastSeq)).toBe(75);
+    expect(get(client.rewindNotice)).toBeNull();
+  });
+
+  it("fires the toast when others have played past the seq this client held", () => {
+    const { client, socket } = connected();
+    const frame = (seq: number, generation: number, restored_seq: number) =>
+      JSON.stringify({
+        v: PROTOCOL_VERSION,
+        kind: "snapshot",
+        id: "frame-" + seq,
+        payload: { seq, generation, restored_seq, game: minimalView(seq) },
+      });
+
+    // Held 50; the server came back at 45 and is at 60 by now.
+    socket.emit("message", { data: snapshotFrame(50, 1) });
+    socket.emit("message", { data: frame(60, 2, 45) });
+    expect(get(client.lastSeq)).toBe(60);
+    expect(get(client.rewindNotice)?.message).toBe(REWIND_NOTICE);
+
+    // Came back at exactly what this client had: nothing was lost.
+    client.rewindNotice.set(null);
+    socket.emit("message", { data: frame(70, 3, 60) });
     expect(get(client.rewindNotice)).toBeNull();
   });
 

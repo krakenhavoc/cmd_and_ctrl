@@ -5183,6 +5183,18 @@ as before.
 **Tests.** `TestStalePassIsRefused` (internal/ws) and
 `tests-e2e/tests/two-devices-8774.spec.ts`.
 
+**After a reconnect the client decides again.** It passes a frame once, and a
+pass that dies with the socket brings no newer frame, so the table waited on
+a seat that said it had passed. The first snapshot after a reconnect clears
+that memory. If the pass had landed after all, `if_seq` refuses the second.
+Test: `tests-e2e/tests/dropped-action.spec.ts`.
+
+**A press on Next waits for the last pass's answer.** Until the server
+answers, the screen shows a window already passed, so the client drops a
+second press instead of sending it into the next window. The press after the
+answer is sent as before (owner decision, 2026-12-27). Test:
+`tests-e2e/tests/double-pass.spec.ts`.
+
 ### Amendment of 2026-12-27 (#8909): the priority an undo gives back is the player's
 
 Undoing an automatic pass did nothing: the undo made a new frame, the client
