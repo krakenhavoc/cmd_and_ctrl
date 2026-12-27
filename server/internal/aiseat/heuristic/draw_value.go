@@ -130,6 +130,13 @@ func (st *state) eachOwnCreature(nonHuman bool, f func(*protocol.CardView)) {
 // Config.PriceDrawRoom. `self` is the card being cast, which leaves the
 // hand.
 func (p *Policy) drawsValue(st *state, n float64, self *protocol.CardView) float64 {
+	return p.drawsValueAt(st, n, self, p.drawnCardShare(st, n))
+}
+
+// drawsValueAt is drawsValue with each card worth q × Weights.Hand: the
+// library's share (drawn_cards_library.go), or 1 for cards already known
+// to be lands (revealed_lands.go).
+func (p *Policy) drawsValueAt(st *state, n float64, self *protocol.CardView, q float64) float64 {
 	if n <= 0 {
 		return 0
 	}
@@ -138,12 +145,17 @@ func (p *Policy) drawsValue(st *state, n float64, self *protocol.CardView) float
 	if dies {
 		return suicideValue
 	}
-	return p.drawsValueUnpunished(st, n, self) - punish
+	return p.drawsValueUnpunishedAt(st, n, self, q) - punish
 }
 
 // drawsValueUnpunished is drawsValue before the opponents' per-draw
 // punishers.
 func (p *Policy) drawsValueUnpunished(st *state, n float64, self *protocol.CardView) float64 {
+	return p.drawsValueUnpunishedAt(st, n, self, p.drawnCardShare(st, n))
+}
+
+func (p *Policy) drawsValueUnpunishedAt(st *state, n float64, self *protocol.CardView, q float64) float64 {
+	hand := st.w.Hand * q
 	// #6790 (library_clock.go): a draw past the library's last card
 	// loses the game, and the cards under the clock's floor buy nothing.
 	drawn := n
@@ -155,7 +167,7 @@ func (p *Policy) drawsValueUnpunished(st *state, n float64, self *protocol.CardV
 		if n <= 0 {
 			return 0
 		}
-		return st.w.Hand * n
+		return hand * n
 	}
 	room := st.drawRoom(self)
 	// #7124 (library_horizon.go): a card past the room drawn under the
@@ -165,10 +177,10 @@ func (p *Policy) drawsValueUnpunished(st *state, n float64, self *protocol.CardV
 	case n <= 0:
 		return -cost
 	case n <= room:
-		return st.w.Hand*n - cost
+		return hand*n - cost
 	}
 	kept := max(room, 0)
-	return st.w.Hand*(kept+drawOverflowShare*(n-kept)) - cost
+	return hand*(kept+drawOverflowShare*(n-kept)) - cost
 }
 
 // drawRoom is how many more cards the bot can hold through its next
