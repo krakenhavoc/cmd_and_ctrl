@@ -372,6 +372,13 @@ type ManaConfig struct {
 	// arena's `heuristic-nooneshotcasts`, Lotus Petal's cast is below a
 	// pass. On in DefaultConfig; off in BaselineConfig.
 	PriceOneShotCasts bool
+	// PriceExiledOneShots widens PriceOneShotCasts to a mana ability
+	// that exiles its source and to a card whose only static row says it
+	// enters tapped (one_shot_exile.go, #8839): Abyssal Lotus. Off, the
+	// arena's `heuristic-without:PriceExiledOneShots`, its cast is charged
+	// the card and stays below a pass. On in DefaultConfig; off in
+	// BaselineConfig.
+	PriceExiledOneShots bool
 	// PriceResolutionMana prices an activation of a row of the bot's own
 	// that declares the mana it adds on one numbered resolution this turn
 	// (Purpose.ResolutionMana, #4980, resolution_mana.go): Soulbright
@@ -666,6 +673,8 @@ func manaDefaults(c *ManaConfig) {
 	c.CrackOneShots = true
 	// #6666: a one-shot permanent's cast keeps its card.
 	c.PriceOneShotCasts = true
+	// #8839: and one whose mana ability exiles it (Abyssal Lotus).
+	c.PriceExiledOneShots = true
 	// #4980: Soulbright Seeker's third resolution, priced by the
 	// mana it returns when the hand can spend it.
 	c.PriceResolutionMana = true
@@ -777,6 +786,7 @@ func manaBaseline(c *ManaConfig) {
 	c.CleanupRockKeepsHold = false
 	c.CrackOneShots = false
 	c.PriceOneShotCasts = false
+	c.PriceExiledOneShots = false
 	// #4980: a row's mana on its nth resolution was not priced.
 	c.PriceResolutionMana = false
 	// #5085: every sacrificed mana rock cost its board value.
