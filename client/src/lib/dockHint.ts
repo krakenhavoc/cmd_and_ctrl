@@ -215,6 +215,7 @@ function topOfStackName(view: GameView): string {
     seats: view.seats,
     battlefield: view.battlefield,
     exile: view.exile,
+    planes: view.planechase?.face_up,
     viewerID: null,
     priorityHolder: null,
     splitSecondActive: view.split_second_active === true,

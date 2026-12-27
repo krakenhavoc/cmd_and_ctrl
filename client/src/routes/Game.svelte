@@ -1548,6 +1548,14 @@
     return !viewerSeat.deck_imported;
   });
 
+  // The deck picker is for a seat the viewer still has. Once they have been
+  // removed it would cover the notice that says so (#8859), and it stays
+  // away after that is dismissed.
+  let seatGone = $state(false);
+  $effect(() => {
+    if ($removedNotice) seatGone = true;
+  });
+
   // Step-transition sound cues. Snapshot-driven, so we track the last
   // seen step and only fire on a real change; the initial snapshot (or
   // a reconnect rebuild) sets the baseline silently.
@@ -3501,7 +3509,7 @@
   style:--playing-as-color={actingAsOther && actingSeat ? seatColor(actingSeat.seat) : undefined}
   bind:this={sectionEl}
 >
-  <header class="bar" class:menu-in-bar={barMenuShown}>
+  <header class="bar" class:menu-in-bar={barMenuShown} class:spectating={isSpectator}>
     <button class="ghost bar-nav" onclick={back}
       ><Icon name="chevronLeft" size={14} />
       {matchDraft ? L.draftBackToDraft : "Lobby"}</button
@@ -3686,7 +3694,7 @@
     {/if}
   </header>
 
-  {#if viewerNeedsDeck && !deckImportDismissed && viewerID}
+  {#if viewerNeedsDeck && !deckImportDismissed && viewerID && !seatGone}
     <ModalLayer />
     <div
       class="prompt-backdrop deck-import-modal-backdrop"
@@ -4725,6 +4733,28 @@
       overflow: hidden;
       clip: rect(0 0 0 0);
       white-space: nowrap;
+    }
+  }
+  /* #8823: a spectator's bar also holds the turn and the tag, which do
+     not fit beside the rest below this width. They take a second row. */
+  @media (max-width: 1099px) {
+    .bar.spectating {
+      flex-wrap: wrap;
+      height: auto;
+      min-height: 44px;
+      row-gap: 4px;
+      padding-top: 6px;
+      padding-bottom: 6px;
+    }
+    .bar.spectating .bar-phase {
+      order: 1;
+      flex: 1 1 calc(100% - 140px);
+      margin-left: 0;
+      padding-left: 0;
+      border-left: 0;
+    }
+    .bar.spectating .tag-spectator {
+      order: 2;
     }
   }
   .ibtn {

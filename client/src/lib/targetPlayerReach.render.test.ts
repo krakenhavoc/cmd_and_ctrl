@@ -21,9 +21,10 @@ import Board from "./components/board/Board.svelte";
 import { _resetForTests as resetDock, pushDockRequest } from "./dock";
 import { resetSettings } from "./settings";
 import { BOARD_ACTION_SELECTOR } from "./sheetCover";
-import { begin, pickPlayer, targeting } from "./targeting";
+import { begin, confirm as confirmTargeting, pickPlayer, targeting } from "./targeting";
 import { targetingRequest } from "./targetingDock";
 import type { ActionType, CardView, GameView, PendingChoiceView, PlayerView } from "./protocol";
+import { barPrimary, dockDialog } from "./test/dockView";
 import { cleanup, click, flushSync, render } from "./test/render.svelte";
 
 class FakeObserver {
@@ -260,6 +261,34 @@ describe("a player target is reachable from the prompt (#4435)", () => {
     click(buttons[1]!);
     expect(t.sent.map((s) => s.type)).toContain("resolve_choice");
     expect(JSON.stringify(t.sent)).toContain(DEE);
+  });
+
+  // #8885: the walk's own prompt is a `choice`, so the sheet that divides
+  // the amount has to be one too, or the dock goes on drawing Done.
+  it("a trigger that divides among two picks shows its division sheet, and sends the shares", () => {
+    const choice = {
+      id: "c1",
+      kind: "pick_target",
+      chooser: ME,
+      from_player: ME,
+      count: 0,
+      reason: "3 damage divided as you choose",
+      pick_target: { players: [BOB, DEE], min: 1, max: 3, divide: { total: 3 } },
+    } as unknown as PendingChoiceView;
+    const t = mountTable({ ...gameView(), pending_choices: [choice] } as GameView);
+    flushSync();
+    expect(get(targeting)?.divide).toBe(3);
+    pickPlayer(BOB);
+    pickPlayer(DEE);
+    flushSync();
+    openPrompt(t.view);
+    confirmTargeting();
+    flushSync();
+    expect(dockDialog()?.getAttribute("aria-label")).toMatch(/^Divide 3/);
+    expect(barPrimary()!.textContent).toContain("Confirm");
+    click(barPrimary()!);
+    const sent = t.sent.find((x) => x.type === "resolve_choice");
+    expect(sent?.params).toMatchObject({ distribution: { [BOB]: 2, [DEE]: 1 } });
   });
 
   // A sheet that opens over an avatar folds down to its question line

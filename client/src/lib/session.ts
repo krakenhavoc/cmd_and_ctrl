@@ -510,6 +510,9 @@ session.subscribe((s) => {
 export function setSession(s: Session | null): void {
   if (s !== null) {
     expiryNotice.set("");
+    // A new seat: what happened at an earlier table is over, and its
+    // notice would cover this one's.
+    if (idOrNone(s.principal.player_id) !== "") removedNotice.set("");
     const prev = get(session);
     if (signedInUserID(s) !== null) {
       clearSavedIdentity();
@@ -552,7 +555,11 @@ export async function authFetch(input: string, init: RequestInit = {}): Promise<
   if (res.status === 401) {
     if (await isSeatRemovedResponse(res)) {
       removedNotice.set(REMOVED_NOTICE);
-      dropDeadSession(s, REMOVED_NOTICE);
+      // #8859: the seat is gone, not the person. A read goes out again on
+      // the sign-in that replaced it; anything else was meant for the seat.
+      if (await seatSessionDied(s)) {
+        if ((init.method ?? "GET").toUpperCase() === "GET") return authFetch(input, init);
+      }
       throw new LobbyApiError(401, SEAT_REMOVED_MESSAGE);
     }
     dropDeadSession(s);
@@ -596,6 +603,50 @@ export function dropDeadSession(sent: Session | null, notice = ""): void {
   sessionDied(live, notice);
 }
 
+// seatSessionDied handles a 401 that says the seat behind `sent` was
+// removed. A signed-in person's session is swapped for their sign-in
+// without a seat, through POST /me/session (#8859): the browser holds one
+// session, and losing a seat must not sign them out of the site. A guest
+// has nothing to go back to, and is dropped as dropDeadSession drops any
+// dead session. It resolves true when the tab now holds a different live
+// session than `sent`.
+async function seatSessionDied(sent: Session | null): Promise<boolean> {
+  // Another request got the same answer first: wait for its swap.
+  if (reinstalling !== null) await sessionSettled();
+  const live = get(session);
+  if (live === null) return false;
+  if (sent === null || live.token !== sent.token) return sent !== null;
+  const user = signedInUserID(live);
+  if (user === null) {
+    sessionDied(live, REMOVED_NOTICE);
+    return false;
+  }
+  reinstalling = (async () => {
+    try {
+      const body = await postMeSession(live.token);
+      if (get(session) !== live) return;
+      // The cookie is read before the bearer, and may hold a seat another
+      // tab has taken since. That is still this person's session.
+      if (body.principal.user_id !== user || body.token === live.token) {
+        throw new Error("the server answered for a different session");
+      }
+      setSession({
+        token: body.token,
+        expiresAt: body.expires_at,
+        principal: body.principal,
+        gameID: idOrNone(body.principal.game_id) || undefined,
+        playerID: idOrNone(body.principal.player_id) || undefined,
+      });
+    } catch {
+      if (get(session) === live) sessionDied(live, REMOVED_NOTICE);
+    } finally {
+      reinstalling = null;
+    }
+  })();
+  await reinstalling;
+  return get(session) !== null;
+}
+
 // isSeatRemovedResponse reads a 401's JSON body for the seat-removed
 // message. It reads a clone, so the caller's response is untouched, and
 // a body that is not JSON is simply not that.
@@ -625,8 +676,13 @@ export type SessionCheckResult = "alive" | "dead" | "unknown";
 // which of the three outcomes happened so a caller (ws.ts's dead-
 // session probe) can act on the DEFINITE case only.
 export async function checkSessionAlive(): Promise<SessionCheckResult> {
+  const seat = idOrNone(currentSession()?.principal.player_id);
   try {
     await authFetch("/me");
+    // A removed seat's session is swapped for the person's sign-in on the
+    // way (#8859). The session the caller was holding is still gone.
+    const now = idOrNone(currentSession()?.principal.player_id);
+    if (seat !== "" && now !== seat) return "dead";
     return "alive";
   } catch (err) {
     if (err instanceof LobbyApiError && err.status === 401) return "dead";
