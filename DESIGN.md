@@ -84,14 +84,14 @@ Values shown are the default skin, **War room** (the bare `:root` block).
 
 ### The accent family
 
-| Token                                    | War room                 | Role                                                                                                                                           |
-| ---------------------------------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--accent`                               | `#ff7a1a`                | The one chrome accent: the primary button, selection, the current page's underline in the header, the wordmark's Cs, focus outlines on inputs. |
-| `--accent-strong`                        | `#ffa55e`                | Hover of the primary, link colour, `:focus-visible` outline on buttons.                                                                        |
-| `--accent-soft`                          | `rgba(255,122,26,0.16)`  | Selected-row wash, input focus ring, `::selection`.                                                                                            |
-| `--accent-fg`                            | `#1f0b00`                | Text on an `--accent` fill.                                                                                                                    |
-| `--accent-line`, `--accent-glow`         | 50% and 7% of `--accent` | Derived borders and glows; follow any skin or custom accent.                                                                                   |
-| `--gold`, `--gold-strong`, `--gold-soft` | aliases of the accent    | **Legacy names** from before skins. New code uses `--accent` for chrome and `--priority` for the turn.                                         |
+| Token                                    | War room                 | Role                                                                                                                                                                                           |
+| ---------------------------------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--accent`                               | `#ff7a1a`                | The one chrome accent: the primary button, selection, the current page's underline in the header, the wordmark's Cs, focus outlines on inputs.                                                 |
+| `--accent-strong`                        | `#ffa55e`                | Hover of the primary, link colour, `:focus-visible` outline on buttons, and accent words under 12px on a tinted ground or over the table, where `--accent` is under 4.5:1 in Arcade and Prism. |
+| `--accent-soft`                          | `rgba(255,122,26,0.16)`  | Selected-row wash, input focus ring, `::selection`.                                                                                                                                            |
+| `--accent-fg`                            | `#1f0b00`                | Text on an `--accent` fill.                                                                                                                                                                    |
+| `--accent-line`, `--accent-glow`         | 50% and 7% of `--accent` | Derived borders and glows; follow any skin or custom accent.                                                                                                                                   |
+| `--gold`, `--gold-strong`, `--gold-soft` | aliases of the accent    | **Legacy names** from before skins. New code uses `--accent` for chrome and `--priority` for the turn.                                                                                         |
 
 A player can override the accent with one colour (`display.accent`);
 `accentVars` in [`lib/skins.ts`](client/src/lib/skins.ts) derives
@@ -288,8 +288,9 @@ with `animations.speed`.
 **Reduced motion is honoured three ways**, and new motion must respect all of
 them: the setting `accessibility.reduceMotion` (seeded from and kept in step
 with the OS signal, `lib/settings.ts`) sets `data-reduce-motion="1"`, which
-cuts every animation and transition in `app.css`; `animations.enabled` gates the
-game animations; and components with their own keyframes add an
+cuts every animation and transition in `app.css` and runs a loop once;
+`animations.enabled` gates the game animations, and either signal turns it off in
+`lib/animations.ts` (ask `reducedMotion(settings)` in code); and components with their own keyframes add an
 `@media (prefers-reduced-motion: reduce)` block. Information that motion
 carries must still arrive without it (ADR 0119 §3: the outcome badge shows; the
 flight does not).
@@ -333,6 +334,14 @@ counter, the checks, the button and the live-region line change all the same.
   footer. The bottom-right corner belongs to the action dock; the stack pile is
   left; the hover zoom is top-right; the coach card is bottom-left (ADR 0111 §4,
   ADR 0119 §1). New table UI must not cover the dock (`--dock-w`, `--dock-h`).
+- **A desktop at 200% browser zoom is a short window** (`max-height: 620px`,
+  600px wide and up). The table may be cramped there, but every control stays
+  reachable and every text readable (`browser-zoom.spec.ts`): the hover zoom and
+  an expanded board stand left of the dock at the board's full height instead of
+  above it, your creature row and your expand button end at the dock, and the
+  opening hand's dock is its buttons alone until View table. An expanded board
+  lies over the avatars there, so it opens on a click, never on hover. This is
+  for zoom, not a phone layout; don't add other heights.
 - **A battlefield tile's foot** holds keyword and ability chips on the left and
   power/toughness on the right, and nothing else. The chips' last line leaves
   room for the number. Don't add a badge there that most cards would carry.
@@ -422,9 +431,22 @@ Every PR that touches UI meets this:
 - **Contrast.** Body text is `--fg` or `--fg-muted` on a surface (both
   5.6:1 or better in every picker skin). `--fg-dim` is never for words (section 2). Text on
   an accent fill is `--accent-fg`. Check a new colour pair under High contrast.
+- **Small words are never faded.** No `opacity` on a word to make it quieter (a
+  disabled control may fade): use `--fg-muted`, or its own accent at full strength. A counter pip's letters are black
+  or white, whichever reads on its colour (`pipInk`). `smallTextContrast.test.ts`
+  checks the table's small words in every picker skin.
 - **Not colour alone.** Every signal also has a shape, an outline, a word or a
   position (ADR 0105 §7). Seat colours are paired with names.
 - **Reduced motion** as in §4.
+- **Forced colours** (Windows high contrast). The browser drops backgrounds,
+  gradients and shadows, so a state drawn with only those vanishes. Chosen
+  (`aria-pressed`, `aria-selected`, `aria-checked`, `aria-current`) and focus are
+  drawn for every control by one block in `app.css`: set the ARIA attribute and
+  the mark comes with it. At the table each state has its own line: attacking
+  double, blocking dotted, a legal target dashed, picked solid. A new state drawn
+  by colour or shadow needs a line in `@media (forced-colors: active)`, in system
+  colours. Never set words on a `Highlight` fill: the browser plates text and
+  they disappear.
 - **Semantics.** `<button>` for actions, `<a>` for navigation, labels on form
   controls, `aria-label` on icon-only controls. A dialog is a `role="dialog"`
   with a name; a dock request is a non-modal dialog (ADR 0111 §2). Announce

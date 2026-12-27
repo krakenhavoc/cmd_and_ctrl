@@ -131,11 +131,13 @@ func TestOldB578SunhomeEnforcerGainsLifeForDamageDealtToACreatureButNotNoncombat
 	victim := effectstest.B12Creature(g, opp.ID, "Victim", oldB578Bear, 1, 1)
 	life := effectstest.LifeOf(g, me.ID)
 	g.WithWriteLock(func() { _ = g.DealDamageToCreatureForEffect(enf, victim, 2) })
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	if got := effectstest.LifeOf(g, me.ID); got != life {
 		t.Errorf("noncombat damage gained life: %d, want %d", got, life)
 	}
 	effectstest.EmitDamageEventForTest(g, enf, victim, 2, true)
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	if got := effectstest.LifeOf(g, me.ID); got != life+2 {
 		t.Errorf("combat damage to a creature: life %d, want %d", got, life+2)
@@ -196,6 +198,7 @@ func TestOldB578FlashConscriptionWithWhiteGrantsTheLifegainTrigger(t *testing.T)
 	oldB578Conscription(t, g, me, bear, "{W}{R}{R}{R}{R}{R}")
 	life := effectstest.LifeOf(g, me.ID)
 	effectstest.DealCombatDamageToPlayer(g, bear, opp.ID, 3)
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	if got := effectstest.LifeOf(g, me.ID); got != life+3 {
 		t.Errorf("life %d, want %d: the caster gains the damage dealt", got, life+3)

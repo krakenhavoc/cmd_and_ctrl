@@ -48,7 +48,7 @@ func init() {
 			effects.WhenThisEnters("Duelists' Convocation International — choose a 10-digit number at random and write it down",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
-					if !effects.OnBattlefield(g, ctx.Source()) {
+					if !effects.SourceIsStillThisPermanent(g, item) {
 						return nil
 					}
 					digits := g.ChooseNumberAtRandomForEffect(game.RandomDraw{Player: ctx.Controller(), Source: ctx.Source()}, 10)

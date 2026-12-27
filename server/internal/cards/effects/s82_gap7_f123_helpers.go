@@ -127,7 +127,7 @@ var gap7F123PupaKeywords = []string{"flying", "first strike", "double strike", "
 // The trigger's object is the creature that entered (the item's Params.Object).
 func Gap7F123PupaCopyKeywords(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
-	if !OnBattlefield(g, ctx.Source()) {
+	if !SourceIsStillThisPermanent(g, item) {
 		return nil
 	}
 	c, ok := g.LookupCardForEffect(item.Params.Object.ID)

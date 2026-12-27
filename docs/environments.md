@@ -1367,6 +1367,17 @@ games take about 75 minutes. A record whose replay was not read whole
 (missing its last line, or never reaching the ended game) is stored with
 `frames_complete = 0`, and the summary marks it `(frames incomplete)`.
 
+Version 3 (#9021, #9022; no migration) makes every older record stale, so
+**run it once more on each host after the release that brings it**. It
+gives a seat that was out before the end its commanders, deck hash, cast
+cards and commander damage back, and a game several players won at once
+its win kind. What only the live record knew is kept: a combo the loop
+breaker found, and the counts of a game whose replay log has a hole. It
+cannot repair a game whose replay is gone (skipped, and its old record
+stays), or one whose replay does not hold the frame from before the seat
+left: that seat gets its commanders if its final board names them, and no
+deck hash.
+
 Migration 0022 (ADR 0162, Discord DM notifications) adds the
 `notification_prefs` table: each person's three notification switches
 and when Discord last refused a DM to them. An older binary refuses the

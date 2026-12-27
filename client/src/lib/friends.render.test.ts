@@ -42,10 +42,20 @@ function reply(status: number, payload: unknown): Response {
 
 let calls: { method: string; path: string; body?: unknown }[] = [];
 let friendsStatus = 200;
+// Dev's request is gone: answering it is a 404, and the lists say so.
+let requestGone = false;
+// Every later read of the lists fails, as on a dropped connection.
+let readsFail = false;
+// The live friend link's created_at, or null with none.
+let linkAt: number | null = null;
 
 beforeEach(() => {
   calls = [];
   friendsStatus = 200;
+  requestGone = false;
+  readsFail = false;
+  linkAt = null;
+  localStorage.removeItem("c2.friendLink");
   setSession(sess("identified", USER));
   vi.stubGlobal(
     "fetch",
@@ -53,11 +63,21 @@ beforeEach(() => {
       const method = init.method ?? "GET";
       const body = init.body ? JSON.parse(init.body as string) : undefined;
       calls.push({ method, path, body });
+      if (requestGone && path.startsWith(`/me/friends/requests/${DEV}/`))
+        return reply(404, { error: "no such friend request" });
+      if (path === "/me/friends/link") {
+        if (method === "GET") return reply(200, { link: linkAt !== null, created_at: linkAt ?? 0 });
+        if (method === "POST") {
+          linkAt = (linkAt ?? 1000) + 1;
+          return reply(200, { link: true, created_at: linkAt, token: `tok-${linkAt}` });
+        }
+      }
       if (path === "/me/friends") {
+        if (readsFail) return reply(500, { error: "read failed" });
         if (friendsStatus !== 200) return reply(friendsStatus, { error: "off" });
         return reply(200, {
           friends: [{ user_id: BOB, display_name: "Bob", since: Date.now() }],
-          incoming: [{ user_id: DEV, display_name: "Dev", since: Date.now() }],
+          incoming: requestGone ? [] : [{ user_id: DEV, display_name: "Dev", since: Date.now() }],
           outgoing: [{ user_id: CARA, display_name: "Cara", since: Date.now() }],
           max_friends: 200,
           max_outgoing: 20,
@@ -168,6 +188,32 @@ describe("the #/friends page", () => {
     expect(calls.some((c) => c.method === "DELETE" && c.path === `/me/blocks/${ZED}`)).toBe(true);
   });
 
+  it("a refused answer keeps its note and drops the row that has gone (#9169)", async () => {
+    const { container } = render(Friends as never, {} as never);
+    await settle();
+    requestGone = true;
+    click(button(section(container, "f-requests"), L.acceptFriend)!);
+    await settle();
+    expect(container.querySelector('[role="alert"]')?.textContent).toMatch(
+      /no such friend request/i,
+    );
+    expect(section(container, "f-requests").textContent).not.toContain("Dev");
+  });
+
+  it("a refused answer keeps its note and the lists when reading again fails too", async () => {
+    const { container } = render(Friends as never, {} as never);
+    await settle();
+    requestGone = true;
+    readsFail = true;
+    click(button(section(container, "f-requests"), L.acceptFriend)!);
+    await settle();
+    expect(calls.filter((c) => c.path === "/me/friends")).toHaveLength(2);
+    expect(container.querySelector('[role="alert"]')?.textContent).toMatch(
+      /no such friend request/i,
+    );
+    expect(section(container, "f-friends").textContent).toContain("Bob");
+  });
+
   it("saves a setting as soon as it is chosen", async () => {
     const { container } = render(Friends as never, {} as never);
     await settle();
@@ -203,6 +249,78 @@ describe("the #/friends page", () => {
     }
     const social = ["/me/friends", "/me/blocks", "/me/social", "/me/tablemates"];
     expect(calls.filter((c) => social.includes(c.path))).toHaveLength(0);
+  });
+});
+
+describe("Copy my friend link (#9171)", () => {
+  let copied: string[] = [];
+  beforeEach(() => {
+    copied = [];
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: async (t: string) => void copied.push(t) },
+    });
+  });
+  afterEach(() => {
+    Reflect.deleteProperty(navigator, "clipboard");
+    localStorage.removeItem("c2.friendLink");
+  });
+  const minted = () => calls.filter((c) => c.method === "POST" && c.path === "/me/friends/link");
+  async function press(container: HTMLElement, name: string): Promise<string> {
+    click(button(section(container, "f-link"), name)!);
+    await settle();
+    return section(container, "f-link").querySelector(".note")?.textContent ?? "";
+  }
+
+  it("never replaces a live link made on another device; Make a new link does", async () => {
+    linkAt = 5000;
+    const { container } = render(Friends as never, {} as never);
+    await settle();
+    const said = await press(container, L.copyFriendLink);
+    expect(minted()).toHaveLength(0);
+    expect(copied).toEqual([]);
+    expect(said).toContain("made on another device");
+    expect(said).toContain(L.makeNewShareLink);
+    expect(await press(container, L.makeNewShareLink)).toContain("Copied");
+    expect(minted()).toHaveLength(1);
+    expect(copied.at(-1)).toContain("/#/friends/add/tok-5001");
+  });
+
+  it("makes one when none is live, then copies that one again", async () => {
+    const { container } = render(Friends as never, {} as never);
+    await settle();
+    expect(await press(container, L.copyFriendLink)).toContain("Copied");
+    expect(await press(container, L.copyFriendLink)).toContain("Copied");
+    expect(minted()).toHaveLength(1);
+    expect(copied).toHaveLength(2);
+    expect(copied[1]).toBe(copied[0]);
+  });
+
+  it("copies its own link again in a browser that stores nothing", async () => {
+    const { container } = render(Friends as never, {} as never);
+    await settle();
+    await press(container, L.copyFriendLink);
+    localStorage.removeItem("c2.friendLink");
+    expect(await press(container, L.copyFriendLink)).toContain("Copied");
+    expect(minted()).toHaveLength(1);
+    expect(copied[1]).toBe(copied[0]);
+  });
+
+  it("sees a link made on another device after the page opened", async () => {
+    const { container } = render(Friends as never, {} as never);
+    await settle();
+    linkAt = 7000;
+    expect(await press(container, L.copyFriendLink)).toContain("made on another device");
+    expect(minted()).toHaveLength(0);
+  });
+
+  it("says so when the link it remembers was replaced on another device", async () => {
+    const { container } = render(Friends as never, {} as never);
+    await settle();
+    await press(container, L.copyFriendLink);
+    linkAt = 7000;
+    expect(await press(container, L.copyFriendLink)).toContain("has stopped working");
+    expect(minted()).toHaveLength(1);
   });
 });
 

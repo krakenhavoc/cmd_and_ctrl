@@ -61,8 +61,9 @@
 
   const isOwner = $derived(pod?.role === "owner");
 
-  // What is open: a member's Remove, Leave, Delete, Rename, the picker.
+  // What is open: a member's Remove or Make owner, Leave, Delete, Rename, the picker.
   let removing = $state<PodMember | null>(null);
+  let handingOver = $state<PodMember | null>(null);
   let alsoNewLink = $state(true);
   let leaving = $state(false);
   let deleting = $state(false);
@@ -83,8 +84,10 @@
     try {
       pod = await fetchPod(id);
     } catch (err) {
-      if (err instanceof LobbyApiError && err.status === 404) gone = true;
-      else error = podErrorLine(err);
+      if (err instanceof LobbyApiError && err.status === 404) {
+        gone = true;
+        pod = null;
+      } else error = podErrorLine(err);
     } finally {
       loading = false;
     }
@@ -148,14 +151,23 @@
     );
 
   const doHandOver = (m: PodMember) =>
-    act(() => handOverPod(id, m.user_id), `${m.display_name} is the owner now.`);
+    act(
+      () => handOverPod(id, m.user_id),
+      `${m.display_name} is the owner now.`,
+      () => {
+        handingOver = null;
+      },
+    );
 
   async function doRemove(m: PodMember): Promise<void> {
     const wantLink = alsoNewLink && !!pod?.link?.live;
     await act(
       async () => {
         const link = await removePodMember(id, m.user_id, wantLink);
-        if (link) minted = link;
+        if (link) {
+          minted = link;
+          copied = false;
+        }
       },
       `Removed ${m.display_name}. They aren’t told.`,
       () => {
@@ -172,6 +184,8 @@
       navigate(PODS_HASH);
     } catch (err) {
       note = { ok: false, text: podErrorLine(err) };
+      // It may be gone, or no longer yours: show it as it is now (#9169).
+      await load(false);
       busy = false;
     }
   }
@@ -184,6 +198,8 @@
       navigate(PODS_HASH);
     } catch (err) {
       note = { ok: false, text: podErrorLine(err) };
+      // It may be gone, or no longer yours: show it as it is now (#9169).
+      await load(false);
       busy = false;
     }
   }
@@ -217,14 +233,21 @@
   function menuFor(m: PodMember) {
     if (m.blocked) return [{ label: L.removePodMember, danger: true, onclick: () => ask(m) }];
     return [
-      { label: L.makePodOwner, onclick: () => void doHandOver(m) },
+      { label: L.makePodOwner, onclick: () => askHandOver(m) },
       { label: L.removePodMember, danger: true, onclick: () => ask(m) },
     ];
   }
 
   function ask(m: PodMember): void {
     removing = m;
+    handingOver = null;
     alsoNewLink = true;
+  }
+
+  // Only the new owner can give a pod back, so this asks first (#9167).
+  function askHandOver(m: PodMember): void {
+    handingOver = m;
+    removing = null;
   }
 
   function initial(name: string): string {
@@ -237,8 +260,7 @@
     {#if pod}
       {pod.owner ? `Owned by ${pod.owner.display_name} · ` : ""}{memberCountLine(
         pod.member_count,
-      )}{#if pod.invites.length > 0}
-        · {pod.invites.length} invited{/if}
+      )}{pod.invites.length > 0 ? ` · ${pod.invites.length} invited` : ""}
     {:else}
       A group you play with.
     {/if}
@@ -297,7 +319,28 @@
                   <MoreMenu label={`actions for ${m.display_name}`} items={menuFor(m)} />
                 {/if}
               </span>
-              {#if removing?.user_id === m.user_id}
+              {#if handingOver?.user_id === m.user_id}
+                <span class="confirm" role="group" aria-label="confirm">
+                  <span class="ask">
+                    Make {m.display_name} the owner? You stay a member, and only they can make you the
+                    owner again.
+                  </span>
+                  <span class="acts">
+                    <button
+                      type="button"
+                      class="btn sm primary"
+                      disabled={busy}
+                      onclick={() => void doHandOver(m)}>{L.makePodOwner}</button
+                    >
+                    <button
+                      type="button"
+                      class="btn sm ghost"
+                      disabled={busy}
+                      onclick={() => (handingOver = null)}>Cancel</button
+                    >
+                  </span>
+                </span>
+              {:else if removing?.user_id === m.user_id}
                 <span class="confirm" role="group" aria-label="confirm">
                   <span class="ask">Remove {m.display_name}? They aren’t told.</span>
                   {#if pod.link?.live}
@@ -370,7 +413,8 @@
           {#if pod.invites.length > 0}
             <h3>Waiting for an answer</h3>
             <ul class="rows">
-              {#each pod.invites as i (i.user_id ?? `${i.display_name}-${i.since}`)}
+              <!-- By place when the id is left out: two people can have the same name (#9165). -->
+              {#each pod.invites as i, n (i.user_id ?? n)}
                 <li>
                   <span class="text">
                     <span class="name">{i.display_name}</span>

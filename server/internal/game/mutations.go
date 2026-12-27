@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log/slog"
 	"math/bits"
+	"slices"
 	"strings"
 	"sync"
 
@@ -6285,6 +6286,15 @@ func (g *Game) stateBasedActionsLocked() (fired, left bool) {
 		g.RecomputeLayersIfStaleLocked()
 	}
 
+	// CR 702.145c, d, f, g, ADR 0132 amendment 2026-12-27: daybound and
+	// nightbound hold "any time", so a werewolf that gets its abilities
+	// back at night, or one left behind when it stops being day or night,
+	// is put right here. Not a state-based action either, so it does not
+	// count toward `fired`.
+	if g.settleDayNightLocked() {
+		g.RecomputeLayersIfStaleLocked()
+	}
+
 	// S24 / CR 704.5m + 704.5n: an Equipment attached to something
 	// that is no longer a creature becomes unattached; an Aura
 	// attached to something it can no longer legally enchant is put
@@ -12310,6 +12320,8 @@ func (g *Game) assignAndDealCombatDamageLocked(step string) {
 	// taken half of it is not a game state, so the per-event CR 603.8
 	// check waits until every assignment here has been dealt.
 	defer g.holdStateTriggersLocked()()
+	// One lifelink gain per source for the step (lifelink_credit.go).
+	defer g.holdLifelinkLocked()()
 	// ADR 0108 §7 decision 6, CR 615.7: while a charged shield is live,
 	// the step's damage is collected and dealt all at once as the loop
 	// ends, once each shield it meets more of than it can cover has
@@ -13014,6 +13026,9 @@ func (g *Game) concedeLocked(p *Player) {
 	// check as an SBA-driven loss. eliminatePlayerLocked leaves with
 	// LossConcede and reads no gate.
 	g.eliminatePlayerLocked(p)
+	// An attack declaration the active player was still making goes on,
+	// without what it had pointed at the player who left.
+	declaring := g.unstageDepartedAttacksLocked()
 	// #1289: the departure may have dropped the last prompt a paused
 	// resolution was waiting on (ADR 0018 §6's departure table), which
 	// finishes that resolution. Its CR 704.3 boundary is owed now.
@@ -13040,7 +13055,10 @@ func (g *Game) concedeLocked(p *Player) {
 	// turn has no other, and the trigger waited for the next step or
 	// for the stack's top item to resolve first. Not while a prompt is
 	// open or nobody has priority: answering it, or the grant, runs it.
-	if g.State == StateActive && !g.MulligansOpen && !g.TurnChangePending &&
+	// Nor while the active player is part-way through declaring attackers:
+	// the boundary would lock in what they have so far (CR 508.2), and the
+	// lock-in runs it.
+	if g.State == StateActive && !g.MulligansOpen && !g.TurnChangePending && !declaring &&
 		g.Turn.PriorityHolder >= 0 && g.blockingChoiceLocked() == nil {
 		g.runStateChecksLocked()
 	}
@@ -14076,6 +14094,10 @@ func (g *Game) castTargetsACreatureLocked(targets []TargetRef) bool {
 	return false
 }
 
+// outlawSubtypes is the five creature types that make a card an outlaw, as
+// the reminder text of Outlaws of Thunder Junction lists them.
+var outlawSubtypes = []string{"Assassin", "Mercenary", "Pirate", "Rogue", "Warlock"}
+
 // tallyCastSpellLocked is `tally` with spell `sc`, cast from zone `src`,
 // counted by its characteristics (CR 601.2i): its colours, card types and
 // subtypes, and its mana value. mv is that mana value, when it can be
@@ -14146,6 +14168,23 @@ func (g *Game) tallyCastSpellLocked(tally CastTally, sc *Card, src ZoneKind) (_ 
 	// Serah Farron's "first legendary creature spell you cast each turn".
 	if characteristicHasType(ch, "Creature") && characteristicHasSupertype(ch, "Legendary") {
 		tally.LegendaryCreature++
+	}
+	// Torgal, A Fine Hound's "first Human creature spell each turn".
+	if characteristicHasType(ch, "Creature") {
+		tally = tally.withCreatureSpell(ch)
+	}
+	// Discreet Retreat's "first outlaw spell each turn".
+	if slices.ContainsFunc(outlawSubtypes, func(s string) bool { return characteristicHasSubtype(ch, s) }) {
+		tally.Outlaw++
+	}
+	// Peri Brown's "first historic spell you cast each turn" (CR 700.6)
+	// and Ashad's "first nonlegendary artifact spell".
+	artifact, legendary := characteristicHasType(ch, "Artifact"), characteristicHasSupertype(ch, "Legendary")
+	if artifact || legendary || characteristicHasSubtype(ch, "Saga") {
+		tally.Historic++
+	}
+	if artifact && !legendary {
+		tally.NonlegendaryArtifact++
 	}
 	// Momo, Friendly Flier's "first non-Lemur creature spell with
 	// flying" (#5075).

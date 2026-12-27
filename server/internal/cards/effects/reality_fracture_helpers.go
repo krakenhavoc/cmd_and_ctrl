@@ -93,14 +93,11 @@ func SoulTetherResolve(_ *game.StackItem, ctx *Context) error {
 
 // castAPreparedSpell reports whether the spell the cast event named is a
 // "prepared spell": the copy of a prepare spell its controller cast out
-// of exile (CR 722.3c). Those are the only copies the cast path ever
-// puts on the stack, so a cast spell that is a copy is a prepared spell.
+// of exile (CR 722.3c). A copy of a card that was cast (CR 707.12) is not
+// one.
 func CastAPreparedSpell(g *game.Game, spellID uuid.UUID) bool {
-	if c, ok := g.LookupCardForEffect(spellID); ok && c.PrepareCopy {
-		return true
-	}
-	item := g.StackItemForEffect(spellID)
-	return item != nil && item.IsCopy
+	c, ok := g.LookupCardForEffect(spellID)
+	return ok && c.PrepareCopy
 }
 
 // returnTargetGraveyardCardToHand is the body of "return target <card>

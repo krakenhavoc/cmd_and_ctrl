@@ -3555,6 +3555,19 @@
     flex-wrap: wrap;
     gap: 4px;
   }
+  /* A result can hold a player's whole name, or several: it wraps inside
+     its column instead of drawing over the next one (#9024). */
+  .chip.result {
+    height: auto;
+    min-height: 22px;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 3px 9px;
+    border-radius: 11px;
+    line-height: 1.4;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
   .chip.result.won {
     color: var(--accent-strong);
     border-color: var(--accent-line);

@@ -639,7 +639,12 @@ func (h *Hub) ServeWS(w http.ResponseWriter, r *http.Request) {
 		// The connection is not admitted yet, so its own seat would
 		// read as offline in the very frame that says it is back.
 		view = h.stampPresenceExcept(room, view, playerID, binding.ReadOnly)
-		raw, marshalErr := marshalSnapshotFrame(seq, room.Generation(), protocol.FilterViewFor(view, viewerIDForFilter(playerID, binding.Admin)))
+		raw, marshalErr := marshalSnapshotPayload(protocol.SnapshotPayload{
+			Seq:         seq,
+			Generation:  room.Generation(),
+			RestoredSeq: room.RestoredSeq(),
+			Game:        protocol.FilterViewFor(view, viewerIDForFilter(playerID, binding.Admin)),
+		})
 		if marshalErr != nil {
 			client.log.Error("marshal "+label+" snapshot failed", "err", marshalErr)
 			return 0, false
@@ -941,11 +946,16 @@ func (h *Hub) broadcastChat(gameID uuid.UUID, frame []byte) {
 }
 
 // marshalSnapshotFrame builds a ready-to-send JSON frame carrying the
-// given seq/generation + view as a SnapshotPayload. Extracted so that
-// both the initial-snapshot-on-connect path and the
-// broadcast-after-action path can share a single frame construction.
+// given seq/generation + view as a SnapshotPayload: the
+// broadcast-after-action frame.
 func marshalSnapshotFrame(seq uint64, generation uint64, view protocol.GameView) ([]byte, error) {
-	payload, err := json.Marshal(protocol.SnapshotPayload{Seq: seq, Generation: generation, Game: view})
+	return marshalSnapshotPayload(protocol.SnapshotPayload{Seq: seq, Generation: generation, Game: view})
+}
+
+// marshalSnapshotPayload is the one snapshot-frame construction, shared
+// with the initial-snapshot-on-connect path.
+func marshalSnapshotPayload(p protocol.SnapshotPayload) ([]byte, error) {
+	payload, err := json.Marshal(p)
 	if err != nil {
 		return nil, err
 	}

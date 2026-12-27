@@ -99,7 +99,7 @@ func (l *Lobby) LiveTables() []LiveTable {
 				Name:        s.Name,
 				DisplayName: s.DisplayName,
 				Host:        s.IsHost,
-				DeckName:    s.DeckName,
+				DeckName:    s.deckNameOnRecord(),
 				// The same rule seatRecords writes the column by.
 				DiscordPending: s.UserID == "" && s.DiscordID != "",
 			}

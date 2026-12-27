@@ -157,6 +157,7 @@ func TestD100SpiritLoopGainsLifeAndReturnsToHand(t *testing.T) {
 			t.Fatal(err)
 		}
 	})
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	if me.Life != life+3 {
 		t.Errorf("life %d → %d, want +3", life, me.Life)

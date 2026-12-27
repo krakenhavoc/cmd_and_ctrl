@@ -57,9 +57,11 @@ func (g *Game) landDivisionLocked(l divideShieldLand) error {
 	if l.walk != nil {
 		return g.dealDamageEachKeyedStepLocked(cloneDamageEachRun(l.walk))
 	}
+	payLifelink := g.holdLifelinkLocked()
 	for _, r := range l.staged {
 		_, _ = g.damageThroughReplacementsLocked(r.event())
 	}
+	payLifelink()
 	if l.end != 0 {
 		g.endDamageInstanceLocked(l.end)
 	}

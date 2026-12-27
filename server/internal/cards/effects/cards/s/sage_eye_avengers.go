@@ -31,7 +31,7 @@ func init() {
 				return nil
 			}
 			g.RecomputeLayersIfStaleLocked()
-			if c.CurrentPower() >= effects.SourcePowerOrLastKnown(ctx) {
+			if c.CurrentPower() >= effects.SourcePowerNow(ctx) {
 				return nil
 			}
 			return effects.BounceToHand{Target: id}.Apply(ctx)

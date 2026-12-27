@@ -162,5 +162,5 @@ func S82BnsB51NeerdivMill(g *game.Game, item *game.StackItem) error {
 	if p == uuid.Nil {
 		return nil
 	}
-	return MillCards{Player: p, N: max(SourcePowerOrLastKnown(ctx), 0)}.Apply(ctx)
+	return MillCards{Player: p, N: SourcePowerNow(ctx)}.Apply(ctx)
 }

@@ -30,11 +30,12 @@ type SeatRow struct {
 	Result    Result
 	Place     *int
 	// Players is the seats in the game's record.
-	Players    int
-	Turns      int
-	Rounds     int
-	Mulligans  int
-	DeckID     string
+	Players   int
+	Turns     int
+	Rounds    int
+	Mulligans int
+	DeckID    string
+	// DeckName is never empty (DeckLabel).
 	DeckName   string
 	Commanders []string
 	// OtherBots and OtherPeople count the game's other seats: a bot is
@@ -123,7 +124,7 @@ const mineCTE = `WITH mine AS (
 // version-2 columns, newest first. It reads through seats_user_id, and
 // the makeup counts through the other seats' primary keys.
 const advancedSeatsQuery = `SELECT s.game_id, s.seat, COALESCE(g.ended_at, gs.computed_at), COALESCE(g.started_at, 0),
-        ss.result, ss.place, gs.turns, gs.rounds, ss.mulligans, s.deck_id, s.deck_name, ss.commanders,
+        ss.result, ss.place, gs.turns, gs.rounds, ss.mulligans, s.deck_id, s.deck_name, d.name, ss.commanders,
         s.stand_in IS NOT NULL,
         (SELECT COUNT(*) FROM seat_stats os JOIN seats o ON o.game_id = os.game_id AND o.seat = os.seat
           WHERE os.game_id = s.game_id AND os.seat <> s.seat AND (o.bot_tier IS NOT NULL OR o.agent_client IS NOT NULL)),
@@ -136,6 +137,7 @@ const advancedSeatsQuery = `SELECT s.game_id, s.seat, COALESCE(g.ended_at, gs.co
  JOIN seat_stats ss ON ss.game_id = s.game_id AND ss.seat = s.seat
  JOIN game_stats gs ON gs.game_id = s.game_id
  JOIN games g ON g.id = s.game_id
+ LEFT JOIN decks d ON d.id = s.deck_id
  WHERE s.user_id = ? AND s.bot_tier IS NULL AND s.agent_client IS NULL AND ss.result <> 'none'
  ORDER BY COALESCE(g.ended_at, gs.computed_at) DESC, s.game_id`
 
@@ -157,11 +159,12 @@ func (s *SQLStore) AdvancedSeats(ctx context.Context, userID string, keep func(*
 			ownTurns, hit, missed, screw, flood, colour sql.NullInt64
 			eligible, attacked, casts, firstCast        sql.NullInt64
 			deckID, deckName, winKind, comboRule        sql.NullString
+			savedName                                   sql.NullString
 			outKind, deckHash                           sql.NullString
 			players                                     int
 		)
 		if err := rows.Scan(&r.GameID, &r.Seat, &r.EndedAt, &r.StartedAt, &result, &place, &r.Turns, &r.Rounds,
-			&r.Mulligans, &deckID, &deckName, &cmdrJSON, &r.StandIn, &r.OtherBots, &players,
+			&r.Mulligans, &deckID, &deckName, &savedName, &cmdrJSON, &r.StandIn, &r.OtherBots, &players,
 			&r.StatsVersion, &framesComplete, &winKind, &comboRule, &outKind, &turnPos, &deckHash,
 			&r.DamageToPlayers, &ownTurns, &hit, &missed, &screw, &flood, &colour,
 			&eligible, &attacked, &casts, &firstCast); err != nil {
@@ -170,12 +173,13 @@ func (s *SQLStore) AdvancedSeats(ctx context.Context, userID string, keep func(*
 		}
 		r.Result, r.Place, r.Players = Result(result), intPtr(place), players
 		r.OtherPeople = players - 1 - r.OtherBots
-		r.DeckID, r.DeckName = deckID.String, deckName.String
+		r.DeckID = deckID.String
 		if err := json.Unmarshal([]byte(cmdrJSON), &r.Commanders); err != nil {
 			_ = rows.Close()
 			return nil, fmt.Errorf("gamestats: stored commanders: %w", err)
 		}
 		r.Commanders = nonNil(r.Commanders)
+		r.DeckName = DeckLabel(deckName.String, savedName.String, r.Commanders)
 		r.FramesComplete = boolPtr(framesComplete)
 		r.WinKind, r.ComboRule, r.OutKind = Kind(winKind.String), ComboRule(comboRule.String), Kind(outKind.String)
 		r.TurnPosition, r.DeckHash = intPtr(turnPos), deckHash.String

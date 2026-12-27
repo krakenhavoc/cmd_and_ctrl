@@ -299,10 +299,16 @@ func (g *Game) dayNightTurnCheckLocked() {
 // transform (CR 712.9), which CanTransform already says; a Clone of a
 // werewolf stays what it is.
 //
-// Caller must hold g.mu in write mode. Idempotent.
-func (g *Game) settleDayNightLocked() {
+// A change no event of the listener's marks (an effect that took daybound
+// away ends, a card says it stops being day or night) is caught by the
+// call in stateBasedActionsLocked, which is where the engine keeps its
+// other "any time" sweeps.
+//
+// It reports whether it changed anything. Caller must hold g.mu in write
+// mode. Idempotent.
+func (g *Game) settleDayNightLocked() bool {
 	if g.Battlefield == nil {
-		return
+		return false
 	}
 	if g.DayNight.Designation == DesignationNeither {
 		daybound, nightbound := false, false
@@ -323,11 +329,15 @@ func (g *Game) settleDayNightLocked() {
 			g.becomeDayNightLocked(DesignationNight)
 		}
 		// becomeDayNightLocked settled the board itself.
-		return
+		return daybound || nightbound
 	}
+	turned := false
 	night := g.DayNight.Designation == DesignationNight
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
+		if len(c.Faces) != 2 {
+			continue // can't transform (CR 712.9), and most of the board
+		}
 		frontDaybound := c.ActiveFace == 0 && HasKeyword(c, KeywordDaybound)
 		backNightbound := c.ActiveFace == 1 && HasKeyword(c, KeywordNightbound)
 		// A permanent that can't transform (Immerwolf's "Non-Human
@@ -335,8 +345,10 @@ func (g *Game) settleDayNightLocked() {
 		// "can't" beats the daybound / nightbound instruction (CR 101.2).
 		if (night && frontDaybound || !night && backNightbound) && CanTransform(*c) && !g.cantTransformLocked(c) {
 			g.transformInPlaceLocked(c)
+			turned = true
 		}
 	}
+	return turned
 }
 
 // hasDayNightKeyword reports whether the permanent has daybound or
@@ -379,24 +391,30 @@ func (dayNightListener) OnEvent(g *Game, ev Event) {
 		}
 		g.dayNightEntryLocked(ev.CardID)
 		g.settleDayNightLocked()
-	case EventPhaseIn:
+	case EventTokenCreated, EventPhaseIn:
+		// A created token comes from no zone, so its arrival is announced
+		// as the creation and not as a zone move (CR 111.1).
 		g.settleDayNightLocked()
 	}
 }
 
 // dayNightEntryLocked turns a daybound permanent that has just entered
-// at night over to its back face, without a transform.
-func (g *Game) dayNightEntryLocked(cardID uuid.UUID) {
+// at night over to its back face, without a transform, and reports
+// whether it did. landEntryLocked calls it for every ordinary entry; the
+// listener's call covers a permanent put there without one (a sandbox
+// move, a spawn) and finds nothing to do otherwise.
+func (g *Game) dayNightEntryLocked(cardID uuid.UUID) bool {
 	if !g.IsNight() {
-		return
+		return false
 	}
 	card := findBattlefieldCard(g, cardID)
 	if card == nil || card.ActiveFace != 0 || !HasKeyword(card, KeywordDaybound) || !CanTransform(*card) {
-		return
+		return false
 	}
 	card.SetFace(1)
 	card.effective = nil
 	g.layerVersion.Add(1)
+	return true
 }
 
 // CatalogCantBecomeNight is the catalog hook for Spec.CantBecomeNight

@@ -157,11 +157,13 @@ func TestOldC001EssenceSliverGainsForEverySliversDamage(t *testing.T) {
 	bear := effectstest.B12Creature(g, opp.ID, "Their Bear", "Creature — Bear", 2, 2)
 	before := opp.Life
 	effectstest.P2Ping(t, g, theirs, me.ID, 2)
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	if opp.Life != before+2 {
 		t.Fatalf("opponent life %d, want %d: the Sliver's controller gains that much", opp.Life, before+2)
 	}
 	effectstest.P2Ping(t, g, bear, me.ID, 2)
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	if opp.Life != before+2 {
 		t.Fatalf("a Bear's damage gained life: %d", opp.Life)

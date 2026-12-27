@@ -59,6 +59,8 @@ let mates: unknown[] = [];
 // GET /me/friends' body, or null for a server with no friends store.
 let friendsBody: unknown = null;
 let askOutcome = "sent";
+// Answering a request or an invite is refused, and the lists that follow are these.
+let goneBody: unknown = null;
 
 const lobbyTable = {
   id: "g-lobby",
@@ -94,6 +96,10 @@ function stubServer(): void {
       const method = init.method ?? "GET";
       const body = init.body ? JSON.parse(init.body as string) : undefined;
       calls.push({ method, path: input, body });
+      if (goneBody && /^\/me\/friends\/(requests|invites|asks)\/./.test(input)) {
+        friendsBody = goneBody;
+        return reply(404, { error: "no such request" });
+      }
       if (input === "/community")
         return reply(200, { invite_url: "", gate: false, dm_invites: dmInvites });
       if (input === "/me/tablemates") return reply(200, { tablemates: mates });
@@ -161,6 +167,7 @@ function choice(c: HTMLElement, text: string): HTMLButtonElement | undefined {
 }
 
 beforeEach(async () => {
+  goneBody = null;
   calls = [];
   dmInvites = true;
   dmStatus = 200;
@@ -448,6 +455,16 @@ describe("friends in the drawer (ADR 0213 slice 3)", () => {
     expect(calls.filter((c) => c.path === "/me/friends").length).toBe(before + 1);
   });
 
+  it("a refused Accept reads the lists again and still says why (#9169)", async () => {
+    mates = mates.filter((m) => (m as { user_id: string }).user_id !== EVE);
+    const { container } = await open();
+    goneBody = { ...(friendsBody as object), incoming: [] };
+    click(named(section(container, "fr-requests"), L.acceptFriend)!);
+    await settle();
+    expect(container.querySelector("#fr-requests")).toBeNull();
+    expect(container.querySelector('[role="alert"]')?.textContent).toMatch(/no such request/i);
+  });
+
   it("Ignore takes the request off the list without telling anyone", async () => {
     const { container } = await open();
     click(named(section(container, "fr-requests"), L.ignoreFriend)!);
@@ -549,6 +566,15 @@ describe("in-app invites and asks in the drawer (ADR 0213 slice 5)", () => {
       true,
     );
     expect(container.querySelector("#fr-invites")).toBeNull();
+  });
+
+  it("a refused Dismiss reads the invites again and still says why (#9169)", async () => {
+    const { container } = await open();
+    goneBody = { ...(friendsBody as object), invites: [] };
+    click(named(section(container, "fr-invites"), L.declineFriendInvite)!);
+    await settle();
+    expect(container.querySelector("#fr-invites")).toBeNull();
+    expect(container.querySelector('[role="alert"]')?.textContent).toMatch(/no such request/i);
   });
 
   it("Send an invite answers an ask", async () => {

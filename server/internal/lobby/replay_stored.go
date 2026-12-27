@@ -54,7 +54,7 @@ func (l *Lobby) storedReplay(id uuid.UUID, p auth.Principal, admin bool) (viewer
 	}
 
 	if p.GameID != id {
-		seat, ok := seatOfUser(metaFromRecords(rec, seats).Players, p.UserID)
+		seat, ok := seatOfUser(l.metaFromRecords(rec, seats).Players, p.UserID)
 		if !ok || seat.IsBot {
 			return "", "", notASeat
 		}
@@ -83,7 +83,7 @@ func (l *Lobby) storedSessionStands(id uuid.UUID, p auth.Principal, seats []Seat
 	switch p.Role {
 	case auth.RolePlayer:
 		session = p.PlayerID
-		if _, ok := findSeat(metaFromRecords(GameRecord{}, seats).Players, session); !ok {
+		if _, ok := findSeat(l.metaFromRecords(GameRecord{}, seats).Players, session); !ok {
 			return false, nil
 		}
 	case auth.RoleSpectator:

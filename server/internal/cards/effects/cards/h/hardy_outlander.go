@@ -40,8 +40,8 @@ func init() {
 							if !ok {
 								return nil
 							}
-							x := effects.SourcePowerOrLastKnown(ctx)
-							if x <= 0 {
+							x := effects.SourcePowerNow(ctx)
+							if x == 0 {
 								return nil
 							}
 							return effects.BoostUntilEOT{Target: id, Power: x, Toughness: x, Label: "Hardy Outlander — +X/+X"}.Apply(ctx)

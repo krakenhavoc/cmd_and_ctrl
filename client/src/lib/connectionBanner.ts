@@ -38,6 +38,13 @@ export const OFFLINE_ERROR_CODE = "not_connected";
 export const STALE_BOARD_SENTENCE =
   "The board below is the last state the server sent, not live play.";
 
+// UNANSWERED_ERROR_CODE is minted client-side too: an action left on a
+// socket that dropped before the server answered it. It may or may not have
+// landed, so the sentence claims neither. Shown once the board is live again.
+export const UNANSWERED_ERROR_CODE = "unanswered";
+export const UNANSWERED_MESSAGE =
+  "The connection dropped before the table answered your last action. Check the board: you may need to do it again.";
+
 // REWIND_NOTICE is the one sentence ws.ts shows when a restore
 // generation change actually moved the table backwards (#523, ADR
 // 0044 decision 5, the 2026-09-24 owner decision on #515). It is
