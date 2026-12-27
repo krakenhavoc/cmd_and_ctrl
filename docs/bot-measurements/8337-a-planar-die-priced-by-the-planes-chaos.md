@@ -31,3 +31,23 @@ kept because it removes clearly wrong decisions, in `chaos_price_test.go`:
 
 `plane_chaos_row_test.go` holds the wire mark: Academy's and Astral Arena's chaos
 rows carry `chaos`, and their other rows don't.
+
+## bot240: The Pit's chaos edict (`Config.PriceChaosEdicts`)
+
+`Config.PriceChaosEdicts` (`chaos_edict.go`) against
+`heuristic-without:PriceChaosEdicts`, bot240, develop `f4e4bc1b9` plus the
+branch, 2026-12-27 UTC, with the same settings, tables and seeds as above.
+
+| measure | result |
+|---|---|
+| head to head on the same three Planechase precon tables (seeds 3371000–011, 3371100–111, 3371200–211), both seatings | switch on 36 of 72 decided, **50.0% (38.7–61.3%)**; 0 draws, 0 unfinished; deals won by the same policy in both seatings: on 0, off 0, split 36 |
+| `boteval strength --seeds 4` against the pin `7f9090ce8b6f` (curated, no Planechase, so the switch never fires) | 14 of 24 (58.3%, 38.8–75.5%), Elo +58: the same as develop `f4e4bc1b9` |
+| strength suite | 2764 / 2958, as on develop, 0 new misses |
+
+Every deal went to the same chair in both seatings, so the switch decided no
+game. A chaos is one roll in six, and only under The Pit. The switch is kept
+because it removes a clearly wrong decision (`chaos_edict_test.go`): with only
+the bot's two 6/6s on the table, the free roll under The Pit is skipped. With
+an artifact creature only, with an opponent's creature only, or with one
+creature each, the roll is still taken. `TestThePitChaosRowIsAnEdict` pins the
+real row's label and purpose.
