@@ -52,7 +52,8 @@ func GapB63OpponentsAttackedThisTurn(g *game.Game, you uuid.UUID) int {
 }
 
 // gapB63CountersAmongPlayersAndPermanents is "the number of counters among
-// players and permanents": every counter of every kind on every player and
+// players and permanents": every counter of every kind on every player
+// still in the game and
 // on every permanent on the battlefield, whoever controls it (Lumbering
 // Megasloth). A cost modifier's amount, read as the cost is determined
 // (CR 601.2f); the spell itself is on the stack and carries none.
@@ -71,7 +72,7 @@ func GapB63CountersAmongPlayersAndPermanents(q game.CostQuery) int {
 		}
 	}
 	for _, p := range q.Game.Seats {
-		if p == nil {
+		if p == nil || p.Eliminated {
 			continue
 		}
 		for _, k := range p.Counters {
