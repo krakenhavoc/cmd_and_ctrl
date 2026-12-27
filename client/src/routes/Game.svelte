@@ -943,6 +943,11 @@
     };
   });
   const autopassVerdict = $derived(autopassDecision(autopassGates));
+  // The client passes this window with no press: at once, or when a timed
+  // bluff or a stack hold ends. The background-tab signal stays off for it.
+  const willPassItself = $derived(
+    autopassVerdict === "pass" || (isBluff(autopassVerdict) && !autopassVerdict.manual),
+  );
 
   // #2853: the hold toggle holds one stack. Once the stack it was on
   // for has emptied, it turns itself off. The hold only matters on a
@@ -1320,7 +1325,7 @@
     };
   });
   $effect(() => {
-    if (replaying || !shouldSignal(view, viewerID, docHidden)) return;
+    if (replaying || !shouldSignal(view, viewerID, docHidden, willPassItself)) return;
     return showTurnSignal(document);
   });
   const viewerHasPriority = $derived(viewerID !== null && priorityPlayer?.id === viewerID);

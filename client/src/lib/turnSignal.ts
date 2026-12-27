@@ -9,12 +9,19 @@ import { applyFavicon, rootFaviconColours } from "./favicon";
 import { openingRollAsk, openingRollModel } from "./openingRoll";
 import type { GameView } from "./protocol";
 import { blockDeclarationPending, owesBlockDecision } from "./priority";
+import { tableHeld } from "./tableWait";
 import { hasPriority } from "./timing";
 
-/** True when the live game is waiting on this viewer's seat for something. */
+/**
+ * True when the live game is waiting on this viewer's seat for something.
+ * Priority alone is not that: `willPass` says the client is about to pass
+ * it by itself (autopass, a timed bluff, a stack hold), and nobody can pass
+ * while the table waits for someone else's answer.
+ */
 export function waitingOnViewer(
   view: GameView | null | undefined,
   viewerID: string | null,
+  willPass = false,
 ): boolean {
   if (!view || !viewerID || view.state !== "active") return false;
   const seat = view.seats?.find((s) => s.id === viewerID);
@@ -26,7 +33,7 @@ export function waitingOnViewer(
   }
   if (view.mulligans_open) return seat.mulligan_turn === true;
   return (
-    hasPriority(view, viewerID) ||
+    (hasPriority(view, viewerID) && !willPass && !tableHeld(view)) ||
     owesBlockDecision(view, viewerID) ||
     blockDeclarationPending(view, viewerID) ||
     (view.discard_pending?.[viewerID] ?? 0) > 0 ||
@@ -39,8 +46,9 @@ export function shouldSignal(
   view: GameView | null | undefined,
   viewerID: string | null,
   hidden: boolean,
+  willPass = false,
 ): boolean {
-  return hidden && waitingOnViewer(view, viewerID);
+  return hidden && waitingOnViewer(view, viewerID, willPass);
 }
 
 export const SIGNAL_PREFIX = "● Your turn — ";

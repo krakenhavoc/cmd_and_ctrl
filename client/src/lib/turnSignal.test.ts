@@ -20,6 +20,20 @@ describe("waitingOnViewer", () => {
   it("is true when the viewer holds priority", () => {
     expect(waitingOnViewer(view({ turn: { priority_holder: 0 } }), ME)).toBe(true);
   });
+  it("is false for priority the client is about to pass by itself", () => {
+    const mine = { turn: { priority_holder: 0 } };
+    expect(waitingOnViewer(view(mine), ME, true)).toBe(false);
+    // What only the viewer can answer still counts.
+    expect(waitingOnViewer(view({ ...mine, discard_pending: { [ME]: 1 } }), ME, true)).toBe(true);
+    expect(shouldSignal(view(mine), ME, true, true)).toBe(false);
+  });
+  it("is false for priority while the table waits for someone else's answer", () => {
+    const held = (chooser: string, blocks_table: boolean) =>
+      view({ turn: { priority_holder: 0 }, pending_choices: [{ chooser, blocks_table }] });
+    expect(waitingOnViewer(held(OTHER, true), ME)).toBe(false);
+    expect(waitingOnViewer(held(ME, true), ME)).toBe(true);
+    expect(waitingOnViewer(held(OTHER, false), ME)).toBe(true);
+  });
   it("is false when someone else holds priority", () => {
     expect(waitingOnViewer(view(), ME)).toBe(false);
   });
