@@ -42,6 +42,7 @@
     leaveRematch,
     answerAwaySeat,
     takeBackSeat,
+    rejoinTable,
     tableIsClosed,
   } from "../lib/api";
   import { awayOfferFor, awayOfferRequest, standInSelf, type AwayAction } from "../lib/away";
@@ -49,6 +50,7 @@
   import { notStartedText, rematchHash, rematchPlan } from "../lib/rematch";
   import { reportTargets } from "../lib/moderation";
   import { canLinkDiscord, linkDiscordLabel, signedInUserID } from "../lib/myGames";
+  import { needsOwnSeat } from "../lib/signedInHome";
   import { castPreviewParamsFromPayload } from "../lib/castPreview";
   import { stampManaEnforcement } from "../lib/manaEnforcement";
   import { isStaleAbilityRefError } from "../lib/abilityRef";
@@ -443,7 +445,20 @@
     rewindNotice,
   } = client;
 
+  // ADR 0162 §3: a DM's link opens the table by its address, often in a
+  // browser that is signed in but not seated here (a phone). Take the
+  // person's own seat first; the socket would be refused without it. No
+  // seat, or no answer, dials with the session there is.
+  let takingSeat = $state(untrack(() => needsOwnSeat(get(session), gameID)));
+  onMount(() => {
+    if (!takingSeat) return;
+    void rejoinTable(gameID)
+      .catch(() => {})
+      .finally(() => (takingSeat = false));
+  });
+
   $effect(() => {
+    if (takingSeat) return;
     client.disconnect();
     client.setURL(wsURL);
     client.connect();
@@ -774,7 +789,10 @@
     const respond = hasResponse(view, viewerID, cats);
     return {
       viewerHasPriority,
-      tableBusy: mulligansOpen || gameEnded || viewerEliminated || !!controlledBy,
+      // ADR 0177 §6: a bot playing the viewer's seat passes for it, and
+      // the server refuses the viewer's own pass until they take it back.
+      tableBusy:
+        mulligansOpen || gameEnded || viewerEliminated || !!controlledBy || !!viewerSeat?.stand_in,
       // Never auto-pass while the viewer has an open choice to make
       // (e.g. an optional trigger's yes/no prompt). The choice
       // persists server-side regardless, but auto-passing here would
