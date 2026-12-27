@@ -2117,7 +2117,8 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		// #8470 (wipe_outs.go): and less again, the likelier the bot's
 		// own library gives it another wipe. #8588: and none of it
 		// when a second wipe, or a tutor for one, is in its hand.
-		v -= st.wipeReserve(p.cfg, ps.sweeps) * st.wipeReserveShare(p.cfg, ps.sweeps, cp.XValue, ps.sweepSpares) * st.wipeOutsShare(p.cfg) * st.wipeHandOutShare(p.cfg, cp.InstanceID)
+		// #8512 (sweep_commander.go): and less for a real board.
+		v -= st.wipeReserve(p.cfg, ps.sweeps) * st.wipeReserveShare(p.cfg, ps.sweeps, cp.XValue, ps.sweepSpares) * st.wipeOutsShare(p.cfg) * st.wipeHandOutShare(p.cfg, cp.InstanceID) * st.wipeBoardShare(p.cfg, ps.sweeps, cp.XValue, ps.sweepSpares)
 		// #6712 (sweep_drains.go): and what the deaths drain from the bot.
 		if p.cfg.PriceSweeps && len(ps.sweeps) > 0 {
 			if dv, refuse := p.sweepDrainCost(st, ps.sweeps, cp.XValue, ps.sweepSpares); refuse {
