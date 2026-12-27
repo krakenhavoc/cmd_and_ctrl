@@ -60,10 +60,7 @@ func BloodbondMarchReturn(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
 	var together []uuid.UUID
 	for _, p := range effects.TablePlayers(ctx) {
-		ids := effects.GyCardIDs(g, p, func(c game.Card) bool { return game.CardNameMatches(c, name) })
-		for _, id := range ids {
-			together = append(together, id)
-		}
+		together = append(together, effects.GyCardIDs(g, p, func(c game.Card) bool { return game.CardNameMatches(c, name) })...)
 	}
 	return effects.ReturnFromGraveyardTogether{Targets: together}.Apply(ctx)
 }
