@@ -59,6 +59,13 @@ type PermanentConfig struct {
 	// PriceVentureTriggers. Off in BaselineConfig and the arena's
 	// `heuristic-without:PriceVentureConditions`.
 	PriceVentureConditions bool
+	// PriceVentureActivations adds to an activation the ventures it sets
+	// off on the bot's own triggers (venture_activation.go, #8338): a Clue
+	// sacrificed beside Thorough Investigation, Immovable Rod's {3}{W},
+	// {T} row, which ventures when the Rod untaps. Priced at
+	// PriceVentures' room. Off in BaselineConfig and the arena's
+	// `heuristic-without:PriceVentureActivations`.
+	PriceVentureActivations bool
 	// PriceModeVentures prices a modal spell's chosen modes' ventures
 	// (You Find a Cursed Idol's "Steal Its Eyes") at PriceVentures' room,
 	// in place of the card's own (venture_value.go, #8338). On in
@@ -537,6 +544,7 @@ func permanentDefaults(c *PermanentConfig) {
 	c.VentureWeight = 0.5
 	c.PriceVentureTriggers = true
 	c.PriceVentureConditions = true
+	c.PriceVentureActivations = true
 	c.PriceModeVentures = true
 	c.PriceHandVentureRows = true
 	c.PriceGodDevotion = true
@@ -658,6 +666,7 @@ func permanentBaseline(c *PermanentConfig) {
 	c.VentureWeight = 0
 	c.PriceVentureTriggers = false
 	c.PriceVentureConditions = false
+	c.PriceVentureActivations = false
 	c.PriceModeVentures = false
 	c.PriceHandVentureRows = false
 	c.PriceGodDevotion = false
