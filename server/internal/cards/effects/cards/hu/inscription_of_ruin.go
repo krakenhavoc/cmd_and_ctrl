@@ -35,9 +35,9 @@ func init() {
 			effects.Kicker("{2}{B}{B}"),
 		},
 		Modes: effects.ChooseOne(
-			effects.ModeDoing("Target opponent discards two cards.",
+			effects.ModeWithPurpose(effects.ModeDoing("Target opponent discards two cards.",
 				effects.TargetPlayer("target opponent", effects.Opponent()),
-				inscriptionOfRuinDiscard),
+				inscriptionOfRuinDiscard), effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 2})),
 			effects.ModeDoing("Return target creature card with mana value 2 or less from your graveyard to the battlefield.",
 				effects.TargetCardInGraveyard("target creature card with mana value 2 or less from your graveyard",
 					effects.YouOwn(), effects.Creature(), effects.ManaValueLE(2)),

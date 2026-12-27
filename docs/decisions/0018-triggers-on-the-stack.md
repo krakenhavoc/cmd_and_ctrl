@@ -8600,7 +8600,123 @@ No snapshot, wire or closure-field change.
 
 **Back-out.** Dropping the skip brings the prompt back.
 
-## Amendment 2026-12-27 (eighty-sixth) — a keyword grant beside steps that read no keyword (#8089, #8488) · Accepted · S83
+## Amendment 2026-12-27 (eighty-sixth) — a copied creature spell, a counter taken off its own source, and copies of one Wolf (#8616) · Accepted · S75
+
+The data121 audit (#8616) read 466 prompts and found four groups whose order it judged couldn't matter. Tataru Taru's
+Treasure beside Scrawling Crawler (7 prompts) no longer asks since #8572. This amendment is the other three.
+
+1. **Arixmethes, Slumbering Isle** ("you may remove a slumber counter from it"): **`FootprintRemoveCounterFromSource`**
+   ("remove_counter_from_source"), the primitive `effects.CounterOffThis`. The source is read, and written while it is on
+   the battlefield. A counter with a rule of its own (a P/T, keyword, loyalty, lore, shield, stun, time counter and the
+   like: `inertCounterKind`) is refused.
+   Arixmethes' own static ("as long as it has a slumber counter on it, it's a land") made any change to it a rules write.
+   **`StaticAbility.WhileOwnCounter`** declares a static that applies only to its own source and depends only on whether a
+   counter of that kind is there, and `objectInertLocked` reads past it. The one change that flips it is the last
+   counter, so a batch that could take the last one asks (`lastCounterTakenLocked`).
+2. **Salinae, the Ocean Mother** ("copy that spell, except the copy is a 1/1 Fish creature"):
+   **`FootprintCopyTriggeringSpell`** ("copy_triggering_spell"), the primitive `effects.CopyTriggeringSpell`. The copy
+   goes on the stack above the rest of the batch, so it resolves right after its maker, into a token (CR 608.3f). The
+   step is therefore read as creating that token, by the rules offspring's token copy is read by (the sixty-fourth
+   amendment, now shared as `addTokenCopyLocked`): a simple "When this enters" row is folded in, and a static, a
+   targeted entry or any other text it can't read keeps the prompt. It emits `EventSpellCopied` and `EventResolve` too,
+   and `EventCounterPlaced` when the copy could enter with counters. A spell with targets or modes, a face-down, spliced,
+   transforming or uncopyable one, and a legend whose name is already there (CR 704.5j) are refused.
+   The folded steps count for `optionalOrderShows`, so Arixmethes' "you may" beside a copy that draws still asks (#7821).
+3. **Kederekt Parasite**: its closure is now `If{CondBoard, DamageThePlayerWhoDrew{1}}`. Declared, the
+   "if" is checked again before the "you may" is asked (CR 603.4, #3907); the closure asked, then did nothing. Damage or life loss to the
+   player who drew is now in `footprintReveals`' and `footprintDecides`' lists: it shows and decides nothing.
+4. **Garruk's Wolf tokens** ("put a loyalty counter on each Garruk you control"): the row reads nothing but its
+   controller, so it is source-blind (#1968) and copies of it on different tokens don't ask. The narrow answer was
+   enough: "identical rows of copies of one token" in general would need to know that the effect doesn't read its
+   source, which is what the source-blind list says.
+
+**Not covered, on purpose.** The audit called every Salinae prompt needless. Some aren't, or can't be shown to be: a copy
+that draws before Arixmethes' "you may" is decided, a copy whose entry trigger picks a target, the last slumber counter,
+and Dreamtide Whale's proliferate, which chooses among permanents the copy joins. Those keep asking.
+
+Casting each of the 39 creatures and artifacts of the preview deck `preview-nauctis-sea-monsters` (which plays both cards) beside
+Salinae and an Arixmethes with four counters: 39 asked before, 17 ask now. Of the 17, Mulldrifter and Baleful Strix draw,
+and Arixmethes and Salinae themselves meet their namesake. Most others have an entry trigger or a static the check can't
+read (Scourge of Fleets, Gyruda, Tromokratis, Stormtide Leviathan), where the order may well not matter. #8616 stays
+open for those.
+
+Seven lockstep arena games with that deck in three seats, on the old and the new code: 146 order prompts in both, so none is new and
+none went away. The six Salinae batches copied Xeketh, Tromokratis or Scourge of Fleets, or had Xeketh in play, which
+draws when an emerged creature enters. The audit's own seeds were not replayed: their line-ups aren't recorded.
+
+### Tests
+
+- `trigger_independence_data121_8616_test.go`: no prompt for each group, and the outcome checked. Still asking: the last
+  slumber counter, copies of Baleful Strix and Eternal Witness, a legend already in play, a drawer at 2 life. A probe
+  holds each `WhileOwnCounter` static to "the same at one counter as at seven".
+- `footprint_conformance_test.go`: a case for each new primitive; the copy is resolved before the board is compared.
+
+## Amendment 2026-12-27 (eighty-seventh) — Uro's sacrifice and land drop, and Clavileño's Demon, with footprints (#8572) · Accepted · S75
+
+The data116 audit (#8572) found Uro, Titan of Nature's Wrath asking for the order of its own two triggers on every hard
+cast (11601000 t7 and t8, 11601002 t8, 11601003 t5), and Clavileño, First of the Blessed asking beside Glass-Cast Heart's
+Blood token (11600102 t5, 11600103 t5). Three closures declared nothing: "sacrifice it unless it escaped", "you may put a
+land card from your hand onto the battlefield", and "becomes a Demon … It gains …". Smothering Tithe, the issue's other
+row, is not here: another player's payment is an open owner question.
+
+1. **`FootprintSacrificeSourceUnlessEscaped`.** The source, while its controller controls it and it did not escape (CR
+   702.138b; how it was cast is fixed, CR 400.7d). A sacrifice of that one permanent. The card it puts into a graveyard is
+   recorded as `buries`, not as a touched card zone: it ties only with an item that touches a graveyard
+   (`footprintSparesGraveyard`, an allow-list), so a scry or a draw beside it does not ask.
+2. **`FootprintPutLandFromHand`** (`put_land_footprint.go`). The land is picked as the item resolves, and may be the card
+   the item just drew. The check reads every land in that player's **hand and library together**, as the forty-second
+   amendment's hidden pool does, so whether a prompt appears tells the table about a deck and never about a hand. The
+   step is described while each of those lands is one the check can read:
+   - A land's own "when this enters" trigger goes on the stack above the items still waiting, so it resolves straight
+     after the land's item in every order, and is folded into that item. Folded steps are a token, life, a scry, a
+     surveil, a returned land (`FootprintReturnLandYouControl`) and Field of the Dead's "if" (`FootprintCondLands`).
+   - "Enters tapped", a shockland's life and a count or type of lands you control are read (`landReads`).
+   - Anything else keeps the prompt. Mortuary Mire can target the Uro that was just sacrificed, Rivendell enters untapped
+     only beside a legendary creature, High Market could eat Uro first. So do an "as this enters" choice, a targeted or
+     modal entry trigger, a second copy of a legendary land you control, and a static that adds a card type.
+   - The land enters after everything its own item did, so its other triggers count only against other items' events
+     (`landWatches`). A landfall row already on the battlefield is still a reactor: Uro beside Tatyova asks.
+   - The pick can follow a card another item draws or shows, so such a batch asks (`handPick`).
+3. **`FootprintGrantTargets`.** Clavileño's one record on its target: a write of the target and no event. A count of a
+   creature type another item reads ties with it (`grantsTypes`).
+4. **Hand sizes.** `playerConditionSees` held a draw to be the only step that changes a hand. The land drop lowers one, and
+   a bounce land or a "return target … to its owner's hand" raises one, so those record it (`handMoves`) and an "if" that
+   counts a hand sees it.
+
+5. **The Ring.** `boardTypeChangesLocked` took the Ring emblem's "your Ring-bearer is legendary" (CR 701.54c) for a static
+   that could change the type line of anything entering. A permanent that enters is a new object nobody chose (CR 400.7),
+   so the emblem is read past. This also quiets token batches on any table with a Ring.
+
+The rows that share the steps change with them: Phlage's sacrifice, the bounce lands, and every trigger built on
+`MayPutALandFromHand` alone (Burgeoning, Chulane's second clause). Keys, labels and purposes are unchanged. As elsewhere in
+this ADR, what a player could do with priority between two of the items is set aside. No snapshot, wire or closure-field
+change.
+
+### Measured
+
+60 all-heuristic games on each build (a table with the stock Simic deck, and the four Lost Caverns precons), same seeds.
+Prompts fell from 461 to 453. Uro's own pair asked 30 times on both: that deck is built on landfall and sits beside an
+aristocrats deck, so each prompt but one now names a real or possible watcher (Tatyova, Field of the Dead, Icetill
+Explorer, Syr Konrad, Blood Artist) where it said "can't yet compare". The other is an aristocrats seat that took Uro and
+runs Urborg, Tomb of Yawgmoth. The gain is for a deck without such a watcher in play. Three of the 30 name Wurmcoil Engine,
+which only sees its own death: setting such a row aside is left for later. Clavileño beside Glass-Cast Heart no longer
+asks; its other prompts wait on the other row (Carmen, Majestic Heliopterus, Redemption Choir) or a watcher.
+
+### Tests
+
+- `footprint_conformance_test.go`: a case for each step and for the lands "if", including a shockland with its life paid.
+- `trigger_independence_uro_clavileno_8572_test.go`: for ten lands (a basic, Breeding Pool, Hinterland Harbor, Dreamroot
+  Cascade, Rejuvenating Springs, Temple of Mystery, Simic Growth Chamber, Path of Ancestry, City of Brass, Field of the
+  Dead) both orders are played and give the same game, and Uro's pair does not ask. Mortuary Mire and Rivendell give two
+  different games, and ask from the hand and from the library alike. Every nonbasic land of the stock Simic deck is
+  described. High Market, Elemental Bond, Tatyova and Life and Limb still ask; an escaped Uro beside Blood Artist, and
+  Uro beside an opponent's The Ring, do not. Clavileño beside Glass-Cast Heart gives no prompt, the Vampire is a Demon
+  and leaves its token; beside a counter on the same Vampire it still asks.
+- `trigger_hand_moves_test.go`: a hand-size "if" sees a land leave or join that hand, in the direction that can break it.
+
+**Back-out.** Restoring the closures brings the prompts back.
+
+## Amendment 2026-12-27 (eighty-eighth) — a keyword grant beside steps that read no keyword (#8089, #8488) · Accepted · S83
 
 Two batches asked for an order that cannot show. Ten Wizards Mountain's chaos roll puts "a +1/+1 counter on up to one
 target creature" beside "creatures you control gain flying until end of turn", which had no footprint (#8089). Offspring's
@@ -8628,8 +8744,10 @@ and whatever is on none of them asks.
    tokens, investigate, take the monarchy, or do what item 2 allows. A step not listed asks: damage, destroy, exile, tap,
    untap, mill, -1/-1 and keyword counters, an intervening "if", a second token copy that brings a static. So does
    an item the check itself added for a draw or life watcher. The eighty-fifth amendment's skip is between two taps of one
-   target; it does not reach a grant beside them, because this check runs first and a tap is not on the list. A card target must come from one clause that declares
-   `TargetSpec.KeywordBlind`, because "target creature without flying" is checked again on resolution (CR 608.2b).
+   target; it does not reach a grant beside them, because this check runs first and a tap is not on the list. A card target
+   must come from one clause that declares `TargetSpec.KeywordBlind`, because "target creature without flying" is checked
+   again on resolution (CR 608.2b). The steps of the eighty-sixth and eighty-seventh amendments (a counter taken off, a
+   copied spell, Uro's sacrifice and land drop, Clavileño's Demon) are not on the list either.
 5. **The board** (`keywordReaderLocked`): every continuous effect of the layer pass must be known to read no keyword. A
    static says so with `StaticAbility.KeywordBlind`; `effects.FileDef` sets it on what the shared constructors built, by
    the code of both closures, so a card file that swaps one loses it. "Loses all abilities", "can't have", granted
@@ -8642,6 +8760,13 @@ and whatever is on none of them asks.
 8. **A legendary offspring source now asks.** The token is legendary too, so the legend rule (CR 704.5j) takes one of the
    two between the resolutions. The step never declared that and the prompt was skipped, so this case is stricter than it
    was.
+9. **A copied creature spell gets neither allowance.** Salinae's copy (the eighty-sixth amendment) is read by the same
+   `addTokenCopyLocked`, but only a token copy of the source passes `tokenOfSource`. A copy of a spell copies whether its
+   offspring cost was paid, so there an `OnlyIfCast` row can fire, and the row is refused as before. A copied spell that
+   brings a keyword static is refused too: nothing has shown it sound. Item 8 is in the source's own path, so Salinae
+   keeps the legend rule the eighty-sixth amendment gave it.
+10. **Arixmethes' static** declares `WhileOwnCounter`, which says nothing about keywords and is not read here: it changes
+    types, so beside an until-end-of-turn grant it asks, and a token copy may not bring one.
 
 `KeywordBlind`, `Keywords` and `OnlyIfCast` are catalog declarations, not game state: no snapshot, wire or
 closure-field change. Undercity Reaches, the suspend tick that removes the last counter, Takenuma, Golden City, Lorwyn
@@ -8654,6 +8779,9 @@ Arena and Isle of Vesuva are not covered here.
   one game. The cases that still ask include three whose two orders are shown to end differently.
 - `effects/tests/to/trigger_independence_keyword_grant_guards_8089_test.go`: each refusal on its own, held to the reason
   the prompt gives.
+- `effects/tests/to/trigger_independence_keyword_grant_newer_steps_8089_test.go`: the grant beside each step of the
+  eighty-sixth and eighty-seventh amendments, and beside Arixmethes; Salinae's copy of Blade Splicer and of a creature
+  that prints offspring still asks, and a paid one's copy does make an offspring token of its own.
 - `effects/tests/to/trigger_independence_offspring_8488_test.go`: the same comparison for Blade Splicer, Thopter
   Engineer, a printed offspring creature, and printed and granted offspring together; copies and boards that still ask.
 - `effects/tests/p/planes_f003_test.go`: Ten Wizards Mountain's chaos roll, targeting a creature that gains flying and one

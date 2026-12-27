@@ -23,6 +23,7 @@ func init() {
 		Name:          "Bog Down",
 		Completeness:  effects.CompletenessFull,
 		Targets:       effects.TargetPlayer("target player"),
+		Purpose:       effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 2}),
 		OptionalCosts: []game.AdditionalCost{effects.OldB641KickerSacrificeN(2, "two lands", effects.Land())},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			n := 2

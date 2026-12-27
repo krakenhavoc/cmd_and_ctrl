@@ -25,6 +25,7 @@ func init() {
 		Name:          "Brush with Death",
 		Completeness:  effects.CompletenessFull,
 		Targets:       effects.TargetPlayer("target opponent", effects.Opponent()),
+		Purpose:       game.Purpose{LifeGain: 2, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, LifeLoss: 2})},
 		OptionalCosts: []game.AdditionalCost{effects.Buyback("{2}{B}{B}")},
 		OnResolve:     effects.TargetPlayerLosesLifeYouGain(2),
 	})

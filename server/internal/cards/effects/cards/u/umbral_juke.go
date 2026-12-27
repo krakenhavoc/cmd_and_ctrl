@@ -25,7 +25,7 @@ func init() {
 		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
-			effects.ModeDoing("Target player sacrifices a creature or planeswalker of their choice.",
+			effects.ModeWithPurpose(effects.ModeDoing("Target player sacrifices a creature or planeswalker of their choice.",
 				effects.TargetPlayer("target player"),
 				func(_ *game.StackItem, ctx *effects.Context, occ int) error {
 					t, ok := effects.ModeTarget(ctx, occ)
@@ -36,7 +36,7 @@ func init() {
 						effects.SacrificeSpec("a creature or planeswalker", effects.Or(effects.Creature(), effects.Planeswalker())),
 						"Umbral Juke — sacrifice a creature or planeswalker")
 					return nil
-				}),
+				}), effects.ForTargets(game.TargetPurpose{Slot: 0, Sacrifices: "creature or planeswalker"})),
 			effects.ModeWithPurpose(effects.ModeDoing("Create a 2/1 white and black Inkling creature token with flying.", nil,
 				func(_ *game.StackItem, ctx *effects.Context, _ int) error {
 					return effects.CreateToken{Template: effects.TokenCard("2/1 white and black Inkling with flying"), N: 1}.Apply(ctx)

@@ -25,6 +25,7 @@ func init() {
 		Name:         "Forget",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target player"),
+		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Draws: 2, Discards: 2}),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			who := effects.FirstLegalTargetPlayer(ctx)
 			if who == uuid.Nil {

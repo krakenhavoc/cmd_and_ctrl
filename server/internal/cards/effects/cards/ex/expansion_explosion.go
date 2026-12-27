@@ -34,7 +34,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     oracle + "#1",
 		Name:         "Explosion",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, DamageIsX: true}, game.TargetPurpose{Slot: 1, DrawsIsX: true})},
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
 		Targets: effects.Clauses(

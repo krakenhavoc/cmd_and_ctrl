@@ -83,6 +83,11 @@ type conformanceCase struct {
 	// (ExileTheDiscardedCard, #8508). The probe proves it did something
 	// by that card reaching exile linked to the source.
 	discarded bool
+	// copies gives the item a triggering cast: an artifact spell of mine,
+	// on the stack as the probe runs (CopyTriggeringSpell, #8616). The copy
+	// it makes is resolved before the board is compared, since the step
+	// answers for the token too.
+	copies bool
 	// grants is a step that registers a keyword record on the item's
 	// subject (with attacked, on the attacking source) and emits no event (TheEnteredGainsUntilEOT, #8128): it
 	// needs subject, the probe proves it did something by the subject's
@@ -98,6 +103,11 @@ type conformanceCase struct {
 	// proves it did something by the source's restrictions, and holds it
 	// to declaring the source written.
 	restricts bool
+	// becomes is a step that registers a type and ability record on its
+	// target and emits no event (TheTargetBecomesAndGains, #8572): the
+	// probe proves it did something by the target being a Demon, and holds
+	// it to declaring the target written.
+	becomes bool
 	// board seeds permanents before the probe, outside the write lock
 	// (the seeding helpers take it): Cordial Vampire's Vampires (#8298).
 	board func(g *game.Game, me *game.Player)
@@ -180,7 +190,15 @@ var footprintConformanceCases = map[string]conformanceCase{
 	// S9-06: the head chef and a player counter with no rule of its own.
 	"BecomeHeadChef":    {step: effects.BecomeHeadChef{}},
 	"GetPlayerCounters": {step: effects.GetPlayerCounters{Kind: effects.CounterAcorn, N: 2}},
-	"CounterOnThis":     {step: effects.CounterOnThis{Kind: game.CounterPlusOne, N: 2}},
+	// #8616: Arixmethes' slumber counter, off a source with three.
+	"CounterOffThis": {step: effects.CounterOffThis{Kind: "slumber", N: 1}, setup: func(t *testing.T, g *game.Game, _ *game.Player, src uuid.UUID) {
+		if err := g.AddCounterForEffect(src, "slumber", 3); err != nil {
+			t.Fatalf("seeding the source's counters: %v", err)
+		}
+	}},
+	// #8616: Salinae's copy of an artifact spell, resolved into its token.
+	"CopyTriggeringSpell": {step: effects.CopyTriggeringSpell{Size: 1, Subtype: "Fish"}, copies: true},
+	"CounterOnThis":       {step: effects.CounterOnThis{Kind: game.CounterPlusOne, N: 2}},
 	// #8576: Earthbender Ascension's "When you do, if it has four or more
 	// quest counters on it", on a source with two: the step is declared
 	// only while it can't make its reflexive trigger, so it does nothing.
@@ -283,7 +301,25 @@ var footprintConformanceCases = map[string]conformanceCase{
 
 	// #8578: Rapid Augmenter's "can't be blocked this turn" and Junk
 	// Winder's tap.
-	"ThisRestrictedThisTurn":   {step: effects.ThisRestrictedThisTurn{Restrictions: game.CantBeBlocked, Label: "probe unblockable"}, restricts: true},
+	"ThisRestrictedThisTurn": {step: effects.ThisRestrictedThisTurn{Restrictions: game.CantBeBlocked, Label: "probe unblockable"}, restricts: true},
+	// #8572: Uro's sacrifice and land drop, a bounce land's return, and
+	// Clavileño's Demon grant.
+	"SacrificeThisUnlessItEscapedStep": {step: effects.SacrificeThisUnlessItEscapedStep{}},
+	"PutFromHandOntoBattlefield": {step: effects.MayPutALandFromHand("Conformance"), board: func(_ *game.Game, me *game.Player) {
+		effectstest.HandCardForTest(me, "Forest", "Basic Land — Forest", "")
+	}},
+	"PutFromHandOntoBattlefield:tapped": {step: effects.MayPutALandFromHandTapped("Conformance"), board: func(_ *game.Game, me *game.Player) {
+		effectstest.HandCardForTest(me, "Forest", "Basic Land — Forest", "")
+	}},
+	// A shockland, its 2 life paid.
+	"PutFromHandOntoBattlefield:shockland": {step: effects.MayPutALandFromHand("Conformance"), board: func(_ *game.Game, me *game.Player) {
+		effectstest.HandCardForTest(me, "Breeding Pool", "Land — Forest Island", effectstest.OracleByName("Breeding Pool"))
+	}},
+	"ReturnALandYouControl": {step: effects.ReturnALandYouControl{Question: "Conformance — return a land you control to its owner's hand"}, board: func(g *game.Game, me *game.Player) {
+		effectstest.PushCatalogPermanent(g, me.ID, "Forest", "Basic Land — Forest", "", false)
+	}},
+	"TheTargetBecomesAndGains": {step: effects.TheTargetBecomesAndGains{Subtype: "Demon",
+		Keys: []string{"clavileno-first-of-the-blessed/demon-dies"}, Label: "probe Demon"}, target: true, becomes: true},
 	"TapChosenTargetAndFreeze": {step: effects.TapChosenTargetAndFreeze{Label: "probe freeze"}, target: true},
 	// #8089: Agyrem's "return it at the beginning of the next end step".
 	"ScheduleForTheDeadCard":         {step: effects.ScheduleForTheDeadCard{Label: "Footprint conformance — return it", Body: conformanceReturnBody}, died: true},
@@ -430,6 +466,12 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"If:board": ifCase(effects.CondBoard{Name: "a creature", Test: func(ctx *effects.Context) bool {
 		return len(ctx.Game.Battlefield.Cards) > 0
 	}}, effects.EachOpponentLosesLife{N: 2}, nil),
+	// #8572: Field of the Dead's "if", on a land its controller controls.
+	"If:lands": ifCase(effects.CondLands{Name: "a land you control", Test: func(ctx *effects.Context) bool {
+		return effects.B04LandNamesControlled(ctx.Game, ctx.Controller()) >= 1
+	}}, effects.EachOpponentLosesLife{N: 2}, func(_ *testing.T, g *game.Game, me *game.Player, _ uuid.UUID) {
+		g.Battlefield.PushTop(game.Card{InstanceID: uuid.New(), Name: "Forest", TypeLine: "Basic Land — Forest", Owner: me.ID, Controller: me.ID})
+	}),
 	"If:players": ifCase(effects.CondPlayers{Name: "you have 5 or less life",
 		Reads: effects.PlayerReads{effects.LifeAtMost(game.FootprintYou)},
 		Test: func(ctx *effects.Context) bool {
@@ -662,6 +704,12 @@ func answerConformancePrompts(t *testing.T, g *game.Game) {
 		case game.PendingChoiceProliferate:
 			// Every permanent and player offered (#8464).
 			err = g.ResolveProliferate(c.ID, c.Chooser, append(append([]uuid.UUID(nil), c.ChooseCards...), c.ChoosePlayers...))
+		case game.PendingChoiceEntryPayLife:
+			// A shockland's life, paid (#8572).
+			err = g.ResolveEntryPayLife(c.ID, c.Chooser, true)
+		case game.PendingChoiceOwnPermanents:
+			// A land to return (#8572): the first one offered.
+			err = g.ResolveOwnPermanents(c.ID, c.Chooser, c.ChooseCards[:1])
 		case game.PendingChoiceMana:
 			// A mana colour (#8463): the first one offered.
 			err = g.ResolveManaChoice(c.ID, c.Chooser, c.ColorOptions[0])
@@ -770,6 +818,16 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 					Event: game.Event{Kind: game.EventCast, Actor: opp.ID, CardID: uuid.New()},
 				}
 			}
+			if c.copies {
+				effectstest.ToMain(t, g)
+				rock := effectstest.PushHandCardWithManaCost(me, "Conformance Rock", "Artifact", "{0}")
+				if err := g.CastSpell(me.ID, rock, game.CastSpellParams{}); err != nil {
+					t.Fatalf("casting the artifact: %v", err)
+				}
+				item.Trigger = &game.TriggerContext{
+					Event: game.Event{Kind: game.EventCast, Actor: me.ID, CardID: rock},
+				}
+			}
 			var dead uuid.UUID
 			if c.imprints {
 				dead = effectstest.PushBattlefieldCreature(g, opp.ID)
@@ -852,6 +910,16 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 				t.Fatalf("Apply: %v", applyErr)
 			}
 			answerConformancePrompts(t, g)
+			if c.copies {
+				for i := 0; i < len(g.Seats) && g.Stack.Size() > 1; i++ {
+					if err := g.PassPriority(); err != nil {
+						t.Fatalf("resolving the copy: %v", err)
+					}
+				}
+				if n := g.Stack.Size(); n != 1 {
+					t.Fatalf("%d spells on the stack after the copy resolved, want the copied one alone", n)
+				}
+			}
 			after := captureConformance(g)
 
 			// Event kinds.
@@ -923,6 +991,24 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 				}
 				if gained < 2 {
 					t.Errorf("%d creatures gained %s, want both of mine: the probe proves nothing", gained, c.grantsEach)
+				}
+			case c.becomes:
+				if len(emitted) > 0 {
+					t.Errorf("a type and ability grant emitted %v", emitted)
+				}
+				var demon bool
+				g.ReadSnapshot(func() {
+					for _, card := range g.Battlefield.Cards {
+						if card.InstanceID == item.Targets[0].ID {
+							demon = card.HasSubtype("Demon")
+						}
+					}
+				})
+				if !demon {
+					t.Error("the target is no Demon: the probe did nothing, so it proves nothing")
+				}
+				if !decl.Writes[item.Targets[0].ID] {
+					t.Error("the step changes its target and does not declare it written")
 				}
 			case c.grants:
 				granted := subject
@@ -1025,6 +1111,13 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 				// the same player's graveyard.
 				if h := cardZoneHolder(b); h != uuid.Nil && decl.Cards[h] && still && confZoneOf(b) == "library" &&
 					confZoneOf(a) == "exile" && decl.Emits[game.EventZoneMove] {
+					continue
+				}
+				// A card put onto the battlefield from a declared hand, by
+				// a step that declares the entry (#8572).
+				if h := cardZoneHolder(b); h != uuid.Nil && decl.Cards[h] && still && confZoneOf(b) == "hand" &&
+					confZoneOf(a) == "battlefield" && decl.Emits[game.EventETB] &&
+					slices.ContainsFunc(decl.Entries, func(e game.FootprintEntryDeclaration) bool { return e.Controller == h && !e.Nonland }) {
 					continue
 				}
 				t.Errorf("object %s changed undeclared: %q → %q", id, b, a)

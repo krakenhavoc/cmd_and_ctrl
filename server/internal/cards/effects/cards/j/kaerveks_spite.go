@@ -26,7 +26,7 @@ func init() {
 		Completeness:   effects.CompletenessFull,
 		AdditionalCost: effects.SacrificeAllPermanentsAndDiscardYourHand(),
 		Targets:        effects.TargetPlayer("target player"),
-		Purpose:        game.Purpose{Answers: game.AnswerRemove},
+		Purpose:        game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, LifeLoss: 5})},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {
 				if t.Kind == game.TargetPlayer {

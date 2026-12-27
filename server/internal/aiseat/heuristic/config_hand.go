@@ -446,6 +446,15 @@ type HandConfig struct {
 	// discard. Off in BaselineConfig and the arena's
 	// `heuristic-landbeforediscard`.
 	DiscardLandBeforeDrop bool
+	// PlayerHarmKeepsProxy prices a cast that declares only harm to the
+	// opponent it names (discards, life lost) as a spell aimed at a player,
+	// mana-value proxy included, with its discards counted as far as the
+	// player has cards and LethalBonus paid only for a kill
+	// (player_harm_cast.go, #8571: Thoughtseize, Mind Rot, Bump in the
+	// Night). Off in BaselineConfig and the arena's
+	// `heuristic-without:PlayerHarmKeepsProxy`, where it is worth the
+	// change in that player's strength, less than the card it spends.
+	PlayerHarmKeepsProxy bool
 }
 
 // handDefaults sets the shipped values.
@@ -557,10 +566,13 @@ func handDefaults(c *HandConfig) {
 	c.PriceHandSwaps = true
 	// #6765: a spare land is discarded to Lord Windgrace, not played.
 	c.DiscardLandBeforeDrop = true
+	// #8571: a declared discard or drain is still cast.
+	c.PlayerHarmKeepsProxy = true
 }
 
 // handBaseline turns off what BaselineConfig leaves out.
 func handBaseline(c *HandConfig) {
+	c.PlayerHarmKeepsProxy = false
 	c.PriceHandRecastDiscard = false
 	c.DiscardWeight = 0
 	c.DiscardCostByCard = false

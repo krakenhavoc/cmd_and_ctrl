@@ -28,6 +28,7 @@ func init() {
 		XMatters:       true,
 		AdditionalCost: effects.ExileXFromGraveyardCost("X creature cards", func(c game.Card) bool { return c.IsCreature() }),
 		Targets:        effects.TargetPlayerOrPlaneswalker(),
+		Purpose:        effects.ForTargets(game.TargetPurpose{Slot: 0, DamageIsX: true}),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.DealXToTarget(item, ctx)
 		},

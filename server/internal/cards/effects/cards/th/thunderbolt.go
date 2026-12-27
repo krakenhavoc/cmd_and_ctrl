@@ -23,9 +23,9 @@ func init() {
 		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
-			effects.ModeDoing("Thunderbolt deals 3 damage to target player or planeswalker.",
+			effects.ModeWithPurpose(effects.ModeDoing("Thunderbolt deals 3 damage to target player or planeswalker.",
 				effects.TargetPlayerOrPlaneswalker(),
-				effects.SocB20DamageToTheModeTarget(3)),
+				effects.SocB20DamageToTheModeTarget(3)), effects.ForTargets(game.TargetPurpose{Slot: 0, Damage: 3})),
 			effects.ModeDoing("Thunderbolt deals 4 damage to target creature with flying.",
 				effects.TargetCreature("target creature with flying", effects.HasKeyword("flying")),
 				effects.SocB20DamageToTheModeTarget(4)),

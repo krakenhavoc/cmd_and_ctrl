@@ -21,6 +21,7 @@ func init() {
 		Name:         "Hunters' Feast",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("any number of target players").WithCount(0, 0),
+		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, LifeGain: 6}),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for _, p := range effects.KozilekTargetPlayers(ctx) {
 				if err := (effects.GainLife{Player: p, Amount: 6}).Apply(ctx); err != nil {

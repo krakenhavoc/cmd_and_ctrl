@@ -48,8 +48,7 @@ func init() {
 				Label:    "Add {" + l.a + "}{" + l.b + "}",
 			}},
 			Triggered: []game.TriggeredAbility{
-				effects.WhenThisEnters(name+" — return a land you control", effects.Do(effects.ReturnOneYouControl{
-					Match:    effects.MatchLand,
+				effects.WhenThisEnters(name+" — return a land you control", effects.Do(effects.ReturnALandYouControl{
 					Question: name + " — return a land you control to its owner's hand",
 				})),
 			},

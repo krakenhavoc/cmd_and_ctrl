@@ -30,6 +30,8 @@ func init() {
 		OracleID:     "6bbf1410-800d-4d05-93d2-ba3c1656728e",
 		Name:         "Veteran Soldier",
 		Completeness: effects.CompletenessFull,
+		// #8402: what the grant gives a commander creature, for a bot.
+		Purpose: game.Purpose{CommanderGrant: &game.CommanderGrant{Does: &game.Purpose{Fires: game.FiresSelfAttacks, PerOpponent: true, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1}}},
 		Grants: []effects.AbilityGrant{{
 			Key: veteranSoldierGrant,
 			Triggered: []game.TriggeredAbility{

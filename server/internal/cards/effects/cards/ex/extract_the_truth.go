@@ -34,9 +34,9 @@ func init() {
 			effects.ModeDoing("Target opponent reveals their hand. You may choose a creature, enchantment, or planeswalker card from it. That player discards that card.",
 				effects.TargetPlayer("target opponent", effects.Opponent()),
 				extractTheTruthPick),
-			effects.ModeDoing("Target opponent sacrifices an enchantment of their choice.",
+			effects.ModeWithPurpose(effects.ModeDoing("Target opponent sacrifices an enchantment of their choice.",
 				effects.TargetPlayer("target opponent", effects.Opponent()),
-				extractTheTruthEdict),
+				extractTheTruthEdict), effects.ForTargets(game.TargetPurpose{Slot: 0, Sacrifices: "enchantment"})),
 		),
 	})
 }

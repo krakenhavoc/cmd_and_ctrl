@@ -2,6 +2,7 @@ package cardsco
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Consume Spirit — Sorcery {X}{1}{B}:
@@ -23,6 +24,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		SpendOnly:    effects.SpellSpendOnlyOnX("B"),
 		Targets:      effects.TargetAny(),
+		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, DamageIsX: true}),
 		OnResolve: effects.ResolveSteps(
 			// The life gain waits for a prompt the damage asks (CR 608.2c, #4155).
 			effects.Instruction(func(ctx *effects.Context) error { return effects.CmdrB19DealXToTheTarget(ctx) }),

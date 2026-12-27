@@ -2,6 +2,7 @@ package cardsso
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Splitting Headache — Sorcery {3}{B}:
@@ -23,12 +24,12 @@ func init() {
 		Name:         "Splitting Headache",
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
-			effects.ModeDoing("Target player discards two cards.",
+			effects.ModeWithPurpose(effects.ModeDoing("Target player discards two cards.",
 				effects.TargetPlayer("target player"),
-				effects.TheModesTargetDiscards(2)),
-			effects.ModeDoing("Target player reveals their hand. You choose a card from it. That player discards that card.",
+				effects.TheModesTargetDiscards(2)), effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 2})),
+			effects.ModeWithPurpose(effects.ModeDoing("Target player reveals their hand. You choose a card from it. That player discards that card.",
 				effects.TargetPlayer("target player"),
-				effects.ModeTargetRevealsYouChooseDiscard(nil, "")),
+				effects.ModeTargetRevealsYouChooseDiscard(nil, "")), effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 1})),
 		),
 	})
 }

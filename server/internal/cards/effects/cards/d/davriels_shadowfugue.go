@@ -2,6 +2,7 @@ package cardsd
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Davriel's Shadowfugue — Sorcery {3}{B} (War of the Spark, #5520):
@@ -18,6 +19,7 @@ func init() {
 		Name:         "Davriel's Shadowfugue",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target player"),
+		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 2, LifeLoss: 2}),
 		OnResolve:    effects.S82OldB172TargetPlayerDiscardsTwoAndLosesTwo,
 	})
 }

@@ -16,7 +16,7 @@ import (
 )
 
 // trigger_independence_keyword_grant_8089_test.go — #8089, ADR 0018's
-// eighty-sixth amendment: "creatures you control gain <keyword> until end
+// eighty-eighth amendment: "creatures you control gain <keyword> until end
 // of turn" beside another trigger is asked about only if the other could
 // read the keyword or change who gains it. Ten Wizards Mountain's own pair
 // is in tests/p; here the grant stands beside one probe trigger at a time,
