@@ -139,10 +139,23 @@ func TestGapB97CampfireReturnsCommandersAndShufflesTheGraveyard(t *testing.T) {
 	effectstest.PassPriorityAroundTable(t, g)
 	// Each commander headed for a hand gets the CR 903.9b offer; declining
 	// is what the card is for.
+	asked := 0
 	for offer := effectstest.LatestChoiceOfKind(g, game.PendingChoiceOptionalReplacement); offer != nil; offer = effectstest.LatestChoiceOfKind(g, game.PendingChoiceOptionalReplacement) {
+		// #8876: the one already home is asked whether to stay there.
+		want := "Send commander to command zone instead?"
+		if offer.Source == inCommand {
+			want = "Keep your commander in the command zone?"
+		}
+		if offer.Reason != want {
+			t.Errorf("offer reads %q, want %q", offer.Reason, want)
+		}
+		asked++
 		if err := g.ResolveOptionalReplacement(offer.ID, me.ID, false); err != nil {
 			t.Fatalf("ResolveOptionalReplacement: %v", err)
 		}
+	}
+	if asked != 2 {
+		t.Errorf("%d offers, want one for each commander", asked)
 	}
 	if !me.Hand.Contains(inCommand) || !me.Hand.Contains(inYard) {
 		t.Errorf("commanders in hand: command-zone one %v, graveyard one %v", me.Hand.Contains(inCommand), me.Hand.Contains(inYard))

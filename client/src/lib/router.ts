@@ -358,12 +358,20 @@ export const route: Readable<Route> = store;
 // navigate updates the URL hash, triggering the hashchange listener
 // above. Kept as a helper so components don't reach into location
 // directly; makes the set of navigation targets auditable.
-export function navigate(hash: string): void {
+//
+// `replace` puts the new hash in place of the current history entry, for
+// a page that acts on mount and moves on: left in the history, Back would
+// open it and run it again (#8907).
+export function navigate(hash: string, opts: { replace?: boolean } = {}): void {
   if (!hash.startsWith("#")) hash = "#" + hash;
   if (location.hash === hash) {
     // Force re-parse even if hash is unchanged (e.g. clicking the
     // same link twice).
     store.set(parseHash(hash));
+    return;
+  }
+  if (opts.replace) {
+    location.replace(hash);
     return;
   }
   location.hash = hash;

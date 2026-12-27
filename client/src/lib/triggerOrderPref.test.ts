@@ -1,19 +1,21 @@
 import { describe, it, expect } from "vitest";
 import {
   newTriggerOrderPrefState,
+  resetTriggerOrderPrefState,
   serverTriggerOrder,
   triggerOrderPrefRefused,
   triggerOrderPrefSent,
   triggerOrderPrefToSend,
 } from "./triggerOrderPref";
 import type { GameView } from "./protocol";
+import type { TriggerOrderMode } from "./settings";
 
-function view(mode: "always" | "never" | undefined, eliminated = false): GameView {
+function view(mode: TriggerOrderMode | undefined, eliminated = false): GameView {
   return {
     seats: [
       {
         id: "me",
-        trigger_order: mode,
+        trigger_order: mode === "when_it_matters" ? undefined : mode,
         trigger_order_always_ask: mode === "always" ? true : undefined,
         eliminated,
       },
@@ -52,11 +54,40 @@ describe("triggerOrderPrefToSend", () => {
     expect(triggerOrderPrefToSend(st, view("never"), "me", "never")).toBeNull();
   });
 
-  it("re-sends after the server and the setting agreed and then split", () => {
+  it("leaves a change another device made alone (#8775)", () => {
+    // Two devices on one seat, one on "always" and one on "never". Each
+    // used to answer the other's change, so they never stopped sending.
+    const a = newTriggerOrderPrefState();
+    const b = newTriggerOrderPrefState();
+    let seat: TriggerOrderMode = "when_it_matters";
+    let sends = 0;
+    for (let i = 0; i < 20; i++) {
+      for (const [st, want] of [
+        [a, "always"],
+        [b, "never"],
+      ] as const) {
+        const send = triggerOrderPrefToSend(st, view(seat), "me", want);
+        if (send === null) continue;
+        sends++;
+        seat = send;
+        triggerOrderPrefSent(st, `frame-${sends}`);
+        // The sender sees its own change before the other device answers.
+        triggerOrderPrefToSend(st, view(seat), "me", want);
+      }
+    }
+    expect(sends).toBe(2);
+    expect(seat).toBe("never");
+    // Changing the setting on the first device still takes.
+    expect(triggerOrderPrefToSend(a, view(seat), "me", "when_it_matters")).toBe("when_it_matters");
+  });
+
+  it("re-sends on a new connection after the server lost it", () => {
     const st = newTriggerOrderPrefState();
     triggerOrderPrefToSend(st, view(undefined), "me", "always");
     triggerOrderPrefToSend(st, view("always"), "me", "always");
-    // Server lost it (restart from an older snapshot): reconcile again.
+    // Server lost it (restart from an older snapshot). A restart drops
+    // the socket, so the client is on a new connection: reconcile again.
+    resetTriggerOrderPrefState(st);
     expect(triggerOrderPrefToSend(st, view(undefined), "me", "always")).toBe("always");
     // Back to the default.
     triggerOrderPrefToSend(st, view("always"), "me", "always");

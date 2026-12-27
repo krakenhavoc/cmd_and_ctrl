@@ -5,6 +5,8 @@ import {
   CLOSE_GOING_AWAY,
   CLOSE_NORMAL,
   DEAD_SESSION_CHECK_AFTER_FAILURES,
+  DIAL_GRACE_MS,
+  DIAL_TIMEOUT_MS,
   GameClient,
   isTerminalClose,
   withSessionToken,
@@ -616,6 +618,23 @@ describe("#1475 — the dead-session probe after repeated failed dials", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it("asks again after an unknown answer, and stops once the server says 401 (#8778)", async () => {
+    session.set(playerSession(FRESH_TOKEN));
+    // The server is still down when the first question goes out.
+    stubSessionCheckNetworkError();
+    const { client, socket } = connected();
+    failDialsUpTo(DEAD_SESSION_CHECK_AFTER_FAILURES, socket);
+    await flushMicrotasks();
+    expect(get(client.status)).toBe("reconnecting");
+
+    // It comes back and does not know this session.
+    stubSessionCheck(401);
+    vi.advanceTimersByTime(LADDER_MS);
+    closeFrom(lastSocket(), CLOSE_ABNORMAL);
+    await flushMicrotasks();
+    expect(get(client.status)).toBe("session_ended");
+  });
+
   it("probes again on a fresh run of failures after recovering", async () => {
     session.set(playerSession(FRESH_TOKEN));
     const fetchMock = stubSessionCheck(503);
@@ -633,6 +652,100 @@ describe("#1475 — the dead-session probe after repeated failed dials", () => {
     await flushMicrotasks();
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(get(client.status)).not.toBe("session_ended");
+  });
+});
+
+// hangingDial drops a live connection and lets the ladder dial again on
+// a network that answers nothing: the new socket stays CONNECTING.
+function hangingDial(): { client: GameClient; hung: FakeSocket } {
+  const { client, socket } = connected();
+  closeFrom(socket, CLOSE_ABNORMAL);
+  vi.advanceTimersByTime(500);
+  const hung = lastSocket();
+  expect(hung).not.toBe(socket);
+  hung.readyState = FakeSocket.CONNECTING;
+  return { client, hung };
+}
+
+describe("#8776: a dial that never opens", () => {
+  it("is given up on, and the ladder goes on", () => {
+    const { client, hung } = hangingDial();
+    const dials = FakeSocket.opened.length;
+    vi.advanceTimersByTime(DIAL_TIMEOUT_MS);
+    expect(hung.readyState).toBe(FakeSocket.CLOSED);
+    expect(get(client.status)).toBe("reconnecting");
+    vi.advanceTimersByTime(1_000);
+    expect(FakeSocket.opened).toHaveLength(dials + 1);
+    lastSocket().emit("open", {});
+    expect(get(client.status)).toBe("connected");
+    // The abandoned socket's own close event changes nothing.
+    closeFrom(hung, CLOSE_ABNORMAL);
+    expect(get(client.status)).toBe("connected");
+  });
+
+  it("is replaced by Try now, but not while it is fresh", () => {
+    const { client, hung } = hangingDial();
+    const dials = FakeSocket.opened.length;
+    client.retryNow();
+    expect(FakeSocket.opened).toHaveLength(dials);
+    vi.advanceTimersByTime(DIAL_GRACE_MS);
+    client.retryNow();
+    expect(hung.readyState).toBe(FakeSocket.CLOSED);
+    expect(FakeSocket.opened).toHaveLength(dials + 1);
+  });
+
+  it("does nothing after a deliberate disconnect", () => {
+    const { client } = hangingDial();
+    client.disconnect();
+    const dials = FakeSocket.opened.length;
+    vi.advanceTimersByTime(LADDER_MS);
+    expect(FakeSocket.opened).toHaveLength(dials);
+    expect(get(client.status)).toBe("disconnected");
+  });
+});
+
+describe("#8777: coming back retries at once", () => {
+  it("dials when the tab is shown, not when it is hidden", () => {
+    const doc = stubDocument();
+    const { client, socket } = connected();
+    failDialsUpTo(8, socket); // the next wait is at least 15 s
+    const dials = FakeSocket.opened.length;
+    doc.setHidden(true);
+    expect(FakeSocket.opened).toHaveLength(dials);
+    doc.setHidden(false);
+    expect(FakeSocket.opened).toHaveLength(dials + 1);
+    lastSocket().emit("open", {});
+    expect(get(client.status)).toBe("connected");
+    // The wait it cut short does not dial a second time.
+    client.disconnect();
+    vi.advanceTimersByTime(LADDER_MS);
+    expect(FakeSocket.opened).toHaveLength(dials + 1);
+  });
+
+  it("dials when the network comes back, and leaves an open socket alone", () => {
+    const win = new EventTarget();
+    vi.stubGlobal("window", win);
+    const { client, socket } = connected();
+    win.dispatchEvent(new Event("online"));
+    expect(FakeSocket.opened).toHaveLength(1);
+    failDialsUpTo(8, socket);
+    const dials = FakeSocket.opened.length;
+    win.dispatchEvent(new Event("online"));
+    expect(FakeSocket.opened).toHaveLength(dials + 1);
+    client.disconnect();
+    win.dispatchEvent(new Event("online"));
+    expect(FakeSocket.opened).toHaveLength(dials + 1);
+  });
+});
+
+describe("#8774: a pass names the snapshot it was decided on", () => {
+  it("sends if_seq only when it is given", () => {
+    const { client, socket } = connected();
+    client.sendAction("pass_priority", undefined, undefined, "why", 41);
+    client.sendAction("pass_priority");
+    const payloads = socket.sent.map((w) => JSON.parse(w).payload);
+    expect(payloads[0]).toEqual({ type: "pass_priority", if_seq: 41 });
+    expect(payloads[1]).toEqual({ type: "pass_priority" });
   });
 });
 

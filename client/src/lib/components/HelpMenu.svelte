@@ -18,6 +18,7 @@
   // menu at the table.
 
   import { tick } from "svelte";
+  import { replayPractice } from "../practiceTable";
   import { route, navigate } from "../router";
   import { openShortcutsHelp } from "../shortcutRuntime";
   import { HINTS } from "../hints";
@@ -74,7 +75,7 @@
   function practice(e: MouseEvent): void {
     e.preventDefault();
     close(false);
-    navigate("#/practice");
+    replayPractice();
   }
 
   function guide(e: MouseEvent): void {

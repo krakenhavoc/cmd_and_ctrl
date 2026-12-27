@@ -140,6 +140,29 @@ describe("opening the practice table", () => {
   });
 });
 
+describe("replaying the tutorial (#8907)", () => {
+  it("takes the practice table's place in the history", async () => {
+    const m = await openPractice();
+    m.navigate.mockClear();
+    m.replayPractice();
+    expect(m.navigate).toHaveBeenCalledExactlyOnceWith("#/practice", { replace: true });
+  });
+
+  it("leaves any other page in the history", async () => {
+    const m = await load();
+    m.replayPractice();
+    expect(m.navigate).toHaveBeenCalledExactlyOnceWith("#/practice");
+  });
+
+  it("explains the limiter's refusal", async () => {
+    const m = await load();
+    const { LobbyApiError } = await import("./session");
+    expect(m.practiceErrorMessage(new LobbyApiError(429, "too many requests"))).toMatch(
+      /several practice games.*try again/i,
+    );
+  });
+});
+
 describe("leaving the practice table", () => {
   it("returns a signed-in person to their own session when the one practice replaced has run out (ADR 0110 §1 item 6)", async () => {
     const m = await load();
