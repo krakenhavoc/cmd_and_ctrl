@@ -246,7 +246,9 @@ func TestSignatureSpellCounteredOrExiledGoesToTheCommandZone(t *testing.T) {
 	}
 }
 
-// The Oathbreaker itself is still asked, as a commander is.
+// The Oathbreaker itself is still asked, by rule 906.10: before it is
+// exiled, not after (ADR 0249 rule 6). oathbreaker_official_rules_test.go
+// covers each zone and both answers.
 func TestOathbreakerDiesAndIsOfferedTheCommandZone(t *testing.T) {
 	g := newOathbreakerTable(t)
 	me := g.Seats[0]
@@ -258,13 +260,12 @@ func TestOathbreakerDiesAndIsOfferedTheCommandZone(t *testing.T) {
 		if err := g.ExileCardForEffect(ob.InstanceID); err != nil {
 			t.Fatal(err)
 		}
-		g.runStateChecksLocked()
 	})
-	if !g.Exile.Contains(ob.InstanceID) {
-		t.Fatal("the Oathbreaker was not exiled")
+	if g.Exile.Contains(ob.InstanceID) {
+		t.Fatal("the Oathbreaker was exiled before its owner was asked")
 	}
-	if !g.commanderReturnOpenLocked() {
-		t.Error("no CR 903.9a prompt for the Oathbreaker")
+	if pendingChoiceOfKind(g, PendingChoiceOptionalReplacement) == nil {
+		t.Error("no rule 906.10 prompt for the Oathbreaker")
 	}
 }
 

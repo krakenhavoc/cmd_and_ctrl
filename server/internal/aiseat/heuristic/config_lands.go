@@ -469,6 +469,13 @@ type LandConfig struct {
 	// mana (land_hold.go, #6902). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-xbeforeland`.
 	LandBeforeX bool
+	// LandBeforeOneShotMana plays an untapped land drop priced above the
+	// bar before a cast in the bot's own main phase that its repeatable
+	// mana does not pay for, so the land pays in place of a Treasure
+	// (land_saves_one_shot.go, #8642: Dragonlord Ojutai cast with four
+	// lands and a Treasure, then the Island). On in DefaultConfig; off in
+	// BaselineConfig.
+	LandBeforeOneShotMana bool
 	// RampFirstEarly casts a mana rock or a ramp spell before a small
 	// creature, or removal aimed only at small creatures, on the bot's
 	// own turns 2 and 3 (ramp_first.go; the owner's decision of
@@ -792,6 +799,8 @@ func landDefaults(c *LandConfig) {
 	c.FetchBeforeCasts = true
 	// #6902: the land drop before an X spell.
 	c.LandBeforeX = true
+	// #8642: and before a cast that would sacrifice a Treasure.
+	c.LandBeforeOneShotMana = true
 	// #6765: Silent Clearing's draw once its mana is spare.
 	c.CashSpareDrawLands = true
 	// #6655, #6625: ramp first on turns 2 and 3.
@@ -925,6 +934,7 @@ func landBaseline(c *LandConfig) {
 	c.LandBeforeHold = false
 	c.FetchBeforeCasts = false
 	c.LandBeforeX = false
+	c.LandBeforeOneShotMana = false
 	c.RampFirstEarly = false
 	c.RampFirstMinor = false
 	c.RampFirstRoundOne = false

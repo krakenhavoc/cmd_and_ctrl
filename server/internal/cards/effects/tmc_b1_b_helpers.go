@@ -22,13 +22,15 @@ import (
 // batches, so a creature that dealt damage only in the first step is
 // not one of the second trigger's creatures. The resolution is
 // vultureCountersAndDraw: a counter on each recorded creature still the
-// same object on the battlefield, then one card.
+// same object on the battlefield, then one card. hit must match only
+// combat damage: the row declares it (#8627).
 func TmcB1bThoseCreaturesDealtCombatDamage(label string, hit When) game.TriggeredAbility {
 	return game.TriggeredAbility{
-		Watches:    []game.EventKind{game.EventDealDamage},
-		AppliesTo:  hit,
-		Key:        label,
-		AtBatchEnd: ThatMuchDamage(),
+		Watches:     []game.EventKind{game.EventDealDamage},
+		DamageWatch: game.DamageWatch{CombatOnly: true},
+		AppliesTo:   hit,
+		Key:         label,
+		AtBatchEnd:  ThatMuchDamage(),
 		Build: func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) *game.StackItem {
 			item := game.NewTriggeredItem(source, label)
 			seen := map[game.ObjectRef]bool{}

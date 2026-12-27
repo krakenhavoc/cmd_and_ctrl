@@ -45,7 +45,7 @@ func init() {
 			effects.LevelUp(3, effects.ManaCost("{2}{U}{B}")),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.CombatDamageToPlayerBy(ev, source.Controller, g)
 			}, "Rogue Class — exile the top card of that player's library face down; you may look at it", rogueClassExile),
 		},

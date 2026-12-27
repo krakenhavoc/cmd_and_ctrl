@@ -23,11 +23,13 @@ func S82MomB04NthBackup(name string, n, idx int, grantKey string, keywords ...st
 // damage to a player" for an ability whose effect reads "that many": the
 // damage the event carried is captured on the item (Barrowgoyf's shape), a
 // fact about the damage dealt, not about the board as the ability resolves.
+// when must match only combat damage: the row declares it (#8627).
 func S82MomB04ThisDealtCombatDamage(when When, label string, effect Effect) game.TriggeredAbility {
 	return game.TriggeredAbility{
-		Watches:   []game.EventKind{game.EventDealDamage},
-		AppliesTo: when,
-		Key:       label,
+		Watches:     []game.EventKind{game.EventDealDamage},
+		DamageWatch: game.DamageWatch{CombatOnly: true},
+		AppliesTo:   when,
+		Key:         label,
 		Build: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) *game.StackItem {
 			item := game.NewTriggeredItem(source, label)
 			item.Params.Amount = ev.Amount

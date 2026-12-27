@@ -17,8 +17,23 @@ import (
 //     THAT card from the command zone (CR 903.8 by analogy).
 //     Player.CommanderCasts is keyed by card, so the two taxes are
 //     already separate.
-//   - The Oathbreaker goes home as a commander does (CR 903.9 by
-//     analogy): its owner MAY put it into the command zone.
+//   - The Oathbreaker goes home by rule 906.10: "If an Oathbreaker would
+//     be exiled from anywhere or put into its owner's hand, graveyard, or
+//     library from anywhere, its owner may put it into the command zone
+//     instead. This replacement effect may apply more than once to the
+//     same event." That is commanderZoneReplacement (CR 903.9b's
+//     built-in), widened at an Oathbreaker table to a graveyard and exile
+//     (oathbreakerReturnReplacesLocked), so the Oathbreaker never reaches
+//     either when its owner says yes. A move that cannot stop to ask (a
+//     cost paid in one step) still lands it there, and CR 903.9a's
+//     state-based action then asks, as a fallback. A "no" is not asked
+//     again (ReplacementEvent.oathbreakerDeclined).
+//   - Oathbreakers are subject to the legend rule (906.3c). Nothing
+//     exempts them: the CR 704.5j check reads every legendary permanent.
+//   - Abilities that refer to cards owned outside the game don't function
+//     (906.13): outsidePoolOpenLocked is closed for every player at an
+//     Oathbreaker table, so a wish, learn, a companion and every other
+//     reach outside the game finds nothing.
 //   - The signature spell can be cast only while its owner controls
 //     their Oathbreaker on the battlefield (signatureSpellRefusalLocked,
 //     read by CastGateLocked, so the cast, the bot's enumerator and the
@@ -104,6 +119,28 @@ func (g *Game) CommanderCastsForEffect(player uuid.UUID) int {
 // isOathbreakerTableLocked reports whether the table plays Oathbreaker.
 func (g *Game) isOathbreakerTableLocked() bool {
 	return g.Settings.FormatSpec().Oathbreaker
+}
+
+// oathbreakerReturnReplacesLocked reports whether rule 906.10's
+// replacement covers c on its way to a graveyard or exile: c is an
+// Oathbreaker (a commander card that is not a signature spell, which has
+// its own mandatory return) at an Oathbreaker table. Everywhere else a
+// commander headed there is CR 903.9a's, after the move (ADR 0115).
+//
+// Caller must hold g.mu.
+func (g *Game) oathbreakerReturnReplacesLocked(c Card) bool {
+	return g.isOathbreakerTableLocked() && c.IsCommander && !c.IsToken() && !c.SignatureSpell()
+}
+
+// clearCommanderReturnDueLocked clears CR 903.9a's mark on a card its
+// owner has already declined to send home (rule 906.10, ADR 0249 rule
+// 6), wherever the move put it.
+//
+// Caller must hold g.mu.
+func (g *Game) clearCommanderReturnDueLocked(cardID uuid.UUID) {
+	if c := g.findCardByIDLocked(cardID); c != nil {
+		c.CommanderReturnDue = false
+	}
 }
 
 // stampSignatureSpellsLocked marks p's signature spell as the game

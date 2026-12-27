@@ -44,6 +44,7 @@ func init() {
 		},
 		Triggered: []game.TriggeredAbility{{
 			Watches:     []game.EventKind{game.EventDealDamage},
+			DamageWatch: game.DamageWatch{CombatOnly: true},
 			AppliesTo:   effects.ThisDealtCombatDamageToAnOpponent,
 			TargetsFrom: questCompleatedBeastBattleThatPlayerProtects,
 			Key:         "Quest Compleated Beast — deal that much damage to target battle that player is protecting",

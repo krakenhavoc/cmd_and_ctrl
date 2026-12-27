@@ -50,9 +50,10 @@ func init() {
 			},
 		}},
 		Triggered: []game.TriggeredAbility{{
-			Watches:   []game.EventKind{game.EventDealDamage},
-			AppliesTo: effects.ThisDealtCombatDamageToAPlayer,
-			Key:       "Desmond Miles — surveil X, where X is the damage dealt",
+			Watches:     []game.EventKind{game.EventDealDamage},
+			DamageWatch: game.DamageWatch{CombatOnly: true},
+			AppliesTo:   effects.ThisDealtCombatDamageToAPlayer,
+			Key:         "Desmond Miles — surveil X, where X is the damage dealt",
 			Build: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) *game.StackItem {
 				item := game.NewTriggeredItem(source, "Desmond Miles — surveil X, where X is the damage dealt")
 				item.Params.Amount = ev.Amount

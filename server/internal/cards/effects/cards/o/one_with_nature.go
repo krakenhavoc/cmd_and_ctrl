@@ -28,7 +28,7 @@ func init() {
 		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(
-				effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return effects.AttachedCreatureDealtCombatDamageToPlayer(ev, source, g)
 				}, "One with Nature — search for a basic land, onto the battlefield tapped", func(g *game.Game, item *game.StackItem) error {
 					return effects.SearchLibrary{

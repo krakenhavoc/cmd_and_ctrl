@@ -55,9 +55,10 @@ func init() {
 		Grants: []effects.AbilityGrant{{
 			Key: kaldraCompleatExile,
 			Triggered: []game.TriggeredAbility{{
-				Watches:   []game.EventKind{game.EventDealDamage},
-				AppliesTo: effects.ThisDealtCombatDamageToACreature,
-				Key:       kaldraCompleatExileLabel,
+				Watches:     []game.EventKind{game.EventDealDamage},
+				DamageWatch: game.DamageWatch{CombatOnly: true},
+				AppliesTo:   effects.ThisDealtCombatDamageToACreature,
+				Key:         kaldraCompleatExileLabel,
 				Build: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {
 					item := game.NewTriggeredItem(source, kaldraCompleatExileLabel)
 					item.Params.Object = effects.DamagedCreatureRef(g, ev.Target)
