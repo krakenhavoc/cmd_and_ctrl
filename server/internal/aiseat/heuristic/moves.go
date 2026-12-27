@@ -426,6 +426,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 
 	case legal.KindActivate:
 		cp := decode[activateParams](m.Params)
+		// #8649: a hand row pays for the card it discards
+		// (hand_discard_row.go).
+		if v, why, ok := p.handDiscardRowValue(st, m, cp); ok {
+			return v, why
+		}
 		// #810, belt and braces. The enumerator no longer offers an
 		// {X} ability at X=0 when X is the whole of what it does, so
 		// this should not be reachable for such a card — but the
