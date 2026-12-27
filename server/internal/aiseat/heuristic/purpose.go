@@ -125,6 +125,10 @@ type purposeSet struct {
 	// extra_combat_cast.go). Priced under Config.PriceExtraCombatCasts.
 	extraCombat          int
 	extraCombatAttackers string
+	// untapTarget is the creature a `one_target` cast names (#8300,
+	// extra_combat_one_target.go), set from the move by valueOfCast. ""
+	// prices the cast at the best of the bot's tapped creatures.
+	untapTarget string
 	// creatureTokens is how many of tokens are creatures, and tokensPer
 	// the subtype a count-at-resolution row makes one token per
 	// controlled creature of (#3165, token_payoff.go). Priced under
