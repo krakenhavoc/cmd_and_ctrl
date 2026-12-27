@@ -147,7 +147,7 @@
     {
       what: "Games you played in",
       details:
-        "The table’s name, who sat in which seat (the seat’s name, and the account it belongs to), the deck name, bot seats, and when it started and ended and how. For each game the server also keeps files: the saved state of the table, a replay of every move, and the last view of the board.",
+        "The table’s name, who sat in which seat (the seat’s name, and the account it belongs to), the deck name, bot seats, and when it started and ended and how. For each game the server also keeps files: the saved state of the table, a replay of every move, and the last view of the board. A table vote is part of the replay and the game log: who called it, its question and options, and how each player voted.",
       why: "So a table survives a restart, can be rejoined, and can be looked at and replayed after it ends.",
       howLong: `A game’s record and its replay are kept until a server admin deletes the table; there is no automatic limit. The saved state of an ended table is rebuilt for ${F.endedTableDays} days after it ends and removed after that. Deleting your account turns your seat into “Deleted player” in all of it, the game log included, and takes your name out of the table’s name.`,
       source:

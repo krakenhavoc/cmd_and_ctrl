@@ -91,17 +91,17 @@ describe("createCueTracker", () => {
 });
 
 describe("turnBeginCue", () => {
-  it("is your_turn when untap begins on the viewer's turn", () => {
-    expect(turnBeginCue("cleanup", "untap", true)).toBe("your_turn");
+  it("is your_turn when a turn of the viewer's begins", () => {
+    expect(turnBeginCue(4, 5, true)).toBe("your_turn");
   });
 
-  it("is turn_change when untap begins on someone else's turn", () => {
-    expect(turnBeginCue("cleanup", "untap", false)).toBe("turn_change");
+  it("is turn_change when someone else's turn begins", () => {
+    expect(turnBeginCue(4, 5, false)).toBe("turn_change");
   });
 
-  it("is nothing for the baseline frame or any other step", () => {
-    expect(turnBeginCue(null, "untap", true)).toBeNull();
-    expect(turnBeginCue("untap", "upkeep", true)).toBeNull();
-    expect(turnBeginCue("untap", "untap", true)).toBeNull();
+  it("is nothing for the baseline frame, the same turn, or an undo", () => {
+    expect(turnBeginCue(null, 5, true)).toBeNull();
+    expect(turnBeginCue(5, 5, true)).toBeNull();
+    expect(turnBeginCue(5, 4, true)).toBeNull();
   });
 });

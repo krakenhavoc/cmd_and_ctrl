@@ -15,6 +15,14 @@ import { cleanup, click, flushSync, render } from "../../test/render.svelte";
 import DraftPack from "./DraftPack.svelte";
 import DraftSplit from "./DraftSplit.svelte";
 
+// jsdom has none; the pick bar's height is read with it (#8884).
+class FakeObserver {
+  observe(): void {}
+  unobserve(): void {}
+  disconnect(): void {}
+}
+(globalThis as { ResizeObserver?: unknown }).ResizeObserver ??= FakeObserver;
+
 const card = (id: string, name: string, over: Partial<DraftCard> = {}): DraftCard => ({
   id,
   name,

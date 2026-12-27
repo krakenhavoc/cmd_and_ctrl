@@ -52,7 +52,8 @@ package lobby
 //   - With ?block=true the same call also blocks the spectator's
 //     identities from this table, exactly as a seat's: the account and
 //     the Discord id for a signed-in spectator, the folded name for a
-//     guest who gave one. A guest who gave no name has nothing a block
+//     guest who gave one. An account's block ends every spectator session
+//     it has here, in any browser. A guest who gave no name has nothing a block
 //     can hold (the response says blocked:false) and can come back with a
 //     new session while the invite works, so the control says to rotate
 //     the spectator invite for that case.
@@ -115,17 +116,38 @@ func SpectatorDisplayName(name string) string {
 }
 
 // SpectatorRemoved implements auth.SpectatorChecker: true when this
-// table removed the spectator session (a table_blocks 'spectator'
-// marker). A table the lobby does not hold says false.
-func (l *Lobby) SpectatorRemoved(gameID, spectatorID uuid.UUID) bool {
+// table removed the spectator session p (a table_blocks 'spectator'
+// marker) or blocked the account behind it, whichever of the account's
+// sessions the block was made on. A guest's name block is asked at the
+// door only (SpectateAs): two guests can share a name, and a session
+// already in may be the other one's. A table the lobby does not hold
+// says false.
+func (l *Lobby) SpectatorRemoved(p auth.Principal) bool {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	e, ok := l.games[gameID]
+	e, ok := l.games[p.GameID]
 	if !ok {
 		return false
 	}
-	_, removed := e.blocks[blockKey{BlockSpectator, spectatorID.String()}]
-	return removed
+	if _, removed := e.blocks[blockKey{BlockSpectator, p.SpectatorID.String()}]; removed {
+		return true
+	}
+	return (p.UserID != uuid.Nil || p.DiscordID != "") && e.blockedLocked(p.UserID, p.DiscordID, "")
+}
+
+// evictBlockedSpectators closes the sockets of every spectator session
+// at the table that a block just made refuses: the blocked account may
+// be watching from another browser. Called after the block is written,
+// so a reconnect is already refused.
+func evictBlockedSpectators(c Config, id uuid.UUID) {
+	if c.SpectatorHub == nil {
+		return
+	}
+	for _, s := range c.SpectatorHub.Spectators(id) {
+		if c.Lobby.SpectatorRemoved(auth.Principal{GameID: id, SpectatorID: s.ID, UserID: s.UserID, DiscordID: s.DiscordID}) {
+			c.SpectatorHub.EvictSpectator(id, s.ID)
+		}
+	}
 }
 
 var _ auth.SpectatorChecker = (*Lobby)(nil)
@@ -156,9 +178,9 @@ func (l *Lobby) RemoveSpectator(id uuid.UUID, who ws.LiveSpectator, block bool) 
 		case who.UserID != uuid.Nil || who.DiscordID != "":
 			label = SpectatorDisplayName(who.Name)
 		default:
-			if k := moderation.Key(who.Name); k != "" {
-				keys = append(keys, blockKey{BlockName, k})
-				label = k
+			if k, ok := nameBlockKey(who.Name); ok {
+				keys = append(keys, k)
+				label = moderation.Key(who.Name)
 			}
 		}
 	}
@@ -283,6 +305,9 @@ func removeSpectator(c Config, w http.ResponseWriter, r *http.Request) error {
 	// After the marker is written, so a reconnect the closed client
 	// tries straight away is already refused.
 	c.SpectatorHub.EvictSpectator(id, specID)
+	if blocked {
+		evictBlockedSpectators(c, id)
+	}
 	c.logger().Info("spectator removed", "game_id", id, "spectator_id", specID, "blocked", blocked)
 	if admin {
 		c.ModLog.SeatRemoved(p, id, meta.Name, SpectatorDisplayName(who.Name), true, blocked)

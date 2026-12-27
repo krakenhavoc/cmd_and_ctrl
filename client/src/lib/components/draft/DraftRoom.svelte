@@ -195,6 +195,9 @@
   // The colour-pair panel is open or shut (#5848 §4); the room sizes its
   // column from it. It opens as the viewer left it.
   let pairsOpen = $state(loadArchetypesOpen());
+  // The pick bar sticks to the foot of the window; on a phone the corner
+  // buttons stay above it (#8884). 0 with no pack in hand.
+  let barHeight = $state(0);
   // What the clock did for the viewer.
   let toast = $state("");
   let toastTimer: ReturnType<typeof setTimeout> | undefined;
@@ -219,6 +222,9 @@
   });
 
   const take = $derived(view ? takeOf(view) : 0);
+  const barShown = $derived(
+    !deckView && view?.state === "picking" && !view.random && !!view.pack?.length && take > 0,
+  );
   // With the face-up cards ticked (#6102): more cards, or the whole pack.
   const pickTake = $derived(view ? takeWith(view, uses) : 0);
   const wholePack = $derived(
@@ -711,6 +717,7 @@
              stage the rest; on a narrow one the pairs come last. -->
         <div
           class="roomgrid"
+          style:--lift="{barShown ? barHeight : 0}px"
           class:withpairs={pairsSet !== ""}
           class:pairs-closed={!pairsOpen}
           class:corner={view.state === "picking"}
@@ -889,6 +896,7 @@
                       bind:selected={chosen}
                       bind:aside={chosenAside}
                       onselect={select}
+                      bind:barHeight
                       onpick={pick}
                       onaside={(ids) => setSide([...new Set([...side, ...ids])])}
                       {timer}
@@ -1025,7 +1033,12 @@
   </div>
 
   {#if view?.state === "picking"}
-    <DraftCornerButtons picks={picks.length} {deckView} ondeck={() => (deckView = !deckView)}>
+    <DraftCornerButtons
+      picks={picks.length}
+      {deckView}
+      ondeck={() => (deckView = !deckView)}
+      lift={barShown ? barHeight : 0}
+    >
       <button
         type="button"
         class="fab alt"
@@ -1127,6 +1140,11 @@
      padded so its last row can scroll clear of them (#5848 §8). */
   .roomgrid.corner {
     padding-bottom: 96px;
+  }
+  @media (max-width: 819px) {
+    .roomgrid.corner {
+      padding-bottom: calc(96px + var(--lift));
+    }
   }
   .cols {
     display: grid;

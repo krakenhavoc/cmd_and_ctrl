@@ -42,6 +42,7 @@
     leaveRematch,
     answerAwaySeat,
     takeBackSeat,
+    rejoinTable,
     tableIsClosed,
   } from "../lib/api";
   import { awayOfferFor, awayOfferRequest, standInSelf, type AwayAction } from "../lib/away";
@@ -49,6 +50,7 @@
   import { notStartedText, rematchHash, rematchPlan } from "../lib/rematch";
   import { reportTargets } from "../lib/moderation";
   import { canLinkDiscord, linkDiscordLabel, signedInUserID } from "../lib/myGames";
+  import { needsOwnSeat } from "../lib/signedInHome";
   import { castPreviewParamsFromPayload } from "../lib/castPreview";
   import { stampManaEnforcement } from "../lib/manaEnforcement";
   import { isStaleAbilityRefError } from "../lib/abilityRef";
@@ -233,11 +235,11 @@
   import type { ActionType, PlayerView } from "../lib/protocol";
   import { attackersDefendedBy } from "../lib/attackTargets";
   import type { StepID } from "../lib/turn";
-  import { armAudioOnFirstGesture, isMuted, play, toggleMuted } from "../lib/sounds";
+  import { armAudioOnFirstGesture, play } from "../lib/sounds";
   import { createCueTracker, turnBeginCue } from "../lib/interfaceCues";
   import { createVoiceCueTracker } from "../lib/fx/voiceCues";
   import { speakCue } from "../lib/fx/voiceWiring";
-  import { openSettings, settings } from "../lib/settings";
+  import { openSettings, settings, toggleMutedSetting } from "../lib/settings";
   import {
     autopassSuspended,
     blockDeclarationPending,
@@ -448,7 +450,20 @@
     rewindNotice,
   } = client;
 
+  // ADR 0162 §3: a DM's link opens the table by its address, often in a
+  // browser that is signed in but not seated here (a phone). Take the
+  // person's own seat first; the socket would be refused without it. No
+  // seat, or no answer, dials with the session there is.
+  let takingSeat = $state(untrack(() => needsOwnSeat(get(session), gameID)));
+  onMount(() => {
+    if (!takingSeat) return;
+    void rejoinTable(gameID)
+      .catch(() => {})
+      .finally(() => (takingSeat = false));
+  });
+
   $effect(() => {
+    if (takingSeat) return;
     client.disconnect();
     client.setURL(wsURL);
     client.connect();
@@ -783,7 +798,10 @@
     const respond = hasResponse(view, viewerID, cats);
     return {
       viewerHasPriority,
-      tableBusy: mulligansOpen || gameEnded || viewerEliminated || !!controlledBy,
+      // ADR 0177 §6: a bot playing the viewer's seat passes for it, and
+      // the server refuses the viewer's own pass until they take it back.
+      tableBusy:
+        mulligansOpen || gameEnded || viewerEliminated || !!controlledBy || !!viewerSeat?.stand_in,
       // Never auto-pass while the viewer has an open choice to make
       // (e.g. an optional trigger's yes/no prompt). The choice
       // persists server-side regardless, but auto-passing here would
@@ -1576,6 +1594,7 @@
   // seen step and only fire on a real change; the initial snapshot (or
   // a reconnect rebuild) sets the baseline silently.
   let prevStep: string | null = null;
+  let prevTurnSeq: number | null = null;
   const warCryTimers = new Set<ReturnType<typeof setTimeout>>();
   onDestroy(() => {
     for (const t of warCryTimers) clearTimeout(t);
@@ -1597,14 +1616,17 @@
   $effect(() => {
     if (!turn) return;
     const step = turn.step;
+    // ADR 0209 §2: your own turn has its own cue; every other turn plays
+    // turn_change. Told by the turn's number, because the untap step itself
+    // never reaches the client.
+    const begin = turnBeginCue(prevTurnSeq, turn.seq, viewerIsActive);
+    prevTurnSeq = turn.seq;
+    if (begin) {
+      play(begin);
+      play("untap_all");
+    }
     if (prevStep !== null && step !== prevStep) {
-      if (step === "untap") {
-        // ADR 0209 §2: your own turn has its own cue, which stands in
-        // for turn_change until its files land (SOUND_FALLBACK).
-        const begin = turnBeginCue(prevStep, step, viewerIsActive);
-        if (begin) play(begin);
-        play("untap_all");
-      } else if (
+      if (
         step === "first_strike_damage" ||
         step === "combat_damage" ||
         step === "last_strike_damage"
@@ -1654,25 +1676,22 @@
   });
 
   // Win / loss cue on the state→ended transition. Spectators (no
-  // viewerID) hear neither — the outcome isn't theirs.
-  let prevEnded = false;
+  // viewerID) hear neither — the outcome isn't theirs. The first frame is the
+  // baseline: opening a finished game is not its end.
+  let prevEnded: boolean | null = null;
   $effect(() => {
+    if (!view) return;
     const ended = gameEnded;
     const cue = endCueFor(view, viewerID);
-    if (ended && !prevEnded && cue) {
+    if (ended && prevEnded === false && cue) {
       play(cue);
     }
     prevEnded = ended;
   });
 
-  // Mute toggle backing state. Seeded from localStorage via isMuted();
-  // the click handler flips both the shared store and this local copy
-  // so the button label re-renders immediately.
-  let muted = $state(isMuted());
-  function onToggleMute(): void {
-    toggleMuted();
-    muted = isMuted();
-  }
+  // The speaker button and M flip the setting that Settings → Audio shows,
+  // so they silence the music too and the choice outlives a reload.
+  const muted = $derived($settings.audio.muted);
 
   // A pass the viewer asked for. `reason` is only for the client log; the
   // two declaration follow-ups below name theirs, a click names none.
@@ -2929,9 +2948,6 @@
       sortHand: () => {
         requestNextHandSort();
       },
-      // Registered so the command bar's speaker icon re-renders; the
-      // shell's fallback toggles the same underlying mute.
-      toggleMute: onToggleMute,
     }),
   );
 
@@ -3618,9 +3634,9 @@
       <button
         type="button"
         class="ibtn"
-        onclick={onToggleMute}
+        onclick={toggleMutedSetting}
         aria-pressed={muted}
-        aria-label={muted ? "unmute sound effects" : "mute sound effects"}
+        aria-label={L.muteAllSounds}
         title={(muted ? "sounds muted — click to unmute" : "sounds on — click to mute") +
           keyHint(keys.toggleMute)}
       >

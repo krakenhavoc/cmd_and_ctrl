@@ -538,7 +538,7 @@
                 checked={$settings.audio.muted}
                 onchange={(e) => change("audio", "muted", e.currentTarget.checked)}
               />
-              Mute all sounds
+              {L.muteAllSounds}
               {#if isFresh("audio.muted")}<span class="saved">✓ saved</span>{/if}
             </label>
             <p class="help">Toggle with <kbd>M</kbd> from anywhere in the game.</p>

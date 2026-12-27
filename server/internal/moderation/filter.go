@@ -395,11 +395,9 @@ func Chat(s string) (string, bool) {
 	return b.String(), true
 }
 
-// Key folds a name to the form a table's block on a guest is keyed on:
-// the folded letters, run together, with a stretched letter counted once.
-// Two spellings a person would call the same name give the same key. A
-// name with no letters in it keys on its trimmed, lower-cased self.
-func Key(s string) string {
+// OldKey is Key as it was before #8920, when it dropped the letters and
+// digits it could not fold. A guest block saved then is keyed on it.
+func OldKey(s string) string {
 	letters, _ := normalise(s)
 	if len(letters) == 0 {
 		return strings.ToLower(strings.TrimSpace(s))
@@ -410,6 +408,38 @@ func Key(s string) string {
 			continue
 		}
 		b.WriteByte(l.c)
+	}
+	return b.String()
+}
+
+// Key folds a name to the form a table's block on a guest is keyed on:
+// the folded letters, run together, with a stretched letter counted once.
+// Two spellings a person would call the same name give the same key. A
+// letter or digit the fold does not know (most of Cyrillic, the digits 2,
+// 6, 8 and 9) stays in the key as itself, so a block on "Player 2" is not
+// one on "Player 6". A name with no letter or digit in it keys on its
+// trimmed, lower-cased self.
+func Key(s string) string {
+	letters, _ := normalise(s)
+	folded := make(map[int]byte, len(letters))
+	for _, l := range letters {
+		folded[l.start] = l.c
+	}
+	var b strings.Builder
+	var last byte // the letter just written, 0 after a rune kept as itself
+	for i, r := range s {
+		if c, ok := folded[i]; ok {
+			if c != last {
+				b.WriteByte(c)
+			}
+			last = c
+		} else if !ignorable(r) && (unicode.IsLetter(r) || unicode.IsDigit(r) || unicode.IsMark(r)) {
+			b.WriteRune(unicode.ToLower(r))
+			last = 0
+		}
+	}
+	if b.Len() == 0 {
+		return strings.ToLower(strings.TrimSpace(s))
 	}
 	return b.String()
 }

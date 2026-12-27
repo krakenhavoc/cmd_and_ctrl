@@ -1708,6 +1708,16 @@ if (typeof window !== "undefined" && window.matchMedia) {
   else mq.addListener?.(onChange);
 }
 
+// toggleMutedSetting is what every mute control calls: the game's speaker
+// button and the M shortcut. The bridge above carries it to the sounds and
+// the music.
+export function toggleMutedSetting(): void {
+  settings.update((prev) => ({
+    ...prev,
+    audio: { ...prev.audio, muted: !prev.audio.muted },
+  }));
+}
+
 // updateSettings mutates a single path in the settings tree. Saves
 // a few keystrokes at every call-site over the equivalent
 // settings.update(prev => ({ ...prev, group: { ...prev.group, key: v } })).

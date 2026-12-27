@@ -81,6 +81,58 @@ func TestBlockedGuestIsRefusedUnderTheSameNameInAnySpelling(t *testing.T) {
 	}
 }
 
+// A block on "Player 2" is not one on "Player 6": the second guest was
+// told they had been removed from a table they had never sat at.
+func TestBlockedGuestNameDoesNotRefuseAnotherNumberOrAlphabet(t *testing.T) {
+	for _, pair := range [][2]string{{"Player 2", "Player 6"}, {"Дима", "Нина"}} {
+		l, meta, _ := blockedTable(t)
+		_, id, err := l.Join(meta.ID, meta.InviteToken, pair[0])
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := l.RemoveSeatBlocking(meta.ID, id, true); err != nil {
+			t.Fatal(err)
+		}
+		if _, _, err := l.Join(meta.ID, meta.InviteToken, pair[0]); !errors.Is(err, ErrBlockedFromTable) {
+			t.Errorf("Join(%q) after blocking them = %v, want ErrBlockedFromTable", pair[0], err)
+		}
+		if _, _, err := l.Join(meta.ID, meta.InviteToken, pair[1]); err != nil {
+			t.Errorf("Join(%q) after blocking %q = %v, want allowed", pair[1], pair[0], err)
+		}
+	}
+}
+
+// A block saved before #8920 keeps holding against the person it was made
+// for after the upgrade; one made since is keyed the new way.
+func TestABlockSavedWithTheOldKeyStillHolds(t *testing.T) {
+	l, meta, _ := blockedTable(t)
+	l.mu.Lock()
+	l.games[meta.ID].blocks = map[blockKey]blockInfo{
+		{BlockName, "player"}: {entry: "old", label: "player"},
+	}
+	l.mu.Unlock()
+	if _, _, err := l.Join(meta.ID, meta.InviteToken, "Player 2"); !errors.Is(err, ErrBlockedFromTable) {
+		t.Errorf("Join under a name blocked before the upgrade = %v, want ErrBlockedFromTable", err)
+	}
+	if err := l.Unblock(meta.ID, "old"); err != nil {
+		t.Fatal(err)
+	}
+	// "Player" folds the new way to what "Player 2" did the old way.
+	_, id, err := l.Join(meta.ID, meta.InviteToken, "Player")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := l.RemoveSeatBlocking(meta.ID, id, true); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := l.Join(meta.ID, meta.InviteToken, "Player 2"); err != nil {
+		t.Errorf("Join(Player 2) with only Player blocked = %v, want allowed", err)
+	}
+	if _, _, err := l.Join(meta.ID, meta.InviteToken, "player"); !errors.Is(err, ErrBlockedFromTable) {
+		t.Errorf("Join(player) after blocking Player = %v, want ErrBlockedFromTable", err)
+	}
+}
+
 func TestBlockIsPerTable(t *testing.T) {
 	l, meta, bob := blockedTable(t)
 	other, err := l.Create("Another table")

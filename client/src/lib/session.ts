@@ -104,7 +104,7 @@ export const TABLE_ERROR_NOTICE =
   "This table was closed because of a server error. It is saved, and can come back when the server restarts.";
 
 // removedNotice holds REMOVED_NOTICE from the moment the client learns
-// its seat is gone (or TABLE_ERROR_NOTICE, its table) until the player dismisses it. It lives here, not on
+// its seat is gone (or TABLE_ERROR_NOTICE, its table) until the player dismisses it or joins a table. It lives here, not on
 // the GameClient, because the news arrives two ways: the table's socket
 // closing, and the lobby's next request coming back 401. Both land in
 // the same banner (RemovedNotice.svelte).
@@ -500,7 +500,10 @@ session.subscribe((s) => {
 });
 
 // setSession replaces the current session with s and persists it.
-// Clears any pending expiry notice on a fresh login.
+// Clears any pending expiry notice on a fresh login, and the
+// removed-from-table notice when the person sits down or starts watching
+// again: a session for a table, that is neither the renewal of the one in
+// hand nor the saved one put back after the removal.
 //
 // It also keeps the saved identity (ADR 0110 §1 item 6): a session with
 // no user installed over a signed-in person's live session moves that
@@ -510,9 +513,10 @@ session.subscribe((s) => {
 export function setSession(s: Session | null): void {
   if (s !== null) {
     expiryNotice.set("");
-    // A new seat: what happened at an earlier table is over, and its
-    // notice would cover this one's.
-    if (idOrNone(s.principal.player_id) !== "") removedNotice.set("");
+    // At a table again: what happened at an earlier one is over, and its
+    // notice would cover this one's. Not for a session the removal itself
+    // put back.
+    if (idOrNone(s.principal.game_id) !== "" && !sessionBusy()) removedNotice.set("");
     const prev = get(session);
     if (signedInUserID(s) !== null) {
       clearSavedIdentity();
@@ -664,10 +668,11 @@ async function isSeatRemovedResponse(res: Response): Promise<boolean> {
 // The server also answers 401 to an invite or reclaim link that opens
 // nothing. That is about the link, not the session it was sent with, so it
 // must not sign anybody out (#8908). The sentences are lobby.go's
-// ErrInvalidInvite and ErrInvalidReclaim; TestInviteRefusalWording pins them.
+// ErrInvalidInvite and ErrInvalidReclaim as refusalText sends them;
+// TestInviteRefusalWording pins them.
 const INVITE_REFUSALS: readonly unknown[] = [
-  "lobby: invalid invite token",
-  "lobby: invalid or expired reclaim link",
+  "invalid invite token",
+  "invalid or expired reclaim link",
 ];
 
 async function inviteRefusal(res: Response): Promise<string | null> {

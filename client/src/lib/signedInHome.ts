@@ -2,7 +2,7 @@ import { isAdmin, isAdminAllowed } from "./admin";
 import { LIVE_HASH } from "./adminViews";
 import type { GameMeta } from "./api";
 import { isReturnRoute } from "./decksPage";
-import { canJoinByCode } from "./myGames";
+import { canJoinByCode, signedInUserID } from "./myGames";
 import type { Route } from "./router";
 import type { Session } from "./session";
 import { HISTORY_HASH } from "./tablesPage";
@@ -149,6 +149,15 @@ export function oauthCompleteTarget(s: Session, afterSignIn?: string | null): st
   if (s.principal.role === "player" && s.gameID) return `#/games/${s.gameID}`;
   if (isReturnRoute(afterSignIn)) return afterSignIn;
   return "#/lobby";
+}
+
+// needsOwnSeat reports whether a table opened by its address alone, as a
+// Discord DM's link opens it (ADR 0162 §3), must first ask for the
+// person's own seat there (rejoinMyGame): a signed-in person whose
+// session is bound to no table, or to another one. An admin's session
+// opens any table as it is.
+export function needsOwnSeat(s: Session | null | undefined, gameID: string): boolean {
+  return signedInUserID(s) !== null && s?.gameID !== gameID && !isAdmin(s);
 }
 
 // JoinBox is the Lobby's "Join a table" card for a session (§1 item 3):

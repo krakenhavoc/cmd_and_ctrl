@@ -157,14 +157,14 @@ export function awayOfferRequest(o: AwayOfferOptions): DockRequest {
   };
 }
 
-/** The viewer's own seat while a bot plays it, or null. */
+/** The viewer's own seat while a bot plays it, or null: also once the seat is out of the game. */
 export function standInSelf(
   view: GameView | null | undefined,
   viewerID: string | null | undefined,
 ): PlayerView | null {
   if (!view || !viewerID) return null;
   const me = view.seats.find((s) => s.id === viewerID);
-  return me?.stand_in ? me : null;
+  return me?.stand_in && !me.eliminated ? me : null;
 }
 
 /** "21:14", the stand-in's start in the viewer's own clock. */
