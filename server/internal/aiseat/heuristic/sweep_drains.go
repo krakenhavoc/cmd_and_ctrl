@@ -32,14 +32,9 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // whole life refuses it.
 
 // sweepDrainLoss is the life the opponents' declared death drains take
-// from the bot when the sweeps resolve at X. A partial sweep's deaths count
-// in expectation (sweep_partial_deaths.go).
-func (st *state) sweepDrainLoss(sweeps []protocol.SweepView, x int, othersOnly bool) int {
-	return st.sweepDrainLossSparing(sweeps, x, nil, othersOnly)
-}
-
-// sweepDrainLossSparing is sweepDrainLoss for a cast that spares spares.
-func (st *state) sweepDrainLossSparing(sweeps []protocol.SweepView, x int, spares map[string]bool, othersOnly bool) int {
+// from the bot when the sweeps resolve at X, sparing spares. A partial
+// sweep's deaths count in expectation (sweep_partial_deaths.go).
+func (st *state) sweepDrainLoss(sweeps []protocol.SweepView, x int, spares map[string]bool, othersOnly bool) int {
 	if len(sweeps) == 0 || st.view == nil {
 		return 0
 	}
@@ -155,7 +150,7 @@ func (p *Policy) sweepDrainCost(st *state, sweeps []protocol.SweepView, x int, s
 	if !p.cfg.PriceSweepDrains {
 		return 0, false
 	}
-	loss := st.sweepDrainLossSparing(sweeps, x, spares, p.cfg.DrainOthersOnly)
+	loss := st.sweepDrainLoss(sweeps, x, spares, p.cfg.DrainOthersOnly)
 	if loss <= 0 {
 		return 0, false
 	}

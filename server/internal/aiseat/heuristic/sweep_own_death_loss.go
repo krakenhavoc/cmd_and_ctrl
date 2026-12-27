@@ -75,7 +75,7 @@ func (p *Policy) sweepOwnDeathCost(st *state, card *protocol.CardView, sweeps []
 		life -= x
 	}
 	if p.cfg.PriceSweepDrains {
-		life -= st.sweepDrainLossSparing(sweeps, x, spares, p.cfg.DrainOthersOnly)
+		life -= st.sweepDrainLoss(sweeps, x, spares, p.cfg.DrainOthersOnly)
 	}
 	if life-loss < p.cfg.LifeFloor {
 		return 0, true

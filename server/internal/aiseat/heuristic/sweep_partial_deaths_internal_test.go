@@ -48,7 +48,7 @@ func TestAPartialSweepPaysTheDrainsItExpects(t *testing.T) {
 		{n: 1, life: 20, loss: 1},
 	} {
 		st := cauldronBoard(t, on, c.life, c.n)
-		if got := st.sweepDrainLoss(partialDestroy, 0, true); got != c.loss {
+		if got := st.sweepDrainLoss(partialDestroy, 0, nil, true); got != c.loss {
 			t.Errorf("%d creatures: expected drain %d, want %d", c.n, got, c.loss)
 		}
 		cost, refused := on.sweepDrainCost(st, partialDestroy, 0, nil)
@@ -60,7 +60,7 @@ func TestAPartialSweepPaysTheDrainsItExpects(t *testing.T) {
 		}
 	}
 	// A whole sweep is what it was.
-	if got := cauldronBoard(t, on, 20, 14).sweepDrainLoss(destroyAll, 0, true); got != 14 {
+	if got := cauldronBoard(t, on, 20, 14).sweepDrainLoss(destroyAll, 0, nil, true); got != 14 {
 		t.Errorf("a whole sweep's drain = %d, want 14", got)
 	}
 }
@@ -73,7 +73,7 @@ func TestAPartialSweepBesideAWholeOne(t *testing.T) {
 		st.bf[id].Power = 5
 	}
 	both := []protocol.SweepView{{Matches: "creatures_power_4_or_greater", How: "destroy"}, partialDestroy[0]}
-	if got := st.sweepDrainLoss(both, 0, true); got != 3 {
+	if got := st.sweepDrainLoss(both, 0, nil, true); got != 3 {
 		t.Errorf("two sure deaths and two possible ones drain %d, want 3", got)
 	}
 }
@@ -87,16 +87,16 @@ func TestAPartialSweepsSparedCreaturesDoNotDie(t *testing.T) {
 		"spares Humans":     {Matches: "creatures", How: "destroy", Partial: true, SparesSubtype: "Human"},
 		"below its X floor": {Matches: "creatures", How: "destroy", Partial: true, MinX: 5},
 	} {
-		if got := cauldronBoard(t, on, 20, 4).sweepDrainLoss([]protocol.SweepView{s}, 0, true); got != 0 {
+		if got := cauldronBoard(t, on, 20, 4).sweepDrainLoss([]protocol.SweepView{s}, 0, nil, true); got != 0 {
 			t.Errorf("%s: drain %d, want 0", name, got)
 		}
 	}
 	// The cast's spares: Showstopping Surprise's target.
 	spares := map[string]bool{"a": true}
-	if got := cauldronBoard(t, on, 20, 4).sweepDrainLossSparing(destroyAll, 0, spares, true); got != 3 {
+	if got := cauldronBoard(t, on, 20, 4).sweepDrainLoss(destroyAll, 0, spares, true); got != 3 {
 		t.Errorf("a whole sweep that spares one of four drains %d, want 3", got)
 	}
-	if got := cauldronBoard(t, off, 20, 4).sweepDrainLossSparing(destroyAll, 0, spares, true); got != 4 {
+	if got := cauldronBoard(t, off, 20, 4).sweepDrainLoss(destroyAll, 0, spares, true); got != 4 {
 		t.Errorf("switch off: %d, want 4", got)
 	}
 }
