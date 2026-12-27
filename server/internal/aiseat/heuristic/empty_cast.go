@@ -21,10 +21,18 @@ import (
 // and with the switch on a cast of it that picks no target is priced at
 // emptyReturnValue, below passing, as a float of the mana it spends is.
 // A cast with a target keeps its price.
+//
+// card is the spell the cast announces (castCard): a split card's front
+// half, or the face being cast with that face's own purpose
+// (FaceCastReadsPurpose, CardFaceView.Purpose). So since #8713 a face
+// declares it for itself: Find of Find // Finality, Dust of Grind //
+// Dust, an adventure such as Beat a Path. A cast of Finality, which has
+// no target, reads its own purpose, not Find's. A fused cast is both
+// halves (CR 702.102a), so it is never refused here.
 
 // untargetedEmptyCast reports whether casting card with cp picks no
 // target where the card declares that it then does nothing.
 func untargetedEmptyCast(cfg Config, card *protocol.CardView, cp castParams) bool {
 	return cfg.RefuseUntargetedEmptyCast && card != nil && !card.Unimplemented && card.Purpose != nil &&
-		card.Purpose.EmptyWhen == "without_targets" && len(cp.Targets) == 0
+		card.Purpose.EmptyWhen == "without_targets" && len(cp.Targets) == 0 && !cp.Fuse
 }

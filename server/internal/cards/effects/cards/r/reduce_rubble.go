@@ -34,6 +34,7 @@ func init() {
 		OracleID:     "cac993d5-28a1-48b6-9c2f-f216cb5f521d#1",
 		Name:         "Rubble",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets}, // #8713: wholly on its optional targets
 		Targets:      effects.TargetPermanent("up to three target lands", effects.Land()).WithCount(0, 3),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			var ids []uuid.UUID
