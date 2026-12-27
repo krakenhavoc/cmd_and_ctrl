@@ -37,6 +37,7 @@ func captainMarvelPowerUpAbility() effects.ActivatedAbility {
 	ab := effects.PowerUp("{5}{W}{W}: Put a +1/+1 counter and an indestructible counter on Captain Marvel.",
 		effects.ManaCost("{5}{W}{W}"), captainMarvelPowerUp)
 	ab.Purpose.Answers = game.AnswerPump | game.AnswerSurvive
+	ab.Purpose.SurvivesSourceOnly = true
 	return ab
 }
 

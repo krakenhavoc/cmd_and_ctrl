@@ -43,7 +43,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Remove three +1/+1 counters from Slogurk: Return it to its owner's hand.",
-			Purpose: game.Purpose{Answers: game.AnswerSurvive},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 			Cost:    effects.RemoveCountersFromThis(game.CounterPlusOne, 3),
 			Effect:  effects.ReturnThisPermanentToOwnersHand,
 		}},

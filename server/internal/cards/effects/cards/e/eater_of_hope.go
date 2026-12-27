@@ -28,7 +28,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "{B}, Sacrifice another creature: Regenerate this creature.",
-				Purpose: game.Purpose{Answers: game.AnswerSurvive | game.AnswerSacOutlet},
+				Purpose: game.Purpose{Answers: game.AnswerSurvive | game.AnswerSacOutlet, SurvivesSourceOnly: true},
 				Cost:    effects.Plus(effects.ManaCost("{B}"), effects.SacrificeAnotherN(1, "another creature", effects.Creature())),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.Regenerate{Target: item.SourceCardID}.Apply(effects.NewContext(g, item))

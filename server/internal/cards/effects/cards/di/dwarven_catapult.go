@@ -25,7 +25,7 @@ func init() {
 		XMatters:     true,
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, HitsUntargetedPermanents: true},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			player, ok := effects.FirstLegalPlayerTarget(ctx)
 			if !ok {

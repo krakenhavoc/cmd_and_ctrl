@@ -3993,6 +3993,16 @@ seat, and count in combat otherwise
 Don't declare `value` or a combat answer to keep a row from stopping
 players.
 
+An activated `survive` or `protect` row whose body saves only its own
+source ("Regenerate this creature", "This creature gains hexproof",
+"Return this creature to its owner's hand") also sets
+`SurvivesSourceOnly: true`, so it doesn't stop a player for removal aimed
+at something else (#8243). Leave it off a row that also covers a host, a
+class, a chosen permanent or what is attached to it. A spell, mode or
+ability that has a target and also takes permanents it doesn't target
+declares a `Sweep`, or `HitsUntargetedPermanents` where no sweep class
+fits. Tests fail on a row that gets either wrong.
+
 **A declaration is matched to the window (#4734).** Every cast,
 activation and mana move that declares something other than `value` or
 `remove` also carries `answers_now`: whether one of its kinds matches the

@@ -41,7 +41,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:     "Coven — {1}{W}: Choose a color. This creature gains hexproof from that color until end of turn and can't be blocked by creatures of that color this turn. Activate only if you control three or more creatures with different powers.",
-			Purpose:   game.Purpose{Answers: game.AnswerProtect | game.AnswerCombatGrant},
+			Purpose:   game.Purpose{Answers: game.AnswerProtect | game.AnswerCombatGrant, SurvivesSourceOnly: true},
 			Cost:      effects.ManaCost("{1}{W}"),
 			Condition: effects.TrekB48Coven,
 			Effect: func(g *game.Game, item *game.StackItem) error {

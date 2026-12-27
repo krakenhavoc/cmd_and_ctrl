@@ -49,7 +49,7 @@ func init() {
 			},
 			{
 				Label:   "{G}{U}: Put Cromat on top of its owner's library.",
-				Purpose: game.Purpose{Answers: game.AnswerSurvive},
+				Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 				Cost:    effects.ManaCost("{G}{U}"),
 				Effect:  effects.PutThisPermanentOnTopOfOwnersLibrary,
 			},

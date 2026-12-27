@@ -420,6 +420,13 @@ type answerWindow struct {
 	// seat, or a combat that involves it. A row's Saves class is not read
 	// against the targets then.
 	surviveWide bool
+	// protectWide is surviveWide for `protect` (#8243): it matches through
+	// something other than an item aimed at a permanent of the seat's.
+	protectWide bool
+	// targetsYours holds the seat's permanents that an opponent's item on
+	// the stack targets and could harm, with the cards sacTargets names
+	// (#8243, savesItsSource).
+	targetsYours []*game.Card
 	// sacTargets holds the seat's permanents that an opponent's item on
 	// the stack targets (#7925), and sacOnlyTargets is set when
 	// `sac_outlet` matches only through them: no sweep, edict, target on
@@ -528,6 +535,9 @@ func readAnswerWindow(g *game.Game, seat uuid.UUID) answerWindow {
 	if w.matched.Has(game.AnswerSurvive) {
 		w.surviveWide = true
 	}
+	if w.matched.Has(game.AnswerProtect) {
+		w.protectWide = true
+	}
 	if w.matched.Has(game.AnswerSacOutlet) {
 		w.sacOnlyTargets = false
 	}
@@ -589,6 +599,7 @@ func (w *answerWindow) readOwnTop(g *game.Game, seat uuid.UUID) {
 		w.matched |= kinds
 		w.sweepReach = w.sweepReach || kinds.Has(game.AnswerPump)
 		w.surviveWide = w.surviveWide || kinds.Has(game.AnswerSurvive)
+		w.protectWide = w.protectWide || kinds.Has(game.AnswerProtect)
 	}
 	if src, ok := g.LookupCardForEffect(top.SourceCardID); ok {
 		p, _ := game.TriggeredKeyPurpose(&src, top.Label)
@@ -1113,6 +1124,9 @@ func (w *answerWindow) readStackEntries(g *game.Game, seat uuid.UUID, entries []
 	// (#8126).
 	var onStack game.Answers
 	defer func() {
+		// #8243: `protect` matched by a sweep, or by an item aimed at the
+		// seat or at its stack items.
+		w.protectWide = w.protectWide || (w.matched | onYou | onStack).Has(game.AnswerProtect)
 		w.sacOnlyTargets = onPerms.Has(game.AnswerSacOutlet) && !w.matched.Has(game.AnswerSacOutlet) && !onYou.Has(game.AnswerSacOutlet)
 		w.matched |= onPerms
 		elsewhere := w.matched.Has(game.AnswerProtect)
@@ -1198,6 +1212,7 @@ func (w *answerWindow) readStackEntries(g *game.Game, seat uuid.UUID, entries []
 							w.sacTargets = map[uuid.UUID]bool{}
 						}
 						w.sacTargets[c.InstanceID] = true
+						w.targetsYours = append(w.targetsYours, c)
 						yours = true
 						if c.IsCreature() {
 							w.powerPump = true
@@ -1226,6 +1241,14 @@ func (w *answerWindow) readStackEntries(g *game.Game, seat uuid.UUID, entries []
 			w.matched |= kinds
 			w.sweepReach = w.sweepReach || kinds.Has(game.AnswerPump)
 			w.surviveWide = w.surviveWide || kinds.Has(game.AnswerSurvive)
+		}
+		// #8243: a targeted item that also hits what it doesn't target
+		// (Star of Extinction) matches no more than it did, but a save is
+		// not read against its targets alone.
+		if targeted {
+			kinds := hitsBeyondTargets(g, seat, e)
+			w.surviveWide = w.surviveWide || kinds.Has(game.AnswerSurvive)
+			w.protectWide = w.protectWide || kinds.Has(game.AnswerProtect)
 		}
 		if e.item != nil && abilityReaches(g, seat, e.item) {
 			kinds := sweepSavingKinds(abilitySweeps(g, e.item))
@@ -1599,7 +1622,7 @@ func damageOnlyRow(p game.Purpose) bool {
 		}
 	}
 	// Damage to a player it doesn't target (#7313) is still only damage.
-	p.Targets, p.DamagesUntargetedPlayer = nil, false
+	p.Targets, p.DamagesUntargetedPlayer, p.HitsUntargetedPermanents = nil, false, false
 	return len(list) > 0 && reflect.DeepEqual(p, game.Purpose{})
 }
 
@@ -1686,8 +1709,13 @@ func (w *answerWindow) activationVerdict(p game.Purpose, targetsStack bool, sour
 	if p.Answers.Has(game.AnswerSurvive) && p.Saves != nil && !w.surviveWide && !w.savesATarget(p.Saves, source) {
 		matched &^= game.AnswerSurvive
 	}
-	if p.Answers.Has(game.AnswerSurvive) && p.SurvivesSourceOnly && !w.surviveWide && !w.savesItsSource(source) {
-		matched &^= game.AnswerSurvive
+	if p.SurvivesSourceOnly && !w.savesItsSource(source, gaveUp...) {
+		if !w.surviveWide {
+			matched &^= game.AnswerSurvive
+		}
+		if !w.protectWide {
+			matched &^= game.AnswerProtect
+		}
 	}
 	return w.verdictMatching(matched, p.Answers, targetsStack, self)
 }

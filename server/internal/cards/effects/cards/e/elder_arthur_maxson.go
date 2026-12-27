@@ -41,7 +41,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Sacrifice another creature: Elder Arthur Maxson gains indestructible until end of turn.",
 			Cost:    effects.SacrificeAnotherN(1, "another creature", effects.Creature()),
-			Purpose: game.Purpose{Answers: game.AnswerSurvive},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 			Effect:  effects.ThisGainsKeywordUntilEndOfTurn("indestructible", "Elder Arthur Maxson — indestructible until end of turn"),
 		}},
 	})

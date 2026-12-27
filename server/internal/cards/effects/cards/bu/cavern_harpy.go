@@ -30,7 +30,7 @@ func init() {
 		Triggered:       []game.TriggeredAbility{effects.GatingReturn("Cavern Harpy", "U", "B")},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Pay 1 life: Return this creature to its owner's hand.",
-			Purpose: game.Purpose{Answers: game.AnswerSurvive},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 			Cost:    effects.PayLife(1),
 			Effect:  effects.ReturnThisPermanentToOwnersHand,
 		}},

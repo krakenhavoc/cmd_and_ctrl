@@ -32,7 +32,7 @@ func init() {
 		Replacements: []game.ReplacementEffect{effects.OldB031SelfEntersWithCounters(game.CounterPlusOne, 1)},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Pay {1} for each +1/+1 counter on this creature: Regenerate this creature.",
-			Purpose: game.Purpose{Answers: game.AnswerSurvive},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 			Cost:    effects.PayOnePerCounterOnThis(game.CounterPlusOne),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				if !effects.SourceIsStillThisPermanent(g, item) {

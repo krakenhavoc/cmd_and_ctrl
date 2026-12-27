@@ -29,7 +29,7 @@ func init() {
 			Key: hibernationSliverGrant,
 			Activated: []effects.ActivatedAbility{{
 				Label:   "Pay 2 life: Return this permanent to its owner's hand.",
-				Purpose: game.Purpose{Answers: game.AnswerSurvive},
+				Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 				Cost:    effects.PayLife(2),
 				Effect:  effects.ReturnThisPermanentToOwnersHand,
 			}},

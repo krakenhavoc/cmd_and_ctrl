@@ -40,7 +40,7 @@ func init() {
 			},
 			{
 				Label:   "{1}{G}: This creature gains hexproof until end of turn.",
-				Purpose: game.Purpose{Answers: game.AnswerProtect},
+				Purpose: game.Purpose{Answers: game.AnswerProtect, SurvivesSourceOnly: true},
 				Cost:    effects.ManaCost("{1}{G}"),
 				Effect:  effects.OldB395GainsUntilEOT("Reaper of the Wilds — hexproof", "hexproof"),
 			},

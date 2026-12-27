@@ -70,7 +70,7 @@ func init() {
 			{
 				Label:   "{2}: This creature becomes the colors of your choice until end of turn.",
 				Cost:    effects.ManaCost("{2}"),
-				Purpose: game.Purpose{Answers: game.AnswerProtect},
+				Purpose: game.Purpose{Answers: game.AnswerProtect, SurvivesSourceOnly: true},
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					if !effects.SourceIsStillThisPermanent(g, item) {
 						return nil

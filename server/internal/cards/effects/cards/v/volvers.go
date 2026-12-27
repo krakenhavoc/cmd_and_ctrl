@@ -104,7 +104,7 @@ func volverSpec(oracleID, name string, first, second volverKicker) effects.Spec 
 			kicked := volverKickedWith(k.cost)
 			spec.Activated = append(spec.Activated, effects.ActivatedAbility{
 				Label:   "Pay 3 life: Regenerate this creature.",
-				Purpose: game.Purpose{Answers: game.AnswerSurvive},
+				Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 				Cost:    effects.PayLife(3),
 				Condition: func(g *game.Game, _, source uuid.UUID) bool {
 					return kicked(g, source)

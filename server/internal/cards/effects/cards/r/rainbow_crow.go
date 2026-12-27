@@ -18,7 +18,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}: This creature becomes the color of your choice until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerProtect},
+			Purpose: game.Purpose{Answers: game.AnswerProtect, SurvivesSourceOnly: true},
 			Cost:    effects.ManaCost("{1}"),
 			Effect:  effects.S82OldB646ThisBecomesChosenColor("Rainbow Crow"),
 		}},

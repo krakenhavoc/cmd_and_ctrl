@@ -5402,3 +5402,57 @@ keeps those off the list. `answer_window_counter_sweep_test.go`
 (internal/legal): Mana Leak, Familiar's Ruse, Double Negative, and Stifle at
 an ability under Spider-Punk or under the seat's own Voidslime fail without
 the change.
+
+### Amendment of 2026-12-27 (#8243): a save of its own source alone waits for a threat to that source
+
+**The problem.** A row that only saves its own source (Mondrak's
+indestructible counter, "Regenerate this creature") stopped the seat under
+an opponent's removal aimed at a different permanent, where it does
+nothing. `Purpose.SurvivesSourceOnly` narrowed 104 such rows whose bodies
+are the shared regenerate and indestructible-counter ones. Rows with other
+bodies, and every `protect` row (shroud, hexproof, protection on the source
+itself), still stopped.
+
+**The rule.** One flag covers both kinds, since it describes the whole body
+of the row: it saves its source and changes nothing else. On a row that
+declares it, `survive` and `protect` match an opponent's item aimed at a
+permanent of the seat's only when that item
+
+- targets the source, whatever it does to it;
+- targets what the source is attached to;
+- targets a permanent with the source's name (Maelstrom Pulse);
+- targets a permanent the move's own payment gives up, so a sacrifice row
+  that declares no `sac_outlet` still answers with that payment.
+
+Everything else keeps the stop, for each kind on its own (`surviveWide`,
+`protectWide`): a sweep, an edict, a combat that involves the seat, the
+seat's own sweeping trigger, an item aimed at the seat or at its stack
+items. The row's other kinds are not read differently.
+
+**A targeted item can hit more than its target.** Star of Extinction aimed
+at your land also deals 20 damage to each creature. The window read such an
+item by its targets alone, which already lost Selfless Spirit's stop there.
+Now an item whose card, chosen mode or row declares a `Sweep` the seat has
+something of counts as a sweep for these narrowings. Where no `Sweep` can
+say it, `Purpose.HitsUntargetedPermanents` does: radiance (Cleansing Beam),
+"target player and each creature that player controls" (Chandra Nalaar),
+Mists of Lórien. It adds no kind to the window; it only keeps a save from
+being read against the targets alone. An item with no catalog row is read
+by its targets, as before.
+
+**Left unmarked.** A phase out takes the source's Auras and Equipment along,
+so it can answer removal aimed at one of those. A save of a host, a class or
+a chosen permanent keeps its stop, and so do a source whose leaving changes
+other permanents (Crovax, Ascendant Hero), Deadeye Navigator's grant, Vortex
+Elemental, and Icebreaker Kraken and Consecrated by Blood, whose payment of
+several permanents is offered once.
+
+**Tests.** `TestSourceOnlySavesDeclareSurvivesSourceOnly` (internal/decks)
+resolves the body of every untargeted `survive` and `protect` row on a board
+with other permanents, attached both ways, and fails on a row that declares
+the flag and does more, or that saves only its source and doesn't declare
+it. `TestHitsOnUntargetedPermanentsAreDeclared` (internal/cards/coverage)
+finds the cards that hit past their target. The verdicts are in
+`answer_window_saves_source_only_test.go` (internal/legal), whose "a Murder
+at your other creature" cases fail without the change. Server-side only: no
+wire or snapshot change.
