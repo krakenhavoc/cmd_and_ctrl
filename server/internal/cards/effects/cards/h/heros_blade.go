@@ -44,10 +44,8 @@ func init() {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && c.IsCreature() && c.HasSupertype("Legendary")
 			},
-			Key: "Hero's Blade — attach to the legendary creature",
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				return g.AttachSourceForEffect(item, game.TargetRef{Kind: game.TargetCard, ID: item.Trigger.Event.CardID})
-			},
+			Key:            "Hero's Blade — attach to the legendary creature",
+			Effect:         effects.AttachThisToTheTriggeringCreature,
 			OptionalPrompt: &game.TriggerOptionalPrompt{Question: "Hero's Blade — attach to it?"},
 		}},
 		Activated: []effects.ActivatedAbility{

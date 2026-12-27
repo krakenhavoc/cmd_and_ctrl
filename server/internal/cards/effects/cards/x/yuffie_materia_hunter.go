@@ -49,7 +49,7 @@ func yuffieETB(g *game.Game, item *game.StackItem) error {
 		}
 	}
 	controller, yuffie := item.Controller, item.SourceCardID
-	if !g.Battlefield.Contains(yuffie) {
+	if !effects.SourceIsStillThisPermanent(g, item) {
 		return nil
 	}
 	var equipment []uuid.UUID

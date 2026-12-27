@@ -37,16 +37,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(effects.On(game.EventETB, effects.AnotherCreatureEntered,
 				"Shielded by Faith — attach this Aura to that creature",
-				shieldedByFaithAttach), "Shielded by Faith — attach this Aura to the creature that entered?"),
+				effects.AttachThisToTheTriggeringCreature), "Shielded by Faith — attach this Aura to the creature that entered?"),
 		},
 	})
-}
-
-// shieldedByFaithAttach attaches the Aura to the creature whose entering
-// triggered it.
-func shieldedByFaithAttach(g *game.Game, item *game.StackItem) error {
-	if item.Trigger == nil || effects.SourceIsNewObject(g, item) {
-		return nil
-	}
-	return g.AttachForEffect(item.SourceCardID, game.TargetRef{Kind: game.TargetCard, ID: item.Trigger.Event.CardID})
 }

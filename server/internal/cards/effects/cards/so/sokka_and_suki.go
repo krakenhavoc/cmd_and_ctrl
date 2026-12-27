@@ -1,8 +1,6 @@
 package cardsso
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -49,8 +47,8 @@ func init() {
 // sokkaAndSukiAttachToTheEnteringCreature attaches the still-legal
 // Equipment target to the creature whose entry triggered the ability.
 func sokkaAndSukiAttachToTheEnteringCreature(g *game.Game, item *game.StackItem) error {
-	creature := item.Trigger.Event.CardID
-	if creature == uuid.Nil || !effects.OnBattlefield(g, creature) {
+	creature, ok := effects.TriggeringObjectStillHere(g, item)
+	if !ok {
 		return nil
 	}
 	if c, ok := g.LookupCardForEffect(creature); !ok || !c.IsCreature() {
