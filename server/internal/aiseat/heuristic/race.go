@@ -330,7 +330,9 @@ func (p *Policy) raceWith(st *state, def *SeatEval, committed, joinable []*proto
 	}
 	// #8744: a mana creature the race doesn't need stays home
 	// (race_tapper_home.go).
-	return p.raceSparesTappers(st, def, committed, blockers, best, try)
+	best = p.raceSparesTappers(st, def, committed, blockers, best, try)
+	// #9019: nor does an attacker a free block eats (race_freebie_home.go).
+	return p.raceSparesFreebies(st, def, committed, blockers, best, try)
 }
 
 // swingKey is how Config.RaceEndsSoonest ranks the swings that qualify

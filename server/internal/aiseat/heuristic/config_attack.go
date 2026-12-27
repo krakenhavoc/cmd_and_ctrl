@@ -675,6 +675,13 @@ type AttackConfig struct {
 	// now + 23 next" when 8 + 23 already raced). On in DefaultConfig; off
 	// in BaselineConfig and `heuristic-without:RaceKeepsTappersHome`.
 	RaceKeepsTappersHome bool
+	// RaceKeepsFreebiesHome keeps an attacker the defender's free blocks
+	// kill out of a two-turn race when the swing without it still races as
+	// soon and gives away less than the damage it loses is worth
+	// (race_freebie_home.go, #9019: Junk Winder 5/6 into an 8/8 for a race
+	// that never counted its damage). On in DefaultConfig; off in
+	// BaselineConfig and `heuristic-without:RaceKeepsFreebiesHome`.
+	RaceKeepsFreebiesHome bool
 	// PriceAttackSacrifices prices the optional sacrifice a creature's own
 	// attack trigger offers (Purpose.SacrificePayoff on a self_attacks
 	// row) at its best answer, and counts what a card of the bot's makes
@@ -1410,6 +1417,8 @@ func attackDefaults(c *AttackConfig) {
 	c.RaceSendsForcingExtras = true
 	// #8744: a race that holds without a mana creature keeps it home.
 	c.RaceKeepsTappersHome = true
+	// #9019: and an attacker a free block eats.
+	c.RaceKeepsFreebiesHome = true
 	// #8698: Yuma's land for a card and a Plant.
 	c.PriceAttackSacrifices = true
 	c.RaceSendsTriggerExtras = true
@@ -1567,6 +1576,7 @@ func attackBaseline(c *AttackConfig) {
 	c.LeaveForRecursion = false
 	c.RaceSendsForcingExtras = false
 	c.RaceKeepsTappersHome = false
+	c.RaceKeepsFreebiesHome = false
 	c.PriceAttackSacrifices = false
 	c.RaceSendsTriggerExtras = false
 	c.PriceEntryAttacks = false
