@@ -135,7 +135,7 @@ func TestStandardCardPool(t *testing.T) {
 		for _, v := range vs {
 			if v.Code == CodeNotLegalInFormat && v.Card == "Rotated Out" {
 				n++
-				if !strings.Contains(v.Message, "standard") {
+				if !strings.Contains(v.Message, "Standard") {
 					t.Errorf("message %q should name the format", v.Message)
 				}
 			}

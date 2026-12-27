@@ -189,7 +189,35 @@ func (e Entry) Find(idx *cards.Index) (cards.Card, bool) {
 // once so the user can fix the whole deck in one round-trip rather
 // than rebuild N times.
 type UnknownCardError struct {
+	// Names are the names no card has, each once, as the list spelt them.
 	Names []string
+	// Nearest maps a name to the card it was probably meant to be. Only
+	// the first maxNearest names are looked up.
+	Nearest map[string]string
+}
+
+// maxNearest bounds how many unknown names a list gets a suggestion for:
+// each one reads the whole card index, and a list with more than this many
+// is not a list of slips.
+const maxNearest = 12
+
+// NearestNames looks up the card each unknown name was probably meant to be.
+func NearestNames(idx *cards.Index, names []string) map[string]string {
+	out := map[string]string{}
+	for _, n := range names[:min(len(names), maxNearest)] {
+		if near, ok := idx.Nearest(n); ok {
+			out[n] = near
+		}
+	}
+	return out
+}
+
+// Summary is the headline over Violations, which name the cards.
+func (e *UnknownCardError) Summary() string {
+	if len(e.Names) == 1 {
+		return "One name in this list is not a card we know."
+	}
+	return fmt.Sprintf("%d names in this list are not cards we know.", len(e.Names))
 }
 
 func (e *UnknownCardError) Error() string {
@@ -206,11 +234,11 @@ func (e *UnknownCardError) Error() string {
 func (e *UnknownCardError) Violations() []Violation {
 	out := make([]Violation, 0, len(e.Names))
 	for _, n := range e.Names {
-		out = append(out, Violation{
-			Code:    CodeUnknownCard,
-			Card:    n,
-			Message: fmt.Sprintf("%q was not found in the card index", n),
-		})
+		msg := fmt.Sprintf("No card is called %q. Check the spelling, and use the English name.", n)
+		if near := e.Nearest[n]; near != "" {
+			msg = fmt.Sprintf("No card is called %q. Did you mean %s?", n, near)
+		}
+		out = append(out, Violation{Code: CodeUnknownCard, Card: n, Message: msg})
 	}
 	return out
 }
@@ -230,6 +258,7 @@ func Resolve(idx *cards.Index, name string, entries []Entry) (*List, error) {
 	}
 	list := &List{Name: strings.TrimSpace(name), ParsedAt: time.Now().UTC()}
 	var unknown []string
+	unknownSeen := map[string]bool{}
 
 	for _, e := range entries {
 		if e.Count <= 0 {
@@ -237,7 +266,10 @@ func Resolve(idx *cards.Index, name string, entries []Entry) (*List, error) {
 		}
 		c, ok := e.Find(idx)
 		if !ok {
-			unknown = append(unknown, e.Name)
+			if k := strings.ToLower(e.Name); !unknownSeen[k] {
+				unknownSeen[k] = true
+				unknown = append(unknown, e.Name)
+			}
 			continue
 		}
 		// ADR 0192 §2: the printing the deck named, when the index
@@ -292,7 +324,7 @@ func Resolve(idx *cards.Index, name string, entries []Entry) (*List, error) {
 	}
 
 	if len(unknown) > 0 {
-		return nil, &UnknownCardError{Names: unknown}
+		return nil, &UnknownCardError{Names: unknown, Nearest: NearestNames(idx, unknown)}
 	}
 	backgroundsLast(list.Commanders)
 	list.SettleCompanion()

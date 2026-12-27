@@ -1131,7 +1131,8 @@ A pasted list may name at most 2,000 cards in total (400 past that).
   reason to file a deck request.
 - `cards` is sorted by bucket in the order above, then by name.
 - `unknown` is the names the card index could not resolve; they are in
-  no bucket.
+  no bucket. `suggestions`, when there are any, maps one of them to the
+  card it was probably meant to be (the first twelve names are looked up).
 - `violations` is `deck.Validate`'s answer. It is informational and
   never blocks a report: a 60-card list still gets its buckets.
 - `source` is `moxfield`, `archidekt` or `text`. `source_url` is absent
@@ -1174,6 +1175,11 @@ the typed code, and the same `violations[]` shape a deck upload uses:
 | 422 | `unreadable_deck` | The deck was fetched but is not a list the importer can read |
 | 424 | `upstream_blocked` | The deck site's CDN is blocking this server |
 | 424 | `external_api_unavailable` | The deck site did not answer |
+
+The violation's `message` is the same sentence as `error`; the raw fetch
+error is never sent. A `text` that is only one deck link, with or without
+`https://` or words around it, is read as that link; two links are a 400,
+and so is a text with no card in it.
 
 The upstream failures are 424 (Failed Dependency): the caller's link was
 fine, and a dependency failed. Not 502: Cloudflare, in front of both
@@ -2349,7 +2355,7 @@ non-whitespace bytes of `source`:
 
 | Prefix | Detected format |
 |---|---|
-| `http://` / `https://` | `url` (S06.5+) |
+| `http://` / `https://`, or one deck link and no list (`archidekt.com/decks/123`, "my deck: https://…") | `url` (S06.5+) |
 | `{` | `moxfield` (JSON paste) |
 | anything else | `text` |
 
@@ -2427,7 +2433,7 @@ mechanics) share the same response shape. A response with fatals in
 
 ```json
 {
-  "error": "deck has validation errors",
+  "error": "This deck can't be played here yet. One thing to fix:",
   "violations": [
     { "code": "color_identity_violation", "card": "Lightning Bolt", "message": "..." }
   ],
@@ -2436,6 +2442,10 @@ mechanics) share the same response shape. A response with fatals in
   ]
 }
 ```
+
+Each violation is listed once, however many copies of the card earn it, and
+its `message` is written for the player: which card, what is wrong, what to
+change. It names the card itself, so a client need not put `card` in front.
 
 Violation codes (stable strings, keyable by the client):
 
@@ -2462,7 +2472,7 @@ Violation codes (stable strings, keyable by the client):
   `1 Cryptic Spires {choice: W, U}`, and the message says what that card
   wants. Fatal
 - `unknown_card` — decklist name that did not resolve against the
-  Scryfall index (carries `card`)
+  Scryfall index (carries `card`); the message suggests the nearest name
 - `invalid_partner_pair` — two commanders that no partner ability pairs,
   when at least one has one or is a Background: a "Partner with" card
   naming another card, a Choose a Background commander beside a card

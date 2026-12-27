@@ -19,10 +19,13 @@ package lobby
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"math"
 	"net/http"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -220,7 +223,10 @@ func (d *deckCheck) coverage(c Config, w http.ResponseWriter, r *http.Request) e
 	if err := decodeJSON(w, r, &body); err != nil {
 		return err
 	}
-	body.URL, body.Text = strings.TrimSpace(body.URL), strings.TrimSpace(body.Text)
+	var err error
+	if body.URL, body.Text, err = linkOrList(body.URL, body.Text); err != nil {
+		return err
+	}
 	switch {
 	case body.URL == "" && body.Text == "":
 		return httpError(http.StatusBadRequest, "send a deck link as url, or a pasted list as text")
@@ -231,10 +237,7 @@ func (d *deckCheck) coverage(c Config, w http.ResponseWriter, r *http.Request) e
 		return httpError(http.StatusServiceUnavailable, "the card index is not loaded on this server")
 	}
 
-	var (
-		report *deckcoverage.Report
-		err    error
-	)
+	var report *deckcoverage.Report
 	if body.URL != "" {
 		report, err = d.reportForURL(r.Context(), c, body.URL)
 	} else {
@@ -253,6 +256,33 @@ type parsedList struct {
 	entries []deck.Entry
 }
 
+// noCardsMessage refuses a paste with no card in it.
+const noCardsMessage = "No cards were found in that paste. Put one card on each line, like \"1 Sol Ring\"."
+
+// linkOrList trims a request's link and pasted list, and reads a paste that
+// is only a deck link as that link (deck.LinkIn, #9207).
+func linkOrList(rawURL, text string) (string, string, error) {
+	rawURL, text = strings.TrimSpace(rawURL), strings.TrimSpace(text)
+	if rawURL != "" || text == "" {
+		return rawURL, text, nil
+	}
+	link, ok, err := deck.LinkIn(text)
+	if err != nil {
+		return "", "", httpError(http.StatusBadRequest, manyLinksMessage)
+	}
+	if ok {
+		return link, "", nil
+	}
+	return "", text, nil
+}
+
+const manyLinksMessage = "That paste links to more than one deck. Paste one link at a time."
+
+// holdsCard reports whether a parsed list has any card in it.
+func holdsCard(entries []deck.Entry) bool {
+	return slices.ContainsFunc(entries, func(e deck.Entry) bool { return e.Count > 0 })
+}
+
 // parseList reads a pasted list and derives its deck key. The key is
 // the list's identity (ADR 0095, amendment 2026-09-25): the same deck
 // pasted from two exports is one key, so it is one cache entry and one
@@ -261,6 +291,9 @@ func parseList(c Config, text string) (parsedList, error) {
 	entries, err := deck.ParseText(text)
 	if err != nil {
 		return parsedList{}, httpError(http.StatusBadRequest, "could not read that list: "+err.Error())
+	}
+	if !holdsCard(entries) {
+		return parsedList{}, httpError(http.StatusBadRequest, noCardsMessage)
 	}
 	return keyList(c, entries)
 }
@@ -292,15 +325,28 @@ func (d *deckCheck) reportForText(c Config, text string) (*deckcoverage.Report, 
 	return d.reportForList(c, list)
 }
 
+// listCacheKey is a pasted list's place in the report cache: its deck key,
+// and every row as it was read. The deck key alone is what a deck request
+// files under, and leaves out the sideboard and which card is the companion,
+// both of which the report shows (#9209).
+func listCacheKey(list parsedList) string {
+	h := sha256.New()
+	for _, e := range list.entries {
+		_, _ = fmt.Fprintf(h, "%+v\n", e)
+	}
+	return list.key + "+" + hex.EncodeToString(h.Sum(nil))
+}
+
 func (d *deckCheck) reportForList(c Config, list parsedList) (*deckcoverage.Report, error) {
-	if e, ok := d.cache.get(list.key); ok {
+	cacheKey := listCacheKey(list)
+	if e, ok := d.cache.get(cacheKey); ok {
 		return e.report, nil
 	}
 	r, err := buildReport(c, deckcoverage.Deck{Source: "text", DeckKey: list.key, Entries: list.entries})
 	if err != nil {
 		return nil, err
 	}
-	d.cache.put(list.key, checkedDeck{report: r, entries: list.entries})
+	d.cache.put(cacheKey, checkedDeck{report: r, entries: list.entries})
 	return r, nil
 }
 
@@ -361,6 +407,9 @@ func buildReport(c Config, d deckcoverage.Deck) (*deckcoverage.Report, error) {
 	if errors.Is(err, deckcoverage.ErrNoIndex) {
 		return nil, httpError(http.StatusServiceUnavailable, "the card index is not loaded on this server")
 	}
+	if err == nil && len(r.Unknown) > 0 {
+		r.Suggestions = deck.NearestNames(c.Cards, r.Unknown)
+	}
 	return r, err
 }
 
@@ -404,7 +453,15 @@ const moxfieldBlockedMessage = "Moxfield blocks our server. On Moxfield, open th
 
 func (e *deckFetchError) Error() string { return e.msg }
 
+// The violation says the same sentence: the raw error names hosts and
+// internals a player can do nothing about (#9206).
 func newDeckFetchError(rawURL string, err error) error {
+	fe := deckFetchErrorFor(rawURL, err)
+	fe.violation.Message = fe.msg
+	return fe
+}
+
+func deckFetchErrorFor(rawURL string, err error) *deckFetchError {
 	v, ok := deck.FetchViolation(rawURL, err)
 	if !ok {
 		// A payload the parser refused (an empty Archidekt export, a
