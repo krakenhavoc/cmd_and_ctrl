@@ -595,6 +595,11 @@ var footprintConformanceCases = map[string]conformanceCase{
 	// #8089: Strixhaven Rivalry's and Ten Wizards Mountain's "put a +1/+1
 	// counter on up to one target creature".
 	"CounterOnChosenTarget": {step: effects.CounterOnChosenTarget{Kind: game.CounterPlusOne, N: 1}, target: true},
+	// #8617: Demonic Covenant's token, mill and self-sacrifice, with a
+	// tail that always sacrifices.
+	"CreateTokenThenMillMaySacrificeThis": {step: effects.CreateTokenThenMillMaySacrificeThis{
+		Template: effects.TokenCard("5/5 black Demon with flying"), Mill: 2, Then: conformanceMillThenSacrifice,
+	}},
 	// #8536: Persistent Constrictor's -1/-1 counter.
 	"CounterOnChosenTarget:minus": {step: effects.CounterOnChosenTarget{Kind: game.CounterMinusOne, N: 1}, target: true},
 	// #8673: "create a 0/0 Fractal. Put N +1/+1 counters on it", a fixed N
@@ -1305,6 +1310,19 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 // queues. The probe never lets it trigger.
 var conformanceReturnBody = game.DelayedBody("footprint-conformance/return-it", func(*game.Game, *game.StackItem, game.EffectParams) error {
 	return nil
+})
+
+// conformanceMillThenSacrifice is CreateTokenThenMillMaySacrificeThis's
+// tail: mill two, then sacrifice the source whatever they were.
+var conformanceMillThenSacrifice = effects.CardTail("test/8617-conformance-mill", func(ctx *effects.Context, _ game.TailOutcome) error {
+	return ctx.Game.MillToZoneKeyedMovedForEffect(ctx.Controller(), 2, game.ZoneGraveyard, ctx.ItemTail(conformanceSacrificeSource))
+})
+
+var conformanceSacrificeSource = effects.CardTail("test/8617-conformance-sacrifice", func(ctx *effects.Context, o game.TailOutcome) error {
+	if len(o.IDs) != 2 {
+		return nil
+	}
+	return effects.SacrificePermanent{Target: ctx.Item.SourceCardID}.Apply(ctx)
 })
 
 // footprintDeclarationOfSteps is the union of the check's reading of
