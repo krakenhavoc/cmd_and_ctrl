@@ -1294,6 +1294,20 @@ answers 400 (`emperor is not offered on this server yet`), and its client
 does not draw the box. Six seats weigh more under the capacity caps (ADR 0148,
 ADR 0250 §10), but no new limit applies.
 
+`star` is optional. `true` makes the table a Star table (#8524,
+[ADR 0252](decisions/0252-star-as-a-table-option.md)): five seats, each
+player's enemies the two players not beside them, and a player wins once both
+have left. It raises the table's `max_seats` to 5 and is applied through the
+engine's settings exactly as `PATCH /games/{id}/settings` with
+`{"star": true}` would. It needs a multiplayer format (400, `star needs a
+multiplayer format`), can't be turned off while more seats are taken than the
+format has (422), can't sit beside Emperor (409), and `start` refuses it
+without exactly five seats or beside Archenemy, Two-Headed Giant or Emperor
+(409). A refused create deletes the table. `GET /config` reports whether the
+server offers it (`features.star`, `game.StarOffered`, on). Five seats weigh
+`2 + 5 × seat weight` under the capacity caps (ADR 0148, ADR 0252 §7); no new
+limit applies.
+
 `casual` is optional. `true` turns on the **Casual: any card** option (seam
 S7-32, #8042), applied through the engine's settings exactly as `PATCH
 /games/{id}/settings` with `{"casual": true}` would, before any deck is
