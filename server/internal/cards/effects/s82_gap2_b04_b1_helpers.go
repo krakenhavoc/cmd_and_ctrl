@@ -26,8 +26,8 @@ func atLeastOneCreatureStatic(label string, you bool) game.StaticAbility {
 	return game.StaticAbility{
 		Layer: game.Layer6Ability,
 		Label: label,
-		AppliesTo: func(target *game.Card, _ *game.Game, source *game.Card) bool {
-			return target.IsCreature() && target.Controller != source.Controller
+		AppliesTo: func(target *game.Card, g *game.Game, source *game.Card) bool {
+			return target.IsCreature() && g.IsOpponent(source.Controller, target.Controller)
 		},
 		Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, source *game.Card) {
 			r := requirementFrom(source, uuid.Nil)

@@ -35,7 +35,7 @@ func init() {
 				n := 0
 				if source.ChosenColor != "" {
 					for _, p := range g.Battlefield.Cards {
-						if p.Controller != source.Controller && p.HasColor(source.ChosenColor) {
+						if g.IsOpponent(source.Controller, p.Controller) && p.HasColor(source.ChosenColor) {
 							n++
 						}
 					}

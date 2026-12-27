@@ -33,7 +33,7 @@ func init() {
 			effects.ModeWithPurpose(effects.ModeDoing("Target creature you control gets +1/+1 until end of turn. It fights target creature you don't control.",
 				effects.Clauses(
 					effects.TargetCreature("target creature you control", effects.YouControl()),
-					effects.TargetCreature("target creature you don't control", effects.OpponentControls()),
+					effects.TargetCreature("target creature you don't control", effects.YouDontControl()),
 				),
 				func(item *game.StackItem, ctx *effects.Context, occ int) error {
 					for _, t := range ctx.ModeTargets(occ) {

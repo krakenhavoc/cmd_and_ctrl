@@ -35,7 +35,7 @@ func init() {
 				"Malleable Impostor",
 				func(g *game.Game, controller uuid.UUID, self uuid.UUID) []uuid.UUID {
 					return effects.CopyCandidates(g, self, func(c game.Card) bool {
-						return c.IsCreature() && c.Controller != controller
+						return c.IsCreature() && g.IsOpponent(controller, c.Controller)
 					})
 				},
 				func(_ *game.ReplacementEvent, v *game.PrintedValues, _ *game.Game, _ *game.Card) {

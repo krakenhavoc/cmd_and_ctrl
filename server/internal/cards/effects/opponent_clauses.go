@@ -12,9 +12,9 @@ import (
 // not available and the clause list is static card data.
 //
 // The list is one clause per possible opponent, each bound to the
-// opponent in a fixed place in turn order after the chooser: the 1st,
-// 2nd or 3rd seat after theirs. A clause for a seat that does not
-// exist at this table (a two-player game has only a 1st) offers
+// opponent in a fixed place in turn order after the chooser: their 1st,
+// 2nd or 3rd opponent, a teammate not counted (CR 102.3). A clause for an
+// opponent this table does not have (a two-player game has only a 1st) offers
 // nothing, and every clause is "up to one", so the spell is always
 // castable and takes what it can. Binding the pick to its opponent is
 // the point: the CR 608.2b re-check asks "does THAT player still
@@ -22,26 +22,23 @@ import (
 // illegal target even when it went to another opponent, which the
 // EachDifferentController set rule could not say.
 
-// controlledByNthOpponent passes for a permanent controlled by the
-// n-th seat (1-based) after the chooser's, in turn order. Eliminated
-// seats keep their place, so the numbering never shifts mid-game.
+// ControlledByNthOpponent passes for a permanent controlled by the
+// chooser's n-th opponent (1-based) after them in turn order
+// (Game.OpponentSeatAfter). Eliminated seats keep their place, so the
+// numbering never shifts mid-game.
 func ControlledByNthOpponent(n int) CardPredicate {
 	return func(g *game.Game, chooser uuid.UUID, c game.Card) bool {
-		seats := len(g.Seats)
-		if n < 1 || n >= seats {
-			return false
-		}
-		at := -1
-		for i, p := range g.Seats {
-			if p != nil && p.ID == chooser {
-				at = i
-				break
-			}
-		}
-		if at < 0 {
-			return false
-		}
-		p := g.Seats[(at+n)%seats]
+		p := g.OpponentSeatAfter(chooser, n)
+		return p != nil && c.Controller == p.ID
+	}
+}
+
+// ControlledByNthPlayer passes for a permanent controlled by the n-th seat
+// (1-based) after the chooser's, in turn order, a teammate's included: the
+// clause of a card that says "for each PLAYER" (#8732).
+func ControlledByNthPlayer(n int) CardPredicate {
+	return func(g *game.Game, chooser uuid.UUID, c game.Card) bool {
+		p := g.PlayerSeatAfter(chooser, n)
 		return p != nil && c.Controller == p.ID
 	}
 }

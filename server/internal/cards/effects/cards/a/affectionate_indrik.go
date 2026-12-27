@@ -28,7 +28,7 @@ func init() {
 			effects.Optional(effects.Targeting(
 				effects.WhenThisEnters("Affectionate Indrik — it fights target creature you don't control",
 					effects.B30SourceFightsFirstLegalTarget),
-				effects.TargetCreature("target creature you don't control", effects.OpponentControls())),
+				effects.TargetCreature("target creature you don't control", effects.YouDontControl())),
 				"Affectionate Indrik — have it fight target creature you don't control?"),
 		},
 	})

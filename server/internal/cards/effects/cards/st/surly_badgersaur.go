@@ -45,7 +45,7 @@ func init() {
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return effects.B30YouDiscardedCardWhere(ev, source, g, func(c game.Card) bool { return !c.IsCreature() && !c.IsLand() })
 				},
-				Targets: effects.TargetCreature("up to one target creature you don't control", effects.OpponentControls()).WithCount(0, 1),
+				Targets: effects.TargetCreature("up to one target creature you don't control", effects.YouDontControl()).WithCount(0, 1),
 				Key:     "Surly Badgersaur — fights up to one target creature you don't control",
 				Effect:  effects.B30SourceFightsFirstLegalTarget,
 			},

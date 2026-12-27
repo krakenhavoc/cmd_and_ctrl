@@ -73,7 +73,7 @@ func tapOpponentsCreaturesWithTheSamePowerOrToughness(g *game.Game, item *game.S
 	power, toughness := src.CurrentPower(), src.CurrentToughness()
 	var victims []uuid.UUID
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.Controller == item.Controller || !c.IsCreature() {
+		if !g.IsOpponent(item.Controller, c.Controller) || !c.IsCreature() {
 			continue
 		}
 		if c.CurrentPower() == power || c.CurrentToughness() == toughness {

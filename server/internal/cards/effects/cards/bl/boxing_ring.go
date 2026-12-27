@@ -33,7 +33,7 @@ func init() {
 				effects.On(game.EventETB, effects.CreatureEnteredUnderYourControl,
 					"Boxing Ring — it fights up to one target creature you don't control with the same mana value",
 					effects.S82SncB11EnteredFights),
-				effects.WithTheSameManaValueAsIt(effects.UpToOneTargetCreature("up to one target creature you don't control with the same mana value", effects.OpponentControls())),
+				effects.WithTheSameManaValueAsIt(effects.UpToOneTargetCreature("up to one target creature you don't control with the same mana value", effects.YouDontControl())),
 			),
 		},
 		Activated: []effects.ActivatedAbility{{

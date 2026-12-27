@@ -55,7 +55,7 @@ func OldD037CreaturesOfTypeOnBattlefield(g *game.Game, source uuid.UUID, subtype
 // creature", judged continuously.
 func OldD037NoOpponentControlsACreature(g *game.Game, source *game.Card) bool {
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.IsCreature() && c.Controller != source.Controller {
+		if c.IsCreature() && g.IsOpponent(source.Controller, c.Controller) {
 			return false
 		}
 	}

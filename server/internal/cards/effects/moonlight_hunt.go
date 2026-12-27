@@ -25,7 +25,7 @@ func init() {
 		Name:         "Moonlight Hunt",
 		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: CompletenessFull,
-		Targets:      TargetCreature("target creature you don't control", OpponentControls()),
+		Targets:      TargetCreature("target creature you don't control", YouDontControl()),
 		OnResolve: func(item *game.StackItem, ctx *Context) error {
 			legal := ctx.LegalTargets()
 			if len(legal) == 0 || legal[0].Kind != game.TargetCard {

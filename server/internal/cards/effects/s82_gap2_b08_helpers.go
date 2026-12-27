@@ -21,27 +21,13 @@ func ProcessCardExiledWithThis(label string, match func(game.Card) bool) game.Ab
 	return c
 }
 
-// OwnedByNthOpponent passes for a card owned by the n-th seat (1-based)
-// after the chooser's, in turn order: the graveyard twin of
+// OwnedByNthOpponent passes for a card owned by the chooser's n-th
+// opponent (1-based) after them in turn order: the graveyard twin of
 // ControlledByNthOpponent, since a card in a graveyard is in its OWNER's
 // graveyard (CR 400.3). Eliminated seats keep their place.
 func OwnedByNthOpponent(n int) CardPredicate {
 	return func(g *game.Game, chooser uuid.UUID, c game.Card) bool {
-		seats := len(g.Seats)
-		if n < 1 || n >= seats {
-			return false
-		}
-		at := -1
-		for i, p := range g.Seats {
-			if p != nil && p.ID == chooser {
-				at = i
-				break
-			}
-		}
-		if at < 0 {
-			return false
-		}
-		p := g.Seats[(at+n)%seats]
+		p := g.OpponentSeatAfter(chooser, n)
 		return p != nil && c.Owner == p.ID
 	}
 }

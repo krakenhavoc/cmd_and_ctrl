@@ -577,8 +577,8 @@ func B27OtherCreaturesYouControlEnterWithACounter(label string) game.Replacement
 // --- statics -----------------------------------------------------
 
 // b27CreaturesOpponentsControl is "creatures your opponents control".
-func B27CreaturesOpponentsControl(target *game.Card, _ *game.Game, source *game.Card) bool {
-	return target.IsCreature() && target.Controller != source.Controller
+func B27CreaturesOpponentsControl(target *game.Card, g *game.Game, source *game.Card) bool {
+	return target.IsCreature() && g.IsOpponent(source.Controller, target.Controller)
 }
 
 // b27OtherArtifactCreaturesYouControl is Chief of the Foundry's

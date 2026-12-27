@@ -65,7 +65,7 @@ func S82OldB064OpponentsSnowLandsEnterTapped(label string) game.ReplacementEffec
 				return false
 			}
 			entering, ok := g.LookupCardForEffect(ev.CardID)
-			if !ok || entering.Controller == src.Controller {
+			if !ok || !g.IsOpponent(src.Controller, entering.Controller) {
 				return false
 			}
 			return entering.IsLand() && entering.HasSupertype("snow")
@@ -96,7 +96,7 @@ func S82OldB064PreventOneFromOpponents() game.ReplacementEffect {
 				return false
 			}
 			ch, ok := DamageSourceCharacteristics(ev, g)
-			if !ok || ch.Controller == src.Controller || ch.Controller == uuid.Nil {
+			if !ok || !g.IsOpponent(src.Controller, ch.Controller) || ch.Controller == uuid.Nil {
 				return false
 			}
 			if ev.DamageTarget == src.Controller {

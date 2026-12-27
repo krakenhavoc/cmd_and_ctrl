@@ -37,7 +37,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1, OpponentsOnly: true}},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
-			return effects.DamageEachMatching(ctx, effects.And(effects.Creature(), effects.OpponentControls()), 1)
+			return effects.DamageEachMatching(ctx, effects.And(effects.Creature(), effects.YouDontControl()), 1)
 		},
 	})
 }

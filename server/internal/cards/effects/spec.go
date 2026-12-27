@@ -3395,7 +3395,7 @@ type ManaAbility struct {
 	// activation, so the two can never compute a different answer for
 	// the same board. Build one with DerivedFromOpponentLands /
 	// DerivedFromOwnLands in mana_derivation.go rather than by hand.
-	DerivedMatch func(candidate game.Card, controller uuid.UUID) bool
+	DerivedMatch func(g *game.Game, candidate game.Card, controller uuid.UUID) bool
 
 	// DerivedColorsOnly drops {C} from a DerivedMatch union: "any
 	// COLOR that a land an opponent controls could produce" (Exotic

@@ -43,7 +43,7 @@ func OldB651SelfPumpWhileNoOpponentControlsCreatureOf(power, toughness int, colo
 				return false
 			}
 			for _, c := range g.BattlefieldCardsForEffect() {
-				if c.Controller == source.Controller || !c.IsCreature() {
+				if !g.IsOpponent(source.Controller, c.Controller) || !c.IsCreature() {
 					continue
 				}
 				for _, col := range c.EffectiveColors() {

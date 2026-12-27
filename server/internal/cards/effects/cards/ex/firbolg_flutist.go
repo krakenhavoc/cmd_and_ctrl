@@ -58,7 +58,7 @@ func init() {
 					}
 					return effects.GrantAbilitiesFor{Target: id, Keys: []string{myriadGrant}, Label: "Firbolg Flutist — myriad until end of turn"}.Apply(ctx)
 				}),
-				effects.TargetCreature("target creature you don't control", effects.OpponentControls())), effects.ForTargets(effects.ThreatensTarget(0))),
+				effects.TargetCreature("target creature you don't control", effects.YouDontControl())), effects.ForTargets(effects.ThreatensTarget(0))),
 		},
 	})
 }

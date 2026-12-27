@@ -70,5 +70,5 @@ func opponentsSpellCounteredByYou(ev game.Event, source *game.Card, _ game.Chara
 		return false
 	}
 	ctrl, ok := g.LastKnownSpellControllerForEffect(ev.Target)
-	return ok && ctrl != source.Controller
+	return ok && g.IsOpponent(source.Controller, ctrl)
 }

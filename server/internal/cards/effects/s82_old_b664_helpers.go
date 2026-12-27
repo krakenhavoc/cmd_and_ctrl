@@ -59,7 +59,7 @@ func OldB664CreaturesOfColorOnTheBattlefield(g *game.Game, color string) int {
 // the source's controller has one of `colors`.
 func OldB664NoOpponentControlsACreatureOfColor(g *game.Game, source *game.Card, colors ...string) bool {
 	for _, c := range g.Battlefield.Cards {
-		if c.Controller == source.Controller || !c.IsCreature() {
+		if !g.IsOpponent(source.Controller, c.Controller) || !c.IsCreature() {
 			continue
 		}
 		for _, have := range c.EffectiveColors() {

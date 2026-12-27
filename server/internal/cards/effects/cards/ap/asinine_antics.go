@@ -34,7 +34,7 @@ func init() {
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			var hosts []game.Card
 			for _, c := range ctx.Game.BattlefieldCardsForEffect() {
-				if c.IsCreature() && c.Controller != item.Controller {
+				if c.IsCreature() && ctx.Game.IsOpponent(item.Controller, c.Controller) {
 					hosts = append(hosts, c)
 				}
 			}

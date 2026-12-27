@@ -31,7 +31,7 @@ func init() {
 				effects.On(game.EventETB, effects.CreatureEnteredUnderYourControl,
 					"Thorn Mammoth — it fights up to one target creature you don't control",
 					effects.B30SourceFightsFirstLegalTarget),
-				effects.TargetCreature("up to one target creature you don't control", effects.OpponentControls()).WithCount(0, 1)),
+				effects.TargetCreature("up to one target creature you don't control", effects.YouDontControl()).WithCount(0, 1)),
 		},
 	})
 }

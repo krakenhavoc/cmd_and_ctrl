@@ -20,11 +20,11 @@ import (
 //
 // S23: the overloaded sweep is BounceAllMatching over the exact
 // predicate the targeted mode is built from, And(Nonland(),
-// OpponentControls()). "You don't control" is what makes the card
+// YouDontControl()). "You don't control" is what makes the card
 // one-sided and it is enforced identically in both modes — your own
 // board is never touched.
 func init() {
-	nonlandYouDontControl := effects.And(effects.Nonland(), effects.OpponentControls())
+	nonlandYouDontControl := effects.And(effects.Nonland(), effects.YouDontControl())
 	effects.Register(effects.Spec{
 		OracleID:     "d75b9c82-1b49-4c3e-a1b5-aeef57d6644b",
 		Name:         "Cyclonic Rift",

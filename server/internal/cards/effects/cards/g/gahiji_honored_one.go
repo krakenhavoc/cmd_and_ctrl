@@ -47,7 +47,7 @@ func gahijiAttackAimedAtAnOpponent(ev game.Event, source *game.Card, _ game.Char
 		return false
 	}
 	pw, ok := g.LookupCardForEffect(ev.Target)
-	return ok && pw.Controller != source.Controller
+	return ok && g.IsOpponent(source.Controller, pw.Controller)
 }
 
 func gahijiBoostTheAttacker(g *game.Game, item *game.StackItem) error {

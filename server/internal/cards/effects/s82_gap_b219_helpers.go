@@ -13,8 +13,8 @@ import (
 // opponents control" (Bothersome Quasit): a creature on the battlefield that a
 // player other than the rule source's controller controls and that is goaded as
 // the block is declared, by a resolved goad or a continuous one (CR 701.15).
-func GapB219GoadedCreatureOfAnOpponent(_ *game.Game, c, source *game.Card) bool {
-	return source != nil && c.IsCreature() && c.Controller != source.Controller && c.Goaded()
+func GapB219GoadedCreatureOfAnOpponent(g *game.Game, c, source *game.Card) bool {
+	return source != nil && c.IsCreature() && g.IsOpponent(source.Controller, c.Controller) && c.Goaded()
 }
 
 // GapB219LandsDefendingPlayerControls counts the lands controlled by the

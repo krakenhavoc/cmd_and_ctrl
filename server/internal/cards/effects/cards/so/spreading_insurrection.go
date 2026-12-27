@@ -22,7 +22,7 @@ func init() {
 		Name:         "Spreading Insurrection",
 		Completeness: effects.CompletenessFull,
 		Purpose:      effects.ForTargets(effects.ThreatensTarget(0)),
-		Targets:      effects.TargetCreature("target creature you don't control", effects.OpponentControls()),
+		Targets:      effects.TargetCreature("target creature you don't control", effects.YouDontControl()),
 		Triggered:    []game.TriggeredAbility{effects.Storm()},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {

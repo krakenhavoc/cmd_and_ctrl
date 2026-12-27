@@ -38,7 +38,7 @@ func init() {
 						effects.Instruction(kraulHarpoonerPump),
 						effects.Instruction(kraulHarpoonerAskFight),
 					)),
-				effects.TargetCreature("up to one target creature you don't control with flying", effects.OpponentControls(), effects.HasKeyword("flying")).WithCount(0, 1)),
+				effects.TargetCreature("up to one target creature you don't control with flying", effects.YouDontControl(), effects.HasKeyword("flying")).WithCount(0, 1)),
 		},
 	})
 }

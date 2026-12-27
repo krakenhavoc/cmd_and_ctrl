@@ -32,7 +32,7 @@ func init() {
 		Targets: effects.Clauses(
 			effects.TargetCreature("any number of target enchanted creatures you control", effects.YouControl(), effects.Enchanted()).WithCount(0, 0),
 			effects.Distinct(effects.TargetCreature("up to one other target creature you control", effects.YouControl()).WithCount(0, 1)),
-			effects.TargetCreature("target creature you don't control", effects.OpponentControls()),
+			effects.TargetCreature("target creature you don't control", effects.YouDontControl()),
 		),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			victim, ok := ctx.ClauseTarget(2)

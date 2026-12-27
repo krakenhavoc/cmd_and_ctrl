@@ -33,7 +33,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WhenThisDies("Impressive Rat — put a hole counter on target land you don't control; whenever that land becomes tapped, you investigate",
 				impressiveRatDies),
-				effects.TargetPermanent("target land you don't control", effects.Land(), effects.OpponentControls())),
+				effects.TargetPermanent("target land you don't control", effects.Land(), effects.YouDontControl())),
 		},
 	})
 }

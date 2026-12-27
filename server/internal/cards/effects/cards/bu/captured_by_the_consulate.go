@@ -30,7 +30,7 @@ func init() {
 		OracleID:     "da164485-c985-42fa-819e-42f0d33237c5",
 		Name:         "Captured by the Consulate",
 		Completeness: effects.CompletenessFull,
-		Targets:      effects.EnchantCreature(effects.OpponentControls()),
+		Targets:      effects.EnchantCreature(effects.YouDontControl()),
 		Purpose:      game.Purpose{Aura: game.AuraHarm},
 		Static: []game.StaticAbility{
 			effects.RestrictAttached(game.CantAttack),

@@ -32,7 +32,7 @@ func init() {
 					me := ctx.Controller()
 					x := 0
 					for _, c := range ctx.Game.BattlefieldCardsForEffect() {
-						if c.Owner == me && c.Controller != me {
+						if c.Owner == me && ctx.Game.IsOpponent(me, c.Controller) {
 							x++
 						}
 					}
