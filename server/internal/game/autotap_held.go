@@ -600,7 +600,15 @@ type heldScore struct {
 	// are payable, each face counted (tap53, #8345): Fire // Ice
 	// payable as Fire and as Ice counts 2. Zero when none has more.
 	faces int
-	left  int // mana the untapped sources can still make (#6933)
+	// counters is how many counters the plan's rows remove from their
+	// sources (#8484: a Vivid land's charge counter). keep counts
+	// such a row and a mana creature's tap alike, so without this key
+	// left decided between them: a creature that makes two mana (Birds of
+	// Paradise under Llanowar) stayed untapped and the counter, which no
+	// later turn gets back, paid. It ranks below every held-card key, so
+	// a counter is still spent where a held card needs the creature.
+	counters int
+	left     int // mana the untapped sources can still make (#6933)
 	// restricted is the mana the untapped sources could add only to some
 	// spells (Ancient Ziggurat's, tap17 #7325): it breaks a tie in left.
 	restricted int
@@ -646,6 +654,9 @@ func (a heldScore) better(b heldScore) bool {
 	}
 	if a.faces != b.faces {
 		return a.faces > b.faces
+	}
+	if a.counters != b.counters {
+		return a.counters < b.counters
 	}
 	if a.left != b.left {
 		return a.left > b.left
@@ -728,6 +739,9 @@ func (j *heldJudge) judge(plan tapPlan, sources []tapSource) (heldScore, heldThr
 		t.rider += int(s.RiderRank)
 		if s.keepLike() {
 			sc.keep++
+		}
+		if s.SpendsCounter {
+			sc.counters++
 		}
 	}
 	// #7326: a permanent the plan only taps keeps its tapless rows, unless

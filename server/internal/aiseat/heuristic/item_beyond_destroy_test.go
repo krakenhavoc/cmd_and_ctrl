@@ -71,8 +71,7 @@ func TestIndestructibleShieldDoesNotAnswerAnExileTrigger(t *testing.T) {
 
 // bounceWindow is an opponent's Into the Roil at Aurelia: a spell whose
 // card declares RemovesByBounce. Seed 11600212's Cryptic Command declares
-// its bounce on a mode, and the stack's card view carries no modes, so
-// that one is still read as a destroy.
+// its bounce on a mode: aiseat's modal_bounce_shield_test.go (#8210).
 func bounceWindow(t *testing.T) protocol.GameView {
 	t.Helper()
 	c := spell(cardID(9), 1, "Into the Roil", "{1}{U}")
