@@ -160,3 +160,18 @@ func TestAnEquipmentWithNoHostTriggerIsPricedAsBefore(t *testing.T) {
 		}
 	}
 }
+
+// #8338: Delver's Torch's row ventures, so its first equip onto a creature
+// that can attack this turn gains the venture over the flat trigger price,
+// and more than on one that can't.
+func TestDelversTorchsEquipReadsItsVenture(t *testing.T) {
+	torch := hostTriggerEquipment{"Delver's Torch", "a1c8b833-8c74-4f95-8a47-1dd41ef99361", "Artifact — Equipment"}
+	mine := []game.Card{hostCreature("Fresh", 3, 3, true), hostCreature("Ready", 3, 3, false)}
+	off := heuristic.DefaultConfig()
+	off.PriceVentureConditions = false
+	with, without := equipPrices(t, heuristic.DefaultConfig(), torch, mine), equipPrices(t, off, torch, mine)
+	ready, fresh := with["Ready"]-without["Ready"], with["Fresh"]-without["Fresh"]
+	if ready <= fresh+0.01 {
+		t.Errorf("the venture adds %.2f on the creature that can attack and %.2f on the one that can't; want more on the first", ready, fresh)
+	}
+}
