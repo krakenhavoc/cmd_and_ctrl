@@ -808,6 +808,13 @@ type BlockConfig struct {
 	// `heuristic-without:PumpKillsAfterBlocks`) a pump after blocks is
 	// priced only as the save it is.
 	PumpKillsAfterBlocks bool
+	// BlockChargesCommanderRecast charges the bot's own commander, lost
+	// in a block that does not kill the attacker, Weights.CommanderTax
+	// for each cast already made, the {2}s its recast pays again
+	// (block_commander_recast.go, #8815). Off (the baseline and
+	// `heuristic-without:BlockChargesCommanderRecast`) Stella Lee, cast
+	// three times, chumped a 4/4 to keep Ugin on 1 loyalty.
+	BlockChargesCommanderRecast bool
 }
 
 // blockDefaults sets the shipped values.
@@ -1030,6 +1037,8 @@ func blockDefaults(c *BlockConfig) {
 	c.BlockPumpKills = true
 	// #8583: and the cast after blocks that makes the kill.
 	c.PumpKillsAfterBlocks = true
+	// #8815: a commander lost blocking costs its recast.
+	c.BlockChargesCommanderRecast = true
 }
 
 // blockBaseline turns off what BaselineConfig leaves out.
@@ -1153,4 +1162,5 @@ func blockBaseline(c *BlockConfig) {
 	c.GrantsReadDoubleStrike = false
 	c.BlockPumpKills = false
 	c.PumpKillsAfterBlocks = false
+	c.BlockChargesCommanderRecast = false
 }
