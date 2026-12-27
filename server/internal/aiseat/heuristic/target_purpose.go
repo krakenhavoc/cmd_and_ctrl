@@ -430,6 +430,11 @@ func (p *Policy) pricedTargetsGross(st *state, targets []targetRef, entryOf func
 				if hv, held := p.heldInstantPump(st, t, e, self, v); held {
 					v = hv
 				}
+				// #8715: a pump card on an unblocked attacker, by the
+				// damage it adds (pump_card_damage.go).
+				if dv, ok := p.pumpCardDamage(st, t, e, self); ok {
+					v = dv
+				}
 				cards += v
 				priced = true
 				continue

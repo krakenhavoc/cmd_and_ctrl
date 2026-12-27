@@ -444,6 +444,12 @@ type TimingConfig struct {
 	// #8201). On in DefaultConfig; off in BaselineConfig and
 	// `heuristic-without:HoldTramplePumps`.
 	HoldTramplePumps bool
+	// PricePumpDamageByLife prices an instant pump on the bot's own
+	// attacker that nothing blocks by the damage it adds at the
+	// defender's life, in place of CombatGrant (pump_card_damage.go,
+	// #8715). Off (the zero value) in DefaultConfig and BaselineConfig;
+	// `heuristic-with:PricePumpDamageByLife` in the arena.
+	PricePumpDamageByLife bool
 	// SinkWaitsOnOwnStack extends SinkWaitsForStack to a targeted mana
 	// sink while every item on the stack is the bot's own: nothing there
 	// for it to answer, and priority comes back with the same sink once
