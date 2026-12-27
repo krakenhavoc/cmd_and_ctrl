@@ -799,10 +799,7 @@ var footprintConformanceCases = map[string]conformanceCase{
 		Count: func(ctx *effects.Context) int { return len(ctx.Game.Battlefield.Cards) },
 	}},
 	// S82 BRO batch 17: Bladecoil Serpent's draw per pair spent.
-	"DrawForEach": {step: effects.DrawForEach{
-		Name:  "creature",
-		Count: func(ctx *effects.Context) int { return len(ctx.Game.Battlefield.Cards) },
-	}},
+	"DrawForEach": {step: effects.DrawForEach{Name: "its power", SourcePower: true, Count: effects.SourcePowerNow}, stamped: true},
 	// #9070: counts of the board and of opponents, read as the item resolves.
 	"CreateTokensForEach:graveyard": {step: effects.CreateTokensForEach{
 		Template: effects.TokenCard("1/1 black and green Insect"), Name: "creature card in your graveyard", Read: game.FootprintCondGraveyard,
@@ -815,6 +812,7 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"CreateTokensForEach:opponents": {step: effects.CreateTokensForEach{
 		Template: effects.TokenCard("1/1 black Rat"), Name: "opponent you have", Read: game.FootprintCondOpponents, Count: effects.OpponentCount,
 	}},
+	"DrawForEach:item": {step: effects.DrawForEach{Name: "pair of {U} spent", ItemAmount: true, Count: effects.ItemPairsSpent}, amount: 2},
 	"DrawForEach:yours": {step: effects.DrawForEach{Name: "creature you control", Yours: true,
 		Count: func(ctx *effects.Context) int { return effects.B14CreaturesControlled(ctx.Game, ctx.Controller()) },
 	}},
