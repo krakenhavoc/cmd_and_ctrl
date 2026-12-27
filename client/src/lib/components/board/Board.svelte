@@ -5777,6 +5777,7 @@
     targets={divideTargets}
     total={dividePrompt?.divide ?? 0}
     upTo={dividePrompt?.divideUpTo === true}
+    rank={dividePrompt?.choiceID ? "choice" : "flow"}
     onConfirm={confirmDivision}
     onCancel={() => (dividePrompt = null)}
   />
@@ -5785,6 +5786,7 @@
   <DivideKeywordsModal
     sourceName={keywordDividePrompt ? keywordDividePrompt.state.card.name : null}
     abilities={keywordDividePrompt?.abilities ?? []}
+    rank={keywordDividePrompt?.state.choiceID ? "choice" : "flow"}
     targets={keywordDivideTargets}
     onConfirm={confirmKeywordDivision}
     onCancel={() => (keywordDividePrompt = null)}
