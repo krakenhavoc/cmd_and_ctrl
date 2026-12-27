@@ -513,6 +513,15 @@ type PermanentConfig struct {
 	// edict beside Syr Konrad over a spent Accursed Marauder
 	// (last_outlet.go, #9261, judged114).
 	EdictKeepsLastOutlet bool
+	// KeepDeathPayoff charges a sacrifice of a permanent with death_payoff
+	// rows, while another free sacrifice outlet of the bot's stays and the
+	// payoff is not dying anyway, Config.DeathPayoff for each of its rows,
+	// times each death's triggers, per creature that stays (up to
+	// outletFodderCap). Off (the baseline and
+	// `heuristic-without:KeepDeathPayoff`) Carrion Feeder ate Blood Artist
+	// for its counter beside three Spirit tokens (keep_payoff.go,
+	// #9118).
+	KeepDeathPayoff bool
 	// OwnFlickerRepeatsEnters prices a declared flicker of the bot's own
 	// nontoken permanent with an enters trigger by what that trigger
 	// does again (entersValue of its declared purpose), so Ghostly
@@ -664,6 +673,8 @@ func permanentDefaults(c *PermanentConfig) {
 	c.KeepLastOutlet = true
 	// #9261: and under an edict.
 	c.EdictKeepsLastOutlet = true
+	// #9118: a death payoff is not an outlet's fodder.
+	c.KeepDeathPayoff = true
 	// #8028: a flicker that hands its pick's enters trigger back is no
 	// removal.
 	c.FlickerSparesEntersPicks = true
@@ -751,6 +762,7 @@ func permanentBaseline(c *PermanentConfig) {
 	c.OutletSacrificesLast = false
 	c.KeepLastOutlet = false
 	c.EdictKeepsLastOutlet = false
+	c.KeepDeathPayoff = false
 	c.FlickerSparesEntersPicks = false
 	c.PriceDelayedFlickers = false
 	c.OwnFlickerRepeatsEnters = false
