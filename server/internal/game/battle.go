@@ -289,16 +289,81 @@ func (g *Game) ResolveChooseProtector(choiceID, chooserID, protectorID uuid.UUID
 	return nil
 }
 
-// emitBattleDefeatedLocked announces a battle's defeat so a
-// DefeatedTrigger can harvest it (CR 310.12b).
+// announceDefeatedBattlesLocked emits EventBattleDefeated for every battle
+// that has lost its last defense counter and has not been announced for it
+// (CR 310.12b). The state-based-action pass calls it before it collects
+// what CR 704.5v/w puts into a graveyard, so a Siege's defeated trigger is
+// waiting when battleAtZeroStaysLocked looks for it.
 //
-// Emitted from the state-based-action pass IMMEDIATELY BEFORE the
-// CR 704.5v/w move that puts the battle in the graveyard, which is what
-// makes the trigger's source findable on the battlefield when the
-// harvester walks it. Doing it after the move would send the harvest
-// down the LTB path, where the only characteristics available are the
-// last-known-information snapshot — correct for a dies trigger and
-// unnecessarily lossy for this one.
+// Caller must hold g.mu.
+func (g *Game) announceDefeatedBattlesLocked() {
+	var defeated []uuid.UUID
+	for i := range g.Battlefield.Cards {
+		c := &g.Battlefield.Cards[i]
+		if c.IsBattle() && c.Counters[CounterDefense] <= 0 && !g.zoneChangePausedLocked(c.InstanceID) &&
+			g.lastDefenseCounterJustRemovedLocked(c.InstanceID) {
+			defeated = append(defeated, c.InstanceID)
+		}
+	}
+	for _, id := range defeated {
+		g.emitBattleDefeatedLocked(id)
+	}
+}
+
+// lastDefenseCounterJustRemovedLocked reads the log for "the last defense
+// counter is removed" (CR 310.12b): the battle at zero defense had one
+// taken off, and that removal has not been announced yet. A Siege whose
+// defeated trigger was countered is not defeated again, and a battle that
+// never had a defense counter (it entered with none) is not defeated at
+// all.
+//
+// Caller must hold g.mu.
+func (g *Game) lastDefenseCounterJustRemovedLocked(battleID uuid.UUID) bool {
+	for i := len(g.Events) - 1; i >= 0; i-- {
+		ev := &g.Events[i]
+		switch {
+		case ev.Kind == EventETB && ev.CardID == battleID, ev.Kind == EventBattleDefeated && ev.CardID == battleID:
+			return false
+		case ev.Kind == EventCounterPlaced && ev.Target == battleID && ev.Label == CounterDefense && ev.Amount <= 0:
+			// Amount is the count after.
+			return true
+		}
+	}
+	return false
+}
+
+// battleAtZeroStaysLocked is CR 704.5v's exception: a Siege at zero defense
+// that is "the source of an ability that has triggered but not yet left the
+// stack" stays on the battlefield. A battle of any other type has no such
+// exception (704.5w). A trigger still waiting to go on the stack, or on a
+// player's answer, has not left it either.
+//
+// Caller must hold g.mu.
+func (g *Game) battleAtZeroStaysLocked(c *Card) bool {
+	if !hasSubtype(c, "Siege") {
+		return false
+	}
+	for _, item := range g.StackMeta {
+		if item != nil && item.Kind == StackItemTriggered && item.SourceCardID == c.InstanceID {
+			return true
+		}
+	}
+	for _, item := range g.PendingTriggers {
+		if item != nil && item.SourceCardID == c.InstanceID {
+			return true
+		}
+	}
+	for _, ch := range g.PendingChoices {
+		if ch != nil && ch.Source == c.InstanceID && ch.Kind != PendingChoiceChooseProtector {
+			return true
+		}
+	}
+	return false
+}
+
+// emitBattleDefeatedLocked announces a battle's defeat so a
+// DefeatedTrigger can harvest it (CR 310.12b), with the battle still on
+// the battlefield.
 //
 // Caller must hold g.mu.
 func (g *Game) emitBattleDefeatedLocked(battleID uuid.UUID) {

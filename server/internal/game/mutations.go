@@ -6379,6 +6379,13 @@ func (g *Game) stateBasedActionsLocked() (fired, left bool) {
 		fired = true
 	}
 
+	// S27 / CR 310.12b: a battle that lost its last defense counter is
+	// DEFEATED. Announced before the doomed set is collected, so a
+	// Siege's defeated trigger is waiting by the time CR 704.5v is read,
+	// and that Siege stays on the battlefield until the trigger has left
+	// the stack (battle.go).
+	g.announceDefeatedBattlesLocked()
+
 	// Permanent + counter destruction SBAs. Collect doomed instance
 	// IDs in a pre-pass to avoid mutating the slice while iterating.
 	//
@@ -6485,8 +6492,9 @@ func (g *Game) stateBasedActionsLocked() (fired, left bool) {
 				doom, destruction = true, false
 			}
 		}
-		// 704.5v/w — battle with 0 defense counters.
-		if c.IsBattle() && (c.Counters == nil || c.Counters[CounterDefense] <= 0) {
+		// 704.5v/w — battle with 0 defense counters, except a Siege with
+		// a triggered ability of its own still to leave the stack.
+		if c.IsBattle() && c.Counters[CounterDefense] <= 0 && !g.battleAtZeroStaysLocked(&c) {
 			doom, destruction = true, false
 		}
 		if doom {
@@ -6522,18 +6530,6 @@ func (g *Game) stateBasedActionsLocked() (fired, left bool) {
 	for _, id := range unprotected {
 		if !slices.ContainsFunc(doomed, func(d doomedPermanent) bool { return d.id == id }) {
 			doomed = append(doomed, doomedPermanent{id: id})
-		}
-	}
-	// S27 / CR 310.12b: a battle at zero defense is DEFEATED, and the
-	// defeated trigger has to see it on the battlefield. Announced
-	// here — after the doomed set is collected and before any of it
-	// moves — so the harvester finds a live source, and so a Siege's
-	// "exile it, then cast it transformed" reads a card that still
-	// exists. The battle is in `doomed` already via the 704.5v/w arm
-	// above; this only adds the announcement.
-	for _, c := range g.Battlefield.Cards {
-		if c.IsBattle() && c.Counters[CounterDefense] <= 0 {
-			g.emitBattleDefeatedLocked(c.InstanceID)
 		}
 	}
 	// S23: one SBA pass is ONE event (CR 704.3 — all applicable

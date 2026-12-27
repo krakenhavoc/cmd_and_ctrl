@@ -241,3 +241,21 @@ func TestAttackedBattleWaitsForItsNewProtector(t *testing.T) {
 		t.Error("no new protector was asked for once the attack was over")
 	}
 }
+
+// CR 310.12b is about the last defense counter being removed: a Siege that
+// never had one goes to the graveyard (CR 704.5v) without being defeated.
+func TestSiegeWithNoDefenseCountersIsNotDefeated(t *testing.T) {
+	g := newFourPlayerActiveGame(t)
+	owner := g.Seats[0].ID
+	b := enterBattleForTest(t, g, owner, "Test Siege", 0)
+	cut := len(g.Events)
+	g.WithWriteLock(func() { g.runStateChecksLocked() })
+	for _, ev := range g.Events[cut:] {
+		if ev.Kind == EventBattleDefeated {
+			t.Error("a Siege that never had a defense counter was defeated")
+		}
+	}
+	if !g.Seats[0].Graveyard.Contains(b) {
+		t.Error("a Siege at zero defense should be in its owner's graveyard")
+	}
+}
