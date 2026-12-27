@@ -105,6 +105,31 @@ func EnchantedCreatureOf(ctx *Context) uuid.UUID {
 	return LastAttachedHostID(ctx.Game, ctx.Item)
 }
 
+// NamingTheEnchantedCreature is the Build of an Aura's "whenever enchanted
+// creature attacks and isn't blocked, … it": the event is a whole block
+// declaration and names no creature, so the item records the one the Aura
+// enchants as the ability triggers. "It" stays that creature when the Aura is
+// moved or leaves before the ability resolves.
+func NamingTheEnchantedCreature(label string) func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {
+	return func(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {
+		item := game.NewTriggeredItem(source, label)
+		item.Params.Object, _ = g.PermanentRefForEffect(source.AttachedTo.ID)
+		return item
+	}
+}
+
+// NamedEnchantedCreature is the "it" NamingTheEnchantedCreature recorded, while
+// it is on the battlefield as the same object (CR 400.7). An item saved before
+// the record existed means the creature the Aura enchants now.
+func NamedEnchantedCreature(ctx *Context) (game.ObjectRef, bool) {
+	ref := ctx.Item.Params.Object
+	if ref.ID == uuid.Nil {
+		ref, _ = ctx.Game.PermanentRefForEffect(EnchantedCreatureOf(ctx))
+	}
+	info, ok := ctx.Game.PermanentForEffect(ref)
+	return ref, ok && !info.Left
+}
+
 // enchantedAssignsNoCombatDamage is "<the enchanted creature> assigns no
 // combat damage this turn" for an Aura's ability.
 func EnchantedAssignsNoCombatDamage(ctx *Context, host uuid.UUID, label string) {
