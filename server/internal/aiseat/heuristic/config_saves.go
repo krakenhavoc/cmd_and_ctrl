@@ -138,6 +138,14 @@ type SaveConfig struct {
 	// (attacker_save.go, #7087). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-nolifesave`.
 	DrawSavesFromLethal bool
+	// LifeRowsSaveFromLethal credits an activated ability that declares a
+	// life gain (a Food) with shieldLethalSave when it, with the others the
+	// bot can pay for, keeps the bot alive through the combat damage still
+	// coming at it or the stack's loss, one activation at a time
+	// (life_save_rows.go, #9177). On in DefaultConfig; off in
+	// BaselineConfig and as the arena's
+	// `heuristic-without:LifeRowsSaveFromLethal`.
+	LifeRowsSaveFromLethal bool
 	// PriceSaveOthers prices a declared `survive` or `protect` row that
 	// covers other permanents of the bot's (#2939 gap 3, answers.go):
 	// Selfless Spirit's "creatures you control gain indestructible" in
@@ -413,6 +421,8 @@ func saveDefaults(c *SaveConfig) {
 	c.FogBeforeRemoval = true
 	// #7087: a held draw's life gain is cast against lethal combat.
 	c.DrawSavesFromLethal = true
+	// #9177: and so does a Food.
+	c.LifeRowsSaveFromLethal = true
 	c.PriceSaveOthers = true
 	// #7448: a prevention shield helps what it picks.
 	c.PreventShieldsHelpPick = true
@@ -466,6 +476,7 @@ func saveBaseline(c *SaveConfig) {
 	c.ShieldCommanderAfterCombat = false
 	c.FogBeforeRemoval = false
 	c.DrawSavesFromLethal = false
+	c.LifeRowsSaveFromLethal = false
 	c.PreventShieldsHelpPick = false
 	c.CombatReadsPrevention = false
 	c.GiftPicksSaveNothing = false

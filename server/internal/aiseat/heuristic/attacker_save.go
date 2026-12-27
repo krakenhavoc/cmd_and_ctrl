@@ -204,9 +204,10 @@ func (p *Policy) lifeGainSave(st *state, m legal.Move) bool {
 	return st.lossKills(combat, stackLoss, 0) && !st.lossKills(combat, stackLoss, gain)
 }
 
-// lifeGainSaveValue is lifeGainSave's credit on a cast's price.
+// lifeGainSaveValue is the credit for a life gain that keeps the bot alive.
 func (p *Policy) lifeGainSaveValue(st *state, m legal.Move) float64 {
-	if p.lifeGainSave(st, m) {
+	// #9177 (life_save_rows.go): or an activation's.
+	if p.lifeGainSave(st, m) || p.lifeRowSave(st, m) {
 		return shieldLethalSave
 	}
 	return 0

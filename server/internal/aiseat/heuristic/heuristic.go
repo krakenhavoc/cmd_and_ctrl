@@ -575,6 +575,9 @@ type state struct {
 	// firstStrikeHitCounters is Config.FirstStrikeHitCounters for
 	// lethalCombatWith (first_strike_counters.go, #6724).
 	firstStrikeHitCounters bool
+	// lifeSaves is lifeRowSaves' answer, once asked (#9177,
+	// life_save_rows.go).
+	lifeSaves map[string]bool
 	// startLife is the table's starting life when Config.ScaleLifeToStart
 	// is on and the view names one; 0 leaves the life bars as configured
 	// (start_life.go, #7192).
@@ -1368,14 +1371,17 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			reason += fmt.Sprintf(" (lookahead %+.2f)", d)
 		}
 		vals[i] = v
-		isSink := p.cfg.SinkManaLast && (p.manaSink(st, moves[i]) || p.oneShotCrack(st, moves[i]))
+		isSink := p.cfg.SinkManaLast && (p.manaSink(st, moves[i]) || p.oneShotCrack(st, moves[i])) &&
+			// #9177 (life_save_rows.go): a life gain it dies without is not taken last.
+			!p.lifeRowSave(st, moves[i])
 		// #7269 (once_offered.go): a cast offered once has no later
 		// window, so no hold below sets it aside.
 		// #6767 (stack_graveyard_kill.go): nor has an answer to what kills
 		// the bot as the stack resolves.
 		// #8506 (cast_punisher_hold.go): nor at a cast payoff hurting the
 		// bot in its controller's turn.
-		once := p.castOfferedOnce(st, moves[i]) || p.answersGraveyardKill(st, moves[i]) || p.answersFiringPunisher(st, moves[i])
+		once := p.castOfferedOnce(st, moves[i]) || p.answersGraveyardKill(st, moves[i]) || p.answersFiringPunisher(st, moves[i]) ||
+			p.lifeRowSave(st, moves[i]) // #9177
 		if !once && (p.holdsRemoval(st, moves[i]) || p.holdsThroughChip(st, moves[i], v) || p.weakPickWaits(st, moves[i], v)) {
 			// #6596 (hold_removal.go): instant removal that clears no
 			// blocker now waits for an opponent's turn. It is not this
