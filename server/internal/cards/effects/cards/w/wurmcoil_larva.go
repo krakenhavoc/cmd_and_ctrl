@@ -21,7 +21,8 @@ func init() {
 		Purpose:         game.Purpose{Tokens: 2, CreatureTokens: 2},
 		PrintedKeywords: []string{"deathtouch", "lifelink"},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Wurmcoil Larva — create a 1/2 deathtouch Wurm and a 2/1 lifelink Wurm", func(g *game.Game, item *game.StackItem) error {
+			// #8834: the 1/2 and the 2/1 it leaves are declared (two sizes, so none is given).
+			effects.TriggerWithPurpose(effects.WhenThisDies("Wurmcoil Larva — create a 1/2 deathtouch Wurm and a 2/1 lifelink Wurm", func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				for _, key := range []string{
 					"1/2 black Phyrexian Wurm artifact with deathtouch",
@@ -33,6 +34,7 @@ func init() {
 				}
 				return nil
 			}),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 2, CreatureTokens: 2}),
 		},
 	})
 }

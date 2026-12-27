@@ -108,11 +108,7 @@ func rowanKenrithForceAttacks(g *game.Game, item *game.StackItem) error {
 	if !ok {
 		return nil
 	}
-	active := uuid.Nil
-	if s := g.Turn.ActiveSeat; s >= 0 && s < len(g.Seats) && g.Seats[s] != nil {
-		active = g.Seats[s].ID
-	}
-	if player != active {
+	if !effects.IsYourTurn(g, player) {
 		g.RegisterScopedRuleEffectForEffect(ctx.Source(), game.ScopeYourCreatures, player,
 			[]game.Mod{game.AddAttackRequirementMod(uuid.Nil)}, g.UntilEndOfYourNextTurnDuration(player), rowanKenrithAttackLabel)
 		return nil

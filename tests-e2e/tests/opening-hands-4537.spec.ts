@@ -1,6 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 import { L } from "../../client/src/lib/labels";
+import { COMMANDER_NAME } from "./deck-fixture";
 import { ADMIN_TOKEN } from "./env";
+import { adminLogin, createGame, startGameAs, uploadDeckAs } from "./lobby-api";
+import { closeAll, joinAsPlayer, type JoinedPlayer } from "./players";
 
 // #4537: on a practice table at 1280×720 the attention strip's "Opening
 // hands" roll call covered the first letters of the opponent's name
@@ -87,3 +90,49 @@ for (const size of [
     }
   });
 }
+
+// With four seats each opponent has a third of the width, and the strip lies
+// over a neighbour's name whatever the size; the roll call hangs below them.
+test("with four seats the roll call covers no name or life total", async ({ browser, request }) => {
+  test.setTimeout(120_000);
+  const players: JoinedPlayer[] = [];
+  try {
+    const adminToken = await adminLogin(request);
+    const game = await createGame(request, adminToken, `Opening hands ${Date.now()}`);
+    if (!game.invite_token) throw new Error("invite token missing");
+    for (const name of ["Seat One", "Christopher Wellington", "Bartholomew Winterbourne", "Dee"]) {
+      players.push(await joinAsPlayer(browser, game.id, game.invite_token, name));
+    }
+    const deck =
+      ["Commander:", `1 ${COMMANDER_NAME}`, "", "Mainboard:", "99 Plains"].join("\n") + "\n";
+    for (const p of players) await uploadDeckAs(request, adminToken, game.id, p.playerID, deck);
+    await startGameAs(request, adminToken, game.id);
+    const { page } = players[0];
+    const roll = page.getByLabel(L.openingHandDecisions, { exact: true });
+    await expect(roll).toBeVisible({ timeout: 30_000 });
+    const covered = () =>
+      roll.evaluate((el) => {
+        const b = el.getBoundingClientRect();
+        return [
+          ...document.querySelectorAll(
+            ".panel .identity .name-line, .panel.opponent .identity [class*=life]",
+          ),
+        ]
+          .filter((n) => {
+            const r = n.getBoundingClientRect();
+            return r.left < b.right && b.left < r.right && r.top < b.bottom && b.top < r.bottom;
+          })
+          .map((n) => (n.textContent ?? "").trim());
+      });
+    for (const size of [
+      { width: 1440, height: 900 },
+      { width: 1024, height: 768 },
+      { width: 820, height: 1180 },
+    ]) {
+      await page.setViewportSize(size);
+      await expect.poll(covered, { message: `covered at ${size.width}px` }).toEqual([]);
+    }
+  } finally {
+    await closeAll(...players);
+  }
+});

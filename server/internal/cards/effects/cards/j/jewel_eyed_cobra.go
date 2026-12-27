@@ -23,8 +23,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"deathtouch"},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Jewel-Eyed Cobra — create a Treasure token",
+			// #8834: the Treasure it leaves, declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Jewel-Eyed Cobra — create a Treasure token",
 				effects.Do(effects.CreateToken{Template: effects.TreasureToken(), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1}),
 		},
 	})
 }

@@ -35,8 +35,7 @@ func init() {
 				if ev.Kind != game.RepEventDraw || ev.DrawCount <= 0 || src == nil || ev.DrawPlayer != src.Controller {
 					return false
 				}
-				return g.Turn.Step == game.StepDraw && g.Turn.ActiveSeat >= 0 && g.Turn.ActiveSeat < len(g.Seats) &&
-					g.Seats[g.Turn.ActiveSeat] != nil && g.Seats[g.Turn.ActiveSeat].ID == src.Controller
+				return g.Turn.Step == game.StepDraw && effects.IsYourTurn(g, src.Controller)
 			},
 			Replace: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) error {
 				ev.Cancel()

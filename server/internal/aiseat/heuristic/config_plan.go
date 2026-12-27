@@ -14,6 +14,15 @@ type PlanConfig struct {
 	// of Runes waited for Bonesplitter). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-without:CreatureBeforeEquip`.
 	CreatureBeforeEquip bool
+	// EquipBeforeEquipmentCast makes the first equip of an Equipment the
+	// bot has on none of its creatures, in place of a cast of another
+	// Equipment card that is not a creature and does not attach itself,
+	// when the equip costs no more mana than the cast
+	// (equip_before_equipment_cast.go, #8189: Loxodon Warhammer was cast
+	// while Sword of Fire and Ice sat beside Lyra). On in DefaultConfig;
+	// off in BaselineConfig and the arena's
+	// `heuristic-without:EquipBeforeEquipmentCast`.
+	EquipBeforeEquipmentCast bool
 	// OneShotCastYields casts another permanent before a one-shot one
 	// (PriceOneShotCasts) when the mana does not pay for both and the
 	// other is worth more with the card charged to each
@@ -368,6 +377,8 @@ func planDefaults(c *PlanConfig) {
 	c.PlanPhyrexianLife = true
 	// #7635: and is cast before a plain equip.
 	c.CreatureBeforeEquip = true
+	// #8189: the Equipment in play is equipped before another is cast.
+	c.EquipBeforeEquipmentCast = true
 	// #7635: a card that loses nothing by waiting waits.
 	c.OneShotCastYields = true
 	// #6676: producers before what reads them.
@@ -444,6 +455,7 @@ func planBaseline(c *PlanConfig) {
 	c.PlanHoldInstants = false
 	c.PlanPhyrexianLife = false
 	c.CreatureBeforeEquip = false
+	c.EquipBeforeEquipmentCast = false
 	c.OneShotCastYields = false
 	c.OrderTriggers = false
 	c.PlanKeepsSweeps = false

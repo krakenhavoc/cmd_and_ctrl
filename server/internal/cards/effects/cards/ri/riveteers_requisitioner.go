@@ -22,8 +22,10 @@ func init() {
 		Completeness:     effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{effects.Blitz("{2}{R}")},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Riveteers Requisitioner — create a Treasure token",
+			// #8834: the Treasure it leaves is declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Riveteers Requisitioner — create a Treasure token",
 				effects.Do(effects.CreateToken{Template: effects.TreasureToken(), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1}),
 		},
 	})
 }

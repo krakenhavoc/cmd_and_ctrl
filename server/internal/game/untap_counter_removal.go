@@ -55,7 +55,7 @@ func untapCounterRemovalsLocked(c *Card) []UntapCounterRemoval {
 // still happens. It is a no-op (true) outside the untap step of `c`'s
 // controller and for a permanent with none. Caller must hold g.mu (write).
 func (g *Game) replaceUntapWithCounterRemovalLocked(c *Card) bool {
-	if g.Turn.Step != StepUntap || c.Controller != g.activePlayerIDLocked() {
+	if g.Turn.Step != StepUntap || !g.IsActiveTeamPlayerLocked(c.Controller) {
 		return true
 	}
 	removals := untapCounterRemovalsLocked(c)

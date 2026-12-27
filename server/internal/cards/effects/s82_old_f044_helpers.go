@@ -27,7 +27,9 @@ func printedOldF044SalvationDevilToken() TokenTemplate {
 			Keywords:  []string{"haste"},
 		},
 		Triggered: []game.TriggeredAbility{
-			WhenThisDies("Devil — create a Treasure", Do(CreateToken{Template: TreasureToken(), N: 1})),
+			// #8834: what the death leaves.
+			TriggerWithPurpose(WhenThisDies("Devil — create a Treasure", Do(CreateToken{Template: TreasureToken(), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1}),
 		},
 		Text: "Haste\nWhen this creature dies, create a colorless Treasure artifact token with \"{T}, Sacrifice this artifact: Add one mana of any color.\"",
 	}

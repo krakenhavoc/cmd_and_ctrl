@@ -390,6 +390,8 @@ registered, or when this file is stale.
 | `signInWithDiscord` | `Sign in with Discord` | link | text | `routes/FrontPage.svelte` | the front page's Discord sign-in, shown when the server has Discord sign-in configured |
 | `joinDiscordServer` | `Join our Discord server` | link | text | `routes/FrontPage.svelte` | the front page's link to the C2 Discord invite; hidden when GET /community names none |
 | `tryPracticeGame` | `Try a practice game` | link | text | `routes/FrontPage.svelte`<br>`routes/RequestAccess.svelte` | the front page's and the gate page's way in without an account: #/practice, a guest practice game when signed out |
+| `backToSeat` | `Back to your seat` | link | text | `lib/components/HeldSeatCard.svelte`<br>`routes/Join.svelte` | an invite, spectator or reclaim link opened while this browser holds a seat: the way back to it (#8869, #8870); a button when a signed-in person's seat is held through another session |
+| `giveUpSeat` | `Give up that seat and <join, watch or continue>` (starts with `Give up that seat and `) | button | text | `lib/components/HeldSeatCard.svelte` | the same card, for a guest seated at another table: goes on to the link's own action, which loses that seat (#8869) |
 | `findAPod` | `Find a pod` | link | text | `routes/Lobby.svelte` | the Lobby's empty state: the C2 Discord invite, in the No pod yet? card; hidden when GET /community names none |
 | `help` | `help` | button | aria | `lib/components/HelpMenu.svelte` | the site header's Help button; the menu it opens is named by it (aria-labelledby), and the site.help hint anchors here |
 | `tipsForThisPage` | `Tips for this page` | menuitem | text | `lib/components/HelpMenu.svelte` | Help: shows this page's tips again, one after another, even with tips off |

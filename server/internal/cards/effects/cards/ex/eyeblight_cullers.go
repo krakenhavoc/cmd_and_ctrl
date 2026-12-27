@@ -21,11 +21,13 @@ func init() {
 		Name:         "Eyeblight Cullers",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Eyeblight Cullers — create three 1/1 green Elf Warrior tokens, then mill three cards",
+			// #8834: the three 1/1s it leaves are declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Eyeblight Cullers — create three 1/1 green Elf Warrior tokens, then mill three cards",
 				effects.Do(
 					effects.CreateToken{Template: effects.TokenCard("1/1 green Elf Warrior"), N: 3},
 					effects.MillCards{N: 3},
 				)),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 3, CreatureTokens: 3, CreatureTokenPower: 1, CreatureTokenToughness: 1}),
 		},
 	})
 }

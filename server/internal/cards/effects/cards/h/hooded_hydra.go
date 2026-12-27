@@ -35,12 +35,14 @@ func init() {
 			effects.AsTurnedFaceUp(effects.Morph("{3}{G}{G}"), game.AsTurnedFaceUpCounters{N: 5}),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Hooded Hydra — create a 1/1 green Snake for each +1/+1 counter on it",
+			// #8820: a Snake per +1/+1 counter, declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Hooded Hydra — create a 1/1 green Snake for each +1/+1 counter on it",
 				effects.Do(effects.CreateTokensForEach{
 					Template: effects.TokenCard("1/1 green Snake"),
 					Name:     "the +1/+1 counters on it",
 					Count:    effects.SocB9PlusOneCountersOnSource,
 				})),
+				game.Purpose{Fires: game.FiresSelfDies, TokensCounted: game.TokenCountSourcePlusOneCounters, CreatureTokenPower: 1, CreatureTokenToughness: 1}),
 		},
 	})
 }

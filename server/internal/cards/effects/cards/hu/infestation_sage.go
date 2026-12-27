@@ -22,8 +22,10 @@ func init() {
 		Name:         "Infestation Sage",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Infestation Sage — create a 1/1 black and green Insect creature token with flying",
+			// #8834: the Insect it leaves, declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Infestation Sage — create a 1/1 black and green Insect creature token with flying",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 black and green Insect with flying"), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1, CreatureTokenKeywords: "flying"}),
 		},
 	})
 }

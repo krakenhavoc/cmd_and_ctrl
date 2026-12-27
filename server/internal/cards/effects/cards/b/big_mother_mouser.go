@@ -36,7 +36,9 @@ func init() {
 		},
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverThisAttacks("Big Mother Mouser — double the +1/+1 counters on it", bigMotherMouserDouble),
-			effects.WhenThisDies("Big Mother Mouser — create a 1/1 Robot for each +1/+1 counter it had", bigMotherMouserRobots),
+			// #8834: a Robot per +1/+1 counter, declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Big Mother Mouser — create a 1/1 Robot for each +1/+1 counter it had", bigMotherMouserRobots),
+				game.Purpose{Fires: game.FiresSelfDies, TokensCounted: game.TokenCountSourcePlusOneCounters, CreatureTokenPower: 1, CreatureTokenToughness: 1}),
 		},
 	})
 }

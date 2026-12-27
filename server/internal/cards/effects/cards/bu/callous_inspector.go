@@ -25,10 +25,12 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"menace"},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Callous Inspector — it deals 1 damage to you; create a Clue token", effects.Do(
+			// #8834: the Clue it leaves is declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Callous Inspector — it deals 1 damage to you; create a Clue token", effects.Do(
 				effects.DamageController{N: 1},
 				effects.CreateToken{Template: effects.ClueToken(), N: 1},
 			)),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1}),
 		},
 	})
 }

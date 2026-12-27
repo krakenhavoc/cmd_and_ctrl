@@ -1215,7 +1215,8 @@ func checkResolutionMana(rm *game.ResolutionMana, slot PurposeSlot, fail func(st
 // trigger declares its rider on the card, as Mulldrifter's draws are,
 // and a modal trigger's bullet on that bullet. The one exception is a
 // discover on a row that fires at its controller's end step, which the
-// bot prices per firing (Chimil, the Inner Sun, #8388).
+// bot prices per firing (Chimil, the Inner Sun, #8388), or on its source's
+// death, which it takes off a kill of that source (Dinosaur Egg, #8831).
 func checkRiders(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	if p.Scry < 0 || p.Learn < 0 || p.Discover < 0 || p.Amass < 0 || p.RingTempts < 0 || p.Populate < 0 || p.Proliferate < 0 {
 		fail("has a negative rider (#4978)")
@@ -1223,9 +1224,12 @@ func checkRiders(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	if p.Surveil < 0 || (p.Surveil != 0 && slot != PurposeOnCard && slot != PurposeOnActivated) {
 		fail("sets Surveil below 0 or on a triggered row — it is what a spell or an activation surveils as it resolves (#7150, #6699)")
 	}
-	endStepDiscover := p.Discover != 0 && p.Fires == game.FiresYourEndStep
-	if slot == PurposeOnTriggered && (p.Scry != 0 || p.Learn != 0 || (p.Discover != 0 && !endStepDiscover) || p.Amass != 0 || p.RingTempts != 0 || p.Populate != 0 || p.Proliferate != 0) {
-		fail("declares a rider (scry, learn, discover, amass, the Ring tempting, populate, proliferate) on a triggered row, which nothing reads — an enters trigger's rider is the card's own purpose (#4978); only a your_end_step row may declare a discover (#8388)")
+	pricedDiscover := p.Discover != 0 && (p.Fires == game.FiresYourEndStep || p.Fires == game.FiresSelfDies)
+	if c := p.DiscoverCounted; c != "" && (c != game.DiscoverCountSourceToughness || slot != PurposeOnTriggered || p.Fires != game.FiresSelfDies || p.Discover != 0) {
+		fail("sets DiscoverCounted off a self_dies row, to a count other than source_toughness, or beside Discover: a counted discover has no printed number (#8831)")
+	}
+	if slot == PurposeOnTriggered && (p.Scry != 0 || p.Learn != 0 || (p.Discover != 0 && !pricedDiscover) || p.Amass != 0 || p.RingTempts != 0 || p.Populate != 0 || p.Proliferate != 0) {
+		fail("declares a rider (scry, learn, discover, amass, the Ring tempting, populate, proliferate) on a triggered row, which nothing reads — an enters trigger's rider is the card's own purpose (#4978); only a your_end_step or a self_dies row may declare a discover (#8388, #8831)")
 	}
 }
 

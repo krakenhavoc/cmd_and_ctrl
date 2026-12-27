@@ -39,8 +39,10 @@ func init() {
 						Key:      effects.TakeRestBottomRandom,
 					}.Apply(ctx)
 				}),
-			effects.WhenThisDies("Torsten, Founder of Benalia — create seven 1/1 white Soldier tokens",
+			// #8834: the seven 1/1s it leaves are declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Torsten, Founder of Benalia — create seven 1/1 white Soldier tokens",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Soldier"), N: 7})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 7, CreatureTokens: 7, CreatureTokenPower: 1, CreatureTokenToughness: 1}),
 		},
 	})
 }

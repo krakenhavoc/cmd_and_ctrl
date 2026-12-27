@@ -158,7 +158,7 @@ func (g *Game) addCopyTriggeringSpellLocked(a *triggerAccess, t *StackItem, s Fo
 	folded, ok := g.addTokenCopyLocked(a, t, src, footprintEntry{
 		controller: t.Controller, nonland: footprintTemplateNonland(src), typeLine: src.TypeLine, token: true,
 		power: s.N, powerKnown: true, changeling: templateHasChangeling(Card{Keywords: src.Keywords}),
-	})
+	}, false)
 	a.folded = append(a.folded, folded...)
 	return ok
 }

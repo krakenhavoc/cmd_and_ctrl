@@ -179,11 +179,7 @@ func B14InYourMainPhase(g *game.Game, player uuid.UUID) bool {
 	if g.Turn.Step != game.StepPrecombatMain && g.Turn.Step != game.StepPostcombatMain {
 		return false
 	}
-	if g.Turn.ActiveSeat < 0 || g.Turn.ActiveSeat >= len(g.Seats) {
-		return false
-	}
-	active := g.Seats[g.Turn.ActiveSeat]
-	return active != nil && active.ID == player
+	return IsYourTurn(g, player)
 }
 
 // b14CreaturesControlled counts the creatures `player` controls.

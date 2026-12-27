@@ -21,8 +21,10 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Tokens: 1, CreatureTokens: 1},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Penumbra Bobcat — create a 2/1 black Cat creature token",
+			// #8834: the Cat it leaves, declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Penumbra Bobcat — create a 2/1 black Cat creature token",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/1 black Cat"), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 2, CreatureTokenToughness: 1}),
 		},
 	})
 }

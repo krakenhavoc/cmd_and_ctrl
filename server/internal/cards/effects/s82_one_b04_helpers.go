@@ -37,7 +37,9 @@ func S82OneB04ToxicDiesMite(oracleID, name string) Spec {
 		PrintedKeywords: []string{"toxic 1"},
 		Purpose:         game.Purpose{Tokens: 1, CreatureTokens: 1},
 		Triggered: []game.TriggeredAbility{
-			WhenThisDies(name+" — create a Phyrexian Mite", Do(CreateToken{Template: PhyrexianMiteToken(), N: 1})),
+			// #8834: what the death leaves.
+			TriggerWithPurpose(WhenThisDies(name+" — create a Phyrexian Mite", Do(CreateToken{Template: PhyrexianMiteToken(), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1}),
 		},
 	}
 }

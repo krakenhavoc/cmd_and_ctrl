@@ -21,8 +21,10 @@ func init() {
 		Name:         "Powerstone Engineer",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Powerstone Engineer — create a tapped Powerstone token",
+			// #8834: the Powerstone it leaves is declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Powerstone Engineer — create a tapped Powerstone token",
 				effects.Do(effects.CreateTokenAdvanced{Spec: effects.Token(effects.PowerstoneToken()).EntersTapped(), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1}),
 		},
 	})
 }

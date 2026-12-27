@@ -224,7 +224,7 @@ test.describe("lobby — admin flow", () => {
       card.getByRole("group", { name: "ready 0 of 0" }),
     ).toBeVisible();
 
-    await joinViaAPI(request, game.id, game.invite_token!, "Late Arrival");
+    await joinViaAPI(game.id, game.invite_token!, "Late Arrival");
 
     // The poll (5s) picks the new seat up on its own.
     await expect(

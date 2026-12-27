@@ -158,16 +158,26 @@ export function isInviteReturn(hash: string | null | undefined): hash is string 
   return name === "podJoin" || name === "friendAdd";
 }
 
+// isTableReturn accepts a stored return route only if it is a table's own
+// address and nothing more: a Discord DM's link, opened signed out, comes
+// back to the table after sign-in (ADR 0162 amendment, #8933).
+export function isTableReturn(hash: string | null | undefined): hash is string {
+  if (!hash || !hash.startsWith("#/")) return false;
+  const r = parseHash(hash);
+  return r.name === "game" && hash === `#/games/${encodeURIComponent(r.gameID)}`;
+}
+
 // isReturnRoute is every route a sign-in may return to: the decks page
 // (ADR 0112 §3 item 7), the admin views (ADR 0124 §7, amending that
-// item), a scheduled table's page (ADR 0215 slice 3) and a pod or friend
-// invite, and nothing else.
+// item), a scheduled table's page (ADR 0215 slice 3), a pod or friend
+// invite and a table, and nothing else.
 export function isReturnRoute(hash: string | null | undefined): hash is string {
   return (
     isDecksReturn(hash) ||
     isAdminViewReturn(hash) ||
     isScheduledReturn(hash) ||
-    isInviteReturn(hash)
+    isInviteReturn(hash) ||
+    isTableReturn(hash)
   );
 }
 
@@ -196,11 +206,11 @@ export function rememberScheduledReturn(hash: string): void {
   if (isScheduledReturn(hash)) remember(hash);
 }
 
-// rememberReturnRoute stores an admin view as the route the next sign-in
-// returns to, just before the router sends a signed-out visitor from it
+// rememberReturnRoute stores an admin view or a table as the route the next
+// sign-in returns to, just before the router sends a signed-out visitor from it
 // to #/login. Any other hash is ignored.
 export function rememberReturnRoute(hash: string): void {
-  if (isAdminViewReturn(hash)) remember(hash);
+  if (isAdminViewReturn(hash) || isTableReturn(hash)) remember(hash);
 }
 
 // returnHashFor is the route that shows the same deck again: a checked

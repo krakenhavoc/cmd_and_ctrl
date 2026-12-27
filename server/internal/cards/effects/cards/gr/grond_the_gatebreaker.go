@@ -31,7 +31,7 @@ func init() {
 		Static: []game.StaticAbility{effects.SelfIsArtifactCreatureWhile(
 			"As long as it's your turn and you control an Army, Grond is an artifact creature.",
 			func(g *game.Game, source *game.Card) bool {
-				if effects.ActivePlayerIDOf(g) != source.Controller {
+				if !effects.IsYourTurn(g, source.Controller) {
 					return false
 				}
 				army := source.TextSubtype("Army")

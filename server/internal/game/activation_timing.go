@@ -433,7 +433,7 @@ func (g *Game) ActivationTimingOpenLocked(activator uuid.UUID, card Card, zone Z
 	// outright rather than narrowing to the sorcery window, for the
 	// reason CastTimingOpenLocked gives: it is a gate on WHOSE turn
 	// it is and nothing else.
-	if v.YourTurnOnly && g.activeSeatIDLocked() != activator {
+	if v.YourTurnOnly && !g.IsActiveTeamPlayerLocked(activator) {
 		return false
 	}
 	if v.SorceryOnly {

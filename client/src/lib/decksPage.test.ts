@@ -281,7 +281,7 @@ describe("isReturnRoute: the decks page and the admin views, nothing else", () =
       "#/admin",
       "#/admin/nowhere",
       "#/lobby",
-      "#/games/g1",
+      "#/games/g1/reclaim?t=x",
       "https://evil.example/#/admin/live",
       "//evil.example/#/admin/live",
       "javascript:alert(1)",

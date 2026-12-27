@@ -968,11 +968,15 @@ type PurposeView struct {
 	// printed amounts. Scry is the cards it scries (Preordain 2), Learn
 	// the times it learns, Discover the N of its discover, Amass the N
 	// of its amass, RingTempts the times the Ring tempts its controller.
-	Scry       int `json:"scry,omitempty"`
-	Learn      int `json:"learn,omitempty"`
-	Discover   int `json:"discover,omitempty"`
-	Amass      int `json:"amass,omitempty"`
-	RingTempts int `json:"ring_tempts,omitempty"`
+	Scry     int `json:"scry,omitempty"`
+	Learn    int `json:"learn,omitempty"`
+	Discover int `json:"discover,omitempty"`
+	// DiscoverCounted: the N of a self_dies row's discover is read off its
+	// source (#8831): "source_toughness" (Dinosaur Egg). Discover is then
+	// absent.
+	DiscoverCounted string `json:"discover_counted,omitempty"`
+	Amass           int    `json:"amass,omitempty"`
+	RingTempts      int    `json:"ring_tempts,omitempty"`
 	// Populate is the times it populates (CR 701.36a) and Proliferate
 	// the times it proliferates (CR 701.34a), riders too (#7041,
 	// Cayth, Famed Mechanist's two bullets).
@@ -1167,6 +1171,9 @@ func (p *PurposeView) Priced() bool {
 	q.Surveil = 0
 	// A row's self-mill is cards the library loses, not a payoff (#7175).
 	q.SelfMills, q.SelfMillsCounted = 0, ""
+	// A discover a death gives is read by the kill's price (#8831,
+	// victim_cards.go).
+	q.DiscoverCounted = ""
 	// Nor is an opponent's, or when a row does nothing (#7613).
 	q.EmptyWhen, q.TargetMills, q.MillPlan = "", 0, false
 	// Nor is a mill of each opponent: its kill is added to the move's own
@@ -2075,6 +2082,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		UntapGrowsArtifactCreature:  p.UntapGrowsArtifactCreature,
 		SelfMills:                   p.SelfMills,
 		SelfMillsCounted:            string(p.SelfMillsCounted),
+		DiscoverCounted:             string(p.DiscoverCounted),
 		ShieldsController:           p.ShieldsController,
 		StripsProtection:            p.StripsProtection,
 		LosesLifeTargetManaValue:    p.LosesLifeTargetManaValue,
