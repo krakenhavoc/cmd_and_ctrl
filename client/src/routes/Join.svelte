@@ -130,9 +130,16 @@
   const seatedHere = $derived(situation.kind === "here" || situation.kind === "rejoin");
 
   // The server's refusal of a second seat: look again, since the page may
-  // have been open since before the seat was taken.
+  // have been open since before the seat was taken. The same goes for a
+  // table that filled up, started or closed since, or a link the host has
+  // replaced: the page reads the table again, and where it then says why
+  // nobody can join, the server's own words for it aren't needed.
   async function joinFailed(err: unknown): Promise<void> {
     if (!isAlreadySeated(err)) {
+      if (err instanceof LobbyApiError && [401, 404, 409].includes(err.status)) {
+        await loadPreview();
+        if (deadLink || tableClosed || tableStarted || tableFull) return;
+      }
       error = lobbyErrorMessage(err, "join failed");
       return;
     }
