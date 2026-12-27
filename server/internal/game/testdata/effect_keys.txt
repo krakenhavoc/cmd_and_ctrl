@@ -8007,6 +8007,7 @@ tail together/s82-old-b054-chosen-returns
 tail together/s82-old-b170-bond-of-revival-haste
 tail together/s82-old-b735-return-of-the-nightstalkers
 tail token-and-attach-source/attach
+tail token-then-counters/plus-one
 tail tokens-then/old-b072-reckless-crew-attach
 tail tomb-fortress/after-mill
 tail tombstone-stairwell/next-players-tombspawn

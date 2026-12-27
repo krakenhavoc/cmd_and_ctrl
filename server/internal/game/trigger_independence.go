@@ -920,6 +920,13 @@ type FootprintStep struct {
 	// controller (Combat Calligrapher's "that attacking player creates",
 	// #8537).
 	TokenForAttacker bool
+	// TokenPlusOneCounters is the number of +1/+1 counters a
+	// FootprintCreateToken step then puts on each token it made, and
+	// TokenCountersFromSpellMV marks one whose number is the triggering
+	// spell's mana value as the item resolves (Deekah, Fractal Theorist's
+	// "Put X +1/+1 counters on it", #8673; addTokenCountersLocked).
+	TokenPlusOneCounters     int
+	TokenCountersFromSpellMV bool
 	// Options are the templates of a FootprintCreateOneOfTokens step,
 	// one FootprintCreateToken step each.
 	Options []FootprintStep
@@ -1037,6 +1044,11 @@ type triggerAccess struct {
 	// takenCounters counts, by kind, the counters the item's
 	// FootprintRemoveCounterFromSource steps take off its source (#8616).
 	takenCounters map[string]int
+	// counterThresholds are, by kind, the counts of the item's source's
+	// counters at which a FootprintTransformSourceAtCounters step would
+	// transform it (#8673): counterThresholdReachedLocked asks when the
+	// batch could reach one.
+	counterThresholds map[string]int
 	// folded are the steps of a copied spell's "When this enters" rows,
 	// which resolve right after the item (#8616): with steps, what
 	// optionalOrderShows reads.
@@ -1773,6 +1785,9 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 		return triggerOrderWhy{reason: TriggerOrderReasonUndescribed, card: g.whyCardNameLocked(items[i].SourceCardID)}
 	}
 	if id, taken := g.lastCounterTakenLocked(accs); taken {
+		return triggerOrderWhy{reason: TriggerOrderReasonRules, card: g.whyCardNameLocked(id)}
+	}
+	if id, reached := g.counterThresholdReachedLocked(accs); reached {
 		return triggerOrderWhy{reason: TriggerOrderReasonRules, card: g.whyCardNameLocked(id)}
 	}
 	// A state trigger the board check read past (#8153) still makes the
@@ -3897,6 +3912,13 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.tokenStep = false
 		if s.Kind == FootprintInvestigate {
 			a.emit(EventInvestigate)
+		}
+		if (s.TokenPlusOneCounters != 0 || s.TokenCountersFromSpellMV) && (s.Kind != FootprintCreateToken || !g.addTokenCountersLocked(a, t, s)) {
+			return false
+		}
+	case FootprintTransformSourceAtCounters:
+		if !g.addTransformAtCountersLocked(a, t, s) {
+			return false
 		}
 	case FootprintRemoveTimeCounterFromSource:
 		c, ok := g.LookupCardForEffect(t.SourceCardID)
