@@ -716,9 +716,10 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	checkPump(p.Pump, fail)
 	checkTeamPump(p, slot, fail)
-	if p.Ventures < 0 || p.Ventures != 0 && slot != PurposeOnCard && slot != PurposeOnSpellMode && slot != PurposeOnActivated && !(slot == PurposeOnTriggered && venturesFire(p.Fires)) {
+	if p.Ventures < 0 || p.Ventures != 0 && slot != PurposeOnCard && slot != PurposeOnSpellMode && slot != PurposeOnActivated && !(slot == PurposeOnTriggered && (venturesFire(p.Fires) || venturesFireCounted(p))) {
 		fail("sets Ventures below zero, or off the card, a spell's mode, its activated rows and a triggered row that fires on its source attacking, dealing combat damage to a player or dying — it is what the spell, the mode, the enters effect, the row or one firing does (#8338)")
 	}
+	checkFiresIf(p, fail)
 	if p.LoseLifeEachOpponentX && slot != PurposeOnCard {
 		fail("sets LoseLifeEachOpponentX off the card — it is the announced X of a spell (#6594)")
 	}
@@ -1102,6 +1103,7 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	once.Fires, once.Answers, once.PerOpponent, once.AttackersAtLeast, once.OncePerTurn = "", 0, false, 0, false
 	once.EnteringCounters, once.DrawsAtPower, once.LoseLifeThatMuch, once.DrawerLosesLife = 0, 0, false, 0
 	once.EnteringDamage, once.AttackerMinPower = 0, 0
+	once.FiresIf = ""
 	once.GainLifeThatMuch = false
 	once.SacrificerPoison, once.SacrificedNoncreatureToken, once.CastSpells = 0, false, ""
 	if once.IsZero() && p.EnteringCounters == 0 && p.EnteringDamage == 0 && !p.LoseLifeThatMuch && !p.GainLifeThatMuch && p.DrawerLosesLife == 0 && p.SacrificerPoison == 0 {

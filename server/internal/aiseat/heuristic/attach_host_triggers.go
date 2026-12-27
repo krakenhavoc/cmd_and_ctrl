@@ -71,6 +71,10 @@ func (p *Policy) hostGrant(st *state, src *protocol.CardView) (attachGrant, bool
 			if v := st.firingValue(p.cfg, r.Purpose); v != 0 {
 				t.value = v
 			}
+			// #8338: Delver's Torch ventures (venture_conditions.go).
+			if p.cfg.PriceVentureConditions && r.Purpose.Fires == "host_attacks" && r.Purpose.Ventures > 0 {
+				t.value = p.ventureValue(st, r.Purpose.Ventures)
+			}
 		}
 		g.triggers = append(g.triggers, t)
 	}

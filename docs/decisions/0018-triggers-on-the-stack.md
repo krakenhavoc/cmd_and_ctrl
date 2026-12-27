@@ -8375,8 +8375,8 @@ renumbered by roll-up 125.
    untap step"): **`FootprintTapTargets`** ("tap_targets"). Each card target is read, and while it is on the battlefield
    it is written. The step emits `EventTapCard`. A face-down target is refused, because a tap can turn one face up
    (Illusionary Mask, #6219). The skipped untap is a record on the target and emits nothing. Primitive:
-   `effects.TapChosenTargetAndFreeze`, which needs a declared target clause. Two taps of one target still tie on that
-   object and ask, though tapping is idempotent (CR 701.26a). Telling the check so is left on #8578.
+   `effects.TapChosenTargetAndFreeze`, which needs a declared target clause. Two taps of one target still tied on that
+   object and asked; the eighty-fifth amendment ends that.
 3. **Frontier Warmonger** ("those creatures gain menace until end of turn", one trigger per declared attacker):
    **`FootprintKeywordOnSubject`** (the fifty-third amendment, #8128) on an `EventAttack`. The step writes the attacker the
    event names while it is on the battlefield, and the item reads its own event. Primitive:
@@ -8566,7 +8566,41 @@ Holding's unconditional "exile that card from your graveyard" shared the same bo
 
 **Back-out.** Restoring the two closures brings the prompts back.
 
-## Amendment 2026-12-27 (eighty-fifth) — a keyword grant beside steps that read no keyword (#8089, #8488) · Accepted · S83
+## Amendment 2026-12-27 (eighty-fifth) — two taps of one target by one ability (#8578) · Accepted · S75
+
+The eightieth amendment gave Junk Winder's "tap target nonland permanent an opponent controls. It doesn't untap during
+its controller's next untap step" a footprint, a write of its target. Two tokens entering at once make two of those
+triggers, and a player who aims both at one permanent was asked for an order, because two writes of one object tie. That
+order can't show.
+
+1. **`sameTapOfOneTarget`**, a pair the conflict check skips, beside `interchangeableItems` and the two-`Commutes` skip.
+   Two items are such a pair when they are the same catalog ability, with the same controller, `Params` and one
+   chosen target, and the whole footprint of each is one `FootprintTapTargets`. The sources may differ (two Junk Winders).
+2. **Why the order can't show.** Only an untapped permanent can be tapped (CR 701.26a), so the second tap does nothing
+   and emits nothing. The skipped untap is recorded once however often it is put there
+   (`SkipNextUntapStepsForEffect`). So the first of the two that does anything does all of it. That needs no knowledge of
+   the target clause: if the first tap made the second item's target illegal (CR 608.2b), the target is tapped already.
+3. **Why one ability.** Another ability could keep the target tapped for more untap steps, or have a clause such as
+   "target untapped creature" that the first tap closes to it while the reverse order doesn't. Taps by two different
+   abilities still tie and ask. So do items with several targets: the step taps the first one still legal, so a first tap
+   that made one illegal could move the second item to the next.
+4. **Everything else is as it was.** The skip is for the pair alone. An item that reads or writes the tapped permanent
+   still ties with each tap, and a permanent that watches something becoming tapped is still a reactor. An "if", a second
+   step or a "you may" keeps the pair out.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `game/trigger_same_tap_8578_test.go`: what the pair must share, and a tap beside a destroy, an exile, a counter and a
+  read of its target, which still tie.
+- `effects/tests/to/trigger_independence_closures_8578_test.go`: two taps of one target from one Junk Winder, and four
+  from two, give no prompt and leave the target tapped with one untap step to skip. Beside Ivy Lane Denizen or Solitary
+  Sanctuary the batch still asks. On the base both of the first two asked.
+
+**Back-out.** Dropping the skip brings the prompt back.
+
+## Amendment 2026-12-27 (eighty-sixth) — a keyword grant beside steps that read no keyword (#8089, #8488) · Accepted · S83
 
 Two batches asked for an order that cannot show. Ten Wizards Mountain's chaos roll puts "a +1/+1 counter on up to one
 target creature" beside "creatures you control gain flying until end of turn", which had no footprint (#8089). Offspring's
@@ -8593,7 +8627,8 @@ and whatever is on none of them asks.
 4. **The other items** (`keywordBlindSteps`) may gain or lose life by a fixed amount, draw, scry, get energy, create
    tokens, investigate, take the monarchy, or do what item 2 allows. A step not listed asks: damage, destroy, exile, tap,
    untap, mill, -1/-1 and keyword counters, an intervening "if", a second token copy that brings a static. So does
-   an item the check itself added for a draw or life watcher. A card target must come from one clause that declares
+   an item the check itself added for a draw or life watcher. The eighty-fifth amendment's skip is between two taps of one
+   target; it does not reach a grant beside them, because this check runs first and a tap is not on the list. A card target must come from one clause that declares
    `TargetSpec.KeywordBlind`, because "target creature without flying" is checked again on resolution (CR 608.2b).
 5. **The board** (`keywordReaderLocked`): every continuous effect of the layer pass must be known to read no keyword. A
    static says so with `StaticAbility.KeywordBlind`; `effects.FileDef` sets it on what the shared constructors built, by
@@ -8617,6 +8652,8 @@ Arena and Isle of Vesuva are not covered here.
 - `effects/tests/to/trigger_independence_keyword_grant_8089_test.go`: the grant beside one probe trigger or board at a
   time. Each case that no longer asks is played three times (skipped, the offered order, the reverse) and must end in
   one game. The cases that still ask include three whose two orders are shown to end differently.
+- `effects/tests/to/trigger_independence_keyword_grant_guards_8089_test.go`: each refusal on its own, held to the reason
+  the prompt gives.
 - `effects/tests/to/trigger_independence_offspring_8488_test.go`: the same comparison for Blade Splicer, Thopter
   Engineer, a printed offspring creature, and printed and granted offspring together; copies and boards that still ask.
 - `effects/tests/p/planes_f003_test.go`: Ten Wizards Mountain's chaos roll, targeting a creature that gains flying and one

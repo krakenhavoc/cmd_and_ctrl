@@ -85,7 +85,8 @@ type GeneralConfig struct {
 	EmperorAware bool
 	// TeamLosses, with TeamAware, prices what a move costs the bot's
 	// teammate as a cost to the bot (team_losses.go, data119): removal,
-	// damage and a "you may destroy" aimed at the teammate's permanent,
+	// damage, a "you may destroy", a harmful counter and a shrink until
+	// end of turn (#8620) aimed at the teammate's permanent,
 	// a drain or graveyard hate aimed at the teammate, and the creature
 	// an "each player sacrifices" enters trigger takes from it. On in
 	// DefaultConfig; off in BaselineConfig and the arena's

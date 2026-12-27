@@ -5608,6 +5608,9 @@ export interface PurposeView {
   // #7638: the power an attacking creature needs to fire a you_attack or
   // you_attack_player row (Bitter Work 4).
   attacker_min_power?: number;
+  // #8338: the condition a firing also needs (Zombie Ogre's "if a creature
+  // died this turn").
+  fires_if?: "creature_died" | "land_entered" | "pack_tactics";
   // #7638: a self_attacks row deals each opponent its source's power
   // (Giggling Skitterspike), or one for each permanent of this lowercase
   // subtype its controller controls (Dáin of the Ancient Halls "dwarf").

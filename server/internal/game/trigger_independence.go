@@ -1788,6 +1788,9 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 			if commutesForOrdering(items[i]) && commutesForOrdering(items[j]) {
 				continue
 			}
+			if sameTapOfOneTarget(items[i], items[j], &accs[i], &accs[j]) {
+				continue
+			}
 			if w := g.accessesConflictLocked(&accs[i], &accs[j], eliminable, statics); w.reason != "" {
 				return w
 			}
@@ -2678,6 +2681,37 @@ func interchangeableItems(a, b *StackItem) bool {
 		a.Label == b.Label && a.Body == b.Body && a.XValue == b.XValue &&
 		reflect.DeepEqual(a.Params, b.Params) &&
 		len(a.Targets) == 0 && len(b.Targets) == 0
+}
+
+// sameTapOfOneTarget reports two items of one ability, under one
+// controller, with the same one chosen target, that do nothing but tap it
+// and keep it from untapping (FootprintTapTargets): two Junk Winder
+// triggers on one permanent (#8578). Only an untapped permanent can be
+// tapped (CR 701.26a), and the skipped untap is recorded once however
+// often it is put there (Game.SkipNextUntapStepsForEffect), so the first
+// of the two to do anything does all of it and the other adds nothing.
+// That holds whatever makes a target legal (CR 608.2b): if the first tap
+// makes the second item's target illegal, the target is tapped already.
+//
+// The items may have different sources (two Junk Winders). They must be
+// one ability: another ability could tap for a different number of untap
+// steps, and its target clause could stop admitting what the first
+// tapped. With several targets, a first tap that made one of them
+// illegal could move the other item to the next. An "if" or a "you may" is another step or a decision, so
+// neither is covered. What another item reads of the target is that
+// pair's own conflict.
+func sameTapOfOneTarget(a, b *StackItem, aa, ba *triggerAccess) bool {
+	return tapsOnly(aa) && tapsOnly(ba) &&
+		a.Body == CatalogTriggeredBodyKey && a.Body == b.Body &&
+		a.Controller == b.Controller && a.Label == b.Label &&
+		len(a.Targets) == 1 && reflect.DeepEqual(a.Targets, b.Targets) &&
+		reflect.DeepEqual(a.Params, b.Params)
+}
+
+// tapsOnly reports an item whose whole footprint is one
+// FootprintTapTargets step it resolves without a decision.
+func tapsOnly(a *triggerAccess) bool {
+	return !a.optional && len(a.steps) == 1 && a.steps[0].Kind == FootprintTapTargets
 }
 
 // keyedTriggerAccessLocked resolves an engine keyword trigger's item

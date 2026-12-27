@@ -7,7 +7,7 @@ import (
 )
 
 // trigger_keyword_grant.go is the trigger-order check's keyword write
-// class (#8089, #8488, ADR 0018's eighty-fifth amendment): a batch item
+// class (#8089, #8488, ADR 0018's eighty-sixth amendment): a batch item
 // that gives creatures keywords and does nothing else to them.
 //
 // Two items do it. "Creatures you control gain flying until end of turn"
