@@ -9201,3 +9201,37 @@ No snapshot, wire or closure-field change.
   with Warmonger still ask for another reason: "Something else in play is keeping track of Mirko", not examined here.
 
 **Back-out.** Dropping `NextSpell` from `playerStaticReadable` brings the prompts back.
+
+## Amendment 2026-12-27 (ninety-ninth) — a player's speed, with a write and a read (#8545) · Accepted · S75
+
+The data114 round (#8545) left two batches asking that the order can't change: Old Gnawbone's Treasures beside the speed
+trigger's increase (11400903 t6–t8), and Ghirapur Grand Prix's "put X +1/+1 counters on target creature you control,
+where X is your speed" beside the monarch's end-step draw (t6–t7). Neither the inherent speed trigger's body
+(`speed/increase`) nor the plane's end-step row declared a footprint.
+
+1. **The write.** `speed/increase` declares `FootprintIncreaseSpeed` for its controller (`BodyRef.FootprintOfController`,
+   as the monarch's draw does): that player's speed goes up by 1 below the cap (CR 702.179d), emitting
+   `EventSpeedChanged` when it moves. Two increases of one speed commute, since each adds 1 up to the cap.
+2. **The read.** Grand Prix's row is `SpeedCountersOnChosenTarget`, a `FootprintCounterOnTargets` step whose number is its
+   controller's speed as it resolves (`AmountFromSpeed`). It reads that speed even at 0, so an increase of the same
+   player's speed beside it asks, with the `condition` reason ("…counts a player's speed as it resolves").
+3. **What else reads a speed is refused, not described.** Speed is a layer input, and a static or a "Max speed —"
+   ability (CR 702.178a) reads it: Samut's +X/+0, Need for Speed's grants, a max speed pump or replacement. So the
+   increase is undescribed while any permanent on the battlefield has "Start your engines!" or a max speed ability.
+   Every catalog card that reads a speed has one of the two, except planes, which are never on the battlefield
+   (`TestSpeedReadersStartEnginesOrHaveMaxSpeed` scans the card files).
+
+No snapshot, wire or closure-field change, and what each card does is the same. The body's key is unchanged; only its Go
+name is exported, for the conformance test.
+
+### Tests
+
+- `game/speed_footprint_test.go`: the increase beside a draw, a gain, the monarch and a second increase doesn't tie;
+  the speed read ties with an increase of the same speed and not with another player's; a "Start your engines!"
+  permanent refuses the increase.
+- `effects/tests/to/trigger_independence_speed_8545_test.go`: Old Gnawbone beside the increase and Grand Prix beside the
+  monarch's draw give no prompt (both asked on the base); with Samut out, the increase's batch asks.
+- `effects/tests/ex/footprint_conformance_test.go` and `footprint_conformance_delayed_test.go`: a case for each step,
+  and a player's speed is now part of what the conformance tests compare.
+
+**Back-out.** Dropping the declarations brings the prompts back.

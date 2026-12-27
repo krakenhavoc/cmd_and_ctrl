@@ -250,18 +250,19 @@ func (g *Game) speedTriggerLocked(loser uuid.UUID) {
 		Controller: active,
 		Owner:      active,
 		Label:      "Speed — increase " + p.Name + "'s speed",
-		Body:       speedIncreaseBody.Key(),
+		Body:       SpeedIncreaseBody.Key(),
 		Params:     params,
-		Effect:     bodyEffect(speedIncreaseBody.Key(), params),
+		Effect:     bodyEffect(SpeedIncreaseBody.Key(), params),
 	})
 }
 
-// speedIncreaseBody is "speed/increase" (ADR 0138 §3): Params.Player's
+// SpeedIncreaseBody is "speed/increase" (ADR 0138 §3): Params.Player's
 // speed increases by 1 if it is still below MaxSpeed — the second half
 // of CR 603.4's intervening if, which increaseSpeedLocked's own cap
 // already is (the trigger only exists for a player with speed, so the
-// CR 702.179c branch never runs from here).
-var speedIncreaseBody = DelayedBody("speed/increase", func(g *Game, _ *StackItem, p EffectParams) error {
+// CR 702.179c branch never runs from here). Its footprint is the
+// controller's FootprintIncreaseSpeed (speed_footprint.go, #8545).
+var SpeedIncreaseBody = DelayedBody("speed/increase", func(g *Game, _ *StackItem, p EffectParams) error {
 	g.increaseSpeedLocked(p.Player)
 	return nil
-})
+}).FootprintOfController(FootprintStep{Kind: FootprintIncreaseSpeed})
