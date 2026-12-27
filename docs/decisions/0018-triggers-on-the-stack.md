@@ -9440,8 +9440,9 @@ No snapshot, wire or closure-field change. What each card does, its label and Pr
 described, and so are the cards written with the same helpers. New kinds are in `game/damage_reward_footprints.go`.
 
 1. **Ramirez DePietro, Pillager** ("exile the top card of that player's library … you may cast that card") is
-   `FootprintDamagedPlayerExilesTop`, Fallen Shinobi's step, with one card. Breeches, Edward Kenway's second row and
-   Rev, Tithe Extractor's exile use the same step.
+   `FootprintDamagedPlayerExilesTop`, Fallen Shinobi's step, with one card. Edward Kenway's second row and
+   Rev, Tithe Extractor's exile use the same step. Breeches, Brazen Plunderer doesn't: its one trigger covers every
+   opponent hit (#9065), which the step can't say, so it keeps asking.
 2. **Scion of Calamity** ("destroy target artifact or enchantment that player controls") is `FootprintDestroyTargets`.
    So are Sunder Shaman, Throat Slitter, Rustmouth Ogre and the playtest Joven and Chandler.
 3. **Quartzwood Crasher** is `FootprintTokenSizedByDamage`: a created token whose power is the triggering damage. The

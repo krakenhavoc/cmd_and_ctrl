@@ -20,18 +20,11 @@ import (
 // cards — the ramp half of the same attack. Both partners in the
 // same deck is the intended line.
 //
-// "One or more … deal damage to your opponents" — no "combat" in
-// the printed text, so a Pirate's non-combat damage counts too:
-// damagedOpponentByAnyDamage, not damagedOpponent.
-//
-// It is also CR 603.2c's per-player collapse (#784):
-// OncePerBatchPerPlayer fires this trigger at most once per opponent
-// per damage batch, matching the printed "for each opponent dealt
-// damage" — the count is opponents damaged, not Pirates that dealt
-// the damage. Three Pirates into three DIFFERENT opponents still
-// makes three Treasures (one trigger per opponent, one Treasure
-// each), and three Pirates into the SAME opponent now makes one, not
-// three.
+// No "combat" in the printed text, so a Pirate's noncombat damage counts too.
+// The whole batch of damage is one trigger, and its one creation makes a
+// Treasure for each opponent hit (effects.OneOrMoreDamagedYourOpponents): three
+// Pirates into three opponents make three, and "create one additional
+// Treasure" (Xorn) adds one, not three.
 //
 // Partner is a deck-construction rule (CR 702.124h) that internal/deck
 // reads off the oracle text (#2874), so Malcolm can be one of two
@@ -45,16 +38,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatchPerPlayer(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				if effects.DamagedOpponentByAnyDamage(ev, source.Controller, g) == uuid.Nil {
-					return false
-				}
-				dealer, ok := g.LookupCardForEffect(ev.Source)
-				return ok && effects.IsPirate(game.ThroughTextOf(source, dealer))
-			}, "Malcolm — create a Treasure", effects.Do(effects.CreateToken{
-				Template: effects.TreasureToken(),
-				N:        1,
-			}))),
+			effects.OneOrMoreDamagedYourOpponents("Malcolm — create a Treasure", effects.Cmdr2B05PirateDealtDamageToAPlayer,
+				func(ctx *effects.Context, opponents []uuid.UUID) error {
+					return effects.CreateToken{Template: effects.TreasureToken(), N: len(opponents)}.Apply(ctx)
+				}),
 		},
 	})
 }

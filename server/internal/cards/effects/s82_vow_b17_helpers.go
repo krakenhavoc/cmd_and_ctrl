@@ -15,9 +15,7 @@ import (
 // Imitation).
 func VowB17SpiritCopyException(withFlying bool) func(t *game.Card) {
 	return func(t *game.Card) {
-		t.Power, t.Toughness = 1, 1
-		t.VariableToughness = false
-		t.PrintedPTKnown = true
+		t.SetCopyExceptionPT(1, 1)
 		v := game.PrintedValues{TypeLine: t.TypeLine}
 		v.AddSubtype("Spirit")
 		t.TypeLine = v.TypeLine

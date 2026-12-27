@@ -134,6 +134,10 @@ type PrintedValues struct {
 	// exception dropped the copied colour-defining ability (CR 707.9d).
 	ColorCDADropped bool
 
+	// PTCDADropped is Card.PTCDADropped: a size-setting exception dropped
+	// the copied ability that defines power and toughness (CR 707.9d).
+	PTCDADropped bool `json:",omitempty"`
+
 	// LostKeywords is Card.LostKeywords: the printed keywords a copy
 	// exception took away (CR 707.9b, #5675).
 	LostKeywords []string `json:",omitempty"`
@@ -327,6 +331,7 @@ func printedValuesOf(src Card) PrintedValues {
 		Keywords:             copyStringSlice(src.Keywords),
 		GrantedAbilities:     copyStringSlice(src.GrantedAbilities),
 		ColorCDADropped:      src.ColorCDADropped,
+		PTCDADropped:         src.PTCDADropped,
 		LostKeywords:         copyStringSlice(src.LostKeywords),
 		CopyLostAbilities:    copyLostAbilities(src.CopyLostAbilities),
 		PrintsTapAbility:     src.PrintsTapAbility,
@@ -426,15 +431,54 @@ func (v *PrintedValues) SetStartingLoyalty(n int) {
 // 0/0" (Mimeoplasm, Revered One, #4464). Also rewrites the active face's
 // stats and drops the variable-toughness stand-in, so the flat printed
 // fields still equal Faces[ActiveFace] and a copy of a `*/*` creature is a
-// plain 0/0 rather than a characteristic-defined one.
+// plain 0/0 rather than a characteristic-defined one. The copied object's
+// own power- and toughness-defining ability is not copied (CR 707.9d).
 func (v *PrintedValues) SetPowerToughness(power, toughness int) {
 	v.Power, v.Toughness = power, toughness
 	v.VariableToughness = false
 	v.PrintedPTKnown = true
+	v.PTCDADropped = true
 	if v.ActiveFace >= 0 && v.ActiveFace < len(v.Faces) {
-		f := &v.Faces[v.ActiveFace]
-		f.Power, f.Toughness, f.VariableToughness = power, toughness, false
+		v.Faces[v.ActiveFace].setExceptionPT(power, toughness)
 	}
+}
+
+// SetCopyExceptionPT is SetPowerToughness for a token copy's template: the
+// one helper every "except it's 1/1" clause calls. Writing t.Power directly
+// in an exception is the bug: the copied `*` ability would then overwrite it.
+func (c *Card) SetCopyExceptionPT(power, toughness int) {
+	c.Power, c.Toughness = power, toughness
+	c.VariableToughness = false
+	c.PrintedPTKnown = true
+	c.PTCDADropped = true
+	if c.ActiveFace >= 0 && c.ActiveFace < len(c.Faces) {
+		c.Faces = copyFaceSlice(c.Faces)
+		c.Faces[c.ActiveFace].setExceptionPT(power, toughness)
+	}
+	c.effective = nil
+}
+
+// setExceptionPT writes a copy exception's size onto the face it changes, so
+// a transforming copy still has it when that face comes back up.
+func (f *Face) setExceptionPT(power, toughness int) {
+	f.Power, f.Toughness, f.VariableToughness = power, toughness, false
+	f.PTCDADropped = true
+}
+
+// withoutPTCDA is the object's statics less the ones that define its own
+// power and toughness, when a copy exception supplied those (CR 707.9d).
+func (c *Card) withoutPTCDA(all []StaticAbility) []StaticAbility {
+	if !c.PTCDADropped {
+		return all
+	}
+	out := make([]StaticAbility, 0, len(all))
+	for i := range all {
+		if all[i].Layer == Layer7PT && all[i].SubLayer == SubLayer7A_CDA {
+			continue
+		}
+		out = append(out, all[i])
+	}
+	return out
 }
 
 // AddCardType adds a card type the copy has "in addition to its
@@ -816,6 +860,7 @@ func (c *Card) setPrintedValues(v PrintedValues) {
 	c.Keywords = v.Keywords
 	c.GrantedAbilities = v.GrantedAbilities
 	c.ColorCDADropped = v.ColorCDADropped
+	c.PTCDADropped = v.PTCDADropped
 	c.LostKeywords = v.LostKeywords
 	c.CopyLostAbilities = v.CopyLostAbilities
 	c.PrintsTapAbility = v.PrintsTapAbility
@@ -882,6 +927,7 @@ func (c *Card) restorePrintedSelf() {
 	// always empty) grant list, so this restores rather than clears.
 	c.GrantedAbilities = v.GrantedAbilities
 	c.ColorCDADropped = v.ColorCDADropped
+	c.PTCDADropped = v.PTCDADropped
 	c.LostKeywords = v.LostKeywords
 	c.CopyLostAbilities = v.CopyLostAbilities
 	c.PrintsTapAbility = v.PrintsTapAbility

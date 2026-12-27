@@ -117,9 +117,7 @@ func gutTokenCopiesOf(ctx *Context, card uuid.UUID, variant string) error {
 		return nil
 	}
 	if ex.power > 0 {
-		tmpl.Power, tmpl.Toughness = ex.power, ex.toughness
-		tmpl.VariableToughness = false
-		tmpl.PrintedPTKnown = true
+		tmpl.SetCopyExceptionPT(ex.power, ex.toughness)
 	}
 	for _, kw := range ex.keywords {
 		if !slices.Contains(tmpl.Keywords, kw) {

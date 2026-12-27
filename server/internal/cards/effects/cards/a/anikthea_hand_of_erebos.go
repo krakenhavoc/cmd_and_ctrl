@@ -60,9 +60,7 @@ var aniktheaZombieCopy = effects.ExileThenTokenCopyTail("exile-then-token-copy/a
 			v.AddSubtype(sub)
 		}
 		t.TypeLine = v.TypeLine
-		t.Power, t.Toughness = 3, 3
-		t.VariableToughness = false
-		t.PrintedPTKnown = true
+		t.SetCopyExceptionPT(3, 3)
 		t.SetCopyExceptionColors(reader.TextColors("B")...)
 	}
 })

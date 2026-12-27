@@ -30,13 +30,16 @@ import (
 // printed; a second batch that arrives after the first trigger has
 // resolved is a second trigger, which is also what paper does.
 //
-// No simplification.
+// Simplification (#9066): cascade and discover exile their cards one at a
+// time, which is one trigger for each card (its ruling). The engine
+// exiles them as one batch, so Laelia gets one counter.
 func init() {
 	const grow = "Laelia, the Blade Reforged — a +1/+1 counter"
 	effects.Register(effects.Spec{
 		OracleID:        "a0be9bb2-3234-4c6c-b8ce-0879b1f43003",
 		Name:            "Laelia, the Blade Reforged",
-		Completeness:    effects.CompletenessFull,
+		Completeness:    effects.CompletenessCaveats,
+		Caveats:         []string{"When several cards are exiled one after another, such as until a nonland card turns up, Laelia gets one +1/+1 counter instead of one for each card."},
 		PrintedKeywords: []string{"haste"},
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverThisAttacks("Laelia, the Blade Reforged — exile the top card, play it this turn", func(g *game.Game, item *game.StackItem) error {

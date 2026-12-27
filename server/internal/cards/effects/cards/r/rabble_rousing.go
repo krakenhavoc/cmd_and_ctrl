@@ -38,7 +38,8 @@ import (
 // hid, captured as the object in Build (CR 607.2a). A hidden land is
 // played during the resolution — in the declare-attackers step — with
 // the turn's land drop (CR 608.2g, CR 305.2a); a hidden spell is a {0}
-// grant the player casts right after (ADR 0091). See PlayHiddenCard.
+// grant the player casts afterwards (ADR 0091), which may wait until later
+// in the turn (effects.HiddenPlayCaveat).
 const RabbleRousingOracleID = "2e420001-2b3d-4eb7-b01c-3a49d5e241c2"
 
 const rabbleRousingLabel = "Rabble Rousing — create that many Citizens"
@@ -47,7 +48,8 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     RabbleRousingOracleID,
 		Name:         "Rabble Rousing",
-		Completeness: effects.CompletenessFull,
+		Completeness: effects.CompletenessCaveats,
+		Caveats:      []string{effects.HiddenPlayCaveat},
 		Triggered: []game.TriggeredAbility{
 			effects.Hideaway("Rabble Rousing", 5),
 			effects.OncePerBatch(game.TriggeredAbility{
