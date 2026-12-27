@@ -56,10 +56,18 @@ const (
 	// range (CR 801.15, 801.16), and an emperor's draw is their team's
 	// (CR 809.5c). Not a loss, so never gated and never replaced.
 	LeftInADraw LossCause = "draw"
+	// LossTeam — the player's team lost, and nothing of their own did it:
+	// their teammate at a Two-Headed Giant table (CR 810.8a, 810.8b) or
+	// their emperor (CR 809.5b) lost or conceded (#9351). The event's
+	// Target is that player. A teammate whose own loss applies in the same
+	// batch keeps their own cause. Never gated: the gates were read for
+	// the player who lost.
+	LossTeam LossCause = "team"
 )
 
 // GatableLossCauses are the five causes a "can't lose the game" gate
-// can stop, in CR 704.5 order. Everything except LossConcede.
+// can stop, in CR 704.5 order. Everything except LossConcede, LossTeam
+// and LeftInADraw.
 var GatableLossCauses = []LossCause{LossLife, LossEmptyDraw, LossPoison, LossCommanderDamage, LossEffect}
 
 // Outcome kinds and causes. Strings, because they are the wire's
@@ -182,6 +190,35 @@ func IsStopResolution(err error) bool { return errors.Is(err, ErrStopResolution)
 //
 //nolint:unparam // the gate is read per cause; every caller today is an effect's loss
 func (g *Game) loseGameLocked(p *Player, cause LossCause, source uuid.UUID) bool {
+	return g.loseGameInBatchLocked(p, cause, source, nil)
+}
+
+// lossBatch is the players who lose of their own accord in one batch and
+// why, so that one of them who goes out with their team before their turn
+// in the batch keeps their own cause (teamLeavesWithLocked, #9351).
+type lossBatch map[uuid.UUID]LossCause
+
+// effectLossBatchLocked is the lossBatch of an effect that says each of
+// `players` loses the game: those who can. Caller must hold g.mu.
+func (g *Game) effectLossBatchLocked(players []*Player) lossBatch {
+	if !g.teamsInPlayLocked() {
+		return nil
+	}
+	batch := lossBatch{}
+	for _, p := range players {
+		if p != nil && !p.Eliminated && g.canLoseLocked(p, LossEffect) {
+			batch[p.ID] = LossEffect
+		}
+	}
+	return batch
+}
+
+// loseGameInBatchLocked is loseGameLocked for one loss of a batch.
+//
+// Caller must hold g.mu.
+//
+//nolint:unparam // as loseGameLocked
+func (g *Game) loseGameInBatchLocked(p *Player, cause LossCause, source uuid.UUID, batch lossBatch) bool {
 	if p == nil || p.Eliminated {
 		return false
 	}
@@ -192,7 +229,7 @@ func (g *Game) loseGameLocked(p *Player, cause LossCause, source uuid.UUID) bool
 	if g.replaceLossLocked(p, cause) {
 		return false
 	}
-	return g.leaveGameLocked(p, cause, source)
+	return g.leaveGameAsLocked(p, departure{cause: cause, source: source, batch: batch})
 }
 
 // checkGameOverLocked runs after every batch of departures — an SBA
@@ -360,8 +397,9 @@ func (g *Game) rangedWinLocked(winners []*Player, source uuid.UUID) bool {
 		}
 	}
 	left := false
+	batch := g.effectLossBatchLocked(losers)
 	for _, o := range losers {
-		if g.loseGameLocked(o, LossEffect, source) {
+		if g.loseGameInBatchLocked(o, LossEffect, source, batch) {
 			left = true
 		}
 	}

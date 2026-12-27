@@ -3462,7 +3462,7 @@ type PlayerView struct {
 	// LossCause is why an eliminated player left (#4879): the engine's
 	// game.LossCause, the same vocabulary as a LogEliminated entry's
 	// cause ("life", "empty_draw", "poison", "commander_damage",
-	// "effect", "concede"). Public, like the log line. Empty while the
+	// "effect", "concede", "draw", "team"). Public, like the log line. Empty while the
 	// player plays, and for a player restored from a snapshot that
 	// predates it. The client draws the decked-out cue and its "Decked"
 	// stone for "empty_draw" (CR 704.5b).

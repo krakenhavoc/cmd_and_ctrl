@@ -27,6 +27,9 @@
   // An arriving decked stone waits for the library's ghost
   // (TableEffects.svelte) to reach its badge beat, not for a burst.
   //
+  // A player who went out only because their teammate did (cause "team",
+  // #9351) gets a stone that says so, in place of the R. I. P.
+  //
   // #4912: the stone carries a Final board button, the one thing on it a
   // player can reach (it alone takes pointer events). It opens the read-
   // only viewer of what the player had when they left the game
@@ -65,6 +68,10 @@
 
   const eliminated = $derived(seat.eliminated === true);
   const decked = $derived(seatDecked(seat));
+  const withTeam = $derived(seat.loss_cause === "team");
+  const epitaph = $derived(
+    decked ? L.tombstoneDecked : withTeam ? L.tombstoneTeam : L.tombstoneRip,
+  );
   const name = $derived(seat.display_name ?? seat.name);
   const finalBoard = $derived(hasFinalBoard(seat));
 
@@ -193,7 +200,7 @@
       <svg class="cross" viewBox="0 0 12 16" aria-hidden="true">
         <path d="M5 0h2v4h4v2H7v10H5V6H1V4h4z" fill="currentColor" />
       </svg>
-      <span class="rip">{decked ? L.tombstoneDecked : L.tombstoneRip}</span>
+      <span class="rip" class:team={withTeam}>{epitaph}</span>
       <span class="who">{name}</span>
       {#if commander}
         <span class="commander">{commander}</span>
@@ -289,6 +296,13 @@
     /* The letter-spacing trails the last letter; pull the text back to centre. */
     margin-right: -0.22em;
     text-shadow: 0 2px 4px rgba(0, 0, 0, 0.7);
+  }
+  /* A phrase, not three letters: smaller and tighter, on one line. */
+  .rip.team {
+    font-size: 0.85rem;
+    letter-spacing: 0.04em;
+    margin-right: -0.04em;
+    white-space: nowrap;
   }
   .compact .rip,
   .snug .rip {

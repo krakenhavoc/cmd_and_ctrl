@@ -912,7 +912,8 @@ type LogEvent struct {
 	// Amount is the signed or counting payload: life delta, damage
 	// dealt, cards drawn. On a LogEliminated entry it is 1 when the
 	// player conceded and 0 when they lost — kept beside Cause for
-	// clients that predate it.
+	// clients that predate it. For a loss to poison it is the count that
+	// applied when that was not ten (#9351).
 	Amount int `json:"amount,omitempty"`
 	// Delta is, on a LogCounters entry, the SIGNED change the entry
 	// records (#4442, ADR 0209 §3): +2 for two counters put on, -1 for
@@ -926,8 +927,9 @@ type LogEvent struct {
 	// the same reason.
 	Delta int `json:"delta,omitempty"`
 	// Cause is why a LogEliminated player left ("life", "empty_draw",
-	// "poison", "commander_damage", "effect", "concede" — the engine's
-	// game.LossCause) or how a LogGameOver game ended
+	// "poison", "commander_damage", "effect", "concede", "draw", "team" — the
+	// engine's game.LossCause; for "team", TargetSeat is the teammate
+	// whose loss it was) or how a LogGameOver game ended
 	// ("last_standing", "effect", "all_lost"). ADR 0057 Decision 7.
 	// On a LogZone entry for a permanent leaving the battlefield it is
 	// why it left (game.LeaveCause, #4395, ADR 0209 §3): "destroy" (an
@@ -2052,6 +2054,10 @@ func projectEvent(ev game.Event, seatOf func(uuid.UUID) int, turn *int, step *st
 		if ev.Label == string(game.LossConcede) {
 			base.Amount = 1 // conceded, rather than lost
 		}
+		if ev.PoisonLethal != 0 {
+			base.Amount = ev.PoisonLethal
+		}
+		base.setTarget(ev.Target, seatOf)
 		base.CardID = uuidStringOrEmpty(ev.CardID)
 		return base, true
 
@@ -3263,6 +3269,9 @@ func renderEliminatedText(e LogEvent, actor, cardName string) string {
 	if e.Cause == string(game.LeftInADraw) {
 		return fmt.Sprintf("%s left the game in a draw (%s)", actor, nameOr(cardName, "an effect"))
 	}
+	if e.Cause == string(game.LossTeam) {
+		return fmt.Sprintf("%s lost the game with their team", actor)
+	}
 	why := ""
 	switch game.LossCause(e.Cause) {
 	case game.LossLife:
@@ -3270,7 +3279,8 @@ func renderEliminatedText(e LogEvent, actor, cardName string) string {
 	case game.LossEmptyDraw:
 		why = "drew from an empty library"
 	case game.LossPoison:
-		why = "10 poison counters"
+		// #9351: Amount is the count that applied when it was not ten.
+		why = fmt.Sprintf("%d poison counters", cmp.Or(e.Amount, game.PoisonLethal))
 	case game.LossCommanderDamage:
 		why = "commander damage"
 	case game.LossEffect:
@@ -3646,6 +3656,10 @@ func renderLogTextOf(e *LogEvent, cardName, targetName string) string {
 				return fmt.Sprintf("%s won the game (%s)", actor, cardName)
 			}
 			return fmt.Sprintf("%s won the game", actor)
+		}
+		// #9351: the last team standing wins together (CR 104.2c).
+		if len(e.seatNames) > 1 {
+			return fmt.Sprintf("%s won the game: last team standing", naturalList(e.seatNames))
 		}
 		return fmt.Sprintf("%s won the game: last player standing", actor)
 	case LogWinPrevented:
