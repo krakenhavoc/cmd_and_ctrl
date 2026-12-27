@@ -43,23 +43,3 @@ func countersAddedTo(a *triggerAccess, id uuid.UUID, kind string) (int, bool) {
 	}
 	return add, true
 }
-
-// counterPlacementReplacedLocked reports a replacement on the
-// battlefield that watches counters being placed (Hardened Scales,
-// Doubling Season): it can put more counters than a step says. An
-// EntryOnly replacement applies only to its own object's entry.
-//
-// Caller must hold g.mu.
-func (g *Game) counterPlacementReplacedLocked() bool {
-	if CatalogReplacements == nil || g.Battlefield == nil {
-		return false
-	}
-	for i := range g.Battlefield.Cards {
-		for _, r := range CatalogReplacements(catalogAbilityKeyOf(&g.Battlefield.Cards[i])) {
-			if !r.EntryOnly && (len(r.Watches) == 0 || triggerWatches(r.Watches, EventCounterPlaced)) {
-				return true
-			}
-		}
-	}
-	return false
-}
