@@ -1029,6 +1029,9 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			}
 			if p.purposePriced(ps) {
 				v, reason, purposed = p.purposeValue(st, ps, cp.XValue, nil, false), "activate (declared purpose)", true
+				// #9043 (activated_sweep_net.go): a partial wipe at half of
+				// the whole wipe's price.
+				v -= p.activatedSweepExcess(st, ps, cp.XValue)
 				// #7632 (searched_land_drop.go): a landcycling's land is
 				// this turn's drop. Only a declared one: Knight of the
 				// Reliquary's row declares `lands` and `tutors` for one land.
@@ -1047,6 +1050,14 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 						return suicideValue, "activate declined: the death drains it sets off would kill the bot"
 					}
 					v -= dv
+					// #9044 (sweep_life_joined.go): with the life the row costs.
+					if p.cfg.PriceSweepDrains {
+						dv, refuse = p.joinedSweepLife(st, []int{moveLife(m)}, []int{st.sweepDrainLoss(ps.sweeps, cp.XValue, p.cfg.DrainOthersOnly)})
+						if refuse {
+							return suicideValue, "activate declined: the life it pays and its deaths' drains would take it below the floor"
+						}
+						v -= dv
+					}
 				}
 				// #8368 (sweep_stops_kill.go): at low life, the wipe that
 				// stops the attack that kills the bot next, as a cast one.
@@ -2089,6 +2100,13 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 			} else {
 				v -= dv
 			}
+		}
+		// #9044 (sweep_life_joined.go): and both come out of the life the
+		// cast leaves, not out of the bot's full life.
+		if life, refuse := p.castSweepLife(st, m, card, cp, ps); refuse {
+			return suicideValue, "cast declined: the life it pays and its deaths' drains would take it below the floor"
+		} else {
+			v -= life
 		}
 		// #8305 (sweep_opposing_tokens.go): nor one whose deaths give an
 		// opponent the tokens that kill the bot next.

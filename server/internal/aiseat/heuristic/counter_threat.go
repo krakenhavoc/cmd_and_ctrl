@@ -294,6 +294,17 @@ func (st *state) sweepCostBy(cfg Config, s *protocol.SweepView, caster string, x
 	if st.evals[st.me] == nil {
 		return 0
 	}
+	after := st.sweepAfterBy(cfg, s, caster, x)
+	if after == nil {
+		return 0
+	}
+	return st.w.ScoreEval(st.evals, st.me) - st.w.ScoreEval(after, st.me)
+}
+
+// sweepAfterBy is every seat's evaluation once sweep s, cast by `caster`,
+// has taken what it removes off each seat's board, or nil when it removes
+// nothing.
+func (st *state) sweepAfterBy(cfg Config, s *protocol.SweepView, caster string, x int) map[string]*SeatEval {
 	loss := map[string]float64{}
 	share := map[string]float64{}
 	cards := st.view.Battlefield.Cards
@@ -307,7 +318,7 @@ func (st *state) sweepCostBy(cfg Config, s *protocol.SweepView, caster string, x
 		}
 	}
 	if len(share) == 0 {
-		return 0
+		return nil
 	}
 	for i := range cards {
 		c := &cards[i]
@@ -342,7 +353,7 @@ func (st *state) sweepCostBy(cfg Config, s *protocol.SweepView, caster string, x
 		}
 		after[id] = e
 	}
-	return st.w.ScoreEval(st.evals, st.me) - st.w.ScoreEval(after, st.me)
+	return after
 }
 
 // countersAt counts, for each opponent's spell on the stack, the cards

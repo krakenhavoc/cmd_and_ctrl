@@ -656,6 +656,20 @@ type AnswerConfig struct {
 	// baseline and `heuristic-without:HeldSweepChargesBody`) the body is
 	// priced alone, and the bot can cast its commander into its own wipe.
 	HeldSweepChargesBody bool
+	// ActivatedSweepNetsBoard prices an activated Partial sweep that also
+	// takes the bot's permanents (Nevinyrral's Disk) at half of the whole
+	// wipe's net board change (activated_sweep_net.go, #9043, judged111).
+	// Off (the baseline and `heuristic-without:ActivatedSweepNetsBoard`)
+	// half of each permanent is taken, which can read a wipe that loses
+	// the bot more than it gains as a gain.
+	ActivatedSweepNetsBoard bool
+	// RemovalStopsReadySweep prices removal of an opposing permanent whose
+	// activated sweep its controller can use before the bot's next turn,
+	// but not in response now, at least at what that sweep would cost the
+	// bot (ready_sweep_removal.go, #9055, bot247). Off (the baseline and
+	// `heuristic-without:RemovalStopsReadySweep`) such a permanent is
+	// priced by its body alone.
+	RemovalStopsReadySweep bool
 	// PriceWastedTargets prices an instant's or a sorcery's pick of an
 	// indestructible opposing permanent at a quarter of its removal
 	// price, and a second pick of the same opposing permanent or spell
@@ -735,6 +749,15 @@ type AnswerConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:PriceSweepOwnDeathLoss`.
 	PriceSweepOwnDeathLoss bool
+	// JoinSweepLifeLoss prices the life a sweep costs to cast (an X paid in
+	// life, or life in the move's declared cost) and the life its deaths
+	// take from the bot (the opponents' declared drains, its own declared
+	// death losses) as one loss from its life, and refuses the move when
+	// the whole takes the bot below LifeFloor (sweep_life_joined.go,
+	// #9044). On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:JoinSweepLifeLoss`, where each part is priced from
+	// the bot's full life.
+	JoinSweepLifeLoss bool
 	// PriceOwnRemoval prices a pick of the bot's own permanent by a spell
 	// that declares it removes ("remove" in its answers) and nothing that
 	// helps (protect, survive, pump) at what losing the permanent costs,
@@ -1245,6 +1268,10 @@ func answerDefaults(c *AnswerConfig) {
 	c.SweepXFloor = true
 	// #8078: a body cast in place of its own castable wipe pays for it.
 	c.HeldSweepChargesBody = true
+	// #9043: an activated wipe is priced on the whole board it takes.
+	c.ActivatedSweepNetsBoard = true
+	// #9055: removal at an opponent's ready Disk saves the bot's board.
+	c.RemovalStopsReadySweep = true
 	// #3615: no removal at what it cannot remove.
 	c.PriceWastedTargets = true
 	// data35: no edict at a player with nothing to sacrifice.
@@ -1269,6 +1296,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.PriceSweepOpposingDeathTokens = true
 	// #8441: and the life its own death triggers take from the bot.
 	c.PriceSweepOwnDeathLoss = true
+	// #9044: the X and the drains are one loss.
+	c.JoinSweepLifeLoss = true
 	// #6566: no removal at its own permanent.
 	c.PriceOwnRemoval = true
 	// #7781: a removal cast's own picks come after opponents'.
@@ -1541,6 +1570,8 @@ func answerBaseline(c *AnswerConfig) {
 	c.PriceColoredSweeps = false
 	c.SweepXFloor = false
 	c.HeldSweepChargesBody = false
+	c.ActivatedSweepNetsBoard = false
+	c.RemovalStopsReadySweep = false
 	c.PriceWastedTargets = false
 	c.EmptyEdictBullets = false
 	c.ExileIgnoresIndestructible = false
@@ -1553,6 +1584,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.PriceSweepAftermath = false
 	c.PriceSweepOpposingDeathTokens = false
 	c.PriceSweepOwnDeathLoss = false
+	c.JoinSweepLifeLoss = false
 	c.PriceOwnRemoval = false
 	c.RemovalOrdersOwnLast = false
 	c.BareModesRemove = false
