@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-27T17:10:00Z,strength,feat/bot-r11-bot244-2@982720d24720,"simic-ramp,jund-landfall,otc-desert-bloom,m3c-tricky-terrain;jund-landfall,atraxa-superfriends,group-hug,dimir-ninjas",4,32,0,heuristic vs heuristic-without:LandfallBestCastPricesUnlocked+LandfallPayoffKeepsBestCast (tables 1-2 of a run stopped after them; written by hand)
