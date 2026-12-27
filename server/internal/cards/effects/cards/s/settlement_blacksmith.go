@@ -30,8 +30,8 @@ func init() {
 			effects.InterveningIf(effects.CondBoard{
 				Name: "you control an Equipment",
 				Test: func(ctx *effects.Context) bool { return hasEquipment(ctx.Game, ctx.Controller()) },
-			}, effects.On(game.EventETB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-				return effects.Self(ev, source, lki, g) && hasEquipment(g, source.Controller)
+			}, effects.WhenThisEntersIf(func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+				return hasEquipment(g, source.Controller)
 			}, "Settlement Blacksmith — draw a card", effects.Do(effects.DrawCards{N: 1}))),
 		},
 	})
