@@ -266,6 +266,14 @@ const (
 	// it. The delayed trigger it leaves is ordered on its own when it
 	// triggers, so the order two of them were created in never shows.
 	FootprintScheduleForEventCard FootprintKind = "schedule_for_event_card"
+	// FootprintScheduleForObject: one delayed trigger is created about the
+	// object the item names in Params.Object, whatever has become of it
+	// (decayed's "sacrifice it at end of combat", CR 702.147a, CR 603.7a,
+	// #8656). Creating it reads nothing, emits no event and changes no
+	// object, player or zone, so the step touches nothing. The delayed
+	// trigger is ordered on its own when it triggers, and finds the object
+	// then, so the order two of them were created in never shows.
+	FootprintScheduleForObject FootprintKind = "schedule_for_object"
 	// FootprintExileEventAttacker: the creature the item's triggering
 	// EventAttack names (Trigger.Event.CardID) is exiled, and once it is
 	// in exile one delayed trigger is created naming it, to return it
@@ -520,8 +528,9 @@ const (
 	FootprintCreateTokenCopyOfSource FootprintKind = "create_token_copy_of_source"
 	// FootprintCreateTokenCopyOfTarget: the controller creates one token
 	// that is a copy of the item's first card target, tapped and attacking
-	// the player the item's triggering attack is at (Satya, Aetherflux
-	// Genius, #8489; TokenAttacking is required). The copy is read exactly
+	// what its controller chooses as it resolves (CR 508.4; Satya,
+	// Aetherflux Genius, #8489, #9067; TokenAttacking is required). The
+	// choice is read as attackPick. The copy is read exactly
 	// as FootprintCreateTokenCopyOfSource reads its own, off the target's
 	// copiable values, and refused for the same definitions; a target whose
 	// printed toughness is 0 or less is refused too, since the copy would
@@ -884,6 +893,10 @@ var keyedBodyFootprints = map[string][]FootprintStep{
 	// and writes only a +N/+N pinned to it (#8683). Melee beside battle
 	// cry, or beside another described pump, then asks for no order.
 	meleePumpBody.key: {{Kind: FootprintPumpObject, N: 1}},
+	// CR 702.147a: decayed's "sacrifice it at end of combat"
+	// (scheduleDecayedSacrificeLocked, #8656), keyed by its on-disk name.
+	// It schedules the sacrifice even if the creature has already left.
+	"decayed/schedule": {{Kind: FootprintScheduleForObject}},
 	// CR 702.93a, CR 702.79a: "return it to the battlefield under its
 	// owner's control with a +1/+1 [-1/-1] counter on it"
 	// (resolveDiesReturn), and Hound of Urabrask's oildying (#8284).
@@ -1301,6 +1314,12 @@ type triggerAccess struct {
 	// or lands as it resolves (#8572): a card another item adds to that
 	// hand, or shows them, can change the pick.
 	handPick bool
+	// attackPick is set when the item's controller chooses, as it
+	// resolves, what a token it makes attacks (CR 508.4, #9067): among the
+	// opponents, planeswalkers and battles that can be attacked then. The
+	// permanents are in reads; attackPickLearnsFrom and mayAddAttackTarget
+	// have the rest.
+	attackPick bool
 	// landWatches are the event kinds the triggers of a land the item may
 	// put onto the battlefield watch. Like tokenWatches, but the land
 	// enters after everything its own item does, so only the events of
@@ -2298,6 +2317,14 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	if b.handPick && (a.draws[b.controller] > 0 || a.cards[b.controller] || a.reveals()) {
 		return triggerOrderWhy{reason: TriggerOrderReasonLibrary}
 	}
+	if b.attackPick {
+		if attackPickLearnsFrom(a, b) {
+			return triggerOrderWhy{reason: TriggerOrderReasonDecision, card: g.whyCardNameLocked(b.source), player: b.controller, pick: true}
+		}
+		if a.mayAddAttackTarget() {
+			return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: g.whyCardNameLocked(b.source), event: EventETB}
+		}
+	}
 	// b reads the lands its controller controls, and a changes one.
 	if b.landReads && g.changesLandsOfLocked(a, b.controller) {
 		return triggerOrderWhy{reason: TriggerOrderReasonCondition, card: g.whyCardNameLocked(b.source)}
@@ -2448,7 +2475,7 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 		// 800.4a), which a board condition sees, and is no longer one
 		// of the players a life or hand condition compares.
 		if b.life[p]&lifeUp != 0 || b.cards[p] || b.playerReads[p] || b.boardReads || b.graveyardReads || b.graveyardGrowOnly || b.counterSetReads ||
-			b.landReads || b.lifeReads[p] != 0 || b.handReads[p] != 0 {
+			b.landReads || b.attackPick || b.lifeReads[p] != 0 || b.handReads[p] != 0 {
 			return triggerOrderWhy{reason: TriggerOrderReasonElimination, player: p}
 		}
 		if g.touchesObjectsOfLocked(b, p) {
@@ -3305,7 +3332,7 @@ func footprintReveals(steps []FootprintStep) bool {
 			FootprintTargetPlayerLosesLife, FootprintDamageAttackedPlayer, FootprintCounterOnSource, FootprintDoubleCountersOnSource,
 			FootprintCounterOnEachSubtype, FootprintCounterOnEachCreature, FootprintExileTargets, FootprintCounterOnTargets, FootprintEnergy, FootprintPlayerCounter, FootprintCreateToken,
 			FootprintInvestigate, FootprintMonarch, FootprintHeadChef, FootprintPumpSource, FootprintPumpObject,
-			FootprintScheduleForEventCard, FootprintKeywordOnSubject, FootprintUntapSource, FootprintRestrictSource, FootprintTapTargets, FootprintCondition,
+			FootprintScheduleForEventCard, FootprintScheduleForObject, FootprintKeywordOnSubject, FootprintUntapSource, FootprintRestrictSource, FootprintTapTargets, FootprintCondition,
 			FootprintUntapLandsYouControl, FootprintUntapCounteredYouControl, FootprintUntapNonlandYouControl, FootprintDamageTargetPlayer, FootprintDamageCaster, FootprintCasterLosesLife,
 			FootprintPumpTargets, FootprintUntapTargets, FootprintTapOrUntapTargets, FootprintAlterTargets, FootprintReturnSourceToHand, FootprintTapSource, FootprintExileDeadCardWithSource, FootprintExileDiscardedCard, FootprintExileEventAttacker,
 			FootprintWardTax, FootprintAddMana, FootprintEventAttackerDamagesController, FootprintProliferate,
@@ -3365,7 +3392,7 @@ func footprintDecides(steps []FootprintStep) bool {
 			FootprintDamageAttackedPlayer, FootprintCounterOnSource, FootprintDoubleCountersOnSource, FootprintCounterOnEachSubtype, FootprintCounterOnEachCreature, FootprintExileTargets, FootprintCounterOnTargets,
 			FootprintDraw, FootprintMill, FootprintMillEachOpponent, FootprintEnergy, FootprintPlayerCounter,
 			FootprintCreateToken, FootprintInvestigate, FootprintMonarch, FootprintHeadChef,
-			FootprintPumpSource, FootprintPumpObject, FootprintScheduleForEventCard, FootprintKeywordOnSubject,
+			FootprintPumpSource, FootprintPumpObject, FootprintScheduleForEventCard, FootprintScheduleForObject, FootprintKeywordOnSubject,
 			FootprintManifest, FootprintImpulseExile, FootprintUntapSource, FootprintRestrictSource, FootprintTapTargets, FootprintCondition,
 			FootprintUntapLandsYouControl, FootprintUntapCounteredYouControl, FootprintUntapNonlandYouControl, FootprintDamageTargetPlayer, FootprintDamageCaster, FootprintCasterLosesLife,
 			FootprintPumpTargets, FootprintUntapTargets, FootprintTapOrUntapTargets, FootprintAlterTargets, FootprintReturnSourceToHand, FootprintTapSource, FootprintExileDeadCardWithSource, FootprintExileDiscardedCard, FootprintDamagedPlayerMills,
@@ -3439,6 +3466,43 @@ func untapsOnly(a *triggerAccess) bool {
 		}
 	}
 	return true
+}
+
+// attackPickLearnsFrom reports whether b's controller, choosing what b's
+// token attacks (CR 508.4, #9067), could know more once a has resolved,
+// or another player deciding for a could know the choice: a shows a
+// hidden card, or another player decides something as a resolves.
+// Everything else a does is public and the same in every order, so the
+// player can choose with it in mind.
+func attackPickLearnsFrom(a, b *triggerAccess) bool {
+	if a.draws[b.controller] > 0 || a.cards[b.controller] || a.reveals() {
+		return true
+	}
+	if a.optional && a.chooser != b.controller {
+		return true
+	}
+	for _, s := range a.steps {
+		if s.Kind == FootprintWardTax || s.Kind == FootprintDamagedPlayerDiscards {
+			return true
+		}
+	}
+	return false
+}
+
+// mayAddAttackTarget reports whether the item could give an attacking
+// token one more thing to attack: a planeswalker or battle entering, or a
+// permanent becoming one. One already there is in the pick's reads, and a
+// player who could leave the game is the elimination rule's.
+func (a *triggerAccess) mayAddAttackTarget() bool {
+	if a.grantsTypes || a.emits[EventETB] && len(a.entries) == 0 {
+		return true
+	}
+	for _, e := range a.entries {
+		if c := (Card{TypeLine: e.typeLine}); e.typeLine == "" || c.IsPlaneswalker() || c.IsBattle() {
+			return true
+		}
+	}
+	return false
 }
 
 // mayPutCreatureCard reports whether the item can put a card, not a
@@ -3587,8 +3651,9 @@ func tapsOnly(a *triggerAccess) bool {
 // item may set.
 func (g *Game) keyedTriggerAccessLocked(t *StackItem, steps []FootprintStep) (triggerAccess, bool) {
 	params := t.Params
-	if stepsPumpObject(steps) {
-		// Exalted's attacker, and nothing else in Params (trig60).
+	if stepsNameObject(steps) {
+		// Exalted's attacker (trig60) or the decayed creature (#8656), and
+		// nothing else in Params.
 		o := params.Object
 		if o.ID == uuid.Nil || !reflect.DeepEqual(params, EffectParams{Object: o}) {
 			return triggerAccess{}, false
@@ -3611,11 +3676,11 @@ func (g *Game) keyedTriggerAccessLocked(t *StackItem, steps []FootprintStep) (tr
 	return a, true
 }
 
-// stepsPumpObject reports a footprint with a FootprintPumpObject step,
-// which reads the item's Params.Object.
-func stepsPumpObject(steps []FootprintStep) bool {
+// stepsNameObject reports a footprint with a step about the item's
+// Params.Object.
+func stepsNameObject(steps []FootprintStep) bool {
 	for _, s := range steps {
-		if s.Kind == FootprintPumpObject {
+		if s.Kind == FootprintPumpObject || s.Kind == FootprintScheduleForObject {
 			return true
 		}
 	}
@@ -4349,6 +4414,8 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		}
 		a.reads[t.Trigger.Event.CardID] = true
 		a.ownReads = true
+	case FootprintScheduleForObject:
+		// It adds a delayed trigger and touches nothing else.
 	case FootprintDraw:
 		a.cards[you] = true
 		a.draws[you] += s.N
@@ -4601,12 +4668,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			return false
 		}
 	case FootprintCreateTokenCopyOfTarget:
-		// From an attack at a player still in the game, or at a permanent
-		// one defends (Satya's token attacks that player).
-		if !s.TokenAttacking || t.Trigger == nil || t.Trigger.Event.Kind != EventAttack {
-			return false
-		}
-		if p := g.playerByIDLocked(g.defendingPlayerForAttackLocked(t.Trigger.Event.Target)); p == nil || p.Eliminated {
+		if !s.TokenAttacking {
 			return false
 		}
 		if len(targets) == 0 {
@@ -4621,6 +4683,14 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		}
 		if !g.addTokenCopyOfLocked(a, t, targets[0], true) {
 			return false
+		}
+		// What it attacks is chosen as it resolves (#9067), and with one
+		// thing to attack another item could still add a second.
+		a.attackPick = true
+		for _, ref := range g.AttackTargetsForEffect(you) {
+			if ref.Kind != AttackTargetPlayer {
+				a.reads[ref.ID] = true
+			}
 		}
 	case FootprintCreateOneOfTokens:
 		// Every option, as if each were made: the union of what any

@@ -767,8 +767,8 @@ var footprintConformanceCases = map[string]conformanceCase{
 				t.Fatalf("seeding energy: %v", err)
 			}
 		}},
-	"AttackingCopyOfTargetAndEnergy": {step: effects.AttackingCopyOfTargetAndEnergy{N: 2, Label: "Footprint conformance — sacrifice it",
-		EndStep: conformanceReturnBody}, target: true, attacked: true},
+	"AttackingCopyOfTargetAndEnergy": {step: effects.AttackingCopyOfTargetAndEnergy{N: 2, Name: "Footprint conformance",
+		Then: conformanceCopyThenEnergy}, target: true, attacked: true},
 	// #8617: Demonic Covenant's token, mill and self-sacrifice, with a
 	// tail that always sacrifices.
 	"CreateTokenThenMillMaySacrificeThis": {step: effects.CreateTokenThenMillMaySacrificeThis{
@@ -1005,6 +1005,9 @@ func answerConformancePrompts(t *testing.T, g *game.Game) {
 		c := g.PendingChoices[0]
 		var err error
 		switch c.Kind {
+		case game.PendingChoicePayAmount:
+			// How many of the tokens attack the first thing (#9067): all.
+			err = g.ResolvePayAmount(c.ID, c.Chooser, c.PayAmount.Max)
 		case game.PendingChoiceScry:
 			err = g.ResolveScry(c.ID, c.Chooser, c.ScryCards, nil)
 		case game.PendingChoiceSurveil:
@@ -1575,6 +1578,11 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 // conformanceEnergyPaid is the paid half of MayPayEnergy's case.
 var conformanceEnergyPaid = effects.EnergyPaidSteps("footprint-conformance/energy-paid",
 	effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}, effects.TapChosenTarget{})
+
+// conformanceCopyThenEnergy is the rest of AttackingCopyOfTargetAndEnergy's
+// case, whose delayed trigger never fires here.
+var conformanceCopyThenEnergy = effects.AttackingCopyThenEnergy("footprint-conformance/copy-then-energy",
+	"Footprint conformance — sacrifice it", conformanceReturnBody)
 
 // conformanceReturnBody is the delayed body ScheduleForTheDeadCard's case
 // queues. The probe never lets it trigger.

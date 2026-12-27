@@ -16,9 +16,10 @@ import (
 //	 mana value."
 //
 // "Up to one" means the trigger goes on the stack with no target and still
-// gives the energy. The copy enters tapped and attacking the player (or
-// planeswalker's controller) Satya was attacking; it was never declared as
-// an attacker, so attack triggers do not fire for it (CR 508.4). The
+// gives the energy. The copy enters tapped and attacking whatever its
+// controller chooses as the trigger resolves, asked when there is more than
+// one thing to attack (CR 508.4, #9067); it was never declared as an
+// attacker, so attack triggers do not fire for it. The
 // energy comes first, so it can pay for the token that same turn. At the
 // next end step (of any turn) a delayed trigger asks for energy equal to
 // the token's mana value as it resolves and sacrifices the token unless it
@@ -42,11 +43,14 @@ func init() {
 			Key:       "Satya, Aetherflux Genius — create a tapped and attacking token copy; you get {E}{E}",
 			Targets: effects.Beneficial(effects.Another(effects.TargetCreature("up to one other target nontoken creature you control",
 				effects.YouControl(), effects.Not(effects.IsTokenPredicate())).WithCount(0, 1))),
-			Effect: effects.Do(effects.AttackingCopyOfTargetAndEnergy{N: 2,
-				Label:   "Satya, Aetherflux Genius — sacrifice the token unless you pay {E} equal to its mana value",
-				EndStep: effects.GapB45SatyaSacrificeBody}),
+			Effect: effects.Do(effects.AttackingCopyOfTargetAndEnergy{N: 2, Name: "Satya, Aetherflux Genius", Then: satyaTokenMade}),
 			// #7381: declared, so the bot sees what the copy's entry does.
 			Purpose: game.Purpose{Fires: game.FiresSelfAttacks, CopiesCreature: &game.CopiesCreature{Nontoken: true}},
 		}},
 	})
 }
+
+// satyaTokenMade is the energy and the end-step sacrifice once the token
+// is made. An on-disk key: never renamed, never reused.
+var satyaTokenMade = effects.AttackingCopyThenEnergy("attacking-tokens/satya-aetherflux-genius-energy-and-sacrifice",
+	"Satya, Aetherflux Genius — sacrifice the token unless you pay {E} equal to its mana value", effects.GapB45SatyaSacrificeBody)
