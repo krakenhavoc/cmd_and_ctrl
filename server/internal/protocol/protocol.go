@@ -54,6 +54,9 @@ const (
 	// KindDraftPick (client → server) is a seat's pick on the draft
 	// socket: DraftPickPayload.
 	KindDraftPick Kind = "draft_pick"
+	// KindDraftSelect (client → server) is what a seat has chosen for its
+	// pick and not confirmed: DraftSelectPayload (#8792).
+	KindDraftSelect Kind = "draft_select"
 	// KindDraftChoice (client → server) answers a colour prompt of the
 	// draft view's `prompts` (#6102): DraftChoicePayload.
 	KindDraftChoice Kind = "draft_choice"
@@ -529,6 +532,16 @@ type DraftActionPayload struct {
 type DraftChoicePayload struct {
 	Prompt int    `json:"prompt"`
 	Color  string `json:"color"`
+}
+
+// DraftSelectPayload is the payload of a draft_select frame: the cards
+// chosen so far for the pick at Round and Pick, replacing any sent
+// before. Empty clears the choice. It is never answered: one that is out
+// of date is dropped.
+type DraftSelectPayload struct {
+	Round int      `json:"round"`
+	Pick  int      `json:"pick"`
+	Cards []string `json:"cards"`
 }
 
 // DraftPickPayload is the payload of a draft_pick frame: the cards the

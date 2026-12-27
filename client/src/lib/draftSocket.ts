@@ -146,6 +146,15 @@ export class DraftSocket {
   }
 
   /**
+   * Tells the server what is chosen for the pick at `round` and `pick` and
+   * not confirmed (#8792), so that is what the viewer gets if the timer runs
+   * out. No cards clears it. The server never answers.
+   */
+  select(round: number, pick: number, cards: readonly string[]): string | null {
+    return this.send("draft_select", { round, pick, cards: [...cards] });
+  }
+
+  /**
    * Turns a face-up card face down to look (#6102): a seat for Illusionary
    * Informant, a pack target for Whispergear Sneak.
    */

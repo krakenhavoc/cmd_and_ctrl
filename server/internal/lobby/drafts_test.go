@@ -557,6 +557,24 @@ func TestInviteJoinStartAndThePickTwoDraft(t *testing.T) {
 	if e := hc.expectError(id); e.Code != protocol.CodeDraftPickRefused {
 		t.Fatalf("picking from another seat's pack: %+v", e)
 	}
+	// A selection is kept for the seat that made it and nobody else
+	// (#8792). It is not answered; the refused frame after it says it was
+	// read.
+	hc.send(protocol.KindDraftSelect, protocol.DraftSelectPayload{Round: 1, Pick: 1, Cards: []string{hv.Pack[0].ID}})
+	id = hc.send(protocol.KindDraftSelect, "not an object")
+	if e := hc.expectError(id); e.Code != protocol.CodeBadRequest {
+		t.Fatalf("a malformed selection: %+v", e)
+	}
+	page2 := s.dial(t, v.ID, host.Token)
+	if sel := page2.next().Selected; len(sel) != 1 || sel[0] != hv.Pack[0].ID {
+		t.Fatalf("a second page of the host's opens with %v selected", sel)
+	}
+	page2.drain()
+	other := s.dial(t, v.ID, guest.Token)
+	if other.next(); strings.Contains(string(other.raw[0]), `"selected"`) {
+		t.Fatal("the guest's view carries a selection")
+	}
+	other.drain()
 	id = hc.send(protocol.KindAction, map[string]string{"type": "pass_priority"})
 	if e := hc.expectError(id); e.Code != protocol.CodeBadRequest {
 		t.Fatalf("a game frame on the draft socket: %+v", e)

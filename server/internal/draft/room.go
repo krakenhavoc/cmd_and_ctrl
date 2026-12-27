@@ -463,6 +463,18 @@ func (r *Room) PickWith(seat uuid.UUID, o PickOptions) error {
 	return nil
 }
 
+// Select records what a person has chosen and not confirmed
+// (Draft.Select). It changes nothing anybody else sees, so no view is
+// sent, not even to the seat: an answer would race the person's next
+// click.
+func (r *Room) Select(seat uuid.UUID, round, pick int, cards []string) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if !r.closed && r.d.Select(seat, round, pick, cards) {
+		r.lastHuman = r.clock()
+	}
+}
+
 // Leave takes a person out of their seat and closes their sockets. It
 // reports how many people are still seated.
 func (r *Room) Leave(seat uuid.UUID) (humans int, err error) {

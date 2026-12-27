@@ -2495,6 +2495,12 @@ a stale one, and is not disconnected for falling behind. An `error` or a
 - `pack` is the pack the viewer holds, absent once they have picked from
   it and are waiting for the others. `picks` is the viewer's own picks in
   the order taken.
+- `selected` (additive, `omitempty`, #8792) is the ids of the `pack` cards
+  the viewer has chosen and not confirmed, as last told by
+  [`draft_select`](#draft_select-client--server), so a page that loads or
+  reconnects can show them. `picked_for` (additive, `omitempty`) is the ids
+  of the `picks` that were taken for the viewer, because the timer ran out
+  or they were away. Both are in the viewer's own view only.
 - Each card of `pack`, `picks` and `pool` carries a `rating` object
   ([ADR 0222](decisions/0222-formats-beyond-commander-standard-1v1-and-booster-draft.md)
   §7, amendment 2026-11-11, #5703): what a screen shows beside the card. It is
@@ -2653,6 +2659,25 @@ note of the drafter's. A prompt does not hold up the picks; one still open
 after the next pick step, and every one at the end of the draft, is answered
 by the bot's rule. A refusal is an `error` frame with code
 `draft_pick_refused`.
+
+### `draft_select` (client → server)
+
+```json
+{ "v": 0, "kind": "draft_select", "id": "…", "payload": { "round": 1, "pick": 5, "cards": ["c41"] } }
+```
+
+What the viewer has chosen for this pick and not confirmed (#8792), sent
+each time it changes. `cards` replaces what was sent before; an empty list
+clears it. When the server picks for the seat, at the deadline or while it is
+away, it takes these cards, and the bot chooses only what is missing. If more
+are chosen than the pick takes, the last ones chosen are taken. A seat that
+must draft at random still does.
+
+`round` and `pick` are those of the view the cards were chosen from. A
+selection for any other pick, or one naming a card the pack does not hold, is
+dropped without an answer. One that is kept is not answered either, and no
+view is sent for it: `seq` does not move and no other seat can tell. It lives
+through a dropped socket. A client sends its selection again on a new socket.
 
 ### `draft_pick` (client → server)
 

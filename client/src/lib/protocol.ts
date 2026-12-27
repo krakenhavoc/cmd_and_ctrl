@@ -25,6 +25,8 @@ export type Kind =
   // socket; lib/draftSocket.ts sends and reads them.
   | "draft"
   | "draft_pick"
+  // #8792: the cards chosen for the pick and not confirmed yet.
+  | "draft_select"
   // #6102: a colour choice on the draft socket (Regicide, Paliano).
   | "draft_choice"
   | "draft_action"
