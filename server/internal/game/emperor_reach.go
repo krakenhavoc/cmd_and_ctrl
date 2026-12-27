@@ -139,6 +139,60 @@ func (g *Game) effectReachesAllLocked(ids []uuid.UUID) []uuid.UUID {
 	return out
 }
 
+// affectedWithinInfluenceLocked is CR 801.10 for the locked set of a
+// continuous effect a spell or ability makes as it resolves ("all
+// creatures get -X/-X until end of turn", Toxic Deluge): the members the
+// resolving effect may affect (#9146). The set is locked at resolution
+// (CR 611.2c), so this is asked once, as the record is registered. The
+// input is returned as it is when nothing is filtered.
+//
+// Caller must hold g.mu.
+func (g *Game) affectedWithinInfluenceLocked(set []AffectedObject) []AffectedObject {
+	if !g.emperorInPlayLocked() || g.resolvingControllerLocked() == uuid.Nil {
+		return set
+	}
+	out := set[:0:0]
+	for _, a := range set {
+		if g.effectReachesLocked(a.ID) {
+			out = append(out, a)
+		}
+	}
+	return out
+}
+
+// continuousEffectReachesLocked is CR 801.10 for a continuous effect
+// that picks its objects as each layer pass runs: a static ability ("Creatures
+// your opponents control get -2/-2", Elesh Norn, Grand Cenobite) or a
+// live-rule record. It affects `target` only when the target is within
+// the range of influence of the effect's controller: the source's
+// controller, or its owner when it has none. The target is placed with
+// its controller, or its owner when it has none, and a battle with its
+// protector too (CR 801.2d). Always true at a table without a limited
+// range, for a source or target the gate can't place, and for a plane or
+// phenomenon (CR 801.18) (#9146).
+//
+// Caller must hold g.mu (the layer pass does).
+func (g *Game) continuousEffectReachesLocked(source, target *Card) bool {
+	if g == nil || source == nil || target == nil || !g.emperorInPlayLocked() {
+		return true
+	}
+	ctrl := source.Controller
+	if ctrl == uuid.Nil {
+		ctrl = source.Owner
+	}
+	holder := target.Controller
+	if holder == uuid.Nil {
+		holder = target.Owner
+	}
+	if ctrl == uuid.Nil || holder == uuid.Nil || g.WithinInfluenceLocked(ctrl, holder) {
+		return true
+	}
+	if target.ProtectorPlayerID != uuid.Nil && g.WithinInfluenceLocked(ctrl, target.ProtectorPlayerID) {
+		return true
+	}
+	return g.planarCardLocked(source.InstanceID) != nil
+}
+
 // triggerEventInInfluenceLocked reports whether a trigger event happened
 // entirely within the range of influence of the source's controller (CR
 // 801.7). The event is placed by what it names: its actor, its target

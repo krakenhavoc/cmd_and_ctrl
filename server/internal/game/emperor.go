@@ -364,6 +364,11 @@ func (g *Game) noteInfluenceSeatsLocked() {
 			s = s.With(i)
 		}
 	}
+	if s != g.InfluenceSeats {
+		// A static ability's reach reads the ring (CR 801.10, #9146),
+		// so a cached layer pass is stale once it changes.
+		g.layerVersion.Add(1)
+	}
 	g.InfluenceSeats = s
 }
 
