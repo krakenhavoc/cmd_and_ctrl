@@ -61,7 +61,7 @@ The link opens the table; a signed-in player's seat is rejoined the usual way (`
 
 - **The server sends**, through `discord.Bot.SendDM`, from a small notifier goroutine fed by the lobby: the server is where the engine, the hub and the preferences are. The gateway bot is not involved.
 - **Discord refuses the DM** (`50007`, "Cannot send messages to this user": DMs from server members off, the bot blocked, or the person left the server): the notifier records `dm_failed_at` and stops sending to that person. Settings shows "Discord refused the last message. Check that you allow DMs from the CMD & CTRL server's members." Turning any switch off and on again clears it.
-- **429** waits `retry_after` (capped) once; anything else is logged at WARN and dropped. A notification is never retried late: a "your turn" that arrives after you have moved is worse than none.
+- **429** waits `retry_after` (capped) once; anything else is logged at WARN and dropped. A notification that failed is never retried late: a "your turn" that arrives after you have moved is worse than none.
 - **No bot token** (every environment but production): the feature is off, the Notifications section is hidden, and the routes answer 503.
 
 ### 5. Storage and API
@@ -80,6 +80,13 @@ The notice gains a short paragraph: if you turn on notifications, CMD & CTRL ask
 ## Amendment 2026-12-13: Scheduled games
 
 [ADR 0215](0215-scheduled-games-discord-scheduled-events-and-rsvp-seats.md) §9 adds a fourth switch, **Scheduled games** (`notification_prefs.scheduled`, migration 0044, #3321). It is off by default, like these three, and sent whether or not the person is away. The 10-minute window applies, keyed by the scheduled table.
+
+## Amendment 2026-12-27: a held-back turn message, and the way back to the table
+
+Two owner decisions.
+
+- **"Your turn" waits out the 10-minute window** ([#8932](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8932)). §2 dropped a "your turn" the window held back, so a player told that the table had started, and then waited on, heard nothing more. It now goes when the window has passed, if the engine is still waiting on that seat and the seat is still away. One message goes, however many turns were missed. The window itself is unchanged, and so is "no late retries" for a send that failed. Nothing new is stored: the clocks are in memory, as in §5.
+- **A table's link survives signing in** ([#8933](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8933)). Opened signed out, §3's link leads to the front page; the sign-in now comes back to that table. The way back is [ADR 0112](0112-signed-in-home-player-mode-and-one-decks-page.md) §3 item 7's: kept in the browser, and rebuilt from the table's id, so it is always a page of this site. Signing out at a table, or being removed from it, leaves no way back; a session that ran out does.
 
 ## Consequences
 
