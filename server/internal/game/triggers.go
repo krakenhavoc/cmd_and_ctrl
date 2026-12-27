@@ -161,6 +161,17 @@ type GraveyardWatch struct {
 	GraveyardMovesOnly bool
 }
 
+// LeaveWatch declares what a row that watches permanents leaving the
+// battlefield sees, so the trigger-order check can read its filter
+// without calling AppliesTo (#8617).
+type LeaveWatch struct {
+	// Creature: only a permanent that was a creature as it last existed
+	// on the battlefield (CR 603.10a), whatever else the row asks:
+	// Athreos, Shroud-Veiled's "whenever a creature with a coin counter
+	// on it dies or is put into exile".
+	Creature bool
+}
+
 // DamageWatch declares what a row that watches damage being dealt sees,
 // so the trigger-order check can read its filter without calling
 // AppliesTo (#8177).
@@ -230,6 +241,14 @@ type TriggeredAbility struct {
 	// TestGraveyardWatchRowsMatchOnlyTheirFilter probes for every catalog
 	// row that declares one.
 	GraveyardWatch GraveyardWatch
+
+	// LeaveWatch is the filter of a row that watches permanents leaving
+	// the battlefield, declared as data beside its AppliesTo (#8617). The
+	// zero value declares nothing. It is a promise the trigger-order check
+	// relies on (reactorLocked): AppliesTo matches no exit the filter
+	// excludes, which TestLeaveWatchRowsMatchOnlyTheirFilter probes for
+	// every catalog row that declares one.
+	LeaveWatch LeaveWatch
 
 	// DamageWatch is the filter of a row that watches damage being dealt,
 	// declared as data beside its AppliesTo (ADR 0018's amendment of
