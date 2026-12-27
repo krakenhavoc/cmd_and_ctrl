@@ -1179,6 +1179,59 @@ func TestB06BloodchiefAscensionDrainsOncePerCardIntoAnOpponentsGraveyard(t *test
 	}
 }
 
+// A token isn't a card (CR 108.2b), so a token an opponent owns dying is not
+// "a card is put into an opponent's graveyard", for the Ascension or for The
+// Haunt of Hightower, which reads the same clause. A creature card still is.
+func TestB06OpponentsGraveyardTriggersIgnoreADyingToken(t *testing.T) {
+	const (
+		hauntOfHightowerOracle = "e70f5520-1b9c-4351-8484-30f0dc692e01"
+		murderOracle           = "938b4e2c-88d9-4637-bc00-e228920c9a78"
+	)
+	murder := func(t *testing.T, g *game.Game, opp *game.Player, token bool) {
+		t.Helper()
+		var victim uuid.UUID
+		if token {
+			g.WithWriteLock(func() { _ = g.CreateTokenForEffect(opp.ID, effects.TokenCard("3/3 green Beast"), 1) })
+			victim = effectstest.FindBattlefieldByName(g, "Beast")
+		} else {
+			victim = effectstest.SeedCreature(g, "Bear", opp.ID)
+		}
+		effectstest.CastCatalogSpell(t, g, "Murder", "Instant", murderOracle,
+			[]game.TargetRef{{Kind: game.TargetCard, ID: victim}})
+		effectstest.PassPriorityAroundTable(t, g)
+		if g.Battlefield.Contains(victim) {
+			t.Fatal("Murder should have destroyed the creature")
+		}
+	}
+	for _, tc := range []struct {
+		name  string
+		token bool
+		want  int
+	}{{"token", true, 0}, {"card", false, 1}} {
+		t.Run("Bloodchief Ascension/"+tc.name, func(t *testing.T) {
+			g := effectstest.NewCatalogGame(t)
+			me, opp := g.Seats[g.Turn.ActiveSeat], g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+			b06QuestedAscension(g, me.ID, 3)
+			myLife, oppLife := me.Life, opp.Life
+			murder(t, g, opp, tc.token)
+			effectstest.B06AnswerAllTriggerPrompts(t, g, me.ID, true)
+			if opp.Life != oppLife-2*tc.want || me.Life != myLife+2*tc.want {
+				t.Errorf("opponent %d → %d, me %d → %d; want %d drain(s) of 2", oppLife, opp.Life, myLife, me.Life, tc.want)
+			}
+		})
+		t.Run("The Haunt of Hightower/"+tc.name, func(t *testing.T) {
+			g := effectstest.NewCatalogGame(t)
+			me, opp := g.Seats[g.Turn.ActiveSeat], g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+			haunt := effectstest.PushCatalogPermanent(g, me.ID, "The Haunt of Hightower", "Legendary Creature — Vampire", hauntOfHightowerOracle, false)
+			murder(t, g, opp, tc.token)
+			effectstest.PassPriorityAroundTable(t, g)
+			if n := effectstest.CounterCount(g, haunt, game.CounterPlusOne); n != tc.want {
+				t.Errorf("%d +1/+1 counters, want %d", n, tc.want)
+			}
+		})
+	}
+}
+
 func TestB06BloodchiefAscensionSeesSpellsResolvingAndBeingCountered(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	me, opp := g.Seats[g.Turn.ActiveSeat], g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
