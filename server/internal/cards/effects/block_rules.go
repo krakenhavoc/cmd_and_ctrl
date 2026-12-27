@@ -498,7 +498,8 @@ func YouHaveCardsInHandAtLeast(n int) func(*game.Game, uuid.UUID) bool {
 // Beastie Befriender's Beast token; CR 506.5, 509.1b). A restriction on
 // the creature itself: a declaration in which it is its controller's
 // only blocker is illegal. Another blocker of theirs, on any attacker
-// (one that can't block alone too), makes it legal. No scope: the rule
+// (one that can't block alone too), makes it legal; so does a teammate's
+// under shared team turns (CR 805.10d). No scope: the rule
 // is always about the permanent that prints it. See
 // game.BlockRule.NotAlone.
 func CantBlockAlone() game.BlockRule {
@@ -509,7 +510,8 @@ func CantBlockAlone() game.BlockRule {
 // unless at least N other creatures block" (Orcish Conscripts, #6197;
 // CR 509.1b). The companion family of CantBlockAlone, which is this
 // with N = 1. The others counted are the same defending player's
-// (CR 802.4b), on any attacker.
+// (CR 802.4b), or their team's under shared team turns (CR 805.10d), on
+// any attacker.
 func CantBlockUnlessNOtherCreaturesBlock(n int) game.BlockRule {
 	return game.BlockRule{NotAlone: true, NotAloneMinOthers: n}
 }

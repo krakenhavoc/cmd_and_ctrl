@@ -364,6 +364,7 @@ func (g *Game) clearBlockStateLocked() {
 	g.blockedAttackers = nil
 	// #1279: and which defenders have completed it.
 	g.blocksDeclared = nil
+	g.blocksHeld = nil
 	g.blockDeclarationClosed = false
 }
 
@@ -416,7 +417,8 @@ func (g *Game) attackerBlockedLocked(attacker uuid.UUID) bool {
 // complete, so an attacker at the top of the step — before the
 // defender had clicked anything — read as unblocked, and ninjutsu was
 // available a beat early. It now waits for the defender to finish,
-// pass, or have no legal block at all.
+// pass, or have no legal block at all. Under shared team turns that is
+// the whole defending team (CR 805.10d, #9085).
 //
 // Caller must hold g.mu (read or write).
 func (g *Game) UnblockedAttackerForEffect(id uuid.UUID) bool {

@@ -25,8 +25,8 @@ import (
 // or not, since this is not a {T} cost (CR 302.6) and Kitt may tap herself.
 // "When you do" is a reflexive trigger (CR 603.12) that fires only if both
 // creatures really were tapped, and it chooses its target then: a creature
-// controlled by the player whose turn it is (the active player, fixed as
-// the trigger resolves), who may be Kitt's controller. The target gets
+// controlled by "that player", the one the trigger's event names (CR
+// 805.4d), who may be Kitt's controller. The target gets
 // +2/+2 and trample until end of turn and is goaded (CR 701.15), through
 // the same one body.
 //
@@ -39,7 +39,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Kitt Kanto, Mayhem Diva — create a 1/1 green and white Citizen creature token",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 green and white Citizen"), N: 1})),
-			effects.AtBeginningOfEachCombat("Kitt Kanto, Mayhem Diva — you may tap two untapped creatures you control; when you do, target creature that player controls gets +2/+2 and gains trample until end of turn, then goad it",
+			effects.AtBeginningOfThatPlayersCombat(effects.AnyPlayer, "Kitt Kanto, Mayhem Diva — you may tap two untapped creatures you control; when you do, target creature that player controls gets +2/+2 and gains trample until end of turn, then goad it",
 				kittKantoAsk),
 		},
 	})
@@ -90,7 +90,7 @@ var kittKantoTap = effects.AskedPickRule("choose-cards/kitt-kanto-tap-two",
 		return effects.ReflexiveTrigger{
 			Label:  "Kitt Kanto, Mayhem Diva — target creature that player controls gets +2/+2 and gains trample until end of turn; goad it",
 			Body:   kittKantoBoostBody,
-			Params: game.EffectParams{Player: effects.ActivePlayerIDOf(ctx.Game)},
+			Params: game.EffectParams{Player: ctx.Trigger().Event.Actor},
 		}.Apply(ctx)
 	})
 

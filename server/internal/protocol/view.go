@@ -4638,7 +4638,8 @@ type CardView struct {
 
 	// CantBlockAlone marks a creature that "can't block alone" (#5396,
 	// game.BlockRule.NotAlone; CR 506.5, 509.1b): it may block only
-	// beside another blocker of its controller's. Public, read off its
+	// beside another blocker of its controller's, or of their teammate's
+	// in Two-Headed Giant (CR 805.10d). Public, read off its
 	// abilities; cleared on a face-down permanent.
 	CantBlockAlone bool `json:"cant_block_alone,omitempty"`
 	// GoadedBy is the player ID whose goad on this creature is the most

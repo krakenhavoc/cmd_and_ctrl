@@ -105,6 +105,11 @@ In combat:
 - The teammate's creatures join the active seat's declaration. The declaration verb has always taken each creature's own controller, so the team has one combined attack (805.10b).
 - The active seat's pass in declare attackers hands the open declaration to its teammate, who is offered its own creatures' attacks; the teammate's pass ends it, with the checkpoint and the lock-in (805.10b, #8618, `attackDeclarationHandsToTeammateLocked`). The active seat's own attack requirements are still judged at its pass. Before #8618 the active seat's pass ended the declaration, so once it had attacked, its teammate could not.
 - Either defending player may block a creature attacking either of them, or a planeswalker or battle of theirs (805.10d, `defendsAgainstLocked`). The same predicate decides who still owes a block declaration and what a "must block" requirement reads.
+- *(#9085)* The team's blocks are announced together (805.10d). A defending player who finishes first can't block any more, but their blocks, `EventBlockersDeclared` and `EventAttacksUnblocked` wait in `Game.blocksHeld` until their teammate finishes. Until then no attacker reads as blocked or unblocked, so Coveted Jewel doesn't trigger on an attacker the teammate goes on to block. Both players' blocks are announced first, then each player's events, still naming that player.
+- *(#9159)* The combined block is legal, or not, as a whole (805.10d, 509.1b). A teammate's blocker is company for "can't block alone", Orcish Conscripts and Okk (`block_not_alone.go`).
+  - A creature short of company may be declared, and its controller may finish, while a teammate who is still declaring has a creature that could supply it. When that teammate finishes without doing so, the creature is taken out before anything is announced. If its controller is still declaring, they may block some other way.
+  - A lone blocker about to be taken out obeys no requirement, so the last player to finish may owe the block instead.
+  - Not covered: one creature from each player on a menace attacker. The first is refused with `too_few_blockers`, because an incomplete count is never staged.
 - "The defending player" of an attacker stays the player it attacks (805.10e), which is what `defendingPlayerForAttackerLocked` already returns.
 
 **Slice 2c** *(amendment, 2026-12-27, lane var2hg8, #8521)*. It closes the gaps this section used to list:
@@ -113,6 +118,7 @@ In combat:
   - A teammate's "at the beginning of your upkeep" now triggers. So do suspend's tick, the initiative, the monarch's draw, rad counters and a delayed "your next upkeep", and every active player's `UpkeepsBegun` rises.
   - On a repeat event, an ability that already triggered on an earlier event of the same step does not trigger again. The exception is an ability whose "each player's" or "each opponent's" paragraph refers to "that player" or "that opponent", read from its rules text. So Howling Mine triggers once for each player of the active team, and Baleful Force triggers once.
   - `EventStepBegan` is still announced once. `StepBegan(step, true)` ("at the beginning of combat on your turn") matches any active-team player's source.
+  - *(#9037)* The beginning of combat is announced for the active seat by `EventStepBegan`, and for each other active player by `EventTeammateBeginCombat`, straight after it. The second event exists only under shared team turns; free-for-all and Emperor tables log nothing new. `effects.AtBeginningOfThatPlayersCombat` watches both, for "at the beginning of combat on each player's / each opponent's turn" abilities that refer to that player: Sentinel of the Eternal Watch, Citadel Siege (Dragons), Peace in Our Time, Web of Inertia, Champions of Minas Tirith, Fight or Flight, Jace, Multiverse Architect, Zinnia, Born for the Stage and Kitt Kanto, Mayhem Diva. "Combat on your turn" and "each combat" stay on `EventStepBegan` alone.
 - **CR 502.3: untapping.** Each active player decides which of their own permanents untap, the active seat first, under their own caps and opt-outs (`team_untap.go`). The team's permanents untap together after the last answer.
   - While a teammate is still to be asked, the prompt uses the continuation `choose-cards/untap-choice-team` and carries that teammate's permanents. The paused step is still a restore point.
   - A free-for-all table's prompt is unchanged.
@@ -146,8 +152,6 @@ In combat:
 - **Price of Glory** destroys neither active player's lands, and the auto-tapper's toll for it (`TapToll.OffTurnOnly`) is told whether it is the tapping player's turn.
 - **Attacks stay their controller's.** Both teammates pass the "are you an active player" gate now, so the counts behind it ("creatures you attacked with", "opponents you attacked", "during their last turn") take only the attacks of creatures that player controlled (`attackIsPlayersLocked`).
 - An Emperor table is unchanged: each player takes their own turn there (CR 809.4).
-
-**Known limits, not rules gaps in this slice:** Sentinel of the Eternal Watch's "at the beginning of combat on each opponent's turn ... that player" still triggers once per team turn and targets the active seat's creatures. CR 805.4d would trigger it once for each active player, because the beginning-of-combat event is announced once.
 
 ### 8. Wire
 

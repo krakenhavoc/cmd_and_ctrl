@@ -101,7 +101,7 @@ func (g *Game) LoneBlockRefusalsForEffect() map[uuid.UUID][]LoneBlockRefusal {
 
 // MinBlockersForEffect is the fewest creatures that may block
 // `attacker` (CR 509.1b): 2 for menace, more for a rule that says so,
-// while the player defending against it is still declaring blockers;
+// while a player who may block it is still declaring blockers;
 // 0 when there is no minimum, or no declaration it could matter to.
 // The client reads it to know how many blockers a group needs before it
 // is sent, and which blocks go with a blocker taken back out of one.
@@ -111,7 +111,7 @@ func (g *Game) MinBlockersForEffect(attacker *Card) int {
 	if attacker == nil || attacker.AttackingTarget == uuid.Nil || g.Turn.Step != StepDeclareBlockers {
 		return 0
 	}
-	if g.BlockDeclarationStatusLocked(g.defendingPlayerForAttackerLocked(attacker)) != BlockDeclarationPending {
+	if g.defendingPlayerForAttackerLocked(attacker) == uuid.Nil || g.blockDeclarationCompleteForAttackerLocked(attacker) {
 		return 0
 	}
 	min, _ := g.blockerBoundsLocked(attacker)
