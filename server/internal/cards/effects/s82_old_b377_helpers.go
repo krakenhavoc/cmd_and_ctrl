@@ -32,13 +32,15 @@ func S82OldB377ShuffleTargetIntoOwnersLibrary(g *game.Game, item *game.StackItem
 // turn. If it's an Aura, enchanted creature gets +P/+T until end of turn
 // instead" (Everflame Eidolon): a bestowed Aura boosts the creature it
 // enchants, anything else boosts the source itself. Read as the ability
-// resolves (CR 608.2h): an Aura that has fallen off is a creature again.
+// resolves: a bestowed Aura that has fallen off is a creature again, and an
+// Aura that has left the battlefield is judged as it last existed there
+// (CR 608.2h), so it still boosts the creature it last enchanted.
 func S82OldB377PumpSelfOrEnchanted(label string, power, toughness int) func(g *game.Game, item *game.StackItem) error {
 	return func(g *game.Game, item *game.StackItem) error {
 		ctx := NewContext(g, item)
 		target := item.SourceCardID
-		if src, ok := g.LookupCardForEffect(item.SourceCardID); ok && src.IsAura() {
-			host := AttachedHostFor(g, item.SourceCardID)
+		if src, ok := ctx.SourcePermanent(); ok && KeywordSliceContains(src.Characteristic.Subtypes, "Aura") {
+			host := LastAttachedHost(g, item)
 			if host == nil {
 				return nil
 			}

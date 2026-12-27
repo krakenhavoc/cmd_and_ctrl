@@ -10,18 +10,13 @@ import (
 // announced targets is a creature or planeswalker the modifier source's
 // controller controls — Kasmina, Enigmatic Mentor's "Spells your
 // opponents cast that target a creature or planeswalker you control cost
-// {2} more to cast". Pair it with OpponentsSpell and set ReadsTargets.
+// {2} more to cast". A creature spell on the stack or a creature card in a
+// graveyard is neither (TargetedPermanentYouControl). Pair it with
+// OpponentsSpell and set ReadsTargets.
 func TargetsACreatureOrPlaneswalkerYouControl() CostPredicate {
 	return func(q game.CostQuery) bool {
-		if q.Game == nil {
-			return false
-		}
 		for _, t := range q.Targets {
-			if t.Kind != game.TargetCard {
-				continue
-			}
-			if c, ok := q.Game.LookupCardForEffect(t.ID); ok && c.Controller == q.Source.Controller &&
-				(c.IsCreature() || c.IsPlaneswalker()) {
+			if c, ok := TargetedPermanentYouControl(q, t); ok && (c.IsCreature() || c.IsPlaneswalker()) {
 				return true
 			}
 		}

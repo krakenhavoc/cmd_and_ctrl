@@ -37,7 +37,7 @@ func init() {
 		Completeness: CompletenessFull,
 		Static: []game.StaticAbility{
 			{
-				Label:     "Each creature you control but don't own is a Pirate in addition to its other types.",
+				Label:     "Each creature you control but don't own gets +2/+2, has menace and deathtouch, and is a Pirate in addition to its other types.",
 				Layer:     game.Layer4Type,
 				AppliesTo: donAndresStolenCreature,
 				Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, source *game.Card) {
@@ -52,6 +52,8 @@ func init() {
 				Label:     "Each creature you control but don't own has menace and deathtouch.",
 				Layer:     game.Layer6Ability,
 				AppliesTo: donAndresStolenCreature,
+				// CR 613.6: one printed effect, begun in layer 4.
+				ContinuesAfterRemoval: true,
 				Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
 					for _, kw := range []string{"menace", "deathtouch"} {
 						if !EotHasAbility(c.Abilities, kw) {
@@ -65,6 +67,8 @@ func init() {
 				Layer:     game.Layer7PT,
 				SubLayer:  game.SubLayer7C_Modify,
 				AppliesTo: donAndresStolenCreature,
+				// CR 613.6: one printed effect, begun in layer 4.
+				ContinuesAfterRemoval: true,
 				Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
 					c.Power += 2
 					c.Toughness += 2

@@ -14,8 +14,8 @@ import (
 //
 // Two activated abilities of the Aura itself, so its controller pays and
 // taps the Aura (not the creature), whoever controls the creature. "Enchanted
-// creature" is the host as each ability resolves; an Aura no longer attached
-// taps or untaps nothing. An Aura is not a creature, so the {T} symbol is
+// creature" is the host as each ability resolves; an Aura that has left
+// means the creature it last enchanted (CR 608.2h). An Aura is not a creature, so the {T} symbol is
 // not held back by summoning sickness (CR 302.6).
 //
 // No simplification.

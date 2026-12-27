@@ -16,16 +16,20 @@ import (
 //	 sacrifice it and return the exiled card to the battlefield
 //	 tapped.""
 //
-// The ward is Forum Necroscribe's. The trigger fires for each other
+// The ward is Forum Necroscribe's, and it is Timothar's alone: the Bat
+// gains only the quoted trigger (#8895). The trigger fires for each other
 // nontoken Vampire (read as it last existed, CR 603.10a) that was under
 // your control when it died. {1} is paid as the trigger resolves, then the
-// card is exiled; only a card that reached exile makes the Bat. The exiled
-// card is linked to that Bat (CR 607.2a, game.RelinkExiledWithForEffect),
-// not to Timothar, so several Bats each return their own card. The Bat has
+// card is exiled; only a card that reached exile makes the Bat. The Bat is
+// linked to that card (CR 607.2a, Card.LinkedPermanent), and Timothar is
+// not, so Bats of several deaths each return their own card. When a token
+// doubler makes more than one Bat, each has the trigger and the link, as the
+// ruling says: the first to connect returns the card, and a later one is
+// only sacrificed. The Bat has
 // the granted trigger for as long as it stays on the battlefield; when it
 // deals combat damage to a player it is sacrificed and the linked card
-// returns tapped. A Bat that dies or is exiled first leaves the card in
-// exile for good.
+// returns tapped. When every Bat has died or been exiled first, the card
+// stays in exile for good.
 //
 // No simplification.
 func init() {
@@ -36,7 +40,6 @@ func init() {
 		Grants: []effects.AbilityGrant{{
 			Key: effects.Cmdr2B09TimotharBatKey,
 			Triggered: []game.TriggeredAbility{
-				effects.Ward(effects.WardDiscard(1), "Timothar, Baron of Bats — ward, discard a card"),
 				effects.WheneverThisDealsCombatDamageToAPlayer("Timothar's Bat — sacrifice it and return the exiled card to the battlefield tapped",
 					effects.Cmdr2B09BatReturnsTheCard),
 			},

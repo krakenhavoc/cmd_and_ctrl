@@ -38,8 +38,8 @@ func init() {
 			Text: "{2}, Sacrifice this artifact: Draw a card.",
 		}},
 		Static: []game.StaticAbility{
-			effects.BnsB22AreAlsoClues("Artifacts you control are Clues in addition to their other types.", effects.BnsB22ArtifactsYouControl),
-			effects.Labelled(effects.GrantAbilities(effects.BnsB22ArtifactsYouControl, senatorPeacockClueGrant),
+			effects.BnsB22AreAlsoClues("Artifacts you control are Clues in addition to their other types and have \"{2}, Sacrifice this artifact: Draw a card.\"", effects.BnsB22ArtifactsYouControl),
+			effects.Labelled(effects.ContinuesFromEarlierLayer(effects.GrantAbilities(effects.BnsB22ArtifactsYouControl, senatorPeacockClueGrant)),
 				"Artifacts you control have \"{2}, Sacrifice this artifact: Draw a card.\""),
 		},
 		Triggered: []game.TriggeredAbility{

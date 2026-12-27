@@ -14,7 +14,8 @@ import (
 //
 // The cost taps another or the same untapped creature (Mothdust Changeling's
 // TapAnUntapped), and the Aura untaps whatever it is attached to as it
-// resolves; an Aura that has fallen off by then untaps nothing.
+// resolves; an Aura that has left untaps the creature it last enchanted (CR
+// 608.2h).
 //
 // No simplification.
 func init() {

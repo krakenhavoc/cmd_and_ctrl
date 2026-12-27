@@ -23,8 +23,8 @@ func OldB586YouDontControlA(subtype string) func(g *game.Game, you uuid.UUID) bo
 var OldB586YouHaveSevenCardsInHand = YouHaveCardsInHandAtLeast(7)
 
 // OldB586GainLifeEqualToThatSpellsManaValue is Bounteous Kirin's gain: the cast
-// spell's mana value, read as the trigger resolves (with its announced X while
-// it is still on the stack).
+// spell's mana value, read as the trigger resolves (with its announced X, on
+// the stack or as it last existed there).
 func OldB586GainLifeEqualToThatSpellsManaValue(g *game.Game, item *game.StackItem) error {
 	n := TriggeringSpellManaValue(g, item)
 	if n <= 0 {

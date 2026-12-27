@@ -38,19 +38,13 @@ func init() {
 	})
 }
 
-// coopedUpHost is the creature the Aura `auraID` enchants: the live
+// coopedUpHost is the creature the ability's Aura enchants: the live
 // host, or, once the Aura has left, the creature it was attached to as it last
-// existed, if that creature is still on the battlefield. uuid.Nil for none.
-func CoopedUpHost(g *game.Game, auraID uuid.UUID) uuid.UUID {
-	if host := AttachedHostFor(g, auraID); host != nil && host.IsCreature() {
+// existed, if that creature is still the same object on the battlefield
+// (LastAttachedHost). uuid.Nil for none.
+func CoopedUpHost(g *game.Game, item *game.StackItem) uuid.UUID {
+	if host := LastAttachedHost(g, item); host != nil {
 		return host.InstanceID
 	}
-	info, ok := g.LastKnownPermanentForEffect(auraID)
-	if !ok || info.AttachedTo.Kind != game.TargetCard {
-		return uuid.Nil
-	}
-	if z := g.FindCardZoneForEffect(info.AttachedTo.ID); z == nil || z.Kind != game.ZoneBattlefield {
-		return uuid.Nil
-	}
-	return info.AttachedTo.ID
+	return uuid.Nil
 }

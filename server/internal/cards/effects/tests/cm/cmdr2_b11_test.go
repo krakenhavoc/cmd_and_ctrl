@@ -329,6 +329,30 @@ func TestFaerieBladecrafterCounterAndDrain(t *testing.T) {
 	}
 }
 
+// "Deal combat damage to a player" names a player, so the Bladecrafter gets
+// one counter for each player its Faeries hit in a combat damage step
+// (CR 603.2c), however many of them hit that player (#8899).
+func TestFaerieBladecrafterCounterForEachPlayerHit(t *testing.T) {
+	g, me, opp := effectstest.TapTable(t)
+	bc := b11PutOnBattlefield(g, me.ID, "Faerie Bladecrafter", "Creature — Faerie Rogue", faerieBladecrafterOrcl, 2, 2, "flying")
+	defenders := []uuid.UUID{opp.ID, opp.ID, g.Seats[2].ID}
+	var faeries []uuid.UUID
+	for range defenders {
+		faeries = append(faeries, b11PutOnBattlefield(g, me.ID, "Small Faerie", "Creature — Faerie", "", 1, 1, "flying"))
+	}
+	effectstest.AdvanceTo(t, g, game.StepDeclareAttackers)
+	for i, id := range faeries {
+		if err := g.DeclareAttacker(id, defenders[i]); err != nil {
+			t.Fatalf("DeclareAttacker: %v", err)
+		}
+	}
+	effectstest.AdvanceTo(t, g, game.StepCombatDamage)
+	effectstest.SettleWithoutPrompts(t, g)
+	if n := effectstest.PlusOneCounters(g, bc); n != 2 {
+		t.Errorf("two Faeries hit one player and one hit another: %d counters, want 2", n)
+	}
+}
+
 // Nymris looks at two on the first spell during an opponent's turn only.
 func TestNymrisFirstSpellOnAnOpponentsTurn(t *testing.T) {
 	g, me, opp := effectstest.TapTable(t)

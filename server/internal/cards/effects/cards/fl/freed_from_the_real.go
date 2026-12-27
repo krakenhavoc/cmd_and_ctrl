@@ -15,8 +15,8 @@ import (
 // Both abilities belong to the Aura, so its controller activates
 // them whoever controls the creature, and neither targets: the
 // creature is found through the attachment as the ability resolves.
-// An Aura that has fallen off by then taps nothing (the ability still
-// resolves, CR 608.2b does not apply to an untargeted effect).
+// An Aura that has left by then taps or untaps the creature it last
+// enchanted (CR 608.2h).
 //
 // No simplification.
 func init() {

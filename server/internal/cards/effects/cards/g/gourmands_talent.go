@@ -37,7 +37,7 @@ func init() {
 		}},
 		Static: []game.StaticAbility{
 			{
-				Label:     "During your turn, artifacts you control are Foods in addition to their other types",
+				Label:     "During your turn, artifacts you control are Foods in addition to their other types and have \"{2}, {T}, Sacrifice this artifact: You gain 3 life.\"",
 				Layer:     game.Layer4Type,
 				AppliesTo: effects.Cmdr2S18ArtifactsYouControlOnYourTurn,
 				Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
@@ -46,7 +46,7 @@ func init() {
 					}
 				},
 			},
-			effects.Labelled(effects.GrantAbilities(effects.Cmdr2S18ArtifactsYouControlOnYourTurn, grantKey),
+			effects.Labelled(effects.ContinuesFromEarlierLayer(effects.GrantAbilities(effects.Cmdr2S18ArtifactsYouControlOnYourTurn, grantKey)),
 				"During your turn, artifacts you control have \"{2}, {T}, Sacrifice this artifact: You gain 3 life.\""),
 		},
 		Triggered: []game.TriggeredAbility{

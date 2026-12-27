@@ -41,7 +41,7 @@ func init() {
 		}},
 		Static: []game.StaticAbility{
 			{
-				Label:     "Enchantments you control are Gold artifacts in addition to their other types.",
+				Label:     "Enchantments you control are Gold artifacts in addition to their other types and have \"Sacrifice this artifact: Add one mana of any color.\"",
 				Layer:     game.Layer4Type,
 				AppliesTo: effects.F061EnchantmentsYouControl,
 				Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
@@ -53,7 +53,7 @@ func init() {
 					}
 				},
 			},
-			effects.Labelled(effects.GrantAbilities(effects.F061EnchantmentsYouControl, kylemAllStarGold),
+			effects.Labelled(effects.ContinuesFromEarlierLayer(effects.GrantAbilities(effects.F061EnchantmentsYouControl, kylemAllStarGold)),
 				"Enchantments you control have \"Sacrifice this artifact: Add one mana of any color.\""),
 		},
 	})

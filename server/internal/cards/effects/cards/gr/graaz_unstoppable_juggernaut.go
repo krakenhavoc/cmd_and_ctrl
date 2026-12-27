@@ -39,7 +39,7 @@ func init() {
 		Static: []game.StaticAbility{
 			atk,
 			{
-				Label:     "Other creatures you control are Juggernauts in addition to their other creature types.",
+				Label:     "Other creatures you control have base power and toughness 5/3 and are Juggernauts in addition to their other creature types.",
 				Layer:     game.Layer4Type,
 				AppliesTo: isOtherCreatureOfMine,
 				Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, source *game.Card) {
@@ -54,6 +54,8 @@ func init() {
 				Layer:     game.Layer7PT,
 				SubLayer:  game.SubLayer7B_Set,
 				AppliesTo: isOtherCreatureOfMine,
+				// CR 613.6: one printed effect, begun in layer 4.
+				ContinuesAfterRemoval: true,
 				Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
 					c.Power, c.Toughness = 5, 3
 				},
