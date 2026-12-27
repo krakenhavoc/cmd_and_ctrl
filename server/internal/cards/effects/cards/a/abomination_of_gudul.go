@@ -20,7 +20,7 @@ func init() {
 		PrintedKeywords:  []string{"flying"},
 		AlternativeCosts: []game.AlternativeCost{effects.Morph("{2}{B}{G}{U}")},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B36SelfDealtCombatDamageToPlayer(ev, source, g)
 			}, "Abomination of Gudul — you may draw a card; if you do, discard a card",
 				effects.OldB223MayLoot("Abomination of Gudul — draw a card, then discard a card?")),

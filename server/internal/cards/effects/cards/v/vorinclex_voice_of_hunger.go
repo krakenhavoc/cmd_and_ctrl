@@ -47,7 +47,8 @@ func init() {
 		Triggered: []game.TriggeredAbility{{
 			Watches: []game.EventKind{game.EventManaAbilityActivated},
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return effects.B20LandTappedForMana(ev, g) && ev.Actor != source.Controller
+				// tap73 (#8696): CR 102.3's opponent, so a teammate's tap is not one.
+				return effects.B20LandTappedForMana(ev, g) && g.IsOpponent(source.Controller, ev.Actor)
 			},
 			Key: "Vorinclex, Voice of Hunger — that land doesn't untap during its controller's next untap step",
 			// tap55 (#8386, #8387): the auto-tapper ranks this tap as it costs.

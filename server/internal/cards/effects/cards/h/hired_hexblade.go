@@ -65,7 +65,7 @@ func init() {
 		Completeness:   effects.CompletenessFull,
 		WantsManaFrom:  game.ManaSourceTreasure,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.AllOf(effects.Self, func(_ game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			effects.WhenThisEntersIf(effects.AllOf(func(_ game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return source.ManaSpentToCast().FromTreasure()
 			}), "Hired Hexblade — draw a card and lose 1 life",
 				// The loss waits for a prompt the draw asks (a dredge offer; CR 608.2c, #4155).

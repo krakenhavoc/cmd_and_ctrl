@@ -36,7 +36,7 @@ func init() {
 			},
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.CombatDamageToPlayerBy(ev, source.Controller, g)
 			}, "Marisi, Breaker of the Coil — goad each creature that player controls", effects.KomainuBattleArmorGoad),
 		},

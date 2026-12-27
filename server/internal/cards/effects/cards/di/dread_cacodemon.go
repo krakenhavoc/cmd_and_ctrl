@@ -25,8 +25,8 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, Partial: true}},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-				return effects.B06SelfETB(ev, source, lki, g) && effects.B30CastFromHand(g, source.InstanceID)
+			effects.WhenThisEntersIf(func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+				return effects.B30CastFromHand(g, source.InstanceID)
 			}, "Dread Cacodemon — destroy all creatures your opponents control, then tap all other creatures you control",
 				effects.S82OldB453DestroyThenTapOthers),
 		},

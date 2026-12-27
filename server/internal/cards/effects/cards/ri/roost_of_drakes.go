@@ -27,7 +27,7 @@ func init() {
 		Purpose:       game.Purpose{Tokens: 2, CreatureTokens: 2},
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{2}{U}")},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedAtLeast(1)),
+			effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedAtLeast(1)),
 				"Roost of Drakes — kicked: create a 2/2 blue Drake creature token with flying",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 blue Drake with flying"), N: 1})),
 			effects.On(game.EventCast, effects.S82OldB089YouCastAKickedSpell,

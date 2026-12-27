@@ -415,6 +415,12 @@ func newRunAcc(seats int) *runAcc {
 	return &runAcc{policy: newAccumulator(seats), contestant: byDeck, cards: newCardsAcc()}
 }
 
+// twoHeadedGiant makes the run's Play tables count a team's win as each
+// of its seats' (accumulator.teams, #8598).
+func (a *runAcc) twoHeadedGiant() {
+	a.policy.teams, a.contestant.teams = true, true
+}
+
 func (a *runAcc) add(r GameResult) {
 	a.policy.add(r)
 	a.contestant.add(r)
@@ -447,6 +453,10 @@ type accumulator struct {
 	// byDeck keys the tally by policy AND deck: the per-contestant
 	// table rather than the per-policy one.
 	byDeck bool
+	// teams is a Two-Headed Giant run (Config.TwoHeadedGiant): a game is
+	// decided when a team wins, both its seats win, and the null rate is
+	// one in two, not one in four.
+	teams bool
 }
 
 type policyAcc struct {
@@ -479,6 +489,17 @@ func (a *accumulator) add(r GameResult) {
 		t := &p.totals
 		t.Games++
 		switch {
+		case a.teams:
+			// Two-Headed Giant (#8598): a team wins together, so each of
+			// its two seats has won and each of the other team's has lost.
+			switch w := TeamWinner(r); {
+			case w == 0:
+				t.Draws++
+			case TeamOfPosition(s.Position) == w:
+				t.Wins++
+			default:
+				t.Losses++
+			}
 		case r.Winner < 0:
 			t.Draws++
 		case s.Position == r.Winner:
@@ -512,6 +533,9 @@ func (a *accumulator) totals(seats int) map[string]*PolicyTotals {
 	null := 0.0
 	if seats > 0 {
 		null = 1 / float64(seats)
+	}
+	if a.teams {
+		null = 1 / float64(TwoHeadedGiantSeats/2)
 	}
 	for k, p := range a.per {
 		t := p.totals
@@ -680,6 +704,9 @@ func (s Summary) Markdown() string {
 			t.Draws, t.Stalled, t.Turns.P50, yesNo(t.Beats()))
 	}
 	b.WriteString(playFootnote)
+	if s.Teams != nil {
+		b.WriteString(teamPlayFootnote)
+	}
 
 	if len(s.PerContestant) > 0 {
 		b.WriteString("\n### Play by contestant\n\n")
@@ -777,6 +804,10 @@ func (s Summary) Markdown() string {
 // new with #2196 and reads wrong without the out-of-range count beside
 // it.
 const funnelFootnote = "\n*`picks` says how the model replies that were USED became a move: `index` (the number, label agreeing), `index-unlabelled` (a number and no label), `label-rescued` (the number was not on the list and the label named exactly one listed move), `label-corrected` (the label named a different listed move than the number, and won), `label-mismatch` (the label named no single listed move, so the number was taken). Replies that named no move at all are `out-of-range` and `malformed` under `fallbacks`.*\n"
+
+// teamPlayFootnote follows playFootnote at a Two-Headed Giant run
+// (#8598), where the Play tables count a team's win for both its seats.
+const teamPlayFootnote = "\n*Two-Headed Giant: a game is decided when a team wins, and both of its seats win it, so the null rate is 1/2. A policy seated as both players of a team plays the same game twice over; read the Two-Headed Giant table above for one count per game.*\n"
 
 // playFootnote is under the Play table on every run, because both
 // halves of it are ways to misread the numbers directly above.

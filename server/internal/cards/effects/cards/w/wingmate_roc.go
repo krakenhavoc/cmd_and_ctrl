@@ -32,7 +32,7 @@ func init() {
 			effects.InterveningIf(effects.CondBoard{
 				Name: "you attacked this turn",
 				Test: func(ctx *effects.Context) bool { return effects.B18AttackedThisTurn(ctx.Game, ctx.Controller()) },
-			}, effects.On(game.EventETB, effects.AllOf(effects.Self, effects.TmcB6YouAttackedThisTurn),
+			}, effects.WhenThisEntersIf(effects.AllOf(effects.TmcB6YouAttackedThisTurn),
 				"Wingmate Roc — raid: create a 3/4 white Bird creature token with flying",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("3/4 white Bird with flying"), N: 1}))),
 			effects.WheneverThisAttacks("Wingmate Roc — you gain 1 life for each attacking creature",

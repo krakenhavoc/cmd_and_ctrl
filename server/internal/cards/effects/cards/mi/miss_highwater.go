@@ -31,7 +31,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"menace"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.AllOf(effects.ThisDealtCombatDamageToAPlayer, damagedPlayerHasNoContractCounter),
+			effects.OnCombatDamage(effects.AllOf(effects.ThisDealtCombatDamageToAPlayer, damagedPlayerHasNoContractCounter),
 				"Miss Highwater — the player may discard their hand; if they do, they draw seven cards and get a contract counter, and when they lose the game, copy their artifacts and creatures",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.MayChoice{

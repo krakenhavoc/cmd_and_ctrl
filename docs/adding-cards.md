@@ -9505,7 +9505,8 @@ keyword trigger has no catalog row: prowess's footprint is declared in
 needs a case in `game/trigger_footprint_keyed_test.go` (undying's,
 persist's and oildying's return, which resolve from a graveyard, have
 theirs in `effects/tests/ex/footprint_conformance_dies_returns_8284_test.go`,
-#8284). A delayed
+#8284, and evolve's counter, which needs a creature entering, has its own in
+`effects/tests/ex/footprint_conformance_evolve_8648_test.go`, #8648). A delayed
 trigger's body declares its footprint beside its registration with
 `.Footprint(...)` (`SacrificeListedCardsBody`, #8038; a flicker's return
 declares `FootprintReturnExiled`, #8039), and each one needs
@@ -9522,8 +9523,13 @@ condition reads only combat damage (`CombatDamageToPlayerBy`, `ev.Combat`)
 is wrapped in `CombatDamageOnly(row)`, or sets
 `DamageWatch: game.DamageWatch{CombatOnly: true}`: the trigger-order check
 then knows no batch item can trigger it (CR 510.2).
-`TestDamageWatchRowsMatchOnlyCombatDamage` fails on a row that declares
-it and matches noncombat damage. Don't declare it on "deals damage" rows.
+`effects.OnCombatDamage(when, …)` is `On(game.EventDealDamage, when, …)`
+with it declared. `TestDamageWatchRowsMatchOnlyCombatDamage` fails on a row
+that declares it and matches noncombat damage, and
+`TestCombatOnlyDamageRowsDeclareTheirFilter` (#8627) on a row that watches
+only `EventDealDamage`, matches some combat damage and none of the same
+events as noncombat damage, but declares nothing. Don't declare it on
+"deals damage" rows.
 
 A watcher of permanents entering is read as reacting to every batch
 that puts something onto the battlefield, unless it declares its filter

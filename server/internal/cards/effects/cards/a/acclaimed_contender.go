@@ -32,8 +32,8 @@ func init() {
 				Test: func(ctx *effects.Context) bool {
 					return effects.MshB4ControlsAnotherHero(ctx.Game, ctx.Controller(), ctx.Source(), ctx.TextSubtype("Knight"))
 				},
-			}, effects.On(game.EventETB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-				return effects.Self(ev, source, lki, g) && effects.MshB4ControlsAnotherHero(g, source.Controller, source.InstanceID, source.TextSubtype("Knight"))
+			}, effects.WhenThisEntersIf(func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+				return effects.MshB4ControlsAnotherHero(g, source.Controller, source.InstanceID, source.TextSubtype("Knight"))
 			}, "Acclaimed Contender — look at the top five cards of your library; you may reveal a Knight, Aura, Equipment, or legendary artifact card from among them and put it into your hand",
 				effects.LookAtTopThenMayTakeToHand(5,
 					effects.Or(effects.Subtype("Knight"), effects.Subtype("Aura"), effects.Subtype("Equipment"), effects.And(effects.Legendary(), effects.Artifact())), 1,

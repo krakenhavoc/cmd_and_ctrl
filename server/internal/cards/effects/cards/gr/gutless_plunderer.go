@@ -27,7 +27,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"deathtouch"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.AllOf(effects.Self, effects.TmcB6YouAttackedThisTurn), label,
+			effects.WhenThisEntersIf(effects.AllOf(effects.TmcB6YouAttackedThisTurn), label,
 				effects.Do(effects.If{Cond: effects.AvatarB11CondYouAttacked{}, Then: []effects.Applier{
 					effects.Instruction(func(ctx *effects.Context) error {
 						return effects.StdB15LookKeepOneOnTopRestToGraveyard(ctx, 3,

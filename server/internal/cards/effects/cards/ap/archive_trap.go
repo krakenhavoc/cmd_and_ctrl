@@ -48,7 +48,7 @@ func init() {
 // anOpponentSearchedTheirLibraryThisTurn is Archive Trap's condition.
 func anOpponentSearchedTheirLibraryThisTurn(g *game.Game, controller uuid.UUID) bool {
 	for _, seat := range g.Seats {
-		if seat.ID != controller && g.TurnTallyFor(seat.ID).LibrarySearches > 0 {
+		if effects.PlayerIsAnOpponent(g, controller, seat.ID) && g.TurnTallyFor(seat.ID).LibrarySearches > 0 {
 			return true
 		}
 	}

@@ -37,6 +37,10 @@ func init() {
 		},
 	})
 	d.Label = "Harmonic Prodigy"
+	// SourceMatch reads only the source's subtypes, never a power or
+	// toughness, so the Prodigy's own prowess can't change what it
+	// doubles (#8671).
+	d.ReadsNoPowerToughness = true
 	effects.Register(effects.Spec{
 		OracleID:        "2e2ace5b-4018-43af-8e72-ebafec1a7739",
 		Name:            "Harmonic Prodigy",

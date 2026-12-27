@@ -2,6 +2,7 @@ package game
 
 import (
 	"fmt"
+	"slices"
 
 	"github.com/google/uuid"
 )
@@ -45,7 +46,9 @@ func (g *Game) consumeTurnSkipLocked(seat int) (source uuid.UUID, ok bool) {
 	if seat < 0 || seat >= len(g.Seats) || g.Seats[seat] == nil {
 		return uuid.Nil, false
 	}
-	id := g.Seats[seat].ID
+	// CR 805.8 (ADR 0248 §7): under shared team turns a skip of either
+	// teammate is the team's, and the team's turn spends it.
+	ids := g.turnSeatPlayersLocked(seat)
 	var (
 		bestSeq int64
 		bestMod int
@@ -54,7 +57,7 @@ func (g *Game) consumeTurnSkipLocked(seat int) (source uuid.UUID, ok bool) {
 	for i := range g.ScopedEffects {
 		e := &g.ScopedEffects[i]
 		for j, m := range e.Mods {
-			if m.Kind != ModSkipTurns || m.Player != id || m.Amount < 1 {
+			if m.Kind != ModSkipTurns || !slices.Contains(ids, m.Player) || m.Amount < 1 {
 				continue
 			}
 			if best < 0 || e.Seq < bestSeq {
@@ -205,6 +208,23 @@ func (g *Game) SkipNextTurnsForEffect(player, source uuid.UUID, n int, label str
 		Amount: n,
 	})
 	return true
+}
+
+// SkipNextTurnsForPlayersForEffect is one effect that makes each of
+// players skip their next n turns ("each player skips their next turn").
+// Under shared team turns a team made to skip through more than one of
+// its players skips the turns once (CR 805.8). Reports whether any record
+// was written.
+//
+// Caller must hold g.mu (write).
+func (g *Game) SkipNextTurnsForPlayersForEffect(players []uuid.UUID, source uuid.UUID, n int, label string) bool {
+	wrote := false
+	for _, id := range g.onePlayerPerTeamLocked(players) {
+		if g.SkipNextTurnsForEffect(id, source, n, label) {
+			wrote = true
+		}
+	}
+	return wrote
 }
 
 // emitTurnSkippedLocked announces one spent charge. extraRef is the

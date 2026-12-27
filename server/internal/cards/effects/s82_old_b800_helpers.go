@@ -157,7 +157,7 @@ func OldB800MerfolkSeerDies(g *game.Game, item *game.StackItem) error {
 // opponent of its controller cast a spell that targets that player or a
 // creature they control (CR 603.2, judged as the spell is cast).
 func OldB800ReparationsCastTargetsYou(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-	if source == nil || ev.Actor == uuid.Nil || ev.Actor == source.Controller {
+	if source == nil || !ActorIsAnOpponent(ev, source, g) {
 		return false
 	}
 	item := g.StackItemForEffect(ev.CardID)

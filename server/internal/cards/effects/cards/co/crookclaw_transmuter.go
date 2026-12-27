@@ -26,9 +26,7 @@ func init() {
 		PrintedKeywords: []string{"flash", "flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WhenThisEnters("Crookclaw Transmuter — switch target creature's power and toughness",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.SwitchEachTargetPT(effects.NewContext(g, item), "Crookclaw Transmuter — switch power and toughness")
-				}), effects.TargetCreature("target creature")),
+				effects.Do(effects.SwitchEachTargetPTUntilEOT{Label: "Crookclaw Transmuter — switch power and toughness"})), effects.TargetCreature("target creature")),
 		},
 	})
 }

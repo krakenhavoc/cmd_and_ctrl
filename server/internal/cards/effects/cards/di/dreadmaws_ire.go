@@ -33,8 +33,9 @@ func init() {
 		Grants: []effects.AbilityGrant{{
 			Key: dreadmawsIreGrant,
 			Triggered: []game.TriggeredAbility{{
-				Watches: []game.EventKind{game.EventDealDamage},
-				Key:     "Dreadmaw's Ire — destroy target artifact that player controls",
+				Watches:     []game.EventKind{game.EventDealDamage},
+				DamageWatch: game.DamageWatch{CombatOnly: true},
+				Key:         "Dreadmaw's Ire — destroy target artifact that player controls",
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return ev.Source == source.InstanceID && effects.CombatDamageToPlayerBy(ev, source.Controller, g)
 				},

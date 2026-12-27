@@ -26,7 +26,7 @@ func init() {
 	hedgeMage := func(subtype, what string, spec *game.TargetSpec, effect effects.Effect) game.TriggeredAbility {
 		label := "Noggle Hedge-Mage — if you control two or more " + subtype + "s, you may " + what
 		t := effects.InterveningIf(effects.CondControlTwoOrMoreOfSubtype(subtype),
-			effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ControlTwoOrMoreOfSubtype(subtype)), label, effect))
+			effects.WhenThisEntersIf(effects.AllOf(effects.ControlTwoOrMoreOfSubtype(subtype)), label, effect))
 		t.Targets = spec
 		return effects.Optional(t, "Noggle Hedge-Mage — "+what+"?")
 	}

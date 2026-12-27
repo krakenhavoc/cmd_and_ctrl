@@ -106,10 +106,39 @@ In combat:
 - Either defending player may block a creature attacking either of them, or a planeswalker or battle of theirs (805.10d, `defendsAgainstLocked`). The same predicate decides who still owes a block declaration and what a "must block" requirement reads.
 - "The defending player" of an attacker stays the player it attacks (805.10e), which is what `defendingPlayerForAttackerLocked` already returns.
 
-**Known gaps (slice 2c):**
-- The CR 502.3 untap determination (a Winter Orb cap, a "you may choose not to untap") is asked of the active seat for the whole team's set.
-- `EventBeginUpkeep`, `EventBeginDrawStep` and the end step name the active seat only. A teammate's "at the beginning of your upkeep" trigger therefore doesn't fire yet. CR 805.4d's once-per-player rule for "each player's" triggers is the reason this needs its own slice.
-- CR 805.7 (the active team's triggers first) and CR 805.8 (an extra turn for the team) follow the per-seat reading.
+**Slice 2c** *(amendment, 2026-12-27, lane var2hg8, #8521)*. It closes the gaps this section used to list:
+
+- **CR 805.4 and 805.4d: step triggers.** Under shared team turns, the upkeep, draw-step, precombat-main and end-step events are emitted once for each active player, the active seat first. Each names that player as its Actor (`team_step_events.go`).
+  - A teammate's "at the beginning of your upkeep" now triggers. So do suspend's tick, the initiative, the monarch's draw, rad counters and a delayed "your next upkeep", and every active player's `UpkeepsBegun` rises.
+  - On a repeat event, an ability that already triggered on an earlier event of the same step does not trigger again. The exception is an ability whose "each player's" or "each opponent's" paragraph refers to "that player" or "that opponent", read from its rules text. So Howling Mine triggers once for each player of the active team, and Baleful Force triggers once.
+  - `EventStepBegan` is still announced once. `StepBegan(step, true)` ("at the beginning of combat on your turn") matches any active-team player's source.
+- **CR 502.3: untapping.** Each active player decides which of their own permanents untap, the active seat first, under their own caps and opt-outs (`team_untap.go`). The team's permanents untap together after the last answer.
+  - While a teammate is still to be asked, the prompt uses the continuation `choose-cards/untap-choice-team` and carries that teammate's permanents. The paused step is still a restore point.
+  - A free-for-all table's prompt is unchanged.
+- **CR 805.7: trigger order.** The trigger drain orders and places one group at a time (`team_trigger_order.go`). Under shared team turns a group is a whole team.
+  - One trigger-order prompt covers both teammates' triggers. It goes to the team's primary player (CR 805.2), who may interleave them.
+  - The active team's group is placed first, so the nonactive team's triggers resolve first.
+- **CR 805.8: extra turns and skips.**
+  - An extra turn given to either teammate is queued on the team's primary seat (`teamTurnSeatLocked`), so `Turn.ActiveSeat` stays the primary player.
+  - A teammate's skipped turn, untap step, draw step or combat is spent on the team's turn. `NextTurnSeat` passes over the teammate's seat.
+  - The `...ForPlayersForEffect` entry points treat one effect that reaches several players as one effect, so each team gets one turn or skip. Brine Elemental uses the step form.
+
+**Slice 2d** *(amendment, 2026-12-27, lane var2hg9, #8521)*. It closes the four items slice 2c left open:
+
+- **CR 805.8's last sentence: controlling a player controls their team** (`player_control.go`, `turn_control.go`, `combat_control.go`).
+  - A turn-long or combat-phase control begins and applies when the controlled player is any active player. Before, a control over a team's second player waited for a turn on that player's own seat, which never comes, so it never applied.
+  - `ControllerOfPlayerLocked`, `ControlUntilOfPlayerLocked` and `ControlStageOfPlayerLocked` read a live record over a teammate as over the player too (`controlCoversLocked`). A controller on the affected team is never read as controlling themselves.
+  - The view's `player_controls` lists each teammate under a copy of the record, so the controller sees and plays both seats. No snapshot field changed.
+- **One per team: combat-phase skips and untap restrictions.**
+  - `SkipNextCombatPhaseForPlayersForEffect`, `SkipNextCombatPhaseThisTurnForPlayersForEffect` and `SkipCombatPhasesOfNextTurnForPlayersForEffect` write one record per team, as the turn and step forms do. False Peace, Empty City Ruse, Moment of Silence and Stonehorn Dignitary send their targets through them as one effect.
+  - The team's untap step is each of its players' "next untap step". A marker or player-wide skip naming either active player holds for a permanent either of them controls (`untapStepSkipsLocked`), and each is spent once, by the player it names. So the team counts one step.
+- **CR 805.9: "the active player"** (`effects/the_active_player.go`).
+  - `effects.TheActivePlayerThen` asks the ability's controller which active player is meant when there are two, and asks nothing at a free-for-all table.
+  - Maddening Imp, Siren's Call and Belbe use it. Each has a new continuation key: `option-pick/maddening-imp-active-player`, `option-pick/sirens-call-active-player`, `option-pick/belbe-corrupted-observer-active-player`.
+  - A target that reads "the active player" (Nettling Imp, Norritt, Arcum's Whistle) admits either active player's creature, because choosing the target chooses the player (`ControlledByAnActivePlayer`).
+- **Storage Matrix** asks each active player in turn, the active seat first. Each pick narrows the permanents that player controls (`askUntapTypeChoicesLocked`), and the prompt's data is unchanged.
+
+**Known limits, not rules gaps in this slice:** Sentinel of the Eternal Watch's "at the beginning of combat on each opponent's turn ... that player" still triggers once per team turn and targets the active seat's creatures. CR 805.4d would trigger it once for each active player, because the beginning-of-combat event is announced once.
 
 ### 8. Wire
 
@@ -131,6 +160,16 @@ The snapshot adds `settings.twoHeadedGiant`, `seats[].team` and `teams`. All thr
 4. The bot: it never attacks its own team, it shares its read of threats, and it blocks for its teammate. Then an arena run on a Two-Headed Giant table.
 5. CR 810.9b–h's life payments and life setting: a payment by both teammates capped at the team's total (810.9b, 119.4a), "each player's life total becomes" (810.9d), and no exchange between teammates (810.9e). Proliferate's one extra poison counter per team (CR 701.34b) is in this slice too. Until then these follow the per-player reading, and the sync applies the result to the team. 810.9g and 810.9h ("can't gain life" or "can't lose life" covering the team) come with them.
    5a. *(Amendment, 2026-12-26, lane var2hg6, #8521.)* Done: **810.9g and 810.9h.** The three readers (`playerCantGainLifeLocked`, `playerCantLoseLifeLocked`, `playerLifeLossLockedLocked`) ask each teammate's own record as well as the player's (`team_life_rules.go`), so a teammate can't gain life, lose life, or pay more than 0 life (`CanPayLifeLocked`) while either player is covered. "Your opponents can't gain life" now reads CR 102.3's opponents, so it no longer reaches the controller's teammate. **810.9e** holds with no change: teammates' totals are always equal (CR 810.9a, the sync), so an exchange between them moves nothing. **810.9d** holds for one number for every player (Repay in Kind, "each player's life total becomes 1"): the players are set in seat order and the team is synced after each, so the second member already stands at the number. Each has a test in `team_life_rules_test.go`. Still open: 810.9d where the number differs per player (Biorhythm: the team should choose its member, and the engine applies the last in seat order), 810.9b's cap on a joint payment, 810.9f's one member per team in a redistribution, and CR 701.34b.
+   5b. *(Amendment, 2026-12-26, lane var2hg7, #8521.)* Done: **810.9b and 119.4a.** One player paying alone needs no new check: their `Life` is the team's total, so `CanPayLifeLocked` already reads 119.4a. Payments made one after another ("starting with you, each player may pay", Plague of Vermin, Protection Racket) need none either, because the sync runs after each payment and the next check reads what is left. For payments chosen before any is made, `CanPayLifeTogetherLocked` adds up each team's shares against its total, and `PayLifeTogetherForEffect` refuses the whole payment when they exceed it. No catalog card pays life jointly today; a card that does goes through that door. Tests are in `team_rules_more_test.go`, together with dedicated tests for CR 805.4c, 805.5–805.5b, 805.6, 805.6a and 805.10e.
+   5c. *(Amendment, 2026-12-27, lane var2hg8, #8521.)* The rest of slice 5 is done.
+   - **810.9d where the number differs per player.** `SetEachPlayersLifeForEffect` sets "each player's life total becomes" a number.
+     - At a Two-Headed Giant table, when a team's members would get different numbers, the team's primary player (CR 805.2) chooses the one member it affects. The choice uses the existing option-pick seat prompt with a registered continuation, `option-pick/team-life-set-member`.
+     - When the numbers are equal, nothing is asked and the primary player is the one affected.
+     - Biorhythm and Shaman of Forgotten Ways use it.
+   - **810.9f.** A redistribution (Reverse the Sands) that gives more than one member of a team a new total is refused (`redistributeLifeAllowedLocked`).
+   - **701.34b.** A proliferate that chooses both members of a team gives the team one poison counter, to the member listed first in the answer. Other counter kinds are still given to each player chosen.
+   - **810.10c.** A member's "can't get poison counters" or "can't get counters" stops the teammate's poison too (`cant_get_poison.go`).
+   - **810.9c, 810.10b and 810.10d** already held through the shared-life and shared-poison sync. They now have dedicated tests in `team_life_set_test.go` and `team_poison_rules_test.go`.
 
 ## Consequences
 

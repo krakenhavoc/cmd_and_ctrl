@@ -36,15 +36,7 @@ func init() {
 				dead, ok := effects.DiedCreature(ev, g)
 				return ok && !effects.IsToken(dead) && effects.LeftUnderControlOf(ev, dead) == source.AttachedTo.ID
 			}, "Curse of Clinging Webs — exile it and create a 1/2 green Spider with reach",
-				effects.Do(effects.Instruction(func(ctx *effects.Context) error {
-					dead := ctx.Item.Trigger.Event.CardID
-					if z := ctx.Game.FindCardZoneForEffect(dead); z != nil && z.Kind == game.ZoneGraveyard {
-						if err := (effects.ExileTarget{Target: dead}).Apply(ctx); err != nil {
-							return err
-						}
-					}
-					return nil
-				}),
+				effects.Do(effects.ExileTheDeadCard{},
 					effects.CreateToken{Template: effects.TokenCard("1/2 green Spider with reach"), N: 1})),
 		},
 	})

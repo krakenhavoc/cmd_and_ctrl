@@ -30,7 +30,7 @@ func init() {
 		OptionalCosts: []game.AdditionalCost{effects.G2Bargain()},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.On(game.EventETB, effects.AllOf(effects.Self, effects.DiminisherWitchWasBargained),
+				effects.WhenThisEntersIf(effects.AllOf(effects.DiminisherWitchWasBargained),
 					"Tenacious Tomeseeker — return target instant or sorcery card from your graveyard to your hand",
 					func(g *game.Game, item *game.StackItem) error {
 						return effects.ReturnLegalGraveyardTargetsToHand(effects.NewContext(g, item))

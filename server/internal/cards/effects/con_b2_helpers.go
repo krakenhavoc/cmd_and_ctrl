@@ -29,8 +29,8 @@ func conB2YouControlA(letter, word string) CondBoard {
 // never triggers without one (CR 603.4), and again on resolution. With
 // `targets`, the target is chosen as the trigger goes on the stack.
 func ConB2WhenThisEntersIfYouControlA(letter, word, label string, targets *game.TargetSpec, effect Effect) game.TriggeredAbility {
-	t := On(game.EventETB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-		return Self(ev, source, lki, g) && B18ControlsPermanentOfColor(g, source.Controller, source.TextColor(letter))
+	t := WhenThisEntersIf(func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+		return B18ControlsPermanentOfColor(g, source.Controller, source.TextColor(letter))
 	}, label, effect)
 	if targets != nil {
 		t = Targeting(t, targets)

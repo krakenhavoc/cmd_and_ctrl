@@ -59,7 +59,7 @@ func init() {
 					}),
 				effects.TargetPlayer("target opponent", effects.Opponent())),
 			effects.Optional(
-				effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return effects.AttachedCreatureDealtCombatDamageToPlayer(ev, source, g)
 				}, "Dowsing Dagger — you may transform this Equipment", func(g *game.Game, item *game.StackItem) error {
 					return effects.TransformThis{}.Apply(effects.NewContext(g, item))

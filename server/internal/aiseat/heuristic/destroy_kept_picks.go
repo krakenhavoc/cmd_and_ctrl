@@ -81,7 +81,9 @@ func (p *Policy) keptPickPrice(st *state, c *protocol.CardView, v float64) float
 	if cost, ok := p.freeSaveCost(st, c, true); ok {
 		keep = min(keep, cost)
 	}
-	if returnsByItself(c) {
+	// #8665 (death_returns.go): undying and persist too, and #8667
+	// (kill_shields.go) a shield the destroy only takes.
+	if returnsAfterDeathFor(p.cfg, c) || p.cfg.RemovalSeesShields && killShielded(c) {
 		keep = min(keep, indestructibleShare*v)
 	} else if returnsAsNoncreature(c) {
 		keep = min(keep, max(0, v-st.w.utilityPermanentValue(c)))

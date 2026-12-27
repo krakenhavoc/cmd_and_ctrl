@@ -57,9 +57,10 @@ func init() {
 				},
 			},
 			{
-				Watches:   []game.EventKind{game.EventDealDamage},
-				AppliesTo: gontiCombatDamageToYourOpponent,
-				Key:       "Gonti, Night Minister — exile the top card of that opponent's library",
+				Watches:     []game.EventKind{game.EventDealDamage},
+				DamageWatch: game.DamageWatch{CombatOnly: true},
+				AppliesTo:   gontiCombatDamageToYourOpponent,
+				Key:         "Gonti, Night Minister — exile the top card of that opponent's library",
 				// The damage source's controller ("its controller") is a
 				// board read at trigger time (ADR 0041 P9's fill-in Build):
 				// fixed when the trigger goes on the stack, not re-derived

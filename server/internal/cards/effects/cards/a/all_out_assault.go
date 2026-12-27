@@ -41,8 +41,8 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.InterveningIf(effects.CondBoard{Name: "it's your main phase", Test: func(ctx *effects.Context) bool {
 				return AllOutAssaultYourMainPhase(ctx.Game, ctx.Controller())
-			}}, effects.On(game.EventETB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-				return effects.Self(ev, source, lki, g) && AllOutAssaultYourMainPhase(g, source.Controller)
+			}}, effects.WhenThisEntersIf(func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+				return AllOutAssaultYourMainPhase(g, source.Controller)
 			}, "All-Out Assault — an additional combat phase and main phase; when you next attack this turn, untap each creature you control",
 				effects.Do(effects.ExtraCombatAndMainAfterThisMain(), effects.Instruction(func(ctx *effects.Context) error {
 					return effects.DelayedOnEvent{

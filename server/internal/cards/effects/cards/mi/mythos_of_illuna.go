@@ -29,7 +29,7 @@ func init() {
 				c, ok := ctx.Game.LookupCardForEffect(ctx.Source())
 				return ok && c.HasCardType("creature")
 			}},
-			effects.On(game.EventETB, effects.AllOf(effects.Self, itsACreature),
+			effects.WhenThisEntersIf(effects.AllOf(itsACreature),
 				"Mythos of Illuna — it fights up to one target creature you don't control", effects.ItFightsTheFirstTarget)),
 		effects.TargetCreature("up to one target creature you don't control", effects.OpponentControls()).WithCount(0, 1))
 	effects.Register(effects.Spec{

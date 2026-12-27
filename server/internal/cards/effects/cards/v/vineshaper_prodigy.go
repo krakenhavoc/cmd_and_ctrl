@@ -26,7 +26,7 @@ func init() {
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{1}{U}")},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedAtLeast(1)),
+			effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedAtLeast(1)),
 				"Vineshaper Prodigy — kicked: look at the top three, take one",
 				effects.LookAtTopThenTakeOneRestOnBottom(3, "Vineshaper Prodigy — put one into your hand")),
 		},

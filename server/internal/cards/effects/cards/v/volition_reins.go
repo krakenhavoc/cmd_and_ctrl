@@ -28,7 +28,7 @@ func init() {
 		Targets:      effects.EnchantPermanent(),
 		Static:       []game.StaticAbility{effects.ControlAttachedBySource()},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.AllOf(effects.Self, volitionReinsTapped),
+			effects.WhenThisEntersIf(effects.AllOf(volitionReinsTapped),
 				"Volition Reins — if enchanted permanent is tapped, untap it", volitionReinsUntap),
 		},
 	})

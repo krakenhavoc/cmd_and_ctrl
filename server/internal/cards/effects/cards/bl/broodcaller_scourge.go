@@ -34,7 +34,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatchPerPlayer(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.OncePerBatchPerPlayer(effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.CmdrB13DragonCombatDamageToPlayer(ev, source, g, source.Controller)
 			}, "Broodcaller Scourge — you may put a permanent card with mana value less than or equal to that damage from your hand onto the battlefield",
 				func(g *game.Game, item *game.StackItem) error {

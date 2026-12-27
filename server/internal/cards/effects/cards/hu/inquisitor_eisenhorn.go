@@ -30,9 +30,10 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventDrawCard, effects.FirstCardDrawnIsAnInstantOrSorcery, "Inquisitor Eisenhorn — you may reveal the first card you draw each turn", effects.MayRevealFirstDrawPrompt("Inquisitor Eisenhorn — reveal the instant or sorcery card you drew to create Cherubael?", inquisitorEisenhornReveal)),
 			{
-				Watches:   []game.EventKind{game.EventDealDamage},
-				AppliesTo: effects.ThisDealtCombatDamageToAPlayer,
-				Key:       "Inquisitor Eisenhorn — investigate that many times",
+				Watches:     []game.EventKind{game.EventDealDamage},
+				DamageWatch: game.DamageWatch{CombatOnly: true},
+				AppliesTo:   effects.ThisDealtCombatDamageToAPlayer,
+				Key:         "Inquisitor Eisenhorn — investigate that many times",
 				Build: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) *game.StackItem {
 					item := game.NewTriggeredItem(source, "Inquisitor Eisenhorn — investigate that many times")
 					item.Params.Amount = ev.Amount

@@ -28,7 +28,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"trample"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B36SelfDealtCombatDamageToPlayer(ev, source, g)
 			}, "Cadira, Caller of the Small — a 1/1 white Rabbit for each token you control", effects.B36RabbitsPerTokenYouControl),
 		},

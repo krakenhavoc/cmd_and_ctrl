@@ -33,8 +33,8 @@ func init() {
 				Test: func(ctx *effects.Context) bool {
 					return mineRaiderAnotherOutlaw(ctx.Game, ctx.Controller(), ctx.Item.SourceCardID)
 				},
-			}, effects.On(game.EventETB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-				return effects.Self(ev, source, lki, g) && mineRaiderAnotherOutlaw(g, source.Controller, source.InstanceID)
+			}, effects.WhenThisEntersIf(func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+				return mineRaiderAnotherOutlaw(g, source.Controller, source.InstanceID)
 			}, "Mine Raider — create a Treasure token", effects.Do(effects.CreateToken{Template: effects.TreasureToken(), N: 1}))),
 		},
 	})

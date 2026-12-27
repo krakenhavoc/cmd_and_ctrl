@@ -520,6 +520,19 @@ const (
 	// turn" for the creature that attacked alone (trig60). The step also
 	// reads the item's source, which names the record.
 	FootprintPumpObject FootprintKind = "pump_object"
+	// FootprintEvolve: CR 702.100a's "if that creature's power is greater
+	// than this creature's power and/or that creature's toughness is
+	// greater than this creature's toughness, put a +1/+1 counter on this
+	// creature" (resolveEvolve, #8648). The intervening "if" (CR 603.4)
+	// reads both creatures through the layers as the item resolves: the
+	// one that entered (Trigger.Object), live or as it last existed, and
+	// the item's source. The counter goes on the source while it is on
+	// the battlefield, through the counter window, and EventEvolved
+	// follows it (CR 702.100b). Another item that changes either
+	// creature, or that a static reading their power and toughness sees,
+	// makes the order show; so do two evolve triggers on one creature,
+	// each of which changes what the other compares.
+	FootprintEvolve FootprintKind = "evolve"
 	// FootprintDoubleSourcePower: the item's source gets +X/+0 until end
 	// of turn, X its power as the item resolves ("double this creature's
 	// power", CR 701.10b; Devilish Valet, #7836), if it is still the
@@ -769,6 +782,16 @@ var keyedBodyFootprints = map[string][]FootprintStep{
 	// same object on the battlefield, writes only a +1/+1 pinned to it,
 	// and registering the record emits no event (trig60).
 	exaltedPumpBody.key: {{Kind: FootprintPumpObject, N: 1}},
+	// CR 702.121a: "it gets +1/+1 until end of turn for each opponent you
+	// attacked with a creature this combat" (resolveMeleeLocked), for the
+	// melee creature pinned in Params.Object. The count is read from this
+	// combat's attack records, which no item on the stack adds to (a
+	// creature put onto the battlefield attacking is no record) and which
+	// keep a player who has left the game, so like exalted it reads only
+	// whether that creature is still the same object on the battlefield
+	// and writes only a +N/+N pinned to it (#8683). Melee beside battle
+	// cry, or beside another described pump, then asks for no order.
+	meleePumpBody.key: {{Kind: FootprintPumpObject, N: 1}},
 	// CR 702.93a, CR 702.79a: "return it to the battlefield under its
 	// owner's control with a +1/+1 [-1/-1] counter on it"
 	// (resolveDiesReturn), and Hound of Urabrask's oildying (#8284).
@@ -787,6 +810,10 @@ var keyedBodyFootprints = map[string][]FootprintStep{
 	// is suspended, remove a time counter from it" (suspendTick), for a
 	// card in exile with two or more (#8488).
 	"suspend/tick": {{Kind: FootprintRemoveTimeCounterFromSource}},
+	// CR 702.100a: evolve's "put a +1/+1 counter on this creature" if the
+	// creature that entered is greater (resolveEvolve, #8648). It reads
+	// both creatures and writes only a +1/+1 counter on its source.
+	evolveGrowKey: {{Kind: FootprintEvolve}},
 }
 
 // KeyedBodyFootprint is the declared footprint of an engine keyword
@@ -835,6 +862,14 @@ type FootprintStep struct {
 	// once it has left, the amount is its frozen last-known value and
 	// nothing another item does can change it (#3013).
 	AmountFromSubject bool
+	// AmountFromSourcePower marks a FootprintDamageEachOpponent step
+	// whose amount is the item's source's power through the layers as
+	// the item resolves (Giggling Skitterspike: "it deals damage equal
+	// to its power to each opponent", #8659). N is unused. The check
+	// reads the source and its characteristics, so a pump or counter on
+	// it, or a change a power-setting static could see, still asks
+	// (footprintSourcePowerLocked).
+	AmountFromSourcePower bool
 	// Cond is the state a FootprintCondition step reads, with N its
 	// threshold where it has one.
 	Cond FootprintCond
@@ -1505,6 +1540,14 @@ type layerStatics struct {
 //
 // Caller must hold g.mu.
 func (g *Game) layerStaticsLocked() layerStatics {
+	return g.layerStaticsSkippingLocked(nil)
+}
+
+// layerStaticsSkippingLocked is layerStaticsLocked without the statics
+// skip reports true for, given the card that has them.
+//
+// Caller must hold g.mu.
+func (g *Game) layerStaticsSkippingLocked(skip func(st *StaticAbility, c *Card) bool) layerStatics {
 	var out layerStatics
 	zones := []*Zone{g.Battlefield}
 	for _, p := range g.Seats {
@@ -1522,6 +1565,9 @@ func (g *Game) layerStaticsLocked() layerStatics {
 				continue
 			}
 			for _, st := range d.Static {
+				if skip != nil && skip(&st, &z.Cards[i]) {
+					continue
+				}
 				out.anyLife = out.anyLife || st.DependsOnLifeTotal
 				out.anyCards = out.anyCards || st.DependsOnHandSize || st.DependsOnLibraryTop
 				if st.Layer == Layer7PT || st.Layer == Layer1Copy || st.RemovesAbilities {
@@ -1927,6 +1973,9 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 			if sameTapOfOneTarget(items[i], items[j], &accs[i], &accs[j]) {
 				continue
 			}
+			if sameKeywordOnOneSubject(items[i], items[j], &accs[i], &accs[j]) {
+				continue
+			}
 			if w := g.accessesConflictLocked(&accs[i], &accs[j], eliminable, statics); w.reason != "" {
 				return w
 			}
@@ -2029,7 +2078,7 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	// something a static on the board could read to compute it: a life
 	// total for a static that declares it reads one, anything else for
 	// any static that can change power or toughness (#3013).
-	if card, conflict := characteristicReadConflict(a, b, statics); conflict {
+	if card, conflict := characteristicReadConflict(a, b, g.staticsReadByLocked(b, statics)); conflict {
 		return triggerOrderWhy{reason: TriggerOrderReasonCharacteristic, card: card, life: accessLifeDirection(a)}
 	}
 	if a.monarch && b.monarch {
@@ -2068,9 +2117,13 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	if (b.graveyardReads && graveyardConditionSees(a)) || (b.graveyardGrowOnly && g.graveyardMayShrinkLocked(a, b.controller)) {
 		return triggerOrderWhy{reason: TriggerOrderReasonCondition, card: g.whyCardNameLocked(b.source)}
 	}
-	// A tie on one object asks, whatever the two do to it.
+	// A tie on one object asks, whatever the two do to it, unless both
+	// only pump it (pumpsCommuteOn).
 	for _, id := range sortedIDs(a.writes) {
 		if b.writes[id] || b.reads[id] {
+			if pumpsCommuteOn(a, b, id) {
+				continue
+			}
 			return triggerOrderWhy{reason: TriggerOrderReasonObjectTie, card: g.whyCardNameLocked(id), both: b.writes[id]}
 		}
 	}
@@ -2120,6 +2173,40 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 		}
 	}
 	return triggerOrderWhy{}
+}
+
+// pumpOnlySteps are the steps that do nothing but give a creature a
+// positive +N/+N until end of turn (each declares itself only for a pump
+// that is not negative): a layer-7c record that emits no event. Doubling
+// a power is not one: it reads the power it doubles.
+var pumpOnlySteps = map[FootprintKind]bool{
+	FootprintPumpSource: true, FootprintPumpObject: true, FootprintPumpOtherAttackers: true,
+}
+
+// pumpOnlyAccess reports an item whose every step is a pumpOnlySteps step.
+func pumpOnlyAccess(a *triggerAccess) bool {
+	if len(a.steps) == 0 || a.rules || len(a.countersOn) > 0 {
+		return false
+	}
+	for _, s := range a.steps {
+		if !pumpOnlySteps[s.Kind] {
+			return false
+		}
+	}
+	return true
+}
+
+// pumpsCommuteOn reports two items that both only pump id (#8683): two
+// battle cries pumping the same third attacker, battle cry and melee on the
+// melee creature, exalted beside a pump of the lone attacker. Each adds a
+// +N/+N in layer 7c, which adds the same whichever is applied first (CR
+// 613.4c), and neither reads the creature but to find it: a positive pump
+// kills nothing between them and registers no event, and a pump of a
+// creature whose own abilities shape the rules (pumpRules) or a power read
+// elsewhere is handled by the rules above. So the order leaves the same
+// creature in either case.
+func pumpsCommuteOn(a, b *triggerAccess, id uuid.UUID) bool {
+	return a.pumped[id] && b.pumped[id] && pumpOnlyAccess(a) && pumpOnlyAccess(b)
 }
 
 // boardConditionSees reports whether what a does can change a board
@@ -2451,6 +2538,37 @@ func accessLifeDirection(a *triggerAccess) lifeDirection {
 	return d
 }
 
+// staticsReadByLocked is the statics characteristicReadConflict should
+// weigh for b. For an item whose only steps are evolve's (#8648), whose
+// characteristic reads are exactly the two creatures it compares (both in
+// b.reads), a P/T static that declares SelfOnly and whose source is
+// neither creature is left out: it changes only its own source's power
+// and toughness, which the comparison doesn't read (Zinnia, Valley's
+// Voice's +X/+0 beside two evolve triggers). Every other item gets the
+// board's statics.
+//
+// Caller must hold g.mu.
+func (g *Game) staticsReadByLocked(b *triggerAccess, statics func() layerStatics) func() layerStatics {
+	if !b.charReads || len(b.steps) == 0 {
+		return statics
+	}
+	for _, s := range b.steps {
+		if s.Kind != FootprintEvolve {
+			return statics
+		}
+	}
+	var st *layerStatics
+	return func() layerStatics {
+		if st == nil {
+			v := g.layerStaticsSkippingLocked(func(sa *StaticAbility, c *Card) bool {
+				return sa.SelfOnly && sa.Layer == Layer7PT && !sa.RemovesAbilities && !b.reads[c.InstanceID]
+			})
+			st = &v
+		}
+		return *st
+	}
+}
+
 // characteristicReadConflict reports whether b reads a characteristic
 // through the layers and a changes something a static on the board
 // could read to compute it: a life total for a static that declares it
@@ -2568,7 +2686,7 @@ func (g *Game) identicalBatchOrderShowsLocked(items []*StackItem, mode TriggerOr
 					}
 				}
 			}
-			if card, conflict := characteristicReadConflict(&accs[i], &accs[j], statics); conflict {
+			if card, conflict := characteristicReadConflict(&accs[i], &accs[j], g.staticsReadByLocked(&accs[j], statics)); conflict {
 				return triggerOrderWhy{
 					reason: TriggerOrderReasonCharacteristic, card: card, life: accessLifeDirection(&accs[i]), identical: true,
 				}, true
@@ -2844,6 +2962,7 @@ func footprintReveals(steps []FootprintStep) bool {
 			FootprintUntapLandsYouControl, FootprintDamageTargetPlayer, FootprintExileDeadCardWithSource, FootprintExileDiscardedCard, FootprintExileEventAttacker,
 			FootprintWardTax, FootprintAddMana, FootprintEventAttackerDamagesController, FootprintProliferate,
 			FootprintPumpOtherAttackers, FootprintSubjectDamagesTarget,
+			FootprintSwitchTargetsPT, FootprintBasePTTargets, FootprintExileDeadCard,
 			FootprintRemoveCounterFromSource, FootprintCopyTriggeringSpell:
 			// A copied spell is public; what its token's entry does is in
 			// the steps as folded.
@@ -2879,6 +2998,7 @@ func footprintDecides(steps []FootprintStep) bool {
 			FootprintUntapLandsYouControl, FootprintDamageTargetPlayer, FootprintExileDeadCardWithSource, FootprintExileDiscardedCard, FootprintDamagedPlayerMills,
 			FootprintExileEventAttacker, FootprintEventAttackerDamagesController, FootprintExileBottomEachOpponent,
 			FootprintPumpOtherAttackers, FootprintSubjectDamagesTarget,
+			FootprintSwitchTargetsPT, FootprintBasePTTargets, FootprintExileDeadCard,
 			FootprintDamagedPlayerExilesTop, FootprintRemoveCounterFromSource, FootprintCopyTriggeringSpell:
 		case FootprintAddMana:
 			// The colour of "one mana of any color" is picked as it
@@ -2956,6 +3076,52 @@ func sameTapOfOneTarget(a, b *StackItem, aa, ba *triggerAccess) bool {
 		reflect.DeepEqual(a.Params, b.Params)
 }
 
+// sameKeywordOnOneSubject reports two items of one ability, under one
+// controller, with no targets, that do nothing but give the same object
+// the same keywords until end of turn (FootprintKeywordOnSubject): two
+// Rapid Augmenters' "it gains haste until end of turn" on one entering
+// token (#8674). Each registers the same layer-6 record on that object
+// whichever resolves first, so the object ends the batch with the same
+// abilities either way. The object is the same entering object (its
+// snapshot's ID and epoch) or, on an attack, the same declared attacker.
+//
+// They must be one ability: two different grants (haste and menace, say)
+// still commute, but their labels and records differ, and nothing here
+// compares keyword lists. A second step or a "you may" is another write
+// or a decision, so neither is covered. What another item reads or writes
+// of the object is that pair's own conflict.
+func sameKeywordOnOneSubject(a, b *StackItem, aa, ba *triggerAccess) bool {
+	return keywordOnSubjectOnly(aa) && keywordOnSubjectOnly(ba) &&
+		a.Body == CatalogTriggeredBodyKey && a.Body == b.Body &&
+		a.Controller == b.Controller && a.Label == b.Label &&
+		len(a.Targets) == 0 && len(b.Targets) == 0 &&
+		reflect.DeepEqual(a.Params, b.Params) &&
+		sameTriggerSubject(a.Trigger, b.Trigger)
+}
+
+// keywordOnSubjectOnly reports an item whose whole footprint is one
+// FootprintKeywordOnSubject step it resolves without a decision.
+func keywordOnSubjectOnly(a *triggerAccess) bool {
+	return !a.optional && len(a.steps) == 1 && a.steps[0].Kind == FootprintKeywordOnSubject
+}
+
+// sameTriggerSubject reports two triggering events that name one object
+// the way FootprintKeywordOnSubject reads it: on an attack the declared
+// attacker, on an entry the entering object's ID and epoch (CR 400.7).
+func sameTriggerSubject(a, b *TriggerContext) bool {
+	if a == nil || b == nil || a.Event.Kind != b.Event.Kind {
+		return false
+	}
+	switch a.Event.Kind {
+	case EventAttack:
+		return a.Event.CardID != uuid.Nil && a.Event.CardID == b.Event.CardID
+	case EventETB:
+		return a.Object != nil && b.Object != nil &&
+			a.Object.ID == b.Object.ID && a.Object.Epoch == b.Object.Epoch
+	}
+	return false
+}
+
 // tapsOnly reports an item whose whole footprint is one
 // FootprintTapTargets step it resolves without a decision.
 func tapsOnly(a *triggerAccess) bool {
@@ -3015,7 +3181,7 @@ func (g *Game) markRulesLocked(a *triggerAccess) {
 		}
 	}
 	for id := range a.pumped {
-		if !a.writes[id] && !g.objectInertLocked(id) {
+		if !a.writes[id] && !g.pumpInertLocked(id) {
 			a.pumpRules = true
 		}
 	}
@@ -3086,6 +3252,13 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		}
 		a.emit(EventChangeLife)
 	case FootprintDamageEachOpponent:
+		n := s.N
+		if s.AmountFromSourcePower {
+			var ok bool
+			if n, ok = g.footprintSourcePowerLocked(a, t); !ok {
+				return false
+			}
+		}
 		if !g.footprintDamageSourceLocked(a, t.SourceCardID) {
 			return false
 		}
@@ -3094,7 +3267,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 				continue
 			}
 			a.life[p.ID] |= lifeDown
-			a.lifeLoss[p.ID] += s.N
+			a.lifeLoss[p.ID] += n
 		}
 		a.emit(EventDealDamage, EventChangeLife)
 	case FootprintDamageController:
@@ -3225,6 +3398,28 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			}
 		}
 		a.emit(EventCounterPlaced)
+	case FootprintEvolve:
+		// resolveEvolve: the entered creature rides on item.Trigger, read
+		// live or as it last existed (CR 608.2h); the source is read live,
+		// and nothing happens once it has left (CR 400.7). Both are read
+		// through the layers, so a static that sees what another item
+		// changes can change the comparison.
+		if t.Trigger == nil || t.Trigger.Event.Kind != EventETB || t.Trigger.Object == nil {
+			return false
+		}
+		a.reads[t.Trigger.Object.ID] = true
+		a.reads[t.SourceCardID] = true
+		a.ownReads = true
+		a.charReads = true
+		a.countersOn[t.SourceCardID] = true
+		if z := g.findCardZoneLocked(t.SourceCardID); z != nil && z.Kind == ZoneBattlefield {
+			a.writes[t.SourceCardID] = true
+			if a.sourceCounters == nil {
+				a.sourceCounters = map[string]int{}
+			}
+			a.sourceCounters[CounterPlusOne]++
+		}
+		a.emit(EventCounterPlaced, EventEvolved)
 	case FootprintReflexiveIfSourceCounters:
 		if s.Counter == "" || s.N <= 0 {
 			return false
@@ -3963,6 +4158,10 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		return g.addPumpOtherAttackersLocked(a, t)
 	case FootprintSubjectDamagesTarget:
 		return g.addSubjectDamagesTargetLocked(a, t)
+	case FootprintSwitchTargetsPT, FootprintBasePTTargets:
+		return g.addTargetPTLocked(a, s, targets)
+	case FootprintExileDeadCard:
+		return g.addExileDeadCardLocked(a, t)
 	case FootprintPumpSource, FootprintDoubleSourcePower:
 		// resolveProwess: nothing for a source that left, or left and
 		// came back as a new object (CR 400.7); otherwise a layer-7c
@@ -4261,6 +4460,52 @@ func (g *Game) objectInertLocked(id uuid.UUID) bool {
 		d = &rest
 	}
 	global, own := defBearsRules(d)
+	return !global && !own
+}
+
+// pumpInertLocked reports an object a pump can't reach past: one
+// objectInertLocked calls inert, or one whose only own-rules slot is
+// trigger doublers that each read no power or toughness
+// (TriggerDoubler.ReadsNoPowerToughness, #8671). A pump changes only
+// power and toughness and emits no event, so such a doubler doubles the
+// same triggers before it as after it. Every other change to the object
+// still goes through objectInertLocked: once a destroy or a bounce takes
+// the doubler away, it doubles nothing.
+//
+// Caller must hold g.mu.
+func (g *Game) pumpInertLocked(id uuid.UUID) bool {
+	if g.objectInertLocked(id) {
+		return true
+	}
+	c, ok := g.LookupCardForEffect(id)
+	if !ok || Unimplemented(c) || c.AttachedTo.ID != uuid.Nil || len(c.GrantedAbilities) > 0 {
+		return false
+	}
+	if g.Battlefield != nil {
+		for i := range g.Battlefield.Cards {
+			if g.Battlefield.Cards[i].AttachedTo.ID == id {
+				return false
+			}
+		}
+	}
+	d := catalogDef(catalogAbilityKeyOf(&c))
+	if d == nil || len(d.TriggerDoublers) == 0 {
+		return false
+	}
+	for i := range d.TriggerDoublers {
+		if !d.TriggerDoublers[i].ReadsNoPowerToughness {
+			return false
+		}
+	}
+	rest := *d
+	rest.TriggerDoublers = nil
+	if g.Battlefield != nil && g.Battlefield.Contains(id) && len(rest.Replacements) > 0 && allEntryOnly(rest.Replacements) {
+		rest.Replacements = nil
+	}
+	if len(rest.Static) > 0 && allReachOnlyTheirSource(rest.Static) {
+		rest.Static = nil
+	}
+	global, own := defBearsRules(&rest)
 	return !global && !own
 }
 
@@ -5135,7 +5380,8 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 		for _, zk := range triggerZones.zonesFor(k) {
 			for _, z := range g.triggerZonesOfKindLocked(zk) {
 				for i := range z.Cards {
-					if triggerZones.declares(CatalogKey(z.Cards[i])) && declaredZoneRowWatches(z.Cards[i], zk, k, counters) {
+					if triggerZones.declares(CatalogKey(z.Cards[i])) && declaredZoneRowWatches(z.Cards[i], zk, k, counters) &&
+						!g.zoneEntryWatchSetAsideLocked(z.Cards[i], zk, k, emits, entries, &typesChange) {
 						return whyCardName(z.Cards[i]), k, true
 					}
 				}
@@ -5199,6 +5445,36 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 		}
 	}
 	return "", "", false
+}
+
+// zoneEntryWatchSetAsideLocked reports whether every row of the card c,
+// sitting in a zone of kind zk, that watches EventETB from there can be
+// set aside for its declared entry filter (entryWatchSetAsideLocked), so
+// the entries the batch makes are none it sees (#8645). Bloodghast's
+// landfall watches from the graveyard, and a battlefield row's filter was
+// read already: without this, Wurmcoil Engine's Wurms read as a land
+// entering under Bloodghast's owner. A card is read as declaredZoneRowWatches
+// reads it, its "you" its owner (CR 108.4), and one the check can't read
+// is never set aside.
+//
+// Caller must hold g.mu.
+func (g *Game) zoneEntryWatchSetAsideLocked(c Card, zk ZoneKind, k EventKind, emits map[EventKind]bool, entries batchEntries, typesChange **boardTypeChange) bool {
+	if k != EventETB || CatalogTriggers == nil || c.SuspendGranted || c.ExileCountdown.Active() {
+		return false
+	}
+	c.Controller = c.Owner
+	triggers := append(TriggersForCard(c), zoneGrantedTriggersOf(&c)...)
+	watching := 0
+	for _, t := range triggers {
+		if !TriggerWatchesFromZone(t, zk) || !triggerWatches(t.Watches, k) {
+			continue
+		}
+		watching++
+		if !g.entryWatchSetAsideLocked(t, &c, emits, entries, typesChange) {
+			return false
+		}
+	}
+	return watching > 0
 }
 
 // declaredZoneRowWatches reports whether the card c, sitting in a zone
@@ -5714,7 +5990,7 @@ func (g *Game) writtenObjectsRippleLocked(written map[uuid.UUID]bool) bool {
 	return false
 }
 
-// damageRecordCardFields are the Card fields that only record damage
+// recordOnlyCardFields are the Card fields that only record damage
 // already dealt: whom the card has dealt damage to, and which sources
 // dealt the damage marked on it. Such a record names an object without
 // following it: changing the object, or moving it, neither changes the
@@ -5722,15 +5998,25 @@ func (g *Game) writtenObjectsRippleLocked(written map[uuid.UUID]bool) bool {
 // the check cannot describe, or a rules slot that makes the board opaque).
 // So it is no ripple. Before #7455 a creature that had once attacked Ral,
 // Crackling Wit made every later loyalty counter on him ask.
-var damageRecordCardFields = map[string]bool{"DealtDamageThisGame": true, "MarkedBySource": true}
+//
+// A block assignment is the same (#8683): BlockingTarget and AlsoBlocking
+// name the attackers a creature blocks, and pumping one of them, putting a
+// counter on it or even moving it changes nothing the assignment does
+// between two resolutions. Whatever reads who blocks whom (rampage's
+// count, Gang of Elk's) declares that read itself. Before this, every batch of two
+// different items that touched a blocked attacker asked, because the
+// creature blocking it named it: two bushido triggers of attackers, or a
+// "whenever this becomes blocked" pump beside another trigger.
+var recordOnlyCardFields = map[string]bool{"DealtDamageThisGame": true, "MarkedBySource": true,
+	"BlockingTarget": true, "AlsoBlocking": true}
 
 // cardMentionsAnyID is mentionsAnyID over a card's fields, less
-// damageRecordCardFields.
+// recordOnlyCardFields.
 func cardMentionsAnyID(c *Card, ids map[uuid.UUID]bool, seen map[uintptr]bool) bool {
 	v := reflect.ValueOf(c).Elem()
 	ty := v.Type()
 	for i := 0; i < v.NumField(); i++ {
-		if !damageRecordCardFields[ty.Field(i).Name] && mentionsAnyID(v.Field(i), ids, seen) {
+		if !recordOnlyCardFields[ty.Field(i).Name] && mentionsAnyID(v.Field(i), ids, seen) {
 			return true
 		}
 	}
@@ -5945,6 +6231,22 @@ var cardDefFieldClass = map[string]defFieldClass{
 	"GameActionReplacements": defFieldRules, "DiceModifiers": defFieldRules,
 }
 
+// combatDamageOnly reports "can't be prevented" statics that each cover
+// only combat damage (Frenzied Baloth; Questing Beast's, for creatures
+// its controller controls). Combat damage is dealt only in the combat
+// damage step, by attacking and blocking creatures; the damage a
+// resolving trigger deals is noncombat damage. So such a static changes
+// nothing an item of a trigger batch does, and the check reads past it
+// (#8682).
+func combatDamageOnly(sts []UnpreventableDamageStatic) bool {
+	for i := range sts {
+		if sts[i].Scope != UnpreventableCombat && sts[i].Scope != UnpreventableCombatByYourCreatures {
+			return false
+		}
+	}
+	return len(sts) > 0
+}
+
 // defBearsRules reports whether a definition has a rules slot set
 // (global: the board is opaque) or an own-rules slot set (own: changing
 // this permanent changes the rules).
@@ -5954,6 +6256,9 @@ func defBearsRules(d *CardDef) (global, own bool) {
 	for i := 0; i < v.NumField(); i++ {
 		f := ty.Field(i)
 		if !f.IsExported() || v.Field(i).IsZero() {
+			continue
+		}
+		if f.Name == "DamageCantBePrevented" && combatDamageOnly(d.DamageCantBePrevented) {
 			continue
 		}
 		switch class, ok := cardDefFieldClass[f.Name]; {

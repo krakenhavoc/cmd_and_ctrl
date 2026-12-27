@@ -54,7 +54,7 @@ func YouHaveRevolt(_ game.Event, source *game.Card, _ game.Characteristic, g *ga
 // battlefield under your control this turn, …". Set Targets on the
 // returned ability for a targeted body.
 func WhenThisEntersIfRevolt(label string, effect Effect) game.TriggeredAbility {
-	return On(game.EventETB, AllOf(Self, YouHaveRevolt), label, IfRevolt(effect))
+	return WhenThisEntersIf(AllOf(YouHaveRevolt), label, IfRevolt(effect))
 }
 
 // AtYourEndStepIfRevolt is "At the beginning of your end step, if a

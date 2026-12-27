@@ -34,10 +34,10 @@ func init() {
 		PrintedKeywords: []string{"flying", "lifelink"},
 		OptionalCosts:   effects.Kickers("{B}", "{R}"),
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerWithPurpose(effects.Targeting(effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedAtLeast(1)),
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedAtLeast(1)),
 				"Archangel of Wrath — kicked, 2 damage to any target",
 				effects.SourceDealsDamageToEachLegalTarget(2)), effects.TargetAny()), effects.ForTargets(effects.DamageToTarget(0, 2))),
-			effects.TriggerWithPurpose(effects.Targeting(effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedAtLeast(2)),
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedAtLeast(2)),
 				"Archangel of Wrath — kicked twice, 2 damage to any target",
 				effects.SourceDealsDamageToEachLegalTarget(2)), effects.TargetAny()), effects.ForTargets(effects.DamageToTarget(0, 2))),
 		},

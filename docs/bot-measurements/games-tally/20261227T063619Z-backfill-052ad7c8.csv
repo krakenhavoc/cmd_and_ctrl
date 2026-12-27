@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-27T06:36:19Z,backfill,feat/bot-r11-count1-1@ad95f922e7bf,mixed,0,57689,1,the largest game count named in each of 686 docs/bot-measurements write-ups (91 name none)

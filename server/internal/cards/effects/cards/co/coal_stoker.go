@@ -23,8 +23,8 @@ func init() {
 		Name:         "Coal Stoker",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-				return effects.B06SelfETB(ev, source, lki, g) && effects.B30CastFromHand(g, source.InstanceID)
+			effects.WhenThisEntersIf(func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+				return effects.B30CastFromHand(g, source.InstanceID)
 			}, "Coal Stoker — add {R}{R}{R}",
 				effects.Do(effects.Instruction(func(ctx *effects.Context) error {
 					if !effects.B30CastFromHand(ctx.Game, ctx.Source()) {

@@ -1091,6 +1091,14 @@ type ReplacementEvent struct {
 	// a question; decline keeps it from being gathered at all.
 	commanderAnswer commanderZoneAnswer
 
+	// oathbreakerDeclined is set when the owner answered "no" to
+	// Oathbreaker rule 906.10's offer for a move into a graveyard or
+	// exile (ADR 0249 rule 6). The card lands where it was going, and
+	// finishReplacementResumeLocked clears its CR 903.9a mark, so the
+	// state-based action does not ask the same question again.
+	// A keyed CR 616 frame carries it (replacementEventSnapshot).
+	oathbreakerDeclined bool
+
 	// --- RepEventDiscard fields ---
 	//
 	// A discard also fills in the RepEventMove fields above: CardID is

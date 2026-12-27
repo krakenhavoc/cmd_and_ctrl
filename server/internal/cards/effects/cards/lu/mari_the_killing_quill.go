@@ -82,7 +82,8 @@ func init() {
 				},
 			},
 			{
-				Watches: []game.EventKind{game.EventDealDamage},
+				Watches:     []game.EventKind{game.EventDealDamage},
+				DamageWatch: game.DamageWatch{CombatOnly: true},
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return effects.B24CombatDamageToPlayerByYourCreatureOfSubtypes(ev, source, g, source.TextSubtypes("Assassin", "Mercenary", "Rogue")...)
 				},

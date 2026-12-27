@@ -27,6 +27,8 @@ const (
 	tollVorinclex     = "dbf0ad03-ab31-49d2-89b1-05b45948a61f"
 )
 
+var tollOrchard = effectstest.PlaneFixture{Oracle: "2c8f3a32-6dc7-42e4-9a14-2ff376e157d0", Name: "Forbidden Peach Orchard", TypeLine: "Plane — Atlanta"}
+
 var tollTember = effectstest.PlaneFixture{Oracle: "bbb1d13c-a3ce-4151-883a-cce9bbd584d0", Name: "Tember City", TypeLine: "Plane — Kinshala"}
 
 func tollCost(t *testing.T, s string) game.ParsedCost {
@@ -221,6 +223,7 @@ func TestTapTollRowsDeclareTheirToll(t *testing.T) {
 		{"War's Toll", "ba4e4afb-24bb-47de-aba8-89d21b11d45c", game.TapToll{Loss: true, OpponentsOnly: true}},
 		{"Treasure Nabber", "20a6d576-a5b2-43b4-8be9-75be001e567d", game.TapToll{Loss: true, Of: game.TapTollArtifact, OpponentsOnly: true}},
 		{"Vorinclex, Voice of Hunger", tollVorinclex, game.TapToll{Loss: true, OpponentsOnly: true}},
+		{"Forbidden Peach Orchard", tollOrchard.Oracle, game.TapToll{Gift: true, ControllerOnly: true, Nonbasic: true}},
 	}
 	for _, c := range cases {
 		spec, ok := effects.Lookup(c.oracle)
@@ -237,5 +240,75 @@ func TestTapTollRowsDeclareTheirToll(t *testing.T) {
 		if len(got) != 1 || got[0] != c.want {
 			t.Errorf("%s: declared tolls %+v, want one %+v", c.name, got, c.want)
 		}
+	}
+}
+
+// tap70 (#8651): under a face-up Forbidden Peach Orchard, each opponent
+// creates a Food whenever the planar controller taps a nonbasic land for
+// mana. A basic or a rock beside it pays the same for nothing, in either
+// board order; off the planar controller's turn the trigger is not theirs.
+func TestAutoTapPaysAroundForbiddenPeachOrchard(t *testing.T) {
+	const (
+		seatOfTheSynod = "39451b4d-cd7a-40da-b457-cb51b609173f"
+		tropicalIsland = "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73"
+	)
+	type src struct{ name, typeLine, oracle string }
+	seat := src{"Seat of the Synod", "Artifact Land", seatOfTheSynod}
+	island := src{"Island", "Basic Land — Island", ""}
+	trop := src{"Tropical Island", "Land — Forest Island", tropicalIsland}
+	stone := src{"Mind Stone", "Artifact", tollMindStone}
+	cases := []struct {
+		name  string
+		board []src
+		cost  string
+		want  string
+	}{
+		{"Seat first, {1}", []src{seat, island}, "{1}", "Island"},
+		{"Seat first, {U}", []src{seat, island}, "{U}", "Island"},
+		{"Island first, {1}", []src{island, seat}, "{1}", "Island"},
+		{"Island first, {U}", []src{island, seat}, "{U}", "Island"},
+		{"Tropical Island, {1}", []src{trop, stone}, "{1}", "Mind Stone"},
+		{"Mind Stone first, {1}", []src{stone, trop}, "{1}", "Mind Stone"},
+	}
+	for _, tc := range cases {
+		for _, offTurn := range []bool{false, true} {
+			g, _ := effectstest.NewPlaneGame(t, tollOrchard)
+			effectstest.AdvanceToMain(t, g)
+			me := g.Seats[g.Turn.ActiveSeat]
+			if offTurn {
+				me = effectstest.OpponentOf(g)
+			}
+			ids := map[uuid.UUID]string{}
+			for _, s := range tc.board {
+				var id uuid.UUID
+				if s.oracle == "" {
+					id = effectstest.PushLandFor(g, me.ID, s.name, s.typeLine)
+				} else {
+					id = effectstest.PushCatalogPermanent(g, me.ID, s.name, s.typeLine, s.oracle, false)
+				}
+				ids[id] = s.name
+			}
+			g.BumpLayerVersionForTest()
+			plan, ok := g.AutoTapForCost(me.ID, tollCost(t, tc.cost), 0)
+			if !ok || len(plan) != 1 {
+				t.Errorf("%s (off turn %v): ok=%v plan %v, want one source", tc.name, offTurn, ok, plan)
+				continue
+			}
+			// Off the planar controller's turn no toll applies: either
+			// source may pay, as without the plane.
+			if !offTurn && ids[plan[0]] != tc.want {
+				t.Errorf("%s: tapped %s, want %s", tc.name, ids[plan[0]], tc.want)
+			}
+		}
+	}
+	// Guard: a nonbasic land that alone pays is still tapped for it.
+	g, _ := effectstest.NewPlaneGame(t, tollOrchard)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	tropID := effectstest.PushCatalogPermanent(g, me.ID, trop.name, trop.typeLine, trop.oracle, false)
+	effectstest.PushLandFor(g, me.ID, island.name, island.typeLine)
+	g.BumpLayerVersionForTest()
+	if plan, ok := g.AutoTapForCost(me.ID, tollCost(t, "{G}"), 0); !ok || !slices.Equal(plan, []uuid.UUID{tropID}) {
+		t.Errorf("{G} under Forbidden Peach Orchard: ok=%v plan %v, want Tropical Island", ok, plan)
 	}
 }

@@ -45,7 +45,7 @@ func init() {
 		},
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				if ev.Kind != game.EventCast || ev.Actor == uuid.Nil || ev.Actor == source.Controller {
+				if ev.Kind != game.EventCast || !effects.ActorIsAnOpponent(ev, source, g) {
 					return false
 				}
 				word, _ := g.SecretChoiceOf(source.InstanceID)

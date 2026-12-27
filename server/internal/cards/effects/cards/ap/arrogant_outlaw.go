@@ -22,7 +22,7 @@ func init() {
 		Name:         "Arrogant Outlaw",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.AllOf(effects.Self, func(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WhenThisEntersIf(effects.AllOf(func(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.OpponentLifeLostThisTurn(g, source.Controller) > 0
 			}), "Arrogant Outlaw — each opponent loses 2 life and you gain 2 life (an opponent lost life this turn)",
 				effects.Do(effects.If{

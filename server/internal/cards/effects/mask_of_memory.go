@@ -36,7 +36,7 @@ func init() {
 		Name:         "Mask of Memory",
 		Completeness: CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return AttachedCreatureDealtCombatDamageToPlayer(ev, source, g)
 			}, "Mask of Memory — draw two, discard one", maskOfMemoryMayDrawTwo),
 		},

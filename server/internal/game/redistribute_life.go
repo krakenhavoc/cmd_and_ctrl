@@ -29,8 +29,14 @@ import (
 // total, and one who can't lose life a lower one; a player whose life
 // total can't change receives nothing else. An answer that would do any of
 // those is refused (RedistributeLifeAllowedForEffect), so the chooser picks
-// again; the identity always passes. CR 810.9f (one member of each team)
-// is a Two-Headed Giant rule that is not enforced yet (ADR 0248 slice 5).
+// again; the identity always passes.
+//
+// CR 810.9f: "If an effect instructs a player to redistribute any number
+// of players' life totals, that player may not affect more than one
+// member of each team this way." At a Two-Headed Giant table an answer
+// that gives more than one member of a team a total other than their own
+// is refused the same way. Teammates' totals are always equal (CR 810.9a),
+// so one member per team already reaches every total at the table.
 
 // PendingChoiceRedistributeLife is "redistribute any number of players'
 // life totals". The chooser is the caster; ChoosePlayers is every player
@@ -128,6 +134,20 @@ func (g *Game) redistributeLifeAllowedLocked(players, from []uuid.UUID) bool {
 			return false
 		}
 		seen[id] = true
+	}
+	if g.sharedTeamLocked() {
+		// CR 810.9f: one member of each team at most.
+		affected := map[int]bool{}
+		for i, id := range players {
+			p := g.playerByIDLocked(id)
+			if p == nil || p.Team == 0 || from[i] == id {
+				continue
+			}
+			if affected[p.Team] {
+				return false
+			}
+			affected[p.Team] = true
+		}
 	}
 	for i, id := range players {
 		p, src := g.playerByIDLocked(id), g.playerByIDLocked(from[i])

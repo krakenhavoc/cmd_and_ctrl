@@ -26,7 +26,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"islandwalk", "swampwalk"},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.Targeting(effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B36SelfDealtCombatDamageToPlayer(ev, source, g)
 			}, "The Milling Runner — target player mills three cards",
 				func(g *game.Game, item *game.StackItem) error { return effects.TargetPlayerMillsEffect(3)(g, item) }),

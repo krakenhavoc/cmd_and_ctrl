@@ -39,7 +39,7 @@ func init() {
 // had an artifact enter the battlefield under their control this turn".
 func OldB497AnOpponentHadAnArtifactEnter(g *game.Game, controller uuid.UUID) bool {
 	for _, p := range g.Seats {
-		if p == nil || p.ID == controller {
+		if p == nil || !effects.PlayerIsAnOpponent(g, controller, p.ID) {
 			continue
 		}
 		if g.EnteredWithCardTypeThisTurn(p.ID, "artifact") > 0 {

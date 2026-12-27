@@ -29,8 +29,8 @@ func init() {
 				Test: func(ctx *effects.Context) bool {
 					return effects.B18ControlsPermanentOfColor(ctx.Game, ctx.Controller(), ctx.TextColor("G"))
 				},
-			}, effects.On(game.EventETB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-				return effects.Self(ev, source, lki, g) && effects.B18ControlsPermanentOfColor(g, source.Controller, source.TextColor("G"))
+			}, effects.WhenThisEntersIf(func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+				return effects.B18ControlsPermanentOfColor(g, source.Controller, source.TextColor("G"))
 			}, "Rhox Meditant — draw a card", effects.Do(effects.DrawCards{N: 1}))),
 		},
 	})

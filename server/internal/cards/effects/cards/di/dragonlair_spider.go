@@ -25,8 +25,8 @@ func init() {
 		PrintedKeywords: []string{"reach"},
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventCast,
-				func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-					return effects.B15OpponentCastSpell(ev, source)
+				func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+					return effects.B15OpponentCastSpell(ev, source, g)
 				},
 				"Dragonlair Spider — create a 1/1 green Insect creature token",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 green Insect"), N: 1})),

@@ -32,8 +32,8 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-				return effects.B06SelfETB(ev, source, lki, g) && effects.B16EnteredFromStack(g, source.InstanceID)
+			effects.WhenThisEntersIf(func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+				return effects.B16EnteredFromStack(g, source.InstanceID)
 			}, "Crackling Spellslinger — the next instant or sorcery spell you cast this turn has storm",
 				func(g *game.Game, item *game.StackItem) error {
 					if !effects.B16EnteredFromStack(g, item.SourceCardID) {

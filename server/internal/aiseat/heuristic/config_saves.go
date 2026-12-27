@@ -72,6 +72,15 @@ type SaveConfig struct {
 	// Truce gave a card away under Toxic Deluge (seed 17300000, turn 10).
 	// On in DefaultConfig; off in BaselineConfig.
 	ShieldSweepSkipsHexproof bool
+	// PhaseShieldKeepsKill prices a shield that declares SurvivePhasesOut
+	// (Teferi's Protection) at nothing in the declare attackers and
+	// declare blockers steps of the bot's own turn when its attackers that
+	// the stack doesn't threaten still kill a player they attack: phasing
+	// takes them out of combat (phase_shield_attack.go, #8672). Off, the
+	// arena's `heuristic-without:PhaseShieldKeepsKill`, Teferi's Protection
+	// answered Chaos Warp at Adeline and phased out a lethal attack (seed
+	// 10550302, round 7). On in DefaultConfig; off in BaselineConfig.
+	PhaseShieldKeepsKill bool
 	// FogSavesHalfLife casts such a fog against an attack that isn't lethal
 	// and costs the bot half its life, and keeps its mana for one, also when
 	// the card can't be cast in the bot's own main phase (half_life_fog.go,
@@ -387,6 +396,8 @@ func saveDefaults(c *SaveConfig) {
 	c.ShieldSkipsExile = true
 	// #8453: nor a hexproof-and-indestructible one against −X/−X.
 	c.ShieldSweepSkipsHexproof = true
+	// #8672: nor a phasing one that would phase out the bot's own kill.
+	c.PhaseShieldKeepsKill = true
 	// #6770: and against half the bot's life, not only all of it.
 	c.FogSavesHalfLife = true
 	// #8274: and its blockers are the ones that stay home.
@@ -447,6 +458,7 @@ func saveBaseline(c *SaveConfig) {
 	c.ShieldsWithExtras = false
 	c.ShieldSkipsExile = false
 	c.ShieldSweepSkipsHexproof = false
+	c.PhaseShieldKeepsKill = false
 	c.FogSavesHalfLife = false
 	c.FogHoldSkipsAttackers = false
 	c.ShieldSpendTieBreak = false

@@ -39,16 +39,23 @@ func init() {
 		},
 		CastConditionLabel: "Cast this spell only during an opponent's turn, before attackers are declared.",
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
-			match := effects.And(effects.Creature(), effects.ControlledByTheActivePlayer(), effects.ControlledSinceTheBeginningOfTheTurn())
-			for _, c := range ctx.Game.BattlefieldCardsForEffect() {
-				if !match(ctx.Game, ctx.Controller(), c) {
-					continue
-				}
-				if err := effects.MustAttackOrBeDestroyed(ctx, c.InstanceID, "Siren's Call"); err != nil {
-					return err
-				}
-			}
-			return nil
+			return sirensCallActivePlayer.Apply(ctx, "Siren's Call — choose the active player whose creatures attack", game.ControlForHarm)
 		},
 	})
 }
+
+// sirensCallActivePlayer is the spell's effect for the one active player
+// it refers to (CR 805.9: its controller chooses which, under shared team
+// turns).
+var sirensCallActivePlayer = effects.TheActivePlayerThen("option-pick/sirens-call-active-player", func(ctx *effects.Context, active uuid.UUID) error {
+	match := effects.And(effects.Creature(), effects.ControlledSinceTheBeginningOfTheTurn())
+	for _, c := range ctx.Game.BattlefieldCardsForEffect() {
+		if c.Controller != active || !match(ctx.Game, ctx.Controller(), c) {
+			continue
+		}
+		if err := effects.MustAttackOrBeDestroyed(ctx, c.InstanceID, "Siren's Call"); err != nil {
+			return err
+		}
+	}
+	return nil
+})

@@ -29,8 +29,8 @@ import (
 
 // b15OpponentCastSpell is "whenever an opponent casts a spell" —
 // Sunscorch Regent. Any spell, any opponent.
-func B15OpponentCastSpell(ev game.Event, source *game.Card) bool {
-	return ev.Kind == game.EventCast && ev.Actor != uuid.Nil && ev.Actor != source.Controller
+func B15OpponentCastSpell(ev game.Event, source *game.Card, g *game.Game) bool {
+	return ev.Kind == game.EventCast && ActorIsAnOpponent(ev, source, g)
 }
 
 // b15RedSpellCastByYou is Runaway Steam-Kin's condition: the
