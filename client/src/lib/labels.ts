@@ -3556,6 +3556,13 @@ export const LABEL_SPECS = {
   }),
 
   // -- Settings → Audio: a volume for each sound category (ADR 0209 §2, #4394) --
+  muteAllSounds: label({
+    name: "Mute all sounds",
+    kind: "aria",
+    role: "button",
+    owners: ["routes/Game.svelte", "lib/components/Settings.svelte"],
+    doc: "the game toolbar's speaker button (pressed while muted; also the M key) and the checkbox in Settings → Audio: one setting, and it silences the music too",
+  }),
   volumeMaster: label({
     name: "Master volume",
     kind: "text",

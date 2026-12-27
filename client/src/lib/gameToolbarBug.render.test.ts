@@ -246,7 +246,7 @@ describe("the command bar and the action dock", () => {
     // decision 3).
     const icons = [...bar.querySelectorAll(".bar-icons button")];
     expect(icons.map((b) => b.getAttribute("aria-label"))).toEqual([
-      "mute sound effects",
+      "Mute all sounds",
       "open game log",
       "open settings",
     ]);
