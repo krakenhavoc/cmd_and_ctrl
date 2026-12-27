@@ -1271,6 +1271,11 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 				if kv, ok := p.sylvanSpareLand(st, ch, *m.Cost, c); ok {
 					return kv, "confirm: a land past this turn's land drops"
 				}
+				// #9039 (sylvan_keep.go): and any other card for what it is
+				// worth a turn early.
+				if kv, ok := p.sylvanKeepCard(st, ch, *m.Cost, c); ok {
+					return kv, "confirm: keep the card for what it is worth"
+				}
 				return 1 + c, "confirm: take the offer"
 			}
 			return 1, "confirm: take the offer"

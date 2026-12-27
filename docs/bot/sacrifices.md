@@ -333,6 +333,17 @@ token beside Tataru Taru. A label that also takes something (a discard, a
 loss of life) keeps its price. `heuristic-giftatthreat` turns it off in
 the arena; `BaselineConfig` leaves it off.
 
+**Sylvan Library's keep, priced by the card** (`Config.PriceSylvanKeep`,
+`sylvan_keep.go`, #9039). With room in the hand, "pay 4 life to keep it?"
+is priced by the card it asks about, not by the life proxy: a card put back
+is the next one drawn, so the life buys it a turn early. The keep is worth
+half the card's keep value (what the cleanup discard would keep it for),
+against `LifeCostValue` scaled by the share of the starting life left, so 4
+of 20 costs twice 4 of 40. At 40 the bot buys a Mind Stone and a castable
+Avenger of Zendikar; at 20 it puts the Mind Stone back and still buys the
+Avenger. `heuristic-without:PriceSylvanKeep` turns it off in the arena;
+`BaselineConfig` leaves it off.
+
 **Sylvan Library's pick** (`Config.PriceSylvanPick`, `sylvan_pick.go`,
 #7302). The two cards named are put back on top or bought at 4 life each,
 so the pick is priced by the cards it keeps for nothing. A land past this
