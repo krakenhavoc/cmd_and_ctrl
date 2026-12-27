@@ -9365,7 +9365,9 @@ also reached (22). Both orders of each left the same game.
    permanent's own, whose every step puts N counters on its source or on each creature its controller controls,
    touches only players, or is an intervening "if", adds at most those N. Crusade's counter on Squire at 0 keeps it
    below three; at 1 it doesn't. An intervening "if" only stops an item, so it stays a bound. Any other step that can
-   reach the permanent still keeps the prompt.
+   reach the permanent still keeps the prompt. This also settles the ninety-third amendment's Archangel of Thune
+   beside Voice of the Blessed: from no counters the batch reaches two of four and no longer asks; from two it still
+   does, which `TestArchangelOfThuneBesideVoiceStillAsks` now checks.
 3. **A replacement that adds counters keeps the prompt** (`counterPlacementReplacedLocked`, the read
    `minusCountersSpareLocked` already made): under Hardened Scales or Doubling Season a counter can be more than its
    step says, so a permanent below its count that the batch touches asks.
