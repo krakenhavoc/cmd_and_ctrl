@@ -401,6 +401,10 @@ What to know about how they behave:
     2026-10-31): a manland, a Crew row or a keyword grant does not stop
     `smart` there, so animate in your first main phase, or use `none` for
     the call when you want to do it in that step;
+  - an ability that only taps a target creature (Drowner of Hope) fits an
+    opponent's beginning of combat while the target could still attack, and
+    your own declare attackers step, once you have attacked, while it could
+    still block (#8258);
   - "Sacrifice this creature" fits while an opponent's item targets that
     creature, or it is attacking or blocking;
   - in your own declare blockers and first-strike damage steps, an ability

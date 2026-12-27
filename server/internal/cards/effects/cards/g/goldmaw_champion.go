@@ -16,13 +16,13 @@ import (
 //
 // No simplification.
 func init() {
+	tap := effects.BoastTargeting("{1}{W}: Tap target creature.",
+		effects.ManaCost("{1}{W}"), effects.TargetCreature("target creature"), effects.TapChosenPermanent)
+	tap.Purpose = effects.TapsCreature()
 	effects.Register(effects.Spec{
 		OracleID:     "9cbc8765-1735-48ca-bbc2-411aa7da2ed3",
 		Name:         "Goldmaw Champion",
 		Completeness: effects.CompletenessFull,
-		Activated: []effects.ActivatedAbility{
-			effects.BoastTargeting("{1}{W}: Tap target creature.",
-				effects.ManaCost("{1}{W}"), effects.TargetCreature("target creature"), effects.TapChosenPermanent),
-		},
+		Activated:    []effects.ActivatedAbility{tap},
 	})
 }

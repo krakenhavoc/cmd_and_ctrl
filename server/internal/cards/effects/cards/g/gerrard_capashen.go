@@ -30,6 +30,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:     "{3}{W}: Tap target creature. Activate only if Gerrard Capashen is attacking.",
+			Purpose:   effects.TapsCreature(),
 			Cost:      effects.ManaCost("{3}{W}"),
 			Targets:   effects.TargetCreature("target creature"),
 			Condition: effects.SourceIsAttacking(),

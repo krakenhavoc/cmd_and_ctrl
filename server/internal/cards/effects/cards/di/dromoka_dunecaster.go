@@ -19,6 +19,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{W}, {T}: Tap target creature without flying.",
+			Purpose: effects.TapsCreature(),
 			Cost:    effects.Plus(effects.ManaCost("{1}{W}"), effects.TapCost()),
 			Targets: effects.TargetCreature("target creature without flying", effects.Not(effects.HasKeyword("flying"))),
 			Effect:  effects.TapChosenPermanent,

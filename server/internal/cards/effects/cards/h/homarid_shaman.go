@@ -21,6 +21,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{U}: Tap target green creature.",
+			Purpose: effects.TapsCreature(),
 			Cost:    effects.ManaCost("{U}"),
 			Targets: effects.TargetCreature("target green creature", effects.OfColor("G")),
 			Effect:  effects.TapTheFirstLegalTarget,

@@ -28,7 +28,8 @@ func init() {
 			effects.TribalAnthem(effects.TribeFilter{Tribes: []string{"Human"}, YoursOnly: true}, 1, 1),
 		},
 		Activated: []effects.ActivatedAbility{{
-			Label: "{2}, Tap two untapped Humans you control: Tap target creature an opponent controls.",
+			Label:   "{2}, Tap two untapped Humans you control: Tap target creature an opponent controls.",
+			Purpose: effects.TapsCreature(),
 			Cost: effects.Plus(effects.ManaCost("{2}"), game.AbilityCost{TapOthers: &game.TapOthersCost{
 				Count:  2,
 				Filter: effects.TargetPermanent(tapTwo, effects.HasSubtype("Human")),

@@ -22,6 +22,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{U}: Tap target creature unless its controller pays {1}.",
+			Purpose: effects.TapsCreature(),
 			Cost:    effects.ManaCost("{U}"),
 			Targets: effects.TargetCreature("target creature"),
 			Effect:  rhysticDelugeAsk,

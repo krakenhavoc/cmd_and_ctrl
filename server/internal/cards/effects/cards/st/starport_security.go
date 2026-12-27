@@ -28,6 +28,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   label,
+			Purpose: effects.TapsCreature(),
 			Cost:    effects.Plus(effects.ManaCost("{3}{W}"), effects.TapCost()),
 			Targets: effects.Another(effects.TargetCreature("another target creature")),
 			CostModifiers: []game.CostModifier{

@@ -1093,6 +1093,94 @@ func buildSmartPassFrames(t *testing.T) []smartPassFrame {
 			declared{row: {verdict(false), "nothing the seat's blocker fights deals regular combat damage, so the combat can do nothing more to it (#8347, CR 510.4)"}},
 			false, "nothing the seat holds matches"))
 	}
+	// #8258: a row that only taps a creature stops the table before attacks
+	// on an opponent's turn and before blocks on the seat's own, and
+	// nowhere else. Shacklegeist taps a creature the seat doesn't control;
+	// one such creature is on the board, so its moves share a verdict.
+	tapRow := func(s *small) uuid.UUID {
+		clearHand(s.seat)
+		battlefieldCard(s.g, s.seat, game.Card{
+			Name: "Seat Spirit", TypeLine: "Creature — Spirit", ManaCost: "{W}", Power: 1, Toughness: 1,
+		})
+		return battlefieldCard(s.g, s.seat, game.Card{
+			Name: "Shacklegeist", TypeLine: "Creature — Spirit", ManaCost: "{1}{U}", Power: 2, Toughness: 2,
+			OracleID: "7a1e4880-9abb-4018-84bd-91b5ec702c51", Keywords: []string{"flying"},
+		})
+	}
+	for _, c := range []struct {
+		frame, note string
+		step        game.Step
+		ability     bool
+		attack      bool
+		stop        bool
+		moveWhy     string
+		why         string
+	}{
+		{"opponent_beginning_of_combat_tap_creature",
+			"an opponent's beginning of combat, the stack empty; they control an untapped creature and the seat holds Shacklegeist's tap row",
+			game.StepBeginCombat, false, false, true,
+			"tapping the creature now keeps it from being declared as an attacker (#8258, CR 508.1a)",
+			"a matched answer with the stack empty holds in any window (rule 7)"},
+		{"opponent_harmless_ability_tap_creature",
+			"an opponent's activated ability that aims at nothing is on the stack in their first main phase; the seat holds Shacklegeist's tap row",
+			game.StepPrecombatMain, true, false, false,
+			"the tap answers nothing outside the window before attacks (#8258)",
+			"nothing the seat holds matches"},
+		{"opponent_attackers_declared_tap_creature",
+			"an opponent's declare attackers step after their creature attacked the seat; the seat holds Shacklegeist's tap row",
+			game.StepDeclareAttackers, false, true, false,
+			"tapping a creature already declared as an attacker does nothing to the combat (#8258)",
+			"nothing the seat holds matches"},
+		{"opponent_end_step_tap_creature",
+			"an opponent's end step, the stack empty; the seat holds Shacklegeist's tap row",
+			game.StepEnd, false, false, false,
+			"the tap answers nothing once the combat is over (#8258)",
+			"nothing the seat holds matches"},
+	} {
+		s := newSmall("krakenhavoc")
+		row := tapRow(s)
+		s.g.WithWriteLock(func() {
+			for i := range s.g.Battlefield.Cards {
+				if b := &s.g.Battlefield.Cards[i]; b.InstanceID == s.otherBear {
+					b.Owner, b.Controller = s.active.ID, s.active.ID
+				}
+			}
+		})
+		advanceTo(t, s.g, c.step)
+		if c.attack {
+			if err := s.g.DeclareAttacker(s.otherBear, s.seat.ID); err != nil {
+				t.Fatalf("DeclareAttacker: %v", err)
+			}
+		}
+		if c.ability {
+			pushAbilityAW(s.g, s.active, s.otherBear, game.StackItemActivated, "Scry 1.", nil)
+		}
+		givePriority(s.g, s.seat)
+		out = append(out, frameOf(t, s.g, s.seat, c.frame, c.note,
+			declared{row: {verdict(c.stop), c.moveWhy}}, c.stop, c.why))
+	}
+	{
+		s := newSmall("Claude")
+		row := tapRow(s)
+		// The Spirits came in this turn, so no attack is still on offer
+		// once the bear attacks: the frame is a priority window.
+		s.g.WithWriteLock(func() {
+			for i := range s.g.Battlefield.Cards {
+				if c := &s.g.Battlefield.Cards[i]; c.Controller == s.seat.ID && c.InstanceID != s.bear {
+					c.SummonedThisTurn = true
+				}
+			}
+		})
+		advanceTo(t, s.g, game.StepDeclareAttackers)
+		if err := s.g.DeclareAttacker(s.bear, s.other.ID); err != nil {
+			t.Fatalf("DeclareAttacker: %v", err)
+		}
+		givePriority(s.g, s.seat)
+		out = append(out, frameOf(t, s.g, s.seat, "own_declare_attackers_tap_a_blocker",
+			"the seat attacked a player with one untapped creature, the stack empty; the seat holds Shacklegeist's tap row",
+			declared{row: {verdict(true), "tapping the creature now keeps it from being declared as a blocker (#8258, CR 509.1a)"}},
+			true, "a matched answer with the stack empty holds in any window (rule 7)"))
+	}
 	return out
 }
 

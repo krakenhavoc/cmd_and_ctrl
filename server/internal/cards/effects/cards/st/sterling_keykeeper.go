@@ -21,6 +21,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}, {T}: Tap target non-Mount creature.",
+			Purpose: effects.TapsCreature(),
 			Cost:    effects.Plus(effects.ManaCost("{2}"), effects.TapCost()),
 			Targets: effects.TargetCreature("target non-Mount creature", effects.Not(effects.Subtype("Mount"))),
 			Effect:  effects.TapChosenPermanent,

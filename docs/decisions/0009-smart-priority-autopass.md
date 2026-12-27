@@ -5179,3 +5179,55 @@ as before.
 
 **Tests.** `TestStalePassIsRefused` (internal/ws) and
 `tests-e2e/tests/two-devices-8774.spec.ts`.
+
+### Amendment of 2026-12-27 (#8258): "tap target creature" stops only around combat
+
+**The problem.** A row that taps a target creature declared nothing, so its
+move carried no verdict and stopped its controller under every opponent's
+item and in every key window. Drowner of Hope with one Eldrazi Scion stopped
+the player under an opponent's harmless ability and at each end step.
+
+**Owner decision (2026-12-27):** "Tap target creature" stops smart auto-pass
+only around combat: before attacks on an opponent's turn, and before blocks
+on yours.
+
+**The windows.** An attacker and a blocker must both be untapped (CR 508.1a,
+509.1a), and tapping one already declared changes nothing in that combat. So
+each half has one window, the last priority before the declaration:
+
+| Turn | Window | The target must be |
+|---|---|---|
+| An opponent's | beginning of combat (CR 507.2) | a creature of the active player's that could be declared as an attacker |
+| Yours | declare attackers, once attackers are declared (CR 508.2) | a creature that could be declared as a blocker of one of your attackers |
+
+A move whose targets fail the test is `false`, as every such move is in every
+other window. Three existing rules carry over:
+
+- At your own beginning of combat with no opponent's item on the stack the
+  move carries no verdict, as an `animate` or `combat_grant` move does
+  (2026-10-31): no stop by default, and one if you ticked the step.
+- Under an opponent's item that threatens nothing of yours the match waits
+  for the empty stack, which follows in the same step (#7852, #7924). Under
+  one that does threaten you, a Murder at the tapper, it holds.
+- Under your own trigger it waits too (#7434).
+
+**The declaration.** `Purpose.TapsCreature`, on an activated row whose whole
+effect is to tap the creature or creatures it targets. No existing kind has
+this meaning: `combat_grant` starts after the declaration, and `restrict`
+matches an opponent's upkeep and every spell of theirs. It isn't a new kind
+either, because a kind is on the wire and the bot reads `purpose.answers` to
+price a {T} row. The field is stripped from the view, so the bot plays as it
+did. Seven rows that declared `restrict` (Squall Drifter, Old Guard) keep it
+for the bot and set the field, which decides the window.
+
+Not declared, and unchanged: a row that also stuns, holds its target tapped,
+adds a counter, exiles, takes control or fights; one that taps or untaps; one
+that can tap an artifact, a land or any permanent; a modal row; the two
+forecast rows, which work only in their owner's upkeep; and spells, triggers,
+loyalty and sorcery-speed rows.
+
+**Tests.** `answer_window_tap_creature_test.go` (internal/legal), five
+frames in `smart_pass_agreement.json` that the browser and the MCP seat read,
+and `TestTapCreatureRowsDeclareTapsCreature` (internal/cards/effects/tests/t),
+which fails on a row that only taps a creature and doesn't declare it, or
+declares it and does more. No wire or snapshot change.
