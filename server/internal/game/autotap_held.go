@@ -1268,6 +1268,7 @@ func (g *Game) swapHeldLocked(controller uuid.UUID, short ParsedCost, excluded m
 		}
 	}
 	tries := 0
+	bound := first
 	for improved := true; improved && tries < heldSearchCap; {
 		improved = false
 		planned := make(map[uuid.UUID]bool, len(best))
@@ -1314,6 +1315,7 @@ func (g *Game) swapHeldLocked(controller uuid.UUID, short ParsedCost, excluded m
 		}
 		var next tapPlan
 		var nextScore heldScore
+		var nextThrift heldThrift
 		for _, e := range outs {
 			outName := g.sourceNameLocked(e.CardID)
 			for _, in := range ins {
@@ -1339,20 +1341,36 @@ func (g *Game) swapHeldLocked(controller uuid.UUID, short ParsedCost, excluded m
 					continue
 				}
 				sc, th := j.judge(alt, sources)
-				if !th.noDearerThan(first) || !sc.better(bestScore) {
+				if !sc.better(bestScore) || !swapSpendsNoDearer(th, bound, sc.payable > bestScore.payable) {
 					continue
 				}
-				if next == nil || sc.better(nextScore) {
-					next, nextScore = alt, sc
+				if next == nil || sc.better(nextScore) || (!nextScore.better(sc) && th.rider < nextThrift.rider) {
+					next, nextScore, nextThrift = alt, sc, th
 				}
 			}
 		}
 		if next != nil {
 			best, bestScore = next, nextScore
+			bound.rider = max(bound.rider, nextThrift.rider)
 			improved = true
 		}
 	}
 	return best
+}
+
+// swapSpendsNoDearer is the swap step's bound (tap74, #8730). A swap
+// spends nothing `bound` does not, except that one that leaves more held
+// cards payable may give up spend riders: #6954's rule for the climb
+// (ADR 0136's amendment of 2026-12-18, option (a)) and #7366's "one more
+// mana beats a rider kept for a later spell". So a Forger's Foundry held
+// back for a later instant pays a creature's {U} when Training Center's
+// {R} is what a held {3}{R}{R} needs. A swap that leaves as many payable
+// keeps every rider.
+func swapSpendsNoDearer(th, bound heldThrift, morePayable bool) bool {
+	if morePayable {
+		bound.rider = 1 << 30
+	}
+	return th.noDearerThan(bound)
 }
 
 // sourceNameLocked is the name of the permanent or card a candidate
