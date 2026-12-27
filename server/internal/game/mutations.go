@@ -6205,6 +6205,8 @@ func clearKnownInZoneLocked(zone *Zone) {
 //     owner's graveyard
 //   - 704.5v/w: a battle with 0 defense counters is moved to its
 //     owner's graveyard
+//   - 704.5x/y: a battle with no player in the game protecting it, or
+//     one who can't be its protector, has a new protector chosen
 //   - 704.5q: +1/+1 and -1/-1 counters on the same creature
 //     cancel out — remove min(N, M) of each
 //   - 704.5s: a saga whose final-chapter lore counter is set is
@@ -6507,6 +6509,18 @@ func (g *Game) stateBasedActionsLocked() (fired, left bool) {
 			}
 		}
 		if !listed {
+			doomed = append(doomed, doomedPermanent{id: id})
+		}
+	}
+	// CR 704.5x/y — a battle whose protector has left the game or can't
+	// protect it: its controller chooses another, and with nobody to
+	// choose the battle joins this pass's sweep (battle.go).
+	protectorQueued, unprotected := g.battleProtectorSBALocked()
+	if protectorQueued {
+		fired = true
+	}
+	for _, id := range unprotected {
+		if !slices.ContainsFunc(doomed, func(d doomedPermanent) bool { return d.id == id }) {
 			doomed = append(doomed, doomedPermanent{id: id})
 		}
 	}

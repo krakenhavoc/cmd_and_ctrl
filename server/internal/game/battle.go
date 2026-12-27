@@ -117,13 +117,9 @@ func IsControlPoint(c *Card) bool {
 // queueChooseProtectorLocked asks the battle's controller which
 // opponent protects it (CR 310.9a).
 //
-// No prompt is queued when there is nobody to choose — a two-player
-// game where the only opponent has been eliminated, or a fixture with
-// one seat. In that case the battle simply has no protector, and
-// defendingPlayerForAttackLocked falls back to its controller, which
-// makes it un-attackable by the only player left. That is the weaker
-// outcome and the safe one: the alternative, auto-assigning a seat,
-// would silently pick a defender the controller never chose.
+// No prompt is queued when there is nobody to choose, and the answer is
+// false: the CR 704.5x/y check then puts the battle into its owner's
+// graveyard (battleProtectorSBALocked).
 //
 // A single eligible opponent is still PROMPTED rather than
 // auto-assigned. Auto-assignment would be right on the rules and
@@ -132,7 +128,7 @@ func IsControlPoint(c *Card) bool {
 // cheapest way to make sure they saw it.
 //
 // Caller must hold g.mu.
-func (g *Game) queueChooseProtectorLocked(battleID, controller uuid.UUID) {
+func (g *Game) queueChooseProtectorLocked(battleID, controller uuid.UUID) bool {
 	var options []uuid.UUID
 	for _, p := range g.Seats {
 		if p == nil || p.Eliminated || !g.IsOpponent(controller, p.ID) {
@@ -141,7 +137,7 @@ func (g *Game) queueChooseProtectorLocked(battleID, controller uuid.UUID) {
 		options = append(options, p.ID)
 	}
 	if len(options) == 0 {
-		return
+		return false
 	}
 	name := "Battle"
 	if c, ok := g.LookupCardForEffect(battleID); ok && c.Name != "" {
@@ -157,6 +153,77 @@ func (g *Game) queueChooseProtectorLocked(battleID, controller uuid.UUID) {
 		PickTargetMin:     1,
 		PickTargetMax:     1,
 	})
+	return true
+}
+
+// battleProtectorSBALocked is CR 704.5x and 704.5y (CR 310.11): a battle
+// whose protector has left the game, or is a player who can't be its
+// protector (the player who has just gained control of a Siege it was
+// protecting, CR 310.12a), has a new one chosen by its controller. With
+// nobody to choose, the battle goes to its owner's graveyard, and its ID
+// is in the returned list for the caller's simultaneous sweep.
+//
+// A battle whose protector is not in the game waits while creatures are
+// attacking it (704.5x); one whose protector can't be its protector does
+// not (704.5y). A Control Point has no protector on purpose
+// (stampBattleEntryLocked), and a battle at zero defense is leaving.
+// `queued` reports that a prompt was opened, which counts as an action
+// performed, as the legend rule's does.
+//
+// Caller must hold g.mu.
+func (g *Game) battleProtectorSBALocked() (queued bool, doomed []uuid.UUID) {
+	type battle struct{ id, controller uuid.UUID }
+	var need []battle
+	for i := range g.Battlefield.Cards {
+		c := &g.Battlefield.Cards[i]
+		if !c.IsBattle() || c.Counters[CounterDefense] <= 0 || IsControlPoint(c) || g.zoneChangePausedLocked(c.InstanceID) {
+			continue
+		}
+		p := g.playerByIDLocked(c.ProtectorPlayerID)
+		switch {
+		case p == nil || p.Eliminated:
+			if g.beingAttackedLocked(c.InstanceID) {
+				continue
+			}
+		case g.IsOpponent(c.Controller, p.ID):
+			continue
+		}
+		if g.protectorPromptOpenLocked(c.InstanceID, c.Controller) {
+			continue
+		}
+		need = append(need, battle{c.InstanceID, c.Controller})
+	}
+	for _, b := range need {
+		if g.queueChooseProtectorLocked(b.id, b.controller) {
+			queued = true
+		} else {
+			doomed = append(doomed, b.id)
+		}
+	}
+	return queued, doomed
+}
+
+// beingAttackedLocked reports whether an announced attacker is attacking
+// the permanent. Caller must hold g.mu.
+func (g *Game) beingAttackedLocked(target uuid.UUID) bool {
+	for i := range g.Battlefield.Cards {
+		a := &g.Battlefield.Cards[i]
+		if a.AttackingTarget == target && g.announcedAttacks[a.InstanceID] {
+			return true
+		}
+	}
+	return false
+}
+
+// protectorPromptOpenLocked reports whether `controller` already owes the
+// protector choice for the battle. Caller must hold g.mu.
+func (g *Game) protectorPromptOpenLocked(battleID, controller uuid.UUID) bool {
+	for _, ch := range g.PendingChoices {
+		if ch != nil && ch.Kind == PendingChoiceChooseProtector && ch.Source == battleID && ch.Chooser == controller {
+			return true
+		}
+	}
+	return false
 }
 
 // ResolveChooseProtector records the controller's answer to a
@@ -206,7 +273,12 @@ func (g *Game) ResolveChooseProtector(choiceID, chooserID, protectorID uuid.UUID
 	}
 	battleID := choice.Source
 	g.dequeueChoiceLocked(idx)
-	if card := findBattlefieldCard(g, battleID); card != nil && card.IsBattle() {
+	if card := findBattlefieldCard(g, battleID); card != nil && card.IsBattle() && card.ProtectorPlayerID != protectorID {
+		// CR 506.4: an attacked battle whose protector changes is removed
+		// from combat. Its first protector (CR 310.9a) replaces nobody.
+		if card.ProtectorPlayerID != uuid.Nil {
+			g.removeAttackedFromCombatLocked(battleID)
+		}
 		card.ProtectorPlayerID = protectorID
 	}
 	// The battle may already have been destroyed while the prompt sat
