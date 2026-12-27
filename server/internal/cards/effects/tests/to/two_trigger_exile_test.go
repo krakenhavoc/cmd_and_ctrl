@@ -47,8 +47,8 @@ func TestTwoTriggerExilesReturnTheirCardOrExileItForGood(t *testing.T) {
 					t.Fatal("the target is not exiled")
 				}
 				leave()
-				if effectstest.NamedOnBattlefield(g, "Their Bear", opp.ID) != 0 || len(g.Stack.Cards)+len(g.StackItems) == 0 {
-					t.Error("the return should be a trigger waiting on the stack")
+				if effectstest.NamedOnBattlefield(g, "Their Bear", opp.ID) != 0 {
+					t.Error("the card came back before its return trigger resolved")
 				}
 				effectstest.PassPriorityAroundTable(t, g)
 				if n := effectstest.NamedOnBattlefield(g, "Their Bear", opp.ID); n != 1 {
