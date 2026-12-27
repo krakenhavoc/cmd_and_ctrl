@@ -601,8 +601,9 @@ type LandConfig struct {
 	// to be lands, each worth landWantedValue rather than a card in hand,
 	// against the drawnLandShare the flat Weights.Hand was written for
 	// (drawn_cards_library.go, #8803, ADR 0247 §2). It needs
-	// DrawsReadOwnLibrary. Off (the baseline and the arena's
-	// `heuristic-without:DrawnCardsReadLibrary`) every draw is worth
+	// DrawsReadOwnLibrary. Off by default and in the baseline, after a
+	// head to head that found no difference; `heuristic-with:
+	// DrawnCardsReadLibrary` seats it. Off, every draw is worth
 	// Weights.Hand.
 	DrawnCardsReadLibrary bool
 	// ShockPayNeedsTarget leaves out of a shockland's "pay 2 life so it
@@ -856,8 +857,10 @@ func landDefaults(c *LandConfig) {
 	c.KnownLibraryCards = true
 	// #8666: a land stays wanted while the library holds the top end.
 	c.LandsWantedReadsLibrary = true
-	// #8803: a draw is priced by the lands the library still holds.
-	c.DrawnCardsReadLibrary = true
+	// #8803: off. Pricing a draw by the lands the library still holds
+	// changed no result over 480 games (docs/bot-measurements/
+	// 8803-drawn-cards-read-the-library.md).
+	c.DrawnCardsReadLibrary = false
 	// judged36: a shockland's life buys only a spell that can be cast.
 	c.ShockPayNeedsTarget = true
 	// #6764: a put land by the subtype payoffs it triggers.

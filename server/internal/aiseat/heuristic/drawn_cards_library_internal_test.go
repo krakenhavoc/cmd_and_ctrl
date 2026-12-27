@@ -118,8 +118,9 @@ func TestDrawnCardsNeedTheSwitchAndTheModel(t *testing.T) {
 	if got := p.drawnCardShare(p.newState(in), 1); got != 1 {
 		t.Errorf("no model: %.3f, want 1", got)
 	}
-	if BaselineConfig().DrawnCardsReadLibrary || !DefaultConfig().DrawnCardsReadLibrary {
-		t.Error("want the switch off in BaselineConfig and on in DefaultConfig")
+	// Off in both until a measurement shows it helps (#8803).
+	if BaselineConfig().DrawnCardsReadLibrary || DefaultConfig().DrawnCardsReadLibrary {
+		t.Error("want the switch off in BaselineConfig and DefaultConfig")
 	}
 }
 
