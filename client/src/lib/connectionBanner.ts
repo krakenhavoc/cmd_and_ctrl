@@ -76,7 +76,8 @@ export function usesFreezeVocabulary(text: string): boolean {
 
 // offlineSendMessage is the toast text for a frame that could not be
 // sent because the socket is down. `what` names the frame in the
-// player's terms — `action "pass_priority"`, `chat message`, `ping`.
+// player's terms, never by its wire name (#9136): `last action`,
+// `chat message`, `ping`.
 //
 // It says three things in order, all of which were previously
 // unsaid: the connection is the problem, the specific thing you just

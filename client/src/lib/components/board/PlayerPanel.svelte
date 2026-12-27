@@ -1721,6 +1721,21 @@
   .panel.opponent.spectator {
     --card-h-max: 100cqh;
   }
+  /* #9135: on a short panel (two seats at 720px, each ~300px of content)
+     the back row did not fit between the creatures and the hand, and its
+     lands ran on under the seat's name and avatar. As on your own board
+     (#3028), H = 1.5h + the rows' fixed parts (~154px), and the card is
+     the smaller of the two; the floors are lower so it can be. */
+  @media (min-width: 600px) {
+    .panel.opponent.spectator:not(.flipped) {
+      --card-h: clamp(
+        64px,
+        calc(min(52cqh - 33px, (100cqh - 154px) / 1.5) * var(--card-scale-opponent, 1)),
+        var(--card-h-max)
+      );
+      --card-h-sm: max(40px, calc(var(--card-h) * 0.5));
+    }
+  }
   .panel.opponent.flipped {
     /* Across-table seats: your board turned 180° about the table's
        centre (#2438, #3028). Rows reversed so the hand hugs the top
@@ -2283,7 +2298,7 @@
        than the room right of the avatar either. */
     .panel.opponent:not(.flipped) :global(.command-strip) {
       --strip-h: min(
-        calc(var(--card-h) * 0.42),
+        max(52px, calc(var(--card-h) * 0.42)),
         (var(--seat-side) - var(--seat-badge, 24px) - 4px) * 7 / 5
       );
     }

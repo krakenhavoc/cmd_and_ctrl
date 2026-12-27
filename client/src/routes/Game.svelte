@@ -292,6 +292,7 @@
     type BulkAttackAttempt,
   } from "../lib/attackAll";
   import { hasPassMove, stackEmpty } from "../lib/timing";
+  import { passHint } from "../lib/dockHint";
   import { tableHeld, tableWaitLine } from "../lib/tableWait";
   import { consumeManualStop, manualStops } from "../lib/priorityStops";
   import { blockTaxFor, blockTaxNote, finishBlocksParams } from "../lib/blockTax";
@@ -1588,6 +1589,13 @@
   const revealLookMove = $derived(mulliganRevealLookMove(view?.legal_moves));
   const seenLibraryTop = $derived(knownLibraryTopNames(viewerSeat?.library?.cards));
   const mulliganWaiting = $derived(mulliganWaitingText(seats, viewerMulliganTurn));
+  // Lines the opening-hand screen has beyond who starts and what a
+  // mulligan does. On a short screen the fan gives them the height.
+  const handExtraLines = $derived(
+    (mulliganWaiting ? 1 : 0) +
+      (seenLibraryTop.length > 0 ? 1 : 0) +
+      (keepCostText(viewerSeat?.mulligan_bottom ?? 0) ? 1 : 0),
+  );
   const viewerNeedsToDecide = $derived(
     mulligansOpen &&
       !openingRollOpen &&
@@ -1948,6 +1956,9 @@
   // dev replay scrubber shows a past frame (every control in it acts on
   // the LIVE game), never before the first snapshot.
   const dockShown = $derived(!!view && viewerID !== null && !isSpectator && !replaying);
+  // #9134: the dock's "waiting for Dev to declare blockers", for someone
+  // watching, who has no dock to read it in.
+  const tableWait = $derived(isSpectator && !replaying ? passHint(view, false) : "");
   // Its live size, published as --dock-w / --dock-h on the route's root
   // so the self panel (its empty dock cell), the hover zoom and the log
   // drawer can all keep that rectangle clear (§4).
@@ -3996,6 +4007,12 @@
                   </span>
                 {/each}
               </div>
+            {:else if tableWait && !gameEnded}
+              <!-- #9134: the dock says this to a player. Someone
+                   watching has no dock, and reads it here. -->
+              <div class="att table-wait" role="status">
+                <span class="att-text">{tableWait}</span>
+              </div>
             {/if}
 
             {#if $rewindNotice}
@@ -4322,7 +4339,13 @@
           </div>
           {#if (viewerSeat?.hand.cards.length ?? 0) > 0}
             {@const n = viewerSeat?.hand.cards.length ?? 0}
-            <div class="mulligan-cards" role="list" aria-label="your opening hand" style:--n={n}>
+            <div
+              class="mulligan-cards"
+              role="list"
+              aria-label="your opening hand"
+              style:--n={n}
+              style:--extra={handExtraLines}
+            >
               {#each viewerSeat?.hand.cards ?? [] as card, i (card.instance_id)}
                 {@const art = cardImageURL(card, "normal")}
                 <div
@@ -4487,7 +4510,8 @@
       pool={sideboardPool}
       seats={view.seats}
       viewerSeat={viewerSeat.seat}
-      error={$lastError?.message ?? ""}
+      error={autoPassRefused ? "" : ($lastError?.message ?? "")}
+      connected={$status === "connected"}
       onSetDeck={setMatchDeck}
       onChoosePlayFirst={choosePlayFirst}
       onReady={sideboardReady}
@@ -5105,6 +5129,16 @@
     border-color: var(--danger-line);
   }
 
+  /* Who the table waits for (#9134). It comes in late, so an answer given
+     at once, a bot's above all, does not flash it. */
+  .table-wait {
+    animation-delay: 700ms;
+    animation-fill-mode: both;
+  }
+  .table-wait .att-text::first-letter {
+    text-transform: uppercase;
+  }
+
   /* Opening-hand roll-call: one pill per seat. */
   .mulligan-banner {
     gap: 8px;
@@ -5258,7 +5292,13 @@
      panel below it both fit inside the sheet. */
   @media (max-height: 800px) {
     .mulligan-cards {
-      --fan-w: min(calc((100vw - 160px) / (var(--n, 7) * 0.95)), 220px, calc(32vh * 5 / 7));
+      /* #9133: and 28px smaller again for each line on screen that a
+         first hand of your own to decide does not have. */
+      --fan-w: min(
+        calc((100vw - 160px) / (var(--n, 7) * 0.95)),
+        220px,
+        calc((32vh - var(--extra, 0) * 28px) * 5 / 7)
+      );
       padding: 16px 0 32px;
     }
   }

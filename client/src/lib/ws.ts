@@ -557,6 +557,7 @@ export class GameClient {
       opened = true;
       this.clearDialTimeout();
       this.status.set("connected");
+      this.clearOfflineError();
       this.resetReconnectAttempts();
       this.startHeartbeat(socket);
       // ADR 0162 §2: once on connect, so the server knows from the
@@ -1024,8 +1025,11 @@ export class GameClient {
   // and duly reported as one (#519). Routing it through lastError as
   // well puts it in the same toast every server rejection already
   // uses. The log line stays: it is what triage reads afterwards.
-  private failSend(what: string): void {
-    this.append("error", `not connected: ${what} not sent`);
+  //
+  // `what` is in the player's words; `wire` is the frame's own name, for
+  // the log line only (#9136).
+  private failSend(what: string, wire = what): void {
+    this.append("error", `not connected: ${wire} not sent`);
     this.raiseError(OFFLINE_ERROR_CODE, offlineSendMessage(what));
   }
 
@@ -1053,6 +1057,15 @@ export class GameClient {
       this.lastError.set(null);
       this.errorClearTimer = null;
     }, ERROR_TOAST_TTL_MS);
+  }
+
+  // clearOfflineError takes the "not connected" message down once it is no
+  // longer true: it says the board is not live, and now it is (#9136).
+  private clearOfflineError(): void {
+    if (get(this.lastError)?.code !== OFFLINE_ERROR_CODE) return;
+    if (this.errorClearTimer !== null) clearTimeout(this.errorClearTimer);
+    this.errorClearTimer = null;
+    this.lastError.set(null);
   }
 
   // raiseRewindNotice publishes the "the table rewound" toast (#523)
@@ -1161,7 +1174,7 @@ export class GameClient {
       // Every card click, every priority pass, every mana tap funnels
       // through here. This branch is the one a player meets during a
       // deploy, so it is the one that has to speak (#519).
-      this.failSend(`action "${type}"`);
+      this.failSend("last action", `action "${type}"`);
       return null;
     }
     const id = uuid();
