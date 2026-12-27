@@ -19,6 +19,7 @@ import {
   offlineSendMessage,
   usesFreezeVocabulary,
 } from "./connectionBanner";
+import { GUEST_RETURN_ADVICE } from "./joinRecovery";
 import { L } from "./labels";
 import type { ConnectionStatus } from "./ws";
 
@@ -29,6 +30,10 @@ const ALL_STATUSES: ConnectionStatus[] = [
   "disconnected",
   "session_ended",
   "table_closed",
+  "table_missing",
+  "no_seat",
+  "seat_lost",
+  "seat_elsewhere",
 ];
 
 describe("boardIsStale", () => {
@@ -183,6 +188,37 @@ describe("connectionBanner — table_closed", () => {
   });
 });
 
+// #8860: the server's other reasons for not having this tab.
+describe("a table that would not have this tab", () => {
+  it("does not say a missing table is gone for good", () => {
+    const b = connectionBanner("table_missing", 0);
+    expect(b?.headline).toBe(L.tableMissing);
+    expect(b?.detail).toContain("may have been deleted");
+    expect(b?.retryLabel).toBeTruthy();
+  });
+
+  it("tells a guest, and only a guest, how a lost seat comes back", () => {
+    for (const status of ["no_seat", "seat_lost"] as const) {
+      expect(connectionBanner(status, 0, false)?.detail).toContain(GUEST_RETURN_ADVICE);
+      expect(connectionBanner(status, 0, true)?.detail).not.toContain(GUEST_RETURN_ADVICE);
+    }
+  });
+
+  it("offers the seat back only where there is one", () => {
+    const offers = ALL_STATUSES.filter(
+      (s) => connectionBanner(s, 0, true)?.retryLabel === L.backToSeat,
+    );
+    expect(offers).toEqual(["seat_elsewhere"]);
+  });
+
+  it("never mentions a board that is not on screen", () => {
+    for (const s of ALL_STATUSES) {
+      const detail = connectionBanner(s, 1, false, false, false)?.detail ?? "";
+      expect(detail).not.toContain(STALE_BOARD_SENTENCE);
+    }
+  });
+});
+
 describe("offlineSendMessage", () => {
   it("names the thing that did not happen", () => {
     expect(offlineSendMessage('action "pass_priority"')).toContain('action "pass_priority"');
@@ -215,7 +251,7 @@ describe("connectionAnnouncement", () => {
     expect(connectionAnnouncement("connected", 0)).toContain("Reconnected");
   });
 
-  it("distinguishes all five states from each other", () => {
+  it("distinguishes all the states from each other", () => {
     const lines = ALL_STATUSES.map((s) => connectionAnnouncement(s, 1));
     expect(new Set(lines).size).toBe(ALL_STATUSES.length);
   });

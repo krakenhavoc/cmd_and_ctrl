@@ -43,7 +43,6 @@
     answerAwaySeat,
     takeBackSeat,
     rejoinTable,
-    tableIsClosed,
   } from "../lib/api";
   import { awayOfferFor, awayOfferRequest, standInSelf, type AwayAction } from "../lib/away";
   import StandInBanner from "../lib/components/board/StandInBanner.svelte";
@@ -112,7 +111,7 @@
   import Board from "../lib/components/board/Board.svelte";
   import ConnectionBanner from "../lib/components/ConnectionBanner.svelte";
   import RemovedNotice from "../lib/components/RemovedNotice.svelte";
-  import { actionsDisabled } from "../lib/connectionBanner";
+  import { actionsDisabled, dialingStopped } from "../lib/connectionBanner";
   import DiscardPromptModal from "../lib/components/board/DiscardPromptModal.svelte";
   import ChoicePromptModal from "../lib/components/board/ChoicePromptModal.svelte";
   import LoopProposeSheet from "../lib/components/board/LoopProposeSheet.svelte";
@@ -370,6 +369,7 @@
   import ModalLayer from "../lib/components/ModalLayer.svelte";
   import { devFeature } from "../lib/env";
   import { gameWSURL } from "../lib/gameURL";
+  import { RefusedDial } from "../lib/tableRefusal";
   import { firstTurnHeadline, openingRollText, openingRollWinner } from "../lib/startingPlayer";
   import {
     freeMulliganCount,
@@ -486,11 +486,20 @@
     return verdict;
   });
 
-  // #5082, ADR 0211 §4: an archived table refuses this socket, and the
-  // browser reports the refusal as a bare 1006. After a failed dial (or
-  // the 1000 an archive closes sockets with) the client asks the server
-  // whether the table was closed, and stops on "table_closed" if so.
-  client.setTableClosedCheck(() => tableIsClosed(gameID));
+  // #5082, #8860: the browser reports a refused socket as a bare 1006.
+  // After a failed dial (or the 1000 that closes a table's sockets) the
+  // client asks the server why, and stops on a definite answer. A seat of
+  // this person's own is taken back instead, once per drop.
+  const refusedDial = new RefusedDial(untrack(() => gameID));
+  client.setRefusalCheck((refused) => refusedDial.why(refused));
+  $effect(() => {
+    if ($status === "connected") refusedDial.arm();
+  });
+  onDestroy(() => refusedDial.leave());
+  function retryConnection(): void {
+    refusedDial.arm();
+    client.retryNow();
+  }
 
   // Dev tools (ADR 0023). Every tool is gated inside DevDock on its
   // own feature flag; this route only needs to know whether ANY of
@@ -3836,9 +3845,12 @@
     <ConnectionBanner
       status={$status}
       attempt={$reconnectAttempt}
-      onRetry={() => client.retryNow()}
+      onRetry={retryConnection}
       signedIn={lastKnownSignedIn}
       full={$serverFull}
+      hasBoard={!!view}
+      onLeave={back}
+      leaveLabel={matchDraft ? L.draftBackToDraft : undefined}
     />
   {/if}
   {#if standInSeat}
@@ -4476,7 +4488,7 @@
     {/if}
   </div>
 
-  {#if !view}
+  {#if !view && !dialingStopped($status)}
     <p class="muted centered">waiting for snapshot…</p>
   {/if}
 
@@ -4726,7 +4738,11 @@
   }
   .status-disconnected .dot,
   .status-session_ended .dot,
-  .status-table_closed .dot {
+  .status-table_closed .dot,
+  .status-table_missing .dot,
+  .status-no_seat .dot,
+  .status-seat_lost .dot,
+  .status-seat_elsewhere .dot {
     background: var(--danger);
     box-shadow: 0 0 8px var(--danger);
   }

@@ -3073,8 +3073,8 @@ export const LABEL_SPECS = {
     name: "Back to your seat",
     kind: "text",
     role: "link",
-    owners: ["lib/components/HeldSeatCard.svelte", "routes/Join.svelte"],
-    doc: "an invite, spectator or reclaim link opened while this browser holds a seat: the way back to it (#8869, #8870); a button when a signed-in person's seat is held through another session",
+    owners: ["lib/components/HeldSeatCard.svelte", "routes/Join.svelte", "lib/connectionBanner.ts"],
+    doc: "an invite, spectator or reclaim link opened while this browser holds a seat: the way back to it (#8869, #8870); a button when a signed-in person's seat is held through another session, and on the table page once another tab took the session to a different table (#8860)",
   }),
   giveUpSeat: dynamicLabel({
     make: (action: "join" | "watch" | "reclaim") =>
@@ -3313,6 +3313,34 @@ export const LABEL_SPECS = {
     role: "status",
     owners: ["lib/gameClosed.ts", "lib/connectionBanner.ts"],
     doc: "ADR 0211 §4, #5082: what a refused join, spectate, start, deck, bot or setup says for the server's `game_closed` code, and the connection banner's headline once a failed redial finds the table archived",
+  }),
+  tableMissing: label({
+    name: "This table isn't here.",
+    kind: "text",
+    role: "status",
+    owners: ["lib/connectionBanner.ts"],
+    doc: "#8860: the table page once the server answers that it has no such table: deleted, never existed, or left on disk by the last boot; it keeps a Try again",
+  }),
+  notAtTable: label({
+    name: "You're not at this table.",
+    kind: "text",
+    role: "status",
+    owners: ["lib/connectionBanner.ts"],
+    doc: "#8860: the table page for someone with no seat at an open table",
+  }),
+  seatLost: label({
+    name: "This browser has left this table.",
+    kind: "text",
+    role: "status",
+    owners: ["lib/connectionBanner.ts"],
+    doc: "#8860: the table page of a seat whose browser another tab moved to someone else's session, a guest's at another table usually",
+  }),
+  seatElsewhere: label({
+    name: "Another tab moved to a different table.",
+    kind: "text",
+    role: "status",
+    owners: ["lib/connectionBanner.ts"],
+    doc: "#8860: the table page of a signed-in person's seat after two tabs took the browser's one session from each other; offers Back to your seat",
   }),
   idleCloseNotice: dynamicLabel({
     stem: " unless someone moves",

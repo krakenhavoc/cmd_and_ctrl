@@ -3268,6 +3268,15 @@ archive closes sockets with) and, when `archived_at` is set, stops
 redialling and says "This table was closed." (#5082). The client shows
 the same sentence for every `game_closed` refusal above.
 
+The same question settles the other refusals (#8860,
+`client/src/lib/tableRefusal.ts`). A 404 stops on "This table isn't
+here.", with a Try again, since a table the last boot left on disk
+answers the same and can come back. For an open table the client reads
+`GET /me`: a signed-in person whose session is bound elsewhere gets their
+seat back through its `rejoin` path, once per drop, and anyone else is
+told they are not at this table. No answer, or a 5xx, leaves the redial
+as it was.
+
 **Response 200** — the updated `GameMeta`, carrying `archived_at`.
 Invite tokens are stripped.
 
