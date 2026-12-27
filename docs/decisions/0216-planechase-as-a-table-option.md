@@ -392,3 +392,12 @@ Slice 5 ships §7. CR 312.2, 312.5–312.7, 701.31d and 704.6f are quoted in `ga
 ## Amendment 2026-12-27 (#8976): what the planeswalking ability looks like
 
 The planeswalking ability has no source (CR 901.8), so on the stack and as it resolves it wears the face-up plane it is about to leave. Any other ability with no card (the monarch's draw, rad counters) is drawn on a bolt; a card back means a card the viewer may not see.
+
+## Amendment 2026-12-27 (#8799): the plane rests as a tab
+
+**Decided by the owner (Luke, 2026-12-27):** the plane shrinks to a small tab in a spot that covers no permanents, and opens to full size on hover, tap or click. The slice 3 amendment's item 2 expected the plane to cover only "a corner of the two boards beside it"; with eight creatures in the first opponent's row it hid two of them.
+
+1. **The tab** is 24px high, at the place item 2 chose: the table's left edge, on the line between the opponents' boards and yours. It names the plane, carries the planar controller's seat colour as a dot, and shows a bolt while the viewer could use one of the plane's abilities.
+2. **Open**, the plane is drawn landscape at 120px, larger than the 76px it had at rest, with its ability buttons, the deck's count and the controller. It then covers part of your board. It closes when the pointer leaves, on a second click, on Escape, on a press elsewhere, and once an ability is chosen.
+3. **Checked** in a browser with four seats and about 18 permanents each, at 390, 820, 1024, 1440 and 1920px, in the row, focus and quadrant layouts, with opponents' cards facing the viewer, and with Vanguard and Rank cards on: no permanent under the closed tab, 4px clear at the least.
+4. **Labels.** `L.planarTab` ("plane: <name>") is the tab's button. `L.planarZone` stays the group around it.
