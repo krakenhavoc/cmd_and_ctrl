@@ -74,12 +74,11 @@ var curatedInstantsAndSorceries = []string{
 // spells whose value is what they target: removal, counterspells,
 // targeted discard and reanimation. The heuristic prices a target
 // already (targetsValue), so a purpose would say nothing it does not
-// know. Keyed by name; the value is the class.
+// know. Keyed by name; the value is the class. A counterspell that
+// declares its target is only countered (TargetPurpose.Counters, #7787)
+// is off it: Counterspell, Negate, Force of Negation.
 var valueIsTheirTarget = map[string]string{
-	"Counterspell":      "counterspell",
-	"Negate":            "counterspell",
-	"Force of Negation": "counterspell",
-	"Absorb":            "counterspell",
+	"Absorb": "counterspell",
 	// Chaos Warp gives its target's owner a random permanent from the
 	// top of their library, which no printed amount says (#2679).
 	"Doom Blade":        "removal",

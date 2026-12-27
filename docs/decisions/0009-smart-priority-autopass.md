@@ -5263,3 +5263,60 @@ frames in `smart_pass_agreement.json` that the browser and the MCP seat read,
 and `TestTapCreatureRowsDeclareTapsCreature` (internal/cards/effects/tests/t),
 which fails on a row that only taps a creature and doesn't declare it, or
 declares it and does more. No wire or snapshot change.
+
+### Amendment of 2026-12-27 (#7787): a counter at a spell that can't be countered answers nothing
+
+**The problem.** A counterspell declares `remove`, which keeps no verdict
+(Q1), so the client read its `targets_stack` as a response. Counterspell,
+Dispel and Force of Negation stopped their holders under an opponent's
+Supreme Verdict, Void Rend or Niv-Mizzet, Parun, where the counter resolves
+and does nothing (CR 101.2): 39 stops in the issue's 32 games.
+
+**Decision.** A cast with no verdict carries `answers_now: false`
+(`counterVerdict`, `answer_window_uncounterable.go`) when its every target
+is a spell or ability on the stack that can't be countered, picked by a
+clause the card declares only counters it (`TargetPurpose.Counters`,
+`effects.CountersTarget`). "Can't be countered" is the engine's one gate
+(`SpellCantBeCounteredForEffect`, `AbilityCantBeCounteredForEffect`), which
+the stack view's `cant_be_countered` chip reads too (#1553, #2014), so a
+spell covered by a mana rider, a mark or a permanent reads the same. What
+is left of such a cast is its riders (Arcane Denial's draws, Rewind's
+untap), which are value, and a value cast holds no stop under an opponent's
+item (#2877). The heuristic already declines these casts (#7027).
+
+`Counters` is a fact declared on the card (ADR 0126), not read from its
+text (#7519). It is declared on the counterspells the arena decks hold: An
+Offer You Can't Refuse, Arcane Denial, Counterspell, Dispel, Dovin's Veto,
+Fierce Guardianship, Flare of Denial, Force of Negation, Mana Drain, Muddle
+the Mixture, Negate, Plasm Capture, Rewind, Spell Pierce and Unwind. It is
+not on the wire.
+
+**The later window.** The verdict is read for the window the seat is in. A
+spell that stops being uncounterable (its Prowling Serpopard dies) does so
+through something above it on the stack, so the seat gets priority again
+before the spell resolves (CR 117.4), and the counter has no verdict then.
+
+These keep the verdict they had:
+
+- a clause that declares no `Counters`: Unsubstantiate returns its pick and
+  Mindbreak Trap exiles it, which still does something to a spell that
+  can't be countered;
+- an announcement that answers anything besides `remove` and `value`;
+- a move with any target that can be countered, or that isn't on the stack;
+- a modal spell, and an activation (Glen Elendra Archmage's row);
+- Flusterstorm, left undeclared: its storm copies may choose new targets;
+- a cast whose payment gives up a permanent an opponent's item targets, or
+  any permanent where `sac_outlet` matches otherwise (`paymentAnswers`):
+  sacrificing a creature to Flare of Denial under Supreme Verdict is an
+  outlet whatever the counter does (ADR 0142's owner answer 4). Flare of
+  Denial cast for mana there is `false`;
+- a move another rule already gave a verdict.
+
+**Tests.** `answer_window_uncounterable_test.go` (internal/legal):
+Counterspell at Supreme Verdict, at a spell marked uncounterable and at a
+creature spell under Prowling Serpopard is `false`, and each fails without
+the change. The Serpopard test plays the
+later window through the engine from every seat. Unsubstantiate,
+Flusterstorm, Mystic Confluence, a counterable target and Flare of Denial's
+sacrifice keep theirs. Server-side only; no wire or snapshot change, and
+the smart-pass agreement fixture is unchanged.

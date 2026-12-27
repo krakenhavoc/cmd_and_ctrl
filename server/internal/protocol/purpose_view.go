@@ -1320,6 +1320,21 @@ func (p *PurposeView) Priced() bool {
 	return q != PurposeView{}
 }
 
+// viewedTargets is the target entries the view carries: all but one that
+// says only Counters (#7787), which the enumerator alone reads.
+func viewedTargets(p *game.TargetPurposes) []game.TargetPurpose {
+	var out []game.TargetPurpose
+	for _, t := range p.List() {
+		counters := t.Counters
+		t.Counters = false
+		if counters && t.IsZero() {
+			continue
+		}
+		out = append(out, t)
+	}
+	return out
+}
+
 // onlyTokenCopies reports whether every target entry says MakesTokenCopy
 // and nothing else.
 func onlyTokenCopies(targets *[]TargetPurposeView) bool {
@@ -2369,7 +2384,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 	if rm := p.ResolutionMana; rm != nil {
 		v.ResolutionMana = &ResolutionManaView{Resolution: rm.Resolution, Mana: rm.Mana}
 	}
-	if ts := p.Targets.List(); len(ts) > 0 {
+	if ts := viewedTargets(p.Targets); len(ts) > 0 {
 		out := make([]TargetPurposeView, len(ts))
 		for i, t := range ts {
 			out[i] = TargetPurposeView{
