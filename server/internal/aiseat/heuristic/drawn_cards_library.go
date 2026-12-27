@@ -30,6 +30,10 @@ import "math"
 //
 // Only the bot's own list and its own visible cards are read; nothing of
 // another seat reaches the share (ADR 0247 §1–3).
+//
+// It is off in DefaultConfig: over 480 head-to-head games it changed no
+// result beyond noise, and no strength-suite position
+// (docs/bot-measurements/8803-drawn-cards-read-the-library.md).
 
 // drawnCardShare is the factor on Weights.Hand for the n cards the bot is
 // about to draw from its own library.
