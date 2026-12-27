@@ -24,14 +24,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("three target permanents").WithCount(3, 3),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
-			for _, t := range ctx.LegalTargets() {
-				if t.Kind != game.TargetCard {
-					continue
-				}
-				if err := (effects.DestroyTarget{Target: t.ID}).Apply(ctx); err != nil {
-					return err
-				}
-			}
+			ctx.Game.DestroyPermanentsForEffect(effects.LegalTargetCardIDs(ctx))
 			return nil
 		},
 	})

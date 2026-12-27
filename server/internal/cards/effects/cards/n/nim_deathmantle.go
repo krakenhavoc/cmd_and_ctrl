@@ -31,12 +31,12 @@ func init() {
 		OracleID:     "66d41377-626d-4ae6-ba86-17bf0c8b3362",
 		Name:         "Nim Deathmantle",
 		Completeness: effects.CompletenessFull,
-		Static: []game.StaticAbility{
+		Static: effects.OnePrintedEffect("Equipped creature gets +2/+2, has intimidate, and is a black Zombie.",
 			effects.PumpAttached(2, 2),
 			effects.GrantToAttached("intimidate"),
 			effects.SetAttachedCreatureTypes("Zombie"),
 			effects.SetAttachedColors("B"),
-		},
+		),
 		Triggered: []game.TriggeredAbility{revive},
 		Activated: []effects.ActivatedAbility{effects.EquipAbility("{4}")},
 	})

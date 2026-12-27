@@ -142,11 +142,7 @@ func S82OldB812DestroyAurasAttachedToThis(g *game.Game, item *game.StackItem) er
 	if !SourceIsStillThisPermanent(g, item) {
 		return nil
 	}
-	for _, id := range S82OldB812AurasAttachedTo(g, item.SourceCardID) {
-		if err := (DestroyTarget{Target: id}).Apply(ctx.AsGroupMember()); err != nil {
-			return err
-		}
-	}
+	ctx.Game.DestroyPermanentsForEffect(S82OldB812AurasAttachedTo(g, item.SourceCardID))
 	return nil
 }
 

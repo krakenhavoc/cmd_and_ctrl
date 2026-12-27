@@ -33,11 +33,11 @@ func init() {
 			},
 			Text: "Whenever this creature attacks, you gain 1 life.",
 		}},
-		Static: []game.StaticAbility{
+		Static: effects.OnePrintedEffect("Equipped creature gets +1/+1, has \"Whenever this creature attacks, you gain 1 life,\" and is a Cleric in addition to its other types.",
 			effects.PumpAttached(1, 1),
 			effects.GrantAbilitiesToAttached(grantKey),
 			effects.AttachedIsAlso("Cleric"),
-		},
+		),
 		Triggered: []game.TriggeredAbility{effects.JobSelect("White Mage's Staff")},
 		Activated: []effects.ActivatedAbility{effects.EquipAbility("{3}")},
 	})

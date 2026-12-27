@@ -28,14 +28,7 @@ func init() {
 			blackHoleOthers(),
 		),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
-			for _, t := range ctx.LegalTargets() {
-				if t.Kind != game.TargetCard {
-					continue
-				}
-				if err := (effects.DestroyTarget{Target: t.ID}).Apply(ctx.AsGroupMember()); err != nil {
-					return err
-				}
-			}
+			ctx.Game.DestroyPermanentsForEffect(effects.LegalTargetCardIDs(ctx))
 			return nil
 		},
 	})

@@ -41,10 +41,10 @@ func init() {
 			Triggered: []game.TriggeredAbility{pump},
 			Text:      "Whenever you cast a noncreature spell, this creature gets +2/+0 until end of turn.",
 		}},
-		Static: []game.StaticAbility{
+		Static: effects.OnePrintedEffect("Equipped creature has \"Whenever you cast a noncreature spell, this creature gets +2/+0 until end of turn\" and is a Wizard in addition to its other types.",
 			effects.GrantAbilitiesToAttached(grantKey),
 			effects.AttachedIsAlso("Wizard"),
-		},
+		),
 		Triggered: []game.TriggeredAbility{effects.JobSelect("Red Mage's Rapier")},
 		Activated: []effects.ActivatedAbility{effects.EquipAbility("{3}")},
 	})

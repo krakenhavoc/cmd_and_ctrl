@@ -30,14 +30,7 @@ func init() {
 		Targets: effects.TargetCreature("up to three target creatures with toughness X or less").
 			WithCount(0, 3).WithToughnessAtMostX(),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
-			for _, t := range ctx.LegalTargets() {
-				if t.Kind != game.TargetCard {
-					continue
-				}
-				if err := (effects.DestroyTarget{Target: t.ID}).Apply(ctx); err != nil {
-					return err
-				}
-			}
+			ctx.Game.DestroyPermanentsForEffect(effects.LegalTargetCardIDs(ctx))
 			if ctx.X() < 10 {
 				return nil
 			}

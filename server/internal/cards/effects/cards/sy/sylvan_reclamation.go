@@ -29,11 +29,7 @@ func init() {
 		Targets: effects.TargetPermanent("up to two target artifacts and/or enchantments",
 			effects.Or(effects.Artifact(), effects.Enchantment())).WithCount(0, 2),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
-			for _, t := range ctx.LegalTargets() {
-				if err := (effects.ExileTarget{Target: t.ID}).Apply(ctx); err != nil {
-					return err
-				}
-			}
+			ctx.Game.ExileCardsForEffect(effects.LegalTargetCardIDs(ctx))
 			return nil
 		},
 		Activated: []effects.ActivatedAbility{effects.BasicLandcycling("{2}")},

@@ -46,7 +46,7 @@ func init() {
 				Label:   "{B}{B}, {T}, Sacrifice this artifact and thirteen Blood tokens: Each opponent loses 13 life and you gain 13 life.",
 				Purpose: game.Purpose{Answers: game.AnswerValue, LifeGain: 13},
 				Cost: effects.Plus(effects.ManaCost("{B}{B}"), effects.TapCost(), effects.SacrificeThis(),
-					effects.SacrificeN(13, "thirteen Blood tokens", effects.HasSubtype("Blood"))),
+					effects.SacrificeN(13, "thirteen Blood tokens", effects.HasSubtype("Blood"), effects.IsTokenPredicate())),
 				Effect: effects.Do(effects.EachOpponentLosesLife{N: 13}, effects.GainLife{Amount: 13}),
 			},
 		},

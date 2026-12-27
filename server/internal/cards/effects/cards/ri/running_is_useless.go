@@ -62,13 +62,13 @@ func init() {
 // "different mana values". An on-disk key: never renamed, never reused.
 var runningIsUselessDestroy = effects.AskedPickRule("choose-cards/running-is-useless-destroy", effects.F217AllDifferentManaValues,
 	func(ctx *effects.Context, r game.CardsChosen) error {
+		var ids []uuid.UUID
 		for _, id := range r.Picked {
 			if z := ctx.Game.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneBattlefield {
 				continue
 			}
-			if err := (effects.DestroyTarget{Target: id}).Apply(ctx); err != nil {
-				return err
-			}
+			ids = append(ids, id)
 		}
+		ctx.Game.DestroyPermanentsForEffect(ids)
 		return nil
 	})

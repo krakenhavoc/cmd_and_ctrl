@@ -44,15 +44,14 @@ func init() {
 func rejoinAsk(ctx *effects.Context, opponents, chosen []uuid.UUID) error {
 	controller := ctx.Controller()
 	if len(opponents) == 0 {
+		var ids []uuid.UUID
 		for _, id := range chosen {
 			if z := ctx.Game.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneGraveyard {
 				continue
 			}
-			if err := (effects.ReturnFromGraveyard{Target: id, Dest: game.ZoneBattlefield, Controller: controller}).Apply(ctx); err != nil {
-				return err
-			}
+			ids = append(ids, id)
 		}
-		return nil
+		return effects.ReturnFromGraveyardTogether{Targets: ids, Controller: controller}.Apply(ctx)
 	}
 	chooser, rest := opponents[0], opponents[1:]
 	var candidates []uuid.UUID

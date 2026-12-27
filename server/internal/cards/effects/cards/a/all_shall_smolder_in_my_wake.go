@@ -1,6 +1,8 @@
 package cardsa
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -23,15 +25,15 @@ func init() {
 	trigger := effects.WhenYouSetThisSchemeInMotion(name+" — destroy up to one target artifact, up to one target enchantment, and up to one target nonbasic land",
 		func(g *game.Game, item *game.StackItem) error {
 			ctx := effects.NewContext(g, item)
+			var ids []uuid.UUID
 			for i := range 3 {
 				t, ok := ctx.ClauseTarget(i)
 				if !ok || t.Kind != game.TargetCard {
 					continue
 				}
-				if err := (effects.DestroyTarget{Target: t.ID}).Apply(ctx); err != nil {
-					return err
-				}
+				ids = append(ids, t.ID)
 			}
+			ctx.Game.DestroyPermanentsForEffect(ids)
 			return nil
 		})
 	trigger.Targets = effects.Clauses(

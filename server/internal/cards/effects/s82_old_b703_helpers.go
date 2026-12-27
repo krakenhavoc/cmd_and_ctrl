@@ -44,7 +44,7 @@ func S82OldB703FesteringWoundDamage(g *game.Game, item *game.StackItem) error {
 // their owners' hands.": the host is read first, then both are returned.
 func S82OldB703DisappearBounce(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
-	host, ok := B43AttachedCreature(g, item.SourceCardID)
+	host, ok := B43AttachedCreature(g, item)
 	if ok {
 		if err := (BounceToHand{Target: host}).Apply(ctx); err != nil {
 			return err

@@ -28,10 +28,10 @@ func init() {
 		OracleID:     "25143290-2dd5-4def-a857-a1db6d3ed2eb",
 		Name:         "Captain's Hook",
 		Completeness: effects.CompletenessFull,
-		Static: []game.StaticAbility{
+		Static: effects.OnePrintedEffect("Equipped creature gets +2/+0, has menace, and is a Pirate in addition to its other creature types.",
 			effects.PumpAttached(2, 0),
 			effects.GrantToAttached("menace"),
-			{
+			game.StaticAbility{
 				Label:     "Equipped creature is a Pirate in addition to its other creature types.",
 				Layer:     game.Layer4Type,
 				AppliesTo: effects.AttachedToSource,
@@ -39,7 +39,7 @@ func init() {
 					c.Subtypes = append(c.Subtypes, source.TextSubtypes("Pirate")...)
 				},
 			},
-		},
+		),
 		Triggered: []game.TriggeredAbility{
 			effects.OnAny([]game.EventKind{game.EventUnattach, game.EventLTB}, effects.Self,
 				"Captain's Hook — destroy the permanent it became unattached from",

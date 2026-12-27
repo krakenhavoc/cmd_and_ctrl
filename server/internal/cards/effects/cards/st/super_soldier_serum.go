@@ -32,10 +32,10 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
 		Purpose:      game.Purpose{Aura: game.AuraBenefit},
-		Static: []game.StaticAbility{
+		Static: effects.OnePrintedEffect("Enchanted creature gets +2/+2, has first strike and vigilance, and is a legendary Soldier in addition to its other types.",
 			effects.PumpAttached(2, 2),
 			effects.GrantToAttached("first strike", "vigilance"),
-			{
+			game.StaticAbility{
 				Label:     "Enchanted creature is a legendary Soldier in addition to its other types.",
 				Layer:     game.Layer4Type,
 				AppliesTo: effects.AttachedToSource,
@@ -49,7 +49,7 @@ func init() {
 					}
 				},
 			},
-		},
+		),
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
 				effects.OnAny([]game.EventKind{game.EventAttack, game.EventBlock}, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {

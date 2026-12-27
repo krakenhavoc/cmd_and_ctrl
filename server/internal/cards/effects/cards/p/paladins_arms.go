@@ -26,10 +26,10 @@ func init() {
 		OracleID:     "22076484-e9d5-4f33-8cf3-b9b427436b05",
 		Name:         "Paladin's Arms",
 		Completeness: effects.CompletenessFull,
-		Static: []game.StaticAbility{
+		Static: effects.OnePrintedEffect("Equipped creature gets +2/+1, has ward {1}, and is a Knight in addition to its other types.",
 			effects.PumpAttached(2, 1),
 			effects.AttachedIsAlso("Knight"),
-		},
+		),
 		Triggered: []game.TriggeredAbility{
 			effects.JobSelect("Paladin's Arms"),
 			effects.WardAttached(effects.WardMana("{1}"), "Paladin's Arms — ward {1}"),

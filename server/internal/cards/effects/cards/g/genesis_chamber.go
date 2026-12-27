@@ -48,7 +48,7 @@ func init() {
 			},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				controller := item.Params.Player
-				if !effects.B26SourceOnBattlefieldUntapped(g, item) {
+				if !effects.B26SourceUntapped(g, item) {
 					return nil
 				}
 				if g.PlayerByIDForEffect(controller) == nil {

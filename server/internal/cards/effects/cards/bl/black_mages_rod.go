@@ -34,11 +34,11 @@ func init() {
 			Triggered: []game.TriggeredAbility{ping},
 			Text:      "Whenever you cast a noncreature spell, this creature deals 1 damage to each opponent.",
 		}},
-		Static: []game.StaticAbility{
+		Static: effects.OnePrintedEffect("Equipped creature gets +1/+0, has \"Whenever you cast a noncreature spell, this creature deals 1 damage to each opponent,\" and is a Wizard in addition to its other types.",
 			effects.PumpAttached(1, 0),
 			effects.GrantAbilitiesToAttached(grantKey),
 			effects.AttachedIsAlso("Wizard"),
-		},
+		),
 		Triggered: []game.TriggeredAbility{effects.JobSelect("Black Mage's Rod")},
 		Activated: []effects.ActivatedAbility{effects.EquipAbility("{3}")},
 	})

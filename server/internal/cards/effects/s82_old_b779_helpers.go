@@ -300,12 +300,12 @@ var S82OldB779DestroyTargetsTail = CardTail("s82-old-b779/destroy-the-two-target
 	if !OneWentThisWay(o) {
 		return nil
 	}
+	var ids []uuid.UUID
 	for slot := 0; slot < 2; slot++ {
 		if t, ok := ctx.ClauseTarget(slot); ok && t.Kind == game.TargetCard && ctx.IsTargetLegal(t) {
-			if err := (DestroyTarget{Target: t.ID}).Apply(ctx); err != nil {
-				return err
-			}
+			ids = append(ids, t.ID)
 		}
 	}
+	ctx.Game.DestroyPermanentsForEffect(ids)
 	return nil
 })

@@ -35,11 +35,7 @@ func init() {
 			Purpose: game.Purpose{Answers: game.AnswerRestrict},
 			Cost:    effects.ManaCost("{1}{R}"),
 			Effect: func(g *game.Game, item *game.StackItem) error {
-				aura, ok := g.LookupCardForEffect(item.SourceCardID)
-				if !ok || !effects.OnBattlefield(g, item.SourceCardID) {
-					return nil
-				}
-				host := g.AttachedHostOf(&aura)
+				host := effects.LastAttachedHost(g, item)
 				if host == nil {
 					return nil
 				}

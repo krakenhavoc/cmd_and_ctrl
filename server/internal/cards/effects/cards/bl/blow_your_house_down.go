@@ -1,6 +1,8 @@
 package cardsbl
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -35,6 +37,7 @@ func init() {
 					return err
 				}
 			}
+			var ids []uuid.UUID
 			for _, t := range legal {
 				if t.Kind != game.TargetCard {
 					continue
@@ -43,10 +46,9 @@ func init() {
 				if !ok || !c.HasSubtype(ctx.TextSubtype("Wall")) {
 					continue
 				}
-				if err := (effects.DestroyTarget{Target: t.ID}).Apply(ctx); err != nil {
-					return err
-				}
+				ids = append(ids, t.ID)
 			}
+			ctx.Game.DestroyPermanentsForEffect(ids)
 			return nil
 		},
 	})

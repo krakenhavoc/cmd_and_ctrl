@@ -32,7 +32,7 @@ func init() {
 				Purpose: game.Purpose{Answers: game.AnswerSurvive},
 				Cost:    effects.ManaCost("{2}"),
 				Effect: func(g *game.Game, item *game.StackItem) error {
-					host, ok := effects.Cmdr2B21EquippedCreature(g, item.SourceCardID)
+					host, ok := effects.Cmdr2B21EquippedCreature(g, item)
 					if !ok {
 						return nil
 					}

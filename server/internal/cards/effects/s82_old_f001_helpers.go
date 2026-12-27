@@ -37,7 +37,7 @@ func CreaturesWithPowerAtLeastCantAttackOrBlock(n int, label string) game.Static
 // creature and all other creatures with the same name as that creature"
 // (Isle of Vesuva): the announced creature, if still legal, and every other
 // creature on the battlefield, anyone's, whose name is the target's as the
-// ability resolves. Each goes through the single-target destroy, so an
+// ability resolves. They are destroyed together (CR 608.2f, #9112); an
 // indestructible one survives while the rest go. A noncreature permanent
 // with the name is not touched.
 func DestroyTargetCreatureAndAllOtherCreaturesWithItsName(ctx *Context) error {
@@ -55,14 +55,7 @@ func DestroyTargetCreatureAndAllOtherCreaturesWithItsName(ctx *Context) error {
 			ids = append(ids, c.InstanceID)
 		}
 	}
-	for _, target := range ids {
-		if !OnBattlefield(ctx.Game, target) {
-			continue
-		}
-		if err := (DestroyTarget{Target: target}).Apply(ctx.AsGroupMember()); err != nil {
-			return err
-		}
-	}
+	ctx.Game.DestroyPermanentsForEffect(ids)
 	return nil
 }
 

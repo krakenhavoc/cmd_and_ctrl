@@ -25,8 +25,8 @@ func init() {
 		OracleID:     "1682cf24-17a3-49ad-8b6f-9b7f13ebf53c",
 		Name:         "Raised by Giants",
 		Completeness: effects.CompletenessFull,
-		Static: []game.StaticAbility{
-			{
+		Static: effects.OnePrintedEffect("Commander creatures you own have base power and toughness 10/10 and are Giants in addition to their other types.",
+			game.StaticAbility{
 				Label:     "Commander creatures you own are Giants in addition to their other types.",
 				Layer:     game.Layer4Type,
 				AppliesTo: effects.CommanderCreatureYouOwn,
@@ -38,7 +38,7 @@ func init() {
 					}
 				},
 			},
-			{
+			game.StaticAbility{
 				Label:     "Commander creatures you own have base power and toughness 10/10.",
 				Layer:     game.Layer7PT,
 				SubLayer:  game.SubLayer7B_Set,
@@ -47,6 +47,6 @@ func init() {
 					c.Power, c.Toughness = 10, 10
 				},
 			},
-		},
+		),
 	})
 }

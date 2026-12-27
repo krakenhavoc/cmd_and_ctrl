@@ -77,13 +77,13 @@ var primeMinisterVoted = effects.VoteResultThen("vote/prime-ministers-cabinet-ro
 	if most == 0 {
 		return nil
 	}
+	var ids []uuid.UUID
 	for i := range r.Options {
 		id := effects.VotedPermanent(r, i)
 		if r.Votes(i) == most && id != uuid.Nil && effects.OnBattlefield(ctx.Game, id) {
-			if err := (effects.ExileTarget{Target: id}).Apply(ctx.AsGroupMember()); err != nil {
-				return err
-			}
+			ids = append(ids, id)
 		}
 	}
+	ctx.Game.ExileCardsForEffect(ids)
 	return nil
 })

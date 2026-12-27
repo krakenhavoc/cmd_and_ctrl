@@ -46,11 +46,7 @@ func init() {
 				return len(cityInABottleVictims(g, source.InstanceID)) > 0
 			}, func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
-				for _, id := range cityInABottleVictims(g, item.SourceCardID) {
-					if err := (effects.SacrificePermanent{Target: id}).Apply(ctx.AsGroupMember()); err != nil {
-						return err
-					}
-				}
+				ctx.Game.SacrificeAllForEffect(uuid.Nil, cityInABottleVictims(g, item.SourceCardID))
 				return nil
 			}),
 		},

@@ -27,11 +27,10 @@ func init() {
 		Name:         "Coerced to Kill",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
-		Static: []game.StaticAbility{
-			effects.ControlAttachedBySource(),
+		Static: append([]game.StaticAbility{effects.ControlAttachedBySource()}, effects.OnePrintedEffect("Enchanted creature has base power and toughness 1/1, has deathtouch, and is an Assassin in addition to its other types.",
 			effects.SetAttachedBasePT(1, 1),
 			effects.GrantToAttached("deathtouch"),
 			effects.AttachedIsAlso("Assassin"),
-		},
+		)...),
 	})
 }

@@ -30,15 +30,15 @@ func init() {
 			effects.WhenThisEnters("Stalactite Dagger — create a 1/1 colorless Shapeshifter creature token with changeling",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 colorless Shapeshifter with changeling"), N: 1})),
 		},
-		Static: []game.StaticAbility{
+		Static: effects.OnePrintedEffect("Equipped creature gets +1/+1 and is all creature types.",
 			effects.PumpAttached(1, 1),
-			{
+			game.StaticAbility{
 				Label:     "Equipped creature is all creature types.",
 				Layer:     game.Layer4Type,
 				AppliesTo: effects.AttachedToSource,
 				Apply:     effects.ApplyAllCreatureTypes,
 			},
-		},
+		),
 		Activated: []effects.ActivatedAbility{effects.EquipAbility("{2}")},
 	})
 }

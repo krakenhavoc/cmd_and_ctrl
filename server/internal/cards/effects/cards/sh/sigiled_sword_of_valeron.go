@@ -25,10 +25,10 @@ func init() {
 		OracleID:     "f1c4269a-1d99-4f3b-8107-a005df3468d5",
 		Name:         "Sigiled Sword of Valeron",
 		Completeness: effects.CompletenessFull,
-		Static: []game.StaticAbility{
+		Static: effects.OnePrintedEffect("Equipped creature gets +2/+0, has vigilance, and is a Knight in addition to its other types.",
 			effects.PumpAttached(2, 0),
 			effects.GrantToAttached("vigilance"),
-			{
+			game.StaticAbility{
 				Label:     "Equipped creature is a Knight in addition to its other types.",
 				Layer:     game.Layer4Type,
 				AppliesTo: effects.AttachedToSource,
@@ -40,7 +40,7 @@ func init() {
 					}
 				},
 			},
-		},
+		),
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return source.IsAttachedTo(ev.CardID)
