@@ -21,10 +21,7 @@ func init() {
 		Name:         "Kiln Fiend",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverYouCast(effects.Or(effects.Instant(), effects.Sorcery()), label, func(g *game.Game, item *game.StackItem) error {
-				ctx := effects.NewContext(g, item)
-				return effects.BoostUntilEOT{Target: ctx.Source(), Power: 3, Label: label}.Apply(ctx)
-			}),
+			effects.WheneverYouCast(effects.Or(effects.Instant(), effects.Sorcery()), label, effects.Do(effects.ThisGetsUntilEOT{Power: 3, Label: label})),
 		},
 	})
 }
