@@ -9,6 +9,7 @@ import { get } from "svelte/store";
 import Join from "../routes/Join.svelte";
 import Reclaim from "../routes/Reclaim.svelte";
 import { _resetCommunityForTests, _setCommunityForTests, NO_COMMUNITY } from "./community";
+import { NAME_TAKEN_MESSAGE } from "./guestName";
 import { navigate, route } from "./router";
 import { session, type Session } from "./session";
 import { cleanup, flushSync, render } from "./test/render.svelte";
@@ -40,6 +41,8 @@ let state: Record<string, "lobby" | "active" | "ended"> = {};
 let removed = false;
 let myGames: unknown[] = [];
 let joinStatus = 200;
+const SEATED = "lobby: you already hold a seat at this table";
+let joinError = SEATED;
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 const minted = (id: string) => ({
   token: "new",
@@ -54,6 +57,7 @@ beforeEach(() => {
   removed = false;
   myGames = [];
   joinStatus = 200;
+  joinError = SEATED;
   vi.stubGlobal(
     "fetch",
     vi.fn(async (url: string, init: RequestInit = {}) => {
@@ -68,9 +72,7 @@ beforeEach(() => {
       if (url.includes("/preview")) return json({ game, invite: "player", max_seats: 4 });
       if (url === "/me/games") return json({ games: myGames });
       if (init.method === "POST") {
-        return joinStatus === 200
-          ? json(minted(id))
-          : json({ error: "lobby: you already hold a seat at this table" }, joinStatus);
+        return joinStatus === 200 ? json(minted(id)) : json({ error: joinError }, joinStatus);
       }
       if (/^\/games\/[AB]$/.test(url)) {
         return removed ? json({ error: "removed from table" }, 401) : json(game);
@@ -222,4 +224,31 @@ it("a lost guest is sent to an admin on the Discord, not to the host", async () 
   expect(control(c, "Ask on the CMD & CTRL Discord")?.getAttribute("href")).toBe(
     "https://discord.gg/x",
   );
+});
+
+// #8845: the refusal is the server's sentence, and what they typed stays.
+describe("a guest's name that is taken", () => {
+  it("is refused on the form with the name kept", async () => {
+    const c = await open("B");
+    const input = c.querySelector("input")!;
+    input.value = "Gwen";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    flushSync();
+    joinStatus = 409;
+    joinError = "That name is already taken at this table. Pick another one.";
+    c.querySelector("form")!.dispatchEvent(new SubmitEvent("submit", { cancelable: true }));
+    await settle();
+    expect(c.querySelector('[role="alert"]')?.textContent).toContain(joinError);
+    expect(c.querySelector("input")!.value).toBe("Gwen");
+    expect(get(session)).toBeNull();
+  });
+
+  it("is said on arrival when Discord sent them back", async () => {
+    const { container } = render(
+      Join as never,
+      { gameID: "B", inviteToken: "inv", spectator: false, nameTaken: true } as never,
+    );
+    await settle();
+    expect(text(container)).toContain(NAME_TAKEN_MESSAGE);
+  });
 });

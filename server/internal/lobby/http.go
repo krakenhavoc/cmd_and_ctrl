@@ -5468,6 +5468,11 @@ func writeLobbyError(w http.ResponseWriter, err error) {
 		w.WriteHeader(http.StatusBadRequest)
 		_ = json.NewEncoder(w).Encode(map[string]string{"error": msg, "code": CodeNameNotAllowed})
 		return
+	case errors.Is(err, ErrNameTaken):
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusConflict)
+		_ = json.NewEncoder(w).Encode(map[string]string{"error": msg, "code": CodeNameTaken})
+		return
 	case errors.Is(err, ErrNotTableManager), errors.Is(err, ErrNotInviteManager), errors.Is(err, ErrNotSeatManager),
 		errors.Is(err, ErrNotSeatArranger):
 		status = http.StatusForbidden

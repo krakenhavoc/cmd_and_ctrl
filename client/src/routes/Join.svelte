@@ -21,7 +21,7 @@
     type SeatLookup,
   } from "../lib/heldSeat";
   import { L } from "../lib/labels";
-  import { loadGuestName, rememberGuestName } from "../lib/guestName";
+  import { loadGuestName, NAME_TAKEN_MESSAGE, rememberGuestName } from "../lib/guestName";
   import { seatColor } from "../lib/colors";
   import DeckPowerBadge from "../lib/components/DeckPowerBadge.svelte";
   import Icon from "../lib/components/Icon.svelte";
@@ -46,8 +46,11 @@
     // server is at its connection cap (ADR 0148, #3103). The page opens
     // with the one "server is full" sentence instead of a blank failure.
     serverFull?: boolean;
+    // The same callback seats a visitor without an account as a guest, and
+    // somebody at the table already has their Discord name (#8845).
+    nameTaken?: boolean;
   }
-  const { gameID, inviteToken, spectator, serverFull = false }: Props = $props();
+  const { gameID, inviteToken, spectator, serverFull = false, nameTaken = false }: Props = $props();
 
   // A guest's last typed name, pre-filled (ADR 0110 §5 item 6, owner
   // answer 8). A signed-in person is never asked: their seat takes the
@@ -55,7 +58,7 @@
   let name = $state(loadGuestName());
   let busy = $state(false);
   // svelte-ignore state_referenced_locally
-  let error = $state(serverFull ? SERVER_FULL_MESSAGE : "");
+  let error = $state(serverFull ? SERVER_FULL_MESSAGE : nameTaken ? NAME_TAKEN_MESSAGE : "");
 
   // discordEnabled gates the "Sign in with Discord" button. Probed
   // once on mount from /auth/discord/config — a deploy without the

@@ -383,8 +383,18 @@ agent seat:
 | 401 | invite token did not match; also the answer to a person the table's host has blocked (a personal block, above) |
 | 403 | the table removed and blocked this person (`code: "blocked_from_table"`, see [Moderation](#moderation-2984)) |
 | 404 | game not found |
-| 409 | game already started, game full, or the caller already holds a seat at this table; or the table has been archived (`code: "game_closed"`) |
+| 409 | game already started, game full, or the caller already holds a seat at this table; a guest's name is already in use at the table (`code: "name_taken"`, below); or the table has been archived (`code: "game_closed"`) |
 | 503 | the connection cap is full: `code: "server_full"`, nothing was seated (see [When the server is full](#when-the-server-is-full-adr-0148)) |
+
+**Names (#8845).** A guest, an agent seat included, is refused a name that
+any seat at the table has, a bot's included. Names are compared as a block
+on a guest is, so `ana` matches `Ana`, except that the digits and the
+letters of other alphabets a block ignores count too
+(`moderation.SameName`): `Player 2` and `Player 6` are two names. A signed-in
+person keeps their own name whoever else has it, and so do a rematch seat
+and a member claiming a held seat at a scheduled table. Someone the
+sign-up gate seats as a guest under their Discord name goes back to
+`/#/games/{id}/join?error=name_taken&t={invite}` to type another.
 
 ---
 

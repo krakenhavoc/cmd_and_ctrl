@@ -34,3 +34,7 @@ export function rememberGuestName(name: string): void {
     // No storage: nothing remembered.
   }
 }
+
+// NAME_TAKEN_MESSAGE is the server's own sentence (lobby.ErrNameTaken,
+// #8845), for the one refusal that reaches the page as a code in its URL.
+export const NAME_TAKEN_MESSAGE = "That name is already taken at this table. Pick another one.";

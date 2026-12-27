@@ -413,3 +413,29 @@ func Key(s string) string {
 	}
 	return b.String()
 }
+
+// SameName reports whether two names at one table would be taken for each
+// other (#8845): the same Key, and the same letters and digits among those
+// Key leaves out. Key keeps only what reads as a-z, which is right for a
+// block but would make "Player 2" and "Player 6" one name, and most names
+// in another alphabet alike.
+func SameName(a, b string) bool {
+	return Key(a) == Key(b) && unfolded(a) == unfolded(b)
+}
+
+// unfolded is the letters and digits of s that normalise drops, lower-cased.
+func unfolded(s string) string {
+	var b strings.Builder
+	for _, r := range s {
+		if _, ok := foldLetter(r); ok {
+			continue
+		}
+		if _, ok := leetDigits[r]; ok {
+			continue
+		}
+		if unicode.IsLetter(r) || unicode.IsDigit(r) {
+			b.WriteRune(unicode.ToLower(r))
+		}
+	}
+	return b.String()
+}

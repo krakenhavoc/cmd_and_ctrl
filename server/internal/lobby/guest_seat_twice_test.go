@@ -33,8 +33,8 @@ func TestAGuestIsNotSeatedTwiceAtOneTable(t *testing.T) {
 		t.Fatalf("seats = %d, want 2", n)
 	}
 
-	// Another browser on the same invite is another person, same name or not.
-	joinAs(t, s.srv, meta, "Bob")
+	// Another browser on the same invite is another person.
+	joinAs(t, s.srv, meta, "Rob")
 	if n := seats(); n != 3 {
 		t.Fatalf("seats after a second browser joined = %d, want 3", n)
 	}

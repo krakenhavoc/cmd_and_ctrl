@@ -277,7 +277,7 @@ func discordCallback(c Config, w http.ResponseWriter, r *http.Request) error {
 	}
 
 	if guestSeatedAt(c, r, entry.GameID) {
-		backToInvite(w, r, entry)
+		backToInvite(w, r, entry, "")
 		return nil
 	}
 
@@ -326,11 +326,15 @@ func discordCallback(c Config, w http.ResponseWriter, r *http.Request) error {
 	return nil
 }
 
-// backToInvite sends a guest who already holds a seat at the invite's
-// table (#8870) to the join page, which offers that seat. They can link
-// Discord to it from the table's menu.
-func backToInvite(w http.ResponseWriter, r *http.Request, entry discord.StateEntry) {
+// backToInvite sends the browser to the invite's join page: a guest who
+// already holds a seat there (#8870), which the page offers them (they can
+// link Discord to it from the table's menu), or, with code, one the page
+// has to say something to first.
+func backToInvite(w http.ResponseWriter, r *http.Request, entry discord.StateEntry, code string) {
 	q := url.Values{"t": {entry.InviteToken}}
+	if code != "" {
+		q.Set("error", code)
+	}
 	http.Redirect(w, r, "/#/games/"+entry.GameID.String()+"/join?"+q.Encode(), http.StatusFound)
 }
 
