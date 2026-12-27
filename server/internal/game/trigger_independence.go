@@ -514,6 +514,19 @@ const (
 	// turn" for the creature that attacked alone (trig60). The step also
 	// reads the item's source, which names the record.
 	FootprintPumpObject FootprintKind = "pump_object"
+	// FootprintEvolve: CR 702.100a's "if that creature's power is greater
+	// than this creature's power and/or that creature's toughness is
+	// greater than this creature's toughness, put a +1/+1 counter on this
+	// creature" (resolveEvolve, #8648). The intervening "if" (CR 603.4)
+	// reads both creatures through the layers as the item resolves: the
+	// one that entered (Trigger.Object), live or as it last existed, and
+	// the item's source. The counter goes on the source while it is on
+	// the battlefield, through the counter window, and EventEvolved
+	// follows it (CR 702.100b). Another item that changes either
+	// creature, or that a static reading their power and toughness sees,
+	// makes the order show; so do two evolve triggers on one creature,
+	// each of which changes what the other compares.
+	FootprintEvolve FootprintKind = "evolve"
 	// FootprintDoubleSourcePower: the item's source gets +X/+0 until end
 	// of turn, X its power as the item resolves ("double this creature's
 	// power", CR 701.10b; Devilish Valet, #7836), if it is still the
@@ -781,6 +794,10 @@ var keyedBodyFootprints = map[string][]FootprintStep{
 	// is suspended, remove a time counter from it" (suspendTick), for a
 	// card in exile with two or more (#8488).
 	"suspend/tick": {{Kind: FootprintRemoveTimeCounterFromSource}},
+	// CR 702.100a: evolve's "put a +1/+1 counter on this creature" if the
+	// creature that entered is greater (resolveEvolve, #8648). It reads
+	// both creatures and writes only a +1/+1 counter on its source.
+	evolveGrowKey: {{Kind: FootprintEvolve}},
 }
 
 // KeyedBodyFootprint is the declared footprint of an engine keyword
@@ -3141,6 +3158,28 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			}
 		}
 		a.emit(EventCounterPlaced)
+	case FootprintEvolve:
+		// resolveEvolve: the entered creature rides on item.Trigger, read
+		// live or as it last existed (CR 608.2h); the source is read live,
+		// and nothing happens once it has left (CR 400.7). Both are read
+		// through the layers, so a static that sees what another item
+		// changes can change the comparison.
+		if t.Trigger == nil || t.Trigger.Event.Kind != EventETB || t.Trigger.Object == nil {
+			return false
+		}
+		a.reads[t.Trigger.Object.ID] = true
+		a.reads[t.SourceCardID] = true
+		a.ownReads = true
+		a.charReads = true
+		a.countersOn[t.SourceCardID] = true
+		if z := g.findCardZoneLocked(t.SourceCardID); z != nil && z.Kind == ZoneBattlefield {
+			a.writes[t.SourceCardID] = true
+			if a.sourceCounters == nil {
+				a.sourceCounters = map[string]int{}
+			}
+			a.sourceCounters[CounterPlusOne]++
+		}
+		a.emit(EventCounterPlaced, EventEvolved)
 	case FootprintReflexiveIfSourceCounters:
 		if s.Counter == "" || s.N <= 0 {
 			return false
