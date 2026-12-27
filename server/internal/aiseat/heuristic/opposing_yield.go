@@ -87,7 +87,9 @@ func (st *state) yieldFor(cfg Config, c *protocol.CardView, seat string) float64
 			// #6719 (draw_engines.go): Elemental Bond's big-creature draw.
 			once += st.opposingDrawsAtPower(cfg, pp)
 		}
-		if once <= 0 || pp.DrawerAnyPlayer { // #6610: its controller pays too
+		// #7725 (block_halvers.go): a hit that halves a life total.
+		halving := st.halvingFiring(cfg, pp, seat)
+		if once+halving <= 0 || pp.DrawerAnyPlayer { // #6610: its controller pays too
 			continue
 		}
 		switch pp.Fires {
@@ -107,7 +109,8 @@ func (st *state) yieldFor(cfg Config, c *protocol.CardView, seat string) float64
 			if conditionalAttackRow(pp) && !st.conditionalRowReady(cfg, pp, seat, c) {
 				continue
 			}
-			if isCreature(c) || st.seatControlsCreature(seat) {
+			once += halving
+			if once > 0 && (isCreature(c) || st.seatControlsCreature(seat)) {
 				v += once * engineTurns * engineCombatShare
 			}
 		}

@@ -78,6 +78,11 @@ test.describe("invite entry page", () => {
     // manage — and land on the game route directly.
     await expect(page).toHaveURL(new RegExp(`#/games/${game.id}$`));
     await expect(page.getByText("spectating")).toBeVisible();
+    // #8829: there is no game yet, and the page says so instead of
+    // showing a board on the first player's turn.
+    await expect(page.getByText("Not started")).toBeVisible();
+    await expect(page.getByText("Waiting for Seated One to start.")).toBeVisible();
+    await expect(page.getByText("1 player is seated.")).toBeVisible();
 
     const session = await page.evaluate(() =>
       JSON.parse(localStorage.getItem("cmdctrl.session") ?? "null"),

@@ -48,6 +48,7 @@
     type SeatPosition,
   } from "../../cardTypes";
   import { consideringDelayMs, isResponseWindowFor, responseWindowKey } from "../../considering";
+  import { activeSeatID as activeSeatOf, prioritySeatID as prioritySeatOf } from "../../turnSeats";
   import { tableWaitShort } from "../../tableWait";
   import PlayerPanel from "./PlayerPanel.svelte";
   import SeatSummary from "./SeatSummary.svelte";
@@ -715,8 +716,8 @@
   // while a prompt is open shrinks its ceiling.
   const viewerLife = $derived(view.seats.find((s) => s.id === viewerID)?.life ?? 0);
 
-  const activeSeatID = $derived(view.seats[view.turn.active_seat]?.id ?? null);
-  const prioritySeatID = $derived(view.seats[view.turn.priority_holder]?.id ?? null);
+  const activeSeatID = $derived(activeSeatOf(view));
+  const prioritySeatID = $derived(prioritySeatOf(view));
   const monarchID = $derived(view.monarch ?? null);
   const initiativeID = $derived(view.initiative ?? null);
 
@@ -5161,7 +5162,7 @@
         pendingTriggers={view.pending_triggers ?? []}
         seats={view.seats}
         viewerHasPriority={prioritySeatID === viewerID}
-        priorityHolderName={view.seats[view.turn.priority_holder]?.name ?? null}
+        priorityHolderName={view.seats.find((s) => s.id === prioritySeatID)?.name ?? null}
         priorityHolderConsidering={consideringSeatID !== null &&
           consideringSeatID === prioritySeatID}
         waitingFor={tableWaitShort(view, viewerID)}
