@@ -1891,6 +1891,9 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 			// #7635: a face-down cast at the body it turns up as
 			// (face_down_counters.go).
 			effectV = p.resolvedValueFor(st, p.faceDownBody(st, card, cp), cp.XValue, ps, false, len(targets) > 0)
+			// #8613 (counter_paid_proxy.go): a counter's proxy is the
+			// mana it pays.
+			effectV -= p.counterUnpaidProxy(st, card, cp, ps)
 			v += effectV
 		}
 		// #6594: a team pump on the card is worth the attack it makes

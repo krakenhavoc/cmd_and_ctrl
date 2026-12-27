@@ -232,6 +232,18 @@ type StackConfig struct {
 	// arena's `heuristic-without:CounterPricesLifeLoss`) Exsanguinate for
 	// more than the bot's life was a sorcery priced by its mana value.
 	CounterPricesLifeLoss bool
+	// CounterProxyByManaPaid prices a counterspell cast for an
+	// alternative cost by the mana that cost pays, not its printed mana
+	// value, when the window also offers another card's cast for its
+	// mana cost at the same spell. The mana-value proxy stands for the
+	// spell, and a counterspell's spell is its target, priced on top, so
+	// the proxy only ranked a pitched Force of Negation over a {U}
+	// counter by the {1}{U}{U} it did not pay (counter_paid_proxy.go,
+	// #8613). A pitch that is the only counter on offer keeps it. Off
+	// (the baseline and `heuristic-without:CounterProxyByManaPaid`) the
+	// bot pitched An Offer You Can't Refuse to Force at a Lightning
+	// Strike the Offer alone would have countered.
+	CounterProxyByManaPaid bool
 	// StackTriggerSweeps reads a triggered stack item's declared sweep
 	// (aiseat.TriggeredItemSweep: its row's, or its source's card-level
 	// sweep when that is its only triggered row) wherever a spell's is
@@ -320,6 +332,7 @@ func stackDefaults(c *StackConfig) {
 	c.CounterOneShotByEffect = true
 	// #8141: and the life a spell takes from the bot.
 	c.CounterPricesLifeLoss = true
+	c.CounterProxyByManaPaid = true
 	// #7803: a triggered sweep dooms what it takes.
 	c.StackTriggerSweeps = true
 	// data70: an exile on the stack takes an indestructible pick.
@@ -360,6 +373,7 @@ func stackBaseline(c *StackConfig) {
 	c.CounterReadsYield = false
 	c.CounterOneShotByEffect = false
 	c.CounterPricesLifeLoss = false
+	c.CounterProxyByManaPaid = false
 	c.StackTriggerSweeps = false
 	c.StackExileIgnoresIndestructible = false
 	c.CounterSavesCommander = false
