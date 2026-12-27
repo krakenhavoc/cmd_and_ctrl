@@ -71,10 +71,17 @@ const passIt = "Pass priority"
 
 func wantPick(t *testing.T, name string, in aiseat.Input, on, off string) {
 	t.Helper()
-	if got := chose(t, in, decide(t, heuristic.New(), in)); got != on {
+	wantPickWith(t, name, in, heuristic.DefaultConfig(), on, off)
+}
+
+// wantPickWith is wantPick from Config base.
+func wantPickWith(t *testing.T, name string, in aiseat.Input, base heuristic.Config, on, off string) {
+	t.Helper()
+	if got := chose(t, in, decide(t, heuristic.NewWithConfig(base), in)); got != on {
 		t.Errorf("%s: chose %q, want %q", name, got, on)
 	}
-	if got := chose(t, in, decide(t, upkeepHandPlays(), in)); got != off {
+	base.WaitForMainFromHand = false
+	if got := chose(t, in, decide(t, heuristic.NewWithConfig(base), in)); got != off {
 		t.Errorf("%s: with WaitForMainFromHand off chose %q, want %q", name, got, off)
 	}
 }
@@ -117,9 +124,18 @@ func TestAMiracleInstantIsCastInTheDrawStep(t *testing.T) {
 	wantPick(t, "its mana cost", handTable(insight, nil, plain, onStep("draw")), passIt, passIt)
 }
 
-// judged-0c5ca041-443-s3: Shark Typhoon cycled in the draw step.
+// judged-0c5ca041-443-s3: Shark Typhoon cycled in the draw step. The
+// test is the wait, not what cycling a castable six-drop is worth, which
+// #8649's PriceHandDiscardRows charges (hand_discard_row.go): it runs
+// with that switch off.
 func TestCyclingWaitsForTheMainPhase(t *testing.T) {
 	const cycle = "Cycle"
+	base := heuristic.DefaultConfig()
+	base.PriceHandDiscardRows = false
+	wantPick := func(t *testing.T, name string, in aiseat.Input, on, off string) {
+		t.Helper()
+		wantPickWith(t, name, in, base, on, off)
+	}
 	card := withHandRow(spell(cardID(20), 0, "Shark Typhoon", "{5}{U}"), "{X}{1}{U}", &protocol.PurposeView{Draws: 1})
 	in := func(opts ...func(*protocol.GameView)) aiseat.Input {
 		return handTable(card, nil, withParam(t, rowMove(t, card.InstanceID, cycle), "x_value", 3), opts...)

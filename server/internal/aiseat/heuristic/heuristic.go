@@ -205,6 +205,9 @@ func (p *Policy) Reset() {
 // under a millisecond on a four-player board, which is what keeps
 // the policy inside MaxThink with room to spare.
 type state struct {
+	// handRowPricing is set while handDiscardRowValue asks payoffOf for
+	// a hand row's price before its own (hand_discard_row.go, #8649).
+	handRowPricing bool
 	// searchPicked is set while a multi-card search pick is priced: the
 	// lands before the one being priced, which colorSources counts as
 	// the bot's own (search_pick_sources.go, #8412).
