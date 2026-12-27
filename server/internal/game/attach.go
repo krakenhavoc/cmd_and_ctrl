@@ -78,7 +78,8 @@ func (c Card) IsAttachedTo(hostID uuid.UUID) bool {
 //
 // Re-attaching an already-attached permanent is legal and is what a
 // second equip activation does (CR 701.3a): the old link is simply
-// overwritten, and the CR 613.7e timestamp is refreshed.
+// overwritten, and the CR 613.7e timestamp is refreshed. Onto the host it
+// is already on it does nothing (CR 701.3b): the timestamp stays.
 //
 // # An attach that cannot happen does nothing (CR 701.3b)
 //
@@ -233,7 +234,12 @@ func (g *Game) AttachForEffect(attachmentID uuid.UUID, host TargetRef) error {
 	c.AttachedTo = host
 	c.AttachedEpoch = hostEpoch
 	c.AttachedPinned = host.Kind == TargetCard
-	c.AttachedAt = timeNowUnixNano()
+	// CR 701.3b-c: onto the host it is already on, the effect does nothing,
+	// so the attachment keeps its timestamp. A new one would bring back what
+	// a later "loses all abilities" took from the host.
+	if moved {
+		c.AttachedAt = timeNowUnixNano()
+	}
 	if leftOld {
 		g.EmitEvent(Event{
 			Kind:   EventUnattach,
