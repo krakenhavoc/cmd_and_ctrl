@@ -43,6 +43,13 @@ type PermanentConfig struct {
 	// over the window. On in DefaultConfig; off in BaselineConfig and the
 	// arena's `heuristic-without:PriceVentureTriggers`.
 	PriceVentureTriggers bool
+	// PriceVentureConditions widens PriceVentureTriggers to the rows whose
+	// firing depends on the board (venture_conditions.go, #8338): Zombie
+	// Ogre, Wandering Troubadour, Intrepid Outlander, Delver's Torch,
+	// Zalto, Immovable Rod, Sefris and Thorough Investigation. Needs
+	// PriceVentureTriggers. Off in BaselineConfig and the arena's
+	// `heuristic-without:PriceVentureConditions`.
+	PriceVentureConditions bool
 	// PriceModeVentures prices a modal spell's chosen modes' ventures
 	// (You Find a Cursed Idol's "Steal Its Eyes") at PriceVentures' room,
 	// in place of the card's own (venture_value.go, #8338). On in
@@ -470,6 +477,7 @@ func permanentDefaults(c *PermanentConfig) {
 	c.PriceVentures = true
 	c.VentureWeight = 0.5
 	c.PriceVentureTriggers = true
+	c.PriceVentureConditions = true
 	c.PriceModeVentures = true
 	c.PriceGodDevotion = true
 	c.PriceTokenPayoffs = true
@@ -581,6 +589,7 @@ func permanentBaseline(c *PermanentConfig) {
 	c.PriceVentures = false
 	c.VentureWeight = 0
 	c.PriceVentureTriggers = false
+	c.PriceVentureConditions = false
 	c.PriceModeVentures = false
 	c.PriceGodDevotion = false
 	// §7, sacrifice outlets (PR 8).
