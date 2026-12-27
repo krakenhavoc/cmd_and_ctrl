@@ -40,6 +40,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		SpendOnly:       effects.SpellSpendOnlyOnX("B", "R"),
 		Targets:         effects.TargetAny(),
+		Purpose:         effects.ForTargets(game.TargetPurpose{Slot: 0, DamageIsX: true}),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.DamageThenGainUpToWhatItWas(ctx, item, blackSpentOnX(ctx))
 		},

@@ -24,7 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "b95f704d-96b9-437e-8c49-aba874139e12",
 		Name:            "Sudden Edict",
-		Purpose:         game.Purpose{Answers: game.AnswerRemove},
+		Purpose:         game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, Sacrifices: "creature"})},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordSplitSecond},
 		Targets:         effects.TargetPlayer("target player"),

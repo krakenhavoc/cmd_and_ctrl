@@ -18,7 +18,7 @@ func init() {
 		OracleID:     "0f575f18-4606-4b85-9a90-07f8d8d46d06",
 		Name:         name,
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, Sacrifices: "creature", LifeLoss: 1})},
 		Targets:      effects.TargetPlayer("target player"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := effects.TargetPlayerSacrificesACreature(name+" — sacrifice a creature")(ctx.Game, item); err != nil {

@@ -2,6 +2,7 @@ package cardsa
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Alms of the Vein — Sorcery {2}{B} (Shadows over Innistrad, #5543):
@@ -22,6 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Madness:      "{B}",
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
+		Purpose:      game.Purpose{LifeGain: 3, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, LifeLoss: 3})},
 		OnResolve:    effects.TargetPlayerLosesLifeYouGain(3),
 	})
 }

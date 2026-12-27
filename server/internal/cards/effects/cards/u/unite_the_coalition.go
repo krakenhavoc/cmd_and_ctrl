@@ -39,9 +39,9 @@ func init() {
 					}
 					return effects.PhaseOut{Targets: []uuid.UUID{t.ID}}.Apply(ctx)
 				}),
-			effects.ModeDoing("Target player draws a card.", effects.TargetPlayer("target player"), effects.ModeTargetPlayerDraws),
+			effects.ModeWithPurpose(effects.ModeDoing("Target player draws a card.", effects.TargetPlayer("target player"), effects.ModeTargetPlayerDraws), effects.ForTargets(game.TargetPurpose{Slot: 0, Draws: 1})),
 			effects.ModeDoing("Exile target player's graveyard.", effects.TargetPlayer("target player"), effects.ExileTheModesTargetPlayersGraveyard),
-			effects.ModeDoing("Unite the Coalition deals 2 damage to any target.", effects.TargetAny(), effects.DealFixedDamageToModesTarget(2)),
+			effects.ModeWithPurpose(effects.ModeDoing("Unite the Coalition deals 2 damage to any target.", effects.TargetAny(), effects.DealFixedDamageToModesTarget(2)), effects.ForTargets(game.TargetPurpose{Slot: 0, Damage: 2})),
 			effects.ModeDoing("Destroy target artifact or enchantment.",
 				effects.TargetPermanent("target artifact or enchantment", effects.Or(effects.Artifact(), effects.Enchantment())),
 				effects.DestroyTheModesTarget),

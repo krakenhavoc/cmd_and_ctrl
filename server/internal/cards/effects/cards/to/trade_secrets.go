@@ -28,6 +28,7 @@ func init() {
 		Name:         "Trade Secrets",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
+		Purpose:      game.Purpose{Draws: 4, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, Draws: 2})},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			opp := effects.TargetedPlayer(ctx)
 			if opp == uuid.Nil {

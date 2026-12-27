@@ -2,6 +2,7 @@ package cardsp
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Pilfer — Sorcery {1}{B}:
@@ -22,6 +23,7 @@ func init() {
 		Name:         "Pilfer",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
+		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 1}),
 		OnResolve:    effects.TargetRevealsYouChooseDiscard(effects.Nonland(), "nonland card"),
 	})
 }

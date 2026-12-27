@@ -22,6 +22,7 @@ func init() {
 		Name:             "Bump in the Night",
 		Completeness:     effects.CompletenessFull,
 		Targets:          effects.TargetPlayer("target opponent", effects.Opponent()),
+		Purpose:          effects.ForTargets(game.TargetPurpose{Slot: 0, LifeLoss: 3}),
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{5}{R}")},
 		OnResolve:        effects.ShadowSliceLoseLife,

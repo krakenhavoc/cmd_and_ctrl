@@ -25,7 +25,7 @@ func init() {
 		Name:         "Warren Weirding",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target player"),
-		Purpose:      game.Purpose{Tokens: 2, CreatureTokens: 2, Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Tokens: 2, CreatureTokens: 2, Answers: game.AnswerRemove, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, Sacrifices: "creature"})},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			victim, ok := effects.FirstLegalPlayerTarget(ctx)
 			if !ok {

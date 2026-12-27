@@ -27,6 +27,7 @@ func init() {
 		Completeness:     effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{effects.Spectacle("{B}")},
 		Targets:          effects.TargetPlayer("target player"),
+		Purpose:          effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 1}),
 		OnResolve:        effects.TargetRevealsYouChooseDiscard(effects.Nonland(), "nonland card"),
 	})
 }

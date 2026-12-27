@@ -2,6 +2,7 @@ package cardsdi
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Distress — Sorcery {B}{B}:
@@ -23,6 +24,7 @@ func init() {
 		Name:         "Distress",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target player"),
+		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 1}),
 		OnResolve:    effects.TargetRevealsYouChooseDiscard(effects.Nonland(), "nonland card"),
 	})
 }

@@ -2,6 +2,7 @@ package cardsa
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Absorb Vis — Sorcery {6}{B} (Conflux, #5587):
@@ -23,6 +24,7 @@ func init() {
 		Name:         "Absorb Vis",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target player"),
+		Purpose:      game.Purpose{LifeGain: 4, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, LifeLoss: 4})},
 		OnResolve:    effects.TargetPlayerLosesLifeYouGain(4),
 		Activated:    []effects.ActivatedAbility{effects.BasicLandcycling("{1}{B}")},
 	})

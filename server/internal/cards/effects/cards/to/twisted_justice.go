@@ -25,7 +25,7 @@ func init() {
 		Name:         "Twisted Justice",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target player"),
-		Purpose:      game.Purpose{Answers: game.AnswerRemove, Draws: 1},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Draws: 1, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, Sacrifices: "creature"})},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			victim, ok := effects.FirstLegalPlayerTarget(ctx)
 			if !ok {

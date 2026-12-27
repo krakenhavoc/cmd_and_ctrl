@@ -27,7 +27,7 @@ func init() {
 		OracleID:     "a4477852-66eb-4a54-b4c1-760cbf624f82",
 		Name:         "Whirlwind Technique",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerRemove, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, Draws: 2, Discards: 1})},
 		Targets: effects.Clauses(
 			effects.TargetPlayer("target player"),
 			effects.TargetCreature("up to two target creatures").WithCount(0, 2),

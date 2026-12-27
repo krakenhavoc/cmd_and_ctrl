@@ -25,7 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "4a59d86e-405d-4c70-b2a5-c64f5cecfd9e",
 		Name:         "Electrodominance",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, DamageIsX: true})},
 		XMatters:     true,
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetAny(),

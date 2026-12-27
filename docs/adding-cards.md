@@ -3468,6 +3468,13 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   `Draws` or `Tokens`, set `Targets: game.ForTargets(...)` in the literal.
   `TestActivatedFixedDamageRowsDeclareIt` holds activated rows to it, and
   `TestUndeclaredFixedDamageTriggersOnlyFall` counts the triggers left.
+- **A plain amount for a target player** is declared the same way (#8571):
+  `effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 2})` for "target
+  player discards two cards", and likewise `Draws`, `LifeLoss`, `LifeGain`,
+  `Tokens`, `ExtraTurns`, `DamageIsX`, and `Sacrifices` for one permanent of a
+  kind. A count, a condition or a narrow pick (Duress) stays undeclared.
+  `TestSpellsDeclareWhatTheyDoToATargetPlayer` holds instants and sorceries
+  to it.
 - **`BitePurpose()`** is the whole purpose of a one-sided bite ("target
   creature you control deals damage equal to its power to …"), when nothing
   grows the biter first (#6700).
@@ -3652,6 +3659,12 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   `game.Purpose{StandingGrant: &game.StandingGrant{Pump: game.Pump{Keywords:
   []string{"menace"}}, TokensOnly: true}}`. One with a condition, a count or
   another subset of creatures declares none.
+  A Background declares what "Commander creatures you own have ..." gives one
+  such creature as `CommanderGrant` on the card, never on its rows: Tavern
+  Brawler is `game.Purpose{CommanderGrant: &game.CommanderGrant{Does:
+  &game.Purpose{Fires: game.FiresYourUpkeep, Impulse: 1}}}`
+  ([#8402](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8402), ADR 0251).
+  One whose cost, condition or count can't be declared declares none.
   A "whenever this deals combat
   damage to a player, that player loses half their life" trigger declares
   `game.Purpose{Fires: game.FiresCombatDamageToPlayer, HalvesLife: true}`
@@ -9450,7 +9463,10 @@ named condition from `cards/effects/footprint_if.go`
 (`Do(If{Cond: CondLifeGained{AtLeast: 3}, Then: []Applier{DrawCards{N: 1}}})`);
 keep the trigger-time check in the row's condition as before (#3033).
 An "if" about the permanents on the battlefield is `CondBoard`, or
-`InterveningIfYou(name, test, row)` for both checks at once. Its test must
+`InterveningIfYou(name, test, row)` for both checks at once. One that reads
+only lands you control is `CondLands` (Field of the Dead, #8572), and "you may
+put a land card from your hand onto the battlefield" is
+`MayPutALandFromHand(name)` straight in the `Do`, which declares itself. A `CondBoard` or `CondLands` test must
 not read a life total or a hand: the check takes a gain or a draw to change
 no board condition, so the order prompt is skipped and the trigger can be
 lost (#7660). "If you have 5 or less life" and "if you have no cards in

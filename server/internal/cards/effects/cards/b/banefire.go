@@ -39,6 +39,7 @@ func init() {
 		CantBeCounteredIf:          effects.SpellXAtLeast(5),
 		SpellDamageCantBePrevented: effects.SpellXAtLeast(5),
 		Targets:                    effects.TargetAny(),
+		Purpose:                    effects.ForTargets(game.TargetPurpose{Slot: 0, DamageIsX: true}),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			x := ctx.X()
 			if x <= 0 {

@@ -30,7 +30,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			// The gain waits for a prompt the life loss asks (a CR 616 order; CR 608.2c, #4155).
-			effects.ModeSteps("Target opponent loses 1 life and you gain 1 life.", effects.TargetPlayer("target opponent", effects.Opponent()),
+			effects.ModeWithPurpose(effects.ModeSteps("Target opponent loses 1 life and you gain 1 life.", effects.TargetPlayer("target opponent", effects.Opponent()),
 				effects.ModeTargetPlayerLosesLife(1),
 				effects.Instruction(func(ctx *effects.Context) error {
 					t, ok := effects.ModeTarget(ctx, ctx.Occurrence())
@@ -38,7 +38,7 @@ func init() {
 						return nil
 					}
 					return effects.GainLife{Player: ctx.Controller(), Amount: 1}.Apply(ctx)
-				})),
+				})), game.Purpose{LifeGain: 1, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, LifeLoss: 1})}),
 			effects.ModeDoing("Exile up to three target cards from a single graveyard.", effects.UpToNCardsFromASingleGraveyard(3),
 				func(_ *game.StackItem, ctx *effects.Context, _ int) error {
 					return effects.ExileTargetCardsThen(ctx, game.TailRef{})

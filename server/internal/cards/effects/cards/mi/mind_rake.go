@@ -24,6 +24,7 @@ func init() {
 		Name:         "Mind Rake",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target player"),
+		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 2}),
 		AlternativeCosts: []game.AlternativeCost{
 			effects.Overload("{1}{B}"),
 		},

@@ -23,6 +23,7 @@ func init() {
 		Name:         "Mire's Malice",
 		Completeness: effects.CompletenessFull,
 		Targets:      t,
+		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 2}),
 		AlternativeCosts: []game.AlternativeCost{
 			effects.Awaken(3, "{5}{B}", t),
 		},

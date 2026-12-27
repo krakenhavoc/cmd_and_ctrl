@@ -41,11 +41,7 @@ func init() {
 				// Each instruction waits for the prompts the one before asks (CR 608.2c, #4155).
 				effects.GainLife{Amount: 3},
 				effects.DrawCards{N: 1},
-				effects.Instruction(func(ctx *effects.Context) error {
-					put := effects.MayPutALandFromHand("Uro")
-					put.Player = ctx.Controller()
-					return put.Apply(ctx)
-				}),
+				effects.MayPutALandFromHand("Uro"),
 			)),
 		},
 	})

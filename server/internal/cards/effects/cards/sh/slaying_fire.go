@@ -34,7 +34,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "1e94e647-9150-4b22-aa9f-d195f64fb20a",
 		Name:            "Slaying Fire",
-		Purpose:         game.Purpose{Answers: game.AnswerRemove},
+		Purpose:         game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, Damage: 3})},
 		ReadsManaSpent:  game.ReadsOwnPayment,
 		Completeness:    effects.CompletenessFull,
 		WantsColors:     []string{"R"},

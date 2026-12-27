@@ -2,6 +2,7 @@ package cardsdi
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Disintegrate — Sorcery {X}{R}:
@@ -24,6 +25,7 @@ func init() {
 		XMatters:     true,
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetAny(),
+		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, DamageIsX: true}),
 		OnResolve:    effects.DamageThenIfCreatureNoRegenExileIfDies(effects.XAmount()),
 	})
 }
