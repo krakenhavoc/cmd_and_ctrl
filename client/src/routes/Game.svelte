@@ -724,6 +724,8 @@
   // the next snapshot decides again. Read only when an error arrives.
   const autoPassFrames = new Set<string>();
   const autoPassRefused = $derived(!!$lastError?.replyTo && autoPassFrames.has($lastError.replyTo));
+  // The last pass sent, whoever decided it. Plain: read only on a press.
+  let passFrame: string | null = null;
   // #8909: `automatic` marks a pass the player did not press for itself, so
   // their Undo takes it back with the move it followed (ADR 0009).
   function sendPass(
@@ -743,6 +745,7 @@
       reason,
       ifSeq,
     );
+    if (frame) passFrame = frame;
     if (notice && frame) {
       autoPassFrames.add(frame);
       passNotice = { frame, reason, actionsSent: client.actionsSent };
@@ -1771,7 +1774,11 @@
 
   // A pass the viewer asked for. `reason` is only for the client log; the
   // two declaration follow-ups below name theirs, a click names none.
+  // A press while the last pass is unanswered is dropped: the player is
+  // looking at a window already passed, and the press would land in the next
+  // one, unseen. On a slow connection a second press skipped combat.
   function passPriority(reason: string = MANUAL_PASS_REASON, automatic = false): void {
+    if (reason === MANUAL_PASS_REASON && passFrame && client.awaitingAnswer(passFrame)) return;
     cancelPendingPass();
     sendPass(actingPlayer, reason, false, automatic);
   }
