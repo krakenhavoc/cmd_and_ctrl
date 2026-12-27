@@ -58,6 +58,8 @@ import { shareUnchanged } from "./shareUnchanged";
 //     is now somebody else's: a guest's at another table, usually.
 //   - "seat_elsewhere": the person's seat is still theirs, but another
 //     tab took the shared session again after this one took it back.
+//   - "watch_lost", "admin_lost" (#9242): "no_seat" for someone who was
+//     watching, or viewing as an admin, and never had one.
 // retryNow still dials from any of them.
 //
 // "removed" (#9243) needs no question: the server's close says the host
@@ -67,7 +69,9 @@ export type StoppedByServer =
   | "table_missing"
   | "no_seat"
   | "seat_lost"
-  | "seat_elsewhere";
+  | "seat_elsewhere"
+  | "watch_lost"
+  | "admin_lost";
 
 export type ConnectionStatus =
   | "connecting"

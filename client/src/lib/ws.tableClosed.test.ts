@@ -284,27 +284,31 @@ describe("#5082 — a table that is still open", () => {
 
 // #8860: the other answers stop the ladder the same way.
 describe("a table that would not have this client", () => {
-  it.each(["table_missing", "no_seat", "seat_lost", "seat_elsewhere"] as const)(
-    "stops on %s, and dials again when asked",
-    async (why) => {
-      FakeSocket.server = () => "refuse";
-      const client = new GameClient(WS_URL);
-      const check = vi.fn(async () => why);
-      client.setRefusalCheck(check);
-      client.connect();
-      await settle();
-      expect(check).toHaveBeenCalledWith(true);
-      expect(get(client.status)).toBe(why);
-      const dials = FakeSocket.opened.length;
-      await vi.advanceTimersByTimeAsync(HALF_AN_HOUR);
-      expect(FakeSocket.opened).toHaveLength(dials);
+  it.each([
+    "table_missing",
+    "no_seat",
+    "seat_lost",
+    "seat_elsewhere",
+    "watch_lost",
+    "admin_lost",
+  ] as const)("stops on %s, and dials again when asked", async (why) => {
+    FakeSocket.server = () => "refuse";
+    const client = new GameClient(WS_URL);
+    const check = vi.fn(async () => why);
+    client.setRefusalCheck(check);
+    client.connect();
+    await settle();
+    expect(check).toHaveBeenCalledWith(true);
+    expect(get(client.status)).toBe(why);
+    const dials = FakeSocket.opened.length;
+    await vi.advanceTimersByTimeAsync(HALF_AN_HOUR);
+    expect(FakeSocket.opened).toHaveLength(dials);
 
-      FakeSocket.server = () => "accept";
-      client.retryNow();
-      await settle();
-      expect(get(client.status)).toBe("connected");
-    },
-  );
+    FakeSocket.server = () => "accept";
+    client.retryNow();
+    await settle();
+    expect(get(client.status)).toBe("connected");
+  });
 
   it("says so when the table is deleted under a live socket", async () => {
     const client = new GameClient(WS_URL);

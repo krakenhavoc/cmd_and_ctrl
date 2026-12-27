@@ -35,6 +35,8 @@ const ALL_STATUSES: ConnectionStatus[] = [
   "no_seat",
   "seat_lost",
   "seat_elsewhere",
+  "watch_lost",
+  "admin_lost",
   "removed",
 ];
 
@@ -218,6 +220,17 @@ describe("a table that would not have this tab", () => {
       const detail = connectionBanner(s, 1, false, false, false)?.detail ?? "";
       expect(detail).not.toContain(STALE_BOARD_SENTENCE);
     }
+  });
+});
+
+describe("someone who had no seat (#9242)", () => {
+  it("reads about the way they were here, not about seats", () => {
+    for (const status of ["watch_lost", "admin_lost"] as const) {
+      const b = connectionBanner(status, 0);
+      expect(b?.detail).not.toMatch(/seat/i);
+      expect(b?.headline).not.toBe(L.notAtTable);
+    }
+    expect(connectionBanner("watch_lost", 0)?.detail).toContain("spectator link");
   });
 });
 

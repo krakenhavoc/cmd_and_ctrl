@@ -372,6 +372,7 @@
   import { devFeature } from "../lib/env";
   import { gameWSURL } from "../lib/gameURL";
   import { RefusedDial } from "../lib/tableRefusal";
+  import { noteViewing } from "../lib/tablePlace";
   import { firstTurnHeadline, openingRollText, openingRollWinner } from "../lib/startingPlayer";
   import {
     freeMulliganCount,
@@ -480,6 +481,7 @@
   $effect(() => {
     if ($removedNotice !== REMOVED_NOTICE || noticeBefore) return;
     removedHere = true;
+    noteViewing(gameID, null);
   });
 
   $effect(() => {
@@ -514,6 +516,14 @@
   client.setRefusalCheck((refused) => refusedDial.why(refused));
   $effect(() => {
     if ($status === "connected") refusedDial.arm();
+  });
+  // #9242: whoever is here without a seat is noted, for when this
+  // browser's session has moved on and no longer says so.
+  $effect(() => {
+    if ($status !== "connected" || !sess || removedHere) return;
+    const here = (sess.gameID ?? sess.principal.game_id) === gameID;
+    if (here) noteViewing(gameID, sess.principal.role === "spectator" ? "watch" : null);
+    else if (isAdminSession(sess)) noteViewing(gameID, "admin");
   });
   const shownStatus = $derived(removedHere ? "removed" : $status);
   onDestroy(() => refusedDial.leave());
@@ -4803,6 +4813,8 @@
   .status-no_seat .dot,
   .status-seat_lost .dot,
   .status-seat_elsewhere .dot,
+  .status-watch_lost .dot,
+  .status-admin_lost .dot,
   .status-removed .dot {
     background: var(--danger);
     box-shadow: 0 0 8px var(--danger);

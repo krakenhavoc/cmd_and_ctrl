@@ -3,6 +3,7 @@ import { get } from "svelte/store";
 
 import { GAME_CLOSED_CODE } from "./gameClosed";
 import { currentSession, session, type Session } from "./session";
+import { noteViewing, notedViewing } from "./tablePlace";
 import { RefusedDial, askTable, standingAt, type Holder } from "./tableRefusal";
 
 // #5082, #8860: the browser only sees a refused upgrade as a 1006, so the
@@ -91,7 +92,16 @@ function uma(
   });
 }
 
-beforeEach(() => session.set(null));
+// The shared vitest environment has no DOM storage here.
+beforeEach(() => {
+  session.set(null);
+  const kept = new Map<string, string>();
+  vi.stubGlobal("sessionStorage", {
+    getItem: (k: string) => kept.get(k) ?? null,
+    setItem: (k: string, v: string) => void kept.set(k, v),
+    removeItem: (k: string) => void kept.delete(k),
+  });
+});
 afterEach(() => {
   session.set(null);
   vi.unstubAllGlobals();
@@ -260,5 +270,46 @@ describe.each([
     });
     expect(await new RefusedDial(HERE).why(true)).toBe("seat_lost");
     expect(asked.some((r) => r.startsWith("POST"))).toBe(false);
+  });
+});
+
+// #9242: whoever had no seat is told about the way they were here.
+describe("RefusedDial for someone who was only looking", () => {
+  const now = (s: Session) => server({ [TABLE]: open, "GET /me": () => json(200, s.principal) });
+
+  it("knows a watcher by the session the tab still holds", async () => {
+    session.set(holding(HERE, null, "spectator"));
+    now(holding(OTHER, null));
+    expect(await new RefusedDial(HERE).why(true)).toBe("watch_lost");
+  });
+
+  it("knows a signed-in watcher with no seat here", async () => {
+    session.set(holding(HERE, UMA, "spectator"));
+    uma({ seatHere: false });
+    expect(await new RefusedDial(HERE).why(true)).toBe("watch_lost");
+  });
+
+  it("knows one who came back after watching the rematch, by the tab's note", async () => {
+    session.set(holding(OTHER, null, "spectator"));
+    now(holding(OTHER, null, "spectator"));
+    expect(await new RefusedDial(HERE).why(true)).toBe("no_seat");
+    noteViewing(HERE, "watch");
+    expect(await new RefusedDial(HERE).why(true)).toBe("watch_lost");
+    noteViewing(HERE, null);
+    expect(notedViewing(HERE)).toBeNull();
+    expect(await new RefusedDial(HERE).why(true)).toBe("no_seat");
+  });
+
+  it("knows an admin whose browser is now somebody else's", async () => {
+    session.set(holding(null, null, "admin"));
+    now(holding(OTHER, null));
+    expect(await new RefusedDial(HERE).why(true)).toBe("admin_lost");
+  });
+
+  it("still calls a player's seat a seat, whatever was noted before", async () => {
+    noteViewing(HERE, "watch");
+    session.set(holding(HERE, null));
+    now(holding(OTHER, null));
+    expect(await new RefusedDial(HERE).why(true)).toBe("seat_lost");
   });
 });

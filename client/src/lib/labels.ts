@@ -3434,6 +3434,20 @@ export const LABEL_SPECS = {
     owners: ["lib/connectionBanner.ts"],
     doc: "#8860: the table page of a seat whose browser another tab moved to someone else's session, a guest's at another table usually",
   }),
+  watchLost: label({
+    name: "This browser is no longer watching this table.",
+    kind: "text",
+    role: "status",
+    owners: ["lib/connectionBanner.ts"],
+    doc: "#9242: the table page of a watcher whose browser has moved to a different table or signed in since",
+  }),
+  adminViewLost: label({
+    name: "You're no longer viewing this table as an admin.",
+    kind: "text",
+    role: "status",
+    owners: ["lib/connectionBanner.ts"],
+    doc: "#9242: the table page of an admin with no seat there, once the browser's session is no longer an admin's",
+  }),
   seatElsewhere: label({
     name: "Another tab moved to a different table.",
     kind: "text",

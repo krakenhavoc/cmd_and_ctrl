@@ -142,6 +142,8 @@ export function dialingStopped(status: ConnectionStatus): status is EndedStatus 
     case "no_seat":
     case "seat_lost":
     case "seat_elsewhere":
+    case "watch_lost":
+    case "admin_lost":
     case "removed":
       return true;
     default:
@@ -204,6 +206,19 @@ function ended(status: EndedStatus, signedIn: boolean): Ended {
         detail: signedIn
           ? "To play or watch, open an invite link for it."
           : `To play or watch, open an invite link for it. ${GUEST_RETURN_ADVICE}`,
+      };
+    // #9242: neither had a seat, so neither reads how one comes back.
+    case "watch_lost":
+      return {
+        headline: L.watchLost,
+        detail:
+          "The browser has since moved to a different table or signed in, here or in another tab. To watch again, open this table's spectator link, which its host can send you.",
+      };
+    case "admin_lost":
+      return {
+        headline: L.adminViewLost,
+        detail:
+          "Admin mode was turned off, or this browser signed in or joined a table without it, here or in another tab. Turn admin mode on or sign in as an admin to open this table again.",
       };
     case "seat_lost":
       return {
@@ -315,6 +330,10 @@ export function connectionAnnouncement(status: ConnectionStatus, attempt: number
       return `${L.tableMissing} You can try again, or go to Tables.`;
     case "no_seat":
       return `${L.notAtTable} ${onward}`;
+    case "watch_lost":
+      return `${L.watchLost} ${onward}`;
+    case "admin_lost":
+      return `${L.adminViewLost} ${onward}`;
     case "removed":
       return `${REMOVED_NOTICE} ${onward}`;
     case "seat_lost":

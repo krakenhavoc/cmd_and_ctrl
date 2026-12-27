@@ -141,6 +141,8 @@ describe("the way out", () => {
     "no_seat",
     "seat_lost",
     "seat_elsewhere",
+    "watch_lost",
+    "admin_lost",
     "removed",
   ] as const;
 

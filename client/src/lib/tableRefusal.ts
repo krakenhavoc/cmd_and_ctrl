@@ -12,10 +12,12 @@
 // the seat that counts is the one GET /me names, not the one this tab
 // holds: another tab may have joined a different table since.
 
+import { isAdmin } from "./admin";
 import { fetchMyGames, rejoinMyGame, rejoinTable } from "./api";
 import { isGameClosedBody } from "./gameClosed";
 import { signedInUserID } from "./myGames";
 import { currentSession, LobbyApiError, type Session } from "./session";
+import { notedViewing, type Viewing } from "./tablePlace";
 import type { StoppedByServer } from "./ws";
 
 export type Refusal = StoppedByServer | "unknown";
@@ -90,6 +92,19 @@ export function standingAt(
 }
 
 /**
+ * viewingHere is how the person this tab belongs to was looking at the
+ * table with no seat at it: from the session the tab still holds, or from
+ * the tab's note once that has moved on too (#9242).
+ */
+function viewingHere(gameID: string, tab: Session | null): Viewing | null {
+  const at = tab?.gameID ?? tab?.principal.game_id;
+  if (at === gameID) return tab?.principal.role === "spectator" ? "watch" : null;
+  return isAdmin(tab) ? "admin" : notedViewing(gameID);
+}
+
+const NO_SEAT_FOR = { watch: "watch_lost", admin: "admin_lost" } as const;
+
+/**
  * RefusedDial answers ws.ts for one table, and takes a signed-in person's
  * own seat back when only their session had moved on (a rematch, or a
  * join in another tab).
@@ -126,10 +141,13 @@ export class RefusedDial {
     if (!refused) return "unknown";
     const me = await ask("/me");
     if (!me?.ok) return "unknown";
-    const standing = standingAt(this.gameID, currentSession(), me.body as unknown as Holder);
-    if (standing !== "ask_seat") return standing;
-    if (this.tried) return "seat_elsewhere";
-    return this.takeSeatBack();
+    const tab = currentSession();
+    const viewing = viewingHere(this.gameID, tab);
+    let standing: Refusal | "ask_seat" = standingAt(this.gameID, tab, me.body as unknown as Holder);
+    if (standing === "ask_seat") {
+      standing = this.tried ? "seat_elsewhere" : await this.takeSeatBack();
+    }
+    return standing === "no_seat" && viewing ? NO_SEAT_FOR[viewing] : standing;
   }
 
   // On success the new session changes the socket's URL, and the Game
