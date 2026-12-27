@@ -2026,6 +2026,12 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 			v -= hv
 			finisherWhy += why
 		}
+		// #9035 (standing_sweep_commander.go): and a commander cast the
+		// share of its death an opponent's ready sweep would take.
+		if sv, why := p.standingSweepCommanderCost(st, card, cp); sv > 0 {
+			v -= sv
+			finisherWhy += why
+		}
 		// #7150: and what a draw that untaps its lands does (refunded_draw.go).
 		v += p.refundedDrawPayoffs(st, m)
 		// #7653: the token copy a paid offspring cost makes (offspring.go).
