@@ -610,7 +610,10 @@ func (p *Policy) damageCardValue(st *state, id string, dmg int, source *protocol
 			// #7214 (lord_anthem.go): what a lord's anthem gives.
 			// #8055 (duel_dork_kill.go): a duel opponent's opening mana.
 			// #8307 (held_steals.go): the bot's own card a Sower holds.
-			return st.threatRemovalValue(p.cfg, c, value+st.engineGrowth(p.cfg, c)+st.anthemLoss(p.cfg, c)+st.duelOpeningDorkTempo(p.cfg, c)) + st.heldReturnValue(p.cfg, c) - st.heldOwnLoss(p.cfg, c), true
+			// #8665 (death_returns.go): a share of one that comes back,
+			// #8667 (kill_shields.go) or that a shield keeps.
+			kill := st.threatRemovalValue(p.cfg, c, value+st.engineGrowth(p.cfg, c)+st.anthemLoss(p.cfg, c)+st.duelOpeningDorkTempo(p.cfg, c))
+			return killKeptValue(p.cfg, c, kill) + st.heldReturnValue(p.cfg, c) - st.heldOwnLoss(p.cfg, c), true
 		}
 		if mine {
 			return 0, true

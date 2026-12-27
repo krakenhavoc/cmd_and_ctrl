@@ -112,11 +112,11 @@ func CountControlled(g *game.Game, player uuid.UUID, match func(game.Card) bool)
 	return n
 }
 
-// eachOpponent calls fn for every seated, non-eliminated player other
-// than `controller`, and reports whether fn returned true for any.
+// eachOpponent calls fn for every seated, non-eliminated opponent of
+// `controller` (CR 102.3), and reports whether fn returned true for any.
 func EachOpponent(g *game.Game, controller uuid.UUID, fn func(opponent uuid.UUID) bool) bool {
 	for _, p := range g.Seats {
-		if p == nil || p.ID == controller || p.Eliminated {
+		if p == nil || !PlayerIsAnOpponent(g, controller, p.ID) || p.Eliminated {
 			continue
 		}
 		if fn(p.ID) {

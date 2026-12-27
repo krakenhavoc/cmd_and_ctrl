@@ -22,7 +22,7 @@ func init() {
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{3}{B}")},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedAtLeast(1)),
+			effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedAtLeast(1)),
 				"Caligo Skin-Witch — kicked: each opponent discards two cards",
 				effects.Do(effects.Instruction(func(ctx *effects.Context) error {
 					effects.EachOpponentDiscards(ctx, 2)

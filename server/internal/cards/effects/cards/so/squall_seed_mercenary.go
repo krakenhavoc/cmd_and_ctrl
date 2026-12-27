@@ -40,7 +40,7 @@ func init() {
 				return effects.AttackDeclaredByYou(ev, source.Controller) && game.AttackedAlone(g)
 			}, "Squall — Rough Divide: the lone attacker gains double strike", squallRoughDivide),
 			effects.Targeting(
-				effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return ev.Source == source.InstanceID && effects.CombatDamageToPlayerBy(ev, source.Controller, g)
 				}, "Squall — return a permanent card with mana value 3 or less from your graveyard", effects.B26ReturnFirstLegalGraveyardTargetToBattlefield),
 				effects.TargetCardInGraveyard("target permanent card with mana value 3 or less in your graveyard",

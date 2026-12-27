@@ -42,7 +42,7 @@ func init() {
 		}},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.On(game.EventETB, effects.AllOf(effects.Self, effects.GeologicalAppraiserWasCast),
+				effects.WhenThisEntersIf(effects.AllOf(effects.GeologicalAppraiserWasCast),
 					"Niambi, Beloved Protector — return target nonlegendary creature card put into your graveyard from the battlefield this turn; it perpetually gains a draw trigger",
 					func(g *game.Game, item *game.StackItem) error {
 						ctx := effects.NewContext(g, item)

@@ -24,7 +24,7 @@ func init() {
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Entwine("{2}")},
 		Modes: effects.Entwining(effects.ChooseOne(
-			effects.ModeDoing("Target player creates a 2/2 black Zombie creature token.",
+			effects.ModeWithPurpose(effects.ModeDoing("Target player creates a 2/2 black Zombie creature token.",
 				effects.TargetPlayer("target player"),
 				func(_ *game.StackItem, ctx *effects.Context, occ int) error {
 					t, ok := effects.ModeTarget(ctx, occ)
@@ -32,7 +32,7 @@ func init() {
 						return nil
 					}
 					return effects.CreateToken{Controller: t.ID, Template: effects.BlackZombieToken(), N: 1}.Apply(ctx)
-				}),
+				}), effects.ForTargets(game.TargetPurpose{Slot: 0, Tokens: 1})),
 			effects.ModeDoing("Return target creature card from your graveyard to your hand.",
 				effects.TargetCardInGraveyard("target creature card from your graveyard", effects.YouOwn(), effects.Creature()),
 				effects.ReturnTheModesGraveyardTargetToHand),

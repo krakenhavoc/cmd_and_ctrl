@@ -50,7 +50,7 @@ func init() {
 // opponentDealtCombatDamageByALegend is Blitzball's activation gate.
 func opponentDealtCombatDamageByALegend(g *game.Game, controller, _ uuid.UUID) bool {
 	for _, seat := range g.Seats {
-		if seat == nil || seat.Eliminated || seat.ID == controller {
+		if seat == nil || seat.Eliminated || !effects.PlayerIsAnOpponent(g, controller, seat.ID) {
 			continue
 		}
 		for _, ref := range g.CreaturesThatDealtCombatDamageToThisTurn(seat.ID) {

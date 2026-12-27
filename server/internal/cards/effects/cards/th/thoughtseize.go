@@ -2,6 +2,7 @@ package cardsth
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Thoughtseize — Sorcery {B}:
@@ -29,6 +30,7 @@ func init() {
 		Name:         "Thoughtseize",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target player"),
+		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 1}),
 		OnResolve: effects.ResolveSteps(
 			// The life loss waits for the choice from the revealed hand (CR 608.2c, #4155).
 			effects.Instruction(func(ctx *effects.Context) error {

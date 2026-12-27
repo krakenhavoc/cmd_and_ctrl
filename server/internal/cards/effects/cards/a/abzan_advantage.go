@@ -20,7 +20,7 @@ func init() {
 		Name:         "Abzan Advantage",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target player"),
-		Purpose:      game.Purpose{Answers: game.AnswerPump},
+		Purpose:      game.Purpose{Answers: game.AnswerPump, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, Sacrifices: "enchantment"})},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			victim, ok := effects.FirstLegalPlayerTarget(ctx)
 			if !ok {

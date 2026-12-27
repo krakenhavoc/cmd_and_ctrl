@@ -113,6 +113,11 @@ type PutFromHandOntoBattlefield struct {
 	// they put nothing, for the prompt to say so (#6764). The tail is
 	// what draws; this only declares it.
 	DeclineDraws int
+
+	// landClause marks the plain "a land card" clause, set by
+	// MayPutALandFromHand: the footprint reads it, since Match is a
+	// function nothing can compare (footprint_closures_8572.go).
+	landClause bool
 }
 
 // PutFromHandResult is what Then is told about the put: everything
@@ -285,6 +290,8 @@ func MayPutALandFromHand(cardName string) PutFromHandOntoBattlefield {
 		Match:    Land(),
 		Optional: true,
 		Label:    cardName + " — you may put a land card from your hand onto the battlefield",
+
+		landClause: true,
 	}
 }
 

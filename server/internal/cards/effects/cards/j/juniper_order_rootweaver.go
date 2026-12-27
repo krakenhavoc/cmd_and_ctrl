@@ -25,7 +25,7 @@ func init() {
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{G}")},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedAtLeast(1)),
+			effects.Targeting(effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedAtLeast(1)),
 				"Juniper Order Rootweaver — kicked: put a +1/+1 counter on target creature you control",
 				effects.Cmdr2S46PlusOneCounterOnClauseTarget),
 				effects.TargetCreature("target creature you control", effects.YouControl())),

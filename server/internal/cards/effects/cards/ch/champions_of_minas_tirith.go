@@ -3,8 +3,6 @@ package cardsch
 import (
 	"fmt"
 
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -36,7 +34,7 @@ func init() {
 			effects.InterveningIf(effects.CondMonarch{},
 				effects.On(game.EventStepBegan, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return ev.Kind == game.EventStepBegan && ev.Step == game.StepBeginCombat &&
-						ev.Actor != uuid.Nil && ev.Actor != source.Controller
+						effects.ActorIsAnOpponent(ev, source, g)
 				}, "Champions of Minas Tirith — that opponent may pay {X}, X their hand size; if they don't, they can't attack you this combat",
 					effects.Do(effects.Instruction(s82GapB118ChampionsAsk)))),
 		},

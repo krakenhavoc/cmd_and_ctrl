@@ -13,7 +13,8 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 // the ability's controller, which for a stolen creature is the thief.
 func ThisDealsCombatDamageYouGainThatMuchLife(name string) game.TriggeredAbility {
 	return game.TriggeredAbility{
-		Watches: []game.EventKind{game.EventDealDamage},
+		Watches:     []game.EventKind{game.EventDealDamage},
+		DamageWatch: game.DamageWatch{CombatOnly: true},
 		AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 			return ev.Combat && ev.Amount > 0 && ev.Source == source.InstanceID
 		},

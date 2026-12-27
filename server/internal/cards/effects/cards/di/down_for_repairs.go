@@ -34,6 +34,7 @@ func init() {
 			effects.TargetPlayer("target opponent", effects.Opponent()),
 			effects.ControlledByTargetsController(effects.TargetPermanent("up to one target Attraction that player controls", effects.Attraction()).WithCount(0, 1), 0),
 		),
+		Purpose: effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 1}),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(effects.ChooseNonlandFromTargetedHand),
 			effects.Instruction(func(ctx *effects.Context) error {

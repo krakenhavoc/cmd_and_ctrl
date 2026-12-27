@@ -23,7 +23,7 @@ func init() {
 		Name:         "Life Burst",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target player"),
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{Answers: game.AnswerValue, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, LifeGain: 4})},
 		OnResolve:    effects.OldD016LifeBurst,
 	})
 }

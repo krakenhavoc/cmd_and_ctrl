@@ -28,7 +28,7 @@ func init() {
 		Grants: []effects.AbilityGrant{{
 			Key: grant,
 			Triggered: []game.TriggeredAbility{
-				effects.OncePerBatch(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+				effects.OncePerBatch(effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 					return ev.Combat && ev.Amount > 0 && ev.Source == source.InstanceID
 				}, "Descendant of Kiyomaro — you gain 3 life", effects.Do(effects.GainLife{Amount: 3}))),
 			},

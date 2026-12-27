@@ -27,6 +27,7 @@ func init() {
 		Completeness:   effects.CompletenessFull,
 		AdditionalCost: effects.SacrificeAnyNumberCost("any number of Spirits", effects.HasSubtype("Spirit")),
 		Targets:        effects.TargetPlayer("target player"),
+		Purpose:        game.Purpose{LifeGain: 2, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, LifeLoss: 2})},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			legal := ctx.LegalTargets()
 			if len(legal) == 0 || legal[0].Kind != game.TargetPlayer {

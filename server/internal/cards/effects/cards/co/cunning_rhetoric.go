@@ -1,8 +1,6 @@
 package cardsco
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -28,7 +26,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			func() game.TriggeredAbility {
 				t := effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-					return ev.Kind == game.EventAttack && ev.Actor != uuid.Nil && ev.Actor != source.Controller &&
+					return ev.Kind == game.EventAttack && effects.ActorIsAnOpponent(ev, source, g) &&
 						effects.AttacksYouOrYourPlaneswalker(g, ev.Target, source.Controller)
 				}, "Cunning Rhetoric — exile the top card of that player's library; you may play it",
 					func(g *game.Game, item *game.StackItem) error {

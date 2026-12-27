@@ -21,6 +21,7 @@ func init() {
 		Name:         "Misguided Rage",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target player"),
+		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Sacrifices: "permanent"}),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			player, ok := effects.FirstLegalPlayerTarget(ctx)
 			if !ok {

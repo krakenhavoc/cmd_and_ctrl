@@ -26,7 +26,7 @@ func Old495AlliesYouControl(ctx *Context, player uuid.UUID) int {
 // the game has n or less life.
 func Old495AnOpponentHasLifeAtMost(g *game.Game, you uuid.UUID, n int) bool {
 	for _, p := range g.Seats {
-		if p == nil || p.ID == you || p.Eliminated {
+		if p == nil || !PlayerIsAnOpponent(g, you, p.ID) || p.Eliminated {
 			continue
 		}
 		if p.Life <= n {
@@ -40,7 +40,7 @@ func Old495AnOpponentHasLifeAtMost(g *game.Game, you uuid.UUID, n int) bool {
 // condition: some opponent of `you` gained life this turn.
 func Old495AnOpponentGainedLifeThisTurn(g *game.Game, you uuid.UUID) bool {
 	for _, p := range g.Seats {
-		if p == nil || p.ID == you || p.Eliminated {
+		if p == nil || !PlayerIsAnOpponent(g, you, p.ID) || p.Eliminated {
 			continue
 		}
 		if B15LifeGainedThisTurn(g, p.ID) > 0 {
@@ -61,7 +61,7 @@ func Old495AnOpponentHadThreeCardsPutIntoTheirGraveyard(g *game.Game, you uuid.U
 	counts := map[uuid.UUID]int{}
 	for _, ev := range g.EventsThisTurn() {
 		for _, p := range g.Seats {
-			if p == nil || p.ID == you || p.Eliminated {
+			if p == nil || !PlayerIsAnOpponent(g, you, p.ID) || p.Eliminated {
 				continue
 			}
 			if arrivals.arrival(ev, g, p.ID) {

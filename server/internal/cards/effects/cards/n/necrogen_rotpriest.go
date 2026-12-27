@@ -28,7 +28,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"toxic 2"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.CombatDamageToPlayerBy(ev, source.Controller, g) && effects.S82OneB05HasToxic(g, ev.Source)
 			}, "Necrogen Rotpriest — that player gets an additional poison counter",
 				func(g *game.Game, item *game.StackItem) error {

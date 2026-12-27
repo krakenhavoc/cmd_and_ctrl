@@ -65,6 +65,11 @@ func (p *Policy) holdsRemovalUnless(st *state, m legal.Move, fights func(id stri
 		// hold waits for.
 		return false
 	}
+	if p.signatureSpellLosesItsWindow(st, m) {
+		// #8647 (signature_spell_rescue.go): the stack takes the
+		// Oathbreaker it needs before that turn.
+		return false
+	}
 	if p.discardedAtCleanup(st, m) && !p.cleanupSparesAnswer(st, m) {
 		// #6969 (cleanup_release.go): the cleanup would discard it.
 		return false

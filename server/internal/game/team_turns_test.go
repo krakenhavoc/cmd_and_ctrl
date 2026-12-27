@@ -187,3 +187,99 @@ func TestFreeForAllFirstDrawUnchanged(t *testing.T) {
 		t.Errorf("free-for-all rotation %v, want %v", seats, want)
 	}
 }
+
+// CR 805.10b: the active team has one combined attack. The active seat's
+// pass in declare attackers hands the declaration to its teammate, who
+// may still add attackers; the teammate's pass ends it. Before #8618 the
+// active seat's pass ended it, so once the active seat had attacked its
+// teammate's creatures could not join.
+func TestTeammateJoinsTheAttackAfterTheActiveSeatPasses(t *testing.T) {
+	g := newTwoHeadedGiantGame(t)
+	var mine, mates uuid.UUID
+	g.WithWriteLock(func() {
+		mine = pushReadyAttackerForTest(g, g.Seats[0].ID, "Active Bear", 2)
+		mates = pushReadyAttackerForTest(g, g.Seats[1].ID, "Teammate Bear", 3)
+	})
+	advanceToStepOfSeat(t, g, 0, StepDeclareAttackers)
+	if g.Turn.PriorityHolder != 0 {
+		t.Fatalf("priority with seat %d in declare attackers, want 0", g.Turn.PriorityHolder)
+	}
+	if err := g.DeclareAttacker(mine, g.Seats[2].ID); err != nil {
+		t.Fatalf("the active seat declaring: %v", err)
+	}
+	if err := g.PassPriority(); err != nil {
+		t.Fatalf("the active seat's pass: %v", err)
+	}
+	if g.Turn.Step != StepDeclareAttackers || g.Turn.PriorityHolder != 1 {
+		t.Fatalf("after the active seat's pass: %s with seat %d, want declare_attackers with seat 1", g.Turn.Step, g.Turn.PriorityHolder)
+	}
+	g.WithWriteLock(func() {
+		if g.attackDeclarationOverLocked() {
+			t.Error("the declaration is over before the teammate has declared")
+		}
+	})
+	if err := g.DeclareAttacker(mates, g.Seats[3].ID); err != nil {
+		t.Fatalf("the teammate joining the attack: %v", err)
+	}
+	if err := g.PassPriority(); err != nil {
+		t.Fatalf("the teammate's pass: %v", err)
+	}
+	g.WithWriteLock(func() {
+		if !g.attackDeclarationOverLocked() {
+			t.Error("the declaration is still open after the teammate's pass")
+		}
+		if !g.announcedAttacks[mine] || !g.announcedAttacks[mates] {
+			t.Errorf("announced: active %v, teammate %v; want both locked in by the teammate's pass", g.announcedAttacks[mine], g.announcedAttacks[mates])
+		}
+	})
+	if c := findBattlefieldCard(g, mates); c.AttackingTarget != g.Seats[3].ID {
+		t.Errorf("the teammate's bear attacks %v, want seat 3", c.AttackingTarget)
+	}
+}
+
+// The other order: the active seat declines, its teammate attacks alone.
+// And a free-for-all table still ends the declaration on the active
+// player's pass.
+func TestTeamAttackDeclarationPasses(t *testing.T) {
+	g := newTwoHeadedGiantGame(t)
+	var mates uuid.UUID
+	g.WithWriteLock(func() {
+		mates = pushReadyAttackerForTest(g, g.Seats[1].ID, "Teammate Bear", 3)
+	})
+	advanceToStepOfSeat(t, g, 0, StepDeclareAttackers)
+	if err := g.PassPriority(); err != nil {
+		t.Fatal(err)
+	}
+	if err := g.DeclareAttacker(mates, g.Seats[2].ID); err != nil {
+		t.Fatalf("the teammate attacking after the active seat declined: %v", err)
+	}
+	if err := g.PassPriority(); err != nil {
+		t.Fatal(err)
+	}
+	g.WithWriteLock(func() {
+		if !g.attackDeclarationOverLocked() || !g.announcedAttacks[mates] {
+			t.Error("the teammate's pass did not end and lock in the declaration")
+		}
+		if g.attackDeclarationHandsToTeammateLocked() {
+			t.Error("a closed declaration still hands on")
+		}
+	})
+
+	ffa := newActiveGame(t)
+	var bear uuid.UUID
+	ffa.WithWriteLock(func() {
+		bear = pushReadyAttackerForTest(ffa, ffa.Seats[0].ID, "Bear", 2)
+	})
+	advanceToStepOfSeat(t, ffa, 0, StepDeclareAttackers)
+	if err := ffa.DeclareAttacker(bear, ffa.Seats[1].ID); err != nil {
+		t.Fatal(err)
+	}
+	if err := ffa.PassPriority(); err != nil {
+		t.Fatal(err)
+	}
+	ffa.WithWriteLock(func() {
+		if !ffa.attackDeclarationOverLocked() {
+			t.Error("a free-for-all declaration stays open after the active player's pass")
+		}
+	})
+}

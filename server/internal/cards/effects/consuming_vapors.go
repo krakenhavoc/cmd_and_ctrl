@@ -27,6 +27,7 @@ func init() {
 		Completeness:    CompletenessFull,
 		PrintedKeywords: []string{game.KeywordRebound},
 		Targets:         TargetPlayer("target player"),
+		Purpose:         ForTargets(game.TargetPurpose{Slot: 0, Sacrifices: "creature"}),
 		OnResolve: func(item *game.StackItem, ctx *Context) error {
 			return EdictGainToughness(ctx, "Consuming Vapors")
 		},

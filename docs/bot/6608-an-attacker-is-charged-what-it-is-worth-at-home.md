@@ -232,6 +232,13 @@ priced as before.
   sent when the planner leaves it out. The view has no field for how long
   a control lasts, so it is read off this turn's log: the control entry,
   and the ability label or declared `threatens` of what resolved with it.
+- `TurnCreaturesAttack` (#8702, `turn_creature_attack.go`): a permanent
+  that is a creature only this turn (`creature_this_turn_only`: a crewed
+  Vehicle, an artifact Bello, Bard of the Brambles animates) blocks nothing
+  on an opponent's turn either. When the planner leaves it out it attacks
+  the seat its damage is worth most among those where no set of untapped
+  creatures able to block it kills it. One whose {T} makes mana, without
+  vigilance, stays out, and so does an attack that costs mana.
 - `DoomedKeepsNothing`: with one opponent left whose next swing kills the
   bot through every blocker it could have, an attacker is charged nothing
   for leaving and the flat reserve is off. Attackers already declared and

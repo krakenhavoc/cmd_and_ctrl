@@ -35,7 +35,7 @@ func init() {
 			PayLabel:     "a tapped creature you control",
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.AllOf(effects.Self, spidersManCastWithWebSlinging),
+			effects.WhenThisEntersIf(effects.AllOf(spidersManCastWithWebSlinging),
 				"Spiders-Man, Heroic Horde — gain 3 life and create two 2/1 green Spider tokens with reach",
 				effects.Do(effects.GainLife{Amount: 3}, effects.CreateToken{Template: effects.TokenCard("2/1 green Spider with reach"), N: 2})),
 		},

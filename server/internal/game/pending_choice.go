@@ -2810,6 +2810,11 @@ func (g *Game) ResolveOptionalReplacement(choiceID, chooserID uuid.UUID, apply b
 	// re-evaluate this effect again for this event (CR 614.5: the
 	// decision is once per event).
 	g.replacementsAppliedThisEvent[ev.ID][chosen.id] = true
+	// ADR 0249 rule 6: a "no" to Oathbreaker rule 906.10 is the owner's
+	// answer for this move, not a question to ask again afterwards.
+	if !apply && chosen.effect.commanderZone && (ev.NewZone == ZoneGraveyard || ev.NewZone == ZoneExile) {
+		ev.oathbreakerDeclined = true
+	}
 	// #3482: a "yes" fires the effect of the object that offered it,
 	// found again by that object rather than by its battlefield slot;
 	// if it has left, its effect has gone with it.
@@ -2874,6 +2879,9 @@ func (g *Game) finishReplacementResumeLocked(ev, out *ReplacementEvent) error {
 	}()
 	if err != nil {
 		return err
+	}
+	if ev.oathbreakerDeclined {
+		g.clearCommanderReturnDueLocked(ev.CardID)
 	}
 	g.runStateChecksLocked()
 	return nil

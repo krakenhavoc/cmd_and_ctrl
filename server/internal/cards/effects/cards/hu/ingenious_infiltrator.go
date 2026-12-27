@@ -35,7 +35,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated:    []effects.ActivatedAbility{effects.Ninjutsu("{U}{B}")},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B43CreatureOfSubtypeYouControlDealtCombatDamageToPlayer(ev, source, g, "Ninja")
 			}, "Ingenious Infiltrator — draw a card", effects.Do(effects.DrawCards{N: 1})),
 		},

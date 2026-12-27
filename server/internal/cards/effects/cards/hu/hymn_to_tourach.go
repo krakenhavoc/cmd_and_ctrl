@@ -23,6 +23,7 @@ func init() {
 		Name:         "Hymn to Tourach",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target player"),
+		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 2}),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			player := effects.TargetedPlayer(ctx)
 			if player == uuid.Nil {

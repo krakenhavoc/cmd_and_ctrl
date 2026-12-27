@@ -31,7 +31,7 @@ func JmpB3YouHaveDrawnTwoOrMoreCards(g *game.Game, you uuid.UUID, _ game.Card) b
 func JmpB3CreatureCardsInOpponentsGraveyards(g *game.Game, you uuid.UUID) int {
 	n := 0
 	for _, p := range g.Seats {
-		if p == nil || p.Eliminated || p.ID == you || p.Graveyard == nil {
+		if p == nil || p.Eliminated || !PlayerIsAnOpponent(g, you, p.ID) || p.Graveyard == nil {
 			continue
 		}
 		for _, c := range p.Graveyard.Cards {

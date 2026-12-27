@@ -197,6 +197,23 @@ type PermanentConfig struct {
 	// (the baseline and the arena's `heuristic-noopposingyield`) it is
 	// priced as its body, as before.
 	PriceOpposingYield bool
+	// PriceCommanderGrants prices a Background that declares what it
+	// gives a commander creature (Purpose.CommanderGrant, ADR 0251) by
+	// the commander creature it goes on, both when the bot casts it and
+	// as a removal target: more with one on the battlefield or a turn
+	// from it, and with none a poorer target (commander_grant.go,
+	// #8402: Noble Heritage was +3.00 either way). On in DefaultConfig;
+	// off in BaselineConfig and the arena's
+	// `heuristic-without:PriceCommanderGrants`.
+	PriceCommanderGrants bool
+	// GrantYieldsToCastableCommander gives a Background no in-reach credit
+	// for its commander creature while the bot can cast that commander now
+	// but not beside it, except what the commander's entry fires
+	// (commander_grant.go, #8644: Inspiring Leader went down ahead of a
+	// castable Abdel Adrian, who waited a turn). On in DefaultConfig; off
+	// in BaselineConfig and the arena's
+	// `heuristic-without:GrantYieldsToCastableCommander`.
+	GrantYieldsToCastableCommander bool
 	// VoidSelfTargetSacrifice prices an activation whose cost sacrifices
 	// its source, with that source as its only pick, at minus the
 	// source: the ability cannot resolve (self_target_sacrifice.go,
@@ -364,6 +381,12 @@ type PermanentConfig struct {
 	// On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:PriceExposedLoyalty`.
 	PriceExposedLoyalty bool
+	// SignatureBeforeOathbreakerExit casts the bot's signature spell from
+	// the command zone before a loyalty activation that takes its
+	// Oathbreaker to 0 and locks the spell (oathbreaker_guard.go, #8690,
+	// rule 906.11). On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-without:SignatureBeforeOathbreakerExit`.
+	SignatureBeforeOathbreakerExit bool
 	// PriceSacOutlets prices a permanent whose only mana abilities
 	// sacrifice another permanent (Ashnod's Altar) as a utility permanent
 	// and a sacrifice outlet for the bot's death payoffs, not as a mana
@@ -500,6 +523,8 @@ func permanentDefaults(c *PermanentConfig) {
 	c.PriceEnterDamage = true
 	// #6719: and an opposing engine's yield.
 	c.PriceOpposingYield = true
+	c.PriceCommanderGrants = true
+	c.GrantYieldsToCastableCommander = true
 	// #7182: Seal of Cleansing is not sacrificed at itself.
 	c.VoidSelfTargetSacrifice = true
 	// #7086: a flicker removes only a token.
@@ -537,6 +562,8 @@ func permanentDefaults(c *PermanentConfig) {
 	c.PriceEngineYield = true
 	// #7720: a minus ability that leaves the walker in reach.
 	c.PriceExposedLoyalty = true
+	// #8690: the signature spell before its Oathbreaker's last loyalty.
+	c.SignatureBeforeOathbreakerExit = true
 	c.DeathsAnyCreature = true
 	// #6655: an enters effect that does nothing now.
 	c.ChargeIdleEnters = true
@@ -613,6 +640,8 @@ func permanentBaseline(c *PermanentConfig) {
 	c.BeforeCastYieldsToOwnLoyalty = false
 	c.PriceEnterDamage = false
 	c.PriceOpposingYield = false
+	c.PriceCommanderGrants = false
+	c.GrantYieldsToCastableCommander = false
 	c.VoidSelfTargetSacrifice = false
 	c.PriceFlickers = false
 	c.PriceSagaChapters = false
@@ -632,6 +661,7 @@ func permanentBaseline(c *PermanentConfig) {
 	c.OutletChargesCommander = false
 	c.PricePlaneswalkerLoyalty = false
 	c.PriceExposedLoyalty = false
+	c.SignatureBeforeOathbreakerExit = false
 	c.PriceSacOutlets = false
 	c.PriceEngineYield = false
 	c.DeathsAnyCreature = false

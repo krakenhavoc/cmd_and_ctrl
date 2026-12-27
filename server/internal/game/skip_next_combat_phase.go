@@ -87,6 +87,40 @@ func (g *Game) SkipNextCombatPhaseForEffect(player, source uuid.UUID, label stri
 	return g.RegisterScopedRuleEffectForEffect(source, ScopeGame, uuid.Nil, []Mod{m}, IndefiniteDuration(), label)
 }
 
+// SkipNextCombatPhaseForPlayersForEffect is one effect that makes each of
+// players skip their next combat phase, in the order given. Under shared
+// team turns a team made to skip it through both of its players skips its
+// next combat phase once (CR 805.8: "If a single effect causes more than
+// one player on the same team to add or skip the same step, phase, or
+// turn, that team adds or skips only that step, phase, or turn."), so one
+// record is written for the team. Reports whether any record was written.
+//
+// Caller must hold g.mu (write).
+func (g *Game) SkipNextCombatPhaseForPlayersForEffect(players []uuid.UUID, source uuid.UUID, label string) bool {
+	wrote := false
+	for _, id := range g.onePlayerPerTeamLocked(players) {
+		if g.SkipNextCombatPhaseForEffect(id, source, label) {
+			wrote = true
+		}
+	}
+	return wrote
+}
+
+// SkipNextCombatPhaseThisTurnForPlayersForEffect is
+// SkipNextCombatPhaseForPlayersForEffect for "skip their next combat
+// phase this turn": one record per team (CR 805.8).
+//
+// Caller must hold g.mu (write).
+func (g *Game) SkipNextCombatPhaseThisTurnForPlayersForEffect(players []uuid.UUID, source uuid.UUID, label string) bool {
+	wrote := false
+	for _, id := range g.onePlayerPerTeamLocked(players) {
+		if g.SkipNextCombatPhaseThisTurnForEffect(id, source, label) {
+			wrote = true
+		}
+	}
+	return wrote
+}
+
 // SkipNextCombatPhaseThisTurnForEffect is "<player> skips their next
 // combat phase this turn" (Moment of Silence): the same record as
 // SkipNextCombatPhaseForEffect, but it ends with the turn, so a player
@@ -121,7 +155,8 @@ func nextCombatSkipRecord(e ScopedEffect) (Mod, bool) {
 // not begun and the active player has a waiting record, it removes the
 // oldest one and takes the rest of that phase out of the plan, and
 // reports true so the caller walks the cursor on (CR 500.11). Copy on
-// write, so an undo snapshot taken before keeps the record.
+// write, so an undo snapshot taken before keeps the record. Under shared
+// team turns a record of either active player is the team's (CR 805.8).
 //
 // Caller must hold g.mu (write).
 func (g *Game) spendNextCombatSkipLocked() bool {
@@ -132,10 +167,9 @@ func (g *Game) spendNextCombatSkipLocked() bool {
 		// This combat phase has begun: it can't be skipped (CR 614.10).
 		return false
 	}
-	active := g.activePlayerIDLocked()
 	idx := slices.IndexFunc(g.ScopedEffects, func(e ScopedEffect) bool {
 		m, ok := nextCombatSkipRecord(e)
-		return ok && m.Player == active
+		return ok && g.IsActiveTeamPlayerLocked(m.Player)
 	})
 	if idx < 0 {
 		return false

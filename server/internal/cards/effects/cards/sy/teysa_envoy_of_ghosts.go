@@ -30,10 +30,11 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"vigilance", "protection from creatures"},
 		Triggered: []game.TriggeredAbility{{
-			Watches:   []game.EventKind{game.EventDealDamage},
-			AppliesTo: effects.StrixhavenCreatureDealtCombatDamageToYou,
-			Key:       label,
-			Build:     effects.BuildPinnedToEventSource(label),
+			Watches:     []game.EventKind{game.EventDealDamage},
+			DamageWatch: game.DamageWatch{CombatOnly: true},
+			AppliesTo:   effects.StrixhavenCreatureDealtCombatDamageToYou,
+			Key:         label,
+			Build:       effects.BuildPinnedToEventSource(label),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				if ref := item.Params.Object; ref.ID != uuid.Nil {

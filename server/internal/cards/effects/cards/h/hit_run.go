@@ -29,7 +29,7 @@ func init() {
 		OracleID:     "2554a591-8592-4a9f-a4dc-eb9a7e6dc3eb",
 		Name:         "Hit",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, Sacrifices: "artifact or creature"})},
 		Targets:      effects.TargetPlayer("target player"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			victim, ok := effects.FirstLegalPlayerTarget(ctx)

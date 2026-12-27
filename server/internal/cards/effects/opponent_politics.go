@@ -33,7 +33,7 @@ import (
 //
 // Caller holds g.mu.
 func OpponentDrewTheirSecondCardThisTurn(ev game.Event, source *game.Card, g *game.Game) bool {
-	if ev.Kind != game.EventDrawCard || ev.Actor == uuid.Nil || ev.Actor == source.Controller {
+	if ev.Kind != game.EventDrawCard || !ActorIsAnOpponent(ev, source, g) {
 		return false
 	}
 	return g.TurnTallyFor(ev.Actor).CardsDrawn == 2
@@ -45,7 +45,7 @@ func OpponentDrewTheirSecondCardThisTurn(ev game.Event, source *game.Card, g *ga
 //
 // Caller holds g.mu.
 func OpponentCastTheirSecondSpellThisTurn(ev game.Event, source *game.Card, g *game.Game) bool {
-	if ev.Kind != game.EventCast || ev.Actor == uuid.Nil || ev.Actor == source.Controller {
+	if ev.Kind != game.EventCast || !ActorIsAnOpponent(ev, source, g) {
 		return false
 	}
 	return g.CastTallyFor(ev.Actor).Total == 2
@@ -85,7 +85,7 @@ func opponentAttackedYouOrYourPlaneswalkersWithAtLeast(ev game.Event, source *ga
 
 // opponentAttackedWithAtLeast is the shared body of the two above.
 func opponentAttackedWithAtLeast(ev game.Event, source *game.Card, g *game.Game, n int, label string, planeswalkers bool) bool {
-	if ev.Kind != game.EventAttack || ev.Actor == uuid.Nil || ev.Actor == source.Controller {
+	if ev.Kind != game.EventAttack || !ActorIsAnOpponent(ev, source, g) {
 		return false
 	}
 	at := 0
@@ -122,7 +122,7 @@ func CreatureDealtCombatDamageToAnOpponentOf(ev game.Event, controller uuid.UUID
 		return false
 	}
 	victim := g.PlayerByIDForEffect(ev.Target)
-	if victim == nil || victim.ID == controller {
+	if victim == nil || !PlayerIsAnOpponent(g, controller, victim.ID) {
 		return false
 	}
 	dealer, ok := g.LookupCardForEffect(ev.Source)

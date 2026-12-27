@@ -27,6 +27,8 @@ func init() {
 		OracleID:     "b2142d8b-ea53-443e-bd60-9e70d9da9bd7",
 		Name:         "Agent of the Shadow Thieves",
 		Completeness: effects.CompletenessFull,
+		// #8402: what the grant gives a commander creature, for a bot.
+		Purpose: game.Purpose{CommanderGrant: &game.CommanderGrant{Does: &game.Purpose{Fires: game.FiresSelfAttacks, SourceCounters: 1}}},
 		Grants: []effects.AbilityGrant{{
 			Key: agentOfTheShadowThievesGrant,
 			Triggered: []game.TriggeredAbility{

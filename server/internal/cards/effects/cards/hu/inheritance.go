@@ -26,14 +26,11 @@ func init() {
 			effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 				_, ok := effects.DiedCreature(ev, g)
 				return ok
-			}, name+" — you may pay {3}; if you do, draw a card", func(g *game.Game, item *game.StackItem) error {
-				return effects.MayPay{
-					Chooser:  item.Controller,
-					Cost:     "{3}",
-					Question: name + " — pay {3} to draw a card?",
-					Then:     effects.MayPayDrawACard,
-				}.Apply(effects.NewContext(g, item))
-			}),
+			}, name+" — you may pay {3}; if you do, draw a card", effects.Do(effects.MayPay{
+				Cost:     "{3}",
+				Question: name + " — pay {3} to draw a card?",
+				Then:     effects.MayPayDrawACard,
+			})),
 		},
 	})
 }

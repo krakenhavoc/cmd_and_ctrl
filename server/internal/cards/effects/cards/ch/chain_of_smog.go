@@ -36,6 +36,7 @@ func init() {
 		Name:         "Chain of Smog",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target player"),
+		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 2}),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return chainOfSmogDiscard(ctx)
 		},

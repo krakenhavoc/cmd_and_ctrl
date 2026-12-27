@@ -59,7 +59,8 @@ func FourDamageToFirstLegalTarget(g *game.Game, item *game.StackItem) error {
 // carried on the item; the damage to the others is one damage instance.
 func WhenThisHitsAnOpponentThatMuchToEachOther(key string) game.TriggeredAbility {
 	return game.TriggeredAbility{
-		Watches: []game.EventKind{game.EventDealDamage},
+		Watches:     []game.EventKind{game.EventDealDamage},
+		DamageWatch: game.DamageWatch{CombatOnly: true},
 		AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 			return B38ThisDealtCombatDamageToAnOpponent(ev, source, g)
 		},

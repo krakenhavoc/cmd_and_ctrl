@@ -33,13 +33,10 @@ func init() {
 			Label:    "Add {B}",
 		}},
 		Triggered: []game.TriggeredAbility{
+			// #8659: a declared step, so the trigger-order check can
+			// read it (FootprintCounterOnSource).
 			effects.WheneverACreatureYouControlDies("Crowded Crypt — put a corpse counter on it",
-				func(g *game.Game, item *game.StackItem) error {
-					if !effects.OnBattlefield(g, item.SourceCardID) {
-						return nil
-					}
-					return effects.AddCounter{Target: item.SourceCardID, Kind: "corpse", N: 1}.Apply(effects.NewContext(g, item))
-				}),
+				effects.Do(effects.CounterOnThis{Kind: "corpse", N: 1})),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label: "{4}{B}{B}, {T}, Sacrifice this artifact: Create a 2/2 black Zombie creature token with decayed for each corpse counter on this artifact.",

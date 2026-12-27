@@ -767,6 +767,12 @@ func (g *Game) executeZoneRouteLocked(ev *ReplacementEvent) (err error) {
 	if ev == nil || ev.zoneRoute == nil {
 		return ErrInvalidParam
 	}
+	// #8655, ADR 0249 rule 6: an Oathbreaker whose owner declined rule
+	// 906.10 before a cost was paid is not asked again by CR 903.9a once
+	// it lands. Deferred, so it reads the card where the move put it.
+	if ev.commanderAnswer == commanderZoneDecline {
+		defer g.clearOathbreakerDeclinedDueLocked(ev.CardID)
+	}
 	if ev.Kind == RepEventDiscard && ev.NewZone == ZoneBattlefield {
 		// ADR 0153 §2: a discard a replacement settled on the
 		// battlefield (Obstinate Baloth) is an ENTRY, which owes its

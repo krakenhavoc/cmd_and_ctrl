@@ -23,7 +23,7 @@ func init() {
 		Name:         "Sly Spy",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return ev.Kind == game.EventDealDamage && ev.Combat && ev.Amount > 0 && ev.Source == source.InstanceID &&
 					g.PlayerByIDForEffect(ev.Target) != nil
 			}, "Sly Spy — roll a six-sided die; that player loses life equal to the result",

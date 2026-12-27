@@ -113,10 +113,11 @@ func init() {
 			},
 		}},
 		Triggered: []game.TriggeredAbility{{
-			Watches:    []game.EventKind{game.EventDealDamage},
-			AppliesTo:  equippedCreatureDealtCombatDamageOnYourTurn,
-			AtBatchEnd: effects.ThatMuchDamageDealtAtLeast(1),
-			Key:        "The Aetherspark — put that many loyalty counters on it",
+			Watches:     []game.EventKind{game.EventDealDamage},
+			DamageWatch: game.DamageWatch{CombatOnly: true},
+			AppliesTo:   equippedCreatureDealtCombatDamageOnYourTurn,
+			AtBatchEnd:  effects.ThatMuchDamageDealtAtLeast(1),
+			Key:         "The Aetherspark — put that many loyalty counters on it",
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.AddCounter{
 					Target: item.SourceCardID,

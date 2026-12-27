@@ -29,7 +29,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"deathtouch"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.DeathtouchCreatureYouControlHitAPlayer,
+			effects.OnCombatDamage(effects.DeathtouchCreatureYouControlHitAPlayer,
 				"Fynn, the Fangbearer — that player gets two poison counters", effects.VirulentSilencerPoison),
 		},
 	})

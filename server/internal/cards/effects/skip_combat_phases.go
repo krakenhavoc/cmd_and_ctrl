@@ -1,6 +1,10 @@
 package effects
 
-import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+import (
+	"github.com/google/uuid"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+)
 
 // skip_combat_phases.go — the card side of "target player skips all
 // combat phases of their next turn" (S79, #5075; CR 500.11, 614.10).
@@ -27,11 +31,9 @@ func (TargetPlayerSkipsCombatPhasesOfNextTurn) Apply(ctx *Context) error {
 	if ctx.Item != nil {
 		label = ctx.Item.Label
 	}
-	for _, t := range ctx.LegalTargets() {
-		if t.Kind == game.TargetPlayer {
-			ctx.Game.SkipCombatPhasesOfNextTurnForEffect(t.ID, ctx.Source(), label)
-		}
-	}
+	// One effect: a team it reaches through both players skips the
+	// combat phases of one turn (CR 805.8).
+	ctx.Game.SkipCombatPhasesOfNextTurnForPlayersForEffect(LegalTargetPlayers(ctx), ctx.Source(), label)
 	return nil
 }
 
@@ -51,4 +53,16 @@ func DamagedPlayerSkipsNextCombatPhase(g *game.Game, item *game.StackItem) error
 	}
 	g.SkipNextCombatPhaseForEffect(ctx.Trigger().Event.Target, ctx.Source(), label)
 	return nil
+}
+
+// LegalTargetPlayers is the players among ctx's still-legal targets, in
+// target order.
+func LegalTargetPlayers(ctx *Context) []uuid.UUID {
+	var out []uuid.UUID
+	for _, t := range ctx.LegalTargets() {
+		if t.Kind == game.TargetPlayer {
+			out = append(out, t.ID)
+		}
+	}
+	return out
 }

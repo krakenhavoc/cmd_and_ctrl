@@ -43,6 +43,17 @@ type TriggerDoubler struct {
 	// the ability triggers, and each permanent tapped adds one instance.
 	// triggerDoublersLocked never counts such a doubler.
 	PerTappedSubtype string
+
+	// ReadsNoPowerToughness declares that Applies reads no object's
+	// power or toughness: not the doubler's, not the source's (#8671).
+	// A pump of the doubler's permanent then changes nothing this
+	// doubler does, so the trigger-order check reads such a pump as it
+	// reads one of a permanent with no rules (pumpInertLocked). Veyran
+	// reads only the cast or copy event and who controls the source,
+	// Harmonic Prodigy only the source's subtypes. Leave it unset for a
+	// doubler that reads a power (Delney, Streetwise Lookout's "power 2
+	// or less"), or when unsure: unset only keeps a prompt.
+	ReadsNoPowerToughness bool
 }
 
 type TriggerDoublingQuery struct {

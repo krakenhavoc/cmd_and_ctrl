@@ -66,7 +66,7 @@ func init() {
 func blazingSunsteelOpponentsYouHave(g *game.Game, source *game.Card) int {
 	n := 0
 	for _, p := range g.Seats {
-		if p != nil && !p.Eliminated && p.ID != source.Controller {
+		if p != nil && !p.Eliminated && effects.PlayerIsAnOpponent(g, source.Controller, p.ID) {
 			n++
 		}
 	}

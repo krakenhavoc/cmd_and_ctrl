@@ -43,14 +43,11 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.LandfallPaying("Seer's Sundial — pay {2} to draw a card",
 				game.LandfallPayoff{Draws: 1, Cost: 2},
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.MayPay{
-						Chooser:  item.Controller,
-						Cost:     "{2}",
-						Question: "Seer's Sundial — pay {2} to draw a card?",
-						Then:     effects.MayPayDrawACard,
-					}.Apply(effects.NewContext(g, item))
-				}),
+				effects.Do(effects.MayPay{
+					Cost:     "{2}",
+					Question: "Seer's Sundial — pay {2} to draw a card?",
+					Then:     effects.MayPayDrawACard,
+				})),
 		},
 	})
 }

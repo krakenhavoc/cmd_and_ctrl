@@ -40,6 +40,11 @@ import (
 // each one gives back. The controller's own sacrifices are left out of
 // the declaration, which makes it a lower bound.
 //
+// The sacrifice trigger is an effects.Do of CounterOnThis and GainLife,
+// Moonstone Eulogist's steps, so it declares a footprint and the
+// trigger-order check can compare it with a drain or a Treasure beside
+// it (#8652). It was a closure that asked beside anything.
+//
 // An Aura returned this way chooses what it enchants as it enters
 // (CR 303.4f, #3158); with nothing to enchant it stays in the graveyard
 // (CR 303.4g).
@@ -48,7 +53,8 @@ const b26CarmenOracle = "84c24e62-26bd-4ca4-b6b9-d31e2065f13b"
 func init() {
 	gain := effects.On(game.EventSacrifice, func(ev game.Event, _ *game.Card, _ game.Characteristic, _ *game.Game) bool {
 		return ev.Kind == game.EventSacrifice && ev.CardID != uuid.Nil
-	}, "Carmen, Cruel Skymarcher — +1/+1 counter and 1 life", effects.B26PutCounterOnSelfAndGainLife)
+	}, "Carmen, Cruel Skymarcher — +1/+1 counter and 1 life",
+		effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}, effects.GainLife{Amount: 1}))
 	gain.Purpose = game.Purpose{Fires: game.FiresOpponentSacrifice, LifeGain: 1}
 	effects.Register(effects.Spec{
 		OracleID:        b26CarmenOracle,

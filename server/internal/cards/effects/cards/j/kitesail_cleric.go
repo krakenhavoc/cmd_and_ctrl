@@ -29,7 +29,7 @@ func init() {
 		OptionalCosts:   []game.AdditionalCost{effects.Kicker("{2}{W}")},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedAtLeast(1)),
+				effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedAtLeast(1)),
 					"Kitesail Cleric — kicked, tap up to two target creatures",
 					effects.TapEachLegalTarget),
 				effects.TargetCreature("up to two target creatures").WithCount(0, 2),

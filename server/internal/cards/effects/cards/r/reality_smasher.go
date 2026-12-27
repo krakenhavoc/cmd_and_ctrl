@@ -39,7 +39,7 @@ func init() {
 // realitySmasherTargeted is "becomes the target of a spell an opponent
 // controls".
 func realitySmasherTargeted(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
-	return effects.SelfTargetedByASpell(ev, source, ch, g) && ev.Actor != source.Controller
+	return effects.SelfTargetedByASpell(ev, source, ch, g) && effects.ActorIsAnOpponent(ev, source, g)
 }
 
 // realitySmasherAsk asks the spell's controller for the discard, or counters

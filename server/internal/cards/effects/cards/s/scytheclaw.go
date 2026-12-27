@@ -29,7 +29,8 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.LivingWeapon("Scytheclaw"),
 			{
-				Watches: []game.EventKind{game.EventDealDamage},
+				Watches:     []game.EventKind{game.EventDealDamage},
+				DamageWatch: game.DamageWatch{CombatOnly: true},
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return effects.AttachedCreatureDealtCombatDamageToPlayer(ev, source, g)
 				},

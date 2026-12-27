@@ -33,7 +33,7 @@ func init() {
 				effects.RfCreatureBModeTargetDoes(func(ctx *effects.Context, id uuid.UUID) error {
 					return effects.ReturnFromGraveyard{Target: id, Dest: game.ZoneHand}.Apply(ctx)
 				})),
-			effects.ModeSteps("Target player loses 2 life.", effects.TargetPlayer("target player"), effects.ModeTargetPlayerLosesLife(2)),
+			effects.ModeWithPurpose(effects.ModeSteps("Target player loses 2 life.", effects.TargetPlayer("target player"), effects.ModeTargetPlayerLosesLife(2)), effects.ForTargets(game.TargetPurpose{Slot: 0, LifeLoss: 2})),
 		),
 	})
 }

@@ -83,11 +83,11 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.OnAny([]game.EventKind{game.EventETB, game.EventPlayerEliminated},
-				func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+				func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					if ev.Kind == game.EventETB {
 						return ev.CardID == source.InstanceID
 					}
-					return ev.Actor != uuid.Nil && ev.Actor != source.Controller
+					return effects.ActorIsAnOpponent(ev, source, g)
 				},
 				"Share the Spoils — exile the top card of each player's library",
 				shareTheSpoilsExileEachTop),

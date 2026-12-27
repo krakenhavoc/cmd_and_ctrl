@@ -34,7 +34,8 @@ func (p *Policy) enterDestroyValue(st *state, c *protocol.CardView) float64 {
 	best := 0.0
 	for i := range st.view.Battlefield.Cards {
 		t := &st.view.Battlefield.Cards[i]
-		if t.Controller == st.me || st.passesAway(t) || st.ownPasser(t) || !anyType(t, kinds) {
+		// #8643 (team_trigger_losses.go): not the teammate's either.
+		if !p.opposingCard(st, t) || st.passesAway(t) || st.ownPasser(t) || !anyType(t, kinds) {
 			continue
 		}
 		best = max(best, st.targetsValue(p.cfg, []targetRef{{Kind: "card", ID: t.InstanceID}}))

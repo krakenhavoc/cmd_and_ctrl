@@ -24,7 +24,7 @@ func init() {
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{B}")},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedAtLeast(1)),
+			effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedAtLeast(1)),
 				"Bog Badger — kicked: creatures you control gain menace until end of turn",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.GrantKeywordUntilEOT{

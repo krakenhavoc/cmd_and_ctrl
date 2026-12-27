@@ -2,6 +2,7 @@ package heuristic
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
 // leftover_answers.go is #6696's Config.LeftoverKeepsAnswers: mana that
@@ -39,7 +40,7 @@ func (p *Policy) leftoverSpendsAnswer(st *state, m legal.Move) bool {
 			continue
 		}
 		bc := st.bf[t.ID]
-		if bc == nil || bc.Controller == st.me || !removalPick(card, cp, t) {
+		if bc == nil || bc.Controller == st.me || !p.leftoverRemovalPick(card, cp, t) {
 			continue
 		}
 		if st.inCombatWithMe(bc.InstanceID) {
@@ -48,4 +49,23 @@ func (p *Policy) leftoverSpendsAnswer(st *state, m legal.Move) bool {
 		removes = true
 	}
 	return removes
+}
+
+// leftoverRemovalPick is removalPick for leftoverSpendsAnswer. With
+// Config.LeftoverReadsBareModes (#8612) a chosen mode that declares no
+// purpose of its own reads the card's, as keepsAnswer's keptRemovalPick
+// does (keep_answers_modes.go). Prismari Command declares "remove" on the
+// card and nothing on its "Destroy target artifact." bullet, so the bullet
+// at an opponent's Mind Stone was no removal here, and the Command went on
+// the leftover bar for +0.00 in the end step before the bot's turn
+// (data120, seed 12000100 round 3). A bullet aimed at "you control" stays
+// bare (bareModeCardPurpose).
+func (p *Policy) leftoverRemovalPick(card *protocol.CardView, cp castParams, t targetRef) bool {
+	if removalPick(card, cp, t) {
+		return true
+	}
+	if !p.cfg.LeftoverReadsBareModes || !qualifiesOnly(castStatementPurpose(card, cp, t)) {
+		return false
+	}
+	return removesOwn(bareModeCardPurpose(card, cp, t))
 }

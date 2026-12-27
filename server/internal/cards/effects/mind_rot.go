@@ -17,6 +17,7 @@ func init() {
 		Name:         "Mind Rot",
 		Completeness: CompletenessFull,
 		Targets:      TargetPlayer("target player"),
+		Purpose:      ForTargets(game.TargetPurpose{Slot: 0, Discards: 2}),
 		OnResolve:    MindRotOnResolve,
 	})
 }

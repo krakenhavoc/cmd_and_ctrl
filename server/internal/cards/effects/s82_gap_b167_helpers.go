@@ -11,7 +11,7 @@ import (
 // must hold g.mu.
 func OpponentLostLifeLastTurn(g *game.Game, you uuid.UUID) bool {
 	for _, p := range g.Seats {
-		if p != nil && p.ID != you && !p.Eliminated && g.LostLifeLastTurnForEffect(p.ID) {
+		if p != nil && PlayerIsAnOpponent(g, you, p.ID) && !p.Eliminated && g.LostLifeLastTurnForEffect(p.ID) {
 			return true
 		}
 	}

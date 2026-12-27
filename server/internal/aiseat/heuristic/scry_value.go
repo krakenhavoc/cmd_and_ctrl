@@ -67,7 +67,7 @@ func (st *state) handShortOfMana(sources int) bool {
 // landWantedValue is cardValue's price of a land, read by the bot's
 // mana sources rather than its untapped mana: wanted early, dead late.
 func (st *state) landWantedValue(cfg Config, sources int) float64 {
-	if sources < cfg.LandsWanted {
+	if sources < st.landsWanted(cfg) {
 		return st.w.ManaSource * 1.5
 	}
 	return st.w.ManaSource * 0.3

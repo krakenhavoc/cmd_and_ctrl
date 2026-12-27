@@ -35,7 +35,7 @@ import (
 //
 // No simplification.
 func init() {
-	steal := effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedAtLeast(1)),
+	steal := effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedAtLeast(1)),
 		thievingSkydiverLabel, thievingSkydiverSteal)
 	steal.TargetsFrom = func(_ game.TriggerContext, source *game.Card, _ *game.Game) *game.TargetSpec {
 		return effects.TargetPermanent("target artifact with mana value X or less",

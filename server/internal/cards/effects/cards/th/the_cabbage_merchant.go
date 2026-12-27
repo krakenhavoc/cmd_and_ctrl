@@ -45,13 +45,13 @@ func init() {
 		}},
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				if !effects.B15OpponentCastSpell(ev, source) {
+				if !effects.B15OpponentCastSpell(ev, source, g) {
 					return false
 				}
 				spell, ok := g.LookupCardForEffect(ev.CardID)
 				return ok && !spell.IsCreature()
 			}, "The Cabbage Merchant — create a Food token", effects.Do(effects.CreateToken{Template: effects.FoodToken(), N: 1})),
-			effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if !ev.Combat {
 					return false
 				}

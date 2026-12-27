@@ -48,9 +48,10 @@ func init() {
 					return effects.CreateToken{Template: effects.TreasureToken(), N: n}.Apply(effects.NewContext(g, item))
 				}),
 			{
-				Watches:   []game.EventKind{game.EventDealDamage},
-				AppliesTo: effects.GapB37VehicleYouControlDealtCombatDamageToAPlayer,
-				Key:       exile,
+				Watches:     []game.EventKind{game.EventDealDamage},
+				DamageWatch: game.DamageWatch{CombatOnly: true},
+				AppliesTo:   effects.GapB37VehicleYouControlDealtCombatDamageToAPlayer,
+				Key:         exile,
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.ExileTopWithPermission{
 						From:        item.Trigger.Event.Target,

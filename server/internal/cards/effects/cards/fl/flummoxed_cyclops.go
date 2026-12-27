@@ -1,8 +1,6 @@
 package cardsfl
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -49,7 +47,7 @@ func init() {
 // twoOrMoreOpponentCreaturesAttack: the attacking player is an opponent of the
 // source's controller and has two or more attacking creatures.
 func twoOrMoreOpponentCreaturesAttack(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-	if ev.Kind != game.EventAttack || ev.Actor == uuid.Nil || ev.Actor == source.Controller {
+	if ev.Kind != game.EventAttack || !effects.ActorIsAnOpponent(ev, source, g) {
 		return false
 	}
 	return len(effects.B13AttackingCreaturesYouControl(g, ev.Actor)) >= 2

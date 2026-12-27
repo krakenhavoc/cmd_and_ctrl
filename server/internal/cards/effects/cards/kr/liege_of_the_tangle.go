@@ -26,10 +26,11 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"trample"},
 		Triggered: []game.TriggeredAbility{{
-			Watches:   []game.EventKind{game.EventDealDamage},
-			AppliesTo: effects.ThisDealtCombatDamageToAPlayer,
-			Key:       "Liege of the Tangle — awaken any number of target lands you control",
-			Targets:   effects.TargetPermanent("any number of target lands you control", effects.Land(), effects.YouControl()).WithCount(0, 0),
+			Watches:     []game.EventKind{game.EventDealDamage},
+			DamageWatch: game.DamageWatch{CombatOnly: true},
+			AppliesTo:   effects.ThisDealtCombatDamageToAPlayer,
+			Key:         "Liege of the Tangle — awaken any number of target lands you control",
+			Targets:     effects.TargetPermanent("any number of target lands you control", effects.Land(), effects.YouControl()).WithCount(0, 0),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				for _, t := range ctx.LegalTargets() {

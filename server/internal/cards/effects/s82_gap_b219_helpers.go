@@ -44,7 +44,7 @@ func GapB219LandsDefendingPlayerControls(g *game.Game, attacker *game.Card) int 
 func GapB219OpponentsDealtDamageThisTurn(g *game.Game, you uuid.UUID) int {
 	n := 0
 	for _, seat := range g.Seats {
-		if seat == nil || seat.Eliminated || seat.ID == you {
+		if seat == nil || seat.Eliminated || !PlayerIsAnOpponent(g, you, seat.ID) {
 			continue
 		}
 		if g.TurnTallyFor(seat.ID).DamageTaken > 0 {
