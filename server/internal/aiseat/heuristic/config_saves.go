@@ -126,6 +126,13 @@ type SaveConfig struct {
 	// Off, it moves only to a better body there. On in DefaultConfig; off
 	// in BaselineConfig.
 	ShieldCommanderBeforeCombat bool
+	// ShieldHostsLastTheTurn keeps those shield rules from moving the
+	// Equipment onto a creature that stops being one when the turn ends
+	// (Bello's animated Class), where it falls off (CR 301.5c) and shields
+	// nothing through the opponents' turns (shield_commander.go, #9295).
+	// Off, the shield rules price that host like any other. On in
+	// DefaultConfig; off in BaselineConfig.
+	ShieldHostsLastTheTurn bool
 	// FogBeforeRemoval credits a creature's own Fog (Spore Frog's
 	// "Sacrifice this creature: Prevent all combat damage that would be
 	// dealt this turn") with shieldLethalSave on an opponent's turn before
@@ -416,6 +423,7 @@ func saveDefaults(c *SaveConfig) {
 	c.ShieldCommanderAfterCombat = true
 	// bot258: and before combat, between two creatures that can attack.
 	c.ShieldCommanderBeforeCombat = true
+	c.ShieldHostsLastTheTurn = true
 	// #7172: a Fog creature is sacrificed under removal before a
 	// lethal attack.
 	c.FogBeforeRemoval = true
@@ -473,6 +481,7 @@ func saveBaseline(c *SaveConfig) {
 	c.HoldCommanderShields = false
 	c.ShieldCommanderAfterCombat = false
 	c.ShieldCommanderBeforeCombat = false
+	c.ShieldHostsLastTheTurn = false
 	c.FogBeforeRemoval = false
 	c.DrawSavesFromLethal = false
 	c.PreventShieldsHelpPick = false

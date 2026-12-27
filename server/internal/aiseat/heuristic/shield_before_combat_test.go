@@ -71,3 +71,28 @@ func TestShieldBeforeCombatOnlyRefuses(t *testing.T) {
 		}
 	}
 }
+
+// #9295: seed 25800016 turn 7 at a readable size: after combat, Swiftfoot Boots
+// on the commander Bello, Bard of the Brambles, and Alchemist's Talent, a
+// 4/4 indestructible creature until the turn ends (Bello's animation).
+func TestBootsDontLeaveTheCommanderForATurnOnlyCreature(t *testing.T) {
+	bello := creature(cardID(1), 0, "Bello, Bard of the Brambles", 4, 2, keywords("hexproof", "haste"))
+	bello.IsCommander = true
+	talent := creature(cardID(2), 0, "Alchemist's Talent", 4, 4, keywords("indestructible", "haste"))
+	talent.TypeLine = "Enchantment Creature — Class Elemental"
+	talent.CreatureThisTurnOnly = true
+	boots := staticGreaves(cardID(3), 0, attachedToCard(cardID(1)))
+	boots.Name = "Swiftfoot Boots"
+	boots.AbilityRows = []protocol.AbilityRowView{{Kind: "static", Label: "Equipped creature has hexproof and haste."}}
+	v := newView([]protocol.PlayerView{newSeat(0), newSeat(1)},
+		withBattlefield(bello, talent, boots, land(cardID(10), 0)),
+		withTurn(9, 0, "postcombat_main"))
+	in := input(0, v, passMove(0), equipMove(t, 0, cardID(3), cardID(2)))
+	if got := decide(t, heuristic.New(), in); got.Index != 0 {
+		t.Errorf("chose %d (%s); the Boots would fall off as the turn ends", got.Index, got.Reason)
+	}
+	off := withConfig(func(c *heuristic.Config) { c.ShieldHostsLastTheTurn = false })
+	if got := decide(t, off, in); got.Index != 1 {
+		t.Errorf("switch off: chose %d (%s); the test shows nothing", got.Index, got.Reason)
+	}
+}
