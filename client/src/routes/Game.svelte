@@ -13,7 +13,7 @@
   import { navigate } from "../lib/router";
   import { HISTORY_HASH } from "../lib/tablesPage";
   import { draftHash, draftOfMatch, rememberDraftMatch } from "../lib/draft";
-  import { isPracticeGame, practiceTable } from "../lib/practiceTable";
+  import { isPracticeGame, practiceTable, replayPractice } from "../lib/practiceTable";
   import { removedNotice, session } from "../lib/session";
   import { serverFull } from "../lib/serverFull";
   import {
@@ -3442,7 +3442,7 @@
     practice: $practiceTable?.gameID === gameID,
     onTableTips: () => replayTips("table", HINTS),
     onShortcuts: openShortcutsHelp,
-    onReplayTutorial: () => navigate("#/practice"),
+    onReplayTutorial: replayPractice,
     // ADR 0143 §4.2: the sandbox jump, for the active seat only.
     sandboxPassTurn: viewerIsActive && view?.state === "active" && !mulligansOpen && !sandboxClosed,
     onSandboxPassTurn: () => client.sendAction("pass_turn"),
