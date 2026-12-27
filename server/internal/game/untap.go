@@ -538,6 +538,36 @@ func (g *Game) untapSkippedForLocked(c *Card, player uuid.UUID) bool {
 	return false
 }
 
+// untapStepSkipsLocked reports whether `c` sits out the untap step
+// `activePlayer`'s set is being chosen for, because of a one-shot marker,
+// a live hold or a player-wide skip naming that step.
+//
+// CR 805.4, 805.8 (ADR 0248 §7): under shared team turns the untap step
+// is the team's, so it is each of its players' "next untap step". A
+// restriction naming either active player's untap step holds in it, for
+// a permanent either of them controls: "doesn't untap during <the
+// primary player>'s next untap step" keeps a creature tapped after the
+// teammate gains control of it, and Blinding Beam's "Creatures don't
+// untap during target player's next untap step" on either player keeps
+// both players' creatures tapped. Each marker and record is still used
+// up once, by the player it names (consumeUntapSkipsLocked,
+// consumePlayerUntapSkipsLocked), so a team counts one step, not two.
+// A free-for-all table asks `activePlayer` alone, as before.
+//
+// Caller holds g.mu.
+func (g *Game) untapStepSkipsLocked(c *Card, activePlayer uuid.UUID) bool {
+	players := []uuid.UUID{activePlayer}
+	if g.sharedTeamLocked() && g.IsActiveTeamPlayerLocked(activePlayer) {
+		players = g.activeTeamPlayersLocked()
+	}
+	for _, p := range players {
+		if g.untapSkippedForLocked(c, p) || g.playerUntapSkippedLocked(c, p) {
+			return true
+		}
+	}
+	return false
+}
+
 // UntapHeldLocked reports whether a live hold keeps `c` from untapping
 // during its current controller's untap step. It is the wire's
 // reading (CardView.no_untap.static) and the same test the step uses.
@@ -928,7 +958,7 @@ func (g *Game) untapStepSetLocked(activePlayer uuid.UUID) []uuid.UUID {
 				}
 				continue
 			}
-			if g.untapSkippedForLocked(c, activePlayer) || g.playerUntapSkippedLocked(c, activePlayer) {
+			if g.untapStepSkipsLocked(c, activePlayer) {
 				continue
 			}
 			ids = append(ids, c.InstanceID)
@@ -938,8 +968,7 @@ func (g *Game) untapStepSetLocked(activePlayer uuid.UUID) []uuid.UUID {
 		// untapping, as a player-keyed marker does: Blinding Beam's
 		// "Creatures don't untap during target player's next untap
 		// step" keeps a Seedborn Muse's creatures tapped too.
-		if g.untapSkippedForLocked(c, activePlayer) || g.playerUntapSkippedLocked(c, activePlayer) ||
-			untapStepRestrictedBy(c, g, restrictions, true) {
+		if g.untapStepSkipsLocked(c, activePlayer) || untapStepRestrictedBy(c, g, restrictions, true) {
 			continue
 		}
 		for _, bp := range permissions {
