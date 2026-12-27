@@ -301,6 +301,12 @@
       upType,
       livePT && `power and toughness ${livePT}`,
       upLoyalty && `loyalty ${upLoyalty}`,
+      // #9271: the panel's rows, without the zeroes.
+      cmdrHasDamage &&
+        `Commander damage dealt: ${cmdrRows
+          .filter((r) => r.amount > 0)
+          .map((r) => `${r.amount} to ${r.seat.name}`)
+          .join(", ")}`,
       card.text_box_from && `Has the text box of ${card.text_box_from}`,
       card.text_changes?.length && `Text changed: ${card.text_changes.join(", ")}`,
       upText,

@@ -20,6 +20,7 @@
   import { avatarURL } from "../../api";
   import { scryfallImageURL } from "../../cardImage";
   import { targeting, isLegalPlayerTarget, isPicked } from "../../targeting";
+  import { targetText } from "../../cardState";
   import { joinNames, stackTargets } from "../../stackTargetMarks";
   import { reducedMotion, settings } from "../../settings";
   import {
@@ -529,6 +530,7 @@
           : seat.team
             ? `${displayLabel}, ${L.teamName(seat.team)}, ${seat.life} shared life`
             : `${displayLabel}, ${seat.life} life`}
+      aria-description={targetText({ picked: pickedByCast, targetable: targetableByCast })}
     >
       {#if isBot}
         <span class="avatar bot-mark" aria-hidden="true">
@@ -584,10 +586,11 @@
           </span>
         {/if}
         {#if keywordBadges.length > 0}
-          <div class="seat-keywords" aria-label="keywords">
+          <div class="seat-keywords" role="group" aria-label="keywords">
             {#each keywordBadges as badge (badge.key)}
               <span
                 class="kw-badge"
+                role="img"
                 class:kw-icon={!!badge.icon}
                 class:kw-text={!badge.icon}
                 class:kw-protection={badge.kind === "protection"}
@@ -639,6 +642,9 @@
       {/if}
     </div>
 
+    <!-- #9271: a marker is an icon and a number, so each is an image named
+         in full ("9 poison"): a name on a plain span is one a screen reader
+         may skip. -->
     <!-- Right: monarch/initiative toggles + poison/energy steppers +
          any ad-hoc player counters. Stacked vertically so they don't
          push the panel taller; each row is the same height as a
@@ -651,6 +657,7 @@
         class="marker hand-count"
         data-hand-count={handCount}
         title={`${handCount} ${handCount === 1 ? "card" : "cards"} in hand`}
+        role="img"
         aria-label={`${handCount} ${handCount === 1 ? "card" : "cards"} in hand`}
         ><Icon name="hand" size={11} />{handCount}</span
       >
@@ -673,6 +680,7 @@
           class:paused={!timer.running && left > 0}
           data-wall-timer={timer.id}
           title={timerTitle(timer, left)}
+          role="img"
           aria-label={timerTitle(timer, left)}
           ><Icon name="clock" size={11} />{formatTimerLeft(left)}</span
         >
@@ -681,6 +689,7 @@
         <span
           class="marker citys-blessing active"
           title="the city's blessing"
+          role="img"
           aria-label="the city's blessing"><Icon name="flag" size={12} /></span
         >
       {/if}
@@ -691,6 +700,7 @@
         <span
           class="marker enduring-story active"
           title={L.enduringStory}
+          role="img"
           aria-label={L.enduringStory}><Icon name="book" size={12} /></span
         >
       {/if}
@@ -700,6 +710,7 @@
         <span
           class="marker draft-notes active"
           title={`${L.draftNotes}: ${draftNotesText(seat.draft_notes)}`}
+          role="img"
           aria-label={L.draftNotes}><Icon name="book" size={12} /></span
         >
       {/if}
@@ -741,7 +752,7 @@
               changePoison(-1);
             }}>−</button
           >
-          <span class="counter-val">{seat.poison ?? 0}</span>
+          <span class="counter-val">{seat.poison ?? 0} <span class="sr-only">poison</span></span>
           <button
             type="button"
             class="counter-btn"
@@ -763,7 +774,7 @@
               changeEnergy(-1);
             }}>−</button
           >
-          <span class="counter-val">{seat.energy ?? 0}</span>
+          <span class="counter-val">{seat.energy ?? 0} <span class="sr-only">energy</span></span>
           <button
             type="button"
             class="counter-btn"
@@ -778,48 +789,77 @@
              give and spend (a sticker's ticket cost), so a count, not a
              stepper. -->
         {#if tickets > 0}
-          <span class="marker counter ticket" title={ticketTitle(tickets)} aria-label={L.tickets}>
+          <span
+            class="marker counter ticket"
+            title={ticketTitle(tickets)}
+            role="img"
+            aria-label={L.tickets(tickets)}
+          >
             <Icon name="ticket" size={11} />{tickets}
           </span>
         {/if}
       {:else}
         {#if isMonarch}
-          <span class="marker monarch active" title="monarch" aria-label="monarch"
+          <span class="marker monarch active" title="monarch" role="img" aria-label="monarch"
             ><Icon name="crown" size={12} /></span
           >
         {/if}
         {#if isInitiative}
-          <span class="marker initiative active" title="initiative" aria-label="initiative"
-            ><Icon name="sword" size={12} /></span
+          <span
+            class="marker initiative active"
+            title="initiative"
+            role="img"
+            aria-label="initiative"><Icon name="sword" size={12} /></span
           >
         {/if}
         {#if (seat.poison ?? 0) > 0}
-          <span class="marker poison" title={`${seat.poison} poison`} aria-label="poison">
+          <span
+            class="marker poison"
+            title={`${seat.poison} poison`}
+            role="img"
+            aria-label={`${seat.poison} poison`}
+          >
             <Icon name="drop" size={11} />{seat.poison}
           </span>
         {/if}
         {#if (seat.psychic_damage ?? 0) > 0}
           <span
             class="marker psychic"
-            title={`${seat.psychic_damage} ${L.psychicDamage}`}
-            aria-label={L.psychicDamage}
+            title={L.psychicDamage(seat.psychic_damage ?? 0)}
+            role="img"
+            aria-label={L.psychicDamage(seat.psychic_damage ?? 0)}
           >
             <Icon name="spark" size={11} />{seat.psychic_damage}
           </span>
         {/if}
         {#if (seat.energy ?? 0) > 0}
-          <span class="marker energy" title={`${seat.energy} energy`} aria-label="energy">
+          <span
+            class="marker energy"
+            title={`${seat.energy} energy`}
+            role="img"
+            aria-label={`${seat.energy} energy`}
+          >
             <Icon name="bolt" size={11} />{seat.energy}
           </span>
         {/if}
         {#if seat.counters}
           {#each Object.entries(seat.counters) as [name, count] (name)}
             {#if count > 0 && name === "ticket"}
-              <span class="marker counter ticket" title={ticketTitle(count)} aria-label={L.tickets}>
+              <span
+                class="marker counter ticket"
+                title={ticketTitle(count)}
+                role="img"
+                aria-label={L.tickets(count)}
+              >
                 <Icon name="ticket" size={11} />{count}
               </span>
             {:else if count > 0 && name !== "poison" && name !== "energy"}
-              <span class="marker counter" title={`${count} ${name}`} aria-label={name}>
+              <span
+                class="marker counter"
+                title={`${count} ${name}`}
+                role="img"
+                aria-label={`${count} ${name}`}
+              >
                 {#if name === "experience"}<Icon
                     name="star"
                     size={11}
@@ -840,7 +880,8 @@
           class="marker speed"
           class:max={(seat.speed ?? 0) >= 4}
           title={speedTitle(seat.speed ?? 0)}
-          aria-label="speed"
+          role="img"
+          aria-label={`speed ${seat.speed}`}
         >
           <Icon name="gauge" size={11} />{seat.speed}
         </span>
@@ -849,7 +890,7 @@
            engine, so every seat shows it read-only, beside the crown's
            column. -->
       {#if seat.head_chef}
-        <span class="marker head-chef active" title={L.headChef} aria-label={L.headChef}>
+        <span class="marker head-chef active" title={L.headChef} role="img" aria-label={L.headChef}>
           <Icon name="chef" size={12} />
         </span>
       {/if}
@@ -861,7 +902,8 @@
           class="marker coolness"
           class:max={(seat.coolness ?? 0) >= FULLY_COOL}
           title={coolnessTitle(seat.coolness ?? 0)}
-          aria-label={L.coolness}
+          role="img"
+          aria-label={L.coolness(seat.coolness ?? 0)}
         >
           <Icon name="spark" size={11} />{seat.coolness}%
         </span>
@@ -873,7 +915,8 @@
         <span
           class="marker counter sticker-sheets"
           title={sheetsTitle(stickerSheets)}
-          aria-label={L.stickerSheets}
+          role="img"
+          aria-label={L.stickerSheets(freeStickerCount(stickerSheets))}
         >
           <Icon name="sticker" size={11} />{freeStickerCount(stickerSheets)}
         </span>
