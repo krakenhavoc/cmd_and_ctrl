@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-27T14:53:08Z,strength,bot-blocks@2ad45acbc77d,precon,4,48,0,heuristic vs heuristic-without:BlockKillsHalvers
