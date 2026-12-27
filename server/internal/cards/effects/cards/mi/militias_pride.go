@@ -14,8 +14,8 @@ import (
 //	 attacking."
 //
 // Mardu Ascendancy's per-attacker trigger over nontoken creatures, with the
-// payment asked as it resolves. The token enters tapped attacking the player the
-// creature attacked and was never declared as an attacker (CR 508.4), so it
+// payment asked as it resolves. The token enters tapped attacking what its
+// controller chooses and was never declared as an attacker (CR 508.4), so it
 // triggers nothing.
 //
 // No simplification.

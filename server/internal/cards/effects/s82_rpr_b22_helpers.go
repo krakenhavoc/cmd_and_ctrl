@@ -27,8 +27,10 @@ func printedMitoticSlimeOozeToken() TokenTemplate {
 			Colors:    []string{"G"},
 		},
 		Triggered: []game.TriggeredAbility{
-			WhenThisDies("Ooze — create two 1/1 green Ooze creature tokens",
+			// #8834: what the death leaves.
+			TriggerWithPurpose(WhenThisDies("Ooze — create two 1/1 green Ooze creature tokens",
 				Do(CreateToken{Template: TokenCard("1/1 green Ooze"), N: 2})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 2, CreatureTokens: 2, CreatureTokenPower: 1, CreatureTokenToughness: 1}),
 		},
 		Text: mitoticSlimeOozeText,
 	}

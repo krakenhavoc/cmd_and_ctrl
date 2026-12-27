@@ -1,8 +1,6 @@
 package cardsg
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -30,25 +28,7 @@ func init() {
 			if !ok || t.Kind != game.TargetCard {
 				return nil
 			}
-			g := ctx.Game
-			if err := (effects.ReturnFromGraveyard{Target: t.ID, Dest: game.ZoneBattlefield}).Apply(ctx); err != nil {
-				return err
-			}
-			if z := g.FindCardZoneForEffect(t.ID); z == nil || z.Kind != game.ZoneBattlefield {
-				return nil
-			}
-			if err := (effects.GrantKeywordUntilEOT{
-				Target:   t.ID,
-				Keywords: []string{"haste"},
-				Label:    "Goryo's Vengeance — the returned creature has haste",
-			}).Apply(ctx); err != nil {
-				return err
-			}
-			return effects.ScheduleDelayedTrigger{
-				Label: "Goryo's Vengeance — exile the returned creature",
-				Cards: []uuid.UUID{t.ID},
-				Body:  effects.ExileListedCardsBody,
-			}.Apply(ctx)
+			return effects.ReturnForTheTurn{Target: t.ID, Name: "Goryo's Vengeance"}.Apply(ctx)
 		},
 	})
 }

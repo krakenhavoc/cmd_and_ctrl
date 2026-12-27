@@ -13,10 +13,9 @@
   // multi-target pick on Enter. Those local handlers keep working
   // exactly as they did; shortcuts.RESERVED_CHORDS makes it
   // impossible to bind over them by accident.
-  import { settings, settingsOpen } from "../settings";
+  import { settings, settingsOpen, toggleMutedSetting } from "../settings";
   import { modalOpen } from "../modalLayers";
   import { currentHandlers, shortcutContext, openShortcutsHelp } from "../shortcutRuntime";
-  import { toggleMuted } from "../sounds";
   import {
     chordFrom,
     dispatchShortcut,
@@ -32,9 +31,7 @@
   const bindings = $derived(effectiveBindings($settings.shortcuts.bindings));
 
   // Actions that work with no game mounted. A route that can do
-  // better registers its own handler for the same id and wins — the
-  // game route does this for `toggleMute` so the command bar's
-  // speaker icon re-renders with the new state.
+  // better registers its own handler for the same id and wins.
   const globalActions: Partial<Record<ShortcutID, () => void>> = {
     openSettings: () => settingsOpen.update((v) => !v),
     // Only ever opens. The overlay owns its own close, because by the
@@ -42,9 +39,7 @@
     // dispatcher has stood down — which is exactly the behaviour we
     // want from every modal.
     toggleHelp: () => openShortcutsHelp(),
-    toggleMute: () => {
-      toggleMuted();
-    },
+    toggleMute: () => toggleMutedSetting(),
     // ADR 0125 §3.6: focus moves to the tip on screen; with none, nothing.
     focusTip: () => focusTip(),
   };

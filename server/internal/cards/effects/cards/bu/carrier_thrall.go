@@ -21,8 +21,10 @@ func init() {
 		Name:         "Carrier Thrall",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Carrier Thrall — create a 1/1 colorless Eldrazi Scion creature token",
+			// #8834: the Scion it leaves is declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Carrier Thrall — create a 1/1 colorless Eldrazi Scion creature token",
 				effects.Do(effects.CreateToken{Template: effects.B28EldraziScionToken(), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1}),
 		},
 	})
 }

@@ -27,8 +27,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEntersOrDies("Aerid Konstrari — create a Heartwood token",
+			// #8834: what the death leaves.
+			effects.TriggerWithPurpose(effects.WhenThisEntersOrDies("Aerid Konstrari — create a Heartwood token",
 				effects.Do(effects.CreateToken{Template: effects.HeartwoodToken(), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1}),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{6}: Create a Heartwood token. Then Aerid Konstrari gets +X/+0 until end of turn, where X is the number of artifacts you control",

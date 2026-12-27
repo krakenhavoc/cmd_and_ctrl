@@ -40,21 +40,17 @@ func Cmdr2B05SelfKeywordWhileOtherMerfolk(n int, keyword string) game.StaticAbil
 }
 
 // cmdr2B05TargetsYourMerfolk passes when one of the announced targets is
-// a Merfolk creature the modifier source's controller controls — Kopala's
-// "that target a Merfolk you control". A target-reading predicate: the
+// a Merfolk creature on the battlefield that the modifier source's
+// controller controls (TargetedPermanentYouControl) — Kopala's "that target
+// a Merfolk you control". A Merfolk spell on the stack and a Merfolk card
+// in a graveyard are not one. A target-reading predicate: the
 // modifier that uses it sets ReadsTargets.
 func Cmdr2B05TargetsYourMerfolk() CostPredicate {
 	f := Cmdr2B05MerfolkFilter(false, false)
 	return func(q game.CostQuery) bool {
-		if q.Game == nil {
-			return false
-		}
 		for _, t := range q.Targets {
-			if t.Kind != game.TargetCard {
-				continue
-			}
-			c, ok := q.Game.LookupCardForEffect(t.ID)
-			if ok && c.Controller == q.Source.Controller && f.Matches(&c, q.Game, &q.Source) {
+			c, ok := TargetedPermanentYouControl(q, t)
+			if ok && f.Matches(&c, q.Game, &q.Source) {
 				return true
 			}
 		}

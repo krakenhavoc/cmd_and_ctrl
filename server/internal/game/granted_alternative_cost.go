@@ -219,10 +219,10 @@ func (gr GrantedAlternativeCost) gatedOn(g *Game, caster uuid.UUID, src *Card) b
 	if gr.ActiveWhen.IsGate() && !gr.ActiveWhen.Active(*src) {
 		return false
 	}
-	if gr.YourTurnOnly && g.activePlayerIDLocked() != caster {
+	if gr.YourTurnOnly && !g.IsActiveTeamPlayerLocked(caster) {
 		return false
 	}
-	if gr.FirstSpellOnOwnTurn && (g.activePlayerIDLocked() != caster || g.SpellsCastThisTurn[caster].Total > 0) {
+	if gr.FirstSpellOnOwnTurn && (!g.IsActiveTeamPlayerLocked(caster) || g.SpellsCastThisTurn[caster].Total > 0) {
 		return false
 	}
 	return !gr.OnceEachTurn || g.TurnTally.GrantedAltCostsClaimed[gr.claimKey(src)] == 0

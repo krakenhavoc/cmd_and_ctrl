@@ -18,8 +18,8 @@ import (
 // Each token is made for ONE opponent and carries the requirement to
 // attack that opponent (game.ModAttackPlayerIfAble, layer 6, until end
 // of turn) as the creature is declared, so a table of three opponents
-// gets three tokens that each must go at their own player if able. Haste
-// rides the token copy's keywords (TokenCopyGainsHaste). One delayed
+// gets three tokens that each must go at their own player if able. Each
+// token gains haste (TokensGainHaste), which a copy of it does not have. One delayed
 // trigger sacrifices every token at the beginning of the next end step.
 //
 // The tokens are the card's copiable values (CR 707.2), so a copied
@@ -63,7 +63,6 @@ func encoreTokens(g *game.Game, item *game.StackItem) error {
 	if !ok {
 		return nil
 	}
-	TokenCopyGainsHaste(&tmpl)
 	var groups []game.TokenGroup
 	for _, opp := range ctx.Opponents() {
 		groups = append(groups, game.TokenGroup{Template: CopiedToken(tmpl), Count: 1, Tag: opp})
@@ -100,6 +99,9 @@ var EncoreBindTokens = CardTail("encore/bind-tokens", func(ctx *Context, o game.
 	}
 	if len(all) == 0 {
 		return nil
+	}
+	if err := TokensGainHaste(ctx, all, "Encore"); err != nil {
+		return err
 	}
 	return ScheduleDelayedTrigger{
 		Label: "Encore — sacrifice the tokens",

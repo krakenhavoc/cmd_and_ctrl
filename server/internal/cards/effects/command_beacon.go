@@ -91,7 +91,7 @@ func PutCommanderIntoHand(g *game.Game, item *game.StackItem, name string, comma
 	case 0:
 		return nil
 	case 1:
-		return g.BounceToHandForEffect(candidates[0])
+		return g.PutCommanderIntoHandForEffect(candidates[0])
 	}
 	g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
 		Chooser:    item.Controller,
@@ -112,7 +112,7 @@ func PutCommanderIntoHand(g *game.Game, item *game.StackItem, name string, comma
 // key: never renamed, never reused.
 var CommandBeaconPicked = game.RegisterChooseCardsThen("choose-cards/commander-into-hand", func(g *game.Game, r game.CardsChosen) error {
 	for _, id := range r.Picked {
-		if err := g.BounceToHandForEffect(id); err != nil {
+		if err := g.PutCommanderIntoHandForEffect(id); err != nil {
 			return err
 		}
 	}

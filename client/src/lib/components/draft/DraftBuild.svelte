@@ -41,6 +41,7 @@
   } from "../../draftBuild";
   import { moveTo, type Zone } from "../../draftSplit";
   import { L } from "../../labels";
+  import { stickColumn } from "../../stickColumn";
   import ManaSymbol from "../board/ManaSymbol.svelte";
   import Icon from "../Icon.svelte";
   import DraftDeckColumns from "./DraftDeckColumns.svelte";
@@ -172,7 +173,12 @@
         />
       </div>
 
-      <section class="card panel" aria-labelledby="draft-build-h" data-testid="draft-build">
+      <section
+        class="card panel"
+        aria-labelledby="draft-build-h"
+        data-testid="draft-build"
+        use:stickColumn
+      >
         <div class="head">
           <h2 id="draft-build-h">{L.draftBuildDeck}</h2>
           {@render timer()}
@@ -346,8 +352,11 @@
     min-width: 0;
   }
   .panel {
+    /* Under the site header, with the build timer in view, as the picks
+       column does; taller than the window, it sticks by its end, where the
+       deck is submitted. --stick is set from its height (lib/stickColumn.ts). */
     position: sticky;
-    top: 16px;
+    top: var(--stick, 72px);
     display: flex;
     flex-direction: column;
     gap: 16px;

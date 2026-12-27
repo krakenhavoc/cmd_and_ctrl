@@ -107,7 +107,8 @@ export function stepStopFor(
 export interface AutopassGates {
   // The viewer holds priority right now.
   viewerHasPriority: boolean;
-  // Mulligans open, game over, or the viewer is eliminated.
+  // Mulligans open, game over, the viewer is eliminated, or a bot is
+  // playing their seat (ADR 0177).
   tableBusy: boolean;
   // The viewer has an unanswered pending_choice.
   hasPendingChoice: boolean;
@@ -133,6 +134,10 @@ export interface AutopassGates {
   // propose (CR 732.2a), so nothing passes it away for them. Absent is
   // false.
   loopDemo?: boolean;
+  // #8909: the viewer's last action was an undo, and it gave them this
+  // priority back. Passing it again would spend their undo for nothing.
+  // Absent is false.
+  undoneHere?: boolean;
   // The snapshot's current step, or null/undefined if unknown.
   step: string | null | undefined;
   // The session autopass toggle.
@@ -239,6 +244,7 @@ export function autopassDecision(g: AutopassGates): AutopassVerdict {
   if (g.owesFreeCast) return "hold";
   if (g.loopSuspended) return "hold";
   if (g.loopDemo) return "hold";
+  if (g.undoneHere) return "hold";
   if (!g.step) return "hold";
 
   // 2. The safety belt (ADR 0009 §7), built in since ADR 0143 §4.2:

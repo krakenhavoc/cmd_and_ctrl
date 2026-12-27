@@ -1,4 +1,5 @@
 import { closedReasonLabel } from "./idleClose";
+import { L } from "./labels";
 import type { Session } from "./session";
 
 // myGames.ts is the pure half of "My games" (ADR 0051 decision 4, S34
@@ -26,6 +27,12 @@ export interface MyGame {
   state: "lobby" | "active" | "ended";
   seat: number;
   winner_seat: number | null;
+  /**
+   * "win" or "draw" for an ended game with a recorded result; absent when
+   * unknown. An idle-closed table the server has unloaded reads "ended"
+   * without one.
+   */
+  outcome?: string;
   created_at: number;
   started_at: number | null;
   ended_at: number | null;
@@ -80,28 +87,39 @@ export function canJoinByCode(s: Session | null | undefined): boolean {
 // A guest's seat is the case the feature exists for (ADR 0051: a guest
 // at a live table can sign in and become that seat's user); a Discord
 // seat may relink to another account. Admins, spectators and bot seats
-// have no seat of their own to link.
+// have no seat of their own to link. Neither has a practice table
+// (#8941): leaving its page for Discord ends the game and its session,
+// so there is no seat left to come back to.
 export function canLinkDiscord(opts: {
   role: Session["principal"]["role"] | undefined;
   discordEnabled: boolean;
   isBotSeat: boolean;
+  practice: boolean;
 }): boolean {
-  return opts.discordEnabled && opts.role === "player" && !opts.isBotSeat;
+  return opts.discordEnabled && opts.role === "player" && !opts.isBotSeat && !opts.practice;
 }
 
 // linkDiscordLabel is the menu entry's text: "Link Discord" for a guest
 // seat, and a relink for a seat that already carries an account.
 export function linkDiscordLabel(seatHasDiscord: boolean): string {
-  return seatHasDiscord ? "Link a different Discord account" : "Link Discord";
+  return seatHasDiscord ? "Link a different Discord account" : L.linkDiscord;
 }
 
 export type MyGameTone = "lobby" | "live" | "won" | "ended" | "archived";
 
-// myGameStatus is the chip on one row. Archived wins over the state:
-// the table is retired whatever it was doing. A table the server closed
-// for being idle says why (ADR 0211 owner decision 4).
+// hasResult: the game was played to an end the server recorded, a win or
+// a draw. "ended" alone does not say so: a table archived in the middle of
+// a game also reads "ended" once the server has let it go.
+export function hasResult(g: MyGame): boolean {
+  return g.state === "ended" && (g.winner_seat != null || Boolean(g.outcome));
+}
+
+// myGameStatus is the chip on one row. A finished game keeps its result
+// after its table is archived (#8875). A table archived without one reads
+// as archived, whatever it was doing, and one the server closed for being
+// idle says why (ADR 0211 owner decision 4).
 export function myGameStatus(g: MyGame): { label: string; tone: MyGameTone } {
-  if (g.archived_at != null) {
+  if (g.archived_at != null && !hasResult(g)) {
     return { label: closedReasonLabel(g.closed_reason) ?? "archived", tone: "archived" };
   }
   switch (g.state) {

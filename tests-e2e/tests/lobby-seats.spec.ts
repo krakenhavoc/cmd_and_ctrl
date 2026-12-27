@@ -63,7 +63,7 @@ test.describe("lobby seats (ADR 0212)", () => {
     const admin = await adminLogin(request);
     const game = await createGame(request, admin, `Seats Guest ${Date.now()}`);
     // The first person in hosts, and is ready.
-    const host = await joinViaAPI(request, game.id, game.invite_token!, "Hal");
+    const host = await joinViaAPI(game.id, game.invite_token!, "Hal");
     await uploadDeckAs(
       request,
       admin,
@@ -135,7 +135,6 @@ test.describe("lobby seats (ADR 0212)", () => {
     await expect(primary).toBeDisabled();
 
     const other = await joinViaAPI(
-      request,
       game.id,
       game.invite_token!,
       "Olive",

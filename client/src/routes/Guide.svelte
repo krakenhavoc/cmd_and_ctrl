@@ -178,8 +178,8 @@
               <strong>Export</strong>
               then
               <strong>Copy plain text</strong>, and paste that. Your seat shows the deck you pick;
-              <span class="ui">{L.sitDownWithThisDeck}</span> seats it. Every deck is checked against
-              the Commander rules: 100 cards, singleton, colour identity.
+              <span class="ui">{L.sitDownWithThisDeck}</span> seats it. Your deck is checked against the
+              table's format: for Commander, 100 cards, singleton and colour identity.
             </p>
           </div>
         </li>
@@ -202,8 +202,9 @@
       <ul class="points">
         <li>
           <strong>The game runs the rules for you</strong>: priority, the stack, combat, triggers,
-          commander damage. Cards it knows resolve on their own and carry an
-          <span class="chip">AUTO</span> badge.
+          commander damage. Cards it knows resolve on their own. They carry an
+          <span class="chip">AUTO</span> badge in your hand, in the command zone and on the stack, but
+          not on the battlefield.
         </li>
         <li>
           <strong>It passes for you when there's nothing to do</strong>, and stops when you can
@@ -212,19 +213,22 @@
         </li>
         <li>
           <span class="ui">{L.skipToMyTurn}</span> passes everything until your next main phase. It stops
-          only for a choice you have to make.
+          only for a choice you have to make or a step you pinned.
         </li>
         <li>
-          Misclicked? <span class="ui">Undo</span> takes it back. You get one each turn, unless the host
-          allows more.
+          Misclicked? <span class="ui">Undo</span> (the curved arrow) takes back your last action, unless
+          someone has acted since. You get one, back again when your turn starts, unless the host allows
+          more.
         </li>
         <li>
-          <strong>No <span class="chip">AUTO</span> badge?</strong> That card is yours to resolve: move
-          the pieces by hand and agree on it with the table, as you would in person.
+          <strong>No <span class="chip">AUTO</span> badge on a card in your hand?</strong> It's yours
+          to resolve: move the pieces by hand and agree on it with the table, as you would in person.
         </li>
         <li>
           Stuck? The <strong>?</strong> in the site header has tips for each page, the practice game
-          and the keyboard shortcuts. At the table, they're under <strong>Help</strong> in the
+          and the keyboard shortcuts. At the table, tips and shortcuts are under
+          <strong>Help</strong>
+          in the
           <strong>⋯</strong> menu.
         </li>
       </ul>

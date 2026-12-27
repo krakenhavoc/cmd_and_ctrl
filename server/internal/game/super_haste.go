@@ -72,7 +72,7 @@ func SuperHasteOffer() SpecialAction {
 // (CR 702.61b). Caller must hold g.mu.
 func (g *Game) superHasteWindowOpenLocked(playerID uuid.UUID) bool {
 	return g.State == StateActive && g.Turn.Step == StepDeclareAttackers &&
-		g.activeSeatIDLocked() == playerID && g.holdsPriorityLocked(playerID)
+		g.IsActiveTeamPlayerLocked(playerID) && g.holdsPriorityLocked(playerID)
 }
 
 // handSuperHasteGrantOffersLocked is the super haste a permanent `actor`

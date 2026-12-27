@@ -296,6 +296,14 @@ one with a non-nil `user_id` (the same person at their next table).
 Any other session, and a credential that no longer validates, joins by
 `name` exactly as before.
 
+**One seat per person.** A signed-in person who already holds a seat at
+the table, and a guest whose request carries the session of a seat they
+hold there (#8870), get the **409** `you already hold a seat at this
+table`, agent joins included. A guest is known only by that session,
+so two browsers always get two seats, and a guest whose seat was removed
+may join again. The Discord sign-in that carries an invite sends such a
+guest back to the join page, which offers the seat they hold.
+
 **A host's personal block** ([ADR 0213](decisions/0213-friends-recently-played-with-and-live-presence.md)
 §3). A signed-in person the table's host has blocked
 ([`PUT /me/blocks/{user_id}`](#get-meblocks-get-put-and-delete-meblocksuser_id))
@@ -375,8 +383,18 @@ agent seat:
 | 401 | invite token did not match; also the answer to a person the table's host has blocked (a personal block, above) |
 | 403 | the table removed and blocked this person (`code: "blocked_from_table"`, see [Moderation](#moderation-2984)) |
 | 404 | game not found |
-| 409 | game already started, game full, or the signed-in person already holds a seat at this table; or the table has been archived (`code: "game_closed"`) |
+| 409 | game already started, game full, or the caller already holds a seat at this table; a guest's name is already in use at the table (`code: "name_taken"`, below); or the table has been archived (`code: "game_closed"`) |
 | 503 | the connection cap is full: `code: "server_full"`, nothing was seated (see [When the server is full](#when-the-server-is-full-adr-0148)) |
+
+**Names (#8845).** A guest, an agent seat included, is refused a name that
+any seat at the table has, a bot's included. Names are compared as a block
+on a guest is, so `ana` matches `Ana`, except that the digits and the
+letters of other alphabets a block ignores count too
+(`moderation.SameName`): `Player 2` and `Player 6` are two names. A signed-in
+person keeps their own name whoever else has it, and so do a rematch seat
+and a member claiming a held seat at a scheduled table. Someone the
+sign-up gate seats as a guest under their Discord name goes back to
+`/#/games/{id}/join?error=name_taken&t={invite}` to type another.
 
 ---
 
@@ -1082,6 +1100,11 @@ A pasted list may name at most 2,000 cards in total (400 past that).
   (`server/internal/deckcoverage`):
   - `manual`: prints rules the engine will not run. Exactly
     `game.Unimplemented`, the bit behind the stack's `manual` chip.
+    A card C2 has decided not to play (#8353: Little Girl, Mons's Goblin
+    Waiters, Mox Lotus and Urza's Fun House, whose mana is a half or
+    infinite) is `manual` too, with `out_of_scope: true` and one
+    `caveats` sentence saying what it can't do. A deck request never
+    lists it.
   - `unreviewed`: catalogued, but not audited against its text.
   - `caveats`: catalogued with declared simplifications. `caveats` is
     the catalogue's player-facing sentences.
@@ -1954,6 +1977,11 @@ instead (same shape, each carrying `archived_at`), so the default
 answer to "what tables are there" does not grow without bound as old
 games pile up.
 
+A session with no account (a guest seat or a guest spectator) gets only the
+table it is at, in both lists ([#8943](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8943)).
+A practice table and a draft match are never listed, so a guest there gets an
+empty list.
+
 **Response 200**
 
 ```json
@@ -2028,7 +2056,9 @@ seat holds as the hint: `scryfall_id` is a printing with an image, for
 when none resolves; `color_identity` is `[]` for a colourless commander
 and `null` for a name the card index does not know. The seat's
 `color_identity` is their union in WUBRG order, absent for a colourless
-deck. Neither is sent with no card index, or before a deck is in.
+deck. Neither is sent with no card index, or before a deck is in. An
+Oathbreaker deck's seat names its Oathbreakers alone, never a signature
+spell (#8972).
 
 While any seat's deck lists Command From the Shadows (a conspiracy that
 keeps every commander secret until its first cast, S10-03), each seat's
@@ -2488,8 +2518,7 @@ nothing else. For a signed-in caller it *additionally*:
   fetcher returned, rendered as plain text (`source_format: "text"`),
   with the canonical link beside it in `decks.source_url`. Re-seating it
   re-parses the stored list and never calls the network; fetching it
-  again from the link is a later, explicit action. Saving the same name
-  from pasted text clears the link.
+  again from the link is a later, explicit action.
 - **Saves only a deck the caller seats at their own seat** ([ADR
   0112](decisions/0112-signed-in-home-player-mode-and-one-decks-page.md)
   §3 item 8): the session's game and seat must be the path's game and
@@ -2502,22 +2531,27 @@ nothing else. For a signed-in caller it *additionally*:
   leaves the seat's `deck_id` empty, clearing a previous one if there
   was one.
 - **The 200-deck cap (ADR 0110 section 6).** A signed-in caller keeps at
-  most 200 decks. The 201st *new* deck is not saved (updating a deck by
-  name is never refused), the upload still succeeds and seats the deck,
+  most 200 decks. The 201st *new* deck is not saved (seating one that is
+  already saved is never refused), the upload still succeeds and seats the deck,
   and the response carries `library_note`, a player sentence saying the
   library is full and to delete a deck on `#/decks`.
 
-**The update rule:** a caller's existing deck with the **same name**
-is updated in place — `source_text`, `source_format`, `commanders`,
-`card_count` and `updated_at` all overwrite the stored row, the
-`decks.id` does not change, and no duplicate row is created. Anything
-else (a new name, or no existing deck by that name) inserts a new row.
-`name` is the parsed deck's name (Moxfield exports carry one); a
-plain-text paste has none (`ParseText` has nowhere to put one), so it
-falls back to the deck's first commander's name. Two different
-plain-text pastes with the same commander and no other name therefore
-collide under this rule — rename one to keep both, the same as two
-Moxfield exports named identically would.
+**A deck seated here never replaces a different saved deck** (#8953). Its
+name is the parsed deck's name (Moxfield exports carry one). A plain-text
+paste has none (`ParseText` has nowhere to put one), so it is named for
+its commanders. Among the caller's decks called that, or that with a
+number after it ("Kenrith (2)"):
+
+- one with the **same list** is that deck: its row is updated in place
+  (same `decks.id`) and it keeps its name and its link;
+- else one with the **same link** is that deck, and takes the list the
+  link gives now;
+- else a new row is inserted, under the first of those names that is
+  free. If that is a numbered one, `library_note` tells the player what
+  the deck was saved as.
+
+Saving over a deck on purpose is `POST /me/decks`, where the button says
+"Replace" first, and `POST /me/decks/{id}/update`.
 
 A save (or setting the seat's `deck_id`) that fails for its own
 reasons (a transient store error) is logged and does **not** fail the
@@ -3274,7 +3308,7 @@ information included. The shape reflects that:
 |---|---|
 | Admin-only to mint | same admin gate as `POST /games` (`requireAdmin`). A player seated at the table cannot mint one, not even for their own seat, unless they are an allowlisted admin. |
 | Minted, never derived | 32 bytes from `crypto/rand`. Not a function of the game ID, seat index, player ID or invite token. |
-| Short TTL | 15 minutes (`lobby.ReclaimTTL`), reported in the response as `expires_at` + `ttl_seconds` so the host can see what they handed out. |
+| Short TTL | 15 minutes (`lobby.ReclaimTTL`), reported in the response as `expires_at` + `ttl_seconds` so the admin can see what they handed out. |
 | Single use | redemption consumes it under the lobby mutex; a second presentation is indistinguishable from a forgery. |
 | Returns a seat, never creates one | the seat must already exist in `GameMeta.Players` at mint time **and** again at redemption. `JoinWithIdentity` is not widened. |
 | Not stored, not logged | held in memory keyed by the SHA-256 of the token, never written to `GameMeta` or to disk, never logged. |
@@ -3695,7 +3729,11 @@ authenticated, you are just not a person.
   hour with only bots playing and nobody at the table). It is absent for
   an open table and for an admin's archive, and an unarchive clears it.
   It stays on the row after the closed table is unloaded. Tables ›
-  History shows it as the row's result ("Closed: no moves").
+  History shows it as the row's result ("Closed: no moves"). A finished
+  game keeps its own result there after an admin archives its table, with
+  Archived as a separate mark; "finished" is `state: "ended"` with a
+  `winner_seat` or an `outcome`, since an unloaded idle close also reads
+  `ended`.
 - No invite token appears anywhere in the response.
 
 ### Cubes: `GET`, `POST /me/cubes`; `GET`, `PUT`, `DELETE /me/cubes/{id}`
@@ -5219,11 +5257,14 @@ one **off** until the person turns it on:
 
 **Away** means no open game socket for your seat, or every one reports
 its tab hidden (the `visibility` frame, [protocol.md](protocol.md)). At
-most **one DM per player per table per 10 minutes**, across all three.
+most **one DM per player per table per 10 minutes**, across all three; a
+`turn` DM held back by that goes when the 10 minutes are up, if the table
+is still waiting on you and you are still away.
 Never to a bot, an agent seat, a guest or a spectator, and never about a
 practice table. The message is one line naming the table (and the turn,
 for `turn`) and a link to `/#/games/{id}`, which rejoins a signed-in
-player's seat the usual way (`POST /me/games/{id}/session`). The idle
+player's seat the usual way (`POST /me/games/{id}/session`), after signing
+in first if need be. The idle
 warning also skips a seat that is out of the game or played by a
 stand-in, names the closing time as a Discord timestamp (each reader
 sees their own time zone), is dropped if a move takes the warning back
@@ -5986,7 +6027,10 @@ once the doors open, Take your seat (`POST …/claim`, then the table). The
 host and the people on the list see the names; the host has Remove
 reservation and Cancel table. A signed-out visitor's Sign in comes back to
 the page. **Change table** (`PATCH`) edits the name, start and zone, players
-and length before the doors open, and sends only what changed.
+and length before the doors open, and sends only what changed. After a move,
+the people who reserved or were saved a seat before it see "Time changed. It
+was …" on the page, and a shorter form on the row on Tables, until the doors
+open (`moved_from` below).
 
 Scheduling, reserving and claiming need a signed-in person. No credential
 is **401**; a guest's seat or spectator session and the admin token are
@@ -6079,6 +6123,12 @@ Every route but `GET /scheduled` answers a plan:
 - `open_seats` and `waitlist` are for everyone. `list` and `game_id` are
   for the host and the people on the list (§11); `discord_id` on each row,
   `moves_left` and the removed rows are the host's only.
+- `moved_from` is the start before the plan's last move (#8877, migration
+  0050), on this answer and on `GET /scheduled`, only while the plan is
+  `scheduled` and only for a caller whose reservation, or whose saved seat,
+  is older than the move. The host, a stranger and someone who reserved since
+  never get it. Only a new `starts_at` is a move, and moving straight back to
+  the start before the last move clears it.
 - `source` on a row is `discord` when that person's latest action was
   Interested on the Discord event (slice 5); the page shows "Reserved in
   Discord". A member with no account has an empty `display_name`.
@@ -6494,7 +6544,7 @@ What a block keys on, and so what it holds against:
 | The removed seat was | Blocked by | A person gets back in by |
 |---|---|---|
 | signed in with Discord | their account and their Discord id | nothing short of a different Discord account; **or** signing out and joining as a guest under another name |
-| a guest | their name, folded (case, spacing, accents, leetspeak: `Bob`, `b0b` and `B O B` are one guest) | typing a different name |
+| a guest | their name, folded (case, spacing, accents, leetspeak: `Bob`, `b0b` and `B O B` are one guest; `Player 2` and `Player 6` are two, except to a block saved before #8920, which still matches the old, looser way) | typing a different name |
 
 A guest has no account, no stable id and no address the server keeps, so
 a name is all there is; the block is a speed bump for them, not a wall. A
@@ -6568,7 +6618,8 @@ same record in the same list, with the reported line reading `<name>
 **Response 201** `{"id": "<report id>"}`. The report keeps both seats'
 names and account ids, the table's name, the reason (at most 300
 characters), and up to 10 recent chat lines (everyone's, with the seat
-names they were written under, already masked). Nobody is notified, the
+names they were written under, already masked, and whether the reported
+player wrote each). Nobody is notified, the
 reported player is not told, and nothing happens to them automatically.
 
 **Rate limit:** per reporter (their account, or their seat for a guest),
@@ -6627,7 +6678,10 @@ this table." The session marker is a `table_blocks` row (kind
 `spectator`, migration 0017), so a restart does not bring it back. With
 `?block=true` the spectator's identities are blocked too, exactly as a
 seat's: account and Discord id for a signed-in spectator, the folded name
-for a guest who gave one. The answer is **200**
+for a guest who gave one. A block on an account, made here or with its
+seat, also ends every spectator session that account has at the table, in
+any browser; a block on a guest's name is checked only when someone joins
+or starts watching. The answer is **200**
 `{"blocked": bool, "spectators": [...]}`; `blocked` is **false** when a
 block was asked of a guest who gave no name, who has no identity a block
 can hold: they can come back with a new session while the spectator link
@@ -6750,10 +6804,16 @@ The reports, newest first, for the admin **Reports** tab (`#/admin/reports`).
     "reporter": { "player_id": "<uuid>", "user_id": "<uuid, signed-in only>", "name": "Alice" },
     "reported": { "player_id": "<uuid>", "name": "Bob" },
     "reason": "slurs in chat",
-    "excerpt": [{ "author": "Bob", "text": "you are ********", "at": "2026-10-13T11:51:00Z" }]
+    "excerpt": [{ "author": "Bob", "text": "you are ********", "at": "2026-10-13T11:51:00Z", "reported": true }]
   }]
 }
 ```
+
+`reported` on a chat line says whether the reported player or spectator
+wrote it, decided when the report is filed by seat or spectator session,
+never by name: two guests can share one. It is absent on every line of a
+report filed before the server kept it (#8862), and the tab then marks
+none.
 
 A report is removed **90 days** after it is filed (`lobby.ReportRetention`,
 swept every 6 hours and on every filing and read), or sooner, oldest
@@ -7388,13 +7448,16 @@ Each entry in a game's `players` (and the lobby's `GET /games`) may carry:
 
 Link Discord to a seat you already hold (S34 sub-PR 4, carried over
 from S12.5 [#59](https://github.com/krakenhavoc/cmd_and_ctrl/issues/59)).
-A navigation from the in-game menu: the server answers **302** to
+A navigation from the in-game menu, or, for a guest seat, from Tables or
+the site header's account menu (#8942): the server answers **302** to
 Discord's consent screen, always with `prompt=consent` (ADR 0110 §2
 item 4: it attaches an account to a seat, so the person sees which
 account it is), and the callback comes back to the same seat. Works
 in any game state. A guest who signs in mid-game becomes that seat's
 user, and a seat already linked to one Discord account can be moved
-to another.
+to another. The client does not offer it at a practice table (#8941):
+leaving that page ends the game and its session, so there is no seat
+to come back to.
 
 Needs a `player` session (401 without a session, 403 for any other
 role). Optional `?game=<uuid>`: when present it must be the session's

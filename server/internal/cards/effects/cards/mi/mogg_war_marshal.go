@@ -22,7 +22,9 @@ func init() {
 		Purpose:      game.Purpose{Tokens: 1, CreatureTokens: 1},
 		Triggered: []game.TriggeredAbility{
 			effects.Echo("Mogg War Marshal", "{1}{R}"),
-			effects.WhenThisEntersOrDies("Mogg War Marshal — create a 1/1 red Goblin", effects.Do(effects.CreateToken{Template: effects.RedGoblinToken(), N: 1})),
+			// #8834: what the death leaves.
+			effects.TriggerWithPurpose(effects.WhenThisEntersOrDies("Mogg War Marshal — create a 1/1 red Goblin", effects.Do(effects.CreateToken{Template: effects.RedGoblinToken(), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1}),
 		},
 	})
 }

@@ -256,7 +256,7 @@
     outline-offset: 2px;
   }
   .help {
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-size: 11.5px;
     line-height: 1.45;
     margin: 8px 0;

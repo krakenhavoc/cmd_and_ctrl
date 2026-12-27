@@ -43,7 +43,7 @@ func soulTitheUpkeep(g *game.Game, item *game.StackItem) error {
 		return nil
 	}
 	ctx := effects.NewContext(g, item)
-	host := effects.AttachedHostFor(g, item.SourceCardID)
+	host := effects.LastAttachedHost(g, item)
 	if host == nil || !effects.OnBattlefield(g, host.InstanceID) {
 		return nil
 	}

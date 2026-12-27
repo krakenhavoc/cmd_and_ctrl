@@ -29,9 +29,8 @@ func SncCreatureAttacksDuringItsControllersNextCombat(ctx *Context, creature uui
 		return nil
 	}
 	var d game.Duration
-	active := g.Seats[g.Turn.ActiveSeat]
 	switch phase := game.PhaseOf(g.Turn.Step); {
-	case active != nil && c.Controller == active.ID && (phase == game.PhaseBeginning || phase == game.PhasePrecombatMain):
+	case IsYourTurn(g, c.Controller) && (phase == game.PhaseBeginning || phase == game.PhasePrecombatMain):
 		d = DurationUntilEndOfTurn(ctx)
 	default:
 		var ok bool

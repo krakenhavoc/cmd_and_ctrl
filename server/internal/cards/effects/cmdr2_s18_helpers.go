@@ -107,11 +107,12 @@ func cmdr2S18BelloAppliesTo(target *game.Card, g *game.Game, source *game.Card) 
 // cmdr2S18BelloStatics are Bello's layered effects: the 4/4 Elemental
 // creature type (layer 4) and base power and toughness (layer 7b), the
 // indestructible and haste keywords (layer 6), and the granted combat
-// damage draw (layer 6, a keyed grant).
+// damage draw (layer 6, a keyed grant). They are one printed effect, so the
+// later rows carry on if Bello loses his abilities (CR 613.6, his ruling).
 func Cmdr2S18BelloStatics(grantKey string) []game.StaticAbility {
 	return []game.StaticAbility{
 		{
-			Label:     "Bello — each such artifact and enchantment is a creature in addition to its other types",
+			Label:     "During your turn, each non-Equipment artifact and non-Aura enchantment you control with mana value 4 or greater is a 4/4 Elemental creature in addition to its other types and has indestructible, haste, and \"Whenever this creature deals combat damage to a player, draw a card.\"",
 			Layer:     game.Layer4Type,
 			AppliesTo: cmdr2S18BelloAppliesTo,
 			// #7833: "During your turn".
@@ -126,20 +127,22 @@ func Cmdr2S18BelloStatics(grantKey string) []game.StaticAbility {
 			},
 		},
 		{
-			Label:     "Bello — each such permanent has indestructible and haste",
-			Layer:     game.Layer6Ability,
-			AppliesTo: cmdr2S18BelloAppliesTo,
+			Label:                 "Bello — each such permanent has indestructible and haste",
+			Layer:                 game.Layer6Ability,
+			AppliesTo:             cmdr2S18BelloAppliesTo,
+			ContinuesAfterRemoval: true,
 			Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
 				c.Abilities = game.AppendKeywordAbility(c.Abilities, "indestructible")
 				c.Abilities = game.AppendKeywordAbility(c.Abilities, "haste")
 			},
 		},
-		GrantAbilities(cmdr2S18BelloAppliesTo, grantKey),
+		ContinuesFromEarlierLayer(GrantAbilities(cmdr2S18BelloAppliesTo, grantKey)),
 		{
-			Label:     "Bello — each such permanent is 4/4",
-			Layer:     game.Layer7PT,
-			SubLayer:  game.SubLayer7B_Set,
-			AppliesTo: cmdr2S18BelloAppliesTo,
+			Label:                 "Bello — each such permanent is 4/4",
+			Layer:                 game.Layer7PT,
+			SubLayer:              game.SubLayer7B_Set,
+			AppliesTo:             cmdr2S18BelloAppliesTo,
+			ContinuesAfterRemoval: true,
 			Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
 				c.Power = 4
 				c.Toughness = 4

@@ -26,7 +26,8 @@ const (
 	// BlockDiscord: subject is a Discord snowflake. Holds against that
 	// Discord account whether or not it has a users row yet.
 	BlockDiscord BlockKind = "discord"
-	// BlockName: subject is moderation.Key of a guest's name. Holds
+	// BlockName: subject is "2:" and moderation.Key of a guest's name, or
+	// moderation.OldKey alone in a row from before #8920. Holds
 	// against a guest (no account) who types the same name again, in any
 	// case, spacing or leetspeak. It does NOT hold against a different
 	// name; a guest has nothing else the server can recognise.
@@ -56,6 +57,9 @@ type ReportLine struct {
 	Author string `json:"author"`
 	Text   string `json:"text"`
 	At     string `json:"at"`
+	// Reported says whether the reported party wrote the line. Nil on a
+	// report filed before #8862, which never recorded it.
+	Reported *bool `json:"reported,omitempty"`
 }
 
 // ReportRecord is one player_reports row.

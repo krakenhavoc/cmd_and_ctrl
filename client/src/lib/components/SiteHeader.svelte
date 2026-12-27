@@ -37,9 +37,11 @@
   import {
     discordAuthEnabled,
     discordLoginHref,
+    fetchSeatTable,
     logout as apiLogout,
     logoutEverywhere as apiLogoutEverywhere,
   } from "../api";
+  import { guestLinkHref, guestSeatGame, signOutLosesSeat, type GuestTable } from "../guestSeat";
   import { openSettings } from "../settings";
   import Icon from "./Icon.svelte";
   import AdminChip from "./AdminChip.svelte";
@@ -50,6 +52,7 @@
   import { currentBugDraft } from "../bugReportDraft.svelte";
   import { bugReportConfig } from "../bugReportConfig";
   import DeleteAccountDialog from "./DeleteAccountDialog.svelte";
+  import GuestSignOutDialog from "./GuestSignOutDialog.svelte";
   import PlayedWithDrawer from "./PlayedWithDrawer.svelte";
   import { friendsPoll, startFriendsPoll } from "../friendsPoll";
   import { pendingCount } from "../friends";
@@ -98,15 +101,33 @@
   const invite = $derived($community.invite_url);
 
   // Whether this server has Discord sign-in. Probed once, for a session
-  // that could use "Sign in with a different Discord account", and for a
-  // signed-out visitor, whose Sign in starts Discord sign-in directly
+  // that could use "Sign in with a different Discord account" or Link
+  // Discord (a guest seat), and for a signed-out visitor, whose Sign in starts Discord sign-in directly
   // (the hero's OAuth start) and otherwise goes to the front page.
   let discordEnabled = $state(false);
   onMount(() => {
-    if (isSignedIn && !hasLinkedUser) return;
+    if (isSignedIn && !hasLinkedUser && guestGame === null) return;
     void discordAuthEnabled().then((on) => {
       discordEnabled = on;
     });
+  });
+
+  // A guest seat (#8942): its account menu offers Link Discord where the
+  // server would take it, and Sign out asks first when it would lose the
+  // seat. Both need the table, read once per page and again each time the
+  // menu opens, since a table can close meanwhile.
+  const guestGame = $derived(guestSeatGame($session));
+  let guestTable = $state<GuestTable>(undefined);
+  let guestSignOutOpen = $state(false);
+  const linkHref = $derived(guestLinkHref($session, discordEnabled, guestTable));
+  async function readGuestTable(id: string): Promise<void> {
+    const table = await fetchSeatTable(id);
+    // A failed read keeps what was known.
+    if (id === guestGame && table !== undefined) guestTable = table;
+  }
+  $effect(() => {
+    guestTable = undefined;
+    if (guestGame !== null) void readGuestTable(guestGame);
   });
 
   // Report a bug on every page outside the table (#3492), for someone
@@ -175,6 +196,7 @@
     menuOpen = false;
     accountOpen = !accountOpen;
     if (!accountOpen) return;
+    if (guestGame !== null) void readGuestTable(guestGame);
     await tick();
     accountEl?.querySelector<HTMLElement>(".acct-menu .acct-item")?.focus();
   }
@@ -272,8 +294,19 @@
     deleteOpen = true;
   }
 
+  function askSignOut(): void {
+    if (!signOutLosesSeat($session, guestTable)) {
+      void signOut();
+      return;
+    }
+    closeAccount();
+    accountEl?.querySelector<HTMLButtonElement>(".acct-btn")?.focus();
+    guestSignOutOpen = true;
+  }
+
   async function signOut(): Promise<void> {
     closeAccount();
+    guestSignOutOpen = false;
     await apiLogout();
     navigate("#/login");
   }
@@ -472,6 +505,12 @@
               <button type="button" class="acct-item" onclick={settings}>
                 <Icon name="gear" size={14} /> Settings
               </button>
+              {#if linkHref}
+                <a class="acct-item" href={linkHref}>
+                  <Icon name="discord" size={14} />
+                  {L.linkDiscord}
+                </a>
+              {/if}
               {#if discordEnabled && hasLinkedUser}
                 <!-- ADR 0110 §2 item 3: a repeat sign-in skips Discord's
                    screen and uses whichever account the browser is
@@ -482,7 +521,7 @@
                 </a>
               {/if}
               <div class="acct-sep" aria-hidden="true"></div>
-              <button type="button" class="acct-item" onclick={signOut}>Sign out</button>
+              <button type="button" class="acct-item" onclick={askSignOut}>Sign out</button>
               {#if canSignOutEverywhere($session)}
                 <button
                   type="button"
@@ -530,6 +569,14 @@
 
 {#if playedOpen && canSeePlayedWith}
   <PlayedWithDrawer onclose={closePlayedWith} />
+{/if}
+
+{#if guestSignOutOpen}
+  <GuestSignOutDialog
+    {linkHref}
+    onsignout={() => void signOut()}
+    onclose={() => (guestSignOutOpen = false)}
+  />
 {/if}
 
 {#if deleteOpen}
@@ -815,7 +862,7 @@
     font-family: var(--font-mono);
     font-size: 10.5px;
     letter-spacing: 0.06em;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .acct-item {
     display: flex;

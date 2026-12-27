@@ -1,1 +1,1 @@
-judged (block): Unblocked, Shredder halves your life after damage. Squire's 6 power kills the 6/4 Shredder; a Lonis chump only delays it. [#7725]
+judged (block): Unblocked, Shredder halves your life after damage. Squire's 6 power kills the 6/4 Shredder; a Lonis chump only delays it. [#7725] Label in question (#7725): Skullclamp is on Shredder, so the kill draws its controller two cards, which outweighs the halvings the kill stops less the card traded at 30; chose "No blocks"

@@ -337,18 +337,63 @@ func TestTenMinuteWindowAcrossKinds(t *testing.T) {
 	if len(w.sender.sent) != 1 {
 		t.Fatalf("a turn DM inside the window: %v", w.sender.sent)
 	}
-	// The stretch the window swallowed is not sent late, even once the
-	// window is up.
+	// Still her turn and still away when the window is up: it goes then,
+	// once (#8932).
 	w.tickFor(6 * time.Minute)
-	if len(w.sender.sent) != 1 {
-		t.Fatalf("a held-back turn DM went out late: %v", w.sender.sent)
-	}
-	// Acting starts a new stretch, which may send now the window is up.
-	w.tables.acted[w.key(w.alice)] = w.clock.now
-	w.tickFor(TurnWait)
 	if len(w.sender.sent) != 2 || !strings.Contains(w.sender.sent[1].content, "your turn") {
-		t.Errorf("after the window, sent %v, want the turn DM second", w.sender.sent)
+		t.Fatalf("after the window, sent %v, want the turn DM second", w.sender.sent)
 	}
+	w.tickFor(3 * Window)
+	if len(w.sender.sent) != 2 {
+		t.Errorf("the same wait was told %d times: %v", len(w.sender.sent)-1, w.sender.sent)
+	}
+}
+
+// A turn DM the window held back goes only while it is true: not to
+// someone who came back, and not once the turn has moved on. However many
+// turns were missed, one message goes (#8932).
+func TestAHeldBackTurnDMGoesOnlyIfItIsStillTrue(t *testing.T) {
+	held := func(t *testing.T) *world {
+		w := newWorld(t)
+		w.store.prefs[w.alice.UserID] = Prefs{Turn: true, TableReady: true}
+		w.n.TableStarted(w.game)
+		w.tickFor(EventGrace)
+		w.tables.waiting[w.key(w.alice)] = true
+		w.tickFor(5 * time.Minute)
+		if len(w.sender.sent) != 1 {
+			t.Fatalf("inside the window, sent %v, want the start alone", w.sender.sent)
+		}
+		return w
+	}
+	t.Run("came back", func(t *testing.T) {
+		w := held(t)
+		w.hub.seats[w.key(w.alice)] = presence{away: false}
+		w.tickFor(2 * Window)
+		if len(w.sender.sent) != 1 {
+			t.Errorf("sent %v to someone at the table", w.sender.sent)
+		}
+	})
+	t.Run("the turn moved on", func(t *testing.T) {
+		w := held(t)
+		w.tables.waiting[w.key(w.alice)] = false
+		w.tickFor(2 * Window)
+		if len(w.sender.sent) != 1 {
+			t.Errorf("sent %v about a turn that is over", w.sender.sent)
+		}
+	})
+	t.Run("several turns missed", func(t *testing.T) {
+		w := held(t)
+		for range 3 {
+			w.tables.waiting[w.key(w.alice)] = false
+			w.tickFor(TickEvery)
+			w.tables.waiting[w.key(w.alice)] = true
+			w.tickFor(time.Minute)
+		}
+		w.tickFor(TurnWait + Window/2)
+		if len(w.sender.sent) != 2 {
+			t.Errorf("sent %v, want the start and one turn DM", w.sender.sent)
+		}
+	})
 }
 
 func TestTheWindowIsPerTable(t *testing.T) {

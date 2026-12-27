@@ -2,6 +2,7 @@ package effects
 
 import (
 	"fmt"
+	"slices"
 
 	"github.com/google/uuid"
 
@@ -195,13 +196,26 @@ func FootprintOfRow(t game.TriggeredAbility) []game.FootprintStep {
 		for _, step := range more {
 			// A step that acts on the chosen target needs a declared
 			// target clause to choose it from.
-			if (step.Kind == game.FootprintExileTargets || step.Kind == game.FootprintDestroyTargets || step.Kind == game.FootprintTargetPlayerLosesLife || step.Kind == game.FootprintDamageTargetPlayer || step.Kind == game.FootprintSubjectDamagesTarget || step.Kind == game.FootprintSwitchTargetsPT || step.Kind == game.FootprintBasePTTargets || step.Kind == game.FootprintReturnToHandTargets || step.Kind == game.FootprintReturnFromGraveyard || game.FootprintTargetsAGraveyardCard(step.Kind)) && t.Targets == nil && t.TargetsFrom == nil {
+			if stepActsOnTarget(step) && t.Targets == nil && t.TargetsFrom == nil {
 				return nil
 			}
 		}
 		out = append(out, more...)
 	}
 	return out
+}
+
+// stepActsOnTarget reports a step that acts on the item's chosen target,
+// an energy payment's "if you do" included (#8489).
+func stepActsOnTarget(step game.FootprintStep) bool {
+	switch step.Kind {
+	case game.FootprintExileTargets, game.FootprintDestroyTargets, game.FootprintTargetPlayerLosesLife,
+		game.FootprintDamageTargetPlayer, game.FootprintTapTargets, game.FootprintCreateTokenCopyOfTarget,
+		game.FootprintSubjectDamagesTarget, game.FootprintSwitchTargetsPT, game.FootprintBasePTTargets,
+		game.FootprintReturnToHandTargets, game.FootprintReturnFromGraveyard:
+		return true
+	}
+	return game.FootprintTargetsAGraveyardCard(step.Kind) || slices.ContainsFunc(step.Paid, stepActsOnTarget)
 }
 
 // multiFootprinter is a primitive whose footprint is several steps: an
@@ -284,7 +298,7 @@ func bulletFootprint(steps []Applier) []game.FootprintStep {
 			return nil
 		}
 		for _, step := range more {
-			if step.Kind == game.FootprintExileTargets || step.Kind == game.FootprintDestroyTargets || step.Kind == game.FootprintTargetPlayerLosesLife || step.Kind == game.FootprintSubjectDamagesTarget || step.Kind == game.FootprintSwitchTargetsPT || step.Kind == game.FootprintBasePTTargets || step.Kind == game.FootprintReturnToHandTargets || step.Kind == game.FootprintReturnFromGraveyard || game.FootprintTargetsAGraveyardCard(step.Kind) {
+			if stepActsOnTarget(step) {
 				return nil
 			}
 		}

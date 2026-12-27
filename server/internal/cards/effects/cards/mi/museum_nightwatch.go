@@ -28,8 +28,10 @@ func init() {
 		Completeness:     effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{effects.Disguise("{1}{W}")},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Museum Nightwatch — create a 2/2 white and blue Detective creature token",
+			// #8834: the Detective it leaves, declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Museum Nightwatch — create a 2/2 white and blue Detective creature token",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 white and blue Detective"), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 2, CreatureTokenToughness: 2}),
 		},
 	})
 }

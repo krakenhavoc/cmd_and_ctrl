@@ -31,7 +31,7 @@ func init() {
 		Purpose:      game.Purpose{Answers: game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		CastCondition: func(g *game.Game, controller uuid.UUID, _ game.Card) bool {
-			return game.PhaseOf(g.Turn.Step) == game.PhaseCombat && effects.ActivePlayerIDOf(g) == controller
+			return game.PhaseOf(g.Turn.Step) == game.PhaseCombat && effects.IsYourTurn(g, controller)
 		},
 		CastConditionLabel: "Cast this spell only during combat on your turn.",
 		OptionalCosts:      []game.AdditionalCost{effects.Entwine("{1}{R}")},

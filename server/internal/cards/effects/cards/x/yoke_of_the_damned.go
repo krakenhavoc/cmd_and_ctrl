@@ -13,7 +13,7 @@ import (
 //
 // Black Market's "a creature dies" condition (any creature, anyone's)
 // on an Aura. The enchanted creature is the one the Aura is attached to
-// as the trigger resolves: if the Aura has fallen off by then, or the
+// as the trigger resolves, or was attached to as it left (CR 608.2h). If the
 // enchanted creature was the one that died, nothing is destroyed.
 //
 // No simplification.

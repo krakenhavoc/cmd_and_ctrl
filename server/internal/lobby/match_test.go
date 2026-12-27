@@ -335,6 +335,21 @@ func TestTheTimerBeginsTheNextGame(t *testing.T) {
 	}
 }
 
+// stopWatching drops a table from l and waits for its watcher to end, so
+// nothing in l acts on the table any more. The room still commits.
+func stopWatching(t *testing.T, l *Lobby, id uuid.UUID) {
+	t.Helper()
+	l.mu.Lock()
+	entry := l.games[id]
+	l.dropEntryLocked(id)
+	l.mu.Unlock()
+	select {
+	case <-entry.watchDone:
+	case <-time.After(10 * time.Second):
+		t.Fatal("the table's watcher did not stop")
+	}
+}
+
 // A restart in the middle of sideboarding: the table comes back between
 // games with its score, gives its players time to return, and plays on.
 func TestAMatchSurvivesARestartDuringSideboarding(t *testing.T) {
@@ -343,6 +358,10 @@ func TestAMatchSurvivesARestartDuringSideboarding(t *testing.T) {
 	meta, alice, bob := startMatch(t, l, "Restart")
 	room := l.RoomOf(meta.ID)
 	concedeGame(t, room, bob)
+	// The first server goes down before the deadline passes: its watcher
+	// would begin game 2 at a deadline in the past, and write that to the
+	// folder the second server restores from (#9002).
+	stopWatching(t, l, meta.ID)
 	// The deadline passes while the server is down.
 	if _, _, err := room.ApplyExternal(func() error {
 		if err := room.Game.SetSideboardReady(alice, true); err != nil {

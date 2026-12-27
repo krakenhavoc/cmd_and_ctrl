@@ -27,11 +27,13 @@ func init() {
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.DiscardOne(g, item, item.Trigger.Event.Target)
 				}),
-			effects.WhenThisDies("Orzhov Racketeers — afterlife 2: create two 1/1 white and black Spirit creature tokens with flying",
+			// #8834: the two Spirits afterlife leaves, declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Orzhov Racketeers — afterlife 2: create two 1/1 white and black Spirit creature tokens with flying",
 				func(g *game.Game, item *game.StackItem) error {
 					// Looked up as it resolves: the Spirit row is added by a later file's init.
 					return effects.CreateToken{Template: effects.TokenCard("1/1 white and black Spirit with flying"), N: 2}.Apply(effects.NewContext(g, item))
 				}),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 2, CreatureTokens: 2, CreatureTokenPower: 1, CreatureTokenToughness: 1, CreatureTokenKeywords: "flying"}),
 		},
 	})
 }

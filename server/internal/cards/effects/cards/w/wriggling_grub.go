@@ -23,8 +23,10 @@ func init() {
 		Name:         "Wriggling Grub",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Wriggling Grub — create two 1/1 black and green Worms",
+			// #8834: the two 1/1s it leaves are declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Wriggling Grub — create two 1/1 black and green Worms",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 black and green Worm"), N: 2})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 2, CreatureTokens: 2, CreatureTokenPower: 1, CreatureTokenToughness: 1}),
 		},
 	})
 }

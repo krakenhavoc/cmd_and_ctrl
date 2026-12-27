@@ -74,20 +74,7 @@ func S82OldB769ReturnTopCreatureHasteExile(name string) func(item *game.StackIte
 		if id == uuid.Nil {
 			return nil
 		}
-		if err := (ReturnFromGraveyard{Target: id, Dest: game.ZoneBattlefield}).Apply(ctx); err != nil {
-			return err
-		}
-		if z := ctx.Game.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneBattlefield {
-			return nil
-		}
-		if err := (GrantKeywordUntilEOT{Target: id, Keywords: []string{"haste"}, Label: name + " — the returned creature has haste"}).Apply(ctx); err != nil {
-			return err
-		}
-		return ScheduleDelayedTrigger{
-			Label: name + " — exile the returned creature",
-			Cards: []uuid.UUID{id},
-			Body:  ExileListedCardsBody,
-		}.Apply(ctx)
+		return ReturnForTheTurn{Target: id, Name: name}.Apply(ctx)
 	}
 }
 

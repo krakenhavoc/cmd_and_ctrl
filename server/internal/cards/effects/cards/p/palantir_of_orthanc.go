@@ -91,17 +91,11 @@ func palantirAskOpponent(g *game.Game, item *game.StackItem) error {
 }
 
 // palantirMillAndBurn is the "if that player doesn't" branch: mill X
-// cards, where X is the LIVE influence-counter count, then that
+// cards, where X is the influence-counter count, read now or, if the
+// Palantír has gone, as it last had them (CR 608.2h), then that
 // opponent loses life equal to their total mana value.
 func palantirMillAndBurn(ctx *effects.Context, item *game.StackItem, opponent uuid.UUID) error {
-	c, ok := ctx.Game.LookupCardForEffect(item.SourceCardID)
-	if !ok {
-		// Palantír left the battlefield between the trigger firing and
-		// the opponent's answer — nothing to mill by, so the ability
-		// does as much as it can (CR 608.2c), which is nothing.
-		return nil
-	}
-	x := c.Counters["influence"]
+	x := effects.SourceCounters(ctx, "influence")
 	if x <= 0 {
 		return nil
 	}

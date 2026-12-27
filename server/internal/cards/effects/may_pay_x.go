@@ -174,6 +174,20 @@ func (c CreateTokensAttackingYourChoice) Apply(ctx *Context) error {
 	})
 }
 
+// TappedAttackingTokensOfYourChoice is an attack trigger's "create n
+// <tmpl> tokens that are tapped and attacking": the controller chooses
+// what each attacks (CR 508.4), what the triggering creature attacked
+// asked about first. `name` is the card's, for the questions.
+func TappedAttackingTokensOfYourChoice(ctx *Context, name string, tmpl game.Card, n int) error {
+	return CreateTokensAttackingYourChoice{
+		Template: tmpl,
+		N:        n,
+		Tapped:   true,
+		Prefer:   TriggerAttackTarget(ctx.Item),
+		Label:    name,
+	}.Apply(ctx)
+}
+
 // template is the token as it is made: read through the effect's text
 // (Context.TextToken, #4005), unless Copy (copiable values, CR 707.2:
 // Sandstorm Crasher, Calamity) or RuleDefined (a keyword's token:

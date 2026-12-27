@@ -71,6 +71,5 @@ var galleryOfLegendsNamed = effects.CardTail("card-name/gallery-of-legends-copy"
 	if !ok {
 		return nil
 	}
-	return effects.CreateTokenCopyOfTemplateExiledAtNextEndStep(ctx, ctx.Controller(), t, effects.TokenCopyGainsHaste,
-		"Gallery of Legends — exile the token")
+	return effects.CreateHastyTokenExiledAtNextEndStep(ctx, ctx.Controller(), effects.TokenCopyTemplateFromCard(t), "Gallery of Legends")
 })

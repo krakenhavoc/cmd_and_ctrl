@@ -104,8 +104,9 @@ func (g *Game) tapTollsLocked(tapper uuid.UUID) []boundTapToll {
 
 // tapTollOf is what tapping `c` for mana costs `tapper` under `tolls`: the
 // damage it takes, whether the permanent is lost or kept tapped, and
-// whether each opponent is given something. `active` is the active player.
-func tapTollOf(tolls []boundTapToll, c *Card, tapper, active uuid.UUID) (damage int, loss, gift bool) {
+// whether each opponent is given something. `ownTurn` is whether it is
+// `tapper`'s turn (CR 805.4a: a teammate's too under shared team turns).
+func tapTollOf(tolls []boundTapToll, c *Card, tapper uuid.UUID, ownTurn bool) (damage int, loss, gift bool) {
 	for _, b := range tolls {
 		t := b.toll
 		switch t.Of {
@@ -130,7 +131,7 @@ func tapTollOf(tolls []boundTapToll, c *Card, tapper, active uuid.UUID) (damage 
 		if t.ControllerOnly && b.controller != tapper {
 			continue
 		}
-		if t.OffTurnOnly && active == tapper {
+		if t.OffTurnOnly && ownTurn {
 			continue
 		}
 		damage += t.Damage
@@ -145,31 +146,31 @@ func tapTollOf(tolls []boundTapToll, c *Card, tapper, active uuid.UUID) (damage 
 // ability with {T} in its cost taps a permanent for mana). `c` by value,
 // as sourceFrozenLocked takes it, so the gather's loop copy stays off the
 // heap.
-func tapTollDamage(tolls []boundTapToll, c Card, picked *ManaAbilityShape, controller, active uuid.UUID) int {
+func tapTollDamage(tolls []boundTapToll, c Card, picked *ManaAbilityShape, controller uuid.UUID, ownTurn bool) int {
 	if len(tolls) == 0 || picked == nil || !picked.TapCost {
 		return 0
 	}
-	d, _, _ := tapTollOf(tolls, &c, controller, active)
+	d, _, _ := tapTollOf(tolls, &c, controller, ownTurn)
 	return d
 }
 
 // tapTollLoss reports whether a toll takes `c` or keeps it tapped when
 // `controller` taps it for mana. The caller asks only of a tap.
-func tapTollLoss(tolls []boundTapToll, c Card, controller, active uuid.UUID) bool {
+func tapTollLoss(tolls []boundTapToll, c Card, controller uuid.UUID, ownTurn bool) bool {
 	if len(tolls) == 0 {
 		return false
 	}
-	_, loss, _ := tapTollOf(tolls, &c, controller, active)
+	_, loss, _ := tapTollOf(tolls, &c, controller, ownTurn)
 	return loss
 }
 
 // tapTollGift reports whether a toll gives each opponent something when
 // `controller` taps `c` with `picked` (tap70 #8651): zero unless the
 // ability taps it, as tapTollDamage.
-func tapTollGift(tolls []boundTapToll, c Card, picked *ManaAbilityShape, controller, active uuid.UUID) bool {
+func tapTollGift(tolls []boundTapToll, c Card, picked *ManaAbilityShape, controller uuid.UUID, ownTurn bool) bool {
 	if len(tolls) == 0 || picked == nil || !picked.TapCost {
 		return false
 	}
-	_, _, gift := tapTollOf(tolls, &c, controller, active)
+	_, _, gift := tapTollOf(tolls, &c, controller, ownTurn)
 	return gift
 }

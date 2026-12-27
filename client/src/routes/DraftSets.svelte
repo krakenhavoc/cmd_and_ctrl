@@ -97,7 +97,7 @@
               <li class="set">
                 {@render setHead(s)}
                 <a class="link-arrow go" href={draftNewHash(s.code)}
-                  >{L.draftThisSet}<span class="sr-only">: {s.name}</span> →</a
+                  >{L.draftThisSet}<span class="sr-only">: {s.name}</span></a
                 >
                 <details
                   class="pairs"

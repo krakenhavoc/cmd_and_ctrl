@@ -141,6 +141,10 @@ func ozolithMoveCounters(g *game.Game, item *game.StackItem) error {
 	if _, ok := g.LookupCardForEffect(target); !ok || SourceIsNewObject(g, item) { // #1432
 		return nil
 	}
+	// CR 122.5: a counter that can't be put on isn't taken off either.
+	if g.CantHaveCountersForEffect(target) {
+		return nil
+	}
 	source, ok := g.LookupCardForEffect(item.SourceCardID)
 	if !ok {
 		return nil

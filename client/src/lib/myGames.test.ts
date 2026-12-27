@@ -90,18 +90,27 @@ describe("canJoinByCode", () => {
 });
 
 describe("canLinkDiscord", () => {
+  const seated = {
+    role: "player",
+    discordEnabled: true,
+    isBotSeat: false,
+    practice: false,
+  } as const;
+
   it("is offered to a seated human player when Discord is configured", () => {
-    expect(canLinkDiscord({ role: "player", discordEnabled: true, isBotSeat: false })).toBe(true);
+    expect(canLinkDiscord(seated)).toBe(true);
   });
 
   it("is withheld without Discord, from bot seats, admins and spectators", () => {
-    expect(canLinkDiscord({ role: "player", discordEnabled: false, isBotSeat: false })).toBe(false);
-    expect(canLinkDiscord({ role: "player", discordEnabled: true, isBotSeat: true })).toBe(false);
-    expect(canLinkDiscord({ role: "admin", discordEnabled: true, isBotSeat: false })).toBe(false);
-    expect(canLinkDiscord({ role: "spectator", discordEnabled: true, isBotSeat: false })).toBe(
-      false,
-    );
-    expect(canLinkDiscord({ role: undefined, discordEnabled: true, isBotSeat: false })).toBe(false);
+    expect(canLinkDiscord({ ...seated, discordEnabled: false })).toBe(false);
+    expect(canLinkDiscord({ ...seated, isBotSeat: true })).toBe(false);
+    expect(canLinkDiscord({ ...seated, role: "admin" })).toBe(false);
+    expect(canLinkDiscord({ ...seated, role: "spectator" })).toBe(false);
+    expect(canLinkDiscord({ ...seated, role: undefined })).toBe(false);
+  });
+
+  it("is withheld at a practice table, which ends when its page is left (#8941)", () => {
+    expect(canLinkDiscord({ ...seated, practice: true })).toBe(false);
   });
 
   it("names a relink for a seat that already has an account", () => {
@@ -127,8 +136,20 @@ describe("myGameStatus", () => {
     );
   });
 
-  it("puts archived ahead of the state", () => {
+  it("puts archived ahead of the state of an unfinished game", () => {
     expect(myGameStatus(game({ state: "active", archived_at: 1 })).tone).toBe("archived");
+  });
+
+  // #8875: archiving the table does not take the result away.
+  it("keeps a finished game's result after its table is archived", () => {
+    const others = [{ seat: 1, name: "Bob" }];
+    const put = (over: Partial<MyGame>) =>
+      myGameStatus(game({ state: "ended", archived_at: 1, seat: 0, others, ...over }));
+    expect(put({ winner_seat: 0, outcome: "win" })).toEqual({ label: "you won", tone: "won" });
+    expect(put({ winner_seat: 1, outcome: "win" })).toEqual({ label: "Bob won", tone: "ended" });
+    expect(put({ outcome: "draw" })).toEqual({ label: "ended", tone: "ended" });
+    // Ended with nothing recorded: the server let an unfinished table go.
+    expect(put({})).toEqual({ label: "archived", tone: "archived" });
   });
 
   // ADR 0211 owner decision 4: a table the server closed says why.

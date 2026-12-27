@@ -13,7 +13,8 @@ import (
 //
 // The trigger belongs to the Aura and fires in every player's upkeep. The
 // creature is found through the attachment as the ability resolves (Freed from
-// the Real's tapAttachedHost), so an Aura that has fallen off taps nothing.
+// the Real's tapAttachedHost), so an Aura that has left taps the
+// creature it last enchanted (CR 608.2h).
 //
 // No simplification.
 func init() {

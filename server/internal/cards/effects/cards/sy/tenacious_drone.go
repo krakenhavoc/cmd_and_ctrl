@@ -24,8 +24,10 @@ func init() {
 		Name:         "Tenacious Drone",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Tenacious Drone — create a 1/1 colorless Borg artifact creature token",
+			// #8834: the 1/1 it leaves is declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Tenacious Drone — create a 1/1 colorless Borg artifact creature token",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 colorless Borg artifact"), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1}),
 		},
 	})
 }

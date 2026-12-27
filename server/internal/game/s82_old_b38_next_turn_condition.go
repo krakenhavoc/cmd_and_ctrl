@@ -20,11 +20,7 @@ const CondDuringYourNextTurn PermissionConditionKey = "during_your_next_turn"
 func init() {
 	RegisterPermissionCondition(CondDuringYourNextTurn, PermissionConditionSpec{
 		Holds: func(g *Game, holder uuid.UUID, c *PermissionCondition) bool {
-			if c.N <= 0 || g.Turn.ActiveSeat < 0 || g.Turn.ActiveSeat >= len(g.Seats) {
-				return false
-			}
-			active := g.Seats[g.Turn.ActiveSeat]
-			return active != nil && active.ID == holder && g.turnsBegunForLocked(holder) >= c.N
+			return c.N > 0 && g.IsActiveTeamPlayerLocked(holder) && g.turnsBegunForLocked(holder) >= c.N
 		},
 		Label: func(*PermissionCondition) string { return "during your next turn" },
 	})

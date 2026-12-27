@@ -143,9 +143,9 @@ export interface DockRequest {
   // opens and focus is on the body, the dock moves focus to its
   // primary ("primary", the default) — or, for a question whose
   // primary must not be one stray Enter away (a yes/no, PR 5: "a stray
-  // Enter must not accept an optional effect or pay a cost"), to the
-  // request's dialog itself ("dialog"), so a screen reader still lands
-  // on the question and the keys it names (Y / N) answer it.
+  // Enter must not accept an optional effect or pay a cost"; No blocks,
+  // #8912), to the request's dialog itself ("dialog"), so a screen reader
+  // still lands on the question and the keys it names (Y / N) answer it.
   focus?: "primary" | "dialog";
   // ADR 0111 §3 (Delivery PR 6, owner decision 2): the request is a
   // SHEET. Its `body` needs room (a scry, a card grid, a cost picker,
@@ -395,6 +395,18 @@ export function dockKeyAction(
       ? [request.primary, ...(request.secondary ?? [])]
       : [...(request.secondary ?? []), request.primary];
   return ordered.find((a) => advertises(a, key)) ?? null;
+}
+
+// undoBacksOut is what Undo presses instead of taking back a move while
+// the player is part-way through one of their own (#8909): the open
+// request's Cancel or Back. Nothing has been sent yet, so there is nothing
+// of it to undo, and the server's undo would reach behind it, to the land
+// they played before. Only a `flow` (targets, X, modes, a cost): a prompt
+// the game asked is not theirs to back out of.
+export function undoBacksOut(request: DockRequest | null | undefined): DockAction | null {
+  if (request?.rank !== "flow") return null;
+  const a = dockKeyAction(request, "Escape");
+  return a && !a.disabled ? a : null;
 }
 
 export interface DockKeyContext {

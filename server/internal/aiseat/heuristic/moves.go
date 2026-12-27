@@ -2039,6 +2039,13 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		// #6655: an enters trigger with nothing in the graveyard to
 		// return (idle_return.go).
 		v -= p.idleReturnCost(st, card)
+		// #8549 (reanimation_setup.go): a reanimation that could return
+		// better once its own enabler has run, and that enabler.
+		if w := p.reanimationWaitCost(st, card, cp); w > 0 {
+			v -= w
+			finisherWhy += " (a better creature can go to the graveyard first)"
+		}
+		v += p.reanimationSetupGain(st, card)
 		// #8424: nor one with no graveyard spell to cast
 		// (idle_graveyard_cast.go).
 		v -= p.idleGraveyardCastCost(st, card)
@@ -2240,6 +2247,15 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	// escalate's taps ride the same list and keep their old price.
 	if castTapsPermanents(card, cp.CostBranch) {
 		for _, id := range cp.TeamworkIDs {
+			v -= p.tapFuelValue(st, id)
+		}
+	}
+	// #7706: a convoke or improvise payment's creatures are blockers and
+	// attackers spent, as New Blood's are. A non-creature artifact the
+	// payment taps costs nothing this evaluator can see: the enumerator
+	// taps a mana rock only when nothing else pays.
+	for _, id := range cp.TapIDs {
+		if c := st.bf[id]; c == nil || isCreature(c) {
 			v -= p.tapFuelValue(st, id)
 		}
 	}

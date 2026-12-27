@@ -320,6 +320,38 @@ func TestRainOfRichesMakesTwoTreasures(t *testing.T) {
 	}
 }
 
+// #8896: Rain of Riches paid for with Treasure mana is itself the first such
+// spell of the turn, so the next one does not cascade. Paid for with ordinary
+// mana it is not, and the next one does.
+func TestRainOfRichesOwnCastCanBeTheFirstTreasureSpell(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		treasure bool
+		want     int
+	}{{"cast with a Treasure", true, 0}, {"cast without", false, 1}} {
+		t.Run(tc.name, func(t *testing.T) {
+			g := effectstest.NewCatalogGame(t)
+			me := g.Seats[g.Turn.ActiveSeat]
+			effectstest.AdvanceToMain(t, g)
+			if tc.treasure {
+				effectstest.CrackATreasureFor(t, g, me, "R")
+				effectstest.FloatForTest(g, me, "RRRR")
+			} else {
+				effectstest.FloatForTest(g, me, "RRRRR")
+			}
+			effectstest.CastFromHandForTest(t, g, me, "Rain of Riches", "Enchantment", "{3}{R}{R}", effectstest.RainOfRichesOracle, game.CastSpellParams{Strict: true})
+			effectstest.PassPriorityAroundTable(t, g)
+			effectstest.CrackATreasureFor(t, g, me, "B")
+			effectstest.FloatForTest(g, me, "B")
+			effectstest.CastFromHandForTest(t, g, me, "Treasure Spell", "Instant", "{1}{B}", "", game.CastSpellParams{Strict: true})
+			effectstest.PassPriorityAroundTable(t, g)
+			if n := cascadeTriggersFor(g, "Rain of Riches — cascade"); n != tc.want {
+				t.Errorf("%d cascade triggers for the next Treasure-paid spell, want %d", n, tc.want)
+			}
+		})
+	}
+}
+
 func TestRainOfRichesGivesCascadeToTheFirstTreasurePaidSpellEachTurn(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	me := g.Seats[g.Turn.ActiveSeat]

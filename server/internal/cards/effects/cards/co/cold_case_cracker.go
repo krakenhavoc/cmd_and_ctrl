@@ -24,7 +24,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Cold Case Cracker — investigate", effects.Do(effects.Investigate{N: 1})),
+			// #8834: what the death leaves.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Cold Case Cracker — investigate", effects.Do(effects.Investigate{N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1}),
 		},
 	})
 }

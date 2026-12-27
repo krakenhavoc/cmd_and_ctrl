@@ -5939,6 +5939,9 @@ export interface PurposeView {
   // value (Phyrexian Delver). Bot data.
   enters_reanimates?: string;
   enters_reanimates_loses_life?: boolean;
+  // #7727: damage to it is replaced by its controller sacrificing that
+  // many permanents, so damage never kills it (Dralnu, Lich Lord). Bot data.
+  damage_sacrifices_permanents?: boolean;
   // ADR 0126 (amendment of 2026-10-08): what happens to each target,
   // one entry per target clause of the statement this purpose rides
   // on, keyed by the slot a move's `targets[].slot` names.
@@ -6790,6 +6793,7 @@ export interface FinalCardView {
   face_down?: boolean;
   is_token?: boolean;
   is_commander?: boolean;
+  is_signature_spell?: boolean;
   counters?: Record<string, number>;
   attached_to?: string;
   attached_to_name?: string;
@@ -7132,6 +7136,9 @@ export interface CardView extends CastSurfaceView {
   // Most of a real battlefield would carry one, and a badge on
   // everything is a badge nobody reads.
   unimplemented?: boolean;
+  // #8353: what the player is told about a card C2 has decided not to
+  // play (the Un cards with half or infinite mana). Absent otherwise.
+  out_of_scope?: string;
   // #2258 (ADR 0118 decision 8): the card prints a mana ability the
   // catalog does not run (unimplemented AND the printed text has an
   // "Add {X}" clause). Smart autopass reads it to hold the main phase
@@ -7890,6 +7897,11 @@ export interface ManaAbilityView {
   // Orchard with nothing to copy, CR 106.5 and 106.7). The client
   // greys the row either way, with the generic reason.
   adds_no_mana?: boolean;
+  // #8121: auto-pay never plans this row, whatever the board: a rider or
+  // a cost that is the player's to decide (Hourglass of the Lost's time
+  // counter, Ashnod's Altar). It is still activated by hand, so the row
+  // is not greyed. The bot seat reads it; nothing here renders it.
+  auto_tap_skips?: boolean;
   // #1210: ActivatedAbilityView.cant_activate for a mana ability (a
   // Cursed Totem reaches a mana creature's mana ability). Same key, so
   // ADR 0117 §2's one predicate reads both kinds of row.

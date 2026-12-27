@@ -39,7 +39,8 @@
 //   step 11, Skip to my turn       { label: L.skipToMyTurn, within: L.actions }
 //   steps 12/13's detour, the bot  { label: L.seatBoard(name) }
 //   step 12, one card              { cardID }  (Card's data-instance-id)
-//   step 13, the bot's portrait    { seatID }  (PlayerIdentity's data-seat-id)
+//   step 13, the attack button     { label: L.attackWith.any, within: L.actions }
+//                                  (the dock's primary once a creature is staged)
 //
 // What the practice table does that ADR 0076's table did not foresee,
 // and how the steps cope (ADR 0076 §7, sub-PR 4; ADR 0125 §5.2):
@@ -54,6 +55,9 @@
 //     so steps 4 and 7 carry a detour that says so and points at the
 //     dock. Steps 3, 4 and 7 point at the opening hand first while it
 //     is still to be kept: it is a stage over the whole table (#2346).
+//     After a mulligan they point at the pick of the cards to put back
+//     (#8917), and from step 4 on at the discard to hand size, for the
+//     same reason: the game waits on the dock's sheet, not on the step.
 //   - In Manual auto-pass, a spell the player casts waits on the
 //     stack until they press `next`: step 8 teaches the stack while it
 //     waits. The bot's turn waits on them at every step, so step 11
@@ -96,6 +100,7 @@ const LANDS: Anchor = { label: L.lands, within: L.yourBoard };
 const CREATURES: Anchor = { label: L.creatures, within: L.yourBoard };
 const DOCK: Anchor = { label: L.actions };
 const PASS: Anchor = { label: L.pass, within: L.actions };
+const ATTACK_WITH: Anchor = { label: L.attackWith.any, within: L.actions };
 const ATTACK_ALL: Anchor = { label: L.attackAll.any, within: L.actions };
 const AUTOPASS: Anchor = { label: L.skipToMyTurn, within: L.actions };
 const ROLL_REQUEST: Anchor = { label: L.rollForFirstTurn };
@@ -339,12 +344,64 @@ function keepHandFirst(c: StepContext): Detour | null {
 }
 
 /**
+ * putBackFirst is the detour while the viewer owes cards to the bottom
+ * of their library for a mulligan (CR 103.5): the pick, then with two or
+ * more cards their order. The hand is kept by then, so keepHandFirst has
+ * gone, but nothing on the board answers until the sheet does (#8917).
+ */
+function putBackFirst(c: StepContext): Detour | null {
+  if (!c.view?.mulligans_open) return null;
+  const mine = (c.view.pending_choices ?? []).filter((p) => p.chooser === c.viewerID);
+  const pick = mine.find((p) => p.choose_destination === "library_bottom");
+  if (pick) {
+    const n = pick.choose_max ?? pick.count ?? 1;
+    const one = n === 1;
+    return {
+      id: `put-back:${n}`,
+      title: one ? "First, put a card back" : `First, put ${n} cards back`,
+      body: one
+        ? `A mulligan costs you a card. Click the one you need least, then press ${L.chooseCards}: it goes on the bottom of your library.`
+        : `Your mulligans cost you ${n} cards. Click the ones you need least, then press ${L.chooseCards}: they go on the bottom of your library.`,
+      anchor: DOCK,
+    };
+  }
+  if (mine.some((p) => p.kind === "put_in_library")) {
+    return {
+      id: "put-back-order",
+      title: "Now put them in order",
+      body: "The cards go on the bottom of your library in the order shown. Any order will do: confirm it in the dock.",
+      anchor: DOCK,
+    };
+  }
+  return null;
+}
+
+/**
+ * discardFirst is the detour while the viewer owes the discard to hand
+ * size (CR 514.1): the turn waits on the dock's sheet, and its Next is
+ * not there to press.
+ */
+function discardFirst(c: StepContext): Detour | null {
+  const n = c.viewerID ? (c.view?.discard_pending?.[c.viewerID] ?? 0) : 0;
+  if (n <= 0) return null;
+  return {
+    id: `discard:${n}`,
+    title: "First, discard",
+    body: `Your turn ends with more cards in hand than you may keep. Click ${n === 1 ? "one" : n} to discard, then confirm in the dock.`,
+    anchor: DOCK,
+  };
+}
+
+/** What the opening hand still asks of the viewer: keep it, then put cards back. */
+const openingHandFirst = (c: StepContext): Detour | null => keepHandFirst(c) ?? putBackFirst(c);
+
+/**
  * The detour steps 4 and 7 share: a land or a creature waits for a main
- * phase, and before that for the opening hand to be kept.
+ * phase, and before that for the opening hand and any discard owed.
  */
 function toMainPhase(c: StepContext, what: string): Detour | null {
-  const keep = keepHandFirst(c);
-  if (keep) return keep;
+  const owed = openingHandFirst(c) ?? discardFirst(c);
+  if (owed) return owed;
   if (sorcerySpeed(c)) return null;
   return {
     id: myTurn(c) ? "to-main" : "await-turn",
@@ -385,7 +442,7 @@ export const WELCOME: TutorialStep = {
   // manaEnforcement.ts): the hand offers only what your mana can pay
   // for, and a click casts it with auto_tap, so the game taps the lands
   // the pool is missing.
-  body: "You are seated against a practice bot. Click a card your lands can pay for and the game taps them for you. You can undo, so nothing here can go wrong.",
+  body: "You are seated against a practice bot. Click a card your lands can pay for and the game taps them for you. It's only practice, so nothing here can go wrong.",
 };
 
 /**
@@ -435,7 +492,7 @@ export const READ_HAND: TutorialStep = {
   hint: "Hold the pointer still over any card in your hand for a moment.",
   anchor: HAND,
   hover: { ms: 600, event: "hand-hovered" },
-  first: keepHandFirst,
+  first: openingHandFirst,
 };
 
 export const PLAY_LAND: TutorialStep = {
@@ -485,7 +542,7 @@ export const TAP_LAND: TutorialStep = {
     when: (c) => count(c.view, c.viewerID, "Land") > count(c.start, c.viewerID, "Land"),
     title: "Close — that played a land",
     body: "That put a land onto the table. To tap one for mana, click a Forest that is already there.",
-    hint: "Undo, in the dock beside Skip to my turn, takes the land back if you want it.",
+    hint: "Undo, the curved arrow in the dock, takes the land back if you want it.",
   },
   cannot: (c) => {
     if (!c.view) return null;
@@ -583,8 +640,8 @@ export const COMMANDER: TutorialStep = {
   n: 9,
   kind: "action",
   title: "Your commander",
-  body: "Your commander waits here, in the command zone beside your hand. Once your lands can pay for it, click it to cast it.",
-  hint: "Rest the pointer on your commander, beside your hand, for a moment.",
+  body: "Rest the pointer on your commander, in the command zone beside your hand, to read it (on a tablet, press and hold it). Once your lands can pay for it, a click casts it.",
+  hint: "Hold the pointer still over the card beside your hand for a moment.",
   anchor: COMMAND_ZONE,
   hover: { ms: 600 },
   cannot: (c) =>
@@ -672,6 +729,8 @@ export const WATCH_BOT: TutorialStep = {
     return !!me && !!c.view && autopassOn(c) && c.view.turn.active_seat !== me.seat;
   },
   first: (c) => {
+    const owed = discardFirst(c);
+    if (owed) return owed;
     // The safety belt clears the toggle the moment it is switched on in
     // the viewer's own first main phase, so it cannot be taught there.
     if (myTurn(c) && c.view?.turn.step === "precombat_main" && !autopassOn(c)) {
@@ -784,7 +843,7 @@ export const RIGHT_CLICK: TutorialStep = {
   },
   first: (c) => {
     if (!c.view) return null;
-    const wait = botTurn(c, "Wait for your turn") ?? autopassOff(c);
+    const wait = discardFirst(c) ?? botTurn(c, "Wait for your turn") ?? autopassOff(c);
     if (wait) return wait;
     const lesson = manaLessonCards(c.view, c.viewerID);
     if (lesson.length > 0 && !lesson.some(manaReady)) {
@@ -822,21 +881,27 @@ export const RIGHT_CLICK: TutorialStep = {
   teaches: ["table.right-click"],
 };
 
+/**
+ * Step 13. With one opponent a click on a creature stages it at them
+ * (#3266, ADR 0120), and the dock's primary becomes "Attack with 1",
+ * which sends it. Nothing is asked of the bot's portrait: with the
+ * creature already aimed, a click there opens the bot's board (#8916).
+ */
 export const ATTACK: TutorialStep = {
   id: "attack",
   n: 13,
   kind: "action",
   title: "Attack",
-  body: "Click one of your creatures, then the bot's portrait. That declares the attack.",
+  // With one opponent the click stages the creature against them at once
+  // (Game.svelte stageAtSoleTarget); the dock's primary sends it.
+  body: (k) =>
+    `Click one of your creatures to choose it, then ${pressNext(k, L.attackWith(1))} in the dock. That declares the attack.`,
   hint: "The dock has an attack-with-all button too, which sends every creature that can attack.",
-  anchor: (c) => {
-    const opp = opponentOf(c.view, c.viewerID);
-    return opp ? [CREATURES, { seatID: opp.id }, ATTACK_ALL] : [CREATURES, ATTACK_ALL];
-  },
+  anchor: () => [CREATURES, ATTACK_WITH, ATTACK_ALL],
   done: (c) => permanentsOf(c.view, c.viewerID).some((p) => !!p.attacking_target),
   first: (c) => {
     if (!c.view) return null;
-    const wait = botTurn(c, "Attacks wait for your turn") ?? autopassOff(c);
+    const wait = discardFirst(c) ?? botTurn(c, "Attacks wait for your turn") ?? autopassOff(c);
     if (wait) return wait;
     const step = c.view.turn.step;
     // No creature at all: the step waits for one (#2992).

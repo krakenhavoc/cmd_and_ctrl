@@ -58,6 +58,8 @@ var ErrBlockedFromTable = errors.New("you were removed from this table and can't
 const (
 	CodeBlockedFromTable = "blocked_from_table"
 	CodeNameNotAllowed   = "name_not_allowed"
+	// CodeNameTaken is ErrNameTaken's (#8845).
+	CodeNameTaken = "name_taken"
 )
 
 // CodeGameClosed is the `code` of every ErrGameArchived refusal: the
@@ -68,6 +70,18 @@ const CodeGameClosed = "game_closed"
 type blockKey struct {
 	kind    BlockKind
 	subject string
+}
+
+// nameBlockV2 starts the subject of a guest block made since #8920, which
+// is keyed on moderation.Key as it is now. A subject without it was saved
+// before, and holds against the names it always did (moderation.OldKey).
+const nameBlockV2 = "2:"
+
+// nameBlockKey is the block on a guest's name; ok is false for a name
+// with nothing in it to match.
+func nameBlockKey(name string) (k blockKey, ok bool) {
+	folded := moderation.Key(name)
+	return blockKey{BlockName, nameBlockV2 + folded}, folded != ""
 }
 
 // blockInfo is what a blockKey carries beside its identity: the entry it
@@ -118,8 +132,8 @@ func blockKeysOf(s SeatInfo) []blockKey {
 		keys = append(keys, blockKey{BlockDiscord, s.DiscordID})
 	}
 	if s.UserID == "" && s.DiscordID == "" && !s.IsBot {
-		if k := moderation.Key(s.Name); k != "" {
-			keys = append(keys, blockKey{BlockName, k})
+		if k, ok := nameBlockKey(s.Name); ok {
+			keys = append(keys, k)
 		}
 	}
 	return keys
@@ -143,7 +157,24 @@ func (e *gameEntry) blockedLocked(userID uuid.UUID, discordID, name string) bool
 		}
 	}
 	if userID == uuid.Nil && discordID == "" {
-		if _, ok := e.blocks[blockKey{BlockName, moderation.Key(name)}]; ok {
+		k, _ := nameBlockKey(name)
+		if _, ok := e.blocks[k]; ok {
+			return true
+		}
+		if _, ok := e.blocks[blockKey{BlockName, moderation.OldKey(name)}]; ok {
+			return true
+		}
+	}
+	return false
+}
+
+// nameTakenLocked reports whether a seat at the table, a bot's or an
+// agent's included, already goes by name (#8845; moderation.Key).
+// Both of a seat's names count: one linked to Discord shows its display
+// name and keeps the one it sat down with.
+func (e *gameEntry) nameTakenLocked(name string) bool {
+	for _, s := range e.meta.Players {
+		if moderation.Key(s.Name) == moderation.Key(name) || (s.DisplayName != "" && moderation.Key(s.DisplayName) == moderation.Key(name)) {
 			return true
 		}
 	}

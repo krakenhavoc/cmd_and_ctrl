@@ -43,7 +43,7 @@
   import EnvBadge from "./lib/components/EnvBadge.svelte";
   import { route, navigate } from "./lib/router";
   import { pageTitle } from "./lib/pageTitle";
-  import { session, sessionFromOAuth, setSession } from "./lib/session";
+  import { session, sessionFromOAuth, sessionLeft, setSession } from "./lib/session";
   import { armAdminLapse, loadAdminStatus, needsAdminCheck, onVisibleAgain } from "./lib/admin";
   import { oauthCompleteTarget, returnRouteFor, routeRedirect } from "./lib/signedInHome";
   import { rememberReturnRoute, takeAfterSignIn } from "./lib/decksPage";
@@ -103,13 +103,17 @@
   // the Discord round trip are public and never redirected.
   //
   // A signed-out visitor on an admin view (a Grafana link, ADR 0124 §7)
-  // has that view stored first, so the sign-in comes back to it.
+  // has that view stored first, so the sign-in comes back to it. So has one
+  // who opens a table's address (a Discord DM's link, #8933).
+  let hadSession = false;
   $effect(() => {
     const r = $route;
     const s = $session;
     const to = routeRedirect(r, s);
+    const left = hadSession && !s && sessionLeft();
+    hadSession = s !== null;
     if (!to) return;
-    const back = returnRouteFor(r, s, location.hash);
+    const back = returnRouteFor(r, s, location.hash, left);
     if (back) rememberReturnRoute(back);
     navigate(to);
   });
@@ -312,6 +316,7 @@
       inviteToken={$route.inviteToken}
       spectator={$route.spectator}
       serverFull={$route.serverFull === true}
+      nameTaken={$route.nameTaken === true}
     />
   {/key}
 {:else if $route.name === "reclaim"}

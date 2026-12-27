@@ -135,7 +135,7 @@ func TestRprB32KessigCagebreakersMakesAWolfPerCreatureCardInYourGraveyard(t *tes
 	me.Graveyard.PushTop(game.Card{InstanceID: uuid.New(), Name: "Old Island", TypeLine: "Basic Land — Island", Owner: me.ID, Controller: me.ID})
 	opp.Graveyard.PushTop(game.Card{InstanceID: uuid.New(), Name: "Their Bear", TypeLine: "Creature — Bear", Owner: opp.ID, Controller: opp.ID})
 	effectstest.DeclareAttack(t, g, opp.ID, kc)
-	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.PassAndSettleAttackSplit(t, g, me.ID)
 	wolves := rprB32Tokens(g, me.ID, "Wolf")
 	if len(wolves) != 2 {
 		t.Fatalf("wolves: %d, want 2", len(wolves))

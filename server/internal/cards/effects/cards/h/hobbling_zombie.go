@@ -23,8 +23,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"deathtouch"},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Hobbling Zombie — create a 2/2 black Zombie creature token with decayed",
+			// #8834: the decayed Zombie it leaves, declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Hobbling Zombie — create a 2/2 black Zombie creature token with decayed",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 black Zombie with decayed"), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 2, CreatureTokenToughness: 2, CreatureTokenKeywords: "decayed"}),
 		},
 	})
 }

@@ -52,7 +52,7 @@ func init() {
 		}},
 		Static: []game.StaticAbility{
 			{
-				Label:     "Other creatures are Blood artifacts in addition to their other types.",
+				Label:     "Other creatures are Blood artifacts in addition to their other types and have \"{1}, {T}, Discard a card, Sacrifice this creature: Draw a card.\"",
 				Layer:     game.Layer4Type,
 				AppliesTo: otherCreatures,
 				Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
@@ -64,7 +64,7 @@ func init() {
 					}
 				},
 			},
-			effects.GrantAbilities(otherCreatures, theBloodbileSwarmBloodGrant),
+			effects.ContinuesFromEarlierLayer(effects.GrantAbilities(otherCreatures, theBloodbileSwarmBloodGrant)),
 		},
 		Triggered: []game.TriggeredAbility{
 			effects.Ward(effects.WardSacrifice("a Blood artifact", effects.And(effects.Artifact(), effects.HasSubtype("Blood"))),

@@ -76,7 +76,9 @@ func (l *Lobby) commandersOf(seated []game.Card) *seatCommanders {
 // libraryCommanders, with each one's printing as the hint, so a deck
 // that names a printing (a saved deck's pinned art, a pasted list's set
 // and number) draws that one, as its Decks page card does. Nil with no
-// index, or for a deck with no commander.
+// index, or for a deck with no commander. An Oathbreaker deck's signature
+// spell is marked as a commander and is not one, so it is left out, as a
+// pre-built Oathbreaker deck names its Oathbreaker alone (#8972).
 func resolveSeatCommanders(idx *cards.Index, seated []game.Card) *seatCommanders {
 	if idx == nil {
 		return nil
@@ -84,7 +86,7 @@ func resolveSeatCommanders(idx *cards.Index, seated []game.Card) *seatCommanders
 	var names []string
 	printings := map[string]deck.Entry{}
 	for _, c := range seated {
-		if !c.IsCommander || strings.TrimSpace(c.Name) == "" {
+		if !c.CommanderForEffect() || strings.TrimSpace(c.Name) == "" {
 			continue
 		}
 		names = append(names, c.Name)

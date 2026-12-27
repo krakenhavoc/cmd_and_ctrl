@@ -179,11 +179,7 @@ func B14InYourMainPhase(g *game.Game, player uuid.UUID) bool {
 	if g.Turn.Step != game.StepPrecombatMain && g.Turn.Step != game.StepPostcombatMain {
 		return false
 	}
-	if g.Turn.ActiveSeat < 0 || g.Turn.ActiveSeat >= len(g.Seats) {
-		return false
-	}
-	active := g.Seats[g.Turn.ActiveSeat]
-	return active != nil && active.ID == player
+	return IsYourTurn(g, player)
 }
 
 // b14CreaturesControlled counts the creatures `player` controls.
@@ -389,6 +385,10 @@ var resourcefulDefenseMoves = RegisterCounterChoice("number/resourceful-defense-
 		}
 		to := extra[0]
 		if z := ctx.Game.FindCardZoneForEffect(to); z == nil || z.Kind != game.ZoneBattlefield {
+			return nil
+		}
+		// CR 122.5: a counter that can't be put on isn't taken off either.
+		if ctx.Game.CantHaveCountersForEffect(to) {
 			return nil
 		}
 		kinds := make([]string, 0, len(picked))

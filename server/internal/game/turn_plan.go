@@ -543,7 +543,7 @@ func (g *Game) AddUpkeepStepsAfterThisPhaseForEffect(source, you uuid.UUID, n in
 	if n < 1 {
 		return nil
 	}
-	if you != uuid.Nil && g.activePlayerIDLocked() != you {
+	if you != uuid.Nil && !g.IsActiveTeamPlayerLocked(you) {
 		return nil
 	}
 	g.ensureTurnPlanLocked()

@@ -41,8 +41,9 @@ export interface PlayerKeywordBadge {
   // Which of KeywordBadgeRow's badge shells this is — "protection"
   // gets the blue shield tint, "plain" the neutral dark one (an icon
   // badge like hexproof is plain, same as a card's non-protection
-  // keyword icons).
-  kind: "plain" | "protection";
+  // keyword icons). "warning" is for a count closing in on a loss
+  // (commanderDamageMark.ts).
+  kind: "plain" | "protection" | "warning";
 }
 
 const PROTECTION_PREFIX = "protection from ";

@@ -26,7 +26,7 @@
     margin: 0;
     font-size: 11.5px;
     line-height: 1.45;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .hide {
     all: unset;

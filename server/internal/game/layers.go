@@ -300,6 +300,21 @@ type StaticAbility struct {
 	// holds every declaration to it.
 	ReadsCreaturesOnly bool
 
+	// KeywordBlind declares a static that reads no object's keyword
+	// abilities: neither the objects it applies to nor what it gives them
+	// depends on one, beyond adding a keyword its target may already have.
+	// "Golems you control have first strike" (effects.TribalKeywordGrant),
+	// "equipped creature gets +2/+2", Zinnia, Valley's Voice's count of
+	// creatures with base power 1. The trigger-order check reads it for a
+	// batch that grants keywords (trigger_keyword_grant.go, #8089): a
+	// static that does not declare it might be "creatures with flying get
+	// +1/+1", and the batch asks. The registry sets it on the shared
+	// constructors' statics (effects.classifyKeywordBlind), and a card file
+	// may set it on its own. Leaving it unset is always safe and costs a
+	// prompt. TestKeywordBlindStaticsReadNoKeyword (cards/effects) holds
+	// every declaration to it.
+	KeywordBlind bool
+
 	// Anthem is printed metadata for a layer-7c static that gives each
 	// creature it applies to +Power/+Toughness (CR 613.4c): a lord's
 	// "other artifact creatures you control get +1/+1" (#7214, ADR

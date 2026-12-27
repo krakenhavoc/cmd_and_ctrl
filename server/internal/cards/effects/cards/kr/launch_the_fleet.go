@@ -18,7 +18,8 @@ const launchTheFleetGrant = "launch-the-fleet/attack-soldier"
 //
 // Strive is the per-target surcharge (CR 207.2c). Zero targets is legal; each
 // target still legal as the spell resolves gets the ability, and one that left
-// does not (CR 608.2b). The token attacks the player the creature attacked.
+// does not (CR 608.2b). The controller chooses what the token
+// attacks (CR 508.4).
 //
 // No simplification.
 func init() {

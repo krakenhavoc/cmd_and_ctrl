@@ -11,6 +11,7 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -2029,6 +2030,12 @@ func joinGame(c Config, w http.ResponseWriter, r *http.Request) error {
 		return capacity.ErrServerFull
 	}
 
+	// #8870: a guest who comes back to the invite already has their seat.
+	// A second one would leave the first, deck and all, with nobody in it.
+	if guestSeatedAt(c, r, id) {
+		return ErrAlreadySeated
+	}
+
 	// An agent's MCP client (ADR 0122 §7) joins as a guest, never as a
 	// signed-in person: a session that would give the seat a user or a
 	// Discord identity is refused rather than ignored, so the rule is
@@ -2359,6 +2366,12 @@ func listGames(c Config, w http.ResponseWriter, r *http.Request) error {
 	admin := c.isAdmin(p)
 	if envflag.Truthy(r.URL.Query().Get("archived")) {
 		games = c.Lobby.ListArchived()
+	}
+	// #8943: anyone can be a guest with one click (a practice game, a
+	// draft), so a session with no account is told about the table it is at
+	// and no other.
+	if !admin && p.UserID == uuid.Nil {
+		games = slices.DeleteFunc(games, func(g GameMeta) bool { return g.ID != p.GameID })
 	}
 	for i := range games {
 		games[i] = redactMetaFor(p, admin, games[i].ID, games[i])
@@ -4159,10 +4172,13 @@ func uploadDeck(c Config, w http.ResponseWriter, r *http.Request) error {
 	// Save to the caller's deck library (ADR 0051 decision 7, S34
 	// sub-PR 5) — see saveToLibrary for exactly when this does
 	// something and the seats.deck_id it leaves behind.
-	libraryDeckID, libraryErr := saveToLibrary(r.Context(), c, p, id, body.PlayerID, table.Format, deckID, format, source, list, commanders)
+	libraryDeckID, savedBeside, libraryErr := saveToLibrary(r.Context(), c, p, id, body.PlayerID, table.Format, deckID, format, source, list, commanders)
 	libraryNote := ""
 	if errors.Is(libraryErr, decklibrary.ErrLibraryFull) {
 		libraryNote = fmt.Sprintf("Your deck library is full (%d decks), so this deck was seated but not saved. Delete one on the Decks page to make room.", decklibrary.MaxDecks)
+	}
+	if savedBeside != "" {
+		libraryNote = fmt.Sprintf("You already have a different deck by that name, so this one was saved as %q.", savedBeside)
 	}
 	if serr := c.Lobby.SetSeatDeckID(id, body.PlayerID, libraryDeckID, libraryDeckPower(r.Context(), c, libraryDeckID)); serr != nil {
 		logDeckLibraryWarning(c, "set seat deck_id failed", serr, "game_id", id, "player_id", body.PlayerID)
@@ -4225,23 +4241,25 @@ func uploadDeck(c Config, w http.ResponseWriter, r *http.Request) error {
 // worse than a library row they can save again by re-uploading. The
 // error is returned so the caller can say so when it is the cap.
 //
-// The update rule (documented on decklibrary.Store.Upsert and in
-// docs/lobby.md): a row already owned by this caller with the same
-// name is updated in place; anything else inserts a new one. A
+// A deck seated here never replaces a different saved one (#8953; the
+// rule is on decklibrary.Store.SaveBeside and in docs/lobby.md): the same
+// list or link updates the deck it came from, and anything else is a new
+// deck, numbered when its name is taken. savedBeside is a new deck's
+// numbered name, for the player to be told, and "" otherwise. A
 // plain-text paste carries no name of its own (deck.ParseText has
 // nowhere to put one), so an empty list.Name falls back to the first
 // commander's name rather than saving a blank row every time.
 //
 // table is the format of the table the deck was seated at, which is the
 // format it passed the check of, and what the saved deck records (ADR
-// 0222 §2). A deck re-saved under the same name from a table of another
-// format takes that table's.
-func saveToLibrary(ctx context.Context, c Config, p auth.Principal, gameID, playerID uuid.UUID, table game.Format, deckID, format, source string, list *deck.List, commanders []string) (string, error) {
+// 0222 §2). The same deck seated at a table of another format takes that
+// table's.
+func saveToLibrary(ctx context.Context, c Config, p auth.Principal, gameID, playerID uuid.UUID, table game.Format, deckID, format, source string, list *deck.List, commanders []string) (savedID, savedBeside string, err error) {
 	if deckID != "" || p.UserID == uuid.Nil || c.DeckLibrary == nil {
-		return "", nil
+		return "", "", nil
 	}
 	if p.GameID != gameID || p.PlayerID != playerID {
-		return "", nil
+		return "", "", nil
 	}
 	resolvedFormat := format
 	if resolvedFormat == "" {
@@ -4256,31 +4274,34 @@ func saveToLibrary(ctx context.Context, c Config, p auth.Principal, gameID, play
 	}
 	cardCount := len(list.Commanders) + len(list.Mainboard)
 	var (
-		saved decklibrary.Deck
-		err   error
+		saved   decklibrary.Deck
+		created bool
 	)
 	switch resolvedFormat {
 	case "text", "moxfield":
-		saved, err = c.DeckLibrary.Upsert(ctx, p.UserID, name, resolvedFormat, source, commanders, cardCount)
+		saved, created, err = c.DeckLibrary.SaveBeside(ctx, p.UserID, name, resolvedFormat, source, "", commanders, cardCount)
 	case "url":
 		ref, perr := deck.ParseDeckURL(strings.TrimSpace(source))
 		if perr != nil {
-			return "", nil
+			return "", "", nil
 		}
-		saved, err = c.DeckLibrary.UpsertFromLink(ctx, p.UserID, name, "text", list.Text(), ref.URL(), commanders, cardCount)
+		saved, created, err = c.DeckLibrary.SaveBeside(ctx, p.UserID, name, "text", list.Text(), ref.URL(), commanders, cardCount)
 	default:
-		return "", nil
+		return "", "", nil
 	}
 	if err != nil {
 		logDeckLibraryWarning(c, "save deck to library failed", err, "user_id", p.UserID)
-		return "", err
+		return "", "", err
 	}
 	if want := table.Spec().Format; libraryDeckFormat(saved) != want {
 		if _, ferr := c.DeckLibrary.SetFormat(ctx, p.UserID, saved.ID, string(want)); ferr != nil {
 			logDeckLibraryWarning(c, "recording a saved deck's format failed", ferr, "user_id", p.UserID)
 		}
 	}
-	return saved.ID.String(), nil
+	if created && saved.Name != name {
+		savedBeside = saved.Name
+	}
+	return saved.ID.String(), savedBeside, nil
 }
 
 // libraryDeckPower is the power level of the library deck an upload
@@ -4304,10 +4325,8 @@ func libraryDeckPower(ctx context.Context, c Config, deckID string) float64 {
 // is a more useful label than a blank row; a "Partner with" pair
 // (#2142) is both names joined by " / ", as the deck subtitle and a
 // deck request's title already write them. Two different
-// decks on the same commander and no other name collide under the
-// update rule (same owner, same name) exactly as two Moxfield exports
-// named identically would; a player who wants both kept separate
-// names one of them.
+// decks on the same commander and no other name get the same one, so
+// the second is saved with a number after it (SaveBeside).
 func libraryFallbackName(list *deck.List) string {
 	if len(list.Commanders) > 0 {
 		names := make([]string, 0, len(list.Commanders))
@@ -4321,8 +4340,7 @@ func libraryFallbackName(list *deck.List) string {
 
 // constructedFallbackName names a pasted deck of a format with no
 // commander (ADR 0222 §2): after its first card that is not a basic
-// land, so two different pasted decks do not both save as "Untitled
-// deck" and overwrite each other under the update rule.
+// land, so two different pasted decks are not both "Untitled deck".
 func constructedFallbackName(list *deck.List) string {
 	for _, c := range list.Mainboard {
 		if !game.IsBasicLandTypeLine(c.TypeLine) {
@@ -5381,12 +5399,25 @@ func httpError(code int, msg string) error {
 	return &httpStatusError{code: code, msg: msg}
 }
 
+// refusalText is an error as its reader sees it: the text without the
+// package name a sentinel starts with ("lobby: game is full"). The client
+// shows it to a person as it stands.
+func refusalText(err error) string {
+	msg := err.Error()
+	for _, pkg := range []string{"lobby: ", "game: "} {
+		if rest, ok := strings.CutPrefix(msg, pkg); ok {
+			return rest
+		}
+	}
+	return msg
+}
+
 // writeLobbyError translates a handler error into an HTTP status +
 // JSON body. Sentinels from the lobby / game / auth packages get
 // specific status codes; everything else falls through to 500.
 func writeLobbyError(w http.ResponseWriter, err error) {
 	status := http.StatusInternalServerError
-	msg := err.Error()
+	msg := refusalText(err)
 
 	var (
 		se       *httpStatusError
@@ -5461,6 +5492,11 @@ func writeLobbyError(w http.ResponseWriter, err error) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusBadRequest)
 		_ = json.NewEncoder(w).Encode(map[string]string{"error": msg, "code": CodeNameNotAllowed})
+		return
+	case errors.Is(err, ErrNameTaken):
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusConflict)
+		_ = json.NewEncoder(w).Encode(map[string]string{"error": msg, "code": CodeNameTaken})
 		return
 	case errors.Is(err, ErrNotTableManager), errors.Is(err, ErrNotInviteManager), errors.Is(err, ErrNotSeatManager),
 		errors.Is(err, ErrNotSeatArranger):

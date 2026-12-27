@@ -31,7 +31,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Answers: game.AnswerCombatGrant},
 		CastCondition: func(g *game.Game, you uuid.UUID, _ game.Card) bool {
-			return g.Turn.Step == game.StepDeclareAttackers && g.Seats[g.Turn.ActiveSeat].ID == you
+			return g.Turn.Step == game.StepDeclareAttackers && effects.IsYourTurn(g, you)
 		},
 		CastConditionLabel: "Cast this spell only during your declare attackers step.",
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

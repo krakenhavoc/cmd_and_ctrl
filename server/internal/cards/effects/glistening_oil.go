@@ -18,8 +18,8 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 //	    engine's damage tail turns the creature's damage into poison and
 //	    -1/-1 counters.
 //	  - The upkeep trigger is YOUR upkeep, the Aura's controller's, not
-//	    the creature's. It looks the host up as it resolves and does
-//	    nothing if the Aura has fallen off by then.
+//	    the creature's. It looks the host up as it resolves; an Aura
+//	    that has left names the creature it last enchanted (CR 608.2h).
 //	  - The recursion fires on any trip from the battlefield to a
 //	    graveyard (cardDied), the host dying included, and returns the
 //	    card only while it is still the graveyard object that triggered
@@ -46,7 +46,7 @@ func init() {
 }
 
 func GlisteningOilCounter(g *game.Game, item *game.StackItem) error {
-	host := AttachedHostFor(g, item.SourceCardID)
+	host := LastAttachedHost(g, item)
 	if host == nil {
 		return nil
 	}

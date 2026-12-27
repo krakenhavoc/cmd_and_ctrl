@@ -8,7 +8,9 @@ import "github.com/google/uuid"
 // token. It gains 'When this token deals combat damage to a player, sacrifice
 // it and return the exiled card to the battlefield tapped.'"). The card is
 // exiled first and the Bat made after it, so the exiled card is linked to the
-// Bat once the Bat exists.
+// Bat once the Bat exists. A card names ONE object, so when a token doubler
+// makes several Bats it names the first, and each Bat carries its own link to
+// the card (Card.LinkedPermanent, #8895).
 
 // RelinkExiledWithForEffect makes the card in exile `cardID` "exiled with"
 // the object `to`, replacing any link it had, and reports whether the card

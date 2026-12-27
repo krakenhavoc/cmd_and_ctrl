@@ -21,7 +21,7 @@ afterEach(() => {
 });
 
 describe("a refused invite code (#8908)", () => {
-  it.each(["lobby: invalid invite token", "lobby: invalid or expired reclaim link"])(
+  it.each(["invalid invite token", "invalid or expired reclaim link"])(
     "keeps the session on %s",
     async (error) => {
       setSession(signedIn);
@@ -43,9 +43,9 @@ describe("a refused invite code (#8908)", () => {
 
   it("says what is wrong with the code in plain words", () => {
     const say = (status: number, msg: string) => joinCodeError(new LobbyApiError(status, msg));
-    expect(say(401, "lobby: invalid invite token")).toMatch(/code doesn’t work/);
-    expect(say(409, "lobby: game is full")).toMatch(/table is full/);
-    expect(say(409, "lobby: game already started")).toMatch(/already started/);
+    expect(say(401, "invalid invite token")).toMatch(/code doesn’t work/);
+    expect(say(409, "game is full")).toMatch(/table is full/);
+    expect(say(409, "game already started")).toMatch(/already started/);
     expect(joinCodeError(new TypeError("network"))).toMatch(/Couldn’t join/);
   });
 });

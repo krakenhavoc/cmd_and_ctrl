@@ -119,6 +119,16 @@ type Store interface {
 	// empty sourceURL clears the link, as Upsert does. POST /me/decks
 	// answers {deck, replaced} with it (ADR 0112 §3 item 4).
 	Save(ctx context.Context, owner uuid.UUID, name, sourceFormat, sourceText, sourceURL string, commanders []string, cardCount int) (d Deck, replaced bool, err error)
+	// SaveBeside saves a deck seated at a table and never replaces a
+	// different one (#8953). When owner already has a deck by that name,
+	// the new one is saved as "<name> (2)", or the next free number. The
+	// same deck seated again is not saved twice: a deck called name or
+	// "<name> (n)" with the same list, or the same non-empty sourceURL,
+	// is updated in place and keeps its own name. An empty sourceURL
+	// leaves that deck's link alone, since the list it was fetched as is
+	// unchanged. created is false for such an update. ErrLibraryFull as
+	// for Upsert.
+	SaveBeside(ctx context.Context, owner uuid.UUID, name, sourceFormat, sourceText, sourceURL string, commanders []string, cardCount int) (d Deck, created bool, err error)
 	// Count is how many decks owner has.
 	Count(ctx context.Context, owner uuid.UUID) (int, error)
 	// Delete removes owner's deck. In the same transaction it sets
@@ -166,6 +176,11 @@ func (NoStore) UpsertFromLink(context.Context, uuid.UUID, string, string, string
 
 // Save always fails, like Upsert.
 func (NoStore) Save(context.Context, uuid.UUID, string, string, string, string, []string, int) (Deck, bool, error) {
+	return Deck{}, false, errors.New("decklibrary: no store configured")
+}
+
+// SaveBeside always fails, like Upsert.
+func (NoStore) SaveBeside(context.Context, uuid.UUID, string, string, string, string, []string, int) (Deck, bool, error) {
 	return Deck{}, false, errors.New("decklibrary: no store configured")
 }
 

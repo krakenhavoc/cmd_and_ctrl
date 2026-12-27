@@ -242,7 +242,7 @@
     font-size: 10px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .pay-verb.gone {
     color: var(--danger);
@@ -257,7 +257,7 @@
     font-family: var(--font-mono);
     font-size: 10px;
     text-transform: uppercase;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .lock-btn {
     height: 26px;
@@ -273,7 +273,7 @@
     font-size: 10px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-weight: 700;
   }
 </style>

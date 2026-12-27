@@ -19,9 +19,10 @@ import (
 // (GrantsCascade): it watches the cast, belongs to the enchantment,
 // and cascades off the spell's mana value. What this card adds is the
 // condition — the spell was paid for with mana from a Treasure, read
-// off the cast's payment record — and the once-a-turn gate, which is
-// this ability's own announced tally: the first qualifying spell puts
-// the trigger on the stack and every later one finds it already used.
+// off the cast's payment record — and "first", counted over the whole
+// turn's casts (Event.TreasureManaSpent). A Treasure-paid spell cast
+// before this enchantment arrived is the first one, this enchantment's
+// own cast included (#8896; Maelstrom Nexus's ruling says the same).
 // A spell paid partly with Treasure mana counts, and a cascaded free
 // cast, which spends no mana, never does.
 //
@@ -45,11 +46,17 @@ func init() {
 }
 
 // rainOfRichesFirstTreasureSpell is the cascade grant's condition:
-// Treasure mana paid for this spell, and no spell has earned the
-// cascade yet this turn.
+// Treasure mana paid for this spell, and it is the only such spell its
+// caster has cast this turn. The turn's log already holds this cast.
 func rainOfRichesFirstTreasureSpell(spell game.Card, source *game.Card, g *game.Game) bool {
 	if !g.StackItemPaidForEffect(spell.InstanceID).Spent().FromTreasure() {
 		return false
 	}
-	return !effects.B11TriggeredThisTurn(g, source.InstanceID, "Rain of Riches — cascade")
+	paid := 0
+	for _, ev := range g.EventsThisTurn() {
+		if ev.Kind == game.EventCast && ev.Actor == source.Controller && ev.TreasureManaSpent {
+			paid++
+		}
+	}
+	return paid == 1
 }

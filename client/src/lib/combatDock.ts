@@ -87,10 +87,13 @@ function attackQuestion(input: AttackRowInput): { question: string; detail: stri
       detail: "click a creature to add or remove it",
     };
   }
+  // Some of the reasons say "can't attack" themselves.
+  const cant =
+    blockedHint && !blockedHint.includes("can't attack") ? `can't: ${blockedHint}` : blockedHint;
   if (ready) {
     const detail = [
       plan.declared.length > 0 ? `${plan.declared.length} already declared` : "",
-      blockedHint ? `can't: ${blockedHint}` : "",
+      cant,
     ]
       .filter(Boolean)
       .join(" · ");
@@ -98,7 +101,7 @@ function attackQuestion(input: AttackRowInput): { question: string; detail: stri
   }
   return {
     question: `${plan.declared.length} declared`,
-    detail: blockedHint ? `${blockedHint} can't attack` : "",
+    detail: cant,
   };
 }
 
@@ -227,6 +230,10 @@ export function attackRowRequest(input: AttackRowInput): DockRequest {
 // window that cannot be got back (#328), and since the owner's
 // 2026-10-02 decision it also passes priority, so it takes a click (or
 // Enter on the button itself once it has focus), never a stray Enter.
+// #8912: so when the request opens, the dialog takes focus and not the
+// button: the Space or Enter that passed into this step is often pressed
+// again. It stays the dialog's with blocks staged, so taking a creature
+// never moves it.
 //
 // #3898: blocks are made on the board (click your creature, then the
 // attacker), so the question says how, and "Show as list" opens the same
@@ -254,6 +261,7 @@ export function blockRequest(
         ? `${staged} ${staged === 1 ? "blocker" : "blockers"} declared`
         : "Choose blockers, or declare none",
     detail: taxNote ? `${how} — ${taxNote}` : how,
+    focus: "dialog",
     secondary: onShowList
       ? [
           {

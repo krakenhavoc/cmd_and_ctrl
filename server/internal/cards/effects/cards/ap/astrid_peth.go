@@ -28,7 +28,9 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Tokens: 1},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEntersOrAttacks("Astrid Peth — create a Food token", effects.Do(effects.CreateToken{Template: effects.FoodToken(), N: 1})),
+			// #8698: the attack half, declared so the bot prices its own attack.
+			effects.TriggerWithPurpose(effects.WhenThisEntersOrAttacks("Astrid Peth — create a Food token", effects.Do(effects.CreateToken{Template: effects.FoodToken(), N: 1})),
+				game.Purpose{Fires: game.FiresSelfAttacks, Tokens: 1}),
 			effects.On(game.EventSacrifice, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if ev.Actor != source.Controller || ev.CardID == uuid.Nil {
 					return false

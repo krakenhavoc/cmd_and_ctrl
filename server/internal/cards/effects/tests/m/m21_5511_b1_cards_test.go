@@ -482,7 +482,7 @@ func TestM21B1FalconerAdeptMakesATappedAttackingBird(t *testing.T) {
 	me, opp := g.Seats[0], g.Seats[1]
 	adept := effectstest.B12Push(g, me.ID, "Falconer Adept", "Creature — Human Soldier", m21B1FalconerAdeptOracle, 2, 3)
 	effectstest.DeclareAttack(t, g, opp.ID, adept)
-	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.PassAndSettleAttackSplit(t, g, me.ID)
 	birds := 0
 	g.ReadSnapshot(func() {
 		for _, c := range g.Battlefield.Cards {

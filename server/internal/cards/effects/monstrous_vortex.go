@@ -28,11 +28,16 @@ func init() {
 }
 
 // triggeringSpellManaValue is "that spell's mana value" for a trigger
-// on a cast event, read at resolution: the spell wherever it is now,
-// with its announced X while it is still on the stack.
+// on a cast or copy event, read at resolution: the spell on the stack with
+// its announced X, or as it last existed there when it left before the
+// trigger resolved, X included (CR 202.3e, CR 608.2h, #8897). A spell found
+// in neither falls back to the card wherever it is now.
 func TriggeringSpellManaValue(g *game.Game, item *game.StackItem) int {
 	if item.Trigger == nil {
 		return 0
+	}
+	if mv, ok := g.LastKnownSpellManaValueForEffect(item.Trigger.Event.CardID); ok {
+		return mv
 	}
 	spell, ok := g.LookupCardForEffect(item.Trigger.Event.CardID)
 	if !ok {

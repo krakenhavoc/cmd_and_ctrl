@@ -41,8 +41,8 @@ func init() {
 			{Key: equipGrant, Activated: []effects.ActivatedAbility{effects.EquipAbility("{1}")}, Text: "Equip {1}"},
 		},
 		Static: []game.StaticAbility{
-			effects.AreAlsoEquipment("Each noncreature Food you control is an Equipment.", foods),
-			effects.Labelled(effects.GrantAbilities(foods, pumpGrant, equipGrant),
+			effects.AreAlsoEquipment("Each noncreature Food you control is an Equipment with equip {1} and \"Equipped creature gets +1/+1.\"", foods),
+			effects.Labelled(effects.ContinuesFromEarlierLayer(effects.GrantAbilities(foods, pumpGrant, equipGrant)),
 				"Each noncreature Food you control has \"Equipped creature gets +1/+1\" and \"Equip {1}\"."),
 		},
 	})

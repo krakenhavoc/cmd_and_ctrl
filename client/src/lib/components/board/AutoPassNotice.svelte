@@ -22,7 +22,8 @@
   } from "../../passReason";
 
   interface Props {
-    // The newest automatic pass, or null. A new object replaces the chip.
+    // The newest automatic pass, or null. A new object replaces the chip;
+    // null after one takes it down (that pass was undone, #8909).
     notice: PassNotice | null;
     // What passNoticeUndoable reads, as the frame on screen shows it.
     facts: PassNoticeFacts;
@@ -50,8 +51,12 @@
 
   $effect(() => {
     const n = notice;
-    if (!n || n === seen) return;
+    if (n === seen) return;
     seen = n;
+    if (!n) {
+      dismiss();
+      return;
+    }
     current = n;
     clearTimer();
     timer = setTimeout(dismiss, PASS_NOTICE_MS);

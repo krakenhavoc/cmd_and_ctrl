@@ -68,6 +68,7 @@
   import { get } from "svelte/store";
   import type { CardView, GameView } from "../../protocol";
   import { blockedAttackersOf } from "../../attackTargets";
+  import { gameFinished } from "../../match";
   import { blockBoard } from "../../blockPick";
   import { EASE, cancelAnimations, canAnimate, run } from "../../motion";
   import { settings } from "../../settings";
@@ -118,6 +119,7 @@
     type Rect,
     type ScheduledCue,
   } from "../../combatBeats";
+  import { followUntilStill } from "../../stillFrames";
 
   interface Props {
     view: GameView;
@@ -158,6 +160,14 @@
 
   const pairs = $derived.by((): Pair[] => {
     const out: Pair[] = [];
+    // #8974: a finished game keeps its last combat on the wire, but
+    // nothing is attacking. The last beat still plays, as a ghost.
+    if (!gameFinished(view)) addCombatPairs(out);
+    addStackPairs(out);
+    return out;
+  });
+
+  function addCombatPairs(out: Pair[]): void {
     const byID = new Map<string, CardView>();
     for (const c of view.battlefield.cards) byID.set(c.instance_id, c);
     // #8789: a creature whose planeswalker or battle has left is still
@@ -209,6 +219,9 @@
         toTargetID: s.target,
       });
     }
+  }
+
+  function addStackPairs(out: Pair[]): void {
     // S14: stack-item target arrows. Each StackItem carries its
     // announce-time targets[]; draw one arrow per player / card slot
     // so the board shows who each spell is aimed at. Self / none
@@ -233,8 +246,7 @@
         }
       }
     }
-    return out;
-  });
+  }
 
   type ArrowKind =
     | "attack"
@@ -748,7 +760,8 @@
   // Recompute on snapshot change (pairs change → DOM positions may
   // have shifted because the new card just mounted) AND on board
   // resize. requestAnimationFrame the first measurement so newly-
-  // mounted DOM nodes have laid out before we read their rects.
+  // mounted DOM nodes have laid out before we read their rects, and
+  // measure on until the rows have finished refitting (a turned tablet).
   // ADR 0120 §3: and when the expanded board opens, closes, changes
   // seat or resizes, because its copy of a card is the anchor then.
   $effect(() => {
@@ -756,17 +769,22 @@
     void view;
     void $boardExpandLayout;
     if (!boardEl) return;
-    let raf = requestAnimationFrame(recomputeArrows);
+    let stop = followUntilStill(measureEnds);
     const obs = new ResizeObserver(() => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(recomputeArrows);
+      stop();
+      stop = followUntilStill(measureEnds);
     });
     obs.observe(boardEl);
     return () => {
-      cancelAnimationFrame(raf);
+      stop();
       obs.disconnect();
     };
   });
+
+  function measureEnds(): number[] {
+    recomputeArrows();
+    return arrows.flatMap((a) => [a.x1, a.y1, a.x2, a.y2]);
+  }
 
   // ---- Hover focus (#4728) ----
 

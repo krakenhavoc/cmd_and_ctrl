@@ -195,8 +195,13 @@ export const CONTACT_TEXT = LEGAL_CONTACT_EMAIL;
  * friend answers, the host takes it back, a block or an unfriend comes
  * between them, or the doors open; account deletion deletes the friend's
  * rows, and the host's go with their plans.
+ * 50 (#8877, ADR 0215's amendment of 2026-12-27) adds
+ * scheduled_tables.moved_at and moved_from: when a scheduled table's start
+ * last changed and the start before that. They are about the table, and go
+ * with it; whether anyone has seen the note they make is not stored. The
+ * "Scheduled tables" row lists them with what a plan holds.
  */
-export const PRIVACY_SCHEMA_VERSION = 49;
+export const PRIVACY_SCHEMA_VERSION = 50;
 
 /**
  * The numbers the notice states. privacy_facts_test.go (Go) checks each

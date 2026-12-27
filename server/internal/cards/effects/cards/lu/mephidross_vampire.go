@@ -40,7 +40,7 @@ func init() {
 		}},
 		Static: []game.StaticAbility{
 			{
-				Label:     "Each creature you control is a Vampire in addition to its other creature types.",
+				Label:     "Each creature you control is a Vampire in addition to its other creature types and has \"Whenever this creature deals damage to a creature, put a +1/+1 counter on this creature.\"",
 				Layer:     game.Layer4Type,
 				AppliesTo: mephidrossVampireYourCreatures,
 				Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
@@ -49,7 +49,7 @@ func init() {
 					}
 				},
 			},
-			effects.GrantAbilities(mephidrossVampireYourCreatures, mephidrossVampireGrant),
+			effects.ContinuesFromEarlierLayer(effects.GrantAbilities(mephidrossVampireYourCreatures, mephidrossVampireGrant)),
 		},
 	})
 }

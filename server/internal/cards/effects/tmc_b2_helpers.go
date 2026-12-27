@@ -96,18 +96,16 @@ func GoadAllCreaturesYourOpponentsControl(_ *game.StackItem, ctx *Context) error
 // OpponentsYouAttackedThisTurn counts the opponents still in the game
 // that `you` attacked this turn: a creature of yours was declared
 // attacking that player (an attack on a planeswalker or battle is not an
-// attack on its player). Only the active player declares attackers
-// (CR 508.1), so off your own turn the count is zero.
+// attack on its player). Only an active player declares attackers
+// (CR 508.1), so off your own turn the count is zero; a teammate's attack
+// is theirs, not yours.
 func OpponentsYouAttackedThisTurn(g *game.Game, you uuid.UUID) int {
-	if g.Turn.ActiveSeat < 0 || g.Turn.ActiveSeat >= len(g.Seats) {
-		return 0
-	}
-	if active := g.Seats[g.Turn.ActiveSeat]; active == nil || active.ID != you {
+	if !IsYourTurn(g, you) {
 		return 0
 	}
 	seen := map[uuid.UUID]bool{}
 	for _, a := range g.TurnTally.Attacks {
-		if !g.IsOpponent(you, a.Defender) || seen[a.Defender] {
+		if !g.IsOpponent(you, a.Defender) || seen[a.Defender] || !g.AttackIsPlayersForEffect(a, you) {
 			continue
 		}
 		if p := g.PlayerByIDForEffect(a.Defender); p == nil || p.Eliminated {

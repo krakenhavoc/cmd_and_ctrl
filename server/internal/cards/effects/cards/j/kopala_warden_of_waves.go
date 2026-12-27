@@ -15,7 +15,10 @@ import (
 //
 // Two cost increases (CR 601.2f, 602.2b) that read the announced targets
 // (ReadsTargets), one scoped to casts and one to activations. Merfolk is
-// read as an effective subtype on the target; Kopala itself is one.
+// read as an effective subtype on the target; Kopala itself is one. Only a
+// permanent on the battlefield is "a Merfolk you control" (CR 109.2), so a
+// Counterspell at your Merfolk spell and an ability aimed at a Merfolk card
+// in a graveyard cost what they print (#8892).
 func init() {
 	spells := effects.CostsMore(2,
 		"Spells your opponents cast that target a Merfolk you control cost {2} more to cast.",

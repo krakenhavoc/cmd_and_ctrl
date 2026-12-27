@@ -13,7 +13,7 @@ import (
 //	 {W}: Return enchanted creature to its owner's hand."
 //
 // The host is found through the Aura as the ability resolves; an Aura that
-// has fallen off by then returns nothing.
+// has left names the creature it last enchanted (CR 608.2h).
 //
 // No simplification.
 func init() {
@@ -29,7 +29,7 @@ func init() {
 			Purpose: game.Purpose{Answers: game.AnswerProtect},
 			Cost:    effects.ManaCost("{W}"),
 			Effect: func(g *game.Game, item *game.StackItem) error {
-				host := effects.AttachedHostFor(g, item.SourceCardID)
+				host := effects.LastAttachedHost(g, item)
 				if host == nil {
 					return nil
 				}

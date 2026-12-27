@@ -13,8 +13,8 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 // Umbra's untap does. The creature sacrificed may be the enchanted one
 // itself (it is a creature you control when the Aura's controller controls
 // it), which leaves nothing to regenerate. The shield (CR 701.19a) goes on
-// whatever the Aura enchants as the ability resolves; an Aura that has
-// gone by then enchants nothing and the ability does nothing.
+// whatever the Aura enchants as the ability resolves, or last enchanted once
+// the Aura has gone (CR 608.2h).
 //
 // No simplification.
 func init() {
@@ -39,7 +39,7 @@ func init() {
 // regenerateAttachedHost is "Regenerate enchanted creature": a shield on
 // the Aura's host as the ability resolves.
 func RegenerateAttachedHost(g *game.Game, item *game.StackItem) error {
-	host := AttachedHostFor(g, item.SourceCardID)
+	host := LastAttachedHost(g, item)
 	if host == nil {
 		return nil
 	}

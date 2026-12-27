@@ -611,7 +611,8 @@ time a player would receive priority (CR 117.5, 603.3), and they resolve.
   it back. It is not part of a restore point; after a server restart the
   active player presses Pass turn again.
 - **A turn passed at a table of bots is slower than the old jump**: each bot
-  passes each step at its table pace.
+  passes each step at its table pace. (Since #8944, only during an attack or
+  with something on the stack; otherwise it passes within 250 ms while a person is still in the game.)
 
 The sandbox jump is unchanged and still reachable: `pass_turn`
 (`Game.PassTurn`). [ADR 0143](0143-gameplay-settings-overhaul.md) Q5 moves it to
@@ -5179,3 +5180,34 @@ as before.
 
 **Tests.** `TestStalePassIsRefused` (internal/ws) and
 `tests-e2e/tests/two-devices-8774.spec.ts`.
+
+### Amendment of 2026-12-27 (#8909): the priority an undo gives back is the player's
+
+Undoing an automatic pass did nothing: the undo made a new frame, the client
+decided that frame like any other, and passed again about a tenth of a second
+later. The seat's undo for the turn was spent. The same happened to the attack
+that `hasDeclaredAttackers` keeps an undo in reach for.
+
+Now, after the viewer's own undo, no mode passes the priority it gave back, Skip
+to my turn included (`undoneHere`, among rule 1's holds). It ends with the
+viewer's next action, when a later frame shows them without priority, when they
+press Skip to my turn, or if the server refused the undo. The "Passed for you"
+line goes away with the pass it was about.
+
+**One undo takes back the move too (owner decision, 2026-12-27).** A cast or an
+attack that a pass followed by itself is two actions to the server and one move
+to the player, who has one undo a turn by default. The dock's Undo and its key
+now take back the passes the client made by itself and the move under them, for
+one undo. The "Passed for you" line's Undo names the pass, so it still takes
+back only that.
+
+The client marks those passes `automatic`: every auto-pass, and the pass that
+follows **Attack with N** and **No blocks**. Its Undo sends `past_automatic`.
+The server walks down the caller's own entries from an automatic pass, over
+other automatic passes and standing answers, to the first real move. With
+none in reach (another player's action or a bot's is under the pass, the clone
+is gone, or a secret vote was revealed since) it takes back the pass alone, as
+before. Both params are optional, so an older client or server behaves as it
+did.
+
+**Tests.** `undo_past_automatic_test.go` (internal/ws).

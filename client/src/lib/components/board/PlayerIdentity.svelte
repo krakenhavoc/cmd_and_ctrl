@@ -33,7 +33,7 @@
   import { popupSound } from "../../faceHit";
   import { combatMotion, strikesScheduled } from "../../combatStrikes";
   import { botDeckNames, botDeckLabel, ensureBotDeckNamesLoaded } from "../../botDeckNames";
-  import { playerKeywordBadges } from "../../playerKeywordBadges";
+  import { playerKeywordBadges, type PlayerKeywordBadge } from "../../playerKeywordBadges";
   import { isLevelledEmblem } from "../../ringEmblem";
   import { speedTitle } from "../../speed";
   import { draftNotesText } from "../../draftNotes";
@@ -103,6 +103,10 @@
     // players within this seat's own range of influence (CR 801.2).
     influence?: InfluenceMark | null;
     rangeNames?: readonly string[];
+    // The commander-damage badge (commanderDamageMark.ts), which needs
+    // the table's limit and the commanders' names, so the caller, who has
+    // the view, passes it.
+    damageMark?: readonly PlayerKeywordBadge[];
   }
 
   const {
@@ -124,6 +128,7 @@
     handCount = null,
     influence = null,
     rangeNames = [],
+    damageMark = [],
   }: Props = $props();
 
   // The steppers and marker toggles are for a seat still in the game
@@ -201,7 +206,11 @@
   // ADR 0057 (#749): and the "can't lose" / "can't win" badges, whose
   // tooltip names the sources. ADR 0113 §3 (#2074): and a maximum hand
   // size other than seven.
-  const keywordBadges = $derived(playerKeywordBadges(seat.keywords, seat.life_total_locked, seat));
+  // The commander-damage mark leads: it is the one about losing.
+  const keywordBadges = $derived([
+    ...damageMark,
+    ...playerKeywordBadges(seat.keywords, seat.life_total_locked, seat),
+  ]);
 
   // --- bot seats (S31, ADR 0033) ---------------------------------
   //
@@ -577,6 +586,7 @@
                 class:kw-icon={!!badge.icon}
                 class:kw-text={!badge.icon}
                 class:kw-protection={badge.kind === "protection"}
+                class:kw-warning={badge.kind === "warning"}
                 title={badge.title}
                 aria-label={badge.title}
               >
@@ -1122,8 +1132,11 @@
   }
   /* Room under the circle for the badge line, so it pushes what is
      below down instead of covering it. */
+  .core-row:has(> .avatar-wrap.has-keywords) {
+    --badge-room: 18px;
+  }
   .avatar-wrap.has-keywords {
-    margin-bottom: 18px;
+    margin-bottom: var(--badge-room);
   }
   /* Ellipse backdrop sits flush with the circle's lower arc so the
      number reads as part of the identity disc rather than a floating
@@ -1202,6 +1215,10 @@
   .kw-badge.kw-protection {
     background: rgba(24, 48, 92, 0.85);
     border-color: rgba(160, 200, 255, 0.45);
+  }
+  .kw-badge.kw-warning {
+    border-color: var(--danger);
+    font-variant-numeric: tabular-nums;
   }
   .life {
     font-weight: 800;
@@ -1304,7 +1321,7 @@
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.04em;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .sr-only {
     position: absolute;
@@ -1491,7 +1508,7 @@
     padding: 0;
     border: 0;
     background: transparent;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-size: 11px;
     line-height: 1;
     cursor: pointer;
@@ -1595,7 +1612,7 @@
   .tag.range {
     margin-top: 0;
     margin-bottom: 2px;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .tag.range.attackable {
     color: var(--danger);
@@ -1752,6 +1769,9 @@
       bottom: 0;
       right: calc(50% + 24px);
       z-index: 1;
+      /* The badge line's room, so the count keeps its place on the
+         portrait instead of dropping onto the life total (#8947). */
+      margin-bottom: var(--badge-room, 0px);
     }
   }
 

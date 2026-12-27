@@ -31,25 +31,16 @@ func RaidCostsLess(n int, label string) game.CostModifier {
 	})
 }
 
-// OldB218AttackedWithKeywordCreatures is Path of Mettle's trigger condition:
-// the declaration that brings the player to at least two attacking creatures
-// that have first strike, double strike, vigilance and/or haste (read through
-// the layers). It fires once, on the declaration that reaches two
-// (B16PlayerAttackedWithAtLeast's shape: the engine emits one EventAttack per
-// creature, and the per-turn record of the label declines the rest).
-func OldB218AttackedWithKeywordCreatures(ev game.Event, source *game.Card, g *game.Game, label string) bool {
-	if ev.Kind != game.EventAttack || ev.Actor == uuid.Nil || ev.Actor != source.Controller {
+// OldB218AttackerHasPathOfMettleKeyword is the attacker Path of Mettle
+// counts: one you declared that has first strike, double strike, vigilance
+// and/or haste, read through the layers.
+func OldB218AttackerHasPathOfMettleKeyword(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+	if !AttackDeclaredByYou(ev, source.Controller) {
 		return false
 	}
 	g.RecomputeLayersIfStaleLocked()
-	n := 0
-	for _, id := range B13AttackingCreaturesYouControl(g, ev.Actor) {
-		c, ok := g.LookupCardForEffect(id)
-		if ok && OldB218HasFirstStrikeDoubleStrikeVigilanceOrHaste(c) {
-			n++
-		}
-	}
-	return n >= 2 && !B11TriggeredThisTurn(g, source.InstanceID, label)
+	c, ok := g.LookupCardForEffect(ev.CardID)
+	return ok && OldB218HasFirstStrikeDoubleStrikeVigilanceOrHaste(c)
 }
 
 // OldB218HasFirstStrikeDoubleStrikeVigilanceOrHaste is "has first strike,

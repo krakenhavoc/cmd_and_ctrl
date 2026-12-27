@@ -24,7 +24,8 @@ func init() {
 		Name:         "Rukh Egg",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Rukh Egg — create a 4/4 red Bird creature token with flying at the beginning of the next end step",
+			// #8834: the 4/4 flier it leaves at the next end step is declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Rukh Egg — create a 4/4 red Bird creature token with flying at the beginning of the next end step",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.ScheduleDelayedTrigger{
 						At:    game.StepEnd,
@@ -32,6 +33,7 @@ func init() {
 						Body:  rukhEggBirdBody,
 					}.Apply(effects.NewContext(g, item))
 				}),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 4, CreatureTokenToughness: 4, CreatureTokenKeywords: "flying"}),
 		},
 	})
 }

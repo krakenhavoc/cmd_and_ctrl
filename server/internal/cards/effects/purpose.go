@@ -434,6 +434,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if k := p.EntersTreasuresPer; k != "" && (slot != PurposeOnCard || (k != game.EntersTreasuresPerArtifactOrEnchantment && k != game.EntersTreasuresPerArtifact)) {
 		fail(fmt.Sprintf("sets EntersTreasuresPer %q off the card, or naming an unknown kind (#6655)", k))
 	}
+	if p.DamageSacrificesPermanents && slot != PurposeOnCard {
+		fail("sets DamageSacrificesPermanents off the card — it says what damage to the creature does (#7727)")
+	}
 	if p.NeedsLandTypes != "" && slot != PurposeOnCard {
 		fail("sets NeedsLandTypes off the card — it says when the whole spell does nothing (#7442)")
 	}
@@ -1084,8 +1087,14 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	default:
 		fail("sets CastSpells to an unknown kind of spell " + strconv.Quote(p.CastSpells) + " (#7080)")
 	}
-	if p.FiresSubtype != "" && p.Fires != game.FiresYouCast && p.Fires != game.FiresCreatureAttacks {
-		fail("sets FiresSubtype on a row that fires neither on its controller casting a spell nor on each creature its controller attacks with (#8385)")
+	if p.FiresSubtype != "" && p.Fires != game.FiresYouCast && p.Fires != game.FiresCreatureAttacks && p.Fires != game.FiresYourCardBinned {
+		fail("sets FiresSubtype on a row that fires neither on its controller casting a spell, nor on each creature its controller attacks with (#8385), nor on a card put into its controller's graveyard (#8698)")
+	}
+	if p.Fires == game.FiresYourCardBinned && p.FiresSubtype == "" {
+		fail("fires on a card put into its controller's graveyard without the FiresSubtype it must have (#8698)")
+	}
+	if sp := p.SacrificePayoff; sp != nil && !sp.Of.Known() {
+		fail(fmt.Sprintf("sets Fires on an optional sacrifice whose Of is %q — name the class given up, so the bot can price the firing before the prompt (#8698)", sp.Of))
 	}
 	if p.DamageEachOpponentCastMV && p.Fires != game.FiresYouCast {
 		fail("sets DamageEachOpponentCastMV on a row that does not fire on its controller casting a spell (#7080)")
@@ -1198,7 +1207,8 @@ func checkResolutionMana(rm *game.ResolutionMana, slot PurposeSlot, fail func(st
 // trigger declares its rider on the card, as Mulldrifter's draws are,
 // and a modal trigger's bullet on that bullet. The one exception is a
 // discover on a row that fires at its controller's end step, which the
-// bot prices per firing (Chimil, the Inner Sun, #8388).
+// bot prices per firing (Chimil, the Inner Sun, #8388), or on its source's
+// death, which it takes off a kill of that source (Dinosaur Egg, #8831).
 func checkRiders(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	if p.Scry < 0 || p.Learn < 0 || p.Discover < 0 || p.Amass < 0 || p.RingTempts < 0 || p.Populate < 0 || p.Proliferate < 0 {
 		fail("has a negative rider (#4978)")
@@ -1206,9 +1216,12 @@ func checkRiders(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	if p.Surveil < 0 || (p.Surveil != 0 && slot != PurposeOnCard && slot != PurposeOnActivated) {
 		fail("sets Surveil below 0 or on a triggered row — it is what a spell or an activation surveils as it resolves (#7150, #6699)")
 	}
-	endStepDiscover := p.Discover != 0 && p.Fires == game.FiresYourEndStep
-	if slot == PurposeOnTriggered && (p.Scry != 0 || p.Learn != 0 || (p.Discover != 0 && !endStepDiscover) || p.Amass != 0 || p.RingTempts != 0 || p.Populate != 0 || p.Proliferate != 0) {
-		fail("declares a rider (scry, learn, discover, amass, the Ring tempting, populate, proliferate) on a triggered row, which nothing reads — an enters trigger's rider is the card's own purpose (#4978); only a your_end_step row may declare a discover (#8388)")
+	pricedDiscover := p.Discover != 0 && (p.Fires == game.FiresYourEndStep || p.Fires == game.FiresSelfDies)
+	if c := p.DiscoverCounted; c != "" && (c != game.DiscoverCountSourceToughness || slot != PurposeOnTriggered || p.Fires != game.FiresSelfDies || p.Discover != 0) {
+		fail("sets DiscoverCounted off a self_dies row, to a count other than source_toughness, or beside Discover: a counted discover has no printed number (#8831)")
+	}
+	if slot == PurposeOnTriggered && (p.Scry != 0 || p.Learn != 0 || (p.Discover != 0 && !pricedDiscover) || p.Amass != 0 || p.RingTempts != 0 || p.Populate != 0 || p.Proliferate != 0) {
+		fail("declares a rider (scry, learn, discover, amass, the Ring tempting, populate, proliferate) on a triggered row, which nothing reads — an enters trigger's rider is the card's own purpose (#4978); only a your_end_step or a self_dies row may declare a discover (#8388, #8831)")
 	}
 }
 
@@ -1374,7 +1387,10 @@ func checkSacrificePayoff(s *game.SacrificePayoff, slot PurposeSlot, fail func(s
 	default:
 		fail("deals sacrifice damage to an unknown class " + strconv.Quote(string(s.DamageTo)) + " (#7668)")
 	}
-	if *s == (game.SacrificePayoff{}) {
+	if s.Of != "" && !s.Of.Known() {
+		fail("gives up an unknown class " + strconv.Quote(string(s.Of)) + " (#8698)")
+	}
+	if *s == (game.SacrificePayoff{Of: s.Of}) {
 		fail("is a sacrifice payoff that pays nothing (#6984)")
 	}
 }

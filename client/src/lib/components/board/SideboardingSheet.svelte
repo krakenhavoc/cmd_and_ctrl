@@ -13,6 +13,7 @@
   // one. The server's check is the one that counts.
   import { untrack } from "svelte";
   import { seatColor } from "../../colors";
+  import { keepListFocus } from "../../keepFocus";
   import { L } from "../../labels";
   import {
     deckProblem,
@@ -133,7 +134,7 @@
           {:else}
             <ul>
               {#each side.lines as line (line.name)}
-                <li class:moved={line.moved > 0}>
+                <li class:moved={line.moved > 0} data-row={line.name}>
                   <span class="n">{line.ids.length}×</span>
                   <span class="name">
                     {line.name}
@@ -147,7 +148,10 @@
                     class="ghost move"
                     disabled={ready}
                     aria-label={`move one ${line.name} to your ${side.to}`}
-                    onclick={() => move(line)}>{side.verb}</button
+                    onclick={(e) => {
+                      keepListFocus(e);
+                      move(line);
+                    }}>{side.verb}</button
                   >
                 </li>
               {/each}
@@ -268,11 +272,15 @@
   .clock-slot {
     margin-inline-start: auto;
   }
+  /* #8973: two columns where each has room for a card's name beside its
+     button, else the sideboard under the deck. The width decides, not a
+     breakpoint (DESIGN.md §5). The lists are the one part that shrinks to
+     fit the screen, but never to nothing: below that the dialog scrolls. */
   .lists {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
     gap: 16px;
-    min-height: 0;
+    min-height: 140px;
     overflow: auto;
   }
   .list {
