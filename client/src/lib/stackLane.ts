@@ -315,8 +315,8 @@ export interface StackLaneInput {
 
 /** The actions a lane style wires to its buttons. Every style gets the same set. */
 export interface StackLaneControls {
-  /** Counter an item (counter_spell / counter_ability). */
-  counter(item: StackLaneItem): void;
+  /** Counter an item (counter_spell / counter_ability). Absent for a spectator (#8825). */
+  counter?(item: StackLaneItem): void;
   /**
    * #1865: activate one of the item's `abilities` (by its wire index)
    * through Board's announce chain. Absent where nothing can announce

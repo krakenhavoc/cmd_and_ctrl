@@ -5138,7 +5138,7 @@
       {boardEl}
       style={floatingStackStyle}
       considering={consideringSeatID !== null && consideringSeatID === prioritySeatID}
-      onCounter={counterStackItem}
+      onCounter={isSpectator ? undefined : counterStackItem}
       onTargetStackItem={(item) => completeTargetedCast("card", item.id)}
       onActivateAbility={isSpectator ? undefined : handleActivateAbility}
       position={savedStackPosition(view, viewerID)}
@@ -5166,7 +5166,7 @@
           consideringSeatID === prioritySeatID}
         waitingFor={tableWaitShort(view, viewerID)}
         splitSecondActive={view.split_second_active === true}
-        onCounter={counterStackItem}
+        onCounter={isSpectator ? undefined : counterStackItem}
         onTargetStackItem={(item) => completeTargetedCast("card", item.id)}
         onActivateAbility={isSpectator ? undefined : handleActivateAbility}
         {boardEl}
@@ -6376,8 +6376,10 @@
        centre): the seated identity is up to 240px wide and centred
        (PlayerIdentity, .identity.seated), so its left edge can be 120px
        left of centre, and the strip ends 8px before that. At 196px +
-       74px it covered the first letters of "Practice Bot". */
-    width: min(512px, calc(50% - 324px));
+       74px it covered the first letters of "Practice Bot".
+       #8824: never under 240px, though. A tablet's board left it 86px,
+       one word a line; there a readable notice wins over the name. */
+    width: max(240px, min(512px, calc(50% - 324px)));
     max-height: calc(100% - 20px);
     display: flex;
     flex-direction: column;

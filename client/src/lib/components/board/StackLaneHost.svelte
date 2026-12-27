@@ -99,7 +99,8 @@
     style: StackLaneStyle;
     /** #1307: Board's "the holder is considering a response" read. */
     considering?: boolean;
-    onCounter: (item: StackItemView) => void;
+    /** Absent for a spectator, whose stack has no Counter (#8825). */
+    onCounter?: (item: StackItemView) => void;
     onTargetStackItem?: (item: StackItemView) => void;
     // #1865: announce an ability of a spell on the stack (Lightning
     // Storm), through Board's chain. Undefined for a spectator.
@@ -233,7 +234,7 @@
   });
 
   const controls: StackLaneControls = $derived({
-    counter: (item: StackLaneItem) => onCounter(item.raw),
+    counter: onCounter ? (item: StackLaneItem) => onCounter(item.raw) : undefined,
     // Only a stack item can be a target; a pending trigger is not on
     // the stack yet.
     targetable: (item: StackLaneItem) =>

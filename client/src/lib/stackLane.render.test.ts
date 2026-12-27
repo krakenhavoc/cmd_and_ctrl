@@ -94,14 +94,15 @@ const gameView = (stackItems: StackItemView[]): GameView =>
     mulligans_open: false,
   }) as unknown as GameView;
 
-function mountBoard(style: StackStyle, stackItems: StackItemView[]) {
+function mountBoard(style: StackStyle, stackItems: StackItemView[], isSpectator = false) {
   updateSettings("display", "stackStyle", style);
   const sent: { type: ActionType; params?: unknown }[] = [];
   const r = render(
     Board as never,
     {
       view: gameView(stackItems),
-      viewerID: ME,
+      viewerID: isSpectator ? null : ME,
+      isSpectator,
       isAdmin: false,
       sendAction: (type: ActionType, params?: unknown) => sent.push({ type, params }),
       combatMode: "idle",
@@ -197,6 +198,18 @@ describe("the stack's display style (#1467)", () => {
     click(b.q(".stack-lane .counter-btn")!);
     expect(b.sent).toEqual([{ type: "counter_ability", params: { instance_id: "trig-1" } }]);
   });
+
+  // #8825: a spectator never holds priority, so there is no Counter to wait for.
+  it.each(["compact", "pile", "fan", "spotlight", "ribbon"] as const)(
+    "the %s stack shows Counter to a player and not to a spectator",
+    (style) => {
+      expect(mountBoard(style, [trigger]).q(".counter-btn")).not.toBeNull();
+      cleanup();
+      const b = mountBoard(style, [trigger], true);
+      expect(b.container.textContent).toContain("Mulldrifter");
+      expect(b.q(".counter-btn")).toBeNull();
+    },
+  );
 
   // ADR 0111 §7 (S56 PR 2): the action dock's `next` is the one pass
   // button and its hold the one hold. Neither stack surface draws them.
