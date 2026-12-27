@@ -116,10 +116,6 @@ var rakdosPick = game.RegisterChooseCardsThen("choose-cards/rakdos-patron-of-cha
 	if !ok {
 		return g.DrawNForEffect(controller, 2)
 	}
-	for _, id := range r.Picked {
-		if err := g.SacrificePermanentForEffect(id); err != nil {
-			return err
-		}
-	}
+	g.SacrificeAllForEffect(uuid.Nil, r.Picked)
 	return nil
 })

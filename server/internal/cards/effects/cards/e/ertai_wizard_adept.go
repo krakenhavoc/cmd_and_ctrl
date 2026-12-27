@@ -23,6 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}{U}{U}, {T}: Counter target spell.",
+			Purpose: effects.ForTargets(effects.CountersTarget(0)),
 			Cost:    effects.Plus(effects.ManaCost("{2}{U}{U}"), effects.TapCost()),
 			Targets: effects.TargetSpell("target spell"),
 			Effect:  effects.CounterTheChosenSpell,

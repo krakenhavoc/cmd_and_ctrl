@@ -81,14 +81,14 @@ func OldD087EachUpkeepLoseLifeAndDiscard(g *game.Game, item *game.StackItem) err
 // --- Auras that hurt what they enchant (Fatal Attraction) ---
 
 // OldD087DamageEnchanted is "this Aura deals N damage to enchanted creature"
-// as an ability's whole effect: the Aura is the damage source, and nothing
-// happens once it has left or enchants nothing.
+// as an ability's whole effect: the Aura is the damage source, as it last
+// existed if it has left (CR 608.2h, #9113).
 func OldD087DamageEnchanted(n int) Effect {
 	return func(g *game.Game, item *game.StackItem) error {
-		src, ok := g.LookupCardForEffect(item.SourceCardID)
-		if !ok || src.AttachedTo.Kind != game.TargetCard || !OnBattlefield(g, item.SourceCardID) || SourceIsNewObject(g, item) {
+		host := LastAttachedHost(g, item)
+		if host == nil {
 			return nil
 		}
-		return DealDamage{Source: item.SourceCardID, Target: src.AttachedTo.ID, Amount: n}.Apply(NewContext(g, item))
+		return DealDamage{Source: item.SourceCardID, Target: host.InstanceID, Amount: n}.Apply(NewContext(g, item))
 	}
 }

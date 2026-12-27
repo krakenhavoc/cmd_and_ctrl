@@ -909,6 +909,24 @@ func AtBeginningOfEachCombat(label string, effect Effect) game.TriggeredAbility 
 	return AtEachStep(game.StepBeginCombat, label, effect)
 }
 
+// AtBeginningOfThatPlayersCombat — "At the beginning of combat on each
+// player's (each opponent's) turn, … that player …". It triggers once for
+// each active player (CR 805.4d): EventStepBegan names the first and
+// EventTeammateBeginCombat the rest, and the event's Actor is "that player".
+// `whose` filters the Actor: ByAnOpponent, or AnyPlayer.
+//
+// Only for an ability that refers to that player, by any words ("they",
+// "them"). Every match is then a trigger of its own, so the engine's echo
+// filter (team_step_events.go) isn't needed. Any other ability triggers once
+// for the step: AtBeginningOfEachCombat.
+func AtBeginningOfThatPlayersCombat(whose When, label string, effect Effect) game.TriggeredAbility {
+	step := StepBegan(game.StepBeginCombat, false)
+	began := func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+		return ev.Kind == game.EventTeammateBeginCombat || step(ev, source, lki, g)
+	}
+	return OnAny([]game.EventKind{game.EventStepBegan, game.EventTeammateBeginCombat}, AllOf(began, whose), label, effect)
+}
+
 // YourSecondMainPhaseBegan — the step that just began is the second main
 // phase of this turn, on the source controller's turn (CR 505.1b). It is
 // the postcombat main phase counted by the turn's main-phase ordinal, so
@@ -1049,6 +1067,16 @@ func WheneverYouActivateAnExhaustAbility(label string, effect Effect) game.Trigg
 // Compose Optional() over the result for a "you may" (Runic
 // Armasaur), exactly as with any other trigger.
 func WheneverAnOpponentActivates(label string, of ActivationSourceClause, includeMana bool, build func(activator uuid.UUID) Effect) game.TriggeredAbility {
+	return WheneverAnOpponentActivatesDo(label, of, includeMana, func(g *game.Game, item *game.StackItem) error {
+		return build(TriggeringActor(item))(g, item)
+	})
+}
+
+// WheneverAnOpponentActivatesDo is WheneverAnOpponentActivates for an
+// effect that doesn't name the activator (Runic Armasaur's "you may draw
+// a card"). The row's Effect is `effect` itself, so a Do declares its
+// footprint (#9070).
+func WheneverAnOpponentActivatesDo(label string, of ActivationSourceClause, includeMana bool, effect Effect) game.TriggeredAbility {
 	kinds := []game.EventKind{game.EventActivateAbility}
 	if includeMana {
 		kinds = TheTwoActivationKinds
@@ -1062,9 +1090,7 @@ func WheneverAnOpponentActivates(label string, of ActivationSourceClause, includ
 			}
 			return ActivationSourceMatches(g, ev, of)
 		},
-		Effect: func(g *game.Game, item *game.StackItem) error {
-			return build(TriggeringActor(item))(g, item)
-		},
+		Effect: effect,
 	}
 }
 

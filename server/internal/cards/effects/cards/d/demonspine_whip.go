@@ -29,11 +29,7 @@ func init() {
 				Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
-					src, ok := g.LookupCardForEffect(item.SourceCardID)
-					if !ok {
-						return nil
-					}
-					host := g.AttachedHostOf(&src)
+					host := effects.LastAttachedHost(g, item)
 					if host == nil || ctx.X() <= 0 {
 						return nil
 					}

@@ -27,14 +27,14 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "{3}{U}, {T}: Counter target spell unless its controller pays {2}.",
-				Purpose: game.Purpose{Answers: game.AnswerRemove},
+				Purpose: game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 				Cost:    effects.Plus(effects.ManaCost("{3}{U}"), effects.TapCost()),
 				Targets: effects.TargetSpell("target spell"),
 				Effect:  ghostLitWarderCounter("{2}"),
 			},
 			{
 				Label:   "Channel — {3}{U}, Discard this card: Counter target spell unless its controller pays {4}.",
-				Purpose: game.Purpose{Answers: game.AnswerRemove},
+				Purpose: game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 				Cost:    effects.Plus(effects.ManaCost("{3}{U}"), effects.DiscardThis()),
 				Zones:   []game.ZoneKind{game.ZoneHand},
 				Targets: effects.TargetSpell("target spell"),

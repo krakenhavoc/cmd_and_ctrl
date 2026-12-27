@@ -34,7 +34,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{4}{W}: Exile this creature.",
-			Purpose: game.Purpose{Answers: game.AnswerSurvive},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 			Cost:    effects.ManaCost("{4}{W}"),
 			Effect:  effects.OldB814ExileThisCreature,
 		}},

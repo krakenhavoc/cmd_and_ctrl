@@ -41,7 +41,7 @@ func init() {
 				if !ok {
 					return nil
 				}
-				power := effects.SourcePowerOrLastKnown(ctx)
+				power := effects.SourcePowerNow(ctx)
 				if power <= 0 {
 					return nil
 				}

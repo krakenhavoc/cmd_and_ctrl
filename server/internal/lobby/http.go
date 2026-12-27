@@ -3979,6 +3979,31 @@ func detectDeckFormat(source string) string {
 	}
 }
 
+// readDeckSource is a pasted deck's format, and the deck to read: the paste
+// as it is, or the one deck link in it (deck.LinkIn).
+func readDeckSource(source string) (format, text string, err error) {
+	format = detectDeckFormat(source)
+	if format == "moxfield" {
+		return format, source, nil
+	}
+	link, ok, err := deck.LinkIn(source)
+	if err != nil {
+		return "", "", httpError(http.StatusBadRequest, manyLinksMessage)
+	}
+	if ok {
+		return "url", link, nil
+	}
+	return format, source, nil
+}
+
+// refusalSummary heads the list of what is wrong with a deck.
+func refusalSummary(n int) string {
+	if n == 1 {
+		return "This deck can't be played here yet. One thing to fix:"
+	}
+	return fmt.Sprintf("This deck can't be played here yet. %d things to fix:", n)
+}
+
 // resolveDeckSource is the shared parse → resolve → validate pipeline
 // behind POST /games/{id}/decks and POST /games/{id}/seats/bot. It
 // returns the installed-ready list and any non-fatal warnings. When
@@ -3988,9 +4013,11 @@ func detectDeckFormat(source string) string {
 // table is the table the deck is for: the deck is checked against its
 // format's rules (ADR 0222 §2), Commander's when empty, and a Casual
 // table (seam S7-32) accepts any card.
-func resolveDeckSource(ctx context.Context, c Config, w http.ResponseWriter, table deck.Table, format, source string) (*deck.List, []deck.Violation, bool, error) {
+func resolveDeckSource(ctx context.Context, c Config, w http.ResponseWriter, table deck.Table, format, source string) (list *deck.List, warnings []deck.Violation, written bool, err error) {
 	if format == "" {
-		format = detectDeckFormat(source)
+		if format, source, err = readDeckSource(source); err != nil {
+			return nil, nil, false, err
+		}
 	}
 
 	var (
@@ -4023,7 +4050,7 @@ func resolveDeckSource(ctx context.Context, c Config, w http.ResponseWriter, tab
 			if v, ok := deck.FetchViolation(strings.TrimSpace(source), perr); ok {
 				var fe *deckFetchError
 				if errors.As(newDeckFetchError(strings.TrimSpace(source), perr), &fe) {
-					body := map[string]any{"error": fe.msg, "code": v.Code, "violations": []deck.Violation{v}}
+					body := map[string]any{"error": fe.msg, "code": v.Code, "violations": []deck.Violation{fe.violation}}
 					if fe.hint != "" {
 						body["hint"] = fe.hint
 					}
@@ -4044,15 +4071,18 @@ func resolveDeckSource(ctx context.Context, c Config, w http.ResponseWriter, tab
 	// ADR 0222 §2: a constructed list's unheaded last block is its
 	// sideboard, not the commander a Commander export puts there.
 	entries = deck.EntriesFor(table.Format, entries)
+	if format == "text" && !holdsCard(entries) {
+		return nil, nil, false, httpError(http.StatusBadRequest, noCardsMessage)
+	}
 
-	list, err := deck.Resolve(c.Cards, deckName, entries)
+	list, err = deck.Resolve(c.Cards, deckName, entries)
 	if err != nil {
 		// Resolve failures that carry a per-card Violation list are
 		// surfaced with the same 422 `{"error", "violations"}` shape
 		// the validator uses, so the client has one schema to handle.
 		var uce *deck.UnknownCardError
 		if errors.As(err, &uce) {
-			return nil, nil, true, writeDeckViolations(w, err.Error(), uce.Violations(), nil)
+			return nil, nil, true, writeDeckViolations(w, uce.Summary(), uce.Violations(), nil)
 		}
 		return nil, nil, false, httpError(http.StatusBadRequest, err.Error())
 	}
@@ -4070,7 +4100,6 @@ func resolveDeckSource(ctx context.Context, c Config, w http.ResponseWriter, tab
 	// server doesn't require a restart. Any non-empty value counts
 	// as "on" — defer to shell truthiness. NEVER set this in
 	// production.
-	var warnings []deck.Violation
 	var fatal []deck.Violation
 	if os.Getenv("CMDCTRL_DEV_SKIP_DECK_VALIDATION") != "" {
 		warnings = append(warnings, deck.Violation{
@@ -4108,7 +4137,7 @@ func resolveDeckSource(ctx context.Context, c Config, w http.ResponseWriter, tab
 				fatal = append(fatal, v)
 			}
 			if len(fatal) > 0 {
-				return nil, nil, true, writeDeckViolations(w, "deck has validation errors", fatal, warnings)
+				return nil, nil, true, writeDeckViolations(w, refusalSummary(len(fatal)), fatal, warnings)
 			}
 		} else {
 			return nil, nil, false, verr
@@ -4323,7 +4352,9 @@ func saveToLibrary(ctx context.Context, c Config, p auth.Principal, gameID, play
 	}
 	resolvedFormat := format
 	if resolvedFormat == "" {
-		resolvedFormat = detectDeckFormat(source)
+		if resolvedFormat, source, err = readDeckSource(source); err != nil {
+			return "", "", err
+		}
 	}
 	name := list.Name
 	if name == "" {
@@ -4819,7 +4850,7 @@ func libraryCommanderPrintings(idx *cards.Index, d decklibrary.Deck) map[string]
 		// The row stores the card's printed name, which can differ from
 		// the name a list used (a double-faced commander's front face).
 		if idx != nil {
-			if card, ok := idx.FindByName(e.Name); ok {
+			if card, ok := e.Find(idx); ok {
 				out[strings.ToLower(strings.TrimSpace(card.Name))] = e
 			}
 		}

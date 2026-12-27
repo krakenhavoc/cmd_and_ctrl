@@ -28,8 +28,8 @@ func init() {
 		OracleID:     "d0d7250b-70d2-43f9-ae15-837227061ccb",
 		Name:         "Life and Limb",
 		Completeness: effects.CompletenessFull,
-		Static: []game.StaticAbility{
-			{
+		Static: effects.OnePrintedEffect("All Forests and all Saprolings are 1/1 green Saproling creatures and Forest lands in addition to their other types.",
+			game.StaticAbility{
 				Label:     "All Forests and all Saprolings are Saproling creatures and Forest lands in addition to their other types.",
 				Layer:     game.Layer4Type,
 				AppliesTo: affected,
@@ -57,7 +57,7 @@ func init() {
 					}
 				},
 			},
-			{
+			game.StaticAbility{
 				Label:     "All Forests and all Saprolings are green.",
 				Layer:     game.Layer5Color,
 				AppliesTo: affected,
@@ -65,7 +65,7 @@ func init() {
 					c.Colors = []string{source.TextColor("G")}
 				},
 			},
-			{
+			game.StaticAbility{
 				Label:     "All Forests and all Saprolings are 1/1.",
 				Layer:     game.Layer7PT,
 				SubLayer:  game.SubLayer7B_Set,
@@ -74,6 +74,6 @@ func init() {
 					c.Power, c.Toughness = 1, 1
 				},
 			},
-		},
+		),
 	})
 }

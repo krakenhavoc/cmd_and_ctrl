@@ -27,7 +27,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Activated: []effects.ActivatedAbility{{
 			Label:     "Metalcraft — {U}: Exile this creature. Return it to the battlefield under your control at the beginning of the next end step. Activate only if you control three or more artifacts.",
-			Purpose:   game.Purpose{Answers: game.AnswerSurvive},
+			Purpose:   game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 			Cost:      effects.ManaCost("{U}"),
 			Condition: effects.OldB469MetalcraftActivation(),
 			Effect: func(g *game.Game, item *game.StackItem) error {

@@ -36,7 +36,7 @@ func init() {
 		EntersWithCountersFromCast: []game.EntryCountersFromCast{effects.S82GapB117TwiceXCounters(game.CounterPlusOne)},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}, Sacrifice a Food: This creature gains indestructible until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerProtect},
+			Purpose: game.Purpose{Answers: game.AnswerProtect, SurvivesSourceOnly: true},
 			Cost:    effects.Plus(effects.ManaCost("{2}"), game.AbilityCost{SacrificeOther: effects.SacrificeSpec("a Food", effects.HasSubtype("Food"))}),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				if !effects.SourceIsStillThisPermanent(g, item) {

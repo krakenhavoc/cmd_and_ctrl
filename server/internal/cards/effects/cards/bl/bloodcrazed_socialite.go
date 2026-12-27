@@ -31,7 +31,7 @@ func init() {
 			effects.WheneverThisAttacks("Bloodcrazed Socialite — you may sacrifice a Blood token to get +2/+2 until end of turn",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.MaySacrificeOne(g, item, "Bloodcrazed Socialite — sacrifice a Blood token? If you do, it gets +2/+2 until end of turn.",
-						effects.HasSubtype("Blood"), false, bloodcrazedSocialitePump)
+						effects.And(effects.IsTokenPredicate(), effects.HasSubtype("Blood")), false, bloodcrazedSocialitePump)
 				}),
 		},
 	})

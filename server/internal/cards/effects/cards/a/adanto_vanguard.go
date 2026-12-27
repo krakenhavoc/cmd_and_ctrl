@@ -38,7 +38,7 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Pay 4 life: This creature gains indestructible until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerProtect},
+			Purpose: game.Purpose{Answers: game.AnswerProtect, SurvivesSourceOnly: true},
 			Cost:    effects.PayLife(4),
 			Effect:  effects.ThisGainsKeywordUntilEndOfTurn("indestructible", "Adanto Vanguard — indestructible until end of turn"),
 		}},

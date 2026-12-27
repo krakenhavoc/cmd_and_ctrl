@@ -120,7 +120,8 @@ func F169SpellNameLettersGained(g *game.Game, item *game.StackItem) error {
 	if !ok || spell.FaceDown {
 		return nil
 	}
-	n := F169LetterCount(spell.Effective().Name, g.ChosenOptionOf(item.SourceCardID))
+	src, _ := NewContext(g, item).SourcePermanent() // CR 608.2h, #9113
+	n := F169LetterCount(spell.Effective().Name, src.ChosenOption)
 	if n == 0 {
 		return nil
 	}

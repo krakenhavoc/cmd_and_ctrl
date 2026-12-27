@@ -25,7 +25,7 @@ func init() {
 		UntapStepRestrictions: []game.UntapStepRestriction{effects.EnchantedDoesntUntap()},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{W}: Return this Aura to its owner's hand.",
-			Purpose: game.Purpose{Answers: game.AnswerSurvive},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 			Cost:    effects.ManaCost("{W}"),
 			Effect:  effects.Do(effects.Instruction(effects.StdB9ReturnThisToHand)),
 		}},

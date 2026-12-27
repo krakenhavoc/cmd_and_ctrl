@@ -29,14 +29,7 @@ func RprB23ExileChosenCreatureAndOthersWithItsName(ctx *Context) error {
 			ids = append(ids, c.InstanceID)
 		}
 	}
-	for _, target := range ids {
-		if !OnBattlefield(ctx.Game, target) {
-			continue
-		}
-		if err := (ExileTarget{Target: target}).Apply(ctx.AsGroupMember()); err != nil {
-			return err
-		}
-	}
+	ctx.Game.ExileCardsForEffect(ids)
 	return nil
 }
 

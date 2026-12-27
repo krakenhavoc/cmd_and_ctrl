@@ -27,6 +27,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}{U}, Discard a card: Counter target spell if it has the same mana value as the discarded card.",
+			Purpose: effects.ForTargets(effects.CountersTarget(0)),
 			Cost:    effects.Plus(effects.ManaCost("{2}{U}"), effects.DiscardACard()),
 			Targets: effects.TargetSpell("target spell"),
 			Effect:  hisokaCounter,

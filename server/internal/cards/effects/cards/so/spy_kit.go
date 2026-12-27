@@ -27,12 +27,12 @@ func init() {
 		OracleID:     "4d94f5bd-42c6-4d15-a693-8be189ec3746",
 		Name:         "Spy Kit",
 		Completeness: effects.CompletenessFull,
-		Static: []game.StaticAbility{
+		Static: effects.OnePrintedEffect("Equipped creature gets +1/+1 and has all names of nonlegendary creature cards in addition to its name.",
 			effects.PumpAttached(1, 1),
 			effects.EquippedCreatureIs(game.Layer3Text,
 				"Equipped creature has all names of nonlegendary creature cards in addition to its name.",
 				func(c *game.Characteristic) { c.AllNonlegendaryCreatureNames = true }),
-		},
+		),
 		Activated: []effects.ActivatedAbility{effects.EquipAbility("{2}")},
 	})
 }

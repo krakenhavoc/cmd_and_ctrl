@@ -96,13 +96,12 @@ var eivorPicked = effects.AskedPickRule("choose-cards/eivor-wolf-kissed-put",
 		return sagas <= 1 && lands <= 1
 	},
 	func(ctx *effects.Context, r game.CardsChosen) error {
+		var ids []uuid.UUID
 		for _, id := range r.Picked {
 			if z := ctx.Game.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneGraveyard {
 				continue
 			}
-			if err := (effects.ReturnFromGraveyard{Target: id, Dest: game.ZoneBattlefield, Controller: ctx.Controller()}).Apply(ctx); err != nil {
-				return err
-			}
+			ids = append(ids, id)
 		}
-		return nil
+		return effects.ReturnFromGraveyardTogether{Targets: ids, Controller: ctx.Controller()}.Apply(ctx)
 	})

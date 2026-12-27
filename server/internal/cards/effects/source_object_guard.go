@@ -174,14 +174,3 @@ func SourceCounters(ctx *Context, kind string) int {
 	}
 	return info.Counters[kind]
 }
-
-// SourcePowerOrLastKnown is "its power" for the resolving ability's own
-// source, read the way SourceCounters reads its counters. It can be
-// negative: a caller that makes or deals that many stops at zero.
-func SourcePowerOrLastKnown(ctx *Context) int {
-	info, ok := ctx.SourcePermanent()
-	if !ok {
-		return 0
-	}
-	return info.Power
-}

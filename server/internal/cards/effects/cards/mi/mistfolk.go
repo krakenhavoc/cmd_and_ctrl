@@ -19,6 +19,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{U}: Counter target spell that targets this creature.",
+			Purpose: effects.ForTargets(effects.CountersTarget(0)),
 			Cost:    effects.ManaCost("{U}"),
 			Targets: effects.TargetsThisCreature(),
 			Effect:  effects.CounterTheChosenSpell,

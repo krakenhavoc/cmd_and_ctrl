@@ -1,8 +1,6 @@
 package cardsmi
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -67,21 +65,14 @@ func init() {
 const MirrorhallMimicOracleID = "5768fe50-a134-492c-a725-5ed02610c39f"
 
 // ghastlyMimicryUpkeep copies the creature the Aura is attached to as
-// the trigger resolves. An Aura that has left the battlefield is
-// attached to nothing, and the trigger creates nothing.
+// the trigger resolves, or was attached to as it left (CR 608.2h, #9113).
 func ghastlyMimicryUpkeep(g *game.Game, item *game.StackItem) error {
-	aura, ok := g.LookupCardForEffect(item.SourceCardID)
-	if !ok || !effects.OnBattlefield(g, item.SourceCardID) || aura.AttachedTo.Kind != game.TargetCard || aura.AttachedTo.ID == uuid.Nil {
+	tmpl, ok := effects.LastAttachedHostTokenTemplate(g, item)
+	if !ok {
 		return nil
 	}
 	// "Spirit" is a word of the Aura's text (CR 612.2, #3984).
 	spirit := g.TextReaderForEffect(item).TextSubtype("Spirit")
-	return effects.CreateTokenCopy{
-		Controller: item.Controller,
-		Copy:       aura.AttachedTo.ID,
-		N:          1,
-		Except: func(t *game.Card) {
-			t.TypeLine = effects.WithSubtypeInAddition(t.TypeLine, spirit)
-		},
-	}.Apply(effects.NewContext(g, item))
+	tmpl.TypeLine = effects.WithSubtypeInAddition(tmpl.TypeLine, spirit)
+	return effects.CreateTokenCopies(effects.NewContext(g, item), item.Controller, tmpl, 1)
 }

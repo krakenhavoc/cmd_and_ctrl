@@ -88,13 +88,18 @@ func (b *e8489Board) attack(t *testing.T, targets []uuid.UUID, attackers ...uuid
 	return effectstest.TriggerOrderPrompt(b.g)
 }
 
-// settle resolves the stack, paying every energy payment asked for, and
+// settle resolves the stack, paying every energy payment asked for and
+// sending Satya's token at the first thing offered, what Satya attacks. It
 // fails on any other prompt.
 func (b *e8489Board) settle(t *testing.T) {
 	t.Helper()
 	for i := 0; i < 32; i++ {
 		if len(b.g.PendingChoices) > 0 {
 			c := b.g.PendingChoices[0]
+			if c.Kind == game.PendingChoicePayAmount {
+				effectstest.SendTokensAt(t, b.g, b.me.ID, 0)
+				continue
+			}
 			if c.Kind != game.PendingChoicePayUnless {
 				t.Fatalf("a %q prompt opened as the batch resolved: %q", c.Kind, c.Reason)
 			}

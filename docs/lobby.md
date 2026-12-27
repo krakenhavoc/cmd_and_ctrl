@@ -866,11 +866,30 @@ lasts the session TTL.
 - `name` is optional, at most 80 bytes, and goes through the name filter
   (400 `name_not_allowed`, as on `POST /games`). Blank gets a generated
   name, like a table.
+- `replace` is optional: the id of the caller's own unfinished draft that
+  this one may end although other people are in it (below). It is ignored
+  from a visitor. 400 when it is not an id.
 
 Who may create:
 
 - **A signed-in person** gets a draft with an invite link, and is its host.
-  They may hold one unfinished draft at a time; a new one closes the old.
+  They may hold one unfinished draft at a time; a new one closes the old,
+  for everyone in it. When a person other than the creator holds a seat in
+  the old one (connected or not; a bot is nobody), the create is refused
+  first (#9237):
+
+  ```json
+  { "error": "you already have a draft going with other people in it, and creating another ends it",
+    "code": "draft_running",
+    "running": { "id": "...", "name": "Friday draft", "others": 2 } }
+  ```
+
+  That is a **409**, and nothing has ended. The page asks the person, and
+  confirms by sending the create again with `replace` set to `running.id`.
+  Any other id is refused the same way, so an answer given about one draft
+  never ends another. A draft nobody else is in is replaced without asking,
+  and one whose rounds are over is never touched. A create the server
+  refuses for any reason leaves the old draft running.
 - **Anyone else** (a visitor) gets a **solo** draft: `solo: true`, no
   invite, and every other seat is a bot. Nobody can join it. This is the
   same line `POST /games` draws: a visitor plays against bots, and a table
@@ -895,7 +914,11 @@ they are dealt, and it is what a signed-in drafter's
 
 What an invite page shows before joining. Needs the invite (or a seat
 token of that draft). 404 for an unknown draft or a wrong invite, the same
-answer for both.
+answer for both. One 404 says more, and only to a seat token of the draft
+asked about that is older than the running server: `code:
+"draft_lost_in_restart"` (#9238). A draft is in memory only, so the restart
+since then ended it if nothing had before. The page asks this route when its
+socket cannot reconnect, because a browser cannot read a refused upgrade.
 
 ```json
 { "id": "...", "name": "Friday draft", "set": "blb", "set_name": "Bloomburrow",
@@ -1016,7 +1039,7 @@ being built, its match is over, or it sits this round out. 401, 403 and
   connected. A visitor's draft still in its lobby closes after 15 minutes
   with its page closed, so an abandoned one does not hold a table's weight
   for a day. A draft nobody is left in closes at once. Its sockets get close
-  code 1000, reason `draft closed`. There is no warning first: a draft has
+  code 1000, reason `draft idle`. There is no warning first: a draft has
   no chat to post one in.
 - **Images.** `GET /draft/image/{scryfall_id}` (`?size=`, `?face=`, as
   `/catalog/image/{id}`) serves the art of the cards a draft hands out. It
@@ -1131,7 +1154,8 @@ A pasted list may name at most 2,000 cards in total (400 past that).
   reason to file a deck request.
 - `cards` is sorted by bucket in the order above, then by name.
 - `unknown` is the names the card index could not resolve; they are in
-  no bucket.
+  no bucket. `suggestions`, when there are any, maps one of them to the
+  card it was probably meant to be (the first twelve names are looked up).
 - `violations` is `deck.Validate`'s answer. It is informational and
   never blocks a report: a 60-card list still gets its buckets.
 - `source` is `moxfield`, `archidekt` or `text`. `source_url` is absent
@@ -1174,6 +1198,11 @@ the typed code, and the same `violations[]` shape a deck upload uses:
 | 422 | `unreadable_deck` | The deck was fetched but is not a list the importer can read |
 | 424 | `upstream_blocked` | The deck site's CDN is blocking this server |
 | 424 | `external_api_unavailable` | The deck site did not answer |
+
+The violation's `message` is the same sentence as `error`; the raw fetch
+error is never sent. A `text` that is only one deck link, with or without
+`https://` or words around it, is read as that link; two links are a 400,
+and so is a text with no card in it.
 
 The upstream failures are 424 (Failed Dependency): the caller's link was
 fine, and a dependency failed. Not 502: Cloudflare, in front of both
@@ -2354,7 +2383,7 @@ non-whitespace bytes of `source`:
 
 | Prefix | Detected format |
 |---|---|
-| `http://` / `https://` | `url` (S06.5+) |
+| `http://` / `https://`, or one deck link and no list (`archidekt.com/decks/123`, "my deck: https://…") | `url` (S06.5+) |
 | `{` | `moxfield` (JSON paste) |
 | anything else | `text` |
 
@@ -2432,7 +2461,7 @@ mechanics) share the same response shape. A response with fatals in
 
 ```json
 {
-  "error": "deck has validation errors",
+  "error": "This deck can't be played here yet. One thing to fix:",
   "violations": [
     { "code": "color_identity_violation", "card": "Lightning Bolt", "message": "..." }
   ],
@@ -2441,6 +2470,10 @@ mechanics) share the same response shape. A response with fatals in
   ]
 }
 ```
+
+Each violation is listed once, however many copies of the card earn it, and
+its `message` is written for the player: which card, what is wrong, what to
+change. It names the card itself, so a client need not put `card` in front.
 
 Violation codes (stable strings, keyable by the client):
 
@@ -2467,7 +2500,7 @@ Violation codes (stable strings, keyable by the client):
   `1 Cryptic Spires {choice: W, U}`, and the message says what that card
   wants. Fatal
 - `unknown_card` — decklist name that did not resolve against the
-  Scryfall index (carries `card`)
+  Scryfall index (carries `card`); the message suggests the nearest name
 - `invalid_partner_pair` — two commanders that no partner ability pairs,
   when at least one has one or is a Background: a "Partner with" card
   naming another card, a Choose a Background commander beside a card

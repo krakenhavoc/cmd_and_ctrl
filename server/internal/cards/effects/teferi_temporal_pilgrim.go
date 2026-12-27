@@ -127,7 +127,7 @@ func printedTeferiPilgrimSpiritToken() TokenTemplate {
 			Keywords:  []string{"vigilance"},
 		},
 		Triggered: []game.TriggeredAbility{
-			WheneverYouDraw("Spirit — put a +1/+1 counter on it", PutCounterOnSelf),
+			WheneverYouDraw("Spirit — put a +1/+1 counter on it", Do(CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
 		},
 		Text: "Whenever you draw a card, put a +1/+1 counter on this token.",
 	}

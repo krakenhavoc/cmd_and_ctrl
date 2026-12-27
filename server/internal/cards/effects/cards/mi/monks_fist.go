@@ -23,10 +23,10 @@ func init() {
 		OracleID:     "1b524149-340e-4f94-9520-6a5258fabb00",
 		Name:         "Monk's Fist",
 		Completeness: effects.CompletenessFull,
-		Static: []game.StaticAbility{
+		Static: effects.OnePrintedEffect("Equipped creature gets +1/+0 and is a Monk in addition to its other types.",
 			effects.PumpAttached(1, 0),
 			effects.AttachedIsAlso("Monk"),
-		},
+		),
 		Triggered: []game.TriggeredAbility{effects.JobSelect("Monk's Fist")},
 		Activated: []effects.ActivatedAbility{effects.EquipAbility("{2}")},
 	})

@@ -1,8 +1,6 @@
 package cardsch
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -18,11 +16,9 @@ import (
 // A #1572 anchor-word card: each bullet is a beginning-of-combat
 // trigger gated on its word (ADR 0071).
 //
-// "That player" in the Dragons line is the opponent whose turn it is,
-// so the target clause is "a creature the ACTIVE player controls" —
-// read off the turn cursor when the trigger goes on the stack and
-// again as it resolves, both inside that opponent's beginning of
-// combat step. An opponent with no creature drops the trigger with no
+// "That player" in the Dragons line is the player the trigger's event
+// names (CR 805.4d), read when the trigger goes on the stack and again
+// as it resolves. An opponent with no creature drops the trigger with no
 // prompt (CR 603.3d).
 //
 // No simplification.
@@ -38,18 +34,11 @@ func init() {
 					citadelSiegeCounters),
 				effects.TargetCreature("target creature you control", effects.YouControl()))),
 			effects.WhenChosen("Dragons", effects.Targeting(
-				effects.On(game.EventStepBegan, effects.AllOf(effects.StepBegan(game.StepBeginCombat, false), effects.ByAnOpponent),
+				effects.AtBeginningOfThatPlayersCombat(effects.ByAnOpponent,
 					"Citadel Siege — tap target creature that player controls", effects.TapTheFirstLegalTarget),
-				effects.TargetCreature("target creature that player controls", controlledByTheActivePlayer()))),
+				effects.ControlledByThatEventActor(effects.TargetCreature("target creature that player controls")))),
 		},
 	})
-}
-
-// controlledByTheActivePlayer is "that player controls" when "that
-// player" is the one whose turn it is. Reads the turn cursor directly
-// (isActivePlayer) because target predicates run under g.mu.
-func controlledByTheActivePlayer() effects.CardPredicate {
-	return func(g *game.Game, _ uuid.UUID, c game.Card) bool { return effects.IsActivePlayer(g, c.Controller) }
 }
 
 // citadelSiegeCounters is the Khans body.

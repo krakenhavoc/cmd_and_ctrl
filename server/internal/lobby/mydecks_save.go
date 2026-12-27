@@ -80,7 +80,9 @@ func (d *deckCheck) saveDeck(c Config, w http.ResponseWriter, r *http.Request) e
 	if err := decodeJSON(w, r, &body); err != nil {
 		return err
 	}
-	body.URL, body.Text = strings.TrimSpace(body.URL), strings.TrimSpace(body.Text)
+	if body.URL, body.Text, err = linkOrList(body.URL, body.Text); err != nil {
+		return err
+	}
 	switch {
 	case body.URL == "" && body.Text == "":
 		return httpError(http.StatusBadRequest, "send a deck link as url, or a pasted list as text")
@@ -118,7 +120,7 @@ func (d *deckCheck) saveDeck(c Config, w http.ResponseWriter, r *http.Request) e
 		}
 		// deckForURL already parsed the link without error.
 		ref, _ := deck.ParseDeckURL(body.URL)
-		entries, sourceText, sourceURL, fetched = checked.entries, entriesText(checked.entries), ref.URL(), checked.name
+		entries, sourceText, sourceURL, fetched = checked.entries, storedListText(c, checked.entries), ref.URL(), checked.name
 	} else {
 		list, err := parseList(c, body.Text)
 		if err != nil {
@@ -165,40 +167,15 @@ func (d *deckCheck) saveDeck(c Config, w http.ResponseWriter, r *http.Request) e
 	return writeJSON(w, status, saveDeckResponse{Deck: info, Replaced: replaced})
 }
 
-// entriesText renders a fetched deck as a plain-text list in sections,
-// the form a saved link deck keeps (ADR 0110 owner decision 7):
-// re-seating it, or requesting its cards, re-parses this text and never
-// calls the network.
-func entriesText(entries []deck.Entry) string {
-	var b strings.Builder
-	section := func(header string, keep func(deck.Entry) bool) {
-		wrote := false
-		for _, e := range entries {
-			if e.Count <= 0 || !keep(e) {
-				continue
-			}
-			if !wrote {
-				b.WriteString(header + "\n")
-				wrote = true
-			}
-			fmt.Fprintf(&b, "%d %s\n", e.Count, e.Name)
-		}
-	}
-	section("Commander:", func(e deck.Entry) bool { return e.IsCommander })
-	section("Mainboard:", func(e deck.Entry) bool { return !e.IsCommander && !e.IsSideboard })
-	section("Sideboard:", func(e deck.Entry) bool { return !e.IsCommander && e.IsSideboard })
-	return b.String()
-}
-
 // libraryShape is a list's commanders (one per copy, under the card
 // index's name when it knows the card) and its card count without the
-// sideboard: the two columns a library row keeps beside the list, as
+// sideboard and the companion: the two columns a library row keeps beside the list, as
 // saveToLibrary fills them from a resolved deck.
 func libraryShape(c Config, entries []deck.Entry) ([]string, int) {
 	commanders := []string{}
 	count := 0
 	for _, e := range entries {
-		if e.Count <= 0 || (e.IsSideboard && !e.IsCommander) {
+		if e.Count <= 0 || (!e.IsCommander && (e.IsSideboard || e.IsCompanion)) {
 			continue
 		}
 		count += e.Count
@@ -207,7 +184,7 @@ func libraryShape(c Config, entries []deck.Entry) ([]string, int) {
 		}
 		name := strings.TrimSpace(e.Name)
 		if c.Cards != nil {
-			if card, ok := c.Cards.FindByName(name); ok {
+			if card, ok := e.Find(c.Cards); ok {
 				name = card.Name
 			}
 		}

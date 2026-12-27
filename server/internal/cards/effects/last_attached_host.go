@@ -42,6 +42,11 @@ func LastAttachedObject(g *game.Game, item *game.StackItem) (game.ObjectRef, boo
 	if !ok {
 		return game.ObjectRef{}, false
 	}
+	return lastAttachedObjectOf(g, src)
+}
+
+// lastAttachedObjectOf is LastAttachedObject for any attachment.
+func lastAttachedObjectOf(g *game.Game, src game.ObjectRef) (game.ObjectRef, bool) {
 	info, ok := g.PermanentForEffect(src)
 	if !ok {
 		return game.ObjectRef{}, false
@@ -66,7 +71,27 @@ func LastAttachedObject(g *game.Game, item *game.StackItem) (game.ObjectRef, boo
 // Caller must hold g.mu in write mode.
 func LastAttachedHost(g *game.Game, item *game.StackItem) *game.Card {
 	ref, ok := LastAttachedObject(g, item)
-	if !ok || !OnBattlefield(g, ref.ID) {
+	if !ok {
+		return nil
+	}
+	return liveObject(g, ref)
+}
+
+// LastAttachedHostID is LastAttachedHost's ID, or uuid.Nil when there is
+// nothing to act on.
+//
+// Caller must hold g.mu in write mode.
+func LastAttachedHostID(g *game.Game, item *game.StackItem) uuid.UUID {
+	if host := LastAttachedHost(g, item); host != nil {
+		return host.InstanceID
+	}
+	return uuid.Nil
+}
+
+// liveObject is a copy of the named permanent while it is still the same
+// object on the battlefield, and nil once it is not.
+func liveObject(g *game.Game, ref game.ObjectRef) *game.Card {
+	if !OnBattlefield(g, ref.ID) {
 		return nil
 	}
 	host, ok := g.LookupCardForEffect(ref.ID)

@@ -141,6 +141,9 @@ describe("the way out", () => {
     "no_seat",
     "seat_lost",
     "seat_elsewhere",
+    "watch_lost",
+    "admin_lost",
+    "removed",
   ] as const;
 
   it.each(ALL_BANNERS)("is in the %s banner", (status) => {
@@ -155,6 +158,26 @@ describe("the way out", () => {
     expect(button?.textContent).toBe("Back to draft");
     click(button as Element);
     expect(onLeave).toHaveBeenCalledTimes(1);
+  });
+
+  it("is the draft in a match's ended banner", () => {
+    const place = { kind: "match", draftHref: "#/draft/d-1", draftSeat: true };
+    const { container } = mount({ status: "table_missing", place, onRetry: vi.fn() });
+    expect(container.querySelector("button.retry")).toBeNull();
+    const link = container.querySelector("a.leave");
+    expect(link?.textContent).toBe(L.draftBackToDraft);
+    expect(link?.getAttribute("href")).toBe("#/draft/d-1");
+  });
+
+  // #8907: Back must not lead to a practice game that is over.
+  it("opens another practice game in this one's place", () => {
+    location.hash = "#/games/old";
+    const before = history.length;
+    const { container } = mount({ status: "table_missing", place: { kind: "practice" } });
+    expect(container.querySelector("a.also")?.getAttribute("href")).toBe("#/lobby");
+    click(container.querySelector("a.leave") as Element);
+    expect(location.hash).toBe("#/practice");
+    expect(history.length).toBe(before);
   });
 
   it("sits beside Try again for a missing table and Back to your seat", () => {

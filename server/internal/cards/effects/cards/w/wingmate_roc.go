@@ -1,8 +1,6 @@
 package cardsw
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -36,15 +34,9 @@ func init() {
 				"Wingmate Roc — raid: create a 3/4 white Bird creature token with flying",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("3/4 white Bird with flying"), N: 1}))),
 			effects.WheneverThisAttacks("Wingmate Roc — you gain 1 life for each attacking creature",
-				func(g *game.Game, item *game.StackItem) error {
-					n := 0
-					for _, c := range g.BattlefieldCardsForEffect() {
-						if c.IsCreature() && c.AttackingTarget != uuid.Nil {
-							n++
-						}
-					}
-					return effects.GainLife{Amount: n}.Apply(effects.NewContext(g, item))
-				}),
+				effects.Do(effects.GainLifeForEach{Name: "attacking creature", Count: func(ctx *effects.Context) int {
+					return effects.AttackingCreatureCount(ctx.Game)
+				}})),
 		},
 	})
 }

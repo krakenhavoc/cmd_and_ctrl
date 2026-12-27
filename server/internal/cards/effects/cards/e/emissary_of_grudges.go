@@ -48,7 +48,7 @@ func init() {
 			Targets:   effects.TargetSpellOrAbility("target spell or ability"),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
-				chosen, _ := g.SecretChosenPlayerOf(item.SourceCardID)
+				chosen := effects.TheRevealedPlayer(ctx)
 				if chosen == uuid.Nil {
 					return nil
 				}

@@ -28,6 +28,10 @@ func inertCounterKind(kind string) bool {
 	return true
 }
 
+// InertCounterKind is inertCounterKind for internal/legal, which asks it
+// about a counter an activation's cost removes (#7787).
+func InertCounterKind(kind string) bool { return inertCounterKind(kind) }
+
 // lastCounterTakenLocked reports a permanent whose last counter of some
 // kind the batch's FootprintRemoveCounterFromSource steps could take
 // between them. A static of its own can turn off there (Arixmethes stops

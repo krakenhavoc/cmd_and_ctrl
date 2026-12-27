@@ -1,6 +1,8 @@
 package effects
 
 import (
+	"slices"
+
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
@@ -47,41 +49,13 @@ func Cmdr2S50ShareAllCardTypes(a, b game.Card) bool {
 	return true
 }
 
-// cmdr2S50PlayHiddenCard is "you may play" ONE named card the source's
-// hideaway exiled: grantHiddenPlay's two shapes (a land is played now with
-// the turn's land drop; a spell is a {0} grant cast right after, ADR 0091)
-// over a card the caller picked, for a source that hid more than one card
-// (Evercoat Ursine's two hideaway abilities). The exile is the link
-// (CR 607.2a), so a card that is no longer hidden by that object is ignored.
-// A caller declares HiddenPlayCaveat.
+// Cmdr2S50PlayHiddenCard is "you may play" ONE named card the source's
+// hideaway exiled: GrantHiddenPlay's offer (ADR 0091) over a card the
+// caller picked, for a source that hid more than one card (Evercoat
+// Ursine's two hideaway abilities). The exile is the link (CR 607.2a), so a
+// card that is no longer hidden by that object is ignored.
 func Cmdr2S50PlayHiddenCard(g *game.Game, player uuid.UUID, source game.PermissionCardRef, id uuid.UUID, label string) {
-	stillHidden := false
-	for _, h := range g.HiddenCardsForEffect(source) {
-		if h == id {
-			stillHidden = true
-		}
+	if slices.Contains(g.HiddenCardsForEffect(source), id) {
+		offerHiddenCard(g, player, source.ID, id, label)
 	}
-	if !stillHidden {
-		return
-	}
-	if c, ok := g.LookupCardForEffect(id); ok && c.IsLand() {
-		if !g.CanPlayLandDuringResolutionForEffect(player, id) {
-			return
-		}
-		_ = g.QueueMayCastKeyedForEffect(game.MayCastPrompt{
-			Chooser:  player,
-			Source:   source.ID,
-			Card:     id,
-			Question: label + " — play " + c.Name + "?",
-		}, hideawayPlayLand, nil)
-		return
-	}
-	g.GrantCastPermissionOverCardForEffect(id, game.CastPermission{
-		Player: player,
-		Zone:   game.ZoneExile,
-		Cost:   "{0}",
-		Timing: game.TimingFlash,
-		Source: source.ID,
-		Label:  label,
-	})
 }

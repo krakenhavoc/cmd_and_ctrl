@@ -30,7 +30,7 @@ function isLive(s: Session): boolean {
 
 // readShared is the stored session: null when there is none (signed
 // out), undefined when it cannot be read or is no longer good.
-function readShared(): Session | null | undefined {
+export function readShared(): Session | null | undefined {
   try {
     const raw = localStorage.getItem(SESSION_KEY);
     if (raw === null) return null;

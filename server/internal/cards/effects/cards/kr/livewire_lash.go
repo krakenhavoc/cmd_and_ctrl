@@ -26,6 +26,7 @@ func init() {
 		"Livewire Lash — this creature deals 2 damage to any target", effects.DamageToFirstTarget(2))
 	ping.Targets = effects.TargetAny()
 	ping.Purpose = effects.ForTargets(effects.DamageToTarget(0, 2))
+	ping.Purpose.TargetPunish = &game.TargetPunish{Damage: 2, Hits: game.PunishAnyTarget, SpellsOnly: true}
 	effects.Register(effects.Spec{
 		OracleID:     "9d3f1b93-ec3b-47eb-bd93-89890fd33ccb",
 		Name:         "Livewire Lash",

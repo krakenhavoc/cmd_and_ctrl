@@ -1,6 +1,8 @@
 package cardsbl
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -56,13 +58,9 @@ func BloodbondMarchReturn(g *game.Game, item *game.StackItem) error {
 		return nil
 	}
 	ctx := effects.NewContext(g, item)
+	var together []uuid.UUID
 	for _, p := range effects.TablePlayers(ctx) {
-		ids := effects.GyCardIDs(g, p, func(c game.Card) bool { return game.CardNameMatches(c, name) })
-		for _, id := range ids {
-			if err := (effects.ReturnFromGraveyard{Target: id, Dest: game.ZoneBattlefield}).Apply(ctx); err != nil {
-				return err
-			}
-		}
+		together = append(together, effects.GyCardIDs(g, p, func(c game.Card) bool { return game.CardNameMatches(c, name) })...)
 	}
-	return nil
+	return effects.ReturnFromGraveyardTogether{Targets: together}.Apply(ctx)
 }

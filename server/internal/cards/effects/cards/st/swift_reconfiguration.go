@@ -49,7 +49,7 @@ func init() {
 					c.Subtypes = append(c.Subtypes, source.TextSubtypes("Vehicle")...)
 				},
 			},
-			effects.GrantAbilities(effects.AttachedToSource, swiftReconfigurationCrewGrant),
+			effects.ContinuesFromEarlierLayer(effects.GrantAbilities(effects.AttachedToSource, swiftReconfigurationCrewGrant)),
 		},
 	})
 }

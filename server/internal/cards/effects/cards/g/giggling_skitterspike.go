@@ -25,8 +25,10 @@ import (
 // declares its footprint (#8659): a batch beside it that touches neither the
 // Skitterspike nor a player's life doesn't ask for an order.
 //
-// The declared Purpose is the attack's firing alone (#7638): a bot reads it
-// into its own attack, and nothing reads the block's or the target's.
+// The declared Purpose is the attack's firing (#7638), which a bot reads
+// into its own attack, and the target's (TargetPunish, #9045), which a bot
+// charges to a spell it would aim at the Skitterspike. Nothing reads the
+// block's.
 //
 // No simplification.
 func init() {
@@ -42,7 +44,8 @@ func init() {
 					return effects.AttackDeclared(ev, source) || effects.SelfBlocksOnce(ev, source) || effects.SelfTargetedByASpell(ev, source, c, g)
 				},
 				"Giggling Skitterspike — damage equal to its power to each opponent",
-				effects.Do(effects.ThisDealsDamageEqualToItsPowerToEachOpponent{})), game.Purpose{Fires: game.FiresSelfAttacks, DamageEachOpponentPower: true}),
+				effects.Do(effects.ThisDealsDamageEqualToItsPowerToEachOpponent{})), game.Purpose{Fires: game.FiresSelfAttacks, DamageEachOpponentPower: true,
+				TargetPunish: &game.TargetPunish{DamageSourcePower: true, Hits: game.PunishEachOpponent, SpellsOnly: true}}),
 		},
 	})
 }

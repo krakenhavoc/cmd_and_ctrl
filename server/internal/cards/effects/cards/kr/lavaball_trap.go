@@ -34,14 +34,7 @@ func init() {
 		}},
 		Targets: effects.TargetPermanent("two target lands", effects.Land()).WithCount(2, 2),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
-			for _, t := range ctx.LegalTargets() {
-				if t.Kind != game.TargetCard {
-					continue
-				}
-				if err := (effects.DestroyTarget{Target: t.ID}).Apply(ctx); err != nil {
-					return err
-				}
-			}
+			ctx.Game.DestroyPermanentsForEffect(effects.LegalTargetCardIDs(ctx))
 			return effects.DamageEachMatching(ctx, effects.Creature(), 4)
 		},
 	})

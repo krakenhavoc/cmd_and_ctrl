@@ -30,7 +30,7 @@ func init() {
 		Static:          []game.StaticAbility{effects.OldB034HellbentKeyword("lifelink")},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{B}, Discard a card: This creature gains indestructible until end of turn. Tap it.",
-			Purpose: game.Purpose{Answers: game.AnswerSurvive},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 			Cost:    effects.Plus(effects.ManaCost("{B}"), effects.DiscardACard()),
 			Effect:  effects.OldB034GrantIndestructibleThenTap,
 		}},

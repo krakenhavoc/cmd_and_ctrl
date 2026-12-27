@@ -21,18 +21,17 @@ import (
 // THIS Wiretapping hid, captured as the object as the trigger is built
 // (CR 607.2a). The nine-card check is the draw's continuation, so it reads
 // the hand after the card has really landed even when the draw pauses on a
-// prompt. The free play is grantHiddenPlay (ADR 0091).
+// prompt. The free play is GrantHiddenPlay's offer as the
+// trigger resolves (ADR 0091).
 //
-// Simplification: a hidden spell may wait until later in the turn
-// (effects.HiddenPlayCaveat).
+// No simplification.
 const wiretappingLabel = "Wiretapping — draw a card, then if you have nine or more cards in hand, you may play the exiled card"
 
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "befc5986-f06c-40a4-98ee-ffcace4ceaa8",
 		Name:         "Wiretapping",
-		Completeness: effects.CompletenessCaveats,
-		Caveats:      []string{effects.HiddenPlayCaveat},
+		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Hideaway("Wiretapping", 5),
 			{

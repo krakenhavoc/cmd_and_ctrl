@@ -329,6 +329,31 @@ func TestEmperorKeyedEffectsSkipWhatIsOutOfRange(t *testing.T) {
 	}
 }
 
+// The batches without a continuation leave out what is out of range as the
+// single verbs do (#9112).
+func TestEmperorBatchEffectsSkipWhatIsOutOfRange(t *testing.T) {
+	for name, move := range map[string]func(*Game, []uuid.UUID) int{
+		"destroy":   func(g *Game, ids []uuid.UUID) int { return g.DestroyPermanentsForEffect(ids) },
+		"exile":     func(g *Game, ids []uuid.UUID) int { return g.ExileCardsForEffect(ids) },
+		"return":    func(g *Game, ids []uuid.UUID) int { return g.BounceCardsToHandForEffect(ids) },
+		"sacrifice": func(g *Game, ids []uuid.UUID) int { return g.SacrificeAllForEffect(uuid.Nil, ids) },
+	} {
+		g := newEmperorGame(t)
+		var far, near uuid.UUID
+		g.WithWriteLock(func() {
+			far = pushReadyAttackerForTest(g, g.Seats[3].ID, "Far", 2)
+			near = pushReadyAttackerForTest(g, g.Seats[5].ID, "Near", 2)
+		})
+		resolvingAs(g, g.Seats[0].ID, func() { move(g, []uuid.UUID{far, near}) })
+		if _, ok := battlefieldCardByID(g, far); !ok {
+			t.Errorf("%s: a creature out of range left the battlefield", name)
+		}
+		if _, ok := battlefieldCardByID(g, near); ok {
+			t.Errorf("%s: a creature in range stayed", name)
+		}
+	}
+}
+
 // CR 801.10 for "each player sacrifices" and "each player discards": a
 // player out of the controller's range is not asked. The general on seat
 // 0 reaches seats 0, 1 and 5, so three of the six are asked.

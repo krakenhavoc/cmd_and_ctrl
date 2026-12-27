@@ -26,7 +26,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{B}, Sacrifice a creature: Regenerate this creature.",
-			Purpose: game.Purpose{Answers: game.AnswerSurvive | game.AnswerSacOutlet},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive | game.AnswerSacOutlet, SurvivesSourceOnly: true},
 			Cost:    effects.Plus(effects.ManaCost("{1}{B}"), effects.SacrificeACreature()),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.Regenerate{Target: item.SourceCardID}.Apply(effects.NewContext(g, item))

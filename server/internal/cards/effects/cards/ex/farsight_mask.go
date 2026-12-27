@@ -30,7 +30,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.InterveningIf(effects.CondBoard{Name: "this artifact is untapped", Test: func(ctx *effects.Context) bool {
-				return effects.B26SourceOnBattlefieldUntapped(ctx.Game, ctx.Item)
+				return effects.B26SourceUntapped(ctx.Game, ctx.Item)
 			}}, draw),
 		},
 	})

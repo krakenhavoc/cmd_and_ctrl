@@ -22,6 +22,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Sacrifice this creature: Counter target red instant or sorcery spell.",
+			Purpose: effects.ForTargets(effects.CountersTarget(0)),
 			Cost:    effects.SacrificeThis(),
 			Targets: effects.TargetSpell("target red instant or sorcery spell", effects.And(effects.OfColor("R"), effects.Or(effects.Instant(), effects.Sorcery()))),
 			Effect:  effects.S82OldB700CounterTheTargetItem,

@@ -21,6 +21,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{G}, {T}: Counter target activated ability from an artifact source.",
+			Purpose: effects.ForTargets(effects.CountersTarget(0)),
 			Cost:    effects.Plus(effects.ManaCost("{1}{G}"), effects.TapCost()),
 			Targets: effects.TargetSpellOrAbility("target activated ability from an artifact source", effects.AnActivatedAbilityItem(), effects.OldB607FromAnArtifactSource()),
 			Effect:  effects.CounterTheChosenSpell,

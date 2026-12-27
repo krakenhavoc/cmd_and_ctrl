@@ -64,6 +64,8 @@ describe("keywordCastWords (#4243, #4250)", () => {
       many: "a spell from your hand",
     });
     expect(keywordCastWords("free_cast", "Leave it in exile")?.ifNot).toBe("it stays in exile");
+    // #9082: a hideaway card's hidden spell.
+    expect(keywordCastWords("free_cast", "Leave it hidden")?.ifNot).toBe("it stays in exile");
     expect(keywordCastWords("free_cast", "Leave it in their hand")?.ifNot).toBe(
       "it stays in their hand",
     );

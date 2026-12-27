@@ -25,7 +25,7 @@ func init() {
 		Static:       []game.StaticAbility{effects.GrantToAttached("reach")},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{G}: Return this Aura to its owner's hand.",
-			Purpose: game.Purpose{Answers: game.AnswerSurvive},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 			Cost:    effects.ManaCost("{G}"),
 			Effect:  effects.Do(effects.Instruction(effects.StdB9ReturnThisToHand)),
 		}},

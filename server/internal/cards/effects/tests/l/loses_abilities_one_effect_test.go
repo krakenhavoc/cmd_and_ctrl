@@ -73,6 +73,24 @@ func TestOnePrintedEffectOutlivesItsSourcesAbilities(t *testing.T) {
 			oneEffectWant{p: 3, tough: 3}},
 		{"March of the Machines", "Enchantment", game.Card{TypeLine: "Artifact", ManaCost: "{3}"}, false, 0,
 			oneEffectWant{p: 3, tough: 3}},
+		{"Life and Limb", "Enchantment", game.Card{TypeLine: "Basic Land — Forest"}, false, 0,
+			oneEffectWant{p: 1, tough: 1, subtype: "Saproling", green: true}},
+		{"Nature's Revolt", "Enchantment", game.Card{TypeLine: "Land"}, false, 0,
+			oneEffectWant{p: 2, tough: 2}},
+		{"Natural Emergence", "Enchantment", game.Card{TypeLine: "Land"}, false, 0,
+			oneEffectWant{p: 2, tough: 2, keywords: []string{"first strike"}}},
+		{"Aurification", "Enchantment", game.Card{TypeLine: "Creature — Wurm", Power: 6, Toughness: 6, Counters: map[string]int{"gold": 1}}, false, 0,
+			oneEffectWant{keywords: []string{"defender"}, subtype: "Wall"}},
+		{"Bludgeon Brawl", "Enchantment", game.Card{TypeLine: "Artifact", ManaCost: "{3}"}, false, 0,
+			oneEffectWant{grants: 2, subtype: "Equipment"}},
+		{"Armed with Proof", "Enchantment", game.Card{TypeLine: "Artifact — Clue"}, false, 0,
+			oneEffectWant{grants: 2, subtype: "Equipment"}},
+		{"Mister Cheddar, Cheese Sliver", "Legendary Creature — Rat Sliver", game.Card{TypeLine: "Creature — Rat", Power: 6, Toughness: 6}, false, 0,
+			oneEffectWant{keywords: []string{"ratmanship"}, subtype: "Sliver"}},
+		{"Jandor, Fortuned Traveler", "Legendary Creature — Human Citizen", game.Card{TypeLine: "Creature — Horse", Power: 6, Toughness: 6}, false, 0,
+			oneEffectWant{grants: 1, subtype: "Mount"}},
+		{"Sigarda's Summons", "Enchantment", game.Card{TypeLine: "Creature — Wurm", Power: 6, Toughness: 6, Counters: map[string]int{game.CounterPlusOne: 1}}, false, 0,
+			oneEffectWant{p: 5, tough: 5, keywords: []string{"flying"}, subtype: "Angel"}},
 	} {
 		for _, silenced := range []bool{false, true} {
 			g := effectstest.NewCatalogGame(t)
@@ -149,6 +167,16 @@ func TestOnePrintedEffectIsOneWholeRow(t *testing.T) {
 		"Opalescence":                   "and has base power and base toughness",
 		"Starfield of Nyx":              "and has base power and base toughness",
 		"March of the Machines":         "artifact creature with power and toughness",
+		"Life and Limb":                 "1/1 green Saproling creatures and Forest lands",
+		"Nature's Revolt":               "2/2 creatures that are still lands",
+		"Natural Emergence":             "2/2 creatures with first strike",
+		"Aurification":                  "and has defender",
+		"Bludgeon Brawl":                "an Equipment with equip {X} and",
+		"Armed with Proof":              "Equipment in addition to their other types and have",
+		"Mister Cheddar, Cheese Sliver": "Rat Slivers in addition to their other types and have ratmanship",
+		"On Serra's Wings":              "is legendary, gets +1/+1, and has flying",
+		"Blue Mage's Cane":              "gets +0/+2, is a Wizard in addition to its other types, and has",
+		"Dismiss into Dream":            "Illusion in addition to its other types and has",
 	} {
 		n := 0
 		for _, r := range game.AbilityRowsOf(game.Card{Name: name, OracleID: lastHostOracle(t, name)}) {
@@ -217,5 +245,36 @@ func TestASeparateAbilityStopsWithItsSource(t *testing.T) {
 		if p, _ := effectstest.PtOf(t, g, token); p != want {
 			t.Errorf("silenced %v: the token's power is %d, want %d", silenced, p, want)
 		}
+	}
+}
+
+// The parts of one printed ability on an Aura, an Equipment and a creature that
+// changes itself (#9116).
+func TestOnePrintedEffectOfAnAuraAnEquipmentAndASelfChange(t *testing.T) {
+	for _, silenced := range []bool{false, true} {
+		g := effectstest.NewCatalogGame(t)
+		me := g.Seats[0]
+		host := effectstest.B12Creature(g, me.ID, "Host", "Creature — Wurm", 3, 3)
+		effectstest.AdvanceToMain(t, g)
+		wings := effectstest.Enchant(t, g, "On Serra's Wings", lastHostOracle(t, "On Serra's Wings"), host)
+		if silenced {
+			effectstest.Gl6LoseAllAbilities(g, wings)
+		}
+		assertOneEffect(t, g, host, oneEffectWant{p: 4, tough: 4, keywords: []string{"flying", "vigilance", "lifelink"}}, "On Serra's Wings", silenced)
+
+		cane := effectstest.SeedEquipment(g, me.ID, "Blue Mage's Cane", lastHostOracle(t, "Blue Mage's Cane"))
+		effectstest.FloatForTest(g, me, "CCCC")
+		effectstest.EquipTo(t, g, me.ID, cane, host)
+		if silenced {
+			effectstest.Gl6LoseAllAbilities(g, cane)
+		}
+		assertOneEffect(t, g, host, oneEffectWant{p: 4, tough: 6, grants: 1, subtype: "Wizard"}, "Blue Mage's Cane", silenced)
+
+		operative := effectstest.B12Push(g, me.ID, "Futurist Operative", "Creature — Human Ninja", lastHostOracle(t, "Futurist Operative"), 3, 4)
+		g.WithWriteLock(func() { _ = g.TapTargetForEffect(operative) })
+		if silenced {
+			effectstest.Gl6LoseAllAbilities(g, operative)
+		}
+		assertOneEffect(t, g, operative, oneEffectWant{p: 1, tough: 1, subtype: "Citizen"}, "Futurist Operative", silenced)
 	}
 }

@@ -97,11 +97,7 @@ var fugitiveExiled = effects.RegisterPermanentsPick("prompt-run/fugitive-of-the-
 		if len(artifacts) != 1 || len(r.Carry) != 1 {
 			return nil
 		}
-		for _, id := range []uuid.UUID{r.Carry[0], artifacts[0]} {
-			if err := (effects.ExileTarget{Target: id}).Apply(ctx); err != nil {
-				return err
-			}
-		}
+		ctx.Game.ExileCardsForEffect([]uuid.UUID{r.Carry[0], artifacts[0]})
 		doctor := ctx.TextSubtype("Doctor")
 		return effects.SearchLibrary{
 			Player:    ctx.Controller(),

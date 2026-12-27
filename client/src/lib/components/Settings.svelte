@@ -1935,8 +1935,9 @@
     accent-color: var(--accent);
     margin: 0;
   }
+  /* Shrinks: a long option must not push the panel sideways. */
   select {
-    flex: 0 0 auto;
+    flex: 0 1 auto;
     min-width: 160px;
     padding: 6px 10px;
     font-size: 12.5px;

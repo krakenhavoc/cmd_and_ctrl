@@ -58,13 +58,9 @@ func OldB708YouWereAttackedThisStep() ActivationCondition {
 	}
 }
 
-// OldB708DestroyLands destroys the chosen lands one by one.
+// OldB708DestroyLands destroys the chosen lands together.
 func OldB708DestroyLands(ctx *Context, ids []uuid.UUID) error {
-	for _, id := range ids {
-		if err := (DestroyTarget{Target: id}).Apply(ctx); err != nil {
-			return err
-		}
-	}
+	ctx.Game.DestroyPermanentsForEffect(ids)
 	return nil
 }
 

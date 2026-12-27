@@ -261,21 +261,12 @@ func WheneverEquippedCreatureDealsCombatDamage(label string, effect Effect) game
 	return OncePerBatch(OnCombatDamage(B43AttachedCreatureDealtCombatDamage, label, effect))
 }
 
-// b43AttachedCreature is "equipped creature" read off the Equipment —
-// the instance it is attached to right now, or false when it is
-// attached to nothing.
-//
-// Read live rather than cached: an Equipment that came unattached
-// between the activation and the resolution equips nothing, and the
-// bullet that would have grown its host does nothing at all, which is
-// what the printed card does.
-func B43AttachedCreature(g *game.Game, equipment uuid.UUID) (uuid.UUID, bool) {
-	c, ok := g.LookupCardForEffect(equipment)
-	if !ok || c.AttachedTo.Kind != game.TargetCard || c.AttachedTo.ID == uuid.Nil {
-		return uuid.Nil, false
-	}
-	host, ok := g.LookupCardForEffect(c.AttachedTo.ID)
-	if !ok || !host.IsCreature() {
+// B43AttachedCreature is "equipped creature" or "enchanted creature" in the
+// resolving ability of an attachment (LastAttachedHost). False when there is
+// none, or it is not a creature any more.
+func B43AttachedCreature(g *game.Game, item *game.StackItem) (uuid.UUID, bool) {
+	host := LastAttachedHost(g, item)
+	if host == nil || !host.IsCreature() {
 		return uuid.Nil, false
 	}
 	return host.InstanceID, true

@@ -47,7 +47,7 @@ func init() {
 // nonlegendary copy, which then gains haste.
 func helmOfTheHostCopyEquippedCreature(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
-	tmpl, ok := effects.AttachedHostCopyTemplate(ctx)
+	tmpl, ok := effects.LastAttachedHostTokenTemplate(g, item)
 	if !ok {
 		return nil
 	}

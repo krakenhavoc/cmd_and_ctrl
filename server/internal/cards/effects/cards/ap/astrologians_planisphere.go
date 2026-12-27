@@ -45,10 +45,10 @@ func init() {
 			Triggered: []game.TriggeredAbility{grow},
 			Text:      "Whenever you cast a noncreature spell and whenever you draw your third card each turn, put a +1/+1 counter on this creature.",
 		}},
-		Static: []game.StaticAbility{
+		Static: effects.OnePrintedEffect("Equipped creature is a Wizard in addition to its other types and has \"Whenever you cast a noncreature spell and whenever you draw your third card each turn, put a +1/+1 counter on this creature.\"",
 			effects.AttachedIsAlso("Wizard"),
 			effects.GrantAbilitiesToAttached(counterKey),
-		},
+		),
 		Triggered: []game.TriggeredAbility{effects.JobSelect("Astrologian's Planisphere")},
 		Activated: []effects.ActivatedAbility{effects.EquipAbility("{2}")},
 	})

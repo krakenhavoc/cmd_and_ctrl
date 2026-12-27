@@ -18,18 +18,17 @@ import (
 // on the stack). The Treasure lands first, so it can help pay; the payment
 // is Balthier and Fran's MayPay, and the hidden card is the one THIS
 // Widespread Thieving hid, carried as the object captured as the trigger was
-// built (CR 607.2a). The free play is grantHiddenPlay (ADR 0091).
+// built (CR 607.2a). The free play is GrantHiddenPlay's offer as the
+// trigger resolves (ADR 0091).
 //
-// Simplification: a hidden spell may wait until later in the turn
-// (effects.HiddenPlayCaveat).
+// No simplification.
 const widespreadThievingLabel = "Widespread Thieving — create a Treasure, then you may pay {W}{U}{B}{R}{G} to play the exiled card"
 
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "2c2e4b19-ac88-426a-9f1b-ac305cd512e8",
 		Name:         "Widespread Thieving",
-		Completeness: effects.CompletenessCaveats,
-		Caveats:      []string{effects.HiddenPlayCaveat},
+		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Hideaway("Widespread Thieving", 5),
 			{

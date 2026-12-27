@@ -39,7 +39,7 @@ func init() {
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				x := effects.CountersOnThisAsItResolves(game.CounterCharge)(ctx)
-				src, ok := g.LookupCardForEffect(item.SourceCardID)
+				src, ok := ctx.SourcePermanent() // CR 608.2h, #9113
 				if !ok || src.ChosenColor == "" || src.NamedTribe == "" {
 					return nil
 				}

@@ -22,10 +22,8 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Killer Service — create a Food token for each opponent",
-				func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
-					return effects.CreateToken{Template: effects.FoodToken(), N: len(ctx.Opponents())}.Apply(ctx)
-				}),
+				effects.Do(effects.CreateTokensForEach{Template: effects.FoodToken(), Name: "opponent you have",
+					Read: game.FootprintCondOpponents, Count: effects.OpponentCount})),
 			effects.AtYourEndStep("Killer Service — you may pay {2} and sacrifice a token to create a 4/4 Rhino Warrior", effects.Cmdr2S18KillerServiceOffer),
 		},
 	})

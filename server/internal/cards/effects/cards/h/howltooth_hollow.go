@@ -18,8 +18,7 @@ import (
 // asked as the ability resolves: every player still in the game has an empty
 // hand.
 //
-// Simplification: a hidden spell may wait until later in the turn
-// (effects.HiddenPlayCaveat).
+// No simplification.
 func init() {
 	effects.Register(effects.HideawayLandSpec("463fc699-f4fc-4112-a6b3-6dcb642203e6", "Howltooth Hollow", "B",
 		"if each player has no cards in hand", func(g *game.Game, _ uuid.UUID) bool {

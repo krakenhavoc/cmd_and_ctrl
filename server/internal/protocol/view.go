@@ -4638,7 +4638,8 @@ type CardView struct {
 
 	// CantBlockAlone marks a creature that "can't block alone" (#5396,
 	// game.BlockRule.NotAlone; CR 506.5, 509.1b): it may block only
-	// beside another blocker of its controller's. Public, read off its
+	// beside another blocker of its controller's, or of their teammate's
+	// in Two-Headed Giant (CR 805.10d). Public, read off its
 	// abilities; cleared on a face-down permanent.
 	CantBlockAlone bool `json:"cant_block_alone,omitempty"`
 	// GoadedBy is the player ID whose goad on this creature is the most
@@ -5549,6 +5550,15 @@ type CastSurfaceView struct {
 	// Zero for a flashback that is mana alone, and set only beside
 	// FlashbackCost.
 	FlashbackLife int `json:"flashback_life,omitempty"`
+	// CantBeCountered is true when a cast of this card by the seat reading
+	// it could not be countered as the board stands (#9047): its own
+	// printed "this spell can't be countered", a permanent's static, or a
+	// grant on the seat, "the next spell you cast" included. A condition
+	// read off the spell on the stack (Banefire's X) and the mana that pays
+	// for it (Cavern of Souls) are not known before the cast and are left
+	// out. One seat's answer, so no other viewer reads it. On the stack the
+	// item says so itself (StackItemView.CantBeCountered).
+	CantBeCountered bool `json:"cant_be_countered,omitempty"`
 	// JumpStartCost and RetraceCost are FlashbackCost's siblings for a
 	// card in HAND with jump-start (CR 702.133a) or retrace (CR 702.81a),
 	// #6639: the mana part of the graveyard cast, which is the card's own
@@ -8569,6 +8579,8 @@ func (s castStamps) publicIn(kind game.ZoneKind) castStamps {
 	s.CastCreatureTypes = nil
 	s.ReductionColors = nil
 	s.Clauses = nil
+	// #9047: and so is whether that seat's cast can be countered.
+	s.CantBeCountered = false
 	// #1389: a price is one seat's answer — a cost modifier may be
 	// scoped to one player.
 	s.CastPrices = nil
@@ -9454,6 +9466,9 @@ func castStampsBaseFor(g *game.Game, caster uuid.UUID, c *CardView, f castFace, 
 		}
 	}
 	gated := castGateFace(live, offers)
+	if haveLive && !live.IsLand() {
+		out.CantBeCountered = g.CastCantBeCounteredLocked(caster, live) // #9047
+	}
 	if haveLive && !live.IsLand() {
 		if err := g.CastGateLocked(caster, gated, kind, game.CastSpellParams{}); err != nil {
 			// A card the gate refuses is not a cast surface, whatever
@@ -15816,6 +15831,7 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	// #6639: and so does a printed flashback cost.
 	out.FlashbackCost = ""
 	out.FlashbackLife = 0
+	out.CantBeCountered = false // #9047
 	out.JumpStartCost = ""
 	out.RetraceCost = ""
 	// #6900: a printed dredge names the card too.

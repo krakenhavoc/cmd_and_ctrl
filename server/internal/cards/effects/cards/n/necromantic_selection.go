@@ -43,10 +43,12 @@ func init() {
 var necromanticSelectionReturn = effects.MassTail("mass/necromantic-selection-return", func(ctx *effects.Context, swept []game.Card, _ int) error {
 	var candidates []uuid.UUID
 	for _, c := range swept {
-		if c.IsToken() || !c.IsCreature() {
+		if z := ctx.Game.FindCardZoneForEffect(c.InstanceID); z == nil || z.Kind != game.ZoneGraveyard {
 			continue
 		}
-		if z := ctx.Game.FindCardZoneForEffect(c.InstanceID); z != nil && z.Kind == game.ZoneGraveyard {
+		// The card in the graveyard, not the permanent that died: an
+		// animated land or a crewed Vehicle is no creature card (#9117).
+		if card, ok := ctx.Game.LookupCardForEffect(c.InstanceID); ok && !card.IsToken() && card.IsCreature() {
 			candidates = append(candidates, c.InstanceID)
 		}
 	}

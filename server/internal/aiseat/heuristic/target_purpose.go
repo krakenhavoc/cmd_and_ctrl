@@ -443,6 +443,12 @@ func (p *Policy) pricedTargetsGross(st *state, targets []targetRef, entryOf func
 			rest = append(rest, t)
 			continue
 		}
+		// #9157: basic lands a player untaps (gift_to_player.go).
+		if v, ok := p.untapBasicsPick(st, t, e, source); ok {
+			cards += v
+			priced = true
+			continue
+		}
 		damage := lethality && e != nil && e.Damage > 0
 		if !givesPlayer(e) && !damage {
 			rest = append(rest, t)

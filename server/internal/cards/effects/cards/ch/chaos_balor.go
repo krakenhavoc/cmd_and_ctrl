@@ -39,6 +39,7 @@ func init() {
 		},
 		"Chaos Balor — choose two; each mode must target a different player",
 		func(*game.Game, *game.StackItem) error { return nil })
+	trigger.Purpose.HitsUntargetedPermanents = true
 	trigger.Modes = effects.ChooseN("Choose two", 2, 2,
 		effects.ModeDoing("Target player discards all the cards in their hand, then seeks that many nonland cards.", targetPlayer(), effects.Gap7ChaosBalorDiscardSeek),
 		effects.ModeDoing("Chaos Balor deals 2 damage to target player and they create two Treasure tokens.", targetPlayer(), effects.Gap7ChaosBalorDamageTreasures),

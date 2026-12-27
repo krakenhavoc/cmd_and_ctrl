@@ -22,9 +22,9 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
 		Purpose:      game.Purpose{Aura: game.AuraBenefit},
-		Static: []game.StaticAbility{
+		Static: effects.OnePrintedEffect("Enchanted creature gets +3/+1 and is black.",
 			effects.PumpAttached(3, 1),
 			effects.SetAttachedColors("B"),
-		},
+		),
 	})
 }

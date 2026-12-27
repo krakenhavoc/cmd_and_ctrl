@@ -1,6 +1,8 @@
 package cardsex
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -42,14 +44,14 @@ func init() {
 			if !ctx.HasMode(1) {
 				return nil
 			}
+			var ids []uuid.UUID
 			for _, t := range effects.OptionTargets(ctx, 1) {
 				if t.Kind != game.TargetCard {
 					continue
 				}
-				if err := (effects.DestroyTarget{Target: t.ID, CantBeRegenerated: true}).Apply(ctx); err != nil {
-					return err
-				}
+				ids = append(ids, t.ID)
 			}
+			ctx.Game.DestroyPermanentsForEffect(ids, game.DestroyOptions{CantBeRegenerated: true})
 			that := ctx.ModeChooser()
 			if ctx.Game.PlayerByIDForEffect(that) == nil {
 				return nil

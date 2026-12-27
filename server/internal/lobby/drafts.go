@@ -45,6 +45,20 @@ var (
 	ErrDraftNoMatch = errors.New("lobby: this seat has no match to play right now")
 )
 
+// DraftRunningError refuses a create that would end the creator's
+// unfinished draft while other people are in it, until the create names
+// that draft in DraftSpec.Replace (#9237).
+type DraftRunningError struct {
+	ID   uuid.UUID
+	Name string
+	// Others is how many people besides the creator hold a seat in it.
+	Others int
+}
+
+func (e *DraftRunningError) Error() string {
+	return "you already have a draft going with other people in it, and creating another ends it"
+}
+
 // draftEntry is one live draft. Its fields are fixed at creation.
 type draftEntry struct {
 	room *draft.Room
@@ -99,6 +113,9 @@ type DraftSpec struct {
 	// (uuid.Nil for a visitor).
 	HostName string
 	HostUser uuid.UUID
+	// Replace is the creator's own unfinished draft they have agreed to
+	// end, or uuid.Nil. It is asked for only when other people are in it.
+	Replace uuid.UUID
 	// Solo makes a visitor's draft: no invite, bots in every other
 	// seat.
 	Solo bool
@@ -112,7 +129,8 @@ type DraftSpec struct {
 // It is held to ADR 0148's load cap as a table is: the cost of the
 // draft with its creator is reserved first, and a refused create costs
 // nothing. A signed-in creator holds one unfinished draft at a time; a
-// new one closes the old.
+// new one closes the old, which is *DraftRunningError when other people
+// are in the old one and spec.Replace does not name it.
 func (l *Lobby) CreateDraft(spec DraftSpec) (draftID, seatID uuid.UUID, err error) {
 	name := trimToLimit(spec.Name, maxTableNameLen)
 	if name != "" {
@@ -173,24 +191,39 @@ func (l *Lobby) CreateDraft(spec DraftSpec) (draftID, seatID uuid.UUID, err erro
 		}
 	})
 
-	// The creator's earlier unfinished draft goes first, so its cost
-	// and its tables' do not count against the new one. A draft whose
-	// rounds are over is left for its people to look at.
+	// The creator's earlier unfinished draft makes way: neither its cost
+	// nor its tables' count against the new one. A draft whose rounds are
+	// over is left for its people to look at. It is closed only once the
+	// new draft is in, so a refused create ends nothing. draftCreate
+	// keeps two creates of one person from missing each other's draft.
 	if entry.owner != "" {
-		var replaced []uuid.UUID
-		l.mu.Lock()
+		l.draftCreate.Lock()
+		defer l.draftCreate.Unlock()
+	}
+	var replaced []uuid.UUID
+	l.mu.Lock()
+	load := l.loadLocked()
+	if entry.owner != "" {
 		for id, e := range l.drafts {
-			if e.owner == entry.owner && e.room.Status().Phase != draft.PhaseFinished {
-				replaced = append(replaced, id)
+			if e.owner != entry.owner || e.room.Status().Phase == draft.PhaseFinished {
+				continue
+			}
+			if others := e.room.OthersThan(spec.HostUser); others > 0 && id != spec.Replace {
+				running := &DraftRunningError{ID: id, Others: others}
+				l.mu.Unlock()
+				e.room.With(func(d *draft.Draft) { running.Name = d.Config().Name })
+				return uuid.Nil, uuid.Nil, running
+			}
+			replaced = append(replaced, id)
+			load -= l.draftCostLocked(e)
+			for _, g := range l.games {
+				if g.draftMatch != nil && g.draftMatch.draft == id {
+					load -= l.entryCostLocked(g)
+				}
 			}
 		}
-		l.mu.Unlock()
-		for _, id := range replaced {
-			l.closeDraft(id)
-		}
 	}
-	l.mu.Lock()
-	if !l.limits.Fits(l.loadLocked(), l.limits.TableCost(1, 0)) {
+	if !l.limits.Fits(load, l.limits.TableCost(1, 0)) {
 		l.mu.Unlock()
 		metrics.CapacityRefused(metrics.RefuseTableLoad)
 		return uuid.Nil, uuid.Nil, ErrServerFull
@@ -205,6 +238,9 @@ func (l *Lobby) CreateDraft(spec DraftSpec) (draftID, seatID uuid.UUID, err erro
 	l.mu.Unlock()
 	if err != nil {
 		return uuid.Nil, uuid.Nil, err
+	}
+	for _, id := range replaced {
+		l.closeDraft(id, draft.ReplacedReason)
 	}
 	l.draftWatchers.Add(1)
 	go func() {
@@ -227,7 +263,7 @@ func (l *Lobby) CloseDrafts() {
 	}
 	l.mu.Unlock()
 	for _, id := range ids {
-		l.closeDraft(id)
+		l.closeDraft(id, draft.ClosedReason)
 	}
 	l.draftWatchers.Wait()
 }
@@ -238,6 +274,17 @@ func (l *Lobby) draftEntryOf(id uuid.UUID) (*draftEntry, bool) {
 	defer l.mu.Unlock()
 	e, ok := l.drafts[id]
 	return e, ok
+}
+
+// DraftLostInRestart reports whether a draft that is not here was lost
+// when the server restarted (#9238). A draft is held in memory only, so
+// a seat token minted before this lobby began is for a draft no restart
+// kept.
+func (l *Lobby) DraftLostInRestart(id uuid.UUID, seatIssued time.Time) bool {
+	if _, ok := l.draftEntryOf(id); ok {
+		return false
+	}
+	return seatIssued.Before(l.started)
 }
 
 // DraftRoom is a live draft's room, or nil. It is how the draft socket
@@ -333,15 +380,17 @@ func (l *Lobby) LeaveDraft(id, seat uuid.UUID) error {
 		return err
 	}
 	if humans == 0 {
-		l.closeDraft(id)
+		// Nobody is left to read a reason.
+		l.closeDraft(id, draft.ClosedReason)
 	}
 	return nil
 }
 
 // closeDraft ends a draft and forgets it: what its signed-in people
 // drafted is kept first (a draft the sweep closes is as finished as it
-// will get), and its match tables go with it.
-func (l *Lobby) closeDraft(id uuid.UUID) {
+// will get), and its match tables go with it. reason is what its sockets
+// are closed with (draft.ClosedReason and its siblings).
+func (l *Lobby) closeDraft(id uuid.UUID, reason string) {
 	l.mu.Lock()
 	e, ok := l.drafts[id]
 	l.mu.Unlock()
@@ -353,7 +402,7 @@ func (l *Lobby) closeDraft(id uuid.UUID) {
 	delete(l.drafts, id)
 	l.mu.Unlock()
 	e.finish()
-	e.room.Close()
+	e.room.Close(reason)
 	l.dropDraftMatches(id)
 }
 
@@ -463,7 +512,7 @@ func (l *Lobby) tickDraftsIdle(now time.Time) {
 				over(st.LastHuman, lim.IdleGameAfter)
 		}
 		if due {
-			l.closeDraft(c.id)
+			l.closeDraft(c.id, draft.IdleReason)
 		}
 	}
 }

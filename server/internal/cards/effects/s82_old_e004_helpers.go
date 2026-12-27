@@ -50,14 +50,14 @@ var (
 	// battlefield at the end of combat.
 	S82OldE004DestroyListedBody = game.SimpleDelayedBody("s82-old-e004/destroy-listed-at-end-of-combat", func(g *game.Game, item *game.StackItem) error {
 		ctx := NewContext(g, item)
+		var ids []uuid.UUID
 		for _, t := range item.Targets {
 			if t.Kind != game.TargetCard || t.ID == uuid.Nil || !OnBattlefield(g, t.ID) {
 				continue
 			}
-			if err := (DestroyTarget{Target: t.ID}).Apply(ctx); err != nil {
-				return err
-			}
+			ids = append(ids, t.ID)
 		}
+		ctx.Game.DestroyPermanentsForEffect(ids)
 		return nil
 	}).PinsCards(game.ZoneBattlefield)
 )

@@ -28,7 +28,7 @@ func init() {
 			Key: grant,
 			Activated: []effects.ActivatedAbility{{
 				Label:   "Remove a matrix counter from this creature: Regenerate this creature.",
-				Purpose: game.Purpose{Answers: game.AnswerSurvive},
+				Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 				Cost:    effects.RemoveCountersFromThis(kind, 1),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.Regenerate{Target: item.SourceCardID}.Apply(effects.NewContext(g, item))

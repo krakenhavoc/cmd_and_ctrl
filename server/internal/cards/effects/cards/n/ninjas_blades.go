@@ -49,11 +49,11 @@ func init() {
 			Triggered: []game.TriggeredAbility{loot},
 			Text:      "Whenever this creature deals combat damage to a player, draw a card, then discard a card. That player loses life equal to the discarded card's mana value.",
 		}},
-		Static: []game.StaticAbility{
+		Static: effects.OnePrintedEffect("Equipped creature gets +1/+1, is a Ninja in addition to its other types, and has \"Whenever this creature deals combat damage to a player, draw a card, then discard a card. That player loses life equal to the discarded card's mana value.\"",
 			effects.PumpAttached(1, 1),
 			effects.AttachedIsAlso("Ninja"),
 			effects.GrantAbilitiesToAttached(grantKey),
-		},
+		),
 		Triggered: []game.TriggeredAbility{effects.JobSelect("Ninja's Blades")},
 		Activated: []effects.ActivatedAbility{effects.EquipAbility("{2}")},
 	})

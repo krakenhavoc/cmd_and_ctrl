@@ -30,18 +30,6 @@ func DuringAnOpponentsTurnBeforeAttackersAreDeclared() ActivationCondition {
 // NonWall is "non-Wall": not a creature of the Wall type.
 func NonWall() CardPredicate { return Not(Subtype("Wall")) }
 
-// ControlledByTheActivePlayer is "the active player controls": the
-// candidate is under the control of whoever's turn it is.
-func ControlledByTheActivePlayer() CardPredicate {
-	return func(g *game.Game, _ uuid.UUID, c game.Card) bool {
-		if g.Turn.ActiveSeat < 0 || g.Turn.ActiveSeat >= len(g.Seats) {
-			return false
-		}
-		active := g.Seats[g.Turn.ActiveSeat]
-		return active != nil && c.Controller == active.ID
-	}
-}
-
 // ControlledSinceTheBeginningOfTheTurn is "controlled continuously since
 // the beginning of the turn" (CR 302.6): the same reading summoning
 // sickness takes - it came under its controller's control this turn if

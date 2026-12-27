@@ -27,12 +27,12 @@ func init() {
 		OracleID:     "b0f7c2a9-914a-48c1-871c-6f72946d61d8",
 		Name:         "Reaper's Scythe",
 		Completeness: effects.CompletenessFull,
-		Static: []game.StaticAbility{
+		Static: effects.OnePrintedEffect("Equipped creature gets +1/+1 for each soul counter on this Equipment and is an Assassin in addition to its other types.",
 			effects.PumpAttachedPer(1, 1, func(_ *game.Game, source *game.Card) int {
 				return source.Counters[soul]
 			}),
 			effects.AttachedIsAlso("Assassin"),
-		},
+		),
 		Triggered: []game.TriggeredAbility{
 			effects.JobSelect("Reaper's Scythe"),
 			effects.AtYourEndStep("Reaper's Scythe — put a soul counter on it for each player who lost life this turn",

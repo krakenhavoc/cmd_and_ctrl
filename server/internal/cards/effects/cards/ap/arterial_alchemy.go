@@ -15,7 +15,7 @@ import (
 //	 and have "Equipped creature gets +2/+0" and equip {2}."
 //
 // The entry trigger counts the controller's opponents as it resolves
-// (Chittering Witch's len(ctx.Opponents())). The rest is Gemcutter Buccaneer's
+// (Chittering Witch's effects.OpponentCount). The rest is Gemcutter Buccaneer's
 // shape over Blood tokens: a layer-4 "Equipment in addition to their other
 // types" (CR 205.1b) and a layer-6 grant of a +2/+0 static and an equip {2}
 // ability (CR 702.6a). A Blood token keeps its own {1}, {T}, discard,
@@ -46,10 +46,8 @@ func init() {
 		},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Arterial Alchemy — create a Blood token for each opponent you have",
-				func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
-					return effects.CreateToken{Controller: item.Controller, Template: effects.BloodToken(), N: len(ctx.Opponents())}.Apply(ctx)
-				}),
+				effects.Do(effects.CreateTokensForEach{Template: effects.BloodToken(), Name: "opponent you have",
+					Read: game.FootprintCondOpponents, Count: effects.OpponentCount})),
 		},
 	})
 }

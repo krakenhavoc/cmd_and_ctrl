@@ -39,7 +39,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEntersOrAttacks("Threefold Thunderhulk — Gnomes equal to its power", func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
-				n := effects.SourcePowerOrLastKnown(ctx)
+				n := effects.SourcePowerNow(ctx)
 				if n <= 0 {
 					return nil
 				}

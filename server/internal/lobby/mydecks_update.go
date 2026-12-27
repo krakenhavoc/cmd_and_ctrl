@@ -355,6 +355,11 @@ func (d *deckCheck) previewUpdate(c Config, w http.ResponseWriter, r *http.Reque
 		newKey     string
 		source     = "text"
 	)
+	if body.Source == "" {
+		if body.URL, body.List, err = linkOrList(body.URL, body.List); err != nil {
+			return err
+		}
+	}
 	if body.List == "" {
 		rawURL := body.URL
 		kind = "url"
@@ -415,7 +420,7 @@ func (d *deckCheck) previewUpdate(c Config, w http.ResponseWriter, r *http.Reque
 
 	pend := &pendingUpdate{
 		owner: p.UserID, deckID: saved.ID, revision: printingRevision(saved),
-		text: entriesTextKeepingPrintings(c, merged), sourceURL: sourceURL,
+		text: storedListText(c, merged), sourceURL: sourceURL,
 		commanders: commanders, cardCount: cardCount, diff: diff,
 		oldKey: oldKey, newKey: newKey, oldReport: oldReport, newReport: newReport, deckName: saved.Name,
 	}
@@ -836,7 +841,7 @@ func tally(c Config, entries []deck.Entry) (map[diffKey]int, map[diffKey]string)
 		}
 		name := strings.TrimSpace(e.Name)
 		if c.Cards != nil {
-			if card, ok := c.Cards.FindByName(name); ok {
+			if card, ok := e.Find(c.Cards); ok {
 				name = card.Name
 			}
 		}
@@ -919,7 +924,7 @@ func carryPrintings(c Config, old, fresh []deck.Entry) ([]deck.Entry, int) {
 	rowKey := func(e deck.Entry) string {
 		name := strings.TrimSpace(e.Name)
 		if c.Cards != nil {
-			if card, ok := c.Cards.FindByName(name); ok {
+			if card, ok := e.Find(c.Cards); ok {
 				name = card.Name
 			}
 		}
@@ -949,6 +954,11 @@ func carryPrintings(c Config, old, fresh []deck.Entry) ([]deck.Entry, int) {
 			continue
 		}
 		o := oldRows[k][n]
+		// A deck site exports no "{choice: ...}", so the choice made for
+		// the card stays with it too, unless the new list makes one.
+		if o.HasChoice && !out[i].HasChoice {
+			out[i].Choice, out[i].HasChoice = o.Choice, true
+		}
 		if o.PrintingID == uuid.Nil && (o.SetCode == "" || o.CollectorNo == "") {
 			continue
 		}
@@ -958,11 +968,13 @@ func carryPrintings(c Config, old, fresh []deck.Entry) ([]deck.Entry, int) {
 	return out, kept
 }
 
-// entriesTextKeepingPrintings renders entries as the stored list: one
+// storedListText renders entries as the stored list: one
 // section per board in a fixed order, each line "N Name" with the
 // printing when the entry has one (the same line the printing picker
-// writes). ParseText reads it back to the same entries.
-func entriesTextKeepingPrintings(c Config, entries []deck.Entry) string {
+// writes). ParseText reads it back to the same entries. Every rewrite of a
+// deck's stored list goes through entryLine, so a companion, a colour
+// choice, a foil mark and a name in brackets survive all of them (#9208).
+func storedListText(c Config, entries []deck.Entry) string {
 	var b strings.Builder
 	for _, board := range []string{"Commander", "Companion", "Mainboard", "Sideboard"} {
 		wrote := false

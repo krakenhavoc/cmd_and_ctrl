@@ -327,11 +327,13 @@ func B34PutCounterThenDoubleCounters(ctx *Context) error {
 // b34DrawPerCreatureYouControlMatching is "draw a card for each
 // creature you control that <match>" as a trigger body — Armorcraft
 // Judge, Regal Force. Counted at resolution, as printed.
-func B34DrawPerCreatureYouControlMatching(match func(game.Card) bool) func(g *game.Game, item *game.StackItem) error {
-	return func(g *game.Game, item *game.StackItem) error {
-		n := B34CreaturesYouControlMatching(g, item.Controller, match)
-		return DrawCards{Player: item.Controller, N: n}.Apply(NewContext(g, item))
-	}
+//
+// Its footprint is DrawForEach's, a read of the board and a draw of no more
+// than the creatures its controller controls (#9070).
+func B34DrawPerCreatureYouControlMatching(match func(game.Card) bool) Effect {
+	return Do(DrawForEach{Name: "creature you control that matches", Yours: true, Count: func(ctx *Context) int {
+		return B34CreaturesYouControlMatching(ctx.Game, ctx.Controller(), match)
+	}})
 }
 
 // b34DamageChosenTargetPerElemental is Omnath, Locus of the Roil's
@@ -397,8 +399,8 @@ func B34ReturnUpToTwoSmallCreatures(g *game.Game, item *game.StackItem) error {
 // b34DestroyChosenAndAllOthersWithItsName is Maelstrom Pulse's body:
 // the announced nonland permanent, if still legal, and every other
 // permanent on the battlefield that shares its name — everyone's,
-// lands included ("all other permanents"), tokens included. Each is
-// destroyed through the single-target verb, so an indestructible one
+// lands included ("all other permanents"), tokens included. They
+// are destroyed together (CR 608.2f, #9112), and an indestructible one
 // survives while the rest go. The name is read at resolution, off
 // the effective characteristics.
 func B34DestroyChosenAndAllOthersWithItsName(ctx *Context) error {
@@ -416,14 +418,7 @@ func B34DestroyChosenAndAllOthersWithItsName(ctx *Context) error {
 			ids = append(ids, c.InstanceID)
 		}
 	}
-	for _, target := range ids {
-		if !OnBattlefield(ctx.Game, target) {
-			continue
-		}
-		if err := (DestroyTarget{Target: target}).Apply(ctx.AsGroupMember()); err != nil {
-			return err
-		}
-	}
+	ctx.Game.DestroyPermanentsForEffect(ids)
 	return nil
 }
 

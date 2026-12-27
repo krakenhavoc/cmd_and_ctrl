@@ -84,7 +84,7 @@ func strefanAttacks(g *game.Game, item *game.StackItem) error {
 	return effects.ChoosePermanents{
 		Question: "Strefan, Maurer Progenitor — sacrifice two Blood tokens",
 		Candidates: func(g *game.Game, of uuid.UUID) ([]uuid.UUID, int, int) {
-			out := effects.PermanentsControlledByMatching(g, of, effects.HasSubtype("Blood"))
+			out := effects.PermanentsControlledByMatching(g, of, effects.And(effects.IsTokenPredicate(), effects.HasSubtype("Blood")))
 			if len(out) < 2 {
 				return nil, 0, 0
 			}

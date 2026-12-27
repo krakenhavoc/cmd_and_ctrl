@@ -2584,6 +2584,7 @@ choose resolution-cast/commander-spock-after-cast
 choose resolution-cast/glorious-purpose-rest-to-hand
 choose resolution-cast/great-synthesis-flicker
 choose resolution-cast/herald-of-amity-rest-to-bottom
+choose resolution-cast/hideaway-after-cast
 choose resolution-cast/invasion-of-alara-after-cast
 choose resolution-cast/itazura-lingering-wick-to-hand
 choose resolution-cast/kefka-life-loss
@@ -3409,6 +3410,7 @@ maycast may-cast/free-play-back-land-or-hand
 maycast may-cast/free-play-land-or-exile
 maycast may-cast/free-play-land-or-hand
 maycast may-cast/hideaway-play-land
+maycast may-cast/hideaway-play-other-land
 maycast may-cast/madness-land-play
 maycast may-cast/malcolm-free-cast
 maycast may-cast/s82-gap7-f185-chitinous-crawler-play-land
@@ -3562,6 +3564,7 @@ option option-pick/bend-or-break-pile
 option option-pick/benevolent-offering-life
 option option-pick/benevolent-offering-tokens
 option option-pick/blank-blank-rocketship-letter
+option option-pick/blightwing-bandit-that-player
 option option-pick/blood-oath-card-type
 option option-pick/boneyard-parley-chosen
 option option-pick/boreas-charger-search
@@ -5405,6 +5408,7 @@ tail attacking-tokens/nacatl-war-pride-exile-the-tokens
 tail attacking-tokens/phantom-steed-sacrifice-at-end-of-combat
 tail attacking-tokens/redoubled-stormsinger-next
 tail attacking-tokens/sandstorm-crasher-sacrifice-the-token
+tail attacking-tokens/satya-aetherflux-genius-energy-and-sacrifice
 tail attacking-tokens/sauron-the-necromancer-exile-the-wraith
 tail attacking-tokens/tilonallis-summoner-exile-unless-blessed
 tail attacking-tokens/uss-stargazer-exile-the-illusion

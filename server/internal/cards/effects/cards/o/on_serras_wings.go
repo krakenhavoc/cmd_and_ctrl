@@ -24,8 +24,8 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
 		Purpose:      game.Purpose{Aura: game.AuraBenefit},
-		Static: []game.StaticAbility{
-			{
+		Static: effects.OnePrintedEffect("Enchanted creature is legendary, gets +1/+1, and has flying, vigilance, and lifelink.",
+			game.StaticAbility{
 				Label:     "Enchanted creature is legendary.",
 				Layer:     game.Layer4Type,
 				AppliesTo: effects.AttachedToSource,
@@ -33,6 +33,6 @@ func init() {
 			},
 			effects.PumpAttached(1, 1),
 			effects.GrantToAttached("flying", "vigilance", "lifelink"),
-		},
+		),
 	})
 }

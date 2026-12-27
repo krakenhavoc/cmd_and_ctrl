@@ -27,7 +27,7 @@ func init() {
 		Name:         "Transmogrifying Licid",
 		Completeness: effects.CompletenessFull,
 		ReturnedAura: effects.EnchantCreature(),
-		Static: append(effects.LicidForm(0),
+		Static: append(effects.LicidForm(0), effects.OnePrintedEffect("Enchanted creature gets +1/+1 and is an artifact in addition to its other types.",
 			effects.PumpAttached(1, 1),
 			game.StaticAbility{
 				Label:     "Enchanted creature is an artifact in addition to its other types.",
@@ -38,7 +38,7 @@ func init() {
 						c.Types = append(c.Types, "Artifact")
 					}
 				},
-			}),
+			})...),
 		Activated: []effects.ActivatedAbility{effects.LicidAbility("{1}", "{1}")},
 	})
 }

@@ -469,7 +469,7 @@ func resolveForStats(idx *cards.Index, entries []deck.Entry) ([]gamestats.DeckCa
 		if e.Count <= 0 || e.IsSideboard || e.IsCompanion {
 			continue
 		}
-		c, ok := idx.FindByName(e.Name)
+		c, ok := e.Find(idx)
 		if !ok {
 			unresolved += e.Count
 			continue

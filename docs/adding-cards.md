@@ -3437,6 +3437,17 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   declares `EnchantedPlayerDraws`, the cards each of the two draws on that
   player's turn (Tenuous Truce 1, #9072). A bot then puts it where the gift
   helps least, not on the table leader as it puts a Curse.
+- **An Aura that helps the player it enchants** declares `AuraBenefit` with
+  `EnchantedPlayerUpkeeps`, `EnchantedPlayerDraws` or both, for what it adds
+  to each of that player's turns (Paradox Haze, Shadow of the Second Sun,
+  #9157). A bot puts it on itself, or holds it when it adds nothing there.
+- **A spell that gives a target player something** declares it on the target's
+  entry, never on the card, where it reads as its controller's: `Draws`,
+  `LifeGain`, `ExtraTurns`, and for a counted gift `LifeGainPerX`,
+  `LifeGainPerCreature` or `UntapsBasics` (#9157). A trigger that gives a
+  target opponent something declares it the same way (`TriggerWithPurpose`;
+  Hunted Troll's `Tokens: 4`, Farsight Adept's `Draws: 1`), so the bot gives it
+  to the seat it helps least.
 - **A spell whose every target is "up to" or "any number", and whose
   whole effect is on what it picks, declares `EmptyWhen:
   game.EmptyWithoutTargets`** (#8414, #8689), so the bot doesn't cast it
@@ -3966,7 +3977,9 @@ ModeWithPurpose(ModeDoing("Draw a card.", nil, draw), game.Purpose{Draws: 1, Ans
   its pick, a spell that can be copied onto new targets (storm), and a
   spell with a rider that can answer the window by itself: life for you, a
   creature token, a free cast, damage, life loss or a forced draw for an
-  opponent. A removal spell that returns something to
+  opponent. An activated row that only counters its pick declares it the same
+  way (`TestActivatedCountersDeclareCounters`); its costs are read for you. A
+  removal spell that returns something to
   the controller (Swords to Plowshares, Generous Gift) is still `remove`.
 - Protection for your own permanents is `survive` (indestructible, phase
   out), `protect` (hexproof, protection from a colour) or both, and a
@@ -3992,6 +4005,16 @@ seat, and count in combat otherwise
 ([ADR 0009 amendment #3555](decisions/0009-smart-priority-autopass.md#amendment-a-free-answer-stops-you-only-for-a-threat-3555)).
 Don't declare `value` or a combat answer to keep a row from stopping
 players.
+
+An activated `survive` or `protect` row whose body saves only its own
+source ("Regenerate this creature", "This creature gains hexproof",
+"Return this creature to its owner's hand") also sets
+`SurvivesSourceOnly: true`, so it doesn't stop a player for removal aimed
+at something else (#8243). Leave it off a row that also covers a host, a
+class, a chosen permanent or what is attached to it. A spell, mode or
+ability that has a target and also takes permanents it doesn't target
+declares a `Sweep`, or `HitsUntargetedPermanents` where no sweep class
+fits. Tests fail on a row that gets either wrong.
 
 **A declaration is matched to the window (#4734).** Every cast,
 activation and mana move that declares something other than `value` or
@@ -13462,6 +13485,7 @@ devoid either.
 | "Whenever you lose a coin flip" | `EventFlipCoin` | `YouLostACoinFlip` / `WheneverYouLoseACoinFlip` (#4063, ADR 0054 amendment 2026-10-19) — `!ev.Won`, a `ev.Call` (only a called flip can be lost; a face-only flip has none) and `ev.Actor == source.Controller`. "Cumulative upkeep—Flip a coin" is `CumulativeUpkeepPaying(label, FlipCoinsPayment(1), "", "")`: yes flips one coin per age counter under one call, no sacrifices (Karplusan Minotaur) |
 | "At the beginning of your end step" | `EventBeginEndStep` | `ev.Actor == source.Controller` — drop the check for "the beginning of the end step" (any player's) |
 | "Whenever you become the monarch" / "Whenever an opponent becomes the monarch" | `EventMonarchChanged` | `YouBecameTheMonarch` (Custodi Lich, via `WheneverYouBecomeTheMonarch`) / `AnOpponentBecameTheMonarch` (Knights of the Black Rose). Actor is the new monarch, `uuid.Nil` when the crown was cleared; emitted only on a real change of holder, so "become" never fires for a player already wearing it. "You become the monarch" itself is `BecomeTheMonarch{}` / `WhenThisEntersYouBecomeTheMonarch(name)`; "if you're the monarch" is `YoureTheMonarch(g, you)` ([ADR 0096](decisions/0096-the-monarch-from-a-card-effect.md)) |
+| "At the beginning of combat on each opponent's turn, … that player …" (or "they", "them") | `EventStepBegan` and `EventTeammateBeginCombat` | `AtBeginningOfThatPlayersCombat(ByAnOpponent, …)` (`AnyPlayer` for "each player's turn"). Read the player off the event: `TriggeringActor(item)`, or `ControlledByThatEventActor(...)` for a target. It triggers once per active player (CR 805.4d, ADR 0248); "each combat" is `AtBeginningOfEachCombat` |
 | "At the beginning of combat on your turn" / "your postcombat main phase" / "end of combat" (any step without a kind of its own) | `EventStepBegan` | `StepBegan(game.StepBeginCombat, true)` — or the constructors `AtBeginningOfYourCombat`, `AtYourPostcombatMain`, `AtEndOfYourCombat`, `AtYourStep(step, …)`, `AtEachStep(step, …)` (#588) |
 | "Whenever you cast a creature spell" | `EventCast` | `ev.Actor == source.Controller` + `g.LookupCardForEffect(ev.CardID)` for the spell's type |
 | "Whenever an opponent casts their first noncreature spell each turn" | `EventCast` | `g.CastTallyFor(ev.Actor).Noncreature == 1` (tally is bumped before the event fires) |
@@ -15436,8 +15460,9 @@ Activated: []ActivatedAbility{{ …, Effect: func(g *game.Game, item *game.Stack
 
 `Hideaway` looks, asks for the one card, exiles it face down as
 `FaceDownHidden` linked to the permanent OBJECT and bottoms the rest at
-random; `PlayHiddenCard` grants the free play of the card THAT object
-hid. The link is an object reference, so a triggered payoff captures
+random; `PlayHiddenCard` offers the free play of the card THAT object
+hid, while the ability resolves: a spell is cast then or stays hidden,
+and so is a land (#9082). The link is an object reference, so a triggered payoff captures
 `game.ObjectRefOf(*source)` in its `Build` (Rabble Rousing) rather than
 re-reading the source at resolution. The three Lorwyn lands are a table
 in `hideaway_lands.go`; a new land of the same shape is a row.

@@ -29,7 +29,7 @@ func init() {
 			Key: grant,
 			Activated: []effects.ActivatedAbility{{
 				Label:   text,
-				Purpose: game.Purpose{Answers: game.AnswerSurvive},
+				Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 				Cost:    effects.ManaCost("{2}{B}"),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.Regenerate{Target: item.SourceCardID}.Apply(effects.NewContext(g, item))

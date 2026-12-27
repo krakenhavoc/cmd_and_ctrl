@@ -36,12 +36,15 @@
     draftErrorMessage,
     draftHash,
     DraftApiError,
+    DRAFT_RUNNING_CODE,
+    forgetDraftSeat,
     MAX_DRAFT_NAME,
     rememberDraftSeat,
     seatChoices,
     SET_NOT_DRAFTABLE_CODE,
     storedDraftIDs,
     type DraftMode,
+    type DraftRunning,
   } from "../../draft";
   import {
     boosterName,
@@ -58,6 +61,7 @@
   import { session } from "../../session";
   import Icon from "../Icon.svelte";
   import Page from "../Page.svelte";
+  import DraftReplaceDialog from "./DraftReplaceDialog.svelte";
 
   interface Props {
     /** ?set=<code>: the set the sets page's link chose. */
@@ -87,6 +91,8 @@
   let busy = $state(false);
   let error = $state("");
   let notDraftable = $state(false);
+  // The caller's draft this one would end, while the page asks (#9237).
+  let running = $state<DraftRunning | null>(null);
 
   const ready = $derived(readySets(sets ?? []));
   const signedIn = $derived(signedInUserID($session) !== null);
@@ -161,9 +167,15 @@
     return `${s.name} (${bits.filter(Boolean).join(", ")})`;
   }
 
-  async function submit(e: SubmitEvent): Promise<void> {
+  function submit(e: SubmitEvent): void {
     e.preventDefault();
+    void create();
+  }
+
+  /** `replace` is the running draft the person has agreed to end. */
+  async function create(replace?: string): Promise<void> {
     if (busy || !canSubmit) return;
+    running = null;
     busy = true;
     error = "";
     notDraftable = false;
@@ -177,12 +189,26 @@
           : { build_seconds: buildMinutes * 60 };
       const made = await createDraft(
         fromCube
-          ? { cube: cubeID, pack_size: packSize, mode, seats, name, best_of: bestOf, ...timer }
-          : { set: setCode, mode, seats, name, best_of: bestOf, ...timer },
+          ? {
+              cube: cubeID,
+              pack_size: packSize,
+              mode,
+              seats,
+              name,
+              best_of: bestOf,
+              ...timer,
+              replace,
+            }
+          : { set: setCode, mode, seats, name, best_of: bestOf, ...timer, replace },
       );
+      if (replace) forgetDraftSeat(replace);
       rememberDraftSeat(made.draft.id, made);
       navigate(draftHash(made.draft.id));
     } catch (err) {
+      if (err instanceof DraftApiError && err.code === DRAFT_RUNNING_CODE && err.running) {
+        running = err.running;
+        return;
+      }
       notDraftable = err instanceof DraftApiError && err.code === SET_NOT_DRAFTABLE_CODE;
       error = draftErrorMessage(err, "Couldn’t create the draft. Try again in a moment.");
     } finally {
@@ -190,6 +216,15 @@
     }
   }
 </script>
+
+{#if running}
+  {@const ending = running}
+  <DraftReplaceDialog
+    running={ending}
+    onreplace={() => void create(ending.id)}
+    onclose={() => (running = null)}
+  />
+{/if}
 
 <Page
   title={L.draftNewTitle}

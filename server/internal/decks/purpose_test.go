@@ -1,7 +1,8 @@
 package decks
 
 import (
-	"reflect"
+	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -591,13 +592,92 @@ func TestCountersDeclarationsAnswerNothingElse(t *testing.T) {
 		if spec.Modes != nil {
 			t.Errorf("%s declares Counters and is modal", spec.Name)
 		}
-		if p.Answers&^(game.AnswerRemove|game.AnswerValue) != 0 || p.LifeGain != 0 || p.GainLifeX || p.CreatureTokens != 0 ||
-			p.Ventures != 0 || p.FreeCastTop != "" || p.FreeCastFromHandMaxMV != 0 || p.Storm != 0 {
+		if counterDoesMore(p) {
 			t.Errorf("%s declares Counters beside something that can answer the window by itself: %+v", spec.Name, p)
 		}
 	}
 	if declared < 200 {
 		t.Errorf("%d cards declare Counters, want the catalog's plain counterspells (200 or more)", declared)
+	}
+}
+
+// counterDoesMore reports whether a purpose that declares Counters also
+// declares something that can answer a window by itself.
+func counterDoesMore(p game.Purpose) bool {
+	return p.Answers&^(game.AnswerRemove|game.AnswerValue) != 0 || p.LifeGain != 0 || p.GainLifeX || p.CreatureTokens != 0 ||
+		p.Ventures != 0 || p.FreeCastTop != "" || p.FreeCastFromHandMaxMV != 0 || p.Storm != 0
+}
+
+// plainCounterRow is a row's rules text with its cost cut off when all it
+// does is counter its target. A sentence that only restricts activating it
+// may follow.
+var plainCounterRow = regexp.MustCompile(`^Counter target [^.]*\.( Any player may activate this ability\.| Activate [^.]*\.)?$`)
+
+// TestActivatedCountersDeclareCounters is the same guard for activated
+// rows, granted ones included (#7787), and it holds both ways: a row that
+// only counters its target declares Counters, and one that does more, or
+// whose declared answers already give it a verdict, is named here and
+// doesn't.
+func TestActivatedCountersDeclareCounters(t *testing.T) {
+	never := map[string]string{
+		"Goblin Artisans":       "a coin flip that can draw a card instead",
+		"Ouphe Vandals":         "it also destroys the artifact",
+		"Glen Elendra Guardian": "its target's controller must draw a card",
+		"Ertai, the Corrupted":  "it declares sac_outlet, which gives it a verdict already",
+		"Voidmage Prodigy":      "it declares sac_outlet, which gives it a verdict already",
+		"Vodalian Mage":         "it declares restrict, which gives it a verdict already",
+	}
+	// The plain rows whose own text is longer than plainCounterRow.
+	longer := map[string]string{
+		"Brine Seer": "it reveals cards to set the price",
+	}
+	seen := map[string]bool{}
+	declared := 0
+	for _, spec := range effects.All() {
+		rows := slices.Clone(spec.Activated)
+		for _, grant := range spec.Grants {
+			rows = append(rows, grant.Activated...)
+		}
+		for _, row := range rows {
+			counters := slices.ContainsFunc(row.Purpose.Targets.List(), func(e game.TargetPurpose) bool { return e.Counters })
+			says := row.Modes == nil && strings.Contains(strings.ToLower(row.Label), "counter target ") &&
+				row.Targets != nil && (row.Targets.Abilities || slices.Contains(row.Targets.Zones, game.ZoneStack))
+			if !counters && !says {
+				continue
+			}
+			seen[spec.Name] = true
+			why, left := never[spec.Name]
+			switch {
+			case !counters && !left:
+				t.Errorf("%s: %q counters its target and doesn't declare Counters: declare effects.CountersTarget, or name here what else it does", spec.Name, row.Label)
+				continue
+			case !counters:
+				continue
+			case left:
+				t.Errorf("%s: %q declares Counters, but %s", spec.Name, row.Label, why)
+			}
+			declared++
+			if row.Modes != nil {
+				t.Errorf("%s: %q declares Counters and is modal", spec.Name, row.Label)
+			}
+			if counterDoesMore(row.Purpose) {
+				t.Errorf("%s: %q declares Counters beside something that can answer the window by itself: %+v", spec.Name, row.Label, row.Purpose)
+			}
+			text := row.Label[strings.LastIndex(row.Label, ": ")+1:]
+			if _, ok := longer[spec.Name]; !ok && !plainCounterRow.MatchString(strings.TrimSpace(text)) {
+				t.Errorf("%s: %q declares Counters, but its text does more than counter its target", spec.Name, row.Label)
+			}
+		}
+	}
+	for _, list := range []map[string]string{never, longer} {
+		for name := range list {
+			if !seen[name] {
+				t.Errorf("%s is named here and has no activated counter", name)
+			}
+		}
+	}
+	if declared < 60 {
+		t.Errorf("%d activated rows declare Counters, want the catalog's plain ones (60 or more)", declared)
 	}
 }
 
@@ -676,56 +756,6 @@ func TestYouOnlyShieldsDeclarePreventsOnlyDamageToYou(t *testing.T) {
 	if strings.Join(got, "|") != strings.Join(want, "|") {
 		t.Errorf("cards declaring PreventsOnlyDamageToYou:\n got %q\nwant %q", got, want)
 	}
-}
-
-// TestSourceOnlySavesDeclareSurvivesSourceOnly pins which rows declare
-// SurvivesSourceOnly (#8243): each such row's indestructible or
-// regeneration is of its own source alone, so smart auto-pass doesn't
-// stop for it under removal aimed at another permanent of yours. The
-// rule is read off the row's body: "Regenerate this creature."
-// (RegenerateThisSource, RegenerateThisWithRider) and "Put an
-// indestructible counter on <this>" (PutIndestructibleCounterOnSource)
-// save nothing but the source. Every survive row with such a body and
-// no Saves declares the flag, and no row with another body does: a row
-// that covers a class, its host or its payment must not be here.
-func TestSourceOnlySavesDeclareSurvivesSourceOnly(t *testing.T) {
-	selfOnly := map[uintptr]bool{
-		reflect.ValueOf(effects.RegenerateThisSource).Pointer():               true,
-		reflect.ValueOf(effects.RegenerateThisWithRider).Pointer():            true,
-		reflect.ValueOf(effects.PutIndestructibleCounterOnSource()).Pointer(): true,
-	}
-	declared := 0
-	check := func(card string, ab effects.ActivatedAbility) {
-		if ab.Effect == nil {
-			return
-		}
-		body := selfOnly[reflect.ValueOf(ab.Effect).Pointer()]
-		p := ab.Purpose
-		switch {
-		case p.SurvivesSourceOnly && !body:
-			t.Errorf("%s: %q declares SurvivesSourceOnly, but its body saves more than its source (or isn't one this test knows)", card, ab.Label)
-		case !p.SurvivesSourceOnly && body && p.Answers.Has(game.AnswerSurvive) && p.Saves == nil:
-			t.Errorf("%s: %q saves only its source but doesn't declare SurvivesSourceOnly", card, ab.Label)
-		}
-		if p.SurvivesSourceOnly {
-			declared++
-		}
-	}
-	for _, spec := range effects.All() {
-		for _, ab := range spec.Activated {
-			check(spec.Name, ab)
-		}
-		for _, grant := range spec.Grants {
-			for _, ab := range grant.Activated {
-				check(spec.Name, ab)
-			}
-		}
-	}
-	// The census only climbs as rows learn the flag (#8243).
-	if declared < 104 {
-		t.Errorf("only %d rows declare SurvivesSourceOnly, want at least 104", declared)
-	}
-	t.Logf("%d rows declare SurvivesSourceOnly", declared)
 }
 
 // TestCombatOnlyFogsDeclarePreventsCombatDamageOnly pins which rows

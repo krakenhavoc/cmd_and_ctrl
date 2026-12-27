@@ -253,7 +253,7 @@ func printedAjanisPridemateToken() TokenTemplate {
 			Colors:    []string{"W"},
 		},
 		Triggered: []game.TriggeredAbility{
-			WheneverYouGainLife("Ajani's Pridemate — put a +1/+1 counter on it", PutCounterOnSelf),
+			WheneverYouGainLife("Ajani's Pridemate — put a +1/+1 counter on it", Do(CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
 		},
 		Text: "Whenever you gain life, put a +1/+1 counter on this token.",
 	}
