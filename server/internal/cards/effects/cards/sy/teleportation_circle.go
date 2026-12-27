@@ -14,7 +14,7 @@ import (
 //
 // Conjurer's Closet without the "you may": the "up to one" lives on the
 // target clause (WithCount(0, 1)) and a trigger with no target is a
-// no-op (flickerFirstLegalTarget). The card returns as a new object, so
+// no-op (FlickerFirstLegalTargetUnderOwner). The card returns as a new object, so
 // its enters triggers fire again (CR 400.7).
 //
 // No simplification.
@@ -26,7 +26,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
 				effects.AtYourEndStep("Teleportation Circle — exile up to one target artifact or creature you control, then return it",
-					effects.FlickerFirstLegalTarget),
+					effects.FlickerFirstLegalTargetUnderOwner),
 				effects.TargetPermanent("up to one target artifact or creature you control", effects.Or(effects.Artifact(), effects.Creature()), effects.YouControl()).WithCount(0, 1)),
 		},
 	})
