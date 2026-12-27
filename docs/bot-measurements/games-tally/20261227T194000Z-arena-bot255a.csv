@@ -1,0 +1,7 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-27T18:35:10Z,arena,develop@c0f503768946,commander,4,10,0,bot255 audit: heuristic x4 (mono-black-aristocrats golgari-reanimator mono-green-stompy esper-control)
+2026-12-27T18:35:10Z,arena,develop@c0f503768946,commander,4,10,0,bot255 audit: heuristic x4 (mono-black-aristocrats golgari-reanimator simic-ramp wubrg-dragons)
+2026-12-27T18:45:05Z,arena,develop@c0f503768946,commander,4,12,0,bot255 audit: heuristic x4 (mono-black-aristocrats esper-control golgari-reanimator orzhov-aristocrats)
+2026-12-27T19:05:00Z,arena,feat/bot-r11-bot255-1@6bbc528f7584,commander,4,72,0,heuristic-without:TutorLandUnlocksHand heuristic (both seatings)
+2026-12-27T19:45:00Z,strength,develop@c0f503768946,curated,4,24,0,heuristic vs heuristic-pinned
+2026-12-27T19:45:00Z,strength,feat/bot-r11-bot255-1@6bbc528f7584,curated,4,24,0,heuristic vs heuristic-pinned
