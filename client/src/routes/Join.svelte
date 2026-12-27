@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import {
     discordAuthEnabled,
     joinGame,
@@ -13,13 +13,22 @@
   import { lobbyErrorMessage, SERVER_FULL_MESSAGE } from "../lib/serverFull";
   import { canJoinByCode, signedInUserID } from "../lib/myGames";
   import { GUEST_RETURN_ADVICE, SIGNED_IN_RETURN_LINK } from "../lib/joinRecovery";
-  import { loadGuestName, rememberGuestName } from "../lib/guestName";
+  import {
+    ALREADY_SEATED,
+    isAlreadySeated,
+    lookUpSeat,
+    seatSituation,
+    type SeatLookup,
+  } from "../lib/heldSeat";
+  import { L } from "../lib/labels";
+  import { loadGuestName, NAME_TAKEN_MESSAGE, rememberGuestName } from "../lib/guestName";
   import { seatColor } from "../lib/colors";
   import DeckPowerBadge from "../lib/components/DeckPowerBadge.svelte";
   import Icon from "../lib/components/Icon.svelte";
   import AgentChip from "../lib/components/AgentChip.svelte";
+  import AskAdminLink from "../lib/components/AskAdminLink.svelte";
+  import HeldSeatCard from "../lib/components/HeldSeatCard.svelte";
   import Page from "../lib/components/Page.svelte";
-  import { L } from "../lib/labels";
 
   const DEAD_INVITE_REASON =
     "The host may have replaced it, the table may be gone, or part of the link may be missing.";
@@ -37,8 +46,11 @@
     // server is at its connection cap (ADR 0148, #3103). The page opens
     // with the one "server is full" sentence instead of a blank failure.
     serverFull?: boolean;
+    // The same callback seats a visitor without an account as a guest, and
+    // somebody at the table already has their Discord name (#8845).
+    nameTaken?: boolean;
   }
-  const { gameID, inviteToken, spectator, serverFull = false }: Props = $props();
+  const { gameID, inviteToken, spectator, serverFull = false, nameTaken = false }: Props = $props();
 
   // A guest's last typed name, pre-filled (ADR 0110 §5 item 6, owner
   // answer 8). A signed-in person is never asked: their seat takes the
@@ -46,7 +58,7 @@
   let name = $state(loadGuestName());
   let busy = $state(false);
   // svelte-ignore state_referenced_locally
-  let error = $state(serverFull ? SERVER_FULL_MESSAGE : "");
+  let error = $state(serverFull ? SERVER_FULL_MESSAGE : nameTaken ? NAME_TAKEN_MESSAGE : "");
 
   // discordEnabled gates the "Sign in with Discord" button. Probed
   // once on mount from /auth/discord/config — a deploy without the
@@ -96,6 +108,38 @@
     }
   }
 
+  // The seat this browser already holds (#8869, #8870; lib/heldSeat.ts).
+  // Asked again whenever the session or the link changes; an answer about
+  // an earlier one is dropped.
+  let found = $state<SeatLookup | null>(null);
+  let givenUp = $state(false);
+  let asked = 0;
+  async function findSeat(): Promise<void> {
+    const n = ++asked;
+    const answer = await lookUpSeat($session, gameID);
+    if (n === asked) found = answer;
+  }
+  const seatKey = $derived(`${gameID} ${$session?.token ?? ""}`);
+  $effect(() => {
+    void seatKey;
+    found = null;
+    givenUp = false;
+    void untrack(findSeat);
+  });
+  const situation = $derived(seatSituation($session, gameID, found));
+  const seatedHere = $derived(situation.kind === "here" || situation.kind === "rejoin");
+
+  // The server's refusal of a second seat: look again, since the page may
+  // have been open since before the seat was taken.
+  async function joinFailed(err: unknown): Promise<void> {
+    if (!isAlreadySeated(err)) {
+      error = lobbyErrorMessage(err, "join failed");
+      return;
+    }
+    await findSeat();
+    if (!seatedHere) error = ALREADY_SEATED;
+  }
+
   const seated = $derived(preview ? [...preview.game.players].sort((a, b) => a.seat - b.seat) : []);
   const maxSeats = $derived(preview?.max_seats ?? 4);
   const openSeats = $derived(Math.max(0, maxSeats - seated.length));
@@ -103,6 +147,14 @@
   const tableStarted = $derived(preview !== null && !spectator && preview.game.state !== "lobby");
   // An archived table refuses every way in (#5082).
   const tableClosed = $derived(Boolean(preview?.game.archived_at));
+  // Whether the first open seat is this visitor's to take right now.
+  const offersSeat = $derived(
+    !spectator &&
+      !tableStarted &&
+      !tableClosed &&
+      (situation.kind === "none" || givenUp) &&
+      !seatedHere,
+  );
   const seatName = (p: SeatInfo): string => p.display_name || p.name;
   const initials = (p: SeatInfo): string => seatName(p).trim().slice(0, 1).toUpperCase() || "?";
 
@@ -129,8 +181,8 @@
   // signedInReturning is who the tableStarted notice below points a
   // player at (#1475, ADR 0044 decision 4): a signed-in identity (or
   // a player session minted from one) can rejoin through My games in
-  // one click, so it gets that link instead of the guest's "ask your
-  // host" advice.
+  // one click, so it gets that link instead of the guest's "ask a
+  // site admin" advice.
   const signedInReturning = $derived(signedInUserID($session) !== null);
 
   async function joinSignedIn(): Promise<void> {
@@ -145,7 +197,7 @@
         navigate("#/lobby");
       }
     } catch (err) {
-      error = lobbyErrorMessage(err, "join failed");
+      await joinFailed(err);
     } finally {
       busy = false;
     }
@@ -171,7 +223,7 @@
         navigate("#/lobby");
       }
     } catch (err) {
-      error = lobbyErrorMessage(err, "join failed");
+      await joinFailed(err);
     } finally {
       busy = false;
     }
@@ -229,15 +281,12 @@
           </li>
         {/each}
         {#each Array.from({ length: openSeats }, (_, i) => i) as i (i)}
-          <li
-            class="seat open"
-            class:yours={!spectator && i === 0 && !tableStarted && !tableClosed}
-          >
+          <li class="seat open" class:yours={offersSeat && i === 0}>
             <span class="sav open"></span>
             <div class="sinfo">
               <div class="sname dim">Open seat</div>
               <div class="sstat you">
-                {!spectator && i === 0 && !tableStarted && !tableClosed ? "This one's yours" : "—"}
+                {offersSeat && i === 0 ? "This one's yours" : "—"}
               </div>
             </div>
           </li>
@@ -246,7 +295,9 @@
     {/if}
 
     <div class="card">
-      {#if !inviteToken}
+      {#if situation.kind === "here" || situation.kind === "rejoin"}
+        <HeldSeatCard {situation} action={spectator ? "watch" : "join"} />
+      {:else if !inviteToken}
         <p class="notice err" role="alert">
           <Icon name="x" size={14} />
           <span>invite token missing from URL — ask your host to resend the link.</span>
@@ -289,7 +340,7 @@
             click.
           </p>
         {:else}
-          <p class="help">{GUEST_RETURN_ADVICE}</p>
+          <p class="help">{GUEST_RETURN_ADVICE} <AskAdminLink /></p>
         {/if}
       {:else if tableFull}
         <p class="notice err" role="alert">
@@ -307,7 +358,21 @@
             <Icon name="untap" size={14} /> Check again
           </button>
         </div>
+      {:else if situation.kind === "checking"}
+        <p class="help" role="status">Checking for a seat you already hold…</p>
+      {:else if situation.kind === "elsewhere" && !givenUp}
+        <HeldSeatCard
+          {situation}
+          action={spectator ? "watch" : "join"}
+          onGiveUp={() => (givenUp = true)}
+        />
       {:else}
+        {#if situation.kind === "elsewhere"}
+          <p class="help">
+            {spectator ? "Watching" : "Joining"} here gives up your seat at {situation.table ??
+              "the other table"}. <a href={situation.href}>{L.backToSeat}</a>
+          </p>
+        {/if}
         {#if signedInAs}
           <button type="button" class="primary lg" disabled={busy} onclick={joinSignedIn}>
             {busy ? "…" : `${spectator ? "Watch" : "Join"} as ${signedInAs}`}

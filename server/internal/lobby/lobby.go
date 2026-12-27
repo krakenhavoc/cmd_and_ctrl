@@ -78,8 +78,16 @@ var (
 	ErrInvalidInviteKind = errors.New("lobby: invalid invite kind")
 	// ErrAlreadySeated is returned when a signed-in person claims, or
 	// links Discord to, a second seat at a table where they already
-	// hold one. One person, one seat per table (ADR 0051 sub-PR 4).
+	// hold one, and when a guest joins with the session of a seat they
+	// hold there (#8870). One person, one seat per table (ADR 0051 sub-PR
+	// 4).
 	ErrAlreadySeated = errors.New("lobby: you already hold a seat at this table")
+
+	// ErrNameTaken refuses a guest a name already in use at the table
+	// (#8845): the board, the log and a report could not tell the two
+	// apart. A signed-in person keeps their own name. The text is shown to
+	// the person as it is.
+	ErrNameTaken = errors.New("That name is already taken at this table. Pick another one.") //nolint:staticcheck // a sentence for the player
 
 	// ErrAgentSignedIn refuses an agent join that carries a signed-in
 	// person (ADR 0122 §7, decision 2): an agent seat joins as a guest
@@ -1182,6 +1190,12 @@ func (l *Lobby) joinHolder(id uuid.UUID, invite, playerName string, identity Dis
 		if _, taken := seatOfUser(entry.meta.Players, userID); taken {
 			return GameMeta{}, uuid.Nil, ErrAlreadySeated
 		}
+	}
+	// #8845: under the same lock as the seat, so two guests can't take one
+	// name at once. A held seat's guest name is their Discord name, not one
+	// they typed or could change here, so it is not refused.
+	if userID == uuid.Nil && !identity.Populated() && !claim && entry.nameTakenLocked(playerName) {
+		return GameMeta{}, uuid.Nil, ErrNameTaken
 	}
 	// ADR 0213 §3: the host has blocked this person. After the seat
 	// checks, so someone already at the table is not touched, and with

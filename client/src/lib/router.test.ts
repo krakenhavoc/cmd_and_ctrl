@@ -53,6 +53,14 @@ describe("parseHash", () => {
       spectator: false,
       serverFull: true,
     });
+    // #8845: the same callback, for a guest whose Discord name is in use.
+    expect(parseHash("#/games/g1/join?error=name_taken&t=inv")).toEqual({
+      name: "join",
+      gameID: "g1",
+      inviteToken: "inv",
+      spectator: false,
+      nameTaken: true,
+    });
     expect(parseHash("#/games/g1/join?error=something_else&t=inv")).toEqual(
       parseHash("#/games/g1/join?t=inv"),
     );

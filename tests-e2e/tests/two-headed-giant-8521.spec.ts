@@ -143,7 +143,7 @@ test.describe("Two-Headed Giant table (#8521)", () => {
         const ctx = await playwright.request.newContext({
           baseURL: CLIENT_ORIGIN,
         });
-        others.push(await joinViaAPI(ctx, meta.id, invite, name));
+        others.push(await joinViaAPI(meta.id, invite, name));
         await ctx.dispose();
       }
       const [bob, carol, dave] = others.map((o) => o.player_id);

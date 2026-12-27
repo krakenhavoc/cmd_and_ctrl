@@ -296,6 +296,14 @@ one with a non-nil `user_id` (the same person at their next table).
 Any other session, and a credential that no longer validates, joins by
 `name` exactly as before.
 
+**One seat per person.** A signed-in person who already holds a seat at
+the table, and a guest whose request carries the session of a seat they
+hold there (#8870), get the **409** `you already hold a seat at this
+table`, agent joins included. A guest is known only by that session,
+so two browsers always get two seats, and a guest whose seat was removed
+may join again. The Discord sign-in that carries an invite sends such a
+guest back to the join page, which offers the seat they hold.
+
 **A host's personal block** ([ADR 0213](decisions/0213-friends-recently-played-with-and-live-presence.md)
 §3). A signed-in person the table's host has blocked
 ([`PUT /me/blocks/{user_id}`](#get-meblocks-get-put-and-delete-meblocksuser_id))
@@ -375,8 +383,18 @@ agent seat:
 | 401 | invite token did not match; also the answer to a person the table's host has blocked (a personal block, above) |
 | 403 | the table removed and blocked this person (`code: "blocked_from_table"`, see [Moderation](#moderation-2984)) |
 | 404 | game not found |
-| 409 | game already started, game full, or the signed-in person already holds a seat at this table; or the table has been archived (`code: "game_closed"`) |
+| 409 | game already started, game full, or the caller already holds a seat at this table; a guest's name is already in use at the table (`code: "name_taken"`, below); or the table has been archived (`code: "game_closed"`) |
 | 503 | the connection cap is full: `code: "server_full"`, nothing was seated (see [When the server is full](#when-the-server-is-full-adr-0148)) |
+
+**Names (#8845).** A guest, an agent seat included, is refused a name that
+any seat at the table has, a bot's included. Names are compared as a block
+on a guest is, so `ana` matches `Ana`, except that the digits and the
+letters of other alphabets a block ignores count too
+(`moderation.SameName`): `Player 2` and `Player 6` are two names. A signed-in
+person keeps their own name whoever else has it, and so do a rematch seat
+and a member claiming a held seat at a scheduled table. Someone the
+sign-up gate seats as a guest under their Discord name goes back to
+`/#/games/{id}/join?error=name_taken&t={invite}` to type another.
 
 ---
 
@@ -3290,7 +3308,7 @@ information included. The shape reflects that:
 |---|---|
 | Admin-only to mint | same admin gate as `POST /games` (`requireAdmin`). A player seated at the table cannot mint one, not even for their own seat, unless they are an allowlisted admin. |
 | Minted, never derived | 32 bytes from `crypto/rand`. Not a function of the game ID, seat index, player ID or invite token. |
-| Short TTL | 15 minutes (`lobby.ReclaimTTL`), reported in the response as `expires_at` + `ttl_seconds` so the host can see what they handed out. |
+| Short TTL | 15 minutes (`lobby.ReclaimTTL`), reported in the response as `expires_at` + `ttl_seconds` so the admin can see what they handed out. |
 | Single use | redemption consumes it under the lobby mutex; a second presentation is indistinguishable from a forgery. |
 | Returns a seat, never creates one | the seat must already exist in `GameMeta.Players` at mint time **and** again at redemption. `JoinWithIdentity` is not widened. |
 | Not stored, not logged | held in memory keyed by the SHA-256 of the token, never written to `GameMeta` or to disk, never logged. |
