@@ -71,7 +71,6 @@ func TestDamageRewardRowsBesideWhatTheyCantTouchDoNotAsk8848(t *testing.T) {
 		{"Rustmouth Ogre", t8848Bear, []string{"graveyard: Dead Bearmap[]false, Enemy Relicmap[]false\n"}},
 		{t8848Orochi, t8848Bear, []string{"Treasuremap[]false", "Library 1-0map[]false, "}},
 		{t8848Ramirez, t8848Bear, []string{"exile: Library 1-0map[]false\n", "may play: [Library 1-0]\n"}},
-		{"Breeches, Brazen Plunderer", t8848Bear, []string{"exile: Library 1-0map[]false\n"}},
 		{"Edward Kenway", t8848Bear, []string{"exile: Library 1-0map[]false\n"}},
 		{"Rev, Tithe Extractor", t8848Bear, []string{"exile: Library 1-0map[]false\n", "Treasuremap[]false"}},
 		{t8848Crasher, t8848Bear, []string{"Dinosaur Beastmap[]false"}},
@@ -143,6 +142,8 @@ func TestDamageRewardRowsStillAskWhereTheOrderShows8848(t *testing.T) {
 		{name: "Ramirez beside another exile of that library", row: t8848Ramirez, with: t8742Shinobi},
 		{name: "Ramirez beside a may draw", row: t8848Ramirez, with: "Ninja of the Deep Hours"},
 		{name: "Ramirez with an exile watcher", row: t8848Ramirez, with: "Slith Strider", theirs: []string{"Laelia, the Blade Reforged"}},
+		// One trigger for every opponent hit (#9065), which no step says yet.
+		{name: "Breeches is not described", row: "Breeches, Brazen Plunderer", with: "Slith Strider"},
 		{name: "Crasher with an entry watcher", row: t8848Crasher, with: "Slith Strider", mine: []string{"Soul Warden"}},
 		{name: "Crasher's token can die on entry beside a death watcher", row: t8848Crasher, with: "Slith Strider", theirs: []string{"Night of Souls' Betrayal", "Blood Artist"}},
 		{name: "Teller's Rogue can die on entry beside a death watcher", row: t8848Teller, with: "Slith Strider", theirs: []string{"Night of Souls' Betrayal", "Blood Artist"}},
