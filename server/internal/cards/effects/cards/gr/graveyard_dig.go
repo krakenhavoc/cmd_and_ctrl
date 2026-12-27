@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "12e1237d-acb0-4d2e-9696-82e3e847e31f",
 		Name:         "Graveyard Dig",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerValue},
 		Targets: effects.TargetCardInGraveyard("up to two target black or green creature cards from your graveyard",
 			effects.YouOwn(), effects.Creature(), effects.Or(effects.OfColor("B"), effects.OfColor("G"))).WithCount(0, 2),
 		AlternativeCosts: []game.AlternativeCost{{

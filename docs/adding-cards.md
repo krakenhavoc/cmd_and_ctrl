@@ -3424,6 +3424,17 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   whose triggered mana ability adds mana for the land's controller
   (Wild Growth) declares `AuraBenefit` too
   (`TestLandAurasThatAddManaDeclareAuraBenefit`, #6699).
+- **A spell whose every target is "up to" or "any number", and whose
+  whole effect is on what it picks, declares `EmptyWhen:
+  game.EmptyWithoutTargets`** (#8414, #8689), so the bot doesn't cast it
+  with no target for nothing: `game.Purpose{EmptyWhen:
+  game.EmptyWithoutTargets}`, or `effects.WithEmptyWithoutTargets(p)`
+  around a purpose a constructor builds. A spell with an untargeted part
+  (a draw, a token, a search, life, a scry, a clause on "each" or "all")
+  does not. `TestUpToSpellsDeclareEmptyWithoutTargets` (in
+  `internal/cards/effects/tests/ds`) fails on a spell of that shape that
+  neither declares it nor says what it does untargeted in
+  `emptyWithoutTargetsExceptions`.
 - **A board wipe always declares its `Sweep`** (ADR 0126 owner decision
   2): `Matches` (the class), `How` (destroy, exile, bounce, damage,
   minus, sacrifice), `Amount` for damage and minus, or `AmountIsX` when

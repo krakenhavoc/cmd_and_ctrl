@@ -245,6 +245,14 @@ type StaticAbility struct {
 	// holds every declaration to it.
 	WhileOwnCounter string
 
+	// WhileOwnCounterAtLeast refines WhileOwnCounter to a count: the
+	// static depends on nothing but whether its source has at least this
+	// many counters of that kind (Voice of the Blessed's "as long as it
+	// has four or more +1/+1 counters on it", #8709). Zero or one is
+	// WhileOwnCounter's "a counter". A batch that could carry the count
+	// across it keeps asking (ownCounterThresholdCrossedLocked).
+	WhileOwnCounterAtLeast int
+
 	// SubtypesOnly declares that Apply changes no object's card types,
 	// supertypes or all-creature-types bit, only its subtypes: Dryad of
 	// the Ilysian Grove's "lands you control are every basic land type in

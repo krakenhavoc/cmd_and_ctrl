@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-27T09:53:36Z,arena,feat/em5-1@4f72e482b751,emperor,6,12,0,heuristic heuristic heuristic heuristic-without:EmperorAware heuristic-without:EmperorAware heuristic-without:EmperorAware

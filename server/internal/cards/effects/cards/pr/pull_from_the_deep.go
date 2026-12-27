@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "1c0a72dc-4756-4d60-b6b4-4c2c69699efd",
 		Name:         "Pull from the Deep",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerValue},
 		Targets: effects.Clauses(
 			effects.TargetCardInGraveyard("up to one target instant card from your graveyard", effects.YouOwn(), effects.Instant()).WithCount(0, 1),
 			effects.TargetCardInGraveyard("up to one target sorcery card from your graveyard", effects.YouOwn(), effects.Sorcery()).WithCount(0, 1),

@@ -30,7 +30,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetCreature("any number of target creatures controlled by different players").
 			WithCount(0, 0).EachDifferent(effects.EachDifferentController()),
-		Purpose: game.Purpose{Answers: game.AnswerRemove},
+		Purpose: game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerRemove},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			var ids, controllers []uuid.UUID
 			for _, t := range ctx.LegalTargets() {

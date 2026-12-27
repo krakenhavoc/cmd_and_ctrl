@@ -18,7 +18,7 @@ func init() {
 		OracleID:     "14bc2a2e-a445-4785-9c88-b9ad169c39bc",
 		Name:         "Regenesis",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerValue},
 		Targets:      effects.TargetCardInGraveyard("up to two target permanent cards from your graveyard", effects.YouOwn(), effects.Permanent()).WithCount(0, 2),
 		OnResolve:    effects.ResolveSteps(effects.Instruction(effects.ReturnLegalGraveyardTargetsToHand)),
 	})

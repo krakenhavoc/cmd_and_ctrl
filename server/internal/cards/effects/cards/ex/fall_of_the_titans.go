@@ -21,7 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "55e564b4-7c08-4109-bd67-da5f31fe002e",
 		Name:             "Fall of the Titans",
-		Purpose:          game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, DamageIsX: true})},
+		Purpose:          game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerRemove, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, DamageIsX: true})},
 		Completeness:     effects.CompletenessFull,
 		XMatters:         true,
 		AlternativeCosts: []game.AlternativeCost{effects.Surge("{X}{R}")},

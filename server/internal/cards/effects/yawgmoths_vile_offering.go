@@ -47,6 +47,7 @@ func init() {
 	Register(Spec{
 		OracleID:     "740f9ab2-fc94-4abc-82b4-6b53116bf1a4",
 		Name:         "Yawgmoth's Vile Offering",
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets},
 		Completeness: CompletenessFull,
 		Targets: Clauses(
 			TargetCardInGraveyard("up to one target creature or planeswalker card from a graveyard",

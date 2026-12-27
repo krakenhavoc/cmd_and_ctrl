@@ -95,6 +95,7 @@ func YouSeparateFaceDownPiles(ctx *Context, source string, n int) error {
 	return ChoosePlayer{
 		Among:    Opponents,
 		Question: source + " — choose an opponent to choose one of the piles",
+		Decides:  true,
 		ThenKey:  chooser,
 		Carry:    looked,
 	}.Apply(ctx)

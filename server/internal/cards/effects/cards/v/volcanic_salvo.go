@@ -33,7 +33,7 @@ func init() {
 		},
 		Targets: effects.TargetPermanent("up to two target creatures and/or planeswalkers",
 			effects.Or(effects.Creature(), effects.Planeswalker())).WithCount(0, 2),
-		Purpose: effects.ForTargets(effects.DamageToTarget(0, 6)),
+		Purpose: effects.WithEmptyWithoutTargets(effects.ForTargets(effects.DamageToTarget(0, 6))),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			var ids []uuid.UUID
 			for _, t := range ctx.LegalTargets() {

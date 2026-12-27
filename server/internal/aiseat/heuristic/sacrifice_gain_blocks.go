@@ -31,8 +31,23 @@ func sacrificeGain(st *state, defender string) int {
 	if st == nil || !st.sacGainBlocks || defender == st.me {
 		return 0
 	}
-	var bodies []drainBody
+	// Both halves first: most boards have neither, and a body's death is
+	// read off the whole battlefield (deathStopped, #8623).
 	outlet, gains := false, false
+	for i := range st.view.Battlefield.Cards {
+		c := &st.view.Battlefield.Cards[i]
+		if c.Controller != defender || isLand(c) {
+			continue
+		}
+		outlet = outlet || hasSacrificeOutlet(c)
+		for _, r := range deathDrainRows(c) {
+			gains = gains || r.gain > 0
+		}
+	}
+	if !outlet || !gains {
+		return 0
+	}
+	var bodies []drainBody
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
 		if c.Controller != defender || isLand(c) {
@@ -53,11 +68,6 @@ func sacrificeGain(st *state, defender string) int {
 			continue
 		}
 		bodies = append(bodies, b)
-		outlet = outlet || b.outlet
-		gains = gains || len(b.rows) > 0
-	}
-	if !outlet || !gains {
-		return 0
 	}
 	gain := 0
 	dead := make([]bool, len(bodies))

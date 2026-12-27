@@ -161,6 +161,10 @@ func (g *Game) finishRestartLocked() {
 			g.EmitEvent(Event{Kind: EventEffectError, Actor: req.Restarter, ErrorMsg: err.Error()})
 		}
 	}
+	// ADR 0248 §2, ADR 0250 §2: a restart is the same table, so the same
+	// teams, seated as Start seats them (the seats keep their places).
+	// The pregame gives a Two-Headed Giant team its shared life afresh.
+	g.assignTeamsLocked()
 	g.beginPregameLocked()
 	ev := Event{
 		Kind:   EventGameRestarted,

@@ -28,7 +28,7 @@ func init() {
 		Completeness:   effects.CompletenessFull,
 		ReadsManaSpent: game.ReadsOwnPayment,
 		WantsColors:    []string{"W", "U"},
-		Purpose:        game.Purpose{Answers: game.AnswerRemove},
+		Purpose:        game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerRemove},
 		Targets: effects.TargetPermanent("any number of target creatures and/or planeswalkers", effects.Or(effects.Creature(), effects.Planeswalker())).
 			WithCount(0, 0).Dividing(effects.Divide(5)),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

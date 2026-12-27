@@ -492,6 +492,26 @@ type PermanentConfig struct {
 	// SpareUtilityTokenKeep is how many copies of a utility token the bot
 	// keeps at their full price under PriceSpareUtilityTokens.
 	SpareUtilityTokenKeep int
+	// ExposedLoyaltyBestLine charges a minus loyalty ability, against a seat
+	// with a castable signature burn spell (SignatureBurnReach), from the
+	// best loyalty the walker could reach this turn, its loyalty now or
+	// after its best plus ability on offer, rather than its loyalty now
+	// (exposed_loyalty.go, #8691). Off, a walker already in reach was
+	// charged nothing for staying there, so Garruk Wildspeaker on 3 beside
+	// a castable Bolt took his −1 over the +1 that moves him out of it.
+	// Needs PriceExposedLoyalty and SignatureBurnReach. Off in DefaultConfig
+	// and BaselineConfig: measured head to head it did not beat noise
+	// (docs/bot-measurements/8691-a-minus-into-a-signature-bolt.md).
+	// `heuristic-with:ExposedLoyaltyBestLine+SignatureBurnReach` plays it.
+	ExposedLoyaltyBestLine bool
+	// SignatureBurnReach counts an opponent's castable damage signature
+	// spell (Lightning Bolt in the command zone at an Oathbreaker table,
+	// rule 906.12 brings it back after every cast) in that seat's reach on
+	// the bot's walker (exposed_loyalty.go, #8691). Needs
+	// PriceExposedLoyalty. Outside an Oathbreaker table no card is a
+	// signature spell, so nothing changes there. Off in DefaultConfig and
+	// BaselineConfig, with ExposedLoyaltyBestLine and for the same reason.
+	SignatureBurnReach bool
 }
 
 // permanentDefaults sets the shipped values.
@@ -609,6 +629,8 @@ func permanentDefaults(c *PermanentConfig) {
 	// #8354: the fourth Blood is paid before the last rock.
 	c.PriceSpareUtilityTokens = true
 	c.SpareUtilityTokenKeep = 3
+	// #8691: ExposedLoyaltyBestLine and SignatureBurnReach stay off; see
+	// their fields.
 }
 
 // permanentBaseline turns off what BaselineConfig leaves out.
@@ -683,4 +705,6 @@ func permanentBaseline(c *PermanentConfig) {
 	c.OwnFlickerRepeatsEnters = false
 	c.PriceSpareUtilityTokens = false
 	c.SpareUtilityTokenKeep = 0
+	c.ExposedLoyaltyBestLine = false
+	c.SignatureBurnReach = false
 }

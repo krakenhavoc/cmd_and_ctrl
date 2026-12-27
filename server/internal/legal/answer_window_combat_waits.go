@@ -31,15 +31,27 @@ import (
 // matches (a counter, restrict, graveyard), an opponent's item that
 // threatens the seat (readStack's saving kinds: a target on the seat's
 // creature, a sweep, an edict), and every move with no verdict (removal,
-// Q1). The seat's own turn is unchanged.
+// Q1).
+//
+// #7924 (ADR 0009's amendment of 2026-12-24) does the same on the seat's
+// own turn. There an opponent's item in the seat's own combat (Sakura-Tribe
+// Elder's sacrifice as it blocks, Woe Strider's scry, Spawning Pit's
+// charge) held ninjutsu, a regeneration shield or removal at a blocker,
+// and the seat is the first to get priority once the item resolves (CR
+// 117.3b), with the same combat to match.
 
 // combatWaitsForStack reports whether the combat waits for the stack
-// (#7852): it is an opponent's turn, an opponent's item is on the stack,
+// (#7852, and on the seat's own turn #7924): an opponent's item is on the stack,
 // and none of the opponents' items whose threat counts now (readStack's
 // threats; one buried under a harmless item counts once it is on top)
 // matches a saving kind on its own.
 func (w *answerWindow) combatWaitsForStack(g *game.Game, seat uuid.UUID) bool {
-	if w.active || !w.oppItem {
+	if !w.oppItem {
+		return false
+	}
+	// On the seat's own turn only an opponent's item on top waits (#7924):
+	// the seat's own trigger above one is #7859's case.
+	if w.active && !opponentOnTop(g, seat) {
 		return false
 	}
 	for _, e := range w.threats {
@@ -53,4 +65,24 @@ func (w *answerWindow) combatWaitsForStack(g *game.Game, seat uuid.UUID) bool {
 		}
 	}
 	return true
+}
+
+// opponentOnTop reports whether the stack's top item (the highest Seq,
+// CR 405.2, as ownTopTrigger reads it) is one `seat` doesn't control. A
+// tie for the top (a legacy zero-Seq snapshot) names no top.
+func opponentOnTop(g *game.Game, seat uuid.UUID) bool {
+	var top *game.StackItem
+	tied := false
+	for _, item := range g.StackMeta {
+		if item == nil {
+			continue
+		}
+		switch {
+		case top == nil || item.Seq > top.Seq:
+			top, tied = item, false
+		case item.Seq == top.Seq:
+			tied = true
+		}
+	}
+	return top != nil && !tied && top.Controller != seat
 }

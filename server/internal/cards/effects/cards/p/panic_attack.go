@@ -18,7 +18,7 @@ func init() {
 		OracleID:     "c1346677-d89e-49d0-9819-08805f00bb64",
 		Name:         "Panic Attack",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.CantBlockUntilEOT(0, 0, 0)),
+		Purpose:      effects.WithEmptyWithoutTargets(effects.ForTargets(effects.CantBlockUntilEOT(0, 0, 0))),
 		Targets:      effects.TargetCreature("up to three target creatures").WithCount(0, 3),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.OldB499CantBlockTargets(ctx, "Panic Attack")

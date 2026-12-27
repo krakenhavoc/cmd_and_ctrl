@@ -21,7 +21,7 @@ func init() {
 		OracleID:         "5404c6a5-399d-4237-b03c-41b6a1b79050",
 		Name:             "Abandon the Post",
 		Completeness:     effects.CompletenessFull,
-		Purpose:          effects.ForTargets(effects.CantBlockUntilEOT(0, 0, 0)),
+		Purpose:          effects.WithEmptyWithoutTargets(effects.ForTargets(effects.CantBlockUntilEOT(0, 0, 0))),
 		Targets:          effects.TargetCreature("up to two target creatures").WithCount(0, 2),
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{3}{R}")},

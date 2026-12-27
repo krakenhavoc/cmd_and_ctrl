@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "dcc51bcb-a61e-471f-8a01-7fcbc069fcba",
 		Name:         "Relive the Past",
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.Clauses(
 			effects.TargetCardInGraveyard("up to one target artifact card from your graveyard", effects.YouOwn(), effects.Artifact()).WithCount(0, 1),

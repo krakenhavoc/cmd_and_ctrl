@@ -51,6 +51,7 @@ var brilliantUltimatumExiled = effects.CardTail("then/s82-old-b518-brilliant-ult
 	return effects.ChoosePlayer{
 		Among:    effects.Opponents,
 		Question: "Brilliant Ultimatum — choose an opponent to separate these cards into two piles",
+		Decides:  true,
 		ThenKey:  brilliantUltimatumChosen,
 		Carry:    append([]uuid.UUID(nil), o.IDs...),
 	}.Apply(ctx)

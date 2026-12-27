@@ -1,6 +1,8 @@
 package cardsd
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -25,6 +27,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "9e73f938-0aa4-4639-a97a-f7e68f645623",
 		Name:         "Deliver Unto Evil",
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCardInGraveyard("up to four target cards in your graveyard", effects.YouOwn()).WithCount(0, 4),
 		OnResolve:    effects.S82OldB170DeliverUntoEvil,

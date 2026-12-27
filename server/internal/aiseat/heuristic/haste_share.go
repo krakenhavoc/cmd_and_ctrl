@@ -44,6 +44,10 @@ type hasteShare struct {
 	agg   aggression
 	base  map[int]map[string]string // spare mana → hasteBase's answer
 	moved map[string]map[string]string
+	// splits is judgeEquipSplit's answers (equip_split.go, #8623): two
+	// dry runs each, by the Equipment, its host, its target and the spare
+	// mana. They read what the dry runs read.
+	splits map[string]equipSplit
 }
 
 // shareHasteRuns attaches the call's hasteShare to st, a state Rank or
@@ -111,6 +115,24 @@ func (p *Policy) sharedMoved(st *state, moved protocol.GameView, target, host st
 		h.moved = map[string]map[string]string{}
 	}
 	h.moved[key] = got
+	return got
+}
+
+// sharedSplit is judgeEquipSplit, from the share when it holds the answer.
+func (p *Policy) sharedSplit(st *state, src, host, target *protocol.CardView) equipSplit {
+	h := p.hasteShared(st)
+	if h == nil {
+		return p.judgeEquipSplit(st, src, host, target)
+	}
+	key := splitKey(src, target) + "<" + host.InstanceID + "|" + strconv.Itoa(p.spareMana(st))
+	if got, ok := h.splits[key]; ok {
+		return got
+	}
+	got := p.judgeEquipSplit(st, src, host, target)
+	if h.splits == nil {
+		h.splits = map[string]equipSplit{}
+	}
+	h.splits[key] = got
 	return got
 }
 

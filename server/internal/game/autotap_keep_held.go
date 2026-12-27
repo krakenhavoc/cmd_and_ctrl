@@ -38,7 +38,7 @@ import "github.com/google/uuid"
 //
 // Caller must hold g.mu.
 func (g *Game) keepRetryKeepsHeldLocked(p *Player, plan, cplan tapPlan, excluded map[uuid.UUID]bool, wish *autoTapWish) bool {
-	held := heldCardsForWish(g, p.ID, wish)
+	held := wish.heldCardsRead(g, p.ID)
 	if len(held) == 0 {
 		return true
 	}
