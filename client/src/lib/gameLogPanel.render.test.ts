@@ -130,4 +130,12 @@ describe("GameLogPanel", () => {
     expect(rule(".log-text")).toContain("min-width: 0");
     expect(rule(".log-header")).toContain("overflow-wrap: anywhere");
   });
+
+  // The turn header sticks to the top while its lines scroll under it.
+  it("draws the turn header over the lines that scroll under it", () => {
+    expect(rule(".log-header")).toContain("position: sticky");
+    expect(rule(".log-header")).toContain("top: -0.2rem"); // .log-body's top padding
+    expect(rule(".log-body")).toContain("padding: 0.2rem ");
+    expect(rule(".log-header")).toContain("z-index: 1");
+  });
 });

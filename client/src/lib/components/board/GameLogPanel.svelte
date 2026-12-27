@@ -229,7 +229,10 @@
 
   .log-header {
     position: sticky;
-    top: 0;
+    /* Up over the body's top padding, where the lines would show, and
+       over the entries' dots, which are drawn above a plain header. */
+    top: -0.2rem;
+    z-index: 1;
     margin: 0.6rem 0 0.2rem;
     padding: 0.25rem 0.4rem;
     background: var(--bg-1);
