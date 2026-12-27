@@ -526,6 +526,8 @@ type state struct {
 	crackCmdr bool
 	// crackAnswered is Config.CrackBackAnswered for raceAfter (#6791).
 	crackAnswered bool
+	// crackSpare is Config.CrackBackSpare for raceAfter (#8700).
+	crackSpare bool
 	// readGoad is Config.CrackBackReadsGoad (goad_crack.go, #7170).
 	readGoad bool
 	// coordinate is Config.TeamCoordination (teams_play.go, #8521).
@@ -665,6 +667,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		raceNeedsPower:       p.cfg.RaceNeedsPower,
 		crackCmdr:            p.cfg.CrackBackCommanderDamage,
 		crackAnswered:        p.cfg.CrackBackAnswered,
+		crackSpare:           p.cfg.CrackBackSpare,
 		readGoad:             p.cfg.CrackBackReadsGoad,
 		coordinate:           p.cfg.TeamCoordination,
 		teamRace:             p.cfg.TeamRace,

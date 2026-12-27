@@ -467,6 +467,12 @@ type BlockConfig struct {
 	// (crack_answered.go, #6791). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-without:CrackBackAnswered`.
 	CrackBackAnswered bool
+	// CrackBackSpare charges the attacker that is the bot's one spare
+	// blocker against an opponent with two or more attackers that are each
+	// lethal, as CrackBackAnswered charges a lone blocker (crack_spare.go,
+	// #8700). On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:CrackBackSpare`.
+	CrackBackSpare bool
 	// BlockNextAttack prices the damage a block of spare creature tokens
 	// saves at the desperate rate when the life this combat leaves is no
 	// more than the power attacking the bot (block_next_attack.go,
@@ -921,6 +927,8 @@ func blockDefaults(c *BlockConfig) {
 	c.CrackBackCommanderDamage = true
 	// #6791: a lone blocker their board can answer.
 	c.CrackBackAnswered = true
+	// #8700: one spare blocker against several lethal attackers.
+	c.CrackBackSpare = true
 	// #6791: spare tokens chump inside the next attack.
 	c.BlockNextAttack = true
 	// #6791: Shredder's halving counts in a block.
@@ -1054,6 +1062,7 @@ func blockBaseline(c *BlockConfig) {
 	c.CommanderChumpWaits = false
 	c.CrackBackCommanderDamage = false
 	c.CrackBackAnswered = false
+	c.CrackBackSpare = false
 	c.BlockNextAttack = false
 	c.BlockHalvingHits = false
 	c.GrantCombatSaves = false
