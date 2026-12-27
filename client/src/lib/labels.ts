@@ -2198,8 +2198,8 @@ export const LABEL_SPECS = {
     example: ["2 players"],
     kind: "text",
     role: "button",
-    owners: ["lib/tablesPage.ts"],
-    doc: "a lobby table's disabled primary: Waiting for 2 players, Waiting for players, Waiting for <host> to start (ADR 0212 §2)",
+    owners: ["lib/tablesPage.ts", "lib/rematch.ts"],
+    doc: "a lobby table's disabled primary: Waiting for 2 players, Waiting for players, Waiting for <host> to start (ADR 0212 §2); the last is also a line on the board of a table that has not started (#8797)",
   }),
   openTable: label({
     name: "Open table",
