@@ -219,6 +219,18 @@ type StaticAbility struct {
 	// TheirSourcesDefender (cards/effects) holds every declaration to it.
 	OwnAttackPermission bool
 
+	// GraveyardCDA declares a characteristic-defining ability (CR 604.3)
+	// that does nothing but set its own source's power and toughness, in
+	// layer 7a, from the cards in graveyards and nothing else, and never
+	// sets a toughness below 1: the Tarmogoyf token's (#8617). The
+	// trigger-order check then reads a token whose statics all declare it
+	// as inert (tokenTemplateInert): it changes no other object, and it
+	// can't enter with toughness 0 (CR 704.5f) unless something lowers
+	// it. Leaving it unset is always safe and costs a prompt.
+	// TestGraveyardCDAStaticsSizeOnlyTheirSource (cards/effects) holds
+	// every declaration to it.
+	GraveyardCDA bool
+
 	// SubtypesOnly declares that Apply changes no object's card types,
 	// supertypes or all-creature-types bit, only its subtypes: Dryad of
 	// the Ilysian Grove's "lands you control are every basic land type in

@@ -9515,6 +9515,19 @@ registry, so write the condition as one of those rather than a closure
 around it (#8340). The check then sets it aside beside a Treasure, Food
 or Clue.
 
+A row that sees only creatures leave the battlefield ("whenever a creature
+with a coin counter on it dies or is put into exile", Athreos,
+Shroud-Veiled) can be wrapped in `effects.WatchingCreaturesLeave(row)`
+(#8617). The check then sets it aside beside a noncreature permanent that
+sacrifices itself. `TestLeaveWatchRowsMatchOnlyTheirFilter` fails on a row
+that declares it and matches a noncreature.
+
+A token whose power and toughness are defined by the cards in graveyards
+(Disa the Restless' Tarmogoyf) declares `GraveyardCDA: true` on that static,
+so the check can read the token as inert (#8617). Declare it only when the
+toughness is never below 1 and nothing but graveyards is read.
+`TestGraveyardCDAStaticsSizeOnlyTheirSource` holds each declaration to it.
+
 **Combat declarations (#830, #859):** BOTH combat declarations
 announce once, at their **lock-in** — the first priority boundary of
 the step that staged them — so attack and block triggers are

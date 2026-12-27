@@ -8565,3 +8565,55 @@ Holding's unconditional "exile that card from your graveyard" shared the same bo
   Currency Converter and makes the Spirit; Bag of Holding beside Currency Converter on one discard still asks.
 
 **Back-out.** Restoring the two closures brings the prompts back.
+
+## Amendment 2026-12-27 (eighty-fifth) — a token sized by the graveyards, a self-sacrifice after a mill, and a creature-only leaving filter (#8617) · Accepted · S75
+
+The trig90 audit (#8617) found two rows behind 13 `trigger_order` prompts, most of them with nothing to order. Disa the
+Restless' Tarmogoyf token was refused by the token check for its own characteristic-defining ability (6 prompts, 9090403
+T8 beside Zulaport Cutthroat's drain). Demonic Covenant's end step was a chain of keyed tails with no footprint (7
+prompts, 9090301 T7 and T11 beside Athreos, Shroud-Veiled). Two things in Athreos kept that second pair asking as well:
+its coin counter was a closure, and its "whenever a creature with a coin counter on it dies or is put into exile" watches
+every permanent that leaves, which the Covenant's sacrifice of itself is.
+
+1. **`StaticAbility.GraveyardCDA`** declares a layer-7a characteristic-defining ability that sets its own source's power
+   and toughness from the cards in graveyards and nothing else, never with a toughness below 1. The Tarmogoyf token
+   declares it. `tokenTemplateInert` sets such statics aside: a CDA affects no other object (CR 604.3a), so the token
+   changes nothing another item resolves under. Its power is still unknown to an entry filter
+   (`EntryWatch.MinPower`, Garruk's Uprising), and a board condition still conflicts with any token's entry, so an item
+   that reads the token's power asks as before.
+2. **The one way its size shows.** The token reads graveyards for as long as it exists, so a mill before or after it
+   leaves the same token, unless something lowers its toughness: under -1/-1 it dies as it enters while the graveyards
+   are empty (CR 704.5f) and survives once a card is there. So beside an item that can change a graveyard, the batch asks
+   when a permanent or an emblem has a layer-7 static, a copy effect or an ability removal that could reach an entering
+   token (`enteringToughnessStaticLocked`). The prompt says so in its own sentence. A token adder that adds such a token
+   is not read past (`addedTokenInert`), since no item records it.
+3. **`FootprintSacrificeSource`** ("sacrifice_source"): the item's controller may have to sacrifice its source, declared
+   as if it always happens. It writes the source while that player controls it, touches its owner's graveyard, and emits
+   what `FootprintSacrificeTargets` does.
+4. **`effects.CreateTokenThenMillMaySacrificeThis`** is Demonic Covenant's end step: the token, `FootprintMill` and
+   `FootprintSacrificeSource`. The mill and the check over the milled cards stay the card's own tails, under their
+   on-disk keys. An item that touches that library or reads that graveyard ties with the mill.
+5. **`TriggeredAbility.LeaveWatch`** (`Creature`) declares a row that sees only creatures leaving the battlefield. The
+   check sets it aside when leaving is the only kind it watches that the batch causes, and nothing the batch can take off
+   the battlefield is a creature. Only `FootprintSacrificeSource` says that so far, for a source that is not a creature
+   on a board where no static could make it one. Every other step that takes a permanent off the battlefield still counts
+   as taking a creature, and so does a batch of mana taxes, whose payer can sacrifice one for mana. Athreos' second row declares it (`effects.WatchingCreaturesLeave`), and its coin counter is now
+   `CounterOnChosenTarget`.
+
+Demonic Covenant beside Spirit-Sister's Call still asks: the Call returns a card from the graveyard the mill fills. The
+other rows that watch creatures die do not declare the filter yet, so the Covenant beside one of them on the board still
+asks.
+
+### Tests
+
+- `trigger_independence_token_cda_8617_test.go`: every `GraveyardCDA` static applies to its source alone, reads
+  graveyards alone and keeps toughness at 1 or more; Disa beside Zulaport Cutthroat gives no prompt (it asked on
+  develop); Disa beside Garruk's Uprising, or beside an "if" that reads the token's power, still asks; a graveyard-sized
+  token beside a mill asks only with a static that shrinks it.
+- `trigger_independence_covenant_8617_test.go`: the Covenant's footprint; every `LeaveWatch` row matches no noncreature
+  leaving; the Covenant beside Athreos gives no prompt whether or not it is sacrificed (it asked on develop); an animated
+  Covenant, a draw from its controller's library, an "if" over their graveyard, and Spirit-Sister's Call still ask.
+- `trigger_tax_batch_7755_test.go`: a batch of taxes whose payer has Ashnod's Altar still asks beside Athreos.
+- `footprint_conformance_test.go`'s `CreateTokenThenMillMaySacrificeThis` case, with a tail that always sacrifices.
+
+**Back-out.** Dropping the two declarations and restoring the closures brings the prompts back.

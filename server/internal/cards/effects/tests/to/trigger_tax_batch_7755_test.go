@@ -288,6 +288,14 @@ func TestATaxBatchStillAsksWhenTheOrderCanShow(t *testing.T) {
 		{"a Treasure to pay with beside Mayhem Devil", []taxPermanent{taxStudy, taxRemora}, treasure, noncreature, game.TriggerOrderReasonReactor},
 		{"Mayhem Devil and nothing to sacrifice for mana", []taxPermanent{taxStudy, taxRemora},
 			push("Mayhem Devil", "Creature — Devil", taxMayhemDevil, false), noncreature, ""},
+		// #8617: Athreos' row sees only creatures leave, and a payment can
+		// sacrifice one.
+		{"a creature to sacrifice for mana beside Athreos", []taxPermanent{taxStudy, taxRemora},
+			func(t *testing.T, g *game.Game, payer, taxer *game.Player) {
+				push("Ashnod's Altar", "Artifact", effectstest.OracleByName("Ashnod's Altar"), true)(t, g, payer, taxer)
+				a := athreos8617()
+				push(a[0], a[1], a[2], false)(t, g, payer, taxer)
+			}, noncreature, game.TriggerOrderReasonReactor},
 		{"Mana Confluence beside a watcher of life lost", []taxPermanent{taxStudy, taxRemora},
 			func(t *testing.T, g *game.Game, payer, taxer *game.Player) {
 				push("Mana Confluence", "Land", taxManaConfluence, true)(t, g, payer, taxer)
