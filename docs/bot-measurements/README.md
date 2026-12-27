@@ -5,6 +5,10 @@ config switch, the table of games (decks, seeds, count, result with its Wilson
 interval), the strength-suite count before and after, and why it was kept or
 dropped. Say what the games cannot show.
 
+The games themselves are counted in [games-tally.md](games-tally.md): `boteval
+arena` and `boteval strength` each add a file to `games-tally/` when they play.
+Commit that file with the write-up.
+
 Measurements made before #7515 were sections of
 [`../bot-testing.md`](../bot-testing.md). [moved.md](moved.md) lists them in their
 old order. Don't add to that list or to `bot-testing.md`: every branch that adds to
