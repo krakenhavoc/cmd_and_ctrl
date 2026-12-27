@@ -43,6 +43,7 @@ func init() {
 		OracleID:     ElusiveOtterOracleID + "#1",
 		Name:         "Grove's Bounty",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets}, // #8713: wholly on its optional targets
 		XMatters:     true,
 		Targets:      effects.TargetCreature("any number of target creatures you control", effects.YouControl()).WithCount(0, 0).Dividing(effects.DivideX()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

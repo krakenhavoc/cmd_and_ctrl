@@ -147,12 +147,12 @@ var emptyWithoutTargetsExceptions = map[string]string{
 	"Waste Management":     "kicked, it targets a player's graveyard",
 	"Song of Inspiration":  "rolls a d20",
 	"Serene Remembrance":   "shuffles itself into its owner's library",
-	// A split card: the other half picks no target, and the bot reads the
-	// card's purpose for either half.
-	"Find":   "split card",
-	"Grind":  "split card",
-	"Invert": "split card",
-	"Leave":  "split card",
+	// A card's other face (#8713), read as its own spell: each does
+	// something beside what its optional targets pick.
+	"Authority":         "gives your creatures vigilance",
+	"Dusk Sight":        "draws a card",
+	"Restorative Burst": "each player gains 4 life",
+	"Skimming Strike":   "draws a card",
 }
 
 // TestUpToSpellsDeclareEmptyWithoutTargets is #8689's sweep: every spell
@@ -163,8 +163,9 @@ var emptyWithoutTargetsExceptions = map[string]string{
 func TestUpToSpellsDeclareEmptyWithoutTargets(t *testing.T) {
 	declared, seen := 0, map[string]bool{}
 	for _, spec := range effects.All() {
-		// A second face ("<oracle>#1") shares its card's purpose.
-		if spec.Targets == nil || spec.OnResolve == nil || strings.Contains(spec.OracleID, "#") {
+		// A second face ("<oracle>#1") is a spell of its own, priced by its
+		// own purpose (CardFaceView.Purpose, #8713).
+		if spec.Targets == nil || spec.OnResolve == nil {
 			continue
 		}
 		optional := true
