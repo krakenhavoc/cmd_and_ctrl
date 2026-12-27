@@ -3948,6 +3948,7 @@ option option-pick/tahngarth-first-mate-defender
 option option-pick/tap-or-untap-that-permanent
 option option-pick/tap-unless-pays-life
 option option-pick/tasigur-the-golden-fang-opponent
+option option-pick/team-life-set-member
 option option-pick/teferis-realm-phase-out
 option option-pick/teyo-geometric-tactician-direction
 option option-pick/thanos-destroy-parity
