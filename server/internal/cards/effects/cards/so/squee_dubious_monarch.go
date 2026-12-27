@@ -42,7 +42,8 @@ func init() {
 			PayLabel:           "four other cards from your graveyard",
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverThisAttacks("Squee, Dubious Monarch — create a 1/1 red Goblin creature token that's tapped and attacking",
+			// #8698: declared, so the bot prices what its own attack sets off.
+			effects.TriggerWithPurpose(effects.WheneverThisAttacks("Squee, Dubious Monarch — create a 1/1 red Goblin creature token that's tapped and attacking",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.CreateTokensAttackingYourChoice{
 						Template: effects.RedGoblinToken(),
@@ -51,6 +52,7 @@ func init() {
 						Label:    "Squee, Dubious Monarch",
 					}.Apply(effects.NewContext(g, item))
 				}),
+				game.Purpose{Fires: game.FiresSelfAttacks, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1}),
 		},
 	})
 }

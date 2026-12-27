@@ -37,12 +37,15 @@ func init() {
 		AlternativeCosts: []game.AlternativeCost{effects.Escape("{G}{G}{U}{U}", 5)},
 		Triggered: []game.TriggeredAbility{
 			effects.SacrificeThisUnlessItEscaped("Uro"),
-			effects.WhenThisEntersOrAttacks("Uro — gain 3 life, draw a card, then you may put a land from your hand", effects.Do(
+			// #8698: the attack half, declared so the bot prices its own attack.
+			// The optional land is left out.
+			effects.TriggerWithPurpose(effects.WhenThisEntersOrAttacks("Uro — gain 3 life, draw a card, then you may put a land from your hand", effects.Do(
 				// Each instruction waits for the prompts the one before asks (CR 608.2c, #4155).
 				effects.GainLife{Amount: 3},
 				effects.DrawCards{N: 1},
 				effects.MayPutALandFromHand("Uro"),
 			)),
+				game.Purpose{Fires: game.FiresSelfAttacks, Draws: 1, LifeGain: 3}),
 		},
 	})
 }

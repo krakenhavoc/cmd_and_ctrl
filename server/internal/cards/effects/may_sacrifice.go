@@ -144,3 +144,12 @@ func WithSacrificePayoff(t game.TriggeredAbility, sp game.SacrificePayoff) game.
 	t.Purpose.SacrificePayoff = &sp
 	return t
 }
+
+// AttackSacrificePayoff is WithSacrificePayoff on a row that fires as its
+// source attacks (#8698), so the bot also prices the attack by the
+// sacrifice it offers. sp.Of names what may be given up.
+func AttackSacrificePayoff(t game.TriggeredAbility, sp game.SacrificePayoff) game.TriggeredAbility {
+	t = WithSacrificePayoff(t, sp)
+	t.Purpose.Fires = game.FiresSelfAttacks
+	return t
+}

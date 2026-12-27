@@ -1084,8 +1084,14 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	default:
 		fail("sets CastSpells to an unknown kind of spell " + strconv.Quote(p.CastSpells) + " (#7080)")
 	}
-	if p.FiresSubtype != "" && p.Fires != game.FiresYouCast && p.Fires != game.FiresCreatureAttacks {
-		fail("sets FiresSubtype on a row that fires neither on its controller casting a spell nor on each creature its controller attacks with (#8385)")
+	if p.FiresSubtype != "" && p.Fires != game.FiresYouCast && p.Fires != game.FiresCreatureAttacks && p.Fires != game.FiresYourCardBinned {
+		fail("sets FiresSubtype on a row that fires neither on its controller casting a spell, nor on each creature its controller attacks with (#8385), nor on a card put into its controller's graveyard (#8698)")
+	}
+	if p.Fires == game.FiresYourCardBinned && p.FiresSubtype == "" {
+		fail("fires on a card put into its controller's graveyard without the FiresSubtype it must have (#8698)")
+	}
+	if sp := p.SacrificePayoff; sp != nil && !sp.Of.Known() {
+		fail(fmt.Sprintf("sets Fires on an optional sacrifice whose Of is %q — name the class given up, so the bot can price the firing before the prompt (#8698)", sp.Of))
 	}
 	if p.DamageEachOpponentCastMV && p.Fires != game.FiresYouCast {
 		fail("sets DamageEachOpponentCastMV on a row that does not fire on its controller casting a spell (#7080)")
@@ -1374,7 +1380,10 @@ func checkSacrificePayoff(s *game.SacrificePayoff, slot PurposeSlot, fail func(s
 	default:
 		fail("deals sacrifice damage to an unknown class " + strconv.Quote(string(s.DamageTo)) + " (#7668)")
 	}
-	if *s == (game.SacrificePayoff{}) {
+	if s.Of != "" && !s.Of.Known() {
+		fail("gives up an unknown class " + strconv.Quote(string(s.Of)) + " (#8698)")
+	}
+	if *s == (game.SacrificePayoff{Of: s.Of}) {
 		fail("is a sacrifice payoff that pays nothing (#6984)")
 	}
 }
