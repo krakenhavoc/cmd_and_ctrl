@@ -829,6 +829,14 @@ type FootprintStep struct {
 	// once it has left, the amount is its frozen last-known value and
 	// nothing another item does can change it (#3013).
 	AmountFromSubject bool
+	// AmountFromSourcePower marks a FootprintDamageEachOpponent step
+	// whose amount is the item's source's power through the layers as
+	// the item resolves (Giggling Skitterspike: "it deals damage equal
+	// to its power to each opponent", #8659). N is unused. The check
+	// reads the source and its characteristics, so a pump or counter on
+	// it, or a change a power-setting static could see, still asks
+	// (footprintSourcePowerLocked).
+	AmountFromSourcePower bool
 	// Cond is the state a FootprintCondition step reads, with N its
 	// threshold where it has one.
 	Cond FootprintCond
@@ -3002,6 +3010,13 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		}
 		a.emit(EventChangeLife)
 	case FootprintDamageEachOpponent:
+		n := s.N
+		if s.AmountFromSourcePower {
+			var ok bool
+			if n, ok = g.footprintSourcePowerLocked(a, t); !ok {
+				return false
+			}
+		}
 		if !g.footprintDamageSourceLocked(a, t.SourceCardID) {
 			return false
 		}
@@ -3010,7 +3025,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 				continue
 			}
 			a.life[p.ID] |= lifeDown
-			a.lifeLoss[p.ID] += s.N
+			a.lifeLoss[p.ID] += n
 		}
 		a.emit(EventDealDamage, EventChangeLife)
 	case FootprintDamageController:
