@@ -31,6 +31,9 @@ import (
 //     both saves nothing from a sweep that exiles, bounces or shrinks
 //     (threats.sweepBeyondDestroy) unless it declares SurvivePhasesOut:
 //     Dawn's Truce was cast under Toxic Deluge.
+//     With Config.PhaseShieldKeepsKill (#8672) a shield that phases out
+//     saves nothing in the bot's own combat while its attack still kills
+//     without what the stack threatens: phasing ends the attack.
 //   - COMBAT DAMAGE AT THE BOT. After blockers are declared, a spell that
 //     declares `prevent` prevents the combat damage the unblocked
 //     attackers would deal the bot. When that damage, or one commander's,
@@ -120,6 +123,10 @@ func (p *Policy) shieldSave(st *state, card *protocol.CardView, cp castParams) (
 	if survive && pv.SurviveNeedsGift && cp.GiftOpponent == "" && p.cfg.SurviveSavesByThreat {
 		// #6789: Dawn's Truce's indestructible comes with its gift only.
 		survive = false
+	}
+	if p.phaseShieldForfeitsKill(st, pv) {
+		// #8672 (phase_shield_attack.go).
+		return 0, ""
 	}
 	var saved float64
 	why := ""
