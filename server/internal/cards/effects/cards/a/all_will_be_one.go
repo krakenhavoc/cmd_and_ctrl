@@ -18,11 +18,15 @@ import (
 // and a Cathars' Crusade trigger is a Pyroclasm. The condition reads
 // the counter-placement event and works out, from the event log,
 // how many counters landed (the event carries only the new total), and
-// takes who put them there off the event — see b12CountersPlacedByYou.
-// One event is one permanent, so
-// "one or more counters on a permanent" is one trigger per permanent
-// touched, which is the printed batching. The target clause is the
-// printed one: an opponent, or a creature or planeswalker one
+// takes who put them there off the event (B12CountersPlacedByYou).
+//
+// The engine emits one event per kind of counter and per damage source, so
+// the ability waits for the batch to settle (ThatManyCounters, CR 603.2c):
+// one trigger for each permanent or player, for all the counters put on it
+// at the same time. Proliferating a permanent with two kinds is one trigger
+// for 2, and two creatures with infect connecting with one player are one
+// trigger for all the poison, as the card's ruling says. The target clause
+// is the printed one: an opponent, or a creature or planeswalker one
 // controls.
 //
 // "Or player" (#3172): counters put on a player (poison, energy, rad)
@@ -42,12 +46,13 @@ func init() {
 				_, ok := awboCountersPlacedByYou(ev, source, g)
 				return ok
 			},
-			Targets: effects.B12TargetOpponentOrTheirCreatureOrPlaneswalker(),
-			Key:     "All Will Be One — that much damage",
-			Build: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {
-				amount, _ := awboCountersPlacedByYou(ev, source, g)
+			AtBatchEnd: effects.ThatManyCounters(),
+			Targets:    effects.B12TargetOpponentOrTheirCreatureOrPlaneswalker(),
+			Key:        "All Will Be One — that much damage",
+			// The settled event's Amount is the total.
+			Build: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) *game.StackItem {
 				item := game.NewTriggeredItem(source, "All Will Be One — that much damage")
-				item.Params.Amount = amount
+				item.Params.Amount = ev.Amount
 				return item
 			},
 			Effect: effects.DealAmountFromParamsToFirstTarget,

@@ -16,9 +16,9 @@ import (
 // A granted trigger (ADR 0093), the commander creature's own, reading a cast
 // from exile off the cast event (Kami of Celebration's read of EventCast,
 // which stamps the origin zone). The target opponent is chosen as the trigger
-// goes on the stack; the damage is the spell's mana value read as the spell
-// was cast (a spell with {X} counts X as 0 on the stack, CR 202.3e), dealt by
-// the commander creature. Choose a Background is deck construction (ADR 0144).
+// goes on the stack; the damage is the spell's mana value on the stack, its
+// {X} the number chosen (CR 202.3e), or as it last existed there if it was
+// countered (CR 608.2h), dealt by the commander creature. Choose a Background is deck construction (ADR 0144).
 //
 // No simplification.
 const passionateArchaeologistGrant = "passionate-archaeologist/damage"
@@ -36,11 +36,7 @@ func init() {
 				}, "Passionate Archaeologist — this creature deals damage equal to that spell's mana value to target opponent",
 					func(g *game.Game, item *game.StackItem) error {
 						ctx := effects.NewContext(g, item)
-						spell, ok := g.LookupCardForEffect(item.Trigger.Event.CardID)
-						if !ok {
-							return nil
-						}
-						mv := spell.ManaValue()
+						mv := effects.TriggeringSpellManaValue(g, item)
 						if mv <= 0 {
 							return nil
 						}

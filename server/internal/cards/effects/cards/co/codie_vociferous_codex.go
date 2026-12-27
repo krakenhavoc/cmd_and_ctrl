@@ -73,11 +73,7 @@ func codieVociferousExile(g *game.Game, item *game.StackItem) error {
 	if len(cast) == 0 {
 		return nil
 	}
-	spell, ok := g.LookupCardForEffect(cast[0])
-	if !ok {
-		return nil
-	}
-	mv, _ := g.ManaValueForEffect(spell)
+	mv := effects.NamedSpellManaValue(g, cast[0])
 	return g.ExileUntilCastFreeThisTurnForEffect(item.Controller, item.SourceCardID, func(c game.Card) bool {
 		if !c.IsInstant() && !c.IsSorcery() {
 			return false

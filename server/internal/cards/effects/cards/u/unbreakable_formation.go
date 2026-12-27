@@ -15,7 +15,7 @@ import (
 //
 // "Those creatures" are the ones that gained indestructible, fixed as
 // the spell resolves (CR 611.2c), so the counters go on the same set.
-// The addendum is read at resolution with b14InYourMainPhase, which is
+// The addendum is read at resolution with CastInYourMainPhase, which is
 // the same answer as at cast time: the stack has to be empty for a step
 // to end, so the spell resolves in the step it was cast in.
 //
@@ -36,13 +36,13 @@ func init() {
 				}).Apply(ctx); err != nil {
 					return err
 				}
-				if !effects.B14InYourMainPhase(ctx.Game, ctx.Controller()) {
+				if !effects.CastInYourMainPhase(ctx) {
 					return nil
 				}
 				return effects.B11PutCounterOnEachCreatureYouControl(ctx.Game, ctx.Item)
 			}),
 			effects.Instruction(func(ctx *effects.Context) error {
-				if !effects.B14InYourMainPhase(ctx.Game, ctx.Controller()) {
+				if !effects.CastInYourMainPhase(ctx) {
 					return nil
 				}
 				return effects.GrantKeywordUntilEOT{

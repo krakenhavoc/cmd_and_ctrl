@@ -25,7 +25,7 @@ func init() {
 				return nil
 			}
 			n := 2
-			if effects.B14InYourMainPhase(ctx.Game, item.Controller) {
+			if effects.CastInYourMainPhase(ctx) {
 				n = 4
 			}
 			return effects.BoostUntilEOT{Target: item.Targets[0].ID, Power: n, Toughness: n,

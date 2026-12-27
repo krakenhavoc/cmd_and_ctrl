@@ -50,7 +50,7 @@ func init() {
 					return effects.AddCounter{Target: ref.ID, Kind: game.CounterMinusOne, N: 1}.Apply(effects.NewContext(g, item))
 				},
 			},
-			effects.On(game.EventCounterPlaced, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.OncePerCombatDamageCounters(effects.On(game.EventCounterPlaced, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if ev.Kind != game.EventCounterPlaced || ev.Label != game.CounterMinusOne ||
 					effects.B11CounterPlacerOf(ev, g) != source.Controller || ev.Amount <= g.CounterCountBeforeForEffect(ev) {
 					return false
@@ -58,7 +58,7 @@ func init() {
 				c, ok := g.LookupCardForEffect(ev.Target)
 				return ok && c.IsCreature()
 			}, "Obelisk Spider — each opponent loses 1 life and you gain 1 life",
-				effects.Do(effects.EachOpponentLosesLife{N: 1}, effects.GainLife{Amount: 1})),
+				effects.Do(effects.EachOpponentLosesLife{N: 1}, effects.GainLife{Amount: 1}))),
 		},
 	})
 }

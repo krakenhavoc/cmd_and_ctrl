@@ -13,7 +13,7 @@ import (
 //	 gains flying until end of turn."
 //
 // Addendum is read as the spell resolves: it is the caster's own main phase
-// (Code of Constraint's b14InYourMainPhase), which is also when it was cast,
+// (Code of Constraint's CastInYourMainPhase), which is also when it was cast,
 // as a spell cannot change phase while on the stack.
 //
 // No simplification.
@@ -33,7 +33,7 @@ func init() {
 				return effects.BoostUntilEOT{Target: id, Power: 2, Toughness: 2, Label: "Arrester's Zeal — +2/+2"}.Apply(ctx)
 			}),
 			effects.Instruction(func(ctx *effects.Context) error {
-				if !effects.B14InYourMainPhase(ctx.Game, ctx.Controller()) {
+				if !effects.CastInYourMainPhase(ctx) {
 					return nil
 				}
 				id, ok := effects.B16FirstLegalTargetCard(ctx)

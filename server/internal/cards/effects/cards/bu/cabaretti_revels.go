@@ -29,7 +29,7 @@ func init() {
 					if ctx.Item.Trigger == nil {
 						return nil
 					}
-					mv := effects.SpellManaValueForEffect(ctx.Game, ctx.Item.Trigger.Event.CardID)
+					mv := effects.TriggeringSpellManaValue(ctx.Game, ctx.Item)
 					return effects.S82F111SeekOnto(ctx, func(c game.Card) bool {
 						return c.IsCreature() && c.ManaValue() < mv
 					}, 1, game.ZoneEntryOptions{})

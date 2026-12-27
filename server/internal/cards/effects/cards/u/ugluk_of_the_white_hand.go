@@ -34,8 +34,9 @@ func init() {
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					n := 1
-					if dead, ok := g.LookupCardForEffect(item.Trigger.Event.CardID); ok &&
-						(dead.HasSubtype(ctx.TextSubtype("Goblin")) || dead.HasSubtype(ctx.TextSubtype("Orc"))) {
+					ev := item.Trigger.Event
+					dead, _ := g.LookupCardForEffect(ev.CardID)
+					if effects.LeftAsSubtype(ev, dead, ctx.TextSubtype("Goblin")) || effects.LeftAsSubtype(ev, dead, ctx.TextSubtype("Orc")) {
 						n = 2
 					}
 					if !effects.OnBattlefield(g, item.SourceCardID) {

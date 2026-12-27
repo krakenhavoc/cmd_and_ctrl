@@ -33,6 +33,16 @@ func ThatManyEvents() *game.BatchEndCondition {
 	return &game.BatchEndCondition{Total: game.BatchTotalEvents}
 }
 
+// ThatManyCounters makes a "whenever you put one or more counters on a
+// permanent or player, … that much" ability read the TOTAL put on that
+// permanent or player at the same time, over every kind and every source
+// (CR 603.2c): one trigger per permanent or player and batch, with
+// `item.Trigger.Event.Amount` the sum. The ability's AppliesTo says which
+// placements it watches (All Will Be One).
+func ThatManyCounters() *game.BatchEndCondition {
+	return &game.BatchEndCondition{Total: game.BatchTotalCounters}
+}
+
 // withAtBatchEnd returns t with its AtBatchEnd condition set, for the
 // constructors (On, OnAny) that build the whole ability from a label.
 func WithAtBatchEnd(t game.TriggeredAbility, c *game.BatchEndCondition) game.TriggeredAbility {

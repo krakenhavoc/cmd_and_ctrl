@@ -15,7 +15,7 @@ import (
 //	 Scarecrow artifact creature tokens, where X is the number of charge
 //	 counters on this artifact."
 //
-// The first is one trigger per placement event, whoever put the counters and
+// The first is one trigger per placement (OncePerCombatDamageCounters), whoever put the counters and
 // whichever creature took them (cmdr2B25MinusCountersPlacedOnACreature), and
 // the engine's CounterOnThis primitive. X is the charge counters the artifact
 // last had, read from the departure record since sacrificing it is a cost
@@ -28,10 +28,10 @@ func init() {
 		Name:         "Wickersmith's Tools",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventCounterPlaced, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.OncePerCombatDamageCounters(effects.On(game.EventCounterPlaced, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.Cmdr2B25MinusCountersPlacedOnACreature(ev, g)
 			}, "Wickersmith's Tools — put a charge counter on this artifact",
-				effects.Do(effects.CounterOnThis{Kind: game.CounterCharge, N: 1})),
+				effects.Do(effects.CounterOnThis{Kind: game.CounterCharge, N: 1}))),
 		},
 		ManaAbilities: []effects.ManaAbility{{
 			Cost:     effects.ManaAbilityCost{Tap: true},

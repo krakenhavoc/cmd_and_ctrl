@@ -30,7 +30,7 @@ var CmdrB19ReturnListedToCommandZoneBody = game.SimpleDelayedBody("commander/ret
 			}
 		}
 		return nil
-	})
+	}).PinsCards(game.ZoneBattlefield)
 
 // cmdrB19DealXToTheTarget is "<this> deals X damage to any target" as the
 // first step of a spell's resolution (Electrodominance): the chosen target,

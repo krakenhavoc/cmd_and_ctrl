@@ -55,7 +55,7 @@ func init() {
 				return true
 			}
 			dead, ok := effects.DiedCreature(ev, g)
-			return ok && dead.HasSubtype(source.TextSubtype("Dragon")) && effects.LeftUnderControlOf(ev, dead) == source.Controller
+			return ok && effects.LeftAsSubtype(ev, dead, source.TextSubtype("Dragon")) && effects.LeftUnderControlOf(ev, dead) == source.Controller
 		},
 		"Dragon-Kami's Egg — you may cast a creature spell from among cards you own in exile with hatching counters on them without paying its mana cost",
 		dragonKamisEggCast)

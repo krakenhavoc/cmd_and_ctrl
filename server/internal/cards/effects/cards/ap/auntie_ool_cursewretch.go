@@ -19,7 +19,8 @@ import (
 // player who targeted may put two -1/-1 counters on a creature they control
 // or the spell or ability is countered, and a player with no creature to
 // blight can't pay (CR 701.68b). The second is one trigger per placement
-// event, any creature and any placer (cmdr2B25MinusCountersPlacedOnACreature).
+// (OncePerCombatDamageCounters), any creature and any placer
+// (cmdr2B25MinusCountersPlacedOnACreature).
 // "That creature's" controller is read as the ability resolves while it is
 // still on the battlefield, and as the event left it otherwise.
 //
@@ -32,7 +33,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Ward(effects.WardBlight(2), "Auntie Ool — ward—blight 2"),
-			{
+			effects.OncePerCombatDamageCounters(game.TriggeredAbility{
 				Watches: []game.EventKind{game.EventCounterPlaced},
 				AppliesTo: func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return effects.Cmdr2B25MinusCountersPlacedOnACreature(ev, g)
@@ -60,7 +61,7 @@ func init() {
 					}
 					return g.ChangePlayerLifeForEffect(ctx.Source(), controller, -1)
 				},
-			},
+			}),
 		},
 	})
 }
