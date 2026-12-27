@@ -462,6 +462,17 @@ type AttackConfig struct {
 	// mana-value proxy and SpellFloor. On in DefaultConfig; off in
 	// BaselineConfig.
 	PriceEachCombatUntaps bool
+	// PriceOneTargetUntaps prices a spell whose added combat follows an
+	// untap of one target creature (`one_target`, Seize the Day's "Untap
+	// target creature. After this main phase, there is an additional
+	// combat phase"; extra_combat_one_target.go, #8300) by the attacks of
+	// the creatures still untapped plus the one the cast untaps, after
+	// combat, with LethalBonus when they kill a seat. Before combat it is
+	// worth nothing. Off, the arena's
+	// `heuristic-without:PriceOneTargetUntaps`, the cast keeps the
+	// mana-value proxy and SpellFloor. On in DefaultConfig; off in
+	// BaselineConfig.
+	PriceOneTargetUntaps bool
 	// PriceExtraCombatPayments answers the bot's own "you may pay … for an
 	// additional combat" prompt by the attacks that combat adds, when the
 	// prompt's source row declares who attacks in it (#8300,
@@ -1207,6 +1218,8 @@ func attackDefaults(c *AttackConfig) {
 	c.PriceExtraCombatRows = true
 	// #8300: and Full Throttle's, whose combats each untap the attackers.
 	c.PriceEachCombatUntaps = true
+	// #8300: and Seize the Day's, whose combat follows one untap.
+	c.PriceOneTargetUntaps = true
 	// #8300: and Hellkite Charger's payment.
 	c.PriceExtraCombatPayments = true
 	c.HasteNeedsOpenAttack = true
@@ -1500,6 +1513,7 @@ func attackBaseline(c *AttackConfig) {
 	c.PriceExtraCombatCasts = false
 	c.PriceExtraCombatRows = false
 	c.PriceEachCombatUntaps = false
+	c.PriceOneTargetUntaps = false
 	c.PriceExtraCombatPayments = false
 	c.HasteNeedsOpenAttack = false
 	c.PriceAttackTaxRelief = false
