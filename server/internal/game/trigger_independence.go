@@ -597,10 +597,13 @@ const (
 	// #8576): a reflexive trigger (CR 603.12) with an intervening "if"
 	// (CR 603.4) on the item's own source, made only if the source has N
 	// or more such counters once the item's earlier steps have put theirs
-	// on it. The reflexive trigger itself is not described: the step is
-	// accepted only while the source, with the counters this item's own
-	// FootprintCounterOnSource steps add, holds fewer than N, so it can't
-	// be made this resolution. The source is read, and the item is not
+	// on it. While the source, with the counters this item's own
+	// FootprintCounterOnSource steps add, holds fewer than N, the
+	// reflexive trigger can't be made this resolution and the step does
+	// nothing more. From N on it is made and resolves right after the
+	// item; only a ReflexiveGrowsChosen step describes it (a +1/+1
+	// counter and a keyword on a creature the controller chooses then),
+	// any other is refused. The source is read, and the item is not
 	// interchangeable with a copy of itself (ownReads), so any other item
 	// that could put a counter on the source (a second landfall of the
 	// same permanent, a proliferate) conflicts with it and the batch asks.
@@ -1160,6 +1163,13 @@ type FootprintStep struct {
 	// +1/+1 counters in place of N while the item's controller has a full
 	// party as it resolves (The Destined White Mage, #8817).
 	FullPartyN int
+	// ReflexiveGrowsChosen marks a FootprintReflexiveIfSourceCounters
+	// step whose reflexive trigger puts a +1/+1 counter on a creature its
+	// controller controls, chosen as the trigger is made, and grants it a
+	// keyword until end of turn (Earthbender Ascension, #8576). Without
+	// it the reflexive trigger is undescribed and the step is accepted
+	// only while it can't be made.
+	ReflexiveGrowsChosen bool
 }
 
 // FootprintTokenOf describes a token template for a FootprintStep.
@@ -4047,9 +4057,38 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			break
 		}
 		c, ok := g.LookupCardForEffect(t.SourceCardID)
-		if !ok || c.Counters[s.Counter]+a.sourceCounters[s.Counter] >= s.N {
+		if !ok {
 			return false
 		}
+		if c.Counters[s.Counter]+a.sourceCounters[s.Counter] < s.N {
+			break
+		}
+		// Charged (#8576): the reflexive trigger is made, goes on the
+		// stack above the rest of the batch and resolves right after
+		// this item (CR 603.12, CR 603.3b). Its target is chosen then,
+		// among the creatures the controller controls at that moment,
+		// and it gets a +1/+1 counter and trample (Earthbender
+		// Ascension). Any of them may be chosen, so each is read,
+		// written and may get the counter, and the set is read: a
+		// creature another item makes earlier in the batch could be the
+		// target.
+		if !s.ReflexiveGrowsChosen {
+			return false
+		}
+		for i := range g.Battlefield.Cards {
+			bc := &g.Battlefield.Cards[i]
+			if bc.Controller == you && bc.IsCreature() {
+				a.reads[bc.InstanceID] = true
+				a.writes[bc.InstanceID] = true
+				a.countersOn[bc.InstanceID] = true
+			}
+		}
+		a.traitReads = true
+		a.creatureSetReads = true
+		// The trigger is made and put on the stack, its target becomes
+		// a target (a heroic-style watcher of abilities sees it), and it
+		// resolves.
+		a.emit(EventTrigger, EventBecomesTarget, EventResolve, EventCounterPlaced)
 	case FootprintProliferate:
 		if !g.addProliferateLocked(a) {
 			return false
