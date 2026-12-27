@@ -6709,6 +6709,7 @@ tail renegade-bull/copy-exiled
 tail reno-and-rude/exiled
 tail replicating-ring/check
 tail resplendent-marshal/exiled
+tail returned-for-the-turn/haste-and-exile
 tail rex-cyber-hound/after-exile
 tail rhino-terrible-trampler/counters-and-trample
 tail rhystic-mana/color

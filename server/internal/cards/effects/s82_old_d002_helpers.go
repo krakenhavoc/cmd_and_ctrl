@@ -83,22 +83,5 @@ func S82OldD002DawnOfTheDeadReanimate(g *game.Game, item *game.StackItem) error 
 	if id == uuid.Nil {
 		return nil
 	}
-	if err := (ReturnFromGraveyard{Target: id, Dest: game.ZoneBattlefield}).Apply(ctx); err != nil {
-		return err
-	}
-	if z := g.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneBattlefield {
-		return nil
-	}
-	if err := (GrantKeywordUntilEOT{
-		Target:   id,
-		Keywords: []string{"haste"},
-		Label:    "Dawn of the Dead — the returned creature gains haste until end of turn",
-	}).Apply(ctx); err != nil {
-		return err
-	}
-	return ScheduleDelayedTrigger{
-		Label: "Dawn of the Dead — exile the returned creature",
-		Cards: []uuid.UUID{id},
-		Body:  ExileListedCardsBody,
-	}.Apply(ctx)
+	return ReturnForTheTurn{Target: id, Name: "Dawn of the Dead"}.Apply(ctx)
 }

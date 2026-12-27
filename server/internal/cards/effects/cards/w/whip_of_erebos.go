@@ -1,8 +1,6 @@
 package cardsw
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -81,38 +79,14 @@ func init() {
 	})
 }
 
-// b06WhipReanimate is the ability body: return, haste, schedule the
-// exile, and pin the leaves-the-battlefield redirect to the instance.
+// b06WhipReanimate is the ability body: the return, with haste, the
+// end-step exile and the leaves-the-battlefield redirect once the
+// creature has entered (ReturnForTheTurn, shared with unearth).
 func b06WhipReanimate(g *game.Game, item *game.StackItem) error {
 	if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {
 		return nil
 	}
-	ctx := effects.NewContext(g, item)
-	id := item.Targets[0].ID
-	if err := (effects.ReturnFromGraveyard{Target: id, Dest: game.ZoneBattlefield}).Apply(ctx); err != nil {
-		return err
-	}
-	if z := g.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneBattlefield {
-		return nil
-	}
-	if err := (effects.GrantKeywordUntilEOT{
-		Target:   id,
-		Keywords: []string{"haste"},
-		Label:    "Whip of Erebos — the returned creature has haste",
-	}).Apply(ctx); err != nil {
-		return err
-	}
-	if err := (effects.ScheduleDelayedTrigger{
-		Label: "Whip of Erebos — exile the returned creature",
-		Cards: []uuid.UUID{id},
-		Body:  effects.ExileListedCardsBody,
-	}).Apply(ctx); err != nil {
-		return err
-	}
-	// #1221: shared with unearth, which prints the same clause. See
-	// exile_instead_of_leaving.go — the caveats below are the
-	// helper's, and every card built on it inherits them.
-	effects.ExileInsteadOfLeavingBattlefield(g, id, item.Controller,
-		"Whip of Erebos: if it would leave the battlefield, exile it instead")
-	return nil
+	return effects.ReturnForTheTurn{
+		Target: item.Targets[0].ID, Name: "Whip of Erebos", ExileInsteadOfLeaving: true,
+	}.Apply(effects.NewContext(g, item))
 }
