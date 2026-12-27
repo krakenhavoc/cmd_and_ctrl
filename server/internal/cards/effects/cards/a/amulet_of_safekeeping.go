@@ -39,9 +39,9 @@ func init() {
 		Triggered: []game.TriggeredAbility{{
 			Watches: []game.EventKind{game.EventBecomesTarget},
 			Key:     "Amulet of Safekeeping — counter that spell or ability unless its controller pays {1}",
-			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return ev.CardID == uuid.Nil && ev.Target == source.Controller &&
-					ev.StackItemID != uuid.Nil && ev.Actor != uuid.Nil && ev.Actor != source.Controller
+					ev.StackItemID != uuid.Nil && effects.ActorIsAnOpponent(ev, source, g)
 			},
 			Effect:            effects.WardEffect(effects.WardMana("{1}")),
 			CountersEventItem: true, // #8254

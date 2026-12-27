@@ -64,7 +64,7 @@ func Cmdr2B15SearchBasicLand(reason string, tapped bool) Effect {
 func Cmdr2B15AnOpponentControlsMoreLands(g *game.Game, controller, _ uuid.UUID) bool {
 	mine := len(g.LandsControlledForEffect(controller))
 	for _, p := range g.Seats {
-		if p == nil || p.ID == controller || p.Eliminated {
+		if p == nil || !PlayerIsAnOpponent(g, controller, p.ID) || p.Eliminated {
 			continue
 		}
 		if len(g.LandsControlledForEffect(p.ID)) > mine {

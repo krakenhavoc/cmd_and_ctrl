@@ -20,7 +20,7 @@ func OldB42OpponentHandLead(g *game.Game, you uuid.UUID) int {
 	}
 	lead, any := 0, false
 	for _, p := range g.Seats {
-		if p == nil || p.Eliminated || p.ID == you || p.Hand == nil {
+		if p == nil || p.Eliminated || !PlayerIsAnOpponent(g, you, p.ID) || p.Hand == nil {
 			continue
 		}
 		if d := len(p.Hand.Cards) - mine; !any || d > lead {

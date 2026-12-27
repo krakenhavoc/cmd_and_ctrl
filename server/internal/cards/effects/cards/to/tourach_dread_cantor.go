@@ -30,8 +30,8 @@ func init() {
 		PrintedKeywords: []string{"protection from white"},
 		OptionalCosts:   []game.AdditionalCost{effects.Kicker("{B}{B}")},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDiscardCard, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return effects.B18OpponentDiscarded(ev, source)
+			effects.On(game.EventDiscardCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				return effects.B18OpponentDiscarded(ev, source, g)
 			}, "Tourach — put a +1/+1 counter on Tourach", effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
 			effects.Targeting(
 				effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedAtLeast(1)),

@@ -1,8 +1,6 @@
 package cardsst
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -33,8 +31,8 @@ func init() {
 		Name:         "Swindler's Scheme",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return ev.Kind == game.EventCast && ev.Actor != uuid.Nil && ev.Actor != source.Controller &&
+			effects.Optional(effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				return ev.Kind == game.EventCast && effects.ActorIsAnOpponent(ev, source, g) &&
 					ev.OldZone == game.ZoneHand
 			}, label, s82SncSwindlersSchemeResolve), "Swindler's Scheme — reveal the top card of your library?"),
 		},

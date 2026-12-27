@@ -195,7 +195,7 @@ func Cmdr2S43TectonicGiantTrigger(ev game.Event, source *game.Card, _ game.Chara
 		return ThisAttacked(ev, source, game.Characteristic{}, g)
 	case game.EventBecomesTarget:
 		return ev.CardID == source.InstanceID && ev.TargeterKind == game.StackItemSpell &&
-			ev.Actor != uuid.Nil && ev.Actor != source.Controller
+			ActorIsAnOpponent(ev, source, g)
 	}
 	return false
 }

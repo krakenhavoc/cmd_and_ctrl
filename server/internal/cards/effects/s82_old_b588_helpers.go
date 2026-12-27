@@ -24,7 +24,7 @@ func OldB588YouHaveMoreCardsInHandThanEachOpponent(g *game.Game, you uuid.UUID) 
 	}
 	largest := -1
 	for _, p := range g.Seats {
-		if p == nil || p.Eliminated || p.ID == you || p.Hand == nil {
+		if p == nil || p.Eliminated || !PlayerIsAnOpponent(g, you, p.ID) || p.Hand == nil {
 			continue
 		}
 		if n := len(p.Hand.Cards); n > largest {

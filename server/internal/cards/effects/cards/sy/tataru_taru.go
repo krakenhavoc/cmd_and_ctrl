@@ -1,8 +1,6 @@
 package cardssy
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -79,7 +77,7 @@ func tataruTaruEnter(g *game.Game, item *game.StackItem) error {
 // opponent drew a card, it isn't that player's turn, and this ability
 // has not triggered yet this turn.
 func tataruTaruOpponentDrewOffTurn(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-	if ev.Actor == uuid.Nil || ev.Actor == source.Controller {
+	if !effects.ActorIsAnOpponent(ev, source, g) {
 		return false
 	}
 	return !effects.IsYourTurn(g, ev.Actor) && !effects.B11TriggeredThisTurn(g, source.InstanceID, tataruTaruSecretaryLabel)

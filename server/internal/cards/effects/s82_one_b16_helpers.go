@@ -16,7 +16,7 @@ import (
 func S82OneB16CorruptedOpponents(g *game.Game, controller uuid.UUID) int {
 	n := 0
 	for _, p := range g.Seats {
-		if p == nil || p.Eliminated || p.ID == controller {
+		if p == nil || p.Eliminated || !PlayerIsAnOpponent(g, controller, p.ID) {
 			continue
 		}
 		if p.Poison >= 3 {

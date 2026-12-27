@@ -61,7 +61,7 @@ func VowB12OpponentsWithMoreLands(g *game.Game, controller uuid.UUID) int {
 	mine := B03LandsControlled(g, controller)
 	n := 0
 	for _, p := range g.Seats {
-		if p == nil || p.Eliminated || p.ID == controller {
+		if p == nil || p.Eliminated || !PlayerIsAnOpponent(g, controller, p.ID) {
 			continue
 		}
 		if B03LandsControlled(g, p.ID) > mine {

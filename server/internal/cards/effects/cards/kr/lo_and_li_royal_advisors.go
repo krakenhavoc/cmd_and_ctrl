@@ -1,8 +1,6 @@
 package cardskr
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -49,11 +47,11 @@ func init() {
 
 // avB30aLoAndLiOpponentDiscardedOrMilled is the trigger condition: an
 // opponent discarded a card, or milled a card into a graveyard.
-func avB30aLoAndLiOpponentDiscardedOrMilled(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+func avB30aLoAndLiOpponentDiscardedOrMilled(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 	if ev.Kind == game.EventMill {
-		return ev.NewZone == game.ZoneGraveyard && ev.Actor != uuid.Nil && ev.Actor != source.Controller
+		return ev.NewZone == game.ZoneGraveyard && effects.ActorIsAnOpponent(ev, source, g)
 	}
-	return effects.B18OpponentDiscarded(ev, source)
+	return effects.B18OpponentDiscarded(ev, source, g)
 }
 
 // avB30aLoAndLiBatchKey collapses a mill batch per milling player and keeps

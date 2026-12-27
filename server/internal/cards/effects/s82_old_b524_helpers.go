@@ -16,7 +16,7 @@ import (
 // holds an empty hand.
 func S82OldB524NoOpponentHasCardsInHand(g *game.Game, you uuid.UUID) bool {
 	for _, p := range g.Seats {
-		if p == nil || p.ID == you || p.Eliminated || p.Hand == nil {
+		if p == nil || !PlayerIsAnOpponent(g, you, p.ID) || p.Eliminated || p.Hand == nil {
 			continue
 		}
 		if p.Hand.Size() == 0 {

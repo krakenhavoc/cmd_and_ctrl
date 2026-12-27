@@ -13,7 +13,7 @@ import (
 // the controller of a trigger or ability reads it.
 func opponentWithMoreLands(g *game.Game, you uuid.UUID) bool {
 	for _, p := range g.Seats {
-		if p == nil || p.ID == you || p.Eliminated {
+		if p == nil || !PlayerIsAnOpponent(g, you, p.ID) || p.Eliminated {
 			continue
 		}
 		if B11OpponentControlsMoreThanYou(g, you, p.ID, game.Card.IsLand) {

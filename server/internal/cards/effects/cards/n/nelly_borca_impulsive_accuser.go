@@ -1,8 +1,6 @@
 package cardsn
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -50,7 +48,7 @@ func init() {
 				Watches: []game.EventKind{game.EventDealDamage},
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return effects.CreatureDealtCombatDamageToAnOpponentOf(ev, source.Controller, g) &&
-						ev.Actor != uuid.Nil && ev.Actor != source.Controller
+						effects.ActorIsAnOpponent(ev, source, g)
 				},
 				Key:          drawLabel,
 				OncePerBatch: true,

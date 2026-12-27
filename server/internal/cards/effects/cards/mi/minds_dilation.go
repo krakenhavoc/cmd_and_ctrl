@@ -37,7 +37,7 @@ func init() {
 
 // mindsDilationFirstSpell is "an opponent casts their first spell each turn".
 func mindsDilationFirstSpell(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-	return ev.Actor != uuid.Nil && ev.Actor != source.Controller && g.CastTallyFor(ev.Actor).Total == 1
+	return effects.ActorIsAnOpponent(ev, source, g) && g.CastTallyFor(ev.Actor).Total == 1
 }
 
 func mindsDilationExile(g *game.Game, item *game.StackItem) error {
