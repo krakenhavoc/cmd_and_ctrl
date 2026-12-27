@@ -169,6 +169,12 @@ func (p *Policy) holdUp(ctx context.Context, st *state, moves []legal.Move, d ai
 		}
 	}
 	devs := p.eligibleCasts(st, moves, vals)
+	// #6770 (holdup_tapped_sources.go): the line pays from the mana its
+	// activations' tap costs leave.
+	lineBase := base
+	if skip := p.lineTappedSources(st, moves, line); len(skip) > 0 {
+		lineBase = p.manaWithout(st, skip)
+	}
 	best := holdChoice{}
 	for _, anchor := range holdAnchors(holds) {
 		if !canPay(base, anchor.cost) || p.holdLosesMana(st, anchor.cost) {
@@ -179,7 +185,7 @@ func (p *Policy) holdUp(ctx context.Context, st *state, moves []legal.Move, d ai
 			continue
 		}
 		hc := &planCandidate{index: -1, card: anchor.card, value: h, cost: anchor.cost, instant: true, annotated: true, class: 3, baseClass: 3}
-		if p.holdLineLeaves(base, lineCands, hc) {
+		if p.holdLineLeaves(lineBase, lineCands, hc) {
 			// The decision keeps this hold's mana open already.
 			return d, false
 		}

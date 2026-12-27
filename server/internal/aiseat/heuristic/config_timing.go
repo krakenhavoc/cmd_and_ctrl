@@ -226,6 +226,13 @@ type TimingConfig struct {
 	// only #6770's held cards. On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-freerowsinks`.
 	HoldUpChargesRows bool
+	// HoldUpChargesTappedSources charges an activation whose cost taps
+	// a mana creature (station, crew, waterbend) for that creature's
+	// mana, when holdUp and ActivationsKeepAnswer ask whether it leaves
+	// a held counterspell or shield castable (holdup_tapped_sources.go,
+	// #6770, judged-3017aefc-1425-s2). Off (the baseline), a cost with
+	// no mana in it spends none.
+	HoldUpChargesTappedSources bool
 	// HoldUpKeepsTurn charges HoldUpMana's PassThreshold once a turn: a
 	// card holdUp held in an earlier window of this turn stays held while
 	// the hold is worth more than the development at all (holdup_turn.go,
@@ -565,6 +572,7 @@ func timingDefaults(c *TimingConfig) {
 	c.SinkKeepsHeldMana = true
 	// #7083: holdUp charges a row's cost; the sink keeps a shield's.
 	c.HoldUpChargesRows = true
+	c.HoldUpChargesTappedSources = true
 	// #6770: and a hold chosen earlier this turn pays its margin once.
 	c.HoldUpKeepsTurn = true
 	// #8517: off; in neither direction did it change a game.
@@ -670,6 +678,7 @@ func timingBaseline(c *TimingConfig) {
 	c.SinkWaitsForStack = false
 	c.SinkKeepsHeldMana = false
 	c.HoldUpChargesRows = false
+	c.HoldUpChargesTappedSources = false
 	c.HoldUpKeepsTurn = false
 	c.HoldCounterReadsGas = false
 	c.InstantKeepsHeldMana = false
