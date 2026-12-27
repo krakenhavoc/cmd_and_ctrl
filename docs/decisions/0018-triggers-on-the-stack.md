@@ -9235,3 +9235,34 @@ name is exported, for the conformance test.
   and a player's speed is now part of what the conformance tests compare.
 
 **Back-out.** Dropping the declarations brings the prompts back.
+
+## Amendment 2026-12-27 (hundredth) — Bloodforged Battle-Axe's token copy, and an Equipment that only pumps its host (#8498) · Accepted · S75
+
+data108's 10810200 r8–r10 asked at first-strike damage for Drana, Liberator of Malakir's counters beside Bloodforged
+Battle-Axe's "create a token that's a copy of this Equipment" (#8461, then #8498). The Axe's row was a closure, and two
+rules would have kept the batch asking once it wasn't.
+
+1. **The row.** The Axe is `effects.CreateTokenCopyOfThis`, whose step is the existing `FootprintCreateTokenCopyOfSource`
+   (#8488). The card does the same thing.
+2. **An Equipment's token copy enters attached to nothing.** `addTokenCopyLocked` sets aside the copy's fixed pumps of
+   the creature it equips (`FixedPT`, `effects.PumpAttached`), only for an Equipment that isn't an Aura: nothing in the
+   copy effect attaches it, and only an equip ability, which no batch item activates, can. An Aura's copy may enter
+   attached, so its statics still count. Any other static of the copy still refuses it.
+3. **A fixed pump of its host is no rule of the host's.** An attachment whose only statics are fixed pumps of its host,
+   with no granted or borrowed ability, is `fixedPumpAttachmentLocked`. Writing its host no longer counts as changing an
+   object that bears rules (`objectInertLocked`, `pumpInertLocked`), and its `AttachedTo` is no ripple
+   (`writtenObjectsRippleLocked`). A counter, a pump or a tap of the host doesn't change what such a pump gives. Its
+   triggers watch events, which the reactor rule reads as before.
+
+Swiftfoot Boots or any other Equipment that grants an ability, beside the Axe on the same creature, still asks, and so
+does the Axe's copy beside a watcher of artifacts entering (Quicksmith Genius).
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_battle_axe_8498_test.go`: the Axe's footprint; Drana carrying the Axe at
+  first-strike damage gives no prompt (it asked on the base), with Drana's counters and the Axe's copy both made; with
+  Swiftfoot Boots on Drana, or Quicksmith Genius out, the batch asks.
+
+**Back-out.** Restoring the closure and the two checks brings the prompt back.

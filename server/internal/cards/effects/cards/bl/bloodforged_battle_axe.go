@@ -18,7 +18,8 @@ import (
 // captured in Build. The token comes out unattached — the printed
 // text says nothing about attaching it — and carries the Axe's own
 // oracle ID, so it grows its own combat-damage trigger the moment it
-// is equipped to something.
+// is equipped to something. effects.CreateTokenCopyOfThis says so, and
+// declares the copy for the trigger-order check (#8498).
 //
 // No simplification.
 func init() {
@@ -35,14 +36,8 @@ func init() {
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.AttachedCreatureDealtCombatDamageToPlayer(ev, source, g)
 			},
-			Key: "Bloodforged Battle-Axe — create a token copy of this Equipment",
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				return effects.CreateTokenCopy{
-					Controller: item.Controller,
-					Copy:       item.SourceCardID,
-					N:          1,
-				}.Apply(effects.NewContext(g, item))
-			},
+			Key:    "Bloodforged Battle-Axe — create a token copy of this Equipment",
+			Effect: effects.Do(effects.CreateTokenCopyOfThis{}),
 		}},
 		Activated: []effects.ActivatedAbility{
 			effects.EquipAbility("{2}"),

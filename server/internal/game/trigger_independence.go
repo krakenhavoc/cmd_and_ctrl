@@ -3,6 +3,7 @@ package game
 import (
 	"reflect"
 	"sort"
+	"strings"
 
 	"github.com/google/uuid"
 )
@@ -4750,7 +4751,8 @@ func tokenRowOnlyOwnDeath(r *TriggeredAbility) bool {
 // objectInertLocked reports whether changing the object (its zone or
 // its counters) changes nothing but the object itself: its text is the
 // engine's, it has no static, replacement or rules-bearing slot, it is
-// attached to nothing and nothing is attached to it. A replacement that
+// attached to nothing and nothing that bears rules is attached to it (a
+// fixed pump of it, rulesAttachedToLocked, doesn't). A replacement that
 // applies only to its own object's entry (EntryOnly, "enters with N
 // +1/+1 counters") doesn't count on a permanent in play, for the reason
 // reactorLocked sets it aside: the object has made that entry, and no
@@ -4760,12 +4762,8 @@ func (g *Game) objectInertLocked(id uuid.UUID) bool {
 	if !ok || Unimplemented(c) || c.AttachedTo.ID != uuid.Nil {
 		return false
 	}
-	if g.Battlefield != nil {
-		for i := range g.Battlefield.Cards {
-			if g.Battlefield.Cards[i].AttachedTo.ID == id {
-				return false
-			}
-		}
+	if g.rulesAttachedToLocked(id) {
+		return false
 	}
 	d := catalogDef(catalogAbilityKeyOf(&c))
 	if d == nil {
@@ -4803,12 +4801,8 @@ func (g *Game) pumpInertLocked(id uuid.UUID) bool {
 	if !ok || Unimplemented(c) || c.AttachedTo.ID != uuid.Nil || len(c.GrantedAbilities) > 0 {
 		return false
 	}
-	if g.Battlefield != nil {
-		for i := range g.Battlefield.Cards {
-			if g.Battlefield.Cards[i].AttachedTo.ID == id {
-				return false
-			}
-		}
+	if g.rulesAttachedToLocked(id) {
+		return false
 	}
 	d := catalogDef(catalogAbilityKeyOf(&c))
 	if d == nil || len(d.TriggerDoublers) == 0 {
@@ -6308,7 +6302,7 @@ func (g *Game) writtenObjectsRippleLocked(written map[uuid.UUID]bool) bool {
 			if written[c.InstanceID] {
 				continue
 			}
-			if cardMentionsAnyID(c, written, seen) {
+			if cardMentionsAnyID(c, written, seen, fixedPumpAttachmentLocked(c)) {
 				return true
 			}
 		}
@@ -6337,16 +6331,66 @@ var recordOnlyCardFields = map[string]bool{"DealtDamageThisGame": true, "MarkedB
 	"BlockingTarget": true, "AlsoBlocking": true}
 
 // cardMentionsAnyID is mentionsAnyID over a card's fields, less
-// recordOnlyCardFields.
-func cardMentionsAnyID(c *Card, ids map[uuid.UUID]bool, seen map[uintptr]bool) bool {
+// recordOnlyCardFields, and less AttachedTo when skipAttached is set.
+func cardMentionsAnyID(c *Card, ids map[uuid.UUID]bool, seen map[uintptr]bool, skipAttached bool) bool {
 	v := reflect.ValueOf(c).Elem()
 	ty := v.Type()
 	for i := 0; i < v.NumField(); i++ {
-		if !recordOnlyCardFields[ty.Field(i).Name] && mentionsAnyID(v.Field(i), ids, seen) {
+		name := ty.Field(i).Name
+		if recordOnlyCardFields[name] || skipAttached && name == "AttachedTo" {
+			continue
+		}
+		if mentionsAnyID(v.Field(i), ids, seen) {
 			return true
 		}
 	}
 	return false
+}
+
+// rulesAttachedToLocked reports whether something attached to the object
+// bears rules: any attachment but a fixedPumpAttachmentLocked one, whose
+// fixed pump of its host is all it does to it (#8498).
+//
+// Caller must hold g.mu.
+func (g *Game) rulesAttachedToLocked(id uuid.UUID) bool {
+	if g.Battlefield == nil {
+		return false
+	}
+	for i := range g.Battlefield.Cards {
+		if c := &g.Battlefield.Cards[i]; c.AttachedTo.ID == id && !fixedPumpAttachmentLocked(c) {
+			return true
+		}
+	}
+	return false
+}
+
+// fixedPumpAttachmentLocked reports an attachment whose link to its host
+// is no ripple (#8498): every static of its own is a fixed pump of that
+// host (FixedPT: Bloodforged Battle-Axe's "equipped creature gets +2/+0",
+// whose output a counter, a pump or a tap of the host doesn't change),
+// and nothing else of its definition bears rules. Its triggers watch
+// events, which the reactor rule reads, and its activated abilities are
+// no item's. A granted or borrowed ability, or text the engine leaves to
+// the table, keeps the link a ripple.
+//
+// Caller must hold g.mu.
+func fixedPumpAttachmentLocked(c *Card) bool {
+	if c.AttachedTo.ID == uuid.Nil || len(c.GrantedAbilities) > 0 || len(layeredGrants(c)) > 0 || len(layeredBorrows(c)) > 0 || Unimplemented(*c) {
+		return false
+	}
+	d := catalogDef(catalogAbilityKeyOf(c))
+	if d == nil {
+		return false
+	}
+	for i := range d.Static {
+		if st := &d.Static[i]; !st.FixedPT || st.RemovesAbilities || st.Layer != Layer7PT {
+			return false
+		}
+	}
+	rest := *d
+	rest.Static, rest.Triggered = nil, nil
+	global, own := defBearsRules(&rest)
+	return !global && !own
 }
 
 var independenceUUIDType = reflect.TypeOf(uuid.UUID{})
@@ -6644,6 +6688,7 @@ func (g *Game) addTokenCopyLocked(a *triggerAccess, t *StackItem, src Card, entr
 			// applies to that entry alone, as objectInertLocked reads it.
 			rest.Replacements = nil
 		}
+		rest.Static = staticsBesidesUnattachedPumps(src, rest.Static)
 		if global, own := defBearsRules(&rest); global || own {
 			return nil, false
 		}
@@ -6709,6 +6754,28 @@ func battlefieldRow(r *TriggeredAbility) bool {
 		}
 	}
 	return true
+}
+
+// staticsBesidesUnattachedPumps is statics without the fixed pumps of the
+// creature an Equipment is attached to (FixedPT, effects.PumpAttached),
+// when src, the copied object, is an Equipment and not an Aura: its token
+// copy enters attached to nothing, since nothing in the copy effect
+// attaches it, so such a pump gives nothing until an equip ability, which
+// no batch item activates, moves it (Bloodforged Battle-Axe, #8498). Any
+// other static stays, and an Aura's copy may enter attached.
+func staticsBesidesUnattachedPumps(src Card, statics []StaticAbility) []StaticAbility {
+	tl := strings.ToLower(src.TypeLine)
+	if !strings.Contains(tl, "equipment") || strings.Contains(tl, "aura") {
+		return statics
+	}
+	var out []StaticAbility
+	for _, st := range statics {
+		if st.FixedPT && !st.RemovesAbilities && st.Layer == Layer7PT {
+			continue
+		}
+		out = append(out, st)
+	}
+	return out
 }
 
 // foldableTokenEntryStep reports a step of a token copy's "When this
