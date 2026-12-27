@@ -315,3 +315,20 @@ func (TapThis) Apply(ctx *Context) error { return TapTarget{Target: ctx.Source()
 func (TapThis) Footprint() (game.FootprintStep, bool) {
 	return game.FootprintStep{Kind: game.FootprintTapSource}, true
 }
+
+// ReturnChosenTargetToHand is "return target permanent to its owner's
+// hand" (Tidespout Tyrant): the first card target still legal as the item
+// resolves (CR 608.2b).
+type ReturnChosenTargetToHand struct{}
+
+func (ReturnChosenTargetToHand) Apply(ctx *Context) error {
+	id, ok := B16FirstLegalTargetCard(ctx)
+	if !ok {
+		return nil
+	}
+	return BounceToHand{Target: id}.Apply(ctx)
+}
+
+func (ReturnChosenTargetToHand) Footprint() (game.FootprintStep, bool) {
+	return game.FootprintStep{Kind: game.FootprintReturnToHandTargets}, true
+}

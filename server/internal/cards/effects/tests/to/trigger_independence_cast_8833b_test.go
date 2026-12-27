@@ -53,6 +53,10 @@ func TestTargetedCastTriggersDoNotAskBesideAQuietOne(t *testing.T) {
 		{"Leyline of Lightning", "Aquatic Alchemist", "Sorcery"},
 		{"Shu Yun, the Silent Tempest", "Aquatic Alchemist", "Sorcery"},
 		{"Nurturer Initiate", "Furious Assault", "Creature — Bear"},
+		{"Equilibrium", "Furious Assault", "Creature — Bear"},
+		{"Tidespout Tyrant", "Aquatic Alchemist", "Sorcery"},
+		{"Hammerhead Tyrant", "Aquatic Alchemist", "Sorcery"},
+		{"Lapis Lazuli Talisman", "Aquatic Alchemist", "Sorcery"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			g, me := board8833(t, types8833B, tc.name, tc.beside)
@@ -265,14 +269,16 @@ func TestTargetedCastTriggersDoWhatTheySay(t *testing.T) {
 // "Whenever you tap an untapped creature an opponent controls" still sees
 // the tap a declared step makes.
 func TestADeclaredTapIsMadeByItsController(t *testing.T) {
-	g, me := board8833(t, nil, "Gadwick, the Wizened", "Icewrought Sentry")
-	before := find8833B(t, g, "Icewrought Sentry").CurrentPower()
-	cast8833(t, g, me, "Sorcery")
-	if !find8833B(t, g, "Foe One").Tapped {
-		t.Fatal("Gadwick tapped nothing")
-	}
-	if got := find8833B(t, g, "Icewrought Sentry").CurrentPower() - before; got != 2 {
-		t.Errorf("Icewrought Sentry got +%d power from Gadwick's tap, want +2", got)
+	for _, name := range []string{"Gadwick, the Wizened", "Niblis of Frost"} { // Niblis: TapAndFreeze
+		g, me := board8833(t, nil, name, "Icewrought Sentry")
+		before := find8833B(t, g, "Icewrought Sentry").CurrentPower()
+		cast8833(t, g, me, "Sorcery")
+		if !find8833B(t, g, "Foe One").Tapped {
+			t.Fatalf("%s tapped nothing", name)
+		}
+		if got := find8833B(t, g, "Icewrought Sentry").CurrentPower() - before; got != 2 {
+			t.Errorf("Icewrought Sentry got +%d power from %s's tap, want +2", got, name)
+		}
 	}
 }
 

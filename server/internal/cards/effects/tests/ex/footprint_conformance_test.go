@@ -532,6 +532,7 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"TheTargetGetsUntilEOT":              {step: effects.TheTargetGetsUntilEOT{Power: 2, Toughness: 1, Label: "probe pump"}, target: true, ptTarget: true},
 	"TheTargetGetsUntilEOT:haste":        {step: effects.TheTargetGetsUntilEOT{Power: 1, Keywords: []string{"haste"}, Label: "probe pump"}, target: true, ptTarget: true},
 	"TapChosenTarget":                    {step: effects.TapChosenTarget{}, target: true},
+	"ReturnChosenTargetToHand":           {step: effects.ReturnChosenTargetToHand{}, target: true},
 	"UntapChosenTarget":                  {step: effects.UntapChosenTarget{}, target: true, setup: conformanceTapAll},
 	"TapOrUntapChosenTarget":             {step: effects.TapOrUntapChosenTarget{CardName: "Conformance"}, target: true},
 	"TheTargetLosesAllAbilitiesUntilEOT": {step: effects.TheTargetLosesAllAbilitiesUntilEOT{Toughness: 1, Label: "probe"}, target: true, ptTarget: true},
