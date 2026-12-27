@@ -8495,7 +8495,7 @@ happen. A described reflexive item, read like #8152's induced items, would serve
 
 **Back-out.** Returning Earthbender Ascension's row to its `Instruction` brings the prompts back.
 
-## Amendment 2026-12-26 (eighty-first) — a described "whenever you gain life" row, read as items of the batch (#8553) · Accepted · S75
+## Amendment 2026-12-26 (eighty-third) — a described "whenever you gain life" row, read as items of the batch (#8553) · Accepted · S75
 
 A "whenever you gain life, (target / each) opponent loses …" row was described (#8064) but still a reactor, so any batch
 that gained its controller life asked "Vito watches life totals": 17 prompts in 3 games (Vito, Thorn of the Dusk Rose
