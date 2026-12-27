@@ -5155,3 +5155,27 @@ alone and carry a verdict already (#7416).
 `TestAnswersNowSwatWithNoTargetOnTheStackIsFalse` fails without the change,
 and three guards keep the stop with a target on the stack and for
 Counterspell. Server-side only; no wire or snapshot change.
+
+### Amendment of 2026-12-27 (#8774): an automatic pass names its snapshot
+
+**The problem.** `pass_priority` did not say which window it was for. With
+one seat open on two devices, both auto-passed the same window. The first
+pass landed and the table moved on; if the seat held priority again by the
+time the second arrived, that window was passed too. With 60 ms of extra
+latency on one device, a two-player game went from upkeep to cleanup without
+stopping in the active player's main phase.
+
+**Decision.** A pass the client makes by itself carries `if_seq`, the `seq`
+of the snapshot it was decided on. The server compares it with the room's
+`seq` under the room lock and refuses a mismatch with `stale_seq`. The client
+already keeps a refused automatic pass quiet, and decides again on the next
+snapshot. Any newer `seq` refuses, even one that left the window alone:
+deciding again costs one round trip, and judging whether a change mattered
+would repeat the decision on the server.
+
+A pass the player clicks carries no `if_seq`, so a click is never lost to an
+unrelated change. The field is optional, so an older client or server behaves
+as before.
+
+**Tests.** `TestStalePassIsRefused` (internal/ws) and
+`tests-e2e/tests/two-devices-8774.spec.ts`.
