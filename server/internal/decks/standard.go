@@ -32,6 +32,11 @@ var constructed = []Deck{
 	// ADR 0249 (oathbreaker.go).
 	oathbreakerChandraBolt,
 	oathbreakerGarrukOverrun,
+	// #8561 (oathbreaker_more.go).
+	oathbreakerElspethSwords,
+	oathbreakerTezzeretCounterspell,
+	oathbreakerLilianaGrasp,
+	oathbreakerKenrithPartners,
 }
 
 // Goblin Rush: mono-red aggro. Cheap Goblins that hit from turn one,

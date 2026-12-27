@@ -695,6 +695,15 @@ type Player struct {
 	// Added in S13.1.
 	CommanderCasts map[uuid.UUID]int
 
+	// SignatureSpellOathbreakers pairs a partner Oathbreaker deck's
+	// signature spells with their Oathbreakers (#8561, ADR 0249 §8):
+	// spell instance ID to Oathbreaker instance ID. Nil for a player with
+	// one Oathbreaker, and at every other table. Written as the game
+	// begins (pairSignatureSpellsLocked), re-keyed with CommanderCasts
+	// when either card becomes a new object, and read by the signature
+	// spell's cast gate.
+	SignatureSpellOathbreakers map[uuid.UUID]uuid.UUID
+
 	// FirstSpellCast is the first spell this player cast this game, as
 	// the object it was on the stack (CR 400.7): First Contact's "if
 	// this spell is the first spell you've cast this game". Stamped once

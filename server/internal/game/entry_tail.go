@@ -470,4 +470,6 @@ func (g *Game) rekeyCommanderTalliesLocked(oldID, newID uuid.UUID) {
 			p.CommanderDamage[newID] = n
 		}
 	}
+	// #8561: a partner Oathbreaker's signature spell follows it.
+	g.rekeySignatureSpellPairsLocked(oldID, newID)
 }

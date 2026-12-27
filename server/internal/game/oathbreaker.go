@@ -37,7 +37,9 @@ import (
 //   - 20 life and 60-card decks (the format row in format.go).
 //
 // Nothing here adds a field reachable from Game but the one card flag,
-// Card.IsSignatureSpell, which the snapshot carries additively.
+// Card.IsSignatureSpell, and a partner pair's spell-to-Oathbreaker map,
+// Player.SignatureSpellOathbreakers (#8561, oathbreaker_partner.go). The
+// snapshot carries both additively.
 
 // OathbreakerStartingLife is each player's starting life total at an
 // Oathbreaker table (ADR 0249).
@@ -122,6 +124,8 @@ func (g *Game) stampSignatureSpellsLocked(p *Player) {
 		c := &p.Command.Cards[i]
 		c.IsSignatureSpell = oath && c.IsCommander && !c.IsToken() && (c.IsInstant() || c.IsSorcery())
 	}
+	// #8561: a partner pair's spells, each with its own Oathbreaker.
+	g.pairSignatureSpellsLocked(p)
 }
 
 // controlsOwnOathbreakerLocked reports whether player controls their
@@ -130,11 +134,23 @@ func (g *Game) stampSignatureSpellsLocked(p *Player) {
 //
 // Caller must hold g.mu.
 func (g *Game) controlsOwnOathbreakerLocked(player uuid.UUID) bool {
+	return g.controlsOathbreakerLocked(player, uuid.Nil)
+}
+
+// controlsOathbreakerLocked is controlsOwnOathbreakerLocked narrowed to
+// one Oathbreaker, by instance ID, when want is set: a partner deck's
+// signature spell needs its own (#8561).
+//
+// Caller must hold g.mu.
+func (g *Game) controlsOathbreakerLocked(player, want uuid.UUID) bool {
 	if g.Battlefield == nil {
 		return false
 	}
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
+		if want != uuid.Nil && c.InstanceID != want {
+			continue
+		}
 		if c.IsCommander && !c.SignatureSpell() && !c.IsToken() &&
 			c.Controller == player && c.CommanderPlayer() == player {
 			return true
@@ -149,7 +165,17 @@ func (g *Game) controlsOwnOathbreakerLocked(player uuid.UUID) bool {
 //
 // Caller must hold g.mu.
 func (g *Game) signatureSpellRefusalLocked(caster uuid.UUID, card Card) *CantCastError {
-	if !card.SignatureSpell() || g.controlsOwnOathbreakerLocked(caster) {
+	if !card.SignatureSpell() {
+		return nil
+	}
+	// #8561: a partner deck's spell needs its own Oathbreaker.
+	if own := g.signatureSpellOathbreakerLocked(&card); own != uuid.Nil {
+		if g.controlsOathbreakerLocked(caster, own) {
+			return nil
+		}
+		return &CantCastError{Reason: signatureSpellNoOwnOathbreaker}
+	}
+	if g.controlsOwnOathbreakerLocked(caster) {
 		return nil
 	}
 	return &CantCastError{Reason: signatureSpellNoOathbreaker}

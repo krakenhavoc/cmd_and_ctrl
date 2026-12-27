@@ -105,7 +105,12 @@ func prebuiltDeckCatalog(c Config) []prebuiltDeckInfo {
 		}
 		var commanderCards []myDeckCommander
 		if d.HasCommander() {
-			commanderCards = catalogCommanderCards(c.Cards, d.Commander.Name)
+			names := []string{d.Commander.Name}
+			if d.Partner.Name != "" {
+				// #8561: a partner Oathbreaker shows beside the first.
+				names = append(names, d.Partner.Name)
+			}
+			commanderCards = catalogCommanderCards(c.Cards, names...)
 		}
 		out = append(out, prebuiltDeckInfo{
 			ID:             d.ID,
@@ -133,8 +138,8 @@ func prebuiltDeckCatalog(c Config) []prebuiltDeckInfo {
 // that has no image, and no id at all rather than one that 404s. A
 // catalog deck names no printing, so it takes the default one. nil with
 // no card index or no commander.
-func catalogCommanderCards(idx *cards.Index, commander string) []myDeckCommander {
-	out, _ := libraryCommanders(idx, []string{commander}, nil)
+func catalogCommanderCards(idx *cards.Index, commanders ...string) []myDeckCommander {
+	out, _ := libraryCommanders(idx, commanders, nil)
 	return out
 }
 

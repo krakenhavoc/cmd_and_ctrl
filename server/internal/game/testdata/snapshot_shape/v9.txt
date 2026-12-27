@@ -142914,6 +142914,8 @@ seats[].sideboard.cards[].variableToughness	bool
 seats[].sideboard.cards[].warpText	number:uint8
 seats[].sideboard.kind	string
 seats[].sideboard.owner	custom(uuid.UUID)
+seats[].signatureSpellOathbreakers	map:array
+seats[].signatureSpellOathbreakers{}	custom(uuid.UUID)
 seats[].speed	number:int
 seats[].startingDeckSet	bool
 seats[].startingDeckSize	number:int

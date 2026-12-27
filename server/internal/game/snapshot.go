@@ -1137,8 +1137,13 @@ type playerSnapshot struct {
 	CompletedDungeons  []string          `json:"completedDungeons,omitempty"`
 	AttemptedEmptyDraw bool              `json:"losesAtNextSba"`
 	CommanderCasts     map[uuid.UUID]int `json:"commanderCasts,omitempty"`
-	Counters           map[string]int    `json:"counters,omitempty"`
-	MaxHandSize        int               `json:"maxHandSize"`
+	// SignatureSpellOathbreakers is Player.SignatureSpellOathbreakers
+	// (#8561, partner Oathbreakers). Additive within v9: a file without
+	// it restores a player whose signature spells need any Oathbreaker
+	// of theirs, the one-Oathbreaker rule.
+	SignatureSpellOathbreakers map[uuid.UUID]uuid.UUID `json:"signatureSpellOathbreakers,omitempty"`
+	Counters                   map[string]int          `json:"counters,omitempty"`
+	MaxHandSize                int                     `json:"maxHandSize"`
 	// MaxHandSizeAt is the grant's timestamp (ADR 0113 §3, #2074).
 	// Additive within v7: a file without it restores a grant that
 	// sorts first.
@@ -4038,6 +4043,7 @@ func snapshotPlayer(p *Player, cen *ContinuationCensus) playerSnapshot {
 		CompletedDungeons:           append([]string(nil), p.CompletedDungeons...),
 		AttemptedEmptyDraw:          p.AttemptedEmptyDraw,
 		CommanderCasts:              copyIntMap(p.CommanderCasts),
+		SignatureSpellOathbreakers:  copyUUIDPairMap(p.SignatureSpellOathbreakers),
 		Counters:                    copyStringIntMap(p.Counters),
 		MaxHandSize:                 p.MaxHandSize,
 		MaxHandSizeAt:               p.MaxHandSizeAt,
@@ -5464,6 +5470,7 @@ func restorePlayer(p *playerSnapshot) *Player {
 	if out.CommanderCasts == nil {
 		out.CommanderCasts = make(map[uuid.UUID]int)
 	}
+	out.SignatureSpellOathbreakers = copyUUIDPairMap(p.SignatureSpellOathbreakers)
 	if len(p.LifeHistory) > 0 {
 		out.LifeHistory = make([]LifeChange, len(p.LifeHistory))
 		copy(out.LifeHistory, p.LifeHistory)

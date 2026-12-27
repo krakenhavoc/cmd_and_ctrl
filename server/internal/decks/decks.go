@@ -244,6 +244,12 @@ type Deck struct {
 	// other format.
 	SignatureSpell Card
 
+	// Partner and PartnerSignatureSpell are an Oathbreaker deck's second
+	// Oathbreaker and its own signature spell (#8561): a partner pair,
+	// each with its spell. Empty in every other deck.
+	Partner               Card
+	PartnerSignatureSpell Card
+
 	// Mainboard is the other 99 cards.
 	Mainboard []Card
 
@@ -383,6 +389,11 @@ func (d Deck) Cards() []Card {
 	if d.SignatureSpell.Name != "" {
 		out = append(out, d.SignatureSpell)
 	}
+	for _, c := range []Card{d.Partner, d.PartnerSignatureSpell} {
+		if c.Name != "" {
+			out = append(out, c)
+		}
+	}
 	out = append(out, d.Mainboard...)
 	return out
 }
@@ -408,6 +419,11 @@ func (d Deck) Size() int {
 	if d.SignatureSpell.Name != "" {
 		n += d.SignatureSpell.Copies()
 	}
+	for _, c := range []Card{d.Partner, d.PartnerSignatureSpell} {
+		if c.Name != "" {
+			n += c.Copies()
+		}
+	}
 	for _, c := range d.Mainboard {
 		n += c.Copies()
 	}
@@ -425,12 +441,21 @@ func (d Deck) Decklist() string {
 	if d.HasCommander() {
 		b.WriteString("Commander:\n")
 		fmt.Fprintf(&b, "%d %s\n", d.Commander.Copies(), d.Commander.Name)
+		if d.Partner.Name != "" {
+			// #8561: a partner Oathbreaker beside the first.
+			fmt.Fprintf(&b, "%d %s\n", d.Partner.Copies(), d.Partner.Name)
+		}
 		b.WriteString("\n")
 	}
 	if d.SignatureSpell.Name != "" {
-		// ADR 0249: a second command-zone section.
+		// ADR 0249: a second command-zone section. A partner pair's
+		// spells are paired by colour identity, then by this order
+		// (game.PairSignatureSpells).
 		b.WriteString("Signature Spell:\n")
 		fmt.Fprintf(&b, "%d %s\n", d.SignatureSpell.Copies(), d.SignatureSpell.Name)
+		if d.PartnerSignatureSpell.Name != "" {
+			fmt.Fprintf(&b, "%d %s\n", d.PartnerSignatureSpell.Copies(), d.PartnerSignatureSpell.Name)
+		}
 		b.WriteString("\n")
 	}
 	b.WriteString("Deck:\n")
