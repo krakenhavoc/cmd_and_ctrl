@@ -45,7 +45,7 @@ func oldB101AnOpponentWasDealt3(_ game.Event, source *game.Card, _ game.Characte
 
 func oldB101OpponentDealt3(g *game.Game, you uuid.UUID) bool {
 	for _, s := range g.Seats {
-		if s.ID != you && !s.Eliminated && g.DamageTakenThisTurn(s.ID) >= 3 {
+		if effects.PlayerIsAnOpponent(g, you, s.ID) && !s.Eliminated && g.DamageTakenThisTurn(s.ID) >= 3 {
 			return true
 		}
 	}

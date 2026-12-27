@@ -75,6 +75,11 @@ func (p *Policy) valueExileForPut(st *state, ch *protocol.PendingChoiceView, nam
 		if c == nil || !isPermanentSpell(c) {
 			continue
 		}
+		if p.putMillsShort(st, st.graveyard[id]) {
+			// #8646 (enters_self_mill.go): the put may take it, and its
+			// enters mill empties the library.
+			return putMillsShortValue, true
+		}
 		v := libraryTakeFloor
 		if !entersDeadWithoutX(c) {
 			v += p.exiledPutWorth(st, c, false)

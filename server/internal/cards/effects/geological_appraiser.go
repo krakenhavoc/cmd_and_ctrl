@@ -18,7 +18,7 @@ func init() {
 		Completeness: CompletenessFull,
 		Discovers:    true,
 		Triggered: []game.TriggeredAbility{
-			On(game.EventETB, AllOf(Self, GeologicalAppraiserWasCast), "Geological Appraiser — discover 3",
+			WhenThisEntersIf(AllOf(GeologicalAppraiserWasCast), "Geological Appraiser — discover 3",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := NewContext(g, item)
 					if ctx.CastProvenance().FromZone == "" {

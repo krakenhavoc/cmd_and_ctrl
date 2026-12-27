@@ -44,6 +44,7 @@ cmd_and_ctrl/
 │   │   │   ├── decisionlog/ # one JSONL file per game: what each bot seat was asked, what it decided, what happened to the answer
 │   │   │   └── suite/     # the labelled position suite: frozen decision windows with a human's answer, scored against a policy
 │   │   ├── botarena/    # headless bot-vs-bot games and their report, behind `boteval arena` (ADR 0052 decision 4); outside aiseat/ because aiseat may not import internal/game
+│   │   ├── gamestally/  # the bot games-played tally (#8662): one CSV per arena or strength run in docs/bot-measurements/games-tally/, summed by `boteval tally`
 │   │   ├── auth/        # pluggable Authenticator interface + MemoryAuthenticator + HTTP middleware
 │   │   ├── lobby/       # GameMeta registry, invite flow, lobby HTTP handler, WSAuthorizer, deck upload
 │   │   ├── adminview/   # the admin views' read side: every SQL statement behind /admin/users* and /admin/games* (SELECT only, guarded by a test), their response types, and pure merges with the lobby's live tables; imports no lobby or ws (ADR 0124)

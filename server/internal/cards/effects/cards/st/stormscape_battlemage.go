@@ -27,10 +27,10 @@ func init() {
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: effects.Kickers("{W}", "{2}{B}"),
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedWith("{W}")),
+			effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedWith("{W}")),
 				"Stormscape Battlemage — kicked with {W}, you gain 3 life",
 				effects.Do(effects.GainLife{Amount: 3})),
-			effects.Targeting(effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedWith("{2}{B}")),
+			effects.Targeting(effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedWith("{2}{B}")),
 				"Stormscape Battlemage — kicked with {2}{B}, destroy target nonblack creature",
 				func(g *game.Game, item *game.StackItem) error {
 					if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {

@@ -28,7 +28,7 @@ func init() {
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{1}{U}")},
 		Triggered: []game.TriggeredAbility{
 			effects.TriggerWithPurpose(
-				effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedAtLeast(1)),
+				effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedAtLeast(1)),
 					"Slinn Voda — kicked: return all creatures to their owners' hands except for Merfolk, Krakens, Leviathans, Octopuses, and Serpents",
 					effects.Do(effects.BounceAllMatching{
 						Match: effects.Except(effects.Creature(), effects.AnySubtype("Merfolk", "Kraken", "Leviathan", "Octopus", "Serpent")),

@@ -86,10 +86,14 @@ func (g *Game) TakeExtraTurnsForEffect(player, source uuid.UUID, n int) []int {
 	// hands the live game the backing array an undo snapshot holds,
 	// and writing into its spare capacity would rewrite that snapshot
 	// (the trap sweepScopedStaticsLocked documents).
+	//
+	// CR 805.8 (ADR 0248 §7): under shared team turns the player's team
+	// takes the turn, on its primary player's seat.
+	seat := g.teamTurnSeatLocked(p.Seat)
 	queue := make([]ExtraTurn, len(g.ExtraTurns))
 	copy(queue, g.ExtraTurns)
 	for i := n - 1; i >= 0; i-- {
-		queue = append(queue, ExtraTurn{Ref: refs[i], Seat: p.Seat, Source: source})
+		queue = append(queue, ExtraTurn{Ref: refs[i], Seat: seat, Source: source})
 	}
 	g.ExtraTurns = queue
 	for _, ref := range refs {
@@ -101,6 +105,22 @@ func (g *Game) TakeExtraTurnsForEffect(player, source uuid.UUID, n int) []int {
 		})
 	}
 	return append([]int(nil), refs...)
+}
+
+// TakeExtraTurnsForPlayersForEffect is one effect that gives each of
+// players n extra turns ("each player takes an extra turn after this
+// one"), in the order given, which the caller makes APNAP (CR 500.7).
+// Under shared team turns a team given turns through more than one of
+// its players takes them once (CR 805.8). Returns every ref queued, in
+// the order queued.
+//
+// Caller must hold g.mu.
+func (g *Game) TakeExtraTurnsForPlayersForEffect(players []uuid.UUID, source uuid.UUID, n int) []int {
+	var out []int
+	for _, id := range g.onePlayerPerTeamLocked(players) {
+		out = append(out, g.TakeExtraTurnsForEffect(id, source, n)...)
+	}
+	return out
 }
 
 // queueAnchoredExtraTurnLocked queues an extra turn anchored to a turn
@@ -128,6 +148,9 @@ func (g *Game) queueAnchoredExtraTurnLocked(seat int, source uuid.UUID, ref, flo
 	if seat < 0 || seat >= len(g.Seats) || g.Seats[seat] == nil || g.Seats[seat].Eliminated {
 		return
 	}
+	actor := g.Seats[seat].ID
+	// CR 805.8: the player's team takes it (TakeExtraTurnsForEffect).
+	seat = g.teamTurnSeatLocked(seat)
 	at := len(g.ExtraTurns)
 	for at > 0 && g.ExtraTurns[at-1].Ref > floor {
 		at--
@@ -139,7 +162,7 @@ func (g *Game) queueAnchoredExtraTurnLocked(seat int, source uuid.UUID, ref, flo
 	g.ExtraTurns = queue
 	g.EmitEvent(Event{
 		Kind:   EventExtraTurnAdded,
-		Actor:  g.Seats[seat].ID,
+		Actor:  actor,
 		Source: source,
 		Amount: ref,
 	})

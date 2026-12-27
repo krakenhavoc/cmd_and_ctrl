@@ -29,7 +29,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Static:       []game.StaticAbility{effects.PumpAttached(1, 0)},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.AttachedCreatureDealtCombatDamageToPlayer(ev, source, g)
 			}, "Elbrus, the Binding Blade — unattach it, then transform it", func(g *game.Game, item *game.StackItem) error {
 				if err := effects.UnattachSource(g, item); err != nil {

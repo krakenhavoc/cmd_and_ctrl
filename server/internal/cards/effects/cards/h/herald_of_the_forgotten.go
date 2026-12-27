@@ -19,7 +19,7 @@ import (
 // back together (ReturnFromGraveyardTogether), so an Aura chooses its host as it
 // enters.
 func init() {
-	t := effects.On(game.EventETB, effects.AllOf(effects.Self, effects.CrestingMosasaurusYouCastIt),
+	t := effects.WhenThisEntersIf(effects.AllOf(effects.CrestingMosasaurusYouCastIt),
 		"Herald of the Forgotten — return any number of target permanent cards with cycling abilities from your graveyard to the battlefield",
 		effects.RalZarekReanimate)
 	t.Targets = effects.TargetCardInGraveyard("any number of target permanent cards with cycling abilities from your graveyard",

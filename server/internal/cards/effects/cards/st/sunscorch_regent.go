@@ -29,8 +29,8 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return effects.B15OpponentCastSpell(ev, source)
+			effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				return effects.B15OpponentCastSpell(ev, source, g)
 			}, "Sunscorch Regent — +1/+1 counter and gain 1 life", effects.Do(
 				// The life gain waits for a prompt the counter asks (CR 608.2c, #4155).
 				effects.Instruction(func(ctx *effects.Context) error {

@@ -92,6 +92,14 @@ type GeneralConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:TeamLosses`.
 	TeamLosses bool
+	// TeamTriggerLosses, with TeamLosses, carries it to the bot's own
+	// triggers and to the enters removal a cast is credited with
+	// (team_trigger_losses.go, #8643): a destroy, exile or stun trigger's
+	// pick of the teammate's permanent is a loss, an exile trigger's pick
+	// of the bot's own is too, and an enters trigger's removal counts
+	// only the other team's permanents. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:TeamTriggerLosses`.
+	TeamTriggerLosses bool
 	// XSearchWaits holds, in the bot's own turn, an X spell that searches
 	// the library for a card of mana value X or less (Green Sun's Zenith,
 	// Finale of Devastation) while next turn's X is at least twice this
@@ -634,6 +642,8 @@ func generalDefaults(c *GeneralConfig) {
 	c.EmperorAware = true
 	// data119: and the teammate's losses are the bot's.
 	c.TeamLosses = true
+	// #8643: and so are those its own triggers cause.
+	c.TeamTriggerLosses = true
 	// #8142: and a key spell is no bait the wait rule would hold.
 	c.BaitPassesWaitTest = true
 	c.FreeHandCastFirst = true
@@ -747,6 +757,7 @@ func generalBaseline(c *GeneralConfig) {
 	c.TeamRace = false
 	c.EmperorAware = false
 	c.TeamLosses = false
+	c.TeamTriggerLosses = false
 	c.BaitPassesWaitTest = false
 	c.FreeHandCastFirst = false
 	c.CommanderFreesHolds = false

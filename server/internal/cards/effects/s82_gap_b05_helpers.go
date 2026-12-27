@@ -101,7 +101,7 @@ func GapB05YouCastAnAuraOnAnOpponentsCreature(ev game.Event, source *game.Card, 
 		if t.Kind != game.TargetCard || !OnBattlefield(g, t.ID) {
 			continue
 		}
-		if c, ok := g.LookupCardForEffect(t.ID); ok && c.IsCreature() && c.Controller != source.Controller {
+		if c, ok := g.LookupCardForEffect(t.ID); ok && c.IsCreature() && PlayerIsAnOpponent(g, source.Controller, c.Controller) {
 			return true
 		}
 	}

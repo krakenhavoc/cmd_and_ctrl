@@ -27,6 +27,7 @@ func init() {
 			Key: deadlyPoisonSamplerGrant,
 			Triggered: []game.TriggeredAbility{{
 				Watches:     []game.EventKind{game.EventDealDamage},
+				DamageWatch: game.DamageWatch{CombatOnly: true},
 				AppliesTo:   effects.ThisDealtCombatDamageToAPlayer,
 				Key:         "Whenever this creature deals combat damage to a player, destroy target creature that player controls",
 				TargetsFrom: effects.TargetCreatureOfThePlayerHit,

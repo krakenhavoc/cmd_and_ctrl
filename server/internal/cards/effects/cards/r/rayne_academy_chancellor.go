@@ -80,7 +80,7 @@ func rayneWatches(ev game.Event, source *game.Card, _ game.Characteristic, g *ga
 	if ev.Kind != game.EventBecomesTarget || source == nil {
 		return false
 	}
-	if ev.Actor == uuid.Nil || ev.Actor == source.Controller || g.PlayerByIDForEffect(ev.Actor) == nil {
+	if !effects.ActorIsAnOpponent(ev, source, g) || g.PlayerByIDForEffect(ev.Actor) == nil {
 		return false
 	}
 	if ev.CardID == uuid.Nil {

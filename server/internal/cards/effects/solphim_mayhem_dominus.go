@@ -84,8 +84,8 @@ func DamageHitsAnOpponentOf(ev *game.ReplacementEvent, g *game.Game, you uuid.UU
 		return false
 	}
 	if p := g.PlayerByIDForEffect(ev.DamageTarget); p != nil {
-		return p.ID != you
+		return PlayerIsAnOpponent(g, you, p.ID)
 	}
 	c, ok := g.LookupCardForEffect(ev.DamageTarget)
-	return ok && c.Controller != you
+	return ok && PlayerIsAnOpponent(g, you, c.Controller)
 }

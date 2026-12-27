@@ -28,7 +28,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		OptionalCosts:   []game.AdditionalCost{effects.Kicker("{R}")},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedAtLeast(1)),
+			effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedAtLeast(1)),
 				"Battlewing Mystic — kicked: discard your hand, then draw two cards",
 				effects.Do(
 					effects.Instruction(func(ctx *effects.Context) error {

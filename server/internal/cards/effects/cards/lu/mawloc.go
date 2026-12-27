@@ -38,10 +38,10 @@ func init() {
 		Completeness:               effects.CompletenessFull,
 		EntersWithCountersFromCast: []game.EntryCountersFromCast{effects.XCounters(game.CounterPlusOne)},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+			effects.WhenThisEntersIf(func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 				// CR 603.4: X is fixed when the spell is cast, so the
 				// re-check as the trigger resolves cannot differ.
-				return effects.Self(ev, source, lki, g) && source.CastX() >= 5
+				return source.CastX() >= 5
 			}, "Mawloc — ravenous: X was 5 or more, draw a card", func(g *game.Game, item *game.StackItem) error {
 				return effects.DrawCards{Player: item.Controller, N: 1}.Apply(effects.NewContext(g, item))
 			}),

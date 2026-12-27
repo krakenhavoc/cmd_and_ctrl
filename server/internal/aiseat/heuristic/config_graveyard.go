@@ -24,6 +24,14 @@ type GraveyardConfig struct {
 	// Chant at a library of 7). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-without:CastMillsKeepLibrary`.
 	CastMillsKeepLibrary bool
+	// PutMillsKeepLibrary holds Winter, Cynical Opportunist's exile pick
+	// (exile_put.go) to the same floor: a set holding a permanent whose
+	// declared enters mill would leave the library under it is not exiled,
+	// since the put that follows may take it (enters_self_mill.go, #8646:
+	// Deadbridge Chant put at a library of 14). On in DefaultConfig;
+	// off in BaselineConfig and the arena's
+	// `heuristic-without:PutMillsKeepLibrary`.
+	PutMillsKeepLibrary bool
 	// ChargeIdleReturns charges a permanent's cast for its enters trigger
 	// that returns a card from the bot's graveyard when no card there is
 	// of its kind: Eternal Witness with an empty graveyard
@@ -529,6 +537,8 @@ func graveyardDefaults(c *GraveyardConfig) {
 	c.MillsKeepLibrary = true
 	// #8375: and so does a cast whose enters trigger mills it.
 	c.CastMillsKeepLibrary = true
+	// #8646: and so does a put of one onto the battlefield.
+	c.PutMillsKeepLibrary = true
 	// #6655: an enters trigger with nothing to return.
 	c.ChargeIdleReturns = true
 	// #8547: nor a Necromancy with no creature card in any graveyard.
@@ -641,6 +651,7 @@ func graveyardBaseline(c *GraveyardConfig) {
 	c.GraveyardDrainFirst = false
 	c.MillsKeepLibrary = false
 	c.CastMillsKeepLibrary = false
+	c.PutMillsKeepLibrary = false
 	c.ChargeIdleReturns = false
 	c.ChargeIdleReanimations = false
 	c.ChargeIdleGraveyardCasts = false

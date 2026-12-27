@@ -31,8 +31,8 @@ func init() {
 				Test: func(ctx *effects.Context) bool {
 					return effects.MshB4ControlsAnotherHero(ctx.Game, ctx.Controller(), ctx.Source(), ctx.TextSubtype("Elf"))
 				},
-			}, effects.On(game.EventETB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-				return effects.Self(ev, source, lki, g) && effects.MshB4ControlsAnotherHero(g, source.Controller, source.InstanceID, source.TextSubtype("Elf"))
+			}, effects.WhenThisEntersIf(func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+				return effects.MshB4ControlsAnotherHero(g, source.Controller, source.InstanceID, source.TextSubtype("Elf"))
 			}, "Dwynen's Elite — create a 1/1 green Elf Warrior", effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 green Elf Warrior"), N: 1}))),
 		},
 	})

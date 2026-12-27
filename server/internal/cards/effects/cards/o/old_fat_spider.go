@@ -1,8 +1,6 @@
 package cardso
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -32,9 +30,9 @@ func init() {
 		Triggered: []game.TriggeredAbility{{
 			Watches: []game.EventKind{game.EventBecomesTarget},
 			Key:     "Old Fat Spider — draw a card (an opponent targeted it)",
-			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return ev.Kind == game.EventBecomesTarget && ev.CardID == source.InstanceID &&
-					ev.Actor != uuid.Nil && ev.Actor != source.Controller
+					effects.ActorIsAnOpponent(ev, source, g)
 			},
 			Effect: effects.Do(effects.DrawCards{N: 1}),
 		}},

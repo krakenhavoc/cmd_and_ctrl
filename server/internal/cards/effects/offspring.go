@@ -86,7 +86,7 @@ func Offspring(mana string) game.AdditionalCost {
 // other entry in the batch (#8539). Its body is a Do, so it declares a
 // footprint as the granted keyword's does (OffspringCopyOfThis, #8488).
 func OffspringToken(cardName string) game.TriggeredAbility {
-	t := On(game.EventETB, AllOf(Self, offspringWasPaid),
+	t := WhenThisEntersIf(AllOf(offspringWasPaid),
 		cardName+" — create a 1/1 token copy of it",
 		Do(OffspringCopyOfThis{}))
 	t.Enters = true

@@ -101,9 +101,22 @@ the row's label or zone. Declared so far: the landfall and upkeep returns
 (Bloodghast, Squee, Master of Death, Pyre Zombie, Silvan Reveler, Hormagaunt
 Horde, Ghastly Remains, Akoum Firebird) and seven with a mana cost
 (Reassembling Skeleton and its kin). A return with another condition or cost
-is left out. So is Anger, which works from the graveyard without returning
-(`judged-42c4382e-1797-s0`, `judged-7edd50c5-1208-s2` stay known misses).
+is left out. So is Anger, which works from the graveyard without returning;
+`DiscardSeesIncarnation` below prices it.
 `heuristic-without:DiscardSeesReturn` turns it off.
+
+`Config.DiscardSeesIncarnation` (on, #7242, `discard_incarnation.go`) credits
+the discard of an incarnation, a card that declares a team keyword from the
+graveyard (`graveyard_team_with`, `graveyard_team_keyword`: Anger, Brawn,
+Wonder, Valor, Filth). The credit is the card's whole keep value while the bot
+controls a land of its type, since the graveyard gives the team its keyword at
+once, and `FuelRecast` of it while the bot controls none. A second copy, with
+one already in the bot's graveyard, earns nothing, nor does a discard a
+permanent of the bot's exiles. Anger goes to hand size before Ulvenwald Hydra
+with a Mountain out (`judged-42c4382e-1797-s0`) and to Disinformation Campaign
+before Coram with no red source yet (`judged-7edd50c5-1208-s2`). Both frozen
+views now carry Anger's declaration and leave `known-misses/`.
+`heuristic-without:DiscardSeesIncarnation` turns it off.
 
 `Config.SacrificeSeesReturn` (on, #8144, `sacrifice_self_return.go`)
 gives a sacrifice the same credit. A nontoken permanent the bot owns and

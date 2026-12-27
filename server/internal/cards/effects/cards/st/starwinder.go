@@ -27,7 +27,7 @@ func init() {
 		Completeness:     effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{effects.Warp("{2}{U}{U}")},
 		Triggered: []game.TriggeredAbility{
-			effects.OptionalDrawThatMany(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.OptionalDrawThatMany(effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.CombatDamageToPlayerBy(ev, source.Controller, g)
 			}, "Starwinder — draw that many cards", func(g *game.Game, item *game.StackItem) error {
 				return effects.DrawCards{Player: item.Controller, N: effects.ColdEyedSelkieDraws(g, item)}.Apply(effects.NewContext(g, item))

@@ -36,9 +36,52 @@ func TestTapTollOfFilters(t *testing.T) {
 		{"Vorinclex, your own", TapToll{Loss: true, OpponentsOnly: true}, me, island, me, 0, false},
 	}
 	for _, c := range cases {
-		d, l := tapTollOf([]boundTapToll{{toll: c.toll, controller: c.owner}}, &c.c, me, c.active)
+		d, l, _ := tapTollOf([]boundTapToll{{toll: c.toll, controller: c.owner}}, &c.c, me, c.active)
 		if d != c.damage || l != c.loss {
 			t.Errorf("%s: damage %d loss %v, want %d %v", c.name, d, l, c.damage, c.loss)
 		}
+	}
+}
+
+// tap70 (#8651): Forbidden Peach Orchard's gift, on a nonbasic land its
+// controller taps, and on nothing else.
+func TestTapTollGiftFilters(t *testing.T) {
+	me, opp := uuid.New(), uuid.New()
+	island := Card{Name: "Island", TypeLine: "Basic Land — Island"}
+	tower := Card{Name: "Command Tower", TypeLine: "Land"}
+	orchard := TapToll{Gift: true, ControllerOnly: true, Nonbasic: true}
+	cases := []struct {
+		name  string
+		owner uuid.UUID
+		c     Card
+		gift  bool
+	}{
+		{"your nonbasic land", me, tower, true},
+		{"your basic land", me, island, false},
+		{"another player's plane", opp, tower, false},
+	}
+	for _, c := range cases {
+		d, l, g := tapTollOf([]boundTapToll{{toll: orchard, controller: c.owner}}, &c.c, me, me)
+		if d != 0 || l || g != c.gift {
+			t.Errorf("%s: damage %d loss %v gift %v, want 0 false %v", c.name, d, l, g, c.gift)
+		}
+	}
+}
+
+// tap73 (#8696): a teammate's "whenever an opponent taps" row charges
+// nothing (CR 102.3), and an opponent's still does.
+func TestTapTollOpponentsOnlySkipsATeammate(t *testing.T) {
+	me, mate := uuid.New(), uuid.New()
+	island := Card{Name: "Island", TypeLine: "Basic Land — Island"}
+	vorinclex := TapToll{Loss: true, OpponentsOnly: true}
+	if _, l, _ := tapTollOf([]boundTapToll{{toll: vorinclex, controller: mate, mate: true}}, &island, me, me); l {
+		t.Error("a teammate's Vorinclex: loss, want none")
+	}
+	if _, l, _ := tapTollOf([]boundTapToll{{toll: vorinclex, controller: mate}}, &island, me, me); !l {
+		t.Error("an opponent's Vorinclex: no loss, want one")
+	}
+	// Manabarbs hits every player, a teammate's included.
+	if d, _, _ := tapTollOf([]boundTapToll{{toll: TapToll{Damage: 1}, controller: mate, mate: true}}, &island, me, me); d != 1 {
+		t.Errorf("a teammate's Manabarbs: damage %d, want 1", d)
 	}
 }

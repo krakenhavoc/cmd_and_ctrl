@@ -31,8 +31,8 @@ func init() {
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.On(game.EventETB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-					return effects.Self(ev, source, lki, g) && effects.B30CastFromHand(g, source.InstanceID)
+				effects.WhenThisEntersIf(func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+					return effects.B30CastFromHand(g, source.InstanceID)
 				}, "Radiant Performer — copy target spell or ability for each other permanent or player it could target",
 					radiantPerformerCopies),
 				effects.TargetSpellOrAbility("target spell or ability that targets only a single permanent or player",

@@ -26,7 +26,7 @@ func init() {
 		Static:       []game.StaticAbility{effects.PumpAttached(1, 1)},
 		Triggered: []game.TriggeredAbility{
 			effects.WithTargetsFrom(
-				effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return effects.AttachedCreatureDealtCombatDamageToPlayer(ev, source, g)
 				},
 					"Mortal Obstinacy — you may sacrifice this Aura; if you do, destroy target enchantment",

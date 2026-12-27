@@ -29,7 +29,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.On(game.EventETB, effects.AllOf(effects.Self, effects.WeddingRingWasCast),
+				effects.WhenThisEntersIf(effects.AllOf(effects.WeddingRingWasCast),
 					"Anti-Venom — return target creature card from your graveyard to the battlefield",
 					func(g *game.Game, item *game.StackItem) error {
 						effects.ReanimateSingleTarget(effects.NewContext(g, item), item.Controller)

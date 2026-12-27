@@ -28,7 +28,7 @@ func init() {
 		PrintedKeywords: []string{"trample"},
 		Purpose:         game.Purpose{Tokens: 1},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.AllOf(effects.Self, func(_ game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			effects.WhenThisEntersIf(effects.AllOf(func(_ game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return source.ManaSpentToCast().FromTreasure()
 			}), "Marut — create a Treasure token for each mana from a Treasure spent to cast it", func(g *game.Game, item *game.StackItem) error {
 				src, ok := g.LookupCardForEffect(item.SourceCardID)

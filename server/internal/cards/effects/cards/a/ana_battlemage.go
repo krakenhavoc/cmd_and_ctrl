@@ -29,10 +29,10 @@ func init() {
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: effects.Kickers("{2}{U}", "{1}{B}"),
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedWith("{2}{U}")),
+			effects.Targeting(effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedWith("{2}{U}")),
 				"Ana Battlemage — kicked with {2}{U}, target player discards three cards",
 				effects.TargetPlayerDiscards(3)), effects.TargetPlayer("target player")),
-			effects.TriggerDamagingUntargetedPlayer(effects.Targeting(effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedWith("{1}{B}")),
+			effects.TriggerDamagingUntargetedPlayer(effects.Targeting(effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedWith("{1}{B}")),
 				"Ana Battlemage — kicked with {1}{B}, tap target untapped creature, it deals damage equal to its power to its controller",
 				effects.TapTargetThenItDealsItsPowerToItsController),
 				effects.TargetCreature("target untapped creature", effects.UntappedCreature()))),

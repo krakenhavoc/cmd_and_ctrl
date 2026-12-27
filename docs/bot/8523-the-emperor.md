@@ -22,6 +22,10 @@ limited range of influence.
   (an attacker at the teammate as one at the bot, the teammate's blockers, the
   teammate's turn as the bot's) are off there. The rest of `TeamAware` (a teammate
   is no opponent and is never attacked or targeted for harm) applies. `TeamCoordination` (`teams_play.go`) is Two-Headed Giant's alone.
+- **It concedes as a team member (CR 809.5b, 809.3c; `concede.go`).** An emperor
+  never concedes while a teammate is still in the game, because its loss is its
+  team's. A seat is judged hopeless only if an opponent seated next to it has
+  creatures, since that is the only opponent that can attack it.
 
 ## Measuring it
 

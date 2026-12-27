@@ -216,6 +216,12 @@ type LethalConfig struct {
 	// Raptors), and aims it at the seat it finishes (reflected_damage.go,
 	// #6610). On in DefaultConfig; off in BaselineConfig.
 	ReflectedDamageKills bool
+	// AttackDeathDrainKills counts, in what the bot's swing deals, the
+	// death drains its blocked attackers set off as they die (Falkenrath
+	// Noble doubled by Teysa Karlov), so a swing the other side can
+	// only chump is lethal (attack_death_drains.go, judged106). On in
+	// DefaultConfig; off in BaselineConfig.
+	AttackDeathDrainKills bool
 	// KillKeepsSpareInstants leaves an instant the kill does not need out
 	// of a kill line (lethal_spare.go, #7631: Boros Charm at the face of a
 	// seat Akroma's Will already kills). On in DefaultConfig; off in
@@ -567,6 +573,8 @@ func lethalDefaults(c *LethalConfig) {
 	c.ForcedDrawKills = true
 	c.SpellKillFirst = true
 	c.ReflectedDamageKills = true
+	// judged106: a blocked attacker's death drains count in the swing.
+	c.AttackDeathDrainKills = true
 	// #7631: an instant past the kill stays in hand.
 	c.KillKeepsSpareInstants = true
 	// #6724: so does a cast that adds nothing to it.
@@ -701,6 +709,7 @@ func lethalBaseline(c *LethalConfig) {
 	c.ForcedDrawKills = false
 	c.SpellKillFirst = false
 	c.ReflectedDamageKills = false
+	c.AttackDeathDrainKills = false
 	c.KillKeepsSpareInstants = false
 	c.DevelopAfterKill = false
 	c.DeferCastsKillPiece = false

@@ -35,7 +35,7 @@ func init() {
 		},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.On(game.EventETB, effects.AllOf(effects.Self, wasCastFromYourGraveyard),
+				effects.WhenThisEntersIf(effects.AllOf(wasCastFromYourGraveyard),
 					"Rocket-Powered Goblin Glider — attach it to target creature you control", effects.AttachSourceToTarget),
 				effects.PermanentYouControl("target creature you control", effects.Creature()),
 			),

@@ -33,7 +33,7 @@ func init() {
 		Purpose:       game.Purpose{Aura: game.AuraBenefit},
 		Static:        []game.StaticAbility{effects.SetAttachedBasePT(8, 8), effects.GrantToAttached("trample")},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedAtLeast(1)),
+			effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedAtLeast(1)),
 				"Gigantiform — kicked, you may search your library for a card named Gigantiform, put it onto the battlefield, then shuffle",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)

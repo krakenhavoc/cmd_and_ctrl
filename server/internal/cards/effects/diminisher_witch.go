@@ -25,7 +25,7 @@ func init() {
 		OptionalCosts: []game.AdditionalCost{G2Bargain()},
 		Triggered: []game.TriggeredAbility{
 			Targeting(
-				On(game.EventETB, AllOf(Self, DiminisherWitchWasBargained),
+				WhenThisEntersIf(AllOf(DiminisherWitchWasBargained),
 					"Diminisher Witch — create a Cursed Role token attached to target creature an opponent controls",
 					CreateRoleOnFirstTarget(RoleCursed)),
 				TargetCreature("target creature an opponent controls", OpponentControls())),

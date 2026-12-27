@@ -33,7 +33,7 @@ func init() {
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{3}")},
 		Static:        []game.StaticAbility{effects.S82OldB090AlsoAPartyCreature("Tajuru Paragon is also a Cleric, Rogue, Warrior, and Wizard.")},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedAtLeast(1)),
+			effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedAtLeast(1)),
 				"Tajuru Paragon — kicked: reveal the top six cards; you may put a card that shares a creature type with it into your hand",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)

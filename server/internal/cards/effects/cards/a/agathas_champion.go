@@ -32,7 +32,7 @@ func init() {
 		OptionalCosts:   []game.AdditionalCost{effects.G2Bargain()},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.On(game.EventETB, effects.AllOf(effects.Self, effects.DiminisherWitchWasBargained),
+				effects.WhenThisEntersIf(effects.AllOf(effects.DiminisherWitchWasBargained),
 					"Agatha's Champion — it fights up to one target creature you don't control",
 					effects.B30SourceFightsFirstLegalTarget),
 				effects.TargetCreature("up to one target creature you don't control", effects.OpponentControls()).WithCount(0, 1)),

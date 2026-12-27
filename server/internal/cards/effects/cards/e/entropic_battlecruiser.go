@@ -31,8 +31,8 @@ import (
 func init() {
 	discards := game.TriggeredAbility{
 		Watches: []game.EventKind{game.EventDiscardCard},
-		AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-			return effects.B18OpponentDiscarded(ev, source)
+		AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			return effects.B18OpponentDiscarded(ev, source, g)
 		},
 		Key: "Entropic Battlecruiser — that player loses 3 life",
 		Effect: func(g *game.Game, item *game.StackItem) error {

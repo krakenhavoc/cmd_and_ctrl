@@ -26,9 +26,10 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Replacements:    []game.ReplacementEffect{Dredge(5)},
 		Triggered: []game.TriggeredAbility{{
-			Watches:   []game.EventKind{game.EventDealDamage},
-			AppliesTo: ThisDealtCombatDamageToACreature,
-			Key:       stinkweedImpDestroyLabel,
+			Watches:     []game.EventKind{game.EventDealDamage},
+			DamageWatch: game.DamageWatch{CombatOnly: true},
+			AppliesTo:   ThisDealtCombatDamageToACreature,
+			Key:         stinkweedImpDestroyLabel,
 			Build: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {
 				item := game.NewTriggeredItem(source, stinkweedImpDestroyLabel)
 				item.Params.Object = DamagedCreatureRef(g, ev.Target)

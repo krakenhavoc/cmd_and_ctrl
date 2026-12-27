@@ -28,7 +28,7 @@ func init() {
 		PrintedKeywords:  []string{"haste"},
 		AlternativeCosts: []game.AlternativeCost{effects.Surge("{1}{R}")},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.AllOf(effects.Self, effects.CastWithSurge),
+			effects.WhenThisEntersIf(effects.AllOf(effects.CastWithSurge),
 				"Reckless Bushwhacker — other creatures you control get +1/+0 and gain haste until end of turn",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)

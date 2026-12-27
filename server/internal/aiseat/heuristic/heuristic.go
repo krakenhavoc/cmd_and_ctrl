@@ -205,6 +205,9 @@ func (p *Policy) Reset() {
 // under a millisecond on a four-player board, which is what keeps
 // the policy inside MaxThink with room to spare.
 type state struct {
+	// handRowPricing is set while handDiscardRowValue asks payoffOf for
+	// a hand row's price before its own (hand_discard_row.go, #8649).
+	handRowPricing bool
 	// searchPicked is set while a multi-card search pick is priced: the
 	// lands before the one being priced, which colorSources counts as
 	// the bot's own (search_pick_sources.go, #8412).
@@ -552,6 +555,9 @@ type state struct {
 	// reflectedDamage is Config.ReflectedDamageKills for lethalCombatWith
 	// and unblockedPower (reflected_damage.go, #6610).
 	reflectedDamage bool
+	// deathDrainSwing is Config.AttackDeathDrainKills for the same
+	// (attack_death_drains.go, judged106).
+	deathDrainSwing bool
 	// counterAnthems is Config.CounterAnthems for lethalCombatWith
 	// (counter_anthem.go, #6724).
 	counterAnthems bool
@@ -665,6 +671,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		// #7638 (attack_counted_damage.go).
 		attackCountedDamage: p.cfg.AttackCountedDamage,
 		reflectedDamage:     p.cfg.ReflectedDamageKills,
+		deathDrainSwing:     p.cfg.AttackDeathDrainKills,
 		passingControl:      p.cfg.PricePassingControl,
 		// #7840 (passing_control.go).
 		passingSparesOwner: p.cfg.PassingControlSparesOwner,
@@ -990,6 +997,10 @@ func (p *Policy) decideAll(ctx context.Context, in aiseat.Input) (aiseat.Decisio
 			// #7640: a creature the bot has only this turn (home_worth.go).
 			d, ok = p.borrowedAttack(st, am)
 		}
+		if !ok {
+			// #8702: a creature only this turn (turn_creature_attack.go).
+			d, ok = p.turnCreatureAttack(st, am)
+		}
 		if ok {
 			// #6922: the kill made under an opponent's attack-count
 			// trigger when it can be (attack_punisher_kill.go).
@@ -1004,6 +1015,11 @@ func (p *Policy) decideAll(ctx context.Context, in aiseat.Input) (aiseat.Decisio
 			// #7563: not an attacker whose own attack trigger draws the
 			// bot out (attack_deck_out.go).
 			if d2, ok := p.attackDeckOutGate(st, am, d); ok {
+				return back(d2), nil, nil
+			}
+			// #8654: nor one whose own attack trigger mills the library
+			// under the floor for no kill (attack_self_mill.go).
+			if d2, ok := p.attackSelfMillGate(st, am, d); ok {
 				return back(d2), nil, nil
 			}
 			return back(d), nil, nil
@@ -1032,6 +1048,11 @@ func (p *Policy) decideAll(ctx context.Context, in aiseat.Input) (aiseat.Decisio
 	}
 
 	d, plan := p.decideGeneral(ctx, st, in.Moves)
+	if d2, ok := p.signatureBeforeExit(st, in.Moves, d, plan); ok {
+		// #8690 (oathbreaker_guard.go): the signature spell before its
+		// Oathbreaker's last loyalty locks it.
+		d, plan = d2, nil
+	}
 	if d2, ok := p.mainPhaseCast(st, in.Moves, d); ok {
 		// #7616 (main_phase_casts.go): waiting gains nothing here.
 		d, plan = d2, nil
@@ -1070,6 +1091,11 @@ func (p *Policy) decideAll(ctx context.Context, in aiseat.Input) (aiseat.Decisio
 		// #7978 (counter_wary.go): a key spell waits out likely counter
 		// mana, behind a bait or for a later turn.
 		d, plan = d2, nil
+		if d3, ok := p.counterHoldRock(st, in.Moves, d); ok {
+			// #8681 (counter_wary_rock.go): the turn's idle mana casts a
+			// rock before the hold's pass.
+			d = d3
+		}
 	}
 	d, plan = p.atBestPick(st, in.Moves, d, plan)
 	// #7828 (punisher_pick.go): nor at a draw punisher in the upkeep.
@@ -1122,6 +1148,9 @@ func (p *Policy) decideAll(ctx context.Context, in aiseat.Input) (aiseat.Decisio
 		d, plan = d2, nil
 	} else if d2, ok := p.fetchBeforeCast(st, in.Moves, d); ok {
 		// #6903 (fetch_first.go): the fetched land's mana is on offer.
+		d, plan = d2, nil
+	} else if d2, ok := p.landBeforeOneShotMana(st, in.Moves, d); ok {
+		// #8642 (land_saves_one_shot.go): the land pays, not a Treasure.
 		d, plan = d2, nil
 	} else if d2, ok := p.landfallPayoffFirst(st, in.Moves, d); ok {
 		// #6765 (landfall_first.go): the land triggers the payoff.

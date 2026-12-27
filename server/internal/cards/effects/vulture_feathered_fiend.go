@@ -33,10 +33,11 @@ func init() {
 		Completeness:    CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{{
-			Watches:    []game.EventKind{game.EventDealDamage},
-			AppliesTo:  vultureFlyerHitAPlayer,
-			Key:        "Vulture, Feathered Fiend — put a +1/+1 counter on each of those creatures and draw a card",
-			AtBatchEnd: ThatMuchDamage(),
+			Watches:     []game.EventKind{game.EventDealDamage},
+			DamageWatch: game.DamageWatch{CombatOnly: true},
+			AppliesTo:   vultureFlyerHitAPlayer,
+			Key:         "Vulture, Feathered Fiend — put a +1/+1 counter on each of those creatures and draw a card",
+			AtBatchEnd:  ThatMuchDamage(),
 			Build: func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) *game.StackItem {
 				item := game.NewTriggeredItem(source, "Vulture, Feathered Fiend — put a +1/+1 counter on each of those creatures and draw a card")
 				seen := map[game.ObjectRef]bool{}

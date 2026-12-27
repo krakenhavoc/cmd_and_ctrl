@@ -23,7 +23,7 @@ import (
 // condition: an OPPONENT of the source's controller cast an instant
 // or sorcery. instantOrSorceryCastByYou with the actor test flipped.
 func B09OpponentCastInstantOrSorcery(ev game.Event, source *game.Card, g *game.Game) bool {
-	if ev.Kind != game.EventCast || ev.Actor == uuid.Nil || ev.Actor == source.Controller {
+	if ev.Kind != game.EventCast || !ActorIsAnOpponent(ev, source, g) {
 		return false
 	}
 	spell, ok := g.LookupCardForEffect(ev.CardID)

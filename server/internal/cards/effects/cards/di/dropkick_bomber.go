@@ -35,7 +35,7 @@ func init() {
 		Grants: []effects.AbilityGrant{{
 			Key: dropkickBomberSacrifice,
 			Triggered: []game.TriggeredAbility{
-				effects.OncePerBatch(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+				effects.OncePerBatch(effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 					return ev.Kind == game.EventDealDamage && ev.Combat && ev.Amount > 0 && ev.Source == source.InstanceID
 				}, "Dropkick Bomber — sacrifice this creature", func(g *game.Game, item *game.StackItem) error {
 					return effects.SacrificePermanent{Target: item.SourceCardID}.Apply(effects.NewContext(g, item))

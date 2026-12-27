@@ -24,7 +24,9 @@ func OldD039LookAtTargetFaceDownCreature(g *game.Game, item *game.StackItem) err
 
 // OldD039EachPlayersLifeBecomesTheirCreatureCount is Biorhythm: every
 // player's creature count is read first, then each life total becomes that
-// number (CR 119.5), a gain or loss of the difference.
+// number (CR 119.5), a gain or loss of the difference. At a Two-Headed
+// Giant table each team chooses the one member affected (CR 810.9d,
+// SetEachPlayersLifeForEffect).
 func OldD039EachPlayersLifeBecomesTheirCreatureCount(ctx *Context) error {
 	counts := map[uuid.UUID]int{}
 	for _, c := range ctx.Game.BattlefieldCardsForEffect() {
@@ -32,15 +34,14 @@ func OldD039EachPlayersLifeBecomesTheirCreatureCount(ctx *Context) error {
 			counts[c.Controller]++
 		}
 	}
+	var totals []game.PlayerLifeTotal
 	for _, p := range ctx.Game.Seats {
 		if p == nil || p.Eliminated {
 			continue
 		}
-		if err := B31LifeBecomes(ctx, p.ID, counts[p.ID]); err != nil {
-			return err
-		}
+		totals = append(totals, game.PlayerLifeTotal{Player: p.ID, Life: counts[p.ID]})
 	}
-	return nil
+	return ctx.Game.SetEachPlayersLifeForEffect(ctx.Source(), "Biorhythm", totals)
 }
 
 // OldD039RevealTopTakeCreatureOfTypeElseGraveyard is Bloodline Shaman's

@@ -26,14 +26,14 @@ func init() {
 		Name:         "Kagha, Shadow Archdruid",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverThisAttacks("Kagha, Shadow Archdruid — it gains deathtouch until end of turn; mill two cards",
+			effects.TriggerWithPurpose(effects.WheneverThisAttacks("Kagha, Shadow Archdruid — it gains deathtouch until end of turn; mill two cards",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					if err := (effects.GrantKeywordUntilEOT{Target: item.SourceCardID, Keywords: []string{"deathtouch"}, Label: "Kagha, Shadow Archdruid — deathtouch"}).Apply(ctx); err != nil {
 						return err
 					}
 					return effects.MillCards{N: 2}.Apply(ctx)
-				}),
+				}), game.Purpose{Fires: game.FiresSelfAttacks, SelfMills: 2}),
 		},
 		CastPermissions: []game.CastPermission{{
 			Zone:    game.ZoneGraveyard,

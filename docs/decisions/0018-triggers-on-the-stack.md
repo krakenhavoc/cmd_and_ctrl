@@ -8800,7 +8800,117 @@ others".
 
 **Back-out.** Dropping the two `Footprint` methods brings the prompts back.
 
-## Amendment 2026-12-27 (ninetieth) — a keyword grant beside steps that read no keyword (#8089, #8488) · Accepted · S83
+## Amendment 2026-12-27 (ninetieth) — evolve, with a footprint (#8648) · Accepted · S75
+
+The trig94 audit (#8648) found evolve (CR 702.100a) asking beside every other trigger: it is an engine keyword trigger,
+and `keyedBodyFootprints` had no entry for its body, so the check couldn't describe it. That was 11 of 217 prompts in 32
+games, all from Pollywog Prodigy, each "The game can't yet compare Pollywog Prodigy's trigger with the others". The batches
+held a draw, a Treasure, a counter on a third creature, or a second evolver growing off the same creature.
+
+1. **`FootprintEvolve`**, declared for `evolve/grow`. The intervening "if" (CR 603.4) reads both creatures through the
+   layers as the item resolves: the one that entered (the item's `Trigger.Object`, live or as it last existed) and the
+   item's source. The step reads both and sets `charReads` and `ownReads`. It writes the source while that is on the
+   battlefield, puts a +1/+1 counter on it, and emits `EventCounterPlaced` and `EventEvolved` (CR 702.100b).
+2. **What still asks.** The object-tie rule asks for another item that changes either creature, for example a pump or a
+   counter on the evolver, or a counter on the creature that entered. The same rule asks for two evolve triggers on one
+   creature, since each changes what the other compares. `characteristicReadConflict` asks where a static on the board
+   reads what another item changes. The prompt stays where `evolve.go` said it must: the order can decide whether the
+   counter lands.
+3. **A self-only P/T static, for evolve.** Once evolve was described, two evolvers growing off one creature beside Zinnia,
+   Valley's Voice asked "can change Zinnia's bonus" (9400304 t12, and 9400306 t6, where two Storm Crows had been
+   skipped as identical). Zinnia's +X/+0 changes only Zinnia, and it now declares `StaticAbility.SelfOnly` (#8383's
+   flag, held by `TestSelfOnlyStaticsApplyToTheirSourceOnly`). `staticsReadByLocked` leaves a `SelfOnly` layer-7 static
+   out of `characteristicReadConflict` only for an item whose every step is `FootprintEvolve`, and only when the
+   static's source is neither creature the item reads. Those two creatures are exactly what evolve reads through the
+   layers. Every other item weighs the board's statics as before.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_evolve_8648_test.go`. Two evolvers beside Zinnia give no prompt. An evolving
+  Zinnia beside another evolver still asks. Three batches give no prompt: evolve beside Elvish
+  Visionary's draw, two evolvers growing off one creature entering, and evolve beside Loporrit Scout pumping itself.
+  On the base, each asked with the audit's sentence. An evolving Loporrit Scout still asks, because its pump of itself
+  can make the comparison fail.
+- `effects/tests/ex/footprint_conformance_evolve_8648_test.go` resolves the real item, as a creature enters through
+  the entry path, and fails on anything it changes or emits beyond the declaration.
+
+**Back-out.** Dropping the `evolve/grow` entry from `keyedBodyFootprints` brings the prompts back.
+
+## Amendment 2026-12-27 (ninety-first) — two grants of one keyword to one object by one ability (#8674) · Accepted · S75
+
+The fifty-third amendment gave Rapid Augmenter's "it gains haste until end of turn" a footprint,
+`FootprintKeywordOnSubject`, a write of the object that entered. A player with two Rapid Augmenters gets two of those
+triggers for each creature that enters, both writing that creature, and was asked for an order: "These triggers both
+change Spirit" three times in one turn of seed 12240303 (data124). That order can't show.
+
+1. **`sameKeywordOnOneSubject`**, a pair the conflict check skips, beside `sameTapOfOneTarget` (the eighty-fifth
+   amendment). Two items are such a pair when they are the same catalog ability, with the same controller, label and
+   `Params`, no targets, and the whole footprint of each is one `FootprintKeywordOnSubject` naming the same object: the
+   same entering object (snapshot ID and epoch) or, on an attack, the same declared attacker. The sources may differ
+   (two Rapid Augmenters).
+2. **Why the order can't show.** Each item registers the same until-end-of-turn keyword record on that object, and
+   registering one emits nothing. Whichever resolves first, the object ends the batch with the same abilities, and an
+   item that finds the object gone does nothing either way.
+3. **Why one ability.** Two different grants also commute, but this check does not compare keyword lists, and one
+   ability with one label grants one list. Different abilities still tie and ask.
+4. **Everything else is as it was.** The skip is for the pair alone. An item that reads or writes the object still ties
+   with each grant. A second step or a "you may" keeps the pair out.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `game/trigger_same_keyword_8674_test.go`: what the pair must share, on an entry and on an attack.
+- `effects/tests/to/trigger_independence_double_haste_8674_test.go`: two Rapid Augmenters and one Spirit token give no
+  prompt, the Spirit gains haste and each Augmenter gets its counter. On the base it asked. Beside Trostani, Selesnya's
+  Voice, which reads the token, the batch still asks.
+
+**Back-out.** Dropping the skip brings the prompt back.
+
+## Amendment 2026-12-27 (ninety-second) — battle cry and melee with footprints, two pumps of one creature, and block assignments (#8683) · Accepted · S75
+
+The trig97 audit (#8683) put pairs of catalog attack and block triggers on four-seat boards and declared the combat.
+Battle cry asked beside every other trigger, as "The game can't yet compare Accorder Paladin's trigger with the
+others": 9 of its 12 pairs, including two battle cries and battle cry beside exalted or melee. Two attacking bushido
+creatures that were blocked asked "Something else in play is keeping track of Numai Outcast".
+
+1. **Battle cry is a step.** `effects.BattleCry` and Hero of Bladehold's battle cry are
+   `Do(OtherAttackersGetUntilEOT{Power: 1})`, the step Demolisher Spawn declares (`FootprintPumpOtherAttackers`,
+   eighty-eighth amendment). The labels are the ones they had. Syr Joshua and Syr Saxon's granted battle cry pumps
+   every attacker but the one that triggered it, not its source, and stays a closure.
+2. **Melee is keyed.** `melee/pump` declares `FootprintPumpObject`, as exalted's body does. Its count is read from
+   this combat's attack records. No item adds one (a creature put onto the battlefield attacking is no record), and
+   a player who leaves the game stays in `Seats`, so the count can't change between two resolutions.
+3. **Two pumps of one creature commute.** "A tie on one object asks" now skips an object both items pump when every
+   step of each is `FootprintPumpSource`, `FootprintPumpObject` or `FootprintPumpOtherAttackers` (`pumpsCommuteOn`).
+   Those steps declare only a pump that is not negative, so each adds a +N/+N in layer 7c, which sums the same in
+   either order (CR 613.4c), kills nothing and emits no event. Doubling a power, a counter, a pump of a creature whose
+   own statics shape the rules, and an item that does anything else keep the tie. Without this, two battle cries
+   with any third attacker, and battle cry beside melee, still asked "These triggers both change …".
+4. **A block assignment is no ripple.** `BlockingTarget` and `AlsoBlocking` join the damage records #7455 set aside
+   (`recordOnlyCardFields`). They name the attackers a creature blocks, and nothing about them changes between two
+   resolutions when an item pumps, counters or moves that attacker. An item that reads who blocks whom declares that
+   read itself.
+
+What still asks: battle cry beside tokens that enter attacking (Hero of Bladehold's Soldiers, Adeline, myriad), which
+are pumped only if they enter first; annihilator, whose sacrifices keep asking by the owner's decision on #8083;
+rampage and flanking, which have no footprint yet.
+
+### Tests
+
+- `effects/tests/to/trigger_order_combat_8683_test.go`: two battle cries with a third attacker, battle cry beside
+  melee and beside exalted, and two blocked attackers' pumps (bushido, Viashino Weaponsmith, Tin Street Cadet's
+  token) give no prompt, and each creature ends with the power both triggers give it. At a Two-Headed Giant table the
+  active seat's two battle cries pump the teammate's attacker, and the team's batch (CR 805.7) asks nothing. Battle
+  cry beside Hero of Bladehold or Adeline still asks, the teammate's Adeline included, and the suggestion makes the
+  tokens first. On the base every no-prompt case asked.
+- `game/trigger_pumps_commute_8683_test.go`: the commute holds only for pump-only items on a creature both pump.
+- `game/trigger_footprint_keyed_test.go`: a conformance case for `melee/pump`.
+
+**Back-out.** Restoring the closures, dropping the `melee/pump` row, `pumpsCommuteOn` and the two fields brings the
+prompts back.
+
+## Amendment 2026-12-27 (ninety-third) — a keyword grant beside steps that read no keyword (#8089, #8488) · Accepted · S83
 
 Two batches asked for an order that cannot show. Ten Wizards Mountain's chaos roll puts "a +1/+1 counter on up to one
 target creature" beside "creatures you control gain flying until end of turn", which had no footprint (#8089). Offspring's
@@ -8831,7 +8941,8 @@ and whatever is on none of them asks.
    target; it does not reach a grant beside them, because this check runs first and a tap is not on the list. A card target
    must come from one clause that declares `TargetSpec.KeywordBlind`, because "target creature without flying" is checked
    again on resolution (CR 608.2b). The steps of the eighty-sixth and eighty-seventh amendments (a counter taken off, a
-   copied spell, Uro's sacrifice and land drop, Clavileño's Demon) are not on the list either.
+   copied spell, Uro's sacrifice and land drop, Clavileño's Demon) are not on the list either,
+   nor are evolve and a keyword on the entering object (the ninetieth and ninety-first).
 5. **The board** (`keywordReaderLocked`): every continuous effect of the layer pass must be known to read no keyword. A
    static says so with `StaticAbility.KeywordBlind`; `effects.FileDef` sets it on what the shared constructors built, by
    the code of both closures, so a card file that swaps one loses it. "Loses all abilities", "can't have", granted
