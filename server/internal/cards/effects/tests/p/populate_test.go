@@ -287,12 +287,10 @@ func TestDeterminedIterationMakesAHastyCopyAndSacrificesItAtEnd(t *testing.T) {
 	if copyID == uuid.Nil {
 		t.Fatal("no copy was made")
 	}
-	c, _ := g.LookupCardForEffect(copyID)
-	if !effectstest.HasKeywordForTest(c.Keywords, "haste") {
-		t.Errorf("the copy should have haste: %v", c.Keywords)
+	if !effectstest.HasEffectiveKeyword(t, g, copyID, "haste") {
+		t.Error("the copy should have haste")
 	}
-	o, _ := g.LookupCardForEffect(orig)
-	if effectstest.HasKeywordForTest(o.Keywords, "haste") {
+	if effectstest.HasEffectiveKeyword(t, g, orig, "haste") {
 		t.Error("the original must not gain haste")
 	}
 

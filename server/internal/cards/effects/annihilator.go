@@ -66,13 +66,7 @@ func AnnihilatorCounted(label string, count func(ctx *Context) int) game.Trigger
 // object on the battlefield, and as it last existed once it has left
 // (CR 608.2h). Zero when there is no record of it.
 func CountersOnThisAsItResolves(kind string) func(ctx *Context) int {
-	return func(ctx *Context) int {
-		info, ok := ctx.SourcePermanent()
-		if !ok {
-			return 0
-		}
-		return info.Counters[kind]
-	}
+	return func(ctx *Context) int { return SourceCounters(ctx, kind) }
 }
 
 // ThisWasPutIntoAGraveyardFromAnywhere — "when this is put into a

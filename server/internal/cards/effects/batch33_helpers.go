@@ -417,20 +417,6 @@ func B33UntapSelf(g *game.Game, item *game.StackItem) error {
 	return UntapTarget{Target: item.SourceCardID}.Apply(NewContext(g, item))
 }
 
-// b33DamageDefendingPlayerFromSource is Raid Bombardment's body: 1
-// damage from the enchantment to the player the attacker was
-// declared against — the event's Target, stamped onto
-// item.Params.Player by a fill-in Build. The engine has no
-// planeswalker defenders, so "the player or planeswalker" collapses
-// to the player.
-func B33DamageDefendingPlayerFromSource(g *game.Game, item *game.StackItem) error {
-	defender := item.Params.Player
-	if g.PlayerByIDForEffect(defender) == nil {
-		return nil
-	}
-	return DealDamage{Source: item.SourceCardID, Target: defender, Amount: 1}.Apply(NewContext(g, item))
-}
-
 // b33ReanimateChosenWithCounters is Rakdos Joins Up's entry body: the
 // announced creature card, if still in the controller's graveyard,
 // returns to the battlefield under its owner's control ("from YOUR

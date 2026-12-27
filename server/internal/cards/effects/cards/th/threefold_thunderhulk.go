@@ -22,10 +22,8 @@ import (
 // attacks" is one ability with two conditions (Sun Titan's shape),
 // and "its power" is read at resolution — counters, anthems and all
 // — so a response that shrinks it makes fewer Gnomes, as printed.
-// A Thunderhulk killed in response makes none: the printed card
-// would use its last-known power, but a trigger from a live
-// permanent has no LKI to read, so the graveyard's printed 0 is
-// what it sees. Weaker, never stronger.
+// A Thunderhulk that has left makes as many as its power as it last
+// existed on the battlefield (CR 608.2h, the 2023-11-10 ruling).
 // The sacrifice cost is "another artifact": the Thunderhulk is an
 // artifact itself and excludes itself by name (the Warren Soultrader
 // shape); a second Thunderhulk cannot be fed to the first, the one
@@ -40,15 +38,12 @@ func init() {
 		},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEntersOrAttacks("Threefold Thunderhulk — Gnomes equal to its power", func(g *game.Game, item *game.StackItem) error {
-				self, ok := g.LookupCardForEffect(item.SourceCardID)
-				if !ok {
-					return nil
-				}
-				n := self.CurrentPower()
+				ctx := effects.NewContext(g, item)
+				n := effects.SourcePowerOrLastKnown(ctx)
 				if n <= 0 {
 					return nil
 				}
-				return effects.CreateToken{Controller: item.Controller, Template: effects.TokenCard("1/1 colorless Gnome artifact"), N: n}.Apply(effects.NewContext(g, item))
+				return effects.CreateToken{Controller: item.Controller, Template: effects.TokenCard("1/1 colorless Gnome artifact"), N: n}.Apply(ctx)
 			}),
 		},
 		Activated: []effects.ActivatedAbility{{

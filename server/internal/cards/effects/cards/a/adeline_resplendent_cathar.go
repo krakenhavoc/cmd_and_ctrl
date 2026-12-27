@@ -31,20 +31,18 @@ import (
 //     which a three-creature attack would make three times the
 //     tokens, which is the #259 direction.
 //
-// The tokens really do enter TAPPED AND ATTACKING: the template
-// carries Tapped and AttackingTarget, CreateTokenForEffect copies
-// both, and the combat damage step reads AttackingTarget off the
-// battlefield, so each token deals its 1 to its player this combat
-// and can be blocked in the declare-blockers step. They were never
+// The tokens really do enter TAPPED AND ATTACKING, all in one creation
+// ("for each opponent, create"), one group per opponent. Each group
+// names its opponent (TokenGroup.AttackOpponent), so Adeline's
+// controller chooses that player or a planeswalker they control as the
+// tokens enter (CR 508.4) and is asked only when there is a
+// planeswalker to choose. They were never
 // DECLARED as attackers, so "whenever a creature attacks" triggers
 // (Hellrider) do not fire for them — CR 508.4, as printed. The
 // opponents are read when the trigger resolves; a player eliminated
 // in response gets no token.
 //
-// Sandbox simplification: "that player OR A PLANESWALKER THEY
-// CONTROL" is always the player — the engine has no
-// attack-a-planeswalker path (Hellrider's note), so the choice
-// cannot arise yet.
+// No simplification.
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "38515f89-348b-4cf3-b7bd-1f6fe4ce2fba",
@@ -71,15 +69,19 @@ func init() {
 				return effects.AttackDeclaredByYou(ev, source.Controller)
 			}, "Adeline — a tapped and attacking Human for each opponent", func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
+				tmpl := ctx.TextToken(effects.TokenCard("1/1 white Human"))
+				var groups []game.TokenGroup
 				for _, opp := range ctx.Opponents() {
-					tmpl := effects.TokenCard("1/1 white Human")
-					tmpl.Tapped = true
-					tmpl.AttackingTarget = opp
-					if err := (effects.CreateToken{Controller: item.Controller, Template: tmpl, N: 1}).Apply(ctx); err != nil {
-						return err
-					}
+					groups = append(groups, game.TokenGroup{Template: tmpl, Count: 1,
+						Entry: game.TokenEntryOptions{Tapped: true}, AttackOpponent: opp})
 				}
-				return nil
+				if len(groups) == 0 {
+					return nil
+				}
+				return g.CreateTokensKeyedForEffect(game.TokenCreation{
+					Controller: item.Controller, Source: item.SourceCardID, Groups: groups,
+					Together: true, AttackChoicesLabel: "Adeline, Resplendent Cathar — Human",
+				}, game.KeyedTail{})
 			})), game.Purpose{Fires: game.FiresYouAttack, Tokens: 1, CreatureTokens: 1, PerOpponent: true}),
 		},
 	})

@@ -64,5 +64,9 @@ var s82GapB120MordorCopy = effects.CardTail("mordor-on-the-march/copy", func(ctx
 	if len(o.IDs) == 0 {
 		return nil
 	}
-	return effects.TrekB40CreateCopyExiledAtNextEndStep(ctx, ctx.Controller(), o.IDs[0], effects.TokenCopyGainsHaste, "Mordor on the March — exile the token")
+	tmpl, ok := effects.TokenCopyTemplate(ctx.Game, o.IDs[0])
+	if !ok {
+		return nil
+	}
+	return effects.CreateHastyTokenExiledAtNextEndStep(ctx, ctx.Controller(), tmpl, "Mordor on the March")
 })

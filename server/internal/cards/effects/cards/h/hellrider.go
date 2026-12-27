@@ -32,11 +32,10 @@ import (
 // Hellrider counts itself: the text is "a creature you control", not
 // "another".
 //
-// Sandbox simplification: "the player or planeswalker" is always the
-// player. DeclareAttacker takes a player ID and validates it against
-// the seats — the engine has no attack-a-planeswalker path — so
-// there is no planeswalker case being dropped, only one that cannot
-// arise yet.
+// The defender may be a planeswalker (DamageAttackedPlayer deals to
+// whichever the creature was declared against).
+//
+// No simplification.
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "f02557b0-f422-48cb-875e-2c814c39967d",

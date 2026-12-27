@@ -14,7 +14,7 @@ import (
 // What is NOT here, because main already had it: "this permanent
 // enters" is b06SelfETB, "enters with N counters" is
 // b10EntersWithCounters, "a player attacks with N or more creatures"
-// is b16PlayerAttackedWithAtLeast, the per-label "one or more" dedup
+// is WheneverYouAttackWithAtLeast, the per-label "one or more" dedup
 // is OncePerBatch, the once-per-turn tally is
 // b11TriggeredThisTurn, "an opponent controls more lands than you"
 // is b03OpponentControlsMoreLands, lands / creature cards you have

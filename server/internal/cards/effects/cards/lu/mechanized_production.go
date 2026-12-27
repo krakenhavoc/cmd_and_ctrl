@@ -42,14 +42,11 @@ func init() {
 	})
 }
 
-// mechanizedProductionUpkeep copies the enchanted artifact, then
+// mechanizedProductionUpkeep copies the enchanted artifact (the one it
+// last enchanted, if the Aura has gone, as the ruling says), then
 // checks the win condition once the token is in play.
 func mechanizedProductionUpkeep(g *game.Game, item *game.StackItem) error {
-	host := effects.AttachedHostFor(g, item.SourceCardID)
-	if host == nil {
-		return mechanizedProductionCheckWin(g, item)
-	}
-	tmpl, ok := effects.TokenCopyTemplate(g, host.InstanceID)
+	tmpl, ok := effects.AttachedHostCopyTemplate(effects.NewContext(g, item))
 	if !ok {
 		return mechanizedProductionCheckWin(g, item)
 	}
