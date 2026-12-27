@@ -2270,6 +2270,11 @@ export interface PendingChoiceView {
   count: number;
   source?: string;
   reason?: string;
+  // #8786: the table waits for this prompt, so every pass is refused
+  // until it is answered. Absent on the one prompt play goes on around (a
+  // pay_unless asked outside a resolution) and on frames from an older
+  // server. Read it through tableWait.ts.
+  blocks_table?: boolean;
   // ADR 0133: the prompt's words name a card in the chooser's hidden
   // hand (an opening-hand action's question). Only the chooser gets
   // `source`, the question and the branch labels; everyone else gets the
