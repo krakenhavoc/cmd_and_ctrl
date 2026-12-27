@@ -1223,7 +1223,7 @@ func (c *Client) handleChat(frame protocol.Frame) {
 		Timestamp:  time.Now().UTC().Format(time.RFC3339),
 	}
 	if room != nil {
-		room.RecordChat(out)
+		room.recordChatLine(ChatLine{ChatPayload: out, SpectatorID: c.spectatorID})
 		// ADR 0211 §1: a seated person chatting keeps an unstarted
 		// table open. A spectator and an admin do not.
 		if authorID != "" && !c.admin {

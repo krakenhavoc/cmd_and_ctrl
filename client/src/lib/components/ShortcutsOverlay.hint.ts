@@ -16,9 +16,9 @@ const hint: Hint = {
   anchor: { label: L.actions },
   title: "Keys for everything",
   body: (k) => {
-    if (!k.helpKey) return "Every keyboard shortcut is listed under Shortcuts in Settings.";
+    if (!k.helpKey) return "The keyboard shortcuts are listed under Shortcuts in Settings.";
     const next = k.nextKey ? ` ${k.nextKey} presses ${L.next} (or ${L.pass}).` : "";
-    return `Press ${k.helpKey} to see every keyboard shortcut.${next}`;
+    return `Press ${k.helpKey} to see the keyboard shortcuts.${next}`;
   },
   when: (c) => hasHoverPointer() && atViewersSecondTurn(c),
 };

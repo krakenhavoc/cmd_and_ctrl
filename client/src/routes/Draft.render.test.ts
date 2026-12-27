@@ -1838,7 +1838,7 @@ describe("a draft that is gone, and a lost connection", () => {
     const note = c.querySelector('[data-testid="draft-reconnecting"]')!;
     expect(note.getAttribute("role")).toBe("status");
     expect(text(note)).toContain("Connection lost. Reconnecting…");
-    expect(text(note)).toContain("a card is picked for you when the timer runs out");
+    expect(text(note)).toContain("a card is picked for you after 10 seconds");
     expect(text(c.querySelector('[data-testid="draft-pool"]'))).toContain("Thundertrap Trainer");
     expect(button(c, "Pick 1 card").disabled).toBe(true);
 

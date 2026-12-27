@@ -26,6 +26,12 @@ export interface MyGame {
   state: "lobby" | "active" | "ended";
   seat: number;
   winner_seat: number | null;
+  /**
+   * "win" or "draw" for an ended game with a recorded result; absent when
+   * unknown. An idle-closed table the server has unloaded reads "ended"
+   * without one.
+   */
+  outcome?: string;
   created_at: number;
   started_at: number | null;
   ended_at: number | null;
@@ -97,11 +103,19 @@ export function linkDiscordLabel(seatHasDiscord: boolean): string {
 
 export type MyGameTone = "lobby" | "live" | "won" | "ended" | "archived";
 
-// myGameStatus is the chip on one row. Archived wins over the state:
-// the table is retired whatever it was doing. A table the server closed
-// for being idle says why (ADR 0211 owner decision 4).
+// hasResult: the game was played to an end the server recorded, a win or
+// a draw. "ended" alone does not say so: a table archived in the middle of
+// a game also reads "ended" once the server has let it go.
+export function hasResult(g: MyGame): boolean {
+  return g.state === "ended" && (g.winner_seat != null || Boolean(g.outcome));
+}
+
+// myGameStatus is the chip on one row. A finished game keeps its result
+// after its table is archived (#8875). A table archived without one reads
+// as archived, whatever it was doing, and one the server closed for being
+// idle says why (ADR 0211 owner decision 4).
 export function myGameStatus(g: MyGame): { label: string; tone: MyGameTone } {
-  if (g.archived_at != null) {
+  if (g.archived_at != null && !hasResult(g)) {
     return { label: closedReasonLabel(g.closed_reason) ?? "archived", tone: "archived" };
   }
   switch (g.state) {

@@ -21,8 +21,8 @@ import (
 // creature on the battlefield its caster doesn't control, and its own target
 // clause is "up to one target creature", chosen as the trigger goes on the
 // stack above the spell (CR 603.3d); Legolas's power is read as the ability
-// resolves, and nothing is dealt if he has left or the target is no longer
-// legal (CR 608.2b).
+// resolves, as it last was if he has left (CR 608.2h), and nothing is dealt
+// if the target is no longer legal (CR 608.2b).
 //
 // No simplification.
 func init() {
@@ -31,14 +31,14 @@ func init() {
 		func(g *game.Game, item *game.StackItem) error {
 			ctx := effects.NewContext(g, item)
 			t, ok := effects.FirstLegalTarget(ctx)
-			if !ok || t.Kind != game.TargetCard || !effects.OnBattlefield(g, item.SourceCardID) {
+			if !ok || t.Kind != game.TargetCard {
 				return nil
 			}
-			src, found := g.LookupCardForEffect(item.SourceCardID)
-			if !found || src.CurrentPower() <= 0 {
+			power := effects.SourcePowerOrLastKnown(ctx)
+			if power <= 0 {
 				return nil
 			}
-			return effects.DealDamage{Source: item.SourceCardID, Target: t.ID, Amount: src.CurrentPower()}.Apply(ctx)
+			return effects.DealDamage{Source: item.SourceCardID, Target: t.ID, Amount: power}.Apply(ctx)
 		})
 	dmg.Targets = effects.TargetCreature("up to one target creature").WithCount(0, 1)
 	effects.Register(effects.Spec{

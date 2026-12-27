@@ -97,6 +97,15 @@ describe("isResponseWindowFor", () => {
     expect(isResponseWindowFor(snap({ stackDepth: 1, priorityHolder: 0 }), 0)).toBe(true);
   });
 
+  it("is false once the game is over, whoever held priority last (#8830)", () => {
+    const over = { ...snap({ stackDepth: 1, priorityHolder: 1 }), state: "ended" as const };
+    expect(isResponseWindowFor(over, 1)).toBe(false);
+    // Ending changes the window, so a chip already shown comes down.
+    expect(responseWindowKey(over)).not.toBe(
+      responseWindowKey(snap({ stackDepth: 1, priorityHolder: 1 })),
+    );
+  });
+
   it("is false with an empty stack when the holder is the active seat", () => {
     expect(isResponseWindowFor(snap({ activeSeat: 0, priorityHolder: 0 }), 0)).toBe(false);
   });

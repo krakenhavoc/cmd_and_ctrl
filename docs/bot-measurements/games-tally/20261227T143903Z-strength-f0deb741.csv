@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-27T14:39:03Z,strength,bot-blocks@2ad45acbc77d,"mkc-deadly-disguise,mkc-blame-game,otc-desert-bloom,otc-most-wanted;mkc-deadly-disguise,mkc-blame-game,otc-most-wanted,otc-quick-draw;selesnya-tokens,mardu-vampires,mono-black-aristocrats,simic-ramp",4,48,0,heuristic vs heuristic-without:BlockIncomingAmps

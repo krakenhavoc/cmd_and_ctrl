@@ -162,3 +162,26 @@ func SacrificeThisIfStillHere(ctx *Context) error {
 	}
 	return SacrificePermanent{Target: ctx.Item.SourceCardID}.Apply(ctx)
 }
+
+// SourceCounters is "the number of <kind> counters on <this>" for the
+// resolving ability's own source: as it is now, or as it last existed on
+// the battlefield once it has gone (CR 608.2h), including when its card
+// is back as a new object (CR 400.7).
+func SourceCounters(ctx *Context, kind string) int {
+	info, ok := ctx.SourcePermanent()
+	if !ok {
+		return 0
+	}
+	return info.Counters[kind]
+}
+
+// SourcePowerOrLastKnown is "its power" for the resolving ability's own
+// source, read the way SourceCounters reads its counters. It can be
+// negative: a caller that makes or deals that many stops at zero.
+func SourcePowerOrLastKnown(ctx *Context) int {
+	info, ok := ctx.SourcePermanent()
+	if !ok {
+		return 0
+	}
+	return info.Power
+}

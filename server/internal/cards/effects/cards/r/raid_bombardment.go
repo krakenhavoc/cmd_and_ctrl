@@ -16,10 +16,9 @@ import (
 // engine emits one EventAttack per declared creature, exactly the
 // printed once-per-creature shape — with the power read as the
 // creature is declared (counters and anthems included), and the
-// damage from the enchantment to the player the creature was
-// declared against, captured from the event. The engine has no
-// planeswalker defenders, so "the player or planeswalker" is always
-// the player.
+// damage from the enchantment to the player or planeswalker the
+// creature was declared against, read off the attack event (Cavalcade
+// of Calamity's body). A creature attacking a battle deals none.
 //
 // No simplification.
 func init() {
@@ -27,18 +26,11 @@ func init() {
 		OracleID:     "1734e777-d34a-4526-ae24-ef034f147cc5",
 		Name:         "Raid Bombardment",
 		Completeness: effects.CompletenessFull,
-		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventAttack},
-			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+		Triggered: []game.TriggeredAbility{
+			effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B33SmallCreatureYouControlAttacked(ev, source, g)
-			},
-			Key: "Raid Bombardment — deal 1 damage to the player that creature is attacking",
-			Build: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) *game.StackItem {
-				item := game.NewTriggeredItem(source, "Raid Bombardment — deal 1 damage to the player that creature is attacking")
-				item.Params.Player = ev.Target
-				return item
-			},
-			Effect: effects.B33DamageDefendingPlayerFromSource,
-		}},
+			}, "Raid Bombardment — deal 1 damage to the player that creature is attacking",
+				effects.OldB175HitTheAttackedPlayerOrPlaneswalker(1)),
+		},
 	})
 }

@@ -16,7 +16,7 @@ import (
 // What is NOT here, because main already had it: "whenever you gain
 // life" is b10YouGainedLife, the once-per-turn trigger tally is
 // b11TriggeredThisTurn, "whenever you attack with N or more
-// creatures" is b16PlayerAttackedWithAtLeast, "if you cast it" is
+// creatures" is WheneverYouAttackWithAtLeast, "if you cast it" is
 // b16EnteredFromStack, the fight is b10Fight, "another creature you
 // control enters" is b13AnotherCreatureYouControlEntered, "whenever
 // you cast a noncreature spell" is b10NoncreatureSpellCastByYou, the

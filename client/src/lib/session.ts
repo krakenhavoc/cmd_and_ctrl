@@ -562,6 +562,8 @@ export async function authFetch(input: string, init: RequestInit = {}): Promise<
       }
       throw new LobbyApiError(401, SEAT_REMOVED_MESSAGE);
     }
+    const refused = await inviteRefusal(res);
+    if (refused !== null) throw new LobbyApiError(401, refused);
     dropDeadSession(s);
     throw new LobbyApiError(401, "session expired");
   }
@@ -656,6 +658,24 @@ async function isSeatRemovedResponse(res: Response): Promise<boolean> {
     return body.error === SEAT_REMOVED_MESSAGE;
   } catch {
     return false;
+  }
+}
+
+// The server also answers 401 to an invite or reclaim link that opens
+// nothing. That is about the link, not the session it was sent with, so it
+// must not sign anybody out (#8908). The sentences are lobby.go's
+// ErrInvalidInvite and ErrInvalidReclaim; TestInviteRefusalWording pins them.
+const INVITE_REFUSALS: readonly unknown[] = [
+  "lobby: invalid invite token",
+  "lobby: invalid or expired reclaim link",
+];
+
+async function inviteRefusal(res: Response): Promise<string | null> {
+  try {
+    const { error } = (await res.clone().json()) as { error?: unknown };
+    return INVITE_REFUSALS.includes(error) ? String(error) : null;
+  } catch {
+    return null;
   }
 }
 

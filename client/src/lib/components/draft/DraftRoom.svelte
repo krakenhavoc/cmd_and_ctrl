@@ -587,7 +587,7 @@
           <span>
             Connection lost. Reconnecting… Your seat and your picks are kept.
             {#if view.state === "picking"}
-              While you are away, a card is picked for you when the timer runs out.
+              While you are away, a card is picked for you after 10 seconds.
             {/if}
           </span>
         </p>

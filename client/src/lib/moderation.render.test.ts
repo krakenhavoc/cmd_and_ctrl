@@ -33,8 +33,8 @@ const REPORTS: AdminReportsResponse = {
       reported: { player_id: "p2", name: "Bob" },
       reason: "slurs in chat",
       excerpt: [
-        { author: "Alice", text: "hello", at: "2026-10-13T11:50:00Z" },
-        { author: "Bob", text: "you are ********", at: "2026-10-13T11:51:00Z" },
+        { author: "Alice", text: "hello", at: "2026-10-13T11:50:00Z", reported: false },
+        { author: "Bob", text: "you are ********", at: "2026-10-13T11:51:00Z", reported: true },
       ],
     },
     {
@@ -141,6 +141,27 @@ describe("the Reports tab", () => {
     // The page says how long a report lives, and that Dismiss is only the list.
     expect(text(container)).toContain("removed 90 days after");
     expect(forbidden).not.toHaveBeenCalled();
+  });
+
+  it("marks the lines the reported player wrote, not every line under their name", async () => {
+    reports.reports[0].excerpt = [
+      { author: "Bob", text: "innocent", at: "2026-10-13T11:50:00Z", reported: false },
+      { author: "Bob", text: "nasty", at: "2026-10-13T11:51:00Z", reported: true },
+    ];
+    const { container } = render(ReportsList as never, { onforbidden: vi.fn() } as never);
+    await settle();
+    const marked = [...container.querySelectorAll(".excerpt li.reported")];
+    expect(marked.map(text)).toEqual([expect.stringContaining("nasty")]);
+    expect(text(marked[0])).toContain("Bob (reported)");
+    expect(text(container)).not.toContain("before C2 kept track");
+  });
+
+  it("marks nothing on an older report, and says why", async () => {
+    reports.reports[0].excerpt = [{ author: "Bob", text: "nasty", at: "2026-10-13T11:51:00Z" }];
+    const { container } = render(ReportsList as never, { onforbidden: vi.fn() } as never);
+    await settle();
+    expect(container.querySelectorAll(".excerpt li.reported")).toHaveLength(0);
+    expect(text(container)).toContain("before C2 kept track");
   });
 
   it("dismisses one report with DELETE and takes it off the list", async () => {

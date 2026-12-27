@@ -351,10 +351,9 @@ func NoMoreThanNCanBlockEachCombat(n int) game.BlockRule {
 // opponent" is read at resolution against the ability's controller,
 // and the rule outlives Mirri (CR 611.2b).
 //
-// "This combat" rides the until-end-of-turn duration because the
-// engine has no extra combats yet (#753): the turn's one combat is the
-// only one the rule can meet. When extra combats land, this must end
-// at the end of combat instead, or it binds the next one too.
+// "This combat" ends with the combat phase it resolved in (CR 511.3), so
+// an extra combat the same turn is not bound by it. Resolved outside a
+// combat, there is no combat to limit and nothing is registered.
 //
 // `label` is the whole clause the refusal sentence reads, card name
 // included, because a ScopeOpponentsCreatures record has no source
@@ -370,8 +369,12 @@ func (r EachOpponentCantBlockWithMoreThanN) Apply(ctx *Context) error {
 	if r.N <= 0 {
 		return nil
 	}
+	thisCombat, ok := ctx.Game.UntilEndOfCombatDuration()
+	if !ok {
+		return nil
+	}
 	ctx.Game.RegisterScopedRuleEffectForEffect(ctx.Source(), game.ScopeOpponentsCreatures, ctx.Controller(),
-		[]game.Mod{game.LimitBlockersPerDefenderMod(r.N)}, DurationUntilEndOfTurn(ctx),
+		[]game.Mod{game.LimitBlockersPerDefenderMod(r.N)}, thisCombat,
 		eotLabel(r.Label, "each opponent's blocks are limited this combat"))
 	return nil
 }

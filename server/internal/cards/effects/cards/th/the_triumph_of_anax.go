@@ -47,10 +47,7 @@ func triumphOfAnaxPump(g *game.Game, item *game.StackItem) error {
 	if target == uuid.Nil {
 		return nil
 	}
-	x := 0
-	if saga, ok := g.LookupCardForEffect(item.SourceCardID); ok {
-		x = saga.Counters[game.CounterLore]
-	}
+	x := effects.SourceCounters(ctx, game.CounterLore)
 	if err := (effects.BoostUntilEOT{Target: target, Power: x, Label: "The Triumph of Anax — +X/+0"}).Apply(ctx); err != nil {
 		return err
 	}

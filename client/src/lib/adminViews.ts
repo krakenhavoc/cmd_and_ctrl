@@ -238,6 +238,8 @@ export interface AdminReportLine {
   text: string;
   /** RFC 3339, as the server stamped the line. */
   at: string;
+  /** Whether the reported party wrote it. Absent on a report filed before the server kept this. */
+  reported?: boolean;
 }
 
 /** One report (`GET /admin/reports`, docs/lobby.md "Moderation"). */
