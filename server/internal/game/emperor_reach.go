@@ -180,27 +180,58 @@ func (g *Game) continuousEffectReachesLocked(source, target *Card) bool {
 	if ctrl == uuid.Nil {
 		ctrl = source.Owner
 	}
-	holder := target.Controller
-	if holder == uuid.Nil {
-		holder = target.Owner
-	}
-	if ctrl == uuid.Nil || holder == uuid.Nil || g.WithinInfluenceLocked(ctrl, holder) {
-		return true
-	}
-	if target.ProtectorPlayerID != uuid.Nil && g.WithinInfluenceLocked(ctrl, target.ProtectorPlayerID) {
+	if g.cardWithinInfluenceLocked(ctrl, target) {
 		return true
 	}
 	return g.planarCardLocked(source.InstanceID) != nil
 }
 
+// cardWithinInfluenceLocked reports whether the card c is within the
+// range of influence of player `of`, placed with its controller, or its
+// owner when it has none, and a battle with its protector too (CR
+// 801.2d). True at a table without a limited range, and for a player or
+// card the gate can't place.
+//
+// Caller must hold g.mu.
+func (g *Game) cardWithinInfluenceLocked(of uuid.UUID, c *Card) bool {
+	if c == nil || of == uuid.Nil || !g.emperorInPlayLocked() {
+		return true
+	}
+	holder := c.Controller
+	if holder == uuid.Nil {
+		holder = c.Owner
+	}
+	if holder == uuid.Nil || g.WithinInfluenceLocked(of, holder) {
+		return true
+	}
+	return c.ProtectorPlayerID != uuid.Nil && g.WithinInfluenceLocked(of, c.ProtectorPlayerID)
+}
+
+// SeesForEffect is CR 801.11 for one object: "If a spell or ability
+// requires information from the game, it gets only information from
+// within its controller's range of influence. It doesn't see objects or
+// events outside its controller's range of influence." It reports
+// whether a spell or ability `viewer` controls sees the card c, placed
+// as cardWithinInfluenceLocked places it (#9148). A count over the board
+// ("for each other creature on the battlefield", Coat of Arms) asks it
+// of each card it counts, through effects.CountSeenOnBattlefield. Always
+// true at a table without a limited range.
+//
+// Caller must hold g.mu (a resolution or a layer pass does).
+func (g *Game) SeesForEffect(viewer uuid.UUID, c *Card) bool {
+	return g.cardWithinInfluenceLocked(viewer, c)
+}
+
 // triggerEventInInfluenceLocked reports whether a trigger event happened
 // entirely within the range of influence of the source's controller (CR
 // 801.7). The event is placed by what it names: its actor, its target
-// (a player or an object) and its card. An object that has left the
-// battlefield is placed with its owner, the zone it is in now; CR 801.7a
-// looks at the game state before or after the event as appropriate, and
-// a card is in its owner's graveyard, hand or library afterwards, so for
-// a permanent that changed control the reading is the after-state.
+// (a player or an object) and its card. CR 801.7a looks at the game
+// state before or after the event as appropriate (603.6, 603.10): a
+// permanent that has left the battlefield (EventLTB, which looks back,
+// 603.10a) is placed with the player who controlled it as it last existed
+// there, so a creature Carissa controls but Alex owns dies within
+// Carissa's range, not Alex's (the rule's Extractor Demon example). Any
+// other card is placed where it is now, the after-state.
 //
 // The beginning of a step or phase names no object and is not gated: it
 // is an event of the turn, which every player shares.
@@ -220,6 +251,18 @@ func (g *Game) triggerEventInInfluenceLocked(ev Event, source Card) bool {
 	for _, id := range [...]uuid.UUID{ev.Actor, ev.Target, ev.CardID} {
 		if id == source.InstanceID {
 			continue
+		}
+		if id == ev.CardID {
+			// CR 801.7a, 603.10a (#9148): a leaves-the-battlefield event
+			// looks back in time, so the permanent is placed with the
+			// player who controlled it on the battlefield, not with the
+			// owner whose graveyard it went to.
+			if was, known := ev.LeftUnderControlOf(); known {
+				if !g.WithinInfluenceLocked(ctrl, was) {
+					return false
+				}
+				continue
+			}
 		}
 		if !g.reachesLocked(ctrl, id) {
 			return false
