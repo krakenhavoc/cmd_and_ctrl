@@ -383,3 +383,106 @@ func (g *Game) PreventionReachesForEffect(controller, effectSource uuid.UUID, ev
 	}
 	return (!namesSource || source()) && (!namesRecipient || recipient())
 }
+
+// PreventionNames is what a prevention static's text names, for CR
+// 801.13b: "If a spell or ability creates an effect that prevents damage
+// that would be dealt by a source, it can affect only sources within the
+// spell or ability's controller's range of influence. If [it] prevents
+// damage that would be dealt to a permanent or player, it can affect only
+// permanents and players within [that] range. If [it] prevents damage,
+// but neither the source nor the would-be recipient of the damage is
+// specified, it prevents damage only if both the source and recipient of
+// that damage are within [that] range."
+type PreventionNames uint8
+
+const (
+	// PreventionNamesUndeclared is the zero value: no range is applied.
+	// No catalog row is left at it.
+	PreventionNamesUndeclared PreventionNames = iota
+	// PreventionNamesRecipient is "damage that would be dealt to X":
+	// "prevent all damage that would be dealt to this creature", "if a
+	// source would deal damage to you".
+	PreventionNamesRecipient
+	// PreventionNamesSource is "damage that would be dealt by X":
+	// "prevent all damage that would be dealt by enchanted creature",
+	// "by instant and sorcery spells".
+	PreventionNamesSource
+	// PreventionNamesBoth is "damage X would deal to Y": "if a creature
+	// would deal damage to you", "dealt to this creature by Walls".
+	PreventionNamesBoth
+	// PreventionNamesNeither is damage with neither named: "prevent all
+	// combat damage", which needs both in range.
+	PreventionNamesNeither
+	// PreventionNamesSourceOrRecipient is "dealt to and dealt by X" (Fog
+	// Bank, Gaseous Form): two preventions in one row, one naming the
+	// recipient and one the source, so it applies when either the
+	// recipient or the source is within range.
+	PreventionNamesSourceOrRecipient
+	// PreventionNamesGated marks a row whose own AppliesTo already asks
+	// PreventionReachesForEffect (the effects.PreventionStatic builder).
+	PreventionNamesGated
+)
+
+// WithPreventionReach returns the rows with CR 801.13b applied to every
+// prevention static that declares what it names (#9147): its AppliesTo
+// then also asks whether its controller's range reaches what it names.
+// The catalog calls it once, as a card's, a token's or an emblem's rows
+// are registered, so every reader of the rows sees the same answer. A
+// row with nothing to apply is returned as it is, and so is a slice with
+// no such row.
+func WithPreventionReach(rows []ReplacementEffect) []ReplacementEffect {
+	var out []ReplacementEffect
+	for i, r := range rows {
+		if !r.Prevention || r.PreventionNames == PreventionNamesUndeclared || r.PreventionNames == PreventionNamesGated {
+			continue
+		}
+		if out == nil {
+			out = slices.Clone(rows)
+		}
+		out[i] = r.withPreventionReach()
+	}
+	if out == nil {
+		return rows
+	}
+	return out
+}
+
+func (r ReplacementEffect) withPreventionReach() ReplacementEffect {
+	inner, names := r.AppliesTo, r.PreventionNames
+	r.AppliesTo = func(ev *ReplacementEvent, g *Game, src *Card) bool {
+		if inner != nil && !inner(ev, g, src) {
+			return false
+		}
+		return g.staticPreventionReachesLocked(names, src, ev)
+	}
+	return r
+}
+
+// staticPreventionReachesLocked is CR 801.13b for a prevention static on
+// `src` that names what `names` says. Its controller is the card's
+// controller, or its owner when it has none (an emblem, CR 114.2).
+//
+// Caller must hold g.mu (the AppliesTo of a replacement effect does).
+func (g *Game) staticPreventionReachesLocked(names PreventionNames, src *Card, ev *ReplacementEvent) bool {
+	if g == nil || src == nil || !g.emperorInPlayLocked() {
+		return true
+	}
+	ctrl := src.Controller
+	if ctrl == uuid.Nil {
+		ctrl = src.Owner
+	}
+	switch names {
+	case PreventionNamesRecipient:
+		return g.PreventionReachesForEffect(ctrl, src.InstanceID, ev, false, true)
+	case PreventionNamesSource:
+		return g.PreventionReachesForEffect(ctrl, src.InstanceID, ev, true, false)
+	case PreventionNamesBoth:
+		return g.PreventionReachesForEffect(ctrl, src.InstanceID, ev, true, true)
+	case PreventionNamesNeither:
+		return g.PreventionReachesForEffect(ctrl, src.InstanceID, ev, false, false)
+	case PreventionNamesSourceOrRecipient:
+		return g.PreventionReachesForEffect(ctrl, src.InstanceID, ev, true, false) ||
+			g.PreventionReachesForEffect(ctrl, src.InstanceID, ev, false, true)
+	}
+	return true
+}

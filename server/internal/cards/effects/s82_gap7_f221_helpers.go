@@ -15,8 +15,9 @@ import (
 // as the damage event snapshotted it (CR 608.2h).
 func F221PreventOneDamageToYou(label string) game.ReplacementEffect {
 	return game.ReplacementEffect{
-		Watches:    []game.EventKind{game.EventDealDamage},
-		Prevention: true,
+		Watches:         []game.EventKind{game.EventDealDamage},
+		Prevention:      true,
+		PreventionNames: game.PreventionNamesBoth, // CR 801.13b
 		AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
 			if src == nil || ev.Kind != game.RepEventDamage || ev.DamageAmount <= 0 || ev.DamageTarget != src.Controller {
 				return false

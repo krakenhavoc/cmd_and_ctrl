@@ -39,13 +39,14 @@ func init() {
 			effects.CumulativeUpkeep("Cover of Winter — cumulative upkeep {S}", "{S}"),
 		},
 		Replacements: []game.ReplacementEffect{{
-			Watches:        []game.EventKind{game.EventDealDamage},
-			Prevention:     true, // CR 615.1a
-			BudgetCounters: game.CounterAge,
-			AppliesTo:      coverOfWinterApplies,
-			Controller:     func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID { return src.Controller },
-			Label:          "Cover of Winter — prevent X of a creature's combat damage to you and your creatures",
-			RowLabel:       "Prevent X of each creature's combat damage to you and your creatures, X its age counters.",
+			Watches:         []game.EventKind{game.EventDealDamage},
+			Prevention:      true,                     // CR 615.1a
+			PreventionNames: game.PreventionNamesBoth, // CR 801.13b
+			BudgetCounters:  game.CounterAge,
+			AppliesTo:       coverOfWinterApplies,
+			Controller:      func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID { return src.Controller },
+			Label:           "Cover of Winter — prevent X of a creature's combat damage to you and your creatures",
+			RowLabel:        "Prevent X of each creature's combat damage to you and your creatures, X its age counters.",
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{S}: Put an age counter on this enchantment.",

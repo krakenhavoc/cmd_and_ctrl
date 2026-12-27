@@ -17,9 +17,10 @@ import (
 // another color is untouched.
 func OldB580PreventDamageFromThisToRedCreatures(label string) game.ReplacementEffect {
 	return game.ReplacementEffect{
-		Watches:     []game.EventKind{game.EventDealDamage},
-		Prevention:  true,
-		PreventsAll: true,
+		Watches:         []game.EventKind{game.EventDealDamage},
+		Prevention:      true,
+		PreventionNames: game.PreventionNamesBoth, // CR 801.13b
+		PreventsAll:     true,
 		AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
 			if src == nil || ev.Kind != game.RepEventDamage || ev.DamageAmount <= 0 || ev.DamageSource != src.InstanceID {
 				return false
