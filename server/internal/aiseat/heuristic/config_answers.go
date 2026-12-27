@@ -177,6 +177,13 @@ type AnswerConfig struct {
 	// Off (the baseline and `heuristic-without:HeadsUpGoadPicks`), the
 	// pick is priced by the whole body it would turn away.
 	HeadsUpGoadPicks bool
+	// GoadSparesTeammate prices a goad or suspect pick at a creature the
+	// bot's teammate controls as one at the bot's own (goad_teammate.go,
+	// #8731): at a team table it attacks the other team anyway, and a
+	// suspected one can't block for the team (CR 701.60c). Off (the
+	// baseline and `heuristic-without:GoadSparesTeammate`), the
+	// teammate's creature is priced by its whole body, as an opponent's.
+	GoadSparesTeammate bool
 	// OpenedAttackBeatsOthers counts a tap or a "can't block" before attacks
 	// only for what the attack it opens is worth over the best attack the
 	// bot already has at another player (cant_block.go, #7627). Off (the
@@ -1400,6 +1407,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.HeadsUpGoadNeedsHold = true
 	// #7627: and a trigger's goad pick, heads-up, by the same reading.
 	c.HeadsUpGoadPicks = true
+	// #8731: and never at the teammate's biggest body.
+	c.GoadSparesTeammate = true
 	c.OpenedAttackBeatsOthers = true
 	c.PriceEdictEntries = true
 	c.SealsKeepForCreatures = true
@@ -1630,6 +1639,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.PriceTapEntries = false
 	c.HeadsUpGoadNeedsHold = false
 	c.HeadsUpGoadPicks = false
+	c.GoadSparesTeammate = false
 	c.OpenedAttackBeatsOthers = false
 	c.PriceEdictEntries = false
 	c.SealsKeepForCreatures = false
