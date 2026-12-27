@@ -13,6 +13,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { PROTOCOL_VERSION, type CardView, type GameView, type PlayerView } from "./protocol";
 import { session, type Session } from "./session";
 import { PLAYS_HELD_REASON, _resetForTests as resetDock } from "./dock";
+import { L } from "./labels";
 import { _resetForTests as resetModals } from "./modalLayers";
 import ShortcutLayer from "./components/ShortcutLayer.svelte";
 import { render, click, cleanup, flushSync } from "./test/render.svelte";
@@ -355,6 +356,45 @@ const space = (at: EventTarget = document.activeElement ?? document.body) => {
 };
 
 describe("combat by keyboard", () => {
+  // The request arrives as it does in a game: in an update, over the notice
+  // of the pass the client made in declare attackers. The dock then focused
+  // the dialog while the notice was still what was drawn, without a tabindex.
+  it("focuses the block question when it opens, and the question says who attacks (#9268)", async () => {
+    const before = declareBlockers(false);
+    before.turn.step = "declare_attackers";
+    before.turn.block_pending_seats = [];
+    before.turn.block_decision_seats = [];
+    before.legal_moves = [{ kind: "pass", type: "pass_priority", player: ME }] as never;
+    before.legal_actions = { pass: true };
+    const c = await mountGame(before);
+    const dialog = (name: string) =>
+      dockOf(c).querySelector<HTMLElement>(`[role="dialog"][aria-label="${name}"]`);
+    await vi.waitFor(() => expect(dialog(L.autoPassNotice)).not.toBeNull());
+    expect(document.activeElement).toBe(document.body);
+    snapshot(declareBlockers(false));
+    const dlg = dialog("declare blockers")!;
+    expect(document.activeElement).toBe(dlg);
+    const said = document.getElementById(dlg.getAttribute("aria-describedby")!);
+    expect(said?.textContent).toBe("Opp attacks you with Grizzly Bears. Declare blockers");
+    // A later frame of the same declaration leaves the focus where it went.
+    const show = buttons(dlg, "Show as list")[0]!;
+    show.focus();
+    snapshot(declareBlockers(true));
+    expect(document.activeElement).toBe(show);
+  });
+
+  it("reads the attackers out when the focus is on the board (#9268)", async () => {
+    const before = declareBlockers(false);
+    before.turn.step = "declare_attackers";
+    before.turn.block_pending_seats = [];
+    const c = await mountGame(before);
+    c.querySelector<HTMLElement>('[data-testid="select-b1"]')!.focus();
+    snapshot(declareBlockers(false));
+    expect(c.querySelector("[data-ask-announcer]")?.textContent).toBe(
+      "Waiting for you: Opp attacks you with Grizzly Bears. Declare blockers",
+    );
+  });
+
   it("never takes the focus on an ordinary priority frame", async () => {
     const c = await mountGame(declareAttackers());
     (document.activeElement as HTMLElement | null)?.blur?.();

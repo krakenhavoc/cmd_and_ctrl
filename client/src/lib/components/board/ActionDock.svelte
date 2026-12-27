@@ -462,8 +462,10 @@
   // PR 5: a request may ask for its dialog to take focus instead
   // (`focus: "dialog"`): a yes/no question, whose "Yes" must not be one
   // stray Enter away, or a block declaration, whose "No blocks" must not
-  // be (#8912). The dialog is focusable for that (tabindex -1)
-  // and is not a control, so Enter on it presses nothing.
+  // be (#8912). The dialog is focusable for that and is not a control, so
+  // Enter on it presses nothing. Its tabindex never depends on the request:
+  // this effect can run before a changed attribute is on the page, and the
+  // focus was then refused (#9268).
   let primaryEl: HTMLButtonElement | null = $state(null);
   let dialogEl: HTMLElement | null = $state(null);
   let focusedFor: string | null = null;
@@ -496,11 +498,19 @@
 
   // A request that left the focus elsewhere on the table is read out
   // instead, once each time one opens. A sheet takes the focus itself.
+  // What is read out: the question, where the dialog's name isn't it
+  // ("declare blockers", #9268). A `live` question reads itself out.
+  const asking = $derived(
+    req && !req.sheet && (req.rank === "choice" || req.rank === "blocks") ? req : null,
+  );
+  const describes = $derived(
+    !!asking?.question && !asking.live && !asking.label.includes(asking.question),
+  );
   let askLine = $state("");
   let askedFor: string | null = null;
   $effect(() => {
-    const r = req;
-    if (!r || r.sheet || (r.rank !== "choice" && r.rank !== "blocks")) {
+    const r = asking;
+    if (!r) {
       askedFor = null;
       askLine = "";
       return;
@@ -509,7 +519,7 @@
     askedFor = r.label;
     const active = document.activeElement;
     const inside = untrack(() => active === primaryEl || !!dialogEl?.contains(active));
-    askLine = inside ? "" : `Waiting for you: ${r.label}`;
+    askLine = inside ? "" : `Waiting for you: ${describes ? r.question : r.label}`;
   });
 
   // ---- the one Undo ------------------------------------------------------
@@ -811,7 +821,8 @@
       role="dialog"
       aria-label={req.label}
       data-rank={req.rank}
-      tabindex={req.focus === "dialog" ? -1 : undefined}
+      aria-describedby={describes ? "dock-question-text" : undefined}
+      tabindex="-1"
       bind:this={dialogEl}
     >
       {#if sheetOpen}
@@ -899,7 +910,8 @@
           >
             {#if req.tag}<span class="q-tag tone-{req.tone ?? 'plain'}">{req.tag}</span>{/if}
             <span class="q-text"
-              >{req.question}{#if req.detail}<span class="q-detail">{` · ${req.detail}`}</span
+              ><span id="dock-question-text">{req.question}</span>{#if req.detail}<span
+                  class="q-detail">{` · ${req.detail}`}</span
                 >{/if}</span
             >
           </div>

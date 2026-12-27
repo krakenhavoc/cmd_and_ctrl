@@ -165,6 +165,7 @@
     blockRequest,
     blockSelectionRequest,
     combatSelectionRequest,
+    incomingAttackLine,
     type EnlistChoice,
   } from "../lib/combatDock";
   import {
@@ -3134,6 +3135,7 @@
           finishBlocks,
           blockCtx ? () => (blockListOpen = true) : undefined,
           blockTaxNote(viewerBlockTax),
+          view && actingID ? incomingAttackLine(view, actingID) : "",
         )
       : null,
   );
