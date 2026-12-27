@@ -1,6 +1,8 @@
 package cardsth
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -19,6 +21,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}: Exile target creature card from a graveyard.",
+			Purpose: effects.WithAnswers(effects.ForTargets(effects.ExilesFromGraveyard(0, "")), game.AnswerGraveyard),
 			Cost:    effects.TapCost(),
 			Targets: effects.TargetCardInGraveyard("target creature card in a graveyard", effects.Creature()),
 			Effect:  effects.ExileFirstLegalCardTarget,

@@ -152,7 +152,13 @@ func (p *Policy) graveyardExileValue(st *state, t targetRef, e *protocol.TargetP
 	}
 	// #7588 (exile_lends.go): what the pick lends the bot's permanents.
 	v += p.exileLendsValue(st, c, e.ExileLends, source)
-	return v, true
+	// #8220 (graveyard_exile_payoffs.go): what its owner's permanents deal
+	// the bot for the card leaving.
+	cost, refuse := p.graveyardLeaveCost(st, map[string][]*protocol.CardView{c.Owner: {c}})
+	if refuse {
+		return v + suicideValue, true
+	}
+	return v - cost, true
 }
 
 // exileGrowsOn reports whether exiling c puts the counter ExileGrows
