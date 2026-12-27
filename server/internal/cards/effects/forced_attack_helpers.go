@@ -52,11 +52,12 @@ func ControlledSinceTheBeginningOfTheTurn() CardPredicate {
 
 // forcedAttackTarget is the clause of Nettling Imp, Norritt and Arcum's
 // Whistle: "target non-Wall creature the active player has controlled
-// continuously since the beginning of the turn".
+// continuously since the beginning of the turn". Under shared team turns
+// either active player's creature (CR 805.9, ControlledByAnActivePlayer).
 func ForcedAttackTarget() *game.TargetSpec {
 	return TargetCreature(
 		"target non-Wall creature the active player has controlled continuously since the beginning of the turn",
-		NonWall(), ControlledByTheActivePlayer(), ControlledSinceTheBeginningOfTheTurn())
+		NonWall(), ControlledByAnActivePlayer(), ControlledSinceTheBeginningOfTheTurn())
 }
 
 // destroyUnlessItAttackedBody is "destroy it if it didn't attack this

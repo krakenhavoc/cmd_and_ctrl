@@ -123,11 +123,22 @@ In combat:
   - A teammate's skipped turn, untap step, draw step or combat is spent on the team's turn. `NextTurnSeat` passes over the teammate's seat.
   - The `...ForPlayersForEffect` entry points treat one effect that reaches several players as one effect, so each team gets one turn or skip. Brine Elemental uses the step form.
 
-**Still open:**
-- CR 805.8's last sentence (controlling a player controls their team).
-- Counting one per team for a combat-phase skip, and for a "doesn't untap during its controller's next untap step" restriction on a teammate.
-- CR 805.9: the engine's "the active player" is always the primary seat.
-- Storage Matrix's type choice, which is still asked of the active seat.
+**Slice 2d** *(amendment, 2026-12-27, lane var2hg9, #8521)*. It closes the four items slice 2c left open:
+
+- **CR 805.8's last sentence: controlling a player controls their team** (`player_control.go`, `turn_control.go`, `combat_control.go`).
+  - A turn-long or combat-phase control begins and applies when the controlled player is any active player. Before, a control over a team's second player waited for a turn on that player's own seat, which never comes, so it never applied.
+  - `ControllerOfPlayerLocked`, `ControlUntilOfPlayerLocked` and `ControlStageOfPlayerLocked` read a live record over a teammate as over the player too (`controlCoversLocked`). A controller on the affected team is never read as controlling themselves.
+  - The view's `player_controls` lists each teammate under a copy of the record, so the controller sees and plays both seats. No snapshot field changed.
+- **One per team: combat-phase skips and untap restrictions.**
+  - `SkipNextCombatPhaseForPlayersForEffect`, `SkipNextCombatPhaseThisTurnForPlayersForEffect` and `SkipCombatPhasesOfNextTurnForPlayersForEffect` write one record per team, as the turn and step forms do. False Peace, Empty City Ruse, Moment of Silence and Stonehorn Dignitary send their targets through them as one effect.
+  - The team's untap step is each of its players' "next untap step". A marker or player-wide skip naming either active player holds for a permanent either of them controls (`untapStepSkipsLocked`), and each is spent once, by the player it names. So the team counts one step.
+- **CR 805.9: "the active player"** (`effects/the_active_player.go`).
+  - `effects.TheActivePlayerThen` asks the ability's controller which active player is meant when there are two, and asks nothing at a free-for-all table.
+  - Maddening Imp, Siren's Call and Belbe use it. Each has a new continuation key: `option-pick/maddening-imp-active-player`, `option-pick/sirens-call-active-player`, `option-pick/belbe-corrupted-observer-active-player`.
+  - A target that reads "the active player" (Nettling Imp, Norritt, Arcum's Whistle) admits either active player's creature, because choosing the target chooses the player (`ControlledByAnActivePlayer`).
+- **Storage Matrix** asks each active player in turn, the active seat first. Each pick narrows the permanents that player controls (`askUntapTypeChoicesLocked`), and the prompt's data is unchanged.
+
+**Known limits, not rules gaps in this slice:** Sentinel of the Eternal Watch's "at the beginning of combat on each opponent's turn ... that player" still triggers once per team turn and targets the active seat's creatures. CR 805.4d would trigger it once for each active player, because the beginning-of-combat event is announced once.
 
 ### 8. Wire
 

@@ -205,6 +205,9 @@ func (p *Policy) Reset() {
 // under a millisecond on a four-player board, which is what keeps
 // the policy inside MaxThink with room to spare.
 type state struct {
+	// handRowPricing is set while handDiscardRowValue asks payoffOf for
+	// a hand row's price before its own (hand_discard_row.go, #8649).
+	handRowPricing bool
 	// searchPicked is set while a multi-card search pick is priced: the
 	// lands before the one being priced, which colorSources counts as
 	// the bot's own (search_pick_sources.go, #8412).
@@ -994,6 +997,10 @@ func (p *Policy) decideAll(ctx context.Context, in aiseat.Input) (aiseat.Decisio
 			// #7640: a creature the bot has only this turn (home_worth.go).
 			d, ok = p.borrowedAttack(st, am)
 		}
+		if !ok {
+			// #8702: a creature only this turn (turn_creature_attack.go).
+			d, ok = p.turnCreatureAttack(st, am)
+		}
 		if ok {
 			// #6922: the kill made under an opponent's attack-count
 			// trigger when it can be (attack_punisher_kill.go).
@@ -1008,6 +1015,11 @@ func (p *Policy) decideAll(ctx context.Context, in aiseat.Input) (aiseat.Decisio
 			// #7563: not an attacker whose own attack trigger draws the
 			// bot out (attack_deck_out.go).
 			if d2, ok := p.attackDeckOutGate(st, am, d); ok {
+				return back(d2), nil, nil
+			}
+			// #8654: nor one whose own attack trigger mills the library
+			// under the floor for no kill (attack_self_mill.go).
+			if d2, ok := p.attackSelfMillGate(st, am, d); ok {
 				return back(d2), nil, nil
 			}
 			return back(d), nil, nil

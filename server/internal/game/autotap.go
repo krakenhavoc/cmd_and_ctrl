@@ -1682,7 +1682,7 @@ func gatherSourcesRaw(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool
 	// tap55 (#8386, #8387): another permanent's toll on a tap for mana
 	// (Manabarbs, Price of Glory), read once per gather. Nil on nearly
 	// every board.
-	tolls := g.tapTollsLocked()
+	tolls := g.tapTollsLocked(controller)
 	active := g.activePlayerIDLocked()
 	for _, c := range g.Battlefield.Cards {
 		foreign := c.Controller != controller

@@ -104,6 +104,9 @@ func TestTheDiscardThrowsBrawnWhenTrampleKills(t *testing.T) {
 	}
 	off := heuristic.DefaultConfig()
 	off.IncarnationDiscardKill = false
+	// #7242's DiscardSeesIncarnation throws Brawn with a Forest out
+	// whether or not it kills (discard_incarnation_test.go).
+	off.DiscardSeesIncarnation = false
 	if got := chose(t, in, decide(t, heuristic.NewWithConfig(off), in)); got == "discard Brawn" {
 		t.Errorf("with the switch off it threw Brawn too: the test shows nothing")
 	}

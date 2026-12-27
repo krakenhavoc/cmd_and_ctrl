@@ -34,10 +34,6 @@ func init() {
 // player target still legal.
 func stonehornDignitarySkips(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
-	for _, t := range ctx.LegalTargets() {
-		if t.Kind == game.TargetPlayer {
-			g.SkipNextCombatPhaseForEffect(t.ID, ctx.Source(), item.Label)
-		}
-	}
+	g.SkipNextCombatPhaseForPlayersForEffect(effects.LegalTargetPlayers(ctx), ctx.Source(), item.Label)
 	return nil
 }
