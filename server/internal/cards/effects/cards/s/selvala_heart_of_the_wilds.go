@@ -29,16 +29,11 @@ import (
 //
 // "Greater than EACH OTHER creature's power" is strictly greater than
 // every other creature on the battlefield, any controller, ties
-// losing. It is checked when the trigger would fire and again as it
-// resolves (CR 603.4), so a bigger creature that arrives in response
-// takes the draw away.
-//
-// Declared weaker than printed in one edge: the printed ruling uses
-// last-known information for a creature that has left the
-// battlefield before the ability resolves, and this does not — a
-// creature killed in response takes its own draw with it. The
-// re-check reads the live battlefield, which is the same read the
-// prompt was offered on.
+// losing. The "if" does not follow the trigger condition, so it is no
+// intervening "if" (CR 603.4): she triggers for every other creature,
+// and the powers are compared only as the ability resolves (her
+// rulings), the creature's own as it last was if it has left
+// (CR 608.2h). When it isn't the greatest, nobody is asked.
 //
 // The MANA ABILITY is "in any combination of colors", which is X
 // independent any-colour picks (AnyCombinationOfColors) and NOT
@@ -58,15 +53,18 @@ func init() {
 		OracleID:     "1d725121-e50c-42f0-9128-56802f07c89e",
 		Name:         "Selvala, Heart of the Wilds",
 		Completeness: effects.CompletenessFull,
-		Triggered: []game.TriggeredAbility{effects.MayDraw(game.TriggeredAbility{
-			Watches: []game.EventKind{game.EventETB},
+		// InterveningIf's resolution half only: the condition is read
+		// before the "may" is asked, and AppliesTo doesn't look at it.
+		Triggered: []game.TriggeredAbility{effects.MayDraw(effects.InterveningIf(selvalaGreatestPowerEntered, game.TriggeredAbility{
+			Watches:    []game.EventKind{game.EventETB},
+			EntryWatch: game.EntryWatch{Creature: true},
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				_, ok := selvalaBiggestCreatureEntered(ev, source, g)
+				_, ok := selvalaCreatureEntered(ev, source, g)
 				return ok
 			},
 			Key: selvalaDrawLabel,
 			Build: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {
-				entered, ok := selvalaBiggestCreatureEntered(ev, source, g)
+				entered, ok := selvalaCreatureEntered(ev, source, g)
 				if !ok {
 					return nil
 				}
@@ -76,16 +74,12 @@ func init() {
 				return item
 			},
 			Effect: func(g *game.Game, item *game.StackItem) error {
-				c, ok := g.LookupCardForEffect(item.Params.Object.ID)
-				if !ok || !selvalaHasTheGreatestPower(g, c) {
-					return nil
-				}
 				return effects.DrawCards{Player: item.Params.Player, N: 1}.Apply(effects.NewContext(g, item))
 			},
 			OptionalPrompt: &game.TriggerOptionalPrompt{
 				Question: "Selvala, Heart of the Wilds — draw a card?",
 				Chooser: func(ev game.Event, source *game.Card, g *game.Game) uuid.UUID {
-					entered, ok := selvalaBiggestCreatureEntered(ev, source, g)
+					entered, ok := selvalaCreatureEntered(ev, source, g)
 					if !ok {
 						// Nil falls back to the source's controller,
 						// and Build declines the trigger anyway.
@@ -94,7 +88,7 @@ func init() {
 					return entered.Controller
 				},
 			},
-		}, 1)},
+		}), 1)},
 		ManaAbilities: []effects.ManaAbility{{
 			Cost:           effects.ManaAbilityCost{Tap: true, Mana: "{G}"},
 			ProducedAmount: effects.ProducedAnyCombinationOfColors(selvalaGreatestPower),
@@ -107,12 +101,11 @@ func init() {
 // resolution so the "once per" reads cannot disagree.
 const selvalaDrawLabel = "Selvala, Heart of the Wilds — its controller may draw a card"
 
-// selvalaBiggestCreatureEntered answers "another creature entered and
-// its power is greater than each other creature's power", returning
+// selvalaCreatureEntered answers "another creature entered", returning
 // the entering creature so the caller can read its controller.
 //
 // Caller holds g.mu.
-func selvalaBiggestCreatureEntered(ev game.Event, source *game.Card, g *game.Game) (game.Card, bool) {
+func selvalaCreatureEntered(ev game.Event, source *game.Card, g *game.Game) (game.Card, bool) {
 	if ev.Kind != game.EventETB || ev.CardID == uuid.Nil || ev.CardID == source.InstanceID {
 		return game.Card{}, false
 	}
@@ -120,30 +113,33 @@ func selvalaBiggestCreatureEntered(ev game.Event, source *game.Card, g *game.Gam
 	if !ok || !c.IsCreature() {
 		return game.Card{}, false
 	}
-	return c, selvalaHasTheGreatestPower(g, c)
+	return c, true
 }
 
-// selvalaHasTheGreatestPower is the "greater than each other
-// creature's power" comparison: strictly greater than every OTHER
-// creature on the battlefield, whoever controls it. A tie is not
-// greater, so two 5/5s entering back to back draw nothing.
-//
-// Layered power (CurrentPower), so an anthem on somebody else's board
-// counts.
-func selvalaHasTheGreatestPower(g *game.Game, c game.Card) bool {
-	if !c.IsCreature() {
-		return false
-	}
-	power := c.CurrentPower()
-	for _, other := range g.BattlefieldCardsForEffect() {
-		if other.InstanceID == c.InstanceID || !other.IsCreature() {
-			continue
-		}
-		if other.CurrentPower() >= power {
+// selvalaGreatestPowerEntered is "if its power is greater than each other
+// creature's power" as the ability resolves: strictly greater than every
+// OTHER creature on the battlefield, whoever controls it. A tie is not
+// greater, so two 5/5s entering back to back draw nothing. The creature's
+// own card, back on the battlefield as a new object, is another creature
+// (CR 400.7).
+var selvalaGreatestPowerEntered = effects.CondBoard{
+	Name: "its power is greater than each other creature's power",
+	Test: func(ctx *effects.Context) bool {
+		entered, ok := ctx.TriggeringPermanent()
+		if !ok {
 			return false
 		}
-	}
-	return true
+		ref := ctx.Trigger().Object.Ref()
+		for _, other := range ctx.Game.BattlefieldCardsForEffect() {
+			if !other.IsCreature() || (other.InstanceID == ref.ID && other.ObjectEpoch == ref.Epoch) {
+				continue
+			}
+			if other.PowerForComparison() >= entered.Power {
+				return false
+			}
+		}
+		return true
+	},
 }
 
 // selvalaGreatestPower is the mana ability's X, in the shape
