@@ -1500,6 +1500,14 @@ type layerStatics struct {
 //
 // Caller must hold g.mu.
 func (g *Game) layerStaticsLocked() layerStatics {
+	return g.layerStaticsSkippingLocked(nil)
+}
+
+// layerStaticsSkippingLocked is layerStaticsLocked without the statics
+// skip reports true for, given the card that has them.
+//
+// Caller must hold g.mu.
+func (g *Game) layerStaticsSkippingLocked(skip func(st *StaticAbility, c *Card) bool) layerStatics {
 	var out layerStatics
 	zones := []*Zone{g.Battlefield}
 	for _, p := range g.Seats {
@@ -1517,6 +1525,9 @@ func (g *Game) layerStaticsLocked() layerStatics {
 				continue
 			}
 			for _, st := range d.Static {
+				if skip != nil && skip(&st, &z.Cards[i]) {
+					continue
+				}
 				out.anyLife = out.anyLife || st.DependsOnLifeTotal
 				out.anyCards = out.anyCards || st.DependsOnHandSize || st.DependsOnLibraryTop
 				if st.Layer == Layer7PT || st.Layer == Layer1Copy || st.RemovesAbilities {
@@ -2012,7 +2023,7 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	// something a static on the board could read to compute it: a life
 	// total for a static that declares it reads one, anything else for
 	// any static that can change power or toughness (#3013).
-	if card, conflict := characteristicReadConflict(a, b, statics); conflict {
+	if card, conflict := characteristicReadConflict(a, b, g.staticsReadByLocked(b, statics)); conflict {
 		return triggerOrderWhy{reason: TriggerOrderReasonCharacteristic, card: card, life: accessLifeDirection(a)}
 	}
 	if a.monarch && b.monarch {
@@ -2386,6 +2397,37 @@ func accessLifeDirection(a *triggerAccess) lifeDirection {
 	return d
 }
 
+// staticsReadByLocked is the statics characteristicReadConflict should
+// weigh for b. For an item whose only steps are evolve's (#8648), whose
+// characteristic reads are exactly the two creatures it compares (both in
+// b.reads), a P/T static that declares SelfOnly and whose source is
+// neither creature is left out: it changes only its own source's power
+// and toughness, which the comparison doesn't read (Zinnia, Valley's
+// Voice's +X/+0 beside two evolve triggers). Every other item gets the
+// board's statics.
+//
+// Caller must hold g.mu.
+func (g *Game) staticsReadByLocked(b *triggerAccess, statics func() layerStatics) func() layerStatics {
+	if !b.charReads || len(b.steps) == 0 {
+		return statics
+	}
+	for _, s := range b.steps {
+		if s.Kind != FootprintEvolve {
+			return statics
+		}
+	}
+	var st *layerStatics
+	return func() layerStatics {
+		if st == nil {
+			v := g.layerStaticsSkippingLocked(func(sa *StaticAbility, c *Card) bool {
+				return sa.SelfOnly && sa.Layer == Layer7PT && !sa.RemovesAbilities && !b.reads[c.InstanceID]
+			})
+			st = &v
+		}
+		return *st
+	}
+}
+
 // characteristicReadConflict reports whether b reads a characteristic
 // through the layers and a changes something a static on the board
 // could read to compute it: a life total for a static that declares it
@@ -2503,7 +2545,7 @@ func (g *Game) identicalBatchOrderShowsLocked(items []*StackItem, mode TriggerOr
 					}
 				}
 			}
-			if card, conflict := characteristicReadConflict(&accs[i], &accs[j], statics); conflict {
+			if card, conflict := characteristicReadConflict(&accs[i], &accs[j], g.staticsReadByLocked(&accs[j], statics)); conflict {
 				return triggerOrderWhy{
 					reason: TriggerOrderReasonCharacteristic, card: card, life: accessLifeDirection(&accs[i]), identical: true,
 				}, true
