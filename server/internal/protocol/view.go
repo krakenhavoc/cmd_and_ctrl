@@ -13017,15 +13017,21 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 		// secret and every seat sees the same cards.
 		if c.Kind == game.PendingChoiceGraveyardOrder && len(c.ScryCards) > 0 {
 			v.Options = make([]CardView, 0, len(c.ScryCards))
-			for _, id := range c.ScryCards {
+			for _, id := range g.LiveLookedAtCardsLocked(c) {
 				if card, ok := g.LookupCardForEffect(id); ok {
 					v.Options = append(v.Options, viewOfCard(card))
 				}
 			}
 		}
+		// #8910: a card that has left since it was looked at, drawn or
+		// moved by hand, is not asked about any more.
 		if game.IsLookAtTopKind(c.Kind) && len(c.ScryCards) > 0 {
-			v.Options = make([]CardView, 0, len(c.ScryCards))
-			for _, id := range c.ScryCards {
+			live := g.LiveLookedAtCardsLocked(c)
+			if v.TopCount > len(live) {
+				v.TopCount = len(live)
+			}
+			v.Options = make([]CardView, 0, len(live))
+			for _, id := range live {
 				if card, ok := g.LookupCardForEffect(id); ok {
 					cv := viewOfCard(card)
 					if c.Kind == game.PendingChoiceSurveil {
