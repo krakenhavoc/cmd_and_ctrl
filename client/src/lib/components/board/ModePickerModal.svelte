@@ -186,7 +186,7 @@
     secondary={[cancelAction(onCancel)]}
   >
     <p class="prompt-hint">
-      {spec.prompt}
+      {spec.prompt}{#if (repeatable || targetedCount(chosen) > 0) && !/[.:!?]$/.test(spec.prompt ?? "")}.{/if}
       {#if repeatable}
         You may choose the same mode more than once.
       {/if}
@@ -288,7 +288,7 @@
   .cost {
     font-family: var(--font-mono);
     font-size: 12px;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     white-space: nowrap;
   }
   .mode-summary {

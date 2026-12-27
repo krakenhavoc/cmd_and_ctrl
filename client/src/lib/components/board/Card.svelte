@@ -51,6 +51,7 @@
   import { noCombatDamageBadge } from "../../combatMarks";
   import { landTypeBadge } from "../../landTypes";
   import { damageBadge } from "../../damageBadge";
+  import { cardStateText } from "../../cardState";
   import { KEYWORD_ICONS } from "../../keywordIcons";
   import { openCardMenu } from "../../contextMenu";
   import { PAY_LIFE_LABEL, PAY_LIFE_TITLE } from "../../payLifeForMana";
@@ -786,6 +787,39 @@
                         : printingOverride,
   );
 
+  // What the tile shows, in words: nothing inside a role="button" is read
+  // out, so the tilt, the rings and the badges reach a screen reader here.
+  // Without it the description falls back to the title.
+  const stateText = $derived(
+    cardStateText(card, {
+      view,
+      back: showBack,
+      faceDown: (showBack && card.face_down_kind) || showFaceDownBadge ? faceDownLabel : "",
+      copies: memberIDs?.length,
+      attacking,
+      blocking,
+      targetable,
+      picked: picked || blockGrouped,
+      selected,
+      blockRefused,
+      marks: [
+        ready && idleHint,
+        card.is_commander && !card.is_signature_spell && "commander",
+        tokenMark?.title,
+        designationBadge && designationTitle,
+        card.goaded_by && "goaded",
+        card.must_attack && "must attack",
+        card.must_block && "must block",
+        cantAttack && `can't attack ${cantAttack.label}`,
+        showNoUntap && "won't untap",
+        detainedBy && L.detainedBy(detainedBy),
+        enchantedPlayer && `enchanting ${enchantedPlayer}`,
+        takenFrom && `taken from ${takenFrom}`,
+        stackTargetedBy && L.stackTargetedBy(stackTargetedBy),
+      ],
+    }),
+  );
+
   // Hover delay (settings.display.hoverDelayMs) defers the write to
   // the hoveredCard store until the user has rested on the card for
   // the configured duration. Defaults to 300ms so a fast mouse-over
@@ -1074,6 +1108,7 @@
   role={interactive ? "button" : "img"}
   tabindex={interactive ? 0 : undefined}
   aria-label={accessibleName}
+  aria-description={stateText || undefined}
   title={showBack
     ? ""
     : blockRefused

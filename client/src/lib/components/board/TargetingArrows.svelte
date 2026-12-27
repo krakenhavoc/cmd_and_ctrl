@@ -32,6 +32,7 @@
   } from "../../targeting";
   import { findAnchor, findCardAnchor, findSeatAnchor, hasSize } from "../../boardAnchor";
   import { boardExpandLayout } from "../../boardExpand";
+  import { followUntilStill } from "../../stillFrames";
   import { curvePath, relativeTo, type Box, type Point } from "../../stackArrows";
   import { L } from "../../labels";
   import {
@@ -198,8 +199,8 @@
   }
 
   // The prompt, the snapshot or the board changed: measure now (the
-  // DOM is current when effects run) and again next frame, for a card
-  // still laying out.
+  // DOM is current when effects run) and on the next frames, until the
+  // cards have stopped laying out.
   // ADR 0120 §3: and when the expanded board opens, closes, changes
   // seat or resizes, because its copy of a card is the anchor then.
   $effect(() => {
@@ -209,12 +210,23 @@
     const board = boardEl;
     untrack(measure);
     if (!board || !$targeting) return;
-    schedule();
-    if (typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(schedule);
+    let stop = followUntilStill(measureBoxes);
+    if (typeof ResizeObserver === "undefined") return stop;
+    const ro = new ResizeObserver(() => {
+      stop();
+      stop = followUntilStill(measureBoxes);
+    });
     ro.observe(board);
-    return () => ro.disconnect();
+    return () => {
+      stop();
+      ro.disconnect();
+    };
   });
+
+  function measureBoxes(): number[] {
+    untrack(measure);
+    return arrows.flatMap((a) => [a.x1, a.y1, a.x2, a.y2]);
+  }
 
   // The pointer, only while a prompt is open. A move is throttled to
   // one measure per animation frame; touch records its type, so a

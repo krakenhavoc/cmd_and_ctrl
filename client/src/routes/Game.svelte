@@ -13,7 +13,7 @@
   import { navigate } from "../lib/router";
   import { HISTORY_HASH } from "../lib/tablesPage";
   import { draftHash, draftOfMatch, rememberDraftMatch } from "../lib/draft";
-  import { isPracticeGame, practiceTable } from "../lib/practiceTable";
+  import { isPracticeGame, practiceTable, replayPractice } from "../lib/practiceTable";
   import { removedNotice, session } from "../lib/session";
   import { serverFull } from "../lib/serverFull";
   import {
@@ -3466,7 +3466,7 @@
     practice: $practiceTable?.gameID === gameID,
     onTableTips: () => replayTips("table", HINTS),
     onShortcuts: openShortcutsHelp,
-    onReplayTutorial: () => navigate("#/practice"),
+    onReplayTutorial: replayPractice,
     // ADR 0143 §4.2: the sandbox jump, for the active seat only.
     sandboxPassTurn: viewerIsActive && view?.state === "active" && !mulligansOpen && !sandboxClosed,
     onSandboxPassTurn: () => client.sendAction("pass_turn"),
@@ -3536,7 +3536,7 @@
     <!-- #3378: a spectator has no action dock, so nothing else says
          whose turn it is or which step. The dock's own header, read
          only, laid out on one line. -->
-    {#if isSpectator && view && !dockShown}
+    {#if isSpectator && view && view.state !== "lobby" && !dockShown}
       <div class="bar-phase">
         <PhaseDisplay
           readOnly
@@ -3887,7 +3887,10 @@
                    board, and only the lobby can start it. -->
               <div class="att" role="status">
                 <span class="att-label">Not started</span>
-                <span class="att-text">{notStartedText(view, viewerID)}</span>
+                <span class="att-text">
+                  {notStartedText(view, viewerID)}
+                  {seats.length === 1 ? "1 player is" : `${seats.length || "No"} players are`} seated.
+                </span>
               </div>
             {:else if mulligansOpen && !gameEnded}
               <div class="att mulligan-banner" aria-label={L.openingHandDecisions}>
@@ -4592,7 +4595,7 @@
     gap: 8px;
   }
   .crumb b {
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-weight: 400;
   }
   .mono {
@@ -4877,7 +4880,7 @@
   }
   .board-failed p {
     margin: 0 0 10px;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     line-height: 1.45;
   }
   .board-failed-detail {
@@ -4901,7 +4904,7 @@
     font-size: 0.85rem;
   }
   .muted {
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .centered {
     text-align: center;
@@ -4951,7 +4954,7 @@
     letter-spacing: 0.14em;
     text-transform: uppercase;
     font-weight: 700;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -5286,7 +5289,7 @@
     text-transform: uppercase;
     letter-spacing: 0.12em;
     font-size: 0.75em;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-weight: 700;
   }
   .life-history-close {

@@ -195,27 +195,27 @@ func B16AnotherCreatureYouControlEnteredOrDied(ev game.Event, source *game.Card,
 	return ok && LeftUnderControlOf(ev, dead) == source.Controller
 }
 
-// b16PlayerAttackedWithAtLeast is Aurelia's condition: an attacker
-// was just declared, and its controller now has at least n creatures
-// attacking. "Whenever a player attacks with N or more creatures" is
-// ONE trigger per declaration, and the engine emits EventAttack per
-// creature, so the ability fires on the declaration that reaches n
-// and declines every later one — every later event of the SAME batch
-// (OncePerBatch, keyed on Event.Batch; see docs/adding-cards.md) and,
-// because the sandbox lets attackers be declared after the trigger
-// has resolved, the rest of the turn (b11TriggeredThisTurn). Only
-// the active player attacks in a turn and the engine has no extra
-// combats, so
-// once-per-turn is once-per-declaration. Weaker than printed under
-// an extra combat, never stronger.
-func B16PlayerAttackedWithAtLeast(ev game.Event, source *game.Card, g *game.Game, n int, label string) bool {
-	if ev.Kind != game.EventAttack || ev.Actor == uuid.Nil {
-		return false
-	}
-	if len(B13AttackingCreaturesYouControl(g, ev.Actor)) < n {
-		return false
-	}
-	return !B11TriggeredThisTurn(g, source.InstanceID, label)
+// WheneverAPlayerAttacksWithAtLeast is "whenever a player attacks with n
+// or more creatures" (Aurelia, the Law Above): one trigger per attack
+// declaration that n or more of its attackers match (CR 508.3, 603.2c).
+// The engine logs one EventAttack per declared creature, so the ability
+// waits for the declaration to finish and counts it (ThatManyEventsAtLeast).
+// An additional combat phase has its own declaration and triggers it again
+// (#8879), and a creature put onto the battlefield attacking was never
+// declared and is not counted (CR 508.4).
+//
+// `when` says whose attackers count. The settled event names the attacking
+// player (Actor) and the attackers counted (CardIDs).
+func WheneverAPlayerAttacksWithAtLeast(n int, when When, label string, effect Effect) game.TriggeredAbility {
+	return OncePerBatch(WithAtBatchEnd(On(game.EventAttack, when, label, effect), ThatManyEventsAtLeast(n)))
+}
+
+// WheneverYouAttackWithAtLeast is "whenever you attack with n or more
+// creatures": WheneverAPlayerAttacksWithAtLeast for the source's controller.
+func WheneverYouAttackWithAtLeast(n int, label string, effect Effect) game.TriggeredAbility {
+	return WheneverAPlayerAttacksWithAtLeast(n, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+		return AttackDeclaredByYou(ev, source.Controller)
+	}, label, effect)
 }
 
 // b16YouAttackedAPlayer is Horizon Explorer's condition: a creature

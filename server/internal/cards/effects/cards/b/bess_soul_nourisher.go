@@ -19,7 +19,7 @@ import (
 // the creature enters. Creatures entering together are one trigger
 // (OncePerBatch), so Bess grows once however many arrive. The attack pump
 // fixes who is affected as the trigger resolves (CR 611.2c) and reads X
-// then.
+// then, as she last had them if she has left (CR 608.2h).
 //
 // No simplification.
 func init() {
@@ -36,16 +36,12 @@ func init() {
 			effects.WheneverThisAttacks("Bess, Soul Nourisher — each other creature you control with base power and toughness 1/1 gets +X/+X until end of turn",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
-					src, ok := g.LookupCardForEffect(ctx.Source())
-					if !ok {
-						return nil
-					}
-					x := src.Counters[game.CounterPlusOne]
+					x := effects.SourceCounters(ctx, game.CounterPlusOne)
 					if x <= 0 {
 						return nil
 					}
 					return effects.BoostUntilEOT{
-						Match:     effects.And(effects.YouControl(), effects.NotSelf(src.InstanceID), effects.BaseOneByOne),
+						Match:     effects.And(effects.YouControl(), effects.NotSelf(ctx.Source()), effects.BaseOneByOne),
 						Power:     x,
 						Toughness: x,
 						Label:     "Bess, Soul Nourisher — +X/+X until end of turn",

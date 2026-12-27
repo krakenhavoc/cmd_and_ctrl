@@ -24,8 +24,10 @@ func init() {
 		Name:         "The Unbeatable Squirrel Girl",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEntersOrAttacks("The Unbeatable Squirrel Girl — create a 1/1 green Squirrel creature token",
+			// #8698: the attack half, declared so the bot prices its own attack.
+			effects.TriggerWithPurpose(effects.WhenThisEntersOrAttacks("The Unbeatable Squirrel Girl — create a 1/1 green Squirrel creature token",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 green Squirrel"), N: 1})),
+				game.Purpose{Fires: game.FiresSelfAttacks, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1}),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{G}{G}{G}: Create X 1/1 green Squirrel creature tokens, where X is the number of Squirrels you control.",

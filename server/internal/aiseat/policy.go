@@ -45,6 +45,15 @@ type Input struct {
 type Decision struct {
 	Index  int
 	Reason string
+	// KeepPrices, set only on a cast whose payment the policy wants
+	// changed, is what leaving each of the seat's untapped mana sources
+	// (by instance ID) untapped is worth while this one cast is paid: a
+	// legal.ManaKeepOrder made after the decision, when the policy knows
+	// what it casts next (ManaKeeper is asked before the moves exist). The
+	// runner makes the same cast with these prices, or, when the
+	// enumerator offers no such cast, the move as it was offered
+	// (plan_keep.go, #8821).
+	KeepPrices map[string]float64 `json:",omitempty"`
 }
 
 // Decline is the Decision.Index a policy returns to mean "I do not

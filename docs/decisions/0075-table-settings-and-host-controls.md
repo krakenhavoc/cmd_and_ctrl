@@ -475,6 +475,22 @@ and corrects one wording. The "no unblock" consequence above no longer holds.
 - **Out of scope, still:** reporting a chat line directly from the chat panel;
   muting; a site-wide ban list; blocking a guest by anything but a name.
 
+### Amendment (2026-12-27, owner decision): a report says which lines the reported player wrote (#8862)
+
+The admin's Reports tab marked the reported player's chat lines by comparing
+names. Two guests could share a name, so it could mark another person's words,
+and it never marked a spectator's, whose lines all read "spectator".
+
+- **Decided when the report is filed.** Each line in the stored excerpt carries
+  `reported`, true or false, matched by seat id, or by spectator session for a
+  reported spectator. The room's in-memory ring keeps a spectator's session id
+  beside their line for this; it is never sent to a client and never stored.
+- **Nobody else is identified.** The other lines say only that the reported
+  player did not write them. The excerpt still holds no ids.
+- **Older reports** have no mark. The tab marks nothing on them and says why.
+- **No migration.** The excerpt is one JSON column. Retention and account
+  deletion are unchanged, and the privacy page states the mark.
+
 ## Amendment (2026-12-27, #8944): a bot passes quickly when there is nothing to watch
 
 **Status:** Accepted. **Owner decision (2026-12-27):** yes, at every pace.

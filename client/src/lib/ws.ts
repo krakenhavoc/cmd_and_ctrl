@@ -213,6 +213,25 @@ export const DIAL_TIMEOUT_MS = 10_000;
 // progress, and replacing it on every press would never let it open.
 export const DIAL_GRACE_MS = 2_000;
 
+/**
+ * Calls fn when the network comes back or the tab is shown: the moments a
+ * player is looking at a dropped connection (#8777, #8827). Returns the
+ * undo. Shared with the draft socket.
+ */
+export function onWake(fn: () => void): () => void {
+  const handler = (): void => {
+    if (typeof document === "undefined" || !document.hidden) fn();
+  };
+  const doc = typeof document === "undefined" ? null : document;
+  const win = typeof window === "undefined" ? null : window;
+  doc?.addEventListener("visibilitychange", handler);
+  win?.addEventListener?.("online", handler);
+  return () => {
+    doc?.removeEventListener("visibilitychange", handler);
+    win?.removeEventListener?.("online", handler);
+  };
+}
+
 // AdminModeHandler is that handler: "reconnect" dials now, "leave"
 // stops for good, and "retry" (GET /me did not answer) waits a rung of
 // the backoff ladder and asks again, never dialling in between.
@@ -345,9 +364,9 @@ export class GameClient {
   // current one began (#8776).
   private dialTimer: ReturnType<typeof setTimeout> | null = null;
   private dialedAt = 0;
-  // wakeHandler is installed from connect() until the client stops for
-  // good (#8777); null while it is not installed.
-  private wakeHandler: (() => void) | null = null;
+  // stopWake undoes onWake; set from connect() until the client stops
+  // for good (#8777).
+  private stopWake: (() => void) | null = null;
   private lastInboundAt = 0;
   // highestSeq tracks the largest `seq` seen so far, WITHIN the
   // current restore generation (#523, ADR 0044 decision 5). The
@@ -668,27 +687,19 @@ export class GameClient {
   // RECONNECT_CAP_MS while the player looks at the banner. It acts only
   // while the client is reconnecting: an open socket has its heartbeat.
   private watchForWake(): void {
-    if (this.wakeHandler) return;
-    const handler = (): void => {
-      if (typeof document !== "undefined" && document.hidden) return;
+    this.stopWake ??= onWake(() => {
       const waiting = this.reconnectTimer !== null;
       if (!waiting && !(this.socket && this.dropStaleDial())) return;
       this.cancelReconnect();
       this.status.set("reconnecting");
       this.append("info", "back in front or online: reconnecting now");
       this.redial();
-    };
-    this.wakeHandler = handler;
-    if (typeof document !== "undefined") document.addEventListener("visibilitychange", handler);
-    if (typeof window !== "undefined") window.addEventListener?.("online", handler);
+    });
   }
 
   private stopWatchingForWake(): void {
-    const handler = this.wakeHandler;
-    if (!handler) return;
-    this.wakeHandler = null;
-    if (typeof document !== "undefined") document.removeEventListener("visibilitychange", handler);
-    if (typeof window !== "undefined") window.removeEventListener?.("online", handler);
+    this.stopWake?.();
+    this.stopWake = null;
   }
 
   private startHeartbeat(socket: WebSocket): void {

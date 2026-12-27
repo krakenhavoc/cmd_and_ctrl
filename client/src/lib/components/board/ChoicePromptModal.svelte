@@ -3643,8 +3643,7 @@
       </p>
     {:else if isOptionPick}
       <p class="prompt-hint">
-        Someone else's spell or ability is asking you. Every option listed is one you can take, and
-        the game waits until you pick one.
+        Every option listed is one you can take. The game waits until you pick one.
       </p>
       <ul class="pick-options">
         {#each pickOptions as opt, i (i)}
@@ -4754,7 +4753,7 @@
     font-size: 10.5px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .covered-pt {
     font-family: var(--font-mono);
@@ -4786,13 +4785,13 @@
     font-size: 10px;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-weight: 600;
   }
   .lane-empty {
     margin: 0;
     font-size: 12px;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .scry-list {
     list-style: none;

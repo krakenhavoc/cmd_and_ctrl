@@ -92,3 +92,15 @@ The Consequences say the model forgets a card the bot put on the bottom, or left
 4. **A switch, measured.** It is off in `BaselineConfig`; the arena seats it as `heuristic-without:OneDrawFromLoop`. The measurement is [8587-one-piece-from-a-drain-loop.md](../bot-measurements/8587-one-piece-from-a-drain-loop.md).
 
 Combos that the catalog does not declare (#8587's other half, a combo one piece short in general) stay unpriced: reading them would need a catalog declaration of known pairs, an owner decision first.
+
+## Amendment 6 (2026-12-27, #8549): the creatures the deck's own spells return
+
+Amendment 3 left a per-card price out of the list. A reanimation deck needs one: whether Unburial Rites on Birds of Paradise is a waste depends on what Buried Alive could still find.
+
+1. **The list says what the deck's reanimation could return.** `aiseat.DeckCard` gains `Creature`, `Power`, `Toughness`, `Keywords` and `ReturnedBy`. They are set only for a creature card that a spell on the same list declares it could return from its owner's graveyard, and `ReturnedBy` names those spells. The engine's own target clause decides (`game.ReanimationsAmongForEffect`), so Persist names no legendary creature, and a creature that leaves the graveyard on its own (Worldspine Wurm) is left out. §1's rules hold: it is read once, only for cards the seat owns, from what the cards print, and never says which are in the library.
+2. **The model lists the ones left.** `ownLibrary.creatures` is those creatures less the bot's own in sight, whether or not the library's known cards (amendment 4) include them: a search finds either.
+3. **One plan, two prices.** Under `Config.ReanimationWaitsForSetup` (`heuristic/reanimation_setup.go`, in `config_graveyard.go`), a targeted reanimation is charged what a better creature is worth over its target when an enabler the bot can use now would put that creature into its graveyard. The enabler's cast is credited with the same creature. It counts in full when the open mana pays for both, and at 0.6 when the spell waits for the next turn.
+4. **It looks one turn ahead and no further.** An enabler the bot has no legal cast or activation of now is not counted, so a bomb stuck in hand with no way to discard it holds nothing back.
+5. **What it can't tell.** The body is the printed one, so an enters trigger or a static ability is worth nothing in the library. The target on offer is priced with its triggers. Both err toward casting now.
+6. **Fairness.** `aiseat/own_deck_test.go` (`TestOwnDeckOfMarksWhatTheSeatsSpellsReturn`) holds that another seat's creature is not listed and another seat's reanimation spell marks nothing. An opponent's library is never read (§3).
+7. **Measured**, off in `BaselineConfig` and as `heuristic-without:ReanimationWaitsForSetup`. The measurement is [8549-a-reanimation-waits-for-its-setup.md](../bot-measurements/8549-a-reanimation-waits-for-its-setup.md).

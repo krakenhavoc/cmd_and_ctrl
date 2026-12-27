@@ -855,6 +855,10 @@ describe("option_pick and entry_controller, inline when short", () => {
       }),
     );
     const dlg = expectInDock(c, "Torment of Hailfire — choose one");
+    // The caster gets this prompt too (Fact or Fiction asks its own
+    // controller for an opponent), so the hint names nobody's spell.
+    expect(dlg.textContent).toContain("Every option is one you can take.");
+    expect(dlg.textContent).not.toContain("Someone else");
     expect(dlg.querySelector(".dock-row.stack")).not.toBeNull();
     keydown("Enter");
     keydown("Escape");

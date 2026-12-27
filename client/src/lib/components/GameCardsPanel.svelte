@@ -103,7 +103,7 @@
   }
   .muted {
     margin: 0;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-size: 0.85rem;
   }
   .seats,

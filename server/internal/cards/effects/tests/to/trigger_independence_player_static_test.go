@@ -77,3 +77,36 @@ func TestAHexproofPlayerStaticStillAsks(t *testing.T) {
 		t.Fatal("no prompt under a hexproof player static: it must keep the board opaque")
 	}
 }
+
+// A promise about the next spell its player casts (#8579): read only as a
+// spell is cast, and no described step casts one.
+func TestANextSpellPromiseLeavesTheBoardReadable(t *testing.T) {
+	for name, promise := range map[string]game.NextSpellPromise{
+		"Panoptic Projektor": {FaceDownOnly: true, Reduce: 3},
+		"every rider": {
+			Flash: true, Increase: 1, CantBeCountered: true, WithoutPayingManaCost: true, EveryMatchingSpell: true,
+			CounterKind: "+1/+1", Counters: 1,
+		},
+	} {
+		ch, drew := upkeepBatchUnder(t, func(g *game.Game, _, opp *game.Player) {
+			g.GrantNextSpellPromiseForEffect(opp.ID, promise, name, opp.ID, g.UntilYourNextTurnDuration(opp.ID))
+		})
+		if ch != nil {
+			t.Fatalf("%s: a trigger-order prompt opened under a next-spell promise (why %q)", name, ch.TriggerOrderWhy)
+		}
+		if drew != 1 {
+			t.Errorf("%s: drew %d, want 1", name, drew)
+		}
+	}
+}
+
+// A next-spell promise beside a static the check can't read still asks.
+func TestANextSpellPromiseBesideAHexproofStillAsks(t *testing.T) {
+	ch, _ := upkeepBatchUnder(t, func(g *game.Game, _, opp *game.Player) {
+		g.GrantNextSpellPromiseForEffect(opp.ID, game.NextSpellPromise{Reduce: 3}, "test — next spell", opp.ID, g.UntilYourNextTurnDuration(opp.ID))
+		g.GrantPlayerStaticForEffect(opp.ID, "hexproof", "test — you have hexproof", opp.ID, g.UntilYourNextTurnDuration(opp.ID))
+	})
+	if ch == nil {
+		t.Fatal("no prompt under a hexproof player static beside a next-spell promise")
+	}
+}

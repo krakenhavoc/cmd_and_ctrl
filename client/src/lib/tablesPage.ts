@@ -3,7 +3,7 @@ import { deckArt, deckIdentity, type DeckArt } from "./deckGrid";
 import { tableSeats } from "./formats";
 import { COMMANDER_JOIN, sameName, type DeckPreview, type PickerCommit } from "./deckPicker";
 import { L } from "./labels";
-import { myGameStatus, relativeDay, type MyGame } from "./myGames";
+import { hasResult, myGameStatus, relativeDay, type MyGame } from "./myGames";
 import { orderedColors } from "./prebuiltDecks";
 
 // tablesPage.ts is the pure half of the Tables page (ADR 0158 §1): which
@@ -445,7 +445,7 @@ export const HISTORY_FILTERS: ReadonlyArray<{ id: HistoryFilter; label: string }
   { id: "won", label: "Won" },
   { id: "people", label: L.historyWithPeople },
   { id: "friends", label: L.historyWithFriends },
-  { id: "archived", label: "Archived" },
+  { id: "archived", label: L.historyArchived },
 ];
 
 export type ResultTone = "won" | "ended" | "archived" | "open";
@@ -464,7 +464,13 @@ export interface HistoryRow {
   withPeople: boolean;
   // One of your friends, as of now, was at the table.
   withFriends: boolean;
+  // Its table is archived. A finished game keeps its result, so this is a
+  // mark of its own on the row unless the result already says it (#8875).
   archived: boolean;
+  // The game was played to its end. False for a table archived before
+  // that, even one whose state reads "ended" because the server has let
+  // it go: it has no replay or cards to offer.
+  finished: boolean;
   // Whether this person held a seat (a GET /me/games entry): their
   // replay of a finished game is theirs to download.
   seated: boolean;
@@ -497,11 +503,19 @@ function fromMine(g: MyGame): HistoryRow {
       .map((o) => o.name)
       .filter((n) => n && n.trim() !== "")
       .join(", "),
-    at: g.archived_at ?? g.ended_at ?? g.started_at ?? g.created_at,
+    // A finished game keeps the date it was played: archiving its table
+    // later must not make an old win read "today".
+    at:
+      (hasResult(g) ? g.ended_at : null) ??
+      g.archived_at ??
+      g.ended_at ??
+      g.started_at ??
+      g.created_at,
     won: status.tone === "won",
     withPeople: others.some((o) => !o.bot),
     withFriends: others.some((o) => o.friend === true),
     archived: g.archived_at != null,
+    finished: g.state === "ended" && (g.archived_at == null || hasResult(g)),
     seated: true,
     rejoin: g.rejoin,
   };
@@ -519,7 +533,7 @@ function fromListed(g: GameMeta): HistoryRow {
     name: g.name,
     state: g.state,
     result: archived
-      ? { label: "Archived", tone: "archived" }
+      ? { label: L.historyArchived, tone: "archived" }
       : g.state === "ended"
         ? { label: "Ended", tone: "ended" }
         : { label: g.state === "active" ? "In play" : "Lobby", tone: "open" },
@@ -533,6 +547,7 @@ function fromListed(g: GameMeta): HistoryRow {
     // GET /games names no accounts, so a listed table cannot say.
     withFriends: false,
     archived,
+    finished: g.state === "ended",
     seated: false,
   };
 }
@@ -558,6 +573,13 @@ export function historyRows(
     rows.set(g.id, fromListed(g));
   }
   return [...rows.values()].sort((a, b) => b.at - a.at || a.id.localeCompare(b.id));
+}
+
+// archivedMark is whether a row draws Archived beside its result: a
+// finished game's does, while a table archived before it finished already
+// reads as archived in the result itself.
+export function archivedMark(r: HistoryRow): boolean {
+  return r.archived && r.result.tone !== "archived";
 }
 
 export function filterHistory(rows: HistoryRow[], f: HistoryFilter): HistoryRow[] {

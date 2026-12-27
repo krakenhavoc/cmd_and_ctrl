@@ -142,10 +142,13 @@
   function show(tip: ActiveTip | null, anchor: Element | null): void {
     if (!sameTip(get(activeTip), tip)) setActiveTip(tip);
     describe(tip ? anchor : null);
-    const id = tip?.hint.id ?? null;
-    if (id !== announced) {
-      announced = id;
-      announcement = tip ? `Tip: ${tip.title}. ${tip.body}` : "";
+    if (!tip) {
+      announcement = "";
+    } else if (tip.hint.id !== announced) {
+      // A tip whose anchor goes and comes back (the dock, every step) is
+      // the same tip: it is read out once, not each time.
+      announced = tip.hint.id;
+      announcement = `Tip: ${tip.title}. ${tip.body}`;
     }
   }
 

@@ -8,9 +8,12 @@ import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/tiers"
 )
 
-// sagePosition is #6897's Evolution Sage at Lord Windgrace. The owner's
-// decision on #7544 changed the answer: Windgrace's controller has a 3/3
-// token to block with, and trades it for the Sage.
+// sagePosition is #6897's Evolution Sage at Lord Windgrace. Windgrace's
+// controller has a 3/3 token that could trade for the Sage, so after #7544
+// the Sage stayed home, which the owner accepted. The Sage wears the bot's
+// Skullclamp, though: killing it hands the bot two cards, and since #7725
+// (Config.BlockKillsHalvers) the defender's block is charged for them, so
+// the trade is not worth making and the Sage attacks again.
 const sagePosition = "judged-b21546e3-2424-s2"
 
 // issue6897Positions are #6897's windows this change answers: Lord
@@ -20,6 +23,7 @@ const sagePosition = "judged-b21546e3-2424-s2"
 var issue6897Positions = map[string]bool{
 	"judged-618ddef7-1033-s0": true,
 	"judged-b21546e3-1604-s1": true,
+	sagePosition:              true,
 }
 
 // TestAttackTargetsWeighUltimatesAndTaxes pins #6897
@@ -56,10 +60,11 @@ func TestAttackTargetsWeighUltimatesAndTaxes(t *testing.T) {
 	}
 }
 
-// The Sage still attacks Windgrace when the race leaves out the defender's
-// trade (Config.RaceDefenderTradesSpares), and only #6897's switches send
-// it there.
-func TestSageAttacksWindgraceWithoutTheSpareTrade(t *testing.T) {
+// The Sage stays home when the clamp's cards are left out of the defender's
+// trade (Config.BlockKillsHalvers off), attacks when the race leaves out the
+// trade itself (Config.RaceDefenderTradesSpares), and only #6897's switches
+// send it there.
+func TestSageAttacksWindgraceUnderItsClamp(t *testing.T) {
 	var sage []Position
 	for _, p := range loadStrength(t) {
 		if p.ID == sagePosition {
@@ -73,8 +78,9 @@ func TestSageAttacksWindgraceWithoutTheSpareTrade(t *testing.T) {
 		return Run(context.Background(), sage, heuristic.NewWithConfig(cfg), RunOptions{}).Results[0].Outcome == OutcomeAgree
 	}
 	cfg := heuristic.DefaultConfig()
+	cfg.BlockKillsHalvers = false
 	if agrees(cfg) {
-		t.Errorf("today's heuristic attacks Windgrace; put %s back in issue6897Positions", sagePosition)
+		t.Error("the clamp's cards uncounted: the Ape trades for the Sage, which should stay home")
 	}
 	cfg.RaceDefenderTradesSpares = false
 	if !agrees(cfg) {

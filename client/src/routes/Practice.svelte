@@ -1,9 +1,8 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { startPractice } from "../lib/practiceTable";
+  import { practiceErrorMessage, startPractice } from "../lib/practiceTable";
   import { navigate } from "../lib/router";
   import { session } from "../lib/session";
-  import { lobbyErrorMessage } from "../lib/serverFull";
   import Icon from "../lib/components/Icon.svelte";
   import Page from "../lib/components/Page.svelte";
   import { markHintSeen } from "../lib/hints/runtime";
@@ -38,9 +37,10 @@
     markHintSeen(practiceOffer);
     try {
       const id = await startPractice();
-      navigate(`#/games/${id}`);
+      // In place of #/practice, so Back leaves instead of opening another.
+      navigate(`#/games/${id}`, { replace: true });
     } catch (err) {
-      error = lobbyErrorMessage(err, "could not open a practice game — try again");
+      error = practiceErrorMessage(err);
     }
   }
 </script>

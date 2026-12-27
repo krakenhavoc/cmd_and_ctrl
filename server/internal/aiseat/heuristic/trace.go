@@ -42,6 +42,9 @@ func (p *Policy) DecideTraced(ctx context.Context, in aiseat.Input) (aiseat.Deci
 	p.mu.Unlock()
 	cands := p.Rank(ctx, in)
 	d, plan, err := p.decideCapped(ctx, in)
+	if err == nil {
+		d.KeepPrices = p.planKeepPrices(in, d, plan)
+	}
 	p.mu.Lock()
 	if p.hasteRuns == share {
 		p.hasteRuns = nil

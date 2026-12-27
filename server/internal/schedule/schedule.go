@@ -249,9 +249,25 @@ type Plan struct {
 	// Saved is how many seats the host saved for friends who have not
 	// answered yet (slice 9, scheduled_saved). Read with the plan; each
 	// counts as a taken seat ahead of the list.
-	Saved     int
+	Saved int
+	// MovedAt is when the start was last changed and MovedFrom the start
+	// before that change (migration 0050); both zero for a plan that
+	// never moved, or whose last move put back the start before it.
+	MovedAt   time.Time
+	MovedFrom time.Time
 	CreatedAt time.Time
 	UpdatedAt time.Time
+}
+
+// MovedSince is the start p had before its last move, for someone who
+// said yes, or was asked, at since: a reservation's At or a saved seat's.
+// It answers false when p has not moved since then, or once its doors
+// have opened.
+func (p Plan) MovedSince(since time.Time) (time.Time, bool) {
+	if p.Status != StatusScheduled || p.MovedAt.IsZero() || !since.Before(p.MovedAt) {
+		return time.Time{}, false
+	}
+	return p.MovedFrom, true
 }
 
 // listSeats is how many seats the list deals: the players less the
@@ -468,7 +484,7 @@ func checkShape(p Plan) error {
 
 const planCols = `p.id, p.host_user_id, COALESCE(u.display_name, ''), COALESCE(i.subject, ''),
 	p.name, p.starts_at, p.length_minutes, p.zone, p.players, p.options, p.status, p.moves,
-	COALESCE(p.game_id, ''), COALESCE(p.discord_event_id, ''), COALESCE(p.series_id, ''), p.created_at, p.updated_at,
+	COALESCE(p.game_id, ''), COALESCE(p.discord_event_id, ''), COALESCE(p.series_id, ''), p.created_at, p.updated_at, p.moved_at, p.moved_from,
 	(SELECT COUNT(*) FROM scheduled_saved s WHERE s.schedule_id = p.id)`
 
 const planFrom = ` FROM scheduled_tables p
@@ -481,13 +497,18 @@ func scanPlan(sc scanner) (Plan, error) {
 	var (
 		p                     Plan
 		starts, made, changed int64
+		movedAt, movedFrom    sql.NullInt64
 		opts, status          string
 	)
 	if err := sc.Scan(&p.ID, &p.HostUserID, &p.HostName, &p.HostDiscordID, &p.Name, &starts,
-		&p.LengthMinutes, &p.Zone, &p.Players, &opts, &status, &p.Moves, &p.GameID, &p.DiscordEventID, &p.SeriesID, &made, &changed, &p.Saved); err != nil {
+		&p.LengthMinutes, &p.Zone, &p.Players, &opts, &status, &p.Moves, &p.GameID, &p.DiscordEventID, &p.SeriesID, &made, &changed,
+		&movedAt, &movedFrom, &p.Saved); err != nil {
 		return Plan{}, err
 	}
 	p.StartsAt, p.CreatedAt, p.UpdatedAt = fromMS(starts), fromMS(made), fromMS(changed)
+	if movedAt.Valid && movedFrom.Valid {
+		p.MovedAt, p.MovedFrom = fromMS(movedAt.Int64), fromMS(movedFrom.Int64)
+	}
 	p.Status = Status(status)
 	if opts != "" {
 		// A row this binary wrote is always valid JSON; a bad one reads
@@ -832,9 +853,10 @@ func savePlan(ctx context.Context, q querier, p Plan) error {
 		return err
 	}
 	_, err = q.ExecContext(ctx, `UPDATE scheduled_tables SET name = ?, starts_at = ?, length_minutes = ?,
-		zone = ?, players = ?, options = ?, status = ?, moves = ?, game_id = ?, updated_at = ? WHERE id = ?`,
+		zone = ?, players = ?, options = ?, status = ?, moves = ?, moved_at = ?, moved_from = ?, game_id = ?,
+		updated_at = ? WHERE id = ?`,
 		p.Name, ms(p.StartsAt), p.LengthMinutes, p.Zone, p.Players, string(opts), string(p.Status), p.Moves,
-		nullStr(p.GameID), ms(p.UpdatedAt), p.ID)
+		nullMS(p.MovedAt), nullMS(p.MovedFrom), nullStr(p.GameID), ms(p.UpdatedAt), p.ID)
 	return err
 }
 
@@ -1077,6 +1099,14 @@ func (s *Store) Update(ctx context.Context, now time.Time, id, actor string, pat
 				}
 				if allow != nil && !allow() {
 					return ErrRateLimited
+				}
+				if start.Equal(p.MovedFrom) {
+					// Straight back to the start before the last move:
+					// "it was" would name a time most of the list never
+					// knew, so the plan reads as not moved.
+					p.MovedAt, p.MovedFrom = time.Time{}, time.Time{}
+				} else {
+					p.MovedAt, p.MovedFrom = now.UTC().Truncate(time.Millisecond), p.StartsAt
 				}
 				p.StartsAt, p.Moves, moved = start, p.Moves+1, true
 			}

@@ -623,7 +623,7 @@
     font-family: var(--font-ui);
     font-size: 11px;
     letter-spacing: 0.01em;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     pointer-events: none;
     font-weight: 600;
     white-space: nowrap;

@@ -16,7 +16,7 @@ import (
 //
 // Two printed abilities, two triggers. The sacrifice is the upkeep
 // player's own choice, owed once per soot counter counted as the trigger
-// resolves (CR 608.2h); a player with fewer permanents sacrifices what they
+// resolves, or as the Smokestack last had them if it has gone (CR 608.2h); a player with fewer permanents sacrifices what they
 // have (CR 701.21a).
 //
 // No simplification.
@@ -49,11 +49,10 @@ var smokestackAddSoot = effects.MayYes("confirm/smokestack-add-soot", func(ctx *
 
 func smokestackSacrifice(g *game.Game, item *game.StackItem) error {
 	player := effects.TriggeringActor(item)
-	src, ok := g.LookupCardForEffect(item.SourceCardID)
-	if player == uuid.Nil || !ok || g.PlayerByIDForEffect(player) == nil {
+	if player == uuid.Nil || g.PlayerByIDForEffect(player) == nil {
 		return nil
 	}
-	n := src.Counters[smokestackSoot]
+	n := effects.SourceCounters(effects.NewContext(g, item), smokestackSoot)
 	if n <= 0 {
 		return nil
 	}

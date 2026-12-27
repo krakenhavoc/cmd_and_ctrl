@@ -58,7 +58,7 @@
   import { markHintsTaught } from "../../hints/runtime";
   import { settings } from "../../settings";
   import { effectiveBindings, formatChord, isMacLike } from "../../shortcuts";
-  import { navigate } from "../../router";
+  import { replayPractice } from "../../practiceTable";
   import CoachCard from "./CoachCard.svelte";
   import TutorialScrim from "./TutorialScrim.svelte";
 
@@ -98,7 +98,7 @@
     viewerID,
     steps = TUTORIAL_STEPS,
     onSize,
-    onReplay = () => navigate("#/practice"),
+    onReplay = replayPractice,
     pollMs = POLL_MS,
     anchorGraceMs = ANCHOR_GRACE_MS,
     log,
