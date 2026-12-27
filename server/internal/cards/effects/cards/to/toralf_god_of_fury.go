@@ -25,12 +25,13 @@ import (
 //	  Equip {1}{R}"
 //
 // The excess is the engine's (Event.ExcessDamage, CR 120.10, a planeswalker's
-// loyalty before the damage included), the extra target is chosen as the
-// trigger goes on the stack and excludes the damaged permanent. The hammer
-// throw is a granted ability whose cost unattaches its GRANTOR
-// (UnattachTheGrantor), so "Toralf's Hammer" is the very Equipment that
-// gave it, and the effect returns that object (ctx.Grantor) to its owner's
-// hand. The creature deals the 3 damage.
+// loyalty before the damage included), added up over the sources that dealt
+// the damage at once (ThatMuchDamage, ADR 0108). The extra target is chosen
+// as the trigger goes on the stack and excludes the damaged permanent. The
+// hammer throw is a granted ability whose cost unattaches its GRANTOR
+// (UnattachTheGrantor), so "Toralf's Hammer" is the very Equipment that gave
+// it, and the effect returns that object (ctx.Grantor) to its owner's hand.
+// The creature deals the 3 damage.
 const toralfsHammerGrant = "toralfs-hammer/throw"
 
 func init() {
@@ -49,6 +50,7 @@ func init() {
 	excess = effects.WithTargetsFrom(excess, func(tc game.TriggerContext, _ *game.Card, _ *game.Game) *game.TargetSpec {
 		return effects.AnyTargetOtherThan(tc.Event.Target)
 	})
+	excess = effects.WithAtBatchEnd(excess, effects.ThatMuchDamage())
 	effects.Register(effects.Spec{
 		OracleID:        "fffcb71f-e802-436e-917d-eaa6607ab74f",
 		Name:            "Toralf, God of Fury",
