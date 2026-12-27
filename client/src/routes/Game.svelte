@@ -229,6 +229,7 @@
   import { lastGameText, matchOf, poolOf, scoreLine, sideboardingOf } from "../lib/match";
   import BotFeed from "../lib/components/BotFeed.svelte";
   import Icon from "../lib/components/Icon.svelte";
+  import { zoomKey } from "../lib/touchInspect";
   import { keepFocus } from "../lib/keepFocus";
   import {
     back as backTargeting,
@@ -4404,9 +4405,19 @@
             >
               {#each viewerSeat?.hand.cards ?? [] as card, i (card.instance_id)}
                 {@const art = cardImageURL(card, "normal")}
+                <!-- #9286: a tab stop, so Z can read the card before the
+                     hand is kept. Enter on a card is not Keep. -->
+                <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+                <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
                 <div
                   class="mulligan-card"
                   role="listitem"
+                  tabindex="0"
+                  aria-keyshortcuts="z"
+                  use:zoomKey={card}
+                  onkeydown={(e) => {
+                    if (e.key === "Enter") e.stopPropagation();
+                  }}
                   title={card.name}
                   style:--i={i}
                   style:--off={i - (n - 1) / 2}
@@ -5408,12 +5419,22 @@
      back and lifted again. The face undoes the card's own turn and
      drop first (the same origin, so the two compose to exactly the old
      lift). */
-  .mulligan-card:hover {
+  .mulligan-card:hover,
+  .mulligan-card:focus-visible {
     z-index: 2;
   }
-  .mulligan-card:hover > .mulligan-face {
+  .mulligan-card:hover > .mulligan-face,
+  .mulligan-card:focus-visible > .mulligan-face {
     transform: translateY(calc(var(--off, 0) * var(--off, 0) * -5px))
       rotate(calc(var(--off, 0) * -3.5deg)) translateY(-22px) scale(1.12);
+  }
+  /* The ring goes round the lifted face, not the place it left. */
+  .mulligan-card:focus-visible {
+    outline: none;
+  }
+  .mulligan-card:focus-visible > .mulligan-face {
+    outline: 2px solid var(--fg);
+    outline-offset: 2px;
   }
   @media (prefers-reduced-motion: reduce) {
     .mulligan-face {
@@ -5453,7 +5474,8 @@
       transform: none;
     }
     /* No arc to undo. */
-    .mulligan-card:hover > .mulligan-face {
+    .mulligan-card:hover > .mulligan-face,
+    .mulligan-card:focus-visible > .mulligan-face {
       transform: translateY(-22px) scale(1.12);
     }
   }

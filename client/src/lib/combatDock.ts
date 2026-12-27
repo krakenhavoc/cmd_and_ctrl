@@ -232,7 +232,7 @@ const ATTACKER_NAMES_MAX = 3;
 // countedName is "Raging Goblin" or "2 Raging Goblins". A name that takes
 // no plain plural ("Knight of Grace", "Krenko, Mob Boss", "Merfolk") is
 // left as it is printed after the number.
-function countedName(name: string, n: number): string {
+export function countedName(name: string, n: number): string {
   if (n === 1) return name;
   if (/ (of|the|from) |,|\/|(s|folk|man)$/i.test(name) && !/(hu|sha)man$/i.test(name)) {
     return `${n} ${name}`;

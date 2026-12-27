@@ -25,6 +25,7 @@
 // it, so the tracker keeps the previous frame's battlefield.
 
 import { emptyBeatTracker, track, type BeatTracker } from "./combatBeats";
+import { countedName } from "./combatDock";
 import { visibleCardName } from "./lifeCause";
 import type { CardView, GameView, LogEvent, PlayerView } from "./protocol";
 import { joinPhrases } from "./stackLane";
@@ -83,21 +84,13 @@ const isType = (c: CardView, type: string): boolean =>
 
 const FACE_DOWN = "face-down creature";
 
-/** "Raging Goblins". A name already plural, or with a title, is left as it is. */
-function plural(name: string): string {
-  if (/s$|,| (of|the|from|in) /i.test(name)) return name;
-  if (/[^aeiou]y$/.test(name)) return `${name.slice(0, -1)}ies`;
-  if (/[lr]f$/.test(name)) return `${name.slice(0, -1)}ves`;
-  return /(ch|sh|x)$/.test(name) ? `${name}es` : `${name}s`;
-}
-
 function counted(names: readonly string[]): string {
   const byName = new Map<string, number>();
   for (const n of names) byName.set(n, (byName.get(n) ?? 0) + 1);
   if (byName.size > NAMES_MAX) return `${names.length} creatures`;
   return joinPhrases(
     [...byName].map(([name, n]) =>
-      n > 1 ? `${n} ${plural(name)}` : name === FACE_DOWN ? `a ${name}` : name,
+      n === 1 && name === FACE_DOWN ? `a ${name}` : countedName(name, n),
     ),
   );
 }

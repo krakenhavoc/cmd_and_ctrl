@@ -522,5 +522,5 @@ While a `flow` request with a Cancel or Back is open, Undo now presses that butt
 2026-12-27. §6 gave the targeting request Done and Cancel, so a wrong first pick in a spell with several targets cost the whole cast.
 
 - **Back, beside Cancel, from the second target step on.** It reopens the step before with its picks still chosen: Done keeps them, and another pick replaces them. A step the player was never asked (nothing legal, or one target picked for them) is passed over. Later picks and a division already announced are dropped. Back has no key: Escape and Undo still back out of the whole cast (#8909).
-- **Z reads a card in a prompt**, on a pick or on a row's buttons, as it does on the board. Escape or Z closes the zoom and does nothing else, so the prompt under it stays open.
+- **Z reads a card in a prompt**, on a pick or on a row's buttons and on a card of the opening hand, as it does on the board. Escape or Z closes the zoom and does nothing else, so the prompt under it stays open.
 - **Enter in a combat damage number field deals the damage** once it is all assigned, as Enter does elsewhere in that sheet.
