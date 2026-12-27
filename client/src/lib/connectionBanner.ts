@@ -23,6 +23,8 @@
 import { GUEST_RETURN_ADVICE, SIGNED_IN_RETURN_LINK } from "./joinRecovery";
 import { L } from "./labels";
 import { SERVER_FULL_MESSAGE } from "./serverFull";
+import { REMOVED_NOTICE } from "./session";
+import { ORDINARY_TABLE, type TablePlace } from "./tablePlace";
 import type { ConnectionStatus } from "./ws";
 
 // OFFLINE_ERROR_CODE is the `code` on the lastError entry raised when
@@ -114,7 +116,21 @@ export interface ConnectionBannerState {
    * cannot be fixed by dialling harder (#1475), so there this replaces
    * the retry button with a real navigation.
    */
-  link?: { href: string; label: string };
+  link?: BannerLink;
+  /** A second way out, beside `link`. */
+  also?: BannerLink;
+}
+
+type EndedStatus = Exclude<
+  ConnectionStatus,
+  "connecting" | "connected" | "reconnecting" | "disconnected"
+>;
+
+export interface BannerLink {
+  readonly href: string;
+  readonly label: string;
+  /** Takes this page's place in the history, so Back can't lead to it. */
+  readonly replace?: boolean;
 }
 
 // boardIsStale reports whether what is rendered may be out of date —
@@ -130,7 +146,7 @@ export function boardIsStale(status: ConnectionStatus): boolean {
 
 // dialingStopped reports a status only the player can leave: the client
 // has an answer and is not dialling.
-export function dialingStopped(status: ConnectionStatus): boolean {
+export function dialingStopped(status: ConnectionStatus): status is EndedStatus {
   switch (status) {
     case "session_ended":
     case "table_closed":
@@ -138,6 +154,9 @@ export function dialingStopped(status: ConnectionStatus): boolean {
     case "no_seat":
     case "seat_lost":
     case "seat_elsewhere":
+    case "watch_lost":
+    case "admin_lost":
+    case "removed":
       return true;
     default:
       return false;
@@ -167,6 +186,176 @@ function attemptPhrase(attempt: number): string {
   return `Retrying automatically (attempt ${Math.floor(attempt)}).`;
 }
 
+interface Ended {
+  headline: string;
+  detail: string;
+  retryLabel?: string;
+  /** Left out, it is the table's way out: Tables, or the match's draft. */
+  link?: BannerLink;
+  also?: BannerLink;
+}
+
+const SIGN_IN_LINK: BannerLink = { href: "#/login", label: "Sign in" };
+
+const ANOTHER_PRACTICE_GAME: Pick<Ended, "link" | "also"> = {
+  link: { href: "#/practice", label: L.anotherPracticeGame, replace: true },
+  also: SIGNED_IN_RETURN_LINK,
+};
+
+// The draft page is where a match's seat comes back from. Whether the
+// match is still being played is for it to say.
+const SEAT_IN_DRAFT =
+  "This browser still has your seat in the draft. If your match is still on, you can go back to it from there.";
+
+// ended is what the banner says once the client has stopped dialling.
+function ended(status: EndedStatus, signedIn: boolean, place: TablePlace): Ended {
+  return (
+    (place.kind === "practice" && practiceEnded(status, signedIn)) ||
+    (place.kind === "match" && matchEnded(status, signedIn, place)) ||
+    tableEnded(status, signedIn)
+  );
+}
+
+// practiceEnded is a practice game's own copy (#9241), null where the
+// ordinary table's is true of it too. The game is never saved, and its
+// table is dropped when its player leaves it or opens another.
+function practiceEnded(status: EndedStatus, signedIn: boolean): Ended | null {
+  switch (status) {
+    case "table_closed":
+    case "table_missing":
+      return {
+        headline: L.practiceEnded,
+        detail: "Practice games aren't saved, so this one can't be opened again.",
+        ...ANOTHER_PRACTICE_GAME,
+      };
+    case "seat_lost":
+      return {
+        headline: L.seatLost,
+        detail:
+          "Another tab joined a different table or changed who is signed in, so this practice game can't go on.",
+        ...ANOTHER_PRACTICE_GAME,
+      };
+    case "no_seat":
+      return {
+        headline: L.notAtTable,
+        detail: "A practice game is for one player, so nobody else can join or watch it.",
+      };
+    case "session_ended":
+      if (signedIn) return null;
+      return {
+        headline: "Your session ended",
+        detail: "This practice game can't go on without it.",
+        ...ANOTHER_PRACTICE_GAME,
+      };
+    default:
+      return null;
+  }
+}
+
+// matchEnded is a draft match's (#9240). Its table has no invite and no
+// Tables entry, and once closed it never comes back.
+function matchEnded(status: EndedStatus, signedIn: boolean, place: TablePlace): Ended | null {
+  switch (status) {
+    case "table_closed":
+    case "table_missing":
+      return {
+        headline: L.matchTableClosed,
+        detail: `The match may be over, nobody may have played for a while, or the server may have restarted.${
+          place.draftHref ? " The draft's page shows where things stand." : ""
+        }`,
+      };
+    case "no_seat":
+      return {
+        headline: L.notAtTable,
+        detail: place.draftSeat
+          ? SEAT_IN_DRAFT
+          : "Only the players in a draft match can open its table.",
+      };
+    case "seat_lost":
+      if (!place.draftSeat && signedIn) return null;
+      return {
+        headline: L.seatLost,
+        detail: `Another tab joined a different table or changed who is signed in. ${
+          place.draftSeat ? SEAT_IN_DRAFT : "This browser no longer has your seat in the draft."
+        }`,
+      };
+    case "session_ended":
+      if (!signedIn && place.draftSeat) {
+        return { headline: "Your session ended", detail: SEAT_IN_DRAFT };
+      }
+      return {
+        headline: "Your session ended — sign in again",
+        detail: "Nothing you do will reach the game until you sign in again.",
+        link: place.draftHref ? undefined : SIGN_IN_LINK,
+        also: place.draftHref ? SIGN_IN_LINK : undefined,
+      };
+    default:
+      return null;
+  }
+}
+
+function tableEnded(status: EndedStatus, signedIn: boolean): Ended {
+  switch (status) {
+    // #5082, ADR 0211 §4: the table was archived and refuses this socket.
+    // Dialling again cannot help, so the banner sends the player back to
+    // Tables, which is where every way on from here starts.
+    case "table_closed":
+      return { headline: L.gameClosed, detail: "Head to Tables to find another game." };
+    // #8860. Not "deleted": a table the last boot left on disk answers the
+    // same and can come back, so this one keeps a way to try again.
+    case "table_missing":
+      return {
+        headline: L.tableMissing,
+        detail: "It may have been deleted. If you expected it to be here, try again later.",
+        retryLabel: "Try again",
+      };
+    case "no_seat":
+      return {
+        headline: L.notAtTable,
+        detail: signedIn
+          ? "To play or watch, open an invite link for it."
+          : `To play or watch, open an invite link for it. ${GUEST_RETURN_ADVICE}`,
+      };
+    // #9242: neither had a seat, so neither reads how one comes back.
+    case "watch_lost":
+      return {
+        headline: L.watchLost,
+        detail:
+          "The browser has since moved to a different table or signed in, here or in another tab. To watch again, open this table's spectator link, which its host can send you.",
+      };
+    case "admin_lost":
+      return {
+        headline: L.adminViewLost,
+        detail:
+          "Admin mode was turned off, or this browser signed in or joined a table without it, here or in another tab. Turn admin mode on or sign in as an admin to open this table again.",
+      };
+    case "seat_lost":
+      return {
+        headline: L.seatLost,
+        detail: signedIn
+          ? "Another tab changed who is signed in. Sign in as yourself again to get back to your seat."
+          : `Another tab joined a different table or signed in, and a browser keeps only one guest seat. ${GUEST_RETURN_ADVICE}`,
+      };
+    case "seat_elsewhere":
+      return {
+        headline: L.seatElsewhere,
+        detail: "Your seat here is still yours.",
+        retryLabel: L.backToSeat,
+      };
+    // #9243: the notice said so already, and may have been dismissed.
+    case "removed":
+      return { headline: REMOVED_NOTICE, detail: "" };
+    case "session_ended":
+      return {
+        headline: "Your session ended — sign in again",
+        detail: signedIn
+          ? "Head to Tables to get back to an open table."
+          : "Nothing you do will reach the game until you sign in again.",
+        link: signedIn ? undefined : SIGN_IN_LINK,
+      };
+  }
+}
+
 // connectionBanner returns what the banner should say, or null when
 // there is nothing to say. Pure — the component renders this and holds
 // no copy of its own.
@@ -178,6 +367,9 @@ function attemptPhrase(attempt: number): string {
 // module reading a session store that may already be empty. "seat_lost"
 // reads it too: a guest's seat needs a new link, a person's a sign-in.
 //
+// `place` is what kind of table this is (#9240, #9241): a draft match goes
+// back to its draft, and neither it nor a practice game has an invite.
+//
 // `hasBoard` is false when no snapshot ever came, so nothing here may
 // talk about a board that is not on screen (#8860).
 export function connectionBanner(
@@ -186,10 +378,14 @@ export function connectionBanner(
   signedIn = false,
   full = false,
   hasBoard = true,
+  place: TablePlace = ORDINARY_TABLE,
 ): ConnectionBannerState | null {
   if (!boardIsStale(status)) return null;
+  const wayOut: BannerLink = place.draftHref
+    ? { href: place.draftHref, label: L.draftBackToDraft }
+    : SIGNED_IN_RETURN_LINK;
   const about = (detail: string): string =>
-    hasBoard ? `${STALE_BOARD_SENTENCE} ${detail}` : detail;
+    (hasBoard ? `${STALE_BOARD_SENTENCE} ${detail}` : detail).trim();
   // Turned away at the server's connection cap (ADR 0148): not a
   // dropped link, so the banner says what is true instead.
   if (full && status === "reconnecting") {
@@ -208,74 +404,15 @@ export function connectionBanner(
       retryLabel: "Try now",
     };
   }
-  // #5082, ADR 0211 §4: the table was archived and refuses this socket.
-  // Dialling again cannot help, so the banner sends the player back to
-  // Tables, which is where every way on from here starts.
-  if (status === "table_closed") {
-    return {
-      tone: "ended",
-      headline: L.gameClosed,
-      detail: about("Head to Tables to find another game."),
-      retryLabel: "",
-      link: SIGNED_IN_RETURN_LINK,
-    };
-  }
-  // #8860. Not "deleted": a table the last boot left on disk answers the
-  // same and can come back, so this one keeps a way to try again.
-  if (status === "table_missing") {
-    return {
-      tone: "ended",
-      headline: L.tableMissing,
-      detail: about("It may have been deleted. If you expected it to be here, try again later."),
-      retryLabel: "Try again",
-      link: SIGNED_IN_RETURN_LINK,
-    };
-  }
-  if (status === "no_seat") {
-    return {
-      tone: "ended",
-      headline: L.notAtTable,
-      detail: about(
-        signedIn
-          ? "To play or watch, open an invite link for it."
-          : `To play or watch, open an invite link for it. ${GUEST_RETURN_ADVICE}`,
-      ),
-      retryLabel: "",
-      link: SIGNED_IN_RETURN_LINK,
-    };
-  }
-  if (status === "seat_lost") {
-    return {
-      tone: "ended",
-      headline: L.seatLost,
-      detail: about(
-        signedIn
-          ? "Another tab changed who is signed in. Sign in as yourself again to get back to your seat."
-          : `Another tab joined a different table or signed in, and a browser keeps only one guest seat. ${GUEST_RETURN_ADVICE}`,
-      ),
-      retryLabel: "",
-      link: SIGNED_IN_RETURN_LINK,
-    };
-  }
-  if (status === "seat_elsewhere") {
-    return {
-      tone: "ended",
-      headline: L.seatElsewhere,
-      detail: about("Your seat here is still yours."),
-      retryLabel: L.backToSeat,
-      link: SIGNED_IN_RETURN_LINK,
-    };
-  }
-  if (status === "session_ended") {
-    return {
-      tone: "ended",
-      headline: "Your session ended — sign in again",
-      detail: signedIn
-        ? about("Head to Tables to get back to an open table.")
-        : about("Nothing you do will reach the game until you sign in again."),
-      retryLabel: "",
-      link: signedIn ? SIGNED_IN_RETURN_LINK : { href: "#/login", label: "Sign in" },
-    };
+  if (dialingStopped(status)) {
+    const {
+      headline,
+      detail,
+      retryLabel = "",
+      link = wayOut,
+      also,
+    } = ended(status, signedIn, place);
+    return { tone: "ended", headline, detail: about(detail), retryLabel, link, also };
   }
   return {
     tone: "lost",
@@ -291,7 +428,18 @@ export function connectionBanner(
 // user needs to be told the table came BACK at least as much as they
 // need to be told it went away, and the banner says that by vanishing
 // silently.
-export function connectionAnnouncement(status: ConnectionStatus, attempt: number): string {
+export function connectionAnnouncement(
+  status: ConnectionStatus,
+  attempt: number,
+  signedIn = false,
+  place: TablePlace = ORDINARY_TABLE,
+): string {
+  const onward = place.draftHref ? "Go back to the draft." : "Go to Tables to find another game.";
+  if (place.kind !== "table" && dialingStopped(status) && status !== "seat_elsewhere") {
+    const b = connectionBanner(status, attempt, signedIn, false, false, place);
+    const next = b?.link?.replace ? "You can start another one." : onward;
+    if (b) return `${b.headline.replace(/[^.]$/, "$&.")} ${next}`;
+  }
   switch (status) {
     case "connected":
       return "Reconnected. The board is live again.";
@@ -308,9 +456,15 @@ export function connectionAnnouncement(status: ConnectionStatus, attempt: number
     case "table_missing":
       return `${L.tableMissing} You can try again, or go to Tables.`;
     case "no_seat":
-      return `${L.notAtTable} Go to Tables to find another game.`;
+      return `${L.notAtTable} ${onward}`;
+    case "watch_lost":
+      return `${L.watchLost} ${onward}`;
+    case "admin_lost":
+      return `${L.adminViewLost} ${onward}`;
+    case "removed":
+      return `${REMOVED_NOTICE} ${onward}`;
     case "seat_lost":
-      return `${L.seatLost} Go to Tables to find another game.`;
+      return `${L.seatLost} ${onward}`;
     case "seat_elsewhere":
       return `${L.seatElsewhere} Your seat here is still yours.`;
   }

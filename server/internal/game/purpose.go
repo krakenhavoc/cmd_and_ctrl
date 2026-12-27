@@ -1939,8 +1939,16 @@ type Purpose struct {
 	// Tenuous Truce's "at the beginning of enchanted opponent's end step,
 	// you and that player each draw a card" 1. A reader prices the
 	// controller's as a gain and the enchanted player's as a gift to that
-	// seat. Declared on the card, beside Aura.
+	// seat. Beside AuraBenefit only the enchanted player draws (#9157):
+	// the draw step of Shadow of the Second Sun's added beginning phase 1.
+	// Declared on the card, beside Aura.
 	EnchantedPlayerDraws int
+	// EnchantedPlayerUpkeeps is how many more upkeep steps an Aura on a
+	// player gives that player each turn of theirs (#9157): Paradox Haze
+	// and Shadow of the Second Sun 1. A reader prices one by what that
+	// player's upkeep triggers do. Declared on the card, beside
+	// AuraBenefit.
+	EnchantedPlayerUpkeeps int
 
 	// EdictSacrifices is set on a triggered row whose effect is only
 	// "each player sacrifices" or "each other player sacrifices"
@@ -2478,6 +2486,20 @@ type TargetPurpose struct {
 	Tokens int
 	// LifeGain is the life the target player gains.
 	LifeGain int
+	// LifeGainPerX is the life the target player gains for each point of
+	// the spell's or ability's X (#9157): Stream of Life's "target player
+	// gains X life" 1, Heliod's Intervention's "twice X life" 2. LifeGain
+	// is then zero, and a reader takes the X the move names.
+	LifeGainPerX int
+	// LifeGainPerCreature is the life the target player gains for each
+	// creature on the battlefield, whoever controls it, counted at
+	// resolution (#9157): Congregate 2. LifeGain is then zero, and a
+	// reader counts from the view.
+	LifeGainPerCreature int
+	// UntapsBasics is set when the target player untaps all basic lands
+	// they control (#9157: Early Harvest). It is worth the mana those
+	// lands make again.
+	UntapsBasics bool
 	// LifeLoss is the life the target player loses: Sign in Blood 2.
 	// Damage is not here; it is Damage.
 	LifeLoss int
@@ -2934,7 +2956,7 @@ func (t TargetPurpose) IsZero() bool {
 // HasPlayerAmount reports whether the entry names an amount only a
 // player can be given: a draw, a discard, a token or a life change.
 func (t TargetPurpose) HasPlayerAmount() bool {
-	return t.Draws != 0 || t.DrawsIsX || t.Discards != 0 || t.Tokens != 0 || t.LifeGain != 0 || t.LifeLoss != 0 || t.LifeLossPerControlled != "" || t.ExtraTurns != 0
+	return t.Draws != 0 || t.DrawsIsX || t.Discards != 0 || t.Tokens != 0 || t.LifeGain != 0 || t.LifeGainPerX != 0 || t.LifeGainPerCreature != 0 || t.UntapsBasics || t.LifeLoss != 0 || t.LifeLossPerControlled != "" || t.ExtraTurns != 0
 }
 
 // ForTargets is the Purpose.Targets of these entries, nil for none.
@@ -4160,6 +4182,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	out.FiresSubtype = p.FiresSubtype
 	out.FiresIf = p.FiresIf
 	out.EnchantedPlayerDraws = p.EnchantedPlayerDraws + o.EnchantedPlayerDraws
+	out.EnchantedPlayerUpkeeps = p.EnchantedPlayerUpkeeps + o.EnchantedPlayerUpkeeps
 	out.PlayerSacrifices = cmp.Or(p.PlayerSacrifices, o.PlayerSacrifices)
 	out.EachPlayerSacrificesX = cmp.Or(p.EachPlayerSacrificesX, o.EachPlayerSacrificesX)
 	out.CountersPerSacrificed = p.CountersPerSacrificed + o.CountersPerSacrificed

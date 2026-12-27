@@ -5573,7 +5573,11 @@ export interface PurposeView {
   aura?: "benefit" | "harm" | string;
   // #9072: on each turn of the player this Aura enchants, that player and
   // the Aura's controller each draw this many cards (Tenuous Truce 1).
+  // #9157: beside `aura: "benefit"` only that player draws.
   enchanted_player_draws?: number;
+  // #9157: the player this Aura enchants gets this many more upkeep steps
+  // on each of their turns (Paradox Haze 1).
+  enchanted_player_upkeeps?: number;
   // #3712: the card may be cast as though it had flash and is sacrificed
   // at the next cleanup step when it was. Absent otherwise.
   flash_cleanup_sacrifice?: boolean;
@@ -6012,6 +6016,14 @@ export interface TargetPurposeView {
   extra_turns?: number;
   tokens?: number;
   life_gain?: number;
+  // #9157: life for each point of the spell's or ability's X (Stream of
+  // Life 1) or for each creature on the battlefield (Congregate 2);
+  // `life_gain` is then absent.
+  life_gain_per_x?: number;
+  life_gain_per_creature?: number;
+  // #9157: the target player untaps all basic lands they control (Early
+  // Harvest).
+  untaps_basics?: boolean;
   life_loss?: number;
   // #7584: 1 life for each permanent of this lowercase subtype the row's
   // controller controls (Ishkanah's "spider"); `life_loss` is then absent.

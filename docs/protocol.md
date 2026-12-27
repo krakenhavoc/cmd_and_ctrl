@@ -2746,8 +2746,25 @@ picked for 10 seconds into the pick. A bot seat picks at once.
 
 ### Closing
 
-When a draft closes (idle, or its last person left) its sockets
-are closed with code 1000 and reason `draft closed`. Do not redial.
+When a draft closes, or a seat's place in it ends, the sockets that lose it
+are closed with code 1000. Do not redial, whatever the reason. The reason
+says which ending it was (#9237):
+
+| Reason | What happened | Is the draft over? |
+|---|---|---|
+| `draft replaced` | its creator created another draft, which ends the first | yes |
+| `draft left` | this seat left, from this tab or another (`POST /draft/{id}/leave`) | only if nobody was left in it |
+| `session revoked` | the sign-in the seat was taken with was withdrawn (sign out everywhere, an admin's revocation, a deleted account) | no |
+| `draft idle` | the idle sweep closed it | yes |
+| `draft closed` | none of the above. Before #9237 it was sent for every ending but a revocation. | not known |
+
+A client treats a reason it does not know as `draft closed`. The web
+client's sentence for each is in `client/src/lib/draftEnding.ts`.
+
+A server that shuts down closes with 1001, as on `/ws`, and a client redials.
+The draft does not come back with the server: the redial is refused, and
+[`GET /draft/{id}`](lobby.md#get-draftidinvitecode) with the seat token
+answers 404 `draft_lost_in_restart`.
 
 ---
 
@@ -4990,7 +5007,8 @@ Every field is omitted when zero.
 | `reflects_damage_of` | on a triggered row: each creature of this subtype its controller controls deals the damage it is dealt to any target that isn't one (#6610). Not an amount | Wrathful Raptors `dinosaur` |
 | `player_sacrifices` | on an `opponent_upkeep` or `each_upkeep` row: the player whose upkeep it is sacrifices one permanent of this kind, their choice (#7617). Only `"creature"` so far; an edict on a narrower class declares nothing. Not an amount | Sheoldred, Whispering One |
 | `each_player_sacrifices_x` | on a cast trigger with `answers` `remove`: each player, its controller among them, sacrifices the X its source was cast for, permanents of this kind of their own choice (#8951). Only `"creature"` so far. Not an amount | Gluttonous Hellkite |
-| `enchanted_player_draws` | on an Aura that enchants a player, beside `aura`: on each of that player's turns they and the Aura's controller each draw this many cards (#9072). `Priced` ignores it | Tenuous Truce 1 |
+| `enchanted_player_draws` | on an Aura that enchants a player, beside `aura`: on each of that player's turns they and the Aura's controller each draw this many cards (#9072); beside `aura` `benefit` only that player draws ([#9157](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9157)). `Priced` ignores it | Tenuous Truce 1, Shadow of the Second Sun 1 |
+| `enchanted_player_upkeeps` | on an Aura that enchants a player, beside `aura` `benefit`: that player gets this many more upkeep steps on each of their turns (#9157). `Priced` ignores it | Paradox Haze 1 |
 | `counters_per_sacrificed` | beside `each_player_sacrifices_x`: its source enters with this many +1/+1 counters for each permanent so sacrificed, whoever sacrificed it (#8951). `Priced` ignores it | Gluttonous Hellkite 2 |
 | `sacrificed_without` | on a triggered row: its source is sacrificed while its controller controls no other permanent whose type line has all these words, space separated and lowercase (#7617). Needs no `fires`. Not an amount | Covetous Dragon `"artifact"`, Dandân `"island"`, Ronom Serpent `"snow land"` |
 | `own_return_draws` | on a triggered row with `fires`: one firing lets its controller return one nonland permanent they own to their hand, and they draw this many cards only if they do (#7952). Never counted in `draws`; `Priced` ignores it | Phenomenon Investigators' Doubt 1 |
@@ -5470,6 +5488,9 @@ opponent.
 | `extra_turns` | extra turns the target player takes after this one (CR 500.7); a bot aims it at itself ([ADR 0188](decisions/0188-skipped-turns-and-turn-bound-effects.md) Decision 10, #3566) | Time Warp 1, Time Stretch 2 |
 | `tokens` | tokens the target player creates | Prismari Command's Treasure 1 |
 | `life_gain` | life the target player gains | |
+| `life_gain_per_x` | life the target player gains for each point of the announced X (#9157); `life_gain` is then absent | Stream of Life 1, Heliod's Intervention 2 |
+| `life_gain_per_creature` | life the target player gains for each creature on the battlefield, whoever controls it (#9157); `life_gain` is then absent | Congregate 2 |
+| `untaps_basics` | the target player untaps all basic lands they control (#9157) | Early Harvest |
 | `life_loss` | life the target player loses (not damage) | Sign in Blood 2 |
 | `life_loss_per_controlled` | the target player loses 1 life for each permanent of this lowercase subtype the row's controller controls, counted as it resolves ([#7584](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7584)); `life_loss` is then absent | Ishkanah, Grafwidow `"spider"` |
 | `damage` | damage dealt to the target, player or permanent | Lightning Bolt 3 |

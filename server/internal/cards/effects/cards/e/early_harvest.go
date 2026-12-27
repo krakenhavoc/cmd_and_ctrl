@@ -22,7 +22,7 @@ func init() {
 		Name:         "Early Harvest",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target player"),
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      effects.WithAnswers(effects.ForTargets(game.TargetPurpose{Slot: 0, UntapsBasics: true}), game.AnswerValue),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			p, ok := ctx.ClauseTarget(0)
 			if !ok || p.Kind != game.TargetPlayer {

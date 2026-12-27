@@ -43,8 +43,15 @@ export interface BotLine {
   // reason is empty unless the viewer asked to see reasoning.
   reason: string;
   improvised: boolean;
+  // A reasoning line: it leaves the feed by itself (LINE_LIFE_MS).
+  fades: boolean;
   at: Date;
 }
+
+// LINE_LIFE_MS is how long an ordinary line, an agent's or a bot's
+// reasoning, stays on the board. An improvisation and a seat notice stay
+// until the cap, or the viewer, takes them.
+export const LINE_LIFE_MS = 20_000;
 
 // isBotLine reports whether a chat message came from a bot seat
 // rather than from a person.
@@ -67,7 +74,7 @@ export function isImprovisation(msg: ChatMessage): boolean {
 //
 // `showReasoning` adds the bot_reasoning lines and attaches the
 // `reason` field to the improvisations. It never removes an
-// improvisation or a notice.
+// improvisation or a notice: reasoning only has the room they leave.
 export function visibleBotLines(
   chat: readonly ChatMessage[],
   showReasoning: boolean,
@@ -85,10 +92,15 @@ export function visibleBotLines(
       text: msg.text,
       reason: showReasoning ? msg.reason : "",
       improvised,
+      fades: msg.kind === CHAT_BOT_REASONING,
       at: msg.at,
     });
   }
-  return limit > 0 && out.length > limit ? out.slice(-limit) : out;
+  if (limit <= 0 || out.length <= limit) return out;
+  const told = out.filter((l) => !l.fades).slice(-limit);
+  const room = limit - told.length;
+  const keep = new Set([...told, ...(room > 0 ? out.filter((l) => l.fades).slice(-room) : [])]);
+  return out.filter((l) => keep.has(l));
 }
 
 // dismissable reports whether the viewer may clear a line from the

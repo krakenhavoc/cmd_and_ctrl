@@ -12,7 +12,8 @@
   // #427 owns the rest of the bot-seat client surface (BOT chips on
   // PlayerHeader, the lobby picker); when a full chat panel returns,
   // this collapses into it.
-  import { visibleBotLines, dismissable, type BotLine } from "../botChat";
+  import { SvelteSet } from "svelte/reactivity";
+  import { visibleBotLines, dismissable, LINE_LIFE_MS, type BotLine } from "../botChat";
   import type { ChatMessage } from "../ws";
   import { settings } from "../settings";
   import { agentLines, type AgentFields } from "../agentSeat";
@@ -24,14 +25,16 @@
     // The table's seats, so a chat line can be matched to an AI agent
     // seat (ADR 0122 §7: the chip shows on the chat author line).
     seats?: readonly (AgentFields & { id: string })[];
+    // The opening hand's stage is over the board, and so over these lines.
+    covered?: boolean;
   }
-  const { chat, seats = [] }: Props = $props();
+  const { chat, seats = [], covered = false }: Props = $props();
 
-  // Lines the viewer has closed. Only reasoning is closable — an
+  // Lines the viewer has closed, or whose time is up. Only reasoning is closable — an
   // improvisation ages out on the feed's cap instead, because a
   // disclosure you can click away before reading is half a
   // disclosure.
-  let dismissed = $state<Set<string>>(new Set());
+  const dismissed = new SvelteSet<string>();
 
   const lines = $derived(
     visibleBotLines(chat, $settings.gameplay.showBotReasoning).filter((l) => !dismissed.has(l.id)),
@@ -46,15 +49,53 @@
     dismissId(line.id);
   }
   function dismissId(id: string) {
-    const next = new Set(dismissed);
-    next.add(id);
-    dismissed = next;
+    dismissed.add(id);
+  }
+
+  // fade takes an ordinary line off the board after LINE_LIFE_MS. The time
+  // starts again when the pointer or the focus leaves the line, when what
+  // covered it is gone, and in a hidden tab, where nobody can have read it.
+  interface Fading {
+    id: string;
+    fades: boolean;
+    covered: boolean;
+  }
+  function fade(node: HTMLElement, line: Fading) {
+    if (!line.fades) return;
+    let under = line.covered;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let over = false;
+    let focused = false;
+    const start = (): void => {
+      clearTimeout(timer);
+      if (over || focused || under) return;
+      timer = setTimeout(() => (document.hidden ? start() : dismissId(line.id)), LINE_LIFE_MS);
+    };
+    const on = (type: string, set: () => void): void =>
+      node.addEventListener(type, () => {
+        set();
+        start();
+      });
+    on("pointerenter", () => (over = true));
+    on("pointerleave", () => (over = false));
+    on("focusin", () => (focused = true));
+    on("focusout", () => (focused = false));
+    start();
+    return {
+      update(next: Fading) {
+        if (next.covered === under) return;
+        under = next.covered;
+        start();
+      },
+      destroy: () => clearTimeout(timer),
+    };
   }
 </script>
 
 {#each lines as line (line.id)}
   <div
     class="bot-line"
+    use:fade={{ id: line.id, fades: line.fades, covered }}
     class:improvised={line.improvised}
     role={line.improvised ? "alert" : "status"}
     aria-live="polite"
@@ -83,7 +124,12 @@
 {/each}
 
 {#each agentFeed as line (line.id)}
-  <div class="bot-line agent-line" role="status" aria-live="polite">
+  <div
+    class="bot-line agent-line"
+    use:fade={{ id: line.id, fades: true, covered }}
+    role="status"
+    aria-live="polite"
+  >
     <AgentChip seat={line.seat} />
     <span class="text">
       <strong>{line.authorName}</strong>
@@ -108,8 +154,9 @@
      own, this collapses into it. */
   .bot-line {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
+    gap: 4px 10px;
     padding: 9px 10px 9px 14px;
     background: color-mix(in srgb, var(--surface) 94%, transparent);
     backdrop-filter: blur(12px);
@@ -141,9 +188,14 @@
   .label.gold {
     color: var(--accent-strong);
   }
+  /* A line can be 1000 characters with no space in it. It wraps, and past
+     four rows it scrolls, so a few of them don't cover the board. */
   .text {
-    flex: 1;
+    flex: 1 1 140px;
     min-width: 0;
+    max-height: 5.4em;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
   }
   .text strong {
     color: var(--fg);

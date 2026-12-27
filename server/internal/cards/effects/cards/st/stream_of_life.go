@@ -21,6 +21,7 @@ func init() {
 		Name:         "Stream of Life",
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
+		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, LifeGainPerX: 1}),
 		Targets:      effects.TargetPlayer("target player"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			p, ok := effects.FirstLegalPlayerTarget(ctx)

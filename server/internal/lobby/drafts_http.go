@@ -45,6 +45,13 @@ const (
 	CodeSetNotDraftable = "set_not_draftable"
 	CodeDraftStarted    = "draft_started"
 	CodeDraftFull       = "draft_full"
+	// CodeDraftRunning: the create would end the caller's unfinished
+	// draft while other people are in it, and did not name it in
+	// replace.
+	CodeDraftRunning = "draft_running"
+	// CodeDraftLostInRestart: the seat was good, and its draft went when
+	// the server restarted.
+	CodeDraftLostInRestart = "draft_lost_in_restart"
 )
 
 // CubeBooster is the booster label of a cube draft: its packs are cut
@@ -80,6 +87,10 @@ type createDraftRequest struct {
 	// BestOf is the length of the draft's matches: 1 (the default) or
 	// 3.
 	BestOf int `json:"best_of"`
+	// Replace is the id of the caller's own unfinished draft that this
+	// create may end although other people are in it: the id a 409
+	// draft_running named, once the person has agreed.
+	Replace string `json:"replace,omitempty"`
 }
 
 type joinDraftRequest struct {
@@ -210,7 +221,15 @@ func writeCoded(w http.ResponseWriter, status int, code, msg string) error {
 // writeDraftError answers a draft engine refusal that has its own
 // status; ok is false for an error the lobby's own mapper should take.
 func writeDraftError(w http.ResponseWriter, err error) (handled bool, werr error) {
+	var running *DraftRunningError
 	switch {
+	case errors.As(err, &running):
+		// The create's confirm. The client asks the person and sends the
+		// create again with replace.
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusConflict)
+		return true, json.NewEncoder(w).Encode(map[string]any{"error": running.Error(), "code": CodeDraftRunning,
+			"running": map[string]any{"id": running.ID, "name": running.Name, "others": running.Others}})
 	case errors.Is(err, draft.ErrStarted):
 		return true, writeCoded(w, http.StatusConflict, CodeDraftStarted, "the draft has already started")
 	case errors.Is(err, draft.ErrFull):
@@ -270,6 +289,15 @@ func createDraft(visitor *ratelimit.Limiter) lobbyHandler {
 			return httpError(http.StatusBadRequest, fmt.Sprintf("best_of is %d (want 1 or 3)", body.BestOf))
 		}
 
+		replace := uuid.Nil
+		if body.Replace != "" {
+			id, err := uuid.Parse(body.Replace)
+			if err != nil {
+				return httpError(http.StatusBadRequest, "replace is not a draft id")
+			}
+			replace = id
+		}
+
 		identity, source := draftCaller(c, r)
 		signedIn := source != nil && identity.Populated()
 		spec := DraftSpec{
@@ -322,6 +350,7 @@ func createDraft(visitor *ratelimit.Limiter) lobbyHandler {
 			spec.Solo = false
 			spec.HostName = identity.DisplayName()
 			spec.HostUser = source.UserID
+			spec.Replace = replace
 		} else {
 			source = nil
 			identity = DiscordIdentity{}
@@ -344,7 +373,7 @@ func createDraft(visitor *ratelimit.Limiter) lobbyHandler {
 		}
 		out, err := issueDraftSeat(c, r, draftID, seatID, spec.HostName, identity, source)
 		if err != nil {
-			c.Lobby.closeDraft(draftID)
+			c.Lobby.closeDraft(draftID, draft.ClosedReason)
 			return err
 		}
 		if c.Log != nil {
@@ -361,13 +390,19 @@ func previewDraft(c Config, w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	var seat uuid.UUID
+	var issued time.Time
 	if cred := draftCredential(r); cred != "" {
 		if p, verr := c.Auth.Validate(r.Context(), cred); verr == nil && p.Role == auth.RoleDrafter && p.DraftID == id {
-			seat = p.PlayerID
+			seat, issued = p.PlayerID, p.IssuedAt
 		}
 	}
 	preview, err := c.Lobby.PreviewDraft(id, r.URL.Query().Get("invite"), seat)
 	if err != nil {
+		// Only a seat of the draft is told what became of it.
+		if seat != uuid.Nil && c.Lobby.DraftLostInRestart(id, issued) {
+			return writeCoded(w, http.StatusNotFound, CodeDraftLostInRestart,
+				"the server restarted, and a draft is not kept through a restart")
+		}
 		return err
 	}
 	return writeJSON(w, http.StatusOK, preview)

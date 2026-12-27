@@ -10,8 +10,9 @@
 //     page is open, and cut short when the tab is shown or the network
 //     comes back (#8827);
 //   - close 1000 is terminal (isTerminalClose): the server sends it with
-//     the reason "draft closed" when a draft closes, and redialling
-//     would be dialling for something that is not there;
+//     when the draft closed or this seat's place in it ended, with a
+//     reason that says which (lib/draftEnding.ts), and redialling would
+//     be dialling for something that is not there;
 //   - a browser cannot read a refused upgrade (401, 403 and 404 all
 //     surface as 1006), so after a few failed dials the socket asks over
 //     HTTP whether the draft and the seat are still there, and stops for
@@ -37,13 +38,10 @@ import {
 /**
  * connecting: the first dial. connected: frames are flowing.
  * reconnecting: the socket dropped and the ladder is redialling.
- * closed: the server closed the draft; no redial. gone: the draft or
+ * closed: the server closed the socket for good; no redial. gone: the draft or
  * this seat is no longer there; no redial, and the seat token is dead.
  */
 export type DraftSocketStatus = "connecting" | "connected" | "reconnecting" | "closed" | "gone";
-
-/** The reason the server gives when it closes a draft's sockets. */
-export const DRAFT_CLOSED_REASON = "draft closed";
 
 /** The refusal of a `draft_pick`. */
 export const DRAFT_PICK_REFUSED = ErrorCode.DraftPickRefused;
@@ -74,8 +72,14 @@ export interface DraftError {
   message: string;
 }
 
-/** What a failed dial learns over HTTP: is the draft, and the seat, still there? */
-export type DraftGoneCheck = () => Promise<"here" | "gone" | "unknown">;
+/** The reason given with "gone" when a server restart ended the draft (#9238). */
+export const DRAFT_RESTARTED = "restarted";
+
+/**
+ * What a failed dial learns over HTTP: is the draft, and the seat, still
+ * there? "restarted" is gone, and the server says a restart took it.
+ */
+export type DraftGoneCheck = () => Promise<"here" | "gone" | typeof DRAFT_RESTARTED | "unknown">;
 
 interface SocketLike {
   readyState: number;
@@ -88,9 +92,13 @@ interface SocketLike {
 export interface DraftSocketOptions {
   url: string;
   onView: (view: DraftView) => void;
-  onStatus: (status: DraftSocketStatus) => void;
+  /**
+   * `reason` is the server's close reason with "closed", DRAFT_RESTARTED
+   * with a "gone" the check put down to a restart, else "".
+   */
+  onStatus: (status: DraftSocketStatus, reason: string) => void;
   onError: (err: DraftError) => void;
-  /** Asked after failed dials; "gone" stops the socket for good. */
+  /** Asked after failed dials; "gone" and "restarted" stop the socket for good. */
   check?: DraftGoneCheck;
   /** For tests: the socket constructor and the jitter source. */
   socket?: new (url: string) => SocketLike;
@@ -206,10 +214,10 @@ export class DraftSocket {
     return frame.id;
   }
 
-  private setStatus(next: DraftSocketStatus): void {
+  private setStatus(next: DraftSocketStatus, reason = ""): void {
     if (this.status === next) return;
     this.status = next;
-    this.opts.onStatus(next);
+    this.opts.onStatus(next, reason);
   }
 
   private dial(): void {
@@ -231,9 +239,9 @@ export class DraftSocket {
       if (this.socket !== socket) return;
       this.release();
       if (isTerminalClose(ev.code ?? 0)) {
-        // 1000: the draft closed (reason "draft closed"). Do not redial.
+        // 1000: the draft, or this seat's place in it, ended. Do not redial.
         this.stop();
-        this.setStatus("closed");
+        this.setStatus("closed", ev.reason ?? "");
         return;
       }
       this.dropped();
@@ -380,10 +388,10 @@ export class DraftSocket {
       .catch((): "unknown" => "unknown")
       .then((answer) => {
         this.checking = false;
-        if (answer !== "gone" || this.stopped) return;
+        if ((answer !== "gone" && answer !== DRAFT_RESTARTED) || this.stopped) return;
         this.stop();
         this.dropSocket(1000, "gone");
-        this.setStatus("gone");
+        this.setStatus("gone", answer === DRAFT_RESTARTED ? answer : "");
       });
   }
 }

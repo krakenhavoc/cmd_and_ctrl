@@ -371,6 +371,16 @@ describe("availability", () => {
     expect(shortcutAvailability("toggleMute", ctx).enabled).toBe(true);
   });
 
+  it("withholds the priority toggles from a spectator, who holds no priority", () => {
+    for (const id of ["holdPriority", "toggleAutopass", "toggleBluff"] as const) {
+      expect(shortcutAvailability(id, liveContext({ spectator: true }))).toEqual({
+        enabled: false,
+        reason: "spectating — read-only",
+      });
+      expect(shortcutAvailability(id, liveContext()).enabled).toBe(true);
+    }
+  });
+
   it("withholds live actions while the dev scrubber shows a past frame", () => {
     // Every control in the command bar is withheld while replaying,
     // for the same reason: they mutate the LIVE game.
