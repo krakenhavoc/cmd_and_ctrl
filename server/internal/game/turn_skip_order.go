@@ -2,6 +2,7 @@ package game
 
 import (
 	"errors"
+	"slices"
 
 	"github.com/google/uuid"
 )
@@ -90,11 +91,12 @@ func (g *Game) oldestTurnSkipLocked(seat int) (seq int64, source uuid.UUID, ok b
 	if seat < 0 || seat >= len(g.Seats) || g.Seats[seat] == nil {
 		return 0, uuid.Nil, false
 	}
-	id := g.Seats[seat].ID
+	// CR 805.8: a teammate's skip is the team's (turnSeatPlayersLocked).
+	ids := g.turnSeatPlayersLocked(seat)
 	for i := range g.ScopedEffects {
 		e := &g.ScopedEffects[i]
 		for _, m := range e.Mods {
-			if m.Kind != ModSkipTurns || m.Player != id || m.Amount < 1 {
+			if m.Kind != ModSkipTurns || !slices.Contains(ids, m.Player) || m.Amount < 1 {
 				continue
 			}
 			if !ok || e.Seq < seq {
@@ -113,14 +115,14 @@ func (g *Game) oldestTurnSkipLocked(seat int) (seq int64, source uuid.UUID, ok b
 // Caller must hold g.mu (write).
 func (g *Game) consumeTurnSkipSeqLocked(seat int, seq int64) (uuid.UUID, bool) {
 	if seat >= 0 && seat < len(g.Seats) && g.Seats[seat] != nil {
-		id := g.Seats[seat].ID
+		ids := g.turnSeatPlayersLocked(seat)
 		for i := range g.ScopedEffects {
 			e := g.ScopedEffects[i]
 			if e.Seq != seq {
 				continue
 			}
 			for j, m := range e.Mods {
-				if m.Kind == ModSkipTurns && m.Player == id && m.Amount > 0 {
+				if m.Kind == ModSkipTurns && slices.Contains(ids, m.Player) && m.Amount > 0 {
 					g.setShieldChargeLocked(e.Seq, j, m.Amount-1)
 					return e.Source.ID, true
 				}
