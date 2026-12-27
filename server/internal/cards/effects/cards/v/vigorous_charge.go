@@ -16,10 +16,10 @@ import (
 // The trample is a plain until-end-of-turn grant. The life clause exists only
 // when the spell was kicked (CR 603.4, read as it resolves): it is a delayed
 // trigger on that object (a creature that left is a new object, CR 400.7)
-// that fires on each combat damage event it deals this turn (CR 603.7c) and
-// ends with the turn (CR 514.2). Each event gains its own damage, to a
-// player, planeswalker, battle or creature alike, for the spell's
-// controller.
+// that fires each time it deals combat damage this turn (CR 603.7c) and
+// ends with the turn (CR 514.2). It gains the total dealt at that time, to
+// players, planeswalkers, battles and creatures alike (CR 510.2, 603.2c),
+// for the spell's controller.
 //
 // No simplification.
 func init() {
@@ -41,23 +41,14 @@ func init() {
 			if !ctx.WasKicked() {
 				return nil
 			}
-			ref, ok := ctx.Game.PermanentRefForEffect(id)
-			if !ok {
-				return nil
-			}
-			return effects.DelayedOnEvent{
-				Label:      "Vigorous Charge — gain life equal to that damage",
-				On:         []game.EventKind{game.EventDealDamage},
-				Condition:  vigorousChargeDealt,
-				CondParams: game.EffectParams{Object: ref},
-				Body:       vigorousChargeGain,
-				Repeats:    true,
-			}.Apply(ctx)
+			return effects.GainThatMuchWheneverItDealsDamageThisTurn(ctx, id, true, "Vigorous Charge — gain life equal to that damage")
 		},
 	})
 }
 
-var vigorousChargeDealt = game.DelayedCondition("combat/vigorous-charge-creature-dealt-combat-damage", func(ev game.Event, _ *game.DelayedTrigger, g *game.Game, p game.EffectParams) bool {
+// The condition and body before the trigger counted all the damage dealt at one
+// time, kept for a delayed trigger restored from an older save.
+var _ = game.DelayedCondition("combat/vigorous-charge-creature-dealt-combat-damage", func(ev game.Event, _ *game.DelayedTrigger, g *game.Game, p game.EffectParams) bool {
 	if ev.Kind != game.EventDealDamage || !ev.Combat || ev.Amount <= 0 || ev.Source != p.Object.ID {
 		return false
 	}
@@ -65,7 +56,7 @@ var vigorousChargeDealt = game.DelayedCondition("combat/vigorous-charge-creature
 	return ok && ref.Epoch == p.Object.Epoch
 })
 
-var vigorousChargeGain = game.SimpleDelayedBody("vigorous-charge/gain-that-much", func(g *game.Game, item *game.StackItem) error {
+var _ = game.SimpleDelayedBody("vigorous-charge/gain-that-much", func(g *game.Game, item *game.StackItem) error {
 	if item.Trigger == nil {
 		return nil
 	}

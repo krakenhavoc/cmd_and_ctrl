@@ -80,6 +80,7 @@ body anthropede/destroy-room
 body arcane-artisan/exile-linked-tokens
 body arcane-denial/draws
 body arcbond/reflect-the-damage
+body arcbond/reflect-the-damage-dealt-at-one-time
 body archangel-avacyn/transform
 body argentum-masticore/destroy
 body armix-filigree-thrasher/shrink
@@ -181,6 +182,7 @@ body cyclops-superconductor/damage
 body dahar-master/damage
 body dain-ironfoot/attach-axe
 body dalkovan-encampment/warriors
+body damage/gain-that-much-dealt-at-one-time
 body damage/gap5-d073-paladin-of-prahv-gain
 body damage/old-b071-return-the-listed-object
 body damage/s82-old-b782-that-much-to-its-controller
@@ -2753,6 +2755,9 @@ condition damage/phage-avatar-target-combat-to-creature
 condition damage/that-creature-combat-to-opponent
 condition damage/that-creature-combat-to-player
 condition damage/the-chosen-creature-is-dealt-damage
+condition damage/the-named-creature-deals-combat-damage-at-one-time
+condition damage/the-named-creature-deals-damage-at-one-time
+condition damage/the-named-creature-is-dealt-damage-at-one-time
 condition damage/your-creature-combat-damage-to-a-player
 condition damage/your-creatures-combat-damage-each-player
 condition departed/player-loses-with-counter
