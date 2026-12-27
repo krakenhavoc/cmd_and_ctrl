@@ -483,6 +483,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		if v, why, ok := p.libraryTopReturnValue(st, cp); ok {
 			return v, why
 		}
+		// #8338: a hand row that discards its card to venture
+		// (venture_hand_row.go).
+		if v, why, ok := p.handVentureRowValue(st, cp); ok {
+			return v, why
+		}
 		v := p.cfg.ActivateBase
 		reason := "activate"
 		// ADR 0106 §1 decision 8 (owner decision 2): an "Any player may
@@ -753,6 +758,13 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				rowTargets = st.dropIndestructible(rowTargets)
 			}
 		}
+		// #8669: and what its pick's controller keeps (destroy_rows_kept.go).
+		var keptWaste float64
+		if !across && src != nil {
+			if row := rowAt(src, cp.AbilityIndex); row != nil && destroyOnlyLabel(p.cfg, row.Label) {
+				keptWaste = p.destroyRowKeptWaste(st, rowTargets)
+			}
+		}
 		// #7253: a goad at a creature the bot already goaded does
 		// nothing (goad_regoad.go).
 		if p.cfg.GoadSkipsGoaded && !across && src != nil {
@@ -911,7 +923,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			return p.countedLossEntry(st, entryAtDrawsX(entryAtX(rowEntryFor(src, cp.AbilityIndex, t), cp.XValue, p.cfg.PriceXPumps), cp.XValue, p.cfg.PriceTargetDrawsX))
 		}, nil, src)
 		st.grantPay, st.moveDraws = nil, 0
-		targetV += benefitV + tapV + pmV + animV + fightV + dblV
+		targetV += benefitV + tapV + pmV + animV + fightV + dblV - keptWaste
 		if pmPriced {
 			targetsPriced = true
 		}
@@ -1129,6 +1141,13 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 					}
 					v += iv
 				}
+			}
+			// #8338: the ventures the activation sets off on the bot's
+			// own triggers: a Clue beside Thorough Investigation,
+			// Immovable Rod's untap (venture_activation.go).
+			if av := p.ventureActivationValue(st, src, row, cp.SacrificeIDs); av > 0 {
+				v += av
+				reason += " (sets off a venture)"
 			}
 			if tv, ok := p.teamPumpValue(st, src, row); ok {
 				if !purposed {
@@ -2326,6 +2345,13 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		return suicideValue, "cast declined: the life it loses would take it below the floor"
 	} else {
 		v -= life
+	}
+	// #8543 (conditional_returns.go): Victimize's sacrifice, and nothing
+	// returned without one.
+	if cost, declined := p.returnTermsCost(st, card, cp); declined != "" {
+		return emptyReturnValue, declined
+	} else {
+		v -= cost
 	}
 	// #6793 (symmetric_damage.go): Descent into Avernus kills whoever
 	// has the least life first.

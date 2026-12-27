@@ -41,8 +41,8 @@ func init() {
 		Static: []game.StaticAbility{{
 			Label: "Creatures your opponents control with power less than Baeloth Barrityl's power are goaded.",
 			Layer: game.Layer6Ability,
-			AppliesTo: func(target *game.Card, _ *game.Game, source *game.Card) bool {
-				return target.IsCreature() && target.Controller != source.Controller
+			AppliesTo: func(target *game.Card, g *game.Game, source *game.Card) bool {
+				return target.IsCreature() && g.IsOpponent(source.Controller, target.Controller)
 			},
 			Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, source *game.Card) {
 				c.PowerGatedGoads = append(c.PowerGatedGoads, game.PowerGatedGoad{Source: source.InstanceID, By: source.Controller})

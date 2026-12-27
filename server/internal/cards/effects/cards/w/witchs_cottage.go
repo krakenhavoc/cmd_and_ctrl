@@ -32,7 +32,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
 				effects.Optional(
-					effects.On(game.EventETB, effects.SelfEnteredUntapped,
+					effects.WhenThisEntersIf(effects.SelfEnteredUntapped,
 						"Witch's Cottage — put a creature card on top of your library",
 						effects.PutChosenTargetOnTopOfLibrary),
 					"Witch's Cottage — put target creature card from your graveyard on top of your library?"),

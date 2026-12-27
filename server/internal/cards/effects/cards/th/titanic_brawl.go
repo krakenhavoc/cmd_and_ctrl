@@ -24,7 +24,7 @@ func init() {
 		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets: effects.Clauses(
 			effects.TargetCreature("target creature you control", effects.YouControl()),
-			effects.TargetCreature("target creature you don't control", effects.OpponentControls()),
+			effects.TargetCreature("target creature you don't control", effects.YouDontControl()),
 		),
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsLessIfItTargets(1, "This spell costs {1} less to cast if it targets a creature you control with a +1/+1 counter on it.",

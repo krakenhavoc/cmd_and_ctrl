@@ -23,7 +23,7 @@ func init() {
 			effects.Optional(effects.Targeting(
 				effects.WhenThisEnters("Somberwald Stag — it fights target creature you don't control",
 					effects.B30SourceFightsFirstLegalTarget),
-				effects.TargetCreature("target creature you don't control", effects.OpponentControls())),
+				effects.TargetCreature("target creature you don't control", effects.YouDontControl())),
 				"Somberwald Stag — have it fight target creature you don't control?"),
 		},
 	})

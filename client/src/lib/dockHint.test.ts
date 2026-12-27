@@ -358,3 +358,11 @@ describe("passHint while players choose for their triggers in turn order (#7468)
     expect(passHint(v, true)).toBe(line);
   });
 });
+
+describe("passHint with attackers staged (#8790)", () => {
+  it("names the step the attack moves to, not end of combat", () => {
+    const v = view("declare_attackers");
+    expect(passHint(v, true)).toBe("passing moves to End Combat");
+    expect(passHint(v, true, 3)).toBe("attacking moves to Declare Blockers");
+  });
+});

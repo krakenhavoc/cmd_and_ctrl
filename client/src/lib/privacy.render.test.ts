@@ -278,6 +278,23 @@ describe("Delete my account", () => {
     expect(get(route).name).toBe("login");
   });
 
+  // #8781: what goes that other people notice, or that nothing else names.
+  it("says it cancels scheduled tables and removes friends, pods, cubes and the model key", () => {
+    session.set(person());
+    const { container } = render(DeleteAccount as never, {} as never);
+    const said = container.querySelector(".what")!.textContent!.replace(/\s+/g, " ");
+    expect(said).toContain("Cancelled: every scheduled table and weekly series you host");
+    for (const thing of [
+      "drafts and cubes",
+      "friends",
+      "blocks",
+      "pod",
+      "AI model key",
+      "share link",
+    ])
+      expect(said).toContain(thing);
+  });
+
   it("shows the server's refusal and keeps the session when a table is still live", async () => {
     session.set(person());
     const message =

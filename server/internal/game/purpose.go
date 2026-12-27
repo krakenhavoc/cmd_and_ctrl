@@ -225,6 +225,12 @@ type Purpose struct {
 	// Deadbridge Chant's "When this enchantment enters, mill ten cards." 10,
 	// which a cast sets off.
 	SelfMills int
+	// SelfMillsCounted is set when the cards a triggered row mills its
+	// controller are a count taken as it resolves, and names what is
+	// counted (#8706): "source_power" on The Sabertooth Wizard's "whenever
+	// this creature attacks, mill cards equal to its power". SelfMills is
+	// then zero. Allowed only on a self_attacks row.
+	SelfMillsCounted MillCount
 	// ShieldsController is set on a flash permanent that keeps combat
 	// damage from killing its controller the turn it enters (#7116):
 	// Selfless Squire's "prevent all damage that would be dealt to you
@@ -2278,6 +2284,9 @@ const (
 	// MillCountYourHand counts the cards in its controller's hand: The
 	// Water Crystal.
 	MillCountYourHand MillCount = "cards_in_your_hand"
+	// MillCountSourcePower counts its source's power: The Sabertooth
+	// Wizard's self-mill on attacking (Purpose.SelfMillsCounted, #8706).
+	MillCountSourcePower MillCount = "source_power"
 )
 
 // ManaCount is Purpose.ManaCounted: what a counted ritual counts (#7242).
@@ -2442,6 +2451,12 @@ type TargetPurpose struct {
 	// creature it is for one turn (its attack and its enters effect), as
 	// unearth is priced, not as a permanent it keeps.
 	ReanimatesForTurn bool
+	// ReturnTerms is set beside Reanimates when the return comes with a
+	// condition or a charge the plain flag does not say (#8543):
+	// Victimize's sacrifice, Footsteps of the Goryo's end step. Nil is an
+	// unconditional return the caster keeps. A reader that does not know
+	// the terms must not count the return.
+	ReturnTerms *ReturnTerms
 	// Exiles is set when the spell or ability exiles the picked card from
 	// its graveyard (#4559): Lion Sash and Scavenging Ooze. The bot prices
 	// the pick by what the exile takes away, not as a card it could use:
@@ -2649,6 +2664,40 @@ type TargetPurpose struct {
 	// Daredevil. Declared only on a clause that picks a card in a
 	// graveyard.
 	CastsThisTurn bool
+}
+
+// ReturnTerms is TargetPurpose.ReturnTerms (#8543): what a declared
+// reanimation asks for, or takes back, beside putting the picked card
+// onto the battlefield. Each field is the printed clause; the zero value
+// of a field is "the card does not say so".
+type ReturnTerms struct {
+	// Cards is the exact number of cards the clause names, when that is
+	// more than one: Victimize's "choose two target creature cards" is 2,
+	// and it can't be cast with fewer (CR 601.2c). An "up to" clause
+	// leaves it out.
+	Cards int
+	// SacrificesCreature: the return happens only if its controller
+	// sacrifices a creature as the spell resolves (Victimize). It is not a
+	// cost: the spell can be cast with no creature and then does nothing.
+	SacrificesCreature bool
+	// Tapped: the returned cards enter tapped (Victimize).
+	Tapped bool
+	// SacrificedAtEndStep: the returned creature is sacrificed at the
+	// beginning of the next end step and gains no haste (Footsteps of the
+	// Goryo). ReanimatesForTurn is the other one-turn return, with haste
+	// and an exile.
+	SacrificedAtEndStep bool
+	// OffMainBlight: outside its controller's own main phase the spell
+	// then blights this much (CR 701.68a), the returned creature among the
+	// choices (Dose of Dawnglow 2).
+	OffMainBlight int
+	// MaxManaValue is the greatest mana value a card the clause names may
+	// have (Proclamation of Rebirth 1). Zero is no limit.
+	MaxManaValue int
+	// KickedGainsLife is set beside Purpose.LosesLifeTargetManaValue when a
+	// cast that pays the card's one kicker gains its controller that much
+	// life instead (Sheoldred's Restoration).
+	KickedGainsLife bool
 }
 
 // What Purpose.SizeCounts names (#6699): the permanents of a kind its
@@ -3767,6 +3816,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		RefundsLands:               p.RefundsLands + o.RefundsLands,
 		ReturnsLandsToHand:         p.ReturnsLandsToHand + o.ReturnsLandsToHand,
 		SelfMills:                  p.SelfMills + o.SelfMills,
+		SelfMillsCounted:           cmp.Or(p.SelfMillsCounted, o.SelfMillsCounted),
 		MillPlan:                   p.MillPlan || o.MillPlan,
 		ShieldsController:          p.ShieldsController || o.ShieldsController,
 		// Declared on the card alone, so at most one half has them.

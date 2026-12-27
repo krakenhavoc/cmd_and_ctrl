@@ -52,7 +52,10 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.TriggerWithPurpose(effects.Targeting(
 				effects.AtYourEndStep("Betor, Ancestor's Voice — +1/+1 counters equal to the life you gained, then return a creature card within the life you lost",
-					betorEndStep),
+					// Each clause is re-checked on its own (CR 608.2b), so a
+					// creature that left in response costs the counters and
+					// nothing else.
+					effects.Do(effects.CountersForLifeGainedOnClause{Slot: 0}, effects.ReanimateClause{Slot: 1})),
 				effects.Clauses(
 					effects.Beneficial(effects.Another(effects.TargetCreature("up to one other target creature you control",
 						effects.YouControl())).WithCount(0, 1)),
@@ -62,26 +65,4 @@ func init() {
 			), effects.ForTargets(effects.Reanimates(1))), // #6699
 		},
 	})
-}
-
-// betorEndStep resolves both sentences in printed order: the counters
-// on clause 0's creature, then the return of clause 1's card. Each
-// clause is re-checked on its own (CR 608.2b), so a creature that left
-// in response costs the counters and nothing else.
-func betorEndStep(g *game.Game, item *game.StackItem) error {
-	ctx := effects.NewContext(g, item)
-	if t, ok := ctx.ClauseTarget(0); ok && t.Kind == game.TargetCard {
-		// The number is read as the ability RESOLVES, so life gained
-		// in response counts — the printed clause names no fixed
-		// amount at announce.
-		if gained := effects.B15LifeGainedThisTurn(g, item.Controller); gained > 0 {
-			if err := (effects.AddCounter{Target: t.ID, Kind: game.CounterPlusOne, N: gained}).Apply(ctx); err != nil {
-				return err
-			}
-		}
-	}
-	if t, ok := ctx.ClauseTarget(1); ok && t.Kind == game.TargetCard {
-		return effects.ReturnFromGraveyard{Target: t.ID, Dest: game.ZoneBattlefield}.Apply(ctx)
-	}
-	return nil
 }

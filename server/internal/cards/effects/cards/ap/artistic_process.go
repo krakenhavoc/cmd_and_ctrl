@@ -27,7 +27,7 @@ func init() {
 				effects.SocB20DamageToTheModeTarget(6)), effects.ForTargets(effects.DamageToTarget(0, 6))),
 			effects.ModeWithPurpose(effects.ModeDoing("Artistic Process deals 2 damage to each creature you don't control.", nil,
 				func(_ *game.StackItem, ctx *effects.Context, _ int) error {
-					return effects.DamageEachMatching(ctx, effects.And(effects.Creature(), effects.OpponentControls()), 2)
+					return effects.DamageEachMatching(ctx, effects.And(effects.Creature(), effects.YouDontControl()), 2)
 				}),
 				game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 2, OpponentsOnly: true}}),
 			effects.ModeDoing("Create a 3/3 blue and red Elemental creature token with flying. It gains haste until end of turn.", nil,

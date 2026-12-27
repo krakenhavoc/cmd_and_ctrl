@@ -83,5 +83,5 @@ func abolethSpawnEntryTrigger(ev game.Event, source *game.Card, _ game.Character
 	if entered == nil || !entered.HasType("Creature") {
 		return false
 	}
-	return entered.Controller != uuid.Nil && entered.Controller != source.Controller
+	return entered.Controller != uuid.Nil && g.IsOpponent(source.Controller, entered.Controller)
 }

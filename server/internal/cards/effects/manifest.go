@@ -63,6 +63,12 @@ func (m Manifest) Apply(ctx *Context) error {
 	return nil
 }
 
+// Footprint is game.FootprintManifest for the item's own controller
+// (Primordial Mist, #8741); another player's manifest is not described.
+func (m Manifest) Footprint() (game.FootprintStep, bool) {
+	return game.FootprintStep{Kind: game.FootprintManifest, N: m.N}, m.N > 0 && m.Player == uuid.Nil
+}
+
 // faceDownWardCost is the ward disguise and cloak give the face-down
 // object — {2} on every card that prints either (CR 702.168a,
 // CR 701.58a). Like morph's {3}, it is the KEYWORD's number and not

@@ -48,7 +48,7 @@ func init() {
 func smaugTreasures(g *game.Game, item *game.StackItem) error {
 	n := 0
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.Controller != item.Controller && c.IsArtifact() {
+		if g.IsOpponent(item.Controller, c.Controller) && c.IsArtifact() {
 			n++
 		}
 	}

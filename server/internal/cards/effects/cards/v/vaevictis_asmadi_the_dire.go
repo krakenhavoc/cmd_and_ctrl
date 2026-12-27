@@ -41,9 +41,9 @@ func init() {
 					vaevictisAttack),
 				effects.Clauses(
 					effects.TargetPermanent("target permanent you control", effects.YouControl()),
-					effects.ForNthOpponent(1, effects.TargetPermanent("target permanent controlled by the first opponent after you in turn order")),
-					effects.ForNthOpponent(2, effects.TargetPermanent("target permanent controlled by the second opponent after you in turn order")),
-					effects.ForNthOpponent(3, effects.TargetPermanent("target permanent controlled by the third opponent after you in turn order")),
+					effects.ForNthPlayer(1, effects.TargetPermanent("target permanent controlled by the first player after you in turn order")),
+					effects.ForNthPlayer(2, effects.TargetPermanent("target permanent controlled by the second player after you in turn order")),
+					effects.ForNthPlayer(3, effects.TargetPermanent("target permanent controlled by the third player after you in turn order")),
 				)),
 		},
 	})

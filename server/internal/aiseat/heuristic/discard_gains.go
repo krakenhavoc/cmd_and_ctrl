@@ -80,6 +80,12 @@ func (p *Policy) discardGains(st *state, ch *protocol.PendingChoiceView, named [
 				// A card that returns itself comes back once: the larger
 				// of the two credits, not both (discard_return.go).
 				best = max(best, st.returnedWorth(c)-st.bestReturnable(lt)-st.returnCredit(p.cfg, c))
+				continue
+			}
+			// #8543 (conditional_returns.go): Victimize, by what it
+			// would return more, less its sacrifice.
+			if gain := p.returnTermsDiscardGain(st, by, c); gain > 0 {
+				best = max(best, gain-st.returnCredit(p.cfg, c))
 			}
 		}
 	}
@@ -264,7 +270,8 @@ func (p *Policy) keepsDiscardToReturn(st *state, ch *protocol.PendingChoiceView)
 		return lt != nil && slices.Contains(lt.Cards, c.InstanceID) && worth >= st.bestReturnable(lt)
 	}
 	for i := range st.seat.Hand.Cards {
-		if returns(st.seat.Hand.Cards[i].InstanceID) {
+		id := st.seat.Hand.Cards[i].InstanceID
+		if returns(id) || p.returnTermsKeepGain(st, id, c) > st.convertTokenValue(p.cfg, false) {
 			return true
 		}
 	}

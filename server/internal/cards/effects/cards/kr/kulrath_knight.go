@@ -30,8 +30,8 @@ func init() {
 		Static: []game.StaticAbility{{
 			Label: "Creatures your opponents control with counters on them can't attack or block.",
 			Layer: game.Layer6Ability,
-			AppliesTo: func(target *game.Card, _ *game.Game, source *game.Card) bool {
-				if !target.IsCreature() || target.Controller == source.Controller {
+			AppliesTo: func(target *game.Card, g *game.Game, source *game.Card) bool {
+				if !target.IsCreature() || !g.IsOpponent(source.Controller, target.Controller) {
 					return false
 				}
 				for _, n := range target.Counters {

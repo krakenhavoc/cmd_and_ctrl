@@ -30,7 +30,7 @@ func init() {
 			Layer:    game.Layer7PT,
 			SubLayer: game.SubLayer7C_Modify,
 			AppliesTo: func(target *game.Card, g *game.Game, source *game.Card) bool {
-				return target.Controller != source.Controller &&
+				return g.IsOpponent(source.Controller, target.Controller) &&
 					effects.TribeFilter{Chosen: true}.Matches(target, g, source)
 			},
 			Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {

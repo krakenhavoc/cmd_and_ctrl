@@ -1988,7 +1988,7 @@ func OpponentsArtifactsEnterTapped(label string) game.ReplacementEffect {
 				return false
 			}
 			entering, ok := g.LookupCardForEffect(ev.CardID)
-			if !ok || entering.Controller == src.Controller {
+			if !ok || !g.IsOpponent(src.Controller, entering.Controller) {
 				return false
 			}
 			return entering.IsArtifact()

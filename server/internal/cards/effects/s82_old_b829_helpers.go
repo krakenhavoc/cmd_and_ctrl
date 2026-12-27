@@ -18,7 +18,7 @@ func OpponentControlsColorPermanentB829(g *game.Game, source *game.Card, color s
 	}
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
-		if c.Controller != source.Controller && c.Controller != uuid.Nil && c.HasColor(color) {
+		if g.IsOpponent(source.Controller, c.Controller) && c.Controller != uuid.Nil && c.HasColor(color) {
 			return true
 		}
 	}

@@ -33,7 +33,7 @@ func init() {
 			Apply: func(c *game.Characteristic, _ *game.Card, g *game.Game, source *game.Card) {
 				n := 0
 				for _, land := range g.BattlefieldCardsForEffect() {
-					if land.Controller != source.Controller && land.IsLand() && !effects.IsBasicLand(land) {
+					if g.IsOpponent(source.Controller, land.Controller) && land.IsLand() && !effects.IsBasicLand(land) {
 						n++
 					}
 				}

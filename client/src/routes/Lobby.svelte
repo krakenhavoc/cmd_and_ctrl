@@ -38,7 +38,7 @@
   import { canArrangeTeams, roleOfTableSeat, swapOptions, teamOfTableSeat } from "../lib/teams";
   import NewTableRow from "../lib/components/NewTableRow.svelte";
   import ScheduledSection from "../lib/components/ScheduledSection.svelte";
-  import { SCHEDULE_NEW_HASH } from "../lib/scheduled";
+  import { clockText, SCHEDULE_NEW_HASH } from "../lib/scheduled";
   import { session, LobbyApiError } from "../lib/session";
   import { lobbyErrorMessage } from "../lib/serverFull";
   import { adminNotice, isAdmin as isAdminSession } from "../lib/admin";
@@ -76,6 +76,7 @@
     HISTORY_FIRST,
     HISTORY_ID,
     HISTORY_STEP,
+    heldSlot,
     historyRows,
     lobbyPrimary,
     lobbySlots,
@@ -535,6 +536,10 @@
     const region = document.getElementById(botPickerID(g.id));
     region?.scrollIntoView?.({ block: "nearest" });
     region?.focus({ preventScroll: true });
+  }
+
+  function heldText(g: GameMeta): string {
+    return g.held_until ? `Held until ${clockText(g.held_until)}` : "Held";
   }
 
   function botPickerID(gameID: string): string {
@@ -1999,16 +2004,18 @@
                           : undefined}
                       />
                     {:else}
+                      {@const isHeld = heldSlot(g, lobbySlots(g), i)}
                       <SeatTile
                         seat={i}
                         p={null}
                         team={teamOfTableSeat(g, i)}
                         role={roleOfTableSeat(g, i)}
-                        oninvite={invitesPlayers(g)
+                        held={isHeld ? heldText(g) : ""}
+                        oninvite={invitesPlayers(g) && !isHeld
                           ? (el) => toggleInviteMenu(g, el, i)
                           : undefined}
                         inviteExpanded={inviteMenu?.gameID === g.id && inviteMenu.from === i}
-                        addBot={canManageBots(g) && botPickerFor !== g.id
+                        addBot={canManageBots(g) && botPickerFor !== g.id && !isHeld
                           ? { disabled: botBusy, onclick: () => void openBotPicker(g) }
                           : undefined}
                       />
@@ -2728,7 +2735,7 @@
     font-family: var(--font-mono);
     font-size: 12px;
     font-weight: 500;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
 
   /* A signed-in person's empty Now (ADR 0112 §1 item 7). */
@@ -3280,7 +3287,7 @@
   .confirm .hint {
     margin-top: 4px;
     font-size: 11.5px;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .confirm-actions {
     display: flex;
@@ -3424,9 +3431,6 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .hwhen {
-    color: var(--fg-dim);
-  }
   .hact {
     display: flex;
     align-items: center;
@@ -3444,7 +3448,7 @@
     border-color: var(--border-strong);
   }
   .chip.result.archived {
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     border-color: var(--border-strong);
     border-style: dashed;
   }

@@ -31,7 +31,7 @@ func init() {
 		Targets: effects.Clauses(
 			effects.TargetCreature("target creature you control", effects.YouControl()),
 			effects.TargetCreature("up to one other target legendary creature you control", effects.YouControl(), effects.Legendary()).WithCount(0, 1),
-			effects.TargetCreature("target creature you don't control", effects.OpponentControls()),
+			effects.TargetCreature("target creature you don't control", effects.YouDontControl()),
 		),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			victim, ok := ctx.ClauseTarget(2)

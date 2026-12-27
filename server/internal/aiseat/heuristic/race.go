@@ -265,29 +265,19 @@ func (p *Policy) raceWith(st *state, def *SeatEval, committed, joinable []*proto
 	if len(committed) > 0 {
 		first = 0
 	}
-	var best *racePlan
-	var bestKey swingKey
 	var spare *bool
-	for k := first; k <= len(joinable); k++ {
-		if budget != nil {
-			if *budget <= 0 {
-				return nil
-			}
-			*budget--
-		}
-		swing := make([]*protocol.CardView, 0, len(committed))
-		swing = append(swing, committed...)
-		swing = append(swing, joinable[:k]...)
+	// try is the plan for one swing: nil when it doesn't race.
+	try := func(swing []*protocol.CardView) *racePlan {
 		e, ok := p.raceIfAny(st, def, swing, blockers)
 		if !ok {
-			continue
+			return nil
 		}
 		// #7413: a free kill that buys a next-turn kill one removal
 		// can't stop is not refused while the reserve is spare
 		// (race_spare_reserve.go); the free kills still rank it.
 		if p.cfg.RaceRefusesFreeKills && e.now < def.Life && p.givesFreeKill(st, def, committed, swing, blockers, e) &&
 			!(soonest && p.spareSure(st, def, committed, swing, e, &spare)) {
-			continue
+			return nil
 		}
 		plan := &racePlan{
 			target: def.ID, swing: swing,
@@ -302,21 +292,45 @@ func (p *Policy) raceWith(st *state, def *SeatEval, committed, joinable []*proto
 		if e.now >= def.Life {
 			turns = 1
 		}
-		key := swingKey{turns: turns, sure: e.sure()}
+		plan.key = swingKey{turns: turns, sure: e.sure()}
 		if p.cfg.RaceSparesFreeKills {
-			key.lost = p.freeLosses(st, def, swing, blockers)
+			plan.key.lost = p.freeLosses(st, def, swing, blockers)
 		}
 		// #7413: a next-turn kill one removal can't stop, while the
 		// reserve is spare (race_spare_reserve.go).
 		if turns == 2 && p.spareReserveOnce(st, &spare) && (st.fragileNext(def, e) || p.swingPunished(st, committed, swing)) {
-			key.fragile = 1
+			plan.key.fragile = 1
 		}
-		plan.key = key
-		if best == nil || key.beats(bestKey) {
-			best, bestKey = plan, key
+		return plan
+	}
+	var best *racePlan
+	for k := first; k <= len(joinable); k++ {
+		if budget != nil {
+			if *budget <= 0 {
+				return nil
+			}
+			*budget--
+		}
+		swing := make([]*protocol.CardView, 0, len(committed)+k)
+		swing = append(swing, committed...)
+		swing = append(swing, joinable[:k]...)
+		plan := try(swing)
+		if plan == nil {
+			continue
+		}
+		if !soonest {
+			return plan
+		}
+		if best == nil || plan.key.beats(best.key) {
+			best = plan
 		}
 	}
-	return best
+	if !soonest {
+		return nil
+	}
+	// #8744: a mana creature the race doesn't need stays home
+	// (race_tapper_home.go).
+	return p.raceSparesTappers(st, def, committed, blockers, best, try)
 }
 
 // swingKey is how Config.RaceEndsSoonest ranks the swings that qualify

@@ -37,7 +37,7 @@ func init() {
 					Label: "Kogla and Yidaro — trample and haste"}.Apply(ctx)
 			}),
 		effects.ModeDoing("It fights target creature you don't control.",
-			effects.Harmful(effects.TargetCreature("target creature you don't control", effects.OpponentControls())),
+			effects.Harmful(effects.TargetCreature("target creature you don't control", effects.YouDontControl())),
 			effects.ThisFightsTheModesTarget),
 	)
 	effects.Register(effects.Spec{

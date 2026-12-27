@@ -22,7 +22,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Targets: effects.Clauses(
 			effects.TargetCreature("target creature you control", effects.YouControl()),
-			effects.TargetCreature("target creature you don't control", effects.OpponentControls()),
+			effects.TargetCreature("target creature you don't control", effects.YouDontControl()),
 		),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.BounceEachLegalTarget(ctx.Game, item)

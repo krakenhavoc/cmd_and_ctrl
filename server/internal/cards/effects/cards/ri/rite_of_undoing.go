@@ -29,7 +29,7 @@ func init() {
 		Delve:        true,
 		Targets: effects.Clauses(
 			effects.TargetPermanent("target nonland permanent you control", effects.Nonland(), effects.YouControl()),
-			effects.TargetPermanent("target nonland permanent you don't control", effects.Nonland(), effects.OpponentControls()),
+			effects.TargetPermanent("target nonland permanent you don't control", effects.Nonland(), effects.YouDontControl()),
 		),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			var ids []uuid.UUID

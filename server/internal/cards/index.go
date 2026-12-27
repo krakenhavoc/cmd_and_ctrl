@@ -489,6 +489,10 @@ type Index struct {
 	byName map[string]Card
 	// byAlias keeps printing titles separate so they never shadow real names.
 	byAlias map[string]Card
+	// plainNames maps a byName or byAlias key with its accents folded
+	// away to that key, for the names that have accents (#8762): a player
+	// who types "Nazgul" means "Nazgûl".
+	plainNames map[string]string
 	// byOracle resolves an oracle_id — the printing-independent card
 	// identity Scryfall issues once per card — to one representative
 	// printing. The card-effect catalog is keyed by oracle_id
@@ -694,6 +698,7 @@ func (i *Index) Load(path string) (int, error) {
 	i.byID = loaded
 	i.byName = byName
 	i.byAlias = byAlias
+	i.plainNames = plainNames(byName, byAlias)
 	i.byOracle = byOracle
 	i.bySetNo = bySetNo
 	i.tokenPool = tokenPool
@@ -803,22 +808,36 @@ func (i *Index) FindByName(name string) (Card, bool) {
 	}
 	i.mu.RLock()
 	defer i.mu.RUnlock()
+	if c, ok := i.lookupName(key); ok {
+		return c, true
+	}
+	if slash := strings.IndexByte(key, '/'); slash > 0 {
+		return i.lookupName(strings.TrimRight(key[:slash], " "))
+	}
+	return Card{}, false
+}
+
+// lookupName finds a normalised name: as it is spelt, then with its
+// accents folded away on both sides. The caller holds the lock.
+func (i *Index) lookupName(key string) (Card, bool) {
 	if c, ok := i.byName[key]; ok {
 		return c, true
 	}
 	if c, ok := i.byAlias[key]; ok {
 		return c, true
 	}
-	if slash := strings.IndexByte(key, '/'); slash > 0 {
-		front := strings.TrimRight(key[:slash], " ")
-		if c, ok := i.byName[front]; ok {
-			return c, true
-		}
-		if c, ok := i.byAlias[front]; ok {
-			return c, true
-		}
+	plain := foldAccents(key)
+	if full, ok := i.plainNames[plain]; ok {
+		plain = full
 	}
-	return Card{}, false
+	if plain == key {
+		return Card{}, false
+	}
+	if c, ok := i.byName[plain]; ok {
+		return c, true
+	}
+	c, ok := i.byAlias[plain]
+	return c, ok
 }
 
 // Search returns up to limit cards whose name contains q, ranked
@@ -1082,8 +1101,11 @@ func isPlayablePrint(c Card) bool {
 // lookup. Trims leading/trailing whitespace, collapses internal
 // whitespace runs to a single space, and lowercases. Keeps
 // punctuation (apostrophes, commas, hyphens) intact — "Jace, the
-// Mind Sculptor" and "Sol Ring" both survive.
+// Mind Sculptor" and "Sol Ring" both survive. Typographic quotes,
+// hyphens and spaces, which phones, documents and chat apps put in, are
+// read as the plain ones.
 func normalizeName(s string) string {
+	s = typographic.Replace(s)
 	// Trim edges.
 	start, end := 0, len(s)
 	for start < end && isASCIISpace(s[start]) {
@@ -1170,6 +1192,17 @@ func (i *Index) Put(c Card) {
 		}
 	}
 	indexName(i.byName, c)
+	if i.plainNames == nil {
+		i.plainNames = make(map[string]string)
+	}
+	for k, v := range plainNames(map[string]Card{normalizeName(c.Name): c}) {
+		i.plainNames[k] = v
+	}
+	for _, face := range c.CardFaces {
+		for k, v := range plainNames(map[string]Card{normalizeName(face.Name): c}) {
+			i.plainNames[k] = v
+		}
+	}
 }
 
 // indexName files c in byName under its printed name and under each of

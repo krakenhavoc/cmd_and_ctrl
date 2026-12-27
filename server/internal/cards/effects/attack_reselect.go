@@ -43,7 +43,7 @@ func EntersDuringDeclareAttackers(ev game.Event, source *game.Card, _ game.Chara
 // first option, "Keep attacking …", asked at resolution where the
 // card prints it rather than as a yes/no when the trigger fires.
 func ReselectTargetAttackerTrigger(label string) game.TriggeredAbility {
-	t := On(game.EventETB, EntersDuringDeclareAttackers, label, reselectTargetedAttacker)
+	t := WhenThisEntersIf(EntersDuringDeclareAttackers, label, reselectTargetedAttacker)
 	t.Targets = TargetCreature("target attacking creature", AttackingCreature())
 	return t
 }
@@ -78,7 +78,7 @@ func reselectTargetedAttacker(g *game.Game, item *game.StackItem) error {
 // turn comes, because the engine's prompt builder finds it no longer
 // attacking and asks nothing.
 func ReselectEachAttackerTrigger(label string) game.TriggeredAbility {
-	return On(game.EventETB, EntersDuringDeclareAttackers, label, reselectEachAttacker)
+	return WhenThisEntersIf(EntersDuringDeclareAttackers, label, reselectEachAttacker)
 }
 
 func reselectEachAttacker(g *game.Game, item *game.StackItem) error {

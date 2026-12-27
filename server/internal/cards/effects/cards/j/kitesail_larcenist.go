@@ -23,7 +23,7 @@ import (
 //     controls" is one "up to one" clause per player, each bound to its
 //     player: the controller's own (another artifact or creature, so
 //     never the Larcenist itself), then the 1st, 2nd and 3rd seats after
-//     theirs in turn order (controlledByNthOpponent, Lich's Relic's
+//     theirs in turn order (ControlledByNthPlayer, Lich's Relic's
 //     binding). A clause for a seat the table does not have offers
 //     nothing. Binding is the point: a permanent that changes hands in
 //     response is an illegal target for the clause it was chosen under
@@ -78,7 +78,7 @@ func init() {
 
 // kitesailLarcenistClauses is "for each player, up to one other target
 // artifact or creature that player controls": the controller's clause
-// first, then one per opponent seat in turn order.
+// first, then one per other player in turn order.
 func kitesailLarcenistClauses() *game.TargetSpec {
 	artifactOrCreature := effects.Or(effects.Artifact(), effects.Creature())
 	yours := effects.Another(effects.TargetPermanent("up to one other target artifact or creature you control",
@@ -86,8 +86,8 @@ func kitesailLarcenistClauses() *game.TargetSpec {
 	var rest []*game.TargetSpec
 	for n := 1; n < game.MaxPlayers; n++ {
 		rest = append(rest, effects.TargetPermanent(
-			"up to one target artifact or creature controlled by the "+effects.NthOpponentWords[n]+" opponent after you in turn order",
-			effects.ControlledByNthOpponent(n), artifactOrCreature).WithCount(0, 1))
+			"up to one target artifact or creature controlled by the "+effects.NthOpponentWords[n]+" player after you in turn order",
+			effects.ControlledByNthPlayer(n), artifactOrCreature).WithCount(0, 1))
 	}
 	return effects.Clauses(yours, rest...)
 }

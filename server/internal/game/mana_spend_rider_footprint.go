@@ -58,6 +58,6 @@ func (g *Game) manaRiderTriggerAccessLocked(t *StackItem) (triggerAccess, bool) 
 		}
 	}
 	g.markRulesLocked(&a)
-	a.steps = rider.Footprint
+	a.steps = append(rider.Footprint[:len(rider.Footprint):len(rider.Footprint)], a.folded...)
 	return a, true
 }

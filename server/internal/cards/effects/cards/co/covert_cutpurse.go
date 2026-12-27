@@ -41,7 +41,7 @@ func init() {
 		AlternativeCosts: []game.AlternativeCost{effects.Disturb("{4}{B}")},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WhenThisEnters("Covert Cutpurse — destroy target creature you don't control that was dealt damage this turn", effects.DestroyChosenPermanent),
-				effects.TargetCreature("target creature you don't control that was dealt damage this turn", effects.OpponentControls(), effects.DealtDamageThisTurn())),
+				effects.TargetCreature("target creature you don't control that was dealt damage this turn", effects.YouDontControl(), effects.DealtDamageThisTurn())),
 		},
 	})
 	effects.Register(effects.Spec{

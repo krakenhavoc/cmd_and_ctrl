@@ -32,7 +32,7 @@ func init() {
 			effects.ModeWithPurpose(effects.ModeDoing("Creatures you don't control get -2/-0 until end of turn.", nil,
 				func(_ *game.StackItem, ctx *effects.Context, _ int) error {
 					return effects.BoostUntilEOT{
-						Match: effects.And(effects.Creature(), effects.OpponentControls()),
+						Match: effects.And(effects.Creature(), effects.YouDontControl()),
 						Power: -2,
 						Label: "Urza's Command — creatures you don't control get -2/-0",
 					}.Apply(ctx)

@@ -49,8 +49,8 @@ func init() {
 		// ADR 0126 §6: one creature with power 2 or less survives on each board.
 		Purpose: game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, Partial: true}},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return ev.CardID == source.InstanceID && effects.B16EnteredFromStack(g, source.InstanceID)
+			effects.WhenThisEntersIf(func(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				return effects.B16EnteredFromStack(g, source.InstanceID)
 			}, "Unstable Glyphbridge — choose a creature with power 2 or less for each player, destroy the rest", unstableGlyphbridgeEnters),
 		},
 		Activated: []effects.ActivatedAbility{

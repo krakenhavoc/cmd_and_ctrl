@@ -3,8 +3,8 @@ package game
 import "testing"
 
 // trigger_keyword_grant_steps_8089_test.go — #8089: the steps ADR 0018's
-// eighty-eighth to ninety-fourth amendments read (#8508, #8581, #8648,
-// #8674, #8673, #8617) are on neither of the keyword write class's lists, alone or after a step that
+// eighty-eighth to ninety-sixth amendments read (#8508, #8581, #8648,
+// #8674, #8673, #8617, #8741, #8742) are on neither of the keyword write class's lists, alone or after a step that
 // is, so an item with one keeps the prompt beside a keyword grant.
 func TestTheNewestStepsAreNotKnownToReadNoKeyword(t *testing.T) {
 	draw := FootprintStep{Kind: FootprintDraw, N: 1}
@@ -15,7 +15,9 @@ func TestTheNewestStepsAreNotKnownToReadNoKeyword(t *testing.T) {
 		FootprintMayPayMana, FootprintPumpOtherAttackers, FootprintSubjectDamagesTarget,
 		FootprintNextSpellPromise, FootprintReturnTargetByExperience, FootprintCondition,
 		FootprintEvolve, FootprintKeywordOnSubject, FootprintTransformSourceAtCounters,
-		FootprintSacrificeSource,
+		FootprintSacrificeSource, FootprintUntapCounteredYouControl, FootprintManifest,
+		FootprintCounterOnDamager, FootprintDamageOtherOpponents, FootprintDamagedPlayerLosesHalfLife,
+		FootprintGainControlOfDamagedPlayersArtifacts, FootprintRemoveCounterFromDamagedPlayersExile,
 	} {
 		s := FootprintStep{Kind: k, N: 1}
 		if keywordBlindSteps([]FootprintStep{s}) || keywordBlindSteps([]FootprintStep{draw, s}) || keywordBlindSteps([]FootprintStep{s, draw}) {

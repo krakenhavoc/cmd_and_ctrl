@@ -321,6 +321,23 @@ type LethalConfig struct {
 	// commander one hit from lethal commander damage is worth
 	// (RemovalByThreat).
 	LethalClockFloor float64
+	// OneDrawFromLethal prices removal of an opposing creature without
+	// which its controller's next all-in swing at the bot (as
+	// CommanderSwingLethal counts it) is no longer lethal now, or no
+	// longer one card short of lethal (one_draw_lethal.go, #8587, ADR
+	// 0247 §3). Lethal now is priced at least LethalClockFloor; one card
+	// short at LethalClockFloor times min(1, chance / OneDrawLethalShare),
+	// where the chance that seat holds or draws a burn spell, pump or
+	// hasty body by its next turn is read from public information only:
+	// a card the bot has seen in its hand, its commanders' colours, its
+	// hand and library counts, and Commander base rates. Off (the
+	// baseline and `heuristic-without:OneDrawFromLethal`) only a
+	// commander was priced for making a swing lethal.
+	OneDrawFromLethal bool
+	// OneDrawLethalShare is the chance of the card that makes a swing
+	// lethal that OneDrawFromLethal prices at the full lethal-threat
+	// level.
+	OneDrawLethalShare float64
 	// TrimLethalPush aims an all-in swing at one seat and stops adding
 	// attackers once the ones declared at it kill it on their own
 	// (lethal_push.go, #3615): the bot sent its whole team at a seat
@@ -357,6 +374,21 @@ type LethalConfig struct {
 	// priced at least LethalClockFloor. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-without:DrainLoopLethal`.
 	DrainLoopLethal bool
+	// OneDrawFromLoop prices an opponent one piece from a drain loop
+	// (one_draw_win.go, #8587, ADR 0247 amendment 5): it holds one half
+	// on the battlefield, and the chance it draws or holds the other by
+	// its next turn is read from public information only (a half the bot
+	// has seen in its hand, its colours, its hand and library counts,
+	// the halves it has already lost, and oneDrawLoopDeckShare). Removal
+	// at the lone half, and a counter at it as a spell, are priced at
+	// LethalClockFloor times min(1, chance / OneDrawWinShare). Needs
+	// DrainLoopLethal. Off (the baseline and
+	// `heuristic-without:OneDrawFromLoop`) a lone Sanguine Bond is an
+	// enchantment of no special worth, whatever the bot has seen.
+	OneDrawFromLoop bool
+	// OneDrawWinShare is the chance of completing a win by the next turn
+	// that OneDrawFromLoop prices at the full lethal-threat level.
+	OneDrawWinShare float64
 	// PriceAltWins reads a card's declared alternate win
 	// (Purpose.WinsGame, alt_win.go, #8277): removal at an opposing
 	// permanent whose win holds now is priced at least AltWinMetFloor
@@ -604,6 +636,10 @@ func lethalDefaults(c *LethalConfig) {
 	c.LethalHitByLife = true
 	// #6660: a commander that makes its seat's swing lethal.
 	c.CommanderSwingLethal = true
+	// #8587: and any creature that makes a swing lethal, now or one
+	// card short, from public information.
+	c.OneDrawFromLethal = true
+	c.OneDrawLethalShare = oneDrawLethalShare
 	// #6773: the least power that makes the kill.
 	c.PushLeastPower = true
 	c.PushOverkill = 0.05
@@ -613,6 +649,9 @@ func lethalDefaults(c *LethalConfig) {
 	c.TrimLethalPush = true
 	// #8011: an assembled Sanguine Bond loop is the game.
 	c.DrainLoopLethal = true
+	// #8587: and one piece from it, from public information.
+	c.OneDrawFromLoop = true
+	c.OneDrawWinShare = oneDrawWinShare
 	// #8277: a Felidar Sovereign at 40 life wins at the next upkeep.
 	c.PriceAltWins = true
 	c.AltWinNearShare = altWinNearShare
@@ -724,11 +763,15 @@ func lethalBaseline(c *LethalConfig) {
 	c.PushByKill = false
 	c.LethalHitByLife = false
 	c.CommanderSwingLethal = false
+	c.OneDrawFromLethal = false
+	c.OneDrawLethalShare = 0
 	c.TrimLethalPush = false
 	c.PushLeastPower = false
 	c.PushOverkill = 0
 	c.PushOverkillCapped = false
 	c.DrainLoopLethal = false
+	c.OneDrawFromLoop = false
+	c.OneDrawWinShare = 0
 	c.PriceAltWins = false
 	c.AltWinNearShare = 0
 	c.AltWinMetFloor = 0

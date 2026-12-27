@@ -41,7 +41,7 @@ func init() {
 					return false
 				}
 				target, ok := g.LookupCardForEffect(ev.DamageTarget)
-				return ok && target.IsCreature() && target.Controller != src.Controller
+				return ok && target.IsCreature() && g.IsOpponent(src.Controller, target.Controller)
 			},
 			Replace: func(ev *game.ReplacementEvent, g *game.Game, _ *game.Card) error {
 				n, target := ev.DamageAmount, ev.DamageTarget

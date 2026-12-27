@@ -26,7 +26,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WhenThisEnters(shieldBrokerLabel, resolveShieldBroker),
-				effects.TargetCreature("target noncommander creature you don't control", effects.OpponentControls(), shieldBrokerNoncommander)),
+				effects.TargetCreature("target noncommander creature you don't control", effects.YouDontControl(), shieldBrokerNoncommander)),
 		},
 	})
 }

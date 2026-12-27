@@ -352,7 +352,10 @@ export function pushDockRequest(request: DockRequest): DockHandle {
 //   - while focus is in a text field, select or contenteditable;
 //   - for Enter on a focused control (a button, a link, a board card):
 //     Enter belongs to the control that has focus. The dock's own
-//     buttons press themselves and stop the key there;
+//     buttons press themselves and stop the key there. #8787: unless the
+//     focus is only what a mouse click left behind (`pointerFocus`). The
+//     player who clicked a target or a mode sees no focus ring, only the
+//     button that says Enter, so Enter is that button's;
 //   - when something already handled the key (defaultPrevented), with
 //     a modifier held, or mid-composition.
 
@@ -399,6 +402,26 @@ export interface DockKeyContext {
   // dock's own sheet (PR 6) is on screen. A sheet's layer does not
   // count, because its Enter and Escape are this handler's.
   modalOpen: boolean;
+  // #8787: the control the last mouse click or tap left focused, or null.
+  // Tab to it instead and it is not this.
+  pointerFocus?: EventTarget | null;
+}
+
+// dockTakesEnter: the control under focus has it only from a click, and
+// the open request has a button that says Enter. Enter is then the
+// request's and never the control's, even while that button is disabled:
+// pressing it must not un-pick what was just picked (#8787).
+export function dockTakesEnter(
+  e: Pick<KeyboardEvent, "key" | "target">,
+  request: DockRequest | null | undefined,
+  ctx: DockKeyContext,
+): boolean {
+  if (e.key !== "Enter" || ctx.modalOpen || !request || !takesBar(request)) return false;
+  if (!ctx.pointerFocus || e.target !== ctx.pointerFocus) return false;
+  if (isTypingTarget(e.target) || !isControlTarget(e.target)) return false;
+  return [request.primary, ...(request.secondary ?? [])].some((a) =>
+    (a?.keyShortcuts ?? "").split(/\s+/).includes("Enter"),
+  );
 }
 
 // dockKeyFor is the window handler's whole decision: the action this
@@ -423,7 +446,9 @@ export function dockKeyFor(
   if (e.shiftKey || e.ctrlKey || e.altKey || e.metaKey) return null;
   if (ctx.modalOpen) return null;
   if (isTypingTarget(e.target)) return null;
-  if (e.key === "Enter" && isControlTarget(e.target)) return null;
+  if (e.key === "Enter" && isControlTarget(e.target) && !dockTakesEnter(e, request, ctx)) {
+    return null;
+  }
   return dockKeyAction(request, e.key);
 }
 

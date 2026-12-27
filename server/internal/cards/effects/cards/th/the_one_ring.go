@@ -64,8 +64,8 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"indestructible"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return ev.CardID == source.InstanceID && effects.B16EnteredFromStack(g, source.InstanceID)
+			effects.WhenThisEntersIf(func(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				return effects.B16EnteredFromStack(g, source.InstanceID)
 			}, "The One Ring — protection from everything until your next turn", theOneRingShield),
 			effects.AtYourUpkeep("The One Ring — lose 1 life for each burden counter", theOneRingUpkeepBurden),
 		},

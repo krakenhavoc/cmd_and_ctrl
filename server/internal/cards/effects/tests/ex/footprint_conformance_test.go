@@ -50,6 +50,9 @@ type conformanceCase struct {
 	// departed destroys the item's source before the probe, so a damage
 	// step deals its damage as the source last existed (CR 608.2h).
 	departed bool
+	// diedSource is departed for a dies trigger: the item's triggering event
+	// is the source's own death, its object the source as it was (#8684).
+	diedSource bool
 	// movedOn then exiles it from the graveyard, so no last-known record
 	// matches the card any more (a commander gone to the command zone).
 	movedOn bool
@@ -192,13 +195,20 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"GainLife": {step: effects.GainLife{Amount: 3}},
 	// "You lose N life" (Bitterblossom, Phyrexian Arena, #7779).
 	"GainLife:loss": {step: effects.GainLife{Amount: -2}},
-	"DrawCards":     {step: effects.DrawCards{N: 2}},
-	"MillCards":     {step: effects.MillCards{N: 2}},
+	// #8684: "it deals damage equal to its power to each opponent" from a
+	// source that died, at its last-known power, and from the entering
+	// subject.
+	"ItDiedDealsDamageEqualToItsPowerToEachOpponent":     {step: effects.ItDiedDealsDamageEqualToItsPowerToEachOpponent{}, diedSource: true},
+	"TheSubjectDealsDamageEqualToItsPowerToEachOpponent": {step: effects.TheSubjectDealsDamageEqualToItsPowerToEachOpponent{}, subject: true},
+	"DrawCards": {step: effects.DrawCards{N: 2}},
+	"MillCards": {step: effects.MillCards{N: 2}},
 	// #8129: Stella Lee's impulse draw, both windows.
 	"ExileTopYouMayPlay":                 {step: effects.ExileTopYouMayPlay{N: 2}},
 	"ExileTopYouMayPlay:until-next-turn": {step: effects.ExileTopYouMayPlay{N: 1, Window: effects.ImpulseUntilEndOfYourNextTurn}},
 	// #8460: Valakut Exploration's, linked to its source.
 	"ExileTopYouMayPlay:while-exiled-with-source": {step: effects.ExileTopYouMayPlay{N: 1, Window: effects.ImpulseWhileExiledWithSource}},
+	// #8680: Theater of Horrors' exile, linked to its source with no grant.
+	"ExileTopYouMayPlay:linked-by-source-static": {step: effects.ExileTopYouMayPlay{N: 1, Window: effects.ImpulseLinkedBySourceStatic}},
 	"Scry": {step: effects.Scry{N: 2}},
 	// A proliferate (#8464) over a creature with a +1/+1 counter and a
 	// player with an experience counter, every candidate chosen.
@@ -340,6 +350,8 @@ var footprintConformanceCases = map[string]conformanceCase{
 	},
 	"DamageController:departed": {step: effects.DamageController{N: 2}, departed: true},
 	"TargetPlayerLosesLife":     {step: effects.TargetPlayerLosesLife{N: 2}, targetPlayer: true},
+	// #8719: Vein Ripper's "target opponent loses 2 life and you gain 2 life".
+	"TargetPlayerLosesYouGain": {step: effects.TargetPlayerLosesYouGain{N: 2}, targetPlayer: true},
 	// #7754: Hellrider's ping, and "to defending player" as it resolves.
 	"DamageAttackedPlayer": {step: effects.DamageAttackedPlayer{N: 2}, attacked: true},
 	// #7824: Underworld Dreams' and Sheoldred's opponent who drew.
@@ -440,11 +452,42 @@ var footprintConformanceCases = map[string]conformanceCase{
 	// and "untap all lands you control", and Sword of Fire and Ice's
 	// "2 damage to any target" at a player.
 	"DamagedPlayerDiscardsStep": {step: effects.DamagedPlayerDiscardsStep{N: 1}, damaged: true},
+	// #8742: "whenever this creature deals combat damage to a player" bodies
+	// that act on the board or on life totals.
+	"CounterOnTheDamager":                {step: effects.CounterOnTheDamager{Kind: game.CounterPlusOne, N: 1}, damaged: true},
+	"ThatMuchToEachOtherOpponent":        {step: effects.ThatMuchToEachOtherOpponent{}, damaged: true},
+	"TheDamagedPlayerLosesHalfTheirLife": {step: effects.TheDamagedPlayerLosesHalfTheirLife{}, damaged: true},
+	"GainControlOfTheDamagedPlayersArtifacts": {step: effects.GainControlOfTheDamagedPlayersArtifacts{Label: "Conformance theft"}, damaged: true,
+		board: func(g *game.Game, me *game.Player) {
+			for _, p := range g.Seats {
+				effectstest.PushCatalogPermanent(g, p.ID, "Conformance Relic", "Artifact", "", false)
+				effectstest.PushCatalogPermanent(g, p.ID, "Conformance Golem", "Artifact Creature — Golem", "", false)
+			}
+		}},
+	"RemoveHitCounterDrawAndTreasures": {step: effects.RemoveHitCounterDrawAndTreasures{}, damaged: true,
+		setup: func(_ *testing.T, g *game.Game, me *game.Player, _ uuid.UUID) {
+			for i := 0; i < 2; i++ {
+				g.Exile.Cards = append(g.Exile.Cards, game.Card{InstanceID: uuid.New(), Name: "Conformance Marked",
+					TypeLine: "Creature — Bear", Owner: g.Seats[1].ID, Controller: g.Seats[1].ID, Counters: map[string]int{"hit": 1}})
+			}
+		}},
 	// #8379: Sword of Body and Mind's "that player mills ten cards".
 	"DamagedPlayerMills": {step: effects.DamagedPlayerMills{N: 2}, damaged: true},
 	// #8545: Gonti's and Dream-Thief's Bandana's face-down exile of that
 	// player's top card.
 	"DamagedPlayerExilesTopToPlay": {step: effects.DamagedPlayerExilesTopToPlay{}, damaged: true},
+	// #8742: library and hand rows. The Hacker's source is probed both ways:
+	// the harness' creature entered this turn, or an earlier one.
+	"LookAtTopTakeOneRestOnBottom":      {step: effects.LookAtTopTakeOneRestOnBottom{N: 3, Label: "Footprint conformance — take one"}},
+	"MaySearchForSubtypeToHand":         {step: effects.MaySearchForSubtypeToHand{Subtype: "Ninja", Reason: "Footprint conformance — a Ninja card"}, setup: conformanceNinjaInLibrary},
+	"DamagedPlayerExilesTopPlayFree":    {step: effects.DamagedPlayerExilesTopPlayFree{N: 2}, damaged: true},
+	"EachPlayerExilesTopPlayOneForLife": {step: effects.EachPlayerExilesTopPlayOneForLife{SourceName: "Footprint conformance", AltCostKey: "nashi_moon_sages_scion", Label: "Footprint conformance"}},
+	"MayDrawThenDiscardUnlessEntered": {step: effects.MayDrawThenDiscardUnlessEntered{Question: "Draw a card?"},
+		setup: func(_ *testing.T, g *game.Game, _ *game.Player, src uuid.UUID) { delete(g.TurnTally.Entered, src) }},
+	"MayDrawThenDiscardUnlessEntered:entered": {step: effects.MayDrawThenDiscardUnlessEntered{Question: "Draw a card?"},
+		setup: func(_ *testing.T, g *game.Game, _ *game.Player, src uuid.UUID) {
+			g.TurnTally.Entered = map[uuid.UUID]int{src: 1}
+		}},
 	"UntapLandsYouControl": {step: effects.UntapLandsYouControl{},
 		board: func(g *game.Game, me *game.Player) {
 			effectstest.PushLand(g, me.ID, "Conformance Forest A")
@@ -461,6 +504,36 @@ var footprintConformanceCases = map[string]conformanceCase{
 			}
 		}},
 	"DamageChosenTargets": {step: effects.DamageChosenTargets{N: 2}, targetPlayer: true},
+	// #8741: Xolatoyac's untap, on a tapped creature with a counter, one
+	// with none and an opponent's.
+	"UntapCounteredPermanentsYouControl": {step: effects.UntapCounteredPermanentsYouControl{},
+		board: func(g *game.Game, me *game.Player) {
+			counted := effectstest.PushBattlefieldCreature(g, me.ID)
+			bare := effectstest.PushBattlefieldCreature(g, me.ID)
+			theirs := effectstest.PushBattlefieldCreature(g, g.Seats[1].ID)
+			g.WithWriteLock(func() {
+				for _, id := range []uuid.UUID{counted, theirs} {
+					_ = g.AddCounterForEffect(id, "flood", 1)
+				}
+				for _, id := range []uuid.UUID{counted, bare, theirs} {
+					_ = g.TapTargetForEffect(id)
+				}
+			})
+		}},
+	// #8741: Gadrak's Treasures, two nontoken creatures dead this turn.
+	"CreateTokensForEachNontokenDeathThisTurn": {step: effects.CreateTokensForEachNontokenDeathThisTurn{Template: effects.TreasureToken()},
+		setup: func(_ *testing.T, g *game.Game, _ *game.Player, _ uuid.UUID) { g.TurnTally.NontokenCreaturesDied = 2 }},
+	// #8741: Spawnbed Protector's return to hand, Primordial Mist's
+	// manifest and Betor's two sentences.
+	"ReturnChosenGraveyardCardsToHand": {step: effects.ReturnChosenGraveyardCardsToHand{}, graveyardTarget: "{2}{G}"},
+	"Manifest":                         {step: effects.Manifest{N: 2}},
+	"CountersForLifeGainedOnClause": {step: effects.CountersForLifeGainedOnClause{}, target: true,
+		setup: func(t *testing.T, g *game.Game, me *game.Player, src uuid.UUID) {
+			if err := g.ChangePlayerLifeForEffect(src, me.ID, 3); err != nil {
+				t.Fatal(err)
+			}
+		}},
+	"ReanimateClause": {step: effects.ReanimateClause{}, graveyardTarget: "{2}{G}"},
 	// #8298: Mimic Vat's "exile that card; if you do, return each other
 	// card exiled with it".
 	"ExileDeadCardReturnOthers": {step: effects.ExileDeadCardReturnOthers{}, imprints: true},
@@ -793,6 +866,11 @@ func confZoneOf(fp string) string {
 // conformancePaidCopy is Copy Catchers' paid branch under a test's own key.
 var conformancePaidCopy = effects.MayPayStep("test/footprint-conformance-paid-copy", effects.CreateTokenCopyOfThis{})
 
+// conformanceNinjaInLibrary gives me a Ninja to find.
+func conformanceNinjaInLibrary(_ *testing.T, _ *game.Game, me *game.Player, _ uuid.UUID) {
+	effectstest.PushLibraryCardForTest(me, game.Card{Name: "Conformance Ninja", TypeLine: "Creature — Human Ninja"})
+}
+
 func conformancePlains(g *game.Game, me *game.Player) {
 	effectstest.PushCatalogPermanent(g, me.ID, "Plains", "Basic Land — Plains", "", false)
 }
@@ -810,6 +888,17 @@ func answerConformancePrompts(t *testing.T, g *game.Game) {
 		case game.PendingChoiceChooseCards:
 			// A discard (#8346): the first card offered.
 			err = g.ResolveChooseCards(c.ID, c.Chooser, c.ChooseCards[:1])
+		case game.PendingChoiceConfirm:
+			// "You may draw a card" (#8742): yes.
+			err = g.ResolveConfirm(c.ID, c.Chooser, true)
+		case game.PendingChoicePutInLibrary:
+			// The rest of a look, on the bottom (#8742).
+			err = g.ResolvePutInLibrary(c.ID, c.Chooser, c.ScryCards, nil)
+		case game.PendingChoiceSearchLibrary:
+			// A "you may search" (#8742): search, and take the first match.
+			if err = g.BeginSearchLibrary(c.ID, c.Chooser); err == nil {
+				err = g.ResolveSearchLibrary(c.ID, c.Chooser, g.PendingChoices[0].SearchCards[:1])
+			}
 		case game.PendingChoiceOptionPick:
 			// Food or Treasure: the first answer.
 			err = g.ResolveOptionPick(c.ID, c.Chooser, 0)
@@ -878,6 +967,17 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 					me.Counters = map[string]int{}
 				}
 				me.Counters[game.CounterExperience] = c.experience
+			}
+			if c.diedSource {
+				g.WithWriteLock(func() {
+					if err := g.DestroyPermanentForEffect(src); err != nil {
+						t.Fatalf("destroying the source: %v", err)
+					}
+				})
+				item.Trigger = &game.TriggerContext{
+					Event:  game.Event{Kind: game.EventLTB, CardID: src, LastKnownController: me.ID, LastKnownTypes: []string{"Creature"}},
+					Object: &game.ObjectSnapshot{ID: src, Epoch: source.ObjectEpoch},
+				}
 			}
 			if c.departed {
 				g.WithWriteLock(func() {
@@ -1320,6 +1420,13 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 				if h := cardZoneHolder(b); h != uuid.Nil && decl.Cards[h] && still && confZoneOf(b) == "hand" &&
 					confZoneOf(a) == "battlefield" && decl.Emits[game.EventETB] &&
 					slices.ContainsFunc(decl.Entries, func(e game.FootprintEntryDeclaration) bool { return e.Controller == h && !e.Nonland }) {
+					continue
+				}
+				// A card manifested from a declared library (#8741): face
+				// down, whatever it is, by a step that declares the entry.
+				if h := cardZoneHolder(b); h != uuid.Nil && decl.Cards[h] && still && confZoneOf(b) == "library" &&
+					confZoneOf(a) == "battlefield" && strings.HasSuffix(a, "|true") && decl.Emits[game.EventETB] &&
+					slices.ContainsFunc(decl.Entries, func(e game.FootprintEntryDeclaration) bool { return e.Controller == h }) {
 					continue
 				}
 				t.Errorf("object %s changed undeclared: %q → %q", id, b, a)

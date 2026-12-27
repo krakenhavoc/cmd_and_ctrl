@@ -22,7 +22,7 @@ import (
 //
 // No simplification.
 func init() {
-	etb := effects.On(game.EventETB, effects.SelfEnteredUntapped, "Federation Outpost — choose one",
+	etb := effects.WhenThisEntersIf(effects.SelfEnteredUntapped, "Federation Outpost — choose one",
 		func(*game.Game, *game.StackItem) error { return nil })
 	etb.Modes = effects.ChooseOne(
 		effects.ModeDoing("You gain 2 life.", nil, func(item *game.StackItem, ctx *effects.Context, _ int) error {

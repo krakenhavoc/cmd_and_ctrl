@@ -35,7 +35,7 @@ func init() {
 					return effects.AttachedCreatureDealtCombatDamageToPlayer(ev, source, g)
 				},
 				Key:    "Scytheclaw — that player loses half their life, rounded up",
-				Effect: effects.TriggeringTargetLosesHalfTheirLife,
+				Effect: effects.Do(effects.TheDamagedPlayerLosesHalfTheirLife{}),
 			},
 		},
 		Activated: []effects.ActivatedAbility{effects.EquipAbility("{3}")},

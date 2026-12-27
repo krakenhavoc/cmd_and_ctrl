@@ -16,7 +16,9 @@ import {
   isAdminViewReturn,
   isDecksReturn,
   isReturnRoute,
+  isInviteReturn,
   isScheduledReturn,
+  rememberInviteReturn,
   rememberScheduledReturn,
   libraryDeckRequestable,
   rememberAfterSignIn,
@@ -330,5 +332,27 @@ describe("isReturnRoute: a scheduled table's page", () => {
     expect(takeAfterSignIn()).toBeNull();
     rememberScheduledReturn("#/lobby");
     expect(sessionStorage.getItem(AFTER_SIGN_IN_KEY)).toBeNull();
+  });
+});
+
+// #8807: a pod or friend invite opened signed out survives the sign-in.
+describe("isReturnRoute: an invite link", () => {
+  beforeEach(() => sessionStorage.clear());
+  afterEach(() => sessionStorage.clear());
+
+  it("brings a pod or friend invite back, once", () => {
+    for (const hash of ["#/pods/join/tok_1-a", "#/friends/add/tok_1-a"]) {
+      expect(isInviteReturn(hash)).toBe(true);
+      rememberInviteReturn(hash);
+      expect(takeAfterSignIn()).toBe(hash);
+      expect(takeAfterSignIn()).toBeNull();
+    }
+  });
+
+  it("stores nothing else", () => {
+    for (const hash of ["#/pods", "#/pods/p1", "#/lobby", "https://evil.example/#/pods/join/x"]) {
+      rememberInviteReturn(hash);
+      expect(sessionStorage.getItem(AFTER_SIGN_IN_KEY)).toBeNull();
+    }
   });
 });

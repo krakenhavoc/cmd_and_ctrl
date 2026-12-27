@@ -23,7 +23,7 @@ func OldB886PowerleechWhen(ev game.Event, source *game.Card, _ game.Characterist
 	case game.EventTapCard:
 		c, ok := g.LookupCardForEffect(ev.CardID)
 		return ok && g.Battlefield.Contains(ev.CardID) && c.HasCardType("artifact") &&
-			c.Controller != source.Controller
+			g.IsOpponent(source.Controller, c.Controller)
 	case game.EventActivateAbility, game.EventManaAbilityActivated:
 		return !ev.TapSymbol && ev.Actor != source.Controller &&
 			ActivationSourceMatches(g, ev, SourceOfType("Artifact"))

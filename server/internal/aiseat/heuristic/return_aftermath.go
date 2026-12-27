@@ -86,6 +86,11 @@ func (p *Policy) reanimationTargetLoss(st *state, c *protocol.CardView) float64 
 		if e == nil || !e.Reanimates || h.LegalTargets == nil || manaValue(h.ManaCost, 0) > st.manaSources()+1 {
 			continue
 		}
+		if e.ReturnTerms != nil {
+			// #8543 (conditional_returns.go).
+			worst = max(worst, p.returnTermsTargetLoss(st, h, c))
+			continue
+		}
 		worst = max(worst, p.targetLoss(st, h.LegalTargets, c))
 	}
 	return worst

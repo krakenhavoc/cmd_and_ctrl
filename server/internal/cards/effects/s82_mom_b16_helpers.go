@@ -11,13 +11,11 @@ import (
 // battle on the battlefield.
 func S82Mom16TargetOpponentOrBattle() *game.TargetSpec {
 	return &game.TargetSpec{
-		Mode:    "any",
-		Label:   "target opponent or battle",
-		Players: true,
-		PlayerOK: func(_ *game.Game, caster uuid.UUID, p *game.Player) bool {
-			return p.ID != caster
-		},
-		Zones: []game.ZoneKind{game.ZoneBattlefield},
+		Mode:     "any",
+		Label:    "target opponent or battle",
+		Players:  true,
+		PlayerOK: Opponent(),
+		Zones:    []game.ZoneKind{game.ZoneBattlefield},
 		CardOK: func(_ *game.Game, _ uuid.UUID, c game.Card, _ game.ZoneKind) bool {
 			return c.IsBattle()
 		},

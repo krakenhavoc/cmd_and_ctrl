@@ -25,7 +25,7 @@ func init() {
 			effects.WhenStateIfThisIsAnEnchantment("Hidden Predators — it becomes a 4/4 Beast creature",
 				func(g *game.Game, _ *game.Card, controller uuid.UUID) bool {
 					for _, c := range g.BattlefieldCardsForEffect() {
-						if c.IsCreature() && c.Controller != controller && c.CurrentPower() >= 4 {
+						if c.IsCreature() && g.IsOpponent(controller, c.Controller) && c.CurrentPower() >= 4 {
 							return true
 						}
 					}

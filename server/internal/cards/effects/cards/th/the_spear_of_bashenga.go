@@ -46,8 +46,8 @@ func init() {
 			effects.InterveningIf(effects.CondBoard{
 				Name: "there is no monarch",
 				Test: func(ctx *effects.Context) bool { return ctx.Game.Monarch == uuid.Nil },
-			}, effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return ev.CardID == source.InstanceID && g.Monarch == uuid.Nil
+			}, effects.WhenThisEntersIf(func(_ game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
+				return g.Monarch == uuid.Nil
 			}, "The Spear of Bashenga — you become the monarch", effects.Do(effects.BecomeTheMonarch{}))),
 			{
 				Watches: []game.EventKind{game.EventAttack},

@@ -63,7 +63,7 @@ func OpponentsPermanentsCantTurnFaceUpDuringYourTurn(label string) game.TurnFace
 		Label: label,
 		Forbids: func(q game.TurnFaceUpQuery) bool {
 			you := q.Source.Controller
-			return you != uuid.Nil && q.Card.Controller != you && IsYourTurn(q.Game, you)
+			return you != uuid.Nil && q.Game.IsOpponent(you, q.Card.Controller) && IsYourTurn(q.Game, you)
 		},
 	}
 }

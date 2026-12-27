@@ -7,7 +7,7 @@ import (
 )
 
 // keyword_blind.go is which statics read no keyword ability
-// (game.StaticAbility.KeywordBlind, #8089, #8488, ADR 0018's ninety-sixth
+// (game.StaticAbility.KeywordBlind, #8089, #8488, ADR 0018's ninety-ninth
 // amendment). The trigger-order check asks it of every static in play
 // before it reads past a keyword grant.
 //

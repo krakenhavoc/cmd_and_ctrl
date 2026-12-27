@@ -344,9 +344,24 @@ func YouControl() CardPredicate {
 	return func(_ *game.Game, caster uuid.UUID, c game.Card) bool { return c.Controller == caster }
 }
 
-// OpponentControls passes for cards controlled by someone other
-// than the caster.
+// OpponentControls is "an opponent controls" and "your opponents
+// control": cards controlled by one of the caster's opponents. At a table
+// with teams a teammate is not an opponent (CR 102.3), so a teammate's
+// permanents don't pass; a clause worded "you don't control" is
+// YouDontControl, which they do pass (#8732). At a free-for-all table the
+// two are the same.
 func OpponentControls() CardPredicate {
+	return func(g *game.Game, caster uuid.UUID, c game.Card) bool {
+		if g == nil {
+			return c.Controller != caster
+		}
+		return g.IsOpponent(caster, c.Controller)
+	}
+}
+
+// YouDontControl is "you don't control": cards controlled by anyone but
+// the caster, a teammate included.
+func YouDontControl() CardPredicate {
 	return func(_ *game.Game, caster uuid.UUID, c game.Card) bool { return c.Controller != caster }
 }
 
@@ -878,7 +893,7 @@ func AnotherPlayerControls(spec *game.TargetSpec) *game.TargetSpec {
 // 608.2b re-check, the client's picker and the bot's moves are one answer. A
 // walk with no fired trigger admits nothing.
 //
-//	WithTheSameManaValueAsIt(TargetCreature("up to one target creature you don't control with the same mana value", OpponentControls()))
+//	WithTheSameManaValueAsIt(TargetCreature("up to one target creature you don't control with the same mana value", YouDontControl()))
 func WithTheSameManaValueAsIt(spec *game.TargetSpec) *game.TargetSpec {
 	spec.ManaValueEqualsEventObject = true
 	return spec
@@ -1197,7 +1212,7 @@ func ACommander() CardPredicate {
 //	Targets: Clauses(
 //		TargetCreature("target creature you control", YouControl()),
 //		Distinct(TargetCreatureOrPlaneswalker(
-//			"target creature or planeswalker you don't control", OpponentControls())),
+//			"target creature or planeswalker you don't control", YouDontControl())),
 //	),
 //
 // The result IS the first clause with the rest hung off it, which is

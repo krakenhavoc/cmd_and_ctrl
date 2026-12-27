@@ -23,7 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Targets: effects.Clauses(
 			effects.TargetPermanent("target artifact you control", effects.Artifact(), effects.YouControl()),
-			effects.TargetPermanent("target artifact or creature you don't control", effects.Or(effects.Artifact(), effects.Creature()), effects.OpponentControls()),
+			effects.TargetPermanent("target artifact or creature you don't control", effects.Or(effects.Artifact(), effects.Creature()), effects.YouDontControl()),
 		),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			mine, okMine := ctx.ClauseTarget(0)

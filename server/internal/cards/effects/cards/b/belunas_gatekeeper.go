@@ -35,7 +35,7 @@ func init() {
 		Name:         "Entry Denied",
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetCreature("target creature you don't control with mana value 3 or less",
-			effects.OpponentControls(), effects.ManaValueLE(3)),
+			effects.YouDontControl(), effects.ManaValueLE(3)),
 		OnResolve: effects.BounceTheTarget,
 	})
 }
