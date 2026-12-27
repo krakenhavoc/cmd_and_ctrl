@@ -734,3 +734,26 @@ func TestASandboxEditNamesItsPlacer(t *testing.T) {
 		t.Errorf("placers = %v, want [the seat making the edit %v, the card's controller %v]", actors, other.ID, owner.ID)
 	}
 }
+
+// TestTheSandboxCounterVerbsRefuseAnEliminatedPlayer is #8853: a player who
+// has left the game (CR 800.4a) gets no counters by hand either, as the
+// effect path already refuses them.
+func TestTheSandboxCounterVerbsRefuseAnEliminatedPlayer(t *testing.T) {
+	g := newFourPlayerActiveGame(t)
+	gone := g.Seats[2]
+	if err := g.Concede(gone.ID); err != nil {
+		t.Fatalf("Concede: %v", err)
+	}
+	for name, do := range map[string]func() error{
+		"SetPoison":        func() error { return g.SetPoison(gone.ID, 1) },
+		"SetEnergy":        func() error { return g.SetEnergy(gone.ID, 1) },
+		"AddPlayerCounter": func() error { return g.AddPlayerCounter(gone.ID, CounterExperience, 1) },
+	} {
+		if err := do(); !errors.Is(err, ErrPlayerEliminated) {
+			t.Errorf("%s on an eliminated player: err = %v, want ErrPlayerEliminated", name, err)
+		}
+	}
+	if gone.Poison != 0 || gone.Energy != 0 || len(gone.Counters) != 0 {
+		t.Errorf("an eliminated player has counters: poison %d, energy %d, %v", gone.Poison, gone.Energy, gone.Counters)
+	}
+}
