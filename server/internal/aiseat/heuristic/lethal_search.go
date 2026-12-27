@@ -1295,6 +1295,9 @@ func lethalCombatWith(st *state, defender string, attackers, blockers []*protoco
 	}
 	// #6610: what the blocked team deals on (reflected_damage.go).
 	through = max(through, reflectedBound(st, defender, weighted, blockers))
+	// judged106: what the blocked attackers' deaths drain
+	// (attack_death_drains.go).
+	through = max(through, deathDrainBound(st, defender, weighted, blockers))
 	// #7841: what connects is lost twice over under Bloodletter in its
 	// controller's turn (life_amps.go).
 	through *= lifeTimes
