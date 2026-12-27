@@ -26,7 +26,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Static:       []game.StaticAbility{effects.GrantToAttached("fear")},
 		Triggered: []game.TriggeredAbility{
-			effects.OptionalDraw(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.OptionalDraw(effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.AttachedCreatureDealtCombatDamageToPlayer(ev, source, g)
 			}, "Mask of Riddles — draw a card", effects.Do(effects.DrawCards{N: 1})), "Mask of Riddles — draw a card?", 1),
 		},

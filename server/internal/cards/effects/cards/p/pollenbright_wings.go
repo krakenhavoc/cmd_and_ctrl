@@ -29,7 +29,7 @@ func init() {
 		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Static:       []game.StaticAbility{effects.GrantToAttached("flying")},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.AttachedCreatureDealtCombatDamageToPlayer(ev, source, g)
 			}, "Pollenbright Wings — create that many 1/1 green Saproling creature tokens",
 				effects.Do(effects.CreateTokensForEach{

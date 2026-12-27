@@ -34,8 +34,9 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Static:       []game.StaticAbility{effects.RestrictSelf(game.CantBeBlocked)},
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventDealDamage},
-			Key:     "Etrata, the Silencer — exile target creature that player controls with a hit counter; that player may lose; shuffle Etrata into your library",
+			Watches:     []game.EventKind{game.EventDealDamage},
+			DamageWatch: game.DamageWatch{CombatOnly: true},
+			Key:         "Etrata, the Silencer — exile target creature that player controls with a hit counter; that player may lose; shuffle Etrata into your library",
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return ev.Source == source.InstanceID && effects.CombatDamageToPlayerBy(ev, source.Controller, g)
 			},

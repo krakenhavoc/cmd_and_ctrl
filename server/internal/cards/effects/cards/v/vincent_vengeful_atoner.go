@@ -66,8 +66,9 @@ func init() {
 			effects.WheneverOneOrMoreCreaturesYouControlDealCombatDamageToAPlayer(nil,
 				"Vincent, Vengeful Atoner — put a +1/+1 counter on Vincent", effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
 			{
-				Watches: []game.EventKind{game.EventDealDamage},
-				Key:     "Vincent, Vengeful Atoner — Chaos: that much damage to each other opponent",
+				Watches:     []game.EventKind{game.EventDealDamage},
+				DamageWatch: game.DamageWatch{CombatOnly: true},
+				Key:         "Vincent, Vengeful Atoner — Chaos: that much damage to each other opponent",
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return effects.ThisDealtCombatDamageToAPlayer(ev, source, game.Characteristic{}, g) &&
 						ev.Target != source.Controller

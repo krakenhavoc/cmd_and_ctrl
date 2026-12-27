@@ -33,9 +33,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying", "trample"},
 		Triggered: []game.TriggeredAbility{{
-			Watches:   []game.EventKind{game.EventDealDamage},
-			AppliesTo: effects.ThisDealtCombatDamageToAPlayer,
-			Key:       "RMS Titanic — sacrifice it and create that many Treasure tokens",
+			Watches:     []game.EventKind{game.EventDealDamage},
+			DamageWatch: game.DamageWatch{CombatOnly: true},
+			AppliesTo:   effects.ThisDealtCombatDamageToAPlayer,
+			Key:         "RMS Titanic — sacrifice it and create that many Treasure tokens",
 			Build: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) *game.StackItem {
 				item := game.NewTriggeredItem(source, "RMS Titanic — sacrifice it and create that many Treasure tokens")
 				item.Params.Amount = ev.Amount

@@ -97,9 +97,10 @@ func B583TargetCreatureDamagesItself(_ *game.StackItem, ctx *Context) error {
 // untap during its controller's next untap step."
 func B583WhenThisDealsCombatDamageToACreatureTapFreeze(label string) game.TriggeredAbility {
 	return game.TriggeredAbility{
-		Watches:   []game.EventKind{game.EventDealDamage},
-		AppliesTo: ThisDealtCombatDamageToACreature,
-		Key:       label,
+		Watches:     []game.EventKind{game.EventDealDamage},
+		DamageWatch: game.DamageWatch{CombatOnly: true},
+		AppliesTo:   ThisDealtCombatDamageToACreature,
+		Key:         label,
 		Build: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {
 			item := game.NewTriggeredItem(source, label)
 			item.Params.Object = DamagedCreatureRef(g, ev.Target)
