@@ -474,3 +474,13 @@ and corrects one wording. The "no unblock" consequence above no longer holds.
   session marker a removed guest keeps their working session until it expires.
 - **Out of scope, still:** reporting a chat line directly from the chat panel;
   muting; a site-wide ban list; blocking a guest by anything but a name.
+
+## Amendment (2026-12-27, #8944): a bot passes quickly when there is nothing to watch
+
+**Status:** Accepted. **Owner decision (2026-12-27):** yes, at every pace.
+
+A bot's `MinThink` (§2.2) applied to every decision, passes included, unless passing was its only move (#2898). Bots pass one after another, so three of them could add about 2 s at Normal and 6 s at Slow to each empty step, on a person's own turn too.
+
+- **What changes:** a bot that chooses to pass while the stack is empty and no attack is under way does so at once, at every pace.
+- **What keeps its full time:** every real play; a pass on something on the stack (and ADR 0119's stack hold); and a pass from declare attackers to the end of combat once creatures are attacking, because ADR 0134 relies on that wait to leave the strike on screen.
+- **The cost:** a pause now ends in a play more often than not, so it can hint that a bot is holding something. The wait used to hide that. The owner accepted it for a faster turn.

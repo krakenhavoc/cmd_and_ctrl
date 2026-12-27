@@ -611,7 +611,8 @@ time a player would receive priority (CR 117.5, 603.3), and they resolve.
   it back. It is not part of a restore point; after a server restart the
   active player presses Pass turn again.
 - **A turn passed at a table of bots is slower than the old jump**: each bot
-  passes each step at its table pace.
+  passes each step at its table pace. (Since #8944, only during an attack or
+  with something on the stack; otherwise it passes at once.)
 
 The sandbox jump is unchanged and still reachable: `pass_turn`
 (`Game.PassTurn`). [ADR 0143](0143-gameplay-settings-overhaul.md) Q5 moves it to

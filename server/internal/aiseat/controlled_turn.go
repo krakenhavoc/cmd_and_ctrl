@@ -67,8 +67,8 @@ func (p controlledTurnPolicy) Decide(_ context.Context, in Input) (Decision, err
 // layer runs as that seat. ok is false when the runner should exit;
 // applied says whether the engine took the move.
 //
-// Paced like the seat's own decisions, except that a lone pass is not
-// held for (#2898). A pass is held, not sent, while the CR 732 loop
+// Paced like the seat's own decisions: a pass with nothing to decide or
+// nothing to watch is not held for (#2898, #8944). A pass is held, not sent, while the CR 732 loop
 // breaker suspends automatic passing, as the bot's own pass is — and,
 // like it, sent through a mandatory loop's notice (#2506, CR 732.4).
 func (r *Runner) playControlledTurn(ctx context.Context, moves []legal.Move, started time.Time, minThink time.Duration) (ok, applied bool) {
@@ -94,7 +94,7 @@ func (r *Runner) playWith(ctx context.Context, pol Policy, moves []legal.Move, s
 		r.log.Warn("bot holding the controlled turn: automatic passing is suspended by the loop breaker (CR 732)")
 		return true, false
 	}
-	if !onlyPass(moves) {
+	if !r.passesQuickly(mv, moves) {
 		r.pace(ctx, started, minThink)
 	}
 	if ctx.Err() != nil {

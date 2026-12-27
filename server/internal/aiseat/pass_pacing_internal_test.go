@@ -17,7 +17,8 @@ import (
 )
 
 // pass_pacing_internal_test.go pins #2898: a seat whose only legal move
-// is to pass skips MinThink, while the ADR 0119 §2 stack hold on another
+// is to pass skips MinThink, and #8944: so does one that chooses to pass
+// with an empty stack and no attack under way, while the ADR 0119 §2 stack hold on another
 // seat's item still applies and a window with a real choice is still
 // paced.
 
@@ -193,6 +194,87 @@ func TestPassOnlyWindowStillHoldsForAnotherSeatsStackItem(t *testing.T) {
 	}
 	if held := at.Sub(started); held < 2*time.Second {
 		t.Errorf("pass-only over an opponent's item landed after %v; the 2 s stack hold was skipped", held)
+	}
+	cancel()
+	waitDone(t, r)
+}
+
+// choosesPass passes whenever it may, whatever else is on offer.
+type choosesPass struct{}
+
+func (choosesPass) Name() string { return "chooses-pass" }
+
+func (choosesPass) Decide(_ context.Context, in Input) (Decision, error) {
+	return Decision{Index: PassIndex(in.Moves)}, nil
+}
+
+// #8944: a seat that could play a land and chooses to pass does so at once
+// on an empty stack, and still takes its think time while a creature is
+// attacking or an item is on the stack.
+func TestChosenPassIsQuickOnlyWithNothingToWatch(t *testing.T) {
+	const think = 700 * time.Millisecond
+	for _, c := range []struct {
+		name  string
+		setup func(t *testing.T, g *game.Game, active uuid.UUID)
+		quick bool
+	}{
+		{"empty stack", func(*testing.T, *game.Game, uuid.UUID) {}, true},
+		{"its own item on the stack", func(t *testing.T, g *game.Game, active uuid.UUID) { announce(t, g, active) }, false},
+		{"a creature attacking", func(_ *testing.T, g *game.Game, active uuid.UUID) {
+			bear := game.NewCard("Bear", active)
+			bear.TypeLine = "Creature — Bear"
+			bear.AttackingTarget = uuid.New()
+			g.Battlefield.Cards = append(g.Battlefield.Cards, bear)
+		}, false},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			room, active, _ := holdTable(t)
+			g := room.Game
+			for i := 0; i < 40 && g.Turn.Step != game.StepPrecombatMain; i++ {
+				if _, err := g.AdvanceStep(); err != nil {
+					t.Fatalf("AdvanceStep: %v", err)
+				}
+			}
+			c.setup(t, g, active)
+			if g.NothingToWatch() != c.quick {
+				t.Fatalf("NothingToWatch = %v, want %v", !c.quick, c.quick)
+			}
+			moves := legal.EnumerateFor(g, active)
+			pass := PassIndex(moves)
+			if pass < 0 {
+				t.Fatalf("fixture drifted: no pass on offer: %+v", moves)
+			}
+			// A second legal move, so the lone-pass rule cannot answer.
+			moves = append(moves, legal.Move{Kind: legal.KindLand})
+			r := &Runner{room: room, seat: active}
+			if got := r.passesQuickly(moves[pass], moves); got != c.quick {
+				t.Errorf("passesQuickly(pass) = %v, want %v", got, c.quick)
+			}
+			if r.passesQuickly(legal.Move{Kind: legal.KindLand}, moves) {
+				t.Error("a real play skipped its think time")
+			}
+		})
+	}
+
+	// And through a live runner, on the empty stack.
+	room, active, _ := holdTable(t)
+	for i := 0; i < 40 && room.Game.Turn.Step != game.StepPrecombatMain; i++ {
+		if _, err := room.Game.AdvanceStep(); err != nil {
+			t.Fatalf("AdvanceStep: %v", err)
+		}
+	}
+	rec := &firstMove{}
+	cfg := Config{MinThink: 10 * think, MaxThink: defaultMaxThink, Observer: rec}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	started := time.Now()
+	r := startRunner(t, ctx, room, active, choosesPass{}, cfg, nil, testLog())
+	at, moves, idx := rec.wait(t)
+	if onlyPass(moves) || moves[idx].Kind != legal.KindPass {
+		t.Fatalf("fixture drifted: want a chosen pass, got move %d of %+v", idx, moves)
+	}
+	if took := at.Sub(started); took >= 5*think {
+		t.Errorf("a chosen pass on an empty stack took %v; it should not be paced", took)
 	}
 	cancel()
 	waitDone(t, r)

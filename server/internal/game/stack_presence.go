@@ -52,3 +52,30 @@ func (g *Game) StackPresenceSnapshot() StackPresence {
 	}
 	return out
 }
+
+// NothingToWatch reports whether the table has nothing on screen that a
+// seat's pass would hurry past: the stack is empty and no attack is under
+// way. The bot runner passes without its think time when it holds (#8944).
+//
+// The blocks and damage steps always count as an attack, because the
+// attackers may have died in the damage people are still watching (ADR
+// 0134).
+func (g *Game) NothingToWatch() bool {
+	g.mu.RLock()
+	defer g.mu.RUnlock()
+	if len(g.StackMeta) > 0 {
+		return false
+	}
+	switch g.Turn.Step {
+	case StepDeclareBlockers, StepFirstStrikeDamage, StepCombatDamage, StepLastStrikeDamage:
+		return false
+	}
+	if g.Battlefield != nil {
+		for i := range g.Battlefield.Cards {
+			if g.Battlefield.Cards[i].AttackingTarget != uuid.Nil {
+				return false
+			}
+		}
+	}
+	return true
+}

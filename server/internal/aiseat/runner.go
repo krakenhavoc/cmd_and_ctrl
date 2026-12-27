@@ -732,7 +732,7 @@ func (r *Runner) step(ctx context.Context) bool {
 		// look precognitive) is skipped. The stack hold below is a
 		// different wait, for the people reading another seat's item
 		// (ADR 0119 §2), and still applies.
-		if !onlyPass(moves) {
+		if !r.passesQuickly(mv, moves) {
 			r.pace(ctx, started, minThink)
 		}
 		if mv.Kind == legal.KindPass && stackHold > 0 && !r.holdForStack(ctx, stackHold) {
@@ -1183,6 +1183,15 @@ func (r *Runner) holdForStack(ctx context.Context, hold time.Duration) bool {
 // to decide, so no reason to look like it is deciding (#2898).
 func onlyPass(moves []legal.Move) bool {
 	return len(moves) == 1 && moves[0].Kind == legal.KindPass
+}
+
+// passesQuickly reports whether mv is a pass that needs no think time:
+// the seat's one legal move, or a choice to do nothing with an empty
+// stack and no attack to watch (#8944, ADR 0075's 2026-12-27 amendment).
+// Three bots thinking in turn before doing nothing made every empty step
+// of a person's own turn seconds long.
+func (r *Runner) passesQuickly(mv legal.Move, moves []legal.Move) bool {
+	return onlyPass(moves) || (mv.Kind == legal.KindPass && r.room.Game.NothingToWatch())
 }
 
 // pace holds the runner so the decision takes at least minThink of
