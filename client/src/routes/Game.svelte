@@ -5419,6 +5419,13 @@
     flex-direction: column;
     gap: 0.6rem;
   }
+  /* A <section> inside the route's own: not the full-screen one. */
+  .life-history-seat {
+    position: static;
+    flex: none;
+    padding: 0;
+    gap: 0;
+  }
   .life-history-seat-name {
     display: flex;
     align-items: center;

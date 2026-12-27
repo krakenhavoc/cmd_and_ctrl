@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { L } from "../../client/src/lib/labels";
 import { COMMANDER_NAME } from "./deck-fixture";
 import { adminLogin, createGame, startGameAs, uploadDeckAs } from "./lobby-api";
 import { closeAll, joinAsPlayer, type JoinedPlayer } from "./players";
@@ -217,6 +218,24 @@ test("a four-seat table at 200% browser zoom", async ({ browser, request }) => {
       await page.mouse.move(size.width / 2, 20);
       await expect(zoom).toHaveCount(0);
     }
+
+    // 5. Life history lists every seat inside its own panel.
+    await page.setViewportSize(FULL);
+    const dock = page.getByRole("region", { name: L.actions, exact: true });
+    await dock.getByRole("button", { name: "more actions" }).click();
+    await dock.getByText("Life history", { exact: true }).click();
+    const history = page.locator("#life-history-popover");
+    await expect(history.locator("h4")).toHaveCount(players.length);
+    const outside = await history.evaluate((el) => {
+      const p = el.getBoundingClientRect();
+      return [...el.querySelectorAll("h4")]
+        .filter((h) => {
+          const r = h.getBoundingClientRect();
+          return r.left < p.left || r.right > p.right || r.top < p.top || r.bottom > p.bottom;
+        })
+        .map((h) => h.textContent?.trim().replace(/\s+/g, " "));
+    });
+    expect(outside, "life totals printed outside the life history panel").toEqual([]);
   } finally {
     admins.forEach((c) => c.close());
     await closeAll(...players);
