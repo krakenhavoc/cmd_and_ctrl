@@ -1250,6 +1250,9 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 	// heldRem is the best instant removal held for an opponent's turn
 	// (hold_removal.go).
 	heldRem, heldRemVal := -1, 0.0
+	// heldRemAll is every such cast over the bar, with its price.
+	var heldRemAll []int
+	var heldRemAllVals []float64
 	// heldDraw is the best draw instant held for the end step before the
 	// bot's turn (eot_draws.go).
 	heldDraw, heldDrawVal := -1, 0.0
@@ -1338,6 +1341,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			// window's best move either, so no plan is weighed against it.
 			if v > threshold && (heldRem < 0 || v > heldRemVal) {
 				heldRem, heldRemVal = i, v
+			}
+			if v > threshold {
+				// #8622 (cleanup_held_mana.go): every held cast, not only
+				// the best, since the cleanup may discard another one.
+				heldRemAll, heldRemAllVals = append(heldRemAll, i), append(heldRemAllVals, v)
 			}
 			continue
 		}
@@ -1629,6 +1637,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 	if p.takeSpendsHeld(st, moves, take, takeVal, heldIdx, heldVals) {
 		// #7084 (held_spend.go): at instant speed the take waits while
 		// it would leave a held card worth more uncastable.
+		take = -1
+	}
+	if p.takeStrandsDoomedHeld(st, moves, take, takeVal, heldRemAll, heldRemAllVals) {
+		// #8622 (cleanup_held_mana.go): nor, in the second main phase, the
+		// mana of a held card the cleanup discards.
 		take = -1
 	}
 	if p.takeSpendsFlashHold(st, moves, take, takeVal, heldFlash, heldFlashVal) {
