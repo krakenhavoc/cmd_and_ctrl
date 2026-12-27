@@ -25,13 +25,25 @@ func (g *Game) EntryCastFromHandForEffect(ev *ReplacementEvent) bool {
 // is turning into a permanent was cast from, and the player who cast it
 // (its controller): Starting Town NPC's "each creature card you cast from
 // exile enters ... with an additional +1/+1 counter" (S11-09). ok is false
-// for every entry that is not a resolving spell and for a copy of a spell,
-// which was not cast.
+// for every entry that is not a resolving spell and for a copy put onto the
+// stack, which was not cast (CR 707.10). A copy that was cast (CR 707.12)
+// answers like any other spell.
 //
 // Caller must hold g.mu (read or write).
 func (g *Game) EntrySpellCastFromForEffect(ev *ReplacementEvent) (zone ZoneKind, caster uuid.UUID, ok bool) {
-	if ev == nil || ev.stackItem == nil || ev.stackItem.IsCopy {
+	if ev == nil || !ev.stackItem.WasCast() {
 		return "", uuid.Nil, false
 	}
 	return ev.stackItem.CastFromZone, ev.stackItem.Controller, true
+}
+
+// EntryWasCastForEffect reports whether an entry event is a spell that was
+// cast becoming a permanent: a card coming off the stack, or the token a
+// copy that was cast (CR 707.12) becomes, which arrives from no zone (CR
+// 608.3f). False for the token of a copy put onto the stack, which was not
+// cast (CR 707.10), and for everything put onto the battlefield.
+//
+// Caller must hold g.mu (read or write).
+func (g *Game) EntryWasCastForEffect(ev *ReplacementEvent) bool {
+	return ev != nil && (ev.OldZone == ZoneStack || ev.stackItem.WasCast())
 }

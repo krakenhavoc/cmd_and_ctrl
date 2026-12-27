@@ -352,7 +352,11 @@ func (g *Game) EntryCastCountsForEffect(ev *ReplacementEvent) CastCounts {
 	if ev == nil || ev.stackItem == nil {
 		return CastCounts{}
 	}
-	card, _ := g.cardInZoneLocked(g.Stack, ev.CardID)
+	card, ok := g.cardInZoneLocked(g.Stack, ev.CardID)
+	if !ok {
+		// The token a copy that was cast becomes (CR 608.3f).
+		card, _ = g.enteringTokenLocked(ev.CardID)
+	}
 	return g.castCountsLocked(card, ev.stackItem)
 }
 

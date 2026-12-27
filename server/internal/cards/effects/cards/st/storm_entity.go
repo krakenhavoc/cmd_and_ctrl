@@ -34,7 +34,7 @@ func init() {
 			},
 			Replace: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) error {
 				n := effects.GapB138SpellsCastThisTurnByAnyone(g)
-				if ev.OldZone == game.ZoneStack && effects.GapB138WasCast(g, src.InstanceID) && n > 0 {
+				if g.EntryWasCastForEffect(ev) && n > 0 {
 					n--
 				}
 				ev.AddCounterAtETB(game.CounterPlusOne, n)

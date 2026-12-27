@@ -30,10 +30,10 @@ func (g *Game) ExileUncastCreaturesAndTokensForEffect(sourceID, controller uuid.
 }
 
 // exileUncastCreaturesAndTokensAppliesLocked is the kind's test: a creature
-// card or creature token moving onto the battlefield from anywhere but the
-// stack. Caller must hold g.mu.
+// card or creature token moving onto the battlefield that is not a spell
+// that was cast resolving. Caller must hold g.mu.
 func exileUncastCreaturesAndTokensAppliesLocked(g *Game, ev *ReplacementEvent) bool {
-	if ev.Kind != RepEventMove || ev.NewZone != ZoneBattlefield || ev.OldZone == ZoneStack || ev.Canceled {
+	if ev.Kind != RepEventMove || ev.NewZone != ZoneBattlefield || g.EntryWasCastForEffect(ev) || ev.Canceled {
 		return false
 	}
 	entering, ok := g.LookupCardForEffect(ev.CardID)
