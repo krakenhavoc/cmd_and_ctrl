@@ -371,6 +371,9 @@ func ActsReplay(raw []byte, lockNames []string) string {
 		ctx = ManaSpendContext{Purpose: SpendPurposeActivate}
 		excluded[doc.Paid] = os.Getenv("TAPACTS_SELF") != ""
 	}
+	if strings.HasPrefix(doc.Record.Kind, "unless") {
+		ctx = EffectCostSpend(SpendPurposeUnknown)
+	}
 	for _, l := range lockNames {
 		for i := range g.Battlefield.Cards {
 			c := &g.Battlefield.Cards[i]
@@ -400,4 +403,20 @@ func (g *Game) actsPlanNames(plan tapPlan) []string {
 		out = append(out, g.cardNameLocked(e.CardID))
 	}
 	return out
+}
+
+func (g *Game) actsDebugHeld(j *heldJudge, tag string, plan tapPlan, sources []tapSource) {
+	if os.Getenv("TAPACTS_DEBUG") == "" {
+		return
+	}
+	sc, th := j.judge(plan, sources)
+	var hs []string
+	for _, h := range j.held {
+		name := g.cardNameLocked(h.card)
+		if h.abilitySource != uuid.Nil {
+			name = "ability of " + g.cardNameLocked(h.abilitySource)
+		}
+		hs = append(hs, fmt.Sprintf("%s %s now=%v", name, h.cost.String(), h.now))
+	}
+	fmt.Fprintf(os.Stderr, "HELD %s plan=%v score=%+v thrift=%+v held=%v\n", tag, g.actsPlanNames(plan), sc, th, hs)
 }

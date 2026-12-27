@@ -952,6 +952,8 @@ func (g *Game) keepHeldCardsLocked(controller uuid.UUID, plan tapPlan, short Par
 		return plan
 	}
 	firstThrift := bestThrift
+	g.actsDebugHeld(j, "first", plan, sources)
+	defer func() { g.actsDebugHeld(j, "final", best, sources) }()
 	best, bestScore = g.climbHeldLocked(j, controller, short, excluded, wish, sources, best, bestScore,
 		func(_ heldScore, th heldThrift) bool { return th.noDearerThan(firstThrift) },
 		func(a heldScore, _ heldThrift, b heldScore, _ heldThrift) bool { return a.better(b) })
