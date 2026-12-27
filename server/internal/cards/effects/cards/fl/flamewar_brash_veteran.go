@@ -79,7 +79,8 @@ func init() {
 		PrintedKeywords: []string{"menace", "deathtouch"},
 		Static:          []game.StaticAbility{effects.LivingMetal()},
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventDealDamage},
+			Watches:     []game.EventKind{game.EventDealDamage},
+			DamageWatch: game.DamageWatch{CombatOnly: true},
 			AppliesTo: func(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
 				return effects.ThisDealtCombatDamageToAPlayer(ev, source, ch, g)
 			},

@@ -21,6 +21,7 @@ func init() {
 		Name:         "Three Tragedies",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target player"),
+		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 3}),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.TargetPlayerDiscards(3)(ctx.Game, item)
 		},

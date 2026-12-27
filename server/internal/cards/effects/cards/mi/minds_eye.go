@@ -24,14 +24,11 @@ func init() {
 		Name:         "Mind's Eye",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverAnOpponentDraws("Mind's Eye — pay {1} to draw a card", func(g *game.Game, item *game.StackItem) error {
-				return effects.MayPay{
-					Chooser:  item.Controller,
-					Cost:     "{1}",
-					Question: "Mind's Eye — pay {1} to draw a card?",
-					Then:     effects.MayPayDrawACard,
-				}.Apply(effects.NewContext(g, item))
-			}),
+			effects.WheneverAnOpponentDraws("Mind's Eye — pay {1} to draw a card", effects.Do(effects.MayPay{
+				Cost:     "{1}",
+				Question: "Mind's Eye — pay {1} to draw a card?",
+				Then:     effects.MayPayDrawACard,
+			})),
 		},
 	})
 }

@@ -568,6 +568,7 @@ var replacementEventFields = map[string]replacementEventField{
 	"sacrificeAfterEntry":       repFieldCarried,
 	"asCommanderMove":           repFieldCarried,
 	"commanderAnswer":           repFieldCarried,
+	"oathbreakerDeclined":       repFieldCarried,
 
 	// A counter placement and a life change (#4253 slice 2). Their
 	// tails hold closures, so a placement or change with one gates.
@@ -924,6 +925,8 @@ type replacementEventSnapshot struct {
 	ExtraTurnsAfterMove       []moveTurnSnapshot  `json:"extraTurnsAfterMove,omitempty"`
 	AsCommanderMove           bool                `json:"asCommanderMove,omitempty"`
 	CommanderAnswer           commanderZoneAnswer `json:"commanderAnswer,omitempty"`
+	// ADR 0249 rule 6: the owner said no to rule 906.10 for this move.
+	OathbreakerDeclined bool `json:"oathbreakerDeclined,omitempty"`
 
 	// #4517: reflexive triggers a replacement declared on the move.
 	ReflexiveAfterMove []moveReflexiveSnapshot `json:"reflexiveAfterMove,omitempty"`
@@ -1454,6 +1457,7 @@ func (g *Game) snapshotReplacementEvent(ev *ReplacementEvent, cen *ContinuationC
 		EntryControllerPrior:      uuidPtrOrNil(ev.entryControllerPrior),
 		AsCommanderMove:           ev.asCommanderMove,
 		CommanderAnswer:           ev.commanderAnswer,
+		OathbreakerDeclined:       ev.oathbreakerDeclined,
 
 		CounterTarget:              uuidPtrOrNil(ev.CounterTarget),
 		CounterName:                ev.CounterName,
@@ -1654,6 +1658,7 @@ func restoreReplacementEvent(s *replacementEventSnapshot) *ReplacementEvent {
 		entryControllerPrior:      uuidOrNil(s.EntryControllerPrior),
 		asCommanderMove:           s.AsCommanderMove,
 		commanderAnswer:           s.CommanderAnswer,
+		oathbreakerDeclined:       s.OathbreakerDeclined,
 
 		CounterTarget:              uuidOrNil(s.CounterTarget),
 		CounterName:                s.CounterName,

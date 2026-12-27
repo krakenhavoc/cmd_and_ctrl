@@ -65,7 +65,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return effects.B15OpponentCastSpell(ev, source) && effects.IsActivePlayer(g, ev.Actor)
+				return effects.B15OpponentCastSpell(ev, source, g) && effects.IsActivePlayer(g, ev.Actor)
 			}, "Sandswirl Wanderglyph — they can't attack you or planeswalkers you control this turn", sandswirlWanderglyphRestrict),
 		},
 		CastRestrictions: []game.CastRestriction{

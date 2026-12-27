@@ -47,8 +47,8 @@ func init() {
 					c, ok := ctx.Game.LookupCardForEffect(ctx.Source())
 					return ok && revealedOrControlled(c)
 				},
-			}, effects.On(game.EventETB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-				return effects.Self(ev, source, lki, g) && revealedOrControlled(*source)
+			}, effects.WhenThisEntersIf(func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+				return revealedOrControlled(*source)
 			}, "Orator of Ojutai — draw a card", effects.Do(effects.DrawCards{N: 1}))),
 		},
 	})

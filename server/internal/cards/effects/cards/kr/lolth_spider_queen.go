@@ -33,7 +33,7 @@ func init() {
 			Label: "Lolth, Spider Queen emblem",
 			Text:  "Whenever an opponent is dealt combat damage by one or more creatures you control, if that player lost less than 8 life this turn, they lose life equal to the difference.",
 			Triggered: []game.TriggeredAbility{
-				effects.OncePerBatchPerPlayer(effects.On(game.EventDealDamage,
+				effects.OncePerBatchPerPlayer(effects.OnCombatDamage(
 					func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 						return ev.Target != source.Controller && effects.CombatDamageToPlayerBy(ev, source.Controller, g) &&
 							g.TurnTallyFor(ev.Target).LifeLost < 8

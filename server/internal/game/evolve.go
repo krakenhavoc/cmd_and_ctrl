@@ -49,7 +49,10 @@ package game
 // evolve triggers on one creature from two different entering
 // creatures (CR 603.6a — they entered together and each saw the
 // other) are told apart by seatNeedsTriggerOrder rather than ordered
-// silently.
+// silently. Beside anything else, the body's footprint
+// (keyedBodyFootprints, FootprintEvolve, #8648) lets the check skip the
+// prompt when no other item changes either creature: a draw, or a
+// counter on a third creature, can't change the comparison.
 
 import "github.com/google/uuid"
 

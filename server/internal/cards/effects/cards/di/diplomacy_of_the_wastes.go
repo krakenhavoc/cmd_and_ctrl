@@ -3,6 +3,7 @@ package cardsdi
 import (
 	"github.com/google/uuid"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Diplomacy of the Wastes — Sorcery {2}{B}:
@@ -26,6 +27,7 @@ func init() {
 		Name:         "Diplomacy of the Wastes",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
+		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 1}),
 		// The life loss waits for the question the choice asks (CR 608.2c, #4155).
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(effects.ChooseNonlandFromTargetedHand),

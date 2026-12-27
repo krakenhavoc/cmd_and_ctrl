@@ -26,7 +26,7 @@ func init() {
 		PrintedKeywords: []string{"trample"},
 		OptionalCosts:   []game.AdditionalCost{effects.Kicker("{R}")},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedAtLeast(1)),
+			effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedAtLeast(1)),
 				"Yavimaya Iconoclast — kicked: it gets +1/+1 and gains haste until end of turn",
 				func(g *game.Game, item *game.StackItem) error {
 					if err := effects.ThisGetsUntilEndOfTurn(1, 1, "Yavimaya Iconoclast — +1/+1")(g, item); err != nil {

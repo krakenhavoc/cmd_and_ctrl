@@ -75,7 +75,7 @@ func init() {
 				}, "Calix, Guided by Fate — put a +1/+1 counter on target creature (constellation)",
 					effects.PlusOneCounterOnTheTarget),
 				effects.TargetCreature("target creature")),
-			effects.Optional(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.Optional(effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.CombatDamageToPlayerBy(ev, source.Controller, g) &&
 					(ev.Source == source.InstanceID || effects.IsEnchantedByAura(g, ev.Source)) &&
 					!effects.B28DoneThisTurn(g, source.InstanceID, calixDone)

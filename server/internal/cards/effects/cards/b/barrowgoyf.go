@@ -66,9 +66,10 @@ func init() {
 			},
 		}},
 		Triggered: []game.TriggeredAbility{{
-			Watches:   []game.EventKind{game.EventDealDamage},
-			AppliesTo: effects.ThisDealtCombatDamageToAPlayer,
-			Key:       "Barrowgoyf — you may mill that many cards",
+			Watches:     []game.EventKind{game.EventDealDamage},
+			DamageWatch: game.DamageWatch{CombatOnly: true},
+			AppliesTo:   effects.ThisDealtCombatDamageToAPlayer,
+			Key:         "Barrowgoyf — you may mill that many cards",
 			Build: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) *game.StackItem {
 				item := game.NewTriggeredItem(source, "Barrowgoyf — you may mill that many cards")
 				item.Params.Amount = ev.Amount

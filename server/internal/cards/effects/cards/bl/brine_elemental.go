@@ -14,7 +14,8 @@ import (
 //
 // Morph is the keyword's declaration (CR 702.37). The trigger is Dovin's
 // one-shot skip (CR 614.10) recorded for every opponent still in the game; each
-// skips only their own next untap step.
+// skips only their own next untap step. At a Two-Headed Giant table the opposing
+// team skips its next untap step once (CR 805.8).
 //
 // No simplification.
 func init() {
@@ -26,9 +27,9 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisIsTurnedFaceUp("Brine Elemental — each opponent skips their next untap step", func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
-				for _, opp := range ctx.Opponents() {
-					g.SkipNextStepForEffect(opp, game.StepUntap, ctx.Source(), "Brine Elemental — that player skips their next untap step")
-				}
+				// One effect: at a Two-Headed Giant table the opposing
+				// team skips its next untap step once (CR 805.8).
+				g.SkipNextStepForPlayersForEffect(ctx.Opponents(), game.StepUntap, ctx.Source(), "Brine Elemental — that player skips their next untap step")
 				return nil
 			}),
 		},

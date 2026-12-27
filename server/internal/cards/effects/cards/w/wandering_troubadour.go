@@ -22,7 +22,8 @@ func init() {
 		Name:         "Wandering Troubadour",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.IfVentureCond(effects.CondYouHadALandEnter, effects.AtYourEndStep(effects.VentureLabel("Wandering Troubadour"), effects.Venture)),
+			effects.TriggerWithPurpose(effects.IfVentureCond(effects.CondYouHadALandEnter, effects.AtYourEndStep(effects.VentureLabel("Wandering Troubadour"), effects.Venture)),
+				game.Purpose{Fires: game.FiresYourEndStep, FiresIf: game.FiresIfLandEntered, Ventures: 1}),
 		},
 	})
 }

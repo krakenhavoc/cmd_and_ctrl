@@ -107,7 +107,7 @@ func b34NoOpponentHasMoreLifeThan(g *game.Game, controller, player uuid.UUID) bo
 		return false
 	}
 	for _, p := range g.Seats {
-		if p == nil || p.Eliminated || p.ID == controller {
+		if p == nil || p.Eliminated || !PlayerIsAnOpponent(g, controller, p.ID) {
 			continue
 		}
 		if p.Life > target.Life {
@@ -288,7 +288,7 @@ func B34DoubleDamageToOpponents(label string) game.ReplacementEffect {
 				return false
 			}
 			p := g.PlayerByIDForEffect(ev.DamageTarget)
-			return p != nil && !p.Eliminated && p.ID != src.Controller
+			return p != nil && !p.Eliminated && PlayerIsAnOpponent(g, src.Controller, p.ID)
 		},
 		Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 			ev.DamageAmount *= 2

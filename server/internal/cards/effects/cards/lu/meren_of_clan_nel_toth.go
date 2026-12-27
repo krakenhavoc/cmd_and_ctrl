@@ -23,6 +23,10 @@ import (
 // trigger of a game, with no counters, sends a mana value 2 card to hand
 // and a mana value 0 card to the battlefield.
 //
+// The return is effects.ReturnChosenCardByExperience, which declares its
+// footprint (#8581): beside the monarch's draw the end-step batch no
+// longer asks.
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
@@ -35,29 +39,8 @@ func init() {
 			}, "Meren of Clan Nel Toth — you get an experience counter", effects.GetAnExperienceCounter),
 			effects.TriggerWithPurpose(effects.Targeting(
 				effects.AtYourEndStep("Meren of Clan Nel Toth — return the chosen creature card to the battlefield if its mana value is at most your experience counters, otherwise to your hand",
-					merenEndStep),
+					effects.Do(effects.ReturnChosenCardByExperience{})),
 				effects.TargetCardInGraveyard("target creature card in your graveyard", effects.YouOwn(), effects.Creature())), game.Purpose{Fires: game.FiresYourEndStep, Targets: game.ForTargets(effects.ReturnsWithinExperienceTarget(0))}),
 		},
 	})
-}
-
-// merenEndStep returns the chosen card to the battlefield when its mana
-// value is within the controller's experience counters, else to hand.
-func merenEndStep(g *game.Game, item *game.StackItem) error {
-	ctx := effects.NewContext(g, item)
-	for _, t := range ctx.LegalTargets() {
-		if t.Kind != game.TargetCard {
-			continue
-		}
-		c, ok := g.LookupCardForEffect(t.ID)
-		if !ok {
-			return nil
-		}
-		dest := game.ZoneHand
-		if c.ManaValue() <= effects.ExperienceCounters(g, item.Controller) {
-			dest = game.ZoneBattlefield
-		}
-		return effects.ReturnFromGraveyard{Target: t.ID, Dest: dest}.Apply(ctx)
-	}
-	return nil
 }

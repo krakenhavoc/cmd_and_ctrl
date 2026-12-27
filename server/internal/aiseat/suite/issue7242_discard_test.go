@@ -259,3 +259,35 @@ func TestDiscardSeesDeadCardsOnItsWindows(t *testing.T) {
 		t.Fatalf("found %d of %d positions in %s", seen, len(windows), strengthDir)
 	}
 }
+
+// TestDiscardSeesIncarnationOnItsWindows pins #7242's
+// Config.DiscardSeesIncarnation on the two Anger windows. Their frozen
+// views predated Anger's declaration (#7141's graveyard_team_with and
+// #8057's graveyard_team_keyword); bot220 stamped the live card's purpose
+// onto them, so both pass in the suite. In judged-42c4382e-1797-s0 the bot
+// controls a Mountain, so Anger in the graveyard gives the team haste at
+// once; in judged-7edd50c5-1208-s2 it controls none yet, and neither card
+// in hand has red to be cast with. With the switch off both miss again.
+func TestDiscardSeesIncarnationOnItsWindows(t *testing.T) {
+	off := heuristic.DefaultConfig()
+	off.DiscardSeesIncarnation = false
+	ids := map[string]bool{"judged-42c4382e-1797-s0": true, "judged-7edd50c5-1208-s2": true}
+	seen := 0
+	for _, p := range loadStrength(t) {
+		if !ids[p.ID] {
+			continue
+		}
+		seen++
+		handCard(t, p, "Anger")
+		one := []Position{p}
+		if r := Run(context.Background(), one, heuristic.New(), RunOptions{}).Results[0]; r.Outcome != OutcomeAgree {
+			t.Errorf("%s: today's heuristic chose %q (%s)", r.ID, r.Label, r.Reason)
+		}
+		if r := Run(context.Background(), one, heuristic.NewWithConfig(off), RunOptions{}).Results[0]; r.Outcome == OutcomeAgree {
+			t.Errorf("%s agrees with DiscardSeesIncarnation off too; the switch is not what fixes it", r.ID)
+		}
+	}
+	if seen != len(ids) {
+		t.Fatalf("found %d of %d #7242 positions in %s", seen, len(ids), strengthDir)
+	}
+}

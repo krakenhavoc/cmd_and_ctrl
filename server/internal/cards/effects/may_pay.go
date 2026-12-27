@@ -33,6 +33,8 @@ import (
 // tries pool first, then auto-taps), so the pay branch never runs
 // against unpaid mana.
 type MayPay struct {
+	// Chooser is who may pay. Zero is the effect's controller, the only
+	// form with a footprint (footprints, below).
 	Chooser  uuid.UUID
 	Cost     string
 	Question string
@@ -70,6 +72,9 @@ func (p MayPay) Apply(ctx *Context) error {
 	if p.Then.Key() == "" {
 		return fmt.Errorf("%w: MayPay with no registered branches (PayUnlessBranches)", game.ErrInvalidParam)
 	}
+	if p.Chooser == uuid.Nil {
+		p.Chooser = ctx.Controller()
+	}
 	cost, action := p.Cost, p.Pay.Action
 	if action != nil {
 		cost = p.Pay.Words
@@ -101,10 +106,40 @@ func (p MayPay) Apply(ctx *Context) error {
 // Lifecrafter's Bestiary, Mentor of the Meek, Mind's Eye, Seer's Sundial),
 // keyed (#4264): the controller rides the asking item, so a table waiting
 // on the payer is a restore point.
-var MayPayDrawACard = PayUnlessBranches("pay-unless/draw-a-card",
-	func(ctx *Context, _ game.PayUnlessAnswer) error {
-		return DrawCards{Player: ctx.Controller(), N: 1}.Apply(ctx)
+var MayPayDrawACard = MayPayStep("pay-unless/draw-a-card", DrawCards{N: 1})
+
+// mayPaySteps is what each MayPayStep key's paid branch does, by key.
+// Written by init-time registrations only.
+var mayPaySteps = map[string]Applier{}
+
+// MayPayStep registers the paid branch "If you do, <step>" of a MayPay under
+// key, an on-disk identity like every PayUnlessBranches key, and keeps the
+// step, so that the branch and the footprint a row declares for it are one
+// value (#8508). One step: a second would have to wait for a prompt the
+// first asked.
+func MayPayStep(key string, step Applier) game.PayUnlessElse {
+	mayPaySteps[key] = step
+	return PayUnlessBranches(key, func(ctx *Context, _ game.PayUnlessAnswer) error {
+		return step.Apply(ctx)
 	}, nil)
+}
+
+// footprints declares "you may pay <mana>. If you do, <step>" (#8508): the
+// payment, then the step as if it was paid for. Only the controller's own
+// mana payment has one, with a branch MayPayStep registered: another
+// chooser, a payment that isn't mana, carried data or a held step isn't
+// what the check reads.
+func (p MayPay) footprints() ([]game.FootprintStep, bool) {
+	step := mayPaySteps[p.Then.Key()]
+	if step == nil || p.Chooser != uuid.Nil || p.Cost == "" || p.Pay.Action != nil || p.InThisStep || len(p.Carry) > 0 || len(p.CarryObjects) > 0 {
+		return nil, false
+	}
+	paid, ok := StepFootprints(step)
+	if !ok {
+		return nil, false
+	}
+	return append([]game.FootprintStep{{Kind: game.FootprintMayPayMana, ManaCost: p.Cost}}, paid...), true
+}
 
 // SacrificeAnArtifactOrDiscard is the payment "sacrifice an artifact or
 // discard a card" (#4566) — K'un-Lun Warrior, Contract Hero, Vision of

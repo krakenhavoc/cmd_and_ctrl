@@ -78,7 +78,7 @@ func msc18AttachToTheAttacker(ctx *effects.Context) error {
 	}
 	who := ctx.Trigger().Event.Actor
 	p := ctx.Game.PlayerByIDForEffect(who)
-	if p == nil || p.Eliminated || who == ctx.Controller() {
+	if p == nil || p.Eliminated || !effects.PlayerIsAnOpponent(ctx.Game, ctx.Controller(), who) {
 		return nil
 	}
 	if aura.AttachedTo.Kind == game.TargetPlayer && aura.AttachedTo.ID == who {

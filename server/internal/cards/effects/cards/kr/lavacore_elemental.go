@@ -27,7 +27,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Replacements: []game.ReplacementEffect{effects.Cmdr2B17VanishingEntry(1)},
 		Triggered: append(effects.Cmdr2B17VanishingTriggers(),
-			effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.CombatDamageToPlayerBy(ev, source.Controller, g)
 			}, "Lavacore Elemental — put a time counter on this creature", effects.PutACounterOnThis(game.CounterTime))),
 	})

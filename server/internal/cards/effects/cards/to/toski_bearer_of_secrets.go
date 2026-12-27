@@ -34,7 +34,7 @@ func init() {
 		PrintedKeywords: []string{"indestructible"},
 		Static:          []game.StaticAbility{effects.AttacksEachCombat()},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.CombatDamageToPlayerBy(ev, source.Controller, g)
 			}, "Toski, Bearer of Secrets — draw a card", effects.Do(effects.DrawCards{N: 1})),
 		},

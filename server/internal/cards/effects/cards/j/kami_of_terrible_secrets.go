@@ -23,7 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.InterveningIf(effects.NeoB08CondArtifactAndEnchantment,
-				effects.On(game.EventETB, effects.AllOf(effects.Self, effects.NeoB08WhenArtifactAndEnchantment),
+				effects.WhenThisEntersIf(effects.AllOf(effects.NeoB08WhenArtifactAndEnchantment),
 					"Kami of Terrible Secrets — draw a card and gain 1 life",
 					effects.Do(effects.DrawCards{N: 1}, effects.GainLife{Amount: 1}))),
 		},

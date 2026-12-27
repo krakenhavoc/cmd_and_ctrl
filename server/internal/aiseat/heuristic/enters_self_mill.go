@@ -22,6 +22,23 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // (BaselineConfig and `heuristic-without:CastMillsKeepLibrary`) the cast is
 // priced as before.
 
+// #8646's Config.PutMillsKeepLibrary reads the same floor for a put. In
+// data123's seed 12270302 (round 13) dsc-death-toll's Winter, Cynical
+// Opportunist exiled Obscura Storefront, Deadbridge Chant and Walking
+// Ballista at its end step with 14 cards in library, and put the Chant onto
+// the battlefield. Its enters mill took the library to 4, and the seat lost
+// to an empty draw at 39 life the next round. Winter's picks (exile_put.go)
+// priced the Chant by what it is on the battlefield and never read the
+// mill a cast of it is refused for. The put can't: its options, and the
+// exiled cards, show no ability rows. The exile pick still sees the
+// graveyard's copy, so with the switch on a set holding such a permanent is
+// worth putMillsShortValue there, and the bot exiles another set or
+// nothing.
+
+// putMillsShortValue is an exile set holding a permanent whose enters mill
+// leaves the library under the floor: below choosing nothing.
+const putMillsShortValue = -1.0
+
 // entersSelfMills is the cards c's enters triggers declare they mill from
 // its controller's library.
 func entersSelfMills(c *protocol.CardView) int {
@@ -42,4 +59,11 @@ func entersSelfMills(c *protocol.CardView) int {
 // the floor through c's own enters triggers.
 func (p *Policy) castMillsShort(st *state, c *protocol.CardView) bool {
 	return p.cfg.CastMillsKeepLibrary && p.selfMillShort(st, entersSelfMills(c))
+}
+
+// putMillsShort reports whether putting c onto the battlefield mills the
+// bot's library under the floor through c's own enters triggers (#8646).
+// c is the graveyard's copy, which shows its rows; nil is never short.
+func (p *Policy) putMillsShort(st *state, c *protocol.CardView) bool {
+	return p.cfg.PutMillsKeepLibrary && p.selfMillShort(st, entersSelfMills(c))
 }

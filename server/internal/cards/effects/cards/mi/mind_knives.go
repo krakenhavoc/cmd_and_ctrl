@@ -21,6 +21,7 @@ func init() {
 		Name:         "Mind Knives",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
+		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 1}),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			player, ok := effects.FirstLegalPlayerTarget(ctx)
 			if !ok {

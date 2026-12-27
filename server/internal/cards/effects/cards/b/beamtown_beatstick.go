@@ -35,7 +35,7 @@ func init() {
 			effects.GrantToAttached("menace"),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.AttachedCreatureDealtCombatDamageToPlayerOrBattle(ev, source, g)
 			}, "Beamtown Beatstick — create a Treasure", effects.Do(effects.CreateToken{
 				Template: effects.TreasureToken(),

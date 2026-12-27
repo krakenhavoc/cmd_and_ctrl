@@ -38,7 +38,7 @@ func ReturnOneOrTwoSharingCreatureCardsModes() *game.ModeSpec {
 // battlefield (so its token-ness is read there) and the discard event after the
 // card reached the graveyard (so it is judged as the card it now is, CR 108.2).
 func S82OldB062OpponentSacrificedNontokenOrDiscardedPermanent(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-	if ev.Actor == uuid.Nil || ev.Actor == source.Controller {
+	if !ActorIsAnOpponent(ev, source, g) {
 		return false
 	}
 	c, ok := g.LookupCardForEffect(ev.CardID)

@@ -31,7 +31,7 @@ func init() {
 		OptionalCosts:   []game.AdditionalCost{effects.Kicker("{R}")},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedAtLeast(1)),
+				effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedAtLeast(1)),
 					"Balduvian Atrocity — kicked, return target creature card with mana value 3 or less from your graveyard to the battlefield; it gains haste; sacrifice it at the beginning of the next end step",
 					func(g *game.Game, item *game.StackItem) error {
 						ctx := effects.NewContext(g, item)

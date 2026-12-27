@@ -184,7 +184,12 @@ func goadsPick(text string) bool {
 // that is already suspected is worth nothing to it: a suspected
 // permanent can't become suspected again (CR 701.60d), and Nelly's
 // "goad all suspected creatures" goads it whatever the pick.
-func (st *state) goadTargetsValue(cfg Config, targets []targetRef, goads, suspects bool) float64 {
+//
+// cantBlocks is a pick whose wording also says it can't block this turn
+// (Puppet Master, String Puller). With Config.HeadsUpGoadPicks
+// (goad_heads_up.go) a goad-only pick, heads-up, is worth nothing unless
+// the bot holds its attack or the rider stops a block this turn.
+func (st *state) goadTargetsValue(cfg Config, targets []targetRef, goads, suspects, cantBlocks bool) float64 {
 	var v float64
 	for _, t := range targets {
 		c := st.bf[t.ID]
@@ -198,6 +203,9 @@ func (st *state) goadTargetsValue(cfg Config, targets []targetRef, goads, suspec
 		}
 		if t.Kind != "card" || c == nil || !isCreature(c) || c.Controller == st.me {
 			v += st.targetsValue(cfg, []targetRef{t})
+			continue
+		}
+		if goads && cfg.HeadsUpGoadPicks && st.headsUpWith(c.Controller) && !st.holdsAttack(c) && (!cantBlocks || !st.mayBlockThisTurn(c)) {
 			continue
 		}
 		body := *c

@@ -28,7 +28,7 @@ import (
 // No simplification.
 func init() {
 	const label = "Saskia the Unyielding — the creature deals that much damage to the chosen player"
-	trigger := effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+	trigger := effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 		return effects.CombatDamageToPlayerBy(ev, source.Controller, g)
 	}, label, saskiaDamageTheChosenPlayer)
 	// The chosen player is fixed as the ability triggers, off Saskia as

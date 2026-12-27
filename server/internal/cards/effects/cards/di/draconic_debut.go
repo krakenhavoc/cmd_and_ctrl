@@ -27,6 +27,7 @@ func init() {
 		XMatters:     true,
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetAny(),
+		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, DamageIsX: true}),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) > 0 {
 				if err := (effects.DealDamage{Source: ctx.Source(), Target: item.Targets[0].ID, Amount: ctx.X()}).Apply(ctx); err != nil {

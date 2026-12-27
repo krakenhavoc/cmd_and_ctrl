@@ -1,8 +1,6 @@
 package cardsri
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -29,8 +27,8 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying", game.KeywordProwess, game.KeywordProwess},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventBecomesTarget, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return ev.CardID == source.InstanceID && ev.Actor != uuid.Nil && ev.Actor != source.Controller
+			effects.On(game.EventBecomesTarget, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				return ev.CardID == source.InstanceID && effects.ActorIsAnOpponent(ev, source, g)
 			}, "Ruric Thar, Biomagus — draw a card", effects.Do(effects.DrawCards{N: 1})),
 		},
 	})

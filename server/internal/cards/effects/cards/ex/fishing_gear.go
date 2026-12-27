@@ -30,7 +30,7 @@ func init() {
 		Name:         "Fishing Gear",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.AttachedCreatureDealtCombatDamageToPlayer(ev, source, g)
 			}, "Fishing Gear — exile the top card of that player's library; you may put a permanent card onto the battlefield, otherwise create a Fish",
 				func(g *game.Game, item *game.StackItem) error {

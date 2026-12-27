@@ -24,6 +24,7 @@ func init() {
 		Name:             "Skull Fracture",
 		Completeness:     effects.CompletenessFull,
 		Targets:          effects.TargetPlayer("target player"),
+		Purpose:          effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 1}),
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{3}{B}")},
 		OnResolve: effects.ResolveSteps(effects.Instruction(func(ctx *effects.Context) error {

@@ -19,7 +19,7 @@ func OldB166WardForYouAndYourPermanents(cost WardCost, label string) game.Trigge
 		Watches: []game.EventKind{game.EventBecomesTarget},
 		Key:     label,
 		AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-			if ev.StackItemID == uuid.Nil || ev.Actor == uuid.Nil || ev.Actor == source.Controller {
+			if ev.StackItemID == uuid.Nil || !ActorIsAnOpponent(ev, source, g) {
 				return false
 			}
 			if ev.CardID == uuid.Nil {

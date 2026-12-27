@@ -45,7 +45,7 @@ func init() {
 				},
 				Effect: theBeastSteal,
 			},
-			effects.On(game.EventDealDamage, theBeastCreatureDamagedItsOwner,
+			effects.OnCombatDamage(theBeastCreatureDamagedItsOwner,
 				"The Beast — untap The Beast and draw a card",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)

@@ -27,8 +27,8 @@ func init() {
 		Purpose:      game.Purpose{MillPlan: true},
 		Triggered: []game.TriggeredAbility{{
 			Watches: []game.EventKind{game.EventCast},
-			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return effects.B15OpponentCastSpell(ev, source)
+			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				return effects.B15OpponentCastSpell(ev, source, g)
 			},
 			Key: "Memory Erosion — that player mills two cards",
 			Effect: func(g *game.Game, item *game.StackItem) error {

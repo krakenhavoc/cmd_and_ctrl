@@ -29,6 +29,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetPlayer("target opponent", effects.Opponent()).
 			Then(effects.TargetCreature("up to one target creature").WithCount(0, 1)),
+		Purpose: effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 1}),
 		// The counters wait for the choice from the revealed hand (CR 608.2c, #4155).
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(effects.ChooseNonlandFromTargetedHand),

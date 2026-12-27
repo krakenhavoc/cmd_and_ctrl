@@ -37,7 +37,7 @@ func init() {
 		Completeness: CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			TriggerWithPurpose(Targeting(
-				On(game.EventETB, AllOf(Self, WeddingRingWasCast),
+				WhenThisEntersIf(AllOf(WeddingRingWasCast),
 					"Wedding Ring — target opponent creates a token that's a copy of it",
 					weddingRingCopyForOpponent),
 				TargetPlayer("target opponent", Opponent())),

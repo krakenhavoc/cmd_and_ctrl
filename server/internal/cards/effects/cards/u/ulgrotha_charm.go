@@ -45,7 +45,7 @@ func init() {
 						Label:     "Ulgrotha Charm — put it on top of its owner's library",
 					}.Apply(ctx)
 				}),
-			effects.ModeDoing("Forget — Target player discards two cards, then draws as many cards as they discarded this way.",
+			effects.ModeWithPurpose(effects.ModeDoing("Forget — Target player discards two cards, then draws as many cards as they discarded this way.",
 				effects.TargetPlayer("target player"),
 				func(item *game.StackItem, ctx *effects.Context, occ int) error {
 					t, ok := effects.ModeTarget(ctx, occ)
@@ -57,7 +57,7 @@ func init() {
 						Source: item.SourceCardID,
 						N:      2,
 					}, ulgrothaCharmDiscarded, nil)
-				}),
+				}), effects.ForTargets(game.TargetPurpose{Slot: 0, Draws: 2, Discards: 2})),
 		),
 	})
 }

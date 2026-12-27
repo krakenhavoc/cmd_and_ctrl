@@ -26,7 +26,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.TriggerWithPurpose(effects.Targeting(effects.InterveningIf(effects.CondControlTwoOrMoreOfSubtype("Gate"),
-				effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ControlTwoOrMoreOfSubtype("Gate")),
+				effects.WhenThisEntersIf(effects.AllOf(effects.ControlTwoOrMoreOfSubtype("Gate")),
 					"Smelt-Ward Gatekeepers — if you control two or more Gates, gain control of target creature an opponent controls until end of turn, untap it, it gains haste",
 					effects.S82OldB406ThreatenFirstTarget("Smelt-Ward Gatekeepers"))),
 				effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())), effects.ForTargets(effects.ThreatensTarget(0))),

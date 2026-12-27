@@ -54,7 +54,7 @@ func AttachedCreatureDealtDamageToOpponent(ev game.Event, source *game.Card, g *
 		return false
 	}
 	p := g.PlayerByIDForEffect(ev.Target)
-	return p != nil && p.ID != source.Controller
+	return p != nil && PlayerIsAnOpponent(g, source.Controller, p.ID)
 }
 
 // --- attachment-scoped statics -----------------------------------

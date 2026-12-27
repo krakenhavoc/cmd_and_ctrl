@@ -28,7 +28,7 @@ func init() {
 		Purpose:               game.Purpose{Aura: game.AuraHarm},
 		UntapStepRestrictions: []game.UntapStepRestriction{effects.EnchantedDoesntUntap()},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedAtLeast(1)),
+			effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedAtLeast(1)),
 				"Bubble Snare — kicked: tap enchanted creature", effects.TapEnchantedCreatureOnEntry),
 		},
 	})

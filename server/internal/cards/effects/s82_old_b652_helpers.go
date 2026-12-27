@@ -42,7 +42,7 @@ func OldB652PumpPerOpponentsPermanent(subtype string, power, toughness int, labe
 			word := source.TextSubtype(subtype)
 			n := 0
 			for _, p := range g.Seats {
-				if p == nil || p.ID == source.Controller || p.ID == uuid.Nil {
+				if p == nil || !PlayerIsAnOpponent(g, source.Controller, p.ID) || p.ID == uuid.Nil {
 					continue
 				}
 				n += len(PermanentsControlledByMatching(g, p.ID, Subtype(word)))

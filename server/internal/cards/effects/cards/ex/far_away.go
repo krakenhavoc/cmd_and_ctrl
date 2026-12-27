@@ -32,7 +32,7 @@ func init() {
 		OracleID:     "e4b1ef6a-6f05-472e-aaed-1c24dd6605c7#1",
 		Name:         "Away",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, Sacrifices: "creature"})},
 		Targets:      effects.TargetPlayer("target player"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.TargetPlayerSacrificesACreature(away)(ctx.Game, item)

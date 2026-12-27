@@ -26,7 +26,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"reach"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.TriggerWithPurpose(effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return ev.CardID == source.InstanceID && ev.Actor == source.Controller &&
 					effects.PackTacticsAttackingPower(g, source.Controller) >= 6
 			}, label, func(g *game.Game, item *game.StackItem) error {
@@ -36,6 +36,7 @@ func init() {
 				}
 				return effects.VentureIntoTheDungeon{}.Apply(ctx)
 			}),
+				game.Purpose{Fires: game.FiresSelfAttacks, FiresIf: game.FiresIfPackTactics, Ventures: 1}),
 		},
 	})
 }

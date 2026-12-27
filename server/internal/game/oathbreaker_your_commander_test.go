@@ -248,7 +248,9 @@ func TestOathbreakerRestoreMidGameKeepsEveryRule(t *testing.T) {
 		if refusal := r.signatureSpellRefusalLocked(me.ID, *rs); refusal != nil {
 			t.Errorf("the signature spell is refused with its Oathbreaker out: %v", refusal)
 		}
-		if err := r.ExileCardForEffect(ob.InstanceID); err != nil {
+		// A raw move: ExileCardForEffect would stop to ask rule 906.10
+		// first, and this test is about the cast gate.
+		if _, err := MoveCard(r.Battlefield, r.Exile, ob.InstanceID); err != nil {
 			t.Fatal(err)
 		}
 		if refusal := r.signatureSpellRefusalLocked(me.ID, *rs); refusal == nil {

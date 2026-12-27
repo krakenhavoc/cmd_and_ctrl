@@ -25,6 +25,7 @@ func init() {
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Retrace("{1}{B}{B}")},
 		Targets:          effects.TargetPlayer("target player"),
+		Purpose:          game.Purpose{LifeGain: 2, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, LifeLoss: 2})},
 		OnResolve:        effects.TargetPlayerLosesLifeYouGain(2),
 	})
 }

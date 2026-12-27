@@ -31,8 +31,8 @@ func init() {
 			effects.Targeting(effects.InterveningIf(effects.CondBoard{
 				Name: "there are seven or more cards in your graveyard",
 				Test: func(ctx *effects.Context) bool { return effects.FraThresholdMet(ctx.Game, ctx.Controller()) },
-			}, effects.On(game.EventETB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-				return effects.Self(ev, source, lki, g) && effects.FraThresholdMet(g, source.Controller)
+			}, effects.WhenThisEntersIf(func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+				return effects.FraThresholdMet(g, source.Controller)
 			}, "Tidecaller Mentor — threshold: return up to one target nonland permanent to its owner's hand", effects.BounceTheTargetToHand)),
 				effects.TargetPermanent("up to one target nonland permanent", effects.Nonland()).WithCount(0, 1)),
 		},

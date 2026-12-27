@@ -27,7 +27,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
 				effects.Optional(
-					effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+					effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 						return effects.AttachedCreatureDealtCombatDamageToPlayer(ev, source, g)
 					}, "Hammer of Ruin — you may destroy target Equipment that player controls", effects.DestroyFirstLegalCardTarget),
 					"Hammer of Ruin — destroy target Equipment that player controls?"),

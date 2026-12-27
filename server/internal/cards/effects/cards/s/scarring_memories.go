@@ -32,6 +32,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		FlashIf:      effects.FlashIfYou("if you control an attacking legendary creature", effects.AvB30aYouControlAnAttackingLegendaryCreature),
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
+		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Sacrifices: "creature", Discards: 1, LifeLoss: 3}),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {
 				return effects.TargetPlayerSacrificesACreature(name+" — sacrifice a creature")(ctx.Game, ctx.Item)

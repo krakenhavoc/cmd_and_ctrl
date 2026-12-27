@@ -24,7 +24,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventBeginUpkeep, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return ev.Actor != uuid.Nil && ev.Actor != source.Controller && effects.CardsInHand(g, ev.Actor) <= 1
+				return effects.ActorIsAnOpponent(ev, source, g) && effects.CardsInHand(g, ev.Actor) <= 1
 			}, "Shrieking Affliction — that player loses 3 life", func(g *game.Game, item *game.StackItem) error {
 				player := effects.NewContext(g, item).Trigger().Event.Actor
 				if player == uuid.Nil || effects.CardsInHand(g, player) > 1 {

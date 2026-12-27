@@ -28,6 +28,7 @@ CastSurfaceView.flashback_cost
 CastSurfaceView.flashback_life
 CastSurfaceView.jump_start_cost
 CastSurfaceView.retrace_cost
+CommanderGrantView
 CouncilBallotView
 CounterAnthemView
 CounterCostView
@@ -78,6 +79,7 @@ PurposeView.answers
 PurposeView.attacker_counters
 PurposeView.attackers_at_least
 PurposeView.cast_spells
+PurposeView.commander_grant
 PurposeView.copies_token
 PurposeView.counter_anthem
 PurposeView.counter_unless_pays

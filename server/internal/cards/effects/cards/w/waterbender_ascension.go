@@ -37,7 +37,7 @@ func init() {
 		Name:         "Waterbender Ascension",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.CombatDamageToPlayerBy(ev, source.Controller, g)
 			}, "Waterbender Ascension — put a quest counter on it, then draw a card if it has four or more",
 				effects.Do(effects.CounterOnThis{Kind: "quest", N: 1}, effects.If{Cond: charged, Then: []effects.Applier{effects.DrawCards{N: 1}}})),

@@ -31,7 +31,7 @@ func init() {
 
 func lictorOpponentCreatureEntered(g *game.Game, you uuid.UUID) bool {
 	for _, seat := range g.Seats {
-		if seat != nil && seat.ID != you && g.EnteredWithCardTypeThisTurn(seat.ID, "creature") > 0 {
+		if seat != nil && effects.PlayerIsAnOpponent(g, you, seat.ID) && g.EnteredWithCardTypeThisTurn(seat.ID, "creature") > 0 {
 			return true
 		}
 	}

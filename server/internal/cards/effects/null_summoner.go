@@ -59,7 +59,7 @@ func init() {
 		Completeness: CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			Targeting(
-				On(game.EventETB, AllOf(Self, NullSummonerWasCast),
+				WhenThisEntersIf(AllOf(NullSummonerWasCast),
 					"Null Summoner — target opponent reveals their hand, you choose a nonland card and exile it",
 					NullSummonerExileFromHand),
 				TargetPlayer("target opponent", Opponent())),

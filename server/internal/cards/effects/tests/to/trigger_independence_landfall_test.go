@@ -291,9 +291,10 @@ func TestTatyovaAndProvisionerOnOneLandDoNotAsk(t *testing.T) {
 }
 
 // Uro enters (not escaped) beside Tatyova and Provisioner. Uro's own two
-// rows still ask: the land drop is a resolution-time choice that puts a
-// permanent onto the battlefield, which no footprint describes (#3556's
-// first comment). The landfall batch the land drop causes does not ask.
+// rows still ask: the land drop is described (#8572), and these two
+// trigger on the land it may put onto the battlefield, so their triggers
+// would sit above or below what is still waiting. The landfall batch the
+// land drop causes does not ask.
 func TestUrosLandDropIntoLandfallDoesNotAsk(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	me := g.Seats[g.Turn.ActiveSeat]
@@ -316,7 +317,7 @@ func TestUrosLandDropIntoLandfallDoesNotAsk(t *testing.T) {
 		t.Errorf("the landfall batch from Uro's land drop asked %d times, want none", after)
 	}
 	if before != 1 {
-		t.Errorf("Uro's own pair asked %d times, want 1 (its land drop is undescribed)", before)
+		t.Errorf("Uro's own pair asked %d times, want 1 (its land drop sets off landfall)", before)
 	}
 	if got := treasuresOf(g, me.ID) - treasures; got != 1 {
 		t.Errorf("made %d Treasures, want 1", got)

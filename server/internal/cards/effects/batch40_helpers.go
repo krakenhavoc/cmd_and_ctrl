@@ -38,7 +38,7 @@ func B40CatchUpDualCondition() func(g *game.Game, controller uuid.UUID) bool {
 	return func(g *game.Game, controller uuid.UUID) bool {
 		total := 0
 		for _, c := range g.BattlefieldCardsForEffect() {
-			if c.Controller != controller && c.IsLand() {
+			if PlayerIsAnOpponent(g, controller, c.Controller) && c.IsLand() {
 				total++
 			}
 		}
@@ -116,10 +116,10 @@ func B40DamageHitsAnOpponentOf(ev *game.ReplacementEvent, g *game.Game, controll
 		return false
 	}
 	if p := g.PlayerByIDForEffect(ev.DamageTarget); p != nil {
-		return !p.Eliminated
+		return !p.Eliminated && PlayerIsAnOpponent(g, controller, p.ID)
 	}
 	c, ok := g.LookupCardForEffect(ev.DamageTarget)
-	return ok && c.Controller != controller
+	return ok && PlayerIsAnOpponent(g, controller, c.Controller)
 }
 
 // --- trigger conditions --------------------------------------------

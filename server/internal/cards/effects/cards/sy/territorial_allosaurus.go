@@ -27,7 +27,7 @@ func init() {
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{2}{G}")},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedAtLeast(1)),
+				effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedAtLeast(1)),
 					"Territorial Allosaurus — kicked, it fights another target creature", effects.ItFightsTheFirstTarget),
 				effects.Another(effects.TargetCreature("another target creature"))),
 		},

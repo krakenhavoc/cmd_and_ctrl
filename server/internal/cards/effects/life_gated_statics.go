@@ -85,7 +85,7 @@ func SelfWhileAnOpponentsLifeAtMost(n int) func(target *game.Card, g *game.Game,
 			return false
 		}
 		for _, p := range g.Seats {
-			if p == nil || p.ID == source.Controller || p.Eliminated {
+			if p == nil || !PlayerIsAnOpponent(g, source.Controller, p.ID) || p.Eliminated {
 				continue
 			}
 			if p.Life <= n {

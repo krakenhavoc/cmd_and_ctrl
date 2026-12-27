@@ -19,7 +19,7 @@ func init() {
 		Name:         "Last Caress",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target player"),
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, LifeGain: 1, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, LifeLoss: 1})},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := drain(item, ctx); err != nil {
 				return err

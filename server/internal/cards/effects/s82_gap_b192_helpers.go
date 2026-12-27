@@ -20,8 +20,8 @@ func RavenousEntry() []game.EntryCountersFromCast {
 // 603.4) that reads the X announced for the spell (CR 107.3m), not the
 // number of counters the creature actually got.
 func RavenousDraw(name string) game.TriggeredAbility {
-	return On(game.EventETB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-		return Self(ev, source, lki, g) && source.CastX() >= 5
+	return WhenThisEntersIf(func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+		return source.CastX() >= 5
 	}, name+" — ravenous: X was 5 or more, draw a card", Do(DrawCards{N: 1}))
 }
 

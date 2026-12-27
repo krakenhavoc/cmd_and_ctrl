@@ -53,6 +53,10 @@ func init() {
 		func(g *game.Game, item *game.StackItem) error {
 			return effects.EachOpponentCreatesAFood(effects.NewContext(g, item))
 		})
+	// tap70 (#8651): declared for the auto-tapper, which tiers a nonbasic
+	// land the planar controller taps as one that feeds the table. The
+	// trigger still fires by its own AppliesTo.
+	tap.TapToll = game.TapToll{Gift: true, ControllerOnly: true, Nonbasic: true}
 	chaos := effects.WheneverChaosEnsues("Forbidden Peach Orchard — create an 0/0 green Worm creature token with trample and put X +1/+1 counters on it, where X is the number of Foods on the battlefield",
 		func(g *game.Game, item *game.StackItem) error {
 			ctx := effects.NewContext(g, item)

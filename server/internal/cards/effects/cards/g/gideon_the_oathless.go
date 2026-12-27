@@ -69,12 +69,12 @@ func anOpponentsCreatureEntered(ev game.Event, source *game.Card, _ game.Charact
 		return false
 	}
 	c, ok := g.LookupCardForEffect(ev.CardID)
-	return ok && c.IsCreature() && c.Controller != source.Controller
+	return ok && c.IsCreature() && effects.PlayerIsAnOpponent(g, source.Controller, c.Controller)
 }
 
 // anOpponentActivatedALoyaltyAbility is "an opponent activates a
 // loyalty ability": the activation event's Loyalty bit (CR 606.2), by a
 // player other than the source's controller.
-func anOpponentActivatedALoyaltyAbility(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-	return ev.Kind == game.EventActivateAbility && ev.Loyalty && ev.Actor != uuid.Nil && ev.Actor != source.Controller
+func anOpponentActivatedALoyaltyAbility(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+	return ev.Kind == game.EventActivateAbility && ev.Loyalty && effects.ActorIsAnOpponent(ev, source, g)
 }

@@ -41,6 +41,10 @@ func init() {
 		TriggerDoublers: []game.TriggerDoubler{{
 			Label:    "Veyran, Voice of Duality",
 			RowLabel: "Abilities of your permanents that trigger when you cast or copy an instant or sorcery spell trigger an additional time.",
+			// Applies reads the event and who controls the source,
+			// never a power or toughness, so Veyran's own pump can't
+			// change what it doubles (#8671).
+			ReadsNoPowerToughness: true,
 			Applies: func(g *game.Game, q game.TriggerDoublingQuery) bool {
 				if q.FromSpell || q.SourceLKI.Controller != q.DoublerLKI.Controller {
 					return false

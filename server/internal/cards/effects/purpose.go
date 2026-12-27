@@ -118,6 +118,8 @@ import (
 //     condition or kind that is not declared (#6655);
 //   - PlayerSacrifices off an upkeep trigger, and SacrificedWithout off a
 //     triggered row (#7617);
+//   - CommanderGrant off the card, giving nothing, or with a Does that
+//     does not say when it fires (#8402, ADR 0251);
 //   - NeedsLandTypes off the card, or naming a word that is no land type
 //     (#7442);
 //   - EachPlayerReanimates off the card or below one, or
@@ -716,9 +718,10 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	checkPump(p.Pump, fail)
 	checkTeamPump(p, slot, fail)
-	if p.Ventures < 0 || p.Ventures != 0 && slot != PurposeOnCard && slot != PurposeOnSpellMode && slot != PurposeOnActivated && !(slot == PurposeOnTriggered && venturesFire(p.Fires)) {
+	if p.Ventures < 0 || p.Ventures != 0 && slot != PurposeOnCard && slot != PurposeOnSpellMode && slot != PurposeOnActivated && !(slot == PurposeOnTriggered && (venturesFire(p.Fires) || venturesFireCounted(p))) {
 		fail("sets Ventures below zero, or off the card, a spell's mode, its activated rows and a triggered row that fires on its source attacking, dealing combat damage to a player or dying — it is what the spell, the mode, the enters effect, the row or one firing does (#8338)")
 	}
+	checkFiresIf(p, fail)
 	if p.LoseLifeEachOpponentX && slot != PurposeOnCard {
 		fail("sets LoseLifeEachOpponentX off the card — it is the announced X of a spell (#6594)")
 	}
@@ -807,6 +810,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 			fail("sets StandingGrant without a pump that only adds (#6724)")
 		}
 	}
+	if cg := p.CommanderGrant; cg != nil {
+		checkCommanderGrant(name, where, slot, cg, fail)
+	}
 	if p.TeamPumpPerCreature && p.TeamPump == nil {
 		fail("sets TeamPumpPerCreature without a TeamPump — it says the TeamPump's amounts are per creature (#6594)")
 	}
@@ -861,6 +867,40 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if (p.Kicked != nil || p.FaceUp != nil) && slot != PurposeOnCard {
 		fail("sets Kicked or FaceUp off the card — what a kicker or a turn face up adds is the card's own (#3762)")
 	}
+}
+
+// checkCommanderGrant is the guard for Purpose.CommanderGrant (#8402, ADR
+// 0251): the card's own, saying something, its firing a triggered row's
+// legal declaration that also says when it fires.
+func checkCommanderGrant(name, where string, slot PurposeSlot, cg *game.CommanderGrant, fail func(string)) {
+	if slot != PurposeOnCard {
+		fail("sets CommanderGrant off the card — it is what a Background gives a commander creature (#8402)")
+	}
+	pumps := cg.Pump.Power != 0 || cg.Pump.Toughness != 0 || len(cg.Pump.Keywords) > 0
+	if cg.Pump.Power < 0 || cg.Pump.Toughness < 0 || cg.Pump.CantBeBlocked || cg.Pump.CantBlock || len(cg.Pump.OneOf) > 0 {
+		fail("sets a CommanderGrant whose Pump is not a lasting one that only adds (#8402)")
+	}
+	if cg.Team != nil {
+		CheckPurpose(name, where+" commander grant", PurposeOnCard, game.Purpose{StandingGrant: cg.Team})
+	}
+	if cg.Does == nil {
+		if cg.AsItEnters {
+			fail("sets CommanderGrant.AsItEnters without Does — it says when Does fires (#8402)")
+		}
+		if !pumps && cg.Team == nil {
+			fail("sets a CommanderGrant that gives nothing — leave it nil (#8402)")
+		}
+		return
+	}
+	switch d := cg.Does; {
+	case d.IsZero():
+		fail("sets a CommanderGrant.Does that says nothing — leave it nil (#8402)")
+	case d.Fires == "" && !cg.AsItEnters:
+		fail("sets CommanderGrant.Does without Fires or AsItEnters — a reader must know how often it fires (#8402)")
+	case d.Kicked != nil || d.FaceUp != nil || d.Targets != nil || d.Answers != 0:
+		fail("sets a CommanderGrant.Does with Kicked, FaceUp, Targets or Answers (#8402)")
+	}
+	CheckPurpose(name, where+" commander grant", PurposeOnTriggered, *cg.Does)
 }
 
 // venturesFire reports whether a triggered row of frequency f may
@@ -1102,6 +1142,7 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	once.Fires, once.Answers, once.PerOpponent, once.AttackersAtLeast, once.OncePerTurn = "", 0, false, 0, false
 	once.EnteringCounters, once.DrawsAtPower, once.LoseLifeThatMuch, once.DrawerLosesLife = 0, 0, false, 0
 	once.EnteringDamage, once.AttackerMinPower = 0, 0
+	once.FiresIf = ""
 	once.GainLifeThatMuch = false
 	once.SacrificerPoison, once.SacrificedNoncreatureToken, once.CastSpells = 0, false, ""
 	if once.IsZero() && p.EnteringCounters == 0 && p.EnteringDamage == 0 && !p.LoseLifeThatMuch && !p.GainLifeThatMuch && p.DrawerLosesLife == 0 && p.SacrificerPoison == 0 {
