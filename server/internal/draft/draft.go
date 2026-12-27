@@ -54,6 +54,7 @@ import (
 	"errors"
 	"fmt"
 	"math/rand/v2"
+	"slices"
 	"strconv"
 	"time"
 
@@ -232,6 +233,11 @@ type Seat struct {
 	picked bool
 	// picks is every card the seat has drafted, in the order taken.
 	picks []Card
+	// selection is what a person has chosen and not confirmed, and
+	// pickedFor the IDs of the cards a pick made for them took
+	// (selection.go).
+	selection seatSelection
+	pickedFor []string
 
 	// The seat's draft-time state (conspiracy.go, #6102).
 	seatDraftState
@@ -693,8 +699,9 @@ func (d *Draft) takeCards(s *Seat, ids, uses []string, want int) error {
 	return nil
 }
 
-// AutoPick makes the Picker's pick for a seat that has not picked: a
-// seat whose timer ran out, or one that is away. It does nothing for a
+// AutoPick picks for a seat that has not picked: a seat whose timer ran
+// out, or one that is away. It takes what the person had selected, and
+// the Picker's choice for the rest. It does nothing for a
 // seat that has picked.
 func (d *Draft) AutoPick(seatID uuid.UUID, now time.Time) {
 	if d.state != StatePicking {
@@ -708,7 +715,7 @@ func (d *Draft) AutoPick(seatID uuid.UUID, now time.Time) {
 	d.advance(now)
 }
 
-// Expire makes the Picker's pick for every seat that has not picked. It
+// Expire makes AutoPick's pick for every seat that has not picked. It
 // is what the pick timer does when it runs out.
 func (d *Draft) Expire(now time.Time) {
 	if d.state != StatePicking {
@@ -722,10 +729,24 @@ func (d *Draft) Expire(now time.Time) {
 	d.advance(now)
 }
 
-// pickFor asks the Picker and applies its answer. A Picker that answers
-// with something that is not a legal pick is overruled with the first
-// cards of the pack: a draft never stalls on a bot.
+// pickFor picks for a seat. For a person it notes the cards taken, so
+// their view can say so.
 func (d *Draft) pickFor(i int, s *Seat) {
+	before := len(s.picks)
+	d.choosePickFor(i, s)
+	if s.Bot {
+		return
+	}
+	for _, c := range s.picks[min(before, len(s.picks)):] {
+		s.pickedFor = append(s.pickedFor, c.ID)
+	}
+}
+
+// choosePickFor takes what a person had selected (selection.go), asks the
+// Picker for the rest and applies the answer. A Picker that answers with
+// something that is not a legal pick is overruled with the first cards of
+// the pack: a draft never stalls on a bot.
+func (d *Draft) choosePickFor(i int, s *Seat) {
 	want := d.take(len(s.pack))
 	if want == 0 {
 		s.pack, s.rest, s.picked = nil, nil, true
@@ -743,16 +764,29 @@ func (d *Draft) pickFor(i int, s *Seat) {
 		_ = d.applyWith(i, s, PickOptions{Random: true})
 		return
 	}
-	ids := d.picker.Pick(PickRequest{
-		Pack:   append([]Card(nil), s.pack...),
-		Picked: append([]Card(nil), s.picks...),
-		Mode:   d.cfg.Mode,
-		Take:   want,
-		Seat:   i,
-		Seats:  len(d.seats),
-		Round:  d.round,
-		Pick:   d.pick,
-	})
+	// Nothing for a bot, which selects nothing.
+	own := d.selectedFor(s, want)
+	pack, picked := make([]Card, 0, len(s.pack)), append([]Card(nil), s.picks...)
+	for _, c := range s.pack {
+		if slices.Contains(own, c.ID) {
+			picked = append(picked, c)
+		} else {
+			pack = append(pack, c)
+		}
+	}
+	ids := slices.Clone(own)
+	if need := want - len(own); need > 0 {
+		ids = append(ids, d.picker.Pick(PickRequest{
+			Pack:   append([]Card(nil), pack...),
+			Picked: picked,
+			Mode:   d.cfg.Mode,
+			Take:   need,
+			Seat:   i,
+			Seats:  len(d.seats),
+			Round:  d.round,
+			Pick:   d.pick,
+		})...)
+	}
 	if s.Bot {
 		if d.applyWith(i, s, d.botFlowPick(i, s, ids)) == nil {
 			return
@@ -764,8 +798,8 @@ func (d *Draft) pickFor(i int, s *Seat) {
 	if d.apply(s, ids, nil) == nil {
 		return
 	}
-	first := make([]string, 0, want)
-	for _, c := range s.pack[:want] {
+	first := slices.Clone(own)
+	for _, c := range pack[:want-len(own)] {
 		first = append(first, c.ID)
 	}
 	_ = d.apply(s, first, nil)

@@ -24,7 +24,7 @@
 // fake timers.
 
 import type { DraftView } from "./draft";
-import { ErrorCode, PROTOCOL_VERSION, uuid, type Kind } from "./protocol";
+import { ErrorCode, PROTOCOL_VERSION, uuid, type DraftSelectPayload, type Kind } from "./protocol";
 import { DEAD_SESSION_CHECK_AFTER_FAILURES, isTerminalClose, reconnectDelayMs } from "./ws";
 
 /**
@@ -143,6 +143,16 @@ export class DraftSocket {
     if (opts.random) payload.random = true;
     if (opts.guess) payload.guess = opts.guess;
     return this.send("draft_pick", payload);
+  }
+
+  /**
+   * Tells the server what is chosen for the pick at `round` and `pick` and
+   * not confirmed (#8792), so that is what the viewer gets if the timer runs
+   * out. No cards clears it. The server never answers.
+   */
+  select(round: number, pick: number, cards: readonly string[]): string | null {
+    const payload: DraftSelectPayload = { round, pick, cards: [...cards] };
+    return this.send("draft_select", payload);
   }
 
   /**

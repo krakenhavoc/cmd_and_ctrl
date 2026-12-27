@@ -14,10 +14,12 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/moderation"
 )
 
 // Type is the discriminator for an action payload.
@@ -1971,7 +1973,13 @@ func dispatch(g *game.Game, a Action) error {
 		if err := unmarshalParams(a.Params, a.Type, &p); err != nil {
 			return err
 		}
-		_, err := g.StartVote(a.Player, p.Topic, p.Options)
+		// #8841: what a player types here is read by the whole table, so
+		// a listed word is masked as it is in chat (ADR 0075 §2.6).
+		topic, _ := moderation.Chat(strings.TrimSpace(p.Topic))
+		for i, o := range p.Options {
+			p.Options[i], _ = moderation.Chat(strings.TrimSpace(o))
+		}
+		_, err := g.StartVote(a.Player, topic, p.Options)
 		return err
 
 	case TypeCastVote:

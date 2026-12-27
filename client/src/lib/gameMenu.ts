@@ -171,6 +171,23 @@ export function clampMulligan(n: number): number {
 
 // The vote launcher's "options, comma-separated" field. A vote needs a
 // topic and at least two options; null means "not yet".
+// The limits of a vote. Keep in step with server/internal/game/politics.go.
+export const VOTE_TOPIC_MAX = 120;
+export const VOTE_OPTION_MAX = 40;
+export const VOTE_OPTIONS_MAX = 10;
+
+/** Why a filled-in vote can't be sent as it is, or null. The question's length is the input's own maxlength. */
+export function voteOptionsProblem(optionsText: string): string | null {
+  const options = optionsText
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (options.length > VOTE_OPTIONS_MAX) return `Up to ${VOTE_OPTIONS_MAX} options.`;
+  if (options.some((o) => [...o].length > VOTE_OPTION_MAX))
+    return `Up to ${VOTE_OPTION_MAX} characters in each option.`;
+  return null;
+}
+
 export function parseVote(
   topic: string,
   optionsText: string,
@@ -180,7 +197,7 @@ export function parseVote(
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean);
-  if (!t || options.length < 2) return null;
+  if (!t || options.length < 2 || voteOptionsProblem(optionsText)) return null;
   return { topic: t, options };
 }
 

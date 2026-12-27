@@ -1640,6 +1640,10 @@ func classifyActionError(err error) (code, message string) {
 		return protocol.CodeBadRequest, "only the active player or the priority holder can do that"
 	case errors.Is(err, actions.ErrNotVoteInitiator):
 		return protocol.CodeBadRequest, "only the player who called the vote can end it"
+	case errors.Is(err, game.ErrVoteAlreadyOpen):
+		return protocol.CodeBadRequest, "a vote is already open"
+	case errors.Is(err, game.ErrVoteTooLong):
+		return protocol.CodeBadRequest, "a vote takes a question of up to 120 characters and up to 10 options of up to 40 characters each"
 	case errors.Is(err, actions.ErrMarkerNotYours):
 		return protocol.CodeBadRequest, "you can only take this marker for yourself, or release it while you hold it"
 	case errors.Is(err, game.ErrCardCallerMismatch):

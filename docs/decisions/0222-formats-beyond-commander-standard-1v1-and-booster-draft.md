@@ -3,6 +3,7 @@
 **Status:** Accepted · 2026-11-10 (Ian read the summary of this ADR and its calls and said to go ahead) · [S81](../sprints.md)
 **Amended 2026-11-11:** packs follow the draft product of the set's era (owner correction). §4, [#5437](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5437).
 **Amended 2026-12-27:** an admin's undo past a draft match's end corrects the standings (owner decision). [An undone draft match](#an-undone-draft-match-amendment-2026-12-27-8260), [#8260](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8260).
+**Amended 2026-12-27:** the pick timer takes the card a player had selected (owner decision). [A selected card when the timer runs out](#a-selected-card-when-the-timer-runs-out-amendment-2026-12-27-8792), [#8792](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8792).
 **Issue:** [#5431](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5431) (the formats epic)
 **Owner decisions:** Ian, 2026-11-10, recorded under [Owner decisions](#owner-decisions). They are **decided**. Everything under [Calls made here](#calls-made-here) is this ADR's and can be changed in review.
 **Numbering:** checked on 2026-11-10 after `git fetch --all --prune`, over `docs/decisions/` on all 129 remote heads: 0221 is the highest number anywhere. This is **0222**.
@@ -76,7 +77,7 @@ One naming note: "pod" is taken. [ADR 0220](0220-pods-groups-of-players-for-shar
 - **Pick one:** three packs each. Packs pass left, right, left (CR 905.1a–b).
 - **Pick two:** each pick takes two cards. It is offered at 4 seats, the size it was designed for, and allowed at any size.
 - Any seat not taken by a person when the host starts is a bot. One person and seven bots is a normal draft.
-- A pick timer keeps a draft moving. When it runs out, the seat takes the bot's pick for that pack. A person who disconnects is picked for the same way and can come back.
+- A pick timer keeps a draft moving. When it runs out, the seat takes the bot's pick for that pack. A person who disconnects is picked for the same way and can come back. (Amended 2026-12-27: a card the person had selected is taken first. See [A selected card when the timer runs out](#a-selected-card-when-the-timer-runs-out-amendment-2026-12-27-8792).)
 - A player sees their current pack and their own picks, nothing else (CR 905.1c). Picks are hidden information: the server never sends another seat's picks or pack, and the draft has a per-seat view like the game's.
 - After the last pick each person builds a 40-card deck from their pool with free basic lands, on a timer, with a land-count suggestion.
 
@@ -304,6 +305,19 @@ An admin can undo past a match's end ([ADR 0057](0057-win-and-lose-by-effect.md)
 - **Leaving the draft concedes both.**
 
 What it does not do: a person who has already left the draft keeps the history that was saved as they left.
+
+### A selected card when the timer runs out (amendment 2026-12-27, #8792)
+
+§5 gave a seat the bot's pick when the timer ran out, even with a card selected and only the confirm step missing. Owner decision: **the player gets the card they had selected, and the bot picks only what they had not selected.** In pick two with one card selected, that card is kept and the bot picks the other.
+
+- **The page tells the server each time the selection changes** (`draft_select`), so it is known before the deadline. The server holds one selection a seat. A new one replaces it and an empty one clears it.
+- **A selection belongs to one pick.** It names the round and pick it was made for. One that arrives after that pick was made, or that names a card the pack doesn't hold, is dropped, and never counts for the next pack.
+- **It outlasts a lost connection.** A seat that is away is picked for by the same rule, 10 seconds into the pick. A person who comes back while the pick is open finds their selection, from the page they left or from the server after a reload.
+- **Nobody else sees it.** It is in the seat's own view only. Selecting sends no view and moves no counter another seat could read.
+- **The player is told which cards were taken**, on the pack screen as in Deck view (#5848 had said Deck view only). A card dragged to the Sideboard goes to the Sideboard.
+- **A seat that must draft at random still does** (Archdemon of Paliano). A pick made for a person doesn't use their face-up cards, so with more cards chosen than the pick takes, the ones chosen last are taken.
+
+The deckbuilding timer is not changed: a deck that was not submitted is still built by the server.
 
 ## Consequences
 
