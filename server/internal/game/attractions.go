@@ -317,21 +317,20 @@ func (g *Game) ControlsAttractionLocked(player uuid.UUID) bool {
 // rollToVisitForActiveSeatLocked is CR 717.4 / 703.4g: as the active
 // player's precombat main phase begins, right after the Saga lore
 // counters, a player who controls one or more Attractions rolls to
-// visit them. A turn-based action: it does not use the stack, and the
-// visit abilities it triggers go on the stack the next time a player
-// would receive priority.
+// visit them. Under shared team turns each active player does (CR 805.4),
+// and a roll paused on a question does not hold up a teammate's. A
+// turn-based action: it does not use the stack, and the visit abilities it
+// triggers go on the stack the next time a player would receive priority.
 //
 // Caller must hold g.mu.
 func (g *Game) rollToVisitForActiveSeatLocked() {
-	if g.Turn.ActiveSeat < 0 || g.Turn.ActiveSeat >= len(g.Seats) {
-		return
-	}
-	active := g.Seats[g.Turn.ActiveSeat]
-	if active == nil || active.Eliminated || !g.ControlsAttractionLocked(active.ID) {
-		return
-	}
-	if err := g.RollToVisitForEffect(active.ID, uuid.Nil); err != nil {
-		g.EmitEvent(Event{Kind: EventEffectError, ErrorMsg: err.Error()})
+	for _, id := range g.activeTeamPlayersLocked() {
+		if !g.playerInGameLocked(id) || !g.ControlsAttractionLocked(id) {
+			continue
+		}
+		if err := g.RollToVisitForEffect(id, uuid.Nil); err != nil {
+			g.EmitEvent(Event{Kind: EventEffectError, ErrorMsg: err.Error()})
+		}
 	}
 }
 
