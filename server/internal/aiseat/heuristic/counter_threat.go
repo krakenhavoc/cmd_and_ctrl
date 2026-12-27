@@ -112,15 +112,17 @@ func (st *state) counterThreatOf(cfg Config, c *protocol.CardView) (v float64, w
 					// cost sacrifices it.
 					continue
 				}
-				v += st.permanentValue(bc)
+				saved := st.permanentValue(bc)
 				// #8568 (counter_commander.go): and, for its own
 				// commander, the command zone's price.
-				v += st.counterCommanderSave(cfg, c, item, bc, ref.Slot)
+				saved += st.counterCommanderSave(cfg, c, item, bc, ref.Slot)
 				if cfg.CounterReadsYield {
 					// #7204: Doom Blade at the bot's Consecrated Sphinx
 					// takes the cards it would draw, not only a 4/6.
-					v += st.yieldFor(cfg, bc, st.me)
+					saved += st.yieldFor(cfg, bc, st.me)
 				}
+				// #9102 (counter_forgone_gift.go): less Pongify's Ape.
+				v += saved - st.counterForgoneGift(cfg, c, item, bc, ref.Slot, saved)
 			}
 			continue
 		}
