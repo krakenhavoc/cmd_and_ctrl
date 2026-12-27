@@ -8599,3 +8599,56 @@ No snapshot, wire or closure-field change.
   Sanctuary the batch still asks. On the base both of the first two asked.
 
 **Back-out.** Dropping the skip brings the prompt back.
+
+## Amendment 2026-12-27 (eighty-sixth) — a copied creature spell, a counter taken off its own source, and copies of one Wolf (#8616) · Accepted · S75
+
+The data121 audit (#8616) read 466 prompts and found four groups whose order it judged couldn't matter. Tataru Taru's
+Treasure beside Scrawling Crawler (7 prompts) no longer asks since #8572. This amendment is the other three.
+
+1. **Arixmethes, Slumbering Isle** ("you may remove a slumber counter from it"): **`FootprintRemoveCounterFromSource`**
+   ("remove_counter_from_source"), the primitive `effects.CounterOffThis`. The source is read, and written while it is on
+   the battlefield. A counter with a rule of its own (a P/T, keyword, loyalty, lore, shield, stun, time counter and the
+   like: `inertCounterKind`) is refused.
+   Arixmethes' own static ("as long as it has a slumber counter on it, it's a land") made any change to it a rules write.
+   **`StaticAbility.WhileOwnCounter`** declares a static that applies only to its own source and depends only on whether a
+   counter of that kind is there, and `objectInertLocked` reads past it. The one change that flips it is the last
+   counter, so a batch that could take the last one asks (`lastCounterTakenLocked`).
+2. **Salinae, the Ocean Mother** ("copy that spell, except the copy is a 1/1 Fish creature"):
+   **`FootprintCopyTriggeringSpell`** ("copy_triggering_spell"), the primitive `effects.CopyTriggeringSpell`. The copy
+   goes on the stack above the rest of the batch, so it resolves right after its maker, into a token (CR 608.3f). The
+   step is therefore read as creating that token, by the rules offspring's token copy is read by (the sixty-fourth
+   amendment, now shared as `addTokenCopyLocked`): a simple "When this enters" row is folded in, and a static, a
+   targeted entry or any other text it can't read keeps the prompt. It emits `EventSpellCopied` and `EventResolve` too,
+   and `EventCounterPlaced` when the copy could enter with counters. A spell with targets or modes, a face-down, spliced,
+   transforming or uncopyable one, and a legend whose name is already there (CR 704.5j) are refused.
+   The folded steps count for `optionalOrderShows`, so Arixmethes' "you may" beside a copy that draws still asks (#7821).
+3. **Kederekt Parasite**: its closure is now `If{CondBoard, DamageThePlayerWhoDrew{1}}`. Declared, the
+   "if" is checked again before the "you may" is asked (CR 603.4, #3907); the closure asked, then did nothing. Damage or life loss to the
+   player who drew is now in `footprintReveals`' and `footprintDecides`' lists: it shows and decides nothing.
+4. **Garruk's Wolf tokens** ("put a loyalty counter on each Garruk you control"): the row reads nothing but its
+   controller, so it is source-blind (#1968) and copies of it on different tokens don't ask. The narrow answer was
+   enough: "identical rows of copies of one token" in general would need to know that the effect doesn't read its
+   source, which is what the source-blind list says.
+
+**Not covered, on purpose.** The audit called every Salinae prompt needless. Some aren't, or can't be shown to be: a copy
+that draws before Arixmethes' "you may" is decided, a copy whose entry trigger picks a target, the last slumber counter,
+and Dreamtide Whale's proliferate, which chooses among permanents the copy joins. Those keep asking.
+
+Casting each of the 39 creatures and artifacts of the preview deck `preview-nauctis-sea-monsters` (which plays both cards) beside
+Salinae and an Arixmethes with four counters: 39 asked before, 17 ask now. Of the 17, Mulldrifter and Baleful Strix draw,
+and Arixmethes and Salinae themselves meet their namesake. Most others have an entry trigger or a static the check can't
+read (Scourge of Fleets, Gyruda, Tromokratis, Stormtide Leviathan), where the order may well not matter. #8616 stays
+open for those.
+
+Seven lockstep arena games with that deck in three seats, on the old and the new code: 146 order prompts in both, so none is new and
+none went away. The six Salinae batches copied Xeketh, Tromokratis or Scourge of Fleets, or had Xeketh in play, which
+draws when an emerged creature enters. The audit's own seeds were not replayed: their line-ups aren't recorded.
+
+### Tests
+
+- `trigger_independence_data121_8616_test.go`: no prompt for each group, and the outcome checked. Still asking: the last
+  slumber counter, copies of Baleful Strix and Eternal Witness, a legend already in play, a drawer at 2 life. A probe
+  holds each `WhileOwnCounter` static to "the same at one counter as at seven".
+- `footprint_conformance_test.go`: a case for each new primitive; the copy is resolved before the board is compared.
+
+**Back-out.** Restoring the closures brings the prompts back.

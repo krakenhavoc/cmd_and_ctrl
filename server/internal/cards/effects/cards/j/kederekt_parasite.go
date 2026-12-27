@@ -40,12 +40,14 @@ func init() {
 			},
 			OptionalPrompt: &game.TriggerOptionalPrompt{Question: "Kederekt Parasite — deal 1 damage to the player who drew?"},
 			Key:            "Kederekt Parasite — 1 damage to the player who drew",
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				if !effects.B18ControlsPermanentOfColor(g, item.Controller, effects.NewContext(g, item).TextColor("R")) {
-					return nil
-				}
-				return effects.DealDamage{Source: item.SourceCardID, Target: item.Trigger.Event.Actor, Amount: 1}.Apply(effects.NewContext(g, item))
-			},
+			// The intervening "if" is checked again as it resolves,
+			// before the "you may" is asked (CR 603.4, #3907).
+			Effect: effects.Do(effects.If{
+				Cond: effects.CondBoard{Name: "you control a red permanent", Test: func(ctx *effects.Context) bool {
+					return effects.B18ControlsPermanentOfColor(ctx.Game, ctx.Controller(), ctx.TextColor("R"))
+				}},
+				Then: []effects.Applier{effects.DamageThePlayerWhoDrew{N: 1}},
+			}),
 		}},
 	})
 }
