@@ -31,3 +31,25 @@ func (s CounterOnChosenTarget) Apply(ctx *Context) error {
 func (s CounterOnChosenTarget) Footprint() (game.FootprintStep, bool) {
 	return game.FootprintStep{Kind: game.FootprintCounterOnTargets, N: s.N, Counter: s.Kind}, s.N > 0 && s.Kind != ""
 }
+
+// SpeedCountersOnChosenTarget is "put X <kind> counters on target
+// <whatever>, where X is your speed" (Ghirapur Grand Prix, #8545): the
+// first card among the item's targets still legal as it resolves gets
+// as many counters as its controller's speed then, and none with no
+// speed. Its footprint is game.FootprintCounterOnTargets counted off
+// that speed (FootprintStep.AmountFromSpeed).
+type SpeedCountersOnChosenTarget struct {
+	Kind string
+}
+
+func (s SpeedCountersOnChosenTarget) Apply(ctx *Context) error {
+	n := YourSpeed(ctx.Game, ctx.Controller())
+	if n <= 0 || s.Kind == "" {
+		return nil
+	}
+	return CounterOnChosenTarget{Kind: s.Kind, N: n}.Apply(ctx)
+}
+
+func (s SpeedCountersOnChosenTarget) Footprint() (game.FootprintStep, bool) {
+	return game.FootprintStep{Kind: game.FootprintCounterOnTargets, Counter: s.Kind, AmountFromSpeed: true}, s.Kind != ""
+}

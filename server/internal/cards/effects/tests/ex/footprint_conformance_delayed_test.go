@@ -51,6 +51,9 @@ const (
 	// Params.Player, the item's controller (BodyRef.FootprintOfController:
 	// the monarch's end-step draw, #8461).
 	listsController
+	// listsControllerWithSpeed is listsController for a player who has
+	// speed 1 (the speed trigger's increase, #8545).
+	listsControllerWithSpeed
 )
 
 // delayedConformanceCases lists, for each body that declares a footprint,
@@ -72,6 +75,7 @@ var delayedConformanceCases = map[string]delayedLists{
 	cardsa.AgyremReturnToHandBody.Key():                  listsGraveyardObject,
 	game.MonarchDrawBody.Key():                           listsController,
 	game.DecayedSacrificeBody.Key():                      listsObject, // #8656
+	game.SpeedIncreaseBody.Key():                         listsControllerWithSpeed,
 }
 
 func TestEveryDelayedFootprintBodyHasAConformanceCase(t *testing.T) {
@@ -101,6 +105,9 @@ func TestDelayedBodyFootprintsDoOnlyWhatTheyDeclare(t *testing.T) {
 			switch lists {
 			case listsController:
 				params.Player = me.ID
+			case listsControllerWithSpeed:
+				params.Player = me.ID
+				g.SetSpeedForTest(me.ID, 1)
 			case listsObject:
 				id := effectstest.PushBattlefieldCreature(g, me.ID)
 				c, _ := g.LookupCardForEffect(id)
@@ -156,8 +163,9 @@ func TestDelayedBodyFootprintsDoOnlyWhatTheyDeclare(t *testing.T) {
 			if objectKeyed != game.DelayedBodyIsObjectKeyed(key) {
 				t.Fatalf("the case lists an object: %v; the body is object-keyed: %v", objectKeyed, game.DelayedBodyIsObjectKeyed(key))
 			}
-			if (lists == listsController) != game.DelayedBodyIsControllerKeyed(key) {
-				t.Fatalf("the case names the controller: %v; the body is controller-keyed: %v", lists == listsController, game.DelayedBodyIsControllerKeyed(key))
+			controller := lists == listsController || lists == listsControllerWithSpeed
+			if controller != game.DelayedBodyIsControllerKeyed(key) {
+				t.Fatalf("the case names the controller: %v; the body is controller-keyed: %v", controller, game.DelayedBodyIsControllerKeyed(key))
 			}
 			// The steps' listed card is the object for an object-keyed
 			// body, as delayedTriggerAccessLocked reads it. The body reads
@@ -219,6 +227,9 @@ func resolveWithinDeclaration(t *testing.T, g *game.Game, item *game.StackItem, 
 		if a.energy != b.energy || a.counters != b.counters {
 			t.Errorf("player %s's counters changed undeclared", id)
 		}
+		if a.speed != b.speed && !decl.Speeds[id] {
+			t.Errorf("player %s's speed changed (%d → %d) undeclared", id, b.speed, a.speed)
+		}
 	}
 	if before.monarch != after.monarch {
 		t.Error("the monarch changed undeclared")
@@ -254,7 +265,7 @@ func bodyRefOf(t *testing.T, key string) game.BodyRef {
 		effects.StdB66MeekAttackSacrifice, effects.Cmdr2S12SoulstokeSacrifice,
 		effects.ZaraReturnToHandBody, effects.ReturnListedGraveyardToHandBody, effects.ReturnExiledWithAPlusOneCounterBody,
 		cardsa.AgyremReturnToBattlefieldBody, cardsa.AgyremReturnToHandBody,
-		game.MonarchDrawBody, game.DecayedSacrificeBody,
+		game.MonarchDrawBody, game.DecayedSacrificeBody, game.SpeedIncreaseBody,
 	} {
 		if b.Key() == key {
 			return b

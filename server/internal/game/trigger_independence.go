@@ -1147,6 +1147,11 @@ type FootprintStep struct {
 	// does, so any item that could change the count conflicts with it
 	// (boardAmountLocked).
 	AmountFromBoard bool
+	// AmountFromSpeed marks a FootprintCounterOnTargets step whose count
+	// is the item's controller's speed, read as it resolves ("where X is
+	// your speed": Ghirapur Grand Prix, #8545). N is unused. An item that
+	// increases that player's speed changes it (speedReads).
+	AmountFromSpeed bool
 	// ManaCost is the cost of a FootprintMayPayMana step ("{1}{U}",
 	// #8508).
 	ManaCost string
@@ -1450,6 +1455,10 @@ type triggerAccess struct {
 	// size the item's intervening "if" reads, with the directions a
 	// change could break it in (trigger_player_reads.go, #7660).
 	lifeReads, handReads map[uuid.UUID]lifeDirection
+	// speedReads are the players whose speed a step reads as it resolves,
+	// and speedWrites those whose speed it increases (speed_footprint.go,
+	// #8545).
+	speedReads, speedWrites map[uuid.UUID]bool
 	// halvesLifeOf is the player who loses half their life as the item
 	// resolves, and takesArtifactsOf the one whose artifacts it takes
 	// (combatHitConflictLocked, #8742).
@@ -2434,6 +2443,9 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 		return w
 	}
 	if w := g.shrinkConflictLocked(a, b); w.reason != "" {
+		return w
+	}
+	if w := g.speedConflictLocked(a, b); w.reason != "" {
 		return w
 	}
 	if a.pumpRules && (b.charReads || b.traitReads || b.boardReads) {
@@ -3426,7 +3438,7 @@ func footprintReveals(steps []FootprintStep) bool {
 			FootprintWardTax, FootprintAddMana, FootprintEventAttackerDamagesController, FootprintProliferate,
 			FootprintPumpOtherAttackers, FootprintPumpEachCreature, FootprintSubjectDamagesTarget,
 			FootprintSwitchTargetsPT, FootprintBasePTTargets, FootprintExileDeadCard,
-			FootprintRemoveCounterFromSource, FootprintCopyTriggeringSpell, FootprintCreateTokenCopyOfSource, FootprintAddPhases:
+			FootprintRemoveCounterFromSource, FootprintCopyTriggeringSpell, FootprintCreateTokenCopyOfSource, FootprintAddPhases, FootprintIncreaseSpeed:
 			// A copied spell or creature is public; what its token's entry
 			// does is in the steps as folded.
 		case FootprintCreateTokenCopyOfTarget:
@@ -3489,7 +3501,8 @@ func footprintDecides(steps []FootprintStep) bool {
 			FootprintExileEventAttacker, FootprintEventAttackerDamagesController, FootprintExileBottomEachOpponent,
 			FootprintPumpOtherAttackers, FootprintPumpEachCreature, FootprintSubjectDamagesTarget,
 			FootprintSwitchTargetsPT, FootprintBasePTTargets, FootprintExileDeadCard,
-			FootprintDrawEachPlayer, FootprintDamagedPlayerExilesTop, FootprintExileTopEachPlayer, FootprintRemoveCounterFromSource, FootprintCopyTriggeringSpell, FootprintCreateTokenCopyOfSource, FootprintAddPhases:
+			FootprintDrawEachPlayer, FootprintDamagedPlayerExilesTop, FootprintExileTopEachPlayer, FootprintRemoveCounterFromSource, FootprintCopyTriggeringSpell, FootprintCreateTokenCopyOfSource, FootprintAddPhases,
+			FootprintIncreaseSpeed:
 		case FootprintNextSpellPromise:
 			// Nothing is picked as it resolves (#8746).
 		case FootprintAddMana:
@@ -4351,7 +4364,17 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		// AddCounter on the chosen target: nothing for a card that has
 		// left the battlefield (CR 608.2b), so only one still there is
 		// written. Each target is read already (its legality).
-		if s.AmountFromLifeGained {
+		if s.AmountFromSpeed {
+			// No speed puts none, and nothing in a batch the check
+			// describes gives a player speed from none.
+			if s.Counter == "" {
+				return false
+			}
+			a.addSpeedRead(you)
+			if g.SpeedOf(you) <= 0 {
+				break
+			}
+		} else if s.AmountFromLifeGained {
 			// Only a +1/+1 counter: the count can't be known to spare a
 			// creature. No life gained puts none, and an item that gains
 			// some first ties on the read.
@@ -4969,6 +4992,8 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		return g.addCountersOnSourceThenUntapLocked(a, t, s)
 	case FootprintTokenSizedByDamage, FootprintManifestThatPlayersTop, FootprintExileGraveyardCardByType, FootprintMayPutGraveyardTargetUnderYou:
 		return g.addDamageRewardStepLocked(a, t, s, targets)
+	case FootprintIncreaseSpeed:
+		return g.addIncreaseSpeedLocked(a, you)
 	case FootprintSwitchTargetsPT, FootprintBasePTTargets:
 		return g.addTargetPTLocked(a, s, targets)
 	case FootprintExileDeadCard:
@@ -5110,6 +5135,8 @@ type FootprintDeclaration struct {
 	Entries []FootprintEntryDeclaration
 	// ManaPools are the players whose mana pool the step adds to (#8463).
 	ManaPools map[uuid.UUID]bool
+	// Speeds are the players whose speed the step increases (#8545).
+	Speeds map[uuid.UUID]bool
 }
 
 // FootprintEntryDeclaration is one footprintEntry, for the conformance
@@ -5147,6 +5174,7 @@ func (g *Game) FootprintDeclarationForTest(item *StackItem, s FootprintStep) (Fo
 	d := FootprintDeclaration{
 		Reads: a.reads, Writes: a.writes, Cards: a.cards, Monarch: a.monarch, Emits: a.emits,
 		LifeUp: map[uuid.UUID]bool{}, LifeDown: map[uuid.UUID]bool{}, ManaPools: a.manaPools,
+		Speeds: a.speedWrites,
 	}
 	for _, e := range a.entries {
 		d.Entries = append(d.Entries, FootprintEntryDeclaration{Controller: e.controller, Nonland: e.nonland})
