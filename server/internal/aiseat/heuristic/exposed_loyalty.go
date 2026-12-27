@@ -52,6 +52,10 @@ import (
 //     after every cast (rule 906.12); Lightning Bolt from the command zone
 //     killed more Oathbreakers than any other card in lane oath7's 48
 //     games.
+//   - ExposedCommanderComesBack (lane bot229, off for the same reason):
+//     the bot's own commander walker is worth at most 2 × CommanderTax
+//     here, as net_removal.go caps an opposing commander, since it comes
+//     back from the command zone (CR 903.9a).
 
 // exposedChance is the chance an opponent with an attacker able to finish
 // the walker sends it and gets through.
@@ -106,6 +110,10 @@ func (p *Policy) exposedLoyaltyCost(st *state, m legal.Move) float64 {
 		return 0
 	}
 	worth := st.permanentValue(src) + st.w.loyaltyChange(src, m.Cost.Loyalty)
+	if p.cfg.ExposedCommanderComesBack && src.IsCommander && src.Owner == st.me {
+		// It comes back from the command zone at CommanderTax more.
+		worth = min(worth, 2*st.w.CommanderTax)
+	}
 	if worth <= 0 {
 		return 0
 	}

@@ -89,3 +89,31 @@ switches are off in `DefaultConfig`, so nothing can change there.
   may be what the charge is missing.
 - Switching the pair on in `DefaultConfig` needs a head to head that shows no
   regression.
+
+## Lane bot229: the walker comes back (not kept)
+
+`Config.ExposedCommanderComesBack`, off in `DefaultConfig()` and
+`BaselineConfig()`. It caps the charge's worth for the bot's own commander
+walker at 2 × `CommanderTax`, the cap `net_removal.go` puts on removing an
+opposing commander, because the walker comes back from the command zone
+(CR 903.9a) at the tax (CR 903.8). Garruk on 3 beside a castable Bolt is
+charged 1.00 for his −1 in place of 2.50. It was measured on develop `ab4f50e11`, with the same
+tables, seeds and flags as oath8 above.
+
+How often a castable signature Bolt is aimed at a walker that it can finish
+(today's heuristic, all four seats, seeds 229100–229123 on table B and
+229200–229223 on table A): in 25 of 33 turns where an opponent's walker
+on 3 or less was a legal Bolt target, a seat cast its Bolt at one (76%).
+That is above the attacker's `exposedChance` of 0.5. So a cut in the price
+of a death has to answer to a sure-ish loss, not only a likely one.
+
+| run | games | with the switch | pairs |
+|---|---:|---|---|
+| `ExposedCommanderComesBack` alone | 96 | 49, 51.0% (41.2–60.8%) | 4 / 3 / 41 |
+| … with `ExposedLoyaltyBestLine+SignatureBurnReach` | 96 | 47, 49.0% (39.2–58.8%) | 3 / 4 / 41 |
+
+On table B, 18 and 12 of the 24 deals in each seating played out as they
+did with all four seats on today's heuristic (the same winner on the same
+turn), so the switch rarely changes a game. Neither run beats noise, so the
+switch stays off. The seating mattered more than the policy: in one seating
+of table A the switch's seats won 19 of 24, and in the other 5 of 24.

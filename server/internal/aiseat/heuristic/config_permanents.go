@@ -512,6 +512,15 @@ type PermanentConfig struct {
 	// signature spell, so nothing changes there. Off in DefaultConfig and
 	// BaselineConfig, with ExposedLoyaltyBestLine and for the same reason.
 	SignatureBurnReach bool
+	// ExposedCommanderComesBack prices the bot's own commander walker, in
+	// PriceExposedLoyalty's charge, at what losing it costs: a commander
+	// that dies goes back to the command zone (CR 903.9a) and is recast at
+	// CommanderTax more, so the charge's worth is at most 2 × CommanderTax,
+	// the same cap net_removal.go puts on removing an opposing commander
+	// (exposed_loyalty.go, #8691). Off, Garruk Wildspeaker on 3 was charged
+	// half his whole 5.0 for a −1 into a signature Bolt's reach. Needs
+	// PriceExposedLoyalty.
+	ExposedCommanderComesBack bool
 }
 
 // permanentDefaults sets the shipped values.
@@ -707,4 +716,5 @@ func permanentBaseline(c *PermanentConfig) {
 	c.SpareUtilityTokenKeep = 0
 	c.ExposedLoyaltyBestLine = false
 	c.SignatureBurnReach = false
+	c.ExposedCommanderComesBack = false
 }
