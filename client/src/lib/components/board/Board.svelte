@@ -79,6 +79,7 @@
   import StackOverlay from "./StackOverlay.svelte";
   import StackLaneHost from "./StackLaneHost.svelte";
   import StackLinger from "./StackLinger.svelte";
+  import TableNews from "./TableNews.svelte";
   import FieldMotion from "./FieldMotion.svelte";
   import CastFlight from "./CastFlight.svelte";
   import StackArrival from "./StackArrival.svelte";
@@ -5239,6 +5240,9 @@
        went. One overlay for every style, aria-hidden and outside the
        labelled regions above. -->
   <StackLinger {view} {viewerID} {boardEl} {beatsPrimeKey} />
+  <!-- #9270: an attack on you, your permanents leaving, a player leaving and
+       a new monarch, read out. Drawn nowhere. -->
+  <TableNews {view} {viewerID} {beatsPrimeKey} />
   <!-- A permanent leaving the battlefield flies to where it went, and
        one new on someone else's board is ringed (fieldMotion.ts). -->
   <FieldMotion {view} {viewerID} {boardEl} {beatsPrimeKey} />
