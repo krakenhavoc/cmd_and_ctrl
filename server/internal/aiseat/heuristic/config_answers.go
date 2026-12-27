@@ -358,6 +358,23 @@ type AnswerConfig struct {
 	// baseline and `heuristic-without:DestroySeesKeptPicks`) the pick is
 	// priced as removed.
 	DestroySeesKeptPicks bool
+	// RemovalSeesDeathReturns keeps at most IndestructibleShare of a
+	// destroy pick's or a damage kill's price at an opposing creature
+	// that comes back after it dies by an ability of its own: undying
+	// with no +1/+1 counter, persist with no -1/-1 counter, or a row that
+	// declares returns_source (returnsAfterDeath; death_returns.go,
+	// #8665). Off (the baseline and
+	// `heuristic-without:RemovalSeesDeathReturns`) only a returns_source
+	// row is read, and only for a destroy.
+	RemovalSeesDeathReturns bool
+	// RemovalSeesShields keeps at most IndestructibleShare of a destroy
+	// pick's or a damage kill's price at an opposing creature with a
+	// shield counter (CR 122.1c) or a live regeneration shield it can use
+	// (CR 701.19a): the kill takes the shield, not the creature
+	// (kill_shields.go, #8667). Off (the baseline and
+	// `heuristic-without:RemovalSeesShields`) the pick is priced as
+	// removed.
+	RemovalSeesShields bool
 	// PriceAnswers reads the answers an activated row declares (ADR
 	// 0142 decision 6, answers.go). In a window with something on the
 	// stack, an untargeted protect, pump or prevent row on a creature
@@ -1401,6 +1418,10 @@ func answerDefaults(c *AnswerConfig) {
 	c.FuelOrderSeesDoom = true
 	// #8222: and a destroy sees what its pick's controller keeps.
 	c.DestroySeesKeptPicks = true
+	// #8665: and the undying and persist creatures that come back.
+	c.RemovalSeesDeathReturns = true
+	// #8667: and the shield a kill only takes.
+	c.RemovalSeesShields = true
 	c.PriceAnswers = true
 	c.PriceAnswerOnlyRows = true
 	// #7620: a stun is not removal, a life-loss draw waits for combat,
@@ -1459,6 +1480,8 @@ func answerBaseline(c *AnswerConfig) {
 	c.DoomedCounters = false
 	c.FuelOrderSeesDoom = false
 	c.DestroySeesKeptPicks = false
+	c.RemovalSeesDeathReturns = false
+	c.RemovalSeesShields = false
 	// ADR 0142 decision 6: declared answers.
 	c.PriceAnswers = false
 	c.PriceAnswerOnlyRows = false
