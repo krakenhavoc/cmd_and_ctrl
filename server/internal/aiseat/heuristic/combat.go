@@ -627,7 +627,9 @@ func (p *Policy) decideAttackAny(st *state, moves []legal.Move) (aiseat.Decision
 			}
 			pressed = true
 		}
-		if keepHome > 0 && bodies <= keepHome && !hasKeyword(atk, "vigilance") && !push[ap.Target] {
+		// #8699: an attack trigger whose copy deals damage as it enters is
+		// priced against its keepValue instead (attack_copy_entry.go).
+		if keepHome > 0 && bodies <= keepHome && !hasKeyword(atk, "vigilance") && !push[ap.Target] && p.copyEntryValue(st, atk) <= 0 {
 			continue
 		}
 		declared, declaredPower := declaredAgainst(st, ap.Target, p.cfg.FocusNeedsValue)
