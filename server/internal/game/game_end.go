@@ -171,6 +171,8 @@ func IsStopResolution(err error) bool { return errors.Is(err, ErrStopResolution)
 // and Concede calls leaveGameLocked directly.
 //
 // Caller must hold g.mu.
+//
+//nolint:unparam // the gate is read per cause; every caller today is an effect's loss
 func (g *Game) loseGameLocked(p *Player, cause LossCause, source uuid.UUID) bool {
 	if p == nil || p.Eliminated {
 		return false
