@@ -378,6 +378,15 @@ type TimingConfig struct {
 	// bare +3.00 permanent, never cast in 22 offers. On in DefaultConfig;
 	// off in BaselineConfig.
 	PriceEndStepTokens bool
+	// PriceFiringFaceDownBodies prices the face-down 2/2s a `your_upkeep`
+	// or `your_end_step` row declares (Purpose.FaceDown) at
+	// faceDownBody()'s tokenBodyValue per firing over the engine window
+	// (firing_face_down.go, #8965). Off, the arena's
+	// `heuristic-without:PriceFiringFaceDownBodies`, such a row yielded
+	// nothing: Veiled Ascension's upkeep cloak was a flat +2.50
+	// enchantment, never cast in 32 offers in judged72. On in
+	// DefaultConfig; off in BaselineConfig.
+	PriceFiringFaceDownBodies bool
 	// PriceEndStepDiscover prices a triggered row that fires at the
 	// beginning of its controller's end step and declares a discover (no
 	// targets) over PriceEngineYield's window, one discover a turn at
@@ -489,6 +498,8 @@ func timingDefaults(c *TimingConfig) {
 	c.CombatGrantWindows = true
 	// #8070: an end-step token maker's yield.
 	c.PriceEndStepTokens = true
+	// #8965: and an upkeep or end-step cloak's face-down 2/2.
+	c.PriceFiringFaceDownBodies = true
 	// #8388: and an end-step discover's.
 	c.PriceEndStepDiscover = true
 	// #7269: a cast offered once is never held.
@@ -612,6 +623,7 @@ func timingBaseline(c *TimingConfig) {
 	c.LeftoverRampSparesCreatures = false
 	c.CombatGrantWindows = false
 	c.PriceEndStepTokens = false
+	c.PriceFiringFaceDownBodies = false
 	c.PriceEndStepDiscover = false
 	c.OnceOfferedCastsSkipHolds = false
 	c.TurnGrantsSkipHolds = false
