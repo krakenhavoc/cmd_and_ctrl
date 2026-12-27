@@ -1,0 +1,2297 @@
+{
+  "seq": 1,
+  "snapshot": {
+    "schema": 9,
+    "takenAt": "2026-09-24T00:00:00Z",
+    "id": "31de23c1-d427-43d0-88c8-d2f832b4dc97",
+    "createdAt": "2026-09-24T00:00:00Z",
+    "state": "active",
+    "seats": [
+      {
+        "id": "1f57ec6d-e740-4aa4-9816-8f661c68793b",
+        "name": "P1",
+        "seat": 0,
+        "life": 40,
+        "poison": 0,
+        "energy": 0,
+        "library": {
+          "kind": "library",
+          "owner": "1f57ec6d-e740-4aa4-9816-8f661c68793b",
+          "cards": [
+            {
+              "instanceId": "b25c51fb-edc4-4664-ad5a-51b43c2845e9",
+              "name": "Forest",
+              "typeLine": "Basic Land — Forest",
+              "power": 0,
+              "toughness": 0,
+              "variableToughness": false,
+              "startingLoyalty": 0,
+              "needsEffect": false,
+              "owner": "1f57ec6d-e740-4aa4-9816-8f661c68793b",
+              "controller": "1f57ec6d-e740-4aa4-9816-8f661c68793b",
+              "tapped": false,
+              "battleX": 0,
+              "battleY": 0,
+              "isCommander": false,
+              "commanderOf": "00000000-0000-0000-0000-000000000000",
+              "attackingTarget": "00000000-0000-0000-0000-000000000000",
+              "blockingTarget": "00000000-0000-0000-0000-000000000000",
+              "goadedBy": "00000000-0000-0000-0000-000000000000",
+              "damageMarked": 0,
+              "faceDown": false,
+              "enteredBattlefieldAt": 0,
+              "summonedThisTurn": false,
+              "markedLethalByDeathtouch": false,
+              "attachedTo": {
+                "Kind": "",
+                "ID": "00000000-0000-0000-0000-000000000000",
+                "Slot": 0,
+                "Mode": 0
+              },
+              "baseController": "00000000-0000-0000-0000-000000000000",
+              "chosenPlayer": "00000000-0000-0000-0000-000000000000",
+              "chosenSecondPlayer": "00000000-0000-0000-0000-000000000000",
+              "secretChoiceBy": "00000000-0000-0000-0000-000000000000",
+              "provenance": {
+                "giftOpponent": "00000000-0000-0000-0000-000000000000",
+                "caster": "00000000-0000-0000-0000-000000000000"
+              },
+              "pairedWith": "00000000-0000-0000-0000-000000000000",
+              "noExtraTurnsFor": "00000000-0000-0000-0000-000000000000",
+              "preparedBy": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "hiddenBy": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "exiledWith": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "protectorPlayerId": "00000000-0000-0000-0000-000000000000",
+              "phasedOutBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInLockedBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredFor": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredThroughPlayer": "00000000-0000-0000-0000-000000000000"
+            },
+            {
+              "instanceId": "41ab37f9-7251-41d9-9116-c27fc7197460",
+              "name": "Forest",
+              "typeLine": "Basic Land — Forest",
+              "power": 0,
+              "toughness": 0,
+              "variableToughness": false,
+              "startingLoyalty": 0,
+              "needsEffect": false,
+              "owner": "1f57ec6d-e740-4aa4-9816-8f661c68793b",
+              "controller": "1f57ec6d-e740-4aa4-9816-8f661c68793b",
+              "tapped": false,
+              "battleX": 0,
+              "battleY": 0,
+              "isCommander": false,
+              "commanderOf": "00000000-0000-0000-0000-000000000000",
+              "attackingTarget": "00000000-0000-0000-0000-000000000000",
+              "blockingTarget": "00000000-0000-0000-0000-000000000000",
+              "goadedBy": "00000000-0000-0000-0000-000000000000",
+              "damageMarked": 0,
+              "faceDown": false,
+              "enteredBattlefieldAt": 0,
+              "summonedThisTurn": false,
+              "markedLethalByDeathtouch": false,
+              "attachedTo": {
+                "Kind": "",
+                "ID": "00000000-0000-0000-0000-000000000000",
+                "Slot": 0,
+                "Mode": 0
+              },
+              "baseController": "00000000-0000-0000-0000-000000000000",
+              "chosenPlayer": "00000000-0000-0000-0000-000000000000",
+              "chosenSecondPlayer": "00000000-0000-0000-0000-000000000000",
+              "secretChoiceBy": "00000000-0000-0000-0000-000000000000",
+              "provenance": {
+                "giftOpponent": "00000000-0000-0000-0000-000000000000",
+                "caster": "00000000-0000-0000-0000-000000000000"
+              },
+              "pairedWith": "00000000-0000-0000-0000-000000000000",
+              "noExtraTurnsFor": "00000000-0000-0000-0000-000000000000",
+              "preparedBy": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "hiddenBy": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "exiledWith": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "protectorPlayerId": "00000000-0000-0000-0000-000000000000",
+              "phasedOutBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInLockedBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredFor": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredThroughPlayer": "00000000-0000-0000-0000-000000000000"
+            },
+            {
+              "instanceId": "30b68679-4fb1-43ee-a65b-06c44691b422",
+              "name": "Forest",
+              "typeLine": "Basic Land — Forest",
+              "power": 0,
+              "toughness": 0,
+              "variableToughness": false,
+              "startingLoyalty": 0,
+              "needsEffect": false,
+              "owner": "1f57ec6d-e740-4aa4-9816-8f661c68793b",
+              "controller": "1f57ec6d-e740-4aa4-9816-8f661c68793b",
+              "tapped": false,
+              "battleX": 0,
+              "battleY": 0,
+              "isCommander": false,
+              "commanderOf": "00000000-0000-0000-0000-000000000000",
+              "attackingTarget": "00000000-0000-0000-0000-000000000000",
+              "blockingTarget": "00000000-0000-0000-0000-000000000000",
+              "goadedBy": "00000000-0000-0000-0000-000000000000",
+              "damageMarked": 0,
+              "faceDown": false,
+              "enteredBattlefieldAt": 0,
+              "summonedThisTurn": false,
+              "markedLethalByDeathtouch": false,
+              "attachedTo": {
+                "Kind": "",
+                "ID": "00000000-0000-0000-0000-000000000000",
+                "Slot": 0,
+                "Mode": 0
+              },
+              "baseController": "00000000-0000-0000-0000-000000000000",
+              "chosenPlayer": "00000000-0000-0000-0000-000000000000",
+              "chosenSecondPlayer": "00000000-0000-0000-0000-000000000000",
+              "secretChoiceBy": "00000000-0000-0000-0000-000000000000",
+              "provenance": {
+                "giftOpponent": "00000000-0000-0000-0000-000000000000",
+                "caster": "00000000-0000-0000-0000-000000000000"
+              },
+              "pairedWith": "00000000-0000-0000-0000-000000000000",
+              "noExtraTurnsFor": "00000000-0000-0000-0000-000000000000",
+              "preparedBy": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "hiddenBy": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "exiledWith": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "protectorPlayerId": "00000000-0000-0000-0000-000000000000",
+              "phasedOutBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInLockedBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredFor": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredThroughPlayer": "00000000-0000-0000-0000-000000000000"
+            },
+            {
+              "instanceId": "fcff6cff-517a-4f13-86da-49010def5465",
+              "name": "Forest",
+              "typeLine": "Basic Land — Forest",
+              "power": 0,
+              "toughness": 0,
+              "variableToughness": false,
+              "startingLoyalty": 0,
+              "needsEffect": false,
+              "owner": "1f57ec6d-e740-4aa4-9816-8f661c68793b",
+              "controller": "1f57ec6d-e740-4aa4-9816-8f661c68793b",
+              "tapped": false,
+              "battleX": 0,
+              "battleY": 0,
+              "isCommander": false,
+              "commanderOf": "00000000-0000-0000-0000-000000000000",
+              "attackingTarget": "00000000-0000-0000-0000-000000000000",
+              "blockingTarget": "00000000-0000-0000-0000-000000000000",
+              "goadedBy": "00000000-0000-0000-0000-000000000000",
+              "damageMarked": 0,
+              "faceDown": false,
+              "enteredBattlefieldAt": 0,
+              "summonedThisTurn": false,
+              "markedLethalByDeathtouch": false,
+              "attachedTo": {
+                "Kind": "",
+                "ID": "00000000-0000-0000-0000-000000000000",
+                "Slot": 0,
+                "Mode": 0
+              },
+              "baseController": "00000000-0000-0000-0000-000000000000",
+              "chosenPlayer": "00000000-0000-0000-0000-000000000000",
+              "chosenSecondPlayer": "00000000-0000-0000-0000-000000000000",
+              "secretChoiceBy": "00000000-0000-0000-0000-000000000000",
+              "provenance": {
+                "giftOpponent": "00000000-0000-0000-0000-000000000000",
+                "caster": "00000000-0000-0000-0000-000000000000"
+              },
+              "pairedWith": "00000000-0000-0000-0000-000000000000",
+              "noExtraTurnsFor": "00000000-0000-0000-0000-000000000000",
+              "preparedBy": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "hiddenBy": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "exiledWith": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "protectorPlayerId": "00000000-0000-0000-0000-000000000000",
+              "phasedOutBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInLockedBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredFor": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredThroughPlayer": "00000000-0000-0000-0000-000000000000"
+            }
+          ]
+        },
+        "hand": {
+          "kind": "hand",
+          "owner": "1f57ec6d-e740-4aa4-9816-8f661c68793b",
+          "cards": [
+            {
+              "instanceId": "8d29b6c1-3e81-495f-ad13-2dceb11cb2ad",
+              "name": "Forest",
+              "typeLine": "Basic Land — Forest",
+              "power": 0,
+              "toughness": 0,
+              "variableToughness": false,
+              "startingLoyalty": 0,
+              "needsEffect": false,
+              "owner": "1f57ec6d-e740-4aa4-9816-8f661c68793b",
+              "controller": "1f57ec6d-e740-4aa4-9816-8f661c68793b",
+              "tapped": false,
+              "battleX": 0,
+              "battleY": 0,
+              "isCommander": false,
+              "commanderOf": "00000000-0000-0000-0000-000000000000",
+              "attackingTarget": "00000000-0000-0000-0000-000000000000",
+              "blockingTarget": "00000000-0000-0000-0000-000000000000",
+              "goadedBy": "00000000-0000-0000-0000-000000000000",
+              "damageMarked": 0,
+              "faceDown": false,
+              "knownBy": {
+                "1f57ec6d-e740-4aa4-9816-8f661c68793b": true
+              },
+              "enteredBattlefieldAt": 0,
+              "summonedThisTurn": false,
+              "markedLethalByDeathtouch": false,
+              "attachedTo": {
+                "Kind": "",
+                "ID": "00000000-0000-0000-0000-000000000000",
+                "Slot": 0,
+                "Mode": 0
+              },
+              "baseController": "00000000-0000-0000-0000-000000000000",
+              "chosenPlayer": "00000000-0000-0000-0000-000000000000",
+              "chosenSecondPlayer": "00000000-0000-0000-0000-000000000000",
+              "secretChoiceBy": "00000000-0000-0000-0000-000000000000",
+              "provenance": {
+                "giftOpponent": "00000000-0000-0000-0000-000000000000",
+                "caster": "00000000-0000-0000-0000-000000000000"
+              },
+              "pairedWith": "00000000-0000-0000-0000-000000000000",
+              "noExtraTurnsFor": "00000000-0000-0000-0000-000000000000",
+              "preparedBy": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "hiddenBy": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "exiledWith": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "protectorPlayerId": "00000000-0000-0000-0000-000000000000",
+              "phasedOutBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInLockedBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredFor": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredThroughPlayer": "00000000-0000-0000-0000-000000000000"
+            },
+            {
+              "instanceId": "42ff51f5-52bb-4088-a9b2-02d4c63dd5e7",
+              "name": "Forest",
+              "typeLine": "Basic Land — Forest",
+              "power": 0,
+              "toughness": 0,
+              "variableToughness": false,
+              "startingLoyalty": 0,
+              "needsEffect": false,
+              "owner": "1f57ec6d-e740-4aa4-9816-8f661c68793b",
+              "controller": "1f57ec6d-e740-4aa4-9816-8f661c68793b",
+              "tapped": false,
+              "battleX": 0,
+              "battleY": 0,
+              "isCommander": false,
+              "commanderOf": "00000000-0000-0000-0000-000000000000",
+              "attackingTarget": "00000000-0000-0000-0000-000000000000",
+              "blockingTarget": "00000000-0000-0000-0000-000000000000",
+              "goadedBy": "00000000-0000-0000-0000-000000000000",
+              "damageMarked": 0,
+              "faceDown": false,
+              "knownBy": {
+                "1f57ec6d-e740-4aa4-9816-8f661c68793b": true
+              },
+              "enteredBattlefieldAt": 0,
+              "summonedThisTurn": false,
+              "markedLethalByDeathtouch": false,
+              "attachedTo": {
+                "Kind": "",
+                "ID": "00000000-0000-0000-0000-000000000000",
+                "Slot": 0,
+                "Mode": 0
+              },
+              "baseController": "00000000-0000-0000-0000-000000000000",
+              "chosenPlayer": "00000000-0000-0000-0000-000000000000",
+              "chosenSecondPlayer": "00000000-0000-0000-0000-000000000000",
+              "secretChoiceBy": "00000000-0000-0000-0000-000000000000",
+              "provenance": {
+                "giftOpponent": "00000000-0000-0000-0000-000000000000",
+                "caster": "00000000-0000-0000-0000-000000000000"
+              },
+              "pairedWith": "00000000-0000-0000-0000-000000000000",
+              "noExtraTurnsFor": "00000000-0000-0000-0000-000000000000",
+              "preparedBy": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "hiddenBy": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "exiledWith": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "protectorPlayerId": "00000000-0000-0000-0000-000000000000",
+              "phasedOutBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInLockedBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredFor": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredThroughPlayer": "00000000-0000-0000-0000-000000000000"
+            },
+            {
+              "instanceId": "cd339b7e-80ba-4cbd-b9bd-46f1e2bae2c3",
+              "name": "Forest",
+              "typeLine": "Basic Land — Forest",
+              "power": 0,
+              "toughness": 0,
+              "variableToughness": false,
+              "startingLoyalty": 0,
+              "needsEffect": false,
+              "owner": "1f57ec6d-e740-4aa4-9816-8f661c68793b",
+              "controller": "1f57ec6d-e740-4aa4-9816-8f661c68793b",
+              "tapped": false,
+              "battleX": 0,
+              "battleY": 0,
+              "isCommander": false,
+              "commanderOf": "00000000-0000-0000-0000-000000000000",
+              "attackingTarget": "00000000-0000-0000-0000-000000000000",
+              "blockingTarget": "00000000-0000-0000-0000-000000000000",
+              "goadedBy": "00000000-0000-0000-0000-000000000000",
+              "damageMarked": 0,
+              "faceDown": false,
+              "knownBy": {
+                "1f57ec6d-e740-4aa4-9816-8f661c68793b": true
+              },
+              "enteredBattlefieldAt": 0,
+              "summonedThisTurn": false,
+              "markedLethalByDeathtouch": false,
+              "attachedTo": {
+                "Kind": "",
+                "ID": "00000000-0000-0000-0000-000000000000",
+                "Slot": 0,
+                "Mode": 0
+              },
+              "baseController": "00000000-0000-0000-0000-000000000000",
+              "chosenPlayer": "00000000-0000-0000-0000-000000000000",
+              "chosenSecondPlayer": "00000000-0000-0000-0000-000000000000",
+              "secretChoiceBy": "00000000-0000-0000-0000-000000000000",
+              "provenance": {
+                "giftOpponent": "00000000-0000-0000-0000-000000000000",
+                "caster": "00000000-0000-0000-0000-000000000000"
+              },
+              "pairedWith": "00000000-0000-0000-0000-000000000000",
+              "noExtraTurnsFor": "00000000-0000-0000-0000-000000000000",
+              "preparedBy": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "hiddenBy": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "exiledWith": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "protectorPlayerId": "00000000-0000-0000-0000-000000000000",
+              "phasedOutBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInLockedBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredFor": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredThroughPlayer": "00000000-0000-0000-0000-000000000000"
+            },
+            {
+              "instanceId": "2f6000f9-f594-4232-9f1d-6d2462f30c9c",
+              "name": "Forest",
+              "typeLine": "Basic Land — Forest",
+              "power": 0,
+              "toughness": 0,
+              "variableToughness": false,
+              "startingLoyalty": 0,
+              "needsEffect": false,
+              "owner": "1f57ec6d-e740-4aa4-9816-8f661c68793b",
+              "controller": "1f57ec6d-e740-4aa4-9816-8f661c68793b",
+              "tapped": false,
+              "battleX": 0,
+              "battleY": 0,
+              "isCommander": false,
+              "commanderOf": "00000000-0000-0000-0000-000000000000",
+              "attackingTarget": "00000000-0000-0000-0000-000000000000",
+              "blockingTarget": "00000000-0000-0000-0000-000000000000",
+              "goadedBy": "00000000-0000-0000-0000-000000000000",
+              "damageMarked": 0,
+              "faceDown": false,
+              "knownBy": {
+                "1f57ec6d-e740-4aa4-9816-8f661c68793b": true
+              },
+              "enteredBattlefieldAt": 0,
+              "summonedThisTurn": false,
+              "markedLethalByDeathtouch": false,
+              "attachedTo": {
+                "Kind": "",
+                "ID": "00000000-0000-0000-0000-000000000000",
+                "Slot": 0,
+                "Mode": 0
+              },
+              "baseController": "00000000-0000-0000-0000-000000000000",
+              "chosenPlayer": "00000000-0000-0000-0000-000000000000",
+              "chosenSecondPlayer": "00000000-0000-0000-0000-000000000000",
+              "secretChoiceBy": "00000000-0000-0000-0000-000000000000",
+              "provenance": {
+                "giftOpponent": "00000000-0000-0000-0000-000000000000",
+                "caster": "00000000-0000-0000-0000-000000000000"
+              },
+              "pairedWith": "00000000-0000-0000-0000-000000000000",
+              "noExtraTurnsFor": "00000000-0000-0000-0000-000000000000",
+              "preparedBy": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "hiddenBy": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "exiledWith": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "protectorPlayerId": "00000000-0000-0000-0000-000000000000",
+              "phasedOutBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInLockedBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredFor": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredThroughPlayer": "00000000-0000-0000-0000-000000000000"
+            },
+            {
+              "instanceId": "fd3ac48c-07b4-44bc-a832-5568fd649738",
+              "name": "Forest",
+              "typeLine": "Basic Land — Forest",
+              "power": 0,
+              "toughness": 0,
+              "variableToughness": false,
+              "startingLoyalty": 0,
+              "needsEffect": false,
+              "owner": "1f57ec6d-e740-4aa4-9816-8f661c68793b",
+              "controller": "1f57ec6d-e740-4aa4-9816-8f661c68793b",
+              "tapped": false,
+              "battleX": 0,
+              "battleY": 0,
+              "isCommander": false,
+              "commanderOf": "00000000-0000-0000-0000-000000000000",
+              "attackingTarget": "00000000-0000-0000-0000-000000000000",
+              "blockingTarget": "00000000-0000-0000-0000-000000000000",
+              "goadedBy": "00000000-0000-0000-0000-000000000000",
+              "damageMarked": 0,
+              "faceDown": false,
+              "knownBy": {
+                "1f57ec6d-e740-4aa4-9816-8f661c68793b": true
+              },
+              "enteredBattlefieldAt": 0,
+              "summonedThisTurn": false,
+              "markedLethalByDeathtouch": false,
+              "attachedTo": {
+                "Kind": "",
+                "ID": "00000000-0000-0000-0000-000000000000",
+                "Slot": 0,
+                "Mode": 0
+              },
+              "baseController": "00000000-0000-0000-0000-000000000000",
+              "chosenPlayer": "00000000-0000-0000-0000-000000000000",
+              "chosenSecondPlayer": "00000000-0000-0000-0000-000000000000",
+              "secretChoiceBy": "00000000-0000-0000-0000-000000000000",
+              "provenance": {
+                "giftOpponent": "00000000-0000-0000-0000-000000000000",
+                "caster": "00000000-0000-0000-0000-000000000000"
+              },
+              "pairedWith": "00000000-0000-0000-0000-000000000000",
+              "noExtraTurnsFor": "00000000-0000-0000-0000-000000000000",
+              "preparedBy": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "hiddenBy": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "exiledWith": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "protectorPlayerId": "00000000-0000-0000-0000-000000000000",
+              "phasedOutBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInLockedBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredFor": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredThroughPlayer": "00000000-0000-0000-0000-000000000000"
+            },
+            {
+              "instanceId": "aaaf6495-5c62-4ea3-989f-d7a208fabd36",
+              "name": "Forest",
+              "typeLine": "Basic Land — Forest",
+              "power": 0,
+              "toughness": 0,
+              "variableToughness": false,
+              "startingLoyalty": 0,
+              "needsEffect": false,
+              "owner": "1f57ec6d-e740-4aa4-9816-8f661c68793b",
+              "controller": "1f57ec6d-e740-4aa4-9816-8f661c68793b",
+              "tapped": false,
+              "battleX": 0,
+              "battleY": 0,
+              "isCommander": false,
+              "commanderOf": "00000000-0000-0000-0000-000000000000",
+              "attackingTarget": "00000000-0000-0000-0000-000000000000",
+              "blockingTarget": "00000000-0000-0000-0000-000000000000",
+              "goadedBy": "00000000-0000-0000-0000-000000000000",
+              "damageMarked": 0,
+              "faceDown": false,
+              "knownBy": {
+                "1f57ec6d-e740-4aa4-9816-8f661c68793b": true
+              },
+              "enteredBattlefieldAt": 0,
+              "summonedThisTurn": false,
+              "markedLethalByDeathtouch": false,
+              "attachedTo": {
+                "Kind": "",
+                "ID": "00000000-0000-0000-0000-000000000000",
+                "Slot": 0,
+                "Mode": 0
+              },
+              "baseController": "00000000-0000-0000-0000-000000000000",
+              "chosenPlayer": "00000000-0000-0000-0000-000000000000",
+              "chosenSecondPlayer": "00000000-0000-0000-0000-000000000000",
+              "secretChoiceBy": "00000000-0000-0000-0000-000000000000",
+              "provenance": {
+                "giftOpponent": "00000000-0000-0000-0000-000000000000",
+                "caster": "00000000-0000-0000-0000-000000000000"
+              },
+              "pairedWith": "00000000-0000-0000-0000-000000000000",
+              "noExtraTurnsFor": "00000000-0000-0000-0000-000000000000",
+              "preparedBy": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "hiddenBy": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "exiledWith": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "protectorPlayerId": "00000000-0000-0000-0000-000000000000",
+              "phasedOutBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInLockedBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredFor": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredThroughPlayer": "00000000-0000-0000-0000-000000000000"
+            },
+            {
+              "instanceId": "c30dd702-f6d2-41bf-a290-8d024f6d16fe",
+              "name": "Forest",
+              "typeLine": "Basic Land — Forest",
+              "power": 0,
+              "toughness": 0,
+              "variableToughness": false,
+              "startingLoyalty": 0,
+              "needsEffect": false,
+              "owner": "1f57ec6d-e740-4aa4-9816-8f661c68793b",
+              "controller": "1f57ec6d-e740-4aa4-9816-8f661c68793b",
+              "tapped": false,
+              "battleX": 0,
+              "battleY": 0,
+              "isCommander": false,
+              "commanderOf": "00000000-0000-0000-0000-000000000000",
+              "attackingTarget": "00000000-0000-0000-0000-000000000000",
+              "blockingTarget": "00000000-0000-0000-0000-000000000000",
+              "goadedBy": "00000000-0000-0000-0000-000000000000",
+              "damageMarked": 0,
+              "faceDown": false,
+              "knownBy": {
+                "1f57ec6d-e740-4aa4-9816-8f661c68793b": true
+              },
+              "enteredBattlefieldAt": 0,
+              "summonedThisTurn": false,
+              "markedLethalByDeathtouch": false,
+              "attachedTo": {
+                "Kind": "",
+                "ID": "00000000-0000-0000-0000-000000000000",
+                "Slot": 0,
+                "Mode": 0
+              },
+              "baseController": "00000000-0000-0000-0000-000000000000",
+              "chosenPlayer": "00000000-0000-0000-0000-000000000000",
+              "chosenSecondPlayer": "00000000-0000-0000-0000-000000000000",
+              "secretChoiceBy": "00000000-0000-0000-0000-000000000000",
+              "provenance": {
+                "giftOpponent": "00000000-0000-0000-0000-000000000000",
+                "caster": "00000000-0000-0000-0000-000000000000"
+              },
+              "pairedWith": "00000000-0000-0000-0000-000000000000",
+              "noExtraTurnsFor": "00000000-0000-0000-0000-000000000000",
+              "preparedBy": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "hiddenBy": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "exiledWith": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "protectorPlayerId": "00000000-0000-0000-0000-000000000000",
+              "phasedOutBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInLockedBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredFor": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredThroughPlayer": "00000000-0000-0000-0000-000000000000"
+            }
+          ]
+        },
+        "graveyard": {
+          "kind": "graveyard",
+          "owner": "1f57ec6d-e740-4aa4-9816-8f661c68793b"
+        },
+        "command": {
+          "kind": "command",
+          "owner": "1f57ec6d-e740-4aa4-9816-8f661c68793b",
+          "cards": [
+            {
+              "instanceId": "da36aa22-f9ca-4fdc-942b-c0b9e807d62d",
+              "name": "Test Commander 1",
+              "typeLine": "Legendary Creature — Test",
+              "power": 3,
+              "toughness": 3,
+              "variableToughness": false,
+              "startingLoyalty": 0,
+              "needsEffect": false,
+              "owner": "1f57ec6d-e740-4aa4-9816-8f661c68793b",
+              "controller": "1f57ec6d-e740-4aa4-9816-8f661c68793b",
+              "tapped": false,
+              "battleX": 0,
+              "battleY": 0,
+              "isCommander": true,
+              "commanderOf": "00000000-0000-0000-0000-000000000000",
+              "attackingTarget": "00000000-0000-0000-0000-000000000000",
+              "blockingTarget": "00000000-0000-0000-0000-000000000000",
+              "goadedBy": "00000000-0000-0000-0000-000000000000",
+              "damageMarked": 0,
+              "faceDown": false,
+              "knownBy": {
+                "1f57ec6d-e740-4aa4-9816-8f661c68793b": true,
+                "f39241ad-6c3d-4712-8e97-6c0b39e5b2e6": true
+              },
+              "enteredBattlefieldAt": 0,
+              "summonedThisTurn": false,
+              "markedLethalByDeathtouch": false,
+              "attachedTo": {
+                "Kind": "",
+                "ID": "00000000-0000-0000-0000-000000000000",
+                "Slot": 0,
+                "Mode": 0
+              },
+              "baseController": "00000000-0000-0000-0000-000000000000",
+              "chosenPlayer": "00000000-0000-0000-0000-000000000000",
+              "chosenSecondPlayer": "00000000-0000-0000-0000-000000000000",
+              "secretChoiceBy": "00000000-0000-0000-0000-000000000000",
+              "provenance": {
+                "giftOpponent": "00000000-0000-0000-0000-000000000000",
+                "caster": "00000000-0000-0000-0000-000000000000"
+              },
+              "pairedWith": "00000000-0000-0000-0000-000000000000",
+              "noExtraTurnsFor": "00000000-0000-0000-0000-000000000000",
+              "preparedBy": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "hiddenBy": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "exiledWith": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "protectorPlayerId": "00000000-0000-0000-0000-000000000000",
+              "phasedOutBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInLockedBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredFor": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredThroughPlayer": "00000000-0000-0000-0000-000000000000"
+            }
+          ]
+        },
+        "emblems": {
+          "kind": "command",
+          "owner": "1f57ec6d-e740-4aa4-9816-8f661c68793b"
+        },
+        "startingDeckSet": true,
+        "beginInGraveyardAsked": true,
+        "turnsBegun": 1,
+        "lifeAsTurnBegan": 40,
+        "lifeAsTurnBeganSeq": 1,
+        "untappedLandsAsTurnBeganSeq": 1,
+        "upkeepsBegun": 1,
+        "combatAttacks": [
+          {
+            "attacker": "6c76feb6-9195-4073-b913-71acbf9637fd",
+            "defender": "f39241ad-6c3d-4712-8e97-6c0b39e5b2e6",
+            "phaseId": 3,
+            "planeswalkerController": "00000000-0000-0000-0000-000000000000",
+            "controller": "1f57ec6d-e740-4aa4-9816-8f661c68793b",
+            "subtypes": [
+              "Cat",
+              "Warrior"
+            ]
+          }
+        ],
+        "eliminated": false,
+        "handKept": true,
+        "mulliganDecided": true,
+        "mulligansTaken": 0,
+        "deckImported": false,
+        "undosRemaining": 1,
+        "losesAtNextSba": false,
+        "maxHandSize": 7,
+        "landDropsPerTurn": 1,
+        "startingDeckSize": 12,
+        "startingLife": 40
+      },
+      {
+        "id": "f39241ad-6c3d-4712-8e97-6c0b39e5b2e6",
+        "name": "P2",
+        "seat": 1,
+        "life": 40,
+        "poison": 0,
+        "energy": 0,
+        "library": {
+          "kind": "library",
+          "owner": "f39241ad-6c3d-4712-8e97-6c0b39e5b2e6",
+          "cards": [
+            {
+              "instanceId": "a5d0f580-c47b-45c7-8f7a-4bd91650c8d0",
+              "name": "Forest",
+              "typeLine": "Basic Land — Forest",
+              "power": 0,
+              "toughness": 0,
+              "variableToughness": false,
+              "startingLoyalty": 0,
+              "needsEffect": false,
+              "owner": "f39241ad-6c3d-4712-8e97-6c0b39e5b2e6",
+              "controller": "f39241ad-6c3d-4712-8e97-6c0b39e5b2e6",
+              "tapped": false,
+              "battleX": 0,
+              "battleY": 0,
+              "isCommander": false,
+              "commanderOf": "00000000-0000-0000-0000-000000000000",
+              "attackingTarget": "00000000-0000-0000-0000-000000000000",
+              "blockingTarget": "00000000-0000-0000-0000-000000000000",
+              "goadedBy": "00000000-0000-0000-0000-000000000000",
+              "damageMarked": 0,
+              "faceDown": false,
+              "enteredBattlefieldAt": 0,
+              "summonedThisTurn": false,
+              "markedLethalByDeathtouch": false,
+              "attachedTo": {
+                "Kind": "",
+                "ID": "00000000-0000-0000-0000-000000000000",
+                "Slot": 0,
+                "Mode": 0
+              },
+              "baseController": "00000000-0000-0000-0000-000000000000",
+              "chosenPlayer": "00000000-0000-0000-0000-000000000000",
+              "chosenSecondPlayer": "00000000-0000-0000-0000-000000000000",
+              "secretChoiceBy": "00000000-0000-0000-0000-000000000000",
+              "provenance": {
+                "giftOpponent": "00000000-0000-0000-0000-000000000000",
+                "caster": "00000000-0000-0000-0000-000000000000"
+              },
+              "pairedWith": "00000000-0000-0000-0000-000000000000",
+              "noExtraTurnsFor": "00000000-0000-0000-0000-000000000000",
+              "preparedBy": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "hiddenBy": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "exiledWith": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "protectorPlayerId": "00000000-0000-0000-0000-000000000000",
+              "phasedOutBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInLockedBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredFor": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredThroughPlayer": "00000000-0000-0000-0000-000000000000"
+            },
+            {
+              "instanceId": "9910382c-f364-46b5-95f6-7a1969abe10a",
+              "name": "Forest",
+              "typeLine": "Basic Land — Forest",
+              "power": 0,
+              "toughness": 0,
+              "variableToughness": false,
+              "startingLoyalty": 0,
+              "needsEffect": false,
+              "owner": "f39241ad-6c3d-4712-8e97-6c0b39e5b2e6",
+              "controller": "f39241ad-6c3d-4712-8e97-6c0b39e5b2e6",
+              "tapped": false,
+              "battleX": 0,
+              "battleY": 0,
+              "isCommander": false,
+              "commanderOf": "00000000-0000-0000-0000-000000000000",
+              "attackingTarget": "00000000-0000-0000-0000-000000000000",
+              "blockingTarget": "00000000-0000-0000-0000-000000000000",
+              "goadedBy": "00000000-0000-0000-0000-000000000000",
+              "damageMarked": 0,
+              "faceDown": false,
+              "enteredBattlefieldAt": 0,
+              "summonedThisTurn": false,
+              "markedLethalByDeathtouch": false,
+              "attachedTo": {
+                "Kind": "",
+                "ID": "00000000-0000-0000-0000-000000000000",
+                "Slot": 0,
+                "Mode": 0
+              },
+              "baseController": "00000000-0000-0000-0000-000000000000",
+              "chosenPlayer": "00000000-0000-0000-0000-000000000000",
+              "chosenSecondPlayer": "00000000-0000-0000-0000-000000000000",
+              "secretChoiceBy": "00000000-0000-0000-0000-000000000000",
+              "provenance": {
+                "giftOpponent": "00000000-0000-0000-0000-000000000000",
+                "caster": "00000000-0000-0000-0000-000000000000"
+              },
+              "pairedWith": "00000000-0000-0000-0000-000000000000",
+              "noExtraTurnsFor": "00000000-0000-0000-0000-000000000000",
+              "preparedBy": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "hiddenBy": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "exiledWith": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "protectorPlayerId": "00000000-0000-0000-0000-000000000000",
+              "phasedOutBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInLockedBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredFor": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredThroughPlayer": "00000000-0000-0000-0000-000000000000"
+            },
+            {
+              "instanceId": "eecf0afd-e1d4-4ee7-b025-098ab0cdc714",
+              "name": "Forest",
+              "typeLine": "Basic Land — Forest",
+              "power": 0,
+              "toughness": 0,
+              "variableToughness": false,
+              "startingLoyalty": 0,
+              "needsEffect": false,
+              "owner": "f39241ad-6c3d-4712-8e97-6c0b39e5b2e6",
+              "controller": "f39241ad-6c3d-4712-8e97-6c0b39e5b2e6",
+              "tapped": false,
+              "battleX": 0,
+              "battleY": 0,
+              "isCommander": false,
+              "commanderOf": "00000000-0000-0000-0000-000000000000",
+              "attackingTarget": "00000000-0000-0000-0000-000000000000",
+              "blockingTarget": "00000000-0000-0000-0000-000000000000",
+              "goadedBy": "00000000-0000-0000-0000-000000000000",
+              "damageMarked": 0,
+              "faceDown": false,
+              "enteredBattlefieldAt": 0,
+              "summonedThisTurn": false,
+              "markedLethalByDeathtouch": false,
+              "attachedTo": {
+                "Kind": "",
+                "ID": "00000000-0000-0000-0000-000000000000",
+                "Slot": 0,
+                "Mode": 0
+              },
+              "baseController": "00000000-0000-0000-0000-000000000000",
+              "chosenPlayer": "00000000-0000-0000-0000-000000000000",
+              "chosenSecondPlayer": "00000000-0000-0000-0000-000000000000",
+              "secretChoiceBy": "00000000-0000-0000-0000-000000000000",
+              "provenance": {
+                "giftOpponent": "00000000-0000-0000-0000-000000000000",
+                "caster": "00000000-0000-0000-0000-000000000000"
+              },
+              "pairedWith": "00000000-0000-0000-0000-000000000000",
+              "noExtraTurnsFor": "00000000-0000-0000-0000-000000000000",
+              "preparedBy": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "hiddenBy": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "exiledWith": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "protectorPlayerId": "00000000-0000-0000-0000-000000000000",
+              "phasedOutBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInLockedBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredFor": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredThroughPlayer": "00000000-0000-0000-0000-000000000000"
+            },
+            {
+              "instanceId": "b6beecdd-23ce-48b8-a292-c8f3aa37bb30",
+              "name": "Forest",
+              "typeLine": "Basic Land — Forest",
+              "power": 0,
+              "toughness": 0,
+              "variableToughness": false,
+              "startingLoyalty": 0,
+              "needsEffect": false,
+              "owner": "f39241ad-6c3d-4712-8e97-6c0b39e5b2e6",
+              "controller": "f39241ad-6c3d-4712-8e97-6c0b39e5b2e6",
+              "tapped": false,
+              "battleX": 0,
+              "battleY": 0,
+              "isCommander": false,
+              "commanderOf": "00000000-0000-0000-0000-000000000000",
+              "attackingTarget": "00000000-0000-0000-0000-000000000000",
+              "blockingTarget": "00000000-0000-0000-0000-000000000000",
+              "goadedBy": "00000000-0000-0000-0000-000000000000",
+              "damageMarked": 0,
+              "faceDown": false,
+              "enteredBattlefieldAt": 0,
+              "summonedThisTurn": false,
+              "markedLethalByDeathtouch": false,
+              "attachedTo": {
+                "Kind": "",
+                "ID": "00000000-0000-0000-0000-000000000000",
+                "Slot": 0,
+                "Mode": 0
+              },
+              "baseController": "00000000-0000-0000-0000-000000000000",
+              "chosenPlayer": "00000000-0000-0000-0000-000000000000",
+              "chosenSecondPlayer": "00000000-0000-0000-0000-000000000000",
+              "secretChoiceBy": "00000000-0000-0000-0000-000000000000",
+              "provenance": {
+                "giftOpponent": "00000000-0000-0000-0000-000000000000",
+                "caster": "00000000-0000-0000-0000-000000000000"
+              },
+              "pairedWith": "00000000-0000-0000-0000-000000000000",
+              "noExtraTurnsFor": "00000000-0000-0000-0000-000000000000",
+              "preparedBy": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "hiddenBy": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "exiledWith": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "protectorPlayerId": "00000000-0000-0000-0000-000000000000",
+              "phasedOutBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInLockedBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredFor": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredThroughPlayer": "00000000-0000-0000-0000-000000000000"
+            }
+          ]
+        },
+        "hand": {
+          "kind": "hand",
+          "owner": "f39241ad-6c3d-4712-8e97-6c0b39e5b2e6",
+          "cards": [
+            {
+              "instanceId": "77bbc1a7-0956-4815-a52a-8ad28139f2f6",
+              "name": "Forest",
+              "typeLine": "Basic Land — Forest",
+              "power": 0,
+              "toughness": 0,
+              "variableToughness": false,
+              "startingLoyalty": 0,
+              "needsEffect": false,
+              "owner": "f39241ad-6c3d-4712-8e97-6c0b39e5b2e6",
+              "controller": "f39241ad-6c3d-4712-8e97-6c0b39e5b2e6",
+              "tapped": false,
+              "battleX": 0,
+              "battleY": 0,
+              "isCommander": false,
+              "commanderOf": "00000000-0000-0000-0000-000000000000",
+              "attackingTarget": "00000000-0000-0000-0000-000000000000",
+              "blockingTarget": "00000000-0000-0000-0000-000000000000",
+              "goadedBy": "00000000-0000-0000-0000-000000000000",
+              "damageMarked": 0,
+              "faceDown": false,
+              "knownBy": {
+                "f39241ad-6c3d-4712-8e97-6c0b39e5b2e6": true
+              },
+              "enteredBattlefieldAt": 0,
+              "summonedThisTurn": false,
+              "markedLethalByDeathtouch": false,
+              "attachedTo": {
+                "Kind": "",
+                "ID": "00000000-0000-0000-0000-000000000000",
+                "Slot": 0,
+                "Mode": 0
+              },
+              "baseController": "00000000-0000-0000-0000-000000000000",
+              "chosenPlayer": "00000000-0000-0000-0000-000000000000",
+              "chosenSecondPlayer": "00000000-0000-0000-0000-000000000000",
+              "secretChoiceBy": "00000000-0000-0000-0000-000000000000",
+              "provenance": {
+                "giftOpponent": "00000000-0000-0000-0000-000000000000",
+                "caster": "00000000-0000-0000-0000-000000000000"
+              },
+              "pairedWith": "00000000-0000-0000-0000-000000000000",
+              "noExtraTurnsFor": "00000000-0000-0000-0000-000000000000",
+              "preparedBy": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "hiddenBy": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "exiledWith": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "protectorPlayerId": "00000000-0000-0000-0000-000000000000",
+              "phasedOutBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInLockedBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredFor": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredThroughPlayer": "00000000-0000-0000-0000-000000000000"
+            },
+            {
+              "instanceId": "e48b404a-bbaf-4b75-94fb-dea74f4c248c",
+              "name": "Forest",
+              "typeLine": "Basic Land — Forest",
+              "power": 0,
+              "toughness": 0,
+              "variableToughness": false,
+              "startingLoyalty": 0,
+              "needsEffect": false,
+              "owner": "f39241ad-6c3d-4712-8e97-6c0b39e5b2e6",
+              "controller": "f39241ad-6c3d-4712-8e97-6c0b39e5b2e6",
+              "tapped": false,
+              "battleX": 0,
+              "battleY": 0,
+              "isCommander": false,
+              "commanderOf": "00000000-0000-0000-0000-000000000000",
+              "attackingTarget": "00000000-0000-0000-0000-000000000000",
+              "blockingTarget": "00000000-0000-0000-0000-000000000000",
+              "goadedBy": "00000000-0000-0000-0000-000000000000",
+              "damageMarked": 0,
+              "faceDown": false,
+              "knownBy": {
+                "f39241ad-6c3d-4712-8e97-6c0b39e5b2e6": true
+              },
+              "enteredBattlefieldAt": 0,
+              "summonedThisTurn": false,
+              "markedLethalByDeathtouch": false,
+              "attachedTo": {
+                "Kind": "",
+                "ID": "00000000-0000-0000-0000-000000000000",
+                "Slot": 0,
+                "Mode": 0
+              },
+              "baseController": "00000000-0000-0000-0000-000000000000",
+              "chosenPlayer": "00000000-0000-0000-0000-000000000000",
+              "chosenSecondPlayer": "00000000-0000-0000-0000-000000000000",
+              "secretChoiceBy": "00000000-0000-0000-0000-000000000000",
+              "provenance": {
+                "giftOpponent": "00000000-0000-0000-0000-000000000000",
+                "caster": "00000000-0000-0000-0000-000000000000"
+              },
+              "pairedWith": "00000000-0000-0000-0000-000000000000",
+              "noExtraTurnsFor": "00000000-0000-0000-0000-000000000000",
+              "preparedBy": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "hiddenBy": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "exiledWith": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "protectorPlayerId": "00000000-0000-0000-0000-000000000000",
+              "phasedOutBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInLockedBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredFor": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredThroughPlayer": "00000000-0000-0000-0000-000000000000"
+            },
+            {
+              "instanceId": "4a851e36-6b2a-49f4-b4c0-95f2ab95f15f",
+              "name": "Forest",
+              "typeLine": "Basic Land — Forest",
+              "power": 0,
+              "toughness": 0,
+              "variableToughness": false,
+              "startingLoyalty": 0,
+              "needsEffect": false,
+              "owner": "f39241ad-6c3d-4712-8e97-6c0b39e5b2e6",
+              "controller": "f39241ad-6c3d-4712-8e97-6c0b39e5b2e6",
+              "tapped": false,
+              "battleX": 0,
+              "battleY": 0,
+              "isCommander": false,
+              "commanderOf": "00000000-0000-0000-0000-000000000000",
+              "attackingTarget": "00000000-0000-0000-0000-000000000000",
+              "blockingTarget": "00000000-0000-0000-0000-000000000000",
+              "goadedBy": "00000000-0000-0000-0000-000000000000",
+              "damageMarked": 0,
+              "faceDown": false,
+              "knownBy": {
+                "f39241ad-6c3d-4712-8e97-6c0b39e5b2e6": true
+              },
+              "enteredBattlefieldAt": 0,
+              "summonedThisTurn": false,
+              "markedLethalByDeathtouch": false,
+              "attachedTo": {
+                "Kind": "",
+                "ID": "00000000-0000-0000-0000-000000000000",
+                "Slot": 0,
+                "Mode": 0
+              },
+              "baseController": "00000000-0000-0000-0000-000000000000",
+              "chosenPlayer": "00000000-0000-0000-0000-000000000000",
+              "chosenSecondPlayer": "00000000-0000-0000-0000-000000000000",
+              "secretChoiceBy": "00000000-0000-0000-0000-000000000000",
+              "provenance": {
+                "giftOpponent": "00000000-0000-0000-0000-000000000000",
+                "caster": "00000000-0000-0000-0000-000000000000"
+              },
+              "pairedWith": "00000000-0000-0000-0000-000000000000",
+              "noExtraTurnsFor": "00000000-0000-0000-0000-000000000000",
+              "preparedBy": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "hiddenBy": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "exiledWith": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "protectorPlayerId": "00000000-0000-0000-0000-000000000000",
+              "phasedOutBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInLockedBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredFor": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredThroughPlayer": "00000000-0000-0000-0000-000000000000"
+            },
+            {
+              "instanceId": "aa8dca4e-88ef-40e1-9af4-3031df265a17",
+              "name": "Forest",
+              "typeLine": "Basic Land — Forest",
+              "power": 0,
+              "toughness": 0,
+              "variableToughness": false,
+              "startingLoyalty": 0,
+              "needsEffect": false,
+              "owner": "f39241ad-6c3d-4712-8e97-6c0b39e5b2e6",
+              "controller": "f39241ad-6c3d-4712-8e97-6c0b39e5b2e6",
+              "tapped": false,
+              "battleX": 0,
+              "battleY": 0,
+              "isCommander": false,
+              "commanderOf": "00000000-0000-0000-0000-000000000000",
+              "attackingTarget": "00000000-0000-0000-0000-000000000000",
+              "blockingTarget": "00000000-0000-0000-0000-000000000000",
+              "goadedBy": "00000000-0000-0000-0000-000000000000",
+              "damageMarked": 0,
+              "faceDown": false,
+              "knownBy": {
+                "f39241ad-6c3d-4712-8e97-6c0b39e5b2e6": true
+              },
+              "enteredBattlefieldAt": 0,
+              "summonedThisTurn": false,
+              "markedLethalByDeathtouch": false,
+              "attachedTo": {
+                "Kind": "",
+                "ID": "00000000-0000-0000-0000-000000000000",
+                "Slot": 0,
+                "Mode": 0
+              },
+              "baseController": "00000000-0000-0000-0000-000000000000",
+              "chosenPlayer": "00000000-0000-0000-0000-000000000000",
+              "chosenSecondPlayer": "00000000-0000-0000-0000-000000000000",
+              "secretChoiceBy": "00000000-0000-0000-0000-000000000000",
+              "provenance": {
+                "giftOpponent": "00000000-0000-0000-0000-000000000000",
+                "caster": "00000000-0000-0000-0000-000000000000"
+              },
+              "pairedWith": "00000000-0000-0000-0000-000000000000",
+              "noExtraTurnsFor": "00000000-0000-0000-0000-000000000000",
+              "preparedBy": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "hiddenBy": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "exiledWith": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "protectorPlayerId": "00000000-0000-0000-0000-000000000000",
+              "phasedOutBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInLockedBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredFor": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredThroughPlayer": "00000000-0000-0000-0000-000000000000"
+            },
+            {
+              "instanceId": "ae2ddc48-00c0-441b-bb0c-59a0466dab65",
+              "name": "Forest",
+              "typeLine": "Basic Land — Forest",
+              "power": 0,
+              "toughness": 0,
+              "variableToughness": false,
+              "startingLoyalty": 0,
+              "needsEffect": false,
+              "owner": "f39241ad-6c3d-4712-8e97-6c0b39e5b2e6",
+              "controller": "f39241ad-6c3d-4712-8e97-6c0b39e5b2e6",
+              "tapped": false,
+              "battleX": 0,
+              "battleY": 0,
+              "isCommander": false,
+              "commanderOf": "00000000-0000-0000-0000-000000000000",
+              "attackingTarget": "00000000-0000-0000-0000-000000000000",
+              "blockingTarget": "00000000-0000-0000-0000-000000000000",
+              "goadedBy": "00000000-0000-0000-0000-000000000000",
+              "damageMarked": 0,
+              "faceDown": false,
+              "knownBy": {
+                "f39241ad-6c3d-4712-8e97-6c0b39e5b2e6": true
+              },
+              "enteredBattlefieldAt": 0,
+              "summonedThisTurn": false,
+              "markedLethalByDeathtouch": false,
+              "attachedTo": {
+                "Kind": "",
+                "ID": "00000000-0000-0000-0000-000000000000",
+                "Slot": 0,
+                "Mode": 0
+              },
+              "baseController": "00000000-0000-0000-0000-000000000000",
+              "chosenPlayer": "00000000-0000-0000-0000-000000000000",
+              "chosenSecondPlayer": "00000000-0000-0000-0000-000000000000",
+              "secretChoiceBy": "00000000-0000-0000-0000-000000000000",
+              "provenance": {
+                "giftOpponent": "00000000-0000-0000-0000-000000000000",
+                "caster": "00000000-0000-0000-0000-000000000000"
+              },
+              "pairedWith": "00000000-0000-0000-0000-000000000000",
+              "noExtraTurnsFor": "00000000-0000-0000-0000-000000000000",
+              "preparedBy": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "hiddenBy": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "exiledWith": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "protectorPlayerId": "00000000-0000-0000-0000-000000000000",
+              "phasedOutBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInLockedBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredFor": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredThroughPlayer": "00000000-0000-0000-0000-000000000000"
+            },
+            {
+              "instanceId": "04e70398-340a-482a-bd7f-297daaea7bb1",
+              "name": "Forest",
+              "typeLine": "Basic Land — Forest",
+              "power": 0,
+              "toughness": 0,
+              "variableToughness": false,
+              "startingLoyalty": 0,
+              "needsEffect": false,
+              "owner": "f39241ad-6c3d-4712-8e97-6c0b39e5b2e6",
+              "controller": "f39241ad-6c3d-4712-8e97-6c0b39e5b2e6",
+              "tapped": false,
+              "battleX": 0,
+              "battleY": 0,
+              "isCommander": false,
+              "commanderOf": "00000000-0000-0000-0000-000000000000",
+              "attackingTarget": "00000000-0000-0000-0000-000000000000",
+              "blockingTarget": "00000000-0000-0000-0000-000000000000",
+              "goadedBy": "00000000-0000-0000-0000-000000000000",
+              "damageMarked": 0,
+              "faceDown": false,
+              "knownBy": {
+                "f39241ad-6c3d-4712-8e97-6c0b39e5b2e6": true
+              },
+              "enteredBattlefieldAt": 0,
+              "summonedThisTurn": false,
+              "markedLethalByDeathtouch": false,
+              "attachedTo": {
+                "Kind": "",
+                "ID": "00000000-0000-0000-0000-000000000000",
+                "Slot": 0,
+                "Mode": 0
+              },
+              "baseController": "00000000-0000-0000-0000-000000000000",
+              "chosenPlayer": "00000000-0000-0000-0000-000000000000",
+              "chosenSecondPlayer": "00000000-0000-0000-0000-000000000000",
+              "secretChoiceBy": "00000000-0000-0000-0000-000000000000",
+              "provenance": {
+                "giftOpponent": "00000000-0000-0000-0000-000000000000",
+                "caster": "00000000-0000-0000-0000-000000000000"
+              },
+              "pairedWith": "00000000-0000-0000-0000-000000000000",
+              "noExtraTurnsFor": "00000000-0000-0000-0000-000000000000",
+              "preparedBy": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "hiddenBy": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "exiledWith": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "protectorPlayerId": "00000000-0000-0000-0000-000000000000",
+              "phasedOutBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInLockedBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredFor": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredThroughPlayer": "00000000-0000-0000-0000-000000000000"
+            },
+            {
+              "instanceId": "9c9b4473-1c22-4f28-8eea-82b00d1dd4f6",
+              "name": "Forest",
+              "typeLine": "Basic Land — Forest",
+              "power": 0,
+              "toughness": 0,
+              "variableToughness": false,
+              "startingLoyalty": 0,
+              "needsEffect": false,
+              "owner": "f39241ad-6c3d-4712-8e97-6c0b39e5b2e6",
+              "controller": "f39241ad-6c3d-4712-8e97-6c0b39e5b2e6",
+              "tapped": false,
+              "battleX": 0,
+              "battleY": 0,
+              "isCommander": false,
+              "commanderOf": "00000000-0000-0000-0000-000000000000",
+              "attackingTarget": "00000000-0000-0000-0000-000000000000",
+              "blockingTarget": "00000000-0000-0000-0000-000000000000",
+              "goadedBy": "00000000-0000-0000-0000-000000000000",
+              "damageMarked": 0,
+              "faceDown": false,
+              "knownBy": {
+                "f39241ad-6c3d-4712-8e97-6c0b39e5b2e6": true
+              },
+              "enteredBattlefieldAt": 0,
+              "summonedThisTurn": false,
+              "markedLethalByDeathtouch": false,
+              "attachedTo": {
+                "Kind": "",
+                "ID": "00000000-0000-0000-0000-000000000000",
+                "Slot": 0,
+                "Mode": 0
+              },
+              "baseController": "00000000-0000-0000-0000-000000000000",
+              "chosenPlayer": "00000000-0000-0000-0000-000000000000",
+              "chosenSecondPlayer": "00000000-0000-0000-0000-000000000000",
+              "secretChoiceBy": "00000000-0000-0000-0000-000000000000",
+              "provenance": {
+                "giftOpponent": "00000000-0000-0000-0000-000000000000",
+                "caster": "00000000-0000-0000-0000-000000000000"
+              },
+              "pairedWith": "00000000-0000-0000-0000-000000000000",
+              "noExtraTurnsFor": "00000000-0000-0000-0000-000000000000",
+              "preparedBy": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "hiddenBy": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "exiledWith": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "protectorPlayerId": "00000000-0000-0000-0000-000000000000",
+              "phasedOutBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInLockedBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredFor": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredThroughPlayer": "00000000-0000-0000-0000-000000000000"
+            }
+          ]
+        },
+        "graveyard": {
+          "kind": "graveyard",
+          "owner": "f39241ad-6c3d-4712-8e97-6c0b39e5b2e6"
+        },
+        "command": {
+          "kind": "command",
+          "owner": "f39241ad-6c3d-4712-8e97-6c0b39e5b2e6",
+          "cards": [
+            {
+              "instanceId": "841cd2ac-632d-4330-bf3d-93dc244104dc",
+              "name": "Test Commander 2",
+              "typeLine": "Legendary Creature — Test",
+              "power": 3,
+              "toughness": 3,
+              "variableToughness": false,
+              "startingLoyalty": 0,
+              "needsEffect": false,
+              "owner": "f39241ad-6c3d-4712-8e97-6c0b39e5b2e6",
+              "controller": "f39241ad-6c3d-4712-8e97-6c0b39e5b2e6",
+              "tapped": false,
+              "battleX": 0,
+              "battleY": 0,
+              "isCommander": true,
+              "commanderOf": "00000000-0000-0000-0000-000000000000",
+              "attackingTarget": "00000000-0000-0000-0000-000000000000",
+              "blockingTarget": "00000000-0000-0000-0000-000000000000",
+              "goadedBy": "00000000-0000-0000-0000-000000000000",
+              "damageMarked": 0,
+              "faceDown": false,
+              "knownBy": {
+                "1f57ec6d-e740-4aa4-9816-8f661c68793b": true,
+                "f39241ad-6c3d-4712-8e97-6c0b39e5b2e6": true
+              },
+              "enteredBattlefieldAt": 0,
+              "summonedThisTurn": false,
+              "markedLethalByDeathtouch": false,
+              "attachedTo": {
+                "Kind": "",
+                "ID": "00000000-0000-0000-0000-000000000000",
+                "Slot": 0,
+                "Mode": 0
+              },
+              "baseController": "00000000-0000-0000-0000-000000000000",
+              "chosenPlayer": "00000000-0000-0000-0000-000000000000",
+              "chosenSecondPlayer": "00000000-0000-0000-0000-000000000000",
+              "secretChoiceBy": "00000000-0000-0000-0000-000000000000",
+              "provenance": {
+                "giftOpponent": "00000000-0000-0000-0000-000000000000",
+                "caster": "00000000-0000-0000-0000-000000000000"
+              },
+              "pairedWith": "00000000-0000-0000-0000-000000000000",
+              "noExtraTurnsFor": "00000000-0000-0000-0000-000000000000",
+              "preparedBy": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "hiddenBy": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "exiledWith": {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "epoch": 0
+              },
+              "protectorPlayerId": "00000000-0000-0000-0000-000000000000",
+              "phasedOutBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInLockedBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredBy": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredFor": "00000000-0000-0000-0000-000000000000",
+              "phaseInBarredThroughPlayer": "00000000-0000-0000-0000-000000000000"
+            }
+          ]
+        },
+        "emblems": {
+          "kind": "command",
+          "owner": "f39241ad-6c3d-4712-8e97-6c0b39e5b2e6"
+        },
+        "startingDeckSet": true,
+        "beginInGraveyardAsked": true,
+        "lifeAsTurnBegan": 40,
+        "lifeAsTurnBeganSeq": 1,
+        "untappedLandsAsTurnBeganSeq": 1,
+        "eliminated": false,
+        "handKept": true,
+        "mulliganDecided": true,
+        "mulligansTaken": 0,
+        "deckImported": false,
+        "undosRemaining": 1,
+        "losesAtNextSba": false,
+        "maxHandSize": 7,
+        "landDropsPerTurn": 1,
+        "startingDeckSize": 12,
+        "startingLife": 40
+      }
+    ],
+    "battlefield": {
+      "kind": "battlefield",
+      "owner": "00000000-0000-0000-0000-000000000000",
+      "cards": [
+        {
+          "instanceId": "6c76feb6-9195-4073-b913-71acbf9637fd",
+          "name": "Mirri, Weatherlight Duelist",
+          "oracleId": "60bc9cd2-2e03-4889-b1ef-fdab9a9a6d08",
+          "typeLine": "Legendary Creature — Cat Warrior",
+          "power": 3,
+          "toughness": 2,
+          "variableToughness": false,
+          "startingLoyalty": 0,
+          "needsEffect": false,
+          "owner": "1f57ec6d-e740-4aa4-9816-8f661c68793b",
+          "controller": "1f57ec6d-e740-4aa4-9816-8f661c68793b",
+          "tapped": true,
+          "battleX": 0,
+          "battleY": 0,
+          "isCommander": false,
+          "commanderOf": "00000000-0000-0000-0000-000000000000",
+          "attackingTarget": "f39241ad-6c3d-4712-8e97-6c0b39e5b2e6",
+          "blockingTarget": "00000000-0000-0000-0000-000000000000",
+          "goadedBy": "00000000-0000-0000-0000-000000000000",
+          "damageMarked": 0,
+          "faceDown": false,
+          "enteredBattlefieldAt": 1790208000000001000,
+          "entryOrdinal": 1,
+          "controlledSinceUpkeep": 1,
+          "summonedThisTurn": false,
+          "markedLethalByDeathtouch": false,
+          "attachedTo": {
+            "Kind": "",
+            "ID": "00000000-0000-0000-0000-000000000000",
+            "Slot": 0,
+            "Mode": 0
+          },
+          "baseController": "1f57ec6d-e740-4aa4-9816-8f661c68793b",
+          "chosenPlayer": "00000000-0000-0000-0000-000000000000",
+          "chosenSecondPlayer": "00000000-0000-0000-0000-000000000000",
+          "secretChoiceBy": "00000000-0000-0000-0000-000000000000",
+          "timesAttacked": 1,
+          "provenance": {
+            "giftOpponent": "00000000-0000-0000-0000-000000000000",
+            "caster": "00000000-0000-0000-0000-000000000000"
+          },
+          "pairedWith": "00000000-0000-0000-0000-000000000000",
+          "noExtraTurnsFor": "00000000-0000-0000-0000-000000000000",
+          "preparedBy": {
+            "id": "00000000-0000-0000-0000-000000000000",
+            "epoch": 0
+          },
+          "hiddenBy": {
+            "id": "00000000-0000-0000-0000-000000000000",
+            "epoch": 0
+          },
+          "exiledWith": {
+            "id": "00000000-0000-0000-0000-000000000000",
+            "epoch": 0
+          },
+          "protectorPlayerId": "00000000-0000-0000-0000-000000000000",
+          "phasedOutBy": "00000000-0000-0000-0000-000000000000",
+          "phaseInLockedBy": "00000000-0000-0000-0000-000000000000",
+          "phaseInBarredBy": "00000000-0000-0000-0000-000000000000",
+          "phaseInBarredFor": "00000000-0000-0000-0000-000000000000",
+          "phaseInBarredThroughPlayer": "00000000-0000-0000-0000-000000000000",
+          "catalogAbilities": {
+            "triggered": 1,
+            "static": 1
+          }
+        }
+      ]
+    },
+    "stack": {
+      "kind": "stack",
+      "owner": "00000000-0000-0000-0000-000000000000"
+    },
+    "exile": {
+      "kind": "exile",
+      "owner": "00000000-0000-0000-0000-000000000000"
+    },
+    "phasedOut": {
+      "kind": "phased_out",
+      "owner": "00000000-0000-0000-0000-000000000000"
+    },
+    "turn": {
+      "Seq": 1,
+      "Number": 1,
+      "ActiveSeat": 0,
+      "PriorityHolder": 0,
+      "Phase": "combat",
+      "Step": "declare_attackers",
+      "Extra": false,
+      "ExtraRef": 0,
+      "OrderSeat": 0,
+      "PhaseID": 3,
+      "PhaseOrdinal": 1,
+      "StepOrdinal": 1
+    },
+    "mulligansOpen": false,
+    "monarch": "00000000-0000-0000-0000-000000000000",
+    "initiative": "00000000-0000-0000-0000-000000000000",
+    "headChef": "00000000-0000-0000-0000-000000000000",
+    "settings": {
+      "undoLimit": 1,
+      "undoScope": "own",
+      "startingLife": 40,
+      "commanderDamage": 21,
+      "botPace": "normal",
+      "allowSpawn": false
+    },
+    "startingSeat": 0,
+    "splitSecondActive": false,
+    "neighboursOutWinSource": "00000000-0000-0000-0000-000000000000",
+    "turnPlan": [
+      {
+        "step": "declare_blockers",
+        "phaseId": 3
+      },
+      {
+        "step": "first_strike_damage",
+        "phaseId": 3
+      },
+      {
+        "step": "combat_damage",
+        "phaseId": 3
+      },
+      {
+        "step": "end_combat",
+        "phaseId": 3
+      },
+      {
+        "step": "postcombat_main",
+        "phaseId": 4
+      },
+      {
+        "step": "end",
+        "phaseId": 5
+      },
+      {
+        "step": "cleanup",
+        "phaseId": 5
+      }
+    ],
+    "nextPhaseId": 5,
+    "scopedEffects": [
+      {
+        "affected": null,
+        "scope": "opponentsCreatures",
+        "mods": [
+          {
+            "kind": "limitBlockersPerDefender",
+            "player": "00000000-0000-0000-0000-000000000000",
+            "amount": 1
+          }
+        ],
+        "source": {
+          "id": "6c76feb6-9195-4073-b913-71acbf9637fd",
+          "epoch": 0
+        },
+        "sourceName": "Mirri, Weatherlight Duelist",
+        "controller": "1f57ec6d-e740-4aa4-9816-8f661c68793b",
+        "timestamp": 1790208000000002000,
+        "duration": {
+          "Kind": 6,
+          "Player": "00000000-0000-0000-0000-000000000000",
+          "ExpiresAtTurnsBegun": 0,
+          "ExpiresAfterTurnsBegun": 0,
+          "Condition": 0,
+          "Source": "00000000-0000-0000-0000-000000000000",
+          "SourceEnteredAt": 0,
+          "Pinned": "00000000-0000-0000-0000-000000000000",
+          "PinnedEnteredAt": 0,
+          "CombatTurn": 1,
+          "CombatPhase": 3
+        },
+        "label": "each opponent can't block with more than one creature this combat (Mirri, Weatherlight Duelist)",
+        "seq": 1
+      }
+    ],
+    "turnTally": {
+      "players": {
+        "1f57ec6d-e740-4aa4-9816-8f661c68793b": {
+          "nonlandTapped": 1,
+          "attacksDeclared": 1
+        }
+      },
+      "resolved": {
+        "6c76feb6-9195-4073-b913-71acbf9637fd#0|Mirri, Weatherlight Duelist — each opponent can't block with more than one creature this combat": 1
+      },
+      "triggered": {
+        "6c76feb6-9195-4073-b913-71acbf9637fd#0|Mirri, Weatherlight Duelist — each opponent can't block with more than one creature this combat": 1
+      },
+      "attackedSubtypes": {
+        "1f57ec6d-e740-4aa4-9816-8f661c68793b|cat": 1,
+        "1f57ec6d-e740-4aa4-9816-8f661c68793b|warrior": 1
+      },
+      "loopRun": {
+        "6c76feb6-9195-4073-b913-71acbf9637fd|Mirri, Weatherlight Duelist — each opponent can't block with more than one creature this combat": 1
+      },
+      "loopLowSet": true,
+      "monarchAtStart": "00000000-0000-0000-0000-000000000000",
+      "stackSourcesHigh": 1,
+      "attacks": [
+        {
+          "attacker": "6c76feb6-9195-4073-b913-71acbf9637fd",
+          "defender": "f39241ad-6c3d-4712-8e97-6c0b39e5b2e6",
+          "phaseId": 3,
+          "planeswalkerController": "00000000-0000-0000-0000-000000000000",
+          "controller": "1f57ec6d-e740-4aa4-9816-8f661c68793b",
+          "subtypes": [
+            "Cat",
+            "Warrior"
+          ]
+        }
+      ],
+      "couldAttack": [
+        {
+          "id": "6c76feb6-9195-4073-b913-71acbf9637fd",
+          "epoch": 0
+        }
+      ],
+      "becameTapped": {
+        "6c76feb6-9195-4073-b913-71acbf9637fd#0|tapped": 1
+      },
+      "stepsBegun": {
+        "begin_combat": 1,
+        "declare_attackers": 1,
+        "draw": 1,
+        "precombat_main": 1,
+        "untap": 1,
+        "upkeep": 1
+      },
+      "phasesBegun": {
+        "beginning": 1,
+        "combat": 1,
+        "main": 1
+      },
+      "phaseStarted": 3
+    },
+    "activations": {},
+    "events": [
+      {
+        "seq": 1,
+        "batch": 1,
+        "kind": "step_began",
+        "actor": "1f57ec6d-e740-4aa4-9816-8f661c68793b",
+        "source": "00000000-0000-0000-0000-000000000000",
+        "effectController": "00000000-0000-0000-0000-000000000000",
+        "target": "00000000-0000-0000-0000-000000000000",
+        "card_id": "00000000-0000-0000-0000-000000000000",
+        "stack_item_id": "00000000-0000-0000-0000-000000000000",
+        "resolved_stack_item_id": "00000000-0000-0000-0000-000000000000",
+        "amount": 1,
+        "round": 1,
+        "label": "untap",
+        "step": "untap",
+        "entered_from_owner": "00000000-0000-0000-0000-000000000000",
+        "cause_controller": "00000000-0000-0000-0000-000000000000",
+        "explore_revealed": "00000000-0000-0000-0000-000000000000",
+        "cause_item": "00000000-0000-0000-0000-000000000000",
+        "leave_source": "00000000-0000-0000-0000-000000000000",
+        "leave_controller": "00000000-0000-0000-0000-000000000000",
+        "attacking_target": "00000000-0000-0000-0000-000000000000",
+        "blocking_target": "00000000-0000-0000-0000-000000000000",
+        "last_known_controller": "00000000-0000-0000-0000-000000000000",
+        "tapped_by": "00000000-0000-0000-0000-000000000000",
+        "untapped_by": "00000000-0000-0000-0000-000000000000",
+        "put_by": "00000000-0000-0000-0000-000000000000"
+      },
+      {
+        "seq": 2,
+        "batch": 2,
+        "kind": "step_began",
+        "actor": "1f57ec6d-e740-4aa4-9816-8f661c68793b",
+        "source": "00000000-0000-0000-0000-000000000000",
+        "effectController": "00000000-0000-0000-0000-000000000000",
+        "target": "00000000-0000-0000-0000-000000000000",
+        "card_id": "00000000-0000-0000-0000-000000000000",
+        "stack_item_id": "00000000-0000-0000-0000-000000000000",
+        "resolved_stack_item_id": "00000000-0000-0000-0000-000000000000",
+        "amount": 1,
+        "round": 1,
+        "label": "upkeep",
+        "step": "upkeep",
+        "entered_from_owner": "00000000-0000-0000-0000-000000000000",
+        "cause_controller": "00000000-0000-0000-0000-000000000000",
+        "explore_revealed": "00000000-0000-0000-0000-000000000000",
+        "cause_item": "00000000-0000-0000-0000-000000000000",
+        "leave_source": "00000000-0000-0000-0000-000000000000",
+        "leave_controller": "00000000-0000-0000-0000-000000000000",
+        "attacking_target": "00000000-0000-0000-0000-000000000000",
+        "blocking_target": "00000000-0000-0000-0000-000000000000",
+        "last_known_controller": "00000000-0000-0000-0000-000000000000",
+        "tapped_by": "00000000-0000-0000-0000-000000000000",
+        "untapped_by": "00000000-0000-0000-0000-000000000000",
+        "put_by": "00000000-0000-0000-0000-000000000000"
+      },
+      {
+        "seq": 3,
+        "batch": 2,
+        "kind": "begin_upkeep",
+        "actor": "1f57ec6d-e740-4aa4-9816-8f661c68793b",
+        "source": "00000000-0000-0000-0000-000000000000",
+        "effectController": "00000000-0000-0000-0000-000000000000",
+        "target": "00000000-0000-0000-0000-000000000000",
+        "card_id": "00000000-0000-0000-0000-000000000000",
+        "stack_item_id": "00000000-0000-0000-0000-000000000000",
+        "resolved_stack_item_id": "00000000-0000-0000-0000-000000000000",
+        "entered_from_owner": "00000000-0000-0000-0000-000000000000",
+        "cause_controller": "00000000-0000-0000-0000-000000000000",
+        "explore_revealed": "00000000-0000-0000-0000-000000000000",
+        "cause_item": "00000000-0000-0000-0000-000000000000",
+        "leave_source": "00000000-0000-0000-0000-000000000000",
+        "leave_controller": "00000000-0000-0000-0000-000000000000",
+        "attacking_target": "00000000-0000-0000-0000-000000000000",
+        "blocking_target": "00000000-0000-0000-0000-000000000000",
+        "last_known_controller": "00000000-0000-0000-0000-000000000000",
+        "tapped_by": "00000000-0000-0000-0000-000000000000",
+        "untapped_by": "00000000-0000-0000-0000-000000000000",
+        "put_by": "00000000-0000-0000-0000-000000000000"
+      },
+      {
+        "seq": 4,
+        "batch": 2,
+        "kind": "zone_move",
+        "actor": "00000000-0000-0000-0000-000000000000",
+        "source": "00000000-0000-0000-0000-000000000000",
+        "effectController": "00000000-0000-0000-0000-000000000000",
+        "target": "00000000-0000-0000-0000-000000000000",
+        "card_id": "6c76feb6-9195-4073-b913-71acbf9637fd",
+        "stack_item_id": "00000000-0000-0000-0000-000000000000",
+        "resolved_stack_item_id": "00000000-0000-0000-0000-000000000000",
+        "old_zone": "hand",
+        "new_zone": "battlefield",
+        "entered_from_owner": "00000000-0000-0000-0000-000000000000",
+        "cause_controller": "00000000-0000-0000-0000-000000000000",
+        "explore_revealed": "00000000-0000-0000-0000-000000000000",
+        "cause_item": "00000000-0000-0000-0000-000000000000",
+        "leave_source": "00000000-0000-0000-0000-000000000000",
+        "leave_controller": "00000000-0000-0000-0000-000000000000",
+        "attacking_target": "00000000-0000-0000-0000-000000000000",
+        "blocking_target": "00000000-0000-0000-0000-000000000000",
+        "last_known_controller": "00000000-0000-0000-0000-000000000000",
+        "tapped_by": "00000000-0000-0000-0000-000000000000",
+        "untapped_by": "00000000-0000-0000-0000-000000000000",
+        "put_by": "00000000-0000-0000-0000-000000000000"
+      },
+      {
+        "seq": 5,
+        "batch": 3,
+        "kind": "step_began",
+        "actor": "1f57ec6d-e740-4aa4-9816-8f661c68793b",
+        "source": "00000000-0000-0000-0000-000000000000",
+        "effectController": "00000000-0000-0000-0000-000000000000",
+        "target": "00000000-0000-0000-0000-000000000000",
+        "card_id": "00000000-0000-0000-0000-000000000000",
+        "stack_item_id": "00000000-0000-0000-0000-000000000000",
+        "resolved_stack_item_id": "00000000-0000-0000-0000-000000000000",
+        "amount": 1,
+        "round": 1,
+        "label": "draw",
+        "step": "draw",
+        "entered_from_owner": "00000000-0000-0000-0000-000000000000",
+        "cause_controller": "00000000-0000-0000-0000-000000000000",
+        "explore_revealed": "00000000-0000-0000-0000-000000000000",
+        "cause_item": "00000000-0000-0000-0000-000000000000",
+        "leave_source": "00000000-0000-0000-0000-000000000000",
+        "leave_controller": "00000000-0000-0000-0000-000000000000",
+        "attacking_target": "00000000-0000-0000-0000-000000000000",
+        "blocking_target": "00000000-0000-0000-0000-000000000000",
+        "last_known_controller": "00000000-0000-0000-0000-000000000000",
+        "tapped_by": "00000000-0000-0000-0000-000000000000",
+        "untapped_by": "00000000-0000-0000-0000-000000000000",
+        "put_by": "00000000-0000-0000-0000-000000000000"
+      },
+      {
+        "seq": 6,
+        "batch": 4,
+        "kind": "step_began",
+        "actor": "1f57ec6d-e740-4aa4-9816-8f661c68793b",
+        "source": "00000000-0000-0000-0000-000000000000",
+        "effectController": "00000000-0000-0000-0000-000000000000",
+        "target": "00000000-0000-0000-0000-000000000000",
+        "card_id": "00000000-0000-0000-0000-000000000000",
+        "stack_item_id": "00000000-0000-0000-0000-000000000000",
+        "resolved_stack_item_id": "00000000-0000-0000-0000-000000000000",
+        "amount": 1,
+        "round": 1,
+        "label": "precombat_main",
+        "step": "precombat_main",
+        "entered_from_owner": "00000000-0000-0000-0000-000000000000",
+        "cause_controller": "00000000-0000-0000-0000-000000000000",
+        "explore_revealed": "00000000-0000-0000-0000-000000000000",
+        "cause_item": "00000000-0000-0000-0000-000000000000",
+        "leave_source": "00000000-0000-0000-0000-000000000000",
+        "leave_controller": "00000000-0000-0000-0000-000000000000",
+        "attacking_target": "00000000-0000-0000-0000-000000000000",
+        "blocking_target": "00000000-0000-0000-0000-000000000000",
+        "last_known_controller": "00000000-0000-0000-0000-000000000000",
+        "tapped_by": "00000000-0000-0000-0000-000000000000",
+        "untapped_by": "00000000-0000-0000-0000-000000000000",
+        "put_by": "00000000-0000-0000-0000-000000000000"
+      },
+      {
+        "seq": 7,
+        "batch": 4,
+        "kind": "begin_precombat_main",
+        "actor": "1f57ec6d-e740-4aa4-9816-8f661c68793b",
+        "source": "00000000-0000-0000-0000-000000000000",
+        "effectController": "00000000-0000-0000-0000-000000000000",
+        "target": "00000000-0000-0000-0000-000000000000",
+        "card_id": "00000000-0000-0000-0000-000000000000",
+        "stack_item_id": "00000000-0000-0000-0000-000000000000",
+        "resolved_stack_item_id": "00000000-0000-0000-0000-000000000000",
+        "entered_from_owner": "00000000-0000-0000-0000-000000000000",
+        "cause_controller": "00000000-0000-0000-0000-000000000000",
+        "explore_revealed": "00000000-0000-0000-0000-000000000000",
+        "cause_item": "00000000-0000-0000-0000-000000000000",
+        "leave_source": "00000000-0000-0000-0000-000000000000",
+        "leave_controller": "00000000-0000-0000-0000-000000000000",
+        "attacking_target": "00000000-0000-0000-0000-000000000000",
+        "blocking_target": "00000000-0000-0000-0000-000000000000",
+        "last_known_controller": "00000000-0000-0000-0000-000000000000",
+        "tapped_by": "00000000-0000-0000-0000-000000000000",
+        "untapped_by": "00000000-0000-0000-0000-000000000000",
+        "put_by": "00000000-0000-0000-0000-000000000000"
+      },
+      {
+        "seq": 8,
+        "batch": 5,
+        "kind": "step_began",
+        "actor": "1f57ec6d-e740-4aa4-9816-8f661c68793b",
+        "source": "00000000-0000-0000-0000-000000000000",
+        "effectController": "00000000-0000-0000-0000-000000000000",
+        "target": "00000000-0000-0000-0000-000000000000",
+        "card_id": "00000000-0000-0000-0000-000000000000",
+        "stack_item_id": "00000000-0000-0000-0000-000000000000",
+        "resolved_stack_item_id": "00000000-0000-0000-0000-000000000000",
+        "amount": 1,
+        "round": 1,
+        "label": "begin_combat",
+        "step": "begin_combat",
+        "entered_from_owner": "00000000-0000-0000-0000-000000000000",
+        "cause_controller": "00000000-0000-0000-0000-000000000000",
+        "explore_revealed": "00000000-0000-0000-0000-000000000000",
+        "cause_item": "00000000-0000-0000-0000-000000000000",
+        "leave_source": "00000000-0000-0000-0000-000000000000",
+        "leave_controller": "00000000-0000-0000-0000-000000000000",
+        "attacking_target": "00000000-0000-0000-0000-000000000000",
+        "blocking_target": "00000000-0000-0000-0000-000000000000",
+        "last_known_controller": "00000000-0000-0000-0000-000000000000",
+        "tapped_by": "00000000-0000-0000-0000-000000000000",
+        "untapped_by": "00000000-0000-0000-0000-000000000000",
+        "put_by": "00000000-0000-0000-0000-000000000000"
+      },
+      {
+        "seq": 9,
+        "batch": 6,
+        "kind": "step_began",
+        "actor": "1f57ec6d-e740-4aa4-9816-8f661c68793b",
+        "source": "00000000-0000-0000-0000-000000000000",
+        "effectController": "00000000-0000-0000-0000-000000000000",
+        "target": "00000000-0000-0000-0000-000000000000",
+        "card_id": "00000000-0000-0000-0000-000000000000",
+        "stack_item_id": "00000000-0000-0000-0000-000000000000",
+        "resolved_stack_item_id": "00000000-0000-0000-0000-000000000000",
+        "amount": 1,
+        "round": 1,
+        "label": "declare_attackers",
+        "step": "declare_attackers",
+        "entered_from_owner": "00000000-0000-0000-0000-000000000000",
+        "cause_controller": "00000000-0000-0000-0000-000000000000",
+        "explore_revealed": "00000000-0000-0000-0000-000000000000",
+        "cause_item": "00000000-0000-0000-0000-000000000000",
+        "leave_source": "00000000-0000-0000-0000-000000000000",
+        "leave_controller": "00000000-0000-0000-0000-000000000000",
+        "attacking_target": "00000000-0000-0000-0000-000000000000",
+        "blocking_target": "00000000-0000-0000-0000-000000000000",
+        "last_known_controller": "00000000-0000-0000-0000-000000000000",
+        "tapped_by": "00000000-0000-0000-0000-000000000000",
+        "untapped_by": "00000000-0000-0000-0000-000000000000",
+        "put_by": "00000000-0000-0000-0000-000000000000"
+      },
+      {
+        "seq": 10,
+        "batch": 6,
+        "kind": "attack",
+        "actor": "1f57ec6d-e740-4aa4-9816-8f661c68793b",
+        "source": "00000000-0000-0000-0000-000000000000",
+        "effectController": "00000000-0000-0000-0000-000000000000",
+        "target": "f39241ad-6c3d-4712-8e97-6c0b39e5b2e6",
+        "card_id": "6c76feb6-9195-4073-b913-71acbf9637fd",
+        "stack_item_id": "00000000-0000-0000-0000-000000000000",
+        "resolved_stack_item_id": "00000000-0000-0000-0000-000000000000",
+        "entered_from_owner": "00000000-0000-0000-0000-000000000000",
+        "cause_controller": "00000000-0000-0000-0000-000000000000",
+        "explore_revealed": "00000000-0000-0000-0000-000000000000",
+        "cause_item": "00000000-0000-0000-0000-000000000000",
+        "leave_source": "00000000-0000-0000-0000-000000000000",
+        "leave_controller": "00000000-0000-0000-0000-000000000000",
+        "attacking_target": "00000000-0000-0000-0000-000000000000",
+        "blocking_target": "00000000-0000-0000-0000-000000000000",
+        "last_known_controller": "00000000-0000-0000-0000-000000000000",
+        "tapped_by": "00000000-0000-0000-0000-000000000000",
+        "untapped_by": "00000000-0000-0000-0000-000000000000",
+        "put_by": "00000000-0000-0000-0000-000000000000"
+      },
+      {
+        "seq": 11,
+        "batch": 6,
+        "kind": "trigger",
+        "actor": "1f57ec6d-e740-4aa4-9816-8f661c68793b",
+        "source": "6c76feb6-9195-4073-b913-71acbf9637fd",
+        "effectController": "00000000-0000-0000-0000-000000000000",
+        "target": "00000000-0000-0000-0000-000000000000",
+        "card_id": "00000000-0000-0000-0000-000000000000",
+        "stack_item_id": "00000000-0000-0000-0000-000000000000",
+        "resolved_stack_item_id": "00000000-0000-0000-0000-000000000000",
+        "label": "Mirri, Weatherlight Duelist — each opponent can't block with more than one creature this combat",
+        "entered_from_owner": "00000000-0000-0000-0000-000000000000",
+        "cause_controller": "00000000-0000-0000-0000-000000000000",
+        "explore_revealed": "00000000-0000-0000-0000-000000000000",
+        "cause_item": "00000000-0000-0000-0000-000000000000",
+        "leave_source": "00000000-0000-0000-0000-000000000000",
+        "leave_controller": "00000000-0000-0000-0000-000000000000",
+        "attacking_target": "00000000-0000-0000-0000-000000000000",
+        "blocking_target": "00000000-0000-0000-0000-000000000000",
+        "last_known_controller": "00000000-0000-0000-0000-000000000000",
+        "tapped_by": "00000000-0000-0000-0000-000000000000",
+        "untapped_by": "00000000-0000-0000-0000-000000000000",
+        "put_by": "00000000-0000-0000-0000-000000000000"
+      },
+      {
+        "seq": 12,
+        "batch": 7,
+        "kind": "resolve",
+        "actor": "1f57ec6d-e740-4aa4-9816-8f661c68793b",
+        "source": "6c76feb6-9195-4073-b913-71acbf9637fd",
+        "effectController": "00000000-0000-0000-0000-000000000000",
+        "target": "00000000-0000-0000-0000-000000000000",
+        "card_id": "00000000-0000-0000-0000-000000000000",
+        "stack_item_id": "00000000-0000-0000-0000-000000000000",
+        "resolved_stack_item_id": "b58a621c-1be3-4c02-9642-124334b91fec",
+        "label": "Mirri, Weatherlight Duelist — each opponent can't block with more than one creature this combat",
+        "entered_from_owner": "00000000-0000-0000-0000-000000000000",
+        "cause_controller": "00000000-0000-0000-0000-000000000000",
+        "explore_revealed": "00000000-0000-0000-0000-000000000000",
+        "cause_item": "00000000-0000-0000-0000-000000000000",
+        "leave_source": "00000000-0000-0000-0000-000000000000",
+        "leave_controller": "00000000-0000-0000-0000-000000000000",
+        "attacking_target": "00000000-0000-0000-0000-000000000000",
+        "blocking_target": "00000000-0000-0000-0000-000000000000",
+        "last_known_controller": "00000000-0000-0000-0000-000000000000",
+        "tapped_by": "00000000-0000-0000-0000-000000000000",
+        "untapped_by": "00000000-0000-0000-0000-000000000000",
+        "put_by": "00000000-0000-0000-0000-000000000000"
+      }
+    ],
+    "eventSeq": 12,
+    "eventBatch": 7,
+    "announcedAttacks": {
+      "6c76feb6-9195-4073-b913-71acbf9637fd": true
+    },
+    "attacksDeclared": true,
+    "combatHadAttackers": true,
+    "attackDefenders": {
+      "6c76feb6-9195-4073-b913-71acbf9637fd": "f39241ad-6c3d-4712-8e97-6c0b39e5b2e6"
+    },
+    "resolving": {
+      "item": {
+        "id": "b58a621c-1be3-4c02-9642-124334b91fec",
+        "kind": "triggered",
+        "controller": "1f57ec6d-e740-4aa4-9816-8f661c68793b",
+        "baseController": "00000000-0000-0000-0000-000000000000",
+        "owner": "1f57ec6d-e740-4aa4-9816-8f661c68793b",
+        "sourceCardId": "6c76feb6-9195-4073-b913-71acbf9637fd",
+        "sourceObject": {
+          "id": "6c76feb6-9195-4073-b913-71acbf9637fd",
+          "epoch": 0
+        },
+        "label": "Mirri, Weatherlight Duelist — each opponent can't block with more than one creature this combat",
+        "doubledBy": "00000000-0000-0000-0000-000000000000",
+        "trigger": {
+          "Event": {
+            "seq": 10,
+            "batch": 6,
+            "kind": "attack",
+            "actor": "1f57ec6d-e740-4aa4-9816-8f661c68793b",
+            "source": "00000000-0000-0000-0000-000000000000",
+            "effectController": "00000000-0000-0000-0000-000000000000",
+            "target": "f39241ad-6c3d-4712-8e97-6c0b39e5b2e6",
+            "card_id": "6c76feb6-9195-4073-b913-71acbf9637fd",
+            "stack_item_id": "00000000-0000-0000-0000-000000000000",
+            "resolved_stack_item_id": "00000000-0000-0000-0000-000000000000",
+            "entered_from_owner": "00000000-0000-0000-0000-000000000000",
+            "cause_controller": "00000000-0000-0000-0000-000000000000",
+            "explore_revealed": "00000000-0000-0000-0000-000000000000",
+            "cause_item": "00000000-0000-0000-0000-000000000000",
+            "leave_source": "00000000-0000-0000-0000-000000000000",
+            "leave_controller": "00000000-0000-0000-0000-000000000000",
+            "attacking_target": "00000000-0000-0000-0000-000000000000",
+            "blocking_target": "00000000-0000-0000-0000-000000000000",
+            "last_known_controller": "00000000-0000-0000-0000-000000000000",
+            "tapped_by": "00000000-0000-0000-0000-000000000000",
+            "untapped_by": "00000000-0000-0000-0000-000000000000",
+            "put_by": "00000000-0000-0000-0000-000000000000"
+          },
+          "Object": {
+            "ID": "6c76feb6-9195-4073-b913-71acbf9637fd",
+            "Epoch": 0,
+            "OracleID": "60bc9cd2-2e03-4889-b1ef-fdab9a9a6d08",
+            "Name": "Mirri, Weatherlight Duelist",
+            "Types": [
+              "Creature"
+            ],
+            "Subtypes": [
+              "Cat",
+              "Warrior"
+            ],
+            "Supertypes": [
+              "Legendary"
+            ],
+            "Colors": null,
+            "ManaValue": 0,
+            "Controller": "1f57ec6d-e740-4aa4-9816-8f661c68793b",
+            "Owner": "1f57ec6d-e740-4aa4-9816-8f661c68793b",
+            "Token": false
+          }
+        },
+        "xValue": 0,
+        "holdPriority": false,
+        "splitSecond": false,
+        "seq": 1,
+        "ordered": false,
+        "paid": {
+          "Mana": null,
+          "OnPaper": false,
+          "CountersRemoved": 0,
+          "CountersAdded": 0,
+          "LifePaid": 0,
+          "Sacrificed": 0,
+          "ReturnedAttacking": "00000000-0000-0000-0000-000000000000",
+          "returnedBlocking": "00000000-0000-0000-0000-000000000000",
+          "giftOpponent": "00000000-0000-0000-0000-000000000000",
+          "assistedBy": "00000000-0000-0000-0000-000000000000"
+        },
+        "hasEffect": true,
+        "oracleId": "60bc9cd2-2e03-4889-b1ef-fdab9a9a6d08",
+        "body": "catalog/triggered",
+        "params": {
+          "player": "00000000-0000-0000-0000-000000000000",
+          "object": {
+            "id": "00000000-0000-0000-0000-000000000000",
+            "epoch": 0
+          },
+          "filter": {},
+          "ability": {
+            "key": "60bc9cd2-2e03-4889-b1ef-fdab9a9a6d08",
+            "slot": "triggered",
+            "ref": "own:0",
+            "name": "Mirri, Weatherlight Duelist — each opponent can't block with more than one creature this combat"
+          }
+        }
+      },
+      "sourceEpoch": 0
+    },
+    "rng": {
+      "kind": "keyed",
+      "key": "s2YZX3oQmcR5MQF3j2kEIjKrdb96A6WApjc78MqP5/M=",
+      "counters": {
+        "shuffle/seat0/00000000-0000-0000-0000-000000000000": 1,
+        "shuffle/seat1/00000000-0000-0000-0000-000000000000": 1
+      }
+    },
+    "sourceOrdinals": {
+      "04e70398-340a-482a-bd7f-297daaea7bb1": 65538,
+      "2f6000f9-f594-4232-9f1d-6d2462f30c9c": 2,
+      "30b68679-4fb1-43ee-a65b-06c44691b422": 9,
+      "41ab37f9-7251-41d9-9116-c27fc7197460": 3,
+      "42ff51f5-52bb-4088-a9b2-02d4c63dd5e7": 6,
+      "4a851e36-6b2a-49f4-b4c0-95f2ab95f15f": 65547,
+      "77bbc1a7-0956-4815-a52a-8ad28139f2f6": 65539,
+      "841cd2ac-632d-4330-bf3d-93dc244104dc": 65536,
+      "8d29b6c1-3e81-495f-ad13-2dceb11cb2ad": 7,
+      "9910382c-f364-46b5-95f6-7a1969abe10a": 65542,
+      "9c9b4473-1c22-4f28-8eea-82b00d1dd4f6": 65544,
+      "a5d0f580-c47b-45c7-8f7a-4bd91650c8d0": 65545,
+      "aa8dca4e-88ef-40e1-9af4-3031df265a17": 65541,
+      "aaaf6495-5c62-4ea3-989f-d7a208fabd36": 8,
+      "ae2ddc48-00c0-441b-bb0c-59a0466dab65": 65537,
+      "b25c51fb-edc4-4664-ad5a-51b43c2845e9": 4,
+      "b6beecdd-23ce-48b8-a292-c8f3aa37bb30": 65543,
+      "c30dd702-f6d2-41bf-a290-8d024f6d16fe": 1,
+      "cd339b7e-80ba-4cbd-b9bd-46f1e2bae2c3": 11,
+      "da36aa22-f9ca-4fdc-942b-c0b9e807d62d": 0,
+      "e48b404a-bbaf-4b75-94fb-dea74f4c248c": 65546,
+      "eecf0afd-e1d4-4ee7-b025-098ab0cdc714": 65540,
+      "fcff6cff-517a-4f13-86da-49010def5465": 10,
+      "fd3ac48c-07b4-44bc-a832-5568fd649738": 5
+    },
+    "layerVersion": 2,
+    "lastResolvedVersion": 2,
+    "continuations": {}
+  }
+}

@@ -110,6 +110,9 @@ var nahiriUnforgivingCopy = effects.CardTail("then/nahiri-the-unforgiving-copy",
 	if len(o.Tail.Carry) == 0 {
 		return nil
 	}
-	return effects.TrekB40CreateCopyExiledAtNextEndStep(ctx, o.Tail.Player, o.Tail.Carry[0],
-		effects.TokenCopyGainsHaste, "Nahiri, the Unforgiving — exile the token")
+	tmpl, ok := effects.TokenCopyTemplate(ctx.Game, o.Tail.Carry[0])
+	if !ok {
+		return nil
+	}
+	return effects.CreateHastyTokenExiledAtNextEndStep(ctx, o.Tail.Player, tmpl, "Nahiri, the Unforgiving")
 })

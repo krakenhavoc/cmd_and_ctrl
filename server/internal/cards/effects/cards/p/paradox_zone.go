@@ -43,11 +43,8 @@ func init() {
 	})
 }
 
-// growthCounters is the growth counters on this enchantment as it is now.
+// growthCounters is the growth counters on this enchantment as it is now,
+// or as it last had them once it has gone (CR 608.2h).
 func growthCounters(ctx *effects.Context) int {
-	c, ok := ctx.Game.LookupCardForEffect(ctx.Source())
-	if !ok {
-		return 0
-	}
-	return c.Counters["growth"]
+	return effects.SourceCounters(ctx, "growth")
 }

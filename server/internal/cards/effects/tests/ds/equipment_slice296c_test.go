@@ -30,7 +30,7 @@ func TestHelmOfTheHostCopiesEquippedCreatureAtCombat(t *testing.T) {
 		for i := range g.Battlefield.Cards {
 			c := &g.Battlefield.Cards[i]
 			if c.Name == "Legend" && c.InstanceID != legend {
-				token = &game.Card{TypeLine: c.TypeLine, Keywords: append([]string(nil), c.Keywords...)}
+				token = &game.Card{InstanceID: c.InstanceID, TypeLine: c.TypeLine}
 			}
 		}
 	})
@@ -40,13 +40,7 @@ func TestHelmOfTheHostCopiesEquippedCreatureAtCombat(t *testing.T) {
 	if hasLegendarySupertype(token.TypeLine) {
 		t.Errorf("the token should not be legendary: %q", token.TypeLine)
 	}
-	found := false
-	for _, kw := range token.Keywords {
-		if kw == "haste" {
-			found = true
-		}
-	}
-	if !found {
+	if !effectstest.HasEffectiveKeyword(t, g, token.InstanceID, "haste") {
 		t.Error("the token should have haste")
 	}
 }
