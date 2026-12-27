@@ -606,6 +606,13 @@ func (g *Game) damageThroughReplacementsLocked(ev *ReplacementEvent) (paused boo
 	// (illusionary_mask.go), before anything reads the event.
 	g.unmaskForDamageLocked(ev)
 	g.prepareDamageEventLocked(ev)
+	// CR 801.2, 801.10 (ADR 0250 §11): under a limited range of
+	// influence, damage from a source to a player or permanent its
+	// controller can't reach is not dealt. The continuation still runs,
+	// with zero, as for damage prevented in full.
+	if g.damageOutOfInfluenceLocked(ev) {
+		return false, g.runDamageTailLocked(ev, 0)
+	}
 	// ADR 0108 §7: an event of an instance whose charged shield may have
 	// to be divided waits for the rest of the instance and the division
 	// (divide_shield.go). It is dealt when the group closes, as a paused

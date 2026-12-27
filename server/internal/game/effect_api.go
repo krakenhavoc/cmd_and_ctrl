@@ -452,6 +452,10 @@ func (g *Game) discardQuestionLocked(source uuid.UUID, n int, upTo bool) string 
 //
 // Caller must hold g.mu.
 func (g *Game) DiscardChoiceForEffect(playerID uuid.UUID, n int) {
+	// CR 801.10: out of the resolving effect's range of influence, nothing happens.
+	if !g.effectReachesLocked(playerID) {
+		return
+	}
 	g.QueueDiscardChoiceForEffect(DiscardPrompt{Player: playerID, N: n})
 }
 
@@ -509,6 +513,10 @@ func (g *Game) BattlefieldCardsForEffect() []Card {
 // LoseLifeEachKeyedForEffect instead, because reading the life total
 // back on the next line reads it before the prompt is answered (#793).
 func (g *Game) ChangePlayerLifeForEffect(source, playerID uuid.UUID, delta int) error {
+	// CR 801.10: out of the resolving effect's range of influence, nothing happens.
+	if !g.effectReachesLocked(playerID) {
+		return nil
+	}
 	return g.changePlayerLifeWithTailLocked(source, playerID, delta, nil)
 }
 
@@ -614,7 +622,9 @@ func (g *Game) changePlayerLifeWithTailLocked(source, playerID uuid.UUID, delta 
 // Caller must hold g.mu.
 func (g *Game) LoseLifeEachKeyedForEffect(source uuid.UUID, players []uuid.UUID, amount int, then KeyedTail) error {
 	return g.loseLifeEachKeyedStepLocked(&lifeEachRun{
-		Source: source, Rest: copyUUIDs(players), Amount: amount, Then: snapshotKeyedTail(then),
+		// CR 801.10: a player out of the resolving effect's range of
+		// influence loses nothing; the rest of the walk goes on.
+		Source: source, Rest: copyUUIDs(g.effectReachesAllLocked(players)), Amount: amount, Then: snapshotKeyedTail(then),
 	})
 }
 
@@ -966,6 +976,10 @@ func (g *Game) DealDamageEachEachKeyedForEffect(source uuid.UUID, targets []uuid
 // on the next SBA pass, which is already the drawCardLocked
 // behaviour).
 func (g *Game) DrawNForEffect(playerID uuid.UUID, n int) error {
+	// CR 801.10: out of the resolving effect's range of influence, nothing happens.
+	if !g.effectReachesLocked(playerID) {
+		return nil
+	}
 	// One loop in drawRunLocked, so a draw that pauses for a prompt (a
 	// dredge offer, Underrealm Lich's pick) holds the rest of the
 	// instruction behind it (CR 121.6b) instead of the later draws
@@ -998,6 +1012,10 @@ func (g *Game) DrawNForEffect(playerID uuid.UUID, n int) error {
 // closure form, DiscardRandomThenForEffect, was deleted in #4361 S11c once
 // only tests called it).
 func (g *Game) DiscardRandomForEffect(playerID uuid.UUID, n int) error {
+	// CR 801.10: out of the resolving effect's range of influence, nothing happens.
+	if !g.effectReachesLocked(playerID) {
+		return nil
+	}
 	return g.DiscardRandomKeyedForEffect(playerID, n, KeyedTail{})
 }
 
@@ -1079,6 +1097,10 @@ func (g *Game) MillNForEffect(playerID uuid.UUID, n int) error {
 //
 // Caller must hold g.mu.
 func (g *Game) MillToZoneForEffect(playerID uuid.UUID, n int, dest ZoneKind) ([]uuid.UUID, error) {
+	// CR 801.10: out of the resolving effect's range of influence, nothing happens.
+	if !g.effectReachesLocked(playerID) {
+		return nil, nil
+	}
 	return g.millThroughReplacementsTailLocked(playerID, n, dest, &millTail{dest: dest})
 }
 
@@ -1152,6 +1174,10 @@ func (g *Game) millPlanLocked(playerID uuid.UUID, n int, dest ZoneKind) ([]Card,
 // rider is variadic so the hundred-odd plain "destroy this" calls stay
 // as they were; at most one is meaningful.
 func (g *Game) DestroyPermanentForEffect(cardID uuid.UUID, opts ...DestroyOptions) error {
+	// CR 801.10: out of the resolving effect's range of influence, nothing happens.
+	if !g.effectReachesLocked(cardID) {
+		return nil
+	}
 	return g.destroyBattlefieldPermanentLocked(cardID, firstDestroyOptions(opts))
 }
 
@@ -1169,6 +1195,10 @@ func (g *Game) DestroyPermanentForEffect(cardID uuid.UUID, opts ...DestroyOption
 //
 // Caller must hold g.mu. Added in S21 sub-PR 1.
 func (g *Game) SacrificePermanentForEffect(cardID uuid.UUID) error {
+	// CR 801.10: out of the resolving effect's range of influence, nothing happens.
+	if !g.effectReachesLocked(cardID) {
+		return nil
+	}
 	// #2178: an opponent's spell or ability can't make its controller
 	// sacrifice it; nothing happens.
 	if g.effectSacrificeBlockedLocked(g.controllerOfBattlefieldCardLocked(cardID)) {
@@ -1200,6 +1230,10 @@ func (g *Game) SacrificePermanentForEffect(cardID uuid.UUID) error {
 // ExileCardKeyedForEffect (one card) or ExileCardsKeyedForEffect
 // (several), which wait for the answer and report what landed (#870).
 func (g *Game) ExileCardForEffect(cardID uuid.UUID) error {
+	// CR 801.10: out of the resolving effect's range of influence, nothing happens.
+	if !g.effectReachesLocked(cardID) {
+		return nil
+	}
 	_, err := g.routeCardToZoneLocked(zoneRoute{CardID: cardID, Dst: ZoneExile})
 	return err
 }
@@ -1314,6 +1348,10 @@ func (g *Game) exileTopFaceDownPlanLocked(playerID uuid.UUID, n int) ([]uuid.UUI
 // The CR 400.7 face-down clear the hand owes happens down there, for
 // every destination rather than just this one.
 func (g *Game) BounceToHandForEffect(cardID uuid.UUID) error {
+	// CR 801.10: out of the resolving effect's range of influence, nothing happens.
+	if !g.effectReachesLocked(cardID) {
+		return nil
+	}
 	_, err := g.routeCardToZoneLocked(zoneRoute{CardID: cardID, Dst: ZoneHand})
 	return err
 }
@@ -1407,6 +1445,10 @@ func (g *Game) TuckToLibraryAtDepthForEffect(cardID uuid.UUID, depth int) error 
 // TapTargetForEffect taps a battlefield card. Wrapper around the
 // internal path; emits EventTapCard.
 func (g *Game) TapTargetForEffect(cardID uuid.UUID) error {
+	// CR 801.10: out of the resolving effect's range of influence, nothing happens.
+	if !g.effectReachesLocked(cardID) {
+		return nil
+	}
 	return g.setTapStateLocked(cardID, true)
 }
 
@@ -1422,6 +1464,10 @@ func (g *Game) TapTargetForEffectBy(cardID, by uuid.UUID) error {
 
 // UntapTargetForEffect untaps a battlefield card.
 func (g *Game) UntapTargetForEffect(cardID uuid.UUID) error {
+	// CR 801.10: out of the resolving effect's range of influence, nothing happens.
+	if !g.effectReachesLocked(cardID) {
+		return nil
+	}
 	return g.setTapStateLocked(cardID, false)
 }
 
@@ -1898,6 +1944,10 @@ func (g *Game) counterAbilityLocked(abilityID uuid.UUID) error {
 // Hardened Scales like the public AddCounter path. Caller must
 // already hold g.mu.
 func (g *Game) AddCounterForEffect(cardID uuid.UUID, name string, delta int) error {
+	// CR 801.10: out of the resolving effect's range of influence, nothing happens.
+	if !g.effectReachesLocked(cardID) {
+		return nil
+	}
 	return g.AddCounterByForEffect(uuid.Nil, cardID, name, delta)
 }
 

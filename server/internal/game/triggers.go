@@ -1389,6 +1389,12 @@ func (g *Game) harvestMatchLocked(pass *harvestPass, source Card, lki Characteri
 	if g.triggerSuppressedLocked(pass, source, lki, &t, origin) {
 		return
 	}
+	// CR 801.7 (ADR 0250 §11): under a limited range of influence an
+	// ability triggers only on an event entirely within its source's
+	// controller's range.
+	if !g.triggerEventInInfluenceLocked(pass.ev, source) {
+		return
+	}
 	// #3933, CR 603.4: "if it wasn't put onto the battlefield with this
 	// ability" — the entry this ability made itself does not trigger it.
 	if t.NotPutByThisAbility && enteredWithThisAbility(pass.ev, &source, t) {

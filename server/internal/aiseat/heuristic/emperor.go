@@ -27,6 +27,10 @@ import (
 //     hands its creatures to a general who has an opponent beside them;
 //     nobody else deploys, and the bot never deploys otherwise (a creature
 //     passed back and forth is a tapped creature twice).
+//   - an emperor never concedes while a teammate is still in the game,
+//     since its loss is its team's (CR 809.5b); and a seat is judged
+//     hopeless only if an opponent seated next to it has creatures, the
+//     only one that can attack it (CR 809.3c, concede.go).
 //
 // The team predicate itself is teams.go's (PlayerView.Team). Everything
 // here reads protocol.GameView; nothing imports internal/game (AGENTS.md
@@ -197,4 +201,54 @@ func emperorScale(e *SeatEval) float64 {
 		return EmperorWeight
 	}
 	return 1
+}
+
+// seatIndex is the index in v.Seats of the player with this ID, or -1.
+func seatIndex(v *protocol.GameView, id string) int {
+	for i := range v.Seats {
+		if v.Seats[i].ID == id {
+			return i
+		}
+	}
+	return -1
+}
+
+// seatedNextTo reports whether player b sits immediately next to player
+// a among the players still in the game (CR 809.3c's neighbour).
+func seatedNextTo(v *protocol.GameView, a, b string) bool {
+	var ring []int
+	for k := range v.Seats {
+		if !v.Seats[k].Eliminated {
+			ring = append(ring, k)
+		}
+	}
+	ai, bi := seatIndex(v, a), seatIndex(v, b)
+	if ai < 0 || bi < 0 || ai == bi {
+		return false
+	}
+	for k, s := range ring {
+		if s != ai {
+			continue
+		}
+		n := len(ring)
+		return ring[(k+1)%n] == bi || ring[(k+n-1)%n] == bi
+	}
+	return false
+}
+
+// emperorConcedeTakesTeam reports whether the bot `me` is an emperor
+// with a teammate still in the game: its concession is its team's loss
+// (CR 809.5b), which takes that teammate's game away too.
+func emperorConcedeTakesTeam(v *protocol.GameView, me string) bool {
+	mi := seatIndex(v, me)
+	if mi < 0 || !v.Seats[mi].Emperor || v.Seats[mi].Team == 0 {
+		return false
+	}
+	for i := range v.Seats {
+		s := &v.Seats[i]
+		if i != mi && s.Team == v.Seats[mi].Team && !s.Eliminated {
+			return true
+		}
+	}
+	return false
 }
