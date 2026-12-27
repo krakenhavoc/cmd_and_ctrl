@@ -42,8 +42,8 @@ func OldB156KnightPump(g *game.Game, item *game.StackItem) error {
 
 // OldB156OpponentsCreatures is "creatures your opponents control", the
 // AppliesTo of Blightbeetle's static.
-func OldB156OpponentsCreatures(target *game.Card, _ *game.Game, source *game.Card) bool {
-	return target.IsCreature() && target.Controller != source.Controller
+func OldB156OpponentsCreatures(target *game.Card, g *game.Game, source *game.Card) bool {
+	return target.IsCreature() && g.IsOpponent(source.Controller, target.Controller)
 }
 
 // oldB156AwakenerEnter puts the card onto the battlefield tapped and attacking

@@ -51,7 +51,7 @@ func init() {
 			Targets: effects.Clauses(
 				effects.Another(effects.TargetCreature("another target Wolf or Werewolf you control", effects.YouControl(),
 					effects.Or(effects.OfCreatureType("Wolf"), effects.OfCreatureType("Werewolf")))),
-				effects.TargetCreature("target creature you don't control", effects.OpponentControls()),
+				effects.TargetCreature("target creature you don't control", effects.YouDontControl()),
 			),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)

@@ -67,7 +67,7 @@ func tolarianContemptClauses(tc game.TriggerContext, source *game.Card, g *game.
 	withCounter := func(_ *game.Game, _ uuid.UUID, c game.Card) bool { return c.Counters[tolarianContemptCounter] > 0 }
 	var clauses []*game.TargetSpec
 	for _, p := range g.Seats {
-		if p == nil || p.ID == controller {
+		if p == nil || !g.IsOpponent(controller, p.ID) {
 			continue
 		}
 		clauses = append(clauses, effects.TargetCreature("up to one target creature "+p.Name+" controls with a rejection counter on it",

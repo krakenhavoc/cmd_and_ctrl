@@ -1,8 +1,6 @@
 package cardsu
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -35,27 +33,8 @@ func init() {
 		Static: []game.StaticAbility{
 			effects.B16GrantKeywords(effects.B16CreaturesYouControl, "haste"),
 		},
-		Replacements: []game.ReplacementEffect{{
-			Watches: []game.EventKind{game.EventZoneMove},
-			AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
-				if ev.Kind != game.RepEventMove || ev.NewZone != game.ZoneBattlefield {
-					return false
-				}
-				entering, ok := g.LookupCardForEffect(ev.CardID)
-				if !ok || entering.Controller == src.Controller {
-					return false
-				}
-				return entering.IsCreature()
-			},
-			Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
-				ev.EntersTapped = true
-				return nil
-			},
-			Modification: game.ModifyEntersTapped(),
-			Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID {
-				return src.Controller
-			},
-			Label: "Urabrask the Hidden: enters tapped",
-		}},
+		Replacements: []game.ReplacementEffect{
+			effects.B31OpponentsCreaturesEnterTapped("Urabrask the Hidden: enters tapped"),
+		},
 	})
 }

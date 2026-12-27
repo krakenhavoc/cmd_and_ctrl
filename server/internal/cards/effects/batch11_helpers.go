@@ -133,7 +133,7 @@ func B11OpponentControlsMoreThanYou(g *game.Game, you, opp uuid.UUID, match func
 func B11OpponentControlsCreatures(g *game.Game, controller uuid.UUID, n int) bool {
 	counts := map[uuid.UUID]int{}
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.Controller == controller || !c.IsCreature() {
+		if !g.IsOpponent(controller, c.Controller) || !c.IsCreature() {
 			continue
 		}
 		counts[c.Controller]++

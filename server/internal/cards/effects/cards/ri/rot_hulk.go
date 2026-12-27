@@ -33,7 +33,7 @@ func init() {
 		}
 		n := 0
 		for _, p := range g.Seats {
-			if p != nil && !p.Eliminated && p.ID != controller {
+			if p != nil && !p.Eliminated && g.IsOpponent(controller, p.ID) {
 				n++
 			}
 		}

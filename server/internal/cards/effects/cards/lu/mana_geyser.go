@@ -45,7 +45,7 @@ func init() {
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			n := 0
 			for _, c := range ctx.Game.BattlefieldCardsForEffect() {
-				if c.Tapped && c.IsLand() && c.Controller != item.Controller {
+				if c.Tapped && c.IsLand() && ctx.Game.IsOpponent(item.Controller, c.Controller) {
 					n++
 				}
 			}

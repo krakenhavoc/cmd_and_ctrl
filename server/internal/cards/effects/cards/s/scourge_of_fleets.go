@@ -37,8 +37,8 @@ func init() {
 						}
 					}
 					return effects.BounceAllMatching{
-						Match: func(_ *game.Game, caster uuid.UUID, c game.Card) bool {
-							return c.Controller != caster && c.IsCreature() && c.CurrentToughness() <= x
+						Match: func(g *game.Game, caster uuid.UUID, c game.Card) bool {
+							return g.IsOpponent(caster, c.Controller) && c.IsCreature() && c.CurrentToughness() <= x
 						},
 					}.Apply(ctx)
 				}))),

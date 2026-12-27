@@ -31,7 +31,7 @@ func init() {
 			}},
 			effects.WhenThisEntersIf(effects.AllOf(itsACreature),
 				"Mythos of Illuna — it fights up to one target creature you don't control", effects.ItFightsTheFirstTarget)),
-		effects.TargetCreature("up to one target creature you don't control", effects.OpponentControls()).WithCount(0, 1))
+		effects.TargetCreature("up to one target creature you don't control", effects.YouDontControl()).WithCount(0, 1))
 	effects.Register(effects.Spec{
 		OracleID:       "42b10f0f-19cd-45d2-a2db-d5463ddc5e5b",
 		Name:           "Mythos of Illuna",

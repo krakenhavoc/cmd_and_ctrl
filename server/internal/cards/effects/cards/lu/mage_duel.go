@@ -41,7 +41,7 @@ func init() {
 		},
 		Targets: effects.Clauses(
 			effects.TargetCreature("target creature you control", effects.YouControl()),
-			effects.TargetCreature("target creature you don't control", effects.OpponentControls()),
+			effects.TargetCreature("target creature you don't control", effects.YouDontControl()),
 		),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if mine, ok := ctx.ClauseTarget(0); ok && mine.Kind == game.TargetCard {

@@ -54,7 +54,7 @@ func worfIntelligenceContractorClauses(tc game.TriggerContext, source *game.Card
 	}
 	var clauses []*game.TargetSpec
 	for _, p := range g.Seats {
-		if p == nil || p.ID == controller {
+		if p == nil || !g.IsOpponent(controller, p.ID) {
 			continue
 		}
 		clauses = append(clauses, effects.TargetCreature("up to one target creature "+p.Name+" controls with mana value 3 or less",

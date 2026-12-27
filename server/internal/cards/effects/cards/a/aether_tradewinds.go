@@ -24,7 +24,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Targets: effects.Clauses(
 			effects.TargetPermanent("target permanent you control", effects.YouControl()),
-			effects.TargetPermanent("target permanent you don't control", effects.OpponentControls()),
+			effects.TargetPermanent("target permanent you don't control", effects.YouDontControl()),
 		),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			ctx.Game.BounceCardsToHandForEffect(effects.LegalTargetCardIDs(ctx))

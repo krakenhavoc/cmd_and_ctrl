@@ -20,7 +20,7 @@ import (
 //
 // "You don't control" is what makes it one-sided, and it is enforced
 // identically in both modes: the targeted cast reads the same
-// And(Creature(), OpponentControls()) predicate the overloaded sweep
+// And(Creature(), YouDontControl()) predicate the overloaded sweep
 // walks, so nothing of yours is ever hit. Cyclonic Rift's shape
 // exactly.
 //
@@ -30,13 +30,13 @@ import (
 //
 // No simplification.
 func init() {
-	creatureYouDontControl := effects.And(effects.Creature(), effects.OpponentControls())
+	creatureYouDontControl := effects.And(effects.Creature(), effects.YouDontControl())
 	effects.Register(effects.Spec{
 		OracleID:     "99fd4b51-1698-4168-9366-a6ea2df22361",
 		Name:         "Electrickery",
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetCreature("target creature you don't control",
-			effects.OpponentControls()),
+			effects.YouDontControl()),
 		// The overload cast clears the clause (it is the sweep below).
 		Purpose: effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 1)), game.AnswerRemove),
 		AlternativeCosts: []game.AlternativeCost{

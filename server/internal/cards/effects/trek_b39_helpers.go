@@ -88,7 +88,7 @@ const TrekB39TroiName = "Cmdr. Troi, Outgoing Empath"
 // again as the ability resolves (CR 608.2b).
 func TrekB39OpponentWhoseTurnItIs() PlayerPredicate {
 	return func(g *game.Game, caster uuid.UUID, p *game.Player) bool {
-		return p.ID != caster && IsActivePlayer(g, p.ID)
+		return g.IsOpponent(caster, p.ID) && IsActivePlayer(g, p.ID)
 	}
 }
 

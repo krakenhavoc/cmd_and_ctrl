@@ -28,7 +28,7 @@ import (
 // No simplification.
 func init() {
 	fights := func() *game.TargetSpec {
-		return effects.TargetCreature("up to one target creature you don't control", effects.OpponentControls()).WithCount(0, 1)
+		return effects.TargetCreature("up to one target creature you don't control", effects.YouDontControl()).WithCount(0, 1)
 	}
 	effects.Register(effects.Spec{
 		OracleID:     "9080a7bb-2b8b-42af-9f5b-a9f374ecb801",

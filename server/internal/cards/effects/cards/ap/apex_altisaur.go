@@ -18,7 +18,7 @@ import (
 // per batch of damage, and a fight that has lost either fighter does nothing.
 func init() {
 	target := func() *game.TargetSpec {
-		return effects.TargetCreature("up to one target creature you don't control", effects.OpponentControls()).WithCount(0, 1)
+		return effects.TargetCreature("up to one target creature you don't control", effects.YouDontControl()).WithCount(0, 1)
 	}
 	effects.Register(effects.Spec{
 		OracleID:     "fc467fe5-85ab-4c95-8d21-49096778b107",

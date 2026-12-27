@@ -44,7 +44,7 @@ func fearOfImmobilityTap(g *game.Game, item *game.StackItem) error {
 		return err
 	}
 	c, ok := g.LookupCardForEffect(ts[0].ID)
-	if !ok || c.Controller == item.Controller {
+	if !ok || !g.IsOpponent(item.Controller, c.Controller) {
 		return nil
 	}
 	return effects.AddCounter{Target: ts[0].ID, Kind: game.CounterStun, N: 1}.Apply(ctx)

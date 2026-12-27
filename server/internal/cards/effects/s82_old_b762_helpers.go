@@ -21,7 +21,7 @@ func S82OldB762ShapeshifterKeywords(g *game.Game, source *game.Card, name string
 	var out []string
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
-		if c.Controller == source.Controller || !c.IsCreature() || game.PermanentHasName(*c, name) {
+		if !g.IsOpponent(source.Controller, c.Controller) || !c.IsCreature() || game.PermanentHasName(*c, name) {
 			continue
 		}
 		for _, kw := range watch {

@@ -500,6 +500,11 @@ rewrite any old name it brought.
    on the later clause: the chooser is the controller of the first
    clause's pick, named by the engine, never asked of the controller. Not on a mode, and never divided or "up to"
    (`effects.Register` refuses them). #2055, ADR 0019 amendment 2026-10-16.
+   "An opponent controls" is `OpponentControls()`; "you don't control" is
+   `YouDontControl()`. Only the second takes a teammate's permanent (CR
+   102.3, #8732), and a coverage test holds each file to the printed
+   wording. In a hand-written check, ask `g.IsOpponent(you, c.Controller)`
+   for an opponent, never `c.Controller != you`.
    Predicates compose with `And` / `Or` / `Not`; add missing ones to
    `targets.go`, not to the card file. Multi-target clauses set the
    count on the same spec — `TargetCreature("two target nonartifact
@@ -552,7 +557,7 @@ rewrite any old name it brought.
    Targets: Clauses(
        TargetCreature("target creature you control", YouControl()),
        TargetPermanent("target creature or planeswalker you don't control",
-           Or(Creature(), Planeswalker()), OpponentControls()),
+           Or(Creature(), Planeswalker()), YouDontControl()),
    ),
    // "a SECOND target permanent you control" — must differ from the first:
    Targets: Clauses(
@@ -14339,6 +14344,10 @@ one clause per opponent in turn order, each bound to its opponent
 response is an illegal target for the clause it was chosen under.
 Molten Primordial's `TargetsFrom` is the same idea for a trigger that can
 name seats directly.
+At a team table a teammate gets no clause (CR 102.3). For "for each
+**player**" use `ControlledByNthPlayer(n)`, `OwnedByNthPlayer(n)` or, when
+every pick is required, `ForNthPlayer(n, spec)`: those keep the teammate's
+(#8732).
 
 **"For each opponent, … target … that player controls", every pick
 required** (Blatant Thievery) is `perOpponentRequiredClauses` in
@@ -19295,8 +19304,8 @@ ctx.Game.LookAtFaceDownCreaturesThisTurnForEffect(source, you, label)  // Lumber
 - **The static** is `Spec.LooksAtFaceDownCreatures`, read from the battlefield
   through `CatalogAbilityKey` (`game/face_down_look.go`), so a source that has
   lost its abilities grants nothing and the look ends the frame the source
-  leaves. "Your opponents control" and "you don't control" are the same set
-  here: the engine has no teams (CR 806.1).
+  leaves. "You don't control" includes a teammate's creatures at a team
+  table (CR 102.3).
 - **The until-end-of-turn form** is a `game.ModLookAtFaceDownCreatures`
   scoped record naming the activator, swept at cleanup (CR 514.2) and kept by
   a restore point. It lasts whether or not its source stays (CR 611.2a).

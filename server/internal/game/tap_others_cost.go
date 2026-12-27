@@ -181,7 +181,7 @@ type TapOthersCost struct {
 	// cannot spend an opponent's board (see the validator). This flag is
 	// the one printed clause that inverts it, so it is DATA here rather
 	// than a predicate on Filter: with it the validator demands that the
-	// permanent be controlled by someone OTHER than the activator, and
+	// permanent be controlled by an OPPONENT of the activator, and
 	// without it demands the activator, and neither reading can be
 	// reached by a card file that merely forgot a predicate.
 	//
@@ -235,13 +235,14 @@ func TapOthersFromOpponents(c *TapOthersCost) bool {
 
 // tapOthersControllerOKLocked is the clause's OWNER question, which the
 // option walk and the validator share: the activator's own permanent,
-// or — for the "an opponent controls" form (#6208) — anyone else's.
+// or — for the "an opponent controls" form (#6208) — an opponent's (CR
+// 102.3: not a teammate's, #8732).
 // "You control" is a cost's own clause, enforced here rather than asked
 // of the filter, so a filter that forgot it cannot spend an opponent's
 // board and one that forgot the inverse cannot spend your own.
-func tapOthersControllerOKLocked(tc *TapOthersCost, playerID uuid.UUID, c *Card) bool {
+func (g *Game) tapOthersControllerOKLocked(tc *TapOthersCost, playerID uuid.UUID, c *Card) bool {
 	if TapOthersFromOpponents(tc) {
-		return c.Controller != playerID
+		return g.IsOpponent(playerID, c.Controller)
 	}
 	return c.Controller == playerID
 }
@@ -357,7 +358,7 @@ func (g *Game) TapOthersOptionsForEffect(playerID, sourceID uuid.UUID, tc *TapOt
 			continue
 		}
 		c := findBattlefieldCard(g, id)
-		if c == nil || !tapOthersControllerOKLocked(tc, playerID, c) || !g.tapOthersStateOKLocked(tc, c) {
+		if c == nil || !g.tapOthersControllerOKLocked(tc, playerID, c) || !g.tapOthersStateOKLocked(tc, c) {
 			continue
 		}
 		if !g.tapOthersColorOKLocked(tc, sourceID, c) {
@@ -492,7 +493,7 @@ func (g *Game) validateTapOthersCostWithSourceLocked(playerID, sourceID uuid.UUI
 		// than asked of the filter, so a filter that forgot it cannot
 		// spend an opponent's board — and, for the #6208 form that
 		// inverts it ("an opponent controls"), cannot spend your own.
-		if !tapOthersControllerOKLocked(tc, playerID, c) {
+		if !g.tapOthersControllerOKLocked(tc, playerID, c) {
 			return ErrCardCallerMismatch
 		}
 		// #5669: the source of a cost that also prints {T}, named for

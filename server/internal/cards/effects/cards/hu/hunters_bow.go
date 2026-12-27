@@ -32,7 +32,7 @@ func init() {
 				effects.WhenThisEnters("Hunter's Bow — attach it to target creature you control; it deals damage equal to its power to up to one target creature you don't control", huntersBowBite),
 				effects.Clauses(
 					effects.TargetCreature("target creature you control", effects.YouControl()),
-					effects.UpToOneTargetCreature("up to one target creature you don't control", effects.OpponentControls()),
+					effects.UpToOneTargetCreature("up to one target creature you don't control", effects.YouDontControl()),
 				),
 			),
 			effects.WardAttached(effects.WardMana("{2}"), "Hunter's Bow — equipped creature's ward {2}"),

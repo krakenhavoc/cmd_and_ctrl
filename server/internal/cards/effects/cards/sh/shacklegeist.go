@@ -25,7 +25,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Tap two untapped Spirits you control: Tap target creature you don't control.",
 			Cost:    effects.TapTwoUntapped("two untapped Spirits you control", "Spirit"),
-			Targets: effects.TargetCreature("target creature you don't control", effects.OpponentControls()),
+			Targets: effects.TargetCreature("target creature you don't control", effects.YouDontControl()),
 			Effect:  effects.B36TapChosenCreature,
 		}},
 	})

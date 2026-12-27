@@ -20,7 +20,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}: Tap target artifact you don't control.",
 			Cost:    effects.TapCost(),
-			Targets: effects.TargetPermanent("target artifact you don't control", effects.Artifact(), effects.OpponentControls()),
+			Targets: effects.TargetPermanent("target artifact you don't control", effects.Artifact(), effects.YouDontControl()),
 			Effect:  effects.TapChosenPermanent,
 		}},
 	})

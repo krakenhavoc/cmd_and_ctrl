@@ -109,7 +109,7 @@ func nihiloorAsk(g *game.Game, item *game.StackItem, n int) error {
 	}
 	for ; n < len(g.Seats); n++ {
 		opp := g.Seats[g.SeatInTurnOrderForEffect(at, n)]
-		if opp == nil || opp.ID == you || opp.Eliminated {
+		if opp == nil || !g.IsOpponent(you, opp.ID) || opp.Eliminated {
 			continue
 		}
 		g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{

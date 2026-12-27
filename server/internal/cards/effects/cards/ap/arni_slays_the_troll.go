@@ -33,7 +33,7 @@ func init() {
 			effects.ChapterTriggerTargeting(1, effects.SagaChapterLabel(name, 1, "target creature you control fights up to one target creature you don't control"),
 				effects.Clauses(
 					effects.TargetCreature("target creature you control", effects.YouControl()),
-					effects.TargetCreature("up to one target creature you don't control", effects.OpponentControls()).WithCount(0, 1),
+					effects.TargetCreature("up to one target creature you don't control", effects.YouDontControl()).WithCount(0, 1),
 				),
 				effects.SlotZeroFightsSlotOne),
 			effects.ChapterTriggerTargeting(2, effects.SagaChapterLabel(name, 2, "add {R}; put two +1/+1 counters on up to one target creature you control"),
