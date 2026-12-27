@@ -375,6 +375,9 @@ func (p ManaPool) allocateRest(cost ParsedCost, xValue int, ctx ManaSpendContext
 	// generic to keep its colour for a held card (autotap_twobrid_keep.go).
 	if len(unpaid) == 0 && need == 0 {
 		used, xUsed = p.twobridKept(cost, xValue, ctx, strategy, used, xUsed)
+		// tap84 (#9303): and a hybrid pip with a colour no held card
+		// needs (autotap_hybrid_keep.go).
+		used, xUsed = p.hybridKept(cost, xValue, ctx, strategy, used, xUsed)
 	}
 	return used, xUsed, unpaid, need
 }
@@ -382,14 +385,18 @@ func (p ManaPool) allocateRest(cost ParsedCost, xValue int, ctx ManaSpendContext
 // allocateRestAsPrinted is allocateRest with each twobrid pip paid in its
 // colour whenever that colour is there.
 func (p ManaPool) allocateRestAsPrinted(cost ParsedCost, xValue int, ctx ManaSpendContext, strategy ManaSpendStrategy) (used, xUsed []int, unpaid []reqRun, need int) {
-	used = make([]int, len(p))
 	// One pass decides which runs are legal here and in what order
 	// the solver should prefer them. Every pass below walks `order`
 	// rather than the pool, so the restriction-first preference
 	// applies to colored requirements and to generic alike, and pool
 	// insertion order still breaks ties — the auto-tapper preview
 	// rendered alongside stays stable.
-	order := spendOrder(p, ctx.narrowedBy(cost))
+	return p.allocateInOrder(cost, xValue, ctx, strategy, spendOrder(p, ctx.narrowedBy(cost)))
+}
+
+// allocateInOrder is allocateRestAsPrinted walking the runs in `order`.
+func (p ManaPool) allocateInOrder(cost ParsedCost, xValue int, ctx ManaSpendContext, strategy ManaSpendStrategy, order []int) (used, xUsed []int, unpaid []reqRun, need int) {
+	used = make([]int, len(p))
 
 	// Step 1 — colored requirements first (colouredPass). UNTOUCHED
 	// by the spend strategy (#761), deliberately: this is the pass
