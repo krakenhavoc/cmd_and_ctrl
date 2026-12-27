@@ -60,9 +60,8 @@ func init() {
 				item.Params.Amount = effects.B13LastKnownPower(g, source.InstanceID, lki)
 				return item
 			},
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				return effects.B13CreateTappedTreasures(effects.NewContext(g, item), item.Controller, item.Params.Amount)
-			},
+			// A declared step (#8743): the count is frozen on the item.
+			Effect: effects.Do(effects.CreateTokensForItemAmount{Template: effects.TreasureToken(), Tapped: true}),
 		}},
 	})
 }

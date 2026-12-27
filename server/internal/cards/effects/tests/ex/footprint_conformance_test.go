@@ -416,6 +416,9 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"Gap8DrainItemAmount":            {step: effects.Gap8DrainItemAmount{}, amount: 2},
 	// #8298: Elenda's "X 1/1 Vampire tokens", X frozen on the item.
 	"CreateTokensForItemAmount": {step: effects.CreateTokensForItemAmount{Template: effects.TokenCard("1/1 white Vampire with lifelink")}, amount: 2},
+	// #8743: Nested Shambler's tapped Squirrels and Goldvein Hydra's
+	// tapped Treasures.
+	"CreateTokensForItemAmount:tapped": {step: effects.CreateTokensForItemAmount{Template: effects.TreasureToken(), Tapped: true}, amount: 2},
 	// #8298: Cordial Vampire's counters, on two of the controller's
 	// Vampires and not on an opponent's.
 	"CounterOnEachOfTypeYouControl": {step: effects.CounterOnEachOfTypeYouControl{Subtype: "Vampire"},
