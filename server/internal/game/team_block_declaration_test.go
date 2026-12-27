@@ -15,6 +15,13 @@ import (
 // target seat and a possible blocker for each defender.
 func teamBlockTable(t *testing.T, targets ...int) (g *Game, attackers, walls []uuid.UUID) {
 	t.Helper()
+	return teamBlockTableWith(t, nil, targets...)
+}
+
+// teamBlockTableWith is teamBlockTable with `mod` run on the creatures
+// before combat.
+func teamBlockTableWith(t *testing.T, mod func(g *Game, attackers, walls []uuid.UUID), targets ...int) (g *Game, attackers, walls []uuid.UUID) {
+	t.Helper()
 	g = newTwoHeadedGiantGame(t)
 	g.WithWriteLock(func() {
 		for range targets {
@@ -22,6 +29,9 @@ func teamBlockTable(t *testing.T, targets ...int) (g *Game, attackers, walls []u
 		}
 		for _, seat := range []int{2, 3} {
 			walls = append(walls, pushReadyAttackerForTest(g, g.Seats[seat].ID, "Wall", 2))
+		}
+		if mod != nil {
+			mod(g, attackers, walls)
 		}
 	})
 	advanceToStepOfSeat(t, g, 0, StepDeclareAttackers)

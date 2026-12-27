@@ -249,7 +249,7 @@ func (g *Game) FinishBlocksWith(seat uuid.UUID, params DeclareBlockersParams) er
 	if !g.blockDeclarationDoneLocked(seat) {
 		// #5396: a lone creature that can't block alone leaves the
 		// declaration before it is priced, so it is never taxed.
-		g.takeOutLoneNotAloneBlockerLocked(seat)
+		g.takeOutLoneNotAloneBlockerLocked(seat, true)
 		if err := g.payBlockTaxLocked(seat, params); err != nil {
 			return err
 		}
@@ -438,8 +438,10 @@ func (g *Game) completeBlockDeclarationLocked(seat uuid.UUID) bool {
 	}
 	g.blocksHeld[seat] = true
 	// #5396: a creature left as the seat's only blocker that can't
-	// block alone is not part of the declaration it completes.
-	g.takeOutLoneNotAloneBlockerLocked(seat)
+	// block alone is not part of the declaration it completes. Under
+	// shared team turns that is judged over the team, and one its
+	// teammate may still join stays (CR 805.10d, #9159).
+	g.takeOutLoneNotAloneBlockerLocked(seat, false)
 	if !g.teamBlocksDeclaredLocked(seat) {
 		return true
 	}
@@ -566,9 +568,14 @@ func (g *Game) beginBlockDeclarationLocked() {
 //
 // Caller must hold g.mu in write mode.
 func (g *Game) autoCompleteBlockDeclarationsLocked() {
-	for _, seat := range g.defendingSeatsAPNAPLocked() {
-		if len(g.blockOptionsLocked(seat, 1, 1)) == 0 {
-			g.completeBlockDeclarationLocked(seat)
+	for again := true; again; {
+		again = false
+		for _, seat := range g.defendingSeatsAPNAPLocked() {
+			if len(g.blockOptionsLocked(seat, 1, 1)) == 0 && g.completeBlockDeclarationLocked(seat) {
+				// #9159: a block that needed this player's company may
+				// be gone from their teammate's options.
+				again = g.sharedTeamLocked()
+			}
 		}
 	}
 }
