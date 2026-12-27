@@ -117,6 +117,7 @@ In combat:
   - A free-for-all table's prompt is unchanged.
 - **CR 805.7: trigger order.** The trigger drain orders and places one group at a time (`team_trigger_order.go`). Under shared team turns a group is a whole team.
   - One trigger-order prompt covers both teammates' triggers. It goes to the team's primary player (CR 805.2), who may interleave them.
+  - A batch whose triggers are all one player's goes to that player, with their own ordering preference ([#8931](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8931)). The team still chooses the order (805.7); the primary player's tiebreak is needed only when both players' triggers are in it.
   - The active team's group is placed first, so the nonactive team's triggers resolve first.
 - **CR 805.8: extra turns and skips.**
   - An extra turn given to either teammate is queued on the team's primary seat (`teamTurnSeatLocked`), so `Turn.ActiveSeat` stays the primary player.
