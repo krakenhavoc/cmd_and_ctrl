@@ -375,7 +375,7 @@ type LethalConfig struct {
 	// BaselineConfig and the arena's `heuristic-without:DrainLoopLethal`.
 	DrainLoopLethal bool
 	// OneDrawFromLoop prices an opponent one piece from a drain loop
-	// (one_draw_win.go, #8587, ADR 0247 amendment 3): it holds one half
+	// (one_draw_win.go, #8587, ADR 0247 amendment 4): it holds one half
 	// on the battlefield, and the chance it draws or holds the other by
 	// its next turn is read from public information only (a half the bot
 	// has seen in its hand, its colours, its hand and library counts,
