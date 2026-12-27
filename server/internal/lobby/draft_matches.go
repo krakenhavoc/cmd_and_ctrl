@@ -57,6 +57,12 @@ import (
 // finished table stays up for draftMatchLinger, for the two players
 // to look at the board, and is then dropped.
 //
+// The admin can undo past a match's end (ADR 0057). The draft keeps the
+// undone result until the match ends again, and the new ending then
+// replaces it in the standings; rounds already paired stay as they are
+// (#8260). The table is in play again meanwhile, so it lives by the
+// limits of one.
+//
 // # The load cap
 //
 // Each open match table counts against ADR 0148's load cap as a table
@@ -408,8 +414,9 @@ func (l *Lobby) openDraftMatch(draftID uuid.UUID, e *draftEntry, draftName strin
 }
 
 // watchDraftMatch follows a match's table: it reports the result to
-// the draft when the match ends, records a draw for a table nobody
-// touches, and drops the table once it is no longer needed.
+// the draft when the match ends, and again when the admin undid that end
+// and the match ended anew, records a draw for a table nobody touches,
+// and drops the table once it is no longer needed.
 func (l *Lobby) watchDraftMatch(entry *gameEntry, limits DraftMatchLimits) {
 	wake, unsubscribe := entry.room.Subscribe()
 	defer unsubscribe()
@@ -417,46 +424,99 @@ func (l *Lobby) watchDraftMatch(entry *gameEntry, limits DraftMatchLimits) {
 	defer idle.Stop()
 	age := time.NewTimer(limits.MaxAge)
 	defer age.Stop()
-	reported := false
+	// reported says the draft has a result from this table, and over that
+	// the match has not been reopened since. counted is Room.Reopens at
+	// that report.
+	reported, over := false, false
+	var counted int64
 	for {
 		if entry.room.ClosedByPanic() {
 			return // dropAfterPanic reports it
 		}
-		if !reported && entry.room.Game.CurrentState() == game.StateEnded {
-			reported = true
-			l.reportDraftMatch(entry, false)
+		// The count is read before the state: an undo between the two is
+		// seen on the next pass, which its commit wakes this for.
+		reopens := entry.room.Reopens()
+		ended := entry.room.Game.CurrentState() == game.StateEnded
+		switch {
+		case ended && !reported:
+			l.reportDraftMatch(entry, matchEnded)
+		case ended && reopens != counted:
+			l.reportDraftMatch(entry, matchEndedAgain)
+		}
+		if ended && (!over || reopens != counted) {
+			reported, over, counted = true, true, reopens
 			// The board stays up for a while, then the table goes.
 			idle.Reset(limits.Linger)
+		} else if !ended && over {
+			// Reopened: the limits of a match in play, from the start.
+			over = false
+			idle.Reset(limits.Idle)
+			age.Reset(limits.MaxAge)
 		}
 		var why string
 		select {
 		case <-entry.stop:
 			return
 		case <-wake:
-			if !reported {
+			if !over {
 				idle.Reset(limits.Idle)
 			}
 			continue
 		case <-idle.C:
+			if over && entry.room.Reopens() != counted {
+				continue // reopened as the timer fired
+			}
+			if !reported && l.replayingEarlierRound(entry) {
+				idle.Reset(limits.Idle)
+				continue
+			}
 			why = "idle"
 		case <-age.C:
 			why = "max_age"
 		}
-		if !reported {
-			if l.draftAbandoned(entry) {
-				// Nobody is at this table, at another, or on the draft's
-				// page: closing the draft saves what its people drafted
-				// and takes this table with it.
-				l.closeDraft(entry.draftMatch.draft)
-				return
-			}
-			l.reportDraftMatch(entry, true)
-		} else {
+		switch {
+		case over:
 			why = "finished"
+		case reported:
+			// A reopened match nobody finished: there is no new ending, so
+			// the draft keeps the result it has.
+		case l.draftAbandoned(entry):
+			// Nobody is at this table, at another, or on the draft's
+			// page: closing the draft saves what its people drafted
+			// and takes this table with it.
+			l.closeDraft(entry.draftMatch.draft)
+			return
+		default:
+			l.reportDraftMatch(entry, matchAbandoned)
 		}
 		l.dropDraftMatch(entry.meta.ID, why)
 		return
 	}
+}
+
+// replayingEarlierRound reports whether a person at this match is busy at
+// an earlier round's, which is only in play because the admin reopened
+// it. This match waits for them. It cannot wait for ever: the reopened
+// table has its own limits.
+func (l *Lobby) replayingEarlierRound(entry *gameEntry) bool {
+	ref := entry.draftMatch
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	for _, g := range l.games {
+		o := g.draftMatch
+		if o == nil || o.draft != ref.draft || o.round >= ref.round || g.meta.State == string(game.StateEnded) {
+			continue
+		}
+		for i, seat := range ref.seats {
+			if info, ok := findSeat(entry.meta.Players, ref.players[i]); !ok || info.IsBot {
+				continue
+			}
+			if seat == o.seats[0] || seat == o.seats[1] {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // draftAbandoned reports whether a stalled match's draft has nobody
@@ -484,9 +544,19 @@ func (l *Lobby) draftAbandoned(entry *gameEntry) bool {
 	return e.room.Status().Away
 }
 
-// reportDraftMatch tells the draft how a match's table ended. abandoned
-// records a draw for a table that never finished.
-func (l *Lobby) reportDraftMatch(entry *gameEntry, abandoned bool) {
+// matchReport is what a match's table has to tell its draft.
+type matchReport int
+
+const (
+	matchEnded matchReport = iota
+	// matchEndedAgain replaces the result of an ending the admin undid.
+	matchEndedAgain
+	// matchAbandoned records a draw for a table that never finished.
+	matchAbandoned
+)
+
+// reportDraftMatch tells the draft how a match's table ended.
+func (l *Lobby) reportDraftMatch(entry *gameEntry, how matchReport) {
 	ref := entry.draftMatch
 	if ref == nil {
 		return
@@ -498,7 +568,7 @@ func (l *Lobby) reportDraftMatch(entry *gameEntry, abandoned bool) {
 	winner, winsA, winsB := draft.NoSeat, 0, 0
 	if m := entry.room.Game.MatchSnapshot(); m != nil {
 		winsA, winsB = m.Wins(ref.players[0]), m.Wins(ref.players[1])
-		if !abandoned {
+		if how != matchAbandoned {
 			switch m.Winner {
 			case ref.players[0]:
 				winner = ref.numbers[0]
@@ -507,7 +577,11 @@ func (l *Lobby) reportDraftMatch(entry *gameEntry, abandoned bool) {
 			}
 		}
 	}
-	if err := e.room.ReportMatch(ref.round, ref.index, winner, winsA, winsB); err != nil {
+	report := e.room.ReportMatch
+	if how == matchEndedAgain {
+		report = e.room.CorrectMatch
+	}
+	if err := report(ref.round, ref.index, winner, winsA, winsB); err != nil {
 		slog.Default().Warn("draft match result was refused", "draft_id", ref.draft, "round", ref.round, "err", err)
 	}
 }
@@ -542,11 +616,19 @@ func (l *Lobby) dropDraftMatches(draftID uuid.UUID) {
 	}
 }
 
-// draftMatchOf is the live, unfinished table a draft seat is playing
-// at, with the game player it is there.
-func (l *Lobby) draftMatchOf(draftID, seat uuid.UUID) (entry *gameEntry, player uuid.UUID, ok bool) {
+// draftSeatAt is one live, unfinished table a draft seat is playing at,
+// with the game player it is there.
+type draftSeatAt struct {
+	entry  *gameEntry
+	player uuid.UUID
+}
+
+// draftMatchesOf is every table a draft seat is still playing at: the
+// round in play's, and any earlier one the admin reopened.
+func (l *Lobby) draftMatchesOf(draftID, seat uuid.UUID) []draftSeatAt {
 	l.mu.Lock()
 	defer l.mu.Unlock()
+	var out []draftSeatAt
 	for _, e := range l.games {
 		ref := e.draftMatch
 		if ref == nil || ref.draft != draftID || e.meta.State == string(game.StateEnded) {
@@ -554,11 +636,11 @@ func (l *Lobby) draftMatchOf(draftID, seat uuid.UUID) (entry *gameEntry, player 
 		}
 		for i, s := range ref.seats {
 			if s == seat {
-				return e, ref.players[i], true
+				out = append(out, draftSeatAt{e, ref.players[i]})
 			}
 		}
 	}
-	return nil, uuid.Nil, false
+	return out
 }
 
 // DraftMatchSeat is the table a draft seat's match of the round in play
@@ -597,14 +679,16 @@ func (l *Lobby) DraftMatchSeat(draftID, seat uuid.UUID) (GameMeta, uuid.UUID, er
 	return GameMeta{}, uuid.Nil, ErrDraftNoMatch
 }
 
-// concedeDraftMatch concedes the match a seat is playing, when it
+// concedeDraftMatches concedes every match a seat is playing, when it
 // leaves its draft in the middle of one: nobody is coming back to that
 // seat, and its opponent must not be left waiting on it.
-func (l *Lobby) concedeDraftMatch(draftID, seat uuid.UUID) {
-	entry, player, ok := l.draftMatchOf(draftID, seat)
-	if !ok {
-		return
+func (l *Lobby) concedeDraftMatches(draftID, seat uuid.UUID) {
+	for _, at := range l.draftMatchesOf(draftID, seat) {
+		l.concedeDraftMatch(at.entry, at.player)
 	}
+}
+
+func (l *Lobby) concedeDraftMatch(entry *gameEntry, player uuid.UUID) {
 	var broadcast func()
 	l.mu.Lock()
 	if l.games[entry.meta.ID] == entry {
