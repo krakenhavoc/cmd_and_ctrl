@@ -4,6 +4,9 @@
 // `trigger` and `activate` entries carry a decorative mark beside the
 // server's sentence; every other entry renders as it did.
 
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
 import { afterEach, describe, expect, it } from "vitest";
 
 import GameLogPanel from "./components/board/GameLogPanel.svelte";
@@ -20,6 +23,13 @@ function view(log: LogEvent[]): GameView {
   const seat = { id: "p1", name: "Alice" } as PlayerView;
   return { seats: [seat], log } as unknown as GameView;
 }
+
+// jsdom lays nothing out, so the layout rules are read from the source.
+const css = readFileSync(
+  join(process.cwd(), "src/lib/components/board/GameLogPanel.svelte"),
+  "utf8",
+);
+const rule = (sel: string) => css.slice(css.indexOf(`  ${sel} {`)).split("}")[0];
 
 describe("GameLogPanel", () => {
   it("marks a trigger and an activation, and no other line", () => {
@@ -112,5 +122,12 @@ describe("GameLogPanel", () => {
       window.dispatchEvent(new Event("resize"));
       expect(body.scrollTop).toBe(1000);
     });
+  });
+
+  // A player's name can be one word of 40 characters, wider than the drawer.
+  it("wraps a name with no spaces instead of running off the drawer", () => {
+    expect(rule(".log-text")).toContain("overflow-wrap: anywhere");
+    expect(rule(".log-text")).toContain("min-width: 0");
+    expect(rule(".log-header")).toContain("overflow-wrap: anywhere");
   });
 });

@@ -239,6 +239,7 @@
     font-weight: 600;
     letter-spacing: 0.02em;
     text-transform: lowercase;
+    overflow-wrap: anywhere;
     color: var(--fg);
   }
 
@@ -286,6 +287,8 @@
 
   .log-text {
     flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere; /* a player's name can be one long word */
   }
 
   .log-target {
