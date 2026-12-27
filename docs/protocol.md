@@ -1902,6 +1902,11 @@ diffs; new frame kinds can be added inside v0 additively.
 }
 ```
 
+**In the browser client** (`client/src/lib/shareUnchanged.ts`, #8837) the parts of a new view that equal the last one are replaced by the last one's objects, so only what changed redraws. Two rules follow for client code:
+
+- **View objects are read-only.** One card, seat or log line can belong to many frames. Copy it before changing it, and don't take "the same object" to mean "no new frame"; the top-level view is new on every frame.
+- **A field that says how much time was left when the frame was made goes in `FRAME_RELATIVE`** in that file (today `remaining_ms` and `seconds_left`). Its clock counts from the moment a new object arrives, so an object with one is never reused.
+
 | Field | Type | Required | Notes |
 |---|---|---|---|
 | `payload.seq` | uint64 | yes | Per-room sequence number, monotonically **non-decreasing only within one `generation`** (#523, [ADR 0044](decisions/0044-surviving-a-deploy.md) decision 5 — see [Connection lifecycle (v0)](#connection-lifecycle-v0) below for the full rewind story). Clients use it, together with `generation`, to detect dropped or out-of-order frames. `seq` is bumped only on successful `action` dispatches (see `Room.Apply` in the server); the initial snapshot a joining client receives reuses the current (not-yet-bumped) value, so a new joiner during an action race may briefly see two consecutive snapshots with identical `seq` — both carrying the same state. Clients must treat snapshots idempotently: duplicate `seq` always means "same state, re-apply is a no-op". |
