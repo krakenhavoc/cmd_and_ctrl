@@ -196,3 +196,77 @@ func TestPressureRemovedTargetedAndHeld(t *testing.T) {
 		t.Errorf("Removed[0][1] %d, RemovedTargeted[0][1] %d; want 2 (the aimed and the swept) and 1 (the aimed)", tr.Removed[0][1], tr.RemovedTargeted[0][1])
 	}
 }
+
+// #9048: a permanent that entered the battlefield under another
+// player's control (Rise of the Dark Realms puts every graveyard's
+// creatures onto the battlefield under its caster's) is charged to the
+// player who controlled it when it was targeted and removed, not to its
+// owner. On curated table 1, seed 8526, an emperor's Feed the Swarm at
+// a Courser of Kruphix its opponent had taken was read as removal aimed
+// at the teammate who owned it.
+func TestPressureChargesAnEntryToItsController(t *testing.T) {
+	g := game.NewGame()
+	for _, name := range []string{"A", "B", "C"} {
+		if _, err := g.AddPlayer(name, []game.Card{game.NewCard("basic-filler", uuid.Nil)}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	a, b, c := g.Seats[0], g.Seats[1], g.Seats[2]
+	courser := uuid.New()
+	b.Graveyard.Cards = append(b.Graveyard.Cards, game.Card{InstanceID: courser, Owner: b.ID})
+	g.Events = []game.Event{
+		{Kind: game.EventTurnBegan, Amount: 1},
+		// B casts it, and it dies.
+		{Kind: game.EventZoneMove, Actor: b.ID, CardID: courser, OldZone: game.ZoneStack, NewZone: game.ZoneBattlefield},
+		{Kind: game.EventZoneMove, CardID: courser, OldZone: game.ZoneBattlefield, NewZone: game.ZoneGraveyard,
+			LeaveCause: game.LeaveCauseDestroy, LeaveController: c.ID},
+		// C's Rise of the Dark Realms returns it under C's control.
+		{Kind: game.EventZoneMove, Actor: c.ID, CardID: courser, OldZone: game.ZoneGraveyard, NewZone: game.ZoneBattlefield},
+		// A aims a removal spell at it.
+		{Kind: game.EventBecomesTarget, Actor: a.ID, Target: courser},
+		{Kind: game.EventZoneMove, CardID: courser, OldZone: game.ZoneBattlefield, NewZone: game.ZoneGraveyard,
+			LeaveCause: game.LeaveCauseDestroy, LeaveController: a.ID},
+	}
+	rep := newPressureWatch([]uuid.UUID{a.ID, b.ID, c.ID}).report(g)
+	if len(rep.Turns) != 1 {
+		t.Fatalf("turns %+v", rep.Turns)
+	}
+	tr := rep.Turns[0]
+	if tr.Removed[0][1] != 0 || tr.RemovedTargeted[0][1] != 0 || tr.Targeted[0][1] != 0 {
+		t.Errorf("A at B (the owner): removed %d, aimed %d, targeted %d; want 0, 0, 0",
+			tr.Removed[0][1], tr.RemovedTargeted[0][1], tr.Targeted[0][1])
+	}
+	if tr.Removed[0][2] != 1 || tr.RemovedTargeted[0][2] != 1 || tr.Targeted[0][2] != 1 {
+		t.Errorf("A at C (the controller): removed %d, aimed %d, targeted %d; want 1, 1, 1",
+			tr.Removed[0][2], tr.RemovedTargeted[0][2], tr.Targeted[0][2])
+	}
+	// The first death was C's effect on B's own permanent.
+	if tr.Removed[2][1] != 1 {
+		t.Errorf("C at B: removed %d, want 1", tr.Removed[2][1])
+	}
+}
+
+// #9048: an Emperor team's win is tallied under the whole team, whichever
+// of its players survived (a general who loses leaves alone, CR 809.5b).
+func TestEmperorTeamWinIsTalliedUnderTheWholeTeam(t *testing.T) {
+	seats := func() []SeatResult {
+		out := make([]SeatResult, 6)
+		for p := range out {
+			spec := SeatSpec{Tier: tiers.Heuristic}
+			if p >= 3 {
+				spec.Variant = "without:EmperorAware"
+			}
+			out[p] = SeatResult{Position: p, Spec: spec}
+		}
+		return out
+	}
+	var ts *TeamSummary
+	for _, ws := range [][]int{{0, 1, 2}, {1}, {1, 2}, {4, 5}} {
+		ts = ts.add(GameResult{Seats: seats(), Winner: -1, Winners: ws, TeamSize: 3})
+	}
+	a := "heuristic + heuristic + heuristic"
+	b := "heuristic-without:EmperorAware + heuristic-without:EmperorAware + heuristic-without:EmperorAware"
+	if len(ts.Wins) != 2 || ts.Wins[a] != 3 || ts.Wins[b] != 1 {
+		t.Errorf("wins %v; want %q 3 and %q 1", ts.Wins, a, b)
+	}
+}
