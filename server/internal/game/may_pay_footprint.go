@@ -7,7 +7,7 @@ import (
 )
 
 // may_pay_footprint.go — "you may pay <mana>. If you do, …" as a declared
-// step (#8508, ADR 0018's eighty-seventh amendment): Mentor of the Meek's card
+// step (#8508, ADR 0018's eighty-eighth amendment): Mentor of the Meek's card
 // and Copy Catchers' token copy.
 //
 // The item's controller is asked as the item resolves, so it is an optional
