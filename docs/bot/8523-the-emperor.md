@@ -40,3 +40,11 @@ teams' specs swapped (`b,b,b,a,a,a`) on the same seeds. The report's "Emperor
 teams" table is the result. Its Play table counts only games with a single
 survivor, which an Emperor game rarely has. The numbers from the first run are on
 #8523.
+
+**Larger teams (CR 809.6, ADR 0250 §12).** Add `--emperor-team-size 4` (or 5) and
+`--emperor-teams 2` (or 3, with teams of three), and list the specs in runs of the
+team size: `a,a,a,a,b,b,b,b`. Play a multiple of size × teams games, so each spec
+takes its team's emperor chair equally often. The "Emperor teams" table's
+teammate fire also says how many removals at a teammate were targeted (a spell
+or ability of the teammate's had targeted that permanent earlier in the turn).
+The rest are sweepers and edicts that CR 801.10 lets reach a teammate in range.
