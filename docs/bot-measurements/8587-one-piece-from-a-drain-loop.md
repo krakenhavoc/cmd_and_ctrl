@@ -1,7 +1,7 @@
 # An opponent one piece from a drain loop (#8587, S75)
 
 `Config.OneDrawFromLoop` (`one_draw_win.go`; off =
-`heuristic-without:OneDrawFromLoop`) is [ADR 0247 amendment 3](../decisions/0247-draw-aware-evaluation.md#amendment-3-2026-12-26-8587-an-opponent-one-piece-from-a-drain-loop),
+`heuristic-without:OneDrawFromLoop`) is [ADR 0247 amendment 4](../decisions/0247-draw-aware-evaluation.md#amendment-4-2026-12-26-8587-an-opponent-one-piece-from-a-drain-loop),
 #8474 piece 2. It is on in `DefaultConfig` and off in `BaselineConfig`. The
 field is in `config_lethal.go`, after `DrainLoopLethal`, and it needs that
 switch.

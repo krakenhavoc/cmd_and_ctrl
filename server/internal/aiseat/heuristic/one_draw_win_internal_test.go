@@ -11,7 +11,7 @@ import (
 )
 
 // one_draw_win_internal_test.go pins Config.OneDrawFromLoop (#8587, ADR
-// 0247 amendment 3): an opponent one piece from a drain loop, priced from
+// 0247 amendment 4): an opponent one piece from a drain loop, priced from
 // public information only.
 
 // loopSeat is how the test dresses seat B, which holds a lone half.
