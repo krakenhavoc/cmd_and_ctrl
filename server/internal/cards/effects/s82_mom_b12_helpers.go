@@ -48,8 +48,8 @@ func S82MomB12PlayerOrBattle() *game.TargetSpec {
 // s82MomB12AnOpponentProtects is "an opponent protects it" (CR 310.9): the
 // battle's protector is a player other than `controller`. A battle with no
 // protector is not one an opponent protects.
-func s82MomB12AnOpponentProtects(c game.Card, controller uuid.UUID) bool {
-	return c.IsBattle() && c.ProtectorPlayerID != uuid.Nil && c.ProtectorPlayerID != controller
+func s82MomB12AnOpponentProtects(g *game.Game, c game.Card, controller uuid.UUID) bool {
+	return c.IsBattle() && c.ProtectorPlayerID != uuid.Nil && g.IsOpponent(controller, c.ProtectorPlayerID)
 }
 
 // s82MomB12DefenseEither is "choose target battle. If an opponent protects
@@ -61,7 +61,7 @@ func S82MomB12DefenseEither(ctx *Context, battle uuid.UUID, n int) error {
 	if !ok || !c.IsBattle() || !OnBattlefield(ctx.Game, battle) {
 		return nil
 	}
-	if s82MomB12AnOpponentProtects(c, ctx.Controller()) {
+	if s82MomB12AnOpponentProtects(ctx.Game, c, ctx.Controller()) {
 		have := c.Counters[game.CounterDefense]
 		if n > have {
 			n = have

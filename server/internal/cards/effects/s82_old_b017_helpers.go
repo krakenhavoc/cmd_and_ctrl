@@ -28,7 +28,8 @@ func HideawayLandSpec(oracle, name, color, clause string, condition func(g *game
 	return Spec{
 		OracleID:     oracle,
 		Name:         name,
-		Completeness: CompletenessFull,
+		Completeness: CompletenessCaveats,
+		Caveats:      []string{HiddenPlayCaveat},
 		Replacements: []game.ReplacementEffect{SelfEntersTapped()},
 		Triggered:    []game.TriggeredAbility{Hideaway(name, 4)},
 		ManaAbilities: []ManaAbility{{

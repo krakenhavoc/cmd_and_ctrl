@@ -57,8 +57,11 @@ package lobby
 // invite is the way to stop everyone else, and the Remove control says so.
 
 import (
+	"context"
 	"errors"
+	"log/slog"
 	"net/http"
+	"time"
 
 	"github.com/google/uuid"
 
@@ -285,6 +288,7 @@ func (l *Lobby) RemoveStartedSeatBlocking(id, playerID uuid.UUID, block bool) (G
 	if block {
 		l.addBlocksLocked(entry, blockKeysOf(seat), blockLabelOf(seat))
 	}
+	l.markSeatRemovedLocked(entry, playerID)
 	if l.broadcast != nil {
 		b := l.broadcast
 		broadcast = func() { b.BroadcastState(id, seq, view) }
@@ -294,6 +298,24 @@ func (l *Lobby) RemoveStartedSeatBlocking(id, playerID uuid.UUID, block bool) (G
 	l.syncStateLocked(entry)
 	l.syncHostLocked(entry)
 	return copyMeta(entry.meta), nil
+}
+
+// markSeatRemovedLocked writes down that a started game's seat was removed.
+// The engine's Removed flag refuses the seat's session while the table is in
+// memory; this row says it once the table is not (storedReplay, #9027). It is
+// an entry of its own, so lifting a block does not take it. Callers hold
+// l.mu.
+func (l *Lobby) markSeatRemovedLocked(entry *gameEntry, playerID uuid.UUID) {
+	if entry.practice {
+		return
+	}
+	ctx, cancel := storeCtx()
+	defer cancel()
+	if err := l.store.AddBlock(ctx, entry.meta.ID, BlockRecord{
+		Kind: BlockSpectator, Subject: playerID.String(), EntryID: uuid.NewString(), CreatedAt: time.Now().UTC(),
+	}); err != nil {
+		slog.Default().Warn("persist seat removal failed", "game_id", entry.meta.ID, "err", err)
+	}
 }
 
 // removeSeat handles DELETE /games/{id}/seats/{player}.
@@ -364,6 +386,10 @@ func removeSeat(c Config, w http.ResponseWriter, r *http.Request) error {
 	if c.SeatEvictor != nil {
 		c.SeatEvictor.EvictSeat(id, playerID)
 	}
+	if block {
+		// The person may also be watching from another browser.
+		evictBlockedSpectators(c, id)
+	}
 	// A host or creator managing their own table is not a mod action;
 	// an admin removing anyone is (#3325).
 	if admin {
@@ -382,6 +408,18 @@ type leaveSeatResponse struct {
 	Session *sessionResponse `json:"session,omitempty"`
 }
 
+// identityFromSeat mints the identity-only session a Discord sign-in
+// gives, from the seat (or spectator) session p it replaces, so it lives
+// no longer than that did. p must carry a user.
+func identityFromSeat(ctx context.Context, c Config, p auth.Principal) (string, auth.Principal, error) {
+	next := withIdentity(auth.Principal{
+		Role:   auth.RoleIdentified,
+		UserID: p.UserID,
+		Name:   p.Name,
+	}, principalIdentity(p))
+	return issueFor(ctx, c, next, &p)
+}
+
 // leaveOwnSeat is removeSeat's self-removal (#3494).
 func leaveOwnSeat(c Config, w http.ResponseWriter, r *http.Request, p auth.Principal, admin bool, id, playerID uuid.UUID) error {
 	meta, err := c.Lobby.LeaveSeat(id, playerID)
@@ -390,14 +428,7 @@ func leaveOwnSeat(c Config, w http.ResponseWriter, r *http.Request, p auth.Princ
 	}
 	out := leaveSeatResponse{GameMeta: redactMetaFor(p, admin, id, meta)}
 	if p.UserID != uuid.Nil {
-		// The identity-only session a Discord sign-in gives, from the
-		// seat session it replaces, so it lives no longer than that did.
-		next := withIdentity(auth.Principal{
-			Role:   auth.RoleIdentified,
-			UserID: p.UserID,
-			Name:   p.Name,
-		}, principalIdentity(p))
-		tok, issued, ierr := issueFor(r.Context(), c, next, &p)
+		tok, issued, ierr := identityFromSeat(r.Context(), c, p)
 		if ierr != nil {
 			return ierr
 		}

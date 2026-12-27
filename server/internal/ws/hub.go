@@ -1223,7 +1223,7 @@ func (c *Client) handleChat(frame protocol.Frame) {
 		Timestamp:  time.Now().UTC().Format(time.RFC3339),
 	}
 	if room != nil {
-		room.RecordChat(out)
+		room.recordChatLine(ChatLine{ChatPayload: out, SpectatorID: c.spectatorID})
 		// ADR 0211 §1: a seated person chatting keeps an unstarted
 		// table open. A spectator and an admin do not.
 		if authorID != "" && !c.admin {
@@ -1329,7 +1329,11 @@ func (c *Client) handleAction(frame protocol.Frame) {
 		if c.admin && room.Game.CurrentState() == game.StateEnded {
 			caller = uuid.Nil
 		}
-		view, seq, err := room.UndoBy(caller, c.admin)
+		undo := room.UndoBy
+		if boolParam(payload.Params, "past_automatic") {
+			undo = room.UndoPastAutomaticBy
+		}
+		view, seq, err := undo(caller, c.admin)
 		if err != nil {
 			switch {
 			case errors.Is(err, ErrNothingToUndo):
@@ -1457,6 +1461,7 @@ func (c *Client) handleAction(frame protocol.Frame) {
 	// ADR 0121 §3: the opening roll's verbs, a table roll, and anything
 	// sent while the roll is open, mint no undo entry.
 	tag := c.actionTag(action.Type)
+	tag.AutoPass = action.Type == actions.TypePassPriority && boolParam(payload.Params, "automatic")
 	apply := func(fn func() error) (protocol.GameView, uint64, error) {
 		return room.ApplyAction(tag, fn)
 	}
@@ -1466,6 +1471,11 @@ func (c *Client) handleAction(frame protocol.Frame) {
 		}
 	}
 	view, seq, err := apply(func() error {
+		// #8774: checked here, under the room lock, so nothing can move
+		// the table between the check and the pass.
+		if action.Type == actions.TypePassPriority && payload.IfSeq != nil && *payload.IfSeq != room.seq {
+			return errStaleSeq
+		}
 		return actions.Dispatch(room.Game, action)
 	})
 	if err != nil {
@@ -1564,6 +1574,16 @@ func (c *Client) actionTag(t actions.Type) ActionTag {
 	return ActionTag{Type: t, Actor: c.playerID, Admin: c.admin}
 }
 
+// boolParam reads one true-or-absent flag the hub acts on itself. Params
+// that do not parse are false: actions.Dispatch owns refusing those.
+func boolParam(params json.RawMessage, key string) bool {
+	var m map[string]json.RawMessage
+	if json.Unmarshal(params, &m) != nil {
+		return false
+	}
+	return string(m[key]) == "true"
+}
+
 // isTableSettingsAction reports whether an action type changes
 // Game.Settings (ADR 0075 §2.3). The two members share one gate and
 // one non-undoable apply path; set_undo_limit is the deprecated
@@ -1601,6 +1621,10 @@ func turnsOffCasual(current game.TableSettings, action actions.Action) bool {
 	return !*p.Casual
 }
 
+// errStaleSeq refuses a pass decided on a snapshot the table has moved on
+// from (protocol.CodeStaleSeq).
+var errStaleSeq = errors.New("ws: the table has moved past the named seq")
+
 // classifyActionError maps a dispatch-time error from the game or
 // actions package to a wire error code + clean client-facing message.
 // Internal package prefixes (`game:`, `actions:`) are stripped from
@@ -1615,6 +1639,8 @@ func classifyActionError(err error) (code, message string) {
 	// the game is in a state that can't satisfy it. Report as internal
 	// so clients don't treat it as "your input was malformed".
 	switch {
+	case errors.Is(err, errStaleSeq):
+		return protocol.CodeStaleSeq, "the table moved on before that pass arrived"
 	case errors.Is(err, ErrTablePanicked):
 		// ADR 0244: the action was undone, so the table is where this
 		// player last saw it, and trying something else is safe.
@@ -1640,6 +1666,10 @@ func classifyActionError(err error) (code, message string) {
 		return protocol.CodeBadRequest, "only the active player or the priority holder can do that"
 	case errors.Is(err, actions.ErrNotVoteInitiator):
 		return protocol.CodeBadRequest, "only the player who called the vote can end it"
+	case errors.Is(err, game.ErrVoteAlreadyOpen):
+		return protocol.CodeBadRequest, "a vote is already open"
+	case errors.Is(err, game.ErrVoteTooLong):
+		return protocol.CodeBadRequest, "a vote takes a question of up to 120 characters and up to 10 options of up to 40 characters each"
 	case errors.Is(err, actions.ErrMarkerNotYours):
 		return protocol.CodeBadRequest, "you can only take this marker for yourself, or release it while you hold it"
 	case errors.Is(err, game.ErrCardCallerMismatch):

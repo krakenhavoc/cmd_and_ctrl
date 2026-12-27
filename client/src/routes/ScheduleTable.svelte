@@ -61,6 +61,9 @@
   let lfg = $state(false);
   let results = $state(false);
   let planechase = $state(false);
+  let vanguard = $state(false);
+  let ranks = $state(false);
+  let casual = $state(false);
   let useLastSetup = $state(false);
   let fillBots = $state(false);
   let hasSetup = $state(false);
@@ -121,6 +124,9 @@
         ...(lfg && $community.lfg ? { lfg: true } : {}),
         ...(results && $community.results ? { results: true } : {}),
         ...(planechase ? { planechase: true } : {}),
+        ...(vanguard ? { vanguard: true } : {}),
+        ...(ranks ? { ranks: true } : {}),
+        ...(casual ? { casual: true } : {}),
         ...(useLastSetup && hasSetup ? { setup: "last" as const } : {}),
         ...(fillBots ? { fill_bots: true } : {}),
         ...(repeat ? { every_weeks: repeat } : {}),
@@ -298,6 +304,27 @@
           <span>
             {L.planechaseSetting}
             <span class="sub">a shared deck of planes and the planar die</span>
+          </span>
+        </label>
+        <label class="opt">
+          <input type="checkbox" bind:checked={vanguard} />
+          <span>
+            {L.vanguardSetting}
+            <span class="sub">{L.vanguardSettingSummary}</span>
+          </span>
+        </label>
+        <label class="opt">
+          <input type="checkbox" bind:checked={ranks} />
+          <span>
+            {L.ranksSetting}
+            <span class="sub">{L.ranksSettingSummary}</span>
+          </span>
+        </label>
+        <label class="opt">
+          <input type="checkbox" bind:checked={casual} />
+          <span>
+            {L.casualSetting}
+            <span class="sub">{L.casualSettingSummary}</span>
           </span>
         </label>
         {#if hasSetup}

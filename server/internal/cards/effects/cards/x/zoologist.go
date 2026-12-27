@@ -22,7 +22,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{3}{G}, {T}: Reveal the top card of your library. If it's a creature card, put it onto the battlefield. Otherwise, put it into your graveyard.",
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Answers: game.AnswerMakesBlocker},
 			Cost:    effects.Plus(effects.ManaCost("{3}{G}"), effects.TapCost()),
 			Effect:  effects.OldB612RevealTopCreatureElseGraveyard,
 		}},

@@ -57,27 +57,11 @@ func (st *state) graveyardLeaveLossAll() int {
 // graveyardLeaveLoss is what c's declared graveyard_leave_payoff rows take
 // from each opponent as the stack exiles its controller's graveyard.
 func (st *state) graveyardLeaveLoss(c *protocol.CardView) int {
-	loss, all, creatures, read := 0, 0, 0, false
-	for i := range c.AbilityRows {
-		r := &c.AbilityRows[i]
-		if r.Kind != "triggered" || r.Purpose == nil || r.Purpose.GraveyardLeavePayoff == nil {
-			continue
-		}
-		if !read {
-			all, creatures = st.graveyardLeaving(c.Controller)
-			read = true
-		}
-		pay := r.Purpose.GraveyardLeavePayoff
-		n := all
-		if pay.CreatureCards {
-			n = creatures
-		}
-		if pay.OncePerBatch {
-			n = min(n, 1)
-		}
-		loss += n * (pay.DamageEachOpponent + pay.LoseLifeEachOpponent)
+	if !paysForGraveyardLeaving(c) {
+		return 0
 	}
-	return loss
+	all, creatures := st.graveyardLeaving(c.Controller)
+	return leavePayoffLoss(c, all, creatures)
 }
 
 // graveyardLeaving is how many cards, and how many creature cards, leave

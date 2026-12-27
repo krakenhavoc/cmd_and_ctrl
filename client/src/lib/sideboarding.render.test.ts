@@ -6,6 +6,9 @@
 // for a complete, saved deck; the loser alone gets the play-or-draw
 // choice; and conceding the match asks first.
 
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { L } from "./labels";
@@ -115,6 +118,34 @@ describe("the sideboarding screen", () => {
     expect(lines).toEqual(["56× Mountain Take out", "4× Shock Take out", "2× Abrade Bring in"]);
   });
 
+  // #9130: the swap stayed on "Saving your deck…" and Ready stayed off.
+  it("sends a deck changed while disconnected once the connection is back", () => {
+    const { container, calls, setProps } = mount();
+    setProps({ connected: false } as never);
+    click(byLabel(container, "move one Shock to your sideboard"));
+    flushSync();
+    click(byLabel(container, "move one Abrade to your deck"));
+    flushSync();
+    expect(calls.setDeck).not.toHaveBeenCalled();
+    expect(container.textContent).toContain("Your deck is sent as soon as you are back.");
+
+    setProps({ connected: true } as never);
+    expect(calls.setDeck).toHaveBeenCalledTimes(1);
+    expect(calls.setDeck.mock.calls[0][0]).toContain("abrade-1");
+    expect(calls.setDeck.mock.calls[0][0]).toHaveLength(60);
+  });
+
+  it("sends nothing on reconnecting when the deck is saved, or not complete", () => {
+    const { container, calls, setProps } = mount();
+    setProps({ connected: false } as never);
+    setProps({ connected: true } as never);
+    click(byLabel(container, "move one Shock to your sideboard"));
+    flushSync();
+    setProps({ connected: false } as never);
+    setProps({ connected: true } as never);
+    expect(calls.setDeck).not.toHaveBeenCalled();
+  });
+
   it("keeps a move here until the deck is complete, then sends it whole", () => {
     const { container, calls } = mount();
     click(byLabel(container, "move one Shock to your sideboard"));
@@ -200,5 +231,28 @@ describe("the sideboarding screen", () => {
     flushSync();
     expect(calls.setDeck).toHaveBeenCalledTimes(1);
     expect([...calls.setDeck.mock.calls[0][0]].sort()).toEqual([...p.registered].sort());
+  });
+});
+
+// #8973. jsdom lays nothing out, so this reads the grid out of the
+// component and does the browser's auto-fit arithmetic. If the pattern
+// stops matching, the CSS moved: update it, and keep the widths.
+describe("the two lists' columns", () => {
+  const css = readFileSync(resolve("src/lib/components/board/SideboardingSheet.svelte"), "utf8");
+  const lists = /\n {2}\.lists \{([^}]*)\}/.exec(css)?.[1] ?? "";
+
+  function columns(screen: number): number {
+    const fit = /repeat\(auto-fit, minmax\(min\(100%, (\d+)px\), 1fr\)\)/.exec(lists);
+    if (!fit) return /grid-template-columns: 1fr 1fr;/.test(lists) ? 2 : NaN;
+    const gap = Number(/\n\s*gap: (\d+)px;/.exec(lists)?.[1]);
+    // .prompt-modal (app.css): 22px side padding and a hairline.
+    const room = Math.min(760, screen - 32) - 2 * 22 - 2;
+    return Math.min(2, Math.max(1, Math.floor((room + gap) / (Number(fit[1]) + gap))));
+  }
+
+  it("stacks them on a phone, and keeps them side by side from a tablet up", () => {
+    expect(columns(390)).toBe(1);
+    expect(columns(820)).toBe(2);
+    expect(columns(1440)).toBe(2);
   });
 });

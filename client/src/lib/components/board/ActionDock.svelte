@@ -64,6 +64,7 @@
     activeDockRequest,
     dockKeyFor,
     dockTakesEnter,
+    undoBacksOut,
     isTypingTarget,
     sheetKey,
     sheetMaxHeight,
@@ -190,7 +191,12 @@
   const preGame = $derived(!!view.opening_roll);
   // #8769: nor is there one between two games of a match (ADR 0222 §3).
   // Undo stays: it can take back the concession that ended the game.
-  const noTurn = $derived(preGame || sideboardingOf(view) !== null);
+  // #8853: nor for a player who is out of the game.
+  const viewerOut = $derived(
+    viewerID != null && !!view.seats.find((s) => s.id === viewerID)?.eliminated,
+  );
+  const skipping = $derived(autopassEnabled && !viewerOut);
+  const noTurn = $derived(preGame || viewerOut || sideboardingOf(view) !== null);
   // #8786: nor while the table waits for a prompt. The server refuses
   // every pass until it is answered, and End turn with it.
   const held = $derived(tableHeld(view));
@@ -455,7 +461,8 @@
   //
   // PR 5: a request may ask for its dialog to take focus instead
   // (`focus: "dialog"`): a yes/no question, whose "Yes" must not be one
-  // stray Enter away. The dialog is focusable for that (tabindex -1)
+  // stray Enter away, or a block declaration, whose "No blocks" must not
+  // be (#8912). The dialog is focusable for that (tabindex -1)
   // and is not a control, so Enter on it presses nothing.
   let primaryEl: HTMLButtonElement | null = $state(null);
   let dialogEl: HTMLElement | null = $state(null);
@@ -475,17 +482,51 @@
     if (!active || active === document.body) el.focus();
   });
 
+  // An icon-only option (a player's "…", choose attackers) belongs to the
+  // one before it: the two wrap together, or Bo's "…" lands on the next
+  // line, beside the next player's name.
+  function rowPairs(row: readonly DockAction[]): DockAction[][] {
+    const out: DockAction[][] = [];
+    for (const a of row) {
+      if (a.icon && !a.label && out.length > 0) out.at(-1)!.push(a);
+      else out.push([a]);
+    }
+    return out;
+  }
+
+  // A request that left the focus elsewhere on the table is read out
+  // instead, once each time one opens. A sheet takes the focus itself.
+  let askLine = $state("");
+  let askedFor: string | null = null;
+  $effect(() => {
+    const r = req;
+    if (!r || r.sheet || (r.rank !== "choice" && r.rank !== "blocks")) {
+      askedFor = null;
+      askLine = "";
+      return;
+    }
+    if (askedFor === r.label) return;
+    askedFor = r.label;
+    const active = document.activeElement;
+    const inside = untrack(() => active === primaryEl || !!dialogEl?.contains(active));
+    askLine = inside ? "" : `Waiting for you: ${r.label}`;
+  });
+
   // ---- the one Undo ------------------------------------------------------
   const undoUnlimited = $derived(isUnlimitedUndo(undosLeft));
   const undoCount = $derived(formatUndoCount(undosLeft));
+  // #8909: part-way through a cast, Undo only backs out of it.
+  const undoStepsBack = $derived(undoBacksOut(req) !== null);
   const undoTitle = $derived(
-    (undoBlockedReason
-      ? `can't undo: ${undoBlockedReason}`
-      : undoUnlimited
-        ? "undo your most recent action — this table has no undo limit"
-        : !canUndo
-          ? "no undos remaining this turn (refreshes on your next untap)"
-          : `undo your most recent action — ${undoCount} left this turn`) + keyHint(keys.undo),
+    (undoStepsBack && canUndo
+      ? "back out of what you are choosing — costs no undo"
+      : undoBlockedReason
+        ? `can't undo: ${undoBlockedReason}`
+        : undoUnlimited
+          ? "undo your most recent action — this table has no undo limit"
+          : !canUndo
+            ? "no undos remaining this turn (refreshes on your next untap)"
+            : `undo your most recent action — ${undoCount} left this turn`) + keyHint(keys.undo),
   );
 
   // ---- status line ---------------------------------------------------
@@ -648,25 +689,21 @@
     <button
       type="button"
       class="action skip-to-my-turn"
-      class:on={autopassEnabled && !autopassPaused}
+      class:on={skipping && !autopassPaused}
       class:paused={autopassPaused}
       aria-label={L.skipToMyTurn}
-      aria-pressed={autopassEnabled}
+      aria-pressed={skipping}
       aria-keyshortcuts={ariaKeys(keys.toggleAutopass)}
       disabled={noTurn}
       onclick={onToggleAutopass}
       title={(autopassPaused
         ? "Skip to my turn PAUSED — a loop is resolving (CR 732). Use next to step through it; passing resumes on the next real play"
-        : autopassEnabled
+        : skipping
           ? "Skip to my turn ON — passes and resolves everything until your next main phase, stopping only for a choice you have to make; click to turn off"
           : "Skip to my turn — pass and resolve everything until your next main phase. It stops only for a choice you have to make, or a pinned phase icon") +
         keyHint(keys.toggleAutopass)}
     >
-      {autopassPaused
-        ? "skip to my turn ⏸"
-        : autopassEnabled
-          ? "skip to my turn ✓"
-          : "skip to my turn"}
+      {autopassPaused ? "skip to my turn ⏸" : skipping ? "skip to my turn ✓" : "skip to my turn"}
     </button>
     <!-- ADR 0111 §5: always shown, set up or not. -->
     <BluffChip
@@ -762,6 +799,9 @@
       {#if a.cap}<kbd class="cap" aria-hidden="true">{a.cap}</kbd>{/if}
     </button>
   {/snippet}
+
+  <!-- Always mounted, so a screen reader is already listening to it. -->
+  <span class="visually-hidden" role="status" aria-live="polite" data-ask-announcer>{askLine}</span>
 
   <!-- The open request (lib/dock.ts): one non-modal dialog holding its
        question, its options and, when it takes the bar, its buttons. -->
@@ -873,8 +913,14 @@
         {#if req.row && req.row.length > 0}
           <div class="dock-row" class:stack={req.rowLayout === "stack"}>
             {#if req.rowLead}<span class="row-lead">{req.rowLead}</span>{/if}
-            {#each req.row as a (a.id)}
-              {@render actionButton(a, "dock-btn row-btn")}
+            {#each rowPairs(req.row) as pair (pair[0].id)}
+              {#if pair.length > 1}
+                <span class="row-pair">
+                  {#each pair as a (a.id)}{@render actionButton(a, "dock-btn row-btn")}{/each}
+                </span>
+              {:else}
+                {@render actionButton(pair[0], "dock-btn row-btn")}
+              {/if}
             {/each}
           </div>
         {/if}
@@ -1042,7 +1088,7 @@
     text-overflow: ellipsis;
   }
   .pass-hint {
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .pass-hint.waiting {
     color: var(--fg);
@@ -1052,7 +1098,7 @@
     opacity: 0.85;
   }
   .hold-status {
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-variant-numeric: tabular-nums;
   }
   .hold-line {
@@ -1342,15 +1388,21 @@
   }
   .q-text {
     min-width: 0;
+    overflow-wrap: anywhere; /* a vote is text a player typed (#8841) */
   }
   .q-detail {
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .dock-row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 6px;
+  }
+  .row-pair {
+    display: inline-flex;
+    gap: 2px;
+    max-width: 100%;
   }
   .row-lead {
     font-size: 0.75rem;
@@ -1361,6 +1413,7 @@
     padding: 0 10px;
     font-size: 0.82em;
     white-space: normal;
+    overflow-wrap: anywhere;
     text-align: left;
   }
   /* The row's emphasised option (Attack … with all). Accent outline,
@@ -1374,7 +1427,7 @@
     background: color-mix(in srgb, var(--accent) 24%, transparent);
   }
   .note {
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-weight: 500;
   }
   .seat-dot {
@@ -1388,7 +1441,7 @@
     margin: 0;
     font-size: 0.72rem;
     line-height: 1.35;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .dock-hint.warn {
     color: var(--danger);

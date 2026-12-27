@@ -21,8 +21,10 @@ func init() {
 		Name:         "Hunted Witness",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Hunted Witness — create a 1/1 white Soldier creature token with lifelink",
+			// #8834: the Soldier it leaves, declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Hunted Witness — create a 1/1 white Soldier creature token with lifelink",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Soldier with lifelink"), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1, CreatureTokenKeywords: "lifelink"}),
 		},
 	})
 }

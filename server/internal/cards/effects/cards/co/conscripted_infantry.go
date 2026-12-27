@@ -21,7 +21,9 @@ func init() {
 		Name:         "Conscripted Infantry",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Conscripted Infantry — a 1/1 Soldier artifact creature", effects.Do(effects.CreateToken{Template: effects.TokenCard(effects.BroB05SoldierToken), N: 1})),
+			// #8834: the 1/1 it leaves is declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Conscripted Infantry — a 1/1 Soldier artifact creature", effects.Do(effects.CreateToken{Template: effects.TokenCard(effects.BroB05SoldierToken), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1}),
 		},
 	})
 }

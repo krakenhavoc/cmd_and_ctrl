@@ -15,7 +15,7 @@ import {
   type DraftGoneCheck,
   type DraftSocketStatus,
 } from "./draftSocket";
-import { DEAD_SESSION_CHECK_AFTER_FAILURES, RECONNECT_CAP_MS } from "./ws";
+import { DEAD_SESSION_CHECK_AFTER_FAILURES, DIAL_GRACE_MS, RECONNECT_CAP_MS } from "./ws";
 
 const URL = "wss://c2.example/draft/d1/ws?token=seat";
 
@@ -93,6 +93,7 @@ beforeEach(() => {
   vi.useFakeTimers();
 });
 afterEach(() => {
+  vi.unstubAllGlobals();
   vi.useRealTimers();
 });
 
@@ -123,6 +124,20 @@ describe("the draft socket", () => {
       .filter((f) => f.kind === "draft_pick");
     expect(sent).toEqual([{ v: 0, kind: "draft_pick", id, payload: { cards: ["c41", "c7"] } }]);
     expect(id).toBeTruthy();
+  });
+
+  it("sends what is chosen for a pick, and that nothing is (#8792)", () => {
+    const { sock } = open();
+    last().frame("draft", view(1));
+    sock.select(1, 5, ["c41"]);
+    sock.select(1, 5, []);
+    const sent = last()
+      .frames()
+      .filter((f) => f.kind === "draft_select");
+    expect(sent.map((f) => f.payload)).toEqual([
+      { round: 1, pick: 5, cards: ["c41"] },
+      { round: 1, pick: 5, cards: [] },
+    ]);
   });
 
   it("sends the face-up cards a pick uses (CR 905.2c, #6102)", () => {
@@ -295,5 +310,73 @@ describe("the draft socket", () => {
     });
     sock.disconnect();
     expect(sock.deck(["c1"], {})).toBeNull();
+  });
+});
+
+// The server picks for a seat with no socket ten seconds into each pick,
+// so a wait of up to 30 seconds after the network is back costs cards.
+describe("#8827: coming back redials at once", () => {
+  function away() {
+    const win = new EventTarget();
+    const doc = Object.assign(new EventTarget(), { hidden: false });
+    vi.stubGlobal("window", win);
+    vi.stubGlobal("document", doc);
+    const t = open();
+    last().frame("draft", view(1, { state: "picking" }));
+    // Six failed dials: the next wait is 16 seconds.
+    for (let i = 0; i < 6; i++) {
+      last().drop();
+      vi.advanceTimersByTime(RECONNECT_CAP_MS);
+    }
+    last().drop();
+    return { ...t, win, doc, dials: FakeSocket.opened.length };
+  }
+
+  it("when the network comes back, once", () => {
+    const { win, dials, statuses } = away();
+    win.dispatchEvent(new Event("online"));
+    expect(FakeSocket.opened).toHaveLength(dials + 1);
+    last().frame("draft", view(2, { state: "picking" }));
+    expect(statuses.at(-1)).toBe("connected");
+    // The wait it cut short is gone, and an open socket is left alone.
+    win.dispatchEvent(new Event("online"));
+    expect(FakeSocket.opened).toHaveLength(dials + 1);
+  });
+
+  it("when the tab is shown, not when it is hidden", () => {
+    const { doc, dials } = away();
+    doc.hidden = true;
+    doc.dispatchEvent(new Event("visibilitychange"));
+    expect(FakeSocket.opened).toHaveLength(dials);
+    doc.hidden = false;
+    doc.dispatchEvent(new Event("visibilitychange"));
+    expect(FakeSocket.opened).toHaveLength(dials + 1);
+  });
+
+  it("replaces a dial that has hung, but not a fresh one", () => {
+    const { win, dials } = away();
+    win.dispatchEvent(new Event("online"));
+    const hung = last();
+    hung.readyState = 0;
+    win.dispatchEvent(new Event("online"));
+    expect(FakeSocket.opened).toHaveLength(dials + 1);
+    vi.advanceTimersByTime(DIAL_GRACE_MS);
+    win.dispatchEvent(new Event("online"));
+    expect(hung.closeCode).not.toBeNull();
+    expect(FakeSocket.opened).toHaveLength(dials + 2);
+  });
+
+  it("does nothing once the draft is over for this page", () => {
+    const left = away();
+    left.sock.disconnect();
+    left.win.dispatchEvent(new Event("online"));
+    expect(FakeSocket.opened).toHaveLength(left.dials);
+
+    const closed = away();
+    closed.win.dispatchEvent(new Event("online"));
+    last().drop(1000, DRAFT_CLOSED_REASON);
+    const n = FakeSocket.opened.length;
+    closed.win.dispatchEvent(new Event("online"));
+    expect(FakeSocket.opened).toHaveLength(n);
   });
 });

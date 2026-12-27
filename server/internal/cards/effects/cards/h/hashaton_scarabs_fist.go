@@ -86,9 +86,7 @@ func HashatonZombieException(t *game.Card) { hashatonZombieExceptionThrough(nil)
 // the copy (CR 612.2, #3984); nil reads the printed words.
 func hashatonZombieExceptionThrough(reader *game.Card) func(t *game.Card) {
 	return func(t *game.Card) {
-		t.Power = 4
-		t.Toughness = 4
-		t.VariableToughness = false // a printed 4, not a `*` stand-in (#683)
+		t.SetCopyExceptionPT(4, 4)
 		t.SetCopyExceptionColors(reader.TextColors("B")...)
 		t.TypeLine = effects.RetypedTypeLine(t.TypeLine, reader.TextSubtypes("Zombie")...)
 		t.Tapped = true

@@ -60,6 +60,13 @@ func (g *Game) battlefieldExitLocked(cardID uuid.UUID) exitLKI {
 	// the card still has it.
 	g.freezePaidTapsOnExitLocked(cardID)
 	g.forgetPerObjectTurnStateLocked(cardID)
+	// CR 903.10a: a commander that was merged under another card's ID
+	// takes its damage totals with it as the cards separate (CR 730.3).
+	if c := findBattlefieldCard(g, cardID); c != nil {
+		if id, ok := mergedCommanderPassenger(c); ok {
+			g.moveCommanderDamageLocked(cardID, id)
+		}
+	}
 	return lki
 }
 

@@ -9,7 +9,7 @@
   // then, pre-filled with the name this browser last joined with.
   import { joinByCode } from "../api";
   import { navigate } from "../router";
-  import { LobbyApiError } from "../session";
+  import { joinCodeError } from "../joinCodeError";
   import { inviteHash } from "../signedInHome";
   import { loadGuestName, rememberGuestName } from "../guestName";
   import Icon from "./Icon.svelte";
@@ -55,10 +55,7 @@
       // player imports a deck and sees the other seats (s085 / #43).
       navigate("#/lobby");
     } catch (err) {
-      error =
-        err instanceof LobbyApiError
-          ? err.message
-          : "Couldn’t join with that code. Check it and try again, or ask the host for a fresh invite.";
+      error = joinCodeError(err);
     } finally {
       joining = false;
     }

@@ -31,7 +31,7 @@ func init() {
 					hands := map[uuid.UUID]int{}
 					var order []uuid.UUID
 					for _, seat := range effects.ApnapLivingSeats(g) {
-						if p := g.PlayerByIDForEffect(seat); seat != item.Controller && p != nil && p.Hand != nil && p.Hand.Size() > 0 {
+						if p := g.PlayerByIDForEffect(seat); g.IsOpponent(item.Controller, seat) && p != nil && p.Hand != nil && p.Hand.Size() > 0 {
 							hands[seat] = p.Hand.Size()
 							order = append(order, seat)
 						}

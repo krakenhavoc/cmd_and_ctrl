@@ -29,8 +29,10 @@ func init() {
 			effects.LandsYouControlPT("Braulios's power and toughness are each equal to the number of lands you control."),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventAttack, effects.Self, "Braulios of Pheres Band — draw a card, then you may put a land card from your hand onto the battlefield",
+			// #8698: the draw, declared so the bot prices its own attack.
+			effects.TriggerWithPurpose(effects.On(game.EventAttack, effects.Self, "Braulios of Pheres Band — draw a card, then you may put a land card from your hand onto the battlefield",
 				effects.Do(effects.DrawCards{N: 1}, effects.MayPutALandFromHand("Braulios of Pheres Band"))),
+				game.Purpose{Fires: game.FiresSelfAttacks, Draws: 1}),
 		},
 	})
 }

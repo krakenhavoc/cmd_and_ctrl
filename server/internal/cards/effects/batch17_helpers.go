@@ -14,7 +14,7 @@ import (
 // What is NOT here, because main already had it: "this permanent
 // enters" is b06SelfETB, "enters with N counters" is
 // b10EntersWithCounters, "a player attacks with N or more creatures"
-// is b16PlayerAttackedWithAtLeast, the per-label "one or more" dedup
+// is WheneverYouAttackWithAtLeast, the per-label "one or more" dedup
 // is OncePerBatch, the once-per-turn tally is
 // b11TriggeredThisTurn, "an opponent controls more lands than you"
 // is b03OpponentControlsMoreLands, lands / creature cards you have
@@ -115,7 +115,7 @@ func AttacksYouOrYourPlaneswalker(g *game.Game, target, you uuid.UUID) bool {
 // OTHER opponent of `controller` still in the game.
 func B17OpponentHasMoreLifeThanAnother(g *game.Game, controller, opp uuid.UUID) bool {
 	target := g.PlayerByIDForEffect(opp)
-	if target == nil || target.Eliminated || opp == controller {
+	if target == nil || target.Eliminated || !g.IsOpponent(controller, opp) {
 		return false
 	}
 	for _, p := range g.Seats {
@@ -304,7 +304,7 @@ func ASourceAnOpponentControlsDealtDamageToYou(ev game.Event, source *game.Card,
 		return false
 	}
 	dealer := B17DamageSourceController(ev, g)
-	return dealer != uuid.Nil && dealer != source.Controller
+	return dealer != uuid.Nil && g.IsOpponent(source.Controller, dealer)
 }
 
 // b17OpponentsCreatureAttackedYou is Kazuul's condition: a creature

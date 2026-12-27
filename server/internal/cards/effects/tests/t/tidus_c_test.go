@@ -34,7 +34,6 @@ func TestTidusCSliceIsRegisteredAndWhole(t *testing.T) {
 		tdYunasDecisionOracle: "Yuna's Decision",
 		tdYunasWhistleOracle:  "Yuna's Whistle",
 		tdEndlessDetourOracle: "Endless Detour",
-		tdFightRiggingOracle:  "Fight Rigging",
 		tdBlitzballOracle:     "Blitzball Stadium",
 		tdScholarOracle:       "Scholar of New Horizons",
 		tdYunaOracle:          "Yuna, Grand Summoner",

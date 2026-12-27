@@ -97,6 +97,19 @@ func init() {
 // opponentsInTurnOrderAfter is `player`'s opponents in turn order,
 // starting with the one after them (CR 101.4).
 func OpponentsInTurnOrderAfter(ctx *Context, player uuid.UUID) []uuid.UUID {
+	var out []uuid.UUID
+	for _, id := range OtherPlayersInTurnOrderAfter(ctx, player) {
+		if ctx.Game.IsOpponent(player, id) {
+			out = append(out, id)
+		}
+	}
+	return out
+}
+
+// OtherPlayersInTurnOrderAfter is every player still in the game but `player`,
+// a teammate included, in turn order starting with the one after them:
+// "each other player" (Indentured Djinn).
+func OtherPlayersInTurnOrderAfter(ctx *Context, player uuid.UUID) []uuid.UUID {
 	seats := ctx.Game.Seats
 	start := 0
 	for i, p := range seats {

@@ -21,7 +21,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.OptionalDraw(effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return ev.Target != source.Controller && effects.CombatDamageToPlayerBy(ev, source.Controller, g)
+				return g.IsOpponent(source.Controller, ev.Target) && effects.CombatDamageToPlayerBy(ev, source.Controller, g)
 			}, "Coastal Piracy — draw a card", effects.Do(effects.DrawCards{N: 1})), "Coastal Piracy — draw a card?", 1),
 		},
 	})

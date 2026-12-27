@@ -1,6 +1,8 @@
 package cardsch
 
 import (
+	"slices"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -16,10 +18,9 @@ import (
 //
 // X is the cast's X, stamped on the entry trigger by the engine
 // (XFromCast, as Arboreal Alliance's is). The party triggers are
-// Aurelia's "attacks with N or more" condition, once per declaration
-// (OncePerBatch), for the Champions' controller only. Full Party pumps
-// the creatures you attacked with, read as the ability resolves
-// (CR 611.2c).
+// WheneverYouAttackWithAtLeast, once per attack declaration. Full Party
+// pumps the creatures of that declaration that are still attacking as the
+// ability resolves (CR 611.2c).
 //
 // No simplification.
 func init() {
@@ -43,26 +44,27 @@ func init() {
 					return effects.CreateToken{Template: effects.TokenCard(effects.JobSelectHeroToken), N: ctx.X()}.Apply(ctx)
 				},
 			},
-			effects.OncePerBatch(effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return ev.Actor == source.Controller && effects.B16PlayerAttackedWithAtLeast(ev, source, g, 4, lightParty)
-			}, lightParty,
+			effects.WheneverYouAttackWithAtLeast(4, lightParty,
 				func(g *game.Game, item *game.StackItem) error {
 					// The draw waits for the scry's answer, so the card
 					// left on top is the card drawn.
 					ctx := effects.NewContext(g, item)
 					return effects.Scry{N: 2, ThenTail: ctx.TailN(effects.ThenDrawCards, 1)}.Apply(ctx)
-				})),
-			effects.OncePerBatch(effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return ev.Actor == source.Controller && effects.B16PlayerAttackedWithAtLeast(ev, source, g, 8, fullParty)
-			}, fullParty, func(g *game.Game, item *game.StackItem) error {
+				}),
+			effects.WheneverYouAttackWithAtLeast(8, fullParty, func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item).AsGroupMember()
 				for _, id := range effects.B13AttackingCreaturesYouControl(g, item.Controller) {
+					// "Those creatures": the ones declared, not a token
+					// put onto the battlefield attacking since.
+					if !slices.Contains(item.Trigger.Event.CardIDs, id) {
+						continue
+					}
 					if err := (effects.BoostUntilEOT{Target: id, Power: 4, Toughness: 4, Label: "Full Party — +4/+4"}).Apply(ctx); err != nil {
 						return err
 					}
 				}
 				return nil
-			})),
+			}),
 		},
 	})
 }

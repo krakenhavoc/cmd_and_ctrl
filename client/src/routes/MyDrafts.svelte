@@ -128,7 +128,7 @@
           <p class="help">
             A draft is kept here once its picks are done. Drafting without signing in keeps nothing.
           </p>
-          <a class="link-arrow" href={DRAFT_NEW_HASH}>{L.draftNewTitle} →</a>
+          <a class="link-arrow" href={DRAFT_NEW_HASH}>{L.draftNewTitle}</a>
         </div>
       {:else}
         <ul class="list" data-testid="my-drafts">
@@ -146,7 +146,7 @@
             </li>
           {/each}
         </ul>
-        <a class="link-arrow" href={DRAFT_NEW_HASH}>{L.draftNewTitle} →</a>
+        <a class="link-arrow" href={DRAFT_NEW_HASH}>{L.draftNewTitle}</a>
       {/if}
     </div>
   </Page>

@@ -187,3 +187,19 @@ describe("Casual setting", () => {
     expect(settingsSummary(DEFAULT_TABLE_SETTINGS)).not.toContain("casual");
   });
 });
+
+// ADR 0232 §1 (#8970): both options are chosen in the lobby and dealt at Start.
+describe("Vanguard and Rank cards settings", () => {
+  it("are fixed once the game starts", () => {
+    expect(settingsPatchError({ vanguard: true, ranks: true }, "lobby")).toBeNull();
+    expect(settingsPatchError({ vanguard: false }, "active")).toMatch(/Vanguard is fixed/);
+    expect(settingsPatchError({ ranks: false }, "active")).toMatch(/Rank cards are fixed/);
+  });
+
+  it("are named in the settings line only when on", () => {
+    const on = settingsSummary({ ...DEFAULT_TABLE_SETTINGS, vanguard: true, ranks: true });
+    expect(on).toContain("Vanguard · Rank cards");
+    expect(on).not.toContain("standard rules");
+    expect(settingsSummary(DEFAULT_TABLE_SETTINGS)).toContain("standard rules");
+  });
+});

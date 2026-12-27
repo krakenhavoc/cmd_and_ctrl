@@ -110,19 +110,21 @@
           enabled={model.priority.viewerHolds}
           onActivate={controls.activate}
         />
-        <button
-          type="button"
-          class="act counter-btn"
-          disabled={!model.priority.viewerHolds}
-          aria-label={`Counter ${top.name}`}
-          onclick={(e) => {
-            e.stopPropagation();
-            controls.counter(top);
-          }}
-          title={counterTitle()}
-        >
-          Counter
-        </button>
+        {#if controls.counter}
+          <button
+            type="button"
+            class="act counter-btn"
+            disabled={!model.priority.viewerHolds}
+            aria-label={`Counter ${top.name}`}
+            onclick={(e) => {
+              e.stopPropagation();
+              controls.counter?.(top);
+            }}
+            title={counterTitle()}
+          >
+            Counter
+          </button>
+        {/if}
       </div>
     </div>
   {/if}
@@ -192,19 +194,21 @@
               enabled={model.priority.viewerHolds}
               onActivate={controls.activate}
             />
-            <button
-              type="button"
-              class="act counter-btn"
-              disabled={!model.priority.viewerHolds}
-              aria-label={`Counter ${item.name}`}
-              onclick={(e) => {
-                e.stopPropagation();
-                controls.counter(item);
-              }}
-              title={counterTitle()}
-            >
-              Counter
-            </button>
+            {#if controls.counter}
+              <button
+                type="button"
+                class="act counter-btn"
+                disabled={!model.priority.viewerHolds}
+                aria-label={`Counter ${item.name}`}
+                onclick={(e) => {
+                  e.stopPropagation();
+                  controls.counter?.(item);
+                }}
+                title={counterTitle()}
+              >
+                Counter
+              </button>
+            {/if}
           </li>
         {/each}
       </ol>
@@ -383,7 +387,7 @@
     font-size: 10px;
     text-transform: uppercase;
     letter-spacing: 0.14em;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-weight: 700;
   }
   .queue ol {
@@ -434,7 +438,7 @@
     flex: 0 0 auto;
     font-family: var(--font-mono);
     font-size: 12px;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     text-align: center;
     font-variant-numeric: tabular-nums;
   }
@@ -485,7 +489,7 @@
     font-size: 9px;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     flex: 0 0 auto;
   }
   .q-sub {

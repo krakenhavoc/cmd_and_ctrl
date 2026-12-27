@@ -27,13 +27,16 @@ import (
 // The copy is not made only on a successful sacrifice: the text joins the
 // two with "and", not "if you do".
 //
-// No simplification.
+// Simplification (#9066): cascade and discover exile their cards one at a
+// time, which is one trigger for each card. The engine exiles them as one
+// batch, so The Heron Moon gets one counter.
 func init() {
 	const name = "The Heron Moon"
 	effects.Register(effects.Spec{
 		OracleID:     "4e7d4fdb-ff80-4192-a78c-78c8bce8c955",
 		Name:         name,
-		Completeness: effects.CompletenessFull,
+		Completeness: effects.CompletenessCaveats,
+		Caveats:      []string{"When several cards are exiled one after another, such as until a nonland card turns up, The Heron Moon gets one release counter instead of one for each card."},
 		ManaAbilities: []effects.ManaAbility{{
 			Cost:     effects.ManaAbilityCost{Tap: true},
 			Produced: "{C}",
@@ -64,7 +67,7 @@ func init() {
 						return false
 					}
 					c, ok := g.LookupCardForEffect(ev.CardID)
-					return ok && c.Owner != uuid.Nil && c.Owner != source.Controller
+					return ok && c.Owner != uuid.Nil && g.IsOpponent(source.Controller, c.Owner)
 				},
 				Key:    name + " — cards an opponent owns were put into exile: a release counter",
 				Effect: heronMoonRelease,

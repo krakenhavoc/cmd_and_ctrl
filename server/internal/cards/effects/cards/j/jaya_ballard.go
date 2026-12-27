@@ -38,6 +38,7 @@ func init() {
 				Filter:                  game.PermissionFilter{InstantOrSorceryOnly: true},
 				ExileInsteadOfGraveyard: true,
 				AltCostKey:              "jaya_ballard_emblem",
+				KeyIsOnlyAClaim:         true,
 				Label:                   "Cast an instant or sorcery spell from your graveyard; if it would be put into your graveyard, exile it instead (Jaya Ballard emblem)",
 			}},
 		},

@@ -31,6 +31,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "{U}, Exile the top card of your library: Tap target creature with flying.",
+				Purpose: effects.TapsCreature(),
 				Cost:    effects.Plus(effects.ManaCost("{U}"), effects.ExileTopOfLibrary(1)),
 				Targets: effects.TargetCreature("target creature with flying", effects.HasKeyword("flying")),
 				Effect:  effects.TapTheFirstLegalTarget,

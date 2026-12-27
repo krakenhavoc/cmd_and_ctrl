@@ -28,14 +28,16 @@ import (
 // The row declares the check's 7 (Purpose.UnlocksAtPower, #7380), so a
 // bot puts the counter on the creature it takes to 7.
 //
-// No simplification.
+// Simplification: a hidden spell may wait until later in the turn
+// (effects.HiddenPlayCaveat).
 const fightRiggingLabel = "Fight Rigging — put a +1/+1 counter on target creature you control"
 
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "117d89b2-b4c0-4421-a631-37810c0e0969",
 		Name:         "Fight Rigging",
-		Completeness: effects.CompletenessFull,
+		Completeness: effects.CompletenessCaveats,
+		Caveats:      []string{effects.HiddenPlayCaveat},
 		Triggered: []game.TriggeredAbility{
 			effects.Hideaway("Fight Rigging", 5),
 			{

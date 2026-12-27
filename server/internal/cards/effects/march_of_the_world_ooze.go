@@ -74,7 +74,7 @@ func init() {
 		},
 		Triggered: []game.TriggeredAbility{
 			On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return ev.Actor != source.Controller && B29SpellCastOffTurn(ev, g)
+				return g.IsOpponent(source.Controller, ev.Actor) && B29SpellCastOffTurn(ev, g)
 			}, "March of the World Ooze — create a 3/3 green Elephant",
 				Do(CreateToken{Template: TokenCard("3/3 green Elephant"), N: 1})),
 		},

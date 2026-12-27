@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { joinCodeError } from "../lib/joinCodeError";
   import { onMount, tick, untrack } from "svelte";
   import { SvelteMap } from "svelte/reactivity";
   import { get } from "svelte/store";
@@ -6,8 +7,10 @@
     archiveGame,
     createGame,
     deleteGame,
+    discordAuthEnabled,
     fetchBotOptions,
     fetchPrebuiltDecks,
+    fetchSeatTable,
     fetchMySetup,
     fetchMyGames,
     getGame,
@@ -43,8 +46,15 @@
   import { lobbyErrorMessage } from "../lib/serverFull";
   import { adminNotice, isAdmin as isAdminSession } from "../lib/admin";
   import { signedInUserID, type MyGame } from "../lib/myGames";
+  import { guestLinkHref, guestSeatGame } from "../lib/guestSeat";
   import { community } from "../lib/community";
-  import { GUEST_CODE_MESSAGE, inviteHash, joinBoxFor, myTables } from "../lib/signedInHome";
+  import {
+    GUEST_CODE_MESSAGE,
+    inviteHash,
+    joinBoxFor,
+    myTables,
+    unlistedTable,
+  } from "../lib/signedInHome";
   import { seatColor } from "../lib/colors";
   import { avatarURL } from "../lib/api";
   import { settings } from "../lib/settings";
@@ -61,6 +71,7 @@
     type ReadyMoment,
   } from "../lib/readyMoment";
   import { canInviteTablemates } from "../lib/tablemates";
+  import { downloadReplay, onReplayClick } from "../lib/replayDownload";
   import { TABLES_CHANGED_EVENT } from "../lib/tablesChanged";
   import {
     canCreateTables,
@@ -77,6 +88,7 @@
     HISTORY_ID,
     HISTORY_STEP,
     heldSlot,
+    archivedMark,
     historyRows,
     lobbyPrimary,
     lobbySlots,
@@ -220,7 +232,7 @@
       joinInput = "";
       await refresh();
     } catch (err) {
-      joinError = lobbyErrorMessage(err, "could not join with that code");
+      joinError = joinCodeError(err);
     } finally {
       joining = false;
     }
@@ -326,6 +338,9 @@
   // ADR 0216 §1: a Planechase table, offered on every deployment (owner
   // answer 3, amended 2026-12-24).
   let wantPlanechase = $state(false);
+  // ADR 0232: the Vanguard and Rank cards options, offered as Planechase is.
+  let wantVanguard = $state(false);
+  let wantRanks = $state(false);
   // Seam S7-32 (#8042): "Casual: any card" from the start, the same
   // `casual` table setting the Settings panel changes.
   let wantCasual = $state(false);
@@ -743,6 +758,8 @@
         lfg: $community.lfg === true && !lfgCreateBlocked && wantLFG,
         results: $community.results === true && wantResults,
         planechase: wantPlanechase && newFormat === "commander",
+        vanguard: wantVanguard && newFormat === "commander",
+        ranks: wantRanks && newFormat === "commander",
         twoHeadedGiant: $twoHeadedGiantOffered && wantTwoHeadedGiant,
         emperor: $emperorOffered && wantEmperor && !wantTwoHeadedGiant,
         casual: wantCasual,
@@ -1131,8 +1148,13 @@
     }
     // The server's replay gate: an admin any time after the lobby.
     if (isAdmin && g.state !== "lobby") {
-      const url = replayURL(g.id);
-      if (url) items.push({ label: "Download replay", href: url, download: `${g.id}.jsonl` });
+      items.push({
+        label: "Download replay",
+        onclick: () => {
+          replayError = null;
+          void downloadReplay(g.id).then((why) => showReplayError(g.id, why));
+        },
+      });
     }
     if (isAdmin) {
       items.push({
@@ -1414,6 +1436,17 @@
   // for an admin, a signed-in person's own, and a guest's view as it
   // always was. Now is the part of it in the lobby or in play.
   const visibleGames = $derived(myTables(games, $session, { admin: isAdmin, rejoinable }));
+  const unlisted = $derived(unlistedTable(games, $session));
+  // An archived table is not listed either, but there is no way back to it.
+  let unlistedOpen = $state<string | null>(null);
+  $effect(() => {
+    const id = unlisted;
+    unlistedOpen = null;
+    if (id === null) return;
+    void fetchSeatTable(id).then((t) => {
+      if (id === unlisted && t?.id === id && !t.archived_at) unlistedOpen = id;
+    });
+  });
   const now = $derived(nowTables(visibleGames));
   const nowIDs = $derived(new Set(now.map((g) => g.id)));
 
@@ -1427,18 +1460,43 @@
   const shownRows = $derived(filtered.slice(0, historyShown));
   const more = $derived(moreCount(filtered.length, historyShown));
 
+  // A guest's games are kept only by linking Discord to the seat they
+  // hold (#8942): a plain sign-in replaces the seat. Offered from the
+  // table's own row, in play or finished; GET /games leaves out archived
+  // and practice tables, which can't be linked.
+  let discordEnabled = $state(false);
+  onMount(() => {
+    if (guestSeatGame($session) === null) return;
+    void discordAuthEnabled().then((on) => (discordEnabled = on));
+  });
+  const linkHref = $derived(
+    guestLinkHref(
+      $session,
+      discordEnabled,
+      games.find((g) => g.id === guestSeatGame($session)),
+    ),
+  );
+
   function setFilter(f: HistoryFilter): void {
     historyFilter = f;
     historyShown = HISTORY_FIRST;
   }
 
   // Replay, as the server's gate allows it: an admin after the lobby,
-  // and anyone who sat at a game once it has ended.
+  // and anyone who sat at a game once it has ended. An archived table
+  // still serves a finished game's; one closed before it finished and
+  // since let go by the server has none.
   function replayFor(r: HistoryRow): string | null {
-    const allowed =
-      (isAdmin && r.state !== "lobby") ||
-      (r.state === "ended" && (r.seated || $session?.gameID === r.id));
+    const allowed = r.finished
+      ? isAdmin || (r.played && (r.seated || $session?.gameID === r.id))
+      : isAdmin && r.state === "active";
     return allowed ? replayURL(r.id) : null;
+  }
+
+  // Why the last Replay click started no download (#9027).
+  let replayError = $state<{ gameID: string; message: string } | null>(null);
+  function showReplayError(gameID: string, message: string | null): void {
+    replayError = message === null ? null : { gameID, message };
   }
 
   // "Cards from this game" (ADR 0179 §7): the ended games whose panel is
@@ -1451,7 +1509,7 @@
 
   function historyMore(r: HistoryRow): MoreItem[] {
     const items: MoreItem[] = [];
-    if (r.state === "ended" && r.seated && $visibleShops.length > 0) {
+    if (r.finished && r.seated && $visibleShops.length > 0) {
       items.push({
         label: cardsOpen.includes(r.id) ? "Hide cards from this game" : "Cards from this game",
         onclick: () => toggleCards(r.id),
@@ -1463,7 +1521,8 @@
         disabled: opening !== null,
         onclick: () => void openMine(r.id, r.state),
       });
-    } else if (isAdmin || $session?.gameID === r.id) {
+    } else if (isAdmin || ($session?.gameID === r.id && !r.archived)) {
+      // An archived table is closed to everyone but an admin (ADR 0211).
       items.push({ label: "Open", onclick: () => openGame(r.id) });
     }
     if (isAdmin) {
@@ -1791,6 +1850,20 @@
               <span class="setup-sum">a shared deck of planes and the planar die</span>
             </span>
           </label>
+          <label class="use-setup">
+            <input type="checkbox" bind:checked={wantVanguard} />
+            <span>
+              {L.vanguardSetting}
+              <span class="setup-sum">{L.vanguardSettingSummary}</span>
+            </span>
+          </label>
+          <label class="use-setup">
+            <input type="checkbox" bind:checked={wantRanks} />
+            <span>
+              {L.ranksSetting}
+              <span class="setup-sum">{L.ranksSettingSummary}</span>
+            </span>
+          </label>
         {/if}
         <label class="use-setup">
           <input type="checkbox" bind:checked={wantCasual} />
@@ -1863,8 +1936,11 @@
           <p class="muted empty">
             {#if canCreate}
               No tables right now. Make one with New table, then send the invite link to your pod.
+            {:else if unlistedOpen}
+              Your game isn't listed here: practice games and draft matches never are.
+              <a href="#/games/{unlistedOpen}">{L.openTable}</a>
             {:else}
-              You're not seated at a table yet. Ask for an invite link.
+              You're not at a table right now. Ask for an invite link.
             {/if}
           </p>
         {/if}
@@ -2347,6 +2423,9 @@
               {#if reclaimError?.gameID === g.id}
                 <div class="bot-error">{reclaimError.message}</div>
               {/if}
+              {#if replayError?.gameID === g.id}
+                <div class="bot-error" role="alert">{replayError.message}</div>
+              {/if}
 
               {#if confirmRemove?.gameID === g.id}
                 {@const rk = confirmRemove.kind}
@@ -2511,14 +2590,27 @@
         {/if}
       </div>
 
+      {#if linkHref}
+        <div class="keep">
+          <p class="muted empty">
+            You're playing as a guest, so only this browser remembers your game. Link Discord to
+            your seat to keep the game in your history.
+          </p>
+          <a class="btn discord sm" href={linkHref}
+            ><Icon name="discord" size={15} /> {L.linkDiscord}</a
+          >
+        </div>
+      {/if}
       {#if history.length === 0}
-        <p class="muted empty">
-          {#if signedInUserID($session) || isAdmin}
-            Games you finish show up here, with their replays.
-          {:else}
-            Your games are kept for your Discord account. Sign in with Discord to see them here.
-          {/if}
-        </p>
+        {#if !linkHref}
+          <p class="muted empty">
+            {#if signedInUserID($session) || isAdmin}
+              Games you finish show up here, with their replays.
+            {:else}
+              Nothing here yet. Games played as a guest aren't kept on an account.
+            {/if}
+          </p>
+        {/if}
       {:else}
         <div class="hist">
           <div class="hrow hhead" aria-hidden="true">
@@ -2533,12 +2625,22 @@
               {@const ritems = historyMore(r)}
               <li class="hrow">
                 <span class="hname">{r.name}</span>
-                <span><span class="chip result {r.result.tone}">{r.result.label}</span></span>
+                <span class="hresult">
+                  <span class="chip result {r.result.tone}">{r.result.label}</span>
+                  {#if archivedMark(r)}
+                    <span class="chip archived">{L.historyArchived}</span>
+                  {/if}
+                </span>
                 <span class="hwith">{r.others || "nobody else"}</span>
                 <span class="hwhen">{whenLabel(r)}</span>
                 <span class="hact">
                   {#if replay}
-                    <a class="btn ghost sm" href={replay} download={`${r.id}.jsonl`}>
+                    <a
+                      class="btn ghost sm"
+                      href={replay}
+                      download={`${r.id}.jsonl`}
+                      onclick={(e) => onReplayClick(e, r.id, (why) => showReplayError(r.id, why))}
+                    >
                       <Icon name="draw" size={13} /> Replay
                     </a>
                   {/if}
@@ -2546,7 +2648,10 @@
                     <MoreMenu label={`more for ${r.name}`} items={ritems} />
                   {/if}
                 </span>
-                {#if r.state === "ended" && cardsOpen.includes(r.id)}
+                {#if replayError?.gameID === r.id}
+                  <p class="error hconfirm" role="alert">{replayError.message}</p>
+                {/if}
+                {#if r.finished && cardsOpen.includes(r.id)}
                   <div class="hconfirm">
                     <GameCardsPanel gameID={r.id} />
                   </div>
@@ -2605,7 +2710,7 @@
     font-size: 10.5px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-weight: 600;
   }
 
@@ -2639,7 +2744,7 @@
     font-weight: 600;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .nt-row {
     flex: 1 1 360px;
@@ -2699,6 +2804,14 @@
   .empty {
     margin: 0;
     font-size: 13.5px;
+  }
+
+  .keep {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+    margin-bottom: 12px;
   }
 
   /* --- the two sections --- */
@@ -3416,7 +3529,7 @@
     font-weight: 600;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .hname {
     font-weight: 700;
@@ -3437,6 +3550,11 @@
     justify-content: flex-end;
     gap: 8px;
   }
+  .hresult {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
   .chip.result.won {
     color: var(--accent-strong);
     border-color: var(--accent-line);
@@ -3447,7 +3565,7 @@
     color: var(--fg-muted);
     border-color: var(--border-strong);
   }
-  .chip.result.archived {
+  .chip.archived {
     color: var(--fg-muted);
     border-color: var(--border-strong);
     border-style: dashed;

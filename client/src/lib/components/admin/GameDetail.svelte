@@ -18,6 +18,7 @@
     stateLabel,
     type AdminGameResponse,
   } from "../../adminViews";
+  import { onReplayClick } from "../../replayDownload";
   import { LobbyApiError } from "../../session";
   import Icon from "../Icon.svelte";
   import BlockList from "../BlockList.svelte";
@@ -157,7 +158,12 @@
           >
         {/if}
         {#if replay}
-          <a class="btn-link" href={replay} download={`${g.id}.jsonl`}>
+          <a
+            class="btn-link"
+            href={replay}
+            download={`${g.id}.jsonl`}
+            onclick={(e) => onReplayClick(e, g!.id, (why) => (error = why ?? ""))}
+          >
             <Icon name="draw" size={13} /> Replay
           </a>
         {/if}
@@ -256,7 +262,7 @@
     font-weight: 600;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .actions {
     display: flex;

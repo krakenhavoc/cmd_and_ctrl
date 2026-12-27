@@ -137,6 +137,11 @@ func HiddenRefOfActivation(item *game.StackItem) game.PermissionCardRef {
 	return game.PermissionCardRef{ID: item.SourceCardID, Epoch: item.SourceEpoch}
 }
 
+// HiddenPlayCaveat is the player's note on every card whose hidden spell is
+// GrantHiddenPlay's grant: printed, the spell is cast while the ability
+// resolves or not at all (#9066, ADR 0091 Decision 4).
+const HiddenPlayCaveat = "If the exiled card is a spell, you may cast it at any time during the rest of the turn, not only as the ability resolves."
+
 // PlayHiddenCard is hideaway's payoff: "you may play the exiled card
 // without paying its mana cost" (CR 607.2a — "the exiled card" is the
 // one Source's hideaway exiled). Two shapes, by what was hidden:
@@ -165,7 +170,8 @@ func HiddenRefOfActivation(item *game.StackItem) game.PermissionCardRef {
 //     activation is castable now rather than never.
 //   - Until end of turn, the zero Duration — the Malcolm window. What
 //     that adds over printed is a response window before the cast and
-//     the choice of when in the turn to take it; declared in ADR 0091.
+//     the choice of when in the turn to take it; declared in ADR 0091 and
+//     to the player as HiddenPlayCaveat, which every caller carries.
 //
 // Nothing hidden (already played, or this is a hideaway permanent that
 // was bounced and replayed), no grant. The card stays face down while

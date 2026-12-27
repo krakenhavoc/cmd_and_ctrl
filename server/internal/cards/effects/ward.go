@@ -458,7 +458,7 @@ func WardGranted(cost WardCost, label string, grants func(target *game.Card, g *
 				if warded.InstanceID != ev.CardID {
 					continue
 				}
-				if !grants(warded, g, source) || ev.Actor == warded.Controller {
+				if !grants(warded, g, source) || !g.IsOpponent(warded.Controller, ev.Actor) {
 					return false
 				}
 				// CR 702.21 + Nowhere to Run (#1560): "ward abilities of

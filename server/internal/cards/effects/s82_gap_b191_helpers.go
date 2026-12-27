@@ -14,7 +14,7 @@ func S82GapB191OpponentCreatureDiesTrigger(label string, n int) game.TriggeredAb
 		Watches: []game.EventKind{game.EventLTB},
 		AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 			dead, ok := DiedCreature(ev, g)
-			return ok && LeftUnderControlOf(ev, dead) != source.Controller
+			return ok && g.IsOpponent(source.Controller, LeftUnderControlOf(ev, dead))
 		},
 		Key: label,
 		Build: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {

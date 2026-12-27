@@ -12,13 +12,14 @@ import (
 //	 When enchanted creature dies, if that creature was a Horror,
 //	 return this card to its owner's hand."
 //
-// The copy is CreateTokenCopy with an exception that sets the token's
+// The copy is a token template with an exception that sets the token's
 // printed power and toughness to 1 (CR 707.9b — the exception is part
 // of the copiable values, so a later pump or counter still stacks on
 // top of it). It is made under the Aura's controller, which is also the
-// enchanted creature's controller by the "you control" clause; if the
-// creature is gone or the Aura is not attached, there is nothing to
-// copy and nothing happens.
+// enchanted creature's controller by the "you control" clause. An Aura
+// destroyed in response still names the creature it last enchanted (CR
+// 608.2h, LastAttachedHostTokenTemplate); one that enchanted nothing as it
+// left copies nothing.
 //
 // The dies trigger is harvested while the Aura is still attached (the
 // dies event is emitted before the state-based action that puts the
@@ -64,20 +65,12 @@ func endlessEvilHorrorDied(ev game.Event, source *game.Card, _ game.Characterist
 // endlessEvilCopy is the upkeep body: a 1/1 token copy of the enchanted
 // creature for the Aura's controller.
 func endlessEvilCopy(g *game.Game, item *game.StackItem) error {
-	host := AttachedHostFor(g, item.SourceCardID)
-	if host == nil {
+	tmpl, ok := LastAttachedHostTokenTemplate(g, item)
+	if !ok {
 		return nil
 	}
-	return CreateTokenCopy{
-		Controller: item.Controller,
-		Copy:       host.InstanceID,
-		N:          1,
-		Except: func(t *game.Card) {
-			t.Power = 1
-			t.Toughness = 1
-			t.VariableToughness = false
-		},
-	}.Apply(NewContext(g, item))
+	tmpl.SetCopyExceptionPT(1, 1)
+	return CreateTokenCopies(NewContext(g, item), item.Controller, tmpl, 1)
 }
 
 // endlessEvilReturn puts the Aura back into its owner's hand.

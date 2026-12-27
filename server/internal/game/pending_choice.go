@@ -2577,7 +2577,7 @@ func (g *Game) reassignChoiceLocked(c *PendingChoice, newChooser uuid.UUID) bool
 		// if possible"), never to the caster, and the bullets on offer are
 		// judged again with the new chooser as "that player". One who can
 		// choose none does not get the prompt.
-		if !c.isOpponentModePick() || newChooser == c.opponentTargetResume.controller ||
+		if !c.isOpponentModePick() || !g.IsOpponent(c.opponentTargetResume.controller, newChooser) ||
 			!g.refreshOpponentModeOfferLocked(c, newChooser) {
 			return false
 		}
@@ -2692,6 +2692,10 @@ func (g *Game) queueOptionalReplacementPromptLocked(ev *ReplacementEvent, chosen
 		// built-in has no source card of its own, so the prompt names
 		// the moving card, as the cost path's does.
 		choice.Source = ev.CardID
+		if ev.OldZone == ZoneCommand {
+			// Campfire (#8876): it is there now, so a "yes" keeps it.
+			choice.Reason = "Keep your commander in the command zone?"
+		}
 	}
 	g.QueueChoiceForEffect(choice)
 }
@@ -4425,16 +4429,22 @@ func (g *Game) queuePickTargetStepLocked(f *pickTargetFrame) {
 			return
 		}
 		if len(lt.Players) == 0 && len(lt.Cards) == 0 {
-			if clause.Min > 0 {
+			// A required clause whose cards may still be on their way to a
+			// graveyard is asked with nothing on offer yet: the refresh at
+			// the priority-grant boundary fills the list in or withdraws
+			// the prompt (trigger_target_timing.go).
+			if clause.Min > 0 && !g.clauseMayStillFillLocked(clause) {
 				// The whole ability is removed (CR 603.3d), together
 				// with the picks already made for earlier clauses —
 				// nothing was put on the stack, so nothing is undone.
 				return
 			}
-			// "Up to one target" with nothing to point at: the step is
-			// answered by choosing nothing.
-			f.step++
-			continue
+			if clause.Min == 0 {
+				// "Up to one target" with nothing to point at: the step is
+				// answered by choosing nothing.
+				f.step++
+				continue
+			}
 		}
 		if clause.AtRandom {
 			// #1815: "target … chosen at random" — the engine draws it
@@ -5398,7 +5408,10 @@ func (g *Game) payCostWithLifeSpendLocked(p *Player, cost ParsedCost, source uui
 		return false, nil
 	}
 	if tap {
-		g.materializePlanLocked(p, plan, short)
+		// #8364: carried out under the context it was planned in, so a
+		// restricted row the plan booked (Adarkar Unicorn's cumulative-
+		// upkeep mana) is the row the executor finds.
+		g.materializePlanInLocked(p, plan, short, spend)
 	}
 	spent, ok := p.ManaPool.SpendManaFor(cost, 0, spend)
 	if !ok {
@@ -6115,11 +6128,11 @@ func (g *Game) dropStaleReplacementResumeLocked(frame *replacementResumeFrame) b
 // looked-at cards going to the bottom of the library, `topOrder` are the
 // ones staying on top, listed top-first.
 //
-// Every looked-at card must appear in exactly one list. Scry moves all
-// of the cards it looked at — a card the chooser "leaves alone" is
-// still being put back on top, which is a choice about order, so an
-// answer that omits one is a client bug rather than a shorthand for
-// "leave it".
+// Every looked-at card still in the library must appear in exactly one
+// list (partitionChoiceCards). Scry moves all of the cards it looked at —
+// a card the chooser "leaves alone" is still being put back on top, which
+// is a choice about order, so an answer that omits one is a client bug
+// rather than a shorthand for "leave it".
 //
 // Relative order within `bottom` is not observable (the cards go under
 // the whole library, and nothing in this sandbox reads library-bottom
@@ -6159,7 +6172,8 @@ func (g *Game) ResolveScry(choiceID, chooserID uuid.UUID, bottom, topOrder []uui
 	if p == nil {
 		return ErrPlayerNotFound
 	}
-	want, err := partitionLookedAtCards(p, choice.ScryCards, bottom, topOrder)
+	live := g.LiveLookedAtCardsLocked(choice)
+	bottom, topOrder, err := partitionChoiceCards(choice.ScryCards, live, bottom, topOrder)
 	if err != nil {
 		return err
 	}
@@ -6167,8 +6181,8 @@ func (g *Game) ResolveScry(choiceID, chooserID uuid.UUID, bottom, topOrder []uui
 
 	// Pull all of them out first, then put them back, so the
 	// intermediate state can't depend on removal order.
-	pulled := make(map[uuid.UUID]Card, len(want))
-	for id := range want {
+	pulled := make(map[uuid.UUID]Card, len(live))
+	for _, id := range live {
 		c, err := p.Library.Remove(id)
 		if err != nil {
 			return err
@@ -6317,14 +6331,15 @@ func (g *Game) ResolveLookAtTop(choiceID, chooserID uuid.UUID, topOrder []uuid.U
 	if p == nil {
 		return ErrPlayerNotFound
 	}
-	want, err := partitionLookedAtCards(p, choice.ScryCards, nil, topOrder)
+	live := g.LiveLookedAtCardsLocked(choice)
+	_, topOrder, err := partitionChoiceCards(choice.ScryCards, live, nil, topOrder)
 	if err != nil {
 		return err
 	}
 	g.dequeueChoiceLocked(idx)
 
-	pulled := make(map[uuid.UUID]Card, len(want))
-	for id := range want {
+	pulled := make(map[uuid.UUID]Card, len(live))
+	for _, id := range live {
 		c, err := p.Library.Remove(id)
 		if err != nil {
 			return err
@@ -6341,33 +6356,54 @@ func (g *Game) ResolveLookAtTop(choiceID, chooserID uuid.UUID, topOrder []uuid.U
 	return nil
 }
 
-// partitionLookedAtCards validates the answer to a scry or a surveil:
-// `away` (bottom of library / graveyard) and `topOrder` must together
-// name every card in `lookedAt` exactly once, and every one of them
-// must still be in the library.
+// LiveLookedAtCardsLocked is the cards of a scry-family or graveyard_order
+// prompt (PendingChoice.ScryCards) that are still where the prompt found
+// them, in the prompt's order: the library looked at, a put_in_library's
+// own zone, or the graveyard being ordered.
 //
-// Both keywords move ALL of the cards they looked at — a card the
-// chooser "leaves alone" is still being put back on top, which is a
-// choice about order — so an answer that omits one is a client bug
-// rather than a shorthand for "leave it".
+// The prompt does not stop a player from drawing or moving a card by hand
+// (#8910), so a card can leave under it. The answer is asked for these
+// cards alone; the view, the legal-move enumerator and the resolvers all
+// read this one list, so none of them asks for a card that has gone.
 //
-// The library re-check is belt-and-braces: both resolve atomically, so
-// nothing should have moved, but it turns a desync into a rejection
-// rather than a half-applied reorder. Returns the looked-at set as a
-// lookup so the caller can pull the cards out without rebuilding it.
-//
-// Caller must hold g.mu.
-func partitionLookedAtCards(p *Player, lookedAt, away, topOrder []uuid.UUID) (map[uuid.UUID]bool, error) {
-	want, err := partitionChoiceCards(lookedAt, away, topOrder)
-	if err != nil {
-		return nil, err
+// Caller must hold g.mu (read or write).
+func (g *Game) LiveLookedAtCardsLocked(c *PendingChoice) []uuid.UUID {
+	if c == nil {
+		return nil
 	}
-	for id := range want {
-		if !p.Library.Contains(id) {
-			return nil, ErrCardNotFound
+	var there func(uuid.UUID) bool
+	switch c.Kind {
+	case PendingChoicePutInLibrary:
+		var how libraryOrderHow
+		if c.libraryOrderKeyed != nil {
+			how = c.libraryOrderKeyed.how
+		}
+		there = func(id uuid.UUID) bool { return g.libraryOrderCardLiveLocked(how, id) }
+	case PendingChoiceGraveyardOrder:
+		if p := g.playerByIDLocked(c.Chooser); p != nil && p.Graveyard != nil {
+			there = p.Graveyard.Contains
+		}
+	default:
+		// The library looked at is FromPlayer's: the chooser's own, but
+		// an opponent's for a fateseal (CR 701.29a).
+		owner := c.FromPlayer
+		if owner == uuid.Nil {
+			owner = c.Chooser
+		}
+		if p := g.playerByIDLocked(owner); p != nil && p.Library != nil {
+			there = p.Library.Contains
 		}
 	}
-	return want, nil
+	if there == nil {
+		return nil
+	}
+	live := make([]uuid.UUID, 0, len(c.ScryCards))
+	for _, id := range c.ScryCards {
+		if there(id) {
+			live = append(live, id)
+		}
+	}
+	return live
 }
 
 // ResolveSurveil answers a PendingChoiceSurveil (CR 701.25):
@@ -6441,7 +6477,8 @@ func (g *Game) ResolveSurveil(choiceID, chooserID uuid.UUID, graveyard, topOrder
 	if p == nil {
 		return ErrPlayerNotFound
 	}
-	want, err := partitionLookedAtCards(p, choice.ScryCards, graveyard, topOrder)
+	live := g.LiveLookedAtCardsLocked(choice)
+	graveyard, topOrder, err := partitionChoiceCards(choice.ScryCards, live, graveyard, topOrder)
 	if err != nil {
 		return err
 	}
@@ -6457,8 +6494,8 @@ func (g *Game) ResolveSurveil(choiceID, chooserID uuid.UUID, graveyard, topOrder
 
 	// Pull all of them out first, then place them, so the
 	// intermediate state can't depend on removal order.
-	pulled := make(map[uuid.UUID]Card, len(want))
-	for id := range want {
+	pulled := make(map[uuid.UUID]Card, len(live))
+	for _, id := range live {
 		c, err := p.Library.Remove(id)
 		if err != nil {
 			return err

@@ -20,8 +20,8 @@ import (
 //	    is who controlled it as it left.
 //	  - The damage and the life are one ability: if its target opponent is
 //	    gone by resolution, neither happens.
-//	  - The counter trigger fires per damage event to a player other than
-//	    Massacre Girl's controller, combat damage excluded.
+//	  - The counter trigger fires once for each opponent each time they are
+//	    dealt damage, however many sources dealt it, combat damage excluded.
 func init() {
 	Register(Spec{
 		OracleID:     "81f35914-73bf-429f-ba20-32e23ac30159",
@@ -34,9 +34,10 @@ func init() {
 					oneDamageToTargetOpponentAndGainOne),
 				TargetPlayer("target opponent", Opponent()),
 			),
-			On(game.EventDealDamage, AnOpponentWasDealtNoncombatDamage,
+			// #9065: once per opponent however many sources hit them together.
+			WithAtBatchEnd(On(game.EventDealDamage, AnOpponentWasDealtNoncombatDamage,
 				"Massacre Girl, Most Wanted — put a +1/+1 counter on Massacre Girl",
-				Do(CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
+				Do(CounterOnThis{Kind: game.CounterPlusOne, N: 1})), ThatMuchDamage()),
 		},
 	})
 }
@@ -63,7 +64,7 @@ func anotherCreatureOrPlaneswalkerYouControlDied(ev game.Event, source *game.Car
 // noncombat damage": a damage event that is not combat damage, to a
 // player other than the source's controller.
 func AnOpponentWasDealtNoncombatDamage(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-	if ev.Kind != game.EventDealDamage || ev.Combat || ev.Amount <= 0 || ev.Target == uuid.Nil || ev.Target == source.Controller {
+	if ev.Kind != game.EventDealDamage || ev.Combat || ev.Amount <= 0 || ev.Target == uuid.Nil || !g.IsOpponent(source.Controller, ev.Target) {
 		return false
 	}
 	return g.PlayerByIDForEffect(ev.Target) != nil

@@ -36,8 +36,8 @@ func init() {
 	})
 }
 
-// anOpponentGainedLife — a life-gain event whose player is not the source's
-// controller (every other player is an opponent).
-func anOpponentGainedLife(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-	return ev.Kind == game.EventChangeLife && ev.Amount > 0 && ev.Target != source.Controller
+// anOpponentGainedLife — a life-gain event whose player is an opponent of the
+// source's controller.
+func anOpponentGainedLife(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+	return ev.Kind == game.EventChangeLife && ev.Amount > 0 && g.IsOpponent(source.Controller, ev.Target)
 }

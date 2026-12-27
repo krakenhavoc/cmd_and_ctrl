@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import {
     discordAuthEnabled,
     joinGame,
@@ -13,12 +13,25 @@
   import { lobbyErrorMessage, SERVER_FULL_MESSAGE } from "../lib/serverFull";
   import { canJoinByCode, signedInUserID } from "../lib/myGames";
   import { GUEST_RETURN_ADVICE, SIGNED_IN_RETURN_LINK } from "../lib/joinRecovery";
-  import { loadGuestName, rememberGuestName } from "../lib/guestName";
+  import {
+    ALREADY_SEATED,
+    isAlreadySeated,
+    lookUpSeat,
+    seatSituation,
+    type SeatLookup,
+  } from "../lib/heldSeat";
+  import { L } from "../lib/labels";
+  import { loadGuestName, NAME_TAKEN_MESSAGE, rememberGuestName } from "../lib/guestName";
   import { seatColor } from "../lib/colors";
   import DeckPowerBadge from "../lib/components/DeckPowerBadge.svelte";
   import Icon from "../lib/components/Icon.svelte";
   import AgentChip from "../lib/components/AgentChip.svelte";
+  import AskAdminLink from "../lib/components/AskAdminLink.svelte";
+  import HeldSeatCard from "../lib/components/HeldSeatCard.svelte";
   import Page from "../lib/components/Page.svelte";
+
+  const DEAD_INVITE_REASON =
+    "The host may have replaced it, the table may be gone, or part of the link may be missing.";
 
   // Props carried from the route parser (lib/router.ts). The
   // `spectator` flag flips the page from a player join (claims a
@@ -33,8 +46,11 @@
     // server is at its connection cap (ADR 0148, #3103). The page opens
     // with the one "server is full" sentence instead of a blank failure.
     serverFull?: boolean;
+    // The same callback seats a visitor without an account as a guest, and
+    // somebody at the table already has their Discord name (#8845).
+    nameTaken?: boolean;
   }
-  const { gameID, inviteToken, spectator, serverFull = false }: Props = $props();
+  const { gameID, inviteToken, spectator, serverFull = false, nameTaken = false }: Props = $props();
 
   // A guest's last typed name, pre-filled (ADR 0110 §5 item 6, owner
   // answer 8). A signed-in person is never asked: their seat takes the
@@ -42,7 +58,7 @@
   let name = $state(loadGuestName());
   let busy = $state(false);
   // svelte-ignore state_referenced_locally
-  let error = $state(serverFull ? SERVER_FULL_MESSAGE : "");
+  let error = $state(serverFull ? SERVER_FULL_MESSAGE : nameTaken ? NAME_TAKEN_MESSAGE : "");
 
   // discordEnabled gates the "Sign in with Discord" button. Probed
   // once on mount from /auth/discord/config — a deploy without the
@@ -66,18 +82,62 @@
   let preview = $state<GamePreview | null>(null);
   let previewError = $state("");
   let previewLoading = $state(false);
+  // deadLink: the server looked and this link opens nothing: a rotated or
+  // mistyped invite (401: this read needs no session, so it is about the
+  // invite), or a table that is not there (404). Joining
+  // would be refused the same way, so the page says so and offers no form
+  // (#8861). Any other failure is not an answer about the link, and the
+  // form stays.
+  let deadLink = $state(false);
   async function loadPreview(): Promise<void> {
     if (!inviteToken) return;
     previewLoading = true;
     previewError = "";
+    deadLink = false;
     try {
       preview = await previewGame(gameID, inviteToken);
     } catch (err) {
       preview = null;
-      previewError = err instanceof LobbyApiError ? err.message : "couldn't load the table";
+      deadLink = err instanceof LobbyApiError && (err.status === 401 || err.status === 404);
+      previewError =
+        err instanceof LobbyApiError
+          ? lobbyErrorMessage(err, "").replace(/^lobby: /, "")
+          : "couldn't reach the server";
     } finally {
       previewLoading = false;
     }
+  }
+
+  // The seat this browser already holds (#8869, #8870; lib/heldSeat.ts).
+  // Asked again whenever the session or the link changes; an answer about
+  // an earlier one is dropped.
+  let found = $state<SeatLookup | null>(null);
+  let givenUp = $state(false);
+  let asked = 0;
+  async function findSeat(): Promise<void> {
+    const n = ++asked;
+    const answer = await lookUpSeat($session, gameID);
+    if (n === asked) found = answer;
+  }
+  const seatKey = $derived(`${gameID} ${$session?.token ?? ""}`);
+  $effect(() => {
+    void seatKey;
+    found = null;
+    givenUp = false;
+    void untrack(findSeat);
+  });
+  const situation = $derived(seatSituation($session, gameID, found));
+  const seatedHere = $derived(situation.kind === "here" || situation.kind === "rejoin");
+
+  // The server's refusal of a second seat: look again, since the page may
+  // have been open since before the seat was taken.
+  async function joinFailed(err: unknown): Promise<void> {
+    if (!isAlreadySeated(err)) {
+      error = lobbyErrorMessage(err, "join failed");
+      return;
+    }
+    await findSeat();
+    if (!seatedHere) error = ALREADY_SEATED;
   }
 
   const seated = $derived(preview ? [...preview.game.players].sort((a, b) => a.seat - b.seat) : []);
@@ -85,6 +145,16 @@
   const openSeats = $derived(Math.max(0, maxSeats - seated.length));
   const tableFull = $derived(preview !== null && !spectator && openSeats === 0);
   const tableStarted = $derived(preview !== null && !spectator && preview.game.state !== "lobby");
+  // An archived table refuses every way in (#5082).
+  const tableClosed = $derived(Boolean(preview?.game.archived_at));
+  // Whether the first open seat is this visitor's to take right now.
+  const offersSeat = $derived(
+    !spectator &&
+      !tableStarted &&
+      !tableClosed &&
+      (situation.kind === "none" || givenUp) &&
+      !seatedHere,
+  );
   const seatName = (p: SeatInfo): string => p.display_name || p.name;
   const initials = (p: SeatInfo): string => seatName(p).trim().slice(0, 1).toUpperCase() || "?";
 
@@ -111,8 +181,8 @@
   // signedInReturning is who the tableStarted notice below points a
   // player at (#1475, ADR 0044 decision 4): a signed-in identity (or
   // a player session minted from one) can rejoin through My games in
-  // one click, so it gets that link instead of the guest's "ask your
-  // host" advice.
+  // one click, so it gets that link instead of the guest's "ask a
+  // site admin" advice.
   const signedInReturning = $derived(signedInUserID($session) !== null);
 
   async function joinSignedIn(): Promise<void> {
@@ -127,7 +197,7 @@
         navigate("#/lobby");
       }
     } catch (err) {
-      error = lobbyErrorMessage(err, "join failed");
+      await joinFailed(err);
     } finally {
       busy = false;
     }
@@ -153,7 +223,7 @@
         navigate("#/lobby");
       }
     } catch (err) {
-      error = lobbyErrorMessage(err, "join failed");
+      await joinFailed(err);
     } finally {
       busy = false;
     }
@@ -171,11 +241,11 @@
   {/snippet}
   {#snippet meta()}
     <div class="chips">
-      {#if preview?.game.state === "active"}
+      {#if preview?.game.state === "active" && !tableClosed}
         <span class="chip live"><i class="dot"></i> in progress</span>
       {:else if preview?.game.state === "ended"}
         <span class="chip">ended</span>
-      {:else}
+      {:else if !deadLink && !tableClosed}
         <span class="chip">lobby</span>
       {/if}
       {#if spectator}
@@ -183,7 +253,7 @@
       {/if}
       {#if preview}
         <span class="meta">
-          {seated.length} of {maxSeats} seats{preview.game.state === "lobby"
+          {seated.length} of {maxSeats} seats{preview.game.state === "lobby" && !tableClosed
             ? " · starts when everyone's deck is in"
             : ""}
         </span>
@@ -211,12 +281,12 @@
           </li>
         {/each}
         {#each Array.from({ length: openSeats }, (_, i) => i) as i (i)}
-          <li class="seat open" class:yours={!spectator && i === 0 && !tableStarted}>
+          <li class="seat open" class:yours={offersSeat && i === 0}>
             <span class="sav open"></span>
             <div class="sinfo">
               <div class="sname dim">Open seat</div>
               <div class="sstat you">
-                {!spectator && i === 0 && !tableStarted ? "This one's yours" : "—"}
+                {offersSeat && i === 0 ? "This one's yours" : "—"}
               </div>
             </div>
           </li>
@@ -225,11 +295,25 @@
     {/if}
 
     <div class="card">
-      {#if !inviteToken}
+      {#if situation.kind === "here" || situation.kind === "rejoin"}
+        <HeldSeatCard {situation} action={spectator ? "watch" : "join"} />
+      {:else if !inviteToken}
         <p class="notice err" role="alert">
           <Icon name="x" size={14} />
           <span>invite token missing from URL — ask your host to resend the link.</span>
         </p>
+      {:else if deadLink}
+        <p class="notice err" role="alert">
+          <Icon name="x" size={14} />
+          <span><strong>This link doesn't work.</strong> {DEAD_INVITE_REASON}</span>
+        </p>
+        <p class="help">Ask your host for a new one.</p>
+      {:else if tableClosed}
+        <p class="notice err" role="alert">
+          <Icon name="x" size={14} />
+          <span><strong>{L.gameClosed}</strong> Nobody can join it or watch it any more.</span>
+        </p>
+        <p class="help">Ask your host for a link to another table.</p>
       {:else if tableStarted}
         <!--
           #1475 (ADR 0044 decision 4): a table that has already
@@ -256,7 +340,7 @@
             click.
           </p>
         {:else}
-          <p class="help">{GUEST_RETURN_ADVICE}</p>
+          <p class="help">{GUEST_RETURN_ADVICE} <AskAdminLink /></p>
         {/if}
       {:else if tableFull}
         <p class="notice err" role="alert">
@@ -274,7 +358,21 @@
             <Icon name="untap" size={14} /> Check again
           </button>
         </div>
+      {:else if situation.kind === "checking"}
+        <p class="help" role="status">Checking for a seat you already hold…</p>
+      {:else if situation.kind === "elsewhere" && !givenUp}
+        <HeldSeatCard
+          {situation}
+          action={spectator ? "watch" : "join"}
+          onGiveUp={() => (givenUp = true)}
+        />
       {:else}
+        {#if situation.kind === "elsewhere"}
+          <p class="help">
+            {spectator ? "Watching" : "Joining"} here gives up your seat at {situation.table ??
+              "the other table"}. <a href={situation.href}>{L.backToSeat}</a>
+          </p>
+        {/if}
         {#if signedInAs}
           <button type="button" class="primary lg" disabled={busy} onclick={joinSignedIn}>
             {busy ? "…" : `${spectator ? "Watch" : "Join"} as ${signedInAs}`}
@@ -329,7 +427,7 @@
         {/if}
       {/if}
 
-      {#if previewError && !error}
+      {#if previewError && !error && !deadLink}
         <p class="help dim">
           Couldn't load the table ({previewError}) — you can still try to join.
         </p>
@@ -450,7 +548,7 @@
     min-width: 0;
   }
   .sname.dim {
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-weight: 500;
   }
   .seat.open.yours .sname.dim {
@@ -468,7 +566,7 @@
     overflow: hidden;
   }
   .sstat.you {
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .seat.open.yours .sstat.you {
     color: var(--accent-strong);
@@ -486,7 +584,7 @@
     background: var(--accent);
   }
   .help.dim {
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .chips {
     display: flex;
@@ -512,7 +610,7 @@
   .meta {
     font-family: var(--font-mono);
     font-size: 11px;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     letter-spacing: 0.04em;
   }
   .meta code {
@@ -556,7 +654,7 @@
     font-size: 10px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .divider::before,
   .divider::after {

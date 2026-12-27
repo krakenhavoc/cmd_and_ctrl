@@ -37,7 +37,7 @@ func init() {
 		CastRestrictions: []game.CastRestriction{{
 			Label: "Your opponents can't cast spells with mana value greater than the number of turns they have begun.",
 			ManaValueCeiling: func(q game.CastQuery) (int, bool) {
-				if q.Source.Controller == q.Controller {
+				if !q.Game.IsOpponent(q.Controller, q.Source.Controller) {
 					return 0, false
 				}
 				p := q.Game.PlayerByIDForEffect(q.Controller)

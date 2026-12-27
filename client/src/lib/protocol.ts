@@ -25,11 +25,20 @@ export type Kind =
   // socket; lib/draftSocket.ts sends and reads them.
   | "draft"
   | "draft_pick"
+  // #8792: the cards chosen for the pick and not confirmed yet.
+  | "draft_select"
   // #6102: a colour choice on the draft socket (Regicide, Paliano).
   | "draft_choice"
   | "draft_action"
   | "draft_trade"
   | "draft_deck";
+
+/** The payload of `draft_select` (#8792): what is chosen for one pick, not confirmed. */
+export interface DraftSelectPayload {
+  round: number;
+  pick: number;
+  cards: string[];
+}
 
 export const ErrorCode = {
   BadVersion: "bad_version",
@@ -100,6 +109,7 @@ export const ErrorCode = {
   // player was away. Nothing was applied; the player takes the seat
   // back first (the Take it back banner).
   StandIn: "stand_in",
+  StaleSeq: "stale_seq",
 } as const;
 
 export type ErrorCodeValue = (typeof ErrorCode)[keyof typeof ErrorCode];
@@ -377,6 +387,9 @@ export interface ActionPayload {
   type: string;
   player?: string;
   params?: unknown;
+  // The seq a pass_priority was decided on (#8774): refused with
+  // `stale_seq` once the table has moved past it.
+  if_seq?: number;
 }
 
 // SnapshotPayload is the server's authoritative view of the game,
@@ -665,8 +678,7 @@ export interface GameView {
   // to this viewer's own access. Absent when the server offers none.
   voice?: VoiceView;
   // The host's rematch offer on an ended table (#3285, ADR 0164), reduced
-  // by the server to this viewer's own part. Absent until one is offered,
-  // and for a spectator.
+  // by the server to this viewer's own part. Absent until one is offered.
   rematch?: RematchView;
   // When the server will close this started game for having had no move
   // by a person (ADR 0211 §6), RFC 3339 UTC. Absent until the game is
@@ -1538,6 +1550,9 @@ export type LogKind =
   // seat; `seat` who decided (NoSeat for the admin); `amount` the
   // minutes the seat had been offline.
   | "away_seat"
+  // #8842: a vote somebody called at the table ended. `seat` called it,
+  // `label` is the question and `choice` each option's count.
+  | "table_vote"
   // ADR 0211 §4, §6: the server closed the table, or warned that it
   // will, because nobody used it. `label` is "idle_lobby", "idle_game",
   // "idle_bots" or "idle_warning"; `amount` the hours idle (minutes for
@@ -4008,6 +4023,11 @@ export interface AdditionalCostView {
   // and the announced X is both the life paid and the number the
   // spell's own text uses.
   demands_x?: boolean;
+  // #8887: the X above is paid in life. `demands_x` alone doesn't say so
+  // (discard X, blight X and exile X set it too). `pay_life_x_max` is the
+  // largest X the server lets the viewer pay right now, absent at 0.
+  pay_life_x?: boolean;
+  pay_life_x_max?: number;
   label?: string;
   // ADR 0100 §2: an either/or additional cost — "sacrifice an artifact
   // or discard a card". Each branch is one of these views, with its
@@ -4965,6 +4985,11 @@ export interface ActivatedAbilityView {
   // ("Not enough energy (have 2, need 3)").
   energy_cost?: number;
   energy_cost_x?: boolean;
+  // #8887: "Pay X life" (Krumar Initiate): the announced X is added to
+  // life_cost, and demands_x is set. `life_x_max` is the largest X the
+  // server lets the activator pay right now, absent at 0.
+  life_cost_x?: boolean;
+  life_x_max?: number;
   sorcery_speed?: boolean;
   // #1208: true when the engine will refuse this activation RIGHT NOW
   // for timing (CR 602.5d, CR 606.3), as modified by any per-player
@@ -5542,6 +5567,9 @@ export interface PurposeView {
   yes_spell_tax?: number;
   // #3309: on an Aura card, what it does to the permanent it enchants.
   aura?: "benefit" | "harm" | string;
+  // #9072: on each turn of the player this Aura enchants, that player and
+  // the Aura's controller each draw this many cards (Tenuous Truce 1).
+  enchanted_player_draws?: number;
   // #3712: the card may be cast as though it had flash and is sacrificed
   // at the next cleanup step when it was. Absent otherwise.
   flash_cleanup_sacrifice?: boolean;
@@ -5698,6 +5726,12 @@ export interface PurposeView {
   // #7617: an upkeep trigger makes the player whose upkeep it is sacrifice
   // one permanent of this kind (Sheoldred, Whispering One).
   player_sacrifices?: "creature";
+  // #8951: a cast trigger makes each player, its controller among them,
+  // sacrifice the X its source was cast for, of this kind, and the source
+  // enters with counters_per_sacrificed +1/+1 counters for each
+  // (Gluttonous Hellkite 2).
+  each_player_sacrifices_x?: "creature";
+  counters_per_sacrificed?: number;
   // #7617: a state trigger sacrifices its source while its controller
   // controls no other permanent whose type line has all these words, space
   // separated (Covetous Dragon "artifact", Ronom Serpent "snow land").
@@ -5923,6 +5957,9 @@ export interface PurposeView {
   // value (Phyrexian Delver). Bot data.
   enters_reanimates?: string;
   enters_reanimates_loses_life?: boolean;
+  // #7727: damage to it is replaced by its controller sacrificing that
+  // many permanents, so damage never kills it (Dralnu, Lich Lord). Bot data.
+  damage_sacrifices_permanents?: boolean;
   // ADR 0126 (amendment of 2026-10-08): what happens to each target,
   // one entry per target clause of the statement this purpose rides
   // on, keyed by the slot a move's `targets[].slot` names.
@@ -6774,6 +6811,7 @@ export interface FinalCardView {
   face_down?: boolean;
   is_token?: boolean;
   is_commander?: boolean;
+  is_signature_spell?: boolean;
   counters?: Record<string, number>;
   attached_to?: string;
   attached_to_name?: string;
@@ -7116,6 +7154,9 @@ export interface CardView extends CastSurfaceView {
   // Most of a real battlefield would carry one, and a badge on
   // everything is a badge nobody reads.
   unimplemented?: boolean;
+  // #8353: what the player is told about a card C2 has decided not to
+  // play (the Un cards with half or infinite mana). Absent otherwise.
+  out_of_scope?: string;
   // #2258 (ADR 0118 decision 8): the card prints a mana ability the
   // catalog does not run (unimplemented AND the printed text has an
   // "Add {X}" clause). Smart autopass reads it to hold the main phase
@@ -7874,6 +7915,11 @@ export interface ManaAbilityView {
   // Orchard with nothing to copy, CR 106.5 and 106.7). The client
   // greys the row either way, with the generic reason.
   adds_no_mana?: boolean;
+  // #8121: auto-pay never plans this row, whatever the board: a rider or
+  // a cost that is the player's to decide (Hourglass of the Lost's time
+  // counter, Ashnod's Altar). It is still activated by hand, so the row
+  // is not greyed. The bot seat reads it; nothing here renders it.
+  auto_tap_skips?: boolean;
   // #1210: ActivatedAbilityView.cant_activate for a mana ability (a
   // Cursed Totem reaches a mana creature's mana ability). Same key, so
   // ADR 0117 §2's one predicate reads both kinds of row.
@@ -8130,7 +8176,7 @@ export interface StackPositionView {
   y: number;
 }
 
-export type RematchPart = "host" | "undecided" | "accepted" | "declined";
+export type RematchPart = "host" | "undecided" | "accepted" | "declined" | "spectator";
 
 // ADR 0177 §1: PlayerView.presence.
 export interface PresenceView {

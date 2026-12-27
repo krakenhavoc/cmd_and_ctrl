@@ -676,7 +676,7 @@ func canBeTargetedBy(g *Game, c *Card, zone ZoneKind, src TargetSource) bool {
 	if _, barred := g.sourceTargetingBarLocked(c, src); barred {
 		return false
 	}
-	if HasKeyword(c, "hexproof") && c.Controller != src.Controller && !g.hexproofBypassedLocked(c, src.Controller) {
+	if HasKeyword(c, "hexproof") && opponentsOrNoGame(g, c.Controller, src.Controller) && !g.hexproofBypassedLocked(c, src.Controller) {
 		return false
 	}
 	// CR 702.11e: "hexproof from [quality]" is hexproof that refuses
@@ -684,12 +684,12 @@ func canBeTargetedBy(g *Game, c *Card, zone ZoneKind, src TargetSource) bool {
 	// protection does, and the opponent test, as hexproof does. It
 	// takes the same waiver: "as though it didn't have hexproof"
 	// waives the variant too (hexproof_from.go).
-	if hexproofFromRefuses(c, src) && !g.hexproofBypassedLocked(c, src.Controller) {
+	if hexproofFromRefuses(g, c, src) && !g.hexproofBypassedLocked(c, src.Controller) {
 		return false
 	}
 	// CR 702.16b. The pre-test is cheap and the snapshot is not, so
 	// a board with no protection on it pays one ability-list walk.
-	if HasProtection(c) && ProtectedFrom(c, src.Characteristics()) {
+	if HasProtection(c) && ProtectedFrom(g, c, src.Characteristics()) {
 		return false
 	}
 	// #6203: an Aura spell can't target a permanent it can't enchant

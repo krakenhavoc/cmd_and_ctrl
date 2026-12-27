@@ -68,32 +68,32 @@ func TestProtectedFromAttachmentHonoursTheExemptionPerInstance(t *testing.T) {
 		return &Card{InstanceID: uuid.New(), TypeLine: "Creature — Bear", Keywords: abilities}
 	}
 
-	if ProtectedFromAttachment(host(sparing), ward) {
+	if ProtectedFromAttachment(nil, host(sparing), ward) {
 		t.Error("the sparing instance removed its own Aura")
 	}
-	if !ProtectedFromAttachment(host(sparing), other) {
+	if !ProtectedFromAttachment(nil, host(sparing), other) {
 		t.Error("the sparing instance spared a different white Aura")
 	}
-	if !ProtectedFromAttachment(host(sparing), equip) {
+	if !ProtectedFromAttachment(nil, host(sparing), equip) {
 		t.Error("the sparing instance spared a white Equipment, which is not an Aura")
 	}
-	if !ProtectedFromAttachment(host(sparing, ProtectionFromColor("W")), ward) {
+	if !ProtectedFromAttachment(nil, host(sparing, ProtectionFromColor("W")), ward) {
 		t.Error("a second instance of protection from white did not remove the Aura")
 	}
-	if !ProtectedFromAttachment(host(sparing, ProtectionSparingAura(ProtectionFromColor("W"), other.InstanceID)), ward) {
+	if !ProtectedFromAttachment(nil, host(sparing, ProtectionSparingAura(ProtectionFromColor("W"), other.InstanceID)), ward) {
 		t.Error("another Aura's sparing instance spared this one")
 	}
 	all := ProtectionSparingAuras(ProtectionFromColor("W"))
-	if ProtectedFromAttachment(host(all), ward) || ProtectedFromAttachment(host(all), other) {
+	if ProtectedFromAttachment(nil, host(all), ward) || ProtectedFromAttachment(nil, host(all), other) {
 		t.Error("\"doesn't remove Auras\" removed an Aura")
 	}
-	if !ProtectedFromAttachment(host(all), equip) {
+	if !ProtectedFromAttachment(nil, host(all), equip) {
 		t.Error("\"doesn't remove Auras\" spared an Equipment")
 	}
 
 	// Every other consumer still reads the sparing instance as plain
 	// protection from white (CR 702.16b, e, f).
-	if !ProtectedFrom(host(sparing), SourceCharacteristics(ward)) {
+	if !ProtectedFrom(nil, host(sparing), SourceCharacteristics(ward)) {
 		t.Error("the sparing instance does not protect from a white source")
 	}
 }
@@ -114,17 +114,17 @@ func TestProtectionSparingAttachedOfSparesOnlyThatPlayersAurasAndEquipment(t *te
 		t.Fatalf("%q parsed as %+v (%v)", tok, q, ok)
 	}
 	host := &Card{InstanceID: uuid.New(), TypeLine: "Creature — Bear", Keywords: []string{tok}}
-	if ProtectedFromAttachment(host, mineAura) || ProtectedFromAttachment(host, mineEquip) {
+	if ProtectedFromAttachment(nil, host, mineAura) || ProtectedFromAttachment(nil, host, mineEquip) {
 		t.Error("the exemption removed an Aura or Equipment its player controls")
 	}
-	if !ProtectedFromAttachment(host, theirsAura) || !ProtectedFromAttachment(host, theirsEquip) {
+	if !ProtectedFromAttachment(nil, host, theirsAura) || !ProtectedFromAttachment(nil, host, theirsEquip) {
 		t.Error("the exemption spared another player's Aura or Equipment")
 	}
 	twice := &Card{InstanceID: uuid.New(), TypeLine: "Creature — Bear", Keywords: []string{tok, ProtectionFromColor("W")}}
-	if !ProtectedFromAttachment(twice, mineAura) {
+	if !ProtectedFromAttachment(nil, twice, mineAura) {
 		t.Error("a second instance of protection from white did not remove the Aura")
 	}
-	if !ProtectedFrom(host, SourceCharacteristics(mineAura)) {
+	if !ProtectedFrom(nil, host, SourceCharacteristics(mineAura)) {
 		t.Error("the sparing instance does not protect from a white source")
 	}
 	if got := ProtectionSparingAttachedOf(ProtectionFromColor("W"), uuid.Nil); got != "" {

@@ -24,7 +24,8 @@ func init() {
 		Name:         "Greedy Freebooter",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Greedy Freebooter — scry 1 and create a Treasure token",
+			// #8834: the Treasure it leaves, declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Greedy Freebooter — scry 1 and create a Treasure token",
 				effects.Do(
 					// The Treasure waits for the scry's answer (CR 608.2c, #4155).
 					effects.Instruction(func(ctx *effects.Context) error {
@@ -32,6 +33,7 @@ func init() {
 					}),
 					effects.CreateToken{Template: effects.TreasureToken(), N: 1},
 				)),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1}),
 		},
 	})
 }

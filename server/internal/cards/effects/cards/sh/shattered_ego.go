@@ -30,7 +30,7 @@ func init() {
 			Purpose: game.Purpose{Answers: game.AnswerRemove},
 			Cost:    effects.ManaCost("{3}{U}{U}"),
 			Effect: func(g *game.Game, item *game.StackItem) error {
-				host := effects.AttachedHostFor(g, item.SourceCardID)
+				host := effects.LastAttachedHost(g, item)
 				if host == nil {
 					return nil
 				}

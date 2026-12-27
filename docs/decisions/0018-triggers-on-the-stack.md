@@ -9173,3 +9173,327 @@ on-disk answer key keeps its name.
 - `effects/tests/ex/footprint_conformance_test.go`: a case for each step, the Hacker's both ways.
 
 **Back-out.** Restoring the closures brings the prompts back.
+
+## Amendment 2026-12-27 (ninety-seventh) — an energy payment, and a token copy of a target, with footprints (#8489) · Accepted · S75
+
+The trig74 audit (#8489) found Aetherstorm Roc's "Whenever this creature attacks, you may pay {E}{E}. If you do, …" and
+Satya, Aetherflux Genius's "create a tapped and attacking token that's a copy of up to one other target nontoken
+creature you control. You get {E}{E}" asking "The game can't yet compare X's trigger with the others" beside Goldspan
+Dragon's Treasure and Aethergeode Miner's {E}{E}, where no order can show (seeds 7474004 t5, t8, t9, t10; 7474005 t6;
+7474007 t5). Both were closures.
+
+The Roc's "If you do" is one resolution (CR 118.12), not a reflexive "when you do" (CR 603.12): its target is chosen as
+the trigger is put on the stack (CR 603.3d). So the described reflexive item the eighty-second amendment left for #8489
+isn't needed here. It is still what Aurora Shifter's "When you do" would need, and that row stays undescribed.
+
+1. **`FootprintPayEnergy`** ("pay_energy", N, `Paid`): the controller may pay N {E} as the item resolves, and `Paid`
+   is what follows, read as if it always happens. A payment reads and changes its payer's energy, `FootprintEnergy`
+   changes its controller's, and an item that may pay beside another that pays or changes the same player's energy asks
+   with a new reason, `energy` ("One of these triggers asks you to pay {E}, and another changes how much {E} you
+   have"): whether the payment can be made depends on the order (CR 118.3). Two payments by one player ask even when
+   there is energy for both. The question is a "you may" like any other (#7821), so another item that could show the
+   payer a hidden card keeps the prompt. A row a draw or a life gain would induce (#8152, #8553, #8580) is not read
+   when it holds a payment.
+2. **How a card declares it.** `effects.EnergyPaidSteps(key, steps…)` is `EnergyPaid` for a paid half written as
+   primitives, and `MayPayEnergy` declares those steps. `EnergyPaid` with a closure declares nothing, as before. The
+   on-disk keys are unchanged. Besides the Roc, the two shared halves are written this way: "put a +1/+1 counter on it"
+   (the Thriving cycle, Scrapper Champion, Overclocked Electromancer) and "create a 1/1 Servo" (Aether Chaser's cycle).
+3. **`FootprintCreateTokenCopyOfTarget`** ("create_token_copy_of_target"): the copy is read as the sixty-fourth
+   amendment reads offspring's, off the target's copiable values, and enters attacking (#8537). With no target, or one
+   that has left, no token is made. A target with printed toughness 0 or less is refused, since its copy dies as it
+   enters (CR 704.5f). The step says whether the copy's own "When this enters" could show a hidden card, so a copy that
+   doesn't is no reason to hold back a "you may" beside it. The delayed sacrifice Satya schedules is not a step: it
+   changes only the table of waiting triggers, as Agyrem's does.
+4. **What a copied permanent may carry** (both token-copy steps). A static that only gives permanents mana or activated
+   abilities is allowed: Goldspan Dragon's "Treasures you control have …", which all of the audited copies brought. No
+   resolving item uses such an ability; it can reach a target's legality or a condition through the layers, so the item
+   counts as one that changes those (`pumpRules`). A **legendary** original is now refused, for offspring too: the
+   legend rule makes its controller put one of the two into a graveyard (CR 704.5j), which the step did not declare.
+5. **The legacy "the goad ends" trigger follows nothing.** Seed 7474004 t9 still asked because the creature the Roc
+   would tap had been goaded, and the delayed trigger kept for binaries from before #1598 lists it. That trigger does
+   nothing in this one (`EndsOnlyExpiredGoads`), so it no longer counts as a record that follows the creature.
+
+### Tests
+
+- `trigger_independence_energy_8489_test.go`: one, two and three Dragons beside the Roc, and Satya's copy of the Dragon
+  beside its Treasure with and without the Miner, give no prompt and resolve as printed; so does the Roc's
+  tap of a goaded creature. The Roc beside the Miner's or Satya's {E}{E}, two Thriving Rhinos, a payment beside a draw,
+  and Satya's copy of Blade Splicer, a legend or a 0/0 still ask.
+- `footprint_conformance_test.go`: `MayPayEnergy` (paid), `TapChosenTarget` and `AttackingCopyOfTargetAndEnergy`.
+
+**Back-out.** `EnergyPaid` with a closure and a hand-written Satya effect bring the prompts back.
+
+## Amendment 2026-12-27 (ninety-eighth) — a next-spell promise leaves the board readable (#8579) · Accepted · S75
+
+The trig84 audit had two prompts in seed 8480208 that said "Something in play could change how these triggers resolve"
+and named no card. Replayed on the audit's commit (`de9ffbc72`) under all 24 seatings of the four mkc decks, one seating
+gives the audit's prompts: `mkc-blame-game, mkc-deep-clue-sea, mkc-revenant-recon, mkc-deadly-disguise`. It also gives
+8480204's Warmonger prompts at t10 to t12. The cause was one `PlayerStatic`: Panoptic Projektor's "The next face-down
+creature spell you cast this turn costs {3} less to cast", which the twelfth amendment left opaque without arguing it.
+
+1. **`playerStaticReadable`** also reads past a static whose statement is a next-spell promise (`NextSpell`), whatever
+   riders it carries.
+2. **The argument** is the twelfth amendment's. Every reader of a promise runs as its player casts a spell: when it may
+   be cast, what it costs, what may pay for it, and the marks put on it as the promise is spent (CR 601). No step in
+   the footprint vocabulary casts a spell, so an item that casts one as it resolves is undescribed and asks for that.
+3. **Still opaque:** a promise beside any other statement the check can't read, on the same static or another one.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `trigger_independence_player_static_test.go`: Phyrexian Arena beside Bitterblossom gives no prompt under an opponent's
+  promise, for Projektor's and for one with other riders. Beside a granted hexproof it still asks.
+- `trigger_independence_warmonger_8579_test.go`: three attackers under Frontier Warmonger beside Captain Lannery Storm's
+  Treasure, after a real Panoptic Projektor activation, give no prompt.
+- Seed 8480208 on `3c55b1051`: 4 "Something in play" prompts before, 0 after. Two of those batches no longer ask. The two
+  with Warmonger still ask for another reason: "Something else in play is keeping track of Mirko", not examined here.
+
+**Back-out.** Dropping `NextSpell` from `playerStaticReadable` brings the prompts back.
+
+## Amendment 2026-12-27 (ninety-ninth) — a keyword grant beside steps that read no keyword (#8089, #8488) · Accepted · S83
+
+Two batches asked for an order that cannot show. Ten Wizards Mountain's chaos roll puts "a +1/+1 counter on up to one
+target creature" beside "creatures you control gain flying until end of turn", which had no footprint (#8089). Offspring's
+token copy of Blade Splicer ("Golems you control have first strike") or Thopter Engineer ("artifact creatures you control
+have haste") stood beside the creature's own enters trigger, and a copy that brings any static was refused (#8488).
+
+A keyword grant commutes with another item when the other neither reads a keyword nor changes who receives the grant.
+A prompt wrongly skipped takes a choice away and one wrongly shown is only an annoyance, so both halves are allow-lists,
+and whatever is on none of them asks.
+
+1. **The keywords** (`combatOnlyGrantKeywords`): flying, reach, menace, vigilance, trample, first strike, double strike,
+   haste. The engine reads them for attacking, blocking, combat damage and summoning sickness, none of which happens while
+   a batch resolves. Left out: deathtouch, lifelink, infect, wither and toxic (a step's damage), indestructible
+   (destruction, state-based actions), hexproof, shroud, protection and ward (targets), persist, undying and every other
+   triggered keyword, and changeling and devoid (types, colours).
+2. **The until-end-of-turn grant** is `FootprintKeywordsOnYourCreatures`, declared by `CreaturesYouControlGainUntilEOT`.
+   Its set is locked in as it resolves (CR 611.2c), so it reads the set of creatures its controller controls, and a
+   creature token entering under that player asks. It writes each member, but that is no tie with steps that only put
+   +1/+1 counters, pump without lowering, or grant more keywords (`keywordTieSteps`).
+3. **The static that arrives with a token copy** is never locked in: it covers what entered before it and after it, so a
+   creature token beside it does not ask. `arrivingKeywordStatics` allows only layer-6 grants of the listed keywords
+   that declare `KeywordBlind`. Flying is not allowed there, because a creature that has flying as it enters is tallied
+   for the turn (`TurnTally.EnteredFliers`), and that depends on the order.
+4. **The other items** (`keywordBlindSteps`) may gain or lose life by a fixed amount, draw, scry, get energy, create
+   tokens, investigate, take the monarchy, or do what item 2 allows. A step not listed asks: damage, destroy, exile, tap,
+   untap, mill, -1/-1 and keyword counters, an intervening "if", a second token copy that brings a static. So does
+   an item the check itself added for a draw or life watcher. The eighty-fifth amendment's skip is between two taps of one
+   target; it does not reach a grant beside them, because this check runs first and a tap is not on the list. A card target
+   must come from one clause that declares `TargetSpec.KeywordBlind`, because "target creature without flying" is checked
+   again on resolution (CR 608.2b). The steps of the eighty-sixth and eighty-seventh amendments (a counter taken off, a
+   copied spell, Uro's sacrifice and land drop, Clavileño's Demon) are not on the list either,
+   nor are evolve and a keyword on the entering object (the ninetieth and ninety-first).
+5. **The board** (`keywordReaderLocked`): every continuous effect of the layer pass must be known to read no keyword. A
+   static says so with `StaticAbility.KeywordBlind`; `effects.FileDef` sets it on what the shared constructors built, by
+   the code of both closures, so a card file that swaps one loses it. "Loses all abilities", "can't have", granted
+   abilities, a replacement, any Aura on a permanent, and scoped records outside `keywordBlindModKinds` ask. Beside an
+   until-end-of-turn grant, so does any effect in layers 1 to 4 except one that only adds subtypes, since it could change
+   who is a creature or who controls it.
+6. **A player who could leave the game** asks, because permanents and control effects leave with them (CR 800.4a).
+7. **Printed offspring** (`OffspringToken`) now has a footprint, `OffspringCopyOfThis`. It is marked `OnlyIfCast`: the
+   token copy carries the row, but was not cast, so the row never fires for it.
+8. **A legendary offspring source now asks.** The token is legendary too, so the legend rule (CR 704.5j) takes one of the
+   two between the resolutions. The step never declared that and the prompt was skipped, so this case is stricter than it
+   was.
+9. **A copied creature spell gets neither allowance.** Salinae's copy (the eighty-sixth amendment) is read by the same
+   `addTokenCopyLocked`, but only a token copy of the source passes `tokenOfSource`. A copy of a spell copies whether its
+   offspring cost was paid, so there an `OnlyIfCast` row can fire, and the row is refused as before. A copied spell that
+   brings a keyword static is refused too: nothing has shown it sound. Item 8 is in the source's own path, so Salinae
+   keeps the legend rule the eighty-sixth amendment gave it.
+10. **Arixmethes' static** declares `WhileOwnCounter`, which says nothing about keywords and is not read here: it changes
+    types, so beside an until-end-of-turn grant it asks, and a token copy may not bring one.
+
+`KeywordBlind`, `Keywords` and `OnlyIfCast` are catalog declarations, not game state: no snapshot, wire or
+closure-field change. Undercity Reaches, the suspend tick that removes the last counter, Takenuma, Golden City, Lorwyn
+Arena and Isle of Vesuva are not covered here.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_keyword_grant_8089_test.go`: the grant beside one probe trigger or board at a
+  time. Each case that no longer asks is played three times (skipped, the offered order, the reverse) and must end in
+  one game. The cases that still ask include three whose two orders are shown to end differently.
+- `effects/tests/to/trigger_independence_keyword_grant_guards_8089_test.go`: each refusal on its own, held to the reason
+  the prompt gives.
+- `effects/tests/to/trigger_independence_keyword_grant_newer_steps_8089_test.go`: the grant beside each step of the
+  eighty-sixth and eighty-seventh amendments, and beside Arixmethes; Salinae's copy of Blade Splicer and of a creature
+  that prints offspring still asks, and a paid one's copy does make an offspring token of its own.
+- `effects/tests/to/trigger_independence_offspring_8488_test.go`: the same comparison for Blade Splicer, Thopter
+  Engineer, a printed offspring creature, and printed and granted offspring together; copies and boards that still ask.
+- `effects/tests/p/planes_f003_test.go`: Ten Wizards Mountain's chaos roll, targeting a creature that gains flying and one
+  that does not.
+- `effects/tests/i/keyword_blind_test.go` holds every `KeywordBlind` declaration in the catalog to a board where every
+  permanent gains the listed keywords, and shows that wrong declarations are caught. `footprint_conformance_test.go` has a
+  case for each new primitive.
+
+**Back-out.** Dropping `CreaturesYouControlGainUntilEOT`'s `Footprint` and the `arrivingKeywordStatics` branch brings the
+prompts back.
+
+## Amendment 2026-12-27 (hundred and first) — what a cast trigger does, read off its spell (#8833, #8838) · Accepted · S75
+
+A sweep of every "whenever you cast a spell" row (#8833) found that most were still closures, so any two of them asked
+for an order, however plain. This amendment adds the steps they needed and converts the rows whose effect the steps
+describe exactly. The rest keep asking.
+
+1. **Amounts off the spell.** `ByCast{Amount, Make}` reads one number as the trigger resolves: the spell's mana value,
+   its number of colors, or how many spells (or noncreature spells) you or its caster have cast this turn. No described
+   step casts a spell or changes one on the stack, and a spell that has left is read as it last existed there
+   (CR 608.2h), so the number is the same in every order. The step is described with that number, and not at all when
+   it is 0. `TriggeringSpellMVAtLeast{N}` is the same reading as a condition.
+2. **The caster.** `DamageTheCaster`, `TheCasterLosesLife` and `TheCasterDraws` act on the player who cast the spell.
+3. **Chosen targets.** Pump, keyword, restriction, tap, untap, "tap or untap", lose all abilities, type counters, damage
+   and return to hand, each read against the targets the item has already chosen. Damage describes a death only when it
+   can kill. A row must declare its target clause.
+4. **The source.** Sacrifice, return to hand and tap of the item's own source, and removing a -1/-1 counter from it.
+   Fixed damage from a source is not affected by a pump, a +1/+1 counter or a keyword damage doesn't read on that
+   source, so those pairs no longer ask. Lifelink, deathtouch, infect, wither and toxic still do.
+5. **Loot, and untapping your nonland permanents** (Paradox Engine).
+6. **#8838.** Deeproot Waters' token, Hakbal's explore and its "put a land from your hand or draw", and the rows beside
+   them (Skysovereign, Merrow Reejerey, Warkite Marauder, Xolatoyac's attack row, Omo) use these steps. Hakbal beside
+   Svyelun and Deeproot Waters beside Defiler of Vigor still ask, because there the order matters.
+
+### What changed in play
+
+- A spell countered in response keeps the X it was cast with for Manaplasm, Geometric Nexus, Endrek Sahr, Shark
+  Typhoon, Metallurgic Summonings, Prismari Apprentice, and Dancing from Dark to Dawn (CR 608.2h). They read it as 0.
+- "For each of that spell's colors" (Ramos, Ancient Cornucopia) reads the color the spell has now, not its printed one.
+- "Tap it, and it doesn't untap" names the player who tapped it, so Icewrought Sentry and Solitary Sanctuary see it.
+- Jalira's Showroom waits for its draw to finish before the discard, and its prompt names the card.
+
+### What still asks, on purpose
+
+Rows that copy, counter or change a spell, cast one for free, dig through or search a library, or make a choice as they
+resolve; rows whose step would be refused anyway (a lifelink source, a type-changing static); and rows that each need a
+step of their own. #8833 lists them. Team pumps wait for #8757 and #8852, and self keyword grants for
+`FootprintKeywordOnSource`.
+
+**Measured.** A probe put each of 1,672 cards with a cast trigger beside Young Pyromancer (a sorcery is cast) and beside
+Beast Whisperer (a creature is cast), and played both orders. Over 3,344 boards the prompts fell from 458 to 360. No
+board asks that didn't before, no skipped prompt had orders that ended differently, and the four whose orders do
+differ still ask.
+
+No snapshot, wire or closure-field change; on-disk answer keys keep their names.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_cast_8833*_test.go`: each converted row beside a quiet trigger gives no prompt,
+  pairs whose order matters still ask, and what each row does is checked.
+- `game/cast_amount_footprint_test.go`: the amounts, and when a changed source spares fixed damage.
+- `effects/tests/ex/footprint_conformance_test.go`: a case for each step.
+
+## Amendment 2026-12-27 (hundred and fourth) — five "whenever you gain life" rows declare what they do (#8817) · Accepted · S75
+
+Blech, Loafing Pest, Spider-Man, Peter Parker, Heroic Feast, The Destined White Mage and Prize Pig were closures, so a
+life gain with one of them beside any other payoff asked for an order. Each now runs a step that says what it does.
+
+1. **Blech** is `FootprintCounterOnEachPermanentOfSubtypes`: one +1/+1 counter on each permanent its controller controls
+   with one or more of five subtypes. It is a new kind because the set is of permanents, not creatures, and one permanent
+   with two of the types gets one counter. It reads and writes each member, and beside another item that only puts +1/+1
+   counters on them it commutes.
+2. **Spider-Man** is `FootprintCounterOnTargets` and `FootprintGrantTargets`, whose new `Keywords` says the grant is those
+   keywords and no subtype. Indestructible stops only a destroy, so it is read past beside another item's +1/+1 counters
+   on the same creature. No other keyword is: hexproof, for one, changes whether a target is legal.
+3. **Heroic Feast** is `FootprintCounterOnTargets`, which already reads and writes every chosen target.
+4. **The Destined White Mage** is `FootprintCounterOnTargets` with a new `FullPartyN`, which makes the item read its
+   controller's party.
+5. **Prize Pig** is `FootprintCountersOnSourceThenUntap`. All it reads and changes is the Pig, so an item that touches the
+   Pig ties with it, below three ribbons and above.
+
+**A set counted by type.** An item that reads Blech's set or a party conflicts with an item that can change who is in it:
+one that puts a permanent with one of the types under that player, gives a permanent a type, changes who controls one, or
+can take a player out of the game whose permanent is in it. A party also conflicts with an item that takes a permanent
+off the battlefield. While a static or an emblem on the board sets types or copiable values, any item that changes
+something conflicts, since that static may read it. Two are read past: one that gives only basic land types, and a God's
+devotion on a God with none of the types.
+
+**Two checks widened, both toward asking.** The token a token adder makes beside another (Chatterfang's Squirrel) now
+counts as an entry for every set of creatures, not only for entry watchers. And a counter from an item the batch would
+cause is now held to the static-threshold check, as a counter from the batch itself is.
+
+### What still asks, on purpose
+
+- Prize Pig beside Archangel of Thune, or any other counter or untap on the Pig. The two mostly end alike, but the check
+  does not try to prove it.
+- Blech or the White Mage beside a token maker while Maskwood Nexus is out, where the order does change the counters.
+- Any of the counters on Voice of the Blessed as it crosses four.
+
+**An older gap, closed.** Items of one source and one label are taken as copies of one trigger, so one Prize Pig's
+triggers for different amounts were never asked about. With 3 and 1 life gained it ends with one ribbon or none, so such
+a batch now asks (`thresholdAmountsDiffer`). Equal amounts still don't.
+
+No snapshot, wire or closure-field change. What each card does, its label and Prize Pig's on-disk key are the same.
+
+### Tests
+
+- `effects/tests/to/trigger_order_lifegain_rows_8817_test.go`: batches of each row beside Ajani's Pridemate, Archangel of
+  Thune or another payoff, with no prompt, whose two orders end alike when asked for, and batches that still ask. With
+  the closures restored every no-prompt batch asks.
+- `game/lifegain_footprints_8817_test.go`: what conflicts with a set read by type, and what the new steps refuse.
+- `effects/tests/st/subtypes_only_land_types_8817_test.go`: a static declared `SubtypesOnly` gives only basic land types.
+- `effects/tests/ex/footprint_conformance_test.go`: a case for each step, the party's and the Pig's both ways.
+
+**Back-out.** Restoring the five closures brings the prompts back.
+
+## Amendment 2026-12-27 (hundred and fifth) — what a hit gives its controller (#8848) · Accepted · S75
+
+#8742's audit left six combat-damage rows with no footprint, so each asked beside every other trigger. All six are now
+described, and so are the cards written with the same helpers. New kinds are in `game/damage_reward_footprints.go`.
+
+1. **Ramirez DePietro, Pillager** ("exile the top card of that player's library … you may cast that card") is
+   `FootprintDamagedPlayerExilesTop`, Fallen Shinobi's step, with one card. Edward Kenway's second row and
+   Rev, Tithe Extractor's exile use the same step. Breeches, Brazen Plunderer doesn't: its one trigger covers every
+   opponent hit (#9065), which the step can't say, so it keeps asking.
+2. **Scion of Calamity** ("destroy target artifact or enchantment that player controls") is `FootprintDestroyTargets`.
+   So are Sunder Shaman, Throat Slitter, Rustmouth Ogre and the playtest Joven and Chandler.
+3. **Quartzwood Crasher** is `FootprintTokenSizedByDamage`: a created token whose power is the triggering damage. The
+   amount is settled before the batch exists, so a watcher of "power 4 or greater" is set aside for a hit of 3 and asks
+   for a hit of 4.
+4. **Orochi Soul-Reaver** is a Treasure, then `FootprintManifestThatPlayersTop`: the damaged player's library is
+   touched, and the 2/2 enters under Orochi's controller. That player may look at the card, so a "you may" beside it
+   still asks. The step is refused while a static could give the 2/2 a toughness of 0. Thieving Amalgam's upkeep row
+   is the same step for the player whose upkeep it is.
+5. **Misfortune Teller** is `FootprintExileGraveyardCardByType`. The target's types are read now, because a card in a
+   graveyard keeps them, and another item that moves the card ties on it. Only the matching reward is declared: a Rogue
+   for a creature card, a Treasure for a land card, both for a card that is both, and 3 life for any other card. The
+   row also triggers as the Teller enters, and it now says that no other permanent's entry sets it off
+   (`TriggeredAbility.OwnEntry`). Without that the Teller watched its own token.
+6. **Ink-Eyes, Servant of Oni** is `FootprintMayPutGraveyardTargetUnderYou`, decided as it resolves. It is described
+   only for a card that brings nothing another item can feel, which is the test a flickered card gets
+   (`returningCardInertLocked`). A legendary card, a commander, a card with an ability of its own, and any board with a
+   static that sets power or toughness still ask.
+
+### A creature that shrinks
+
+Destroying an artifact, or exiling a card from a graveyard, can lower the toughness of a creature that counts them.
+That creature can die (CR 704.5f), and a second item that raises the count or gives the creature a counter could have
+saved it had it gone first. An item now records that it can do this (`triggerAccess.shrinks`) while a static that
+isn't fixed is in play. It then asks beside any item that changes the board or a graveyard. This covers
+`FootprintDestroyTargets` everywhere, not only on these rows. Destroying a permanent only adds to the graveyards, so a
+static that grows with them and reads nothing else is set aside there: Grim Flayer's delirium says so
+(`StaticAbility.GrowsWithGraveyards`), and Tarmogoyf's kind already does (`GraveyardCDA`).
+
+The Crasher's token and the Teller's Rogue can also die as they enter, while a static could lower their toughness. Both
+steps then say that a creature may die. Other created tokens don't say so yet.
+
+### What still asks, on purpose
+
+- Each row beside another that works on the same card, permanent or library, and beside a watcher of what it does.
+- A commander in a graveyard as the target, for Ink-Eyes and the Teller: its owner may move it to the command zone
+  (CR 903.9).
+
+**Measured.** With #8742's probe (1,540 pairs, 1,465 of which reached damage), the prompts fell from 584 to 441. No pair
+asks that didn't before, and all 77 whose orders ended differently still ask. Of the 143 that went, 135 ended alike in
+every order, and 8 had more than four items and were not played out.
+
+No snapshot, wire or closure-field change, and what each card does is the same. Ink-Eyes' on-disk answer key keeps its
+name.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_damage_rewards_8848_test.go`: each row beside a counter and beside a token
+  gives no prompt, and asked in both orders it ends in the same state. Without the footprints each asks. Batches that
+  must still ask, two of which only the shrinking rule catches.
+- `effects/tests/ex/footprint_conformance_test.go`: a case for each step, the Teller's for each kind of card.
+- `effects/tests/ex/fixed_pt_grows_with_graveyards_test.go`: every static that says it only grows does.
+
+**Back-out.** Restoring the closures brings the prompts back.

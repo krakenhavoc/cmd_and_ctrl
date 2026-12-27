@@ -9,9 +9,11 @@ import {
   isPublicRoute,
   joinBoxFor,
   myTables,
+  needsOwnSeat,
   oauthCompleteTarget,
   returnRouteFor,
   routeRedirect,
+  unlistedTable,
 } from "./signedInHome";
 
 // ADR 0112 §1, the signed-in home: who stays on #/login, where the
@@ -242,7 +244,13 @@ describe("oauthCompleteTarget (§1 item 2)", () => {
   });
 
   it("never follows a return route that is not the decks page or an admin view", () => {
-    for (const bad of ["#/lobby", "#/games/g1", "https://evil.example/", "#/nowhere", ""]) {
+    for (const bad of [
+      "#/lobby",
+      "#/games/g1/reclaim?t=x",
+      "https://evil.example/",
+      "#/nowhere",
+      "",
+    ]) {
       expect(oauthCompleteTarget(sess("identified", USER), bad)).toBe("#/lobby");
     }
   });
@@ -301,8 +309,36 @@ describe("the admin views' gate (ADR 0124 §7)", () => {
   });
 
   it("stores nothing for any other gated route", () => {
-    for (const hash of ["#/lobby", "#/my-games", "#/games/g1"]) {
+    for (const hash of ["#/lobby", "#/my-games", "#/games/g1/join?t=abc"]) {
       expect(returnRouteFor(parseHash(hash), null, hash)).toBeNull();
+    }
+  });
+});
+
+describe("a table's address opened signed out (#8933)", () => {
+  const hash = "#/games/g1";
+  it("is stored, so the sign-in comes back to the table", () => {
+    expect(returnRouteFor(parseHash(hash), null, hash)).toBe(hash);
+    expect(oauthCompleteTarget(sess("identified", USER), hash)).toBe(hash);
+  });
+  it("is rebuilt from the table's id, whatever else the address held", () => {
+    const long = "#/games/g1?next=https://evil.example/";
+    const back = returnRouteFor(parseHash(long), null, long);
+    if (back !== null) expect(back).toMatch(/^#\/games\/[^/?:]+$/);
+  });
+  it("is not stored for someone who signed out at the table, or a session still there", () => {
+    expect(returnRouteFor(parseHash(hash), null, hash, true)).toBeNull();
+    expect(returnRouteFor(parseHash(hash), sess("identified", USER), hash)).toBeNull();
+  });
+  it("never follows a stored value that is not a page of this site", () => {
+    for (const bad of [
+      "https://evil.example/#/games/g1",
+      "//evil.example",
+      "#/games/g1/join?t=abc",
+      "#/games/g1?next=https://evil.example/",
+      "javascript:alert(1)",
+    ]) {
+      expect(oauthCompleteTarget(sess("identified", USER), bad)).toBe("#/lobby");
     }
   });
 });
@@ -331,6 +367,22 @@ describe("joinBoxFor (§1 item 3)", () => {
     expect(GUEST_CODE_MESSAGE).toBe(
       "This browser is seated as a guest. Open the invite link instead, or link Discord from your table's menu.",
     );
+  });
+});
+
+describe("needsOwnSeat: a table opened by its address (ADR 0162 §3)", () => {
+  it("asks for a signed-in person's seat at a table their session is not bound to", () => {
+    expect(needsOwnSeat(sess("identified", USER), "g1")).toBe(true);
+    expect(needsOwnSeat(sess("player", USER, { gameID: "g2" }), "g1")).toBe(true);
+    expect(needsOwnSeat(sess("spectator", USER, { gameID: "g2" }), "g1")).toBe(true);
+  });
+  it("leaves a seat at this table, a guest, an admin and a visitor alone", () => {
+    expect(needsOwnSeat(sess("player", USER, { gameID: "g1" }), "g1")).toBe(false);
+    expect(needsOwnSeat(sess("spectator", USER, { gameID: "g1" }), "g1")).toBe(false);
+    expect(needsOwnSeat(sess("player", NIL, { gameID: "g2" }), "g1")).toBe(false);
+    expect(needsOwnSeat(sess("identified", USER, { admin: true }), "g1")).toBe(false);
+    expect(needsOwnSeat(sess("admin"), "g1")).toBe(false);
+    expect(needsOwnSeat(null, "g1")).toBe(false);
   });
 });
 
@@ -394,16 +446,22 @@ describe("myTables: what the Lobby lists (§1 item 6, owner answer 3)", () => {
     expect(myTables(all, person, { admin: true, rejoinable })).toEqual(all);
   });
 
-  it("keeps a guest's view as it was", () => {
-    // A guest seat: its own table and the ones it created, else all.
-    expect(
-      myTables(all, sess("player", NIL), { admin: false, rejoinable }).map((g) => g.id),
-    ).toEqual(["g1", "mine-created"]);
-    const elsewhere = sess("player", NIL, { gameID: "gone" });
-    const noneOfMine = [game("a"), game("b")];
-    expect(myTables(noneOfMine, elsewhere, { admin: false, rejoinable })).toEqual(noneOfMine);
-    // A guest spectator sees the room.
-    expect(myTables(all, sess("spectator"), { admin: false, rejoinable })).toEqual(all);
+  it("shows a guest the table they are at and no other (#8943)", () => {
+    const opts = { admin: false, rejoinable };
+    expect(myTables(all, sess("player", NIL), opts).map((g) => g.id)).toEqual(["g1"]);
+    expect(myTables(all, sess("spectator"), opts).map((g) => g.id)).toEqual(["g1"]);
+    // At a practice table or a draft match, which are never listed.
+    const elsewhere = sess("player", NIL, { gameID: "unlisted" });
+    expect(myTables(all, elsewhere, opts)).toEqual([]);
+  });
+
+  it("finds the unlisted game a guest is seated at, and nobody else's", () => {
+    const elsewhere = { gameID: "unlisted" };
+    expect(unlistedTable(all, sess("player", NIL, elsewhere))).toBe("unlisted");
+    expect(unlistedTable(all, sess("player", NIL))).toBeNull();
+    expect(unlistedTable(all, sess("player", USER, elsewhere))).toBeNull();
+    expect(unlistedTable(all, sess("spectator", NIL, elsewhere))).toBeNull();
+    expect(unlistedTable(all, null)).toBeNull();
   });
 });
 

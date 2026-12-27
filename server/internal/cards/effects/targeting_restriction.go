@@ -37,7 +37,7 @@ func OpponentsCantTarget(label string, match CardPredicate, zones ...game.ZoneKi
 		Label: label,
 		Zones: zones,
 		Forbids: func(q game.TargetingQuery) bool {
-			if q.Controller == q.Source.Controller {
+			if !q.Game.IsOpponent(q.Source.Controller, q.Controller) {
 				return false
 			}
 			return match == nil || match(q.Game, q.Controller, q.Card)

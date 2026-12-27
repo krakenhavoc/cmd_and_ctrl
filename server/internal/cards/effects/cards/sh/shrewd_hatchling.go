@@ -36,8 +36,10 @@ func init() {
 			Effect:  effects.TargetCantBlockThisCreature("Shrewd Hatchling — can't block it"),
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.EveB1RemoveCounterOnCast("Shrewd Hatchling", "U"),
-			effects.EveB1RemoveCounterOnCast("Shrewd Hatchling", "R"),
+			effects.WheneverYouCast(effects.OfColor("U"), "Shrewd Hatchling — blue spell: remove a -1/-1 counter from this creature",
+				effects.Do(effects.RemoveFromThis{Kind: game.CounterMinusOne})),
+			effects.WheneverYouCast(effects.OfColor("R"), "Shrewd Hatchling — red spell: remove a -1/-1 counter from this creature",
+				effects.Do(effects.RemoveFromThis{Kind: game.CounterMinusOne})),
 		},
 	})
 }

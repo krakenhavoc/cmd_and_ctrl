@@ -23,7 +23,7 @@ import (
 // No simplification.
 func init() {
 	cast := effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-		return ev.Actor == source.Controller && !effects.IsActivePlayer(g, source.Controller)
+		return ev.Actor == source.Controller && effects.GapB127IsOpponentsTurn(g, source.Controller)
 	}, "Voracious Tome-Skimmer — you may pay 1 life to draw a card",
 		func(g *game.Game, item *game.StackItem) error {
 			return effects.MayPay{

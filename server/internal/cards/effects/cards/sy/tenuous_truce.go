@@ -32,7 +32,7 @@ func init() {
 		Name:         "Tenuous Truce",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantPlayer(effects.Opponent()),
-		Purpose:      game.Purpose{Aura: game.AuraHarm},
+		Purpose:      game.Purpose{Aura: game.AuraHarm, EnchantedPlayerDraws: 1},
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventBeginEndStep, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return source.AttachedTo.Kind == game.TargetPlayer && source.AttachedTo.ID != uuid.Nil && ev.Actor == source.AttachedTo.ID
@@ -41,14 +41,13 @@ func init() {
 				if err := (effects.DrawCards{N: 1}).Apply(ctx); err != nil {
 					return err
 				}
-				aura, ok := g.LookupCardForEffect(item.SourceCardID)
-				if !ok || aura.AttachedTo.Kind != game.TargetPlayer {
+				// "That player" is the one whose end step it is, whatever
+				// has become of the Aura since (#8893).
+				opponent := effects.TriggeringActor(item)
+				if p := g.PlayerByIDForEffect(opponent); p == nil || p.Eliminated {
 					return nil
 				}
-				if p := g.PlayerByIDForEffect(aura.AttachedTo.ID); p == nil || p.Eliminated {
-					return nil
-				}
-				return effects.DrawCards{Player: aura.AttachedTo.ID, N: 1}.Apply(ctx)
+				return effects.DrawCards{Player: opponent, N: 1}.Apply(ctx)
 			}),
 			effects.OncePerBatch(effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if source.AttachedTo.Kind != game.TargetPlayer || source.AttachedTo.ID == uuid.Nil {

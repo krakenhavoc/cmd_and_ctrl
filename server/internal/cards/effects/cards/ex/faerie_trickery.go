@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "bbe370ba-412b-4052-89d9-2d0ae4928118",
 		Name:         "Faerie Trickery",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Targets:      effects.TargetSpell("target non-Faerie spell", effects.Not(effects.HasSubtype("Faerie"))),
 		OnResolve:    effects.CounterFirstTargetAndExile,
 	})

@@ -25,7 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "7dde4eb6-e9d7-4259-abc2-3af738e0f00f",
 		Name:         "Foil",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Completeness: effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{effects.DiscardEachInstead("an Island card and another card",
 			effects.SacrificeSubtype("an Island card", "Island"), effects.AnyCard("another card"))},

@@ -459,6 +459,12 @@ func Opponent() PlayerPredicate {
 	}
 }
 
+// AnotherPlayer passes for players other than the caster, a teammate
+// included: "another target player" (Splinter, Aging Champion).
+func AnotherPlayer() PlayerPredicate {
+	return func(_ *game.Game, caster uuid.UUID, p *game.Player) bool { return p.ID != caster }
+}
+
 // --- spec constructors ------------------------------------------
 
 // TargetAny — "any target" (CR 115.4): a player, creature,
@@ -498,7 +504,10 @@ func TargetPlayer(label string, preds ...PlayerPredicate) *game.TargetSpec {
 // TargetCreature — "target creature" narrowed by predicates
 // (NonBlack(), OpponentControls(), PowerLE(2), …).
 func TargetCreature(label string, preds ...CardPredicate) *game.TargetSpec {
-	return BattlefieldSpec("creature", label, And(append([]CardPredicate{Creature()}, preds...)...))
+	spec := BattlefieldSpec("creature", label, And(append([]CardPredicate{Creature()}, preds...)...))
+	// With no predicate it asks only whether the candidate is a creature.
+	spec.KeywordBlind = len(preds) == 0
+	return spec
 }
 
 // TargetPermanent — "target permanent" narrowed by predicates

@@ -117,7 +117,11 @@ type scheduledView struct {
 	OpenSeats     int              `json:"open_seats"`
 	Waitlist      int              `json:"waitlist"`
 	Options       schedule.Options `json:"options"`
-	IsHost        bool             `json:"is_host,omitempty"`
+	// MovedFrom is the start before the plan's last move, Unix
+	// milliseconds, until the doors open: only for a caller whose
+	// reservation, or whose saved seat, is older than the move (#8877).
+	MovedFrom int64 `json:"moved_from,omitempty"`
+	IsHost    bool  `json:"is_host,omitempty"`
 	// MovesLeft is the host's only.
 	MovesLeft *int `json:"moves_left,omitempty"`
 	// DiscordEvent is the host's only, and only where the Discord event
@@ -155,6 +159,9 @@ type scheduleBody struct {
 	LFG           bool   `json:"lfg,omitempty"`
 	Results       bool   `json:"results,omitempty"`
 	Planechase    bool   `json:"planechase,omitempty"`
+	Vanguard      bool   `json:"vanguard,omitempty"`
+	Ranks         bool   `json:"ranks,omitempty"`
+	Casual        bool   `json:"casual,omitempty"`
 	Setup         string `json:"setup,omitempty"`
 	FillBots      bool   `json:"fill_bots,omitempty"`
 	// EveryWeeks repeats the table (slice 8): 1 weekly, 2 every other
@@ -177,12 +184,15 @@ type schedulePatchBody struct {
 	LFG           *bool   `json:"lfg,omitempty"`
 	Results       *bool   `json:"results,omitempty"`
 	Planechase    *bool   `json:"planechase,omitempty"`
+	Vanguard      *bool   `json:"vanguard,omitempty"`
+	Ranks         *bool   `json:"ranks,omitempty"`
+	Casual        *bool   `json:"casual,omitempty"`
 	Setup         *string `json:"setup,omitempty"`
 	FillBots      *bool   `json:"fill_bots,omitempty"`
 }
 
 func (b schedulePatchBody) options() bool {
-	return b.VoiceRoom != nil || b.LFG != nil || b.Results != nil || b.Planechase != nil || b.Setup != nil || b.FillBots != nil
+	return b.VoiceRoom != nil || b.LFG != nil || b.Results != nil || b.Planechase != nil || b.Vanguard != nil || b.Ranks != nil || b.Casual != nil || b.Setup != nil || b.FillBots != nil
 }
 
 // scheduleCaller is the signed-in person behind a schedule route, once
@@ -312,6 +322,13 @@ func msOrZero(t time.Time) int64 {
 	return t.UnixMilli()
 }
 
+// movedFrom is the view's moved_from for someone who reserved, or was
+// saved a seat, at since: 0 when the plan has not moved since.
+func movedFrom(p schedule.Plan, since time.Time) int64 {
+	from, _ := p.MovedSince(since)
+	return msOrZero(from)
+}
+
 func seatState(s schedule.State) bool {
 	return s == schedule.StateSeat || s == schedule.StateHeld || s == schedule.StateSeated
 }
@@ -358,6 +375,9 @@ func viewOf(c Config, p schedule.Plan, rs []schedule.RSVP, viewer auth.Principal
 	}
 	v.OpenSeats = c.Lobby.planOpenSeats(p, seats, held, seated)
 	onList := mine != nil && mine.OnList()
+	if onList && !isHost {
+		v.MovedFrom = movedFrom(p, mine.At)
+	}
 	if isHost {
 		v.IsHost = true
 		left := max(0, schedule.MaxMoves-p.Moves)
@@ -462,18 +482,17 @@ func listScheduled(c Config, w http.ResponseWriter, r *http.Request) error {
 	out := scheduledListResponse{Plans: make([]scheduledView, 0, len(all)), MaxUpcomingPerHost: schedule.MaxUpcomingPerHost}
 	var lastMade time.Time
 	// Seats saved for the caller (slice 9) read as theirs.
-	savedForMe := map[string]bool{}
+	savedForMe := map[string]time.Time{}
 	if p.UserID != uuid.Nil {
-		if mine, serr := c.Schedule.SavedFor(r.Context(), p.UserID.String()); serr == nil {
-			for _, it := range mine {
-				savedForMe[it.Plan.ID] = true
-			}
+		if mine, serr := c.Schedule.SavedAtFor(r.Context(), p.UserID.String()); serr == nil {
+			savedForMe = mine
 		}
 	}
 	for _, it := range all {
 		v := viewOf(c, it.Plan, it.RSVPs, p, p.UserID != uuid.Nil, false)
-		if v.You == nil && savedForMe[it.Plan.ID] {
+		if at, ok := savedForMe[it.Plan.ID]; ok && v.You == nil {
 			v.You = &scheduledYou{State: stateSaved}
+			v.MovedFrom = movedFrom(it.Plan, at)
 		}
 		out.Plans = append(out.Plans, v)
 		// §2: /c2-schedule's zone defaults to the person's last plan's.
@@ -521,6 +540,7 @@ func postScheduled(limit *ratelimit.Limiter) lobbyHandler {
 			Zone: body.Zone, Players: body.Players,
 			Options: schedule.Options{
 				VoiceRoom: body.VoiceRoom, LFG: body.LFG, Results: body.Results, Planechase: body.Planechase,
+				Vanguard: body.Vanguard, Ranks: body.Ranks, Casual: body.Casual,
 				Setup: strings.TrimSpace(body.Setup), FillBots: body.FillBots,
 			},
 			EveryWeeks: body.EveryWeeks,
@@ -590,6 +610,9 @@ func patchScheduled(limit *ratelimit.Limiter) lobbyHandler {
 			set(&o.LFG, body.LFG)
 			set(&o.Results, body.Results)
 			set(&o.Planechase, body.Planechase)
+			set(&o.Vanguard, body.Vanguard)
+			set(&o.Ranks, body.Ranks)
+			set(&o.Casual, body.Casual)
 			set(&o.FillBots, body.FillBots)
 			if body.Setup != nil {
 				o.Setup = strings.TrimSpace(*body.Setup)

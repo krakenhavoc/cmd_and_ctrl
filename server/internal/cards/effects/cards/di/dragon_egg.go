@@ -23,8 +23,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"defender"},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Dragon Egg — create a 2/2 red Dragon",
+			// #8834: the 2/2 flier it leaves is declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Dragon Egg — create a 2/2 red Dragon",
 				effects.Do(effects.CreateToken{Template: effects.NestingDragonDragonToken(), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 2, CreatureTokenToughness: 2, CreatureTokenKeywords: "flying"}),
 		},
 	})
 }

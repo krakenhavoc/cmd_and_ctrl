@@ -75,7 +75,8 @@
             class="option"
             class:mine={isMine}
             onclick={() => castBallot(i)}
-            aria-pressed={isMine}
+            aria-pressed={viewerID ? isMine : undefined}
+            disabled={!viewerID}
           >
             <span class="option-text">{option}</span>
             <span class="option-tally">{count}</span>
@@ -142,8 +143,7 @@
   }
   .initiator {
     font-size: 10px;
-    color: var(--fg-dim);
-    text-transform: lowercase;
+    color: var(--fg-muted);
   }
   .options {
     list-style: none;
@@ -172,7 +172,12 @@
       background 140ms var(--ease),
       border-color 140ms var(--ease);
   }
-  .option:hover {
+  /* #8844: a spectator reads the vote and has no ballot. */
+  .option:disabled {
+    cursor: default;
+    opacity: 1;
+  }
+  .option:hover:not(:disabled) {
     background: color-mix(in srgb, var(--magenta) 10%, transparent);
     border-color: color-mix(in srgb, var(--magenta) 60%, transparent);
   }
@@ -181,6 +186,11 @@
     border-color: var(--magenta);
     color: #e1d3ff;
     box-shadow: 0 0 14px color-mix(in srgb, var(--magenta) 25%, transparent);
+  }
+  .topic,
+  .option-text {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
   .option-text {
     flex: 1;

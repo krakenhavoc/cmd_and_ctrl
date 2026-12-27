@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "2f0741f9-802b-4761-8094-7b1f3ea1a424",
 		Name:         "Dissolve",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove, Scry: 1},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Scry: 1, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Targets:      effects.TargetSpell("target spell"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := effects.CounterTheTargetSpell(item, ctx); err != nil {

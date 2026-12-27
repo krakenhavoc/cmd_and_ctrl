@@ -58,6 +58,8 @@ import (
 //   - BlockersFromCombat without AnswerMakesBlocker (#8052);
 //   - DamagesUntargetedPlayer anywhere but the card, a spell's mode, or an
 //     activated or triggered row (#7313);
+//   - TapsCreature anywhere but an activated row, or beside Answers other
+//     than AnswerRestrict (#8258);
 //   - EdictPlayer off a triggered row, or without AnswerRemove (#7595);
 //   - NeedsExiledCard off an activated row (#7459), or ExiledCardForToken
 //     without it (#6665);
@@ -86,6 +88,7 @@ import (
 //   - YesSpellTax off a triggered row, or not positive (#7574);
 //   - Aura anywhere but the card, or a value other than benefit or
 //     harm (#3309);
+//   - EnchantedPlayerDraws below zero or without Aura (#9072);
 //   - ExtraLandDrops anywhere but the card, or on a card whose
 //     AdditionalLandPlays says a different number (#2678);
 //   - LandfallExtraTriggers anywhere but the card, or on a card with
@@ -120,6 +123,8 @@ import (
 //     condition or kind that is not declared (#6655);
 //   - PlayerSacrifices off an upkeep trigger, and SacrificedWithout off a
 //     triggered row (#7617);
+//   - EachPlayerSacrificesX off a triggered row or without AnswerRemove,
+//     and CountersPerSacrificed without it (#8951);
 //   - CommanderGrant off the card, giving nothing, or with a Does that
 //     does not say when it fires (#8402, ADR 0251);
 //   - NeedsLandTypes off the card, or naming a word that is no land type
@@ -356,6 +361,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.Aura != "" && p.Aura != game.AuraBenefit && p.Aura != game.AuraHarm {
 		fail("sets an Aura other than benefit or harm (#3309)")
 	}
+	if p.EnchantedPlayerDraws < 0 || p.EnchantedPlayerDraws > 0 && p.Aura == "" {
+		fail("sets EnchantedPlayerDraws below zero or without Aura — it is what an Aura on a player gives that player (#9072)")
+	}
 	if p.LandfallExtraTriggers != 0 && slot != PurposeOnCard {
 		fail("sets LandfallExtraTriggers off the card — a landfall doubler is the card's own static (#3146)")
 	}
@@ -433,6 +441,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if k := p.EntersTreasuresPer; k != "" && (slot != PurposeOnCard || (k != game.EntersTreasuresPerArtifactOrEnchantment && k != game.EntersTreasuresPerArtifact)) {
 		fail(fmt.Sprintf("sets EntersTreasuresPer %q off the card, or naming an unknown kind (#6655)", k))
+	}
+	if p.DamageSacrificesPermanents && slot != PurposeOnCard {
+		fail("sets DamageSacrificesPermanents off the card — it says what damage to the creature does (#7727)")
 	}
 	if p.NeedsLandTypes != "" && slot != PurposeOnCard {
 		fail("sets NeedsLandTypes off the card — it says when the whole spell does nothing (#7442)")
@@ -631,6 +642,12 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	default:
 		fail("names an EdictPlayer this build does not know (#7595)")
 	}
+	if p.EachPlayerSacrificesX != "" && (p.EachPlayerSacrificesX != game.SacrificesCreature || slot != PurposeOnTriggered || !p.Answers.Has(game.AnswerRemove)) {
+		fail("sets EachPlayerSacrificesX off a triggered row, without AnswerRemove, or to an unknown kind of permanent — it is what a cast trigger takes for the spell's X (#8951)")
+	}
+	if p.CountersPerSacrificed < 0 || p.CountersPerSacrificed > 0 && p.EachPlayerSacrificesX == "" {
+		fail("sets CountersPerSacrificed below zero or without EachPlayerSacrificesX — it is what each permanent so sacrificed adds to the source (#8951)")
+	}
 	if p.PreventsCombatDamageOnly && !p.Answers.Has(game.AnswerPrevent) {
 		fail("sets PreventsCombatDamageOnly without AnswerPrevent — it narrows the prevent answer it sits beside (#7251)")
 	}
@@ -643,6 +660,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.DamagesUntargetedPlayer && slot != PurposeOnCard && slot != PurposeOnSpellMode && slot != PurposeOnActivated &&
 		slot != PurposeOnAnyPlayerActivated && slot != PurposeOnTriggered {
 		fail("sets DamagesUntargetedPlayer off the card, a spell's mode, or an activated or triggered row — nothing reads it there (#7313)")
+	}
+	if p.TapsCreature && (!onActivated(slot) || p.Answers&^game.AnswerRestrict != 0) {
+		fail("sets TapsCreature off an activated row or beside Answers other than AnswerRestrict — it says that tapping its target creature is all the row does, which has its own windows (#8258)")
 	}
 	if p.NeedsExiledCard && slot != PurposeOnActivated {
 		fail("sets NeedsExiledCard off an activated row — it says the row does nothing while no card is exiled with its source (#7459)")
@@ -1084,8 +1104,14 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	default:
 		fail("sets CastSpells to an unknown kind of spell " + strconv.Quote(p.CastSpells) + " (#7080)")
 	}
-	if p.FiresSubtype != "" && p.Fires != game.FiresYouCast && p.Fires != game.FiresCreatureAttacks {
-		fail("sets FiresSubtype on a row that fires neither on its controller casting a spell nor on each creature its controller attacks with (#8385)")
+	if p.FiresSubtype != "" && p.Fires != game.FiresYouCast && p.Fires != game.FiresCreatureAttacks && p.Fires != game.FiresYourCardBinned {
+		fail("sets FiresSubtype on a row that fires neither on its controller casting a spell, nor on each creature its controller attacks with (#8385), nor on a card put into its controller's graveyard (#8698)")
+	}
+	if p.Fires == game.FiresYourCardBinned && p.FiresSubtype == "" {
+		fail("fires on a card put into its controller's graveyard without the FiresSubtype it must have (#8698)")
+	}
+	if sp := p.SacrificePayoff; sp != nil && !sp.Of.Known() {
+		fail(fmt.Sprintf("sets Fires on an optional sacrifice whose Of is %q — name the class given up, so the bot can price the firing before the prompt (#8698)", sp.Of))
 	}
 	if p.DamageEachOpponentCastMV && p.Fires != game.FiresYouCast {
 		fail("sets DamageEachOpponentCastMV on a row that does not fire on its controller casting a spell (#7080)")
@@ -1198,7 +1224,8 @@ func checkResolutionMana(rm *game.ResolutionMana, slot PurposeSlot, fail func(st
 // trigger declares its rider on the card, as Mulldrifter's draws are,
 // and a modal trigger's bullet on that bullet. The one exception is a
 // discover on a row that fires at its controller's end step, which the
-// bot prices per firing (Chimil, the Inner Sun, #8388).
+// bot prices per firing (Chimil, the Inner Sun, #8388), or on its source's
+// death, which it takes off a kill of that source (Dinosaur Egg, #8831).
 func checkRiders(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	if p.Scry < 0 || p.Learn < 0 || p.Discover < 0 || p.Amass < 0 || p.RingTempts < 0 || p.Populate < 0 || p.Proliferate < 0 {
 		fail("has a negative rider (#4978)")
@@ -1206,9 +1233,12 @@ func checkRiders(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	if p.Surveil < 0 || (p.Surveil != 0 && slot != PurposeOnCard && slot != PurposeOnActivated) {
 		fail("sets Surveil below 0 or on a triggered row — it is what a spell or an activation surveils as it resolves (#7150, #6699)")
 	}
-	endStepDiscover := p.Discover != 0 && p.Fires == game.FiresYourEndStep
-	if slot == PurposeOnTriggered && (p.Scry != 0 || p.Learn != 0 || (p.Discover != 0 && !endStepDiscover) || p.Amass != 0 || p.RingTempts != 0 || p.Populate != 0 || p.Proliferate != 0) {
-		fail("declares a rider (scry, learn, discover, amass, the Ring tempting, populate, proliferate) on a triggered row, which nothing reads — an enters trigger's rider is the card's own purpose (#4978); only a your_end_step row may declare a discover (#8388)")
+	pricedDiscover := p.Discover != 0 && (p.Fires == game.FiresYourEndStep || p.Fires == game.FiresSelfDies)
+	if c := p.DiscoverCounted; c != "" && (c != game.DiscoverCountSourceToughness || slot != PurposeOnTriggered || p.Fires != game.FiresSelfDies || p.Discover != 0) {
+		fail("sets DiscoverCounted off a self_dies row, to a count other than source_toughness, or beside Discover: a counted discover has no printed number (#8831)")
+	}
+	if slot == PurposeOnTriggered && (p.Scry != 0 || p.Learn != 0 || (p.Discover != 0 && !pricedDiscover) || p.Amass != 0 || p.RingTempts != 0 || p.Populate != 0 || p.Proliferate != 0) {
+		fail("declares a rider (scry, learn, discover, amass, the Ring tempting, populate, proliferate) on a triggered row, which nothing reads — an enters trigger's rider is the card's own purpose (#4978); only a your_end_step or a self_dies row may declare a discover (#8388, #8831)")
 	}
 }
 
@@ -1374,7 +1404,10 @@ func checkSacrificePayoff(s *game.SacrificePayoff, slot PurposeSlot, fail func(s
 	default:
 		fail("deals sacrifice damage to an unknown class " + strconv.Quote(string(s.DamageTo)) + " (#7668)")
 	}
-	if *s == (game.SacrificePayoff{}) {
+	if s.Of != "" && !s.Of.Known() {
+		fail("gives up an unknown class " + strconv.Quote(string(s.Of)) + " (#8698)")
+	}
+	if *s == (game.SacrificePayoff{Of: s.Of}) {
 		fail("is a sacrifice payoff that pays nothing (#6984)")
 	}
 }
@@ -2002,6 +2035,12 @@ func checkTargetPurposes(name, where string, p game.Purpose, stmt *game.TargetSp
 		if e.Redirects && (e.HasPlayerAmount() || e.Damage != 0 || e.DamageIsX || e.UntilEndOfTurn != "" || e.Lasting != "" || e.Bites || e.PhasesOut || e.Copies || !e.Returns.IsZero()) {
 			fail(fmt.Sprintf("redirects slot %d beside another change to the same pick (#6764)", e.Slot))
 		}
+		if e.Counters && !clause.Abilities && !slices.Contains(clause.Zones, game.ZoneStack) {
+			fail(fmt.Sprintf("counters slot %d, whose clause %q cannot target a spell or an ability on the stack (#7787)", e.Slot, clause.Label))
+		}
+		if e.Counters && (e.Copies || e.Redirects || e.Exiles || e.HasPlayerAmount()) {
+			fail(fmt.Sprintf("counters slot %d beside another change to the same pick (#7787)", e.Slot))
+		}
 		if r := e.Returns; !r.IsZero() {
 			// #7977: a counter's clause picks a spell, and pays its
 			// controller (Swan Song's Bird, Arcane Denial's cards).
@@ -2326,6 +2365,13 @@ func TapsTarget(slot int) game.TargetPurpose {
 	return game.TargetPurpose{Slot: slot, Taps: game.TapEffectTap}
 }
 
+// TapsCreature is the purpose of an activated row whose whole effect is to
+// tap the creature it targets (#8258): "{T}: Tap target creature." Smart
+// auto-pass stops for it only while the tap can keep the target out of a
+// combat (game.Purpose.TapsCreature). A row that stuns, holds its target
+// tapped, or can tap an artifact or a land does not declare it.
+func TapsCreature() game.Purpose { return game.Purpose{TapsCreature: true} }
+
 // TapsOrUntapsTarget is TapsTarget for "you may tap or untap target
 // permanent" (Merrow Reejerey, #7627).
 func TapsOrUntapsTarget(slot int) game.TargetPurpose {
@@ -2358,6 +2404,15 @@ func PhasesOutTarget(slot int) game.TargetPurpose {
 // does, not as a counter of the bot's own spell.
 func CopiesTarget(slot int) game.TargetPurpose {
 	return game.TargetPurpose{Slot: slot, Copies: true}
+}
+
+// CountersTarget is the target entry for a clause that counters its pick
+// on the stack and does nothing else to it (CR 701.6a, #7787):
+// Counterspell's "counter target spell". Smart auto-pass reads it: a
+// counter whose every pick can't be countered answers nothing. Not for a
+// clause that returns, exiles, copies or redirects its pick.
+func CountersTarget(slot int) game.TargetPurpose {
+	return game.TargetPurpose{Slot: slot, Counters: true}
 }
 
 // RedirectsTarget is the target entry for a clause that changes the
@@ -2684,6 +2739,19 @@ func TriggerEdictOf(who game.EdictPlayer, t game.TriggeredAbility) game.Triggere
 func TriggerUpkeepEdict(fires game.TriggerFrequency, t game.TriggeredAbility) game.TriggeredAbility {
 	t = TriggerEdictOf(game.EdictEventActor, t)
 	t.Purpose.Fires, t.Purpose.PlayerSacrifices = fires, game.SacrificesCreature
+	return t
+}
+
+// TriggerCastEdictX is TriggerEdict for "when you cast this spell, each
+// player sacrifices X creatures. This creature enters with <n> +1/+1
+// counters on it for each creature sacrificed this way" (#8951), with what
+// it takes and what the source gains declared, so a bot prices the X it
+// announces. perSacrificed is n, 0 when the source gains nothing.
+//
+//	TriggerCastEdictX(2, WhenYouCastThisSpell("Gluttonous Hellkite — each player sacrifices X creatures; ...", ...))
+func TriggerCastEdictX(perSacrificed int, t game.TriggeredAbility) game.TriggeredAbility {
+	t = TriggerEdict(t)
+	t.Purpose.EachPlayerSacrificesX, t.Purpose.CountersPerSacrificed = game.SacrificesCreature, perSacrificed
 	return t
 }
 

@@ -59,10 +59,7 @@ func init() {
 }
 
 func nissaStewardOfElementsLook(g *game.Game, item *game.StackItem) error {
-	loyalty := 0
-	if c, ok := g.LookupCardForEffect(item.SourceCardID); ok {
-		loyalty = c.Counters[game.CounterLoyalty]
-	}
+	loyalty := effects.SourceCounters(effects.NewContext(g, item), game.CounterLoyalty)
 	looked := g.LookAtTopOfLibraryForEffect(item.Controller, 1)
 	if len(looked) == 0 {
 		return nil

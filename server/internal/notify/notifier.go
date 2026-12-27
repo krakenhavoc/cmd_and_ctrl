@@ -162,9 +162,11 @@ type clock struct {
 	// since is when this Notifier first saw the engine waiting on the
 	// seat, in this unbroken stretch of waiting.
 	since time.Time
-	// firedAt is when "your turn" last went out (or was held back by
-	// the window) for this stretch, zero for not yet. Acting or coming
-	// back starts a new stretch, which may fire again.
+	// firedAt is when "your turn" last went out for this stretch, zero
+	// for not yet. Acting or coming back starts a new stretch, which may
+	// fire again. One the window holds back has not gone out: it stays
+	// due, and goes when the window has passed if the seat is still
+	// waited on and still away (#8932).
 	firedAt time.Time
 }
 
@@ -365,7 +367,7 @@ func (n *Notifier) pruneWindow(now time.Time) {
 
 // claim reports whether user may be sent a DM about game now, and if
 // so takes the window. The window is taken before the send, whatever
-// the send's outcome: a notification is never retried late (§4).
+// the send's outcome: a send that failed is never retried late (§4).
 func (n *Notifier) claim(user, game uuid.UUID, now time.Time) bool {
 	n.mu.Lock()
 	defer n.mu.Unlock()
@@ -450,8 +452,7 @@ func (n *Notifier) tickEvents(ctx context.Context, now time.Time, active map[uui
 // is for, while the table still stands warned for the same closing time:
 // a move since takes it back, and a later warning queues its own. A
 // person the rate window holds back is tried again once the window has
-// passed, rather than dropped: unlike "your turn", the warning is still
-// true then, and there is only one.
+// passed, rather than dropped: the warning is still true then.
 func (n *Notifier) idleWarning(ctx context.Context, now time.Time, active map[uuid.UUID]Prefs, t Table, ev event) {
 	if t.State != StateActive || !t.IdleCloseAt.Equal(ev.closesAt) {
 		return
@@ -532,6 +533,7 @@ func (n *Notifier) tickTurns(ctx context.Context, now time.Time, active map[uuid
 			waiting, acted := n.cfg.Tables.Waiting(t.ID, s.PlayerID)
 			away, left := n.cfg.Presence.SeatAway(t.ID, s.PlayerID)
 			if n.turnDue(k, now, waiting, acted, away, left) && n.claim(s.UserID, t.ID, now) {
+				n.turnFired(k, now)
 				send = append(send, due{t, s.UserID})
 			}
 		}
@@ -589,8 +591,16 @@ func (n *Notifier) turnDue(k seatKey, now time.Time, waiting bool, acted time.Ti
 	if !c.firedAt.IsZero() && !start.After(c.firedAt) {
 		return false
 	}
-	c.firedAt = now
 	return true
+}
+
+// turnFired records that "your turn" went out for the seat's stretch.
+func (n *Notifier) turnFired(k seatKey, now time.Time) {
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	if c := n.clocks[k]; c != nil {
+		c.firedAt = now
+	}
 }
 
 func latest(ts ...time.Time) time.Time {

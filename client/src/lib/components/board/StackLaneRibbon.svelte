@@ -111,19 +111,21 @@
           enabled={model.priority.viewerHolds}
           onActivate={controls.activate}
         />
-        <button
-          type="button"
-          class="act counter-btn"
-          disabled={!model.priority.viewerHolds}
-          aria-label={`Counter ${item.name}`}
-          onclick={(e) => {
-            e.stopPropagation();
-            controls.counter(item);
-          }}
-          title={counterTitle()}
-        >
-          Counter
-        </button>
+        {#if controls.counter}
+          <button
+            type="button"
+            class="act counter-btn"
+            disabled={!model.priority.viewerHolds}
+            aria-label={`Counter ${item.name}`}
+            onclick={(e) => {
+              e.stopPropagation();
+              controls.counter?.(item);
+            }}
+            title={counterTitle()}
+          >
+            Counter
+          </button>
+        {/if}
       </div>
     {/each}
   </div>
@@ -236,7 +238,7 @@
     font-size: 10.5px;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .r-item.top .r-badge {
     color: var(--accent);

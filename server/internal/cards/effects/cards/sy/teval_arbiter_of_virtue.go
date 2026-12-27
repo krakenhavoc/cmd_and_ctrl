@@ -22,10 +22,10 @@ import (
 // delve is a way to pay and nothing else (CR 702.66b): the mana value
 // is untouched, and a second source of delve adds nothing (CR 702.66c).
 //
-// The trigger reads the spell's mana value as it triggers, with X at
-// the value announced for it (CR 202.3e; the 2025-04-04 ruling), and
-// carries it on the item, because the spell may have resolved or been
-// countered by the time the trigger resolves. Delving does not lower it
+// The trigger reads the spell's mana value as it resolves, with X at
+// the value announced for it (CR 202.3e; the 2025-04-04 ruling), off the
+// spell on the stack or, if it was countered in response, as it last
+// existed there (CR 608.2h). Delving does not lower it
 // (CR 202.3; ADR 0100 §1): a Treasure Cruise that delved seven still
 // costs its caster 8 life.
 //
@@ -46,21 +46,9 @@ func init() {
 			Key:       tevalArbiterOfVirtueLabel,
 			// A fill-in Build (ADR 0041 P9): the mana value is a fact of
 			// the cast; the effect is the row's.
-			Build: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {
-				mv := 0
-				if spell, ok := g.LookupCardForEffect(ev.CardID); ok {
-					mv, _ = g.ManaValueForEffect(spell)
-				}
-				item := game.NewTriggeredItem(source, tevalArbiterOfVirtueLabel)
-				item.Params.Amount = mv
-				return item
-			},
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				if item.Params.Amount <= 0 {
-					return nil
-				}
-				return g.ChangePlayerLifeForEffect(item.SourceCardID, item.Controller, -item.Params.Amount)
-			},
+			Effect: effects.Do(effects.ByCast{Amount: game.CastAmountManaValue, Make: func(n int) effects.Applier {
+				return effects.GainLife{Amount: -n}
+			}}),
 		}},
 	})
 }

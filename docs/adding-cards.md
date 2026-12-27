@@ -505,6 +505,10 @@ rewrite any old name it brought.
    102.3, #8732), and a coverage test holds each file to the printed
    wording. In a hand-written check, ask `g.IsOpponent(you, c.Controller)`
    for an opponent, never `c.Controller != you`.
+   The same goes for a seat, an event's player, an owner or "an
+   opponent's turn" (#8805). For "each other player" and "another player",
+   which keep the teammate, use `ctx.OtherPlayers()`, `OtherPlayers` and
+   `AnotherPlayer()`.
    Predicates compose with `And` / `Or` / `Not`; add missing ones to
    `targets.go`, not to the card file. Multi-target clauses set the
    count on the same spec — `TargetCreature("two target nonartifact
@@ -3429,6 +3433,10 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   whose triggered mana ability adds mana for the land's controller
   (Wild Growth) declares `AuraBenefit` too
   (`TestLandAurasThatAddManaDeclareAuraBenefit`, #6699).
+- **An Aura on a player that lets that player draw as well as you** also
+  declares `EnchantedPlayerDraws`, the cards each of the two draws on that
+  player's turn (Tenuous Truce 1, #9072). A bot then puts it where the gift
+  helps least, not on the table leader as it puts a Curse.
 - **A spell whose every target is "up to" or "any number", and whose
   whole effect is on what it picks, declares `EmptyWhen:
   game.EmptyWithoutTargets`** (#8414, #8689), so the bot doesn't cast it
@@ -3463,6 +3471,10 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
 - **Draws, lands, tutors and tokens** are declared for the curated decks'
   cards (`TestCuratedDeckPurposes` in `internal/decks`). An amount that
   is X or counted at resolution is not declared.
+- **"When you cast this spell, each player sacrifices X creatures"** is
+  `effects.TriggerCastEdictX(n, WhenYouCastThisSpell(…))`: n is the +1/+1
+  counters the source enters with for each creature so sacrificed
+  (Gluttonous Hellkite 2, #8951), 0 for none. A bot then prices the X.
 - **`DeathPayoff`** goes on the triggered row that pays out when a
   creature its controller controls dies (Blood Artist, Grave Pact).
 - **`TriggeredAbility.DamagedPayoff`** (not a purpose field) marks a
@@ -3590,6 +3602,18 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   ([#6693](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6693)). The
   bot prices it creature by creature after blocks. An X the text defines
   ("where X is the number of cards in your hand") declares none.
+  A "when this creature dies" row that makes tokens for its controller
+  declares them, or the bot prices killing the creature as if nothing came
+  back: Mausoleum Guard's is `game.Purpose{Fires: game.FiresSelfDies, Tokens:
+  2, CreatureTokens: 2, CreatureTokenPower: 1, CreatureTokenToughness: 1,
+  CreatureTokenKeywords: "flying"}`, and a Treasure is `Fires` and `Tokens`
+  alone. `TestDiesRowsDeclareTheirTokens` fails on a card that doesn't; a row
+  a `Purpose` can't describe (a condition, a cost, a size or count that
+  varies) goes on that test's list with the reason
+  ([#8834](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8834)). A death
+  that discovers declares `Discover`, or `DiscoverCounted:
+  game.DiscoverCountSourceToughness` for Dinosaur Egg's X
+  ([#8831](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8831)).
   "Whenever an opponent draws a card" fires `game.FiresOpponentDraw`, with
   what one card pays: Consecrated Sphinx is `game.Purpose{Fires:
   game.FiresOpponentDraw, Draws: 2}`, Razorkin Needlehead `DrawerLosesLife:
@@ -3655,6 +3679,17 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   "quest", Threshold: 7, Pump: game.Pump{Power: 5, Toughness: 5}}}`
   ([#6724](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6724),
   ADR 0241's amendment of 2026-12-21 on counter anthems).
+  An attack trigger that offers a sacrifice ("you may sacrifice a land. If
+  you do, draw a card") is wrapped in `effects.AttackSacrificePayoff`, not
+  `WithSacrificePayoff`, with `Of` naming what may be given up: Yuma, Proud
+  Protector's is `game.SacrificePayoff{Draws: 1, Of: game.SacrificeOfLand}`.
+  "Enters or attacks" is wrapped the same way. A trigger on a card of one
+  subtype put into your graveyard from anywhere fires
+  `game.FiresYourCardBinned` with `FiresSubtype`: Yuma's Plant is
+  `game.Purpose{Fires: game.FiresYourCardBinned, FiresSubtype: "Desert",
+  Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 4,
+  CreatureTokenToughness: 2, CreatureTokenKeywords: "reach"}`
+  ([#8698](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8698)).
   An attack trigger that creates a token copy of another creature you
   control declares `CopiesCreature` with which it can copy: Satya,
   Aetherflux Genius is `game.Purpose{Fires: game.FiresSelfAttacks,
@@ -3783,13 +3818,21 @@ amendment Q2 (a)), and is not required to. Undeclared, its move carries
 Declared, smart autopass matches it by its kind, like any other row: Mother
 of Runes (`protect`) stops you when an opponent's item targets a creature
 of yours, and not at an empty end step. Declare a protective, pump or
-prevent row when you add or touch it; nothing else needs one. Declare the
+prevent row when you add or touch it; besides those, only a row that does
+nothing but tap a target creature needs a declaration (below). Declare the
 union of what it gives its target, and never `value`, which no reader
 acts on there (the guard refuses it):
 
 ```go
 Purpose: game.Purpose{Answers: game.AnswerProtect, Targets: game.ForTargets(BenefitUntilEOT(0, 0, 0, "protection"))}, // Mother of Runes
 ```
+
+**A row that only taps a creature** ("{T}: Tap target creature.") declares
+`Purpose: effects.TapsCreature()` (#8258). It stops you only before attacks
+on an opponent's turn and before blocks on yours, while the target could
+still be declared. Don't use it on a row that does more (a stun counter,
+"doesn't untap", tap or untap) or that can tap another kind of permanent.
+`TestTapCreatureRowsDeclareTapsCreature` checks both ways.
 
 **The vocabulary.** Use the smallest set that is true. The tier is fixed
 in code, not declared.
@@ -3806,7 +3849,7 @@ in code, not declared.
 | `game.AnswerGraveyard` | stack | exiles cards from graveyards, which answers a reanimation or regrowth trigger: "exile each opponent's graveyard", "exile all graveyards", "exile up to N target cards from a single graveyard". Not `restrict` | Soul-Guide Lantern, Scavenger Grounds, Rag Dealer |
 | `game.AnswerCombatGrant` | combat | grants a combat keyword or permission, first strike, double strike and deathtouch included | Endling's deathtouch |
 | `game.AnswerAnimate` | combat | becomes a creature until end of turn: a manland, a Vehicle, every crew row | Smuggler's Copter |
-| `game.AnswerMakesBlocker` | combat | creates creature tokens at instant speed | Dawn of Hope |
+| `game.AnswerMakesBlocker` | combat | creates creature tokens, or puts an untapped creature onto the battlefield, at instant speed | Dawn of Hope |
 | `game.AnswerValue` | — | answers nothing: draw, mana, ramp, a fetch, scry, a non-creature token, a counter that only counts | Mind Stone, a Clue, cycling |
 
 ```go
@@ -3916,7 +3959,14 @@ ModeWithPurpose(ModeDoing("Draw a card.", nil, draw), game.Purpose{Draws: 1, Ans
   windows, and a counterspell is `remove` on the precedent of sweep
   ruling 8, which files stack removal there. The enumerator reads a
   counter from the announcement (a spell that targets the stack), so
-  nothing depends on the kind. A removal spell that returns something to
+  nothing depends on the kind. A clause that only counters its pick
+  declares `Targets: game.ForTargets(effects.CountersTarget(0))` beside it
+  (#7787), and smart auto-pass then passes it where countering does
+  nothing. Leave it off a clause that returns, exiles, copies or redirects
+  its pick, a spell that can be copied onto new targets (storm), and a
+  spell with a rider that can answer the window by itself: life for you, a
+  creature token, a free cast, damage, life loss or a forced draw for an
+  opponent. A removal spell that returns something to
   the controller (Swords to Plowshares, Generous Gift) is still `remove`.
 - Protection for your own permanents is `survive` (indestructible, phase
   out), `protect` (hexproof, protection from a colour) or both, and a
@@ -7214,8 +7264,9 @@ Static: []game.StaticAbility{CantAttackUnlessYouControlMoreThanDefendingPlayer(Q
 ```
 
 Their "can't block unless" halves are block rules:
-`CantBlockUnless(YouControlMoreThanTheAttackingPlayer(QueryType("creature")), label)`
-(the attacking player is the active player, CR 506.2) or
+`CantBlockAttackerUnless(YouControlMoreThanTheAttackingPlayer(QueryType("creature")), label)`
+(the attacking player is the active player, CR 506.2, and the attacker's
+controller under shared team turns, CR 805.10c) or
 `CantBlockUnless(YouHaveCardsInHandAtLeast(4), label)`.
 
 A resolved effect that gives a creature the Island form ("it becomes a
@@ -9471,12 +9522,34 @@ object that entered; Rapid Augmenter, #8128),
 `ExileTopYouMayPlay` (impulse draw from your own library: "exile the
 top N cards of your library; you may play them this turn" or "until the
 end of your next turn"; Stella Lee, Wild Card, #8129),
+`CreaturesYouControlGainUntilEOT` ("creatures you control gain
+<keyword> until end of turn", the set read as it resolves; Ten Wizards
+Mountain, #8089; see "keyword grants" below),
 `UntapThis` ("untap this creature" in a triggered row, the item's
 source while it is still the object that triggered; Thermo-Alchemist,
 #8151),
 `UntapLandsYouControl` and `UntapCounteredPermanentsYouControl` ("untap
 all lands you control", "untap each permanent you control with a counter
 on it"; Wilderness Reclamation, Xolatoyac, #8741),
+`UntapNonlandPermanentsYouControl` (Paradox Engine), and on a chosen
+target `UntapChosenTarget`, `TapChosenTarget`, `TapOrUntapChosenTarget`
+(Merrow Reejerey), `ReturnChosenTargetToHand` (Tidespout Tyrant,
+#8833) and `TheTargetGetsUntilEOT` ("target creature gets
++N/+M and gains <keyword> until end of turn"; Silverquill Apprentice),
+`DamageChosenTargets` ("N damage to any target", a creature or a
+planeswalker included; Skysovereign, #8838),
+`ByCast` (a step whose number is read off the spell that was cast or
+the turn's casts: "gain 1 life for each spell you've cast this turn",
+"a +1/+1 counter for each of that spell's colors", an X/X token; its
+`Amount` is a `game.CastAmount`; Aetherflux Reservoir, #8833), with
+`TriggeringSpellMVAtLeast` as the condition for "if that spell's mana
+value is N or greater",
+`DamageTheCaster` and `TheCasterLosesLife` ("that player", who cast the
+spell; Pyrostatic Pillar, Soot Imp, #8833),
+`SacrificeThisPermanent`, `ReturnThisToHand` and `TapThis` (the row's own
+source: Illusory Demon, Jackalope Herd, Ogre Recluse, #8833),
+`Loot` ("draw N cards, then discard a card"; Gale, Temporal Conduit),
+`MayPutALandFromHandOrDraw` (Hakbal, #8838),
 `ReturnChosenGraveyardCardsToHand` (Spawnbed Protector, #8741) and
 `Manifest` for the item's own controller (Primordial Mist, #8741),
 `MillEachOpponent` ("each opponent mills N cards", each in turn through
@@ -9547,6 +9620,20 @@ trigger's body declares its footprint beside its registration with
 declares `FootprintReturnExiled`, #8039), and each one needs
 a case in `effects/tests/ex/footprint_conformance_delayed_test.go`. A
 body that declares none keeps its batches asking.
+
+**Keyword grants (#8089, #8488).** The trigger-order check skips the
+prompt for a batch that grants flying, reach, menace, vigilance, trample,
+first strike, double strike or haste, but only when nothing in play could
+read a keyword. A static says so with `StaticAbility.KeywordBlind`. Statics
+built by `TribalAnthem`, `TribalKeywordGrant`, `KeywordGrant` with a
+`TribeFilter`, `PumpAttached` and `GrantToAttached` get it from the
+registry. One with a closure of your own gets none, and keeps the prompt:
+set `KeywordBlind: true` only if neither `AppliesTo` nor `Apply` reads a
+keyword of any object (Thopter Engineer). A target clause has the same
+field, which `TargetCreature` with no predicate sets.
+`TestKeywordBlindStaticsReadNoKeyword` and
+`TestKeywordBlindClausesReadNoKeyword` give every permanent on a board
+those keywords and fail on a declaration whose answer changes.
 
 **A row that watches only combat damage declares it (#8177).** "Whenever
 ~ deals combat damage to a player" and "whenever one or more creatures
@@ -12202,6 +12289,11 @@ charges the printed cost, which is Gravecrawler. `Register` panics on
 an offer whose `FromZone` is not in `CastableZones`, because such an
 offer is unclaimable.
 
+A commander is cast from the command zone for any alternative cost it
+prints, so an offer bound to the hand only to tell it from a graveyard
+twin (Brokkos, Sabin) sets `OrCommandZone`. One whose text says "from
+your hand" (warp, miracle) doesn't (#8982).
+
 Use the keyword constructor, never a hand-rolled `game.AlternativeCost`,
 for the same reason overload and evoke have one: `Flashback` bundles
 **three** things — the price, `FromZone: ZoneGraveyard`, and
@@ -13379,6 +13471,7 @@ devoid either.
 | "Whenever **one or more** creatures you control attack / enter / leave" (no object named) | the same kind as the per-creature wording | wrap the ability in `OncePerBatch(...)` (#587) — the engine emits one event per creature and declines the rest of the **batch** (see below). Without it the card ships **stronger** than printed |
 | "Whenever ~ / a [thing] you control **is dealt damage**, … **that much**" | `EventDealDamage` | add `AtBatchEnd: ThatMuchDamage()` (needs a `Key`). The engine emits one event per source, so without it a creature double-blocked triggers twice; with it the ability waits for the batch to settle and reads the TOTAL dealt to that object in one damage instance, in `item.Trigger.Event.Amount` (Wrathful Red Dragon, Repercussion, #3172). Hand-built test damage needs `g.RunStateChecksForTest()` before the trigger appears |
 | "Whenever you [discard / create / have enter] **one or more** …, … **that many**" | the per-object kind | wrap with `withAtBatchEnd(On(…), ThatManyEvents())` and read `settledEventAmount(item)` — one trigger per batch with the count of matching events (Cryptcaller Chariot, Magmakin Artillerist, Ingenious Artillerist) |
+| "Whenever you put **one or more counters** on a permanent or player, … **that much**" | `EventCounterPlaced`, `EventPlayerCounterPlaced` | add `AtBatchEnd: ThatManyCounters()` and read `item.Trigger.Event.Amount`. The engine emits one event per kind of counter and per damage source, so without it a proliferated permanent with two kinds, or a player hit by two infect creatures, triggers twice (All Will Be One). For one kind with no "that many", wrap in `OncePerCombatDamageCounters(...)` (Hapatra) |
 | "Whenever ~ **deals N or more damage**" (the total, across every recipient) | `EventDealDamage` | `withAtBatchEnd(On(game.EventDealDamage, <source is this, Amount > 0>, label, body), ThatMuchDamageDealtAtLeast(N))` (needs a `Key`, which `On` sets from the label). It sums what ONE source dealt in one damage instance (a combat damage step, or one damage instruction) over all recipients, so 2 to a blocker and 2 to a player is one 4; a first-strike step and the regular step, or two instructions, are never summed (`BatchTotalDamageDealt`, Spinneret and Spiderling) |
 | "Whenever you attack with **N or more** [type]" | `EventAttack` | `withAtBatchEnd(On(game.EventAttack, <attacker is yours and that type>, label, body), ThatManyEventsAtLeast(N))` counts the declaration's attackers through the layered view and fires once (Spinneret and Spiderling); "you gain **that much**" with the same condition and `ThatManyEvents()` reads `settledEventAmount(item)` (Amazing Alliance) |
 | "Whenever **one or more** [creature] cards are put into your graveyard **from anywhere**" (… **that many**) | `game.EventMill`, `EventZoneMove`, `EventDiscardCard` (`graveyardArrivalKinds`) | `OncePerBatch(OnAny(graveyardArrivalKinds, graveyardArrivals{Match: …}.When(), …))` and read `InBatch(g, item.Trigger.Event.Batch, item.Controller)` as it resolves (Voracious Brood, #4721). One batch is one resolution; a token is never a card |
@@ -19447,6 +19540,10 @@ Seven pieces, each built for the card named beside it:
   (`castPaidAdditionalCostLocked`, CR 118.8): the spell's mandatory
   additional cost, a paid optional or granted cost, gift, splice,
   conspire, a Spree or escalate mode cost, or a commander tax (CR 903.8).
+- **"The first spell you cast each turn that mana from a Treasure was spent
+  to cast"** (Rain of Riches): count `Event.TreasureManaSpent` over
+  `g.EventsThisTurn()`. The payment record leaves the stack with its spell;
+  this fact stays in the log.
 
 ### Attractions (ADR 0207, #2121)
 

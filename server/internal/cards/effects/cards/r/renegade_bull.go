@@ -37,14 +37,9 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverYouCast(effects.Or(effects.Instant(), effects.Sorcery()),
 				"Renegade Bull — gets +X/+0 until end of turn, X that spell's mana value",
-				func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
-					return effects.BoostUntilEOT{
-						Target: ctx.Source(),
-						Power:  effects.SocB4TriggeringSpellManaValue(g, item),
-						Label:  "Renegade Bull — +X/+0",
-					}.Apply(ctx)
-				}),
+				effects.Do(effects.ByCast{Amount: game.CastAmountManaValue, Make: func(n int) effects.Applier {
+					return effects.ThisGetsUntilEOT{Power: n, Label: "Renegade Bull — +X/+0"}
+				}})),
 			effects.Targeting(
 				effects.WheneverThisAttacks("Renegade Bull — exile up to one target instant or sorcery card from your graveyard and copy it; you may cast the copy",
 					renegadeBullExileAndCopy),

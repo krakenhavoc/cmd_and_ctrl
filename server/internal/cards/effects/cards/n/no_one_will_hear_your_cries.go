@@ -30,7 +30,7 @@ func init() {
 					var legs []game.ChooseCardsPrompt
 					var asked []uuid.UUID
 					for _, seat := range effects.ApnapPlayers(g) {
-						if seat == item.Controller {
+						if !g.IsOpponent(item.Controller, seat) {
 							continue
 						}
 						ids := effects.PermanentsControlledByMatching(g, seat, effects.Creature())

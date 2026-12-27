@@ -30,7 +30,7 @@ func init() {
 				}
 			}
 			for _, p := range ctx.Game.Seats {
-				if p == nil || p.ID == ctx.Controller() {
+				if p == nil || !ctx.Game.IsOpponent(ctx.Controller(), p.ID) {
 					continue
 				}
 				if err := (effects.RestrictCasting{

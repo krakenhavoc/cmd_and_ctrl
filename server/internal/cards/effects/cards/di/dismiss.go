@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "5c828a5e-10ae-4f63-86fd-2f160af43cc3",
 		Name:         "Dismiss",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove, Draws: 1},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Draws: 1, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Targets:      effects.TargetSpell("target spell"),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error { return effects.CounterTheTargetSpell(ctx.Item, ctx) }),

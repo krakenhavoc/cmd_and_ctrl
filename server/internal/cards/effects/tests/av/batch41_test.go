@@ -464,7 +464,7 @@ func TestB41HanweirGarrisonMakesTwoTappedAttackingHumans(t *testing.T) {
 	me, opp := g.Seats[0], g.Seats[1]
 	garrison := effectstest.B41CatalogCreature(g, me.ID, "Hanweir Garrison", "Creature — Human Soldier", effectstest.B41HanweirGarrisonOracle, 2, 3)
 	effectstest.DeclareAttack(t, g, opp.ID, garrison)
-	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.PassAndSettleAttackSplit(t, g, me.ID)
 	humans := 0
 	g.ReadSnapshot(func() {
 		for _, c := range g.Battlefield.Cards {

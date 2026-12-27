@@ -66,10 +66,10 @@ func TestTheOpponentsQualityIsResolvedByTheReader(t *testing.T) {
 	if len(qs) != 1 || qs[0].Holder != opp.ID {
 		t.Fatalf("the reader bound %+v, want the controller %v", qs, opp.ID)
 	}
-	if !ProtectedFrom(&card, &Characteristic{Controller: me.ID}) {
+	if !ProtectedFrom(nil, &card, &Characteristic{Controller: me.ID}) {
 		t.Error("the permanent is protected from its controller's opponent")
 	}
-	if ProtectedFrom(&card, &Characteristic{Controller: opp.ID}) {
+	if ProtectedFrom(nil, &card, &Characteristic{Controller: opp.ID}) {
 		t.Error("the permanent is not protected from its own controller")
 	}
 }

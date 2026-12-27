@@ -220,11 +220,11 @@ func discardMoveCause(c DiscardCause, player uuid.UUID) MoveCause {
 // Psychic Purge, Spiritual Focus). The cause controller is the stack
 // item's (CR 113.8), so a stolen permanent's ability is its thief's. A
 // cost, the cleanup discard and the player's own spells are never an
-// opponent's. Every other player is an opponent (CR 102.3).
-func DiscardCausedByOpponentOf(ev Event, player uuid.UUID) bool {
+// opponent's. A teammate is not an opponent (CR 102.3).
+func DiscardCausedByOpponentOf(g *Game, ev Event, player uuid.UUID) bool {
 	return ev.Kind == EventDiscardCard && player != uuid.Nil &&
 		ev.Actor == player && ev.Cause == MoveCauseEffect &&
-		ev.CauseController != uuid.Nil && ev.CauseController != player
+		ev.CauseController != uuid.Nil && opponentsOrNoGame(g, player, ev.CauseController)
 }
 
 // ExiledBySpellOrAbilityOf reports whether a zone-change event is a

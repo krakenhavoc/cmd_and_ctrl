@@ -51,7 +51,7 @@ func init() {
 				return !effects.B11TriggeredThisTurn(g, source.InstanceID, jinCopyLabel)
 			}, jinCopyLabel, jinCopyThatSpell),
 			effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				if ev.Actor == source.Controller || !jinMatchesSpellTypes(g, ev.CardID) {
+				if !g.IsOpponent(source.Controller, ev.Actor) || !jinMatchesSpellTypes(g, ev.CardID) {
 					return false
 				}
 				return !effects.B11TriggeredThisTurn(g, source.InstanceID, jinCounterLabel)
@@ -65,6 +65,7 @@ func jinCopyThatSpell(g *game.Game, item *game.StackItem) error {
 	return effects.CopySpell{
 		StackID:          ctx.Trigger().Event.CardID,
 		ChooseNewTargets: true,
+		FromLastKnown:    true,
 	}.Apply(ctx)
 }
 

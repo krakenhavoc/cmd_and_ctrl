@@ -58,7 +58,7 @@ func gargantosDouble(g *game.Game, item *game.StackItem) error {
 }
 
 func gargantosDealtCombatDamageToAnOpponent(ev game.Event, source *game.Card, c game.Characteristic, g *game.Game) bool {
-	return effects.ThisDealtCombatDamageToAPlayer(ev, source, c, g) && ev.Target != source.Controller
+	return effects.ThisDealtCombatDamageToAPlayer(ev, source, c, g) && g.IsOpponent(source.Controller, ev.Target)
 }
 
 func gargantosEcho(g *game.Game, item *game.StackItem) error {

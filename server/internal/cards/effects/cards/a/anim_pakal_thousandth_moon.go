@@ -19,9 +19,10 @@ import (
 // the layered subtypes. The counter goes on first, X is counted after it,
 // as the trigger resolves (so a Pakal that has left makes X from its last
 // known counters, CR 608.2h, with no counter placed), and the Gnomes enter
-// tapped and attacking the same player or planeswalker the triggering
-// attacker is attacking (CR 508.4): they were never declared as
-// attackers, so they do not trigger this again.
+// tapped and attacking what their controller chooses for each (CR 508.4,
+// the card's ruling), asked first about what the triggering attacker
+// attacked: they were never declared as attackers, so they do not trigger
+// this again.
 //
 // No simplification.
 func init() {
@@ -52,10 +53,5 @@ func animPakalAttack(g *game.Game, item *game.StackItem) error {
 	if x <= 0 || item.Trigger == nil {
 		return nil
 	}
-	tmpl := effects.TokenCard("1/1 colorless Gnome artifact")
-	tmpl.Tapped = true
-	if attacker, ok := g.LookupCardForEffect(item.Trigger.Event.CardID); ok {
-		tmpl.AttackingTarget = attacker.AttackingTarget
-	}
-	return effects.CreateToken{Template: tmpl, N: x}.Apply(ctx)
+	return effects.TappedAttackingTokensOfYourChoice(ctx, "Anim Pakal, Thousandth Moon", effects.TokenCard("1/1 colorless Gnome artifact"), x)
 }

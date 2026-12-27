@@ -561,6 +561,15 @@ type AnswerConfig struct {
 	// #7653). Off (the baseline and the arena's
 	// `heuristic-without:PriceEnterEdicts`) it is left out.
 	PriceEnterEdicts bool
+	// PriceCastEdictX prices a creature whose cast trigger makes each
+	// player sacrifice the X it is cast for (Purpose.EachPlayerSacrificesX:
+	// Gluttonous Hellkite) with what the opponents lose, less what the bot
+	// and its teammates do, plus the counters those creatures put on it,
+	// and has the enumerator offer each X that is worth more than every
+	// smaller one (cast_edict_x.go, #8951). Off (the baseline and the
+	// arena's `heuristic-without:PriceCastEdictX`) every X is the bare
+	// body, and only the largest is offered.
+	PriceCastEdictX bool
 	// PriceEnterDestroys prices a permanent whose enters trigger destroys
 	// a target artifact or enchantment (Purpose.EntersDestroys) with the
 	// best opposing pick it has (enter_destroy.go, #7716). On in
@@ -727,6 +736,14 @@ type AnswerConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:PriceSweepOpposingDeathTokens`.
 	PriceSweepOpposingDeathTokens bool
+	// CountPartialSweepDeaths counts a creature a Partial sweep may kill as
+	// partialShare of a death for what the deaths set off: the drains, own
+	// death costs, aftermath tokens and edicts, and the refusal of a sweep
+	// whose drains would kill the bot. It also spares the cast's own
+	// SparesTarget from the drains (sweep_partial_deaths.go, #9144). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:CountPartialSweepDeaths`.
+	CountPartialSweepDeaths bool
 	// PriceSweepOwnDeathLoss charges a sweep the life the bot's own
 	// nontoken_creature_dies rows that declare ControllerLosesLife take
 	// from it for the creatures it kills, and refuses one that, with the X
@@ -837,6 +854,13 @@ type AnswerConfig struct {
 	// seat doesn't control. Off, `heuristic-without:PriceVictimSteals`,
 	// the steal costs nothing. On in DefaultConfig; off in BaselineConfig.
 	PriceVictimSteals bool
+	// PriceVictimCards prices a kill of one opposing creature less the
+	// cards its own declared self_dies rows give its controller
+	// (victim_cards.go, #8831): Dinosaur Egg's "when this creature dies,
+	// you may discover X, where X is its toughness", or a printed draw.
+	// Off, `heuristic-without:PriceVictimCards`, they cost nothing. On in
+	// DefaultConfig; off in BaselineConfig.
+	PriceVictimCards bool
 	// PriceRedirectChoices prices a "retarget" prompt (Deflecting Swat's
 	// new target for an opponent's spell) by what the item does to the
 	// target it ends with, and a "tap or untap that permanent" pick
@@ -1222,6 +1246,8 @@ func answerDefaults(c *AnswerConfig) {
 	// #7653: and its edict, its counted size, its offspring copy and the
 	// counters its own attack doubles.
 	c.PriceEnterEdicts = true
+	// #8951: and a cast trigger's, at the X it is cast for.
+	c.PriceCastEdictX = true
 	// #7716: and Loran's artifact or enchantment.
 	c.PriceEnterDestroys = true
 	// #7654: enters steals, first-main rows and token doublers.
@@ -1267,6 +1293,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.PriceSweepAftermath = true
 	// #8305: and the tokens other seats make from their opponents' deaths.
 	c.PriceSweepOpposingDeathTokens = true
+	// #9144: a partial sweep's deaths count in expectation.
+	c.CountPartialSweepDeaths = true
 	// #8441: and the life its own death triggers take from the bot.
 	c.PriceSweepOwnDeathLoss = true
 	// #6566: no removal at its own permanent.
@@ -1295,6 +1323,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.PriceVictimDies = true
 	// #7810: and less the creature its death steals.
 	c.PriceVictimSteals = true
+	// #8831: and less the cards its death gives.
+	c.PriceVictimCards = true
 	// #6764: Deflecting Swat's new target, Merrow Reejerey's tap.
 	c.PriceRedirectChoices = true
 	c.PriceSweepOpponentDamage = true
@@ -1528,6 +1558,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.PriceXLifeSweeps = false
 	c.PriceEnterRemoval = false
 	c.PriceEnterEdicts = false
+	c.PriceCastEdictX = false
 	c.PriceEnterDestroys = false
 	c.PriceEnterSteals = false
 	c.StealAtCheapestX = false
@@ -1552,6 +1583,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.PriceActivatedSweepDrains = false
 	c.PriceSweepAftermath = false
 	c.PriceSweepOpposingDeathTokens = false
+	c.CountPartialSweepDeaths = false
 	c.PriceSweepOwnDeathLoss = false
 	c.PriceOwnRemoval = false
 	c.RemovalOrdersOwnLast = false
@@ -1566,6 +1598,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.DestroyRowsSeeKeptPicks = false
 	c.PriceVictimDies = false
 	c.PriceVictimSteals = false
+	c.PriceVictimCards = false
 	c.PriceRedirectChoices = false
 	c.PriceSweepOpponentDamage = false
 	c.DestroyAnotherOnly = false

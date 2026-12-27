@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-27T20:04:09Z,strength,local/9144@dbc15839bebb,"dimir-ninjas,golgari-reanimator,mardu-vampires,jund-landfall;mkc-blame-game,otc-quick-draw,lcc-blood-rites,blc-peace-offering",4,96,0,heuristic vs heuristic-without:CountPartialSweepDeaths

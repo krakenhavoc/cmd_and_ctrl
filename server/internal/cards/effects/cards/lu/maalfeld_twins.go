@@ -20,8 +20,10 @@ func init() {
 		Name:         "Maalfeld Twins",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Maalfeld Twins — create two 2/2 black Zombie tokens",
+			// #8834: the two Zombies it leaves, declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Maalfeld Twins — create two 2/2 black Zombie tokens",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 black Zombie"), N: 2})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 2, CreatureTokens: 2, CreatureTokenPower: 2, CreatureTokenToughness: 2}),
 		},
 	})
 }

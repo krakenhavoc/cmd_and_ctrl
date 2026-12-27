@@ -59,7 +59,7 @@ func init() {
 					rat := ctx.TextSubtype("Rat")
 					var rats []uuid.UUID
 					for _, c := range g.BattlefieldCardsForEffect() {
-						if c.IsToken() && c.IsCreature() && c.HasSubtype(rat) && c.Controller != item.Controller {
+						if c.IsToken() && c.IsCreature() && c.HasSubtype(rat) && g.IsOpponent(item.Controller, c.Controller) {
 							rats = append(rats, c.InstanceID)
 						}
 					}

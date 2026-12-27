@@ -25,7 +25,7 @@ func S82BnsB12GrantForLife(keyword string) ActivatedAbility {
 func S82BnsB12OpponentsDealtDamage(g *game.Game, controller uuid.UUID) int {
 	hit := map[uuid.UUID]bool{}
 	for _, ev := range g.EventsThisTurn() {
-		if ev.Kind != game.EventDealDamage || ev.Amount <= 0 || ev.Target == controller {
+		if ev.Kind != game.EventDealDamage || ev.Amount <= 0 || !g.IsOpponent(controller, ev.Target) {
 			continue
 		}
 		if g.PlayerByIDForEffect(ev.Target) == nil {
@@ -47,7 +47,7 @@ func S82BnsB12HeraldCast(g *game.Game, item *game.StackItem) error {
 	if err := (CounterOnThis{Kind: game.CounterPlusOne, N: 2}).Apply(ctx); err != nil {
 		return err
 	}
-	if SpellManaValueForEffect(g, item.Trigger.Event.CardID) < 5 {
+	if TriggeringSpellManaValue(g, item) < 5 {
 		return nil
 	}
 	self, ok := g.LookupCardForEffect(item.SourceCardID)

@@ -83,18 +83,12 @@ func Offspring(mana string) game.AdditionalCost {
 // The row fires only as its own permanent enters (Self), so it is marked
 // Enters, as the granted keyword's row is (#8488): once the permanent is
 // on the battlefield the trigger-order check reads it as reacting to no
-// other entry in the batch (#8539).
+// other entry in the batch (#8539). Its body is a Do, so it declares a
+// footprint as the granted keyword's does (OffspringCopyOfThis, #8488).
 func OffspringToken(cardName string) game.TriggeredAbility {
 	t := WhenThisEntersIf(AllOf(offspringWasPaid),
 		cardName+" — create a 1/1 token copy of it",
-		func(g *game.Game, item *game.StackItem) error {
-			return CreateTokenCopy{
-				Controller: item.Controller,
-				Copy:       item.SourceCardID,
-				N:          1,
-				Except:     OffspringOneOne,
-			}.Apply(NewContext(g, item))
-		})
+		Do(OffspringCopyOfThis{}))
 	t.Enters = true
 	return t
 }
@@ -114,7 +108,5 @@ func offspringWasPaid(_ game.Event, source *game.Card, _ game.Characteristic, _ 
 // with it, because a fixed 1 is not a stand-in for a characteristic-
 // defining toughness however the original printed it (#683).
 func OffspringOneOne(t *game.Card) {
-	t.Power = 1
-	t.Toughness = 1
-	t.VariableToughness = false
+	t.SetCopyExceptionPT(1, 1)
 }

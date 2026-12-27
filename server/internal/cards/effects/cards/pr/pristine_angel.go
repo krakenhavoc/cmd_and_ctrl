@@ -39,7 +39,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Static:          []game.StaticAbility{grant},
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.WheneverYouCast(nil, "Pristine Angel — you may untap this creature", effects.UntapThisPermanentEffect),
+			effects.Optional(effects.WheneverYouCast(nil, "Pristine Angel — you may untap this creature", effects.Do(effects.UntapThis{})),
 				"Pristine Angel — untap it?"),
 		},
 	})

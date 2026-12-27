@@ -31,7 +31,7 @@ func init() {
 				}
 				return effects.RfCreatureACastSpellTargetsAny(g, ev.CardID, func(t game.TargetRef) bool {
 					if t.Kind == game.TargetPlayer {
-						return t.ID != source.Controller
+						return g.IsOpponent(source.Controller, t.ID)
 					}
 					c, ok := effects.RfCreatureATargetIsCreatureOnBattlefield(g, t)
 					return ok && g.IsOpponent(source.Controller, c.Controller)

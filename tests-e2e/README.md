@@ -29,6 +29,7 @@ tests-e2e/
     ├── entry.spec.ts          # invite page: table preview, full table, spectator link
     ├── env.ts                 # shared constants (admin token, etc.)
     ├── final-board-4912.spec.ts # #4912: a departed seat's tombstone carries a Final board button, on screen and not covered, that opens the read-only final board (battlefield, hand, graveyard, command zone) at 2, 3 and 4 seats and 1280x720, 1366x768 and 1920x1080, and again after a reload
+    ├── dropped-and-watching-9130.spec.ts # #9130: a sideboard swap made with the connection down is saved on the way back; #9133: the opening hand's lines clear each other at 1280x720; #9134, #9135: a spectator reads who the table waits for and sees every land
     ├── friends-3313.spec.ts   # ADR 0213 slice 3: the header's Friends drawer (Requests, Friends, Played with; Accept and Add friend), #/friends (a block asks first, a setting saves on change), History's With people and With friends; no sideways scroll at 1440 and 820 px
     ├── free-cast-hand-3270.spec.ts # #3270: "cast a spell from your hand without paying its mana cost" (Surtland Elementalist): the pick starts the cast at once, a sorcery in the declare attackers step included; none casts nothing
     ├── full-game.spec.ts      # 2-player game: join → upload → start → mulligan → turns
@@ -60,6 +61,7 @@ tests-e2e/
 ├── stack-divide-4114.spec.ts # #4114: a divided effect (Arc Lightning 2 and 1 at two players) names each target's share on the stack row and on a badge on each targeted player
     ├── stack-hold-2204.spec.ts # ADR 0119 §2: an opponent's item stays up for the stack hold
     ├── target-player-reach-4435.spec.ts # #4435: with Lightning Bolt's prompt open at four seats, in all three table layouts and three sizes, every legal player (a hand-covered avatar included) is a button in the prompt; pressing one casts the Bolt at them
+    ├── two-devices-8774.spec.ts # #8774, #8775: one seat on two devices, the second one slow and with another trigger-order setting: the turn still stops in main, and the setting is sent once
     └── zone-browser.spec.ts   # graveyard / exile modal behind the pile chips
 ```
 

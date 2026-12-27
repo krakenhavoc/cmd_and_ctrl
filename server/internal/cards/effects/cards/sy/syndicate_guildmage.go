@@ -21,6 +21,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "{1}{W}, {T}: Tap target creature with power 4 or greater.",
+				Purpose: effects.TapsCreature(),
 				Cost:    effects.Plus(effects.ManaCost("{1}{W}"), effects.TapCost()),
 				Targets: effects.TargetCreature("target creature with power 4 or greater", effects.PowerGE(4)),
 				Effect:  effects.TapTheFirstLegalTarget,

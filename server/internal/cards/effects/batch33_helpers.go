@@ -173,14 +173,14 @@ func B33LegendaryCreatureYouControlDied(ev game.Event, source *game.Card, g *gam
 // controller.
 func B33OpponentsCreatureDied(ev game.Event, source *game.Card, g *game.Game) bool {
 	dead, ok := DiedCreature(ev, g)
-	return ok && LeftUnderControlOf(ev, dead) != source.Controller
+	return ok && g.IsOpponent(source.Controller, LeftUnderControlOf(ev, dead))
 }
 
 // b33OpponentsNontokenCreatureDied is Overseer of the Damned's
 // condition: b33OpponentsCreatureDied narrowed to a nontoken creature.
 func B33OpponentsNontokenCreatureDied(ev game.Event, source *game.Card, g *game.Game) bool {
 	dead, ok := DiedCreature(ev, g)
-	return ok && LeftUnderControlOf(ev, dead) != source.Controller && !IsToken(dead)
+	return ok && g.IsOpponent(source.Controller, LeftUnderControlOf(ev, dead)) && !IsToken(dead)
 }
 
 // b33YouPutMinusCountersOnACreature is Nest of Scarabs' condition:
@@ -415,20 +415,6 @@ func B33UntapSelf(g *game.Game, item *game.StackItem) error {
 		return nil
 	}
 	return UntapTarget{Target: item.SourceCardID}.Apply(NewContext(g, item))
-}
-
-// b33DamageDefendingPlayerFromSource is Raid Bombardment's body: 1
-// damage from the enchantment to the player the attacker was
-// declared against — the event's Target, stamped onto
-// item.Params.Player by a fill-in Build. The engine has no
-// planeswalker defenders, so "the player or planeswalker" collapses
-// to the player.
-func B33DamageDefendingPlayerFromSource(g *game.Game, item *game.StackItem) error {
-	defender := item.Params.Player
-	if g.PlayerByIDForEffect(defender) == nil {
-		return nil
-	}
-	return DealDamage{Source: item.SourceCardID, Target: defender, Amount: 1}.Apply(NewContext(g, item))
 }
 
 // b33ReanimateChosenWithCounters is Rakdos Joins Up's entry body: the

@@ -18,8 +18,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"haste"},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Tuktuk the Explorer — create Tuktuk the Returned, a legendary 5/5 colorless Goblin Golem artifact creature token",
+			// #8834: the 5/5 it leaves is declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Tuktuk the Explorer — create Tuktuk the Returned, a legendary 5/5 colorless Goblin Golem artifact creature token",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("5/5 colorless Legendary Goblin Golem artifact named Tuktuk the Returned"), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 5, CreatureTokenToughness: 5}),
 		},
 	})
 }

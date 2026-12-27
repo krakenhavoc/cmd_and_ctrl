@@ -46,7 +46,7 @@ func init() {
 			forController := make([]int, len(opts))
 			forOpponents := make([]int, len(opts))
 			for i, o := range opts {
-				if o.Player != ctx.Controller() {
+				if ctx.Game.IsOpponent(ctx.Controller(), o.Player) {
 					forController[i], forOpponents[i] = 2, 1
 				}
 			}

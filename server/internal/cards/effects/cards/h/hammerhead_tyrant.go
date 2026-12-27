@@ -32,15 +32,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WheneverYouCast(nil,
 				"Hammerhead Tyrant — return up to one target nonland permanent an opponent controls with mana value less than or equal to that spell's mana value to its owner's hand",
-				func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
-					for _, t := range ctx.LegalTargets() {
-						if t.Kind == game.TargetCard {
-							return effects.BounceToHand{Target: t.ID}.Apply(ctx)
-						}
-					}
-					return nil
-				}),
+				effects.Do(effects.ReturnChosenTargetToHand{})),
 				effects.ManaValueAtMostTheEventAmount(
 					effects.TargetPermanent("up to one target nonland permanent an opponent controls with mana value less than or equal to that spell's mana value",
 						effects.Nonland(), effects.OpponentControls()).WithCount(0, 1))),

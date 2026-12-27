@@ -23,8 +23,10 @@ func init() {
 		Name:         "Synapse Necromage",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Synapse Necromage — create two 1/1 black Fungus tokens that can't block",
+			// #8834: the two 1/1s it leaves are declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Synapse Necromage — create two 1/1 black Fungus tokens that can't block",
 				effects.Do(effects.CreateToken{Template: effects.FungusCantBlockToken(), N: 2})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 2, CreatureTokens: 2, CreatureTokenPower: 1, CreatureTokenToughness: 1}),
 		},
 	})
 }

@@ -22,7 +22,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{4}: You may put a creature card from your hand onto the battlefield.",
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Answers: game.AnswerMakesBlocker},
 			Cost:    effects.ManaCost("{4}"),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.PutFromHandOntoBattlefield{

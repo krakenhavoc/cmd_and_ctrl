@@ -29,7 +29,7 @@ func init() {
 			you := ctx.Controller()
 			ahead := false
 			for _, opp := range g.Seats {
-				if opp != nil && opp.ID != you && effects.B11OpponentControlsMoreThanYou(g, you, opp.ID, game.Card.IsLand) {
+				if opp != nil && g.IsOpponent(you, opp.ID) && effects.B11OpponentControlsMoreThanYou(g, you, opp.ID, game.Card.IsLand) {
 					ahead = true
 				}
 			}

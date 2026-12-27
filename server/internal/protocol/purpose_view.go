@@ -265,6 +265,10 @@ type PurposeView struct {
 	// creatures its controller controls (#6723, Adeline, Resplendent
 	// Cathar), so the tokens it makes as it attacks add to its damage.
 	PowerCountsCreatures bool `json:"power_counts_creatures,omitempty"`
+	// DamageSacrificesPermanents: a creature whose controller sacrifices
+	// that many permanents instead of it being dealt damage (#7727:
+	// Dralnu, Lich Lord), so damage never kills it.
+	DamageSacrificesPermanents bool `json:"damage_sacrifices_permanents,omitempty"`
 	// SizeCounts ("land" or "artifact"): a creature whose power and
 	// toughness are each the number of such permanents its controller
 	// controls (#6699: Lumra, Master of Etherium); "graveyard_creature":
@@ -598,6 +602,14 @@ type PurposeView struct {
 	// row makes the player whose upkeep it is sacrifice one permanent of
 	// this kind (#7617). Not an amount: Priced ignores it.
 	PlayerSacrifices string `json:"player_sacrifices,omitempty"`
+	// EachPlayerSacrificesX ("creature"): each player, the row's
+	// controller among them, sacrifices the X the source was cast for, of
+	// this kind (#8951). Not an amount: Priced ignores it.
+	EachPlayerSacrificesX string `json:"each_player_sacrifices_x,omitempty"`
+	// CountersPerSacrificed: the source enters with this many +1/+1
+	// counters for each permanent EachPlayerSacrificesX takes (#8951):
+	// Gluttonous Hellkite 2. Priced ignores it.
+	CountersPerSacrificed int `json:"counters_per_sacrificed,omitempty"`
 	// SacrificedWithout: a state trigger sacrifices its source while its
 	// controller controls no other permanent whose type line has all these
 	// words (#7617): Covetous Dragon "artifact". Priced ignores it.
@@ -956,11 +968,15 @@ type PurposeView struct {
 	// printed amounts. Scry is the cards it scries (Preordain 2), Learn
 	// the times it learns, Discover the N of its discover, Amass the N
 	// of its amass, RingTempts the times the Ring tempts its controller.
-	Scry       int `json:"scry,omitempty"`
-	Learn      int `json:"learn,omitempty"`
-	Discover   int `json:"discover,omitempty"`
-	Amass      int `json:"amass,omitempty"`
-	RingTempts int `json:"ring_tempts,omitempty"`
+	Scry     int `json:"scry,omitempty"`
+	Learn    int `json:"learn,omitempty"`
+	Discover int `json:"discover,omitempty"`
+	// DiscoverCounted: the N of a self_dies row's discover is read off its
+	// source (#8831): "source_toughness" (Dinosaur Egg). Discover is then
+	// absent.
+	DiscoverCounted string `json:"discover_counted,omitempty"`
+	Amass           int    `json:"amass,omitempty"`
+	RingTempts      int    `json:"ring_tempts,omitempty"`
 	// Populate is the times it populates (CR 701.36a) and Proliferate
 	// the times it proliferates (CR 701.34a), riders too (#7041,
 	// Cayth, Famed Mechanist's two bullets).
@@ -998,6 +1014,10 @@ type PurposeView struct {
 	// to the permanent it enchants. Absent when the card declares none.
 	// Not an amount, like Answers.
 	Aura string `json:"aura,omitempty"`
+	// EnchantedPlayerDraws: on each turn of the player this Aura enchants,
+	// that player and the Aura's controller each draw this many cards
+	// (#9072): Tenuous Truce 1. Priced ignores it.
+	EnchantedPlayerDraws int `json:"enchanted_player_draws,omitempty"`
 	// FlashCleanupSacrifice is true on a card that may be cast as though
 	// it had flash and is sacrificed at the next cleanup step when it was
 	// (Necromancy, Lightning Reflexes, #3712). Not an amount, like Aura.
@@ -1069,6 +1089,12 @@ func (p *PurposeView) Priced() bool {
 	// Nor who an upkeep edict takes from, nor what a permanent needs to
 	// stay, which a creature's cast reads (#7617).
 	q.PlayerSacrifices, q.SacrificedWithout = "", ""
+	// Nor what a cast trigger takes for X, which its own price reads
+	// (#8951, cast_edict_x.go).
+	q.EachPlayerSacrificesX, q.CountersPerSacrificed = "", 0
+	// Nor the cards a pact Aura gives the player it enchants, which the
+	// pick of that player reads (#9072, pact_player.go).
+	q.EnchantedPlayerDraws = 0
 	// Nor when the row does something (#7573, idle_combat_rows.go).
 	q.NeedsAttackers = false
 	// Nor whose attacker it takes out of combat, which the pick reads
@@ -1155,6 +1181,9 @@ func (p *PurposeView) Priced() bool {
 	q.Surveil = 0
 	// A row's self-mill is cards the library loses, not a payoff (#7175).
 	q.SelfMills, q.SelfMillsCounted = 0, ""
+	// A discover a death gives is read by the kill's price (#8831,
+	// victim_cards.go).
+	q.DiscoverCounted = ""
 	// Nor is an opponent's, or when a row does nothing (#7613).
 	q.EmptyWhen, q.TargetMills, q.MillPlan = "", 0, false
 	// Nor is a mill of each opponent: its kill is added to the move's own
@@ -1200,6 +1229,9 @@ func (p *PurposeView) Priced() bool {
 	q.UpkeepSacrificesSelfWithoutCreature = false
 	// And a power that counts creatures (#6723, attack_tokens.go).
 	q.PowerCountsCreatures = false
+	// And damage that sacrifices permanents instead (#7727,
+	// damage_sacrifices.go).
+	q.DamageSacrificesPermanents = false
 	// Nor does what a size counts, or that a spell targets a spell (#6699).
 	q.SizeCounts, q.TargetsSpell = "", false
 	// Nor storm, which orders the turn plan's casts (#8330, plan_storm.go).
@@ -1293,6 +1325,21 @@ func (p *PurposeView) Priced() bool {
 		q.Targets = nil
 	}
 	return q != PurposeView{}
+}
+
+// viewedTargets is the target entries the view carries: all but one that
+// says only Counters (#7787), which the enumerator alone reads.
+func viewedTargets(p *game.TargetPurposes) []game.TargetPurpose {
+	var out []game.TargetPurpose
+	for _, t := range p.List() {
+		counters := t.Counters
+		t.Counters = false
+		if counters && t.IsZero() {
+			continue
+		}
+		out = append(out, t)
+	}
+	return out
 }
 
 // onlyTokenCopies reports whether every target entry says MakesTokenCopy
@@ -1607,6 +1654,9 @@ type DamageBonusView struct {
 	// loses, and only while its controller is the active player; damage
 	// to a permanent is unchanged (#7841): Bloodletter of Aclazotz.
 	OpponentsLifeOnOwnTurn bool `json:"opponents_life_on_own_turn,omitempty"`
+	// AnySource: the bonus applies to any source's damage to the
+	// controller's opponents, not only the controller's (#7750): Gisela.
+	AnySource bool `json:"any_source,omitempty"`
 }
 
 // PumpView is game.Pump on the wire: a self pump until end of turn.
@@ -1731,6 +1781,9 @@ type SacrificePayoffView struct {
 	// MillsAtPower: its controller mills cards equal to the sacrificed
 	// creature's power (#7804).
 	MillsAtPower bool `json:"mills_at_power,omitempty"`
+	// Of is the class of permanent given up: "land", "creature",
+	// "artifact" or "creature_or_artifact" (#8698).
+	Of string `json:"of,omitempty"`
 }
 
 // LandfallPayoffView is game.LandfallPayoff on the wire: what a landfall
@@ -1991,6 +2044,7 @@ type EntryCounterView struct {
 func viewOfPurpose(p game.Purpose) *PurposeView {
 	// Server-side only (#7313): a purpose that says nothing else is no view.
 	p.DamagesUntargetedPlayer = false
+	p.TapsCreature = false // #8258, the same
 	if p.IsZero() {
 		return nil
 	}
@@ -2036,6 +2090,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		UntapGrowsArtifactCreature:  p.UntapGrowsArtifactCreature,
 		SelfMills:                   p.SelfMills,
 		SelfMillsCounted:            string(p.SelfMillsCounted),
+		DiscoverCounted:             string(p.DiscoverCounted),
 		ShieldsController:           p.ShieldsController,
 		StripsProtection:            p.StripsProtection,
 		LosesLifeTargetManaValue:    p.LosesLifeTargetManaValue,
@@ -2055,6 +2110,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		EntersDamagesCreature:       p.EntersDamagesCreature,
 		UpkeepDamageEachPlayerGrows: p.UpkeepDamageEachPlayerGrows,
 		PowerCountsCreatures:        p.PowerCountsCreatures,
+		DamageSacrificesPermanents:  p.DamageSacrificesPermanents,
 		SizeCounts:                  p.SizeCounts,
 		NeedsLandTypes:              p.NeedsLandTypes,
 		TargetsSpell:                p.TargetsSpell,
@@ -2198,6 +2254,9 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		GainLifeThatMuch:            p.GainLifeThatMuch,
 		DrawerLosesLife:             p.DrawerLosesLife,
 		PlayerSacrifices:            p.PlayerSacrifices,
+		EachPlayerSacrificesX:       p.EachPlayerSacrificesX,
+		EnchantedPlayerDraws:        p.EnchantedPlayerDraws,
+		CountersPerSacrificed:       p.CountersPerSacrificed,
 		SacrificedWithout:           p.SacrificedWithout,
 		SacrificerPoison:            p.SacrificerPoison,
 		OwnReturnDraws:              p.OwnReturnDraws,
@@ -2258,7 +2317,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		v.WinsGame = &WinConditionView{Kind: string(w.Kind), N: w.N, Counter: w.Counter, Type: w.Type, Color: w.Color}
 	}
 	if db := p.DamageBonus; db != nil {
-		v.DamageBonus = &DamageBonusView{Plus: db.Plus, Times: db.Times, Colors: db.Colors, HalvesTaken: db.HalvesTaken, PlusOneCounterSources: db.PlusOneCounterSources, OpponentsLifeOnOwnTurn: db.OpponentsLifeOnOwnTurn}
+		v.DamageBonus = &DamageBonusView{Plus: db.Plus, Times: db.Times, Colors: db.Colors, HalvesTaken: db.HalvesTaken, PlusOneCounterSources: db.PlusOneCounterSources, OpponentsLifeOnOwnTurn: db.OpponentsLifeOnOwnTurn, AnySource: db.AnySource}
 	}
 	if pm := p.TeamPump; pm != nil {
 		v.TeamPump = &PumpView{Power: pm.Power, Toughness: pm.Toughness, Keywords: append([]string(nil), pm.Keywords...), CantBeBlocked: pm.CantBeBlocked}
@@ -2333,7 +2392,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 	if rm := p.ResolutionMana; rm != nil {
 		v.ResolutionMana = &ResolutionManaView{Resolution: rm.Resolution, Mana: rm.Mana}
 	}
-	if ts := p.Targets.List(); len(ts) > 0 {
+	if ts := viewedTargets(p.Targets); len(ts) > 0 {
 		out := make([]TargetPurposeView, len(ts))
 		for i, t := range ts {
 			out[i] = TargetPurposeView{
@@ -2407,6 +2466,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 			Counters:                       sp.Counters,
 			DrawsAtPower:                   sp.DrawsAtPower,
 			MillsAtPower:                   sp.MillsAtPower,
+			Of:                             string(sp.Of),
 		}
 	}
 	if w := p.Answers.Wire(); len(w) > 0 {

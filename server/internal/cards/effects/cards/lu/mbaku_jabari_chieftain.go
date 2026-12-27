@@ -77,5 +77,5 @@ func init() {
 // monarch.
 func mbakuAttackedTheMonarch(g *game.Game, ev game.Event, you uuid.UUID) bool {
 	defender := effects.AttackedPlayer(g, ev)
-	return defender != uuid.Nil && defender != you && effects.YoureTheMonarch(g, defender)
+	return defender != uuid.Nil && g.IsOpponent(you, defender) && effects.YoureTheMonarch(g, defender)
 }

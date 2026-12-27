@@ -16,7 +16,7 @@ test.describe("invite entry page", () => {
   test("preview shows the table name, seat roster and open seats", async ({ page, request }) => {
     const adminToken = await adminLogin(request);
     const game = await createGame(request, adminToken, `Preview ${Date.now()}`);
-    await joinViaAPI(request, game.id, game.invite_token!, "Seated One");
+    await joinViaAPI(game.id, game.invite_token!, "Seated One");
 
     // A brand-new context: the invite is the only credential, and the
     // preview endpoint is deliberately unauthenticated.
@@ -43,7 +43,7 @@ test.describe("invite entry page", () => {
     const game = await createGame(request, adminToken, `Full ${Date.now()}`);
     // Commander seats four.
     for (const name of ["One", "Two", "Three", "Four"]) {
-      await joinViaAPI(request, game.id, game.invite_token!, name);
+      await joinViaAPI(game.id, game.invite_token!, name);
     }
 
     await page.goto(`/#/games/${game.id}/join?t=${encodeURIComponent(game.invite_token!)}`);
@@ -60,7 +60,7 @@ test.describe("invite entry page", () => {
     const adminToken = await adminLogin(request);
     const game = await createGame(request, adminToken, `Spectate ${Date.now()}`);
     expect(game.spectator_invite).toBeTruthy();
-    await joinViaAPI(request, game.id, game.invite_token!, "Seated One");
+    await joinViaAPI(game.id, game.invite_token!, "Seated One");
 
     const url = `/#/games/${game.id}/join?t=${encodeURIComponent(game.spectator_invite!)}&spectator=1`;
     await page.goto(url);
@@ -78,6 +78,11 @@ test.describe("invite entry page", () => {
     // manage — and land on the game route directly.
     await expect(page).toHaveURL(new RegExp(`#/games/${game.id}$`));
     await expect(page.getByText("spectating")).toBeVisible();
+    // #8829: there is no game yet, and the page says so instead of
+    // showing a board on the first player's turn.
+    await expect(page.getByText("Not started")).toBeVisible();
+    await expect(page.getByText("Waiting for Seated One to start.")).toBeVisible();
+    await expect(page.getByText("1 player is seated.")).toBeVisible();
 
     const session = await page.evaluate(() =>
       JSON.parse(localStorage.getItem("cmdctrl.session") ?? "null"),

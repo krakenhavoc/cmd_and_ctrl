@@ -77,7 +77,7 @@ func OfOpponentsPermanents(s game.TriggerSuppressor) game.TriggerSuppressor {
 		s.RowLabel = strings.TrimSuffix(s.RowLabel, ".") + ", for your opponents' permanents."
 	}
 	s.Suppresses = func(g *game.Game, q game.TriggerSuppressionQuery) bool {
-		if !q.SourceIsPermanent || q.SourceLKI.Controller == q.SuppressorLKI.Controller {
+		if !q.SourceIsPermanent || !g.IsOpponent(q.SuppressorLKI.Controller, q.SourceLKI.Controller) {
 			return false
 		}
 		return inner != nil && inner(g, q)

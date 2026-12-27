@@ -23,7 +23,7 @@
     isUrgent,
     clockText,
     leaveDraft,
-    newPickNames,
+    newPicksForViewer,
     passTarget,
     pickModeName,
     previewDraft,
@@ -121,6 +121,13 @@
   );
 
   let pendingPick = $state<string | null>(null);
+  // What is chosen in the pack and not confirmed, and which of it was
+  // dragged to the Sideboard. The server is told of each change, and takes
+  // these if the timer runs out (#8792).
+  let chosen = $state<string[]>([]);
+  let chosenAside = $state<string[]>([]);
+  // The socket has just opened: the server may not have what is chosen here.
+  let resend = false;
   // The face-up cards ticked to use on this pick (CR 905.2c, #6102).
   let uses = $state<string[]>([]);
   const colorWords: Record<string, string> = {
@@ -188,7 +195,10 @@
   // The colour-pair panel is open or shut (#5848 §4); the room sizes its
   // column from it. It opens as the viewer left it.
   let pairsOpen = $state(loadArchetypesOpen());
-  // What the clock did for the viewer while they were in Deck view.
+  // The pick bar sticks to the foot of the window; on a phone the corner
+  // buttons stay above it (#8884). 0 with no pack in hand.
+  let barHeight = $state(0);
+  // What the clock did for the viewer.
   let toast = $state("");
   let toastTimer: ReturnType<typeof setTimeout> | undefined;
   function say(message: string): void {
@@ -212,6 +222,9 @@
   });
 
   const take = $derived(view ? takeOf(view) : 0);
+  const barShown = $derived(
+    !deckView && view?.state === "picking" && !view.random && !!view.pack?.length && take > 0,
+  );
   // With the face-up cards ticked (#6102): more cards, or the whole pack.
   const pickTake = $derived(view ? takeWith(view, uses) : 0);
   const wholePack = $derived(
@@ -237,11 +250,10 @@
     frameAt = performance.now();
     clock = frameAt;
     serverNote = "";
-    // Cards that came to the picks with no pick of ours on its way are the
-    // clock's: in Deck view the pack is not in front of the viewer, so say
-    // which card it took.
-    if (deckView && pendingPick === null && next.state === "picking") {
-      const took = autoPickToast(newPickNames(prev, next));
+    // Say which cards the clock took, on the pack and in Deck view alike:
+    // the pack they came from is gone from the screen (#8792).
+    if (next.state === "picking") {
+      const took = autoPickToast(newPicksForViewer(prev, next));
       if (took) say(took);
     }
     // A frame that leaves the same pack in hand is someone else's news
@@ -253,13 +265,24 @@
       (next.pack?.length ?? 0) > 0 &&
       prev.round === next.round &&
       prev.pick === next.pick;
-    if (!samePack) {
+    if (samePack) {
+      // Back on a new socket with the pack still in hand: what is chosen on
+      // this page stands, also when that is nothing.
+      if (resend) select(chosen);
+    } else {
+      // A card chosen for the Sideboard goes there when the clock takes it.
+      const landed = chosenAside.filter((cid) => next.picked_for?.includes(cid));
+      if (landed.length > 0) setSide([...new Set([...side, ...landed])]);
+      // The server's copy, which a reload finds again.
+      chosen = next.selected ?? [];
+      chosenAside = [];
       pendingPick = null;
       pickError = "";
       uses = [];
       addPack = false;
       guess = "";
     }
+    resend = false;
     // A deck that landed, or a build that ended, is no longer on its way.
     if (pendingDeck !== null && (next.phase !== "building" || next.build?.submitted)) {
       pendingDeck = null;
@@ -273,11 +296,18 @@
     if (prev?.pack && !next.pack && next.state === "picking") {
       void tick().then(() => waitingEl?.focus());
     }
+    // The build is over: the rounds take its place, and what to do next is
+    // at the top of the page, which may be scrolled deep into the deck.
+    if (prev?.phase === "building" && next.phase === "rounds") {
+      void tick().then(() => window.scrollTo({ top: 0 }));
+    }
   }
 
   function onStatus(next: DraftSocketStatus): void {
     status = next;
-    if (next !== "connected") {
+    if (next === "connected") {
+      resend = true;
+    } else {
       pendingPick = null;
       pendingDeck = null;
     }
@@ -355,6 +385,10 @@
     lastSeconds = s;
     if (said) announce = said;
   });
+
+  function select(cards: string[]): void {
+    if (view) sock?.select(view.round ?? 0, view.pick ?? 0, cards);
+  }
 
   function pick(cards: string[], random = false): void {
     pickError = "";
@@ -546,7 +580,7 @@
           This draft was closed: nobody was in it for a while, or everyone left. Nothing from it is
           kept.
         </p>
-        <a class="link-arrow" href={DRAFT_NEW_HASH}>{L.draftNewDraft} →</a>
+        <a class="link-arrow" href={DRAFT_NEW_HASH}>{L.draftNewDraft}</a>
       </div>
     {:else if !view}
       <p class="help" role="status">
@@ -559,7 +593,7 @@
           <span>
             Connection lost. Reconnecting… Your seat and your picks are kept.
             {#if view.state === "picking"}
-              While you are away, a card is picked for you when the timer runs out.
+              While you are away, a card is picked for you after 10 seconds.
             {/if}
           </span>
         </p>
@@ -683,6 +717,7 @@
              stage the rest; on a narrow one the pairs come last. -->
         <div
           class="roomgrid"
+          style:--lift="{barShown ? barHeight : 0}px"
           class:withpairs={pairsSet !== ""}
           class:pairs-closed={!pairsOpen}
           class:corner={view.state === "picking"}
@@ -858,6 +893,10 @@
                         : pendingPick !== null
                           ? "Sending your pick…"
                           : ""}
+                      bind:selected={chosen}
+                      bind:aside={chosenAside}
+                      onselect={select}
+                      bind:barHeight
                       onpick={pick}
                       onaside={(ids) => setSide([...new Set([...side, ...ids])])}
                       {timer}
@@ -994,7 +1033,12 @@
   </div>
 
   {#if view?.state === "picking"}
-    <DraftCornerButtons picks={picks.length} {deckView} ondeck={() => (deckView = !deckView)}>
+    <DraftCornerButtons
+      picks={picks.length}
+      {deckView}
+      ondeck={() => (deckView = !deckView)}
+      lift={barShown ? barHeight : 0}
+    >
       <button
         type="button"
         class="fab alt"
@@ -1096,6 +1140,11 @@
      padded so its last row can scroll clear of them (#5848 §8). */
   .roomgrid.corner {
     padding-bottom: 96px;
+  }
+  @media (max-width: 819px) {
+    .roomgrid.corner {
+      padding-bottom: calc(96px + var(--lift));
+    }
   }
   .cols {
     display: grid;
@@ -1280,13 +1329,14 @@
       position: static;
     }
   }
-  /* What the clock did while the viewer was in Deck view. Above the corner
+  /* What the clock did for the viewer. Above the corner
      buttons, at the foot of the window. */
   .toast {
     position: fixed;
     right: 16px;
     bottom: 76px;
     z-index: 41;
+    box-sizing: border-box;
     max-width: min(420px, calc(100vw - 32px));
     margin: 0;
     padding: 10px 14px;
@@ -1297,6 +1347,14 @@
     font-size: 0.875rem;
     line-height: 1.5;
     color: var(--fg);
+  }
+  /* On a phone the foot of the screen is the pick bar's: the notice goes
+     under the site header, clear of the timer (#8792). */
+  @media (max-width: 819px) {
+    .toast {
+      top: 80px;
+      bottom: auto;
+    }
   }
   .notice {
     display: flex;

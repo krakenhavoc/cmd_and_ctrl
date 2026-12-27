@@ -96,7 +96,7 @@ func OpponentsSourcesCantActivate(label string, match CardPredicate, exemptMana 
 			if q.FromZone != game.ZoneBattlefield {
 				return false
 			}
-			if q.Card.Controller == q.Source.Controller {
+			if !q.Game.IsOpponent(q.Source.Controller, q.Card.Controller) {
 				return false
 			}
 			return matchActivationSource(q, match)
@@ -124,7 +124,7 @@ func OpponentsSourcesCantActivateDuringYourTurn(label string, match CardPredicat
 			if q.FromZone != game.ZoneBattlefield {
 				return false
 			}
-			if q.Card.Controller == q.Source.Controller {
+			if !q.Game.IsOpponent(q.Source.Controller, q.Card.Controller) {
 				return false
 			}
 			if !IsActivePlayer(q.Game, q.Source.Controller) {

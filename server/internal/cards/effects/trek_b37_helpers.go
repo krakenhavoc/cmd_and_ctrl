@@ -38,7 +38,7 @@ func TrekB37OpponentsAttackedThisTurn(g *game.Game, you uuid.UUID) int {
 	}
 	seen := map[uuid.UUID]bool{}
 	count := func(defender uuid.UUID) {
-		if defender == you || seen[defender] || g.PlayerByIDForEffect(defender) == nil {
+		if !g.IsOpponent(you, defender) || seen[defender] || g.PlayerByIDForEffect(defender) == nil {
 			return
 		}
 		seen[defender] = true

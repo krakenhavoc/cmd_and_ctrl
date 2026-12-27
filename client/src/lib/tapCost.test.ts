@@ -8,6 +8,7 @@ import {
   hasXCost,
   tapCostFor,
   tapCostLimit,
+  tapCostXSlots,
   tapCostOf,
   targeting,
 } from "./targeting";
@@ -70,6 +71,24 @@ describe("tapCostLimit", () => {
 
   it("falls back to the announced X for a waterbend {X}", () => {
     expect(tapCostLimit(tapCostOf(restoration)!, 3)).toBe(3);
+  });
+
+  // Chord of Calling at X = 4 costs {4}{G}{G}{G}: seven creatures may
+  // convoke it, though the server's cap (X = 0) is three (#7734).
+  it("adds the announced X for an {X} in a convoked spell's own cost", () => {
+    const chord = card({
+      mana_cost: "{X}{G}{G}{G}",
+      tap_cost: { key: "convoke", color_clause: true, max: 3, options: { cards: [] } },
+    });
+    const limit = (x: number | undefined, altCost?: string) =>
+      tapCostLimit(tapCostOf(chord)!, x, tapCostXSlots(chord, { xValue: x, altCost }));
+    expect(limit(4)).toBe(7);
+    expect(limit(undefined)).toBe(3);
+    // An alternative cost replaces the mana cost, its {X} included.
+    expect(limit(4, "free")).toBe(3);
+    // A waterbend pays its own {N}, whatever X the spell prints.
+    const bend = card({ mana_cost: "{X}{U}", tap_cost: { key: "waterbend", max: 5 } });
+    expect(tapCostXSlots(bend, { xValue: 4 })).toBe(0);
   });
 
   it("caps at nothing when no X has been announced", () => {

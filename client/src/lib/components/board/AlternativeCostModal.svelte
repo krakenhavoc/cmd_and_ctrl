@@ -84,6 +84,7 @@
   import { L } from "../../labels";
   import { fetchAutoTapPreview } from "../../api";
   import { castPreviewParams } from "../../castPreview";
+  import { chargedCost } from "../../castStrip";
   import type { CastChoices } from "../../targeting";
   import {
     assistOf,
@@ -433,7 +434,11 @@
 {#if card}
   <DockSheet
     label={card.name}
-    src="alternative cost · CR 118.9"
+    src={offers.length > 0
+      ? "alternative cost · CR 118.9"
+      : addOns.length > 0 || branches.length > 0 || spliceOffers.length > 0
+        ? "additional cost · CR 118.8"
+        : "assist · CR 702.132a"}
     width={560}
     sheetKey={`alt:${card.instance_id}`}
     primary={confirmAction("Cast", confirm, {
@@ -468,6 +473,7 @@
     {#if offers.length > 0}
       <ul class="prompt-options">
         {#if printedOK}
+          {@const printedPrice = chargedCost(card, undefined, card.mana_cost)}
           <li>
             <button
               type="button"
@@ -478,13 +484,14 @@
             >
               <span class="prompt-radio" aria-hidden="true"></span>
               <span class="name">Its mana cost</span>
-              {#if card.mana_cost}
-                <span class="note cost"><ManaCost cost={card.mana_cost} size={14} /></span>
+              {#if printedPrice}
+                <span class="note cost"><ManaCost cost={printedPrice} size={14} /></span>
               {/if}
             </button>
           </li>
         {/if}
         {#each offers as offer (offer.key)}
+          {@const offerPrice = chargedCost(card, offer.key, offer.mana_cost)}
           <li>
             <button
               type="button"
@@ -498,8 +505,8 @@
                 >{offer.label ?? offer.key}{#if castsFaceName(card, offer)}
                   <span class="casts-face">casts {castsFaceName(card, offer)}</span>{/if}</span
               >
-              {#if offer.mana_cost}
-                <span class="note cost"><ManaCost cost={offer.mana_cost} size={14} /></span>
+              {#if offerPrice}
+                <span class="note cost"><ManaCost cost={offerPrice} size={14} /></span>
               {/if}
               {#if offer.energy}
                 <span class="note cost"><ManaCost cost={energyCost(offer.energy)} size={14} /></span

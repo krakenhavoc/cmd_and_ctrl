@@ -526,17 +526,16 @@ func YourSpell() CostPredicate {
 	return func(q game.CostQuery) bool { return q.Controller == q.Source.Controller }
 }
 
-// OpponentsSpell passes on a spell cast by anyone else — "artifact
+// OpponentsSpell passes on a spell an opponent casts — "artifact
 // and enchantment spells your OPPONENTS cast cost {2} more"
 // (Aura of Silence).
 //
-// Anyone-else rather than a seat-by-seat opponent check because the
-// game has no teams: every other player at a Commander table is an
-// opponent, and a modifier source with no controller (a fixture, a
-// token mid-construction) matches nobody rather than everybody.
+// A teammate's spell is not one (CR 102.3), and a modifier source with
+// no controller (a fixture, a token mid-construction) matches nobody
+// rather than everybody.
 func OpponentsSpell() CostPredicate {
 	return func(q game.CostQuery) bool {
-		return q.Source.Controller != ZeroUUID && q.Controller != q.Source.Controller
+		return q.Source.Controller != ZeroUUID && q.Game.IsOpponent(q.Source.Controller, q.Controller)
 	}
 }
 
@@ -561,16 +560,32 @@ func TargetsYouOrYourPermanent() CostPredicate {
 					return true
 				}
 			case game.TargetCard:
-				if q.Game == nil {
-					continue
-				}
-				if c, ok := q.Game.LookupCardForEffect(t.ID); ok && c.Controller == q.Source.Controller {
+				if _, ok := TargetedPermanentYouControl(q, t); ok {
 					return true
 				}
 			}
 		}
 		return false
 	}
+}
+
+// TargetedPermanentYouControl is the permanent the announced target `t`
+// names, when the modifier source's controller controls it. A tax's "a
+// permanent you control" or "a Merfolk you control" names no zone and
+// says neither "card" nor "spell", so it means a permanent on the
+// battlefield (CR 109.2): a spell of yours on the stack (a Counterspell's
+// target) and a card in your graveyard are not one, though each has you
+// as its Controller (#8892). A tax that prints "spell" or "card" must not
+// use it.
+func TargetedPermanentYouControl(q game.CostQuery, t game.TargetRef) (game.Card, bool) {
+	if q.Game == nil || t.Kind != game.TargetCard || !OnBattlefield(q.Game, t.ID) {
+		return game.Card{}, false
+	}
+	c, ok := q.Game.LookupCardForEffect(t.ID)
+	if !ok || c.Controller != q.Source.Controller {
+		return game.Card{}, false
+	}
+	return c, true
 }
 
 // CastFromGraveyardOrExile passes on a spell being cast from a

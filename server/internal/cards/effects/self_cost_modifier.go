@@ -260,7 +260,7 @@ func OpponentsOfCaster() func(q game.CostQuery) int {
 		}
 		n := 0
 		for _, p := range q.Game.Seats {
-			if p != nil && !p.Eliminated && p.ID != q.Controller {
+			if p != nil && !p.Eliminated && q.Game.IsOpponent(q.Controller, p.ID) {
 				n++
 			}
 		}
@@ -356,7 +356,7 @@ func AnOpponentHasCardsInGraveyardAtLeast(n int) CostPredicate {
 			return false
 		}
 		for _, p := range q.Game.Seats {
-			if p == nil || p.Eliminated || p.ID == q.Controller || p.Graveyard == nil {
+			if p == nil || p.Eliminated || !q.Game.IsOpponent(q.Controller, p.ID) || p.Graveyard == nil {
 				continue
 			}
 			if p.Graveyard.Size() >= n {
@@ -393,7 +393,7 @@ func AnOpponentControlsNoBasicLands() CostPredicate {
 			return false
 		}
 		for _, p := range q.Game.Seats {
-			if p == nil || p.Eliminated || p.ID == q.Controller {
+			if p == nil || p.Eliminated || !q.Game.IsOpponent(q.Controller, p.ID) {
 				continue
 			}
 			hasBasic := false

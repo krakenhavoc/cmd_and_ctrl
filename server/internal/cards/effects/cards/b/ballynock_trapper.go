@@ -21,6 +21,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}: Tap target creature.",
+			Purpose: effects.TapsCreature(),
 			Cost:    effects.TapCost(),
 			Targets: effects.TargetCreature("target creature"),
 			Effect:  effects.ThousandMoonsCrackshotTap,

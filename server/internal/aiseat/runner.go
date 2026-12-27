@@ -662,6 +662,11 @@ func (r *Runner) step(ctx context.Context) bool {
 			out.index, out.reason = idx, reason
 		}
 		mv := moves[idx]
+		if out.fallback == "" && out.forced == "" && idx == out.decision.Index {
+			// #8821 (plan_keep.go): the same cast, paid from sources that
+			// leave the plan's next one payable.
+			mv = r.repaid(mv, opts, out.decision.KeepPrices)
+		}
 		// #628, CR 732: the engine has flagged a trigger loop, so
 		// automatic passing is suspended for the whole table. A bot's
 		// pass is as automatic as a browser's autopass toggle, so the
@@ -732,9 +737,7 @@ func (r *Runner) step(ctx context.Context) bool {
 		// look precognitive) is skipped. The stack hold below is a
 		// different wait, for the people reading another seat's item
 		// (ADR 0119 §2), and still applies.
-		if !onlyPass(moves) {
-			r.pace(ctx, started, minThink)
-		}
+		r.pace(ctx, started, r.thinkFor(mv, moves, minThink))
 		if mv.Kind == legal.KindPass && stackHold > 0 && !r.holdForStack(ctx, stackHold) {
 			// The top of the stack changed while this seat waited, so
 			// the pass was decided on a frame that is gone. Report the
@@ -1183,6 +1186,29 @@ func (r *Runner) holdForStack(ctx context.Context, hold time.Duration) bool {
 // to decide, so no reason to look like it is deciding (#2898).
 func onlyPass(moves []legal.Move) bool {
 	return len(moves) == 1 && moves[0].Kind == legal.KindPass
+}
+
+// quickPass is the longest a bot waits before choosing to do nothing
+// when there is nothing to watch and a person is waiting on the table. It
+// is not zero because the wait is also what spreads a table's work out
+// (ADR 0148's caps are measured with it).
+const quickPass = 250 * time.Millisecond
+
+// thinkFor is how long mv takes to send at a table whose think time is
+// minThink. A pass that is the seat's one legal move takes none (#2898),
+// and a choice to do nothing with an empty stack and no attack to watch
+// takes quickPass at most (#8944, ADR 0075's 2026-12-27 amendment):
+// three bots thinking in turn before doing nothing made every empty step
+// of a person's own turn seconds long. A table with no person left in the
+// game has nobody to hurry for and keeps its pace.
+func (r *Runner) thinkFor(mv legal.Move, moves []legal.Move, minThink time.Duration) time.Duration {
+	switch {
+	case onlyPass(moves):
+		return 0
+	case mv.Kind == legal.KindPass && r.room.Game.NothingToWatch() && r.room.Game.PersonPlaying():
+		return min(minThink, quickPass)
+	}
+	return minThink
 }
 
 // pace holds the runner so the decision takes at least minThink of

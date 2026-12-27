@@ -556,8 +556,22 @@ func (l *Lobby) advancePlanOp(ctx context.Context, c Config, p schedule.Plan, no
 	}
 }
 
+// commandZonePatch turns on the options a table was made with that deal
+// each player a card into their command zone (ADR 0232). An option that
+// was not asked for is left out, not turned off.
+func commandZonePatch(vanguard, ranks bool) game.SettingsPatch {
+	var p game.SettingsPatch
+	if vanguard {
+		p.Vanguard = &vanguard
+	}
+	if ranks {
+		p.Ranks = &ranks
+	}
+	return p
+}
+
 // applyPlanOptions applies a plan's create options to its new table, as
-// POST /games applies them (§1): Planechase, the last setup's settings,
+// POST /games applies them (§1): Planechase, Vanguard, Rank cards, Casual, the last setup's settings,
 // the voice room, #lfg and results. The last setup's bots are not
 // seated: the seats are held. A server without a feature ignores the
 // ask, as the create form's does.
@@ -568,6 +582,17 @@ func applyPlanOptions(ctx context.Context, c Config, p schedule.Plan, id uuid.UU
 		on := true
 		if _, err := c.Lobby.UpdateSettings(id, uuid.Nil, game.SettingsPatch{Planechase: &on}); err != nil {
 			log.Warn("planechase on a scheduled table failed", "game_id", id.String(), "err", err)
+		}
+	}
+	if o.Vanguard || o.Ranks {
+		if _, err := c.Lobby.UpdateSettings(id, uuid.Nil, commandZonePatch(o.Vanguard, o.Ranks)); err != nil {
+			log.Warn("vanguard or ranks on a scheduled table failed", "game_id", id.String(), "err", err)
+		}
+	}
+	if o.Casual {
+		on := true
+		if _, err := c.Lobby.UpdateSettings(id, uuid.Nil, game.SettingsPatch{Casual: &on}); err != nil {
+			log.Warn("casual on a scheduled table failed", "game_id", id.String(), "err", err)
 		}
 	}
 	if o.Setup == schedule.SetupLast {

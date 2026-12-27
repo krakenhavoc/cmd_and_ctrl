@@ -62,6 +62,9 @@ type Policy struct {
 	// computedMana is withComputedMana's battlefield copy of the last
 	// view (perf9, computed_mana.go).
 	computedMana computedManaMemo
+	// unplannedMana is withoutUnplannedMana's battlefield copy of the
+	// last view (opaque_rider_mana.go, #8121).
+	unplannedMana unplannedManaMemo
 
 	mu sync.Mutex
 	// agg is the aggression rotation (threat.go).
@@ -100,6 +103,9 @@ type Policy struct {
 	// hasteMoves is the haste Equipment equipped in the bot's own
 	// precombat main phase this turn (#7207, haste_equip_move.go).
 	hasteMoves *turnEquipMoves
+	// swing is the sweep the bot put off to this turn's second main phase
+	// and its creatures that attack first (#8117, swing_before_sweep.go).
+	swing *sweepSwing
 	// splitMoves is the Equipment equip_split.go moved this turn (#7150).
 	splitMoves *turnEquipMoves
 	// hasteRuns is the dry runs Rank and decide share within one
@@ -245,6 +251,9 @@ type state struct {
 	// sweepSparesCounter is Config.SweepSparesCounter, for the same two
 	// (only_keyword_sweep.go, #8368).
 	sweepSparesCounter bool
+	// partialSweepDeaths is Config.CountPartialSweepDeaths, for the readers
+	// of a sweep's deaths (sweep_partial_deaths.go, #9144).
+	partialSweepDeaths bool
 	// menaceTwo is Config.MenaceNeedsTwo, for lethalCombatWith (#6724).
 	menaceTwo bool
 	// trimLethal is Config.TrimCountsLethalCombat under SearchLethal,
@@ -526,6 +535,8 @@ type state struct {
 	crackCmdr bool
 	// crackAnswered is Config.CrackBackAnswered for raceAfter (#6791).
 	crackAnswered bool
+	// crackSpare is Config.CrackBackSpare for raceAfter (#8700).
+	crackSpare bool
 	// readGoad is Config.CrackBackReadsGoad (goad_crack.go, #7170).
 	readGoad bool
 	// coordinate is Config.TeamCoordination (teams_play.go, #8521).
@@ -592,6 +603,10 @@ func (p *Policy) newState(in aiseat.Input) *state {
 			in.View = withComputedHandMana(in.View, in.Seat.String())
 		}
 	}
+	if p.cfg.DropOpaqueRiderMana {
+		// #8121: a row of its own that auto-pay never plans is no mana.
+		in.View = withoutUnplannedMana(in.View, in.Seat.String(), &p.unplannedMana)
+	}
 	if !p.cfg.CombatReadsPrevention {
 		in.View = withoutDamageLimits(in.View)
 	}
@@ -618,6 +633,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		sweepOnlyKeyword:   p.cfg.SweepOnlyKeyword,
 		sweepSparesKeyword: p.cfg.SweepSparesKeyword,
 		sweepSparesCounter: p.cfg.SweepSparesCounter,
+		partialSweepDeaths: p.cfg.CountPartialSweepDeaths,
 		menaceTwo:          p.cfg.MenaceNeedsTwo,
 		// #7150
 		trimLethal:   p.cfg.SearchLethal && p.cfg.TrimCountsLethalCombat,
@@ -665,6 +681,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		raceNeedsPower:       p.cfg.RaceNeedsPower,
 		crackCmdr:            p.cfg.CrackBackCommanderDamage,
 		crackAnswered:        p.cfg.CrackBackAnswered,
+		crackSpare:           p.cfg.CrackBackSpare,
 		readGoad:             p.cfg.CrackBackReadsGoad,
 		coordinate:           p.cfg.TeamCoordination,
 		teamRace:             p.cfg.TeamRace,
@@ -876,7 +893,10 @@ func (st *state) permanentValue(c *protocol.CardView) float64 {
 
 // Decide is the aiseat.Policy entry point.
 func (p *Policy) Decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, error) {
-	d, _, err := p.decideCapped(ctx, in)
+	d, plan, err := p.decideCapped(ctx, in)
+	if err == nil {
+		d.KeepPrices = p.planKeepPrices(in, d, plan)
+	}
 	return d, err
 }
 
@@ -1117,6 +1137,11 @@ func (p *Policy) decideAll(ctx context.Context, in aiseat.Input) (aiseat.Decisio
 		// does nothing yet.
 		d, plan = d2, nil
 	}
+	if d2, ok := p.equipBeforeEquipmentCast(st, in.Moves, d); ok {
+		// #8189 (equip_before_equipment_cast.go): the Equipment in play
+		// is equipped before another Equipment is cast.
+		d, plan = d2, nil
+	}
 	if d2, ok := p.creatureBeforeEquip(st, in.Moves, d); ok {
 		// #7635 (creature_before_equip.go): a creature before the first
 		// equip of a plain pump.
@@ -1127,6 +1152,10 @@ func (p *Policy) decideAll(ctx context.Context, in aiseat.Input) (aiseat.Decisio
 	}
 	if d2, ok := p.sweepAfterKill(st, in.Moves, d); ok {
 		// #6724 (sweep_after_kill.go): the swing that kills goes first.
+		d, plan = d2, nil
+	} else if d2, ok := p.swingBeforeSweep(st, in.Moves, d); ok {
+		// #8117 (swing_before_sweep.go): the creatures the sweep removes
+		// attack before it.
 		d, plan = d2, nil
 	} else if d2, ok := p.developAfterKill(st, in.Moves, d); ok {
 		// #6724 (develop_after_kill.go): before a cast that adds nothing
@@ -1217,6 +1246,10 @@ func (p *Policy) decideAll(ctx context.Context, in aiseat.Input) (aiseat.Decisio
 	if d2, ok := p.rockFundsActivation(st, in.Moves, d); ok {
 		// #7622 (rock_funds_activation.go): the rock an activation would
 		// strand, when its mana pays for the activation too.
+		d, plan = d2, nil
+	}
+	if d2, ok := p.keepSweepAfterSwing(st, in.Moves, d); ok {
+		// #8117 (swing_before_sweep.go): the sweep put off is still cast.
 		d, plan = d2, nil
 	}
 	// #7318 (delve_saves.go): paid with graveyard cards nothing uses.

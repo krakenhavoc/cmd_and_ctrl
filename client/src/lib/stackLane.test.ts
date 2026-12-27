@@ -297,6 +297,29 @@ describe("stack lane items", () => {
   });
 });
 
+// Eminence, Derevi and commander ninjutsu: the source is a commander,
+// face up in its command zone, so every player may see it.
+describe("an ability from the command zone", () => {
+  const derevi = card("derevi", "Derevi, Empyrial Tactician", BOT1);
+  const seats = [
+    seat(ME, "LUke", 0),
+    { ...seat(BOT1, "Bot 1", 1), command: zone("command", [derevi]) } as PlayerView,
+  ];
+  const label = "{1}{G}{W}{U}: Put Derevi onto the battlefield from the command zone.";
+  const ability = { ...trigger("a", BOT1, "derevi", label), kind: "activated" } as StackItemView;
+
+  it("names and draws the commander it came from", () => {
+    const [it] = buildStackLane(input({ stackItems: [ability], seats })).stackItems;
+    expect(it.sourceName).toBe("Derevi, Empyrial Tactician");
+    expect(it.previewCard?.instance_id).toBe("derevi");
+  });
+
+  it("says whose ability resolves next", () => {
+    const lane = buildStackLane(input({ stackItems: [ability], seats }));
+    expect(lane.summary).toContain("Derevi, Empyrial Tactician's ability");
+  });
+});
+
 describe("stack lane targets", () => {
   it("resolves a permanent, a player, a stack item and a graveyard card", () => {
     const gy = card("gyc", "Sol Ring", BOT1);
@@ -661,5 +684,80 @@ describe("stack lane shares of a divided effect (#4114)", () => {
   it("shows a bare number when the text names no unit", () => {
     const item = divided({ ability_text: "Divide it as you choose among target creatures." });
     expect(item.targets.map((t) => t.shareText)).toEqual(["2", "1"]);
+  });
+});
+
+// #8818: a face-up plane is in no zone of the view.
+describe("a plane's ability", () => {
+  it("draws and previews the plane", () => {
+    const plane = card("p1", "Two Streams Facility", "a", { layout: "planar" });
+    const item = trigger("t1", "a", "p1", "When you planeswalk to this plane");
+    const row = buildStackLane(input({ stackItems: [item], planes: [plane] })).stackItems[0];
+    expect(row.artCard).toBe(plane);
+    expect(row.previewCard).toBe(plane);
+    expect(row.sourceName).toBe("Two Streams Facility");
+  });
+});
+
+// #8970: a vanguard, a Rank card and a commander work from the command zone.
+describe("an ability from the command zone", () => {
+  it("draws and previews its card", () => {
+    // The server stamps no known_by_you on these two: they are public.
+    const vanguard = card("v1", "Morinfen Avatar", "a", { known_by_you: undefined });
+    const rank = card("r1", "Navigator (Rank)", "a", {
+      layout: "planar",
+      known_by_you: undefined,
+    });
+    const commander = card("c1", "Edgar Markov", "a");
+    const alice = {
+      ...seat("a", "Alice", 0),
+      vanguard: { card: vanguard, hand_modifier: 1, life_modifier: 13 },
+      rank,
+      command: { kind: "command", count: 1, cards: [commander] },
+    } as PlayerView;
+    const rows = buildStackLane(
+      input({
+        seats: [alice],
+        stackItems: [
+          trigger("t1", "a", "v1", "Morinfen Avatar — lose 1 life"),
+          trigger("t2", "a", "r1", "Navigator — draw"),
+          trigger("t3", "a", "c1", "Edgar Markov — a Vampire"),
+        ],
+      }),
+    ).stackItems;
+    expect(rows.map((r) => r.previewCard?.name)).toEqual([
+      "Edgar Markov",
+      "Navigator (Rank)",
+      "Morinfen Avatar",
+    ]);
+  });
+});
+
+// #8976: the planeswalking ability has no source (CR 901.8).
+describe("an ability the game makes", () => {
+  const NIL = "00000000-0000-0000-0000-000000000000";
+  // The server stamps no known_by_you on a face-up plane.
+  const plane = card("p1", "Two Streams Facility", "a", {
+    layout: "planar",
+    known_by_you: undefined,
+  });
+
+  it("shows the plane being left for the planeswalking ability", () => {
+    const item = trigger("t1", "a", NIL, "planeswalking ability — Alice planeswalks");
+    const row = buildStackLane(input({ stackItems: [item], planes: [plane] })).stackItems[0];
+    expect(row.artCard?.instance_id).toBe("p1");
+    expect(row.previewCard?.instance_id).toBe("p1");
+    expect(row.sourceName).toBe("planeswalking ability");
+  });
+
+  it("claims no card for any other", () => {
+    const item = trigger("t1", "a", NIL, "the monarch — draw a card");
+    const row = buildStackLane(input({ stackItems: [item], planes: [plane] })).stackItems[0];
+    expect(row.artCard).toBeNull();
+    // Nor for a plane's own ability labelled alike.
+    const own = trigger("t2", "a", "gone", "planeswalking ability — a plane's");
+    expect(
+      buildStackLane(input({ stackItems: [own], planes: [plane] })).stackItems[0].artCard,
+    ).toBeNull();
   });
 });

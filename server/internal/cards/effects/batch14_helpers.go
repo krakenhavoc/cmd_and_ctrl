@@ -179,11 +179,28 @@ func B14InYourMainPhase(g *game.Game, player uuid.UUID) bool {
 	if g.Turn.Step != game.StepPrecombatMain && g.Turn.Step != game.StepPostcombatMain {
 		return false
 	}
-	if g.Turn.ActiveSeat < 0 || g.Turn.ActiveSeat >= len(g.Seats) {
+	return IsYourTurn(g, player)
+}
+
+// CastInYourMainPhase is "if you cast this spell during your main phase",
+// read by the spell as it resolves (addendum, Might of Old Krosa, Sulfurous
+// Blast). The phase is B14InYourMainPhase's. A copy made on the stack was
+// never cast (CR 707.10), so it is false for one: the
+// rulings on Unbreakable Formation say so in those words.
+func CastInYourMainPhase(ctx *Context) bool {
+	return !resolvingACopyThatWasNotCast(ctx) && B14InYourMainPhase(ctx.Game, ctx.Controller())
+}
+
+// resolvingACopyThatWasNotCast reports whether the resolving spell is a copy
+// nobody cast. A copy of a CARD that was cast (CR 707.12) and a prepared
+// spell (CR 722.3c) are copies too, and those were cast. A plain copy is gone
+// once it has left the stack, so ask before a tail that runs later.
+func resolvingACopyThatWasNotCast(ctx *Context) bool {
+	if ctx.Item == nil || !ctx.Item.IsCopy {
 		return false
 	}
-	active := g.Seats[g.Turn.ActiveSeat]
-	return active != nil && active.ID == player
+	c, ok := ctx.Game.LookupCardForEffect(ctx.Item.SourceCardID)
+	return !ok || (!c.CardCopy && !c.PrepareCopy)
 }
 
 // b14CreaturesControlled counts the creatures `player` controls.
@@ -389,6 +406,10 @@ var resourcefulDefenseMoves = RegisterCounterChoice("number/resourceful-defense-
 		}
 		to := extra[0]
 		if z := ctx.Game.FindCardZoneForEffect(to); z == nil || z.Kind != game.ZoneBattlefield {
+			return nil
+		}
+		// CR 122.5: a counter that can't be put on isn't taken off either.
+		if ctx.Game.CantHaveCountersForEffect(to) {
 			return nil
 		}
 		kinds := make([]string, 0, len(picked))

@@ -745,6 +745,44 @@ describe("an alternative-cost tap picker", () => {
   });
 });
 
+// #8889: what the sheet says it pays for, and its heading, for a spell and
+// for an ability.
+describe("what a cost sheet says it is", () => {
+  const sheetText = (component: unknown, props: Record<string, unknown>): string => {
+    render(
+      DockHarness as never,
+      { component, props: { onConfirm: () => {}, onCancel: () => {}, ...props } } as never,
+    );
+    flushSync();
+    return sheetPanel()!.textContent!.replace(/\s+/g, " ");
+  };
+
+  it("a spell's sacrifice names the spell", () => {
+    const text = sheetText(SacrificeCostModal, {
+      source: card("rites", "Village Rites"),
+      label: "Sacrifice a creature",
+      options: [ox],
+      castName: "Village Rites",
+      additional: true,
+    });
+    expect(text).toContain("Sacrifice a creature to cast Village Rites.");
+    expect(text).not.toContain("Sacrifice Sacrifice");
+    expect(text).not.toContain("this ability");
+    expect(text).toContain("additional cost");
+  });
+
+  it("an ability's sacrifice is the ability's cost", () => {
+    const text = sheetText(SacrificeCostModal, {
+      source: card("altar", "Ashnod's Altar"),
+      label: "a creature",
+      options: [ox],
+    });
+    expect(text).toContain("Sacrifice a creature to pay for this ability.");
+    expect(text).toContain("ability cost");
+    expect(text).not.toContain("additional cost");
+  });
+});
+
 // ADR 0135 §4: the emerge picker shows each creature's mana value and the
 // price the spell is cast at with it sacrificed.
 describe("an emerge sacrifice picker", () => {
@@ -807,5 +845,58 @@ describe("the crew picker's counted power", () => {
     open(props({ confirmed: [], cancelled: 0 }, undefined, 3));
     expect(sheetPanel()!.textContent).not.toContain("counts as");
     expect(sheetPanel()!.textContent).toContain("not enough");
+  });
+});
+
+// The rule named beside the title is the kind of cost the sheet asks for.
+describe("the cost picker's rule tag", () => {
+  const tag = (extra: Partial<CardView>): string | undefined => {
+    const spell = card("spell", "Spell", { mana_cost: "{1}{U}", ...extra });
+    const props = { card: spell, onConfirm: () => {}, onCancel: () => {} };
+    render(DockHarness as never, { component: AlternativeCostModal as never, props } as never);
+    flushSync();
+    return dockRegion()?.querySelector(".prompt-src")?.textContent?.trim();
+  };
+  const kicker = [{ index: 0, key: "kicker", label: "Kicker {1}", mana_cost: "{1}" }];
+  const overload = [{ key: "overload", label: "Overload {6}{U}", mana_cost: "{6}{U}" }];
+
+  it("calls a kicker on its own an additional cost", () => {
+    expect(tag({ optional_costs: kicker })).toBe("additional cost · CR 118.8");
+  });
+
+  it("calls an overload an alternative cost, with or without a kicker beside it", () => {
+    expect(tag({ alternative_costs: overload })).toBe("alternative cost · CR 118.9");
+    cleanup();
+    expect(tag({ alternative_costs: overload, optional_costs: kicker })).toBe(
+      "alternative cost · CR 118.9",
+    );
+  });
+
+  it("calls assist on its own assist", () => {
+    expect(tag({ assist: { max: 3, players: ["opp"] } })).toBe("assist · CR 702.132a");
+  });
+});
+
+// CR 903.8: a commander's second cast owes the tax whichever cost is
+// chosen, so both rows quote the server's price and not the printed cost.
+describe("the cost picker for a taxed commander", () => {
+  it("shows the commander tax on every row", () => {
+    const commander = card("cmd", "The Ur-Dragon", {
+      mana_cost: "{4}{W}{U}{B}{R}{G}",
+      alternative_costs: [
+        { key: "granted-wubrg", label: "Fist of Suns", mana_cost: "{W}{U}{B}{R}{G}" },
+      ],
+      cast_prices: [
+        { alternative_cost: "granted-wubrg", cost: "{2}{W}{U}{B}{R}{G}" },
+        { cost: "{6}{W}{U}{B}{R}{G}" },
+      ],
+    });
+    const props = { card: commander, onConfirm: () => {}, onCancel: () => {} };
+    render(DockHarness as never, { component: AlternativeCostModal as never, props } as never);
+    flushSync();
+    const costs = [...sheetPanel()!.querySelectorAll(".note.cost [data-cost]")].map((el) =>
+      el.getAttribute("data-cost"),
+    );
+    expect(costs).toEqual(["{6}{W}{U}{B}{R}{G}", "{2}{W}{U}{B}{R}{G}"]);
   });
 });

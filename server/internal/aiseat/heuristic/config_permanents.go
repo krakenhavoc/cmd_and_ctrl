@@ -337,6 +337,14 @@ type PermanentConfig struct {
 	// Equipment is not counted, and a host with nothing to repeat ties
 	// declining an "up to one" flicker.
 	FlickerChargesEquipment bool
+	// OwnFlickerChargesLoss charges a declared flicker of the bot's own
+	// nontoken permanent with what does not come back (CR 400.7): a
+	// creature's +1/+1 counters, less its -1/-1 counters, or the whole
+	// creature when its toughness without them is 0 (Hangarback Walker),
+	// and the bot's own Auras on it, which go to the graveyard
+	// (flicker_loss.go, #8223). Off (the baseline), Cloudshift reset a
+	// creature's counters for nothing.
+	OwnFlickerChargesLoss bool
 	// RememberEnterPayoffs reads a returning graveyard creature's
 	// declared creature_enters damage (Witty Roastmaster, #6923) from
 	// the rows the policy saw on a card of the same name earlier in the
@@ -590,6 +598,8 @@ func permanentDefaults(c *PermanentConfig) {
 	c.OwnFlickersPriced = true
 	// #8372: a flicker of a suited-up creature costs its Equipment.
 	c.FlickerChargesEquipment = true
+	// #8223: and its counters and Auras.
+	c.OwnFlickerChargesLoss = true
 	c.RememberEnterPayoffs = true
 	// #7081: Grist's −2 by what it destroys less what it sacrifices.
 	c.PriceRowSacrificePayoffs = true
@@ -704,6 +714,7 @@ func permanentBaseline(c *PermanentConfig) {
 	c.SacrificePicksReadBoard = false
 	c.OwnFlickersPriced = false
 	c.FlickerChargesEquipment = false
+	c.OwnFlickerChargesLoss = false
 	c.RememberEnterPayoffs = false
 	c.PriceRowSacrificePayoffs = false
 	c.SacrificePayoffReadsLeftSource = false

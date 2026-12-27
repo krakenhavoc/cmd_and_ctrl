@@ -88,9 +88,7 @@ var kayaIntangibleSlayerCopy = CardTail("then/kaya-intangible-slayer-copy", func
 		Copy:       o.Tail.Carry[0],
 		N:          1,
 		Except: func(t *game.Card) {
-			t.Power, t.Toughness = 1, 1
-			t.VariableToughness = false
-			t.PrintedPTKnown = true
+			t.SetCopyExceptionPT(1, 1)
 			t.SetCopyExceptionColors("W")
 			t.TypeLine = SocB19WithCreatureAndSubtypeInAddition(t.TypeLine, "Spirit")
 			if !HasKeywordWord(t.Keywords, "flying") {

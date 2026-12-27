@@ -30,12 +30,10 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventDrawCard, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return ev.Kind == game.EventDrawCard && ev.Actor != uuid.Nil && g.Turn.ActiveSeat >= 0 &&
-					g.Seats[g.Turn.ActiveSeat].ID == ev.Actor && g.TurnTallyFor(ev.Actor).CardsDrawn == 2
+				return ev.Kind == game.EventDrawCard && ev.Actor != uuid.Nil && effects.IsYourTurn(g, ev.Actor) && g.TurnTallyFor(ev.Actor).CardsDrawn == 2
 			}, "The Council of Four — you draw a card", effects.Do(effects.DrawCards{N: 1})),
 			effects.On(game.EventCast, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return ev.Kind == game.EventCast && ev.Actor != uuid.Nil && g.Turn.ActiveSeat >= 0 &&
-					g.Seats[g.Turn.ActiveSeat].ID == ev.Actor && g.CastTallyFor(ev.Actor).Total == 2
+				return ev.Kind == game.EventCast && ev.Actor != uuid.Nil && effects.IsYourTurn(g, ev.Actor) && g.CastTallyFor(ev.Actor).Total == 2
 			}, "The Council of Four — you create a 2/2 white Knight creature token",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 white Knight"), N: 1})),
 		},

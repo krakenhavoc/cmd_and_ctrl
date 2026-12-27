@@ -27,12 +27,13 @@ type SeatChecker interface {
 }
 
 // SpectatorChecker is the optional second question: has the table taken
-// away the spectator session (gameID, spectatorID)? A SeatChecker that
-// also implements it has WithSeatCheck refuse a removed spectator the
-// way it refuses a removed seat (#3113). Same rules: answer from memory,
-// and say false for a game it does not know.
+// away the spectator session p? A SeatChecker that also implements it
+// has WithSeatCheck refuse a removed spectator the way it refuses a
+// removed seat (#3113). It gets the whole principal because a block
+// holds against an account, not one session of it. Same rules: answer
+// from memory, and say false for a game it does not know.
 type SpectatorChecker interface {
-	SpectatorRemoved(gameID, spectatorID uuid.UUID) bool
+	SpectatorRemoved(p Principal) bool
 }
 
 // WithSeatCheck wraps inner so that Validate also refuses a RolePlayer
@@ -51,7 +52,7 @@ type SpectatorChecker interface {
 // (#3093) stays in the list, so the engine's Player.Removed flag, carried
 // by the snapshot, is what answers instead.
 //
-// A spectator session (Principal.SpectatorID) is refused the same way
+// A spectator session is refused the same way
 // when seats also implements SpectatorChecker: it names no seat, but the
 // table can still have removed it. Everything else passes straight
 // through: admin and identified sessions name no seat.
@@ -80,16 +81,46 @@ func (a *seatCheckAuthenticator) Validate(ctx context.Context, credential string
 	if err != nil {
 		return Principal{}, err
 	}
-	if p.Role == RolePlayer && p.GameID != uuid.Nil && p.PlayerID != uuid.Nil &&
-		a.seats.SeatRemoved(p.GameID, p.PlayerID) {
+	if a.removed(p) {
 		return Principal{}, ErrSeatRemoved
 	}
-	if p.Role == RoleSpectator && p.GameID != uuid.Nil && p.SpectatorID != uuid.Nil {
-		if sc, ok := a.seats.(SpectatorChecker); ok && sc.SpectatorRemoved(p.GameID, p.SpectatorID) {
-			return Principal{}, ErrSeatRemoved
+	return p, nil
+}
+
+// removed reports whether the seat or spectator session p names has been
+// taken away by its table.
+func (a *seatCheckAuthenticator) removed(p Principal) bool {
+	if p.Role == RolePlayer && p.GameID != uuid.Nil && p.PlayerID != uuid.Nil &&
+		a.seats.SeatRemoved(p.GameID, p.PlayerID) {
+		return true
+	}
+	if p.Role == RoleSpectator && p.GameID != uuid.Nil {
+		if sc, ok := a.seats.(SpectatorChecker); ok && sc.SpectatorRemoved(p) {
+			return true
 		}
 	}
-	return p, nil
+	return false
+}
+
+// RemovedSeatSession returns the principal behind a credential that a
+// refuses with ErrSeatRemoved and nothing else: it is genuine, unexpired
+// and unrevoked, and only its seat (or its spectator place) is gone. ok
+// is false for every other credential, a good one included, and for an
+// authenticator that WithSeatCheck did not wrap.
+//
+// It exists so that being removed from a table does not end a person's
+// sign-in (#8859). A caller must never act on the seat the principal
+// names; what is still true about it is who it belongs to.
+func RemovedSeatSession(ctx context.Context, a Authenticator, credential string) (p Principal, ok bool) {
+	sc, wrapped := a.(*seatCheckAuthenticator)
+	if !wrapped || credential == "" {
+		return Principal{}, false
+	}
+	p, err := sc.inner.Validate(ctx, credential)
+	if err != nil || !sc.removed(p) {
+		return Principal{}, false
+	}
+	return p, true
 }
 
 func (a *seatCheckAuthenticator) Revoke(ctx context.Context, credential string) error {

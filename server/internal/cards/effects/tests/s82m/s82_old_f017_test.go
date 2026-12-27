@@ -177,7 +177,7 @@ func TestF017SquirrelSquattersMakesASquirrelPerAttractionVisited(t *testing.T) {
 	effectstest.FrSettle(t, g)
 	squat := effectstest.B12Push(g, me.ID, "Squirrel Squatters", "Creature — Squirrel", f017SquirrelSquat, 4, 4)
 	effectstest.DeclareAttack(t, g, them.ID, squat)
-	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.PassAndSettleAttackSplit(t, g, me.ID)
 	n := 0
 	g.ReadSnapshot(func() {
 		for _, c := range g.Battlefield.Cards {

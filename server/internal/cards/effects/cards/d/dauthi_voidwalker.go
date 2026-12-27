@@ -64,7 +64,7 @@ func dauthiVoidwalkerPlay(g *game.Game, item *game.StackItem) error {
 	var ids []uuid.UUID
 	if g.Exile != nil {
 		for _, c := range g.Exile.Cards {
-			if c.Counters[dauthiVoidCounter] > 0 && c.Owner != you && g.PlayerByIDForEffect(c.Owner) != nil {
+			if c.Counters[dauthiVoidCounter] > 0 && g.IsOpponent(you, c.Owner) && g.PlayerByIDForEffect(c.Owner) != nil {
 				ids = append(ids, c.InstanceID)
 			}
 		}

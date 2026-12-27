@@ -33,7 +33,8 @@ func init() {
 		Name:         "Liberated Livestock",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Liberated Livestock — create a Cat, a Bird and an Ox; for each, you may put an Aura card from your hand and/or graveyard onto the battlefield attached to it",
+			// #8834: the Cat, Bird and Ox it leaves, declared; sizes differ, so none given.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Liberated Livestock — create a Cat, a Bird and an Ox; for each, you may put an Aura card from your hand and/or graveyard onto the battlefield attached to it",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					var tokens []uuid.UUID
@@ -50,6 +51,7 @@ func init() {
 					}
 					return effects.Cmdr2B19OfferAuraForNextToken(g, item.Controller, item.SourceCardID, tokens)
 				}),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 3, CreatureTokens: 3}),
 		},
 	})
 }

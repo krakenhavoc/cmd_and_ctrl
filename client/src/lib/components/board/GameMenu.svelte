@@ -34,6 +34,8 @@
     clampMulligan,
     concedeTitle,
     parseVote,
+    voteOptionsProblem,
+    VOTE_TOPIC_MAX,
     tableRollTitle,
     type GameMenuOptions,
   } from "../../gameMenu";
@@ -64,6 +66,7 @@
     spectatorTargets,
   } from "../../moderation";
   import type { SpectatorLine } from "../../api";
+  import { menuRows, moveInMenu } from "../../menuKeys";
 
   type Props = GameMenuOptions & {
     // "up": the dock's chip. "down": the command bar's icon.
@@ -103,15 +106,12 @@
   const spectatorReportable = $derived(watchers.length > 0);
   let topic = $state("");
   let optionsText = $state("yes, no");
+  const voteProblem = $derived(voteOptionsProblem(optionsText));
 
   const cannotConcede = $derived(props.eliminated === true || props.gameEnded === true);
 
   function items(): HTMLElement[] {
-    const el = pop();
-    if (!el) return [];
-    return [...el.querySelectorAll<HTMLElement>('[role="menuitem"]')].filter(
-      (el) => !(el as HTMLButtonElement).disabled,
-    );
+    return menuRows(pop());
   }
 
   async function show(next: Mode): Promise<void> {
@@ -142,18 +142,7 @@
   }
 
   function onMenuKey(e: KeyboardEvent): void {
-    const list = items();
-    if (list.length === 0) return;
-    const at = list.indexOf(document.activeElement as HTMLElement);
-    let next = -1;
-    if (e.key === "ArrowDown") next = at < 0 ? 0 : (at + 1) % list.length;
-    else if (e.key === "ArrowUp")
-      next = at < 0 ? list.length - 1 : (at - 1 + list.length) % list.length;
-    else if (e.key === "Home") next = 0;
-    else if (e.key === "End") next = list.length - 1;
-    else return;
-    e.preventDefault();
-    list[next]?.focus();
+    moveInMenu(e, items());
   }
 
   function onWindowKey(e: KeyboardEvent): void {
@@ -600,13 +589,18 @@
         bind:value={topic}
         placeholder="topic (e.g. 'monarchy?')"
         aria-label="vote topic"
+        maxlength={VOTE_TOPIC_MAX}
       />
       <input
         type="text"
         bind:value={optionsText}
         placeholder="options, comma-separated"
         aria-label="vote options"
+        aria-describedby={voteProblem ? "vote-problem" : undefined}
       />
+      {#if voteProblem}
+        <p class="report-note" id="vote-problem" role="status">{voteProblem}</p>
+      {/if}
       <div class="pop-actions">
         <button type="button" onclick={() => close(true)}>cancel</button>
         <button type="submit" class="go" disabled={parseVote(topic, optionsText) === null}
@@ -840,7 +834,7 @@
     font-size: 9.5px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     padding: 8px 10px 4px;
   }
   .mi {

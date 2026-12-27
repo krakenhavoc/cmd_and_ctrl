@@ -433,6 +433,52 @@ func TestIdleBotOnlyGameClosesAfterAnHourAlone(t *testing.T) {
 	}
 }
 
+// Only MaxPlayOuts games left to their bots run fast at once; the next one
+// takes its turn when the one before it is over.
+func TestIdlePlayOutsTakeTurns(t *testing.T) {
+	s := newIdleStack(t, "", idleLimits())
+	var rooms []*ws.Room
+	for i := range MaxPlayOuts + 2 {
+		meta, _ := s.l.Create("Bots only " + string(rune('A'+i)))
+		for _, n := range []string{"Bot A", "Bot B"} {
+			if _, _, err := s.l.AddBot(meta.ID, n, "random", "", "", botDeck(20)); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if _, err := s.l.Start(meta.ID); err != nil {
+			t.Fatal(err)
+		}
+		rooms = append(rooms, s.room(t, meta.ID))
+	}
+	fast := func() (n int, live *ws.Room) {
+		for _, r := range rooms {
+			if r.PlayingOut() && r.Game.CurrentState() == game.StateActive {
+				n, live = n+1, r
+			}
+		}
+		return n, live
+	}
+	s.at(time.Minute)
+	n, first := fast()
+	if n != MaxPlayOuts {
+		t.Fatalf("%d games play out fast at once, want %d", n, MaxPlayOuts)
+	}
+	s.at(6 * time.Minute)
+	if again, r := fast(); again != MaxPlayOuts || r != first {
+		t.Fatal("the turn moved on before its game was over")
+	}
+	if err := first.Game.Concede(first.Game.Seats[0].ID); err != nil {
+		t.Fatalf("Concede: %v", err)
+	}
+	if first.Game.CurrentState() != game.StateEnded {
+		t.Fatal("the first game did not end")
+	}
+	s.at(11 * time.Minute)
+	if next, r := fast(); next != MaxPlayOuts || r == first {
+		t.Fatal("nobody took the turn a finished game gave up")
+	}
+}
+
 func TestIdleBotOnlyGameIsHeldByAWatchingSeat(t *testing.T) {
 	s := newIdleStack(t, "", idleLimits())
 	meta, _ := s.l.Create("Alice watches")

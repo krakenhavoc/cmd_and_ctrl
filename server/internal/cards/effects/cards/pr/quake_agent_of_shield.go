@@ -19,7 +19,7 @@ import (
 //
 // No simplification.
 func init() {
-	tap := effects.WheneverYouCast(effects.Noncreature(), "Quake — tap target creature or land", effects.B36TapChosenCreature)
+	tap := effects.WheneverYouCast(effects.Noncreature(), "Quake — tap target creature or land", effects.Do(effects.TapChosenTarget{}))
 	tap.Targets = effects.TargetPermanent("target creature or land", effects.Or(effects.Creature(), effects.Land()))
 	effects.Register(effects.Spec{
 		OracleID:     "3966c94b-e597-4b3f-a4f5-001d52fff9fe",

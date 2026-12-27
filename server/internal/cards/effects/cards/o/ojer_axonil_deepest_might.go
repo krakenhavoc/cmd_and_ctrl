@@ -108,7 +108,7 @@ func ojerRedSourceControlledBy(ev *game.ReplacementEvent, g *game.Game, controll
 // difference between this clause and Mechanized Warfare's wider "an
 // opponent or a permanent an opponent controls".
 func ojerDamageHitsAnOpponentOf(ev *game.ReplacementEvent, g *game.Game, controller uuid.UUID) bool {
-	if ev.DamageTarget == uuid.Nil || ev.DamageTarget == controller {
+	if ev.DamageTarget == uuid.Nil || !g.IsOpponent(controller, ev.DamageTarget) {
 		return false
 	}
 	p := g.PlayerByIDForEffect(ev.DamageTarget)

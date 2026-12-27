@@ -139,6 +139,7 @@
     payAmountResource,
     payAmountStart,
   } from "../../payEnergy";
+  import { keepListFocus } from "../../keepFocus";
   import { L } from "../../labels";
   import {
     searchCreatureNames,
@@ -2240,11 +2241,17 @@
     };
     const fromBF = seek(snap.battlefield?.cards);
     if (fromBF) return fromBF;
+    // #8889: a spell asking as it resolves (Expel the Interlopers).
+    const fromStack = seek(snap.stack?.cards);
+    if (fromStack) return fromStack;
     const fromExile = seek(snap.exile?.cards);
     if (fromExile) return fromExile;
     for (const p of snap.seats ?? []) {
       const fromGY = seek(p.graveyard?.cards);
       if (fromGY) return fromGY;
+      // Eminence and Oloro trigger from the command zone.
+      const fromCommand = seek(p.command?.cards);
+      if (fromCommand) return fromCommand;
     }
     return "Triggered ability";
   }
@@ -2479,9 +2486,11 @@
     if (isCreatureTypePick) {
       // A click on a type is the answer (and Enter in the filter takes
       // the one best match): no bar.
+      // #8889: a permanent asks this as it enters, and a sorcery or an
+      // ability as it resolves, so the heading says what is chosen.
       return {
         label: c.reason || "Choose a creature type",
-        src: "as this enters · CR 614.12",
+        src: "creature type · CR 205.3m",
         width: 560,
         primary: null,
         secondary: [],
@@ -2513,7 +2522,7 @@
       const typed = typedCardName;
       return {
         label: c.reason || "Choose a card name",
-        src: "as this enters · CR 614.12",
+        src: "card name · CR 201.2",
         width: 560,
         primary: confirmAction(`Name “${typed || "…"}”`, () => pickCardName(typed), {
           disabled: typed === "",
@@ -2873,7 +2882,7 @@
                                         isRevealPick ||
                                         isPermanentPick ||
                                         isRingBearer
-                                      ? "Choose"
+                                      ? L.chooseCards
                                       : isRevealedVariant && none && pickMin === 0
                                         ? "Choose nothing"
                                         : "Confirm";
@@ -3248,7 +3257,7 @@
           {:else}
             <ol class="scry-list">
               {#each scryTop as id, i (id)}
-                <li>
+                <li data-row={id}>
                   <span class="prompt-num">{i + 1}</span>
                   <span class="scry-name">{scryCardName(id)}</span>
                   <button
@@ -3257,13 +3266,19 @@
                     disabled={i === 0}
                     title="move closer to the top"
                     aria-label={`move ${scryCardName(id)} up`}
-                    onclick={() => scryMoveUp(id)}>↑</button
+                    onclick={(e) => {
+                      keepListFocus(e);
+                      scryMoveUp(id);
+                    }}>↑</button
                   >
                   {#if !isReorderOnly}
                     <button
                       type="button"
                       class="lane-btn"
-                      onclick={() => scryToBottom(id)}
+                      onclick={(e) => {
+                        keepListFocus(e);
+                        scryToBottom(id);
+                      }}
                       aria-label={`put ${scryCardName(id)} ${
                         isSurveil ? "into your graveyard" : "on the bottom"
                       }`}>To {awayLabel}</button
@@ -3285,7 +3300,7 @@
           {:else}
             <ol class="scry-list">
               {#each scryBottom as id, i (id)}
-                <li>
+                <li data-row={id}>
                   {#if !isSurveil}
                     <span class="prompt-num">{i + 1}</span>
                   {/if}
@@ -3297,14 +3312,20 @@
                       disabled={i === 0}
                       title="move closer to the top of the pile"
                       aria-label={`move ${scryCardName(id)} up in the bottom pile`}
-                      onclick={() => scryBottomMoveUp(id)}>↑</button
+                      onclick={(e) => {
+                        keepListFocus(e);
+                        scryBottomMoveUp(id);
+                      }}>↑</button
                     >
                   {/if}
                   {#if !isBottomOnly}
                     <button
                       type="button"
                       class="lane-btn"
-                      onclick={() => scryToTop(id)}
+                      onclick={(e) => {
+                        keepListFocus(e);
+                        scryToTop(id);
+                      }}
                       aria-label={`keep ${scryCardName(id)} on top`}
                       >{topDepth > 1 ? topLaneLabel : "Keep on top"}</button
                     >
@@ -3324,9 +3345,6 @@
         {/each}
       </div>
     {:else if isCreatureTypePick}
-      <p class="prompt-hint">
-        The choice is locked in for as long as this permanent stays on the battlefield.
-      </p>
       <input
         class="type-filter"
         type="text"
@@ -3643,8 +3661,7 @@
       </p>
     {:else if isOptionPick}
       <p class="prompt-hint">
-        Someone else's spell or ability is asking you. Every option listed is one you can take, and
-        the game waits until you pick one.
+        Every option listed is one you can take. The game waits until you pick one.
       </p>
       <ul class="pick-options">
         {#each pickOptions as opt, i (i)}
@@ -4185,7 +4202,10 @@
                 type="button"
                 class="prompt-opt"
                 class:on={run.placed}
-                onclick={() => (ordered = toggleRun(ordered, run))}
+                onclick={(e) => {
+                  keepListFocus(e);
+                  ordered = toggleRun(ordered, run);
+                }}
                 aria-pressed={run.placed}
                 aria-label={`${run.placed ? "deselect" : "select"} ${run.ids.length > 1 ? `all ${run.ids.length} ` : ""}${name}`}
               >
@@ -4206,7 +4226,10 @@
                   disabled={front}
                   aria-label={L.moveTriggersToFront(name, run.ids.length)}
                   title={run.ids.length > 1 ? "Resolve all of these first" : "Resolve this first"}
-                  onclick={() => (ordered = moveToFront(ordered, run.ids))}>To front</button
+                  onclick={(e) => {
+                    keepListFocus(e);
+                    ordered = moveToFront(ordered, run.ids);
+                  }}>To front</button
                 >
                 {#if run.ids.length > 1}
                   <button
@@ -4215,8 +4238,10 @@
                     disabled={front}
                     aria-label={L.moveOneTriggerToFront(name)}
                     title="Resolve one of these first"
-                    onclick={() => (ordered = moveToFront(ordered, run.ids.slice(0, 1)))}
-                    >1 to front</button
+                    onclick={(e) => {
+                      keepListFocus(e);
+                      ordered = moveToFront(ordered, run.ids.slice(0, 1));
+                    }}>1 to front</button
                   >
                 {/if}
               </div>
@@ -4426,10 +4451,9 @@
             <!-- ADR 0187 §8: a per-land any-player offer. -->
             You pay {active.any_player_offer?.each_life} life for each one you pick, once everyone has
             chosen.
-          {:else}
-            What happens to them is the card's business, and it will tell you next — choosing them
-            costs nothing on its own.
           {/if}
+          <!-- #8889: no sentence for the rest. The pick may be the whole
+               payment (a discard), and the question above says what it is. -->
         {:else if isRevealPick}
           {#if pickMin === pickMax}
             Pick {pickMax} of these.
@@ -4754,7 +4778,7 @@
     font-size: 10.5px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .covered-pt {
     font-family: var(--font-mono);
@@ -4786,13 +4810,13 @@
     font-size: 10px;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-weight: 600;
   }
   .lane-empty {
     margin: 0;
     font-size: 12px;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .scry-list {
     list-style: none;

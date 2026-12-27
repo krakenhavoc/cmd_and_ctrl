@@ -30,6 +30,9 @@ export interface PlanOptions {
   lfg?: boolean;
   results?: boolean;
   planechase?: boolean;
+  vanguard?: boolean;
+  ranks?: boolean;
+  casual?: boolean;
   setup?: string;
   fill_bots?: boolean;
 }
@@ -86,6 +89,11 @@ export interface Plan {
   open_seats: number;
   waitlist: number;
   options: PlanOptions;
+  /**
+   * The start before the last move, until the doors open: only when you
+   * reserved, or were saved a seat, before that move (#8877).
+   */
+  moved_from?: number;
   is_host?: boolean;
   moves_left?: number;
   /** The host's only, where the Discord event mirror is on (ADR 0215 §4). */
@@ -120,6 +128,9 @@ export interface NewPlan {
   lfg?: boolean;
   results?: boolean;
   planechase?: boolean;
+  vanguard?: boolean;
+  ranks?: boolean;
+  casual?: boolean;
   setup?: "last";
   fill_bots?: boolean;
   /** 1 weekly, 2 every other week; absent for a one-off (slice 8). */
@@ -422,6 +433,30 @@ export function startLine(
   }
   if (!differs) return mine;
   return `${mine} · ${clockText(p.starts_at, p.host_zone, locale)} for the host, ${zoneCity(p.host_zone)}`;
+}
+
+/**
+ * movedLine tells someone who said yes to the old time that it changed,
+ * in their own zone: "Time changed. It was Fri, Dec 18, 7:30 PM." It is ""
+ * for everyone else, and once the doors open.
+ */
+export function movedLine(
+  p: Pick<Plan, "status" | "moved_from">,
+  viewerZone: string = browserZone(),
+  locale?: string,
+): string {
+  if (p.status !== "scheduled" || !p.moved_from) return "";
+  return `Time changed. It was ${whenText(p.moved_from, viewerZone, locale)}.`;
+}
+
+/** movedShort is movedLine for a row on Tables: "Time changed from Fri, Dec 18, 7:30 PM". */
+export function movedShort(
+  p: Pick<Plan, "status" | "moved_from">,
+  viewerZone: string = browserZone(),
+  locale?: string,
+): string {
+  if (p.status !== "scheduled" || !p.moved_from) return "";
+  return `Time changed from ${whenText(p.moved_from, viewerZone, locale)}`;
 }
 
 /**

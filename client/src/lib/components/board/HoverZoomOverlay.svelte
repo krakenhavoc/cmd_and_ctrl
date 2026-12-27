@@ -34,6 +34,8 @@
   import { cardArt } from "../../cardArt";
   import { isToken } from "../../tokenGroups";
   import { stickerText } from "../../stickers";
+  import { costWords } from "../../manaSymbol";
+  import { pinnedZoom } from "../../touchInspect";
   import { metaFor, type CardMeta } from "../../cardMetaCache";
   import type { GameView, PlayerView } from "../../protocol";
   import { playerColor } from "../../avatarColor";
@@ -169,9 +171,13 @@
   // OPPOSING PLAYER's ID, so every row here read 0 no matter how hard
   // a commander had connected. S25 rekeyed the map to commander
   // instance IDs (CR 903.10a), which is what this code always wanted.
+  //
+  // An Oathbreaker deck's signature spell is flagged a commander too, and
+  // is not one: no chip that says so, no damage section (#8972).
+  const isCommander = $derived(card?.is_commander === true && !card.is_signature_spell);
   const playerColors = $state<Record<string, string>>({});
   $effect(() => {
-    if (!card?.is_commander) return;
+    if (!isCommander) return;
     for (const s of view.seats) {
       const id = s.id;
       playerColors[id] = playerColor(s, (c) => {
@@ -181,7 +187,7 @@
   });
   const colorFor = (seat: PlayerView): string => playerColors[seat.id] ?? seatColor(seat.seat);
   const cmdrRows = $derived.by(() => {
-    if (!card?.is_commander) return [];
+    if (!card || !isCommander) return [];
     const instanceID = card.instance_id;
     const controllerID = card.controller;
     return view.seats
@@ -278,6 +284,40 @@
         : undefined,
   );
 
+  // A zoom opened with Z (or a long press) is read out: the panel takes no
+  // focus, so nothing else says it opened. One a mouse opens is not.
+  const spoken = $derived.by((): string => {
+    if (!card || $pinnedZoom !== card.instance_id) return "";
+    const side = (f: PrintedFace): (string | undefined | null | false)[] => [
+      f.name,
+      f.mana_cost && `costs ${costWords(f.mana_cost)}`,
+      f.type_line,
+      f.stats && (/^[a-z]/i.test(f.stats) ? f.stats : `${f.statsTitle ?? ""} ${f.stats}`.trim()),
+      f.oracle_text,
+    ];
+    const lines = [
+      upName,
+      upCost && `costs ${costWords(upCost)}`,
+      upType,
+      livePT && `power and toughness ${livePT}`,
+      upLoyalty && `loyalty ${upLoyalty}`,
+      card.text_box_from && `Has the text box of ${card.text_box_from}`,
+      card.text_changes?.length && `Text changed: ${card.text_changes.join(", ")}`,
+      upText,
+      ...(card.granted_abilities ?? []).map(
+        (g) => `${g.source_name ? `From ${g.source_name}` : "Granted"}: ${g.text}`,
+      ),
+      card.unimplemented && "Rules not implemented, resolve this card by hand",
+      ...(otherSide ? [`${otherSide.heading}:`, ...side(otherSide.face)] : []),
+      L.cardZoomClose,
+    ];
+    return lines
+      .filter((l): l is string => !!l)
+      .map((l) => l.replace("◈ ", "").trim())
+      .map((l) => (/[.:!?"]$/.test(l) ? l : `${l}.`))
+      .join(" ");
+  });
+
   // #4106 — hold Shift to see the other side big. While Shift is down
   // the big image shows the face that is NOT up and the inset the one
   // that is; letting go swaps them back. Only the images swap: the text
@@ -352,6 +392,11 @@
   onpointermovecapture={onPointerMove}
 />
 <svelte:document onvisibilitychange={releaseShift} />
+
+<!-- Always mounted, so a screen reader is already listening to it. -->
+<div class="sr-only" role="status" aria-live="polite" aria-atomic="true" data-zoom-announcer>
+  {spoken}
+</div>
 
 {#if card}
   <!-- #4106: no longer aria-hidden. The panel is still non-interactive
@@ -486,7 +531,9 @@
            about. Inspecting a card is the one moment a player is
            already asking what it does, so it costs nothing to answer
            the other half of the question here. -->
-      {#if card.unimplemented}
+      {#if card.out_of_scope}
+        <div class="not-implemented">{card.out_of_scope}</div>
+      {:else if card.unimplemented}
         <div class="not-implemented">rules not implemented — resolve this card by hand</div>
       {/if}
       <!-- #4106: the other side of a two-faced card, always listed, so
@@ -524,7 +571,9 @@
               >{card.token_copy ? "token copy" : "token"}</span
             >
           {/if}
-          {#if card.is_commander}
+          {#if card.is_signature_spell}
+            <span class="state state-cmd">{L.signatureSpellBadge}</span>
+          {:else if card.is_commander}
             <span class="state state-cmd">commander</span>
           {/if}
           {#if meldedFromNames}
@@ -602,7 +651,7 @@
           {/if}
         </footer>
       {/if}
-      {#if card.is_commander}
+      {#if isCommander}
         <section class="cmdr-dmg" aria-label="commander damage dealt">
           <span class="cmdr-label">commander damage dealt</span>
           {#if cmdrHasDamage}
@@ -638,6 +687,17 @@
 {/if}
 
 <style>
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
   /* #4213: the zoom scales with the screen, height first. The art is
      240px up to a 800px-tall viewport (a laptop keeps the size it had),
      then 30vh, up to 380px on a 1440p monitor; the panel is the art plus
@@ -899,7 +959,7 @@
   .cost {
     font-family: var(--font-mono);
     font-size: 0.9167em;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     flex: 0 0 auto;
   }
   .oracle {
@@ -924,7 +984,7 @@
     mask-image: linear-gradient(to bottom, black 85%, transparent 100%);
   }
   .oracle.dim {
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-style: italic;
   }
   /* ADR 0160: an exchanged text box, set apart like a grant. */
@@ -954,7 +1014,7 @@
   }
   .granted-from {
     margin-left: 6px;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-size: 10px;
   }
   /* Deliberately quiet — dim, small, no colour of its own. This is a
@@ -965,7 +1025,7 @@
     font-size: 0.875em;
     line-height: 1.35;
     letter-spacing: 0.02em;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .info-foot {
     display: flex;
@@ -1023,7 +1083,7 @@
     font-size: 9.5px;
     text-transform: uppercase;
     letter-spacing: 0.14em;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-weight: 700;
   }
   .cmdr-rows {
@@ -1091,7 +1151,7 @@
   }
   .cmdr-empty {
     font-size: 10.5px;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     padding: 2px 0 0;
   }
 </style>

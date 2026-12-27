@@ -131,7 +131,7 @@ var S82OldB635IceCaveCounter = AnyPlayerConsequences("s82-old-b635/ice-cave-coun
 // S82OldB635IceCave is "Whenever a player casts a spell, any other player may
 // pay that spell's mana cost. If a player does, counter the spell." The
 // offer is made to every player but the caster (the offer's controller is the
-// caster, so an Opponents offer leaves them out), in APNAP order, one prompt at
+// caster, so an Others offer leaves them out), in APNAP order, one prompt at
 // a time, guarding the spell while it is open.
 func S82OldB635IceCave(label string) game.TriggeredAbility {
 	return On(game.EventCast, func(ev game.Event, _ *game.Card, _ game.Characteristic, _ *game.Game) bool {
@@ -151,7 +151,7 @@ func S82OldB635IceCave(label string) game.TriggeredAbility {
 			Controller: ev.Actor,
 			Cost:       cost,
 			Question:   "Ice Cave — pay " + cost + " to counter the spell?",
-			Opponents:  true,
+			Others:     true,
 			Guards:     ev.CardID,
 			Then:       S82OldB635IceCaveCounter,
 			Asked:      game.NewAskedItem(ctx.Item),

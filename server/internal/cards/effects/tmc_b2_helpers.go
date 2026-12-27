@@ -75,31 +75,37 @@ var (
 		})
 )
 
-// goadAllCreaturesYourOpponentsControl is "goad all creatures your
-// opponents control" (Fast Forward) and "goad all creatures you don't
-// control" (Disrupt Decorum): every creature on the battlefield whose
-// controller is not the resolving item's, as the effect resolves.
-func GoadAllCreaturesYourOpponentsControl(_ *game.StackItem, ctx *Context) error {
+// GoadAllCreaturesYouDontControl is "goad all creatures you don't
+// control" (Disrupt Decorum): a teammate's creatures are goaded too.
+func GoadAllCreaturesYouDontControl(_ *game.StackItem, ctx *Context) error {
 	return GoadAllMatching(ctx, func(_ *game.Game, c game.Card) bool {
 		return c.Controller != ctx.Controller()
+	})
+}
+
+// goadAllCreaturesYourOpponentsControl is "goad all creatures your
+// opponents control" (Fast Forward): every creature on the battlefield an
+// opponent of the resolving item's controller controls, as the effect
+// resolves.
+func GoadAllCreaturesYourOpponentsControl(_ *game.StackItem, ctx *Context) error {
+	return GoadAllMatching(ctx, func(g *game.Game, c game.Card) bool {
+		return g.IsOpponent(ctx.Controller(), c.Controller)
 	})
 }
 
 // OpponentsYouAttackedThisTurn counts the opponents still in the game
 // that `you` attacked this turn: a creature of yours was declared
 // attacking that player (an attack on a planeswalker or battle is not an
-// attack on its player). Only the active player declares attackers
-// (CR 508.1), so off your own turn the count is zero.
+// attack on its player). Only an active player declares attackers
+// (CR 508.1), so off your own turn the count is zero; a teammate's attack
+// is theirs, not yours.
 func OpponentsYouAttackedThisTurn(g *game.Game, you uuid.UUID) int {
-	if g.Turn.ActiveSeat < 0 || g.Turn.ActiveSeat >= len(g.Seats) {
-		return 0
-	}
-	if active := g.Seats[g.Turn.ActiveSeat]; active == nil || active.ID != you {
+	if !IsYourTurn(g, you) {
 		return 0
 	}
 	seen := map[uuid.UUID]bool{}
 	for _, a := range g.TurnTally.Attacks {
-		if a.Defender == you || seen[a.Defender] {
+		if !g.IsOpponent(you, a.Defender) || seen[a.Defender] || !g.AttackIsPlayersForEffect(a, you) {
 			continue
 		}
 		if p := g.PlayerByIDForEffect(a.Defender); p == nil || p.Eliminated {

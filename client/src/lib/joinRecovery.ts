@@ -16,12 +16,13 @@
 
 // GUEST_RETURN_ADVICE is shown to a session-less guest: nobody can
 // authenticate them into My games, so the only way back is a seat
-// reclaim link only the host can mint (server/internal/lobby/reclaim.go,
-// server/internal/lobby/http.go's POST …/seats/{id}/reclaim). "seat
-// reclaim link" matches the wording the host's own lobby UI uses for
-// the same link (Lobby.svelte's aria-label and panel header).
+// reclaim link, which only a site admin can mint (requireAdmin on POST
+// …/seats/{id}/reclaim in server/internal/lobby/http.go). A table's host
+// can't, so they are not named here (#8872). "seat reclaim link" matches
+// the wording an admin's Tables page uses for it (Lobby.svelte's
+// aria-label). AskAdminLink.svelte follows it with the way to reach one.
 export const GUEST_RETURN_ADVICE =
-  "Already had a seat here? Ask your host for a seat reclaim link to get back in.";
+  "Already had a seat here? A site admin can send you a seat reclaim link to get back in.";
 
 // SIGNED_IN_RETURN_LINK is where a signed-in identity (or a player
 // session minted from one — myGames.ts's signedInUserID) is sent

@@ -1201,6 +1201,13 @@ type CastPermission struct {
 	// that keeps Snapcaster's gift from being infinite.
 	ExileOnResolution bool `json:"exileOnResolution,omitempty"`
 
+	// KeyIsOnlyAClaim marks a permission whose AltCostKey tells it from
+	// another one and is no alternative cost: "you may cast an instant or
+	// sorcery spell from your graveyard" (Kess, Dissident Mage). The card's
+	// own alternative costs may be paid under it. AltCostKeyGrantedCost with
+	// no price means the same without the mark. Additive (#9064).
+	KeyIsOnlyAClaim bool `json:"keyIsOnlyAClaim,omitempty"`
+
 	// ExileInsteadOfGraveyard is the narrower clause "If that spell
 	// would be put into your graveyard, exile it instead" (Torrential
 	// Gearhulk, Emet-Selch of the Third Seat; #3863). Unlike
@@ -2021,8 +2028,32 @@ func (p *CastPermission) NamesPrice() bool {
 // claimable offer of its own and no price. Such a permission lets the
 // card be cast for any alternative cost it prints (permissionClaimOK).
 // Nil-safe: nil is false.
+//
+// #9064: "you may cast it" under AltCostKeyGrantedCost with no price
+// (Mission Briefing, Emet-Selch), or under a key marked KeyIsOnlyAClaim, is
+// one too. The key names a claim, not an alternative cost (CR 118.9): its
+// offer is the card's own mana cost.
 func (p *CastPermission) atPrintedCost() bool {
-	return p != nil && p.AltCostKey == "" && !p.NamesPrice()
+	if p == nil || p.NamesPrice() {
+		return false
+	}
+	return p.AltCostKey == "" || ((p.AltCostKey == AltCostKeyGrantedCost || p.KeyIsOnlyAClaim) && !p.offerAddsCosts())
+}
+
+// offerAddsCosts reports whether the offer the permission synthesises
+// charges something besides the card's mana cost. Only a cast claiming that
+// offer pays it, so such a permission admits no other claim.
+func (p *CastPermission) offerAddsCosts() bool {
+	return p.LifeInAddition > 0 || p.RemoveCountersInAddition > 0 || p.LifeEqualToManaValue || p.EnergyEqualToManaValue ||
+		p.ExileOtherFromGraveyard > 0 || p.SacrificeFood || p.Forage || p.DiscardLandCard || p.SacrificeLandInAddition ||
+		p.SacrificeNonlandPermanentInAddition || p.SacrificeCreatureInAddition || p.DiscardCardInAddition || p.DiscardCard
+}
+
+// exilesInsteadOfGraveyard is the ExileInsteadOfGraveyard clause for one
+// spell, `card` as the face being cast. Nil-safe.
+func (p *CastPermission) exilesInsteadOfGraveyard(card Card) bool {
+	return p != nil && p.ExileInsteadOfGraveyard &&
+		(!p.ExileInsteadOnlyInstantOrSorcery || card.IsInstant() || card.IsSorcery())
 }
 
 // AlternativeCostFor synthesises the CR 118.9 offer this permission
@@ -2168,8 +2199,7 @@ func (p *CastPermission) AlternativeCostFor(card Card) *AlternativeCost {
 		out.PayLabel = HarmonizeTapLabel
 	}
 	out.ExileOnLeavingStack = p.ExileOnResolution
-	out.ExileInsteadOfGraveyard = p.ExileInsteadOfGraveyard &&
-		(!p.ExileInsteadOnlyInstantOrSorcery || card.IsInstant() || card.IsSorcery())
+	out.ExileInsteadOfGraveyard = p.exilesInsteadOfGraveyard(card)
 	out.BottomInsteadOfGraveyard = p.BottomInsteadOfGraveyard && !out.ExileInsteadOfGraveyard
 	if out.Label == "" {
 		out.Label = p.AltCostKey

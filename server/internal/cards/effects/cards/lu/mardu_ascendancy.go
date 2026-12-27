@@ -15,7 +15,7 @@ import (
 //
 // The trigger fires once per nontoken attacker (Beastmaster Ascension's
 // per-creature attack watch), and the Goblin is Battle Cry Goblin's: it enters
-// tapped and attacking the player the creature attacked, and was never declared
+// tapped and attacking what its controller chooses, and was never declared
 // as an attacker (CR 508.4), so it does not trigger this again. The sacrifice
 // is a cost; the creatures you control are those on the battlefield as it
 // resolves (CR 611.2c).
@@ -28,7 +28,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventAttack, effects.ANontokenCreatureYouControlAttacked, "Mardu Ascendancy — create a 1/1 red Goblin creature token that's tapped and attacking",
-				effects.OldB351TappedAttackingTokenLikeTheAttacker("1/1 red Goblin")),
+				effects.OldB351TappedAttackingTokenLikeTheAttacker("Mardu Ascendancy", "1/1 red Goblin")),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Sacrifice this enchantment: Creatures you control get +0/+3 until end of turn.",

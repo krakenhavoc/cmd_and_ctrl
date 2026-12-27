@@ -58,7 +58,7 @@
       <ul class="points">
         <li>
           Cards the engine implements resolve on their own, and show an
-          <span class="chip">AUTO</span> badge on the table.
+          <span class="chip">AUTO</span> badge in your hand and on the stack.
           {#if cards}
             <strong data-testid="about-card-count">{cards.total}</strong> cards are in the catalogue right
             now.

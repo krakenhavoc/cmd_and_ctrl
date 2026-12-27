@@ -26,6 +26,10 @@ import "github.com/google/uuid"
 // captured. A hidden-zone or face-down card is never named here, which is
 // what keeps the fallback fail-closed.
 //
+// A player who leaves the game takes every card they own with them (CR
+// 800.4a), so their EventPlayerEliminated carries the names of all of those
+// that are public, and the log gives them to the lines it already has.
+//
 // A card can also outlive its name (#7646): a double-faced card turns
 // over, an Adventure is its creature again once it resolves, and a copy
 // that dies is itself again. The view then has the card under another
@@ -140,6 +144,49 @@ func (g *Game) stampCounterSourceLocked(ev *Event, item uuid.UUID) {
 		ev.PublicNames = make(map[uuid.UUID]string, 2)
 	}
 	ev.PublicNames[source] = name
+}
+
+// departingPublicNamesLocked is the PublicNames of p's departure: the name
+// of every card they own that is face up and known to every seat, read
+// before CR 800.4a takes the cards out of the game, so the lines already in
+// the log keep them. Nil when the departure ends the game, which leaves the
+// board where it is (ADR 0060 Decision 5). Caller must hold g.mu.
+func (g *Game) departingPublicNamesLocked(p *Player) map[uuid.UUID]string {
+	if !g.gameGoesOnWithoutLocked(p) {
+		return nil
+	}
+	var names map[uuid.UUID]string
+	add := func(z *Zone) {
+		if z == nil {
+			return
+		}
+		for i := range z.Cards {
+			c := &z.Cards[i]
+			if c.Owner != p.ID {
+				continue
+			}
+			name := g.nameIfPublicLocked(c)
+			if name == "" {
+				continue
+			}
+			if names == nil {
+				names = make(map[uuid.UUID]string)
+			}
+			names[c.InstanceID] = name
+		}
+	}
+	add(g.Battlefield)
+	add(g.Stack)
+	add(g.Exile)
+	add(g.PhasedOut)
+	for _, s := range g.Seats {
+		add(s.Library)
+		add(s.Hand)
+		add(s.Graveyard)
+		add(s.Command)
+		add(s.Companion)
+	}
+	return names
 }
 
 // nameThenOfLocked is the name to keep for c, a nontoken card in zone, or

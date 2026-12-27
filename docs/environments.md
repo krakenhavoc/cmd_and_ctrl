@@ -413,6 +413,61 @@ PR whose head is the marked commit. The develop → main promotion PR's head
 is develop's tip, so every promotion opened just after a census publish got
 no checks and could not merge (#1810).
 
+## Code scanning
+
+`.github/workflows/codeql.yml` runs CodeQL's default query suite over the
+workflows, the Go server, the client and the Python scripts. It runs on every
+push to `main`, on every PR into `main` and weekly (Saturdays 03:17 UTC). It
+isn't a required check. Alerts are on the repository's **Security** tab.
+
+A newer push to a PR cancels that PR's outdated scan. Scans of `main` and the
+weekly one are never cancelled and never replaced while they wait.
+
+**A Go scan takes minutes or hours.** A full one took 97 to 173 minutes in
+December 2026. For each file, CodeQL's Go extractor writes out every type the
+file can reach, and nearly every card file reaches most of the engine's. A
+66-line card produced 354,237 lines, and there are about 42,000 files. The time
+grows with the number of files, and nothing in the workflow shortens it without
+leaving code out of the scan.
+
+A PR scan is quick (4 to 7 minutes) when it can build on the database saved by
+`main`'s last scan. It falls back to a full scan when the PR changes 300 files
+or more, because GitHub's API lists at most 300. A promotion of fewer than 300
+files avoids that.
+
+### Switching from default setup
+
+Until the switch, GitHub's default setup does the scanning. While it is on,
+GitHub rejects the results the workflow uploads, so it must be turned off, and
+only the owner can do that. Do it after the first promotion that carries
+`codeql.yml` has merged. It isn't urgent: until then default setup keeps
+scanning `main`, and only the workflow's uploads fail.
+
+1. Merge the promotion as usual. Default setup still scans the PR and `main`.
+   The workflow's own `Analyze (…)` checks fail when they upload, which is
+   expected and doesn't block the merge.
+2. After the merge, wait for the **cmd_and_ctrl CodeQL** run on `main`'s latest
+   commit to finish. Go fails last, after about two hours.
+3. Open Settings → Advanced Security. Next to **CodeQL analysis**, open the
+   **⋯** menu and choose **Disable CodeQL**.
+4. On that same run, choose **Re-run jobs** → **Re-run failed jobs**. If
+   `main` has moved on since, use the run for its newest commit.
+5. Check that all four jobs are green. If one failed, turn default setup back
+   on in the same place. GitHub then disables the workflow, so enable it again
+   on the Actions tab before a second try.
+6. Once all four are green, remove default setup's old results: Security → Code
+   scanning → **Tool status** → CodeQL, select the default setup configuration,
+   then **⋯** → **Delete configuration**. Left in place, its alerts stay open
+   even after the code is fixed.
+
+**No new scan of `main` completes between step 3 and the end of step 4**: a few
+minutes for three of the languages and about two hours for Go. Existing alerts
+stay visible throughout.
+
+The re-run in step 4 has not been tried. If it doesn't upload, the next push to
+`main` or the weekly scan starts a fresh run; turn default setup back on if
+neither is near.
+
 ## Runners and credentials
 
 What can reach the hosts, and from where (#3335).
@@ -450,8 +505,8 @@ included if the runners share a host or a user. Do neither without
 first giving test jobs runners of their own, on a machine or user that
 holds no deploy key.
 
-**Actions.** Every workflow uses only GitHub's own `actions/*`, and
-the repository allows no others (Settings → Actions → General). Each
+**Actions.** Every workflow uses only GitHub's own actions (`actions/*`
+and `github/codeql-action`), and the repository allows no others (Settings → Actions → General). Each
 `uses:` is pinned to a full commit SHA, with its release tag in a
 trailing comment (`actions/checkout@<sha> # v7.0.1`), so a moved tag
 cannot change what runs in a job that holds a deploy key. Dependabot
@@ -549,12 +604,30 @@ about 30 games, or about 120 players, is enough for a hobby project. Human
 tables have no bots, so they cost less CPU than the bot tables measured
 here.
 
+**Checked again on 2026-12-27, locally** (#8900). A server held to 2 CPUs,
+17 four-bot tables with three spectators each, and four people at one more
+table: load 176 of 180. A move is timed from sending it until all four
+people have the new view.
+
+| | Move p50 | Move p95 | CPU, of 2 | Memory |
+|---|---|---|---|---|
+| No bot tables | 12 ms | 14-16 ms | 0.1 | 1.6-1.9 GB |
+| At the cap, 17 minutes | 11-15 ms | 30-151 ms | 0.7-0.9 | 2.4-3.2 GB |
+| All 17 left to their bots, playing out fast at once | 355-498 ms | 1.0-1.1 s | 1.9 | 3.5 GB |
+| The same, one playing out at a time (now) | 11-15 ms | 38-140 ms | 0.8-1.3 | 2.5-3.3 GB |
+
+- The cap holds at the bots' normal pace. The first test's two-minute steps ended before the sweep's first tick at five minutes, which is when a game left to its bots speeds up, so it never saw the third row.
+- At both caps a newcomer gets the `server_full` answer, a seated player can still reconnect, and a deleted table's room is free at once.
+- A finished table keeps about 1.2 MB of memory until the next restart, and its bots stop.
+- Memory is this machine's, with a card file of one printing per card. It is not a figure for production (#7516).
+
 **Re-running it.** The harness is `scripts/loadtest.mjs` (Node 22, no
 dependencies).
 - Point it at the dev preview first. Run it against production only with the owner's say-so and nobody playing.
 - Pass the admin token as `env:VAR` or as a file you delete afterwards. It is never printed.
 - Example: `node scripts/loadtest.mjs https://cmd-dev.labxp.io env:CMDCTRL_ADMIN_TOKEN --steps 10,20,30 --step-secs 120`
 - Stop early by creating `loadtest.STOP`, or press Ctrl-C.
+- Use steps longer than five minutes (`--step-secs 420`), so the idle sweep runs during the test.
 - It stops by itself at the first sign of a ceiling: healthz p95 over 2 s, more than 5% errors, three failed creates in a row, or stalled tables.
 - Its cleanup deletes every `loadtest-*` table, waiting for a crashed server to come back first.
 - Watch Grafana's Server and Hosts dashboards while it runs. The harness only sees the client side.
@@ -568,7 +641,7 @@ table after 24 hours with no activity, a started game after 48 hours with
 no move by a person (the players see a notice over the dock, and those
 with "Your turn" DMs get one DM, 12 hours before), and a game left to its
 bots with nobody at the table after an hour, having played it out at the
-fast pace first. What to do when:
+fast pace first, one such game at a time. What to do when:
 
 - **Someone asks for a closed table back.** `/admin/games`, filter
   archived: the row's outcome says why it closed and the table page shows
@@ -1549,6 +1622,22 @@ older binary deals those seats to the list. Reservations already made,
 including the ones that took a saved seat, stay.
 `TestMigration0049RollbackByHand` runs exactly this sequence and then
 rolls forward.
+
+Migration 0050 (ADR 0215's amendment of 2026-12-27, the "time changed"
+note, #8877) adds two nullable columns, `scheduled_tables.moved_at` and
+`moved_from`. An older binary refuses the v50 schema. Drop them by hand:
+
+```sh
+sudo systemctl stop cmd-and-ctrl
+sudo sqlite3 /var/lib/cmd_and_ctrl/data/db/cmdctrl.sqlite \
+  "ALTER TABLE scheduled_tables DROP COLUMN moved_at; ALTER TABLE scheduled_tables DROP COLUMN moved_from; DELETE FROM schema_migrations WHERE version = 50;"
+# install the older binary, then:
+sudo systemctl start cmd-and-ctrl
+```
+
+It costs the note on tables already moved: their start stays, and nothing
+says it changed. `TestMigration0050RollbackByHand` runs exactly this
+sequence and then rolls forward.
 
 Migration 0029 (ADR 0217 §1, game statistics version 2, #4880) adds three
 tables, `seat_turn_stats`, `seat_target_stats` and `seat_card_seen`, and

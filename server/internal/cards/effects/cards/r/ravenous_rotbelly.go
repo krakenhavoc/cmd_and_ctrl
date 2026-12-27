@@ -79,7 +79,7 @@ func ravenousRotbellyEdict(g *game.Game, item *game.StackItem) error {
 		start := g.Turn.ActiveSeat
 		for i := 0; i < n; i++ {
 			p := g.Seats[g.SeatInTurnOrderForEffect(start, i)]
-			if p == nil || p.Eliminated || p.ID == item.Controller {
+			if p == nil || p.Eliminated || !g.IsOpponent(item.Controller, p.ID) {
 				continue
 			}
 			for k := 0; k < item.Params.Amount; k++ {

@@ -296,16 +296,18 @@
         enabled={model.priority.viewerHolds}
         onActivate={controls.activate}
       />
-      <button
-        type="button"
-        class="act counter-btn"
-        disabled={!model.priority.viewerHolds}
-        aria-label={`Counter ${item.name}`}
-        onclick={() => controls.counter(item)}
-        title={model.priority.viewerHolds ? "counter this item" : "you don't hold priority"}
-      >
-        Counter
-      </button>
+      {#if controls.counter}
+        <button
+          type="button"
+          class="act counter-btn"
+          disabled={!model.priority.viewerHolds}
+          aria-label={`Counter ${item.name}`}
+          onclick={() => controls.counter?.(item)}
+          title={model.priority.viewerHolds ? "counter this item" : "you don't hold priority"}
+        >
+          Counter
+        </button>
+      {/if}
     {/if}
   </li>
 {/snippet}
@@ -758,7 +760,7 @@
     font-size: 9px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     white-space: nowrap;
   }
 </style>

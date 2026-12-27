@@ -112,7 +112,7 @@ func OpponentsCantCast(label string, match CardPredicate) game.CastRestriction {
 	return game.CastRestriction{
 		Label: label,
 		Forbids: func(q game.CastQuery) bool {
-			if q.Source.Controller == q.Controller {
+			if !q.Game.IsOpponent(q.Controller, q.Source.Controller) {
 				return false
 			}
 			return MatchCastCard(q.Game, match, q.Controller, q.Card)
@@ -198,7 +198,7 @@ func OpponentsCantCastDuringYourTurn(label string, match CardPredicate) game.Cas
 	return game.CastRestriction{
 		Label: label,
 		Forbids: func(q game.CastQuery) bool {
-			if q.Source.Controller == q.Controller {
+			if !q.Game.IsOpponent(q.Controller, q.Source.Controller) {
 				return false
 			}
 			if !IsActivePlayer(q.Game, q.Source.Controller) {

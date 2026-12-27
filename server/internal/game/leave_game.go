@@ -620,7 +620,12 @@ var choiceDepartureDecisions = map[PendingChoiceKind]choiceDepartureRule{
 	// the engine queues today leaves FromPlayer defaulted to the
 	// chooser, so every one of them is still dropped by the material
 	// gate.
-	PendingChoiceConfirm: {reassign: true},
+	//
+	// The drop is dropDefault for option_pick's reason: a "each player
+	// may" asked one seat at a time (Tempt with Discovery) hangs every
+	// later player's question, and whatever comes after them, off this
+	// answer. The continuation is told nobody accepted.
+	PendingChoiceConfirm: {reassign: true, onDrop: dropDefault},
 	// #1214, CR 608.2 (resolution_pick.go). Two of the three
 	// resolution-time picks are about ANOTHER player's material by
 	// construction, which is CR 800.4g's case and 800.4g's second
@@ -810,9 +815,9 @@ var choiceDepartureDecisions = map[PendingChoiceKind]choiceDepartureRule{
 	// ADR 0115: the CR 903.9a question is the commander's OWNER's, and
 	// CR 800.4a takes the owner's cards out of the game with them.
 	PendingChoiceCommanderReturn: {},
-	PendingChoiceScry:            {},
-	PendingChoiceSurveil:         {},
-	PendingChoiceLookAtTop:       {},
+	PendingChoiceScry:            {onDrop: dropDefault},
+	PendingChoiceSurveil:         {onDrop: dropDefault},
+	PendingChoiceLookAtTop:       {onDrop: dropDefault},
 
 	// #5458: the graveyard being ordered is the departed player's own,
 	// and leaves the game with them (CR 800.4a).
@@ -834,7 +839,7 @@ var choiceDepartureDecisions = map[PendingChoiceKind]choiceDepartureRule{
 	// did not happen — so it stays on the stack; and a Temporal
 	// Cleansing whose OWNER leaves took the permanent with them.
 	PendingChoicePutInLibrary:  {},
-	PendingChoiceSearchLibrary: {},
+	PendingChoiceSearchLibrary: {onDrop: dropDefault},
 	// ADR 0198: the chooser's own collection, which CR 800.4a takes out
 	// of the game with them. Nothing was minted, so nothing is left.
 	PendingChoiceOutsideCollection: {},
@@ -845,7 +850,7 @@ var choiceDepartureDecisions = map[PendingChoiceKind]choiceDepartureRule{
 	// with "" so Patriarch's Bidding's later seats are still asked.
 	PendingChoiceCreatureType: {onDrop: dropDefault},
 	PendingChoiceCardName:     {},
-	PendingChoiceColor:        {},
+	PendingChoiceColor:        {onDrop: dropDefault},
 	// S8-35: a word or an artist the departed chooser owed. Nothing was
 	// minted; the as-enters form notes nothing and the resolution-time
 	// form's effect goes with its controller.
@@ -875,7 +880,9 @@ var choiceDepartureDecisions = map[PendingChoiceKind]choiceDepartureRule{
 	PendingChoiceChooseProtector: {},
 	// The flip belongs to its flipper, who is named by the frame the
 	// reassignment deliberately does not touch.
-	PendingChoiceCoinCall: {},
+	// The drop settles as a flip that was never made, so the players
+	// after them still flip (Goblin Assassin's "each player").
+	PendingChoiceCoinCall: {onDrop: dropDefault},
 	// CR 732: the allowance is on THEIR loop's tally key.
 	PendingChoiceLoopShortcut: {},
 	// ADR 0193: CR 732.2b asks each player still in the game, so a
@@ -1115,9 +1122,15 @@ func (g *Game) choiceInheritorLocked(c *PendingChoice, controller uuid.UUID) uui
 		return uuid.Nil
 	}
 	fallback := uuid.Nil
+	// An opponent's choice passes to another opponent, so never to a
+	// teammate of the controller (CR 102.3).
+	byOpponent := g.IsOpponent(controller, c.Chooser)
 	for offset := 1; offset <= n; offset++ {
 		p := g.Seats[g.SeatInTurnOrderForEffect(seat, offset)]
 		if p == nil || p.Eliminated || p.ID == c.Chooser {
+			continue
+		}
+		if byOpponent && g.AreTeammates(controller, p.ID) {
 			continue
 		}
 		if p.ID == controller {

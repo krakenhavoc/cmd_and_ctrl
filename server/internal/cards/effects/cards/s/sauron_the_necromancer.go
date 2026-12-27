@@ -122,8 +122,7 @@ func SauronWraithException(t *game.Card) { sauronWraithExceptionFor(nil)(t) }
 // nil reads the printed words.
 func sauronWraithExceptionFor(reader *game.Card) func(*game.Card) {
 	return func(t *game.Card) {
-		t.Power, t.Toughness = 3, 3
-		t.VariableToughness = false // a printed 3, not a `*` stand-in (#683)
+		t.SetCopyExceptionPT(3, 3)
 		t.SetCopyExceptionColors(reader.TextColor("B"))
 		t.TypeLine = effects.RetypedTypeLine(t.TypeLine, reader.TextSubtype("Wraith"))
 		if !slices.Contains(t.Keywords, "menace") {

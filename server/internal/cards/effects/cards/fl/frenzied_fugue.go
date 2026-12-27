@@ -14,7 +14,8 @@ import (
 //	 until end of turn."
 //
 // One body on two triggers (CR 603.2): the enchanted permanent is read as the
-// trigger resolves (nothing if the Aura has gone), control changes until end of
+// trigger resolves (the one the Aura last
+// enchanted if the Aura has gone, CR 608.2h), control changes until end of
 // turn (CR 611.2b), then it untaps and gains haste. Assault Suit's lend with the
 // Aura's controller as the taker.
 //
@@ -22,7 +23,7 @@ import (
 func init() {
 	const label = "Frenzied Fugue — gain control of enchanted permanent until end of turn, untap it, it gains haste"
 	steal := func(g *game.Game, item *game.StackItem) error {
-		host := effects.AttachedHostFor(g, item.SourceCardID)
+		host := effects.LastAttachedHost(g, item)
 		if host == nil {
 			return nil
 		}

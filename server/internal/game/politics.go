@@ -2,6 +2,7 @@ package game
 
 import (
 	"errors"
+	"unicode/utf8"
 
 	"github.com/google/uuid"
 )
@@ -52,6 +53,18 @@ var ErrNoVote = errors.New("game: no vote in progress")
 // ErrInvalidOption is returned by CastVote when the option index is
 // outside the bounds of the current Vote.Options slice.
 var ErrInvalidOption = errors.New("game: vote option index out of range")
+
+// ErrVoteTooLong is returned by StartVote for a question or a list of
+// options past the limits below (#8841).
+var ErrVoteTooLong = errors.New("game: a vote takes a question of up to 120 characters and up to 10 options of up to 40 characters each")
+
+// The limits of a vote somebody types at the table, in characters. Keep
+// in step with client/src/lib/gameMenu.ts.
+const (
+	MaxVoteTopicLen  = 120
+	MaxVoteOptionLen = 40
+	MaxVoteOptions   = 10
+)
 
 // SetPromise sets the promise-token count for a directed pair (from
 // → to). Set semantics so two stale tabs don't double-count. count
@@ -105,6 +118,14 @@ func (g *Game) StartVote(initiator uuid.UUID, topic string, options []string) (u
 	if g.Vote != nil {
 		return uuid.Nil, ErrVoteAlreadyOpen
 	}
+	if utf8.RuneCountInString(topic) > MaxVoteTopicLen || len(options) > MaxVoteOptions {
+		return uuid.Nil, ErrVoteTooLong
+	}
+	for _, o := range options {
+		if utf8.RuneCountInString(o) > MaxVoteOptionLen {
+			return uuid.Nil, ErrVoteTooLong
+		}
+	}
 	v := &Vote{
 		ID:        uuid.New(),
 		Topic:     topic,
@@ -142,10 +163,9 @@ func (g *Game) CastVote(voter uuid.UUID, option int) error {
 }
 
 // EndVote closes the currently open vote and clears g.Vote. Returns
-// ErrNoVote if there is no open vote. Tally is preserved on the
-// returned Vote pointer so callers (the action handler) can log it
-// or surface a "winner" to the client; the next snapshot drops the
-// Vote field entirely so the modal closes for everyone.
+// ErrNoVote if there is no open vote. The next snapshot drops the Vote
+// field entirely so the modal closes for everyone; the log keeps the
+// question and the count (EventTableVoteEnded, #8842).
 func (g *Game) EndVote() (*Vote, error) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
@@ -155,7 +175,29 @@ func (g *Game) EndVote() (*Vote, error) {
 	if g.Vote == nil {
 		return nil, ErrNoVote
 	}
+	return g.endVoteLocked(), nil
+}
+
+// endVoteLocked closes the open vote and logs its result. The ballots
+// are listed in seat order. Caller must hold g.mu for writing and have
+// checked that a vote is open.
+func (g *Game) endVoteLocked() *Vote {
 	finished := g.Vote
 	g.Vote = nil
-	return finished, nil
+	ev := Event{
+		Kind:        EventTableVoteEnded,
+		Actor:       finished.Initiator,
+		Label:       finished.Topic,
+		VoteOptions: append([]string(nil), finished.Options...),
+	}
+	for _, p := range g.Seats {
+		if p == nil {
+			continue
+		}
+		if opt, ok := finished.Ballots[p.ID]; ok {
+			ev.Ballots = append(ev.Ballots, VoteBallot{Voter: p.ID, Option: opt})
+		}
+	}
+	g.EmitEvent(ev)
+	return finished
 }

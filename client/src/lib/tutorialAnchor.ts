@@ -77,7 +77,7 @@ export function anchorRect(anchors: Anchor[], root: ParentNode = document): Anch
   for (const a of anchors) {
     const el = resolveAnchor(a, root);
     if (!el) continue;
-    const box = visibleBox(el);
+    const box = litBox(el);
     if (!box) continue;
     l = Math.min(l, box.left);
     t = Math.min(t, box.top);
@@ -114,9 +114,9 @@ function join(a: AnchorRect, b: AnchorRect): AnchorRect {
 /**
  * anchorRects is one hole per cluster of anchors: each anchor's own rect,
  * with rects that touch or sit within MERGE_GAP of each other joined.
- * Step 13 asks for the creature row, the bot's portrait across the table
- * and the dock's attack-all button, and one union box round all three
- * would light the whole table; separate holes light only the three. A
+ * Step 8 asks for the stack pile on the left and the dock's Pass on the
+ * right, and one union box round both would light the whole table;
+ * separate holes light only the two. A
  * missing anchor is left out, so an empty list means none is on the page.
  */
 export function anchorRects(anchors: Anchor[], root: ParentNode = document): AnchorRect[] {
@@ -124,7 +124,7 @@ export function anchorRects(anchors: Anchor[], root: ParentNode = document): Anc
   for (const a of anchors) {
     const el = resolveAnchor(a, root);
     if (!el) continue;
-    const box = visibleBox(el);
+    const box = litBox(el);
     if (!box) continue;
     out.push({
       left: box.left,
@@ -154,6 +154,34 @@ export function sameRects(a: AnchorRect[], b: AnchorRect[]): boolean {
   return a.length === b.length && a.every((r, i) => sameRect(r, b[i]));
 }
 
+type Box = { left: number; top: number; right: number; bottom: number };
+
+/**
+ * An open dock sheet (ActionDock.svelte), but not one that is folded
+ * away, nor a stage, which covers the whole table: a hole round a stage
+ * would light everything.
+ */
+const OPEN_SHEET = ".dock-sheet:not([hidden]):not(.stage)";
+
+/**
+ * litBox is what the hole covers for one element: the part of it that
+ * shows, and with it the sheet it has open. A sheet grows up out of the
+ * dock, outside the box of the dock and of its own dialog, so the
+ * element's rect alone leaves the sheet and its buttons dimmed (#8919).
+ */
+function litBox(el: Element): Box | null {
+  const box = visibleBox(el);
+  const sheet = el.querySelector(OPEN_SHEET);
+  const open = sheet && visibleBox(sheet);
+  if (!box || !open) return box ?? open;
+  return {
+    left: Math.min(box.left, open.left),
+    top: Math.min(box.top, open.top),
+    right: Math.max(box.right, open.right),
+    bottom: Math.max(box.bottom, open.bottom),
+  };
+}
+
 const CLIPS = new Set(["hidden", "clip", "auto", "scroll"]);
 
 /**
@@ -163,9 +191,7 @@ const CLIPS = new Set(["hidden", "clip", "auto", "scroll"]);
  * scrolls; the hole goes round the part of the card a player can see
  * and click, not the part scrolled out under the lands.
  */
-function visibleBox(
-  el: Element,
-): { left: number; top: number; right: number; bottom: number } | null {
+function visibleBox(el: Element): Box | null {
   const box = el.getBoundingClientRect();
   let { left, top, right, bottom } = box;
   if (box.width <= 0 || box.height <= 0) return null;

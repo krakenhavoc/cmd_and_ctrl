@@ -108,7 +108,7 @@ func hamSandwichCondition(ev game.Event, source *game.Card, _ game.Characteristi
 func hamSandwichRider(g *game.Game, controller, source uuid.UUID) error {
 	var opps []uuid.UUID
 	for _, p := range g.Seats {
-		if p != nil && !p.Eliminated && p.ID != controller {
+		if p != nil && !p.Eliminated && g.IsOpponent(controller, p.ID) {
 			opps = append(opps, p.ID)
 		}
 	}

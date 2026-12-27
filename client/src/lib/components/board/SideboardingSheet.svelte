@@ -13,6 +13,7 @@
   // one. The server's check is the one that counts.
   import { untrack } from "svelte";
   import { seatColor } from "../../colors";
+  import { keepListFocus } from "../../keepFocus";
   import { L } from "../../labels";
   import {
     deckProblem,
@@ -36,6 +37,7 @@
     seats,
     viewerSeat,
     error = "",
+    connected = true,
     onSetDeck,
     onChoosePlayFirst,
     onReady,
@@ -49,6 +51,8 @@
     viewerSeat: number;
     /** The server's refusal of the last deck sent, if it refused one. */
     error?: string;
+    /** Whether a deck sent now would reach the server. */
+    connected?: boolean;
     onSetDeck: (main: string[]) => void;
     onChoosePlayFirst: (playFirst: boolean) => void;
     onReady: (ready: boolean) => void;
@@ -95,11 +99,21 @@
 
   function apply(next: string[]): void {
     main = next;
-    const side = total - next.length;
-    if (deckProblem(next.length, side, sideboarding) === "" && !sameDeck(next, serverMain)) {
-      onSetDeck(next);
-    }
+    send();
   }
+
+  function send(): void {
+    if (connected && !ready && unsent && problem === "") onSetDeck(main);
+  }
+
+  // #9130: a deck changed while the connection was down, or whose send the
+  // drop took with it, goes when the connection is back.
+  let wasConnected = untrack(() => connected);
+  $effect(() => {
+    const back = connected && !wasConnected;
+    wasConnected = connected;
+    if (back) untrack(send);
+  });
 
   let confirmConcede = $state(false);
 </script>
@@ -133,7 +147,7 @@
           {:else}
             <ul>
               {#each side.lines as line (line.name)}
-                <li class:moved={line.moved > 0}>
+                <li class:moved={line.moved > 0} data-row={line.name}>
                   <span class="n">{line.ids.length}×</span>
                   <span class="name">
                     {line.name}
@@ -147,7 +161,10 @@
                     class="ghost move"
                     disabled={ready}
                     aria-label={`move one ${line.name} to your ${side.to}`}
-                    onclick={() => move(line)}>{side.verb}</button
+                    onclick={(e) => {
+                      keepListFocus(e);
+                      move(line);
+                    }}>{side.verb}</button
                   >
                 </li>
               {/each}
@@ -160,6 +177,8 @@
     <p class="deck-state" class:warn={problem !== "" || error !== ""} role="status">
       {#if problem}
         {problem} Until then the next game uses your last complete deck.
+      {:else if unsent && !connected}
+        Not connected. Your deck is sent as soon as you are back.
       {:else if error}
         {error}
       {:else if unsent}
@@ -268,11 +287,15 @@
   .clock-slot {
     margin-inline-start: auto;
   }
+  /* #8973: two columns where each has room for a card's name beside its
+     button, else the sideboard under the deck. The width decides, not a
+     breakpoint (DESIGN.md §5). The lists are the one part that shrinks to
+     fit the screen, but never to nothing: below that the dialog scrolls. */
   .lists {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
     gap: 16px;
-    min-height: 0;
+    min-height: 140px;
     overflow: auto;
   }
   .list {

@@ -453,6 +453,52 @@
     </p>
   </section>
 
+  <!-- ADR 0232 and its Rank cards amendment: chosen in the lobby, dealt at
+       Start and fixed from then on, as Planechase is. -->
+  <section class="tsp-field" data-field="vanguard" class:locked={lifeLocked}>
+    <div class="tsp-row">
+      <label class="tsp-label" for="tsp-vanguard">{L.vanguardSetting}</label>
+      <span class="tsp-control">
+        <input
+          id="tsp-vanguard"
+          type="checkbox"
+          disabled={disabled || lifeLocked}
+          checked={settings.vanguard === true}
+          onchange={(e) => apply({ vanguard: e.currentTarget.checked })}
+        />
+      </span>
+    </div>
+    <p class="tsp-hint">
+      {#if lifeLocked}
+        Fixed — the vanguards were dealt when the game started.
+      {:else}
+        {L.vanguardSettingSummary}
+      {/if}
+    </p>
+  </section>
+
+  <section class="tsp-field" data-field="ranks" class:locked={lifeLocked}>
+    <div class="tsp-row">
+      <label class="tsp-label" for="tsp-ranks">{L.ranksSetting}</label>
+      <span class="tsp-control">
+        <input
+          id="tsp-ranks"
+          type="checkbox"
+          disabled={disabled || lifeLocked}
+          checked={settings.ranks === true}
+          onchange={(e) => apply({ ranks: e.currentTarget.checked })}
+        />
+      </span>
+    </div>
+    <p class="tsp-hint">
+      {#if lifeLocked}
+        Fixed — the Rank cards were dealt when the game started.
+      {:else}
+        {L.ranksSettingSummary}
+      {/if}
+    </p>
+  </section>
+
   <!-- Seam S7-32: chosen in the lobby, fixed once the game starts. -->
   <section class="tsp-field" data-field="casual" class:locked={lifeLocked}>
     <div class="tsp-row">
@@ -582,7 +628,7 @@
   }
   .tsp-hint {
     margin: 0.2rem 0 0;
-    color: var(--fg-dim, #6c7a99);
+    color: var(--fg-muted, #8fa3ba);
     font-size: 0.78em;
     line-height: 1.45;
     max-width: 44ch;

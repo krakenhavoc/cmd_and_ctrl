@@ -33,11 +33,13 @@ func (s SacrificeThisUnlessItEscapedStep) Footprint() (game.FootprintStep, bool)
 // Footprint is game.FootprintPutLandFromHand, for the plain "you may put
 // a land card from your hand onto the battlefield" clause only
 // (MayPutALandFromHand and its tapped twin): one land, the item's
-// controller's, with no rule on the pick and nothing that follows it.
+// controller's, with no rule on the pick and nothing that follows it but
+// "if you don't, draw a card" (Hakbal, MayPutALandFromHandOrDraw).
 func (p PutFromHandOntoBattlefield) Footprint() (game.FootprintStep, bool) {
-	return game.FootprintStep{Kind: game.FootprintPutLandFromHand},
+	return game.FootprintStep{Kind: game.FootprintPutLandFromHand, N: p.DeclineDraws},
 		p.landClause && p.Optional && p.Max <= 1 && p.Player == uuid.Nil &&
-			p.Rule.then.Key() == "" && p.ThenTail.Key() == "" && p.DeclineDraws == 0
+			p.Rule.then.Key() == "" &&
+			(p.ThenTail.Key() == "" && p.DeclineDraws == 0 || p.ThenTail.Key() == MshA6OriginDrawIfNone.Key() && p.DeclineDraws == 1)
 }
 
 // ReturnALandYouControl is "return a land you control to its owner's

@@ -27,15 +27,7 @@ func init() {
 		Purpose:      game.Purpose{Scry: 1},
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverYouCast(effects.Noncreature(), "Burning Prophet — it gets +1/+0 until end of turn, then scry 1",
-				func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
-					if effects.SourceIsStillThisPermanent(g, item) {
-						if err := (effects.BoostUntilEOT{Target: item.SourceCardID, Power: 1, Label: "Burning Prophet — +1/+0"}).Apply(ctx); err != nil {
-							return err
-						}
-					}
-					return effects.Scry{N: 1}.Apply(ctx)
-				}),
+				effects.Do(effects.ThisGetsUntilEOT{Power: 1, Label: "Burning Prophet — +1/+0"}, effects.Scry{N: 1})),
 		},
 	})
 }

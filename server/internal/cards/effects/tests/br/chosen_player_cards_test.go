@@ -96,10 +96,10 @@ func TestTrueNameNemesisIsProtectedFromTheChosenPlayerOnly(t *testing.T) {
 			if c.InstanceID != id {
 				continue
 			}
-			if !game.ProtectedFrom(c, &game.Characteristic{Controller: victim.ID}) {
+			if !game.ProtectedFrom(nil, c, &game.Characteristic{Controller: victim.ID}) {
 				t.Error("a source the chosen player controls has the quality")
 			}
-			if game.ProtectedFrom(c, &game.Characteristic{Controller: other.ID}) {
+			if game.ProtectedFrom(nil, c, &game.Characteristic{Controller: other.ID}) {
 				t.Error("a source anybody else controls does not — the Nemesis is a blank against the rest of the table")
 			}
 		}

@@ -362,6 +362,28 @@ func (s *schedStack) claim(t *testing.T, plan string, who podPerson) (int, sessi
 	return code, out, raw
 }
 
+// #8819: a plan's table options are on when its doors open, and PATCH
+// changes one without touching the other.
+func TestDoorsOpenApplyTheTableOptions(t *testing.T) {
+	s := newSchedStack(t, nil)
+	_, gid := s.doorsOpen(t, map[string]any{"casual": true, "planechase": true, "vanguard": true, "ranks": true})
+	g, err := s.lobby.LookupGame(gid)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ts := g.TableSettingsSnapshot(); !ts.Casual || !ts.Planechase || !ts.Vanguard || !ts.Ranks {
+		t.Errorf("settings at doors-open = %+v, want Casual, Planechase, Vanguard and Rank cards", ts)
+	}
+
+	p := s.schedule(t, s.bea, map[string]any{"planechase": true})
+	if code, raw := s.call(t, "PATCH", "/scheduled/"+p.ID, s.bea.tok, map[string]any{"casual": true, "vanguard": true, "ranks": true}); code != http.StatusOK {
+		t.Fatalf("patch: %d %s", code, raw)
+	}
+	if o := s.plan(t, p.ID).Options; !o.Casual || !o.Planechase || !o.Vanguard || !o.Ranks {
+		t.Errorf("options after the patch = %+v", o)
+	}
+}
+
 func TestDoorsOpenHoldTheSeatsUntilTheGraceEnds(t *testing.T) {
 	s := newSchedStack(t, nil)
 	plan, gid := s.doorsOpen(t, nil)
@@ -414,7 +436,7 @@ func TestDoorsOpenHoldTheSeatsUntilTheGraceEnds(t *testing.T) {
 	if code, _, _ := s.claim(t, plan.ID, s.bea); code != http.StatusConflict {
 		t.Errorf("a second claim: %d, want 409", code)
 	}
-	if code, _, raw := s.claim(t, plan.ID, s.dee); code != http.StatusConflict || !strings.Contains(raw, ErrNoHeldSeat.Error()) {
+	if code, _, raw := s.claim(t, plan.ID, s.dee); code != http.StatusConflict || !strings.Contains(raw, refusalText(ErrNoHeldSeat)) {
 		t.Errorf("Dee's claim with no hold: %d %s", code, raw)
 	}
 	// Ann, the host, takes seat 1 by the invite link: her hold lets her

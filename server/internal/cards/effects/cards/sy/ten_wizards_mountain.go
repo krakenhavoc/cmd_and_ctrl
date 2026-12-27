@@ -30,8 +30,7 @@ func init() {
 			effects.Targeting(effects.F003WheneverYouRollThePlanarDie("Ten Wizards Mountain — put a +1/+1 counter on up to one target creature",
 				effects.Do(effects.CounterOnChosenTarget{Kind: game.CounterPlusOne, N: 1})), effects.TargetCreature("up to one target creature").WithCount(0, 1)),
 			effects.WheneverChaosEnsues("Ten Wizards Mountain — creatures you control gain flying until end of turn",
-				effects.Do(effects.GrantKeywordUntilEOT{
-					Match:    effects.And(effects.Creature(), effects.YouControl()),
+				effects.Do(effects.CreaturesYouControlGainUntilEOT{
 					Keywords: []string{"flying"},
 					Label:    "Ten Wizards Mountain — flying until end of turn",
 				})),

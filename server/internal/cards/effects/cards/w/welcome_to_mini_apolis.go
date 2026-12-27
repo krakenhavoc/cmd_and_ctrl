@@ -29,7 +29,7 @@ func init() {
 		Purpose:      game.Purpose{Tokens: 1, CreatureTokens: 1},
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				if ev.Actor == source.Controller {
+				if !g.IsOpponent(source.Controller, ev.Actor) {
 					return false
 				}
 				spell, ok := g.LookupCardForEffect(ev.CardID)
@@ -41,7 +41,7 @@ func init() {
 						Copy:       item.Trigger.Event.CardID,
 						N:          1,
 						Except: func(t *game.Card) {
-							t.Power, t.Toughness = 1, 1
+							t.SetCopyExceptionPT(1, 1)
 						},
 					}.Apply(effects.NewContext(g, item))
 				}),

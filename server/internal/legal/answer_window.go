@@ -31,7 +31,9 @@ import (
 //     catalog's instant-speed cards, until ADR 0142's sweep declares
 //     them), a row carried on a card instance that declares nothing, a
 //     targeted row that declares nothing. A targeted row that declares (Q2, from slice 7) is judged
-//     by its kind like any other;
+//     by its kind like any other, and one that only taps a creature by
+//     the declaration it can still stop (answer_window_tap_creature.go,
+//     #8258);
 //   - a move whose only answer is `value`: #2877's value_only covers a
 //     cast, and a value activation was never a response, but for an
 //     untargeted {T} row at the end step just before the seat's turn
@@ -1514,10 +1516,10 @@ func seatFight(g *game.Game, seat uuid.UUID) map[uuid.UUID]bool {
 // either, and a move with only such targets gets false (#7457): Walking
 // Ballista's ping at the seat's own attacker only brings it closer to
 // dying.
-func (w *answerWindow) combatTargetVerdict(targets []game.TargetRef, slots *game.TargetPurposes, removes bool, v *bool) *bool {
+func (w *answerWindow) combatTargetVerdict(targets []game.TargetRef, slots *game.TargetPurposes, an pickedUnder, removes bool, v *bool) *bool {
 	// #7590: the same reading of a move with no verdict, in the seat's
 	// own upkeep, at an opponent's draw punisher.
-	if pv := w.drawPunisherVerdict(targets, slots, v); pv != v {
+	if pv := w.drawPunisherVerdict(targets, slots, an, v); pv != v {
 		return pv
 	}
 	if v != nil || len(w.seatFight) == 0 {

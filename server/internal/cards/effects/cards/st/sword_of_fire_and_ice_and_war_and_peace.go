@@ -34,7 +34,7 @@ func init() {
 			Watches:     []game.EventKind{game.EventDealDamage},
 			DamageWatch: game.DamageWatch{CombatOnly: true},
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return effects.AttachedCreatureDealtCombatDamageToPlayer(ev, source, g) && ev.Target != source.Controller
+				return effects.AttachedCreatureDealtCombatDamageToPlayer(ev, source, g) && g.IsOpponent(source.Controller, ev.Target)
 			},
 			Targets: effects.TargetAny(),
 			Purpose: effects.DamagingUntargetedPlayer(effects.ForTargets(effects.DamageToTarget(0, 2))),

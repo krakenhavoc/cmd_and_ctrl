@@ -113,7 +113,7 @@ func chaosDragonRestrict(ctx *effects.Context, holders []uuid.UUID) error {
 	you := ctx.Controller()
 	var mods []game.Mod
 	for _, p := range holders {
-		if p != you {
+		if g.IsOpponent(you, p) {
 			mods = append(mods, game.CantAttackPlayerByEffectMod(p))
 		}
 	}

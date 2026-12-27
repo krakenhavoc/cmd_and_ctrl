@@ -55,7 +55,7 @@
 <style>
   .on-note {
     margin: 0 0 16px;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-size: 0.85rem;
   }
   .opt-in {

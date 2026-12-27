@@ -56,12 +56,12 @@ var (
 
 	// Exile the listed cards (unearth, Whip of Erebos, Saheeli Rai and
 	// friends: "exile it at the beginning of the next end step").
-	ExileListedCardsBody = game.SimpleDelayedBody("exile/listed-cards", b06ExileListedCards).Removes(game.RemovedByExile).
+	ExileListedCardsBody = game.SimpleDelayedBody("exile/listed-cards", b06ExileListedCards).PinsCards(game.ZoneBattlefield).Removes(game.RemovedByExile).
 				Footprint(game.FootprintStep{Kind: game.FootprintExileTargets})
 
 	// Sacrifice the listed permanents (Lagomos, Reflection of
 	// Kiki-Jiki's token).
-	SacrificeListedCardsBody = game.SimpleDelayedBody("sacrifice/listed-cards", b33SacrificeListedCards).Removes(game.RemovedBySacrifice).
+	SacrificeListedCardsBody = game.SimpleDelayedBody("sacrifice/listed-cards", b33SacrificeListedCards).PinsCards(game.ZoneBattlefield).Removes(game.RemovedBySacrifice).
 					Footprint(game.FootprintStep{Kind: game.FootprintSacrificeTargets})
 
 	// "The goad ends" — a no-op sweep since #1598 (the engine ends each
@@ -72,11 +72,11 @@ var (
 	// Return the listed cards from a graveyard to their owners' hands
 	// (Liesa, The Locust God).
 	ReturnListedGraveyardToHandBody = game.SimpleDelayedBody("graveyard/return-listed-to-hand",
-		B15ReturnListedCardsFromGraveyardToHand).Footprint(game.FootprintStep{Kind: game.FootprintReturnToHandTargets}) // #8216
+		B15ReturnListedCardsFromGraveyardToHand).PinsCards(game.ZoneGraveyard).Footprint(game.FootprintStep{Kind: game.FootprintReturnToHandTargets}) // #8216
 
 	// Return the listed permanents to their owners' hands (Sakashima).
 	returnListedPermanentsToHandBody = game.SimpleDelayedBody("sakashima/return-listed-to-hand",
-		sakashimaReturnListedPermanentsToHand).Removes(game.RemovedToHand)
+		sakashimaReturnListedPermanentsToHand).PinsCards(game.ZoneBattlefield).Removes(game.RemovedToHand)
 
 	// The trigger's controller loses the game (Final Fortune, Last
 	// Chance, Warrior's Oath: "at the beginning of that turn's end
@@ -246,7 +246,7 @@ var (
 	// end step, exile those tokens unless you have the city's blessing"
 	// (Tilonalli's Summoner, #2727).
 	exileListedUnlessCitysBlessingBody = game.SimpleDelayedBody("ascend/exile-listed-unless-citys-blessing",
-		exileListedUnlessCitysBlessing)
+		exileListedUnlessCitysBlessing).PinsCards(game.ZoneBattlefield)
 
 	// Return the card <Object> names from a graveyard to the battlefield
 	// if the source is still on the battlefield as the object <Amount>

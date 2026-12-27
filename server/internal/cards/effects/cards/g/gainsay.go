@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "5115eb6b-efae-4561-912a-f7909cc75775",
 		Name:         "Gainsay",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Targets:      effects.TargetSpell("target blue spell", effects.OfColor("U")),
 		OnResolve:    effects.CounterTheTargetSpell,
 	})

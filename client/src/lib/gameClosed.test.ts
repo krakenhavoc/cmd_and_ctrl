@@ -8,7 +8,6 @@ import {
   seatLibraryDeck,
   spectateGame,
   startGame,
-  tableIsClosed,
   uploadDeck,
 } from "./api";
 import { GAME_CLOSED_CODE, GAME_CLOSED_MESSAGE, isGameClosed } from "./gameClosed";
@@ -117,72 +116,5 @@ describe("an HTTP refusal with code game_closed", () => {
     const err = (await startGame(GAME).catch((e: unknown) => e)) as LobbyApiError;
     expect(err.message).toBe("the game has already started");
     expect(isGameClosed(err)).toBe(false);
-  });
-});
-
-// The WebSocket half asks GET /games/{id} after a failed dial, because
-// the browser only ever sees a refused upgrade as a 1006.
-describe("tableIsClosed", () => {
-  it("is true when the table carries archived_at", async () => {
-    session.set(seatSession());
-    const fetchMock = vi.fn(async () =>
-      jsonResponse(200, { id: GAME, archived_at: "2026-11-05T10:00:00Z" }),
-    );
-    vi.stubGlobal("fetch", fetchMock);
-    expect(await tableIsClosed(GAME)).toBe(true);
-    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
-    expect(url).toBe(`/games/${GAME}`);
-    expect(new Headers(init.headers).get("Authorization")).toBe("Bearer seat-token");
-  });
-
-  it("is false for a table that is still open", async () => {
-    session.set(seatSession());
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => jsonResponse(200, { id: GAME, state: "active" })),
-    );
-    expect(await tableIsClosed(GAME)).toBe(false);
-  });
-
-  it("is true for a 409 game_closed, should the read ever refuse", async () => {
-    session.set(seatSession());
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => closedResponse()),
-    );
-    expect(await tableIsClosed(GAME)).toBe(true);
-  });
-
-  it("is false for a deleted table, a server error and a network error", async () => {
-    session.set(seatSession());
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => jsonResponse(404, { error: "game not found" })),
-    );
-    expect(await tableIsClosed(GAME)).toBe(false);
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => new Response("bad gateway", { status: 502 })),
-    );
-    expect(await tableIsClosed(GAME)).toBe(false);
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => {
-        throw new TypeError("network error");
-      }),
-    );
-    expect(await tableIsClosed(GAME)).toBe(false);
-  });
-
-  // The dead-session probe owns "sign this tab out"; this question must
-  // not answer it on the side.
-  it("is false on a 401 and leaves the session alone", async () => {
-    session.set(seatSession());
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => jsonResponse(401, { error: "session expired" })),
-    );
-    expect(await tableIsClosed(GAME)).toBe(false);
-    expect(get(session)?.token).toBe("seat-token");
   });
 });

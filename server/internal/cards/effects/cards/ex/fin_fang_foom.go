@@ -62,7 +62,7 @@ func finFangFoomTargetsArtifactOrLand(g *game.Game, spellID uuid.UUID) bool {
 
 func finFangFoomCopy(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
-	if err := (effects.CopySpell{StackID: ctx.Trigger().Event.CardID, ChooseNewTargets: true}).Apply(ctx); err != nil {
+	if err := (effects.CopySpell{StackID: ctx.Trigger().Event.CardID, ChooseNewTargets: true, FromLastKnown: true}).Apply(ctx); err != nil {
 		return err
 	}
 	return effects.PlusOneCountersOnThis(2)(g, item)

@@ -44,7 +44,7 @@ func TestCommanderDoesNotSwingIntoADeathtoucherItTradesWith(t *testing.T) {
 			}
 		}), in)
 	}
-	off := func(c *heuristic.Config) { c.AttackOutnumberTrades = false }
+	off := func(c *heuristic.Config) { c.AttackOutnumberTrades = false; c.AttackGangPastDeclared = false }
 	if ok, got := run([]protocol.CardView{konrad, theirWurmcoil(21)}, nil); ok {
 		t.Errorf("Goreclaw went into Wurmcoil: %s", got)
 	}

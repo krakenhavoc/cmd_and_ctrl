@@ -83,9 +83,7 @@ var arteeohCopyBody = game.ReflexiveBody("arteeoh-dread-scavenger/copy", effects
 			continue
 		}
 		return effects.CreateTokenCopy{Controller: ctx.Controller(), Copy: t.ID, N: 1, Except: func(tok *game.Card) {
-			tok.Power, tok.Toughness = 1, 1
-			tok.VariableToughness = false
-			tok.PrintedPTKnown = true
+			tok.SetCopyExceptionPT(1, 1)
 			tok.TypeLine = effects.SocB19WithCreatureAndSubtypeInAddition(tok.TypeLine, "Squirrel")
 			if !slices.Contains(tok.Colors, "G") {
 				tok.Colors = append(tok.Colors, "G")

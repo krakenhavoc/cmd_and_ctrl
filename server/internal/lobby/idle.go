@@ -57,6 +57,12 @@ const (
 	// IdleClosedKeep is how long an idle-closed table keeps its room and
 	// restore point, so an admin can unarchive it (owner decision 6).
 	IdleClosedKeep = 48 * time.Hour
+	// MaxPlayOuts is how many games left to their bots play out fast at
+	// once. A fast table has no pause between decisions, so it takes all
+	// the CPU it is given, and a cap's worth of them slowed every
+	// person's move. The rest keep their own pace and take a turn on a
+	// later sweep (#8900).
+	MaxPlayOuts = 1
 )
 
 // The games.closed_reason values (migration 0031). They are the
@@ -346,7 +352,7 @@ func (l *Lobby) idleStepLocked(e *gameEntry, lim capacity.Limits, now time.Time,
 		if e.botOnlySince.IsZero() {
 			e.botOnlySince = now
 		}
-		if !e.room.PlayingOut() {
+		if !e.room.PlayingOut() && l.playOutsLocked() < MaxPlayOuts {
 			e.room.SetPlayOut(true)
 			slog.Default().Info("bot-only table playing out", "game_id", id)
 		}
@@ -472,6 +478,20 @@ func (l *Lobby) closeIdleLocked(e *gameEntry, reason string, amount int, now tim
 			evictor.EvictGame(id)
 		}
 	}
+}
+
+// playOutsLocked counts the games playing out fast now. One that has
+// ended or closed no longer runs its bots, so it has given its turn up.
+// Callers hold l.mu.
+func (l *Lobby) playOutsLocked() int {
+	n := 0
+	for _, e := range l.games {
+		if e.room != nil && e.room.PlayingOut() && !e.meta.Archived() &&
+			e.room.Game.CurrentState() == game.StateActive {
+			n++
+		}
+	}
+	return n
 }
 
 // unloadIdleLocked lets an idle-closed table go once its keep window has

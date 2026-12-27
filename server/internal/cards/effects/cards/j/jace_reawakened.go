@@ -32,9 +32,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		StartingLoyalty: 3,
 		CastCondition: func(g *game.Game, controller uuid.UUID, _ game.Card) bool {
-			mine := g.Turn.ActiveSeat >= 0 && g.Turn.ActiveSeat < len(g.Seats) &&
-				g.Seats[g.Turn.ActiveSeat].ID == controller
-			return !(mine && g.TurnsBegunFor(controller) <= 3)
+			return !effects.IsWithinYourFirstTurns(g, controller, 3)
 		},
 		CastConditionLabel: "You can't cast Jace Reawakened during your first, second, or third turns of the game.",
 		Activated: []effects.ActivatedAbility{

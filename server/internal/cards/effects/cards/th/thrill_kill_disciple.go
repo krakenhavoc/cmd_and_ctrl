@@ -31,7 +31,9 @@ func init() {
 		OptionalCosts: []game.AdditionalCost{effects.SquadDiscard("{1}", 1, 20)},
 		Triggered: []game.TriggeredAbility{
 			effects.Squad("Thrill-Kill Disciple"),
-			effects.WhenThisDies("Thrill-Kill Disciple — create a Junk token", effects.Do(effects.CreateToken{Template: effects.JunkToken(), N: 1})),
+			// #8834: the Junk it leaves is declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Thrill-Kill Disciple — create a Junk token", effects.Do(effects.CreateToken{Template: effects.JunkToken(), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1}),
 		},
 	})
 }

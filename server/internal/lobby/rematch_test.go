@@ -17,6 +17,7 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/auth"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
@@ -465,5 +466,67 @@ func TestRematchTableName(t *testing.T) {
 	}
 	if got := rematchTableName(long); len(got) > maxTableNameLen {
 		t.Errorf("name is %d bytes, over the %d limit", len(got), maxTableNameLen)
+	}
+}
+
+// TestSpectatorWatchesTheRematch (#8963): someone watching the finished
+// table gets a spectator session at the new one, which has no invite.
+func TestSpectatorWatchesTheRematch(t *testing.T) {
+	rt := finishedTable(t, []string{"Alice", "Bob"}, false, "Alice")
+	watch := func(name string) sessionResponse {
+		return decodeSession(t, postJSON(t, rt.s.srv, "/games/"+rt.meta.ID.String()+"/spectate", "",
+			spectateRequest{InviteToken: rt.meta.SpectatorInvite, Name: name}), http.StatusOK)
+	}
+	spec := watch("Wes")
+	status := func(token string) int {
+		resp := rt.post(t, "/watch", token)
+		defer resp.Body.Close()
+		return resp.StatusCode
+	}
+	if got := status(spec.Token); got != http.StatusNotFound {
+		t.Errorf("before any offer: %d, want 404", got)
+	}
+
+	offered := rt.offer(t, "Alice")
+	view := rt.s.l.RoomOf(rt.meta.ID).ViewFor(protocol.SpectatorViewerID).Rematch
+	if view == nil || view.You != protocol.RematchSpectator || view.GameID != offered.Game.ID.String() {
+		t.Fatalf("the spectator's view of the offer = %+v", view)
+	}
+
+	out := decodeSession(t, rt.post(t, "/watch", spec.Token), http.StatusOK)
+	p := out.Principal
+	if p.Role != auth.RoleSpectator || p.GameID != offered.Game.ID || p.PlayerID != uuid.Nil || p.Name != "Wes" {
+		t.Errorf("session = %+v, want a spectator of the new table", p)
+	}
+	if p.SpectatorID == uuid.Nil || p.SpectatorID == spec.Principal.SpectatorID {
+		t.Errorf("spectator id = %v, want a new one", p.SpectatorID)
+	}
+	if meta, err := rt.s.l.Get(offered.Game.ID); err != nil || len(meta.Players) != 1 {
+		t.Errorf("watching took a seat: %+v (%v)", meta.Players, err)
+	}
+
+	// Nobody else: a seat answers the offer instead, and a session at
+	// another table is no credential here.
+	for name, token := range map[string]string{
+		"a seat":                   rt.seats["Bob"].Token,
+		"the new table's watcher":  out.Token,
+		"the host's new seat":      offered.Token,
+		"the admin's shared token": adminToken(t, rt.s.srv),
+	} {
+		if got := status(token); got != http.StatusForbidden {
+			t.Errorf("%s: %d, want 403", name, got)
+		}
+	}
+	if got := status(""); got != http.StatusUnauthorized {
+		t.Errorf("anonymous: %d, want 401", got)
+	}
+
+	// Blocked at the new table: not let in by the back door.
+	rt.s.l.mu.Lock()
+	entry := rt.s.l.games[offered.Game.ID]
+	rt.s.l.addBlocksLocked(entry, []blockKey{{BlockName, "wes"}}, "wes")
+	rt.s.l.mu.Unlock()
+	if got := status(spec.Token); got != http.StatusForbidden {
+		t.Errorf("blocked at the new table: %d, want 403", got)
 	}
 }

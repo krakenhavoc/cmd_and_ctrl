@@ -44,7 +44,7 @@ func snortAsk(ctx *effects.Context, players []uuid.UUID, discarded []uuid.UUID) 
 		// damage instance (CR 615.8).
 		return ctx.Game.DamageInstanceForEffect(func() error {
 			for _, p := range discarded {
-				if p == ctx.Controller() {
+				if !ctx.Game.IsOpponent(ctx.Controller(), p) {
 					continue
 				}
 				if err := (effects.DealDamage{Source: ctx.Item.SourceCardID, Target: p, Amount: 5}).Apply(ctx); err != nil {

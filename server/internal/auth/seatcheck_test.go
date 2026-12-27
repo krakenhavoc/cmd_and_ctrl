@@ -62,8 +62,8 @@ type removedSpectators struct {
 	gone map[[2]uuid.UUID]bool
 }
 
-func (r removedSpectators) SpectatorRemoved(game, spec uuid.UUID) bool {
-	return r.gone[[2]uuid.UUID{game, spec}]
+func (r removedSpectators) SpectatorRemoved(p Principal) bool {
+	return r.gone[[2]uuid.UUID{p.GameID, p.SpectatorID}]
 }
 
 func TestWithSeatCheckRefusesARemovedSpectatorSession(t *testing.T) {
@@ -98,5 +98,45 @@ func TestWithSeatCheckRefusesARemovedSpectatorSession(t *testing.T) {
 	tok, _, _ := b.Issue(ctx, Principal{Role: RoleSpectator, GameID: game, SpectatorID: gone}, time.Hour)
 	if _, err := b.Validate(ctx, tok); err != nil {
 		t.Errorf("seat-only checker refused a spectator: %v", err)
+	}
+}
+
+type refuseAll struct{ Authenticator }
+
+func (refuseAll) Validate(context.Context, string) (Principal, error) {
+	return Principal{}, ErrRevokedCredential
+}
+
+// RemovedSeatSession answers for a removed seat only, and never for a
+// credential the rest of the chain refuses.
+func TestRemovedSeatSession(t *testing.T) {
+	inner := NewMemoryAuthenticator()
+	ctx := context.Background()
+	game, gone, kept := uuid.New(), uuid.New(), uuid.New()
+	seats := removedSeats{{game, gone}: true}
+	a := WithSeatCheck(inner, seats)
+	mint := func(player uuid.UUID) string {
+		tok, _, err := inner.Issue(ctx, Principal{Role: RolePlayer, GameID: game, PlayerID: player}, time.Hour)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return tok
+	}
+	if p, ok := RemovedSeatSession(ctx, a, mint(gone)); !ok || p.PlayerID != gone {
+		t.Errorf("removed seat = %+v, %v, want its principal", p, ok)
+	}
+	for name, tc := range map[string]struct {
+		a   Authenticator
+		tok string
+	}{
+		"a seat still held":          {a, mint(kept)},
+		"no credential":              {a, ""},
+		"a bogus credential":         {a, "v1.nope"},
+		"a revoked session":          {WithSeatCheck(refuseAll{inner}, seats), mint(gone)},
+		"an unwrapped authenticator": {inner, mint(gone)},
+	} {
+		if p, ok := RemovedSeatSession(ctx, tc.a, tc.tok); ok || p != (Principal{}) {
+			t.Errorf("%s = %+v, %v, want nothing", name, p, ok)
+		}
 	}
 }

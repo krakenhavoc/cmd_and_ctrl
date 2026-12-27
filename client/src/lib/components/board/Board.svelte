@@ -47,7 +47,9 @@
     seatPlacements,
     type SeatPosition,
   } from "../../cardTypes";
+  import { gameFinished } from "../../match";
   import { consideringDelayMs, isResponseWindowFor, responseWindowKey } from "../../considering";
+  import { activeSeatID as activeSeatOf, prioritySeatID as prioritySeatOf } from "../../turnSeats";
   import { tableWaitShort } from "../../tableWait";
   import PlayerPanel from "./PlayerPanel.svelte";
   import SeatSummary from "./SeatSummary.svelte";
@@ -132,7 +134,7 @@
     type Span,
   } from "../../boardExpand";
   import { seatSelector } from "../../boardAnchor";
-  import { currentDockRequest, dockKeyFor } from "../../dock";
+  import { currentDockRequest, dockKeyFor, playsHeld } from "../../dock";
   import { foreignModalOpen } from "../../modalLayers";
   import { onDestroy, tick, untrack } from "svelte";
   import { get } from "svelte/store";
@@ -196,8 +198,10 @@
     exileXChoice,
     tapCostFor,
     tapCostLimit,
+    tapCostXSlots,
     alternativeCostsOf,
     alternativeCostByKey,
+    payLifeXMax,
     xCeilingFor,
     castTargetOverride,
     modesUnderChoices,
@@ -256,6 +260,7 @@
   import SacrificeCostModal from "./SacrificeCostModal.svelte";
   import CrewCostModal from "./CrewCostModal.svelte";
   import CounterCostModal from "./CounterCostModal.svelte";
+  import { chargedCost } from "../../castStrip";
   import {
     autoCounterChoice,
     counterCostNeedsPrompt,
@@ -669,6 +674,19 @@
     return { kind: "exile", owner: ownerID, count: cards.length, cards };
   }
 
+  // The cost the X and Phyrexian sheets quote in their heading for a cast:
+  // the server's price where it sent one, so a commander's tax is in it
+  // (CR 903.8), and otherwise the claimed alternative cost or the printed
+  // one.
+  function castCostLabel(card: CardView | null | undefined, altCost?: string): string | undefined {
+    if (!card) return undefined;
+    return chargedCost(
+      card,
+      altCost,
+      alternativeCostByKey(card, altCost)?.mana_cost ?? card.mana_cost,
+    );
+  }
+
   // S20 sub-PR 3: a starting suggestion for the X prompt — floating
   // mana plus untapped permanents the viewer controls that produce
   // mana (basic lands + anything with a mana ability), minus one. Rough
@@ -685,6 +703,18 @@
       if (t.includes("land") || (c.mana_abilities?.length ?? 0) > 0) sources++;
     }
     return Math.max(0, floating + sources - 1);
+  });
+
+  // #8887: the cast the X picker is open for, as the frame has it now. A
+  // life payment while it is open (Mana Confluence tapped for the spell)
+  // lowers what "pay X life" may ask for, and the server restamps that on
+  // the live card, not on the one the click handed over.
+  const xPromptLifeMax = $derived.by(() => {
+    if (!xPromptCard) return undefined;
+    const live = findCard(view, xPromptCard.instance_id);
+    const face = xPromptChoices.face;
+    const now = live && face !== undefined ? cardAsFace(live, face) : live;
+    return payLifeXMax(now ?? xPromptCard);
   });
 
   // The ability picker's opening guess. Same mana estimate, divided
@@ -715,8 +745,10 @@
   // while a prompt is open shrinks its ceiling.
   const viewerLife = $derived(view.seats.find((s) => s.id === viewerID)?.life ?? 0);
 
-  const activeSeatID = $derived(view.seats[view.turn.active_seat]?.id ?? null);
-  const prioritySeatID = $derived(view.seats[view.turn.priority_holder]?.id ?? null);
+  const activeSeatID = $derived(activeSeatOf(view));
+  // #8974: nobody has priority once the game is finished, though the view
+  // keeps its last holder; a bot would read "thinking…" for good.
+  const prioritySeatID = $derived(gameFinished(view) ? null : prioritySeatOf(view));
   const monarchID = $derived(view.monarch ?? null);
   const initiativeID = $derived(view.initiative ?? null);
 
@@ -1491,7 +1523,11 @@
   const tapCostCap = $derived.by(() => {
     const tc = tapPromptCard ? tapCostFor(tapPromptCard, tapPromptChoices) : undefined;
     if (!tc) return 0;
-    return tapCostLimit(tc, tapPromptChoices.xValue);
+    return tapCostLimit(
+      tc,
+      tapPromptChoices.xValue,
+      tapPromptCard ? tapCostXSlots(tapPromptCard, tapPromptChoices) : 0,
+    );
   });
 
   function confirmTapCost(ids: string[]): void {
@@ -2130,6 +2166,15 @@
     afterFace(card, base);
   }
 
+  // startPlay is handlePlayCard for a card the player clicked, dragged or
+  // pressed on the table, in a pile or in the zone browser. #8886: it does
+  // nothing while a cost sheet is open. The sheet is not modal, so a click
+  // on a card in hand meant for "Discard a card" used to play it.
+  function startPlay(...args: Parameters<typeof handlePlayCard>): void {
+    if ($playsHeld) return;
+    handlePlayCard(...args);
+  }
+
   // ADR 0103: a door button on a Room (Card.svelte's door strip) asks
   // for an unlock through the roomDoors store; the Board is the one
   // place that sends it, as the context menu's rows are.
@@ -2164,7 +2209,8 @@
   $effect(() => {
     const p = $castAnywayPending;
     if (!p) return;
-    if (locateCard(view, p.card.instance_id)?.zone !== p.zone) clearCastAnyway();
+    // #8886: nor is it asked while a cost sheet is open.
+    if ($playsHeld || locateCard(view, p.card.instance_id)?.zone !== p.zone) clearCastAnyway();
   });
 
   // ADR 0131 §4: the card menu's "Pay life for {B}…" row only sets
@@ -4368,6 +4414,9 @@
     for (const s of view.seats) {
       for (const c of s.graveyard?.cards ?? []) if (c.instance_id === id) return c;
       for (const c of s.hand?.cards ?? []) if (c.instance_id === id) return c;
+      // An eminence trigger's source is a commander still in its
+      // command zone (Arahbo's "target Cat").
+      for (const c of s.command?.cards ?? []) if (c.instance_id === id) return c;
     }
     return undefined;
   }
@@ -4884,7 +4933,7 @@
       {onDeclareAttack}
       {onDeclareBlock}
       onTapToggle={handleTapToggle}
-      onPlayCard={handlePlayCard}
+      onPlayCard={startPlay}
       onDrawCard={handleDrawCard}
       onTargetPlayer={handleTargetPlayer}
       onTargetCard={handleTargetCard}
@@ -4914,7 +4963,7 @@
       {onDeclareAttack}
       {onDeclareBlock}
       onTapToggle={handleTapToggle}
-      onPlayCard={handlePlayCard}
+      onPlayCard={startPlay}
       onDrawCard={handleDrawCard}
       onTargetPlayer={handleTargetPlayer}
       onTargetCard={handleTargetCard}
@@ -5094,13 +5143,14 @@
        events. -->
   <DiceLayer {view} {boardEl} {beatsPrimeKey} />
   {#if view.planechase}
-    <!-- ADR 0216 §10: the face-up plane, at the table's edge between the
-         opponents' row and your board (z 35: under the stack pile, 38,
-         and the strip, 40; the dock, 55, is never under it). -->
+    <!-- ADR 0216 §10: the face-up plane's tab, at the table's edge on the
+         line between the opponents' row and your board, where no permanent
+         is drawn (#8799; z 35: under the stack pile, 38, and the strip,
+         40; the dock, 55, is never under it). -->
     <div class="planar-anchor">
       <PlanarZone
         {view}
-        hasPriority={viewerID === prioritySeatID}
+        hasPriority={viewerID !== null && viewerID === prioritySeatID}
         onActivateAbility={isSpectator ? undefined : handleActivateAbility}
         onActivateManaAbility={isSpectator
           ? undefined
@@ -5138,7 +5188,7 @@
       {boardEl}
       style={floatingStackStyle}
       considering={consideringSeatID !== null && consideringSeatID === prioritySeatID}
-      onCounter={counterStackItem}
+      onCounter={isSpectator ? undefined : counterStackItem}
       onTargetStackItem={(item) => completeTargetedCast("card", item.id)}
       onActivateAbility={isSpectator ? undefined : handleActivateAbility}
       position={savedStackPosition(view, viewerID)}
@@ -5156,16 +5206,17 @@
         stack={view.stack}
         battlefield={view.battlefield}
         exile={view.exile}
+        planes={view.planechase?.face_up}
         stackItems={view.stack_items ?? []}
         pendingTriggers={view.pending_triggers ?? []}
         seats={view.seats}
-        viewerHasPriority={prioritySeatID === viewerID}
-        priorityHolderName={view.seats[view.turn.priority_holder]?.name ?? null}
+        viewerHasPriority={viewerID !== null && prioritySeatID === viewerID}
+        priorityHolderName={view.seats.find((s) => s.id === prioritySeatID)?.name ?? null}
         priorityHolderConsidering={consideringSeatID !== null &&
           consideringSeatID === prioritySeatID}
         waitingFor={tableWaitShort(view, viewerID)}
         splitSecondActive={view.split_second_active === true}
-        onCounter={counterStackItem}
+        onCounter={isSpectator ? undefined : counterStackItem}
         onTargetStackItem={(item) => completeTargetedCast("card", item.id)}
         onActivateAbility={isSpectator ? undefined : handleActivateAbility}
         {boardEl}
@@ -5228,6 +5279,8 @@
     options={blightOptions}
     count={1}
     verb="Choose"
+    castName={blightPrompt?.card.name}
+    additional
     onConfirm={confirmBlight}
     onCancel={() => (blightPrompt = null)}
   />
@@ -5238,6 +5291,8 @@
     options={revealOptions}
     count={revealPrompt?.count ?? 1}
     verb={revealPrompt?.exile ? "Exile" : "Choose"}
+    castName={revealPrompt?.card.name}
+    additional
     onConfirm={confirmReveal}
     onCancel={() => (revealPrompt = null)}
   />
@@ -5279,6 +5334,8 @@
     options={exilePromptOptions}
     count={exilePrompt?.count ?? 1}
     verb="Exile"
+    castName={exilePrompt?.card.name}
+    additional
     onConfirm={confirmExilePermanent}
     onCancel={() => (exilePrompt = null)}
   />
@@ -5293,6 +5350,7 @@
     countIsX={returnPrompt?.countFromX === true}
     verb="Return"
     castName={returnPrompt?.card.name}
+    additional
     onConfirm={confirmReturnPermanent}
     onCancel={() => (returnPrompt = null)}
   />
@@ -5413,7 +5471,7 @@
     eachOf={altSacPromptClause?.each_of}
     countIsX={altSacPromptClause?.count_from_x === true}
     prices={altSacPromptPrices}
-    castName={altSacPromptPrices ? altSacPromptCard?.name : undefined}
+    castName={altSacPromptCard?.name}
     onConfirm={confirmAltSacrifice}
     onCancel={() => {
       altSacPromptCard = null;
@@ -5764,6 +5822,8 @@
     countIsX={sacrificePromptClause?.count_from_x === true}
     eachOf={sacrificePromptClause?.each_of}
     all={sacrificesAll(sacrificePromptClause)}
+    castName={sacrificePromptCard?.name}
+    additional
     onConfirm={confirmSacrificeCost}
     onCancel={() => {
       sacrificePromptCard = null;
@@ -5777,6 +5837,7 @@
     targets={divideTargets}
     total={dividePrompt?.divide ?? 0}
     upTo={dividePrompt?.divideUpTo === true}
+    rank={dividePrompt?.choiceID ? "choice" : "flow"}
     onConfirm={confirmDivision}
     onCancel={() => (dividePrompt = null)}
   />
@@ -5785,6 +5846,7 @@
   <DivideKeywordsModal
     sourceName={keywordDividePrompt ? keywordDividePrompt.state.card.name : null}
     abilities={keywordDividePrompt?.abilities ?? []}
+    rank={keywordDividePrompt?.state.choiceID ? "choice" : "flow"}
     targets={keywordDivideTargets}
     onConfirm={confirmKeywordDivision}
     onCancel={() => (keywordDividePrompt = null)}
@@ -5795,12 +5857,13 @@
     suggestedMax={xPromptCard?.additional_cost?.blight_x
       ? Math.min(suggestedX, xPromptCard.additional_cost.blight_x_max ?? 0)
       : suggestedX}
+    maxX={xPromptLifeMax}
+    maxXUnit={xPromptLifeMax !== undefined ? "life" : undefined}
+    life={viewerLife}
     xCeiling={xPromptCard ? xCeilingFor(xPromptCard, xPromptChoices.altCost) : undefined}
     xValues={xPromptCard?.x_values}
     minX={xPromptCard ? optionalCostXFloor(xPromptCard, xPromptChoices.optionalCosts) : 0}
-    costLabel={xPromptCard
-      ? alternativeCostByKey(xPromptCard, xPromptChoices.altCost)?.mana_cost
-      : undefined}
+    costLabel={castCostLabel(xPromptCard, xPromptChoices.altCost)}
     castParams={castPreviewParams(xPromptChoices)}
     onConfirm={confirmX}
     onCancel={() => {
@@ -5821,7 +5884,12 @@
     maxX={xAbilityPrompt
       ? abilityMaxX(xAbilityPrompt.ability, viewerEnergy, xAbilityLoyalty)
       : undefined}
-    maxXUnit={xAbilityPrompt?.ability.loyalty_cost_x ? "loyalty" : "energy"}
+    maxXUnit={xAbilityPrompt?.ability.life_cost_x
+      ? "life"
+      : xAbilityPrompt?.ability.loyalty_cost_x
+        ? "loyalty"
+        : "energy"}
+    life={viewerLife}
     xValues={xAbilityPrompt?.ability.x_values}
     confirmVerb="Activate"
     onConfirm={confirmAbilityX}
@@ -5910,6 +5978,7 @@
     life={viewerLife}
     xValue={phyrexianPrompt?.choices.xValue}
     castParams={castPreviewParams(phyrexianPrompt?.choices)}
+    costLabel={castCostLabel(phyrexianPrompt?.card, phyrexianPrompt?.choices.altCost)}
     onConfirm={confirmPhyrexianLife}
     onCancel={() => (phyrexianPrompt = null)}
   />
@@ -6056,7 +6125,7 @@
       sendAction={guardedSendAction}
       onClose={closeZoneBrowser}
       onTargetCard={handleTargetCard}
-      onCastCard={handlePlayCard}
+      onCastCard={$playsHeld ? undefined : startPlay}
       onActivateAbility={handleActivateAbility}
       onActivateManaAbility={(card, index) => handleMenuActivate(card, { kind: "mana", index })}
       sorcerySpeedBlocked={browsedZoneSorcerySpeedBlocked}
@@ -6128,9 +6197,9 @@
       radial-gradient(120% 100% at 50% 100%, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.45) 80%),
       var(--bg-1);
   }
-  /* ADR 0216 §10: the face-up plane sits at the table's left edge on the
-     line between the opponents' row and your board, where it covers no
-     avatar and no pile; the stack pile opens right of it, and the dock
+  /* ADR 0216 §10: the face-up plane's tab sits at the table's left edge on
+     the line between the opponents' row and your board, where it covers no
+     permanent (#8799), avatar or pile; the stack pile opens right of it, and the dock
      and the hover zoom are on the right. The row and focus layouts split
      the table evenly, the quadrant layout 0.7 / 1.3. */
   .planar-anchor {
@@ -6253,7 +6322,7 @@
     border-radius: 6px;
     border: 1px solid var(--border);
     background: var(--surface);
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-size: 12px;
     line-height: 1;
     cursor: pointer;
@@ -6345,7 +6414,7 @@
     border-radius: 6px;
     border: 1px solid var(--border);
     background: var(--surface);
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     line-height: 1;
     cursor: pointer;
   }
@@ -6375,8 +6444,10 @@
        centre): the seated identity is up to 240px wide and centred
        (PlayerIdentity, .identity.seated), so its left edge can be 120px
        left of centre, and the strip ends 8px before that. At 196px +
-       74px it covered the first letters of "Practice Bot". */
-    width: min(512px, calc(50% - 324px));
+       74px it covered the first letters of "Practice Bot".
+       #8824: never under 240px, though. A tablet's board left it 86px,
+       one word a line; there a readable notice wins over the name. */
+    width: max(240px, min(512px, calc(50% - 324px)));
     max-height: calc(100% - 20px);
     display: flex;
     flex-direction: column;
@@ -6394,7 +6465,9 @@
     /* The second length keeps a message (280px, Game.svelte's .att) on a
        board too narrow for the first, such as a phone on its side. */
     left: min(calc(33.333% + 190px), calc(100% - 288px));
-    width: min(512px, calc(33.333% - 252px));
+    /* #8824: never under 240px here either; a tablet left it 15px, and
+       the opening roll's chips stood outside their panel. */
+    width: max(240px, min(512px, calc(33.333% - 252px)));
   }
   /* #4150: a phone has no spare column (the offsets above go to zero or
      negative width under 540px, which hid the docked stack card and left

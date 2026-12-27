@@ -5,19 +5,11 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 const evercoatUrsineOracle = "65c32889-3d70-449f-af76-05385c78c5a9"
-
-func TestEvercoatUrsineIsRegisteredFull(t *testing.T) {
-	spec, ok := effects.Lookup(evercoatUrsineOracle)
-	if !ok || spec.Completeness != effects.CompletenessFull || len(spec.Caveats) != 0 {
-		t.Fatalf("Evercoat Ursine: %+v %v", spec, ok)
-	}
-}
 
 // evercoatUrsineTable casts the Ursine and answers both hideaway picks: the
 // second card of the first three and the second card of the next three.

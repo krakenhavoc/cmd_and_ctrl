@@ -24,6 +24,7 @@ func init() {
 		BlockRules:      effects.NemBlocksOnlyFlyers(effects.OnSelf()),
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Tap two untapped Spirits you control: Tap target creature you don't control.",
+			Purpose: effects.TapsCreature(),
 			Cost:    effects.TapTwoUntapped("two untapped Spirits you control", "Spirit"),
 			Targets: effects.TargetCreature("target creature you don't control", effects.YouDontControl()),
 			Effect:  effects.B36TapChosenCreature,

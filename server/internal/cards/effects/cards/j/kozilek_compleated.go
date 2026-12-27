@@ -58,7 +58,7 @@ func kozilekCompleatedCast(g *game.Game, item *game.StackItem) error {
 	// CR 101.4: the opponents choose their discards in APNAP order.
 	for i := range g.Seats {
 		p := g.Seats[g.SeatInTurnOrderForEffect(g.Turn.ActiveSeat, i)]
-		if p == nil || p.Eliminated || p.ID == ctx.Controller() || p.Hand == nil {
+		if p == nil || p.Eliminated || !g.IsOpponent(ctx.Controller(), p.ID) || p.Hand == nil {
 			continue
 		}
 		if n := p.Hand.Size() - 2; n > 0 {

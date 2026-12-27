@@ -3596,6 +3596,7 @@ option option-pick/copy-for-each-could-target-order
 option option-pick/cosmic-larva-two-lands-or-this
 option option-pick/court-of-ambition-answer-3
 option option-pick/court-of-ambition-answer-6
+option option-pick/coveted-jewel-attacking-player
 option option-pick/craig-boone-damage
 option option-pick/creeping-renaissance-type
 option option-pick/crucias-ambitious-or-expedient
@@ -3930,6 +3931,7 @@ option option-pick/skullwinder-opponent
 option option-pick/slithermuse-opponent
 option option-pick/slumbering-walker-remove-a-counter
 option option-pick/sorcerous-spyglass-look
+option option-pick/souls-of-the-faultless-attacking-player
 option option-pick/spatial-merging-bottom-order
 option option-pick/spellbook-draft
 option option-pick/sphinx-of-clear-skies-splitter
@@ -5399,6 +5401,7 @@ tail attacking-tokens/loki-the-deceiver-sacrifice-the-token
 tail attacking-tokens/mirror-style-master-next
 tail attacking-tokens/mobilize-sacrifice-the-warriors
 tail attacking-tokens/mordor-trebuchet-sacrifice-the-boulder
+tail attacking-tokens/nacatl-war-pride-exile-the-tokens
 tail attacking-tokens/phantom-steed-sacrifice-at-end-of-combat
 tail attacking-tokens/redoubled-stormsinger-next
 tail attacking-tokens/sandstorm-crasher-sacrifice-the-token
@@ -6709,6 +6712,7 @@ tail renegade-bull/copy-exiled
 tail reno-and-rude/exiled
 tail replicating-ring/check
 tail resplendent-marshal/exiled
+tail returned-for-the-turn/haste-and-exile
 tail rex-cyber-hound/after-exile
 tail rhino-terrible-trampler/counters-and-trample
 tail rhystic-mana/color
@@ -7397,6 +7401,8 @@ tail then/coordinated-barrage-type-chosen
 tail then/councils-deliberation-draw
 tail then/coveted-prize-free-cast
 tail then/created-gain-keyword-until-eot
+tail then/created-tokens-gain-haste
+tail then/created-tokens-gain-haste-exile-at-next-end-step
 tail then/creeping-chill-drain
 tail then/crippling-fear-type-chosen
 tail then/crosis-the-purger-discard-the-color

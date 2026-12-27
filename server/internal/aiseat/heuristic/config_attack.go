@@ -636,6 +636,14 @@ type AttackConfig struct {
 	// `heuristic-without:AttackOutnumberTrades`) only a free kill exposes
 	// an outnumbering attacker, and a blocker is lost at its body.
 	AttackOutnumberTrades bool
+	// AttackGangPastDeclared counts against an attacker's blockers only
+	// the declared attackers they could block, and weighs a gang that
+	// kills it even when the gang leaves a declared attacker unblocked,
+	// charged that attacker's damage (attack_gang_declared.go, #8501).
+	// Off, fliers declared at a ground board made Sai, Master Thopterist
+	// "outnumbers their blockers", and two blockers killed it. On in
+	// DefaultConfig; off in BaselineConfig.
+	AttackGangPastDeclared bool
 	// RaceEndsSoonest changes which swing the two-turn race and the
 	// attrition horizon send among the ones that qualify (#2400). Off
 	// (the zero value) sends the smallest: the shortest prefix of the
@@ -667,6 +675,20 @@ type AttackConfig struct {
 	// now + 23 next" when 8 + 23 already raced). On in DefaultConfig; off
 	// in BaselineConfig and `heuristic-without:RaceKeepsTappersHome`.
 	RaceKeepsTappersHome bool
+	// PriceAttackSacrifices prices the optional sacrifice a creature's own
+	// attack trigger offers (Purpose.SacrificePayoff on a self_attacks
+	// row) at its best answer, and counts what a card of the bot's makes
+	// as it goes to the graveyard (Fires your_card_binned) in every such
+	// answer (attack_sacrifice.go, #8698: Yuma, Proud Protector's Desert
+	// for a card and a 4/2). On in DefaultConfig; off in BaselineConfig
+	// and `heuristic-without:PriceAttackSacrifices`.
+	PriceAttackSacrifices bool
+	// RaceSendsTriggerExtras lets a committed race or attrition plan, once
+	// its swing is declared, also send an attacker it left home when that
+	// attacker's own attack trigger makes the attack worth sending
+	// (race_trigger_extra.go, #8698). On in DefaultConfig; off in
+	// BaselineConfig and `heuristic-without:RaceSendsTriggerExtras`.
+	RaceSendsTriggerExtras bool
 	// RaceSpendsSpareReserve makes a committed race, when no crack-back
 	// could kill the bot with nothing at home, prefer of the swings that
 	// end the game as soon the one whose next-turn kill survives the loss
@@ -1270,6 +1292,8 @@ func attackDefaults(c *AttackConfig) {
 	c.RaceNeedsPower = true
 	c.GangAwareAttacks = true
 	c.PriceOutnumberLoss = true
+	// #8501: fliers don't draw a ground board's blocks.
+	c.AttackGangPastDeclared = true
 	// #7851: and a trade the defender takes.
 	c.AttackOutnumberTrades = true
 	c.RaceEndsSoonest = true
@@ -1386,6 +1410,9 @@ func attackDefaults(c *AttackConfig) {
 	c.RaceSendsForcingExtras = true
 	// #8744: a race that holds without a mana creature keeps it home.
 	c.RaceKeepsTappersHome = true
+	// #8698: Yuma's land for a card and a Plant.
+	c.PriceAttackSacrifices = true
+	c.RaceSendsTriggerExtras = true
 	// #7552: a creature put in attacking goes where its attack is
 	// worth the most.
 	c.PriceEntryAttacks = true
@@ -1409,6 +1436,7 @@ func attackBaseline(c *AttackConfig) {
 	c.RaceNeedsPower = false
 	c.GangAwareAttacks = false
 	c.PriceOutnumberLoss = false
+	c.AttackGangPastDeclared = false
 	c.AttackOutnumberTrades = false
 	// #2400: the race and the attrition horizon sent the smallest swing
 	// that qualifies, and counted the free answer the #2310 way.
@@ -1539,6 +1567,8 @@ func attackBaseline(c *AttackConfig) {
 	c.LeaveForRecursion = false
 	c.RaceSendsForcingExtras = false
 	c.RaceKeepsTappersHome = false
+	c.PriceAttackSacrifices = false
+	c.RaceSendsTriggerExtras = false
 	c.PriceEntryAttacks = false
 	c.StripAttackerShield = false
 	c.PriceGoadRows = false

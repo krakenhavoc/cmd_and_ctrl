@@ -393,7 +393,7 @@ func (g *Game) castTimingVerdictLocked(playerID uuid.UUID, card Card, zone ZoneK
 			continue
 		}
 		for _, t := range CatalogCastTimings(key) {
-			if !castTimingAffects(t.Affects, src.Controller, playerID) {
+			if !g.castTimingAffects(t.Affects, src.Controller, playerID) {
 				continue
 			}
 			if t.FirstCreatureSpellThisTurn {
@@ -430,11 +430,17 @@ func (g *Game) castTimingVerdictLocked(playerID uuid.UUID, card Card, zone ZoneK
 // taken by an opponent of `you` who is still in the game: CR 102.3's, so
 // a teammate's end step is not one (tap73, #8712). Caller must hold g.mu.
 func (g *Game) opponentsEndStepLocked(you uuid.UUID) bool {
-	if g.Turn.Step != StepEnd || g.Turn.ActiveSeat < 0 || g.Turn.ActiveSeat >= len(g.Seats) {
+	if g.Turn.Step != StepEnd {
 		return false
 	}
-	active := g.Seats[g.Turn.ActiveSeat]
-	return active != nil && g.IsOpponent(you, active.ID) && !active.Eliminated
+	// CR 805.4a: under shared team turns the end step is each active
+	// player's, so one opponent among them still in the game is enough.
+	for _, id := range g.activeTeamPlayersLocked() {
+		if p := g.playerByIDLocked(id); p != nil && !p.Eliminated && g.IsOpponent(you, id) {
+			return true
+		}
+	}
+	return false
 }
 
 // opponentCastASpellThisTurnLocked reports whether any opponent of `you`
@@ -457,10 +463,10 @@ func (g *Game) opponentCastASpellThisTurnLocked(you uuid.UUID) bool {
 // controller and one caster. The whole of what CastTimingAffects
 // means, in one place, so the engine and a future view stamp cannot
 // read it two ways.
-func castTimingAffects(a CastTimingAffects, controller, caster uuid.UUID) bool {
+func (g *Game) castTimingAffects(a CastTimingAffects, controller, caster uuid.UUID) bool {
 	switch a {
 	case TimingAffectsEachOpponent:
-		return controller != uuid.Nil && caster != controller
+		return controller != uuid.Nil && g.IsOpponent(controller, caster)
 	case TimingAffectsEachPlayer:
 		return true
 	default:
@@ -631,7 +637,7 @@ func (g *Game) castTimingAfterSplitSecondLocked(playerID uuid.UUID, card Card, z
 	// Burglar): a gate on whose turn it is, nothing else — the card's
 	// own timing still applies on top, so a creature is still a
 	// sorcery-speed cast on that turn.
-	if perm != nil && perm.Timing == TimingYourTurnOnly && g.activeSeatIDLocked() != playerID {
+	if perm != nil && perm.Timing == TimingYourTurnOnly && !g.IsActiveTeamPlayerLocked(playerID) {
 		return false
 	}
 	// 1. The card's own timing.
@@ -671,7 +677,7 @@ func (g *Game) castTimingAfterSplitSecondLocked(playerID uuid.UUID, card Card, z
 	// outright rather than narrowing to the sorcery window: Dosan
 	// leaves you every instant-speed window on your own turn, so it
 	// is a gate on WHOSE turn it is and nothing else.
-	if v.YourTurnOnly && g.activeSeatIDLocked() != playerID {
+	if v.YourTurnOnly && !g.IsActiveTeamPlayerLocked(playerID) {
 		return false
 	}
 	if v.SorceryOnly {

@@ -293,22 +293,23 @@ func (g *Game) contraptionsOnSprocketLocked(player uuid.UUID, s int) []uuid.UUID
 // action: as the active player's precombat main phase begins, a player
 // who plays with a Contraption deck or controls a Contraption moves their
 // crank counter to their next sprocket, then may crank any number of the
-// Contraptions they control on it. It does not use the stack; the crank
-// triggers go on it the next time a player would receive priority.
+// Contraptions they control on it. Under shared team turns each active
+// player does (CR 805.4), and each answers a question of their own. It
+// does not use the stack; the crank triggers go on it the next time a
+// player would receive priority.
 //
 // Caller must hold g.mu.
 func (g *Game) crankContraptionsForActiveSeatLocked() {
-	if g.Turn.ActiveSeat < 0 || g.Turn.ActiveSeat >= len(g.Seats) {
-		return
+	for _, id := range g.activeTeamPlayersLocked() {
+		p := g.playerByIDLocked(id)
+		if p == nil || p.Eliminated {
+			continue
+		}
+		if p.ContraptionDeck == nil && p.Scrapheap == nil && !g.ControlsContraptionLocked(id) {
+			continue
+		}
+		g.crankNextSprocketLocked(p, uuid.Nil, crankChosen)
 	}
-	active := g.Seats[g.Turn.ActiveSeat]
-	if active == nil || active.Eliminated {
-		return
-	}
-	if active.ContraptionDeck == nil && active.Scrapheap == nil && !g.ControlsContraptionLocked(active.ID) {
-		return
-	}
-	g.crankNextSprocketLocked(active, uuid.Nil, crankChosen)
 }
 
 // crankNextSprocketLocked moves the player's crank counter to their next

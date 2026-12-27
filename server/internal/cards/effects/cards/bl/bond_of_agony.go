@@ -25,8 +25,13 @@ func init() {
 		Completeness:   effects.CompletenessFull,
 		XMatters:       true,
 		AdditionalCost: effects.PayXLifeCost(),
-		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
-			return effects.EachOpponentLosesLifeNow(ctx.Game, item, ctx.X())
+		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
+			for _, p := range ctx.OtherPlayers() {
+				if err := ctx.Game.ChangePlayerLifeForEffect(ctx.Source(), p, -ctx.X()); err != nil {
+					return err
+				}
+			}
+			return nil
 		},
 	})
 }

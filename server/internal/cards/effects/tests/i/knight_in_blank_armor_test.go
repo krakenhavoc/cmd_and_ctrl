@@ -98,8 +98,8 @@ func TestKnightInBlankArmorCantBeTargetedByAMatchingName(t *testing.T) {
 		k, _ := g.LookupCardForEffect(knight)
 		b, _ := g.LookupCardForEffect(bolt)
 		o, _ := g.LookupCardForEffect(other)
-		byB = game.ProtectedFrom(&k, game.SourceCharacteristics(&b))
-		byO = game.ProtectedFrom(&k, game.SourceCharacteristics(&o))
+		byB = game.ProtectedFrom(nil, &k, game.SourceCharacteristics(&b))
+		byO = game.ProtectedFrom(nil, &k, game.SourceCharacteristics(&o))
 	})
 	if !byB || byO {
 		t.Fatalf("protected from Bolt Brushwagg=%v (want true), from Ox=%v (want false)", byB, byO)

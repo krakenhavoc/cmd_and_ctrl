@@ -12,8 +12,11 @@
   $effect(() => {
     void sideboarding.deadline;
     void sideboarding.seconds_left;
-    receivedAt = Date.now();
-    now = receivedAt;
+    // Not read back from receivedAt: this effect would then run on its own
+    // write, and again for as long as each run took a millisecond.
+    const at = Date.now();
+    receivedAt = at;
+    now = at;
   });
   $effect(() => {
     const t = setInterval(() => (now = Date.now()), 500);

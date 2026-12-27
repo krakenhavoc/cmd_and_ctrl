@@ -58,7 +58,7 @@ func keranosFirstDrawIs(land bool) effects.When {
 		if ev.Actor != source.Controller || g.TurnTallyFor(source.Controller).CardsDrawn != 1 {
 			return false
 		}
-		if g.Turn.ActiveSeat < 0 || g.Turn.ActiveSeat >= len(g.Seats) || g.Seats[g.Turn.ActiveSeat].ID != source.Controller {
+		if !effects.IsYourTurn(g, source.Controller) {
 			return false
 		}
 		c, ok := g.LookupCardForEffect(ev.CardID)

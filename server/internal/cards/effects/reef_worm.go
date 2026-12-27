@@ -41,8 +41,10 @@ func init() {
 		Name:         "Reef Worm",
 		Completeness: CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			WhenThisDies("Reef Worm — create a 3/3 blue Fish",
+			// #8834: what the death leaves.
+			TriggerWithPurpose(WhenThisDies("Reef Worm — create a 3/3 blue Fish",
 				Do(CreateToken{Template: reefWormFishToken(), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 3, CreatureTokenToughness: 3}),
 		},
 	})
 }
@@ -67,8 +69,10 @@ func printedReefWormFishToken() TokenTemplate {
 			Colors:    []string{"U"},
 		},
 		Triggered: []game.TriggeredAbility{
-			WhenThisDies("Fish — create a 6/6 blue Whale",
+			// #8834: what the death leaves.
+			TriggerWithPurpose(WhenThisDies("Fish — create a 6/6 blue Whale",
 				Do(CreateToken{Template: reefWormWhaleToken(), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 6, CreatureTokenToughness: 6}),
 		},
 		Text: "When this token dies, create a 6/6 blue Whale creature token with " +
 			"\"When this token dies, create a 9/9 blue Kraken creature token.\"",
@@ -87,8 +91,10 @@ func printedReefWormWhaleToken() TokenTemplate {
 			Colors:    []string{"U"},
 		},
 		Triggered: []game.TriggeredAbility{
-			WhenThisDies("Whale — create a 9/9 blue Kraken",
+			// #8834: what the death leaves.
+			TriggerWithPurpose(WhenThisDies("Whale — create a 9/9 blue Kraken",
 				Do(CreateToken{Template: TokenCard("9/9 blue Kraken"), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 9, CreatureTokenToughness: 9}),
 		},
 		Text: "When this token dies, create a 9/9 blue Kraken creature token.",
 	}

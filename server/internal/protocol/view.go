@@ -99,7 +99,7 @@ type GameView struct {
 	Voice *VoiceView `json:"voice,omitempty"`
 	// Rematch is the host's rematch offer on an ended table (#3285, ADR
 	// 0164), stamped by the room and reduced per viewer by FilterViewFor.
-	// Nil until a rematch is offered, and for a spectator.
+	// Nil until a rematch is offered.
 	Rematch *RematchView `json:"rematch,omitempty"`
 	// IdleCloseAt is when the server will close this started game for
 	// having had no human move (ADR 0211 §6), RFC 3339 UTC, stamped by
@@ -2112,6 +2112,13 @@ type AdditionalCostView struct {
 	// both the life paid and the number the spell's own text uses.
 	// Added in S23.
 	DemandsX bool `json:"demands_x,omitempty"`
+	// PayLifeX marks the clause whose X is life ("pay X life", Toxic
+	// Deluge), which DemandsX alone does not say: blight X, discard X and
+	// exile X set that too. PayLifeXMax is the largest X the caster may pay
+	// right now (game.PayLifeXCeilingForEffect), absent at 0, so the
+	// client's X picker stops where CastSpell does (#8887).
+	PayLifeX    bool `json:"pay_life_x,omitempty"`
+	PayLifeXMax int  `json:"pay_life_x_max,omitempty"`
 	// Label is the clause as printed ("Discard a card"), shown
 	// above the picker.
 	Label string `json:"label,omitempty"`
@@ -4729,6 +4736,12 @@ type CardView struct {
 	// panel and the stack, not as a permanent board badge, which on
 	// a real battlefield would be most of the cards on the table.
 	Unimplemented bool `json:"unimplemented,omitempty"`
+	// OutOfScope is the sentence a player is told about a card C2 has
+	// decided not to play (#8353, game.OutOfScope): the Un cards whose
+	// mana is a half or infinite. The hover/inspect panel shows it in
+	// place of the unimplemented line. Absent for every other card, and
+	// cleared with Unimplemented on a redacted or face-down card.
+	OutOfScope string `json:"out_of_scope,omitempty"`
 	// MayMakeManaUnautomated (#2258, ADR 0118 decision 8) marks a
 	// card whose printed text has a mana ability the catalog does not
 	// run: Unimplemented and a printed "Add {X}" clause. Smart
@@ -6192,6 +6205,11 @@ type ActivatedAbilityView struct {
 	// ("Not enough energy (have 2, need 3)").
 	EnergyCost  int  `json:"energy_cost,omitempty"`
 	EnergyCostX bool `json:"energy_cost_x,omitempty"`
+	// LifeCostX marks "Pay X life" (Krumar Initiate, #8887): the announced
+	// X is added to LifeCost, and DemandsX is set. LifeXMax is the largest
+	// X the activator may pay right now, absent at 0.
+	LifeCostX bool `json:"life_cost_x,omitempty"`
+	LifeXMax  int  `json:"life_x_max,omitempty"`
 	// MillCost is the printed "Mill N cards" component (#3845, CR
 	// 701.17a): the cards an activation mills off the top of the
 	// activator's library. Omitted at zero. When the library is short
@@ -7295,6 +7313,16 @@ type ManaAbilityView struct {
 	// nothing now (AddsNoMana). Describes the board as it is now.
 	// Stamped by stampManaIdentity, the pass with a game handle.
 	ProducesNow string `json:"produces_now,omitempty"`
+	// AutoTapSkips marks a row the auto-tapper never plans, whatever the
+	// board and the payment (#8121, game.AutoTapNeverPlansRow, the test the
+	// tapper itself makes): a rider it cannot read (Hourglass of the Lost's
+	// "{T}: Add {W}. Put a time counter on this artifact.") or a cost or an
+	// output that asks the player something (Ashnod's Altar, Spectral
+	// Searchlight, an exert). The row can still be activated by hand. The
+	// cast gate and auto-pay count no mana from it. Absent does not promise
+	// a plan: the other fields say what the board rules out now. From the
+	// catalog's row alone, in every zone the row is published in.
+	AutoTapSkips bool `json:"auto_tap_skips,omitempty"`
 }
 
 // TurnView is the wire representation of the turn cursor. PriorityHolder
@@ -9364,6 +9392,16 @@ func castStampsBaseFor(g *game.Game, caster uuid.UUID, c *CardView, f castFace, 
 	}
 	if !tc.Empty() {
 		out.TapCost = viewOfTapCost(g, caster, f.manaCost, tc)
+		// #7734: a plain convoke or improvise is capped by the total cost
+		// after the board's modifiers, as CastSpell caps it, priced for
+		// the default announcement out of this zone. So a Thalia's {1} is
+		// in the picker's cap and a Goblin Electromancer's {1} off is not. A
+		// cast that can't be priced without a claim keeps the printed cap.
+		if haveLive && !tc.HasChain() && tc.Extra == "" && !tc.InCost {
+			if n, ok := g.CastTapBudgetForEffect(caster, live, game.CastSpellParams{FromZone: delveZoneWire(kind), Face: f.index}); ok {
+				out.TapCost.Max = n
+			}
+		}
 	}
 	// ADR 0100 §4: delve. The options walk is the engine's own
 	// (DelveOptionsForEffect) and the hint is CastPrice.DelveBudget for
@@ -9422,6 +9460,10 @@ func castStampsBaseFor(g *game.Game, caster uuid.UUID, c *CardView, f castFace, 
 			// opened the zone — but the bit itself is derived below,
 			// once, out of this refusal and the price list together.
 			out.CantCast = cantCastReason(err)
+		} else if oos, ok := game.OutOfScope(gated.OracleID); ok && oos.CantCast {
+			// #8353: CastSpell refuses its cost (ErrUnparseableCost), so
+			// the card says why instead of offering a cast.
+			out.CantCast = oos.Note
 		}
 	}
 	// ADR 0109 §4: a LAND asks the land-play gate instead (CR 305.1: a
@@ -10232,7 +10274,9 @@ func viewOfLegalTargets(lt game.LegalTargets, spec *game.TargetSpec) *LegalTarge
 // the cost the cast will actually owe, because the alternative cost
 // and the commander tax are not chosen yet when a hand snapshot is
 // built. It is an affordance, not the gate — the server re-derives
-// the real budget at announce and rejects an over-tap there.
+// the real budget at announce and rejects an over-tap there. #7734: for
+// a plain convoke or improvise the caller replaces it with the engine's
+// budget for the default announcement (game.CastTapBudgetForEffect).
 //
 // Caller must hold g.mu.
 func viewOfTapCost(g *game.Game, caster uuid.UUID, manaCost string, tc *game.TapPermanentsCost) *TapCostView {
@@ -10627,6 +10671,11 @@ func viewOfAdditionalCost(g *game.Game, caster, castID uuid.UUID, ac *game.Addit
 		Label:        ac.Label,
 		ManaCost:     ac.ManaCost,
 		PayLife:      ac.PayLife,
+	}
+	if ac.PayLifeX {
+		// #8887: from the predicate the validator refuses with.
+		out.PayLifeX = true
+		out.PayLifeXMax = g.PayLifeXCeilingForEffect(caster, ac)
 	}
 	if ac.DiscardX && ac.DiscardAtRandom {
 		// S82: "discard X cards at random" (Devastating Dreams) — X is
@@ -13000,15 +13049,21 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 		// secret and every seat sees the same cards.
 		if c.Kind == game.PendingChoiceGraveyardOrder && len(c.ScryCards) > 0 {
 			v.Options = make([]CardView, 0, len(c.ScryCards))
-			for _, id := range c.ScryCards {
+			for _, id := range g.LiveLookedAtCardsLocked(c) {
 				if card, ok := g.LookupCardForEffect(id); ok {
 					v.Options = append(v.Options, viewOfCard(card))
 				}
 			}
 		}
+		// #8910: a card that has left since it was looked at, drawn or
+		// moved by hand, is not asked about any more.
 		if game.IsLookAtTopKind(c.Kind) && len(c.ScryCards) > 0 {
-			v.Options = make([]CardView, 0, len(c.ScryCards))
-			for _, id := range c.ScryCards {
+			live := g.LiveLookedAtCardsLocked(c)
+			if v.TopCount > len(live) {
+				v.TopCount = len(live)
+			}
+			v.Options = make([]CardView, 0, len(live))
+			for _, id := range live {
 				if card, ok := g.LookupCardForEffect(id); ok {
 					cv := viewOfCard(card)
 					if c.Kind == game.PendingChoiceSurveil {
@@ -15837,6 +15892,7 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	// same reason as the cost fields above rather than because
 	// anyone could read much from it.
 	out.Unimplemented = false
+	out.OutOfScope = ""
 	out.MayMakeManaUnautomated = false
 	// ADR 0153: "put onto the battlefield when an opponent makes you
 	// discard it" names a creature card as loudly as its text does.
@@ -16311,6 +16367,7 @@ func viewOfCardPtrIDs(c *game.Card, ids *idStrings) CardView {
 		TextBoxFrom:            c.TextBoxFrom(),
 		TextChanges:            c.TextChanges(),
 		Unimplemented:          game.UnimplementedOf(c),
+		OutOfScope:             outOfScopeNote(c),
 		MayMakeManaUnautomated: game.MayMakeManaUnautomatedOf(c),
 		// #992: `target_mode` is the one announce field this
 		// function stamps, because it is a pure catalog read and
@@ -17264,6 +17321,10 @@ func viewOfActivatedAbilityRows(g *game.Game, c game.Card, raw []game.ActivatedA
 		// activation would cost this player at this moment.
 		if life, ok := g.AbilityLifeCostLocked(caster, c.InstanceID, a.Cost); ok {
 			v.LifeCost = life
+			if a.Cost.LifeX {
+				v.LifeCostX = true
+				v.LifeXMax = max(0, g.LifeXCeilingLocked(g.PlayerByIDForEffect(caster), a.Cost, life, game.MaxAnnouncedX))
+			}
 		}
 		// CR 606.3 is carried by the loyalty component itself, so a
 		// catalog entry doesn't have to remember to set SorcerySpeed
@@ -18246,6 +18307,7 @@ func viewOfManaAbilitiesFromZone(c *game.Card, zone game.ZoneKind) []ManaAbility
 			Produced:        a.Produced,
 			AnyPlayer:       a.AnyPlayer,
 			ChosenPlayer:    a.ChosenPlayerAdds,
+			AutoTapSkips:    game.AutoTapNeverPlansRow(a, origins.At(i)),
 		})
 	}
 	return out

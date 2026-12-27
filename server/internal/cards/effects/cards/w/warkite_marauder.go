@@ -25,19 +25,8 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WithTargetsFrom(
 				effects.WheneverThisAttacks("Warkite Marauder — target creature defending player controls loses all abilities and has base power and toughness 0/1 until end of turn",
-					func(g *game.Game, item *game.StackItem) error {
-						ctx := effects.NewContext(g, item)
-						id, ok := effects.B16FirstLegalTargetCard(ctx)
-						if !ok {
-							return nil
-						}
-						return effects.ScopedEffectFor{
-							Target:   id,
-							Mods:     append([]game.Mod{game.LoseAllAbilitiesMod()}, game.SetBasePTMods(0, 1)...),
-							Duration: g.UntilEndOfTurnDuration(),
-							Label:    "Warkite Marauder — loses all abilities and has base power and toughness 0/1 until end of turn",
-						}.Apply(ctx)
-					}),
+					effects.Do(effects.TheTargetLosesAllAbilitiesUntilEOT{Toughness: 1,
+						Label: "Warkite Marauder — loses all abilities and has base power and toughness 0/1 until end of turn"})),
 				effects.TargetCreatureDefendingPlayerControls),
 		},
 	})

@@ -148,6 +148,11 @@
                 Short of players? Ask in <strong>#looking-for-game</strong> on the Discord.
               {/if}
             </p>
+            <p>
+              Playing later? <span class="ui">{L.scheduleTable}</span> on <strong>Tables</strong>
+              sets a date and lets people reserve seats. For the people you play with often, add
+              <a href="#/friends">friends</a> or make a <a href="#/pods">pod</a>.
+            </p>
           </div>
         </li>
         <li class="step">
@@ -173,8 +178,8 @@
               <strong>Export</strong>
               then
               <strong>Copy plain text</strong>, and paste that. Your seat shows the deck you pick;
-              <span class="ui">{L.sitDownWithThisDeck}</span> seats it. Every deck is checked against
-              the Commander rules: 100 cards, singleton, colour identity.
+              <span class="ui">{L.sitDownWithThisDeck}</span> seats it. Your deck is checked against the
+              table's format: for Commander, 100 cards, singleton and colour identity.
             </p>
           </div>
         </li>
@@ -197,8 +202,9 @@
       <ul class="points">
         <li>
           <strong>The game runs the rules for you</strong>: priority, the stack, combat, triggers,
-          commander damage. Cards it knows resolve on their own and carry an
-          <span class="chip">AUTO</span> badge.
+          commander damage. Cards it knows resolve on their own. They carry an
+          <span class="chip">AUTO</span> badge in your hand, in the command zone and on the stack, but
+          not on the battlefield.
         </li>
         <li>
           <strong>It passes for you when there's nothing to do</strong>, and stops when you can
@@ -207,19 +213,22 @@
         </li>
         <li>
           <span class="ui">{L.skipToMyTurn}</span> passes everything until your next main phase. It stops
-          only for a choice you have to make.
+          only for a choice you have to make or a step you pinned.
         </li>
         <li>
-          Misclicked? <span class="ui">Undo</span> takes it back. You get one each turn, unless the host
-          allows more.
+          Misclicked? <span class="ui">Undo</span> (the curved arrow) takes back your last action, unless
+          someone has acted since. You get one, back again when your turn starts, unless the host allows
+          more.
         </li>
         <li>
-          <strong>No <span class="chip">AUTO</span> badge?</strong> That card is yours to resolve: move
-          the pieces by hand and agree on it with the table, as you would in person.
+          <strong>No <span class="chip">AUTO</span> badge on a card in your hand?</strong> It's yours
+          to resolve: move the pieces by hand and agree on it with the table, as you would in person.
         </li>
         <li>
           Stuck? The <strong>?</strong> in the site header has tips for each page, the practice game
-          and the keyboard shortcuts. At the table, they're under <strong>Help</strong> in the
+          and the keyboard shortcuts. At the table, tips and shortcuts are under
+          <strong>Help</strong>
+          in the
           <strong>⋯</strong> menu.
         </li>
       </ul>
@@ -275,6 +284,8 @@
           <dd>Start a new table (you host it) and post its invite link.</dd>
           <dt><code>/c2-invite-dm</code></dt>
           <dd>DM someone an invite, to a new table or to one you host.</dd>
+          <dt><code>/c2-schedule</code></dt>
+          <dd>Schedule a table for later, or list and cancel the ones you have.</dd>
           <dt><code>/c2-games</code></dt>
           <dd>List the tables in the lobby and in play.</dd>
           <dt><code>/c2-card</code></dt>
@@ -283,6 +294,8 @@
           <dd>Check how much of a decklist the engine automates.</dd>
           <dt><code>/c2-deck-req</code></dt>
           <dd>Ask for a deck's missing cards to be added.</dd>
+          <dt><code>/c2-friend</code></dt>
+          <dd>Send someone a friend request here, even if you haven't played together.</dd>
         </dl>
         <p class="actions" data-testid="guide-discord">
           <a class="btn discord" href={invite} target="_blank" rel="noopener noreferrer"

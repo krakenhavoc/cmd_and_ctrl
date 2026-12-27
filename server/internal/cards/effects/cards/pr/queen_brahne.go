@@ -26,9 +26,12 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"prowess"},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverThisAttacks("Queen Brahne — create a 0/1 Wizard token", func(g *game.Game, item *game.StackItem) error {
+			// #8698: declared, so the bot prices what its own attack sets off.
+			// The Wizard's own ping is left out.
+			effects.TriggerWithPurpose(effects.WheneverThisAttacks("Queen Brahne — create a 0/1 Wizard token", func(g *game.Game, item *game.StackItem) error {
 				return effects.CreateToken{Controller: item.Controller, Template: effects.NoncreatureCastWizardToken(), N: 1}.Apply(effects.NewContext(g, item))
 			}),
+				game.Purpose{Fires: game.FiresSelfAttacks, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 0, CreatureTokenToughness: 1}),
 		},
 	})
 }

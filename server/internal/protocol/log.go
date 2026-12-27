@@ -512,6 +512,10 @@ const (
 	// seat, the actor who decided (no seat for the server admin), and
 	// `Amount` the whole minutes the seat had been offline.
 	LogAwaySeat LogKind = "away_seat"
+	// LogTableVote — a vote somebody called at the table ended (#8842).
+	// `Seat` called it, `Label` is the question and `Choice` each
+	// option's count ("yes: 3, no: 0"). Not a rules vote (CR 701.38).
+	LogTableVote LogKind = "table_vote"
 	// LogIdleClose — the server closed the table, or warned that it
 	// will, because nobody used it (ADR 0211 §4, §6). `Label` is
 	// "idle_lobby", "idle_game" or "idle_bots" for a close and
@@ -1094,9 +1098,12 @@ type LogEvent struct {
 	// cardHint / targetHint are the public names the engine captured on
 	// the event (game.Event.PublicNames, #3609): tokens and spell copies
 	// every seat could see. resolveLogNames falls back to them only when the view has no
-	// such card, which is exactly one that has ceased to exist.
-	cardHint   string
-	targetHint string
+	// such card, which is exactly one that has ceased to exist, or one
+	// whose owner has left the game (logFold.departed). revealHints are
+	// the same for revealIDs, by instance ID.
+	cardHint    string
+	targetHint  string
+	revealHints map[string]string
 	// cardThen / targetThen are the names the engine captured for cards
 	// whose name can change (game.Event.NamesThen, #7646). They stand in
 	// for the name the card has now, never for a card the view has not
@@ -1326,6 +1333,12 @@ type logFold struct {
 	// them. Kept through a loop replay, whose events write no line but
 	// still move the counts.
 	counts map[uuid.UUID]map[string]int
+	// departed is the public name, by instance ID, of every card that has
+	// left the game with its owner (CR 800.4a), as their
+	// EventPlayerEliminated captured it. The lines already in the ring are
+	// given their names as it is folded, and each later line as it is
+	// pushed.
+	departed map[string]string
 	// stats is FullLogOf's StatsLog (ADR 0217 §1): the loop breaker's
 	// event gets a line, and a loop replay's line says it is one. Never
 	// set on a fold whose entries go on the wire.
@@ -1455,6 +1468,7 @@ func (f *logFold) feed(events []game.Event) int {
 			f.revealedSearch = false
 			f.replaying = false
 			clear(f.counts)
+			f.departed = nil
 		default:
 			if f.replaying {
 				continue
@@ -1473,6 +1487,10 @@ func (f *logFold) feed(events []game.Event) int {
 			e.cardHint = publicNameFor(names, e.CardID)
 			e.targetHint = publicNameFor(names, e.Target)
 		}
+		if events[i].Kind == game.EventPlayerEliminated {
+			f.nameDeparted(events[i].PublicNames)
+		}
+		e.hintDeparted(f.departed)
 		if names := events[i].NamesThen; len(names) > 0 {
 			e.cardThen = publicNameFor(names, e.CardID)
 			e.targetThen = publicNameFor(names, e.Target)
@@ -1681,6 +1699,43 @@ func publicNameFor(names map[uuid.UUID]string, id string) string {
 		return ""
 	}
 	return names[u]
+}
+
+// nameDeparted records the names of the cards a player leaving the game
+// takes with them, and gives them to the lines already in the ring.
+func (f *logFold) nameDeparted(names map[uuid.UUID]string) {
+	if len(names) == 0 {
+		return
+	}
+	if f.departed == nil {
+		f.departed = make(map[string]string, len(names))
+	}
+	for id, name := range names {
+		f.departed[id.String()] = name
+	}
+	for ord := f.ring.total - f.ring.n; ord < f.ring.total; ord++ {
+		f.ring.pushed(ord).hintDeparted(f.departed)
+	}
+}
+
+// hintDeparted gives the entry the names of the cards it mentions that have
+// left the game with their owner. A name the entry has already is kept.
+func (e *LogEvent) hintDeparted(departed map[string]string) {
+	if len(departed) == 0 {
+		return
+	}
+	if e.cardHint == "" {
+		e.cardHint = departed[e.CardID]
+	}
+	if e.targetHint == "" {
+		e.targetHint = departed[e.Target]
+	}
+	for _, id := range e.revealIDs {
+		if departed[id] != "" {
+			e.revealHints = departed
+			break
+		}
+	}
 }
 
 func projectEvent(ev game.Event, seatOf func(uuid.UUID) int, turn *int, step *string, sacrificed *uuid.UUID) (LogEvent, bool) {
@@ -2346,6 +2401,12 @@ func projectEvent(ev game.Event, seatOf func(uuid.UUID) int, turn *int, step *st
 		base.Label = ev.Label
 		base.Amount = ev.Amount
 		base.Call = ev.Call
+		return base, true
+
+	case game.EventTableVoteEnded:
+		base.Kind = LogTableVote
+		base.Label = ev.Label
+		base.Choice = tableVoteTally(ev)
 		return base, true
 
 	case game.EventAwaySeat:
@@ -3024,13 +3085,13 @@ func (r *logNameResolver) resolve(e *LogEvent) {
 		e.cardKnowers = c.knowers
 		e.cardFound = true
 	} else if e.cardHint != "" {
-		e.cardName, e.cardKnowers = e.cardHint, allSeatKnowers(r.v)
+		e.cardName, e.cardKnowers = nameOr(e.cardThen, e.cardHint), allSeatKnowers(r.v)
 	}
 	if c, ok := r.cards[e.Target]; ok {
 		e.targetName = logNameAtEvent(c, e.targetThen)
 		e.targetKnowers = c.knowers
 	} else if e.targetHint != "" {
-		e.targetName, e.targetKnowers = e.targetHint, allSeatKnowers(r.v)
+		e.targetName, e.targetKnowers = nameOr(e.targetThen, e.targetHint), allSeatKnowers(r.v)
 	}
 	// #4395: only the knower set of the source; it is never named in text.
 	// A permanent sacrificed for its own ability is its own source
@@ -3044,14 +3105,14 @@ func (r *logNameResolver) resolve(e *LogEvent) {
 	// Revealed cards are looked up in every zone, hands and
 	// libraries included, without a knower check: see
 	// revealEntry. A card that has since left every tracked zone
-	// renders as "a card".
+	// renders as "a card", unless it left with its owner (revealHints).
 	if len(e.revealIDs) > 0 {
 		e.revealNames = make([]string, 0, min(len(e.revealIDs), logRevealNamesMax))
 		for j, id := range e.revealIDs {
 			if j >= logRevealNamesMax {
 				break
 			}
-			name := ""
+			name := e.revealHints[id]
 			if c, ok := r.cards[id]; ok {
 				name = revealedNameOf(c)
 			}
@@ -3806,6 +3867,8 @@ func renderLogTextOf(e *LogEvent, cardName, targetName string) string {
 		return renderSettingsText(*e)
 	case LogAwaySeat:
 		return renderAwaySeatText(*e, actor, target)
+	case LogTableVote:
+		return fmt.Sprintf("%s's vote ended. %s %s", actor, e.Label, e.Choice)
 	case LogIdleClose:
 		return renderIdleCloseText(*e)
 	case LogSpawn:
@@ -4109,6 +4172,21 @@ func renderAwaySeatText(e LogEvent, actor, target string) string {
 		return fmt.Sprintf("%s took their seat back", target)
 	}
 	return fmt.Sprintf("%s moved %s's seat on", actor, target)
+}
+
+// tableVoteTally words a table vote's count (#8842): "yes: 3, no: 0".
+func tableVoteTally(ev game.Event) string {
+	counts := make([]int, len(ev.VoteOptions))
+	for _, b := range ev.Ballots {
+		if b.Option >= 0 && b.Option < len(counts) {
+			counts[b.Option]++
+		}
+	}
+	parts := make([]string, len(counts))
+	for i, n := range counts {
+		parts[i] = fmt.Sprintf("%s: %d", ev.VoteOptions[i], n)
+	}
+	return strings.Join(parts, ", ")
 }
 
 // renderIdleCloseText words an idle close or its warning (ADR 0211

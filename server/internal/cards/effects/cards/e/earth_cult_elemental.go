@@ -41,15 +41,21 @@ var earthCultElementalTable = effects.DiceTail("dice/earth-cult-elemental-table"
 	if rolls[0] == 20 {
 		n = 2
 	}
+	asks := earthCultElementalAsks(ctx, n)
+	g.PlayersSacrificeForEffect(ctx.Source(), asks, nil, "Sacrifice "+map[int]string{1: "a permanent", 2: "two permanents"}[n])
+	return nil
+})
+
+// earthCultElementalAsks lists each opponent n times, in APNAP order.
+func earthCultElementalAsks(ctx *effects.Context, n int) []uuid.UUID {
 	var asks []uuid.UUID
-	for _, seat := range effects.ApnapLivingSeats(g) {
-		if seat == ctx.Controller() {
+	for _, seat := range effects.ApnapLivingSeats(ctx.Game) {
+		if !ctx.Game.IsOpponent(ctx.Controller(), seat) {
 			continue
 		}
 		for i := 0; i < n; i++ {
 			asks = append(asks, seat)
 		}
 	}
-	g.PlayersSacrificeForEffect(ctx.Source(), asks, nil, "Sacrifice "+map[int]string{1: "a permanent", 2: "two permanents"}[n])
-	return nil
-})
+	return asks
+}

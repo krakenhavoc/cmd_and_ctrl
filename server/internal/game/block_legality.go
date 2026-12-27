@@ -337,7 +337,7 @@ func (g *Game) BlockPairRefusalLocked(attacker, blocker *Card) BlockRefusal {
 	// may block a red attacker all day, it simply takes no damage
 	// (CR 702.16e). Writing the test both ways would be the
 	// commonest misreading of the keyword.
-	if HasProtection(attacker) && ProtectedFrom(attacker, SourceCharacteristics(blocker)) {
+	if HasProtection(attacker) && ProtectedFrom(g, attacker, SourceCharacteristics(blocker)) {
 		return BlockRefusal{Reason: BlockReasonProtection, Source: attacker.InstanceID}
 	}
 
@@ -652,7 +652,7 @@ func (g *Game) blockRefusedErrorLocked(attacker, blocker *Card, r BlockRefusal) 
 		}
 	case BlockReasonProtection:
 		e.Keyword = string(r.Reason)
-		if q, ok := MatchedProtection(attacker, SourceCharacteristics(blocker)); ok {
+		if q, ok := MatchedProtection(g, attacker, SourceCharacteristics(blocker)); ok {
 			e.Quality = q.Printed
 		}
 	case BlockReasonNotDefending:

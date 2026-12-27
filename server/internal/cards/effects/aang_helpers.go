@@ -42,20 +42,16 @@ func IsBasicLandWithSubtype(subtype string) func(game.Card) bool {
 	}
 }
 
-// isActivePlayer reports whether playerID owns the current turn.
-// "Whenever you cast a spell during an opponent's turn" (Brineborn
+// isActivePlayer reports whether it is playerID's turn: IsYourTurn for
+// any player, a teammate's included (CR 805.4a). "Whenever you cast a spell during an opponent's turn" (Brineborn
 // Cutthroat) fires when this is false for the caster — the flash
 // deck's core payoff shape.
 func IsActivePlayer(g *game.Game, playerID uuid.UUID) bool {
-	if g == nil || g.Turn.ActiveSeat < 0 || g.Turn.ActiveSeat >= len(g.Seats) {
-		return false
-	}
-	active := g.Seats[g.Turn.ActiveSeat]
-	return active != nil && active.ID == playerID
+	return IsYourTurn(g, playerID)
 }
 
-// anOpponentHasMoreLands reports whether any player other than
-// controller controls strictly more lands. Backs Loyal Warhound's
+// anOpponentHasMoreLands reports whether any opponent of controller
+// controls strictly more lands. Backs Loyal Warhound's
 // intervening-if (CR 603.4), which is checked both when the trigger
 // would go on the stack and again on resolution — so a land dropped
 // in response correctly fizzles the fetch.
@@ -71,7 +67,7 @@ func AnOpponentHasMoreLands(g *game.Game, controller uuid.UUID) bool {
 	}
 	mine := counts[controller]
 	for owner, n := range counts {
-		if owner != controller && n > mine {
+		if g.IsOpponent(controller, owner) && n > mine {
 			return true
 		}
 	}

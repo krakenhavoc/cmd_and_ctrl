@@ -45,7 +45,7 @@ func ruinProcessorChoose(g *game.Game, item *game.StackItem) error {
 	me := ctx.Controller()
 	var cands []uuid.UUID
 	for _, c := range g.Exile.Cards {
-		if c.Owner != me && !c.IsToken() {
+		if g.IsOpponent(me, c.Owner) && !c.IsToken() {
 			cands = append(cands, c.InstanceID)
 		}
 	}

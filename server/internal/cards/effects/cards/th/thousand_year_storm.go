@@ -14,12 +14,13 @@ import (
 //
 // Storm as an enchantment: the third spell of the turn is cast three
 // times. The count is fixed when the trigger goes on the stack —
-// "cast BEFORE it this turn" — and read off the event log
-// (b12InstantsAndSorceriesCastBeforeThisTurn), where a copy is not a
-// cast and does not count, as printed. The copies are the CR 707.10
+// "cast BEFORE it this turn" — and read off the turn's cast tally
+// (B12InstantsAndSorceriesCastBeforeThisTurn), where each spell counts as
+// it was when it became cast (CR 601.2i) and a copy made on the stack is
+// not a cast. The copies are the CR 707.10
 // primitive: each is created separately, each with its own "you may
 // choose new targets" prompt, and a spell countered in response to
-// the trigger is simply not there to copy.
+// the trigger is copied as it last existed on the stack (CR 608.2h).
 //
 // No simplification.
 const thousandYearStormLabel = "Thousand-Year Storm — copy the spell for each instant and sorcery cast before it this turn"
@@ -39,9 +40,9 @@ func init() {
 			// the trigger goes on the stack, so it is a fact of the
 			// moment the spell was cast, not something the Effect can
 			// recompute later.
-			Build: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {
+			Build: func(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {
 				item := game.NewTriggeredItem(source, thousandYearStormLabel)
-				item.Params.Amount = effects.B12InstantsAndSorceriesCastBeforeThisTurn(g, source.Controller, ev.CardID)
+				item.Params.Amount = effects.B12InstantsAndSorceriesCastBeforeThisTurn(g, source.Controller)
 				return item
 			},
 			Effect: func(g *game.Game, item *game.StackItem) error {

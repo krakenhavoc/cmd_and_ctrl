@@ -25,7 +25,7 @@ func init() {
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			var objects []*game.StackItem
 			for id, it := range ctx.Game.StackMeta {
-				if it == nil || id == item.ID || it.Controller == ctx.Controller() {
+				if it == nil || id == item.ID || !ctx.Game.IsOpponent(ctx.Controller(), it.Controller) {
 					continue
 				}
 				switch it.Kind {

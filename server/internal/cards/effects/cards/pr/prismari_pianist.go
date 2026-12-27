@@ -28,13 +28,11 @@ func init() {
 			effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.InstantOrSorceryCastByYou(ev, source, g)
 			}, "Prismari Pianist — create an Elemental token (three if its mana value is 5 or greater)",
-				effects.Do(effects.Instruction(func(ctx *effects.Context) error {
-					n := 1
-					if effects.SocB4TriggeringSpellManaValue(ctx.Game, ctx.Item) >= 5 {
-						n = 3
-					}
-					return effects.CreateToken{Template: ctx.TextToken(effects.TokenCard("1/1 blue and red Elemental")), N: n}.Apply(ctx)
-				}))),
+				effects.Do(effects.IfElse{
+					Cond: effects.TriggeringSpellMVAtLeast{N: 5},
+					Then: []effects.Applier{effects.CreateToken{Template: effects.TokenCard("1/1 blue and red Elemental"), N: 3}},
+					Else: []effects.Applier{effects.CreateToken{Template: effects.TokenCard("1/1 blue and red Elemental"), N: 1}},
+				})),
 		},
 	})
 }

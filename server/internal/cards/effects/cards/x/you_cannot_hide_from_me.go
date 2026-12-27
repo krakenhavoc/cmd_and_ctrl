@@ -55,7 +55,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			begin,
 			effects.On(game.EventBeginEndStep, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return ev.Kind == game.EventBeginEndStep && ev.Actor != source.Controller &&
+				return ev.Kind == game.EventBeginEndStep && g.IsOpponent(source.Controller, ev.Actor) &&
 					effects.F217PlayerBelowHalfStartingLife(g, ev.Actor)
 			}, name+" — abandon this scheme",
 				func(g *game.Game, item *game.StackItem) error {

@@ -71,7 +71,8 @@ func OldB321CreatureCardLeftAnOpponentsGraveyard(ev game.Event, source *game.Car
 		return false
 	}
 	c, ok := CardThatLeftAGraveyard(ev, g)
-	return ok && c.Owner != source.Controller && WasCardInAGraveyard(c, game.Card.IsCreature)
+	return ok && g.IsOpponent(source.Controller, c.Owner) && SourceSawCardLeaveGraveyard(ev, source, g) &&
+		WasCardInAGraveyard(c, game.Card.IsCreature)
 }
 
 // OldB321SelfWhileOpponentsControlNoCreatures reads "as long as your opponents control

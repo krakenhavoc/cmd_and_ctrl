@@ -48,6 +48,7 @@
   // with none, placement is untouched. The drag, save and reset are
   // lib/stackPlacement.svelte.ts, shared with the docked card.
 
+  import { prioritySeatID } from "../../turnSeats";
   import type { Component } from "svelte";
   import { untrack } from "svelte";
   import type { CardView, GameView, StackItemView, StackPositionView } from "../../protocol";
@@ -99,7 +100,8 @@
     style: StackLaneStyle;
     /** #1307: Board's "the holder is considering a response" read. */
     considering?: boolean;
-    onCounter: (item: StackItemView) => void;
+    /** Absent for a spectator, whose stack has no Counter (#8825). */
+    onCounter?: (item: StackItemView) => void;
     onTargetStackItem?: (item: StackItemView) => void;
     // #1865: announce an ability of a spell on the stack (Lightning
     // Storm), through Board's chain. Undefined for a spectator.
@@ -155,6 +157,7 @@
       v.battlefield?.cards ?? [],
       v.exile?.cards ?? [],
       ...v.seats.map((s) => s.graveyard?.cards ?? []),
+      ...v.seats.map((s) => s.command?.cards ?? []),
     ];
     const out: string[] = [];
     for (const cards of zones) {
@@ -200,7 +203,7 @@
     return card.scryfall_id ? oracle[card.scryfall_id] : undefined;
   }
 
-  const prioritySeatID = $derived(view.seats[view.turn.priority_holder]?.id ?? null);
+  const priorityHolder = $derived(prioritySeatID(view));
   const waitingFor = $derived(tableWaitShort(view, viewerID));
 
   const model = $derived(
@@ -213,8 +216,9 @@
       seats: view.seats,
       battlefield: view.battlefield,
       exile: view.exile,
+      planes: view.planechase?.face_up,
       viewerID,
-      priorityHolder: prioritySeatID,
+      priorityHolder,
       splitSecondActive: view.split_second_active === true,
       considering,
       oracleTextFor,
@@ -232,7 +236,7 @@
   });
 
   const controls: StackLaneControls = $derived({
-    counter: (item: StackLaneItem) => onCounter(item.raw),
+    counter: onCounter ? (item: StackLaneItem) => onCounter(item.raw) : undefined,
     // Only a stack item can be a target; a pending trigger is not on
     // the stack yet.
     targetable: (item: StackLaneItem) =>
@@ -654,7 +658,7 @@
     border-radius: 6px;
     border: 1px solid var(--border);
     background: var(--surface-raised);
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     cursor: pointer;
   }
   .reset-pos:hover,
@@ -717,7 +721,7 @@
   }
   .status {
     font-size: 12px;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;

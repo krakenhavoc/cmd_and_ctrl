@@ -27,7 +27,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{4}{G}, {T}: Roll a d8, reveal until a creature card with that mana value, put it onto the battlefield",
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Answers: game.AnswerMakesBlocker},
 			Cost:    effects.Plus(effects.ManaCost("{4}{G}"), effects.TapCost()),
 			Effect:  effects.Do(effects.RollDice{Sides: 8, N: 1, Then: bagOfTricksReveal}),
 		}},

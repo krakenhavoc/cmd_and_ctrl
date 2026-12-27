@@ -14,8 +14,9 @@ import (
 //	 When you control seven or more Thrulls, sacrifice Endrek Sahr."
 //
 // ADR 0107 §1 (#1858). The cast trigger reads the spell's mana value as
-// it resolves (CR 608.2h), its announced X included while the spell is
-// still on the stack. The sacrifice is a CR 603.8 state trigger over the
+// it resolves, its announced X included, or as the spell last existed on
+// the stack if it has left (CR 608.2h). The sacrifice is a CR 603.8 state
+// trigger over the
 // Thrulls its controller controls — tokens or not, a changeling counts
 // (CR 702.73a) — and it triggers once, however many Thrulls past seven
 // arrive while it waits.
@@ -28,13 +29,9 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverYouCast(effects.Creature(), "Endrek Sahr — create X 1/1 black Thrulls",
-				func(g *game.Game, item *game.StackItem) error {
-					x := effects.TriggeringSpellManaValue(g, item)
-					if x <= 0 {
-						return nil
-					}
-					return effects.CreateToken{Template: effects.TokenCard("1/1 black Thrull"), N: x}.Apply(effects.NewContext(g, item))
-				}),
+				effects.Do(effects.ByCast{Amount: game.CastAmountManaValue, Make: func(x int) effects.Applier {
+					return effects.CreateToken{Template: effects.TokenCard("1/1 black Thrull"), N: x}
+				}})),
 			effects.WhenYouControlAtLeast(7, effects.QuerySubtype("Thrull"), "Endrek Sahr — sacrifice it", effects.SacrificeThisIfStillOnBattlefield),
 		},
 	})

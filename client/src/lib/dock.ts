@@ -143,9 +143,9 @@ export interface DockRequest {
   // opens and focus is on the body, the dock moves focus to its
   // primary ("primary", the default) — or, for a question whose
   // primary must not be one stray Enter away (a yes/no, PR 5: "a stray
-  // Enter must not accept an optional effect or pay a cost"), to the
-  // request's dialog itself ("dialog"), so a screen reader still lands
-  // on the question and the keys it names (Y / N) answer it.
+  // Enter must not accept an optional effect or pay a cost"; No blocks,
+  // #8912), to the request's dialog itself ("dialog"), so a screen reader
+  // still lands on the question and the keys it names (Y / N) answer it.
   focus?: "primary" | "dialog";
   // ADR 0111 §3 (Delivery PR 6, owner decision 2): the request is a
   // SHEET. Its `body` needs room (a scry, a card grid, a cost picker,
@@ -182,6 +182,10 @@ export interface DockSheetSpec {
   // same name, keys, focus and minimise ("View table"). Only the
   // opening hand uses it.
   stage?: boolean;
+  // #8886: while this sheet is open no other card can be played or cast
+  // (playsHeld below). DockSheet sets it for every flow sheet but the few
+  // that ask nothing about a cost.
+  holdsPlays?: boolean;
   // Moves the sheet's body (rendered in the picker's own component
   // tree, by DockSheet) into `host`, the dock's sheet panel, and returns
   // the undo. The dock calls it while this request is the one it draws.
@@ -301,6 +305,24 @@ export const activeDockRequest: Readable<DockRequest | null> = guardedDerived(
   null,
 );
 
+// playsHeld is true while a sheet the player opened is still asking about a
+// cast, an activation or a payment (#8886). The sheets are not modal, so the
+// hand stays in reach under them, and a click on the card meant for "Discard
+// a card" played it. A card in hand then does nothing, as it does while the
+// game waits on a discard (the cleanup discard, an effect's): the pick is
+// the sheet's. Everything that starts a play from the table reads this one
+// answer: Board's startPlay, the hand and the strip beside it.
+export const playsHeld: Readable<boolean> = guardedDerived(
+  dockRequests,
+  (list) => list.some((r) => r.sheet?.holdsPlays === true),
+  "playsHeld",
+  false,
+);
+
+// Why a card is greyed while plays are held: its tooltip, and the word a
+// dragged card snaps back with.
+export const PLAYS_HELD_REASON = "Finish or cancel the open choice first";
+
 // takesBar reports whether a request replaces `next` and Pass turn in
 // the action bar. Only a step row leaves them.
 export function takesBar(request: DockRequest | null | undefined): boolean {
@@ -395,6 +417,18 @@ export function dockKeyAction(
       ? [request.primary, ...(request.secondary ?? [])]
       : [...(request.secondary ?? []), request.primary];
   return ordered.find((a) => advertises(a, key)) ?? null;
+}
+
+// undoBacksOut is what Undo presses instead of taking back a move while
+// the player is part-way through one of their own (#8909): the open
+// request's Cancel or Back. Nothing has been sent yet, so there is nothing
+// of it to undo, and the server's undo would reach behind it, to the land
+// they played before. Only a `flow` (targets, X, modes, a cost): a prompt
+// the game asked is not theirs to back out of.
+export function undoBacksOut(request: DockRequest | null | undefined): DockAction | null {
+  if (request?.rank !== "flow") return null;
+  const a = dockKeyAction(request, "Escape");
+  return a && !a.disabled ? a : null;
 }
 
 export interface DockKeyContext {

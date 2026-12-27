@@ -100,7 +100,8 @@ func init() {
 // now in the graveyard of an opponent of `controller`, and whose
 // graveyard it is. The zone is read at event time, and every
 // graveyard-entry path emits its event AFTER the move, so the answer
-// is current.
+// is current. A token that died is briefly there too, but it isn't a
+// card (CR 108.2b).
 func B06CardInOpponentsGraveyard(ev game.Event, controller uuid.UUID, g *game.Game) (uuid.UUID, bool) {
 	if ev.CardID == uuid.Nil {
 		return uuid.Nil, false
@@ -109,7 +110,10 @@ func B06CardInOpponentsGraveyard(ev game.Event, controller uuid.UUID, g *game.Ga
 		return uuid.Nil, false
 	}
 	z := g.FindCardZoneForEffect(ev.CardID)
-	if z == nil || z.Kind != game.ZoneGraveyard || z.Owner == uuid.Nil || z.Owner == controller {
+	if z == nil || z.Kind != game.ZoneGraveyard || z.Owner == uuid.Nil || !g.IsOpponent(controller, z.Owner) {
+		return uuid.Nil, false
+	}
+	if c, ok := g.LookupCardForEffect(ev.CardID); !ok || c.IsToken() {
 		return uuid.Nil, false
 	}
 	if g.PlayerByIDForEffect(z.Owner) == nil {

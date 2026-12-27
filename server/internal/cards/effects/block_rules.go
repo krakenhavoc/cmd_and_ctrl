@@ -351,10 +351,9 @@ func NoMoreThanNCanBlockEachCombat(n int) game.BlockRule {
 // opponent" is read at resolution against the ability's controller,
 // and the rule outlives Mirri (CR 611.2b).
 //
-// "This combat" rides the until-end-of-turn duration because the
-// engine has no extra combats yet (#753): the turn's one combat is the
-// only one the rule can meet. When extra combats land, this must end
-// at the end of combat instead, or it binds the next one too.
+// "This combat" ends with the combat phase it resolved in (CR 511.3), so
+// an extra combat the same turn is not bound by it. Resolved outside a
+// combat, there is no combat to limit and nothing is registered.
 //
 // `label` is the whole clause the refusal sentence reads, card name
 // included, because a ScopeOpponentsCreatures record has no source
@@ -370,8 +369,12 @@ func (r EachOpponentCantBlockWithMoreThanN) Apply(ctx *Context) error {
 	if r.N <= 0 {
 		return nil
 	}
+	thisCombat, ok := ctx.Game.UntilEndOfCombatDuration()
+	if !ok {
+		return nil
+	}
 	ctx.Game.RegisterScopedRuleEffectForEffect(ctx.Source(), game.ScopeOpponentsCreatures, ctx.Controller(),
-		[]game.Mod{game.LimitBlockersPerDefenderMod(r.N)}, DurationUntilEndOfTurn(ctx),
+		[]game.Mod{game.LimitBlockersPerDefenderMod(r.N)}, thisCombat,
 		eotLabel(r.Label, "each opponent's blocks are limited this combat"))
 	return nil
 }
@@ -445,15 +448,24 @@ func (r CantBeBlockedThisTurnExceptBy) Apply(ctx *Context) error {
 // `label` is the clause the player reads after the refusal: "Goblin Goon
 // can't block Grizzly Bears: <label>."
 //
-//	BlockRules: []game.BlockRule{CantBlockUnless(YouControlMoreThanTheAttackingPlayer(QueryType("creature")),
-//	    "it can't block unless its controller controls more creatures than the attacking player")}, // Goblin Goon
+//	BlockRules: []game.BlockRule{CantBlockUnless(YouHaveCardsInHandAtLeast(4),
+//	    "it can't block unless its controller has four or more cards in hand")}, // Vantress Gargoyle
 func CantBlockUnless(cond func(g *game.Game, you uuid.UUID) bool, label string) game.BlockRule {
+	return CantBlockAttackerUnless(func(g *game.Game, _ *game.Card, you uuid.UUID) bool { return cond(g, you) }, label)
+}
+
+// CantBlockAttackerUnless is CantBlockUnless with a condition that also
+// reads the attacker it would block.
+//
+//	BlockRules: []game.BlockRule{CantBlockAttackerUnless(YouControlMoreThanTheAttackingPlayer(QueryType("creature")),
+//	    "it can't block unless its controller controls more creatures than the attacking player")}, // Goblin Goon
+func CantBlockAttackerUnless(cond func(g *game.Game, attacker *game.Card, you uuid.UUID) bool, label string) game.BlockRule {
 	self := OnSelf()
 	return game.BlockRule{
 		Reason: game.BlockReasonCantBlockAttacker,
 		Label:  label,
-		Pair: func(g *game.Game, _, blocker, source *game.Card) bool {
-			return self(g, blocker, source) && !cond(g, source.Controller)
+		Pair: func(g *game.Game, attacker, blocker, source *game.Card) bool {
+			return self(g, blocker, source) && !cond(g, attacker, source.Controller)
 		},
 	}
 }
@@ -461,13 +473,14 @@ func CantBlockUnless(cond func(g *game.Game, you uuid.UUID) bool, label string) 
 // YouControlMoreThanTheAttackingPlayer — "you control more <permanents>
 // than attacking player", the condition of Goblin Goon's, Mogg Toady's
 // and Monstrous Hound's "can't block" halves. The attacking player is the
-// active player (CR 506.2). Counts are of effective characteristics.
-func YouControlMoreThanTheAttackingPlayer(queries ...game.PermanentQuery) func(*game.Game, uuid.UUID) bool {
-	return func(g *game.Game, you uuid.UUID) bool {
-		if len(g.Seats) == 0 || g.Turn.ActiveSeat < 0 || g.Turn.ActiveSeat >= len(g.Seats) {
+// active player (CR 506.2), and under shared team turns the attacker's
+// controller (CR 805.10c). Counts are of effective characteristics.
+func YouControlMoreThanTheAttackingPlayer(queries ...game.PermanentQuery) func(*game.Game, *game.Card, uuid.UUID) bool {
+	return func(g *game.Game, attacker *game.Card, you uuid.UUID) bool {
+		attacking := AttackingPlayerOf(g, attacker)
+		if attacking == uuid.Nil {
 			return false
 		}
-		attacking := g.Seats[g.Turn.ActiveSeat].ID
 		return g.CountMatchingForEffect(you, queries) > g.CountMatchingForEffect(attacking, queries)
 	}
 }

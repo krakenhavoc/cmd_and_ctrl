@@ -72,9 +72,7 @@ func assembleFromPartsCopyAndShuffle(g *game.Game, item *game.StackItem) error {
 			v.AddSubtype(sub)
 		}
 		t.TypeLine = v.TypeLine
-		t.Power, t.Toughness = 4, 4
-		t.VariableToughness = false
-		t.PrintedPTKnown = true
+		t.SetCopyExceptionPT(4, 4)
 		t.SetCopyExceptionColors(reader.TextColors("B")...)
 	}}).Apply(ctx); err != nil {
 		return err

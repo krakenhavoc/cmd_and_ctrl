@@ -66,8 +66,7 @@ func millenniumYouUntapInYourUntapStep(ev game.Event, source *game.Card, _ game.
 	if ev.Actor != source.Controller || g.Turn.Step != game.StepUntap {
 		return false
 	}
-	seat := g.Turn.ActiveSeat
-	return seat >= 0 && seat < len(g.Seats) && g.Seats[seat].ID == source.Controller
+	return effects.IsYourTurn(g, source.Controller)
 }
 
 // millenniumTimeCounters puts one time counter on the Calendar for each

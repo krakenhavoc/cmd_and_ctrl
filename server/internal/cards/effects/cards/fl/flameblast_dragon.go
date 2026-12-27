@@ -61,13 +61,13 @@ func flameblastDragonGoal(ctx *effects.Context, ceiling int) int {
 	you := ctx.Controller()
 	id := targets[0].ID
 	if p := ctx.Game.PlayerByIDForEffect(id); p != nil {
-		if p.ID == you {
+		if !ctx.Game.IsOpponent(you, p.ID) {
 			return 0
 		}
 		return ceiling
 	}
 	c, ok := ctx.Game.LookupCardForEffect(id)
-	if !ok || c.Controller == you {
+	if !ok || !ctx.Game.IsOpponent(you, c.Controller) {
 		return 0
 	}
 	if lethal := effects.LethalDamageGoal(ctx); lethal > 0 && lethal <= ceiling {

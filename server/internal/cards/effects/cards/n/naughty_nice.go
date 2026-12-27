@@ -27,7 +27,7 @@ func init() {
 		Name:         "Naughty",
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Tutors: 1},
-		Targets:      effects.TargetPlayer("another target player", effects.Opponent()),
+		Targets:      effects.TargetPlayer("another target player", effects.AnotherPlayer()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			victim, ok := effects.FirstLegalPlayerTarget(ctx)
 			if !ok {
@@ -48,7 +48,7 @@ func init() {
 		Name:         "Nice",
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{SearchesLibrary: true, Tutors: 1},
-		Targets:      effects.TargetPlayer("another target player", effects.Opponent()),
+		Targets:      effects.TargetPlayer("another target player", effects.AnotherPlayer()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if _, ok := effects.FirstLegalPlayerTarget(ctx); !ok {
 				return nil

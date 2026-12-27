@@ -474,3 +474,40 @@ and corrects one wording. The "no unblock" consequence above no longer holds.
   session marker a removed guest keeps their working session until it expires.
 - **Out of scope, still:** reporting a chat line directly from the chat panel;
   muting; a site-wide ban list; blocking a guest by anything but a name.
+
+### Amendment (2026-12-27, owner decision): a report says which lines the reported player wrote (#8862)
+
+The admin's Reports tab marked the reported player's chat lines by comparing
+names. Two guests could share a name, so it could mark another person's words,
+and it never marked a spectator's, whose lines all read "spectator".
+
+- **Decided when the report is filed.** Each line in the stored excerpt carries
+  `reported`, true or false, matched by seat id, or by spectator session for a
+  reported spectator. The room's in-memory ring keeps a spectator's session id
+  beside their line for this; it is never sent to a client and never stored.
+- **Nobody else is identified.** The other lines say only that the reported
+  player did not write them. The excerpt still holds no ids.
+- **Older reports** have no mark. The tab marks nothing on them and says why.
+- **No migration.** The excerpt is one JSON column. Retention and account
+  deletion are unchanged, and the privacy page states the mark.
+
+## Amendment 2026-12-27 — an undo gives no undos back (#8911)
+
+An undo restored the whole game, each seat's `UndosRemaining` included, and then debited one. The restored count was from before any undo taken since, so a limit above 1 never ran out. `Game.RestoreForUndo` now carries every seat's live count across the restore, as §2.3 already does for the settings.
+
+- An undo costs its caller one and changes no other seat's count. An admin's undo and a free one change nobody's.
+- The refill a new limit gives, and the refill at an untap step, are not taken back by undoing past them. A turn that begins again refills again.
+- A rolled-back bundle, a restart and a snapshot restore are not undos, and are unchanged.
+
+## Amendment (2026-12-27, #8944): a bot passes quickly when there is nothing to watch
+
+**Status:** Accepted. **Owner decision (2026-12-27):** yes, at every pace.
+
+A bot's `MinThink` (§2.2) applied to every decision, passes included, unless passing was its only move (#2898). Bots pass one after another, so three of them could add about 2 s at Normal and 6 s at Slow to each empty step, on a person's own turn too.
+
+- **What changes:** a bot that chooses to pass while the stack is empty and no attack is under way waits at most 250 ms (nothing at Fast), at every pace.
+- **Only while a person is still in the game.** A table of bots has nobody to hurry for, so it keeps its pace.
+- **What keeps its full time:** every real play; a pass on something on the stack (and ADR 0119's stack hold); and a pass from declare attackers to the end of combat once creatures are attacking, because ADR 0134 relies on that wait to leave the strike on screen.
+- **The cost:** a pause now ends in a play more often than not, so it can hint that a bot is holding something. The wait used to hide that. The owner accepted it for a faster turn.
+
+**Why not zero, and why not at every table.** The wait also spreads out a server's work. Measured on a local server held to 2 CPUs, near ADR 0148's cap: with no wait at any table, 17 four-bot tables used about 1.1-1.3 CPUs, up from 0.7-0.9, and the slowest 5% of people's moves went from 38-140 ms to 88-295 ms. With the rule as written, 19 tables of one person and three bots cost the same as before it (0.4 CPUs, 20-26 ms).

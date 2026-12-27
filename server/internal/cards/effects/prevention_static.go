@@ -265,7 +265,7 @@ func staticProtects(to StaticRecipient, target uuid.UUID, g *game.Game, src *gam
 		return src.IsAttachedTo(target)
 	case ToAnOpponent:
 		p := g.PlayerByIDForEffect(target)
-		return p != nil && p.ID != src.Controller
+		return p != nil && g.IsOpponent(src.Controller, p.ID)
 	case ToACreature:
 		c, ok := g.LookupCardForEffect(target)
 		return ok && c.IsCreature() && g.Battlefield.Contains(target)

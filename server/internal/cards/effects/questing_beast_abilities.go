@@ -58,7 +58,7 @@ func QuestingBeastAbilities(key string) AbilityGrant {
 }
 
 func questingBeastHitAnOpponent(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-	return ThisDealtCombatDamageToAPlayer(ev, source, lki, g) && ev.Target != source.Controller
+	return ThisDealtCombatDamageToAPlayer(ev, source, lki, g) && g.IsOpponent(source.Controller, ev.Target)
 }
 
 func questingBeastPlaneswalkerClause(tc game.TriggerContext, _ *game.Card, _ *game.Game) *game.TargetSpec {

@@ -22,6 +22,15 @@ package lobby
 // token to ask with answers the session as it is, not renewed; an
 // outage renews anyway, logged at WARN. An allowlisted admin is exempt.
 //
+// It also gives a person removed from a table their sign-in back
+// (#8859). Their seat session is refused everywhere (auth.WithSeatCheck),
+// and it is the only session the browser holds, so without this the
+// removal would sign them out of the whole site. Here, and only here,
+// that credential is answered with an identity-only session, the one
+// leaving your own seat gives (identityFromSeat): no game, no seat, and
+// the same expiry. A guest's removed seat has no person behind it and is
+// refused as before.
+//
 // What a renewal keeps and what it changes: the principal is copied
 // whole, so the role, the user, the game and seat (or the watched
 // game), the seat label and the cached Discord fields are the same.
@@ -48,7 +57,15 @@ import (
 // the cookie from the credential it reads, and a ?token= is something
 // a cross-site form can supply (auth.CredentialFromCookieOrHeader).
 func sessionRenewRoute(c Config, next http.Handler) http.Handler {
-	return auth.MiddlewareWith(c.Auth, auth.CredentialFromCookieOrHeader)(next)
+	ordinary := auth.MiddlewareWith(c.Auth, auth.CredentialFromCookieOrHeader)(next)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		p, gone := auth.RemovedSeatSession(r.Context(), c.Auth, auth.CredentialFromCookieOrHeader(r))
+		if !gone || !isSignedInPerson(p) {
+			ordinary.ServeHTTP(w, r)
+			return
+		}
+		next.ServeHTTP(w, r.WithContext(auth.WithPrincipal(r.Context(), p)))
+	})
 }
 
 // halfSpent reports whether more than half of p's own lifetime, from
@@ -70,6 +87,13 @@ func renewSession(c Config, w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	cred := auth.CredentialFromCookieOrHeader(r)
+	if _, gone := auth.RemovedSeatSession(r.Context(), c.Auth, cred); gone {
+		tok, out, err := identityFromSeat(r.Context(), c, p)
+		if err != nil {
+			return err
+		}
+		return writeRenewed(c, w, tok, out)
+	}
 	tok, out := cred, p
 	spent := halfSpent(p, c.now())
 	verdict := renewalGo
@@ -109,6 +133,11 @@ func renewSession(c Config, w http.ResponseWriter, r *http.Request) error {
 		}
 		c.logger().Info("session renewed", "user_id", out.UserID, "role", out.Role, "expires_at", out.ExpiresAt)
 	}
+	return writeRenewed(c, w, tok, out)
+}
+
+// writeRenewed sets the cookie to the session tok and answers with it.
+func writeRenewed(c Config, w http.ResponseWriter, tok string, out auth.Principal) error {
 	setSessionCookie(c, w, tok, out.ExpiresAt)
 	return writeJSON(w, http.StatusOK, sessionResponse{
 		Token:     tok,

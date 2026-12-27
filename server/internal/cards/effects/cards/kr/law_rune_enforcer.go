@@ -21,6 +21,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}, {T}: Tap target creature with mana value 2 or greater.",
+			Purpose: effects.TapsCreature(),
 			Cost:    effects.Plus(effects.ManaCost("{1}"), effects.TapCost()),
 			Targets: effects.TargetCreature("target creature with mana value 2 or greater", effects.ManaValueGE(2)),
 			Effect:  effects.TapTheFirstLegalTarget,

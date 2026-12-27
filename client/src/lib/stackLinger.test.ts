@@ -21,6 +21,7 @@ import {
   lingerAnnouncement,
   lingerDestination,
   lingerDwellMs,
+  lingerItemsFrom,
   lingerShape,
   pileSelector,
   placeLinger,
@@ -33,6 +34,7 @@ import {
   type QueuedLinger,
 } from "./stackLinger";
 import type { CardView, GameView, LogEvent } from "./protocol";
+import type { StackLaneItem } from "./stackLane";
 
 const item = (id: string, extra: Partial<LingerItem> = {}): LingerItem => ({
   id,
@@ -412,5 +414,32 @@ describe("geometry", () => {
     expect(t.scale).toBeCloseTo(0.25);
     expect(t.x).toBeCloseTo(1025 - 25);
     expect(t.y).toBeCloseTo(735 - 35);
+  });
+});
+
+// #8976: only a card the viewer may not see is a card back.
+describe("the picture a departed item wears", () => {
+  const lane = (extra: Partial<StackLaneItem>) =>
+    ({
+      id: "i",
+      name: "i",
+      casterColor: "#f00",
+      artCard: null,
+      previewCard: null,
+      raw: { kind: "triggered" },
+      ...extra,
+    }) as StackLaneItem;
+  const pictures = (it: StackLaneItem) => {
+    const [l] = lingerItemsFrom({ stackItems: [it] });
+    return [l.image, l.thumb];
+  };
+
+  it("is none for an ability with no card", () => {
+    expect(pictures(lane({}))).toEqual([null, null]);
+  });
+
+  it("is a card back for a card the viewer may not see", () => {
+    const hidden = { instance_id: "c", face_down: true } as CardView;
+    expect(pictures(lane({ artCard: hidden }))).toEqual(["/card-back.jpg", "/card-back-small.jpg"]);
   });
 });

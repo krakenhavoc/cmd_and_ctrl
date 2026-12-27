@@ -59,15 +59,20 @@ func TheActivePlayerThen(key string, body func(ctx *Context, active uuid.UUID) e
 // nothing. question is the prompt's header and purpose what the clause
 // does to the player chosen, for a bot.
 func (t ActivePlayerThen) Apply(ctx *Context, question string, purpose game.ControlPurpose) error {
-	actives := ctx.Game.ActivePlayersLocked()
-	switch len(actives) {
+	return t.ApplyAmong(ctx, ctx.Game.ActivePlayersLocked(), question, purpose)
+}
+
+// ApplyAmong is Apply over fewer of the active players: the attacking
+// players an ability could mean (AttackingPlayersOf, CR 805.10c).
+func (t ActivePlayerThen) ApplyAmong(ctx *Context, players []uuid.UUID, question string, purpose game.ControlPurpose) error {
+	switch len(players) {
 	case 0:
 		return nil
 	case 1:
-		return t.body(ctx, actives[0])
+		return t.body(ctx, players[0])
 	}
 	return ChoosePlayer{
-		Only:     actives,
+		Only:     players,
 		Question: question,
 		Purpose:  purpose,
 		ThenKey:  t.then,

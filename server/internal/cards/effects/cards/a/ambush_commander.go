@@ -30,7 +30,7 @@ func init() {
 		Static: []game.StaticAbility{
 			{
 				Layer:     game.Layer4Type,
-				Label:     "Forests you control are Elf creatures that are still lands.",
+				Label:     "Forests you control are 1/1 green Elf creatures that are still lands.",
 				AppliesTo: forests,
 				Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, source *game.Card) {
 					if !slices.Contains(c.Types, "Creature") {
@@ -46,6 +46,8 @@ func init() {
 				Layer:     game.Layer5Color,
 				Label:     "Forests you control are green.",
 				AppliesTo: forests,
+				// CR 613.6: one printed effect, begun in layer 4.
+				ContinuesAfterRemoval: true,
 				Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, source *game.Card) {
 					c.Colors = []string{source.TextColor("G")}
 				},
@@ -55,6 +57,8 @@ func init() {
 				SubLayer:  game.SubLayer7B_Set,
 				Label:     "Forests you control are 1/1.",
 				AppliesTo: forests,
+				// CR 613.6: one printed effect, begun in layer 4.
+				ContinuesAfterRemoval: true,
 				Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
 					c.Power, c.Toughness = 1, 1
 				},

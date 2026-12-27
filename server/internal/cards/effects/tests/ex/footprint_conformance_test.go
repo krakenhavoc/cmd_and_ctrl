@@ -111,6 +111,11 @@ type conformanceCase struct {
 	// needs subject, the probe proves it did something by the subject's
 	// keywords, and holds it to declaring the subject written.
 	grants bool
+	// grantsEach is a step that registers a keyword record on every
+	// creature its controller controls and emits no event
+	// (CreaturesYouControlGainUntilEOT, #8089): the probe holds who has
+	// that keyword afterwards to exactly the objects declared written.
+	grantsEach string
 	// restricts is a step that registers a combat restriction on its
 	// source and emits no event (ThisRestrictedThisTurn, #8578): the probe
 	// proves it did something by the source's restrictions, and holds it
@@ -426,6 +431,17 @@ var footprintConformanceCases = map[string]conformanceCase{
 		}},
 	// #8341: Cathars' Crusade's counters, on each of the controller's
 	// creatures and not on an opponent's.
+	// #8089: Ten Wizards Mountain's flying, on both of my creatures and
+	// not on the opponent's. It emits nothing, so grantsEach proves it did
+	// something by who has the keyword.
+	"CreaturesYouControlGainUntilEOT": {step: effects.CreaturesYouControlGainUntilEOT{Keywords: []string{"flying"}, Label: "probe flying"}, grantsEach: "flying",
+		board: func(g *game.Game, me *game.Player) {
+			effectstest.B21Push(g, me.ID, "Conformance Bear A", "Creature — Bear", "", 2, 2)
+			effectstest.B21Push(g, g.Seats[1].ID, "Conformance Bear B", "Creature — Bear", "", 2, 2)
+			effectstest.B21Push(g, me.ID, "Conformance Rock", "Artifact", "", 0, 0)
+		}},
+	// #8488: printed offspring's 1/1 copy of the item's source.
+	"OffspringCopyOfThis": {step: effects.OffspringCopyOfThis{}},
 	"CounterOnEachCreatureYouControl": {step: effects.CounterOnEachCreatureYouControl{N: 1},
 		board: func(g *game.Game, me *game.Player) {
 			effectstest.B21Push(g, me.ID, "Conformance Bear A", "Creature — Bear", "", 2, 2)
@@ -455,6 +471,17 @@ var footprintConformanceCases = map[string]conformanceCase{
 					TypeLine: "Creature — Bear", Owner: g.Seats[1].ID, Controller: g.Seats[1].ID, Counters: map[string]int{"hit": 1}})
 			}
 		}},
+	// #8848: what a hit gives its controller. The exile runs once for each
+	// kind of card, and the manifest for a hit and for an upkeep.
+	"DamagedPlayerExilesTopWithPermission":  {step: effects.DamagedPlayerExilesTopWithPermission{Grant: effects.ExileTopWithPermission{N: 1, CastOnly: true, WhileExiled: true}}, damaged: true},
+	"CreateTokenSizedByTheDamage":           {step: effects.CreateTokenSizedByTheDamage{Template: effects.Cmdr2B08DinosaurBeast()}, damaged: true},
+	"ManifestThatPlayersTopCard":            {step: effects.ManifestThatPlayersTopCard{}, damaged: true},
+	"ManifestThatPlayersTopCard:upkeep":     {step: effects.ManifestThatPlayersTopCard{}, upkeep: true},
+	"ExileCardForRogueTreasureOrLife":       {step: effects.ExileCardForRogueTreasureOrLife{}, graveyardTarget: "{2}{G}"},
+	"ExileCardForRogueTreasureOrLife:both":  {step: effects.ExileCardForRogueTreasureOrLife{}, graveyardTarget: "{0}", setup: conformanceGraveyardType("Land Creature — Forest Dryad")},
+	"ExileCardForRogueTreasureOrLife:spell": {step: effects.ExileCardForRogueTreasureOrLife{}, graveyardTarget: "{U}", setup: conformanceGraveyardType("Instant")},
+	"MayPutGraveyardTargetUnderYou": {step: effects.MayPutGraveyardTargetUnderYou{Choice: effects.MayChoice{Question: "Put it onto the battlefield?",
+		YesLabel: "Yes", NoLabel: "No", Then: conformanceReanimate}}, graveyardTarget: "{2}{G}"},
 	// #8379: Sword of Body and Mind's "that player mills ten cards".
 	"DamagedPlayerMills": {step: effects.DamagedPlayerMills{N: 2}, damaged: true},
 	// #8545: Gonti's and Dream-Thief's Bandana's face-down exile of that
@@ -488,6 +515,69 @@ var footprintConformanceCases = map[string]conformanceCase{
 			}
 		}},
 	"DamageChosenTargets": {step: effects.DamageChosenTargets{N: 2}, targetPlayer: true},
+	// #8838, #8833: the same on a creature, which dies of it or doesn't,
+	// and on a planeswalker.
+	"DamageChosenTargets:lethal":    {step: effects.DamageChosenTargets{N: 9}, target: true},
+	"DamageChosenTargets:nonlethal": {step: effects.DamageChosenTargets{N: 1}, target: true, setup: conformanceSturdyTarget},
+	"DamageChosenTargets:planeswalker": {step: effects.DamageChosenTargets{N: 3}, target: true,
+		setup: func(t *testing.T, g *game.Game, me *game.Player, _ uuid.UUID) {
+			for i := range g.Battlefield.Cards {
+				if c := &g.Battlefield.Cards[i]; c.Controller != me.ID {
+					c.TypeLine, c.Counters = "Planeswalker — Conformance", map[string]int{game.CounterLoyalty: 3}
+				}
+			}
+		}},
+	// #8838: Hakbal's land or draw, with a land to put and with none.
+	"PutFromHandOntoBattlefield:or draw": {step: effects.MayPutALandFromHandOrDraw("Conformance"), board: func(_ *game.Game, me *game.Player) {
+		effectstest.HandCardForTest(me, "Forest", "Basic Land — Forest", "")
+	}},
+	"PutFromHandOntoBattlefield:or draw, no land": {step: effects.MayPutALandFromHandOrDraw("Conformance"), setup: func(_ *testing.T, _ *game.Game, me *game.Player, _ uuid.UUID) {
+		me.Hand.Cards = nil
+	}},
+	// #8833: amounts and riders off the triggering spell, a {1}{W} artifact
+	// and one of mana value 5.
+	"ByCast:life by mana value": {castCost: "{1}{W}", step: effects.ByCast{Amount: game.CastAmountManaValue,
+		Make: func(n int) effects.Applier { return effects.GainLife{Amount: -n} }}},
+	"ByCast:damage by spells cast": {castCost: "{1}{W}", step: effects.ByCast{Amount: game.CastAmountSpellsYouCast,
+		Make: func(n int) effects.Applier { return effects.DamageEachOpponent{N: n} }}},
+	"ByCast:caster's spells": {castCost: "{1}{W}", step: effects.ByCast{Amount: game.CastAmountNoncreatureTheyCast,
+		Make: func(n int) effects.Applier { return effects.DamageTheCaster{N: 2 * n} }}},
+	"ByCast:pump": {castCost: "{1}{W}", pumps: true, step: effects.ByCast{Amount: game.CastAmountManaValue,
+		Make: func(n int) effects.Applier {
+			return effects.ThisGetsUntilEOT{Power: n, Label: "probe pump"}
+		}}},
+	"ByCast:token size": {castCost: "{1}{W}", step: effects.ByCast{Amount: game.CastAmountManaValue,
+		Make: func(n int) effects.Applier {
+			tok := effects.TokenCard("1/1 white Soldier")
+			tok.Power, tok.Toughness = n, n
+			return effects.CreateToken{Template: tok, N: 1}
+		}}},
+	"If:the triggering spell's mana value": {castCost: "{1}{W}", step: effects.If{Cond: effects.TriggeringSpellMVAtLeast{N: 2},
+		Then: []effects.Applier{effects.DrawCards{N: 1}}}},
+	"DamageTheCaster":                    {step: effects.DamageTheCaster{N: 2}, cast: true},
+	"TheCasterLosesLife":                 {step: effects.TheCasterLosesLife{N: 2}, cast: true},
+	"TheTargetGetsUntilEOT":              {step: effects.TheTargetGetsUntilEOT{Power: 2, Toughness: 1, Label: "probe pump"}, target: true, ptTarget: true},
+	"TheTargetGetsUntilEOT:haste":        {step: effects.TheTargetGetsUntilEOT{Power: 1, Keywords: []string{"haste"}, Label: "probe pump"}, target: true, ptTarget: true},
+	"TapChosenTarget":                    {step: effects.TapChosenTarget{}, target: true},
+	"ReturnChosenTargetToHand":           {step: effects.ReturnChosenTargetToHand{}, target: true},
+	"UntapChosenTarget":                  {step: effects.UntapChosenTarget{}, target: true, setup: conformanceTapAll},
+	"TapOrUntapChosenTarget":             {step: effects.TapOrUntapChosenTarget{CardName: "Conformance"}, target: true},
+	"TheTargetLosesAllAbilitiesUntilEOT": {step: effects.TheTargetLosesAllAbilitiesUntilEOT{Toughness: 1, Label: "probe"}, target: true, ptTarget: true},
+	"TypeCounterOnTheTargets":            {step: effects.TypeCounterOnTheTargets{Kind: "everything"}, target: true},
+	"TypeCounterOnTheTargets:flood":      {step: effects.TypeCounterOnTheTargets{Kind: "flood", CardName: "Conformance"}, target: true},
+	"UntapNonlandPermanentsYouControl": {step: effects.UntapNonlandPermanentsYouControl{}, board: func(g *game.Game, me *game.Player) {
+		effectstest.PushCatalogPermanent(g, me.ID, "Forest", "Basic Land — Forest", "", false)
+		effectstest.PushBattlefieldCreature(g, g.Seats[1].ID)
+	}, setup: conformanceTapAll},
+	"SacrificeThisPermanent": {step: effects.SacrificeThisPermanent{}},
+	"ReturnThisToHand":       {step: effects.ReturnThisToHand{}},
+	"TapThis":                {step: effects.TapThis{}},
+	"Loot":                   {step: effects.Loot{Draw: 1}},
+	"RemoveFromThis": {step: effects.RemoveFromThis{Kind: game.CounterMinusOne}, setup: func(t *testing.T, g *game.Game, _ *game.Player, src uuid.UUID) {
+		if err := g.AddCounterForEffect(src, game.CounterMinusOne, 1); err != nil {
+			t.Fatal(err)
+		}
+	}},
 	// #8741: Xolatoyac's untap, on a tapped creature with a counter, one
 	// with none and an opponent's.
 	"UntapCounteredPermanentsYouControl": {step: effects.UntapCounteredPermanentsYouControl{},
@@ -668,6 +758,17 @@ var footprintConformanceCases = map[string]conformanceCase{
 	// #8089: Strixhaven Rivalry's and Ten Wizards Mountain's "put a +1/+1
 	// counter on up to one target creature".
 	"CounterOnChosenTarget": {step: effects.CounterOnChosenTarget{Kind: game.CounterPlusOne, N: 1}, target: true},
+	// #8489: Aetherstorm Roc's payment, made, with its counter and tap; the
+	// tap on its own; and Satya's attacking copy of a target, its energy and
+	// the delayed sacrifice.
+	"MayPayEnergy": {step: effects.MayPayEnergy{N: 2, Question: "pay?", Then: conformanceEnergyPaid}, target: true,
+		setup: func(t *testing.T, g *game.Game, me *game.Player, _ uuid.UUID) {
+			if err := g.AddPlayerCounterForEffect(me.ID, game.CounterEnergy, 3); err != nil {
+				t.Fatalf("seeding energy: %v", err)
+			}
+		}},
+	"AttackingCopyOfTargetAndEnergy": {step: effects.AttackingCopyOfTargetAndEnergy{N: 2, Label: "Footprint conformance — sacrifice it",
+		EndStep: conformanceReturnBody}, target: true, attacked: true},
 	// #8617: Demonic Covenant's token, mill and self-sacrifice, with a
 	// tail that always sacrifices.
 	"CreateTokenThenMillMaySacrificeThis": {step: effects.CreateTokenThenMillMaySacrificeThis{
@@ -683,6 +784,33 @@ var footprintConformanceCases = map[string]conformanceCase{
 		castCost: "{3}"},
 	// #8673: Primal Amulet's charge counter, below its four-counter transform.
 	"PrimalAmuletCharge": {step: effects.PrimalAmuletCharge{}},
+	// #8817: five "whenever you gain life" rows. Blech's set with a creature
+	// of two of the types, a noncreature one and an opponent's; Prize Pig's
+	// ribbons below three and, tapped, reaching three.
+	"CounterOnEachOfTypesYouControl": {step: effects.CounterOnEachOfTypesYouControl{Subtypes: []string{"Pest", "Bat", "Insect", "Snake", "Spider"}},
+		board: func(g *game.Game, me *game.Player) {
+			effectstest.B21Push(g, me.ID, "Conformance Bat Snake", "Creature — Bat Snake", "", 1, 1)
+			effectstest.B21Push(g, me.ID, "Conformance Web", "Land — Spider", "", 0, 0)
+			effectstest.B21Push(g, me.ID, "Conformance Cat", "Creature — Cat", "", 1, 1)
+			effectstest.B21Push(g, g.Seats[1].ID, "Conformance Pest", "Creature — Pest", "", 1, 1)
+		}},
+	"CounterThenKeywordsOnChosenTarget": {step: effects.CounterThenKeywordsOnChosenTarget{
+		Kind: game.CounterPlusOne, N: 1, Keywords: []string{"indestructible"}, Label: "Conformance",
+	}, target: true},
+	"CounterOnEachChosenTarget":         {step: effects.CounterOnEachChosenTarget{Kind: game.CounterPlusOne, N: 1}, target: true},
+	"PlusCountersOnChosenTargetByParty": {step: effects.PlusCountersOnChosenTargetByParty{N: 1, FullParty: 3}, target: true},
+	"PlusCountersOnChosenTargetByParty:full": {step: effects.PlusCountersOnChosenTargetByParty{N: 1, FullParty: 3}, target: true,
+		board: func(g *game.Game, me *game.Player) { effectstest.FinB9FillParty(g, me.ID, "") }},
+	"PrizePigRibbons": {step: effects.PrizePigRibbons{}, damaged: true},
+	"PrizePigRibbons:full": {step: effects.PrizePigRibbons{}, damaged: true,
+		setup: func(t *testing.T, g *game.Game, _ *game.Player, src uuid.UUID) {
+			if err := g.AddCounterForEffect(src, effects.PrizePigCounter, 1); err != nil {
+				t.Fatal(err)
+			}
+			if err := g.TapTargetForEffect(src); err != nil {
+				t.Fatal(err)
+			}
+		}},
 }
 
 // footprinterTypes lists the receiver types of every footprint() method
@@ -855,6 +983,18 @@ func conformanceNinjaInLibrary(_ *testing.T, _ *game.Game, me *game.Player, _ uu
 	effectstest.PushLibraryCardForTest(me, game.Card{Name: "Conformance Ninja", TypeLine: "Creature — Human Ninja"})
 }
 
+// conformanceReanimate is Ink-Eyes' "yes" under a test's own key.
+var conformanceReanimate = effects.MayYes("test/footprint-conformance-reanimate", func(ctx *effects.Context, _ game.ConfirmAnswer) error {
+	return effects.MoseoInfusion(ctx.Game, ctx.Item)
+})
+
+// conformanceGraveyardType gives the graveyard target another type line.
+func conformanceGraveyardType(line string) func(*testing.T, *game.Game, *game.Player, uuid.UUID) {
+	return func(_ *testing.T, _ *game.Game, me *game.Player, _ uuid.UUID) {
+		me.Graveyard.Cards[len(me.Graveyard.Cards)-1].TypeLine = line
+	}
+}
+
 func conformancePlains(g *game.Game, me *game.Player) {
 	effectstest.PushCatalogPermanent(g, me.ID, "Plains", "Basic Land — Plains", "", false)
 }
@@ -890,7 +1030,7 @@ func answerConformancePrompts(t *testing.T, g *game.Game) {
 			// Every permanent and player offered (#8464).
 			err = g.ResolveProliferate(c.ID, c.Chooser, append(append([]uuid.UUID(nil), c.ChooseCards...), c.ChoosePlayers...))
 		case game.PendingChoicePayUnless:
-			// A "may pay" (#8508): paid.
+			// A "may pay" (#8508) or an energy payment (#8489): paid.
 			err = g.ResolvePayUnless(c.ID, c.Chooser, true)
 		case game.PendingChoiceEntryPayLife:
 			// A shockland's life, paid (#8572).
@@ -1228,6 +1368,23 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 				if !decl.Writes[src] {
 					t.Error("the step changes its source and does not declare it written")
 				}
+			case c.grantsEach != "":
+				if len(emitted) > 0 {
+					t.Errorf("a keyword grant emitted %v", emitted)
+				}
+				gained := 0
+				for _, card := range g.Battlefield.Cards {
+					has := effectstest.HasKeywordOf(g, card.InstanceID, c.grantsEach)
+					if has != decl.Writes[card.InstanceID] {
+						t.Errorf("%s has %s: %v, declared written: %v", card.Name, c.grantsEach, has, decl.Writes[card.InstanceID])
+					}
+					if has {
+						gained++
+					}
+				}
+				if gained < 2 {
+					t.Errorf("%d creatures gained %s, want both of mine: the probe proves nothing", gained, c.grantsEach)
+				}
 			case c.becomes:
 				if len(emitted) > 0 {
 					t.Errorf("a type and ability grant emitted %v", emitted)
@@ -1390,10 +1547,12 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 					continue
 				}
 				// A card manifested from a declared library (#8741): face
-				// down, whatever it is, by a step that declares the entry.
+				// down, whatever it is, by a step that declares its entry
+				// under the player who controls it (#8848: not always the
+				// library's owner).
 				if h := cardZoneHolder(b); h != uuid.Nil && decl.Cards[h] && still && confZoneOf(b) == "library" &&
 					confZoneOf(a) == "battlefield" && strings.HasSuffix(a, "|true") && decl.Emits[game.EventETB] &&
-					slices.ContainsFunc(decl.Entries, func(e game.FootprintEntryDeclaration) bool { return e.Controller == h }) {
+					slices.ContainsFunc(decl.Entries, func(e game.FootprintEntryDeclaration) bool { return e.Controller.String() == strings.Split(a, "|")[2] }) {
 					continue
 				}
 				t.Errorf("object %s changed undeclared: %q → %q", id, b, a)
@@ -1412,6 +1571,10 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 		})
 	}
 }
+
+// conformanceEnergyPaid is the paid half of MayPayEnergy's case.
+var conformanceEnergyPaid = effects.EnergyPaidSteps("footprint-conformance/energy-paid",
+	effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}, effects.TapChosenTarget{})
 
 // conformanceReturnBody is the delayed body ScheduleForTheDeadCard's case
 // queues. The probe never lets it trigger.
@@ -1528,6 +1691,24 @@ func touchesOnlyWrites(b, a confPlayer, decl game.FootprintDeclaration) bool {
 	return diff(b.library, a.library) && diff(a.library, b.library) &&
 		diff(b.hand, a.hand) && diff(a.hand, b.hand) &&
 		diff(b.graveyard, a.graveyard) && diff(a.graveyard, b.graveyard)
+}
+
+// conformanceTapAll taps every permanent.
+func conformanceTapAll(t *testing.T, g *game.Game, _ *game.Player, _ uuid.UUID) {
+	for i := range g.Battlefield.Cards {
+		if err := g.TapTargetForEffect(g.Battlefield.Cards[i].InstanceID); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+// conformanceSturdyTarget gives the opponent's creatures 5 toughness.
+func conformanceSturdyTarget(_ *testing.T, g *game.Game, me *game.Player, _ uuid.UUID) {
+	for i := range g.Battlefield.Cards {
+		if c := &g.Battlefield.Cards[i]; c.Controller != me.ID {
+			c.Toughness = 5
+		}
+	}
 }
 
 // conformanceLopsidedTarget makes the opponent's creatures 3/2, so a switch

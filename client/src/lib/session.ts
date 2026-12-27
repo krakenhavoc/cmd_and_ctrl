@@ -3,6 +3,7 @@ import { guardedWritable } from "./guardedStore";
 import { GAME_CLOSED_MESSAGE, isGameClosedBody } from "./gameClosed";
 import { signedInUserID } from "./myGames";
 import { navigate, route } from "./router";
+import { SESSION_KEY as STORAGE_KEY, mayStoreSession } from "./sessionTabs";
 
 // Session is the client-side view of a server-issued Principal.
 // Mirrors auth.Principal in server/internal/auth/auth.go — new
@@ -56,8 +57,6 @@ export interface Session {
   admin_mode_ends_at?: number;
 }
 
-const STORAGE_KEY = "cmdctrl.session";
-
 // Read any previously-persisted session out of localStorage. Runs
 // once at module load — components just read the store.
 function loadSession(): Session | null {
@@ -104,7 +103,7 @@ export const TABLE_ERROR_NOTICE =
   "This table was closed because of a server error. It is saved, and can come back when the server restarts.";
 
 // removedNotice holds REMOVED_NOTICE from the moment the client learns
-// its seat is gone (or TABLE_ERROR_NOTICE, its table) until the player dismisses it. It lives here, not on
+// its seat is gone (or TABLE_ERROR_NOTICE, its table) until the player dismisses it or joins a table. It lives here, not on
 // the GameClient, because the news arrives two ways: the table's socket
 // closing, and the lobby's next request coming back 401. Both land in
 // the same banner (RemovedNotice.svelte).
@@ -483,7 +482,7 @@ export function sessionFromOAuth(f: OAuthFragment, now: Date = new Date()): Sess
 // clears state at the TTL rather than quietly 401-ing mid-match.
 session.subscribe((s) => {
   scheduleExpiry(s);
-  if (typeof localStorage === "undefined") return;
+  if (typeof localStorage === "undefined" || !mayStoreSession(s)) return;
   // #720: persistence is best-effort, the same as settings.ts's
   // saveSettings. setItem throws on a full quota and in Safari
   // private browsing, and this runs inside a subscribe callback —
@@ -500,7 +499,10 @@ session.subscribe((s) => {
 });
 
 // setSession replaces the current session with s and persists it.
-// Clears any pending expiry notice on a fresh login.
+// Clears any pending expiry notice on a fresh login, and the
+// removed-from-table notice when the person sits down or starts watching
+// again: a session for a table, that is neither the renewal of the one in
+// hand nor the saved one put back after the removal.
 //
 // It also keeps the saved identity (ADR 0110 §1 item 6): a session with
 // no user installed over a signed-in person's live session moves that
@@ -508,8 +510,13 @@ session.subscribe((s) => {
 // aside. Clearing the session (s === null) leaves the saved copy alone;
 // signing out clears it explicitly.
 export function setSession(s: Session | null): void {
+  leftOnPurpose = s === null;
   if (s !== null) {
     expiryNotice.set("");
+    // At a table again: what happened at an earlier one is over, and its
+    // notice would cover this one's. Not for a session the removal itself
+    // put back.
+    if (idOrNone(s.principal.game_id) !== "" && !sessionBusy()) removedNotice.set("");
     const prev = get(session);
     if (signedInUserID(s) !== null) {
       clearSavedIdentity();
@@ -518,6 +525,16 @@ export function setSession(s: Session | null): void {
     }
   }
   session.set(s);
+}
+
+// leftOnPurpose is whether the last setSession was a sign-out. A session
+// that dies on its own never goes through setSession.
+let leftOnPurpose = false;
+
+/** Whether the session just gone ended by signing out, or by a removal
+ * from its table, rather than by running out. */
+export function sessionLeft(): boolean {
+  return leftOnPurpose || get(removedNotice) !== "";
 }
 
 // currentSession returns the current value synchronously. For use in
@@ -552,9 +569,15 @@ export async function authFetch(input: string, init: RequestInit = {}): Promise<
   if (res.status === 401) {
     if (await isSeatRemovedResponse(res)) {
       removedNotice.set(REMOVED_NOTICE);
-      dropDeadSession(s, REMOVED_NOTICE);
+      // #8859: the seat is gone, not the person. A read goes out again on
+      // the sign-in that replaced it; anything else was meant for the seat.
+      if (await seatSessionDied(s)) {
+        if ((init.method ?? "GET").toUpperCase() === "GET") return authFetch(input, init);
+      }
       throw new LobbyApiError(401, SEAT_REMOVED_MESSAGE);
     }
+    const refused = await inviteRefusal(res);
+    if (refused !== null) throw new LobbyApiError(401, refused);
     dropDeadSession(s);
     throw new LobbyApiError(401, "session expired");
   }
@@ -596,6 +619,50 @@ export function dropDeadSession(sent: Session | null, notice = ""): void {
   sessionDied(live, notice);
 }
 
+// seatSessionDied handles a 401 that says the seat behind `sent` was
+// removed. A signed-in person's session is swapped for their sign-in
+// without a seat, through POST /me/session (#8859): the browser holds one
+// session, and losing a seat must not sign them out of the site. A guest
+// has nothing to go back to, and is dropped as dropDeadSession drops any
+// dead session. It resolves true when the tab now holds a different live
+// session than `sent`.
+async function seatSessionDied(sent: Session | null): Promise<boolean> {
+  // Another request got the same answer first: wait for its swap.
+  if (reinstalling !== null) await sessionSettled();
+  const live = get(session);
+  if (live === null) return false;
+  if (sent === null || live.token !== sent.token) return sent !== null;
+  const user = signedInUserID(live);
+  if (user === null) {
+    sessionDied(live, REMOVED_NOTICE);
+    return false;
+  }
+  reinstalling = (async () => {
+    try {
+      const body = await postMeSession(live.token);
+      if (get(session) !== live) return;
+      // The cookie is read before the bearer, and may hold a seat another
+      // tab has taken since. That is still this person's session.
+      if (body.principal.user_id !== user || body.token === live.token) {
+        throw new Error("the server answered for a different session");
+      }
+      setSession({
+        token: body.token,
+        expiresAt: body.expires_at,
+        principal: body.principal,
+        gameID: idOrNone(body.principal.game_id) || undefined,
+        playerID: idOrNone(body.principal.player_id) || undefined,
+      });
+    } catch {
+      if (get(session) === live) sessionDied(live, REMOVED_NOTICE);
+    } finally {
+      reinstalling = null;
+    }
+  })();
+  await reinstalling;
+  return get(session) !== null;
+}
+
 // isSeatRemovedResponse reads a 401's JSON body for the seat-removed
 // message. It reads a clone, so the caller's response is untouched, and
 // a body that is not JSON is simply not that.
@@ -605,6 +672,25 @@ async function isSeatRemovedResponse(res: Response): Promise<boolean> {
     return body.error === SEAT_REMOVED_MESSAGE;
   } catch {
     return false;
+  }
+}
+
+// The server also answers 401 to an invite or reclaim link that opens
+// nothing. That is about the link, not the session it was sent with, so it
+// must not sign anybody out (#8908). The sentences are lobby.go's
+// ErrInvalidInvite and ErrInvalidReclaim as refusalText sends them;
+// TestInviteRefusalWording pins them.
+const INVITE_REFUSALS: readonly unknown[] = [
+  "invalid invite token",
+  "invalid or expired reclaim link",
+];
+
+async function inviteRefusal(res: Response): Promise<string | null> {
+  try {
+    const { error } = (await res.clone().json()) as { error?: unknown };
+    return INVITE_REFUSALS.includes(error) ? String(error) : null;
+  } catch {
+    return null;
   }
 }
 
@@ -625,8 +711,13 @@ export type SessionCheckResult = "alive" | "dead" | "unknown";
 // which of the three outcomes happened so a caller (ws.ts's dead-
 // session probe) can act on the DEFINITE case only.
 export async function checkSessionAlive(): Promise<SessionCheckResult> {
+  const seat = idOrNone(currentSession()?.principal.player_id);
   try {
     await authFetch("/me");
+    // A removed seat's session is swapped for the person's sign-in on the
+    // way (#8859). The session the caller was holding is still gone.
+    const now = idOrNone(currentSession()?.principal.player_id);
+    if (seat !== "" && now !== seat) return "dead";
     return "alive";
   } catch (err) {
     if (err instanceof LobbyApiError && err.status === 401) return "dead";

@@ -111,17 +111,16 @@ test.describe("#2880 choose permanents on the board", () => {
 
     // Fold the sheet down: the board is in full view, and the dock's
     // Sacrifice stays in the bar. #2959: a sheet that lies over the
-    // creatures it offers folds by itself, a frame or two after it
-    // opens; wait for that, then fold it by hand if it did not.
+    // creatures it offers folds by itself soon after it opens, which can
+    // be while the click on minimise waits for the sheet to stop moving
+    // (#9056). So fold it by hand only while it is still open.
     const restore = sheet.getByRole("button", { name: /^restore: /i });
-    await page.evaluate(
-      () =>
-        new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))),
-    );
-    if (!(await restore.isVisible())) {
-      await sheet.getByRole("button", { name: "minimise" }).click();
-    }
-    await expect(restore).toBeVisible();
+    await expect(async () => {
+      if (!(await restore.isVisible())) {
+        await sheet.getByRole("button", { name: "minimise" }).click({ timeout: 1_000 });
+      }
+      await expect(restore).toBeVisible({ timeout: 1_000 });
+    }).toPass({ timeout: 15_000 });
 
     // The two creatures are highlighted on the caster's own board.
     const board = page.getByRole("region", { name: L.yourBoard, exact: true });

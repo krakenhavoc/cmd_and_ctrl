@@ -27,8 +27,8 @@ func init() {
 			effects.B10EntersWithCounters(game.CounterPlusOne, 2, "Patrolling Peacemaker: enters with two +1/+1 counters on it"),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventBecomesTarget, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return ev.Kind == game.EventBecomesTarget && ev.CrimeCommitted && ev.Actor != source.Controller
+			effects.On(game.EventBecomesTarget, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				return ev.Kind == game.EventBecomesTarget && ev.CrimeCommitted && g.IsOpponent(source.Controller, ev.Actor)
 			}, "Patrolling Peacemaker — proliferate", effects.Do(effects.Proliferate{})),
 		},
 	})

@@ -136,7 +136,7 @@ func RfCreatureBOpponentDealtCombatDamageOnYourTurn(ev game.Event, source *game.
 	if ev.Kind != game.EventDealDamage || !ev.Combat || ev.Amount <= 0 {
 		return false
 	}
-	if ev.Target == source.Controller || g.PlayerByIDForEffect(ev.Target) == nil {
+	if !g.IsOpponent(source.Controller, ev.Target) || g.PlayerByIDForEffect(ev.Target) == nil {
 		return false
 	}
 	return IsYourTurn(g, source.Controller)
@@ -179,7 +179,7 @@ func RfCreatureBAnOpponentWasDealtNoncombatDamage(g *game.Game, controller uuid.
 		if ev.Kind != game.EventDealDamage || ev.Combat || ev.Amount <= 0 {
 			continue
 		}
-		if ev.Target != controller && g.PlayerByIDForEffect(ev.Target) != nil {
+		if g.IsOpponent(controller, ev.Target) && g.PlayerByIDForEffect(ev.Target) != nil {
 			return true
 		}
 	}

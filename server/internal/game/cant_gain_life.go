@@ -111,7 +111,7 @@ func (g *Game) playerCantGainLifeOwnLocked(p *Player) bool {
 				}
 			default:
 				// CR 102.3: not the controller's teammate (ADR 0248 §6).
-				if scopeCoversPlayer(e.Scope, e.Controller, p.ID) && g.IsOpponent(e.Controller, p.ID) {
+				if scopeCoversPlayer(g, e.Scope, e.Controller, p.ID) {
 					return true
 				}
 			}

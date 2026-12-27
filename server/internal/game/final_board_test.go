@@ -233,6 +233,33 @@ func TestFinalBoardNamesEveryCommanderTheyOwned(t *testing.T) {
 	}
 }
 
+// TestFinalBoardNamesTheOathbreakerAlone (#8972): the signature spell is
+// flagged a commander and is not one, so the tombstone's names leave it
+// out, and its card carries the flag that says which of the two it is.
+func TestFinalBoardNamesTheOathbreakerAlone(t *testing.T) {
+	g := newOathbreakerTable(t)
+	p := g.Seats[1]
+	ob, sig := commandCards(t, p)
+	if err := g.Concede(p.ID); err != nil {
+		t.Fatalf("Concede: %v", err)
+	}
+	fb := p.FinalBoard
+	if fb == nil {
+		t.Fatal("no final board recorded")
+	}
+	if want := []string{ob.Name}; !slices.Equal(fb.Commanders, want) {
+		t.Errorf("final board commanders %q, want %q", fb.Commanders, want)
+	}
+	if len(fb.Command) != 2 {
+		t.Fatalf("final command zone %+v, want the Oathbreaker and its spell", fb.Command)
+	}
+	for _, c := range fb.Command {
+		if want := c.InstanceID == sig.InstanceID; c.IsSignatureSpell != want || !c.IsCommander {
+			t.Errorf("%s: signature spell %v (want %v), commander %v", c.Name, c.IsSignatureSpell, want, c.IsCommander)
+		}
+	}
+}
+
 // TestFinalBoardCommandersWhenTheDepartureEndsTheGame: the last loser's
 // commanders are named too, though their board is not stripped.
 func TestFinalBoardCommandersWhenTheDepartureEndsTheGame(t *testing.T) {

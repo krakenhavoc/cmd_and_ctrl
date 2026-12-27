@@ -20,6 +20,8 @@
   // rows that 2-D placement is meaningless. A follow-up can wire
   // within-row reordering when the UX is designed for it.
 
+  import { untrack } from "svelte";
+  import { get } from "svelte/store";
   import type { CardView, GameView } from "../../protocol";
   import type { CantAttackChip } from "../../cantAttack";
   import { cardImageURL, tableImageSize } from "../../cardImage";
@@ -51,6 +53,7 @@
   import { noCombatDamageBadge } from "../../combatMarks";
   import { landTypeBadge } from "../../landTypes";
   import { damageBadge } from "../../damageBadge";
+  import { cardStateText } from "../../cardState";
   import { KEYWORD_ICONS } from "../../keywordIcons";
   import { openCardMenu } from "../../contextMenu";
   import { PAY_LIFE_LABEL, PAY_LIFE_TITLE } from "../../payLifeForMana";
@@ -786,12 +789,47 @@
                         : printingOverride,
   );
 
+  // What the tile shows, in words: nothing inside a role="button" is read
+  // out, so the tilt, the rings and the badges reach a screen reader here.
+  // Without it the description falls back to the title.
+  const stateText = $derived(
+    cardStateText(card, {
+      view,
+      back: showBack,
+      faceDown: (showBack && card.face_down_kind) || showFaceDownBadge ? faceDownLabel : "",
+      copies: memberIDs?.length,
+      attacking,
+      blocking,
+      targetable,
+      picked: picked || blockGrouped,
+      selected,
+      blockRefused,
+      marks: [
+        ready && idleHint,
+        card.is_commander && !card.is_signature_spell && "commander",
+        tokenMark?.title,
+        designationBadge && designationTitle,
+        card.goaded_by && "goaded",
+        card.must_attack && "must attack",
+        card.must_block && "must block",
+        cantAttack && `can't attack ${cantAttack.label}`,
+        showNoUntap && "won't untap",
+        detainedBy && L.detainedBy(detainedBy),
+        enchantedPlayer && `enchanting ${enchantedPlayer}`,
+        takenFrom && `taken from ${takenFrom}`,
+        stackTargetedBy && L.stackTargetedBy(stackTargetedBy),
+      ],
+    }),
+  );
+
   // Hover delay (settings.display.hoverDelayMs) defers the write to
   // the hoveredCard store until the user has rested on the card for
   // the configured duration. Defaults to 300ms so a fast mouse-over
   // sweep doesn't flash the zoom panel on every card in its path.
   // A per-card timer is cancelled on leave / click / unmount.
   let hoverTimer: ReturnType<typeof setTimeout> | null = null;
+  // The card this tile put in the zoom, while the pointer rests on it.
+  let zoomedID: string | null = null;
 
   function cancelHoverTimer(): void {
     if (hoverTimer !== null) {
@@ -811,14 +849,46 @@
     cancelHoverTimer();
     const delay = $settings.display.hoverDelayMs;
     if (delay <= 0) {
-      hoveredCard.set(card);
+      showZoom();
       return;
     }
     hoverTimer = setTimeout(() => {
       hoverTimer = null;
-      hoveredCard.set(card);
+      showZoom();
     }, delay);
   }
+
+  function showZoom(): void {
+    if (showBack) return;
+    zoomedID = card.instance_id;
+    hoveredCard.set(card);
+  }
+
+  // Only ever clears our own write: a card hovered after this one owns
+  // the slot.
+  function dropZoom(): void {
+    const id = zoomedID;
+    zoomedID = null;
+    if (id !== null) hoveredCard.update((c) => (c?.instance_id === id ? null : c));
+  }
+
+  // An open zoom follows its card: new counters or damage show in it, and
+  // a card turned to its back closes it.
+  $effect(() => {
+    const live = card;
+    const back = showBack;
+    untrack(() => {
+      const id = zoomedID ?? (isZoomPinned(live.instance_id) ? live.instance_id : null);
+      if (id === null || get(hoveredCard)?.instance_id !== id) return;
+      if (back) {
+        if (isZoomPinned(id)) unpinZoom();
+        dropZoom();
+        return;
+      }
+      if (zoomedID !== null) zoomedID = live.instance_id;
+      hoveredCard.set(live);
+    });
+  });
 
   function handleLeave(): void {
     // Cancel any pending delayed-show so the zoom doesn't pop up
@@ -826,11 +896,11 @@
     cancelHoverTimer();
     cancelPress();
     // #3338: a pinned zoom outlives the finger lifting off the card.
-    if (isZoomPinned(card.instance_id)) return;
-    // Only clear if we still own the slot — guards against a snapshot
-    // rebuild that swaps the hovered card out from under us before the
-    // pointerleave fires.
-    hoveredCard.update((c) => (c?.instance_id === card.instance_id ? null : c));
+    if (isZoomPinned(card.instance_id)) {
+      zoomedID = null;
+      return;
+    }
+    dropZoom();
   }
 
   // #3338: a long-press reads the card. A touch or pen resting on it for
@@ -875,7 +945,10 @@
 
   $effect(() => () => {
     cancelPress();
-    // A card that leaves the board takes its pinned zoom with it.
+    // A card that leaves the board takes its zoom with it, pinned or
+    // hovered: a removed element never fires pointerleave.
+    cancelHoverTimer();
+    dropZoom();
     if (isZoomPinned(card.instance_id)) unpinZoom();
   });
 
@@ -1074,6 +1147,7 @@
   role={interactive ? "button" : "img"}
   tabindex={interactive ? 0 : undefined}
   aria-label={accessibleName}
+  aria-description={stateText || undefined}
   title={showBack
     ? ""
     : blockRefused
@@ -2618,7 +2692,7 @@
      overloaded Counterflux with no spell to counter). Still ringed,
      since the cast is legal, but dashed, faint and without the glow,
      so it does not read as a play worth making. */
-  .card.ready.ready-idle {
+  .card.ready.ready-idle:not(:focus-visible) {
     outline-style: dashed;
     outline-color: color-mix(in srgb, var(--ready) 45%, transparent);
   }
@@ -2767,11 +2841,8 @@
   :global(:root[data-card-size="small"]) .pip-count {
     display: none;
   }
-  .card.ready.targetable,
-  .card.ready.picked,
-  .card.ready.selected,
-  .card.ready.attacking,
-  .card.ready.blocking {
+  /* #8913: never the focus ring, which is an outline too. */
+  .card.ready:is(.targetable, .picked, .selected, .attacking, .blocking):not(:focus-visible) {
     outline: none;
   }
   /* ADR 0105 sub-PR 5: an attacker the selected blocker may block. It
@@ -2780,7 +2851,12 @@
      hugging the frame and the ready ring an outline, so the outline
      steps out past the red one and both read. A target prompt, a pick
      or a selection still wins. */
-  .card.ready.combat-target:is(.attacking, .blocking):not(.targetable, .picked, .selected) {
+  .card.ready.combat-target:is(.attacking, .blocking):not(
+      .targetable,
+      .picked,
+      .selected,
+      :focus-visible
+    ) {
     outline: max(2px, calc(var(--card-w, 80px) * 0.022)) solid var(--ready);
     outline-offset: max(5px, calc(var(--card-w, 80px) * 0.05));
   }
@@ -2846,8 +2922,12 @@
       0 0 18px rgba(158, 199, 255, 0.5),
       0 6px 16px rgba(0, 0, 0, 0.5);
   }
+  /* The focus ring (#8913): the same in every state, outside the 2px or 3px
+     ring a state draws against the frame, with a gap between, so the two
+     read as two. 6px in all is what a row leaves round its cards. A rule
+     above that draws an outline on a state leaves the focused card out. */
   .card:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 3px;
+    outline: 2px solid var(--accent-strong);
+    outline-offset: 4px;
   }
 </style>

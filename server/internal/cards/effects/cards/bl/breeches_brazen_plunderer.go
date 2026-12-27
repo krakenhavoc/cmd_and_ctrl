@@ -24,20 +24,9 @@ import (
 // relaxation that makes an off-colour steal actually usable in a
 // two-colour deck.
 //
-// "One or more … deal damage to your opponents" — no "combat" in
-// the printed text, so a Pirate's non-combat damage (an activated or
-// triggered ability, not just an attack) counts too:
-// damagedOpponentByAnyDamage, not damagedOpponent.
-//
-// It is also CR 603.2c's per-player collapse (#784): the engine
-// still emits one damage event per source, but OncePerBatchPerPlayer
-// fires this trigger at most once per opponent per damage batch, so
-// two Pirates connecting with the SAME opponent in one batch now
-// exile exactly one card from them, matching the printed card. Two
-// Pirates hitting TWO DIFFERENT opponents in the same batch still
-// correctly produce two separate triggers, one per opponent — which
-// is what "exile the top card of EACH of those opponents' libraries"
-// needs, since each trigger exiles from its own one victim.
+// No "combat" in the printed text, so a Pirate's noncombat damage counts too.
+// The whole batch of damage is one trigger, and its one resolution exiles the
+// top card of each opponent hit (effects.OneOrMoreDamagedYourOpponents).
 //
 // Partner is a deck-construction rule (CR 702.124h) that internal/deck
 // reads off the oracle text (#2874), so Breeches can be one of two
@@ -51,29 +40,15 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"menace"},
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatchPerPlayer(game.TriggeredAbility{
-				Watches: []game.EventKind{game.EventDealDamage},
-				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-					victim := effects.DamagedOpponentByAnyDamage(ev, source.Controller, g)
-					if victim == uuid.Nil {
-						return false
+			effects.OneOrMoreDamagedYourOpponents("Breeches — exile their top card, playable this turn", effects.Cmdr2B05PirateDealtDamageToAPlayer,
+				func(ctx *effects.Context, opponents []uuid.UUID) error {
+					for _, opp := range opponents {
+						if err := (effects.ExileTopWithPermission{From: opp, GrantTo: ctx.Controller(), N: 1, AnyColor: true}).Apply(ctx); err != nil {
+							return err
+						}
 					}
-					dealer, ok := g.LookupCardForEffect(ev.Source)
-					return ok && effects.IsPirate(game.ThroughTextOf(source, dealer))
-				},
-				Key: "Breeches — exile their top card, playable this turn",
-				Effect: func(g *game.Game, item *game.StackItem) error {
-					if item.Trigger == nil {
-						return nil
-					}
-					return effects.ExileTopWithPermission{
-						From:     item.Trigger.Event.Target,
-						GrantTo:  item.Controller,
-						N:        1,
-						AnyColor: true,
-					}.Apply(effects.NewContext(g, item))
-				},
-			}),
+					return nil
+				}),
 		},
 	})
 }

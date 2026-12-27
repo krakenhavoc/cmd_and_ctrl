@@ -12,7 +12,7 @@ func OpponentSpellsCastThisTurn(q game.CostQuery) int {
 	}
 	n := 0
 	for _, p := range q.Game.Seats {
-		if p == nil || p.ID == q.Controller || p.Eliminated {
+		if p == nil || !q.Game.IsOpponent(q.Controller, p.ID) || p.Eliminated {
 			continue
 		}
 		n += q.Game.CastTallyFor(p.ID).Total

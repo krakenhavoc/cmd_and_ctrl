@@ -24,8 +24,10 @@ func init() {
 		Name:         "The Duras Sisters",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("The Duras Sisters — create a 2/1 red Klingon Warrior with haste",
+			// #8834: the 2/1 they leave is declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("The Duras Sisters — create a 2/1 red Klingon Warrior with haste",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/1 red Klingon Warrior with haste"), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 2, CreatureTokenToughness: 1, CreatureTokenKeywords: "haste"}),
 		},
 	})
 }

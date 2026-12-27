@@ -25,7 +25,7 @@ func init() {
 		Purpose: effects.WithAnswers(game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 2}}, game.AnswerRemove),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			n := 2
-			if effects.B14InYourMainPhase(ctx.Game, ctx.Controller()) {
+			if effects.CastInYourMainPhase(ctx) {
 				n = 3
 			}
 			return effects.B23DamageEachCreatureAndEachPlayer(ctx, n)

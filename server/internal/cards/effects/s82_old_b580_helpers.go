@@ -42,7 +42,7 @@ func OldB580PreventDamageFromThisToRedCreatures(label string) game.ReplacementEf
 func OldB580EachOpponentLosesLifeForEachCreatureTheyControl(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
 	for _, id := range TablePlayers(ctx) {
-		if id == item.Controller {
+		if !g.IsOpponent(item.Controller, id) {
 			continue
 		}
 		n := len(PermanentsControlledByMatching(g, id, Creature()))

@@ -50,10 +50,10 @@ func WhenAnOpponentDefeatsThisControlPoint(label string, defense int) game.Trigg
 	})
 }
 
-// controlPointOpponent reports whether `who` is a player still in the
-// game other than `controller`: every other player is an opponent.
+// controlPointOpponent reports whether `who` is an opponent of `controller`
+// still in the game.
 func controlPointOpponent(g *game.Game, controller, who uuid.UUID) bool {
-	if who == uuid.Nil || who == controller {
+	if who == uuid.Nil || !g.IsOpponent(controller, who) {
 		return false
 	}
 	p := g.PlayerByIDForEffect(who)

@@ -33,17 +33,9 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventCast, effects.B10NoncreatureSpellCastByYou,
 				"Crystal, Inhuman Princess — damage to each opponent equal to the spell's colors",
-				func(g *game.Game, item *game.StackItem) error {
-					spell, ok := g.LookupCardForEffect(item.Trigger.Event.CardID)
-					if !ok {
-						return nil
-					}
-					n := effects.ColorsOf(spell)
-					if n <= 0 {
-						return nil
-					}
-					return effects.DamageToEachOpponent(g, item, n)
-				}),
+				effects.Do(effects.ByCast{Amount: game.CastAmountColors, Make: func(n int) effects.Applier {
+					return effects.DamageEachOpponent{N: n}
+				}})),
 		},
 	})
 }

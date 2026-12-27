@@ -139,11 +139,9 @@ func (p *Policy) crackBackSwings(st *state, home []*protocol.CardView, skip map[
 			}
 			theirs = append(theirs, c)
 		}
-		theirs = st.combatGrown(o.ID, theirs) // #7692, before they attack (crack_back_combat.go)
-		if p.cfg.CrackBackAttackPumps {
-			theirs = attackPumped(theirs)
-		}
-		theirs = st.activatedGrown(o.ID, theirs) // #7546 (crack_back_growth.go)
+		// #7692, #7546: grown before they attack (crack_back_combat.go,
+		// crack_back_growth.go).
+		theirs = p.grownAttackers(st, o.ID, theirs)
 		pool = append(pool, theirs...)
 		if team {
 			teamSwing = append(teamSwing, theirs...)

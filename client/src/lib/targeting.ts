@@ -1447,9 +1447,22 @@ export function tapCostFor(card: CardView, choices?: CastChoices): TapCostView |
 // the server sent, or — for a waterbend {X}, whose size the server
 // couldn't know when it built the snapshot — the X the caster just
 // announced.
-export function tapCostLimit(tc: TapCostView, xValue: number | undefined): number {
-  if (tc.max && tc.max > 0) return tc.max;
-  return xValue ?? 0;
+//
+// #7734: the server's cap is the cost at X = 0, so each {X} the spell's
+// own cost prints (`xSlots`, Chord of Calling's one) adds the announced X:
+// convoke and improvise tap for that generic mana too.
+export function tapCostLimit(tc: TapCostView, xValue: number | undefined, xSlots = 0): number {
+  if (tc.max && tc.max > 0) return tc.max + xSlots * (xValue ?? 0);
+  return Math.max(1, xSlots) * (xValue ?? 0);
+}
+
+// tapCostXSlots is how many {X} in a card's mana cost its convoke or
+// improvise taps may pay: none for a waterbend, which pays its own {N},
+// nor when the cast claims an alternative cost instead of that mana cost.
+export function tapCostXSlots(card: CardView, choices?: CastChoices): number {
+  const key = tapCostFor(card, choices)?.key;
+  if ((key !== "convoke" && key !== "improvise") || choices?.altCost) return 0;
+  return (card.mana_cost ?? "").split("{X}").length - 1;
 }
 
 // alternativeCostsOf returns the "cast this for its overload / evoke
@@ -2466,6 +2479,14 @@ export function xCeilingFor(card: CardView, altCost: string | undefined): number
     return ceiling === undefined ? exileMax : Math.min(ceiling, exileMax);
   }
   return ceiling;
+}
+
+// payLifeXMax is the largest X a "pay X life" cost (Toxic Deluge) lets the
+// viewer announce for this cast, as the server counted it, or undefined for
+// a cast whose X is not paid in life (#8887).
+export function payLifeXMax(card: CardView): number | undefined {
+  const ac = card.additional_cost;
+  return ac?.pay_life_x ? (ac.pay_life_x_max ?? 0) : undefined;
 }
 
 // castLocksXAtZero reports CR 107.3b: a spell with {X} in its mana

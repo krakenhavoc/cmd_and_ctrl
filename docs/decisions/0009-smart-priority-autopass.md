@@ -611,7 +611,8 @@ time a player would receive priority (CR 117.5, 603.3), and they resolve.
   it back. It is not part of a restore point; after a server restart the
   active player presses Pass turn again.
 - **A turn passed at a table of bots is slower than the old jump**: each bot
-  passes each step at its table pace.
+  passes each step at its table pace. (Since #8944, only during an attack or
+  with something on the stack; otherwise it passes within 250 ms while a person is still in the game.)
 
 The sandbox jump is unchanged and still reachable: `pass_turn`
 (`Game.PassTurn`). [ADR 0143](0143-gameplay-settings-overhaul.md) Q5 moves it to
@@ -3849,7 +3850,9 @@ per tapped, the cast's mana value) still matches. In pass31's 48 audit
 games the seat's own empty upkeep stopped 32 times. 6 of them were held
 only by Lightning Strike, Shock or Kiora's Follower at a punisher they
 couldn't remove, and the heuristic acted in none. Kiora's Follower's
-untap (a `Beneficial` target) is left for later in #7752.
+untap (a `Beneficial` target) was left for later in #7752, and done on
+2026-12-27: a target picked under a clause declared `Beneficial` never
+matches a draw punisher (`TestAnswersNowUntapOfAPunisherInYourOwnUpkeep`).
 `TestAnswersNowBurnBelowAPunishersToughnessInYourOwnUpkeep`
 (internal/legal) fails without the change.
 
@@ -5155,3 +5158,247 @@ alone and carry a verdict already (#7416).
 `TestAnswersNowSwatWithNoTargetOnTheStackIsFalse` fails without the change,
 and three guards keep the stop with a target on the stack and for
 Counterspell. Server-side only; no wire or snapshot change.
+
+### Amendment of 2026-12-27 (#8774): an automatic pass names its snapshot
+
+**The problem.** `pass_priority` did not say which window it was for. With
+one seat open on two devices, both auto-passed the same window. The first
+pass landed and the table moved on; if the seat held priority again by the
+time the second arrived, that window was passed too. With 60 ms of extra
+latency on one device, a two-player game went from upkeep to cleanup without
+stopping in the active player's main phase.
+
+**Decision.** A pass the client makes by itself carries `if_seq`, the `seq`
+of the snapshot it was decided on. The server compares it with the room's
+`seq` under the room lock and refuses a mismatch with `stale_seq`. The client
+already keeps a refused automatic pass quiet, and decides again on the next
+snapshot. Any newer `seq` refuses, even one that left the window alone:
+deciding again costs one round trip, and judging whether a change mattered
+would repeat the decision on the server.
+
+A pass the player clicks carries no `if_seq`, so a click is never lost to an
+unrelated change. The field is optional, so an older client or server behaves
+as before.
+
+**Tests.** `TestStalePassIsRefused` (internal/ws) and
+`tests-e2e/tests/two-devices-8774.spec.ts`.
+
+### Amendment of 2026-12-27 (#8909): the priority an undo gives back is the player's
+
+Undoing an automatic pass did nothing: the undo made a new frame, the client
+decided that frame like any other, and passed again about a tenth of a second
+later. The seat's undo for the turn was spent. The same happened to the attack
+that `hasDeclaredAttackers` keeps an undo in reach for.
+
+Now, after the viewer's own undo, no mode passes the priority it gave back, Skip
+to my turn included (`undoneHere`, among rule 1's holds). It ends with the
+viewer's next action, when a later frame shows them without priority, when they
+press Skip to my turn, or if the server refused the undo. The "Passed for you"
+line goes away with the pass it was about.
+
+**One undo takes back the move too (owner decision, 2026-12-27).** A cast or an
+attack that a pass followed by itself is two actions to the server and one move
+to the player, who has one undo a turn by default. The dock's Undo and its key
+now take back the passes the client made by itself and the move under them, for
+one undo. The "Passed for you" line's Undo names the pass, so it still takes
+back only that.
+
+The client marks those passes `automatic`: every auto-pass, and the pass that
+follows **Attack with N** and **No blocks**. Its Undo sends `past_automatic`.
+The server walks down the caller's own entries from an automatic pass, over
+other automatic passes and standing answers, to the first real move. With
+none in reach (another player's action or a bot's is under the pass, the clone
+is gone, or a secret vote was revealed since) it takes back the pass alone, as
+before. Both params are optional, so an older client or server behaves as it
+did.
+
+**Tests.** `undo_past_automatic_test.go` (internal/ws).
+
+### Amendment of 2026-12-27 (#8258): "tap target creature" stops only around combat
+
+**The problem.** A row that taps a target creature declared nothing, so its
+move carried no verdict and stopped its controller under every opponent's
+item and in every key window. Drowner of Hope with one Eldrazi Scion stopped
+the player under an opponent's harmless ability and at each end step.
+
+**Owner decision (2026-12-27):** "Tap target creature" stops smart auto-pass
+only around combat: before attacks on an opponent's turn, and before blocks
+on yours.
+
+**The windows.** An attacker and a blocker must both be untapped (CR 508.1a,
+509.1a), and tapping one already declared changes nothing in that combat. So
+each half has one window, the last priority before the declaration:
+
+| Turn | Window | The target must be |
+|---|---|---|
+| An opponent's | beginning of combat (CR 507.2) | a creature of the active player's that could be declared as an attacker |
+| Yours | declare attackers, once attackers are declared (CR 508.2) | a creature that could be declared as a blocker of one of your attackers |
+
+A move whose targets fail the test is `false`, as every such move is in every
+other window. Three existing rules carry over:
+
+- At your own beginning of combat with no opponent's item on the stack the
+  move carries no verdict, as an `animate` or `combat_grant` move does
+  (2026-10-31): no stop by default, and one if you ticked the step.
+- Under an opponent's item that threatens nothing of yours the match waits
+  for the empty stack, which follows in the same step (#7852, #7924). Under
+  one that does threaten you, a Murder at the tapper, it holds.
+- Under your own trigger it waits too (#7434).
+
+**The declaration.** `Purpose.TapsCreature`, on an activated row whose whole
+effect is to tap the creature or creatures it targets. No existing kind has
+this meaning: `combat_grant` starts after the declaration, and `restrict`
+matches an opponent's upkeep and every spell of theirs. It isn't a new kind
+either, because a kind is on the wire and the bot reads `purpose.answers` to
+price a {T} row. The field is stripped from the view, so the bot plays as it
+did. Seven rows that declared `restrict` (Squall Drifter, Old Guard) keep it
+for the bot and set the field, which decides the window.
+
+Not declared, and unchanged: a row that also stuns, holds its target tapped,
+adds a counter, exiles, takes control or fights; one that taps or untaps; one
+that can tap an artifact, a land or any permanent; a modal row; the two
+forecast rows, which work only in their owner's upkeep; and spells, triggers,
+loyalty and sorcery-speed rows.
+
+**Tests.** `answer_window_tap_creature_test.go` (internal/legal), five
+frames in `smart_pass_agreement.json` that the browser and the MCP seat read,
+and `TestTapCreatureRowsDeclareTapsCreature` (internal/cards/effects/tests/t),
+which fails on a row that only taps a creature and doesn't declare it, or
+declares it and does more. No wire or snapshot change.
+
+### Amendment of 2026-12-27 (#7787): a counter at a spell that can't be countered answers nothing
+
+**The problem.** A counterspell declares `remove`, which keeps no verdict
+(Q1), so the client read its `targets_stack` as a response. Counterspell,
+Dispel and Force of Negation stopped their holders under an opponent's
+Supreme Verdict, Void Rend or Niv-Mizzet, Parun, where the counter resolves
+and does nothing (CR 101.2): 39 stops in the issue's 32 games.
+
+**Decision.** A cast with no verdict carries `answers_now: false`
+(`counterVerdict`, `answer_window_uncounterable.go`) when its every target
+is a spell or ability on the stack that can't be countered, picked by a
+clause the card declares only counters it (`TargetPurpose.Counters`,
+`effects.CountersTarget`). "Can't be countered" is the engine's one gate
+(`SpellCantBeCounteredForEffect`, `AbilityCantBeCounteredForEffect`), which
+the stack view's `cant_be_countered` chip reads too (#1553, #2014), so a
+spell covered by a mana rider, a mark or a permanent reads the same. What
+is left of such a cast is its riders (Arcane Denial's draws, Rewind's
+untap), which are value, and a value cast holds no stop under an opponent's
+item (#2877). The heuristic already declines these casts (#7027).
+
+`Counters` is a fact declared on the card (ADR 0126), not read from its
+text (#7519). It is declared on the counterspells the arena decks hold: An
+Offer You Can't Refuse, Arcane Denial, Counterspell, Dispel, Dovin's Veto,
+Fierce Guardianship, Flare of Denial, Force of Negation, Mana Drain, Muddle
+the Mixture, Negate, Plasm Capture, Rewind, Spell Pierce and Unwind. It is
+not on the wire.
+
+**The later window.** The verdict is read for the window the seat is in. A
+spell that stops being uncounterable (its Prowling Serpopard dies) does so
+through something above it on the stack, so the seat gets priority again
+before the spell resolves (CR 117.4), and the counter has no verdict then.
+
+These keep the verdict they had:
+
+- a clause that declares no `Counters`: Unsubstantiate returns its pick and
+  Mindbreak Trap exiles it, which still does something to a spell that
+  can't be countered;
+- an announcement that answers anything besides `remove` and `value`;
+- a move with any target that can be countered, or that isn't on the stack;
+- a modal spell, and an activation (Glen Elendra Archmage's row);
+- Flusterstorm, left undeclared: its storm copies may choose new targets;
+- a cast whose payment gives up a permanent an opponent's item targets, or
+  any permanent where `sac_outlet` matches otherwise (`paymentAnswers`):
+  sacrificing a creature to Flare of Denial under Supreme Verdict is an
+  outlet whatever the counter does (ADR 0142's owner answer 4). Flare of
+  Denial cast for mana there is `false`;
+- a move another rule already gave a verdict.
+
+**Tests.** `answer_window_uncounterable_test.go` (internal/legal):
+Counterspell at Supreme Verdict, at a spell marked uncounterable and at a
+creature spell under Prowling Serpopard is `false`, and each fails without
+the change. The Serpopard test plays the
+later window through the engine from every seat. Unsubstantiate,
+Flusterstorm, Mystic Confluence, a counterable target and Flare of Denial's
+sacrifice keep theirs. Server-side only; no wire or snapshot change, and
+the smart-pass agreement fixture is unchanged.
+
+### Amendment of 2026-12-27 (#7805): a second counter at a spell your counter already targets waits
+
+**The problem.** After you counter an opponent's spell you get priority
+again with your counter on top, and a backup counter held at the same spell
+stopped you: 21 stops in #7805's 32 games. Casting it then changes nothing.
+#7992 (above) has since passed most of these, where nothing below your
+counter threatens you. It keeps the stop when something does: their
+Divination, their Murder on your creature above it, and your Counterspell
+at the Divination on top still held Negate at the Divination.
+
+**Decision.** `counterVerdict` (#7787, above) also counts a pick as
+answered when a spell the seat controls targets it through a clause
+declared `Counters`, sits above it on the stack, and has no item of any
+other player above it (`ownCounterAims`, `answer_window_own_counter.go`).
+
+**The later window.** Everything above the seat's counter is the seat's
+own, so its counter is the next thing but the seat's own items to leave the
+stack, and every player gets priority before anything else resolves
+(CR 117.4). If the counter's "unless" is paid, its condition is false or its
+target is illegal, the spell is still there, no counter of the seat's
+targets it any more, and the backup has no verdict in that window. An
+opponent's answer to the counter goes on the stack above it, and the backup
+has no verdict under that either.
+
+This is narrower than the issue asked, which kept the backup's verdict only
+under an item that targets the seat's counter. Any other player's item above
+the counter resolves first, and can take the backup away (a discard,
+"players can't cast spells") or stop the counter without targeting it. Where
+those items are all harmless, #7992 still passes.
+
+These keep the verdict they had: a counter redirected at a spell above it,
+which resolves too late; a counter beside the seat's own Unsubstantiate,
+which declares no `Counters`; a counter another player controls, a
+teammate's included; and everything #7787 keeps.
+
+**Tests.** `answer_window_own_counter_test.go` (internal/legal): Negate at
+the Divination above is `false`, and fails without the change. Six boards
+and the redirected counter keep the stop.
+`TestAnswersNowSecondCounterGetsALaterWindow` plays the pass through the
+engine from every seat: Spell Pierce paid for, a counter that does nothing,
+and a counter an opponent counters each give the seat priority with the
+Divination still on the stack and the backup's stop back, and
+`TestAnswersNowSecondCounterInATeamGame` plays one in Two-Headed Giant. Server-side only;
+no wire or snapshot change, and the smart-pass agreement fixture is
+unchanged.
+
+### Amendment of 2026-12-27 (#7806): the catalog's plain counterspells declare `Counters`
+
+#7787 declared `TargetPurpose.Counters` on the 15 counterspells the arena
+decks hold. It is now on 205 more, 220 in all: every single-faced, non-modal
+instant whose clauses that target the stack only counter their pick, and
+that does nothing else that could answer the window. Each was read against
+its Oracle text.
+
+Left undeclared, so each keeps its stop:
+
+- copies and storm (Flusterstorm, Lose Focus): a copy may choose new
+  targets;
+- modal, spree, split and entwined spells;
+- life for the caster (Absorb, Fall of the Gavel, Offering to Asha,
+  Overrule): it can outlast an uncounterable burn spell;
+- a creature token (Access Denied, Geist Snatch, Launch Mishap, Repel
+  Intruders, Summoner's Bane): a blocker, or what an edict takes;
+- a free cast (Reinterpret, Hurl into History), a dungeon room (Bar the
+  Gate) or the Ring (Glorious Gale);
+- anything done to an opponent whether or not the spell is countered:
+  Quash's search, Ionize's damage, Undermine's life loss, a mill, a
+  discard, and a draw they can't decline (Dream Fracture, Long River's
+  Pull's gift).
+
+A cost that gives up a permanent doesn't keep a card off: `paymentAnswers`
+(#7787) reads it for the window, so Familiar's Ruse still stops you under
+Supreme Verdict.
+
+**Tests.** `TestCountersDeclarationsAnswerNothingElse` (internal/decks)
+keeps those off the list. `answer_window_counter_sweep_test.go`
+(internal/legal): Mana Leak, Familiar's Ruse, Double Negative, and Stifle at
+an ability under Spider-Punk or under the seat's own Voidslime fail without
+the change.

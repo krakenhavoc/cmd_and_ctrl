@@ -75,7 +75,7 @@ func CmdrB3AnOpponentControlsNonbasicLands(n int) CostPredicate {
 		}
 		count := map[uuid.UUID]int{}
 		for _, c := range q.Game.Battlefield.Cards {
-			if c.Controller != q.Controller && c.IsLand() && !c.HasSupertype("basic") {
+			if q.Game.IsOpponent(q.Controller, c.Controller) && c.IsLand() && !c.HasSupertype("basic") {
 				count[c.Controller]++
 			}
 		}

@@ -36,8 +36,8 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // #7729 (Config.CounterDamageDoublers): an opponent's attacker at the bot
 // or at one of its permanents also deals what its controller's bonuses
 // on creatures with a +1/+1 counter make of its power (Uncivil Unrest's
-// double), before the bot's halving. Only those bonuses: an attacker's
-// other amplifiers are still read in the lethal count alone.
+// double). With Config.BlockIncomingAmps (#7750) every amplifier on its
+// damage counts, a third seat's among them.
 func (p *Policy) blockAmpState(st *state) *state {
 	if st == nil || st.view == nil {
 		return st
@@ -48,7 +48,10 @@ func (p *Policy) blockAmpState(st *state) *state {
 		amps = damageOnlyAmps(st.ampsOf(st.me))
 	}
 	foeAmps := map[string][]*protocol.DamageBonusView{}
-	if p.cfg.CounterDamageDoublers {
+	if p.cfg.BlockIncomingAmps && st.damageAmps {
+		// #7750 (block_incoming_amps.go): every amplifier on it.
+		foeAmps = st.incomingAmps()
+	} else if p.cfg.CounterDamageDoublers {
 		for i := range st.view.Battlefield.Cards {
 			c := &st.view.Battlefield.Cards[i]
 			if c.Controller != st.me && !c.Unimplemented && c.Purpose != nil && c.Purpose.DamageBonus != nil && c.Purpose.DamageBonus.PlusOneCounterSources {
@@ -85,12 +88,7 @@ func (p *Policy) blockAmpState(st *state) *state {
 		case c.Controller == st.me:
 			pw = ampDamage(c.Power, c.Colors, amps)
 		case c.AttackingTarget != "" && mine(c.AttackingTarget):
-			if fa := foeAmps[c.Controller]; len(fa) > 0 && st.counterAmps {
-				pw = st.ampDamageOf(c, pw, fa)
-			}
-			if halves {
-				pw /= 2
-			}
+			pw = st.incomingDamage(c, pw, foeAmps[c.Controller], halves)
 		}
 		if pw == c.Power {
 			continue

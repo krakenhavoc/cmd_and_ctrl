@@ -19,10 +19,11 @@ import (
 // resolves (CR 608.2c, "unless" is not an intervening "if"): damage dealt
 // to any opponent this turn, combat or not and from any source, saves it
 // (AnOpponentWasDealtAtLeastThisTurn, Spinerock Knoll's reading). The
-// second ability is one trigger per damage event to an opponent of the
-// Elemental's controller, and puts counters equal to that event's amount,
-// so 3 damage is three counters. Damage to its controller or to a
-// permanent does nothing; damage that was prevented was never dealt.
+// second ability triggers once for each opponent each time they are dealt
+// damage, however many sources deal it together, and puts counters equal to
+// the total (ThatMuchDamage), so 3 damage is three counters. Damage to its
+// controller or to a permanent does nothing; damage that was prevented was
+// never dealt.
 //
 // No simplification.
 func init() {
@@ -38,12 +39,12 @@ func init() {
 				}
 				return effects.SacrificePermanent{Target: item.SourceCardID}.Apply(effects.NewContext(g, item))
 			}),
-			effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				if ev.Kind != game.EventDealDamage || ev.Amount <= 0 || ev.Target == uuid.Nil || ev.Target == source.Controller {
+			effects.WithAtBatchEnd(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				if ev.Kind != game.EventDealDamage || ev.Amount <= 0 || ev.Target == uuid.Nil || !g.IsOpponent(source.Controller, ev.Target) {
 					return false
 				}
 				return g.PlayerByIDForEffect(ev.Target) != nil
-			}, name+" — put that many +1/+1 counters on it", effects.PutThatManyCountersOnThisFromTheEvent),
+			}, name+" — put that many +1/+1 counters on it", effects.PutThatManyCountersOnThisFromTheEvent), effects.ThatMuchDamage()),
 		},
 	})
 }

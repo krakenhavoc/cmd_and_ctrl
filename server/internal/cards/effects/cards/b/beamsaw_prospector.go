@@ -24,8 +24,10 @@ func init() {
 		Name:         "Beamsaw Prospector",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Beamsaw Prospector — create a Lander token",
+			// #8834: the Lander it leaves is declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Beamsaw Prospector — create a Lander token",
 				effects.Do(effects.CreateToken{Template: effects.B16LanderToken(), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1}),
 		},
 	})
 }

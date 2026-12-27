@@ -1209,7 +1209,9 @@ type Card struct {
 	// snapshot and by clone, cleared when this permanent leaves the
 	// battlefield, and NOT a copiable value (CR 707.2). Written by
 	// Game.SetLinkedPermanentForEffect and read with
-	// Game.LinkedPermanentForEffect (linked_permanent.go).
+	// Game.LinkedPermanentForEffect (linked_permanent.go). The ref may name
+	// a card in exile instead: each of Timothar, Baron of Bats' Bats names
+	// "the exiled card" (#8895), which its own reader looks for in exile.
 	LinkedPermanent ObjectRef
 
 	// ChosenCard is the CARD one of this permanent's abilities chose last
@@ -2730,6 +2732,15 @@ type Card struct {
 	// "spells you cast that refer to artifacts or Contraptions in their
 	// rules text". Not a copiable value, for WarpText's reason.
 	ArtifactTextRef PrintedFact
+
+	// PTCDADropped is ColorCDADropped for power and toughness: a copy
+	// exception gave this object a specific size ("except it's 1/1"), so
+	// it did not take the copied object's ability that defines them (CR
+	// 707.9d, #9063). That ability is a catalog row found through the
+	// copied oracle ID, so the object has to say it lacks it. A copiable
+	// value; written by SetCopyExceptionPT and SetPowerToughness, read by
+	// withoutPTCDA, reset with ColorCDADropped.
+	PTCDADropped bool
 }
 
 // AddKnower marks `viewerID` as having seen this card. No-op for

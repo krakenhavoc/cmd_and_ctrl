@@ -578,7 +578,7 @@
     font-size: 13px;
   }
   .dim {
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .cap {
     text-transform: capitalize;
@@ -667,7 +667,7 @@
     background: var(--accent-soft);
   }
   .cchip.k-unreviewed {
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
 
   /* --- facets ---------------------------------------------------- */
@@ -683,7 +683,7 @@
     font-size: 10px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .setline {
     display: flex;
@@ -763,7 +763,7 @@
   .row-n {
     font-family: var(--font-mono);
     font-size: 11.5px;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .dot {
     width: 8px;
@@ -856,7 +856,7 @@
     font-size: 10.5px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .filters-btn {
     display: inline-flex;
@@ -1050,7 +1050,7 @@
     font-size: 9.5px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .meta {
     display: flex;

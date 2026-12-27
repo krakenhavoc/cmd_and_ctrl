@@ -38,7 +38,7 @@ func init() {
 					type taken struct{ id, owner uuid.UUID }
 					var all []taken
 					for _, p := range g.Seats {
-						if p == nil || p.Eliminated || p.ID == item.Controller {
+						if p == nil || p.Eliminated || !g.IsOpponent(item.Controller, p.ID) {
 							continue
 						}
 						for _, id := range effects.NonlandPermanentsControlledBy(g, p.ID) {

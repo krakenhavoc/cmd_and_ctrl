@@ -136,7 +136,14 @@ export type Route =
   // back here because the server is at its connection cap (ADR 0148,
   // #3103): `?error=server_full`. Absent otherwise, so a plain join
   // route compares equal to what it always did.
-  | { name: "join"; gameID: string; inviteToken: string; spectator: boolean; serverFull?: true }
+  | {
+      name: "join";
+      gameID: string;
+      inviteToken: string;
+      spectator: boolean;
+      serverFull?: true;
+      nameTaken?: true;
+    }
   // Seat reclaim: an admin-minted, single-use, short-lived link that
   // puts a disconnected player back in their OWN seat at a table that
   // has already started. Public like /join — the ticket is the
@@ -306,6 +313,7 @@ export function parseHash(hash: string): Route {
           inviteToken: params.get("t") ?? "",
           spectator: params.get("spectator") === "1",
           ...(params.get("error") === "server_full" ? { serverFull: true as const } : {}),
+          ...(params.get("error") === "name_taken" ? { nameTaken: true as const } : {}),
         };
       }
       if (parts.length >= 3 && parts[2] === "reclaim") {
@@ -358,12 +366,20 @@ export const route: Readable<Route> = store;
 // navigate updates the URL hash, triggering the hashchange listener
 // above. Kept as a helper so components don't reach into location
 // directly; makes the set of navigation targets auditable.
-export function navigate(hash: string): void {
+//
+// `replace` puts the new hash in place of the current history entry, for
+// a page that acts on mount and moves on: left in the history, Back would
+// open it and run it again (#8907).
+export function navigate(hash: string, opts: { replace?: boolean } = {}): void {
   if (!hash.startsWith("#")) hash = "#" + hash;
   if (location.hash === hash) {
     // Force re-parse even if hash is unchanged (e.g. clicking the
     // same link twice).
     store.set(parseHash(hash));
+    return;
+  }
+  if (opts.replace) {
+    location.replace(hash);
     return;
   }
   location.hash = hash;

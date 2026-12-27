@@ -82,7 +82,7 @@ func squallChooseANumber(card *game.Card, ctx *effects.Context) error {
 // source controller's opponents, else uuid.Nil.
 func squallDefender(g *game.Game, ev game.Event, source *game.Card) uuid.UUID {
 	p := effects.AttackedPlayer(g, ev)
-	if p == uuid.Nil || p == source.Controller {
+	if p == uuid.Nil || !g.IsOpponent(source.Controller, p) {
 		return uuid.Nil
 	}
 	return p

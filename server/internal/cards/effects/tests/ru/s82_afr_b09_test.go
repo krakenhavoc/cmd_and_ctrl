@@ -126,7 +126,7 @@ func TestS82AfrB09BattleCryGoblinMakesATappedAttackingGoblin(t *testing.T) {
 			gob := afrb09Creature(g, me.ID, "Battle Cry Goblin", afrb09BattleCryOracle, "Creature — Goblin", 2, 2)
 			other := effectstest.PushVanillaCreature(g, me.ID, "Bear", tc.other, tc.other)
 			effectstest.HwDeclare(t, g, opp.ID, gob, other)
-			effectstest.PassPriorityAroundTable(t, g)
+			effectstest.PassAndSettleAttackSplit(t, g, me.ID)
 			n := 0
 			for _, c := range g.Battlefield.Cards {
 				if c.IsToken() && c.Name == "Goblin" {

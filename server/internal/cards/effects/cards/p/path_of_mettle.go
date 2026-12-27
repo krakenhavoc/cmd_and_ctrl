@@ -27,8 +27,8 @@ import (
 //
 // The enters trigger reads every creature on the battlefield (anyone's) through
 // the layers as it resolves and deals all the 1 damage in one damage instance.
-// The attack trigger fires on the declaration that brings you to two attackers
-// with one of those keywords (the keywords read through the layers). Metzali's
+// The attack trigger fires once for a declaration with two or more attackers
+// that have one of those keywords (the keywords read through the layers). Metzali's
 // 2 damage goes to each opponent at once; its last ability picks at random among
 // the creatures on the battlefield that attacked this turn, whoever controls
 // them (a creature that left and came back is a new object that has not
@@ -45,11 +45,9 @@ func init() {
 			effects.TriggerWithPurpose(
 				effects.WhenThisEnters("Path of Mettle — 1 damage to each creature that doesn't have first strike, double strike, vigilance, or haste", pathOfMettleEnters),
 				game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1, Partial: true}}),
-			effects.OncePerBatch(effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return effects.OldB218AttackedWithKeywordCreatures(ev, source, g, attackLabel)
-			}, attackLabel, func(g *game.Game, item *game.StackItem) error {
+			effects.WheneverAPlayerAttacksWithAtLeast(2, effects.OldB218AttackerHasPathOfMettleKeyword, attackLabel, func(g *game.Game, item *game.StackItem) error {
 				return effects.TransformThis{}.Apply(effects.NewContext(g, item))
-			})),
+			}),
 		},
 	})
 	effects.Register(effects.Spec{

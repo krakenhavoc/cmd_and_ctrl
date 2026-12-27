@@ -34,6 +34,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Sacrifice an Eldrazi Scion: Tap target creature.",
+			Purpose: effects.TapsCreature(),
 			Cost:    effects.SacrificeN(1, "an Eldrazi Scion", effects.HasSubtype("Eldrazi"), effects.HasSubtype("Scion")),
 			Targets: effects.TargetCreature("target creature"),
 			Effect:  effects.TapChosenPermanent,

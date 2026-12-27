@@ -338,6 +338,22 @@ type Purpose struct {
 	// (internal/cards/coverage) finds a card that prints it and declares
 	// nothing.
 	DamagesUntargetedPlayer bool
+	// TapsCreature is set on an activated row whose whole effect is to
+	// tap the creature it targets (#8258): Ballynock Trapper's "{T}: Tap
+	// target creature.", Drowner of Hope's Scion sacrifice. It keeps one
+	// creature out of one combat, so internal/legal matches such a move
+	// only at an opponent's beginning of combat, while the target could
+	// still be declared as an attacker, and in its controller's own
+	// declare attackers step, while the target could still be declared as
+	// a blocker (the owner's decision of 2026-12-27,
+	// answer_window_tap_creature.go). A row that does more (a stun
+	// counter, "doesn't untap", tap or untap) or that can tap another
+	// kind of permanent does not declare it. Beside AnswerRestrict, which
+	// five such rows and two that tap several creatures declared before,
+	// this decides the window and the kind is only what the bot reads; no
+	// other kind goes beside it. Server-side only, not on the wire: the
+	// bot prices the tap as before.
+	TapsCreature bool
 	// SelfReturn is set on a triggered or activated row that returns its
 	// own card from the graveyard (#7242), so a holder knows that
 	// discarding the card costs little: Bloodghast's landfall, Master of
@@ -545,6 +561,12 @@ type Purpose struct {
 	// Cathar. The tokens its controller makes as it attacks add to the
 	// damage it deals. Declared on the card only.
 	PowerCountsCreatures bool
+	// DamageSacrificesPermanents is set on a creature whose controller
+	// sacrifices that many permanents instead of it being dealt damage
+	// (#7727): Dralnu, Lich Lord. Damage never kills it, and each point a
+	// block deals it costs its controller a permanent. Declared on the
+	// card only.
+	DamageSacrificesPermanents bool
 	// SizeCounts is set on a creature whose power and toughness are each
 	// the number of permanents of one kind its controller controls
 	// (#6699): SizeCountsLands (Lumra, Bellow of the Woods) or
@@ -1109,6 +1131,17 @@ type Purpose struct {
 	// sacrifices a creature". Refused unless Fires is opponent_upkeep or
 	// each_upkeep, and for a narrower class ("a non-Elf creature").
 	PlayerSacrifices string
+	// EachPlayerSacrificesX is the kind of permanent of which each player,
+	// its controller among them, sacrifices the X its source was cast for,
+	// each of their own choice (#8951): "creature" (SacrificesCreature) for
+	// Gluttonous Hellkite's "when you cast this spell, each player
+	// sacrifices X creatures". The source is still on the stack, so it is
+	// never among them. Declared on a triggered row with AnswerRemove.
+	EachPlayerSacrificesX string
+	// CountersPerSacrificed is how many +1/+1 counters the row's source
+	// enters with for each permanent EachPlayerSacrificesX takes, whoever
+	// sacrificed it (#8951): Gluttonous Hellkite 2. Refused without it.
+	CountersPerSacrificed int
 	// SacrificedWithout is set on a "when you control no <permanents>,
 	// sacrifice this" state trigger (#7617): the words the type line of
 	// one other permanent its controller controls must hold to keep the
@@ -1784,8 +1817,15 @@ type Purpose struct {
 	Learn int
 	// Discover is the N of the discover it does (CR 701.57a): Daring
 	// Discovery 4, Trumpeting Carnosaur's enters effect 5. A statement
-	// that discovers more than once declares none.
+	// that discovers more than once declares none. On a triggered row it is
+	// declared only by one that fires at its controller's end step (#8388)
+	// or on its source's death (self_dies, #8831).
 	Discover int
+	// DiscoverCounted is set when the N of the discover a self_dies row
+	// does is read off the source as it last existed (#8831):
+	// "source_toughness", Dinosaur Egg's "you may discover X, where X is
+	// its toughness". Discover is then zero.
+	DiscoverCounted DiscoverCount
 	// Amass is the N of "amass [subtype] N" (CR 701.47a), the +1/+1
 	// counters put on its controller's Army: Orcish Medicine 1, Eternal
 	// Skylord's enters effect 2.
@@ -1860,6 +1900,14 @@ type Purpose struct {
 	// of an Aura only; the zero value is "not declared" and keeps that
 	// price. effects.Register refuses it off the card.
 	Aura AuraPurpose
+
+	// EnchantedPlayerDraws is how many cards an Aura on a player gives that
+	// player on each of their turns, its controller drawing as many (#9072):
+	// Tenuous Truce's "at the beginning of enchanted opponent's end step,
+	// you and that player each draw a card" 1. A reader prices the
+	// controller's as a gain and the enchanted player's as a gift to that
+	// seat. Declared on the card, beside Aura.
+	EnchantedPlayerDraws int
 
 	// EdictSacrifices is set on a triggered row whose effect is only
 	// "each player sacrifices" or "each other player sacrifices"
@@ -2164,6 +2212,12 @@ const (
 	// FiresYouSacrificeClue: once for each Clue its controller sacrifices
 	// (#8338; Thorough Investigation).
 	FiresYouSacrificeClue TriggerFrequency = "you_sacrifice_clue"
+	// FiresYourCardBinned: once for each card of FiresSubtype, no token,
+	// put into its controller's graveyard from anywhere (#8698; Yuma,
+	// Proud Protector's "whenever a Desert card is put into your graveyard
+	// from anywhere"). The row's amounts are what one firing does; the bot
+	// adds them to a permanent of its own it gives up.
+	FiresYourCardBinned TriggerFrequency = "your_card_binned"
 )
 
 // TriggerCondition is Purpose.FiresIf: what must also be true for a firing
@@ -2190,7 +2244,7 @@ func (c TriggerCondition) Known() bool {
 func (f TriggerFrequency) Known() bool {
 	switch f {
 	case FiresYourUpkeep, FiresOpponentUpkeep, FiresEachUpkeep, FiresYourFirstMain, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouSurveil, FiresYouAttack, FiresYouAttackPlayer, FiresSelfDies, FiresSelfLeaves, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresYourEndStep, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies, FiresOpponentSearch, FiresCountersOnSelf, FiresOpponentLosesLife, FiresOpponentSecondDraw, FiresYourNontokenCreatureDies, FiresOpponentNontokenCreatureDies, FiresNontokenCreatureDies,
-		FiresHostAttacks, FiresSelfDamaged, FiresSelfUntaps, FiresYourCreatureCardBinned, FiresYouSacrificeClue:
+		FiresHostAttacks, FiresSelfDamaged, FiresSelfUntaps, FiresYourCreatureCardBinned, FiresYouSacrificeClue, FiresYourCardBinned:
 		return true
 	}
 	return false
@@ -2198,6 +2252,13 @@ func (f TriggerFrequency) Known() bool {
 
 // SacrificesCreature is Purpose.PlayerSacrifices' "a creature" (#7617).
 const SacrificesCreature = "creature"
+
+// DiscoverCount is Purpose.DiscoverCounted: what of its source counts the
+// N of a row's discover (#8831).
+type DiscoverCount string
+
+// DiscoverCountSourceToughness is its source's toughness (Dinosaur Egg).
+const DiscoverCountSourceToughness DiscoverCount = "source_toughness"
 
 // TokenCount is Purpose.TokensCounted: what of its source counts the
 // creature tokens a row makes (#6917).
@@ -2635,6 +2696,17 @@ type TargetPurpose struct {
 	// for an item with no targets (#6764). Declared only on a clause that
 	// picks from the stack.
 	Redirects bool
+	// Counters is set when the clause counters the picked spell or
+	// ability (CR 701.6a) and does nothing else to it: Counterspell's
+	// "counter target spell", Mana Leak's "counter target spell unless
+	// its controller pays {3}". A rider that is not done to the pick
+	// (Arcane Denial's draws, Dissolve's scry) does not stop it. Unset on
+	// a clause that returns, exiles, copies or redirects its pick (Unsubstantiate,
+	// Mindbreak Trap): that still does something to a spell that can't be
+	// countered. Smart auto-pass reads it (#7787): a counter whose every
+	// pick can't be countered answers nothing. Declared only on a clause
+	// that picks from the stack.
+	Counters bool
 	// Threatens is set when the clause gives the row's controller control
 	// of the picked permanent until end of turn, untaps it and gives it
 	// haste (#7025, #7118): Act of Treason, Coercive Recruiter. A reader
@@ -2823,7 +2895,7 @@ func (r TargetReturn) IsZero() bool { return r == TargetReturn{} }
 func (t TargetPurpose) IsZero() bool {
 	return !t.HasPlayerAmount() && t.Damage == 0 && !t.DamageIsX && t.DamagePerTapped == 0 && !t.DamageIsCastMV && !t.DamageIsEnteredPower && t.Returns.IsZero() && !t.Reanimates &&
 		!t.Exiles && t.ExileGrows == "" && t.ExileCounterAt == 0 && t.ExileLends == nil && t.UntilEndOfTurn == "" && t.Pump == nil &&
-		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == "" && t.CountersPerControlled == "" && !t.Bites && t.BiterCounters == 0 && !t.PhasesOut && !t.Flickers && !t.FlickersLater && !t.MakesTokenCopy && t.Taps == "" && t.Sacrifices == "" && !t.Copies && !t.Animates && !t.Redirects && !t.Threatens && !t.MovesGraveyardCard()
+		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == "" && t.CountersPerControlled == "" && !t.Bites && t.BiterCounters == 0 && !t.PhasesOut && !t.Flickers && !t.FlickersLater && !t.MakesTokenCopy && t.Taps == "" && t.Sacrifices == "" && !t.Copies && !t.Animates && !t.Redirects && !t.Counters && !t.Threatens && !t.MovesGraveyardCard()
 }
 
 // HasPlayerAmount reports whether the entry names an amount only a
@@ -2985,6 +3057,36 @@ type SacrificePayoff struct {
 	// MillsAtPower: its controller mills cards equal to the sacrificed
 	// creature's power (#7804: Altar of the Wretched, after its draw).
 	MillsAtPower bool
+	// Of is the class of permanent the row asks its controller to give up
+	// (#8698: Yuma, Proud Protector's land). Required on a row that
+	// declares Fires, whose event the bot prices before the prompt that
+	// names the candidates exists. The source itself is never counted, so
+	// "another creature" and "a creature" declare the same class.
+	Of SacrificeClass
+}
+
+// SacrificeClass is what a SacrificePayoff's sacrifice takes (#8698).
+type SacrificeClass string
+
+const (
+	// SacrificeOfLand is "a land": Yuma, Proud Protector.
+	SacrificeOfLand SacrificeClass = "land"
+	// SacrificeOfCreature is "another creature": Vampire Gourmand.
+	SacrificeOfCreature SacrificeClass = "creature"
+	// SacrificeOfArtifact is "an artifact": Benthic Criminologists.
+	SacrificeOfArtifact SacrificeClass = "artifact"
+	// SacrificeOfCreatureOrArtifact is "another creature or artifact":
+	// Beetle-Headed Merchants.
+	SacrificeOfCreatureOrArtifact SacrificeClass = "creature_or_artifact"
+)
+
+// Known reports whether c is one of the declared classes.
+func (c SacrificeClass) Known() bool {
+	switch c {
+	case SacrificeOfLand, SacrificeOfCreature, SacrificeOfArtifact, SacrificeOfCreatureOrArtifact:
+		return true
+	}
+	return false
 }
 
 // SacrificeDamageTo is what a SacrificePayoff's damage may be dealt to,
@@ -3817,6 +3919,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		ReturnsLandsToHand:         p.ReturnsLandsToHand + o.ReturnsLandsToHand,
 		SelfMills:                  p.SelfMills + o.SelfMills,
 		SelfMillsCounted:           cmp.Or(p.SelfMillsCounted, o.SelfMillsCounted),
+		DiscoverCounted:            cmp.Or(p.DiscoverCounted, o.DiscoverCounted),
 		MillPlan:                   p.MillPlan || o.MillPlan,
 		ShieldsController:          p.ShieldsController || o.ShieldsController,
 		// Declared on the card alone, so at most one half has them.
@@ -3835,6 +3938,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 			(p.PreventsOnlyDamageToYou || !p.Answers.Has(AnswerPrevent)) &&
 			(o.PreventsOnlyDamageToYou || !o.Answers.Has(AnswerPrevent)),
 		DamagesUntargetedPlayer:     p.DamagesUntargetedPlayer || o.DamagesUntargetedPlayer,
+		TapsCreature:                p.TapsCreature || o.TapsCreature,
 		EachOpponentMills:           p.EachOpponentMills + o.EachOpponentMills,
 		EachOpponentMillsCounted:    cmp.Or(p.EachOpponentMillsCounted, o.EachOpponentMillsCounted),
 		ManaOnly:                    p.ManaOnly && o.ManaOnly,
@@ -3857,6 +3961,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		EntersDamagesCreature:       max(p.EntersDamagesCreature, o.EntersDamagesCreature),
 		UpkeepDamageEachPlayerGrows: p.UpkeepDamageEachPlayerGrows + o.UpkeepDamageEachPlayerGrows,
 		PowerCountsCreatures:        p.PowerCountsCreatures || o.PowerCountsCreatures,
+		DamageSacrificesPermanents:  p.DamageSacrificesPermanents || o.DamageSacrificesPermanents,
 		SizeCounts:                  cmp.Or(p.SizeCounts, o.SizeCounts),
 		TargetsSpell:                p.TargetsSpell || o.TargetsSpell,
 		Storm:                       max(p.Storm, o.Storm),
@@ -3959,7 +4064,10 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	out.CastSpells = p.CastSpells
 	out.FiresSubtype = p.FiresSubtype
 	out.FiresIf = p.FiresIf
+	out.EnchantedPlayerDraws = p.EnchantedPlayerDraws + o.EnchantedPlayerDraws
 	out.PlayerSacrifices = cmp.Or(p.PlayerSacrifices, o.PlayerSacrifices)
+	out.EachPlayerSacrificesX = cmp.Or(p.EachPlayerSacrificesX, o.EachPlayerSacrificesX)
+	out.CountersPerSacrificed = p.CountersPerSacrificed + o.CountersPerSacrificed
 	out.SacrificedWithout = cmp.Or(p.SacrificedWithout, o.SacrificedWithout)
 	if out.Fires == "" {
 		out.Fires, out.EnteringCounters, out.DrawsAtPower, out.LoseLifeThatMuch, out.DrawerLosesLife = o.Fires, o.EnteringCounters, o.DrawsAtPower, o.LoseLifeThatMuch, o.DrawerLosesLife
@@ -4152,6 +4260,12 @@ type DamageBonus struct {
 	// damage while its controller is the active player, and never on
 	// damage to a permanent.
 	OpponentsLifeOnOwnTurn bool
+	// AnySource: the bonus applies to damage from any source, not only
+	// the controller's, dealt to an opponent of the controller or a
+	// permanent one controls (#7750): Gisela, Blade of Goldnight. A
+	// reader counts a third seat's AnySource amplifier on another
+	// opponent's attackers at the bot.
+	AnySource bool
 }
 
 // The ways an activated graveyard row returns its card (#7009,

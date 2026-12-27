@@ -13,6 +13,10 @@
   // picks. With one card to take the drop picks it at once. With two the
   // server takes the pair in one pick, so the first card dropped waits,
   // chosen for its pile, and the drop that completes the pair sends both.
+  // What is chosen belongs to the page (`selected`, `aside`), so Deck view
+  // and back keeps it. `onselect` hears every change: the server takes the
+  // chosen card if the timer runs out (#8792).
+  //
   // Which pile is the page's business: `onaside` is told, just before
   // `onpick`, which of the picked cards go to the Sideboard.
   //
@@ -46,6 +50,14 @@
     busy?: boolean;
     /** Why the primary cannot be pressed right now, shown in the bar. */
     blocked?: string;
+    /** The chosen cards, in the order chosen. */
+    selected?: string[];
+    /** The chosen cards dragged to the Sideboard rather than clicked (two to take). */
+    aside?: string[];
+    /** Called with the chosen cards each time they change. */
+    onselect?: (cards: string[]) => void;
+    /** The pick bar's height, read back by the page (#8884). */
+    barHeight?: number;
     onpick: (cards: string[]) => void;
     /** Called just before `onpick` with the picked cards that go to the Sideboard. */
     onaside?: (cards: string[]) => void;
@@ -54,11 +66,15 @@
     /** Drawn under each card's large preview (the reasons for its rating). */
     previewExtra?: Snippet<[DraftCard]>;
   }
-  const {
+  let {
     pack: dealt,
     take,
     busy = false,
     blocked = "",
+    selected = $bindable([]),
+    aside = $bindable([]),
+    onselect,
+    barHeight = $bindable(0),
     onpick,
     onaside,
     timer,
@@ -70,9 +86,10 @@
   // their places in the pack, so it holds as the pack thins.
   const pack = $derived(sortPack(dealt));
 
-  let selected = $state<string[]>([]);
-  // The chosen cards dragged to the Sideboard rather than clicked (two to take).
-  let aside = $state<string[]>([]);
+  function choose(next: string[]): void {
+    selected = next;
+    onselect?.([...next]);
+  }
   // Said once per drop, for a screen reader (DESIGN.md §8).
   let said = $state("");
 
@@ -83,7 +100,7 @@
       pack,
       take,
     );
-    if (kept.length !== untrack(() => selected.length)) selected = kept;
+    if (kept.length !== untrack(() => selected.length)) untrack(() => choose(kept));
   });
   // A card that is no longer chosen is no longer headed anywhere.
   $effect(() => {
@@ -112,7 +129,7 @@
 
   function toggle(id: string): void {
     if (busy) return;
-    selected = toggleSelection(selected, id, take);
+    choose(toggleSelection(selected, id, take));
   }
 
   function confirm(): void {
@@ -129,7 +146,7 @@
     if (busy) return;
     const pile = (id: string): string =>
       aside.includes(id) ? L.draftSideboardZone : L.draftDeckZone;
-    if (!selected.includes(card.id)) selected = toggleSelection(selected, card.id, take);
+    if (!selected.includes(card.id)) choose(toggleSelection(selected, card.id, take));
     aside =
       to === "side"
         ? [...aside.filter((id) => id !== card.id && selected.includes(id)), card.id]
@@ -147,7 +164,7 @@
   // With one card to take: a double-click picks it outright.
   function pickNow(id: string): void {
     if (busy || take !== 1) return;
-    selected = [id];
+    choose([id]);
     onpick([id]);
   }
 
@@ -196,7 +213,7 @@
   <!-- Sticks to the foot of the window while the pack scrolls, so the
        timer and the pick are always in reach. z 5: above the cards,
        under the site header (30) and everything that floats. -->
-  <div class="bar">
+  <div class="bar" bind:offsetHeight={barHeight}>
     {@render timer?.()}
     <p class="prompt" class:warn={blocked !== ""}>{prompt}</p>
     <button type="button" class="btn primary" disabled={busy || !ready} onclick={confirm}>

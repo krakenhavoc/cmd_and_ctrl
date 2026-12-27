@@ -64,7 +64,7 @@ func nihiloorOpponentOwned(g *game.Game, ev game.Event, you uuid.UUID) uuid.UUID
 		return uuid.Nil
 	}
 	c, ok := g.LookupCardForEffect(ev.CardID)
-	if !ok || c.Owner == uuid.Nil || c.Owner == you || g.PlayerByIDForEffect(c.Owner) == nil {
+	if !ok || c.Owner == uuid.Nil || !g.IsOpponent(you, c.Owner) || g.PlayerByIDForEffect(c.Owner) == nil {
 		return uuid.Nil
 	}
 	return c.Owner

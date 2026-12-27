@@ -32,11 +32,15 @@
     abilities: KeywordAbilityView[];
     // The picks, in the order they were picked, with a display name.
     targets: { id: string; name: string }[];
+    // #8885: a trigger's targets are a `choice` in the dock, which outranks
+    // a `flow`. The sheet that follows them has to rank with them, or it
+    // opens and is never drawn.
+    rank?: "choice" | "flow";
     onConfirm: (division: KeywordDivision) => void;
     onCancel: () => void;
   }
 
-  const { sourceName, abilities, targets, onConfirm, onCancel }: Props = $props();
+  const { sourceName, abilities, targets, rank = "flow", onConfirm, onCancel }: Props = $props();
 
   let division = $state<KeywordDivision>({});
 
@@ -74,6 +78,7 @@
 
 {#if sourceName !== null}
   <DockSheet
+    {rank}
     label={L.divideKeywordsOf(sourceName)}
     width={480}
     sheetKey={`divide-keywords:${abilities.map((k) => k.id).join(",")}:${ids.join(",")}`}

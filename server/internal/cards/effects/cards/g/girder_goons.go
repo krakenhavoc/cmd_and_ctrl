@@ -23,8 +23,10 @@ func init() {
 		Completeness:     effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{effects.Blitz("{3}{B}")},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Girder Goons — create a tapped 2/2 black Rogue",
+			// #8834: the 2/2 it leaves is declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Girder Goons — create a tapped 2/2 black Rogue",
 				effects.Do(effects.CreateToken{Template: girderGoonsRogue(), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 2, CreatureTokenToughness: 2}),
 		},
 	})
 }

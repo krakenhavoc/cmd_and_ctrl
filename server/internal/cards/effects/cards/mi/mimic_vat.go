@@ -20,8 +20,8 @@ import (
 // (CR 400.7); once it has landed, the tail returns every OTHER card linked
 // to this Vat to its owner's graveyard, so at most one card is ever
 // imprinted. The activated ability copies the card where it sits in exile
-// (its printed copiable values, CR 707.2); haste is part of the copy's
-// values (CR 707.9a) and the exile is a delayed trigger on that token
+// (its printed copiable values, CR 707.2); the token then
+// gains haste, which a copy of it does not have, and the exile is a delayed trigger on that token
 // alone (CR 603.7). With nothing imprinted it does nothing.
 //
 // No simplification.
@@ -47,8 +47,11 @@ func init() {
 				if len(linked) == 0 {
 					return nil
 				}
-				return effects.TrekB40CreateCopyExiledAtNextEndStep(ctx, item.Controller,
-					linked[len(linked)-1].InstanceID, effects.TokenCopyGainsHaste, "Mimic Vat — exile the token")
+				tmpl, ok := effects.TokenCopyTemplate(g, linked[len(linked)-1].InstanceID)
+				if !ok {
+					return nil
+				}
+				return effects.CreateHastyTokenExiledAtNextEndStep(ctx, item.Controller, tmpl, "Mimic Vat")
 			},
 		}},
 	})

@@ -61,23 +61,6 @@ type Populate struct {
 	// is keyed (populatePicked) and carries it, so a table waiting on the
 	// choice is a restore point.
 	ThenTail game.KeyedTail
-
-	// Haste is CreateTokenCopy's "except it has haste"
-	// (TokenCopyGainsHaste), applied to the copy and not to the original,
-	// as data (#4253 sweep, second pass): it rides the keyed pick as its
-	// word, so Determined Iteration's choice is a restore point too.
-	Haste bool
-}
-
-// populateHasteWord is the keyed pick's word for Populate.Haste.
-const populateHasteWord = "haste"
-
-// word is the keyed pick's word: what of the "except" clause is data.
-func (p Populate) word() string {
-	if p.Haste {
-		return populateHasteWord
-	}
-	return ""
 }
 
 // populatePicked is the keyed answer to "choose a creature token you
@@ -86,7 +69,7 @@ func (p Populate) word() string {
 // never reused.
 var populatePicked = game.RegisterChooseCardsThen("choose-cards/populate", func(g *game.Game, r game.CardsChosen) error {
 	ctx, _ := AskedContext(g, r.Asked, r.Chooser, r.Source, nil)
-	p := Populate{ThenTail: r.Tail, Haste: r.Word == populateHasteWord}
+	p := Populate{ThenTail: r.Tail}
 	if len(r.Picked) == 0 {
 		return p.finish(ctx, nil)
 	}
@@ -125,30 +108,24 @@ func (p Populate) Apply(ctx *Context) error {
 		ThenKey:     populatePicked,
 		Asked:       game.NewAskedItem(ctx.Item),
 		Tail:        p.ThenTail,
-		CarryWord:   p.word(),
 	})
 	return nil
 }
 
-// copyOne copies `id` and hands whatever token that made to ThenTail. The
-// event cursor is read before the copy so only tokens THIS populate
-// made are reported: a replacement that doubles the token (Doubling
-// Season) yields two, and a replacement that prevents it yields none.
+// copyOne copies `id` and hands whatever tokens that made to ThenTail, the
+// creation's own keyed tail: a replacement that doubles the token
+// (Doubling Season) reports two, one that prevents it reports none, and
+// one that has to ask first is still told.
 func (p Populate) copyOne(ctx *Context, player, id uuid.UUID) error {
-	cursor := B25LastEventSeq(ctx.Game)
-	var except func(t *game.Card)
-	if p.Haste {
-		except = TokenCopyGainsHaste
+	tmpl, ok := TokenCopyTemplate(ctx.Game, id)
+	if !ok {
+		return p.finish(ctx, nil)
 	}
-	if err := (CreateTokenCopy{
+	return ctx.Game.CreateTokensKeyedForEffect(game.TokenCreation{
 		Controller: player,
-		Copy:       id,
-		N:          1,
-		Except:     except,
-	}).Apply(ctx); err != nil {
-		return err
-	}
-	return p.finish(ctx, B27TokensCreatedByAfter(ctx.Game, player, cursor))
+		Source:     ctx.Source(),
+		Groups:     []game.TokenGroup{{Template: CopiedToken(tmpl), Count: 1}},
+	}, p.ThenTail)
 }
 
 func (p Populate) finish(ctx *Context, created []uuid.UUID) error {
@@ -176,7 +153,7 @@ func populateAllAlike(g *game.Game, ids []uuid.UUID) bool {
 func sameCopiableValues(a, b game.Card) bool {
 	if a.Name != b.Name || a.OracleID != b.OracleID || a.ScryfallID != b.ScryfallID ||
 		a.TypeLine != b.TypeLine || a.Power != b.Power || a.Toughness != b.Toughness ||
-		a.VariableToughness != b.VariableToughness || a.ManaCost != b.ManaCost {
+		a.VariableToughness != b.VariableToughness || a.PTCDADropped != b.PTCDADropped || a.ManaCost != b.ManaCost {
 		return false
 	}
 	return sameStrings(a.Colors, b.Colors) && sameStrings(a.Keywords, b.Keywords)

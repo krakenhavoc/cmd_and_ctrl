@@ -109,5 +109,5 @@ func creatureCardMilledFromAnOpponent(ev game.Event, source *game.Card, _ game.C
 		return false
 	}
 	c, ok := g.LookupCardForEffect(ev.CardID)
-	return ok && c.IsCreature() && c.Owner != source.Controller && g.PlayerByIDForEffect(c.Owner) != nil
+	return ok && c.IsCreature() && g.IsOpponent(source.Controller, c.Owner) && g.PlayerByIDForEffect(c.Owner) != nil
 }

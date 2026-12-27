@@ -233,6 +233,17 @@ type StaticAbility struct {
 	// every declaration to it.
 	GraveyardCDA bool
 
+	// GrowsWithGraveyards declares a layer-7 static that applies to no
+	// object but its own source, reads nothing else but the cards in
+	// graveyards, and never lowers power or toughness when a card is
+	// added to one: Grim Flayer's delirium (#8848). A step that only
+	// takes a permanent off the battlefield then can't shrink a creature
+	// through it (removalMayShrinkLocked). Leaving it unset is always
+	// safe and costs a prompt.
+	// TestGrowsWithGraveyardsStaticsOnlyGrow (cards/effects) holds every
+	// declaration to it.
+	GrowsWithGraveyards bool
+
 	// WhileOwnCounter declares that the static applies to no object but
 	// its own source, and that what it does depends on nothing but
 	// whether that source has a counter of this kind on it: Arixmethes,
@@ -288,6 +299,21 @@ type StaticAbility struct {
 	// TestReadsCreaturesOnlyStaticsIgnoreTapsCardsAndLife (cards/effects)
 	// holds every declaration to it.
 	ReadsCreaturesOnly bool
+
+	// KeywordBlind declares a static that reads no object's keyword
+	// abilities: neither the objects it applies to nor what it gives them
+	// depends on one, beyond adding a keyword its target may already have.
+	// "Golems you control have first strike" (effects.TribalKeywordGrant),
+	// "equipped creature gets +2/+2", Zinnia, Valley's Voice's count of
+	// creatures with base power 1. The trigger-order check reads it for a
+	// batch that grants keywords (trigger_keyword_grant.go, #8089): a
+	// static that does not declare it might be "creatures with flying get
+	// +1/+1", and the batch asks. The registry sets it on the shared
+	// constructors' statics (effects.classifyKeywordBlind), and a card file
+	// may set it on its own. Leaving it unset is always safe and costs a
+	// prompt. TestKeywordBlindStaticsReadNoKeyword (cards/effects) holds
+	// every declaration to it.
+	KeywordBlind bool
 
 	// Anthem is printed metadata for a layer-7c static that gives each
 	// creature it applies to +Power/+Toughness (CR 613.4c): a lord's

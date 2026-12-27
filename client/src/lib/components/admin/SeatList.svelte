@@ -84,7 +84,7 @@
     font-family: var(--font-mono);
     font-size: 10.5px;
     letter-spacing: 0.06em;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .who {
     display: inline-flex;

@@ -29,7 +29,7 @@ import (
 // No simplification.
 func init() {
 	notTheirTurn := func(g *game.Game, ev game.Event, you game.Card) bool {
-		return ev.Kind == game.EventDrawCard && ev.Actor != uuid.Nil && ev.Actor != you.Controller &&
+		return ev.Kind == game.EventDrawCard && ev.Actor != uuid.Nil && g.IsOpponent(you.Controller, ev.Actor) &&
 			g.TurnTallyFor(ev.Actor).CardsDrawn == 1 && !effects.IsActivePlayer(g, ev.Actor)
 	}
 	effects.Register(effects.Spec{

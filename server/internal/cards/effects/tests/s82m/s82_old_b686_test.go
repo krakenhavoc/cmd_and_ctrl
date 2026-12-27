@@ -115,10 +115,10 @@ func TestS82OldB686ChoMannosBlessingGivesProtectionFromTheChosenColor(t *testing
 	effectstest.AnswerColor(t, g, me.ID, "R")
 	effectstest.PassPriorityAroundTable(t, g)
 	c := effectstest.LayeredCard(t, g, bear)
-	if !game.ProtectedFrom(&c, &game.Characteristic{Colors: []string{"R"}}) {
+	if !game.ProtectedFrom(nil, &c, &game.Characteristic{Colors: []string{"R"}}) {
 		t.Error("the enchanted creature has no protection from the chosen colour")
 	}
-	if game.ProtectedFrom(&c, &game.Characteristic{Colors: []string{"G"}}) {
+	if game.ProtectedFrom(nil, &c, &game.Characteristic{Colors: []string{"G"}}) {
 		t.Error("the enchanted creature has protection from a colour that was not chosen")
 	}
 }

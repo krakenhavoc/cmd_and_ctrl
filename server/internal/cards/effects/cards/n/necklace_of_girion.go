@@ -24,12 +24,12 @@ import (
 func init() {
 	const counter = "put a +1/+1 counter on target creature you control"
 	green := effects.WheneverYouCast(effects.OfColor("G"), "Necklace of Girion — "+counter+" (you cast a green spell)",
-		effects.PutPlusOneCounterOnEachLegalTarget)
+		effects.Do(effects.CounterOnChosenTarget{Kind: game.CounterPlusOne, N: 1}))
 	green.Targets = effects.TargetCreature("target creature you control", effects.YouControl())
 	forest := effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 		c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 		return ok && c.IsLand() && c.HasSubtype(source.TextSubtype("Forest"))
-	}, "Necklace of Girion — "+counter+" (a Forest entered)", effects.PutPlusOneCounterOnEachLegalTarget)
+	}, "Necklace of Girion — "+counter+" (a Forest entered)", effects.Do(effects.CounterOnChosenTarget{Kind: game.CounterPlusOne, N: 1}))
 	forest.Targets = effects.TargetCreature("target creature you control", effects.YouControl())
 	effects.Register(effects.Spec{
 		OracleID:     "9f970385-e7c6-40bf-999e-7015693c2250",

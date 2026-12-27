@@ -90,10 +90,9 @@ func TestBotOptionsOffersEveryTierAHostCanBuild(t *testing.T) {
 }
 
 // A server with no model endpoint offers the two free tiers, withholds
-// the two that need a model, and says WHY — the reason is the thing
-// that turns a greyed-out row into a configuration change.
+// the two that need a model, and passes on the host's reason why.
 func TestBotOptionsExplainsAWithheldModelTier(t *testing.T) {
-	const why = "needs a model: set CMDCTRL_OPENAI_ENDPOINT or CMDCTRL_ANTHROPIC_API_KEY"
+	const why = "this server has no AI model for them to use"
 	host := newExplainingHost([]string{"random", "heuristic"}, map[string]string{
 		string(aiseat.TierAssisted): why,
 		string(aiseat.TierStrong):   why,

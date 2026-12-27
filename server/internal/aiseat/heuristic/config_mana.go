@@ -308,6 +308,22 @@ type ManaConfig struct {
 	// Mind Stone was paid with the only Mountain before Bello. On in
 	// DefaultConfig; off in BaselineConfig.
 	RockKeepsRampTarget bool
+	// PlanCastKeepsNext pays for a turn plan's first cast, under
+	// KeepManaSources, from sources that leave the plan's next members
+	// payable, ahead of a held instant the plan does not hold
+	// (plan_keep.go, #8821). Off, the arena's
+	// `heuristic-without:PlanCastKeepsNext`, the payment kept Courageous
+	// Resolve's colours and spent both Mountains on Kinjalli's Sunwing, so
+	// the plan's Wayta, Trainer Prodigy was never cast. On in
+	// DefaultConfig; off in BaselineConfig.
+	PlanCastKeepsNext bool
+	// DropOpaqueRiderMana reads a mana row of the bot's own that the
+	// auto-tapper never plans (`auto_tap_skips`) as one that adds no mana
+	// (opaque_rider_mana.go, #8121). Off, the arena's
+	// `heuristic-without:DropOpaqueRiderMana`, the turn plan counted
+	// Hourglass of the Lost's {W} for an Aethersphere Harvester the
+	// engine never offered. On in DefaultConfig; off in BaselineConfig.
+	DropOpaqueRiderMana bool
 	// KeepHeldByWorth orders, under KeepManaSources, two held instants of
 	// one cost by what holding each is worth (held removal at its best
 	// opposing creature, a counterspell at CounterValue), so the reserve
@@ -636,6 +652,9 @@ func manaDefaults(c *ManaConfig) {
 	c.KeepManaSources = true
 	// #8120: and a rock's payment keeps the card it ramps into.
 	c.RockKeepsRampTarget = true
+	c.PlanCastKeepsNext = true
+	// #8121: a row auto-pay never plans is no mana.
+	c.DropOpaqueRiderMana = true
 	// #8513: the worthier held instant of one cost is kept first.
 	c.KeepHeldByWorth = true
 	// #8048: and between rocks of one price, the one that makes the colours the hand needs.
@@ -750,6 +769,8 @@ func manaBaseline(c *ManaConfig) {
 	c.LookPickFarDiscount = false
 	c.KeepManaSources = false
 	c.RockKeepsRampTarget = false
+	c.PlanCastKeepsNext = false
+	c.DropOpaqueRiderMana = false
 	c.KeepHeldByWorth = false
 	c.RockTieColours = false
 	c.RockKeepsHoldColours = false

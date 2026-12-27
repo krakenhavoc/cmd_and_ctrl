@@ -422,3 +422,41 @@ func eotHasAbilityForTest(abilities []string, kw string) bool {
 	}
 	return false
 }
+
+// CR 800.4m covers "until a specific point in that turn" too: a player who
+// has left begins no end step and no cleanup step, so "until the end of
+// your next turn" and "until your next end step" end as the turn that holds
+// that moment would have begun. The first used to run on to the end of the
+// next player's turn, the second for the rest of the game.
+func TestUntilAPointInYourNextTurnEndsWhenADepartedPlayersTurnWouldHaveBegun(t *testing.T) {
+	for name, stamp := range map[string]func(*Game, *Player) Duration{
+		"until the end of your next turn": func(g *Game, p *Player) Duration { return g.UntilEndOfYourNextTurnDuration(p.ID) },
+		"until your next end step":        func(g *Game, p *Player) Duration { return g.UntilYourNextEndStepDuration(p.ID) },
+	} {
+		t.Run(name, func(t *testing.T) {
+			g := newFourPlayerActiveGame(t)
+			me, leaver := g.Seats[0], g.Seats[2]
+			bear := pushScopedTestCreature(g, me.ID, 2, 2)
+			var d Duration
+			g.WithWriteLock(func() { d = stamp(g, leaver) })
+			registerDurationMarker(g, bear, d, name)
+			if err := g.Concede(leaver.ID); err != nil {
+				t.Fatalf("Concede: %v", err)
+			}
+			if len(g.ScopedEffects) != 1 {
+				t.Fatal("conceding ended the effect at once; CR 800.4m says it waits")
+			}
+			advanceOneTurn(t, g) // seat 1
+			if len(g.ScopedEffects) != 1 {
+				t.Fatal("the effect ended on seat 1's turn")
+			}
+			advanceOneTurn(t, g) // seat 2 is stepped over, to seat 3
+			if g.Turn.ActiveSeat != 3 {
+				t.Fatalf("active seat %d, want 3", g.Turn.ActiveSeat)
+			}
+			if len(g.ScopedEffects) != 0 {
+				t.Error("the departed player's turn would have begun and the effect is still live")
+			}
+		})
+	}
+}

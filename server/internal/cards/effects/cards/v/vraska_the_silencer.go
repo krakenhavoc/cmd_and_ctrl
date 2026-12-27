@@ -44,7 +44,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				dead, ok := effects.DiedCreature(ev, g)
-				return ok && !effects.IsToken(dead) && effects.LeftUnderControlOf(ev, dead) != source.Controller
+				return ok && !effects.IsToken(dead) && g.IsOpponent(source.Controller, effects.LeftUnderControlOf(ev, dead))
 			}, "Vraska, the Silencer — you may pay {1}; if you do, return that card to the battlefield tapped under your control as a Treasure artifact",
 				func(g *game.Game, item *game.StackItem) error {
 					dead := effects.NewContext(g, item).Trigger().Event.CardID

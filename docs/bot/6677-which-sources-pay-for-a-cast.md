@@ -114,6 +114,21 @@ only Mountain before Bello, Bard of the Brambles. On 10010300, Sol Ring
 was paid with Atsushi's second red source while Terminate's reserve held
 the first. `heuristic-without:RockKeepsRampTarget` turns it off.
 
+**A turn plan's next cast comes first (#8821).** The prices above are made
+before the window's moves exist, so they can't read the turn plan. With
+`Config.PlanCastKeepsNext` (on, `plan_keep.go`), the heuristic checks its plan
+once it has chosen it. If the sources the first cast locks don't pay the
+plan's later members, the decision carries new prices
+(`aiseat.Decision.KeepPrices`). They reserve the later members first, in the
+order the plan pays them, including any it holds for the end step. The runner
+asks the enumerator for that one card's moves again with those prices and
+plays the same cast with the new locks. If the same cast isn't offered, it
+plays the move it had. On seed 12810301, Kinjalli's Sunwing was paid with both
+Mountains to keep Courageous Resolve's mana, and the plan's Wayta, Trainer
+Prodigy was stranded. The decision log's move list still shows the locks as
+first offered; a decision with `keep_prices` was paid with others.
+`heuristic-without:PlanCastKeepsNext` turns it off.
+
 Inside a reserve, a creature or a utility land is taken before a plain
 source that is just as flexible, so the reserve keeps it untapped too. If
 that starves the cast, the reserve is tried again preferring the plain

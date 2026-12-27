@@ -42,7 +42,7 @@ func init() {
 			Condition: func(g *game.Game, controller, _ uuid.UUID) bool {
 				mine := effects.B03LandsControlled(g, controller)
 				for _, p := range g.Seats {
-					if p == nil || p.Eliminated || p.ID == controller {
+					if p == nil || p.Eliminated || !g.IsOpponent(controller, p.ID) {
 						continue
 					}
 					if effects.B03LandsControlled(g, p.ID) >= mine+2 {

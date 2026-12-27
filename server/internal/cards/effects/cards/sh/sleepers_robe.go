@@ -32,7 +32,7 @@ func init() {
 		},
 		Triggered: []game.TriggeredAbility{
 			effects.OptionalDraw(effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return ev.Target != source.Controller && effects.AttachedCreatureDealtCombatDamageToPlayer(ev, source, g)
+				return g.IsOpponent(source.Controller, ev.Target) && effects.AttachedCreatureDealtCombatDamageToPlayer(ev, source, g)
 			}, "Sleeper's Robe — draw a card", effects.Do(effects.DrawCards{N: 1})), "Sleeper's Robe — draw a card?", 1),
 		},
 	})

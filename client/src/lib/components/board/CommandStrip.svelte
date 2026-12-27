@@ -43,6 +43,7 @@
     class="command-strip"
     class:compact
     class:row
+    style:--strip-cards={cards.length}
     role="group"
     aria-label={L.commandZone(seat.name, seat.command?.count ?? cards.length)}
   >
@@ -122,7 +123,7 @@
     font-family: var(--font-ui);
     font-size: 11px;
     letter-spacing: 0.01em;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-weight: 600;
     white-space: nowrap;
     pointer-events: none;

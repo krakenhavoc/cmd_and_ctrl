@@ -855,6 +855,10 @@ describe("option_pick and entry_controller, inline when short", () => {
       }),
     );
     const dlg = expectInDock(c, "Torment of Hailfire — choose one");
+    // The caster gets this prompt too (Fact or Fiction asks its own
+    // controller for an opponent), so the hint names nobody's spell.
+    expect(dlg.textContent).toContain("Every option is one you can take.");
+    expect(dlg.textContent).not.toContain("Someone else");
     expect(dlg.querySelector(".dock-row.stack")).not.toBeNull();
     keydown("Enter");
     keydown("Escape");
@@ -1034,6 +1038,68 @@ describe("game over, in the dock", () => {
     expect(corner().disabled).toBe(false);
     click(corner());
     expect(location.hash).toBe("#/lobby");
+  });
+});
+
+// A rematch hands this tab the new table's session while the old board is
+// still mounted, one task before the route changes. The old table's client
+// must not follow it: it redialled the old table with the new table's token
+// and cleared the snapshot under the board, which threw while it was being
+// taken down and left it behind.
+describe("a rematch, from the finished table", () => {
+  const NEXT_SEAT = "9-next";
+  const ended = (): GameView =>
+    table({
+      state: "ended",
+      seats: [
+        { ...seat(ME, "Me", 0), is_host: true } as unknown as PlayerView,
+        { ...seat(OPP, "Opp", 1), eliminated: true } as PlayerView,
+      ],
+    } as Partial<GameView>);
+  const answer = (status: number): Response => {
+    const next = playerSession();
+    return new Response(
+      JSON.stringify({
+        token: "tok-next",
+        expires_at: next.expiresAt,
+        principal: { ...next.principal, game_id: "game-2", player_id: NEXT_SEAT },
+        player_id: NEXT_SEAT,
+        game: { id: "game-2" },
+      }),
+      { status },
+    );
+  };
+
+  it("keeps the old board's connection and snapshot until the page changes", async () => {
+    location.hash = "#/games/game-1";
+    const c = await mountGame(ended());
+    const socket = FakeSocket.last;
+    await armGameOver();
+    (globalThis as Record<string, unknown>).fetch = () => Promise.resolve(answer(200));
+    click(buttons(dialogNamed(dockOf(c), "game over")!, "Rematch")[0]);
+    await vi.waitFor(() => expect(location.hash).toBe("#/lobby"));
+    flushSync();
+    // The tab holds the new seat...
+    expect(get(session)?.token).toBe("tok-next");
+    // ...and the old table was neither redialled nor blanked.
+    expect(FakeSocket.last).toBe(socket);
+    expect(c.querySelector('[data-testid="board-stub"]')).not.toBeNull();
+  });
+
+  it("follows the session again when the rematch could not be made", async () => {
+    location.hash = "#/games/game-1";
+    const c = await mountGame(ended());
+    const socket = FakeSocket.last;
+    await armGameOver();
+    (globalThis as Record<string, unknown>).fetch = () => Promise.resolve(answer(409));
+    click(buttons(dialogNamed(dockOf(c), "game over")!, "Rematch")[0]);
+    await new Promise((r) => setTimeout(r, 20));
+    flushSync();
+    expect(location.hash).toBe("#/games/game-1");
+    session.set({ ...playerSession(), token: "tok-renewed" });
+    flushSync();
+    expect(FakeSocket.last).not.toBe(socket);
+    expect(FakeSocket.last!.url).toContain("tok-renewed");
   });
 });
 

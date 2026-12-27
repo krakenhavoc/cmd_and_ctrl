@@ -369,3 +369,73 @@ func TestGameCreatorEndpoint_MissingDiscordID(t *testing.T) {
 		t.Errorf("missing discord_id: got %d, want 400", resp.StatusCode)
 	}
 }
+
+// A session with no account is told about its own table and no other, live
+// or archived (#8943). Before, one click on a practice game was enough to
+// read every table's name and players.
+func TestListGamesShowsAGuestOnlyTheirOwnTable(t *testing.T) {
+	srv, l, a := newTestHTTPStack(t)
+	mine, err := l.Create("Mine")
+	if err != nil {
+		t.Fatalf("Create: %v", err)
+	}
+	other, err := l.Create("Somebody else's")
+	if err != nil {
+		t.Fatalf("Create: %v", err)
+	}
+	retired, err := l.Create("Retired")
+	if err != nil {
+		t.Fatalf("Create: %v", err)
+	}
+	if _, err := l.SetArchived(retired.ID, true); err != nil {
+		t.Fatalf("Archive: %v", err)
+	}
+
+	list := func(token, path string) map[uuid.UUID]bool {
+		t.Helper()
+		resp := doGet(t, srv, path, token)
+		defer resp.Body.Close()
+		if resp.StatusCode != http.StatusOK {
+			t.Fatalf("GET %s: got %d, want 200", path, resp.StatusCode)
+		}
+		var body listResponse
+		if err := json.NewDecoder(resp.Body).Decode(&body); err != nil {
+			t.Fatalf("decode: %v", err)
+		}
+		ids := map[uuid.UUID]bool{}
+		for _, g := range body.Games {
+			ids[g.ID] = true
+		}
+		return ids
+	}
+	issue := func(p auth.Principal) string {
+		t.Helper()
+		tok, _, err := a.Issue(t.Context(), p, time.Hour)
+		if err != nil {
+			t.Fatalf("Issue: %v", err)
+		}
+		return tok
+	}
+
+	for name, p := range map[string]auth.Principal{
+		"player":    {Role: auth.RolePlayer, GameID: mine.ID, PlayerID: uuid.New()},
+		"spectator": {Role: auth.RoleSpectator, GameID: mine.ID},
+	} {
+		tok := issue(p)
+		if got := list(tok, "/games"); len(got) != 1 || !got[mine.ID] {
+			t.Errorf("guest %s: GET /games lists %v, want only %s", name, got, mine.ID)
+		}
+		if got := list(tok, "/games?archived=1"); len(got) != 0 {
+			t.Errorf("guest %s: the archived list has %d tables, want none", name, len(got))
+		}
+	}
+	// A practice table or a draft match is never listed, so its guest gets
+	// an empty list, not the room.
+	unlisted := issue(auth.Principal{Role: auth.RolePlayer, GameID: uuid.New(), PlayerID: uuid.New()})
+	if got := list(unlisted, "/games"); len(got) != 0 {
+		t.Errorf("guest at an unlisted table: %d tables, want none", len(got))
+	}
+	if got := list(adminToken(t, srv), "/games"); !got[mine.ID] || !got[other.ID] {
+		t.Errorf("admin: GET /games lists %v, want every live table", got)
+	}
+}

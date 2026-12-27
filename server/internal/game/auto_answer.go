@@ -538,6 +538,13 @@ func (g *Game) AutoAnswerTriggerOrder(choiceID uuid.UUID, order []uuid.UUID) (ui
 			// No rule answered, so there is no key: the chooser's notice
 			// has nothing to offer "Ask me next time" for.
 			ev.Call, ev.Label, ev.AnswerKey = AutoAnswerCallCantPay, c.PayCost, ""
+			if c.LifeCost > 0 {
+				// #9049: the life is part of what couldn't be paid.
+				if ev.Label != "" {
+					ev.Label += " and "
+				}
+				ev.Label += strconv.Itoa(c.LifeCost) + " life"
+			}
 		}
 	case PendingChoiceTriggerPrompt:
 		ev.Call = AutoAnswerCallNo
