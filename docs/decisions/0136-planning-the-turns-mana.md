@@ -1361,6 +1361,18 @@ Left out: a land face (played, not cast), a fused cast (CR 702.102, both halves 
 
 **Back-out** is in `tests/a/autotap_tap74_rider_swap_test.go`. Reverting `swapSpendsNoDearer` to `noDearerThan(first)` fails `TestAutoTapGivesUpAHeldBackRiderForAHeldCard`. `TestAutoTapStillHoldsForgersFoundryBackWithNothingAtStake` is the guard and passes both ways.
 
+### Amendment 2026-12-27: one more tap may float a two-mana source's spare for a held card ([#8734](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8734))
+
+**Why.** tap74's probe found bounce lands paying a two-mana cost exactly and stranding a held card. On the Jump Scare precon's board, Simic Growth Chamber paid Stratus Dancer's `{1}{U}` with its `{G}`, beside Mind Stone, and a held Elvish Mystic was never offered. The Chamber and Mind Stone pay `{1}{U}` and float the `{G}`. #7905 counts floating mana toward a held card cast in the same step, and #7038 allows one more tap, but neither step could reach that plan: the climb only leaves sources out, and the solver never overpays.
+
+**What changes.** After `oneMoreTapLocked`, `floatOneMoreLocked` (`autotap_held_float_more.go`) solves once for each held card that can be cast before the pool empties (`heldCard.now`). It solves for the payment's cost plus that card's coloured pips, and judges the plan against the payment's own cost. It takes the plan only when it leaves strictly more held cards payable with the floating mana spent (`floatPayable`), and no fewer from the untapped sources. It is held to #7038's bound: one permanent more than the first plan, and nothing else dearer. It books only plain sources. It books no restricted source, because `floatAfter` reads what a source makes and not what its mana may be spent on: Ancient Ziggurat's mana would float toward a held Lightning Bolt. It books no dear source either (energy, life, a sacrifice, a once-a-turn ability), which stays a last resort (#6933).
+
+**Not covered.** A costed source's spare (a filter land funded by a land, a Signet chain) goes through the costed planner, and `floatAfter` doesn't read it. #8734 stays open for those rows.
+
+**Never weaker or stronger.** Ordering only: the payment still pays the cost it was asked for, from the same candidates, carried out on a clone first. With nothing held, or a held card for a later step, nothing changes.
+
+**Back-out** is in `tests/a/autotap_tap74_float_more_test.go`. Dropping the step fails `TestAutoTapFloatsABounceLandsSpareForAHeldCard` and `TestAutoTapFloatsARotFarmsGreenForAHeldCreature`. `TestAutoTapPaysWithABounceLandAloneWithNothingHeld` and the two `TestAutoTapFloatsNothing...` tests are guards and pass both ways.
+
 ## Measurements
 
 PRs 4c and 5 add their rows under PR 2's baseline, and PR 6 records the exit run against P1–P7. PRs 4, 4b and 4d reported theirs in their pull requests (#2752, #2776, #2778).
