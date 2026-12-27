@@ -29,7 +29,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{{
 			Watches: []game.EventKind{game.EventBeginEndStep},
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return effects.B14OpponentsEndStepBegan(ev, source) && !castACreatureSpell(g, ev.Actor)
+				return effects.B14OpponentsEndStepBegan(ev, source, g) && !castACreatureSpell(g, ev.Actor)
 			},
 			Key: label,
 			Effect: effects.Do(effects.If{

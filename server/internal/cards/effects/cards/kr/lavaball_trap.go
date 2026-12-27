@@ -49,7 +49,7 @@ func init() {
 
 func anOpponentHadTwoOrMoreLandsEnterThisTurn(g *game.Game, controller uuid.UUID) bool {
 	for _, p := range g.Seats {
-		if p != nil && p.ID != controller && g.EnteredWithCardTypeThisTurn(p.ID, "land") >= 2 {
+		if p != nil && effects.PlayerIsAnOpponent(g, controller, p.ID) && g.EnteredWithCardTypeThisTurn(p.ID, "land") >= 2 {
 			return true
 		}
 	}

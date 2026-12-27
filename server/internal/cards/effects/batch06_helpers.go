@@ -42,7 +42,7 @@ func B06EnteredThisTurn(g *game.Game, cardID uuid.UUID) bool {
 // opponent.
 func b06AnOpponentLostAtLeastThisTurn(g *game.Game, controller uuid.UUID, n int) bool {
 	for _, p := range g.Seats {
-		if p == nil || p.ID == controller {
+		if p == nil || !PlayerIsAnOpponent(g, controller, p.ID) {
 			continue
 		}
 		if g.TurnTallyFor(p.ID).LifeLost >= n {

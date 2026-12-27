@@ -1,8 +1,6 @@
 package effects
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
@@ -54,7 +52,7 @@ func init() {
 // blackBoltTargetedByAnOpponent is "Black Bolt becomes the target of a spell
 // or ability an opponent controls": the event names the source and its Actor,
 // the controller of the targeting spell or ability, is someone else.
-func BlackBoltTargetedByAnOpponent(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+func BlackBoltTargetedByAnOpponent(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 	return ev.Kind == game.EventBecomesTarget && ev.CardID == source.InstanceID &&
-		ev.Actor != uuid.Nil && ev.Actor != source.Controller
+		ActorIsAnOpponent(ev, source, g)
 }

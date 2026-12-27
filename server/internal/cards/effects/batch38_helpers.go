@@ -101,7 +101,7 @@ func B38ThisDealtCombatDamageToAnOpponent(ev game.Event, source *game.Card, g *g
 		return false
 	}
 	p := g.PlayerByIDForEffect(ev.Target)
-	return p != nil && p.ID != source.Controller
+	return p != nil && PlayerIsAnOpponent(g, source.Controller, p.ID)
 }
 
 // --- resolution choices --------------------------------------------

@@ -134,7 +134,7 @@ func B27SelfEnteredUntapped(ev game.Event, source *game.Card) bool {
 func B27OtherOpponents(g *game.Game, controller, except uuid.UUID) []uuid.UUID {
 	var out []uuid.UUID
 	for _, p := range g.Seats {
-		if p == nil || p.Eliminated || p.ID == controller || p.ID == except {
+		if p == nil || p.Eliminated || !PlayerIsAnOpponent(g, controller, p.ID) || p.ID == except {
 			continue
 		}
 		out = append(out, p.ID)

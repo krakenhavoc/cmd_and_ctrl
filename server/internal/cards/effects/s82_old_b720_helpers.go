@@ -48,7 +48,7 @@ func OldB720BecomesACreatureSized(subtypes []string, size func(g *game.Game, ite
 // source's controller. `match` narrows it (nonbasic), nil accepts any land.
 func OldB720AnOpponentPlayedALand(match CardPredicate) When {
 	return func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-		if !B20LandPlayed(ev, g) || ev.Actor == uuid.Nil || ev.Actor == source.Controller {
+		if !B20LandPlayed(ev, g) || !ActorIsAnOpponent(ev, source, g) {
 			return false
 		}
 		c, ok := g.LookupCardForEffect(ev.CardID)

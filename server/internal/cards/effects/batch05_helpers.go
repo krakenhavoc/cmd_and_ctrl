@@ -69,7 +69,7 @@ func B05OpponentControlsMoreLands(g *game.Game, controller uuid.UUID) bool {
 	}
 	mine := counts[controller]
 	for _, p := range g.Seats {
-		if p == nil || p.Eliminated || p.ID == controller {
+		if p == nil || p.Eliminated || !PlayerIsAnOpponent(g, controller, p.ID) {
 			continue
 		}
 		if counts[p.ID] > mine {

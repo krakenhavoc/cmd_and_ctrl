@@ -28,8 +28,8 @@ func init() {
 				effects.Do(effects.TargetPlayerDiscardsAtRandom{N: 1})),
 				effects.TargetPlayer("target opponent", effects.Opponent())),
 				"Nath of the Gilt-Leaf — have target opponent discard a card at random?"),
-			effects.Optional(effects.On(game.EventDiscardCard, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return effects.B18OpponentDiscarded(ev, source)
+			effects.Optional(effects.On(game.EventDiscardCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				return effects.B18OpponentDiscarded(ev, source, g)
 			},
 				"Nath of the Gilt-Leaf — you may create a 1/1 green Elf Warrior creature token",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 green Elf Warrior"), N: 1})),
