@@ -102,8 +102,11 @@ func TestPushKeepsAManaCreatureTheKillDoesNotNeed(t *testing.T) {
 	if offSent[elves] != 1 {
 		t.Fatalf("switch off: the Elves stayed home, so the test shows nothing: %v", offReasons)
 	}
-	if !strings.Contains(strings.Join(offReasons, "|"), elves+" (attack: all-in for the kill (+25.00))") {
-		t.Errorf("switch off: want the Elves all-in at +25.00, got %v", offReasons)
+	// The score itself moves with other attack terms (develop's attack
+	// changes took it from +25.00 to +24.95), so read the reason, not the
+	// number.
+	if !strings.Contains(strings.Join(offReasons, "|"), elves+" (attack: all-in for the kill (+") {
+		t.Errorf("switch off: want the Elves sent all-in for the kill, got %v", offReasons)
 	}
 }
 
