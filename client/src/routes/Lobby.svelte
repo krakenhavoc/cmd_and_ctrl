@@ -1432,7 +1432,7 @@
     unlistedOpen = null;
     if (id === null) return;
     void fetchSeatTable(id).then((t) => {
-      if (id === unlisted && t && !t.archived_at) unlistedOpen = id;
+      if (id === unlisted && t?.id === id && !t.archived_at) unlistedOpen = id;
     });
   });
   const now = $derived(nowTables(visibleGames));
