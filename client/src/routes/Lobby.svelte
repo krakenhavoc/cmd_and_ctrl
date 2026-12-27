@@ -174,6 +174,10 @@
   let newName = $state("");
   let busy = $state(false);
   let loaded = $state(false);
+  // Why the last read of the tables failed, until one succeeds, and
+  // whether any has: with none, the page can't say there are no tables.
+  let listError = $state("");
+  let listed = $state(false);
 
   // --- creating a table, and the last setup (ADR 0110 §5) ---------
   //
@@ -705,10 +709,12 @@
       await loadInvites(list);
       void loadCardSettings(list);
       games = list;
+      listed = true;
       if (isAdmin) archived = await listGames({ archived: true });
       else archived = [];
+      listError = "";
     } catch (err) {
-      error = err instanceof LobbyApiError ? err.message : "list failed";
+      listError = err instanceof LobbyApiError ? err.message : "list failed";
     } finally {
       loaded = true;
     }
@@ -1572,8 +1578,9 @@
     return items;
   }
 
-  // Poll while a table in Now can change (the lobby has no WebSocket),
-  // and re-read on focus, so seats, decks, turns and life totals keep up.
+  // Poll while a table in Now can change (the lobby has no WebSocket) or
+  // the last read failed, and re-read on focus, so seats, decks, turns and
+  // life totals keep up.
   const POLL_MS = 5000;
   onMount(() => {
     void refresh();
@@ -1589,7 +1596,7 @@
       .then((r) => (prebuiltDecks = r.decks ?? []))
       .catch(() => undefined);
     const t = setInterval(() => {
-      if (now.length > 0) void refresh();
+      if (now.length > 0 || listError) void refresh();
     }, POLL_MS);
     const onFocus = (): void => void refresh();
     const onVisible = (): void => {
@@ -1924,6 +1931,9 @@
     {#if error}
       <p class="error">{error}</p>
     {/if}
+    {#if listError}
+      <p class="error" role="alert">{listError}</p>
+    {/if}
 
     <!-- ADR 0215 §2: scheduled tables, above Now. Draws nothing when
          there is nothing to list. -->
@@ -1932,9 +1942,13 @@
     {/if}
 
     <section class="now" aria-labelledby="now-h">
-      <h2 class="sec-h" id="now-h">Now <span class="count">{now.length}</span></h2>
+      <h2 class="sec-h" id="now-h">
+        Now <span class="count">{listed || !listError ? now.length : ""}</span>
+      </h2>
 
-      {#if now.length === 0}
+      {#if listError && !listed}
+        <!-- Nothing has been read yet, so nothing is said about tables. -->
+      {:else if now.length === 0}
         {#if joinBox === "code"}
           <!-- ADR 0112 §1 item 7: a signed-in person with no tables. -->
           <div class="empty-card">
