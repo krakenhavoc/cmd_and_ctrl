@@ -8909,3 +8909,55 @@ rampage and flanking, which have no footprint yet.
 
 **Back-out.** Restoring the closures, dropping the `melee/pump` row, `pumpsCommuteOn` and the two fields brings the
 prompts back.
+
+## Amendment 2026-12-27 (ninety-third) — lifegain payoffs with footprints, and a static that turns on at a count of its own counters (#8709) · Accepted · S75
+
+The trig100 audit (#8709) put pairs of catalog lifegain and drain triggers under one player on four-seat boards, then
+had a creature enter, a creature of theirs die, or that player gain 3 life. Entering and dying asked nothing. Gaining
+life asked in 33 of 91 pairs, and 12 more beside Heliod, Sun-Crowned. Both orders of every one left the same life totals
+and counters.
+
+1. **Enduring Tenacity is Sanguine Bond's row.** `WheneverYouGainLifeTargetOpponentLosesThatMuch`, with the label it had.
+   Its closure read the amount off the triggering event; the row freezes it in `Params.Amount` as the item is built.
+   `TargetPlayerLosesItemAmount` falls back to the event's amount for an item that froze none, so a Tenacity trigger
+   saved before this change still drains what was gained.
+2. **Archangel of Thune and Heliod declare their steps.** Archangel's body is `CounterOnEachCreatureYouControl{N: 1}`
+   (Cathars' Crusade, forty-first amendment) and Heliod's is `CounterOnChosenTarget` (#8089). Both make the same
+   placements as the closures they replace.
+3. **A static that turns on at a count of its own counters.** `StaticAbility.WhileOwnCounterAtLeast` refines
+   `WhileOwnCounter` (#8616) from "a counter" to "at least N": the static reaches only its source, and only by whether
+   that source has N or more counters of the kind. Voice of the Blessed's flying and vigilance (four +1/+1 counters) and
+   indestructible (ten) declare it, with `SelfOnly`. `objectInertLocked` already sets such statics aside, so a counter
+   on Voice is no longer a write to the rules every item resolves under.
+4. **A batch that could carry the count across N keeps asking** (`ownCounterThresholdCrossedLocked`, beside
+   `lastCounterTakenLocked`). The count is known only for the permanent's own items whose every step puts counters on
+   or takes them off their source, or touches only players. Any other item that changes the permanent, such as
+   Archangel's counter on each creature, can change the count by an amount the check doesn't bound, so it keeps the
+   prompt. The bound is crossed when the count before the batch and the count after all the known additions (or all the
+   known removals) fall on different sides of N.
+   `TestWhileOwnCounterStaticsReadOnlyWhetherOneIsThere` now checks each declaration off at N - 1 and at 0, and the
+   same at N as at N + 6.
+
+5. **Two +1/+1 counter items on one permanent commute** (`plusCountersCommuteOn`, beside the ninety-second
+   amendment's `pumpsCommuteOn`). "A tie on one object asks" now skips an object both items write when every step of
+   each is `FootprintCounterOnSource`, `FootprintCounterOnEachCreature` or `FootprintCounterOnTargets` of N +1/+1
+   counters. The object ends with the sum in either order, and a +1/+1 counter only raises toughness, so nothing dies
+   between them. A rules-bearing object keeps the tie, a threshold static is item 4's, and a trigger on a counter
+   being placed is a reactor, read apart. Archangel beside Ajani's Pridemate, Karlov or a second Archangel, and Heliod
+   beside Pridemate, asked "These triggers both change Ajani's Pridemate".
+
+What still asks: Archangel beside Voice of the Blessed (item 4), and the 54 lifegain and death-payoff rows the wide pass
+found with no footprint, filed as #8726.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `game/trigger_pumps_commute_8683_test.go`: the counter commute holds only for +1/+1-counter-only items.
+- `effects/tests/to/trigger_order_lifegain_8709_test.go`: fourteen pairs (Tenacity, Archangel, Heliod and Voice beside
+  Pridemate, Karlov, Sanguine Bond, Blight-Priest, Epicure of Blood, Dina, and two Archangels) give no prompt and leave the life totals and counters
+  the printed text gives. On the base each asked. Two Voices give no prompt and get one counter each. Voice at three
+  counters beside Pridemate, and Voice beside Archangel, still ask. A Tenacity item with no frozen amount drains 3.
+
+**Back-out.** Restoring the four rows' closures, dropping `WhileOwnCounterAtLeast` from Voice and dropping
+`plusCountersCommuteOn` brings the prompts back.

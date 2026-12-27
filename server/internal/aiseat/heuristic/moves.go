@@ -1786,6 +1786,9 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	// #7451: a modal bullet that helps the player it picks is priced by
 	// the help, not as damage at that player (player_bullets.go).
 	targetV += p.playerBulletDelta(st, card, cp, targets, castEntry)
+	// #8710: a modal graveyard exile is priced by the graveyard it takes
+	// (mode_graveyard_exile.go).
+	targetV += p.modeGraveyardExileDelta(st, card, cp, targets, castEntry)
 	// bot132: a Curse at a player is priced by the seat that keeps it
 	// (curse_player.go).
 	targetV += p.curseTargetDelta(st, card, targets)

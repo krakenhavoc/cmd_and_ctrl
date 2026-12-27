@@ -132,6 +132,17 @@ type ChoosePlayer struct {
 	// (an opponent who separates piles).
 	Purpose game.ControlPurpose
 
+	// Decides marks a question whose answer is the player who then makes
+	// a choice: "an opponent separates those cards into two piles", "an
+	// opponent chooses one of the piles", "an opponent guesses". At a
+	// table with a limited range where nobody the card admits is within
+	// its controller's range, that player is not chosen but found: the
+	// closest one to the controller's left (CR 801.5c). Leave it false
+	// when the chosen player is the one the effect then happens to
+	// ("that player gains control of it"): CR 801.5a and 801.10 cover
+	// those.
+	Decides bool
+
 	// ThenKey is the rest of the card, a registered continuation
 	// (ChoosePlayerThen, #4253), and Carry the IDs it is handed. It runs
 	// once the answer is in (or once it is settled that there is none),
@@ -177,6 +188,16 @@ func (c ChoosePlayer) Apply(ctx *Context) error {
 	}
 	carry := append([]uuid.UUID{ctx.Controller()}, c.Carry...)
 	asked := game.NewAskedItem(ctx.Item)
+	if c.Decides {
+		// CR 801.5c: nobody who could decide is in range, so the closest
+		// one to the controller's left decides, and nobody is asked.
+		if d := ctx.Game.ClosestDeciderToTheLeftForEffect(ctx.Controller(), exceptPlayers(pool, c.Except)); d != uuid.Nil {
+			return ctx.Game.RunOptionPickThenForEffect(c.ThenKey, game.OptionPicked{
+				Chooser: chooser, Source: ctx.Source(), Index: 0, Option: &game.ChoiceOption{Player: d},
+				Carry: carry, Asked: asked.StackItem(),
+			})
+		}
+	}
 	if ctx.Game.QueueChoosePlayerForEffect(game.ChoosePlayerPrompt{
 		Chooser:  chooser,
 		Among:    exceptPlayers(pool, c.Except),

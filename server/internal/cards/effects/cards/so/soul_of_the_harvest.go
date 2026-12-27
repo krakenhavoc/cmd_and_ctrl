@@ -29,9 +29,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"trample"},
 		Triggered: []game.TriggeredAbility{
-			effects.OptionalDraw(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return effects.B15AnotherNontokenCreatureYouControlEntered(ev, source, g)
-			}, "Soul of the Harvest — draw a card", effects.Do(effects.DrawCards{N: 1})), "Soul of the Harvest — draw a card?", 1),
+			effects.OptionalDraw(effects.On(game.EventETB, effects.AnotherNontokenCreatureEnteredUnderYourControl, "Soul of the Harvest — draw a card", effects.Do(effects.DrawCards{N: 1})), "Soul of the Harvest — draw a card?", 1),
 		},
 	})
 }

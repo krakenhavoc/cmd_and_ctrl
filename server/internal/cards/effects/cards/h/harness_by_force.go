@@ -16,7 +16,7 @@ func init() {
 		OracleID:     "8c7e2596-6c21-4ce0-95dc-5b4dccb4090a",
 		Name:         "Harness by Force",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerCombatGrant},
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerCombatGrant},
 		Targets:      effects.TargetCreature("any number of target creatures").WithCount(0, 0),
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsMorePerTargetBeyondFirst("{2}{R}", "Strive — This spell costs {2}{R} more to cast for each target beyond the first."),

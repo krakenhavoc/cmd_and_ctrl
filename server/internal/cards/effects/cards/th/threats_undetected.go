@@ -59,6 +59,7 @@ var threatsUndetectedChooseTail = effects.CardTail("threats-undetected/choose", 
 	return effects.ChoosePlayer{
 		Among:    effects.Opponents,
 		Question: "Threats Undetected — choose an opponent to pick two of the revealed cards to shuffle into your library",
+		Decides:  true,
 		ThenKey:  threatsUndetectedOpponent,
 		Carry:    o.IDs,
 	}.Apply(ctx)

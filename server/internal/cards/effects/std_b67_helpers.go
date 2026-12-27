@@ -28,3 +28,12 @@ func ModeTargetPlayerDraws(_ *game.StackItem, ctx *Context, occ int) error {
 	}
 	return DrawCards{Player: t.ID, N: 1}.Apply(ctx)
 }
+
+// WithEmptyWithoutTargets is p declaring EmptyWhen "without_targets"
+// (#8414, #8689): a spell whose every target clause can pick none, and
+// whose whole effect is on what they pick, does nothing cast with no
+// target, so the bot prices that cast below passing.
+func WithEmptyWithoutTargets(p game.Purpose) game.Purpose {
+	p.EmptyWhen = game.EmptyWithoutTargets
+	return p
+}

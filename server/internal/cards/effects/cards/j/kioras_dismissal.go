@@ -18,7 +18,7 @@ func init() {
 		OracleID:     "6f866b14-dcdd-4c7d-b935-6db431d83b86",
 		Name:         "Kiora's Dismissal",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerRemove},
 		Targets:      effects.TargetPermanent("any number of target enchantments", effects.Enchantment()).WithCount(0, 0),
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsMorePerTargetBeyondFirst("{U}", "Strive — This spell costs {U} more to cast for each target beyond the first."),

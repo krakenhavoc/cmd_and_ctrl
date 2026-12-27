@@ -124,6 +124,11 @@ type conformanceCase struct {
 	// setup arranges the board before the probe, under the write lock:
 	// an If's condition made to hold (#3033).
 	setup func(t *testing.T, g *game.Game, me *game.Player, src uuid.UUID)
+	// castCost gives the item a triggering cast: an artifact spell of mine
+	// with this mana cost, on the stack as the probe runs, paid from a pool
+	// of white (CreateTokenThenPutPlusOneCounters' "that spell's mana
+	// value", #8673). Nothing resolves it.
+	castCost string
 	// x is the item's XValue, as XFromCast stamps it (CreateXByXToken).
 	x int
 	// amount is the item's Params.Amount, as a row's Build freezes it
@@ -532,6 +537,17 @@ var footprintConformanceCases = map[string]conformanceCase{
 	}}, effects.EachOpponentLosesLife{N: 2}, func(_ *testing.T, g *game.Game, me *game.Player, _ uuid.UUID) {
 		g.Battlefield.PushTop(game.Card{InstanceID: uuid.New(), Name: "Forest", TypeLine: "Basic Land — Forest", Owner: me.ID, Controller: me.ID})
 	}),
+	// #8708: Scute Swarm's "if you control N or more lands, a copy
+	// instead", each branch run once.
+	"IfElse:then": {step: effects.IfElse{Cond: effects.CondLands{Name: "a land you control", Test: func(ctx *effects.Context) bool {
+		return effects.B02CountLandsControlledBy(ctx.Game, ctx.Controller()) >= 1
+	}}, Then: []effects.Applier{effects.EachOpponentLosesLife{N: 2}}, Else: []effects.Applier{effects.CreateToken{Template: effects.TreasureToken(), N: 1}}},
+		setup: func(_ *testing.T, g *game.Game, me *game.Player, _ uuid.UUID) {
+			g.Battlefield.PushTop(game.Card{InstanceID: uuid.New(), Name: "Forest", TypeLine: "Basic Land — Forest", Owner: me.ID, Controller: me.ID})
+		}},
+	"IfElse:else": {step: effects.IfElse{Cond: effects.CondLands{Name: "six lands you control", Test: func(ctx *effects.Context) bool {
+		return effects.B02CountLandsControlledBy(ctx.Game, ctx.Controller()) >= 6
+	}}, Then: []effects.Applier{effects.EachOpponentLosesLife{N: 2}}, Else: []effects.Applier{effects.CreateToken{Template: effects.TreasureToken(), N: 1}}}},
 	"If:players": ifCase(effects.CondPlayers{Name: "you have 5 or less life",
 		Reads: effects.PlayerReads{effects.LifeAtMost(game.FootprintYou)},
 		Test: func(ctx *effects.Context) bool {
@@ -581,6 +597,14 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"CounterOnChosenTarget": {step: effects.CounterOnChosenTarget{Kind: game.CounterPlusOne, N: 1}, target: true},
 	// #8536: Persistent Constrictor's -1/-1 counter.
 	"CounterOnChosenTarget:minus": {step: effects.CounterOnChosenTarget{Kind: game.CounterMinusOne, N: 1}, target: true},
+	// #8673: "create a 0/0 Fractal. Put N +1/+1 counters on it", a fixed N
+	// and Deekah's "where X is that spell's mana value" off a spell of mine
+	// on the stack.
+	"CreateTokenThenPutPlusOneCounters": {step: effects.CreateTokenThenPutPlusOneCounters{Template: effects.TokenCard("0/0 green and blue Fractal"), N: 2}},
+	"CreateTokenThenPutPlusOneCounters:spell": {step: effects.CreateTokenThenPutPlusOneCounters{Template: effects.TokenCard("0/0 green and blue Fractal"), FromTriggeringSpellMV: true},
+		castCost: "{3}"},
+	// #8673: Primal Amulet's charge counter, below its four-counter transform.
+	"PrimalAmuletCharge": {step: effects.PrimalAmuletCharge{}},
 }
 
 // footprinterTypes lists the receiver types of every footprint() method
@@ -909,6 +933,16 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 				}
 				item.Trigger = &game.TriggerContext{
 					Event: game.Event{Kind: game.EventCast, Actor: me.ID, CardID: rock},
+				}
+			}
+			if c.castCost != "" {
+				effectstest.ToMain(t, g)
+				signet := game.Card{InstanceID: uuid.New(), Name: "Conformance Signet", TypeLine: "Artifact", ManaCost: c.castCost}
+				if err := effectstest.SocB19CastWithPool(g, me, signet, "W", 3, game.CastSpellParams{}); err != nil {
+					t.Fatalf("casting the artifact: %v", err)
+				}
+				item.Trigger = &game.TriggerContext{
+					Event: game.Event{Kind: game.EventCast, Actor: me.ID, CardID: signet.InstanceID},
 				}
 			}
 			var dead uuid.UUID

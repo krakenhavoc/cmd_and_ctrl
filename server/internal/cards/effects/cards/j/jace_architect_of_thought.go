@@ -121,6 +121,7 @@ func jaceArchitectReveal(ctx *effects.Context) error {
 	return effects.ChoosePlayer{
 		Among:    effects.Opponents,
 		Question: "Jace, Architect of Thought — choose an opponent to separate these cards into two piles",
+		Decides:  true,
 		ThenKey:  jaceArchitectSplit,
 		Carry:    revealed,
 	}.Apply(ctx)

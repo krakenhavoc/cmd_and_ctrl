@@ -58,6 +58,7 @@ var elementalTeachingsChooseTail = effects.CardTail("elemental-teachings/choose"
 	return effects.ChoosePlayer{
 		Among:    effects.Opponents,
 		Question: "Elemental Teachings — choose an opponent to pick two of the revealed lands for the graveyard",
+		Decides:  true,
 		ThenKey:  elementalTeachingsOpponent,
 		Carry:    o.IDs,
 	}.Apply(ctx)

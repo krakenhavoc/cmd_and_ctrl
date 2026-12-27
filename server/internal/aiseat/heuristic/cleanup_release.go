@@ -36,10 +36,26 @@ func (p *Policy) discardedAtCleanup(st *state, m legal.Move) bool {
 // cleanupDiscards reports whether m casts a card from hand that the
 // cleanup's discard to hand size, as the hand stands, would take.
 func (p *Policy) cleanupDiscards(st *state, m legal.Move) bool {
+	return p.cleanupDiscardsWithout(st, m, "")
+}
+
+// cleanupDiscardsWithout is cleanupDiscards with the card gone, if it is
+// in hand, gone from it first (cleanup_held_mana.go: the cast that would
+// spend the mana).
+func (p *Policy) cleanupDiscardsWithout(st *state, m legal.Move, gone string) bool {
 	if m.Kind != legal.KindCast || st.seat == nil || st.seat.MaxHandSize < 0 {
 		return false
 	}
+	goneAt := -1
+	for i := range st.seat.Hand.Cards {
+		if gone != "" && st.seat.Hand.Cards[i].InstanceID == gone {
+			goneAt = i
+		}
+	}
 	over := len(st.seat.Hand.Cards) - st.seat.MaxHandSize
+	if goneAt >= 0 {
+		over--
+	}
 	if over <= 0 {
 		return false
 	}
@@ -66,7 +82,7 @@ func (p *Policy) cleanupDiscards(st *state, m legal.Move) bool {
 	keep := p.cleanupPrice(st, card.InstanceID)
 	below := 0
 	for i := range st.seat.Hand.Cards {
-		if i == at {
+		if i == at || i == goneAt {
 			continue
 		}
 		if k := p.cleanupPrice(st, st.seat.Hand.Cards[i].InstanceID); k < keep || (k == keep && i < at) {

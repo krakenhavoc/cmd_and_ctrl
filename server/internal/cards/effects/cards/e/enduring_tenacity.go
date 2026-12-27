@@ -35,16 +35,10 @@ func init() {
 		OracleID:     "98e698ae-1a69-469c-9cfb-0e3fedeb71d4",
 		Name:         "Enduring Tenacity",
 		Completeness: effects.CompletenessFull,
-		Triggered: []game.TriggeredAbility{{
-			Watches:   []game.EventKind{game.EventChangeLife},
-			LifeWatch: game.LifeWatch{YouGain: true},
-			AppliesTo: effects.YouGainedLife,
-			Targets:   effects.TargetPlayer("target opponent", effects.Opponent()),
-			Key:       "Enduring Tenacity — target opponent loses that much life",
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				return effects.DrainTargetedOpponent(item.Trigger.Event.Amount)(g, item)
-			},
-		},
+		Triggered: []game.TriggeredAbility{
+			// #8709: Sanguine Bond's row, so the trigger-order check can
+			// compare it with the rest of its batch.
+			effects.WheneverYouGainLifeTargetOpponentLosesThatMuch("Enduring Tenacity — target opponent loses that much life"),
 			effects.WhenThisDiesReturnItAsAnEnchantment("Enduring Tenacity"),
 		},
 	})

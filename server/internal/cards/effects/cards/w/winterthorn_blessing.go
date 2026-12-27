@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "4b4bdbdc-3934-471b-9027-31277e7765ab",
 		Name:         "Winterthorn Blessing",
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.Clauses(
 			effects.TargetCreature("up to one target creature you control", effects.YouControl()).WithCount(0, 1),

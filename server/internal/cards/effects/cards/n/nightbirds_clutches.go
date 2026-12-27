@@ -22,7 +22,7 @@ func init() {
 		OracleID:         "d12b875c-0056-4a57-a7ff-09c73d00f8cc",
 		Name:             "Nightbird's Clutches",
 		Completeness:     effects.CompletenessFull,
-		Purpose:          effects.ForTargets(effects.CantBlockUntilEOT(0, 0, 0)),
+		Purpose:          effects.WithEmptyWithoutTargets(effects.ForTargets(effects.CantBlockUntilEOT(0, 0, 0))),
 		Targets:          effects.TargetCreature("up to two target creatures").WithCount(0, 2),
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{3}{R}")},

@@ -101,6 +101,11 @@ func (g *Game) discardCardsKeyedLocked(playerID uuid.UUID, cards []uuid.UUID, ca
 //
 // Caller must hold g.mu in write mode (resolution frame).
 func (g *Game) DiscardCardsKeyedForEffect(playerID uuid.UUID, cards []uuid.UUID, source uuid.UUID, then KeyedTail) error {
+	if !g.effectReachesLocked(playerID) {
+		// CR 801.10: out of the resolving effect's range of influence
+		// nothing is discarded, and the continuation is told so.
+		return then.Run(g, nil)
+	}
 	return g.discardCardsKeyedLocked(playerID, cards, DiscardCauseEffect, source, then)
 }
 
@@ -237,7 +242,9 @@ func (g *Game) DiscardRandomKeyedForEffect(playerID uuid.UUID, n int, then Keyed
 	if p == nil {
 		return ErrPlayerNotFound
 	}
-	if n <= 0 || p.Hand.Size() == 0 || g.effectDiscardBlockedLocked(playerID) {
+	// CR 801.10: a player out of the resolving effect's range of
+	// influence discards nothing, as for an empty hand.
+	if n <= 0 || p.Hand.Size() == 0 || g.effectDiscardBlockedLocked(playerID) || !g.effectReachesLocked(playerID) {
 		return then.Run(g, nil)
 	}
 	ids := make([]uuid.UUID, len(p.Hand.Cards))

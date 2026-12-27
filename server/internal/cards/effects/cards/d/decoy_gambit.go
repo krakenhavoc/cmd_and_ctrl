@@ -25,7 +25,7 @@ func init() {
 		Name:         "Decoy Gambit",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.PerOpponentClauses(game.MaxPlayers-1, "creature", effects.Creature()),
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerRemove},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {
 				if t.Kind != game.TargetCard {

@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "34a7026f-c6ca-4d89-8364-fd60fb613634",
 		Name:         "Patch Up",
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetCardInGraveyard("up to three target creature cards with total mana value 3 or less from your graveyard",
 			effects.YouOwn(), effects.Creature()).WithCount(0, 3).WithTotal(effects.TotalManaValueAtMost(3)),

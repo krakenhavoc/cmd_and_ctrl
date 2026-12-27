@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "f8252564-3e61-4ed5-bef1-6ec22882854b",
 		Name:         "Desperate Stand",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 2, 0, "first strike", "vigilance")),
+		Purpose:      effects.WithEmptyWithoutTargets(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 0, "first strike", "vigilance"))),
 		Targets:      effects.TargetCreature("any number of target creatures").WithCount(0, 0),
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsMorePerTargetBeyondFirst("{R}{W}", "Strive — This spell costs {R}{W} more to cast for each target beyond the first."),
