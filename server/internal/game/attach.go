@@ -549,6 +549,15 @@ func (g *Game) attachmentLegalLocked(c *Card) bool {
 		}
 		return !c.IsAura() || (TargetSpecFor(catalogKeyOf(c)) == nil && !c.IsRole())
 	}
+	// CR 303.4d: an Aura that's also a creature can't enchant anything
+	// (a Rancor that Mycosynth Lattice made an artifact, under March of
+	// the Machines). attachmentSBALocked unattaches it and puts it into its
+	// owner's graveyard; a bestowed Aura ceases to be bestowed as it becomes
+	// unattached, so it is no Aura by then and stays (CR 702.103f, 704.5p).
+	// Equipment has a rule of its own (CR 301.5c), and isn't asked here.
+	if c.IsAura() && c.IsCreature() {
+		return false
+	}
 	// CR 801.8, 801.9 (an Emperor table, ADR 0250 §11): an Aura can't
 	// enchant, and an Equipment or Fortification can't equip or fortify,
 	// an object or player outside its controller's range of influence.
