@@ -46,8 +46,7 @@ func B04BounceLand(oracleID, name, produced string) Spec {
 			Label:    "Add " + produced,
 		}},
 		Triggered: []game.TriggeredAbility{
-			WhenThisEnters(name+" — return a land you control", Do(ReturnOneYouControl{
-				Match:    MatchLand,
+			WhenThisEnters(name+" — return a land you control", Do(ReturnALandYouControl{
 				Question: name + " — return a land you control to its owner's hand",
 			})),
 		},

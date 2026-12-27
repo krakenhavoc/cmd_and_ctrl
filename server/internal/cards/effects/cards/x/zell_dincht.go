@@ -38,8 +38,7 @@ func init() {
 		}},
 		Triggered: []game.TriggeredAbility{
 			effects.AtYourEndStep("Zell Dincht — return a land you control to its owner's hand",
-				effects.Do(effects.ReturnOneYouControl{
-					Match:    effects.MatchLand,
+				effects.Do(effects.ReturnALandYouControl{
 					Question: "Zell Dincht — return a land you control to its owner's hand",
 				})),
 		},

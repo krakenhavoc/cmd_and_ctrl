@@ -47,8 +47,7 @@ func init() {
 		Purpose:      game.Purpose{ReturnsLandOnEntry: true},
 		Replacements: []game.ReplacementEffect{effects.SelfEntersTapped()},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Azorius Chancery — return a land you control", effects.Do(effects.ReturnOneYouControl{
-				Match:    effects.MatchLand,
+			effects.WhenThisEnters("Azorius Chancery — return a land you control", effects.Do(effects.ReturnALandYouControl{
 				Question: "Azorius Chancery — return a land you control to its owner's hand",
 			})),
 		},

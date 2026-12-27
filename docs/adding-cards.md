@@ -9448,7 +9448,10 @@ named condition from `cards/effects/footprint_if.go`
 (`Do(If{Cond: CondLifeGained{AtLeast: 3}, Then: []Applier{DrawCards{N: 1}}})`);
 keep the trigger-time check in the row's condition as before (#3033).
 An "if" about the permanents on the battlefield is `CondBoard`, or
-`InterveningIfYou(name, test, row)` for both checks at once. Its test must
+`InterveningIfYou(name, test, row)` for both checks at once. One that reads
+only lands you control is `CondLands` (Field of the Dead, #8572), and "you may
+put a land card from your hand onto the battlefield" is
+`MayPutALandFromHand(name)` straight in the `Do`, which declares itself. A `CondBoard` or `CondLands` test must
 not read a life total or a hand: the check takes a gain or a draw to change
 no board condition, so the order prompt is skipped and the trigger can be
 lost (#7660). "If you have 5 or less life" and "if you have no cards in
