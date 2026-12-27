@@ -21,8 +21,10 @@ func init() {
 		Name:         "Symbiotic Wurm",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Symbiotic Wurm — create seven 1/1 green Insect creature tokens",
+			// #8834: the seven 1/1s it leaves are declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Symbiotic Wurm — create seven 1/1 green Insect creature tokens",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 green Insect"), N: 7})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 7, CreatureTokens: 7, CreatureTokenPower: 1, CreatureTokenToughness: 1}),
 		},
 	})
 }

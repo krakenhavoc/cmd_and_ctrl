@@ -22,8 +22,10 @@ func init() {
 		Name:         "Martyr of Dusk",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Martyr of Dusk — create a 1/1 white Vampire creature token with lifelink",
+			// #8834: the Vampire it leaves, declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Martyr of Dusk — create a 1/1 white Vampire creature token with lifelink",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Vampire with lifelink"), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1, CreatureTokenKeywords: "lifelink"}),
 		},
 	})
 }

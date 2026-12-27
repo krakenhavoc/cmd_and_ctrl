@@ -23,8 +23,10 @@ func init() {
 		Name:         "Mitotic Slime",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Mitotic Slime — create two 2/2 green Ooze creature tokens that split when they die",
+			// #8834: the two Oozes it leaves, declared (not what those leave in turn).
+			effects.TriggerWithPurpose(effects.WhenThisDies("Mitotic Slime — create two 2/2 green Ooze creature tokens that split when they die",
 				effects.Do(effects.CreateToken{Template: effects.MitoticSlimeOozeToken(), N: 2})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 2, CreatureTokens: 2, CreatureTokenPower: 2, CreatureTokenToughness: 2}),
 		},
 	})
 }

@@ -20,10 +20,12 @@ func init() {
 		Name:         "Undercity Dire Rat",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Undercity Dire Rat — Rat Tail — create a Treasure", effects.Do(effects.CreateToken{
+			// #8834: the Treasure it leaves is declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Undercity Dire Rat — Rat Tail — create a Treasure", effects.Do(effects.CreateToken{
 				Template: effects.TreasureToken(),
 				N:        1,
 			})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1}),
 		},
 	})
 }

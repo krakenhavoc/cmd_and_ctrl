@@ -22,7 +22,9 @@ func init() {
 		Name:         "Piggy Bank",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Piggy Bank — create a Treasure token", effects.Do(effects.CreateToken{Template: effects.TreasureToken(), N: 1})),
+			// #8834: the Treasure it leaves is declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Piggy Bank — create a Treasure token", effects.Do(effects.CreateToken{Template: effects.TreasureToken(), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1}),
 		},
 	})
 }

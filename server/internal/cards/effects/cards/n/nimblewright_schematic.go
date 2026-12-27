@@ -27,8 +27,10 @@ func init() {
 		Name:         "Nimblewright Schematic",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEntersOrDies("Nimblewright Schematic — create a 1/1 colorless Construct artifact creature token",
+			// #8834: what the death leaves.
+			effects.TriggerWithPurpose(effects.WhenThisEntersOrDies("Nimblewright Schematic — create a 1/1 colorless Construct artifact creature token",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 colorless Construct artifact"), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1}),
 		},
 	})
 }

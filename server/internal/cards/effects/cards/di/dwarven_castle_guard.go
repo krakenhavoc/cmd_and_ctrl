@@ -23,8 +23,10 @@ func init() {
 		Name:         "Dwarven Castle Guard",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Dwarven Castle Guard — create a 1/1 colorless Hero creature token",
+			// #8834: the 1/1 it leaves is declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Dwarven Castle Guard — create a 1/1 colorless Hero creature token",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard(effects.JobSelectHeroToken), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1}),
 		},
 	})
 }

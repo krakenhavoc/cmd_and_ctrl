@@ -3594,6 +3594,18 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   ([#6693](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6693)). The
   bot prices it creature by creature after blocks. An X the text defines
   ("where X is the number of cards in your hand") declares none.
+  A "when this creature dies" row that makes tokens for its controller
+  declares them, or the bot prices killing the creature as if nothing came
+  back: Mausoleum Guard's is `game.Purpose{Fires: game.FiresSelfDies, Tokens:
+  2, CreatureTokens: 2, CreatureTokenPower: 1, CreatureTokenToughness: 1,
+  CreatureTokenKeywords: "flying"}`, and a Treasure is `Fires` and `Tokens`
+  alone. `TestDiesRowsDeclareTheirTokens` fails on a card that doesn't; a row
+  a `Purpose` can't describe (a condition, a cost, a size or count that
+  varies) goes on that test's list with the reason
+  ([#8834](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8834)). A death
+  that discovers declares `Discover`, or `DiscoverCounted:
+  game.DiscoverCountSourceToughness` for Dinosaur Egg's X
+  ([#8831](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8831)).
   "Whenever an opponent draws a card" fires `game.FiresOpponentDraw`, with
   what one card pays: Consecrated Sphinx is `game.Purpose{Fires:
   game.FiresOpponentDraw, Draws: 2}`, Razorkin Needlehead `DrawerLosesLife:

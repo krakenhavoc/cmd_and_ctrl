@@ -27,8 +27,10 @@ func init() {
 		Grants: []effects.AbilityGrant{{
 			Key: afterlifeInsuranceAfterlife,
 			Triggered: []game.TriggeredAbility{
-				effects.WhenThisDies("Afterlife Insurance — afterlife 1: create a 1/1 white and black Spirit creature token with flying",
+				// #8834: the granted row declares the Spirit it leaves.
+				effects.TriggerWithPurpose(effects.WhenThisDies("Afterlife Insurance — afterlife 1: create a 1/1 white and black Spirit creature token with flying",
 					effects.Do(effects.CreateToken{Template: effects.KayasGuileSpirit(), N: 1})),
+					game.Purpose{Fires: game.FiresSelfDies, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1, CreatureTokenKeywords: "flying"}),
 			},
 			Text: "Afterlife 1 (When this creature dies, create a 1/1 white and black Spirit creature token with flying.)",
 		}},

@@ -23,7 +23,9 @@ func init() {
 		Name:         "Magic Pot",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Magic Pot — create a Treasure token", effects.Do(effects.CreateToken{Template: effects.TreasureToken(), N: 1})),
+			// #8834: the Treasure it leaves, declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Magic Pot — create a Treasure token", effects.Do(effects.CreateToken{Template: effects.TreasureToken(), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1}),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}, {T}: Exile target card from a graveyard.",
