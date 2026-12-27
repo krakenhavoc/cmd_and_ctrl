@@ -1264,10 +1264,11 @@ multiplayer format (400, `emperor needs a multiplayer format`), can't be
 turned off while more seats are taken than the format has (422), and
 `start` refuses it without exactly six seats or beside Archenemy or
 Two-Headed Giant (409). `GET /config` reports whether the server offers it
-(`features.emperor`, `game.EmperorOffered`). It is **off** until the board
-can draw six seats (ADR 0250 §7): a server that does not offer it answers
-400 (`emperor is not offered on this server yet`), and the client does not
-draw it.
+(`features.emperor`, `game.EmperorOffered`). It is **on** since the board
+draws six seats (#8605, ADR 0250 §7). A server built with the constant false
+answers 400 (`emperor is not offered on this server yet`), and its client
+does not draw the box. Six seats weigh more under the capacity caps (ADR 0148,
+ADR 0250 §10), but no new limit applies.
 
 `casual` is optional. `true` turns on the **Casual: any card** option (seam
 S7-32, #8042), applied through the engine's settings exactly as `PATCH

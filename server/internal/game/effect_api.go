@@ -548,6 +548,12 @@ func (g *Game) ChangePlayerLifeKeyedForEffect(source, playerID uuid.UUID, delta 
 	if !then.IsZero() {
 		tail = &lifeTail{keyed: then}
 	}
+	if !g.effectReachesLocked(playerID) {
+		// CR 801.10: out of the resolving effect's range of influence
+		// nothing happens, and the continuation is told zero, as for a
+		// player who has left the game.
+		return g.runLifeTailLocked(&ReplacementEvent{lifeTail: tail}, 0)
+	}
 	return g.changePlayerLifeWithTailLocked(source, playerID, delta, tail)
 }
 

@@ -178,6 +178,9 @@ func (g *Game) PlayersSacrificeThenKeyedForEffect(
 //
 // Caller must hold g.mu.
 func (g *Game) sacrificeTogetherLegsLocked(source uuid.UUID, asks []uuid.UUID, spec *TargetSpec, reason string) []ChooseCardsPrompt {
+	// CR 801.10: a player out of the resolving effect's range of
+	// influence is not asked (effectReachesAllLocked, emperor_reach.go).
+	asks = g.effectReachesAllLocked(asks)
 	owed := make(map[uuid.UUID]int, len(asks))
 	for _, seat := range asks {
 		owed[seat]++
