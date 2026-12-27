@@ -31,7 +31,8 @@ func init() {
 			}
 			from, to := item.Targets[0].ID, item.Targets[1].ID
 			src, ok := ctx.Game.LookupCardForEffect(from)
-			if !ok {
+			// CR 122.5: a counter that can't be put on isn't taken off either.
+			if !ok || ctx.Game.CantHaveCountersForEffect(to) {
 				return nil
 			}
 			counts := make(map[string]int, len(src.Counters))

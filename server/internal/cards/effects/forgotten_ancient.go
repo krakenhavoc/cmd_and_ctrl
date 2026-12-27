@@ -119,7 +119,8 @@ var forgottenAncientChosen = NumberThen("number/forgotten-ancient-move-counters"
 		}
 		self, to, rest := r.Carry[0], r.Carry[1], r.Carry[2:]
 		n := r.Number
-		if n <= 0 || !OnBattlefield(ctx.Game, self) || !OnBattlefield(ctx.Game, to) {
+		if n <= 0 || !OnBattlefield(ctx.Game, self) || !OnBattlefield(ctx.Game, to) ||
+			ctx.Game.CantHaveCountersForEffect(to) { // CR 122.5
 			n = 0
 		}
 		// The rest of the move, and the next creature's

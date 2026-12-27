@@ -391,6 +391,10 @@ var resourcefulDefenseMoves = RegisterCounterChoice("number/resourceful-defense-
 		if z := ctx.Game.FindCardZoneForEffect(to); z == nil || z.Kind != game.ZoneBattlefield {
 			return nil
 		}
+		// CR 122.5: a counter that can't be put on isn't taken off either.
+		if ctx.Game.CantHaveCountersForEffect(to) {
+			return nil
+		}
 		kinds := make([]string, 0, len(picked))
 		for kind := range picked {
 			kinds = append(kinds, kind)
