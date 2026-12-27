@@ -5782,6 +5782,15 @@ Bojuka Bog), or an inline closure with the same body. The trig42 audit counted 2
 `TestEntersRowsMatchOnlyTheirOwnEntry`, are unchanged; the probe now covers these rows too. The bot's readers of the
 row's `enters` flag (#7637) see it on these rows as well. Tests: `effects/tests/to/trigger_independence_enters_rows_test.go`.
 
+### Note 2026-12-27 (#8687): an "if" beside the entry, however it is written
+
+`IsWhenThisEntersRow` reads a bare `Self` and nothing inside another condition, so a "When this enters, if …" row kept
+the prompt unless it went through `effects.WhenThisEntersIf` (#8658). The rows that spelled it another way now declare
+`Enters` too: comparisons in a closure (The One Ring), named conditions (`SelfEnteredUntapped`), the rows that gift,
+squad, soulbond and battlebond build, literals over `AllOf(Self, …)`, and a bare `Self` under `InterveningIfYou`. The
+Highland Runner and The Gunky Runner also watch the first upkeep, so they set `OwnEntry` instead.
+`TestOwnEntryRowsDeclareEnters` (`cards/coverage`) reads the source and fails on a new one. It has no exceptions.
+
 ## Amendment 2026-12-24 (eighth) — "Whenever you gain life" reacts only to its controller's gain (#7820) · Accepted · S83
 
 ### What was wrong

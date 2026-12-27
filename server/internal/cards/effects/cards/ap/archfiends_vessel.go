@@ -39,7 +39,7 @@ func init() {
 					}
 					return effects.ArchfiendsVesselReturned(ctx.Trigger().Event, &c, game.Characteristic{}, ctx.Game)
 				},
-			}, effects.On(game.EventETB, effects.ArchfiendsVesselReturned,
+			}, effects.WhenThisEntersIf(effects.ArchfiendsVesselReturned,
 				"Archfiend's Vessel — exile it; if you do, create a 5/5 black Demon creature token with flying",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)

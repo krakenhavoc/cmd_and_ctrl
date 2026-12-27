@@ -33,8 +33,8 @@ func init() {
 				Test: func(ctx *effects.Context) bool {
 					return effects.B05OpponentControlsMoreLands(ctx.Game, ctx.Controller())
 				},
-			}, effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return ev.CardID == source.InstanceID && effects.B05OpponentControlsMoreLands(g, source.Controller)
+			}, effects.WhenThisEntersIf(func(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				return effects.B05OpponentControlsMoreLands(g, source.Controller)
 			}, "Ticket Tortoise — create a Treasure token",
 				effects.Do(effects.CreateToken{Template: effects.TreasureToken(), N: 1}))),
 		},

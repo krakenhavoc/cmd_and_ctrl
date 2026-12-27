@@ -31,8 +31,8 @@ func init() {
 		Replacements:    []game.ReplacementEffect{effects.SelfEntersTapped()},
 		CastableZonesIf: []game.ConditionalCastZone{effects.MayhemCastableZone()},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-				return ev.CardID == source.InstanceID && effects.EnteredFromAGraveyard(ev, source, lki, g)
+			effects.WhenThisEntersIf(func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+				return effects.EnteredFromAGraveyard(ev, source, lki, g)
 			}, "Oscorp Industries — you lose 2 life", func(g *game.Game, item *game.StackItem) error {
 				return g.ChangePlayerLifeForEffect(item.SourceCardID, item.Controller, -2)
 			}),

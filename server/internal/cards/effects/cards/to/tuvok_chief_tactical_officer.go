@@ -24,7 +24,7 @@ import (
 //
 // No simplification.
 func init() {
-	t := effects.On(game.EventETB, effects.EntersDuringDeclareAttackers,
+	t := effects.WhenThisEntersIf(effects.EntersDuringDeclareAttackers,
 		"Tuvok, Chief Tactical Officer — reselect what up to two target attacking creatures are attacking",
 		tuvokReselectTargets)
 	t.Targets = effects.TargetCreature("up to two target attacking creatures", effects.AttackingCreature()).WithCount(0, 2)

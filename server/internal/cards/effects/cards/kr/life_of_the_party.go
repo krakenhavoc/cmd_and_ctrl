@@ -41,7 +41,7 @@ func init() {
 						Label:  "Life of the Party — +X/+0 until end of turn",
 					}.Apply(effects.NewContext(g, item))
 				}),
-			effects.On(game.EventETB, effects.S82SNC22EntersNotAToken,
+			effects.WhenThisEntersIf(effects.S82SNC22EntersNotAToken,
 				"Life of the Party — each opponent creates a token that's a copy of it, goaded for the rest of the game",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)

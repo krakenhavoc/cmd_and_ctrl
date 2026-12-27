@@ -40,8 +40,8 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"vigilance"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return ev.CardID == source.InstanceID && effects.B03OpponentControlsMoreLands(g, source.Controller)
+			effects.WhenThisEntersIf(func(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				return effects.B03OpponentControlsMoreLands(g, source.Controller)
 			}, "Claim Jumper — search for a Plains card, onto the battlefield tapped", func(g *game.Game, item *game.StackItem) error {
 				if !effects.B03OpponentControlsMoreLands(g, item.Controller) {
 					return nil
