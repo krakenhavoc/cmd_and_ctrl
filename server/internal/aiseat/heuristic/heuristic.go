@@ -997,6 +997,10 @@ func (p *Policy) decideAll(ctx context.Context, in aiseat.Input) (aiseat.Decisio
 			// #7640: a creature the bot has only this turn (home_worth.go).
 			d, ok = p.borrowedAttack(st, am)
 		}
+		if !ok {
+			// #8702: a creature only this turn (turn_creature_attack.go).
+			d, ok = p.turnCreatureAttack(st, am)
+		}
 		if ok {
 			// #6922: the kill made under an opponent's attack-count
 			// trigger when it can be (attack_punisher_kill.go).
