@@ -31,7 +31,7 @@ func init() {
 				Test: func(ctx *effects.Context) bool { return eightLands(ctx.Game, ctx.Controller(), ctx.Source()) },
 			}, effects.On(game.EventAttack, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 				return effects.ThisAttacked(ev, source, lki, g) && eightLands(g, source.Controller, source.InstanceID)
-			}, label, effects.Do(effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 2, Toughness: 2, Label: label}))),
+			}, label, effects.Do(effects.PumpEachCreatureYouControl{Power: 2, Toughness: 2, Label: label}))),
 		},
 	})
 }

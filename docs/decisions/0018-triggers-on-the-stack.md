@@ -3467,7 +3467,6 @@ choice back sets a preference.
 Item 1 of #1530 (commutativity for token triggers) is unchanged and
 stays open.
 
-
 ## Amendment 2026-10-09 — "whenever you put one or more loyalty counters on a planeswalker" (#2797)
 
 Inspired Tethermage's trigger is one trigger per placement, not per counter (CR 603.2c). The engine already
@@ -3489,7 +3488,6 @@ it is wrong (a counter you put on an opponent's planeswalker by an effect that n
 credited), never stronger. A planeswalker entering with its counters counts (CR 122.6: "put" covers an
 object given counters as it enters). The card side is `effects.WheneverYouPutLoyaltyCountersOnAPlaneswalker`
 (`loyalty_counter_trigger.go`).
-
 
 ## Amendment 2026-10-09 — three trigger-order modes, and copies of one ability need no order (#1968) · Accepted · S60
 
@@ -4405,7 +4403,6 @@ their triggering subjects.** Nothing else of the independence check is added to 
 is not asked again; Trostani alone and Riders beside Elvish Archdruid do not ask. The unchanged-skip cases are
 `game/trigger_order_test.go` (identical draws) and `cards/effects/annihilator_test.go`.
 
-
 ## Amendment 2026-10-13 — the order prompt says why it asked (#3015) · Accepted
 
 Issue [#3015](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3015). The owner chose it on 2026-10-11 (decision 5 of
@@ -4632,7 +4629,6 @@ real reactor beside it (Smothering Tithe watches draws) instead.
 
 **Back-outs.** `TestATaplandInPlayIsNotAReactor` fails without item 1; `TestAureliasTriggersDeclareFootprints`
 without item 2.
-
 
 ## Amendment 2026-10-14 (third) — a paid branch for counter-unless-pays, and a per-controller tally of what died (#3591, #3592) · Accepted
 
@@ -5116,7 +5112,6 @@ The two amendments above keyed the confirm (`game.RegisterConfirmThen`, `QueueCo
 
 **Tests** (`effects/may_choice_keyed_restore_test.go`, each a strict restore with the prompt open, then the answer on the restored table): one caller per shared key, the Second Doctor, Kwain and Myriad (the carried lists and the attacker's object), Necroskitter (the trigger's event), the life ward, the sacrifice ward at both legs, the discard ward and the at-random discard, and the unknown-key refusals. **Back-outs:** removing `LiveZone` from the ward's pick fails `TestSacrificeWardCountersWhenItsPickIsWithdrawn`; dropping `Asked` from `QueueConfirmKeyedForEffect` fails the Necroskitter test; dropping `Word` from it fails the draw, fabricate and discard-ward tests; dropping `LifeCost` from `confirmFrameOf` fails the pay-life-draw and life-ward tests; dropping `Objects` fails the Myriad test; making `MayAnswer` ignore `r.Item` fails the Necroskitter test; `joinCarry` without its separator fails the Second Doctor test.
 
-
 ## Amendment 2026-10-24 (fourth) — the remaining closure confirms are keyed (#4298)
 
 The third amendment keyed every `MayChoice` caller and a ward's legs. Fourteen confirms still queued `QueueConfirmForEffect` with `OnAccept` / `OnDecline` closures, so a table waiting on one could be undone but not saved and restored. All fourteen now go through `QueueConfirmKeyedForEffect` (engine callers) or `MayChoice{Then}` (card callers), each answer a `confirm/<name>` key.
@@ -5130,7 +5125,6 @@ The third amendment keyed every `MayChoice` caller and a ward's legs. Fourteen c
 **Ledger and rollback.** Fourteen `confirm` keys are appended, none renamed or reused, and one snapshot field is added (`private`). A binary from before this change refuses a restore point naming one (`checkEffectKeys`), and would drop `private` from a prompt it did restore. `closure_fields.txt` is unchanged: `confirmResume` keeps its census count because `MayChoice`'s own closure form (the `OnYes` / `OnNo` fields no catalog card uses) and tests still queue closure confirms. **Still a closure:** that form, and the prompts that chain into these confirms: Ponder's look-at and Portent's put-in-library `Then`, Sylvan Library's and Lazav's choose-cards picks, and the searches in Tempt with Discovery. The London-mulligan bottom pick (`mulligan_order.go`) also sets `private` and is still a closure.
 
 **Tests** (`effects/confirm_closures_keyed_restore_test.go`, each a strict restore with the prompt open, then the answer on the restored table): the opening-hand offer (private after the restore, both answers), explore (both answers, the explorer's counter and event), The Creation of Avacyn III (both answers), Ponder (both answers, the draw on each), Portent, Sylvan Library (restored at the first payment and again at the second), Tainted Pact (restored at each prompt; and the duplicate-name end after a restore), Lurking Predators, Obeka, Sephiroth (both answers), Lazav, Channel Harm (both answers), Reckless Endeavor (both answers), Tempt with Discovery (restored at two opponents), the `DeclineEndsLoop` hint, and an unknown-key refusal for the opening-hand offer, explore, the chapter, Ponder, Sylvan Library, Tainted Pact and Tempt with Discovery. **Back-outs, each failing the test named:** dropping `Private` from the capture fails the opening-hand test; dropping the explorer from explore's carry fails the explore test; making the opening-hand answer take no action fails the opening-hand test; a decline that does not put the exiled card into the hand fails the chapter test; a Ponder that draws only on a yes fails the Ponder test; carrying only the first Sylvan Library card fails its test; Tainted Pact's Word as the latest name alone fails its duplicate-after-restore test; dropping `Carry` from Tempt, Lazav, Sephiroth, Portent, Lurking Predators or the `Word` from Channel Harm fails each card's test; swapping Reckless Endeavor's assignment fails its test; an `end the turn` answer that does not end it fails the Obeka test; dropping `DeclineEndsLoop` from `applyKeyed` fails the hint test.
-
 
 ## Amendment 2026-10-24 (fifth) — the prompts that lead into the keyed confirms are keyed (#4301)
 
@@ -9738,3 +9732,56 @@ its Bird has "Whenever this creature attacks, target attacking creature gains fl
   its controller has, it still asks.
 
 **Back-out.** Dropping the `tokenRowOnlyAttacks` check in `tokenTemplateInert` brings the prompts back.
+
+## Amendment 2026-12-27 (hundred and eighth) — a pump of each creature its controller controls, and a sacrifice of any number for cards (#8757, #8746) · Accepted · S75
+
+Two shapes still answered "The game can't yet compare X's trigger with the others" beside every trigger in their
+batch. "Creatures you control get +N/+M until end of turn", written as `Do(BoostUntilEOT{Match: …})`, declared
+nothing, because a `CardPredicate` is a function the check can't read: Canyon Jerboa's landfall (#8724), Wildfire
+Elemental, Zhao, Ruthless Admiral and the rest of #8757's list. Asmoranomardicadaistinaculdacar's Kitchen's chaos row
+was a closure, and it was the one row left in Mycosynthwave's batch after `FootprintNextSpellPromise` (trig104's
+data117 replay asked in 12 places, game 11710704, #8746).
+
+1. **A pump of each creature its controller controls is a step.** `effects.PumpEachCreatureYouControl{Power,
+   Toughness}` resolves as `BoostUntilEOT{Match: And(Creature(), YouControl())}` did, with the same labels, and
+   declares `FootprintPumpEachCreature` ("pump_each_creature") when neither value is negative. The set is fixed as
+   the item resolves (CR 611.2c). Each creature the item's controller controls then is read and pumped, and the set
+   is read (`creatureSetReads`, the forty-first amendment's set): a creature another item puts onto the battlefield
+   under that player is pumped only if it enters first, so that batch asks. Whether each is a creature, and who
+   controls it, is read through the layers. A static that could change either makes the step read the board, as
+   `FootprintPumpOtherAttackers` does. The step joins `pumpOnlySteps` (ninety-second amendment): a +N/+M in layer 7c
+   sums the same in either order (CR 613.4c), kills nothing and emits no event. The 39 card files whose Do held that
+   literal now use the step. Rows that match a subtype, attackers or blockers, or give a negative value, and rows
+   written as closures, are unchanged.
+2. **A sacrifice of any number, then a draw and a loss of that many, is a step.**
+   `effects.SacrificeAnyArtifactsOrCreaturesDrawAndLose` is the Kitchen's chaos body, its pick keyed as before
+   (`prompt-run/asmoranomardicadaistinaculdacars-kitchen-sacrifice`). It declares `FootprintSacrificeAnyDrawAndLose`
+   ("sacrifice_any_draw_lose"). Each artifact and creature the controller controls is written, since any may be
+   sacrificed (CR 701.21a). The set is read, and a creature or artifact another item puts onto the battlefield under
+   that player joins it (`artifactCreatureSetReads`): a Treasure, a Food or a Clue counts. The pick is made as the
+   item resolves and none is a legal pick (CR 608.2d), so the item is read as an optional one its controller decides
+   (`optionalOrderShows`, the amendment of 2026-12-24). Another item that shows that player a
+   hidden card, or that itself decides something, keeps the prompt. The draw and the loss are declared at the number
+   of candidates the board holds, an upper bound, so the elimination rules read the worst case.
+3. **A next-spell promise reveals nothing and decides nothing.** `FootprintNextSpellPromise` joins the lists of
+   `footprintReveals` and `footprintDecides`. Its promise is public and fixed, and nothing is picked as it resolves.
+
+What still asks: the Kitchen beside a draw (Panopticon's chaos), beside a token maker under its controller (The
+Matrix of Time's Treasures), or with a "whenever a creature dies" watcher out (Blood Artist); Canyon Jerboa beside
+Avenger of Zendikar's counters on a Plant it also pumps, and beside Khalni Garden's new Plant.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_team_pump_8757_test.go`: Canyon Jerboa's landfall beside Courser of Kruphix
+  and beside Steppe Lynx gives no prompt, and Jerboa ends 1 power bigger. Beside Avenger of Zendikar with a Plant out,
+  and beside Khalni Garden, it still asks, for a reason other than an undescribed row. Five rows declare the step.
+- `effects/tests/to/trigger_independence_kitchen_8746_test.go`: the Kitchen's chaos beside Mycosynthwave gives no
+  prompt; the Bear is sacrificed, a card drawn, a life lost and the promise granted. Beside Panopticon and The Matrix
+  of Time it still asks, and so does Mycosynthwave's batch with Blood Artist out, which sees the sacrifice; none of them
+  as undescribed. On the base every no-prompt case asked.
+- `game/trigger_pumps_commute_8683_test.go`: `FootprintPumpEachCreature` commutes with the other pump-only steps.
+- `footprint_conformance_test.go`: a case for each step. The pump grows the controller's two creatures and not the
+  opponent's, and the sacrifice declares everything it changes.
+
+**Back-out.** Restoring `BoostUntilEOT` in the 39 files and the Kitchen's closure, and dropping the two kinds and the
+two list entries, brings the prompts back.

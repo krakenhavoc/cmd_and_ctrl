@@ -1,8 +1,6 @@
 package cardsap
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -20,7 +18,9 @@ import (
 // control (the plane itself is not a creature, so "another" never matters).
 // The drain is Vito's: the amount is the life gained. The chaos ability's
 // sacrifice is "you may" with a floor of none, and the cards drawn and the
-// life lost are the number actually sacrificed.
+// life lost are the number actually sacrificed: a declared step
+// (SacrificeAnyArtifactsOrCreaturesDrawAndLose, #8746), whose pick keeps the
+// key this file first registered.
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "1d2bad25-dbe3-4b51-a78b-4a95dd5669fe",
@@ -31,21 +31,9 @@ func init() {
 				"Asmoranomardicadaistinaculdacar's Kitchen — create a Food token", effects.Do(effects.CreateToken{Template: effects.FoodToken(), N: 1})),
 			effects.WheneverYouGainLifeTargetOpponentLosesThatMuch("Asmoranomardicadaistinaculdacar's Kitchen — target opponent loses that much life"),
 			effects.WheneverChaosEnsues("Asmoranomardicadaistinaculdacar's Kitchen — you may sacrifice any number of artifacts or creatures; draw that many cards and lose that much life",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.ChoosePermanents{
-						Question: "Asmoranomardicadaistinaculdacar's Kitchen — sacrifice any number of artifacts or creatures",
-						Keyed:    kitchenSacrificed,
-						Candidates: func(g *game.Game, of uuid.UUID) ([]uuid.UUID, int, int) {
-							var out []uuid.UUID
-							for _, c := range g.BattlefieldCardsForEffect() {
-								if c.Controller == of && (c.IsCreature() || c.IsArtifact()) {
-									out = append(out, c.InstanceID)
-								}
-							}
-							return out, 0, 0
-						},
-					}.Apply(effects.NewContext(g, item))
-				}),
+				effects.Do(effects.SacrificeAnyArtifactsOrCreaturesDrawAndLose{
+					Question: "Asmoranomardicadaistinaculdacar's Kitchen — sacrifice any number of artifacts or creatures",
+				})),
 		},
 	})
 }
@@ -59,19 +47,3 @@ func kitchenWalkedHereOrCreatureEntered(ev game.Event, source *game.Card, lki ga
 	}
 	return false
 }
-
-// kitchenSacrificed draws and loses life once the sacrifices have been made.
-// An on-disk key: never renamed, never reused.
-var kitchenSacrificed = effects.RegisterPermanentsPick("prompt-run/asmoranomardicadaistinaculdacars-kitchen-sacrifice", effects.PermanentsDef{
-	Sacrifice: true,
-	Then: func(ctx *effects.Context, picked game.PromptedPicks) error {
-		n := picked.Count()
-		if n == 0 {
-			return nil
-		}
-		if err := (effects.DrawCards{N: n}).Apply(ctx); err != nil {
-			return err
-		}
-		return ctx.Game.ChangePlayerLifeForEffect(ctx.Source(), ctx.Controller(), -n)
-	},
-})

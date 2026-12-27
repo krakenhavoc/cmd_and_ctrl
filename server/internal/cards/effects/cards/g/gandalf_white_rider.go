@@ -31,7 +31,7 @@ func init() {
 		Purpose:         game.Purpose{Scry: 1},
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventCast, effects.ByYou, "Gandalf, White Rider — creatures you control get +1/+0 until end of turn; scry 1",
-				effects.Do(effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 1, Label: "Gandalf, White Rider — +1/+0"}, effects.Scry{N: 1})),
+				effects.Do(effects.PumpEachCreatureYouControl{Power: 1, Label: "Gandalf, White Rider — +1/+0"}, effects.Scry{N: 1})),
 			effects.Optional(effects.WhenThisDies("Gandalf, White Rider — put it into its owner's library fifth from the top",
 				func(g *game.Game, item *game.StackItem) error {
 					return g.TuckToLibraryAtDepthForEffect(item.SourceCardID, 5)

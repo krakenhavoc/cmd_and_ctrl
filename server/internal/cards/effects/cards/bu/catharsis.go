@@ -45,7 +45,7 @@ func init() {
 			effects.WhenThisEntersIf(effects.AllOf(effects.DeceitSpent("R")),
 				"Catharsis — creatures you control get +1/+1 and gain haste until end of turn",
 				effects.Do(
-					effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 1, Toughness: 1, Label: "Catharsis — +1/+1"},
+					effects.PumpEachCreatureYouControl{Power: 1, Toughness: 1, Label: "Catharsis — +1/+1"},
 					effects.GrantKeywordUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Keywords: []string{"haste"}, Label: "Catharsis — haste"},
 				)),
 		},

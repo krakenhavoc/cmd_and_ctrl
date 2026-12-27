@@ -176,6 +176,10 @@ type conformanceCase struct {
 	// creature board puts there, named "Conformance Attacker", grows, is
 	// declared written, and the step emits nothing.
 	pumpsOther bool
+	// pumpsOwn is pumps for a step that pumps every creature its
+	// controller controls (#8757): those that grow are the controller's,
+	// each is declared written, and the step emits nothing.
+	pumpsOwn bool
 	// silent is a step that registers a layer-7c record on its source and
 	// emits no event (DoubleThisPower, #7836). The probe proves it did
 	// something by the source's power instead, and holds it to declaring
@@ -338,6 +342,23 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"ExileTheDeadCard":           {step: effects.ExileTheDeadCard{}, exilesDead: true},
 	// #7817: Steppe Lynx's and Brazen Wolves' pump of their own source.
 	"ThisGetsUntilEOT": {step: effects.ThisGetsUntilEOT{Power: 2, Toughness: 2, Label: "probe pump"}, pumps: true},
+	// #8757: Canyon Jerboa's "creatures you control get +1/+1", on the
+	// source and another of the controller's creatures and not on an
+	// opponent's.
+	"PumpEachCreatureYouControl": {step: effects.PumpEachCreatureYouControl{Power: 1, Toughness: 1, Label: "probe pump"}, pumpsOwn: true,
+		board: func(g *game.Game, me *game.Player) {
+			effectstest.B21Push(g, me.ID, "Conformance Bear A", "Creature — Bear", "", 2, 2)
+			effectstest.B21Push(g, g.Seats[1].ID, "Conformance Bear B", "Creature — Bear", "", 2, 2)
+		}},
+	// #8746: Asmoranomardicadaistinaculdacar's Kitchen's chaos sacrifice,
+	// the first permanent offered taken: one card drawn, one life lost.
+	"SacrificeAnyArtifactsOrCreaturesDrawAndLose": {step: effects.SacrificeAnyArtifactsOrCreaturesDrawAndLose{Question: "probe sacrifice"},
+		board: func(g *game.Game, me *game.Player) {
+			effectstest.B21Push(g, me.ID, "Conformance Thopter", "Artifact Creature — Thopter", "", 1, 1)
+			for i := 0; i < 2; i++ {
+				effectstest.B02TopOfLibrary(me, "Conformance Library Card", "Instant")
+			}
+		}},
 	// #8508: Demolisher Spawn's "other attacking creatures get +4/+4".
 	"OtherAttackersGetUntilEOT": {step: effects.OtherAttackersGetUntilEOT{Power: 4, Toughness: 4, Label: "probe pump"}, pumpsOther: true,
 		board: func(g *game.Game, _ *game.Player) {
@@ -1427,6 +1448,23 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 				}
 				if grew != 1 {
 					t.Errorf("%d creatures grew, want the one other attacker", grew)
+				}
+			case c.pumpsOwn:
+				if len(emitted) > 0 {
+					t.Errorf("a pump emitted %v", emitted)
+				}
+				grew := 0
+				for _, card := range g.Battlefield.Cards {
+					if card.Effective().Power <= card.Power {
+						continue
+					}
+					grew++
+					if card.Controller != me.ID || !decl.Writes[card.InstanceID] {
+						t.Errorf("%s grew, controller %v, declared written %v", card.Name, card.Controller, decl.Writes[card.InstanceID])
+					}
+				}
+				if grew != 2 {
+					t.Errorf("%d creatures grew, want the controller's two", grew)
 				}
 			case c.inert:
 				if len(emitted) > 0 {
