@@ -305,10 +305,17 @@ func crackThrough(st *state, attackers, blockers []*protocol.CardView, weight fu
 // weight stopped first (the same augmenting-path matching as
 // matchBlocks).
 func crackUnblocked(st *state, attackers, blockers []*protocol.CardView, weight func(*protocol.CardView) float64) []*protocol.CardView {
+	return unblockedAt(st, st.me, attackers, blockers, weight)
+}
+
+// unblockedAt is crackUnblocked at any defender: the attackers that
+// defender's `blockers` cannot stop (#8672's phasing shield reads the
+// bot's own attack with it).
+func unblockedAt(st *state, defender string, attackers, blockers []*protocol.CardView, weight func(*protocol.CardView) float64) []*protocol.CardView {
 	edges := make([][]int, len(attackers))
 	for ai, a := range attackers {
 		for bi, b := range blockers {
-			if !couldBlock(st, st.me, a, b) || hasKeyword(a, "menace") {
+			if !couldBlock(st, defender, a, b) || hasKeyword(a, "menace") {
 				continue
 			}
 			if hasKeyword(a, "trample") && (hasKeyword(a, "deathtouch") || effectiveToughness(b) < combatPower(a)) {
