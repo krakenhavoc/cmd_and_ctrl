@@ -545,6 +545,12 @@ type Purpose struct {
 	// Cathar. The tokens its controller makes as it attacks add to the
 	// damage it deals. Declared on the card only.
 	PowerCountsCreatures bool
+	// DamageSacrificesPermanents is set on a creature whose controller
+	// sacrifices that many permanents instead of it being dealt damage
+	// (#7727): Dralnu, Lich Lord. Damage never kills it, and each point a
+	// block deals it costs its controller a permanent. Declared on the
+	// card only.
+	DamageSacrificesPermanents bool
 	// SizeCounts is set on a creature whose power and toughness are each
 	// the number of permanents of one kind its controller controls
 	// (#6699): SizeCountsLands (Lumra, Bellow of the Woods) or
@@ -3857,6 +3863,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		EntersDamagesCreature:       max(p.EntersDamagesCreature, o.EntersDamagesCreature),
 		UpkeepDamageEachPlayerGrows: p.UpkeepDamageEachPlayerGrows + o.UpkeepDamageEachPlayerGrows,
 		PowerCountsCreatures:        p.PowerCountsCreatures || o.PowerCountsCreatures,
+		DamageSacrificesPermanents:  p.DamageSacrificesPermanents || o.DamageSacrificesPermanents,
 		SizeCounts:                  cmp.Or(p.SizeCounts, o.SizeCounts),
 		TargetsSpell:                p.TargetsSpell || o.TargetsSpell,
 		Storm:                       max(p.Storm, o.Storm),
@@ -4152,6 +4159,12 @@ type DamageBonus struct {
 	// damage while its controller is the active player, and never on
 	// damage to a permanent.
 	OpponentsLifeOnOwnTurn bool
+	// AnySource: the bonus applies to damage from any source, not only
+	// the controller's, dealt to an opponent of the controller or a
+	// permanent one controls (#7750): Gisela, Blade of Goldnight. A
+	// reader counts a third seat's AnySource amplifier on another
+	// opponent's attackers at the bot.
+	AnySource bool
 }
 
 // The ways an activated graveyard row returns its card (#7009,

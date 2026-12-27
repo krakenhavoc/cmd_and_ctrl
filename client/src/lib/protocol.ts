@@ -5923,6 +5923,9 @@ export interface PurposeView {
   // value (Phyrexian Delver). Bot data.
   enters_reanimates?: string;
   enters_reanimates_loses_life?: boolean;
+  // #7727: damage to it is replaced by its controller sacrificing that
+  // many permanents, so damage never kills it (Dralnu, Lich Lord). Bot data.
+  damage_sacrifices_permanents?: boolean;
   // ADR 0126 (amendment of 2026-10-08): what happens to each target,
   // one entry per target clause of the statement this purpose rides
   // on, keyed by the slot a move's `targets[].slot` names.
