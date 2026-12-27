@@ -79,6 +79,20 @@ describe("visibleBotLines", () => {
     expect(lines[lines.length - 1].text).toBe(`line ${many.length - 1}`);
   });
 
+  it("never lets reasoning push out what the table must be told", () => {
+    const notice = msg("bot_notice", "no model key");
+    const chatter = Array.from({ length: BOT_FEED_LIMIT + 2 }, (_, i) =>
+      msg("bot_reasoning", `why ${i}`),
+    );
+    const lines = visibleBotLines([improv, chatter[0], notice, ...chatter.slice(1)], true);
+    expect(lines.map((l) => l.text)).toEqual([improv.text, notice.text, "why 4", "why 5"]);
+
+    const told = Array.from({ length: BOT_FEED_LIMIT }, (_, i) =>
+      msg("bot_improvisation", `card ${i}`),
+    );
+    expect(visibleBotLines([...told, ...chatter], true).every((l) => l.improvised)).toBe(true);
+  });
+
   it("gives every line a distinct key", () => {
     const lines = visibleBotLines([improv, reasoning], true);
     expect(new Set(lines.map((l) => l.id)).size).toBe(lines.length);

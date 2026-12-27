@@ -516,6 +516,13 @@ Two real constraints remain:
 > reasoning behind the setting. It is deliberately minimal and is
 > subsumed by a real chat panel whenever one returns.
 
+**On the board** *(amended 2026-12-27, #9297, owner decision)*. The feed
+shows at most four bot lines. Improvisations and seat notices take the
+places first, and reasoning only has the room they leave. A reasoning
+line, and an ordinary line from an agent seat (ADR 0122), leaves the board
+after about 20 seconds, not while the pointer or the focus is on it, the
+opening hand covers it or the tab is hidden. An improvisation or a notice stays.
+
 ### 9. Lobby integration
 
 - `POST /games/{id}/seats/bot` with `{tier, deck}` — allowed for any

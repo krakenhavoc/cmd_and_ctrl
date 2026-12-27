@@ -149,6 +149,7 @@
   import AttackLifeModal from "../lib/components/board/AttackLifeModal.svelte";
   import CombatCostModal from "../lib/components/board/CombatCostModal.svelte";
   import GameLogPanel from "../lib/components/board/GameLogPanel.svelte";
+  import { keepFocus } from "../lib/keepFocus";
   import ActionDock from "../lib/components/board/ActionDock.svelte";
   import PhaseDisplay from "../lib/components/board/PhaseDisplay.svelte";
   import TutorialCoach from "../lib/components/tutorial/TutorialCoach.svelte";
@@ -991,6 +992,11 @@
     };
   });
   const autopassVerdict = $derived(autopassDecision(autopassGates));
+  // The client passes this window with no press: at once, or when a timed
+  // bluff or a stack hold ends. The background-tab signal stays off for it.
+  const willPassItself = $derived(
+    autopassVerdict === "pass" || (isBluff(autopassVerdict) && !autopassVerdict.manual),
+  );
 
   // #2853: the hold toggle holds one stack. Once the stack it was on
   // for has emptied, it turns itself off. The hold only matters on a
@@ -1368,7 +1374,7 @@
     };
   });
   $effect(() => {
-    if (replaying || !shouldSignal(view, viewerID, docHidden)) return;
+    if (replaying || !shouldSignal(view, viewerID, docHidden, willPassItself)) return;
     return showTurnSignal(document);
   });
   const viewerHasPriority = $derived(viewerID !== null && priorityPlayer?.id === viewerID);
@@ -1861,6 +1867,14 @@
   // S31 sub-PR 0: the public game log drawer. Local to the tab —
   // whether you have the log open is not table state.
   let showGameLog = $state(false);
+  let gameLogButton: HTMLButtonElement | undefined = $state();
+  // Closing takes the drawer's own controls off the page. A keyboard focus
+  // in it goes to the bar's button; dropped to the page, the same Space
+  // would be Next.
+  function toggleGameLog(): void {
+    if (showGameLog) keepFocus(() => gameLogButton);
+    showGameLog = !showGameLog;
+  }
   // ADR 0121 §5: the ⋯ menu's "Roll a d6", "Roll a d20" and "Flip a
   // coin". Not a game action, so it is sent straight to the client: it
   // ends no bluff and no stack hold. The items wait 2 s after the
@@ -3106,7 +3120,7 @@
       toggleBluff: () => {
         pressBluff();
       },
-      toggleGameLog: () => (showGameLog = !showGameLog),
+      toggleGameLog,
       drawCard: draw,
       sortHand: () => {
         requestNextHandSort();
@@ -3119,7 +3133,8 @@
   // enable / disable decision itself is shortcuts.shortcutAvailability.
   $effect(() => {
     setShortcutContext({
-      atTable: !!view && !!viewerID,
+      // A spectator has no seat, and the log's key is still theirs.
+      atTable: !!view && (!!viewerID || isSpectator),
       spectator: isSpectator,
       replaying,
       gameOver: gameEnded,
@@ -3816,10 +3831,10 @@
         type="button"
         class="ibtn"
         class:on={showGameLog}
-        aria-pressed={showGameLog}
         aria-label={showGameLog ? "close game log" : "open game log"}
         title={`game log — what has happened at the table${keyHint(keys.toggleGameLog)}`}
-        onclick={() => (showGameLog = !showGameLog)}><Icon name="scroll" size={17} /></button
+        bind:this={gameLogButton}
+        onclick={toggleGameLog}><Icon name="scroll" size={17} /></button
       >
       <button
         class="ibtn"
@@ -3938,7 +3953,8 @@
       {view}
       {viewerID}
       overStage={dockShown && stageUp}
-      onClose={() => (showGameLog = false)}
+      dockHeight={dockShown ? dockSize.h : 0}
+      onClose={toggleGameLog}
     />
   {/if}
 
@@ -4015,7 +4031,7 @@
             <!-- Bot disclosures. Improvisation announcements always
                  show; per-move reasoning only with the S11.5 "show bot
                  reasoning" setting on. S31 sub-PR 8 / ADR 0033 §8. -->
-            <BotFeed chat={$chat} {seats} />
+            <BotFeed chat={$chat} {seats} covered={dockShown && stageUp} />
 
             <!-- ADR 0167 §9: "Playing as Bob", its toggle, and what the
                  controlled player and everyone else are told. -->
