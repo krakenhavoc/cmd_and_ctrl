@@ -108,8 +108,9 @@
      own, this collapses into it. */
   .bot-line {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
+    gap: 4px 10px;
     padding: 9px 10px 9px 14px;
     background: color-mix(in srgb, var(--surface) 94%, transparent);
     backdrop-filter: blur(12px);
@@ -141,9 +142,14 @@
   .label.gold {
     color: var(--accent-strong);
   }
+  /* A line can be 1000 characters with no space in it. It wraps, and past
+     four rows it scrolls, so a few of them don't cover the board. */
   .text {
-    flex: 1;
+    flex: 1 1 140px;
     min-width: 0;
+    max-height: 5.4em;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
   }
   .text strong {
     color: var(--fg);
