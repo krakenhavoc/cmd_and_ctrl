@@ -39,7 +39,8 @@
 //   step 11, Skip to my turn       { label: L.skipToMyTurn, within: L.actions }
 //   steps 12/13's detour, the bot  { label: L.seatBoard(name) }
 //   step 12, one card              { cardID }  (Card's data-instance-id)
-//   step 13, the bot's portrait    { seatID }  (PlayerIdentity's data-seat-id)
+//   step 13, the attack button     { label: L.attackWith.any, within: L.actions }
+//                                  (the dock's primary once a creature is staged)
 //
 // What the practice table does that ADR 0076's table did not foresee,
 // and how the steps cope (ADR 0076 §7, sub-PR 4; ADR 0125 §5.2):
@@ -99,6 +100,7 @@ const LANDS: Anchor = { label: L.lands, within: L.yourBoard };
 const CREATURES: Anchor = { label: L.creatures, within: L.yourBoard };
 const DOCK: Anchor = { label: L.actions };
 const PASS: Anchor = { label: L.pass, within: L.actions };
+const ATTACK_WITH: Anchor = { label: L.attackWith.any, within: L.actions };
 const ATTACK_ALL: Anchor = { label: L.attackAll.any, within: L.actions };
 const AUTOPASS: Anchor = { label: L.skipToMyTurn, within: L.actions };
 const ROLL_REQUEST: Anchor = { label: L.rollForFirstTurn };
@@ -638,8 +640,8 @@ export const COMMANDER: TutorialStep = {
   n: 9,
   kind: "action",
   title: "Your commander",
-  body: "Your commander waits here, in the command zone beside your hand. Once your lands can pay for it, click it to cast it.",
-  hint: "Rest the pointer on your commander, beside your hand, for a moment.",
+  body: "Rest the pointer on your commander, in the command zone beside your hand, to read it (on a tablet, press and hold it). Once your lands can pay for it, a click casts it.",
+  hint: "Hold the pointer still over the card beside your hand for a moment.",
   anchor: COMMAND_ZONE,
   hover: { ms: 600 },
   cannot: (c) =>
@@ -879,17 +881,20 @@ export const RIGHT_CLICK: TutorialStep = {
   teaches: ["table.right-click"],
 };
 
+/**
+ * Step 13. With one opponent a click on a creature stages it at them
+ * (#3266, ADR 0120), and the dock's primary becomes "Attack with 1",
+ * which sends it. Nothing is asked of the bot's portrait: with the
+ * creature already aimed, a click there opens the bot's board (#8916).
+ */
 export const ATTACK: TutorialStep = {
   id: "attack",
   n: 13,
   kind: "action",
   title: "Attack",
-  body: "Click one of your creatures, then the bot's portrait. That declares the attack.",
+  body: `Click one of your creatures to aim it at the bot, then press ${L.attackWith(1)} in the dock to send it.`,
   hint: "The dock has an attack-with-all button too, which sends every creature that can attack.",
-  anchor: (c) => {
-    const opp = opponentOf(c.view, c.viewerID);
-    return opp ? [CREATURES, { seatID: opp.id }, ATTACK_ALL] : [CREATURES, ATTACK_ALL];
-  },
+  anchor: [CREATURES, ATTACK_WITH, ATTACK_ALL],
   done: (c) => permanentsOf(c.view, c.viewerID).some((p) => !!p.attacking_target),
   first: (c) => {
     if (!c.view) return null;

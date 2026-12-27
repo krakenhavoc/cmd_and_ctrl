@@ -119,6 +119,11 @@ eleven steps with anchors and completion predicates.
 >   it waits on the stack. It does not block: `next` moves on without it, and
 >   step 13 waits for an attacker.
 >
+> **Amended 2026-12-27 (S70, [#8916](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8916)):** step
+> 13 asks for a click on a creature and then the dock's "Attack with 1". A click
+> on the creature already aims it at the only opponent, so the bot's portrait is
+> no longer an anchor.
+>
 > **Amended 2026-12-27 (S70, [#8917](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8917)):** after a
 > mulligan, steps 3, 4, 7 and 8 first point at the cards to put back; steps 4, 7,
 > 8, 11, 12 and 13 do the same for a discard to hand size.

@@ -13,7 +13,8 @@ import { DOCK_PRIMARY } from "./dock-primary";
 // Forest, rest on the lands, tap one, cast a lit one-drop, press next,
 // rest on the command zone, cast Memnite and press next, Skip to my turn
 // on, watch the bot's turn, then on turn two right-click the one-drop
-// and choose its Add row, spend the mana, attack with Memnite, Finish.
+// and choose its Add row, spend the mana, click Memnite and press Attack
+// with 1, Finish.
 // Each step's own title is asserted as it comes up.
 //
 // It is the regression test for the tutorial's anchors: the coach logs
@@ -833,12 +834,28 @@ class Walk {
       .toBe(true);
   }
 
-  /** Step 13: send every creature that can attack at the bot. */
+  /**
+   * Step 13, as its card says (#8916): click Memnite, which aims it at
+   * the bot, then the dock's Attack with 1.
+   */
   private async attack(c: Coach): Promise<void> {
-    const all = this.dock
-      .getByRole("group", { name: L.declareAttackers, exact: true })
-      .getByRole("button", { name: /^Attack .* with all/ });
-    await all.click();
+    const send = this.dock.getByRole("button", {
+      name: L.attackWith(1),
+      exact: true,
+    });
+    // On a retry it may be aimed already, and a second click would take
+    // it back out.
+    if (!(await send.isVisible())) {
+      await this.me
+        .getByRole("list", { name: L.creatures, exact: true })
+        .locator('[data-instance-id][aria-label^="Memnite"]')
+        .first()
+        .click();
+    }
+    await expect
+      .poll(() => this.lit(send), { message: "the coach lights the button" })
+      .toBe(true);
+    await send.click();
     await this.moved(c);
     // Who went in: Memnite, while the one-drop that made step 12's mana
     // stays tapped (#3012).

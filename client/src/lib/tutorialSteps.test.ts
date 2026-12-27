@@ -156,7 +156,7 @@ describe("the script", () => {
     expect(anchorsOf(WATCH_BOT, ctx(v))).toEqual([{ label: "Skip to my turn", within: "actions" }]);
     expect(anchorsOf(ATTACK, ctx(v))).toEqual([
       { label: "creatures", within: "your board" },
-      { seatID: BOT },
+      { label: L.attackWith.any, within: L.actions },
       { label: L.attackAll.any, within: L.actions },
     ]);
   });
@@ -577,7 +577,7 @@ describe("step 9: your commander", () => {
     expect(COMMANDER.hover?.event).toBeUndefined();
     expect(COMMANDER.done).toBeUndefined();
     expect(copyText(COMMANDER.body, keys)).toBe(
-      "Your commander waits here, in the command zone beside your hand. Once your lands can pay for it, click it to cast it.",
+      "Rest the pointer on your commander, in the command zone beside your hand, to read it (on a tablet, press and hold it). Once your lands can pay for it, a click casts it.",
     );
   });
 
@@ -796,6 +796,17 @@ describe("step 12: abilities live on right-click", () => {
 
 describe("step 13: attack", () => {
   const ready = () => elves();
+
+  // #8916: a click on the creature already aims it at the only opponent,
+  // and a click on the portrait then opens the bot's board.
+  it("asks for the creature and the dock's attack button, never the portrait", () => {
+    expect(copyText(ATTACK.body, keys)).toBe(
+      "Click one of your creatures to aim it at the bot, then press Attack with 1 in the dock to send it.",
+    );
+    const anchors = anchorsOf(ATTACK, ctx(board({ step: "declare_attackers", mine: [ready()] })));
+    expect(anchors.some((a) => "seatID" in a)).toBe(false);
+    expect(anchors).toContainEqual({ label: L.attackWith.any, within: L.actions });
+  });
 
   it("completes when one of your creatures is attacking", () => {
     const v = board({ step: "declare_attackers", mine: [ready()] });
