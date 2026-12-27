@@ -60,6 +60,9 @@ type ownLibrary struct {
 	// fields above count known cards and pool together.
 	known map[int]knownCard
 	pool  *ownLibrary
+	// creatures is the creature cards in it one of the deck's own spells
+	// could return, known or not, each with the copies left (#8549).
+	creatures []aiseat.DeckCard
 }
 
 // ownLibraryMaxMV is the last mana value ownLibrary.spellsAt keeps apart.
@@ -124,7 +127,13 @@ func (p *Policy) ownLibraryFor(st *state) *ownLibrary {
 	known, knownNames := p.knownLibraryCards(st)
 	var lands, wipes, total float64
 	var spells [ownLibraryMaxMV + 1]float64
+	var creatures []aiseat.DeckCard
 	for _, d := range p.ownDeck {
+		if n := d.Count - seen[d.Name]; d.Creature && n > 0 {
+			d := d
+			d.Count = n
+			creatures = append(creatures, d)
+		}
 		left := d.Count - seen[d.Name] - knownNames[d.Name]
 		if left <= 0 {
 			continue
@@ -147,7 +156,7 @@ func (p *Policy) ownLibraryFor(st *state) *ownLibrary {
 	if total > 0 {
 		scale = float64(lib) / total
 	}
-	m := &ownLibrary{lib: lib, lands: lands * scale, wipes: wipes * scale, names: p.ownNames}
+	m := &ownLibrary{lib: lib, lands: lands * scale, wipes: wipes * scale, names: p.ownNames, creatures: creatures}
 	for i := range spells {
 		m.spellsAt[i] = spells[i] * scale
 	}
