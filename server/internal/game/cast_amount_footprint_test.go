@@ -42,6 +42,18 @@ func TestCastAmountSettlesToTheSpellsOwnNumber(t *testing.T) {
 	}
 }
 
+// A spell whose color an effect set counts the color it has now.
+func TestCastAmountColorsReadsASetColor(t *testing.T) {
+	g := newActiveGameWithSeats(t, 2)
+	spell := uuid.New()
+	g.lastKnownStack = map[uuid.UUID]lastKnownSpell{spell: {
+		card: Card{InstanceID: spell, TypeLine: "Sorcery", Colors: []string{"U", "R"}, stackColored: true, stackColors: []string{"G"}}}}
+	item := &StackItem{Trigger: &TriggerContext{Event: Event{Kind: EventCast, CardID: spell}}}
+	if n, ok := g.CastAmountForEffect(item, CastAmountColors); !ok || n != 1 {
+		t.Errorf("colors = %d, %v, want 1", n, ok)
+	}
+}
+
 // Fixed damage from a source another item changes in a way damage doesn't
 // read, and the ways it does.
 func TestDamageSourceSpared(t *testing.T) {

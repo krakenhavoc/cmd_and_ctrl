@@ -85,7 +85,7 @@ func SpellColorCount(g *game.Game, spellID uuid.UUID) int {
 		return 0
 	}
 	seen := map[string]bool{}
-	for _, col := range c.Colors {
+	for _, col := range c.EffectiveColors() {
 		if col != "" && col != "C" {
 			seen[col] = true
 		}

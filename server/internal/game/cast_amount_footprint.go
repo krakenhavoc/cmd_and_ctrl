@@ -56,7 +56,7 @@ func (g *Game) CastAmountForEffect(item *StackItem, a CastAmount) (int, bool) {
 			return 0, false
 		}
 		seen := map[string]bool{}
-		for _, col := range c.Colors {
+		for _, col := range c.EffectiveColors() {
 			if col != "" && col != "C" {
 				seen[col] = true
 			}

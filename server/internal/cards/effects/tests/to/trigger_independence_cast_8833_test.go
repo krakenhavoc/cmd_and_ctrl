@@ -185,7 +185,7 @@ func attack8838(t *testing.T, names ...string) (*game.Game, *game.Player, *game.
 // the shared Eventide helpers.
 func TestThe8833OwnSourceRowsDoNotAsk(t *testing.T) {
 	noAsk8833(t, "Creature — Bear", map[string]string{"Jalira's Showroom": "Artifact"}, "Ogre Recluse")
-	noAsk8833(t, "Sorcery", nil, "Illusory Demon", "Jackalope Herd", "Ogre Recluse", "Cinder Pyromancer", "Voracious Hatchling")
+	noAsk8833(t, "Sorcery", nil, "Illusory Demon", "Jackalope Herd", "Ogre Recluse", "Cinder Pyromancer", "Voracious Hatchling", "Crystal, Inhuman Princess")
 	for _, n := range []string{"Skittering Horror", "Skittering Skirge", "Skittering Monstrosity"} {
 		g, me := board8833(t, nil, n, "Beast Whisperer")
 		if asked := cast8833(t, g, me, "Creature — Bear"); asked != nil {
