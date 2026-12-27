@@ -31,7 +31,7 @@ func init() {
 			effects.On(game.EventAttack, effects.Self, "Viv Vision, Teen Synthezoid — draw a card if her power is 4 or greater",
 				effects.Do(effects.If{
 					Cond: effects.CondBoard{Name: "Viv Vision's power is 4 or greater", Test: func(ctx *effects.Context) bool {
-						return effects.PowerNowOrLastKnown(ctx.Game, ctx.Source()) >= 4
+						return effects.SourcePowerOrLastKnown(ctx) >= 4
 					}},
 					Then: []effects.Applier{effects.DrawCards{N: 1}},
 				})),

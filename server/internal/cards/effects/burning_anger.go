@@ -43,10 +43,11 @@ func init() {
 
 // sourceDealsDamageEqualToItsPowerToTarget is "<this> deals damage
 // equal to its power to <its target>": the ability's source, with its
-// power read now or, if it has left the battlefield, as it last was.
+// power read now or, if it has left the battlefield, as it last was; a card
+// that has come back is not that source (CR 400.7).
 func SourceDealsDamageEqualToItsPowerToTarget(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
-	power := B43PowerNowOrLastKnown(g, item.SourceCardID)
+	power := SourcePowerNow(ctx)
 	if power <= 0 {
 		return nil
 	}
@@ -54,5 +55,5 @@ func SourceDealsDamageEqualToItsPowerToTarget(g *game.Game, item *game.StackItem
 	if len(targets) == 0 {
 		return nil
 	}
-	return DealDamage{Source: item.SourceCardID, Target: targets[0].ID, Amount: power}.Apply(ctx)
+	return DealDamage{Source: item.SourceCardID, SourceObject: thisObject(ctx), Target: targets[0].ID, Amount: power}.Apply(ctx)
 }

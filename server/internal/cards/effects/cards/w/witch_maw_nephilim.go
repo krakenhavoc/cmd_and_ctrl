@@ -23,7 +23,7 @@ import (
 func init() {
 	attack := effects.WheneverThisAttacks("Witch-Maw Nephilim — it gains trample until end of turn if its power is 10 or greater",
 		func(g *game.Game, item *game.StackItem) error {
-			if effects.B43PowerNowOrLastKnown(g, item.SourceCardID) < 10 || !effects.SourceIsStillThisPermanent(g, item) {
+			if effects.SourcePowerNow(effects.NewContext(g, item)) < 10 || !effects.SourceIsStillThisPermanent(g, item) {
 				return nil
 			}
 			return effects.GrantKeywordUntilEOT{Target: item.SourceCardID, Keywords: []string{"trample"}, Label: "Witch-Maw Nephilim — trample"}.

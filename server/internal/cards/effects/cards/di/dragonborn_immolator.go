@@ -24,7 +24,7 @@ import (
 func init() {
 	const label = "Dragonborn Immolator — Gift of Tiamat: note its power; you get a one-time boon"
 	die := effects.WhenThisDies(label, effects.Do(effects.Instruction(func(ctx *effects.Context) error {
-		power := effects.PowerNowOrLastKnown(ctx.Game, ctx.Source())
+		power := effects.SourcePowerNow(ctx)
 		if power <= 0 {
 			return nil
 		}
