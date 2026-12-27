@@ -53,19 +53,11 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying", "deathtouch", "lifelink"},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverYouGainLife("Rodolf Duskbringer — gains indestructible until end of turn", rodolfGainsIndestructible),
+			effects.WheneverYouGainLife("Rodolf Duskbringer — gains indestructible until end of turn",
+				effects.Do(effects.ThisKeywordsUntilEOT{Keywords: []string{"indestructible"}, Label: "Rodolf Duskbringer — indestructible until end of turn"})),
 			effects.AtYourEndStep("Rodolf Duskbringer — pay {1}{W/B} to return a creature card", rodolfEndStepOffer),
 		},
 	})
-}
-
-// rodolfGainsIndestructible is the lifegain trigger's body.
-func rodolfGainsIndestructible(g *game.Game, item *game.StackItem) error {
-	return effects.GrantKeywordUntilEOT{
-		Target:   item.SourceCardID,
-		Keywords: []string{"indestructible"},
-		Label:    "Rodolf Duskbringer — indestructible until end of turn",
-	}.Apply(effects.NewContext(g, item))
 }
 
 // rodolfEndStepOffer queues the optional cost. MayPay only ASKS —
