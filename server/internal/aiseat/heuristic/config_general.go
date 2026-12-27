@@ -410,6 +410,10 @@ type GeneralConfig struct {
 	// `heuristic-without:BaitPassesWaitTest`) any cheaper cast is bait,
 	// and the commander was cast into 79% counter risk.
 	BaitPassesWaitTest bool
+	// BaitHoldsWholeCard skips every cast of a card when BaitPassesWaitTest
+	// skips one of them, so the weakest mode or target of a held modal
+	// spell is no bait for it (counter_wary_card.go, #8720).
+	BaitHoldsWholeCard bool
 	// FreeHandCastFirst casts a spell that lets the bot cast another card
 	// from its hand free before that card (free_hand_cast_first.go).
 	FreeHandCastFirst bool
@@ -655,6 +659,8 @@ func generalDefaults(c *GeneralConfig) {
 	c.TeamTriggerLosses = true
 	// #8142: and a key spell is no bait the wait rule would hold.
 	c.BaitPassesWaitTest = true
+	// #8720: and no other variant of a card it holds.
+	c.BaitHoldsWholeCard = true
 	c.FreeHandCastFirst = true
 	c.CommanderFreesHolds = true
 	c.SpecialActionValue = 1.00
@@ -769,6 +775,7 @@ func generalBaseline(c *GeneralConfig) {
 	c.TeamLosses = false
 	c.TeamTriggerLosses = false
 	c.BaitPassesWaitTest = false
+	c.BaitHoldsWholeCard = false
 	c.FreeHandCastFirst = false
 	c.CommanderFreesHolds = false
 	// #4978: riders priced at nothing.
