@@ -12246,6 +12246,11 @@ charges the printed cost, which is Gravecrawler. `Register` panics on
 an offer whose `FromZone` is not in `CastableZones`, because such an
 offer is unclaimable.
 
+A commander is cast from the command zone for any alternative cost it
+prints, so an offer bound to the hand only to tell it from a graveyard
+twin (Brokkos, Sabin) sets `OrCommandZone`. One whose text says "from
+your hand" (warp, miracle) doesn't (#8982).
+
 Use the keyword constructor, never a hand-rolled `game.AlternativeCost`,
 for the same reason overload and evoke have one: `Flashback` bundles
 **three** things — the price, `FromZone: ZoneGraveyard`, and

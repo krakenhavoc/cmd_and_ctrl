@@ -157,6 +157,7 @@
       v.battlefield?.cards ?? [],
       v.exile?.cards ?? [],
       ...v.seats.map((s) => s.graveyard?.cards ?? []),
+      ...v.seats.map((s) => s.command?.cards ?? []),
     ];
     const out: string[] = [];
     for (const cards of zones) {

@@ -2246,6 +2246,9 @@
     for (const p of snap.seats ?? []) {
       const fromGY = seek(p.graveyard?.cards);
       if (fromGY) return fromGY;
+      // Eminence and Oloro trigger from the command zone.
+      const fromCommand = seek(p.command?.cards);
+      if (fromCommand) return fromCommand;
     }
     return "Triggered ability";
   }

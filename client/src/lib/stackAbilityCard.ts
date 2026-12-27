@@ -86,6 +86,10 @@ function afterDash(text: string): string {
  * "{2}{B}{T}". "" when the cost has no symbols or no cost can be found.
  */
 export function activatedCostOf(text: string): string {
+  // A keyword's reminder text repeats the cost, with a colon of its own:
+  // "Ninjutsu {1}{U} ({1}{U}, Return an unblocked attacker …: …)".
+  const reminder = text.indexOf("(");
+  if (reminder > 0 && reminder < text.indexOf(":")) text = text.slice(0, reminder);
   const colon = text.indexOf(":");
   const quote = text.indexOf('"');
   let costPart: string | null = null;
