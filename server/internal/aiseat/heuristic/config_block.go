@@ -802,6 +802,15 @@ type BlockConfig struct {
 	// `heuristic-without:PumpKillsAfterBlocks`) a pump after blocks is
 	// priced only as the save it is.
 	PumpKillsAfterBlocks bool
+	// BlockTrickReadsSeenHand has a block's trick risk read the cards of
+	// the attacker's controller's hand the bot has seen
+	// (block_seen_trick.go, #9257, #8362 look-ahead, ADR 0247 §3): a known
+	// instant pump its open mana pays for widens the risk to the pump's
+	// power at counterKnownShare, and a hand the bot knows whole with no
+	// instant-speed card castable carries no risk. Off (the baseline and
+	// `heuristic-without:BlockTrickReadsSeenHand`) the risk reads the
+	// board and the hand count only.
+	BlockTrickReadsSeenHand bool
 }
 
 // blockDefaults sets the shipped values.
@@ -1022,6 +1031,8 @@ func blockDefaults(c *BlockConfig) {
 	c.BlockPumpKills = true
 	// #8583: and the cast after blocks that makes the kill.
 	c.PumpKillsAfterBlocks = true
+	// #9257: the trick risk reads a hand the bot has seen.
+	c.BlockTrickReadsSeenHand = true
 }
 
 // blockBaseline turns off what BaselineConfig leaves out.
@@ -1144,4 +1155,5 @@ func blockBaseline(c *BlockConfig) {
 	c.GrantsReadDoubleStrike = false
 	c.BlockPumpKills = false
 	c.PumpKillsAfterBlocks = false
+	c.BlockTrickReadsSeenHand = false
 }
