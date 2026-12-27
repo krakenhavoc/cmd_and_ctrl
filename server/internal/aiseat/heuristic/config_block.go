@@ -615,6 +615,14 @@ type BlockConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-blockexactkills`.
 	BlockSpareKill bool
+	// SpareKillSparesCommander gives BlockSpareKill's credit nothing
+	// when the attacker's damage, with the new blocker in the gang, now
+	// takes the bot's own commander: the gang already kills, so the
+	// commander buys only insurance against a pump, and pays for it with
+	// a trip home and its recast (block_spare_kill_commander.go). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:SpareKillSparesCommander`.
+	SpareKillSparesCommander bool
 	// BlockSpendsCheapest has the attacker's damage kill the blockers
 	// that cost the bot most (blockerLoss, the price a block is charged)
 	// and charges a chump the damage its creatures would stop elsewhere
@@ -967,6 +975,8 @@ func blockDefaults(c *BlockConfig) {
 	// #7142: toxic poison, and a kill with damage to spare.
 	c.BlockToxicPoison = true
 	c.BlockSpareKill = true
+	// block_spare_kill_commander.go: not with the commander.
+	c.SpareKillSparesCommander = true
 	// #7140: the cheaper creature spent.
 	c.BlockSpendsCheapest = true
 	// #7226: a block that keeps the monarch.
@@ -1081,6 +1091,7 @@ func blockBaseline(c *BlockConfig) {
 	c.BlockToxicPoison = false
 	c.BlockForCrown = false
 	c.BlockSpareKill = false
+	c.SpareKillSparesCommander = false
 	c.BlockSpendsCheapest = false
 	c.BlockFreeSurvivors = false
 	c.BlockSpendsSaves = false
