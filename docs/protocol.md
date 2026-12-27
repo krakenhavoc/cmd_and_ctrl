@@ -5031,6 +5031,7 @@ Every field is omitted when zero.
 | `surveil` | cards an untargeted instant's controller surveils as it resolves (CR 701.25a), read with the `you_surveil` rows it sets off ([#7150](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7150), [ADR 0241](decisions/0241-how-often-a-trigger-fires.md)). On the card only. Not an amount: `Priced` ignores it | Mission Briefing 2 |
 | `learn` | times its controller learns (CR 701.48a), a rider (#4978) | Field Trip 1 |
 | `discover` | the N of the discover it does (CR 701.57a), a rider (#4978) | Daring Discovery 4 |
+| `discover_counted` | on a triggered row that `fires` on `self_dies`: the N of its discover is read off its source, so `discover` stays absent: `source_toughness` (its toughness as it last existed) (#8831) | Dinosaur Egg: `source_toughness` |
 | `amass` | the N of "amass [subtype] N" (CR 701.47a), a rider (#4978) | Eternal Skylord's enters effect 2 |
 | `ring_tempts` | times the Ring tempts its controller (CR 701.54a), a rider (#4978) | Claim the Precious 1 |
 | `populate` | times it populates (CR 701.36a), a rider (#7041) | Cayth, Famed Mechanist's populate bullet 1 |
