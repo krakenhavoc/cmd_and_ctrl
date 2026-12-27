@@ -33,7 +33,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}, {T}, Sacrifice this artifact: Exile up to one target card from a graveyard. Draw a card.",
-			Purpose: game.Purpose{Answers: game.AnswerGraveyard},
+			Purpose: effects.WithAnswers(game.Purpose{Draws: 1, Targets: game.ForTargets(effects.ExilesFromGraveyard(0, ""))}, game.AnswerGraveyard),
 			Cost:    effects.Plus(effects.ManaCost("{1}"), effects.TapCost(), effects.SacrificeThis()),
 			Targets: effects.TargetCardInGraveyard("up to one target card from a graveyard").WithCount(0, 1),
 			Effect:  effects.Do(effects.ExileChosenTarget{}, effects.DrawCards{N: 1}),

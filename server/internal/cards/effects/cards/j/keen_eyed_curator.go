@@ -45,6 +45,7 @@ func init() {
 		Static:       []game.StaticAbility{pump, trample},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}: Exile target card from a graveyard.",
+			Purpose: effects.WithAnswers(effects.ForTargets(effects.ExilesFromGraveyard(0, "")), game.AnswerGraveyard),
 			Cost:    effects.ManaCost("{1}"),
 			Targets: effects.TargetCardInGraveyard("target card from a graveyard"),
 			Effect:  effects.AvB7ExileTargetLinked,

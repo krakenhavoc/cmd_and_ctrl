@@ -34,6 +34,7 @@ func init() {
 				Key: trainedBlessedMindExile,
 				Activated: []effects.ActivatedAbility{{
 					Label:   "{T}: Exile target card from a graveyard.",
+					Purpose: effects.WithAnswers(effects.ForTargets(effects.ExilesFromGraveyard(0, "")), game.AnswerGraveyard),
 					Cost:    effects.TapCost(),
 					Targets: effects.TargetCardInGraveyard("target card in a graveyard"),
 					Effect: func(g *game.Game, item *game.StackItem) error {

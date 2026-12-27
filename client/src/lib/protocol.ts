@@ -7897,6 +7897,11 @@ export interface ManaAbilityView {
   // Orchard with nothing to copy, CR 106.5 and 106.7). The client
   // greys the row either way, with the generic reason.
   adds_no_mana?: boolean;
+  // #8121: auto-pay never plans this row, whatever the board: a rider or
+  // a cost that is the player's to decide (Hourglass of the Lost's time
+  // counter, Ashnod's Altar). It is still activated by hand, so the row
+  // is not greyed. The bot seat reads it; nothing here renders it.
+  auto_tap_skips?: boolean;
   // #1210: ActivatedAbilityView.cant_activate for a mana ability (a
   // Cursed Totem reaches a mana creature's mana ability). Same key, so
   // ADR 0117 §2's one predicate reads both kinds of row.

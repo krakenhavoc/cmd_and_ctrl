@@ -30,7 +30,7 @@ func init() {
 			},
 			{
 				Label:   "{1}, Sacrifice this artifact: Exile target card from a graveyard. Draw a card.",
-				Purpose: game.Purpose{Answers: game.AnswerGraveyard, Draws: 1},
+				Purpose: effects.WithAnswers(game.Purpose{Draws: 1, Targets: game.ForTargets(effects.ExilesFromGraveyard(0, ""))}, game.AnswerGraveyard),
 				Cost:    effects.Plus(effects.ManaCost("{1}"), effects.SacrificeThis()),
 				Targets: effects.TargetCardInGraveyard("target card from a graveyard"),
 				Effect: func(g *game.Game, item *game.StackItem) error {

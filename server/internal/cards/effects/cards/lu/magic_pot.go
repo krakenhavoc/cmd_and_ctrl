@@ -27,6 +27,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}, {T}: Exile target card from a graveyard.",
+			Purpose: effects.WithAnswers(effects.ForTargets(effects.ExilesFromGraveyard(0, "")), game.AnswerGraveyard),
 			Cost:    effects.Plus(effects.ManaCost("{2}"), effects.TapCost()),
 			Targets: effects.TargetCardInGraveyard("target card from a graveyard"),
 			Effect:  effects.ExileFirstTarget,
