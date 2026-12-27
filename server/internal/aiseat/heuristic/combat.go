@@ -1267,9 +1267,9 @@ func (p *Policy) attackValueOf(st *state, atk *protocol.CardView, def *SeatEval,
 	}
 	// #8501: a gang that kills it is worth letting a declared one by.
 	if free <= 0 && !exposed && p.cfg.AttackGangPastDeclared {
-		killed := st.w.CombatValue(atk) + p.commanderDeath(atk)
+		killed := st.w.CombatValue(atk) + p.commanderDeath(st, atk)
 		if p.cfg.AttackKeepsBlockers {
-			killed = max(st.w.CombatValue(atk), st.permanentValue(atk)) + p.commanderDeath(atk)
+			killed = max(st.w.CombatValue(atk), st.permanentValue(atk)) + p.commanderDeath(st, atk)
 		}
 		if g, ok := p.gangPastDeclared(st, atk, def, blockers, blockable, free, killed); ok && g > 0 {
 			exposed = true
