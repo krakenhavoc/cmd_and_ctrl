@@ -93,7 +93,7 @@
     togetherLine,
   } from "../playedWith";
   import { TABLES_CHANGED_EVENT } from "../tablesChanged";
-  import { friendsPoll } from "../friendsPoll";
+  import { friendsPoll, pollNow } from "../friendsPoll";
   import Icon from "./Icon.svelte";
   import ModalLayer from "./ModalLayer.svelte";
   import PresenceChip from "./PresenceChip.svelte";
@@ -151,8 +151,21 @@
   // Each person once: a friend under Friends, an asker under Requests.
   const asking = $derived(new Set(incoming.map((e) => e.user_id)));
   const rest = $derived(mates.filter((m) => !m.friend && !asking.has(m.user_id)));
+  // The rows on screen, by the key their result goes under. A result whose
+  // row has gone is shown at the top instead.
+  const rows = $derived(
+    new Set([
+      ...shownInvites.map((i) => `i:${i.game_id}`),
+      ...shownSaved.map((s) => `s:${s.schedule_id}`),
+      ...shownAsks.map((a) => `a:${a.user_id}`),
+      ...asking,
+      ...(social ? friends.map((f) => f.user_id) : []),
+      ...rest.map((m) => m.user_id),
+    ]),
+  );
 
-  async function load(spinner = true): Promise<void> {
+  // `quiet` keeps the lists on screen when the read fails.
+  async function load(spinner = true, quiet = false): Promise<void> {
     if (spinner) loading = true;
     loadError = "";
     try {
@@ -167,11 +180,20 @@
       social = f;
       tables = games;
     } catch (err) {
+      if (quiet) return;
       loadError =
         err instanceof LobbyApiError ? err.message : "Couldn’t load your friends and Played with.";
     } finally {
       loading = false;
     }
+  }
+
+  // A refused press usually means the row is out of date (a request
+  // cancelled, an invite run out): say why, then show what is true now.
+  // Presence, invites and asks come from the poll, so that reads again too.
+  async function failed(userID: string, text: string): Promise<void> {
+    result = { userID, ok: false, text };
+    await Promise.all([load(false, true), pollNow()]);
   }
 
   onMount(() => {
@@ -248,11 +270,10 @@
       }
       openFor = null;
     } catch (err) {
-      result = {
-        userID: p.user_id,
-        ok: false,
-        text: err instanceof LobbyApiError ? err.message : "Couldn’t send that invite. Try again.",
-      };
+      await failed(
+        p.user_id,
+        err instanceof LobbyApiError ? err.message : "Couldn’t send that invite. Try again.",
+      );
     } finally {
       busy = null;
     }
@@ -274,7 +295,7 @@
         mates = mates.map((x) => (x.user_id === m.user_id ? { ...x, request: "outgoing" } : x));
       }
     } catch (err) {
-      result = { userID: m.user_id, ok: false, text: friendErrorLine(err) };
+      await failed(m.user_id, friendErrorLine(err));
     } finally {
       busy = null;
     }
@@ -296,7 +317,7 @@
         }
       }
     } catch (err) {
-      result = { userID: e.user_id, ok: false, text: friendErrorLine(err) };
+      await failed(e.user_id, friendErrorLine(err));
     } finally {
       busy = null;
     }
@@ -321,7 +342,7 @@
       onclose();
       navigate(`#/games/${j.game_id}`);
     } catch (err) {
-      result = { userID: f.user_id, ok: false, text: friendErrorLine(err) };
+      await failed(f.user_id, friendErrorLine(err));
     } finally {
       busy = null;
     }
@@ -338,7 +359,7 @@
       onclose();
       navigate(`#/games/${j.game_id}`);
     } catch (err) {
-      result = { userID: f.user_id, ok: false, text: friendErrorLine(err) };
+      await failed(f.user_id, friendErrorLine(err));
     } finally {
       busy = null;
     }
@@ -357,7 +378,7 @@
         text: askSentLine(f.display_name, kind, res.outcome),
       };
     } catch (err) {
-      result = { userID: f.user_id, ok: false, text: friendErrorLine(err) };
+      await failed(f.user_id, friendErrorLine(err));
     } finally {
       busy = null;
     }
@@ -375,7 +396,7 @@
       onclose();
       navigate(`#/games/${inv.game_id}`);
     } catch (err) {
-      result = { userID: key, ok: false, text: friendErrorLine(err) };
+      await failed(key, friendErrorLine(err));
     } finally {
       busy = null;
     }
@@ -389,7 +410,7 @@
       await declineInvite(inv.game_id);
       answered = new Set([...answered, key]);
     } catch (err) {
-      result = { userID: key, ok: false, text: friendErrorLine(err) };
+      await failed(key, friendErrorLine(err));
     } finally {
       busy = null;
     }
@@ -412,7 +433,7 @@
       await leavePlan(inv.schedule_id);
       answered = new Set([...answered, key]);
     } catch (err) {
-      result = { userID: key, ok: false, text: scheduleErrorLine(err) };
+      await failed(key, scheduleErrorLine(err));
     } finally {
       busy = null;
     }
@@ -437,7 +458,7 @@
       }
       answered = new Set([...answered, key]);
     } catch (err) {
-      result = { userID: key, ok: false, text: friendErrorLine(err) };
+      await failed(key, friendErrorLine(err));
     } finally {
       busy = null;
     }
@@ -501,6 +522,9 @@
         <button type="button" onclick={() => void load()}>Try again</button>
       </div>
     {:else}
+      {#if result && !rows.has(result.userID)}
+        {@render outcome(result.userID)}
+      {/if}
       {#if shownInvites.length > 0}
         <section class="sect" aria-labelledby="fr-invites">
           <h3 id="fr-invites">Invites <span class="count">{shownInvites.length}</span></h3>
@@ -945,6 +969,8 @@
   }
   .mates {
     display: grid;
+    /* Not auto: one long name would widen every row past the drawer. */
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
   }
   .mate {
@@ -961,8 +987,9 @@
   }
   .line {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 12px;
+    gap: 8px 12px;
   }
   .avatar {
     flex: 0 0 auto;
@@ -979,8 +1006,9 @@
     color: var(--fg-muted);
     font-weight: 600;
   }
+  /* The buttons go under the name when they would leave it less than this. */
   .who {
-    flex: 1 1 auto;
+    flex: 1 1 100px;
     min-width: 0;
     display: flex;
     flex-direction: column;
@@ -1001,8 +1029,11 @@
     color: var(--fg-muted);
   }
   .acts {
-    flex: 0 0 auto;
+    flex: 0 1 auto;
     display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    margin-left: auto;
     align-items: center;
     gap: 6px;
   }
@@ -1031,11 +1062,13 @@
   }
   .ask {
     margin: 0 0 8px;
+    overflow-wrap: anywhere;
     font-size: 0.8rem;
     color: var(--fg-muted);
   }
   .choices {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 6px;
   }
   .choices button {
@@ -1056,6 +1089,7 @@
     align-items: center;
     gap: 6px;
     margin: 10px 0 0;
+    overflow-wrap: anywhere;
     font-size: 0.8rem;
     line-height: 1.4;
     color: var(--mint);
