@@ -22,6 +22,7 @@ import {
 import { GUEST_RETURN_ADVICE } from "./joinRecovery";
 import { L } from "./labels";
 import { REMOVED_NOTICE } from "./session";
+import type { TablePlace } from "./tablePlace";
 import type { ConnectionStatus } from "./ws";
 
 const ALL_STATUSES: ConnectionStatus[] = [
@@ -39,6 +40,8 @@ const ALL_STATUSES: ConnectionStatus[] = [
   "admin_lost",
   "removed",
 ];
+
+const PRACTICE: TablePlace = { kind: "practice" };
 
 describe("boardIsStale", () => {
   it("is true while the client is retrying", () => {
@@ -223,6 +226,32 @@ describe("a table that would not have this tab", () => {
   });
 });
 
+const at = (status: ConnectionStatus, place: TablePlace, signedIn = false) =>
+  connectionBanner(status, 0, signedIn, false, false, place);
+
+describe("a practice game (#9241)", () => {
+  it("has ended, and offers another", () => {
+    for (const status of ["table_missing", "table_closed"] as const) {
+      const b = at(status, PRACTICE);
+      expect(b).toMatchObject({ headline: L.practiceEnded, retryLabel: "" });
+      expect(b?.link).toMatchObject({ href: "#/practice", label: L.anotherPracticeGame });
+      expect(b?.also?.href).toBe("#/lobby");
+    }
+  });
+
+  it("promises a guest no way back into it", () => {
+    for (const status of ["seat_lost", "no_seat"] as const) {
+      const b = at(status, PRACTICE);
+      expect(b?.detail).not.toContain(GUEST_RETURN_ADVICE);
+      expect(b?.detail).not.toContain("invite");
+    }
+  });
+
+  it("still gives a signed-in person their seat back", () => {
+    expect(at("seat_elsewhere", PRACTICE, true)?.retryLabel).toBe(L.backToSeat);
+  });
+});
+
 describe("someone who had no seat (#9242)", () => {
   it("reads about the way they were here, not about seats", () => {
     for (const status of ["watch_lost", "admin_lost"] as const) {
@@ -294,6 +323,10 @@ describe("distinctness from the #266 freeze surface", () => {
       const banner = connectionBanner(s, 2);
       return banner ? [banner.headline, banner.detail, banner.retryLabel] : [];
     }),
+    ...ALL_STATUSES.flatMap((s) => [
+      connectionAnnouncement(s, 2, false, PRACTICE),
+      at(s, PRACTICE)?.detail ?? "",
+    ]),
   ];
 
   it("never reaches for #266's vocabulary", () => {

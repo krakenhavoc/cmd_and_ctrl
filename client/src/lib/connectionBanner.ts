@@ -24,6 +24,7 @@ import { GUEST_RETURN_ADVICE, SIGNED_IN_RETURN_LINK } from "./joinRecovery";
 import { L } from "./labels";
 import { SERVER_FULL_MESSAGE } from "./serverFull";
 import { REMOVED_NOTICE } from "./session";
+import { ORDINARY_TABLE, type TablePlace } from "./tablePlace";
 import type { ConnectionStatus } from "./ws";
 
 // OFFLINE_ERROR_CODE is the `code` on the lastError entry raised when
@@ -109,6 +110,8 @@ export interface ConnectionBannerState {
    * the retry button with a real navigation.
    */
   link?: BannerLink;
+  /** A second way out, beside `link`. */
+  also?: BannerLink;
 }
 
 type EndedStatus = Exclude<
@@ -119,6 +122,8 @@ type EndedStatus = Exclude<
 export interface BannerLink {
   readonly href: string;
   readonly label: string;
+  /** Takes this page's place in the history, so Back can't lead to it. */
+  readonly replace?: boolean;
 }
 
 // boardIsStale reports whether what is rendered may be out of date —
@@ -180,12 +185,60 @@ interface Ended {
   retryLabel?: string;
   /** Left out, it is Tables. */
   link?: BannerLink;
+  also?: BannerLink;
 }
 
 const SIGN_IN_LINK: BannerLink = { href: "#/login", label: "Sign in" };
 
+const ANOTHER_PRACTICE_GAME: Pick<Ended, "link" | "also"> = {
+  link: { href: "#/practice", label: L.anotherPracticeGame, replace: true },
+  also: SIGNED_IN_RETURN_LINK,
+};
+
 // ended is what the banner says once the client has stopped dialling.
-function ended(status: EndedStatus, signedIn: boolean): Ended {
+function ended(status: EndedStatus, signedIn: boolean, place: TablePlace): Ended {
+  return (
+    (place.kind === "practice" && practiceEnded(status, signedIn)) || tableEnded(status, signedIn)
+  );
+}
+
+// practiceEnded is a practice game's own copy (#9241), null where the
+// ordinary table's is true of it too. The game is never saved, and its
+// table is dropped when its player leaves it or opens another.
+function practiceEnded(status: EndedStatus, signedIn: boolean): Ended | null {
+  switch (status) {
+    case "table_closed":
+    case "table_missing":
+      return {
+        headline: L.practiceEnded,
+        detail: "Practice games aren't saved, so this one can't be opened again.",
+        ...ANOTHER_PRACTICE_GAME,
+      };
+    case "seat_lost":
+      return {
+        headline: L.seatLost,
+        detail:
+          "Another tab joined a different table or changed who is signed in, so this practice game can't go on.",
+        ...ANOTHER_PRACTICE_GAME,
+      };
+    case "no_seat":
+      return {
+        headline: L.notAtTable,
+        detail: "A practice game is for one player, so nobody else can join or watch it.",
+      };
+    case "session_ended":
+      if (signedIn) return null;
+      return {
+        headline: "Your session ended",
+        detail: "This practice game can't go on without it.",
+        ...ANOTHER_PRACTICE_GAME,
+      };
+    default:
+      return null;
+  }
+}
+
+function tableEnded(status: EndedStatus, signedIn: boolean): Ended {
   switch (status) {
     // #5082, ADR 0211 §4: the table was archived and refuses this socket.
     // Dialling again cannot help, so the banner sends the player back to
@@ -258,6 +311,9 @@ function ended(status: EndedStatus, signedIn: boolean): Ended {
 // module reading a session store that may already be empty. "seat_lost"
 // reads it too: a guest's seat needs a new link, a person's a sign-in.
 //
+// `place` is what kind of table this is (#9241): a practice game has
+// no invite, and ends for good.
+//
 // `hasBoard` is false when no snapshot ever came, so nothing here may
 // talk about a board that is not on screen (#8860).
 export function connectionBanner(
@@ -266,6 +322,7 @@ export function connectionBanner(
   signedIn = false,
   full = false,
   hasBoard = true,
+  place: TablePlace = ORDINARY_TABLE,
 ): ConnectionBannerState | null {
   if (!boardIsStale(status)) return null;
   const about = (detail: string): string =>
@@ -294,8 +351,9 @@ export function connectionBanner(
       detail,
       retryLabel = "",
       link = SIGNED_IN_RETURN_LINK,
-    } = ended(status, signedIn);
-    return { tone: "ended", headline, detail: about(detail), retryLabel, link };
+      also,
+    } = ended(status, signedIn, place);
+    return { tone: "ended", headline, detail: about(detail), retryLabel, link, also };
   }
   return {
     tone: "lost",
@@ -311,8 +369,18 @@ export function connectionBanner(
 // user needs to be told the table came BACK at least as much as they
 // need to be told it went away, and the banner says that by vanishing
 // silently.
-export function connectionAnnouncement(status: ConnectionStatus, attempt: number): string {
+export function connectionAnnouncement(
+  status: ConnectionStatus,
+  attempt: number,
+  signedIn = false,
+  place: TablePlace = ORDINARY_TABLE,
+): string {
   const onward = "Go to Tables to find another game.";
+  if (place.kind !== "table" && dialingStopped(status) && status !== "seat_elsewhere") {
+    const b = connectionBanner(status, attempt, signedIn, false, false, place);
+    const next = b?.link?.replace ? "You can start another one." : onward;
+    if (b) return `${b.headline.replace(/[^.]$/, "$&.")} ${next}`;
+  }
   switch (status) {
     case "connected":
       return "Reconnected. The board is live again.";

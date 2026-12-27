@@ -26,9 +26,16 @@
   //
   // Except when there is no board (#8860): a table that would not have
   // this tab gets a card in the middle of the page, not a strip over it.
-  import { connectionAnnouncement, connectionBanner, dialingStopped } from "../connectionBanner";
+  import {
+    connectionAnnouncement,
+    connectionBanner,
+    dialingStopped,
+    type BannerLink,
+  } from "../connectionBanner";
   import { SIGNED_IN_RETURN_LINK } from "../joinRecovery";
+  import { navigate } from "../router";
   import { settings } from "../settings";
+  import { ORDINARY_TABLE, type TablePlace } from "../tablePlace";
   import type { ConnectionStatus } from "../ws";
 
   interface Props {
@@ -55,6 +62,8 @@
     onLeave?: () => void;
     /** What that way out is called, where it is not Tables. */
     leaveLabel?: string;
+    /** What kind of table this is, where it is not an ordinary one. */
+    place?: TablePlace;
   }
 
   let {
@@ -66,9 +75,10 @@
     hasBoard = true,
     onLeave,
     leaveLabel = SIGNED_IN_RETURN_LINK.label,
+    place = ORDINARY_TABLE,
   }: Props = $props();
 
-  const banner = $derived(connectionBanner(status, attempt, signedIn, full, hasBoard));
+  const banner = $derived(connectionBanner(status, attempt, signedIn, full, hasBoard, place));
   const asCard = $derived(!hasBoard && dialingStopped(status));
   // The card's one filled button. Trying again rarely finds a missing
   // table, so only a seat to go back to outranks the way out.
@@ -94,8 +104,16 @@
     }
   });
   const announcement = $derived(
-    status === "connected" && !dropped ? "" : connectionAnnouncement(status, attempt),
+    status === "connected" && !dropped
+      ? ""
+      : connectionAnnouncement(status, attempt, signedIn, place),
   );
+
+  function follow(e: MouseEvent, link: BannerLink): void {
+    if (!link.replace || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    navigate(link.href, { replace: true });
+  }
 
   // S11.5 animations toggle, same gate the rest of the board uses: the
   // master switch AND the accessibility preference. When either is off
@@ -138,7 +156,15 @@
         >
       {/if}
       {#if banner.link}
-        <a class="act leave" class:lead={!retryLeads} href={banner.link.href}>{banner.link.label}</a
+        {@const link = banner.link}
+        {#if banner.also}
+          <a class="act also" href={banner.also.href}>{banner.also.label}</a>
+        {/if}
+        <a
+          class="act leave"
+          class:lead={!retryLeads}
+          href={link.href}
+          onclick={(e) => follow(e, link)}>{link.label}</a
         >
       {:else if onLeave}
         <button type="button" class="act leave" onclick={() => onLeave?.()}>{leaveLabel}</button>

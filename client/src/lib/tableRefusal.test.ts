@@ -242,15 +242,17 @@ describe("RefusedDial", () => {
 
 // #9239: a drop used to cost a signed-in person these seats.
 describe.each([
-  ["a draft match", { practice: false, draft_id: "d-1" }],
-  ["a practice game", { practice: true }],
-])("RefusedDial at %s", (_name, unlisted) => {
-  it("takes the seat back, once per drop", async () => {
+  ["a draft match", { practice: false, draft_id: "d-1" }, { practice: false, draftID: "d-1" }],
+  ["a practice game", { practice: true }, { practice: true, draftID: null }],
+])("RefusedDial at %s", (_name, unlisted, seen) => {
+  it("takes the seat back, once per drop, and says what the table is", async () => {
     session.set(holding(HERE, UMA));
     const asked = uma({ unlisted, stolen: true });
-    const dial = new RefusedDial(HERE);
+    const onUnlisted = vi.fn();
+    const dial = new RefusedDial(HERE, onUnlisted);
     expect(await dial.why(true)).toBe("unknown");
     expect(currentSession()?.token).toBe("fresh");
+    expect(onUnlisted).toHaveBeenCalledWith(seen);
     expect(await dial.why(true)).toBe("seat_elsewhere");
     expect(asked.filter((r) => r.startsWith("POST"))).toHaveLength(1);
   });

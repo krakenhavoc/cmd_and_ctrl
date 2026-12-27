@@ -371,8 +371,8 @@
   import ModalLayer from "../lib/components/ModalLayer.svelte";
   import { devFeature } from "../lib/env";
   import { gameWSURL } from "../lib/gameURL";
-  import { RefusedDial } from "../lib/tableRefusal";
-  import { noteViewing } from "../lib/tablePlace";
+  import { RefusedDial, type UnlistedTable } from "../lib/tableRefusal";
+  import { noteViewing, ORDINARY_TABLE, wasPracticeGame, type TablePlace } from "../lib/tablePlace";
   import { firstTurnHeadline, openingRollText, openingRollWinner } from "../lib/startingPlayer";
   import {
     freeMulliganCount,
@@ -512,7 +512,13 @@
   // After a failed dial (or the 1000 that closes a table's sockets) the
   // client asks the server why, and stops on a definite answer. A seat of
   // this person's own is taken back instead, once per drop.
-  const refusedDial = new RefusedDial(untrack(() => gameID));
+  let unlisted = $state.raw<UnlistedTable | null>(null);
+  const refusedDial = new RefusedDial(
+    untrack(() => gameID),
+    (t) => {
+      unlisted = t;
+    },
+  );
   client.setRefusalCheck((refused) => refusedDial.why(refused));
   $effect(() => {
     if ($status === "connected") refusedDial.arm();
@@ -525,7 +531,14 @@
     if (here) noteViewing(gameID, sess.principal.role === "spectator" ? "watch" : null);
     else if (isAdminSession(sess)) noteViewing(gameID, "admin");
   });
+  // What the connection banner says of a practice game.
   const shownStatus = $derived(removedHere ? "removed" : $status);
+  const place = $derived.by<TablePlace>(() => {
+    if ($practiceTable?.gameID === gameID || unlisted?.practice || wasPracticeGame(gameID)) {
+      return { kind: "practice" };
+    }
+    return ORDINARY_TABLE;
+  });
   onDestroy(() => refusedDial.leave());
   function retryConnection(): void {
     refusedDial.arm();
@@ -3898,6 +3911,7 @@
       hasBoard={!!view}
       onLeave={back}
       leaveLabel={matchDraft ? L.draftBackToDraft : undefined}
+      {place}
     />
   {/if}
   {#if standInSeat}

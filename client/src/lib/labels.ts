@@ -3448,6 +3448,20 @@ export const LABEL_SPECS = {
     owners: ["lib/connectionBanner.ts"],
     doc: "#9242: the table page of an admin with no seat there, once the browser's session is no longer an admin's",
   }),
+  practiceEnded: label({
+    name: "This practice game has ended.",
+    kind: "text",
+    role: "status",
+    owners: ["lib/connectionBanner.ts"],
+    doc: "#9241: the table page of a practice game that is over: left, replaced by another, or lost to a server restart",
+  }),
+  anotherPracticeGame: label({
+    name: "Start another practice game",
+    kind: "text",
+    role: "link",
+    owners: ["lib/connectionBanner.ts"],
+    doc: "#9241: the way on from a practice game that is over or can't go on; opens #/practice in its place in the history",
+  }),
   seatElsewhere: label({
     name: "Another tab moved to a different table.",
     kind: "text",

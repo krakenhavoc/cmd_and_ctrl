@@ -46,18 +46,25 @@ async function ask(path: string): Promise<Answer | null> {
   }
 }
 
-/**
- * askTable is what GET /games/{id} says about the table itself. A practice
- * game and a draft match are open but `onUnlisted`: no list has them.
- */
+/** What an open table's answer says it is, where it is not an ordinary one. */
+export interface UnlistedTable {
+  practice: boolean;
+  /** The draft the table is a match of. */
+  draftID: string | null;
+}
+
+/** askTable is what GET /games/{id} says about the table itself. */
 export async function askTable(
   gameID: string,
-  onUnlisted?: () => void,
+  onUnlisted?: (t: UnlistedTable) => void,
 ): Promise<"open" | "table_closed" | "table_missing" | "unknown"> {
   const a = await ask(`/games/${encodeURIComponent(gameID)}`);
   if (!a) return "unknown";
   if (a.ok) {
-    if (a.body.practice === true || a.body.draft_id) onUnlisted?.();
+    const draftID = typeof a.body.draft_id === "string" && a.body.draft_id ? a.body.draft_id : null;
+    if (a.body.practice === true || draftID) {
+      onUnlisted?.({ practice: a.body.practice === true, draftID });
+    }
     const archived = a.body.archived_at;
     return typeof archived === "string" && archived !== "" ? "table_closed" : "open";
   }
@@ -120,7 +127,10 @@ export class RefusedDial {
   // Practice games and draft matches are not in GET /me/games (#9239).
   private unlisted = false;
 
-  constructor(private readonly gameID: string) {}
+  constructor(
+    private readonly gameID: string,
+    private readonly onUnlisted?: (t: UnlistedTable) => void,
+  ) {}
 
   arm(): void {
     this.tried = false;
@@ -136,7 +146,10 @@ export class RefusedDial {
    * live socket on purpose, when only the table itself is in question.
    */
   async why(refused: boolean): Promise<Refusal> {
-    const table = await askTable(this.gameID, () => (this.unlisted = true));
+    const table = await askTable(this.gameID, (t) => {
+      this.unlisted = true;
+      this.onUnlisted?.(t);
+    });
     if (table !== "open") return table;
     if (!refused) return "unknown";
     const me = await ask("/me");

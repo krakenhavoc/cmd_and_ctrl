@@ -160,6 +160,17 @@ describe("the way out", () => {
     expect(onLeave).toHaveBeenCalledTimes(1);
   });
 
+  // #8907: Back must not lead to a practice game that is over.
+  it("opens another practice game in this one's place", () => {
+    location.hash = "#/games/old";
+    const before = history.length;
+    const { container } = mount({ status: "table_missing", place: { kind: "practice" } });
+    expect(container.querySelector("a.also")?.getAttribute("href")).toBe("#/lobby");
+    click(container.querySelector("a.leave") as Element);
+    expect(location.hash).toBe("#/practice");
+    expect(history.length).toBe(before);
+  });
+
   it("sits beside Try again for a missing table and Back to your seat", () => {
     const onRetry = vi.fn();
     const { container, setProps } = mount({ status: "table_missing", onRetry });

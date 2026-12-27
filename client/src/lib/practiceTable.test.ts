@@ -298,6 +298,27 @@ describe("leaving the practice table", () => {
     expect(m.leavePracticeTable.mock.calls[0]?.[2]).toBe("my-real-seat");
   });
 
+  // #9241: the way on from a practice game another tab displaced must not
+  // cost the browser the seat that tab took.
+  it("leaves another tab's newer seat in place", async () => {
+    const m = await openPractice();
+    const theirs = session("other-tab", { gameID: "table-b", playerID: "seat-1" });
+    localStorage.setItem(SESSION_KEY, JSON.stringify(theirs));
+    m.route.set({ name: "lobby" });
+    expect(m.currentSession()?.token).toBe("other-tab");
+    expect(JSON.parse(localStorage.getItem(SESSION_KEY) ?? "{}").token).toBe("other-tab");
+    expect(m.leavePracticeTable.mock.calls[0]?.[2]).toBe("other-tab");
+    expect(storedSettings()).toEqual(MY_SETTINGS);
+  });
+
+  it("is remembered as a practice game once it is over (#9241)", async () => {
+    const m = await openPractice();
+    m.route.set({ name: "lobby" });
+    const { wasPracticeGame } = await import("./tablePlace");
+    expect(wasPracticeGame("practice-game")).toBe(true);
+    expect(wasPracticeGame("real-game")).toBe(false);
+  });
+
   it("a player who signed out during the tutorial stays signed out", async () => {
     const m = await openPractice();
     m.setSession(null);

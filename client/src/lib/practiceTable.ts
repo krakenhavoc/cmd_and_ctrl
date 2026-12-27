@@ -55,8 +55,10 @@ import { guardedWritable } from "./guardedStore";
 import { navigate, route, type Route } from "./router";
 import { lobbyErrorMessage } from "./serverFull";
 import { currentSession, LobbyApiError, savedIdentity, setSession, type Session } from "./session";
+import { readShared } from "./sessionTabs";
 import { isPassMode, settings, type PassMode, type Settings } from "./settings";
 import { isTableLayout } from "./tableLayout";
+import { rememberPracticeGame, wasPracticeGame } from "./tablePlace";
 
 /** The four settings the tutorial forces, as the player had them. */
 export interface SavedSettings {
@@ -267,6 +269,7 @@ export function updatePracticeSaved(saved: SavedSettings): void {
 
 function own(rec: PracticeRecord): void {
   active = rec;
+  rememberPracticeGame(rec.gameID);
   store.set({ gameID: rec.gameID });
   if (heartbeat !== null) clearInterval(heartbeat);
   heartbeat = setInterval(() => {
@@ -356,7 +359,9 @@ export function practiceErrorMessage(err: unknown): string {
  * Settings go back first and unconditionally. The session goes back
  * only if the tab is still holding the practice seat's (the one it
  * opened with, or the same seat taken back, #9239): a player who signed
- * out during the tutorial stays signed out.
+ * out during the tutorial stays signed out. If another tab has joined a
+ * table since, that tab's session is the browser's, and this one takes it
+ * up instead of putting an older one back over it.
  */
 export function endPractice(opts: { keepalive?: boolean } = {}): boolean {
   const rec = active ?? readRecord();
@@ -373,7 +378,12 @@ export function endPractice(opts: { keepalive?: boolean } = {}): boolean {
   // 6: an admin-token session that expired during the tutorial). The
   // leave call below puts the cookie back to whichever it is, so the
   // person comes out of the tutorial signed in.
-  const previous = expired(rec.previous, now) ? savedIdentity(now) : rec.previous;
+  const shared = holdingPractice ? readShared() : null;
+  const movedOn =
+    shared?.gameID && shared.token !== current?.token && !wasPracticeGame(shared.gameID)
+      ? shared
+      : null;
+  const previous = movedOn ?? (expired(rec.previous, now) ? savedIdentity(now) : rec.previous);
   // What the cookie should hold afterwards: the session this tab
   // ends up with.
   let restoreToken = current?.token ?? "";
