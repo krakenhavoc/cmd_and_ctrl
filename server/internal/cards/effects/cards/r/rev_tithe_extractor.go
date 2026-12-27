@@ -39,7 +39,7 @@ func init() {
 				effects.Do(
 					// The exile waits for a prompt the Treasure's creation asks (CR 608.2c, #4155).
 					effects.CreateToken{Template: effects.TreasureToken(), N: 1},
-					effects.Instruction(revExileTop),
+					effects.DamagedPlayerExilesTopWithPermission{Grant: effects.ExileTopWithPermission{N: 1, CastOnly: true, FaceDown: true, WhileExiled: true}},
 				)),
 		},
 	})
@@ -52,18 +52,4 @@ func revDeathtouch(g *game.Game, item *game.StackItem) error {
 		return nil
 	}
 	return effects.GrantKeywordUntilEOT{Target: id, Keywords: []string{"deathtouch"}, Label: "Rev — deathtouch"}.Apply(ctx)
-}
-
-func revExileTop(ctx *effects.Context) error {
-	if ctx.Item.Trigger == nil {
-		return nil
-	}
-	return effects.ExileTopWithPermission{
-		From:        ctx.Item.Trigger.Event.Target,
-		GrantTo:     ctx.Controller(),
-		N:           1,
-		CastOnly:    true,
-		FaceDown:    true,
-		WhileExiled: true,
-	}.Apply(ctx)
 }

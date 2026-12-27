@@ -52,15 +52,7 @@ func init() {
 				DamageWatch: game.DamageWatch{CombatOnly: true},
 				AppliesTo:   effects.GapB37VehicleYouControlDealtCombatDamageToAPlayer,
 				Key:         exile,
-				Effect: func(g *game.Game, item *game.StackItem) error {
-					return effects.ExileTopWithPermission{
-						From:        item.Trigger.Event.Target,
-						GrantTo:     item.Controller,
-						N:           1,
-						FaceDown:    true,
-						WhileExiled: true,
-					}.Apply(effects.NewContext(g, item))
-				},
+				Effect:      effects.Do(effects.DamagedPlayerExilesTopWithPermission{Grant: effects.ExileTopWithPermission{N: 1, FaceDown: true, WhileExiled: true}}),
 			},
 		},
 	})

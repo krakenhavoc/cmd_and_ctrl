@@ -28,7 +28,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.GrantedMyriad("Scion of Calamity"),
 			effects.Targeting(effects.WheneverThisDealsCombatDamageToAPlayer("Scion of Calamity — destroy target artifact or enchantment that player controls",
-				effects.DestroyFirstLegalTarget),
+				effects.Do(effects.DestroyChosenTarget{})),
 				effects.ControlledByThatPlayer(effects.TargetPermanent("target artifact or enchantment that player controls",
 					effects.Or(effects.Artifact(), effects.Enchantment())))),
 		},
