@@ -25,7 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "f037b319-e559-42ad-bcfe-d43d07ce05e7",
 		Name:         "Permafrost Trap",
-		Purpose:      game.Purpose{Answers: game.AnswerRestrict},
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerRestrict},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("up to two target creatures").WithCount(0, 2),
 		AlternativeCosts: []game.AlternativeCost{{

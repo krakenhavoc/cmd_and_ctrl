@@ -29,7 +29,7 @@ func init() {
 		OracleID:      "ee3d21b9-58b4-480c-bae3-26de50f1a5c6",
 		Name:          "Back for Seconds",
 		Completeness:  effects.CompletenessFull,
-		Purpose:       game.Purpose{Answers: game.AnswerValue},
+		Purpose:       game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerValue},
 		OptionalCosts: []game.AdditionalCost{effects.G2Bargain()},
 		Targets:       effects.TargetCardInGraveyard("up to two target creature cards from your graveyard", effects.YouOwn(), effects.Creature()).WithCount(0, 2),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

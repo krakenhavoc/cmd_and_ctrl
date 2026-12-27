@@ -20,7 +20,7 @@ func init() {
 		Name:         "Renewing Touch",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCardInGraveyard("any number of target creature cards from your graveyard", effects.YouOwn(), effects.Creature()).WithCount(0, 0),
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerValue},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.R38ShuffleTargetGraveyardCardsIntoLibrary(ctx.Game, item)
 		},

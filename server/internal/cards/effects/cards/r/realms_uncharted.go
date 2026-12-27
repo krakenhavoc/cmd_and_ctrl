@@ -54,6 +54,7 @@ var realmsUnchartedChooseTail = effects.CardTail("realms-uncharted/choose", func
 	return effects.ChoosePlayer{
 		Among:    effects.Opponents,
 		Question: "Realms Uncharted — choose an opponent to pick two of the revealed lands for the graveyard",
+		Decides:  true,
 		ThenKey:  realmsUnchartedOpponent,
 		Carry:    o.IDs,
 	}.Apply(ctx)

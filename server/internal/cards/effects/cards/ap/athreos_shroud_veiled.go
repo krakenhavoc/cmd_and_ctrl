@@ -38,23 +38,16 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
 				effects.AtYourEndStep("Athreos, Shroud-Veiled — put a coin counter on another target creature",
-					func(g *game.Game, item *game.StackItem) error {
-						ctx := effects.NewContext(g, item)
-						id, ok := effects.B16FirstLegalTargetCard(ctx)
-						if !ok {
-							return nil
-						}
-						return effects.AddCounter{Target: id, Kind: effects.StdB31CoinCounter, N: 1}.Apply(ctx)
-					}),
+					effects.Do(effects.CounterOnChosenTarget{Kind: effects.StdB31CoinCounter, N: 1})),
 				effects.Another(effects.TargetCreature("another target creature"))),
-			effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WatchingCreaturesLeave(effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if ev.Kind != game.EventLTB || (ev.NewZone != game.ZoneGraveyard && ev.NewZone != game.ZoneExile) {
 					return false
 				}
 				c, ok := g.LookupCardForEffect(ev.CardID)
 				return ok && effects.LeftAsType(ev, c, "creature") && g.LastKnownCountersForEffect(ev.CardID)[effects.StdB31CoinCounter] > 0
 			}, "Athreos, Shroud-Veiled — return that card to the battlefield under your control",
-				effects.Cmdr2B09ReturnTheEventCardUnderYourControl),
+				effects.Cmdr2B09ReturnTheEventCardUnderYourControl)),
 		},
 	})
 }

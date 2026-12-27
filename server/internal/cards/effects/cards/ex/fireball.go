@@ -38,7 +38,7 @@ func init() {
 		Targets:      effects.TargetAny().WithCount(0, 0),
 		// #7960: each target takes X divided by the number of targets,
 		// rounded down.
-		Purpose: effects.ForTargets(game.TargetPurpose{Slot: 0, DamageIsX: true, DamageDividedEvenly: true}),
+		Purpose: effects.WithEmptyWithoutTargets(effects.ForTargets(game.TargetPurpose{Slot: 0, DamageIsX: true, DamageDividedEvenly: true})),
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsMorePerTargetBeyondFirst("{1}", "This spell costs {1} more to cast for each target beyond the first."),
 		},

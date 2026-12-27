@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "1bb7009b-aeb0-4545-be4c-c8c5d723bcf5",
 		Name:         "Morbid Plunder",
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCardInGraveyard("up to two target creature cards from your graveyard", effects.Creature(), effects.YouOwn()).WithCount(0, 2),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

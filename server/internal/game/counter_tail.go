@@ -136,6 +136,11 @@ func (g *Game) AddCounterByKeyedForEffect(placer, cardID uuid.UUID, name string,
 	if !then.IsZero() {
 		tail = &counterTail{keyed: then}
 	}
+	if !g.effectReachesLocked(cardID) {
+		// CR 801.10: out of the resolving effect's range of influence
+		// nothing is placed, and the continuation is told zero.
+		return g.runCounterTailLocked(&ReplacementEvent{counterTail: tail}, 0)
+	}
 	return g.addCounterWithTailLocked(placer, cardID, name, delta, tail)
 }
 

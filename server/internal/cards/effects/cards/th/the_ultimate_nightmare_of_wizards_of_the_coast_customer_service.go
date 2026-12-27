@@ -28,6 +28,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:             "9adc9df1-bab0-4458-9453-7028f23693b8",
 		Name:                 "The Ultimate Nightmare of Wizards of the Coast® Customer Service",
+		Purpose:              game.Purpose{EmptyWhen: game.EmptyWithoutTargets},
 		Completeness:         effects.CompletenessFull,
 		VariableTargetCounts: true,
 		XMatters:             true,

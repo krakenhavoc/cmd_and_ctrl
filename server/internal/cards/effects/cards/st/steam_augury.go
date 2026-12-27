@@ -35,6 +35,7 @@ func init() {
 			return effects.ChoosePlayer{
 				Among:    effects.Opponents,
 				Question: "Steam Augury — choose an opponent to choose one of the two piles",
+				Decides:  true,
 				ThenKey:  steamAuguryChooser,
 				Carry:    revealed,
 			}.Apply(ctx)

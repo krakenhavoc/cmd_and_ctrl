@@ -54,3 +54,29 @@ func TestAnswersNowNinjutsuWithAnUnblockedAttacker(t *testing.T) {
 		})
 	}
 }
+
+// #7924: under an opponent's harmless item in the seat's own declare
+// blockers step (Sakura-Tribe Elder sacrificed as it blocks, Mind
+// Stone cracked for a card), ninjutsu
+// waits with the combat for the empty stack, where the seat gets priority
+// first once the item resolves (CR 117.3b).
+func TestAnswersNowNinjutsuWaitsUnderAnOpponentsHarmlessItem(t *testing.T) {
+	g := newTable(t)
+	active := g.Seats[g.Turn.ActiveSeat]
+	other := g.Seats[1]
+	clearHand(active)
+	battlefieldCard(g, active, basic("Island", "Island"))
+	battlefieldCard(g, active, basic("Island2", "Island"))
+	attacker := battlefieldCard(g, active, vanillaAttacker("Sneaky Rat"))
+	ninja := handCard(active, declaredNinjutsu("Ninja of the Deep Hours", "{1}{U}", true))
+	theirs := battlefieldCard(g, other, game.Card{Name: "Their Relic", TypeLine: "Artifact", ManaCost: "{2}"})
+
+	advanceTo(t, g, game.StepDeclareAttackers)
+	if err := g.DeclareAttacker(attacker, other.ID); err != nil {
+		t.Fatalf("DeclareAttacker: %v", err)
+	}
+	advanceTo(t, g, game.StepDeclareBlockers)
+	pushAbilityAW(g, other, theirs, game.StackItemActivated, "Their Relic — draw a card", nil)
+	givePriority(g, active)
+	wantVerdict(t, legal.EnumerateFor(g, active.ID), "ninjutsu under their item", ninja, legal.KindActivate, verdict(false))
+}

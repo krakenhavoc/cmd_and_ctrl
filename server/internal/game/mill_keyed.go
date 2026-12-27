@@ -230,6 +230,11 @@ func (g *Game) MillToZoneKeyedForEffect(playerID uuid.UUID, n int, dest ZoneKind
 	default:
 		return ErrInvalidParam
 	}
+	if !g.effectReachesLocked(playerID) {
+		// CR 801.10: a player out of the resolving effect's range of
+		// influence mills nothing; the continuation runs on nothing.
+		n, until = 0, MillUntil{}
+	}
 	if !until.IsZero() {
 		return g.millUntilRunKeyedLocked(&millUntilRun{
 			Player: playerID, Dest: dest, Until: until.Ref.key, UntilN: until.N,
@@ -249,6 +254,9 @@ func (g *Game) MillToZoneKeyedForEffect(playerID uuid.UUID, n int, dest ZoneKind
 //
 // Caller must hold g.mu in write mode (resolution frame).
 func (g *Game) MillToZoneKeyedMovedForEffect(playerID uuid.UUID, n int, dest ZoneKind, then KeyedTail) error {
+	if !g.effectReachesLocked(playerID) {
+		n = 0 // CR 801.10, as MillToZoneKeyedForEffect
+	}
 	t := then
 	_, err := g.millThroughReplacementsTailLocked(playerID, n, dest, &millTail{dest: dest, keyed: &t, allMoved: true})
 	return err

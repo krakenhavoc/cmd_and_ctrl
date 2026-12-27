@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "157a4cba-b2e6-4c42-b7dc-62db19625c9c",
 		Name:         "Retrieve",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerValue},
 		Targets: effects.Clauses(
 			effects.TargetCardInGraveyard("up to one target creature card from your graveyard", effects.YouOwn(), effects.Creature()).WithCount(0, 1),
 			effects.TargetCardInGraveyard("up to one target noncreature permanent card from your graveyard", effects.YouOwn(), effects.Permanent(), effects.Not(effects.Creature())).WithCount(0, 1),

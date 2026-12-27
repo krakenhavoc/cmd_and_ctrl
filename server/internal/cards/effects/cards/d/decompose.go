@@ -1,6 +1,8 @@
 package cardsd
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -20,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "12c2b6bb-05f8-4291-b9a5-c4ddb7a69b9e",
 		Name:         "Decompose",
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.UpToNCardsFromASingleGraveyard(3),
 		OnResolve:    effects.ExileTargetCardsOnResolve,

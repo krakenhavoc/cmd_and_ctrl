@@ -224,6 +224,30 @@ func maxWeightMatching(profit [][]int, targets int) int {
 	src, sink := 0, nb+targets+1
 	type edge struct{ to, rev, cap, cost int }
 	g := make([][]edge, nb+targets+2)
+	// Every node's edges, cut from one slice (#8623: grown an edge at a
+	// time, they were a sixth of what a wide board's game allocated).
+	deg := make([]int, len(g))
+	edges := 0
+	for bi, row := range profit {
+		deg[src]++
+		deg[1+bi]++
+		for ti, w := range row {
+			if w > 0 {
+				deg[1+bi]++
+				deg[1+nb+ti]++
+				edges += 2
+			}
+		}
+	}
+	for ti := range targets {
+		deg[1+nb+ti]++
+		deg[sink]++
+	}
+	all := make([]edge, 0, edges+2*nb+2*targets)
+	for u, d := range deg {
+		g[u] = all[len(all) : len(all) : len(all)+d]
+		all = all[:len(all)+d]
+	}
 	add := func(u, v, cost int) {
 		g[u] = append(g[u], edge{v, len(g[v]), 1, cost})
 		g[v] = append(g[v], edge{u, len(g[u]) - 1, 0, -cost})
@@ -246,16 +270,16 @@ func maxWeightMatching(profit [][]int, targets int) int {
 	inQ := make([]bool, n)
 	prevNode, prevEdge := make([]int, n), make([]int, n)
 	total := 0
+	var queue []int
 	for {
 		for i := range dist {
 			dist[i], inQ[i] = inf, false
 		}
 		dist[src] = 0
-		queue := []int{src}
+		queue = append(queue[:0], src)
 		inQ[src] = true
-		for len(queue) > 0 {
-			u := queue[0]
-			queue = queue[1:]
+		for head := 0; head < len(queue); head++ {
+			u := queue[head]
 			inQ[u] = false
 			for ei, e := range g[u] {
 				if e.cap > 0 && dist[u]+e.cost < dist[e.to] {

@@ -22,7 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "f386bca6-a08e-462b-b1d9-c3b03929c68d",
 		Name:         "Leo's Guidance",
-		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerCombatGrant},
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerPump | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("up to three target creatures").WithCount(0, 3),
 		OnResolve: effects.ResolveSteps(

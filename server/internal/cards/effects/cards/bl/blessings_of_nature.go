@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "1e77cf90-ac51-4ac7-b123-be04aabe1688",
 		Name:             "Blessings of Nature",
+		Purpose:          game.Purpose{EmptyWhen: game.EmptyWithoutTargets},
 		Completeness:     effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{effects.Miracle("{G}")},
 		Targets:          effects.TargetCreature("any number of target creatures").WithCount(0, 0).Dividing(effects.Divide(4)),

@@ -2,6 +2,7 @@
 
 **Status:** Accepted · 2026-11-10 (Ian read the summary of this ADR and its calls and said to go ahead) · [S81](../sprints.md)
 **Amended 2026-11-11:** packs follow the draft product of the set's era (owner correction). §4, [#5437](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5437).
+**Amended 2026-12-27:** an admin's undo past a draft match's end corrects the standings (owner decision). [An undone draft match](#an-undone-draft-match-amendment-2026-12-27-8260), [#8260](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8260).
 **Issue:** [#5431](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5431) (the formats epic)
 **Owner decisions:** Ian, 2026-11-10, recorded under [Owner decisions](#owner-decisions). They are **decided**. Everything under [Calls made here](#calls-made-here) is this ADR's and can be changed in review.
 **Numbering:** checked on 2026-11-10 after `git fetch --all --prune`, over `docs/decisions/` on all 129 remote heads: 0221 is the highest number anywhere. This is **0222**.
@@ -291,6 +292,18 @@ The live endpoint of the amendment above returns a few hundred games for each ol
 - **How the fields are counted.** GIH WR: games where the card was in the opening hand or drawn (tutored copies are not counted), and the share of them won. Average pick: the mean 1-based pick number a drafter took the card at. Average seen: per pack a drafter held at picks 1 to 8, the 1-based pick at which the card was last in it, which is the pick plus 8 when the pack came back with the card still in it (eight drafters a table). Basic lands are left out, as the live endpoint leaves them out. On `fra`, which has both, the dataset has about 40 times the games of the live file, and its GIH WR for the live file's 43 cards averages 0.7 points higher (standard deviation 1.8 points).
 - **Names.** Rows keep 17Lands' spelling and the server resolves them at start, as before. The datasets lose a letter outside Latin-1 ("Bespoke B?" for "Bespoke Bō"); given the Scryfall dump, the tool puts the real name back when exactly one dump name fits.
 - **Sets.** On 2026-11-12 these draftable sets have a PremierDraft dataset, with the cards over the bar: `blb` 265, `otj` 362, `mkm` 296, `lci` 282, `woe` 294, `dsk` 271, `fdn` 277, `dft` 276, `tdm` 273, `fin` 341, `tla` 279, `tmt` 186, `hob` 179, `msh` 273, `sos` 318, and `fra` 271, rebuilt from its dataset in place of its live file's 43 (#5725). Star Trek (`trk`) has no dataset yet and keeps its live file until the live endpoint is refreshed; Marvel's Spider-Man (`spm`) has neither.
+
+### An undone draft match (amendment 2026-12-27, #8260)
+
+An admin can undo past a match's end ([ADR 0057](0057-win-and-lose-by-effect.md)). At an ordinary table the next ending then replaces the first one (#7897). Owner decision for a draft: **correct the standings, and leave rounds already paired alone.**
+
+- **The new ending replaces the first result**, in the standings and in the saved draft of everyone still in it, whenever it comes. Until then the first result stands. A match reopened and never finished keeps it: there is no new ending, and it is not made a draw.
+- **No round is paired again.** `Draft.CorrectMatch` changes one finished match and nothing else. Pairings have never read results, so a later round's are the same either way.
+- **The reopened table lives by the limits of a match in play**, from the start: 20 minutes without a commit, three hours in all. Once the match has ended again it stays up for 10 minutes, as before.
+- **The next round's match waits.** A person replaying an earlier match may have the next round's table open too. That table is not recorded as a stalled draw for as long as the earlier one is in play.
+- **Leaving the draft concedes both.**
+
+What it does not do: a person who has already left the draft keeps the history that was saved as they left.
 
 ## Consequences
 

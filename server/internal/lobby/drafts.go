@@ -325,7 +325,7 @@ func (l *Lobby) LeaveDraft(id, seat uuid.UUID) error {
 	// (draft_matches.go). Both under the draft's sync lock, so no table
 	// is being opened for the seat as it goes.
 	e.sync.Lock()
-	l.concedeDraftMatch(id, seat)
+	l.concedeDraftMatches(id, seat)
 	l.recordDraft(e, seat)
 	humans, err := e.room.Leave(seat)
 	e.sync.Unlock()

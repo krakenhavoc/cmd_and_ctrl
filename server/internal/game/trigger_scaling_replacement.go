@@ -145,14 +145,14 @@ func (m ReplacementModification) AddsTokens() (Card, int, bool) {
 // the battlefield that reads or changes the game (tokenTemplateInert) and
 // no keyword trigger: one that would watch the batch's own events. A
 // token with its own "when this token dies" (#8409) isn't read past here:
-// no item records its watches.
+// no item records its watches. Nor is one sized by the graveyards (#8617).
 func addedTokenInert(m ReplacementModification) bool {
 	tok, _, ok := m.AddsTokens()
 	if !ok {
 		return false
 	}
-	selfDies, inert := tokenTemplateInert(tok.TokenKey, false)
-	return inert && len(selfDies) == 0 && len(tokenKeywordWatches(tok.TokenKey, tok.Keywords)) == 0
+	selfDies, graveyardCDA, inert := tokenTemplateInert(tok.TokenKey, false)
+	return inert && !graveyardCDA && len(selfDies) == 0 && len(tokenKeywordWatches(tok.TokenKey, tok.Keywords)) == 0
 }
 
 // tokenAdderEntriesLocked is the permanents the battlefield's token adders

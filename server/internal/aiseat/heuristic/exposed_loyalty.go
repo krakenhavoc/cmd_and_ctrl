@@ -29,6 +29,30 @@ import (
 // ability does not change that risk. Blockers are not counted; a flyer
 // or a second attacker gets past one, and exposedChance stands for them.
 
+// #8691 (Oathbreaker tables, lane oath8) adds two readings, each its own
+// switch, both off in DefaultConfig: head to head neither beat noise
+// (docs/bot-measurements/8691-a-minus-into-a-signature-bolt.md). They are
+// kept so the next lane measures from them:
+//
+//   - ExposedLoyaltyBestLine: against a seat whose reach includes a
+//     castable signature burn spell, "as it stands now" is the best loyalty
+//     the walker could reach this turn instead: its loyalty now, or after
+//     its best plus ability on offer. Garruk Wildspeaker on 3 beside a
+//     castable Bolt (seed 85656, round 4) used his −1 for a Beast and
+//     stayed on 2: on 3 he was "already in reach", so the −1 was charged
+//     nothing, and the +1 to 4 got no credit for leaving the reach. It is
+//     only that seat's: burn needs no attack and no unblocked creature, so
+//     a plus out of its reach is a sure escape. Against combat reach alone
+//     the escape is not sure, and lane oath8 measured the best line there
+//     at 21 of 48 on the same deals (pairs 1 / 4 / 19), so a seat with no
+//     signature burn is still read from the loyalty now.
+//   - SignatureBurnReach: an opponent's damage signature spell that it may
+//     cast now (no `cant_cast`) adds its damage to that seat's reach. At an
+//     Oathbreaker table it sits face up in the command zone and comes back
+//     after every cast (rule 906.12); Lightning Bolt from the command zone
+//     killed more Oathbreakers than any other card in lane oath7's 48
+//     games.
+
 // exposedChance is the chance an opponent with an attacker able to finish
 // the walker sends it and gets through.
 const exposedChance = 0.5
@@ -45,6 +69,10 @@ func (p *Policy) exposedLoyaltyCost(st *state, m legal.Move) float64 {
 	}
 	have := src.Counters["loyalty"]
 	after := have + m.Cost.Loyalty
+	best := have
+	if p.cfg.ExposedLoyaltyBestLine {
+		best = st.bestLoyaltyThisTurn(src.InstanceID, have)
+	}
 	if after <= 0 {
 		// costValue already charges the whole permanent.
 		return 0
@@ -54,14 +82,22 @@ func (p *Policy) exposedLoyaltyCost(st *state, m legal.Move) float64 {
 		skip[t.ID] = true
 	}
 	// The chance some opponent finishes the walker, after the ability
-	// and as it stands now.
+	// and on its best line (as it stands now with ExposedLoyaltyBestLine
+	// off).
 	safeAfter, safeNow := 1.0, 1.0
 	for _, o := range st.opps {
 		hit := st.biggestHit(o.ID, skip)
+		base := have
+		if p.cfg.SignatureBurnReach {
+			if burn := st.signatureBurn(o.ID); burn > 0 {
+				hit += burn
+				base = best
+			}
+		}
 		if hit >= after {
 			safeAfter *= 1 - exposedChance
 		}
-		if hit >= have {
+		if hit >= base {
 			safeNow *= 1 - exposedChance
 		}
 	}
@@ -86,6 +122,47 @@ func (st *state) biggestHit(seat string, skip map[string]bool) int {
 			continue
 		}
 		best = max(best, combatPower(c))
+	}
+	return best
+}
+
+// bestLoyaltyThisTurn is the most loyalty the walker src could have after
+// this decision's offer: have, or have plus its best plus ability among the
+// moves on offer (#8691). A walker that has used its loyalty ability this
+// turn is offered none, so it stays at have.
+func (st *state) bestLoyaltyThisTurn(src string, have int) int {
+	best := have
+	for i := range st.landChoices {
+		m := &st.landChoices[i]
+		if m.Kind != legal.KindActivate || m.Cost == nil || m.Cost.Loyalty <= 0 || m.Source.String() != src {
+			continue
+		}
+		best = max(best, have+m.Cost.Loyalty)
+	}
+	return best
+}
+
+// signatureBurn is the most damage seat's castable signature spells can
+// deal a planeswalker (#8691): a card in its command zone marked as a
+// signature spell, with no `cant_cast`, whose target entry deals fixed
+// damage. The entry doesn't say what the target may be, so a creature-only
+// burn spell counts too: the cautious side.
+func (st *state) signatureBurn(seat string) int {
+	sv := st.seatByID(seat)
+	if sv == nil {
+		return 0
+	}
+	best := 0
+	for i := range sv.Command.Cards {
+		c := &sv.Command.Cards[i]
+		if !c.IsSignatureSpell || c.CantCast != "" || c.Purpose == nil || c.Purpose.Targets == nil {
+			continue
+		}
+		for _, e := range *c.Purpose.Targets {
+			if e.Damage > 0 {
+				best = max(best, e.Damage)
+			}
+		}
 	}
 	return best
 }

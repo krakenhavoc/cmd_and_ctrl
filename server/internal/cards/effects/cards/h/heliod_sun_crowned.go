@@ -59,7 +59,9 @@ func init() {
 			AppliesTo: effects.YouGainedLife,
 			Targets:   effects.TargetPermanent("target creature or enchantment you control", effects.Or(effects.Creature(), effects.Enchantment()), effects.YouControl()),
 			Key:       "Heliod, Sun-Crowned — a +1/+1 counter on target creature or enchantment",
-			Effect:    heliodCounterOnChosenTarget,
+			// #8709: a declared step, so the trigger-order check can
+			// compare it with the rest of its batch.
+			Effect: effects.Do(effects.CounterOnChosenTarget{Kind: game.CounterPlusOne, N: 1}),
 			// #4979: one counter per life-gain event (CR 119.9), which the
 			// bot reads when it prices a lifelink attack.
 			Purpose: game.Purpose{LifeGainPayoff: &game.LifeGainPayoff{Counters: 1}},
@@ -85,11 +87,4 @@ func init() {
 			},
 		}},
 	})
-}
-
-func heliodCounterOnChosenTarget(g *game.Game, item *game.StackItem) error {
-	if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {
-		return nil
-	}
-	return effects.AddCounter{Target: item.Targets[0].ID, Kind: game.CounterPlusOne, N: 1}.Apply(effects.NewContext(g, item))
 }

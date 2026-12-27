@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "f3240a86-28b6-4338-9a59-1fb6f795d713",
 		Name:         "Spoils of War",
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets},
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
 		DefinedX:     effects.XIsAnOpponentsGraveyardCount("artifact and/or creature cards", "Artifact", "Creature"),

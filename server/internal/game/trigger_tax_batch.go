@@ -119,8 +119,9 @@ func (g *Game) taxBatchWhyLocked(items []*StackItem) (why triggerOrderWhy, isTax
 		emits[k] = true
 	}
 	// A tax's decline counters a spell, which goes to its owner's
-	// graveyard from the stack (#8156).
-	entries := batchEntries{graveyard: true}
+	// graveyard from the stack (#8156). A payment can sacrifice a creature
+	// for mana (manaCostEvents, #8617).
+	entries := batchEntries{graveyard: true, creatureLeaves: true}
 	var lives batchLives
 	costsMore := g.payerManaCostsMoreThanTappingLocked(payer)
 	if costsMore {

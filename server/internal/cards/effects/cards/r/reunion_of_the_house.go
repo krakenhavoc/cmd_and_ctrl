@@ -1,6 +1,8 @@
 package cardsr
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -23,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "ad5ff61f-79d6-4dd9-b4fe-17f7a0055c44",
 		Name:         "Reunion of the House",
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetCardInGraveyard("any number of target creature cards with total power 10 or less from your graveyard",
 			effects.Creature(), effects.YouOwn()).WithCount(0, 0).WithTotal(effects.CmdrB13TotalPowerAtMost(10)),

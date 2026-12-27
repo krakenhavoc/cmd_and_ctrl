@@ -27,7 +27,7 @@ import "github.com/google/uuid"
 //
 // Caller must hold g.mu.
 func (g *Game) freeHeldCostedLocked(p *Player, plan tapPlan, cost ParsedCost, xValue int, excluded map[uuid.UUID]bool, wish *autoTapWish) (tapPlan, bool) {
-	held := heldCardsForWish(g, p.ID, wish)
+	held := wish.heldCardsRead(g, p.ID)
 	if len(held) == 0 || g.producesManaReplacementsExistLocked() {
 		return nil, false
 	}

@@ -3199,6 +3199,9 @@ func renderEliminatedText(e LogEvent, actor, cardName string) string {
 	if e.Cause == string(game.LossConcede) || (e.Cause == "" && e.Amount == 1) {
 		return fmt.Sprintf("%s conceded", actor)
 	}
+	if e.Cause == string(game.LeftInADraw) {
+		return fmt.Sprintf("%s left the game in a draw (%s)", actor, nameOr(cardName, "an effect"))
+	}
 	why := ""
 	switch game.LossCause(e.Cause) {
 	case game.LossLife:
