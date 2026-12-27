@@ -34,7 +34,7 @@ func init() {
 	trig := game.TriggeredAbility{
 		Watches: []game.EventKind{game.EventAttack},
 		AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-			return ev.Kind == game.EventAttack && ev.Actor != uuid.Nil && ev.Actor != source.Controller &&
+			return ev.Kind == game.EventAttack && effects.ActorIsAnOpponent(ev, source, g) &&
 				source.Tapped && g.PlayerByIDForEffect(ev.Actor) != nil
 		},
 		Key: label,

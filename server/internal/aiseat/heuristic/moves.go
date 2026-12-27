@@ -426,6 +426,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 
 	case legal.KindActivate:
 		cp := decode[activateParams](m.Params)
+		// #8649: a hand row pays for the card it discards
+		// (hand_discard_row.go).
+		if v, why, ok := p.handDiscardRowValue(st, m, cp); ok {
+			return v, why
+		}
 		// #810, belt and braces. The enumerator no longer offers an
 		// {X} ability at X=0 when X is the whole of what it does, so
 		// this should not be reachable for such a card — but the
@@ -1748,6 +1753,12 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		return castHarmful(card, cp, t) || p.castRemovesOwn(st, card, cp, t)
 	}, castEntry, card, card)
 	st.moveDraws, st.altPaid = 0, nil
+	// #8571 (player_harm_cast.go): a cast that only makes a player discard
+	// or lose life is still a spell aimed at a player.
+	harmV, harmShare, onlyHarm := p.playerHarmCast(st, card, targets, castEntry)
+	if onlyHarm {
+		targetV, targetsPriced = harmV, false
+	}
 	// #7186 (duel_burn.go): burn at a duel opponent's face it does not
 	// bring into reach keeps none of its picks' price.
 	if targetV > 0 && p.faceBurnOutOfReach(st, card, targets, castEntry) {
@@ -1762,6 +1773,9 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	if p.onlyRemovesOwn(st, card, cp, targets) || p.removesNothing(card, cp, targets) {
 		// #7631 (own_removal.go, up_to_removal.go): it does nothing else.
 		idleProxy = 1
+	}
+	if onlyHarm {
+		idleProxy = max(idleProxy, 1-harmShare)
 	}
 	// data35: an edict bullet at a player with nothing to sacrifice
 	// (edict_bullets.go).
@@ -1885,12 +1899,19 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 			// #7697: a team-pump sorcery that adds nothing is worth
 			// nothing, in place of the proxy (finisher_payment.go).
 			reason = "cast team pump"
+		} else if p.signaturePumpShortOfKill(st, card, cp.FromZone) {
+			// #8615 (signature_spell_pump.go): nor has a signature
+			// spell's team pump short of a kill, which spends no card.
+			reason = "cast team pump"
 		} else if !giftOnly {
 			// judged52: a spell that only helps another player's
 			// permanents keeps none of its own value (helpful_cast_pick.go).
 			// #7635: a face-down cast at the body it turns up as
 			// (face_down_counters.go).
 			effectV = p.resolvedValueFor(st, p.faceDownBody(st, card, cp), cp.XValue, ps, false, len(targets) > 0)
+			// #8613 (counter_paid_proxy.go): a counter's proxy is the
+			// mana it pays.
+			effectV -= p.counterUnpaidProxy(st, card, cp, ps)
 			v += effectV
 		}
 		// #6594: a team pump on the card is worth the attack it makes

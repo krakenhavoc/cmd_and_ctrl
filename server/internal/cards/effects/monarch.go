@@ -103,8 +103,8 @@ func YouBecameTheMonarch(ev game.Event, source *game.Card, _ game.Characteristic
 // monarch": the crown moved to a player other than the source's
 // controller. A cleared designation (Actor uuid.Nil) is nobody
 // becoming anything.
-func AnOpponentBecameTheMonarch(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-	return ev.Kind == game.EventMonarchChanged && ev.Actor != uuid.Nil && ev.Actor != source.Controller
+func AnOpponentBecameTheMonarch(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+	return ev.Kind == game.EventMonarchChanged && ActorIsAnOpponent(ev, source, g)
 }
 
 // WheneverYouBecomeTheMonarch — "Whenever you become the monarch,
@@ -131,7 +131,7 @@ func YoureTheMonarch(g *game.Game, you uuid.UUID) bool {
 // AnOpponentIsTheMonarch is "if an opponent is the monarch" (Queen
 // Marchesa): somebody holds the crown and it is not you.
 func AnOpponentIsTheMonarch(g *game.Game, you uuid.UUID) bool {
-	return g.Monarch != uuid.Nil && g.Monarch != you
+	return PlayerIsAnOpponent(g, you, g.Monarch)
 }
 
 // anOpponentBecameTheMonarchSince is the event of Palace Jailer's
@@ -141,6 +141,6 @@ func AnOpponentIsTheMonarch(g *game.Game, you uuid.UUID) bool {
 // opponent" is relative to. Since #1729 the record is a CR 610.3
 // "until" return rather than a delayed trigger; the condition is the
 // same key either way.
-func anOpponentBecameTheMonarchSince(ev game.Event, dt *game.DelayedTrigger, _ *game.Game, _ game.EffectParams) bool {
-	return ev.Kind == game.EventMonarchChanged && ev.Actor != uuid.Nil && ev.Actor != dt.Controller
+func anOpponentBecameTheMonarchSince(ev game.Event, dt *game.DelayedTrigger, g *game.Game, _ game.EffectParams) bool {
+	return ev.Kind == game.EventMonarchChanged && PlayerIsAnOpponent(g, dt.Controller, ev.Actor)
 }

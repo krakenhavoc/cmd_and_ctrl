@@ -25,6 +25,16 @@ import (
 // the commander can, and a discount there held it back (90 wins to 102 in
 // 192 games, docs/bot-measurements/8402-backgrounds.md).
 //
+// With Config.GrantYieldsToCastableCommander (#8644), a commander creature
+// the bot can cast now, but not beside the Background, earns the
+// Background no credit for what the commander gets once out: cast first,
+// the commander gets it from the next turn either way, when the Background
+// follows it. Only a grant's firing as the commander enters (Noble
+// Heritage's counters, Candlekeep Sage's draw) needs the Background out
+// first, and keeps its share. Without it, Inspiring Leader at +4.75 and
+// Knight of the White Orchid outbid Abdel Adrian at +7.06, and Abdel
+// waited a turn (seed 213301, turn 6).
+//
 // Removal counts the ability's yield at opposingYieldShare, as
 // opposing_yield.go does for every other engine, and an idle Background is
 // a poor target: it keeps commanderGrantIdleShare of its flat price. The
@@ -71,10 +81,27 @@ func (st *state) commanderGrantCast(cfg Config, c *protocol.CardView) float64 {
 		return v
 	}
 	host, share := st.nextCommanderCreature(st.me, manaValue(c.ManaCost, 0))
-	if host != nil {
-		v = share * (st.grantBodyGain(host, g.Pump) + st.grantTeamGain(st.me, team) + st.grantYield(cfg, g, host, true))
+	if host == nil {
+		return 0
 	}
-	return v
+	if share < 1 && st.commanderCastableNow(cfg, host) {
+		// #8644: the commander could go down now instead, and the
+		// Background next turn; the grant would start on the same turn.
+		// Only what the commander's entry fires is gained by casting the
+		// Background first.
+		return share * (st.grantYield(cfg, g, host, true) - st.grantYield(cfg, g, host, false))
+	}
+	return share * (st.grantBodyGain(host, g.Pump) + st.grantTeamGain(st.me, team) + st.grantYield(cfg, g, host, true))
+}
+
+// commanderCastableNow reports, with Config.GrantYieldsToCastableCommander,
+// whether the bot's mana pays for its commander creature host now, tax
+// included, in its own main phase (#8644).
+func (st *state) commanderCastableNow(cfg Config, host *protocol.CardView) bool {
+	if !cfg.GrantYieldsToCastableCommander || !st.myTurn || host.Owner != st.me {
+		return false
+	}
+	return st.myMana >= manaValue(host.ManaCost, 0)+2*st.commanderCastsOf(host)
 }
 
 // commanderGrantLoss is what removing opposing Background c takes from the

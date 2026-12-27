@@ -105,7 +105,7 @@ func (g *Game) combatControlLiveLocked(r PlayerControl) bool {
 	return r.UntilKind() == ControlUntilCombat &&
 		g.Turn.Seq == r.TurnSeq &&
 		PhaseOf(g.Turn.Step) == PhaseCombat &&
-		g.activeSeatIDLocked() == r.Controlled
+		g.IsActiveTeamPlayerLocked(r.Controlled)
 }
 
 // beginCombatControlsLocked starts every waiting combat-phase record
@@ -123,7 +123,8 @@ func (g *Game) beginCombatControlsLocked() {
 	}
 	var next []PlayerControl
 	for i, r := range g.PlayerControls {
-		if r.UntilKind() != ControlUntilCombat || r.Stage != ControlAwaitingCombat || r.Controlled != active {
+		// CR 805.8: a teammate's combat phase is their team's.
+		if r.UntilKind() != ControlUntilCombat || r.Stage != ControlAwaitingCombat || !g.IsActiveTeamPlayerLocked(r.Controlled) {
 			continue
 		}
 		if next == nil {
@@ -137,7 +138,7 @@ func (g *Game) beginCombatControlsLocked() {
 	}
 	g.PlayerControls = next
 	for _, r := range next {
-		if r.Stage != ControlCombat || r.TurnSeq != g.Turn.Seq || r.Controlled != active {
+		if r.Stage != ControlCombat || r.TurnSeq != g.Turn.Seq || !g.IsActiveTeamPlayerLocked(r.Controlled) {
 			continue
 		}
 		// CR 800.4a: a controller who has left controls nobody. The

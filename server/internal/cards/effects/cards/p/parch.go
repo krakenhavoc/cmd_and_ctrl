@@ -18,7 +18,7 @@ func init() {
 		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
-			effects.ModeDoing("Parch deals 2 damage to any target.", effects.TargetAny(), effects.SocB20DamageToTheModeTarget(2)),
+			effects.ModeWithPurpose(effects.ModeDoing("Parch deals 2 damage to any target.", effects.TargetAny(), effects.SocB20DamageToTheModeTarget(2)), effects.ForTargets(game.TargetPurpose{Slot: 0, Damage: 2})),
 			effects.ModeDoing("Parch deals 4 damage to target blue creature.",
 				effects.TargetCreature("target blue creature", effects.OfColor("U")), effects.SocB20DamageToTheModeTarget(4)),
 		),

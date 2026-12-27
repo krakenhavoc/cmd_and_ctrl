@@ -66,10 +66,18 @@ func init() {
 	DelayedBody(decayedScheduleKey, func(g *Game, item *StackItem, p EffectParams) error {
 		return g.scheduleDecayedSacrificeLocked(item, p.Object)
 	})
+	// #8656: it sacrifices the one object Params.Object names, if it is
+	// still that object, as Meek Attack's sacrifice does (#8214), so a
+	// swing's worth of them is compared with the rest of its batch
+	// instead of always asking.
 	DelayedBody(decayedSacrificeKey, func(g *Game, _ *StackItem, p EffectParams) error {
 		return g.resolveDecayedSacrificeLocked(p.Object)
-	}).Removes(RemovedBySacrifice)
+	}).Removes(RemovedBySacrifice).
+		FootprintOfObject(FootprintStep{Kind: FootprintSacrificeTargets})
 }
+
+// DecayedSacrificeBody is the delayed sacrifice's body, for tests.
+var DecayedSacrificeBody = decayedSacrificeBody
 
 // decayedTrigger is the one TriggeredAbility a single instance of
 // decayed is. A package-level value, never mutated: keywordTriggersFor

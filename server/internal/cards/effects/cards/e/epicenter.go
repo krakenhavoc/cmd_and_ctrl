@@ -28,7 +28,7 @@ func init() {
 		Name:         "Epicenter",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target player"),
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{Answers: game.AnswerValue, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, Sacrifices: "land"})},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			player, ok := effects.FirstLegalPlayerTarget(ctx)
 			if !ok {

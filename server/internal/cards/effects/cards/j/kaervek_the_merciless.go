@@ -36,8 +36,8 @@ func init() {
 		// reads the damage its own cast may take.
 		Triggered: []game.TriggeredAbility{effects.TriggerWithPurpose(game.TriggeredAbility{
 			Watches: []game.EventKind{game.EventCast},
-			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return effects.B15OpponentCastSpell(ev, source)
+			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				return effects.B15OpponentCastSpell(ev, source, g)
 			},
 			Targets: effects.TargetAny(),
 			Key:     "Kaervek the Merciless — deal damage equal to that spell's mana value to any target",

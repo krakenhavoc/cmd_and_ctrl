@@ -33,7 +33,7 @@ func init() {
 		PrintedKeywords: []string{"flying", "trample"},
 		Static:          []game.StaticAbility{effects.CantAttackAPlayerItAlreadyAttackedThisTurn()},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return ev.Source == source.InstanceID && effects.CombatDamageToPlayerBy(ev, source.Controller, g)
 			}, label, bloodthirsterUntapAndCombat),
 		},

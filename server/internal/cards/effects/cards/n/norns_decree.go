@@ -36,11 +36,12 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			{
-				Watches: []game.EventKind{game.EventDealDamage},
+				Watches:     []game.EventKind{game.EventDealDamage},
+				DamageWatch: game.DamageWatch{CombatOnly: true},
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return ev.Kind == game.EventDealDamage && ev.Target == source.Controller &&
 						effects.CreatureDealtCombatDamageToAnOpponentOf(ev, uuid.Nil, g) &&
-						ev.Actor != uuid.Nil && ev.Actor != source.Controller
+						effects.ActorIsAnOpponent(ev, source, g)
 				},
 				Key:          "Norn's Decree — that opponent gets a poison counter",
 				OncePerBatch: true,

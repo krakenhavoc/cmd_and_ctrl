@@ -24,7 +24,7 @@ func init() {
 	hedgeMage := func(subtype, what string, spec *game.TargetSpec) game.TriggeredAbility {
 		label := "Duergar Hedge-Mage — if you control two or more " + subtype + "s, you may destroy target " + what
 		t := effects.InterveningIf(effects.CondControlTwoOrMoreOfSubtype(subtype),
-			effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ControlTwoOrMoreOfSubtype(subtype)), label, effects.DestroyChosenPermanent))
+			effects.WhenThisEntersIf(effects.AllOf(effects.ControlTwoOrMoreOfSubtype(subtype)), label, effects.DestroyChosenPermanent))
 		t.Targets = spec
 		return effects.Optional(t, "Duergar Hedge-Mage — destroy target "+what+"?")
 	}

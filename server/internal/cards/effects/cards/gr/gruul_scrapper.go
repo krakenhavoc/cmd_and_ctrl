@@ -46,7 +46,7 @@ func init() {
 		Completeness:   effects.CompletenessFull,
 		WantsColors:    []string{"R"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.AllOf(effects.Self, func(_ game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			effects.WhenThisEntersIf(effects.AllOf(func(_ game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return source.ManaSpentToCast().Count("R") > 0
 			}), "Gruul Scrapper — gains haste until end of turn",
 				func(g *game.Game, item *game.StackItem) error {

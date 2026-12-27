@@ -3,6 +3,7 @@ package cardsst
 import (
 	"github.com/google/uuid"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Stinging Vitriol — Sorcery {B}{R} (Reality Fracture, tracker #2795):
@@ -21,6 +22,7 @@ func init() {
 		Name:         "Stinging Vitriol",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
+		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Damage: 2, Discards: 1}),
 		// The choice waits for a prompt the damage asks (a CR 616 order; CR 608.2c, #4155).
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {

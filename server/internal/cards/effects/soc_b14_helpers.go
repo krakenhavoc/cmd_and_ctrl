@@ -41,7 +41,7 @@ func socB14AttackersAtYouOrYourPlaneswalkers(g *game.Game, attacker, defender uu
 // attacking you and/or planeswalkers you control": an attack declaration by an
 // opponent of the source's controller.
 func SocB14OpponentAttackedYouTwice(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-	if ev.Kind != game.EventAttack || ev.Actor == uuid.Nil || ev.Actor == source.Controller {
+	if ev.Kind != game.EventAttack || !ActorIsAnOpponent(ev, source, g) {
 		return false
 	}
 	return socB14AttackersAtYouOrYourPlaneswalkers(g, ev.Actor, source.Controller) >= 2

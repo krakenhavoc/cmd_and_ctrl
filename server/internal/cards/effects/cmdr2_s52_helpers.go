@@ -48,7 +48,7 @@ func Cmdr2S52OpponentsBelowHalfStarting(g *game.Game, source *game.Card) int {
 	}
 	n := 0
 	for _, p := range g.Seats {
-		if p == nil || p.ID == source.Controller || p.Eliminated {
+		if p == nil || !PlayerIsAnOpponent(g, source.Controller, p.ID) || p.Eliminated {
 			continue
 		}
 		if p.Life*2 < StartingLifeOfPlayer(g, p) {

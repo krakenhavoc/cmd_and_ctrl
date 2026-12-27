@@ -36,7 +36,7 @@ func init() {
 		PrintedKeywords: []string{"flash", "flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.On(game.EventETB, effects.AllOf(effects.Self, effects.NullSummonerWasCast),
+				effects.WhenThisEntersIf(effects.AllOf(effects.NullSummonerWasCast),
 					"Transcendent Dragon — counter target spell; if countered this way, exile it, then you may cast it without paying its mana cost",
 					transcendentDragonCounter),
 				effects.TargetSpell("target spell")),

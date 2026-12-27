@@ -2,6 +2,7 @@ package cardsd
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Demonfire — Sorcery {X}{R}:
@@ -28,6 +29,7 @@ func init() {
 		CantBeCounteredIf:          effects.SpellHellbent(),
 		SpellDamageCantBePrevented: effects.SpellHellbent(),
 		Targets:                    effects.TargetAny(),
+		Purpose:                    effects.ForTargets(game.TargetPurpose{Slot: 0, DamageIsX: true}),
 		OnResolve:                  effects.DamageAnyTargetExileIfDealtDies(effects.XAmount(), false),
 	})
 }

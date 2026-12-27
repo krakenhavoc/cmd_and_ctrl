@@ -35,6 +35,7 @@ func init() {
 		XMatters:      true,
 		Completeness:  effects.CompletenessFull,
 		Targets:       effects.TargetAny(),
+		Purpose:       effects.ForTargets(game.TargetPurpose{Slot: 0, DamageIsX: true}),
 		CastableZones: []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{
 			effects.FlashbackRemoveXCounters("{3}{R}", game.CounterLoyalty, "planeswalkers you control", effects.Planeswalker()),

@@ -5,6 +5,7 @@ import (
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/heuristic"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
@@ -196,5 +197,55 @@ func TestInspiringLeaderInHandCountsItsAnthemOnce(t *testing.T) {
 	bg.Anthems = []protocol.AnthemView{a}
 	if stamped := castBackground(t, heuristic.New(), bg, nil, board); !nearly(stamped, unstamped) {
 		t.Errorf("%.2f with the anthem stamped, %.2f without; want the same", stamped, unstamped)
+	}
+}
+
+// #8644: with five lands, Abdel Adrian ({4}{W}) can be cast now but not
+// beside Inspiring Leader ({2}{W}). Cast first, he gets the anthem from
+// the next turn either way, when the Background follows him, so the
+// Background earns no credit for him and keeps its flat price.
+func grantCastBeside(t *testing.T, pol *heuristic.Policy, bg protocol.CardView, hand ...protocol.CardView) aiseat.Input {
+	t.Helper()
+	cmd := abdel(0, "{4}{W}")
+	v := newView([]protocol.PlayerView{
+		newSeat(0, withCommand(bg, cmd), withHand(hand...)),
+		newSeat(1, withHandCount(3)), newSeat(2, withHandCount(3)), newSeat(3, withHandCount(3)),
+	}, withBattlefield(append(manaLands(5, 0, 100), soldiers(0, 4, 1)...)...), withTurn(9, 0, "precombat_main"))
+	moves := []legal.Move{passMove(0), commandCastMove(t, 0, bg.InstanceID, "Cast the Background"), commandCastMove(t, 0, cmd.InstanceID, "Cast Abdel")}
+	for _, c := range hand {
+		moves = append(moves, castMove(t, 0, c.InstanceID, "Cast "+c.Name))
+	}
+	return input(0, v, moves...)
+}
+
+func TestABackgroundYieldsToACommanderCastableNow(t *testing.T) {
+	bg := grantBackground(cardID(1), 0, "Inspiring Leader", "{2}{W}", tokenAnthem())
+	off := heuristic.DefaultConfig()
+	off.GrantYieldsToCastableCommander = false
+	flat := rankValue(t, noCommanderGrants(), grantCastBeside(t, noCommanderGrants(), bg), "Cast the Background")
+	before := rankValue(t, heuristic.NewWithConfig(off), grantCastBeside(t, heuristic.NewWithConfig(off), bg), "Cast the Background")
+	now := rankValue(t, heuristic.New(), grantCastBeside(t, heuristic.New(), bg), "Cast the Background")
+	if before <= flat || !nearly(now, flat) {
+		t.Fatalf("switch off %.2f, on %.2f, flat %.2f; want off above flat and on at it", before, now, flat)
+	}
+	knight := creature(cardID(60), 0, "Knight of the White Orchid", 2, 2)
+	knight.ManaCost = "{W}{W}"
+	in := grantCastBeside(t, heuristic.New(), bg, knight)
+	if got := chose(t, in, decide(t, heuristic.NewWithConfig(off), in)); got == "Cast Abdel" {
+		t.Fatalf("switch off chose %q; the position shows nothing", got)
+	}
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "Cast Abdel" {
+		t.Errorf("chose %q, want the commander before its Background", got)
+	}
+}
+
+// A grant that fires as the commander enters still needs the Background
+// out first, so it keeps that firing's share of the credit.
+func TestABackgroundKeepsTheEntryFiringBeforeACastableCommander(t *testing.T) {
+	bg := grantBackground(cardID(1), 0, "Candlekeep Sage", "{2}{W}", &protocol.CommanderGrantView{AsItEnters: true, Does: &protocol.PurposeView{Draws: 1}})
+	flat := rankValue(t, noCommanderGrants(), grantCastBeside(t, noCommanderGrants(), bg), "Cast the Background")
+	now := rankValue(t, heuristic.New(), grantCastBeside(t, heuristic.New(), bg), "Cast the Background")
+	if now <= flat {
+		t.Errorf("%.2f with the commander castable now, flat %.2f; want the entry draw counted", now, flat)
 	}
 }

@@ -28,7 +28,7 @@ func init() {
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{W}")},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedAtLeast(1)),
+				effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedAtLeast(1)),
 					"Kor Sanctifiers — kicked, destroy target artifact or enchantment",
 					effects.DestroyFirstLegalCardTarget),
 				effects.TargetPermanent("target artifact or enchantment", effects.Or(effects.Artifact(), effects.Enchantment()))),

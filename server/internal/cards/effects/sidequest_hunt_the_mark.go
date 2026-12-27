@@ -72,7 +72,7 @@ const SidequestHuntTheMarkOracleID = "d74f9a18-8dab-4549-be3f-9697ff68d73c"
 // died while they controlled them is above zero.
 func anOpponentCreatureDiedThisTurn(g *game.Game, you uuid.UUID) bool {
 	for _, p := range g.Seats {
-		if p.ID != you && g.TurnTallyFor(p.ID).CreaturesDied > 0 {
+		if PlayerIsAnOpponent(g, you, p.ID) && g.TurnTallyFor(p.ID).CreaturesDied > 0 {
 			return true
 		}
 	}

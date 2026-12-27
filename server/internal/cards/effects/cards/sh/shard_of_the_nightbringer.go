@@ -26,7 +26,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.On(game.EventETB, effects.AllOf(effects.Self, effects.GeologicalAppraiserWasCast), "Shard of the Nightbringer — target opponent loses half their life, rounded up; you gain that much life",
+			effects.Targeting(effects.WhenThisEntersIf(effects.AllOf(effects.GeologicalAppraiserWasCast), "Shard of the Nightbringer — target opponent loses half their life, rounded up; you gain that much life",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.GapB189LoseHalfLifeAndGainIt(effects.NewContext(g, item))
 				}), effects.TargetPlayer("target opponent", effects.Opponent())),

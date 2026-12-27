@@ -29,7 +29,7 @@ func init() {
 		Purpose:       game.Purpose{Tutors: 1},
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{G}")},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedWith("{G}")),
+			effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedWith("{G}")),
 				"Sprouting Goblin — kicked: search for a land card with a basic land type",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.SearchLibrary{

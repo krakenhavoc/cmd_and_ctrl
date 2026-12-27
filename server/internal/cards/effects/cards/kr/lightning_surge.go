@@ -29,6 +29,7 @@ func init() {
 		CastableZones:              []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts:           []game.AlternativeCost{effects.Flashback("{5}{R}{R}")},
 		Targets:                    effects.TargetAny(),
+		Purpose:                    effects.ForTargets(game.TargetPurpose{Slot: 0, Damage: 4}),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			amount := 4
 			if effects.SpellThreshold()(ctx.Game, item) {

@@ -23,7 +23,7 @@ func init() {
 		Completeness:    CompletenessFull,
 		PrintedKeywords: []string{"deathtouch"},
 		Triggered: []game.TriggeredAbility{
-			On(game.EventDealDamage, DeathtouchCreatureYouControlHitAPlayer, "Black Widow, Deadly Hunter — draw a card and lose 1 life",
+			OnCombatDamage(DeathtouchCreatureYouControlHitAPlayer, "Black Widow, Deadly Hunter — draw a card and lose 1 life",
 				Do(DrawCards{N: 1}, GainLife{Amount: -1})),
 		},
 	})

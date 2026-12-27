@@ -26,6 +26,7 @@ func init() {
 		Name:         "Nightmare Void",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target player"),
+		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 1}),
 		Replacements: []game.ReplacementEffect{effects.Dredge(2)},
 		OnResolve:    effects.TargetRevealsYouChooseDiscard(nil, "card"),
 	})

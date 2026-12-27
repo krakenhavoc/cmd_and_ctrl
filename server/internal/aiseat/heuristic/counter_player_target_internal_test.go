@@ -22,6 +22,8 @@ func TestHarmlessPlayerTarget(t *testing.T) {
 		{"Draw and discard", "Sorcery", &protocol.PurposeView{Draws: 1, Targets: &[]protocol.TargetPurposeView{{Slot: 0, Discards: 1}}}, false},
 		{"Lightning Bolt", "Instant", &protocol.PurposeView{Targets: &[]protocol.TargetPurposeView{{Slot: 0, Damage: 3}}}, false},
 		{"Mind Rot", "Sorcery", &protocol.PurposeView{Targets: &[]protocol.TargetPurposeView{{Slot: 0, Discards: 2}}}, false},
+		{"Abeyance", "Instant", &protocol.PurposeView{Draws: 1, Answers: &[]string{"restrict"}}, false},
+		{"Leadership Vacuum", "Instant", &protocol.PurposeView{Draws: 1, Answers: &[]string{"remove"}}, false},
 		{"Curse of the Pierced Heart", "Enchantment — Aura Curse", nil, false},
 	}
 	for _, tc := range cases {

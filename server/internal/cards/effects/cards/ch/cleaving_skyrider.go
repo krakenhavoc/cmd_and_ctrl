@@ -32,7 +32,7 @@ func init() {
 		OptionalCosts:   []game.AdditionalCost{effects.Kicker("{2}{R}")},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedAtLeast(1)),
+				effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedAtLeast(1)),
 					"Cleaving Skyrider — kicked, it deals X damage to any target, where X is the number of attacking creatures",
 					effects.SourceDealsComputedDamageToEachLegalTarget(func(ctx *effects.Context) int {
 						return len(effects.AttackingCreatures(ctx.Game))

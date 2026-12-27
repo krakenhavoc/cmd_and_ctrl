@@ -40,9 +40,10 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Hideaway("Smuggler's Buggy", 4),
 			{
-				Watches:   []game.EventKind{game.EventDealDamage},
-				AppliesTo: effects.ThisDealtCombatDamageToAPlayer,
-				Key:       smugglersBuggyLabel,
+				Watches:     []game.EventKind{game.EventDealDamage},
+				DamageWatch: game.DamageWatch{CombatOnly: true},
+				AppliesTo:   effects.ThisDealtCombatDamageToAPlayer,
+				Key:         smugglersBuggyLabel,
 				Build: func(_ game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) *game.StackItem {
 					item := game.NewTriggeredItem(source, smugglersBuggyLabel)
 					item.Params.Object = game.ObjectRef(game.ObjectRefOf(*source))

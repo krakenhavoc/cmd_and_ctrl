@@ -28,7 +28,7 @@ func init() {
 		Name:         "Impostor Syndrome",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, impostorSyndromeNontokenCreatureConnected,
+			effects.OnCombatDamage(impostorSyndromeNontokenCreatureConnected,
 				"Impostor Syndrome — create a token that's a copy of it, except it isn't legendary",
 				impostorSyndromeCopy),
 		},

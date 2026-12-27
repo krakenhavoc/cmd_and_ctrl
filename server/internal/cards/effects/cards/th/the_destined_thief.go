@@ -30,7 +30,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Static:       []game.StaticAbility{effects.RestrictSelf(game.CantBeBlocked)},
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.OncePerBatch(effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.CombatDamageToPlayerBy(ev, source.Controller, g)
 			}, "The Destined Thief — draw a card, then discard a card, or draw three cards with a full party",
 				effects.Do(

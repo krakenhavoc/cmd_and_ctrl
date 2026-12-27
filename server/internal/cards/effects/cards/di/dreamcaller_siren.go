@@ -39,8 +39,8 @@ func init() {
 					Test: func(ctx *effects.Context) bool {
 						return effects.MshB4ControlsAnotherHero(ctx.Game, ctx.Controller(), ctx.Source(), ctx.TextSubtype("Pirate"))
 					},
-				}, effects.On(game.EventETB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-					return effects.Self(ev, source, lki, g) && effects.MshB4ControlsAnotherHero(g, source.Controller, source.InstanceID, source.TextSubtype("Pirate"))
+				}, effects.WhenThisEntersIf(func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+					return effects.MshB4ControlsAnotherHero(g, source.Controller, source.InstanceID, source.TextSubtype("Pirate"))
 				}, "Dreamcaller Siren — tap up to two target nonland permanents",
 					func(g *game.Game, item *game.StackItem) error {
 						ctx := effects.NewContext(g, item)

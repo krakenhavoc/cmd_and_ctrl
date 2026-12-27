@@ -987,7 +987,10 @@ const (
 	// triggers; a card gates AppliesTo on ev.Actor == controller for
 	// "your upkeep" (vs "each upkeep"). Emitted from
 	// runStepEntryHooksLocked on entering StepUpkeep. Added in S19
-	// sub-PR 5.
+	// sub-PR 5. Under shared team turns it is emitted once per active
+	// player, each naming that player (CR 805.4d, team_step_events.go);
+	// the same holds for the draw step, precombat main and end step
+	// kinds below.
 	EventBeginUpkeep EventKind = "begin_upkeep"
 
 	// EventEchoPaid — a permanent's echo cost was paid (CR 702.30a, ADR

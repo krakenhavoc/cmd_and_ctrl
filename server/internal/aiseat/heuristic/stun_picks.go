@@ -115,9 +115,9 @@ func (st *state) lockedStunValue(cfg Config, targets []targetRef) float64 {
 
 // splitOwnStuns removes the bot's own creatures from a stun pick and
 // returns what stunning them loses.
-func (st *state) splitOwnStuns(targets []targetRef) (rest []targetRef, loss float64) {
+func (st *state) splitOwnStuns(targets []targetRef, mine func(*protocol.CardView) bool) (rest []targetRef, loss float64) {
 	for _, t := range targets {
-		if c := st.bf[t.ID]; t.Kind != "player" && c != nil && c.Controller == st.me && isCreature(c) {
+		if c := st.bf[t.ID]; t.Kind != "player" && c != nil && mine(c) && isCreature(c) {
 			if !c.Tapped || c.Counters["stun"] == 0 {
 				loss += ownStunShare * st.w.CreatureValue(c)
 			}

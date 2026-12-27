@@ -31,7 +31,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		OptionalCosts:   []game.AdditionalCost{effects.G2Bargain()},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.AllOf(effects.Self, effects.DiminisherWitchWasBargained),
+			effects.WhenThisEntersIf(effects.AllOf(effects.DiminisherWitchWasBargained),
 				"High Fae Negotiator — each opponent loses 3 life and you gain 3 life",
 				effects.Do(effects.EachOpponentLosesLife{N: 3}, effects.GainLife{Amount: 3})),
 		},

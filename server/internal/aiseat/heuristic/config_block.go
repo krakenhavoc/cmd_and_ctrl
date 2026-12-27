@@ -254,6 +254,12 @@ type BlockConfig struct {
 	// (crack_kills_trample.go, #8419). On in DefaultConfig; off in
 	// BaselineConfig.
 	CrackKillsGangTramplers bool
+	// CrackKillsMenacePairs reads whether one opponent's crack-back
+	// kills the bot with two blockers at home able to stop a menace
+	// attacker together (CR 702.111b), in place of counting every menace
+	// attacker as unblockable (crack_kills_menace.go, #8707). On in
+	// DefaultConfig; off in BaselineConfig.
+	CrackKillsMenacePairs bool
 	// CrackBackFocus weighs each opponent in that crack-back by the
 	// chance it swings at the bot, raised when the bot is the lowest
 	// living seat and when the bot is attacking that opponent this
@@ -842,6 +848,8 @@ func blockDefaults(c *BlockConfig) {
 	c.CrackBackTrample = true
 	// #8419: and a crack-back kill reads the same gang blocks.
 	c.CrackKillsGangTramplers = true
+	// #8707: and two blockers stop a menace attacker.
+	c.CrackKillsMenacePairs = true
 	c.CrackBackFocus = true
 	// #7170 (goad_crack.go).
 	c.CrackBackReadsGoad = true
@@ -985,6 +993,7 @@ func blockBaseline(c *BlockConfig) {
 	c.CrackBackAttackPumps = false
 	c.CrackBackTrample = false
 	c.CrackKillsGangTramplers = false
+	c.CrackKillsMenacePairs = false
 	c.CrackBackFocus = false
 	c.CrackBackReadsGoad = false
 	c.CrackBackTeamGrowth = false

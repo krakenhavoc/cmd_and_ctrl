@@ -2,6 +2,7 @@ package cardsw
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Waking Nightmare — Sorcery — Arcane {2}{B} (Champions of Kamigawa,
@@ -19,6 +20,7 @@ func init() {
 		Name:         "Waking Nightmare",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target player"),
+		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 2}),
 		OnResolve:    effects.MindRotOnResolve,
 	})
 }

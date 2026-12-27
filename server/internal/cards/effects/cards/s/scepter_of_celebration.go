@@ -28,7 +28,7 @@ func init() {
 			effects.GrantToAttached("trample"),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.AttachedCreatureDealtCombatDamageToPlayer(ev, source, g)
 			}, "Scepter of Celebration — create that many 1/1 green and white Citizen creature tokens",
 				effects.Do(effects.CreateTokensForEach{

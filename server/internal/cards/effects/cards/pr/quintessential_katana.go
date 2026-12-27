@@ -37,7 +37,7 @@ func init() {
 		Grants: []effects.AbilityGrant{{
 			Key: grant,
 			Triggered: []game.TriggeredAbility{
-				effects.OncePerBatch(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+				effects.OncePerBatch(effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 					return ev.Kind == game.EventDealDamage && ev.Combat && ev.Amount > 0 && ev.Source == source.InstanceID
 				}, "Quintessential Katana — untap this creature and you gain 2 life", effects.Do(
 					effects.Instruction(func(ctx *effects.Context) error {

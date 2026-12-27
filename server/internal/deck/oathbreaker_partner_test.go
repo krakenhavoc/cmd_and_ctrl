@@ -148,3 +148,14 @@ func TestPartnerOathbreakerSeatsTwoSignatureSpells(t *testing.T) {
 		t.Errorf("command zone = %s, want %s", got, want)
 	}
 }
+
+// A partner pair is four command-zone cards, so its library is 56 (the
+// FAQ to rules 906.3b and 906.4b, ADR 0249 rule 11): 57 is one too many.
+func TestPartnerOathbreakerLibraryIsFiftySix(t *testing.T) {
+	list := partnerOathDeck()
+	if n := len(list.Mainboard); n != 56 {
+		t.Fatalf("partner fixture library = %d, want 56", n)
+	}
+	list.Mainboard = append(list.Mainboard, oathCard("Mountain", "Basic Land — Mountain", "R"))
+	assertHasViolation(t, validateOath(list), CodeWrongCardCount)
+}

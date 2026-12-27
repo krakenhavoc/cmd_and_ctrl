@@ -29,7 +29,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.PartnerWith("Cazur, Ruthless Stalker", "Ukkima, Stalking Shadow"),
-			effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.CombatDamageToPlayerBy(ev, source.Controller, g)
 			}, "Cazur, Ruthless Stalker — put a +1/+1 counter on that creature",
 				func(g *game.Game, item *game.StackItem) error {

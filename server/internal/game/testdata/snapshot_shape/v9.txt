@@ -22522,6 +22522,7 @@ frozenEntries[].event.millTail.then.words[]	string
 frozenEntries[].event.mustSettleNow	bool
 frozenEntries[].event.newZone	string
 frozenEntries[].event.newZoneOwner	custom(uuid.UUID)
+frozenEntries[].event.oathbreakerDeclined	bool
 frozenEntries[].event.oldZone	string
 frozenEntries[].event.putByEntering	bool
 frozenEntries[].event.putOnLibraryBottom	bool
@@ -57300,6 +57301,7 @@ movesAwaitingTokens[].millTail.then.words[]	string
 movesAwaitingTokens[].mustSettleNow	bool
 movesAwaitingTokens[].newZone	string
 movesAwaitingTokens[].newZoneOwner	custom(uuid.UUID)
+movesAwaitingTokens[].oathbreakerDeclined	bool
 movesAwaitingTokens[].oldZone	string
 movesAwaitingTokens[].putByEntering	bool
 movesAwaitingTokens[].putOnLibraryBottom	bool
@@ -102135,6 +102137,7 @@ pendingChoices[].replacementResume.event.millTail.then.words[]	string
 pendingChoices[].replacementResume.event.mustSettleNow	bool
 pendingChoices[].replacementResume.event.newZone	string
 pendingChoices[].replacementResume.event.newZoneOwner	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.oathbreakerDeclined	bool
 pendingChoices[].replacementResume.event.oldZone	string
 pendingChoices[].replacementResume.event.putByEntering	bool
 pendingChoices[].replacementResume.event.putOnLibraryBottom	bool

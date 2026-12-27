@@ -2474,6 +2474,7 @@ choose choose-cards/undercity-plague-sacrifice
 choose choose-cards/underrealm-lich-take
 choose choose-cards/unification-put-spacecraft
 choose choose-cards/untap-choice
+choose choose-cards/untap-choice-team
 choose choose-cards/untap-up-to-lands
 choose choose-cards/urenis-lair-pick
 choose choose-cards/uvilda-refine
@@ -3554,6 +3555,7 @@ option option-pick/backdraft-spell
 option option-pick/baleful-mastery-opponent-draws
 option option-pick/ballroom-brawlers-keyword
 option option-pick/beckoning-will-o-wisp-opponent
+option option-pick/belbe-corrupted-observer-active-player
 option option-pick/bellowing-mauler-lose-or-sacrifice
 option option-pick/bend-or-break-opponent
 option option-pick/bend-or-break-pile
@@ -3727,6 +3729,7 @@ option option-pick/liliana-of-the-dark-realms-pump
 option option-pick/lim-duls-hex-pay
 option option-pick/linvala-shield-of-sea-gate-keyword
 option option-pick/lunar-avenger-keyword
+option option-pick/maddening-imp-active-player
 option option-pick/maelstrom-archangel-avatar-copy
 option option-pick/maelstrom-archangel-avatar-token
 option option-pick/maitre-tree-opponent-picked
@@ -3921,6 +3924,7 @@ option option-pick/shah-of-naar-isle-draw
 option option-pick/shifting-ceratops-keyword
 option option-pick/sigurd-boast-lore
 option option-pick/silverquill-pledgemage-keyword
+option option-pick/sirens-call-active-player
 option option-pick/six-y-beast-guesser
 option option-pick/skullwinder-opponent
 option option-pick/slithermuse-opponent
@@ -3948,6 +3952,7 @@ option option-pick/tahngarth-first-mate-defender
 option option-pick/tap-or-untap-that-permanent
 option option-pick/tap-unless-pays-life
 option option-pick/tasigur-the-golden-fang-opponent
+option option-pick/team-life-set-member
 option option-pick/teferis-realm-phase-out
 option option-pick/teyo-geometric-tactician-direction
 option option-pick/thanos-destroy-parity

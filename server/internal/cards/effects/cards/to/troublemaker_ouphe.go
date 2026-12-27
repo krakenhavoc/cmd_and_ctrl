@@ -29,7 +29,7 @@ func init() {
 		OptionalCosts: []game.AdditionalCost{effects.G2Bargain()},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.On(game.EventETB, effects.AllOf(effects.Self, effects.DiminisherWitchWasBargained),
+				effects.WhenThisEntersIf(effects.AllOf(effects.DiminisherWitchWasBargained),
 					"Troublemaker Ouphe — exile target artifact or enchantment an opponent controls",
 					effects.ExileFirstTarget),
 				effects.TargetPermanent("target artifact or enchantment an opponent controls",

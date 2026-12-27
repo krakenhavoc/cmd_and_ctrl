@@ -36,7 +36,7 @@ func init() {
 		PrintedKeywords: []string{"trample", "toxic 1"},
 		Purpose:         game.Purpose{Draws: 1, Lands: 1},
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.OncePerBatch(effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.CombatDamageToPlayerBy(ev, source.Controller, g)
 			}, "Contaminant Grafter — proliferate", effects.Do(effects.Proliferate{}))),
 			effects.On(game.EventBeginEndStep, effects.AllOf(effects.ByYou, contaminantGrafterCorrupted),

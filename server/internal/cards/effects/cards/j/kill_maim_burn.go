@@ -27,7 +27,7 @@ func init() {
 		Modes: effects.ChooseOneOrMore(
 			effects.ModeDoing("Destroy target artifact.", effects.TargetPermanent("target artifact", effects.Artifact()), killMaimBurnDestroy),
 			effects.ModeDoing("Destroy target creature.", effects.TargetCreature("target creature"), killMaimBurnDestroy),
-			effects.ModeDoing("Kill! Maim! Burn! deals 3 damage to target player.", effects.TargetPlayer("target player"), killMaimBurnDamage),
+			effects.ModeWithPurpose(effects.ModeDoing("Kill! Maim! Burn! deals 3 damage to target player.", effects.TargetPlayer("target player"), killMaimBurnDamage), effects.ForTargets(game.TargetPurpose{Slot: 0, Damage: 3})),
 		),
 	})
 }

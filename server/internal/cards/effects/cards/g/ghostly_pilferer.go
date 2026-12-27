@@ -43,14 +43,11 @@ func init() {
 		}},
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventUntapCard, effects.Self, "Ghostly Pilferer — you may pay {2} to draw a card",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.MayPay{
-						Chooser:  item.Controller,
-						Cost:     "{2}",
-						Question: "Ghostly Pilferer — pay {2} to draw a card?",
-						Then:     effects.MayPayDrawACard,
-					}.Apply(effects.NewContext(g, item))
-				}),
+				effects.Do(effects.MayPay{
+					Cost:     "{2}",
+					Question: "Ghostly Pilferer — pay {2} to draw a card?",
+					Then:     effects.MayPayDrawACard,
+				})),
 			effects.On(game.EventCast, effects.Cmdr2S40OpponentCastNotFromHand,
 				"Ghostly Pilferer — draw a card", effects.Do(effects.DrawCards{N: 1})),
 		},

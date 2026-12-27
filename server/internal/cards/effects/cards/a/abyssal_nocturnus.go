@@ -26,8 +26,8 @@ func init() {
 		Name:         "Abyssal Nocturnus",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDiscardCard, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return effects.B18OpponentDiscarded(ev, source)
+			effects.On(game.EventDiscardCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				return effects.B18OpponentDiscarded(ev, source, g)
 			}, "Abyssal Nocturnus — +2/+2 and fear until end of turn", func(g *game.Game, item *game.StackItem) error {
 				return effects.UntilEndOfTurn(effects.NewContext(g, item), item.SourceCardID, nil,
 					"Abyssal Nocturnus — +2/+2 and fear", game.ModifyPTMod(2, 2), game.AddKeywordsMod("fear"))

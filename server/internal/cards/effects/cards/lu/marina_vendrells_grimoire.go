@@ -78,7 +78,7 @@ func init() {
 		HandSize:     []game.HandSizeStatic{{Players: game.HandSizeYou, Kind: game.HandSizeNoMaximum}},
 		GameEndGates: []game.GameEndGate{{Scope: game.GateYou, CantLose: true, Causes: []game.LossCause{game.LossLife}}},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.AllOf(effects.Self, marinaVendrellsGrimoireYouCastIt),
+			effects.WhenThisEntersIf(effects.AllOf(marinaVendrellsGrimoireYouCastIt),
 				"Marina Vendrell's Grimoire — draw five cards", effects.Do(effects.DrawCards{N: 5})),
 			gain,
 			lose,

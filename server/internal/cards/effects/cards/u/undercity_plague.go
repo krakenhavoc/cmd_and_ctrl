@@ -29,6 +29,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordCipher},
 		Targets:         effects.TargetPlayer("target player"),
+		Purpose:         effects.ForTargets(game.TargetPurpose{Slot: 0, LifeLoss: 1, Discards: 1, Sacrifices: "permanent"}),
 		OnResolve:       undercityPlagueResolve,
 	})
 }

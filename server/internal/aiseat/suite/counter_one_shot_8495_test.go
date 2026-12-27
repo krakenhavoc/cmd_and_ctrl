@@ -13,6 +13,11 @@ import (
 // Guardianship at the leader's Wayfarer's Bauble, whose only row
 // sacrifices it for a basic land. Today's heuristic keeps the counter;
 // with the switch off it casts it, as it did in the game.
+//
+// Config.CounterProxyByManaPaid (#8613) keeps it off as well: the free
+// Fierce Guardianship loses its {1}{U}{U} proxy beside An Offer You
+// Can't Refuse paid for at the same spell. So the off arm turns both
+// switches off.
 func TestACounterIsKeptOffAOneShotBauble(t *testing.T) {
 	const id = "wasted-counter-454971ba-739-s1"
 	var pos *Position
@@ -30,6 +35,7 @@ func TestACounterIsKeptOffAOneShotBauble(t *testing.T) {
 	}
 	off := heuristic.DefaultConfig()
 	off.CounterOneShotByEffect = false
+	off.CounterProxyByManaPaid = false
 	if r := Run(context.Background(), []Position{*pos}, heuristic.NewWithConfig(off), RunOptions{}).Results[0]; r.Outcome == OutcomeAgree {
 		t.Errorf("%s agrees with CounterOneShotByEffect off too; the switch is not what fixes it", r.ID)
 	}

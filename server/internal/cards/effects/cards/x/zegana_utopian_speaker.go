@@ -32,8 +32,8 @@ func init() {
 				Test: func(ctx *effects.Context) bool {
 					return effects.Cmdr2B23AnotherCreatureWithPlusOne(ctx.Game, ctx.Controller(), ctx.Item.SourceCardID)
 				},
-			}, effects.On(game.EventETB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-				return effects.Self(ev, source, lki, g) && effects.Cmdr2B23AnotherCreatureWithPlusOne(g, source.Controller, source.InstanceID)
+			}, effects.WhenThisEntersIf(func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+				return effects.Cmdr2B23AnotherCreatureWithPlusOne(g, source.Controller, source.InstanceID)
 			}, "Zegana — draw a card", effects.Do(effects.DrawCards{N: 1}))),
 		},
 		Activated: []effects.ActivatedAbility{{

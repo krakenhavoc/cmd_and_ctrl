@@ -31,8 +31,8 @@ func init() {
 		Name:         "Phage the Untouchable",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-				return effects.B06SelfETB(ev, source, lki, g) && !effects.B30CastFromHand(g, source.InstanceID)
+			effects.WhenThisEntersIf(func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+				return !effects.B30CastFromHand(g, source.InstanceID)
 			}, "Phage the Untouchable — if you didn't cast it from your hand, you lose the game",
 				func(g *game.Game, item *game.StackItem) error {
 					if effects.B30CastFromHand(g, item.SourceCardID) {
@@ -41,9 +41,10 @@ func init() {
 					return effects.LoseTheGame{Player: item.Controller}.Apply(effects.NewContext(g, item))
 				}),
 			{
-				Watches:   []game.EventKind{game.EventDealDamage},
-				AppliesTo: effects.ThisDealtCombatDamageToACreature,
-				Key:       destroyLabel,
+				Watches:     []game.EventKind{game.EventDealDamage},
+				DamageWatch: game.DamageWatch{CombatOnly: true},
+				AppliesTo:   effects.ThisDealtCombatDamageToACreature,
+				Key:         destroyLabel,
 				Build: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {
 					item := game.NewTriggeredItem(source, destroyLabel)
 					item.Params.Object = effects.DamagedCreatureRef(g, ev.Target)

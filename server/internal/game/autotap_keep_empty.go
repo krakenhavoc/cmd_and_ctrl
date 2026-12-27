@@ -245,9 +245,19 @@ func stampEmptyKeep(sources []tapSource, wish *autoTapWish) {
 // of CR 602.2b). A modal ability, and one whose targets are optional
 // (Min 0), count as having one.
 //
+// tap69 (#8608): and a team pump has a creature to pump. A row that
+// declares Purpose.TeamPump has that pump as its whole effect (Castle
+// Embereth's "{1}{R}{R}, {T}: Creatures you control get +1/+0"), and it
+// does nothing while `controller` controls no creature (CR 611.2c fixes
+// the affected set as it resolves), unless a permanent of theirs can
+// animate itself first (a manland).
+//
 // Caller must hold g.mu.
 func abilityActivatableNowLocked(g *Game, controller uuid.UUID, c *Card, ab ActivatedAbilityShape) bool {
 	if ab.Condition != nil && !ab.Condition(g, c.Controller, c.InstanceID) {
+		return false
+	}
+	if ab.Purpose.TeamPump != nil && !g.controlsACreatureLocked(controller) && !g.controlsAnAnimationLocked(controller) {
 		return false
 	}
 	if ab.Targets == nil || ab.Targets.Min <= 0 || ab.Modes != nil {
@@ -255,4 +265,25 @@ func abilityActivatableNowLocked(g *Game, controller uuid.UUID, c *Card, ab Acti
 	}
 	lt := g.legalTargetsLocked(SourceActivating(controller, c), ab.Targets)
 	return len(lt.Players) > 0 || len(lt.Cards) > 0
+}
+
+// controlsAnAnimationLocked reports whether `controller` controls a
+// permanent with an activated ability that declares AnswerAnimate (a
+// manland's "becomes a creature"), so a creature could be on the
+// battlefield before a team pump resolves (tap69, #8608).
+//
+// Caller must hold g.mu.
+func (g *Game) controlsAnAnimationLocked(controller uuid.UUID) bool {
+	for i := range g.Battlefield.Cards {
+		c := &g.Battlefield.Cards[i]
+		if c.Controller != controller {
+			continue
+		}
+		for _, ab := range activatedAbilitiesOf(c) {
+			if ab.Purpose.Answers&AnswerAnimate != 0 {
+				return true
+			}
+		}
+	}
+	return false
 }

@@ -36,6 +36,7 @@ func init() {
 		Completeness: CompletenessFull,
 		SpendOnly:    SpellSpendOnlyOnX("B"),
 		Targets:      TargetAny(),
+		Purpose:      ForTargets(game.TargetPurpose{Slot: 0, DamageIsX: true}),
 		OnResolve: func(item *game.StackItem, ctx *Context) error {
 			return DamageThenGainUpToWhatItWas(ctx, item, noExtraLifeCap)
 		},

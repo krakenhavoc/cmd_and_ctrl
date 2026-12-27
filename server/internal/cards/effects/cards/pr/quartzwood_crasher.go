@@ -27,11 +27,12 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"trample"},
 		Triggered: []game.TriggeredAbility{{
-			Watches:    []game.EventKind{game.EventDealDamage},
-			AppliesTo:  effects.Cmdr2B08TramplerYouControlDealtCombatDamageToAPlayer,
-			Key:        "Quartzwood Crasher — create an X/X green Dinosaur Beast with trample, X the damage dealt to that player",
-			AtBatchEnd: effects.ThatMuchDamage(),
-			Effect:     effects.Cmdr2B08CreateBeastForTheDamage,
+			Watches:     []game.EventKind{game.EventDealDamage},
+			DamageWatch: game.DamageWatch{CombatOnly: true},
+			AppliesTo:   effects.Cmdr2B08TramplerYouControlDealtCombatDamageToAPlayer,
+			Key:         "Quartzwood Crasher — create an X/X green Dinosaur Beast with trample, X the damage dealt to that player",
+			AtBatchEnd:  effects.ThatMuchDamage(),
+			Effect:      effects.Cmdr2B08CreateBeastForTheDamage,
 		}},
 	})
 }

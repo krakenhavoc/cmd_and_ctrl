@@ -25,7 +25,7 @@ func init() {
 		Completeness:     effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{effects.Spectacle("{3}{B}{R}")},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.AllOf(effects.Self, castWithSpectacle),
+			effects.WhenThisEntersIf(effects.AllOf(castWithSpectacle),
 				"Rafter Demon — each opponent discards a card",
 				func(g *game.Game, item *game.StackItem) error {
 					effects.EachOpponentDiscards(effects.NewContext(g, item), 1)

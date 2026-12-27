@@ -25,7 +25,7 @@ func init() {
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{B}")},
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerEdict(effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedAtLeast(1)),
+			effects.TriggerEdict(effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedAtLeast(1)),
 				"Benalish Sleeper — kicked: each player sacrifices a creature",
 				effects.Do(effects.EachPlayerSacrifices{
 					Match: effects.Creature(),

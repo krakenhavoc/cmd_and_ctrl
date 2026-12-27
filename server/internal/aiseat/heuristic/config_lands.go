@@ -469,6 +469,13 @@ type LandConfig struct {
 	// mana (land_hold.go, #6902). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-xbeforeland`.
 	LandBeforeX bool
+	// LandBeforeOneShotMana plays an untapped land drop priced above the
+	// bar before a cast in the bot's own main phase that its repeatable
+	// mana does not pay for, so the land pays in place of a Treasure
+	// (land_saves_one_shot.go, #8642: Dragonlord Ojutai cast with four
+	// lands and a Treasure, then the Island). On in DefaultConfig; off in
+	// BaselineConfig.
+	LandBeforeOneShotMana bool
 	// RampFirstEarly casts a mana rock or a ramp spell before a small
 	// creature, or removal aimed only at small creatures, on the bot's
 	// own turns 2 and 3 (ramp_first.go; the owner's decision of
@@ -573,6 +580,15 @@ type LandConfig struct {
 	// WipeReserveCountsOuts. Off (the baseline and the arena's
 	// `heuristic-without:WipeOutsCountHand`) only the draws are outs.
 	WipeOutsCountHand bool
+	// LandsWantedReadsLibrary raises the mana sources a land is wanted up
+	// to (LandsWanted, landWantedValue and drawFit) to the highest mana
+	// value, at most landsWantedCap, at which the bot's own library is
+	// still expected to hold landsWantedTopCards nonland cards of that
+	// value or more (lands_wanted_library.go, #8666, ADR 0247 §2). It
+	// needs DrawsReadOwnLibrary. Off (the baseline and the arena's
+	// `heuristic-without:LandsWantedReadsLibrary`) LandsWanted stands for
+	// every deck.
+	LandsWantedReadsLibrary bool
 	// ShockPayNeedsTarget leaves out of a shockland's "pay 2 life so it
 	// enters untapped?" a hand card whose spell needs a target it has none
 	// of now (handCardHasNoTarget, as LandSpellNeedsTarget reads the land
@@ -792,6 +808,8 @@ func landDefaults(c *LandConfig) {
 	c.FetchBeforeCasts = true
 	// #6902: the land drop before an X spell.
 	c.LandBeforeX = true
+	// #8642: and before a cast that would sacrifice a Treasure.
+	c.LandBeforeOneShotMana = true
 	// #6765: Silent Clearing's draw once its mana is spare.
 	c.CashSpareDrawLands = true
 	// #6655, #6625: ramp first on turns 2 and 3.
@@ -819,6 +837,8 @@ func landDefaults(c *LandConfig) {
 	// #8588: and costs nothing when a second wipe, or a tutor for one, is
 	// in hand.
 	c.WipeOutsCountHand = true
+	// #8666: a land stays wanted while the library holds the top end.
+	c.LandsWantedReadsLibrary = true
 	// judged36: a shockland's life buys only a spell that can be cast.
 	c.ShockPayNeedsTarget = true
 	// #6764: a put land by the subtype payoffs it triggers.
@@ -925,6 +945,7 @@ func landBaseline(c *LandConfig) {
 	c.LandBeforeHold = false
 	c.FetchBeforeCasts = false
 	c.LandBeforeX = false
+	c.LandBeforeOneShotMana = false
 	c.RampFirstEarly = false
 	c.RampFirstMinor = false
 	c.RampFirstRoundOne = false
@@ -940,6 +961,7 @@ func landBaseline(c *LandConfig) {
 	c.DrawsReadOwnLibrary = false
 	c.WipeReserveCountsOuts = false
 	c.WipeOutsCountHand = false
+	c.LandsWantedReadsLibrary = false
 	c.ShockPayNeedsTarget = false
 	c.PutSeesLandSubtype = false
 	c.LandOnTopOfUncastable = false

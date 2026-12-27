@@ -70,6 +70,12 @@ func (p *Policy) sourceCounterValue(st *state, src *protocol.CardView, row *prot
 	if st.bf[src.InstanceID] == nil || src.Controller != st.me || !isCreature(src) || row.SacrificeSelf {
 		return 0, false
 	}
+	// #8679: the row does nothing on a monstrous creature (CR
+	// 701.37b) whatever the window, so it is idle before the window
+	// check below, which would leave it its flat price.
+	if p.cfg.MonstrousIdleEveryWindow && src.Monstrous && monstrosityRow(row) {
+		return idleAdapt, true
+	}
 	if !st.myTurn && blockersStillToCome[st.step] {
 		return 0, false
 	}

@@ -16,7 +16,7 @@ func init() {
 		Name:         "Vampire's Kiss",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target player"),
-		Purpose:      game.Purpose{Tokens: 2},
+		Purpose:      game.Purpose{Tokens: 2, LifeGain: 2, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, LifeLoss: 2})},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := drain(item, ctx); err != nil {
 				return err

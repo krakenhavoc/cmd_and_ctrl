@@ -1374,6 +1374,12 @@ func (g *Game) dispatchTriggerLocked(ev Event, source Card, lki Characteristic, 
 // count: the doublers are not asked, the once-per-batch slot is not
 // spent, and no instance, prompt or target pick is made.
 func (g *Game) harvestMatchLocked(pass *harvestPass, source Card, lki Characteristic, t TriggeredAbility, origin triggerOrigin) {
+	// CR 805.4d (ADR 0248 §7): a repeat of the team's step event does
+	// not trigger an ability again unless it refers to that player
+	// (team_step_events.go).
+	if g.teamStepEchoDropsLocked(pass.ev, source, t) {
+		return
+	}
 	// #2183: the batch is still growing, so the question "how much did
 	// each player lose" is not answerable yet. Park the match; the
 	// settle pass asks again with the final totals and comes back here
@@ -1387,6 +1393,12 @@ func (g *Game) harvestMatchLocked(pass *harvestPass, source Card, lki Characteri
 		return
 	}
 	if g.triggerSuppressedLocked(pass, source, lki, &t, origin) {
+		return
+	}
+	// CR 801.7 (ADR 0250 §11): under a limited range of influence an
+	// ability triggers only on an event entirely within its source's
+	// controller's range.
+	if !g.triggerEventInInfluenceLocked(pass.ev, source) {
 		return
 	}
 	// #3933, CR 603.4: "if it wasn't put onto the battlefield with this

@@ -35,7 +35,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.On(game.EventETB, effects.AllOf(effects.Self, effects.GeologicalAppraiserWasCast),
+				effects.WhenThisEntersIf(effects.AllOf(effects.GeologicalAppraiserWasCast),
 					"The Zassacre Zirl — destroy target commander an opponent controls; if its owner has two or more commanders, it stops being a commander",
 					effects.DestroyCommanderThenMaybeStopBeingOne),
 				effects.TargetPermanent("target commander an opponent controls", effects.OpponentControls(), effects.ACommander())),

@@ -36,6 +36,7 @@ func init() {
 		Name:         "Tendrils of Agony",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target player"),
+		Purpose:      game.Purpose{LifeGain: 2, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, LifeLoss: 2})},
 		Triggered:    []game.TriggeredAbility{effects.Storm()},
 		OnResolve:    effects.TargetPlayerLosesLifeYouGain(2),
 	})

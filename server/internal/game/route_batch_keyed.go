@@ -217,7 +217,7 @@ func unknownRouteBatchKeys(r *routeBatchRun) []string {
 //
 // Caller must hold g.mu in write mode (resolution frame).
 func (g *Game) ExileCardsKeyedForEffect(ids []uuid.UUID, then KeyedTail) error {
-	return g.routeAllKeyedLocked(exileRoute, ids, then)
+	return g.routeAllKeyedLocked(exileRoute, g.effectReachesAllLocked(ids), then)
 }
 
 // ExileCardKeyedForEffect is the single-card form: `then` is told the card
@@ -288,7 +288,7 @@ func (g *Game) PutCardsIntoGraveyardKeyedForEffect(ids []uuid.UUID, then KeyedTa
 //
 // Caller must hold g.mu in write mode (resolution frame).
 func (g *Game) DestroyPermanentsKeyedForEffect(ids []uuid.UUID, then KeyedTail, opts ...DestroyOptions) error {
-	return g.routeAllKeyedLocked(destroyRouteWith(firstDestroyOptions(opts)), g.hostsBeforeAttachmentsLocked(g.DestructibleForEffect(ids)), then)
+	return g.routeAllKeyedLocked(destroyRouteWith(firstDestroyOptions(opts)), g.hostsBeforeAttachmentsLocked(g.DestructibleForEffect(g.effectReachesAllLocked(ids))), then)
 }
 
 // SacrificeAllKeyedForEffect sacrifices every permanent in `ids` as one
@@ -299,7 +299,7 @@ func (g *Game) DestroyPermanentsKeyedForEffect(ids []uuid.UUID, then KeyedTail, 
 //
 // Caller must hold g.mu in write mode (resolution frame).
 func (g *Game) SacrificeAllKeyedForEffect(source uuid.UUID, ids []uuid.UUID, then KeyedTail) error {
-	return g.routeAllKeyedLocked(sacrificeRoute(source), g.sacrificeableLocked(g.unprotectedFromSacrificeLocked(ids)), then)
+	return g.routeAllKeyedLocked(sacrificeRoute(source), g.sacrificeableLocked(g.unprotectedFromSacrificeLocked(g.effectReachesAllLocked(ids))), then)
 }
 
 // BounceCardsToHandKeyedForEffect returns every card in `ids` to its
@@ -316,7 +316,7 @@ func (g *Game) SacrificeAllKeyedForEffect(source uuid.UUID, ids []uuid.UUID, the
 //
 // Caller must hold g.mu in write mode (resolution frame).
 func (g *Game) BounceCardsToHandKeyedForEffect(ids []uuid.UUID, then KeyedTail) error {
-	return g.routeAllKeyedLocked(bounceRoute, ids, then)
+	return g.routeAllKeyedLocked(bounceRoute, g.effectReachesAllLocked(ids), then)
 }
 
 // TuckCardsToLibraryKeyedForEffect puts every card in `ids` into its
@@ -328,7 +328,7 @@ func (g *Game) BounceCardsToHandKeyedForEffect(ids []uuid.UUID, then KeyedTail) 
 //
 // Caller must hold g.mu in write mode (resolution frame).
 func (g *Game) TuckCardsToLibraryKeyedForEffect(ids []uuid.UUID, opts TuckOptions, then KeyedTail) error {
-	return g.routeAllKeyedLocked(tuckRoute(opts), ids, then)
+	return g.routeAllKeyedLocked(tuckRoute(opts), g.effectReachesAllLocked(ids), then)
 }
 
 // SimultaneousExitCardsForEffect returns the pre-move copies (CR 603.10)

@@ -23,7 +23,7 @@ import (
 // No simplification.
 func init() {
 	trig := effects.InterveningIf(effects.S82OneB05CondEnchantedHasToxic{},
-		effects.On(game.EventETB, effects.AllOf(effects.Self, func(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+		effects.WhenThisEntersIf(effects.AllOf(func(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 			return effects.S82OneB05AttachedHasToxic(g, source)
 		}), "Maze's Mantle — enchanted creature gains hexproof until end of turn", mazesMantleEnters))
 	effects.Register(effects.Spec{

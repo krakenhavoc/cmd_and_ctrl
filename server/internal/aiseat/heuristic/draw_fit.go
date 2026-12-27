@@ -46,8 +46,9 @@ const wantedRock = 1.2
 // any other card.
 func (st *state) drawFit(cfg Config, c *protocol.CardView, sources int) (float64, bool) {
 	late := st.w.ManaSource * 0.3
+	wanted := st.landsWanted(cfg)
 	if isLand(c) {
-		if st.landsHeldBut(c)+sources < cfg.LandsWanted || st.handWithinReach(sources) {
+		if st.landsHeldBut(c)+sources < wanted || st.handWithinReach(sources) {
 			return st.w.ManaSource * 1.5, true
 		}
 		return late, true
@@ -57,7 +58,7 @@ func (st *state) drawFit(cfg Config, c *protocol.CardView, sources int) (float64
 		return late, true
 	}
 	if !isCreature(c) && isPermanentSpell(c) && repeatableMana(c) > 0 && len(c.AbilityRows) == 0 {
-		if sources < cfg.LandsWanted || st.handWithinReach(sources) {
+		if sources < wanted || st.handWithinReach(sources) {
 			return max(st.w.ManaSource*wantedRock, st.cardValue(cfg, c)), true
 		}
 		return late, true

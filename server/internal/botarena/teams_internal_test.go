@@ -1,6 +1,13 @@
 package botarena
 
-import "testing"
+import (
+	"context"
+	"testing"
+	"time"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/tiers"
+)
 
 func TestTeamOrderKeepsTeammatesTogether(t *testing.T) {
 	sides := map[int]int{}
@@ -39,5 +46,67 @@ func TestTeamFireCountsOnlyTeammates(t *testing.T) {
 	r.Winners = []int{0, 3}
 	if w := TeamWinner(r); w != 0 {
 		t.Errorf("split winners: TeamWinner = %d, want 0", w)
+	}
+}
+
+// #8598: at a Two-Headed Giant table pressure's threat leader is an
+// opponent, never the seat's teammate.
+func TestPressureThreatLeaderSkipsTheTeammate(t *testing.T) {
+	cfg := Config{
+		Seats: []SeatSpec{
+			{Tier: tiers.Heuristic}, {Tier: tiers.Heuristic}, {Tier: tiers.Heuristic}, {Tier: tiers.Heuristic},
+		},
+		Games: 1, Seed: 1190000, TurnBudget: 10, Wall: 2 * time.Minute, Lockstep: true, Pressure: true,
+		TwoHeadedGiant: true, Runner: aiseat.Config{BlockGrace: -1},
+	}
+	res, err := Play(context.Background(), cfg, cfg.Seed, TeamOrder(0, false))
+	if err != nil {
+		t.Fatalf("Play: %v", err)
+	}
+	if res.Pressure == nil || len(res.Pressure.Turns) == 0 {
+		t.Fatal("no pressure recorded")
+	}
+	for _, tn := range res.Pressure.Turns {
+		for me, lead := range tn.ThreatLeader {
+			if lead >= 0 && TeamOfPosition(lead) == TeamOfPosition(me) {
+				t.Errorf("turn %d: seat %d's threat leader is its teammate %d (%v)", tn.Seq, me, lead, tn.ThreatLeader)
+			}
+		}
+	}
+}
+
+// #8598: the Play tables of a Two-Headed Giant run count a team's win as
+// each of its seats', against a null of 1/2; a free-for-all run still
+// counts a game with several winners as undecided.
+func TestPlayTotalsCountATeamWin(t *testing.T) {
+	seats := func() []SeatResult {
+		out := make([]SeatResult, 4)
+		for p := range out {
+			out[p] = SeatResult{Position: p, Spec: SeatSpec{Tier: tiers.Heuristic}}
+		}
+		return out
+	}
+	games := []GameResult{
+		{Seats: seats(), Winner: -1, Winners: []int{2, 3}},
+		{Seats: seats(), Winner: -1, Winners: []int{0, 1}},
+		{Seats: seats(), Winner: -1},
+	}
+	team := newRunAcc(4)
+	team.twoHeadedGiant()
+	ffa := newRunAcc(4)
+	for _, g := range games {
+		team.add(g)
+		ffa.add(g)
+	}
+	var ts, fs Summary
+	team.fill(&ts, 4)
+	ffa.fill(&fs, 4)
+	h := string(tiers.Heuristic)
+	if got := ts.PerPolicy[h]; got.Games != 12 || got.Wins != 4 || got.Losses != 4 || got.Draws != 4 || got.Decided != 8 || got.Null != 0.5 {
+		t.Errorf("Two-Headed Giant totals = games %d wins %d losses %d draws %d decided %d null %v",
+			got.Games, got.Wins, got.Losses, got.Draws, got.Decided, got.Null)
+	}
+	if got := fs.PerPolicy[h]; got.Decided != 0 || got.Draws != 12 || got.Null != 0.25 {
+		t.Errorf("free-for-all totals = decided %d draws %d null %v", got.Decided, got.Draws, got.Null)
 	}
 }

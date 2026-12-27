@@ -27,7 +27,7 @@ func init() {
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{1}{R}")},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedAtLeast(1)),
+				effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedAtLeast(1)),
 					"Verduran Emissary — kicked, destroy target artifact; it can't be regenerated",
 					func(g *game.Game, item *game.StackItem) error {
 						return effects.DestroyTheTargetPermanentNoRegen(item, effects.NewContext(g, item))

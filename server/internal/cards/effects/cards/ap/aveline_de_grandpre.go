@@ -33,7 +33,8 @@ func init() {
 		PrintedKeywords:  []string{"deathtouch"},
 		AlternativeCosts: []game.AlternativeCost{effects.Disguise("{B}{G}")},
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventDealDamage},
+			Watches:     []game.EventKind{game.EventDealDamage},
+			DamageWatch: game.DamageWatch{CombatOnly: true},
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if !effects.CombatDamageToPlayerBy(ev, source.Controller, g) {
 					return false

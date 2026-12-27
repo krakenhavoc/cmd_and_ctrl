@@ -60,7 +60,7 @@ func init() {
 				}),
 				effects.ModeTargetPlayerLosesLife(1)),
 				effects.ForTargets(game.TargetPurpose{Slot: 0, Draws: 1, LifeLoss: 1})),
-			effects.ModeDoing("Target opponent sacrifices a creature of their choice.",
+			effects.ModeWithPurpose(effects.ModeDoing("Target opponent sacrifices a creature of their choice.",
 				effects.TargetPlayer("target opponent", effects.Opponent()),
 				func(_ *game.StackItem, ctx *effects.Context, occ int) error {
 					t, ok := effects.ModeTarget(ctx, occ)
@@ -70,7 +70,7 @@ func init() {
 					ctx.Game.PlayerSacrificesForEffect(ctx.Source(), t.ID, effects.SacrificeSpec("a creature", effects.Creature()),
 						"Silverquill Command — sacrifice a creature")
 					return nil
-				}),
+				}), effects.ForTargets(game.TargetPurpose{Slot: 0, Sacrifices: "creature"})),
 		),
 	})
 }

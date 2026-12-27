@@ -40,7 +40,7 @@ func init() {
 			effects.InterveningIf(effects.CondBoard{
 				Name: "you cast it",
 				Test: func(ctx *effects.Context) bool { return effects.B16EnteredFromStack(ctx.Game, ctx.Source()) },
-			}, effects.On(game.EventETB, effects.AllOf(effects.Self, weftwalkingYouCastIt),
+			}, effects.WhenThisEntersIf(effects.AllOf(weftwalkingYouCastIt),
 				"Weftwalking — shuffle your hand and graveyard into your library, then draw seven cards",
 				func(g *game.Game, item *game.StackItem) error {
 					me := []uuid.UUID{item.Controller}

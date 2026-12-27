@@ -111,7 +111,7 @@ func B28DragonYouControlTargetedByOpponent(ev game.Event, source *game.Card, g *
 	if ev.Kind != game.EventBecomesTarget || ev.CardID == uuid.Nil {
 		return false
 	}
-	if ev.Actor == uuid.Nil || ev.Actor == source.Controller {
+	if !ActorIsAnOpponent(ev, source, g) {
 		return false
 	}
 	if !OnBattlefield(g, ev.CardID) {
@@ -292,13 +292,13 @@ func b28DamageTargetIsOpponentOrTheirPermanent(ev *game.ReplacementEvent, g *gam
 		return false
 	}
 	if p := g.PlayerByIDForEffect(ev.DamageTarget); p != nil {
-		return p.ID != controller
+		return PlayerIsAnOpponent(g, controller, p.ID)
 	}
 	if !OnBattlefield(g, ev.DamageTarget) {
 		return false
 	}
 	c, ok := g.LookupCardForEffect(ev.DamageTarget)
-	return ok && c.Controller != controller
+	return ok && PlayerIsAnOpponent(g, controller, c.Controller)
 }
 
 // b28DoubleDamageFromCounteredCreaturesYouControl is Uncivil Unrest's

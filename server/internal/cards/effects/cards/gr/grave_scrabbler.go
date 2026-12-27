@@ -26,7 +26,7 @@ func init() {
 		Madness:      "{1}{B}",
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(effects.Targeting(
-				effects.On(game.EventETB, effects.AllOf(effects.Self, func(_ game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+				effects.WhenThisEntersIf(effects.AllOf(func(_ game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 					return source != nil && source.Provenance.AltCost == game.AltCostKeyMadness
 				}), "Grave Scrabbler — return target creature card from a graveyard to its owner's hand",
 					func(g *game.Game, item *game.StackItem) error {

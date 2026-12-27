@@ -30,7 +30,7 @@ func init() {
 		Name:         "Semblance Scanner",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, semblanceScannerDealt,
+			effects.OnCombatDamage(semblanceScannerDealt,
 				"Semblance Scanner — conjure a duplicate of it into your hand", func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					_, err := effects.ConjureDuplicates(ctx, ctx.Controller(), game.ZoneHand, game.KeyedTail{}, ctx.Trigger().Event.Source)

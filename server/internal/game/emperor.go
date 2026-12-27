@@ -40,9 +40,11 @@ import (
 // through 809.3c) and targeting (801.4), then (#8605) activating (801.6,
 // MayActivateForEffect), Auras and Equipment (801.8–801.9,
 // attachmentWithinInfluenceLocked), "each opponent" (801.10,
-// effects.Context.Opponents) and "you win" (801.14, rangedWinLocked). The
-// rest of 801 (other non-targeted effects, choices, triggers, draws) is
-// its §11 list of later slices.
+// effects.Context.Opponents) and "you win" (801.14, rangedWinLocked), then
+// (em3, emperor_reach.go) damage and other effects (801.2, 801.10),
+// triggers (801.7) and choices of a player or permanent (801.5a). The
+// rest of 801 (keyed effects, card choices, information, draws) is its
+// §11 list of later slices.
 //
 // # Seats
 //

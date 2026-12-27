@@ -14,7 +14,9 @@ import (
 // pay a cost is paid like any other card. It lands in the graveyard or
 // in exile, and the CR 903.9a state-based action offers its owner the
 // command zone afterwards (commander_return.go). The callers pass only
-// the hand and library moves to askCostCommanderLocked; the history
+// the hand and library moves to askCostCommanderLocked, and at an
+// Oathbreaker table the Oathbreaker's graveyard and exile moves too
+// (rule 906.10, #8655, oathbreakerCostMovesLocked); the history
 // below describes the gate as #1397 built it, for every destination.
 //
 // Paying a cost moves cards: a discard (Thrill of Possibility, Fauna
