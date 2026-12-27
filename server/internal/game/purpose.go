@@ -1271,6 +1271,14 @@ type Purpose struct {
 	// condition, a count or another subset of creatures declares nothing.
 	// Declared on the card only.
 	StandingGrant *StandingGrant
+	// CommanderGrant is what a Background gives each commander creature
+	// its controller owns (#8402, ADR 0251): Noble Heritage's counters
+	// each upkeep, Tavern Brawler's impulse, Inspiring Leader's anthem.
+	// Declared on the card, never on a row, because nothing it says is
+	// true of the Background alone: a reader counts it only for a
+	// commander creature it reaches. A pointer so Purpose stays
+	// comparable.
+	CommanderGrant *CommanderGrant
 	// HalvesLife: on a combat_damage_to_player row, the player the
 	// source hits loses half their life, rounded up (#6791): Shredder,
 	// Shadow Master's. Refused on any other row.
@@ -3064,6 +3072,27 @@ type StandingGrant struct {
 	// OpponentsLoseFlying: the opponents' creatures lose flying and can't
 	// have it (Archetype of Imagination).
 	OpponentsLoseFlying bool
+}
+
+// CommanderGrant is Purpose.CommanderGrant (#8402, ADR 0251): what
+// "Commander creatures you own have ..." gives each creature it reaches.
+// Printed amounts. The granted ability is the creature's own, so "you" in
+// it is whoever controls the creature.
+type CommanderGrant struct {
+	// Pump is what the creature itself gets for as long as the grant
+	// stays: Criminal Past's menace.
+	Pump Pump
+	// Team is what the granted ability gives each creature the
+	// commander's controller controls: Inspiring Leader's +2/+2 on
+	// creature tokens.
+	Team *StandingGrant
+	// Does is what one firing of the granted trigger does, with Fires
+	// saying how often: Tavern Brawler's {Fires: your_upkeep, Impulse: 1}.
+	// Fires is empty only beside AsItEnters.
+	Does *Purpose
+	// AsItEnters: Does also fires, or only fires when Does has no Fires,
+	// as the creature enters (Noble Heritage; Candlekeep Sage).
+	AsItEnters bool
 }
 
 // SelfReturn is Purpose.SelfReturn (#7242): the zone a card returns itself
