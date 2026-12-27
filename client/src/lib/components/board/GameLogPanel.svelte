@@ -25,10 +25,13 @@
     // #2374: the opening hand's stage is up. The drawer draws above it
     // (it still ends above the dock, so it never covers Keep hand).
     overStage?: boolean;
+    // The action dock's height: the drawer ends above it, so it changes
+    // the drawer's height too.
+    dockHeight?: number;
     onClose: () => void;
   }
 
-  const { view, viewerID, overStage = false, onClose }: Props = $props();
+  const { view, viewerID, overStage = false, dockHeight = 0, onClose }: Props = $props();
 
   const viewerSeat = $derived(view.seats.findIndex((s) => s.id === viewerID));
   let mineOnly = $state(false);
@@ -51,9 +54,24 @@
     // Touch the entry count so this reruns on every new frame.
     void total;
     void groups.length;
+    followTail();
+  });
+
+  // The drawer ends above the action dock, which grows and shrinks with
+  // what it has to say. A line and a taller dock usually arrive on the
+  // same frame, and the dock's new height is measured after the effect
+  // above has run, so follow the tail again when the height changes.
+  function followTail(): void {
     if (body && atBottom) body.scrollTop = body.scrollHeight;
+  }
+  $effect(() => {
+    void dockHeight;
+    void overStage;
+    followTail();
   });
 </script>
+
+<svelte:window onresize={followTail} />
 
 <aside class="log-panel" class:over-stage={overStage} aria-label="game log">
   <header class="log-head">

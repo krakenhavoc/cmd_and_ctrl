@@ -3889,6 +3889,7 @@
       {view}
       {viewerID}
       overStage={dockShown && stageUp}
+      dockHeight={dockShown ? dockSize.h : 0}
       onClose={() => (showGameLog = false)}
     />
   {/if}

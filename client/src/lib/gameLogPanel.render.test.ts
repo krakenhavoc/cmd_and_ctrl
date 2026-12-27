@@ -67,4 +67,50 @@ describe("GameLogPanel", () => {
     expect(won?.querySelector(".log-icon")).toBeNull();
     expect(first?.querySelector(".log-icon")).toBeNull();
   });
+
+  // The drawer ends above the action dock. When the dock grew after a line
+  // arrived, the newest lines were left under the drawer's bottom edge.
+  describe("when the drawer changes height", () => {
+    // jsdom lays nothing out: give the body a size and a scroll position.
+    function mountSized() {
+      const { container, setProps } = render(GameLogPanel, {
+        view: view([line(1, "cast", "Alice cast Mulldrifter")]),
+        viewerID: "p1",
+        dockHeight: 200,
+        onClose: () => {},
+      });
+      const body = container.querySelector<HTMLElement>(".log-body")!;
+      const size = { clientHeight: 400, scrollHeight: 1000 };
+      Object.defineProperty(body, "clientHeight", { get: () => size.clientHeight });
+      Object.defineProperty(body, "scrollHeight", { get: () => size.scrollHeight });
+      return { body, size, setProps };
+    }
+
+    it("keeps the newest line in view for a reader at the bottom", () => {
+      const { body, size, setProps } = mountSized();
+      body.scrollTop = 600;
+      body.dispatchEvent(new Event("scroll"));
+      size.clientHeight = 300;
+      setProps({ dockHeight: 300 });
+      expect(body.scrollTop).toBe(1000); // the browser clamps it to the end
+    });
+
+    it("leaves a reader who has scrolled up where they are", () => {
+      const { body, size, setProps } = mountSized();
+      body.scrollTop = 200;
+      body.dispatchEvent(new Event("scroll"));
+      size.clientHeight = 300;
+      setProps({ dockHeight: 300 });
+      expect(body.scrollTop).toBe(200);
+    });
+
+    it("follows the tail when the window gets shorter", () => {
+      const { body, size } = mountSized();
+      body.scrollTop = 600;
+      body.dispatchEvent(new Event("scroll"));
+      size.clientHeight = 300;
+      window.dispatchEvent(new Event("resize"));
+      expect(body.scrollTop).toBe(1000);
+    });
+  });
 });
