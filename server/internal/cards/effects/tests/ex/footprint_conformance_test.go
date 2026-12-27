@@ -537,6 +537,17 @@ var footprintConformanceCases = map[string]conformanceCase{
 	}}, effects.EachOpponentLosesLife{N: 2}, func(_ *testing.T, g *game.Game, me *game.Player, _ uuid.UUID) {
 		g.Battlefield.PushTop(game.Card{InstanceID: uuid.New(), Name: "Forest", TypeLine: "Basic Land — Forest", Owner: me.ID, Controller: me.ID})
 	}),
+	// #8708: Scute Swarm's "if you control N or more lands, a copy
+	// instead", each branch run once.
+	"IfElse:then": {step: effects.IfElse{Cond: effects.CondLands{Name: "a land you control", Test: func(ctx *effects.Context) bool {
+		return effects.B02CountLandsControlledBy(ctx.Game, ctx.Controller()) >= 1
+	}}, Then: []effects.Applier{effects.EachOpponentLosesLife{N: 2}}, Else: []effects.Applier{effects.CreateToken{Template: effects.TreasureToken(), N: 1}}},
+		setup: func(_ *testing.T, g *game.Game, me *game.Player, _ uuid.UUID) {
+			g.Battlefield.PushTop(game.Card{InstanceID: uuid.New(), Name: "Forest", TypeLine: "Basic Land — Forest", Owner: me.ID, Controller: me.ID})
+		}},
+	"IfElse:else": {step: effects.IfElse{Cond: effects.CondLands{Name: "six lands you control", Test: func(ctx *effects.Context) bool {
+		return effects.B02CountLandsControlledBy(ctx.Game, ctx.Controller()) >= 6
+	}}, Then: []effects.Applier{effects.EachOpponentLosesLife{N: 2}}, Else: []effects.Applier{effects.CreateToken{Template: effects.TreasureToken(), N: 1}}}},
 	"If:players": ifCase(effects.CondPlayers{Name: "you have 5 or less life",
 		Reads: effects.PlayerReads{effects.LifeAtMost(game.FootprintYou)},
 		Test: func(ctx *effects.Context) bool {

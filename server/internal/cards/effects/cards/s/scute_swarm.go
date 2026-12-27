@@ -50,18 +50,13 @@ func init() {
 
 // scuteSwarmLandfall is the landfall body: a copy of the Swarm at six
 // or more lands, a plain 1/1 green Insect below that.
-func scuteSwarmLandfall(g *game.Game, item *game.StackItem) error {
-	ctx := effects.NewContext(g, item)
-	if effects.B02CountLandsControlledBy(g, item.Controller) >= 6 {
-		return effects.CreateTokenCopy{
-			Controller: item.Controller,
-			Copy:       item.SourceCardID,
-			N:          1,
-		}.Apply(ctx)
-	}
-	return effects.CreateToken{
-		Controller: item.Controller,
-		Template:   effects.TokenCard("1/1 green Insect"),
-		N:          1,
-	}.Apply(ctx)
-}
+// scuteSwarmLandfall is a Do so the trigger-order check can read it
+// (#8708): the land count, then an Insect or a copy of the Swarm, each
+// declared as if it ran.
+var scuteSwarmLandfall = effects.Do(effects.IfElse{
+	Cond: effects.CondLands{Name: "you control six or more lands", Test: func(ctx *effects.Context) bool {
+		return effects.B02CountLandsControlledBy(ctx.Game, ctx.Controller()) >= 6
+	}},
+	Then: []effects.Applier{effects.CreateTokenCopyOfThis{}},
+	Else: []effects.Applier{effects.CreateToken{Template: effects.TokenCard("1/1 green Insect"), N: 1}},
+})
