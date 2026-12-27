@@ -255,6 +255,18 @@ var footprintConformanceCases = map[string]conformanceCase{
 	// colour.
 	"AddMana":       {step: effects.AddMana{Produced: "{W|U|B|R|G}"}},
 	"AddMana:fixed": {step: effects.AddMana{Produced: "{G}{G}"}},
+	// #8729: Tesak, Judith's Hellhound's "add {R} for each attacking creature".
+	"AddManaForEachAttacker": {step: effects.AddManaForEachAttacker{Color: "R"},
+		board: func(g *game.Game, _ *game.Player) {
+			id := effectstest.B21Push(g, g.Seats[1].ID, "Conformance Attacker", "Creature — Bear", "", 2, 2)
+			g.WithWriteLock(func() {
+				for i := range g.Battlefield.Cards {
+					if c := &g.Battlefield.Cards[i]; c.InstanceID == id {
+						c.AttackingTarget = g.Seats[0].ID
+					}
+				}
+			})
+		}},
 	// #8461: Drana's counters on attackers, with the source attacking.
 	"CounterOnEachAttackingCreatureYouControl": {step: effects.CounterOnEachAttackingCreatureYouControl{}, setup: func(t *testing.T, g *game.Game, me *game.Player, src uuid.UUID) {
 		for i := range g.Battlefield.Cards {
