@@ -1,6 +1,8 @@
 package lobby
 
 import (
+	"encoding/json"
+	"net/http"
 	"testing"
 
 	"github.com/google/uuid"
@@ -125,6 +127,51 @@ func TestAutoTapPreviewCastOwesItsPhyrexianLife(t *testing.T) {
 		})
 		if cast != tc.ok {
 			t.Errorf("Dismember by 4 life at %d life: cast went through = %v, but the preview said ok=%v", tc.life, cast, got.OK)
+		}
+	}
+}
+
+// optional_best (#7760) plans each count of an optional cost as the cast
+// would pay it, so the cast's own life is owed there too. A {B/P} sorcery
+// with "Kicker {1}", its symbol paid by life, and only City of Brass: at
+// 3 life the kicked cast's 2 life and City's 1 leave 0, so the kicker is
+// not payable, and the kicked click is refused. At 4 life both pay it.
+func TestAutoTapPreviewOptionalBestOwesTheCastsLife(t *testing.T) {
+	const kicked = "test-lobby-8676-phyrexian-kicker"
+	prev := game.CatalogOptionalCosts
+	game.CatalogOptionalCosts = func(id string) []game.AdditionalCost {
+		if id == kicked {
+			return []game.AdditionalCost{{Optional: true, Key: game.KickerKey, ManaCost: "{1}", Label: "Kicker {1}"}}
+		}
+		if prev != nil {
+			return prev(id)
+		}
+		return nil
+	}
+	t.Cleanup(func() { game.CatalogOptionalCosts = prev })
+
+	for _, tc := range []struct {
+		life, best int
+	}{{3, 0}, {4, 1}} {
+		f, _ := lifeOwedBoard(t, tc.life, 0)
+		card := f.spawn(f.alice, game.ZoneHand, game.Card{Name: "Kicked Probe", TypeLine: "Sorcery", ManaCost: "{B/P}", OracleID: kicked}, 1)[0]
+		resp := f.get("/games/" + f.gameID.String() + "/auto-tap-preview?card=" + card.String() + "&phyrexian=1&optional_best=1")
+		var body struct {
+			OptionalBest []optionalBestView `json:"optional_best"`
+		}
+		if resp.StatusCode != http.StatusOK {
+			t.Fatalf("status %d", resp.StatusCode)
+		}
+		if err := json.NewDecoder(resp.Body).Decode(&body); err != nil {
+			t.Fatalf("decode: %v", err)
+		}
+		resp.Body.Close()
+		if len(body.OptionalBest) != 1 || body.OptionalBest[0].Best != tc.best {
+			t.Errorf("{B/P} by life, kicker {1}, City of Brass, %d life: optional_best = %v, want best %d", tc.life, body.OptionalBest, tc.best)
+		}
+		kickedCast := f.castsWithAutoTap(card, game.CastSpellParams{PhyrexianLife: 1, OptionalCosts: []int{0}})
+		if kickedCast != (tc.best == 1) {
+			t.Errorf("%d life: the kicked cast went through = %v, but optional_best said %d", tc.life, kickedCast, tc.best)
 		}
 	}
 }
