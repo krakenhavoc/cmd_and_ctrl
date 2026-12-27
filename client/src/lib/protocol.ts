@@ -8382,4 +8382,6 @@ export interface FaceUpView {
   power?: number;
   toughness?: number;
   abilities?: string[];
+  /** #8989: the printed toughness is a `*`, and `toughness` is its 0 stand-in. */
+  variable_toughness?: boolean;
 }

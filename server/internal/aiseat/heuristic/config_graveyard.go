@@ -482,6 +482,14 @@ type GraveyardConfig struct {
 	// Off (the baseline and `heuristic-without:PriceFaceUpBody`) the flip
 	// keeps its flat price.
 	PriceFaceUpBody bool
+	// FaceUpDeathIsLoss prices a turn_face_up that leaves the creature
+	// with toughness 0 or less as the loss of the creature, not the
+	// flat +1.00 (face_up_dies.go, #8989, data131: seed 13110401's
+	// manifested Walking Ballista was turned up for X=0 and died to CR
+	// 704.5f). A `*` toughness (FaceUpView.VariableToughness) is not
+	// read as 0. Off (the baseline and
+	// `heuristic-without:FaceUpDeathIsLoss`) the flip keeps its price.
+	FaceUpDeathIsLoss bool
 	// SmallestSetPerCard asks the enumerator to offer an optional
 	// choose_cards prompt with a set rule the smallest accepted set
 	// holding each of its best-ranked candidates (#8408,
@@ -636,6 +644,8 @@ func graveyardDefaults(c *GraveyardConfig) {
 	c.PriceFaceUpReturns = true
 	// #8172: and by the creature it turns into.
 	c.PriceFaceUpBody = true
+	// #8989: and a flip that kills it is a loss.
+	c.FaceUpDeathIsLoss = true
 	// #8408: Winter is offered the smallest set holding each best card.
 	c.SmallestSetPerCard = true
 	// #8415: a graveyard card put on top of the library is the next draw.
@@ -711,6 +721,7 @@ func graveyardBaseline(c *GraveyardConfig) {
 	c.KeepBoardReanimationTarget = false
 	c.PriceFaceUpReturns = false
 	c.PriceFaceUpBody = false
+	c.FaceUpDeathIsLoss = false
 	c.SmallestSetPerCard = false
 	c.PriceLibraryTopReturns = false
 	c.ReturnPricesSaver = false
