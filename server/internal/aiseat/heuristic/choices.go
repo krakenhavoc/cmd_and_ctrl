@@ -684,6 +684,9 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 				v -= p.engineLoss(st, lookup(id), gone)
 			}
 		}
+		// #9261: the last free outlet, the deaths it would still feed
+		// (last_outlet.go).
+		v -= p.edictOutletKeep(st, cp.CardIDs)
 		// #7241: the death payoffs it keeps fire (sacrifice_pick.go).
 		v += p.sacrificePickPayoffs(st, cp.CardIDs)
 		// #7804: and what the asking trigger pays for this one
@@ -969,6 +972,9 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		if ch != nil && ch.ChooseDestination == chooseSacrifice && p.cfg.PriceEdictPicks {
 			// #7615: read off the battlefield (sacrifice_board.go).
 			v := -p.edictPickLoss(st, cp.CardIDs, lookup)
+			// #9261: the last free outlet, the deaths it would still
+			// feed (last_outlet.go).
+			v -= p.edictOutletKeep(st, cp.CardIDs)
 			// #7241: the death payoffs it keeps fire (sacrifice_pick.go).
 			v += p.sacrificePickPayoffs(st, cp.CardIDs)
 			return v, "sacrifice the least"
