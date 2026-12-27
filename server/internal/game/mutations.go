@@ -13895,8 +13895,8 @@ func (g *Game) SetUndoLimit(actor uuid.UUID, limit int) error {
 
 // SpendUndo decrements the named player's UndosRemaining if they
 // have any to spend; returns ErrNoUndosRemaining when the budget is
-// exhausted. Called from the room layer immediately before a successful
-// RestoreFrom so the budget is only debited on a successful undo.
+// exhausted. Called from the room layer immediately after a successful
+// RestoreForUndo so the budget is only debited on a successful undo.
 //
 // Returns ErrPlayerNotFound for an unseated playerID. Admin / spectator
 // undos (callerID uuid.Nil) bypass this entirely — the room layer
