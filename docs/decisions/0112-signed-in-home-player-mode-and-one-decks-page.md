@@ -266,6 +266,11 @@ Migration `0009_admin_mode.sql`: `ALTER TABLE users ADD COLUMN admin_mode_at INT
    | admin token | yes | the bot's path only; the page hides it | hidden (no user) | hidden |
 
    A guest is not offered "sign in": a Discord sign-in from the login flow replaces the browser's session, and a guest seat cannot be got back without a reclaim ticket. Their way to an account is "Link Discord" at their table (ADR 0051).
+
+   **Note, 2026-12-27 (#8941, #8942).** The Lobby told a guest to "Sign in with Discord", which this section rules out, and offered no way to link. Now:
+   - Tables and a guest seat's account menu carry the **Link Discord** link for the seat this browser holds (`GET /auth/discord/link?game=…`), with the game in play or finished. It shows only where the server would accept it. Otherwise (no Discord sign-in, a spectator, an archived table) Tables promises no sign-in.
+   - A practice table offers it to nobody, in its own menu either: leaving the page ends the game and its session.
+   - A guest's **Sign out** asks first, because this browser cannot get the seat or its game back. It does not ask where nothing is lost: a signed-in person, a spectator, a practice game, an archived or missing table, or a draft match in play, whose seat the draft's page hands out again.
 4. **Saving: `POST /me/decks`**, with body `{"url": …}` or `{"text": …}`, and an optional `"name"`.
    - **Caller:** `signedInUser`, else 403. It rides the existing `/me/decks*` bucket.
    - **A pasted list** is parsed (`parseList`) and saved as `text`.

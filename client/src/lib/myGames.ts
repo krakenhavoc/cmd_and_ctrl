@@ -1,4 +1,5 @@
 import { closedReasonLabel } from "./idleClose";
+import { L } from "./labels";
 import type { Session } from "./session";
 
 // myGames.ts is the pure half of "My games" (ADR 0051 decision 4, S34
@@ -95,7 +96,7 @@ export function canLinkDiscord(opts: {
 // linkDiscordLabel is the menu entry's text: "Link Discord" for a guest
 // seat, and a relink for a seat that already carries an account.
 export function linkDiscordLabel(seatHasDiscord: boolean): string {
-  return seatHasDiscord ? "Link a different Discord account" : "Link Discord";
+  return seatHasDiscord ? "Link a different Discord account" : L.linkDiscord;
 }
 
 export type MyGameTone = "lobby" | "live" | "won" | "ended" | "archived";

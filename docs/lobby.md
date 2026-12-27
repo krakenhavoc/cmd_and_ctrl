@@ -7393,7 +7393,8 @@ Each entry in a game's `players` (and the lobby's `GET /games`) may carry:
 
 Link Discord to a seat you already hold (S34 sub-PR 4, carried over
 from S12.5 [#59](https://github.com/krakenhavoc/cmd_and_ctrl/issues/59)).
-A navigation from the in-game menu: the server answers **302** to
+A navigation from the in-game menu, or, for a guest seat, from Tables or
+the site header's account menu (#8942): the server answers **302** to
 Discord's consent screen, always with `prompt=consent` (ADR 0110 §2
 item 4: it attaches an account to a seat, so the person sees which
 account it is), and the callback comes back to the same seat. Works
