@@ -132,6 +132,16 @@ func (st *state) auraHostValue(cfg Config, purpose string, t *targetRef) (float6
 			return v, "enchant our best permanent"
 		}
 	}
+	// #9157 (gift_to_player.go): an Aura that helps its player.
+	if cfg.GiftsPickWhoGains && t.Kind == "player" && purpose == auraBenefit {
+		switch {
+		case t.ID == st.me:
+			return cfg.DamageToPlayer, "enchant the player it should help"
+		case st.ally(t.ID):
+			return 0, "it would help a teammate"
+		}
+		return -cfg.DamageToPlayer * st.oppositionShare(t.ID), "it would help an opponent"
+	}
 	// bot132 (curse_player.go): an Aura on a player is a Curse.
 	if cfg.CursePicksLastingSeat && t.Kind == "player" {
 		return st.cursedSeatValue(cfg, t.ID), "curse the seat that keeps it"

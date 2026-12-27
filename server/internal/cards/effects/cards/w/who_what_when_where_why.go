@@ -30,6 +30,7 @@ func init() {
 		Name:         "Who",
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
+		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, LifeGainPerX: 1}),
 		Targets:      effects.TargetPlayer("target player"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.TargetPlayerGainsLife(ctx.X())(item, ctx)
