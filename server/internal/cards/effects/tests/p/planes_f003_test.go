@@ -607,10 +607,61 @@ func TestF003TenWizardsMountainCountersOnEveryPlanarRoll(t *testing.T) {
 	rollChaos(t, g, me.ID)
 	effectstest.PassPriorityAroundTable(t, g)
 	effectstest.AnswerPickTarget(t, g, mine)
-	// Both are the planar controller's: they order them (CR 603.3b).
-	effectstest.AnswerAnyTriggerOrderPrompt(t, g, me.ID)
+	// Both are the planar controller's, and neither order shows (#8089).
+	if ch := effectstest.TriggerOrderPrompt(g); ch != nil {
+		t.Errorf("a trigger-order prompt opened: %q", ch.TriggerOrderWhy)
+	}
 	f003Settle(t, g)
 	if got := f003Counters(t, g, mine); got != 1 {
 		t.Errorf("a chaos roll left %d counters on the target, want 1", got)
+	}
+}
+
+// #8089: the chaos roll's counter and flying commute. The skipped batch
+// and both answers give one game, on a creature that gains flying and on
+// an opponent's that does not.
+func TestF003TenWizardsMountainChaosRollOrdersGiveOneGame(t *testing.T) {
+	play := func(t *testing.T, onMine bool, mode string) (asked bool, mineCounters, theirCounters int, mineFlies, theirsFlies bool) {
+		g, _ := effectstest.NewPlaneGame(t, f003TenWizard)
+		effectstest.AdvanceToMain(t, g)
+		me, opp := f003Seats(g)
+		mine := effectstest.PushVanillaCreature(g, me.ID, "Mine", 2, 2)
+		theirs := effectstest.PushVanillaCreature(g, opp.ID, "Theirs", 2, 2)
+		if mode != "" {
+			if err := g.SetTriggerOrderPreference(me.ID, game.TriggerOrderAlways); err != nil {
+				t.Fatal(err)
+			}
+		}
+		rollChaos(t, g, me.ID)
+		effectstest.PassPriorityAroundTable(t, g)
+		target := theirs
+		if onMine {
+			target = mine
+		}
+		effectstest.AnswerPickTarget(t, g, target)
+		if ch := effectstest.TriggerOrderPrompt(g); ch != nil {
+			asked = true
+			order := append([]uuid.UUID(nil), ch.TriggerOrderIDs...)
+			if mode == "reversed" {
+				order[0], order[1] = order[1], order[0]
+			}
+			if err := g.ResolveTriggerOrder(ch.ID, ch.Chooser, order); err != nil {
+				t.Fatal(err)
+			}
+		}
+		f003Settle(t, g)
+		return asked, f003Counters(t, g, mine), f003Counters(t, g, theirs),
+			effectstest.HasEffectiveKeyword(t, g, mine, "flying"), effectstest.HasEffectiveKeyword(t, g, theirs, "flying")
+	}
+	for _, onMine := range []bool{true, false} {
+		for _, mode := range []string{"", "offered", "reversed"} {
+			asked, m, th, mf, tf := play(t, onMine, mode)
+			if asked != (mode != "") {
+				t.Errorf("mine %v, mode %q: asked %v", onMine, mode, asked)
+			}
+			if m+th != 1 || (m == 1) != onMine || !mf || tf {
+				t.Errorf("mine %v, mode %q: counters %d and %d, flying %v and %v", onMine, mode, m, th, mf, tf)
+			}
+		}
 	}
 }

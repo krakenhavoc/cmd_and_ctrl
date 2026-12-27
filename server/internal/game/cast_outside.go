@@ -169,7 +169,7 @@ func (g *Game) OutsidePlayRightLocked(player uuid.UUID) *CastPermission {
 		if perm.Zone != ZoneOutside || perm.Filter.SideboardCardsOnly || !perm.derivedUseLeft() {
 			continue
 		}
-		if perm.Timing == TimingYourTurnOnly && g.activeSeatIDLocked() != player {
+		if perm.Timing == TimingYourTurnOnly && !g.IsActiveTeamPlayerLocked(player) {
 			continue
 		}
 		out := perm

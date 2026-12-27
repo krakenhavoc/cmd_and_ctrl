@@ -80,6 +80,46 @@ test.describe("invite → join", () => {
     expect(session?.playerID).toBeTruthy();
   });
 
+  // #8869, #8870: a guest's seat lives in this browser's session only.
+  test("a seated guest is sent back to their seat, and warned before losing it", async ({
+    page,
+    request,
+  }) => {
+    const token = await adminLogin(request);
+    const mine = await createGame(request, token, `Held Seat ${Date.now()}`);
+    const other = await createGame(request, token, `Other ${Date.now()}`);
+    const invite = `/#/games/${mine.id}/join?t=${encodeURIComponent(mine.invite_token!)}`;
+    const heldGame = () =>
+      page.evaluate(
+        () => JSON.parse(localStorage.getItem("cmdctrl.session") ?? "null")?.gameID,
+      );
+
+    await page.goto(invite);
+    await page.getByPlaceholder("your name").fill("Held Guest");
+    await page.getByRole("button", { name: "join" }).click();
+    await expect(page).toHaveURL(/#\/lobby$/);
+
+    await page.goBack();
+    await expect(page.getByPlaceholder("your name")).toHaveCount(0);
+    await page.getByRole("link", { name: "Back to your seat" }).click();
+    await expect(page).toHaveURL(/#\/lobby$/);
+
+    await page.goto(
+      `/#/games/${other.id}/join?t=${encodeURIComponent(other.invite_token!)}`,
+    );
+    await expect(page.getByText(/You’re seated as Held Guest at/)).toBeVisible();
+    await expect(page.getByPlaceholder("your name")).toHaveCount(0);
+    expect(await heldGame()).toBe(mine.id);
+
+    await page
+      .getByRole("button", { name: "Give up that seat and join" })
+      .click();
+    await page.getByPlaceholder("your name").fill("Held Guest");
+    await page.getByRole("button", { name: "join" }).click();
+    await expect(page).toHaveURL(/#\/lobby$/);
+    expect(await heldGame()).toBe(other.id);
+  });
+
   test("a bare invite code joins from the login page", async ({
     page,
     request,

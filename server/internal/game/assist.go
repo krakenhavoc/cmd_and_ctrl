@@ -277,10 +277,7 @@ func (g *Game) SpellHasAssistLocked(caster uuid.UUID, card *Card) bool {
 	if CatalogFirstSpellHasAssist == nil || g.Battlefield == nil || caster == uuid.Nil {
 		return false
 	}
-	if g.Turn.ActiveSeat < 0 || g.Turn.ActiveSeat >= len(g.Seats) {
-		return false
-	}
-	if active := g.Seats[g.Turn.ActiveSeat]; active == nil || active.ID != caster {
+	if !g.IsActiveTeamPlayerLocked(caster) {
 		return false
 	}
 	if g.CastTallyFor(caster).Total != 0 {

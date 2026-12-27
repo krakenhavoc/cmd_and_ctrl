@@ -25,8 +25,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Gravpack Monoist — create a tapped 2/2 colorless Robot artifact creature token",
+			// #8834: the Robot it leaves, declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Gravpack Monoist — create a tapped 2/2 colorless Robot artifact creature token",
 				effects.Do(effects.CreateTokenAdvanced{Spec: effects.Token(effects.TokenCard("2/2 colorless Robot artifact")).EntersTapped(), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 2, CreatureTokenToughness: 2}),
 		},
 	})
 }

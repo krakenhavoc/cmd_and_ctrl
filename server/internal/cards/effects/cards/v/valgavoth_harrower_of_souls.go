@@ -53,8 +53,7 @@ func init() {
 					if !ok {
 						return false
 					}
-					active := g.Seats[g.Turn.ActiveSeat]
-					if active == nil || active.ID != ev.Target {
+					if !effects.IsYourTurn(g, ev.Target) {
 						return false
 					}
 					return effects.B18LifeLostThisTurn(g, ev.Target) == lost

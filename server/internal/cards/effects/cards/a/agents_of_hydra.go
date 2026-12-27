@@ -22,10 +22,12 @@ func init() {
 		Name:         "Agents of HYDRA",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Agents of HYDRA — create a 2/1 black Villain with menace", effects.Do(effects.CreateToken{
+			// #8834: the 2/1 it leaves is declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Agents of HYDRA — create a 2/1 black Villain with menace", effects.Do(effects.CreateToken{
 				Template: effects.TokenCard("2/1 black Villain with menace"),
 				N:        1,
 			})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 2, CreatureTokenToughness: 1, CreatureTokenKeywords: "menace"}),
 		},
 	})
 }

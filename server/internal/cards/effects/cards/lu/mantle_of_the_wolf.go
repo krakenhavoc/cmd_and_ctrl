@@ -21,8 +21,10 @@ func init() {
 		Purpose:      game.Purpose{Aura: game.AuraBenefit, Tokens: 2},
 		Static:       []game.StaticAbility{effects.PumpAttached(4, 4)},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Mantle of the Wolf — create two 2/2 green Wolf creature tokens",
+			// #8834: the two Wolves the Aura itself leaves, declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Mantle of the Wolf — create two 2/2 green Wolf creature tokens",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 green Wolf"), N: 2})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 2, CreatureTokens: 2, CreatureTokenPower: 2, CreatureTokenToughness: 2}),
 		},
 	})
 }

@@ -21,8 +21,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"reach"},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Brood Weaver — create a 1/2 green Spider creature token with reach",
+			// #8834: the 1/2 it leaves is declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Brood Weaver — create a 1/2 green Spider creature token with reach",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/2 green Spider with reach"), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 2, CreatureTokenKeywords: "reach"}),
 		},
 	})
 }

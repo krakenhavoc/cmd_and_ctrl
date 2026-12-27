@@ -21,8 +21,10 @@ func init() {
 		Name:         "Filigree Crawler",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Filigree Crawler — create a 1/1 colorless Thopter artifact creature token with flying",
+			// #8834: the 1/1 flier it leaves is declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Filigree Crawler — create a 1/1 colorless Thopter artifact creature token with flying",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 colorless Thopter artifact with flying"), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1, CreatureTokenKeywords: "flying"}),
 		},
 	})
 }

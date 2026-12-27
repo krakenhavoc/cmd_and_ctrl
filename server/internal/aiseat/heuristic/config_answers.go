@@ -837,6 +837,13 @@ type AnswerConfig struct {
 	// seat doesn't control. Off, `heuristic-without:PriceVictimSteals`,
 	// the steal costs nothing. On in DefaultConfig; off in BaselineConfig.
 	PriceVictimSteals bool
+	// PriceVictimCards prices a kill of one opposing creature less the
+	// cards its own declared self_dies rows give its controller
+	// (victim_cards.go, #8831): Dinosaur Egg's "when this creature dies,
+	// you may discover X, where X is its toughness", or a printed draw.
+	// Off, `heuristic-without:PriceVictimCards`, they cost nothing. On in
+	// DefaultConfig; off in BaselineConfig.
+	PriceVictimCards bool
 	// PriceRedirectChoices prices a "retarget" prompt (Deflecting Swat's
 	// new target for an opponent's spell) by what the item does to the
 	// target it ends with, and a "tap or untap that permanent" pick
@@ -1295,6 +1302,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.PriceVictimDies = true
 	// #7810: and less the creature its death steals.
 	c.PriceVictimSteals = true
+	// #8831: and less the cards its death gives.
+	c.PriceVictimCards = true
 	// #6764: Deflecting Swat's new target, Merrow Reejerey's tap.
 	c.PriceRedirectChoices = true
 	c.PriceSweepOpponentDamage = true
@@ -1566,6 +1575,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.DestroyRowsSeeKeptPicks = false
 	c.PriceVictimDies = false
 	c.PriceVictimSteals = false
+	c.PriceVictimCards = false
 	c.PriceRedirectChoices = false
 	c.PriceSweepOpponentDamage = false
 	c.DestroyAnotherOnly = false

@@ -138,6 +138,14 @@ In combat:
   - A target that reads "the active player" (Nettling Imp, Norritt, Arcum's Whistle) admits either active player's creature, because choosing the target chooses the player (`ControlledByAnActivePlayer`).
 - **Storage Matrix** asks each active player in turn, the active seat first. Each pick narrows the permanents that player controls (`askUntapTypeChoicesLocked`), and the prompt's data is unchanged.
 
+**Slice 2e** *(amendment, 2026-12-27, #8703)*. "Your turn" covers both teammates, on a card as in the turn structure (CR 805.4a; the project owner's decision on #8703).
+
+- **Cards.** `effects.IsYourTurn` and `effects.IsActivePlayer` ask `IsActiveTeamPlayerLocked`. Every "during your turn", "as long as it's your turn", "if it's not that player's turn" and "your first, second, or third turn" reads one of them. `TestNoCardComparesAPlayerWithTheActiveSeat` keeps a card from comparing a player with `Turn.ActiveSeat` by hand, because that names only the primary player.
+- **Engine.** The same question replaces the seat comparison in the cast and activation timing rules, cast bans, granted costs and permissions, foretell, sneak, super haste, assist, "your draw step", the mana-counter pool, speed (each teammate's rises), a land played as an effect resolves, and the "your next turn" durations. "An opponent's end step" (`opponentsEndStepLocked`) is any active opponent's.
+- **Price of Glory** destroys neither active player's lands, and the auto-tapper's toll for it (`TapToll.OffTurnOnly`) is told whether it is the tapping player's turn.
+- **Attacks stay their controller's.** Both teammates pass the "are you an active player" gate now, so the counts behind it ("creatures you attacked with", "opponents you attacked", "during their last turn") take only the attacks of creatures that player controlled (`attackIsPlayersLocked`).
+- An Emperor table is unchanged: each player takes their own turn there (CR 809.4).
+
 **Known limits, not rules gaps in this slice:** Sentinel of the Eternal Watch's "at the beginning of combat on each opponent's turn ... that player" still triggers once per team turn and targets the active seat's creatures. CR 805.4d would trigger it once for each active player, because the beginning-of-combat event is announced once.
 
 ### 8. Wire

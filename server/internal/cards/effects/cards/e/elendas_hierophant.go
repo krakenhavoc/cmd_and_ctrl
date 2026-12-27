@@ -43,7 +43,9 @@ func init() {
 // frozen reads the power as it resolves, as the row did then.
 func elendasHierophantDiesRow() game.TriggeredAbility {
 	const key = "Elenda's Hierophant — create X 1/1 white Vampire creature tokens with lifelink, where X is its power"
-	t := effects.WhenThisDies(key, effects.Do(effects.CreateTokensForItemAmount{Template: effects.B36WhiteVampireLifelinkToken(), OrSourcePower: true}))
+	// #8834: a Vampire per point of its power, declared.
+	t := effects.TriggerWithPurpose(effects.WhenThisDies(key, effects.Do(effects.CreateTokensForItemAmount{Template: effects.B36WhiteVampireLifelinkToken(), OrSourcePower: true})),
+		game.Purpose{Fires: game.FiresSelfDies, TokensCounted: game.TokenCountSourcePower, CreatureTokenPower: 1, CreatureTokenToughness: 1, CreatureTokenKeywords: "lifelink"})
 	t.Build = func(_ game.Event, source *game.Card, lki game.Characteristic, g *game.Game) *game.StackItem {
 		item := game.NewTriggeredItem(source, key)
 		item.Params.Amount = effects.B13LastKnownPower(g, source.InstanceID, lki)

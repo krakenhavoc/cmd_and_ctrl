@@ -169,6 +169,14 @@ const (
 	// any permanent another item puts onto the battlefield under that
 	// player.
 	FootprintCounterOnEachCreature FootprintKind = "counter_on_each_creature"
+	// FootprintKeywordsOnYourCreatures: each creature the item's
+	// controller controls as it resolves gains Keywords until end of turn
+	// (Ten Wizards Mountain's "creatures you control gain flying until end
+	// of turn", #8089): one layer-6 record over the set locked in then
+	// (CR 611.2c), and no event. Only keywords that nothing reads between
+	// two resolutions are described (combatOnlyGrantKeywords); the rules
+	// for what may stand beside it are in trigger_keyword_grant.go.
+	FootprintKeywordsOnYourCreatures FootprintKind = "keywords_on_your_creatures"
 	// FootprintCounterOnTargets: N counters of kind Counter on the first
 	// card among the item's targets still legal as it resolves (CR
 	// 608.2b), if it is on the battlefield (Strixhaven Rivalry's and Ten
@@ -500,10 +508,13 @@ const (
 	// allows. A row that fires only on the token's own death is read as a
 	// template's is (#8409), and any other row that triggers from the
 	// battlefield as a token keyword trigger is: by the events it watches,
-	// which a batch that causes one keeps asking about. Anything else the
-	// copy carries, a static, a replacement other than its own entry's, a
-	// state trigger, or text the engine leaves to the table, keeps the
-	// batch asking.
+	// which a batch that causes one keeps asking about. Its own printed
+	// offspring row (OnlyIfCast) never fires. A static that only grants
+	// keywords nothing reads between two resolutions is read by
+	// trigger_keyword_grant.go. Anything else the copy carries, another
+	// static, a replacement other than its own entry's, a state trigger,
+	// or text the engine leaves to the table, keeps the batch asking, and
+	// so does a legendary source.
 	FootprintCreateTokenCopyOfSource FootprintKind = "create_token_copy_of_source"
 	// FootprintCreateTokenCopyOfTarget: the controller creates one token
 	// that is a copy of the item's first card target, tapped and attacking
@@ -920,6 +931,13 @@ type FootprintStep struct {
 	// Counter is the counter kind of a FootprintCounterOnSource or
 	// FootprintCounterOnEachSubtype step.
 	Counter string
+	// Keywords are what a FootprintKeywordsOnYourCreatures step grants.
+	Keywords []string
+	// OnlyIfCast marks the step of a row that fires only for a permanent
+	// whose spell was cast with a cost paid (printed offspring, CR
+	// 702.175a): a token copy carries the row and it never fires, because
+	// a token was not cast.
+	OnlyIfCast bool
 	// Subtype is the printed creature type a FootprintCounterOnEachSubtype
 	// step counts, before a text change (#8298).
 	Subtype string
@@ -1152,6 +1170,12 @@ type triggerAccess struct {
 	// into writes; one the item changes in no other way sets pumpRules
 	// rather than rules when it bears rules (#3013).
 	pumped map[uuid.UUID]bool
+	// keyworded are the objects the item only gives keywords, keywordSet
+	// is set for a grant to the creatures its controller controls as it
+	// resolves, and keywordStatic for a token copy that brings a static
+	// granting them (trigger_keyword_grant.go).
+	keyworded                 map[uuid.UUID]bool
+	keywordSet, keywordStatic bool
 	// countersOn are the objects the item puts counters on (#8208).
 	countersOn map[uuid.UUID]bool
 	// gains lists, by player, the amount of each life gain the item's
@@ -2002,6 +2026,7 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 	for i := range accs {
 		pre.add(&accs[i])
 	}
+	printed := len(items)
 	inducedItems, inducedAccs, induced := g.inducedDrawItemsLocked(accs, pre)
 	if len(inducedItems) > 0 {
 		items = append(items[:len(items):len(items)], inducedItems...)
@@ -2136,6 +2161,9 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 		if eliminable[a.controller] {
 			return triggerOrderWhy{reason: TriggerOrderReasonElimination, player: a.controller}
 		}
+	}
+	if w := g.keywordGrantConflictLocked(items, accs, printed, eliminable); w.reason != "" {
+		return w
 	}
 	// The board's layer statics, read once and only for a batch with a
 	// characteristic read in it.
@@ -2330,8 +2358,13 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	}
 	// A tie on one object asks, whatever the two do to it, unless both
 	// only pump it (pumpsCommuteOn), only put +1/+1 counters on it
-	// (plusCountersCommuteOn) or only untap (untapsOnly).
+	// (plusCountersCommuteOn) or only untap (untapsOnly), or one of them
+	// only gives it keywords and the steps of both commute with that on
+	// one creature (#8089).
 	for _, id := range sortedIDs(a.writes) {
+		if (a.keyworded[id] || b.keyworded[id]) && keywordTieSteps(a.steps) && keywordTieSteps(b.steps) {
+			continue
+		}
 		if b.writes[id] || b.reads[id] {
 			if pumpsCommuteOn(a, b, id) || plusCountersCommuteOn(a, b, id) || (untapsOnly(a) && untapsOnly(b)) || damageSourceSpared(a, b, id) {
 				continue
@@ -3212,7 +3245,7 @@ func footprintReveals(steps []FootprintStep) bool {
 		case FootprintCounterOnDamager, FootprintDamageOtherOpponents, FootprintDamagedPlayerLosesHalfLife,
 			FootprintGainControlOfDamagedPlayersArtifacts, FootprintRemoveCounterFromDamagedPlayersExile:
 			// Life totals, permanents and a face-up exiled card (#8742).
-		case FootprintCounterOnSubject, FootprintDestroyTargets, FootprintDamageSubject, FootprintUntapSubject, FootprintSacrificeSource:
+		case FootprintCounterOnSubject, FootprintDestroyTargets, FootprintDamageSubject, FootprintUntapSubject, FootprintSacrificeSource, FootprintKeywordsOnYourCreatures:
 			// Counters on, damage to or an untap of the entering object
 			// (#8439, #8487, #8538), a destroyed target,
 			// or the source sacrificed (#8617): it reveals nothing.
@@ -3267,7 +3300,7 @@ func footprintDecides(steps []FootprintStep) bool {
 		case FootprintCounterOnDamager, FootprintDamageOtherOpponents, FootprintDamagedPlayerLosesHalfLife,
 			FootprintGainControlOfDamagedPlayersArtifacts, FootprintRemoveCounterFromDamagedPlayersExile:
 			// The triggering damage says who and how much (#8742).
-		case FootprintCounterOnSubject, FootprintDestroyTargets, FootprintDamageSubject, FootprintUntapSubject, FootprintSacrificeSource:
+		case FootprintCounterOnSubject, FootprintDestroyTargets, FootprintDamageSubject, FootprintUntapSubject, FootprintSacrificeSource, FootprintKeywordsOnYourCreatures:
 			// Counters on, damage to or an untap of the entering object
 			// (#8439, #8487, #8538), a destroyed target,
 			// or the source sacrificed (#8617): it decides nothing.
@@ -3553,6 +3586,7 @@ func (g *Game) markRulesLocked(a *triggerAccess) {
 	for id := range a.pumped {
 		a.writes[id] = true
 	}
+	a.foldKeyworded()
 }
 
 // builtItemPlainFields are the StackItem fields a built item may set and
@@ -3843,6 +3877,10 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.traitReads = true
 		a.subtypeReads = append(a.subtypeReads, word)
 		a.emit(EventCounterPlaced)
+	case FootprintKeywordsOnYourCreatures:
+		if !g.addKeywordsOnYourCreaturesLocked(a, you, s) {
+			return false
+		}
 	case FootprintCounterOnEachCreature:
 		// B11PutCountersOnEachCreatureYouControl's read: every creature
 		// the controller controls, through the layers. Each is written;
@@ -4816,6 +4854,7 @@ func (g *Game) FootprintDeclarationForTest(item *StackItem, s FootprintStep) (Fo
 	for id := range a.pumped {
 		a.writes[id] = true
 	}
+	a.foldKeyworded()
 	for p := range a.buries {
 		a.cards[p] = true
 	}
@@ -6792,7 +6831,7 @@ func (g *Game) addTokenCopyOfLocked(a *triggerAccess, t *StackItem, of uuid.UUID
 	a.reads[of] = true
 	entry := footprintEntry{controller: t.Controller, nonland: footprintTemplateNonland(src), typeLine: src.TypeLine,
 		changeling: templateHasChangeling(Card{Keywords: src.Keywords}), token: true, attacking: tappedAttacking}
-	folded, ok := g.addTokenCopyLocked(a, t, src, entry)
+	folded, ok := g.addTokenCopyLocked(a, t, src, entry, of == t.SourceCardID)
 	a.folded = append(a.folded, folded...)
 	if d := catalogDef(catalogKeyOf(&src)); footprintReveals(folded) || (d != nil && d.AsEnters != nil) {
 		a.copyReveals = true
@@ -6806,8 +6845,15 @@ func (g *Game) addTokenCopyOfLocked(a *triggerAccess, t *StackItem, of uuid.UUID
 // and one whose definition holds anything but what
 // FootprintCreateTokenCopyOfSource allows.
 //
+// tokenOfSource is set for a token created as a copy of the item's source
+// permanent. Only such a token may bring keyword statics
+// (arrivingKeywordStatics) or an OnlyIfCast row, which it never fires. A
+// copy of a spell (addCopyTriggeringSpellLocked) copies the costs paid for
+// it, so that row can fire there, and the static has not been shown safe
+// for it: both are refused.
+//
 // Caller must hold g.mu.
-func (g *Game) addTokenCopyLocked(a *triggerAccess, t *StackItem, src Card, entry footprintEntry) ([]FootprintStep, bool) {
+func (g *Game) addTokenCopyLocked(a *triggerAccess, t *StackItem, src Card, entry footprintEntry, tokenOfSource bool) ([]FootprintStep, bool) {
 	tmpl := Card{OracleID: src.OracleID, TokenKey: src.TokenKey, Name: src.Name, TypeLine: src.TypeLine}
 	if Unimplemented(tmpl) {
 		return nil, false
@@ -6822,6 +6868,10 @@ func (g *Game) addTokenCopyLocked(a *triggerAccess, t *StackItem, src Card, entr
 			// applies to that entry alone, as objectInertLocked reads it.
 			rest.Replacements = nil
 		}
+		if tokenOfSource && arrivingKeywordStatics(rest.Static) {
+			rest.Static = nil
+			a.keywordStatic = true
+		}
 		if len(rest.Static) > 0 && allStaticsGrantOnlyActivated(rest.Static) {
 			rest.Static = nil
 			a.pumpRules = true
@@ -6832,6 +6882,11 @@ func (g *Game) addTokenCopyLocked(a *triggerAccess, t *StackItem, src Card, entr
 		for i := range d.Triggered {
 			r := &d.Triggered[i]
 			switch {
+			case r.Enters && len(r.Footprint) == 1 && r.Footprint[0].OnlyIfCast:
+				if !tokenOfSource {
+					return nil, false
+				}
+				// Printed offspring: the token was not cast.
 			case tokenRowOnlyOwnDeath(r):
 				for _, k := range r.Watches {
 					a.tokenWatches[k] = true

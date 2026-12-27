@@ -19,8 +19,10 @@ func init() {
 		Name:         "Rasaad, Shadow Monk",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Rasaad, Shadow Monk — create a 4/1 black Skeleton creature token with menace",
+			// #8834: the 4/1 it leaves is declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Rasaad, Shadow Monk — create a 4/1 black Skeleton creature token with menace",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("4/1 black Skeleton with menace"), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 4, CreatureTokenToughness: 1, CreatureTokenKeywords: "menace"}),
 		},
 	})
 }

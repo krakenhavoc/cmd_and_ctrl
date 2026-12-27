@@ -37,8 +37,10 @@ func init() {
 		},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.WhenThisDies("Selenia, the Cursed Heart — create Selenia's Curse attached to target opponent",
+				// #8834: the Curse it leaves (a noncreature token) is declared.
+				effects.TriggerWithPurpose(effects.WhenThisDies("Selenia, the Cursed Heart — create Selenia's Curse attached to target opponent",
 					seleniaCurse),
+					game.Purpose{Fires: game.FiresSelfDies, Tokens: 1}),
 				effects.TargetPlayer("target opponent", effects.Opponent())),
 		},
 	})

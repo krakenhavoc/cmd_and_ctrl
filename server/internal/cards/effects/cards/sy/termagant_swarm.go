@@ -22,7 +22,8 @@ func init() {
 		EntersWithCountersFromCast: effects.RavenousEntry(),
 		Triggered: []game.TriggeredAbility{
 			effects.RavenousDraw("Termagant Swarm"),
-			effects.WhenThisDies("Termagant Swarm — create a number of 1/1 green Tyranid creature tokens equal to its power",
+			// #8834: a 1/1 per point of its power, declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Termagant Swarm — create a number of 1/1 green Tyranid creature tokens equal to its power",
 				func(g *game.Game, item *game.StackItem) error {
 					info, ok := g.LastKnownPermanentForEffect(item.SourceCardID)
 					if !ok || info.Power <= 0 {
@@ -30,6 +31,7 @@ func init() {
 					}
 					return effects.CreateToken{Template: effects.TokenCard("1/1 green Tyranid"), N: info.Power}.Apply(effects.NewContext(g, item))
 				}),
+				game.Purpose{Fires: game.FiresSelfDies, TokensCounted: game.TokenCountSourcePower, CreatureTokenPower: 1, CreatureTokenToughness: 1}),
 		},
 	})
 }

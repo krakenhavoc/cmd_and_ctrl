@@ -672,6 +672,17 @@ type TargetSpec struct {
 	// "not only one subtype", which no bar refuses.
 	OnlySubtype string
 
+	// KeywordBlind declares that CardOK reads no keyword ability of the
+	// candidate or of anything else: a plain "target creature"
+	// (effects.TargetCreature with no predicate). CardOK is a closure and
+	// can't say so itself, and "target creature without flying" is judged
+	// again as the ability resolves (CR 608.2b), so the trigger-order check
+	// asks for a batch that also grants keywords unless the clause
+	// declares it (trigger_keyword_grant.go, #8089). False is the
+	// conservative value. TestKeywordBlindClausesReadNoKeyword
+	// (cards/effects) holds every declaration to it.
+	KeywordBlind bool
+
 	// Players allows seated, non-eliminated players as targets,
 	// filtered by PlayerOK when set.
 	Players bool

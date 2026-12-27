@@ -48,20 +48,105 @@ func (s *SQLStore) UpsertFromLink(ctx context.Context, owner uuid.UUID, name, so
 
 // Save implements Store. See Upsert for the update rule and the retry.
 func (s *SQLStore) Save(ctx context.Context, owner uuid.UUID, name, sourceFormat, sourceText, sourceURL string, commanders []string, cardCount int) (Deck, bool, error) {
+	return s.save(ctx, owner, name, sourceFormat, sourceText, sourceURL, commanders, cardCount, sameNameTarget)
+}
+
+// SaveBeside implements Store. It writes as Save does, to a deck that
+// besideTarget picks.
+func (s *SQLStore) SaveBeside(ctx context.Context, owner uuid.UUID, name, sourceFormat, sourceText, sourceURL string, commanders []string, cardCount int) (Deck, bool, error) {
+	d, replaced, err := s.save(ctx, owner, name, sourceFormat, sourceText, sourceURL, commanders, cardCount, besideTarget)
+	return d, err == nil && !replaced, err
+}
+
+// saveTarget is where a save goes: the deck it updates (id), or a new
+// deck called name when id is empty. url is the link the deck gets.
+type saveTarget struct{ id, name, url string }
+
+// chooseTarget picks the target of one save, inside its transaction.
+type chooseTarget func(ctx context.Context, tx *sql.Tx, owner uuid.UUID, name, sourceText, sourceURL string) (saveTarget, error)
+
+// sameNameTarget is Upsert's update rule: owner's deck called name.
+func sameNameTarget(ctx context.Context, tx *sql.Tx, owner uuid.UUID, name, _, sourceURL string) (saveTarget, error) {
+	t := saveTarget{name: name, url: sourceURL}
+	err := tx.QueryRowContext(ctx,
+		`SELECT id FROM decks WHERE owner_id = ? AND name = ?`, owner.String(), name).Scan(&t.id)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return saveTarget{}, fmt.Errorf("decklibrary: find existing: %w", err)
+	}
+	return t, nil
+}
+
+// besideTarget is SaveBeside's rule. Among owner's decks called name,
+// "name (2)", "name (3)" and so on, the one with this very list is the
+// target, else the one with this very link, else a new deck under the
+// first of those names that is free.
+func besideTarget(ctx context.Context, tx *sql.Tx, owner uuid.UUID, name, sourceText, sourceURL string) (saveTarget, error) {
+	rows, err := tx.QueryContext(ctx,
+		`SELECT id, name, source_text, COALESCE(source_url, '') FROM decks WHERE owner_id = ?`, owner.String())
+	if err != nil {
+		return saveTarget{}, fmt.Errorf("decklibrary: find existing: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	type saved struct{ id, text, url string }
+	byName := map[string]saved{}
+	for rows.Next() {
+		var n string
+		var d saved
+		if err := rows.Scan(&d.id, &n, &d.text, &d.url); err != nil {
+			return saveTarget{}, fmt.Errorf("decklibrary: find existing: %w", err)
+		}
+		byName[n] = d
+	}
+	if err := rows.Err(); err != nil {
+		return saveTarget{}, fmt.Errorf("decklibrary: find existing: %w", err)
+	}
+
+	// Numbers can have gaps (a deck in the middle was deleted), so every
+	// number that a deck of this owner could hold is looked at.
+	free, sameLink := "", saveTarget{}
+	for n := 1; n <= len(byName)+1 || n <= MaxDecks; n++ {
+		numbered := name
+		if n > 1 {
+			numbered = fmt.Sprintf("%s (%d)", name, n)
+		}
+		d, taken := byName[numbered]
+		switch {
+		case !taken:
+			if free == "" {
+				free = numbered
+			}
+		case d.text == sourceText:
+			t := saveTarget{id: d.id, name: numbered, url: sourceURL}
+			if t.url == "" {
+				t.url = d.url
+			}
+			return t, nil
+		case sourceURL != "" && d.url == sourceURL && sameLink.id == "":
+			sameLink = saveTarget{id: d.id, name: numbered, url: sourceURL}
+		}
+	}
+	if sameLink.id != "" {
+		return sameLink, nil
+	}
+	return saveTarget{name: free, url: sourceURL}, nil
+}
+
+// save runs one save, retried once when it lost a race (see Upsert).
+func (s *SQLStore) save(ctx context.Context, owner uuid.UUID, name, sourceFormat, sourceText, sourceURL string, commanders []string, cardCount int, choose chooseTarget) (Deck, bool, error) {
 	if owner == uuid.Nil {
 		return Deck{}, false, errors.New("decklibrary: owner is required")
 	}
 	if name == "" {
 		return Deck{}, false, errors.New("decklibrary: name is required")
 	}
-	d, replaced, err := s.upsert(ctx, owner, name, sourceFormat, sourceText, sourceURL, commanders, cardCount)
+	d, replaced, err := s.saveOnce(ctx, owner, name, sourceFormat, sourceText, sourceURL, commanders, cardCount, choose)
 	if err != nil && (isConstraint(err) || isBusy(err)) {
-		d, replaced, err = s.upsert(ctx, owner, name, sourceFormat, sourceText, sourceURL, commanders, cardCount)
+		d, replaced, err = s.saveOnce(ctx, owner, name, sourceFormat, sourceText, sourceURL, commanders, cardCount, choose)
 	}
 	return d, replaced, err
 }
 
-func (s *SQLStore) upsert(ctx context.Context, owner uuid.UUID, name, sourceFormat, sourceText, sourceURL string, commanders []string, cardCount int) (Deck, bool, error) {
+func (s *SQLStore) saveOnce(ctx context.Context, owner uuid.UUID, name, sourceFormat, sourceText, sourceURL string, commanders []string, cardCount int, choose chooseTarget) (Deck, bool, error) {
 	commandersJSON, err := json.Marshal(commanders)
 	if err != nil {
 		return Deck{}, false, fmt.Errorf("decklibrary: marshal commanders: %w", err)
@@ -89,14 +174,12 @@ func (s *SQLStore) upsert(ctx context.Context, owner uuid.UUID, name, sourceForm
 		nowMs = newest + 1
 	}
 
-	var (
-		id       string
-		replaced bool
-	)
-	err = tx.QueryRowContext(ctx,
-		`SELECT id FROM decks WHERE owner_id = ? AND name = ?`, owner.String(), name).Scan(&id)
-	switch {
-	case errors.Is(err, sql.ErrNoRows):
+	to, err := choose(ctx, tx, owner, name, sourceText, sourceURL)
+	if err != nil {
+		return Deck{}, false, err
+	}
+	id, replaced := to.id, to.id != ""
+	if !replaced {
 		var have int
 		if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM decks WHERE owner_id = ?`, owner.String()).Scan(&have); err != nil {
 			return Deck{}, false, fmt.Errorf("decklibrary: count: %w", err)
@@ -108,19 +191,16 @@ func (s *SQLStore) upsert(ctx context.Context, owner uuid.UUID, name, sourceForm
 		if _, err := tx.ExecContext(ctx,
 			`INSERT INTO decks (id, owner_id, name, source_format, source_text, source_url, commanders, card_count, created_at, updated_at)
 			 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-			id, owner.String(), name, sourceFormat, sourceText, nullString(sourceURL), string(commandersJSON), cardCount, nowMs, nowMs); err != nil {
+			id, owner.String(), to.name, sourceFormat, sourceText, nullString(to.url), string(commandersJSON), cardCount, nowMs, nowMs); err != nil {
 			return Deck{}, false, fmt.Errorf("decklibrary: insert: %w", err)
 		}
-	case err != nil:
-		return Deck{}, false, fmt.Errorf("decklibrary: find existing: %w", err)
-	default:
-		replaced = true
+	} else {
 		if _, err := tx.ExecContext(ctx,
 			// A changed list drops its rating (#3671): the rating described
 			// the old one. Re-saving the same list keeps it.
 			`UPDATE decks SET power_level = CASE WHEN source_text = ? THEN power_level END,
 			        source_format = ?, source_text = ?, source_url = ?, commanders = ?, card_count = ?, updated_at = ? WHERE id = ?`,
-			sourceText, sourceFormat, sourceText, nullString(sourceURL), string(commandersJSON), cardCount, nowMs, id); err != nil {
+			sourceText, sourceFormat, sourceText, nullString(to.url), string(commandersJSON), cardCount, nowMs, id); err != nil {
 			return Deck{}, false, fmt.Errorf("decklibrary: update: %w", err)
 		}
 	}

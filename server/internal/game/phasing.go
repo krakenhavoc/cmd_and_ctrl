@@ -641,8 +641,7 @@ func (g *Game) phaseInBarredLocked(c *Card) bool {
 		// begun their turn N, and through that turn itself. After it, the
 		// next player's untap step is on the ordinary clock again.
 		n := g.turnsBegunForLocked(c.PhaseInBarredThroughPlayer)
-		active := g.Turn.ActiveSeat >= 0 && g.Turn.ActiveSeat < len(g.Seats) && g.Seats[g.Turn.ActiveSeat] != nil &&
-			g.Seats[g.Turn.ActiveSeat].ID == c.PhaseInBarredThroughPlayer
+		active := g.IsActiveTeamPlayerLocked(c.PhaseInBarredThroughPlayer)
 		if n < c.PhaseInBarredThroughTurn || (n == c.PhaseInBarredThroughTurn && active) {
 			return true
 		}

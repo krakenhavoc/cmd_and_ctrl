@@ -289,17 +289,20 @@ func (g *Game) AttackedWithSubtypeThisTurn(playerID uuid.UUID, subtype string) i
 // DistinctAttackersThisTurn is how many different creature OBJECTS
 // playerID has declared as attackers this turn: a creature that attacks
 // in two combat phases counts once (Boros Strike-Captain's "three or
-// more creatures" is three creatures, not three declarations). Only the
-// active player declares attackers (CR 508.1).
+// more creatures" is three creatures, not three declarations). Only an
+// active player declares attackers (CR 508.1), and under shared team
+// turns a teammate's attackers are theirs (attackIsPlayersLocked).
 //
 // Caller must hold g.mu.
 func (g *Game) DistinctAttackersThisTurn(playerID uuid.UUID) int {
-	if playerID == uuid.Nil || playerID != g.activePlayerIDLocked() {
+	if !g.IsActiveTeamPlayerLocked(playerID) {
 		return 0
 	}
 	seen := map[PermissionCardRef]bool{}
 	for _, a := range g.TurnTally.Attacks {
-		seen[PermissionCardRef{ID: a.Attacker, Epoch: a.Epoch}] = true
+		if g.attackIsPlayersLocked(a, playerID) {
+			seen[PermissionCardRef{ID: a.Attacker, Epoch: a.Epoch}] = true
+		}
 	}
 	return len(seen)
 }
@@ -309,11 +312,11 @@ func (g *Game) DistinctAttackersThisTurn(playerID uuid.UUID) int {
 //
 // Caller must hold g.mu.
 func (g *Game) AttackedWithObjectThisTurn(playerID, id uuid.UUID, epoch int) bool {
-	if playerID == uuid.Nil || id == uuid.Nil || playerID != g.activePlayerIDLocked() {
+	if playerID == uuid.Nil || id == uuid.Nil || !g.IsActiveTeamPlayerLocked(playerID) {
 		return false
 	}
 	for _, a := range g.TurnTally.Attacks {
-		if a.Attacker == id && a.Epoch == epoch {
+		if a.Attacker == id && a.Epoch == epoch && g.attackIsPlayersLocked(a, playerID) {
 			return true
 		}
 	}

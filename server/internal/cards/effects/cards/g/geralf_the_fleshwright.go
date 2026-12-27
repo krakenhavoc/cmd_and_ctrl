@@ -59,11 +59,7 @@ func youCastANonFirstSpellOnYourTurn(ev game.Event, source *game.Card, _ game.Ch
 	if ev.Actor != source.Controller {
 		return false
 	}
-	if g.Turn.ActiveSeat < 0 || g.Turn.ActiveSeat >= len(g.Seats) {
-		return false
-	}
-	active := g.Seats[g.Turn.ActiveSeat]
-	return active != nil && active.ID == source.Controller && g.CastTallyFor(source.Controller).Total >= 2
+	return effects.IsYourTurn(g, source.Controller) && g.CastTallyFor(source.Controller).Total >= 2
 }
 
 // aZombieEnteredUnderYourControl is "whenever a Zombie you control

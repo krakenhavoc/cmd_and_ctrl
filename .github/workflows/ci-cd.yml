@@ -2418,6 +2418,34 @@ jobs:
             echo "::notice::${missing} of 4 required bot values unset -- the bot will refuse to start (bot config invalid) until they are."
           fi
 
+      # The develop preview's card data (#8550, #8363). scryfall-refresh.yml
+      # refreshes production weekly, but it runs from main under the
+      # `prod` environment, and `dev` accepts develop only, so nothing
+      # ever refreshed the preview's dump: newly spoiled cards never
+      # reached it. Here every develop deploy runs the same script on the
+      # dev host before the restart below loads it; the script skips a
+      # dump under 24 hours old, so this downloads at most once a day.
+      # Card roles follow, as on production, but only when they are older
+      # than the dump: cardroles has no freshness check of its own. Never
+      # fails the deploy, and holds it for 10 minutes at most: a stale
+      # dump still serves the cards it has.
+      - name: Refresh the Scryfall dump (dev only, at most daily)
+        if: env.IS_DEV == 'true'
+        continue-on-error: true
+        timeout-minutes: 10
+        run: |
+          data=/var/lib/cmd_and_ctrl/data
+          ssh ${SSH_OPTS} krkn@${CMDCTRL_HOST} \
+            "sudo -u cmdctrl CMDCTRL_DATA_DIR=${data} ${DEPLOY_ROOT}/scripts/scryfall-refresh.sh" \
+            || { echo "::warning::scryfall-refresh failed on the dev host; it keeps its last dump."; exit 0; }
+          ssh ${SSH_OPTS} krkn@${CMDCTRL_HOST} \
+            "if [ ${data}/scryfall/card-roles.json -nt ${data}/scryfall/default-cards.json ]; then
+               echo 'card roles are newer than the dump; skipping'
+             else
+               sudo -u cmdctrl CMDCTRL_DATA_DIR=${data} ${DEPLOY_ROOT}/server/bin/cmd_and_ctrl-cardroles
+             fi" \
+            || echo "::warning::cardroles failed on the dev host; it keeps its last card-roles.json."
+
       # reset-failed first (#598 item 2): with StartLimitBurst on the unit
       # (HomeLab#119), a crash loop leaves it `failed`, and a unit that hit
       # its start limit refuses even this restart until the interval has

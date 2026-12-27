@@ -21,8 +21,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.PartnerWith("Chakram Retriever", "Chakram Slinger"),
 			effects.Targeting(effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				active := g.Seats[g.Turn.ActiveSeat]
-				return ev.Kind == game.EventCast && ev.Actor == source.Controller && active != nil && active.ID == source.Controller
+				return ev.Kind == game.EventCast && ev.Actor == source.Controller && effects.IsYourTurn(g, source.Controller)
 			}, "Chakram Retriever — untap target creature", effects.Do(effects.UntapChosenTarget{})),
 				effects.TargetCreature("target creature")),
 		},

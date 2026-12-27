@@ -42,6 +42,13 @@ describe("commanderPortraitID", () => {
     expect(commanderPortraitID(seat("bob", [bg, b]), view())).toBe("art-b");
   });
 
+  it("draws the Oathbreaker, never its signature spell (#8972)", () => {
+    const spell = card("a", { type_line: "Instant", is_signature_spell: true });
+    expect(commanderPortraitID(seat("bob", [spell, b]), view())).toBe("art-b");
+    expect(commanderPortraitID(seat("bob", [spell]), view([b]))).toBe("art-b");
+    expect(commanderPortraitID(seat("bob", [spell]), view())).toBeNull();
+  });
+
   it("leaves a stolen commander to its owner", () => {
     const stolen = card("a", { controller: "cara" });
     expect(commanderPortraitID(seat("cara", []), view([stolen]))).toBeNull();

@@ -25,10 +25,12 @@ func init() {
 		Name:         "Doomed Traveler",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Doomed Traveler — create a 1/1 Spirit", effects.Do(effects.CreateToken{
+			// #8834: the 1/1 flier it leaves is declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Doomed Traveler — create a 1/1 Spirit", effects.Do(effects.CreateToken{
 				Template: effects.TokenCard("1/1 white Spirit with flying"),
 				N:        1,
 			})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1, CreatureTokenKeywords: "flying"}),
 		},
 	})
 }

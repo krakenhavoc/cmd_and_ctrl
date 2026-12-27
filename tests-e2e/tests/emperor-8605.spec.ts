@@ -136,7 +136,7 @@ test.describe("Emperor table (#8605)", () => {
           baseURL: CLIENT_ORIGIN,
         });
         ids.push(
-          (await joinViaAPI(ctx, game.id, game.invite_token, name)).player_id,
+          (await joinViaAPI(game.id, game.invite_token, name)).player_id,
         );
         await ctx.dispose();
       }

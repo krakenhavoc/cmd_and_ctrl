@@ -3594,6 +3594,18 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   ([#6693](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6693)). The
   bot prices it creature by creature after blocks. An X the text defines
   ("where X is the number of cards in your hand") declares none.
+  A "when this creature dies" row that makes tokens for its controller
+  declares them, or the bot prices killing the creature as if nothing came
+  back: Mausoleum Guard's is `game.Purpose{Fires: game.FiresSelfDies, Tokens:
+  2, CreatureTokens: 2, CreatureTokenPower: 1, CreatureTokenToughness: 1,
+  CreatureTokenKeywords: "flying"}`, and a Treasure is `Fires` and `Tokens`
+  alone. `TestDiesRowsDeclareTheirTokens` fails on a card that doesn't; a row
+  a `Purpose` can't describe (a condition, a cost, a size or count that
+  varies) goes on that test's list with the reason
+  ([#8834](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8834)). A death
+  that discovers declares `Discover`, or `DiscoverCounted:
+  game.DiscoverCountSourceToughness` for Dinosaur Egg's X
+  ([#8831](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8831)).
   "Whenever an opponent draws a card" fires `game.FiresOpponentDraw`, with
   what one card pays: Consecrated Sphinx is `game.Purpose{Fires:
   game.FiresOpponentDraw, Draws: 2}`, Razorkin Needlehead `DrawerLosesLife:
@@ -9486,6 +9498,9 @@ object that entered; Rapid Augmenter, #8128),
 `ExileTopYouMayPlay` (impulse draw from your own library: "exile the
 top N cards of your library; you may play them this turn" or "until the
 end of your next turn"; Stella Lee, Wild Card, #8129),
+`CreaturesYouControlGainUntilEOT` ("creatures you control gain
+<keyword> until end of turn", the set read as it resolves; Ten Wizards
+Mountain, #8089; see "keyword grants" below),
 `UntapThis` ("untap this creature" in a triggered row, the item's
 source while it is still the object that triggered; Thermo-Alchemist,
 #8151),
@@ -9581,6 +9596,20 @@ trigger's body declares its footprint beside its registration with
 declares `FootprintReturnExiled`, #8039), and each one needs
 a case in `effects/tests/ex/footprint_conformance_delayed_test.go`. A
 body that declares none keeps its batches asking.
+
+**Keyword grants (#8089, #8488).** The trigger-order check skips the
+prompt for a batch that grants flying, reach, menace, vigilance, trample,
+first strike, double strike or haste, but only when nothing in play could
+read a keyword. A static says so with `StaticAbility.KeywordBlind`. Statics
+built by `TribalAnthem`, `TribalKeywordGrant`, `KeywordGrant` with a
+`TribeFilter`, `PumpAttached` and `GrantToAttached` get it from the
+registry. One with a closure of your own gets none, and keeps the prompt:
+set `KeywordBlind: true` only if neither `AppliesTo` nor `Apply` reads a
+keyword of any object (Thopter Engineer). A target clause has the same
+field, which `TargetCreature` with no predicate sets.
+`TestKeywordBlindStaticsReadNoKeyword` and
+`TestKeywordBlindClausesReadNoKeyword` give every permanent on a board
+those keywords and fail on a declaration whose answer changes.
 
 **A row that watches only combat damage declares it (#8177).** "Whenever
 ~ deals combat damage to a player" and "whenever one or more creatures

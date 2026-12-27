@@ -29,8 +29,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"trample"},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Worldspine Wurm — create three 5/5 green Wurm tokens with trample",
+			// #8820: the three 5/5s it leaves are declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Worldspine Wurm — create three 5/5 green Wurm tokens with trample",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("5/5 green Wurm with trample"), N: 3})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 3, CreatureTokens: 3, CreatureTokenPower: 5, CreatureTokenToughness: 5, CreatureTokenKeywords: "trample"}),
 			effects.WhenThisIsPutIntoAGraveyardFromAnywhereShuffleItIn("Worldspine Wurm — shuffle it into its owner's library"),
 		},
 	})

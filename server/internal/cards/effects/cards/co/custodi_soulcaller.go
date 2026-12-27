@@ -55,7 +55,7 @@ func custodiSoulcallerManaValue(g *game.Game, caster uuid.UUID, c game.Card) boo
 // would miss attackers that are declared with the Soulcaller but announced
 // after it (CR 508.1, 603.3d).
 func custodiSoulcallerPlayersAttacked(g *game.Game, you uuid.UUID) int {
-	if g.Turn.ActiveSeat < 0 || g.Turn.ActiveSeat >= len(g.Seats) || g.Seats[g.Turn.ActiveSeat].ID != you {
+	if !effects.IsYourTurn(g, you) {
 		return 0
 	}
 	seats := map[uuid.UUID]bool{}
@@ -66,7 +66,7 @@ func custodiSoulcallerPlayersAttacked(g *game.Game, you uuid.UUID) int {
 	}
 	attacked := map[uuid.UUID]bool{}
 	for _, a := range g.TurnTally.Attacks {
-		if a.PhaseID == g.Turn.PhaseID && seats[a.Defender] {
+		if a.PhaseID == g.Turn.PhaseID && seats[a.Defender] && g.AttackIsPlayersForEffect(a, you) {
 			attacked[a.Defender] = true
 		}
 	}

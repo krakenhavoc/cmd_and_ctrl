@@ -44,7 +44,7 @@ func init() {
 			Cost:          "{0}",
 			FirstEachTurn: true,
 			Condition: func(g *game.Game, controller uuid.UUID) bool {
-				return g.Turn.ActiveSeat >= 0 && g.Turn.ActiveSeat < len(g.Seats) && g.Seats[g.Turn.ActiveSeat].ID == controller
+				return effects.IsYourTurn(g, controller)
 			},
 		}},
 	})
