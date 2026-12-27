@@ -187,6 +187,11 @@ The tutorial forces Manual (it forced `autoPassPriority` off) and restores the p
 
 **Amendment (#3316, owner, 2026-10-13).** Skip to my turn is no longer Smart's passing. It passes every priority window, including an opponent's item, combat and an opponent's end step the player could respond to. It never bluffs and does not wait out the stack hold. Only rule 1's choices, a pin, and the player's own main 1 stop it. Manual is labelled **Off** in Settings; its stored value stays `manual`.
 
+**Amendment (#9316, #9321, owner, 2026-12-27).** Two decisions.
+
+- **End turn does what §2.5 rule 4 says.** It passes for you to the end of your turn, and stops for an opponent's spell or ability you can answer and at a step you pinned. "Can answer" is Smart's verdict, in every pass mode, Off included. The dock had been sending `end_turn`, whose standing pass (#2881) stops for neither; [ADR 0009's amendment](0009-smart-priority-autopass.md#amendment-of-2026-12-27-9316-9321-end-turn-stops-when-you-can-answer) settles the two records and says how it runs. While it runs the button is pressed; pressed again, it stops.
+- **Skip to my turn pressed in your own first main phase runs to your next turn's.** "Clears itself at the start of your own main 1, always" was written for a toggle left on from before your turn, and still holds for one.
+
 **4.3 The bluff chip** is disabled in Manual and in Careful, with the title "bluffing needs Smart auto-pass: in {mode} you stop anyway, so a pause gives nothing away". This replaces today's "needs smart auto-pass" condition.
 
 **4.4 Labels.** "autopass" is a registered label and the tutorial's step-9 anchor (ADR 0076 §2.4, ADR 0125 §2). It is renamed in `labels.ts` to "Skip to my turn", and Pass turn becomes "End turn". Both tutorial steps, the dock hint (`ActionDock.hint.ts`) and the e2e specs that select on either label change in the same PR. That PR runs the branch E2E.

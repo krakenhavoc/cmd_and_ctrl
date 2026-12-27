@@ -580,7 +580,9 @@ non-boolean falls back to the default (on).
 
 ## Amendment: pass turn walks the turn (#2881)
 
-**Status:** Accepted · 2026-10-09 · Sprint S59
+**Status:** Accepted · 2026-10-09 · Sprint S59. The dock's End turn no longer
+sends `end_turn`: see
+[the amendment of 2026-12-27](#amendment-of-2026-12-27-9316-9321-end-turn-stops-when-you-can-answer).
 
 Decision 6 calls `pass turn` an "active-player-only whole-turn skip". It was
 built as one: the server jumped the cursor to the next seat's untap step, so
@@ -5546,3 +5548,51 @@ the next game of a match, starts with none of them. A reconnect to the same game
 
 **Tests.** `pickOpen.test.ts`, `holdPriority.test.ts`, `priorityStops.test.ts`
 and `targetingDock.render.test.ts`.
+
+### Amendment of 2026-12-27 (#9316, #9321): End turn stops when you can answer
+
+**The problem.** The #2881 amendment made End turn a standing pass on the
+server, "every time they would hold it". ADR 0143 §2.5 rule 4 and §4.2 say it
+stops for an opponent's item you can answer and at a pin. The server's pass did
+neither: pins, the hold toggle and what counts as a response are known only to
+the client. An opponent's removal resolved past a counterspell in hand.
+
+**Decision (owner, 2026-12-27).** ADR 0143 is right. End turn keeps passing for
+the active player to the end of their turn, and stops for an opponent's spell or
+ability they can answer and at a step they pinned.
+
+**The client drives it,** as it does Skip to my turn. The dock sends one
+`pass_priority` per window, and `autopassDecision` decides each:
+
+- **Nothing of an opponent's on the stack:** pass, whatever the pass mode and
+  the ticked steps. The hold toggle keeps the player's own stack.
+- **An opponent's item:** Smart's own rule 6 in every mode, so there is no
+  second verdict. It waits out the stack hold, as Smart does.
+- **Rule 1, a pin, or a miracle the player may cast:** hold.
+
+A stop does not end it. Once the player answers or passes, it runs on. It ends
+with the turn, when pressed again, on the player's Undo, when they press Skip to
+my turn, and on a reload, which also loses the pins it obeys. The press is
+itself the pass for the window it is made in, pinned or not, and is not marked
+`automatic`, so Undo takes back End turn and not the move before it (#8909).
+
+**What #2881 promised still holds.** The passes are ordinary ones, so each step
+begins, its triggers resolve and the cleanup discard happens.
+
+**Rejected: the server pausing its standing pass.** It would need the player's
+pins, hold and response settings on the wire and kept up to date, or a second
+verdict of its own.
+
+**What it costs.** One round trip per step, and an End turn pressed just before
+the connection drops waits for the player, as any other automatic pass does.
+
+**`end_turn` is unchanged** for scripts, e2e specs and older clients: it passes
+every window and stops for neither.
+
+**Skip to my turn (#9321, owner, 2026-12-27).** Pressed in the player's own
+first main phase, it runs to their next turn's. The client remembers the turn it
+was pressed in, and rule 2 clears the toggle in any other. An Undo in the same
+turn switches it off.
+
+**Tests.** `autopassDecision.test.ts`, `turnMark.test.ts` and
+`tests-e2e/tests/end-turn-9316.spec.ts`.

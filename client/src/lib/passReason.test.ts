@@ -59,6 +59,15 @@ describe("autopassReason — worded from the branch that passed", () => {
     expect(autopassReason(gates({ autopassToggle: true }))).toBe("skipping to your turn");
   });
 
+  it("#9316: names End turn, and says Smart's reason for an opponent's item", () => {
+    const g = gates({ endingTurn: true, autopassToggle: true });
+    expect(autopassReason(g)).toBe("ending your turn");
+    expect(autopassReason({ ...g, stackEmpty: false, ownsEveryStackItem: true })).toBe(
+      "ending your turn",
+    );
+    expect(autopassReason({ ...g, stackEmpty: false })).toBe("nothing to respond with");
+  });
+
   it("names an opponent's item with nothing to answer it", () => {
     expect(autopassReason(gates({ stackEmpty: false }))).toBe("nothing to respond with");
   });

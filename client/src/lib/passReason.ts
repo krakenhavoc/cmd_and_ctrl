@@ -75,8 +75,11 @@ export const NO_BLOCKS_PASS_REASON = "no blocks declared";
 /** The reason for the empty declaration the "No attacks" setting sends (#3586). */
 export const NO_ATTACKS_PASS_REASON = "no attacks, by your setting";
 
-/** The reason a direct click (Next, the key, End turn's pass) logs. */
+/** The reason a direct click (Next, the key) logs. */
 export const MANUAL_PASS_REASON = "you passed";
+
+/** #9316: End turn's passes, the press itself and the ones that follow. */
+export const END_TURN_PASS_REASON = "ending your turn";
 
 /**
  * autopassReason says why autopassDecision(g) returned "pass", in the
@@ -84,8 +87,10 @@ export const MANUAL_PASS_REASON = "you passed";
  * of "pass"; for anything else it still returns a sentence, never "".
  */
 export function autopassReason(g: AutopassGates): string {
-  // Rule 4: Skip to my turn passes everything.
-  if (g.autopassToggle) return "skipping to your turn";
+  // Rule 4: End turn, then Skip to my turn, which passes everything. End
+  // turn past an opponent's item is worded as Smart's pass, below.
+  if (g.endingTurn && (g.stackEmpty || g.ownsEveryStackItem)) return END_TURN_PASS_REASON;
+  if (g.autopassToggle && !g.endingTurn) return "skipping to your turn";
   if (!g.stackEmpty) {
     if (g.ownsEveryStackItem) return "everything on the stack is yours";
     if (g.topIsOwnTrigger) return OWN_TRIGGER_FIRST_PASS_REASON;
@@ -121,7 +126,12 @@ export function timedPassReason(
   g: AutopassGates,
 ): string {
   if (isBluff(verdict)) return BLUFF_PASS_REASON;
-  if (kind === "hold" && !g.stackEmpty && !g.ownsEveryStackItem && !g.autopassToggle) {
+  if (
+    kind === "hold" &&
+    !g.stackEmpty &&
+    !g.ownsEveryStackItem &&
+    (!g.autopassToggle || g.endingTurn)
+  ) {
     if (g.heldUnmatchedAnswer) return `stack hold ended, ${UNMATCHED_ANSWER_PASS_REASON}`;
     return g.heldValueInstant ? `stack hold ended, ${VALUE_INSTANT_PASS_REASON}` : HOLD_PASS_REASON;
   }
