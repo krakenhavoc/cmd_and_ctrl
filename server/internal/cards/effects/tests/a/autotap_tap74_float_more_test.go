@@ -13,7 +13,7 @@ import (
 // floats for a held card the player can cast in the same main phase
 // (#7905 counts that mana, #7038 allows the one more tap). Boards from
 // tap74's probe over the real deck lists. A costed source's spare (a filter
-// land, a Signet chain) is not covered yet: #8734 stays open for it.
+// land, a Signet chain) is tap76's: autotap_tap76_float_costed_test.go.
 
 const (
 	simicGrowthChamberTap74Oracle = "046f5783-cc7b-416a-8cf6-2bcef9c2cc1a"

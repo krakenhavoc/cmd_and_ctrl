@@ -2,6 +2,7 @@ package game
 
 import (
 	"sort"
+	"strings"
 
 	"github.com/google/uuid"
 )
@@ -30,7 +31,7 @@ import (
 // `cost`, one entry of options per mana: what its sources make, less the
 // mana that funds a costed entry, less the cost itself. Coloured pips are
 // paid first, each from the mana with the fewest options that pays it,
-// then the generic part, from colourless mana first. Nil when the plan
+// then the generic part, in the pool's own order (tap76). Nil when the plan
 // floats nothing, or when it books a source the check can't read (one
 // missing from `sources`, a source that makes several of one pick, a
 // costed plan whose slots are not all booked): such a plan counts no
@@ -94,17 +95,28 @@ func floatAfter(plan tapPlan, sources []tapSource, cost ParsedCost) [][]string {
 		}
 		taken[pick] = true
 	}
+	// tap76 (#8734): the generic part in the order the pool's own spend
+	// pays it (SpendPreserveColors): colourless first, then W U B R G, and
+	// mana the executor may still make in more than one colour last. The
+	// first mana met used to pay it, so the judge read Thran Dynamo's {C}
+	// as floating where the pool spends it first and floats the colour.
+	rank := func(opts []string) int {
+		if len(opts) != 1 {
+			return 10
+		}
+		if opts[0] == "C" {
+			return 0
+		}
+		return 1 + strings.Index("WUBRG", opts[0])
+	}
 	for n := cost.Generic; n > 0; n-- {
 		pick := -1
 		for i, opts := range made {
 			if taken[i] {
 				continue
 			}
-			if pick < 0 || (len(opts) == 1 && opts[0] == "C") {
+			if pick < 0 || rank(opts) < rank(made[pick]) {
 				pick = i
-			}
-			if len(opts) == 1 && opts[0] == "C" {
-				break
 			}
 		}
 		if pick < 0 {

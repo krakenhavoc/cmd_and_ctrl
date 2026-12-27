@@ -630,6 +630,11 @@ func (g *Game) autoTapTopUpPlanFirstLocked(
 						if better, bok := g.betterCostedLocked(p, cplan, cost, xValue, excluded, wish); bok && g.planFundsLocked(p, better, cost, cost, xValue, ctx) {
 							cplan = better
 						}
+						// tap76 (#8734): one more tap that floats a costed
+						// source's spare for a held card.
+						if more, mok := g.floatCostedOneMoreLocked(p, cplan, cost, xValue, ctx, excluded, wish); mok {
+							cplan = more
+						}
 					}
 					// tap32 (#7815): a costed plan that leaves fewer held
 					// cards payable than the plan it replaces is not taken
@@ -693,6 +698,15 @@ func (g *Game) autoTapTopUpPlanFirstLocked(
 					return cplan, cost, true
 				}
 			}
+			// tap76 (#8734): the plain plan leaves a held card stranded
+			// that one more tap funding a filter land or a Signet keeps
+			// castable with the mana it floats. Only from an empty pool,
+			// where the costed plan pays the cost the plain plan paid.
+			if !probe && !spends.dear && p.ManaPool.Total() == 0 {
+				if cplan, cok := g.floatCostedOneMoreLocked(p, plan, cost, xValue, ctx, excluded, wish); cok {
+					return cplan, cost, true
+				}
+			}
 			return plan, short, true
 		}
 	}
@@ -713,6 +727,11 @@ func (g *Game) autoTapTopUpPlanFirstLocked(
 			}
 			if better, bok := g.betterCostedLocked(p, plan, cost, xValue, excluded, wish); bok && g.planFundsLocked(p, better, cost, cost, xValue, ctx) {
 				plan = better
+			}
+			// tap76 (#8734): one more tap that floats a costed source's
+			// spare for a held card (autotap_held_float_costed.go).
+			if more, mok := g.floatCostedOneMoreLocked(p, plan, cost, xValue, ctx, excluded, wish); mok {
+				plan = more
 			}
 		}
 		return plan, cost, true
