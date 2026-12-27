@@ -7,6 +7,8 @@ import { describe, expect, it } from "vitest";
 import { L } from "./labels";
 import {
   isOff,
+  movedLine,
+  movedShort,
   movesText,
   planChanges,
   reservedText,
@@ -330,5 +332,28 @@ describe("changing a table (#8810)", () => {
     expect(movesText(3)).toContain("3 more times");
     expect(movesText(1)).toContain("once more");
     expect(movesText(0)).toContain("can’t change again");
+  });
+});
+
+describe("a moved table's note (#8877)", () => {
+  const moved = plan({ moved_from: START });
+
+  it("names the old time in the reader's zone", () => {
+    expect(movedLine(moved, "America/New_York", "en-US")).toBe(
+      "Time changed. It was Thu, Dec 17, 7:30 PM.",
+    );
+    expect(movedLine(moved, "UTC", "en-US")).toBe("Time changed. It was Fri, Dec 18, 12:30 AM.");
+    expect(movedShort(moved, "America/New_York", "en-US")).toBe(
+      "Time changed from Thu, Dec 17, 7:30 PM",
+    );
+  });
+
+  it("says nothing without a move, or once the doors open", () => {
+    expect(movedLine(plan())).toBe("");
+    expect(movedShort(plan())).toBe("");
+    for (const status of ["open", "settled", "cancelled", "missed"] as const) {
+      expect(movedLine({ ...moved, status })).toBe("");
+      expect(movedShort({ ...moved, status })).toBe("");
+    }
   });
 });

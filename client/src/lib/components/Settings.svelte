@@ -1028,7 +1028,7 @@
                   checked={$settings.display.shopLinks}
                   onchange={(e) => change("display", "shopLinks", e.currentTarget.checked)}
                 />
-                Show shop links on the Decks and Catalog pages. {SHOP_DISCLOSURE}
+                Show shop links on the Decks, Catalog, Tables and Stats pages. {SHOP_DISCLOSURE}
                 {#if isFresh("display.shopLinks")}<span class="saved">✓ saved</span>{/if}
               </label>
             {/if}

@@ -4,6 +4,7 @@ import type { GameMeta, SeatInfo } from "./api";
 import { L } from "./labels";
 import type { MyGame } from "./myGames";
 import {
+  archivedMark,
   botChipText,
   contextLine,
   filterHistory,
@@ -577,6 +578,49 @@ describe("History (ADR 0158 §1 item 3)", () => {
     );
     expect(row.result).toEqual({ label: L.closedIdleGame, tone: "archived" });
     expect(filterHistory([row], "archived")).toHaveLength(1);
+  });
+
+  // #8875: a finished game keeps its result; Archived is its own mark.
+  it("keeps the result of a finished game whose table is archived", () => {
+    const others = [{ seat: 1, name: "Bob" }];
+    const put = { archived_at: NOW, ended_at: NOW - HOUR, others };
+    const shelf = historyRows(
+      [
+        mine("won", { ...put, winner_seat: 0, outcome: "win" }),
+        mine("lost", { ...put, winner_seat: 1, outcome: "win" }),
+        // Closed in the middle of a game, and since unloaded: it reads
+        // ended, with no result.
+        mine("idle", { ...put, closed_reason: "idle_game" }),
+        mine("open", { winner_seat: 0, ended_at: NOW - HOUR }),
+      ],
+      [],
+      new Set(),
+    );
+    const row = (id: string) => shelf.find((r) => r.id === id)!;
+    // Dated by the game, not by when its table was put away.
+    expect(row("won").at).toBe(NOW - HOUR);
+    expect(row("idle").at).toBe(NOW);
+    expect(row("won")).toMatchObject({
+      result: { label: "You won", tone: "won" },
+      won: true,
+      archived: true,
+      finished: true,
+    });
+    expect(row("lost")).toMatchObject({
+      result: { label: "Bob won", tone: "ended" },
+      won: false,
+      archived: true,
+      finished: true,
+    });
+    expect(row("idle")).toMatchObject({
+      result: { label: L.closedIdleGame, tone: "archived" },
+      won: false,
+      archived: true,
+      finished: false,
+    });
+    expect(shelf.filter(archivedMark).map((r) => r.id)).toEqual(["lost", "won"]);
+    expect(filterHistory(shelf, "won").map((r) => r.id)).toEqual(["open", "won"]);
+    expect(filterHistory(shelf, "archived").map((r) => r.id)).toEqual(["idle", "lost", "won"]);
   });
 
   it("filters", () => {

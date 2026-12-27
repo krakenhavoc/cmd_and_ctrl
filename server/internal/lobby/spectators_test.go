@@ -16,6 +16,7 @@ import (
 	"github.com/gorilla/websocket"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/auth"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/ws"
 )
 
@@ -169,6 +170,39 @@ func TestSpectatorCanBeReported(t *testing.T) {
 		time.Sleep(10 * time.Millisecond)
 	}
 	s.wantStatus(t, s.report(t, meta.ID, alice.Token, reportRequest{SpectatorID: spec, Reason: "again"}), http.StatusNotFound)
+}
+
+// Every spectator's line reads "spectator" at the table, so a report
+// tells two of them apart by session (#8862).
+func TestReportMarksTheReportedSpectatorsLines(t *testing.T) {
+	s := newSeatRemoveStack(t)
+	meta, alice, _ := s.table(t)
+	room := s.l.RoomOf(meta.ID)
+	for i, text := range []string{"innocent", "nasty"} {
+		w := s.spectate(t, meta, "Watcher")
+		payload, _ := json.Marshal(protocol.ChatPayload{Text: text})
+		frame, _ := json.Marshal(protocol.Frame{V: protocol.Version, Kind: protocol.KindChat, ID: text, Payload: payload})
+		if err := w.conn.WriteMessage(websocket.TextMessage, frame); err != nil {
+			t.Fatal(err)
+		}
+		deadline := time.Now().Add(3 * time.Second)
+		for len(room.RecentChat(10)) <= i && time.Now().Before(deadline) {
+			time.Sleep(5 * time.Millisecond)
+		}
+		if text == "nasty" {
+			s.wantStatus(t, s.report(t, meta.ID, alice.Token,
+				reportRequest{SpectatorID: w.sess.Principal.SpectatorID.String(), Reason: "rude"}), http.StatusCreated)
+		}
+	}
+	reports, err := s.l.Reports()
+	if err != nil || len(reports) != 1 || len(reports[0].Excerpt) != 2 {
+		t.Fatalf("reports = %+v, %v", reports, err)
+	}
+	for _, l := range reports[0].Excerpt {
+		if l.Reported == nil || *l.Reported != (l.Text == "nasty") {
+			t.Errorf("line %q: reported = %v", l.Text, l.Reported)
+		}
+	}
 }
 
 func TestRemoveSpectatorAuthMatrixAndSocketClose(t *testing.T) {

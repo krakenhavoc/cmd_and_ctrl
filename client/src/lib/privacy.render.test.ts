@@ -115,14 +115,7 @@ describe("the privacy page", () => {
     expect(text).toContain(`${PRIVACY_FACTS.logDays} days`);
 
     // Every party it names.
-    for (const who of [
-      "Discord",
-      "GitHub",
-      "model provider",
-      "Cloudflare",
-      "Google Fonts",
-      "Scryfall",
-    ]) {
+    for (const who of ["Discord", "GitHub", "model provider", "Cloudflare", "Scryfall"]) {
       expect(text).toContain(who);
     }
     // A signed-out reader gets the explanation, not a delete button.

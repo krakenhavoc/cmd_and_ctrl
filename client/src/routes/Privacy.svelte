@@ -122,11 +122,11 @@
     {
       // ADR 0215 privacy section, slice 2: schedule/schedule.go, lobby/scheduled_http.go.
       what: "Scheduled tables",
-      details: `When you schedule a table or reserve a seat, we keep the plan and the list of people with seats or on the waitlist, in the order they reserved, until ${F.scheduledKeepHours} hours after the start. The host and the people on the list see the names on it; everyone else sees how many seats are open. A plan holds its name, its start and the host’s time zone, the number of players and the host’s table options. If you click Interested on a CMD & CTRL game in the Discord server, we keep your Discord id and when you clicked, to hold your seat, even if you have no account. It is deleted when you remove Interested, leave the server, or ${F.scheduledKeepHours} hours after the game’s start. The Interested list itself is Discord’s, and every member of the server can see it. A weekly series keeps its name, weekday, time and time zone until the host ends it. If you choose Every week on a series, we keep that you did, and how many in a row you missed, until you stop, miss two in a row, or the series ends. If a friend saves you a seat when they schedule a table, we keep that they did, and when, until you take the seat or decline it, they take it back, one of you blocks or unfriends the other, or the doors open; only the host and you see it.`,
+      details: `When you schedule a table or reserve a seat, we keep the plan and the list of people with seats or on the waitlist, in the order they reserved, until ${F.scheduledKeepHours} hours after the start. The host and the people on the list see the names on it; everyone else sees how many seats are open. A plan holds its name, its start (and, if the host moved it, the start it had before and when it was moved), the host’s time zone, the number of players and the host’s table options. If you click Interested on a CMD & CTRL game in the Discord server, we keep your Discord id and when you clicked, to hold your seat, even if you have no account. It is deleted when you remove Interested, leave the server, or ${F.scheduledKeepHours} hours after the game’s start. The Interested list itself is Discord’s, and every member of the server can see it. A weekly series keeps its name, weekday, time and time zone until the host ends it. If you choose Every week on a series, we keep that you did, and how many in a row you missed, until you stop, miss two in a row, or the series ends. If a friend saves you a seat when they schedule a table, we keep that they did, and when, until you take the seat or decline it, they take it back, one of you blocks or unfriends the other, or the doors open; only the host and you see it.`,
       why: "So a group can book a game ahead, and the seats are kept for the people who said yes, in the order they said it.",
       howLong: `Until ${F.scheduledKeepHours} hours after the start, or ${F.scheduledKeepHours} hours after it is cancelled. Leaving the list deletes your place at once. Deleting your account deletes every place of yours, and cancels and deletes the tables you scheduled.`,
       source:
-        "migration 0034 scheduled_tables, scheduled_rsvps; migration 0049 scheduled_saved; schedule/schedule.go Keep, ForgetAccount; schedule/saved.go",
+        "migration 0034 scheduled_tables, scheduled_rsvps; migration 0049 scheduled_saved; migration 0050 scheduled_tables.moved_at, moved_from; schedule/schedule.go Keep, ForgetAccount; schedule/saved.go",
     },
     {
       what: "Your own model key for AI opponents",
@@ -184,7 +184,7 @@
     },
     {
       what: "Chat",
-      details: `Table chat is not stored. The server holds the last ${F.chatRecentLines} lines of each table in memory, with the seat names they were written under, and only so that a player report can attach them. They are gone when the server restarts. A listed slur is replaced with asterisks before anyone sees the line.`,
+      details: `Table chat is not stored. The server holds the last ${F.chatRecentLines} lines of each table in memory, with the seat names they were written under and which player or spectator wrote each, and only so that a player report can attach them. They are gone when the server restarts. A listed slur is replaced with asterisks before anyone sees the line.`,
       why: "So a report about what someone said has the words in it, and so slurs do not reach the table.",
       howLong:
         "In memory only, until the server restarts. A copy is kept only inside a report (see below).",
@@ -192,7 +192,7 @@
     },
     {
       what: "Player reports",
-      details: `When a player at your table reports another, the server keeps both parties’ names and account ids (a spectator can be reported too), the reporter’s one-line reason, the table’s name, and up to ${F.reportChatLines} recent chat lines (everyone’s, with the seat names they were written under). Only server admins can read it. On a server with a mod log, the bot also posts the table’s name, the reported player’s name and the reason (never who reported, the chat lines or any id) to a private channel only the CMD & CTRL Discord server’s moderators can read. Nobody is told who reported, and nothing happens to the reported player unless an admin decides it should. One person can file ${F.reportsPerWindow} reports in a burst, then one every ${F.reportEveryMinutes} minutes.`,
+      details: `When a player at your table reports another, the server keeps both parties’ names and account ids (a spectator can be reported too), the reporter’s one-line reason, the table’s name, and up to ${F.reportChatLines} recent chat lines (everyone’s, with the seat names they were written under, and a mark on the ones the reported person wrote). Only server admins can read it. On a server with a mod log, the bot also posts the table’s name, the reported player’s name and the reason (never who reported, the chat lines or any id) to a private channel only the CMD & CTRL Discord server’s moderators can read. Nobody is told who reported, and nothing happens to the reported player unless an admin decides it should. One person can file ${F.reportsPerWindow} reports in a burst, then one every ${F.reportEveryMinutes} minutes.`,
       why: "So the operator can see abuse at a public table and act on it.",
       howLong: `${F.reportDays} days after it is filed, or sooner if more than ${F.reportMax} are waiting (the oldest go first), or when an admin dismisses it. Deleting your account removes every report you filed or are the subject of; a report that only quotes one of your chat lines keeps the line until it expires. A mod log post is a Discord message that stays until a Discord moderator deletes it.`,
       source:
@@ -289,15 +289,11 @@
     },
     {
       who: "The model provider, when model bots are on",
-      what: "Bot seats at the “assisted” and “strong” tiers send a text description of the game as that seat sees it (its own hand, the public cards, life totals, the stack, its deck list and the legal moves) and the names of the players at the table to a language-model API: Anthropic’s, or an OpenAI-compatible endpoint the operator runs. No Discord ids, avatars, emails, sign-in tokens or chat messages are sent. With no model configured, which is the default, nothing is sent and those bots play on rules and a heuristic.",
+      what: "Bot seats at the “assisted” and “strong” tiers send a text description of the game as that seat sees it (its own hand, the public cards, life totals, the stack, its deck list and the legal moves) and the names of the players at the table to a language-model API: Anthropic’s, or an OpenAI-compatible endpoint the operator runs. No Discord ids, avatars, emails, sign-in tokens or chat messages are sent. With no model configured, which is the default, those tiers can’t be chosen and nothing is sent.",
     },
     {
       who: "Cloudflare",
       what: "Traffic reaches the server through a Cloudflare tunnel, so Cloudflare handles every request in transit, including the session cookie. Backups, when on, are stored in Cloudflare R2, encrypted.",
-    },
-    {
-      who: "Google Fonts",
-      what: "Your browser loads this site’s fonts from Google Fonts, so Google sees your network address and browser.",
     },
     {
       who: "Scryfall, Moxfield and Archidekt",
@@ -309,7 +305,7 @@
       // noreferrer"), settings.ts display.shopLinks. No server route
       // sees the click.
       who: "Card shops, if you follow a shop link",
-      what: `Where the site is set up for them, the Decks and Catalog pages show links to buy the cards at a shop such as TCGplayer or Card Kingdom. ${SHOP_DISCLOSURE} Following one takes you to the shop’s own site, sometimes through the shop’s partner network on the way, and from there the shop’s own privacy terms and cookies apply. The link holds card names and nothing about you, and it opens without telling the shop which page you came from. CMD & CTRL does not track the click: following a link sends nothing to this server and nothing is recorded. You can hide the links in Settings, under Display. That choice is kept with your settings: with your account if you are signed in, otherwise only in this browser.`,
+      what: `Where the site is set up for them, the Decks, Catalog, Tables and Stats pages show links to buy the cards at a shop such as TCGplayer or Card Kingdom. ${SHOP_DISCLOSURE} Following one takes you to the shop’s own site, sometimes through the shop’s partner network on the way, and from there the shop’s own privacy terms and cookies apply. The link holds card names and nothing about you, and it opens without telling the shop which page you came from. CMD & CTRL does not track the click: following a link sends nothing to this server and nothing is recorded. You can hide the links in Settings, under Display. That choice is kept with your settings: with your account if you are signed in, otherwise only in this browser.`,
     },
     {
       // #3558: routes/Funding.svelte. Plain links with rel="noopener
