@@ -112,7 +112,7 @@
   import Board from "../lib/components/board/Board.svelte";
   import ConnectionBanner from "../lib/components/ConnectionBanner.svelte";
   import RemovedNotice from "../lib/components/RemovedNotice.svelte";
-  import { actionsDisabled, dialingStopped } from "../lib/connectionBanner";
+  import { actionsDisabled, dialingStopped, UNANSWERED_ERROR_CODE } from "../lib/connectionBanner";
   import DiscardPromptModal from "../lib/components/board/DiscardPromptModal.svelte";
   import ChoicePromptModal from "../lib/components/board/ChoicePromptModal.svelte";
   import LoopProposeSheet from "../lib/components/board/LoopProposeSheet.svelte";
@@ -241,7 +241,7 @@
   import { createCueTracker, turnBeginCue } from "../lib/interfaceCues";
   import { createVoiceCueTracker } from "../lib/fx/voiceCues";
   import { speakCue } from "../lib/fx/voiceWiring";
-  import { openSettings, settings, toggleMutedSetting } from "../lib/settings";
+  import { openSettings, reducedMotion, settings, toggleMutedSetting } from "../lib/settings";
   import {
     autopassSuspended,
     blockDeclarationPending,
@@ -454,6 +454,7 @@
     lastError,
     lastAck,
     actionCount,
+    droppedFrames,
     log,
     chat,
     reconnectAttempt,
@@ -723,6 +724,8 @@
   // the next snapshot decides again. Read only when an error arrives.
   const autoPassFrames = new Set<string>();
   const autoPassRefused = $derived(!!$lastError?.replyTo && autoPassFrames.has($lastError.replyTo));
+  // The last pass sent, whoever decided it. Plain: read only on a press.
+  let passFrame: string | null = null;
   // #8909: `automatic` marks a pass the player did not press for itself, so
   // their Undo takes it back with the move it followed (ADR 0009).
   function sendPass(
@@ -742,11 +745,26 @@
       reason,
       ifSeq,
     );
+    if (frame) passFrame = frame;
     if (notice && frame) {
       autoPassFrames.add(frame);
       passNotice = { frame, reason, actionsSent: client.actionsSent };
     }
   }
+
+  // After a reconnect, an automatic pass the old socket lost is decided
+  // again, even on the frame it was first decided on: that frame is what
+  // the table is still waiting on. One that did land moved the seq, and its
+  // ifSeq keeps a second from passing a later window. The chip saying it
+  // passed goes with it.
+  $effect(() => {
+    const dropped = $droppedFrames;
+    if (!dropped) return;
+    lastAutoPassedSeq = -1;
+    untrack(() => {
+      if (passNotice && dropped.has(passNotice.frame)) passNotice = null;
+    });
+  });
 
   // armTimedPass starts the countdown for this frame, once per kind.
   function armTimedPass(kind: PassWait, delayFor: () => number): void {
@@ -777,6 +795,8 @@
     const seq = $lastSeq;
     if (seq !== p.seq || seq === lastAutoPassedSeq) return;
     if (client.actionsSent !== p.sent) return;
+    // Nothing can be sent now; the reconnect decides again.
+    if (actionsDisabled($status)) return;
     if (!latestGates) return;
     const v = autopassDecision(latestGates);
     if (!(v === "pass" || (isBluff(v) && !v.manual))) return;
@@ -936,6 +956,7 @@
     const gp = $settings.gameplay;
     latestGates = gates;
     const verdict = autopassVerdict;
+    void $droppedFrames; // a reconnect decides again
 
     // ADR 0119 §2: note the frame's stack before anything decides, so
     // an item's hold is measured from the first frame that showed it,
@@ -1666,7 +1687,7 @@
       combatMotion({
         enabled: st.animations.enabled,
         combat: st.animations.combat,
-        reduceMotion: st.accessibility.reduceMotion,
+        reduceMotion: reducedMotion(st),
       }),
       typeof document === "undefined" ? undefined : document.visibilityState,
     );
@@ -1753,7 +1774,11 @@
 
   // A pass the viewer asked for. `reason` is only for the client log; the
   // two declaration follow-ups below name theirs, a click names none.
+  // A press while the last pass is unanswered is dropped: the player is
+  // looking at a window already passed, and the press would land in the next
+  // one, unseen. On a slow connection a second press skipped combat.
   function passPriority(reason: string = MANUAL_PASS_REASON, automatic = false): void {
+    if (reason === MANUAL_PASS_REASON && passFrame && client.awaitingAnswer(passFrame)) return;
     cancelPendingPass();
     sendPass(actingPlayer, reason, false, automatic);
   }
@@ -2410,7 +2435,7 @@
   $effect(() => {
     const p = attackCommit;
     if (!p) return;
-    if ($lastError?.replyTo === p.frame) {
+    if ($lastError?.replyTo === p.frame && $lastError.code !== UNANSWERED_ERROR_CODE) {
       attackCommit = null;
       return;
     }
@@ -2420,8 +2445,13 @@
       return;
     }
     const seq = $lastSeq;
-    // Not answered yet: wait for a frame that shows the attack.
-    if (seq <= p.seq || !p.ids.some(isAttacking)) return;
+    // Not answered yet: wait for a frame that shows the attack. If the
+    // socket dropped with it and the board shows no attack, it was lost:
+    // the stage stays, and the button works again.
+    if (seq <= p.seq || !p.ids.some(isAttacking)) {
+      if ($droppedFrames?.has(p.frame)) attackCommit = null;
+      return;
+    }
     attackCommit = null;
     attackStage = [];
     if (!actingHasPriority) return;
@@ -2821,7 +2851,7 @@
     const p = noBlocksPass;
     if (!p) return;
     const err = $lastError;
-    if (err?.replyTo === p.frame) {
+    if (err?.replyTo === p.frame && err.code !== UNANSWERED_ERROR_CODE) {
       noBlocksPass = null;
       return;
     }
@@ -2832,7 +2862,10 @@
     }
     // Not answered yet: no newer frame, or a newer one that still has
     // the declaration open (someone else's action landed first).
-    if (seq <= p.seq || viewerBlocksPending) return;
+    if (seq <= p.seq || viewerBlocksPending) {
+      if ($droppedFrames?.has(p.frame)) noBlocksPass = null;
+      return;
+    }
     noBlocksPass = null;
     if (!actingHasPriority) return;
     if (view.pending_choices?.some((c) => c.chooser === viewerID)) return;
@@ -4073,7 +4106,9 @@
                    refusal of an inline choice's answer is shown in the
                    dock as "Not accepted" (PR 5), not here as well. -->
               <div class="att toast error" role="alert" aria-live="polite">
-                <span class="att-label danger">rejected</span>
+                <span class="att-label danger"
+                  >{$lastError.code === UNANSWERED_ERROR_CODE ? "connection" : "rejected"}</span
+                >
                 <span class="att-text" title={$lastError.code}>
                   {#if staleAbilityRef}
                     That ability moved — the board changed. Nothing was paid; try again from the
@@ -5341,6 +5376,13 @@
       padding: 16px 0 32px;
     }
   }
+  /* 200% browser zoom: smaller again (ActionDock's short stage). */
+  @media (min-width: 600px) and (max-height: 620px) {
+    .mulligan-cards {
+      --fan-w: min(calc((100vw - 160px) / (var(--n, 7) * 0.95)), calc(27vh * 5 / 7));
+      padding: 8px 0 28px;
+    }
+  }
   .mulligan-card {
     position: relative;
     flex: none;
@@ -5474,6 +5516,13 @@
     display: flex;
     flex-direction: column;
     gap: 0.6rem;
+  }
+  /* A <section> inside the route's own: not the full-screen one. */
+  .life-history-seat {
+    position: static;
+    flex: none;
+    padding: 0;
+    gap: 0;
   }
   .life-history-seat-name {
     display: flex;

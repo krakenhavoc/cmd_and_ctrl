@@ -41,8 +41,9 @@ func (s *SQLStore) LinkPendingSeats(ctx context.Context, discordID, userID strin
 	return int(n), nil
 }
 
-// SeatsOfUser implements Store. Two queries: the user's seats with
-// their games, then every other seat at those tables. The label of
+// SeatsOfUser implements Store. Three queries: the user's seats with
+// their games, who won those several players won at once, then every
+// other seat at those tables. The label of
 // another seat prefers its user's current display name, so a friend
 // who renamed themselves on Discord reads correctly on old games too.
 func (s *SQLStore) SeatsOfUser(ctx context.Context, userID string) ([]UserSeatRecord, error) {
@@ -100,6 +101,10 @@ func (s *SQLStore) SeatsOfUser(ctx context.Context, userID string) ([]UserSeatRe
 		return out, nil
 	}
 
+	if err := s.sharedWinners(ctx, userID, out, index); err != nil {
+		return nil, err
+	}
+
 	others, err := s.db.QueryContext(ctx,
 		`SELECT o.game_id, o.seat, COALESCE(u.display_name, o.guest_name, ''), o.bot_tier IS NOT NULL,
 		        COALESCE(o.user_id, '')
@@ -130,6 +135,38 @@ func (s *SQLStore) SeatsOfUser(ctx context.Context, userID string) ([]UserSeatRe
 		}
 	}
 	return out, others.Err()
+}
+
+// sharedWinners fills in WinnerSeats of the user's games in recs, which
+// index finds by game.
+func (s *SQLStore) sharedWinners(ctx context.Context, userID string, recs []UserSeatRecord, index map[uuid.UUID][]int) error {
+	rows, err := s.db.QueryContext(ctx,
+		`SELECT ss.game_id, ss.seat
+		 FROM seat_stats ss JOIN games g ON g.id = ss.game_id
+		 WHERE g.outcome = 'win' AND g.winner_seat IS NULL AND ss.result = 'win'
+		   AND ss.game_id IN (SELECT game_id FROM seats WHERE user_id = ?)
+		 ORDER BY ss.game_id, ss.seat`, userID)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = rows.Close() }()
+	for rows.Next() {
+		var (
+			gameID string
+			seat   int
+		)
+		if err := rows.Scan(&gameID, &seat); err != nil {
+			return err
+		}
+		gid, err := uuid.Parse(gameID)
+		if err != nil {
+			return fmt.Errorf("seat_stats.game_id %q: %w", gameID, err)
+		}
+		for _, i := range index[gid] {
+			recs[i].WinnerSeats = append(recs[i].WinnerSeats, seat)
+		}
+	}
+	return rows.Err()
 }
 
 // --- memoryStore --------------------------------------------------

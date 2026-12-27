@@ -25,7 +25,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Sacrifice another creature: This creature gains protection from the color of your choice until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerSacOutlet | game.AnswerProtect},
+			Purpose: game.Purpose{Answers: game.AnswerSacOutlet | game.AnswerProtect, SurvivesSourceOnly: true},
 			Cost:    effects.SacrificeAnotherN(1, "another creature", effects.Creature()),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)

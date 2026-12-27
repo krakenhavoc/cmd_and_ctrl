@@ -38,7 +38,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}, Sacrifice a creature: Exile Ghost Council of Orzhova. Return it to the battlefield under its owner's control at the beginning of the next end step.",
-			Purpose: game.Purpose{Answers: game.AnswerSurvive | game.AnswerSacOutlet},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive | game.AnswerSacOutlet, SurvivesSourceOnly: true},
 			Cost:    effects.Plus(effects.ManaCost("{1}"), effects.SacrificeACreature()),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.ExileThisThenScheduleReturn(effects.NewContext(g, item), item, name+" — return Ghost Council of Orzhova")

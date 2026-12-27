@@ -297,3 +297,39 @@ func TestGapB97AssaultSuitPumpsAndLendsItsCreatureToEachOpponent(t *testing.T) {
 		t.Errorf("attacking another player: %v", err)
 	}
 }
+
+// The player whose upkeep it is leaves before the Suit's controller answers:
+// the creature isn't lent to them (CR 800.4b), so it isn't untapped either.
+func TestGapB97AssaultSuitKeepsItsCreatureWhenTheUpkeepPlayerLeaves(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	effectstest.AdvanceToMain(t, g)
+	suit := effectstest.PushCatalogPermanent(g, me.ID, "Assault Suit", "Artifact — Equipment", gapAssaultSuitOracle, false)
+	bear := effectstest.SeedBear(g, me.ID)
+	effectstest.B06AddMana(me, "G", "G", "G")
+	effectstest.EquipTo(t, g, me.ID, suit, bear)
+	g.WithWriteLock(func() { effectstest.FindBattlefieldCardForTest(g, bear).Tapped = true })
+	effectstest.AdvanceToUpkeepOf(t, g, 1)
+	ask := effectstest.LatestChoiceOfKind(g, game.PendingChoiceTriggerPrompt)
+	if ask == nil {
+		effectstest.PassPriorityAroundTable(t, g)
+		ask = effectstest.LatestChoiceOfKind(g, game.PendingChoiceTriggerPrompt)
+	}
+	if ask == nil {
+		t.Fatal("no question for the Suit's controller")
+	}
+	if err := g.Concede(opp.ID); err != nil {
+		t.Fatal(err)
+	}
+	if err := g.ResolveTriggerPrompt(ask.ID, me.ID, true); err != nil {
+		t.Fatal(err)
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	c := effectstest.FindBattlefieldCardForTest(g, bear)
+	if c == nil {
+		t.Fatal("the equipped creature left the battlefield with a player who never had it")
+	}
+	if c.Controller != me.ID || !c.Tapped {
+		t.Errorf("controller %v tapped %v, want its own controller's and still tapped", c.Controller, c.Tapped)
+	}
+}

@@ -50,10 +50,9 @@ import (
 // where the printed text puts the condition — after the effect, not
 // as an intervening-if.
 //
-// A Vincent who has left the battlefield by the time the trigger
-// resolves has no power to read, so the damage does not happen.
-// Weaker than a reading that remembered his last power, never
-// stronger.
+// Once Vincent has left the battlefield, the power read is the one he
+// last had there (CR 608.2h, CR 113.7a): a Vincent killed in response at
+// seven power still deals the damage.
 //
 // No simplification.
 func init() {

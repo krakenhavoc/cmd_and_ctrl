@@ -24,7 +24,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Discard a card: Return this creature to its owner's hand.",
 			Cost:    effects.DiscardACard(),
-			Purpose: game.Purpose{Answers: game.AnswerProtect},
+			Purpose: game.Purpose{Answers: game.AnswerProtect, SurvivesSourceOnly: true},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				if ctx.IsNewSourceObject(item.SourceCardID) {

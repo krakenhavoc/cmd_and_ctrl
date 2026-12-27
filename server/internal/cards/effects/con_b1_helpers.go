@@ -48,9 +48,10 @@ func ConB1DomainBoostTheTarget(sign int, label string) func(item *game.StackItem
 // arrives included.
 func ConB1ThisGainsRow(cost, keyword, name string, answers game.Answers) ActivatedAbility {
 	return ActivatedAbility{
-		Label:   cost + ": This creature gains " + keyword + " until end of turn.",
-		Purpose: game.Purpose{Answers: answers, Pump: &game.Pump{Keywords: []string{keyword}}},
-		Cost:    ManaCost(cost),
-		Effect:  ThisGainsKeywordUntilEndOfTurn(keyword, name+" — "+keyword+" until end of turn"),
+		Label: cost + ": This creature gains " + keyword + " until end of turn.",
+		Purpose: game.Purpose{Answers: answers, Pump: &game.Pump{Keywords: []string{keyword}},
+			SurvivesSourceOnly: answers.HasAny(game.AnswerSurvive | game.AnswerProtect)},
+		Cost:   ManaCost(cost),
+		Effect: ThisGainsKeywordUntilEndOfTurn(keyword, name+" — "+keyword+" until end of turn"),
 	}
 }

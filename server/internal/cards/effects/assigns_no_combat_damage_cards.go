@@ -125,8 +125,13 @@ func FirstLegalCardTarget(ctx *Context) uuid.UUID {
 }
 
 // sourcePowerNow is "its power" for the resolving ability's source: its
-// current power on the battlefield, else its last known power (CR 608.2h).
+// current power on the battlefield, else its last known power (CR 608.2h),
+// never below zero. A card that has left and come back is a new object, so
+// its power is not read (CR 400.7).
 func SourcePowerNow(ctx *Context) int {
+	if info, ok := ctx.SourcePermanent(); ok {
+		return max(info.Power, 0)
+	}
 	id := ctx.Source()
 	if OnBattlefield(ctx.Game, id) {
 		return B31CurrentPowerOf(ctx.Game, id)

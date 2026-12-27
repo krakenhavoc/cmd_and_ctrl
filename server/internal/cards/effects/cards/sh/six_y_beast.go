@@ -73,7 +73,7 @@ var sixyBeastGuesser = effects.ChoosePlayerThen("option-pick/six-y-beast-guesser
 // key.
 var sixyBeastRevealed = effects.VoteResultThen("secret/six-y-beast", func(ctx *effects.Context, r game.VoteResult) error {
 	n, ok := effects.SecretNumberAnswer(r, 0)
-	if !ok || !effects.OnBattlefield(ctx.Game, ctx.Source()) {
+	if !ok || !effects.SourceIsStillThisPermanent(ctx.Game, ctx.Item) {
 		return nil
 	}
 	if n > 0 {

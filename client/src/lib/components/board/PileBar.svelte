@@ -38,6 +38,7 @@
   import { heldPlayableCount } from "../../exileGrants";
   import { NO_LEGAL_ACTIONS, withAvailable, type LegalActions } from "../../legalActions";
   import { L } from "../../labels";
+  import { placeMenu } from "../../menuPlacement";
 
   type ActionSender = (type: ActionType, params?: ActionPayload["params"], player?: string) => void;
 
@@ -153,10 +154,19 @@
       menuOpen = false;
       return;
     }
-    const r = slotEl?.getBoundingClientRect();
-    if (r) menuPos = { left: r.left, top: r.bottom + 4 };
     menuOpen = true;
     await tick();
+    // Your piles stand on the screen's bottom edge, so there is no room
+    // under them: placed like a card's menu, above when it fits there.
+    if (slotEl && menuEl) {
+      menuPos = placeMenu(
+        slotEl.getBoundingClientRect(),
+        menuEl.offsetWidth,
+        menuEl.offsetHeight,
+        window.innerWidth,
+        window.innerHeight,
+      );
+    }
     menuEl?.querySelector<HTMLElement>("[role=menuitem]")?.focus();
   }
   function closeLibraryMenu(): void {

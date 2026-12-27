@@ -19,9 +19,9 @@ import (
 // resolves, marks the spell it watched (MarkSpellEntersWithCountersForEffect),
 // so the counters are a CR 614.1c entry clause every replacement sees. Two
 // differences. "First … each turn" is read off this turn's casts: the
-// spell is a Human creature spell and no earlier spell cast by you this
-// turn was one (b25FirstMulticoloredSpellThisTurn's scan, since the
-// engine's per-turn tally keeps no per-type count). And the number is a
+// spell is a Human creature spell and the only one in your cast tally,
+// which counted it before the event and reads each spell as it became
+// cast (CR 601.2i). And the number is a
 // multiplier the entry itself counts: the mark carries the subtypes
 // (PromisedCounter.PerSubtype, #4462) and the Dogs and Wolves you control
 // are counted as the creature enters, not as the trigger resolved, so a
@@ -36,19 +36,7 @@ func init() {
 		if !effects.YouCast(effects.And(effects.Creature(), effects.OfSubtype("Human")))(ev, source, lki, g) {
 			return false
 		}
-		human := source.TextSubtype("Human")
-		for _, prev := range g.EventsThisTurn() {
-			if prev.Seq >= ev.Seq {
-				break
-			}
-			if prev.Kind != game.EventCast || prev.Actor != ev.Actor {
-				continue
-			}
-			if c, ok := g.LookupCardForEffect(prev.CardID); ok && c.IsCreature() && c.HasSubtypeWord(human) {
-				return false
-			}
-		}
-		return true
+		return g.CastTallyFor(ev.Actor).CreatureSpellsCastOfSubtype(source.TextSubtype("Human")) == 1
 	}, label, func(g *game.Game, item *game.StackItem) error {
 		g.MarkSpellEntersWithCountersForEffect(item.Params.Object, game.PromisedCounter{
 			Kind:       game.CounterPlusOne,

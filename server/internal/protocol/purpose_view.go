@@ -2044,7 +2044,11 @@ type EntryCounterView struct {
 func viewOfPurpose(p game.Purpose) *PurposeView {
 	// Server-side only (#7313): a purpose that says nothing else is no view.
 	p.DamagesUntargetedPlayer = false
-	p.TapsCreature = false // #8258, the same
+	p.TapsCreature = false             // #8258, the same
+	p.HitsUntargetedPermanents = false // likewise (#8243)
+	if len(viewedTargets(p.Targets)) == 0 {
+		p.Targets = nil // an activated row that says only Counters (#7787)
+	}
 	if p.IsZero() {
 		return nil
 	}

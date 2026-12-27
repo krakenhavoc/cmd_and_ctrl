@@ -27,7 +27,7 @@ func init() {
 		PrintedKeywords: []string{"flying", "protection from red"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Sacrifice this creature: Counter target spell that targets you.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 			Cost:    effects.SacrificeThis(),
 			Targets: effects.TargetSpell("target spell that targets you", effects.OldB158SpellTargetsYou),
 			Effect: func(g *game.Game, item *game.StackItem) error {

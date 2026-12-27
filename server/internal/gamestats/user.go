@@ -89,7 +89,7 @@ type TopCard struct {
 // "none", for instance closed in the lobby) is left out of the record
 // and the groups, and shows only under Unfinished. AvgPlace is over the
 // counted seats that have a place. A deck is grouped by its saved deck
-// id (its name when it has none); a commander is the seat's commander
+// id (its name when it has none, DeckLabel); a commander is the seat's commander
 // names joined, so a partner pair is one entry.
 type UserStats struct {
 	Tally
@@ -102,6 +102,25 @@ type UserStats struct {
 	TopCards []TopCard `json:"top_cards"`
 }
 
+// UnnamedDeck is a deck nothing on record names.
+const UnnamedDeck = "Unnamed deck"
+
+// DeckLabel is what a seat's deck is called: the name on the seat, else
+// the saved deck's, else its commanders. Decks pasted at a table before
+// #9023 have no name on their seat, and once the saved deck is deleted
+// the commanders are all that is left to tell two of them apart.
+func DeckLabel(onSeat, saved string, commanders []string) string {
+	switch {
+	case onSeat != "":
+		return onSeat
+	case saved != "":
+		return saved
+	case len(commanders) > 0:
+		return strings.Join(commanders, " / ")
+	}
+	return UnnamedDeck
+}
+
 // ForUser implements Store.
 func (s *SQLStore) ForUser(ctx context.Context, userID string) (UserStats, error) {
 	out := UserStats{ByDeck: []Group{}, ByCommander: []Group{}, Recent: []RecentGame{}, TopCards: []TopCard{}}
@@ -110,12 +129,13 @@ func (s *SQLStore) ForUser(ctx context.Context, userID string) (UserStats, error
 	}
 	rows, err := s.db.QueryContext(ctx,
 		`SELECT s.game_id, g.name, COALESCE(g.ended_at, gs.computed_at), ss.result, ss.place,
-		        gs.turns, s.deck_id, s.deck_name, ss.commanders,
+		        gs.turns, s.deck_id, s.deck_name, d.name, ss.commanders,
 		        (SELECT COUNT(*) FROM seat_stats x WHERE x.game_id = s.game_id)
 		 FROM seats s
 		 JOIN seat_stats ss ON ss.game_id = s.game_id AND ss.seat = s.seat
 		 JOIN game_stats gs ON gs.game_id = s.game_id
 		 JOIN games g ON g.id = s.game_id
+		 LEFT JOIN decks d ON d.id = s.deck_id
 		 WHERE s.user_id = ? AND s.bot_tier IS NULL AND s.agent_client IS NULL
 		 ORDER BY COALESCE(g.ended_at, gs.computed_at) DESC, s.game_id`, userID)
 	if err != nil {
@@ -131,18 +151,20 @@ func (s *SQLStore) ForUser(ctx context.Context, userID string) (UserStats, error
 			result, cmdrJSON string
 			place            sql.NullInt64
 			deckID, deckName sql.NullString
+			savedName        sql.NullString
 		)
 		if err := rows.Scan(&rg.GameID, &rg.Name, &rg.EndedAt, &result, &place, &rg.Turns,
-			&deckID, &deckName, &cmdrJSON, &rg.Players); err != nil {
+			&deckID, &deckName, &savedName, &cmdrJSON, &rg.Players); err != nil {
 			return UserStats{}, fmt.Errorf("gamestats: scan user stats: %w", err)
 		}
-		rg.Result, rg.Place, rg.Deck = Result(result), intPtr(place), deckName.String
+		rg.Result, rg.Place = Result(result), intPtr(place)
 		if err := json.Unmarshal([]byte(cmdrJSON), &rg.Commanders); err != nil {
 			return UserStats{}, fmt.Errorf("gamestats: stored commanders: %w", err)
 		}
 		if rg.Commanders == nil {
 			rg.Commanders = []string{}
 		}
+		rg.Deck = DeckLabel(deckName.String, savedName.String, rg.Commanders)
 		if rg.Result == ResultNone {
 			out.Unfinished++
 			continue
@@ -158,17 +180,11 @@ func (s *SQLStore) ForUser(ctx context.Context, userID string) (UserStats, error
 			}
 			grp.add(rg.Result, rg.Place)
 		}
-		if deckName.String != "" || deckID.String != "" {
-			key := deckID.String
-			if key == "" {
-				key = "name:" + deckName.String
-			}
-			name := deckName.String
-			if name == "" {
-				name = "Unnamed deck"
-			}
-			bump(decks, &deckOrder, key, name)
+		key := deckID.String
+		if key == "" {
+			key = "name:" + rg.Deck
 		}
+		bump(decks, &deckOrder, key, rg.Deck)
 		if len(rg.Commanders) > 0 {
 			name := strings.Join(rg.Commanders, " / ")
 			bump(cmdrs, &cmdrOrder, name, name)

@@ -10,7 +10,7 @@ import (
 //
 //	"Whenever this creature deals damage, you gain that much life."
 //
-// Any damage, combat or not, to anything; each damage event is one trigger and
+// Any damage, combat or not, to anything; all it deals at one time is one trigger and
 // gains the amount dealt after replacement (CR 120.3).
 //
 // No simplification.

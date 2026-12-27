@@ -463,7 +463,7 @@ func (g *Game) spendNextSpellPromisesLocked(caster, spellID uuid.UUID) []spentPr
 	p := g.playerByIDLocked(caster)
 	item := g.StackMeta[spellID]
 	spell := g.spellCardOnStackLocked(spellID)
-	if p == nil || item == nil || spell == nil || item.IsCopy {
+	if p == nil || item == nil || spell == nil || !item.WasCast() {
 		return nil
 	}
 	var (

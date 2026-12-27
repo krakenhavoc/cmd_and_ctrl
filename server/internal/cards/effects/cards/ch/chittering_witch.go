@@ -26,10 +26,8 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Chittering Witch — create a number of 1/1 black Rat creature tokens equal to the number of opponents you have",
-				func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
-					return effects.CreateToken{Template: effects.TokenCard("1/1 black Rat"), N: len(ctx.Opponents())}.Apply(ctx)
-				}),
+				effects.Do(effects.CreateTokensForEach{Template: effects.TokenCard("1/1 black Rat"), Name: "opponent you have",
+					Read: game.FootprintCondOpponents, Count: effects.OpponentCount})),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{B}, Sacrifice a creature: Target creature gets -2/-2 until end of turn.",

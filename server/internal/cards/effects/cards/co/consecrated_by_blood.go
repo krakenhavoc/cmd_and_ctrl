@@ -32,7 +32,7 @@ func init() {
 			Activated: []effects.ActivatedAbility{{
 				Label:   text,
 				Cost:    effects.SacrificeAnotherN(2, "two other creatures", effects.Creature()),
-				Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
+				Purpose: game.Purpose{Answers: game.AnswerSurvive},
 				Effect:  effects.RegenerateThisSource,
 			}},
 			Text: text,

@@ -24,6 +24,8 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // MyGame is one entry of GET /me/games. Every time is Unix
@@ -36,6 +38,11 @@ type MyGame struct {
 	// Seat is the caller's seat index at this table.
 	Seat       int  `json:"seat"`
 	WinnerSeat *int `json:"winner_seat"`
+	// WinnerSeats is every winning seat of a game several players won at
+	// once, a team's win among them; winner_seat is then null (#9022).
+	// Absent for every other game, and for one with no statistics record
+	// that is no longer in this process.
+	WinnerSeats []int `json:"winner_seats,omitempty"`
 	// Outcome is "win" or "draw" for an ended game with a recorded
 	// result, and absent when unknown (not ended, closed by an admin,
 	// or ended before games.outcome existed). It is how a draw is told
@@ -158,6 +165,7 @@ func (l *Lobby) MyGames(userID uuid.UUID) ([]MyGame, error) {
 			State:        g.State,
 			Seat:         r.Seat,
 			WinnerSeat:   g.WinnerSeat,
+			WinnerSeats:  r.WinnerSeats,
 			Outcome:      g.Outcome,
 			CreatedAt:    g.CreatedAt.UnixMilli(),
 			StartedAt:    millisPtr(g.StartedAt),
@@ -179,6 +187,10 @@ func (l *Lobby) MyGames(userID uuid.UUID) ([]MyGame, error) {
 			mg.ClosedReason = entry.closedReason
 			mg.WinnerSeat = entry.winnerSeat
 			mg.Outcome = entry.outcome
+			mg.WinnerSeats = nil
+			if mg.Outcome == game.OutcomeWin && mg.WinnerSeat == nil {
+				mg.WinnerSeats = sharedWinnersOf(entry.room.Game)
+			}
 			if !entry.meta.Archived() && !seatRemovedAt(entry, r.Seat) {
 				mg.Rejoin = rejoinPath(g.ID)
 			}
@@ -186,6 +198,17 @@ func (l *Lobby) MyGames(userID uuid.UUID) ([]MyGame, error) {
 		out = append(out, mg)
 	}
 	return out, nil
+}
+
+// sharedWinnersOf is every seat that won an ended game several players
+// won at once, lowest first, and nil for any other game.
+func sharedWinnersOf(g *game.Game) (seats []int) {
+	g.ReadSnapshot(func() {
+		if g.State == game.StateEnded && g.Outcome != nil {
+			seats = g.Outcome.WinnerSeatList()
+		}
+	})
+	return seats
 }
 
 // ReclaimByUser returns the seat userID holds at a live table, so the

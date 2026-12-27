@@ -2,6 +2,7 @@ package cardsa
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Alpha Brawl — Sorcery {6}{R}{R}:
@@ -17,6 +18,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "cfc023e0-9e9d-48ac-bfb5-74bfd5977dee",
 		Name:         "Alpha Brawl",
+		Purpose:      game.Purpose{HitsUntargetedPermanents: true},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.Harmful(effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())),
 		OnResolve:    effects.OldB442AlphaBrawl,

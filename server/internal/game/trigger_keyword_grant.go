@@ -122,7 +122,7 @@ func keywordBlindSteps(steps []FootprintStep) bool {
 			if s.AmountFromSubject {
 				return false
 			}
-		case FootprintLoseLife, FootprintLoseLifeEachOpponent, FootprintDraw, FootprintScry,
+		case FootprintLoseLife, FootprintLoseLifeEachOpponent, FootprintDraw, FootprintDrawEachPlayer, FootprintScry,
 			FootprintEnergy, FootprintCreateToken, FootprintInvestigate, FootprintMonarch:
 		default:
 			if !keywordTieSteps(steps[i : i+1]) {

@@ -664,6 +664,10 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.TapsCreature && (!onActivated(slot) || p.Answers&^game.AnswerRestrict != 0) {
 		fail("sets TapsCreature off an activated row or beside Answers other than AnswerRestrict — it says that tapping its target creature is all the row does, which has its own windows (#8258)")
 	}
+	if p.HitsUntargetedPermanents && slot != PurposeOnCard && slot != PurposeOnSpellMode && slot != PurposeOnActivated &&
+		slot != PurposeOnAnyPlayerActivated && slot != PurposeOnTriggered {
+		fail("sets HitsUntargetedPermanents off the card, a spell's mode, or an activated or triggered row — nothing reads it there (#8243)")
+	}
 	if p.NeedsExiledCard && slot != PurposeOnActivated {
 		fail("sets NeedsExiledCard off an activated row — it says the row does nothing while no card is exiled with its source (#7459)")
 	}
@@ -1279,16 +1283,17 @@ func checkSaves(p game.Purpose, slot PurposeSlot, fail func(string)) {
 }
 
 // checkSurvivesSourceOnly is checkPurpose's half for SurvivesSourceOnly
-// (#8243): an activated survive row that names no class of its own.
+// (#8243): an activated survive or protect row that names no class of its
+// own.
 func checkSurvivesSourceOnly(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	if !p.SurvivesSourceOnly {
 		return
 	}
 	if !onActivated(slot) {
-		fail("sets SurvivesSourceOnly off an activated row — it narrows a survive row's save to its source (#8243)")
+		fail("sets SurvivesSourceOnly off an activated row — it narrows a row's save to its source (#8243)")
 	}
-	if !p.Answers.Has(game.AnswerSurvive) {
-		fail("sets SurvivesSourceOnly without AnswerSurvive — it narrows the survive answer it sits beside (#8243)")
+	if !p.Answers.HasAny(game.AnswerSurvive | game.AnswerProtect) {
+		fail("sets SurvivesSourceOnly without AnswerSurvive or AnswerProtect — it narrows the save it sits beside (#8243)")
 	}
 	if p.Saves != nil {
 		fail("sets SurvivesSourceOnly beside Saves — a row covers its source alone or a class, not both (#8243)")
@@ -1708,6 +1713,9 @@ func CheckConditionalPurposes(spec Spec) {
 		case p.DamagesUntargetedPlayer:
 			// #7313: nothing reads it here, like the answers below.
 			fail("declares DamagesUntargetedPlayer — declare it on the card")
+		case p.HitsUntargetedPermanents:
+			// #8243: nor this.
+			fail("declares HitsUntargetedPermanents — declare it on the card")
 		case p.Answers != 0:
 			// #2877: what a spell answers is declared on the card, as the
 			// union of everything it can do (ADR 0142 sweep ruling 4), so
@@ -2681,6 +2689,20 @@ func DamagingUntargetedPlayer(p game.Purpose) game.Purpose {
 // kept.
 func TriggerDamagingUntargetedPlayer(t game.TriggeredAbility) game.TriggeredAbility {
 	t.Purpose = DamagingUntargetedPlayer(t.Purpose)
+	return t
+}
+
+// HittingUntargetedPermanents is p with HitsUntargetedPermanents set
+// (#8243), for a purpose a constructor builds.
+func HittingUntargetedPermanents(p game.Purpose) game.Purpose {
+	p.HitsUntargetedPermanents = true
+	return p
+}
+
+// TriggerHittingUntargetedPermanents is a triggered row that also takes
+// permanents it doesn't target (#8243), its other declarations kept.
+func TriggerHittingUntargetedPermanents(t game.TriggeredAbility) game.TriggeredAbility {
+	t.Purpose = HittingUntargetedPermanents(t.Purpose)
 	return t
 }
 

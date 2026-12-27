@@ -25,7 +25,7 @@ func init() {
 		PrintedKeywords: []string{"defender"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}: This creature gains indestructible until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerProtect},
+			Purpose: game.Purpose{Answers: game.AnswerProtect, SurvivesSourceOnly: true},
 			Cost:    effects.ManaCost("{2}"),
 			Effect:  effects.ThisGainsKeywordUntilEndOfTurn("indestructible", label),
 		}},

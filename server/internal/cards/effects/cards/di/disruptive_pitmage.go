@@ -22,6 +22,7 @@ func init() {
 		AlternativeCosts: []game.AlternativeCost{effects.Morph("{U}")},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}: Counter target spell unless its controller pays {1}.",
+			Purpose: effects.ForTargets(effects.CountersTarget(0)),
 			Cost:    effects.TapCost(),
 			Targets: effects.TargetSpell("target spell"),
 			Effect: func(g *game.Game, item *game.StackItem) error {

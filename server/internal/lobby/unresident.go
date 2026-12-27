@@ -154,7 +154,7 @@ func (l *Lobby) setArchivedUnresidentLocked(id uuid.UUID, archived bool) (GameMe
 		// ADR 0211 §4: unarchiving clears an idle close's reason.
 		rec.ClosedReason = ""
 	default:
-		return metaFromRecords(rec, seats), nil
+		return l.metaFromRecords(rec, seats), nil
 	}
 	ctx, cancel := storeCtx()
 	err = l.store.UpdateGame(ctx, rec)
@@ -162,12 +162,12 @@ func (l *Lobby) setArchivedUnresidentLocked(id uuid.UUID, archived bool) (GameMe
 	if err != nil {
 		return GameMeta{}, fmt.Errorf("lobby: archiving game %s: %w", id, err)
 	}
-	return metaFromRecords(rec, seats), nil
+	return l.metaFromRecords(rec, seats), nil
 }
 
 // metaFromRecords is the listing row for a game that has rows and no
 // room.
-func metaFromRecords(rec GameRecord, seats []SeatRecord) GameMeta {
+func (l *Lobby) metaFromRecords(rec GameRecord, seats []SeatRecord) GameMeta {
 	meta := GameMeta{
 		ID:            rec.ID,
 		Name:          rec.Name,
@@ -185,17 +185,18 @@ func metaFromRecords(rec GameRecord, seats []SeatRecord) GameMeta {
 		FriendsWatch:  rec.FriendsWatch,
 	}
 	for _, s := range seats {
-		meta.Players = append(meta.Players, SeatInfo{
+		info := SeatInfo{
 			PlayerID:  s.PlayerID,
 			Name:      s.GuestName,
 			Seat:      s.Seat,
 			DeckID:    s.DeckID,
-			DeckName:  s.DeckName,
 			DeckPower: s.DeckPower,
 			UserID:    s.UserID,
 			IsBot:     s.BotTier != "",
 			BotTier:   s.BotTier,
-		})
+		}
+		info.readDeckName(l.cardIndex.Load(), s.DeckName)
+		meta.Players = append(meta.Players, info)
 	}
 	return meta
 }

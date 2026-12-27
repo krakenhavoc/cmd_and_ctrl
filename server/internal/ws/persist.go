@@ -496,6 +496,7 @@ func (m *RoomManager) restoreFile(path string, file *restorePointFile) RestoreOu
 	// under a lower generation number knows — from the generation
 	// change alone — that it just got rewound.
 	room.generation = file.Generation + 1
+	room.restoredSeq = file.Seq
 	// Seed the bookkeeping this restore point itself represents (#524)
 	// — nothing has run yet, so the room's own last-written restore
 	// point IS this file, and its age is read straight off the

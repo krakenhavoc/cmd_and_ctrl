@@ -38,7 +38,7 @@ func init() {
 			},
 			{
 				Label:   "{U}: This creature gains shroud until end of turn.",
-				Purpose: game.Purpose{Answers: game.AnswerProtect},
+				Purpose: game.Purpose{Answers: game.AnswerProtect, SurvivesSourceOnly: true},
 				Cost:    effects.ManaCost("{U}"),
 				Effect:  effects.ThisGainsKeywordUntilEndOfTurn("shroud", "Morphling — shroud until end of turn"),
 			},

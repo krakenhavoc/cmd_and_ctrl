@@ -411,8 +411,14 @@ type SnapshotPayload struct {
 	// out-of-order delivery: same Generation, Seq must not decrease;
 	// a Generation change means "discard what you were tracking and
 	// render this frame regardless of its Seq". See docs/protocol.md.
-	Generation uint64   `json:"generation"`
-	Game       GameView `json:"game"`
+	Generation uint64 `json:"generation"`
+	// RestoredSeq is the seq this Generation began at: the restore
+	// point's own. It is on the first frame a connection gets, and
+	// omitted at generation 0. A returning client that had rendered a
+	// higher one lost actions to the restart, even when the table has
+	// since been played past the seq it held.
+	RestoredSeq uint64   `json:"restored_seq,omitempty"`
+	Game        GameView `json:"game"`
 	// Annotation tags the replay line this payload produced with an
 	// out-of-band note about what caused it. Set only on the replay /
 	// crash-dump path (ws.Room.captureLocked); the WebSocket snapshot

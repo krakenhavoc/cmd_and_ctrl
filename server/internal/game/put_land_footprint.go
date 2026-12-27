@@ -307,7 +307,7 @@ func (g *Game) changesLandsOfLocked(a *triggerAccess, p uuid.UUID) bool {
 func footprintSparesGraveyard(a *triggerAccess) bool {
 	for _, s := range a.steps {
 		switch s.Kind {
-		case FootprintGainLife, FootprintLoseLife, FootprintDraw, FootprintScry, FootprintCreateToken,
+		case FootprintGainLife, FootprintLoseLife, FootprintDraw, FootprintDrawEachPlayer, FootprintScry, FootprintCreateToken,
 			FootprintInvestigate, FootprintPutLandFromHand, FootprintReturnLandYouControl:
 		default:
 			return false

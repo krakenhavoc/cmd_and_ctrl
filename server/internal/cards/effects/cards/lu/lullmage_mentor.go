@@ -36,7 +36,8 @@ func init() {
 				"Lullmage Mentor — create a 1/1 blue Merfolk creature token?"),
 		},
 		Activated: []effects.ActivatedAbility{{
-			Label: "Tap seven untapped Merfolk you control: Counter target spell.",
+			Label:   "Tap seven untapped Merfolk you control: Counter target spell.",
+			Purpose: effects.ForTargets(effects.CountersTarget(0)),
 			Cost: game.AbilityCost{TapOthers: &game.TapOthersCost{
 				Count:  7,
 				Filter: effects.TargetPermanent(tapSeven, effects.HasSubtype("Merfolk")),

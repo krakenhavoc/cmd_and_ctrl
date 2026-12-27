@@ -9636,3 +9636,78 @@ No snapshot, wire or closure-field change: `Phases` is a new field of a footprin
   the turn plan, bind the untap, emit only what they declare, and declare no object.
 
 **Back-out.** Dropping `AddPhases.Footprint`, the step kind and Moraug's `EntryWatch` brings the prompts back.
+
+## Amendment 2026-12-27 (hundred and seventh) — a token whose attack is chosen, and decayed's attack trigger, with footprints (#9067, #8656) · Accepted · S75
+
+1. **Satya's token asks what it attacks.** "Create a tapped and attacking token" names no player, so its controller
+   chooses as the trigger resolves (CR 508.4). The token used to attack the player Satya attacked. The question is
+   `CreateTokensAttackingYourChoice`'s, offered what Satya attacks first, and isn't asked when there is one thing to
+   attack. The {E}{E} and the end-step sacrifice follow as a keyed tail.
+2. **The ninety-seventh amendment's skip still holds, with four limits.** `FootprintCreateTokenCopyOfTarget` now
+   carries that choice (`attackPick`). Another item that only does something public and fixed gives the same choice in
+   either order. The batch asks when another item:
+   - could show the chooser a hidden card first, or has another player decide something as it resolves;
+   - could put a planeswalker or battle onto the battlefield, or make something one;
+   - changes a planeswalker or battle that can be attacked (each is read);
+   - could take a player out of the game.
+
+   So Satya beside a draw or a scry asks where it didn't before. Beside Goldspan Dragon's Treasure and Aethergeode
+   Miner's {E}{E} it still doesn't.
+3. **`FootprintScheduleForObject`** ("schedule_for_object"): decayed's attack trigger (CR 702.147a) creates one delayed
+   trigger about the creature in `Params.Object`, whether or not it is still there. That reads nothing, emits nothing
+   and changes no object, player or zone. A swing of decayed Zombies now asks for no order as it attacks; #8656's
+   first half did the same for the sacrifices. Those are ordered on their own when they trigger, so a death watcher
+   still brings that prompt.
+
+### Tests
+
+- `trigger_independence_satya_attack_9067_test.go`: the choice, at each player and at a planeswalker; both orders beside a Treasure end
+  alike; beside a draw it asks. `game/attack_pick_footprint_test.go`: each thing the choice conflicts with, and what it
+  doesn't.
+- `trigger_independence_decayed_8656_test.go`: five decayed Zombies attacking, alone and beside Goldspan Dragon.
+  `trigger_footprint_keyed_test.go`: the body schedules one delayed trigger about its source and does nothing else.
+
+**Back-out.** Removing `decayed/schedule` from `keyedBodyFootprints`, and Satya's `footprints` method, brings the
+prompts back.
+
+## Amendment 2026-12-27 (hundred and eighth) — plain counters, draws and life, and counts of the board (#9070) · Accepted · S75
+
+The trig114 audit (#9070) listed the arena decks' rows that still declared nothing though every step they take could be
+described. They were hand-written closures. They are `Do` steps now, and each does what it did.
+
+1. **Plain steps.** "Put a +1/+1 counter on this" (Exemplar of Light, Tireless Tracker), a counter on a chosen target
+   (Duskshell Crawler, Singer of Swift Rivers), "draw a card and lose 1 life" (Dusk Legion Zealot) and "destroy, then
+   gain life" (Lamentation) use the steps other rows use.
+2. **`FootprintDrawEachPlayer`** ("draw_each_player"; Scrawling Crawler, Stormfist Crusader) is `FootprintDraw` for every
+   player still in the game. Two such draws commute, a library a draw could empty is the elimination rule's, and a
+   watcher of draws is the reactor rule's.
+3. **`FootprintCondAnyPlayerLostLife`** ("any_player_lost_life", Y'shtola) reads a tally that only rises. While the
+   item's controller is one of the players it holds for, nothing in the batch can make it false. Otherwise each player it
+   holds for is read, so an item that could take one out of the game conflicts. One that doesn't hold yet is refused.
+4. **Two steps read one more event.** `FootprintCounterOnSubject` reads a permanent turned face up, with its types read
+   through the layers, since Salt Road Ambushers counts only a creature. `FootprintCasterDraws` reads the player who
+   played a land (Horn of Greed).
+5. **Counts.** A row whose amount is counted as it resolves declares the read, then its steps. Creatures, attackers,
+   Deserts and Vampires read the board (`FootprintCondBoard`), and Izoni reads her controller's graveyard. "For each
+   opponent you have" (Chittering Witch) reads `FootprintCondOpponents`, every other player still in the game, which only
+   an item that can take a player out changes.
+6. **`AmountFromBoard`** marks a counted draw or loss. The elimination rule needs a number no smaller than the real one,
+   so it uses the controller's creatures, or their permanents with the step's subtype. That holds because the step reads
+   the board, so any item that could change the count conflicts. It is refused after a step of the item's own that
+   changes the battlefield.
+7. **A static that reads a library's size** now counts as one that reads cards (`layerStatics.anyCards`). It was missed,
+   so this can only add prompts.
+
+**Still asks, on purpose.** Fight Rigging reads its creature's power after the counter lands and then may play a hidden
+card. Summon: Yojimbo's chapter IV is a final chapter: the Saga is sacrificed once it leaves the stack (CR 714.4), partway
+through the batch, and no step says so.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_counters_and_draws_9070_test.go`, `…_board_counts_9070_test.go` and
+  `…_opponent_counts_9070_test.go`: batches with no prompt whose orders end alike when asked for, and batches that must
+  still ask, most of them shown to end differently.
+- `game/board_amount_footprint_test.go`: the bound, and when it is refused. `footprint_conformance_test.go`: a case for
+  each new step.
+
+**Back-out.** Restoring the closures, or dropping a primitive's `footprints()`, brings the prompts back.

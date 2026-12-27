@@ -32,7 +32,7 @@ func init() {
 			}),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.LandfallPaying("Undergrowth Champion — put a +1/+1 counter on it", game.LandfallPayoff{Counters: 1}, effects.PutCounterOnSelf),
+			effects.LandfallPaying("Undergrowth Champion — put a +1/+1 counter on it", game.LandfallPayoff{Counters: 1}, effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
 		},
 	})
 }

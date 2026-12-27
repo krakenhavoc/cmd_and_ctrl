@@ -66,10 +66,18 @@ func readFrame(t *testing.T, conn *websocket.Conn) protocol.Frame {
 	}
 }
 
-// readRawFrame reads the next frame, whatever its kind.
+// frameWait bounds the read of a frame that must arrive. A read returns
+// as soon as the frame does, so the bound costs a passing test nothing.
+// It is long because a CI machine can stop for some seconds: at 2 s, a
+// pause like that fails a test whose server is healthy (#9129). A test that
+// expects NO frame sets its own short deadline and does not use this.
+const frameWait = 15 * time.Second
+
+// readRawFrame reads the next frame, whatever its kind. The frame must
+// arrive: a read that times out fails the test.
 func readRawFrame(t *testing.T, conn *websocket.Conn) protocol.Frame {
 	t.Helper()
-	_ = conn.SetReadDeadline(time.Now().Add(2 * time.Second))
+	_ = conn.SetReadDeadline(time.Now().Add(frameWait))
 	_, raw, err := conn.ReadMessage()
 	if err != nil {
 		t.Fatalf("ws read: %v", err)

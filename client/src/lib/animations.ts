@@ -345,8 +345,8 @@ function strikeAllowed(): boolean {
 }
 
 // effectsAllowed gates the generic table effects (ADR 0209): the master
-// switch and animations.effects. Reduced motion is the caller's, as for
-// combat (accessibility.reduceMotion is never pushed in here).
+// switch and animations.effects. Reduced motion turns the master switch off
+// here (settings.ts); the caller still decides what shows instead.
 export function effectsAllowed(): boolean {
   return cfg.enabled && cfg.effects !== "off";
 }

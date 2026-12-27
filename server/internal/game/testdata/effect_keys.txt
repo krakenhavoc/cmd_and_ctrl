@@ -5405,6 +5405,7 @@ tail attacking-tokens/nacatl-war-pride-exile-the-tokens
 tail attacking-tokens/phantom-steed-sacrifice-at-end-of-combat
 tail attacking-tokens/redoubled-stormsinger-next
 tail attacking-tokens/sandstorm-crasher-sacrifice-the-token
+tail attacking-tokens/satya-aetherflux-genius-energy-and-sacrifice
 tail attacking-tokens/sauron-the-necromancer-exile-the-wraith
 tail attacking-tokens/tilonallis-summoner-exile-unless-blessed
 tail attacking-tokens/uss-stargazer-exile-the-illusion

@@ -38,8 +38,12 @@ func unreleased(c cards.Card, legal string) bool {
 // unreleased card says so and when it comes out.
 func notLegalMessage(c cards.Card, format, legal string) string {
 	if unreleased(c, legal) {
-		return fmt.Sprintf("%q is not released yet (it comes out %s), so it is not legal in the %s format%s",
-			c.Name, c.ReleasedAt, format, casualPreviewHint)
+		return fmt.Sprintf("%q is not released yet (it comes out %s), so it is not legal in %s%s",
+			c.Name, c.ReleasedAt, formatWord(format), casualPreviewHint)
 	}
-	return fmt.Sprintf("%q is not legal in the %s format (status: %q)%s", c.Name, format, legal, casualHint)
+	why := "not legal"
+	if legal == "banned" {
+		why = "banned"
+	}
+	return fmt.Sprintf("%q is %s in %s: take it out%s", c.Name, why, formatWord(format), casualHint)
 }

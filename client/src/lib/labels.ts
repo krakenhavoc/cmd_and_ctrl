@@ -2033,8 +2033,11 @@ export const LABEL_SPECS = {
     name: "Make a new link",
     kind: "text",
     role: "button",
-    owners: ["lib/components/stats/ShareStatsDialog.svelte"],
-    doc: "the share dialog, with a link: mints a new one, and the old one stops working",
+    owners: [
+      "lib/components/stats/ShareStatsDialog.svelte",
+      "lib/components/FriendLinkCard.svelte",
+    ],
+    doc: "the share dialog, with a link, and your friend link on #/friends: mints a new one, and the old one stops working",
   }),
   copyShareLink: label({
     name: "Copy link",
@@ -3084,7 +3087,7 @@ export const LABEL_SPECS = {
     kind: "text",
     role: "button",
     owners: ["lib/components/FriendLinkCard.svelte"],
-    doc: "copies your friend link on #/friends, making one the first time: anyone with it can send you a friend request without having shared a table (ADR 0213 slice 7)",
+    doc: "copies your friend link on #/friends, making one when none is live: anyone with it can send you a friend request without having shared a table; a live link made on another device can't be copied, and it says so (ADR 0213 slice 7)",
   }),
   addByFriendLink: label({
     name: "Send a friend request",

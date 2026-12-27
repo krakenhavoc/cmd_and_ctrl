@@ -66,13 +66,13 @@ func S82OldB429PermanentsYouControl(ctx *Context) int {
 
 // S82OldB429TuckThisAndTarget is Void Stalker's ability: "Put this creature and
 // target creature on top of their owners' libraries, then those players shuffle
-// their libraries." Each creature still on the battlefield goes on top of its
-// owner's library as one simultaneous move; the tail then shuffles the owner of
+// their libraries." Each creature still on the battlefield (a Stalker that left
+// and came back is a new object, CR 400.7) goes on top of its owner's library as one simultaneous move; the tail then shuffles the owner of
 // each card that reached a library (a player who owns both shuffles once).
 func S82OldB429TuckThisAndTarget(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
 	var ids []uuid.UUID
-	if OnBattlefield(g, item.SourceCardID) {
+	if SourceIsStillThisPermanent(g, item) {
 		ids = append(ids, item.SourceCardID)
 	}
 	if t, ok := FirstTargetCard(item); ok && ctx.IsTargetLegal(t) && OnBattlefield(g, t.ID) {

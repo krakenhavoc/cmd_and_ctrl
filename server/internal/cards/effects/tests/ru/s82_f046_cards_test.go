@@ -445,3 +445,33 @@ func TestF046ChecksAndBalancesLetsTheSpellResolveWhenNobodyDiscards(t *testing.T
 		t.Error("the spell was countered although nobody discarded")
 	}
 }
+
+// The opponent leaves with the question open: Zinnia isn't given to them
+// (CR 800.4b), so she is neither untapped nor goaded.
+func TestF046ZinniaStaysWhenTheOpponentLeavesBeforeTheAnswer(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	effectstest.AdvanceToMain(t, g)
+	zinnia := effectstest.B12Push(g, me.ID, "Zinnia, Born for the Stage", "Legendary Creature — Bird Bard", f046ZinniaOracle, 2, 4)
+	effectstest.B16Tap(g, zinnia)
+	effectstest.EndTurn(t, g)
+	effectstest.AdvanceTo(t, g, game.StepBeginCombat)
+	effectstest.PassPriorityAroundTable(t, g)
+	ask := effectstest.LatestChoiceOfKind(g, game.PendingChoiceConfirm)
+	if ask == nil {
+		t.Fatal("no may prompt")
+	}
+	if err := g.Concede(opp.ID); err != nil {
+		t.Fatal(err)
+	}
+	if err := g.ResolveConfirm(ask.ID, me.ID, true); err != nil {
+		t.Fatal(err)
+	}
+	c, ok := effectstest.BattlefieldCard(g, zinnia)
+	if !ok {
+		t.Fatal("Zinnia left the battlefield with a player who never had her")
+	}
+	if c.Controller != me.ID || !c.Tapped || effectstest.LayeredCard(t, g, zinnia).Goaded() {
+		t.Errorf("controller %v, tapped %v, goaded %v; want hers, tapped and not goaded", c.Controller, c.Tapped, effectstest.LayeredCard(t, g, zinnia).Goaded())
+	}
+}

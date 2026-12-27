@@ -31,6 +31,7 @@ func init() {
 			},
 			{
 				Label:   "{W}{W}, {T}, Sacrifice this creature: Counter target spell that targets an enchantment.",
+				Purpose: effects.ForTargets(effects.CountersTarget(0)),
 				Cost:    effects.Plus(effects.ManaCost("{W}{W}"), effects.TapCost(), effects.SacrificeThis()),
 				Targets: effects.TargetSpell("target spell that targets an enchantment", effects.S82OldB812SpellTargetsAnEnchantment()),
 				Effect:  effects.S82OldB700CounterTheTargetItem,

@@ -1917,6 +1917,7 @@ diffs; new frame kinds can be added inside v0 additively.
 |---|---|---|---|
 | `payload.seq` | uint64 | yes | Per-room sequence number, monotonically **non-decreasing only within one `generation`** (#523, [ADR 0044](decisions/0044-surviving-a-deploy.md) decision 5 — see [Connection lifecycle (v0)](#connection-lifecycle-v0) below for the full rewind story). Clients use it, together with `generation`, to detect dropped or out-of-order frames. `seq` is bumped only on successful `action` dispatches (see `Room.Apply` in the server); the initial snapshot a joining client receives reuses the current (not-yet-bumped) value, so a new joiner during an action race may briefly see two consecutive snapshots with identical `seq` — both carrying the same state. Clients must treat snapshots idempotently: duplicate `seq` always means "same state, re-apply is a no-op". |
 | `payload.generation` | uint64 | yes | This room's restore generation: 0 for a room that has never been rebuilt from disk, incremented by one every time a server restart restores it from its last written restore point. A change from the generation of the last snapshot a client rendered means the server rebuilt this room from an earlier point — accept and render the frame regardless of its `seq`, and discard whatever ordering state was being tracked for the old generation. |
+| `payload.restored_seq` | uint64 | no | The `seq` this `generation` began at, which is the restore point's. Only on the first frame of a connection (and its catch-up), and omitted at generation 0. Lower than the highest `seq` a returning client had rendered means that client lost actions to the restart. |
 | `payload.game` | object | yes | Complete `GameView`. See the schema below. |
 
 The `id` field on a snapshot is always empty — snapshots are not correlated
@@ -2857,9 +2858,12 @@ player — most restores land at or after the last thing a connected
 client had already rendered (a clean shutdown, or a game that never
 walked into an unrestorable continuation), and that is not a rewind
 worth mentioning. The toast fires only when the generation change
-*and* the new `seq` is lower than the highest `seq` this client had
-already rendered — a real rewind, visible cards or actions
-disappearing from the board — with the exact copy:
+*and* the table came back at a `seq` lower than the highest this client
+had already rendered — a real rewind, visible cards or actions
+disappearing from the board. That `seq` is `payload.restored_seq`, not
+the frame's own: by the time a slower client is back, the bots or a
+quicker player may have moved the table past what it held. The exact
+copy:
 
 > The table was restored to an earlier point after a server restart
 

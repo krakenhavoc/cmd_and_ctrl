@@ -49,7 +49,10 @@ func vislorAsk(g *game.Game, item *game.StackItem) error {
 	}
 	var options []game.ChoiceOption
 	for _, o := range vislorOpponents(ctx) {
-		options = append(options, game.ChoiceOption{Label: "Have " + effects.AttackTargetName(g, o) + " gain control of it"})
+		options = append(options, game.ChoiceOption{
+			Label:  "Have " + effects.AttackTargetName(g, o) + " gain control of it",
+			Player: o, // the option goes away if they leave with the question open
+		})
 	}
 	if len(options) == 0 {
 		return nil
@@ -64,7 +67,7 @@ func vislorAsk(g *game.Game, item *game.StackItem) error {
 }
 
 // vislorOpponents are the opponents still in the game, in seat order from the
-// controller. The prompt and its answer read the same list.
+// controller.
 func vislorOpponents(ctx *effects.Context) []uuid.UUID {
 	var out []uuid.UUID
 	for _, o := range ctx.Opponents() {
@@ -78,11 +81,21 @@ func vislorOpponents(ctx *effects.Context) []uuid.UUID {
 // vislorAnswer hands Vislor to the chosen opponent and goads it for as long
 // as they control it. An on-disk key: never renamed, never reused.
 var vislorAnswer = effects.OptionPickThen("option-pick/vislor-turlough-deal-with-the-black-guardian", func(ctx *effects.Context, r game.OptionPicked) error {
-	opponents := vislorOpponents(ctx)
-	if r.Index < 0 || r.Index >= len(opponents) {
+	if r.Option == nil || r.Option.Label == vislorKeepLabel {
 		return nil
 	}
-	self, opp, you := ctx.Item.SourceCardID, opponents[r.Index], ctx.Controller()
+	// The option says who: the list of opponents may be shorter now than when
+	// the question was asked. A question saved before the options named their
+	// player is read by its place in the list, as it was then.
+	opp := r.Option.Player
+	if opp == uuid.Nil {
+		opponents := vislorOpponents(ctx)
+		if r.Index < 0 || r.Index >= len(opponents) {
+			return nil
+		}
+		opp = opponents[r.Index]
+	}
+	self, you := ctx.Item.SourceCardID, ctx.Controller()
 	if !effects.OnBattlefield(ctx.Game, self) || ctx.IsNewSourceObject(self) {
 		return nil
 	}

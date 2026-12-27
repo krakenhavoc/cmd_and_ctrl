@@ -39,15 +39,7 @@ func init() {
 			),
 			effects.On(game.EventLTB, effects.SocB13EnchantmentYouControlWasPutIntoAGraveyard,
 				"Neva — put a +1/+1 counter on Neva, then scry 1",
-				nevaCounterThenScry),
+				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}, effects.Scry{N: 1})),
 		},
 	})
-}
-
-// nevaCounterThenScry is "put a +1/+1 counter on Neva, then scry 1".
-func nevaCounterThenScry(g *game.Game, item *game.StackItem) error {
-	if err := effects.PutCounterOnSelf(g, item); err != nil {
-		return err
-	}
-	return effects.Scry{N: 1}.Apply(effects.NewContext(g, item))
 }

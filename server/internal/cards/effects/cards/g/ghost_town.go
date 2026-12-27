@@ -27,7 +27,7 @@ func init() {
 		ManaAbilities: []effects.ManaAbility{effects.PainlessColorless()},
 		Activated: []effects.ActivatedAbility{{
 			Label:     "{0}: Return this land to its owner's hand. Activate only if it's not your turn.",
-			Purpose:   game.Purpose{Answers: game.AnswerSurvive},
+			Purpose:   game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 			Cost:      effects.ManaCost("{0}"),
 			Condition: func(g *game.Game, controller, _ uuid.UUID) bool { return effects.OldB443NotYourTurn(g, controller) },
 			Effect:    effects.ReturnThisPermanentToOwnersHand,

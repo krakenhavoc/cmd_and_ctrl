@@ -27,7 +27,7 @@ func init() {
 		Name:         "Chandra's Flame Wave",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target player"),
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 2)),
+		Purpose:      effects.HittingUntargetedPermanents(effects.ForTargets(effects.DamageToTarget(0, 2))),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			t, ok := effects.FirstLegalTarget(ctx)
 			if !ok {

@@ -21,6 +21,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{G}{G}: Counter target black spell.",
+			Purpose: effects.ForTargets(effects.CountersTarget(0)),
 			Cost:    effects.ManaCost("{G}{G}"),
 			Targets: effects.TargetSpell("target black spell", effects.OfColor("B")),
 			Effect:  effects.CounterTheChosenSpell,

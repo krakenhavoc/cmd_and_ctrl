@@ -557,6 +557,39 @@ func (g *Game) settleOrphanedHandoffLocked() {
 	g.AttackHandoff = nil
 }
 
+// unstageDepartedAttacksLocked runs as a player leaves the game while the
+// active player may be part-way through declaring attackers. A staged
+// creature whose target is no longer something its controller could attack
+// is taken back, untapped, to be declared again: the player who left, a
+// permanent that left with them, or a planeswalker or battle that came
+// back to the attacking player as the departed player's control of it
+// ended. A locked-in attacker is left alone; it stays an attacking
+// creature. Mana already paid to attack with a creature taken back is not
+// returned.
+//
+// Reports whether a declaration that the next boundary would lock in is
+// still being made. An open handoff to another declarer is not one: the
+// boundary leaves it alone (commitAttackDeclarationLocked).
+//
+// Caller must hold g.mu in write mode.
+func (g *Game) unstageDepartedAttacksLocked() bool {
+	if g.State != StateActive || g.Turn.Step != StepDeclareAttackers {
+		return false
+	}
+	g.settleOrphanedHandoffLocked()
+	for _, c := range g.stagedAttackersLocked() {
+		if g.classifyAttackTargetLocked(c.AttackingTarget) != AttackTargetNone &&
+			g.defendingPlayerForAttackLocked(c.AttackingTarget) != c.Controller {
+			continue
+		}
+		g.removeFromCombatLocked(c)
+		if g.attackTapsLocked(c) {
+			g.setAttackTapLocked(c, false)
+		}
+	}
+	return g.attackDeclarationPendingLocked() && !g.attackHandoffOpenLocked()
+}
+
 // freeAttackAvailableLocked reports whether c could be pointed at some
 // target without paying anything (CR 508.1h's tax): a target it may
 // attack, that no count limit or requirement refuses it, at no price.

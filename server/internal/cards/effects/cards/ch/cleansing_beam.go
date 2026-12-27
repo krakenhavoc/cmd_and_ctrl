@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "5c208258-f987-4d41-8eee-62e188d47ffb",
 		Name:         "Cleansing Beam",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.DamageToTarget(0, 2))},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.DamageToTarget(0, 2)), HitsUntargetedPermanents: true},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.RadianceDamage(ctx, 2, game.KeyedTail{})

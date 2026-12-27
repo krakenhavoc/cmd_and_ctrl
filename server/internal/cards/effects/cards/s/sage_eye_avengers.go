@@ -31,11 +31,7 @@ func init() {
 				return nil
 			}
 			g.RecomputeLayersIfStaleLocked()
-			power := effects.DepartedCreaturePower(g, item.SourceCardID)
-			if src, ok := g.LookupCardForEffect(item.SourceCardID); ok && effects.OnBattlefield(g, item.SourceCardID) {
-				power = src.CurrentPower()
-			}
-			if c.CurrentPower() >= power {
+			if c.CurrentPower() >= effects.SourcePowerNow(ctx) {
 				return nil
 			}
 			return effects.BounceToHand{Target: id}.Apply(ctx)
