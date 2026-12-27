@@ -118,6 +118,14 @@ type k8089Board struct {
 // trigger-order prompt opened, and the final game.
 func k8089Play(t *testing.T, b k8089Board, mode string) (asked bool, final string) {
 	t.Helper()
+	g, mine := k8089Table(t, b, mode)
+	asked = k8089Settle(t, g, mine, mode == "reversed")
+	return asked, k8089Final(g)
+}
+
+// k8089Table is k8089Play's table with the spell cast and nothing settled.
+func k8089Table(t *testing.T, b k8089Board, mode string) (*game.Game, uuid.UUID) {
+	t.Helper()
 	g := effectstest.NewCatalogGame(t)
 	me, opp := g.Seats[g.Turn.ActiveSeat], g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
 	effectstest.AdvanceToMain(t, g)
@@ -146,8 +154,7 @@ func k8089Play(t *testing.T, b k8089Board, mode string) (asked bool, final strin
 		}
 	}
 	effectstest.CastNoncreature(t, g)
-	asked = k8089Settle(t, g, mine, mode == "reversed")
-	return asked, k8089Final(g)
+	return g, mine
 }
 
 // k8089Settle passes priority until the stack is empty, aims every target

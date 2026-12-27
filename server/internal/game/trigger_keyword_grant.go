@@ -306,6 +306,9 @@ func (g *Game) keywordReaderLocked(set bool) (card string, reads bool) {
 		if other(c) || (c.AttachedTo.Kind == TargetCard && c.AttachedTo.ID != uuid.Nil && c.HasSubtype("Aura")) {
 			return whyCardName(*c), true
 		}
+		// A backstop: every effect that hands out a bundle is refused
+		// above, as a static with GrantAbilities, a grantAbilities mod or
+		// an effect type not listed.
 		for _, ga := range layeredGrants(c) {
 			if len(bundleStatics(ga.Key)) > 0 {
 				return whyCardName(*c), true
