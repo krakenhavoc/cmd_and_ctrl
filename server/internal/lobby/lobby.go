@@ -1845,6 +1845,7 @@ func (l *Lobby) addBot(id uuid.UUID, name, tier, deckID, deckName string, cards 
 	if err := l.botSeatFitsLocked(); err != nil {
 		return GameMeta{}, uuid.Nil, err
 	}
+	name = freeBotName(entry.meta.Players, name)
 	var p *game.Player
 	var err error
 	broadcast, err = l.applyLocked(id, entry, func() error {
