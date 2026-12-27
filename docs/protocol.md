@@ -1774,7 +1774,8 @@ Neither is in the engine, its snapshot or its undo ring.
 The hub does not send a frame the moment a connection opens or closes.
 The server's away clock looks at every table every 5 seconds and sends
 a table a frame at its current `seq` when anyone's presence, or a
-`movable` mark, changed. A frame at the same `seq` is the same game,
+`movable` mark, changed, and when a seat was away at any moment since the
+last look, even if it is back. A frame at the same `seq` is the same game,
 with fresher presence.
 
 **`stale_seq` error (#8774).** A `pass_priority` that named an `if_seq`

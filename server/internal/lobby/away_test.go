@@ -28,11 +28,18 @@ type fakeAway struct {
 	mu        sync.Mutex
 	state     map[uuid.UUID]string
 	since     map[uuid.UUID]time.Time
+	last      map[uuid.UUID]time.Time
 	refreshed int
 }
 
 func newFakeAway() *fakeAway {
-	return &fakeAway{state: map[uuid.UUID]string{}, since: map[uuid.UUID]time.Time{}}
+	return &fakeAway{state: map[uuid.UUID]string{}, since: map[uuid.UUID]time.Time{}, last: map[uuid.UUID]time.Time{}}
+}
+
+func (f *fakeAway) SeatLastAway(_, seat uuid.UUID) time.Time {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.last[seat]
 }
 
 func (f *fakeAway) SeatPresence(_, seat uuid.UUID) (string, time.Time) {
@@ -51,6 +58,9 @@ func (f *fakeAway) set(seat uuid.UUID, state string, since time.Time) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.state[seat], f.since[seat] = state, since
+	if state != "" {
+		f.last[seat] = since
+	}
 }
 
 func (f *fakeAway) refreshes() int {
@@ -404,4 +414,45 @@ func TestAStandInComesBackAfterARestart(t *testing.T) {
 
 func adminPrincipal() auth.Principal {
 	return auth.Principal{Role: auth.RoleAdmin, AdminID: uuid.New()}
+}
+
+// #9132: a frame can say a seat is offline and the seat be back before
+// the away clock looks. After a restart that is every table's first look.
+func TestASeatThatCameBackBetweenLooksIsSentAFreshFrame(t *testing.T) {
+	s := newAwayStack(t)
+	bo := s.bob.PlayerID
+
+	// The first look after a restart: Bo was shown offline, and is back.
+	s.away.set(bo, "", time.Time{})
+	s.l.TickAway()
+	if got := s.away.refreshes(); got != 1 {
+		t.Fatalf("first look at a table whose seat was away and is back: %d frames, want 1", got)
+	}
+	s.l.TickAway()
+	if got := s.away.refreshes(); got != 1 {
+		t.Fatalf("a second look with nothing new sent a frame (%d in all)", got)
+	}
+
+	// Gone and back between two looks.
+	s.away.set(bo, protocol.PresenceOffline, s.start.Add(time.Second))
+	s.away.set(bo, "", time.Time{})
+	s.l.TickAway()
+	if got := s.away.refreshes(); got != 2 {
+		t.Fatalf("a seat gone and back between two looks: %d frames in all, want 2", got)
+	}
+	s.l.TickAway()
+	if got := s.away.refreshes(); got != 2 {
+		t.Fatalf("the look after it sent another frame (%d in all)", got)
+	}
+}
+
+// A table nobody has been away from is not sent a frame for being new.
+func TestTheFirstLookAtATableNobodyLeftSendsNothing(t *testing.T) {
+	s := newAwayStack(t)
+	fresh := newFakeAway()
+	s.l.SetAwayPresence(fresh)
+	s.l.TickAway()
+	if got := fresh.refreshes(); got != 0 {
+		t.Fatalf("sent %d frames, want none", got)
+	}
 }
