@@ -3274,7 +3274,7 @@ information included. The shape reflects that:
 |---|---|
 | Admin-only to mint | same admin gate as `POST /games` (`requireAdmin`). A player seated at the table cannot mint one, not even for their own seat, unless they are an allowlisted admin. |
 | Minted, never derived | 32 bytes from `crypto/rand`. Not a function of the game ID, seat index, player ID or invite token. |
-| Short TTL | 15 minutes (`lobby.ReclaimTTL`), reported in the response as `expires_at` + `ttl_seconds` so the host can see what they handed out. |
+| Short TTL | 15 minutes (`lobby.ReclaimTTL`), reported in the response as `expires_at` + `ttl_seconds` so the admin can see what they handed out. |
 | Single use | redemption consumes it under the lobby mutex; a second presentation is indistinguishable from a forgery. |
 | Returns a seat, never creates one | the seat must already exist in `GameMeta.Players` at mint time **and** again at redemption. `JoinWithIdentity` is not widened. |
 | Not stored, not logged | held in memory keyed by the SHA-256 of the token, never written to `GameMeta` or to disk, never logged. |

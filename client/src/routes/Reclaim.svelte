@@ -3,12 +3,13 @@
   import { redeemSeatReclaim } from "../lib/api";
   import { navigate } from "../lib/router";
   import { LobbyApiError } from "../lib/session";
+  import AskAdminLink from "../lib/components/AskAdminLink.svelte";
   import Icon from "../lib/components/Icon.svelte";
   import Page from "../lib/components/Page.svelte";
 
   // Reclaim is the landing page for an admin-minted seat-reclaim
-  // link (#/games/:id/reclaim?t=<ticket>). The host generates one
-  // from the lobby when a player has lost their session mid-game —
+  // link (#/games/:id/reclaim?t=<ticket>). A site admin generates one
+  // from Tables when a player has lost their session mid-game —
   // closed tab, cleared storage, new device — and the invite link
   // can no longer help them, because seats cannot be claimed once
   // the table is underway.
@@ -40,7 +41,7 @@
     if (ran) return;
     ran = true;
     if (!ticket) {
-      error = "This link is missing its ticket — ask your host to send a fresh one.";
+      error = "This link is missing its ticket. Ask a site admin for a fresh one.";
       return;
     }
     try {
@@ -51,7 +52,7 @@
       error =
         err instanceof LobbyApiError
           ? err.message.replace(/^lobby: i/, "I")
-          : "could not return you to your seat — ask your host for a fresh link";
+          : "Couldn’t return you to your seat. Ask a site admin for a fresh link.";
     }
   }
 </script>
@@ -66,7 +67,7 @@
         </p>
         <p class="help">
           Reclaim links are single use and expire quickly, on purpose — they let whoever holds one
-          play as you. Ask your host to generate another from the lobby.
+          play as you. A site admin can make you another. <AskAdminLink />
         </p>
         <div class="frow">
           <a class="btn-link" href="#/login">Go to sign in</a>

@@ -20,8 +20,10 @@ describe("GUEST_RETURN_ADVICE", () => {
     expect(GUEST_RETURN_ADVICE).not.toContain("spectator link");
   });
 
-  it("names who to ask", () => {
-    expect(GUEST_RETURN_ADVICE).toContain("host");
+  // #8872: the host is refused with 403, so only an admin is named.
+  it("names who can make one", () => {
+    expect(GUEST_RETURN_ADVICE).toContain("site admin");
+    expect(GUEST_RETURN_ADVICE).not.toContain("host");
   });
 });
 

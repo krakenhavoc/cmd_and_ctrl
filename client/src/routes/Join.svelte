@@ -18,6 +18,7 @@
   import DeckPowerBadge from "../lib/components/DeckPowerBadge.svelte";
   import Icon from "../lib/components/Icon.svelte";
   import AgentChip from "../lib/components/AgentChip.svelte";
+  import AskAdminLink from "../lib/components/AskAdminLink.svelte";
   import Page from "../lib/components/Page.svelte";
   import { L } from "../lib/labels";
 
@@ -129,8 +130,8 @@
   // signedInReturning is who the tableStarted notice below points a
   // player at (#1475, ADR 0044 decision 4): a signed-in identity (or
   // a player session minted from one) can rejoin through My games in
-  // one click, so it gets that link instead of the guest's "ask your
-  // host" advice.
+  // one click, so it gets that link instead of the guest's "ask a
+  // site admin" advice.
   const signedInReturning = $derived(signedInUserID($session) !== null);
 
   async function joinSignedIn(): Promise<void> {
@@ -289,7 +290,7 @@
             click.
           </p>
         {:else}
-          <p class="help">{GUEST_RETURN_ADVICE}</p>
+          <p class="help">{GUEST_RETURN_ADVICE} <AskAdminLink /></p>
         {/if}
       {:else if tableFull}
         <p class="notice err" role="alert">
