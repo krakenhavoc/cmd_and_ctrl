@@ -278,6 +278,14 @@ type StackConfig struct {
 	// the commander's board price alone, and the bot held Swan Song while
 	// Infernal Grasp took its attacking Veyran (−0.10).
 	CounterSavesCommander bool
+	// PayUnlessReadsOpenMana declines a pay-unless counter
+	// (Purpose.CounterUnlessPays) whose every pick is an opponent's
+	// spell whose controller has the tax in open or floating mana
+	// (payable_tax.go, #9114, judged113). Off (the baseline and
+	// `heuristic-without:PayUnlessReadsOpenMana`) such a pick is priced
+	// as a hard counter, and the bot cast Spell Pierce at a Treasure
+	// Cruise whose caster had 16 mana open.
+	PayUnlessReadsOpenMana bool
 }
 
 // stackDefaults sets the shipped values.
@@ -349,6 +357,8 @@ func stackDefaults(c *StackConfig) {
 	c.StackExileIgnoresIndestructible = true
 	// #8568: a counter saves the commander's tax, not its body alone.
 	c.CounterSavesCommander = true
+	// #9114: no pay-unless counter at a caster who can pay.
+	c.PayUnlessReadsOpenMana = true
 }
 
 // stackBaseline turns off what BaselineConfig leaves out.
@@ -388,4 +398,5 @@ func stackBaseline(c *StackConfig) {
 	c.StackTriggerSweeps = false
 	c.StackExileIgnoresIndestructible = false
 	c.CounterSavesCommander = false
+	c.PayUnlessReadsOpenMana = false
 }
