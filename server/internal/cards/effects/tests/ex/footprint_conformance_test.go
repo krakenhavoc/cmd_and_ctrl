@@ -330,6 +330,8 @@ var footprintConformanceCases = map[string]conformanceCase{
 	},
 	"DamageController:departed": {step: effects.DamageController{N: 2}, departed: true},
 	"TargetPlayerLosesLife":     {step: effects.TargetPlayerLosesLife{N: 2}, targetPlayer: true},
+	// #8719: Vein Ripper's "target opponent loses 2 life and you gain 2 life".
+	"TargetPlayerLosesYouGain": {step: effects.TargetPlayerLosesYouGain{N: 2}, targetPlayer: true},
 	// #7754: Hellrider's ping, and "to defending player" as it resolves.
 	"DamageAttackedPlayer": {step: effects.DamageAttackedPlayer{N: 2}, attacked: true},
 	// #7824: Underworld Dreams' and Sheoldred's opponent who drew.

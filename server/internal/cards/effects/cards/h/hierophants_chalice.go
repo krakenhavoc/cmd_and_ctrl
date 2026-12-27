@@ -27,7 +27,7 @@ func init() {
 			Label:    "{T}: Add {C}",
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Hierophant's Chalice — target opponent loses 1 life and you gain 1 life", effects.DrainTargetOpponentOne),
+			effects.Targeting(effects.WhenThisEnters("Hierophant's Chalice — target opponent loses 1 life and you gain 1 life", effects.Do(effects.TargetPlayerLosesYouGain{N: 1})),
 				effects.TargetPlayer("target opponent", effects.Opponent())),
 		},
 	})
