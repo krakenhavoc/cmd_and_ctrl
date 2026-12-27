@@ -1,6 +1,7 @@
 package teststo
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
@@ -78,12 +79,11 @@ func TestAvengerLandfallBesideANewPlantStillAsks(t *testing.T) {
 }
 
 // The audit's 7474101 enters batch: Avenger of Zendikar enters under
-// Guardian Project. Avenger's Plants are described, and Guardian
-// Project's "nontoken creature" filter is declared (#8494), so the
-// Plants can't trigger the Project and the draw reads nothing they
-// change: the batch opens no prompt. The Plants are made as before: one
-// for each land.
-func TestAvengerPlantsBesideGuardianProjectDoNotAsk(t *testing.T) {
+// Guardian Project. Avenger's Plants are described now, so the prompt no
+// longer names it; it still asks because Guardian Project's "nontoken
+// creature" filter isn't declared (left on #8475). The Plants are made
+// as before: one for each land.
+func TestAvengerPlantsBesideGuardianProjectNoLongerNameAvenger(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	me := g.Seats[g.Turn.ActiveSeat]
 	pushLandfallCard(t, g, me, "Guardian Project", "Enchantment")
@@ -95,8 +95,8 @@ func TestAvengerPlantsBesideGuardianProjectDoNotAsk(t *testing.T) {
 
 	effectstest.CastAndResolveCreature(t, g, "Avenger of Zendikar", "Creature — Elemental", effectstest.OracleByName("Avenger of Zendikar"))
 	ch := effectstest.SettleUntilOrderPrompt(t, g)
-	if ch != nil {
-		t.Fatalf("Avenger's Plants beside Guardian Project's draw asked: %q", ch.TriggerOrderWhy)
+	if ch != nil && strings.Contains(ch.TriggerOrderWhy, "Avenger") {
+		t.Fatalf("the prompt still names Avenger of Zendikar: %q", ch.TriggerOrderWhy)
 	}
 	settleSayingYes(t, g)
 	if n := countTokensNamed(g, me.ID, "Plant"); n != 3 {

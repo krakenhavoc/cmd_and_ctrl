@@ -30,9 +30,7 @@ func init() {
 				return ev.Actor == source.Controller
 			}, "Chasm Skulker — put a +1/+1 counter on this creature",
 				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
-			// #8820: a Squid per +1/+1 counter, declared.
-			effects.TriggerWithPurpose(chasmSkulkerDies(),
-				game.Purpose{Fires: game.FiresSelfDies, TokensCounted: game.TokenCountSourcePlusOneCounters, CreatureTokenPower: 1, CreatureTokenToughness: 1, CreatureTokenKeywords: "islandwalk"}),
+			chasmSkulkerDies(),
 		},
 	})
 }
@@ -43,7 +41,9 @@ func init() {
 // resolves, as the row did.
 func chasmSkulkerDies() game.TriggeredAbility {
 	const label = "Chasm Skulker — create a 1/1 Squid with islandwalk for each +1/+1 counter it had"
-	row := effects.WhenThisDies(label, effects.Do(effects.CreateTokensForItemAmount{Template: effects.TokenCard("1/1 blue Squid with islandwalk"), OrSourcePlusOneCounters: true}))
+	// #8820: a Squid per +1/+1 counter, declared.
+	row := effects.TriggerWithPurpose(effects.WhenThisDies(label, effects.Do(effects.CreateTokensForItemAmount{Template: effects.TokenCard("1/1 blue Squid with islandwalk"), OrSourcePlusOneCounters: true})),
+		game.Purpose{Fires: game.FiresSelfDies, TokensCounted: game.TokenCountSourcePlusOneCounters, CreatureTokenPower: 1, CreatureTokenToughness: 1, CreatureTokenKeywords: "islandwalk"})
 	row.Build = func(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {
 		item := game.NewTriggeredItem(source, label)
 		item.Params.Amount = effects.LastKnownPlusOneCounters(g, source.InstanceID)
