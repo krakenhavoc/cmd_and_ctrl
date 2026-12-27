@@ -3956,7 +3956,7 @@
             {:else if view.state === "lobby"}
               <!-- #8797: a table that has not started looks like an empty
                    board, and only the lobby can start it. -->
-              <div class="att" role="status">
+              <div class="att below-names" role="status">
                 <span class="att-label">Not started</span>
                 <span class="att-text">
                   {notStartedText(view, viewerID)}
@@ -3964,7 +3964,7 @@
                 </span>
               </div>
             {:else if mulligansOpen && !gameEnded}
-              <div class="att mulligan-banner" aria-label={L.openingHandDecisions}>
+              <div class="att mulligan-banner below-names" aria-label={L.openingHandDecisions}>
                 <span class="att-label">Opening hands</span>
                 {#if openingRoll}
                   <span class="opening-roll" style="--seat-color: {seatColor(openingRoll.seat)}">
@@ -5108,19 +5108,22 @@
   /* Opening-hand roll-call: one pill per seat. */
   .mulligan-banner {
     gap: 8px;
-    /* It stays up, so it covers nobody's name (#4537): it hangs below the
-       opponents' names and avatars, where no card is down yet. */
+  }
+  /* The roll-call and "Not started" (#9084) stay up, so they cover nobody's
+     name (#4537): they hang below the opponents' names and avatars, where
+     no card is down yet. */
+  .below-names {
     margin-top: 110px;
   }
   /* Beside a lone opponent's name there is room for it at the top. */
   @media (min-width: 1160px) {
-    :global(.board[data-opp-count="1"]) .mulligan-banner {
+    :global(.board[data-opp-count="1"]) .below-names {
       margin-top: 0;
     }
   }
   /* A phone's strip lies over the seats whatever its height. */
   @media (max-width: 599px) {
-    .mulligan-banner {
+    .below-names {
       margin-top: 0;
     }
   }
