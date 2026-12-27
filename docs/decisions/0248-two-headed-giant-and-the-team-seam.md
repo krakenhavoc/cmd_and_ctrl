@@ -113,6 +113,7 @@ In combat:
   - A teammate's "at the beginning of your upkeep" now triggers. So do suspend's tick, the initiative, the monarch's draw, rad counters and a delayed "your next upkeep", and every active player's `UpkeepsBegun` rises.
   - On a repeat event, an ability that already triggered on an earlier event of the same step does not trigger again. The exception is an ability whose "each player's" or "each opponent's" paragraph refers to "that player" or "that opponent", read from its rules text. So Howling Mine triggers once for each player of the active team, and Baleful Force triggers once.
   - `EventStepBegan` is still announced once. `StepBegan(step, true)` ("at the beginning of combat on your turn") matches any active-team player's source.
+  - *(#9037)* The beginning of combat is announced for the active seat by `EventStepBegan`, and for each other active player by `EventTeammateBeginCombat`, straight after it. The second event exists only under shared team turns; free-for-all and Emperor tables log nothing new. `effects.AtBeginningOfThatPlayersCombat` watches both, for "at the beginning of combat on each player's / each opponent's turn" abilities that refer to that player: Sentinel of the Eternal Watch, Citadel Siege (Dragons), Peace in Our Time, Web of Inertia, Champions of Minas Tirith, Fight or Flight, Jace, Multiverse Architect, Zinnia, Born for the Stage and Kitt Kanto, Mayhem Diva. "Combat on your turn" and "each combat" stay on `EventStepBegan` alone.
 - **CR 502.3: untapping.** Each active player decides which of their own permanents untap, the active seat first, under their own caps and opt-outs (`team_untap.go`). The team's permanents untap together after the last answer.
   - While a teammate is still to be asked, the prompt uses the continuation `choose-cards/untap-choice-team` and carries that teammate's permanents. The paused step is still a restore point.
   - A free-for-all table's prompt is unchanged.
@@ -138,8 +139,6 @@ In combat:
   - Maddening Imp, Siren's Call and Belbe use it. Each has a new continuation key: `option-pick/maddening-imp-active-player`, `option-pick/sirens-call-active-player`, `option-pick/belbe-corrupted-observer-active-player`.
   - A target that reads "the active player" (Nettling Imp, Norritt, Arcum's Whistle) admits either active player's creature, because choosing the target chooses the player (`ControlledByAnActivePlayer`).
 - **Storage Matrix** asks each active player in turn, the active seat first. Each pick narrows the permanents that player controls (`askUntapTypeChoicesLocked`), and the prompt's data is unchanged.
-
-**Known limits, not rules gaps in this slice:** Sentinel of the Eternal Watch's "at the beginning of combat on each opponent's turn ... that player" still triggers once per team turn and targets the active seat's creatures. CR 805.4d would trigger it once for each active player, because the beginning-of-combat event is announced once.
 
 ### 8. Wire
 

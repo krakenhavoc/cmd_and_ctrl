@@ -9,7 +9,7 @@ import (
 //
 //	At the beginning of each player's end step, this enchantment deals 2 damage to that player unless one of their opponents was dealt damage this turn.
 //
-// One trigger at every end step, on the active player; the damage is skipped when any other player was dealt damage this turn (damage dealt, not prevented).
+// One trigger for each player whose end step it is (CR 805.4d), on that player; the damage is skipped when any other player was dealt damage this turn (damage dealt, not prevented).
 //
 // No simplification.
 func init() {
@@ -18,7 +18,7 @@ func init() {
 		Name:         "Antagonism",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.AtEachStep(game.StepEnd, "Antagonism — 2 damage to that player unless an opponent was dealt damage this turn", effects.S82OldB723Antagonism),
+			effects.On(game.EventBeginEndStep, effects.AnyPlayer, "Antagonism — 2 damage to that player unless an opponent was dealt damage this turn", effects.S82OldB723Antagonism),
 		},
 	})
 }

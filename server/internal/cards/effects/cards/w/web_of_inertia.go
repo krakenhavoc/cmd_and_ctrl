@@ -13,7 +13,7 @@ import (
 //	 exile a card from their graveyard. If the player doesn't, creatures
 //	 they control can't attack you this turn."
 //
-// The opponent whose turn it is chooses up to one card from their own
+// The opponent the event names (CR 805.4d) chooses up to one card from their own
 // graveyard; the prompt stops the table, so declare attackers waits for
 // the answer. A player with an empty graveyard can't exile anything and
 // is restricted outright. The restriction is the this-turn attack grant
@@ -28,7 +28,7 @@ func init() {
 		Name:         "Web of Inertia",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventStepBegan, effects.AllOf(effects.StepBegan(game.StepBeginCombat, false), effects.ByAnOpponent),
+			effects.AtBeginningOfThatPlayersCombat(effects.ByAnOpponent,
 				"Web of Inertia — that player may exile a card from their graveyard", webOfInertiaCombat),
 		},
 	})

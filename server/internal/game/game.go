@@ -3068,6 +3068,9 @@ func (g *Game) finishStepEntryLocked(canceled bool) {
 			Label:  string(g.Turn.Step),
 			Step:   g.Turn.Step,
 		})
+		if g.Turn.Step == StepBeginCombat {
+			g.emitTeammatesBeginCombatLocked()
+		}
 	}
 	// S22: CR 603.7 delayed triggered abilities fire on ENTRY to the
 	// step they name. Draining here — before the per-step turn-based

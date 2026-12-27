@@ -132,13 +132,14 @@ var silentEventKinds = map[string]string{
 	"EventConnived":      "every step of a connive is already a line: the draw, the discard and the +1/+1 counter (CR 701.50a); the event exists for \"whenever a creature you control connives\" triggers (#4641)",
 
 	// --- the step spine ----------------------------------------------
-	"EventTurnBegan":          "the first EventStepBegan announces the same boundary to the table; this kind exists for engine consumers after per-turn resets",
-	"EventStepTransition":     silentStepSpine,
-	"EventExtraTurnBegin":     "a replacement-watch sentinel that nothing emits (#2529): a skipped turn is a LogExtraTurnSkipped line and a turn that began is the step spine",
-	"EventBeginUpkeep":        silentStepSpine,
-	"EventBeginDrawStep":      silentStepSpine,
-	"EventBeginPrecombatMain": silentStepSpine,
-	"EventBeginEndStep":       silentStepSpine,
+	"EventTurnBegan":           "the first EventStepBegan announces the same boundary to the table; this kind exists for engine consumers after per-turn resets",
+	"EventStepTransition":      silentStepSpine,
+	"EventExtraTurnBegin":      "a replacement-watch sentinel that nothing emits (#2529): a skipped turn is a LogExtraTurnSkipped line and a turn that began is the step spine",
+	"EventBeginUpkeep":         silentStepSpine,
+	"EventBeginDrawStep":       silentStepSpine,
+	"EventBeginPrecombatMain":  silentStepSpine,
+	"EventTeammateBeginCombat": silentStepSpine,
+	"EventBeginEndStep":        silentStepSpine,
 
 	// --- mana --------------------------------------------------------
 	"EventManaAdded":           silentManaBookkeeping,

@@ -44,6 +44,14 @@ import (
 // declares nothing about its wording, and the text is what the rule is
 // about.
 //
+// # The beginning of combat
+//
+// EventStepBegan announces that step, once, for the active seat. Only
+// abilities that name "that player" need the other active players, so
+// EventTeammateBeginCombat names each of them straight after it, and a
+// table without shared team turns gets no new event. Only those
+// abilities watch it, so no echo is dropped.
+//
 // The bookkeeping is transient: it exists only while the step's events
 // are being emitted, inside one write lock, so it is never on a
 // snapshot or a clone.
@@ -104,6 +112,16 @@ func (g *Game) emitStepEventForActiveTeamLocked(kind EventKind) {
 	for i, id := range players {
 		echo.actor, echo.repeat = id, i > 0
 		g.EmitEvent(Event{Kind: kind, Actor: id})
+	}
+}
+
+// emitTeammatesBeginCombatLocked emits EventTeammateBeginCombat for each
+// active player after the active seat's; none without shared team turns.
+//
+// Caller must hold g.mu in write mode.
+func (g *Game) emitTeammatesBeginCombatLocked() {
+	for _, p := range g.activeTeammatesLocked() {
+		g.EmitEvent(Event{Kind: EventTeammateBeginCombat, Actor: p.ID})
 	}
 }
 
