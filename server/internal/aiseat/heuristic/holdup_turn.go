@@ -23,6 +23,10 @@ package heuristic
 
 // noteHoldUp remembers that this turn's holdUp held hold's card.
 func (p *Policy) noteHoldUp(st *state, hold *planCandidate) {
+	if hold != nil && hold.card != nil {
+		// #9120 (discard_held_up.go).
+		p.noteDiscardHold(st, hold.card.InstanceID, hold.value)
+	}
 	if !p.cfg.HoldUpKeepsTurn || hold == nil || hold.card == nil || hold.card.InstanceID == "" {
 		return
 	}

@@ -240,6 +240,13 @@ type HandConfig struct {
 	// KeepBestPick, which notes the held casts); off in BaselineConfig
 	// and the arena's `heuristic-discardsheld`.
 	DiscardKeepsHeldPick bool
+	// DiscardKeepsHeldUp charges a choose-cards discard pick (a loot's,
+	// a rummage's resolution, a planeswalker's; not the cleanup's) that names the card an earlier window of
+	// this turn's holdUp kept mana open for what that hold was worth
+	// (discard_held_up.go, #9120). Off (BaselineConfig and
+	// `heuristic-without:DiscardKeepsHeldUp`) the held card is priced by
+	// its flat keep value, as before.
+	DiscardKeepsHeldUp bool
 	// DiscardSeesDeadSacrifices charges a spell's additional-cost discard
 	// of a hand card whose own sacrifice cost finds nothing the bot would
 	// give up for it (every permanent its sacrifice can take costs at
@@ -538,6 +545,8 @@ func handDefaults(c *HandConfig) {
 	c.CastBeforeLoot = true
 	// #7177: a held removal card is no free discard.
 	c.DiscardKeepsHeldPick = true
+	// #9120: nor the card this turn's hold-up keeps mana for.
+	c.DiscardKeepsHeldUp = true
 	// #8232: a card its own sacrifice keeps from being cast is a cheap
 	// discard.
 	c.DiscardSeesDeadSacrifices = true
@@ -639,6 +648,7 @@ func handBaseline(c *HandConfig) {
 	c.LandFloorCountsHand = false
 	c.CastBeforeLoot = false
 	c.DiscardKeepsHeldPick = false
+	c.DiscardKeepsHeldUp = false
 	c.ReleaseBeforeCleanup = false
 	c.LastMainKeepsDoomedHeld = false
 	c.CleanupKeepsAnswer = false

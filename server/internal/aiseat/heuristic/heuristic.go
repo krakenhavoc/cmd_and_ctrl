@@ -93,6 +93,10 @@ type Policy struct {
 	// cleanup's discard keeps (Config.CleanupKeepsAnswer,
 	// cleanup_keeps_answer.go).
 	cleanupKept *keptAnswer
+	// discardHolds is the cards held this turn for a later window, with
+	// what each hold was worth (Config.DiscardKeepsHeldUp,
+	// discard_held_up.go).
+	discardHolds *turnPrices
 	// freeThisTurn is the free activations the policy chose this turn
 	// (#2777, free_repeat.go).
 	freeThisTurn *turnFreeActivations
@@ -189,6 +193,7 @@ func (p *Policy) Reset() {
 	p.tail = nil
 	p.heldThisTurn = nil
 	p.cleanupKept = nil
+	p.discardHolds = nil
 	p.freeThisTurn = nil
 	p.grantsThisTurn = nil
 	p.benefitsThisTurn = nil
@@ -270,6 +275,10 @@ type state struct {
 	// cleanupKept is the card this turn's cleanup discard keeps, or ""
 	// (cleanup_keeps_answer.go, #7608).
 	cleanupKept string
+	// heldUp is the cards this turn's holdUp kept mana open for, with
+	// what each hold was worth (Config.DiscardKeepsHeldUp,
+	// discard_held_up.go); nil when there are none.
+	heldUp map[string]float64
 	// wardReadsAttached is Config.WardReadsAttached (#7829).
 	wardReadsAttached bool
 	// landChoices are the legal drops whose sequencing can differ (#4317).
@@ -711,6 +720,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		faceCastPurpose: p.cfg.FaceCastReadsPurpose,
 	}
 	st.cleanupKept = p.keptAtCleanup(st)
+	st.heldUp = p.heldThisTurnPrices(st)
 	p.scaleLifeToStart(st)
 	st.evals = st.w.Evaluate(*v)
 	p.markLockedSeats(st)

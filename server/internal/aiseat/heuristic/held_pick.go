@@ -82,6 +82,8 @@ func (p *Policy) noteHeldPicks(st *state, moves []legal.Move) map[int]heldPick {
 		if b, ok := st.heldPickBest[id]; !ok || v > b.value {
 			st.heldPickBest[id] = heldPickAt{index: i, value: v}
 		}
+		// #9120 (discard_held_up.go): a discard later this turn keeps it.
+		p.noteDiscardHold(st, id, v)
 	}
 	return out
 }
