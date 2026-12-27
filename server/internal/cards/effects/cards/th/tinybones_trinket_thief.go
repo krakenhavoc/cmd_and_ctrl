@@ -63,7 +63,7 @@ func init() {
 // tinybonesOpponentDiscarded is "an opponent discarded a card this turn".
 func tinybonesOpponentDiscarded(g *game.Game, controller uuid.UUID) bool {
 	for _, p := range g.Seats {
-		if p == nil || p.ID == controller || p.Eliminated {
+		if p == nil || !effects.PlayerIsAnOpponent(g, controller, p.ID) || p.Eliminated {
 			continue
 		}
 		if g.TurnTallyFor(p.ID).CardsDiscarded > 0 {

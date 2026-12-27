@@ -13,7 +13,7 @@ import (
 // controller still in the game controls a permanent that matches pred.
 func OldB828OpponentControlsA(g *game.Game, source *game.Card, pred CardPredicate) bool {
 	for _, p := range g.Seats {
-		if p == nil || p.Eliminated || p.ID == source.Controller {
+		if p == nil || p.Eliminated || !PlayerIsAnOpponent(g, source.Controller, p.ID) {
 			continue
 		}
 		if len(PermanentsControlledByMatching(g, p.ID, pred)) > 0 {

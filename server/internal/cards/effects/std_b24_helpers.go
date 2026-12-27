@@ -84,7 +84,7 @@ func B24SelfTargetedByAnOpponentOnce(ev game.Event, source *game.Card, _ game.Ch
 	if ev.Kind != game.EventBecomesTarget || source == nil || ev.CardID != source.InstanceID {
 		return false
 	}
-	if ev.Actor == uuid.Nil || ev.Actor == source.Controller || g.PlayerByIDForEffect(ev.Actor) == nil {
+	if !ActorIsAnOpponent(ev, source, g) || g.PlayerByIDForEffect(ev.Actor) == nil {
 		return false
 	}
 	for i := len(g.Events) - 1; i >= 0; i-- {

@@ -1,8 +1,6 @@
 package cardskr
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -81,7 +79,7 @@ const laezelGithyankiGrant = "laezel-githyanki-warrior/flicker-when-targeted"
 // spell or ability an opponent controls".
 func laezelTargetedByAnOpponent(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 	return ev.Kind == game.EventBecomesTarget && ev.CardID == source.InstanceID &&
-		ev.Actor != uuid.Nil && ev.Actor != source.Controller
+		effects.ActorIsAnOpponent(ev, source, g)
 }
 
 // laezelGithyankiWarriorForms are the five specialized Lae'zels as the dump prints them (TestSpecializeFamiliesMatchTheDump).

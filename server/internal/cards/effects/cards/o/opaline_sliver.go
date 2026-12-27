@@ -1,8 +1,6 @@
 package cardso
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -23,7 +21,7 @@ const opalineSliverGrant = "opaline-sliver/draw"
 // No simplification.
 func init() {
 	t := effects.On(game.EventBecomesTarget, func(ev game.Event, source *game.Card, c game.Characteristic, g *game.Game) bool {
-		return effects.SelfTargetedByASpell(ev, source, c, g) && ev.Actor != uuid.Nil && ev.Actor != source.Controller
+		return effects.SelfTargetedByASpell(ev, source, c, g) && effects.ActorIsAnOpponent(ev, source, g)
 	}, "Opaline Sliver — you may draw a card", effects.Do(effects.DrawCards{N: 1}))
 	t.OptionalPrompt = &game.TriggerOptionalPrompt{Question: "Opaline Sliver — draw a card?"}
 	effects.Register(effects.Spec{

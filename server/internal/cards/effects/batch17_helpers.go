@@ -53,7 +53,7 @@ func B17LandCardsInGraveyard(g *game.Game, player uuid.UUID) int {
 func B17CardTypesInOpponentsGraveyards(g *game.Game, controller uuid.UUID) int {
 	seen := map[string]bool{}
 	for _, p := range g.Seats {
-		if p == nil || p.Eliminated || p.ID == controller || p.Graveyard == nil {
+		if p == nil || p.Eliminated || !PlayerIsAnOpponent(g, controller, p.ID) || p.Graveyard == nil {
 			continue
 		}
 		for _, c := range p.Graveyard.Cards {
@@ -119,7 +119,7 @@ func B17OpponentHasMoreLifeThanAnother(g *game.Game, controller, opp uuid.UUID) 
 		return false
 	}
 	for _, p := range g.Seats {
-		if p == nil || p.Eliminated || p.ID == controller || p.ID == opp {
+		if p == nil || p.Eliminated || !PlayerIsAnOpponent(g, controller, p.ID) || p.ID == opp {
 			continue
 		}
 		if target.Life > p.Life {
@@ -311,7 +311,7 @@ func ASourceAnOpponentControlsDealtDamageToYou(ev game.Event, source *game.Card,
 // an opponent controls was declared attacking, and the source's
 // controller is the defending player.
 func B17OpponentsCreatureAttackedYou(ev game.Event, source *game.Card, g *game.Game) bool {
-	if ev.Kind != game.EventAttack || ev.Actor == uuid.Nil || ev.Actor == source.Controller {
+	if ev.Kind != game.EventAttack || !ActorIsAnOpponent(ev, source, g) {
 		return false
 	}
 	return B17DefendingPlayer(g, ev) == source.Controller

@@ -3,8 +3,6 @@ package cardsj
 import (
 	"strings"
 
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -52,7 +50,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.OnAny([]game.EventKind{game.EventCast, game.EventActivateAbility, game.EventManaAbilityActivated},
 				func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-					if ev.Actor == uuid.Nil || ev.Actor == source.Controller {
+					if !effects.ActorIsAnOpponent(ev, source, g) {
 						return false
 					}
 					named := strings.TrimSpace(source.ChosenName)

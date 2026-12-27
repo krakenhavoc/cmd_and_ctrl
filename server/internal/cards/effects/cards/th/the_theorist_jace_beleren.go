@@ -35,8 +35,8 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{{
 			Watches: []game.EventKind{game.EventBeginDrawStep},
-			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return ev.Actor != uuid.Nil && ev.Actor != source.Controller
+			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				return effects.ActorIsAnOpponent(ev, source, g)
 			},
 			Key: "The Theorist, Jace Beleren — you draw a card",
 			Effect: func(g *game.Game, item *game.StackItem) error {

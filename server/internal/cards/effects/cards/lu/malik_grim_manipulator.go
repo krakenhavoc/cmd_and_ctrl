@@ -60,7 +60,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			enters,
 			effects.On(game.EventSacrifice, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				if ev.Kind != game.EventSacrifice || ev.Actor == uuid.Nil || ev.Actor == source.Controller {
+				if ev.Kind != game.EventSacrifice || !effects.ActorIsAnOpponent(ev, source, g) {
 					return false
 				}
 				c, _ := g.LookupCardForEffect(ev.CardID)

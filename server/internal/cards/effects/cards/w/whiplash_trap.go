@@ -52,7 +52,7 @@ func init() {
 // the battlefield under their control this turn.
 func AnOpponentHadTwoOrMoreCreaturesEnterThisTurn(g *game.Game, controller uuid.UUID) bool {
 	for _, p := range g.Seats {
-		if p == nil || p.ID == controller {
+		if p == nil || !effects.PlayerIsAnOpponent(g, controller, p.ID) {
 			continue
 		}
 		if g.EnteredWithCardTypeThisTurn(p.ID, "creature") >= 2 {

@@ -356,10 +356,22 @@ func ByAnOpponent(ev game.Event, source *game.Card, _ game.Characteristic, g *ga
 // an opponent's (ADR 0248 §6). With no game it reads every other player
 // as one, the free-for-all answer.
 func ActorIsAnOpponent(ev game.Event, source *game.Card, g *game.Game) bool {
-	if ev.Actor == uuid.Nil || source == nil || ev.Actor == source.Controller {
+	if source == nil {
 		return false
 	}
-	return g == nil || g.IsOpponent(source.Controller, ev.Actor)
+	return PlayerIsAnOpponent(g, source.Controller, ev.Actor)
+}
+
+// PlayerIsAnOpponent reports whether pid is an opponent of you (CR
+// 102.3): a player other than you, and at a Two-Headed Giant table one
+// not on your team (ADR 0248 §6). uuid.Nil is nobody's opponent. With no
+// game it reads every other player as one, the free-for-all answer.
+// Caller must hold g's lock, as every trigger condition and effect does.
+func PlayerIsAnOpponent(g *game.Game, you, pid uuid.UUID) bool {
+	if pid == uuid.Nil || pid == you {
+		return false
+	}
+	return g == nil || g.IsOpponent(you, pid)
 }
 
 // AnyPlayer — no condition beyond the event kind: "at the beginning
@@ -505,18 +517,18 @@ func YouCast(spell CardPredicate) When {
 // equal Actor, so Bribery-style search of a DIFFERENT player's
 // library (Actor searching, Target's library) does not read as "the
 // searcher's own", which is stronger than printed.
-func AnOpponentSearchesTheirOwnLibrary(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+func AnOpponentSearchesTheirOwnLibrary(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 	if ev.Label == "shuffle" {
 		return false
 	}
-	return ev.Actor != uuid.Nil && ev.Actor != source.Controller && ev.Actor == ev.Target
+	return ActorIsAnOpponent(ev, source, g) && ev.Actor == ev.Target
 }
 
 // AnOpponentCast — an opponent cast a spell matching `spell` (nil
 // for any spell).
 func AnOpponentCast(spell CardPredicate) When {
 	return func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-		if ev.Kind != game.EventCast || ev.Actor == uuid.Nil || ev.Actor == source.Controller {
+		if ev.Kind != game.EventCast || !ActorIsAnOpponent(ev, source, g) {
 			return false
 		}
 		c, ok := g.LookupCardForEffect(ev.CardID)
@@ -631,7 +643,7 @@ func ThisChangedController(ev game.Event, source *game.Card, _ game.Characterist
 // control. The source is the watcher, not the permanent, so this
 // reads the event's card rather than the source's instance ID.
 func AnOpponentGainedControlOfAPermanentYouOwn(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-	if ev.Kind != game.EventControlChanged || ev.Actor == uuid.Nil || ev.Actor == source.Controller {
+	if ev.Kind != game.EventControlChanged || !ActorIsAnOpponent(ev, source, g) {
 		return false
 	}
 	c, ok := g.LookupCardForEffect(ev.CardID)
@@ -1036,7 +1048,7 @@ func WheneverAnOpponentActivates(label string, of ActivationSourceClause, includ
 		Watches: kinds,
 		Key:     label,
 		AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-			if ev.Actor == uuid.Nil || ev.Actor == source.Controller {
+			if !ActorIsAnOpponent(ev, source, g) {
 				return false
 			}
 			return ActivationSourceMatches(g, ev, of)
@@ -1459,7 +1471,7 @@ func ThisDealtDamageToAnOpponent(ev game.Event, source *game.Card, _ game.Charac
 		return false
 	}
 	p := g.PlayerByIDForEffect(ev.Target)
-	return p != nil && p.ID != source.Controller
+	return p != nil && PlayerIsAnOpponent(g, source.Controller, p.ID)
 }
 
 // AnOpponentCastTheirFirstNoncreatureSpellThisTurn — "Whenever an
@@ -1468,7 +1480,7 @@ func ThisDealtDamageToAnOpponent(ev game.Event, source *game.Card, _ game.Charac
 // before EventCast fires, so the spell that makes the count one is the
 // first; spells cast before the source arrived still count.
 func AnOpponentCastTheirFirstNoncreatureSpellThisTurn(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-	if ev.Kind != game.EventCast || ev.Actor == source.Controller {
+	if ev.Kind != game.EventCast || !ActorIsAnOpponent(ev, source, g) {
 		return false
 	}
 	spell, ok := g.LookupCardForEffect(ev.CardID)
@@ -1547,7 +1559,7 @@ func ThisDealtDamageToAPlayer(ev game.Event, source *game.Card, _ game.Character
 func WheneverOneOrMoreOpponentsEachLoseExactly(n int, label string, effect Effect) game.TriggeredAbility {
 	t := OnAny([]game.EventKind{game.EventChangeLife, game.EventDealDamage},
 		func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-			if ev.Target == uuid.Nil || ev.Target == source.Controller {
+			if !PlayerIsAnOpponent(g, source.Controller, ev.Target) {
 				return false
 			}
 			if ev.Kind == game.EventChangeLife && ev.Amount >= 0 {
@@ -1609,7 +1621,7 @@ func ThisAttackedAlone(ev game.Event, source *game.Card, c game.Characteristic, 
 // permanent, or the spell still on the stack), and the amount is the
 // event's.
 func ASourceYouControlDealtNoncombatDamageToAnOpponent(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-	if ev.Combat || ev.Amount <= 0 || ev.Target == source.Controller || g.PlayerByIDForEffect(ev.Target) == nil {
+	if ev.Combat || ev.Amount <= 0 || !PlayerIsAnOpponent(g, source.Controller, ev.Target) || g.PlayerByIDForEffect(ev.Target) == nil {
 		return false
 	}
 	controller, ok := B34DamageSourceController(ev, g)
@@ -1660,7 +1672,7 @@ func YouTappedAnOpponentsCreature(ev game.Event, source *game.Card, _ game.Chara
 		return false
 	}
 	c, ok := g.LookupCardForEffect(ev.CardID)
-	return ok && c.IsCreature() && c.Controller != source.Controller
+	return ok && c.IsCreature() && PlayerIsAnOpponent(g, source.Controller, c.Controller)
 }
 
 // YouPayLife — "Whenever you pay life" (Font of Agonies, #6234; CR
@@ -1677,8 +1689,8 @@ func YouPayLife(ev game.Event, source *game.Card, _ game.Characteristic, _ *game
 // library" (Psychic Surgery, Cosi's Trickster; #6215). Watch
 // game.EventLibraryShuffled. Every shuffle counts, a search's included,
 // and a library of zero or one card too (CR 701.24e).
-func AnOpponentShufflesTheirLibrary(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-	return ev.Kind == game.EventLibraryShuffled && ev.Actor != uuid.Nil && ev.Actor != source.Controller
+func AnOpponentShufflesTheirLibrary(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+	return ev.Kind == game.EventLibraryShuffled && ActorIsAnOpponent(ev, source, g)
 }
 
 // ASpellOrAbilityShufflesALibrary — "Whenever a spell or ability causes

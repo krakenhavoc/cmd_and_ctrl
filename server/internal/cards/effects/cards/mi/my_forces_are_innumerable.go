@@ -29,8 +29,8 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.AtYourEndStep("My Forces Are Innumerable — create a 3/3 black Horror",
 				effects.Do(effects.CreateToken{Template: effects.F221HorrorToken(), N: 1})),
-			effects.On(game.EventBeginEndStep, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return effects.B14OpponentsEndStepBegan(ev, source)
+			effects.On(game.EventBeginEndStep, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				return effects.B14OpponentsEndStepBegan(ev, source, g)
 			}, "My Forces Are Innumerable — they may sacrifice two creatures; if they do, abandon this scheme",
 				func(g *game.Game, item *game.StackItem) error {
 					if g.Turn.ActiveSeat < 0 || g.Turn.ActiveSeat >= len(g.Seats) {

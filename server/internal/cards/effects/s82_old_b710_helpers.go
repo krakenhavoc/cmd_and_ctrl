@@ -19,7 +19,7 @@ func OldB710SelfWhileAnOpponentControlsA(pred CardPredicate) func(target *game.C
 			return false
 		}
 		for _, p := range g.Seats {
-			if p == nil || p.Eliminated || p.ID == source.Controller {
+			if p == nil || p.Eliminated || !PlayerIsAnOpponent(g, source.Controller, p.ID) {
 				continue
 			}
 			if len(PermanentsControlledByMatching(g, p.ID, pred)) > 0 {

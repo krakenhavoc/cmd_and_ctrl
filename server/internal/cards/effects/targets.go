@@ -431,9 +431,10 @@ func AnotherTarget(build func(other CardPredicate) *game.TargetSpec) func(game.T
 	}
 }
 
-// Opponent passes for players other than the caster.
+// Opponent passes for the caster's opponents (CR 102.3): never a
+// teammate at a Two-Headed Giant table (ADR 0248 §6).
 func Opponent() PlayerPredicate {
-	return func(_ *game.Game, caster uuid.UUID, p *game.Player) bool { return p.ID != caster }
+	return func(g *game.Game, caster uuid.UUID, p *game.Player) bool { return PlayerIsAnOpponent(g, caster, p.ID) }
 }
 
 // --- spec constructors ------------------------------------------

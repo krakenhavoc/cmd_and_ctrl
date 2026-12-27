@@ -482,15 +482,16 @@ func (c *Context) ManaSpentKnown() bool {
 	return c.Paid().Known()
 }
 
-// Opponents returns the IDs of every seated, non-eliminated player
-// other than the current item's controller, in seat order. "Each
+// Opponents returns the IDs of every seated, non-eliminated opponent
+// of the current item's controller (CR 102.3: never a teammate at a
+// Two-Headed Giant table, ADR 0248 §6), in seat order. "Each
 // opponent" effects (Exsanguinate) iterate this. Added in S20
 // sub-PR 3.
 func (c *Context) Opponents() []uuid.UUID {
 	me := c.Controller()
 	var out []uuid.UUID
 	for _, p := range c.Game.Seats {
-		if p == nil || p.Eliminated || p.ID == me {
+		if p == nil || p.Eliminated || !PlayerIsAnOpponent(c.Game, me, p.ID) {
 			continue
 		}
 		out = append(out, p.ID)
