@@ -23999,7 +23999,13 @@
                   }
                 ],
                 "printed_cost_timing_closed": true,
-                "mana_cost": "{4}{W}{W}"
+                "mana_cost": "{4}{W}{W}",
+                "purpose": {
+                  "sweep": {
+                    "matches": "creatures",
+                    "how": "exile"
+                  }
+                }
               }
             ]
           },
@@ -24228,7 +24234,8 @@
           "source": "00000276-0000-4000-8000-000000000000",
           "cost": {
             "mana": "{W}"
-          }
+          },
+          "answers_now": false
         },
         {
           "type": "activate_mana_ability",
@@ -24473,8 +24480,8 @@
         "source": "00000276-0000-4000-8000-000000000000",
         "name": "Terminus",
         "kind": "cast",
-        "answers_now": null,
-        "why": "Terminus's miracle cast declares a sweep: classed as before"
+        "answers_now": false,
+        "why": "Terminus declares a sweep (#8396), which answers nothing on an empty stack; the miracle grant is what holds"
       },
       {
         "source": "00000279-0000-4000-8000-000000000000",

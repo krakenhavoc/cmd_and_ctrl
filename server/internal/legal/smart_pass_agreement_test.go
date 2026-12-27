@@ -475,7 +475,7 @@ func buildSmartPassFrames(t *testing.T) []smartPassFrame {
 		givePriority(g, me)
 		out = append(out, frameOf(t, g, me, "revealed_miracle_own_draw_step",
 			"the seat's own draw step, stack empty, after its revealed Terminus's miracle trigger resolved; the seat holds a Plains",
-			declared{term: {nil, "Terminus's miracle cast declares a sweep: classed as before"}},
+			declared{term: {verdict(false), "Terminus declares a sweep (#8396), which answers nothing on an empty stack; the miracle grant is what holds"}},
 			true, "a cast under a live miracle grant holds: the holder's next pass would end the grant (#6859)"))
 	}
 	// #6965: an opponent's empty end step is where a draw instant is
