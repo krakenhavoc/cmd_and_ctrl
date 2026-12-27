@@ -1404,9 +1404,25 @@ Left out: a land face (played, not cast), a fused cast (CR 702.102, both halves 
 
 **Measured.** On the probe below (3 seeds × 6,000 random boards of bounce lands, filter lands, Signets, Mind Stone, Sol Ring and basics, 2,638 boards that can pay both spells), stranded held cards fall from 393 on `feat/tap76-1` to 201. 192 boards are fixed and none newly fail.
 
-**Not covered.** Which of a source's mana funds a Signet or a filter land's `{1}` ([#9051](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9051)). A twobrid pip paid with the held colour ([#9052](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9052)). Phyrexian life (#7495).
+**Not covered.** Which of a source's mana funds a Signet or a filter land's `{1}` ([#9051](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9051)). A twobrid pip paid with the held colour ([#9052](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9052)). Both are covered by tap80's amendment below. Phyrexian life (#7495).
 
 **Back-out** is in `tests/a/autotap_tap78_float_colour_test.go`. Reverting the change fails `TestAutoTapPoolKeepsAHeldCardsColourWhenPayingGeneric`, `TestAutoTapFilterLandsFreePickKeepsAHeldCardsColour`, `TestAutoTapPoolKeepsABounceLandsHeldColour`, `TestAutoTapPoolKeepsAHeldColourOnX` and the AutoTap half of `TestPoolSpendForAManualCastIgnoresHeldCards`. `TestAutoTapPoolSpendOrderIsUnchangedWithNothingHeld` and the manual half are guards and pass both ways.
+
+### Amendment 2026-12-27 (tap80): the funding colour and the twobrid pip keep a held card's colour ([#9051](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9051), [#9052](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9052))
+
+**Why.** tap78's `spendWish.keep` reached the pool's generic spend and the executor's free pick, but two more choices still spent the colour a held card needed when other mana from the same taps could pay.
+- **Which mana funds a chain member's `{1}`** (#9051). The costed solver booked a Signet's or a filter land's generic onto the first free slot made before it. Gruul Turf funded Dimir Signet with its `{R}` beside a held `{R}`, and Izzet Boilerworks funded Mossfire Valley with its `{U}` beside a held `{U}`.
+- **A twobrid pip** (#9052, CR 107.4e). The coloured pass pays `{2/B}` in its colour whenever that colour is there (#4177). Orzhov Basilica and a Plains paid it with the Basilica's `{B}` beside a held `{B}`, where `{W}{W}` pays the `{2}`.
+
+**What changes.**
+- **The funding** (`autotap_costed_keep_funding.go`). Once a chain is solved, `keepFunding` moves a member's generic booking off a colour the held cards need more of than the plan leaves open, onto an open single-colour slot of a source already in the plan and made before that member, whose colour is open more than the held cards need. An open slot is a free one, or one booked for the spell's own generic, which the pool pays at cast time in the keep order anyway. The search hands the solver the cast's keep (`searchCostedChains`'s new argument).
+- **The twobrid pip** (`autotap_twobrid_keep.go`). For an auto-paid cast with a keep, the pool also allocates the cost with each twobrid pip of a needed colour paid as its two generic (`twobridKeptAsGeneric`). It takes that allocation only when it pays the whole cost and leaves strictly more of the needed colours (`keepCoverage`). `floatAfter` makes the same choice, so tap74's float step sees that tapping the Plains too floats the `{B}`. `floatAfter` also pays a twobrid pip after the plain pips, and as its two generic when no mana of its colour is left, as the pool does (#4177). It used to read no float at all for such a plan, so Azorius Chancery alone paid a `{2/R}` with `{W}{U}` beside a held `{U}`, where a Forest and the Chancery pay `{G}{W}` and float the `{U}`.
+
+**Never weaker or stronger.** Ordering only. The funding moves only between slots of sources the plan already taps, keeps the cycle rule (mana made before the member pays it), and a generic mana takes any colour. The twobrid allocation is taken only when the printed allocation pays too, so whether a cost can be paid never changes, and paying `{2/B}` with two mana is a choice CR 107.4e gives the player. Manual payment, activations and a cast with nothing held have no keep and are unchanged.
+
+**Measured.** On a two-spell probe like tap78's (3 seeds × 6,000 random boards of bounce lands, filter lands, Signets, Mind Stone, Sol Ring and basics, with twobrid costs added; 5,771 boards that can pay both spells), stranded held cards fall from 311 on `feat/bot-r11-tap78-1` to 249. None newly fail.
+
+**Back-out** is in `tests/a/autotap_tap80_funding_colour_test.go`. Reverting `keepFunding` fails `TestAutoTapFundsASignetWithTheColourNoHeldCardNeeds` and `TestAutoTapFundsAFilterLandWithTheColourNoHeldCardNeeds`; reverting the twobrid choice fails `TestAutoTapPaysATwobridPipAsTwoForAHeldCardsColour`, and reverting `floatAfter`'s twobrid fallback fails `TestAutoTapWeighsATwobridPipPaidAsTwoForAHeldCard`. `TestAutoTapFundsASignetAsBeforeWithNothingHeld` and `TestAutoTapPaysATwobridPipWithItsColourWithNothingHeld` are guards and pass both ways.
 
 ## Measurements
 
