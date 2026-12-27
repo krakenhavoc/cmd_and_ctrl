@@ -15,7 +15,7 @@ func OpponentsCantCastSpellsNamedLikeTheExiledCard() game.CastRestriction {
 	return game.CastRestriction{
 		Label: "Your opponents can't cast spells with the same name as the exiled card.",
 		Forbids: func(q game.CastQuery) bool {
-			if q.Game == nil || q.Controller == q.Source.Controller {
+			if q.Game == nil || !q.Game.IsOpponent(q.Source.Controller, q.Controller) {
 				return false
 			}
 			for _, c := range q.Game.ExiledWithForEffect(game.PermissionCardRef{ID: q.Source.InstanceID, Epoch: q.Source.ObjectEpoch}) {

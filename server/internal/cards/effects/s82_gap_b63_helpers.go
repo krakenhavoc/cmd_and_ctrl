@@ -40,7 +40,7 @@ func GapB63DamageDealer(g *game.Game, item *game.StackItem) (uuid.UUID, bool) {
 func GapB63OpponentsAttackedThisTurn(g *game.Game, you uuid.UUID) int {
 	seen := map[uuid.UUID]bool{}
 	for _, a := range g.TurnTally.Attacks {
-		if a.Defender == you || seen[a.Defender] || g.PlayerByIDForEffect(a.Defender) == nil {
+		if !g.IsOpponent(you, a.Defender) || seen[a.Defender] || g.PlayerByIDForEffect(a.Defender) == nil {
 			continue
 		}
 		if a.Controller != uuid.Nil && a.Controller != you {

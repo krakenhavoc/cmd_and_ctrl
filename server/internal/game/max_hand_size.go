@@ -48,8 +48,7 @@ const (
 	// hand size". The zero value, so the #338 shorthand is the default.
 	HandSizeYou HandSizePlayers = iota
 	// HandSizeEachOpponent — "each opponent's maximum hand size …"
-	// (Jin-Gitaxias, Core Augur). CR 102.3: in free-for-all Commander,
-	// every other player.
+	// (Jin-Gitaxias, Core Augur), CR 102.3.
 	HandSizeEachOpponent
 	// HandSizeEachPlayer — "players have no maximum hand size" (Price
 	// of Knowledge).
@@ -104,12 +103,12 @@ type HandSizeStatic struct {
 
 // Reaches reports whether this static, on a permanent controlled by
 // `controller` whose chosen player is `chosen`, applies to player `p`.
-func (s HandSizeStatic) Reaches(controller, chosen, p uuid.UUID) bool {
+func (s HandSizeStatic) Reaches(g *Game, controller, chosen, p uuid.UUID) bool {
 	switch s.Players {
 	case HandSizeYou:
 		return p == controller
 	case HandSizeEachOpponent:
-		return p != controller
+		return g.IsOpponent(controller, p)
 	case HandSizeEachPlayer:
 		return true
 	case HandSizeChosenPlayer:
@@ -231,7 +230,7 @@ func (g *Game) EffectiveMaxHandSizeLocked(p *Player) int {
 					reach = host.Controller
 					s.Players = HandSizeYou
 				}
-				if !s.Reaches(reach, c.ChosenPlayer, p.ID) || !s.When.Active(*c) {
+				if !s.Reaches(g, reach, c.ChosenPlayer, p.ID) || !s.When.Active(*c) {
 					continue
 				}
 				if s.Dynamic != nil {
@@ -257,7 +256,7 @@ func (g *Game) EffectiveMaxHandSizeLocked(p *Player) int {
 				return true
 			}
 			for _, s := range CatalogHandSize(key) {
-				if s.Reaches(src.Controller, src.ChosenPlayer, p.ID) {
+				if s.Reaches(g, src.Controller, src.ChosenPlayer, p.ID) {
 					entries = append(entries, handSizeEntry{at: src.layerTimestamp(), s: s})
 				}
 			}

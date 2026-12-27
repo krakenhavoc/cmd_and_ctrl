@@ -2577,7 +2577,7 @@ func (g *Game) reassignChoiceLocked(c *PendingChoice, newChooser uuid.UUID) bool
 		// if possible"), never to the caster, and the bullets on offer are
 		// judged again with the new chooser as "that player". One who can
 		// choose none does not get the prompt.
-		if !c.isOpponentModePick() || newChooser == c.opponentTargetResume.controller ||
+		if !c.isOpponentModePick() || !g.IsOpponent(c.opponentTargetResume.controller, newChooser) ||
 			!g.refreshOpponentModeOfferLocked(c, newChooser) {
 			return false
 		}

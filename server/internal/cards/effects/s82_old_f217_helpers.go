@@ -20,7 +20,7 @@ func EachOpponentSacrificesNNonlandPermanents(n int, question string) Effect {
 		source := item.SourceCardID
 		spec := SacrificeSpec("a nonland permanent", Nonland())
 		for _, seat := range ApnapLivingSeats(g) {
-			if seat == item.Controller || !g.CanEffectCauseSacrificeForEffect(seat) {
+			if !g.IsOpponent(item.Controller, seat) || !g.CanEffectCauseSacrificeForEffect(seat) {
 				continue
 			}
 			candidates := g.EffectSacrificeCandidatesForEffect(seat, spec)
@@ -65,7 +65,7 @@ func F217AllDifferentManaValues(picked []game.Card) bool {
 func F217OpponentsCreaturesBecomeVanilla1x1(ctx *Context, label string) error {
 	g := ctx.Game
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if !c.IsCreature() || c.Controller == ctx.Controller() {
+		if !c.IsCreature() || !g.IsOpponent(ctx.Controller(), c.Controller) {
 			continue
 		}
 		mods := append([]game.Mod{game.LoseAllAbilitiesMod()}, game.SetBasePTMods(1, 1)...)

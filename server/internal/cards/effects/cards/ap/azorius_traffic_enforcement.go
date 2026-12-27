@@ -39,10 +39,10 @@ func init() {
 		TriggerSuppressors: []game.TriggerSuppressor{{
 			Label:    "Azorius Traffic Enforcement",
 			RowLabel: "Creatures opponents control entering the battlefield don't cause backup abilities to trigger.",
-			Suppresses: func(_ *game.Game, q game.TriggerSuppressionQuery) bool {
+			Suppresses: func(g *game.Game, q game.TriggerSuppressionQuery) bool {
 				return q.HasSubject && effects.IsEntering(q.Event) && q.Ability != nil && q.Ability.Keyword == game.KeywordBackup &&
 					slices.Contains(q.SubjectLKI.Types, "Creature") && q.SubjectLKI.Controller != uuid.Nil &&
-					q.SubjectLKI.Controller != q.SuppressorLKI.Controller
+					g.IsOpponent(q.SuppressorLKI.Controller, q.SubjectLKI.Controller)
 			},
 		}},
 		Triggered: []game.TriggeredAbility{

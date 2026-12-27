@@ -24,7 +24,7 @@ func (g *Game) CreatureSpellCounteredByOpponentThisTurn(player uuid.UUID) bool {
 				cast[ev.CardID] = true
 			}
 		case EventCounterSpell:
-			if !cast[ev.Target] || ev.CauseController == uuid.Nil || ev.CauseController == player {
+			if !cast[ev.Target] || ev.CauseController == uuid.Nil || !g.IsOpponent(player, ev.CauseController) {
 				continue
 			}
 			if c, ok := g.LookupCardForEffect(ev.Target); ok && c.HasCardType("creature") {

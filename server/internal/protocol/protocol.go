@@ -54,6 +54,9 @@ const (
 	// KindDraftPick (client → server) is a seat's pick on the draft
 	// socket: DraftPickPayload.
 	KindDraftPick Kind = "draft_pick"
+	// KindDraftSelect (client → server) is what a seat has chosen for its
+	// pick and not confirmed: DraftSelectPayload (#8792).
+	KindDraftSelect Kind = "draft_select"
 	// KindDraftChoice (client → server) answers a colour prompt of the
 	// draft view's `prompts` (#6102): DraftChoicePayload.
 	KindDraftChoice Kind = "draft_choice"
@@ -161,6 +164,11 @@ const (
 	// player was away (ADR 0177 §6). Nothing was applied. The player
 	// takes the seat back first (POST /games/{id}/seats/me/take-back).
 	CodeStandIn = "stand_in"
+	// CodeStaleSeq — a pass_priority named the snapshot it was decided
+	// on (ActionPayload.IfSeq) and the table has moved since (#8774).
+	// Nothing was applied. A newer snapshot is on its way or already
+	// here; decide again from it.
+	CodeStaleSeq = "stale_seq"
 
 	// CodeDraftPickRefused answers a draft_pick the draft would not
 	// take: no pick is being made, the seat has already picked, a named
@@ -309,6 +317,10 @@ type ActionPayload struct {
 	Type   string          `json:"type"`
 	Player string          `json:"player,omitempty"`
 	Params json.RawMessage `json:"params,omitempty"`
+	// IfSeq is the seq of the snapshot a pass_priority was decided on
+	// (#8774). When set, the pass is refused with CodeStaleSeq unless the
+	// table is still at that seq. Every other action ignores it.
+	IfSeq *uint64 `json:"if_seq,omitempty"`
 }
 
 // ChatPayload is the payload body for a Kind == KindChat frame in
@@ -529,6 +541,16 @@ type DraftActionPayload struct {
 type DraftChoicePayload struct {
 	Prompt int    `json:"prompt"`
 	Color  string `json:"color"`
+}
+
+// DraftSelectPayload is the payload of a draft_select frame: the cards
+// chosen so far for the pick at Round and Pick, replacing any sent
+// before. Empty clears the choice. It is never answered: one that is out
+// of date is dropped.
+type DraftSelectPayload struct {
+	Round int      `json:"round"`
+	Pick  int      `json:"pick"`
+	Cards []string `json:"cards"`
 }
 
 // DraftPickPayload is the payload of a draft_pick frame: the cards the

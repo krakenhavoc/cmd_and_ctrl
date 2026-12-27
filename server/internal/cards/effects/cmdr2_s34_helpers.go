@@ -276,7 +276,7 @@ func cmdr2S34ApplyCounters(ctx *Context, chosen, choosers []uuid.UUID, rider int
 		you := ctx.Controller()
 		seen := map[uuid.UUID]bool{}
 		for _, player := range gotBy {
-			if player == uuid.Nil || player == you || seen[player] {
+			if player == uuid.Nil || !g.IsOpponent(you, player) || seen[player] {
 				continue
 			}
 			seen[player] = true

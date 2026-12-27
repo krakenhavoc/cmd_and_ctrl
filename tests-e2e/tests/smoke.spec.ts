@@ -115,10 +115,12 @@ test("invite link route is public", async ({ page }) => {
   // Even without a session, the join view is reachable via invite —
   // this is how new players onboard. The invite token is invalid, so
   // the preview fails and the heading falls back to the generic
-  // "join game" copy, but the page should render its form.
+  // "join game" copy, and the page says the link doesn't work (#8861)
+  // rather than sending the visitor to sign in.
   await page.goto("/#/games/00000000-0000-0000-0000-000000000000/join?t=bogus");
   await expect(page.getByRole("heading", { name: "join game" })).toBeVisible();
-  await expect(page.getByPlaceholder("your name")).toBeVisible();
+  await expect(page.getByRole("alert")).toContainText("This link doesn't work.");
+  await expect(page).toHaveURL(/\/join\?t=/);
 });
 
 test("health endpoint is reachable through the client proxy", async ({ request }) => {

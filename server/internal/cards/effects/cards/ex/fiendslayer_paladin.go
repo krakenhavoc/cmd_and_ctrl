@@ -34,7 +34,7 @@ func init() {
 			Label: "Fiendslayer Paladin can't be the target of black or red spells your opponents control.",
 			Zones: []game.ZoneKind{game.ZoneBattlefield},
 			Forbids: func(q game.TargetingQuery) bool {
-				if q.Card.InstanceID != q.Source.InstanceID || q.Controller == q.Card.Controller || q.Controller == uuid.Nil || !q.By.IsSpell() {
+				if q.Card.InstanceID != q.Source.InstanceID || !q.Game.IsOpponent(q.Card.Controller, q.Controller) || q.Controller == uuid.Nil || !q.By.IsSpell() {
 					return false
 				}
 				ch := q.By.Characteristics()

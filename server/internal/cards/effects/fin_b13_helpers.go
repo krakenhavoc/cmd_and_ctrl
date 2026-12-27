@@ -59,7 +59,7 @@ func FinB13EachOpponentSacrificesN(n int, question string) Effect {
 		source := item.SourceCardID
 		spec := SacrificeSpec("a creature", Creature())
 		for _, seat := range ApnapLivingSeats(g) {
-			if seat == item.Controller || !g.CanEffectCauseSacrificeForEffect(seat) {
+			if !g.IsOpponent(item.Controller, seat) || !g.CanEffectCauseSacrificeForEffect(seat) {
 				continue
 			}
 			candidates := g.EffectSacrificeCandidatesForEffect(seat, spec)

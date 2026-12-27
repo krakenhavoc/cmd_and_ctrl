@@ -70,7 +70,7 @@ func init() {
 					if err := (effects.GainLife{Player: who, Amount: n}).Apply(ctx); err != nil {
 						return err
 					}
-					if who != ctx.Controller() {
+					if g.IsOpponent(ctx.Controller(), who) {
 						return effects.DrawCards{Player: ctx.Controller(), N: 1}.Apply(ctx)
 					}
 					return nil

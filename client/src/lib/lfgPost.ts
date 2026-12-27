@@ -32,7 +32,7 @@ export async function setLFG(gameID: string, enabled: boolean): Promise<GameMeta
 export function lfgBlocked(g: GameMeta): string | null {
   if (g.lfg) return null;
   if (g.state !== "lobby" || g.archived_at) return "Only a table waiting to start can be posted.";
-  if (g.players.length >= tableSeats(g)) return "Every seat is taken.";
+  if (g.players.length + (g.held_seats ?? 0) >= tableSeats(g)) return "Every seat is taken.";
   const host = g.players.find((p) => p.is_host);
   if (host && !host.discord_id) return LFG_GUEST_HINT;
   return null;

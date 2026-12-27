@@ -75,13 +75,21 @@ var (
 		})
 )
 
-// goadAllCreaturesYourOpponentsControl is "goad all creatures your
-// opponents control" (Fast Forward) and "goad all creatures you don't
-// control" (Disrupt Decorum): every creature on the battlefield whose
-// controller is not the resolving item's, as the effect resolves.
-func GoadAllCreaturesYourOpponentsControl(_ *game.StackItem, ctx *Context) error {
+// GoadAllCreaturesYouDontControl is "goad all creatures you don't
+// control" (Disrupt Decorum): a teammate's creatures are goaded too.
+func GoadAllCreaturesYouDontControl(_ *game.StackItem, ctx *Context) error {
 	return GoadAllMatching(ctx, func(_ *game.Game, c game.Card) bool {
 		return c.Controller != ctx.Controller()
+	})
+}
+
+// goadAllCreaturesYourOpponentsControl is "goad all creatures your
+// opponents control" (Fast Forward): every creature on the battlefield an
+// opponent of the resolving item's controller controls, as the effect
+// resolves.
+func GoadAllCreaturesYourOpponentsControl(_ *game.StackItem, ctx *Context) error {
+	return GoadAllMatching(ctx, func(g *game.Game, c game.Card) bool {
+		return g.IsOpponent(ctx.Controller(), c.Controller)
 	})
 }
 
@@ -99,7 +107,7 @@ func OpponentsYouAttackedThisTurn(g *game.Game, you uuid.UUID) int {
 	}
 	seen := map[uuid.UUID]bool{}
 	for _, a := range g.TurnTally.Attacks {
-		if a.Defender == you || seen[a.Defender] {
+		if !g.IsOpponent(you, a.Defender) || seen[a.Defender] {
 			continue
 		}
 		if p := g.PlayerByIDForEffect(a.Defender); p == nil || p.Eliminated {

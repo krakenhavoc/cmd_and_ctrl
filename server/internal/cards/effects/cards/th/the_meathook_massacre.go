@@ -67,7 +67,7 @@ func init() {
 			effects.TriggerWithPurpose(
 				effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					dead, ok := effects.DiedCreature(ev, g)
-					return ok && effects.LeftUnderControlOf(ev, dead) != source.Controller
+					return ok && g.IsOpponent(source.Controller, effects.LeftUnderControlOf(ev, dead))
 				}, "The Meathook Massacre — you gain 1 life", effects.Do(effects.GainLife{Amount: 1})),
 				// Not a DeathPayoff: its controller's own creatures don't fire it.
 				game.Purpose{Fires: game.FiresOpponentCreatureDies, LifeGain: 1}),

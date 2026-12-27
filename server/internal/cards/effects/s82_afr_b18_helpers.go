@@ -16,7 +16,7 @@ import (
 // damage.
 func afrB18OpponentCreatureDealtDamage(ev game.Event, dt *game.DelayedTrigger, g *game.Game, _ game.EffectParams) []uuid.UUID {
 	c, ok := B28CreatureWasDealtDamage(ev, g)
-	if !ok || dt == nil || c.Controller == dt.Controller {
+	if !ok || dt == nil || !g.IsOpponent(dt.Controller, c.Controller) {
 		return nil
 	}
 	return []uuid.UUID{c.InstanceID}

@@ -41,7 +41,7 @@ func gahijiAttackAimedAtAnOpponent(ev game.Event, source *game.Card, _ game.Char
 		return false
 	}
 	if opp := effects.AttackedPlayer(g, ev); opp != uuid.Nil {
-		return opp != source.Controller
+		return g.IsOpponent(source.Controller, opp)
 	}
 	if g.ClassifyAttackTargetForEffect(ev.Target) != game.AttackTargetPlaneswalker {
 		return false

@@ -298,3 +298,21 @@ describe("#720 — a throw in an unrelated store must not stall GameClient", () 
     ).toBe(true);
   });
 });
+
+describe("a table update keeps what it repeats", () => {
+  it("announces every frame, with the unchanged parts of the last one", () => {
+    const { client, socket } = connected();
+    const seen: (GameView | null)[] = [];
+    client.snapshot.subscribe((v) => seen.push(v));
+    socket.emit("message", { data: snapshotFrame(1, "upkeep") });
+    socket.emit("message", { data: snapshotFrame(2, "draw") });
+    socket.emit("message", { data: snapshotFrame(3, "draw") });
+    const [, first, second, third] = seen;
+    expect(seen).toHaveLength(4);
+    expect(second!.turn.step).toBe("draw");
+    expect(second!.turn).not.toBe(first!.turn);
+    expect(second!.battlefield).toBe(first!.battlefield);
+    expect(third).not.toBe(second);
+    expect(third!.turn).toBe(second!.turn);
+  });
+});

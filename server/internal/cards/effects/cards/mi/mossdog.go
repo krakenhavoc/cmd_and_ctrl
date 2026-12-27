@@ -24,8 +24,8 @@ func init() {
 		Name:         "Mossdog",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventBecomesTarget, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return ev.Kind == game.EventBecomesTarget && ev.CardID == source.InstanceID && ev.Actor != source.Controller && ev.Actor != uuid.Nil
+			effects.On(game.EventBecomesTarget, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				return ev.Kind == game.EventBecomesTarget && ev.CardID == source.InstanceID && g.IsOpponent(source.Controller, ev.Actor) && ev.Actor != uuid.Nil
 			}, "Mossdog — put a +1/+1 counter on this creature",
 				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
 		},

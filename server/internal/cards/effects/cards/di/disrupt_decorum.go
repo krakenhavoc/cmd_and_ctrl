@@ -26,6 +26,6 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		// #7154: the bot prices the attacks the goad turns away.
 		Purpose:   game.Purpose{GoadsOpponents: true},
-		OnResolve: effects.GoadAllCreaturesYourOpponentsControl,
+		OnResolve: effects.GoadAllCreaturesYouDontControl,
 	})
 }

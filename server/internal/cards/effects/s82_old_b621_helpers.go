@@ -139,7 +139,7 @@ func oldB621GraveConsequencesFinish(ctx *Context) error {
 // OldB621OpponentOwns passes for a card its caster does not own: "from an
 // opponent's graveyard".
 func OldB621OpponentOwns() CardPredicate {
-	return func(_ *game.Game, caster uuid.UUID, c game.Card) bool { return c.Owner != caster }
+	return func(g *game.Game, caster uuid.UUID, c game.Card) bool { return g.IsOpponent(caster, c.Owner) }
 }
 
 // OldB621ExileTargetCreatureCardItDealsItsPower is Selfless Exorcist's ability:

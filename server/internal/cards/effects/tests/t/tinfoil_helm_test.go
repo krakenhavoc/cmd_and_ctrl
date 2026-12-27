@@ -58,7 +58,7 @@ func TestTinfoilHelmPumpsAndProtects(t *testing.T) {
 		g.BumpLayerVersionForTest()
 		host := effectstest.LayeredCard(t, g, bear)
 		srcCard := effectstest.FindBattlefieldCardForTest(g, src)
-		if got := game.ProtectedFrom(&host, game.SourceCharacteristics(srcCard)); got != tc.protected {
+		if got := game.ProtectedFrom(nil, &host, game.SourceCharacteristics(srcCard)); got != tc.protected {
 			t.Errorf("%s %s: protected = %v, want %v", tc.name, tc.cost, got, tc.protected)
 		}
 	}

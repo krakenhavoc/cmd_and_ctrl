@@ -77,6 +77,10 @@ export interface GameMeta {
   // How many seats the table's format has; absent at a four-seat table.
   // Read it through tableSeats (formats.ts).
   max_seats?: number;
+  // A scheduled table's seats held for the people who reserved them (ADR
+  // 0215 §3), and when the last hold runs out (Unix ms). Absent with none.
+  held_seats?: number;
+  held_until?: number;
   // The length of the table's match (ADR 0222 §3): 3, or absent for a
   // best-of-one and for a table with no match. Once a best-of-three has
   // started the list also gives match_game, the number of the game it

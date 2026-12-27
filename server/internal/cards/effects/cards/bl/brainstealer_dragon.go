@@ -60,7 +60,7 @@ func brainstealerDragonOpponentsPermanentEnters(ev game.Event, source *game.Card
 	if !ok || c.IsLand() {
 		return false
 	}
-	return c.Owner != uuid.Nil && c.Owner != source.Controller
+	return c.Owner != uuid.Nil && g.IsOpponent(source.Controller, c.Owner)
 }
 
 func brainstealerDragonDrain(g *game.Game, item *game.StackItem) error {

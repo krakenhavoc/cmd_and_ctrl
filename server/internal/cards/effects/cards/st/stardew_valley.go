@@ -54,7 +54,7 @@ func init() {
 					return nil
 				}
 				return effects.ChoosePlayer{
-					Among:    effects.Opponents,
+					Among:    effects.OtherPlayers,
 					Question: "Stardew Valley — choose another player to offer " + c.PublicName() + " to",
 					ThenKey:  stardewValleyChosen,
 					Carry:    []uuid.UUID{id},

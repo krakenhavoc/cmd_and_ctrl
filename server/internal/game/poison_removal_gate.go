@@ -24,7 +24,7 @@ func (g *Game) poisonRemovalBarredLocked(player uuid.UUID) bool {
 	}
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
-		if c.Controller == uuid.Nil || c.Controller == player {
+		if c.Controller == uuid.Nil || !g.IsOpponent(c.Controller, player) {
 			continue
 		}
 		if d := catalogDef(catalogAbilityKeyOf(c)); d != nil && d.OpponentsCantRemovePoisonCounters {

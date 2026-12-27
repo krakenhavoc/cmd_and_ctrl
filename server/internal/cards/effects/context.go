@@ -503,6 +503,21 @@ func (c *Context) Opponents() []uuid.UUID {
 	return out
 }
 
+// OtherPlayers is Opponents for the clauses that print "each other player"
+// (Syphon Soul): every seated, non-eliminated player but the current item's
+// controller, a teammate included, in seat order and within the
+// controller's range of influence.
+func (c *Context) OtherPlayers() []uuid.UUID {
+	me := c.Controller()
+	var out []uuid.UUID
+	for _, p := range c.Game.Seats {
+		if p != nil && !p.Eliminated && p.ID != me && c.Game.WithinInfluenceLocked(me, p.ID) {
+			out = append(out, p.ID)
+		}
+	}
+	return out
+}
+
 // Modes returns the announce-time mode indexes of a modal spell or
 // ability (empty for non-modal cards), in announce order and with
 // repeats when the card allows them (CR 700.2d). Added in S20 sub-PR

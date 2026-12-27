@@ -30,8 +30,8 @@ func RhysticTrigger(name, declineKey, drawKey string) game.TriggeredAbility {
 	})
 	return game.TriggeredAbility{
 		Watches: []game.EventKind{game.EventCast},
-		AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-			return ev.Actor != source.Controller
+		AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			return g.IsOpponent(source.Controller, ev.Actor)
 		},
 		Key: name + " — draw unless caster pays {1}",
 		// What a decline gives the controller (ADR 0126 §6): the card a

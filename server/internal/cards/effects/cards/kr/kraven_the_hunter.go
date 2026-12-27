@@ -48,7 +48,7 @@ func kravenTheHunterGreatestPowerOpponentCreatureDied(ev game.Event, source *gam
 		return false
 	}
 	owner := effects.LeftUnderControlOf(ev, dead)
-	if owner == source.Controller {
+	if !g.IsOpponent(source.Controller, owner) {
 		return false
 	}
 	info, ok := g.LastKnownPermanentForEffect(ev.CardID)

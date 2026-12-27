@@ -31,7 +31,7 @@ func init() {
 						return false
 					}
 					c, ok := g.LookupCardForEffect(ev.CardID)
-					return ok && c.Owner != source.Controller && c.HasColorWord("B")
+					return ok && g.IsOpponent(source.Controller, c.Owner) && c.HasColorWord("B")
 				},
 				"Compost — you may draw a card", effects.Do(effects.DrawCards{N: 1})),
 				"Compost — draw a card?", 1),

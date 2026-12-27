@@ -71,7 +71,7 @@ var (
 				return false
 			}
 			opp := zevlorTargetedOpponent(g, sole)
-			return opp != uuid.Nil && opp != dt.Controller
+			return opp != uuid.Nil && g.IsOpponent(dt.Controller, opp)
 		})
 
 	// zevlorBody starts the per-opponent choices. An on-disk key.

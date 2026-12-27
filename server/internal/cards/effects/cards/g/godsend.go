@@ -48,7 +48,7 @@ func init() {
 		CastRestrictions: []game.CastRestriction{{
 			Label: "Your opponents can't cast spells with the same name as a card exiled with Godsend.",
 			Forbids: func(q game.CastQuery) bool {
-				if q.Source.Controller == q.Controller {
+				if !q.Game.IsOpponent(q.Controller, q.Source.Controller) {
 					return false
 				}
 				for _, id := range effects.B27ExiledWith(q.Game, q.Source.InstanceID, godsendLabel) {

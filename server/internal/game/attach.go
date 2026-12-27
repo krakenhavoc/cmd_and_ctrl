@@ -577,7 +577,7 @@ func (g *Game) attachmentLegalLocked(c *Card) bool {
 			// CR 702.16n: an instance that "doesn't remove this Aura"
 			// (or "doesn't remove Auras") is skipped for this Aura; any
 			// other instance of the same quality still counts (#4843).
-			if HasProtection(host) && ProtectedFromAttachment(host, c) {
+			if HasProtection(host) && ProtectedFromAttachment(g, host, c) {
 				return false
 			}
 			// CR 704.5n: an Equipment attached to a permanent that

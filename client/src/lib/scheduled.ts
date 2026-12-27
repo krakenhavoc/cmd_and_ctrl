@@ -30,6 +30,7 @@ export interface PlanOptions {
   lfg?: boolean;
   results?: boolean;
   planechase?: boolean;
+  casual?: boolean;
   setup?: string;
   fill_bots?: boolean;
 }
@@ -120,6 +121,7 @@ export interface NewPlan {
   lfg?: boolean;
   results?: boolean;
   planechase?: boolean;
+  casual?: boolean;
   setup?: "last";
   fill_bots?: boolean;
   /** 1 weekly, 2 every other week; absent for a one-off (slice 8). */
@@ -183,6 +185,53 @@ export async function endSeries(id: string): Promise<Plan> {
 export async function cancelPlan(id: string): Promise<Plan> {
   const res = await authFetch(`/scheduled/${enc(id)}`, { method: "DELETE" });
   return (await res.json()) as Plan;
+}
+
+/** What the host may change before the doors open; only the fields sent change. */
+export type PlanChanges = Partial<
+  Pick<NewPlan, "name" | "starts_at" | "zone" | "players" | "length_minutes">
+>;
+
+/** changePlan is PATCH /scheduled/{id}; a new start is one of the plan's moves. */
+export async function changePlan(id: string, changes: PlanChanges): Promise<Plan> {
+  const res = await authFetch(`/scheduled/${enc(id)}`, {
+    method: "PATCH",
+    body: JSON.stringify(changes),
+  });
+  return (await res.json()) as Plan;
+}
+
+/**
+ * planChanges is what the form differs from the plan in. The form works
+ * in whole minutes, so a start in the plan's own minute is not a move.
+ */
+export function planChanges(
+  p: Pick<Plan, "name" | "starts_at" | "host_zone" | "players" | "length_minutes">,
+  form: {
+    name: string;
+    starts_at: number | null;
+    zone: string;
+    players: number;
+    length_minutes: number;
+  },
+): PlanChanges {
+  const out: PlanChanges = {};
+  const minute = (ms: number) => Math.floor(ms / 60_000);
+  if (form.name.trim() !== p.name) out.name = form.name.trim();
+  if (form.starts_at !== null && minute(form.starts_at) !== minute(p.starts_at))
+    out.starts_at = form.starts_at;
+  if (form.zone !== p.host_zone) out.zone = form.zone;
+  if (form.players !== p.players) out.players = form.players;
+  if (form.length_minutes !== p.length_minutes) out.length_minutes = form.length_minutes;
+  return out;
+}
+
+/** movesText is how often the start can still change (§12). */
+export function movesText(left: number): string {
+  if (left <= 0) return "This table has moved 3 times, so its start can’t change again.";
+  return left === 1
+    ? "The start can change once more."
+    : `The start can change ${left} more times.`;
 }
 
 export async function reserveSeat(id: string): Promise<Plan> {
@@ -304,7 +353,8 @@ export function zonedToUTC(date: string, time: string, zone: string): number | n
   try {
     const first = guess - offsetMs(guess, zone);
     const second = guess - offsetMs(first, zone);
-    return second;
+    // In the hour a clock change skips, neither reads back as asked.
+    return second + offsetMs(second, zone) === guess ? second : Math.max(first, second);
   } catch {
     return null;
   }
@@ -399,6 +449,16 @@ export function lengthText(minutes: number): string {
   return Number.isInteger(h) ? `${h} hours` : `${minutes} minutes`;
 }
 
+/** A plan that will not happen: its counts and places mean nothing now. */
+export function isOff(p: Pick<Plan, "status">): boolean {
+  return p.status === "cancelled" || p.status === "missed";
+}
+
+/** reservedText is what reserving did, from the answer: the last seat may have just gone. */
+export function reservedText(p: Pick<Plan, "you">): string {
+  return p.you?.state === "waiting" ? "You’re on the waitlist." : "You have a seat.";
+}
+
 /** seatsLine is the counts everyone sees (§11): "1 of 4 seats open · 2 on the waitlist". */
 export function seatsLine(p: Pick<Plan, "open_seats" | "players" | "waitlist">): string {
   const open =
@@ -459,7 +519,8 @@ export function stateText(s: RSVPState): string {
 }
 
 /** youChip is the short tag a row of the Scheduled section carries for you. */
-export function youChip(p: Pick<Plan, "is_host" | "you">): string {
+export function youChip(p: Pick<Plan, "is_host" | "you"> & { status?: PlanStatus }): string {
+  if (p.status === "cancelled" || p.status === "missed") return "";
   if (p.is_host) return "Host";
   const y = p.you;
   if (!y) return "";
@@ -473,6 +534,7 @@ export function youChip(p: Pick<Plan, "is_host" | "you">): string {
 /** youLine is the sentence the page says about your place, or "". */
 export function youLine(p: Plan, viewerZone?: string): string {
   const y = p.you;
+  if (isOff(p)) return "";
   if (!y) return p.is_host ? "You're the host: you hold seat 1." : "";
   switch (y.state) {
     case "seat":
@@ -531,11 +593,21 @@ export function removable(row: PlanPerson): boolean {
   return !row.host && !!row.discord_id && row.state !== "removed" && row.state !== "seated";
 }
 
+// The server's 404s about one person's place, said for a page: the table
+// itself is still there (#8809).
+const NOT_FOUND: Record<string, string> = {
+  "not on this table's list": "That place isn’t on the list any more.",
+  "no seat is saved for that person": "That seat isn’t saved any more.",
+  "no such friend; you can save a seat for someone on your friends list":
+    "They aren’t on your friends list any more.",
+};
+
 /** scheduleErrorLine is what a page says when a call failed. */
 export function scheduleErrorLine(err: unknown): string {
   if (err instanceof LobbyApiError) {
     if (err.status === 503) return "Scheduled tables aren’t available on this server.";
-    if (err.status === 404) return "That scheduled table isn’t there any more.";
+    if (err.status === 404)
+      return NOT_FOUND[err.message.trim()] ?? "That scheduled table isn’t there any more.";
     if (err.status === 401) return "Your sign-in ran out. Sign in again.";
     const m = err.message.trim();
     if (m) return m.charAt(0).toUpperCase() + m.slice(1) + (/[.!?]$/.test(m) ? "" : ".");

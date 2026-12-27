@@ -38,7 +38,7 @@ func init() {
 			Label: "Thrun can't be the target of nongreen spells your opponents control or abilities from nongreen sources your opponents control.",
 			Zones: []game.ZoneKind{game.ZoneBattlefield},
 			Forbids: func(q game.TargetingQuery) bool {
-				if q.Card.InstanceID != q.Source.InstanceID || q.Controller == q.Card.Controller || q.Controller == uuid.Nil {
+				if q.Card.InstanceID != q.Source.InstanceID || !q.Game.IsOpponent(q.Card.Controller, q.Controller) || q.Controller == uuid.Nil {
 					return false
 				}
 				ch := q.By.Characteristics()

@@ -123,7 +123,7 @@ var garrukVeiledButcherDraws = game.RegisterPromptRunThen("prompt-run/garruk-vei
 	discarded := r.Discards()
 	draws := 0
 	for _, p := range g.Seats {
-		if p == nil || p.Eliminated || p.ID == controller {
+		if p == nil || p.Eliminated || !g.IsOpponent(controller, p.ID) {
 			continue
 		}
 		cards := discarded.By(p.ID)

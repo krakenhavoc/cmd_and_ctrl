@@ -256,20 +256,22 @@
 <svelte:window onkeydown={onWindowKey} />
 
 {#snippet counterButton(item: StackLaneItem, small: boolean)}
-  <button
-    type="button"
-    class="act counter-btn"
-    class:small
-    disabled={!model.priority.viewerHolds}
-    aria-label={`Counter ${item.name}`}
-    title={counterTitle()}
-    onclick={(e) => {
-      e.stopPropagation();
-      controls.counter(item);
-    }}
-  >
-    Counter
-  </button>
+  {#if controls.counter}
+    <button
+      type="button"
+      class="act counter-btn"
+      class:small
+      disabled={!model.priority.viewerHolds}
+      aria-label={`Counter ${item.name}`}
+      title={counterTitle()}
+      onclick={(e) => {
+        e.stopPropagation();
+        controls.counter?.(item);
+      }}
+    >
+      Counter
+    </button>
+  {/if}
 {/snippet}
 
 <!-- #1865, #4043: a spell's own stack ability (Lightning Storm) is open to

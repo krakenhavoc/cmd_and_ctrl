@@ -46,7 +46,7 @@ func init() {
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					var victims []uuid.UUID
 					for _, id := range effects.ApnapPlayers(g) {
-						if id != item.Controller {
+						if g.IsOpponent(item.Controller, id) {
 							victims = append(victims, id)
 						}
 					}

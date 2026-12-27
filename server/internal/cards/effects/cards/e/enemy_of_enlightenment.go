@@ -37,7 +37,7 @@ func init() {
 			Apply: func(c *game.Characteristic, _ *game.Card, g *game.Game, source *game.Card) {
 				n := 0
 				for _, p := range g.Seats {
-					if p != nil && p.ID != source.Controller && !p.Eliminated && p.Hand != nil {
+					if p != nil && g.IsOpponent(source.Controller, p.ID) && !p.Eliminated && p.Hand != nil {
 						n += p.Hand.Size()
 					}
 				}

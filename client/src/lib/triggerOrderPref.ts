@@ -8,8 +8,12 @@ import type { TriggerOrderMode } from "./settings";
 // copy. The server persists it per seat (snapshot + undo), and the
 // client reconciles instead of firing on connect: when the seat's own
 // view disagrees with the local setting, send the action. That covers
-// a change, a reconnect, a second device and a server that restarted
-// from an older snapshot, with one rule.
+// a change, a reconnect and a server that restarted from an older
+// snapshot, with one rule. The exception is a seat that already held
+// this client's value and then changed: another device did that, and
+// answering it would set the two overwriting each other without end
+// (#8775), so the last change stands until this client's own setting
+// changes or it reconnects (resetTriggerOrderPrefState).
 
 export interface TriggerOrderPrefState {
   // The value this client last sent and has not yet seen reflected.
@@ -19,10 +23,22 @@ export interface TriggerOrderPrefState {
   lastSent: TriggerOrderMode | null;
   // The frame id of that send, to recognise its refusal.
   frameID: string | null;
+  // The local setting last seen reflected on the seat, on this
+  // connection. While it is still the local setting, a seat that differs
+  // was changed by another device.
+  settled: TriggerOrderMode | null;
 }
 
 export function newTriggerOrderPrefState(): TriggerOrderPrefState {
-  return { lastSent: null, frameID: null };
+  return { lastSent: null, frameID: null, settled: null };
+}
+
+// resetTriggerOrderPrefState forgets the last connection, so the first
+// snapshot of a new one is reconciled again.
+export function resetTriggerOrderPrefState(state: TriggerOrderPrefState): void {
+  state.lastSent = null;
+  state.frameID = null;
+  state.settled = null;
 }
 
 // serverTriggerOrder reads a seat's mode off its view. A server from
@@ -56,9 +72,11 @@ export function triggerOrderPrefToSend(
   if (serverTriggerOrder(me) === desired) {
     state.lastSent = null;
     state.frameID = null;
+    state.settled = desired;
     return null;
   }
-  if (state.lastSent === desired) return null;
+  if (state.lastSent === desired || state.settled === desired) return null;
+  state.settled = null;
   state.lastSent = desired;
   state.frameID = null;
   return desired;

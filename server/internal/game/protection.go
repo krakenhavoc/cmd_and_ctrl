@@ -1382,9 +1382,9 @@ func (q ProtectionQuality) Matches(src *Characteristic) bool {
 		// source-less damage — matches nothing for the same reason.
 		return q.Player != uuid.Nil && src.Controller == q.Player
 	case ProtectionQualityOpponents:
-		// Every other player at the table is an opponent: this engine
-		// seats no teams. An unbound holder or a source with no
-		// controller matches nothing, as above.
+		// Every other player: a quality holds no game to read the teams
+		// from, so matchesAt takes the teammates out. An unbound holder
+		// or a source with no controller matches nothing, as above.
 		return q.Holder != uuid.Nil && src.Controller != uuid.Nil && src.Controller != q.Holder
 	case ProtectionQualityManaValueAtMost:
 		// An unreadable cost matches nothing, the weaker direction: a
@@ -1495,6 +1495,19 @@ func (q ProtectionQuality) Matches(src *Characteristic) bool {
 	return false
 }
 
+// matchesAt is Matches at g's table: "your opponents" leaves out the
+// holder's teammates (CR 102.3), whom Matches, holding no game, can't tell
+// apart. A nil g is a table without teams.
+func (q ProtectionQuality) matchesAt(g *Game, src *Characteristic) bool {
+	if !q.Matches(src) {
+		return false
+	}
+	if q.Kind != ProtectionQualityOpponents && q.Kind != ProtectionQualityOpponentsCreatures {
+		return true
+	}
+	return opponentsOrNoGame(g, q.Holder, src.Controller)
+}
+
 // creatureTypeCount is how many creature types a source has (CR 205.3m):
 // every one for a changeling (CR 702.73a), else the creature types among
 // its subtypes. Artifact and other subtypes ("Equipment") are not creature
@@ -1517,8 +1530,8 @@ func creatureTypeCount(src *Characteristic) int {
 // DEBT checks call.
 //
 // A nil protected card, or one with no protection, returns false.
-func ProtectedFrom(protected *Card, src *Characteristic) bool {
-	_, ok := MatchedProtection(protected, src)
+func ProtectedFrom(g *Game, protected *Card, src *Characteristic) bool {
+	_, ok := MatchedProtection(g, protected, src)
 	return ok
 }
 
@@ -1526,7 +1539,7 @@ func ProtectedFrom(protected *Card, src *Characteristic) bool {
 // refused, in printed order. The player-facing block sentence needs
 // it ("Baneslayer Angel has protection from Demons"), and naming the
 // quality is the whole reason the token keeps the card's own spelling.
-func MatchedProtection(protected *Card, src *Characteristic) (ProtectionQuality, bool) {
+func MatchedProtection(g *Game, protected *Card, src *Characteristic) (ProtectionQuality, bool) {
 	var (
 		out   ProtectionQuality
 		found bool
@@ -1541,7 +1554,7 @@ func MatchedProtection(protected *Card, src *Characteristic) (ProtectionQuality,
 		// comes through here, which is what makes this the one place
 		// that has to remember.
 		q = bindProtectionQuality(protected, q)
-		if q.Matches(src) {
+		if q.matchesAt(g, src) {
 			out, found = q, true
 			return false
 		}
@@ -1559,7 +1572,7 @@ func MatchedProtection(protected *Card, src *Characteristic) (ProtectionQuality,
 // Flickering Ward that chose white stays on its creature through its
 // own instance and falls off it the moment a second instance of
 // protection from white arrives from anything else.
-func ProtectedFromAttachment(host, att *Card) bool {
+func ProtectedFromAttachment(g *Game, host, att *Card) bool {
 	if host == nil || att == nil {
 		return false
 	}
@@ -1570,7 +1583,7 @@ func ProtectedFromAttachment(host, att *Card) bool {
 		if !ok || q.Spares(att) {
 			return true
 		}
-		if bindProtectionQuality(host, q).Matches(src) {
+		if bindProtectionQuality(host, q).matchesAt(g, src) {
 			found = true
 			return false
 		}

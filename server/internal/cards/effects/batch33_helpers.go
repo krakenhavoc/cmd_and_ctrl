@@ -173,14 +173,14 @@ func B33LegendaryCreatureYouControlDied(ev game.Event, source *game.Card, g *gam
 // controller.
 func B33OpponentsCreatureDied(ev game.Event, source *game.Card, g *game.Game) bool {
 	dead, ok := DiedCreature(ev, g)
-	return ok && LeftUnderControlOf(ev, dead) != source.Controller
+	return ok && g.IsOpponent(source.Controller, LeftUnderControlOf(ev, dead))
 }
 
 // b33OpponentsNontokenCreatureDied is Overseer of the Damned's
 // condition: b33OpponentsCreatureDied narrowed to a nontoken creature.
 func B33OpponentsNontokenCreatureDied(ev game.Event, source *game.Card, g *game.Game) bool {
 	dead, ok := DiedCreature(ev, g)
-	return ok && LeftUnderControlOf(ev, dead) != source.Controller && !IsToken(dead)
+	return ok && g.IsOpponent(source.Controller, LeftUnderControlOf(ev, dead)) && !IsToken(dead)
 }
 
 // b33YouPutMinusCountersOnACreature is Nest of Scarabs' condition:

@@ -72,7 +72,7 @@ func S82OldB378SpellDamagedAnOpponent(ev game.Event, source *game.Card, _ game.C
 	if !(spell.IsInstant() || spell.IsSorcery()) {
 		return false
 	}
-	return ev.Target != source.Controller && g.PlayerByIDForEffect(ev.Target) != nil
+	return g.IsOpponent(source.Controller, ev.Target) && g.PlayerByIDForEffect(ev.Target) != nil
 }
 
 // S82OldB378ThatMuchToTarget is "this creature deals that much damage to

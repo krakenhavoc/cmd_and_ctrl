@@ -63,7 +63,7 @@ var creepingDreadCompare = game.RegisterPromptRunThen("prompt-run/creeping-dread
 		return nil
 	}
 	for _, seat := range r.Landed {
-		if seat.Seat == controller {
+		if !g.IsOpponent(controller, seat.Seat) {
 			continue
 		}
 		for t := range types(seat.Cards) {

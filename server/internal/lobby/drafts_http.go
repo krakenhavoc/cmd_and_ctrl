@@ -488,6 +488,14 @@ func (f *draftFeed) Handle(frame protocol.Frame) *protocol.ErrorPayload {
 	if frame.Kind == protocol.KindDraftDeck {
 		return f.handleDeck(frame)
 	}
+	if frame.Kind == protocol.KindDraftSelect {
+		var body protocol.DraftSelectPayload
+		if err := json.Unmarshal(frame.Payload, &body); err != nil || len(body.Cards) > maxDraftPickCards {
+			return &protocol.ErrorPayload{Code: protocol.CodeBadRequest, Message: "draft_select payload is not valid"}
+		}
+		f.room.Select(f.seat, body.Round, body.Pick, body.Cards)
+		return nil
+	}
 	if frame.Kind == protocol.KindDraftTrade {
 		var body protocol.DraftTradePayload
 		if err := json.Unmarshal(frame.Payload, &body); err != nil {

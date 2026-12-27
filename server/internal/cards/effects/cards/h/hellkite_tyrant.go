@@ -37,7 +37,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverThisDealsCombatDamageToAPlayer(
 				"Hellkite Tyrant — gain control of all artifacts that player controls",
-				hellkiteTyrantSteal),
+				effects.Do(effects.GainControlOfTheDamagedPlayersArtifacts{Label: "Hellkite Tyrant — gain control of all artifacts"})),
 			effects.On(game.EventBeginUpkeep, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return ev.Actor == source.Controller && controlsTwentyArtifacts(g, source.Controller)
 			}, "Hellkite Tyrant — if you control twenty or more artifacts, you win the game",
@@ -54,22 +54,4 @@ func init() {
 // controlsTwentyArtifacts is Hellkite Tyrant's intervening-if.
 func controlsTwentyArtifacts(g *game.Game, player uuid.UUID) bool {
 	return len(effects.PermanentsControlledByMatching(g, player, effects.Artifact())) >= 20
-}
-
-// hellkiteTyrantSteal takes every artifact the damaged player controls
-// now, for no stated duration.
-func hellkiteTyrantSteal(g *game.Game, item *game.StackItem) error {
-	victim := item.Trigger.Event.Target
-	ctx := effects.NewContext(g, item)
-	for _, id := range effects.PermanentsControlledByMatching(g, victim, effects.Artifact()) {
-		if err := (effects.GainControl{
-			Target:     id,
-			Controller: item.Controller,
-			Duration:   game.IndefiniteDuration(),
-			Label:      "Hellkite Tyrant — gain control of all artifacts",
-		}).Apply(ctx.AsGroupMember()); err != nil {
-			return err
-		}
-	}
-	return nil
 }

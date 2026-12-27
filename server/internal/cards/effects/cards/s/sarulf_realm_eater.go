@@ -39,7 +39,7 @@ func init() {
 					return false
 				}
 				dead, ok := g.LookupCardForEffect(ev.CardID)
-				return ok && effects.LeftUnderControlOf(ev, dead) != source.Controller
+				return ok && g.IsOpponent(source.Controller, effects.LeftUnderControlOf(ev, dead))
 			}, "Sarulf, Realm Eater — +1/+1 counter on it", effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
 			effects.TriggerWithPurpose(upkeep, game.Purpose{Sweep: game.Sweep{Matches: game.SweepNonlandPermanents, How: game.SweepExile, Partial: true}}),
 		},

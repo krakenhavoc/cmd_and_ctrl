@@ -663,3 +663,15 @@ describe("stack lane shares of a divided effect (#4114)", () => {
     expect(item.targets.map((t) => t.shareText)).toEqual(["2", "1"]);
   });
 });
+
+// #8818: a face-up plane is in no zone of the view.
+describe("a plane's ability", () => {
+  it("draws and previews the plane", () => {
+    const plane = card("p1", "Two Streams Facility", "a", { layout: "planar" });
+    const item = trigger("t1", "a", "p1", "When you planeswalk to this plane");
+    const row = buildStackLane(input({ stackItems: [item], planes: [plane] })).stackItems[0];
+    expect(row.artCard).toBe(plane);
+    expect(row.previewCard).toBe(plane);
+    expect(row.sourceName).toBe("Two Streams Facility");
+  });
+});

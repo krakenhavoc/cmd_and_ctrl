@@ -362,6 +362,28 @@ func (s *schedStack) claim(t *testing.T, plan string, who podPerson) (int, sessi
 	return code, out, raw
 }
 
+// #8819: a plan's table options are on when its doors open, and PATCH
+// changes one without touching the other.
+func TestDoorsOpenApplyTheTableOptions(t *testing.T) {
+	s := newSchedStack(t, nil)
+	_, gid := s.doorsOpen(t, map[string]any{"casual": true, "planechase": true})
+	g, err := s.lobby.LookupGame(gid)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ts := g.TableSettingsSnapshot(); !ts.Casual || !ts.Planechase {
+		t.Errorf("settings at doors-open = %+v, want Casual and Planechase", ts)
+	}
+
+	p := s.schedule(t, s.bea, map[string]any{"planechase": true})
+	if code, raw := s.call(t, "PATCH", "/scheduled/"+p.ID, s.bea.tok, map[string]any{"casual": true}); code != http.StatusOK {
+		t.Fatalf("patch: %d %s", code, raw)
+	}
+	if o := s.plan(t, p.ID).Options; !o.Casual || !o.Planechase {
+		t.Errorf("options after the patch = %+v", o)
+	}
+}
+
 func TestDoorsOpenHoldTheSeatsUntilTheGraceEnds(t *testing.T) {
 	s := newSchedStack(t, nil)
 	plan, gid := s.doorsOpen(t, nil)
@@ -371,6 +393,12 @@ func TestDoorsOpenHoldTheSeatsUntilTheGraceEnds(t *testing.T) {
 	}
 	if got, want := s.list(t, plan.ID), "Ann:held Bea:held Cal:held Dee:waiting"; got != want {
 		t.Errorf("at doors-open: %q, want %q", got, want)
+	}
+
+	// The table says it has the plan's seats and holds them all, so the
+	// lobby offers none of them (#8808), and never says who for.
+	if meta.MaxSeats != 3 || meta.HeldSeats != 3 || meta.HeldUntil != plan.GraceEndsAt().UnixMilli() {
+		t.Errorf("the table's seats: %d, %d held until %d", meta.MaxSeats, meta.HeldSeats, meta.HeldUntil)
 	}
 
 	// Holds in join: a stranger with the invite link is refused while
@@ -422,6 +450,9 @@ func TestDoorsOpenHoldTheSeatsUntilTheGraceEnds(t *testing.T) {
 	if got, want := s.list(t, plan.ID), "Ann:seated Bea:seated Cal:held Dee:waiting"; got != want {
 		t.Errorf("after two claims: %q, want %q", got, want)
 	}
+	if m := mustGet(t, s.lobby, gid); m.MaxSeats != 3 || m.HeldSeats != 1 {
+		t.Errorf("after two claims: %d seats, %d held", m.MaxSeats, m.HeldSeats)
+	}
 
 	// The grace ends: Cal's hold passes to Dee, for ten more minutes.
 	s.set(plan.GraceEndsAt())
@@ -441,6 +472,9 @@ func TestDoorsOpenHoldTheSeatsUntilTheGraceEnds(t *testing.T) {
 	s.tick()
 	if got := s.plan(t, plan.ID); got.Status != schedule.StatusSettled {
 		t.Errorf("after the last hold: %s, want settled", got.Status)
+	}
+	if m := mustGet(t, s.lobby, gid); m.MaxSeats != 3 || m.HeldSeats != 0 || m.HeldUntil != 0 {
+		t.Errorf("after the last hold: %d seats, %d held until %d", m.MaxSeats, m.HeldSeats, m.HeldUntil)
 	}
 	if _, _, err := s.lobby.Join(gid, meta.InviteToken, "Stranger"); err != nil {
 		t.Errorf("a stranger once the holds are over: %v", err)

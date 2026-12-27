@@ -37,14 +37,14 @@ func (g *Game) CreaturesEnterTappedForOpponentsForEffect(sourceID, controller uu
 }
 
 // creaturesEnterTappedForOpponentsAppliesLocked is the kind's test: a
-// creature moving onto the battlefield under the control of a player other
-// than the record's controller. Caller must hold g.mu.
+// creature moving onto the battlefield under the control of an opponent
+// of the record's controller. Caller must hold g.mu.
 func creaturesEnterTappedForOpponentsAppliesLocked(g *Game, e ScopedEffect, ev *ReplacementEvent) bool {
 	if ev.Kind != RepEventMove || ev.NewZone != ZoneBattlefield || ev.Canceled || ev.EntersTapped {
 		return false
 	}
 	entering, ok := g.LookupCardForEffect(ev.CardID)
-	if !ok || entering.Controller == e.Controller {
+	if !ok || !g.IsOpponent(e.Controller, entering.Controller) {
 		return false
 	}
 	return entering.IsCreature()

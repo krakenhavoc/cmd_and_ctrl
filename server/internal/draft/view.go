@@ -1,6 +1,7 @@
 package draft
 
 import (
+	"slices"
 	"time"
 
 	"github.com/google/uuid"
@@ -71,6 +72,13 @@ type View struct {
 	Pack []Card `json:"pack,omitempty"`
 	// Picks is the viewer's own picks in the order taken.
 	Picks []Card `json:"picks"`
+	// Selected is the cards of Pack the viewer has chosen and not
+	// confirmed (a draft_select frame), so a reload or a reconnect finds
+	// them. PickedFor is the IDs of those Picks that were taken for the
+	// viewer, when the timer ran out or while they were away. Both are
+	// the viewer's own: no other seat's view says either (#8792).
+	Selected  []string `json:"selected,omitempty"`
+	PickedFor []string `json:"picked_for,omitempty"`
 	// Pool is the viewer's card pool, present once the draft is done.
 	Pool []Card `json:"pool,omitempty"`
 
@@ -128,6 +136,9 @@ type View struct {
 	Build *BuildView `json:"build,omitempty"`
 	// Deck is the viewer's own deck, once it has one.
 	Deck *LimitedDeck `json:"deck,omitempty"`
+	// DeckAuto says, once the rounds have begun, that the server built
+	// that deck because the viewer had not submitted one.
+	DeckAuto bool `json:"deck_auto,omitempty"`
 	// Play is the rounds, present once they have begun.
 	Play *PlayView `json:"play,omitempty"`
 
@@ -282,6 +293,7 @@ func (d *Draft) ViewFor(seatID uuid.UUID, now time.Time, connected func(uuid.UUI
 	v.Prompts = d.promptsFor(you)
 	v.Seen = d.SeenBy(you)
 	v.Trade = d.tradeViewFor(you)
+	v.PickedFor = slices.Clone(me.pickedFor)
 	if d.state == StatePicking {
 		v.LookActions = d.lookActionsOf(me)
 		for _, a := range v.LookActions {
@@ -305,6 +317,7 @@ func (d *Draft) ViewFor(seatID uuid.UUID, now time.Time, connected func(uuid.UUI
 				v.Random, v.PackSize = true, len(me.pack)
 			} else {
 				v.Pack = withRatings(append([]Card(nil), me.pack...))
+				v.Selected = slices.Clone(d.selected(me))
 			}
 			v.Take = d.take(len(me.pack))
 			v.Actions = d.actionsOf(me)
@@ -383,6 +396,7 @@ func (d *Draft) playView(v *View, you int, now time.Time) {
 		v.Build = b
 		return
 	}
+	v.DeckAuto = p.auto[you]
 	if len(p.rounds) == 0 {
 		return
 	}

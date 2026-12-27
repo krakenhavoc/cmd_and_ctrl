@@ -53,7 +53,7 @@ var s82OldB855RainbowValeBody = game.SimpleDelayedBody("rainbow-vale/an-opponent
 	}
 	var opponents []uuid.UUID
 	for _, p := range g.Seats {
-		if p != nil && !p.Eliminated && p.ID != item.Controller {
+		if p != nil && !p.Eliminated && g.IsOpponent(item.Controller, p.ID) {
 			opponents = append(opponents, p.ID)
 		}
 	}

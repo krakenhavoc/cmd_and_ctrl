@@ -60,7 +60,7 @@ func custodiSoulcallerPlayersAttacked(g *game.Game, you uuid.UUID) int {
 	}
 	seats := map[uuid.UUID]bool{}
 	for _, p := range g.Seats {
-		if p != nil && p.ID != you {
+		if p != nil && g.IsOpponent(you, p.ID) {
 			seats[p.ID] = true
 		}
 	}

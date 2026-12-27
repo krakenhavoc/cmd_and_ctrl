@@ -33,7 +33,7 @@ func init() {
 					return false
 				}
 				for _, p := range g.Seats {
-					if p.ID != source.Controller && p.Graveyard != nil && p.Graveyard.Size() >= 10 {
+					if g.IsOpponent(source.Controller, p.ID) && p.Graveyard != nil && p.Graveyard.Size() >= 10 {
 						return true
 					}
 				}

@@ -55,6 +55,6 @@ func init() {
 // once per blocker however many attackers it blocks (CR 509.3a).
 var anOpponentsCreatureBlocksCondition = game.DelayedCondition("block/an-opponents-creature-blocks", anOpponentsCreatureBlocks)
 
-func anOpponentsCreatureBlocks(ev game.Event, dt *game.DelayedTrigger, _ *game.Game, _ game.EffectParams) bool {
-	return ev.Kind == game.EventBlock && ev.Amount <= 1 && ev.Actor != dt.Controller
+func anOpponentsCreatureBlocks(ev game.Event, dt *game.DelayedTrigger, g *game.Game, _ game.EffectParams) bool {
+	return ev.Kind == game.EventBlock && ev.Amount <= 1 && g.IsOpponent(dt.Controller, ev.Actor)
 }

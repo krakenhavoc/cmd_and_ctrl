@@ -393,7 +393,7 @@ func (g *Game) castTimingVerdictLocked(playerID uuid.UUID, card Card, zone ZoneK
 			continue
 		}
 		for _, t := range CatalogCastTimings(key) {
-			if !castTimingAffects(t.Affects, src.Controller, playerID) {
+			if !g.castTimingAffects(t.Affects, src.Controller, playerID) {
 				continue
 			}
 			if t.FirstCreatureSpellThisTurn {
@@ -457,10 +457,10 @@ func (g *Game) opponentCastASpellThisTurnLocked(you uuid.UUID) bool {
 // controller and one caster. The whole of what CastTimingAffects
 // means, in one place, so the engine and a future view stamp cannot
 // read it two ways.
-func castTimingAffects(a CastTimingAffects, controller, caster uuid.UUID) bool {
+func (g *Game) castTimingAffects(a CastTimingAffects, controller, caster uuid.UUID) bool {
 	switch a {
 	case TimingAffectsEachOpponent:
-		return controller != uuid.Nil && caster != controller
+		return controller != uuid.Nil && g.IsOpponent(controller, caster)
 	case TimingAffectsEachPlayer:
 		return true
 	default:

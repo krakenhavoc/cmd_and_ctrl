@@ -173,6 +173,11 @@ func (f *Factory) TierStatus(t aiseat.Tier) aiseat.TierStatus {
 	return st
 }
 
+// noModelReason is what the Add bot picker tells a player (#8858). How to
+// set a model up is for the operator: cmd/server logs it at boot, and
+// docs/bot.md has the detail.
+const noModelReason = "this server has no AI model for them to use"
+
 // buildable is TierStatus without the spend gate: can this server
 // construct a policy for t at all. A seat whose tier the gate blocks
 // is still built, because the lobby may have added it before the cap
@@ -184,7 +189,7 @@ func (f *Factory) buildable(t aiseat.Tier) aiseat.TierStatus {
 		return aiseat.TierStatus{Reason: fmt.Sprintf("%q is not a tier this build knows", t)}
 	}
 	if tier.NeedsModel() && f.opt.Client == nil {
-		return aiseat.TierStatus{Reason: "needs a model: set CMDCTRL_OPENAI_ENDPOINT to a local LLM (Ollama, LM Studio, llama.cpp, vLLM) or CMDCTRL_ANTHROPIC_API_KEY to a hosted one, then restart the server"}
+		return aiseat.TierStatus{Reason: noModelReason}
 	}
 	return aiseat.TierStatus{Available: true}
 }

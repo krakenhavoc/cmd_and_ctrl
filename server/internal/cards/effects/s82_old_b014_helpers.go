@@ -14,7 +14,7 @@ import (
 // CR 508.3e) who is still in the game and is not the source's controller.
 func AttackAimedAtAnOpponentOfYours(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 	opp := AttackedPlayer(g, ev)
-	if opp == uuid.Nil || opp == source.Controller {
+	if opp == uuid.Nil || !g.IsOpponent(source.Controller, opp) {
 		return false
 	}
 	p := g.PlayerByIDForEffect(opp)

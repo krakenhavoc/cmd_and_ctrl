@@ -49,7 +49,7 @@ type DiscardBecomes struct {
 
 	// ByOpponent narrows it to "if a spell or ability an OPPONENT
 	// controls causes you to discard" (ADR 0153 §1): the replacement
-	// applies only when game.DiscardCausedByOpponent(ev). The test is
+	// applies only when game.DiscardCausedByOpponent. The test is
 	// the stack item's controller, never the source card's (CR 113.8).
 	// With it, or with a battlefield Dst, AppliesTo also requires the
 	// event to still be headed for the graveyard (CR 614.5), the way
@@ -83,7 +83,7 @@ func (d DiscardBecomes) Build() game.ReplacementEffect {
 		Watches:        []game.EventKind{game.EventDiscardCard},
 		Optional:       d.Optional,
 		PromptQuestion: d.Question,
-		AppliesTo: func(ev *game.ReplacementEvent, _ *game.Game, src *game.Card) bool {
+		AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
 			if ev.Kind != game.RepEventDiscard || ev.NewZone == d.Dst {
 				return false
 			}
@@ -97,7 +97,7 @@ func (d DiscardBecomes) Build() game.ReplacementEffect {
 			if (d.ByOpponent || d.Dst == game.ZoneBattlefield) && ev.NewZone != game.ZoneGraveyard {
 				return false
 			}
-			if d.ByOpponent && !game.DiscardCausedByOpponent(ev) {
+			if d.ByOpponent && !game.DiscardCausedByOpponent(g, ev) {
 				return false
 			}
 			return d.causeMatches(ev.DiscardCause)
@@ -167,11 +167,11 @@ func (d DiscardBecomes) causeMatches(cause game.DiscardCause) bool {
 // Without self it is "causes you to discard a card" (Spiritual Focus on
 // the battlefield).
 func DiscardedByAnOpponent(self bool) When {
-	return func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+	return func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 		if self && ev.CardID != source.InstanceID {
 			return false
 		}
-		return game.DiscardCausedByOpponentOf(ev, source.Controller)
+		return game.DiscardCausedByOpponentOf(g, ev, source.Controller)
 	}
 }
 

@@ -130,6 +130,15 @@ export function lobbySlots(g: GameMeta): (SeatInfo | null)[] {
   return [...slots, ...extra];
 }
 
+// heldSlot is whether open slot i of slots is one held for someone who
+// reserved it at a scheduled table (ADR 0215 §3, #8808). The held ones are
+// drawn last, so the first open tile is the one a newcomer or a bot takes.
+export function heldSlot(g: GameMeta, slots: (SeatInfo | null)[], i: number): boolean {
+  if (slots[i] !== null) return false;
+  const openAfter = slots.slice(i + 1).filter((p) => p === null).length;
+  return openAfter < (g.held_seats ?? 0);
+}
+
 // seatReady: a seat with its deck in, which is what Start waits for
 // (owner decision 4: no Ready toggle). A bot arrives with its deck.
 export function seatReady(p: SeatInfo): boolean {
@@ -278,15 +287,22 @@ export function readiness(g: GameMeta, me: SeatInfo | null, opts: { bots: boolea
   }));
   const seated = g.players.length;
   const ready = g.players.filter(seatReady).length;
-  const open = Math.max(0, tableSeats(g) - seated);
+  const held = g.held_seats ?? 0;
+  const open = Math.max(0, tableSeats(g) - seated - held);
   const choosing = g.players.filter((p) => !seatReady(p));
   let status: string;
   if (me && !seatReady(me)) status = "waiting on your deck";
   else if (choosing.length === 1) status = `waiting on ${seatName(choosing[0])}'s deck`;
   else if (choosing.length > 1) status = `waiting on ${choosing.length} decks`;
+  else if (seated < 2 && open === 0 && held > 0) status = "waiting for the people who reserved";
   else if (seated < 2) status = opts.bots ? "invite someone or add a bot" : "invite someone";
   else status = "every deck is in";
-  const lead = open > 0 ? plural(open, "seat") + " open" : "";
+  const lead = [
+    open > 0 ? plural(open, "seat") + " open" : "",
+    held > 0 ? plural(held, "seat") + " held" : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
   return { ready, seated, segments, lead, status: lead ? status : capitalise(status) };
 }
 
@@ -396,7 +412,12 @@ export function lobbyPrimary(g: GameMeta, v: LobbyViewer): LobbyPrimary {
       );
     }
     if (g.players.length < 2) {
-      return wait("players", "a game needs two players: invite someone or add a bot");
+      return wait(
+        "players",
+        tableSeats(g) - g.players.length - (g.held_seats ?? 0) > 0
+          ? "a game needs two players: invite someone or add a bot"
+          : "a game needs two players: the other seats are held for the people who reserved them",
+      );
     }
     if (v.mayStart) return start();
     const host = g.players.find((p) => p.is_host);

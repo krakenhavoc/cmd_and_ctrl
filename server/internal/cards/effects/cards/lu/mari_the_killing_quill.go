@@ -91,10 +91,8 @@ func init() {
 					_, ok := effects.B24ExiledCardWithCounterOwnedBy(g, ev.Target, "hit")
 					return ok
 				},
-				Key: "Mari, the Killing Quill — remove a hit counter, draw a card and create two Treasures",
-				Effect: func(g *game.Game, item *game.StackItem) error {
-					return effects.B24RemoveHitCounterDrawAndTreasures(g, item, item.Trigger.Event.Target)
-				},
+				Key:            "Mari, the Killing Quill — remove a hit counter, draw a card and create two Treasures",
+				Effect:         effects.Do(effects.RemoveHitCounterDrawAndTreasures{}),
 				OptionalPrompt: &game.TriggerOptionalPrompt{Question: "Mari, the Killing Quill — remove a hit counter from a card that player owns in exile?"},
 			},
 		},

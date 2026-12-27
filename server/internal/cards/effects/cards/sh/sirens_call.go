@@ -35,7 +35,7 @@ func init() {
 		// that attacked, creatures that arrived this turn).
 		Purpose: effects.WithAnswers(game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, OpponentsOnly: true, Partial: true}}, game.AnswerRemove),
 		CastCondition: func(g *game.Game, controller uuid.UUID, _ game.Card) bool {
-			return !effects.IsYourTurn(g, controller) && !g.BeforeAttackersWindowClosedForEffect()
+			return effects.GapB127IsOpponentsTurn(g, controller) && !g.BeforeAttackersWindowClosedForEffect()
 		},
 		CastConditionLabel: "Cast this spell only during an opponent's turn, before attackers are declared.",
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

@@ -135,7 +135,7 @@ func IsControlPoint(c *Card) bool {
 func (g *Game) queueChooseProtectorLocked(battleID, controller uuid.UUID) {
 	var options []uuid.UUID
 	for _, p := range g.Seats {
-		if p == nil || p.Eliminated || p.ID == controller {
+		if p == nil || p.Eliminated || !g.IsOpponent(controller, p.ID) {
 			continue
 		}
 		options = append(options, p.ID)

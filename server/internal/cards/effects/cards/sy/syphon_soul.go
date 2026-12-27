@@ -25,7 +25,7 @@ func init() {
 		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			var victims []uuid.UUID
-			victims = append(victims, ctx.Opponents()...)
+			victims = append(victims, ctx.OtherPlayers()...)
 			if len(victims) == 0 {
 				return nil
 			}

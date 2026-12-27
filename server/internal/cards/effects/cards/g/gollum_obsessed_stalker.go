@@ -71,7 +71,7 @@ func gollumVictims(g *game.Game, you uuid.UUID) []uuid.UUID {
 	}
 	var out []uuid.UUID
 	for _, p := range g.Seats {
-		if p.ID != you && !p.Eliminated && dealt[p.ID] {
+		if g.IsOpponent(you, p.ID) && !p.Eliminated && dealt[p.ID] {
 			out = append(out, p.ID)
 		}
 	}

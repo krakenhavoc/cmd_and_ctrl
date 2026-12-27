@@ -29,7 +29,7 @@ func init() {
 			effects.WhenThisEnters("Fire Nation Occupation — create a 2/2 red Soldier creature token with firebending 1",
 				effects.Do(effects.CreateToken{Template: effects.FirebendingSoldierToken(), N: 1})),
 			effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return ev.Actor == source.Controller && !effects.IsActivePlayer(g, source.Controller)
+				return ev.Actor == source.Controller && effects.GapB127IsOpponentsTurn(g, source.Controller)
 			}, "Fire Nation Occupation — create a 2/2 red Soldier creature token with firebending 1 (a spell cast during an opponent's turn)",
 				effects.Do(effects.CreateToken{Template: effects.FirebendingSoldierToken(), N: 1})),
 		},

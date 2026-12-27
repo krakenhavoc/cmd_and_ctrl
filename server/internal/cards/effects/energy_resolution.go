@@ -286,7 +286,7 @@ func LargestOpposingManaValue(ctx *Context) int {
 	energy := game.PlayerEnergy(ctx.Game.PlayerByIDForEffect(ctx.Controller()))
 	best := 0
 	for _, c := range ctx.Game.Battlefield.Cards {
-		if c.Controller == ctx.Controller() || !(c.IsArtifact() || c.IsCreature() || c.IsEnchantment()) {
+		if !ctx.Game.IsOpponent(ctx.Controller(), c.Controller) || !(c.IsArtifact() || c.IsCreature() || c.IsEnchantment()) {
 			continue
 		}
 		if mv, ok := ctx.Game.ManaValueForEffect(c); ok && mv > best && mv <= energy {

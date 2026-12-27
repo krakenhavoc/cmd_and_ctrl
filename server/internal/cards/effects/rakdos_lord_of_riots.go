@@ -64,7 +64,7 @@ func init() {
 func OpponentLifeLostThisTurn(g *game.Game, player uuid.UUID) int {
 	total := 0
 	for _, seat := range g.Seats {
-		if seat.ID == player {
+		if !g.IsOpponent(player, seat.ID) {
 			continue
 		}
 		total += g.TurnTallyFor(seat.ID).LifeLost

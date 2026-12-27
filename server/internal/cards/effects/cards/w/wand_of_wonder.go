@@ -76,7 +76,7 @@ var wandOfWonderTable = effects.DiceTail("dice/wand-of-wonder-table", func(ctx *
 	}
 	var opps []uuid.UUID
 	for _, id := range effects.ApnapLivingSeats(ctx.Game) {
-		if id != ctx.Controller() {
+		if ctx.Game.IsOpponent(ctx.Controller(), id) {
 			opps = append(opps, id)
 		}
 	}

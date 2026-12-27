@@ -35,7 +35,7 @@ func init() {
 			Triggered: []game.TriggeredAbility{
 				effects.OncePerBatchPerPlayer(effects.OnCombatDamage(
 					func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-						return ev.Target != source.Controller && effects.CombatDamageToPlayerBy(ev, source.Controller, g) &&
+						return g.IsOpponent(source.Controller, ev.Target) && effects.CombatDamageToPlayerBy(ev, source.Controller, g) &&
 							g.TurnTallyFor(ev.Target).LifeLost < 8
 					},
 					"Lolth, Spider Queen emblem — that player loses life equal to 8 minus the life they lost this turn",

@@ -29,8 +29,8 @@ func init() {
 		},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if ctx.PaidAltCost("overload") {
-				for _, opp := range ctx.Opponents() {
-					if err := effects.B29TapAllCreaturesControlledBy(ctx, opp); err != nil {
+				for _, other := range ctx.OtherPlayers() {
+					if err := effects.B29TapAllCreaturesControlledBy(ctx, other); err != nil {
 						return err
 					}
 				}

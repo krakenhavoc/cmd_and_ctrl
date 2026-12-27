@@ -70,7 +70,7 @@ func bloodfeatherPhoenixSpellDamage(ev game.Event, source *game.Card, _ game.Cha
 	if !(spell.IsInstant() || spell.IsSorcery()) {
 		return false
 	}
-	if ev.Target != source.Controller {
+	if g.IsOpponent(source.Controller, ev.Target) {
 		if p := g.PlayerByIDForEffect(ev.Target); p != nil {
 			return true
 		}

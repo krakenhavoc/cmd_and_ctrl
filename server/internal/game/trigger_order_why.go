@@ -39,6 +39,12 @@ type triggerOrderWhy struct {
 	// when the reactor is a token the batch creates, or the size of one
 	// is what the order changes (#8617).
 	both, identical, token bool
+	// counts is what an item with no "if" counts as it resolves, for a
+	// condition reason: "a life total" (#8742).
+	counts string
+	// pick is set when a decision is a card picked as the item resolves
+	// rather than a "you may" (#8742).
+	pick bool
 }
 
 // possessive is "Riders'" for a name ending in s and "Marwyn's" for
@@ -203,6 +209,14 @@ func (g *Game) triggerOrderSentenceLocked(w triggerOrderWhy, chooser uuid.UUID) 
 		} else if p := g.playerByIDLocked(w.player); p != nil && p.Name != "" {
 			who = p.Name
 		}
+		if w.pick {
+			// #8742: a pick with no "you may" (Dragonlord Ojutai's one card).
+			pick := "The pick one of these triggers asks for"
+			if w.card != "" {
+				pick = possessive(w.card) + " pick"
+			}
+			return pick + " is made as it resolves, and another of these triggers could change what " + who + " " + knows + " by then."
+		}
 		may := "One of these triggers' \"you may\""
 		if w.card != "" {
 			may = possessive(w.card) + " \"you may\""
@@ -228,6 +242,9 @@ func (g *Game) triggerOrderSentenceLocked(w triggerOrderWhy, chooser uuid.UUID) 
 		}
 		return what + " can change " + possessive(w.card) + " bonus, which another trigger counts."
 	case TriggerOrderReasonCondition:
+		if w.counts != "" && w.card != "" {
+			return possessive(w.card) + " trigger counts " + w.counts + " as it resolves, and another of these triggers can change it."
+		}
 		if w.card != "" {
 			return possessive(w.card) + " trigger checks its \"if\" again as it resolves, and another of these triggers can change the answer."
 		}

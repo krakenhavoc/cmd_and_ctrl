@@ -162,6 +162,20 @@ func heldLocked(e *gameEntry) int {
 	return len(e.sched.holds)
 }
 
+// lastHoldLocked is when the last hold at e runs out. Callers hold l.mu.
+func lastHoldLocked(e *gameEntry) time.Time {
+	until := time.Time{}
+	if e.sched == nil {
+		return until
+	}
+	for _, h := range e.sched.holds {
+		if h.until.After(until) {
+			until = h.until
+		}
+	}
+	return until
+}
+
 // holdIndexLocked is the hold of the person (userID, discordID) at e,
 // or -1. Callers hold l.mu.
 func holdIndexLocked(e *gameEntry, userID uuid.UUID, discordID string) int {
@@ -193,12 +207,7 @@ func seatFreeLocked(e *gameEntry, userID uuid.UUID, discordID string) (int, erro
 		return -1, nil
 	}
 	if held > 0 && taken < cap {
-		until := time.Time{}
-		for _, h := range e.sched.holds {
-			if h.until.After(until) {
-				until = h.until
-			}
-		}
+		until := lastHoldLocked(e)
 		return -1, &SeatsReservedError{Until: until}
 	}
 	return -1, ErrGameFull
@@ -211,6 +220,7 @@ func takeHoldLocked(e *gameEntry, i int) {
 		return
 	}
 	e.sched.holds = append(e.sched.holds[:i:i], e.sched.holds[i+1:]...)
+	syncSeatsLocked(e)
 }
 
 // seatedLocked reports whether the person (userID, discordID) holds a
@@ -297,6 +307,7 @@ func (l *Lobby) attachSchedule(id uuid.UUID, p schedule.Plan, rs []schedule.RSVP
 	}
 	if !sameSchedule(e.sched, next) {
 		e.sched = next
+		syncSeatsLocked(e)
 		// ADR 0215 §6: the #lfg post counts the holds as taken.
 		l.lfgChangedLocked(e)
 	}
@@ -326,6 +337,7 @@ func (l *Lobby) detachSchedulesExcept(keep map[uuid.UUID]bool) {
 	for id, e := range l.games {
 		if e.sched != nil && !keep[id] {
 			e.sched = nil
+			syncSeatsLocked(e)
 			l.lfgChangedLocked(e)
 		}
 	}
@@ -348,6 +360,7 @@ func (l *Lobby) forgetScheduleOf(userID uuid.UUID, discordID string, games []str
 		}
 		if hosted[id.String()] {
 			e.sched = nil
+			syncSeatsLocked(e)
 			l.lfgChangedLocked(e)
 			continue
 		}
@@ -544,7 +557,7 @@ func (l *Lobby) advancePlanOp(ctx context.Context, c Config, p schedule.Plan, no
 }
 
 // applyPlanOptions applies a plan's create options to its new table, as
-// POST /games applies them (§1): Planechase, the last setup's settings,
+// POST /games applies them (§1): Planechase, Casual, the last setup's settings,
 // the voice room, #lfg and results. The last setup's bots are not
 // seated: the seats are held. A server without a feature ignores the
 // ask, as the create form's does.
@@ -557,10 +570,16 @@ func applyPlanOptions(ctx context.Context, c Config, p schedule.Plan, id uuid.UU
 			log.Warn("planechase on a scheduled table failed", "game_id", id.String(), "err", err)
 		}
 	}
+	if o.Casual {
+		on := true
+		if _, err := c.Lobby.UpdateSettings(id, uuid.Nil, game.SettingsPatch{Casual: &on}); err != nil {
+			log.Warn("casual on a scheduled table failed", "game_id", id.String(), "err", err)
+		}
+	}
 	if o.Setup == schedule.SetupLast {
 		if host, err := uuid.Parse(p.HostUserID); err == nil {
 			if rec, gerr := c.tableSetups().Get(ctx, host); gerr == nil {
-				if _, skip := applySetupSettings(c, uuid.Nil, id, rec.Setup.Settings); skip != nil {
+				if _, skip := applySetupSettings(c, uuid.Nil, id, rec.Setup.Settings, true); skip != nil {
 					log.Warn("a scheduled table's last setup was skipped", "game_id", id.String(), "reason", skip.Reason)
 				}
 			}

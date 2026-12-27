@@ -50,7 +50,7 @@ func init() {
 // one who cast the spell.
 func theLordOfPainTargets(tc game.TriggerContext, _ *game.Card, _ *game.Game) *game.TargetSpec {
 	caster := tc.Event.Actor
-	return effects.TargetPlayer("another target player", func(_ *game.Game, _ uuid.UUID, p *game.Player) bool {
+	return effects.TargetPlayer("another target player", func(g *game.Game, _ uuid.UUID, p *game.Player) bool {
 		return p.ID != caster
 	})
 }

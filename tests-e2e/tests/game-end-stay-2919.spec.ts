@@ -72,9 +72,17 @@ test.describe("an ended table", () => {
     // Alice leaves first; the game goes on. Then Carol's concession
     // ends it, and Bob wins.
     await concede(alice.page);
-    await expect(
-      alice.page.getByText("You have been eliminated. Spectating."),
-    ).toBeVisible();
+    const notice = alice.page.getByText(
+      "You have been eliminated. Spectating.",
+    );
+    await expect(notice).toBeVisible();
+    // It lies over the opponent across the table, so it can be put away
+    // (#8856).
+    await alice.page
+      .getByRole("region", { name: "attention" })
+      .getByRole("button", { name: "dismiss" })
+      .click();
+    await expect(notice).toHaveCount(0);
     await concede(carol.page);
 
     const onTable = new RegExp(`#/games/${game.id}$`);

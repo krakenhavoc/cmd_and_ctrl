@@ -512,6 +512,10 @@ const (
 	// seat, the actor who decided (no seat for the server admin), and
 	// `Amount` the whole minutes the seat had been offline.
 	LogAwaySeat LogKind = "away_seat"
+	// LogTableVote — a vote somebody called at the table ended (#8842).
+	// `Seat` called it, `Label` is the question and `Choice` each
+	// option's count ("yes: 3, no: 0"). Not a rules vote (CR 701.38).
+	LogTableVote LogKind = "table_vote"
 	// LogIdleClose — the server closed the table, or warned that it
 	// will, because nobody used it (ADR 0211 §4, §6). `Label` is
 	// "idle_lobby", "idle_game" or "idle_bots" for a close and
@@ -2348,6 +2352,12 @@ func projectEvent(ev game.Event, seatOf func(uuid.UUID) int, turn *int, step *st
 		base.Call = ev.Call
 		return base, true
 
+	case game.EventTableVoteEnded:
+		base.Kind = LogTableVote
+		base.Label = ev.Label
+		base.Choice = tableVoteTally(ev)
+		return base, true
+
 	case game.EventAwaySeat:
 		base.Kind = LogAwaySeat
 		base.Label = ev.Label
@@ -3806,6 +3816,8 @@ func renderLogTextOf(e *LogEvent, cardName, targetName string) string {
 		return renderSettingsText(*e)
 	case LogAwaySeat:
 		return renderAwaySeatText(*e, actor, target)
+	case LogTableVote:
+		return fmt.Sprintf("%s's vote ended. %s %s", actor, e.Label, e.Choice)
 	case LogIdleClose:
 		return renderIdleCloseText(*e)
 	case LogSpawn:
@@ -4109,6 +4121,21 @@ func renderAwaySeatText(e LogEvent, actor, target string) string {
 		return fmt.Sprintf("%s took their seat back", target)
 	}
 	return fmt.Sprintf("%s moved %s's seat on", actor, target)
+}
+
+// tableVoteTally words a table vote's count (#8842): "yes: 3, no: 0".
+func tableVoteTally(ev game.Event) string {
+	counts := make([]int, len(ev.VoteOptions))
+	for _, b := range ev.Ballots {
+		if b.Option >= 0 && b.Option < len(counts) {
+			counts[b.Option]++
+		}
+	}
+	parts := make([]string, len(counts))
+	for i, n := range counts {
+		parts[i] = fmt.Sprintf("%s: %d", ev.VoteOptions[i], n)
+	}
+	return strings.Join(parts, ", ")
 }
 
 // renderIdleCloseText words an idle close or its warning (ADR 0211

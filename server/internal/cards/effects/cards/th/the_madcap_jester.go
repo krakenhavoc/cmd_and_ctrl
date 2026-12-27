@@ -65,7 +65,7 @@ func madcapJesterExiledFromAnOpponentsLibrary(ev game.Event, you uuid.UUID, g *g
 		return false
 	}
 	c, ok := g.LookupCardForEffect(ev.CardID)
-	return ok && c.Owner != uuid.Nil && c.Owner != you
+	return ok && c.Owner != uuid.Nil && g.IsOpponent(you, c.Owner)
 }
 
 func madcapJesterSawAnExile(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {

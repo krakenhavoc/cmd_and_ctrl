@@ -162,9 +162,9 @@ func TestS82GapB60EnduranceBobbleheadAloneTargetsOnlyOne(t *testing.T) {
 
 func TestS82GapB60LuckBobbleheadRollsXAndMakesATappedTreasurePerEvenResult(t *testing.T) {
 	sawEven := false
-	for k := 0; k < 6; k++ {
+	for k := 0; k < 6 || (!sawEven && k < effectstest.D5681Keys); k++ {
 		g := effectstest.NewCatalogGame(t)
-		g.SetRNGKeyForTest(effectstest.RandomModesKey(byte(k)))
+		g.SetRNGKeyForTest(effectstest.D5681SearchKey(k))
 		me := g.Seats[0]
 		effectstest.AdvanceToMain(t, g)
 		bob := effectstest.Pipb1Bobblehead(g, me.ID, "Luck Bobblehead", s82GapLuckOracle)

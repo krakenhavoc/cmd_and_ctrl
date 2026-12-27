@@ -163,6 +163,31 @@ describe("intercept arcs (#4728)", () => {
     expect(container.querySelectorAll(".attack-line path.head")).toHaveLength(1);
   });
 
+  it("does not search the board again for each creature in a wide attack", async () => {
+    const searches = async (attackers: number): Promise<number> => {
+      const cards = Array.from({ length: attackers }, (_, i) =>
+        card(`a${i}`, "me", { attacking_target: "opp" }),
+      );
+      const real = Element.prototype.querySelectorAll;
+      let n = 0;
+      Element.prototype.querySelectorAll = function (this: Element, sel: string) {
+        if (sel.includes("data-")) n++;
+        return real.call(this, sel);
+      } as typeof real;
+      try {
+        const { container } = mountArrows(cards);
+        await settle();
+        expect(real.call(container, "path.attack")).toHaveLength(attackers);
+      } finally {
+        Element.prototype.querySelectorAll = real;
+      }
+      cleanup();
+      document.body.innerHTML = "";
+      return n;
+    };
+    expect(await searches(30)).toBe(await searches(2));
+  });
+
   it("puts the node between the attacker and the blockers' row", async () => {
     const { container } = mountArrows(scene());
     await settle();

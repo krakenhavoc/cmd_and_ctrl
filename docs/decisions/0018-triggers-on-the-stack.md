@@ -9080,6 +9080,100 @@ No snapshot, wire or closure-field change.
 
 **Back-out.** Restoring the five closures and dropping `Manifest.Footprint` brings the prompts back.
 
+## Amendment 2026-12-27 (ninety-sixth) — fourteen combat-damage triggers: eleven with footprints, three that keep asking (#8742) · Accepted · S75
+
+The trig105 audit (#8742) paired combat-damage creatures from the arena's decks and found fourteen rows that were still
+closures, so every batch with one asked. Eleven now declare what they do. Three keep asking on purpose. Who was hit, by
+what and for how much is read off the item's triggering damage event, which is fixed before the batch exists.
+
+### On the board and on life totals
+
+1. **Mist-Syndicate Naga, Giant Adephage.** The row is `Do(CreateTokenCopyOfThis{})`, as Copy Catchers' is. The copy's
+   own trigger watches only combat damage (`DamageWatch.CombatOnly`), and no item deals combat damage, so the copy no
+   longer counts as watching a batch that deals damage. A token copy of the source now counts as revealing and deciding
+   nothing, and the steps of the copy's "When this enters" rows are read in its place, as a copied spell's are. A
+   legendary source is refused: its copy would meet the legend rule.
+2. **Cazur, Ruthless Stalker.** `FootprintCounterOnDamager` reads and writes the creature that dealt the damage. An
+   item that only reads that creature (its own damage, its own copy) still ties with it and asks. Beside another item
+   that only puts +1/+1 counters on it, it commutes, as the ninety-third amendment's item 5 has it.
+3. **Hydra Omnivore** and the three cards that share its helper. `FootprintDamageOtherOpponents` is the damage step for
+   the event's amount, at every opponent but the one hit. A source with lifelink, infect, wither or toxic is refused,
+   as in every damage step, and a replacement of damage is the reactor rule's.
+4. **Shredder, Shadow Master** and the cards with the same combat-damage closure (Unstoppable Slasher, Virtus the
+   Veiled, Ebonblade Reaper, Radioactive Man, Scytheclaw). `FootprintDamagedPlayerLosesHalfLife` reads that player's
+   life total as it resolves. Any other item that changes it, up or down, makes the batch ask, a second halving
+   included. It is refused where players share a life total.
+5. **Hellkite Tyrant.** `FootprintGainControlOfDamagedPlayersArtifacts` writes each artifact that player controls, and
+   describes each as arriving under its new controller, so a count of their creatures or lands, or a cost they may pay,
+   sees it. An item that could add an artifact to that player's side conflicts. The step is refused, and the batch asks,
+   for a legendary artifact, one with a triggered ability (it would watch for its new controller), one whose
+   definition does more than make mana, activate, or hold a static or a replacement (a revealed library would be another
+   player's), one that is face down, a Ring-bearer, a planeswalker or a battle, and on a board with a static that sets
+   card types, copiable values or control. An artifact with a static or a replacement changes the rules, so it asks. An
+   item that reads abilities or a target's legality also asks while a static on the board could change them. While a
+   static sets power or toughness, a creature can die of the change of sides, so what watches a death asks.
+6. **Mari, the Killing Quill.** `FootprintRemoveCounterFromDamagedPlayersExile`, then a draw and two Treasures. It is
+   described only while that player owns an exiled card with a hit counter. The row is optional and draws, so beside
+   another draw or another "you may" it still asks (#7821).
+
+The prompt's sentence for points 4 and 5 is new: "Shredder, Shadow Master's trigger counts a life total as it resolves,
+and another of these triggers can change it."
+
+### On a library, a hand or exile
+
+7. **Fallen Shinobi** ("that player exiles the top two cards of their library … you may play those cards") is
+   `FootprintDamagedPlayerExilesTop`, Gonti's step, with two cards face up. The permission is not a cast while the
+   trigger resolves.
+8. **Nashi, Moon Sage's Scion** is `FootprintExileTopEachPlayer`: the same step for every player still in the game,
+   so it ties with a draw, a mill or a scry of any player's library.
+9. **Dragonlord Ojutai** is `FootprintDigToHand`: its controller's library is touched beyond a draw, one card goes to
+   their hand, and that card is picked as the trigger resolves. Another item that shows a hidden card can change the
+   pick, so it asks as a "you may" does (#7821). The prompt says "Dragonlord Ojutai's pick is made as it resolves …".
+10. **Higure, the Still Wind** is `FootprintMaySearchToHand`: the same, with a search, a reveal and a shuffle, each of
+    which a watcher sees. It is refused while a permanent takes over, narrows or stops searches (Opposition Agent,
+    Aven Mindcensor, Leonin Arbiter, Stranglehold, Ashiok). It is refused too while its controller's hand or library
+    holds a card they could cast while searching (Panglacial Wurm). The two zones are read together, so the prompt
+    says nothing about which of them holds the card.
+11. **Moon-Circuit Hacker** is `FootprintMayDrawDiscardUnlessEntered`. A Hacker that entered this turn stays one that
+    entered this turn, so the row is then read as "you may draw a card", and beside Ninja of the Deep Hours it is the
+    same two decisions in either order. Otherwise the player also discards: the source is read, and the discard is read
+    only while every card in the player's hand and library is one a discard just puts into the graveyard
+    (`discardPoolInertLocked`).
+
+Points 7 to 11 all count as showing a hidden card, so a "you may" beside one still asks: Fallen Shinobi beside Ninja of
+the Deep Hours does, since the exiled cards are seen before the draw is decided.
+
+### What still asks, on purpose
+
+- **Bismuth Mindrender** and **Silent-Blade Oni** let their controller cast a spell while the trigger resolves
+  (CR 608.2g). That spell goes on the stack above the triggers still waiting and can do anything to them.
+- **Rampant Frogantua** mills, then puts any number of the milled lands onto the battlefield together.
+  `FootprintPutLandFromHand` reads one land. Several can see each other enter, each can trigger, and any milled card
+  can trigger from the graveyard, so the step can't be described exactly.
+
+**Measured.** A probe attacked with each pair of 55 combat-damage creatures from those decks and played every order of a
+batch of up to four items. Over 1,540 pairs, 1,465 of which reached damage, the prompts fell from 779 to 584. No pair
+asks that didn't before, and all 77 whose orders ended differently still ask. Of the 195 that went, 186 ended alike in
+every order, and nine had more than four items and were not played out. The audit's own probe counted 356 of 541, over
+other pairs, so the numbers don't compare. What still asks and ends alike is mostly rows outside this issue.
+
+No snapshot, wire or closure-field change, and what each card does is the same. Moon-Circuit Hacker's
+on-disk answer key keeps its name.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_combat_hits_8742_test.go`: batches of each row with no prompt, whose two orders
+  end alike when asked for, batches that must still ask, and Naga copied from the graveyard. On the base every no-prompt
+  batch asked.
+- `game/combat_hit_footprints_test.go`: what conflicts with the artifact set and with the halved life total.
+- `effects/tests/to/trigger_independence_library_rows_8742_test.go`: each of the five beside a counter and beside a
+  token gives no prompt, and asked in both orders it ends in the same state. Without the footprints each asks. Beside
+  a draw, scry, mill, exile, search, shuffle, discard or exile watcher, and with a taken-over search, Panglacial Wurm
+  or a madness card, they still ask. The three rows left asking are pinned.
+- `effects/tests/ex/footprint_conformance_test.go`: a case for each step, the Hacker's both ways.
+
+**Back-out.** Restoring the closures brings the prompts back.
+
 ## Amendment 2026-12-27 (ninety-seventh) — an energy payment, and a token copy of a target, with footprints (#8489) · Accepted · S75
 
 The trig74 audit (#8489) found Aetherstorm Roc's "Whenever this creature attacks, you may pay {E}{E}. If you do, …" and

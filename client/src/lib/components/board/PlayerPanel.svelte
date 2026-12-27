@@ -32,6 +32,7 @@
   // otherwise nothing. The rule itself is battlefieldClickPlan, in
   // contextMenu.logic, so it is testable without rendering Svelte.
 
+  import { commanderPortraitID } from "../../commanderPortrait";
   import { influenceMark, inRangeNames } from "../../teams";
   import type {
     ActionPayload,
@@ -387,21 +388,9 @@
       : undefined,
   );
 
-  // The seat's commander, wherever it is right now: the command zone
-  // first, then the shared zones (battlefield, stack, exile) and its
-  // graveyard. Feeds the art-crop avatar fallback in PlayerIdentity.
-  const commanderScryfallID = $derived.by((): string | null => {
-    const inCommand = seat.command?.cards?.find((c) => c.scryfall_id);
-    if (inCommand?.scryfall_id) return inCommand.scryfall_id;
-    const zones = [view.battlefield, view.stack, view.exile, seat.graveyard];
-    for (const z of zones) {
-      const hit = z?.cards?.find(
-        (c) => c.is_commander && (c.owner === seat.id || c.controller === seat.id) && c.scryfall_id,
-      );
-      if (hit?.scryfall_id) return hit.scryfall_id;
-    }
-    return null;
-  });
+  // The commander the seat is drawn as. Feeds the art-crop avatar
+  // fallback in PlayerIdentity.
+  const commanderScryfallID = $derived(commanderPortraitID(seat, view));
 
   // S24 (ADR 0036 decisions 13 + 14): the wire carries attachment in
   // one direction — each Equipment / Aura names its host — and the
@@ -2054,10 +2043,15 @@
     .panel.opponent.flipped :global(.command-strip) {
       /* ADR 0204 §5: and no wider than the room left of the avatar, less
          the hand count on the portrait's rim. */
-      --strip-h: min(
-        max(168px, var(--card-h)),
-        (var(--seat-side) - var(--seat-badge, 24px) - 4px) * 7 / 5
-      );
+      --strip-room: calc(var(--seat-side) - var(--seat-badge, 24px) - 4px);
+      --strip-h: min(max(168px, var(--card-h)), var(--strip-room) * 7 / 5);
+      /* #8854: that is one card's room. With more, each card shows at
+         least its left edge (--strip-edge) short of the avatar, where
+         its tax badge is: the cards overlap like a fan when they do not
+         fit side by side. --strip-left is where the strip starts, past a
+         companion, which it overlaps in the same way. */
+      --strip-edge: 30px;
+      --strip-left: 0px;
       height: calc(var(--card-h) * var(--hand-peek, 0.55));
       align-self: flex-start;
       align-items: flex-start;
@@ -2069,9 +2063,29 @@
       flex: none;
       margin-top: calc(var(--strip-h) * -0.5 - 8px);
     }
+    /* 4px is the strip's own gap, inside the step. */
+    .panel.opponent.flipped :global(.command-strip .slot + .slot) {
+      margin-left: calc(
+        min(
+            var(--card-w) + 4px,
+            (var(--strip-room) - var(--strip-edge) - var(--strip-left)) / (var(--strip-cards) - 1)
+          ) -
+          var(--card-w) - 4px
+      );
+    }
+    .panel.opponent.flipped :global(.command-strip:has(+ .companion-slot)) {
+      --companion-w: calc(var(--card-h) * 0.42 * 5 / 7 + 12px);
+      --strip-left: min(
+        var(--companion-w),
+        var(--strip-room) - var(--strip-edge) * var(--strip-cards)
+      );
+      margin-left: calc(var(--strip-left) - var(--companion-w));
+    }
     .panel.opponent.flipped :global(.command-strip .tax-badge) {
       top: auto;
+      right: auto;
       bottom: 3px;
+      left: 3px;
     }
     /* #4087: the back row is mirrored with `direction: rtl`, not
        row-reverse. A reversed flex line that overflows spills past its

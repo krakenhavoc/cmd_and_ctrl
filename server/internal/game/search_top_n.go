@@ -49,7 +49,7 @@ func (g *Game) searchTopNLocked(searcher uuid.UUID) int {
 	best := 0
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
-		if c.Controller == uuid.Nil || c.Controller == searcher || !g.playerInGameLocked(c.Controller) {
+		if c.Controller == uuid.Nil || !g.IsOpponent(c.Controller, searcher) || !g.playerInGameLocked(c.Controller) {
 			continue
 		}
 		key := catalogAbilityKeyOf(c)

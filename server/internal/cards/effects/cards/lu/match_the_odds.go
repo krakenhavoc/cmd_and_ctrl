@@ -32,7 +32,7 @@ func init() {
 			g.RecomputeLayersIfStaleLocked()
 			n := 0
 			for _, c := range g.BattlefieldCardsForEffect() {
-				if c.IsCreature() && c.Controller != ctx.Controller() {
+				if c.IsCreature() && g.IsOpponent(ctx.Controller(), c.Controller) {
 					n++
 				}
 			}

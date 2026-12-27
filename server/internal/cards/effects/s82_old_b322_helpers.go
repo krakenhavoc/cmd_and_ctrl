@@ -68,7 +68,7 @@ func OldB322OpponentsCantCastTheChosenName() game.CastRestriction {
 	return game.CastRestriction{
 		Label: "Your opponents can't cast spells with the chosen name.",
 		Forbids: func(q game.CastQuery) bool {
-			if q.Controller == q.Source.Controller {
+			if !q.Game.IsOpponent(q.Source.Controller, q.Controller) {
 				return false
 			}
 			named := strings.TrimSpace(q.Source.ChosenName)

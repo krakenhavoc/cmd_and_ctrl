@@ -40,7 +40,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.AtYourEndStep("The Second Doctor — each player may draw a card", func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
-				order := append([]uuid.UUID{item.Controller}, effects.OpponentsInTurnOrderAfter(ctx, item.Controller)...)
+				order := append([]uuid.UUID{item.Controller}, effects.OtherPlayersInTurnOrderAfter(ctx, item.Controller)...)
 				return secondDoctorAsk(ctx, order, 0, nil)
 			}),
 		},
@@ -74,7 +74,7 @@ func secondDoctorFinish(ctx *effects.Context, drew []uuid.UUID) error {
 		}
 	}
 	for _, p := range drew {
-		if p == controller {
+		if !ctx.Game.IsOpponent(controller, p) {
 			continue
 		}
 		ctx.Game.GrantCantAttackPlayerForEffect(p, controller,

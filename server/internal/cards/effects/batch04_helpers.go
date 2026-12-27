@@ -116,7 +116,7 @@ func B04CreatureIDsControlledBy(g *game.Game, controller uuid.UUID) []uuid.UUID 
 // #2105), not the damage: infect damage, and damage to a player whose
 // life total can't change, is dealt without any life being lost.
 func B04OpponentLostLife(ev game.Event, controller uuid.UUID, g *game.Game) (int, bool) {
-	if ev.Target == uuid.Nil || ev.Target == controller || g.PlayerByIDForEffect(ev.Target) == nil {
+	if ev.Target == uuid.Nil || !g.IsOpponent(controller, ev.Target) || g.PlayerByIDForEffect(ev.Target) == nil {
 		return 0, false
 	}
 	switch ev.Kind {

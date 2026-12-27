@@ -6,6 +6,11 @@ import { describe, expect, it } from "vitest";
 
 import { L } from "./labels";
 import {
+  isOff,
+  movesText,
+  planChanges,
+  reservedText,
+  scheduleErrorLine,
   defaultStart,
   discordEventLine,
   discordSignInURL,
@@ -17,7 +22,6 @@ import {
   planActions,
   removable,
   reserveLabel,
-  scheduleErrorLine,
   seatsLine,
   startLine,
   startProblem,
@@ -68,6 +72,17 @@ describe("zone arithmetic (§8)", () => {
     );
     expect(offsetMs(Date.UTC(2026, 6, 3, 23, 30), "America/New_York")).toBe(-4 * 3_600_000);
     expect(offsetMs(START, "America/New_York")).toBe(-5 * 3_600_000);
+  });
+
+  it("puts a time the clocks skip on the later side (#8809)", () => {
+    // 2:30 AM on 14 March 2027 is not a time in New York: 3:30 AM EDT.
+    expect(zonedToUTC("2027-03-14", "02:30", "America/New_York")).toBe(
+      Date.UTC(2027, 2, 14, 7, 30),
+    );
+    expect(zonedToUTC("2027-03-28", "02:30", "Europe/Berlin")).toBe(Date.UTC(2027, 2, 28, 1, 30));
+    expect(zonedToUTC("2027-03-14", "03:30", "America/New_York")).toBe(
+      Date.UTC(2027, 2, 14, 7, 30),
+    );
   });
 
   it("refuses what isn't a date and a time", () => {
@@ -261,5 +276,59 @@ describe("series (ADR 0215 slice 8)", () => {
   it("names the cadence", () => {
     expect(repeatText(1)).toBe("Every week");
     expect(repeatText(2)).toBe("Every other week");
+  });
+});
+
+describe("when someone else changed the table first (#8809)", () => {
+  it("says what the answer says, not what the page expected", () => {
+    expect(reservedText({ you: { state: "seat", position: 4 } })).toBe("You have a seat.");
+    expect(reservedText({ you: { state: "waiting", position: 1 } })).toBe(
+      "You’re on the waitlist.",
+    );
+  });
+
+  it("claims no place at a table that will not happen", () => {
+    for (const status of ["cancelled", "missed"] as const) {
+      const p = plan({ status, you: { state: "seat", position: 2 } });
+      expect([isOff(p), youLine(p), youChip(p)]).toEqual([true, "", ""]);
+    }
+    expect(isOff(plan())).toBe(false);
+  });
+
+  it("tells a gone place from a gone table", () => {
+    const line = (m: string) => scheduleErrorLine(new LobbyApiError(404, m));
+    expect(line("no such scheduled table")).toBe("That scheduled table isn’t there any more.");
+    expect(line("not on this table's list")).toBe("That place isn’t on the list any more.");
+    expect(line("no seat is saved for that person")).toBe("That seat isn’t saved any more.");
+    expect(line("no such friend; you can save a seat for someone on your friends list")).toBe(
+      "They aren’t on your friends list any more.",
+    );
+  });
+});
+
+describe("changing a table (#8810)", () => {
+  const p = plan({ host_zone: "UTC", starts_at: START + 12_345 });
+  const same = {
+    name: p.name,
+    starts_at: START,
+    zone: "UTC",
+    players: p.players,
+    length_minutes: p.length_minutes,
+  };
+  it("sends only what changed, and never a move within the same minute", () => {
+    expect(planChanges(p, same)).toEqual({});
+    expect(planChanges(p, { ...same, name: ` ${p.name} ` })).toEqual({});
+    expect(planChanges(p, { ...same, name: "New", players: 2 })).toEqual({
+      name: "New",
+      players: 2,
+    });
+    expect(planChanges(p, { ...same, starts_at: START + 60_000 })).toEqual({
+      starts_at: START + 60_000,
+    });
+  });
+  it("says how many moves are left", () => {
+    expect(movesText(3)).toContain("3 more times");
+    expect(movesText(1)).toContain("once more");
+    expect(movesText(0)).toContain("can’t change again");
   });
 });

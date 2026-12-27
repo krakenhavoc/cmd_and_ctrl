@@ -89,7 +89,7 @@ func TestAnUnansweredNemesisIsProtectedFromNobody(t *testing.T) {
 		t.Fatal("the printed ability is there either way")
 	}
 	for _, who := range []uuid.UUID{me.ID, opp.ID, uuid.New()} {
-		if ProtectedFrom(&card, &Characteristic{Controller: who}) {
+		if ProtectedFrom(nil, &card, &Characteristic{Controller: who}) {
 			t.Errorf("nobody has been chosen, so %v is not the chosen player", who)
 		}
 	}
@@ -325,7 +325,7 @@ func TestTheChosenPlayerIsNotACopiableValue(t *testing.T) {
 	if blank.ChosenPlayer != uuid.Nil {
 		t.Fatal("a fresh card names nobody")
 	}
-	if ProtectedFrom(&blank, &Characteristic{Controller: me.ID}) {
+	if ProtectedFrom(nil, &blank, &Characteristic{Controller: me.ID}) {
 		t.Error("a copy with no chosen player of its own is protected from nobody")
 	}
 }

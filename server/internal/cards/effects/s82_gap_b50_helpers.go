@@ -20,7 +20,7 @@ func GapB50CountersPlacedOnThis(ev game.Event, source *game.Card, _ game.Charact
 func GapB50AttacksAnOpponent(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 	return ThisAttacked(ev, source, lki, g) &&
 		g.ClassifyAttackTargetForEffect(ev.Target) == game.AttackTargetPlayer &&
-		ev.Target != source.Controller
+		g.IsOpponent(source.Controller, ev.Target)
 }
 
 // gapB50KaaliaPick puts the chosen card from the hand onto the battlefield

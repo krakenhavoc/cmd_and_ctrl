@@ -40,6 +40,7 @@
   // `data-seat-stand-in` so an arrow to or from a card it is not drawing
   // starts or ends on it (CombatArrows, boardAnchor.findStandIn).
 
+  import { commanderPortraitID } from "../../commanderPortrait";
   import { influenceMark, inRangeNames } from "../../teams";
   import type { ActionPayload, ActionType, CardView, GameView, PlayerView } from "../../protocol";
   import { defendingPlayerOf } from "../../attackTargets";
@@ -133,17 +134,7 @@
   // has no Discord portrait. Same derivation PlayerPanel uses; kept
   // here rather than lifted because the two components are mounted
   // exclusively of each other.
-  const commanderScryfallID = $derived.by((): string | null => {
-    const inCommand = seat.command?.cards?.find((c) => c.scryfall_id);
-    if (inCommand?.scryfall_id) return inCommand.scryfall_id;
-    for (const z of [view.battlefield, view.stack, view.exile, seat.graveyard]) {
-      const hit = z?.cards?.find(
-        (c) => c.is_commander && (c.owner === seat.id || c.controller === seat.id) && c.scryfall_id,
-      );
-      if (hit?.scryfall_id) return hit.scryfall_id;
-    }
-    return null;
-  });
+  const commanderScryfallID = $derived(commanderPortraitID(seat, view));
 
   // The seat's slice of the shared exile zone. Derived here rather
   // than passed in so Board needs no new prop — the same reason
