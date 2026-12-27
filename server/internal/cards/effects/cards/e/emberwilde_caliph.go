@@ -24,11 +24,11 @@ func init() {
 		PrintedKeywords: []string{"flying", "trample"},
 		Static:          []game.StaticAbility{effects.AttacksEachCombat()},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			effects.WithAtBatchEnd(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return ev.Amount > 0 && ev.Source == source.InstanceID
 			}, "Emberwilde Caliph — you lose that much life", func(g *game.Game, item *game.StackItem) error {
 				return g.ChangePlayerLifeForEffect(item.SourceCardID, item.Controller, -item.Trigger.Event.Amount)
-			}),
+			}), effects.ThatMuchDamageDealtAtLeast(1)),
 		},
 	})
 }

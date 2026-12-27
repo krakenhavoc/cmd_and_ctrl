@@ -1,6 +1,8 @@
 package cardsco
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -14,7 +16,8 @@ import (
 //
 // The end-step trigger phases the Golem itself out (CR 702.26): no zone
 // change, so counters, damage and Auras stay, and it phases back in
-// before its controller untaps (CR 502.1).
+// before its controller untaps (CR 502.1). A Golem that left and came back
+// in response is a new object and stays (CR 400.7).
 //
 // No simplification.
 func init() {
@@ -24,10 +27,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.AtYourEndStep("Crystal Golem — this creature phases out", func(g *game.Game, item *game.StackItem) error {
-				if !g.Battlefield.Contains(item.SourceCardID) {
-					return nil
-				}
-				return g.PhaseOutForEffect(item.SourceCardID, item.SourceCardID)
+				return effects.PhaseOut{Targets: []uuid.UUID{item.SourceCardID}}.Apply(effects.NewContext(g, item))
 			}),
 		},
 	})

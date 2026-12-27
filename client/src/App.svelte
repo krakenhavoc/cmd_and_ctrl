@@ -273,9 +273,13 @@
 {:else if $route.name === "pods"}
   <Pods />
 {:else if $route.name === "pod"}
-  <Pod id={$route.id} />
+  {#key $route.id}
+    <Pod id={$route.id} />
+  {/key}
 {:else if $route.name === "podStats"}
-  <PodStats id={$route.id} />
+  {#key $route.id}
+    <PodStats id={$route.id} />
+  {/key}
 {:else if $route.name === "podJoin"}
   {#key $route.token}
     <PodJoin token={$route.token} />

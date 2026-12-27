@@ -404,6 +404,9 @@ export interface ActionPayload {
 export interface SnapshotPayload {
   seq: number;
   generation: number;
+  // The seq this generation began at, on the first frame of a connection
+  // to a table that has been restored. Absent otherwise.
+  restored_seq?: number;
   game: GameView;
 }
 

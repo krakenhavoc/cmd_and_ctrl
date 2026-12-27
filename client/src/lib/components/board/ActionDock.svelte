@@ -1329,7 +1329,6 @@
     padding: 1px 5px;
     border-radius: 4px;
     border: 1px solid currentColor;
-    opacity: 0.6;
     letter-spacing: 0;
   }
 
@@ -1541,7 +1540,6 @@
   .dock-btn.request-primary .note {
     color: inherit;
     font-weight: 500;
-    opacity: 0.85;
   }
 
   /* ADR 0111 §3 (PR 6): a sheet grows up out of the dock, right-aligned
@@ -1667,6 +1665,23 @@
   .action-dock.staged .dock-btn {
     min-height: 46px;
     font-size: 16px;
+  }
+  /* A short window (a laptop at 150% or 200% zoom): the hand, its cost
+     and the whole dock don't fit one above the other, and were drawn over
+     each other. The stage's dock is its buttons alone, and View table
+     brings the rest back; what still doesn't fit scrolls. */
+  @media (min-width: 600px) and (max-height: 620px) {
+    .action-dock.staged > :is(.dock-head, .dock-status, .dock-toggles) {
+      display: none;
+    }
+    .dock-sheet.stage {
+      padding-bottom: 96px;
+    }
+    .dock-sheet.stage .sheet-body {
+      overflow-y: auto;
+      justify-content: safe center;
+      gap: 6px;
+    }
   }
   @keyframes stage-in {
     from {

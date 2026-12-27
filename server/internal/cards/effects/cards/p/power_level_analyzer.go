@@ -70,7 +70,7 @@ var powerLevelAnalyzerOpponent = effects.ChoosePlayerThen("option-pick/power-lev
 var powerLevelAnalyzerRevealed = effects.VoteResultThen("secret/power-level-analyzer", func(ctx *effects.Context, r game.VoteResult) error {
 	a, okA := effects.SecretNumberAnswer(r, 0)
 	b, okB := effects.SecretNumberAnswer(r, 1)
-	if !okA || !okB || !effects.OnBattlefield(ctx.Game, ctx.Source()) {
+	if !okA || !okB || !effects.SourceIsStillThisPermanent(ctx.Game, ctx.Item) {
 		return nil
 	}
 	n := a - b

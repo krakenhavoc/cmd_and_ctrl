@@ -25,10 +25,10 @@ import (
 //     The counter lands only if Carmen is still on the battlefield;
 //     the life is gained either way.
 //   - The attack trigger targets a permanent card in the controller's
-//     graveyard whose mana value is at most Carmen's CURRENT power,
-//     read when the legal set is computed and again at resolution
-//     (CR 608.2b) — so a counter placed in response widens the set,
-//     and a shrink narrows it. "Up to one" is a Min-0 target; with
+//     graveyard whose mana value is at most this Carmen's own power,
+//     judged as the target is chosen and again at resolution (CR
+//     608.2b), so a shrink in response can make the target illegal.
+//     Once she has left it is the power she last had (CR 608.2h). "Up to one" is a Min-0 target; with
 //     nothing chosen the ability does nothing. The card returns under
 //     its owner's control, which is the controller's ("your
 //     graveyard"), through the ordinary reanimation path.
@@ -68,7 +68,7 @@ func init() {
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 					return effects.AttackDeclared(ev, source)
 				},
-				Targets: effects.B26TargetPermanentCardInYourGraveyardWithManaValueAtMostPowerOf(b26CarmenOracle),
+				Targets: effects.B26CarmenAttackTarget(),
 				Key:     "Carmen, Cruel Skymarcher — return a permanent card to the battlefield",
 				Effect:  effects.B26ReturnFirstLegalGraveyardTargetToBattlefield,
 			},

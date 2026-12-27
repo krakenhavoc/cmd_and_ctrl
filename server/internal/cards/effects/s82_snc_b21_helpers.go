@@ -99,12 +99,9 @@ func S82SncExactlyThreeColors(_ *game.Game, _ uuid.UUID, spell game.Card) bool {
 }
 
 // s82SncSpellWasNotCast is "a spell that wasn't cast": a copy created on the
-// stack (CR 707.10), which is never cast. A prepared spell's copy is the one
-// copy that is cast (CR 722.3c), so it is not one.
+// stack (CR 707.10), which is never cast. A copy of a card (CR 707.12) and a
+// prepared spell (CR 722.3c) are copies that were cast, so neither is one.
 func S82SncSpellWasNotCast(g *game.Game, _ uuid.UUID, spell game.Card) bool {
-	if spell.PrepareCopy {
-		return false
-	}
 	item := g.StackItemForEffect(spell.InstanceID)
-	return item != nil && item.IsCopy
+	return item != nil && !item.WasCast()
 }

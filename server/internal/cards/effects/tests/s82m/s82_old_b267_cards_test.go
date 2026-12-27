@@ -340,3 +340,35 @@ func TestOldB267SummonersBondFetchesTheOtherNamedCreature(t *testing.T) {
 		t.Error("the Grizzly Bears (the name just cast) was fetched")
 	}
 }
+
+// A player who leaves in their first upkeep, with the trigger on the stack,
+// gets no Goblin (CR 800.4b), so nothing sees one enter.
+func TestOldB267HoldThePerimeterMakesNoGoblinForAPlayerWhoLeft(t *testing.T) {
+	g, me := oldB267Table(t, oldB267Card("Hold the Perimeter", oldB267Perimeter))
+	oldB267Begin(t, g)
+	effectstest.ApaPush(g, me.ID, me.ID, game.Card{Name: "Soul Warden", TypeLine: "Creature — Human Cleric", OracleID: effectstest.B04SoulWardenOracle, Power: 1, Toughness: 1})
+	for i := 0; i < 100 && !(g.Turn.Step == game.StepUpkeep && g.Seats[g.Turn.ActiveSeat].ID != me.ID); i++ {
+		effectstest.PassPriorityAroundTable(t, g)
+		if _, err := g.AdvanceStep(); err != nil {
+			t.Fatalf("AdvanceStep: %v", err)
+		}
+	}
+	leaver := g.Seats[g.Turn.ActiveSeat]
+	if len(g.StackMeta) != 1 {
+		t.Fatalf("%d items on the stack in %s's first upkeep, want the conspiracy's trigger", len(g.StackMeta), leaver.Name)
+	}
+	seen, life := len(g.Events), me.Life
+	if err := g.Concede(leaver.ID); err != nil {
+		t.Fatal(err)
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	for _, e := range g.Events[seen:] {
+		if e.Kind == game.EventTokenCreated && e.Actor == leaver.ID {
+			t.Errorf("a token was created for %s, who has left", leaver.Name)
+		}
+	}
+	// The next player's own Goblin is the only creature that entered.
+	if me.Life != life+1 {
+		t.Errorf("Soul Warden gained %d life, want 1 for the next player's Goblin", me.Life-life)
+	}
+}

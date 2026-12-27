@@ -113,13 +113,14 @@ type result struct {
 }
 
 func backfillOne(ctx context.Context, store gamestats.Store, dataDir string, idx gamestats.CardIndex, g endedGame, dryRun bool, now time.Time) (result, error) {
-	if rec, err := store.Get(ctx, g.id); err == nil {
-		if rec.Version >= gamestats.Version {
-			return result{skip: fmt.Sprintf("already has a version %d record", rec.Version)}, nil
-		}
-	} else if !errors.Is(err, gamestats.ErrNotFound) {
+	old, err := store.Get(ctx, g.id)
+	if err == nil && old.Version >= gamestats.Version {
+		return result{skip: fmt.Sprintf("already has a version %d record", old.Version)}, nil
+	}
+	if err != nil && !errors.Is(err, gamestats.ErrNotFound) {
 		return result{}, err
 	}
+	had := err == nil
 
 	path := filepath.Join(dataDir, "replays", g.id.String()+".jsonl")
 	f, err := replayfile.Open(path)
@@ -155,6 +156,9 @@ func backfillOne(ctx context.Context, store gamestats.Store, dataDir string, idx
 		Frames:      gamestats.ReplayFile(path, g.id.String()),
 		Cards:       idx,
 	})
+	if had {
+		rec = gamestats.Recomputed(old, rec)
+	}
 	if !dryRun {
 		if err := store.Put(ctx, rec); err != nil {
 			return result{}, err

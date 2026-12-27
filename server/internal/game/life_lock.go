@@ -256,6 +256,30 @@ func (g *Game) CanPayLifeLocked(p *Player, amount int) bool {
 	return !g.playerLifeTotalCantChangeLocked(p) && !g.playerLifeLossLockedLocked(p) && !g.playerCantLoseLifeLocked(p)
 }
 
+// LifeTotalCanBecomeLocked reports whether an exchange or a redistribution
+// may give `p` the life total `life`: CR 119.7 for a player who can't gain
+// life, CR 119.8 for one who can't lose it, and both for one whose total
+// can't change. When it may not, no part of the exchange happens
+// (CR 701.12a, 701.12g), so the caller asks before it moves anything. The
+// total they already have is always allowed.
+//
+// Caller must hold g.mu (read or write).
+func (g *Game) LifeTotalCanBecomeLocked(p *Player, life int) bool {
+	if p == nil {
+		return false
+	}
+	if life == p.Life {
+		return true
+	}
+	if g.playerLifeTotalCantChangeLocked(p) {
+		return false
+	}
+	if life > p.Life {
+		return !g.PlayerCantGainLifeLocked(p)
+	}
+	return !g.playerLifeLossLockedLocked(p) && !g.playerCantLoseLifeLocked(p)
+}
+
 // lifeChangeIsLockedLocked is the built-in's AppliesTo: is this a life
 // change to a player whose total can't move?
 //

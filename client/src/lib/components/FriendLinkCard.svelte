@@ -4,8 +4,10 @@
   // shared a table with you. Copy my friend link makes one the first time
   // and copies it; the server keeps only a fingerprint, so this browser
   // remembers the last one it made (lib/friends.ts rememberedLink) and
-  // copies it again while it is live. Make a new link replaces it, and the
-  // old one stops working at once; Turn off ends it.
+  // copies it again while it is live. A live link this browser can't copy
+  // was made somewhere else: Copy says so and never replaces it (#9171).
+  // Make a new link replaces it, and the old one stops working at once;
+  // Turn off ends it.
   import { onMount } from "svelte";
   import {
     clearFriendLink,
@@ -22,6 +24,8 @@
   let link = $state<FriendLink | null>(null);
   let busy = $state(false);
   let note = $state<{ ok: boolean; text: string; url?: string } | null>(null);
+  // The link made since the page opened, for a browser that stores nothing.
+  let made: FriendLink | null = null;
 
   onMount(async () => {
     try {
@@ -40,23 +44,63 @@
     }
   }
 
+  /** The live link's token, where this browser has it. */
+  function tokenFor(l: FriendLink | null): string | null {
+    if (!l?.link || !l.created_at) return null;
+    if (made?.token && made.created_at === l.created_at) return made.token;
+    return rememberedLink(l.created_at);
+  }
+
+  function say(token: string, copied: boolean): void {
+    note = copied
+      ? { ok: true, text: "Copied. Anyone with it can send you a friend request." }
+      : { ok: false, text: "Couldn’t copy. Copy it by hand:", url: friendLinkURL(token) };
+  }
+
+  async function makeAndCopy(): Promise<void> {
+    made = await makeFriendLink();
+    if (!made.token) throw new Error("no link");
+    link = { link: true, created_at: made.created_at };
+    rememberLink(made.token, made.created_at);
+    say(made.token, await copyText(friendLinkURL(made.token)));
+  }
+
+  async function copyLive(): Promise<void> {
+    // Copied before asking the server, because Safari only lets a page
+    // write to the clipboard straight after the press.
+    const token = tokenFor(link);
+    const copied = token !== null && (await copyText(friendLinkURL(token)));
+    // The card may be out of date: the link could have been made, replaced
+    // or turned off on another device since it was read.
+    try {
+      link = await fetchFriendLink();
+    } catch (err) {
+      if (!token) throw err;
+    }
+    const live = tokenFor(link);
+    if (live) {
+      say(live, live === token ? copied : await copyText(friendLinkURL(live)));
+    } else if (!link?.link) {
+      await makeAndCopy();
+    } else if (token) {
+      note = {
+        ok: false,
+        text: `The link you made here has stopped working, because a newer one was made on another device. ${L.makeNewShareLink} gives you a fresh one and stops that one.`,
+      };
+    } else {
+      note = {
+        ok: false,
+        text: `Your friend link was made on another device, so it can’t be shown again here. ${L.makeNewShareLink} gives you a fresh one and stops the old one.`,
+      };
+    }
+  }
+
   async function share(fresh: boolean): Promise<void> {
     if (busy) return;
     busy = true;
     note = null;
     try {
-      let token = fresh ? null : rememberedLink(link?.link ? link.created_at : undefined);
-      if (!token) {
-        const made = await makeFriendLink();
-        token = made.token ?? null;
-        link = { link: true, created_at: made.created_at };
-        rememberLink(token, made.created_at);
-      }
-      if (!token) throw new Error("no link");
-      const url = friendLinkURL(token);
-      note = (await copyText(url))
-        ? { ok: true, text: "Copied. Anyone with it can send you a friend request." }
-        : { ok: false, text: "Couldn’t copy. Copy it by hand:", url };
+      await (fresh ? makeAndCopy() : copyLive());
     } catch (err) {
       note = { ok: false, text: friendErrorLine(err) };
     } finally {
@@ -94,7 +138,7 @@
       >
       {#if link.link}
         <button type="button" disabled={busy} onclick={() => void share(true)}
-          >Make a new link</button
+          >{L.makeNewShareLink}</button
         >
         <button type="button" class="ghost" disabled={busy} onclick={() => void turnOff()}
           >Turn off</button

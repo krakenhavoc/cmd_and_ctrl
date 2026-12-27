@@ -70,7 +70,8 @@
 
   const strangers = $derived(mates.filter((m) => !m.friend));
 
-  async function load(spinner = true): Promise<void> {
+  // `quiet` keeps the lists and the note on screen when the read fails.
+  async function load(spinner = true, quiet = false): Promise<void> {
     if (spinner) loading = true;
     error = "";
     try {
@@ -85,6 +86,7 @@
       mates = m;
       settings = s;
     } catch (err) {
+      if (quiet) return;
       if (err instanceof LobbyApiError && err.status === 503) off = true;
       else error = friendErrorLine(err);
     } finally {
@@ -108,6 +110,9 @@
       await load(false);
     } catch (err) {
       note = { ok: false, text: friendErrorLine(err) };
+      confirming = null;
+      // Someone else changed it, say by cancelling: show it as it is now.
+      await load(false, true);
     } finally {
       busy = null;
     }
@@ -482,6 +487,8 @@
     margin: 0;
     padding: 0;
     display: grid;
+    /* Not auto: one long name would widen every row past the card. */
+    grid-template-columns: minmax(0, 1fr);
     gap: 2px;
   }
   .rows li {

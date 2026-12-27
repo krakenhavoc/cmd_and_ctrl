@@ -439,3 +439,44 @@ func TestGameEndingDepartureKeepsTheFinalBoard(t *testing.T) {
 		t.Error("the board the game ended on was swept")
 	}
 }
+
+// CR 800.4b: nothing changes to the control of a player who has left. The
+// permanent stays with whoever has it.
+func TestDepartedPlayerGainsNoControl(t *testing.T) {
+	g := newFourPlayerActiveGame(t)
+	a, b := g.Seats[0], g.Seats[1]
+	bear := pushKeywordCreature(t, g, a, 2, 2)
+	if err := g.Concede(b.ID); err != nil {
+		t.Fatal(err)
+	}
+	g.WithWriteLock(func() {
+		if g.GainControlForEffect(bear, bear, b.ID, IndefiniteDuration(), "gain control") {
+			t.Error("a control change to a departed player was registered")
+		}
+		g.RecomputeLayersIfStaleLocked()
+	})
+	if c := findBattlefieldCard(g, bear); c == nil || c.Controller != a.ID {
+		t.Error("the creature is not still on the battlefield under A")
+	}
+}
+
+// CR 800.4b: no token is created for a player who has left.
+func TestDepartedPlayerCreatesNoTokens(t *testing.T) {
+	g := newFourPlayerActiveGame(t)
+	b := g.Seats[1]
+	if err := g.Concede(b.ID); err != nil {
+		t.Fatal(err)
+	}
+	seen := len(g.Events)
+	g.WithWriteLock(func() {
+		ids, err := g.CreateTokensForEffect(b.ID, Card{Name: "Goblin", TypeLine: "Token Creature — Goblin", Power: 1, Toughness: 1}, 1, TokenEntryOptions{})
+		if err != nil || len(ids) != 0 {
+			t.Errorf("tokens for a departed player: %v, %v; want none", ids, err)
+		}
+	})
+	for _, e := range g.Events[seen:] {
+		if e.Kind == EventTokenCreated || e.Kind == EventETB {
+			t.Errorf("event %v for a token that isn't created", e.Kind)
+		}
+	}
+}

@@ -342,7 +342,7 @@ func (g *Game) counterShieldOnBattlefieldLocked(item *StackItem, spell Card) boo
 		if caster == uuid.Nil {
 			caster = controller
 		}
-		copied = item.IsCopy
+		copied = item.IsCopy && !item.WasCast()
 	}
 	for i := range g.Battlefield.Cards {
 		src := &g.Battlefield.Cards[i]

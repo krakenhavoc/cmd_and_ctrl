@@ -294,6 +294,30 @@ func TestBackfillRecomputesOlderVersion(t *testing.T) {
 	}
 }
 
+// A replay has no line for a loop the engine stopped, so a combo the
+// live record found that way must survive the recompute.
+func TestBackfillKeepsTheLiveRecordsLoopCombo(t *testing.T) {
+	e := newEnv(t)
+	e.addGame(t, gameID, "ended")
+	e.writeReplay(t, gameID, standardReplay(t))
+	store := gamestats.NewSQLStore(e.d)
+
+	old := gamestats.Compute(gamestats.Input{GameID: gameID, View: frame(1).Game, Source: gamestats.SourceLive, LogComplete: true, Now: time.Now()})
+	turn := 2
+	old.Version, old.WinKind, old.WinTurn, old.ComboRule = gamestats.Version-1, gamestats.KindCombo, &turn, gamestats.ComboLoop
+	if err := store.Put(context.Background(), old); err != nil {
+		t.Fatal(err)
+	}
+	e.run(t, false)
+	rec, err := store.Get(context.Background(), gameID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rec.Version != gamestats.Version || rec.WinKind != gamestats.KindCombo || rec.ComboRule != gamestats.ComboLoop {
+		t.Errorf("version %d, win kind %q by %q; want the live record's loop combo kept", rec.Version, rec.WinKind, rec.ComboRule)
+	}
+}
+
 func TestBackfillIncompleteLogAndFailures(t *testing.T) {
 	e := newEnv(t)
 	e.addGame(t, gameID, "ended")

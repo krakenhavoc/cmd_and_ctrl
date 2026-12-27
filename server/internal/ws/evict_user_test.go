@@ -76,7 +76,7 @@ func TestEvictUserSessionsClosesOnlyThatUsersOlderSockets(t *testing.T) {
 	}
 
 	for name, c := range map[string]*websocket.Conn{"old": aliceOld, "at watermark": aliceAtWatermark} {
-		_ = c.SetReadDeadline(time.Now().Add(2 * time.Second))
+		_ = c.SetReadDeadline(time.Now().Add(frameWait))
 		_, _, err := c.ReadMessage()
 		var ce *websocket.CloseError
 		if !errors.As(err, &ce) || ce.Code != websocket.CloseNormalClosure || ce.Text != SessionRevokedReason {

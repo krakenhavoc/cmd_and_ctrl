@@ -21,7 +21,7 @@ import (
 // when this resolves, which is the point of the card.
 //
 // The amount is the tally's running mana value (#2743) minus this
-// spell's own. A copy was never cast, so it subtracts nothing, and
+// spell's own. A copy put onto the stack was never cast, so it subtracts nothing, and
 // "other spells" then counts the original too.
 //
 // No Purpose sweep: a damage sweep declares a fixed amount or X (ADR
@@ -47,7 +47,7 @@ func init() {
 // cast rather than copied (#2743).
 func manaValueOfOtherSpellsYouCastThisTurn(ctx *effects.Context, item *game.StackItem) int {
 	total := ctx.Game.CastTallyFor(ctx.Controller()).ManaValue
-	if item.IsCopy {
+	if !item.WasCast() {
 		return total
 	}
 	for i := range ctx.Game.Stack.Cards {

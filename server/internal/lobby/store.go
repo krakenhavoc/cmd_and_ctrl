@@ -279,6 +279,11 @@ type UserSeatRecord struct {
 	Game   GameRecord
 	Seat   int
 	Others []OtherSeatRecord // ordered by seat
+	// WinnerSeats is every winning seat, lowest first, of a game the
+	// games row calls a win with no one winner: several players won it
+	// at once. Read from the game's statistics record, so nil without
+	// one.
+	WinnerSeats []int
 }
 
 // OtherSeatRecord is another seat at a UserSeatRecord's table.

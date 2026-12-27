@@ -2934,7 +2934,7 @@
 8e5ea773-a60b-4502-9db5-ce93fa61cc89	fSelfCostModifiers | s0	Ghalta the Unstoppable	hand
 8e638c52-e7b9-445b-adcf-77b58e06c2ba	fExertOnAttack | t0	Rohirrim Chargers
 8e69b322-4e66-4d5b-ab46-f002c40a913f	fUntapStepRestrictions | t0	Goblin Dirigible
-8e720216-a980-4a34-8aef-62ac3ef15a6e	t0 | t0.u	Leonin Relic-Warder	hand
+8e720216-a980-4a34-8aef-62ac3ef15a6e	t0 | t1	Leonin Relic-Warder
 8e8479e2-c073-46bd-ad58-f19f7cfa1f49	fAsEnters | a0 | t0	Hangman
 8eaa8833-ab9e-4bd8-92de-63e195b8d912	t0 | t1	Klaw, Master of Sound
 8ecdaf4b-4442-42da-9714-4257a83faf50	r0 | fLegendRuleExemptions	Sakashima of a Thousand Faces

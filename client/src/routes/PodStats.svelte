@@ -292,7 +292,8 @@
                 {/each}
               </ul>
               <p class="hint">
-                Wins in the games both sat in. A third seat’s win counts for neither.
+                Wins in the games both sat in. A third seat’s win, or one they shared, counts for
+                neither.
               </p>
             {/if}
           </section>
