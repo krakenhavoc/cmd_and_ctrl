@@ -29,8 +29,8 @@ import (
 // still a restore point. Only a team table writes it: a free-for-all
 // table's prompt is byte-identical.
 //
-// Storage Matrix's type pick (untap_type_choice.go) is still asked of
-// the active seat for the team's whole set.
+// Storage Matrix's type pick (untap_type_choice.go) is asked of each
+// active player in the same order, each for the permanents they control.
 
 // untapChoiceTeamThen is the answer to one active player's CR 502.3
 // determination when a later active player is still to determine theirs.

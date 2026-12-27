@@ -1074,7 +1074,9 @@ func (g *Game) performUntapStepLocked(seat int) (paused bool) {
 	g.spendReturnsAtUntapLocked(activePlayer)
 	// #6218: Storage Matrix's type pick narrows the set before ADR
 	// 0070's determination (untap_type_choice.go).
-	if g.askUntapTypeChoiceLocked(activePlayer, g.liveUntapTypeChoiceSourcesLocked(), ids) {
+	// Under shared team turns each active player picks for the
+	// permanents they control (askUntapTypeChoicesLocked).
+	if g.askUntapTypeChoicesLocked(g.untapDeterminersLocked(activePlayer), ids) {
 		return true
 	}
 	return g.determineUntapLocked(activePlayer, ids)
