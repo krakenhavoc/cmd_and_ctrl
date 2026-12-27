@@ -39,7 +39,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B29AnotherLegendaryCreatureYouControlEntered(ev, source, g)
-			}, "Legolas Greenleaf — put a +1/+1 counter on Legolas", effects.PutCounterOnSelf),
+			}, "Legolas Greenleaf — put a +1/+1 counter on Legolas", effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
 			effects.WheneverThisDealsCombatDamageToAPlayer("Legolas Greenleaf — draw a card", effects.Do(effects.DrawCards{N: 1})),
 		},
 	})

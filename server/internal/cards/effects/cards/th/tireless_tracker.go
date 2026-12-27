@@ -29,9 +29,7 @@ func init() {
 			effects.LandfallPaying("Tireless Tracker — investigate (landfall)", game.LandfallPayoff{Tokens: 1}, effects.Do(effects.Investigate{N: 1})),
 			effects.On(game.EventSacrifice, effects.LonisYouSacrificedAClue,
 				"Tireless Tracker — put a +1/+1 counter on this creature",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.AddCounter{Target: item.SourceCardID, Kind: game.CounterPlusOne, N: 1}.Apply(effects.NewContext(g, item))
-				}),
+				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
 		},
 	})
 }

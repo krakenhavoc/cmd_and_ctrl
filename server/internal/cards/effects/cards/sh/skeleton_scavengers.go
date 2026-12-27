@@ -44,7 +44,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventRegenerated, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return ev.Kind == game.EventRegenerated && ev.CardID == source.InstanceID && ev.Amount > 0
-			}, "Skeleton Scavengers — put a +1/+1 counter on it", effects.PutCounterOnSelf),
+			}, "Skeleton Scavengers — put a +1/+1 counter on it", effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
 		},
 	})
 }

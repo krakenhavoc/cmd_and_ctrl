@@ -27,7 +27,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		TapCost:      effects.Convoke(),
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Conclave Phalanx — you gain 1 life for each creature you control", effects.Cmdr2S37GainLifePerCreature),
+			effects.WhenThisEnters("Conclave Phalanx — you gain 1 life for each creature you control", effects.Do(effects.GainLifeForEachCreatureYouControl())),
 		},
 	})
 }

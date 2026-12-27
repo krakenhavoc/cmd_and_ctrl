@@ -33,9 +33,7 @@ func init() {
 		Name:         "Scrawling Crawler",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.AtYourUpkeep("Scrawling Crawler — each player draws a card", func(g *game.Game, item *game.StackItem) error {
-				return effects.B05EachPlayerDraws(g, item, 1)
-			}),
+			effects.AtYourUpkeep("Scrawling Crawler — each player draws a card", effects.Do(effects.EachPlayerDrawsCards{N: 1})),
 			{
 				Watches: []game.EventKind{game.EventDrawCard},
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {

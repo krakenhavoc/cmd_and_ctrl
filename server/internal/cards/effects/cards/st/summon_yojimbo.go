@@ -58,6 +58,9 @@ func init() {
 				}),
 			effects.ChapterTrigger(2, effects.SagaChapterLabel(name, 2, taxText), tax),
 			effects.ChapterTrigger(3, effects.SagaChapterLabel(name, 3, taxText), tax),
+			// No footprint, so a batch with this chapter asks: the finished
+			// Saga is sacrificed once the chapter leaves the stack (CR 714.4),
+			// partway through the batch, and no step declares that (#9070).
 			effects.ChapterTrigger(4, effects.SagaChapterLabel(name, 4, "create a Treasure for each opponent who controls a creature with power 4 or greater"),
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)

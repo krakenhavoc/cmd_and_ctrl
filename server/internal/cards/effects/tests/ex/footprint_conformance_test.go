@@ -29,6 +29,10 @@ import (
 // or emits outside what game.FootprintDeclarationForTest — the check's
 // own reading of the step — declares.
 
+func conformanceVampire(g *game.Game, me *game.Player) {
+	effectstest.B21Push(g, me.ID, "Conformance Vampire", "Creature — Vampire", "", 1, 1)
+}
+
 // conformanceCase is one footprinter, resolved once.
 type conformanceCase struct {
 	step effects.Applier
@@ -72,6 +76,12 @@ type conformanceCase struct {
 	// cast gives the item a triggering cast: an opponent cast a spell
 	// (TheCasterDraws, #8089).
 	cast bool
+	// playedLand gives the item a triggering land play: an opponent's
+	// (TheLandPlayerDraws, #9070).
+	playedLand bool
+	// turnedUp makes the subject's event its being turned face up instead of
+	// its entering (CounterOnTheTurnedFaceUp, #9070).
+	turnedUp bool
 	// died gives the item a triggering death: an opponent's nontoken
 	// creature destroyed before the probe, the event naming the card in
 	// its graveyard (ScheduleForTheDeadCard, #8089). Such a step emits
@@ -372,6 +382,12 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"TheUpkeepPlayerLosesLife": {step: effects.TheUpkeepPlayerLosesLife{N: 2}, upkeep: true},
 	// #8089: Coal Hill School's "that player draws a card".
 	"TheCasterDraws": {step: effects.TheCasterDraws{N: 2}, cast: true},
+	// #9070: Horn of Greed's "that player draws a card", Salt Road Ambushers'
+	// counters on the creature turned up, and the two "each player" upkeeps.
+	"TheLandPlayerDraws":                {step: effects.TheLandPlayerDraws{N: 2}, playedLand: true},
+	"CounterOnTheTurnedFaceUp":          {step: effects.CounterOnTheTurnedFaceUp{Kind: game.CounterPlusOne, N: 2}, subject: true, turnedUp: true},
+	"EachPlayerDrawsCards":              {step: effects.EachPlayerDrawsCards{N: 2}},
+	"EachPlayerDrawsACardAndLosesALife": {step: effects.EachPlayerDrawsACardAndLosesALife{}},
 	// #8128: Rapid Augmenter's "it gains haste until end of turn".
 	"TheEnteredGainsUntilEOT": {step: effects.TheEnteredGainsUntilEOT{Keywords: []string{"haste"}, Label: "probe haste"}, subject: true, grants: true},
 	"CounterOnTheEntered":     {step: effects.CounterOnTheEntered{Kind: game.CounterPlusOne, N: 1}, subject: true},
@@ -654,6 +670,13 @@ var footprintConformanceCases = map[string]conformanceCase{
 				t.Fatal(err)
 			}
 		}),
+	// #9070: Y'shtola's "if a player lost 4 or more life", an opponent.
+	"If:any-player-lost-life": ifCase(effects.CondAnyPlayerLostLife{AtLeast: 4}, effects.DrawCards{N: 1},
+		func(t *testing.T, g *game.Game, _ *game.Player, src uuid.UUID) {
+			if err := g.ChangePlayerLifeForEffect(src, g.Seats[1].ID, -4); err != nil {
+				t.Fatal(err)
+			}
+		}),
 	"If:cards-drawn": ifCase(effects.CondCardsDrawn{AtLeast: 2}, effects.GainLife{Amount: 2},
 		func(t *testing.T, g *game.Game, me *game.Player, _ uuid.UUID) {
 			if err := g.DrawNForEffect(me.ID, 2); err != nil {
@@ -751,6 +774,29 @@ var footprintConformanceCases = map[string]conformanceCase{
 		Name:  "creature",
 		Count: func(ctx *effects.Context) int { return len(ctx.Game.Battlefield.Cards) },
 	}},
+	// #9070: counts of the board and of opponents, read as the item resolves.
+	"CreateTokensForEach:graveyard": {step: effects.CreateTokensForEach{
+		Template: effects.TokenCard("1/1 black and green Insect"), Name: "creature card in your graveyard", Read: game.FootprintCondGraveyard,
+		Count: func(ctx *effects.Context) int {
+			return effects.CreatureCardsInGraveyard(ctx.Game, ctx.Controller())
+		},
+	}, board: func(g *game.Game, me *game.Player) {
+		me.Graveyard.PushTop(game.Card{InstanceID: uuid.New(), Name: "Conformance Corpse", TypeLine: "Creature — Bear", Owner: me.ID, Controller: me.ID})
+	}},
+	"CreateTokensForEach:opponents": {step: effects.CreateTokensForEach{
+		Template: effects.TokenCard("1/1 black Rat"), Name: "opponent you have", Read: game.FootprintCondOpponents, Count: effects.OpponentCount,
+	}},
+	"DrawForEach:yours": {step: effects.DrawForEach{Name: "creature you control", Yours: true,
+		Count: func(ctx *effects.Context) int { return effects.B14CreaturesControlled(ctx.Game, ctx.Controller()) },
+	}},
+	"GainLifeForEach":                        {step: effects.GainLifeForEachCreatureYouControl()},
+	"DrawAndLoseLifeForEachOfTypeYouControl": {step: effects.DrawAndLoseLifeForEachOfTypeYouControl{Subtype: "Vampire"}, board: conformanceVampire},
+	"DrainForEachOfTypeYouControl":           {step: effects.DrainForEachOfTypeYouControl{Subtype: "Vampire"}, board: conformanceVampire},
+	"CounterOnEachAngelYouControl": {step: effects.CounterOnEachAngelYouControl{}, board: func(g *game.Game, me *game.Player) {
+		effectstest.B21Push(g, me.ID, "Conformance Angel A", "Creature — Angel", "", 4, 4)
+		effectstest.B21Push(g, me.ID, "Conformance Angel B", "Creature — Angel", "", 4, 4)
+		effectstest.B21Push(g, g.Seats[1].ID, "Conformance Angel C", "Creature — Angel", "", 4, 4)
+	}},
 	"If:nested": {step: effects.If{Cond: effects.CondNoSpellsCast{}, Then: []effects.Applier{
 		effects.GainLife{Amount: 1},
 		effects.If{Cond: effects.CondMonarch{}, Then: []effects.Applier{effects.DrawCards{N: 1}}},
@@ -767,8 +813,8 @@ var footprintConformanceCases = map[string]conformanceCase{
 				t.Fatalf("seeding energy: %v", err)
 			}
 		}},
-	"AttackingCopyOfTargetAndEnergy": {step: effects.AttackingCopyOfTargetAndEnergy{N: 2, Label: "Footprint conformance — sacrifice it",
-		EndStep: conformanceReturnBody}, target: true, attacked: true},
+	"AttackingCopyOfTargetAndEnergy": {step: effects.AttackingCopyOfTargetAndEnergy{N: 2, Name: "Footprint conformance",
+		Then: conformanceCopyThenEnergy}, target: true, attacked: true},
 	// #8617: Demonic Covenant's token, mill and self-sacrifice, with a
 	// tail that always sacrifices.
 	"CreateTokenThenMillMaySacrificeThis": {step: effects.CreateTokenThenMillMaySacrificeThis{
@@ -776,6 +822,8 @@ var footprintConformanceCases = map[string]conformanceCase{
 	}},
 	// #8536: Persistent Constrictor's -1/-1 counter.
 	"CounterOnChosenTarget:minus": {step: effects.CounterOnChosenTarget{Kind: game.CounterMinusOne, N: 1}, target: true},
+	// #9070: Singer of Swift Rivers' shield counter.
+	"CounterOnChosenTarget:shield": {step: effects.CounterOnChosenTarget{Kind: game.CounterShield, N: 1}, target: true},
 	// #8673: "create a 0/0 Fractal. Put N +1/+1 counters on it", a fixed N
 	// and Deekah's "where X is that spell's mana value" off a spell of mine
 	// on the stack.
@@ -1005,6 +1053,9 @@ func answerConformancePrompts(t *testing.T, g *game.Game) {
 		c := g.PendingChoices[0]
 		var err error
 		switch c.Kind {
+		case game.PendingChoicePayAmount:
+			// How many of the tokens attack the first thing (#9067): all.
+			err = g.ResolvePayAmount(c.ID, c.Chooser, c.PayAmount.Max)
 		case game.PendingChoiceScry:
 			err = g.ResolveScry(c.ID, c.Chooser, c.ScryCards, nil)
 		case game.PendingChoiceSurveil:
@@ -1128,6 +1179,14 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 				item.Trigger = &game.TriggerContext{
 					Event:  game.Event{Kind: game.EventETB, CardID: subject, Actor: me.ID},
 					Object: &game.ObjectSnapshot{ID: subject, Epoch: epoch},
+				}
+			}
+			if c.turnedUp {
+				item.Trigger.Event.Kind = game.EventTurnedFaceUp
+			}
+			if c.playedLand {
+				item.Trigger = &game.TriggerContext{
+					Event: game.Event{Kind: game.EventZoneMove, Actor: opp.ID, CardID: uuid.New(), NewZone: game.ZoneBattlefield, Played: true},
 				}
 			}
 			if c.attacked {
@@ -1575,6 +1634,11 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 // conformanceEnergyPaid is the paid half of MayPayEnergy's case.
 var conformanceEnergyPaid = effects.EnergyPaidSteps("footprint-conformance/energy-paid",
 	effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}, effects.TapChosenTarget{})
+
+// conformanceCopyThenEnergy is the rest of AttackingCopyOfTargetAndEnergy's
+// case, whose delayed trigger never fires here.
+var conformanceCopyThenEnergy = effects.AttackingCopyThenEnergy("footprint-conformance/copy-then-energy",
+	"Footprint conformance — sacrifice it", conformanceReturnBody)
 
 // conformanceReturnBody is the delayed body ScheduleForTheDeadCard's case
 // queues. The probe never lets it trigger.

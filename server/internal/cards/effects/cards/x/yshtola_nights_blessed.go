@@ -37,12 +37,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventBeginEndStep, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B24AnyPlayerLostAtLeastThisTurn(g, 4)
-			}, "Y'shtola, Night's Blessed — you draw a card", func(g *game.Game, item *game.StackItem) error {
-				if !effects.B24AnyPlayerLostAtLeastThisTurn(g, 4) {
-					return nil
-				}
-				return effects.DrawCards{Player: item.Controller, N: 1}.Apply(effects.NewContext(g, item))
-			}),
+			}, "Y'shtola, Night's Blessed — you draw a card", effects.Do(effects.If{Cond: effects.CondAnyPlayerLostLife{AtLeast: 4}, Then: []effects.Applier{effects.DrawCards{N: 1}}})),
 			effects.CastPaying(effects.On(game.EventCast, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 				if !effects.B10NoncreatureSpellCastByYou(ev, source, lki, g) {
 					return false
