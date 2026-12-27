@@ -430,6 +430,15 @@ Every PR that touches UI meets this:
 - **Not colour alone.** Every signal also has a shape, an outline, a word or a
   position (ADR 0105 §7). Seat colours are paired with names.
 - **Reduced motion** as in §4.
+- **Forced colours** (Windows high contrast). The browser drops backgrounds,
+  gradients and shadows, so a state drawn with only those vanishes. Chosen
+  (`aria-pressed`, `aria-selected`, `aria-checked`, `aria-current`) and focus are
+  drawn for every control by one block in `app.css`: set the ARIA attribute and
+  the mark comes with it. At the table each state has its own line: attacking
+  double, blocking dotted, a legal target dashed, picked solid. A new state drawn
+  by colour or shadow needs a line in `@media (forced-colors: active)`, in system
+  colours. Never set words on a `Highlight` fill: the browser plates text and
+  they disappear.
 - **Semantics.** `<button>` for actions, `<a>` for navigation, labels on form
   controls, `aria-label` on icon-only controls. A dialog is a `role="dialog"`
   with a name; a dock request is a non-modal dialog (ADR 0111 §2). Announce

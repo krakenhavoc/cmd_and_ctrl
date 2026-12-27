@@ -1918,6 +1918,18 @@
     outline: 2px solid var(--accent-strong);
     outline-offset: 2px;
   }
+  /* Forced colours drop the track's and the knob's fill: name system ones. */
+  @media (forced-colors: active) {
+    input[type="checkbox"]::after {
+      background: ButtonText;
+    }
+    input[type="checkbox"]:checked {
+      background: Highlight;
+    }
+    input[type="checkbox"]:checked::after {
+      background: HighlightText;
+    }
+  }
   input[type="range"] {
     flex: 0 0 180px;
     accent-color: var(--accent);

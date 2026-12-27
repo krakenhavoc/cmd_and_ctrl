@@ -816,6 +816,51 @@ select:focus {
   }
 }
 
+/* Windows high contrast (forced colours) drops author backgrounds and
+   shadows, and those are what mark a chosen control and a focused menu row.
+   Both are drawn as outlines: a heavy one on the control's edge is chosen,
+   a thin one clear of it is focus, a double one is both. Not a fill: the
+   browser puts a plate behind text, which hides words set on Highlight.
+   !important, because components draw these states with rules of their own.
+   A board card and a seat draw their own rings (Card.svelte,
+   PlayerIdentity.svelte). */
+@media (forced-colors: active) {
+  :is(a, button, input, select, textarea, summary, [tabindex="0"]):focus-visible {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px;
+  }
+  /* A menu clips what is drawn outside its rows. */
+  [role^="menuitem"]:focus-visible {
+    outline-offset: -3px;
+  }
+  [aria-pressed="true"],
+  [aria-selected="true"],
+  [aria-checked="true"],
+  [aria-current]:not([aria-current="false"]),
+  label:is(.on, .sel, .picked) {
+    outline: 3px solid Highlight !important;
+    outline-offset: -3px !important;
+  }
+  :is(
+    [aria-pressed="true"],
+    [aria-selected="true"],
+    [aria-checked="true"],
+    [aria-current]:not([aria-current="false"])
+  ):focus-visible,
+  label:is(.on, .sel, .picked):has(:focus-visible) {
+    outline: 7px double Highlight !important;
+  }
+  /* The step track's icon is all there is to it: ring it from outside. */
+  [aria-current="step"] {
+    outline-offset: 0 !important;
+  }
+  /* A spell or ability on the stack that the open prompt can target. */
+  :is(.top-card, .peek, .tile, .art).cast-targetable {
+    outline: 3px dashed Highlight !important;
+    outline-offset: 2px;
+  }
+}
+
 input::placeholder,
 textarea::placeholder {
   color: var(--fg-dim);

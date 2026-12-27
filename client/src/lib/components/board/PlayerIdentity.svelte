@@ -1111,6 +1111,25 @@
       0 0 0 3px #ffe69a,
       0 0 28px rgba(255, 230, 154, 0.8);
   }
+  /* Forced colours drop the rings above and paint every border alike. */
+  @media (forced-colors: active) {
+    .identity.active .avatar-wrap {
+      outline: 2px solid CanvasText;
+      outline-offset: 2px;
+    }
+    .identity.priority .avatar-wrap {
+      outline: 6px double CanvasText;
+      outline-offset: 1px;
+    }
+    .identity:is(.targetable, .cast-targetable) .avatar-wrap {
+      outline: 3px dashed Highlight;
+      outline-offset: 2px;
+    }
+    .identity.cast-picked .avatar-wrap {
+      outline: 5px solid Highlight;
+      outline-offset: 1px;
+    }
+  }
   .identity.eliminated {
     opacity: 0.5;
     filter: grayscale(0.6);
