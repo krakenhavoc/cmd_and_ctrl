@@ -27,10 +27,28 @@ counters are gone either way, so they come off in full.
 cost and once: this switch reads an Equipment only for the toughness it grants. Both
 find the attachments with `state.attachedTo`.
 
-**Not covered.** Loyalty and other counters are not charged. Neither is a flicker
-whose pick declares nothing: Brago, King Eternal's trigger, Venser, the Sojourner's
-+2 and Restoration Angel's trigger still price their picks flat. Those are most of
-#8223's evidence, and #8029's open remainder.
+**Planeswalkers** come back with their printed loyalty (CR 306.5b). With
+**`Config.OwnFlickerResetsLoyalty`** (same file) the loyalty above it is a cost and
+the loyalty below it a gain, so a walker on 1 is the one to flicker.
+
+**Which cards declare it.** A flicker is priced only when its target entry says so
+(`effects.FlickersTarget`, or `effects.FlickersItsTarget` around a trigger). The
+triggers (Restoration Angel, Felidar Guardian, Soulherder, Conjurer's Closet,
+Thassa, Displacer Kitten and others), the activated ones (Emiel, Aminatou's -1) and
+the remaining one-target spells now do.
+
+**"You may".** Such a trigger takes its target as it goes on the stack, even when
+every legal one loses something, and the "may" is asked as it resolves. That prompt
+was a flat yes. With **`Config.DeclineOwnFlicker`** (`own_flicker_prompt.go`) the
+flicker is priced again there and declined below zero. `state.asked` keeps the
+trigger from counting as an answer already made, so a removal spell under it still
+makes it a save.
+
+**Not covered.** Other kinds of counters are not charged. Neither are flickers that
+return at a later step: Venser, the Sojourner's +2 is #8029's. Escape Protocol and
+Quantum Entanglement flicker from a reflexive trigger, which has no row to declare
+on. A flicker's worth to other triggers that watch creatures enter or leave
+(Soulherder's own counter) is not counted.
 
 The measurement, and why the issue's own window is not a suite position:
 [8223-a-flicker-costs-the-counters-and-auras-it-drops.md](../bot-measurements/8223-a-flicker-costs-the-counters-and-auras-it-drops.md).

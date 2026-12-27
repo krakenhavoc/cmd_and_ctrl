@@ -142,6 +142,12 @@ type ChoiceConfig struct {
 	// aimed at its own permanent when the loss is more than the life it
 	// gains (own_loss_prompt.go, #7617).
 	DeclineOwnLoss bool
+	// DeclineOwnFlicker declines a "you may exile target creature you
+	// control, then return it" when the declared flicker costs the bot
+	// more than it gives (own_flicker_prompt.go, #8223). Off (the
+	// baseline and `heuristic-without:DeclineOwnFlicker`) it is always
+	// taken.
+	DeclineOwnFlicker bool
 	// PriceTapOffers answers an opponent's "tap it, or I create a token"
 	// by what the tap costs against the token (tap_offer.go, #7617).
 	PriceTapOffers bool
@@ -330,6 +336,8 @@ func choiceDefaults(c *ChoiceConfig) {
 	c.PriceDemonstrateOpponent = true
 	// #7617: a yes is priced by what it costs the bot.
 	c.DeclineOwnLoss = true
+	// #8223: and so is a flicker's.
+	c.DeclineOwnFlicker = true
 	c.PriceTapOffers = true
 	// #8331: and City Hall's Treasures are declined heads-up.
 	c.DeclineHeadsUpAttackBars = true
@@ -402,6 +410,7 @@ func choiceBaseline(c *ChoiceConfig) {
 	c.PricePlayerChoices = false
 	c.PriceDemonstrateOpponent = false
 	c.DeclineOwnLoss = false
+	c.DeclineOwnFlicker = false
 	c.PriceTapOffers = false
 	c.DeclineHeadsUpAttackBars = false
 	c.OwnSpellTakesPick = false

@@ -211,6 +211,10 @@ func (p *Policy) Reset() {
 // under a millisecond on a four-player board, which is what keeps
 // the policy inside MaxThink with room to spare.
 type state struct {
+	// asked is the ID of the bot's own stack item a "you may" is being
+	// priced for: not yet an answer to what is under it
+	// (own_flicker_prompt.go, #8223).
+	asked string
 	// handRowPricing is set while handDiscardRowValue asks payoffOf for
 	// a hand row's price before its own (hand_discard_row.go, #8649).
 	handRowPricing bool

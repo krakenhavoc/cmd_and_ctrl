@@ -43,7 +43,7 @@ func init() {
 						Label:    "Bloodhill Bastion — double strike and haste until end of turn",
 					}.Apply(ctx)
 				}),
-			effects.Targeting(effects.WheneverChaosEnsues("Bloodhill Bastion — exile target nontoken creature you control, then return it to the battlefield under your control",
+			effects.Targeting(effects.FlickersItsTarget(effects.WheneverChaosEnsues("Bloodhill Bastion — exile target nontoken creature you control, then return it to the battlefield under your control",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					t, ok := effects.B16FirstLegalTargetCard(ctx)
@@ -51,7 +51,7 @@ func init() {
 						return nil
 					}
 					return effects.Flicker{Target: t, Controller: ctx.Controller()}.Apply(ctx)
-				}),
+				})),
 				effects.TargetCreature("target nontoken creature you control", effects.YouControl(), effects.Not(effects.IsTokenPredicate()))),
 		},
 	})

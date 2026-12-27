@@ -25,8 +25,8 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.AtYourEndStep("Teleportation Circle — exile up to one target artifact or creature you control, then return it",
-					effects.FlickerFirstLegalTarget),
+				effects.FlickersItsTarget(effects.AtYourEndStep("Teleportation Circle — exile up to one target artifact or creature you control, then return it",
+					effects.FlickerFirstLegalTarget)),
 				effects.TargetPermanent("up to one target artifact or creature you control", effects.Or(effects.Artifact(), effects.Creature()), effects.YouControl()).WithCount(0, 1)),
 		},
 	})

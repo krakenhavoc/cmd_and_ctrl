@@ -30,8 +30,8 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.ThatCreaturesControllerMayHaveItDealDamage(immersturmName),
 			effects.Targeting(
-				effects.WheneverChaosEnsues(immersturmName+" — exile target creature, then return it to the battlefield under its owner's control",
-					effects.FlickerFirstLegalTargetUnderOwner),
+				effects.FlickersItsTarget(effects.WheneverChaosEnsues(immersturmName+" — exile target creature, then return it to the battlefield under its owner's control",
+					effects.FlickerFirstLegalTargetUnderOwner)),
 				effects.TargetCreature("target creature")),
 		},
 	})
