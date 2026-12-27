@@ -177,6 +177,10 @@ type PurposeView struct {
 	// library that many cards (#7175, Skola Grovedancer), or an enters
 	// trigger that does (#8375, Deadbridge Chant).
 	SelfMills int `json:"self_mills,omitempty"`
+	// SelfMillsCounted: the cards a self_attacks row mills its controller
+	// are counted as it resolves (#8706): "source_power", The Sabertooth
+	// Wizard's mill of its power. SelfMills is then zero.
+	SelfMillsCounted string `json:"self_mills_counted,omitempty"`
 	// ShieldsController: a flash permanent that keeps combat damage from
 	// killing its controller the turn it enters (#7116, Selfless Squire),
 	// or a spell that does and declares more than a fog (#7169, Take the
@@ -1150,7 +1154,7 @@ func (p *PurposeView) Priced() bool {
 	// Nor what it surveils (#7150, surveil_growth.go).
 	q.Surveil = 0
 	// A row's self-mill is cards the library loses, not a payoff (#7175).
-	q.SelfMills = 0
+	q.SelfMills, q.SelfMillsCounted = 0, ""
 	// Nor is an opponent's, or when a row does nothing (#7613).
 	q.EmptyWhen, q.TargetMills, q.MillPlan = "", 0, false
 	// Nor is a mill of each opponent: its kill is added to the move's own
@@ -2031,6 +2035,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		UntapsTargets:               p.UntapsTargets,
 		UntapGrowsArtifactCreature:  p.UntapGrowsArtifactCreature,
 		SelfMills:                   p.SelfMills,
+		SelfMillsCounted:            string(p.SelfMillsCounted),
 		ShieldsController:           p.ShieldsController,
 		StripsProtection:            p.StripsProtection,
 		LosesLifeTargetManaValue:    p.LosesLifeTargetManaValue,

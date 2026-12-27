@@ -35,9 +35,7 @@ func init() {
 				effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return effects.B41DrewYourSecondCardThisTurn(ev, source, g)
 				}, "Zimone and Dina — target opponent loses 2 life and you gain 2 life",
-					func(g *game.Game, item *game.StackItem) error {
-						return effects.TargetOpponentLosesAndYouGain(g, item, 2)
-					}),
+					effects.Do(effects.TargetPlayerLosesYouGain{N: 2})),
 				effects.TargetPlayer("target opponent", effects.Opponent())),
 		},
 		Activated: []effects.ActivatedAbility{{

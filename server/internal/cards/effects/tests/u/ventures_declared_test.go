@@ -153,3 +153,20 @@ func TestVentureModesAreDeclared(t *testing.T) {
 		t.Errorf("the card declares Ventures %d; only its mode ventures", s.Purpose.Ventures)
 	}
 }
+
+// TestRadiantSolarsDiscardRowDeclaresItsVenture (#8338): the hand row
+// that discards Radiant Solar ventures once, so the bot weighs the room
+// against the card it throws away (venture_hand_row.go).
+func TestRadiantSolarsDiscardRowDeclaresItsVenture(t *testing.T) {
+	s, ok := effects.Lookup("21a86dcd-03e3-409b-b214-5feed07db584")
+	if !ok {
+		t.Fatal("Radiant Solar is not in the catalog")
+	}
+	if len(s.Activated) != 1 {
+		t.Fatalf("Radiant Solar has %d activated rows, want 1", len(s.Activated))
+	}
+	a := s.Activated[0]
+	if !a.Cost.DiscardSelf || a.Purpose.Ventures != 1 {
+		t.Errorf("Radiant Solar's row %q declares %+v with cost %+v, want Ventures 1 on a discard-this-card row", a.Label, a.Purpose, a.Cost)
+	}
+}

@@ -74,6 +74,8 @@ import (
 //   - EachOpponentMills or EachOpponentMillsCounted anywhere but the card
 //     or an activated row, or both at once, or Sweep.DamagesOpponents on
 //     a sweep that deals no damage or a printed amount (#7655);
+//   - SelfMillsCounted anywhere but a self_attacks row, of a count other
+//     than source_power, or beside SelfMills (#8706);
 //   - ManaOnly anywhere but the card, or without exactly AnswerValue
 //     (#7417);
 //   - CountsFightCreatures anywhere but a spell or its modes, or without
@@ -675,6 +677,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if (p.EachOpponentMills != 0 || p.EachOpponentMillsCounted != "") && slot != PurposeOnCard && slot != PurposeOnActivated {
 		fail("sets EachOpponentMills off the card or an activated row — nothing reads it there (#7655)")
 	}
+	if c := p.SelfMillsCounted; c != "" && (c != game.MillCountSourcePower || slot != PurposeOnTriggered || p.Fires != game.FiresSelfAttacks || p.SelfMills != 0) {
+		fail("sets SelfMillsCounted off a self_attacks row, to a count other than source_power, or beside SelfMills: a counted mill has no printed number (#8706)")
+	}
 	if p.EachOpponentMills < 0 || (p.EachOpponentMills != 0 && p.EachOpponentMillsCounted != "") {
 		fail("sets EachOpponentMills below zero, or beside EachOpponentMillsCounted: a counted mill has no printed number (#7655)")
 	}
@@ -906,9 +911,16 @@ func checkCommanderGrant(name, where string, slot PurposeSlot, cg *game.Commande
 // venturesFire reports whether a triggered row of frequency f may
 // declare Ventures beside it (#8338): one firing on its source attacking
 // (Triumphant Adventurer), dealing combat damage to a player (Yuan-Ti
-// Malison) or dying (Clattering Skeletons) ventures that many times.
+// Malison) or dying (Clattering Skeletons) ventures that many times, and
+// so does one on its controller casting a spell (Varis, Silverymoon
+// Ranger, once a turn) or a creature entering under its control
+// (Radiant Solar's other nontoken creatures).
 func venturesFire(f game.TriggerFrequency) bool {
-	return f == game.FiresSelfAttacks || f == game.FiresCombatDamageToPlayer || f == game.FiresSelfDies
+	switch f {
+	case game.FiresSelfAttacks, game.FiresCombatDamageToPlayer, game.FiresSelfDies, game.FiresYouCast, game.FiresCreatureEnters:
+		return true
+	}
+	return false
 }
 
 // checkFires is the guard for Purpose.Fires and the fields that ride on

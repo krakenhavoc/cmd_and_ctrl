@@ -539,9 +539,19 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 				if !ok {
 					v = st.targetsValue(p.cfg, rest)
 				}
-				return v + st.opponentsChoiceValue(p.cfg, st.me, own), "pick target: a destroy loses our own"
+				return v + st.opponentsChoiceValue(p.cfg, st.me, own) - p.destroyRowKeptWaste(st, rest), "pick target: a destroy loses our own"
 			}
 			targets = rest
+		}
+		// #8669: and what its pick's controller keeps (destroy_rows_kept.go).
+		if st.pickDestroysOnly(p.cfg, ch) {
+			if waste := p.destroyRowKeptWaste(st, targets); waste > 0 {
+				v, ok := p.triggerTargetValue(st, ch, targets)
+				if !ok {
+					v = st.targetsValue(p.cfg, targets)
+				}
+				return v - waste, "pick target: a destroy its controller keeps the creature from"
+			}
 		}
 		// #8643 (team_trigger_losses.go): an exile trigger's pick of the
 		// bot's own or the teammate's permanent is lost.

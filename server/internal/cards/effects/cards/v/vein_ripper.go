@@ -43,9 +43,7 @@ func init() {
 					return effects.B17SelfOrAnotherCreatureDied(ev, source, g)
 				},
 				Targets: effects.TargetPlayer("target opponent", effects.Opponent()),
-				Effect: func(g *game.Game, item *game.StackItem) error {
-					return effects.TargetOpponentLosesAndYouGain(g, item, 2)
-				},
+				Effect:  effects.Do(effects.TargetPlayerLosesYouGain{N: 2}),
 			},
 		},
 	})

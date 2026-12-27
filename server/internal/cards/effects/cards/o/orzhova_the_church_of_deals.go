@@ -32,7 +32,7 @@ func init() {
 			Purpose: game.Purpose{LifeGain: 1},
 			Cost:    effects.Plus(effects.ManaCost("{3}{W}{B}"), effects.TapCost()),
 			Targets: effects.TargetPlayer("target player"),
-			Effect:  effects.DrainTargetOpponentOne,
+			Effect:  effects.Do(effects.TargetPlayerLosesYouGain{N: 1}),
 		}},
 	})
 }

@@ -28,12 +28,16 @@ func init() {
 		PrintedKeywords: []string{"reach"},
 		Triggered: []game.TriggeredAbility{
 			effects.Ward(effects.WardMana("{1}"), "Varis, Silverymoon Ranger — ward {1}"),
-			effects.On(game.EventCast, effects.AllOf(
+			// #8338: one firing a turn ventures once. It declares the
+			// creature spells only: no CastSpells kind is "creature or
+			// planeswalker", and the bot casts far more of the first.
+			effects.TriggerWithPurpose(effects.On(game.EventCast, effects.AllOf(
 				effects.YouCast(effects.Or(effects.Creature(), effects.Planeswalker())),
 				func(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return source != nil && !effects.B11TriggeredThisTurn(g, source.InstanceID, label)
 				},
 			), label, effects.Venture),
+				game.Purpose{Fires: game.FiresYouCast, CastSpells: game.CastSpellsCreature, OncePerTurn: true, Ventures: 1}),
 			effects.WheneverYouCompleteADungeon("Varis, Silverymoon Ranger — create a 2/2 green Wolf creature token",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 green Wolf"), N: 1})),
 		},

@@ -32,17 +32,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventTurnedFaceUp, effects.ACreatureYouControlWasTurnedFaceUp,
 				"Pyrotechnic Performer — that creature deals damage equal to its power to each opponent",
-				func(g *game.Game, item *game.StackItem) error {
-					if item.Trigger == nil {
-						return nil
-					}
-					creature := item.Trigger.Event.CardID
-					power := effects.PowerNowOrLastKnown(g, creature)
-					if power <= 0 {
-						return nil
-					}
-					return effects.OriginOfThorDealToEachOpponent(effects.NewContext(g, item), creature, power)
-				}),
+				effects.Do(effects.TheSubjectDealsDamageEqualToItsPowerToEachOpponent{})),
 		},
 	})
 }

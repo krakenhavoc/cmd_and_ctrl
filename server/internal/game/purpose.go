@@ -225,6 +225,12 @@ type Purpose struct {
 	// Deadbridge Chant's "When this enchantment enters, mill ten cards." 10,
 	// which a cast sets off.
 	SelfMills int
+	// SelfMillsCounted is set when the cards a triggered row mills its
+	// controller are a count taken as it resolves, and names what is
+	// counted (#8706): "source_power" on The Sabertooth Wizard's "whenever
+	// this creature attacks, mill cards equal to its power". SelfMills is
+	// then zero. Allowed only on a self_attacks row.
+	SelfMillsCounted MillCount
 	// ShieldsController is set on a flash permanent that keeps combat
 	// damage from killing its controller the turn it enters (#7116):
 	// Selfless Squire's "prevent all damage that would be dealt to you
@@ -2278,6 +2284,9 @@ const (
 	// MillCountYourHand counts the cards in its controller's hand: The
 	// Water Crystal.
 	MillCountYourHand MillCount = "cards_in_your_hand"
+	// MillCountSourcePower counts its source's power: The Sabertooth
+	// Wizard's self-mill on attacking (Purpose.SelfMillsCounted, #8706).
+	MillCountSourcePower MillCount = "source_power"
 )
 
 // ManaCount is Purpose.ManaCounted: what a counted ritual counts (#7242).
@@ -3807,6 +3816,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		RefundsLands:               p.RefundsLands + o.RefundsLands,
 		ReturnsLandsToHand:         p.ReturnsLandsToHand + o.ReturnsLandsToHand,
 		SelfMills:                  p.SelfMills + o.SelfMills,
+		SelfMillsCounted:           cmp.Or(p.SelfMillsCounted, o.SelfMillsCounted),
 		MillPlan:                   p.MillPlan || o.MillPlan,
 		ShieldsController:          p.ShieldsController || o.ShieldsController,
 		// Declared on the card alone, so at most one half has them.

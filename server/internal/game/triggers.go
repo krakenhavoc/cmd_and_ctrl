@@ -938,7 +938,9 @@ type TriggeredAbility struct {
 	// ("whenever ~ enters or attacks": Sun Titan, Omo, Queen of Vesuva,
 	// #8498). Set by effects.WhenThisEntersOrAttacks, WhenThisEntersOrDies
 	// and WhenThisEntersOrLeaves. Unlike Enters, the row is not used up
-	// once its object is on the battlefield, so the bot never reads it.
+	// once its object is on the battlefield, so the bot does not price it
+	// as used; it reads it only for a self-mill its row declares, which a
+	// cast sets off as it would an Enters row's (#8706: Blight Titan).
 	// The trigger-order check sets it aside for a batch whose only
 	// watched kind is a permanent entering (ownEntrySetAside), which
 	// TestEntersRowsMatchOnlyTheirOwnEntry probes for every catalog row

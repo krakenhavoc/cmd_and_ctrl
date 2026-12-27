@@ -53,7 +53,7 @@ func init() {
 				effects.Targeting(effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 					_, ok := effects.DiedCreature(ev, g)
 					return ok
-				}, "Sephiroth emblem — target opponent loses 1 life and you gain 1 life", effects.DrainTargetOpponentOne),
+				}, "Sephiroth emblem — target opponent loses 1 life and you gain 1 life", effects.Do(effects.TargetPlayerLosesYouGain{N: 1})),
 					effects.TargetPlayer("target opponent", effects.Opponent())),
 			},
 		},
