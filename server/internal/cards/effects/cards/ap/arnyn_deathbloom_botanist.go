@@ -27,9 +27,7 @@ func init() {
 			effects.Targeting(
 				effects.On(game.EventLTB, effects.SocB20SmallCreatureYouControlDied,
 					"Arnyn, Deathbloom Botanist — target opponent loses 2 life and you gain 2 life",
-					func(g *game.Game, item *game.StackItem) error {
-						return effects.TargetOpponentLosesAndYouGain(g, item, 2)
-					}),
+					effects.Do(effects.TargetPlayerLosesYouGain{N: 2})),
 				effects.TargetPlayer("target opponent", effects.Opponent())),
 		},
 	})

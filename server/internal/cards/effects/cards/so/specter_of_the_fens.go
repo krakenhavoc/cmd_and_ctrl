@@ -1,8 +1,6 @@
 package cardsso
 
 import (
-	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -27,9 +25,7 @@ func init() {
 			Label:   "{5}{B}: Target opponent loses 2 life and you gain 2 life.",
 			Cost:    effects.ManaCost("{5}{B}"),
 			Targets: effects.TargetPlayer("target opponent", effects.Opponent()),
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				return effects.TargetOpponentLosesAndYouGain(g, item, 2)
-			},
+			Effect:  effects.Do(effects.TargetPlayerLosesYouGain{N: 2}),
 		}},
 	})
 }
