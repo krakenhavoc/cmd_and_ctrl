@@ -75,12 +75,14 @@
     // these. Optional — the overlay degrades to the label glyph.
     battlefield?: ZoneView;
     exile?: ZoneView;
+    planes?: CardView[];
     stackItems: StackItemView[];
     pendingTriggers: StackItemView[];
     seats: PlayerView[];
     viewerHasPriority: boolean;
     splitSecondActive: boolean;
-    onCounter: (item: StackItemView) => void;
+    /** Absent for a spectator, whose stack has no Counter (#8825). */
+    onCounter?: (item: StackItemView) => void;
     onTargetStackItem?: (item: StackItemView) => void;
     // #1865: announce an ability of a spell on the stack (Lightning
     // Storm), through Board's chain. Undefined for a spectator.
@@ -108,6 +110,7 @@
     stack,
     battlefield,
     exile,
+    planes,
     stackItems,
     pendingTriggers,
     seats,
@@ -136,6 +139,7 @@
       seats,
       battlefield,
       exile,
+      planes,
       viewerID: null,
       priorityHolder: null,
       splitSecondActive,
@@ -380,18 +384,20 @@
             </div>
           </div>
           <StackAbilityButtons {item} enabled={viewerHasPriority} onActivate={activateOn} />
-          <button
-            type="button"
-            class="act counter-btn"
-            disabled={!viewerHasPriority}
-            onclick={(e) => {
-              e.stopPropagation();
-              onCounter(item.raw);
-            }}
-            title={viewerHasPriority ? "counter this item" : "you don't hold priority"}
-          >
-            Counter
-          </button>
+          {#if onCounter}
+            <button
+              type="button"
+              class="act counter-btn"
+              disabled={!viewerHasPriority}
+              onclick={(e) => {
+                e.stopPropagation();
+                onCounter?.(item.raw);
+              }}
+              title={viewerHasPriority ? "counter this item" : "you don't hold priority"}
+            >
+              Counter
+            </button>
+          {/if}
         </div>
       {/each}
     </div>

@@ -5138,7 +5138,7 @@
       {boardEl}
       style={floatingStackStyle}
       considering={consideringSeatID !== null && consideringSeatID === prioritySeatID}
-      onCounter={counterStackItem}
+      onCounter={isSpectator ? undefined : counterStackItem}
       onTargetStackItem={(item) => completeTargetedCast("card", item.id)}
       onActivateAbility={isSpectator ? undefined : handleActivateAbility}
       position={savedStackPosition(view, viewerID)}
@@ -5156,6 +5156,7 @@
         stack={view.stack}
         battlefield={view.battlefield}
         exile={view.exile}
+        planes={view.planechase?.face_up}
         stackItems={view.stack_items ?? []}
         pendingTriggers={view.pending_triggers ?? []}
         seats={view.seats}
@@ -5165,7 +5166,7 @@
           consideringSeatID === prioritySeatID}
         waitingFor={tableWaitShort(view, viewerID)}
         splitSecondActive={view.split_second_active === true}
-        onCounter={counterStackItem}
+        onCounter={isSpectator ? undefined : counterStackItem}
         onTargetStackItem={(item) => completeTargetedCast("card", item.id)}
         onActivateAbility={isSpectator ? undefined : handleActivateAbility}
         {boardEl}
@@ -6377,8 +6378,10 @@
        centre): the seated identity is up to 240px wide and centred
        (PlayerIdentity, .identity.seated), so its left edge can be 120px
        left of centre, and the strip ends 8px before that. At 196px +
-       74px it covered the first letters of "Practice Bot". */
-    width: min(512px, calc(50% - 324px));
+       74px it covered the first letters of "Practice Bot".
+       #8824: never under 240px, though. A tablet's board left it 86px,
+       one word a line; there a readable notice wins over the name. */
+    width: max(240px, min(512px, calc(50% - 324px)));
     max-height: calc(100% - 20px);
     display: flex;
     flex-direction: column;
@@ -6396,7 +6399,9 @@
     /* The second length keeps a message (280px, Game.svelte's .att) on a
        board too narrow for the first, such as a phone on its side. */
     left: min(calc(33.333% + 190px), calc(100% - 288px));
-    width: min(512px, calc(33.333% - 252px));
+    /* #8824: never under 240px here either; a tablet left it 15px, and
+       the opening roll's chips stood outside their panel. */
+    width: max(240px, min(512px, calc(33.333% - 252px)));
   }
   /* #4150: a phone has no spare column (the offsets above go to zero or
      negative width under 540px, which hid the docked stack card and left
