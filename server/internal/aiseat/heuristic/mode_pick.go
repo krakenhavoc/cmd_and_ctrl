@@ -91,6 +91,10 @@ func (p *Policy) modePickValue(st *state, ch *protocol.PendingChoiceView, modes 
 			continue
 		}
 		v += p.modeBulletValue(st, b)
+		// #8697 (goad_buffer.go): damage that kills the goad's buffer.
+		if b.Purpose != nil && p.cfg.GoadBufferSeat {
+			v -= p.bufferBulletCost(st, b.Purpose.DamageEachOpponent)
+		}
 	}
 	v += p.bulletLifeValue(st, life)
 	if v <= 0 {

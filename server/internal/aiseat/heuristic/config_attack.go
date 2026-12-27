@@ -519,6 +519,15 @@ type AttackConfig struct {
 	// Off, the arena's `heuristic-nomassgoad`, the cast keeps the flat
 	// proxy. On in DefaultConfig; off in BaselineConfig.
 	PriceMassGoad bool
+	// GoadBufferSeat keeps alive this turn the one of two opponents left
+	// whose death would turn the other's army, goaded by the bot, at the
+	// bot (goad_buffer.go, #8697): no push or margin at it, no attack that
+	// brings it to lethal, and a modal trigger's damage-to-each-opponent
+	// bullet that would kill it is charged LethalBonus. On in
+	// DefaultConfig; off (the baseline and
+	// `heuristic-without:GoadBufferSeat`) such a seat is attacked like any
+	// other.
+	GoadBufferSeat bool
 	// GoadedReturnNeedsTwo declines a spell that returns an opponent's
 	// creature to them goaded and unable to attack the bot
 	// (Purpose.ReturnsGoadedToOpponent, Immortal Obligation) when only one
@@ -1213,6 +1222,8 @@ func attackDefaults(c *AttackConfig) {
 	c.HoldForcedAttackMana = true
 	// #7154 (mass_goad.go).
 	c.PriceMassGoad = true
+	// #8697: the seat that soaks the goaded army stays alive.
+	c.GoadBufferSeat = true
 	// judged62: Immortal Obligation heads-up is a gift.
 	c.GoadedReturnNeedsTwo = true
 	// #7535: "the goad ends" is no threat.
@@ -1497,6 +1508,7 @@ func attackBaseline(c *AttackConfig) {
 	c.PriceForcedAttacks = false
 	c.HoldForcedAttackMana = false
 	c.PriceMassGoad = false
+	c.GoadBufferSeat = false
 	c.GoadedReturnNeedsTwo = false
 	c.GoadEndsNoThreat = false
 	c.AttackTaxKeepsRemoval = false
