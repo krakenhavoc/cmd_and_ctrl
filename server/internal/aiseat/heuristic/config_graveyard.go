@@ -324,6 +324,15 @@ type GraveyardConfig struct {
 	// one that declares no return. On in DefaultConfig; off in
 	// BaselineConfig.
 	PriceConditionalReturns bool
+	// ReturnReadsSpentColor reads a return's ReturnTerms.SpentColor
+	// (#8937, spent_color_returns.go): Torrent of Souls returns only if
+	// {B} was spent on its {B/R}. The return is counted only for a card
+	// whose controller has a source of that colour, and the cast credits
+	// its pick only when an untapped source (or floating mana) of the
+	// colour can pay it. Off (BaselineConfig and
+	// `heuristic-without:ReturnReadsSpentColor`) such a card reads as one
+	// that declares no return, as before #8937.
+	ReturnReadsSpentColor bool
 	// PriceGraveyardReturns prices a graveyard row that declares
 	// returns_source (encore, unearth, Skeleton Crew) by the creature it
 	// gets back, in place of the flat ActivateBase (#7009,
@@ -551,6 +560,8 @@ func graveyardDefaults(c *GraveyardConfig) {
 	// empty graveyard.
 	c.PriceTopCreatureReturns = true
 	c.PriceConditionalReturns = true
+	// #8937: and one that needs a colour spent, read.
+	c.ReturnReadsSpentColor = true
 	// #7009: encore, unearth and Skeleton Crew by what they return.
 	c.PriceGraveyardReturns = true
 	// #8024: the cap keeps a graveyard's biggest cards.
@@ -689,6 +700,7 @@ func graveyardBaseline(c *GraveyardConfig) {
 	c.EnterReanimateAnyGraveyard = false
 	c.PriceTopCreatureReturns = false
 	c.PriceConditionalReturns = false
+	c.ReturnReadsSpentColor = false
 	c.PriceGraveyardReturns = false
 	c.GraveyardTargetOrder = false
 	c.GraveyardExileOrdersOwnLast = false

@@ -636,6 +636,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		// #8543: a return with terms reads as undeclared.
 		in.View = withoutReturnTerms(in.View)
 	}
+	// #8937: a return that needs a colour spent (spent_color_returns.go).
+	in.View = withSpentColorReturns(in.View, in.Seat.String(), p.cfg.ReturnReadsSpentColor)
 	if !p.cfg.PriceSubtypeTriggers {
 		// #8385: a trigger narrowed to a subtype reads as undeclared.
 		in.View = withoutSubtypeTriggers(in.View)
