@@ -5253,6 +5253,8 @@
     options={blightOptions}
     count={1}
     verb="Choose"
+    castName={blightPrompt?.card.name}
+    additional
     onConfirm={confirmBlight}
     onCancel={() => (blightPrompt = null)}
   />
@@ -5263,6 +5265,8 @@
     options={revealOptions}
     count={revealPrompt?.count ?? 1}
     verb={revealPrompt?.exile ? "Exile" : "Choose"}
+    castName={revealPrompt?.card.name}
+    additional
     onConfirm={confirmReveal}
     onCancel={() => (revealPrompt = null)}
   />
@@ -5304,6 +5308,8 @@
     options={exilePromptOptions}
     count={exilePrompt?.count ?? 1}
     verb="Exile"
+    castName={exilePrompt?.card.name}
+    additional
     onConfirm={confirmExilePermanent}
     onCancel={() => (exilePrompt = null)}
   />
@@ -5318,6 +5324,7 @@
     countIsX={returnPrompt?.countFromX === true}
     verb="Return"
     castName={returnPrompt?.card.name}
+    additional
     onConfirm={confirmReturnPermanent}
     onCancel={() => (returnPrompt = null)}
   />
@@ -5438,7 +5445,7 @@
     eachOf={altSacPromptClause?.each_of}
     countIsX={altSacPromptClause?.count_from_x === true}
     prices={altSacPromptPrices}
-    castName={altSacPromptPrices ? altSacPromptCard?.name : undefined}
+    castName={altSacPromptCard?.name}
     onConfirm={confirmAltSacrifice}
     onCancel={() => {
       altSacPromptCard = null;
@@ -5789,6 +5796,8 @@
     countIsX={sacrificePromptClause?.count_from_x === true}
     eachOf={sacrificePromptClause?.each_of}
     all={sacrificesAll(sacrificePromptClause)}
+    castName={sacrificePromptCard?.name}
+    additional
     onConfirm={confirmSacrificeCost}
     onCancel={() => {
       sacrificePromptCard = null;

@@ -12,6 +12,7 @@ import {
   payAmountCanSubmit,
   payAmountClamp,
   payAmountStart,
+  payAmountHint,
 } from "./payEnergy";
 import type { PayAmountView, PendingChoiceView } from "./protocol";
 
@@ -166,6 +167,20 @@ describe("a pay_amount that is only chosen", () => {
     expect(req.hint).toContain("you are dealt the same amount");
     req.primary?.onPress();
     expect(h.onAmount).toHaveBeenCalledWith(0);
+  });
+
+  // #8889: Expel the Interlopers. "Each point is 1 more" said nothing, and
+  // the number it opens on is a suggestion the card does not ask for.
+  it("says only the bounds of a number whose use the client doesn't know", () => {
+    expect(
+      payAmountHint(
+        { min: 0, max: 10, goal: 4, unit: "other", resource: "none" },
+        "Expel the Interlopers",
+      ),
+    ).toBe("Choose a number from 0 to 10. The stepper starts at 4, a suggestion.");
+    expect(payAmountHint({ min: 0, max: 7, unit: "other", resource: "life" }, "Wrath")).toBe(
+      "Pay any amount of life, up to 7, or nothing.",
+    );
   });
 
   it("takes a number past any goal", () => {
