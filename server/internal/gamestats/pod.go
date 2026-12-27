@@ -117,8 +117,9 @@ type PodWinKind struct {
 }
 
 // PodHeadToHead is one pair of sharing members over the games both sat
-// in: how often each won. Others is the games neither won (a third seat
-// won, or a draw). A and B are user ids, A < B.
+// in: how often each won a game the other did not. Others is the games
+// neither beat the other in: a third seat won, a draw, or a game the two
+// won together (#9022). A and B are user ids, A < B.
 type PodHeadToHead struct {
 	A, B   string
 	Games  int
@@ -221,6 +222,8 @@ func FoldPod(sharing []string, seats []PodSeat) PodStats {
 				}
 				h.Games++
 				switch {
+				case people[key[0]].Result == people[key[1]].Result:
+					h.Others++
 				case people[key[0]].Result == ResultWin:
 					h.AWins++
 				case people[key[1]].Result == ResultWin:

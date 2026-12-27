@@ -1367,10 +1367,11 @@ games take about 75 minutes. A record whose replay was not read whole
 (missing its last line, or never reaching the ended game) is stored with
 `frames_complete = 0`, and the summary marks it `(frames incomplete)`.
 
-Version 3 (#9021; no migration) makes every older record stale, so
+Version 3 (#9021, #9022; no migration) makes every older record stale, so
 **run it once more on each host after the release that brings it**. It
 gives a seat that was out before the end its commanders, deck hash, cast
-cards and commander damage back. What only the live record knew is kept: a combo the loop
+cards and commander damage back, and a game several players won at once
+its win kind. What only the live record knew is kept: a combo the loop
 breaker found, and the counts of a game whose replay log has a hole. It
 cannot repair a game whose replay is gone (skipped, and its old record
 stays), or one whose replay does not hold the frame from before the seat

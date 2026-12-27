@@ -10,9 +10,10 @@
 // land drops, screw, flood and colour screw, its attacks against the
 // creatures that could have attacked, and the cards it held.
 //
-// Version 3 (#9021) reads a seat that was out before the end from
+// Version 3 (#9021, #9022) reads a seat that was out before the end from
 // the last frame before it left, because its cards leave the game with
 // it: its commanders, deck hash, cast cards and commander damage dealt.
+// It also gives a game several players won at once a win kind.
 //
 // A record is computed, never entered: Compute reads the game's final
 // omniscient view and its whole log (protocol.FullLogOf at game end, or
@@ -408,7 +409,8 @@ func Compute(in Input) Game {
 		sort.Slice(s.Cards, func(a, b int) bool { return s.Cards[a].Name < s.Cards[b].Name })
 	}
 
-	placeAndResult(out.Seats, at, eliminated, in.Outcome, winnerSeatsOf(in))
+	winners := winnerSeatsOf(in)
+	placeAndResult(out.Seats, at, eliminated, in.Outcome, winners)
 
 	// ADR 0222 §3: the games of a best-of-three, from the final view,
 	// so a record computed from a replay keeps them too. The seats'
@@ -430,7 +432,7 @@ func Compute(in Input) Game {
 	// §3), turn order, the deck hash and the spread across opponents.
 	nameOf := func(id string) string { return cards[id].Name }
 	facts := readLogFacts(in.Log, seatFor, nameOf)
-	out.WinKind, out.WinTurn, out.ComboRule = facts.winKind(in.Outcome, in.WinnerSeat)
+	out.WinKind, out.WinTurn, out.ComboRule = facts.winKind(in.Outcome, winners)
 	if out.WinKind == "" {
 		out.WinTurn, out.ComboRule = nil, ""
 	}
@@ -449,7 +451,7 @@ func Compute(in Input) Game {
 		if !partialDeck[p.ID] {
 			s.DeckHash = seatDeckHash(p.ID, cards, in.Cards)
 		}
-		s.OutKind, s.OutBySeat = facts.outKind(p.Seat, in.WinnerSeat)
+		s.OutKind, s.OutBySeat = facts.outKind(p.Seat, winners)
 		s.Targets = []TargetStat{}
 		for _, q := range players {
 			if q.Seat == p.Seat {

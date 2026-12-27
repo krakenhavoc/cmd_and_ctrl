@@ -476,9 +476,10 @@ These supersede the "still open" list this ADR was drafted with.
 8. **Scryfall Tagger tags:** check Scryfall's API terms before slice 4. If the terms don't allow this use, the roles come from C2's own tagging (catalog `Purpose` plus a hand-curated table) instead. **Checked 2026-11-04 (slice 4): allowed**; see §7 "Slice 4 outcome".
 9. **Screen sizes:** PC and tablet are the primary targets and must look good there. Phones are supported too: the pages must work at 390 px, with the one-column layout below 819 px.
 
-## Amendment 2026-12-27: version 3 (#9021)
+## Amendment 2026-12-27: version 3 (#9021, #9022)
 
 - **A seat out before the end.** Its cards leave the game with it (CR 800.4a), so the final view has none of them, and version 2 stored such a seat with no commanders, no deck hash, no cast cards and no commander damage dealt. Version 3 reads that seat's cards from the last replay frame before it left, live and in the backfill alike. The deck hash is stored only when that frame lists the seat's whole library. A seat still holding its cards at the end is read as before, so its hash does not change.
+- **A shared win.** `win_kind` and `out_kind` take every winner, so a team's win has a kind. In a pod's head to head, a game two members won or lost together counts under `others`.
 - **The backfill keeps what a replay cannot give** (`gamestats.Recomputed`): a combo found by the loop breaker, and a live record's counts when the replay's log has a hole.
 
 ## Sprint

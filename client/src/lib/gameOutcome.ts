@@ -45,7 +45,7 @@ export function winnersOf(view: GameView | null | undefined): PlayerView[] {
 }
 
 /** "A", "A and B", "A, B and C". */
-function andList(names: string[]): string {
+export function andList(names: string[]): string {
   if (names.length <= 1) return names.join("");
   return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 }
