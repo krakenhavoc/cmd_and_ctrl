@@ -1,6 +1,7 @@
 package game
 
 import (
+	"bytes"
 	"sort"
 	"strings"
 
@@ -279,8 +280,32 @@ func sortedIDs(set map[uuid.UUID]bool) []uuid.UUID {
 	for id := range set {
 		out = append(out, id)
 	}
-	sort.Slice(out, func(i, j int) bool { return out[i].String() < out[j].String() })
+	sort.Slice(out, func(i, j int) bool { return lessID(out[i], out[j]) })
 	return out
+}
+
+// lessID orders two IDs as their String forms do: the String form is
+// the sixteen bytes in order as lowercase hex, with its dashes in the
+// same places in every ID, so comparing the bytes gives the same order
+// without formatting either ID (trig119: a batch of 200 triggers spent
+// 1.7 s formatting the IDs it sorted).
+func lessID(a, b uuid.UUID) bool {
+	return bytes.Compare(a[:], b[:]) < 0
+}
+
+// firstIDWhere is the first ID of sortedIDs(set) that keep accepts,
+// found in one pass without sorting (trig119). A loop over sortedIDs
+// that stops at its first match can use it when keep has no side
+// effects: the first match in sorted order is the least matching ID.
+func firstIDWhere(set map[uuid.UUID]bool, keep func(uuid.UUID) bool) (uuid.UUID, bool) {
+	var first uuid.UUID
+	found := false
+	for id := range set {
+		if (!found || lessID(id, first)) && keep(id) {
+			first, found = id, true
+		}
+	}
+	return first, found
 }
 
 // whyCardName is how a sentence names a card: a legend by the part of

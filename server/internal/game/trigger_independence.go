@@ -2399,16 +2399,19 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	// (countersAndGrantsCommuteOn) or only untap (untapsOnly), or one of them
 	// only gives it keywords and the steps of both commute with that on
 	// one creature (#8089).
-	for _, id := range sortedIDs(a.writes) {
+	// The first tie in ID order, found without sorting a.writes: a team
+	// counter or pump writes every creature, and this runs for each pair
+	// of the batch (trig119).
+	if id, tie := firstIDWhere(a.writes, func(id uuid.UUID) bool {
 		if (a.keyworded[id] || b.keyworded[id]) && keywordTieSteps(a.steps) && keywordTieSteps(b.steps) {
-			continue
+			return false
 		}
-		if b.writes[id] || b.reads[id] {
-			if pumpsCommuteOn(a, b, id) || countersAndGrantsCommuteOn(a, b, id) || (untapsOnly(a) && untapsOnly(b)) || damageSourceSpared(a, b, id) {
-				continue
-			}
-			return triggerOrderWhy{reason: TriggerOrderReasonObjectTie, card: g.whyCardNameLocked(id), both: b.writes[id]}
+		if !b.writes[id] && !b.reads[id] {
+			return false
 		}
+		return !pumpsCommuteOn(a, b, id) && !countersAndGrantsCommuteOn(a, b, id) && !(untapsOnly(a) && untapsOnly(b)) && !damageSourceSpared(a, b, id)
+	}); tie {
+		return triggerOrderWhy{reason: TriggerOrderReasonObjectTie, card: g.whyCardNameLocked(id), both: b.writes[id]}
 	}
 	for p, dir := range a.life {
 		// At a team table the life total is the team's (CR 810.9a), so
@@ -3008,10 +3011,8 @@ func (g *Game) identicalBatchOrderShowsLocked(items []*StackItem, mode TriggerOr
 			// be two counters, the larger first one. Items with the same
 			// Params give one game in either order (#7455).
 			if !reflect.DeepEqual(items[i].Params, items[j].Params) {
-				for _, id := range sortedIDs(accs[i].writes) {
-					if accs[j].reads[id] {
-						return triggerOrderWhy{reason: TriggerOrderReasonObjectTie, card: g.whyCardNameLocked(id), both: accs[j].writes[id]}, true
-					}
+				if id, tie := firstIDWhere(accs[i].writes, func(id uuid.UUID) bool { return accs[j].reads[id] }); tie {
+					return triggerOrderWhy{reason: TriggerOrderReasonObjectTie, card: g.whyCardNameLocked(id), both: accs[j].writes[id]}, true
 				}
 			}
 			if card, conflict := characteristicReadConflict(&accs[i], &accs[j], g.staticsReadByLocked(&accs[j], statics)); conflict {

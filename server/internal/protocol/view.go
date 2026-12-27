@@ -13813,10 +13813,11 @@ func viewOfStackItemsInStackOrder(g *game.Game) []StackItemView {
 		abilities = append(abilities, item)
 	}
 	sort.SliceStable(abilities, func(i, j int) bool { return abilities[i].Seq < abilities[j].Seq })
+	cantBeCountered := g.AbilityCantBeCounteredReaderForEffect() // one battlefield read for the stack (trig119)
 	for _, item := range abilities {
 		v := viewOfStackItem(item)
 		v.AbilityText = abilityTextOf(g, item)
-		v.CantBeCountered = g.AbilityCantBeCounteredForEffect(item.ID) // #2014
+		v.CantBeCountered = cantBeCountered(item.ID) // #2014
 		if id, ok := g.CounteredSpellForEffect(item); ok {
 			v.CountersSpell = id.String() // #7855
 		}
