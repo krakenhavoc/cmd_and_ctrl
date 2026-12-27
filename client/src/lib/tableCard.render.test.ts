@@ -547,6 +547,39 @@ describe("the lobby card (ADR 0212)", () => {
   });
 });
 
+describe("the open settings panel", () => {
+  it("follows a change made elsewhere, and keeps a number half typed when nothing changed", async () => {
+    setSession(seated(HOST));
+    hostRoutes();
+    let settings = { ...DEFAULT_TABLE_SETTINGS, starting_life: 30, planechase: true };
+    routes[`GET /games/${GAME}/settings`] = () => ({ settings: { ...settings } });
+    stubServer();
+    const { container } = render(Lobby as never, {} as never);
+    await settle();
+    const rules = card(container).querySelector<HTMLButtonElement>(
+      'button[aria-label^="table settings: "]',
+    )!;
+    click(rules);
+    await settle();
+    const life = container.querySelector<HTMLInputElement>("#tsp-life")!;
+    const planechase = container.querySelector<HTMLInputElement>("#tsp-planechase")!;
+    expect(life.value).toBe("30");
+
+    life.value = "4";
+    life.dispatchEvent(new Event("input", { bubbles: true }));
+    window.dispatchEvent(new Event("focus"));
+    await settle();
+    expect(life.value).toBe("4");
+
+    settings = { ...settings, starting_life: 25, planechase: false };
+    window.dispatchEvent(new Event("focus"));
+    await settle();
+    expect(rules.getAttribute("aria-label")).toMatch(/25 life/);
+    expect(life.value).toBe("25");
+    expect(planechase.checked).toBe(false);
+  });
+});
+
 describe("the card's right-click menu", () => {
   it("opens at the cursor with the card's actions, and Escape gives focus back", async () => {
     setSession(seated(HOST));

@@ -421,6 +421,9 @@
   let settingsBusy = $state(false);
   let settingsError = $state<string | null>(null);
   const cardSettings = new SvelteMap<string, TableSettingsView>();
+  // Counts this page's own changes, so a poll that was already out when
+  // one landed can't put the old settings back.
+  let settingsWrites = 0;
 
   function canManageTableFor(g: GameMeta): boolean {
     return isAdmin || mySeat(g)?.is_host === true;
@@ -444,12 +447,24 @@
     await Promise.all(
       want.map(async (g) => {
         try {
-          cardSettings.set(g.id, await fetchTableSettings(g.id));
+          const writes = settingsWrites;
+          const read = await fetchTableSettings(g.id);
+          if (writes !== settingsWrites) return;
+          cardSettings.set(g.id, read);
+          showSettings(g.id, read);
         } catch {
           // No line beats a wrong one; the panel says why when opened.
         }
       }),
     );
+  }
+
+  // showSettings puts a change made elsewhere in the open panel, which
+  // must not contradict the rules line above it. Settings that read the
+  // same leave the panel alone: a number half typed there is kept.
+  function showSettings(gameID: string, read: TableSettingsView): void {
+    if (settingsFor !== gameID || settingsBusy || !tableSettings) return;
+    if (JSON.stringify(read) !== JSON.stringify(tableSettings)) tableSettings = read;
   }
 
   async function openTableSettings(gameID: string): Promise<void> {
@@ -535,6 +550,7 @@
     settingsError = null;
     try {
       tableSettings = await patchTableSettings(gameID, patch);
+      settingsWrites += 1;
       cardSettings.set(gameID, tableSettings);
     } catch (e) {
       settingsError = e instanceof Error ? e.message : String(e);
