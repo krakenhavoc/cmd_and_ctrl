@@ -15,7 +15,8 @@ import (
 //
 // Mister Hyde's upkeep trigger with a mode chosen as it goes on the stack.
 // "Your" is the Aura's controller. The destroy mode destroys the permanent
-// the Aura is attached to (it may take the Aura with it); the life mode needs
+// the Aura is attached to (it may take the Aura with it), or last enchanted if
+// the Aura has left (the card's ruling); the life mode needs
 // nothing.
 //
 // No simplification.
@@ -25,7 +26,7 @@ func init() {
 	upkeep.Modes = effects.ChooseOne(
 		effects.ModeDoing("Destroy enchanted permanent.", nil,
 			func(item *game.StackItem, ctx *effects.Context, _ int) error {
-				host := effects.AttachedHostFor(ctx.Game, item.SourceCardID)
+				host := effects.LastAttachedHost(ctx.Game, item)
 				if host == nil {
 					return nil
 				}

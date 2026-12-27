@@ -72,8 +72,8 @@ Format request for every clip:
   unlock). Call once on app mount.
 - `play(name, opts?: { volume?: number; rate?: number })` clones the
   preloaded Audio so overlapping plays don't cut each other off.
-- `isMuted()` / `setMuted(bool)` / `toggleMuted()` — persisted to
-  `localStorage["cmdctrl.muted"]`.
+- `isMuted()` / `setMuted(bool)` — the mute, pushed from the `audio.muted`
+  setting. Controls call `toggleMutedSetting()` in `settings.ts`.
 - Rate-limit: same-name calls within 40ms are dropped to prevent
   the opening-hand draw flurry from stacking seven sounds.
 
@@ -93,14 +93,14 @@ Each existing GSAP / state seam fires one `play(...)` call:
 | `declare_attacker` dispatch in Game.svelte | `attack` | |
 | `declare_blocker` dispatch in Game.svelte | `block` | |
 | Step-change $effect (`turn.step` watcher) into `combat_damage` | `combat_resolve` | |
-| Step-change $effect into `untap` | `untap_all` + `turn_change` | |
+| Step-change $effect when `turn.seq` rises (a new turn) | `untap_all` + `turn_change` | |
 | `shuffle_library` / `mulligan` / `mulliganDecide` dispatches | `shuffle` | |
 | Game-end $effect (`state === "ended"` edge) | `win` / `loss` | Viewer-relative; spectators stay silent. |
 
 ### UI — ✅ landed (#107)
 - Mute toggle (🔊/🔇) lives in the left `.toolbar-group` of
-  `Game.svelte` — wired to `toggleMuted()` / `isMuted()`,
-  persisted to `localStorage["cmdctrl.muted"]`.
+  `Game.svelte` — wired to the `audio.muted` setting
+  (`toggleMutedSetting()` in `settings.ts`), which mutes the music too.
 
 ### Verification — ✅ done
 - Manual 2-player walkthrough confirmed cues fire on the correct

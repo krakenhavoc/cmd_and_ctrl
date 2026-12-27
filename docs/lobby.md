@@ -1954,6 +1954,11 @@ instead (same shape, each carrying `archived_at`), so the default
 answer to "what tables are there" does not grow without bound as old
 games pile up.
 
+A session with no account (a guest seat or a guest spectator) gets only the
+table it is at, in both lists ([#8943](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8943)).
+A practice table and a draft match are never listed, so a guest there gets an
+empty list.
+
 **Response 200**
 
 ```json
@@ -6507,7 +6512,7 @@ What a block keys on, and so what it holds against:
 | The removed seat was | Blocked by | A person gets back in by |
 |---|---|---|
 | signed in with Discord | their account and their Discord id | nothing short of a different Discord account; **or** signing out and joining as a guest under another name |
-| a guest | their name, folded (case, spacing, accents, leetspeak: `Bob`, `b0b` and `B O B` are one guest) | typing a different name |
+| a guest | their name, folded (case, spacing, accents, leetspeak: `Bob`, `b0b` and `B O B` are one guest; `Player 2` and `Player 6` are two, except to a block saved before #8920, which still matches the old, looser way) | typing a different name |
 
 A guest has no account, no stable id and no address the server keeps, so
 a name is all there is; the block is a speed bump for them, not a wall. A
@@ -6641,7 +6646,10 @@ this table." The session marker is a `table_blocks` row (kind
 `spectator`, migration 0017), so a restart does not bring it back. With
 `?block=true` the spectator's identities are blocked too, exactly as a
 seat's: account and Discord id for a signed-in spectator, the folded name
-for a guest who gave one. The answer is **200**
+for a guest who gave one. A block on an account, made here or with its
+seat, also ends every spectator session that account has at the table, in
+any browser; a block on a guest's name is checked only when someone joins
+or starts watching. The answer is **200**
 `{"blocked": bool, "spectators": [...]}`; `blocked` is **false** when a
 block was asked of a guest who gave no name, who has no identity a block
 can hold: they can come back with a new session while the spectator link
@@ -7408,13 +7416,16 @@ Each entry in a game's `players` (and the lobby's `GET /games`) may carry:
 
 Link Discord to a seat you already hold (S34 sub-PR 4, carried over
 from S12.5 [#59](https://github.com/krakenhavoc/cmd_and_ctrl/issues/59)).
-A navigation from the in-game menu: the server answers **302** to
+A navigation from the in-game menu, or, for a guest seat, from Tables or
+the site header's account menu (#8942): the server answers **302** to
 Discord's consent screen, always with `prompt=consent` (ADR 0110 §2
 item 4: it attaches an account to a seat, so the person sees which
 account it is), and the callback comes back to the same seat. Works
 in any game state. A guest who signs in mid-game becomes that seat's
 user, and a seat already linked to one Discord account can be moved
-to another.
+to another. The client does not offer it at a practice table (#8941):
+leaving that page ends the game and its session, so there is no seat
+to come back to.
 
 Needs a `player` session (401 without a session, 403 for any other
 role). Optional `?game=<uuid>`: when present it must be the session's

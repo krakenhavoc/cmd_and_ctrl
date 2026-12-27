@@ -122,6 +122,7 @@ func (p *Policy) sacrificePayoffGain(st *state, sp *protocol.SacrificePayoffView
 		v += p.bestDestroyCreatureOrPlaneswalker(st, src, gone)
 	}
 	v += p.namedPayoffGain(st, sp, src, gone) // #7668
+	v += p.binnedCardValue(st, gone)          // #8698
 	v += p.cfg.TokenWeight * float64(sp.Tokens)
 	v += st.w.Hand * float64(sp.Draws)
 	if sp.DrawsAtPower && p.cfg.SacrificePickReadsPayoff {

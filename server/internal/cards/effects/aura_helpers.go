@@ -72,12 +72,12 @@ func AurasAndEquipmentOnTheHost(g *game.Game, source *game.Card) int {
 }
 
 // untapAttachedHost is "untap enchanted / equipped creature" for an
-// attachment's own ability: the host is found through the attachment
-// as the ability resolves, and an attachment that has fallen off by
-// then untaps nothing. Sting, the Glinting Dagger's combat trigger
-// and Freed from the Real's second ability.
+// attachment's own ability: the host is what the attachment is on as
+// the ability resolves, or was on as it left (LastAttachedHost).
+// Sting, the Glinting Dagger's combat trigger and Freed from the
+// Real's second ability.
 func UntapAttachedHost(g *game.Game, item *game.StackItem) error {
-	host := AttachedHostFor(g, item.SourceCardID)
+	host := LastAttachedHost(g, item)
 	if host == nil {
 		return nil
 	}
@@ -87,7 +87,7 @@ func UntapAttachedHost(g *game.Game, item *game.StackItem) error {
 // tapAttachedHost is untapAttachedHost's twin, for "tap enchanted
 // creature" (Freed from the Real).
 func TapAttachedHost(g *game.Game, item *game.StackItem) error {
-	host := AttachedHostFor(g, item.SourceCardID)
+	host := LastAttachedHost(g, item)
 	if host == nil {
 		return nil
 	}
@@ -96,10 +96,10 @@ func TapAttachedHost(g *game.Game, item *game.StackItem) error {
 
 // phaseOutAttachedHost is "equipped creature phases out" for an
 // attachment's own ability (Robe of Stars). The Equipment goes with its
-// host (CR 702.26g); an attachment that has fallen off by resolution
-// phases nothing out.
+// host (CR 702.26g); an attachment that has left the battlefield still
+// names the host it was last on (LastAttachedHost).
 func PhaseOutAttachedHost(g *game.Game, item *game.StackItem) error {
-	host := AttachedHostFor(g, item.SourceCardID)
+	host := LastAttachedHost(g, item)
 	if host == nil {
 		return nil
 	}

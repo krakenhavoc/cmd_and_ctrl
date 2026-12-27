@@ -11,6 +11,7 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -2359,6 +2360,12 @@ func listGames(c Config, w http.ResponseWriter, r *http.Request) error {
 	admin := c.isAdmin(p)
 	if envflag.Truthy(r.URL.Query().Get("archived")) {
 		games = c.Lobby.ListArchived()
+	}
+	// #8943: anyone can be a guest with one click (a practice game, a
+	// draft), so a session with no account is told about the table it is at
+	// and no other.
+	if !admin && p.UserID == uuid.Nil {
+		games = slices.DeleteFunc(games, func(g GameMeta) bool { return g.ID != p.GameID })
 	}
 	for i := range games {
 		games[i] = redactMetaFor(p, admin, games[i].ID, games[i])
@@ -5381,12 +5388,25 @@ func httpError(code int, msg string) error {
 	return &httpStatusError{code: code, msg: msg}
 }
 
+// refusalText is an error as its reader sees it: the text without the
+// package name a sentinel starts with ("lobby: game is full"). The client
+// shows it to a person as it stands.
+func refusalText(err error) string {
+	msg := err.Error()
+	for _, pkg := range []string{"lobby: ", "game: "} {
+		if rest, ok := strings.CutPrefix(msg, pkg); ok {
+			return rest
+		}
+	}
+	return msg
+}
+
 // writeLobbyError translates a handler error into an HTTP status +
 // JSON body. Sentinels from the lobby / game / auth packages get
 // specific status codes; everything else falls through to 500.
 func writeLobbyError(w http.ResponseWriter, err error) {
 	status := http.StatusInternalServerError
-	msg := err.Error()
+	msg := refusalText(err)
 
 	var (
 		se       *httpStatusError

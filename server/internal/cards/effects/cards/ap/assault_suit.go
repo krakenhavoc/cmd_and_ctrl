@@ -22,7 +22,8 @@ import (
 // creature in the same layer-6 pass. The upkeep trigger is the Equipment's
 // own: the controller may have the upkeep's player (read off the event's
 // actor) gain control of the creature until end of turn (CR 611.2b), and if
-// they do it untaps. Nothing happens if the Equipment is no longer attached.
+// they do it untaps. An Equipment that has left the
+// battlefield names the creature it last equipped (CR 608.2h).
 //
 // No simplification.
 func init() {
@@ -53,7 +54,7 @@ func init() {
 }
 
 func assaultSuitLend(g *game.Game, item *game.StackItem) error {
-	host := effects.AttachedHostFor(g, item.SourceCardID)
+	host := effects.LastAttachedHost(g, item)
 	if host == nil || item.Trigger == nil {
 		return nil
 	}

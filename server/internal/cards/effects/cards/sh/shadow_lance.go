@@ -14,7 +14,7 @@ import (
 //
 // Galvanic Arc's first strike grant, and Erebos's Emissary's pump of the
 // creature the Aura enchants, read as the ability resolves (CR 608.2h): an
-// Aura that has fallen off pumps nothing.
+// Aura that has left pumps the creature it last enchanted.
 //
 // No simplification.
 func init() {

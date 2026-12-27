@@ -203,13 +203,16 @@ func (p *Policy) taxAgainstPlan(st *state, ch *protocol.PendingChoiceView) (decl
 
 // declineGift is what an opponent's permanent declares its triggered
 // rows give its controller: the largest row's cards drawn and tokens
-// made (ADR 0126 §6). False when no triggered row declares either.
+// made (ADR 0126 §6). False when no triggered row declares either. A row
+// the source's own attack fires asks no tax (#8698): a ward {1} that Svyelun
+// of Sea and Sky gives another Merfolk names Svyelun as its source, and
+// declining it does not draw her attack's card.
 func declineGift(src *protocol.CardView) (giftAmounts, bool) {
 	var best giftAmounts
 	found := false
 	for i := range src.AbilityRows {
 		r := &src.AbilityRows[i]
-		if r.Kind != "triggered" || r.Purpose == nil || (r.Purpose.Draws <= 0 && r.Purpose.Tokens <= 0) {
+		if r.Kind != "triggered" || r.Purpose == nil || (r.Purpose.Draws <= 0 && r.Purpose.Tokens <= 0) || r.Purpose.Fires == "self_attacks" {
 			continue
 		}
 		if !found || r.Purpose.Draws+r.Purpose.Tokens > best.draws+best.tokens {

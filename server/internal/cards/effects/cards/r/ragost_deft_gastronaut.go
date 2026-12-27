@@ -47,8 +47,8 @@ func init() {
 			Text: "{2}, {T}, Sacrifice this artifact: You gain 3 life.",
 		}},
 		Static: []game.StaticAbility{
-			effects.StdB3AreAlsoFood("Artifacts you control are Foods in addition to their other types.", effects.StdB3ArtifactsYouControl),
-			effects.Labelled(effects.GrantAbilities(effects.StdB3ArtifactsYouControl, ragostFoodGrant),
+			effects.StdB3AreAlsoFood("Artifacts you control are Foods in addition to their other types and have \"{2}, {T}, Sacrifice this artifact: You gain 3 life.\"", effects.StdB3ArtifactsYouControl),
+			effects.Labelled(effects.ContinuesFromEarlierLayer(effects.GrantAbilities(effects.StdB3ArtifactsYouControl, ragostFoodGrant)),
 				"Artifacts you control have \"{2}, {T}, Sacrifice this artifact: You gain 3 life.\""),
 		},
 		Activated: []effects.ActivatedAbility{{

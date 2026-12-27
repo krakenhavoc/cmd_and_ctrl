@@ -54,7 +54,7 @@ func init() {
 // be attached to the enchanted creature, all of them as one entry
 // (#1867, CR 603.6a), and then attaches each one that arrived.
 func mantleOfTheAncientsReturn(g *game.Game, item *game.StackItem) error {
-	host := AttachedHostFor(g, item.SourceCardID)
+	host := LastAttachedHost(g, item)
 	if host == nil {
 		return nil
 	}

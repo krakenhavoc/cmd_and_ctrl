@@ -15,8 +15,10 @@ import (
 //
 // The creature is read as the trigger resolves: the token copies the
 // copiable values of whatever the Aura enchants then (CR 707.2), under its
-// controller's control, and nothing is made if the Aura is no longer attached
-// to a creature. The copy may be of an opponent's creature; it is the Aura
+// controller's control. If the Aura has left, the creature is the one it last
+// enchanted, copied as it last existed if the two left together (CR 608.2h,
+// the card's ruling); an Aura that enchanted nothing as it left copies nothing.
+// The copy may be of an opponent's creature; it is the Aura
 // controller's token either way.
 //
 // No simplification.
@@ -30,16 +32,12 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.AtYourUpkeep("Followed Footsteps — create a token that's a copy of enchanted creature",
 				func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
-					src, ok := g.LookupCardForEffect(item.SourceCardID)
+					tmpl, ok := effects.LastAttachedHostTokenTemplate(g, item)
 					if !ok {
 						return nil
 					}
-					host := g.AttachedHostOf(&src)
-					if host == nil || !host.IsCreature() {
-						return nil
-					}
-					return effects.CreateTokenCopy{Controller: ctx.Controller(), Copy: host.InstanceID, N: 1}.Apply(ctx)
+					ctx := effects.NewContext(g, item)
+					return effects.CreateTokenCopies(ctx, ctx.Controller(), tmpl, 1)
 				}),
 		},
 	})

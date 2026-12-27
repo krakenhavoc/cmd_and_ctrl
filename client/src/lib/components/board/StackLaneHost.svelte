@@ -657,7 +657,7 @@
     border-radius: 6px;
     border: 1px solid var(--border);
     background: var(--surface-raised);
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     cursor: pointer;
   }
   .reset-pos:hover,
@@ -720,7 +720,7 @@
   }
   .status {
     font-size: 12px;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;

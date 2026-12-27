@@ -165,8 +165,8 @@ func (UntapChosenTarget) Footprint() (game.FootprintStep, bool) {
 	return game.FootprintStep{Kind: game.FootprintUntapTargets}, true
 }
 
-// TapChosenTarget is "tap target <permanent>", the first card target still
-// legal as the item resolves.
+// TapChosenTarget is "tap [up to one] target <permanent>", the first card
+// target still legal as the item resolves (CR 608.2b), if it was given one.
 type TapChosenTarget struct{}
 
 func (TapChosenTarget) Apply(ctx *Context) error {

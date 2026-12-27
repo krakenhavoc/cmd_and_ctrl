@@ -329,3 +329,26 @@ describe("a spell's target prompt names the life a taxed target costs (#3860)", 
     expect(r.detail ?? "").not.toContain("life to target");
   });
 });
+
+// Casualties of War: each chosen mode's target is a step of its own, and
+// the step carries the mode's sentence. "click Destroy target land." is not
+// one; a clause's plain target still follows "click".
+describe("the dock's targeting prompt for a mode's step", () => {
+  const step = (label: string) => {
+    begin(card("Casualties of War"), "permanent");
+    const state = get(targeting)!;
+    return targetingRequest(
+      { ...state, label, steps: [state.steps[0]!, state.steps[0]!] },
+      null,
+      handlers(),
+    ).question;
+  };
+
+  it("reads the mode's sentence as it is", () => {
+    expect(step("Destroy target land.")).toBe("Casualties of War — Destroy target land.");
+  });
+
+  it("asks for a click on a plain target", () => {
+    expect(step("target land")).toBe("Casualties of War — click target land");
+  });
+});

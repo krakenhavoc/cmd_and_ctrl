@@ -52,7 +52,7 @@
   .num {
     font-family: var(--font-mono);
     font-size: 11.5px;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     white-space: nowrap;
   }
   .num b {

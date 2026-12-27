@@ -369,6 +369,9 @@ const DUCK_MAX_MS = 2000;
 // paused and released. A take shorter than its cap plays untouched.
 export const SOUND_MAX_MS: Partial<Record<SoundName, number>> = {
   combat_resolve: 2000,
+  // The takes run 8 and 10 s and this plays at the start of every other
+  // player's turn; an interface cue is at most 1.5 s (ADR 0209 §6).
+  turn_change: 1500,
 };
 export const SOUND_FADE_MS = 300;
 // The ramp moves in steps this far apart.
@@ -450,8 +453,13 @@ export function isMuted(): boolean {
   return mutedCache;
 }
 
+// setMuted is the settings bridge's (settings.ts, audio.muted). A control
+// flips the setting (toggleMutedSetting), never this: a mute set here alone
+// leaves the music playing and the settings panel showing the opposite.
 export function setMuted(muted: boolean): void {
   mutedCache = muted;
+  // A take can run for 13 s, so muting stops the ones already playing.
+  if (muted) for (const p of [...playing]) p.stop();
   if (!hasWindow()) return;
   try {
     if (muted) {
@@ -463,12 +471,6 @@ export function setMuted(muted: boolean): void {
     // swallow — private-mode / disabled storage still lets in-memory
     // mute work for the current session.
   }
-}
-
-export function toggleMuted(): boolean {
-  const next = !isMuted();
-  setMuted(next);
-  return next;
 }
 
 // URLs a load failed for (404, a SPA fallback page that is not audio, an
@@ -596,6 +598,8 @@ interface Playing {
   category: SoundCategory;
   // 1 until the length cap starts fading the take out, then falls to 0.
   fade: number;
+  // Silences the take for good and releases what it holds.
+  stop: () => void;
 }
 
 const playing = new Set<Playing>();
@@ -729,7 +733,17 @@ function fire(name: SoundName, opts: PlayOptions | undefined): void {
   // mute checkbox.
   const category = SOUND_CATEGORY[name];
   const callerVol = clamp01(opts?.volume ?? 1);
-  const entry: Playing = { audio, base: callerVol * soundGain(name), category, fade: 1 };
+  const entry: Playing = {
+    audio,
+    base: callerVol * soundGain(name),
+    category,
+    fade: 1,
+    stop: () => {
+      audio.pause?.();
+      done();
+      releaseDuck?.();
+    },
+  };
   setVolume(entry, duckFactor());
   if (opts?.rate !== undefined) audio.playbackRate = opts.rate;
 
@@ -744,7 +758,8 @@ function fire(name: SoundName, opts: PlayOptions | undefined): void {
     markMissing(url);
     done();
   });
-  const releaseDuck = category === "interface" ? duckFor(audio) : null;
+  // A cue turned down to nothing makes no room for itself.
+  const releaseDuck = category === "interface" && entry.base > 0 ? duckFor(audio) : null;
 
   // play() returns a promise that rejects if autoplay is blocked, or
   // with NotSupportedError when the file is not there. Swallow either:
@@ -757,6 +772,7 @@ function fire(name: SoundName, opts: PlayOptions | undefined): void {
     releaseDuck?.();
     if (err instanceof Error && err.name === "NotSupportedError") {
       markMissing(url);
+      if (isMuted()) return;
       // Each retry marks one more URL missing, so this ends.
       fire(name, opts);
     }

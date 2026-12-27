@@ -30,8 +30,10 @@ import (
 // (opponent_politics.go), so the only addition is the Goaded check
 // on the dealer — ANY creature's goad counts, not only one this card
 // made, matching the printed line's "goaded creatures" with no
-// "you've goaded". OncePerBatch keeps a multi-creature connection to
-// one confused-onto-a-single occurrence.
+// "you've goaded". "One of your opponents" names a player, so
+// OncePerBatchPerPlayer makes it one trigger for each opponent hit in a
+// combat damage step (CR 603.2c, #8899): goaded creatures that hit two
+// opponents make two Treasures, two that hit the same one make one.
 //
 // No simplification.
 func init() {
@@ -49,7 +51,7 @@ func init() {
 				Key:     "Puppet Master, String Puller — goad target creature; it can't block this turn",
 				Effect:  puppetMasterGoadAndPreventBlock,
 			}),
-			effects.OncePerBatch(game.TriggeredAbility{
+			effects.OncePerBatchPerPlayer(game.TriggeredAbility{
 				Watches: []game.EventKind{game.EventDealDamage},
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return puppetMasterGoadedCreatureHitAnOpponent(ev, source, g)

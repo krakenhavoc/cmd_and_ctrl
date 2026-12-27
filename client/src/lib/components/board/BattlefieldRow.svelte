@@ -17,6 +17,7 @@
   import { settings } from "../../settings";
   import { etbPulse } from "../../animations";
   import { emit as tutorialEmit } from "../../tutorialBus";
+  import { cardTile, keepFocus, keyboardFocus } from "../../keepFocus";
   import { rowEntries, type RowEntry } from "../../tokenGroups";
   import { attackPicked } from "../../attackSelect";
   import {
@@ -391,6 +392,20 @@
     }
     return out;
   });
+  // #8912: a card keeps the keyboard focus when it changes piles (a land
+  // that taps, a token that leaves its group) or rows. Its element is
+  // rebuilt there, and with the focus on the page the next Space would
+  // pass priority instead of reaching the card.
+  let rowEl: HTMLElement | undefined = $state();
+  $effect.pre(() => {
+    void piles;
+    const at = keyboardFocus()?.closest<HTMLElement>(".card[data-instance-id]");
+    const id = at?.dataset.instanceId;
+    if (!id || !rowEl?.contains(at ?? null)) return;
+    const panel = rowEl.closest(".seat-panel") ?? rowEl;
+    keepFocus(() => cardTile(panel, id));
+  });
+
   // #3044: a tapped pile still counts each land in it, as each was a
   // pile of its own before tapped lands piled. A turned land is wide,
   // and the back row's share by pile count (#3028) would otherwise give
@@ -409,6 +424,7 @@
 </script>
 
 <div
+  bind:this={rowEl}
   class="row"
   class:compact
   class:strip
@@ -623,7 +639,7 @@
     font-family: var(--font-ui);
     font-size: 11px;
     letter-spacing: 0.01em;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     pointer-events: none;
     font-weight: 600;
     white-space: nowrap;

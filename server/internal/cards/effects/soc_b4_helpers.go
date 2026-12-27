@@ -13,17 +13,8 @@ func SocB4ThisBecomesPrepared(g *game.Game, item *game.StackItem) error {
 	return BecomePrepared{Target: item.SourceCardID}.Apply(NewContext(g, item))
 }
 
-// socB4TriggeringSpellManaValue is "that spell's mana value" for a cast
-// or copy trigger: the spell on the stack with its announced X, or as it
-// last existed there when it left before the trigger resolved (CR
-// 608.2h). A spell found in neither falls back to the card wherever it
-// is now (triggeringSpellManaValue).
+// socB4TriggeringSpellManaValue is TriggeringSpellManaValue under the name
+// the first last-known readers used (#4834). The two read alike since #8897.
 func SocB4TriggeringSpellManaValue(g *game.Game, item *game.StackItem) int {
-	if item.Trigger == nil {
-		return 0
-	}
-	if mv, ok := g.LastKnownSpellManaValueForEffect(item.Trigger.Event.CardID); ok {
-		return mv
-	}
 	return TriggeringSpellManaValue(g, item)
 }

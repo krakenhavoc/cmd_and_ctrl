@@ -26,13 +26,12 @@ import (
 //
 //   - "enters UNTAPPED" is read when the trigger FIRES, not at
 //     resolution. A permanent that entered tapped never triggers,
-//     however it is untapped afterwards; one that entered untapped and
-//     was tapped in response still asks the question, and the answer
-//     "tap it" then taps nothing and still makes no token.
-//   - the permanent can LEAVE between the trigger and the answer.
-//     "Tap that permanent" then happens to nothing — which is still an
-//     answer the player gave, so it must not fall through to the
-//     token.
+//     however it is untapped afterwards.
+//   - "they may tap that permanent" is a choice they have only while it
+//     can be tapped as the trigger RESOLVES. Only an untapped permanent
+//     can be tapped (CR 701.26a), so one that was tapped in response, or
+//     has left the battlefield, can't be: they didn't tap it, nobody is
+//     asked, and the Vampire is made (the card's ruling, #8891).
 //
 // The permanent is read back from item.Trigger.Event.CardID at
 // resolution, never captured in a closure: a pointer into a zone
@@ -90,12 +89,13 @@ func charismaticConquerorEffect(g *game.Game, item *game.StackItem) error {
 // Caller holds g.mu.
 func charismaticConquerorAsk(g *game.Game, item *game.StackItem, entered uuid.UUID) error {
 	ctx := effects.NewContext(g, item)
+	if !charismaticConquerorCanTap(g, item, entered) {
+		return charismaticConquerorToken(ctx)
+	}
 	c, ok := g.LookupCardForEffect(entered)
 	if !ok || c.Controller == item.Controller {
-		// It has left, or it changed hands to the Conqueror's own
-		// controller. There is nobody to ask, so nothing happens —
-		// not the token, which is the "if they don't" branch of a
-		// question that was never put.
+		// It changed hands to the Conqueror's own controller. There is
+		// no opponent to ask, so nothing happens.
 		return nil
 	}
 	name := c.PublicName()
@@ -114,14 +114,28 @@ func charismaticConquerorAsk(g *game.Game, item *game.StackItem, entered uuid.UU
 	}.Apply(ctx)
 }
 
-// charismaticConquerorTap is the "they tap it" branch. A permanent
-// that has left, or is already tapped, taps nothing — and still makes
-// no token: the player answered, and the answer was yes.
+// charismaticConquerorCanTap reports whether the permanent that entered
+// can be tapped now: it is still that object on the battlefield (one that
+// left and came back is a new one, CR 400.7), it is untapped, and nothing
+// says it can't become tapped.
+//
+// Caller holds g.mu.
+func charismaticConquerorCanTap(g *game.Game, item *game.StackItem, entered uuid.UUID) bool {
+	if !effects.OnBattlefield(g, entered) || g.CantBecomeTappedByIDLocked(entered) {
+		return false
+	}
+	if o := item.Trigger.Object; o != nil && o.ID == entered && g.ObjectEpochForEffect(entered) != o.Epoch {
+		return false
+	}
+	c, ok := g.LookupCardForEffect(entered)
+	return ok && !c.Tapped
+}
+
+// charismaticConquerorTap is the "they tap it" branch. The question is
+// asked only while the permanent can be tapped, and nothing moves it before
+// the answer.
 func charismaticConquerorTap(entered uuid.UUID) func(ctx *effects.Context) error {
 	return func(ctx *effects.Context) error {
-		if z := ctx.Game.FindCardZoneForEffect(entered); z == nil || z.Kind != game.ZoneBattlefield {
-			return nil
-		}
 		return effects.TapTarget{Target: entered}.Apply(ctx)
 	}
 }

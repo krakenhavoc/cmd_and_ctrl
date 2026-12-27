@@ -42,6 +42,7 @@
     leaveRematch,
     answerAwaySeat,
     takeBackSeat,
+    rejoinTable,
     tableIsClosed,
   } from "../lib/api";
   import { awayOfferFor, awayOfferRequest, standInSelf, type AwayAction } from "../lib/away";
@@ -49,6 +50,7 @@
   import { notStartedText, rematchHash, rematchPlan } from "../lib/rematch";
   import { reportTargets } from "../lib/moderation";
   import { canLinkDiscord, linkDiscordLabel, signedInUserID } from "../lib/myGames";
+  import { needsOwnSeat } from "../lib/signedInHome";
   import { castPreviewParamsFromPayload } from "../lib/castPreview";
   import { stampManaEnforcement } from "../lib/manaEnforcement";
   import { isStaleAbilityRefError } from "../lib/abilityRef";
@@ -204,6 +206,8 @@
     confirmAction,
     dockRequests,
     type DockRequest as DockRequestModel,
+    activeDockRequest,
+    undoBacksOut,
   } from "../lib/dock";
   import { modalOpen } from "../lib/modalLayers";
   import {
@@ -233,11 +237,11 @@
   import type { ActionType, PlayerView } from "../lib/protocol";
   import { attackersDefendedBy } from "../lib/attackTargets";
   import type { StepID } from "../lib/turn";
-  import { armAudioOnFirstGesture, isMuted, play, toggleMuted } from "../lib/sounds";
+  import { armAudioOnFirstGesture, play } from "../lib/sounds";
   import { createCueTracker, turnBeginCue } from "../lib/interfaceCues";
   import { createVoiceCueTracker } from "../lib/fx/voiceCues";
   import { speakCue } from "../lib/fx/voiceWiring";
-  import { openSettings, settings } from "../lib/settings";
+  import { openSettings, settings, toggleMutedSetting } from "../lib/settings";
   import {
     autopassSuspended,
     blockDeclarationPending,
@@ -448,7 +452,20 @@
     rewindNotice,
   } = client;
 
+  // ADR 0162 §3: a DM's link opens the table by its address, often in a
+  // browser that is signed in but not seated here (a phone). Take the
+  // person's own seat first; the socket would be refused without it. No
+  // seat, or no answer, dials with the session there is.
+  let takingSeat = $state(untrack(() => needsOwnSeat(get(session), gameID)));
+  onMount(() => {
+    if (!takingSeat) return;
+    void rejoinTable(gameID)
+      .catch(() => {})
+      .finally(() => (takingSeat = false));
+  });
+
   $effect(() => {
+    if (takingSeat) return;
     client.disconnect();
     client.setURL(wsURL);
     client.connect();
@@ -689,12 +706,25 @@
   // the next snapshot decides again. Read only when an error arrives.
   const autoPassFrames = new Set<string>();
   const autoPassRefused = $derived(!!$lastError?.replyTo && autoPassFrames.has($lastError.replyTo));
-  function sendPass(player: string | undefined, reason: string, notice: boolean): void {
+  // #8909: `automatic` marks a pass the player did not press for itself, so
+  // their Undo takes it back with the move it followed (ADR 0009).
+  function sendPass(
+    player: string | undefined,
+    reason: string,
+    notice: boolean,
+    automatic = notice,
+  ): void {
     // #8774: a pass the client decided on names the snapshot it decided
     // on, so with the seat open on two devices the slower one's pass is
     // refused instead of passing whatever window has opened since.
     const ifSeq = notice ? $lastSeq : undefined;
-    const frame = client.sendAction("pass_priority", player, undefined, reason, ifSeq);
+    const frame = client.sendAction(
+      "pass_priority",
+      player,
+      automatic ? { automatic: true } : undefined,
+      reason,
+      ifSeq,
+    );
     if (notice && frame) {
       autoPassFrames.add(frame);
       passNotice = { frame, reason, actionsSent: client.actionsSent };
@@ -783,7 +813,10 @@
     const respond = hasResponse(view, viewerID, cats);
     return {
       viewerHasPriority,
-      tableBusy: mulligansOpen || gameEnded || viewerEliminated || !!controlledBy,
+      // ADR 0177 §6: a bot playing the viewer's seat passes for it, and
+      // the server refuses the viewer's own pass until they take it back.
+      tableBusy:
+        mulligansOpen || gameEnded || viewerEliminated || !!controlledBy || !!viewerSeat?.stand_in,
       // Never auto-pass while the viewer has an open choice to make
       // (e.g. an optional trigger's yes/no prompt). The choice
       // persists server-side regardless, but auto-passing here would
@@ -820,6 +853,10 @@
         !!view?.loop_recording &&
         view.loop_recording.recorder === realViewerID &&
         view.loop_recording.status !== "proposed",
+      undoneHere:
+        undoneAt !== null &&
+        $actionCount === undoneAt.sent &&
+        $lastError?.replyTo !== undoneAt.frame,
       step,
       autopassToggle: autopassEnabled,
       viewerIsActive,
@@ -938,7 +975,22 @@
     sendPass(autopassPlayer, autopassReason(gates), true);
   });
 
+  // #8909: the viewer's last undo, until they act again: how many actions
+  // had been sent by then, and the frame it was sent on. While it stands,
+  // auto-pass leaves the priority it gave back alone. Before, the client
+  // passed again on the undo's own frame, so taking back an automatic pass
+  // changed nothing and spent the turn's undo.
+  let undoneAt = $state<{ frame: string; sent: number; seq: number } | null>(null);
+  // It ends with that priority: once a later frame shows the viewer
+  // without it, the next window is a new one.
+  $effect(() => {
+    const seq = $lastSeq;
+    if (undoneAt && seq !== undoneAt.seq && !autopassHasPriority) undoneAt = null;
+  });
+
   function toggleAutopass(): void {
+    // Skip to my turn is the player asking for passes again.
+    undoneAt = null;
     autopassEnabled = !autopassEnabled;
   }
 
@@ -1576,6 +1628,7 @@
   // seen step and only fire on a real change; the initial snapshot (or
   // a reconnect rebuild) sets the baseline silently.
   let prevStep: string | null = null;
+  let prevTurnSeq: number | null = null;
   const warCryTimers = new Set<ReturnType<typeof setTimeout>>();
   onDestroy(() => {
     for (const t of warCryTimers) clearTimeout(t);
@@ -1597,14 +1650,17 @@
   $effect(() => {
     if (!turn) return;
     const step = turn.step;
+    // ADR 0209 §2: your own turn has its own cue; every other turn plays
+    // turn_change. Told by the turn's number, because the untap step itself
+    // never reaches the client.
+    const begin = turnBeginCue(prevTurnSeq, turn.seq, viewerIsActive);
+    prevTurnSeq = turn.seq;
+    if (begin) {
+      play(begin);
+      play("untap_all");
+    }
     if (prevStep !== null && step !== prevStep) {
-      if (step === "untap") {
-        // ADR 0209 §2: your own turn has its own cue, which stands in
-        // for turn_change until its files land (SOUND_FALLBACK).
-        const begin = turnBeginCue(prevStep, step, viewerIsActive);
-        if (begin) play(begin);
-        play("untap_all");
-      } else if (
+      if (
         step === "first_strike_damage" ||
         step === "combat_damage" ||
         step === "last_strike_damage"
@@ -1654,31 +1710,28 @@
   });
 
   // Win / loss cue on the state→ended transition. Spectators (no
-  // viewerID) hear neither — the outcome isn't theirs.
-  let prevEnded = false;
+  // viewerID) hear neither — the outcome isn't theirs. The first frame is the
+  // baseline: opening a finished game is not its end.
+  let prevEnded: boolean | null = null;
   $effect(() => {
+    if (!view) return;
     const ended = gameEnded;
     const cue = endCueFor(view, viewerID);
-    if (ended && !prevEnded && cue) {
+    if (ended && prevEnded === false && cue) {
       play(cue);
     }
     prevEnded = ended;
   });
 
-  // Mute toggle backing state. Seeded from localStorage via isMuted();
-  // the click handler flips both the shared store and this local copy
-  // so the button label re-renders immediately.
-  let muted = $state(isMuted());
-  function onToggleMute(): void {
-    toggleMuted();
-    muted = isMuted();
-  }
+  // The speaker button and M flip the setting that Settings → Audio shows,
+  // so they silence the music too and the choice outlives a reload.
+  const muted = $derived($settings.audio.muted);
 
   // A pass the viewer asked for. `reason` is only for the client log; the
   // two declaration follow-ups below name theirs, a click names none.
-  function passPriority(reason: string = MANUAL_PASS_REASON): void {
+  function passPriority(reason: string = MANUAL_PASS_REASON, automatic = false): void {
     cancelPendingPass();
-    sendPass(actingPlayer, reason, false);
+    sendPass(actingPlayer, reason, false, automatic);
   }
 
   // #2881, ADR 0143 §4.2: the dock's End turn walks the rest of the turn. The server
@@ -2348,7 +2401,7 @@
     if (view.pending_choices?.some((c) => c.chooser === viewerID)) return;
     if (seq === lastAutoPassedSeq) return;
     lastAutoPassedSeq = seq;
-    passPriority(ATTACK_PASS_REASON);
+    passPriority(ATTACK_PASS_REASON, true);
   });
   // #4326: the others go with the selection, and the board is told
   // which they are.
@@ -2651,8 +2704,28 @@
   // undo restores tap state and declarations together. That undo is
   // the action dock's one Undo, in its toggles row, a click away for
   // the whole step (ADR 0111 PR 3).
-  function undo(): void {
-    client.sendAction("undo");
+  // `pastAutomatic` takes back the move under a pass the client made by
+  // itself, too: one move to the player, one undo (#8909).
+  function undo(pastAutomatic = false): void {
+    const takesBackPass = passNotice?.actionsSent === client.actionsSent;
+    const frame = client.sendAction(
+      "undo",
+      undefined,
+      pastAutomatic ? { past_automatic: true } : undefined,
+    );
+    if (!frame) return;
+    undoneAt = { frame, sent: client.actionsSent, seq: $lastSeq };
+    // The dock must not go on saying "Passed for you" about that pass.
+    if (takesBackPass) passNotice = null;
+  }
+
+  // The dock's Undo and its key. #8909: while the player is choosing
+  // targets, modes, X or a cost, Undo backs out of that. The pass line's
+  // Undo names the pass it takes back, so it stays `undo`.
+  function undoOrBackOut(): void {
+    const back = undoBacksOut($activeDockRequest);
+    if (back) back.onPress();
+    else undo(true);
   }
 
   // #1279: the viewer is a defender whose block declaration is still
@@ -2738,7 +2811,7 @@
     if (view.pending_choices?.some((c) => c.chooser === viewerID)) return;
     if (seq === lastAutoPassedSeq) return;
     lastAutoPassedSeq = seq;
-    passPriority(NO_BLOCKS_PASS_REASON);
+    passPriority(NO_BLOCKS_PASS_REASON, true);
   });
 
   function declareBlockTarget(attackerCardID: string): void {
@@ -2910,7 +2983,7 @@
       // #3266: the key presses the primary, so it commits a staged attack.
       passPriority: pressPrimary,
       passTurn,
-      undo: () => client.sendAction("undo"),
+      undo: undoOrBackOut,
       // Availability guarantees exactly one defender here — the
       // enablement rule refuses to guess between opponents.
       attackAll: () => {
@@ -2929,9 +3002,6 @@
       sortHand: () => {
         requestNextHandSort();
       },
-      // Registered so the command bar's speaker icon re-renders; the
-      // shell's fallback toggles the same underlying mute.
-      toggleMute: onToggleMute,
     }),
   );
 
@@ -3420,6 +3490,7 @@
       role: sess?.principal.role,
       discordEnabled,
       isBotSeat: Boolean(viewerSeat?.is_bot),
+      practice: $practiceTable?.gameID === gameID,
     })
       ? { href: discordLinkHref(gameID), label: linkDiscordLabel(Boolean(viewerSeat?.discord_id)) }
       : null,
@@ -3618,9 +3689,9 @@
       <button
         type="button"
         class="ibtn"
-        onclick={onToggleMute}
+        onclick={toggleMutedSetting}
         aria-pressed={muted}
-        aria-label={muted ? "unmute sound effects" : "mute sound effects"}
+        aria-label={L.muteAllSounds}
         title={(muted ? "sounds muted — click to unmute" : "sounds on — click to mute") +
           keyHint(keys.toggleMute)}
       >
@@ -4166,7 +4237,7 @@
           undosLeft={viewerSeat?.undos_remaining ?? 0}
           canUndo={undoBlocked === null}
           undoBlockedReason={undoBlocked}
-          onUndo={undo}
+          onUndo={undoOrBackOut}
           onSize={onDockSize}
           onSheet={onDockSheet}
           sheetCoversBoard={sheetCovers}
@@ -4338,7 +4409,7 @@
         view={$snapshot}
         {viewerID}
         live={!replaying}
-        onUndo={undo}
+        onUndo={() => undo()}
         onForgetTriggerOrder={forgetTriggerOrder}
       />
       <AutoPassNotice
@@ -4352,7 +4423,7 @@
         }}
         refusedFrame={$lastError?.replyTo ?? null}
         live={!replaying}
-        onUndo={undo}
+        onUndo={() => undo()}
       />
       <DamageAutoAssign
         view={$snapshot}
@@ -4360,7 +4431,7 @@
         live={!replaying}
         {sendAction}
         canUndo={undoBlocked === null}
-        onUndo={undo}
+        onUndo={() => undo()}
       />
       <AutoTapPreviewModal
         {gameID}
@@ -4595,7 +4666,7 @@
     gap: 8px;
   }
   .crumb b {
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-weight: 400;
   }
   .mono {
@@ -4880,7 +4951,7 @@
   }
   .board-failed p {
     margin: 0 0 10px;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     line-height: 1.45;
   }
   .board-failed-detail {
@@ -4904,7 +4975,7 @@
     font-size: 0.85rem;
   }
   .muted {
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .centered {
     text-align: center;
@@ -4954,7 +5025,7 @@
     letter-spacing: 0.14em;
     text-transform: uppercase;
     font-weight: 700;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -5289,7 +5360,7 @@
     text-transform: uppercase;
     letter-spacing: 0.12em;
     font-size: 0.75em;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-weight: 700;
   }
   .life-history-close {

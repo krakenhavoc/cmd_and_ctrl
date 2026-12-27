@@ -118,6 +118,7 @@
     type Rect,
     type ScheduledCue,
   } from "../../combatBeats";
+  import { followUntilStill } from "../../stillFrames";
 
   interface Props {
     view: GameView;
@@ -748,7 +749,8 @@
   // Recompute on snapshot change (pairs change → DOM positions may
   // have shifted because the new card just mounted) AND on board
   // resize. requestAnimationFrame the first measurement so newly-
-  // mounted DOM nodes have laid out before we read their rects.
+  // mounted DOM nodes have laid out before we read their rects, and
+  // measure on until the rows have finished refitting (a turned tablet).
   // ADR 0120 §3: and when the expanded board opens, closes, changes
   // seat or resizes, because its copy of a card is the anchor then.
   $effect(() => {
@@ -756,17 +758,22 @@
     void view;
     void $boardExpandLayout;
     if (!boardEl) return;
-    let raf = requestAnimationFrame(recomputeArrows);
+    let stop = followUntilStill(measureEnds);
     const obs = new ResizeObserver(() => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(recomputeArrows);
+      stop();
+      stop = followUntilStill(measureEnds);
     });
     obs.observe(boardEl);
     return () => {
-      cancelAnimationFrame(raf);
+      stop();
       obs.disconnect();
     };
   });
+
+  function measureEnds(): number[] {
+    recomputeArrows();
+    return arrows.flatMap((a) => [a.x1, a.y1, a.x2, a.y2]);
+  }
 
   // ---- Hover focus (#4728) ----
 

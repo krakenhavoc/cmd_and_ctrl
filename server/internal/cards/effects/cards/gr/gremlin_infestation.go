@@ -15,9 +15,10 @@ import (
 //	 Gremlin creature token."
 //
 // The damage goes to whoever controls the artifact now, read as the ability
-// resolves. The second trigger watches the host leave the battlefield for a
-// graveyard while this Aura is still attached to it (the Aura's own leaving
-// is a state-based action that follows).
+// resolves, or as the Aura last existed once it has left (CR 608.2h). The
+// second trigger watches the host leave the battlefield for a graveyard while
+// this Aura is still attached to it (the Aura's own leaving is a state-based
+// action that follows).
 //
 // No simplification.
 func init() {
@@ -31,11 +32,11 @@ func init() {
 			effects.On(game.EventStepBegan, effects.StepBegan(game.StepEnd, true),
 				"Gremlin Infestation — 2 damage to enchanted artifact's controller",
 				func(g *game.Game, item *game.StackItem) error {
-					host := effects.AttachedHostFor(g, item.SourceCardID)
-					if host == nil {
+					controller, ok := effects.LastAttachedHostController(g, item)
+					if !ok {
 						return nil
 					}
-					return effects.DealDamage{Source: item.SourceCardID, Target: host.Controller, Amount: 2}.Apply(effects.NewContext(g, item))
+					return effects.DealDamage{Source: item.SourceCardID, Target: controller, Amount: 2}.Apply(effects.NewContext(g, item))
 				}),
 			effects.WhenEnchantedCreatureDies("Gremlin Infestation — create a 2/2 red Gremlin",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 red Gremlin"), N: 1})),

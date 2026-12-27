@@ -74,7 +74,7 @@
     padding: 0.35rem;
     background: transparent;
     border-color: transparent;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .update button.dismiss:hover {
     color: var(--fg);

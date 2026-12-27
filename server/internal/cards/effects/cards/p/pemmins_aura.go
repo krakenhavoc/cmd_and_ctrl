@@ -16,7 +16,7 @@ import (
 //
 // Four abilities of the Aura itself, each finding its host as it resolves
 // (Crab Umbra's untapAttachedHost and its siblings), so an Aura that has
-// fallen off by then does nothing. The last is Endling's choice made as
+// left means the creature it last enchanted (CR 608.2h). The last is Endling's choice made as
 // the ability resolves: +1/-1 on a yes, -1/+1 on a no.
 //
 // No simplification.

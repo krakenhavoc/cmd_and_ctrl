@@ -13,7 +13,7 @@ const DreadfulApathyOracle = "9c41b4ad-a73f-4274-9b71-9c9834910e05"
 // coopedUpExileEnchanted is "Exile enchanted creature", read through the
 // Aura's last-known attachment when it has left (CR 608.2h).
 func CoopedUpExileEnchanted(g *game.Game, item *game.StackItem) error {
-	id := CoopedUpHost(g, item.SourceCardID)
+	id := CoopedUpHost(g, item)
 	if id == uuid.Nil {
 		return nil
 	}

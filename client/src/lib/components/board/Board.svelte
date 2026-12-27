@@ -197,6 +197,7 @@
     exileXChoice,
     tapCostFor,
     tapCostLimit,
+    tapCostXSlots,
     alternativeCostsOf,
     alternativeCostByKey,
     xCeilingFor,
@@ -1492,7 +1493,11 @@
   const tapCostCap = $derived.by(() => {
     const tc = tapPromptCard ? tapCostFor(tapPromptCard, tapPromptChoices) : undefined;
     if (!tc) return 0;
-    return tapCostLimit(tc, tapPromptChoices.xValue);
+    return tapCostLimit(
+      tc,
+      tapPromptChoices.xValue,
+      tapPromptCard ? tapCostXSlots(tapPromptCard, tapPromptChoices) : 0,
+    );
   });
 
   function confirmTapCost(ids: string[]): void {
@@ -6257,7 +6262,7 @@
     border-radius: 6px;
     border: 1px solid var(--border);
     background: var(--surface);
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-size: 12px;
     line-height: 1;
     cursor: pointer;
@@ -6349,7 +6354,7 @@
     border-radius: 6px;
     border: 1px solid var(--border);
     background: var(--surface);
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     line-height: 1;
     cursor: pointer;
   }

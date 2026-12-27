@@ -174,6 +174,16 @@ describe("the auto-pass chip (#3343)", () => {
     expect(chip()).toBeNull();
   });
 
+  it("goes away when the pass was taken back with the dock's own Undo (#8909)", () => {
+    const r = mount();
+    expect(chip()).not.toBeNull();
+    r.setProps({
+      props: { notice: null, facts: facts(), refusedFrame: null, live: true, onUndo: () => {} },
+    } as never);
+    flushSync();
+    expect(chip()).toBeNull();
+  });
+
   it("never shows over a replay frame", () => {
     mount({ live: false });
     expect(chip()).toBeNull();
