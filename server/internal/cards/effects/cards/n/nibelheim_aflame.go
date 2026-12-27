@@ -34,6 +34,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "eab5eef8-d180-4b08-a770-6b3a1df03745",
 		Name:             "Nibelheim Aflame",
+		Purpose:          game.Purpose{HitsUntargetedPermanents: true},
 		Completeness:     effects.CompletenessFull,
 		Targets:          effects.TargetCreature("target creature you control", effects.YouControl()),
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},

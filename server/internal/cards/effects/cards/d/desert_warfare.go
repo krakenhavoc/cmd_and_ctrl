@@ -79,16 +79,15 @@ func desertWarfareSchedule(g *game.Game, item *game.StackItem) error {
 // desertWarfareCombat is the second ability: the combat trigger gated, as
 // it begins, on five Deserts.
 func desertWarfareCombat() game.TriggeredAbility {
+	sandWarrior := effects.TokenCard("1/1 red and green and white Sand Warrior")
+	sandWarrior.Keywords = append(sandWarrior.Keywords, "haste")
 	t := effects.AtBeginningOfYourCombat("Desert Warfare — create a 1/1 Sand Warrior for each Desert you control",
-		func(g *game.Game, item *game.StackItem) error {
-			n := desertWarfareCount(g, item.Controller)
-			if n < 5 { // CR 603.4
-				return nil
+		effects.Do(effects.CreateTokensForEach{Template: sandWarrior, Name: "Desert you control, five or more", Count: func(ctx *effects.Context) int {
+			if n := desertWarfareCount(ctx.Game, ctx.Controller()); n >= 5 { // CR 603.4
+				return n
 			}
-			tmpl := effects.TokenCard("1/1 red and green and white Sand Warrior")
-			tmpl.Keywords = append(tmpl.Keywords, "haste")
-			return effects.CreateToken{Template: tmpl, N: n}.Apply(effects.NewContext(g, item))
-		})
+			return 0
+		}}))
 	when := t.AppliesTo
 	t.AppliesTo = func(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
 		return when(ev, source, ch, g) && desertWarfareCount(g, source.Controller) >= 5

@@ -28,7 +28,7 @@ func init() {
 		PrintedKeywords: []string{game.KeywordEvolve},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Remove two +1/+1 counters from this creature: Regenerate it.",
-			Purpose: game.Purpose{Answers: game.AnswerSurvive},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 			Cost:    effects.RemoveCountersFromThis(game.CounterPlusOne, 2),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.Regenerate{Target: item.SourceCardID}.Apply(effects.NewContext(g, item))

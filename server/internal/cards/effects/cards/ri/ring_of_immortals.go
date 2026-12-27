@@ -21,6 +21,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{3}, {T}: Counter target instant or Aura spell that targets a permanent you control.",
+			Purpose: effects.ForTargets(effects.CountersTarget(0)),
 			Cost:    effects.Plus(effects.ManaCost("{3}"), effects.TapCost()),
 			Targets: effects.TargetSpell("target instant or Aura spell that targets a permanent you control", effects.OldB883InstantOrAuraSpellTargetingYourPermanent()),
 			Effect:  effects.CounterTheChosenSpell,

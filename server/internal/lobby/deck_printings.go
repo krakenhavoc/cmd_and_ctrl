@@ -70,19 +70,30 @@ func printingEntries(d decklibrary.Deck) ([]deck.Entry, error) {
 // wrote it (the printing picker, and an update, #2036).
 func entryLine(c Config, e deck.Entry) string {
 	if e.PrintingID != uuid.Nil && (e.SetCode == "" || e.CollectorNo == "") && c.Cards != nil {
-		if card, ok := c.Cards.FindByName(e.Name); ok {
+		if card, ok := e.Find(c.Cards); ok {
 			if chosen, found := c.Cards.FindPrintingOf(card, e.PrintingID, e.SetCode, e.CollectorNo); found {
 				e.SetCode, e.CollectorNo = chosen.SetCode, chosen.CollectorNo
 			}
 		}
 	}
-	line := fmt.Sprintf("%d %s", e.Count, e.Name)
+	name := e.Name
+	if e.LongName != "" && c.Cards != nil {
+		// A name with brackets of its own is another card without them.
+		if _, ok := c.Cards.FindByName(e.LongName); ok {
+			name = e.LongName
+		}
+	}
+	line := fmt.Sprintf("%d %s", e.Count, name)
 	if e.SetCode != "" && e.CollectorNo != "" {
 		line += fmt.Sprintf(" (%s) %s", strings.ToUpper(e.SetCode), e.CollectorNo)
 	}
 	// S8-39: the row's foil mark survives a rewrite of the stored list.
 	if e.Foil {
 		line += " *F*"
+	}
+	// S9-07: so does its deck-building choice.
+	if e.HasChoice {
+		line += " {choice: " + e.Choice + "}"
 	}
 	return line
 }
@@ -106,7 +117,7 @@ func myDeckPrintings(c Config, w http.ResponseWriter, r *http.Request) error {
 	out := deckPrintingsResponse{Revision: printingRevision(d), Cards: []deckPrintingRow{}}
 	for i, e := range entries {
 		row := deckPrintingRow{Entry: i, Name: e.Name, Count: e.Count, Board: printingBoard(e)}
-		if card, ok := c.Cards.FindByName(e.Name); ok {
+		if card, ok := e.Find(c.Cards); ok {
 			if chosen, found := c.Cards.FindPrintingOf(card, e.PrintingID, e.SetCode, e.CollectorNo); found {
 				card = chosen
 			}
@@ -157,7 +168,7 @@ func putMyDeckPrintings(c Config, w http.ResponseWriter, r *http.Request) error 
 		}
 		seen[choice.Entry] = true
 		e := &entries[choice.Entry]
-		card, ok := c.Cards.FindByName(e.Name)
+		card, ok := e.Find(c.Cards)
 		if !ok {
 			return httpError(http.StatusBadRequest, "that card could not be found in the card index")
 		}
@@ -165,7 +176,7 @@ func putMyDeckPrintings(c Config, w http.ResponseWriter, r *http.Request) error 
 		if !ok || selected.ID != choice.PrintingID || selected.SetCode == "" || selected.CollectorNo == "" || (selected.Lang != "" && selected.Lang != "en") {
 			return httpError(http.StatusBadRequest, "choose an available printing of the same card")
 		}
-		e.Name, e.PrintingID, e.SetCode, e.CollectorNo = selected.Name, selected.ID, selected.SetCode, selected.CollectorNo
+		e.Name, e.LongName, e.PrintingID, e.SetCode, e.CollectorNo = selected.Name, "", selected.ID, selected.SetCode, selected.CollectorNo
 	}
 	// Render every row, including unresolved cards and distinct copies of
 	// basics, with explicit boards. Changing art must never drop a card.

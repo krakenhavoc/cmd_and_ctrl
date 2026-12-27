@@ -98,16 +98,19 @@ func TestInvB1ArmadilloCloakPumpsGrantsTrampleAndGainsLifeOnAnyDamage(t *testing
 
 	before := me.Life
 	effectstest.EmitNoncombatDamage(g, mine, theirs, 3)
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	if got := me.Life - before; got != 3 {
 		t.Errorf("damage to a creature gained %d life, want 3", got)
 	}
 	effectstest.DealCombatDamageToPlayer(g, mine, opp.ID, 4)
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	if got := me.Life - before; got != 7 {
 		t.Errorf("combat damage to a player brought the gain to %d, want 7", got)
 	}
 	effectstest.EmitNoncombatDamage(g, theirs, mine, 2)
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	if got := me.Life - before; got != 7 {
 		t.Errorf("damage dealt TO the enchanted creature gained life: total %d, want 7", got)

@@ -62,7 +62,7 @@ func ListKey(idx *cards.Index, entries []deck.Entry) (string, error) {
 		if total > MaxListCopies {
 			return "", ErrListTooLong
 		}
-		token := canonicalToken(idx, e.Name)
+		token := canonicalToken(idx, e)
 		if e.IsCommander {
 			token = "commander:" + token
 		}
@@ -88,14 +88,14 @@ func ListKey(idx *cards.Index, entries []deck.Entry) (string, error) {
 // deck on a deck site.
 func IsListKey(key string) bool { return strings.HasPrefix(key, ListKeyPrefix) }
 
-func canonicalToken(idx *cards.Index, name string) string {
-	if c, ok := idx.FindByName(name); ok {
+func canonicalToken(idx *cards.Index, e deck.Entry) string {
+	if c, ok := e.Find(idx); ok {
 		if c.OracleID != uuid.Nil {
 			return c.OracleID.String()
 		}
 		return "name:" + normalizeName(c.Name)
 	}
-	return "name:" + normalizeName(name)
+	return "name:" + normalizeName(e.Name)
 }
 
 func normalizeName(s string) string {

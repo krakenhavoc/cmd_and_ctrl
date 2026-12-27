@@ -28,11 +28,9 @@ func init() {
 		Purpose:      game.Purpose{Draws: 1},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Duskana, the Rage Mother — draw a card for each creature you control with base power and toughness 2/2",
-				func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
-					n := effects.Cmdr2B21BasePTCount(g, ctx.Controller(), effects.Cmdr2B21IsTwoByTwo)
-					return effects.DrawCards{N: n}.Apply(ctx)
-				}),
+				effects.Do(effects.DrawForEach{Name: "creature you control with base power and toughness 2/2", Yours: true, Count: func(ctx *effects.Context) int {
+					return effects.Cmdr2B21BasePTCount(ctx.Game, ctx.Controller(), effects.Cmdr2B21IsTwoByTwo)
+				}})),
 			effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if !effects.AttackDeclaredByYou(ev, source.Controller) {
 					return false

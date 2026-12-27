@@ -19,7 +19,7 @@ func OldB514AnotherCreatureDiedMayCounter(name string) game.TriggeredAbility {
 		},
 		OptionalPrompt: &game.TriggerOptionalPrompt{Question: name + " — put a +1/+1 counter on it?"},
 		Key:            name + " — you may put a +1/+1 counter on it",
-		Effect:         PutCounterOnSelf,
+		Effect:         Do(CounterOnThis{Kind: game.CounterPlusOne, N: 1}),
 	}
 }
 

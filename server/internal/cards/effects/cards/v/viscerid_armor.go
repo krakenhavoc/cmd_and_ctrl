@@ -27,7 +27,7 @@ func init() {
 		Static:       []game.StaticAbility{effects.PumpEnchantedCreature(1, 1)},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{U}: Return this Aura to its owner's hand.",
-			Purpose: game.Purpose{Answers: game.AnswerSurvive},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 			Cost:    effects.ManaCost("{1}{U}"),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.BounceToHand{Target: item.SourceCardID}.Apply(effects.NewContext(g, item))

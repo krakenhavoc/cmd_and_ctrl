@@ -1442,6 +1442,10 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 									// #7906: and false when every target is an
 									// opponent's item under their harmless
 									// items.
+									// #7787, #7805: and false for a counter
+									// whose every target can't be countered or
+									// is the target of the seat's own counter,
+									// unless its payment is an answer.
 									AnswersNow: e.answerWindow().buriedTargetVerdict(targets, e.answerWindow().ownDeclareIdleVerdict(e.lastTapVerdict(source, zone, ab, targets, phyrexianLife > 0, tapXValue, e.loyaltyEndStepVerdict(source, zone, ab, targets,
 										e.tapCreatureVerdict(ab.Purpose, targets, selfSacrificed(source, zone, ab.Cost.SacrificeSelf), e.answerWindow().ownTriggerVerdict(targets, ab.Purpose.Targets, true,
 											e.answerWindow().ownStackOnlyVerdict(targets, ab.Purpose.Targets,
@@ -1452,12 +1456,14 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 																e.answerWindow().targetedEvasionVerdict(ab.Purpose, targets, ab.Cost.SacrificeSelf || len(sacs) > 0,
 																	e.answerWindow().redirectVerdict(g, targets, ab.Purpose.Targets,
 																		e.answerWindow().playerTapVerdict(ab, targets, selfSacrificed(source, zone, ab.Cost.SacrificeSelf),
-																			e.emptyBlockerVerdict(source, ab.Purpose, e.answerWindow().activationVerdict(ab.Purpose, targetsStack, source, e.rowPrinter(source),
-																				selfSacrificed(source, zone, ab.Cost.SacrificeSelf),
-																				// #7925: a payment that gives up none of
-																				// the targeted permanents answers no
-																				// target-only sac_outlet.
-																				sacs, rets, perms, selfPayment(source, ab.Cost.SacrificeSelf && zone == game.ZoneBattlefield))))))))))))))))),
+																			e.emptyBlockerVerdict(source, ab.Purpose, e.counterActivationVerdict(source, zone, ab, targets, taps, cc,
+																				e.answerWindow().activationVerdict(ab.Purpose, targetsStack, source, e.rowPrinter(source),
+																					selfSacrificed(source, zone, ab.Cost.SacrificeSelf),
+																					// #7925: a payment that gives up none of
+																					// the targeted permanents answers no
+																					// target-only sac_outlet.
+																					sacs, rets, perms, selfPayment(source, ab.Cost.SacrificeSelf && zone == game.ZoneBattlefield)),
+																				sacs, rets, perms)))))))))))))))),
 									Params: mustJSON(activateParams{
 										SourceCardID:      source.InstanceID.String(),
 										AbilityIndex:      wireIndex,

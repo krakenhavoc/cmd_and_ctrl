@@ -1,6 +1,12 @@
 import { get, type Writable } from "svelte/store";
 import { recordClientError } from "./clientErrors";
-import { OFFLINE_ERROR_CODE, offlineSendMessage, REWIND_NOTICE } from "./connectionBanner";
+import {
+  OFFLINE_ERROR_CODE,
+  offlineSendMessage,
+  REWIND_NOTICE,
+  UNANSWERED_ERROR_CODE,
+  UNANSWERED_MESSAGE,
+} from "./connectionBanner";
 import { describeThrown, guardedWritable } from "./guardedStore";
 import { redactSecrets, redactURL } from "./redact";
 import {
@@ -202,6 +208,15 @@ export function isTerminalClose(code: number): boolean {
   return code === CLOSE_NORMAL;
 }
 
+// RESENT_ACTIONS are sent again by the client once it is back: a setting on
+// every connection, a sideboarding deck by its sheet (#9130). So a lost one
+// is no news to the player.
+const RESENT_ACTIONS: ReadonlySet<ActionType> = new Set<ActionType>([
+  "set_auto_answers",
+  "set_trigger_order_preference",
+  "set_match_deck",
+]);
+
 // CLOSE_ADMIN_MODE_CHANGED is the server's close when a person's admin
 // mode was switched (or lapsed) and this socket's admin bit is now wrong
 // (ADR 0112 §2 item 5, hub.RebindUserSessions). It is not terminal, but
@@ -356,6 +371,15 @@ export class GameClient {
     // pickers). Absent for a client-side error (offline).
     replyTo?: string;
   } | null> = guardedWritable(null, "lastError");
+  // droppedFrames is published with the first snapshot after a reconnect:
+  // the ids of the action frames the old socket died without an answer to
+  // (no ack, no error). Each may or may not have reached the table. A new
+  // set every time, empty when nothing was in flight, and null before the
+  // first reconnect.
+  readonly droppedFrames: Writable<ReadonlySet<string> | null> = guardedWritable(
+    null,
+    "droppedFrames",
+  );
   // reconnectAttempt is how many automatic reconnects have been
   // scheduled since the last successful open, and 0 whenever the
   // socket is up or the client was torn down deliberately. The ladder
@@ -442,6 +466,12 @@ export class GameClient {
   // the ladder.
   private refusalCheck: RefusalCheck | null = null;
   private refusalCheckInFlight = false;
+  // unanswered holds the action frames sent on this socket that the server
+  // has neither acked nor refused, and whether losing one is worth telling
+  // the player. dropped is the last socket's, from the reconnect until its
+  // first snapshot.
+  private unanswered = new Map<string, { tell: boolean }>();
+  private dropped: Map<string, { tell: boolean }> | null = null;
   // actionsSent counts action frames that left the socket. A timed
   // bluff (#1307) reads it to tell whether the viewer did anything
   // while it was waiting, whichever of the many send paths they used.
@@ -579,6 +609,10 @@ export class GameClient {
       this.clearOfflineError();
       this.resetReconnectAttempts();
       this.startHeartbeat(socket);
+      if (this.generation !== null) {
+        this.dropped = new Map([...(this.dropped ?? []), ...this.unanswered]);
+        this.unanswered.clear();
+      }
       // ADR 0162 §2: once on connect, so the server knows from the
       // start whether this tab is in front.
       this.sendVisibility(socket);
@@ -999,6 +1033,28 @@ export class GameClient {
     this.snapshot.set(null);
     this.lastSeq.set(0);
     this.lastAck.set(null);
+    this.unanswered.clear();
+    this.dropped = null;
+    this.droppedFrames.set(null);
+  }
+
+  // awaitingAnswer reports whether the server has yet to answer this action
+  // frame. False once it is acked or refused, or given up as dropped.
+  awaitingAnswer(id: string): boolean {
+    return this.unanswered.has(id) || (this.dropped?.has(id) ?? false);
+  }
+
+  // settleDropped runs once the first snapshot after a reconnect is on
+  // screen. The board now shows which of the dropped actions landed.
+  private settleDropped(): void {
+    const dropped = this.dropped;
+    if (!dropped) return;
+    this.dropped = null;
+    this.droppedFrames.set(new Set(dropped.keys()));
+    const told = [...dropped].filter(([, d]) => d.tell).at(-1);
+    if (!told) return;
+    this.append("error", `${dropped.size} action(s) unanswered when the socket dropped`);
+    this.raiseError(UNANSWERED_ERROR_CODE, UNANSWERED_MESSAGE, { replyTo: told[0] });
   }
 
   disconnect(): void {
@@ -1190,6 +1246,8 @@ export class GameClient {
     };
     const wire = JSON.stringify(frame);
     this.socket.send(wire);
+    // An automatic pass (ifSeq) is decided again after a reconnect.
+    this.unanswered.set(id, { tell: ifSeq === undefined && !RESENT_ACTIONS.has(type) });
     this.sentActions++;
     this.actionCount.set(this.sentActions);
     this.recordFrame("out", frame, wire);
@@ -1286,8 +1344,10 @@ export class GameClient {
         // client saw. `highestSeq` here is still the PRE-this-frame
         // watermark (it is not reset on open any more, see the "open"
         // listener above), so it is exactly "the highest seq this
-        // client held" the owner decision asks for.
-        if (generationChanged && p.seq < this.highestSeq) {
+        // client held" the owner decision asks for. It is compared with
+        // where the table came back, not where it is now: whoever
+        // reconnected first may have played on past it already.
+        if (generationChanged && (p.restored_seq ?? p.seq) < this.highestSeq) {
           this.raiseRewindNotice();
         }
         this.generation = p.generation;
@@ -1308,6 +1368,7 @@ export class GameClient {
         // what changed re-renders.
         this.snapshot.set(p.game ? shareUnchanged(get(this.snapshot), p.game) : p.game);
         this.lastSeq.set(p.seq);
+        this.settleDropped();
         break;
       }
       case "chat": {
@@ -1340,6 +1401,7 @@ export class GameClient {
         // snapshot, so there is nothing to apply; the browser only
         // records it, so it is not an unknown kind.
         const p = frame.payload as AckPayload | undefined;
+        this.unanswered.delete(frame.id);
         if (p && typeof p.seq === "number" && frame.id) {
           this.lastAck.set({ id: frame.id, seq: p.seq });
         }
@@ -1351,6 +1413,10 @@ export class GameClient {
       }
       case "error": {
         const p = frame.payload as ErrorPayload | undefined;
+        // An error with no id (a contained server panic) names no frame, so
+        // nothing sent before it can be waited for.
+        if (frame.id) this.unanswered.delete(frame.id);
+        else this.unanswered.clear();
         const code = p?.code ?? "?";
         const message = p?.message ?? "?";
         // A newcomer turned away at the connection cap (ADR 0148): the

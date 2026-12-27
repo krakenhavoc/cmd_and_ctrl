@@ -227,6 +227,7 @@ func TestGap5D073PaladinOfPrahvGainsLifeAndForecasts(t *testing.T) {
 	effectstest.AdvanceToMain(t, g)
 	life := me.Life
 	effectstest.EmitNoncombatDamage(g, paladin, opp.ID, 3)
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	if me.Life != life+3 {
 		t.Errorf("life %d → %d, want +3", life, me.Life)
@@ -257,6 +258,7 @@ func TestGap5D073PaladinOfPrahvGainsLifeAndForecasts(t *testing.T) {
 	}
 	life2 := me2.Life
 	effectstest.EmitNoncombatDamage(g2, ogre, opp2.ID, 4)
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g2)
 	if me2.Life != life2+4 {
 		t.Errorf("forecast: life %d → %d, want +4", life2, me2.Life)

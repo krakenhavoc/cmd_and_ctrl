@@ -21,6 +21,8 @@ import (
 //	1 Sol Ring (C21) 243       // quantity + name + set + collector no
 //	1 [C21#243] Sol Ring       // set and number in front
 //	1x Sol Ring (c21) 243 [Ramp] ^Have,#37d67a^ #tag  // labels
+//	Sol Ring x1                // quantity last
+//	1 "Sol Ring"               // name in quotation marks
 //	SB: 1 Sol Ring             // sideboard prefix
 //	1 Atraxa, Praetors' Voice *CMDR*  // commander tag suffix
 //	Commander: Atraxa, Praetors' Voice
@@ -147,6 +149,12 @@ var invisible = strings.NewReplacer(
 	"\u00a0", " ", "\u2007", " ", "\u2009", " ", "\u202f", " ",
 )
 
+// countLast is a row with its quantity after the name: "Sol Ring x1".
+var countLast = regexp.MustCompile(`^([^\d\s].*\S)\s+[xX](\d{1,4})$`)
+
+// quoted is a name in quotation marks, as a spreadsheet exports one.
+var quoted = regexp.MustCompile(`^["\x{201c}](.+)["\x{201d}]$`)
+
 // readLines splits src into its lines, each classified as a heading, a
 // counted row or neither.
 func readLines(src string) ([]textLine, error) {
@@ -178,6 +186,7 @@ func readLines(src string) ([]textLine, error) {
 			block++
 			blankSeen = false
 		}
+		text = countLast.ReplaceAllString(text, "$2 $1")
 		ln := textLine{no: no, text: text, block: block, counted: startsWithCount(text)}
 		ln.first = len(lines) == 0 || lines[len(lines)-1].block != block
 		if !ln.counted {
@@ -513,6 +522,12 @@ func parseLine(line string, sec listSection) (entry Entry, leftOut, ok bool, err
 		} else {
 			longName = full
 		}
+	}
+
+	// A few cards' own names are in quotation marks ("Ach! Hans, Run!"), so
+	// the name as written is tried first (Entry.Find).
+	if m := quoted.FindStringSubmatch(name); m != nil && longName == "" {
+		name, longName = strings.TrimSpace(m[1]), name
 	}
 
 	if name == "" {

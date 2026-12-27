@@ -17,6 +17,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}, Pay 1 life: Counter target white spell.",
+			Purpose: effects.ForTargets(effects.CountersTarget(0)),
 			Cost:    effects.Plus(effects.TapCost(), effects.PayLife(1)),
 			Targets: effects.TargetSpell("target white spell", effects.OfColor("W")),
 			Effect:  effects.CounterTheChosenSpell,

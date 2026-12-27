@@ -32,6 +32,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Sacrifice a Merfolk: Counter target noncreature spell unless its controller pays {1}.",
+			Purpose: effects.ForTargets(effects.CountersTarget(0)),
 			Cost:    game.AbilityCost{SacrificeOther: effects.SacrificeSpec("a Merfolk", effects.Subtype("Merfolk"))},
 			Targets: effects.TargetSpell("target noncreature spell", effects.Noncreature()),
 			Effect: func(g *game.Game, item *game.StackItem) error {

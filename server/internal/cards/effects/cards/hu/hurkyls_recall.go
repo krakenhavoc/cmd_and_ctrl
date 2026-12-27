@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "ed1e5d24-c8a8-48fe-a88f-1003ad432477",
 		Name:         "Hurkyl's Recall",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, HitsUntargetedPermanents: true},
 		Targets:      effects.TargetPlayer("target player"),
 		OnResolve:    effects.OldB888HurkylsRecall,
 	})

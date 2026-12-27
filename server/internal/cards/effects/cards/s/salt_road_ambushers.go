@@ -30,16 +30,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventTurnedFaceUp, effects.Cmdr2S36AnotherCreatureYouControlTurnedFaceUp,
 				"Salt Road Ambushers — put two +1/+1 counters on it",
-				func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
-					info, ok := ctx.TriggeringPermanent()
-					id := ctx.Trigger().Event.CardID
-					c, found := g.LookupCardForEffect(id)
-					if !ok || info.Left || !found || !c.IsCreature() {
-						return nil
-					}
-					return effects.AddCounter{Target: id, Kind: game.CounterPlusOne, N: 2}.Apply(ctx)
-				}),
+				effects.Do(effects.CounterOnTheTurnedFaceUp{Kind: game.CounterPlusOne, N: 2})),
 		},
 	})
 }

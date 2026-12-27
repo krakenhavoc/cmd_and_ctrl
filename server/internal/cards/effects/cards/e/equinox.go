@@ -29,7 +29,7 @@ func init() {
 			Key: grant,
 			Activated: []effects.ActivatedAbility{{
 				Label:   text,
-				Purpose: game.Purpose{Answers: game.AnswerRemove},
+				Purpose: game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 				Cost:    effects.TapCost(),
 				Targets: effects.TargetSpell("target spell"),
 				Effect:  effects.CounterTargetSpellIfItWouldDestroyALandYouControl,

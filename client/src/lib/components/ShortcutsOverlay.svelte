@@ -263,9 +263,6 @@
   .sc-group li:last-child {
     border-bottom: none;
   }
-  .sc-group li.off {
-    opacity: 0.45;
-  }
   .sc-keys {
     flex: 0 0 5.5rem;
     text-align: right;
@@ -280,6 +277,10 @@
     font-size: 13px;
     color: var(--fg);
     font-weight: 600;
+  }
+  /* Can't be used right now: quieter ink, not a fade, so the reason reads. */
+  .sc-group li.off :is(b, kbd) {
+    color: var(--fg-muted);
   }
   .sc-hint {
     font-size: 11px;

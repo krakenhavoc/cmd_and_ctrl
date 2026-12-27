@@ -25,7 +25,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Tap an untapped Wizard you control: Counter target spell unless its controller pays {1}.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 			Cost:    effects.TapAnUntapped("an untapped Wizard you control", effects.HasSubtype("Wizard")),
 			Targets: effects.TargetSpell("target spell"),
 			Effect:  effects.CounterTheTargetSpellUnlessPaid("Patron Wizard", "{1}"),

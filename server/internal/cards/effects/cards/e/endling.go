@@ -39,7 +39,7 @@ func init() {
 			},
 			{
 				Label:   "{B}: This creature gains undying until end of turn.",
-				Purpose: game.Purpose{Answers: game.AnswerSurvive},
+				Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 				Cost:    effects.ManaCost("{B}"),
 				Effect:  effects.ThisGainsKeywordUntilEndOfTurn(game.KeywordUndying, "Endling — undying until end of turn"),
 			},

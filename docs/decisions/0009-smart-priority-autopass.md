@@ -5183,6 +5183,18 @@ as before.
 **Tests.** `TestStalePassIsRefused` (internal/ws) and
 `tests-e2e/tests/two-devices-8774.spec.ts`.
 
+**After a reconnect the client decides again.** It passes a frame once, and a
+pass that dies with the socket brings no newer frame, so the table waited on
+a seat that said it had passed. The first snapshot after a reconnect clears
+that memory. If the pass had landed after all, `if_seq` refuses the second.
+Test: `tests-e2e/tests/dropped-action.spec.ts`.
+
+**A press on Next waits for the last pass's answer.** Until the server
+answers, the screen shows a window already passed, so the client drops a
+second press instead of sending it into the next window. The press after the
+answer is sent as before (owner decision, 2026-12-27). Test:
+`tests-e2e/tests/double-pass.spec.ts`.
+
 ### Amendment of 2026-12-27 (#8909): the priority an undo gives back is the player's
 
 Undoing an automatic pass did nothing: the undo made a new frame, the client
@@ -5305,7 +5317,8 @@ These keep the verdict they had:
   can't be countered;
 - an announcement that answers anything besides `remove` and `value`;
 - a move with any target that can be countered, or that isn't on the stack;
-- a modal spell, and an activation (Glen Elendra Archmage's row);
+- a modal spell. An activation (Glen Elendra Archmage's row) kept it here
+  too; the amendment on activated counters below reads it;
 - Flusterstorm, left undeclared: its storm copies may choose new targets;
 - a cast whose payment gives up a permanent an opponent's item targets, or
   any permanent where `sac_outlet` matches otherwise (`paymentAnswers`):
@@ -5402,3 +5415,106 @@ keeps those off the list. `answer_window_counter_sweep_test.go`
 (internal/legal): Mana Leak, Familiar's Ruse, Double Negative, and Stifle at
 an ability under Spider-Punk or under the seat's own Voidslime fail without
 the change.
+
+### Amendment of 2026-12-27 (#8243): a save of its own source alone waits for a threat to that source
+
+**The problem.** A row that only saves its own source (Mondrak's
+indestructible counter, "Regenerate this creature") stopped the seat under
+an opponent's removal aimed at a different permanent, where it does
+nothing. `Purpose.SurvivesSourceOnly` narrowed 104 such rows whose bodies
+are the shared regenerate and indestructible-counter ones. Rows with other
+bodies, and every `protect` row (shroud, hexproof, protection on the source
+itself), still stopped.
+
+**The rule.** One flag covers both kinds, since it describes the whole body
+of the row: it saves its source and changes nothing else. On a row that
+declares it, `survive` and `protect` match an opponent's item aimed at a
+permanent of the seat's only when that item
+
+- targets the source, whatever it does to it;
+- targets what the source is attached to;
+- targets a permanent with the source's name (Maelstrom Pulse);
+- targets a permanent the move's own payment gives up, so a sacrifice row
+  that declares no `sac_outlet` still answers with that payment.
+
+Everything else keeps the stop, for each kind on its own (`surviveWide`,
+`protectWide`): a sweep, an edict, a combat that involves the seat, the
+seat's own sweeping trigger, an item aimed at the seat or at its stack
+items. The row's other kinds are not read differently.
+
+**A targeted item can hit more than its target.** Star of Extinction aimed
+at your land also deals 20 damage to each creature. The window read such an
+item by its targets alone, which already lost Selfless Spirit's stop there.
+Now an item whose card, chosen mode or row declares a `Sweep` the seat has
+something of counts as a sweep for these narrowings. Where no `Sweep` can
+say it, `Purpose.HitsUntargetedPermanents` does: radiance (Cleansing Beam),
+"target player and each creature that player controls" (Chandra Nalaar),
+Mists of Lórien. It adds no kind to the window; it only keeps a save from
+being read against the targets alone. An item with no catalog row is read
+by its targets, as before.
+
+**Left unmarked.** A phase out takes the source's Auras and Equipment along,
+so it can answer removal aimed at one of those. A save of a host, a class or
+a chosen permanent keeps its stop, and so do a source whose leaving changes
+other permanents (Crovax, Ascendant Hero), Deadeye Navigator's grant, Vortex
+Elemental, and Icebreaker Kraken and Consecrated by Blood, whose payment of
+several permanents is offered once.
+
+**Tests.** `TestSourceOnlySavesDeclareSurvivesSourceOnly` (internal/decks)
+resolves the body of every untargeted `survive` and `protect` row on a board
+with other permanents, attached both ways, and fails on a row that declares
+the flag and does more, or that saves only its source and doesn't declare
+it. `TestHitsOnUntargetedPermanentsAreDeclared` (internal/cards/coverage)
+finds the cards that hit past their target. The verdicts are in
+`answer_window_saves_source_only_test.go` (internal/legal), whose "a Murder
+at your other creature" cases fail without the change. Server-side only: no
+wire or snapshot change.
+
+### Amendment of 2026-12-27 (#7787): an activated counter that would do nothing holds no stop
+
+**The problem.** #7787 and #7805 read casts only. Glen Elendra Archmage or
+Disruptive Student still stopped its controller at a spell that can't be
+countered, or that their own counter already targets.
+
+**Decision.** An activation goes through `counterVerdict` too
+(`counterActivationVerdict`, `answer_window_counter_activation.go`), on the
+same terms: no verdict yet, not modal, and every target picked by a clause
+declared `Counters`. Its row declares it. An activation's payment can be
+worth making whatever the counter does, so these keep the verdict:
+
+- a permanent it sacrifices, returns or exiles, its own source included,
+  that `paymentAnswers` says could answer the window. That now includes one
+  given up under a targeted spell that also hits what it doesn't target
+  (Star of Extinction), for casts as well;
+- a source that sacrifices itself while blocking or blocked (owner answer 4
+  of ADR 0142);
+- a discard, when a permanent of the seat's or a card in its hand triggers
+  on one (madness, Glint-Horn Buccaneer);
+- a tapped creature at beginning of combat or declare attackers, where it
+  escapes a goad or a lure, and any tap a permanent of the seat's triggers on;
+- a removed counter that does something by itself (-1/-1, stun, shield);
+- a cost of any other kind, until someone reads it.
+
+**Channel** needs no rule of its own: Mirrorshell Crab discards only itself,
+from the hand, so only a discard trigger keeps its stop. The seat's own end
+step with too many cards in hand still offers it (#7543).
+
+**The seat's own activated counter counts** as its counter spell does in
+#7805 (`ownCounterAims`). An ability leaves the stack the same way whatever
+becomes of its source, and every player gets priority before the next item
+resolves, so the later window is the same. Another player's item
+above it still keeps the stop.
+
+**Declared** on 66 cards, three of which grant the ability (Equinox, Psychic
+Trance, Sunken Field). Left out: Goblin Artisans (it may draw instead), Ouphe
+Vandals (it also destroys the artifact), Glen Elendra Guardian (a forced
+draw), and three whose declared answers give them a verdict already, which
+this only fills in: Ertai, the Corrupted and Voidmage Prodigy (`sac_outlet`)
+and Vodalian Mage (`restrict`).
+
+**Tests.** `answer_window_counter_activation_test.go` (internal/legal), whose
+`false` cases fail without the call; one plays the later window through the
+engine from every seat. `TestActivatedCountersDeclareCounters`
+(internal/decks) fails on a row that declares it and does more, and on a
+plain one that doesn't declare it. Server-side only: no wire or snapshot
+change, and the smart-pass agreement fixture is unchanged.

@@ -43,7 +43,8 @@ func init() {
 				}),
 				"Zinnia, Born for the Stage — you may have the opponent gain control of Zinnia until end of turn; if you do, untap Zinnia and goad it",
 				func(g *game.Game, item *game.StackItem) error {
-					if item.Trigger == nil || !effects.OnBattlefield(g, item.SourceCardID) || effects.SourceIsNewObject(g, item) {
+					if item.Trigger == nil || !effects.OnBattlefield(g, item.SourceCardID) || effects.SourceIsNewObject(g, item) ||
+						!effects.VoterStillIn(g, item.Trigger.Event.Actor) {
 						return nil
 					}
 					return effects.MayChoice{
@@ -61,7 +62,7 @@ func init() {
 // zinniaGive is the "you may" answer. An on-disk key: never renamed, never
 // reused.
 var zinniaGive = effects.MayYes("confirm/zinnia-born-for-the-stage-give", func(ctx *effects.Context, r game.ConfirmAnswer) error {
-	if len(r.Carry) == 0 || !effects.OnBattlefield(ctx.Game, ctx.Source()) {
+	if len(r.Carry) == 0 || !effects.OnBattlefield(ctx.Game, ctx.Source()) || !effects.VoterStillIn(ctx.Game, r.Carry[0]) {
 		return nil
 	}
 	giver := ctx.Controller()

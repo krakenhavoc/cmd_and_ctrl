@@ -22,6 +22,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{U}, Sacrifice this creature: Counter target spell that targets a creature you control.",
+			Purpose: effects.ForTargets(effects.CountersTarget(0)),
 			Cost:    effects.Plus(effects.ManaCost("{U}"), effects.SacrificeThis()),
 			Targets: effects.TargetSpell("target spell that targets a creature you control", effects.S82OldD003SpellTargetsACreatureYouControl),
 			Effect:  effects.CounterTheChosenSpell,

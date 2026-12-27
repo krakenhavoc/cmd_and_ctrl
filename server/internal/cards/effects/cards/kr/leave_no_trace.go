@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "a9367efe-82f2-43e4-9692-205567be6a0c",
 		Name:         "Leave No Trace",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, HitsUntargetedPermanents: true},
 		Targets:      effects.TargetPermanent("target enchantment", effects.Enchantment()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if ids := effects.RadianceSet(ctx, effects.Enchantment()); len(ids) > 0 {

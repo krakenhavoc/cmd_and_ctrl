@@ -30,7 +30,7 @@ func init() {
 			},
 			{
 				Label:   "{G}: This creature becomes the color of your choice until end of turn.",
-				Purpose: game.Purpose{Answers: game.AnswerProtect},
+				Purpose: game.Purpose{Answers: game.AnswerProtect, SurvivesSourceOnly: true},
 				Cost:    effects.ManaCost("{G}"),
 				Effect:  effects.OldB638BecomesChosenColorUntilEOT("Caldera Kavu", calderaKavuColorChosen),
 			},

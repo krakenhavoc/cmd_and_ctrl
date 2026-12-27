@@ -26,7 +26,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventTurnedFaceUp, effects.APermanentYouControlWasTurnedFaceUp,
 				"Mastery of the Unseen — you gain 1 life for each creature you control",
-				effects.Cmdr2S37GainLifePerCreature),
+				effects.Do(effects.GainLifeForEachCreatureYouControl())),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label: "{3}{W}: Manifest the top card of your library.",

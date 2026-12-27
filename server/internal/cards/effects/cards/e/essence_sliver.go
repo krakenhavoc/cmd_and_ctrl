@@ -11,8 +11,8 @@ import (
 //
 //	"Whenever a Sliver deals damage, its controller gains that much life."
 //
-// One trigger per damage event from any Sliver at the table, combat or not, to
-// anything, whoever controls it. The damage event carries the Sliver's controller
+// One trigger for all the damage any one Sliver at the table deals at one time,
+// combat or not, to anything, whoever controls it. The damage event carries the Sliver's controller
 // as its actor (Brood Sliver), so the life goes to that player even when the
 // Sliver has died to the same damage, and the amount is the damage actually dealt
 // (prevented damage gains nothing). The "Sliver" word is read through this card's
@@ -25,7 +25,7 @@ func init() {
 		Name:         "Essence Sliver",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WithAtBatchEnd(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if ev.Kind != game.EventDealDamage || ev.Amount <= 0 {
 					return false
 				}
@@ -44,7 +44,7 @@ func init() {
 						return nil
 					}
 					return effects.GainLife{Player: who, Amount: ev.Amount}.Apply(effects.NewContext(g, item))
-				}),
+				}), effects.ThatMuchDamageDealtAtLeast(1)),
 		},
 	})
 }

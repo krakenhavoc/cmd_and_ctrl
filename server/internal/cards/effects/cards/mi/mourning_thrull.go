@@ -30,7 +30,8 @@ func init() {
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return ev.Amount > 0 && ev.Source == source.InstanceID
 			},
-			Key: "Mourning Thrull — you gain that much life",
+			Key:        "Mourning Thrull — you gain that much life",
+			AtBatchEnd: effects.ThatMuchDamageDealtAtLeast(1),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.GainLife{Player: item.Controller, Amount: item.Trigger.Event.Amount}.Apply(effects.NewContext(g, item))
 			},

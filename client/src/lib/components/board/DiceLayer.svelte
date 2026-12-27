@@ -21,7 +21,7 @@
   import { onDestroy, untrack } from "svelte";
   import { get } from "svelte/store";
   import type { GameView } from "../../protocol";
-  import { settings } from "../../settings";
+  import { reducedMotion, settings } from "../../settings";
   import { seatColor } from "../../colors";
   import { findSeatAnchor, hasSize } from "../../boardAnchor";
   import { attentionStrip, stripContentBottom } from "../../stackPile";
@@ -114,7 +114,7 @@
         motion: diceMotion({
           enabled: s.animations.enabled,
           dice: s.animations.dice,
-          reduceMotion: s.accessibility.reduceMotion,
+          reduceMotion: reducedMotion(s),
         }),
         speed: s.animations.speed,
       });

@@ -14,8 +14,8 @@ import (
 //	 If damage would be dealt to this creature, prevent that damage. Remove a +1/+1 counter from this creature."
 //
 // ADR 0108 §8 (#1906): one of the Phantoms (phantoms.go). "Whenever this
-// creature deals damage" is read the way Spirit Link's is, off each
-// damage event it deals, with the amount actually dealt.
+// creature deals damage" is read the way Spirit Link's is, one
+// trigger for all it deals at one time, with the amount actually dealt.
 //
 // No simplifications.
 func init() {
@@ -30,7 +30,8 @@ func init() {
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return ev.Amount > 0 && ev.Source == source.InstanceID
 			},
-			Key: "Phantom Nishoba — you gain that much life",
+			Key:        "Phantom Nishoba — you gain that much life",
+			AtBatchEnd: effects.ThatMuchDamageDealtAtLeast(1),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.GainLife{Player: item.Controller, Amount: item.Trigger.Event.Amount}.Apply(effects.NewContext(g, item))
 			},

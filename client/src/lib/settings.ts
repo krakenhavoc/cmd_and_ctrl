@@ -518,6 +518,15 @@ function prefersReducedMotion(): boolean {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+/**
+ * reducedMotion is true when the setting or the device asks for less
+ * motion. A blob saved before the device's setting was turned on still
+ * says reduceMotion: false, so the setting alone is not the answer.
+ */
+export function reducedMotion(s: Settings): boolean {
+  return s.accessibility.reduceMotion || prefersReducedMotion();
+}
+
 // defaultSettings assembles a fresh Settings object with reasonable
 // defaults. Call-site runs once at first load or on reset.
 export function defaultSettings(): Settings {
@@ -1658,9 +1667,13 @@ settings.subscribe((s) => {
 // (a) the payload is small (<10 booleans + a number), (b) the
 // receiver does shallow Object.assign, and (c) animations are
 // next-tick-bound so a redundant push has no observable effect.
-settings.subscribe((s) => {
+//
+// `enabled` is the master switch and no reduced-motion signal (DESIGN.md
+// §4): the CSS rule in app.css cannot stop a Web Animation or a Svelte
+// transition, so a tap, a deal or an entry pop would still move.
+function pushAnimationConfig(s: Settings): void {
   setAnimationConfig({
-    enabled: s.animations.enabled,
+    enabled: s.animations.enabled && !reducedMotion(s),
     speed: s.animations.speed,
     cardDraw: s.animations.cardDraw,
     cardPlay: s.animations.cardPlay,
@@ -1674,7 +1687,8 @@ settings.subscribe((s) => {
     stackArrival: s.animations.stackArrival,
     effects: s.animations.effects,
   });
-});
+}
+settings.subscribe(pushAnimationConfig);
 
 // Observe the OS reduced-motion hint and propagate flips to the
 // store when the user has not explicitly overridden. "Explicitly
@@ -1700,6 +1714,9 @@ if (typeof window !== "undefined" && window.matchMedia) {
         accessibility: { ...prev.accessibility, reduceMotion: e.matches },
         animations: { ...prev.animations, enabled: !e.matches },
       }));
+    } else {
+      // The settings already agree, so nothing above pushed the change.
+      pushAnimationConfig(s);
     }
   };
   // addEventListener is the modern API; Safari < 14 ships

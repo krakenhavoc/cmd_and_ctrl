@@ -38,7 +38,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{W}{U}: Exile Stenn. Return it to the battlefield under its owner's control at the beginning of the next end step.",
 			Cost:    effects.ManaCost("{1}{W}{U}"),
-			Purpose: game.Purpose{Answers: game.AnswerSurvive},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.ExileThisThenScheduleReturn(effects.NewContext(g, item), item, name+" — return Stenn")
 			},

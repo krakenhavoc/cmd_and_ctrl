@@ -28,23 +28,27 @@ import (
 // verdict then.
 //
 // The fact is declared on the card (TargetPurpose.Counters), not read from
-// its text (#7519). A cast keeps its verdict when any of these holds:
+// its text (#7519). A move keeps its verdict when any of these holds:
 //
 //   - a target can be countered (and no counter of the seat's is on its
 //     way to it, #7805), or isn't on the stack;
 //   - a clause doesn't declare Counters: Unsubstantiate returns its pick
 //     and Mindbreak Trap exiles it, which still does something;
 //   - the announcement answers anything besides remove and value;
-//   - the spell is modal, or the move is an activation;
+//   - it is modal;
 //   - its payment gives up a permanent an opponent's item targets, or any
 //     permanent where a sacrifice outlet matches otherwise (Familiar's
 //     Ruse returning a creature under Supreme Verdict): the payment itself
 //     can save or deny it;
 //   - another rule already gave it a verdict.
 //
+// An activated counter (Glen Elendra Archmage, Disruptive Student) is read
+// the same way, with its other costs beside the permanents it gives up
+// (counterActivationVerdict, answer_window_counter_activation.go).
+//
 // A missed response costs the player more than an extra stop.
 
-// counterVerdict is v, or false for a cast with no verdict that only
+// counterVerdict is v, or false for a move with no verdict that only
 // counters, at targets on the stack that can't be countered (#7787) or that
 // a counter of the seat's already targets (#7805, ownCounterAims).
 // answers is what the announcement declares and gaveUp the permanents its
@@ -85,10 +89,11 @@ func stackItemCantBeCountered(g *game.Game, id uuid.UUID) bool {
 // paymentAnswers reports whether giving up these permanents could itself
 // answer the window: one an opponent's item targets, or any permanent
 // where a sacrifice outlet matches through more than such targets (a sweep,
-// an edict, a combat; ADR 0142's owner answer 4). Not only a creature:
-// Deprive returns a land an Armageddon would destroy.
+// an edict, a combat; ADR 0142's owner answer 4), or under a targeted item
+// that also hits what it doesn't target (Star of Extinction, sacBeyond).
+// Not only a creature: Deprive returns a land an Armageddon would destroy.
 func (w *answerWindow) paymentAnswers(g *game.Game, gaveUp ...[]uuid.UUID) bool {
-	wide := w.matched.Has(game.AnswerSacOutlet) && !w.sacOnlyTargets
+	wide := w.sacBeyond || (w.matched.Has(game.AnswerSacOutlet) && !w.sacOnlyTargets)
 	for _, ids := range gaveUp {
 		for _, id := range ids {
 			if battlefieldCardByID(g, id) != nil && (wide || w.targetedByOpp[id]) {

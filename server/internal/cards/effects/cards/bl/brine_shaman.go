@@ -29,6 +29,7 @@ func init() {
 			},
 			{
 				Label:   "{1}{U}{U}, Sacrifice a creature: Counter target creature spell.",
+				Purpose: effects.ForTargets(effects.CountersTarget(0)),
 				Cost:    effects.Plus(effects.ManaCost("{1}{U}{U}"), effects.SacrificeN(1, "a creature", effects.Creature())),
 				Targets: effects.TargetSpell("target creature spell", effects.Creature()),
 				Effect:  effects.CounterTheChosenSpell,

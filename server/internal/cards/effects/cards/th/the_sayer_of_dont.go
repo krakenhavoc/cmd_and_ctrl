@@ -44,6 +44,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Remove two counters from The Sayer of Don't: Counter target spell.",
+			Purpose: effects.ForTargets(effects.CountersTarget(0)),
 			Cost:    effects.RemoveCountersOfAnyKindsFromThis(2),
 			Targets: effects.TargetSpell("target spell"),
 			Effect: func(g *game.Game, item *game.StackItem) error {

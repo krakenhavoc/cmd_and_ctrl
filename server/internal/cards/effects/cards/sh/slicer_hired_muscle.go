@@ -75,6 +75,10 @@ func init() {
 
 func slicerUpkeep(g *game.Game, item *game.StackItem) error {
 	player := item.Trigger.Event.Actor
+	if !effects.VoterStillIn(g, player) {
+		// Nobody to hand it to, so you don't: convert it.
+		return effects.ConvertThis{}.Apply(effects.NewContext(g, item))
+	}
 	return effects.MayChoice{
 		Question: "Slicer, Hired Muscle — have " + effects.AttackTargetName(g, player) + " gain control of Slicer until end of turn? (If you don't, convert it.)",
 		YesLabel: "Hand it over",
@@ -92,6 +96,10 @@ var slicerAnswer = effects.MayYesNo("confirm/slicer-hired-muscle-hand-over-or-co
 		slicer, player := ctx.Item.SourceCardID, effects.CarryAt(r, 0)
 		if ctx.IsNewSourceObject(slicer) || !effects.OnBattlefield(ctx.Game, slicer) {
 			return nil
+		}
+		if !effects.VoterStillIn(ctx.Game, player) {
+			// They left with the question open.
+			return effects.ConvertThis{}.Apply(ctx)
 		}
 		if err := (effects.GainControl{
 			Target:     slicer,

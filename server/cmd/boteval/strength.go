@@ -16,10 +16,8 @@ import (
 	"time"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
-	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/heuristic"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/pinned"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/suite"
-	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/tiers"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/botarena"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/gamestally"
 )
@@ -262,9 +260,11 @@ func needsDump(tables [][]string) bool {
 
 // suiteAreaReport is the strength suite asked of both policies.
 type suiteAreaReport struct {
-	Dir      string       `json:"dir"`
-	Current  suite.Report `json:"current"`
-	Baseline suite.Report `json:"baseline"`
+	Dir string `json:"dir"`
+	// Contestant is the arena name of the policy Current is of.
+	Contestant string       `json:"contestant"`
+	Current    suite.Report `json:"current"`
+	Baseline   suite.Report `json:"baseline"`
 	// Areas is per area: positions, and how many each policy passes.
 	Areas []areaRow `json:"areas"`
 	// Misses are the positions the current policy fails, with the
@@ -292,6 +292,8 @@ type missRow struct {
 	Known bool `json:"known"`
 }
 
+// strengthSuite asks current, as the arena seats it, and the pinned
+// heuristic every position in dir.
 func strengthSuite(ctx context.Context, dir string, current botarena.SeatSpec) (suiteAreaReport, error) {
 	positions, err := suite.Load(dir)
 	if err != nil {
@@ -300,18 +302,11 @@ func strengthSuite(ctx context.Context, dir string, current botarena.SeatSpec) (
 	if len(positions) == 0 {
 		return suiteAreaReport{}, fmt.Errorf("no positions in %s", dir)
 	}
-	var opts tiers.Options
-	if current.Variant == botarena.VariantLookahead {
-		// The lookahead (#6642): the suite asks the current side's
-		// policy, configured as the arena seats it.
-		h := heuristic.LookaheadConfig()
-		opts.Heuristic = &h
-	}
-	cur, err := tiers.New(tiers.Heuristic, opts)
+	cur, err := botarena.SuitePolicy(current)
 	if err != nil {
 		return suiteAreaReport{}, err
 	}
-	rep := suiteAreaReport{Dir: dir}
+	rep := suiteAreaReport{Dir: dir, Contestant: current.Contestant()}
 	rep.Current = suite.Run(ctx, positions, cur, suite.RunOptions{})
 	rep.Baseline = suite.Run(ctx, positions, pinned.New().Policy, suite.RunOptions{})
 	known, err := suite.KnownMisses(dir)
@@ -387,7 +382,7 @@ func strengthMarkdown(res strengthOutput) string {
 	}
 	if s := res.Suite; s != nil {
 		fmt.Fprintf(&b, "## Strength suite — %d positions\n\n", s.Current.Labelled)
-		fmt.Fprintf(&b, "- **current** (%s): %d of %d (%.0f%%)\n", tiers.Heuristic, s.Current.Agree, s.Current.Labelled, s.Current.AgreeRate()*100)
+		fmt.Fprintf(&b, "- **current** (%s): %d of %d (%.0f%%)\n", s.Contestant, s.Current.Agree, s.Current.Labelled, s.Current.AgreeRate()*100)
 		fmt.Fprintf(&b, "- **pinned** (%s at `%s`): %d of %d (%.0f%%)\n\n", pinned.Name, pinned.Commit, s.Baseline.Agree, s.Baseline.Labelled, s.Baseline.AgreeRate()*100)
 		b.WriteString("| area | positions | current | pinned | known misses | new misses |\n|---|---:|---:|---:|---:|---:|\n")
 		for _, r := range s.Areas {

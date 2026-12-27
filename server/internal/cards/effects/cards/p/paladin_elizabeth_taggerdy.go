@@ -53,12 +53,7 @@ func paladinElizabethTrigger(g *game.Game, item *game.StackItem) error {
 	if err := (effects.DrawCards{N: 1}).Apply(ctx); err != nil {
 		return err
 	}
-	power := 0
-	if effects.OnBattlefield(g, item.SourceCardID) {
-		power = effects.B31CurrentPowerOf(g, item.SourceCardID)
-	} else if info, ok := g.LastKnownPermanentForEffect(item.SourceCardID); ok {
-		power = info.Power
-	}
+	power := effects.SourcePowerNow(ctx)
 	candidates := effects.HandCardsMatching(g, item.Controller, effects.And(effects.Creature(), effects.ManaValueLE(power)))
 	paladinElizabethPutter.Offer(g, item, candidates,
 		"Paladin Elizabeth Taggerdy — put a creature card with mana value "+strconv.Itoa(power)+" or less from your hand onto the battlefield tapped and attacking?")

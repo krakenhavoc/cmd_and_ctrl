@@ -58,6 +58,9 @@ func assaultSuitLend(g *game.Game, item *game.StackItem) error {
 	if host == nil || item.Trigger == nil {
 		return nil
 	}
+	if !effects.VoterStillIn(g, item.Trigger.Event.Actor) {
+		return nil // "if you do": a player who has left gains control of nothing
+	}
 	ctx := effects.NewContext(g, item)
 	if err := (effects.GainControl{
 		Target:     host.InstanceID,

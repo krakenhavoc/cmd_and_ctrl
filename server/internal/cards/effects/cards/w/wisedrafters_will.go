@@ -31,6 +31,7 @@ func init() {
 			},
 			{
 				Label:   "{U}{U}, Sacrifice Wisedrafter's Will: Counter target spell.",
+				Purpose: effects.ForTargets(effects.CountersTarget(0)),
 				Cost:    effects.Plus(effects.ManaCost("{U}{U}"), effects.SacrificeThis()),
 				Targets: effects.TargetSpell("target spell"),
 				Effect:  effects.CounterTheChosenSpell,

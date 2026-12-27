@@ -35,6 +35,8 @@ func (g *Game) RestoreAfterPanic(src *Game) {
 	g.phasingOut = nil
 	g.stateTriggerHold = 0
 	g.stateTriggerChecking = false
+	g.lifelinkHold = 0
+	g.lifelinkOwed = nil
 	g.landingEntryCounters = uuid.Nil
 	g.counterPlacerScope = nil
 	g.entryView = nil

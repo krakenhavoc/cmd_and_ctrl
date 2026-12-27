@@ -24,7 +24,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{U}: This creature gains shroud until end of turn and doesn't untap during your next untap step. Tap it.",
-			Purpose: game.Purpose{Answers: game.AnswerProtect},
+			Purpose: game.Purpose{Answers: game.AnswerProtect, SurvivesSourceOnly: true},
 			Cost:    effects.ManaCost("{U}"),
 			Effect:  effects.S82OldB852ShroudFreezeAndTap("Homarid Warrior"),
 		}},

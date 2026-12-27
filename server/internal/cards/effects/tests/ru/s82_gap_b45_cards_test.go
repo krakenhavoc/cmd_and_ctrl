@@ -435,6 +435,7 @@ func TestGapB45SatyaCopiesAnAttackerAndSacrificesItUnlessEnergyIsPaid(t *testing
 	effectstest.LockInAttacks(t, g)
 	effectstest.AnswerPickTarget(t, g, grizzly)
 	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.SendTokensAt(t, g, me.ID, 0)
 	copies := effectstest.S46Tokens(g, me.ID, "Grizzly")
 	if len(copies) != 1 {
 		t.Fatalf("%d Grizzly copies, want 1", len(copies))
@@ -516,6 +517,8 @@ func TestGapB45SatyasTokenCopyFiresItsEntersTrigger(t *testing.T) {
 	}
 	effectstest.LockInAttacks(t, g)
 	effectstest.AnswerPickTarget(t, g, drowner)
+	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.SendTokensAt(t, g, me.ID, 0)
 	effectstest.PassPriorityAroundTable(t, g)
 	if got := len(effectstest.S46Tokens(g, me.ID, "Eldrazi Scion")); got != 2 {
 		t.Errorf("%d Eldrazi Scions, want 2 from the copy's enters trigger", got)

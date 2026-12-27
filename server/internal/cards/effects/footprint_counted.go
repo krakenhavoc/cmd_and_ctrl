@@ -62,6 +62,10 @@ type CreateTokensForEach struct {
 	// either, LifeAny or HandAny). It then declares that read in place
 	// of the board's (#7660).
 	Reads PlayerReads
+	// Read is what else Count may read in place of the battlefield (the
+	// zero value): game.FootprintCondGraveyard, its controller's graveyard,
+	// or game.FootprintCondOpponents, how many opponents they have (#9070).
+	Read  game.FootprintCond
 	Count func(ctx *Context) int
 }
 
@@ -91,8 +95,15 @@ func (s CreateTokensForEach) footprints() ([]game.FootprintStep, bool) {
 	if s.Count == nil {
 		return nil, false
 	}
+	read := countRead(s.Reads)
+	if s.Read != "" {
+		if len(s.Reads) > 0 {
+			return nil, false
+		}
+		read = CondStep(s.Read, 0)
+	}
 	return []game.FootprintStep{
-		countRead(s.Reads),
+		read,
 		game.FootprintTokenStep(game.FootprintCreateToken, 1, s.Template),
 	}, true
 }

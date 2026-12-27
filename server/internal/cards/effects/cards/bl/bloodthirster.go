@@ -1,8 +1,6 @@
 package cardsbl
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -43,7 +41,7 @@ func init() {
 // bloodthirsterUntapAndCombat untaps the source, then adds the combat.
 func bloodthirsterUntapAndCombat(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
-	if err := effects.UntapEach(ctx, []uuid.UUID{item.SourceCardID}); err != nil {
+	if err := (effects.UntapTarget{Target: item.SourceCardID}).Apply(ctx); err != nil {
 		return err
 	}
 	return effects.ExtraCombatAfterThisPhase().Apply(ctx)

@@ -583,6 +583,10 @@ type StackItem struct {
 	// routeCardToZoneLocked reads this flag to end the copy there
 	// (#1340, CR 707.10a; spellCopyLeavesStackLocked).
 	//
+	// It is NOT "this spell wasn't cast" either: a copy of a card (CR
+	// 707.12) and a prepared spell (CR 722.3c) are copies their
+	// controller casts. Ask WasCast for that.
+	//
 	// It is NOT a "don't fire triggers" flag. A resolving copy deals
 	// its damage, draws its cards and fires everything a cast spell
 	// would; what a copy never does is trigger "whenever you CAST",
@@ -855,4 +859,13 @@ type StackItem struct {
 	// abilities (existence check only). Unexported: set by the
 	// harvester, copied by cloneStackItem. Added in S20 sub-PR 2.
 	targetSpec *TargetSpec
+}
+
+// WasCast reports whether this item is a spell that was cast. A copy put
+// onto the stack was not (CR 707.10), even when what it copies is itself a
+// copy that was cast; a copy of a card (CR 707.12) and a prepared spell (CR
+// 722.3c) were, and are IsCopy all the same. castSpellLocked stamps the zone
+// every spell was cast from, and a stack copy never has one.
+func (s *StackItem) WasCast() bool {
+	return s != nil && s.Kind == StackItemSpell && (!s.IsCopy || s.CastFromZone != "")
 }

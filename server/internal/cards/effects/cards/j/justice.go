@@ -17,7 +17,7 @@ import (
 //	 much damage to that creature's or spell's controller."
 //
 // The upkeep is the Elder Dragons' sacrifice-unless-pay. The second ability is
-// Binding Agony's reflection: it triggers on every damage event whose source is a
+// Binding Agony's reflection: it triggers once for all the damage dealt at one time by a
 // red creature (a permanent, or a card that was one as it died) or a red spell, and
 // "that much" and the source's controller are recorded as the trigger goes on the
 // stack, so a creature that died to its own damage still costs its controller. The
@@ -38,7 +38,8 @@ func init() {
 					_, ok := justiceSource(ev, g)
 					return ok
 				},
-				Key: "Justice — that much damage to that creature's or spell's controller",
+				Key:        "Justice — that much damage to that creature's or spell's controller",
+				AtBatchEnd: effects.ThatMuchDamageDealtAtLeast(1),
 				Build: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {
 					item := game.NewTriggeredItem(source, "Justice — that much damage to that creature's or spell's controller")
 					item.Params.Amount = ev.Amount

@@ -56,7 +56,11 @@ func SelfEntersWithCountersFromSpentMana(kind, rowLabel string, count func(game.
 // on the item.
 type DrawForEach struct {
 	// Name says what it counts, for a reader of the card file.
-	Name  string
+	Name string
+	// Yours is set when Count counts creatures its controller controls, all
+	// or some of them. The check then knows the most it can draw, and asks
+	// when that could empty the library (#9070).
+	Yours bool
 	Count func(ctx *Context) int
 }
 
@@ -72,6 +76,9 @@ func (s DrawForEach) footprints() ([]game.FootprintStep, bool) {
 		return nil, false
 	}
 	step, _ := DrawCards{N: 1}.Footprint()
+	if s.Yours {
+		step.N, step.AmountFromBoard = 0, true
+	}
 	return []game.FootprintStep{CondStep(game.FootprintCondBoard, 0), step}, true
 }
 

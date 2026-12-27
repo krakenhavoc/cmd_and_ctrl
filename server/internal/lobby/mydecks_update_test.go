@@ -561,7 +561,7 @@ func TestEntriesTextRoundTripsThroughTheParser(t *testing.T) {
 		{Name: "Fire // Ice", Count: 1},
 		{Name: "Sideboard Card", Count: 2, IsSideboard: true},
 	}
-	out, err := deck.ParseText(entriesTextKeepingPrintings(Config{}, in))
+	out, err := deck.ParseText(storedListText(Config{}, in))
 	if err != nil {
 		t.Fatal(err)
 	}

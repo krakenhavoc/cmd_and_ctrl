@@ -25,7 +25,7 @@ func init() {
 		Replacements: []game.ReplacementEffect{effects.OldB031SelfEntersWithCounters(game.CounterPlusOne, 1)},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}, Remove a +1/+1 counter from this creature: This creature gains hexproof until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerProtect},
+			Purpose: game.Purpose{Answers: game.AnswerProtect, SurvivesSourceOnly: true},
 			Cost:    effects.Plus(effects.ManaCost("{1}"), effects.RemoveCountersFromThis(game.CounterPlusOne, 1)),
 			Effect:  effects.ThisGainsKeywordUntilEndOfTurn("hexproof", "Barkhide Troll — hexproof until end of turn"),
 		}},

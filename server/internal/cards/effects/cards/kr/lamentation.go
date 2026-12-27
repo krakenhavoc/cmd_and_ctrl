@@ -29,12 +29,7 @@ func init() {
 		Purpose: game.Purpose{EntersRemovesCreature: 1},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WhenThisEnters("Lamentation — destroy target creature an opponent controls. You gain 3 life",
-				func(g *game.Game, item *game.StackItem) error {
-					if err := effects.DestroyTheFirstLegalTarget(g, item); err != nil {
-						return err
-					}
-					return effects.GainLife{Amount: 3}.Apply(effects.NewContext(g, item))
-				}),
+				effects.Do(effects.DestroyChosenTarget{}, effects.GainLife{Amount: 3})),
 				effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())),
 		},
 		Activated: []effects.ActivatedAbility{lamentationEncore()},

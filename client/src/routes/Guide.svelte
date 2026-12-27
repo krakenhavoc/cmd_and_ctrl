@@ -19,6 +19,7 @@
   import { ABOUT_HASH, GUIDE_HASH } from "../lib/about";
   import { L } from "../lib/labels";
   import { community } from "../lib/community";
+  import { reducedMotion, settings } from "../lib/settings";
 
   const invite = $derived($community.invite_url);
   const gate = $derived($community.gate);
@@ -26,10 +27,14 @@
   const lfg = $derived($community.lfg === true);
 
   // The router owns the hash, so an in-page #anchor would be read as a
-  // route: scroll to the section instead.
+  // route: scroll to the section instead. "smooth" ignores the stylesheet's
+  // scroll-behavior, so less motion is asked about here.
   function toAccount(e: MouseEvent): void {
     e.preventDefault();
-    document.getElementById("in-title")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    document.getElementById("in-title")?.scrollIntoView({
+      behavior: reducedMotion($settings) ? "auto" : "smooth",
+      block: "start",
+    });
   }
 </script>
 

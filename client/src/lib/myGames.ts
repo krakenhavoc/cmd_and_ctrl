@@ -1,3 +1,4 @@
+import { andList } from "./gameOutcome";
 import { closedReasonLabel } from "./idleClose";
 import { L } from "./labels";
 import type { Session } from "./session";
@@ -27,6 +28,12 @@ export interface MyGame {
   state: "lobby" | "active" | "ended";
   seat: number;
   winner_seat: number | null;
+  /**
+   * Every winning seat of a game several players won at once (a team's
+   * win, #9022), whose winner_seat is null. Absent otherwise, and from an
+   * older server.
+   */
+  winner_seats?: number[];
   /**
    * "win" or "draw" for an ended game with a recorded result; absent when
    * unknown. An idle-closed table the server has unloaded reads "ended"
@@ -128,10 +135,14 @@ export function myGameStatus(g: MyGame): { label: string; tone: MyGameTone } {
     case "active":
       return { label: "in progress", tone: "live" };
     default: {
-      if (g.winner_seat == null) return { label: "ended", tone: "ended" };
-      if (g.winner_seat === g.seat) return { label: "you won", tone: "won" };
-      const winner = (g.others ?? []).find((o) => o.seat === g.winner_seat);
-      return { label: winner ? `${winner.name} won` : "ended", tone: "ended" };
+      if (g.outcome === "draw") return { label: "draw", tone: "ended" };
+      const winners = g.winner_seat != null ? [g.winner_seat] : (g.winner_seats ?? []);
+      if (winners.includes(g.seat)) return { label: "you won", tone: "won" };
+      const names = [...(g.others ?? [])]
+        .sort((a, b) => a.seat - b.seat)
+        .filter((o) => winners.includes(o.seat) && o.name.trim() !== "")
+        .map((o) => o.name);
+      return { label: names.length > 0 ? `${andList(names)} won` : "ended", tone: "ended" };
     }
   }
 }

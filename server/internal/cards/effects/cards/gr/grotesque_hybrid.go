@@ -37,7 +37,7 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Discard a card: This creature gains flying and protection from green and from white until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerCombatGrant | game.AnswerProtect},
+			Purpose: game.Purpose{Answers: game.AnswerCombatGrant | game.AnswerProtect, SurvivesSourceOnly: true},
 			Cost:    effects.DiscardACard(),
 			Effect: effects.S82OldD003GrantsUntilEOT("Grotesque Hybrid — flying and protection from green and from white until end of turn",
 				"flying", game.ProtectionFromColor("G"), game.ProtectionFromColor("W")),

@@ -14,8 +14,8 @@ import (
 //	 • Each player gains 1 life."
 //
 // El-Hajjâj's reading of "deals damage" (thisDealtDamage): one trigger
-// for each damage event the Warrior is the source of, combat or not, to
-// a player or a permanent. The mode is a real "choose one" on the
+// for all the damage the Warrior deals at one time, combat or not, to
+// players and permanents. The mode is a real "choose one" on the
 // trigger (TriggeredAbility.Modes), picked as it is put on the stack
 // (CR 700.2b). "Each player" is every player still in the game, the
 // controller included (eachPlayerLifeChanges).
@@ -27,10 +27,11 @@ func init() {
 		Name:         "Putrid Warrior",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{{
-			Watches:   []game.EventKind{game.EventDealDamage},
-			AppliesTo: effects.ThisDealtDamage,
-			Key:       "Putrid Warrior — each player loses 1 life, or each player gains 1 life",
-			Effect:    func(*game.Game, *game.StackItem) error { return nil },
+			Watches:    []game.EventKind{game.EventDealDamage},
+			AppliesTo:  effects.ThisDealtDamage,
+			Key:        "Putrid Warrior — each player loses 1 life, or each player gains 1 life",
+			AtBatchEnd: effects.ThatMuchDamageDealtAtLeast(1),
+			Effect:     func(*game.Game, *game.StackItem) error { return nil },
 			Modes: effects.ChooseOne(
 				effects.ModeDoing("Each player loses 1 life.", nil,
 					func(_ *game.StackItem, ctx *effects.Context, _ int) error {

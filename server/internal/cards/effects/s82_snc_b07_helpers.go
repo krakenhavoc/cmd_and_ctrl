@@ -108,14 +108,3 @@ func SncB07HasCounters(counters map[string]int) bool {
 	}
 	return false
 }
-
-// shieldCounterOnTarget is "put a shield counter on target <creature>" as an
-// ability's whole body: Perrie's entry trigger and Singer of Swift Rivers'.
-func ShieldCounterOnTarget(g *game.Game, item *game.StackItem) error {
-	ctx := NewContext(g, item)
-	id, ok := B16FirstLegalTargetCard(ctx)
-	if !ok {
-		return nil
-	}
-	return AddCounter{Target: id, Kind: game.CounterShield, N: 1}.Apply(ctx)
-}
