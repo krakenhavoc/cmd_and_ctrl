@@ -618,6 +618,14 @@ type BodyConfig struct {
 	// the row keeps the flat activation price. On in DefaultConfig; off
 	// in BaselineConfig.
 	PriceMonstrosityX bool
+	// MonstrousIdleEveryWindow prices a monstrosity row of a creature
+	// already monstrous as idle in every window (data125): the row does
+	// nothing (CR 701.37b). Off, an opponent's turn before blockers skips
+	// the counter price and the monstrous check with it, so Hydra
+	// Broodmaster's Monstrosity X=8 kept its X-scaled flat (+5.30) and
+	// was taken three times in one game. On in DefaultConfig; off in
+	// BaselineConfig.
+	MonstrousIdleEveryWindow bool
 	// ChargeGrantedSacrifice charges an unpriced, untargeted row that
 	// another permanent grants, and that sacrifices its nontoken source,
 	// for the source, as a priced row is charged (granted_sacrifice.go,
@@ -1082,6 +1090,8 @@ func bodyDefaults(c *BodyConfig) {
 	c.AdaptReadsCostClause = true
 	// #7010: Monstrosity X by its announced X.
 	c.PriceMonstrosityX = true
+	// #8679: a monstrous creature's monstrosity row is idle everywhere.
+	c.MonstrousIdleEveryWindow = true
 	// #7079: a granted row pays for the card it sacrifices.
 	c.ChargeGrantedSacrifice = true
 	// #8015: "create X tokens" by its X.
@@ -1288,6 +1298,7 @@ func bodyBaseline(c *BodyConfig) {
 	c.PriceAdapt = false
 	c.AdaptReadsCostClause = false
 	c.PriceMonstrosityX = false
+	c.MonstrousIdleEveryWindow = false
 	c.ChargeGrantedSacrifice = false
 	c.PriceXTokens = false
 	c.EarlyDeathGrowth = false
