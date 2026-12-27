@@ -18,7 +18,8 @@ import (
 // Commander it may attack only the opponents who control fewer creatures
 // than you, with their planeswalkers and the battles they protect. The
 // block half is a CR 509.1b block rule; the attacking player is the
-// active player (CR 506.2). Both count creatures as they are when the
+// active player (CR 506.2), and under shared team turns the attacker's
+// controller (CR 805.10c). Both count creatures as they are when the
 // creature is declared.
 //
 // No simplification.
@@ -28,7 +29,7 @@ func init() {
 		Name:         "Mogg Toady",
 		Completeness: effects.CompletenessFull,
 		Static:       []game.StaticAbility{effects.CantAttackUnlessYouControlMoreThanDefendingPlayer(effects.QueryType("creature"))},
-		BlockRules: []game.BlockRule{effects.CantBlockUnless(effects.YouControlMoreThanTheAttackingPlayer(effects.QueryType("creature")),
+		BlockRules: []game.BlockRule{effects.CantBlockAttackerUnless(effects.YouControlMoreThanTheAttackingPlayer(effects.QueryType("creature")),
 			"it can't block unless its controller controls more creatures than the attacking player")},
 	})
 }

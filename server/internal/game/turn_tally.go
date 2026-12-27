@@ -976,6 +976,23 @@ type AttackRecord struct {
 	FaceDown    bool `json:"faceDown,omitempty"`
 }
 
+// attackIsPlayersLocked reports whether the attack was made by a creature
+// `player` controlled as it was declared. Under shared team turns that is
+// one attacking player, not the whole team (CR 805.10c). A record with no
+// controller (an older snapshot's) is nobody's.
+//
+// Caller must hold g.mu.
+func (g *Game) attackIsPlayersLocked(a AttackRecord, player uuid.UUID) bool {
+	return player != uuid.Nil && a.Controller == player
+}
+
+// AttackIsPlayersForEffect is attackIsPlayersLocked for a card's effect.
+//
+// Caller must hold g.mu.
+func (g *Game) AttackIsPlayersForEffect(a AttackRecord, player uuid.UUID) bool {
+	return g.attackIsPlayersLocked(a, player)
+}
+
 // DeclaredAsAttackerThisCombat reports whether the OBJECT `c` is now
 // was declared as an attacker during the combat phase in progress
 // (#6190): Hollow Warrior's "not declared as an attacking ... creature

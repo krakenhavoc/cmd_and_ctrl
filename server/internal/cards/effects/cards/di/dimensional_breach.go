@@ -43,7 +43,19 @@ const dimensionalBreachLabel = "Dimensional Breach — that player returns one o
 // dimensionalBreachExiled schedules the first upkeep trigger over the cards that
 // reached exile. An on-disk key: never renamed, never reused.
 var dimensionalBreachExiled = effects.CardTail("tail/dimensional-breach-exiled", func(ctx *effects.Context, o game.TailOutcome) error {
-	return dimensionalBreachSchedule(ctx, o.IDs)
+	// Under shared team turns each active player's upkeep triggers it (CR
+	// 805.4d), so one trigger waits for each player's.
+	if len(ctx.Game.ActivePlayersLocked()) > 1 {
+		for _, p := range ctx.Game.Seats {
+			if p != nil && !p.Eliminated {
+				if err := dimensionalBreachSchedule(ctx, o.IDs, p.ID); err != nil {
+					return err
+				}
+			}
+		}
+		return nil
+	}
+	return dimensionalBreachSchedule(ctx, o.IDs, uuid.Nil)
 })
 
 // dimensionalBreachPick is the upkeep player's choice among several of their own
@@ -64,7 +76,7 @@ var dimensionalBreachPick = effects.AskedPick("choose-cards/dimensional-breach-p
 var dimensionalBreachBody game.BodyRef
 
 func init() {
-	dimensionalBreachBody = game.SimpleDelayedBody("delayed/dimensional-breach-return", func(g *game.Game, item *game.StackItem) error {
+	dimensionalBreachBody = game.DelayedBody("delayed/dimensional-breach-return", func(g *game.Game, item *game.StackItem, params game.EffectParams) error {
 		ctx := effects.NewContext(g, item)
 		var carried []uuid.UUID
 		for _, t := range ctx.Targets() {
@@ -76,16 +88,20 @@ func init() {
 		if len(pool) == 0 {
 			return nil
 		}
-		if err := dimensionalBreachSchedule(ctx, pool); err != nil {
+		if err := dimensionalBreachSchedule(ctx, pool, params.Player); err != nil {
 			return err
 		}
-		active := g.Seats[g.Turn.ActiveSeat]
-		if active == nil || active.Eliminated {
+		who := params.Player
+		if who == uuid.Nil {
+			who = effects.ActivePlayerIDOf(g)
+		}
+		player := g.PlayerByIDForEffect(who)
+		if player == nil || player.Eliminated {
 			return nil
 		}
 		var mine []uuid.UUID
 		for _, id := range pool {
-			if c, ok := g.LookupCardForEffect(id); ok && c.Owner == active.ID {
+			if c, ok := g.LookupCardForEffect(id); ok && c.Owner == player.ID {
 				mine = append(mine, id)
 			}
 		}
@@ -93,14 +109,14 @@ func init() {
 		case 0:
 			return nil
 		case 1:
-			err := g.ReturnFromExileToBattlefieldKeyedForEffect(mine[0], active.ID, false, game.KeyedTail{})
+			err := g.ReturnFromExileToBattlefieldKeyedForEffect(mine[0], player.ID, false, game.KeyedTail{})
 			if errors.Is(err, game.ErrCardNotFound) {
 				return nil
 			}
 			return err
 		}
 		g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-			Chooser:  active.ID,
+			Chooser:  player.ID,
 			Source:   ctx.Source(),
 			Question: "Dimensional Breach — choose one of the exiled cards you own to return to the battlefield",
 			Cards:    mine,
@@ -114,17 +130,19 @@ func init() {
 	})
 }
 
-// dimensionalBreachSchedule schedules the trigger for the next upkeep of any
-// player, carrying the pool.
-func dimensionalBreachSchedule(ctx *effects.Context, pool []uuid.UUID) error {
+// dimensionalBreachSchedule schedules the trigger for the next upkeep of
+// `player`, or of any player when it is uuid.Nil, carrying the pool.
+func dimensionalBreachSchedule(ctx *effects.Context, pool []uuid.UUID, player uuid.UUID) error {
 	pool = effects.CardsStillInExile(ctx.Game, pool)
 	if len(pool) == 0 {
 		return nil
 	}
 	return effects.ScheduleDelayedTrigger{
-		At:    game.StepUpkeep,
-		Label: dimensionalBreachLabel,
-		Cards: pool,
-		Body:  dimensionalBreachBody,
+		At:     game.StepUpkeep,
+		TurnOf: player,
+		Label:  dimensionalBreachLabel,
+		Cards:  pool,
+		Body:   dimensionalBreachBody,
+		Params: game.EffectParams{Player: player},
 	}.Apply(ctx)
 }
