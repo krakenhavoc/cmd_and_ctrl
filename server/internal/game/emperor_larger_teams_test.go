@@ -1,10 +1,12 @@
 package game
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"math/rand/v2"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/google/uuid"
@@ -218,5 +220,53 @@ func TestEmperorLargerTeamLosesWithItsEmperor(t *testing.T) {
 	}
 	if got := g.Outcome.WinnerSeatList(); !slices.Equal(got, []int{0, 1, 2, 3}) {
 		t.Errorf("winners %v, want team 1's four seats", got)
+	}
+}
+
+// ADR 0250 §12, #522: the layout is an additive pair of settings, so a
+// larger table survives a snapshot and a clone with its teams, emperors
+// and ranges, and a default table's snapshot carries neither key.
+func TestEmperorLargerTeamsSurviveASnapshot(t *testing.T) {
+	g := newEmperorLayoutGame(t, 4, 2)
+	state := func(g *Game) string {
+		var teams, ranges []int
+		var emperors []bool
+		for _, p := range g.Seats {
+			teams = append(teams, p.Team)
+			ranges = append(ranges, g.RangeOfInfluenceLocked(p))
+			emperors = append(emperors, g.IsEmperorLocked(p))
+		}
+		return fmt.Sprintf("%v %v %v %d", teams, ranges, emperors, g.SeatCap())
+	}
+	want := state(g)
+	raw, err := json.Marshal(g.CaptureSnapshot())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(raw), `"emperorTeamSize":4`) || strings.Contains(string(raw), `"emperorTeams"`) {
+		t.Errorf("the snapshot's layout keys are wrong: want emperorTeamSize 4 and no emperorTeams (the default)")
+	}
+	var snap GameSnapshot
+	if err := json.Unmarshal(raw, &snap); err != nil {
+		t.Fatal(err)
+	}
+	r, err := snap.Restore()
+	if err != nil {
+		t.Fatalf("Restore: %v", err)
+	}
+	if got := state(r); got != want {
+		t.Errorf("restored %s, want %s", got, want)
+	}
+	if got := state(g.Clone()); got != want {
+		t.Errorf("cloned %s, want %s", got, want)
+	}
+	def, err := json.Marshal(newEmperorGame(t).CaptureSnapshot())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, key := range []string{`"emperorTeamSize"`, `"emperorTeams"`} {
+		if strings.Contains(string(def), key) {
+			t.Errorf("a two-teams-of-three snapshot carries %s", key)
+		}
 	}
 }
