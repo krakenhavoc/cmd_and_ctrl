@@ -50,6 +50,18 @@ function view(choices: PendingChoiceView[], pending: StackItemView[] = []): Game
   } as unknown as GameView;
 }
 
+describe("cardNames", () => {
+  it("names a commander in its command zone, where eminence triggers from", () => {
+    const v = view([]);
+    v.seats[1].command = {
+      kind: "command",
+      count: 1,
+      cards: [{ instance_id: "edgar", name: "Edgar Markov" }],
+    } as never;
+    expect(cardNames(v).get("edgar")).toBe("Edgar Markov");
+  });
+});
+
 describe("batchPosition (#3817)", () => {
   it("counts copies of one card as one batch, the answered ones first", () => {
     // Two answered (one from a Blood Artist that died in the wrath too),
