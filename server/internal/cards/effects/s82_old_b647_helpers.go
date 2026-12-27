@@ -26,6 +26,7 @@ func S82OldB647TargetGainsRow(cost game.AbilityCost, costText, keywordText, keyw
 func S82OldB647TapTargetRow(mana, costText string) ActivatedAbility {
 	return ActivatedAbility{
 		Label:   costText + ": Tap target creature.",
+		Purpose: TapsCreature(),
 		Cost:    Plus(ManaCost(mana), TapCost()),
 		Targets: TargetCreature("target creature"),
 		Effect:  TapChosenPermanent,

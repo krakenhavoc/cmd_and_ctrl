@@ -58,6 +58,8 @@ import (
 //   - BlockersFromCombat without AnswerMakesBlocker (#8052);
 //   - DamagesUntargetedPlayer anywhere but the card, a spell's mode, or an
 //     activated or triggered row (#7313);
+//   - TapsCreature anywhere but an activated row, or beside Answers other
+//     than AnswerRestrict (#8258);
 //   - EdictPlayer off a triggered row, or without AnswerRemove (#7595);
 //   - NeedsExiledCard off an activated row (#7459), or ExiledCardForToken
 //     without it (#6665);
@@ -654,6 +656,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.DamagesUntargetedPlayer && slot != PurposeOnCard && slot != PurposeOnSpellMode && slot != PurposeOnActivated &&
 		slot != PurposeOnAnyPlayerActivated && slot != PurposeOnTriggered {
 		fail("sets DamagesUntargetedPlayer off the card, a spell's mode, or an activated or triggered row — nothing reads it there (#7313)")
+	}
+	if p.TapsCreature && (!onActivated(slot) || p.Answers&^game.AnswerRestrict != 0) {
+		fail("sets TapsCreature off an activated row or beside Answers other than AnswerRestrict — it says that tapping its target creature is all the row does, which has its own windows (#8258)")
 	}
 	if p.NeedsExiledCard && slot != PurposeOnActivated {
 		fail("sets NeedsExiledCard off an activated row — it says the row does nothing while no card is exiled with its source (#7459)")
@@ -2349,6 +2354,13 @@ func TokenCopyTarget(slot int) game.TargetPurpose {
 func TapsTarget(slot int) game.TargetPurpose {
 	return game.TargetPurpose{Slot: slot, Taps: game.TapEffectTap}
 }
+
+// TapsCreature is the purpose of an activated row whose whole effect is to
+// tap the creature it targets (#8258): "{T}: Tap target creature." Smart
+// auto-pass stops for it only while the tap can keep the target out of a
+// combat (game.Purpose.TapsCreature). A row that stuns, holds its target
+// tapped, or can tap an artifact or a land does not declare it.
+func TapsCreature() game.Purpose { return game.Purpose{TapsCreature: true} }
 
 // TapsOrUntapsTarget is TapsTarget for "you may tap or untap target
 // permanent" (Merrow Reejerey, #7627).

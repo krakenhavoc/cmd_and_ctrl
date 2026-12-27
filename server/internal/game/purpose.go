@@ -338,6 +338,22 @@ type Purpose struct {
 	// (internal/cards/coverage) finds a card that prints it and declares
 	// nothing.
 	DamagesUntargetedPlayer bool
+	// TapsCreature is set on an activated row whose whole effect is to
+	// tap the creature it targets (#8258): Ballynock Trapper's "{T}: Tap
+	// target creature.", Drowner of Hope's Scion sacrifice. It keeps one
+	// creature out of one combat, so internal/legal matches such a move
+	// only at an opponent's beginning of combat, while the target could
+	// still be declared as an attacker, and in its controller's own
+	// declare attackers step, while the target could still be declared as
+	// a blocker (the owner's decision of 2026-12-27,
+	// answer_window_tap_creature.go). A row that does more (a stun
+	// counter, "doesn't untap", tap or untap) or that can tap another
+	// kind of permanent does not declare it. Beside AnswerRestrict, which
+	// five such rows and two that tap several creatures declared before,
+	// this decides the window and the kind is only what the bot reads; no
+	// other kind goes beside it. Server-side only, not on the wire: the
+	// bot prices the tap as before.
+	TapsCreature bool
 	// SelfReturn is set on a triggered or activated row that returns its
 	// own card from the graveyard (#7242), so a holder knows that
 	// discarding the card costs little: Bloodghast's landfall, Master of
@@ -3903,6 +3919,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 			(p.PreventsOnlyDamageToYou || !p.Answers.Has(AnswerPrevent)) &&
 			(o.PreventsOnlyDamageToYou || !o.Answers.Has(AnswerPrevent)),
 		DamagesUntargetedPlayer:     p.DamagesUntargetedPlayer || o.DamagesUntargetedPlayer,
+		TapsCreature:                p.TapsCreature || o.TapsCreature,
 		EachOpponentMills:           p.EachOpponentMills + o.EachOpponentMills,
 		EachOpponentMillsCounted:    cmp.Or(p.EachOpponentMillsCounted, o.EachOpponentMillsCounted),
 		ManaOnly:                    p.ManaOnly && o.ManaOnly,

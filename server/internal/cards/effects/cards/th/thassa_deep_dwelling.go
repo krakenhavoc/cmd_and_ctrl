@@ -61,6 +61,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{thassaEndStepBlink()},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{3}{U}: Tap another target creature.",
+			Purpose: effects.TapsCreature(),
 			Cost:    effects.ManaCost("{3}{U}"),
 			Targets: effects.Another(effects.TargetCreature("another target creature")),
 			Effect: func(g *game.Game, item *game.StackItem) error {

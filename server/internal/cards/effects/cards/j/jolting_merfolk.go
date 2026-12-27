@@ -29,6 +29,7 @@ func init() {
 		Triggered:    []game.TriggeredAbility{effects.FadingUpkeep()},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Remove a fade counter from this creature: Tap target creature.",
+			Purpose: effects.TapsCreature(),
 			Cost:    effects.RemoveAFadeCounterFromThis(),
 			Targets: effects.TargetCreature("target creature"),
 			Effect:  effects.TapChosenPermanent,

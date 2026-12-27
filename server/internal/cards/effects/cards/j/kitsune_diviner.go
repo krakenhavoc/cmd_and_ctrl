@@ -22,6 +22,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}: Tap target Spirit.",
+			Purpose: effects.TapsCreature(),
 			Cost:    effects.TapCost(),
 			Targets: effects.TargetCreature("target Spirit", effects.HasSubtype("Spirit")),
 			Effect:  effects.TapTheFirstLegalTarget,

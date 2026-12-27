@@ -23,6 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Cohort — {T}, Tap an untapped Ally you control: Tap target creature.",
+			Purpose: effects.TapsCreature(),
 			Cost:    effects.OgwCohortCost(),
 			Targets: effects.TargetCreature("target creature"),
 			Effect:  effects.TapChosenPermanent,

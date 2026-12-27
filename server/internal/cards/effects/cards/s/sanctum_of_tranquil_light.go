@@ -24,6 +24,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{5}{W}: Tap target creature. This ability costs {1} less to activate for each Shrine you control.",
+			Purpose: effects.TapsCreature(),
 			Cost:    effects.ManaCost("{5}{W}"),
 			Targets: effects.TargetCreature("target creature"),
 			CostModifiers: []game.CostModifier{

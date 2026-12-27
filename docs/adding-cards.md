@@ -3814,13 +3814,21 @@ amendment Q2 (a)), and is not required to. Undeclared, its move carries
 Declared, smart autopass matches it by its kind, like any other row: Mother
 of Runes (`protect`) stops you when an opponent's item targets a creature
 of yours, and not at an empty end step. Declare a protective, pump or
-prevent row when you add or touch it; nothing else needs one. Declare the
+prevent row when you add or touch it; besides those, only a row that does
+nothing but tap a target creature needs a declaration (below). Declare the
 union of what it gives its target, and never `value`, which no reader
 acts on there (the guard refuses it):
 
 ```go
 Purpose: game.Purpose{Answers: game.AnswerProtect, Targets: game.ForTargets(BenefitUntilEOT(0, 0, 0, "protection"))}, // Mother of Runes
 ```
+
+**A row that only taps a creature** ("{T}: Tap target creature.") declares
+`Purpose: effects.TapsCreature()` (#8258). It stops you only before attacks
+on an opponent's turn and before blocks on yours, while the target could
+still be declared. Don't use it on a row that does more (a stun counter,
+"doesn't untap", tap or untap) or that can tap another kind of permanent.
+`TestTapCreatureRowsDeclareTapsCreature` checks both ways.
 
 **The vocabulary.** Use the smallest set that is true. The tier is fixed
 in code, not declared.

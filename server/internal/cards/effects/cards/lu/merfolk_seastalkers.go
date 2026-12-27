@@ -22,6 +22,7 @@ func init() {
 		PrintedKeywords: []string{"islandwalk"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}{U}: Tap target creature without flying.",
+			Purpose: effects.TapsCreature(),
 			Cost:    effects.ManaCost("{2}{U}"),
 			Targets: effects.TargetCreature("target creature without flying", effects.Not(effects.HasKeyword("flying"))),
 			Effect:  effects.TapChosenPermanent,
