@@ -63,6 +63,13 @@ func TestAPartialSweepPaysTheDrainsItExpects(t *testing.T) {
 	if got := cauldronBoard(t, on, 20, 14).sweepDrainLoss(destroyAll, 0, true); got != 14 {
 		t.Errorf("a whole sweep's drain = %d, want 14", got)
 	}
+	// One that deals X damage drains for what dies at that X.
+	xDamage := []protocol.SweepView{{Matches: "creatures", How: "damage", AmountIsX: true}}
+	for x, want := range map[int]int{0: 0, 20: 14} {
+		if got := cauldronBoard(t, on, 20, 14).sweepDrainLoss(xDamage, x, true); got != want {
+			t.Errorf("X damage at X = %d: drain %d, want %d", x, got, want)
+		}
+	}
 }
 
 // Beside a whole sweep, a partial one adds half of what it takes besides.
