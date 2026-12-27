@@ -9351,7 +9351,7 @@ counters: 17 asked on develop `405d94044`, and 16 ask now. The Noble Serpent is 
 
 **Back-out.** Dropping the case brings the prompt back.
 
-## Amendment 2026-12-27 (ninety-eighth) — counters far below a threshold, and +1/+1 counters beside pumps and fixed damage (#8723, #8722) · Accepted · S75
+## Amendment 2026-12-27 (hundredth) — counters far below a threshold, and +1/+1 counters beside pumps and fixed damage (#8723, #8722) · Accepted · S75
 
 The trig101 audit put each "whenever a creature enters" catalog card beside eight common entry payoffs. Beside Soul
 Warden, Cathars' Crusade and the rest, a +1/+1 counter on Pelt Collector or Skyknight Squire read as a change to the
@@ -9385,7 +9385,7 @@ also reached (22). Both orders of each left the same game.
 Still asks: Marauding Raptor's damage to the entering creature beside Crusade (the counter decides whether it
 lives), a count the batch can carry across its threshold, and Roastmaster beside Crusade under Syphon Sliver.
 
-## Amendment 2026-12-27 (ninety-ninth) — a keyword its source gains or loses, with a footprint (#8724, #8726) · Accepted · S75
+## Amendment 2026-12-27 (hundred-and-first) — a keyword its source gains or loses, with a footprint (#8724, #8726) · Accepted · S75
 
 The trig101 audit (#8724) put each catalog landfall card beside 17 common ones and played a Forest. A row whose whole
 effect is "this creature gains <keyword> until end of turn" was a closure, so it asked "The game can't yet compare
@@ -9434,7 +9434,7 @@ No snapshot, wire or closure-field change.
 
 **Back-out.** Restoring the twelve closures brings the prompts back.
 
-## Amendment 2026-12-27 (hundredth) — a step kind for adding phases (#8721) · Accepted · S75
+## Amendment 2026-12-27 (hundred-and-second) — a step kind for adding phases (#8721) · Accepted · S75
 
 The trig101 audit played a Forest beside each of the catalog's 224 landfall cards and 17 common landfall cards. Moraug,
 Fury of Akoum asked beside every partner, 103 prompts, more than any other card: "The game can't yet compare Moraug's
