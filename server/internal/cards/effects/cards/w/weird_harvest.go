@@ -28,7 +28,7 @@ func init() {
 			if x <= 0 {
 				return nil
 			}
-			players := append([]uuid.UUID{item.Controller}, effects.OpponentsInTurnOrder(ctx.Game, item.Controller)...)
+			players := append([]uuid.UUID{item.Controller}, effects.OtherPlayersInTurnOrder(ctx.Game, item.Controller)...)
 			for _, p := range players {
 				if err := (effects.SearchLibrary{
 					Player:    p,

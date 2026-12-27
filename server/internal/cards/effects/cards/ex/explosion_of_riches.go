@@ -62,7 +62,7 @@ func init() {
 				return explosionOfRichesDraw(ctx, ctx.Controller())
 			}),
 			effects.Instruction(func(ctx *effects.Context) error {
-				return explosionOfRichesAsk(ctx, effects.OpponentsInTurnOrder(ctx.Game, ctx.Controller()))
+				return explosionOfRichesAsk(ctx, effects.OtherPlayersInTurnOrder(ctx.Game, ctx.Controller()))
 			}),
 		),
 	})

@@ -36,7 +36,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			var asks []game.VoteAsk
-			players := append([]uuid.UUID{ctx.Controller()}, effects.OpponentsInTurnOrder(ctx.Game, ctx.Controller())...)
+			players := append([]uuid.UUID{ctx.Controller()}, effects.OtherPlayersInTurnOrder(ctx.Game, ctx.Controller())...)
 			for _, p := range players {
 				asks = append(asks, game.VoteAsk{
 					Voter:    p,
