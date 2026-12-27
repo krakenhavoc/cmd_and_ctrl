@@ -792,14 +792,47 @@
     return `${mins} min${clock}`;
   }
 
+  // A create whose answer never came, as when the connection drops: the
+  // server may have made the table all the same. It holds the tables this
+  // page knew before it and the name asked for, until a read says which.
+  let lostCreate: { known: Set<string>; name: string } | null = null;
+
+  // foundLostCreate looks for that table. When it is there the create did
+  // work, so the form closes on it, and pressing create again can't make
+  // a second one. A read that answers without it settles the question too.
+  async function foundLostCreate(): Promise<boolean> {
+    const lost = lostCreate;
+    if (!lost) return false;
+    let list: GameMeta[];
+    try {
+      list = await listGames();
+    } catch {
+      return false;
+    }
+    if (lostCreate !== lost) return false;
+    lostCreate = null;
+    const made = list.find(
+      (g) => g.is_creator && !lost.known.has(g.id) && (!lost.name || g.name === lost.name),
+    );
+    if (!made) return false;
+    justCreated = made.id;
+    createError = "";
+    newName = "";
+    newOpen = false;
+    await refresh();
+    return true;
+  }
+
   async function onCreate(e: SubmitEvent): Promise<void> {
     e.preventDefault();
     // A blank name is fine: the server picks one (#2630).
+    const name = newName.trim();
     busy = true;
     createError = "";
     try {
+      if (await foundLostCreate()) return;
       const withSetup = useLastSetup && setupFits;
-      const meta = await createGame(newName.trim(), {
+      const meta = await createGame(name, {
         ...(withSetup ? { setup: "last" as const } : {}),
         format: newFormat,
         bestOf: playsMatches(newFormat) ? newBestOf : 1,
@@ -814,6 +847,7 @@
         star: $starOffered && wantStar && !wantTwoHeadedGiant && !wantEmperor,
         casual: wantCasual,
       });
+      lostCreate = null;
       if (meta.invite_token) recentInvites.set(meta.id, meta.invite_token);
       if (meta.spectator_invite) recentSpectatorInvites.set(meta.id, meta.spectator_invite);
       justCreated = meta.id;
@@ -823,6 +857,10 @@
       newOpen = false;
       await refresh();
     } catch (err) {
+      if (!(err instanceof LobbyApiError)) {
+        lostCreate ??= { known: new Set(games.map((g) => g.id)), name };
+        if (await foundLostCreate()) return;
+      }
       createError = lobbyErrorMessage(err, "create failed");
     } finally {
       busy = false;
@@ -1618,6 +1656,7 @@
       .catch(() => undefined);
     const t = setInterval(() => {
       if (now.length > 0 || listError) void refresh();
+      if (!busy) void foundLostCreate();
     }, POLL_MS);
     const onFocus = (): void => void refresh();
     const onVisible = (): void => {

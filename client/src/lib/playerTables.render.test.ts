@@ -250,6 +250,88 @@ describe("the lobby's create flow for a signed-in player", () => {
     expect(mates[1]).not.toMatch(/at your last table/);
   });
 
+  // The connection can drop after the server made the table and before
+  // its answer arrives.
+  it("finds a table whose create lost its answer, and never makes a second one", async () => {
+    setSession(sess("identified", USER));
+    const old = { ...createdMeta, id: "old-table", name: "Friday" };
+    let created = false;
+    let offline = false;
+    const list = (): unknown => {
+      if (offline) throw new TypeError("Failed to fetch");
+      return { games: created ? [old, createdMeta] : [old] };
+    };
+    routes = {
+      "GET /games": list,
+      "GET /me": () => ({ admin: false }),
+      "GET /me/setup": () => ({ setup: null }),
+      "GET /bot/options": () => ({ enabled: true, tiers: [], decks: [] }),
+      "POST /games": () => {
+        created = offline = true;
+        throw new TypeError("Failed to fetch");
+      },
+      "GET /me/tablemates": () => ({ tablemates: [] }),
+    };
+    stubServer();
+    const { container } = render(Lobby as never, {} as never);
+    await settle();
+    click(container.querySelector<HTMLButtonElement>('button[aria-label="new table"]')!);
+    flushSync();
+    const name = container.querySelector<HTMLInputElement>('input[aria-label="game name"]')!;
+    name.value = "Friday";
+    name.dispatchEvent(new Event("input", { bubbles: true }));
+    flushSync();
+    const submit = async (): Promise<void> => {
+      container
+        .querySelector<HTMLFormElement>('form[aria-label="create game"]')!
+        .dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      await settle();
+    };
+    await submit();
+    // Still offline: the form is kept, and says so.
+    expect(container.querySelector(".nt-error")?.textContent).toBe("create failed");
+    expect(name.value).toBe("Friday");
+
+    offline = false;
+    await submit();
+    expect(posted.filter((p) => p.url === "/games")).toHaveLength(1);
+    expect(container.querySelector("form.new-table")).toBeNull();
+    expect(container.querySelectorAll("li.tcard")).toHaveLength(2);
+  });
+
+  it("creates on the second press when the first never reached the server", async () => {
+    setSession(sess("identified", USER));
+    let tries = 0;
+    routes = {
+      "GET /games": () => ({ games: tries > 1 ? [createdMeta] : [] }),
+      "GET /me": () => ({ admin: false }),
+      "GET /me/setup": () => ({ setup: null }),
+      "GET /bot/options": () => ({ enabled: true, tiers: [], decks: [] }),
+      "POST /games": () => {
+        if (++tries === 1) throw new TypeError("Failed to fetch");
+        return createdMeta;
+      },
+      "GET /me/tablemates": () => ({ tablemates: [] }),
+    };
+    stubServer();
+    const { container } = render(Lobby as never, {} as never);
+    await settle();
+    click(container.querySelector<HTMLButtonElement>('button[aria-label="new table"]')!);
+    flushSync();
+    const submit = async (): Promise<void> => {
+      container
+        .querySelector<HTMLFormElement>('form[aria-label="create game"]')!
+        .dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      await settle();
+    };
+    await submit();
+    expect(container.querySelector(".nt-error")?.textContent).toBe("create failed");
+    await submit();
+    expect(tries).toBe(2);
+    expect(container.querySelector("form.new-table")).toBeNull();
+    expect(container.querySelectorAll("li.tcard")).toHaveLength(1);
+  });
+
   it("takes the creator's seat with their own session", async () => {
     setSession(sess("identified", USER));
     routes = {
