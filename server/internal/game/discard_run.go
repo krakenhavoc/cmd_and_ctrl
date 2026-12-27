@@ -164,7 +164,9 @@ func (g *Game) discardRunLocked(
 	// opponent discards", and Momentum Breaker's discard for the seats
 	// that could not sacrifice are restore points while they wait. Since
 	// #4361 S7b no leg can carry a closure (queueDiscardPromptLocked).
-	return g.runPromptsLocked(asks, func(seat, run uuid.UUID) bool {
+	// CR 801.10: a player out of the effect's range of influence is not
+	// asked.
+	return g.runPromptsLocked(g.effectReachesAllLocked(asks), func(seat, run uuid.UUID) bool {
 		// CR 701.9a's "as many as you can": a seat with an empty hand
 		// is asked nothing and gets no leg, and a seat that has left
 		// the game can never answer. Both are
