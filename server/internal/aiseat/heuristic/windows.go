@@ -221,6 +221,10 @@ func (p *Policy) leftoverEligible(st *state, m legal.Move) bool {
 		// #7061 (own_cast_life.go): it costs life as well as mana.
 		return false
 	}
+	if p.leftoverFaceUp(st, m) {
+		// #9111 (face_up_timing.go): a turn-face-up paid in mana.
+		return true
+	}
 	return p.costsOnlyManaAndTaps(st, m)
 }
 
