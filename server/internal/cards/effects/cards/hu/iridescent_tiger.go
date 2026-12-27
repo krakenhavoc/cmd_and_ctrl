@@ -25,7 +25,7 @@ func init() {
 		Name:         "Iridescent Tiger",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.AllOf(effects.Self, effects.GeologicalAppraiserWasCast), "Iridescent Tiger — add {W}{U}{B}{R}{G}",
+			effects.WhenThisEntersIf(effects.AllOf(effects.GeologicalAppraiserWasCast), "Iridescent Tiger — add {W}{U}{B}{R}{G}",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					if ctx.CastProvenance().FromZone == "" {

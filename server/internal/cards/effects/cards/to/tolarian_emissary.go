@@ -20,7 +20,7 @@ func init() {
 		OptionalCosts:   []game.AdditionalCost{effects.Kicker("{1}{W}")},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedAtLeast(1)),
+				effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedAtLeast(1)),
 					"Tolarian Emissary — kicked, destroy target enchantment",
 					effects.Do(effects.Instruction(effects.S82OldB648DestroyTheTarget))),
 				effects.TargetPermanent("target enchantment", effects.Enchantment())),

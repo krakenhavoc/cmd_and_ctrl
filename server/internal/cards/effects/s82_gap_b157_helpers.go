@@ -17,7 +17,7 @@ import (
 // if it has left (CR 608.2h).
 func GapB157RaidDamage(name string, n int) game.TriggeredAbility {
 	return TriggerWithPurpose(Targeting(
-		On(game.EventETB, AllOf(Self, TmcB6YouAttackedThisTurn),
+		WhenThisEntersIf(AllOf(TmcB6YouAttackedThisTurn),
 			name+" — Raid: damage to any target",
 			Do(If{Cond: AvatarB11CondYouAttacked{}, Then: []Applier{
 				Instruction(func(ctx *Context) error {

@@ -37,7 +37,7 @@ func init() {
 		Activated:       []effects.ActivatedAbility{effects.Ninjutsu("{2}{U}{U}")},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.InterveningIf(thousandFacedShadowAttacking,
-				effects.On(game.EventETB, effects.AllOf(effects.Self, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				effects.WhenThisEntersIf(effects.AllOf(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return thousandFacedShadowEnteredFromHand(g, source.InstanceID) && source.AttackingTarget != uuid.Nil
 				}),
 					"Thousand-Faced Shadow — create a token that's a copy of another target attacking creature, tapped and attacking",

@@ -21,7 +21,7 @@ func init() {
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{2}{W}")},
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerWithPurpose(effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedAtLeast(1)),
+			effects.TriggerWithPurpose(effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedAtLeast(1)),
 				"Sergeant-at-Arms — kicked: create two 1/1 white Soldier creature tokens",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Soldier"), N: 2})), game.Purpose{Tokens: 2}),
 		},

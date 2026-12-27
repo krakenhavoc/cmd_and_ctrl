@@ -36,7 +36,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverThisAttacks("Ran and Shaw — firebending 2", effects.Do(effects.NewFirebending(2))),
-			effects.On(game.EventETB, effects.AllOf(effects.Self, effects.GeologicalAppraiserWasCast, ranAndShawGraveyardHasThree), label,
+			effects.WhenThisEntersIf(effects.AllOf(effects.GeologicalAppraiserWasCast, ranAndShawGraveyardHasThree), label,
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					if effects.AvB12DragonOrLessonCardsInGraveyard(g, item.Controller, ctx.TextSubtype("Dragon")) < 3 {

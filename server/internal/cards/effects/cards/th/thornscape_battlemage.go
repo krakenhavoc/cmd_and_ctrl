@@ -29,10 +29,10 @@ func init() {
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: effects.Kickers("{R}", "{W}"),
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerWithPurpose(effects.Targeting(effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedWith("{R}")),
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedWith("{R}")),
 				"Thornscape Battlemage — kicked with {R}, 2 damage to any target",
 				effects.SourceDealsDamageToEachLegalTarget(2)), effects.TargetAny()), effects.ForTargets(effects.DamageToTarget(0, 2))),
-			effects.Targeting(effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedWith("{W}")),
+			effects.Targeting(effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedWith("{W}")),
 				"Thornscape Battlemage — kicked with {W}, destroy target artifact",
 				effects.DestroyChosenPermanent), effects.TargetPermanent("target artifact", effects.Artifact())),
 		},
