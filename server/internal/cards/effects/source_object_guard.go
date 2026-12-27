@@ -185,3 +185,26 @@ func SourcePowerOrLastKnown(ctx *Context) int {
 	}
 	return info.Power
 }
+
+// SourceToughnessOrLastKnown is "its toughness" for the resolving ability's
+// own source, read the way SourcePowerOrLastKnown reads its power.
+func SourceToughnessOrLastKnown(ctx *Context) int {
+	info, ok := ctx.SourcePermanent()
+	if !ok {
+		return 0
+	}
+	return info.Toughness
+}
+
+// thisObject is the resolving ability's source as the object that deals the
+// damage "this creature deals" (DealDamage.SourceObject): a source that has
+// left still deals it, as it last existed (CR 113.7a, 608.2h), and a card
+// that has come back is another object (CR 400.7). Nil when the source was
+// never a permanent.
+func thisObject(ctx *Context) *game.ObjectRef {
+	ref, ok := ctx.SourceRef()
+	if !ok {
+		return nil
+	}
+	return &ref
+}
