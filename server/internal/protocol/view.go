@@ -3226,6 +3226,13 @@ type StackItemView struct {
 	// #7855), that spell's stack id. It has no target to say so. Empty
 	// on every other item.
 	CountersSpell string `json:"counters_spell,omitempty"`
+	// CountersItem is, on a triggered item that counters the spell or
+	// ability that made a permanent its target (ward, printed, granted or
+	// face-down, and Kira's; #9176), that item's stack id. It has no
+	// target to say so. A ward's counter waits on a payment, so the item
+	// may yet resolve. Empty on every other item, a CountersSpell one
+	// included.
+	CountersItem string `json:"counters_item,omitempty"`
 	// DamageCantBePrevented is true for a spell whose own text says
 	// its damage can't be prevented, under its condition as it stands
 	// now (Combust; Banefire with X of 5 or more; ADR 0107 §5
@@ -13819,6 +13826,8 @@ func viewOfStackItemsInStackOrder(g *game.Game) []StackItemView {
 		v.CantBeCountered = g.AbilityCantBeCounteredForEffect(item.ID) // #2014
 		if id, ok := g.CounteredSpellForEffect(item); ok {
 			v.CountersSpell = id.String() // #7855
+		} else if id, ok := g.CounteredItemForEffect(item); ok {
+			v.CountersItem = id.String() // #9176
 		}
 		entries = append(entries, entry{item.Seq, v})
 	}

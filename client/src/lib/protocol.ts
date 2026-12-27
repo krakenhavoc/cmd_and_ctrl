@@ -3148,6 +3148,10 @@ export interface StackItemView {
   // triggered it ("counter that spell": Chalice of the Void), that
   // spell's stack id. Absent on every other item.
   counters_spell?: string;
+  // #9176: on a triggered item that counters the spell or ability that made
+  // a permanent its target (ward, Kira), that item's stack id. A ward's
+  // counter waits on a payment. Absent on every other item.
+  counters_item?: string;
   // ADR 0107 §5: the spell's own "the damage can't be prevented", under
   // its condition as it stands now (Combust; Banefire with X of 5 or
   // more). Absent when false.

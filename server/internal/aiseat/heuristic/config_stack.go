@@ -197,6 +197,12 @@ type StackConfig struct {
 	// under a Chalice trigger dooms its target, and the bot sacrificed
 	// Drowner of Hope "dying anyway" to a Swords the Chalice countered.
 	DoomSkipsCounteredSpells bool
+	// DoomWaitsForWard leaves out of the same read a spell or ability that
+	// a ward trigger still above it may counter (its counters_item names
+	// it), until that trigger has left the stack (doom_ward.go, #9176).
+	// On in DefaultConfig; off in BaselineConfig and as the arena's
+	// `heuristic-without:DoomWaitsForWard`.
+	DoomWaitsForWard bool
 	// RemovalPastCounter casts held removal while its pick's controller
 	// can't pay for a counter ability it has on the battlefield.
 	RemovalPastCounter bool
@@ -314,6 +320,8 @@ func stackDefaults(c *StackConfig) {
 	c.PriceStackRemoval = true
 	// #7855: a spell a Chalice trigger counters dooms nothing.
 	c.DoomSkipsCounteredSpells = true
+	// #9176: nor, for now, one a ward trigger may counter.
+	c.DoomWaitsForWard = true
 	// #6691: an opponent's stack item releases it only when the item
 	// targets its pick.
 	c.HoldRemovalThroughStack = true
@@ -370,6 +378,7 @@ func stackBaseline(c *StackConfig) {
 	c.StackDestroyRows = false
 	c.StackSelfSacrifice = false
 	c.DoomSkipsCounteredSpells = false
+	c.DoomWaitsForWard = false
 	c.HoldRemovalThroughStack = false
 	c.CastPunisherReleasesHold = false
 	c.CounterGuardsKill = false

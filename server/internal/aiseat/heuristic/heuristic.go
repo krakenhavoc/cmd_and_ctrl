@@ -514,6 +514,8 @@ type state struct {
 	// doomSkipsCountered is Config.DoomSkipsCounteredSpells
 	// (doom_countered.go, #7855).
 	doomSkipsCountered bool
+	// doomWaitsForWard is Config.DoomWaitsForWard (doom_ward.go, #9176).
+	doomWaitsForWard bool
 	// passingControl is Config.PricePassingControl (passing_control.go,
 	// #6924).
 	passingControl bool
@@ -677,6 +679,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		goadEndsNoThreat: p.cfg.GoadEndsNoThreat,
 		// #7855 (doom_countered.go).
 		doomSkipsCountered: p.cfg.DoomSkipsCounteredSpells,
+		// #9176 (doom_ward.go).
+		doomWaitsForWard: p.cfg.DoomWaitsForWard,
 		// #6724 (own_attack_pumps.go).
 		ownAttackPumps: p.cfg.OwnAttackPumps,
 		// #7058 (activated_pumps_kill.go).
