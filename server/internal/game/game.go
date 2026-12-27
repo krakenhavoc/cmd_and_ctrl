@@ -862,6 +862,13 @@ type Game struct {
 	// declaration whose triggers have already fired.
 	blocksDeclared map[uuid.UUID]bool
 
+	// blocksHeld is the players whose declaration is complete but not
+	// announced, because a teammate is still declaring under shared team
+	// turns (CR 805.10d, #9085). They move to blocksDeclared when it is
+	// announced. Cleared and carried as blocksDeclared is; empty at any
+	// other table.
+	blocksHeld map[uuid.UUID]bool
+
 	// blockDeclarationClosed is whether this combat's CR 509.1
 	// declaration AS A WHOLE is over (#2021, ADR 0045 Decision 74):
 	// set the moment every player defending at that moment has

@@ -723,6 +723,15 @@ type GameSnapshot struct {
 	// schema bump.
 	BlocksDeclared map[uuid.UUID]bool `json:"blocksDeclared,omitempty"`
 
+	// BlocksHeld is the players who have declared and whose announcement
+	// waits for a teammate (#9085, Game.blocksHeld). Written only at a
+	// Two-Headed Giant table with one defender done and the other
+	// declaring. They are not in BlocksDeclared, so a binary that drops
+	// the key asks them to finish again. A file written before it
+	// restores as empty: that binary announced each declaration as it
+	// completed. No schema bump.
+	BlocksHeld map[uuid.UUID]bool `json:"blocksHeld,omitempty"`
+
 	// BlockDeclarationClosed is whether this combat's CR 509.1
 	// declaration as a whole is over (#2021,
 	// Game.blockDeclarationClosed): every player defending when it
@@ -3226,6 +3235,7 @@ func (g *Game) captureSnapshotEventsLocked(copyEvents bool) *GameSnapshot {
 	s.AttackDefenders = copyUUIDPairMap(g.attackDefenders)
 	s.AttackBands = copyUUIDPairMap(g.attackBands)
 	s.BlocksDeclared = copyBoolMap(g.blocksDeclared)
+	s.BlocksHeld = copyBoolMap(g.blocksHeld)
 	s.BlockDeclarationClosed = g.blockDeclarationClosed
 	s.AttacksDeclared = g.attacksDeclared
 	s.CombatHadAttackers = g.combatHadAttackers
@@ -4718,6 +4728,7 @@ func (s *GameSnapshot) restoreGame() *Game {
 	g.attackDefenders = copyUUIDPairMap(s.AttackDefenders)
 	g.attackBands = copyUUIDPairMap(s.AttackBands)
 	g.blocksDeclared = copyBoolMap(s.BlocksDeclared)
+	g.blocksHeld = copyBoolMap(s.BlocksHeld)
 	g.blockDeclarationClosed = s.BlockDeclarationClosed
 	g.attacksDeclared = s.AttacksDeclared
 	g.combatHadAttackers = s.CombatHadAttackers

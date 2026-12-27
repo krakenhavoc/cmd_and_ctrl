@@ -526,6 +526,7 @@ func (g *Game) cloneLocked() *Game {
 	// finish_blocks reopens it, so the attacker they had not blocked
 	// is not "unblocked" to ninjutsu until they choose again.
 	out.blocksDeclared = copyBoolMap(g.blocksDeclared)
+	out.blocksHeld = copyBoolMap(g.blocksHeld)
 	// #2021: and whether the declaration as a whole is over, for the
 	// same reason.
 	out.blockDeclarationClosed = g.blockDeclarationClosed
@@ -1619,6 +1620,7 @@ func (g *Game) RestoreFrom(src *Game) {
 	g.attackDefenders = src.attackDefenders
 	g.attackBands = src.attackBands
 	g.blocksDeclared = src.blocksDeclared
+	g.blocksHeld = src.blocksHeld
 	g.blockDeclarationClosed = src.blockDeclarationClosed
 	g.attacksDeclared = src.attacksDeclared
 	g.combatHadAttackers = src.combatHadAttackers

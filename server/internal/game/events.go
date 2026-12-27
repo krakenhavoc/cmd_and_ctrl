@@ -1528,7 +1528,9 @@ const (
 	// Emitted by completeBlockDeclarationLocked (block_completion.go),
 	// AFTER that defender's EventBlock / EventBecomesBlocked in the same
 	// batch, so the blocked record is written by the time the harvester
-	// asks it. It is the trigger point for CR 509.3's "whenever ~
+	// asks it. Under shared team turns both teammates' blocks, then both
+	// of these, go out when the second of them completes (CR 805.10d,
+	// #9085). It is the trigger point for CR 509.3's "whenever ~
 	// attacks and isn't blocked": such an ability watches this kind and
 	// asks whether its creature is attacking Actor and unblocked
 	// (effects.attacksAndIsNotBlocked). A creature put onto the
