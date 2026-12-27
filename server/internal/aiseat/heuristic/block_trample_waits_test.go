@@ -89,18 +89,38 @@ func TestATramplerChumpThatStartsAKillingGangIsKept(t *testing.T) {
 	for i, n := range []string{"Arbor Elf", "Wolf", "Goreclaw, Terror of Qal Sisma", "Eternal Witness"} {
 		cards = append(cards, creature(cardID(950+i), 3, n, 2, 2))
 	}
-	var moves []legal.Move
+	var humans []string
 	for i := 0; i < 7; i++ {
 		h := creature(cardID(20+i), 0, "Human", 3, 3, plainToken)
 		cards = append(cards, h)
-		moves = append(moves, blockMove(t, 0, h.InstanceID, ghalta.InstanceID))
+		humans = append(humans, h.InstanceID)
 	}
-	moves = append(moves, finishBlocksMove(0))
-	v := newView([]protocol.PlayerView{newSeat(0, withLife(29)), newSeat(1, withEliminated()), newSeat(2, withEliminated()), newSeat(3, withLife(45))},
-		withBattlefield(cards...), withTurn(8, 3, "declare_blockers"))
 	for name, tweak := range map[string]func(*heuristic.Config){"on": nil, "off": func(c *heuristic.Config) { c.BlockNextAttackTrampleWaits = false }} {
-		if d := decideWith(t, input(0, v, moves...), tweak); d.Index == len(moves)-1 {
-			t.Errorf("switch %s: no block (%s); want a Human in front of Ghalta", name, d.Reason)
+		// Declare blocks one at a time, as the seat does, until it is done.
+		board := append([]protocol.CardView(nil), cards...)
+		on := 0
+		for step := 0; step < len(humans)+1; step++ {
+			var moves []legal.Move
+			var free []int
+			for i := range board {
+				if board[i].Name == "Human" && board[i].BlockingTarget == "" {
+					moves = append(moves, blockMove(t, 0, board[i].InstanceID, ghalta.InstanceID))
+					free = append(free, i)
+				}
+			}
+			moves = append(moves, finishBlocksMove(0))
+			v := newView([]protocol.PlayerView{newSeat(0, withLife(29)), newSeat(1, withEliminated()), newSeat(2, withEliminated()), newSeat(3, withLife(45))},
+				withBattlefield(board...), withTurn(8, 3, "declare_blockers"))
+			d := decideWith(t, input(0, v, moves...), tweak)
+			if d.Index < 0 || d.Index >= len(free) {
+				break
+			}
+			board[free[d.Index]].BlockingTarget = ghalta.InstanceID
+			on++
+		}
+		// Three Human 3/3s deal Ghalta's 8 toughness.
+		if on < 3 {
+			t.Errorf("switch %s: %d Humans block Ghalta; want the gang of three or more that kills it", name, on)
 		}
 	}
 }
