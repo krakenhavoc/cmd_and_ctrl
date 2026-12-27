@@ -151,6 +151,12 @@ func TestMatchViewScoreAndSideboarding(t *testing.T) {
 	if err := g.ChoosePlayFirst(bob, false); err != nil {
 		t.Fatal(err)
 	}
+	// Only the chooser learns that a choice was made (#9374).
+	for viewer, want := range map[string]int{alice.String(): 0, bob.String(): 1, SpectatorViewerID: 0} {
+		if got := FilterViewFor(ViewOfGame(g), viewer).Match.Sideboarding.PlayFirstChoices; got != want {
+			t.Errorf("%s reads %d choices, want %d", viewer, got, want)
+		}
+	}
 	if err := g.SetSideboardReady(alice, true); err != nil {
 		t.Fatal(err)
 	}

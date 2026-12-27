@@ -39,6 +39,8 @@
     viewerSeat,
     error = "",
     connected = true,
+    playFirst = sideboarding.play_first !== false,
+    playFirstUnsent = false,
     onSetDeck,
     onChoosePlayFirst,
     onReady,
@@ -54,6 +56,10 @@
     error?: string;
     /** Whether a deck sent now would reach the server. */
     connected?: boolean;
+    /** The play-or-draw choice to show: the player's own, until the server has it (PlayFirstPick). */
+    playFirst?: boolean;
+    /** That choice is waiting for the connection. */
+    playFirstUnsent?: boolean;
     onSetDeck: (main: string[]) => void;
     onChoosePlayFirst: (playFirst: boolean) => void;
     onReady: (ready: boolean) => void;
@@ -87,7 +93,6 @@
   const chooserName = $derived(
     seats.find((s) => s.seat === sideboarding.chooser_seat)?.name ?? "The other player",
   );
-  const playFirst = $derived(sideboarding.play_first !== false);
   const nextGame = $derived(match.game + 1);
 
   function move(line: PoolLine): void {
@@ -213,6 +218,9 @@
           />
           Draw first
         </label>
+        <p class="choice-note unsent" aria-live="polite">
+          {#if playFirstUnsent}Not connected. Your choice is sent as soon as you are back.{/if}
+        </p>
       {:else}
         <p class="choice-note">
           {chooserName} chooses, and you will see the choice when the game starts.
@@ -257,7 +265,7 @@
           <button
             type="button"
             class="primary"
-            disabled={problem !== "" || unsent}
+            disabled={problem !== "" || unsent || playFirstUnsent}
             onclick={() => onReady(true)}>{L.sideboardReady}</button
           >
         {/if}
@@ -384,6 +392,13 @@
     padding: 0 6px;
     color: var(--fg-muted);
     font-size: 12px;
+  }
+  /* Its own line under the two choices, and no room taken while empty. */
+  .choice-note.unsent {
+    flex-basis: 100%;
+  }
+  .choice-note.unsent:empty {
+    display: none;
   }
   .choice label {
     display: inline-flex;

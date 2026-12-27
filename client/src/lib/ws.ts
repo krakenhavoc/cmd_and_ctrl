@@ -223,12 +223,13 @@ export function isTerminalClose(code: number): boolean {
 }
 
 // RESENT_ACTIONS are sent again by the client once it is back: a setting on
-// every connection, a sideboarding deck by its sheet (#9130). So a lost one
-// is no news to the player.
+// every connection, a sideboarding deck by its sheet (#9130), the play-or-draw choice by
+// PlayFirstPick (#9374). So a lost one is no news to the player.
 const RESENT_ACTIONS: ReadonlySet<ActionType> = new Set<ActionType>([
   "set_auto_answers",
   "set_trigger_order_preference",
   "set_match_deck",
+  "choose_play_first",
 ]);
 
 // CLOSE_ADMIN_MODE_CHANGED is the server's close when a person's admin
