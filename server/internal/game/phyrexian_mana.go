@@ -2,6 +2,7 @@ package game
 
 import (
 	"fmt"
+	"slices"
 
 	"github.com/google/uuid"
 )
@@ -41,9 +42,10 @@ import (
 //
 // The engine, not the caster, decides WHICH symbols those are, because
 // the count is the only part a player cares about: the symbols a
-// life payment can save go first (see PhyrexianLifePlan). Choosing
-// between two symbols the pool can both pay changes nothing but which
-// colour of mana is left floating.
+// life payment can save go first, then the narrowest (see
+// PhyrexianLifePlan). A printed cost never has two different Phyrexian
+// symbols, but under K'rrik's grant (ADR 0131) a {B} and a {B/G} both
+// take life, and striking the {B} leaves a cost any Forest pays.
 //
 // # What it costs
 //
@@ -99,8 +101,10 @@ func (c ParsedCost) printedPhyrexianSymbols() int {
 // struck out — the ones the caster announced they are paying with
 // life — and the life that costs (CR 107.4f: 2 each).
 //
-// Which n: the symbols the pool holds no mana for go FIRST, in
-// printed order, then the rest in printed order. A caster who says
+// Which n: the symbols the pool holds no mana for go FIRST, then the
+// rest. Inside each group the narrowest symbol goes first
+// (lifeStrikeWidth: a K'rrik {B} before a {B/G}, #9258), then printed
+// order. A caster who says
 // "one symbol, by life" therefore never has the engine spend the life
 // on a pip they could have paid and leaves one they cannot — and a
 // caster with a full pool who wants the free cast anyway (Gitaxian
@@ -126,15 +130,14 @@ func PhyrexianLifePlan(cost ParsedCost, pool ManaPool, ctx ManaSpendContext, n i
 	}
 	spendable := spendOrder(pool, ctx.narrowedBy(cost))
 	// Rank the Phyrexian symbols: pass 0 is the ones no token in the
-	// pool could pay, pass 1 is the rest. The marks are sized by the
-	// cost, never by n.
+	// pool could pay, pass 1 is the rest. Inside a pass the narrowest
+	// symbol goes first (lifeStrikeWidth), then printed order. The marks
+	// are sized by the cost, never by n.
 	struck := make([]bool, len(cost.Required))
 	nStruck := 0
 	for pass := 0; pass < 2 && nStruck < n; pass++ {
+		var cands []int
 		for i, req := range cost.Required {
-			if nStruck == n {
-				break
-			}
 			if !req.PaysWithLife() || struck[i] {
 				continue
 			}
@@ -147,6 +150,15 @@ func PhyrexianLifePlan(cost ParsedCost, pool ManaPool, ctx ManaSpendContext, n i
 			}
 			if payable == (pass == 0) {
 				continue
+			}
+			cands = append(cands, i)
+		}
+		slices.SortStableFunc(cands, func(a, b int) int {
+			return lifeStrikeWidth(cost.Required[a]) - lifeStrikeWidth(cost.Required[b])
+		})
+		for _, i := range cands {
+			if nStruck == n {
+				break
 			}
 			struck[i] = true
 			nStruck++
@@ -164,6 +176,26 @@ func PhyrexianLifePlan(cost ParsedCost, pool ManaPool, ctx ManaSpendContext, n i
 		out.Required = append(out.Required, req)
 	}
 	return out, nStruck * PhyrexianLifePerSymbol
+}
+
+// lifeStrikeWidth is how many kinds of mana pay a life-payable symbol:
+// its colours, plus one for a twobrid's {2} half, and more than any
+// colour count for a slot any mana pays. PhyrexianLifePlan strikes the
+// narrowest first (#9258). When one symbol's colours are a subset of
+// another's, every source that pays the narrow one pays the wide one
+// too, so striking the narrow one leaves a cost that is never harder to
+// pay. Under K'rrik, a {B/G}{B} claiming one symbol strikes the {B},
+// and a Forest pays the {B/G}; in printed order the {B/G} went, and the
+// {B} left was refused with no Swamp.
+func lifeStrikeWidth(r ColorRequirement) int {
+	if r.AnyMana {
+		return 1 << 8
+	}
+	w := len(r.Options)
+	if r.HasNumericAlt {
+		w++
+	}
+	return w
 }
 
 // strikePhyrexianLifeLocked is the announce half of the one
