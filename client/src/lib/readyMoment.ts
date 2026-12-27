@@ -91,9 +91,8 @@ export type ReadyMotion = "full" | "still";
 // readyMotion folds the signals. Any one of them makes the moment still:
 // the animations master switch off, the setting `accessibility.reduceMotion`
 // (which sets data-reduce-motion), or the OS's `prefers-reduced-motion`.
-// The caller passes every signal, since accessibility.reduceMotion is
-// never pushed into animations.ts. The CSS carries the media query again
-// for the frames before the settings load.
+// The caller passes every signal. The CSS carries the media query again for
+// the frames before the settings load.
 export function readyMotion(s: {
   enabled: boolean;
   reduceMotion: boolean;

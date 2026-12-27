@@ -316,10 +316,16 @@
    longer duration animates every property of every element, and a style set
    and measured in the same frame (rowFit.ts) reads the old value back. The
    land strip then took its overlapped width for its spread one and hid
-   half the lands. An animation keeps 0.01ms so it still ends. */
-:root[data-reduce-motion="1"] * {
+   half the lands. An animation keeps 0.01ms so it still ends, and runs once: a looping
+   pulse cut to 0.01ms and left looping flashes at every frame. */
+:root[data-reduce-motion="1"],
+:root[data-reduce-motion="1"] *,
+:root[data-reduce-motion="1"] *::before,
+:root[data-reduce-motion="1"] *::after {
   animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
   transition-duration: 0s !important;
+  scroll-behavior: auto !important;
 }
 
 /* The OS preference holds from first paint, before the settings load and

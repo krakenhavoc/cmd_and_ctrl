@@ -288,8 +288,9 @@ with `animations.speed`.
 **Reduced motion is honoured three ways**, and new motion must respect all of
 them: the setting `accessibility.reduceMotion` (seeded from and kept in step
 with the OS signal, `lib/settings.ts`) sets `data-reduce-motion="1"`, which
-cuts every animation and transition in `app.css`; `animations.enabled` gates the
-game animations; and components with their own keyframes add an
+cuts every animation and transition in `app.css` and runs a loop once;
+`animations.enabled` gates the game animations, and either signal turns it off in
+`lib/animations.ts` (ask `reducedMotion(settings)` in code); and components with their own keyframes add an
 `@media (prefers-reduced-motion: reduce)` block. Information that motion
 carries must still arrive without it (ADR 0119 §3: the outcome badge shows; the
 flight does not).

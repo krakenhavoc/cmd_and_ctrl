@@ -240,7 +240,7 @@
   import { createCueTracker, turnBeginCue } from "../lib/interfaceCues";
   import { createVoiceCueTracker } from "../lib/fx/voiceCues";
   import { speakCue } from "../lib/fx/voiceWiring";
-  import { openSettings, settings, toggleMutedSetting } from "../lib/settings";
+  import { openSettings, reducedMotion, settings, toggleMutedSetting } from "../lib/settings";
   import {
     autopassSuspended,
     blockDeclarationPending,
@@ -1651,7 +1651,7 @@
       combatMotion({
         enabled: st.animations.enabled,
         combat: st.animations.combat,
-        reduceMotion: st.accessibility.reduceMotion,
+        reduceMotion: reducedMotion(st),
       }),
       typeof document === "undefined" ? undefined : document.visibilityState,
     );

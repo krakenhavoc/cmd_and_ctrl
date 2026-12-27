@@ -21,7 +21,7 @@
   import { scryfallImageURL } from "../../cardImage";
   import { targeting, isLegalPlayerTarget, isPicked } from "../../targeting";
   import { joinNames, stackTargets } from "../../stackTargetMarks";
-  import { settings } from "../../settings";
+  import { reducedMotion, settings } from "../../settings";
   import {
     LIFE_POPUP_MAX_LINES,
     emptyLifeTracker,
@@ -303,7 +303,7 @@
         combatMotion({
           enabled: st.animations.enabled,
           combat: st.animations.combat,
-          reduceMotion: st.accessibility.reduceMotion,
+          reduceMotion: reducedMotion(st),
         }),
         typeof document === "undefined" ? undefined : document.visibilityState,
       ),

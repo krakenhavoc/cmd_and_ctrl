@@ -503,8 +503,7 @@ export function streakSegment(from: StrikeBox, to: StrikeBox): StreakSegment | n
 
 // combatMotion is true only when every setting allows the strikes: the
 // animations master switch, the combat toggle, and not reduced motion
-// (ADR 0134 §5). accessibility.reduceMotion is never pushed into
-// animations.ts, so the caller passes all three from the settings store.
+// (ADR 0134 §5). The caller passes all three from the settings store.
 export function combatMotion(s: {
   enabled: boolean;
   combat: boolean;

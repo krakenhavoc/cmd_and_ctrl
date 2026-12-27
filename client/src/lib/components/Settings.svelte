@@ -1576,8 +1576,8 @@
               {#if isFresh("accessibility.reduceMotion")}<span class="saved">✓ saved</span>{/if}
             </label>
             <p class="help">
-              Follows your OS <em>prefers-reduced-motion</em> setting by default. Flipping this here overrides
-              that for this site only.
+              Motion is always reduced when your device asks for it. Turn this on to reduce it on
+              this site only.
             </p>
 
             <label class="slider-row">
