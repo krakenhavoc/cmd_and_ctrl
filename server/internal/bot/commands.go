@@ -102,7 +102,7 @@ func commandDefinitions() []*discordgo.ApplicationCommand {
 			Options: []*discordgo.ApplicationCommandOption{
 				{
 					Name:        "link",
-					Description: "Archidekt or Moxfield deck link. Leave it out to paste the list instead.",
+					Description: "Archidekt deck link. For Moxfield, or any other site, leave it out and paste the list.",
 					Type:        discordgo.ApplicationCommandOptionString,
 					Required:    false,
 					MaxLength:   300,
@@ -115,7 +115,7 @@ func commandDefinitions() []*discordgo.ApplicationCommand {
 			Options: []*discordgo.ApplicationCommandOption{
 				{
 					Name:        "link",
-					Description: "Archidekt or Moxfield deck link. Leave it out to paste the list instead.",
+					Description: "Archidekt deck link. For Moxfield, or any other site, leave it out and paste the list.",
 					Type:        discordgo.ApplicationCommandOptionString,
 					Required:    false,
 					MaxLength:   300,

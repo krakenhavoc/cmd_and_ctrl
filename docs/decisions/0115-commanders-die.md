@@ -134,7 +134,7 @@ The fix is the smallest one that holds. When `resetAsNewObjectLocked` mints a ne
 
 - **Caveats that come off:** Rest in Peace, Leyline of the Void's second caveat, and Sauron, Lord of the Rings's caveat. If Sauron lands before PR 4, PR 4 lifts its caveat. If it lands after PR 3, it ships without one.
 - **Comments rewritten, behaviour now as printed:** Agent of the Iron Throne (a commander's death drains), Phyrexian Rebirth (a destroyed commander counts), The Battle of Bywater, `b17FoodPerCreatureYouControl`, God-Eternal Oketra, The Locust God, Underworld Cerberus, `b15ReturnListedCardsFromGraveyardToHand`, Liesa, Stone of Erech, Cosmic Intervention.
-- **Unchanged:** Sanctum of Eternity and every bounce or tuck (CR 903.9b), and Command Beacon (it moves a commander out of the command zone).
+- **Unchanged:** Sanctum of Eternity and every bounce or tuck (CR 903.9b), and Command Beacon (it moves a commander out of the command zone; since #8876 it does not ask).
 - Every "dies", "put into a graveyard" and exile-matters card in the catalog now sees commanders without a change of its own, because each one reads `EventLTB` and `EventZoneMove` and those now name the graveyard or exile.
 
 ### 10. Which tests change

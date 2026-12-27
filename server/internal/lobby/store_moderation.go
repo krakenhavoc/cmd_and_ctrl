@@ -56,6 +56,9 @@ type ReportLine struct {
 	Author string `json:"author"`
 	Text   string `json:"text"`
 	At     string `json:"at"`
+	// Reported says whether the reported party wrote the line. Nil on a
+	// report filed before #8862, which never recorded it.
+	Reported *bool `json:"reported,omitempty"`
 }
 
 // ReportRecord is one player_reports row.

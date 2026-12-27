@@ -53,7 +53,8 @@ import { get, type Readable } from "svelte/store";
 import { createPracticeTable, leavePracticeTable } from "./api";
 import { guardedWritable } from "./guardedStore";
 import { navigate, route, type Route } from "./router";
-import { currentSession, savedIdentity, setSession, type Session } from "./session";
+import { lobbyErrorMessage } from "./serverFull";
+import { currentSession, LobbyApiError, savedIdentity, setSession, type Session } from "./session";
 import { isPassMode, settings, type PassMode, type Settings } from "./settings";
 import { isTableLayout } from "./tableLayout";
 
@@ -321,6 +322,30 @@ export async function startPractice(): Promise<string> {
   setSession(practice);
   settings.update((s) => withSettings(s, FORCED_SETTINGS));
   return rec.gameID;
+}
+
+/**
+ * replayPractice opens a fresh practice game from anywhere. From the
+ * practice table itself it takes that table's place in the history: the
+ * old game ends as the new one opens, so Back must not lead to it (#8907).
+ */
+export function replayPractice(): void {
+  if (active !== null) navigate("#/practice", { replace: true });
+  else navigate("#/practice");
+}
+
+const TOO_MANY_PRACTICE_GAMES =
+  "That’s several practice games in a few minutes. Wait a few minutes, then try again.";
+
+/**
+ * practiceErrorMessage is what #/practice shows when no game opened. The
+ * limiter's 429 says only "too many requests".
+ */
+export function practiceErrorMessage(err: unknown): string {
+  if (err instanceof LobbyApiError && err.status === 429 && err.message === "too many requests") {
+    return TOO_MANY_PRACTICE_GAMES;
+  }
+  return lobbyErrorMessage(err, "could not open a practice game — try again");
 }
 
 /**
