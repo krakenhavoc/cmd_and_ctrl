@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { joinCodeError } from "../lib/joinCodeError";
   import { onMount, tick, untrack } from "svelte";
   import { SvelteMap } from "svelte/reactivity";
   import { get } from "svelte/store";
@@ -220,7 +221,7 @@
       joinInput = "";
       await refresh();
     } catch (err) {
-      joinError = lobbyErrorMessage(err, "could not join with that code");
+      joinError = joinCodeError(err);
     } finally {
       joining = false;
     }

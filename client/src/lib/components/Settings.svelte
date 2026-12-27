@@ -55,7 +55,7 @@
   import HintSlot from "./hints/HintSlot.svelte";
   import { showAllTipsAgain } from "../hints/runtime";
   import { L } from "../labels";
-  import { navigate } from "../router";
+  import { replayPractice } from "../practiceTable";
   import { configuredShops } from "../shopLinksStore";
   import { SHOP_DISCLOSURE } from "../shopLinks";
 
@@ -424,7 +424,7 @@
   }
   function onReplayTutorial(): void {
     closeSettings();
-    navigate("#/practice");
+    replayPractice();
   }
 
   $effect(() => {
