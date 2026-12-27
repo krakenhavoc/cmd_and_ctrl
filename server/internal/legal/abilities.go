@@ -1452,7 +1452,7 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 																e.answerWindow().targetedEvasionVerdict(ab.Purpose, targets, ab.Cost.SacrificeSelf || len(sacs) > 0,
 																	e.answerWindow().redirectVerdict(g, targets, ab.Purpose.Targets,
 																		e.answerWindow().playerTapVerdict(ab, targets, selfSacrificed(source, zone, ab.Cost.SacrificeSelf),
-																			e.answerWindow().activationVerdict(ab.Purpose, targetsStack, source, e.rowPrinter(source),
+																			e.emptyBlockerVerdict(source, ab.Purpose, e.answerWindow().activationVerdict(ab.Purpose, targetsStack, source, e.rowPrinter(source),
 																				selfSacrificed(source, zone, ab.Cost.SacrificeSelf),
 																				// #7925: a payment that gives up none of
 																				// the targeted permanents answers no

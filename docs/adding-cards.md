@@ -3845,7 +3845,7 @@ in code, not declared.
 | `game.AnswerGraveyard` | stack | exiles cards from graveyards, which answers a reanimation or regrowth trigger: "exile each opponent's graveyard", "exile all graveyards", "exile up to N target cards from a single graveyard". Not `restrict` | Soul-Guide Lantern, Scavenger Grounds, Rag Dealer |
 | `game.AnswerCombatGrant` | combat | grants a combat keyword or permission, first strike, double strike and deathtouch included | Endling's deathtouch |
 | `game.AnswerAnimate` | combat | becomes a creature until end of turn: a manland, a Vehicle, every crew row | Smuggler's Copter |
-| `game.AnswerMakesBlocker` | combat | creates creature tokens at instant speed | Dawn of Hope |
+| `game.AnswerMakesBlocker` | combat | creates creature tokens, or puts an untapped creature onto the battlefield, at instant speed | Dawn of Hope |
 | `game.AnswerValue` | — | answers nothing: draw, mana, ramp, a fetch, scry, a non-creature token, a counter that only counts | Mind Stone, a Clue, cycling |
 
 ```go

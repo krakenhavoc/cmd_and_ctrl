@@ -56,11 +56,12 @@ func SeerOfTheBrightSideUpkeep(g *game.Game, item *game.StackItem) error {
 // --- Shroomsday, Feast Spoiler's Food -------------------------------------
 
 // ShroomsdayPoisonAmongPlayers is "the number of poison counters among
-// players", read live on every layer pass.
+// players", read live on every layer pass. A player who has left the game
+// isn't one of them.
 func ShroomsdayPoisonAmongPlayers(g *game.Game, _ *game.Card) int {
 	n := 0
 	for _, p := range g.Seats {
-		if p != nil {
+		if p != nil && !p.Eliminated {
 			n += p.Counters[game.CounterPoison]
 		}
 	}

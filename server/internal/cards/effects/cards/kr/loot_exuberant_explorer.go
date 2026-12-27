@@ -34,7 +34,7 @@ func init() {
 		Purpose:             game.Purpose{ExtraLandDrops: 1}, // #2678: the bot reads the extra drop
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{4}{G}{G}, {T}: Look at the top six cards of your library. You may reveal a creature card with mana value less than or equal to the number of lands you control from among them and put it onto the battlefield. Put the rest on the bottom in a random order.",
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Answers: game.AnswerMakesBlocker},
 			Cost:    effects.Plus(effects.ManaCost("{4}{G}{G}"), effects.TapCost()),
 			Effect: effects.LookAtTopThenMayPutOntoBattlefield(6, lootCreatureWithinLandCount, 1,
 				"Loot, Exuberant Explorer — put a creature card onto the battlefield"),

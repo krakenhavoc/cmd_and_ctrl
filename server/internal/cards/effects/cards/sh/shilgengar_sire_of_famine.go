@@ -45,7 +45,7 @@ func init() {
 			},
 			{
 				Label:   "{W/B}{W/B}{W/B}, Sacrifice six Blood tokens: Return each creature card from your graveyard to the battlefield with a finality counter on it. Those creatures are Vampires in addition to their other types.",
-				Purpose: game.Purpose{Answers: game.AnswerValue},
+				Purpose: game.Purpose{Answers: game.AnswerMakesBlocker},
 				Cost: effects.Plus(effects.ManaCost("{W/B}{W/B}{W/B}"),
 					effects.SacrificeN(6, "six Blood tokens", effects.Subtype("Blood"), effects.IsTokenPredicate())),
 				Effect: func(g *game.Game, item *game.StackItem) error {

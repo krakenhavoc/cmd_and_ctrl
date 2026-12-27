@@ -259,6 +259,7 @@
   import SacrificeCostModal from "./SacrificeCostModal.svelte";
   import CrewCostModal from "./CrewCostModal.svelte";
   import CounterCostModal from "./CounterCostModal.svelte";
+  import { chargedCost } from "../../castStrip";
   import {
     autoCounterChoice,
     counterCostNeedsPrompt,
@@ -670,6 +671,19 @@
   function exileForOwner(ownerID: string): ZoneView {
     const cards = view.exile.cards.filter((c) => c.owner === ownerID);
     return { kind: "exile", owner: ownerID, count: cards.length, cards };
+  }
+
+  // The cost the X and Phyrexian sheets quote in their heading for a cast:
+  // the server's price where it sent one, so a commander's tax is in it
+  // (CR 903.8), and otherwise the claimed alternative cost or the printed
+  // one.
+  function castCostLabel(card: CardView | null | undefined, altCost?: string): string | undefined {
+    if (!card) return undefined;
+    return chargedCost(
+      card,
+      altCost,
+      alternativeCostByKey(card, altCost)?.mana_cost ?? card.mana_cost,
+    );
   }
 
   // S20 sub-PR 3: a starting suggestion for the X prompt — floating
@@ -5813,9 +5827,7 @@
     xCeiling={xPromptCard ? xCeilingFor(xPromptCard, xPromptChoices.altCost) : undefined}
     xValues={xPromptCard?.x_values}
     minX={xPromptCard ? optionalCostXFloor(xPromptCard, xPromptChoices.optionalCosts) : 0}
-    costLabel={xPromptCard
-      ? alternativeCostByKey(xPromptCard, xPromptChoices.altCost)?.mana_cost
-      : undefined}
+    costLabel={castCostLabel(xPromptCard, xPromptChoices.altCost)}
     castParams={castPreviewParams(xPromptChoices)}
     onConfirm={confirmX}
     onCancel={() => {
@@ -5925,6 +5937,7 @@
     life={viewerLife}
     xValue={phyrexianPrompt?.choices.xValue}
     castParams={castPreviewParams(phyrexianPrompt?.choices)}
+    costLabel={castCostLabel(phyrexianPrompt?.card, phyrexianPrompt?.choices.altCost)}
     onConfirm={confirmPhyrexianLife}
     onCancel={() => (phyrexianPrompt = null)}
   />
