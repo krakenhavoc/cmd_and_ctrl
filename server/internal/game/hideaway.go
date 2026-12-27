@@ -36,11 +36,11 @@ import (
 //     still in exile that THIS object's hideaway put there.
 //
 //  3. THE FREE PLAY, written by the card's own linked ability
-//     (effects.PlayHiddenCard). A hidden SPELL is an ADR 0066 grant over
-//     the linked card at "{0}"; the engine already casts a face-down
-//     exiled card (foretell — CR 406.3a turns it face up as it is
-//     cast). A hidden LAND is played during the resolution itself
-//     (CR 608.2g), by PlayLandDuringResolutionForEffect below: a land
+//     (effects.PlayHiddenCard), during its resolution (CR 608.2g). A
+//     hidden SPELL is offered by OfferResolutionCastForEffect at "{0}"
+//     (#9082); the engine already casts a face-down exiled card
+//     (foretell — CR 406.3a turns it face up as it is cast). A hidden
+//     LAND is played by PlayLandDuringResolutionForEffect below: a land
 //     play with the turn's land drop and no special-action window.
 //
 // The look-and-choose itself is effects.Hideaway, which composes the

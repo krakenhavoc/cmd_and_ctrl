@@ -25,17 +25,16 @@ import (
 // trigger fires and again as it resolves, against the cards still hidden by
 // THIS object. "One of them" is a choice among the hidden cards (skipped when
 // there is one), floor zero for "you may"; the pick is played the way a
-// single hideaway card is — a land now with the turn's land drop, a spell as
-// a {0} grant (ADR 0091). The other stays hidden for a later hit.
+// single hideaway card is — a land with the turn's land drop, a spell as a
+// free cast, each during the resolution or not at all (ADR 0091). The other
+// stays hidden for a later hit, and so does a pick that is not played.
 //
-// Simplification: a hidden spell may wait until later in the turn
-// (effects.HiddenPlayCaveat).
+// No simplification.
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "65c32889-3d70-449f-af76-05385c78c5a9",
 		Name:            "Evercoat Ursine",
-		Completeness:    effects.CompletenessCaveats,
-		Caveats:         []string{effects.HiddenPlayCaveat},
+		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"trample"},
 		Triggered: []game.TriggeredAbility{
 			effects.Hideaway("Evercoat Ursine", 3),

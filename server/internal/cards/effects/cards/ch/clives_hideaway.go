@@ -18,16 +18,12 @@ import (
 // differences: it does not enter tapped, and the activation costs {2}.
 // The condition is part of the effect, asked as the ability resolves, over
 // the creatures you control that are legendary now.
-//
-// Simplification: a hidden spell may wait until later in the turn
-// (effects.HiddenPlayCaveat).
 func init() {
 	const name = "Clive's Hideaway"
 	effects.Register(effects.Spec{
 		OracleID:     "283f743f-6e79-49de-b7ed-08e6ffb64cc6",
 		Name:         name,
-		Completeness: effects.CompletenessCaveats,
-		Caveats:      []string{effects.HiddenPlayCaveat},
+		Completeness: effects.CompletenessFull,
 		Triggered:    []game.TriggeredAbility{effects.Hideaway(name, 4)},
 		ManaAbilities: []effects.ManaAbility{{
 			Cost:     effects.ManaAbilityCost{Tap: true},

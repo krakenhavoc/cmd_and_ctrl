@@ -1,6 +1,8 @@
 package effectstest
 
 import (
+	"fmt"
+	"slices"
 	"testing"
 
 	"github.com/google/uuid"
@@ -37,12 +39,29 @@ func HiddenCardsIn(g *game.Game) []game.Card {
 	return out
 }
 
-// playHiddenGrant is the free-play permission over a hidden card, or
-// nil.
+// PlayHiddenGrant is the free-cast permission over a hidden card, or nil.
+// It is only ever open together with the offer that asks for the cast
+// (ADR 0091's 2026-12-27 amendment, #9082), so one without the other is a
+// permission that outlived its prompt, or a prompt nobody can take, and
+// panics.
 func PlayHiddenGrant(g *game.Game, id uuid.UUID) *game.CastPermission {
 	var perm *game.CastPermission
 	g.ReadSnapshot(func() { perm = g.CastPermissionOnCardByIDForEffect(id) })
+	if offer := HiddenCastOffer(g, id); (offer != nil) != (perm != nil) {
+		panic(fmt.Sprintf("hidden card %s: offer %+v, permission %+v: want both or neither", id, offer, perm))
+	}
 	return perm
+}
+
+// HiddenCastOffer is the open resolution_cast prompt over a hidden card, or
+// nil.
+func HiddenCastOffer(g *game.Game, id uuid.UUID) *game.PendingChoice {
+	for _, c := range g.PendingChoices {
+		if c != nil && c.Kind == game.PendingChoiceResolutionCast && slices.Contains(c.DiscardOptions, id) {
+			return c
+		}
+	}
+	return nil
 }
 
 // enterWithHideaway puts a hideaway card onto the battlefield from

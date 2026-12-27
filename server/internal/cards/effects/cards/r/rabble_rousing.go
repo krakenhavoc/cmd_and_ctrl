@@ -34,12 +34,11 @@ import (
 // the next statement: creation can pause on a CR 616 prompt, and a
 // check written after it would read the board before the tokens.
 //
-// The free play is PlayHiddenCard over the card THIS Rabble Rousing
+// The free play is GrantHiddenPlay over the card THIS Rabble Rousing
 // hid, captured as the object in Build (CR 607.2a). A hidden land is
 // played during the resolution — in the declare-attackers step — with
-// the turn's land drop (CR 608.2g, CR 305.2a); a hidden spell is a {0}
-// grant the player casts afterwards (ADR 0091), which may wait until later
-// in the turn (effects.HiddenPlayCaveat).
+// the turn's land drop (CR 608.2g, CR 305.2a); a hidden spell is
+// cast free during it too, or stays hidden (ADR 0091).
 const RabbleRousingOracleID = "2e420001-2b3d-4eb7-b01c-3a49d5e241c2"
 
 const rabbleRousingLabel = "Rabble Rousing — create that many Citizens"
@@ -48,8 +47,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     RabbleRousingOracleID,
 		Name:         "Rabble Rousing",
-		Completeness: effects.CompletenessCaveats,
-		Caveats:      []string{effects.HiddenPlayCaveat},
+		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Hideaway("Rabble Rousing", 5),
 			effects.OncePerBatch(game.TriggeredAbility{

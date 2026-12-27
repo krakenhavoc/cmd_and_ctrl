@@ -19,7 +19,7 @@ import (
 //
 // Rabble Rousing's shape (ADR 0091): the hidden card is the one THIS
 // Fight Rigging hid, captured as the object as the trigger is built
-// (CR 607.2a), and the free play is the same grant (PlayHiddenCard). The
+// (CR 607.2a), and the free play is the same offer (GrantHiddenPlay). The
 // power check is made after the counter lands, so the counter itself
 // can reach 7; it is the counter placement's continuation, because a
 // placement can pause on a CR 616 prompt. With the target gone the
@@ -28,16 +28,14 @@ import (
 // The row declares the check's 7 (Purpose.UnlocksAtPower, #7380), so a
 // bot puts the counter on the creature it takes to 7.
 //
-// Simplification: a hidden spell may wait until later in the turn
-// (effects.HiddenPlayCaveat).
+// No simplification.
 const fightRiggingLabel = "Fight Rigging — put a +1/+1 counter on target creature you control"
 
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "117d89b2-b4c0-4421-a631-37810c0e0969",
 		Name:         "Fight Rigging",
-		Completeness: effects.CompletenessCaveats,
-		Caveats:      []string{effects.HiddenPlayCaveat},
+		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Hideaway("Fight Rigging", 5),
 			{

@@ -25,6 +25,7 @@ const (
 func TestOldB17EveryCardIsRegisteredFull(t *testing.T) {
 	for oracle, name := range map[string]string{
 		oldB17ScryingSheets:                    "Scrying Sheets",
+		oldB17Howltooth:                        "Howltooth Hollow",
 		"5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0": "Snow-Covered Island",
 		"5f0d3be8-e63e-4ade-ae58-6b0c14f2ce6d": "Snow-Covered Forest",
 		oldB17Stardew:                          "Stardew Valley",
@@ -33,6 +34,7 @@ func TestOldB17EveryCardIsRegisteredFull(t *testing.T) {
 		"d8239a86-7184-4005-ba1e-2dddcd756c47": "Snow-Covered Swamp",
 		oldB17Havengul:                         "Havengul Laboratory",
 		oldB17Havengul + "#1":                  "Havengul Mystery",
+		oldB17Shelldock:                        "Shelldock Isle",
 		oldB17Azcanta:                          "Search for Azcanta",
 		oldB17Azcanta + "#1":                   "Azcanta, the Sunken Ruin",
 	} {

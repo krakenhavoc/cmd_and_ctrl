@@ -5,11 +5,19 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 const cemeteryTamperingOracle = "9babcd0a-531f-417d-905e-b916a87112bb"
+
+func TestCemeteryTamperingIsRegisteredFull(t *testing.T) {
+	spec, ok := effects.Lookup(cemeteryTamperingOracle)
+	if !ok || spec.Completeness != effects.CompletenessFull || len(spec.Caveats) != 0 {
+		t.Fatalf("Cemetery Tampering: %+v %v", spec, ok)
+	}
+}
 
 // cemeteryTamperingTable enters the Tampering through the real cast, hides
 // the third of five cards, and puts n cards in the graveyard.
