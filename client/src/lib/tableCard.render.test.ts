@@ -433,6 +433,48 @@ describe("the lobby card (ADR 0212)", () => {
     expect(document.activeElement).toBe(opener);
   });
 
+  it("copies the link the host made elsewhere since, not the one it first read", async () => {
+    setSession(seated(HOST));
+    hostRoutes();
+    stubServer();
+    const { container } = render(Lobby as never, {} as never);
+    await settle();
+    routes[`GET /games/${GAME}`] = () => ({
+      ...meta(),
+      invite_token: "inv-player-new",
+      spectator_invite: "inv-spec-new",
+    });
+    window.dispatchEvent(new Event("focus"));
+    await settle();
+
+    for (const item of ["Copy invite", "Copy spectator link"]) {
+      await openInvite(card(container));
+      click(inviteItem(item));
+      // The menu's button ignores a press just after it closed.
+      await new Promise((r) => setTimeout(r, 450));
+    }
+    expect(clipboard).toHaveLength(2);
+    expect(clipboard[0]).toContain("inv-player-new");
+    expect(clipboard[1]).toContain("inv-spec-new");
+  });
+
+  it("keeps a held link the server can no longer show", async () => {
+    setSession(seated(HOST));
+    hostRoutes();
+    stubServer();
+    const { container } = render(Lobby as never, {} as never);
+    await settle();
+    routes[`GET /games/${GAME}`] = () => meta();
+    window.dispatchEvent(new Event("focus"));
+    await settle();
+
+    await openInvite(card(container));
+    click(inviteItem("Copy invite"));
+    await settle();
+    expect(clipboard).toEqual([`${location.origin}/#/games/${GAME}/join?t=inv-player`]);
+    expect(posted.some((p) => p.url.endsWith("/invites/rotate"))).toBe(false);
+  });
+
   it("asks before a new link, then mints and copies it", async () => {
     setSession(seated(HOST));
     hostRoutes();

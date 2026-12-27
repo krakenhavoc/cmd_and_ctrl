@@ -662,21 +662,40 @@
   // Tables whose invites this page has already asked the server for.
   const askedInvites = new Set<string>();
 
+  // loadInvites reads the links again with every list, since the host may
+  // have made new ones from another tab or device: the old ones open
+  // nothing. Only a table's first read is waited for.
   async function loadInvites(list: GameMeta[]): Promise<void> {
+    const first: Promise<void>[] = [];
     for (const g of list) {
       // The creator (wherever they are) and a seated player at a table
       // still in the lobby: GET /games/{id} serves them the invites.
       const seated = $session?.gameID === g.id && g.state === "lobby";
       if (!g.is_creator && !seated) continue;
-      if (recentInvites.has(g.id) || askedInvites.has(g.id)) continue;
+      const asked = askedInvites.has(g.id);
+      if (asked && g.state === "ended") continue;
       askedInvites.add(g.id);
-      try {
-        const full = await getGame(g.id);
-        if (full.invite_token) recentInvites.set(g.id, full.invite_token);
-        if (full.spectator_invite) recentSpectatorInvites.set(g.id, full.spectator_invite);
-      } catch {
-        // No cached link; Copy invite mints one for those who may.
+      const read = readInvites(g.id);
+      if (!asked) first.push(read);
+    }
+    await Promise.all(first);
+  }
+
+  async function readInvites(id: string): Promise<void> {
+    const player = recentInvites.get(id);
+    const spectator = recentSpectatorInvites.get(id);
+    try {
+      const full = await getGame(id);
+      // Absent after a server restart, when a link held here still works.
+      // A link made on this page while the answer was on its way is newer.
+      if (full.invite_token && recentInvites.get(id) === player) {
+        recentInvites.set(id, full.invite_token);
       }
+      if (full.spectator_invite && recentSpectatorInvites.get(id) === spectator) {
+        recentSpectatorInvites.set(id, full.spectator_invite);
+      }
+    } catch {
+      // No cached link; Copy invite mints one for those who may.
     }
   }
 
