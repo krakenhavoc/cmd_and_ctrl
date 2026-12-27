@@ -51,6 +51,10 @@ func TestArcTrailKillLineSparesTheBot(t *testing.T) {
 	}
 	off := heuristic.DefaultConfig()
 	off.OwnSeatLast = false
+	// judged115: with KillLineCountsCards the scorer's best-priced pair is
+	// tried first and kept on a tie, which spares the bot too, so the
+	// #6848 window shows only under the old tie-break.
+	off.KillLineCountsCards = false
 	if i, _ := decideOn(t, heuristic.NewWithConfig(off), v, moves...); !strings.Contains(moves[i].Label, "Seat0") {
 		t.Errorf("with OwnSeatLast off the line cast %q; the test no longer shows #6848", moves[i].Label)
 	}

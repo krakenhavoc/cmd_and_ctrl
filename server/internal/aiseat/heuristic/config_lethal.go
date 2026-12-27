@@ -235,6 +235,15 @@ type LethalConfig struct {
 	// BaselineConfig and the arena's
 	// `heuristic-without:KillKeepsSpareInstants`.
 	KillKeepsSpareInstants bool
+	// KillLineCountsCards gives betterLine the cards of the line it is
+	// judging (lethal_search.go, judged115, #9291). Off, a line was
+	// compared before its pieces were set, so on equal kills and margin
+	// every later line read as one with fewer cards and took the place of
+	// the one kept: Akroma's Will cast with one mode over both, the
+	// scorer's lower-priced move of a card, and a longer line over a
+	// shorter one. On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-without:KillLineCountsCards`.
+	KillLineCountsCards bool
 	// DevelopAfterKill keeps a cast that is no piece of any kill line
 	// (killPieceOf nil: a creature without haste, a draw or ramp spell)
 	// for the second main phase when the bot's all-in swing already
@@ -626,6 +635,7 @@ func lethalDefaults(c *LethalConfig) {
 	c.AttackDeathDrainKills = true
 	// #7631: an instant past the kill stays in hand.
 	c.KillKeepsSpareInstants = true
+	c.KillLineCountsCards = true
 	// #6724: so does a cast that adds nothing to it.
 	c.DevelopAfterKill = true
 	// #7576: but a kill piece on offer is cast before combat.
@@ -770,6 +780,7 @@ func lethalBaseline(c *LethalConfig) {
 	c.ReflectedDamageKills = false
 	c.AttackDeathDrainKills = false
 	c.KillKeepsSpareInstants = false
+	c.KillLineCountsCards = false
 	c.DevelopAfterKill = false
 	c.DeferCastsKillPiece = false
 	c.KillCountsEnterTokens = false
