@@ -4,7 +4,7 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 
 // footprint_keyword_on_source_8724.go — "this creature gains <keyword>
 // until end of turn" and "loses <keyword>" as a Do step that declares its
-// footprint (#8724, ADR 0018's ninety-eighth amendment), so a landfall
+// footprint (#8724, ADR 0018's ninety-ninth amendment), so a landfall
 // self-grant (Snapping Creeper, Fledgling Griffin, Shoal Serpent) no
 // longer asks beside every other trigger in its batch.
 
