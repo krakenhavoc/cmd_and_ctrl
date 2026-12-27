@@ -28,10 +28,10 @@ func init() {
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: effects.Kickers("{1}{B}", "{G}"),
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedWith("{1}{B}")),
+			effects.Targeting(effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedWith("{1}{B}")),
 				"Thunderscape Battlemage — kicked with {1}{B}, target player discards two cards",
 				effects.TargetPlayerDiscards(2)), effects.TargetPlayer("target player")),
-			effects.Targeting(effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedWith("{G}")),
+			effects.Targeting(effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedWith("{G}")),
 				"Thunderscape Battlemage — kicked with {G}, destroy target enchantment",
 				effects.DestroyChosenPermanent), effects.TargetPermanent("target enchantment", effects.Enchantment())),
 		},

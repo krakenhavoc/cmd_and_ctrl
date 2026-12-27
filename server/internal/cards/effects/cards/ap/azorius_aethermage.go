@@ -30,14 +30,11 @@ func init() {
 				c, ok := g.LookupCardForEffect(ev.CardID)
 				return ok && source != nil && c.Owner == source.Controller
 			}, "Azorius Aethermage — you may pay {1}. If you do, draw a card",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.MayPay{
-						Chooser:  item.Controller,
-						Cost:     "{1}",
-						Question: "Azorius Aethermage — pay {1} to draw a card?",
-						Then:     effects.MayPayDrawACard,
-					}.Apply(effects.NewContext(g, item))
-				}),
+				effects.Do(effects.MayPay{
+					Cost:     "{1}",
+					Question: "Azorius Aethermage — pay {1} to draw a card?",
+					Then:     effects.MayPayDrawACard,
+				})),
 		},
 	})
 }

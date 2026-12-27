@@ -25,15 +25,15 @@ import (
 //     permanent and counts no player (CR 506.3);
 //   - a creature that attacked and has since left combat or the
 //     battlefield still counts, because the records are history;
-//   - only the active player declares attackers (CR 508.1), so a player
-//     who is not the active player attacked no one this turn.
+//   - only an active player declares attackers (CR 508.1): the active
+//     seat, and under shared team turns its teammates too (CR 805.10b),
+//     so anyone else attacked no one this turn;
+//   - only the attacks of creatures `you` controlled count: at a team
+//     table a teammate's attack is theirs (#8692).
 //
 // Caller must hold g.mu.
 func TrekB37OpponentsAttackedThisTurn(g *game.Game, you uuid.UUID) int {
-	if g == nil || you == uuid.Nil || g.Turn.ActiveSeat < 0 || g.Turn.ActiveSeat >= len(g.Seats) {
-		return 0
-	}
-	if ap := g.Seats[g.Turn.ActiveSeat]; ap == nil || ap.ID != you {
+	if g == nil || you == uuid.Nil || !g.IsActiveTeamPlayerLocked(you) {
 		return 0
 	}
 	seen := map[uuid.UUID]bool{}
@@ -44,7 +44,9 @@ func TrekB37OpponentsAttackedThisTurn(g *game.Game, you uuid.UUID) int {
 		seen[defender] = true
 	}
 	for _, a := range g.TurnTally.Attacks {
-		count(a.Defender)
+		if a.Controller == uuid.Nil || a.Controller == you {
+			count(a.Defender)
+		}
 	}
 	// The declaration in progress: an attack trigger's targets are
 	// chosen as its declaration's EventAttacks are still being recorded

@@ -25,7 +25,7 @@ func init() {
 		Name:         "Quest for the Gemblades",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.Optional(effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if !ev.Combat || ev.Amount <= 0 {
 					return false
 				}

@@ -42,7 +42,7 @@ func init() {
 				}
 				return effects.PerpetuallyModifyCard(effects.NewContext(g, item), item.Trigger.Event.CardID, game.ModifyPTMod(1, 1))
 			}),
-			effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedAtLeast(1)),
+			effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedAtLeast(1)),
 				"Darigaaz's Whelp — seek a Dragon card; it and Darigaaz's Whelp each perpetually get +1/+1", func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					ids := effects.SeekPick(ctx, item.Controller, func(c game.Card) bool { return c.HasSubtype(ctx.TextSubtype("Dragon")) }, 1)

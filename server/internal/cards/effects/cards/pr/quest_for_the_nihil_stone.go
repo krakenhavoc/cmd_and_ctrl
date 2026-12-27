@@ -30,8 +30,8 @@ func init() {
 		Name:         "Quest for the Nihil Stone",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.On(game.EventDiscardCard, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return effects.B18OpponentDiscarded(ev, source)
+			effects.Optional(effects.On(game.EventDiscardCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				return effects.B18OpponentDiscarded(ev, source, g)
 			}, "Quest for the Nihil Stone — put a quest counter", effects.Do(effects.CounterOnThis{Kind: "quest", N: 1})),
 				"Quest for the Nihil Stone — put a quest counter on it?"),
 			effects.Optional(questNihilStoneUpkeep(), "Quest for the Nihil Stone — have that player lose 5 life?"),

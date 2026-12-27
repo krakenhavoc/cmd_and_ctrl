@@ -205,6 +205,17 @@ type ChoiceConfig struct {
 	// `heuristic-lowlifepickblind`) the pick reads the target's body
 	// alone.
 	LowLifePicks bool
+	// LowLifeSkipsTeammate, with LowLifePicks or a low-life wipe
+	// (sweep_stops_kill.go), reads the next lethal attack at a team table
+	// from the opponents alone (low_life_picks.go, #8653): the teammate's
+	// seat attacks no one on the bot's team (CR 102.3), its creatures are
+	// never the attack to stop, and under shared turns its untapped
+	// creatures block beside the bot's (CR 805.10d). At a table with no
+	// teams it changes nothing. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:LowLifeSkipsTeammate`,
+	// where Overseer of the Damned's removal went at the teammate's
+	// creature and was declined (data122, seed 12220505).
+	LowLifeSkipsTeammate bool
 	// PriceClashKeep prices the bot's own clash question, "where do you
 	// put it?", as a scry of the revealed card (clash_value.go, data51):
 	// the bottom is ScryKeep less the card's drawValue. Off, the arena's
@@ -339,6 +350,8 @@ func choiceDefaults(c *ChoiceConfig) {
 	// #7500: at 2 life the stun goes to the flier attacking next, not
 	// to a ward that drains 2.
 	c.LowLifePicks = true
+	// #8653: at a team table the teammate's creatures don't attack us.
+	c.LowLifeSkipsTeammate = true
 	// data51: a clash's "where do you put it?" is priced as a scry.
 	c.PriceClashKeep = true
 	// #8569: mutate goes over or under by the body it leaves.
@@ -393,6 +406,7 @@ func choiceBaseline(c *ChoiceConfig) {
 	c.PickCountsTargetsPermanents = false
 	c.UndeclaredModePicks = false
 	c.LowLifePicks = false
+	c.LowLifeSkipsTeammate = false
 	c.PriceClashKeep = false
 	c.PriceMutateOverUnder = false
 	c.PriceDefensePicks = false

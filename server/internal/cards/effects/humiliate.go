@@ -29,6 +29,7 @@ func init() {
 		Name:         "Humiliate",
 		Completeness: CompletenessFull,
 		Targets:      TargetPlayer("target opponent", Opponent()),
+		Purpose:      ForTargets(game.TargetPurpose{Slot: 0, Discards: 1}),
 		// The counter's question waits for the choice from the revealed hand (CR 608.2c, #4155).
 		OnResolve: ResolveSteps(
 			Instruction(ChooseNonlandFromTargetedHand),

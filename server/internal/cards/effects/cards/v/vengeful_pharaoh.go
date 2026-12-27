@@ -22,7 +22,7 @@ import (
 //
 // No simplification.
 func init() {
-	pharaoh := effects.OncePerBatch(effects.InGraveyard(effects.On(game.EventDealDamage, effects.S82OldB451DamageToYouOrYourPlaneswalker,
+	pharaoh := effects.OncePerBatch(effects.InGraveyard(effects.OnCombatDamage(effects.S82OldB451DamageToYouOrYourPlaneswalker,
 		"Vengeful Pharaoh — destroy target attacking creature, then put this card on top of your library",
 		effects.S82OldB451PharaohRises)))
 	pharaoh.Targets = effects.TargetCreature("target attacking creature", effects.AttackingCreature())

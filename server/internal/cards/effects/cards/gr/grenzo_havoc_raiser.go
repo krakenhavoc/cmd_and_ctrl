@@ -29,7 +29,7 @@ import (
 //
 // No simplification.
 func init() {
-	t := effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+	t := effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 		return effects.CombatDamageToPlayerBy(ev, source.Controller, g)
 	}, "Grenzo, Havoc Raiser — choose one", func(*game.Game, *game.StackItem) error { return nil })
 	t.Modes = effects.ChooseOne(

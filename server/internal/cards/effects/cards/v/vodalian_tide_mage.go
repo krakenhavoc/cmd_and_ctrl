@@ -25,7 +25,7 @@ import (
 // No simplification.
 func init() {
 	const label = "Vodalian Tide Mage — choose one of those creatures and conjure a duplicate of it into your hand"
-	t := effects.OncePerBatchPerPlayer(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+	t := effects.OncePerBatchPerPlayer(effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 		return vodalianDamager(ev, source, g)
 	}, label, vodalianConjure))
 	effects.Register(effects.Spec{

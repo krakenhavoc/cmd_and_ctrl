@@ -94,14 +94,14 @@ func OldB608PeachGardenOath(_ *game.StackItem, ctx *Context) error {
 // shield's log label.
 func OldB608GainThreeOrPreventThree(name string) *game.ModeSpec {
 	return ChooseOne(
-		ModeDoing("Target player gains 3 life.", TargetPlayer("target player"),
+		ModeWithPurpose(ModeDoing("Target player gains 3 life.", TargetPlayer("target player"),
 			func(_ *game.StackItem, ctx *Context, occ int) error {
 				t, ok := ModeTarget(ctx, occ)
 				if !ok || t.Kind != game.TargetPlayer {
 					return nil
 				}
 				return GainLife{Player: t.ID, Amount: 3}.Apply(ctx)
-			}),
+			}), ForTargets(game.TargetPurpose{Slot: 0, LifeGain: 3})),
 		ModeWithPurpose(ModeDoing("Prevent the next 3 damage that would be dealt to any target this turn.", TargetAny(),
 			func(_ *game.StackItem, ctx *Context, occ int) error {
 				t, ok := ModeTarget(ctx, occ)

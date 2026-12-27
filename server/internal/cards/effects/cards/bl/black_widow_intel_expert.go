@@ -27,7 +27,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"first strike"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B38ThisDealtCombatDamageToAnOpponent(ev, source, g)
 			}, "Black Widow, Intel Expert — you and that player each draw two cards",
 				effects.Do(effects.DrawCards{N: 2}, effects.Instruction(func(ctx *effects.Context) error {

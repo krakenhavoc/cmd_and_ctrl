@@ -1,6 +1,8 @@
 package cardslu
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -36,18 +38,25 @@ func init() {
 			Cost:      effects.TapCost(),
 			Condition: effects.AllConditions(effects.DuringAnOpponentsTurn(), effects.S82OldB761BeforeCombat()),
 			Effect: func(g *game.Game, item *game.StackItem) error {
-				ctx := effects.NewContext(g, item)
-				match := effects.And(effects.Creature(), effects.NonWall(), effects.ControlledByTheActivePlayer())
-				for _, c := range g.BattlefieldCardsForEffect() {
-					if !match(g, ctx.Controller(), c) {
-						continue
-					}
-					if err := effects.MustAttackOrBeDestroyed(ctx, c.InstanceID, name); err != nil {
-						return err
-					}
-				}
-				return nil
+				return maddeningImpActivePlayer.Apply(effects.NewContext(g, item),
+					name+" — choose the active player whose creatures attack", game.ControlForHarm)
 			},
 		}},
 	})
 }
+
+// maddeningImpActivePlayer is the rest of the ability, for the one active
+// player it refers to (CR 805.9: its controller chooses which, under
+// shared team turns).
+var maddeningImpActivePlayer = effects.TheActivePlayerThen("option-pick/maddening-imp-active-player", func(ctx *effects.Context, active uuid.UUID) error {
+	match := effects.And(effects.Creature(), effects.NonWall())
+	for _, c := range ctx.Game.BattlefieldCardsForEffect() {
+		if c.Controller != active || !match(ctx.Game, ctx.Controller(), c) {
+			continue
+		}
+		if err := effects.MustAttackOrBeDestroyed(ctx, c.InstanceID, "Maddening Imp"); err != nil {
+			return err
+		}
+	}
+	return nil
+})

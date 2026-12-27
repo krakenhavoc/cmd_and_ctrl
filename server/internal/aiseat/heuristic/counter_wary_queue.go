@@ -69,8 +69,7 @@ func (p *Policy) counterQueueCast(st *state, moves []legal.Move, d int, card *pr
 			cheapest = jcost
 		}
 	}
-	if len(waiting) == 0 || st.myMana+1 >= cost+cheapest {
-		// Nothing else waits, or next turn pays for two of them.
+	if len(waiting) == 0 {
 		return aiseat.Decision{}, false
 	}
 	low := waiting[0]
@@ -78,6 +77,10 @@ func (p *Policy) counterQueueCast(st *state, moves []legal.Move, d int, card *pr
 		if vals[w.idx] < vals[low.idx] {
 			low = w
 		}
+	}
+	if st.myMana+1 >= cost+cheapest {
+		// Next turn pays for two of them.
+		return p.counterPairBait(st, moves, d, card, low.idx, why)
 	}
 	if vals[low.idx] > vals[d] {
 		// The decision's key spell is the lesser: it keeps counterWary's
@@ -99,4 +102,33 @@ func counterQueuedWait(p *Policy, risk, v float64, commander bool) (now, later f
 	share := counterWaitRiskShare * counterWaitRiskShare
 	later = counterWaitShare * counterWaitShare * v * (1 - risk*share)
 	return now, later
+}
+
+// counterPairBait is Config.CounterWaitBaitsPair (#8650): the decision's
+// key spell and the key spell low both wait, and next turn's mana pays for
+// both. Next turn the table's risk is the same, so one of them is cast
+// into it first either way, and the wait buys nothing but a turn of mana
+// spent on nothing. The lesser of the two by price is cast now as the
+// other's bait; the other waits.
+//
+// In bot213's seed 213003 (turn 11) heuristic1 (esper-control) held Sun
+// Titan (+2.47 now at 68%) and Y'shtola, Night's Blessed (+4.84, six with
+// one tax) with 11 lands: each would wait alone, 12 mana next turn pays
+// for both, so both waited and 11 mana went unused.
+func (p *Policy) counterPairBait(st *state, moves []legal.Move, d int, card *protocol.CardView, low int, why string) (aiseat.Decision, bool) {
+	if !p.cfg.CounterWaitBaitsPair {
+		return aiseat.Decision{}, false
+	}
+	vals := st.generalVals
+	if vals[low] > vals[d] {
+		lk, _, _, _ := st.counterKeySpell(moves[low], vals[low])
+		other := moves[low].Label
+		if lk != nil {
+			other = lk.Name
+		}
+		p.noteCounterWait(st, other)
+		return aiseat.Decision{Index: d, Reason: fmt.Sprintf("bait before %s, %s: next turn pays for both, so %s goes now (+%.2f)", other, why, moves[d].Label, vals[d])}, true
+	}
+	p.noteCounterWait(st, card.Name)
+	return aiseat.Decision{Index: low, Reason: fmt.Sprintf("hold %s, %s: next turn pays for both, so %s goes now as its bait (+%.2f)", card.Name, why, moves[low].Label, vals[low])}, true
 }

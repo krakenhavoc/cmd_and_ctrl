@@ -25,6 +25,7 @@ func init() {
 		Name:         "Psychic Miasma",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target player"),
+		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 1}),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			victim := effects.TargetedPlayer(ctx)
 			if victim == uuid.Nil {

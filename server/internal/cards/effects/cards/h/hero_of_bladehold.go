@@ -38,13 +38,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverThisAttacks("Hero of Bladehold — battle cry: each other attacking creature gets +1/+0",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.BoostUntilEOT{
-						Match: effects.And(effects.AttackingCreature(), effects.OtherThan(item.SourceCardID)),
-						Power: 1,
-						Label: "Hero of Bladehold — battle cry",
-					}.Apply(effects.NewContext(g, item))
-				}),
+				effects.Do(effects.OtherAttackersGetUntilEOT{Power: 1, Label: "Hero of Bladehold — battle cry"})),
 			effects.WheneverThisAttacks("Hero of Bladehold — two tapped and attacking 1/1 Soldiers",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.CreateTokensAttackingYourChoice{

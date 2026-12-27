@@ -53,9 +53,10 @@ func init() {
 		Grants: []effects.AbilityGrant{{
 			Key: magarBodyGrant,
 			Triggered: []game.TriggeredAbility{effects.Optional(game.TriggeredAbility{
-				Watches:   []game.EventKind{game.EventDealDamage},
-				Key:       magarCopyLabel,
-				AppliesTo: effects.ThisDealtCombatDamageToAPlayer,
+				Watches:     []game.EventKind{game.EventDealDamage},
+				DamageWatch: game.DamageWatch{CombatOnly: true},
+				Key:         magarCopyLabel,
+				AppliesTo:   effects.ThisDealtCombatDamageToAPlayer,
 				Build: func(_ game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) *game.StackItem {
 					item := game.NewTriggeredItem(source, magarCopyLabel)
 					item.Params.Name = game.NotedNameOf(source)

@@ -25,7 +25,7 @@ func init() {
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{3}")},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedAtLeast(1)),
+				effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedAtLeast(1)),
 					"Taunting Arbormage — kicked: all creatures able to block target creature this turn do so",
 					func(g *game.Game, item *game.StackItem) error {
 						return effects.LureTargetForTheTurn(effects.NewContext(g, item), "Taunting Arbormage — all creatures able to block it do so")

@@ -55,7 +55,7 @@ func (p *Policy) heldInstantPump(st *state, t targetRef, e *protocol.TargetPurpo
 	}
 	switch st.step {
 	case "precombat_main", "begin_combat":
-		if _, lethal := p.pumpAttackGain(st, c, pump); lethal {
+		if p.pumpKillsBeforeAttackers(st, c, self, pump) {
 			return p.cfg.LethalBonus, true
 		}
 		return 0, true
@@ -70,4 +70,40 @@ func (p *Policy) heldInstantPump(st *state, t targetRef, e *protocol.TargetPurpo
 		}
 	}
 	return 0, false
+}
+
+// pumpKillsBeforeAttackers reports whether pump on c, cast from self
+// before attackers, makes a kill the swing without it does not.
+//
+// With Config.HoldInstantPumpsCountPayment (bot221) the swing is counted
+// with the mana creatures the payment taps tapped (creaturePayers), as
+// #7697 counts a team pump's. Seed 22100104 turn 6: after Overrun the
+// bot's only open mana was a 4/4 trampling Llanowar Elves, and Giant
+// Growth on a Cackling Prowler was priced as the kill of a seat on 26 by
+// a swing that still counted the Elves; it was cast in the first main
+// phase, the Elves paid for it, and the seat ended on 5. A swing the
+// board as it is already makes lethal is the attack's (lethalPush), so
+// that one stays no kill of the pump's.
+func (p *Policy) pumpKillsBeforeAttackers(st *state, c, self *protocol.CardView, pump *protocol.PumpView) bool {
+	if !p.cfg.HoldInstantPumpsCountPayment {
+		_, lethal := p.pumpAttackGain(st, c, pump)
+		return lethal
+	}
+	paid := p.creaturePayers(st, self, pump)
+	if len(paid) == 0 {
+		_, lethal := p.pumpAttackGain(st, c, pump)
+		return lethal
+	}
+	if paid[c.InstanceID] {
+		// The pick pays for its own pump and stays home.
+		return false
+	}
+	for _, o := range st.opps {
+		if p.lethalPushNow(st, o) {
+			return false
+		}
+	}
+	at := st.withTapped(paid)
+	_, lethal := p.pumpAttackGain(at, at.bf[c.InstanceID], pump)
+	return lethal
 }

@@ -57,10 +57,11 @@ func OldB324EachPlayersLifeBecomesTheirCreatures(g *game.Game, item *game.StackI
 		order = append(order, p.ID)
 		counts[p.ID] = CountControlled(g, p.ID, func(c game.Card) bool { return c.IsCreature() })
 	}
+	totals := make([]game.PlayerLifeTotal, 0, len(order))
 	for _, id := range order {
-		if err := B31LifeBecomes(ctx, id, counts[id]); err != nil {
-			return err
-		}
+		totals = append(totals, game.PlayerLifeTotal{Player: id, Life: counts[id]})
 	}
-	return nil
+	// CR 810.9d: at a Two-Headed Giant table each team chooses its one
+	// member affected.
+	return ctx.Game.SetEachPlayersLifeForEffect(ctx.Source(), "Shaman of Forgotten Ways", totals)
 }

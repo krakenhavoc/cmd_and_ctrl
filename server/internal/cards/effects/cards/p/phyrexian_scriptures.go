@@ -85,7 +85,7 @@ func scripturesWipeNonartifacts(g *game.Game, item *game.StackItem) error {
 
 func scripturesExileOpponentGraveyards(g *game.Game, item *game.StackItem) error {
 	for _, p := range g.Seats {
-		if p.ID == item.Controller || p.Graveyard == nil {
+		if !effects.PlayerIsAnOpponent(g, item.Controller, p.ID) || p.Graveyard == nil {
 			continue
 		}
 		// Snapshot the IDs: exiling moves cards out of the slice the

@@ -28,6 +28,7 @@ func init() {
 		Name:          "Walk the Aeons",
 		Completeness:  effects.CompletenessFull,
 		Targets:       effects.TargetPlayer("target player"),
+		Purpose:       effects.ForTargets(game.TargetPurpose{Slot: 0, ExtraTurns: 1}),
 		OptionalCosts: []game.AdditionalCost{buyback},
 		OnResolve:     effects.TargetPlayerTakesExtraTurns(1),
 	})

@@ -32,13 +32,18 @@ func GapB63DamageDealer(g *game.Game, item *game.StackItem) (uuid.UUID, bool) {
 // attacked with a creature this turn, over every combat of the turn: each
 // opponent counts once, an attack on a planeswalker or a battle counts no
 // player (Melee's reading, CR 702.121a), and a creature that attacked and has
-// since left still counts (the attack records are history).
+// since left still counts (the attack records are history). Only the
+// attacks of creatures `you` controlled count: at a team table a
+// teammate's attack is theirs (#8692).
 //
 // Caller must hold g.mu.
 func GapB63OpponentsAttackedThisTurn(g *game.Game, you uuid.UUID) int {
 	seen := map[uuid.UUID]bool{}
 	for _, a := range g.TurnTally.Attacks {
 		if a.Defender == you || seen[a.Defender] || g.PlayerByIDForEffect(a.Defender) == nil {
+			continue
+		}
+		if a.Controller != uuid.Nil && a.Controller != you {
 			continue
 		}
 		seen[a.Defender] = true

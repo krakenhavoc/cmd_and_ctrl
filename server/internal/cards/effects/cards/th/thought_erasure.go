@@ -2,6 +2,7 @@ package cardsth
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Thought Erasure — Sorcery {U}{B}:
@@ -23,6 +24,7 @@ func init() {
 		Name:         "Thought Erasure",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
+		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 1}),
 		// The surveil waits for the choice from the revealed hand (CR 608.2c, #4155).
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(effects.ChooseNonlandFromTargetedHand),

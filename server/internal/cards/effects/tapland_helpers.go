@@ -168,7 +168,7 @@ func SelfEntersTappedUnlessTwoOrMoreOpponents() game.ReplacementEffect {
 func YouHaveTwoOrMoreOpponents(g *game.Game, controller uuid.UUID) bool {
 	n := 0
 	for _, p := range g.Seats {
-		if p == nil || p.Eliminated || p.ID == controller {
+		if p == nil || p.Eliminated || !PlayerIsAnOpponent(g, controller, p.ID) {
 			continue
 		}
 		n++

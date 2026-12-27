@@ -25,7 +25,7 @@ func init() {
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{1}{G}")},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedAtLeast(1)),
+				effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedAtLeast(1)),
 					"Benalish Emissary — kicked, destroy target land",
 					effects.DestroyFirstLegalCardTarget),
 				effects.TargetPermanent("target land", effects.Land())),

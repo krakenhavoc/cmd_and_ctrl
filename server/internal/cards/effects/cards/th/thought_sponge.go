@@ -43,7 +43,7 @@ func init() {
 func c19MostCardsAnOpponentDrewThisTurn(g *game.Game, src *game.Card) int {
 	most := 0
 	for _, p := range g.Seats {
-		if p == nil || p.Eliminated || p.ID == src.Controller {
+		if p == nil || p.Eliminated || !effects.PlayerIsAnOpponent(g, src.Controller, p.ID) {
 			continue
 		}
 		if n := len(g.DrawnThisTurn[p.ID]); n > most {

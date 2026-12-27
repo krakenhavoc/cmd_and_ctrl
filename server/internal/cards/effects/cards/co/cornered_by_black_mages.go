@@ -2,6 +2,7 @@ package cardsco
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Cornered by Black Mages — Sorcery {1}{B}{B} (EDHREC rank 3076):
@@ -31,6 +32,7 @@ func init() {
 		Name:         "Cornered by Black Mages",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
+		Purpose:      game.Purpose{Tokens: 1, CreatureTokens: 1, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, Sacrifices: "creature"})},
 		OnResolve:    effects.B29TargetOpponentSacrificesACreatureThenWizard,
 	})
 }

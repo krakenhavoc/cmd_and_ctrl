@@ -51,22 +51,34 @@ type TapToll struct {
 	// OffTurnOnly: only a tap made when it is not the tapping player's
 	// turn (Price of Glory).
 	OffTurnOnly bool
+	// Gift marks a toll that gives each opponent of the tapper something
+	// (tap70 #8651: Forbidden Peach Orchard's Food). The planner tiers
+	// such a tap as it tiers a source's own trigger that acts on an
+	// opponent (tapSource.Table, #8432).
+	Gift bool
+	// ControllerOnly: only a tap by the row's controller ("whenever you
+	// tap": Forbidden Peach Orchard, whose controller is the planar
+	// controller, CR 901.6).
+	ControllerOnly bool
 }
 
-func (t TapToll) declared() bool { return t.Damage > 0 || t.Loss }
+func (t TapToll) declared() bool { return t.Damage > 0 || t.Loss || t.Gift }
 
 // boundTapToll is a declared toll with the controller of its source.
 type boundTapToll struct {
 	toll       TapToll
 	controller uuid.UUID
+	// mate: the controller is the tapper's teammate, so no opponent of
+	// theirs (CR 102.3; tap73, #8696). Bound per gather, for its tapper.
+	mate bool
 }
 
 // tapTollsLocked is every declared toll in play: the battlefield's rows,
 // a face-up vanguard's or conspiracy's (CR 902.7) and a face-up plane's
-// (CR 901.7). Nil on nearly every board.
+// (CR 901.7), each bound for `tapper`. Nil on nearly every board.
 //
 // Caller must hold g.mu (a read lock is enough).
-func (g *Game) tapTollsLocked() []boundTapToll {
+func (g *Game) tapTollsLocked(tapper uuid.UUID) []boundTapToll {
 	if g.Battlefield == nil {
 		return nil
 	}
@@ -74,7 +86,7 @@ func (g *Game) tapTollsLocked() []boundTapToll {
 	add := func(c *Card) {
 		for _, t := range triggersOf(c) {
 			if t.TapToll.declared() {
-				out = append(out, boundTapToll{toll: t.TapToll, controller: c.Controller})
+				out = append(out, boundTapToll{toll: t.TapToll, controller: c.Controller, mate: g.AreTeammates(tapper, c.Controller)})
 			}
 		}
 	}
@@ -91,9 +103,9 @@ func (g *Game) tapTollsLocked() []boundTapToll {
 }
 
 // tapTollOf is what tapping `c` for mana costs `tapper` under `tolls`: the
-// damage it takes and whether the permanent is lost or kept tapped.
-// `active` is the active player.
-func tapTollOf(tolls []boundTapToll, c *Card, tapper, active uuid.UUID) (damage int, loss bool) {
+// damage it takes, whether the permanent is lost or kept tapped, and
+// whether each opponent is given something. `active` is the active player.
+func tapTollOf(tolls []boundTapToll, c *Card, tapper, active uuid.UUID) (damage int, loss, gift bool) {
 	for _, b := range tolls {
 		t := b.toll
 		switch t.Of {
@@ -112,7 +124,10 @@ func tapTollOf(tolls []boundTapToll, c *Card, tapper, active uuid.UUID) (damage 
 		if t.Subtype != "" && !c.HasSubtype(t.Subtype) {
 			continue
 		}
-		if t.OpponentsOnly && b.controller == tapper {
+		if t.OpponentsOnly && (b.controller == tapper || b.mate) {
+			continue
+		}
+		if t.ControllerOnly && b.controller != tapper {
 			continue
 		}
 		if t.OffTurnOnly && active == tapper {
@@ -120,8 +135,9 @@ func tapTollOf(tolls []boundTapToll, c *Card, tapper, active uuid.UUID) (damage 
 		}
 		damage += t.Damage
 		loss = loss || t.Loss
+		gift = gift || t.Gift
 	}
-	return damage, loss
+	return damage, loss, gift
 }
 
 // tapTollDamage is the damage the tolls deal `controller` for tapping `c`
@@ -133,7 +149,7 @@ func tapTollDamage(tolls []boundTapToll, c Card, picked *ManaAbilityShape, contr
 	if len(tolls) == 0 || picked == nil || !picked.TapCost {
 		return 0
 	}
-	d, _ := tapTollOf(tolls, &c, controller, active)
+	d, _, _ := tapTollOf(tolls, &c, controller, active)
 	return d
 }
 
@@ -143,6 +159,17 @@ func tapTollLoss(tolls []boundTapToll, c Card, controller, active uuid.UUID) boo
 	if len(tolls) == 0 {
 		return false
 	}
-	_, loss := tapTollOf(tolls, &c, controller, active)
+	_, loss, _ := tapTollOf(tolls, &c, controller, active)
 	return loss
+}
+
+// tapTollGift reports whether a toll gives each opponent something when
+// `controller` taps `c` with `picked` (tap70 #8651): zero unless the
+// ability taps it, as tapTollDamage.
+func tapTollGift(tolls []boundTapToll, c Card, picked *ManaAbilityShape, controller, active uuid.UUID) bool {
+	if len(tolls) == 0 || picked == nil || !picked.TapCost {
+		return false
+	}
+	_, _, gift := tapTollOf(tolls, &c, controller, active)
+	return gift
 }

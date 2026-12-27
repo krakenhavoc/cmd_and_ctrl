@@ -1,0 +1,190 @@
+package game
+
+import "github.com/google/uuid"
+
+// emperor_reach.go: the parts of CR 801 that decide what a spell, an
+// ability or a source can reach under a limited range of influence (an
+// Emperor table, ADR 0250 §11). From the pinned text (CR 2026-09-25):
+//
+//	801.2   range of influence covers spells, abilities, effects,
+//	        damage dealing, attacking, making choices, and winning the
+//	        game.
+//	801.5a  if a player is asked to choose an object or player, they
+//	        must choose one within their range of influence.
+//	801.7   a triggered ability doesn't trigger unless its trigger event
+//	        happens entirely within the range of influence of its
+//	        source's controller.
+//	801.10  spells and abilities can't affect objects or players outside
+//	        their controller's range of influence. The parts of the
+//	        effect that attempt to affect an out-of-range object or
+//	        player will do nothing. The rest of the effect will work
+//	        normally.
+//	801.18  in multiplayer Planechase games, plane and phenomenon cards
+//	        are exempt.
+//
+// Every gate here answers "yes" at a table without a limited range, so
+// a free-for-all or Two-Headed Giant game is unchanged by construction.
+// A gate only ever refuses what the rules refuse: when it can't tell who
+// controls a source (no last-known information, no resolving item), it
+// lets the event through, which is the free-for-all reading.
+
+// damageOutOfInfluenceLocked reports whether a damage event is one a
+// limited range stops (CR 801.2, 801.10): its source's controller can't
+// reach the player dealt damage, or the controller of the permanent
+// dealt damage. A plane or phenomenon is exempt (801.18), and so is the
+// sandbox's manual damage mark: that is a player's hand on the table,
+// not a source dealing damage, and manual control always stays
+// available.
+//
+// Called once per event, as damageThroughReplacementsLocked opens it,
+// after prepareDamageEventLocked has moved the source's last-known
+// information onto it.
+//
+// Caller must hold g.mu.
+func (g *Game) damageOutOfInfluenceLocked(ev *ReplacementEvent) bool {
+	if ev == nil || !g.emperorInPlayLocked() || ev.DamageSource == uuid.Nil {
+		return false
+	}
+	if t := ev.damageTail; t == nil || t.kind == damageTailManualMark {
+		return false
+	}
+	if g.planarCardLocked(ev.DamageSource) != nil {
+		return false
+	}
+	ctrl := uuid.Nil
+	if ev.SourceLKI != nil {
+		ctrl = ev.SourceLKI.Controller
+	}
+	if ctrl == uuid.Nil {
+		return false
+	}
+	return !g.reachesLocked(ctrl, ev.DamageTarget)
+}
+
+// reachesLocked reports whether player `of` reaches `id`, which names a
+// player or a card in any zone (CR 801.2, 801.2d). An ID that is neither
+// is reached: the gate refuses only what it can place.
+//
+// Caller must hold g.mu.
+func (g *Game) reachesLocked(of, id uuid.UUID) bool {
+	if id == uuid.Nil || !g.emperorInPlayLocked() {
+		return true
+	}
+	if g.playerByIDLocked(id) != nil {
+		return g.WithinInfluenceLocked(of, id)
+	}
+	c, zone := g.findCardAndZoneLocked(id)
+	if c == nil {
+		return true
+	}
+	return g.objectWithinInfluenceLocked(of, c, zone)
+}
+
+// resolvingControllerLocked is the controller of the spell or ability
+// whose resolution is on the Go stack right now, or uuid.Nil outside one
+// (the same reading life_instead.go makes). A plane's or phenomenon's
+// ability answers uuid.Nil: it is exempt (CR 801.18).
+//
+// Caller must hold g.mu.
+func (g *Game) resolvingControllerLocked() uuid.UUID {
+	r := g.resolving
+	if g.resolutionDepth <= 0 || r == nil || r.item == nil {
+		return uuid.Nil
+	}
+	if g.planarCardLocked(r.item.SourceCardID) != nil {
+		return uuid.Nil
+	}
+	return r.item.Controller
+}
+
+// effectReachesLocked reports whether the resolving spell or ability may
+// affect `id`, a player or a card (CR 801.10). Outside a resolution, or
+// at a table without a limited range, it always may. The engine's
+// fire-and-forget effect entry points ask it, so "destroy all
+// creatures", "each player discards a card" or "each player sacrifices a
+// creature" does nothing to the players and objects out of range and the
+// rest of the effect works normally.
+//
+// Caller must hold g.mu.
+func (g *Game) effectReachesLocked(id uuid.UUID) bool {
+	if !g.emperorInPlayLocked() {
+		return true
+	}
+	ctrl := g.resolvingControllerLocked()
+	if ctrl == uuid.Nil {
+		return true
+	}
+	return g.reachesLocked(ctrl, id)
+}
+
+// effectReachesAllLocked is effectReachesLocked over a list: the IDs the
+// resolving effect may affect, in order. The input is returned as it is
+// when nothing is filtered.
+//
+// Caller must hold g.mu.
+func (g *Game) effectReachesAllLocked(ids []uuid.UUID) []uuid.UUID {
+	if !g.emperorInPlayLocked() || g.resolvingControllerLocked() == uuid.Nil {
+		return ids
+	}
+	out := ids[:0:0]
+	for _, id := range ids {
+		if g.effectReachesLocked(id) {
+			out = append(out, id)
+		}
+	}
+	return out
+}
+
+// triggerEventInInfluenceLocked reports whether a trigger event happened
+// entirely within the range of influence of the source's controller (CR
+// 801.7). The event is placed by what it names: its actor, its target
+// (a player or an object) and its card. An object that has left the
+// battlefield is placed with its owner, the zone it is in now; CR 801.7a
+// looks at the game state before or after the event as appropriate, and
+// a card is in its owner's graveyard, hand or library afterwards, so for
+// a permanent that changed control the reading is the after-state.
+//
+// The beginning of a step or phase names no object and is not gated: it
+// is an event of the turn, which every player shares.
+//
+// Caller must hold g.mu.
+func (g *Game) triggerEventInInfluenceLocked(ev Event, source Card) bool {
+	if !g.emperorInPlayLocked() || ev.Kind == EventStepBegan {
+		return true
+	}
+	ctrl := source.Controller
+	if ctrl == uuid.Nil {
+		ctrl = source.Owner
+	}
+	if ctrl == uuid.Nil || g.planarCardLocked(source.InstanceID) != nil {
+		return true
+	}
+	for _, id := range [...]uuid.UUID{ev.Actor, ev.Target, ev.CardID} {
+		if id == source.InstanceID {
+			continue
+		}
+		if !g.reachesLocked(ctrl, id) {
+			return false
+		}
+	}
+	return true
+}
+
+// chooserReachesAllLocked is CR 801.5a for a "choose a player" or
+// "choose a permanent" question: the candidates the chooser may pick,
+// those within their range of influence. The input is returned as it is
+// at a table without a limited range.
+//
+// Caller must hold g.mu.
+func (g *Game) chooserReachesAllLocked(chooser uuid.UUID, ids []uuid.UUID) []uuid.UUID {
+	if !g.emperorInPlayLocked() || chooser == uuid.Nil {
+		return ids
+	}
+	out := ids[:0:0]
+	for _, id := range ids {
+		if g.reachesLocked(chooser, id) {
+			out = append(out, id)
+		}
+	}
+	return out
+}

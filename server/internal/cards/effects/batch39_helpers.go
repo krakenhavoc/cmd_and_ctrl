@@ -219,7 +219,7 @@ func B39AnOpponentHasMoreCardsInHand(g *game.Game, you uuid.UUID) bool {
 func b39AnOpponentBeatsYou(g *game.Game, you uuid.UUID, measure func(uuid.UUID) int) bool {
 	mine := measure(you)
 	for _, p := range g.Seats {
-		if p == nil || p.Eliminated || p.ID == you {
+		if p == nil || p.Eliminated || !PlayerIsAnOpponent(g, you, p.ID) {
 			continue
 		}
 		if measure(p.ID) > mine {

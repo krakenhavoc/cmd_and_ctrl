@@ -1,8 +1,6 @@
 package cardse
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -27,7 +25,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.OncePerBatch(effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return ev.Kind == game.EventAttack && ev.Actor != uuid.Nil && ev.Actor != source.Controller &&
+				return ev.Kind == game.EventAttack && effects.ActorIsAnOpponent(ev, source, g) &&
 					effects.AttacksYouOrYourPlaneswalker(g, ev.Target, source.Controller)
 			}, "Ever-Watching Threshold — an opponent attacked you or a planeswalker you control: draw a card",
 				effects.Do(effects.DrawCards{N: 1}))),

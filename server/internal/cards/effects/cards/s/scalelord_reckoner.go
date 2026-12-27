@@ -38,7 +38,7 @@ func init() {
 
 func scalelordReckonerDragonTargeted(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 	if ev.Kind != game.EventBecomesTarget || source == nil || ev.CardID == uuid.Nil ||
-		ev.Actor == uuid.Nil || ev.Actor == source.Controller || g.PlayerByIDForEffect(ev.Actor) == nil {
+		!effects.ActorIsAnOpponent(ev, source, g) || g.PlayerByIDForEffect(ev.Actor) == nil {
 		return false
 	}
 	if !effects.OnBattlefield(g, ev.CardID) {

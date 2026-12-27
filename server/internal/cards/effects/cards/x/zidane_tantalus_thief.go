@@ -1,8 +1,6 @@
 package cardsx
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -35,9 +33,9 @@ func init() {
 				effects.WhenThisEnters("Zidane, Tantalus Thief — gain control of target creature an opponent controls until end of turn; untap it; it gains lifelink and haste",
 					zidaneThreaten),
 				effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())), effects.ForTargets(effects.ThreatensTarget(0))),
-			effects.On(game.EventControlChanged, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			effects.On(game.EventControlChanged, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return ev.Kind == game.EventControlChanged && ev.Target == source.Controller &&
-					ev.Actor != uuid.Nil && ev.Actor != source.Controller
+					effects.ActorIsAnOpponent(ev, source, g)
 			}, "Zidane, Tantalus Thief — you create a Treasure token", effects.Do(effects.CreateToken{Template: effects.TreasureToken(), N: 1})),
 		},
 	})

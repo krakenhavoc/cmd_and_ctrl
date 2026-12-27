@@ -157,3 +157,92 @@ func TestTargetOrderPutsTheTeammateAfterTheOpponents(t *testing.T) {
 		}
 	}
 }
+
+// markMove activates the row at index 0 of source at target.
+func markMove(t *testing.T, source string, target protocol.CardView) legal.Move {
+	t.Helper()
+	return activateMove(t, 0, source, "Mark "+target.Name, &legal.MoveCost{Mana: "{1}"}, cardTarget(target.InstanceID))
+}
+
+// markSource is a permanent of the bot's whose "{1}, {T}" row declares e
+// for its one target.
+func markSource(id, name string, answers *[]string, e protocol.TargetPurposeView) protocol.CardView {
+	return protocol.CardView{InstanceID: id, Name: name, Owner: seatID(0).String(), Controller: seatID(0).String(),
+		TypeLine: "Artifact", ManaCost: "{3}", KnownByYou: true,
+		ActivatedAbilities: []protocol.ActivatedAbilityView{{
+			Index: 0, Label: "{1}, {T}: Mark target creature.", ManaCost: "{1}", TapCost: true, SorcerySpeed: true, TargetMode: "creature",
+			Purpose: &protocol.PurposeView{Answers: answers, Targets: &[]protocol.TargetPurposeView{e}},
+		}}}
+}
+
+// #8620, seed 12160203 turn 8: the bot's Bounty Board went at its
+// teammate's commander, an 8/9 Morska whose death pays the other team, with
+// that team's Gonti and Bello on offer. The harm rows beside it are the
+// same: a pick of the teammate's creature is a loss, taken neither before
+// an opponent's creature nor with nothing else on offer.
+func TestALastingHarmSparesTheTeammatesCreature(t *testing.T) {
+	remove := &[]string{"remove"}
+	for _, tc := range []struct {
+		name    string
+		answers *[]string
+		e       protocol.TargetPurposeView
+		offWant string // the switch off, "" for no matter
+	}{
+		{"a bounty counter", nil, protocol.TargetPurposeView{Slot: 0, Lasting: "harm"}, "Mark Morska, Undersea Sleuth"},
+		{"-1/-1 counters that kill", remove, protocol.TargetPurposeView{Slot: 0, Lasting: "harm", Pump: &protocol.PumpView{Power: -9, Toughness: -9}}, ""},
+		{"-1/-1 counters that don't", remove, protocol.TargetPurposeView{Slot: 0, Lasting: "harm", Pump: &protocol.PumpView{Power: -1, Toughness: -1}}, ""},
+		{"-9/-9 until end of turn", remove, protocol.TargetPurposeView{Slot: 0, UntilEndOfTurn: "harm", Pump: &protocol.PumpView{Power: -9, Toughness: -9}}, ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			board := markSource(cardID(10), "Bounty Board", tc.answers, tc.e)
+			morska := creature(cardID(1), 1, "Morska, Undersea Sleuth", 8, 9)
+			gonti := creature(cardID(2), 2, "Gonti, Canny Acquisitor", 5, 5)
+			bello := creature(cardID(3), 3, "Bello, Bard of the Brambles", 3, 3)
+			v := newView(teamSeats(39, 21),
+				withBattlefield(append([]protocol.CardView{board, morska, gonti, bello}, manaLands(2, 0, 100)...)...),
+				withTurn(8, 0, "precombat_main"))
+			atMate := markMove(t, board.InstanceID, morska)
+
+			in := input(0, v, passMove(0), atMate, markMove(t, board.InstanceID, bello), markMove(t, board.InstanceID, gonti))
+			if got := chose(t, in, decide(t, lossPolicy(true), in)); got != "Mark Gonti, Canny Acquisitor" {
+				t.Errorf("chose %q, want the other team's best creature", got)
+			}
+			if tc.offWant != "" {
+				if got := chose(t, in, decide(t, lossPolicy(false), in)); got != tc.offWant {
+					t.Errorf("switch off chose %q, want %q; the test no longer shows the difference", got, tc.offWant)
+				}
+			}
+			on, off := valueOf(t, lossPolicy(true), v, 1, passMove(0), atMate), valueOf(t, lossPolicy(false), v, 1, passMove(0), atMate)
+			if on >= 0 || off <= on {
+				t.Errorf("the pick of the teammate's creature scored %.2f with the switch and %.2f without, want a loss only with it", on, off)
+			}
+			only := input(0, v, passMove(0), atMate)
+			if got := chose(t, only, decide(t, lossPolicy(true), only)); got != "Pass priority" {
+				t.Errorf("chose %q with only the teammate's creature on offer, want to pass", got)
+			}
+		})
+	}
+}
+
+// #8620: a trigger that puts a -1/-1 counter on a creature and declares no
+// target entry (combat_picks.go) goes at the other team's 4/3 it shrinks,
+// not the teammate's 2/1 it kills.
+func TestAShrinkTriggerSparesTheTeammatesCreature(t *testing.T) {
+	const label = "Scar Engine — a -1/-1 counter on target creature"
+	src := creature(cardID(1), 0, "Scar Engine", 5, 3)
+	src.AbilityRows = []protocol.AbilityRowView{{Kind: "triggered", Label: label}}
+	mates, theirs := creature(cardID(2), 1, "Daredevil", 2, 1), creature(cardID(3), 2, "Ramirez", 4, 3)
+	v := newView(teamSeats(30, 30), withBattlefield(src, mates, theirs), withTurn(8, 0, "precombat_main"))
+	ch := protocol.PendingChoiceView{ID: cardID(90), Kind: "pick_target", Chooser: seatID(0).String(), Source: src.InstanceID,
+		Reason: "target creature", SharedTargetKey: "oracle|triggered|0|" + label + "|step0", Count: 1,
+		PickTarget: &protocol.LegalTargetsView{Max: 1, Cards: []string{mates.InstanceID, theirs.InstanceID}}}
+	v.PendingChoices = []protocol.PendingChoiceView{ch}
+	in := input(0, v, choiceMove(t, 0, ch.ID, "teammate's", map[string]any{"target": cardTarget(mates.InstanceID)}),
+		choiceMove(t, 0, ch.ID, "opponent's", map[string]any{"target": cardTarget(theirs.InstanceID)}))
+	if got := chose(t, in, decide(t, lossPolicy(true), in)); got != "opponent's" {
+		t.Errorf("chose the %s creature, want the opponent's", got)
+	}
+	if got := chose(t, in, decide(t, lossPolicy(false), in)); got != "teammate's" {
+		t.Errorf("switch off chose the %s creature; the test no longer shows the difference", got)
+	}
+}

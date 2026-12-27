@@ -58,7 +58,7 @@ func fieldOfTheDeadZombie() game.TriggeredAbility {
 		return ok && c.IsLand() && effects.B04LandNamesControlled(g, source.Controller) >= 7
 	}, "Field of the Dead — create a 2/2 Zombie", effects.Do(effects.If{
 		// CR 603.4: the "if" is re-checked on resolution.
-		Cond: effects.CondBoard{Name: "seven or more lands with different names", Test: func(ctx *effects.Context) bool {
+		Cond: effects.CondLands{Name: "seven or more lands with different names", Test: func(ctx *effects.Context) bool {
 			return effects.B04LandNamesControlled(ctx.Game, ctx.Controller()) >= 7
 		}},
 		Then: []effects.Applier{effects.CreateToken{Template: effects.TokenCard("2/2 black Zombie"), N: 1}},

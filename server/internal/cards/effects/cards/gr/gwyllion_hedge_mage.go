@@ -28,12 +28,12 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(effects.InterveningIf(effects.CondControlTwoOrMoreOfSubtype("Plains"),
-				effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ControlTwoOrMoreOfSubtype("Plains")),
+				effects.WhenThisEntersIf(effects.AllOf(effects.ControlTwoOrMoreOfSubtype("Plains")),
 					"Gwyllion Hedge-Mage — if you control two or more Plains, you may create a 1/1 white Kithkin Soldier creature token",
 					effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Kithkin Soldier"), N: 1}))),
 				"Gwyllion Hedge-Mage — create a 1/1 white Kithkin Soldier creature token?"),
 			effects.Optional(effects.Targeting(effects.InterveningIf(effects.CondControlTwoOrMoreOfSubtype("Swamp"),
-				effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ControlTwoOrMoreOfSubtype("Swamp")),
+				effects.WhenThisEntersIf(effects.AllOf(effects.ControlTwoOrMoreOfSubtype("Swamp")),
 					"Gwyllion Hedge-Mage — if you control two or more Swamps, you may put a -1/-1 counter on target creature",
 					func(g *game.Game, item *game.StackItem) error {
 						ctx := effects.NewContext(g, item)

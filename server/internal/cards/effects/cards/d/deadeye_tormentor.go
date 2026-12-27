@@ -24,7 +24,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.InterveningIf(effects.AvatarB11CondYouAttacked{},
-				effects.On(game.EventETB, effects.AllOf(effects.Self, effects.TmcB6YouAttackedThisTurn),
+				effects.WhenThisEntersIf(effects.AllOf(effects.TmcB6YouAttackedThisTurn),
 					"Deadeye Tormentor — raid: target opponent discards a card", effects.TargetOpponentDiscards(1))),
 				effects.TargetPlayer("target opponent", effects.Opponent())),
 		},

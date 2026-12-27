@@ -22,7 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "8b70aad1-bcb1-4359-b27e-ba8b40ef2752",
 		Name:         "The Torment of Gollum",
-		Purpose:      game.Purpose{Amass: 2},
+		Purpose:      game.Purpose{Amass: 2, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, Discards: 1})},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
 		// The Army waits for the question the choice asks (CR 608.2c, #4155).

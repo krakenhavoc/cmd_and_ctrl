@@ -46,8 +46,9 @@ type PressureTurn struct {
 	// table; -1 before any view of the turn was seen.
 	TableLeader int `json:"table_leader"`
 	// ThreatLeader[p] is the opponent position p's heuristic would call
-	// the leader (top of Weights.Threat, p excluded): the seat leaderBoost
-	// scales payoffs at and the attack focus starts from.
+	// the leader (top of Weights.Threat, p and at a Two-Headed Giant table
+	// p's teammate excluded): the seat leaderBoost scales payoffs at and
+	// the attack focus starts from.
 	ThreatLeader []int `json:"threat_leader"`
 	// Attacks[a][d] counts the attackers position a declared at position
 	// d this turn (a planeswalker or battle counts for its controller);
@@ -174,12 +175,14 @@ func (pw *pressureWatch) Observe(ev aiseat.DecisionEvent) {
 	evals := pw.w.Evaluate(*v)
 	table := pw.w.Table.AssessTable(v, evals, "")
 	best := -1.0
+	team := make([]int, pw.n)
 	for i := range v.Seats {
 		s := &v.Seats[i]
 		p, ok := pw.pos[s.ID]
 		if !ok {
 			continue
 		}
+		team[p] = s.Team
 		t.Life[p] = s.Life
 		e := evals[s.ID]
 		if s.Eliminated || e == nil || e.Eliminated {
@@ -202,6 +205,11 @@ func (pw *pressureWatch) Observe(ev aiseat.DecisionEvent) {
 		lead := -1
 		for o := 0; o < pw.n; o++ {
 			if o == me || t.Threat[o] < 0 {
+				continue
+			}
+			// A teammate is no opponent (CR 102.3, ADR 0248 §6), and
+			// rankOpponents leaves it out (#8598).
+			if team[me] != 0 && team[o] == team[me] {
 				continue
 			}
 			// rankOpponents: highest Threat, the lower seat on a tie.

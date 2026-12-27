@@ -68,6 +68,8 @@ func main() {
 		os.Exit(runStrength(os.Args[2:]))
 	case "pressure":
 		os.Exit(runPressure(os.Args[2:]))
+	case "tally":
+		os.Exit(runTally(os.Args[2:]))
 	case "-h", "--help", "help":
 		usage()
 		os.Exit(0)
@@ -152,5 +154,12 @@ subcommands:
           lead, and the rounds three seats all attacked one seat.
 
           boteval pressure [--watch 0] [--name label] [--json] games.jsonl...
+
+  tally     sum the games-played tally (#8662): every arena and strength
+          run that plays a game adds one file to
+          docs/bot-measurements/games-tally/ (skip with --no-tally or
+          CMDCTRL_GAMES_TALLY=off). pressure plays none and adds none.
+
+          boteval tally [--dir DIR] [--md] [--json] [--backfill [--write]]
 `)
 }

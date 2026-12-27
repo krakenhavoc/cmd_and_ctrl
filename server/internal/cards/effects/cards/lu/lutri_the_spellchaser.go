@@ -31,7 +31,7 @@ func init() {
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.On(game.EventETB, effects.AllOf(effects.Self, effects.GeologicalAppraiserWasCast),
+				effects.WhenThisEntersIf(effects.AllOf(effects.GeologicalAppraiserWasCast),
 					"Lutri, the Spellchaser — copy target instant or sorcery spell you control",
 					func(g *game.Game, item *game.StackItem) error {
 						if effects.NewContext(g, item).CastProvenance().FromZone == "" {

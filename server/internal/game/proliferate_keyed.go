@@ -1,6 +1,8 @@
 package game
 
 import (
+	"slices"
+
 	"github.com/google/uuid"
 )
 
@@ -172,6 +174,10 @@ func (g *Game) proliferateStepLocked(run KeyedTail) error {
 				}
 			} else if p := g.playerByIDLocked(id); p != nil && !p.Eliminated {
 				kinds = sortedCounterKinds(p.Counters)
+				if g.teammateChosenBeforeLocked(p, run.Carry[nCards:i]) {
+					// CR 701.34b: one poison counter for the team.
+					kinds = slices.DeleteFunc(kinds, func(k string) bool { return k == CounterPoison })
+				}
 			}
 			k = 0
 		}
@@ -247,4 +253,25 @@ func proliferateExplicitRun(placer, source uuid.UUID, cards, players []uuid.UUID
 	run := proliferateRun(placer, source, cards, players, remaining, rest)
 	run.Word = proliferateExplicitWord
 	return run
+}
+
+// teammateChosenBeforeLocked reports whether one of p's teammates is among
+// the players a proliferate chose ahead of p (CR 701.34b: "In a Two-Headed
+// Giant game, poison counters are shared by the team. If more than one
+// player on a team is chosen this way, only one of those players can be
+// given an additional poison counter. The player who proliferates chooses
+// which player that is."). The proliferating player chooses by the order
+// of the answer: the team's member listed first is given the poison
+// counter, and choosing only one member gives it to that one. Every other
+// kind of counter (experience, energy) is each player's own and is given
+// to each member chosen. False at a table without shared teams.
+//
+// Caller must hold g.mu.
+func (g *Game) teammateChosenBeforeLocked(p *Player, before []uuid.UUID) bool {
+	for _, q := range g.sharedTeammatesLocked(p) {
+		if slices.Contains(before, q.ID) {
+			return true
+		}
+	}
+	return false
 }

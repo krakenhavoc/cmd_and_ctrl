@@ -26,8 +26,8 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.InterveningIf(effects.S82VowB02ControlsAnotherHuman,
-				effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-					return effects.Self(ev, source, game.Characteristic{}, g) && effects.S82VowB02ControlsAnother(g, source.Controller, source.InstanceID, source.TextSubtype("Human"))
+				effects.WhenThisEntersIf(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+					return effects.S82VowB02ControlsAnother(g, source.Controller, source.InstanceID, source.TextSubtype("Human"))
 				}, "Resistance Squad — draw a card", effects.Do(effects.DrawCards{N: 1}))),
 		},
 	})

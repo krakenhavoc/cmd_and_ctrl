@@ -29,7 +29,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"menace"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.CombatDamageToPlayerBy(ev, source.Controller, g)
 			}, "Defiling Daemogoth — gain 1 life", effects.Do(effects.GainLife{Amount: 1})),
 			effects.AtYourEndStep("Defiling Daemogoth — each opponent loses life equal to the life you gained this turn", func(g *game.Game, item *game.StackItem) error {

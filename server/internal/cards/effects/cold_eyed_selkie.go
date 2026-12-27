@@ -30,9 +30,10 @@ func init() {
 		PrintedKeywords: []string{"islandwalk"},
 		Triggered: []game.TriggeredAbility{
 			OptionalDrawThatMany(game.TriggeredAbility{
-				Watches:   []game.EventKind{game.EventDealDamage},
-				AppliesTo: ThisDealtCombatDamageToAPlayer,
-				Key:       "Cold-Eyed Selkie — draw that many cards",
+				Watches:     []game.EventKind{game.EventDealDamage},
+				DamageWatch: game.DamageWatch{CombatOnly: true},
+				AppliesTo:   ThisDealtCombatDamageToAPlayer,
+				Key:         "Cold-Eyed Selkie — draw that many cards",
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return DrawCards{Player: item.Controller, N: item.Trigger.Event.Amount}.Apply(NewContext(g, item))
 				},

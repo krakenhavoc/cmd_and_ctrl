@@ -27,6 +27,7 @@ func init() {
 		Name:         "Temporal Intervention",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
+		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 1}),
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsLessIfVoid(2, "This spell costs {2} less to cast if a nonland permanent left the battlefield this turn or a spell was warped this turn"),
 		},

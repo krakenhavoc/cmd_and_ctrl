@@ -37,7 +37,8 @@ func init() {
 					return effects.CreateTokenAndAttachSource(g, item, "1/1 black Ninja", true)
 				}),
 			{
-				Watches: []game.EventKind{game.EventDealDamage},
+				Watches:     []game.EventKind{game.EventDealDamage},
+				DamageWatch: game.DamageWatch{CombatOnly: true},
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return effects.AttachedCreatureDealtCombatDamageToPlayer(ev, source, g)
 				},

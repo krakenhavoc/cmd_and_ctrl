@@ -44,7 +44,7 @@ func init() {
 					ctx := effects.NewContext(g, item)
 					return effects.BounceToHand{Target: item.SourceCardID, ThenTail: ctx.ItemTail(effects.ThenManifestDread)}.Apply(ctx)
 				}),
-			effects.OncePerBatchPerPlayer(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.OncePerBatchPerPlayer(effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if !effects.CombatDamageToPlayerBy(ev, source.Controller, g) {
 					return false
 				}

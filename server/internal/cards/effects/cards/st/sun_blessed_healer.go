@@ -34,7 +34,7 @@ func init() {
 		OptionalCosts:   []game.AdditionalCost{effects.Kicker("{1}{W}")},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedAtLeast(1)),
+				effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedAtLeast(1)),
 					"Sun-Blessed Healer — kicked, return target nonland permanent card with mana value 2 or less from your graveyard to the battlefield",
 					effects.ReturnFirstLegalGraveyardTargetToBattlefield),
 				effects.TargetCardInGraveyard("target nonland permanent card with mana value 2 or less from your graveyard",

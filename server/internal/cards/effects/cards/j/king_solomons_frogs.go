@@ -39,7 +39,7 @@ func init() {
 		}
 		return kingSolomonsFrogsExileNext(ctx, carry[1:])
 	})
-	enters := effects.On(game.EventETB, effects.AllOf(effects.Self, effects.CrestingMosasaurusYouCastIt),
+	enters := effects.WhenThisEntersIf(effects.AllOf(effects.CrestingMosasaurusYouCastIt),
 		"King Solomon's Frogs — for each opponent, exile up to one target permanent with mana value 3 or greater",
 		func(g *game.Game, item *game.StackItem) error {
 			if !effects.B16EnteredFromStack(g, item.SourceCardID) {

@@ -32,9 +32,10 @@ func init() {
 		PrintedKeywords: []string{"reach"},
 		Triggered: []game.TriggeredAbility{
 			{
-				Watches:   []game.EventKind{game.EventDealDamage},
-				AppliesTo: effects.ThisDealtCombatDamageToACreature,
-				Key:       damagedLabel,
+				Watches:     []game.EventKind{game.EventDealDamage},
+				DamageWatch: game.DamageWatch{CombatOnly: true},
+				AppliesTo:   effects.ThisDealtCombatDamageToACreature,
+				Key:         damagedLabel,
 				Build: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {
 					item := game.NewTriggeredItem(source, damagedLabel)
 					item.Params.Object = effects.DamagedCreatureRef(g, ev.Target)

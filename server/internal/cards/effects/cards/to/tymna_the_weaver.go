@@ -48,7 +48,7 @@ func init() {
 func tymnaOpponentsDealtCombatDamage(g *game.Game, you uuid.UUID) int {
 	n := 0
 	for _, p := range g.Seats {
-		if p == nil || p.ID == you {
+		if p == nil || !effects.PlayerIsAnOpponent(g, you, p.ID) {
 			continue
 		}
 		if len(g.CreaturesThatDealtCombatDamageToThisTurn(p.ID)) > 0 {

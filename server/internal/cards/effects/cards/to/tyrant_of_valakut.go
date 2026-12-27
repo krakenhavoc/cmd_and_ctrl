@@ -29,7 +29,7 @@ func init() {
 		AlternativeCosts: []game.AlternativeCost{effects.Surge("{3}{R}{R}")},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.On(game.EventETB, effects.AllOf(effects.Self, effects.CastWithSurge),
+				effects.WhenThisEntersIf(effects.AllOf(effects.CastWithSurge),
 					"Tyrant of Valakut — 3 damage to any target",
 					effects.B33DamageChosenTargetFromSource(3)),
 				effects.TargetAny()),

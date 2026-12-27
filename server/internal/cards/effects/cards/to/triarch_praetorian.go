@@ -26,7 +26,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.AllOf(effects.Self, effects.EnteredFromAGraveyard), "Triarch Praetorian — you draw two cards and you lose 2 life",
+			effects.WhenThisEntersIf(effects.AllOf(effects.EnteredFromAGraveyard), "Triarch Praetorian — you draw two cards and you lose 2 life",
 				effects.Do(effects.DrawCards{N: 2}, effects.GainLife{Amount: -2})),
 		},
 		Activated: []effects.ActivatedAbility{effects.Unearth("{4}{B}")},

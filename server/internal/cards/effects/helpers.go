@@ -1671,7 +1671,7 @@ func DamageEachMatchingAndEachOpponent(ctx *Context, match CardPredicate, n int)
 			return err
 		}
 		for _, p := range ctx.Game.Seats {
-			if p == nil || p.Eliminated || p.ID == controller {
+			if p == nil || p.Eliminated || !PlayerIsAnOpponent(ctx.Game, controller, p.ID) {
 				continue
 			}
 			if err := (DealDamage{Source: ctx.Source(), Target: p.ID, Amount: n}).Apply(ctx); err != nil {

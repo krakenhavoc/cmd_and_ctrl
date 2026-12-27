@@ -21,6 +21,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordAssist},
 		Targets:         effects.TargetPlayer("two target players").WithCount(2, 2),
+		Purpose:         effects.ForTargets(game.TargetPurpose{Slot: 0, Draws: 1}),
 		OnResolve:       func(_ *game.StackItem, ctx *effects.Context) error { return effects.Cmdr2B23EachTargetPlayerDraws(ctx) },
 	})
 }

@@ -117,10 +117,11 @@ func (g *Game) addPlayerReadsLocked(a *triggerAccess, t *StackItem, reads []Foot
 // playerConditionSees reports whether what a does can change a player
 // condition b reads: it moves the life total of a player b reads in a
 // direction that could break the condition, or it draws for a player
-// whose hand b reads. A draw is the only described step that changes a
-// hand, and it only raises it: a mill, a scry and a surveil move cards
-// between a library and a graveyard, and an exile takes its target from
-// the battlefield or a graveyard.
+// whose hand b reads, or moves a card between that hand and the
+// battlefield (handMoves, #8572: Uro's land drop, a bounce land). A draw
+// only raises a hand; a mill, a scry and a surveil move cards between a
+// library and a graveyard, and an exile takes its target from the
+// battlefield or a graveyard.
 func playerConditionSees(a, b *triggerAccess) bool {
 	for p, broken := range b.lifeReads {
 		if a.life[p]&broken != 0 {
@@ -128,7 +129,7 @@ func playerConditionSees(a, b *triggerAccess) bool {
 		}
 	}
 	for p, broken := range b.handReads {
-		if a.draws[p] > 0 && broken&lifeUp != 0 {
+		if a.draws[p] > 0 && broken&lifeUp != 0 || a.handMoves[p]&broken != 0 {
 			return true
 		}
 	}

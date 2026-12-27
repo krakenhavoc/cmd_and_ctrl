@@ -25,14 +25,14 @@ func init() {
 		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerCombatGrant | game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
-			effects.ModeDoing("Stingerquill Charm deals 3 damage to any target.", effects.TargetAny(),
+			effects.ModeWithPurpose(effects.ModeDoing("Stingerquill Charm deals 3 damage to any target.", effects.TargetAny(),
 				func(_ *game.StackItem, ctx *effects.Context, occ int) error {
 					t, ok := effects.ModeTarget(ctx, occ)
 					if !ok {
 						return nil
 					}
 					return effects.DealDamage{Source: ctx.Source(), Target: t.ID, Amount: 3}.Apply(ctx)
-				}),
+				}), effects.ForTargets(game.TargetPurpose{Slot: 0, Damage: 3})),
 			effects.ModeWithPurpose(effects.ModeDoing("Target creature gains first strike and deathtouch until end of turn.",
 				effects.TargetCreature("target creature"),
 				func(_ *game.StackItem, ctx *effects.Context, occ int) error {

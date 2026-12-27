@@ -17,6 +17,7 @@ func init() {
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{4}")},
 		Targets:       effects.TargetPlayer("target player"),
+		Purpose:       effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 1}),
 		OnResolve:     effects.S82OldB648HypnoticCloudResolve,
 	})
 }

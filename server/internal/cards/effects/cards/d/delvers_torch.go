@@ -22,9 +22,10 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Static:       []game.StaticAbility{effects.PumpAttached(1, 1)},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			effects.TriggerWithPurpose(effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return effects.AttachedCreatureAttacked(ev, source)
 			}, effects.VentureLabel("Delver's Torch"), effects.Venture),
+				game.Purpose{Fires: game.FiresHostAttacks, Ventures: 1}),
 		},
 		Activated: []effects.ActivatedAbility{effects.EquipAbility("{3}")},
 	})

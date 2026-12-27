@@ -26,7 +26,7 @@ func RfCreatureEOncePerDiscarder(t game.TriggeredAbility) game.TriggeredAbility 
 // effective power or toughness is 1 or less, on the first pair of its
 // block declaration (CR 509.3a: one trigger per blocking creature).
 func RfCreatureEWeakOpposingBlocker(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-	if ev.Kind != game.EventBlock || ev.Amount > 1 || ev.Actor == uuid.Nil || ev.Actor == source.Controller {
+	if ev.Kind != game.EventBlock || ev.Amount > 1 || !ActorIsAnOpponent(ev, source, g) {
 		return false
 	}
 	blocker, ok := g.LookupCardForEffect(ev.CardID)

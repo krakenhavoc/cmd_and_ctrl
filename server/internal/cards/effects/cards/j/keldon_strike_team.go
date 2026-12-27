@@ -37,7 +37,7 @@ func init() {
 			}, "haste"), "As long as this creature entered this turn, creatures you control have haste."),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedAtLeast(1)),
+			effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedAtLeast(1)),
 				"Keldon Strike Team — kicked, create two 1/1 white Soldier creature tokens",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Soldier"), N: 2})),
 		},

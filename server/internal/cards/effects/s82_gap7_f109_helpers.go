@@ -75,7 +75,7 @@ func S82F109InquisitorCaptainEnters(label string) game.TriggeredAbility {
 	holds := func(g *game.Game, you uuid.UUID) bool {
 		return S82F109CreatureCardsMV3OrLessAmongYourCards(g, you) >= 20
 	}
-	return On(game.EventETB, AllOf(Self, func(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+	return WhenThisEntersIf(AllOf(func(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 		return source != nil && source.Provenance.FromZone != "" && holds(g, source.Controller)
 	}), label, func(g *game.Game, item *game.StackItem) error {
 		ctx := NewContext(g, item)

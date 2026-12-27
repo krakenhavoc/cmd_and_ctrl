@@ -30,7 +30,7 @@ func init() {
 			Key:  piratedCopyDrawGrant,
 			Text: "Whenever this creature or another creature with the same name deals combat damage to a player, you draw a card.",
 			Triggered: []game.TriggeredAbility{
-				effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					if ev.Kind != game.EventDealDamage || !ev.Combat || ev.Amount <= 0 || g.PlayerByIDForEffect(ev.Target) == nil {
 						return false
 					}

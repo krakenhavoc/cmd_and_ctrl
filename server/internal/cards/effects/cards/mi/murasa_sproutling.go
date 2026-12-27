@@ -28,7 +28,7 @@ func init() {
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{1}{G}")},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedAtLeast(1)),
+				effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedAtLeast(1)),
 					"Murasa Sproutling — kicked: return target card with a kicker ability from your graveyard to your hand",
 					effects.S82Mom16ReturnTargetToHand),
 				effects.TargetCardInGraveyard("target card with a kicker ability from your graveyard", effects.YouOwn(),

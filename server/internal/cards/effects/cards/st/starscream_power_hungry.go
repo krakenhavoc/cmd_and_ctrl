@@ -71,7 +71,7 @@ func init() {
 		PrintedKeywords: []string{"flying", "menace", "haste"},
 		Static:          []game.StaticAbility{effects.LivingMetal()},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
+			effects.OnCombatDamage(func(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
 				return effects.ThisDealtCombatDamageToAPlayer(ev, source, ch, g) && g.Monarch == uuid.Nil
 			}, "Starscream, Seeker Leader — that player becomes the monarch",
 				func(g *game.Game, item *game.StackItem) error {

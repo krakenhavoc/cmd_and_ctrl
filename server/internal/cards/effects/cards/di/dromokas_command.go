@@ -36,7 +36,7 @@ func init() {
 		Modes: effects.ChooseN("Choose two", 2, 2,
 			effects.Mode("Prevent all damage target instant or sorcery spell would deal this turn.",
 				effects.TargetInstantOrSorcerySpell("target instant or sorcery spell")),
-			effects.Mode("Target player sacrifices an enchantment of their choice.", effects.TargetPlayer("target player")),
+			effects.ModeWithPurpose(effects.Mode("Target player sacrifices an enchantment of their choice.", effects.TargetPlayer("target player")), effects.ForTargets(game.TargetPurpose{Slot: 0, Sacrifices: "enchantment"})),
 			effects.Mode("Put a +1/+1 counter on target creature.", effects.TargetCreature("target creature")),
 			effects.Mode("Target creature you control fights target creature you don't control.",
 				effects.Clauses(

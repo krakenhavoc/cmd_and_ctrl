@@ -26,7 +26,7 @@ func init() {
 		PrintedKeywords: []string{"vigilance"},
 		Activated:       []effects.ActivatedAbility{effects.Unearth("{7}")},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.On(game.EventETB, effects.AllOf(effects.Self, effects.EnteredFromAGraveyard),
+			effects.Targeting(effects.WhenThisEntersIf(effects.AllOf(effects.EnteredFromAGraveyard),
 				"Canoptek Tomb Sentinel — exile up to one target nonland permanent",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)

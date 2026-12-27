@@ -76,7 +76,7 @@ func (g *Game) SkipThisTurnForEffect(player, source uuid.UUID, part, label strin
 	if !g.RegisterScopedRuleEffectForEffect(source, ScopeGame, uuid.Nil, []Mod{m}, IndefiniteDuration(), label) {
 		return false
 	}
-	if part == SkipThisTurnCombat && player == g.activePlayerIDLocked() && PhaseOf(g.Turn.Step) != PhaseCombat {
+	if part == SkipThisTurnCombat && g.IsActiveTeamPlayerLocked(player) && PhaseOf(g.Turn.Step) != PhaseCombat {
 		g.dropCombatPhasesFromPlanLocked()
 	}
 	return true
@@ -113,10 +113,9 @@ func (g *Game) stepSkippedThisTurnLocked() bool {
 	if part == "" {
 		return false
 	}
-	active := g.activePlayerIDLocked()
 	return slices.ContainsFunc(g.ScopedEffects, func(e ScopedEffect) bool {
 		m, ok := skipThisTurnRecord(e)
-		return ok && m.Player == active && m.Amount == g.Turn.Seq && m.Text == part
+		return ok && g.IsActiveTeamPlayerLocked(m.Player) && m.Amount == g.Turn.Seq && m.Text == part
 	})
 }
 
@@ -126,10 +125,9 @@ func (g *Game) stepSkippedThisTurnLocked() bool {
 //
 // Caller must hold g.mu.
 func (g *Game) MainPhaseAheadThisTurnForEffect() bool {
-	active := g.activePlayerIDLocked()
 	if slices.ContainsFunc(g.ScopedEffects, func(e ScopedEffect) bool {
 		m, ok := skipThisTurnRecord(e)
-		return ok && m.Player == active && m.Amount == g.Turn.Seq && m.Text == SkipThisTurnMain
+		return ok && g.IsActiveTeamPlayerLocked(m.Player) && m.Amount == g.Turn.Seq && m.Text == SkipThisTurnMain
 	}) {
 		return false
 	}

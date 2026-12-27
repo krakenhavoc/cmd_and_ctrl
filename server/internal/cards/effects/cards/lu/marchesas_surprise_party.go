@@ -75,7 +75,7 @@ func marchesaMissionMet(g *game.Game, player uuid.UUID, word string) bool {
 		return g.SpellsCastThisTurn[player].Total >= 3
 	case marchesaOpponentLost6:
 		for _, seat := range g.Seats {
-			if seat == nil || seat.ID == player || seat.Eliminated {
+			if seat == nil || !effects.PlayerIsAnOpponent(g, player, seat.ID) || seat.Eliminated {
 				continue
 			}
 			if g.TurnTallyFor(seat.ID).LifeLost >= 6 {

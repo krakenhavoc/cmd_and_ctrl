@@ -102,6 +102,11 @@ and **teammate fire**: the attacks, removals, damage and life loss one teammate
 aimed at the other. A team-aware bot must show 0 attacks and 0 removals. Damage
 and life loss can still come from a symmetric effect.
 
+The Play and contestant tables count a team's win as a win for both of its
+seats and a loss for both of the other team's, against a null of 1/2 (#8598).
+Pressure's `threat_leader` leaves the seat's teammate out, as `rankOpponents`
+does.
+
 A head to head of `heuristic,heuristic,heuristic-without:TeamAware,heuristic-without:TeamAware`
 is two seats with the switch against two without. Decks follow their spec, so
 play each lineup twice, as `a,a,b,b` and as `b,b,a,a`, on the same seeds. The
@@ -161,6 +166,13 @@ of the controller alone. Data119's arena games on roll-up 121 caught:
 - **An "each player sacrifices" enters edict (#8597).** Fleshbag Marauder took
   the teammate's only creature, its commander. `enterEdictValue` now charges
   the teammate's cheapest qualifying creature.
+
+- **Harmful counters and shrinks at the teammate's creature (#8620).** Bounty
+  Board marked the teammate's commander, and the counter pays the other team
+  when that creature dies. `lastingMarkValue`, `lastingShrinkValue`,
+  `opposingShrinkValue` and a harm until end of turn in `temporaryEffectValue`
+  now charge the teammate's creature as the bot's own.
+  [The games](../bot-measurements/8620-harmful-counters-on-the-teammates-creature.md).
 
 On the same seeds, all-heuristic 2HG tables went from 23 picks aimed to harm a
 teammate in 16 games to none. The removals still counted as teammate fire come

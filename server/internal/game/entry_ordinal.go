@@ -125,6 +125,9 @@ func (g *Game) worldRuleDoomedLocked() []uuid.UUID {
 			}
 		}
 	}
+	if g.emperorInPlayLocked() {
+		return g.worldRuleDoomedInRangeLocked(worlds, key)
+	}
 	atNewest := 0
 	for _, c := range worlds {
 		if key(c) == newest {
@@ -140,6 +143,43 @@ func (g *Game) worldRuleDoomedLocked() []uuid.UUID {
 			continue
 		}
 		out = append(out, c.InstanceID)
+	}
+	return out
+}
+
+// worldRuleDoomedInRangeLocked is CR 801.12 at a table with a limited
+// range of influence: "the world rule applies to a permanent only if
+// other world permanents are within its controller's range of
+// influence." Each world permanent is judged against the world
+// permanents its controller can reach, itself among them: it goes when
+// one of those entered more recently, or when it ties with one for the
+// most recent entry. So two emperors' worlds, three seats apart, both
+// stay (CR 809.6a puts them out of each other's range).
+//
+// Caller must hold g.mu.
+func (g *Game) worldRuleDoomedInRangeLocked(worlds []*Card, key func(*Card) int64) []uuid.UUID {
+	var out []uuid.UUID
+	for _, c := range worlds {
+		if g.zoneChangePausedLocked(c.InstanceID) {
+			continue
+		}
+		ctrl := c.Controller
+		if ctrl == uuid.Nil {
+			ctrl = c.Owner
+		}
+		doomed := false
+		for _, o := range worlds {
+			if o == c || !g.objectWithinInfluenceLocked(ctrl, o, ZoneBattlefield) {
+				continue
+			}
+			if key(o) >= key(c) {
+				doomed = true
+				break
+			}
+		}
+		if doomed {
+			out = append(out, c.InstanceID)
+		}
 	}
 	return out
 }

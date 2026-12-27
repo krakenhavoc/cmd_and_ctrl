@@ -71,6 +71,7 @@ var delayedConformanceCases = map[string]delayedLists{
 	cardsa.AgyremReturnToBattlefieldBody.Key():           listsGraveyardObject,
 	cardsa.AgyremReturnToHandBody.Key():                  listsGraveyardObject,
 	game.MonarchDrawBody.Key():                           listsController,
+	game.DecayedSacrificeBody.Key():                      listsObject, // #8656
 }
 
 func TestEveryDelayedFootprintBodyHasAConformanceCase(t *testing.T) {
@@ -253,7 +254,7 @@ func bodyRefOf(t *testing.T, key string) game.BodyRef {
 		effects.StdB66MeekAttackSacrifice, effects.Cmdr2S12SoulstokeSacrifice,
 		effects.ZaraReturnToHandBody, effects.ReturnListedGraveyardToHandBody, effects.ReturnExiledWithAPlusOneCounterBody,
 		cardsa.AgyremReturnToBattlefieldBody, cardsa.AgyremReturnToHandBody,
-		game.MonarchDrawBody,
+		game.MonarchDrawBody, game.DecayedSacrificeBody,
 	} {
 		if b.Key() == key {
 			return b

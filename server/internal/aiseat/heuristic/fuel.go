@@ -275,6 +275,9 @@ func (p *Policy) resolvedValueFor(st *state, c *protocol.CardView, x int, ps pur
 		// #7986 (enter_exile_each.go): or its exile of each opponent's
 		// best nonland permanent.
 		v += p.enterExileEachValue(st, c)
+		// #8643 (team_trigger_losses.go): or the bot's own or its
+		// teammate's permanent that its enters exile must take.
+		v -= p.forcedOwnExileCost(st, c)
 		// #8104 (crown_cast.go): or the crown it takes.
 		v += p.crownCastValue(st, c)
 		// #8051 (enter_damage.go): or its damage kill.

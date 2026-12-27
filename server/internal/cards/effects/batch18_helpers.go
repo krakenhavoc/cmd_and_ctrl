@@ -113,8 +113,8 @@ func B18SpellCastByYouIsAura(ev game.Event, source *game.Card, g *game.Game) boo
 
 // b18OpponentDiscarded is "whenever an opponent discards a card"
 // (Sangromancer) — the discarding player is the event's Actor.
-func B18OpponentDiscarded(ev game.Event, source *game.Card) bool {
-	return ev.Kind == game.EventDiscardCard && ev.Actor != uuid.Nil && ev.Actor != source.Controller
+func B18OpponentDiscarded(ev game.Event, source *game.Card, g *game.Game) bool {
+	return ev.Kind == game.EventDiscardCard && ActorIsAnOpponent(ev, source, g)
 }
 
 // b18OpponentsCreatureDied is "whenever a creature an opponent
@@ -123,7 +123,7 @@ func B18OpponentDiscarded(ev game.Event, source *game.Card) bool {
 // (leftUnderControlOf, #1682).
 func B18OpponentsCreatureDied(ev game.Event, source *game.Card, g *game.Game) bool {
 	dead, ok := DiedCreature(ev, g)
-	return ok && LeftUnderControlOf(ev, dead) != source.Controller
+	return ok && PlayerIsAnOpponent(g, source.Controller, LeftUnderControlOf(ev, dead))
 }
 
 // --- effects -----------------------------------------------------

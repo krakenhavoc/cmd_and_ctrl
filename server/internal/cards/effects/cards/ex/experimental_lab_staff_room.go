@@ -40,7 +40,7 @@ func init() {
 				)})),
 		}},
 		Right: effects.Door{Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.CombatDamageToPlayerBy(ev, source.Controller, g)
 			}, "Staff Room — turn that creature face up or put a +1/+1 counter on it",
 				staffRoomTurnUpOrCounter),

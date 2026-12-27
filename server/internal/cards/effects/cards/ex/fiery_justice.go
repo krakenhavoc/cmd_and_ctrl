@@ -27,6 +27,7 @@ func init() {
 			effects.TargetAny().WithCount(0, 5).Dividing(effects.Divide(5)),
 			effects.TargetPlayer("target opponent", effects.Opponent()),
 		),
+		Purpose: effects.ForTargets(game.TargetPurpose{Slot: 1, LifeGain: 5}),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error { return effects.DealDividedShares(ctx, 0) }),
 			effects.Instruction(func(ctx *effects.Context) error {

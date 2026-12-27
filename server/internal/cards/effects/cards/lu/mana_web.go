@@ -32,7 +32,8 @@ func init() {
 					return false
 				}
 				land, ok := g.LookupCardForEffect(ev.Source)
-				return ok && land.Controller != source.Controller
+				// tap73 (#8696): CR 102.3's opponent, so a teammate's land is not one.
+				return ok && g.IsOpponent(source.Controller, land.Controller)
 			},
 			Key: "Mana Web — tap all lands that player controls that could produce any type of mana that land could produce",
 			// tap55 (#8386, #8387): the auto-tapper ranks this tap as it costs.

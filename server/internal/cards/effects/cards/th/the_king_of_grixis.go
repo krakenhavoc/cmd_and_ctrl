@@ -45,7 +45,7 @@ func init() {
 			effects.AttackingCreaturesHave("Attacking creatures you control have deathtouch.", nil, "deathtouch"),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatchPerPlayer(effects.On(game.EventDealDamage,
+			effects.OncePerBatchPerPlayer(effects.OnCombatDamage(
 				func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return ev.Source != source.InstanceID && effects.CombatDamageToPlayerBy(ev, source.Controller, g)
 				},

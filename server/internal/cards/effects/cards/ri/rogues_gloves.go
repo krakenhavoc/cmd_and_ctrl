@@ -40,7 +40,7 @@ func init() {
 		Name:         "Rogue's Gloves",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OptionalDraw(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.OptionalDraw(effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.AttachedCreatureDealtCombatDamageToPlayer(ev, source, g)
 			}, "Rogue's Gloves — draw a card", effects.Do(effects.DrawCards{N: 1})), "Rogue's Gloves — draw a card?", 1),
 		},

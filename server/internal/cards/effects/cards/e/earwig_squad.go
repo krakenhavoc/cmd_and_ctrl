@@ -27,7 +27,7 @@ func init() {
 		Completeness:     effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{effects.Prowl("{2}{B}")},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.On(game.EventETB, effects.AllOf(effects.Self, effects.MorCastWithProwl),
+			effects.Targeting(effects.WhenThisEntersIf(effects.AllOf(effects.MorCastWithProwl),
 				"Earwig Squad — search target opponent's library for three cards and exile them",
 				func(g *game.Game, item *game.StackItem) error {
 					if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetPlayer {
