@@ -121,6 +121,11 @@ type conformanceCase struct {
 	// proves it did something by the source's restrictions, and holds it
 	// to declaring the source written.
 	restricts bool
+	// keywords is a step that registers a keyword record on its source
+	// and emits no event (ThisKeywordsUntilEOT, #8724): the probe proves
+	// it did something by the source's keywords, and holds it to
+	// declaring the source written.
+	keywords bool
 	// becomes is a step that registers a type and ability record on its
 	// target and emits no event (TheTargetBecomesAndGains, #8572): the
 	// probe proves it did something by the target being a Demon, and holds
@@ -407,6 +412,7 @@ var footprintConformanceCases = map[string]conformanceCase{
 	// #8578: Rapid Augmenter's "can't be blocked this turn" and Junk
 	// Winder's tap.
 	"ThisRestrictedThisTurn": {step: effects.ThisRestrictedThisTurn{Restrictions: game.CantBeBlocked, Label: "probe unblockable"}, restricts: true},
+	"ThisKeywordsUntilEOT":   {step: effects.ThisKeywordsUntilEOT{Keywords: []string{"vigilance"}, Label: "probe vigilance"}, keywords: true},
 	// #8572: Uro's sacrifice and land drop, a bounce land's return, and
 	// Clavileño's Demon grant.
 	"SacrificeThisUnlessItEscapedStep": {step: effects.SacrificeThisUnlessItEscapedStep{}},
@@ -1284,6 +1290,16 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 				}
 				if gained < 2 {
 					t.Errorf("%d creatures gained %s, want both of mine: the probe proves nothing", gained, c.grantsEach)
+				}
+			case c.keywords:
+				if len(emitted) > 0 {
+					t.Errorf("a keyword grant emitted %v", emitted)
+				}
+				if !effectstest.HasKeywordOf(g, src, "vigilance") {
+					t.Error("the source did not gain vigilance: the probe did nothing, so it proves nothing")
+				}
+				if !decl.Writes[src] {
+					t.Error("the step changes its source and does not declare it written")
 				}
 			case c.becomes:
 				if len(emitted) > 0 {
