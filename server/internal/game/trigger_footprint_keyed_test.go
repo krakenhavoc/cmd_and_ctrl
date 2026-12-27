@@ -38,6 +38,9 @@ var keyedFootprintCasesElsewhere = map[string]bool{
 	// suspend's tick a card in exile, in
 	// cards/effects/tests/ex/footprint_conformance_keyed_8488_test.go.
 	"offspring/granted-token": true, "suspend/tick": true,
+	// #8648: evolve's counter needs a creature entering through the real
+	// entry path, in cards/effects/tests/ex/footprint_conformance_evolve_8648_test.go.
+	evolveGrowKey: true,
 }
 
 func TestEveryKeyedFootprintBodyHasAConformanceCase(t *testing.T) {

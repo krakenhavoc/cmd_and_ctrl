@@ -8799,3 +8799,31 @@ others".
   `GrantNextSpellPromise`, with `graveyardTarget` and `promises` probes.
 
 **Back-out.** Dropping the two `Footprint` methods brings the prompts back.
+
+## Amendment 2026-12-27 (ninetieth) — evolve, with a footprint (#8648) · Accepted · S75
+
+The trig94 audit (#8648) found evolve (CR 702.100a) asking beside every other trigger: it is an engine keyword trigger,
+and `keyedBodyFootprints` had no entry for its body, so the check couldn't describe it. That was 11 of 217 prompts in 32
+games, all from Pollywog Prodigy, each "The game can't yet compare Pollywog Prodigy's trigger with the others". The batches
+held a draw, a Treasure, a counter on a third creature, or a second evolver growing off the same creature.
+
+1. **`FootprintEvolve`**, declared for `evolve/grow`. The intervening "if" (CR 603.4) reads both creatures through the
+   layers as the item resolves: the one that entered (the item's `Trigger.Object`, live or as it last existed) and the
+   item's source. The step reads both and sets `charReads` and `ownReads`. It writes the source while that is on the
+   battlefield, puts a +1/+1 counter on it, and emits `EventCounterPlaced` and `EventEvolved` (CR 702.100b).
+2. **What still asks.** The object-tie rule asks for another item that changes either creature, for example a pump or a
+   counter on the evolver, or a counter on the creature that entered. The same rule asks for two evolve triggers on one
+   creature, since each changes what the other compares. `characteristicReadConflict` asks where a static on the board
+   reads what another item changes. The prompt stays where `evolve.go` said it must: the order can decide whether the
+   counter lands.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_evolve_8648_test.go`. Three batches give no prompt: evolve beside Elvish
+  Visionary's draw, two evolvers growing off one creature entering, and evolve beside Loporrit Scout pumping itself.
+  On the base, each asked with the audit's sentence. An evolving Loporrit Scout still asks, because its pump of itself
+  can make the comparison fail.
+- `effects/tests/ex/footprint_conformance_evolve_8648_test.go` resolves the real item, as a creature enters through
+  the entry path, and fails on anything it changes or emits beyond the declaration.
+
+**Back-out.** Dropping the `evolve/grow` entry from `keyedBodyFootprints` brings the prompts back.
