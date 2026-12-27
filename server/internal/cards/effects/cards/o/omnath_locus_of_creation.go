@@ -37,33 +37,44 @@ func init() {
 
 const omnathCreationLabel = "Omnath, Locus of Creation — gain 4 life the first time this resolves each turn; add {R}{G}{W}{U} the second; 4 damage to each opponent and each planeswalker you don't control the third (landfall)"
 
-func omnathCreationLandfall(g *game.Game, item *game.StackItem) error {
-	ctx := effects.NewContext(g, item)
-	switch g.ResolvedThisTurn(item.SourceCardID, omnathCreationLabel) {
-	case 1:
-		return effects.GainLife{Amount: 4}.Apply(ctx)
-	case 2:
-		return effects.AddMana{Player: ctx.Controller(), Produced: "{R}{G}{W}{U}"}.Apply(ctx)
-	case 3:
-		var targets []game.Card
-		for _, c := range g.Battlefield.Cards {
-			if c.IsPlaneswalker() && c.Controller != ctx.Controller() {
-				targets = append(targets, c)
+// omnathCreationLandfall is a Do so the trigger-order check can read
+// the first two resolutions (#8708): 4 life, then {R}{G}{W}{U}, through
+// the per-turn count of this row's resolutions. The third is a closure
+// in Otherwise, so a batch that can reach it still asks.
+var omnathCreationLandfall = effects.Do(effects.WhileResolvedAtMost{
+	N: 2,
+	Then: []effects.Applier{
+		effects.If{Cond: effects.CondThisResolution{Nth: 1}, Then: []effects.Applier{effects.GainLife{Amount: 4}}},
+		effects.If{Cond: effects.CondThisResolution{Nth: 2}, Then: []effects.Applier{effects.AddMana{Produced: "{R}{G}{W}{U}"}}},
+	},
+	Otherwise: effects.Instruction(omnathCreationThird),
+})
+
+// omnathCreationThird is the third resolution: 4 damage to each
+// opponent and each planeswalker you don't control. A fourth does
+// nothing.
+func omnathCreationThird(ctx *effects.Context) error {
+	g, item := ctx.Game, ctx.Item
+	if g.ResolvedThisTurn(item.SourceCardID, omnathCreationLabel) != 3 {
+		return nil
+	}
+	var targets []game.Card
+	for _, c := range g.Battlefield.Cards {
+		if c.IsPlaneswalker() && c.Controller != ctx.Controller() {
+			targets = append(targets, c)
+		}
+	}
+	return g.DamageInstanceForEffect(func() error {
+		for _, opp := range ctx.Opponents() {
+			if err := (effects.DealDamage{Source: item.SourceCardID, Target: opp, Amount: 4}).Apply(ctx); err != nil {
+				return err
 			}
 		}
-		return g.DamageInstanceForEffect(func() error {
-			for _, opp := range ctx.Opponents() {
-				if err := (effects.DealDamage{Source: item.SourceCardID, Target: opp, Amount: 4}).Apply(ctx); err != nil {
-					return err
-				}
+		for _, c := range targets {
+			if err := (effects.DealDamage{Source: item.SourceCardID, Target: c.InstanceID, Amount: 4}).Apply(ctx); err != nil {
+				return err
 			}
-			for _, c := range targets {
-				if err := (effects.DealDamage{Source: item.SourceCardID, Target: c.InstanceID, Amount: 4}).Apply(ctx); err != nil {
-					return err
-				}
-			}
-			return nil
-		})
-	}
-	return nil
+		}
+		return nil
+	})
 }

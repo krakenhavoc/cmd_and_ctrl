@@ -76,6 +76,56 @@ func (s If) footprints() ([]game.FootprintStep, bool) {
 	return out, true
 }
 
+// IfElse is "if <Cond>, <Then>; otherwise <Else>" inside a triggered
+// ability's effect, checked only as the item resolves (Scute Swarm's
+// "If you control six or more lands, create a token that's a copy of
+// Scute Swarm instead", #8708). It is never an intervening "if"
+// (CR 603.4): rowInterveningIf reads only If, so the ability always
+// resolves and one branch runs.
+//
+// Its footprint is the condition's read, then every Then step's and
+// every Else step's, all declared as if they ran: the check conflicts the
+// read with any item that can change that state, and treats both
+// branches' steps as it treats the same steps unguarded. A step of either
+// branch that cannot declare a footprint leaves the row without one.
+type IfElse struct {
+	Cond Condition
+	Then []Applier
+	Else []Applier
+}
+
+func (s IfElse) Apply(ctx *Context) error {
+	steps := s.Else
+	if s.Cond != nil && s.Cond.Holds(ctx) {
+		steps = s.Then
+	}
+	for _, step := range steps {
+		if err := step.Apply(ctx); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (s IfElse) footprints() ([]game.FootprintStep, bool) {
+	if s.Cond == nil || len(s.Then)+len(s.Else) == 0 {
+		return nil, false
+	}
+	cond, ok := s.Cond.Condition()
+	if !ok {
+		return nil, false
+	}
+	out := []game.FootprintStep{cond}
+	for _, step := range append(append([]Applier(nil), s.Then...), s.Else...) {
+		more, ok := StepFootprints(step)
+		if !ok {
+			return nil, false
+		}
+		out = append(out, more...)
+	}
+	return out, true
+}
+
 // InterveningIf declares a triggered row's CR 603.4 intervening "if"
 // for an Effect written by hand: the row's Effect becomes
 // Do(If{Cond: cond, Then: [the old Effect]}), so the condition is

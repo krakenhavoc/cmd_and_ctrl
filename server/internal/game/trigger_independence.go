@@ -1112,6 +1112,13 @@ type triggerAccess struct {
 	// batch, so it sees the events of the items after it and not of
 	// those before (#3013).
 	tokenWatches map[EventKind]bool
+	// tokenEntryRows are the rows of a token copy the item creates that
+	// watch permanents entering through a declared entry filter
+	// (EntryWatch, #8708): Scute Swarm's copy sees only a land entering
+	// under its controller. They react to the batch only when its entries
+	// may match that filter, read as entryWatchSetAsideLocked reads a row
+	// in play; their other watched kinds are in tokenWatches.
+	tokenEntryRows []TriggeredAbility
 	// charReads is set when the item reads a characteristic of an
 	// object on the battlefield through the layers (an amount read off
 	// the trigger's subject, #3013): a static on the board can change
@@ -1863,10 +1870,19 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 	// A token the batch creates with a keyword trigger that watches an
 	// event the batch causes (evolve watches entering) reacts to the
 	// items after its maker and not to those before it.
+	var tokenTypesChange *boardTypeChange
 	for _, a := range accs {
 		for _, k := range sortedKinds(a.tokenWatches) {
 			if emits[k] {
 				return triggerOrderWhy{reason: TriggerOrderReasonReactor, event: k, token: true}
+			}
+		}
+		// A token copy's filtered entry row, under its creator's control
+		// (CR 111.2) and with no text change (CR 707.2), reacts only to
+		// an entry its filter may see (#8708).
+		for _, r := range a.tokenEntryRows {
+			if emits[EventETB] && !g.entryWatchSetAsideLocked(r, &Card{Controller: a.controller}, emits, entries, &tokenTypesChange) {
+				return triggerOrderWhy{reason: TriggerOrderReasonReactor, event: EventETB, token: true}
 			}
 		}
 	}
@@ -6040,8 +6056,16 @@ func (g *Game) addTokenCopyLocked(a *triggerAccess, t *StackItem, src Card, entr
 				// Any other row of the copy's watches its events from the
 				// battlefield: read as a token keyword trigger is, it
 				// reacts to the batch only through an event it watches.
+				// An entry it watches through a declared filter is read
+				// against what the batch puts onto the battlefield (#8708).
+				filtered := r.EntryWatch.Declared()
+				if filtered {
+					a.tokenEntryRows = append(a.tokenEntryRows, *r)
+				}
 				for _, k := range r.Watches {
-					a.tokenWatches[k] = true
+					if !filtered || k != EventETB {
+						a.tokenWatches[k] = true
+					}
 				}
 			default:
 				return nil, false
