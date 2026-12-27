@@ -60,6 +60,12 @@ func (p *Policy) castWaitsForOwnStack(st *state, m legal.Move) bool {
 		return false
 	}
 	adds := false
+	var cast *protocol.CardView
+	var cp castParams
+	if p.cfg.CastWaitsForOwnPayoffSpell {
+		cp = decode[castParams](m.Params)
+		cast = st.castCard(cp)
+	}
 	for i := range st.view.StackItems {
 		it := &st.view.StackItems[i]
 		if it.Controller != st.me {
@@ -70,6 +76,11 @@ func (p *Policy) castWaitsForOwnStack(st *state, m legal.Move) bool {
 		}
 		// #8035 (own_mana_spell.go): a mana rock or dork the bot is casting.
 		if it.Kind == "spell" && p.cfg.CastWaitsForOwnManaSpell && st.manaPermanentSpell(it) {
+			adds = true
+		}
+		// #9284 (own_payoff_spell.go): a permanent spell that pays on
+		// this cast, or a creature spell its team pump reaches.
+		if it.Kind == "spell" && cast != nil && st.payoffPermanentSpell(it, m, cast, cp) {
 			adds = true
 		}
 		// #8397 (own_ramp.go): an item that makes Treasures or untapped
