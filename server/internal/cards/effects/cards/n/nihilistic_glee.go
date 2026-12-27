@@ -13,7 +13,7 @@ import (
 //	 in hand."
 //
 // The first row's discard is a cost (the controller's choice, CR 118.8) and its
-// effect is Vengeful Bloodwitch's DrainTargetOpponentOne. The hellbent row is
+// effect is Vengeful Bloodwitch's TargetPlayerLosesYouGain{N: 1}. The hellbent row is
 // Sea Gate Wreckage's NoCardsInHand activation condition (checked as it is
 // activated; with no cards in hand there is nothing to discard for the first
 // row, so the two never combine), paying {1} and 2 life; a player may pay life
@@ -30,7 +30,7 @@ func init() {
 				Label:   "{2}{B}, Discard a card: Target opponent loses 1 life and you gain 1 life.",
 				Cost:    effects.Plus(effects.ManaCost("{2}{B}"), effects.DiscardN(1, "a card")),
 				Targets: effects.TargetPlayer("target opponent", effects.Opponent()),
-				Effect:  effects.DrainTargetOpponentOne,
+				Effect:  effects.Do(effects.TargetPlayerLosesYouGain{N: 1}),
 			},
 			{
 				Label:     "Hellbent — {1}, Pay 2 life: Draw a card. Activate only if you have no cards in hand.",

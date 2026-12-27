@@ -33,8 +33,8 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.InterveningIf(effects.CondBoard{Name: "it's on the battlefield and you control 9 or fewer creatures named \"Name Sticker\" Goblin", Test: nameStickerCondition},
-				effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-					return ev.CardID == source.InstanceID && ev.EnteredFrom != game.ZoneGraveyard && ev.EnteredFrom != game.ZoneExile
+				effects.WhenThisEntersIf(func(ev game.Event, _ *game.Card, _ game.Characteristic, _ *game.Game) bool {
+					return ev.EnteredFrom != game.ZoneGraveyard && ev.EnteredFrom != game.ZoneExile
 				}, "\"Name Sticker\" Goblin — roll a d20 and add red mana", effects.Do(effects.RollDice{Sides: 20, N: 1, Then: nameStickerRolled}))),
 		},
 	})

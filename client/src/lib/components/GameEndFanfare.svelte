@@ -28,10 +28,20 @@
     motion: boolean;
     armed?: boolean;
     rematch?: GameOverRematch;
+    /** What the way out is called: a draft's match goes back to its draft. */
+    backLabel?: string;
     onback: () => void;
     ondismiss: () => void;
   }
-  let { fanfare, motion, armed = true, rematch, onback, ondismiss }: Props = $props();
+  let {
+    fanfare,
+    motion,
+    armed = true,
+    rematch,
+    backLabel = "Back to lobby",
+    onback,
+    ondismiss,
+  }: Props = $props();
 
   const plan = $derived(rematch?.plan);
   const busy = $derived(rematch?.busy ?? false);
@@ -106,7 +116,7 @@
         disabled={!armed}
         onclick={() => {
           if (armed) onback();
-        }}>Back to lobby</button
+        }}>{backLabel}</button
       >
       {#if rematch && plan?.kind === "offer"}
         <button

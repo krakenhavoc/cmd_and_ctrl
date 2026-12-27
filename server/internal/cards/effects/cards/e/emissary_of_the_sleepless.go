@@ -25,8 +25,8 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.InterveningIf(effects.CondAnyCreatureDied{}, effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return ev.CardID == source.InstanceID && g.TurnTally.CreaturesDied > 0
+			effects.InterveningIf(effects.CondAnyCreatureDied{}, effects.WhenThisEntersIf(func(_ game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
+				return g.TurnTally.CreaturesDied > 0
 			}, "Emissary of the Sleepless — create a 1/1 white Spirit creature token with flying",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Spirit with flying"), N: 1}))),
 		},

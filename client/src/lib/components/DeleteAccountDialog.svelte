@@ -4,21 +4,15 @@
   // the privacy page carries; this only supplies the backdrop, the
   // keyboard (Escape cancels) and the modal-layer registration that stops
   // the global shortcuts firing behind it.
-  import { onMount } from "svelte";
   import DeleteAccount from "./DeleteAccount.svelte";
   import ModalLayer from "./ModalLayer.svelte";
   import { PRIVACY_HASH } from "../privacy";
+  import { dialogFocus } from "../dialogFocus";
 
   interface Props {
     onclose: () => void;
   }
   const { onclose }: Props = $props();
-
-  let box: HTMLElement | undefined = $state();
-
-  onMount(() => {
-    box?.querySelector<HTMLInputElement>("input")?.focus();
-  });
 
   function onKey(e: KeyboardEvent): void {
     if (e.key === "Escape") {
@@ -32,8 +26,14 @@
 
 <ModalLayer />
 
-<div class="backdrop" role="dialog" aria-modal="true" aria-label="Delete my account">
-  <div class="modal" bind:this={box}>
+<div
+  class="backdrop"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Delete my account"
+  use:dialogFocus={"input"}
+>
+  <div class="modal">
     <DeleteAccount oncancel={onclose} ondeleted={onclose} />
     <p class="more">
       <a href={PRIVACY_HASH} onclick={onclose}>What else we store, and for how long</a>

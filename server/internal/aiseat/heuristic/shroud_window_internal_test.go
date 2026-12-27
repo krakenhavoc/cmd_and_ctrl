@@ -33,6 +33,9 @@ func TestRemovalGoesBeforeGreavesGivesShroud(t *testing.T) {
 	}
 	off := DefaultConfig()
 	off.RemovalBeforeShroud = false
+	// #8587: at 7 life Atraxa's 4 in the air is a burn spell or a pump
+	// short of lethal, which prices her removal now as well.
+	off.OneDrawFromLethal = false
 	if got := label(off); got != "Pass priority" {
 		t.Errorf("with RemovalBeforeShroud off the heuristic chose %q; the test no longer shows the difference", got)
 	}

@@ -27,7 +27,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"deathtouch"},
 		Triggered: []game.TriggeredAbility{effects.Targeting(
-			effects.On(game.EventETB, effects.RfCreatureFEntersWithSixLands,
+			effects.WhenThisEntersIf(effects.RfCreatureFEntersWithSixLands,
 				"Vraska, the Cutting Glare — destroy target permanent an opponent controls; they create a Treasure",
 				effects.RfCreatureFDestroyThenTreasure),
 			effects.TargetPermanent("target permanent an opponent controls", effects.OpponentControls()),

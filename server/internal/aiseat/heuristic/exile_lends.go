@@ -43,7 +43,7 @@ func (p *Policy) exileLendsValue(st *state, c *protocol.CardView, l *protocol.Ex
 	if !p.cfg.PriceExileLends || l == nil {
 		return 0
 	}
-	return st.lentValue(c, l, source) - st.reanimationLoss(c)
+	return st.lentValue(c, l, source) - max(st.reanimationLoss(c), p.conditionalReturnLoss(st, c))
 }
 
 func (st *state) lentValue(c *protocol.CardView, l *protocol.ExileLendsView, source *protocol.CardView) float64 {

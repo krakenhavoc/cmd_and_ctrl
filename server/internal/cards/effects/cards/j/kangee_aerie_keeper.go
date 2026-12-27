@@ -40,6 +40,7 @@ func init() {
 		},
 		Triggered: []game.TriggeredAbility{{
 			Watches:   []game.EventKind{game.EventETB},
+			Enters:    true,
 			AppliesTo: effects.AllOf(effects.Self, effects.ThisKickedAtLeast(1)),
 			Key:       label,
 			Build: func(_ game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) *game.StackItem {

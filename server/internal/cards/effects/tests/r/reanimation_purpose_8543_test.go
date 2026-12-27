@@ -1,7 +1,9 @@
 package testsr
 
 import (
+	"fmt"
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -14,11 +16,18 @@ import (
 // Return and Unburial Rites do, so the bot's reanimation plans (an
 // Entomb pick, a discard's gains, a tutor's pick, fuel) count it. A
 // return that is exiled at the next end step declares ReanimatesForTurn.
-// Left undeclared: Victimize (its return needs a creature sacrificed as
-// it resolves), Footsteps of the Goryo (sacrificed at end of turn, with
-// no haste), Sheoldred's Restoration (life lost unless kicked), Dose of
-// Dawnglow (blight outside the main phase), Torrent of Souls (only if
-// {B} was spent) and Proclamation of Rebirth (up to three in one slot).
+// The five below it whose return has a condition or a charge declare it in
+// ReturnTerms, so no reader takes it for a plain one: Victimize (a
+// creature sacrificed as it resolves), Footsteps of the Goryo (sacrificed
+// at the end step, with no haste), Sheoldred's Restoration (life lost, or
+// gained if kicked), Dose of Dawnglow (blight outside the main phase) and
+// Proclamation of Rebirth (mana value 1 or less, its forecast too).
+//
+// Left undeclared: Torrent of Souls. It returns the card only if {B} was
+// spent, and its cost is {4}{B/R}: which colour pays is settled by the
+// payment, after the bot has priced the cast, and nothing on the wire says
+// what that payment will be. Its haste and +2/+0 hang on {R} the same way,
+// so a declared return would promise what an all-red payment doesn't do.
 func TestTargetedReanimationDeclaresItReanimates(t *testing.T) {
 	for _, c := range []struct {
 		name, oracle string
@@ -47,6 +56,11 @@ func TestTargetedReanimationDeclaresItReanimates(t *testing.T) {
 		{"Thwart the Grave", "b545e26f-2034-409c-80cc-51b72e75e6e4", []game.TargetPurpose{effects.Reanimates(0), effects.Reanimates(1)}},
 		{"Unearth", "4e0b647a-6e1a-421b-bca9-8d5e346bda80", []game.TargetPurpose{effects.Reanimates(0)}},
 		{"Unfinished Business", "800cfd70-6a97-40eb-8dc0-40b762e4db76", []game.TargetPurpose{effects.Reanimates(0)}},
+		{"Victimize", "240e85d3-e495-4877-8609-4b4056c402f7", []game.TargetPurpose{effects.ReanimatesUnder(0, game.ReturnTerms{Cards: 2, SacrificesCreature: true, Tapped: true})}},
+		{"Footsteps of the Goryo", "d0e8d9f0-86e9-46b7-ba6f-2976ff9148d6", []game.TargetPurpose{effects.ReanimatesUnder(0, game.ReturnTerms{SacrificedAtEndStep: true})}},
+		{"Sheoldred's Restoration", "df587772-516f-4ae8-aefe-e6fc63f8b365", []game.TargetPurpose{effects.ReanimatesUnder(0, game.ReturnTerms{KickedGainsLife: true})}},
+		{"Dose of Dawnglow", "f852bc33-e2f8-43be-9e6e-7badd1f894ef", []game.TargetPurpose{effects.ReanimatesUnder(0, game.ReturnTerms{OffMainBlight: 2})}},
+		{"Proclamation of Rebirth", "e1e5592c-3605-4069-89d0-b462dec83516", []game.TargetPurpose{effects.ReanimatesUnder(0, game.ReturnTerms{MaxManaValue: 1})}},
 		{"Writ of Return", "47735ef2-fc4c-4634-83ab-715b1e86da0c", []game.TargetPurpose{effects.Reanimates(0)}},
 	} {
 		spec, ok := effects.Lookup(c.oracle)
@@ -60,5 +74,70 @@ func TestTargetedReanimationDeclaresItReanimates(t *testing.T) {
 		if ts == nil || !reflect.DeepEqual(ts.List(), c.want) {
 			t.Errorf("%s declares %+v, want %+v", c.name, ts, c.want)
 		}
+	}
+}
+
+// What the terms leave to the card: Sheoldred's Restoration still loses
+// the life unkicked, Dose of Dawnglow still makes a blocker, the forecast
+// row returns under the same limit, and Torrent of Souls promises nothing.
+func TestReturnTermsBesideTheRestOfTheCard(t *testing.T) {
+	spec := func(oracle string) effects.Spec {
+		s, ok := effects.Lookup(oracle)
+		if !ok {
+			t.Fatalf("%s is not registered", oracle)
+		}
+		return s
+	}
+	if !spec("df587772-516f-4ae8-aefe-e6fc63f8b365").Purpose.LosesLifeTargetManaValue {
+		t.Error("Sheoldred's Restoration does not declare the life an unkicked cast loses")
+	}
+	if a := spec("f852bc33-e2f8-43be-9e6e-7badd1f894ef").Purpose.Answers; a != game.AnswerMakesBlocker {
+		t.Errorf("Dose of Dawnglow answers %v, want makes_blocker kept", a)
+	}
+	want := []game.TargetPurpose{effects.ReanimatesUnder(0, game.ReturnTerms{MaxManaValue: 1})}
+	if rows := spec("e1e5592c-3605-4069-89d0-b462dec83516").Activated; len(rows) != 1 || !reflect.DeepEqual(rows[0].Purpose.Targets.List(), want) {
+		t.Errorf("Proclamation of Rebirth's forecast does not declare %+v", want)
+	}
+	if e := spec("e1e5592c-3605-4069-89d0-b462dec83516").Purpose.EmptyWhen; e != game.EmptyWithoutTargets {
+		t.Errorf("Proclamation of Rebirth's EmptyWhen is %q, want without_targets", e)
+	}
+	if ts := spec("3ec1b309-8c26-4dc4-b4c3-f97c2c3f8a68").Purpose.Targets; ts != nil {
+		t.Errorf("Torrent of Souls declares %+v: say how a reader learns that {B} will be spent first", ts.List())
+	}
+}
+
+// The registry refuses terms no reader could use.
+func TestReturnTermsAreRefused(t *testing.T) {
+	one := effects.TargetCreatureInYourGraveyard()
+	two := effects.TargetCardInGraveyard("two target creature cards", effects.Creature(), effects.YouOwn()).WithCount(2, 2)
+	entry := func(rt game.ReturnTerms) game.Purpose {
+		return effects.ForTargets(effects.ReanimatesUnder(0, rt))
+	}
+	noReturn := effects.ForTargets(game.TargetPurpose{Slot: 0, ToHand: true, ReturnTerms: &game.ReturnTerms{Tapped: true}})
+	forTurn := effects.ReanimatesForTurn(0)
+	forTurn.ReturnTerms = &game.ReturnTerms{Tapped: true}
+	gains := entry(game.ReturnTerms{KickedGainsLife: true})
+	gains.LosesLifeTargetManaValue = true
+	for name, s := range map[string]effects.Spec{
+		"empty":                       {Targets: one, Purpose: entry(game.ReturnTerms{})},
+		"negative":                    {Targets: one, Purpose: entry(game.ReturnTerms{MaxManaValue: -1})},
+		"without a return":            {Targets: one, Purpose: noReturn},
+		"beside a one-turn return":    {Targets: one, Purpose: effects.ForTargets(forTurn)},
+		"two cards of one":            {Targets: one, Purpose: entry(game.ReturnTerms{Cards: 2})},
+		"a pair left unsaid":          {Targets: two, Purpose: entry(game.ReturnTerms{Tapped: true})},
+		"a sacrifice beside a clause": {Targets: effects.TargetCreatureInYourGraveyard().Then(effects.TargetPlayer("target player")), Purpose: entry(game.ReturnTerms{SacrificesCreature: true})},
+		"a kicked gain with no loss":  {Targets: one, OptionalCosts: []game.AdditionalCost{effects.Kicker("{W}")}, Purpose: entry(game.ReturnTerms{KickedGainsLife: true})},
+		"a kicked gain unkickable":    {Targets: one, Purpose: gains},
+	} {
+		t.Run(name, func(t *testing.T) {
+			s.OracleID, s.Name = "00000000-8543-4000-8000-000000000001", "Refused"
+			s.OnResolve = func(*game.StackItem, *effects.Context) error { return nil }
+			defer func() {
+				if r := recover(); r == nil || !strings.Contains(fmt.Sprint(r), "#8543") {
+					t.Errorf("registered, or refused for something else: %v", r)
+				}
+			}()
+			effects.Register(s)
+		})
 	}
 }

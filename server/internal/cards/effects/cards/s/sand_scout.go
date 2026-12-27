@@ -26,8 +26,8 @@ func init() {
 		Name:         "Sand Scout",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return ev.CardID == source.InstanceID && effects.B05OpponentControlsMoreLands(g, source.Controller)
+			effects.WhenThisEntersIf(func(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				return effects.B05OpponentControlsMoreLands(g, source.Controller)
 			}, "Sand Scout — search for a Desert card", func(g *game.Game, item *game.StackItem) error {
 				if !effects.B05OpponentControlsMoreLands(g, item.Controller) {
 					return nil // CR 603.4: re-checked on resolution

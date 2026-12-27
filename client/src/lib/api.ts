@@ -83,6 +83,8 @@ export interface GameMeta {
   // is on, and each seat's match_wins.
   best_of?: number;
   match_game?: number;
+  // The draft this table is a match of (ADR 0222 §6); absent elsewhere.
+  draft_id?: string;
   // Set when an admin has archived the table: it drops out of the
   // default listing (GET /games) and appears under GET
   // /games?archived=1 instead. Nothing is deleted — unarchiving puts

@@ -24,9 +24,7 @@ import (
 // another effect's say-so (a "lands you control enter untapped" static)
 // triggers it too, as printed.
 func TrekB29SurveilLand(oracleID, name, colour string, mode game.ModeOption) {
-	trigger := On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-		return B27SelfEnteredUntapped(ev, source)
-	}, name+" — choose one", func(*game.Game, *game.StackItem) error { return nil })
+	trigger := WhenThisEntersIf(SelfEnteredUntapped, name+" — choose one", func(*game.Game, *game.StackItem) error { return nil })
 	trigger.Modes = ChooseOne(mode, ModeSteps("Surveil 1.", nil, Surveil{N: 1}))
 	Register(Spec{
 		OracleID:     oracleID,

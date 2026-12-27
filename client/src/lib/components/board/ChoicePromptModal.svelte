@@ -160,7 +160,9 @@
     CREATURE_NAME_MIN_QUERY,
     creatureNameAnswer,
     creatureNameRows,
+    plainNameAnswer,
   } from "../../creatureCardName";
+  import { searchQuery, searchText } from "../../searchText";
   import {
     COLLECTION_MIN_QUERY,
     canTakeCollection,
@@ -987,18 +989,20 @@
   let creatureNameResults = $state<string[]>([]);
   const filteredNames = $derived.by(() => {
     if (isCreatureNamePick) return creatureNameRows(nameOptions, creatureNameResults, nameFilter);
-    const q = nameFilter.trim().toLowerCase();
+    const q = searchQuery(nameFilter);
     if (!q) return nameOptions;
-    const starts = nameOptions.filter((n) => n.toLowerCase().startsWith(q));
+    const starts = nameOptions.filter((n) => searchText(n).startsWith(q));
     const contains = nameOptions.filter(
-      (n) => !n.toLowerCase().startsWith(q) && n.toLowerCase().includes(q),
+      (n) => !searchText(n).startsWith(q) && searchText(n).includes(q),
     );
     return [...starts, ...contains];
   });
   // What Enter and the dock's button send for the typed text: the text
   // itself on a plain prompt, the listed name it spells on a creature one.
   const typedCardName = $derived(
-    isCreatureNamePick ? (creatureNameAnswer(nameFilter, filteredNames) ?? "") : nameFilter.trim(),
+    isCreatureNamePick
+      ? (creatureNameAnswer(nameFilter, filteredNames) ?? "")
+      : plainNameAnswer(nameFilter, nameOptions),
   );
   let creatureNameTimer: ReturnType<typeof setTimeout> | null = null;
   let creatureNameInflight: AbortController | null = null;
@@ -4885,7 +4889,11 @@
     opacity: 0.4;
     cursor: not-allowed;
   }
+  /* A column: the name goes under the card, not in the sliver beside it
+     that the shared button's row leaves (#8764). */
   .card-pick {
+    flex-direction: column;
+    min-width: 0;
     background: transparent;
     border: 2px solid transparent;
     border-radius: var(--radius);

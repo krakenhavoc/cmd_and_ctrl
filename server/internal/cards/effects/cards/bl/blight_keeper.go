@@ -1,8 +1,6 @@
 package cardsbl
 
 import (
-	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -27,9 +25,7 @@ func init() {
 			Label:   "{7}{B}, {T}, Sacrifice this creature: Target opponent loses 4 life and you gain 4 life.",
 			Cost:    effects.Plus(effects.ManaCost("{7}{B}"), effects.TapCost(), effects.SacrificeThis()),
 			Targets: effects.TargetPlayer("target opponent", effects.Opponent()),
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				return effects.TargetOpponentLosesAndYouGain(g, item, 4)
-			},
+			Effect:  effects.Do(effects.TargetPlayerLosesYouGain{N: 4}),
 		}},
 	})
 }

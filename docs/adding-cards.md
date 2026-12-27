@@ -3737,6 +3737,16 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   stops a player holding a free answer for an opponent's trigger that
   declares either and reaches something they control (ADR 0009, #3882).
   A permanent whose enters effect is a wipe keeps its `Sweep` on the card.
+- **A targeted return from a graveyard to the battlefield** declares
+  `ForTargets(Reanimates(slot))` when the caster keeps the card with no
+  strings, and `ReanimatesForTurn` when it gains haste and is exiled at the
+  end step. Any other condition or charge goes in
+  `ReanimatesUnder(slot, game.ReturnTerms{...})` (#8543): Victimize's two
+  cards for a creature sacrificed as it resolves, Footsteps of the Goryo's
+  sacrifice at the end step, a blight, a mana value limit. A return the
+  terms can't say (Torrent of Souls' "if {B} was spent") stays undeclared,
+  because a bare `Reanimates` promises more than the card does. A new term
+  needs a reader in `aiseat/heuristic/conditional_returns.go`.
 - `effects.Register` refuses a negative amount, `ControllerLosesLife` off
   an any-player row, `DeathPayoff` or `LandfallPayoff` off a triggered
   row, a `LandfallPayoff` that pays nothing, and a malformed `Sweep`.
@@ -9376,16 +9386,20 @@ label, and the `Effect` declared beside it:
 
 ```go
 Triggered: []game.TriggeredAbility{{
-    Watches: []game.EventKind{game.EventETB},
-    AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-        return ev.CardID == source.InstanceID
-    },
-    Key: "Mulldrifter — draw two cards",
+    Watches:   []game.EventKind{game.EventETB},
+    AppliesTo: effects.Self,
+    Enters:    true,
+    Key:       "Mulldrifter — draw two cards",
     Effect: func(g *game.Game, item *game.StackItem) error {
         return DrawCards{Player: item.Controller, N: 2}.Apply(NewContext(g, item))
     },
 }},
 ```
+
+"When this enters, **if** …" is `WhenThisEntersIf(cond, label, effect)`, with
+`cond` the "if" alone. `Enters` tells the trigger-order check and the bot that the
+row can't trigger again, so a literal with a condition of its own sets it
+(`TestOwnEntryRowsDeclareEnters`, #8687).
 
 **A value from trigger time goes on the item, not in a closure.** The
 triggering event is on `item.Trigger` already (#1223) — "that player"
@@ -9460,6 +9474,11 @@ end of your next turn"; Stella Lee, Wild Card, #8129),
 `UntapThis` ("untap this creature" in a triggered row, the item's
 source while it is still the object that triggered; Thermo-Alchemist,
 #8151),
+`UntapLandsYouControl` and `UntapCounteredPermanentsYouControl` ("untap
+all lands you control", "untap each permanent you control with a counter
+on it"; Wilderness Reclamation, Xolatoyac, #8741),
+`ReturnChosenGraveyardCardsToHand` (Spawnbed Protector, #8741) and
+`Manifest` for the item's own controller (Primordial Mist, #8741),
 `MillEachOpponent` ("each opponent mills N cards", each in turn through
 the keyed mill; Ruin Crab, #8159),
 `EachOpponentLosesLife` (a drain is

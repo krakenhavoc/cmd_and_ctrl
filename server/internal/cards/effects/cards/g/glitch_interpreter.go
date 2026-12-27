@@ -33,8 +33,8 @@ func init() {
 		Name:         "Glitch Interpreter",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return ev.CardID == source.InstanceID && !controlsAFaceDownPermanent(g, source.Controller)
+			effects.WhenThisEntersIf(func(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				return !controlsAFaceDownPermanent(g, source.Controller)
 			}, "Glitch Interpreter — return this creature to its owner's hand and manifest dread",
 				func(g *game.Game, item *game.StackItem) error {
 					// CR 603.4: the condition is checked again on resolution.

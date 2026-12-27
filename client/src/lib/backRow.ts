@@ -12,6 +12,7 @@
 // readable beside twenty tokens.
 
 import type { BattlefieldBucket } from "./cardTypes";
+import { spreadMinWidth } from "./rowFit";
 
 /** The back row's zones other than the land strip, left to right. */
 export type BackZone = Exclude<BattlefieldBucket, "creature" | "land">;
@@ -50,6 +51,22 @@ export const ZONE_LABEL: Record<BackZone, string> = {
 /** A zone whose cards are never overlapped or folded into a pile. */
 export function isSpreadZone(z: BackZone): boolean {
   return z === "planeswalker" || z === "battle";
+}
+
+/** A back-row group's side padding, both sides (BattlefieldRow `.row`). */
+const ROW_PAD = 12;
+/** The least width of the land strip, padding included (PlayerPanel's `.row.strip` min-width). */
+export const LAND_MIN_W = 64 + ROW_PAD;
+/** The gap between two groups in a part of the back row (PlayerPanel's `.back-part`). */
+export const BACK_GAP = 14;
+
+/**
+ * The least width a zone of n cards can shrink to, padding included: its
+ * label (PlayerPanel's `.row:not(.strip)` min-width), or for a spread
+ * zone every card at the smallest size.
+ */
+export function zoneMinWidth(z: BackZone, n: number): number {
+  return (isSpreadZone(z) ? spreadMinWidth(n) : 72) + ROW_PAD;
 }
 
 /**

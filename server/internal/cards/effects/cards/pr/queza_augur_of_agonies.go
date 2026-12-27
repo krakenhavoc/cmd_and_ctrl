@@ -28,7 +28,7 @@ func init() {
 			effects.Targeting(
 				effects.On(game.EventDrawCard, effects.ByYou,
 					"Queza, Augur of Agonies — target opponent loses 1 life and you gain 1 life",
-					effects.DrainTargetOpponentOne),
+					effects.Do(effects.TargetPlayerLosesYouGain{N: 1})),
 				effects.TargetPlayer("target opponent", effects.Opponent())),
 		},
 	})

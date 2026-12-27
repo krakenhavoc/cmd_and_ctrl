@@ -42,7 +42,7 @@ func (p *Policy) resolutionLifeLoss(st *state, card *protocol.CardView, cp castP
 		if pv == nil {
 			continue
 		}
-		if pv.LosesLifeTargetManaValue {
+		if pv.LosesLifeTargetManaValue && !kickedGainsLife(pv, cp) {
 			loses = true
 		}
 		if p.cfg.PriceResolutionLife {

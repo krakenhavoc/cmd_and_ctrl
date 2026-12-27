@@ -33,8 +33,8 @@ func init() {
 			effects.InterveningIf(effects.CondBoard{
 				Name: "a creature died this turn",
 				Test: func(ctx *effects.Context) bool { return ctx.Game.TurnTally.CreaturesDied > 0 },
-			}, effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return ev.CardID == source.InstanceID && g.TurnTally.CreaturesDied > 0
+			}, effects.WhenThisEntersIf(func(_ game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
+				return g.TurnTally.CreaturesDied > 0
 			}, "Rictus Robber — create a 2/2 Zombie Rogue", effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 blue and black Zombie Rogue"), N: 1}))),
 		},
 	})

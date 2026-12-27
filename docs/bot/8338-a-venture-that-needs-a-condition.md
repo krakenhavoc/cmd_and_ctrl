@@ -26,7 +26,10 @@ Not covered:
 - Radiant Solar's `{W}, Discard this card` row. Declaring it would make the bot weigh
   a venture against throwing away a 6-mana creature.
 - Sacrificing a Clue with Thorough Investigation out, and activating Immovable Rod,
-  are priced as before. Only the casts count the ventures.
+  were priced without the venture until `Config.PriceVentureActivations`
+  (`venture_activation.go`) added it: one venture for each "whenever you sacrifice a
+  Clue" row the bot controls and each of its Clues the move sacrifices, and one for a
+  tap row whose source ventures when it untaps.
 
 It needs `PriceVentureTriggers`. `BaselineConfig()` turns it off, and
 `heuristic-without:PriceVentureConditions` seats today's heuristic without it. No arena
