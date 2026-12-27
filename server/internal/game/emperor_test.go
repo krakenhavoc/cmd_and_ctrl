@@ -480,3 +480,54 @@ func TestEmperorActivatesOnlyWithinRange(t *testing.T) {
 		t.Error("a free-for-all table refuses an any-player row across the table")
 	}
 }
+
+// CR 801.14: if an effect states that a player wins the game, all of
+// that player's opponents within their range of influence lose the game
+// instead. A general's win (range 1) takes out the one opposing general
+// beside them; an emperor's (range 2) both opposing generals, but not the
+// other emperor, and the game goes on.
+func TestEmperorWinMakesOpponentsInRangeLose(t *testing.T) {
+	g := newEmperorGame(t)
+	var ended bool
+	var err error
+	g.WithWriteLock(func() {
+		ended, err = g.WinTheGameForEffect(g.Seats[2].ID, uuid.Nil)
+	})
+	if err != nil || ended {
+		t.Fatalf("general's win: ended %v, err %v; want the game to go on", ended, err)
+	}
+	if !g.Seats[3].Eliminated {
+		t.Error("the opposing general beside the winner is still in the game")
+	}
+	for _, s := range []int{0, 1, 2, 4, 5} {
+		if g.Seats[s].Eliminated {
+			t.Errorf("seat %d left the game on a general's win", s)
+		}
+	}
+	if g.State != StateActive {
+		t.Fatalf("the game ended (%s) on a general's win", g.State)
+	}
+
+	g = newEmperorGame(t)
+	g.WithWriteLock(func() {
+		ended, err = g.WinTheGameForEffect(g.Seats[1].ID, uuid.Nil)
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !g.Seats[3].Eliminated || !g.Seats[5].Eliminated {
+		t.Error("an emperor's win left an opposing general in the game")
+	}
+	if g.Seats[4].Eliminated || g.State != StateActive {
+		t.Error("an emperor's win reached the other emperor, three seats away")
+	}
+
+	// A free-for-all table still ends with the winner (CR 104.2b).
+	ffa := newFourPlayerActiveGame(t)
+	ffa.WithWriteLock(func() {
+		ended, err = ffa.WinTheGameForEffect(ffa.Seats[0].ID, uuid.Nil)
+	})
+	if err != nil || !ended || ffa.Outcome == nil || ffa.Outcome.Winner != ffa.Seats[0].ID {
+		t.Fatalf("free-for-all win: ended %v, err %v, outcome %+v", ended, err, ffa.Outcome)
+	}
+}
