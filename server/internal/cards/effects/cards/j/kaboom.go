@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "c92802ff-484c-4d55-aba4-c3a000264113",
 		Name:         "Kaboom!",
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayerOrPlaneswalker().WithCount(0, 0),
 		OnResolve:    kaboomResolve,

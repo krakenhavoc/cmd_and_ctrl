@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "46f1618d-9c95-4a4b-9a20-7c378b811849",
 		Name:         "Coronation of Chaos",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Targets: game.ForTargets(effects.CantBlockUntilEOT(0, 0, 0)), Answers: game.AnswerRestrict},
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Targets: game.ForTargets(effects.CantBlockUntilEOT(0, 0, 0)), Answers: game.AnswerRestrict},
 		Targets:      effects.TargetCreature("up to three target creatures").WithCount(0, 3),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			var ids []uuid.UUID

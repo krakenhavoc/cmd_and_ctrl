@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "c8df3d1f-130e-4391-9bec-3f2d345a13fb",
 		Name:         "Sparkmage's Gambit",
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("up to two target creatures").WithCount(0, 2),
 		OnResolve: effects.ResolveSteps(effects.Instruction(func(ctx *effects.Context) error {

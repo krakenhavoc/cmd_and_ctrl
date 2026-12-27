@@ -29,6 +29,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:       "a84cc828-8d1b-4e61-a13f-60124e2ee35f",
 		Name:           "Nahiri's Sacrifice",
+		Purpose:        game.Purpose{EmptyWhen: game.EmptyWithoutTargets},
 		Completeness:   effects.CompletenessFull,
 		XMatters:       true,
 		AdditionalCost: cost,

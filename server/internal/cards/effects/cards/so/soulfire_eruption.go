@@ -32,6 +32,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     SoulfireEruptionOracleID,
 		Name:         "Soulfire Eruption",
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreaturePlaneswalkerOrPlayer("any number of target creatures, planeswalkers, and/or players").WithCount(0, 0),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

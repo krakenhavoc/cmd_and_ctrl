@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "48d63b86-8ddd-4306-960f-98490d1d80b9",
 		Name:         "Seeds of Renewal",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerValue},
 		Targets:      effects.TargetCardInGraveyard("up to two target cards from your graveyard", effects.YouOwn()).WithCount(0, 2),
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsLessEach(effects.OpponentsOfCaster(), "Undaunted"),

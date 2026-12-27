@@ -22,7 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "9904873c-7669-4485-b380-f28ff529b45c",
 		Name:             "Embolden",
-		Purpose:          game.Purpose{Answers: game.AnswerPrevent},
+		Purpose:          game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerPrevent},
 		Completeness:     effects.CompletenessFull,
 		Targets:          effects.TargetAny().WithCount(0, 0).Dividing(effects.Divide(4)),
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},

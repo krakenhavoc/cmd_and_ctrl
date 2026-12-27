@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:       "b8c8cde9-34db-4185-86f5-4289969880c5",
 		Name:           "Infernal Harvest",
+		Purpose:        game.Purpose{EmptyWhen: game.EmptyWithoutTargets},
 		Completeness:   effects.CompletenessFull,
 		XMatters:       true,
 		AdditionalCost: effects.ReturnXToHandCost("X Swamps you control", effects.HasSubtype("Swamp")),

@@ -30,6 +30,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "07634620-a83a-4ca0-8a60-2a21368a2661",
 		Name:         "Dewdrop Cure",
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets},
 		Completeness: effects.CompletenessFull,
 		Targets:      upTo("up to two target creature cards each with mana value 2 or less from your graveyard", 2),
 		Gift: effects.GiftACard().Instead(

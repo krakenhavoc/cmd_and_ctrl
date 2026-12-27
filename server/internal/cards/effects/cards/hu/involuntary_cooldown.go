@@ -19,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "4640ce0e-f82f-4bfd-93fc-2d865863fc2e",
 		Name:         "Involuntary Cooldown",
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("up to two target artifacts and/or creatures", effects.Or(effects.Artifact(), effects.Creature())).WithCount(0, 2),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

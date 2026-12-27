@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "5a367c9c-9a7f-4587-aa05-c0fba46ed838",
 		Name:         "Scout for Survivors",
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetCardInGraveyard("up to three target creature cards with total mana value 3 or less from your graveyard",
 			effects.YouOwn(), effects.Creature()).WithCount(0, 3).WithTotal(effects.TotalManaValueAtMost(3)),

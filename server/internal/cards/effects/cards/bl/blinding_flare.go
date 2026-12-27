@@ -15,7 +15,7 @@ func init() {
 		OracleID:     "3c8b0a8a-8f80-4c3e-8f27-fb1df94aa0d4",
 		Name:         "Blinding Flare",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.CantBlockUntilEOT(0, 0, 0)),
+		Purpose:      effects.WithEmptyWithoutTargets(effects.ForTargets(effects.CantBlockUntilEOT(0, 0, 0))),
 		Targets:      effects.TargetCreature("any number of target creatures").WithCount(0, 0),
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsMorePerTargetBeyondFirst("{R}", "Strive — This spell costs {R} more to cast for each target beyond the first."),

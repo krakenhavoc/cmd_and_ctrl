@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "14247820-5ecb-40bd-8dee-0625cc745ec2",
 		Name:         "Nissa's Judgment",
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.Clauses(
 			effects.SupportTargets(2, false),

@@ -30,6 +30,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "78eb5399-8c8b-4310-b585-e4ccd9d7c9cc",
 		Name:         "Wake to Slaughter",
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetCardInGraveyard("up to two target creature cards in your graveyard",
 			effects.YouOwn(), effects.Creature()).WithCount(0, 2),

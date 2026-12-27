@@ -28,7 +28,7 @@ func init() {
 		OracleID:     "a3d048c8-e8df-4b50-a422-fc94a69f44bb",
 		Name:         "Boneyard Parley",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerValue},
 		Targets:      effects.TargetCardInGraveyard("up to five target creature cards from graveyards", effects.Creature()).WithCount(0, 5),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			var ids []uuid.UUID
