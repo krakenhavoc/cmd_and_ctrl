@@ -433,7 +433,10 @@ func (g *Game) survivingSidesLocked() int {
 }
 
 // lastTeamStandingLocked ends the game when every player left is on one
-// team (CR 104.2a via 810.8a: the team wins). Reports whether it did.
+// team. Every player on that team wins, "even if one or more of those
+// players had previously lost that game" (CR 104.2c): a general who was
+// out before their Emperor team won is a winner (#9350). Reports whether
+// it did.
 //
 // Caller must hold g.mu.
 func (g *Game) lastTeamStandingLocked() bool {
@@ -450,24 +453,10 @@ func (g *Game) lastTeamStandingLocked() bool {
 	if team == 0 {
 		return false
 	}
-	var only uuid.UUID
-	n := 0
-	for i, p := range g.Seats {
-		// CR 809.5a (ADR 0250 §5): an Emperor team wins with its
-		// emperor, but a general who already lost stays lost (CR 104.3).
-		if p != nil && p.Team == team && (g.sharedTeamLocked() || !p.Eliminated) {
-			mask |= 1 << uint(i)
-			only = p.ID
-			n++
-		}
+	for _, p := range g.teamMembersLocked(team) {
+		mask |= 1 << p.Seat
 	}
-	o := GameOutcome{Kind: OutcomeWin, Cause: OutcomeCauseLastStanding}
-	if n == 1 {
-		o.Winner = only
-	} else {
-		o.WinnerSeats = mask
-	}
-	g.endGameLocked(o)
+	g.endGameLocked(GameOutcome{Kind: OutcomeWin, WinnerSeats: mask, Cause: OutcomeCauseLastStanding})
 	return true
 }
 

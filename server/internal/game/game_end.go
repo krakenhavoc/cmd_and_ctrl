@@ -2,6 +2,7 @@ package game
 
 import (
 	"errors"
+	"slices"
 
 	"github.com/google/uuid"
 )
@@ -97,7 +98,8 @@ type GameOutcome struct {
 	Winner uuid.UUID `json:"winner,omitempty"`
 	// WinnerSeats is every winning seat, one bit per seat (bit i is
 	// seat i), when more than one player won the game at once (S8-16,
-	// #6479): an effect that says several players win (Princess Twilight
+	// #6479): a team's win, by a card or as the last team standing (CR
+	// 810.8a, 104.2c), an effect that says several players win (Princess Twilight
 	// Sparkle's "everypony wins the game") or Team-Up!'s "each player
 	// wins the game if the players to their left and right are
 	// eliminated". Zero for a game with one winner (Winner) and for a
@@ -297,7 +299,8 @@ func (g *Game) endGameLocked(o GameOutcome) {
 // of Mysteries ruling: the −8 wins "before state-based actions would
 // cause you to lose the game for trying to draw from an empty
 // library"). Reports whether the game ended with this player as the
-// winner.
+// winner. At a Two-Headed Giant table their teammate wins with them (CR
+// 810.8a, #9350).
 //
 // A player who can't win (an opponent's Platinum Angel) doesn't, and
 // nothing is remembered for later (CR 614.17a): EventWinPrevented is
@@ -334,24 +337,25 @@ func (g *Game) WinTheGameForEffect(playerID, source uuid.UUID) (bool, error) {
 	// of influence, "wins the game" makes that player's opponents within
 	// their range lose instead.
 	if g.RangeOfInfluenceLocked(p) > 0 {
-		return g.rangedWinLocked(p, source), nil
+		return g.rangedWinLocked([]*Player{p}, source), nil
 	}
-	g.endGameLocked(GameOutcome{Kind: OutcomeWin, Winner: p.ID, Cause: OutcomeCauseEffect, Source: source})
-	return true, nil
+	return g.endGameWithWinnersLocked([]*Player{p}, source), nil
 }
 
-// rangedWinLocked is CR 801.14: an effect states that `p` wins the game,
-// so each of p's opponents within p's range of influence loses the game
-// instead, one batch (CR 104.3f). Each loss reads its own "can't lose"
-// gate. A lost emperor takes their team with them (CR 809.5b,
-// teamLeavesWithLocked), and the last team standing wins as usual.
-// Reports whether the game ended.
+// rangedWinLocked is CR 801.14: an effect states that each of `winners`
+// wins the game, so each of their opponents within their own range of
+// influence loses the game instead, one batch (CR 104.3f). Each loss
+// reads its own "can't lose" gate. A lost emperor takes their team with
+// them (CR 809.5b, teamLeavesWithLocked), and the last team standing wins
+// as usual. Reports whether the game ended.
 //
 // Caller must hold g.mu (write).
-func (g *Game) rangedWinLocked(p *Player, source uuid.UUID) bool {
+func (g *Game) rangedWinLocked(winners []*Player, source uuid.UUID) bool {
 	var losers []*Player
 	for _, o := range g.Seats {
-		if o != nil && !o.Eliminated && o.ID != p.ID && g.IsOpponent(p.ID, o.ID) && g.WithinInfluenceLocked(p.ID, o.ID) {
+		if o != nil && !o.Eliminated && slices.ContainsFunc(winners, func(p *Player) bool {
+			return g.IsOpponent(p.ID, o.ID) && g.WithinInfluenceLocked(p.ID, o.ID)
+		}) {
 			losers = append(losers, o)
 		}
 	}

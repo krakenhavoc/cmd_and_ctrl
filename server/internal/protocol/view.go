@@ -4070,8 +4070,8 @@ type OutcomeView struct {
 	Winner     string `json:"winner,omitempty"`
 	WinnerSeat *int   `json:"winner_seat,omitempty"`
 	// Winners and WinnerSeats name every winner of a game several
-	// players won at once (S8-16: Princess Twilight Sparkle, Team-Up!),
-	// in seat order; Winner and WinnerSeat are then absent. Omitted for
+	// players won at once (S8-16: a team's win, Princess Twilight
+	// Sparkle, Team-Up!), in seat order; Winner and WinnerSeat are then absent. Omitted for
 	// a game with one winner and for a draw.
 	Winners     []string `json:"winners,omitempty"`
 	WinnerSeats []int    `json:"winner_seats,omitempty"`
