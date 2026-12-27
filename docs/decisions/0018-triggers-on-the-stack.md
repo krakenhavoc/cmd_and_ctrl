@@ -8909,3 +8909,25 @@ rampage and flanking, which have no footprint yet.
 
 **Back-out.** Restoring the closures, dropping the `melee/pump` row, `pumpsCommuteOn` and the two fields brings the
 prompts back.
+
+## Amendment 2026-12-27 (ninety-fourth) — a token copy's command-zone row (#8616) · Accepted · S75
+
+The eighty-sixth amendment reads Salinae's copy, and offspring's, as the token it becomes (`addTokenCopyLocked`), and
+refuses a copy with a row it can't read. The Noble Serpent's first-upkeep mill triggers only while it is in its owner's
+command zone (`Zones: [ZoneCommand]`), so Salinae's copy of it beside Arixmethes asked "The game can't yet compare
+Salinae's trigger". A token is created on the battlefield and can't move again once it has left (CR 111.8), and the only
+cards the engine sends to the command zone are commanders and Attraction cards (CR 717.6). A copy is neither, so that row never
+triggers for the token. **`commandZoneOnlyRow`** (`token_copy_command_rows.go`) now lets the check read past a row whose
+`Zones` name the command zone and no other zone. The copy's other rows are read as before: The Noble Serpent's end-step
+return watches its step from the battlefield.
+
+Casting each of the 39 creatures and artifacts of `preview-nauctis-sea-monsters` beside Salinae and an Arixmethes with four
+counters: 17 asked on develop `405d94044`, and 16 ask now. The Noble Serpent is the one that went.
+
+### Tests
+
+- `TestSalinaesCopyOfACommandZoneRowBesideArixmethesDoesNotAsk` (`tests/to`): no prompt, one Serpent left after the legend
+  rule, three slumber counters. It fails with the case switched off.
+- `TestCommandZoneOnlyRow` (`game`).
+
+**Back-out.** Dropping the case brings the prompt back.
