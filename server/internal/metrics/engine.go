@@ -212,6 +212,9 @@ const (
 	// TriggerOrderReasonDecision: a described "you may" whose chooser
 	// could know more or less depending on the order (#7821, #8342).
 	TriggerOrderReasonDecision = "decision"
+	// TriggerOrderReasonEnergy: an energy payment beside another item that
+	// pays or changes the same player's energy (#8489).
+	TriggerOrderReasonEnergy = "energy"
 	// TriggerOrderReasonOther is a reason this list does not hold: a
 	// value the engine added without adding it here.
 	TriggerOrderReasonOther = "other"
@@ -222,7 +225,7 @@ var triggerOrderReasonLabels = []string{
 	TriggerOrderReasonReactor, TriggerOrderReasonRipple, TriggerOrderReasonElimination,
 	TriggerOrderReasonObjectTie, TriggerOrderReasonRules, TriggerOrderReasonLibrary,
 	TriggerOrderReasonMonarch, TriggerOrderReasonCharacteristic, TriggerOrderReasonCondition,
-	TriggerOrderReasonMana, TriggerOrderReasonDecision, TriggerOrderReasonOther,
+	TriggerOrderReasonMana, TriggerOrderReasonDecision, TriggerOrderReasonEnergy, TriggerOrderReasonOther,
 }
 
 // TriggerOrderReasonLabels is the reason label's closed set, other

@@ -265,6 +265,10 @@ type PurposeView struct {
 	// creatures its controller controls (#6723, Adeline, Resplendent
 	// Cathar), so the tokens it makes as it attacks add to its damage.
 	PowerCountsCreatures bool `json:"power_counts_creatures,omitempty"`
+	// DamageSacrificesPermanents: a creature whose controller sacrifices
+	// that many permanents instead of it being dealt damage (#7727:
+	// Dralnu, Lich Lord), so damage never kills it.
+	DamageSacrificesPermanents bool `json:"damage_sacrifices_permanents,omitempty"`
 	// SizeCounts ("land" or "artifact"): a creature whose power and
 	// toughness are each the number of such permanents its controller
 	// controls (#6699: Lumra, Master of Etherium); "graveyard_creature":
@@ -1200,6 +1204,9 @@ func (p *PurposeView) Priced() bool {
 	q.UpkeepSacrificesSelfWithoutCreature = false
 	// And a power that counts creatures (#6723, attack_tokens.go).
 	q.PowerCountsCreatures = false
+	// And damage that sacrifices permanents instead (#7727,
+	// damage_sacrifices.go).
+	q.DamageSacrificesPermanents = false
 	// Nor does what a size counts, or that a spell targets a spell (#6699).
 	q.SizeCounts, q.TargetsSpell = "", false
 	// Nor storm, which orders the turn plan's casts (#8330, plan_storm.go).
@@ -1607,6 +1614,9 @@ type DamageBonusView struct {
 	// loses, and only while its controller is the active player; damage
 	// to a permanent is unchanged (#7841): Bloodletter of Aclazotz.
 	OpponentsLifeOnOwnTurn bool `json:"opponents_life_on_own_turn,omitempty"`
+	// AnySource: the bonus applies to any source's damage to the
+	// controller's opponents, not only the controller's (#7750): Gisela.
+	AnySource bool `json:"any_source,omitempty"`
 }
 
 // PumpView is game.Pump on the wire: a self pump until end of turn.
@@ -2055,6 +2065,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		EntersDamagesCreature:       p.EntersDamagesCreature,
 		UpkeepDamageEachPlayerGrows: p.UpkeepDamageEachPlayerGrows,
 		PowerCountsCreatures:        p.PowerCountsCreatures,
+		DamageSacrificesPermanents:  p.DamageSacrificesPermanents,
 		SizeCounts:                  p.SizeCounts,
 		NeedsLandTypes:              p.NeedsLandTypes,
 		TargetsSpell:                p.TargetsSpell,
@@ -2258,7 +2269,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		v.WinsGame = &WinConditionView{Kind: string(w.Kind), N: w.N, Counter: w.Counter, Type: w.Type, Color: w.Color}
 	}
 	if db := p.DamageBonus; db != nil {
-		v.DamageBonus = &DamageBonusView{Plus: db.Plus, Times: db.Times, Colors: db.Colors, HalvesTaken: db.HalvesTaken, PlusOneCounterSources: db.PlusOneCounterSources, OpponentsLifeOnOwnTurn: db.OpponentsLifeOnOwnTurn}
+		v.DamageBonus = &DamageBonusView{Plus: db.Plus, Times: db.Times, Colors: db.Colors, HalvesTaken: db.HalvesTaken, PlusOneCounterSources: db.PlusOneCounterSources, OpponentsLifeOnOwnTurn: db.OpponentsLifeOnOwnTurn, AnySource: db.AnySource}
 	}
 	if pm := p.TeamPump; pm != nil {
 		v.TeamPump = &PumpView{Power: pm.Power, Toughness: pm.Toughness, Keywords: append([]string(nil), pm.Keywords...), CantBeBlocked: pm.CantBeBlocked}

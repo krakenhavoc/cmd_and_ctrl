@@ -40,6 +40,7 @@
     lengthText,
     personName,
     leavePlan,
+    movedLine,
     planActions,
     removable,
     removeReservation,
@@ -371,6 +372,9 @@
         >
         <button type="button" class="btn sm ghost" onclick={declineDM}>No thanks</button>
       </p>
+    {/if}
+    {#if movedLine(plan)}
+      <p class="card note moved" role="status">{movedLine(plan)}</p>
     {/if}
 
     <div class="grid">
@@ -848,6 +852,11 @@
   }
   .flash.bad {
     color: var(--fg);
+  }
+  .moved {
+    margin: 0 0 18px;
+    font-size: 0.9rem;
+    font-weight: 600;
   }
   .note p {
     margin: 0 0 10px;

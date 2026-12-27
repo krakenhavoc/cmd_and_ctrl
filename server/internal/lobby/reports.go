@@ -123,9 +123,16 @@ func (l *Lobby) FileReport(in ReportInput) (ReportRecord, error) {
 		return ReportRecord{}, ErrReportTarget
 	}
 
+	// Which lines are the reported party's is settled here, by seat or
+	// spectator session: two people at a table can share a name (#8862).
+	wrote := func(c ws.ChatLine) bool { return c.AuthorID == reported.PlayerID.String() }
+	if who := in.ReportedSpectator; who != nil {
+		wrote = func(c ws.ChatLine) bool { return c.SpectatorID != uuid.Nil && c.SpectatorID == who.ID }
+	}
 	var excerpt []ReportLine
 	for _, c := range room.RecentChat(reportExcerptLines) {
-		excerpt = append(excerpt, ReportLine{Author: c.AuthorName, Text: c.Text, At: c.Timestamp})
+		by := wrote(c)
+		excerpt = append(excerpt, ReportLine{Author: c.AuthorName, Text: c.Text, At: c.Timestamp, Reported: &by})
 	}
 	rec := ReportRecord{
 		ID:               uuid.New(),

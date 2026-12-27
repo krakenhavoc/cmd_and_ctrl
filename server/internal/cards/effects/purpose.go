@@ -434,6 +434,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if k := p.EntersTreasuresPer; k != "" && (slot != PurposeOnCard || (k != game.EntersTreasuresPerArtifactOrEnchantment && k != game.EntersTreasuresPerArtifact)) {
 		fail(fmt.Sprintf("sets EntersTreasuresPer %q off the card, or naming an unknown kind (#6655)", k))
 	}
+	if p.DamageSacrificesPermanents && slot != PurposeOnCard {
+		fail("sets DamageSacrificesPermanents off the card — it says what damage to the creature does (#7727)")
+	}
 	if p.NeedsLandTypes != "" && slot != PurposeOnCard {
 		fail("sets NeedsLandTypes off the card — it says when the whole spell does nothing (#7442)")
 	}

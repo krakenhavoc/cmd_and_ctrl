@@ -2965,6 +2965,13 @@ export const LABEL_SPECS = {
     owners: ["lib/tablesPage.ts"],
     doc: "Tables › History's filter for a table where one of your current friends sat (ADR 0213 §9)",
   }),
+  historyArchived: label({
+    name: "Archived",
+    kind: "text",
+    role: "button",
+    owners: ["lib/tablesPage.ts", "routes/Lobby.svelte"],
+    doc: "Tables › History's filter for archived tables, the mark beside a finished game's result once its table is archived, and the result of a table archived before it finished (#8875)",
+  }),
 
   // -- The front door (ADR 0156 §4–6) --
   signInWithDiscord: label({

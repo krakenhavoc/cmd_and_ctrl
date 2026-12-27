@@ -96,6 +96,7 @@ const LANDS: Anchor = { label: L.lands, within: L.yourBoard };
 const CREATURES: Anchor = { label: L.creatures, within: L.yourBoard };
 const DOCK: Anchor = { label: L.actions };
 const PASS: Anchor = { label: L.pass, within: L.actions };
+const ATTACK_WITH: Anchor = { label: L.attackWith.any, within: L.actions };
 const ATTACK_ALL: Anchor = { label: L.attackAll.any, within: L.actions };
 const AUTOPASS: Anchor = { label: L.skipToMyTurn, within: L.actions };
 const ROLL_REQUEST: Anchor = { label: L.rollForFirstTurn };
@@ -385,7 +386,7 @@ export const WELCOME: TutorialStep = {
   // manaEnforcement.ts): the hand offers only what your mana can pay
   // for, and a click casts it with auto_tap, so the game taps the lands
   // the pool is missing.
-  body: "You are seated against a practice bot. Click a card your lands can pay for and the game taps them for you. You can undo, so nothing here can go wrong.",
+  body: "You are seated against a practice bot. Click a card your lands can pay for and the game taps them for you. It's only practice, so nothing here can go wrong.",
 };
 
 /**
@@ -485,7 +486,7 @@ export const TAP_LAND: TutorialStep = {
     when: (c) => count(c.view, c.viewerID, "Land") > count(c.start, c.viewerID, "Land"),
     title: "Close — that played a land",
     body: "That put a land onto the table. To tap one for mana, click a Forest that is already there.",
-    hint: "Undo, in the dock beside Skip to my turn, takes the land back if you want it.",
+    hint: "Undo, the curved arrow in the dock, takes the land back if you want it.",
   },
   cannot: (c) => {
     if (!c.view) return null;
@@ -827,12 +828,12 @@ export const ATTACK: TutorialStep = {
   n: 13,
   kind: "action",
   title: "Attack",
-  body: "Click one of your creatures, then the bot's portrait. That declares the attack.",
+  // With one opponent the click stages the creature against them at once
+  // (Game.svelte stageAtSoleTarget); the dock's primary sends it.
+  body: (k) =>
+    `Click one of your creatures to choose it, then ${pressNext(k, L.attackWith(1))} in the dock. That declares the attack.`,
   hint: "The dock has an attack-with-all button too, which sends every creature that can attack.",
-  anchor: (c) => {
-    const opp = opponentOf(c.view, c.viewerID);
-    return opp ? [CREATURES, { seatID: opp.id }, ATTACK_ALL] : [CREATURES, ATTACK_ALL];
-  },
+  anchor: () => [CREATURES, ATTACK_WITH, ATTACK_ALL],
   done: (c) => permanentsOf(c.view, c.viewerID).some((p) => !!p.attacking_target),
   first: (c) => {
     if (!c.view) return null;

@@ -388,6 +388,23 @@ Slice 9 (#3321, migration 0049, `schedule/saved.go`, `lobby/scheduled_friends.go
 - **Saved seats are not carried to a series' next occurrence.** A friend who wants every week uses Every week.
 - **The DM** is the fourth switch's, "Friend requests and invites" (ADR 0213 §8), not Scheduled games: it is an invite from a friend, sent only while the person is off the site. The drawer's Saved for you section and the header badge carry it.
 
+## Amendment 2026-12-27: a moved table says so on the site
+
+**Owner decision, 2026-12-27** (#8877, migration 0050, `Plan.MovedSince`, `lobby/scheduled_http.go`): the site shows a "time changed" note on a moved table to the people who joined or were invited. §10 tells everyone on the list of a move, but only by an opt-in DM (§9); on the site they saw the new time and nothing that said it was new.
+
+- **The plan remembers its last move:** `scheduled_tables.moved_at`, when the start last changed, and `moved_from`, the start before that change. Both are about the table. Whether anyone has seen the note is not stored, and the note can't be dismissed.
+- **Who sees it:** a person whose reservation (`rsvp_at`), or whose saved seat, is older than the move. Never the host, a stranger, someone the host removed, or someone who reserved since. The server decides: `moved_from` is on the plan's view for those people only.
+- **Where:** on the table's page, "Time changed. It was Fri, Dec 18, 7:30 PM.", and shorter on its row on Tables, in the reader's zone, until the doors open.
+
+The calls made in building it, each overturnable:
+
+- **Only a new start counts.** A new name, zone, length, size or option is not a move, and a later one leaves the note as it was.
+- **Moving straight back to the start before the last move clears the note**, though both moves still count toward the three. Most of the list never knew the time in between. Someone who reserved during it sees the restored time with no note; the DM still tells them if they turned it on.
+- **The note names only the start before the last move.** Someone who reserved two moves ago reads the time in between, not the one they said yes to.
+- **Keeping a place keeps the note:** reserving again, clicking Interested again and moving up the waitlist don't change `rsvp_at`. Leaving and reserving again is a new reservation, at the new time. Taking a saved seat keeps the date it was saved, so a friend asked before the move keeps the note after taking it.
+- **A series' next occurrence starts with no move.** A regular's row is dated when the occurrence is made, so a later move of it is news to them.
+- **A plan moved before migration 0050 shows no note**: when it moved was not kept.
+
 ## Consequences
 
 - **A pod can book a game ahead,** in Discord or on the site, and C2 keeps the seats for the people who said yes.

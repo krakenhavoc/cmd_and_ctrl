@@ -9174,6 +9174,83 @@ on-disk answer key keeps its name.
 
 **Back-out.** Restoring the closures brings the prompts back.
 
+## Amendment 2026-12-27 (ninety-seventh) — an energy payment, and a token copy of a target, with footprints (#8489) · Accepted · S75
+
+The trig74 audit (#8489) found Aetherstorm Roc's "Whenever this creature attacks, you may pay {E}{E}. If you do, …" and
+Satya, Aetherflux Genius's "create a tapped and attacking token that's a copy of up to one other target nontoken
+creature you control. You get {E}{E}" asking "The game can't yet compare X's trigger with the others" beside Goldspan
+Dragon's Treasure and Aethergeode Miner's {E}{E}, where no order can show (seeds 7474004 t5, t8, t9, t10; 7474005 t6;
+7474007 t5). Both were closures.
+
+The Roc's "If you do" is one resolution (CR 118.12), not a reflexive "when you do" (CR 603.12): its target is chosen as
+the trigger is put on the stack (CR 603.3d). So the described reflexive item the eighty-second amendment left for #8489
+isn't needed here. It is still what Aurora Shifter's "When you do" would need, and that row stays undescribed.
+
+1. **`FootprintPayEnergy`** ("pay_energy", N, `Paid`): the controller may pay N {E} as the item resolves, and `Paid`
+   is what follows, read as if it always happens. A payment reads and changes its payer's energy, `FootprintEnergy`
+   changes its controller's, and an item that may pay beside another that pays or changes the same player's energy asks
+   with a new reason, `energy` ("One of these triggers asks you to pay {E}, and another changes how much {E} you
+   have"): whether the payment can be made depends on the order (CR 118.3). Two payments by one player ask even when
+   there is energy for both. The question is a "you may" like any other (#7821), so another item that could show the
+   payer a hidden card keeps the prompt. A row a draw or a life gain would induce (#8152, #8553, #8580) is not read
+   when it holds a payment.
+2. **How a card declares it.** `effects.EnergyPaidSteps(key, steps…)` is `EnergyPaid` for a paid half written as
+   primitives, and `MayPayEnergy` declares those steps. `EnergyPaid` with a closure declares nothing, as before. The
+   on-disk keys are unchanged. Besides the Roc, the two shared halves are written this way: "put a +1/+1 counter on it"
+   (the Thriving cycle, Scrapper Champion, Overclocked Electromancer) and "create a 1/1 Servo" (Aether Chaser's cycle).
+3. **`FootprintCreateTokenCopyOfTarget`** ("create_token_copy_of_target"): the copy is read as the sixty-fourth
+   amendment reads offspring's, off the target's copiable values, and enters attacking (#8537). With no target, or one
+   that has left, no token is made. A target with printed toughness 0 or less is refused, since its copy dies as it
+   enters (CR 704.5f). The step says whether the copy's own "When this enters" could show a hidden card, so a copy that
+   doesn't is no reason to hold back a "you may" beside it. The delayed sacrifice Satya schedules is not a step: it
+   changes only the table of waiting triggers, as Agyrem's does.
+4. **What a copied permanent may carry** (both token-copy steps). A static that only gives permanents mana or activated
+   abilities is allowed: Goldspan Dragon's "Treasures you control have …", which all of the audited copies brought. No
+   resolving item uses such an ability; it can reach a target's legality or a condition through the layers, so the item
+   counts as one that changes those (`pumpRules`). A **legendary** original is now refused, for offspring too: the
+   legend rule makes its controller put one of the two into a graveyard (CR 704.5j), which the step did not declare.
+5. **The legacy "the goad ends" trigger follows nothing.** Seed 7474004 t9 still asked because the creature the Roc
+   would tap had been goaded, and the delayed trigger kept for binaries from before #1598 lists it. That trigger does
+   nothing in this one (`EndsOnlyExpiredGoads`), so it no longer counts as a record that follows the creature.
+
+### Tests
+
+- `trigger_independence_energy_8489_test.go`: one, two and three Dragons beside the Roc, and Satya's copy of the Dragon
+  beside its Treasure with and without the Miner, give no prompt and resolve as printed; so does the Roc's
+  tap of a goaded creature. The Roc beside the Miner's or Satya's {E}{E}, two Thriving Rhinos, a payment beside a draw,
+  and Satya's copy of Blade Splicer, a legend or a 0/0 still ask.
+- `footprint_conformance_test.go`: `MayPayEnergy` (paid), `TapChosenTarget` and `AttackingCopyOfTargetAndEnergy`.
+
+**Back-out.** `EnergyPaid` with a closure and a hand-written Satya effect bring the prompts back.
+
+## Amendment 2026-12-27 (ninety-eighth) — a next-spell promise leaves the board readable (#8579) · Accepted · S75
+
+The trig84 audit had two prompts in seed 8480208 that said "Something in play could change how these triggers resolve"
+and named no card. Replayed on the audit's commit (`de9ffbc72`) under all 24 seatings of the four mkc decks, one seating
+gives the audit's prompts: `mkc-blame-game, mkc-deep-clue-sea, mkc-revenant-recon, mkc-deadly-disguise`. It also gives
+8480204's Warmonger prompts at t10 to t12. The cause was one `PlayerStatic`: Panoptic Projektor's "The next face-down
+creature spell you cast this turn costs {3} less to cast", which the twelfth amendment left opaque without arguing it.
+
+1. **`playerStaticReadable`** also reads past a static whose statement is a next-spell promise (`NextSpell`), whatever
+   riders it carries.
+2. **The argument** is the twelfth amendment's. Every reader of a promise runs as its player casts a spell: when it may
+   be cast, what it costs, what may pay for it, and the marks put on it as the promise is spent (CR 601). No step in
+   the footprint vocabulary casts a spell, so an item that casts one as it resolves is undescribed and asks for that.
+3. **Still opaque:** a promise beside any other statement the check can't read, on the same static or another one.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `trigger_independence_player_static_test.go`: Phyrexian Arena beside Bitterblossom gives no prompt under an opponent's
+  promise, for Projektor's and for one with other riders. Beside a granted hexproof it still asks.
+- `trigger_independence_warmonger_8579_test.go`: three attackers under Frontier Warmonger beside Captain Lannery Storm's
+  Treasure, after a real Panoptic Projektor activation, give no prompt.
+- Seed 8480208 on `3c55b1051`: 4 "Something in play" prompts before, 0 after. Two of those batches no longer ask. The two
+  with Warmonger still ask for another reason: "Something else in play is keeping track of Mirko", not examined here.
+
+**Back-out.** Dropping `NextSpell` from `playerStaticReadable` brings the prompts back.
+
 ## Amendment 2026-12-27 (ninety-ninth) — a keyword grant beside steps that read no keyword (#8089, #8488) · Accepted · S83
 
 Two batches asked for an order that cannot show. Ten Wizards Mountain's chaos roll puts "a +1/+1 counter on up to one
