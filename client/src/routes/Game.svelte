@@ -962,9 +962,12 @@
   // for has emptied, it turns itself off. The hold only matters on a
   // non-empty stack, so clearing it on the empty frame changes no
   // verdict on that frame.
-  // #9319: it and the pins end with the game they were set in.
+  // #9319: it, the pins and Skip to my turn end with the game they were
+  // set in. The next game of a match keeps this page open.
   $effect(() => {
-    if ($snapshot) noteGameForStops(`${gameID}/${$snapshot.match?.game ?? 1}`);
+    if ($snapshot && noteGameForStops(`${gameID}/${$snapshot.match?.game ?? 1}`)) {
+      autopassEnabled = false;
+    }
     noteStackForHold(stackIsLive(view), highestSeq(view?.log));
   });
 

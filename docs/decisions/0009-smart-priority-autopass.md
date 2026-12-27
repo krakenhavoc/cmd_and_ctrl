@@ -5541,8 +5541,8 @@ empty stack they see only whose turn it is.
 that stack, even when the next frame is empty. An undo that empties the stack,
 anyone's, does not end it: the log's highest `seq` falls only on an undo.
 
-**Pins and hold (#9319)** end with their game: a rematch, or the next game of a
-match, starts with neither. A reconnect to the same game keeps them.
+**Pins, hold and Skip to my turn (#9319)** end with their game: a rematch, or
+the next game of a match, starts with none of them. A reconnect to the same game keeps them.
 
 **Tests.** `pickOpen.test.ts`, `holdPriority.test.ts`, `priorityStops.test.ts`
 and `targetingDock.render.test.ts`.

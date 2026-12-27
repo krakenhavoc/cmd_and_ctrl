@@ -104,12 +104,14 @@ let lastGame: string | null = null;
 // hold toggle are for the game they were set in, and both stores outlive
 // the board, so the first frame of a different game (a rematch, the next
 // game of a match) clears them. A reconnect, or a visit to another page
-// and back, is the same game and keeps them.
-export function noteGameForStops(game: string): void {
-  if (game === lastGame) return;
+// and back, is the same game and keeps them. Returns whether the game
+// changed: Skip to my turn ends with it too, and the board holds that.
+export function noteGameForStops(game: string): boolean {
+  if (game === lastGame) return false;
   lastGame = game;
   clearAllManualStops();
   setHoldPriority(false);
+  return true;
 }
 
 // _resetForTests is the vitest teardown hook. Not for prod use.

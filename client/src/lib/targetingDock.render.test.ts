@@ -21,6 +21,7 @@ import { manaSourcePicker } from "./manaSourcePicker";
 import { _resetForTests as resetModals, pushModalLayer } from "./modalLayers";
 import { begin, setConfirmHandler, targeting, togglePick } from "./targeting";
 import { isHoldingPriority, toggleHoldPriority, _resetForTests as resetHold } from "./holdPriority";
+import { L } from "./labels";
 import { hasManualStop, toggleManualStop, _resetForTests as resetStops } from "./priorityStops";
 import { render, click, cleanup, flushSync } from "./test/render.svelte";
 
@@ -385,6 +386,20 @@ describe("auto-pass beside a pick, an undo and a rematch", () => {
     snapshot(game(2) as unknown as GameView);
     expect(hasManualStop("upkeep")).toBe(false);
     expect(isHoldingPriority()).toBe(false);
+  });
+
+  it("ends Skip to my turn at the next game of a match (#9319)", async () => {
+    const game = (n: number) =>
+      ({ ...theirSpell(), match: { best_of: 3, game: n, wins: [0, 0] } }) as unknown as GameView;
+    const c = await mountGame(game(1));
+    const skip = () => dockOf(c).querySelector(`[aria-label="${L.skipToMyTurn}"]`)!;
+    (skip() as HTMLButtonElement).click();
+    flushSync();
+    expect(skip().getAttribute("aria-pressed")).toBe("true");
+    snapshot(game(1));
+    expect(skip().getAttribute("aria-pressed")).toBe("true");
+    snapshot(game(2));
+    expect(skip().getAttribute("aria-pressed")).toBe("false");
   });
 });
 
