@@ -47,13 +47,15 @@ import "github.com/google/uuid"
 // the number of rad counters they have" is read when the effect does
 // it, so a proliferate in response mills one more card.
 //
-// "MILLED THIS WAY". The cards counted are the ones that ARRIVED in the
-// graveyard (MillToZoneKeyedForEffect, CR 400.7): a card a replacement
-// sent elsewhere ("if a card would be put into a graveyard from
-// anywhere, exile it instead") was not milled, and costs no life and
-// removes no counter. A library smaller than the count mills what it
-// has (CR 701.17b) and nobody loses for it. Each card's type is read in
-// the graveyard, the public zone it moved to (CR 701.17c).
+// "MILLED THIS WAY". The cards counted are every one the mill took out
+// of the library (MillToZoneKeyedMovedForEffect), a card a replacement
+// exiled instead ("if a card would be put into a graveyard from
+// anywhere, exile it instead") included: "an effect that refers to a
+// milled card can find that card in the zone it moved to from the
+// library, as long as that zone is a public zone" (CR 701.17c). So each
+// card's type is read where it went, and one shuffled back into the
+// library can't be found and costs nothing. A library smaller than the
+// count mills what it has (CR 701.17b) and nobody loses for it.
 //
 // ONE LIFE LOSS. The life is lost as one event of N, not N events of 1:
 // the ability is one instruction resolved once, and a "whenever you
@@ -129,17 +131,20 @@ func (g *Game) resolveRadTriggerLocked(player uuid.UUID) error {
 	if n <= 0 {
 		return nil
 	}
-	return g.MillToZoneKeyedForEffect(player, n, ZoneGraveyard, MillUntil{}, KeyedTail{Ref: radMilledTail, Player: player})
+	return g.MillToZoneKeyedMovedForEffect(player, n, ZoneGraveyard, KeyedTail{Ref: radMilledTail, Player: player})
 }
 
 // radMilledTail is the rest of CR 728.1's effect once the mill has
-// settled, told the cards that LANDED in the graveyard (CR 400.7): the
-// nonland ones cost that much life, as one loss. Keyed (#4361 S9), so a
+// settled, told every card that left the library: the nonland ones it can
+// find in a public zone (CR 701.17c) cost that much life, as one loss. Keyed (#4361 S9), so a
 // CR 616 prompt over the mill or over the loss is a restore point.
 var radMilledTail = RegisterTail("engine/rad-milled", func(g *Game, o TailOutcome) error {
 	player := o.Tail.Player
 	nonland := 0
 	for _, id := range o.IDs {
+		if z := g.FindCardZoneForEffect(id); z == nil || !isPublicZone(z.Kind) {
+			continue
+		}
 		if c, ok := g.LookupCardForEffect(id); ok && !c.IsLand() {
 			nonland++
 		}

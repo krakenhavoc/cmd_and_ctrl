@@ -17,8 +17,8 @@ import (
 //
 // Celestial Armor's shape for the enters-attach and the equipped bonus. The
 // {2} ability is one effect with one timestamp (CR 613.7): the type change
-// (Artifact Creature, Construct Hero; Equipment stays, an artifact subtype of
-// a type it keeps, CR 205.1a), the 0/0 base, flying, and a granted static
+// (Artifact Creature, Construct Hero; Equipment and any other type it has
+// stay, CR 205.1b), the 0/0 base, flying, and a granted static
 // ("This creature gets +1/+1 for each artifact you control", counted live,
 // the Armor itself included once it is a creature). The check is on
 // resolution: if it is already a creature nothing happens, and an Armor that
@@ -83,12 +83,11 @@ func ironManArmorAnimate(g *game.Game, item *game.StackItem) error {
 	return effects.GrantAbilitiesFor{
 		Target: item.SourceCardID,
 		Keys:   []string{ironManArmorPump},
-		Also: []game.Mod{
-			game.SetTypesMod([]string{"Artifact", "Creature"}, ctx.TextSubtypes("Construct", "Hero")),
+		Also: append(effects.ArtifactCreatureMods(ctx.TextSubtypes("Construct", "Hero")...),
 			game.SetBasePowerMod(0),
 			game.SetBaseToughnessMod(0),
 			game.AddKeywordsMod("flying"),
-		},
+		),
 		Label: "Iron Man Armor — becomes a 0/0 Construct Hero artifact creature with flying until end of turn",
 	}.Apply(ctx)
 }

@@ -34,9 +34,9 @@ import (
 // if still legal.
 //
 // −7 has no stated duration (CR 611.2a), so the change lasts as long as
-// the artifact is that object. It becomes a creature with base 9/9 and
-// the Construct subtype in addition to its other types (CR 205.1b),
-// gains vigilance and indestructible, and can't be blocked (the
+// the artifact is that object. It becomes a creature with base 9/9 that
+// keeps its other card types, with Construct in place of the creature types
+// it had (CR 205.1b), gains vigilance and indestructible, and can't be blocked (the
 // Creeping Tar Pit restriction).
 //
 // No simplification. Guffster's Party deck request (#4184).
@@ -127,14 +127,12 @@ func vronosMinusSeven(g *game.Game, item *game.StackItem) error {
 		}
 		return effects.ScopedEffectFor{
 			Target: t.ID,
-			Mods: []game.Mod{
-				game.AddTypesMod("Artifact", "Creature"),
-				game.AddSubtypesMod(ctx.TextSubtypes("Construct")...),
+			Mods: append(effects.ArtifactCreatureMods(ctx.TextSubtypes("Construct")...),
 				game.SetBasePowerMod(9),
 				game.SetBaseToughnessMod(9),
 				game.AddKeywordsMod("vigilance", "indestructible"),
 				game.AddRestrictionsMod(game.CantBeBlocked),
-			},
+			),
 			Duration: game.IndefiniteDuration(),
 			Label:    "Vronos, Masked Inquisitor — a 9/9 Construct artifact creature with vigilance, indestructible, and \"This creature can't be blocked.\"",
 		}.Apply(ctx)
