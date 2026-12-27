@@ -195,10 +195,20 @@
   let newOpen = $state(false);
   let createError = $state("");
 
+  function loadLastSetup(): void {
+    if (!signedInUserID($session)) return;
+    void fetchMySetup()
+      .then((r) => (lastSetup = r.setup ?? null))
+      .catch(() => undefined);
+  }
+
   async function openNewTable(): Promise<void> {
     newOpen = !newOpen;
     createError = "";
     if (newOpen) {
+      // The server applies the setup it holds when the table is made, and
+      // a table started since this page opened has replaced it.
+      loadLastSetup();
       await tick();
       document.querySelector<HTMLInputElement>('input[aria-label="game name"]')?.focus();
     }
@@ -1643,11 +1653,7 @@
   const POLL_MS = 5000;
   onMount(() => {
     void refresh();
-    if (signedInUserID($session)) {
-      void fetchMySetup()
-        .then((r) => (lastSetup = r.setup ?? null))
-        .catch(() => undefined);
-    }
+    loadLastSetup();
     void fetchBotOptions()
       .then((o) => (botOptions = o))
       .catch(() => undefined);

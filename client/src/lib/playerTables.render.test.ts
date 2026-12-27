@@ -250,6 +250,28 @@ describe("the lobby's create flow for a signed-in player", () => {
     expect(mates[1]).not.toMatch(/at your last table/);
   });
 
+  // A table started since the page opened has replaced the saved setup,
+  // which is the one the server would apply.
+  it("offers the setup as it is when the form opens, not when the page did", async () => {
+    setSession(sess("identified", USER));
+    let settings: Record<string, unknown> = { starting_life: 25, planechase: true };
+    routes = {
+      "GET /games": () => ({ games: [] }),
+      "GET /me": () => ({ admin: false }),
+      "GET /me/setup": () => ({ setup: { settings, bots: [], tablemates: [] } }),
+      "GET /bot/options": () => ({ enabled: true, tiers: [], decks: [] }),
+    };
+    stubServer();
+    const { container } = render(Lobby as never, {} as never);
+    await settle();
+    settings = { starting_life: 60 };
+    click(container.querySelector<HTMLButtonElement>('button[aria-label="new table"]')!);
+    await settle();
+    expect(container.querySelector(".use-setup .setup-sum")?.textContent).toBe(
+      "no bots · starting life 60",
+    );
+  });
+
   // The connection can drop after the server made the table and before
   // its answer arrives.
   it("finds a table whose create lost its answer, and never makes a second one", async () => {
