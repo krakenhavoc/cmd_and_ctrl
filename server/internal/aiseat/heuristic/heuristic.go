@@ -591,6 +591,11 @@ type state struct {
 	// stackDestroyRows is Config.StackDestroyRows for stackHarmTo
 	// (stack_destroy_rows.go, #7831).
 	stackDestroyRows bool
+	// stackEachExile is Config.StackDoomReadsEachExile for stackHarmTo, and
+	// sweptBefore what the original of the sweep being copied does, set
+	// only while the copy is priced (doomed_twice.go, #9182).
+	stackEachExile bool
+	sweptBefore    map[string]sweptBefore
 	// damageDoublers is Config.CountsDamageDoublers for damageToMeFactor
 	// (#8217).
 	damageDoublers bool
@@ -816,6 +821,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		(st.step == "precombat_main" || st.step == "postcombat_main")
 	stackEmpty := len(v.Stack.Cards) == 0 && len(v.StackItems) == 0
 	st.stackDestroyRows = p.cfg.StackDestroyRows
+	st.stackEachExile = p.cfg.StackDoomReadsEachExile
 	st.damageDoublers = p.cfg.CountsDamageDoublers
 	st.stackSelfSacrifice = p.cfg.StackSelfSacrifice
 	// #8521: under shared team turns the next turn may be the team's.
@@ -1428,7 +1434,7 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		}
 		if p.waitsOffTurn(st, moves, moves[i]) || p.manaSourceWaits(st, moves, moves[i]) ||
 			p.activationWaitsForOwnStack(st, moves[i]) || p.activationWaitsForOwnPermanent(st, moves[i]) ||
-			p.faceUpTapWaits(st, moves[i]) {
+			p.tokenWaitsForSweep(st, moves[i]) || p.faceUpTapWaits(st, moves[i]) {
 			// #7217 (activation_wait.go): a free instant-speed activation
 			// that gives nothing usable this turn waits. #7624
 			// (mana_source_wait.go): so does one that spends a mana source.
@@ -1436,7 +1442,9 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			// on the stack can only make better. #8350
 			// (activation_own_permanent.go): and one whose mana a planned
 			// cast after the bot's own permanent spell wants. #7644 (face_up_tapper.go):
-			// a face-down attacker is turned up after blocks.
+			// a face-down attacker is turned up after blocks. #9182
+			// (doomed_twice.go): and a token is made after a sweep on the
+			// stack that would take it.
 			if v > threshold && (heldAct < 0 || v > heldActVal) {
 				heldAct, heldActVal = i, v
 			}

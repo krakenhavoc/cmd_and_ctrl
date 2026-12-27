@@ -91,6 +91,12 @@ func (st *state) stackHarmToBesides(c *protocol.CardView, removals, abilities bo
 			h.removed, found = true, true
 			continue
 		}
+		if removals && abilities && st.itemExilesEach(it, c) {
+			// #9182 (doomed_twice.go): an enters exile of each opponent's
+			// permanent.
+			h.removed, found = true, true
+			continue
+		}
 		if !slices.ContainsFunc(it.Targets, func(ref protocol.TargetRefView) bool { return ref.ID == c.InstanceID }) {
 			// Before the item's own row is looked up: on a wide board
 			// most of the stack points at something else (#8623).
