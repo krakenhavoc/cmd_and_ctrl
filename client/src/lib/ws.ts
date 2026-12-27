@@ -1378,9 +1378,9 @@ export class GameClient {
           break;
         }
         const msg: ChatMessage = {
-          // A server that sends no id (#3619) must not give every line the
-          // same key: the chat feed is a keyed each.
-          id: frame.id || uuid(),
+          // The feed is a keyed each, and the id is the sender's own: none
+          // (#3619), or one it has used before, must not stop the board.
+          id: frame.id && !get(this.chat).some((m) => m.id === frame.id) ? frame.id : uuid(),
           authorID: p.author_id ?? "",
           authorName: p.author_name,
           text: p.text,

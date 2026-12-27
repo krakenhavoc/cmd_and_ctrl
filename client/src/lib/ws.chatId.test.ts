@@ -74,4 +74,32 @@ describe("chat frame ids (#3619)", () => {
     expect(ids.every((id) => id !== "")).toBe(true);
     expect(new Set(ids).size).toBe(2);
   });
+
+  it("gives a line whose id was used before an id of its own", () => {
+    const client = new GameClient("ws://test/ws");
+    client.connect();
+    const socket = FakeSocket.last!;
+    socket.emit("open", {});
+
+    for (const text of ["one", "two"]) {
+      socket.emit("message", {
+        data: JSON.stringify({
+          v: PROTOCOL_VERSION,
+          kind: "chat",
+          id: "1",
+          payload: {
+            author_id: "a",
+            author_name: "Claude",
+            text,
+            timestamp: "2026-10-14T18:36:12Z",
+          },
+        }),
+      });
+    }
+
+    const lines = get(client.chat);
+    expect(lines.map((m) => m.text)).toEqual(["one", "two"]);
+    expect(lines[0].id).toBe("1");
+    expect(new Set(lines.map((m) => m.id)).size).toBe(2);
+  });
 });
