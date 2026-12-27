@@ -45,14 +45,17 @@ const (
 	RematchAccepted = "accepted"
 	// RematchDeclined: this seat chose not to join.
 	RematchDeclined = "declined"
+	// RematchSpectator: someone watching the ended table. Not asked, but
+	// may go and watch the new one (#8963).
+	RematchSpectator = "spectator"
 )
 
 // filterRematchFor reduces the full view's offer to what viewerID may
-// see. The admin ("") sees it whole. A spectator is not asked and sees
-// nothing. A seat sees the new table's id, who offered, whether the
-// offer is open, and its own part in it.
+// see. The admin ("") sees it whole. A seat, and a spectator, sees the
+// new table's id, who offered, whether the offer is open, and its own
+// part in it.
 func filterRematchFor(r *RematchView, viewerID string) *RematchView {
-	if r == nil || viewerID == SpectatorViewerID {
+	if r == nil {
 		return nil
 	}
 	out := *r
@@ -62,6 +65,8 @@ func filterRematchFor(r *RematchView, viewerID string) *RematchView {
 		return &out
 	}
 	switch {
+	case viewerID == SpectatorViewerID:
+		out.You = RematchSpectator
 	case viewerID == r.Host:
 		out.You = RematchHost
 	case rematchHas(r.Accepted, viewerID):

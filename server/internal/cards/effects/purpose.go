@@ -92,6 +92,7 @@ import (
 //   - YesSpellTax off a triggered row, or not positive (#7574);
 //   - Aura anywhere but the card, or a value other than benefit or
 //     harm (#3309);
+//   - EnchantedPlayerDraws below zero or without Aura (#9072);
 //   - ExtraLandDrops anywhere but the card, or on a card whose
 //     AdditionalLandPlays says a different number (#2678);
 //   - LandfallExtraTriggers anywhere but the card, or on a card with
@@ -363,6 +364,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.Aura != "" && p.Aura != game.AuraBenefit && p.Aura != game.AuraHarm {
 		fail("sets an Aura other than benefit or harm (#3309)")
+	}
+	if p.EnchantedPlayerDraws < 0 || p.EnchantedPlayerDraws > 0 && p.Aura == "" {
+		fail("sets EnchantedPlayerDraws below zero or without Aura — it is what an Aura on a player gives that player (#9072)")
 	}
 	if p.LandfallExtraTriggers != 0 && slot != PurposeOnCard {
 		fail("sets LandfallExtraTriggers off the card — a landfall doubler is the card's own static (#3146)")
@@ -2075,6 +2079,12 @@ func checkTargetPurposes(name, where string, p game.Purpose, stmt *game.TargetSp
 		if e.Redirects && (e.HasPlayerAmount() || e.Damage != 0 || e.DamageIsX || e.UntilEndOfTurn != "" || e.Lasting != "" || e.Bites || e.PhasesOut || e.Copies || !e.Returns.IsZero()) {
 			fail(fmt.Sprintf("redirects slot %d beside another change to the same pick (#6764)", e.Slot))
 		}
+		if e.Counters && !clause.Abilities && !slices.Contains(clause.Zones, game.ZoneStack) {
+			fail(fmt.Sprintf("counters slot %d, whose clause %q cannot target a spell or an ability on the stack (#7787)", e.Slot, clause.Label))
+		}
+		if e.Counters && (e.Copies || e.Redirects || e.Exiles || e.HasPlayerAmount()) {
+			fail(fmt.Sprintf("counters slot %d beside another change to the same pick (#7787)", e.Slot))
+		}
 		if r := e.Returns; !r.IsZero() {
 			// #7977: a counter's clause picks a spell, and pays its
 			// controller (Swan Song's Bird, Arcane Denial's cards).
@@ -2438,6 +2448,15 @@ func PhasesOutTarget(slot int) game.TargetPurpose {
 // does, not as a counter of the bot's own spell.
 func CopiesTarget(slot int) game.TargetPurpose {
 	return game.TargetPurpose{Slot: slot, Copies: true}
+}
+
+// CountersTarget is the target entry for a clause that counters its pick
+// on the stack and does nothing else to it (CR 701.6a, #7787):
+// Counterspell's "counter target spell". Smart auto-pass reads it: a
+// counter whose every pick can't be countered answers nothing. Not for a
+// clause that returns, exiles, copies or redirects its pick.
+func CountersTarget(slot int) game.TargetPurpose {
+	return game.TargetPurpose{Slot: slot, Counters: true}
 }
 
 // RedirectsTarget is the target entry for a clause that changes the

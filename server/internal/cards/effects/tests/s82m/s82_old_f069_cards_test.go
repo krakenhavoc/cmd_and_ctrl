@@ -215,6 +215,27 @@ func TestOldF069ShroomsdayGrowsWithPoisonAmongAllPlayers(t *testing.T) {
 	}
 }
 
+// A player who has left is no longer one of the "players": the poison that
+// killed them stops counting.
+func TestOldF069ShroomsdayDropsTheCountersOfAPlayerWhoLeft(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	id := effectstest.B12Push(g, me.ID, "Shroomsday, Feast Spoiler", "Legendary Creature — Plant", oldF069Shroom, 4, 5)
+	if err := g.SetPoison(me.ID, 1); err != nil {
+		t.Fatal(err)
+	}
+	if err := g.SetPoison(opp.ID, 10); err != nil {
+		t.Fatal(err)
+	}
+	g.RunStateChecksForTest()
+	if !opp.Eliminated {
+		t.Fatal("ten poison counters did not lose the game")
+	}
+	if p, th := oldF069PT(t, g, id); p != 5 || th != 6 {
+		t.Errorf("Shroomsday is %d/%d with 1 poison among the players left, want 5/6", p, th)
+	}
+}
+
 func TestOldF069ShroomsdayGivesEachUpkeepPlayerAVanishingFoodThatPoisonsThem(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	me, opp := g.Seats[0], g.Seats[1]

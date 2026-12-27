@@ -92,6 +92,7 @@ The teammate is an active player too. `IsActiveTeamPlayerLocked` is what the tur
 - has their permanents untap and phase in the team's untap step;
 - draws in the team's draw step, after the active seat (CR 805.4b, 805.6a);
 - may play a land (CR 805.4c), since land drops are already counted per player;
+- takes the precombat main phase's turn-based actions after the active seat: a lore counter on each of their Sagas (CR 714.3c; at the end step for bedtime story), the roll to visit their Attractions (CR 703.4g) and the crank of their Contraptions (#8955). A teammate's permanent with aggressive also adds the team's one additional combat phase;
 - has sorcery timing (`SorcerySpeedOpenLocked`);
 - discards to their own maximum hand size in cleanup.
 

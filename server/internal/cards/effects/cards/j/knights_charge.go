@@ -30,7 +30,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{6}{W}{B}, Sacrifice this enchantment: Return all Knight creature cards from your graveyard to the battlefield.",
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Answers: game.AnswerMakesBlocker},
 			Cost:    effects.Plus(effects.ManaCost("{6}{W}{B}"), effects.SacrificeThis()),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)

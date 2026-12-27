@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "55c4df81-9513-424b-aa58-10190797bba7",
 		Name:         "Frazzle",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Targets:      effects.TargetSpell("target nonblue spell", effects.Not(effects.OfColor("U"))),
 		OnResolve:    effects.CounterTheTargetSpell,
 	})

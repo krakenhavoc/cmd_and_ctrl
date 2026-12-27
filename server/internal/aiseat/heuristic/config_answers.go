@@ -750,6 +750,14 @@ type AnswerConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:PriceSweepOpposingDeathTokens`.
 	PriceSweepOpposingDeathTokens bool
+	// CountPartialSweepDeaths counts a creature a Partial sweep may kill as
+	// partialShare of a death for what the deaths set off: the drains, own
+	// death costs, aftermath tokens and edicts, and the refusal of a sweep
+	// whose drains would kill the bot. It also spares the cast's own
+	// SparesTarget from the drains (sweep_partial_deaths.go, #9144). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:CountPartialSweepDeaths`.
+	CountPartialSweepDeaths bool
 	// PriceSweepOwnDeathLoss charges a sweep the life the bot's own
 	// nontoken_creature_dies rows that declare ControllerLosesLife take
 	// from it for the creatures it kills, and refuses one that, with the X
@@ -1312,6 +1320,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.PriceSweepAftermath = true
 	// #8305: and the tokens other seats make from their opponents' deaths.
 	c.PriceSweepOpposingDeathTokens = true
+	// #9144: a partial sweep's deaths count in expectation.
+	c.CountPartialSweepDeaths = true
 	// #8441: and the life its own death triggers take from the bot.
 	c.PriceSweepOwnDeathLoss = true
 	// #9044: the X and the drains are one loss.
@@ -1604,6 +1614,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.PriceActivatedSweepDrains = false
 	c.PriceSweepAftermath = false
 	c.PriceSweepOpposingDeathTokens = false
+	c.CountPartialSweepDeaths = false
 	c.PriceSweepOwnDeathLoss = false
 	c.JoinSweepLifeLoss = false
 	c.PriceOwnRemoval = false

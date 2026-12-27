@@ -14,7 +14,7 @@
   import { HISTORY_HASH } from "../lib/tablesPage";
   import { draftHash, draftOfMatch, rememberDraftMatch } from "../lib/draft";
   import { isPracticeGame, practiceTable, replayPractice } from "../lib/practiceTable";
-  import { removedNotice, session } from "../lib/session";
+  import { removedNotice, session, type Session } from "../lib/session";
   import { serverFull } from "../lib/serverFull";
   import {
     adminChipFor,
@@ -40,10 +40,10 @@
     offerRematch,
     acceptRematch,
     leaveRematch,
+    watchRematch,
     answerAwaySeat,
     takeBackSeat,
     rejoinTable,
-    tableIsClosed,
   } from "../lib/api";
   import { awayOfferFor, awayOfferRequest, standInSelf, type AwayAction } from "../lib/away";
   import StandInBanner from "../lib/components/board/StandInBanner.svelte";
@@ -112,7 +112,7 @@
   import Board from "../lib/components/board/Board.svelte";
   import ConnectionBanner from "../lib/components/ConnectionBanner.svelte";
   import RemovedNotice from "../lib/components/RemovedNotice.svelte";
-  import { actionsDisabled } from "../lib/connectionBanner";
+  import { actionsDisabled, dialingStopped } from "../lib/connectionBanner";
   import DiscardPromptModal from "../lib/components/board/DiscardPromptModal.svelte";
   import ChoicePromptModal from "../lib/components/board/ChoicePromptModal.svelte";
   import LoopProposeSheet from "../lib/components/board/LoopProposeSheet.svelte";
@@ -292,6 +292,7 @@
     type BulkAttackAttempt,
   } from "../lib/attackAll";
   import { hasPassMove, stackEmpty } from "../lib/timing";
+  import { passHint } from "../lib/dockHint";
   import { tableHeld, tableWaitLine } from "../lib/tableWait";
   import { consumeManualStop, manualStops } from "../lib/priorityStops";
   import { blockTaxFor, blockTaxNote, finishBlocksParams } from "../lib/blockTax";
@@ -370,6 +371,7 @@
   import ModalLayer from "../lib/components/ModalLayer.svelte";
   import { devFeature } from "../lib/env";
   import { gameWSURL } from "../lib/gameURL";
+  import { RefusedDial } from "../lib/tableRefusal";
   import { firstTurnHeadline, openingRollText, openingRollWinner } from "../lib/startingPlayer";
   import {
     freeMulliganCount,
@@ -409,7 +411,13 @@
   // has a player_id bound to this game, we pin it; admin sessions
   // may omit ?player= and fall through to the spectator view.
   const baseURL = (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws";
-  const sess = $derived($session);
+  // A rematch installs the new table's session while this board is still
+  // mounted: the hash change that takes it down comes a task later.
+  // Following that session here would redial this table with the other
+  // table's token and clear the snapshot the board is drawing, so the
+  // session this table was opened with is held until the page is left.
+  let heldSession = $state.raw<Session | null>(null);
+  const sess = $derived(heldSession ?? $session);
   // lastKnownSignedIn remembers whether the last live session held a
   // signed-in identity (#1475). It has to be remembered rather than
   // read live: by the time the connection banner reaches
@@ -486,11 +494,20 @@
     return verdict;
   });
 
-  // #5082, ADR 0211 §4: an archived table refuses this socket, and the
-  // browser reports the refusal as a bare 1006. After a failed dial (or
-  // the 1000 an archive closes sockets with) the client asks the server
-  // whether the table was closed, and stops on "table_closed" if so.
-  client.setTableClosedCheck(() => tableIsClosed(gameID));
+  // #5082, #8860: the browser reports a refused socket as a bare 1006.
+  // After a failed dial (or the 1000 that closes a table's sockets) the
+  // client asks the server why, and stops on a definite answer. A seat of
+  // this person's own is taken back instead, once per drop.
+  const refusedDial = new RefusedDial(untrack(() => gameID));
+  client.setRefusalCheck((refused) => refusedDial.why(refused));
+  $effect(() => {
+    if ($status === "connected") refusedDial.arm();
+  });
+  onDestroy(() => refusedDial.leave());
+  function retryConnection(): void {
+    refusedDial.arm();
+    client.retryNow();
+  }
 
   // Dev tools (ADR 0023). Every tool is gated inside DevDock on its
   // own feature flag; this route only needs to know whether ANY of
@@ -1588,6 +1605,13 @@
   const revealLookMove = $derived(mulliganRevealLookMove(view?.legal_moves));
   const seenLibraryTop = $derived(knownLibraryTopNames(viewerSeat?.library?.cards));
   const mulliganWaiting = $derived(mulliganWaitingText(seats, viewerMulliganTurn));
+  // Lines the opening-hand screen has beyond who starts and what a
+  // mulligan does. On a short screen the fan gives them the height.
+  const handExtraLines = $derived(
+    (mulliganWaiting ? 1 : 0) +
+      (seenLibraryTop.length > 0 ? 1 : 0) +
+      (keepCostText(viewerSeat?.mulligan_bottom ?? 0) ? 1 : 0),
+  );
   const viewerNeedsToDecide = $derived(
     mulligansOpen &&
       !openingRollOpen &&
@@ -1948,6 +1972,9 @@
   // dev replay scrubber shows a past frame (every control in it acts on
   // the LIVE game), never before the first snapshot.
   const dockShown = $derived(!!view && viewerID !== null && !isSpectator && !replaying);
+  // #9134: the dock's "waiting for Dev to declare blockers", for someone
+  // watching, who has no dock to read it in.
+  const tableWait = $derived(isSpectator && !replaying ? passHint(view, false) : "");
   // Its live size, published as --dock-w / --dock-h on the route's root
   // so the self panel (its empty dock cell), the hover zoom and the log
   // drawer can all keep that rectangle clear (§4).
@@ -3406,9 +3433,14 @@
   ): Promise<void> {
     if (rematchBusy) return;
     rematchBusy = true;
+    heldSession = $session;
+    let leaving = false;
     try {
       const s = await go();
-      if (s && s.gameID) navigate(rematchHash(role, s.gameID));
+      if (s && s.gameID) {
+        leaving = true;
+        navigate(rematchHash(role, s.gameID));
+      }
     } catch (err) {
       lastError.set({
         code: "rematch",
@@ -3417,6 +3449,7 @@
       });
     } finally {
       rematchBusy = false;
+      if (!leaving) heldSession = null;
     }
   }
   const rematchActions = {
@@ -3836,9 +3869,12 @@
     <ConnectionBanner
       status={$status}
       attempt={$reconnectAttempt}
-      onRetry={() => client.retryNow()}
+      onRetry={retryConnection}
       signedIn={lastKnownSignedIn}
       full={$serverFull}
+      hasBoard={!!view}
+      onLeave={back}
+      leaveLabel={matchDraft ? L.draftBackToDraft : undefined}
     />
   {/if}
   {#if standInSeat}
@@ -3996,6 +4032,12 @@
                   </span>
                 {/each}
               </div>
+            {:else if tableWait && !gameEnded}
+              <!-- #9134: the dock says this to a player. Someone
+                   watching has no dock, and reads it here. -->
+              <div class="att table-wait" role="status">
+                <span class="att-text">{tableWait}</span>
+              </div>
             {/if}
 
             {#if $rewindNotice}
@@ -4072,6 +4114,16 @@
                 {#if !dockShown}
                   <!-- ADR 0111 PR 5: with the dock on screen, Back to
                        lobby is its primary; the banner stays here. -->
+                  {#if rematch.kind === "watch" && !matchDraft}
+                    <button
+                      type="button"
+                      class="att-btn"
+                      disabled={rematchBusy}
+                      onclick={() => void runRematch(() => watchRematch(gameID))}
+                    >
+                      {L.watchRematch}
+                    </button>
+                  {/if}
                   <button type="button" class="primary att-btn" onclick={back}>
                     {matchDraft ? L.draftBackToDraft : "Back to lobby"}
                   </button>
@@ -4322,7 +4374,13 @@
           </div>
           {#if (viewerSeat?.hand.cards.length ?? 0) > 0}
             {@const n = viewerSeat?.hand.cards.length ?? 0}
-            <div class="mulligan-cards" role="list" aria-label="your opening hand" style:--n={n}>
+            <div
+              class="mulligan-cards"
+              role="list"
+              aria-label="your opening hand"
+              style:--n={n}
+              style:--extra={handExtraLines}
+            >
               {#each viewerSeat?.hand.cards ?? [] as card, i (card.instance_id)}
                 {@const art = cardImageURL(card, "normal")}
                 <div
@@ -4476,7 +4534,7 @@
     {/if}
   </div>
 
-  {#if !view}
+  {#if !view && !dialingStopped($status)}
     <p class="muted centered">waiting for snapshot…</p>
   {/if}
 
@@ -4487,7 +4545,8 @@
       pool={sideboardPool}
       seats={view.seats}
       viewerSeat={viewerSeat.seat}
-      error={$lastError?.message ?? ""}
+      error={autoPassRefused ? "" : ($lastError?.message ?? "")}
+      connected={$status === "connected"}
       onSetDeck={setMatchDeck}
       onChoosePlayFirst={choosePlayFirst}
       onReady={sideboardReady}
@@ -4726,7 +4785,11 @@
   }
   .status-disconnected .dot,
   .status-session_ended .dot,
-  .status-table_closed .dot {
+  .status-table_closed .dot,
+  .status-table_missing .dot,
+  .status-no_seat .dot,
+  .status-seat_lost .dot,
+  .status-seat_elsewhere .dot {
     background: var(--danger);
     box-shadow: 0 0 8px var(--danger);
   }
@@ -5105,6 +5168,16 @@
     border-color: var(--danger-line);
   }
 
+  /* Who the table waits for (#9134). It comes in late, so an answer given
+     at once, a bot's above all, does not flash it. */
+  .table-wait {
+    animation-delay: 700ms;
+    animation-fill-mode: both;
+  }
+  .table-wait .att-text::first-letter {
+    text-transform: uppercase;
+  }
+
   /* Opening-hand roll-call: one pill per seat. */
   .mulligan-banner {
     gap: 8px;
@@ -5258,7 +5331,13 @@
      panel below it both fit inside the sheet. */
   @media (max-height: 800px) {
     .mulligan-cards {
-      --fan-w: min(calc((100vw - 160px) / (var(--n, 7) * 0.95)), 220px, calc(32vh * 5 / 7));
+      /* #9133: and 28px smaller again for each line on screen that a
+         first hand of your own to decide does not have. */
+      --fan-w: min(
+        calc((100vw - 160px) / (var(--n, 7) * 0.95)),
+        220px,
+        calc((32vh - var(--extra, 0) * 28px) * 5 / 7)
+      );
       padding: 16px 0 32px;
     }
   }

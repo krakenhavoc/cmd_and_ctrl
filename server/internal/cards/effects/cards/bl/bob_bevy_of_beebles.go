@@ -107,18 +107,8 @@ func bobABeebleMoved(ev game.Event, source *game.Card, _ game.Characteristic, g 
 		c, ok := g.LookupCardForEffect(ev.CardID)
 		return ok && c.Controller == source.Controller && c.HasSubtype(source.TextSubtype("Beeble")) && c.IsCreature()
 	case game.EventLTB:
-		if dead, ok := effects.DiedCreature(ev, g); ok {
-			return dead.HasSubtype(source.TextSubtype("Beeble")) && effects.LeftUnderControlOf(ev, dead) == source.Controller
-		}
-		info, ok := g.LastKnownPermanentForEffect(ev.CardID)
-		if !ok || info.Controller != source.Controller {
-			return false
-		}
-		for _, s := range info.Characteristic.Subtypes {
-			if s == "Beeble" {
-				return true
-			}
-		}
+		left, _ := g.LookupCardForEffect(ev.CardID)
+		return effects.LeftAsSubtype(ev, left, source.TextSubtype("Beeble")) && effects.LeftUnderControlOf(ev, left) == source.Controller
 	}
 	return false
 }

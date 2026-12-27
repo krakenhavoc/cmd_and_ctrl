@@ -16,7 +16,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "99eff6e9-5911-4f89-bad1-0888067a7783",
 		Name:         "Dismissive Denial",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpell("target spell"),
 		OnResolve:    effects.CounterTheTargetSpell,

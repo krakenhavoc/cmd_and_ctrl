@@ -179,6 +179,13 @@ type LethalConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-sweepfirst`.
 	SweepAfterKill bool
+	// SwingBeforeSweep keeps a sorcery-speed sweep for the second main
+	// phase when it removes every creature of the bot's that can attack
+	// this turn and those are sure of 3 or more damage, sends them to
+	// attack first, and then casts the sweep (swing_before_sweep.go,
+	// #8117). On in DefaultConfig; off in BaselineConfig and as the
+	// arena's `heuristic-without:SwingBeforeSweep`.
+	SwingBeforeSweep bool
 	// SweepAfterKillTokens has SweepAfterKill's after-the-sweep swing
 	// meet the creature tokens the sweep's deaths make for each defender
 	// (a Hangarback Walker's Thopters, Wurmcoil's Wurms) as blockers
@@ -602,6 +609,8 @@ func lethalDefaults(c *LethalConfig) {
 	c.KillCountsFaceDown = true
 	// #6724: the swing that kills goes before a sweep.
 	c.SweepAfterKill = true
+	// #8117: and the creatures a sweep removes attack before it.
+	c.SwingBeforeSweep = true
 	// #7738: a Hangarback's Thopters block the swing the sweep left.
 	c.SweepAfterKillTokens = true
 	// #7715: removing Aurelia opens Valgavoth's commander hit.
@@ -752,6 +761,7 @@ func lethalBaseline(c *LethalConfig) {
 	c.KillEquipsHaste = false
 	c.KillCountsFaceDown = false
 	c.SweepAfterKill = false
+	c.SwingBeforeSweep = false
 	c.SweepAfterKillTokens = false
 	c.OpensCommanderTrack = false
 	c.KillWipeLast = false

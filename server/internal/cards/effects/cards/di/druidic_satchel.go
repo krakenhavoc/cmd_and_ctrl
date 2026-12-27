@@ -29,7 +29,7 @@ func init() {
 		Purpose:      game.Purpose{Tokens: 1, CreatureTokens: 1},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}, {T}: Reveal the top card of your library. If it's a creature card, create a 1/1 green Saproling creature token. If it's a land card, put that card onto the battlefield under your control. If it's a noncreature, nonland card, you gain 2 life.",
-			Purpose: game.Purpose{Answers: game.AnswerValue, Tokens: 1, CreatureTokens: 1},
+			Purpose: game.Purpose{Answers: game.AnswerMakesBlocker, Tokens: 1, CreatureTokens: 1},
 			Cost:    effects.Plus(effects.ManaCost("{2}"), effects.TapCost()),
 			Effect:  druidicSatchelReveal,
 		}},

@@ -994,8 +994,8 @@ func (r *Room) undo(caller uuid.UUID, human, pastAutomatic bool) (_ protocol.Gam
 	// Budget pre-check (peek, don't decrement). We need to know the
 	// pre-restore game has budget so the undo isn't half-applied:
 	// if SpendUndo would fail, we bail BEFORE touching state.
-	// Decrement happens after RestoreFrom so it isn't clobbered by
-	// the snapshot's pre-spend budget value.
+	// RestoreForUndo carries this same count across the restore, so
+	// what was checked here is what the debit below spends.
 	//
 	// A free entry (today: a bot improvisation) skips the budget
 	// entirely — see undoEntry.freeUndo for why cleaning up after a
@@ -1014,7 +1014,7 @@ func (r *Room) undo(caller uuid.UUID, human, pastAutomatic bool) (_ protocol.Gam
 	pre := r.undoStack[to].pre
 	r.undoStack = r.undoStack[:to]
 	r.Game.WithWriteLock(func() {
-		r.Game.RestoreFrom(pre)
+		r.Game.RestoreForUndo(pre)
 	})
 	if ended && r.Game.CurrentState() != game.StateEnded {
 		r.reopens.Add(1)
@@ -1031,9 +1031,9 @@ func (r *Room) undo(caller uuid.UUID, human, pastAutomatic bool) (_ protocol.Gam
 	// replay returns to the demonstrated iteration's end with it spent.
 	r.Game.DiscardLoopRecording("an undo was taken")
 
-	// Spend the budget AFTER restore — the restore reset the budget
-	// to its pre-action value (which had not yet been spent), so the
-	// debit needs to land on top of that.
+	// Spend the budget once the restore has gone through. The restore
+	// kept every seat's live count (#8911): the clone's own count is
+	// from before any undo taken since, which would hand them back.
 	if spendBudget {
 		if err := r.Game.SpendUndo(caller); err != nil {
 			// Should not happen: peek above confirmed budget > 0

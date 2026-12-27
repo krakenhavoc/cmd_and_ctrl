@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { acceptRematch, leaveRematch, offerRematch } from "./api";
+import { acceptRematch, leaveRematch, offerRematch, watchRematch } from "./api";
 import { gameOverRequest, type GameOverRematch } from "./choiceDock";
 import type { GameView, PlayerView, RematchView } from "./protocol";
 import { notStartedText, rematchHash, rematchHostSeat, rematchPlan } from "./rematch";
@@ -81,6 +81,14 @@ describe("rematchPlan", () => {
     expect(rematchPlan(view(seats), "stranger").kind).toBe("none");
     expect(rematchPlan(view(seats), "a", true).kind).toBe("none");
     expect(rematchPlan(null, "a").kind).toBe("none");
+  });
+
+  it("lets a spectator go and watch, once there is a rematch (#8963)", () => {
+    const watching = offer({ you: "spectator" });
+    expect(rematchPlan(view(seats, { rematch: watching }), null)).toEqual({ kind: "watch" });
+    // The offer closing is about who may take a seat.
+    const closed = view(seats, { rematch: { ...watching, open: false } });
+    expect(rematchPlan(closed, null).kind).toBe("watch");
   });
 
   it("asks an undecided human while the offer is open", () => {
@@ -223,6 +231,13 @@ describe("the rematch calls", () => {
     stub(200, newSeat);
     await acceptRematch("g");
     expect(calls).toEqual([{ url: "/games/g/rematch/accept", method: "POST" }]);
+    expect(currentSession()?.gameID).toBe("g2");
+  });
+
+  it("watching does the same on /watch (#8963)", async () => {
+    stub(200, newSeat);
+    await watchRematch("g");
+    expect(calls).toEqual([{ url: "/games/g/rematch/watch", method: "POST" }]);
     expect(currentSession()?.gameID).toBe("g2");
   });
 

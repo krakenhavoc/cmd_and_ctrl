@@ -27,7 +27,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{3}{R}{G}{W}, {T}: Look at the top five cards of your library. You may put a creature card with power 5 or greater from among them onto the battlefield. Put the rest on the bottom of your library in any order.",
 			Cost:    effects.Plus(effects.ManaCost("{3}{R}{G}{W}"), effects.TapCost()),
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Answers: game.AnswerMakesBlocker},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				cards := g.LookAtTopOfLibraryForEffect(ctx.Controller(), 5)

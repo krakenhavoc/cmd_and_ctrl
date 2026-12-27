@@ -43,7 +43,7 @@ func init() {
 		}},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenYouCastThisSpell("Starfleet Communicator — copy this spell", func(g *game.Game, item *game.StackItem) error {
-				return effects.CopySpell{StackID: item.SourceCardID, Count: 1}.Apply(effects.NewContext(g, item))
+				return effects.CopySpell{StackID: item.SourceCardID, Count: 1, FromLastKnown: true}.Apply(effects.NewContext(g, item))
 			}),
 		},
 		Static:    []game.StaticAbility{effects.GrantAbilitiesToAttached(starfleetCommunicatorGrant)},

@@ -76,7 +76,7 @@ func TspB2DestroyArtifactsCreaturesEnchantments(g *game.Game, item *game.StackIt
 // resolves, which is the same answer: the stack has to empty for a step
 // to end, so a spell resolves in the step it was cast in.
 func TspB2MainPhaseAmount(ctx *Context, n, main int) int {
-	if B14InYourMainPhase(ctx.Game, ctx.Controller()) {
+	if CastInYourMainPhase(ctx) {
 		return main
 	}
 	return n

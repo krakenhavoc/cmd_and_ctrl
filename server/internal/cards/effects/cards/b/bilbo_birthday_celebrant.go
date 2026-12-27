@@ -39,7 +39,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}{W}{B}{G}, {T}, Exile Bilbo: Search your library for any number of creature cards, put them onto the battlefield, then shuffle. Activate only if you have 111 or more life.",
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Answers: game.AnswerMakesBlocker},
 			Cost:    effects.Plus(effects.ManaCost("{2}{W}{B}{G}"), effects.TapCost(), effects.ExileThis()),
 			Condition: func(g *game.Game, controller, _ uuid.UUID) bool {
 				p := g.PlayerByIDForEffect(controller)

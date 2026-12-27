@@ -45,16 +45,34 @@ import { shareUnchanged } from "./shareUnchanged";
 // "table_closed" is the third (#5082, ADR 0211 §4): the table was
 // archived, by an admin or the idle sweep, and refuses this socket. The
 // refused upgrade reaches the browser as a bare 1006, so the client
-// learns it by asking (setTableClosedCheck) after a failed dial, or
+// learns it by asking (setRefusalCheck) after a failed dial, or
 // after the 1000 that closes the sockets of a table being archived.
 // Nothing redials from here either.
+//
+// The rest of StoppedByServer is learned the same way (#8860), from
+// tableRefusal.ts:
+//   - "table_missing": the server has no such table. It may have been
+//     deleted, or left on disk by the last boot and yet to come back.
+//   - "no_seat": the table is open and this person has no seat there.
+//   - "seat_lost": this tab held a seat, but the browser's shared session
+//     is now somebody else's: a guest's at another table, usually.
+//   - "seat_elsewhere": the person's seat is still theirs, but another
+//     tab took the shared session again after this one took it back.
+// retryNow still dials from any of them.
+export type StoppedByServer =
+  | "table_closed"
+  | "table_missing"
+  | "no_seat"
+  | "seat_lost"
+  | "seat_elsewhere";
+
 export type ConnectionStatus =
   | "connecting"
   | "connected"
   | "reconnecting"
   | "disconnected"
   | "session_ended"
-  | "table_closed";
+  | StoppedByServer;
 
 export type LogDirection = "sent" | "received" | "error" | "info";
 
@@ -237,10 +255,11 @@ export function onWake(fn: () => void): () => void {
 // the backoff ladder and asks again, never dialling in between.
 export type AdminModeHandler = () => Promise<"reconnect" | "leave" | "retry">;
 
-// TableClosedCheck asks the server whether the table this client dials
-// was closed (#5082): true only for a definite yes. The Game route
-// installs api.ts's tableIsClosed for its game.
-export type TableClosedCheck = () => Promise<boolean>;
+// RefusalCheck asks the server why it would not have this client (#5082,
+// #8860): a status to stop on for a definite answer, "unknown" otherwise.
+// `refused` is true after a dial that never opened, false after a 1000.
+// The Game route installs tableRefusal.ts's for its game.
+export type RefusalCheck = (refused: boolean) => Promise<StoppedByServer | "unknown">;
 
 // SESSION_TOKEN_PARAM is the query parameter that carries the session
 // token on a WS upgrade — browsers cannot set headers on a WebSocket
@@ -417,12 +436,12 @@ export class GameClient {
   // set, every rung of the ladder asks the handler before it dials.
   private adminModeHandler: AdminModeHandler | null = null;
   private adminRecheck = false;
-  // tableClosedCheck is asked after a dial that never opened and after a
-  // terminal 1000 (#5082); tableCheckInFlight keeps it to one question
+  // refusalCheck is asked after a dial that never opened and after a
+  // terminal 1000 (#5082); refusalCheckInFlight keeps it to one question
   // at a time. Cleared, like the dead-session probe's, on every reset of
   // the ladder.
-  private tableClosedCheck: TableClosedCheck | null = null;
-  private tableCheckInFlight = false;
+  private refusalCheck: RefusalCheck | null = null;
+  private refusalCheckInFlight = false;
   // actionsSent counts action frames that left the socket. A timed
   // bluff (#1307) reads it to tell whether the viewer did anything
   // while it was waiting, whichever of the many send paths they used.
@@ -448,12 +467,12 @@ export class GameClient {
     this.adminModeHandler = fn;
   }
 
-  // setTableClosedCheck installs what the client asks when a dial fails
+  // setRefusalCheck installs what the client asks when a dial fails
   // or the server closes the socket with 1000 (#5082). With none, both
   // behave as they did before ADR 0211: a failed dial climbs the ladder
   // and a 1000 lands on "disconnected".
-  setTableClosedCheck(fn: TableClosedCheck | null): void {
-    this.tableClosedCheck = fn;
+  setRefusalCheck(fn: RefusalCheck | null): void {
+    this.refusalCheck = fn;
   }
 
   // setFrameRecording turns raw frame capture on or off. Callers are
@@ -557,6 +576,7 @@ export class GameClient {
       opened = true;
       this.clearDialTimeout();
       this.status.set("connected");
+      this.clearOfflineError();
       this.resetReconnectAttempts();
       this.startHeartbeat(socket);
       // ADR 0162 §2: once on connect, so the server knows from the
@@ -619,7 +639,7 @@ export class GameClient {
         // 1000 as deleting one does. Ask which it was, so a closed table
         // says so instead of offering a Reconnect that would be refused.
         if (ev.reason !== SEAT_REMOVED_MESSAGE && ev.reason !== TABLE_ERROR_MESSAGE) {
-          this.checkTableClosed();
+          this.checkRefusal(false);
         }
         return;
       }
@@ -631,9 +651,9 @@ export class GameClient {
         return;
       }
       this.scheduleReconnect();
-      // #5082: a dial that never opened may be an archived table's
+      // #5082, #8860: a dial that never opened may be the server's
       // refusal. Asked alongside the ladder, as the dead-session probe is.
-      if (!opened) this.checkTableClosed();
+      if (!opened) this.checkRefusal(true);
     });
 
     socket.addEventListener("error", () => {
@@ -653,7 +673,7 @@ export class GameClient {
       this.append("info", "dial timed out");
       this.abandonDial(socket);
       this.scheduleReconnect();
-      this.checkTableClosed();
+      this.checkRefusal(true);
     }, DIAL_TIMEOUT_MS);
   }
 
@@ -862,63 +882,47 @@ export class GameClient {
       this.sessionCheckDone = result !== "unknown";
       if (result === "dead") {
         this.append("info", "session check: server says 401 — the session is gone");
-        this.enterSessionEnded();
+        this.stopOn("session_ended");
         return;
       }
       this.append("info", `session check: ${result} — keeping the reconnect ladder`);
     });
   }
 
-  // checkTableClosed asks the installed TableClosedCheck whether the
-  // table was closed (#5082) and, on a definite yes, stops for good on
-  // "table_closed". It runs alongside the reconnect ladder, never in
-  // place of it: "no" and a failed question change nothing. A verdict
-  // that comes back after the ladder was reset (a successful open, a
-  // deliberate connect() or disconnect()) is dropped, as the dead-session
-  // probe's is.
-  private checkTableClosed(): void {
-    const check = this.tableClosedCheck;
-    if (!check || this.tableCheckInFlight) return;
-    this.tableCheckInFlight = true;
+  // checkRefusal asks the installed RefusalCheck why the server would not
+  // have this client (#5082, #8860) and, on a definite answer, stops on
+  // it. It runs alongside the reconnect ladder, never in place of it:
+  // "unknown" and a failed question change nothing. A verdict that comes
+  // back after the ladder was reset (a successful open, a deliberate
+  // connect() or disconnect()) is dropped, as the dead-session probe's is.
+  private checkRefusal(refused: boolean): void {
+    const check = this.refusalCheck;
+    if (!check || this.refusalCheckInFlight) return;
+    this.refusalCheckInFlight = true;
     const generation = this.reconnectGeneration;
-    void check()
-      .catch(() => false)
-      .then((closed) => {
+    void check(refused)
+      .catch(() => "unknown" as const)
+      .then((why) => {
         if (generation !== this.reconnectGeneration) return;
-        this.tableCheckInFlight = false;
-        if (!closed) return;
-        this.append("info", "table check: the table was closed — not reconnecting");
-        this.enterTableClosed();
+        this.refusalCheckInFlight = false;
+        if (why === "unknown") return;
+        this.append("info", `table check: ${why}, not reconnecting`);
+        this.stopOn(why);
       });
   }
 
-  // enterTableClosed stops the ladder for good on "table_closed", the
-  // way enterSessionEnded stops it on "session_ended".
-  private enterTableClosed(): void {
+  // stopOn ends the ladder on a status only the player can leave. It
+  // closes any live socket the same way disconnect() does, so a close
+  // event that socket still delivers is ignored (isCurrent() is keyed off
+  // `this.socket`) rather than scheduling one more reconnect.
+  private stopOn(status: StoppedByServer | "session_ended"): void {
     this.cancelReconnect();
     this.clearDialTimeout();
     this.stopWatchingForWake();
     this.stopHeartbeat();
     const socket = this.socket;
     this.socket = null;
-    this.status.set("table_closed");
-    socket?.close();
-  }
-
-  // enterSessionEnded stops the reconnect ladder for good and moves to
-  // the terminal "session_ended" status the connection banner reads as
-  // "sign in again" (#1475). It closes any live socket the same way
-  // disconnect() does, so a close event that socket still delivers is
-  // ignored (isCurrent() below is keyed off `this.socket`) rather than
-  // scheduling one more reconnect on top of this.
-  private enterSessionEnded(): void {
-    this.cancelReconnect();
-    this.clearDialTimeout();
-    this.stopWatchingForWake();
-    this.stopHeartbeat();
-    const socket = this.socket;
-    this.socket = null;
-    this.status.set("session_ended");
+    this.status.set(status);
     socket?.close();
   }
 
@@ -934,7 +938,7 @@ export class GameClient {
     this.reconnectAttempt.set(0);
     this.sessionCheckDone = false;
     this.sessionCheckInFlight = false;
-    this.tableCheckInFlight = false;
+    this.refusalCheckInFlight = false;
     this.adminRecheck = false;
     this.reconnectGeneration += 1;
   }
@@ -975,6 +979,7 @@ export class GameClient {
   retryNow(): void {
     if (!this.dropStaleDial()) return;
     this.cancelReconnect();
+    this.watchForWake();
     this.status.set("reconnecting");
     this.append("info", "manual reconnect requested");
     this.open();
@@ -1024,8 +1029,11 @@ export class GameClient {
   // and duly reported as one (#519). Routing it through lastError as
   // well puts it in the same toast every server rejection already
   // uses. The log line stays: it is what triage reads afterwards.
-  private failSend(what: string): void {
-    this.append("error", `not connected: ${what} not sent`);
+  //
+  // `what` is in the player's words; `wire` is the frame's own name, for
+  // the log line only (#9136).
+  private failSend(what: string, wire = what): void {
+    this.append("error", `not connected: ${wire} not sent`);
     this.raiseError(OFFLINE_ERROR_CODE, offlineSendMessage(what));
   }
 
@@ -1053,6 +1061,15 @@ export class GameClient {
       this.lastError.set(null);
       this.errorClearTimer = null;
     }, ERROR_TOAST_TTL_MS);
+  }
+
+  // clearOfflineError takes the "not connected" message down once it is no
+  // longer true: it says the board is not live, and now it is (#9136).
+  private clearOfflineError(): void {
+    if (get(this.lastError)?.code !== OFFLINE_ERROR_CODE) return;
+    if (this.errorClearTimer !== null) clearTimeout(this.errorClearTimer);
+    this.errorClearTimer = null;
+    this.lastError.set(null);
   }
 
   // raiseRewindNotice publishes the "the table rewound" toast (#523)
@@ -1161,7 +1178,7 @@ export class GameClient {
       // Every card click, every priority pass, every mana tap funnels
       // through here. This branch is the one a player meets during a
       // deploy, so it is the one that has to speak (#519).
-      this.failSend(`action "${type}"`);
+      this.failSend("last action", `action "${type}"`);
       return null;
     }
     const id = uuid();

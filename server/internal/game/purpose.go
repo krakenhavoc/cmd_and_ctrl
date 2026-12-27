@@ -1915,6 +1915,14 @@ type Purpose struct {
 	// price. effects.Register refuses it off the card.
 	Aura AuraPurpose
 
+	// EnchantedPlayerDraws is how many cards an Aura on a player gives that
+	// player on each of their turns, its controller drawing as many (#9072):
+	// Tenuous Truce's "at the beginning of enchanted opponent's end step,
+	// you and that player each draw a card" 1. A reader prices the
+	// controller's as a gain and the enchanted player's as a gift to that
+	// seat. Declared on the card, beside Aura.
+	EnchantedPlayerDraws int
+
 	// EdictSacrifices is set on a triggered row whose effect is only
 	// "each player sacrifices" or "each other player sacrifices"
 	// (#7915): Grave Pact, Butcher of Malakir, Fleshbag Marauder. It is
@@ -2702,6 +2710,17 @@ type TargetPurpose struct {
 	// for an item with no targets (#6764). Declared only on a clause that
 	// picks from the stack.
 	Redirects bool
+	// Counters is set when the clause counters the picked spell or
+	// ability (CR 701.6a) and does nothing else to it: Counterspell's
+	// "counter target spell", Mana Leak's "counter target spell unless
+	// its controller pays {3}". A rider that is not done to the pick
+	// (Arcane Denial's draws, Dissolve's scry) does not stop it. Unset on
+	// a clause that returns, exiles, copies or redirects its pick (Unsubstantiate,
+	// Mindbreak Trap): that still does something to a spell that can't be
+	// countered. Smart auto-pass reads it (#7787): a counter whose every
+	// pick can't be countered answers nothing. Declared only on a clause
+	// that picks from the stack.
+	Counters bool
 	// Threatens is set when the clause gives the row's controller control
 	// of the picked permanent until end of turn, untaps it and gives it
 	// haste (#7025, #7118): Act of Treason, Coercive Recruiter. A reader
@@ -2890,7 +2909,7 @@ func (r TargetReturn) IsZero() bool { return r == TargetReturn{} }
 func (t TargetPurpose) IsZero() bool {
 	return !t.HasPlayerAmount() && t.Damage == 0 && !t.DamageIsX && t.DamagePerTapped == 0 && !t.DamageIsCastMV && !t.DamageIsEnteredPower && t.Returns.IsZero() && !t.Reanimates &&
 		!t.Exiles && t.ExileGrows == "" && t.ExileCounterAt == 0 && t.ExileLends == nil && t.UntilEndOfTurn == "" && t.Pump == nil &&
-		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == "" && t.CountersPerControlled == "" && !t.Bites && t.BiterCounters == 0 && !t.PhasesOut && !t.Flickers && !t.FlickersLater && !t.MakesTokenCopy && t.Taps == "" && t.Sacrifices == "" && !t.Copies && !t.Animates && !t.Redirects && !t.Threatens && !t.MovesGraveyardCard()
+		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == "" && t.CountersPerControlled == "" && !t.Bites && t.BiterCounters == 0 && !t.PhasesOut && !t.Flickers && !t.FlickersLater && !t.MakesTokenCopy && t.Taps == "" && t.Sacrifices == "" && !t.Copies && !t.Animates && !t.Redirects && !t.Counters && !t.Threatens && !t.MovesGraveyardCard()
 }
 
 // HasPlayerAmount reports whether the entry names an amount only a
@@ -4120,6 +4139,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	out.CastSpells = p.CastSpells
 	out.FiresSubtype = p.FiresSubtype
 	out.FiresIf = p.FiresIf
+	out.EnchantedPlayerDraws = p.EnchantedPlayerDraws + o.EnchantedPlayerDraws
 	out.PlayerSacrifices = cmp.Or(p.PlayerSacrifices, o.PlayerSacrifices)
 	out.EachPlayerSacrificesX = cmp.Or(p.EachPlayerSacrificesX, o.EachPlayerSacrificesX)
 	out.CountersPerSacrificed = p.CountersPerSacrificed + o.CountersPerSacrificed

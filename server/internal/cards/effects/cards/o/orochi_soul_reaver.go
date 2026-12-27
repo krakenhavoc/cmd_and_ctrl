@@ -38,16 +38,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverOneOrMoreCreaturesYouControlDealCombatDamageToAPlayer(nil,
 				"Orochi Soul-Reaver — create a Treasure and manifest the top card of that player's library",
-				func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
-					if err := (effects.CreateToken{Template: effects.TreasureToken(), N: 1}).Apply(ctx); err != nil {
-						return err
-					}
-					if item.Trigger == nil {
-						return nil
-					}
-					return effects.ManifestTopOfLibrary{LibraryOwner: item.Trigger.Event.Target}.Apply(ctx)
-				}),
+				effects.Do(effects.CreateToken{Template: effects.TreasureToken(), N: 1}, effects.ManifestThatPlayersTopCard{})),
 		},
 	})
 }

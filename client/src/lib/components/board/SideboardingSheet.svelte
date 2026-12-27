@@ -37,6 +37,7 @@
     seats,
     viewerSeat,
     error = "",
+    connected = true,
     onSetDeck,
     onChoosePlayFirst,
     onReady,
@@ -50,6 +51,8 @@
     viewerSeat: number;
     /** The server's refusal of the last deck sent, if it refused one. */
     error?: string;
+    /** Whether a deck sent now would reach the server. */
+    connected?: boolean;
     onSetDeck: (main: string[]) => void;
     onChoosePlayFirst: (playFirst: boolean) => void;
     onReady: (ready: boolean) => void;
@@ -96,11 +99,21 @@
 
   function apply(next: string[]): void {
     main = next;
-    const side = total - next.length;
-    if (deckProblem(next.length, side, sideboarding) === "" && !sameDeck(next, serverMain)) {
-      onSetDeck(next);
-    }
+    send();
   }
+
+  function send(): void {
+    if (connected && !ready && unsent && problem === "") onSetDeck(main);
+  }
+
+  // #9130: a deck changed while the connection was down, or whose send the
+  // drop took with it, goes when the connection is back.
+  let wasConnected = untrack(() => connected);
+  $effect(() => {
+    const back = connected && !wasConnected;
+    wasConnected = connected;
+    if (back) untrack(send);
+  });
 
   let confirmConcede = $state(false);
 </script>
@@ -164,6 +177,8 @@
     <p class="deck-state" class:warn={problem !== "" || error !== ""} role="status">
       {#if problem}
         {problem} Until then the next game uses your last complete deck.
+      {:else if unsent && !connected}
+        Not connected. Your deck is sent as soon as you are back.
       {:else if error}
         {error}
       {:else if unsent}

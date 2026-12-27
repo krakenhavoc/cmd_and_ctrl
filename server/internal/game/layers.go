@@ -233,6 +233,17 @@ type StaticAbility struct {
 	// every declaration to it.
 	GraveyardCDA bool
 
+	// GrowsWithGraveyards declares a layer-7 static that applies to no
+	// object but its own source, reads nothing else but the cards in
+	// graveyards, and never lowers power or toughness when a card is
+	// added to one: Grim Flayer's delirium (#8848). A step that only
+	// takes a permanent off the battlefield then can't shrink a creature
+	// through it (removalMayShrinkLocked). Leaving it unset is always
+	// safe and costs a prompt.
+	// TestGrowsWithGraveyardsStaticsOnlyGrow (cards/effects) holds every
+	// declaration to it.
+	GrowsWithGraveyards bool
+
 	// WhileOwnCounter declares that the static applies to no object but
 	// its own source, and that what it does depends on nothing but
 	// whether that source has a counter of this kind on it: Arixmethes,

@@ -652,7 +652,16 @@ func (s *StackItem) TargetClauseBeneficial(ref TargetRef) bool {
 			spec, ms = row.Targets, row.Modes
 		}
 	}
-	for _, step := range AnnouncedClauses(spec, ms, s.Modes) {
+	return AnnouncedTargetBeneficial(spec, ms, s.Modes, ref)
+}
+
+// AnnouncedTargetBeneficial is TargetClauseBeneficial for an announcement
+// that is not an item yet: whether `ref` is picked under a clause of it
+// declared Beneficial (#7752, a move the enumerator is still building).
+//
+// Pure: takes no lock.
+func AnnouncedTargetBeneficial(spec *TargetSpec, ms *ModeSpec, modes []int, ref TargetRef) bool {
+	for _, step := range AnnouncedClauses(spec, ms, modes) {
 		if step.Mode == ref.Mode && step.Slot == ref.Slot {
 			return step.Clause.Beneficial
 		}

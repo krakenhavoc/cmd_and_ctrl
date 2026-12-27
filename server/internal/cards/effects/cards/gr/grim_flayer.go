@@ -32,6 +32,8 @@ func init() {
 			SubLayer:  game.SubLayer7C_Modify,
 			AppliesTo: effects.WhileYouHave(effects.DrcDeliriumMet, effects.SelfCreature),
 			Apply:     effects.PumpBy(2, 2),
+
+			GrowsWithGraveyards: true, // #8848
 		}},
 	})
 }

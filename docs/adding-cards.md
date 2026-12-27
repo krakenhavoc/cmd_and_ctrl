@@ -3433,6 +3433,10 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   whose triggered mana ability adds mana for the land's controller
   (Wild Growth) declares `AuraBenefit` too
   (`TestLandAurasThatAddManaDeclareAuraBenefit`, #6699).
+- **An Aura on a player that lets that player draw as well as you** also
+  declares `EnchantedPlayerDraws`, the cards each of the two draws on that
+  player's turn (Tenuous Truce 1, #9072). A bot then puts it where the gift
+  helps least, not on the table leader as it puts a Curse.
 - **A spell whose every target is "up to" or "any number", and whose
   whole effect is on what it picks, declares `EmptyWhen:
   game.EmptyWithoutTargets`** (#8414, #8689), so the bot doesn't cast it
@@ -3845,7 +3849,7 @@ in code, not declared.
 | `game.AnswerGraveyard` | stack | exiles cards from graveyards, which answers a reanimation or regrowth trigger: "exile each opponent's graveyard", "exile all graveyards", "exile up to N target cards from a single graveyard". Not `restrict` | Soul-Guide Lantern, Scavenger Grounds, Rag Dealer |
 | `game.AnswerCombatGrant` | combat | grants a combat keyword or permission, first strike, double strike and deathtouch included | Endling's deathtouch |
 | `game.AnswerAnimate` | combat | becomes a creature until end of turn: a manland, a Vehicle, every crew row | Smuggler's Copter |
-| `game.AnswerMakesBlocker` | combat | creates creature tokens at instant speed | Dawn of Hope |
+| `game.AnswerMakesBlocker` | combat | creates creature tokens, or puts an untapped creature onto the battlefield, at instant speed | Dawn of Hope |
 | `game.AnswerValue` | — | answers nothing: draw, mana, ramp, a fetch, scry, a non-creature token, a counter that only counts | Mind Stone, a Clue, cycling |
 
 ```go
@@ -3955,7 +3959,14 @@ ModeWithPurpose(ModeDoing("Draw a card.", nil, draw), game.Purpose{Draws: 1, Ans
   windows, and a counterspell is `remove` on the precedent of sweep
   ruling 8, which files stack removal there. The enumerator reads a
   counter from the announcement (a spell that targets the stack), so
-  nothing depends on the kind. A removal spell that returns something to
+  nothing depends on the kind. A clause that only counters its pick
+  declares `Targets: game.ForTargets(effects.CountersTarget(0))` beside it
+  (#7787), and smart auto-pass then passes it where countering does
+  nothing. Leave it off a clause that returns, exiles, copies or redirects
+  its pick, a spell that can be copied onto new targets (storm), and a
+  spell with a rider that can answer the window by itself: life for you, a
+  creature token, a free cast, damage, life loss or a forced draw for an
+  opponent. A removal spell that returns something to
   the controller (Swords to Plowshares, Generous Gift) is still `remove`.
 - Protection for your own permanents is `survive` (indestructible, phase
   out), `protect` (hexproof, protection from a colour) or both, and a
@@ -7253,8 +7264,9 @@ Static: []game.StaticAbility{CantAttackUnlessYouControlMoreThanDefendingPlayer(Q
 ```
 
 Their "can't block unless" halves are block rules:
-`CantBlockUnless(YouControlMoreThanTheAttackingPlayer(QueryType("creature")), label)`
-(the attacking player is the active player, CR 506.2) or
+`CantBlockAttackerUnless(YouControlMoreThanTheAttackingPlayer(QueryType("creature")), label)`
+(the attacking player is the active player, CR 506.2, and the attacker's
+controller under shared team turns, CR 805.10c) or
 `CantBlockUnless(YouHaveCardsInHandAtLeast(4), label)`.
 
 A resolved effect that gives a creature the Island form ("it becomes a
@@ -13459,6 +13471,7 @@ devoid either.
 | "Whenever **one or more** creatures you control attack / enter / leave" (no object named) | the same kind as the per-creature wording | wrap the ability in `OncePerBatch(...)` (#587) — the engine emits one event per creature and declines the rest of the **batch** (see below). Without it the card ships **stronger** than printed |
 | "Whenever ~ / a [thing] you control **is dealt damage**, … **that much**" | `EventDealDamage` | add `AtBatchEnd: ThatMuchDamage()` (needs a `Key`). The engine emits one event per source, so without it a creature double-blocked triggers twice; with it the ability waits for the batch to settle and reads the TOTAL dealt to that object in one damage instance, in `item.Trigger.Event.Amount` (Wrathful Red Dragon, Repercussion, #3172). Hand-built test damage needs `g.RunStateChecksForTest()` before the trigger appears |
 | "Whenever you [discard / create / have enter] **one or more** …, … **that many**" | the per-object kind | wrap with `withAtBatchEnd(On(…), ThatManyEvents())` and read `settledEventAmount(item)` — one trigger per batch with the count of matching events (Cryptcaller Chariot, Magmakin Artillerist, Ingenious Artillerist) |
+| "Whenever you put **one or more counters** on a permanent or player, … **that much**" | `EventCounterPlaced`, `EventPlayerCounterPlaced` | add `AtBatchEnd: ThatManyCounters()` and read `item.Trigger.Event.Amount`. The engine emits one event per kind of counter and per damage source, so without it a proliferated permanent with two kinds, or a player hit by two infect creatures, triggers twice (All Will Be One). For one kind with no "that many", wrap in `OncePerCombatDamageCounters(...)` (Hapatra) |
 | "Whenever ~ **deals N or more damage**" (the total, across every recipient) | `EventDealDamage` | `withAtBatchEnd(On(game.EventDealDamage, <source is this, Amount > 0>, label, body), ThatMuchDamageDealtAtLeast(N))` (needs a `Key`, which `On` sets from the label). It sums what ONE source dealt in one damage instance (a combat damage step, or one damage instruction) over all recipients, so 2 to a blocker and 2 to a player is one 4; a first-strike step and the regular step, or two instructions, are never summed (`BatchTotalDamageDealt`, Spinneret and Spiderling) |
 | "Whenever you attack with **N or more** [type]" | `EventAttack` | `withAtBatchEnd(On(game.EventAttack, <attacker is yours and that type>, label, body), ThatManyEventsAtLeast(N))` counts the declaration's attackers through the layered view and fires once (Spinneret and Spiderling); "you gain **that much**" with the same condition and `ThatManyEvents()` reads `settledEventAmount(item)` (Amazing Alliance) |
 | "Whenever **one or more** [creature] cards are put into your graveyard **from anywhere**" (… **that many**) | `game.EventMill`, `EventZoneMove`, `EventDiscardCard` (`graveyardArrivalKinds`) | `OncePerBatch(OnAny(graveyardArrivalKinds, graveyardArrivals{Match: …}.When(), …))` and read `InBatch(g, item.Trigger.Event.Batch, item.Controller)` as it resolves (Voracious Brood, #4721). One batch is one resolution; a token is never a card |

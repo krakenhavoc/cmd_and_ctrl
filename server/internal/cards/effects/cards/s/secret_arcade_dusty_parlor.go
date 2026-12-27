@@ -19,9 +19,9 @@ import (
 // permanent SPELLS on the stack (#3862, game/zone_layers.go). So a
 // creature spell you cast is an enchantment spell from the moment it is
 // on the stack, and with both doors unlocked it triggers Dusty Parlor.
-// Dusty Parlor reads the spell's mana value off the cast event when the
-// trigger resolves; the spell is still on the stack then, because the
-// trigger resolves first.
+// Dusty Parlor reads the spell's mana value as the trigger resolves: on the
+// stack, its {X} the number chosen (CR 202.3e), or as the spell last existed
+// there if it was countered (CR 608.2h).
 //
 // No simplification.
 func init() {
@@ -62,14 +62,10 @@ func dustyParlorCounters(g *game.Game, item *game.StackItem) error {
 	if item.Trigger == nil {
 		return nil
 	}
-	spell, ok := g.LookupCardForEffect(item.Trigger.Event.CardID)
-	if !ok {
-		return nil
-	}
 	ctx := effects.NewContext(g, item)
 	id, ok := effects.B16FirstLegalTargetCard(ctx)
 	if !ok {
 		return nil
 	}
-	return effects.AddCounter{Target: id, Kind: game.CounterPlusOne, N: spell.ManaValue()}.Apply(ctx)
+	return effects.AddCounter{Target: id, Kind: game.CounterPlusOne, N: effects.TriggeringSpellManaValue(g, item)}.Apply(ctx)
 }

@@ -1,6 +1,10 @@
 package game
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/google/uuid"
+)
 
 // autotap_x_best_test.go — AutoTapLargestX (#7578), the X picker's
 // opening number: the largest X the auto-tapper pays for, read off the
@@ -41,7 +45,7 @@ func xBestTable(t *testing.T) (*Game, *Player) {
 func xBestFor(t *testing.T, g *Game, p *Player, cost string, ceiling int) (int, bool) {
 	t.Helper()
 	spend := ManaSpendForCast(Card{ManaCost: cost, TypeLine: "Sorcery"}).PaidBy(p.ID)
-	return g.AutoTapLargestX(p.ID, costFor(t, cost), spend, nil, 0, ceiling)
+	return g.AutoTapLargestX(p.ID, costFor(t, cost), spend, nil, 0, ceiling, 0)
 }
 
 // Three Forests, two Islands and a Sol Ring are seven mana. The
@@ -102,7 +106,7 @@ func TestAutoTapLargestXCountsXOnlyManaAndStopsAtTheCeiling(t *testing.T) {
 	if got, ok := xBestFor(t, g, p, "{X}{G}", 3); !ok || got != 3 {
 		t.Errorf("{X}{G} under a ceiling of 3: largest X = %d (%v), want 3", got, ok)
 	}
-	if _, ok := g.AutoTapLargestX(p.ID, costFor(t, "{2}{G}"), ManaSpendForCast(Card{ManaCost: "{2}{G}", TypeLine: "Sorcery"}), nil, 0, -1); ok {
+	if _, ok := g.AutoTapLargestX(p.ID, costFor(t, "{2}{G}"), ManaSpendForCast(Card{ManaCost: "{2}{G}", TypeLine: "Sorcery"}), nil, 0, -1, 0); ok {
 		t.Error("a cost with no {X} reported a largest X")
 	}
 }
@@ -131,5 +135,104 @@ func TestAutoTapLargestXIsWhatTheCastPays(t *testing.T) {
 				t.Errorf("%s at X %d, one past the largest: the cast paid", cost, best+1)
 			}
 		}
+	}
+}
+
+// foldedXTable is five Forests and three 2/2s, with the payments that fold
+// {X} into the generic before the preview's cost is final (#8888): convoke
+// on "test-xbest-chord", delve on "test-xbest-knot", an {X} waterbend cost
+// on "test-xbest-bend" and a flat one on "test-xbest-flat".
+func foldedXTable(t *testing.T) (*Game, *Player, []uuid.UUID) {
+	t.Helper()
+	prevTap, prevDelve := CatalogTapPermanentsCost, CatalogDelve
+	CatalogTapPermanentsCost = func(key string) *TapPermanentsCost {
+		switch key {
+		case "test-xbest-chord":
+			return convokeForTest()
+		case "test-xbest-bend":
+			return waterbendForTest("{X}")
+		case "test-xbest-flat":
+			return waterbendForTest("{2}")
+		}
+		return nil
+	}
+	CatalogDelve = func(key string) bool { return key == "test-xbest-knot" }
+	t.Cleanup(func() { CatalogTapPermanentsCost, CatalogDelve = prevTap, prevDelve })
+
+	g, p := xBestTable(t)
+	for i := 0; i < 5; i++ {
+		pushBattlefieldForTest(g, p.ID, "Forest", "Basic Land — Forest", testXBestForest)
+	}
+	var bears []uuid.UUID
+	for i := 0; i < 3; i++ {
+		id := pushBattlefieldForTest(g, p.ID, "Bear", "Creature — Bear", "")
+		findBattlefieldCard(g, id).Colors = []string{"G"}
+		bears = append(bears, id)
+	}
+	return g, p, bears
+}
+
+// Every answer is also put to CastSpell: the cast at the reported X is
+// legal and one more X is not, so the number is the real ceiling.
+func TestAutoTapLargestCastXPricesTheFoldedX(t *testing.T) {
+	for _, tc := range []struct {
+		name, oracle, cost string
+		taps, delve        int
+		want               int
+		found              bool
+	}{
+		{"convoke, nothing tapped", "test-xbest-chord", "{X}{G}{G}{G}", 0, 0, 2, true},
+		{"convoke, two creatures", "test-xbest-chord", "{X}{G}{G}{G}", 2, 0, 4, true},
+		{"convoke, {X} twice", "test-xbest-chord", "{X}{X}{G}", 3, 0, 3, true},
+		{"convoke, X = 0 out of reach", "test-xbest-chord", "{X}{U}", 1, 0, 0, false},
+		{"delve, nothing exiled", "test-xbest-knot", "{X}{G}{G}", 0, 0, 3, true},
+		{"delve, three exiled", "test-xbest-knot", "{X}{G}{G}", 0, 3, 6, true},
+		{"waterbend {X}, two creatures", "test-xbest-bend", "{G}", 2, 0, 6, true},
+		{"waterbend with no {X}", "test-xbest-flat", "{G}", 2, 0, 0, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			g, p, bears := foldedXTable(t)
+			card := optBestCard(t, g, p, tc.name, "Sorcery", tc.oracle, tc.cost)
+			params := CastSpellParams{TapIDs: bears[:tc.taps]}
+			for i := 0; i < tc.delve; i++ {
+				dead := Card{InstanceID: uuid.New(), Name: "Dead", TypeLine: "Instant", Owner: p.ID, Controller: p.ID}
+				p.Graveyard.PushTop(dead)
+				params.DelveIDs = append(params.DelveIDs, dead.InstanceID)
+			}
+
+			got, found := g.AutoTapLargestCastX(p.ID, card, params, nil, 0, -1)
+			if got != tc.want || found != tc.found {
+				t.Fatalf("best = %d, %v; want %d, %v", got, found, tc.want, tc.found)
+			}
+			if !found {
+				return
+			}
+			if capped, _ := g.AutoTapLargestCastX(p.ID, card, params, nil, 0, 1); capped != 1 {
+				t.Errorf("with the card's X capped at 1: best = %d, want 1", capped)
+			}
+			params.Strict, params.AutoTap = true, true
+			params.XValue = got + 1
+			if err := g.CastSpell(p.ID, card.InstanceID, params); err == nil {
+				t.Errorf("X = %d was cast; the preview said %d is the most", got+1, got)
+			}
+			params.XValue = got
+			if err := g.CastSpell(p.ID, card.InstanceID, params); err != nil {
+				t.Errorf("X = %d, the reported best, was refused: %v", got, err)
+			}
+		})
+	}
+}
+
+// An activation's waterbend keeps {X} in the cost it hands over and takes
+// the taps off per X, since a tap past the generic at a small X pays
+// nothing there and {1} at a larger one.
+func TestAutoTapLargestXTakesWaterbendTapsOffAtEachX(t *testing.T) {
+	g, p := xBestTable(t)
+	for i := 0; i < 4; i++ {
+		pushBattlefieldForTest(g, p.ID, "Forest", "Basic Land — Forest", testXBestForest)
+	}
+	got, found := g.AutoTapLargestX(p.ID, costFor(t, "{X}"), ManaSpendContext{}, nil, 0, -1, 2)
+	if !found || got != 6 {
+		t.Errorf("{X} from four Forests and two waterbend taps: best = %d, %v; want 6", got, found)
 	}
 }

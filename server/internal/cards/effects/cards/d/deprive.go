@@ -24,7 +24,7 @@ func init() {
 		Name:           "Deprive",
 		Completeness:   effects.CompletenessFull,
 		AdditionalCost: effects.ReturnPermanentToHandCost("a land you control", effects.Land()),
-		Purpose:        game.Purpose{Answers: game.AnswerRemove},
+		Purpose:        game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Targets:        effects.TargetSpell("target spell"),
 		OnResolve:      effects.CounterTheTargetSpell,
 	})

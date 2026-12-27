@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "945ac15c-780b-44a9-8a8e-011cf1c30876",
 		Name:         "Hindering Light",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove, Draws: 1},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Draws: 1, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Targets:      effects.TargetSpell("target spell that targets you or a permanent you control", effects.HinderingLightTargetsYouOrYourPermanent),
 		OnResolve:    effects.CounterFirstTargetSpellThenDraw,
 	})

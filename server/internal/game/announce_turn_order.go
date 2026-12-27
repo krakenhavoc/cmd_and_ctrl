@@ -75,11 +75,22 @@ func (g *Game) TriggerAnnouncers() []uuid.UUID {
 // ChoiceWaitsFor is the player c waits for before it is asked: the first
 // of TriggerAnnouncers, when c announces an ability of a player after
 // them. uuid.Nil when c is asked now, which is every prompt that announces
-// no trigger. Caller must hold g.mu.
+// no trigger.
+//
+// A target pick with nothing on offer yet (trigger_target_timing.go) waits
+// for whoever answers the prompt that holds the game before the boundary
+// that fills it in, who can be its own chooser. Caller must hold g.mu.
 func (g *Game) ChoiceWaitsFor(c *PendingChoice) uuid.UUID {
 	mine, ok := c.triggerAnnouncer()
 	if !ok {
 		return uuid.Nil
+	}
+	if c.Kind == PendingChoicePickTarget && len(c.PickTargetPlayers) == 0 && len(c.PickTargetCards) == 0 {
+		for _, open := range g.PendingChoices {
+			if _, announces := open.triggerAnnouncer(); open != nil && !announces && g.ChoicePromptBlocksTable(open) {
+				return open.Chooser
+			}
+		}
 	}
 	order := g.TriggerAnnouncers()
 	if len(order) == 0 || order[0] == mine {

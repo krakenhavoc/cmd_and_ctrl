@@ -352,6 +352,25 @@ describe("the pile (ADR 0119 §1)", () => {
     expect(p.q(".ability-card .ability-text")?.textContent).toBe("a face-down creature's trigger");
   });
 
+  // #8976: the monarch's card draw has no card, and is not a face-down one.
+  it("draws an ability with no card on a bolt, never on a card back", () => {
+    const trig = {
+      id: "m-trig",
+      kind: "triggered",
+      controller: OPP,
+      owner: OPP,
+      source_card_id: "00000000-0000-0000-0000-000000000000",
+      label: "the monarch — draw a card",
+    } as StackItemView;
+    const p = mountPile(gameView([trig], { stackCards: [] }));
+    expect(p.q(".ability-card img")).toBeNull();
+    expect(p.q(".ability-card")?.classList.contains("hidden")).toBe(false);
+    expect(p.q(".ability-card .no-card")?.getAttribute("aria-label")).toBe(
+      "the monarch. the monarch — draw a card",
+    );
+    expect(p.q(".ability-card .source-name")?.textContent).toBe("the monarch");
+  });
+
   it("#3830: puts an ability's printed text on its card and its peeking line", () => {
     const printed =
       "Whenever Vivi Ornitier deals noncombat damage to a player, put a +1/+1 counter on it.";
