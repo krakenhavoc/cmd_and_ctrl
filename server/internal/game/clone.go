@@ -995,6 +995,7 @@ func clonePlayer(p *Player) *Player {
 	} else {
 		out.CommanderCasts = make(map[uuid.UUID]int)
 	}
+	out.SignatureSpellOathbreakers = copyUUIDPairMap(p.SignatureSpellOathbreakers)
 	if len(p.Counters) > 0 {
 		out.Counters = make(map[string]int, len(p.Counters))
 		for k, v := range p.Counters {

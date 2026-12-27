@@ -415,3 +415,165 @@ func TestEmperorStateSurvivesASnapshotAndAClone(t *testing.T) {
 		}
 	}
 }
+
+// #8605: the view's lists. InRangeIDsLocked is CR 801.2's range without
+// the player themself, and AttackNeighbourIDsLocked CR 809.3c's adjacent
+// opponents: none for an emperor between two generals, one for a general.
+func TestEmperorViewLists(t *testing.T) {
+	g := newEmperorGame(t)
+	ids := func(seats ...int) []string {
+		var out []string
+		for _, s := range seats {
+			out = append(out, g.Seats[s].ID.String())
+		}
+		return out
+	}
+	if got, want := g.InRangeIDsLocked(g.Seats[1]), ids(0, 2, 3, 5); !slices.Equal(got, want) {
+		t.Errorf("emperor in range %v, want %v", got, want)
+	}
+	if got, want := g.InRangeIDsLocked(g.Seats[0]), ids(1, 5); !slices.Equal(got, want) {
+		t.Errorf("general in range %v, want %v", got, want)
+	}
+	if got := g.AttackNeighbourIDsLocked(g.Seats[1]); len(got) != 0 {
+		t.Errorf("an emperor may attack %v, want nobody", got)
+	}
+	if got, want := g.AttackNeighbourIDsLocked(g.Seats[2]), ids(3); !slices.Equal(got, want) {
+		t.Errorf("general on seat 2 may attack %v, want %v", got, want)
+	}
+	ffa := newFourPlayerActiveGame(t)
+	if ffa.InRangeIDsLocked(ffa.Seats[0]) != nil || ffa.AttackNeighbourIDsLocked(ffa.Seats[0]) != nil {
+		t.Error("a free-for-all table lists a range")
+	}
+}
+
+// CR 801.6: a player can't activate the activated abilities of an object
+// outside their range of influence. An "any player may activate" row on
+// an artifact the far emperor controls is out of the active emperor's
+// reach; the same row on a general's artifact two seats away is not.
+func TestEmperorActivatesOnlyWithinRange(t *testing.T) {
+	g := newEmperorGame(t)
+	advanceTo(t, g, StepPrecombatMain)
+	a := g.Turn.ActiveSeat
+	active := g.Seats[a]
+	if !g.IsEmperorLocked(active) {
+		t.Fatalf("seat %d is active, want an emperor (CR 809.4)", a)
+	}
+	var resolvedFor uuid.UUID
+	stubAnyPlayerCard(t, &resolvedFor)
+	far := pushGateCard(g, "Far Hourglass", "Artifact", anyPlayerOracle, g.Seats[(a+3)%6].ID)
+	near := pushGateCard(g, "Near Hourglass", "Artifact", anyPlayerOracle, g.Seats[(a+2)%6].ID)
+	active.ManaPool.AddMana(ManaToken{Color: "C"}, ManaToken{Color: "C"})
+	if err := g.ActivateCatalogAbility(active.ID, far, 1, ActivateAbilityParams{Strict: true}); err == nil {
+		t.Fatal("the emperor activated an ability of the other emperor's artifact, three seats away")
+	}
+	if active.ManaPool.Total() != 2 {
+		t.Fatal("a refused activation spent mana")
+	}
+	if err := g.ActivateCatalogAbility(active.ID, near, 1, ActivateAbilityParams{Strict: true}); err != nil {
+		t.Fatalf("the emperor can't activate the row on a general's artifact two seats away: %v", err)
+	}
+	// Off the variant the same reach is open (the free-for-all reading).
+	ffa := newFourPlayerActiveGame(t)
+	c := ffa.findCardByIDLocked(pushGateCard(ffa, "Hourglass", "Artifact", anyPlayerOracle, ffa.Seats[2].ID))
+	ab := ActivatedAbilitiesForCard(*c)[1]
+	if !ffa.MayActivateForEffect(ffa.Seats[0].ID, *c, ZoneBattlefield, ab, AbilityOrigin{}) {
+		t.Error("a free-for-all table refuses an any-player row across the table")
+	}
+}
+
+// CR 801.14: if an effect states that a player wins the game, all of
+// that player's opponents within their range of influence lose the game
+// instead. A general's win (range 1) takes out the one opposing general
+// beside them; an emperor's (range 2) both opposing generals, but not the
+// other emperor, and the game goes on.
+func TestEmperorWinMakesOpponentsInRangeLose(t *testing.T) {
+	g := newEmperorGame(t)
+	var ended bool
+	var err error
+	g.WithWriteLock(func() {
+		ended, err = g.WinTheGameForEffect(g.Seats[2].ID, uuid.Nil)
+	})
+	if err != nil || ended {
+		t.Fatalf("general's win: ended %v, err %v; want the game to go on", ended, err)
+	}
+	if !g.Seats[3].Eliminated {
+		t.Error("the opposing general beside the winner is still in the game")
+	}
+	for _, s := range []int{0, 1, 2, 4, 5} {
+		if g.Seats[s].Eliminated {
+			t.Errorf("seat %d left the game on a general's win", s)
+		}
+	}
+	if g.State != StateActive {
+		t.Fatalf("the game ended (%s) on a general's win", g.State)
+	}
+
+	g = newEmperorGame(t)
+	g.WithWriteLock(func() {
+		ended, err = g.WinTheGameForEffect(g.Seats[1].ID, uuid.Nil)
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !g.Seats[3].Eliminated || !g.Seats[5].Eliminated {
+		t.Error("an emperor's win left an opposing general in the game")
+	}
+	if g.Seats[4].Eliminated || g.State != StateActive {
+		t.Error("an emperor's win reached the other emperor, three seats away")
+	}
+
+	// A free-for-all table still ends with the winner (CR 104.2b).
+	ffa := newFourPlayerActiveGame(t)
+	ffa.WithWriteLock(func() {
+		ended, err = ffa.WinTheGameForEffect(ffa.Seats[0].ID, uuid.Nil)
+	})
+	if err != nil || !ended || ffa.Outcome == nil || ffa.Outcome.Winner != ffa.Seats[0].ID {
+		t.Fatalf("free-for-all win: ended %v, err %v, outcome %+v", ended, err, ffa.Outcome)
+	}
+}
+
+// CR 801.8: an Aura can't enchant an object or player outside its
+// controller's range of influence, and one that is goes to its owner's
+// graveyard as a state-based action. CR 801.9: an Equipment that equips
+// an object out of range becomes unattached and stays on the
+// battlefield. The general on seat 0 reaches seat 5, not seat 3.
+func TestEmperorAttachmentsOutOfRange(t *testing.T) {
+	g := newEmperorGame(t)
+	me, far, near := g.Seats[0], g.Seats[3], g.Seats[5]
+	farBear := pushAttachTestCard(g, far.ID, "Far Bear", "Creature — Bear")
+	nearBear := pushAttachTestCard(g, near.ID, "Near Bear", "Creature — Bear")
+	sword := pushAttachTestCard(g, me.ID, "Far Sword", "Artifact — Equipment")
+	nearSword := pushAttachTestCard(g, me.ID, "Near Sword", "Artifact — Equipment")
+	aura := pushAttachTestCard(g, me.ID, "Far Aura", "Enchantment — Aura")
+	curse := pushAttachTestCard(g, me.ID, "Far Curse", "Enchantment — Aura Curse")
+	g.WithWriteLock(func() {
+		_ = g.AttachForEffect(sword, TargetRef{Kind: TargetCard, ID: farBear})
+		_ = g.AttachForEffect(nearSword, TargetRef{Kind: TargetCard, ID: nearBear})
+		_ = g.AttachForEffect(aura, TargetRef{Kind: TargetCard, ID: farBear})
+		_ = g.AttachForEffect(curse, TargetRef{Kind: TargetPlayer, ID: far.ID})
+		g.runStateChecksLocked()
+	})
+	got, ok := battlefieldCardByID(g, sword)
+	if !ok || got.IsAttached() {
+		t.Errorf("CR 801.9: the out-of-range Equipment is attached %v, on the battlefield %v; want unattached and staying", got.IsAttached(), ok)
+	}
+	if got, _ := battlefieldCardByID(g, nearSword); !got.IsAttachedTo(nearBear) {
+		t.Error("the Equipment on a creature in range fell off")
+	}
+	for _, id := range []uuid.UUID{aura, curse} {
+		if _, ok := battlefieldCardByID(g, id); ok || !graveyardHas(me, id) {
+			t.Errorf("CR 801.8: Aura %v enchanting out of range is still on the battlefield", id)
+		}
+	}
+	// A free-for-all table keeps the same attachments (no range).
+	ffa := newFourPlayerActiveGame(t)
+	b := pushAttachTestCard(ffa, ffa.Seats[2].ID, "Bear", "Creature — Bear")
+	s := pushAttachTestCard(ffa, ffa.Seats[0].ID, "Sword", "Artifact — Equipment")
+	ffa.WithWriteLock(func() {
+		_ = ffa.AttachForEffect(s, TargetRef{Kind: TargetCard, ID: b})
+		ffa.runStateChecksLocked()
+	})
+	if got, _ := battlefieldCardByID(ffa, s); !got.IsAttachedTo(b) {
+		t.Error("a free-for-all table unattached an Equipment across the table")
+	}
+}

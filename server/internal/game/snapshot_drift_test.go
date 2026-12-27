@@ -1070,6 +1070,8 @@ var playerFields = plan(
 	"CompletedDungeons", carried, "",
 	"AttemptedEmptyDraw", carried, "",
 	"CommanderCasts", carried, "",
+	// #8561: a partner Oathbreaker pair's spell-to-Oathbreaker map.
+	"SignatureSpellOathbreakers", carried, "",
 	// #4973: the first spell cast this game (First Contact).
 	"FirstSpellCast", carried, "",
 	// S82 GAP7 f191: spells cast this game not from the starting deck (Echogoyfs).

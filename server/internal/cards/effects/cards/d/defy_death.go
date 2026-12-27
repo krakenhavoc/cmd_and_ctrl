@@ -23,6 +23,7 @@ func init() {
 		Name:         "Defy Death",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCardInGraveyard("target creature card from your graveyard", effects.Creature(), effects.YouOwn()),
+		Purpose:      effects.ForTargets(effects.Reanimates(0)),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			ids := effects.LegalTargetCardIDs(ctx)
 			if len(ids) == 0 {

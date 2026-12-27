@@ -25,6 +25,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetCardInGraveyard("target creature card with mana value X or less from your graveyard",
 			effects.Creature(), effects.YouOwn()).WithManaValueAtMostX(),
+		Purpose: effects.ForTargets(effects.Reanimates(0)),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.ReturnFirstLegalGraveyardTargetToBattlefield(ctx.Game, item)
 		},

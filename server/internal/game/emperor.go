@@ -36,10 +36,13 @@ import (
 //	804.2   each creature has "{T}: Target teammate gains control of this
 //	        creature. Activate only as a sorcery."
 //
-// ADR 0250 §3 pins which parts of CR 801 this slice enforces: attacking
-// (801.3 through 809.3c) and targeting (801.4). The rest of 801 (non-
-// targeted effects, choices, triggers, Auras and Equipment, "you win")
-// is its §8 list of later slices.
+// ADR 0250 §3 pins which parts of CR 801 are enforced: attacking (801.3
+// through 809.3c) and targeting (801.4), then (#8605) activating (801.6,
+// MayActivateForEffect), Auras and Equipment (801.8–801.9,
+// attachmentWithinInfluenceLocked), "each opponent" (801.10,
+// effects.Context.Opponents) and "you win" (801.14, rangedWinLocked). The
+// rest of 801 (other non-targeted effects, choices, triggers, draws) is
+// its §11 list of later slices.
 //
 // # Seats
 //
@@ -90,14 +93,12 @@ var (
 )
 
 // EmperorOffered is whether this server lets a table turn the Emperor
-// option on (#8523, ADR 0250 §7). It stays false until the board can
-// draw six seats: the engine, the lobby form and the bot are built, but
-// a table that starts would show a player only three of their five
-// opponents. While false, the lobby's settings route and the in-game
+// option on (#8523, ADR 0250 §7). It was false until the board could
+// draw six seats; #8605 gave the board five opponents' slots and turned
+// it on. While false, the lobby's settings route and the in-game
 // set_table_settings action refuse the option with ErrEmperorNotOffered,
-// and GET /config tells the client not to draw it. Flip this one
-// constant to offer it (#8605).
-const EmperorOffered = false
+// and GET /config tells the client not to draw it.
+const EmperorOffered = true
 
 // TurnsOnEmperor reports whether the patch asks for the option on.
 func (p SettingsPatch) TurnsOnEmperor() bool {
@@ -266,6 +267,42 @@ func (g *Game) WithinInfluenceLocked(of, who uuid.UUID) bool {
 	}
 	d := g.seatDistanceLocked(po.Seat, pw.Seat)
 	return d >= 0 && d <= g.RangeOfInfluenceLocked(po)
+}
+
+// InRangeIDsLocked lists, in seat order, the other players within p's
+// range of influence (CR 801.2), for the view (#8605). Nil at a table
+// without limited ranges.
+//
+// Caller must hold g.mu.
+func (g *Game) InRangeIDsLocked(p *Player) []string {
+	if p == nil || g.RangeOfInfluenceLocked(p) == 0 {
+		return nil
+	}
+	var out []string
+	for _, o := range g.Seats {
+		if o != nil && o.ID != p.ID && g.WithinInfluenceLocked(p.ID, o.ID) {
+			out = append(out, o.ID.String())
+		}
+	}
+	return out
+}
+
+// AttackNeighbourIDsLocked lists, in seat order, the opponents p may
+// attack at an Emperor table (CR 809.3c), for the view (#8605). Nil at
+// any other table, where every opponent may be attacked.
+//
+// Caller must hold g.mu.
+func (g *Game) AttackNeighbourIDsLocked(p *Player) []string {
+	if p == nil || !g.emperorInPlayLocked() || p.Team == 0 {
+		return nil
+	}
+	var out []string
+	for _, o := range g.Seats {
+		if o != nil && o.ID != p.ID && !o.Eliminated && g.mayAttackPlayerLocked(p.ID, o.ID) {
+			out = append(out, o.ID.String())
+		}
+	}
+	return out
 }
 
 // objectWithinInfluenceLocked reports whether object c in `zone` is

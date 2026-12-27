@@ -130,7 +130,9 @@ func TestBotDeckCatalogDecklistParses(t *testing.T) {
 		// A Commander deck is a commander and 99; a deck of a format
 		// with no commander is the format's minimum, exactly. An
 		// Oathbreaker deck's command zone holds its oathbreaker and its
-		// signature spell (ADR 0249), both marked as commanders.
+		// signature spell (ADR 0249), both marked as commanders; partner
+		// Oathbreakers bring one signature spell each (ADR 0249 rule 11,
+		// #8561), so four.
 		spec := game.Format(info.Format).Spec()
 		wantTotal, wantCommanders := spec.Deck.MinCards, 0
 		if spec.CommanderExpected {
@@ -142,7 +144,7 @@ func TestBotDeckCatalogDecklistParses(t *testing.T) {
 		if total != wantTotal {
 			t.Errorf("%s: decklist parses to %d cards, want %d", info.ID, total, wantTotal)
 		}
-		if commanders != wantCommanders {
+		if commanders != wantCommanders && (!spec.Oathbreaker || commanders != 2*wantCommanders) {
 			t.Errorf("%s: %d commanders, want %d", info.ID, commanders, wantCommanders)
 		}
 	}

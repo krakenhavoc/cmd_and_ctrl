@@ -68,8 +68,11 @@ func TestSangromancerBesideElendaDoesNotAsk(t *testing.T) {
 	}
 }
 
-// Ajani's Pridemate reacts to the gain, so the same death still asks.
-func TestSangromancerBesideElendaUnderAjanisPridemateStillAsks(t *testing.T) {
+// Ajani's Pridemate reacts to the gain. Since #8553 its trigger is read as
+// one more item of the batch: a counter on Pridemate, after the gain,
+// which commutes with Elenda's counter, so the same death doesn't ask.
+// (It asked while Pridemate was read as a reactor to any gain.)
+func TestSangromancerBesideElendaUnderAjanisPridemateDoesNotAsk(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	me, opp := g.Seats[0], g.Seats[1]
 	effectstest.PushCatalogPermanent(g, me.ID, "Sangromancer", "Creature — Vampire Shaman", sangromancerOracle, false)
@@ -80,7 +83,7 @@ func TestSangromancerBesideElendaUnderAjanisPridemateStillAsks(t *testing.T) {
 	if err := g.DestroyPermanentForEffect(bear); err != nil {
 		t.Fatal(err)
 	}
-	if ch := effectstest.SettleUntilOrderPrompt(t, g); ch == nil {
-		t.Error("Sangromancer's gain beside Elenda under Ajani's Pridemate did not ask")
+	if ch := effectstest.SettleUntilOrderPrompt(t, g); ch != nil {
+		t.Errorf("Sangromancer's gain beside Elenda under Ajani's Pridemate asked: %q", ch.TriggerOrderWhy)
 	}
 }

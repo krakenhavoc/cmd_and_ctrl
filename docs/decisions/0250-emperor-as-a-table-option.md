@@ -69,6 +69,12 @@ Hands follow CR 809.7: a teammate's hand is shown to its partners, through the s
 
 **"Target opponent" (CR 102.3).** `effects.Opponent()` now asks `IsOpponent`, so at any team table a teammate is no longer a legal "target opponent". This is part of ADR 0248's slice 2b. At a free-for-all table it is "another player", as before.
 
+**Since #8605, four more parts** (each with its test in `emperor_test.go` or `tests/cr/deploy_creatures_test.go`):
+- **Activating (CR 801.6).** `MayActivateForEffect` and `MayActivateManaLocked`, the gates the activation, the enumerator and the view share, refuse an ability of an object outside the activator's range. An object is placed with its controller, so this only ever refuses an "any player may activate" row and its kin.
+- **Auras and Equipment (CR 801.8, 801.9).** `attachmentLegalLocked` holds an attachment's host to its controller's range (`attachmentWithinInfluenceLocked`). The state-based action then puts an Aura into its owner's graveyard (CR 704.5m) and unattaches an Equipment or Fortification (CR 704.5n), as for any other illegal attachment. A deployed creature that leaves its Equipment's controller's range drops it.
+- **"Each opponent" (CR 801.10, 801.11, and CR 102.3).** `effects.Context.Opponents()`, which "each opponent" effects iterate, leaves out a teammate at any team table, and an opponent outside the controller's range at an Emperor table. This also completes ADR 0248's slice 2b for "each opponent". A free-for-all table is unchanged.
+- **"You win the game" (CR 801.14).** `WinTheGameForEffect` makes each of the winner's opponents within their range lose instead, as one batch, each through their own "can't lose" gate. An emperor's win takes out both opposing generals but not the other emperor. A lost emperor takes their team (CR 809.5b).
+
 ### 4. Turn order and the first turn (CR 809.4)
 
 Every player takes their own turn, and turns go to the left in seat order. There are no shared turns. The opening roll picks a seat at random, and that seat's team's emperor takes the first turn (`emperorStartingSeatLocked`, called where Two-Headed Giant's primary seat is). With teams of equal size, each emperor is equally likely to go first. No player skips their first draw (CR 103.8c).
@@ -93,13 +99,17 @@ Since it is an ordinary activated ability, it uses the stack, can be responded t
 
 The lobby takes `emperor` on `POST /games` and `PATCH /settings`. `GameMeta.emperor` and `max_seats` 6 come from the engine's settings, and `GET /config` reports `features.emperor`. The client has the create-form box and the settings-panel switch (`L.emperorSetting`), seat tiles that read "Emperor" or "General" (`L.emperorRole`, `L.generalRole`), and an Emperor or General tag on the board.
 
-**The option is not offered yet.** `game.EmperorOffered` is false. Until it flips, the lobby's settings route and the in-game `set_table_settings` action refuse the option (`ErrEmperorNotOffered`, 400), and the client doesn't draw the box. This is the same approach ADR 0231 took with Archenemy. The reason is the board: `seatPlacements` lays out at most three opponents (`next`, `across`, `across_next`), so at a six-seat table a player would see only three of their five opponents. A six-seat board layout is the next slice. Flipping the one constant offers the variant. Bots and the arena set the option on the engine directly.
+**Offered since #8605.** `game.EmperorOffered` was false until the board could draw six seats, and the lobby's settings route and the in-game `set_table_settings` action refused the option (`ErrEmperorNotOffered`, 400), the same approach ADR 0231 took with Archenemy. #8605 built the board and flipped the constant:
+- **Six seats on the board.** `SeatPosition` gains `far` and `far_next`, the fourth and fifth opponents in turn order (`OPPONENT_POSITIONS`, `client/src/lib/cardTypes.ts`). The row and focus layouts keep one row of opponents, now five columns. The quadrant layout keeps your panel half the bottom row, as at four seats: at six seats the two opponents after you share the other half and the other three run along the top, so the order still runs clockwise round the screen. `seatIsFlipped` says which panels are drawn across the table. A spectator gets a three-by-two grid.
+- **Range on the board.** `PlayerView.in_range` lists the other players within each player's range (CR 801.2c), and `PlayerView.attack_neighbours` the opponents they may attack (CR 809.3c). Each opponent's identity wears one mark against the viewer: `L.rangeAttackable`, `L.rangeIn` or `L.rangeOut` (`teams.ts influenceMark`). A teammate wears none. The team tag's tooltip names who is in that player's range.
+- `tests-e2e/tests/emperor-8605.spec.ts` makes the table in the create form, starts it, and checks every avatar at 820 and 1440 px in the row and quadrant layouts.
 
 ### 8. Wire and snapshot
 
 - `PlayerView.team`: 1 or 2, as at a Two-Headed Giant table.
 - `PlayerView.emperor`: true for the emperors.
 - `PlayerView.range_of_influence`: 2 or 1.
+- `PlayerView.in_range` and `PlayerView.attack_neighbours` (#8605): the players within the range, and the opponents next to the player.
 - `TableSettingsView.emperor`.
 - `GameView.teams` and `TurnView.active_team` stay absent, since there are no shared totals or team turns.
 
@@ -127,19 +137,17 @@ The one change is in the measurement. ADR 0148's ceiling was found with four-bot
 
 ### 11. Later slices
 
-1. **The six-seat board** (client), then flip `EmperorOffered` ([#8605](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8605)).
-2. **The rest of CR 801.** Until each lands, the per-table reading applies, which is weaker than the rules require, never stronger:
-   - "each opponent" and "each player" effects limited to the range (801.10), with ADR 0248's slice 2b adoption of `IsOpponent`;
+1. ~~**The six-seat board** (client), then flip `EmperorOffered`~~: done in [#8605](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8605) (§7).
+2. **The rest of CR 801.** Until each lands, the per-table reading applies, which is weaker than the rules require, never stronger. Activating (801.6), Auras and Equipment (801.8, 801.9), "each opponent" (801.10) and "you win" (801.14) landed in #8605 (§3). Left:
+   - "each player" effects, and permanents swept by "each creature", limited to the range (801.10): there is no one helper for them, as `Context.Opponents()` is for "each opponent";
    - choices of a player or object (801.5);
    - triggers whose event happens out of range (801.7);
-   - Auras and Equipment attached out of range (801.8, 801.9);
-   - "you win the game" making only the opponents in range lose (801.14);
-   - draws (801.15, 809.5c);
-   - activating an ability of an object out of range (801.6).
+   - information read from out of range (801.11), beyond "each opponent";
+   - draws (801.15, 809.5c): a draw for some players while the game goes on needs a departure that is neither a loss nor the game's end, which the outcome model doesn't have yet.
 3. **CR 809.7's "teammates can't manipulate each other's cards"**, beyond the deploy ability, which is allowed.
 
 ## Consequences
 
 - An Emperor table is the first six-seat table. Every other table keeps MaxPlayers 4, and its snapshot is unchanged.
 - ADR 0248's team seam now separates having teams from sharing them. A later team variant picks which of the two it needs.
-- The variant is playable by bots, and measured in the arena, before humans can pick it. The board is the one thing left before it is offered.
+- The variant was playable by bots, and measured in the arena, before humans could pick it. Since #8605 the create form offers it.

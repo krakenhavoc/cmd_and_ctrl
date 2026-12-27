@@ -245,6 +245,17 @@ type ManaConfig struct {
 	// Off, every land pick is priced the same and the first listed wins.
 	// On in DefaultConfig; off in BaselineConfig.
 	UntapPickByMana bool
+	// UntapLandsOrderTapped ranks the land candidates of a row of the
+	// bot's own that untaps target lands (Garruk Wildspeaker's +1,
+	// Argothian Elder) by what untapping each gains: its own tapped lands
+	// first, by their next tap's mana, an opponent's tapped lands last.
+	// The enumerator's capped walk and fullest own set are then the pair
+	// the row is for, and UntapPickByMana's tie-break reads these rows
+	// too (untap_lands_order.go, #8611). Off, the candidates kept
+	// boardValue's order, which puts untapped lands first, and 7 of 21
+	// Garruk activations untapped one tapped land of the bot's where two
+	// were there. On in DefaultConfig; off in BaselineConfig.
+	UntapLandsOrderTapped bool
 	// SelfUntapReadsTapped refuses a self-untap row (`untap_self`,
 	// #2500) at a source that is already untapped, which does nothing
 	// whatever the row nets (untap_untapped.go, #7772): Sage of the Maze
@@ -595,6 +606,8 @@ func manaDefaults(c *ManaConfig) {
 	// #3615: Peregrine Drake untaps the bot's own lands.
 	c.PriceUntapPicks = true
 	c.UntapPickByMana = true
+	// #8611: a land-untap row untaps the bot's own tapped lands.
+	c.UntapLandsOrderTapped = true
 	// #7772: no untap of an untapped source.
 	c.SelfUntapReadsTapped = true
 	// #3615: Smothering Tithe is not paid out of this turn's casts.
@@ -716,6 +729,7 @@ func manaBaseline(c *ManaConfig) {
 	c.OneShotCountersNotSinks = false
 	c.PriceUntapPicks = false
 	c.UntapPickByMana = false
+	c.UntapLandsOrderTapped = false
 	c.SelfUntapReadsTapped = false
 	c.PriceTaxBeforeMain = false
 	c.TaxReadsMainPhase = false

@@ -240,6 +240,8 @@ func (p *Policy) openingKeepValue(st *state, lands, spells []*protocol.CardView)
 			need[k] = true
 		}
 	}
+	// #8590 (opening_bottom_plays.go): a keep its own lands cast nothing in.
+	v -= p.openingNoPlay(lands, spells)
 	for k := range need {
 		covered := wild || makes[k]
 		switch {

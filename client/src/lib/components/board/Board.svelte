@@ -41,7 +41,12 @@
   import { answeredOnBoard, listFallback } from "../../boardAnsweredChoice";
   import { manaPoolTotal } from "../../manaPool";
   import { boardChoicePick, isBoardPickable, pickOnBoard } from "../../boardChoicePick";
-  import { seatPlacements, type SeatPosition } from "../../cardTypes";
+  import {
+    OPPONENT_POSITIONS,
+    seatIsFlipped,
+    seatPlacements,
+    type SeatPosition,
+  } from "../../cardTypes";
   import { consideringDelayMs, isResponseWindowFor, responseWindowKey } from "../../considering";
   import PlayerPanel from "./PlayerPanel.svelte";
   import SeatSummary from "./SeatSummary.svelte";
@@ -630,9 +635,7 @@
 
   const placements = $derived(isSpectator ? null : seatPlacements(view.seats, viewerID));
   const opponentCount = $derived(
-    placements
-      ? (["next", "across", "across_next"] as SeatPosition[]).filter((p) => placements[p]).length
-      : 0,
+    placements ? OPPONENT_POSITIONS.filter((p) => placements[p]).length : 0,
   );
 
   // Group battlefield cards by controller so each panel only sees
@@ -4447,7 +4450,7 @@
   // decideReflow; Board gathers the seats in column order and sets the
   // row's columns. It follows the active seat, so it changes on a turn
   // boundary, and a seat an open prompt needs is never an avatar card.
-  const opponentColumns: SeatPosition[] = ["next", "across", "across_next"];
+  const opponentColumns: readonly SeatPosition[] = OPPONENT_POSITIONS;
   // ADR 0077 as amended 2026-10-18 (#4115): a seat a stack item targets
   // is a full board beside the active one, so the target can be seen.
   // It is a table event, so it goes through the settle gate: the row
@@ -4784,10 +4787,10 @@
       : `Pin ${seat.name}'s expanded board`;
   }
 
-  // The four quadrant positions. Iteration order doesn't matter for
-  // CSS Grid (each panel sets its own grid-area), but kept stable
+  // Every slot, up to six seats (#8605). Iteration order doesn't matter
+  // for CSS Grid (each panel sets its own grid-area), but kept stable
   // here so Svelte's keyed each-block reuses DOM across snapshots.
-  const positions: SeatPosition[] = ["across_next", "across", "next", "self"];
+  const positions: SeatPosition[] = [...[...OPPONENT_POSITIONS].reverse(), "self"];
 
   // boardEl is the anchor for absolute-positioned overlays (hover
   // zoom, stack, combat arrows). Bound here so children that need
@@ -4890,9 +4893,7 @@
     <PlayerPanel
       {seat}
       isSelf={pos === "self"}
-      flipped={opponentsInARow($settings.display.tableLayout) || opponentCount === 2
-        ? pos !== "self"
-        : pos === "across" || pos === "across_next"}
+      flipped={seatIsFlipped(pos, opponentCount, opponentsInARow($settings.display.tableLayout))}
       {expanded}
       turnChip={expanded ? (reflowChips.get(seat.id) ?? null) : null}
       isActive={seat.id === activeSeatID}
@@ -6139,7 +6140,9 @@
     pointer-events: none;
   }
   :global(:root[data-table-layout="quadrant"]) .board[data-opp-count="2"] .planar-anchor,
-  :global(:root[data-table-layout="quadrant"]) .board[data-opp-count="3"] .planar-anchor {
+  :global(:root[data-table-layout="quadrant"]) .board[data-opp-count="3"] .planar-anchor,
+  :global(:root[data-table-layout="quadrant"]) .board[data-opp-count="4"] .planar-anchor,
+  :global(:root[data-table-layout="quadrant"]) .board[data-opp-count="5"] .planar-anchor {
     top: 35%;
   }
   .board::before {
@@ -6451,6 +6454,29 @@
       "across across_next"
       "next   self";
   }
+  /* #8605 (ADR 0250 §7): five and six seats. Your panel keeps half the
+     bottom row, as at four seats (#956: a narrower one clips the hand
+     fan), so the grid is cut finer than the panels: six columns at five
+     seats, twelve at six. The order still runs clockwise round the
+     screen from self (bottom-right): at five seats next is bottom-left
+     and across … far run along the top; at six (Emperor) across and next
+     share the bottom row's left half and across_next … far_next run
+     along the top, far_next above you. seatIsFlipped (cardTypes.ts)
+     flips the top row. */
+  .board[data-opp-count="4"] {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 0.7fr) minmax(0, 1.3fr);
+    grid-template-areas:
+      "across across across_next across_next far  far"
+      "next   next   next        self        self self";
+  }
+  .board[data-opp-count="5"] {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 0.7fr) minmax(0, 1.3fr);
+    grid-template-areas:
+      "across_next across_next across_next across_next far  far  far  far  far_next far_next far_next far_next"
+      "across      across      across      next        next next self self self     self     self     self";
+  }
 
   /* Row layout (settings.display.tableLayout = "row", the default):
      every opponent sits in the top row in turn order, left to right,
@@ -6481,6 +6507,23 @@
     grid-template-areas:
       "next across across_next"
       "self self   self";
+  }
+  /* #8605: five and six seats keep one row of opponents in turn order. */
+  :global(:root[data-table-layout="row"]) .board[data-opp-count="4"],
+  :global(:root[data-table-layout="focus"]) .board[data-opp-count="4"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "next across across_next far"
+      "self self   self        self";
+  }
+  :global(:root[data-table-layout="row"]) .board[data-opp-count="5"],
+  :global(:root[data-table-layout="focus"]) .board[data-opp-count="5"] {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "next across across_next far  far_next"
+      "self self   self        self self";
   }
 
   /* Focus layout (#2336): an even split. Your board is the bottom
@@ -6544,6 +6587,11 @@
   }
   .board.spectator[data-seat-count="4"] {
     grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+  }
+  .board.spectator[data-seat-count="5"],
+  .board.spectator[data-seat-count="6"] {
+    grid-template-columns: 1fr 1fr 1fr;
     grid-template-rows: 1fr 1fr;
   }
   /* #4043: the short notice after the discard picker closes because its

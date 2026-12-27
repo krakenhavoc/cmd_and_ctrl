@@ -78,6 +78,11 @@ type conformanceCase struct {
 	// with the source first, so the return has something to move, and the
 	// usual checks hold the step to its declaration.
 	imprints bool
+	// discarded gives the item a triggering discard: a card of mine put
+	// into my graveyard before the probe, the event naming it
+	// (ExileTheDiscardedCard, #8508). The probe proves it did something
+	// by that card reaching exile linked to the source.
+	discarded bool
 	// grants is a step that registers a keyword record on the item's
 	// subject (with attacked, on the attacking source) and emits no event (TheEnteredGainsUntilEOT, #8128): it
 	// needs subject, the probe proves it did something by the subject's
@@ -119,6 +124,10 @@ type conformanceCase struct {
 	// something by the source's power instead, and holds it to declaring
 	// the source written.
 	silent bool
+	// inert is a step declared only where it does nothing
+	// (WhenYouDoIfSourceCounters below its threshold, #8576): it must
+	// emit nothing and declare its source read.
+	inert bool
 }
 
 // ifCase is an If case: its condition is made to hold by setup, and its
@@ -167,6 +176,16 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"BecomeHeadChef":    {step: effects.BecomeHeadChef{}},
 	"GetPlayerCounters": {step: effects.GetPlayerCounters{Kind: effects.CounterAcorn, N: 2}},
 	"CounterOnThis":     {step: effects.CounterOnThis{Kind: game.CounterPlusOne, N: 2}},
+	// #8576: Earthbender Ascension's "When you do, if it has four or more
+	// quest counters on it", on a source with two: the step is declared
+	// only while it can't make its reflexive trigger, so it does nothing.
+	"WhenYouDoIfSourceCounters": {step: effects.WhenYouDoIfSourceCounters{Kind: "quest", AtLeast: 4,
+		Label: "conformance — when you do", Body: effects.AntManCounterBody}, inert: true,
+		setup: func(t *testing.T, g *game.Game, _ *game.Player, src uuid.UUID) {
+			if err := g.AddCounterForEffect(src, "quest", 2); err != nil {
+				t.Fatalf("quest counters on the source: %v", err)
+			}
+		}},
 	// #8151: Thermo-Alchemist's "untap this creature", on a tapped source.
 	"UntapThis": {step: effects.UntapThis{}, setup: func(t *testing.T, g *game.Game, _ *game.Player, src uuid.UUID) {
 		if err := g.TapTargetForEffect(src); err != nil {
@@ -312,6 +331,9 @@ var footprintConformanceCases = map[string]conformanceCase{
 	// #8298: Mimic Vat's "exile that card; if you do, return each other
 	// card exiled with it".
 	"ExileDeadCardReturnOthers": {step: effects.ExileDeadCardReturnOthers{}, imprints: true},
+	// #8508: Bag of Holding's and Currency Converter's "exile that card
+	// from your graveyard".
+	"ExileTheDiscardedCard": {step: effects.ExileTheDiscardedCard{}, discarded: true},
 	// #8089: Math is for Blockers' "exile it; return it at its owner's
 	// next declare attackers step", the attacker being the item's source.
 	"ExileAttackerReturnAtOwnersAttack": {step: effects.ExileAttackerReturnAtOwnersAttack{}, attacked: true},
@@ -747,6 +769,16 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 					Event: game.Event{Kind: game.EventLTB, CardID: dead, LastKnownController: opp.ID, LastKnownTypes: []string{"Creature"}},
 				}
 			}
+			if c.discarded {
+				dead = uuid.New()
+				g.WithWriteLock(func() {
+					me.Graveyard.PushTop(game.Card{InstanceID: dead, Name: "Conformance Discarded",
+						TypeLine: "Creature — Bear", Owner: me.ID, Controller: me.ID})
+				})
+				item.Trigger = &game.TriggerContext{
+					Event: game.Event{Kind: game.EventDiscardCard, Actor: me.ID, CardID: dead},
+				}
+			}
 			if c.died {
 				dead = effectstest.PushBattlefieldCreature(g, opp.ID)
 				g.WithWriteLock(func() {
@@ -827,6 +859,13 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 				if got := effectstest.EffectivePower(t, g, src); got <= pumpPower {
 					t.Errorf("the source's power went %d → %d: the probe did nothing, so it proves nothing", pumpPower, got)
 				}
+			case c.inert:
+				if len(emitted) > 0 {
+					t.Errorf("emitted %v: a step declared only where it does nothing did something", emitted)
+				}
+				if !decl.Reads[src] {
+					t.Error("the step reads its source's counters and does not declare it read")
+				}
 			case c.silent:
 				if powerAfter == powerBefore {
 					t.Errorf("the source's power stayed %d: the probe did nothing, so it proves nothing", powerBefore)
@@ -879,6 +918,21 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 				}
 				if !decl.Reads[dead] {
 					t.Error("the step reads the dead card and does not declare it")
+				}
+			case c.discarded:
+				if z := g.FindCardZoneForEffect(dead); z == nil || z.Kind != game.ZoneExile {
+					t.Errorf("the discarded card is in %v, want exile", z)
+				}
+				for _, card := range g.Exile.Cards {
+					if card.InstanceID == dead && card.ExiledWith.ID != src {
+						t.Errorf("the discarded card is exiled with %v, want the source %v", card.ExiledWith.ID, src)
+					}
+				}
+				if !decl.Writes[dead] {
+					t.Error("the step moves the discarded card and does not declare it written")
+				}
+				if len(emitted) == 0 {
+					t.Errorf("emitted no event: the probe did nothing, so it proves nothing")
 				}
 			case c.imprints:
 				if z := g.FindCardZoneForEffect(dead); z == nil || z.Kind != game.ZoneExile {

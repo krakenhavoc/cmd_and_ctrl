@@ -8324,7 +8324,6 @@ counter is part of each entry, as Doubling Season's scaling (#8095) is part of e
 
 **Back-out.** Dropping the declaration from Grumgully's body brings the prompts back.
 
-
 ## Amendment 2026-12-26 (seventy-ninth) — a row's count of its own resolutions (#8534) · Accepted · S75
 
 trig80's audit (#8534) found two rows that count their own resolutions this turn in closures: Tannuk, Memorial Ensign's
@@ -8419,3 +8418,150 @@ Clavileño's Demon grant and Smothering Tithe's Treasure (#8572). Chitterspitter
   Scrawling Crawler give no prompt. On the base, each of the batches that no longer ask named the converted row.
 
 **Back-out.** Restoring the closures brings the prompts back.
+
+## Amendment 2026-12-26 (eighty-first) — a "first time during each of their turns" life-loss row, read as one item of the batch (#8580) · Accepted · S75
+
+trig84's audit found Valgavoth, Harrower of Souls ("whenever an opponent loses life for the first time during each of
+their turns, put a +1/+1 counter on Valgavoth and draw a card") read as a reactor to any loss of life. Every batch that
+made the drawing opponent lose life asked "Valgavoth watches life totals": 9 prompts in 2 games, Scrawling Crawler's
+loss beside Fate Unraveler's damage on the same player. Its own row was a closure too (5 more).
+
+1. **`LifeWatch.OpponentFirstLossOnTheirTurn`.** A row that declares it promises its `AppliesTo` matches only an
+   opponent of its controller losing life during that opponent's own turn, the first time that turn. Valgavoth
+   declares it. `TestFirstLossLifeWatchRowsMatchOnlyTheirFilter` probes every declaration with its controller's loss,
+   the active opponent's gain, another opponent's loss and an opponent's loss on the controller's turn.
+2. **`inducedFirstLossItemsLocked`**, beside #8152's `inducedDrawItemsLocked`. When every item says whose life it
+   changes and the batch lowers the life of at most one player:
+   - if that player isn't the active player, isn't an opponent of the row's controller, or has lost life this turn
+     already, or nobody loses life, the row can't trigger and the reactor rule sets it aside;
+   - otherwise it triggers exactly once whatever the order, after whichever item makes the first loss. Its item is
+     built the way the harvester builds it and read as one more item of the batch, which must commute with all of
+     them, as #8152's draw items must. The row needs no "you may", target, mode, Build or intervening "if", and its
+     item must declare a footprint that changes no life total. An item that draws is refused while draw watchers'
+     items are already being read as part of the batch, because those were counted without its draw.
+
+   A batch that lowers two players' life, or a life total it doesn't name, keeps the reactor rule's prompt.
+3. Valgavoth's body is `Do(CounterOnThis{+1/+1, 1}, DrawCards{1})`. `CounterOnThis` goes through `AddCounter`, which
+   asks the #1432 new-object question, so it does what `B35PutCounterOnSelf` did.
+
+The other "first time each turn" life-loss rows in the catalog are "whenever **you** lose life for the first time each
+turn" (Vengeful Warchief, Gonti's Machinations, Intermediate Chirography). They aren't tied to the active player, so
+this flag doesn't cover them. A sibling flag could, with the same at-most-once argument. No snapshot, wire or
+closure-field change.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_first_loss_8580_test.go`: on an opponent's turn, the Crawler's loss and the
+  Unraveler's damage on the drawing opponent under my Valgavoth give no prompt. Valgavoth gets one counter and I draw
+  one. After the opponent's first loss of the turn the batch doesn't ask either, and Valgavoth stays at one counter.
+  Two opponents drawing, so two players losing life, still asks. On the base the first two asked "Valgavoth watches
+  life totals."
+
+**Back-out.** Dropping the `inducedFirstLossItemsLocked` call brings the prompts back.
+
+## Amendment 2026-12-26 (eighty-second) — "When you do, if this has N or more counters", declared while it can't happen (#8576) · Accepted · S75
+
+Earthbender Ascension's landfall ("put a quest counter on this enchantment. When you do, if it has four or more quest
+counters on it, put a +1/+1 counter on target creature you control. It gains trample until end of turn") made its
+reflexive trigger in an `Instruction`, which declares nothing. So every landfall batch with it asked "can't yet compare
+Earthbender Ascension's trigger": 30 prompts in 4 games, most beside Druid Class's gain.
+
+1. **`FootprintReflexiveIfSourceCounters`** (`effects.WhenYouDoIfSourceCounters`). It declares "When you do, if this
+   has N or more `Counter` counters on it" (CR 603.12, with the intervening "if" of CR 603.4). The reflexive trigger
+   isn't described: its target is chosen as it goes on the stack, above the batch's other items, so beside a token
+   maker or a counter doubler the order can show. The step is accepted only while the source, with the counters this
+   item's own `FootprintCounterOnSource` steps add (`triggerAccess.sourceCounters`), holds fewer than N. Then it can't
+   be made this resolution, and the row is a counter on itself. A source that has left can't make it.
+2. The step reads the source and marks the item `ownReads`, so the item isn't skipped as interchangeable. Any other
+   item that could put a counter on the source writes it and conflicts. That covers a second landfall of the same
+   Ascension beside another item, a proliferate, or a counter on a target. Two landfalls of one Ascension and nothing
+   else are identical items, whose order can't show.
+3. `effects.SourceHasCounters` is the shared check. `AirbenderAscensionCharged` now calls it.
+
+**Not shared with #8489's "when you do" (Aetherstorm Roc).** The Roc's reflexive trigger follows a payment that can
+always be made, so its steps would have to be declared. This step declares only when the reflexive trigger can't
+happen. A described reflexive item, read like #8152's induced items, would serve both and is left for #8489.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_reflexive_quest_8576_test.go`: with 0 or 2 quest counters, a land played
+  under Ascension and Druid Class gives no prompt. The counter lands, the gain happens, and no creature gets a
+  counter. With 3 or 5 it asks. With 2 and two lands entering together beside Druid Class, it asks. On the base the
+  first asked "can't yet compare Earthbender Ascension's trigger."
+- `effects/tests/ex/footprint_conformance_test.go`: a `WhenYouDoIfSourceCounters` case on a source with two quest
+  counters. A new `inert` mark holds a step that is declared only where it does nothing to emitting nothing and
+  declaring its source read.
+
+**Back-out.** Returning Earthbender Ascension's row to its `Instruction` brings the prompts back.
+
+## Amendment 2026-12-26 (eighty-third) — a described "whenever you gain life" row, read as items of the batch (#8553) · Accepted · S75
+
+A "whenever you gain life, (target / each) opponent loses …" row was described (#8064) but still a reactor, so any batch
+that gained its controller life asked "Vito watches life totals": 17 prompts in 3 games (Vito, Thorn of the Dusk Rose
+beside Sangromancer's gain and Elenda's counter, Sanguine Bond, Marauding Blight-Priest). Each gain triggers the row
+once, and its item goes on the stack above the items still waiting, so it is the shape #8152 settled for draws.
+
+1. **`inducedGainItemsLocked`**, beside `inducedDrawItemsLocked`. A `FootprintGainLife` step now records each gain's
+   amount (`triggerAccess.gains`, -1 for an amount read off another object). For every row on the battlefield that
+   declares `LifeWatch.YouGain`, watches only `EventChangeLife`, and has no "you may", mode, `TargetsFrom` or
+   intervening "if" and a footprint, one item per gain its controller makes is built as the harvester builds it (a
+   `Build` fill-in included, held to `builtItemIsPlain` by `triggerAccessLocked`). The items are read as more items of
+   the batch: they must commute with every item, and their losses count toward who could leave the game.
+2. **A player target is read for every player its `PlayerOK` allows.** Vito's and Sanguine Bond's "target opponent" is
+   chosen as the item goes on the stack, after some batch items have resolved. Each candidate gets its own copy of the
+   item, so every opponent is a possible loser. That is a superset of what the item does, the conservative reading of
+   a choice. A target that isn't a player keeps the prompt.
+3. **It's read as triggering on every gain**, even for a row that also asks "the first time each turn". More items
+   than it makes can only make the batch ask more.
+4. **Refused, so the prompt stays:** a gain whose amount isn't known, and an induced item that gains life or draws,
+   because that would trigger the row or a draw watcher again. Other life watchers stay reactors: Exquisite Blood's
+   "whenever an opponent loses life" sees the induced loss and asks.
+
+The rows this covers include Ajani's Pridemate's counter on itself. So the tests that held a Pridemate batch to asking
+(#2884, #7820, the drain pair) now hold it to not asking, and their "still asks" cases use Exquisite Blood. A gain under
+Vito and Bond beside Cruel Celebrant's drain doesn't ask either: every loss falls on opponents nobody can bring to 0.
+Order: draw items first, then gain items, then #8580's first-loss items, so each counts what the earlier ones add. No
+snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_induced_gain_8553_test.go`: Zulaport Cutthroat's drain beside Pitiless
+  Plunderer's Treasure under Vito, Sanguine Bond or Marauding Blight-Priest gives no prompt, and the losses land.
+  Sangromancer's gain beside Elenda under Vito (the issue's 8080307) gives none. Blood Artist aimed at an opponent on 2
+  life under Sanguine Bond still asks (the elimination rule), and so does Vito beside Exquisite Blood. On the base
+  the no-ask cases asked "<row> watches life totals."
+- The #2884, #7820, #8064, #8533 and drain tests are updated as above.
+
+**Back-out.** Dropping the `inducedGainItemsLocked` call brings the prompts back, and the old expectations with them.
+
+## Amendment 2026-12-26 (eighty-fourth) — "exile that card from your graveyard" on a discard row, with a footprint (#8508) · Accepted · S75
+
+The data113 audit (#8508) found Currency Converter's "Whenever you discard a card, you may exile that card from your
+graveyard" written as a closure, so a batch beside it asked "The game can't yet compare Currency Converter's trigger
+with the others" even beside Ethereal Investigator's Spirit (11310304 T4/T6, 11310904 T9, 11310302 T8). Bag of
+Holding's unconditional "exile that card from your graveyard" shared the same body.
+
+1. **`FootprintExileDiscardedCard`** ("exile_discarded_card"): the card whose discard triggered the item
+   (`Trigger.Event.CardID` on an `EventDiscardCard`) is exiled from its graveyard, linked to the item's source
+   (CR 607.2a), while it is still the object that was discarded (CR 400.7). No discard event, or one naming no card,
+   is refused. The card is read, and written while it is in a graveyard; the item reads its own event (`ownReads`).
+   The source is read, and written while it is on the battlefield, as the forty-third amendment's Mimic Vat step does:
+   two such items of one discard (Bag of Holding beside Currency Converter) tie on the card, since the first to resolve
+   takes it and links it to its own source. The owner's graveyard is touched beyond a draw, so a reader of graveyards
+   ties, and the step emits `EventZoneMove`. A graveyard card is already public, so the step is in
+   `footprintReveals`' and `footprintDecides`' lists, and Currency Converter's "you may" is decided on what the board
+   shows (#7821).
+2. **The cards.** Currency Converter's row is now `OptionalAboutIt` of a row whose effect is
+   `Do(ExileTheDiscardedCard{})`, and Bag of Holding's is the same step without the "you may". Their keys, labels and
+   purposes are unchanged, so the "exiled with this artifact" records their activated abilities read (`B27ExiledWith`)
+   still find the cards.
+
+### Tests
+
+- `footprint_conformance_test.go`'s `ExileTheDiscardedCard` case: a card of mine in my graveyard, named by a discard
+  event, goes to exile linked to the source, and the step declares the card written and every event it emits.
+- `trigger_independence_discard_exile_8508_test.go`: both rows declare the step; Currency Converter beside Ethereal
+  Investigator on a loot that is the turn's second draw gives no prompt (it asked on develop), exiles the card with
+  Currency Converter and makes the Spirit; Bag of Holding beside Currency Converter on one discard still asks.
+
+**Back-out.** Restoring the two closures brings the prompts back.

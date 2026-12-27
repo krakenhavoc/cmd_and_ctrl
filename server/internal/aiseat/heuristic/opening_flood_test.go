@@ -30,6 +30,9 @@ func bottomFlood(t *testing.T, on bool, hand []protocol.CardView, n int) string 
 		// #8224's wanted rock keeps the Talisman by itself, so the
 		// pre-switch pick is without it too.
 		cfg.DiscardKeepsWantedRocks = false
+		// #8590's no-play cost takes the Talisman's keep over the
+		// seven-drop's too (opening_bottom_plays.go).
+		cfg.OpeningBottomPlays = false
 	}
 	const choiceID = "choice-london"
 	pick := handChoice(choiceID, fmt.Sprintf("London mulligan — put %d cards from your hand on the bottom of your library", n), n, n, hand...)

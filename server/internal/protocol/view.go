@@ -3385,6 +3385,16 @@ type PlayerView struct {
 	// 801.2, 809.3a): 2 for an emperor, 1 for a general, omitted at a
 	// table without limited ranges. Public.
 	RangeOfInfluence int `json:"range_of_influence,omitempty"`
+	// InRange lists, in seat order, the other players within this
+	// player's range of influence (CR 801.2, 801.2c: counted over the
+	// seats in the game as the turn began), omitted at a table without
+	// limited ranges (#8605, ADR 0250 §7). Public.
+	InRange []string `json:"in_range,omitempty"`
+	// AttackNeighbours lists the opponents this player may attack: those
+	// seated immediately next to them (CR 809.3c). Omitted at a table
+	// without the rule, and empty for an emperor between two generals.
+	// Public.
+	AttackNeighbours []string `json:"attack_neighbours,omitempty"`
 	// Coolness is the player's coolness, a percentage (Rainbow Dash, S82
 	// #5458): omitted at 0%. Public: every viewer gets the same number.
 	Coolness int `json:"coolness,omitempty"`
@@ -14081,6 +14091,8 @@ func viewOfPlayer(g *game.Game, p *game.Player, ids *idStrings) PlayerView {
 		Team:                  p.Team,
 		Emperor:               g.IsEmperorLocked(p),
 		RangeOfInfluence:      g.RangeOfInfluenceLocked(p),
+		InRange:               g.InRangeIDsLocked(p),
+		AttackNeighbours:      g.AttackNeighbourIDsLocked(p),
 		Coolness:              p.Coolness,
 		HeadChef:              g.HeadChef != uuid.Nil && g.HeadChef == p.ID,
 		Guild:                 g.GuildForEffect(p.ID),

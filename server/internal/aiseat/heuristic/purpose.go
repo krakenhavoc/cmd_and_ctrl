@@ -421,6 +421,9 @@ func (p *Policy) purposeValue(st *state, ps purposeSet, x int, self *protocol.Ca
 	ps = st.withRummage(p.cfg, ps, self)
 	if p.cfg.PricePurposes && ps.hasAmounts() {
 		v += st.w.Hand * (p.cfg.TutorWeight*float64(ps.tutors) + p.cfg.SelfMillWeight*float64(ps.selfMill))
+		// #8457 (tutor_cast.go): a hand tutor's find read from the
+		// bot's own library.
+		v += p.tutorFindPremium(st, ps, self)
 		// #6665: a card searched out onto the battlefield skips its
 		// cast, worth BattlefieldTutorWeight more hands than one to hand.
 		if p.cfg.PriceBattlefieldTutors {

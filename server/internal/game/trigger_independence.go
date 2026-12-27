@@ -364,6 +364,19 @@ const (
 	// depends on the order. The graveyards of the dead card's owner and
 	// of each returned card's owner are touched beyond a draw.
 	FootprintExileDeadCardWithSource FootprintKind = "exile_dead_card_with_source"
+	// FootprintExileDiscardedCard: the card whose discard triggered the
+	// item (Trigger.Event.CardID on an EventDiscardCard) is exiled from
+	// its graveyard, linked to the item's source, if it is still the
+	// object that was discarded (Bag of Holding's and Currency
+	// Converter's "exile that card from your graveyard", #8508). The card
+	// and the source are read, the card is written while it is in a
+	// graveyard, and so is the source while it is on the battlefield: two
+	// such items of one discard tie on the card, since the first to
+	// resolve takes it and links it to its own source. The card's
+	// owner's graveyard is touched beyond a draw, so a reader of
+	// graveyards ties. An exiled graveyard card was already public, so
+	// the step reveals nothing.
+	FootprintExileDiscardedCard FootprintKind = "exile_discarded_card"
 	// FootprintDamagedPlayerMills: the player the triggering damage was
 	// dealt to, the item's Trigger.Event.Target on an EventDealDamage,
 	// mills N cards (Sword of Body and Mind's "that player mills ten
@@ -421,6 +434,19 @@ const (
 	// triggers its free cast (SuspendLastCounterTrigger), which the batch
 	// would have to answer for.
 	FootprintRemoveTimeCounterFromSource FootprintKind = "remove_time_counter_from_source"
+	// FootprintReflexiveIfSourceCounters: "When you do, if this has N or
+	// more <Counter> counters on it, …" (Earthbender Ascension's landfall,
+	// #8576): a reflexive trigger (CR 603.12) with an intervening "if"
+	// (CR 603.4) on the item's own source, made only if the source has N
+	// or more such counters once the item's earlier steps have put theirs
+	// on it. The reflexive trigger itself is not described: the step is
+	// accepted only while the source, with the counters this item's own
+	// FootprintCounterOnSource steps add, holds fewer than N, so it can't
+	// be made this resolution. The source is read, and the item is not
+	// interchangeable with a copy of itself (ownReads), so any other item
+	// that could put a counter on the source (a second landfall of the
+	// same permanent, a proliferate) conflicts with it and the batch asks.
+	FootprintReflexiveIfSourceCounters FootprintKind = "reflexive_if_source_counters"
 	// FootprintInvestigate: the controller investigates N times
 	// (CR 701.16a, #5425): a FootprintCreateToken of the Clue in Token,
 	// and an EventInvestigate each time.
@@ -898,6 +924,14 @@ type triggerAccess struct {
 	pumped map[uuid.UUID]bool
 	// countersOn are the objects the item puts counters on (#8208).
 	countersOn map[uuid.UUID]bool
+	// gains lists, by player, the amount of each life gain the item's
+	// FootprintGainLife steps make, one per gain event, -1 for an amount
+	// read off another object (#8553).
+	gains map[uuid.UUID][]int
+	// sourceCounters counts, by kind, the counters the item's
+	// FootprintCounterOnSource steps put on its source, for a later
+	// FootprintReflexiveIfSourceCounters step (#8576).
+	sourceCounters map[string]int
 	// Players.
 	life     map[uuid.UUID]lifeDirection
 	lifeLoss map[uuid.UUID]int
@@ -1594,6 +1628,33 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 	if len(inducedItems) > 0 {
 		items = append(items[:len(items):len(items)], inducedItems...)
 		accs = append(accs, inducedAccs...)
+	}
+	// A described "whenever you gain life" row adds one item per gain the
+	// batch makes its controller (#8553). Read the same way.
+	gainItems, gainAccs, gainRows := g.inducedGainItemsLocked(accs)
+	if len(gainItems) > 0 {
+		items = append(items[:len(items):len(items)], gainItems...)
+		accs = append(accs, gainAccs...)
+	}
+	for r := range gainRows {
+		if induced == nil {
+			induced = map[inducedRow]bool{}
+		}
+		induced[r] = true
+	}
+	// A described "the first time an opponent loses life during each of
+	// their turns" row adds at most one item, after the first loss the
+	// batch causes (#8580). Read the same way.
+	lossItems, lossAccs, lossRows := g.inducedFirstLossItemsLocked(accs, len(induced) > 0)
+	if len(lossItems) > 0 {
+		items = append(items[:len(items):len(items)], lossItems...)
+		accs = append(accs, lossAccs...)
+	}
+	for r := range lossRows {
+		if induced == nil {
+			induced = map[inducedRow]bool{}
+		}
+		induced[r] = true
 	}
 	emits := map[EventKind]bool{}
 	written := map[uuid.UUID]bool{}
@@ -2506,7 +2567,7 @@ func footprintReveals(steps []FootprintStep) bool {
 			FootprintCounterOnEachSubtype, FootprintCounterOnEachCreature, FootprintExileTargets, FootprintCounterOnTargets, FootprintEnergy, FootprintPlayerCounter, FootprintCreateToken,
 			FootprintInvestigate, FootprintMonarch, FootprintHeadChef, FootprintPumpSource, FootprintPumpObject,
 			FootprintScheduleForEventCard, FootprintKeywordOnSubject, FootprintUntapSource, FootprintRestrictSource, FootprintTapTargets, FootprintCondition,
-			FootprintUntapLandsYouControl, FootprintDamageTargetPlayer, FootprintExileDeadCardWithSource, FootprintExileEventAttacker,
+			FootprintUntapLandsYouControl, FootprintDamageTargetPlayer, FootprintExileDeadCardWithSource, FootprintExileDiscardedCard, FootprintExileEventAttacker,
 			FootprintWardTax, FootprintAddMana, FootprintEventAttackerDamagesController, FootprintProliferate:
 		default:
 			return true
@@ -2532,7 +2593,7 @@ func footprintDecides(steps []FootprintStep) bool {
 			FootprintCreateToken, FootprintInvestigate, FootprintMonarch, FootprintHeadChef,
 			FootprintPumpSource, FootprintPumpObject, FootprintScheduleForEventCard, FootprintKeywordOnSubject,
 			FootprintImpulseExile, FootprintUntapSource, FootprintRestrictSource, FootprintTapTargets, FootprintCondition,
-			FootprintUntapLandsYouControl, FootprintDamageTargetPlayer, FootprintExileDeadCardWithSource, FootprintDamagedPlayerMills,
+			FootprintUntapLandsYouControl, FootprintDamageTargetPlayer, FootprintExileDeadCardWithSource, FootprintExileDiscardedCard, FootprintDamagedPlayerMills,
 			FootprintExileEventAttacker, FootprintEventAttackerDamagesController, FootprintExileBottomEachOpponent,
 			FootprintDamagedPlayerExilesTop:
 		case FootprintAddMana:
@@ -2700,6 +2761,14 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			}
 		}
 		a.life[you] |= lifeUp
+		if a.gains == nil {
+			a.gains = map[uuid.UUID][]int{}
+		}
+		if s.AmountFromSubject || s.N <= 0 {
+			a.gains[you] = append(a.gains[you], -1)
+		} else {
+			a.gains[you] = append(a.gains[you], s.N)
+		}
 		a.emit(EventChangeLife)
 	case FootprintDamageEachOpponent:
 		if !g.footprintDamageSourceLocked(a, t.SourceCardID) {
@@ -2833,8 +2902,29 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.reads[t.SourceCardID] = true
 		if z := g.findCardZoneLocked(t.SourceCardID); z != nil && z.Kind == ZoneBattlefield {
 			a.writes[t.SourceCardID] = true
+			if s.Kind == FootprintCounterOnSource && s.Counter != "" {
+				if a.sourceCounters == nil {
+					a.sourceCounters = map[string]int{}
+				}
+				a.sourceCounters[s.Counter] += max(s.N, 1)
+			}
 		}
 		a.emit(EventCounterPlaced)
+	case FootprintReflexiveIfSourceCounters:
+		if s.Counter == "" || s.N <= 0 {
+			return false
+		}
+		a.reads[t.SourceCardID] = true
+		a.ownReads = true
+		z := g.findCardZoneLocked(t.SourceCardID)
+		if z == nil || z.Kind != ZoneBattlefield {
+			// Gone: the intervening "if" can't hold (CR 603.4).
+			break
+		}
+		c, ok := g.LookupCardForEffect(t.SourceCardID)
+		if !ok || c.Counters[s.Counter]+a.sourceCounters[s.Counter] >= s.N {
+			return false
+		}
 	case FootprintProliferate:
 		if !g.addProliferateLocked(a) {
 			return false
@@ -2934,6 +3024,30 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.life[target] |= lifeDown
 		a.lifeLoss[target] += s.N
 		a.emit(EventDealDamage, EventChangeLife)
+	case FootprintExileDiscardedCard:
+		// The discarded card, from the triggering discard. No discard,
+		// or one that names no card: refused. It is exiled only from a
+		// graveyard, so it is written only while it is in one.
+		if t.Trigger == nil || t.Trigger.Event.Kind != EventDiscardCard || t.Trigger.Event.CardID == uuid.Nil {
+			return false
+		}
+		card := t.Trigger.Event.CardID
+		a.reads[card] = true
+		a.ownReads = true
+		if c, ok := g.LookupCardForEffect(card); ok {
+			if z := g.findCardZoneLocked(card); z != nil && z.Kind == ZoneGraveyard {
+				a.writes[card] = true
+				a.cards[c.Owner] = true
+				a.beyondDraw[c.Owner] = true
+			}
+		}
+		// The exile is linked to the source (CR 607.2a).
+		src := t.SourceCardID
+		a.reads[src] = true
+		if z := g.findCardZoneLocked(src); z != nil && z.Kind == ZoneBattlefield {
+			a.writes[src] = true
+		}
+		a.emit(EventZoneMove)
 	case FootprintExileDeadCardWithSource:
 		// The dead card, from the triggering exit. No exit, or one that
 		// names no card: refused. It is exiled only from a graveyard, so
@@ -3976,6 +4090,242 @@ func (g *Game) inducedDrawItemsLocked(accs []triggerAccess, drawers batchDraws) 
 	return items, out, rows
 }
 
+// inducedGainItemsLocked finds the "whenever you gain life" rows on the
+// battlefield (LifeWatch.YouGain) that the check can read as more items
+// of the batch (#8553, beside #8152's draws): Vito, Thorn of the Dusk
+// Rose's and Sanguine Bond's "target opponent loses that much life",
+// Marauding Blight-Priest's "each opponent loses 1 life". Each gain event
+// of the row's controller triggers it once, and its item goes on the
+// stack above the batch items still waiting, so where it lands depends on
+// the order. Read as items of the batch, they must commute with all of
+// them, and their losses count toward who could leave the game.
+//
+//   - The row has no "you may", no mode, no TargetsFrom and no
+//     intervening "if", and declares a footprint. A row with a Build
+//     is built from the gain, as the harvester builds it, and must be
+//     plain (builtItemIsPlain, read by triggerAccessLocked).
+//   - A target is a player (Mode "player"). Its item is read once for
+//     every player its PlayerOK allows: the loss can fall on any of
+//     them, so each is a possible loser. That is a superset of what
+//     the item does, the conservative reading of a choice.
+//   - It is read as triggering on every gain, even a row that also asks
+//     "the first time each turn": more items than it makes can only make
+//     the batch ask more.
+//   - Every gain must have a known amount, and no item read may gain
+//     life or draw: those would trigger it, or a draw watcher, again.
+//
+// Anything else keeps the reactor rule's prompt.
+//
+// Caller must hold g.mu.
+func (g *Game) inducedGainItemsLocked(accs []triggerAccess) ([]*StackItem, []triggerAccess, map[inducedRow]bool) {
+	gains := map[uuid.UUID][]int{}
+	for i := range accs {
+		for p, ns := range accs[i].gains {
+			gains[p] = append(gains[p], ns...)
+		}
+	}
+	if len(gains) == 0 || g.Battlefield == nil {
+		return nil, nil, nil
+	}
+	var items []*StackItem
+	var out []triggerAccess
+	var rows map[inducedRow]bool
+	for i := range g.Battlefield.Cards {
+		c := &g.Battlefield.Cards[i]
+		gs := gains[c.Controller]
+		if len(gs) == 0 {
+			continue
+		}
+		for _, t := range triggersOf(c) {
+			if !t.LifeWatch.YouGain || t.State != "" || t.OptionalPrompt != nil || t.TargetsFrom != nil || t.TargetsFromReadsBoard ||
+				t.Modes != nil || len(t.Footprint) == 0 {
+				continue
+			}
+			if len(t.Watches) != 1 || t.Watches[0] != EventChangeLife {
+				continue
+			}
+			plain := true
+			for _, s := range t.Footprint {
+				if s.Kind == FootprintCondition {
+					plain = false
+				}
+			}
+			if !plain || triggeredAbilityRefFor(t) == nil {
+				continue
+			}
+			var targets [][]TargetRef
+			if spec := t.Targets; spec != nil {
+				if spec.Mode != "player" || !spec.Players || len(spec.Zones) > 0 {
+					continue
+				}
+				for _, p := range g.Seats {
+					if p == nil || p.Eliminated || (spec.PlayerOK != nil && !spec.PlayerOK(g, c.Controller, p)) {
+						continue
+					}
+					targets = append(targets, []TargetRef{{Kind: TargetPlayer, ID: p.ID}})
+				}
+				if len(targets) == 0 {
+					continue
+				}
+			} else {
+				targets = [][]TargetRef{nil}
+			}
+			var its []*StackItem
+			var as []triggerAccess
+			ok := true
+			for _, n := range gs {
+				if n <= 0 {
+					ok = false
+					break
+				}
+				ev := Event{Kind: EventChangeLife, Target: c.Controller, Actor: c.Controller, Amount: n}
+				for _, tg := range targets {
+					// The item the harvester would build (buildTriggerItemBodyLocked).
+					item := g.buildTriggerItemBodyLocked(t, ev, *c, c.Effective())
+					if item == nil {
+						ok = false
+						break
+					}
+					item.Trigger = &TriggerContext{Event: ev}
+					item.Targets = tg
+					a, described := g.triggerAccessLocked(item)
+					if !described || a.emits[EventDrawCard] || len(a.draws) > 0 || len(a.gains) > 0 {
+						ok = false
+						break
+					}
+					for _, dir := range a.life {
+						if dir&lifeUp != 0 {
+							ok = false
+						}
+					}
+					a.source = c.InstanceID
+					its = append(its, item)
+					as = append(as, a)
+				}
+				if !ok {
+					break
+				}
+			}
+			if !ok {
+				continue
+			}
+			items = append(items, its...)
+			out = append(out, as...)
+			if rows == nil {
+				rows = map[inducedRow]bool{}
+			}
+			rows[inducedRow{c.InstanceID, t.Key}] = true
+		}
+	}
+	return items, out, rows
+}
+
+// inducedFirstLossItemsLocked finds the rows on the battlefield that
+// declare LifeWatch.OpponentFirstLossOnTheirTurn (Valgavoth, Harrower of
+// Souls, #8580) and reads what each does beside the batch. Such a row
+// triggers only on the active player's first loss of life this turn, and
+// only if that player is an opponent of its controller. So:
+//
+//   - when every item says whose life it changes and none lowers the
+//     life of anyone but one player, and that player is not an opponent
+//     of the row's controller, is not the active player, or has already
+//     lost life this turn, the row can't trigger: it is set aside with
+//     no item;
+//   - when that one player is the active player, an opponent, and has
+//     lost no life this turn, the row triggers exactly once whatever the
+//     order, after whichever item makes the first loss, and its item
+//     goes on the stack above the items still waiting. Like #8152's
+//     draw items, that item is read as one more item of the batch and
+//     must commute with all of them. Its row must have no "you may", no
+//     target, no mode, no Build and no intervening "if", and its item
+//     must declare a footprint that changes no life total. If it draws
+//     while a draw watcher's items are already being read as part of the
+//     batch (drawRowsInduced), it is refused: those were counted without
+//     its draw;
+//   - a batch that lowers the life of two or more players, or of a player
+//     it doesn't name, keeps the reactor rule's prompt.
+//
+// It returns the items, their accesses, and the rows the reactor rule
+// sets aside.
+//
+// Caller must hold g.mu.
+func (g *Game) inducedFirstLossItemsLocked(accs []triggerAccess, drawRowsInduced bool) ([]*StackItem, []triggerAccess, map[inducedRow]bool) {
+	if g.Battlefield == nil {
+		return nil, nil, nil
+	}
+	var loser uuid.UUID
+	for i := range accs {
+		a := &accs[i]
+		if a.emits[EventChangeLife] && len(a.life) == 0 {
+			return nil, nil, nil
+		}
+		for p, dir := range a.life {
+			if dir&lifeDown == 0 {
+				continue
+			}
+			if loser != uuid.Nil && loser != p {
+				return nil, nil, nil
+			}
+			loser = p
+		}
+	}
+	var active uuid.UUID
+	if s := g.Turn.ActiveSeat; s >= 0 && s < len(g.Seats) && g.Seats[s] != nil {
+		active = g.Seats[s].ID
+	}
+	var items []*StackItem
+	var out []triggerAccess
+	var rows map[inducedRow]bool
+	for i := range g.Battlefield.Cards {
+		c := &g.Battlefield.Cards[i]
+		for _, t := range triggersOf(c) {
+			if !t.LifeWatch.OpponentFirstLossOnTheirTurn {
+				continue
+			}
+			row := inducedRow{c.InstanceID, t.Key}
+			if loser == uuid.Nil || loser != active || loser == c.Controller || g.TurnTallyFor(loser).LifeLost > 0 {
+				if rows == nil {
+					rows = map[inducedRow]bool{}
+				}
+				rows[row] = true
+				continue
+			}
+			if t.State != "" || t.OptionalPrompt != nil || t.Targets != nil || t.TargetsFrom != nil || t.TargetsFromReadsBoard ||
+				t.Modes != nil || t.Build != nil || len(t.Footprint) == 0 {
+				continue
+			}
+			plain := true
+			for _, s := range t.Footprint {
+				if s.Kind == FootprintCondition {
+					plain = false
+				}
+			}
+			ref := triggeredAbilityRefFor(t)
+			if !plain || ref == nil {
+				continue
+			}
+			// The item the harvester would build (buildTriggerItemBodyLocked).
+			item := NewTriggeredItem(c, t.Key)
+			item.Body, item.Params.Ability = CatalogTriggeredBodyKey, ref
+			item.Trigger = &TriggerContext{Event: Event{Kind: EventChangeLife, Target: loser, Actor: loser, Amount: -1}}
+			item.GrantedBy = triggerGrantor(t, c)
+			a, described := g.triggerAccessLocked(item)
+			if !described || a.emits[EventChangeLife] || a.emits[EventDealDamage] || len(a.life) > 0 ||
+				(drawRowsInduced && (a.emits[EventDrawCard] || len(a.draws) > 0)) {
+				continue
+			}
+			a.source = c.InstanceID
+			items = append(items, item)
+			out = append(out, a)
+			if rows == nil {
+				rows = map[inducedRow]bool{}
+			}
+			rows[row] = true
+		}
+	}
+	return items, out, rows
+}
+
 // stateWatchRef is a state trigger on the battlefield that declares what
 // its condition reads (TriggeredAbility.StateWatch, #8153): the permanent
 // with the ability, its controller, and the declaration.
@@ -4297,7 +4647,8 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 						continue
 					}
 					// A draw watcher whose triggers were read as items of
-					// the batch (#8152).
+					// the batch (#8152), or a first-loss watcher read the
+					// same way or found unable to trigger (#8580).
 					if z == g.Battlefield && induced[inducedRow{c.InstanceID, t.Key}] {
 						continue
 					}

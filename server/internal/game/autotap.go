@@ -3699,7 +3699,8 @@ func handNeedsFor(g *Game, controller uuid.UUID) []handNeed {
 	}
 	// #6777: a land still to be played this turn is one more source.
 	slack := 0
-	if g.activePlayerIDLocked() == controller && p.Hand != nil {
+	// tap67 (#8599): a teammate's land drop too (CR 805.4c).
+	if g.IsActiveTeamPlayerLocked(controller) && p.Hand != nil {
 		lands := 0
 		for _, c := range p.Hand.Cards {
 			if c.IsLand() {

@@ -32,8 +32,12 @@ func TestRealDumpOathbreakerDecksAreLegal(t *testing.T) {
 			if err != nil {
 				t.Fatalf("Load: %v", err)
 			}
-			if len(list.Commanders) != 2 {
-				t.Errorf("resolved %d command-zone cards, want 2", len(list.Commanders))
+			want := 2
+			if d.Partner.Name != "" {
+				want = 4 // #8561: two Oathbreakers, a spell each
+			}
+			if len(list.Commanders) != want {
+				t.Errorf("resolved %d command-zone cards, want %d", len(list.Commanders), want)
 			}
 			if got := len(list.Commanders) + len(list.Mainboard); got != game.OathbreakerDeckSize {
 				t.Errorf("resolved to %d cards, want %d", got, game.OathbreakerDeckSize)

@@ -41,7 +41,7 @@ func TestOathbreakerDecksAreLegalByTheNumbers(t *testing.T) {
 				t.Errorf("%s: %s is not a singleton", d.ID, c.Name)
 			}
 			seen[c.Name] = true
-			if c.Identity != "" && c.Identity != d.Identity {
+			if c.Identity != "" && !identityWithin(c.Identity, d.Identity) {
 				t.Errorf("%s: %s is %s, outside %s", d.ID, c.Name, c.Identity, d.Identity)
 			}
 		}
@@ -91,11 +91,58 @@ func TestOathbreakerDecklistParsesBothCommandZoneCards(t *testing.T) {
 				cmd = append(cmd, e.Name)
 			}
 		}
-		if len(cmd) != 2 || cmd[0] != d.Commander.Name || cmd[1] != d.SignatureSpell.Name {
+		want := []string{d.Commander.Name, d.SignatureSpell.Name}
+		if d.Partner.Name != "" {
+			// #8561: both Oathbreakers, then both spells.
+			want = []string{d.Commander.Name, d.Partner.Name, d.SignatureSpell.Name, d.PartnerSignatureSpell.Name}
+		}
+		if strings.Join(cmd, "|") != strings.Join(want, "|") {
 			t.Errorf("%s: command-zone rows %v", d.ID, cmd)
 		}
 		if total != game.OathbreakerDeckSize {
 			t.Errorf("%s: %d rows' cards, want %d", d.ID, total, game.OathbreakerDeckSize)
 		}
+	}
+}
+
+// identityWithin reports whether every colour of card is in deck.
+func identityWithin(card, deck string) bool {
+	for _, c := range card {
+		if !strings.ContainsRune(deck, c) {
+			return false
+		}
+	}
+	return true
+}
+
+// #8561: a partner deck names both Oathbreakers and a spell for each,
+// and the pairing the engine will make gives each spell to the
+// Oathbreaker of its colour.
+func TestPartnerOathbreakerDeckPairsEachSpell(t *testing.T) {
+	n := 0
+	for _, d := range In(game.FormatOathbreaker) {
+		if d.Partner.Name == "" {
+			continue
+		}
+		n++
+		if d.PartnerSignatureSpell.Name == "" {
+			t.Fatalf("%s: a partner Oathbreaker without its own signature spell", d.ID)
+		}
+		ids := func(cs ...Card) [][]string {
+			out := make([][]string, len(cs))
+			for i, c := range cs {
+				for _, r := range c.Identity {
+					out[i] = append(out[i], string(r))
+				}
+			}
+			return out
+		}
+		pairs, ok := game.PairSignatureSpells(ids(d.Commander, d.Partner), ids(d.SignatureSpell, d.PartnerSignatureSpell))
+		if !ok || pairs[0] != 0 || pairs[1] != 1 {
+			t.Errorf("%s: pairing %v %v, want each spell with the Oathbreaker it is listed beside", d.ID, pairs, ok)
+		}
+	}
+	if n == 0 {
+		t.Error("no curated partner Oathbreaker deck")
 	}
 }

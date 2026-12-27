@@ -470,6 +470,9 @@ func TestRestartClassifiesEveryPlayerField(t *testing.T) {
 		// S7-23: a pending "set N schemes in motion instead" is the old
 		// game's; the new one starts with none.
 		"SchemesInMotionInstead": true,
+		// #8561: a partner pair's signature spells are paired afresh as
+		// the new game begins (stampSignatureSpellsLocked).
+		"SignatureSpellOathbreakers": true,
 	}
 	typ := reflect.TypeOf(Player{})
 	for i := 0; i < typ.NumField(); i++ {

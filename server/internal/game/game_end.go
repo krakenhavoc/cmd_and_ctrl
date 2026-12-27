@@ -171,6 +171,8 @@ func IsStopResolution(err error) bool { return errors.Is(err, ErrStopResolution)
 // and Concede calls leaveGameLocked directly.
 //
 // Caller must hold g.mu.
+//
+//nolint:unparam // the gate is read per cause; every caller today is an effect's loss
 func (g *Game) loseGameLocked(p *Player, cause LossCause, source uuid.UUID) bool {
 	if p == nil || p.Eliminated {
 		return false
@@ -322,8 +324,49 @@ func (g *Game) WinTheGameForEffect(playerID, source uuid.UUID) (bool, error) {
 		})
 		return false, nil
 	}
+	// CR 801.14 (an Emperor table, ADR 0250 §11): under a limited range
+	// of influence, "wins the game" makes that player's opponents within
+	// their range lose instead.
+	if g.RangeOfInfluenceLocked(p) > 0 {
+		return g.rangedWinLocked(p, source), nil
+	}
 	g.endGameLocked(GameOutcome{Kind: OutcomeWin, Winner: p.ID, Cause: OutcomeCauseEffect, Source: source})
 	return true, nil
+}
+
+// rangedWinLocked is CR 801.14: an effect states that `p` wins the game,
+// so each of p's opponents within p's range of influence loses the game
+// instead, one batch (CR 104.3f). Each loss reads its own "can't lose"
+// gate. A lost emperor takes their team with them (CR 809.5b,
+// teamLeavesWithLocked), and the last team standing wins as usual.
+// Reports whether the game ended.
+//
+// Caller must hold g.mu (write).
+func (g *Game) rangedWinLocked(p *Player, source uuid.UUID) bool {
+	var losers []*Player
+	for _, o := range g.Seats {
+		if o != nil && !o.Eliminated && o.ID != p.ID && g.IsOpponent(p.ID, o.ID) && g.WithinInfluenceLocked(p.ID, o.ID) {
+			losers = append(losers, o)
+		}
+	}
+	left := false
+	for _, o := range losers {
+		if g.loseGameLocked(o, LossEffect, source) {
+			left = true
+		}
+	}
+	if !left {
+		return false
+	}
+	// As LoseTheGameForEffect: with the active seat gone (a loser, or a
+	// teammate of a lost emperor) the rotation waits for the next SBA
+	// pass, which nothing still resolving may run.
+	if a := g.playerByIDLocked(g.activeSeatIDLocked()); a != nil && a.Eliminated {
+		g.ActiveSeatLeftPending = true
+		return false
+	}
+	g.settleDeparturesLocked()
+	return g.State != StateActive
 }
 
 // LoseTheGameForEffect is CR 104.3e: an effect says `player` loses the

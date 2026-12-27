@@ -1,11 +1,11 @@
 # ADR 0249 — Oathbreaker as a format
 
 **Status:** Proposed · 2026-12-26 · S75 — Agents at the table: a current seat, quieter turns, sharper bots (owner-requested addition, epic [#8520](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8520))
-**Still Proposed because:** rules 1–9 below are paraphrased from search extracts and marked *(verify)*. On 2026-12-26 at 21:45Z lane oath4 tried again: oathbreakermtg.org and magic.wizards.com are still refused by the cloud's network policy. The owner question on "your commander" is settled (§7), so reading the rules page is the only thing left before Accepted.
+**Still Proposed because:** rules 1–9 and 11 below are paraphrased from search extracts and marked *(verify)*. On 2026-12-26 at 21:45Z lane oath4 tried again: oathbreakermtg.org and magic.wizards.com are still refused by the cloud's network policy. The owner question on "your commander" is settled (§7), so reading the rules page is the only thing left before Accepted.
 **Issue:** [#8522](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8522)
 **Owner decisions:** Ian, 2026-12-26 12:45 ET, recorded on #8520: build Oathbreaker as well as Two-Headed Giant, Emperor and Star. Ian, 2026-12-26 14:40 ET, recorded on #8522: "your commander" in card text means the Oathbreaker only (§7).
 **Numbering:** checked on 2026-12-26 at 17:55Z over `docs/decisions/` on all 874 remote heads. 0247 was the highest anywhere. Lane var2hg1 took **0248** for Two-Headed Giant (#8521), so this is **0249**. The comments on #8521 and #8522 record both choices.
-**Lanes:** oath2 built the format row, the deck check and import, the card flag and its snapshot and view fields, and the client (`feat/oath2-*`). oath1 built this ADR, the engine rules and the bot (`feat/oath1-*`). oath3 checked the CR numbers and added the e2e spec and the bot's timing (`feat/oath3-*`). oath4 made "your commander" the Oathbreaker alone (`feat/oath4-*`). #8522 records the split.
+**Lanes:** oath2 built the format row, the deck check and import, the card flag and its snapshot and view fields, and the client (`feat/oath2-*`). oath1 built this ADR, the engine rules and the bot (`feat/oath1-*`). oath3 checked the CR numbers and added the e2e spec and the bot's timing (`feat/oath3-*`). oath4 made "your commander" the Oathbreaker alone (`feat/oath4-*`). oath5 added partner Oathbreakers (§8) and four more curated decks (`feat/oath5-*`). #8522 records the split.
 **Builds on:** [ADR 0222](0222-formats-beyond-commander-standard-1v1-and-booster-draft.md) (a format is a row: starting life, seats, deck rules), [ADR 0115](0115-commanders-die.md) (the CR 903.9a return as a state-based action), [ADR 0072](0072-protection.md) §4 (a Preemptive built-in replacement), [ADR 0041](0041-game-persistence.md) (additive snapshots, the closure ratchet) and [ADR 0148](0148-capacity-limits-for-a-public-launch.md) (capacity).
 
 ---
@@ -40,6 +40,7 @@ The cloud session that wrote this ADR could reach none of oathbreakermtg.org, ma
 8. If the signature spell would go anywhere other than the stack or the command zone, it **goes to the command zone instead**. This is not a choice, and it takes precedence over other replacements; buyback is the example given. (verify)
 9. There is **no commander damage**. (verify)
 10. **"Your commander" means the Oathbreaker.** Rule 906.14: "If another rule or effect refers to your commander, it instead refers to your Oathbreaker." This one is quoted, not paraphrased: the owner read it at oathbreakermtg.org/rules on 2026-12-26 and posted it on #8522.
+11. **Partner Oathbreakers.** Two planeswalkers with partner may lead one deck as two Oathbreakers. Each has **its own signature spell**, inside **its own** Oathbreaker's colour identity, and each spell can be cast only while **its own** Oathbreaker is on the battlefield. The deck sits inside the two Oathbreakers' combined identity, and each card's tax is its own. Read by lane oath5 on **2026-12-26** from a search-engine extract of oathbreakermtg.org/rules and its FAQ (the page itself is still refused by the cloud, and so is mtg.wiki). One forum thread read the spell as tied to the deck's colours; the rule text quoted in that thread supports the per-Oathbreaker reading, which is the stricter one, and C2 takes it. (verify)
 
 ## Decision
 
@@ -107,10 +108,19 @@ The engine now has two readings of the designation:
 
 Nothing new is stored, and the snapshot is unchanged. The engine computes the reading from the existing flags.
 
+### 8. Partner Oathbreakers (rule 11, #8561)
+
+- **Deck check** (`deck/oathbreaker.go`). Two Oathbreakers are accepted when `commanderPairViolation` accepts them as commanders: Partner, Partner with, and the other pairing keywords, in Oathbreaker's words. Each gets one signature spell, so a pair needs exactly two. Each spell must sit inside its own Oathbreaker's identity (`signature_spell_pairing` when no pairing fits), and every main-deck card inside the pair's combined identity (CR 903.5c's rule, by analogy).
+- **Which spell is whose** is `game.PairSignatureSpells`, called by both the deck check and the engine: by colour identity, and when both pairings fit, in listed order (the first spell listed goes with the first Oathbreaker listed). The text import already keeps the command-zone rows in listed order, and seating keeps that order in the command zone.
+- **Engine.** `Player.SignatureSpellOathbreakers` maps each spell's instance ID to its Oathbreaker's. It is written as the game begins (`pairSignatureSpellsLocked`, from `stampSignatureSpellsLocked`), only for a player with two Oathbreakers and two spells. The cast gate reads it: such a spell needs that one Oathbreaker on the battlefield, under its owner's control. Without an entry the gate keeps rule 7's "your Oathbreaker", which is the same rule for a player with one. A blink re-keys the map with the commander tallies (`rekeyCommanderTalliesLocked`, CR 400.7 and CR 903.3 by analogy).
+- **Snapshot.** `seats[].signatureSpellOathbreakers` is additive within v9 (#522) and recorded in `snapshot_shape/v9.txt`. A file without it restores a player whose spells need any Oathbreaker of theirs, which is right for every file written before it: none held a partner pair, because the deck check refused one. An older binary drops the key the same way, so after a rollback a partner pair's spell would be castable with either Oathbreaker out. That is looser than rule 11, and only a rollback meets it.
+- **No client change.** Each spell already shows its SIG badge and its own tax. The pairing is not on the wire yet; the castable flag already says which spell can be cast.
+- **Curated decks** (`decks/oathbreaker_more.go`): *Kenrith Siblings*, Will Kenrith with Counterspell and Rowan Kenrith with Lightning Bolt (blue-red), plus three single-Oathbreaker decks so every colour has one: *Knight-Errant's Muster* (Elspeth, Knight-Errant with Swords to Plowshares), *Seeker's Foundry* (Tezzeret the Seeker with Counterspell) and *Majesty's Graveyard* (Liliana, Death's Majesty with Infernal Grasp). Every non-basic card is Full and legal in Oathbreaker against the dump.
+
 ## Calls made here
 
 - **"Your commander" in card text is the Oathbreaker alone** (§7). This was an open owner question in the first build, which counted both. The owner settled it on 2026-12-26 with rule 906.14.
-- **One Oathbreaker per deck.** Partner planeswalkers are left out for now. That is the strict direction, and a follow-up can add pairs.
+- **One Oathbreaker per deck, or a partner pair** (§8, #8561). The first build took one; oath5 added pairs. When both pairings of a pair's spells fit by identity, the listed order decides.
 - **Seats.** Up to four, as in Commander. The format is often played with more, but ADR 0148's caps decide that, not this ADR.
 
 ## Consequences
@@ -132,6 +142,7 @@ Nothing new is stored, and the snapshot is unchanged. The engine computes the re
   - the Oathbreaker itself is still offered the command zone;
   - no commander-damage loss;
   - a snapshot round trip.
+- `game/oathbreaker_partner_test.go` (§8): the pairing by identity and by order, the pairing stamped at the start, each spell cast only with its own Oathbreaker, a blinked Oathbreaker keeping its spell, and the snapshot round trip with and without the key. `deck/oathbreaker_partner_test.go`: a pair validates, non-partners are refused, one spell each, each spell inside its own Oathbreaker's identity, the deck inside the combined identity, and the seating order.
 - `decks/oathbreaker_test.go` and `realdump_oathbreaker_manual_test.go`: the curated decks by the numbers, Full, parsed, and legal against the dump.
 - The deck-check tests are oath2's (`deck/oathbreaker_test.go`).
 - `game/oathbreaker_your_commander_test.go` (§7):

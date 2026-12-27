@@ -43,6 +43,7 @@ func (r *Runner) enumerationOrder() (legal.Options, Input) {
 	xer, wantsX := Capability[XOfferer](r.policy)
 	fullest, wantsFullest := Capability[FullestSetsOfferer](r.policy)
 	smallest, wantsSmallest := Capability[SmallestSetsOfferer](r.policy)
+	bottoms, wantsBottoms := Capability[OpeningBottomsOfferer](r.policy)
 	if !wantsOrder && !wantsFuel && !wantsBearer && !wantsDiscard && !wantsUntap && !wantsSearch && !wantsKeep && !wantsX {
 		return legal.Options{}, Input{}
 	}
@@ -54,6 +55,8 @@ func (r *Runner) enumerationOrder() (legal.Options, Input) {
 		opts.FullestTargetSets = wantsFullest && fullest.FullestTargetSets()
 		// #8408: and the smallest set holding each best card of a set rule.
 		opts.SmallestSetPerCard = wantsSmallest && smallest.SmallestSetPerCard()
+		// #8590: and every answer to the London mulligan's bottom pick.
+		opts.EveryOpeningBottom = wantsBottoms && bottoms.EveryOpeningBottom()
 	}
 	if wantsFuel {
 		opts.OrderCostFuel = pricer.CostFuelPrice(in)

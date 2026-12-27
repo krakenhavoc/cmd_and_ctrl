@@ -167,3 +167,44 @@ func TestOpeningBottomOnlyWhileMulligansAreOpen(t *testing.T) {
 func arcaneSignetCard(id string) protocol.CardView {
 	return rock(id, 0, "Arcane Signet", "{2}", protocol.ManaAbilityView{TapCost: true, Produced: "{W|U|B|R|G}"})
 }
+
+// #8590 (Config.OpeningBottomPlays): seed 10000101, three mulligans in,
+// two of seven go to the bottom. The bot kept three lands with two
+// four-drops and bottomed both three-drops; with the switch on a
+// three-drop stays.
+func TestOpeningBottomKeepsAPlayForItsLands(t *testing.T) {
+	const choiceID = "choice-london"
+	hand := []protocol.CardView{
+		basic(cardID(1), "Forest", "{G}"),
+		typed(cardID(2), "Topography Tracker", "{2}{G}", "Creature — Merfolk Scout", 2, 2),
+		basic(cardID(3), "Forest", "{G}"),
+		typed(cardID(4), "Ripjaw Raptor", "{2}{G}{G}", "Creature — Dinosaur", 4, 5),
+		typed(cardID(5), "Hulking Raptor", "{2}{G}{G}", "Creature — Dinosaur", 5, 3),
+		basic(cardID(6), "Plains", "{W}"),
+		typed(cardID(7), "Ranging Raptors", "{2}{G}", "Creature — Dinosaur", 2, 3),
+	}
+	pick := handChoice(choiceID, "London mulligan — put 2 cards from your hand on the bottom of your library", 2, 2, hand...)
+	pick.ChooseDestination = "library_bottom"
+	v := newView([]protocol.PlayerView{newSeat(0, withHand(hand...)), newSeat(1)}, withChoice(pick))
+	v.MulligansOpen = true
+	var moves []legal.Move
+	for i := range hand {
+		for j := i + 1; j < len(hand); j++ {
+			moves = append(moves, choiceMove(t, 0, choiceID, fmt.Sprintf("bottom %s + %s", hand[i].Name, hand[j].Name),
+				map[string]any{"card_ids": []string{hand[i].InstanceID, hand[j].InstanceID}}))
+		}
+	}
+	in := input(0, v, moves...)
+	pick2 := func(on bool) string {
+		cfg := heuristic.DefaultConfig()
+		cfg.OpeningBottomPlays = on
+		return chose(t, in, decide(t, heuristic.NewWithConfig(cfg), in))
+	}
+	if got := pick2(true); got == "bottom Topography Tracker + Ranging Raptors" || got == "bottom Ripjaw Raptor + Hulking Raptor" ||
+		got == "bottom Forest + Forest" || got == "bottom Forest + Plains" {
+		t.Errorf("on: chose %q, want three lands, a three-drop and a four-drop kept", got)
+	}
+	if got := pick2(false); got != "bottom Topography Tracker + Ranging Raptors" {
+		t.Errorf("off: chose %q, want the old pick, both three-drops", got)
+	}
+}

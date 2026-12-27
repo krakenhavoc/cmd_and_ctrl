@@ -196,6 +196,13 @@ func (g *Game) EnchantedControllerOf(source Card) uuid.UUID {
 // Merseine), on the battlefield. Every caller of MayActivate asks through
 // here: the activation, the enumerator and the view. Caller holds g.mu.
 func (g *Game) MayActivateForEffect(player uuid.UUID, source Card, zone ZoneKind, ab ActivatedAbilityShape, origin AbilityOrigin) bool {
+	// CR 801.6: a player can't activate the activated abilities of an
+	// object outside their range of influence (an Emperor table, ADR
+	// 0250 §11). An object is placed with its controller (CR 801.2d), so
+	// this only ever refuses an "any player may activate" row and its kin.
+	if !g.objectWithinInfluenceLocked(player, &source, zone) {
+		return false
+	}
 	if ab.EnchantedControllerOnly && zone == ZoneBattlefield {
 		who := g.EnchantedControllerOf(source)
 		return who != uuid.Nil && who == player

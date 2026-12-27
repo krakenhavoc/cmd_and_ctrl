@@ -24,7 +24,7 @@ import "github.com/google/uuid"
 //
 // Caller must hold g.mu.
 func (g *Game) heldCastableLocked(controller uuid.UUID, c *Card, zone ZoneKind) bool {
-	if g.activePlayerIDLocked() == controller && g.mainPhaseAheadLocked() {
+	if g.IsActiveTeamPlayerLocked(controller) && g.mainPhaseAheadLocked() { // tap67 (#8599): a teammate's turn is theirs too
 		return true
 	}
 	return g.heldInstantSpeedLocked(controller, c, zone)

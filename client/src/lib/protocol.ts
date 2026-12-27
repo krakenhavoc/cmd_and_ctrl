@@ -3404,6 +3404,12 @@ export interface PlayerView {
   // 809.3a), 2 for an emperor and 1 for a general; absent at a table
   // without limited ranges. Public.
   range_of_influence?: number;
+  // #8605: the other players within that range, in seat order (CR
+  // 801.2c: counted as the turn began); absent without limited ranges.
+  in_range?: string[];
+  // #8605: the opponents seated next to the player, the only ones they
+  // may attack (CR 809.3c); absent at a table without the rule.
+  attack_neighbours?: string[];
   // S82 #5458 (Rainbow Dash): the player's coolness, a percentage;
   // absent at 0%. Not a counter. Public.
   coolness?: number;

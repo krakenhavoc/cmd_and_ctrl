@@ -28,6 +28,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordCipher},
 		Targets:         effects.TargetCardInGraveyard("target creature card from your graveyard", effects.YouOwn(), effects.Creature()),
+		Purpose:         effects.ForTargets(effects.Reanimates(0)),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.ReturnFirstLegalGraveyardTargetToBattlefieldTapped(ctx.Game, item)
 		},
