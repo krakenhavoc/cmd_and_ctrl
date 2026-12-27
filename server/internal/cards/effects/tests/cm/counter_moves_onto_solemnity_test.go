@@ -78,3 +78,14 @@ func TestForgottenAncientKeepsItsCountersUnderSolemnity(t *testing.T) {
 	effectstest.AnswerNumber(t, g, me.ID, 2)
 	cmsKept(t, g, ancient, bear)
 }
+
+func TestAetherbornMarauderMovesNothingUnderSolemnity(t *testing.T) {
+	g, from, _ := cmsBoard(t, "Bear With Counters", "Creature — Bear", "")
+	me := g.Seats[0]
+	marauder := effectstest.Cmdr2B23Cast(t, g, "Aetherborn Marauder", "Creature — Aetherborn Rogue", cmdr2AetherbornOracle, 2, 2)
+	effectstest.PassPriorityAroundTable(t, g)
+	if effectstest.PayAmountPrompt(g, me.ID) != nil {
+		effectstest.AnswerNumber(t, g, me.ID, 2)
+	}
+	cmsKept(t, g, from, marauder)
+}
