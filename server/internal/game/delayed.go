@@ -461,6 +461,10 @@ func (g *Game) ScheduleDelayedTriggerForEffect(dt DelayedTrigger) uuid.UUID {
 	if len(dt.Cards) > 0 {
 		queued.Cards = append([]uuid.UUID(nil), dt.Cards...)
 	}
+	// CR 603.7c: the listed cards are the objects they are now.
+	if len(dt.Params.Objects) == 0 {
+		queued.Params.Objects = g.pinDelayedCardsLocked(&dt)
+	}
 	g.DelayedTriggers = append(g.DelayedTriggers, &queued)
 	return queued.ID
 }

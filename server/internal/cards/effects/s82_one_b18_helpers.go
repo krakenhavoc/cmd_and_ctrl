@@ -16,7 +16,7 @@ import (
 // card is returned only if it is still in a graveyard (CR 603.7c), to the
 // battlefield under its owner's control (ReturnFromGraveyard's zero
 // Controller).
-var MeliraReturnListedBody = game.SimpleDelayedBody("melira/return-listed-to-the-battlefield", meliraReturnListedToBattlefield)
+var MeliraReturnListedBody = game.SimpleDelayedBody("melira/return-listed-to-the-battlefield", meliraReturnListedToBattlefield).PinsCards(game.ZoneGraveyard)
 
 func meliraReturnListedToBattlefield(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)

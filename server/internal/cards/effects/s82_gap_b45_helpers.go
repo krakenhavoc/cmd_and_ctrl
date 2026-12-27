@@ -113,7 +113,7 @@ func printedGapB45TarmogoyfToken() TokenTemplate {
 // GapB45DesertWarfareReturnBody is Desert Warfare's delayed body: each
 // listed card still in its owner's graveyard is put onto the battlefield
 // under the delayed trigger's controller's control.
-var GapB45DesertWarfareReturnBody = game.SimpleDelayedBody("desert-warfare/put-listed-onto-the-battlefield", gapB45PutListedOntoBattlefield)
+var GapB45DesertWarfareReturnBody = game.SimpleDelayedBody("desert-warfare/put-listed-onto-the-battlefield", gapB45PutListedOntoBattlefield).PinsCards(game.ZoneGraveyard)
 
 func gapB45PutListedOntoBattlefield(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
@@ -136,7 +136,7 @@ func gapB45PutListedOntoBattlefield(g *game.Game, item *game.StackItem) error {
 // token is the one listed target; the payment is asked as the delayed
 // trigger resolves (CR 118.12) and declining, or being short, sacrifices
 // it. A token that has gone, or one whose mana value is zero, asks nothing.
-var GapB45SatyaSacrificeBody = game.SimpleDelayedBody("satya-aetherflux-genius/sacrifice-unless-energy", gapB45SatyaSacrifice)
+var GapB45SatyaSacrificeBody = game.SimpleDelayedBody("satya-aetherflux-genius/sacrifice-unless-energy", gapB45SatyaSacrifice).PinsCards(game.ZoneBattlefield)
 
 func gapB45SatyaSacrifice(g *game.Game, item *game.StackItem) error {
 	for _, t := range item.Targets {

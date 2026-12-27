@@ -35,7 +35,7 @@ var spinalEmbraceSacrifice = game.SimpleDelayedBody("s82-gap-b141/spinal-embrace
 		}
 	}
 	return nil
-})
+}).PinsCards(game.ZoneBattlefield)
 
 var spinalEmbraceLife = effects.CardTail("s82-gap-b141/spinal-embrace-life", func(ctx *effects.Context, o game.TailOutcome) error {
 	if !effects.OneWentThisWay(o) || o.Tail.N <= 0 {

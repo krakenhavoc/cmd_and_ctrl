@@ -101,7 +101,7 @@ func OldB356ForestsPT(label string) game.StaticAbility {
 // cards from a graveyard to the battlefield tapped under their owners'
 // control (Phytotitan). A card that is no longer in a graveyard, or that has
 // left and come back, is a different object and is left alone (CR 400.7).
-var OldB356ReturnListedTappedBody = game.SimpleDelayedBody("old-b356/return-listed-tapped", oldB356ReturnListedTapped)
+var OldB356ReturnListedTappedBody = game.SimpleDelayedBody("old-b356/return-listed-tapped", oldB356ReturnListedTapped).PinsCards(game.ZoneGraveyard)
 
 func oldB356ReturnListedTapped(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
