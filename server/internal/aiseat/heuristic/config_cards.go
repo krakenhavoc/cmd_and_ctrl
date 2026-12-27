@@ -360,6 +360,12 @@ type CardFlowConfig struct {
 	// ScryBySources. On in DefaultConfig; off in BaselineConfig and the
 	// arena's `heuristic-drawfitflat`.
 	DrawFitsMana bool
+	// LateSmallBodies has a surveil price a small creature with nothing but
+	// its body and its mana as a late land once the bot has the mana it
+	// wants (late_small_body.go, #9162): one kept Elvish Mystic on top on
+	// thirteen sources. Needs DrawFitsMana. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:LateSmallBodies`.
+	LateSmallBodies bool
 	// DrawKeepsInstants has that price give an instant the bot can cast at
 	// least a card (Weights.Hand), as a card picked into hand has
 	// (libraryPickValue, #7331): a one-mana Swords to Plowshares was worth
@@ -621,6 +627,8 @@ func cardFlowDefaults(c *CardFlowConfig) {
 	c.ScryBySources = true
 	// #7331: the next draw reads the lands in hand and the reach.
 	c.DrawFitsMana = true
+	// #9162: nor is a 1/1 worth a draw on turn thirteen.
+	c.LateSmallBodies = true
 	// #7331: an instant it can cast is worth a card.
 	c.DrawKeepsInstants = true
 	// #6593: a draw of X, of a count or of a pile is priced by its
@@ -756,6 +764,7 @@ func cardFlowBaseline(c *CardFlowConfig) {
 	c.PriceSurveil = false
 	c.ScryBySources = false
 	c.DrawFitsMana = false
+	c.LateSmallBodies = false
 	c.DrawKeepsInstants = false
 	c.PriceCountedDraws = false
 	c.PriceSubtypeCountedDraws = false
