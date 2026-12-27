@@ -3811,6 +3811,13 @@ export const LABEL_SPECS = {
     owners: [`${BOARD}HoverZoomOverlay.svelte`],
     doc: "the hover zoom's hint under a two-faced card's inset, on pointer devices only (#4106): holding Shift shows the other face big",
   }),
+  cardZoomClose: label({
+    name: "Press Z or Escape to close.",
+    kind: "text",
+    role: "status",
+    owners: [`${BOARD}HoverZoomOverlay.svelte`],
+    doc: "the last words a screen reader hears when Z opens a card's zoom, after the card's text",
+  }),
   // -- The draftable sets page (ADR 0222 §4, #5437) --
   draftPlayBooster: label({
     name: "Play booster",

@@ -485,6 +485,7 @@ registered, or when this file is stale.
 | `awayWait` | `Keep waiting` | button | text | `lib/away.ts` | the away offer's third answer: hide the offer for another away time |
 | `takeBackSeat` | `Take it back` | button | text | `lib/components/board/StandInBanner.svelte` | the banner a player sees on their own seat while a bot plays it: they play it again (ADR 0177 §6) |
 | `holdShiftToFlip` | `Hold Shift to flip` | note | text | `lib/components/board/HoverZoomOverlay.svelte` | the hover zoom's hint under a two-faced card's inset, on pointer devices only (#4106): holding Shift shows the other face big |
+| `cardZoomClose` | `Press Z or Escape to close.` | status | text | `lib/components/board/HoverZoomOverlay.svelte` | the last words a screen reader hears when Z opens a card's zoom, after the card's text |
 | `draftPlayBooster` | `Play booster` | generic | text | `lib/draftSets.ts` | the draftable sets page: a set whose packs are modelled on a play booster (sets released from February 2024 on) |
 | `draftDraftBooster` | `Draft booster` | generic | text | `lib/draftSets.ts` | the draftable sets page: a set whose packs are modelled on a draft booster (sets before play boosters) |
 | `draftRatingsCredit` | `Card ratings from 17Lands` | link | text | `lib/components/draft/DraftRatingsBar.svelte` | the credit 17Lands' data is used on: shown wherever a 17Lands rating shows beside a draft card; links to 17lands.com (the owner's condition, 2026-11-11) |
