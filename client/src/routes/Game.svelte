@@ -231,7 +231,6 @@
   import BotFeed from "../lib/components/BotFeed.svelte";
   import Icon from "../lib/components/Icon.svelte";
   import { zoomKey } from "../lib/touchInspect";
-  import { keepFocus } from "../lib/keepFocus";
   import {
     back as backTargeting,
     cancel as cancelTargeting,
