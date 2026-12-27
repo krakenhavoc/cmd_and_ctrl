@@ -51,3 +51,31 @@ Tests: `heuristic/flicker_loss_test.go` (counters, the bot's Aura, an opponent's
 Aura, −1/−1 counters, a Hangarback Walker that a flicker can't save, Equipment
 charged once, Sword of Hearth and Home's pick declined with the switch and taken
 without). A flicker of a creature with nothing to lose keeps its price.
+
+## The rest: triggers, "you may" and planeswalkers
+
+`Config.DeclineOwnFlicker` and `Config.OwnFlickerResetsLoyalty`, and 37 cards that
+now declare their flicker. Base: develop `3eb6676594`.
+
+| run | result |
+|---|---|
+| `boteval strength --no-games` | 2768 / 2959, no new miss |
+| `strength --no-suite --seeds 12 --seed 8223600`, on against `heuristic-without:DeclineOwnFlicker+OwnFlickerResetsLoyalty+OwnFlickersPriced` | 14 / 24, 58.3% (95% CI 38.8%–75.5%) |
+| the same, `--seed 8223700`, on against `heuristic-without:DeclineOwnFlicker` | 12 / 24, 50.0% (95% CI 31.4%–68.6%) |
+
+No stalls. The table was `audit-blink,orzhov-aristocrats,audit-blink,gruul-counters`,
+where `audit-blink` is a local 100-card white-blue flicker list under Yorion, Sky
+Nomad (not in the repository; the built-in decks hold almost none of these cards).
+
+**What the games show.** No difference either way. The change is rare: with the
+prompts logged, the first run declined at most 4 of about 80, Restoration Angel on
+a Walking Ballista with one counter and Conjurer's Closet on a Yorion that would
+have lost what it wore. **The second run declined none**, so its 12 of 24 says
+nothing about the switch. The declared cards can't be switched off, so
+`OwnFlickersPriced` off stands in for the old flat price; it also turns off the
+flickers priced before this change.
+
+Tests: `heuristic/own_flicker_prompt_test.go` (each kind of loss, a save from a
+removal under the trigger, loyalty) and `aiseat/own_flicker_prompt_test.go`, which
+plays Soulherder's end step with Hangarback Walker as its only target on the real
+engine: the Walker keeps its counters with the switch and dies without it.
