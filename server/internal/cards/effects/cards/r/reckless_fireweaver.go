@@ -25,9 +25,7 @@ func init() {
 		Name:         "Reckless Fireweaver",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return effects.IsArtifactEnteredUnderYourControl(ev, source, g)
-			}, "Reckless Fireweaver — 1 damage to each opponent", effects.Do(effects.DamageEachOpponent{N: 1})),
+			effects.On(game.EventETB, effects.AnotherArtifactEnteredUnderYourControl, "Reckless Fireweaver — 1 damage to each opponent", effects.Do(effects.DamageEachOpponent{N: 1})),
 		},
 	})
 }

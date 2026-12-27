@@ -23,9 +23,7 @@ func init() {
 		Name:         "Salivating Gremlins",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return effects.IsArtifactEnteredUnderYourControl(ev, source, g)
-			}, label, func(g *game.Game, item *game.StackItem) error {
+			effects.On(game.EventETB, effects.AnotherArtifactEnteredUnderYourControl, label, func(g *game.Game, item *game.StackItem) error {
 				return effects.SocB27ThisGetsAndGains(effects.NewContext(g, item), 2, "trample", "Salivating Gremlins")
 			}),
 		},

@@ -26,9 +26,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return effects.IsArtifactEnteredUnderYourControl(ev, source, g)
-			}, "Rook Turret — you may draw a card; if you do, discard a card",
+			effects.On(game.EventETB, effects.AnotherArtifactEnteredUnderYourControl, "Rook Turret — you may draw a card; if you do, discard a card",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.MayChoice{
 						Question: "Rook Turret — draw a card, then discard a card?",
