@@ -80,6 +80,10 @@ type AwayPresence interface {
 	// SeatPresence is "" for a present seat, protocol.PresenceOffline
 	// or protocol.PresenceHidden otherwise, and since when.
 	SeatPresence(game, seat uuid.UUID) (state string, since time.Time)
+	// SeatLastAway is the last time the seat stopped being present, or
+	// was first shown as away, and zero when neither has happened. A
+	// seat that has since come back keeps it.
+	SeatLastAway(game, seat uuid.UUID) time.Time
 	// RefreshPresence sends every viewer of the game a fresh frame.
 	RefreshPresence(game uuid.UUID)
 }
@@ -296,18 +300,24 @@ func (l *Lobby) TickAway() {
 	l.away.mu.Unlock()
 }
 
-// presenceChanged reports whether t's seats' presence differs from what
-// the last tick saw, and remembers it.
+// presenceChanged reports whether anyone at t may hold a frame with the
+// wrong presence on it, and remembers what it saw. That is when a seat's
+// presence differs from what the last tick saw, and when a seat has been
+// away since then even if it is back (#9132): a frame sent in between
+// said it was gone. On the first look at a table, which is what a server
+// restart makes of every table, any seat that has been away counts.
 func (l *Lobby) presenceChanged(p AwayPresence, t awayTable) bool {
 	var b strings.Builder
+	anyAway := false
 	for _, seat := range t.watched {
-		state, since := p.SeatPresence(t.id, seat)
+		state, _ := p.SeatPresence(t.id, seat)
 		b.WriteString(seat.String())
 		b.WriteByte('=')
 		b.WriteString(state)
-		if state != "" {
+		if last := p.SeatLastAway(t.id, seat); !last.IsZero() {
+			anyAway = true
 			b.WriteByte('@')
-			b.WriteString(strconv.FormatInt(since.Unix(), 10))
+			b.WriteString(strconv.FormatInt(last.UnixNano(), 10))
 		}
 		b.WriteByte(';')
 	}
@@ -319,7 +329,10 @@ func (l *Lobby) presenceChanged(p AwayPresence, t awayTable) bool {
 	}
 	old, ok := l.away.seen[t.id]
 	l.away.seen[t.id] = sig
-	return ok && old != sig
+	if !ok {
+		return anyAway
+	}
+	return old != sig
 }
 
 // refreshMovable recomputes t's movable seats and, when they or anyone's
