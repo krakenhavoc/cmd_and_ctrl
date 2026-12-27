@@ -78,7 +78,8 @@ func (g *Game) GainControlForEffect(sourceID, target, controller uuid.UUID, d Du
 // ALL OR NOTHING (CR 701.12a): both objects are checked before
 // either effect is registered, and if either has left the
 // battlefield no control is exchanged at all — the function returns
-// false having changed nothing.
+// false having changed nothing. Two permanents controlled by the same
+// player are not exchanged either (CR 701.12b).
 //
 // ONE EFFECT, ONE TIMESTAMP (CR 613.7). The two halves are two
 // entries in the registry because they apply to two different
@@ -104,6 +105,12 @@ func (g *Game) ExchangeControlForEffect(sourceID, a, b uuid.UUID, label string) 
 	}
 	aTo, bTo := cb.Controller, ca.Controller
 	if aTo == uuid.Nil || bTo == uuid.Nil {
+		return false
+	}
+	// CR 701.12b: two permanents one player controls exchange nothing.
+	// Registering "you control this" twice would not be nothing: it would
+	// outlast the Act of Treason that lent the player one of them.
+	if aTo == bTo {
 		return false
 	}
 	// #6203, CR 701.12b: a half that can't happen means no exchange.
