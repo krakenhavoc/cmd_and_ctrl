@@ -36,6 +36,11 @@ func init() {
 				Layer:            game.Layer4Type,
 				AppliesTo:        SkyknightSquireHasThreeCounters,
 				StartsAtCounters: SkyknightSquireThirdCounter,
+				// It reaches only the Squire, and only by its count of
+				// +1/+1 counters (#8723).
+				SelfOnly:               true,
+				WhileOwnCounter:        game.CounterPlusOne,
+				WhileOwnCounterAtLeast: 3,
 				Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
 					if !HasFold(c.Subtypes, "Knight") {
 						c.Subtypes = append(c.Subtypes, "Knight")
@@ -47,6 +52,11 @@ func init() {
 				Layer:            game.Layer6Ability,
 				AppliesTo:        SkyknightSquireHasThreeCounters,
 				StartsAtCounters: SkyknightSquireThirdCounter,
+				// It reaches only the Squire, and only by its count of
+				// +1/+1 counters (#8723).
+				SelfOnly:               true,
+				WhileOwnCounter:        game.CounterPlusOne,
+				WhileOwnCounterAtLeast: 3,
 				Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
 					c.Abilities = game.AppendKeywordAbility(c.Abilities, "flying")
 				},
