@@ -1,6 +1,8 @@
 package heuristic
 
 import (
+	"strconv"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
@@ -13,12 +15,13 @@ import (
 // from the stack. A phased-out permanent is treated as though it does not
 // exist (CR 702.26b), so a phased-out attacker leaves combat (CR 506.4)
 // and deals no combat damage. judged105, seed 10550302 round 7: the bot's
-// Adeline (11/4), Archangel of Thune, Usher of the Fallen, an Ape and nine
-// Humans attacked a seat on 13 with one untapped 4/4. That seat cast
+// Adeline (11/4), Archangel of Thune, Usher of the Fallen, an Ape and seven
+// 1/1 Humans attacked a seat on 13 with one untapped 4/4. That seat cast
 // Chaos Warp at Adeline, and the bot answered with Teferi's Protection
 // (+10.24, "saves my permanents from the stack"). Every attacker phased
-// out and the seat lived. Without Adeline the attack was still 19 power
-// against one blocker.
+// out and the seat lived. Without Adeline the attack was still 15 power
+// against one 4/4, and Adeline's trigger on the stack was making one more
+// 1/1 Human attacking that seat: 13 through, exactly lethal.
 //
 // With the switch on, in the declare attackers or declare blockers step
 // of the bot's own turn, a shield that declares SurvivePhasesOut saves
@@ -29,7 +32,12 @@ import (
 //   - once blocks are declared, by the unblocked attackers' combat damage
 //     and a blocked trampler's excess over its blockers' toughness;
 //   - before, by the attackers that player's untapped creatures can't
-//     stop (unblockedAt, crackUnblocked's matching at that defender);
+//     stop (unblockedAt, crackUnblocked's matching at that defender),
+//     with the tokens a "whenever you attack" or "whenever this creature
+//     attacks" trigger of the bot's still on the stack makes attacking
+//     each opponent (stackAttackTokens: Adeline's Human, as
+//     attack_tokens.go counts it before the attack, a 1/1 each). The
+//     trigger resolves whatever happens to its source;
 //
 // by its life, or by 21 commander damage from one commander. An attack
 // the stack's threats break is left to the shield's price as before: the
@@ -69,11 +77,56 @@ func (p *Policy) phaseShieldForfeitsKill(st *state, pv *protocol.PurposeView) bo
 		if def == nil || def.Eliminated {
 			continue
 		}
-		if st.ownAttackKills(target, def, byTarget[target]) {
+		atk := byTarget[target]
+		if st.step == "declare_attackers" {
+			atk = append(atk, st.stackAttackTokens(target)...)
+		}
+		if st.ownAttackKills(target, def, atk) {
 			return true
 		}
 	}
 	return false
+}
+
+// stackAttackTokens is the creature tokens the bot's per-opponent attack
+// triggers still on the stack make attacking def, as 1/1 stand-ins. The
+// trigger's row is the one on its source whose label is the item's.
+func (st *state) stackAttackTokens(def string) []*protocol.CardView {
+	var out []*protocol.CardView
+	for i := range st.view.StackItems {
+		it := &st.view.StackItems[i]
+		if it.Controller != st.me || it.Kind != "triggered" {
+			continue
+		}
+		src := st.bf[it.SourceCardID]
+		if src == nil || src.Unimplemented {
+			continue
+		}
+		for ri := range src.AbilityRows {
+			r := &src.AbilityRows[ri]
+			pp := r.Purpose
+			if r.Kind != "triggered" || r.Label != it.Label || pp == nil || !pp.PerOpponent ||
+				pp.Fires != "you_attack" && pp.Fires != "self_attacks" {
+				continue
+			}
+			for k := 0; k < pp.CreatureTokens; k++ {
+				out = append(out, &protocol.CardView{
+					InstanceID:      it.ID + ":token:" + strconv.Itoa(k),
+					Name:            "Token",
+					Controller:      st.me,
+					Owner:           st.me,
+					TypeLine:        "Token Creature",
+					Power:           1,
+					Toughness:       1,
+					IsToken:         true,
+					Tapped:          true,
+					AttackingTarget: def,
+				})
+			}
+			break
+		}
+	}
+	return out
 }
 
 // ownAttackKills reports whether the bot's attackers at player target
