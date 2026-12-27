@@ -120,8 +120,8 @@ func TestLandsWantedNeedTheSwitchAndTheModel(t *testing.T) {
 	if got := p.newState(in).landsWanted(p.cfg); got != p.cfg.LandsWanted {
 		t.Errorf("no model: %d, want LandsWanted %d", got, p.cfg.LandsWanted)
 	}
-	if BaselineConfig().LandsWantedReadsLibrary {
-		t.Error("want the switch off in BaselineConfig")
+	if BaselineConfig().LandsWantedReadsLibrary || !DefaultConfig().LandsWantedReadsLibrary {
+		t.Error("want the switch off in BaselineConfig and on in DefaultConfig")
 	}
 }
 
