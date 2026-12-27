@@ -618,6 +618,23 @@ func TestB35ErthaJoMakesAMercenaryAndCopiesAbilitiesThatTargetACreature(t *testi
 	}
 }
 
+// "A creature" is a permanent (CR 109.2): Deathrite Shaman's "target creature
+// card from a graveyard" targets a card, so Ertha Jo doesn't copy it.
+func TestErthaJoDoesNotCopyAnAbilityThatTargetsAGraveyardCard(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	effectstest.B12Push(g, me.ID, "Ertha Jo, Frontier Mentor", "Legendary Creature — Kor Advisor", b35ErthaJoOracle, 2, 4)
+	shaman := effectstest.PushCatalogPermanent(g, me.ID, "Deathrite Shaman", "Creature — Elf Shaman", effectstest.B05DeathriteShamanOracle, false)
+	dead := effectstest.Batch01GraveyardCard(me, "Dead Bear", "Creature — Bear")
+	effectstest.AdvanceToMain(t, g)
+	if err := g.ActivateCatalogAbility(me.ID, shaman, 2, game.ActivateAbilityParams{Targets: effectstest.B16TargetCard(dead)}); err != nil {
+		t.Fatal(err)
+	}
+	if n := len(g.StackMeta); n != 1 {
+		t.Errorf("%d abilities on the stack, want only the Shaman's", n)
+	}
+}
+
 func TestB35JoleneMakesOneTreasureForABigAttackAndPingsForATreasure(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	me, opp := g.Seats[0], g.Seats[1]
