@@ -52,19 +52,24 @@ func TestAnswersNowOwnTriggerOnTopHoldsNoCombatMatch(t *testing.T) {
 }
 
 // TestAnswersNowOwnTriggerOverAnOpponentsItem: since #7859 an opponent's
-// item below changes nothing. The combat matches again, in the same step,
-// once the seat's trigger has resolved.
+// item below changes nothing. Since #7924 the opponent's harmless item
+// holds nothing once it is on top either: the combat matches again, in the
+// same step, on the empty stack.
 func TestAnswersNowOwnTriggerOverAnOpponentsItem(t *testing.T) {
 	b, striker := strikerAttackBoard(t)
 	theirs := battlefieldCard(b.g, b.other, creature("Their Bear", "{1}{G}", 2, 2))
-	pushAbilityAW(b.g, b.other, theirs, game.StackItemTriggered, "Their Bear — an attack trigger", nil)
+	below := pushAbilityAW(b.g, b.other, theirs, game.StackItemTriggered, "Their Bear — an attack trigger", nil)
 	mine := pushAbilityAW(b.g, b.seat, b.bear, game.StackItemTriggered, "Warmonger — the attacking creature gains menace", nil)
 	if got := strikerVerdict(t, b.g, b.seat, striker, legal.KindActivate); got != "false" {
 		t.Errorf("first strike under your own trigger over an opponent's: answers_now %s, want false", got)
 	}
 	b.g.WithWriteLock(func() { delete(b.g.StackMeta, mine) })
+	if got := strikerVerdict(t, b.g, b.seat, striker, legal.KindActivate); got != "false" {
+		t.Errorf("first strike once your own trigger has resolved, under their harmless trigger: answers_now %s, want false", got)
+	}
+	b.g.WithWriteLock(func() { delete(b.g.StackMeta, below) })
 	if got := strikerVerdict(t, b.g, b.seat, striker, legal.KindActivate); got != "true" {
-		t.Errorf("first strike once your own trigger has resolved: answers_now %s, want true", got)
+		t.Errorf("first strike once both triggers have resolved: answers_now %s, want true", got)
 	}
 }
 
