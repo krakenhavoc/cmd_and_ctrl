@@ -706,7 +706,7 @@ type BodyConfig struct {
 	CounterWarByStake bool
 	// CounterWarGuardsLethal never keeps a counter that would protect a
 	// spell the bot cast this turn as its lethal line (lethalLine) from
-	// an opponent's counter (counter_war_lethal.go, #6770 / bot241: an
+	// an opponent's counter (counter_war_lethal.go, #8964: an
 	// Overrun that killed a seat, Force of Negation'd while Counterspell
 	// was held for +3.00). Off (the baseline and the arena's
 	// `heuristic-without:CounterWarGuardsLethal`) the war is priced by
