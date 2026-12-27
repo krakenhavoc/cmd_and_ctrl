@@ -30,8 +30,9 @@ in hand, the Bears is the bait.
 | both | 52 | 25 of 48 decided | 52.1% (38.3–65.5%) | 1 (1/0) / 23 |
 | `boteval strength --seeds 4` vs the pin `7f9090ce8b6f`, develop `405d940444` | 24 | 14 | 58.3% (38.8–75.5%), Elo +58 | 6 (4/2) / 6 |
 | the same, branch (every game the same winner on the same turn) | 24 | 14 | 58.3% (38.8–75.5%), Elo +58 | 6 (4/2) / 6 |
+| both again after rebasing on develop `ede40e876e` (roll-up 133, #8626, #8639): develop and branch | 24 each | 14 | 58.3% (38.8–75.5%), Elo +58, every game the same | 6 (4/2) / 6 |
 
-Suite: 2762 / 2956 on both, the same misses, 0 new. The games cannot separate
+Suite: 2762 / 2956 on both, the same misses, 0 new, on both develops. The games cannot separate
 the switch from noise: a held modal key spell beside a bigger key spell, at a
 counter risk over 40%, is rare. It is kept because it removes a clearly wrong
 decision, the card the bot holds being cast in its weakest form, and changes
