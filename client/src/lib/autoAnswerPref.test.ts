@@ -13,6 +13,7 @@ import {
   canRemember,
   newAutoAnswerEntries,
   newAutoAnswersPrefState,
+  resetAutoAnswersPrefState,
   rememberedRule,
   ruleFor,
   withRule,
@@ -92,7 +93,7 @@ describe("autoAnswersToSend", () => {
     ]);
     // The same stale frame: not re-sent.
     expect(autoAnswersToSend(st, view(undefined), "me", want)).toBeNull();
-    // Caught up, then the server lost it (an older snapshot): again.
+    // Caught up.
     autoAnswersToSend(
       st,
       view([
@@ -102,6 +103,12 @@ describe("autoAnswersToSend", () => {
       "me",
       want,
     );
+    // The seat changed after that: another device did it, so it stands
+    // (#8775).
+    expect(autoAnswersToSend(st, view(undefined), "me", want)).toBeNull();
+    // A new connection may be to a server restored from an older
+    // snapshot: again.
+    resetAutoAnswersPrefState(st);
     expect(autoAnswersToSend(st, view(undefined), "me", want)).not.toBeNull();
     // Clearing every rule sends an empty list.
     const st2 = newAutoAnswersPrefState();

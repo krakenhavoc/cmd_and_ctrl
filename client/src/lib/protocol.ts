@@ -100,6 +100,7 @@ export const ErrorCode = {
   // player was away. Nothing was applied; the player takes the seat
   // back first (the Take it back banner).
   StandIn: "stand_in",
+  StaleSeq: "stale_seq",
 } as const;
 
 export type ErrorCodeValue = (typeof ErrorCode)[keyof typeof ErrorCode];
@@ -377,6 +378,9 @@ export interface ActionPayload {
   type: string;
   player?: string;
   params?: unknown;
+  // The seq a pass_priority was decided on (#8774): refused with
+  // `stale_seq` once the table has moved past it.
+  if_seq?: number;
 }
 
 // SnapshotPayload is the server's authoritative view of the game,

@@ -453,6 +453,7 @@ produced.
 | `payload.type` | string | yes | One of the action types in the table below. |
 | `payload.player` | string (UUID) | conditional | See the per-action `player required` column in the catalog below. Required for most "a specific player does X" actions; omitted for actions that operate on a specific card by instance ID (`tap`, `untap`, `move_card`, `add_counter`, `set_commander_damage`) and for game-wide actions (`pass_priority`, `pass_turn`). |
 | `payload.params` | object | conditional | Action-specific parameters, shape depends on `type`. See the table. |
+| `payload.if_seq` | number | no | `pass_priority` only (#8774); every other action ignores it. The `seq` of the snapshot the pass was decided on. If the table has moved past it, the pass is refused with `stale_seq` and nothing is applied: decide again from the newer snapshot. The browser sends it on every pass it makes by itself, so a seat open on two devices is not passed twice; a pass the player clicks carries none. |
 
 **Pace:** a seat may send 240 actions at once and 5 a second after that,
 counted per seat and not per connection. Past it the server holds each action
@@ -1775,6 +1776,9 @@ The server's away clock looks at every table every 5 seconds and sends
 a table a frame at its current `seq` when anyone's presence, or a
 `movable` mark, changed. A frame at the same `seq` is the same game,
 with fresher presence.
+
+**`stale_seq` error (#8774).** A `pass_priority` that named an `if_seq`
+the table has moved past. Nothing is applied.
 
 **`stand_in` error.** An `action` from a connection bound to a seat a
 bot is playing is refused with `code: "stand_in"`, and nothing is
