@@ -5714,6 +5714,12 @@ export interface PurposeView {
   // #7617: an upkeep trigger makes the player whose upkeep it is sacrifice
   // one permanent of this kind (Sheoldred, Whispering One).
   player_sacrifices?: "creature";
+  // #8951: a cast trigger makes each player, its controller among them,
+  // sacrifice the X its source was cast for, of this kind, and the source
+  // enters with counters_per_sacrificed +1/+1 counters for each
+  // (Gluttonous Hellkite 2).
+  each_player_sacrifices_x?: "creature";
+  counters_per_sacrificed?: number;
   // #7617: a state trigger sacrifices its source while its controller
   // controls no other permanent whose type line has all these words, space
   // separated (Covetous Dragon "artifact", Ronom Serpent "snow land").

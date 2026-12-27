@@ -561,6 +561,15 @@ type AnswerConfig struct {
 	// #7653). Off (the baseline and the arena's
 	// `heuristic-without:PriceEnterEdicts`) it is left out.
 	PriceEnterEdicts bool
+	// PriceCastEdictX prices a creature whose cast trigger makes each
+	// player sacrifice the X it is cast for (Purpose.EachPlayerSacrificesX:
+	// Gluttonous Hellkite) with what the opponents lose, less what the bot
+	// and its teammates do, plus the counters those creatures put on it,
+	// and has the enumerator offer each X that is worth more than every
+	// smaller one (cast_edict_x.go, #8951). Off (the baseline and the
+	// arena's `heuristic-without:PriceCastEdictX`) every X is the bare
+	// body, and only the largest is offered.
+	PriceCastEdictX bool
 	// PriceEnterDestroys prices a permanent whose enters trigger destroys
 	// a target artifact or enchantment (Purpose.EntersDestroys) with the
 	// best opposing pick it has (enter_destroy.go, #7716). On in
@@ -1222,6 +1231,8 @@ func answerDefaults(c *AnswerConfig) {
 	// #7653: and its edict, its counted size, its offspring copy and the
 	// counters its own attack doubles.
 	c.PriceEnterEdicts = true
+	// #8951: and a cast trigger's, at the X it is cast for.
+	c.PriceCastEdictX = true
 	// #7716: and Loran's artifact or enchantment.
 	c.PriceEnterDestroys = true
 	// #7654: enters steals, first-main rows and token doublers.
@@ -1528,6 +1539,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.PriceXLifeSweeps = false
 	c.PriceEnterRemoval = false
 	c.PriceEnterEdicts = false
+	c.PriceCastEdictX = false
 	c.PriceEnterDestroys = false
 	c.PriceEnterSteals = false
 	c.StealAtCheapestX = false

@@ -3467,6 +3467,10 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
 - **Draws, lands, tutors and tokens** are declared for the curated decks'
   cards (`TestCuratedDeckPurposes` in `internal/decks`). An amount that
   is X or counted at resolution is not declared.
+- **"When you cast this spell, each player sacrifices X creatures"** is
+  `effects.TriggerCastEdictX(n, WhenYouCastThisSpell(…))`: n is the +1/+1
+  counters the source enters with for each creature so sacrificed
+  (Gluttonous Hellkite 2, #8951), 0 for none. A bot then prices the X.
 - **`DeathPayoff`** goes on the triggered row that pays out when a
   creature its controller controls dies (Blood Artist, Grave Pact).
 - **`TriggeredAbility.DamagedPayoff`** (not a purpose field) marks a
