@@ -84,6 +84,23 @@ describe("waitingOnViewer", () => {
     const discard = { discard_pending: { [OTHER]: 1 }, ...control(ME, OTHER) };
     expect(waitingOnViewer(view(discard), ME)).toBe(true);
   });
+  it("waits for each player to be ready between two games of a match", () => {
+    // The board is still the finished game's: the winner holds its priority,
+    // and the loser is out of it.
+    const between = (seat: number, ready: number[], over: Record<string, unknown> = {}) =>
+      view({
+        seats: [
+          { id: ME, seat, ...over },
+          { id: OTHER, seat: 1 - seat },
+        ],
+        turn: { priority_holder: 0 },
+        match: { best_of: 3, sideboarding: { ready } },
+      });
+    expect(waitingOnViewer(between(0, []), ME)).toBe(true);
+    expect(waitingOnViewer(between(0, [0]), ME)).toBe(false);
+    expect(waitingOnViewer(between(1, [0], { eliminated: true }), ME)).toBe(true);
+    expect(waitingOnViewer(between(1, [0, 1], { eliminated: true }), ME)).toBe(false);
+  });
   it("is false while a bot plays the viewer's seat", () => {
     const seats = [{ id: ME, stand_in: { tier: "heuristic", since: "" } }, { id: OTHER }];
     const mine = { turn: { priority_holder: 0 }, pending_choices: [{ chooser: ME }] };

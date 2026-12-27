@@ -6,6 +6,7 @@
 // pending-choice and discard queues the modals are driven by).
 
 import { applyFavicon, rootFaviconColours } from "./favicon";
+import { sideboardingOf } from "./match";
 import { openingRollAsk, openingRollModel } from "./openingRoll";
 import { controlledByViewer, controllerOfViewer } from "./playingAs";
 import type { GameView } from "./protocol";
@@ -27,7 +28,12 @@ export function waitingOnViewer(
   if (!view || !viewerID || view.state !== "active") return false;
   const seat = view.seats?.find((s) => s.id === viewerID);
   // While a bot plays the seat (ADR 0177), the table waits on the bot.
-  if (!seat || seat.eliminated || seat.stand_in) return false;
+  if (!seat || seat.stand_in) return false;
+  // Between two games of a match (ADR 0222) the board is the last game's,
+  // its priority and its loser included; what is owed is saying ready.
+  const sideboarding = sideboardingOf(view);
+  if (sideboarding) return !sideboarding.ready.includes(seat.seat);
+  if (seat.eliminated) return false;
   if (view.opening_roll) {
     const ask = openingRollAsk(openingRollModel(view), view.seats, seat.seat, false);
     return ask.kind === "roll" || ask.kind === "choose";
