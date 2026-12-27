@@ -38,6 +38,9 @@ func init() {
 		OracleID:     "240e85d3-e495-4877-8609-4b4056c402f7",
 		Name:         "Victimize",
 		Completeness: effects.CompletenessFull,
+		// #8543: two returns, tapped, for one creature sacrificed as it
+		// resolves.
+		Purpose: effects.ForTargets(effects.ReanimatesUnder(0, game.ReturnTerms{Cards: 2, SacrificesCreature: true, Tapped: true})),
 		Targets: effects.TargetCardInGraveyard("two target creature cards in your graveyard",
 			effects.Creature(), effects.YouOwn()).WithCount(2, 2),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

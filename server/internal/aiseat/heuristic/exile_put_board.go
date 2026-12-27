@@ -90,7 +90,7 @@ func returnsCreatureOnEntry(c *protocol.CardView) bool {
 			continue
 		}
 		for _, t := range *r.Purpose.Targets {
-			if t.Reanimates {
+			if t.Reanimates && t.ReturnTerms == nil {
 				return true
 			}
 		}

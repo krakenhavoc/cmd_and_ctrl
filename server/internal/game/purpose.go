@@ -2390,6 +2390,12 @@ type TargetPurpose struct {
 	// creature it is for one turn (its attack and its enters effect), as
 	// unearth is priced, not as a permanent it keeps.
 	ReanimatesForTurn bool
+	// ReturnTerms is set beside Reanimates when the return comes with a
+	// condition or a charge the plain flag does not say (#8543):
+	// Victimize's sacrifice, Footsteps of the Goryo's end step. Nil is an
+	// unconditional return the caster keeps. A reader that does not know
+	// the terms must not count the return.
+	ReturnTerms *ReturnTerms
 	// Exiles is set when the spell or ability exiles the picked card from
 	// its graveyard (#4559): Lion Sash and Scavenging Ooze. The bot prices
 	// the pick by what the exile takes away, not as a card it could use:
@@ -2597,6 +2603,40 @@ type TargetPurpose struct {
 	// Daredevil. Declared only on a clause that picks a card in a
 	// graveyard.
 	CastsThisTurn bool
+}
+
+// ReturnTerms is TargetPurpose.ReturnTerms (#8543): what a declared
+// reanimation asks for, or takes back, beside putting the picked card
+// onto the battlefield. Each field is the printed clause; the zero value
+// of a field is "the card does not say so".
+type ReturnTerms struct {
+	// Cards is the exact number of cards the clause names, when that is
+	// more than one: Victimize's "choose two target creature cards" is 2,
+	// and it can't be cast with fewer (CR 601.2c). An "up to" clause
+	// leaves it out.
+	Cards int
+	// SacrificesCreature: the return happens only if its controller
+	// sacrifices a creature as the spell resolves (Victimize). It is not a
+	// cost: the spell can be cast with no creature and then does nothing.
+	SacrificesCreature bool
+	// Tapped: the returned cards enter tapped (Victimize).
+	Tapped bool
+	// SacrificedAtEndStep: the returned creature is sacrificed at the
+	// beginning of the next end step and gains no haste (Footsteps of the
+	// Goryo). ReanimatesForTurn is the other one-turn return, with haste
+	// and an exile.
+	SacrificedAtEndStep bool
+	// OffMainBlight: outside its controller's own main phase the spell
+	// then blights this much (CR 701.68a), the returned creature among the
+	// choices (Dose of Dawnglow 2).
+	OffMainBlight int
+	// MaxManaValue is the greatest mana value a card the clause names may
+	// have (Proclamation of Rebirth 1). Zero is no limit.
+	MaxManaValue int
+	// KickedGainsLife is set beside Purpose.LosesLifeTargetManaValue when a
+	// cast that pays the card's one kicker gains its controller that much
+	// life instead (Sheoldred's Restoration).
+	KickedGainsLife bool
 }
 
 // What Purpose.SizeCounts names (#6699): the permanents of a kind its

@@ -32,7 +32,7 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 func (p *Policy) graveyardPlanOf(st *state, ch *protocol.PendingChoiceView) graveyardPlan {
 	pl := st.graveyardPlanFor(p.cfg, ch)
 	if !p.cfg.GraveyardPickReturnedWorth || st.seat == nil {
-		return pl
+		return p.withConditionalReturns(st, ch, pl)
 	}
 	pl.worth = func(c *protocol.CardView) float64 { return p.returnedPermanentValue(st, c) }
 	pl.best = 0
@@ -41,5 +41,5 @@ func (p *Policy) graveyardPlanOf(st *state, ch *protocol.PendingChoiceView) grav
 			pl.best = max(pl.best, pl.worth(g))
 		}
 	}
-	return pl
+	return p.withConditionalReturns(st, ch, pl)
 }

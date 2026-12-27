@@ -2300,6 +2300,13 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	} else {
 		v -= life
 	}
+	// #8543 (conditional_returns.go): Victimize's sacrifice, and nothing
+	// returned without one.
+	if cost, declined := p.returnTermsCost(st, card, cp); declined != "" {
+		return emptyReturnValue, declined
+	} else {
+		v -= cost
+	}
 	// #6793 (symmetric_damage.go): Descent into Avernus kills whoever
 	// has the least life first.
 	if p.symmetricDamageLoses(st, card) {

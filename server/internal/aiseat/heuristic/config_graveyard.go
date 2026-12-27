@@ -289,6 +289,17 @@ type GraveyardConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:PriceTopCreatureReturns`.
 	PriceTopCreatureReturns bool
+	// PriceConditionalReturns reads a declared reanimation that comes with
+	// terms (TargetPurpose.ReturnTerms: Victimize, Footsteps of the Goryo,
+	// Sheoldred's Restoration, Dose of Dawnglow, Proclamation of Rebirth):
+	// its cast is priced by the returns less what the terms take, and
+	// declined with nothing to sacrifice, and the plans around it
+	// (searches, discards, fuel, tutors) count it (conditional_returns.go,
+	// #8543). Off (the baseline and
+	// `heuristic-without:PriceConditionalReturns`) such a card reads as
+	// one that declares no return. On in DefaultConfig; off in
+	// BaselineConfig.
+	PriceConditionalReturns bool
 	// PriceGraveyardReturns prices a graveyard row that declares
 	// returns_source (encore, unearth, Skeleton Crew) by the creature it
 	// gets back, in place of the flat ActivateBase (#7009,
@@ -498,6 +509,7 @@ func graveyardDefaults(c *GraveyardConfig) {
 	// #8541: Corpse Dance by its top creature card, and not into an
 	// empty graveyard.
 	c.PriceTopCreatureReturns = true
+	c.PriceConditionalReturns = true
 	// #7009: encore, unearth and Skeleton Crew by what they return.
 	c.PriceGraveyardReturns = true
 	// #8024: the cap keeps a graveyard's biggest cards.
@@ -626,6 +638,7 @@ func graveyardBaseline(c *GraveyardConfig) {
 	c.PriceEnterReanimation = false
 	c.EnterReanimateAnyGraveyard = false
 	c.PriceTopCreatureReturns = false
+	c.PriceConditionalReturns = false
 	c.PriceGraveyardReturns = false
 	c.GraveyardTargetOrder = false
 	c.DrainCountsReturns = false

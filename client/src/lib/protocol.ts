@@ -5930,6 +5930,24 @@ export interface ExileLendsView {
   new?: number;
 }
 
+/** The conditions and charges of a declared reanimation (#8543). */
+export interface ReturnTermsView {
+  /** Exactly this many cards, when more than one. */
+  cards?: number;
+  /** Only if its controller sacrifices a creature as it resolves. */
+  sacrifices_creature?: boolean;
+  /** The returned cards enter tapped. */
+  tapped?: boolean;
+  /** Sacrificed at the beginning of the next end step, with no haste. */
+  sacrificed_at_end_step?: boolean;
+  /** Outside its controller's own main phase it then blights this much. */
+  off_main_blight?: number;
+  /** The greatest mana value a returned card may have. */
+  max_mana_value?: number;
+  /** A kicked cast gains the life an unkicked one loses. */
+  kicked_gains_life?: boolean;
+}
+
 // TargetPurposeView is what a spell or an ability does to the target
 // picked for clause `slot` (ADR 0126, amendment of 2026-10-08). The
 // player amounts are that player's. Bot data; every amount is absent
@@ -5968,6 +5986,8 @@ export interface TargetPurposeView {
   reanimates?: boolean;
   // #7331: that card's power must be less than the row's source's (Mirko).
   lesser_power?: boolean;
+  // #8543: what that return asks for or takes back; absent for a plain one.
+  return_terms?: ReturnTermsView;
   // #6699: the picked graveyard card returns to the battlefield if its mana
   // value is within its controller's experience counters, else to hand.
   returns_within_experience?: boolean;

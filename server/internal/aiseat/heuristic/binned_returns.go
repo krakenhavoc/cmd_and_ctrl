@@ -76,7 +76,7 @@ func freeReturn(r *protocol.AbilityRowView) *protocol.TargetPurposeView {
 		return nil
 	}
 	for i := range *r.Purpose.Targets {
-		if e := &(*r.Purpose.Targets)[i]; e.Reanimates || e.ReturnsWithinExperience {
+		if e := &(*r.Purpose.Targets)[i]; e.Reanimates && e.ReturnTerms == nil || e.ReturnsWithinExperience {
 			return e
 		}
 	}

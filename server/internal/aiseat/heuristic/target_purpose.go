@@ -292,6 +292,12 @@ func (p *Policy) pricedTargetsGross(st *state, targets []targetRef, entryOf func
 				priced = true
 				continue
 			}
+			// #8543: a return with terms (conditional_returns.go).
+			if v, ok := p.returnTermsPick(st, t.ID, e); ok {
+				cards += v
+				priced = true
+				continue
+			}
 			// #7901: Whip of Erebos's return for the turn, as unearth
 			// is priced (reanimate_engine.go).
 			if v, ok := p.reanimateForTurnValue(st, t.ID, e); ok {
