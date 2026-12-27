@@ -15436,8 +15436,9 @@ Activated: []ActivatedAbility{{ …, Effect: func(g *game.Game, item *game.Stack
 
 `Hideaway` looks, asks for the one card, exiles it face down as
 `FaceDownHidden` linked to the permanent OBJECT and bottoms the rest at
-random; `PlayHiddenCard` grants the free play of the card THAT object
-hid. The link is an object reference, so a triggered payoff captures
+random; `PlayHiddenCard` offers the free play of the card THAT object
+hid, while the ability resolves: a spell is cast then or stays hidden,
+and so is a land (#9082). The link is an object reference, so a triggered payoff captures
 `game.ObjectRefOf(*source)` in its `Build` (Rabble Rousing) rather than
 re-reading the source at resolution. The three Lorwyn lands are a table
 in `hideaway_lands.go`; a new land of the same shape is a row.
