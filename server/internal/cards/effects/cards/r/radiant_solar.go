@@ -30,8 +30,10 @@ func init() {
 			effects.On(game.EventETB, radiantSolarEntered, effects.VentureLabel("Radiant Solar"), effects.Venture),
 		},
 		Activated: []effects.ActivatedAbility{{
-			Label:   "{W}, Discard this card: Venture into the dungeon and you gain 3 life.",
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Label: "{W}, Discard this card: Venture into the dungeon and you gain 3 life.",
+			// #8338: the discard ventures once; the bot charges the
+			// card it throws away (venture_hand_row.go).
+			Purpose: game.Purpose{Answers: game.AnswerValue, Ventures: 1},
 			Cost:    game.AbilityCost{Mana: "{W}", DiscardSelf: true},
 			Zones:   []game.ZoneKind{game.ZoneHand},
 			Effect:  effects.Venturing(effects.GainLife{Amount: 3}),
