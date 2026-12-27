@@ -167,6 +167,13 @@ type ChoiceConfig struct {
 	// `heuristic-without:CursePicksLastingSeat`), the pick is priced as
 	// burn: the finishing bonus at a seat on 3.
 	CursePicksLastingSeat bool
+	// PactPicksWeakestSeat prices an Aura that draws cards for the player
+	// it enchants as well as for the bot (Purpose.EnchantedPlayerDraws:
+	// Tenuous Truce) by the bot's cards less that seat's share of the
+	// opponents' threat, with no leader premium (pact_player.go, #9072).
+	// Off (the baseline and `heuristic-without:PactPicksWeakestSeat`), it
+	// is priced as a Curse and goes on the table leader.
+	PactPicksWeakestSeat bool
 	// OrderDamageReplacements answers a CR 616.1 replacement-order prompt
 	// whose options all modify damage (double, triple, prevent half,
 	// prevent N, prevent all) with the order that leaves the least damage
@@ -339,6 +346,8 @@ func choiceDefaults(c *ChoiceConfig) {
 	c.PlayerBulletHelpsPick = true
 	// bot132: a Curse goes on a seat that keeps it.
 	c.CursePicksLastingSeat = true
+	// #9072: and a pact on the seat its cards help least.
+	c.PactPicksWeakestSeat = true
 	// #7460: damage replacements in the order that leaves the least.
 	c.OrderDamageReplacements = true
 	// judged37: a keep-one-of-each sweep takes all but the kept set.
@@ -401,6 +410,7 @@ func choiceBaseline(c *ChoiceConfig) {
 	c.PriceOpponentGifts = false
 	c.PlayerBulletHelpsPick = false
 	c.CursePicksLastingSeat = false
+	c.PactPicksWeakestSeat = false
 	c.OrderDamageReplacements = false
 	c.PriceKeepOneOfEach = false
 	c.PickCountsTargetsPermanents = false

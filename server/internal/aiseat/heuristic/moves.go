@@ -1848,6 +1848,11 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 			targetV -= hs
 		}
 	}
+	// #9072: a pact that draws for its player too is no Curse
+	// (pact_player.go).
+	if pv, ok := p.pactTargetsValue(st, card, targets); ok {
+		targetV = pv
+	}
 	var v float64
 	// effectV is what the resolved spell itself is worth, which each
 	// storm copy repeats (#8334, storm_copies.go).

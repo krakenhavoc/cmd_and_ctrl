@@ -45,14 +45,21 @@ func (st *state) cursedSeatValue(cfg Config, seat string) float64 {
 	if seat == st.me {
 		return tapsNoneDeclined
 	}
-	share := 1.0
-	if e := st.evals[seat]; e != nil && !e.CantLoseLife {
-		bar := float64(st.lifeBar(int(cursedLifeShare * StartingLife)))
-		if bar > 0 {
-			share = min(1, max(0, float64(e.Life))/bar)
-		}
+	return cfg.DamageToPlayer * st.leaderBoost(cfg, seat) * st.lastingShare(seat)
+}
+
+// lastingShare is how much of a lasting life total seat has: 1 from
+// cursedLifeShare of a starting life up, in proportion below.
+func (st *state) lastingShare(seat string) float64 {
+	e := st.evals[seat]
+	if e == nil || e.CantLoseLife {
+		return 1
 	}
-	return cfg.DamageToPlayer * st.leaderBoost(cfg, seat) * share
+	bar := float64(st.lifeBar(int(cursedLifeShare * StartingLife)))
+	if bar <= 0 {
+		return 1
+	}
+	return min(1, max(0, float64(e.Life))/bar)
 }
 
 // curseTargetDelta is what the cast's player picks are worth as a Curse

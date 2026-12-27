@@ -5558,6 +5558,9 @@ export interface PurposeView {
   yes_spell_tax?: number;
   // #3309: on an Aura card, what it does to the permanent it enchants.
   aura?: "benefit" | "harm" | string;
+  // #9072: on each turn of the player this Aura enchants, that player and
+  // the Aura's controller each draw this many cards (Tenuous Truce 1).
+  enchanted_player_draws?: number;
   // #3712: the card may be cast as though it had flash and is sacrificed
   // at the next cleanup step when it was. Absent otherwise.
   flash_cleanup_sacrifice?: boolean;
