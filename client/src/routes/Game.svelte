@@ -149,6 +149,7 @@
   import AttackLifeModal from "../lib/components/board/AttackLifeModal.svelte";
   import CombatCostModal from "../lib/components/board/CombatCostModal.svelte";
   import GameLogPanel from "../lib/components/board/GameLogPanel.svelte";
+  import { keepFocus } from "../lib/keepFocus";
   import ActionDock from "../lib/components/board/ActionDock.svelte";
   import PhaseDisplay from "../lib/components/board/PhaseDisplay.svelte";
   import TutorialCoach from "../lib/components/tutorial/TutorialCoach.svelte";
@@ -1812,6 +1813,14 @@
   // S31 sub-PR 0: the public game log drawer. Local to the tab —
   // whether you have the log open is not table state.
   let showGameLog = $state(false);
+  let gameLogButton: HTMLButtonElement | undefined = $state();
+  // Closing takes the drawer's own controls off the page. A keyboard focus
+  // in it goes to the bar's button; dropped to the page, the same Space
+  // would be Next.
+  function toggleGameLog(): void {
+    if (showGameLog) keepFocus(() => gameLogButton);
+    showGameLog = !showGameLog;
+  }
   // ADR 0121 §5: the ⋯ menu's "Roll a d6", "Roll a d20" and "Flip a
   // coin". Not a game action, so it is sent straight to the client: it
   // ends no bluff and no stack hold. The items wait 2 s after the
@@ -3057,7 +3066,7 @@
       toggleBluff: () => {
         pressBluff();
       },
-      toggleGameLog: () => (showGameLog = !showGameLog),
+      toggleGameLog,
       drawCard: draw,
       sortHand: () => {
         requestNextHandSort();
@@ -3770,7 +3779,8 @@
         aria-pressed={showGameLog}
         aria-label={showGameLog ? "close game log" : "open game log"}
         title={`game log — what has happened at the table${keyHint(keys.toggleGameLog)}`}
-        onclick={() => (showGameLog = !showGameLog)}><Icon name="scroll" size={17} /></button
+        bind:this={gameLogButton}
+        onclick={toggleGameLog}><Icon name="scroll" size={17} /></button
       >
       <button
         class="ibtn"
@@ -3890,7 +3900,7 @@
       {viewerID}
       overStage={dockShown && stageUp}
       dockHeight={dockShown ? dockSize.h : 0}
-      onClose={() => (showGameLog = false)}
+      onClose={toggleGameLog}
     />
   {/if}
 

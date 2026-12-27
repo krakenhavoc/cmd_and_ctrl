@@ -12,6 +12,7 @@
 // board is a stub that renders the strip Game.svelte hands it.
 
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { tick } from "svelte";
 
 import { PROTOCOL_VERSION, type CardView, type GameView, type PlayerView } from "./protocol";
 import { session, type Session } from "./session";
@@ -316,6 +317,19 @@ describe("the opening hand, as a dock sheet (decision 2)", () => {
     expect(log()!.classList.contains("over-stage")).toBe(false);
     click(buttonNamed(dlg, "restore: Your opening hand")!);
     expect(log()!.classList.contains("over-stage")).toBe(true);
+  });
+
+  // The drawer's close button leaves the page with the drawer. A keyboard
+  // focus dropped to the page would make the next Space the dock's Next.
+  it("gives the keyboard focus back to the bar's button when the game log closes", async () => {
+    const c = await mountGame(table());
+    click(c.querySelector<HTMLButtonElement>('button[aria-label="open game log"]')!);
+    const close = c.querySelector<HTMLButtonElement>('aside[aria-label="game log"] .log-close')!;
+    close.focus();
+    click(close);
+    await tick();
+    expect(c.querySelector('aside[aria-label="game log"]')).toBeNull();
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("open game log");
   });
 
   it("asks for a wide sheet, so the seven cards are full size (#2200)", async () => {
