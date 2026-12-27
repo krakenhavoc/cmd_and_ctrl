@@ -19,12 +19,9 @@ func OldB848CreaturesCantAttackUnlessLandSacrificed(colorLetter string) game.Att
 // this enchantment unless you pay <cost>" (Glaciers, Drought): Aura Flux's
 // pay-or-sacrifice, asked of the enchantment's controller.
 func OldB848UpkeepPayOrSacrifice(name, cost string) game.TriggeredAbility {
-	return AtYourUpkeep(name+" — sacrifice this enchantment unless you pay "+cost, func(g *game.Game, item *game.StackItem) error {
-		return UpkeepPayUnless{
-			Chooser:  item.Controller,
-			Cost:     cost,
-			Question: name + " — pay " + cost + " or sacrifice this enchantment?",
-			Else:     UpkeepSacrificeSource,
-		}.Apply(NewContext(g, item))
-	})
+	return AtYourUpkeep(name+" — sacrifice this enchantment unless you pay "+cost, Do(UpkeepPayUnless{
+		Cost:     cost,
+		Question: name + " — pay " + cost + " or sacrifice this enchantment?",
+		Else:     UpkeepSacrificeSource,
+	}))
 }
