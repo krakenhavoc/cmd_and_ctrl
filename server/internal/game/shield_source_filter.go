@@ -96,10 +96,8 @@ const (
 	SourceControllerNotYou SourceControllerRel = "notYou"
 	// SourceControllerOpponents is "sources your opponents control",
 	// "creatures your opponents control" (Thwart the Enemy, Judgment of
-	// Alexander). Every other player is an opponent (CR 102.3; the
-	// engine plays free-for-all), so it is a controller other than you.
-	// Kept apart from SourceControllerNotYou because the two are
-	// different printed words, and a team variant would split them.
+	// Alexander). A teammate's source is not one (CR 102.3), but it
+	// is one of SourceControllerNotYou's.
 	SourceControllerOpponents SourceControllerRel = "opponents"
 	// SourceControllerPlayer is "creatures target opponent controls"
 	// (Encircling Fissure): the source's controller is
@@ -321,7 +319,7 @@ func (g *Game) damageSourceViewLocked(ev *ReplacementEvent) (damageSourceView, b
 // sourceFilterMatches reports whether the source, viewed as the damage
 // would be dealt, passes the record's filter. "You" is the record's
 // controller.
-func sourceFilterMatches(e ScopedEffect, f DamageSourceFilter, v damageSourceView) bool {
+func sourceFilterMatches(g *Game, e ScopedEffect, f DamageSourceFilter, v damageSourceView) bool {
 	for _, q := range f.Except {
 		if v.matches(q) {
 			return false
@@ -354,8 +352,12 @@ func sourceFilterMatches(e ScopedEffect, f DamageSourceFilter, v damageSourceVie
 		}
 	}
 	switch f.Controller {
-	case SourceControllerNotYou, SourceControllerOpponents:
+	case SourceControllerNotYou:
 		if v.controller == uuid.Nil || e.Controller == uuid.Nil || v.controller == e.Controller {
+			return false
+		}
+	case SourceControllerOpponents:
+		if v.controller == uuid.Nil || e.Controller == uuid.Nil || !g.IsOpponent(e.Controller, v.controller) {
 			return false
 		}
 	case SourceControllerPlayer:

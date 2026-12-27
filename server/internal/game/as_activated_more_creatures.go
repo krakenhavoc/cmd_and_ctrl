@@ -16,16 +16,15 @@ package game
 
 // moreCreaturesAsActivatedAdmits is MoreCreaturesAsActivated's gate on one
 // player candidate: true without the flag and on any walk but an
-// announcement's; on one, a player other than the activating controller
-// who controls more creatures than that controller does. In a free-for-all
-// game every other player still in the game is an opponent.
+// announcement's; on one, an opponent of the activating controller, still in
+// the game, who controls more creatures than that controller does.
 //
 // Caller must hold g.mu.
 func (s *TargetSpec) moreCreaturesAsActivatedAdmits(g *Game, src TargetSource, p *Player) bool {
 	if !s.MoreCreaturesAsActivated || !src.announcing {
 		return true
 	}
-	if p == nil || p.ID == src.Controller || p.Eliminated {
+	if p == nil || !g.IsOpponent(src.Controller, p.ID) || p.Eliminated {
 		return false
 	}
 	return g.creaturesControlledByLocked(p.ID) > g.creaturesControlledByLocked(src.Controller)

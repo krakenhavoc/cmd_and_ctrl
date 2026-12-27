@@ -61,5 +61,5 @@ func bridgeFromBelowYourNontokenCreatureDied(ev game.Event, source *game.Card, c
 // opponent's graveyard from the battlefield".
 func bridgeFromBelowOpponentsCreatureDied(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
 	dead, ok := effects.DiedCreature(ev, g)
-	return ok && dead.Owner != source.Controller && effects.FuriousForebearWasInGraveyard(ev, source, ch, g)
+	return ok && g.IsOpponent(source.Controller, dead.Owner) && effects.FuriousForebearWasInGraveyard(ev, source, ch, g)
 }

@@ -105,7 +105,7 @@ var flashCleanupCards = []flashCleanupCard{
 			// CR 702.16n (#4843): the instance spares this Aura, so it is
 			// not the bare token; ask the protection predicate instead.
 			c := fcStats(t, g, h, 2, 2)
-			if !game.ProtectedFrom(&c, &game.Characteristic{Colors: []string{"R"}}) {
+			if !game.ProtectedFrom(nil, &c, &game.Characteristic{Colors: []string{"R"}}) {
 				t.Errorf("host is not protected from red")
 			}
 		},

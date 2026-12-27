@@ -35,7 +35,7 @@ func GapB220OpponentsYouAreAttacking(g *game.Game, you uuid.UUID) int {
 		if c.Controller != you || c.AttackingTarget == uuid.Nil {
 			continue
 		}
-		if p := g.DefendingPlayerForAttackForEffect(c.AttackingTarget); p != uuid.Nil && p != you {
+		if p := g.DefendingPlayerForAttackForEffect(c.AttackingTarget); p != uuid.Nil && g.IsOpponent(you, p) {
 			seen[p] = true
 		}
 	}

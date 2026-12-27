@@ -39,7 +39,7 @@ func BbdWheneverAttacksWithAnotherWarrior(label string, effect Effect) game.Trig
 // planeswalker or battle) other than the source's controller.
 func BbdCounteredCreatureAttacksAnOpponent(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 	opp := AttackedPlayer(g, ev)
-	if opp == uuid.Nil || opp == source.Controller {
+	if opp == uuid.Nil || !g.IsOpponent(source.Controller, opp) {
 		return false
 	}
 	c, ok := g.LookupCardForEffect(ev.CardID)

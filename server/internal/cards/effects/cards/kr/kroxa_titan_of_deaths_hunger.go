@@ -57,7 +57,7 @@ var kroxaTitanLosesLife = game.RegisterPromptRunThen("prompt-run/kroxa-titan-of-
 	controller := r.Carry[0]
 	discarded := r.Discards()
 	for _, p := range g.Seats {
-		if p == nil || p.Eliminated || p.ID == controller {
+		if p == nil || p.Eliminated || !g.IsOpponent(controller, p.ID) {
 			continue
 		}
 		nonland := false

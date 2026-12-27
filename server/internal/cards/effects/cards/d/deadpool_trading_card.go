@@ -44,8 +44,8 @@ func init() {
 			Cost:    effects.Plus(effects.ManaCost("{3}"), effects.SacrificeThis()),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
-				for _, opp := range ctx.Opponents() {
-					if err := (effects.DrawCards{Player: opp, N: 1}).Apply(ctx); err != nil {
+				for _, other := range ctx.OtherPlayers() {
+					if err := (effects.DrawCards{Player: other, N: 1}).Apply(ctx); err != nil {
 						return err
 					}
 				}

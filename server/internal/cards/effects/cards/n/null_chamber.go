@@ -90,7 +90,7 @@ func nullChamberAsEnters(card *game.Card, ctx *effects.Context) error {
 	you := card.Controller
 	var opponents []uuid.UUID
 	for _, p := range g.Seats {
-		if p != nil && !p.Eliminated && p.ID != you {
+		if p != nil && !p.Eliminated && g.IsOpponent(you, p.ID) {
 			opponents = append(opponents, p.ID)
 		}
 	}

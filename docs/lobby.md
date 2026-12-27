@@ -184,7 +184,8 @@ table, so it reaches a real result (owner decision 2): the sweep turns
 the play-out on, and off again when a person's seat has a socket, which
 also turns it off at once on connecting. The table's own pace setting
 is never changed, and the one-hour close stays as the backstop for a
-game that stalls.
+game that stalls. One such game plays out fast at a time (`MaxPlayOuts`); the
+others keep their pace and take a turn on a later sweep.
 
 **The Discord join at the connection cap.** `GET /auth/discord/callback`
 is a browser navigation, so a JSON 503 would be shown as a blank page. At
@@ -2948,6 +2949,11 @@ are answered `409` on a started game.
   `{"error": "removed from table"}`, a reconnect is refused at the
   WebSocket upgrade, and a bot seat route or a reclaim link cannot be
   reached with the old token.
+- A **signed-in** person stays signed in (#8859). The one thing their old
+  token is still good for is [`POST /me/session`](#post-mesession-adr-0110-1-items-5-and-6-s55),
+  which answers it with an identity-only session: no seat, the same
+  expiry. The client asks for it as soon as it reads the `401` above. A
+  guest has no sign-in behind the seat and is refused there too.
 - Its open WebSockets are closed with code **1000** and reason
   `removed from table` (see [protocol.md, close codes](protocol.md#close-codes-which-ones-redial)).
   The client shows "You were removed from this table" rather than a
@@ -4256,6 +4262,10 @@ No body.
 `principal`, `player_id`), with no embedded `game`, and a `Set-Cookie` for
 `token`.
 
+- **A removed seat or spectator** (#8859): a session every other route
+  refuses with `removed from table`. The answer is a new `identified`
+  session for the same person, with no game and no seat, that expires when
+  the old one would have. It is never renewed on the way.
 - **Not yet half spent:** the same token and expiry the caller sent. This
   is the reinstall.
 - **Renewed:** a new token for the **same principal**. Its role, `user_id`,
@@ -5996,8 +6006,8 @@ with the same answer, `This table can't take your reservation` (**403**).
 
 **Doors-open** (§1). The table is created as the host's (its creator, and
 its named host until they sit down), with the plan's name and create
-options: Planechase, the last setup's settings (not its bots: the seats are
-held), the voice room, #lfg and results. Nobody is seated, the host
+options: Planechase, Casual, the last setup's settings (not its bots: the
+seats are held), the voice room, #lfg and results. Nobody is seated, the host
 included. Opening skips the open-table cap and the create rate limit but
 not the load cap: a full server is tried every minute until the grace
 ends, and then the plan is `missed`. After a restart, a plan more than an
@@ -6156,6 +6166,7 @@ part by start.
   "name": "Friday pod", "starts_at": 1793998800000, "zone": "America/New_York",
   "players": 4, "length_minutes": 180,
   "voice_room": true, "lfg": true, "results": false, "planechase": false,
+  "casual": false,
   "setup": "last", "fill_bots": true,
   "friends": ["<user uuid>"]
 }

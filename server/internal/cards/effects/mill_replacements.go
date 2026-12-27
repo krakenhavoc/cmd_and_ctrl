@@ -71,14 +71,14 @@ type MillBecomes struct {
 func (m MillBecomes) Build() game.ReplacementEffect {
 	return game.ReplacementEffect{
 		Watches: []game.EventKind{game.EventMill},
-		AppliesTo: func(ev *game.ReplacementEvent, _ *game.Game, src *game.Card) bool {
+		AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
 			if ev.Kind != game.RepEventMill || ev.MillCount <= 0 {
 				// Already replaced down to nothing, or never a count:
 				// "one or more cards" is the printed condition and
 				// there is no mill left to replace.
 				return false
 			}
-			return m.scopeMatches(ev.MillPlayer, src)
+			return m.scopeMatches(g, ev.MillPlayer, src)
 		},
 		Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 			if m.Count == nil {
@@ -100,15 +100,13 @@ func (m MillBecomes) Build() game.ReplacementEffect {
 
 // scopeMatches answers "is this a mill this card cares about?".
 //
-// Anyone-else rather than a seat-by-seat opponent check, the posture
-// OpponentsSpell takes: the game has no teams, so every other player at
-// a Commander table is an opponent, and a source with no controller
-// (a fixture, a token mid-construction) matches nobody rather than
-// everybody.
-func (m MillBecomes) scopeMatches(miller uuid.UUID, src *game.Card) bool {
+// "Opponents" is CR 102.3's: a teammate's mill is not one. A source with
+// no controller (a fixture, a token mid-construction) matches nobody
+// rather than everybody.
+func (m MillBecomes) scopeMatches(g *game.Game, miller uuid.UUID, src *game.Card) bool {
 	switch m.Scope {
 	case MillsByOpponents:
-		return src != nil && src.Controller != uuid.Nil && miller != src.Controller
+		return src != nil && src.Controller != uuid.Nil && g.IsOpponent(src.Controller, miller)
 	case MillsByController:
 		return src != nil && src.Controller != uuid.Nil && miller == src.Controller
 	}

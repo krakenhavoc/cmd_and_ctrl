@@ -56,7 +56,7 @@ func init() {
 var AnOpponentHasEightCardsInGraveyard = game.ModeCondition("an-opponent-has-eight-cards-in-graveyard",
 	func(g *game.Game, chooser uuid.UUID) bool {
 		for _, p := range g.Seats {
-			if p != nil && p.ID != chooser && !p.Eliminated && p.Graveyard != nil && p.Graveyard.Size() >= 8 {
+			if p != nil && g.IsOpponent(chooser, p.ID) && !p.Eliminated && p.Graveyard != nil && p.Graveyard.Size() >= 8 {
 				return true
 			}
 		}

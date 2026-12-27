@@ -38,6 +38,7 @@ type poolKind uint8
 const (
 	poolPlayers poolKind = iota
 	poolOpponents
+	poolOthers
 )
 
 var (
@@ -50,6 +51,10 @@ var (
 	// Opponents is every opponent of the CHOOSER — "choose an
 	// opponent" (Slithermuse, Skullwinder).
 	Opponents = PlayerPool{kind: poolOpponents}
+
+	// OtherPlayers is everyone but the CHOOSER, a teammate included:
+	// "another player of your choice" (Stardew Valley).
+	OtherPlayers = PlayerPool{kind: poolOthers}
 )
 
 // OpponentsOf is every opponent of `id` rather than of the chooser —
@@ -73,7 +78,7 @@ func (p PlayerPool) Seats(ctx *Context, chooser uuid.UUID) []uuid.UUID {
 		}
 		all = append(all, seat.ID)
 	}
-	if p.kind != poolOpponents {
+	if p.kind == poolPlayers {
 		return all
 	}
 	me := p.of
@@ -82,7 +87,7 @@ func (p PlayerPool) Seats(ctx *Context, chooser uuid.UUID) []uuid.UUID {
 	}
 	out := all[:0:0]
 	for _, id := range all {
-		if PlayerIsAnOpponent(ctx.Game, me, id) {
+		if id != me && (p.kind == poolOthers || PlayerIsAnOpponent(ctx.Game, me, id)) {
 			out = append(out, id)
 		}
 	}

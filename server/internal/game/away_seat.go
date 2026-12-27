@@ -10,7 +10,8 @@ import "github.com/google/uuid"
 // Handing a seat to a bot changes nothing in the rules: the player is
 // still in the game and still owns and controls their objects. The bot
 // drives the seat from outside, as every bot does. So the only engine
-// half of a hand-over, or of taking the seat back, is the log line.
+// half of a hand-over, or of taking the seat back, is the log line, and
+// closing a table vote the absent player had called.
 
 // The EventAwaySeat labels.
 const (
@@ -34,6 +35,11 @@ func (g *Game) NoteAwaySeat(actor, seat uuid.UUID, label string, minutes int) er
 		return ErrPlayerNotFound
 	}
 	g.EmitEvent(Event{Kind: EventAwaySeat, Actor: actor, Target: seat, Label: label, Amount: minutes})
+	// #8843: only its caller ends a table vote, and a bot never does. A
+	// vote left open would also keep anyone else from calling one.
+	if label == AwayStandIn && g.Vote != nil && g.Vote.Initiator == seat {
+		g.endVoteLocked()
+	}
 	return nil
 }
 

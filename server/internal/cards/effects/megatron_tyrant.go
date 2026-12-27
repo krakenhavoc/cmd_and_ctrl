@@ -54,7 +54,7 @@ func init() {
 			{
 				Label: "Megatron, Tyrant — your opponents can't cast spells during combat.",
 				Forbids: func(q game.CastQuery) bool {
-					return q.Source.Controller != q.Controller && InCombatStep(q.Game.Turn.Step)
+					return q.Game.IsOpponent(q.Controller, q.Source.Controller) && InCombatStep(q.Game.Turn.Step)
 				},
 			},
 		},

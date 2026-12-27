@@ -46,7 +46,7 @@ func init() {
 func malignusSize(g *game.Game, source *game.Card) int {
 	best, seen := 0, false
 	for _, p := range g.Seats {
-		if p == nil || p.ID == source.Controller || p.Eliminated {
+		if p == nil || !g.IsOpponent(source.Controller, p.ID) || p.Eliminated {
 			continue
 		}
 		if !seen || p.Life > best {

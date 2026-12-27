@@ -18,8 +18,8 @@ import (
 //
 // White's catch-up engine: two separate end-step triggers, each with
 // an intervening-if against the player whose end step it is. Both
-// watch EventBeginEndStep for an actor other than the controller —
-// every other seat is an opponent — and re-check their condition at
+// watch EventBeginEndStep for an actor who is an opponent of the
+// controller, and re-check their condition at
 // resolution as well as at trigger time (CR 603.4), reading the
 // player whose end step it was off the item's carried trigger context
 // (item.Trigger.Event.Actor, #1223). The land search is "you may", so

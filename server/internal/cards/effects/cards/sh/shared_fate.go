@@ -53,7 +53,7 @@ func init() {
 var sharedFateDraw = game.RegisterDrawInstead("s82-old-b602-shared-fate", func(g *game.Game, drawer, source uuid.UUID, done game.DrawDone) error {
 	var libraries []uuid.UUID
 	for _, p := range g.Seats {
-		if p == nil || p.ID == drawer || p.Eliminated || p.Library == nil || len(p.Library.Cards) == 0 {
+		if p == nil || !g.IsOpponent(drawer, p.ID) || p.Eliminated || p.Library == nil || len(p.Library.Cards) == 0 {
 			continue
 		}
 		libraries = append(libraries, p.ID)

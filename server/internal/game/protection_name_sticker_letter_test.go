@@ -17,7 +17,7 @@ func TestProtectionFromNameStickerLetters(t *testing.T) {
 	knight := &Card{InstanceID: uuid.New(), Name: "Knight in _____ Armor", TypeLine: "Creature — Human Knight",
 		Keywords: []string{ProtectionFromNameStickerLetters}}
 	src := func(name string) *Characteristic { return &Characteristic{Name: name, Types: []string{"creature"}} }
-	if ProtectedFrom(knight, src("Nyxborn Brute")) {
+	if ProtectedFrom(nil, knight, src("Nyxborn Brute")) {
 		t.Fatal("with no name sticker the Knight is protected from nothing")
 	}
 	knight.Stickers = []PlacedSticker{
@@ -29,7 +29,7 @@ func TestProtectionFromNameStickerLetters(t *testing.T) {
 		"Nyxborn Brute": true, "nyx": true, "Bolt": true, "Menace Goblin": false,
 		"_____ Goblin": false, "": false, "Grizzly Bears": false,
 	} {
-		if got := ProtectedFrom(knight, src(name)); got != want {
+		if got := ProtectedFrom(nil, knight, src(name)); got != want {
 			t.Errorf("source %q: protected=%v, want %v", name, got, want)
 		}
 	}

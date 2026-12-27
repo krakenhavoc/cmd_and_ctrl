@@ -99,11 +99,37 @@ class FakeSocket {
     this.emit("close", { code, reason });
     flushSync();
   }
+  selects(): { round: number; pick: number; cards: string[] }[] {
+    return this.sent
+      .map((s) => JSON.parse(s))
+      .filter((f) => f.kind === "draft_select")
+      .map((f) => f.payload);
+  }
   picks(): { id: string; payload: { cards: string[] } }[] {
     return this.sent.map((s) => JSON.parse(s)).filter((f) => f.kind === "draft_pick");
   }
 }
 const socket = (): FakeSocket => FakeSocket.opened[FakeSocket.opened.length - 1];
+
+/** Drags a card of the pack onto the Sideboard. */
+function dragToSide(c: HTMLElement, from: HTMLElement): void {
+  const pointer = (target: Element | Window, type: string, x: number, y: number): void => {
+    const ev = new MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y });
+    Object.defineProperty(ev, "pointerId", { value: 1 });
+    Object.defineProperty(ev, "pointerType", { value: "mouse" });
+    target.dispatchEvent(ev);
+    flushSync();
+  };
+  const sideArea = c.querySelector('[data-testid="draft-picks-side"]')!;
+  document.elementFromPoint = () => sideArea;
+  try {
+    pointer(from, "pointerdown", 10, 10);
+    pointer(window, "pointermove", 200, 300);
+    pointer(window, "pointerup", 200, 300);
+  } finally {
+    delete (document as { elementFromPoint?: unknown }).elementFromPoint;
+  }
+}
 
 async function settle(): Promise<void> {
   for (let i = 0; i < 4; i++) {
@@ -1075,22 +1101,7 @@ describe("the pick screen", () => {
   it("does not carry a refused drag to the Sideboard into a later pick", async () => {
     const mine = card("p1", "Thundertrap Trainer");
     const c = await room(view({ picks: [mine] }));
-    const pointer = (target: Element | Window, type: string, x: number, y: number): void => {
-      const ev = new MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y });
-      Object.defineProperty(ev, "pointerId", { value: 1 });
-      Object.defineProperty(ev, "pointerType", { value: "mouse" });
-      target.dispatchEvent(ev);
-      flushSync();
-    };
-    const sideArea = c.querySelector('[data-testid="draft-picks-side"]')!;
-    document.elementFromPoint = () => sideArea;
-    try {
-      pointer(cardButtons(c)[0], "pointerdown", 10, 10);
-      pointer(window, "pointermove", 200, 300);
-      pointer(window, "pointerup", 200, 300);
-    } finally {
-      delete (document as { elementFromPoint?: unknown }).elementFromPoint;
-    }
+    dragToSide(c, cardButtons(c)[0]);
     const sent = socket().picks();
     expect(sent).toHaveLength(1);
     expect(sent[0].payload).toEqual({ cards: [PACK[0].id] });
@@ -2453,6 +2464,7 @@ describe("Deck view during the draft (#5848 §5)", () => {
         seq: 13,
         pick: 6,
         picks: [...picks, card("p4", "Bonecache Overseer")],
+        picked_for: ["p4"],
         pack: [card("c9", "Plumecreed Escort")],
       }),
     );
@@ -2464,12 +2476,19 @@ describe("Deck view during the draft (#5848 §5)", () => {
     expect(deckPane(c)!.querySelector('[data-move-id="p4"]')).not.toBeNull();
   });
 
-  it("makes no toast on the pack screen", async () => {
+  it("names the card on the pack screen too (#8792)", async () => {
     const c = await room(view({ picks }));
-    socket().frame(
-      "draft",
-      view({ seq: 13, pick: 6, picks: [...picks, card("p4", "Bonecache Overseer")] }),
+    const next = { pick: 6, picks: [...picks, card("p4", "Bonecache Overseer")] };
+    socket().frame("draft", view({ seq: 13, ...next, picked_for: ["p4"] }));
+    expect(text(c.querySelector('[data-testid="draft-toast"]')!)).toBe(
+      "Time ran out. Took Bonecache Overseer for you.",
     );
+  });
+
+  it("makes no toast for a pick the server did not make for the viewer", async () => {
+    const c = await room(view({ picks, picked_for: ["p1"] }));
+    const next = { pick: 6, picks: [...picks, card("p4", "Bonecache Overseer")] };
+    socket().frame("draft", view({ seq: 13, ...next, picked_for: ["p1"] }));
     expect(c.querySelector('[data-testid="draft-toast"]')).toBeNull();
   });
 
@@ -2713,5 +2732,84 @@ describe("colours and curve across the top of Deck view (#5848 §6)", () => {
     expect(kids.indexOf("draft-stats")).toBeGreaterThan(-1);
     expect(kids.indexOf("draft-stats")).toBeLessThan(kids.indexOf("draft-deck-columns"));
     expect(c.querySelectorAll('[data-testid="draft-stats"]').length).toBe(1);
+  });
+});
+
+describe("the card chosen when the timer runs out (#8792)", () => {
+  const chosen = (c: HTMLElement): string[] =>
+    cardButtons(c)
+      .filter((b) => b.getAttribute("aria-pressed") === "true")
+      .map((b) => b.getAttribute("aria-label")!.split(",")[0]);
+
+  it("tells the server what is chosen, changed and cleared", async () => {
+    const c = await room(view());
+    const v = view();
+    const [a, b] = cardButtons(c);
+    click(a);
+    click(b);
+    click(b);
+    const sent = socket().selects();
+    expect(sent.map((s) => s.cards.length)).toEqual([1, 1, 0]);
+    expect(sent[0].cards).not.toEqual(sent[1].cards);
+    expect(sent.every((s) => s.round === v.round && s.pick === v.pick)).toBe(true);
+    expect(socket().picks()).toEqual([]);
+  });
+
+  it("opens on what the server kept, and sends nothing for it", async () => {
+    const id = view().pack![1].id;
+    const c = await room(view({ selected: [id] }));
+    expect(chosen(c)).toHaveLength(1);
+    expect(socket().selects()).toEqual([]);
+  });
+
+  it("keeps what is chosen through Deck view", async () => {
+    const c = await room(view());
+    click(cardButtons(c)[0]);
+    const before = chosen(c);
+    const deck = c.querySelector<HTMLButtonElement>('[data-testid="draft-deck-view-button"]')!;
+    click(deck);
+    expect(chosen(c)).toEqual([]);
+    click(deck);
+    expect(before).toHaveLength(1);
+    expect(chosen(c)).toEqual(before);
+  });
+
+  it("starts the next pack with nothing chosen", async () => {
+    const c = await room(view());
+    click(cardButtons(c)[0]);
+    socket().frame("draft", view({ seq: 13, pick: view().pick! + 1 }));
+    expect(chosen(c)).toEqual([]);
+    expect(socket().selects()).toHaveLength(1);
+  });
+
+  it("sends what is chosen again on a new socket", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const c = await room(view());
+    click(cardButtons(c)[0]);
+    const [first] = socket().selects();
+    const old = socket();
+    old.drop(1006);
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(socket()).not.toBe(old);
+    socket().emit("open", {});
+    socket().frame("draft", view({ seq: 13 }));
+    expect(chosen(c)).toHaveLength(1);
+    expect(socket().selects()).toEqual([first]);
+  });
+
+  it("puts a card dragged to the Sideboard there when the clock takes it", async () => {
+    const c = await room(view({ mode: "pick_two", take: 2, picks: [] }));
+    dragToSide(c, cardButtons(c)[0]);
+    expect(socket().picks()).toEqual([]);
+    const { cards } = socket().selects()[0];
+    const [mine, other] = [PACK.find((p) => p.id === cards[0])!, card("p9", "Mindwhisker")];
+    socket().frame(
+      "draft",
+      view({ seq: 13, pick: 9, picks: [mine, other], picked_for: [mine.id, other.id] }),
+    );
+    const pile = (z: string): string => text(c.querySelector(`[data-testid="draft-picks-${z}"]`)!);
+    expect(pile("side")).toContain(mine.name);
+    expect(pile("main")).toContain(other.name);
+    await afterDrag();
   });
 });

@@ -175,5 +175,5 @@ func S82MomB14OpponentArtifactPutIntoGraveyard(ev game.Event, source *game.Card,
 		return false
 	}
 	controller := LeftUnderControlOf(ev, c)
-	return controller != uuid.Nil && controller != source.Controller
+	return controller != uuid.Nil && g.IsOpponent(source.Controller, controller)
 }

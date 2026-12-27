@@ -57,7 +57,7 @@ func init() {
 				effects.Instruction(func(ctx *effects.Context) error {
 					item := ctx.Item
 					who := item.Trigger.Event.Actor
-					if who == item.Controller {
+					if !ctx.Game.IsOpponent(item.Controller, who) {
 						return nil
 					}
 					p := ctx.Game.PlayerByIDForEffect(who)

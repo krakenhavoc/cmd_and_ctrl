@@ -58,7 +58,7 @@ func gusGamesLost(g *game.Game, src *game.Card) int {
 	you := src.Controller
 	n := 0
 	for _, p := range g.Seats {
-		if p.ID != you {
+		if g.IsOpponent(you, p.ID) {
 			n += g.GamesLostToSinceLastWinLocked(you, p.ID)
 		}
 	}

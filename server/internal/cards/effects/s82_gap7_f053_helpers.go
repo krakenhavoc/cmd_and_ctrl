@@ -45,7 +45,7 @@ var AnOpponentHasAtLeastFiveMoreLife = game.ModeCondition("an-opponent-has-at-le
 		return false
 	}
 	for _, p := range g.Seats {
-		if p.ID != chooser && !p.Eliminated && p.Life >= me.Life+5 {
+		if g.IsOpponent(chooser, p.ID) && !p.Eliminated && p.Life >= me.Life+5 {
 			return true
 		}
 	}

@@ -876,7 +876,10 @@ func (st *state) permanentValue(c *protocol.CardView) float64 {
 
 // Decide is the aiseat.Policy entry point.
 func (p *Policy) Decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, error) {
-	d, _, err := p.decideCapped(ctx, in)
+	d, plan, err := p.decideCapped(ctx, in)
+	if err == nil {
+		d.KeepPrices = p.planKeepPrices(in, d, plan)
+	}
 	return d, err
 }
 

@@ -322,8 +322,7 @@ type EntryCardChoice struct {
 
 	// OpponentsOwn narrows an EntryCardExileToGraveyard's candidates to
 	// the exiled cards an opponent of the chooser owns ("two cards your
-	// opponents own from exile"). Every other player is an opponent in a
-	// free-for-all game. Only meaningful for
+	// opponents own from exile"). Only meaningful for
 	// EntryCardExileToGraveyard.
 	OpponentsOwn bool
 
@@ -537,7 +536,7 @@ func (g *Game) entryChoiceCandidatesLocked(ev *ReplacementEvent, spec *EntryCard
 		// off Owner, never Controller: a card in exile has no controller.
 		if g.Exile != nil {
 			for _, c := range g.Exile.Cards {
-				if !spec.OpponentsOwn || (c.Owner != chooser && c.Owner != uuid.Nil) {
+				if !spec.OpponentsOwn || (c.Owner != uuid.Nil && g.IsOpponent(chooser, c.Owner)) {
 					pool = append(pool, c)
 				}
 			}

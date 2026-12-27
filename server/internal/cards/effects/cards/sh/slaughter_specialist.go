@@ -28,7 +28,7 @@ func init() {
 			effects.On(game.EventETB, effects.Self, "Slaughter Specialist — each opponent creates a 1/1 white Human token",
 				effects.Do(effects.Instruction(func(ctx *effects.Context) error {
 					for _, p := range ctx.Game.Seats {
-						if p == nil || p.Eliminated || p.ID == ctx.Controller() {
+						if p == nil || p.Eliminated || !ctx.Game.IsOpponent(ctx.Controller(), p.ID) {
 							continue
 						}
 						if err := (effects.CreateToken{Controller: p.ID, Template: effects.TokenCard("1/1 white Human"), N: 1}).Apply(ctx); err != nil {
@@ -41,7 +41,7 @@ func init() {
 			// block reads before regular damage when first strike kills it.
 			effects.TriggerWithPurpose(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				dead, ok := effects.DiedCreature(ev, g)
-				return ok && effects.LeftUnderControlOf(ev, dead) != source.Controller
+				return ok && g.IsOpponent(source.Controller, effects.LeftUnderControlOf(ev, dead))
 			}, "Slaughter Specialist — put a +1/+1 counter on Slaughter Specialist",
 				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
 				game.Purpose{Fires: game.FiresOpponentCreatureDies, SourceCounters: 1}),

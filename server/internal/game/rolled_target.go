@@ -125,7 +125,7 @@ func (g *Game) rollForStepLocked(f *pickTargetFrame, idx int) {
 	}
 	var opps []uuid.UUID
 	for _, p := range g.Seats {
-		if p != nil && p.ID != anchor.Controller && !p.Eliminated && g.playerStillInLocked(p.ID) {
+		if p != nil && g.IsOpponent(anchor.Controller, p.ID) && !p.Eliminated && g.playerStillInLocked(p.ID) {
 			opps = append(opps, p.ID)
 		}
 	}

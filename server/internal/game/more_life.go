@@ -12,9 +12,8 @@ import "github.com/google/uuid"
 //	 (Keeper of the Flame)
 //
 // MoreLifeThanChooser is Oath of Druids' creature count (more_creatures_than_chooser.go)
-// read off life: a player other than the clause's chooser, with more life than
-// the chooser has, in a free-for-all game every other player still in it being
-// an opponent. It is judged on every walk, the CR 608.2b re-check included, as
+// read off life: an opponent of the clause's chooser with more life than the
+// chooser has. It is judged on every walk, the CR 608.2b re-check included, as
 // the legal set, the announce check and the re-check are one answer.
 //
 // MoreLifeAsActivated is "as you activate this ability": the totals are read
@@ -32,7 +31,7 @@ func (s *TargetSpec) moreLifeAdmits(g *Game, src TargetSource, p *Player) bool {
 	}
 	if s.MoreLifeThanChooser {
 		who := triggerChooserOf(src)
-		if who == uuid.Nil || p.ID == who || p.Eliminated {
+		if who == uuid.Nil || !g.IsOpponent(who, p.ID) || p.Eliminated {
 			return false
 		}
 		chooser := g.playerByIDLocked(who)
@@ -41,7 +40,7 @@ func (s *TargetSpec) moreLifeAdmits(g *Game, src TargetSource, p *Player) bool {
 		}
 	}
 	if s.MoreLifeAsActivated && src.announcing {
-		if p.ID == src.Controller || p.Eliminated {
+		if !g.IsOpponent(src.Controller, p.ID) || p.Eliminated {
 			return false
 		}
 		you := g.playerByIDLocked(src.Controller)

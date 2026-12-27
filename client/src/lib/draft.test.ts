@@ -637,6 +637,7 @@ describe("newPickNames / autoPickToast", () => {
       "Time ran out. Took Mindwhisker and Dire Downdraft for you.",
     );
     expect(autoPickToast([])).toBe("");
+    expect(autoPickToast(["A", "B", "C", "D"])).toBe("Time ran out. Took 4 cards for you.");
   });
 });
 

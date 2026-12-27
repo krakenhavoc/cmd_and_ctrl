@@ -295,6 +295,10 @@ export interface DraftView {
   pack?: DraftCard[];
   /** The viewer's own picks, in the order taken. */
   picks?: DraftCard[];
+  /** The cards of `pack` the viewer had chosen and not confirmed (#8792). */
+  selected?: string[];
+  /** The ids of the `picks` that were taken for the viewer, out of time or away. */
+  picked_for?: string[];
   /** The viewer's whole pool, once the draft is done. */
   pool?: DraftCard[];
   /** Every card revealed as drafted, oldest first (CR 905.2b, #6102). */
@@ -930,9 +934,19 @@ export function newPickNames(prev: DraftView | null, next: DraftView): string[] 
   return next.picks.filter((c) => !had.has(c.id)).map((c) => c.name);
 }
 
-/** The toast for a pick made by the clock: "Time ran out. Took A and B for you." */
+/** The names of the cards in `next` that were taken for the viewer since `prev` (#8792). */
+export function newPicksForViewer(prev: DraftView | null, next: DraftView): string[] {
+  const taken = new Set(next.picked_for ?? []);
+  return newPickNames(prev, { ...next, picks: next.picks?.filter((c) => taken.has(c.id)) });
+}
+
+/**
+ * The toast for a pick made by the clock: "Time ran out. Took A and B for you."
+ * More than three cards is several picks missed in a row, and is counted.
+ */
 export function autoPickToast(names: string[]): string {
   if (names.length === 0) return "";
+  if (names.length > 3) return `Time ran out. Took ${names.length} cards for you.`;
   const list =
     names.length === 1
       ? names[0]

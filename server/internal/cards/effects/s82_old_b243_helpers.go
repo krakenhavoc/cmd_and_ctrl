@@ -19,7 +19,7 @@ func OldB243EachOpponentChoosesACreatureYouGainControlOfIt(label string) func(it
 		g := ctx.Game
 		var legs []game.ChooseCardsPrompt
 		for _, seat := range ApnapPlayers(g) {
-			if seat == ctx.Controller() {
+			if !g.IsOpponent(ctx.Controller(), seat) {
 				continue
 			}
 			p := g.PlayerByIDForEffect(seat)

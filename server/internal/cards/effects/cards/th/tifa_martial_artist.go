@@ -39,7 +39,7 @@ func init() {
 						if c.Controller != item.Controller || c.AttackingTarget == uuid.Nil {
 							continue
 						}
-						if p := g.DefendingPlayerForAttackForEffect(c.AttackingTarget); p != uuid.Nil && p != item.Controller {
+						if p := g.DefendingPlayerForAttackForEffect(c.AttackingTarget); p != uuid.Nil && g.IsOpponent(item.Controller, p) {
 							attacked[p] = true
 						}
 					}

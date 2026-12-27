@@ -273,7 +273,9 @@
 {:else if $route.name === "podStats"}
   <PodStats id={$route.id} />
 {:else if $route.name === "podJoin"}
-  <PodJoin token={$route.token} />
+  {#key $route.token}
+    <PodJoin token={$route.token} />
+  {/key}
 {:else if $route.name === "friendAdd"}
   {#key $route.token}
     <FriendAdd token={$route.token} />
@@ -301,14 +303,21 @@
     <RouteLoading failed />
   {/await}
 {:else if $route.name === "join"}
-  <Join
-    gameID={$route.gameID}
-    inviteToken={$route.inviteToken}
-    spectator={$route.spectator}
-    serverFull={$route.serverFull === true}
-  />
+  <!-- Keyed: a second invite opened in the same tab (the fresh one a
+       host sends for a dead one, #8861) is a new page, not the first
+       link's answer. -->
+  {#key `${$route.gameID} ${$route.inviteToken} ${$route.spectator}`}
+    <Join
+      gameID={$route.gameID}
+      inviteToken={$route.inviteToken}
+      spectator={$route.spectator}
+      serverFull={$route.serverFull === true}
+    />
+  {/key}
 {:else if $route.name === "reclaim"}
-  <Reclaim gameID={$route.gameID} ticket={$route.ticket} />
+  {#key $route.ticket}
+    <Reclaim gameID={$route.gameID} ticket={$route.ticket} />
+  {/key}
 {:else if $route.name === "game"}
   <!-- Keyed so navigating game A → game B tears down and remounts
        the route (fresh GameClient, fresh per-game local state)

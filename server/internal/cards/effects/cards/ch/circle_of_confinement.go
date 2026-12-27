@@ -50,7 +50,7 @@ func init() {
 const circleOfConfinementExileLabel = "Circle of Confinement — exile target creature an opponent controls with mana value 3 or less until this enchantment leaves the battlefield"
 
 func circleOfConfinementCastsTheSameName(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-	if ev.Kind != game.EventCast || ev.Actor == source.Controller {
+	if ev.Kind != game.EventCast || !g.IsOpponent(source.Controller, ev.Actor) {
 		return false
 	}
 	spell, ok := g.LookupCardForEffect(ev.CardID)

@@ -85,12 +85,12 @@ var CatalogDrawLimits func(key string) []DrawLimitStatic
 var ErrDrawRestricted = errors.New("game: that player can't draw another card this turn")
 
 // drawLimitCovers reports whether a limit on `src` covers `player`.
-func drawLimitCovers(whose DrawLimitWhose, src *Card, player uuid.UUID) bool {
+func drawLimitCovers(g *Game, whose DrawLimitWhose, src *Card, player uuid.UUID) bool {
 	switch whose {
 	case DrawLimitEveryone:
 		return true
 	case DrawLimitOpponents:
-		return src.Controller != uuid.Nil && player != src.Controller
+		return src.Controller != uuid.Nil && g.IsOpponent(src.Controller, player)
 	case DrawLimitYou:
 		return player == src.Controller
 	}
@@ -109,7 +109,7 @@ func (g *Game) drawLimitForLocked(p *Player) (limit int, limited bool) {
 			continue
 		}
 		for _, s := range CatalogDrawLimits(key) {
-			if !drawLimitCovers(s.Whose, src, p.ID) {
+			if !drawLimitCovers(g, s.Whose, src, p.ID) {
 				continue
 			}
 			if !limited || s.Max < limit {
@@ -209,7 +209,7 @@ func (g *Game) DrawLimitStatusLocked(p *Player) (DrawLimitStatus, bool) {
 			continue
 		}
 		for _, s := range CatalogDrawLimits(key) {
-			if s.Max != limit || !drawLimitCovers(s.Whose, src, p.ID) {
+			if s.Max != limit || !drawLimitCovers(g, s.Whose, src, p.ID) {
 				continue
 			}
 			if !slices.Contains(st.Sources, src.Name) {

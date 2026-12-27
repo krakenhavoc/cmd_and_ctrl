@@ -108,7 +108,7 @@ func GearhulkKeepOneOfEach(g *game.Game, item *game.StackItem, opponentsOnly boo
 	var legs []game.ChooseCardsPrompt
 	var seats []uuid.UUID
 	for _, seat := range ApnapLivingSeats(g) {
-		if opponentsOnly && seat == item.Controller {
+		if opponentsOnly && !g.IsOpponent(item.Controller, seat) {
 			continue
 		}
 		board := gearhulkBoard(g, seat)

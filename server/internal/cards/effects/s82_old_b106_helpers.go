@@ -22,7 +22,7 @@ func S82OldB106ShrinesYouControl(g *game.Game, player uuid.UUID) int {
 func S82OldB106NoncombatDamageToOpponentsThisTurn(g *game.Game, you uuid.UUID) int {
 	n := 0
 	for _, r := range g.TurnTally.NoncombatDamage {
-		if r.Victim != uuid.Nil && r.Victim != you {
+		if r.Victim != uuid.Nil && g.IsOpponent(you, r.Victim) {
 			n += r.Amount
 		}
 	}

@@ -25,7 +25,7 @@ func OldB886PowerleechWhen(ev game.Event, source *game.Card, _ game.Characterist
 		return ok && g.Battlefield.Contains(ev.CardID) && c.HasCardType("artifact") &&
 			g.IsOpponent(source.Controller, c.Controller)
 	case game.EventActivateAbility, game.EventManaAbilityActivated:
-		return !ev.TapSymbol && ev.Actor != source.Controller &&
+		return !ev.TapSymbol && g.IsOpponent(source.Controller, ev.Actor) &&
 			ActivationSourceMatches(g, ev, SourceOfType("Artifact"))
 	}
 	return false
@@ -110,8 +110,8 @@ func OldB886PutPlusOneCounterOnTarget(g *game.Game, item *game.StackItem) error 
 // OldB886NontokenPermanentAnOpponentOwns is the target clause of Bronze Tablet: a nontoken permanent
 // whose owner is not the player activating the ability (CR 108.3).
 func OldB886NontokenPermanentAnOpponentOwns() CardPredicate {
-	return func(_ *game.Game, caster uuid.UUID, c game.Card) bool {
-		return !c.IsToken() && c.Owner != caster
+	return func(g *game.Game, caster uuid.UUID, c game.Card) bool {
+		return !c.IsToken() && g.IsOpponent(caster, c.Owner)
 	}
 }
 

@@ -75,7 +75,7 @@ func (g *Game) opponentEffectBlockedLocked(victim uuid.UUID, discard bool) bool 
 // prompt records that player as its chooser. Caller must hold g.mu
 // (read or write). Reads only.
 func (g *Game) opponentEffectBlockedByLocked(cause, victim uuid.UUID, discard bool) bool {
-	if cause == uuid.Nil || cause == victim || victim == uuid.Nil {
+	if cause == uuid.Nil || victim == uuid.Nil || !g.IsOpponent(victim, cause) {
 		return false
 	}
 	if CatalogOpponentEffectProtections == nil || g.Battlefield == nil {

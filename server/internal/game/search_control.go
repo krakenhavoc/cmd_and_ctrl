@@ -114,7 +114,7 @@ func (g *Game) searchAgentsOverLocked(searcher uuid.UUID) []*Card {
 	var out []*Card
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
-		if c.Controller == uuid.Nil || c.Controller == searcher || !g.playerInGameLocked(c.Controller) {
+		if c.Controller == uuid.Nil || !g.IsOpponent(c.Controller, searcher) || !g.playerInGameLocked(c.Controller) {
 			continue
 		}
 		if controlsSearches(c) {

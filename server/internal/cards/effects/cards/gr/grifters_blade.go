@@ -41,7 +41,7 @@ func init() {
 				&game.EntryCardChoice{
 					Action: game.EntryCardChoose,
 					Matches: func(c game.Card) bool {
-						return c.IsCreature() && !game.ProtectedFromAttachment(&c, &probe)
+						return c.IsCreature() && !game.ProtectedFromAttachment(nil, &c, &probe)
 					},
 					Min:  1,
 					Max:  1,

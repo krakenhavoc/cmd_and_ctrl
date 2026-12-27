@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"math/rand/v2"
+	"strings"
 	"testing"
 
 	"github.com/google/uuid"
@@ -857,6 +858,37 @@ func TestDispatchVoteFlow(t *testing.T) {
 	}
 	if g.Vote != nil {
 		t.Error("vote did not close")
+	}
+}
+
+// #8841: a vote is text one player types for the others, so it is masked
+// as chat is, and capped.
+func TestDispatchStartVoteMasksAndCapsItsText(t *testing.T) {
+	g := newGame(t)
+	send := func(topic string, options ...string) error {
+		a, _ := Decode(string(TypeStartVote), g.Seats[0].ID.String(), params(t, map[string]any{
+			"topic": topic, "options": options,
+		}))
+		return Dispatch(g, a)
+	}
+	many := make([]string, game.MaxVoteOptions+1)
+	for i := range many {
+		many[i] = "x"
+	}
+	for name, err := range map[string]error{
+		"topic":   send(strings.Repeat("é", game.MaxVoteTopicLen+1), "yes", "no"),
+		"option":  send("ok", "yes", strings.Repeat("n", game.MaxVoteOptionLen+1)),
+		"options": send("ok", many...),
+	} {
+		if !errors.Is(err, game.ErrVoteTooLong) {
+			t.Errorf("%s over the limit: %v", name, err)
+		}
+	}
+	if err := send(" you faggot ", "yes", "faggot"); err != nil {
+		t.Fatal(err)
+	}
+	if g.Vote.Topic != "you ******" || g.Vote.Options[0] != "yes" || g.Vote.Options[1] != "******" {
+		t.Errorf("vote = %q %q", g.Vote.Topic, g.Vote.Options)
 	}
 }
 

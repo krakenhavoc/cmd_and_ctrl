@@ -128,6 +128,9 @@ type manaKeep struct {
 	// (Config.RockKeepsRampTarget, keep_mana_rock.go).
 	rocks map[string][]manaUnit
 	ramps []keepRamp
+	// planned are the turn plan's members after the cast being paid, in
+	// the order they are paid (Config.PlanCastKeepsNext, plan_keep.go).
+	planned []keepHeld
 }
 
 // newManaKeep reads the bot's untapped sources and the cards in hand
@@ -226,34 +229,18 @@ func (k *manaKeep) reserve(spell string, cast manaCost) map[string]float64 {
 	for _, sym := range cast.colored {
 		castColours |= sym & manaAny
 	}
+	// #8821 (plan_keep.go): the members of the turn plan after `spell`.
+	planned := k.reservePlanned(cast, castColours, taken, out)
 	// #8120 (keep_mana_rock.go): a rock keeps what it ramps into first.
-	ramped := k.reserveRampTargets(spell, cast, castColours, taken, out)
+	var ramped map[string]bool
+	if len(planned) == 0 {
+		ramped = k.reserveRampTargets(spell, cast, castColours, taken, out)
+	}
 	for _, h := range k.held {
-		if h.id == spell || ramped[h.id] {
+		if h.id == spell || ramped[h.id] || planned[h.id] {
 			continue
 		}
-		// The reserve leaves the cast payable, or it is not made. Its
-		// picks prefer a creature or a utility source between two as
-		// flexible; when that starves the cast, once more preferring the
-		// plain one (Strip Mine before Sol Ring for Beast Within's {2}
-		// left Three Visits a single land).
-		var pick []keepPick
-		ok := false
-		for _, valuable := range []bool{true, false} {
-			if pick, ok = k.payWith(h.cost, taken, castColours, valuable); !ok {
-				break
-			}
-			after := make(map[int]bool, len(taken)+len(pick))
-			for i := range taken {
-				after[i] = true
-			}
-			for _, p := range pick {
-				after[p.idx] = true
-			}
-			if _, ok = k.payWith(cast, after, 0, true); ok {
-				break
-			}
-		}
+		pick, ok := k.sparePick(h.cost, cast, castColours, taken)
 		if !ok {
 			continue
 		}
@@ -268,6 +255,32 @@ func (k *manaKeep) reserve(spell string, cast manaCost) map[string]float64 {
 		step += keepHeldStep
 	}
 	return out
+}
+
+// sparePick is the sources a reserve for `cost` takes from those not yet
+// taken, when the ones left after it still pay `cast`. Its picks prefer
+// a creature or a utility source between two as flexible; when that
+// starves the cast, once more preferring the plain one (Strip Mine
+// before Sol Ring for Beast Within's {2} left Three Visits a single
+// land).
+func (k *manaKeep) sparePick(cost, cast manaCost, castColours manaUnit, taken map[int]bool) ([]keepPick, bool) {
+	for _, valuable := range []bool{true, false} {
+		pick, ok := k.payWith(cost, taken, castColours, valuable)
+		if !ok {
+			return nil, false
+		}
+		after := make(map[int]bool, len(taken)+len(pick))
+		for i := range taken {
+			after[i] = true
+		}
+		for _, p := range pick {
+			after[p.idx] = true
+		}
+		if _, ok = k.payWith(cast, after, 0, true); ok {
+			return pick, true
+		}
+	}
+	return nil, false
 }
 
 // keepPick is one source a reserve takes.

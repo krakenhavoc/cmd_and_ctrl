@@ -1822,6 +1822,14 @@ const (
 	// ordinary EventConcede.
 	EventAwaySeat EventKind = "away_seat"
 
+	// EventTableVoteEnded — a vote somebody called at the table (the ⋯
+	// menu's "Call a vote…", politics.go) was closed (#8842). Actor
+	// called it, Label is the question, VoteOptions the options and
+	// Ballots the votes, in seat order. Not a rules vote (CR 701.38):
+	// that is EventVotesFinished, and nothing triggers on this kind.
+	// Public.
+	EventTableVoteEnded EventKind = "table_vote_ended"
+
 	// EventSpawned — somebody put cards or tokens onto the table from
 	// nowhere (ADR 0075 §2.4). Actor is who asked (uuid.Nil for the
 	// server admin), Target the seat the cards belong to, NewZone
@@ -2142,13 +2150,15 @@ type Event struct {
 	// who voted for which option. Each ballot's Option indexes the
 	// vote's own option list, so two ballots with the same Option are
 	// votes for the same choice. Copied when the event is emitted, so
-	// nothing aliases the vote it came from. Empty on every other kind,
-	// and on a vote nobody cast a ballot in.
+	// nothing aliases the vote it came from. Also a table vote's, on
+	// EventTableVoteEnded. Empty on every other kind, and on a vote
+	// nobody cast a ballot in.
 	Ballots []VoteBallot `json:"ballots,omitempty"`
 
 	// VoteOptions are the labels of a secret vote's options, in printed
 	// order, on EventVotesRevealed (ADR 0180), so the reveal can name
-	// what each ballot was for. Empty on every other kind.
+	// what each ballot was for, and a table vote's options on
+	// EventTableVoteEnded. Empty on every other kind.
 	VoteOptions []string `json:"vote_options,omitempty"`
 
 	// Words are, on EventStickerPlaced, the words of every name sticker on

@@ -79,5 +79,5 @@ func VowB12YouCastACreatureSpellOnAnOpponentsTurn(ev game.Event, source *game.Ca
 		return false
 	}
 	a := g.Turn.ActiveSeat
-	return a >= 0 && a < len(g.Seats) && g.Seats[a] != nil && g.Seats[a].ID != source.Controller
+	return a >= 0 && a < len(g.Seats) && g.Seats[a] != nil && g.IsOpponent(source.Controller, g.Seats[a].ID)
 }

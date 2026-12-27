@@ -136,6 +136,9 @@ type AnyPlayerPaysKeyed struct {
 	AcceptLabel, DeclineLabel, Question string
 	// Opponents narrows the offer to the controller's opponents.
 	Opponents bool
+	// Others narrows it to everyone but the controller, a teammate
+	// included: "any other player may" (Zur's Weirding, Ice Cave).
+	Others bool
 	// Only narrows the offer to this one player: "target opponent may have
 	// <this> deal 4 damage to them" (Risk Factor, S82 older sets). Zero
 	// offers every player. It lives in the offer's order, so a restored
@@ -206,10 +209,10 @@ func (g *Game) QueueAnyPlayerPaysKeyedForEffect(p AnyPlayerPaysKeyed) error {
 		}
 	}
 	order := g.votersFromLocked(g.activePlayerIDLocked())
-	if p.Opponents {
+	if p.Opponents || p.Others {
 		kept := order[:0]
 		for _, id := range order {
-			if id != p.Controller {
+			if id != p.Controller && (!p.Opponents || g.IsOpponent(p.Controller, id)) {
 				kept = append(kept, id)
 			}
 		}

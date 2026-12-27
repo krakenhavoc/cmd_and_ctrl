@@ -122,7 +122,7 @@ var s82OldB723ScythePick = AskedPick("choose-cards/s82-old-b723-scythe-pick", fu
 
 // S82OldB723Antagonism is Antagonism's effect at each player's end step: 2
 // damage to that (active) player unless one of their opponents was dealt damage
-// this turn. Every other player is an opponent.
+// this turn.
 func S82OldB723Antagonism(g *game.Game, item *game.StackItem) error {
 	if item.Trigger == nil {
 		return nil
@@ -132,7 +132,7 @@ func S82OldB723Antagonism(g *game.Game, item *game.StackItem) error {
 		return nil
 	}
 	for _, p := range LivePlayers(g) {
-		if p.ID != active && g.DamageTakenThisTurn(p.ID) > 0 {
+		if g.IsOpponent(active, p.ID) && g.DamageTakenThisTurn(p.ID) > 0 {
 			return nil
 		}
 	}

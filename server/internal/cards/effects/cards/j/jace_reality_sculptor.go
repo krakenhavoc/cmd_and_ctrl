@@ -123,7 +123,7 @@ var jaceRealitySculptorShrinkBody = game.SimpleDelayedBody("jace-reality-sculpto
 func jaceRealitySculptorZero(g *game.Game, item *game.StackItem) error {
 	controller := item.Controller
 	for _, p := range g.Seats {
-		if p == nil || p.Eliminated || p.ID == controller || len(p.Library.Cards) < 2 {
+		if p == nil || p.Eliminated || !g.IsOpponent(controller, p.ID) || len(p.Library.Cards) < 2 {
 			continue
 		}
 		ids := make([]uuid.UUID, 0, len(p.Library.Cards))

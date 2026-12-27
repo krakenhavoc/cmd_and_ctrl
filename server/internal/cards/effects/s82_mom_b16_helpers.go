@@ -29,7 +29,7 @@ func S82Mom16TargetOpponentOrBattle() *game.TargetSpec {
 func S82Mom16CardsOpponentsDrewThisTurn(q game.CostQuery) int {
 	n := 0
 	for _, p := range q.Game.Seats {
-		if p == nil || p.Eliminated || p.ID == q.Source.Controller {
+		if p == nil || p.Eliminated || !q.Game.IsOpponent(q.Source.Controller, p.ID) {
 			continue
 		}
 		n += len(q.Game.DrawnThisTurn[p.ID])

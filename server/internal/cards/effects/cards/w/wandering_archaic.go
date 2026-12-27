@@ -65,7 +65,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				if ev.Actor == source.Controller {
+				if !g.IsOpponent(source.Controller, ev.Actor) {
 					return false
 				}
 				c, ok := g.LookupCardForEffect(ev.CardID)

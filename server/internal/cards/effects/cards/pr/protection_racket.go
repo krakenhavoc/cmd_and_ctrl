@@ -41,7 +41,7 @@ func init() {
 					ctx := effects.NewContext(g, item)
 					var opps []uuid.UUID
 					for _, id := range effects.ApnapPlayers(g) {
-						if id != ctx.Controller() {
+						if g.IsOpponent(ctx.Controller(), id) {
 							opps = append(opps, id)
 						}
 					}

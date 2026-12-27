@@ -25,7 +25,7 @@ func S82BnsB12GrantForLife(keyword string) ActivatedAbility {
 func S82BnsB12OpponentsDealtDamage(g *game.Game, controller uuid.UUID) int {
 	hit := map[uuid.UUID]bool{}
 	for _, ev := range g.EventsThisTurn() {
-		if ev.Kind != game.EventDealDamage || ev.Amount <= 0 || ev.Target == controller {
+		if ev.Kind != game.EventDealDamage || ev.Amount <= 0 || !g.IsOpponent(controller, ev.Target) {
 			continue
 		}
 		if g.PlayerByIDForEffect(ev.Target) == nil {

@@ -34,7 +34,7 @@ func init() {
 			AppliesTo:       effects.SelfOnly,
 			Apply: func(c *game.Characteristic, _ *game.Card, g *game.Game, source *game.Card) {
 				for _, seat := range g.Seats {
-					if seat.ID != source.Controller && g.WasDealtNoncombatDamageThisTurn(seat.ID) {
+					if g.IsOpponent(source.Controller, seat.ID) && g.WasDealtNoncombatDamageThisTurn(seat.ID) {
 						effects.AppendKeywordsTo(c, []string{"flying", "haste"})
 						return
 					}

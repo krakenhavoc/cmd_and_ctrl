@@ -70,7 +70,7 @@ func SocB3SubtypeCantAttackYouOrYourPlaneswalkers(label, subtype string) game.St
 // (OncePerBatchPerPlayer), so one declaration at one opponent is one
 // trigger however many creatures it names.
 func SocB3APlayerAttackedYourOpponent(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-	if source == nil || ev.Kind != game.EventAttack || ev.Target == uuid.Nil || ev.Target == source.Controller {
+	if source == nil || ev.Kind != game.EventAttack || ev.Target == uuid.Nil || !g.IsOpponent(source.Controller, ev.Target) {
 		return false
 	}
 	p := g.PlayerByIDForEffect(ev.Target)

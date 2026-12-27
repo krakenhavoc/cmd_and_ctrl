@@ -83,11 +83,10 @@ func (g *Game) ActivatesOpponentsArtifactsLocked(player uuid.UUID) bool {
 
 // reachesOpponentsArtifactLocked reports whether `player` may treat `source`,
 // in `zone`, as an artifact of an opponent's whose abilities they may
-// activate as though they controlled it. Every other player is an opponent
-// (CR 102.2: no teams at a free-for-all table). Caller must hold g.mu.
+// activate as though they controlled it (CR 102.3). Caller must hold g.mu.
 func (g *Game) reachesOpponentsArtifactLocked(player uuid.UUID, source Card, zone ZoneKind) bool {
 	return zone == ZoneBattlefield && player != uuid.Nil &&
-		source.Controller != uuid.Nil && source.Controller != player &&
+		source.Controller != uuid.Nil && g.IsOpponent(player, source.Controller) &&
 		source.IsArtifact() && g.ActivatesOpponentsArtifactsLocked(player)
 }
 

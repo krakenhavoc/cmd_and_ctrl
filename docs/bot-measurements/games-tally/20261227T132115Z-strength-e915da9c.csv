@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-27T13:21:15Z,strength,claude/festive-galileo-oqywps@abd8e20b5932,precon,4,48,0,heuristic vs heuristic-without:PlanCastKeepsNext

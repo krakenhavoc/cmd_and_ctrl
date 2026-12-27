@@ -40,7 +40,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverThisAttacks("Aclazotz — each opponent discards a card; for each who can't, you draw a card", effects.AclazotzAttack),
 			effects.On(game.EventDiscardCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				if ev.Actor == source.Controller || ev.Actor == uuid.Nil {
+				if !g.IsOpponent(source.Controller, ev.Actor) || ev.Actor == uuid.Nil {
 					return false
 				}
 				c, ok := g.LookupCardForEffect(ev.CardID)

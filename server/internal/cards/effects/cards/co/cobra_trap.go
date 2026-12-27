@@ -49,7 +49,7 @@ func ANoncreaturePermanentOfYoursWasDestroyedByAnOpponentThisTurn(g *game.Game, 
 		if ev.Kind != game.EventZoneMove || ev.OldZone != game.ZoneBattlefield || ev.LeaveCause != game.LeaveCauseDestroy {
 			continue
 		}
-		if ev.LeaveController == uuid.Nil || ev.LeaveController == controller {
+		if ev.LeaveController == uuid.Nil || !g.IsOpponent(controller, ev.LeaveController) {
 			continue
 		}
 		c, ok := g.LookupCardForEffect(ev.CardID)

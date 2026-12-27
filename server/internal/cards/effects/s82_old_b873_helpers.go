@@ -17,7 +17,7 @@ func OldB873DealtDamageToAnOpponentThisTurn(g *game.Game, source *game.Card) boo
 	}
 	ref := game.ObjectRef{ID: source.InstanceID, Epoch: source.ObjectEpoch}
 	for _, rec := range g.TurnTally.DamagedPlayers {
-		if rec.Source == ref && rec.Victim != source.Controller && rec.Amount > 0 {
+		if rec.Source == ref && g.IsOpponent(source.Controller, rec.Victim) && rec.Amount > 0 {
 			return true
 		}
 	}

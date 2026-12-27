@@ -25,11 +25,20 @@ export type Kind =
   // socket; lib/draftSocket.ts sends and reads them.
   | "draft"
   | "draft_pick"
+  // #8792: the cards chosen for the pick and not confirmed yet.
+  | "draft_select"
   // #6102: a colour choice on the draft socket (Regicide, Paliano).
   | "draft_choice"
   | "draft_action"
   | "draft_trade"
   | "draft_deck";
+
+/** The payload of `draft_select` (#8792): what is chosen for one pick, not confirmed. */
+export interface DraftSelectPayload {
+  round: number;
+  pick: number;
+  cards: string[];
+}
 
 export const ErrorCode = {
   BadVersion: "bad_version",
@@ -100,6 +109,7 @@ export const ErrorCode = {
   // player was away. Nothing was applied; the player takes the seat
   // back first (the Take it back banner).
   StandIn: "stand_in",
+  StaleSeq: "stale_seq",
 } as const;
 
 export type ErrorCodeValue = (typeof ErrorCode)[keyof typeof ErrorCode];
@@ -377,6 +387,9 @@ export interface ActionPayload {
   type: string;
   player?: string;
   params?: unknown;
+  // The seq a pass_priority was decided on (#8774): refused with
+  // `stale_seq` once the table has moved past it.
+  if_seq?: number;
 }
 
 // SnapshotPayload is the server's authoritative view of the game,
@@ -1538,6 +1551,9 @@ export type LogKind =
   // seat; `seat` who decided (NoSeat for the admin); `amount` the
   // minutes the seat had been offline.
   | "away_seat"
+  // #8842: a vote somebody called at the table ended. `seat` called it,
+  // `label` is the question and `choice` each option's count.
+  | "table_vote"
   // ADR 0211 §4, §6: the server closed the table, or warned that it
   // will, because nobody used it. `label` is "idle_lobby", "idle_game",
   // "idle_bots" or "idle_warning"; `amount` the hours idle (minutes for

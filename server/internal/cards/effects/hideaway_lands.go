@@ -143,7 +143,7 @@ func AnOpponentWasDealtAtLeastThisTurn(n int) func(*game.Game, uuid.UUID) bool {
 	return func(g *game.Game, controller uuid.UUID) bool {
 		dealt := map[uuid.UUID]int{}
 		for _, ev := range g.EventsThisTurn() {
-			if ev.Kind != game.EventDealDamage || ev.Amount <= 0 || ev.Target == controller {
+			if ev.Kind != game.EventDealDamage || ev.Amount <= 0 || !g.IsOpponent(controller, ev.Target) {
 				continue
 			}
 			if g.PlayerByIDForEffect(ev.Target) == nil {

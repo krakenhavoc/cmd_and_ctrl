@@ -64,12 +64,12 @@ func init() {
 			Text: "Untap all permanents you control during each opponent's untap step. " +
 				"You draw a card during each opponent's draw step.",
 			UntapStep: []game.UntapStepPermission{
-				effects.UntapDuringEachOtherPlayersUntapStep(
+				effects.UntapDuringEachOpponentsUntapStep(
 					"Teferi, Who Slows the Sunset emblem — untap all permanents you control during each opponent's untap step",
 					nil),
 			},
 			DrawStep: []game.DrawStepPermission{
-				effects.DrawDuringEachOtherPlayersDrawStep(
+				effects.DrawDuringEachOpponentsDrawStep(
 					"Teferi, Who Slows the Sunset emblem — you draw a card during each opponent's draw step", 1),
 			},
 		},

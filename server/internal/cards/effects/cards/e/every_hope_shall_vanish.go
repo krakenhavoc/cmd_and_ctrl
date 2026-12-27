@@ -29,7 +29,7 @@ func init() {
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					for _, seat := range effects.ApnapLivingSeats(g) {
-						if seat == item.Controller {
+						if !g.IsOpponent(item.Controller, seat) {
 							continue
 						}
 						if err := (effects.ChooseFromRevealedHand{Player: seat, Filter: effects.Nonland(), Label: "nonland card"}).Apply(ctx); err != nil {

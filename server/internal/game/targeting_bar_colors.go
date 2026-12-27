@@ -59,7 +59,7 @@ func (g *Game) colorSpellTargetingBarLocked(c *Card, src TargetSource) bool {
 			if !colorsOverlap(colors, m.Colors) {
 				continue
 			}
-			if m.Kind == ModCantBeTargetedByOpponentSpellsOfColors && src.Controller == e.Controller {
+			if m.Kind == ModCantBeTargetedByOpponentSpellsOfColors && !g.IsOpponent(e.Controller, src.Controller) {
 				continue
 			}
 			covers := affectedPredicate(e.Affected)

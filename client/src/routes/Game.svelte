@@ -337,11 +337,16 @@
   } from "../lib/stackHold";
   import {
     newTriggerOrderPrefState,
+    resetTriggerOrderPrefState,
     triggerOrderPrefRefused,
     triggerOrderPrefSent,
     triggerOrderPrefToSend,
   } from "../lib/triggerOrderPref";
-  import { autoAnswersToSend, newAutoAnswersPrefState } from "../lib/autoAnswerPref";
+  import {
+    autoAnswersToSend,
+    newAutoAnswersPrefState,
+    resetAutoAnswersPrefState,
+  } from "../lib/autoAnswerPref";
   import {
     holdPriority,
     noteStackForHold,
@@ -685,7 +690,11 @@
   const autoPassFrames = new Set<string>();
   const autoPassRefused = $derived(!!$lastError?.replyTo && autoPassFrames.has($lastError.replyTo));
   function sendPass(player: string | undefined, reason: string, notice: boolean): void {
-    const frame = client.sendAction("pass_priority", player, undefined, reason);
+    // #8774: a pass the client decided on names the snapshot it decided
+    // on, so with the seat open on two devices the slower one's pass is
+    // refused instead of passing whatever window has opened since.
+    const ifSeq = notice ? $lastSeq : undefined;
+    const frame = client.sendAction("pass_priority", player, undefined, reason, ifSeq);
     if (notice && frame) {
       autoPassFrames.add(frame);
       passNotice = { frame, reason, actionsSent: client.actionsSent };
@@ -1303,9 +1312,17 @@
   // #1530, #1968: keep the server's copy of the trigger-order setting in
   // step with Settings. The effect reads the live snapshot, never a
   // replay frame, and sends only when the viewer's own seat disagrees
-  // (a change, reconnect, restart). A refused send is forgotten, so the
+  // (a change here, a reconnect, a restart). A refused send is forgotten, so the
   // next frame tries again. See triggerOrderPref.ts.
   const triggerOrderPrefState = newTriggerOrderPrefState();
+  const autoAnswersPrefState = newAutoAnswersPrefState();
+  // #8775: each connection reconciles these two settings afresh, which is
+  // what covers a server restored from an older snapshot.
+  $effect(() => {
+    if ($status !== "connected") return;
+    resetTriggerOrderPrefState(triggerOrderPrefState);
+    resetAutoAnswersPrefState(autoAnswersPrefState);
+  });
   $effect(() => {
     // ADR 0167 §9: a controlled player sends nothing automatically; the
     // server would refuse it (CR 723.5), and the next frame after the
@@ -1331,9 +1348,8 @@
   // ADR 0127 §3: the same for the standing answers. The server answers
   // with its copy of the seat's rules (so it works with this tab
   // closed); this sends the synced setting whenever the seat's view
-  // disagrees — a change in Settings or on a prompt, a reconnect, a
-  // second device, a server restored from an older snapshot.
-  const autoAnswersPrefState = newAutoAnswersPrefState();
+  // disagrees after a change in Settings or on a prompt, or on a new
+  // connection. A change another device makes is left alone (#8775).
   $effect(() => {
     if (replaying || controlledBy) return;
     const rules = autoAnswersToSend(
@@ -1546,6 +1562,14 @@
     if (!view || view.state !== "lobby") return false;
     if (!viewerSeat) return false;
     return !viewerSeat.deck_imported;
+  });
+
+  // The deck picker is for a seat the viewer still has. Once they have been
+  // removed it would cover the notice that says so (#8859), and it stays
+  // away after that is dismissed.
+  let seatGone = $state(false);
+  $effect(() => {
+    if ($removedNotice) seatGone = true;
   });
 
   // Step-transition sound cues. Snapshot-driven, so we track the last
@@ -3501,7 +3525,7 @@
   style:--playing-as-color={actingAsOther && actingSeat ? seatColor(actingSeat.seat) : undefined}
   bind:this={sectionEl}
 >
-  <header class="bar" class:menu-in-bar={barMenuShown}>
+  <header class="bar" class:menu-in-bar={barMenuShown} class:spectating={isSpectator}>
     <button class="ghost bar-nav" onclick={back}
       ><Icon name="chevronLeft" size={14} />
       {matchDraft ? L.draftBackToDraft : "Lobby"}</button
@@ -3686,7 +3710,7 @@
     {/if}
   </header>
 
-  {#if viewerNeedsDeck && !deckImportDismissed && viewerID}
+  {#if viewerNeedsDeck && !deckImportDismissed && viewerID && !seatGone}
     <ModalLayer />
     <div
       class="prompt-backdrop deck-import-modal-backdrop"
@@ -4725,6 +4749,28 @@
       overflow: hidden;
       clip: rect(0 0 0 0);
       white-space: nowrap;
+    }
+  }
+  /* #8823: a spectator's bar also holds the turn and the tag, which do
+     not fit beside the rest below this width. They take a second row. */
+  @media (max-width: 1099px) {
+    .bar.spectating {
+      flex-wrap: wrap;
+      height: auto;
+      min-height: 44px;
+      row-gap: 4px;
+      padding-top: 6px;
+      padding-bottom: 6px;
+    }
+    .bar.spectating .bar-phase {
+      order: 1;
+      flex: 1 1 calc(100% - 140px);
+      margin-left: 0;
+      padding-left: 0;
+      border-left: 0;
+    }
+    .bar.spectating .tag-spectator {
+      order: 2;
     }
   }
   .ibtn {

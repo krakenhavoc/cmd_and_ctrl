@@ -38,9 +38,8 @@ func (g *Game) CreaturesEnterUnderYourControlThisTurnForEffect(sourceID, control
 }
 
 // creaturesEnterUnderYourControlAppliesLocked is the kind's test: a
-// creature moving onto the battlefield under the control of a player
-// other than the record's controller (every other player is an opponent
-// at a free-for-all table). Caller must hold g.mu.
+// creature moving onto the battlefield under the control of an opponent
+// of the record's controller. Caller must hold g.mu.
 func creaturesEnterUnderYourControlAppliesLocked(g *Game, e ScopedEffect, ev *ReplacementEvent) bool {
 	if ev.Kind != RepEventMove || ev.NewZone != ZoneBattlefield || ev.Canceled || e.Controller == uuid.Nil {
 		return false
@@ -58,5 +57,5 @@ func creaturesEnterUnderYourControlAppliesLocked(g *Game, e ScopedEffect, ev *Re
 	if who == uuid.Nil {
 		who = entering.Controller
 	}
-	return who != e.Controller && entering.IsCreature()
+	return g.IsOpponent(e.Controller, who) && entering.IsCreature()
 }

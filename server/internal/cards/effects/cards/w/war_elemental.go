@@ -39,7 +39,7 @@ func init() {
 				return effects.SacrificePermanent{Target: item.SourceCardID}.Apply(effects.NewContext(g, item))
 			}),
 			effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				if ev.Kind != game.EventDealDamage || ev.Amount <= 0 || ev.Target == uuid.Nil || ev.Target == source.Controller {
+				if ev.Kind != game.EventDealDamage || ev.Amount <= 0 || ev.Target == uuid.Nil || !g.IsOpponent(source.Controller, ev.Target) {
 					return false
 				}
 				return g.PlayerByIDForEffect(ev.Target) != nil
