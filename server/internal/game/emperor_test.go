@@ -674,3 +674,34 @@ func TestEmperorLoopDrawIsForThePlayersInRange(t *testing.T) {
 		t.Errorf("restored cause %q, want %q", got, LeftInADraw)
 	}
 }
+
+// CR 801.17: an effect that restarts the game (CR 727) is exempt from
+// the limited range of influence, so every player in the game is in the
+// new one. A general's Karn Liberated restarts all six seats, on the same
+// teams, and the Emperor table carries over.
+func TestEmperorRestartInvolvesEveryPlayer(t *testing.T) {
+	g := newEmperorGame(t)
+	teams := map[uuid.UUID]int{}
+	for _, p := range g.Seats {
+		teams[p.ID] = p.Team
+	}
+	resolvingAs(g, g.Seats[0].ID, func() { g.RestartTheGameForEffect(g.Seats[0].ID, uuid.Nil, nil) })
+	g.SettleResolution()
+	if g.State != StateActive || !g.MulligansOpen {
+		t.Fatalf("state %s, mulligans %v: want a new game in its mulligan window", g.State, g.MulligansOpen)
+	}
+	if !g.Settings.Emperor {
+		t.Error("the new game is not an Emperor game")
+	}
+	if len(g.Seats) != EmperorSeats {
+		t.Fatalf("%d seats in the new game, want %d", len(g.Seats), EmperorSeats)
+	}
+	for _, p := range g.Seats {
+		if p.Eliminated || p.Hand.Size() != OpeningHandSize {
+			t.Errorf("%s: eliminated %v, hand %d; every player is in the new game", p.Name, p.Eliminated, p.Hand.Size())
+		}
+		if p.Team != teams[p.ID] {
+			t.Errorf("%s changed team: %d, was %d", p.Name, p.Team, teams[p.ID])
+		}
+	}
+}
