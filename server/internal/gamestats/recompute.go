@@ -8,7 +8,8 @@ package gamestats
 //   - a combo found by the loop breaker, whose log entry never reaches a
 //     replay, and the way each seat left in it;
 //   - the counts, when one action logged more than a replay's log window
-//     and the replay therefore has a hole;
+//     and the replay therefore has a hole. The results are not counts:
+//     a draw this version found, and a match's places, replace old ones;
 //   - a deck hash, when this run had no card index to compute it with.
 func Recomputed(old, rec Game) Game {
 	was := make(map[int]*Seat, len(old.Seats))
@@ -53,6 +54,9 @@ func Recomputed(old, rec Game) Game {
 		}
 		if n == nil {
 			continue
+		}
+		if len(rec.MatchGames) > 0 || (n.Result == ResultDraw && s.Result == ResultLoss) {
+			s.Result, s.Place = n.Result, n.Place
 		}
 		s.DeckHash, s.CommanderDamageDealt = n.DeckHash, n.CommanderDamageDealt
 		if len(s.Commanders) == 0 {
