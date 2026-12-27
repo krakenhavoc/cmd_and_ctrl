@@ -45,7 +45,10 @@ func heldCardsForWish(g *Game, controller uuid.UUID, wish *autoTapWish) []heldCa
 	if leaving == uuid.Nil {
 		return held
 	}
-	return slices.DeleteFunc(held, func(h heldCard) bool { return h.card == leaving })
+	// tap85: a channel land's held ability names its land as abilitySource.
+	return slices.DeleteFunc(held, func(h heldCard) bool {
+		return h.card == leaving || (h.zone == ZoneHand && h.abilitySource == leaving)
+	})
 }
 
 // leavingCard is the card this payment's ability is about to move out of
