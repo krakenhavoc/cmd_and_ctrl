@@ -2532,6 +2532,9 @@ a stale one, and is not disconnected for falling behind. An `error` or a
   names cards of their `pool` by `id`; every pool card not in it is their
   sideboard (CR 100.4b). A basic land name in `basics` is one of Plains,
   Island, Swamp, Mountain and Forest.
+- `deck_auto` (additive, `omitempty`) is true once the rounds have begun when
+  the server built that `deck`, because the viewer had not submitted one
+  (#8793).
 - `play` appears once the rounds have begun:
 
   ```json

@@ -487,12 +487,13 @@ describe("the large preview", () => {
     }
   });
 
-  it("shows for keyboard focus with no delay, and hides on blur", () => {
+  it("shows for keyboard focus with no delay, and hides on blur", async () => {
     const { btns } = open();
     btns[0].focus();
     flushSync();
     expect(showing()).toBe("c1");
     btns[0].blur();
+    await Promise.resolve(); // the hide waits for the update to end (#8794)
     flushSync();
     expect(pv()).toBeNull();
   });

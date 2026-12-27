@@ -1624,6 +1624,14 @@ describe("the rounds", () => {
     expect(text(c.querySelector("#draft-pool-h"))).toBe(`${L.draftYourPool} 4`);
   });
 
+  it("says when the deck was built for the viewer, and only then (#8793)", async () => {
+    const note = (c: HTMLElement) => c.querySelector('[data-testid="draft-deck-auto"]');
+    expect(note(await room(rounds()))).toBeNull();
+    expect(text(note(await room(rounds({ deck_auto: true }))))).toBe(
+      "You had not submitted a deck, so one was built for you from your picks.",
+    );
+  });
+
   it("waits for the table, and says so, before it can be played", async () => {
     const v = rounds();
     const c = await room({ ...v, play: { ...v.play!, table: undefined } });
