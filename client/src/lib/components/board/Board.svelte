@@ -5156,6 +5156,7 @@
         stack={view.stack}
         battlefield={view.battlefield}
         exile={view.exile}
+        planes={view.planechase?.face_up}
         stackItems={view.stack_items ?? []}
         pendingTriggers={view.pending_triggers ?? []}
         seats={view.seats}

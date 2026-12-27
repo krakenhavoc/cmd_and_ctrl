@@ -75,6 +75,7 @@
     // these. Optional — the overlay degrades to the label glyph.
     battlefield?: ZoneView;
     exile?: ZoneView;
+    planes?: CardView[];
     stackItems: StackItemView[];
     pendingTriggers: StackItemView[];
     seats: PlayerView[];
@@ -108,6 +109,7 @@
     stack,
     battlefield,
     exile,
+    planes,
     stackItems,
     pendingTriggers,
     seats,
@@ -136,6 +138,7 @@
       seats,
       battlefield,
       exile,
+      planes,
       viewerID: null,
       priorityHolder: null,
       splitSecondActive,

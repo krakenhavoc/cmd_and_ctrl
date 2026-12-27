@@ -213,6 +213,7 @@
       seats: view.seats,
       battlefield: view.battlefield,
       exile: view.exile,
+      planes: view.planechase?.face_up,
       viewerID,
       priorityHolder: prioritySeatID,
       splitSecondActive: view.split_second_active === true,
