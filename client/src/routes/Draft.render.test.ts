@@ -2300,6 +2300,30 @@ describe("the build screen starts from the split", () => {
     expect(stat(c)).toBe("1");
   });
 
+  it("keeps the basic lands added here, for a reload (#9244)", async () => {
+    const lands = (el: HTMLElement): string[] =>
+      [...el.querySelectorAll(".stepper output")].map(text);
+    let c = await room(buildView());
+    click(c.querySelector('[aria-label="one more Forest"]')!);
+    click(c.querySelector('[aria-label="one more Forest"]')!);
+    click(c.querySelector('[aria-label="one more Island"]')!);
+    expect(lands(c)).toEqual(["0", "1", "0", "0", "2"]);
+    await settle();
+
+    cleanup();
+    c = await room(buildView());
+    expect(lands(c)).toEqual(["0", "1", "0", "0", "2"]);
+    expect(text(c.querySelector("#draft-deck-h"))).toBe(`${L.draftDeckZone} 2`);
+    // Another seat of the draft starts with none.
+    cleanup();
+    c = await room(buildView({ you: 2 }));
+    expect(lands(c)).toEqual(["0", "0", "0", "0", "0"]);
+    // A deck the server holds is the one that opens, lands and all.
+    cleanup();
+    c = await room(buildView({ deck: { main: ["p1"], basics: { Swamp: 7 } } }));
+    expect(lands(c)).toEqual(["0", "0", "7", "0", "0"]);
+  });
+
   it("forgets the split once the rounds begin", async () => {
     localStorage.setItem(
       `cmdctrl.draftSplit.${ID}`,
