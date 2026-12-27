@@ -106,6 +106,9 @@ export interface GameMenuOptions {
   onTableSettings: () => void;
   onSpawn: () => void;
   onMyGames: () => void;
+  // What the way out is called; absent is "Back to lobby". A draft's
+  // match goes back to its draft.
+  backLabel?: string;
   onBack: () => void;
   // #2984: "Report a player...". The people the viewer can report (every
   // other human seat; lib/moderation.ts reportTargets). Empty or absent

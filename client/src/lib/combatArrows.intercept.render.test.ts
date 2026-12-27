@@ -122,6 +122,34 @@ async function settle(): Promise<void> {
 }
 
 describe("intercept arcs (#4728)", () => {
+  // #8772: Chromium fires focusout as a focused node is removed, which
+  // for a node Svelte removes is inside Svelte's own update. State
+  // written there throws state_unsafe_mutation, so nothing may be
+  // written before the update is over.
+  it("clears the pairing after focusout, not during it", async () => {
+    const { container, board } = mountArrows(scene());
+    await settle();
+    const wall = board.querySelector('[data-instance-id="wall"]')!;
+    const before = container.innerHTML;
+    wall.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
+    flushSync();
+    const during = container.innerHTML;
+    expect(during).not.toBe(before);
+    wall.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
+    flushSync();
+    expect(container.innerHTML).toBe(during);
+    await settle();
+    expect(container.innerHTML).toBe(before);
+    // Focus going from one end of a pairing to the other never drops it.
+    wall.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
+    wall.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
+    board
+      .querySelector('[data-instance-id="bears"]')!
+      .dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
+    await settle();
+    expect(container.innerHTML).not.toBe(before);
+  });
+
   it("stops a blocked attack at one shield node with the blocker count", async () => {
     const { container } = mountArrows(scene());
     await settle();

@@ -913,6 +913,13 @@ export const LABEL_SPECS = {
     owners: ["routes/Game.svelte"],
     doc: "the strip's banner between two games of a match (ADR 0222 §3): the last result, the score, the timer and who is ready; a spectator sees this and no sideboarding screen",
   }),
+  sideboardOpen: label({
+    name: "Back to sideboarding",
+    kind: "text",
+    role: "button",
+    owners: ["routes/Game.svelte"],
+    doc: "between two games of a match, the way back to the sideboarding screen after Look at the board: the dock's primary, or a button on the strip's banner when there is no dock",
+  }),
   sideboardReady: label({
     name: "Ready for the next game",
     kind: "text",
@@ -4647,7 +4654,7 @@ export const LABEL_SPECS = {
     kind: "text",
     role: "button",
     owners: ["routes/Game.svelte"],
-    doc: "the way out of a draft match's table: the game-over corner button and the leave control go to the draft, not the lobby",
+    doc: "every way out of a draft match's table: the game-over card and corner button, the bar's back button and the menu go to the draft, not the lobby",
   }),
   myDrafts: label({
     name: "My drafts",

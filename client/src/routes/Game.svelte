@@ -12,7 +12,7 @@
   import { describeThrown } from "../lib/guardedStore";
   import { navigate } from "../lib/router";
   import { HISTORY_HASH } from "../lib/tablesPage";
-  import { draftHash, draftOfMatch } from "../lib/draft";
+  import { draftHash, draftOfMatch, rememberDraftMatch } from "../lib/draft";
   import { isPracticeGame, practiceTable } from "../lib/practiceTable";
   import { removedNotice, session } from "../lib/session";
   import { serverFull } from "../lib/serverFull";
@@ -33,6 +33,7 @@
   import {
     discordAuthEnabled,
     discordLinkHref,
+    getGame,
     reportPlayer,
     fetchSpectators,
     removeSpectator,
@@ -385,7 +386,7 @@
   // player here (lib/draft.ts rememberDraftMatch); null at any other
   // table. The page is keyed on the game, so its id never changes here.
   // svelte-ignore state_referenced_locally
-  const matchDraft = draftOfMatch(gameID);
+  let matchDraft = $state(draftOfMatch(gameID));
 
   // ADR 0121 §7: one dice schedule for the screen. The board's dice
   // layer fills it and draws from it; the strip's roll cue waits on it.
@@ -1464,6 +1465,39 @@
   let sideboardingHidden = $state(false);
   $effect(() => {
     if (!sideboarding) sideboardingHidden = false;
+  });
+  // The dock's primary while the screen is set aside: there is no turn to
+  // act on until the next game (#8769).
+  const sideboardDockRequest = $derived<DockRequestModel | null>(
+    sideboardPool && sideboardingHidden && !gameEnded
+      ? {
+          rank: "choice",
+          label: L.sideboardingBanner,
+          primary: {
+            id: "sideboard",
+            label: L.sideboardOpen,
+            onPress: () => (sideboardingHidden = false),
+          },
+        }
+      : null,
+  );
+  // A tab that did not come from the draft page (a second one, a reopened
+  // browser) has no note of the draft, so a limited table asks for it.
+  const limitedTable = $derived(view?.settings?.format === "limited");
+  $effect(() => {
+    if (matchDraft || !limitedTable) return;
+    let gone = false;
+    getGame(gameID).then(
+      (meta) => {
+        if (gone || !meta.draft_id) return;
+        rememberDraftMatch(gameID, meta.draft_id);
+        matchDraft = meta.draft_id;
+      },
+      () => {}, // the way out stays the lobby
+    );
+    return () => {
+      gone = true;
+    };
   });
   const openingRoll = $derived(openingRollWinner(view));
   // CR 103.5: only the seat whose turn it is may keep or mulligan; the
@@ -3402,6 +3436,7 @@
     onTableSettings: () => (tableSettingsOpen = true),
     onSpawn: () => (spawnerOpen = true),
     onMyGames: () => navigate(HISTORY_HASH),
+    backLabel: matchDraft ? L.draftBackToDraft : undefined,
     onBack: back,
     onConcede: concede,
     onConcedeMatch: match && !match.over ? concedeMatch : undefined,
@@ -3449,7 +3484,9 @@
   bind:this={sectionEl}
 >
   <header class="bar" class:menu-in-bar={barMenuShown}>
-    <button class="ghost bar-nav" onclick={back}><Icon name="chevronLeft" size={14} /> Lobby</button
+    <button class="ghost bar-nav" onclick={back}
+      ><Icon name="chevronLeft" size={14} />
+      {matchDraft ? L.draftBackToDraft : "Lobby"}</button
     >
     <span class="bar-sep" aria-hidden="true"></span>
     <span class="wordmark" aria-hidden="true"><Wordmark size="bar" /></span>
@@ -3797,9 +3834,9 @@
                   </span>
                 {/each}
                 <MatchClock {sideboarding} label="time until the next game" />
-                {#if sideboardPool && sideboardingHidden}
+                {#if sideboardDockRequest && !dockShown}
                   <button type="button" onclick={() => (sideboardingHidden = false)}>
-                    Sideboard
+                    {L.sideboardOpen}
                   </button>
                 {/if}
               </div>
@@ -3913,11 +3950,11 @@
                   <!-- ADR 0111 PR 5: with the dock on screen, Back to
                        lobby is its primary; the banner stays here. -->
                   <button type="button" class="primary att-btn" onclick={back}>
-                    Back to lobby
+                    {matchDraft ? L.draftBackToDraft : "Back to lobby"}
                   </button>
                 {/if}
               </div>
-            {:else if viewerEliminated}
+            {:else if viewerEliminated && !sideboarding}
               <div class="att eliminated" role="status">
                 <span class="att-label danger">eliminated</span>
                 <span class="att-text">You have been eliminated. Spectating.</span>
@@ -3984,6 +4021,9 @@
             onChoose={chooseStartingPlayer}
           />
         {/if}
+        {#if sideboardDockRequest}
+          <DockRequest request={sideboardDockRequest} />
+        {/if}
         {#if attackDockRequest}
           <DockRequest request={attackDockRequest} />
         {/if}
@@ -4034,7 +4074,10 @@
             {fanfare}
             motion={$settings.animations.enabled && !$settings.accessibility.reduceMotion}
             armed={gameOverArmed}
-            rematch={{ plan: rematch, busy: rematchBusy, ...rematchActions }}
+            rematch={matchDraft
+              ? undefined
+              : { plan: rematch, busy: rematchBusy, ...rematchActions }}
+            backLabel={matchDraft ? L.draftBackToDraft : undefined}
             onback={back}
             ondismiss={() => (fanfareDismissed = true)}
           />

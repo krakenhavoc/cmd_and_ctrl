@@ -128,6 +128,14 @@ func TestTurnControlControlledSeatIsRefusedButMayConcede(t *testing.T) {
 	if err := Dispatch(g, Action{Type: TypeConcede, Player: bob, Caller: alice}); !errors.Is(err, ErrPlayerCallerMismatch) {
 		t.Errorf("Alice conceding for Bob: %v, want ErrPlayerCallerMismatch", err)
 	}
+	// Conceding the match is the same decision (#8770). This table has
+	// none, and that is the refusal Bob gets.
+	if err := Dispatch(g, Action{Type: TypeConcedeMatch, Player: bob, Caller: alice}); !errors.Is(err, ErrPlayerCallerMismatch) {
+		t.Errorf("Alice conceding the match for Bob: %v, want ErrPlayerCallerMismatch", err)
+	}
+	if err := Dispatch(g, Action{Type: TypeConcedeMatch, Player: bob, Caller: bob}); !errors.Is(err, game.ErrNoMatch) {
+		t.Errorf("Bob conceding a match: %v, want ErrNoMatch", err)
+	}
 	if err := Dispatch(g, Action{Type: TypeConcede, Player: bob, Caller: bob}); err != nil {
 		t.Fatalf("Bob conceding: %v", err)
 	}
