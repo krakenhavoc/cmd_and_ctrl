@@ -63,8 +63,14 @@
     <p class="note">This is permanent and there is no undo. It signs you out everywhere at once.</p>
     <ul class="what">
       <li>
-        <strong>Deleted:</strong> your saved decks, deck-request history, playmats and their images, your
-        saved settings and last table setup, and your Discord sign-in (id, name, avatar and token).
+        <strong>Deleted:</strong> your saved decks, drafts and cubes, deck-request history, playmats and
+        their images, your friends, friend requests and blocks, your place in every pod, your own AI model
+        key, your settings (notifications and stats included), your stats share link, your last table
+        setup, and your Discord sign-in (id, name, avatar and token).
+      </li>
+      <li>
+        <strong>Cancelled:</strong> every scheduled table and weekly series you host, for everyone who
+        reserved a seat. Your own reservations at other people’s scheduled tables are given up.
       </li>
       <li>
         <strong>Anonymised:</strong> your seat in every table that has ended becomes “Deleted player”,

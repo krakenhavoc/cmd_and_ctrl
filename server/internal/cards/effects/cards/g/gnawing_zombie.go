@@ -24,7 +24,7 @@ func init() {
 			Purpose: game.Purpose{Answers: game.AnswerSacOutlet, LifeGain: 1},
 			Cost:    effects.Plus(effects.ManaCost("{1}{B}"), effects.SacrificeACreature()),
 			Targets: effects.TargetPlayer("target player"),
-			Effect:  effects.DrainTargetOpponentOne,
+			Effect:  effects.Do(effects.TargetPlayerLosesYouGain{N: 1}),
 		}},
 	})
 }

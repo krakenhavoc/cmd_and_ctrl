@@ -31,7 +31,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{W}{U}, {T}: Put a bribery counter on target creature you don't control. Its controller draws a card.",
 			Cost:    effects.Plus(effects.ManaCost("{W}{U}"), effects.TapCost()),
-			Targets: effects.TargetCreature("target creature you don't control", effects.OpponentControls()),
+			Targets: effects.TargetCreature("target creature you don't control", effects.YouDontControl()),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				id, ok := effects.B16FirstLegalTargetCard(ctx)

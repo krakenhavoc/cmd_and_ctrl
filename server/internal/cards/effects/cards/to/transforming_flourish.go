@@ -35,7 +35,7 @@ func init() {
 		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Triggered:    []game.TriggeredAbility{effects.Demonstrate()},
-		Targets:      effects.TargetPermanent("target artifact or creature you don't control", effects.Or(effects.Artifact(), effects.Creature()), effects.OpponentControls()),
+		Targets:      effects.TargetPermanent("target artifact or creature you don't control", effects.Or(effects.Artifact(), effects.Creature()), effects.YouDontControl()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {
 				if t.Kind != game.TargetCard {

@@ -27,8 +27,8 @@ func init() {
 			Layer:    game.Layer7PT,
 			Label:    "Creatures your opponents control get -1/-0.",
 			SubLayer: game.SubLayer7C_Modify,
-			AppliesTo: func(target *game.Card, _ *game.Game, source *game.Card) bool {
-				return target.IsCreature() && target.Controller != source.Controller
+			AppliesTo: func(target *game.Card, g *game.Game, source *game.Card) bool {
+				return target.IsCreature() && g.IsOpponent(source.Controller, target.Controller)
 			},
 			Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
 				c.Power--

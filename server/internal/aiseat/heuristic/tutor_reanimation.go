@@ -45,11 +45,18 @@ import (
 // when c isn't a targeted reanimation, the switch is off, or the bot's
 // graveyard has no target left for it.
 func (p *Policy) tutorReanimationValue(st *state, c *protocol.CardView) float64 {
-	if !p.cfg.TutorPricesReanimation || st.seat == nil || !reanimates(c) || isLand(c) {
+	if !p.cfg.TutorPricesReanimation || st.seat == nil || isLand(c) {
+		return 0
+	}
+	// #8543 (conditional_returns.go): Victimize, by its two returns less its
+	// sacrifice.
+	terms := cardReturnTerms(c)
+	if terms == nil && !reanimates(c) {
 		return 0
 	}
 	life := st.seat.Life
 	var worths []float64
+	var yard []*protocol.CardView
 	for i := range st.seat.Graveyard.Cards {
 		g := &st.seat.Graveyard.Cards[i]
 		if !isCreature(g) || p.cfg.GraveyardLeaversWorthless && g.LeavesGraveyard {
@@ -59,20 +66,31 @@ func (p *Policy) tutorReanimationValue(st *state, c *protocol.CardView) float64 
 			continue
 		}
 		worths = append(worths, st.keptPermanentValue(p.cfg, g))
+		yard = append(yard, g)
 	}
 	held := 0
 	for _, h := range st.seatHand() {
-		if h.InstanceID != c.InstanceID && reanimates(&h) {
+		if h.InstanceID == c.InstanceID {
+			continue
+		}
+		if rt := cardReturnTerms(&h); rt != nil {
+			held += returnCount(rt)
+		} else if reanimates(&h) {
 			held++
 		}
+	}
+	short := func(v float64) float64 {
+		if n := st.manaShort(p.cfg, c, st.manaSources(), ""); n > 0 {
+			v *= math.Pow(p.cfg.DistanceDiscount, float64(n))
+		}
+		return max(v, 0)
+	}
+	if terms != nil {
+		return short(p.returnTermsTotal(st, terms, yard, held, func(g *protocol.CardView) float64 { return st.keptPermanentValue(p.cfg, g) }))
 	}
 	if held >= len(worths) {
 		return 0
 	}
 	slices.SortFunc(worths, func(a, b float64) int { return cmp.Compare(b, a) })
-	v := worths[held]
-	if short := st.manaShort(p.cfg, c, st.manaSources(), ""); short > 0 {
-		v *= math.Pow(p.cfg.DistanceDiscount, float64(short))
-	}
-	return max(v, 0)
+	return short(worths[held])
 }

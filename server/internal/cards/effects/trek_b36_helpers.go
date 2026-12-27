@@ -31,14 +31,12 @@ func TrekB36AssimilateTogether(ctx *Context, from game.ZoneKind, cards []uuid.UU
 		}, game.TailRef{}, 0)
 }
 
-// trekB36OwnedByNthOpponent passes for a card owned by the live opponent
-// in the n-th seat (1-based) after the chooser's, in turn order: "that
-// player's graveyard" for a per-opponent graveyard clause. Eliminated
-// seats keep their place, so the numbering never shifts mid-game, and an
-// absent or eliminated seat admits nothing.
-func TrekB36OwnedByNthOpponent(n int) CardPredicate {
+// OwnedByNthPlayer is OwnedByNthOpponent for a card that says "for
+// each PLAYER": the n-th seat after the chooser's, a teammate's included
+// (#8732).
+func OwnedByNthPlayer(n int) CardPredicate {
 	return func(g *game.Game, chooser uuid.UUID, c game.Card) bool {
-		p := g.OpponentSeatAfter(chooser, n)
+		p := g.PlayerSeatAfter(chooser, n)
 		return p != nil && c.Owner == p.ID
 	}
 }

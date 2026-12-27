@@ -35,6 +35,7 @@ func init() {
 		Gift:            effects.GiftACard(),
 		Triggered: []game.TriggeredAbility{{
 			Watches: []game.EventKind{game.EventETB},
+			Enters:  true,
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return ev.CardID == source.InstanceID && source.GiftPromised()
 			},

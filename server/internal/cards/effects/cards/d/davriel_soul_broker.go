@@ -362,7 +362,7 @@ func davrielCondition(ctx *effects.Context, i int) error {
 		g.RecomputeLayersIfStaleLocked()
 		var ids []uuid.UUID
 		for _, c := range g.Battlefield.Cards {
-			if c.IsCreature() && c.Controller != you {
+			if c.IsCreature() && g.IsOpponent(you, c.Controller) {
 				ids = append(ids, c.InstanceID)
 			}
 		}

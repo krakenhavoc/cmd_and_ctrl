@@ -241,7 +241,9 @@ func TestNetheresePuzzleWardPerfectIllumination(t *testing.T) {
 		{"two sixes", 6, 2, func(r []int) bool { return r[0] == 6 && r[1] == 6 }, 0, 2},
 		{"a 6 on a d20", 20, 1, func(r []int) bool { return r[0] == 6 }, 0, 0},
 	} {
-		source := uuid.New()
+		// A source fixed per case, so the key and the game are the same every
+		// run (#8727): two sixes is 1/36 a key.
+		source := uuid.NewSHA1(uuid.NameSpaceOID, []byte("dice_5681 Perfect Illumination: "+tc.name))
 		key := effectstest.D5681Key(t, source, tc.sides, tc.n, tc.rolls)
 		g := effectstest.NewCatalogGame(t)
 		g.SetRNGKeyForTest(key)
@@ -259,7 +261,10 @@ func TestNetheresePuzzleWardPerfectIllumination(t *testing.T) {
 // An ignored roll never happened (CR 706.6): with Pixie Guide a d6 rolls
 // two dice, and only the kept one can be the highest natural result.
 func TestNetheresePuzzleWardIgnoredRollDoesNotTrigger(t *testing.T) {
-	source := uuid.New()
+	// A fixed source, so the key and the game are the same every run: with a
+	// fresh one, 6, 6 and lower (about 2.3% a key) missed every key D5681Key
+	// tried about once in 380 runs (#8727).
+	source := uuid.MustParse("5681a8f2-8727-4c6e-9d1b-6e6e6e6e6e6e")
 	key := effectstest.D5681Key(t, source, 6, 3, func(r []int) bool { return r[0] == 6 && r[1] == 6 && r[2] < 6 })
 	g := effectstest.NewCatalogGame(t)
 	g.SetRNGKeyForTest(key)

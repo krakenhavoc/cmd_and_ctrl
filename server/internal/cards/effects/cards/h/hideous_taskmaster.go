@@ -54,7 +54,7 @@ func hideousTaskmasterClauses(tc game.TriggerContext, source *game.Card, g *game
 	}
 	var clauses []*game.TargetSpec
 	for _, p := range g.Seats {
-		if p == nil || p.ID == caster {
+		if p == nil || !g.IsOpponent(caster, p.ID) {
 			continue
 		}
 		clauses = append(clauses, effects.TargetCreature("up to one target creature "+p.Name+" controls",

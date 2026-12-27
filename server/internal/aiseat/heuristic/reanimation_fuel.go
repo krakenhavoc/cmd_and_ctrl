@@ -45,5 +45,7 @@ func (p *Policy) reanimationFuel(st *state, c *protocol.CardView) float64 {
 		return 0
 	}
 	pl := st.graveyardPlanFor(p.cfg, nil)
-	return reanimationFuelShare * pl.share * st.w.CreatureValue(c)
+	// #8543 (conditional_returns.go): and by what a Victimize in hand would
+	// make of it.
+	return reanimationFuelShare * max(pl.share*st.w.CreatureValue(c), p.conditionalReturnFuel(st, c))
 }

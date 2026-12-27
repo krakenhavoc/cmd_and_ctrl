@@ -29,7 +29,7 @@ func init() {
 			}),
 		},
 		Targets: effects.Clauses(
-			effects.TargetPermanent("target creature or planeswalker you don't control", effects.Or(effects.Creature(), effects.Planeswalker()), effects.OpponentControls()),
+			effects.TargetPermanent("target creature or planeswalker you don't control", effects.Or(effects.Creature(), effects.Planeswalker()), effects.YouDontControl()),
 			effects.TargetCreature("up to one target creature you control", effects.YouControl()).WithCount(0, 1),
 		),
 		Purpose: game.Purpose{Answers: game.AnswerRemove},

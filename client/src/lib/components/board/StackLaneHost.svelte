@@ -59,6 +59,7 @@
     type StackLaneStyleProps,
     type StackPileSizing,
   } from "../../stackLane";
+  import { tableWaitLine, tableWaitShort } from "../../tableWait";
   import {
     PILE_INSET,
     bottomLeftFixtureTop,
@@ -200,6 +201,7 @@
   }
 
   const prioritySeatID = $derived(view.seats[view.turn.priority_holder]?.id ?? null);
+  const waitingFor = $derived(tableWaitShort(view, viewerID));
 
   const model = $derived(
     buildStackLane({
@@ -481,6 +483,10 @@
             <span class="status split-second" title="no responses allowed (split second is active)">
               <Icon name="bolt" size={11} /> split second — no responses
             </span>
+          {:else if waitingFor}
+            <!-- #8786: nobody can pass while a prompt holds the table, so
+                 who has priority is not the news. -->
+            <span class="status" title={tableWaitLine(view)}>{waitingFor}</span>
           {:else if model.priority.viewerHolds}
             <span class="status mine">you hold priority</span>
           {:else if model.priority.holderName}

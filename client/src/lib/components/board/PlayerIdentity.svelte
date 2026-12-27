@@ -1479,6 +1479,25 @@
       background 100ms var(--ease),
       color 100ms var(--ease);
   }
+  /* A finger gets a 24px target round each stepper; it looks the same
+     (#8767). The rows and the pairs are 24px and more apart, so no two
+     targets overlap. */
+  @media (pointer: coarse) {
+    .life-btn,
+    .counter-btn {
+      position: relative;
+    }
+    .life-btn::after,
+    .counter-btn::after {
+      content: "";
+      position: absolute;
+      inset: -5px;
+    }
+    .life-btn::after {
+      /* From inside its 1px border. */
+      inset: -4px;
+    }
+  }
   .counter-btn:hover {
     background: color-mix(in srgb, var(--overlay-ink) 8%, transparent);
     color: var(--fg);

@@ -738,7 +738,7 @@ type ManaAbilityShape struct {
 	// activation — manaAbilityProducedLocked and ActivateManaAbility
 	// both check it first — so the two can never compute a different
 	// answer for the same board.
-	DerivedMatch func(candidate Card, controller uuid.UUID) bool
+	DerivedMatch func(g *Game, candidate Card, controller uuid.UUID) bool
 
 	// DerivedColorsOnly drops {C} from a DerivedMatch union: "any
 	// COLOR that a land an opponent controls could produce" (Exotic

@@ -31,7 +31,7 @@ func init() {
 			ctx := spell.AsGroupMember()
 			var taken []uuid.UUID
 			for _, c := range ctx.Game.BattlefieldCardsForEffect() {
-				if c.IsArtifact() && c.Controller != item.Controller {
+				if c.IsArtifact() && spell.Game.IsOpponent(item.Controller, c.Controller) {
 					taken = append(taken, c.InstanceID)
 				}
 			}

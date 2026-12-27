@@ -37,7 +37,7 @@ func init() {
 		effects.ModeDoing("Target Bear you control fights target creature you don't control.",
 			effects.Clauses(
 				effects.TargetCreature("target Bear you control", effects.YouControl(), effects.HasSubtype("Bear")),
-				effects.TargetCreature("target creature you don't control", effects.OpponentControls()),
+				effects.TargetCreature("target creature you don't control", effects.YouDontControl()),
 			),
 			effects.FightTheModesTargets),
 	)

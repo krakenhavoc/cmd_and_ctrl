@@ -25,6 +25,7 @@ func init() {
 		Keyword:   effects.OffspringKey,
 		Watches:   []game.EventKind{game.EventETB},
 		AppliesTo: effects.Self,
+		Enters:    true,
 		Build: func(_ game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) *game.StackItem {
 			return game.NewKeyedTriggeredItem(source, source.Name+" — offspring: create a 1/1 token copy of it that isn't legendary",
 				grantedOffspringNotLegendaryTokenBody, game.EffectParams{})

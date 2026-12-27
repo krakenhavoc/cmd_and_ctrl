@@ -32,7 +32,9 @@ func init() {
 		Name:         "Theater of Horrors",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.AtYourUpkeep("Theater of Horrors — exile the top card of your library", effects.Do(effects.Instruction(theaterOfHorrorsExile))),
+			// #8680: a declared step, so the trigger-order check reads it.
+			effects.AtYourUpkeep("Theater of Horrors — exile the top card of your library",
+				effects.Do(effects.ExileTopYouMayPlay{N: 1, Window: effects.ImpulseLinkedBySourceStatic})),
 		},
 		GatedCastPermissions: []game.CastPermissionGate{{
 			Condition: func(g *game.Game, controller, _ uuid.UUID) bool {
@@ -53,18 +55,4 @@ func init() {
 			Effect:  effects.SourceDealsDamageToEachLegalTarget(1),
 		}},
 	})
-}
-
-// theaterOfHorrorsExile is "exile the top card of your library", linked to
-// this Theater.
-func theaterOfHorrorsExile(ctx *effects.Context) error {
-	p := ctx.Game.PlayerByIDForEffect(ctx.Controller())
-	if p == nil || p.Library == nil {
-		return nil
-	}
-	top, err := p.Library.Top()
-	if err != nil {
-		return nil
-	}
-	return effects.ExileTarget{Target: top.InstanceID, Linked: true}.Apply(ctx)
 }

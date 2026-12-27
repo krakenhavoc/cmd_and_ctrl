@@ -177,6 +177,8 @@ func (st *state) counterThreatOf(cfg Config, c *protocol.CardView) (v float64, w
 		}
 		// #8277 (alt_win.go): Thassa's Oracle on a small library.
 		v = max(v, st.altWinFloor(cfg, c, item.Controller, true))
+		// #8587 (one_draw_win.go): the first half, its partner seen in hand.
+		v = max(v, st.oneDrawLoopFloor(cfg, c, item.Controller, true))
 	}
 	if lv, _ := st.counterLifeLoss(cfg, item); lv > 0 {
 		// #8141 (counter_life_loss.go): Exsanguinate for more than the

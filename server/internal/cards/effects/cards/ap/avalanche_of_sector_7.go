@@ -55,7 +55,7 @@ func init() {
 			Apply: func(c *game.Characteristic, _ *game.Card, g *game.Game, source *game.Card) {
 				n := 0
 				for _, p := range g.Battlefield.Cards {
-					if p.Controller != source.Controller && p.IsArtifact() {
+					if g.IsOpponent(source.Controller, p.Controller) && p.IsArtifact() {
 						n++
 					}
 				}

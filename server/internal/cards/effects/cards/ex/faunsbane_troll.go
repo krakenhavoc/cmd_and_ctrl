@@ -43,7 +43,7 @@ func init() {
 			Cost: effects.Plus(effects.ManaCost("{1}"), game.AbilityCost{
 				SacrificeOther: effects.AttachedToThis("an Aura attached to this creature", effects.HasSubtype("Aura")),
 			}),
-			Targets:      effects.TargetCreature("target creature you don't control", effects.OpponentControls()),
+			Targets:      effects.TargetCreature("target creature you don't control", effects.YouDontControl()),
 			SorcerySpeed: true,
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)

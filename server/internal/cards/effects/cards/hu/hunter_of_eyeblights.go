@@ -27,7 +27,7 @@ func init() {
 			effects.Targeting(
 				effects.WhenThisEnters("Hunter of Eyeblights — put a +1/+1 counter on target creature you don't control",
 					effects.Cmdr2S46PlusOneCounterOnClauseTarget),
-				effects.TargetCreature("target creature you don't control", effects.OpponentControls())),
+				effects.TargetCreature("target creature you don't control", effects.YouDontControl())),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}{B}, {T}: Destroy target creature with a counter on it.",

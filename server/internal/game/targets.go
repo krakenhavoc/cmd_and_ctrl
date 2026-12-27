@@ -947,6 +947,13 @@ type TargetSpec struct {
 	// effects.ForNthOpponent.
 	OpponentSlot int
 
+	// SlotEachPlayer makes OpponentSlot count every other player, a
+	// teammate included: "for each PLAYER, … target … that player
+	// controls" (Vaevictis Asmadi, the Dire; #8732). Without it a
+	// teammate is not counted (CR 102.3). Build it with
+	// effects.ForNthPlayer.
+	SlotEachPlayer bool
+
 	// AsCastOpponentSlot and AsCastMinPoison are "for each opponent who
 	// has N or more poison counters as you cast this spell, … target …
 	// from that player's graveyard" (Geth's Summons, #5860): the clause
@@ -2064,7 +2071,7 @@ func (g *Game) specMatchesLocked(src TargetSource, spec *TargetSpec, targeting b
 			if spec.PlayerOK != nil && !spec.PlayerOK(g, src.Controller, p) {
 				continue
 			}
-			if !spec.playerChooserAdmits(g, src, p) || !spec.moreCreaturesAsActivatedAdmits(g, src, p) || !spec.moreLifeAdmits(g, src, p) || !spec.playerDamagedBySourceAdmits(g, src, p) || !spec.notSourceOwnerAdmits(src, p) || !spec.notSourceControllerAdmits(src, p) || !spec.isModeChooserAdmits(src, p) {
+			if !spec.playerChooserAdmits(g, src, p) || !spec.moreCreaturesAsActivatedAdmits(g, src, p) || !spec.moreLifeAdmits(g, src, p) || !spec.playerDamagedBySourceAdmits(g, src, p) || !spec.notSourceOwnerAdmits(src, p) || !spec.notSourceControllerAdmits(src, p) || !spec.isModeChooserAdmits(g, src, p) {
 				continue
 			}
 			out.Players = append(out.Players, p.ID)
@@ -2382,7 +2389,7 @@ func (g *Game) specMatchLocked(src TargetSource, spec *TargetSpec, ref TargetRef
 		if targeting && !g.canPlayerBeTargetedByLocked(p, src) {
 			return false
 		}
-		if !spec.playerChooserAdmits(g, src, p) || !spec.moreCreaturesAsActivatedAdmits(g, src, p) || !spec.moreLifeAdmits(g, src, p) || !spec.playerDamagedBySourceAdmits(g, src, p) || !spec.notSourceOwnerAdmits(src, p) || !spec.notSourceControllerAdmits(src, p) || !spec.isModeChooserAdmits(src, p) {
+		if !spec.playerChooserAdmits(g, src, p) || !spec.moreCreaturesAsActivatedAdmits(g, src, p) || !spec.moreLifeAdmits(g, src, p) || !spec.playerDamagedBySourceAdmits(g, src, p) || !spec.notSourceOwnerAdmits(src, p) || !spec.notSourceControllerAdmits(src, p) || !spec.isModeChooserAdmits(g, src, p) {
 			return false
 		}
 		return spec.PlayerOK == nil || spec.PlayerOK(g, src.Controller, p)
@@ -2933,10 +2940,9 @@ func (s *TargetSpec) eventAmountAdmits(g *Game, src TargetSource, c Card) bool {
 
 // chooserAdmits is ControlledByChooser's gate (#2055): true without the
 // flag; with it, a candidate controlled by the opponent bound as the
-// clause's chooser, or -- before one is bound -- by any player other
-// than the walk's controller (every other player is an opponent in a
-// free-for-all game, GiftOpponentsLocked's rule).
-func (s *TargetSpec) chooserAdmits(src TargetSource, c Card) bool {
+// clause's chooser, or -- before one is bound -- by any opponent of the
+// walk's controller (CR 102.3).
+func (s *TargetSpec) chooserAdmits(g *Game, src TargetSource, c Card) bool {
 	if !s.ControlledByChooser {
 		return true
 	}
@@ -2949,28 +2955,28 @@ func (s *TargetSpec) chooserAdmits(src TargetSource, c Card) bool {
 	if s.chooser != uuid.Nil {
 		return c.Controller == s.chooser
 	}
-	return c.Controller != uuid.Nil && c.Controller != src.Controller
+	return c.Controller != uuid.Nil && g.IsOpponent(src.Controller, c.Controller)
 }
 
 // modeChooserAdmits is ControlledByModeChooser's gate (#5771): true
 // without the flag; with it, a candidate controlled by the opponent who
-// chose the spell's mode, or -- before one has -- by any player other
-// than the walk's controller.
-func (s *TargetSpec) modeChooserAdmits(src TargetSource, c Card) bool {
+// chose the spell's mode, or -- before one has -- by any opponent of the
+// walk's controller.
+func (s *TargetSpec) modeChooserAdmits(g *Game, src TargetSource, c Card) bool {
 	if !s.ControlledByModeChooser {
 		return true
 	}
 	if src.modeChooser != uuid.Nil {
 		return c.Controller == src.modeChooser
 	}
-	return c.Controller != uuid.Nil && c.Controller != src.Controller
+	return c.Controller != uuid.Nil && g.IsOpponent(src.Controller, c.Controller)
 }
 
 // isModeChooserAdmits is IsModeChooser's gate on one player candidate
 // (seam S8-08): true without the flag; with it, the opponent who chose
-// the spell's mode, or -- before one has -- any player other than the
-// walk's controller.
-func (s *TargetSpec) isModeChooserAdmits(src TargetSource, p *Player) bool {
+// the spell's mode, or -- before one has -- any opponent of the walk's
+// controller.
+func (s *TargetSpec) isModeChooserAdmits(g *Game, src TargetSource, p *Player) bool {
 	if !s.IsModeChooser {
 		return true
 	}
@@ -2980,7 +2986,7 @@ func (s *TargetSpec) isModeChooserAdmits(src TargetSource, p *Player) bool {
 	if src.modeChooser != uuid.Nil {
 		return p.ID == src.modeChooser
 	}
-	return p.ID != src.Controller
+	return g.IsOpponent(src.Controller, p.ID)
 }
 
 // otherThanChooserAdmits is ControlledByAnotherThanChooser's gate
@@ -3091,7 +3097,7 @@ func triggerActorOf(src TargetSource) uuid.UUID {
 // of them, false when there is one and the walk has no source to be
 // relative to.
 func (s *TargetSpec) sourceAdmits(g *Game, src TargetSource, c Card) bool {
-	if !s.chooserAdmits(src, c) || !s.modeChooserAdmits(src, c) || !s.otherThanChooserAdmits(src, c) || !s.eventObjectTypeAdmits(g, src, c) || !s.eventObjectManaValueAdmits(g, src, c) || !s.thatPlayerAdmits(src, c) || !s.attackingThatPlayerAdmits(src, c) || !s.eventActorAdmits(src, c) || !s.eventLeaveAdmits(src, c) || !s.eventAmountAdmits(g, src, c) || !s.combatAdmits(g, src, c) || !s.exiledWithAdmits(src, c) || !s.chosenTypeAdmits(src, c) || !s.notChosenTypeAdmits(src, c) || !s.chosenColorAdmits(src, c) || !s.chosenNameAdmits(src, c) || !s.sameNameAsExiledWithAdmits(g, src, c) || !s.paidForAdmits(g, src, c) || !s.amongPayloadAdmits(c) || !s.sourceOwnerAdmits(src, c) || !s.opponentSlotAdmits(g, src, c) || !s.asCastOpponentAdmits(g, src, c) || !s.tappedAsCastAdmits(src, c) || !s.attachedToTheSourceAdmits(src, c) || !s.notTheSourcesHostAdmits(src, c) || !s.isTheSourcesHostAdmits(src, c) || !s.itemTargetsOnlySourceAdmits(g, src, c.InstanceID) || !s.notPhasedOutWithSourceAdmits(g, src, c) {
+	if !s.chooserAdmits(g, src, c) || !s.modeChooserAdmits(g, src, c) || !s.otherThanChooserAdmits(src, c) || !s.eventObjectTypeAdmits(g, src, c) || !s.eventObjectManaValueAdmits(g, src, c) || !s.thatPlayerAdmits(src, c) || !s.attackingThatPlayerAdmits(src, c) || !s.eventActorAdmits(src, c) || !s.eventLeaveAdmits(src, c) || !s.eventAmountAdmits(g, src, c) || !s.combatAdmits(g, src, c) || !s.exiledWithAdmits(src, c) || !s.chosenTypeAdmits(src, c) || !s.notChosenTypeAdmits(src, c) || !s.chosenColorAdmits(src, c) || !s.chosenNameAdmits(src, c) || !s.sameNameAsExiledWithAdmits(g, src, c) || !s.paidForAdmits(g, src, c) || !s.amongPayloadAdmits(c) || !s.sourceOwnerAdmits(src, c) || !s.opponentSlotAdmits(g, src, c) || !s.asCastOpponentAdmits(g, src, c) || !s.tappedAsCastAdmits(src, c) || !s.attachedToTheSourceAdmits(src, c) || !s.notTheSourcesHostAdmits(src, c) || !s.isTheSourcesHostAdmits(src, c) || !s.itemTargetsOnlySourceAdmits(g, src, c.InstanceID) || !s.notPhasedOutWithSourceAdmits(g, src, c) {
 		return false
 	}
 	if len(s.RelativeToSource) == 0 {

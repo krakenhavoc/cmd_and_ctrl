@@ -77,4 +77,11 @@ describe("showTurnSignal", () => {
       "/icons/favicon.svg",
     );
   });
+
+  it("keeps the title of a page opened while it was on", () => {
+    const clear = showTurnSignal(document);
+    document.title = "Stats · CMD & CTRL";
+    clear();
+    expect(document.title).toBe("Stats · CMD & CTRL");
+  });
 });

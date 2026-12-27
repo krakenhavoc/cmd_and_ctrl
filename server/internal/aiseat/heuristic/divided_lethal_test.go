@@ -60,7 +60,10 @@ func TestACommanderWhoseHitKillsByLifeIsNotCapped(t *testing.T) {
 		c.IsCommander = true
 		c.ManaCost = "{1}{W}{W}"
 	})
-	lyra := creature(cardID(3), 2, "Lyra Dawnbringer", 5, 5, keywords("flying", "first strike", "lifelink"), func(c *protocol.CardView) {
+	// #8587: Lyra keeps to the ground here. A 5/5 flier at a bot on 2
+	// with no flier to block is a lethal swing of its own
+	// (OneDrawFromLethal), and this test is about Adeline's cap.
+	lyra := creature(cardID(3), 2, "Lyra Dawnbringer", 5, 5, keywords("first strike", "lifelink"), func(c *protocol.CardView) {
 		c.ManaCost = "{3}{W}{W}"
 	})
 	view := func() protocol.GameView {

@@ -474,23 +474,3 @@ func B28LifebloodHydraPayout(g *game.Game, item *game.StackItem) error {
 	}
 	return b28GainLifeAndDraw(g, item, power)
 }
-
-// b28ReturnChosenGraveyardCardToHandThenScions is Spawnbed
-// Protector's end-step body: the chosen graveyard card, if one was
-// chosen and it is still there, goes to hand, then two Eldrazi
-// Scions either way.
-func B28ReturnChosenGraveyardCardToHandThenScions(g *game.Game, item *game.StackItem) error {
-	ctx := NewContext(g, item)
-	for _, t := range ctx.LegalTargets() {
-		if t.Kind != game.TargetCard {
-			continue
-		}
-		if z := g.FindCardZoneForEffect(t.ID); z == nil || z.Kind != game.ZoneGraveyard {
-			continue
-		}
-		if err := (ReturnFromGraveyard{Target: t.ID, Dest: game.ZoneHand}).Apply(ctx); err != nil {
-			return err
-		}
-	}
-	return CreateToken{Controller: item.Controller, Template: B28EldraziScionToken(), N: 2}.Apply(ctx)
-}

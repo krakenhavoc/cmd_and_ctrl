@@ -38,7 +38,7 @@ import (
 func init() {
 	tap := effects.On(game.EventCast, effects.YouCastASpellFromYourGraveyard,
 		"Devoted Grafkeeper — tap target creature you don't control", effects.B36TapChosenCreature)
-	tap.Targets = effects.TargetCreature("target creature you don't control", effects.OpponentControls())
+	tap.Targets = effects.TargetCreature("target creature you don't control", effects.YouDontControl())
 	effects.Register(effects.Spec{
 		OracleID:         DevotedGrafkeeperOracleID,
 		Name:             "Devoted Grafkeeper",

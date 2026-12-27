@@ -33,7 +33,7 @@ func init() {
 			effects.PartnerWith("Rhoda, Geist Avenger", "Timin, Youthful Geist"),
 			effects.On(game.EventTapCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := g.LookupCardForEffect(ev.CardID)
-				return ok && c.IsCreature() && c.Controller != source.Controller && g.Battlefield.Contains(ev.CardID)
+				return ok && c.IsCreature() && g.IsOpponent(source.Controller, c.Controller) && g.Battlefield.Contains(ev.CardID)
 			}, "Rhoda — put a +1/+1 counter on Rhoda",
 				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
 		},

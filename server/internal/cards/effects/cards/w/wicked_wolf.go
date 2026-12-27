@@ -27,7 +27,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WhenThisEnters("Wicked Wolf — it fights up to one target creature you don't control", effects.B30SourceFightsFirstLegalTarget),
-				effects.TargetCreature("up to one target creature you don't control", effects.OpponentControls()).WithCount(0, 1)),
+				effects.TargetCreature("up to one target creature you don't control", effects.YouDontControl()).WithCount(0, 1)),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Sacrifice a Food: Put a +1/+1 counter on this creature. It gains indestructible until end of turn. Tap it.",

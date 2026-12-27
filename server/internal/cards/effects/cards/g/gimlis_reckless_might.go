@@ -66,7 +66,7 @@ func init() {
 					effects.TargetCreature("target attacking creature you control",
 						effects.And(effects.YouControl(), effects.AttackingCreature())),
 					effects.Distinct(effects.TargetCreature("up to one target creature you don't control",
-						effects.OpponentControls()).WithCount(0, 1)),
+						effects.YouDontControl()).WithCount(0, 1)),
 				),
 				Key: "Gimli's Reckless Might — the attacker fights a creature you don't control",
 				Effect: func(g *game.Game, item *game.StackItem) error {

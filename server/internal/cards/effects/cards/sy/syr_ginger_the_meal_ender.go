@@ -64,7 +64,7 @@ func init() {
 // planeswalker", by effective types.
 func syrGingerOpponentHasAPlaneswalker(g *game.Game, you uuid.UUID) bool {
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.Controller != you && c.IsPlaneswalker() {
+		if g.IsOpponent(you, c.Controller) && c.IsPlaneswalker() {
 			return true
 		}
 	}

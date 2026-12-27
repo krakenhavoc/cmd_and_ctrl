@@ -63,7 +63,7 @@ func eriettePredicate(ev game.Event, source *game.Card, _ game.Characteristic, g
 		return false
 	}
 	host, ok := g.LookupCardForEffect(ev.Target)
-	if !ok || host.IsLand() || host.Controller == source.Controller || host.Controller == uuid.Nil {
+	if !ok || host.IsLand() || !g.IsOpponent(source.Controller, host.Controller) || host.Controller == uuid.Nil {
 		return false
 	}
 	return host.ManaValue() <= aura.ManaValue()

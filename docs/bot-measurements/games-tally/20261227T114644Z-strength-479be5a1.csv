@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-27T11:46:44Z,strength,claude/clever-pascal-lfy9oq@32b7d88514fc,"boros-voltron,gruul-counters,mono-green-stompy,simic-ramp;mono-white-weenie,mono-green-stompy,boros-voltron,gruul-counters",4,192,0,heuristic vs heuristic-without:RaceKeepsTappersHome

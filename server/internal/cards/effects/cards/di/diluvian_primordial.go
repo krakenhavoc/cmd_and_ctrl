@@ -44,7 +44,7 @@ func diluvianPrimordialClauses(tc game.TriggerContext, source *game.Card, g *gam
 	}
 	var clauses []*game.TargetSpec
 	for _, p := range g.Seats {
-		if p == nil || p.ID == controller {
+		if p == nil || !g.IsOpponent(controller, p.ID) {
 			continue
 		}
 		clauses = append(clauses, effects.TargetCardInGraveyard(

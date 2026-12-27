@@ -58,7 +58,7 @@ func OldB750UntapAllCreaturesAndLands(g *game.Game, item *game.StackItem) error 
 func OldB750AnOpponentControlsTwoOrMoreCreatures(g *game.Game, controller uuid.UUID) bool {
 	counts := map[uuid.UUID]int{}
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.Controller != controller && c.IsCreature() {
+		if g.IsOpponent(controller, c.Controller) && c.IsCreature() {
 			counts[c.Controller]++
 		}
 	}

@@ -69,6 +69,7 @@
   import type { GameView } from "../protocol";
   import Icon from "./Icon.svelte";
   import ModalLayer from "./ModalLayer.svelte";
+  import { dialogFocus } from "../dialogFocus";
 
   interface Props {
     gameID: string;
@@ -350,6 +351,7 @@
   aria-modal="true"
   aria-labelledby="bug-report-title"
   data-board-shot-skip
+  use:dialogFocus
 >
   <div class="modal">
     {#if sent}

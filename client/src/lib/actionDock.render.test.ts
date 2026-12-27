@@ -196,6 +196,28 @@ describe("ActionDock", () => {
     expect(buttonsNamed(d.container, "End turn")).toHaveLength(1);
   });
 
+  // #8769: the last game is over and the next has not begun, so the
+  // server refuses every turn action.
+  it("offers no turn action between two games of a match, and keeps Undo", () => {
+    const sideboarding = {
+      deadline: "2026-11-11T00:03:00Z",
+      seconds_left: 180,
+      ready: [],
+      deck_min: 60,
+      sideboard_max: 15,
+    };
+    const match = { best_of: 3, game: 1, wins: [1, 0], sideboarding };
+    const d = mountDock({
+      view: gameView({ match } as unknown as Partial<GameView>),
+      canUndo: true,
+      undosLeft: 1,
+    });
+    expect(buttonsNamed(d.container, "Next")[0].disabled).toBe(true);
+    expect(buttonsNamed(d.container, "End turn").filter((b) => !b.disabled)).toHaveLength(0);
+    expect(d.q<HTMLButtonElement>("button.action.skip-to-my-turn")!.disabled).toBe(true);
+    expect(d.q<HTMLButtonElement>('button[aria-label^="Undo"]')!.disabled).toBe(false);
+  });
+
   // ADR 0143 §4.2: End turn is the active player's alone. On anyone
   // else's turn it is not drawn at all; next stays, disabled without
   // priority.
@@ -399,6 +421,35 @@ describe("ActionDock", () => {
 });
 
 // ADR 0111 PR 3: the one Undo, out of the ⋯ menu and the attack row.
+// #8786: a prompt another seat owes holds the table. The server refuses
+// every pass, so neither button that sends one is lit.
+describe("while the table waits for a prompt", () => {
+  const held = (over: Record<string, unknown> = {}) =>
+    gameView({
+      pending_choices: [
+        { id: "c", kind: "confirm", chooser: OPP, from_player: OPP, count: 1, ...over },
+      ] as unknown as GameView["pending_choices"],
+    });
+
+  it("greys the primary and End turn, and says who it is waiting for", () => {
+    const d = mountDock({ view: held({ blocks_table: true }) });
+    const next = d.q<HTMLButtonElement>(".dock-btn.next")!;
+    expect(next.disabled).toBe(true);
+    expect(next.title).toBe("waiting for Opp to choose");
+    expect(d.q<HTMLButtonElement>(".end-turn")!.disabled).toBe(true);
+    expect(d.q(".pass-hint")!.textContent).toBe("waiting for Opp to choose");
+
+    d.setProps({ view: gameView() } as never);
+    expect(next.disabled).toBe(false);
+  });
+
+  it("leaves both alone for a prompt play goes on around", () => {
+    const d = mountDock({ view: held({ kind: "pay_unless" }) });
+    expect(d.q<HTMLButtonElement>(".dock-btn.next")!.disabled).toBe(false);
+    expect(d.q<HTMLButtonElement>(".end-turn")!.disabled).toBe(false);
+  });
+});
+
 describe("the dock's one Undo", () => {
   it("sits last in the toggles row with the count left, and undoes", () => {
     let undone = 0;

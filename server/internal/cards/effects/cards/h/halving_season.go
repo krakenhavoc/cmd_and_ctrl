@@ -30,9 +30,9 @@ func init() {
 		Replacements: []game.ReplacementEffect{
 			{
 				Watches: []game.EventKind{game.EventTokenCreated},
-				AppliesTo: func(ev *game.ReplacementEvent, _ *game.Game, src *game.Card) bool {
+				AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
 					return ev.Kind == game.RepEventCreateTokens && ev.TokenCount() > 0 &&
-						ev.TokenController != uuid.Nil && ev.TokenController != src.Controller
+						ev.TokenController != uuid.Nil && g.IsOpponent(src.Controller, ev.TokenController)
 				},
 				Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 					for i := range ev.TokenGroups {

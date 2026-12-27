@@ -20,5 +20,5 @@ func Std52YouTappedUntappedOpposingCreature(ev game.Event, source *game.Card, _ 
 		return false
 	}
 	c, ok := g.LookupCardForEffect(ev.CardID)
-	return ok && c.IsCreature() && c.Controller != source.Controller && c.Controller != uuid.Nil
+	return ok && c.IsCreature() && g.IsOpponent(source.Controller, c.Controller) && c.Controller != uuid.Nil
 }

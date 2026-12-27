@@ -588,6 +588,9 @@ export interface ShortcutContext {
   // means the server shipped no move list on this frame, which is not
   // the same as "nothing is legal" — stay permissive.
   passLegal: boolean | undefined;
+  // #8786: who the table is waiting for while a prompt is open
+  // (tableWaitLine), when every pass and End turn is refused; "" otherwise.
+  tableWait?: string;
   // Undos the seat has left this turn. `null` means unlimited (admin).
   undosRemaining: number | null;
   // What an attack-with-all would declare right now, and how many
@@ -647,10 +650,12 @@ export function shortcutAvailability(id: ShortcutID, ctx: ShortcutContext): Avai
     case "passPriority":
       // The server's answer, not ours. `undefined` is "no move list on
       // this frame" — permissive, per the asymmetry in ADR 0009 §3.
+      if (ctx.tableWait) return unavailable(ctx.tableWait);
       if (ctx.passLegal === false) return unavailable("you don't hold priority");
       return AVAILABLE;
     case "passTurn":
       if (!ctx.activePlayer) return unavailable("not your turn");
+      if (ctx.tableWait) return unavailable(ctx.tableWait);
       return AVAILABLE;
     case "sortHand":
       // A view, so not the action gates above, but a spectator holds

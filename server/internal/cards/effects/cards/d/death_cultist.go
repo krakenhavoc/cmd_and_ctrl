@@ -23,7 +23,7 @@ func init() {
 			Label:   "Sacrifice this creature: Target player loses 1 life and you gain 1 life.",
 			Cost:    effects.SacrificeThis(),
 			Targets: effects.TargetPlayer("target player"),
-			Effect:  effects.DrainTargetOpponentOne,
+			Effect:  effects.Do(effects.TargetPlayerLosesYouGain{N: 1}),
 		}},
 	})
 }

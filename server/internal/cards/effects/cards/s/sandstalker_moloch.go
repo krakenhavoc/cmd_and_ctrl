@@ -33,10 +33,10 @@ func init() {
 			return effects.S82AnOpponentCastBlueOrBlackSpellThisTurn(ctx.Game, ctx.Controller())
 		},
 	}
-	trig := effects.InterveningIf(cond, effects.On(game.EventETB,
-		effects.AllOf(effects.Self, func(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+	trig := effects.InterveningIf(cond, effects.WhenThisEntersIf(
+		func(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 			return effects.S82AnOpponentCastBlueOrBlackSpellThisTurn(g, source.Controller)
-		}),
+		},
 		label, sandstalkerMolochLook))
 	effects.Register(effects.Spec{
 		OracleID:        "f2a6dc8d-3c98-44ae-aff0-b838d7aee0b7",

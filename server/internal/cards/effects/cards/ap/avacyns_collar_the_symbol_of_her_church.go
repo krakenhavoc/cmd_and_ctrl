@@ -39,7 +39,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:        "Shackle {3}",
 			Cost:         effects.ManaCost("{3}"),
-			Targets:      effects.TargetCreature("target creature you don't control", effects.OpponentControls()),
+			Targets:      effects.TargetCreature("target creature you don't control", effects.YouDontControl()),
 			SorcerySpeed: true,
 			Effect:       effects.AttachSourceToTarget,
 		}},

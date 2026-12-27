@@ -255,7 +255,7 @@ const (
 
 // openingRollActions are the only action types Dispatch accepts while
 // the opening roll is open (ADR 0121 §1): the roll's own verbs, a
-// concession, and the table settings. An ALLOWLIST, so every other
+// concession of the game or of its match (CR 104.3a), and the table settings. An ALLOWLIST, so every other
 // type — and every type added after this one — is refused with
 // game.ErrOpeningRollOpen until somebody decides otherwise here.
 // ADR 0121 §5's roll_table_die is on it: a table roll is never a game
@@ -268,6 +268,7 @@ var openingRollActions = map[Type]struct{}{
 	TypeSetTriggerOrderPreference: {},
 	TypeSetAutoAnswers:            {},
 	TypeConcede:                   {},
+	TypeConcedeMatch:              {},
 	TypeSetTableSettings:          {},
 	TypeSetUndoLimit:              {},
 }

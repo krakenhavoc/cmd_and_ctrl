@@ -10,7 +10,13 @@
 
 import { describe, it, expect, vi, afterEach } from "vitest";
 
-import { dockKeyAction, dockKeyFor, type DockAction, type DockRequest } from "./dock";
+import {
+  dockKeyAction,
+  dockKeyFor,
+  dockTakesEnter,
+  type DockAction,
+  type DockRequest,
+} from "./dock";
 import { blockRequest, combatSelectionRequest } from "./combatDock";
 
 afterEach(() => {
@@ -139,5 +145,47 @@ describe("when the handler stands down", () => {
     expect(dockKeyFor(key("Escape", { metaKey: true }), flow(), open)).toBeNull();
     expect(dockKeyFor(key("Enter", { isComposing: true }), flow(), open)).toBeNull();
     expect(dockKeyFor(key("Escape", { defaultPrevented: true }), flow(), open)).toBeNull();
+  });
+});
+
+describe("Enter after a mouse click (#8787)", () => {
+  const card = () => {
+    const el = document.createElement("div");
+    el.setAttribute("role", "button");
+    document.body.appendChild(el);
+    return el;
+  };
+
+  it("is the request's when the focus is only what the click left", () => {
+    const el = card();
+    const ctx = { modalOpen: false, pointerFocus: el };
+    expect(dockTakesEnter(key("Enter", { target: el }), flow(), ctx)).toBe(true);
+    expect(dockKeyFor(key("Enter", { target: el }), flow(), ctx)?.id).toBe("done");
+  });
+
+  it("stays the control's when the focus came from the keyboard", () => {
+    const el = card();
+    for (const pointerFocus of [null, card()]) {
+      const ctx = { modalOpen: false, pointerFocus };
+      expect(dockTakesEnter(key("Enter", { target: el }), flow(), ctx)).toBe(false);
+      expect(dockKeyFor(key("Enter", { target: el }), flow(), ctx)).toBeNull();
+    }
+  });
+
+  it("presses nothing, and still takes the key, while the primary is disabled", () => {
+    const el = card();
+    const ctx = { modalOpen: false, pointerFocus: el };
+    const r = flow({ primary: press("done", "Enter", { disabled: true }) });
+    expect(dockTakesEnter(key("Enter", { target: el }), r, ctx)).toBe(true);
+    expect(dockKeyFor(key("Enter", { target: el }), r, ctx)).toBeNull();
+  });
+
+  it("leaves Enter alone when no button says Enter, or a modal is over the dock", () => {
+    const el = card();
+    const yesNo = flow({ primary: press("yes") });
+    const e = key("Enter", { target: el });
+    expect(dockTakesEnter(e, yesNo, { modalOpen: false, pointerFocus: el })).toBe(false);
+    expect(dockTakesEnter(e, flow(), { modalOpen: true, pointerFocus: el })).toBe(false);
+    expect(dockTakesEnter(e, null, { modalOpen: false, pointerFocus: el })).toBe(false);
   });
 });

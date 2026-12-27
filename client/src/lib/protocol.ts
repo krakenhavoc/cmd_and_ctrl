@@ -2270,6 +2270,11 @@ export interface PendingChoiceView {
   count: number;
   source?: string;
   reason?: string;
+  // #8786: the table waits for this prompt, so every pass is refused
+  // until it is answered. Absent on the one prompt play goes on around (a
+  // pay_unless asked outside a resolution) and on frames from an older
+  // server. Read it through tableWait.ts.
+  blocks_table?: boolean;
   // ADR 0133: the prompt's words name a card in the chooser's hidden
   // hand (an opening-hand action's question). Only the chooser gets
   // `source`, the question and the branch labels; everyone else gets the
@@ -5933,6 +5938,24 @@ export interface ExileLendsView {
   new?: number;
 }
 
+/** The conditions and charges of a declared reanimation (#8543). */
+export interface ReturnTermsView {
+  /** Exactly this many cards, when more than one. */
+  cards?: number;
+  /** Only if its controller sacrifices a creature as it resolves. */
+  sacrifices_creature?: boolean;
+  /** The returned cards enter tapped. */
+  tapped?: boolean;
+  /** Sacrificed at the beginning of the next end step, with no haste. */
+  sacrificed_at_end_step?: boolean;
+  /** Outside its controller's own main phase it then blights this much. */
+  off_main_blight?: number;
+  /** The greatest mana value a returned card may have. */
+  max_mana_value?: number;
+  /** A kicked cast gains the life an unkicked one loses. */
+  kicked_gains_life?: boolean;
+}
+
 // TargetPurposeView is what a spell or an ability does to the target
 // picked for clause `slot` (ADR 0126, amendment of 2026-10-08). The
 // player amounts are that player's. Bot data; every amount is absent
@@ -5971,6 +5994,8 @@ export interface TargetPurposeView {
   reanimates?: boolean;
   // #7331: that card's power must be less than the row's source's (Mirko).
   lesser_power?: boolean;
+  // #8543: what that return asks for or takes back; absent for a plain one.
+  return_terms?: ReturnTermsView;
   // #6699: the picked graveyard card returns to the battlefield if its mana
   // value is within its controller's experience counters, else to hand.
   returns_within_experience?: boolean;
@@ -7521,6 +7546,9 @@ export interface AbilityRowView {
   // #7637: true on a row that triggers only as its own object enters (Gray
   // Merchant of Asphodel). Bot data.
   enters?: true;
+  // #8706: true on a row that triggers on its own object entering beside
+  // another event (Blight Titan's "enters or attacks"). Bot data.
+  own_entry?: true;
   // #7669: the event of the equipped creature an Equipment's triggered row
   // waits for (Sword of the Animist, Sword of Fire and Ice). Bot data.
   host_trigger?: "attacks" | "combat_damage";

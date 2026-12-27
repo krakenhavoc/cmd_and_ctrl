@@ -31,7 +31,7 @@ func init() {
 		Name:         "Gone",
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Answers: game.AnswerRemove},
-		Targets:      effects.TargetCreature("target creature you don't control", effects.OpponentControls()),
+		Targets:      effects.TargetCreature("target creature you don't control", effects.YouDontControl()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.BounceChosenTarget(ctx.Game, item)
 		},

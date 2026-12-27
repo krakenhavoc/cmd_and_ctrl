@@ -28,7 +28,7 @@ func init() {
 		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.BenefitUntilEOT(0, 1, 1))},
 		Targets: effects.Clauses(
 			effects.TargetCreature("target creature you control", effects.YouControl()),
-			effects.TargetCreature("target creature you don't control", effects.OpponentControls()),
+			effects.TargetCreature("target creature you don't control", effects.YouDontControl()),
 		),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			mine, ok := ctx.ClauseTarget(0)

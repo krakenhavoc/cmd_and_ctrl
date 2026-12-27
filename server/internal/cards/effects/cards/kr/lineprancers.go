@@ -34,7 +34,7 @@ func init() {
 			Label: "{3}{G}: Target creature you don't control blocks target creature you control with a power and toughness sticker on it other than Lineprancers this turn if able.",
 			Cost:  effects.ManaCost("{3}{G}"),
 			Targets: effects.Clauses(
-				effects.TargetCreature("target creature you don't control", effects.OpponentControls()),
+				effects.TargetCreature("target creature you don't control", effects.YouDontControl()),
 				effects.Another(effects.TargetCreature("target creature you control with a power and toughness sticker on it other than Lineprancers",
 					effects.YouControl(), effects.WithSticker(game.StickerPT))),
 			),

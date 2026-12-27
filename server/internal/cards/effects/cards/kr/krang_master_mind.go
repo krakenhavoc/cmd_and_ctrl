@@ -46,8 +46,8 @@ func init() {
 			},
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return ev.CardID == source.InstanceID && effects.B14HandSize(g, source.Controller) < 4
+			effects.WhenThisEntersIf(func(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				return effects.B14HandSize(g, source.Controller) < 4
 			}, label, func(g *game.Game, item *game.StackItem) error {
 				short := 4 - effects.B14HandSize(g, item.Controller)
 				if short <= 0 {

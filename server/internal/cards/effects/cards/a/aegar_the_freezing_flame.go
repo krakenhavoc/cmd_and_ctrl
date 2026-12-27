@@ -39,7 +39,7 @@ func init() {
 						return false
 					}
 					victim, ok := g.LookupCardForEffect(ev.Target)
-					if !ok || victim.Controller == source.Controller || !(victim.IsCreature() || victim.IsPlaneswalker()) {
+					if !ok || !g.IsOpponent(source.Controller, victim.Controller) || !(victim.IsCreature() || victim.IsPlaneswalker()) {
 						return false
 					}
 					return g.PermanentDealtDamageThisTurnByKindForEffect(ev.Target, source.Controller, true, "Giant", "Wizard")

@@ -26,7 +26,7 @@ func init() {
 		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets: effects.Clauses(
 			effects.TargetPermanent("target land you control", effects.Land(), effects.YouControl()),
-			effects.TargetPermanent("target land you don't control", effects.Land(), effects.OpponentControls()),
+			effects.TargetPermanent("target land you don't control", effects.Land(), effects.YouDontControl()),
 		),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.DestroyClauseTargets(ctx, 2)

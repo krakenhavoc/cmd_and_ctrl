@@ -539,9 +539,19 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 				if !ok {
 					v = st.targetsValue(p.cfg, rest)
 				}
-				return v + st.opponentsChoiceValue(p.cfg, st.me, own), "pick target: a destroy loses our own"
+				return v + st.opponentsChoiceValue(p.cfg, st.me, own) - p.destroyRowKeptWaste(st, rest), "pick target: a destroy loses our own"
 			}
 			targets = rest
+		}
+		// #8669: and what its pick's controller keeps (destroy_rows_kept.go).
+		if st.pickDestroysOnly(p.cfg, ch) {
+			if waste := p.destroyRowKeptWaste(st, targets); waste > 0 {
+				v, ok := p.triggerTargetValue(st, ch, targets)
+				if !ok {
+					v = st.targetsValue(p.cfg, targets)
+				}
+				return v - waste, "pick target: a destroy its controller keeps the creature from"
+			}
 		}
 		// #8643 (team_trigger_losses.go): an exile trigger's pick of the
 		// bot's own or the teammate's permanent is lost.
@@ -968,7 +978,7 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		// #4683: a blight's pick puts -1/-1 counters on the named
 		// creature. Give them to the creature they cost least.
 		if ch != nil && ch.ChooseDestination == chooseBlight {
-			return st.blightPickValue(cp.CardIDs, lookup), "blight the creature it costs least"
+			return st.blightPickValue(cp.CardIDs, lookup, st.blightCounters(p.cfg, ch)), "blight the creature it costs least"
 		}
 		// #3615: a free untap ("untap up to five lands") names the
 		// bot's own lands (untap_pick.go).
@@ -2053,19 +2063,19 @@ const blightPayoff = 2.0
 
 // blightPickValue prices a blight pick: nothing named is zero (a
 // declined "may"), and a creature named is blightPayoff less what the
-// counters cost it. The wire does not carry N, so the cost is one
-// counter's worth: a creature with toughness 1 or less dies of it and
+// n counters cost it. The prompt does not carry N, so n is one unless the
+// resolving spell declares it (blightCounters). At one, a creature with toughness 1 or less dies of it and
 // costs all it is worth; any other loses a point of toughness and, if it
 // has any, a point of power, never more than it is worth. So the bot puts
 // the counters on a big body (a wall loses the least) rather than on a
 // creature they would kill.
-func (st *state) blightPickValue(ids []string, lookup func(string) *protocol.CardView) float64 {
+func (st *state) blightPickValue(ids []string, lookup func(string) *protocol.CardView, n int) float64 {
 	if len(ids) == 0 {
 		return 0
 	}
 	cost := 0.0
 	for _, id := range ids {
-		cost += st.blightCounterCost(lookup(id), 1)
+		cost += st.blightCounterCost(lookup(id), n)
 	}
 	return blightPayoff - cost
 }

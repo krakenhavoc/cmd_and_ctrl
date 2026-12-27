@@ -42,7 +42,7 @@ func init() {
 					board := g.BattlefieldCardsForEffect()
 					for _, t := range onlyIKnowTypes {
 						for _, c := range board {
-							if c.Controller != item.Controller && c.HasCardType(t) {
+							if g.IsOpponent(item.Controller, c.Controller) && c.HasCardType(t) {
 								present = append(present, t)
 								break
 							}

@@ -54,7 +54,7 @@ func OpponentsArtifactsCreaturesAndLandsEnterTapped(name string) game.Replacemen
 			if !ok {
 				return false
 			}
-			if entering.Controller == src.Controller {
+			if !g.IsOpponent(src.Controller, entering.Controller) {
 				return false
 			}
 			return entering.IsCreature() || entering.IsArtifact() || entering.IsLand()

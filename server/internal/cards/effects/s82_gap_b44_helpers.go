@@ -38,7 +38,7 @@ func GapB44MagmarchCandidates(g *game.Game, spell, caster, from uuid.UUID) []uui
 	}
 	var out []uuid.UUID
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.InstanceID == from || c.IsLand() || c.Controller == caster || c.Controller == orig.Controller {
+		if c.InstanceID == from || c.IsLand() || !g.IsOpponent(caster, c.Controller) || c.Controller == orig.Controller {
 			continue
 		}
 		if g.SpellCouldTargetInsteadForEffect(spell, caster, from, c.InstanceID) {
@@ -57,7 +57,7 @@ func GapB44MagmarchSoleTarget(g *game.Game, spell, caster uuid.UUID) (uuid.UUID,
 		return uuid.Nil, false
 	}
 	c, ok := g.LookupCardForEffect(sole.ID)
-	if !ok || c.IsLand() || !c.IsPermanent() || c.Controller == caster || !g.Battlefield.Contains(sole.ID) {
+	if !ok || c.IsLand() || !c.IsPermanent() || !g.IsOpponent(caster, c.Controller) || !g.Battlefield.Contains(sole.ID) {
 		return uuid.Nil, false
 	}
 	return sole.ID, true

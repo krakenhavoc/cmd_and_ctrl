@@ -91,7 +91,7 @@ func s82BroB20MishraEvasion(_ *game.StackItem, ctx *effects.Context, _ int) erro
 }
 
 func s82BroB20MishraShrink(_ *game.StackItem, ctx *effects.Context, _ int) error {
-	return effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.OpponentControls()), Power: -1, Toughness: -1,
+	return effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouDontControl()), Power: -1, Toughness: -1,
 		Label: "Mishra, Lost to Phyrexia — -1/-1"}.Apply(ctx)
 }
 

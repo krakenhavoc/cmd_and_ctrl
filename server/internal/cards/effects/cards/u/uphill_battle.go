@@ -29,7 +29,7 @@ func init() {
 					return false
 				}
 				entering, ok := g.LookupCardForEffect(ev.CardID)
-				return ok && entering.IsCreature() && entering.Controller != src.Controller
+				return ok && entering.IsCreature() && g.IsOpponent(src.Controller, entering.Controller)
 			},
 			Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 				ev.EntersTapped = true
