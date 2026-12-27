@@ -25,8 +25,8 @@ func RegisterBasePTAura(oracleID, name string, power, toughness int) {
 }
 
 // OpponentsCreatureEntered is "whenever a creature an opponent controls
-// enters": a creature, as it is now, that entered under the control of a
-// player other than the source's controller who is still in the game.
+// enters": a creature, as it is now, that entered under the control of an
+// opponent of the source's controller who is still in the game.
 func OpponentsCreatureEntered(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 	if ev.Kind != game.EventETB || ev.CardID == uuid.Nil {
 		return false

@@ -39,7 +39,7 @@ func init() {
 		PrintedKeywords: []string{"flying", "haste"},
 		Triggered: []game.TriggeredAbility{
 			effects.OncePerBatchPerPlayer(effects.Targeting(effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return effects.B16YouAttackedAPlayer(ev, source, g) && ev.Target != source.Controller &&
+				return effects.B16YouAttackedAPlayer(ev, source, g) && g.IsOpponent(source.Controller, ev.Target) &&
 					effects.AttackerHasSubtype(g, ev, source.TextSubtype("Dragon"))
 			}, "Firkraag, Cunning Instigator — goad target creature that player controls", effects.GoadTarget),
 				effects.ControlledByThatPlayer(effects.TargetCreature("target creature that player controls")))),

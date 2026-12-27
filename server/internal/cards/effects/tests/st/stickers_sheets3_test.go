@@ -25,7 +25,7 @@ func stkProtectedFrom(s *effectstest.StkScene, source uuid.UUID) bool {
 		if !ok {
 			return
 		}
-		protected = game.ProtectedFrom(&host, game.SourceCharacteristics(&src))
+		protected = game.ProtectedFrom(nil, &host, game.SourceCharacteristics(&src))
 	})
 	return protected
 }

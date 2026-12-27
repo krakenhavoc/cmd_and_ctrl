@@ -36,7 +36,7 @@ func init() {
 			Watches: []game.EventKind{game.EventZoneMove},
 			AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
 				player, ok := landEquilibriumPutter(ev, g)
-				if !ok || player == src.Controller {
+				if !ok || !g.IsOpponent(src.Controller, player) {
 					return false
 				}
 				return effects.GapB217LandsControlledBy(g, player) >= effects.GapB217LandsControlledBy(g, src.Controller)

@@ -30,7 +30,7 @@ func balothReplacement(counters map[string]int) ReplacementEffect {
 		Watches: []EventKind{EventDiscardCard},
 		AppliesTo: func(ev *ReplacementEvent, _ *Game, src *Card) bool {
 			return ev.Kind == RepEventDiscard && src != nil && ev.CardID == src.InstanceID &&
-				ev.NewZone == ZoneGraveyard && DiscardCausedByOpponent(ev)
+				ev.NewZone == ZoneGraveyard && DiscardCausedByOpponent(nil, ev)
 		},
 		Replace: func(ev *ReplacementEvent, _ *Game, _ *Card) error {
 			ev.NewZone = ZoneBattlefield
@@ -203,7 +203,7 @@ func TestADiscardReplacementEventCarriesItsSourceAndCauseController(t *testing.T
 			if !tc.want && seen.DiscardCauseController != uuid.Nil {
 				t.Errorf("DiscardCauseController = %s, want uuid.Nil for a %s discard", seen.DiscardCauseController, tc.cause)
 			}
-			if DiscardCausedByOpponent(seen) != tc.want {
+			if DiscardCausedByOpponent(nil, seen) != tc.want {
 				t.Errorf("DiscardCausedByOpponent = %v, want %v", !tc.want, tc.want)
 			}
 		})
@@ -248,7 +248,7 @@ func TestAnOpponentsDiscardPutsTheCardOntoTheBattlefield(t *testing.T) {
 	if ev.Cause != MoveCauseEffect || ev.CauseController != opp.ID || ev.DiscardCause != DiscardCauseEffect {
 		t.Errorf("EventDiscardCard cause = %q/%s/%q, want effect/opponent/effect", ev.Cause, ev.CauseController, ev.DiscardCause)
 	}
-	if !DiscardCausedByOpponentOf(ev, p.ID) {
+	if !DiscardCausedByOpponentOf(nil, ev, p.ID) {
 		t.Error("DiscardCausedByOpponentOf is false for an opponent's discard")
 	}
 	if n := deCountEvents(g, before, EventDiscardCard, card); n != 1 {
@@ -304,7 +304,7 @@ func TestOnlyAnOpponentsEffectDiscardIsReplaced(t *testing.T) {
 				assertOnlyIn(t, card, p.Graveyard, p.Hand, g.Battlefield)
 				assertOneDiscardEvent(t, w, p.ID, card, ZoneGraveyard)
 			}
-			if got := DiscardCausedByOpponentOf(w.discards[0], p.ID); got != tc.wantOpp {
+			if got := DiscardCausedByOpponentOf(nil, w.discards[0], p.ID); got != tc.wantOpp {
 				t.Errorf("DiscardCausedByOpponentOf = %v, want %v", got, tc.wantOpp)
 			}
 			if then.runs != 1 || len(then.landed) != 1 {
@@ -617,25 +617,25 @@ func TestADiscardWhoseCardLeftTheHandMovesNothing(t *testing.T) {
 func TestDiscardCausedByOpponentOfReadsOnlyTheDiscardingPlayer(t *testing.T) {
 	me, opp := uuid.New(), uuid.New()
 	base := Event{Kind: EventDiscardCard, Actor: me, Cause: MoveCauseEffect, CauseController: opp}
-	if !DiscardCausedByOpponentOf(base, me) {
+	if !DiscardCausedByOpponentOf(nil, base, me) {
 		t.Error("an opponent's effect discard of mine: want true")
 	}
-	if DiscardCausedByOpponentOf(base, opp) {
+	if DiscardCausedByOpponentOf(nil, base, opp) {
 		t.Error("asked about the opponent, who did not discard: want false")
 	}
 	own := base
 	own.CauseController = me
-	if DiscardCausedByOpponentOf(own, me) {
+	if DiscardCausedByOpponentOf(nil, own, me) {
 		t.Error("my own effect: want false")
 	}
 	cost := base
 	cost.Cause = MoveCauseCost
-	if DiscardCausedByOpponentOf(cost, me) {
+	if DiscardCausedByOpponentOf(nil, cost, me) {
 		t.Error("a cost: want false")
 	}
 	move := base
 	move.Kind = EventZoneMove
-	if DiscardCausedByOpponentOf(move, me) {
+	if DiscardCausedByOpponentOf(nil, move, me) {
 		t.Error("not a discard: want false")
 	}
 }

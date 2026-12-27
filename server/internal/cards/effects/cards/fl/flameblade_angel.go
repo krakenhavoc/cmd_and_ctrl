@@ -37,7 +37,7 @@ func init() {
 					return false
 				}
 				dealer := effects.B17DamageSourceController(ev, g)
-				return dealer != uuid.Nil && dealer != source.Controller
+				return dealer != uuid.Nil && g.IsOpponent(source.Controller, dealer)
 			},
 			OptionalPrompt: &game.TriggerOptionalPrompt{Question: "Flameblade Angel — deal 1 damage to that source's controller?"},
 			Key:            label,

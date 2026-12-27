@@ -62,7 +62,7 @@ func boldPlagiaristPlaced(ev game.Event, source *game.Card, g *game.Game) bool {
 		return false
 	}
 	placer := effects.B11CounterPlacerOf(ev, g)
-	if placer == uuid.Nil || placer == source.Controller {
+	if placer == uuid.Nil || !g.IsOpponent(source.Controller, placer) {
 		return false
 	}
 	target, ok := g.LookupCardForEffect(ev.Target)

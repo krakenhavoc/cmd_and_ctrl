@@ -36,7 +36,7 @@ func init() {
 			effects.WhenThisEntersSupport("Skyboon Evangelist", 6, true),
 			effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				opp := effects.AttackedPlayer(g, ev)
-				if opp == uuid.Nil || opp == source.Controller {
+				if opp == uuid.Nil || !g.IsOpponent(source.Controller, opp) {
 					return false
 				}
 				if p := g.PlayerByIDForEffect(opp); p == nil || p.Eliminated {

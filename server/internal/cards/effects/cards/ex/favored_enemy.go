@@ -34,7 +34,7 @@ func init() {
 		AsEnters: func(card *game.Card, ctx *effects.Context) error {
 			var opponents []uuid.UUID
 			for _, p := range ctx.Game.Seats {
-				if p != nil && !p.Eliminated && p.ID != card.Controller {
+				if p != nil && !p.Eliminated && ctx.Game.IsOpponent(card.Controller, p.ID) {
 					opponents = append(opponents, p.ID)
 				}
 			}
@@ -66,7 +66,7 @@ func init() {
 			effects.Targeting(
 				effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					dead, ok := effects.DiedCreature(ev, g)
-					if !ok || effects.LeftUnderControlOf(ev, dead) == source.Controller {
+					if !ok || !g.IsOpponent(source.Controller, effects.LeftUnderControlOf(ev, dead)) {
 						return false
 					}
 					noted, ok := g.PrefixedNoteForEffect(source.InstanceID, favoredEnemyNotePrefix)

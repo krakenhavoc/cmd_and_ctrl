@@ -24,7 +24,7 @@ import (
 func init() {
 	leaves := effects.WhenThisLeaves("Splinter, Aging Champion — you and another target player each draw a card",
 		effects.YouAndTargetOpponentEachDraw())
-	leaves.Targets = effects.TargetPlayer("another target player", effects.Opponent())
+	leaves.Targets = effects.TargetPlayer("another target player", effects.AnotherPlayer())
 	leaves.Purpose = game.Purpose{Draws: 1, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, Draws: 1})}
 	effects.Register(effects.Spec{
 		OracleID:     "45a87131-ae8a-4e6d-9ac0-e52b4795691b",

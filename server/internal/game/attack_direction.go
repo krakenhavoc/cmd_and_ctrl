@@ -17,8 +17,7 @@ import "github.com/google/uuid"
 // one. The nearest opponent in a direction is the first player still in
 // the game walking that way: a seat whose player has left the game is
 // skipped (CR 800.4a: they are not a player any more, let alone an
-// opponent). The engine has no teams, so every other player is an
-// opponent (CR 806.1: players compete as individuals). With two players
+// opponent), and so is a teammate (CR 102.3). With two opposing players
 // left, both directions name the same opponent.
 //
 // # What may be attacked
@@ -191,7 +190,7 @@ func (g *Game) NearestOpponentForEffect(player uuid.UUID, dir AttackDirection) u
 	}
 	for k := 1; k < n; k++ {
 		p := g.Seats[(at+k*step)%n]
-		if p == nil || p.Eliminated || p.ID == player {
+		if p == nil || p.Eliminated || !g.IsOpponent(player, p.ID) {
 			continue
 		}
 		return p.ID

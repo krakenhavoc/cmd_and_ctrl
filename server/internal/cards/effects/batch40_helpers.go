@@ -112,7 +112,7 @@ func B40RedOrArtifactSourceControlledBy(ev *game.ReplacementEvent, g *game.Game,
 // Damage to the controller themself, to their own permanents, and to
 // anything the engine cannot identify is left alone.
 func B40DamageHitsAnOpponentOf(ev *game.ReplacementEvent, g *game.Game, controller uuid.UUID) bool {
-	if ev.DamageTarget == uuid.Nil || ev.DamageTarget == controller {
+	if ev.DamageTarget == uuid.Nil || !g.IsOpponent(controller, ev.DamageTarget) {
 		return false
 	}
 	if p := g.PlayerByIDForEffect(ev.DamageTarget); p != nil {

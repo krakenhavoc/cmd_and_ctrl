@@ -174,7 +174,7 @@ func S82OldB113OpponentsBountyPermanentDied(ev game.Event, source *game.Card, _ 
 	if !ok {
 		return false
 	}
-	return LeftUnderControlOf(ev, c) != source.Controller && g.LastKnownCountersForEffect(ev.CardID)["bounty"] > 0
+	return g.IsOpponent(source.Controller, LeftUnderControlOf(ev, c)) && g.LastKnownCountersForEffect(ev.CardID)["bounty"] > 0
 }
 
 // S82OldB113ThisAttackedWith is "whenever this creature attacks, if it has

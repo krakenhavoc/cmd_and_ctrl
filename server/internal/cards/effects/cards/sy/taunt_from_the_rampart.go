@@ -28,8 +28,8 @@ func init() {
 		Purpose: game.Purpose{OpponentsCantBlock: true, GoadsOpponents: true},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			theirs := effects.And(effects.Creature(), effects.OpponentControls())
-			if err := effects.GoadAllMatching(ctx, func(_ *game.Game, c game.Card) bool {
-				return c.Controller != ctx.Controller()
+			if err := effects.GoadAllMatching(ctx, func(g *game.Game, c game.Card) bool {
+				return g.IsOpponent(ctx.Controller(), c.Controller)
 			}); err != nil {
 				return err
 			}

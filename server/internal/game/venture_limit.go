@@ -47,7 +47,7 @@ func (g *Game) ventureLimitReachedLocked(p *Player) bool {
 	limit, limited := 0, false
 	for i := range g.Battlefield.Cards {
 		src := &g.Battlefield.Cards[i]
-		if src.Controller == uuid.Nil || src.Controller == p.ID {
+		if src.Controller == uuid.Nil || !g.IsOpponent(p.ID, src.Controller) {
 			continue
 		}
 		key := catalogAbilityKeyOf(src)

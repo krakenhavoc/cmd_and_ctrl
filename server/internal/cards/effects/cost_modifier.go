@@ -526,17 +526,16 @@ func YourSpell() CostPredicate {
 	return func(q game.CostQuery) bool { return q.Controller == q.Source.Controller }
 }
 
-// OpponentsSpell passes on a spell cast by anyone else — "artifact
+// OpponentsSpell passes on a spell an opponent casts — "artifact
 // and enchantment spells your OPPONENTS cast cost {2} more"
 // (Aura of Silence).
 //
-// Anyone-else rather than a seat-by-seat opponent check because the
-// game has no teams: every other player at a Commander table is an
-// opponent, and a modifier source with no controller (a fixture, a
-// token mid-construction) matches nobody rather than everybody.
+// A teammate's spell is not one (CR 102.3), and a modifier source with
+// no controller (a fixture, a token mid-construction) matches nobody
+// rather than everybody.
 func OpponentsSpell() CostPredicate {
 	return func(q game.CostQuery) bool {
-		return q.Source.Controller != ZeroUUID && q.Controller != q.Source.Controller
+		return q.Source.Controller != ZeroUUID && q.Game.IsOpponent(q.Source.Controller, q.Controller)
 	}
 }
 

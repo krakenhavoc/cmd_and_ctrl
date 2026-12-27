@@ -115,7 +115,7 @@ func AttacksYouOrYourPlaneswalker(g *game.Game, target, you uuid.UUID) bool {
 // OTHER opponent of `controller` still in the game.
 func B17OpponentHasMoreLifeThanAnother(g *game.Game, controller, opp uuid.UUID) bool {
 	target := g.PlayerByIDForEffect(opp)
-	if target == nil || target.Eliminated || opp == controller {
+	if target == nil || target.Eliminated || !g.IsOpponent(controller, opp) {
 		return false
 	}
 	for _, p := range g.Seats {
@@ -304,7 +304,7 @@ func ASourceAnOpponentControlsDealtDamageToYou(ev game.Event, source *game.Card,
 		return false
 	}
 	dealer := B17DamageSourceController(ev, g)
-	return dealer != uuid.Nil && dealer != source.Controller
+	return dealer != uuid.Nil && g.IsOpponent(source.Controller, dealer)
 }
 
 // b17OpponentsCreatureAttackedYou is Kazuul's condition: a creature

@@ -887,7 +887,7 @@ func AnOpponentControlsAAndYouControlA(theirs, yours string) func(g *game.Game, 
 		for _, c := range g.BattlefieldCardsForEffect() {
 			mine := c.Controller == controller
 			you = you || (mine && CardHasSubtype(c, yours))
-			opponents = opponents || (!mine && c.Controller != uuid.Nil && CardHasSubtype(c, theirs))
+			opponents = opponents || (c.Controller != uuid.Nil && g.IsOpponent(controller, c.Controller) && CardHasSubtype(c, theirs))
 		}
 		return opponents && you
 	}

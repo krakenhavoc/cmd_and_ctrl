@@ -15,7 +15,7 @@ import (
 func OldB305OpponentExileCards(g *game.Game, you uuid.UUID) []uuid.UUID {
 	var out []uuid.UUID
 	for _, c := range g.Exile.Cards {
-		if c.Owner != uuid.Nil && c.Owner != you && !c.IsToken() {
+		if c.Owner != uuid.Nil && g.IsOpponent(you, c.Owner) && !c.IsToken() {
 			out = append(out, c.InstanceID)
 		}
 	}

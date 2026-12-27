@@ -273,7 +273,7 @@ func DamagedOpponent(ev game.Event, controller uuid.UUID, g *game.Game) uuid.UUI
 	if !CombatDamageToPlayerBy(ev, controller, g) {
 		return uuid.Nil
 	}
-	if ev.Target == controller {
+	if !g.IsOpponent(controller, ev.Target) {
 		return uuid.Nil
 	}
 	return ev.Target
@@ -289,7 +289,7 @@ func DamagedOpponentByAnyDamage(ev game.Event, controller uuid.UUID, g *game.Gam
 	if !DamageToPlayerBy(ev, controller, g) {
 		return uuid.Nil
 	}
-	if ev.Target == controller {
+	if !g.IsOpponent(controller, ev.Target) {
 		return uuid.Nil
 	}
 	return ev.Target

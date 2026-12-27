@@ -88,5 +88,5 @@ func aCommanderAnOpponentControlsDied(ev game.Event, source *game.Card, _ game.C
 		return false
 	}
 	controller := effects.LeftUnderControlOf(ev, c)
-	return controller != uuid.Nil && controller != source.Controller
+	return controller != uuid.Nil && g.IsOpponent(source.Controller, controller)
 }

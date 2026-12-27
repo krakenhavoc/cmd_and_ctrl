@@ -58,7 +58,7 @@ func (g *Game) scopedTargetingBarLocked(card *Card, by uuid.UUID) bool {
 	}
 	for i := range g.ScopedEffects {
 		e := &g.ScopedEffects[i]
-		if e.Controller == by || !scopedEffectHasMod(e, ModCantBeTargetedByOpponents) {
+		if !g.IsOpponent(e.Controller, by) || !scopedEffectHasMod(e, ModCantBeTargetedByOpponents) {
 			continue
 		}
 		if e.Scope != ScopeNone {

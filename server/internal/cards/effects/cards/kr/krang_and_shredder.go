@@ -45,7 +45,7 @@ func init() {
 				func(g *game.Game, item *game.StackItem) error {
 					var opponents []uuid.UUID
 					for _, id := range effects.ApnapLivingSeats(g) {
-						if id != item.Controller {
+						if g.IsOpponent(item.Controller, id) {
 							opponents = append(opponents, id)
 						}
 					}

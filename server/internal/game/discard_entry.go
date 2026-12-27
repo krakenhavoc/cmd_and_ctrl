@@ -77,12 +77,11 @@ func (g *Game) discardOntoBattlefieldLocked(ev *ReplacementEvent) error {
 // was caused by a spell or ability an opponent of the discarding player
 // controls — the Obstinate Baloth family's condition (ADR 0153 §1). A
 // cost, the cleanup step and a manual move have no cause controller and
-// are never an opponent's. Every other player at a Commander table is
-// an opponent (CR 102.3).
-func DiscardCausedByOpponent(ev *ReplacementEvent) bool {
+// are never an opponent's, and neither is a teammate's effect (CR 102.3).
+func DiscardCausedByOpponent(g *Game, ev *ReplacementEvent) bool {
 	return ev != nil && ev.Kind == RepEventDiscard &&
 		ev.DiscardCauseController != uuid.Nil &&
-		ev.DiscardCauseController != ev.DiscardPlayer
+		opponentsOrNoGame(g, ev.DiscardPlayer, ev.DiscardCauseController)
 }
 
 // discardEntryRun is a keyed discard batch's leg that became an entry

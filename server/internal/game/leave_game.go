@@ -1115,9 +1115,15 @@ func (g *Game) choiceInheritorLocked(c *PendingChoice, controller uuid.UUID) uui
 		return uuid.Nil
 	}
 	fallback := uuid.Nil
+	// An opponent's choice passes to another opponent, so never to a
+	// teammate of the controller (CR 102.3).
+	byOpponent := g.IsOpponent(controller, c.Chooser)
 	for offset := 1; offset <= n; offset++ {
 		p := g.Seats[g.SeatInTurnOrderForEffect(seat, offset)]
 		if p == nil || p.Eliminated || p.ID == c.Chooser {
+			continue
+		}
+		if byOpponent && g.AreTeammates(controller, p.ID) {
 			continue
 		}
 		if p.ID == controller {

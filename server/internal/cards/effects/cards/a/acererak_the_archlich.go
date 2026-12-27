@@ -66,7 +66,7 @@ func acererakReturn(g *game.Game, item *game.StackItem) error {
 func acererakAttack(g *game.Game, item *game.StackItem) error {
 	var opps []uuid.UUID
 	for _, id := range effects.ApnapPlayers(g) {
-		if id != item.Controller {
+		if g.IsOpponent(item.Controller, id) {
 			opps = append(opps, id)
 		}
 	}

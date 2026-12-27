@@ -768,7 +768,7 @@ func (g *Game) payActionOptionsLocked(chooser uuid.UUID, a *PayAction) []uuid.UU
 		// #6189: the picks are PLAYERS — the payer's opponents, in
 		// seat order.
 		for _, p := range g.Seats {
-			if p != nil && !p.Eliminated && p.ID != chooser {
+			if p != nil && !p.Eliminated && g.IsOpponent(chooser, p.ID) {
 				out = append(out, p.ID)
 			}
 		}

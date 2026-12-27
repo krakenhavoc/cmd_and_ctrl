@@ -70,5 +70,5 @@ func DeathTyrantCombatDeath(ev game.Event, source *game.Card, _ game.Characteris
 		return true
 	}
 	dead, ok := effects.DiedWhileBlocking(ev, g)
-	return ok && effects.LeftUnderControlOf(ev, dead) != source.Controller
+	return ok && g.IsOpponent(source.Controller, effects.LeftUnderControlOf(ev, dead))
 }

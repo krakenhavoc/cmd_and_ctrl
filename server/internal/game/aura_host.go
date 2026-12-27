@@ -223,7 +223,7 @@ func (g *Game) auraHostCandidatesLocked(ev *ReplacementEvent, aura Card, spec *T
 		}
 		if z.Kind == ZoneBattlefield {
 			host := findBattlefieldCard(g, id)
-			if host == nil || (HasProtection(host) && ProtectedFrom(host, quality)) {
+			if host == nil || (HasProtection(host) && ProtectedFrom(g, host, quality)) {
 				continue
 			}
 			// #6203: "can't be enchanted" (CR 303.4f's legal choice).

@@ -73,7 +73,7 @@ func zagorkaSanctum(ctx *effects.Context, player uuid.UUID) error {
 	if _, err := ctx.Game.CreateTokensForEffect(player, ctx.TextToken(effects.SanctumToken()), 1, game.TokenEntryOptions{Tapped: true}); err != nil {
 		return err
 	}
-	if player != ctx.Controller() {
+	if ctx.Game.IsOpponent(ctx.Controller(), player) {
 		ctx.Game.GrantCantAttackPlayerScopedForEffect(player, ctx.Controller(), game.CantAttackScope{PlayerOnly: true},
 			"Zagorka, Mother of Sanctum — can't attack you during their next turn", ctx.Item.SourceCardID)
 	}

@@ -47,7 +47,7 @@ func TestSpiritMantlePumpsAndGivesProtectionFromCreatures(t *testing.T) {
 	var prot bool
 	g.ReadSnapshot(func() {
 		c, _ := g.LookupCardForEffect(bear)
-		prot = game.ProtectedFrom(&c, &game.Characteristic{Types: []string{"Creature"}})
+		prot = game.ProtectedFrom(nil, &c, &game.Characteristic{Types: []string{"Creature"}})
 	})
 	if !prot {
 		t.Error("the enchanted creature is not protected from a creature source")

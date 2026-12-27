@@ -27,7 +27,7 @@ func init() {
 		CastRestrictions: []game.CastRestriction{{
 			Label: "Your opponents can't cast spells of the chosen color.",
 			Forbids: func(q game.CastQuery) bool {
-				if q.Source.Controller == q.Controller || q.Source.ChosenColor == "" {
+				if !q.Game.IsOpponent(q.Controller, q.Source.Controller) || q.Source.ChosenColor == "" {
 					return false
 				}
 				return q.Card.HasColor(q.Source.ChosenColor)

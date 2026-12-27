@@ -33,7 +33,7 @@ func init() {
 				func(g *game.Game, item *game.StackItem) error {
 					n := 0
 					for _, p := range g.Seats {
-						if p != nil && p.ID != item.Controller && len(g.CreaturesThatDealtCombatDamageToThisTurn(p.ID)) > 0 {
+						if p != nil && g.IsOpponent(item.Controller, p.ID) && len(g.CreaturesThatDealtCombatDamageToThisTurn(p.ID)) > 0 {
 							n++
 						}
 					}

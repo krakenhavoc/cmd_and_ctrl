@@ -47,7 +47,7 @@ func init() {
 func dawnbreakReclaimerAsk(g *game.Game, item *game.StackItem) error {
 	var owners []uuid.UUID
 	for _, p := range g.Seats {
-		if p == nil || p.Eliminated || p.ID == item.Controller || p.Graveyard == nil {
+		if p == nil || p.Eliminated || !g.IsOpponent(item.Controller, p.ID) || p.Graveyard == nil {
 			continue
 		}
 		for _, c := range p.Graveyard.Cards {

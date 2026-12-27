@@ -112,7 +112,7 @@ func (g *Game) landsControlledLocked(controller, except uuid.UUID, basic bool) i
 func (g *Game) liveOpponentsOfLocked(controller uuid.UUID) int {
 	n := 0
 	for _, p := range g.Seats {
-		if p != nil && !p.Eliminated && p.ID != controller {
+		if p != nil && !p.Eliminated && g.IsOpponent(controller, p.ID) {
 			n++
 		}
 	}

@@ -52,7 +52,7 @@ func init() {
 			effects.AtLevel(3, effects.OncePerBatch(effects.Targeting(
 				effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					p := effects.AttackedPlayer(g, ev)
-					return p != uuid.Nil && p != source.Controller
+					return p != uuid.Nil && g.IsOpponent(source.Controller, p)
 				}, "Party Dude — up to one target attacking creature gets +X/+X, where X is the number of cards in your hand",
 					partyDudePump),
 				effects.UpToOneTargetCreature("up to one target attacking creature", effects.AttackingCreature())))),

@@ -130,7 +130,7 @@ func F221OpponentGraveyardCreatureClauses() *game.TargetSpec {
 		inner := spec.CardOK
 		spec.CardOK = func(g *game.Game, caster uuid.UUID, c game.Card, z game.ZoneKind) bool {
 			seat := cmdr2S38SeatFrom(g, caster, k)
-			if seat == uuid.Nil || seat == caster || c.Owner != seat {
+			if seat == uuid.Nil || !g.IsOpponent(caster, seat) || c.Owner != seat {
 				return false
 			}
 			if p := g.PlayerByIDForEffect(seat); p == nil || p.Eliminated {

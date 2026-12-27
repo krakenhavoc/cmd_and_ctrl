@@ -107,7 +107,7 @@ func init() {
 // "remove three loyalty counters" is not one this card names. Halving
 // a removal would also round the wrong way in Go, where integer
 // division truncates toward zero.
-func CounterPlacementBy(ev *game.ReplacementEvent, _ *game.Game, you uuid.UUID, mine bool) bool {
+func CounterPlacementBy(ev *game.ReplacementEvent, g *game.Game, you uuid.UUID, mine bool) bool {
 	if ev.Kind != game.RepEventCounter || ev.CounterDelta <= 0 {
 		return false
 	}
@@ -120,7 +120,7 @@ func CounterPlacementBy(ev *game.ReplacementEvent, _ *game.Game, you uuid.UUID, 
 	if mine {
 		return placer == you
 	}
-	return placer != you
+	return g.IsOpponent(you, placer)
 }
 
 // counterPlacementOn reports whether `ev` is a counter PLACEMENT on a

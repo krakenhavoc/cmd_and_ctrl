@@ -46,7 +46,7 @@ func OpponentsWhoAttackedWithACreatureThisTurnCantCast(label string) game.CastRe
 	return game.CastRestriction{
 		Label: label,
 		Forbids: func(q game.CastQuery) bool {
-			if q.Source.Controller == q.Controller {
+			if !q.Game.IsOpponent(q.Controller, q.Source.Controller) {
 				return false
 			}
 			return q.Game.DistinctAttackersThisTurn(q.Controller) > 0

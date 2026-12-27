@@ -55,7 +55,7 @@ func TestProperLaboratoryAttireStopsDieRollersOnly(t *testing.T) {
 		// block or attach to the creature either (CR 702.16b-e).
 		srcCard := effectstest.FindBattlefieldCardForTest(g, src)
 		host := effectstest.LayeredCard(t, g, bear)
-		prot := game.ProtectedFrom(&host, game.SourceCharacteristics(srcCard))
+		prot := game.ProtectedFrom(nil, &host, game.SourceCharacteristics(srcCard))
 		if prot != tc.protected {
 			t.Errorf("source %q: HasProtectionFrom = %v, want %v", tc.oracle, prot, tc.protected)
 		}

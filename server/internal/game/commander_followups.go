@@ -110,7 +110,7 @@ func (g *Game) commanderDamageTallyLocked(victim uuid.UUID, amount int) int {
 	}
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
-		if c.Controller == victim || c.Controller == uuid.Nil {
+		if c.Controller == uuid.Nil || !g.IsOpponent(victim, c.Controller) {
 			continue
 		}
 		key := catalogAbilityKeyOf(c)

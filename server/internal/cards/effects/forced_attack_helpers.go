@@ -12,11 +12,11 @@ import (
 // Call, all of which print the "before attackers are declared" window.
 
 // DuringAnOpponentsTurn - "Activate only during an opponent's turn"
-// (Nettling Imp): the active player is not the activator. In a
-// multiplayer game that is any other player's turn.
+// (Nettling Imp): the active player is an opponent of the activator, so
+// a teammate's turn does not count (CR 102.3).
 func DuringAnOpponentsTurn() ActivationCondition {
 	return func(g *game.Game, controller, _ uuid.UUID) bool {
-		return !IsYourTurn(g, controller)
+		return GapB127IsOpponentsTurn(g, controller)
 	}
 }
 

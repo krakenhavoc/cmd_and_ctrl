@@ -1,6 +1,8 @@
 package cardsg
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -27,7 +29,7 @@ func init() {
 			Label:     "{0}: Return this land to its owner's hand. Activate only if it's not your turn.",
 			Purpose:   game.Purpose{Answers: game.AnswerSurvive},
 			Cost:      effects.ManaCost("{0}"),
-			Condition: effects.DuringAnOpponentsTurn(),
+			Condition: func(g *game.Game, controller, _ uuid.UUID) bool { return effects.OldB443NotYourTurn(g, controller) },
 			Effect:    effects.ReturnThisPermanentToOwnersHand,
 		}},
 	})

@@ -79,7 +79,7 @@ func TestSpiritualFocusIgnoresCostAndCleanupDiscards(t *testing.T) {
 	me := d.Caster.ID
 	for _, cause := range []game.DiscardCause{game.DiscardCauseCost, game.DiscardCauseCleanup} {
 		ev := game.Event{Kind: game.EventDiscardCard, Actor: me, Cause: causeForTest(cause), CauseController: me}
-		if game.DiscardCausedByOpponentOf(ev, me) {
+		if game.DiscardCausedByOpponentOf(nil, ev, me) {
 			t.Errorf("a %v discard reads as an opponent's", cause)
 		}
 	}

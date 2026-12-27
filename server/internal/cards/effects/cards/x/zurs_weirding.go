@@ -56,7 +56,7 @@ func init() {
 
 // zursWeirdingInstead reveals the card the player would draw and offers
 // every other player the 2 life. The offer's Controller is the drawer, so
-// its Opponents filter is "any other player"; the draw rides the offer
+// its Others filter is "any other player"; the draw rides the offer
 // parked, with the revealed card after it.
 func zursWeirdingInstead(g *game.Game, drawer, source uuid.UUID, done game.DrawDone) error {
 	revealed := g.RevealTopOfLibraryForEffect(drawer, source, 1, "Zur's Weirding — reveal the card instead of drawing it")
@@ -76,7 +76,7 @@ func zursWeirdingInstead(g *game.Game, drawer, source uuid.UUID, done game.DrawD
 		AcceptLabel:  "Pay 2 life",
 		DeclineLabel: "Don't",
 		Question:     "Zur's Weirding — pay 2 life to put " + what + " into its owner's graveyard instead of it being drawn?",
-		Opponents:    true,
+		Others:       true,
 		Then:         zursWeirdingAnswer,
 		Carry:        carry,
 	})

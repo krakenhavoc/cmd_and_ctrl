@@ -34,7 +34,7 @@ func F154NontokenCreatureYouControlDied(ev game.Event, source *game.Card, ch gam
 // turn": damage, not life loss, dealt to a player other than `you`.
 func F154AnOpponentWasDealtDamageThisTurn(g *game.Game, you uuid.UUID) bool {
 	for _, ev := range g.EventsThisTurn() {
-		if ev.Kind == game.EventDealDamage && ev.Amount > 0 && ev.Target != you && g.PlayerByIDForEffect(ev.Target) != nil {
+		if ev.Kind == game.EventDealDamage && ev.Amount > 0 && g.IsOpponent(you, ev.Target) && g.PlayerByIDForEffect(ev.Target) != nil {
 			return true
 		}
 	}

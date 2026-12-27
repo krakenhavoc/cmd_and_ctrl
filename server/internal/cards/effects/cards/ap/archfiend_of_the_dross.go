@@ -39,7 +39,7 @@ func init() {
 				Watches: []game.EventKind{game.EventLTB},
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					dead, ok := effects.DiedCreature(ev, g)
-					return ok && effects.LeftUnderControlOf(ev, dead) != source.Controller
+					return ok && g.IsOpponent(source.Controller, effects.LeftUnderControlOf(ev, dead))
 				},
 				Key: "Archfiend of the Dross — its controller loses 2 life",
 				// #8295: the loser is the exit's stamped controller, so the

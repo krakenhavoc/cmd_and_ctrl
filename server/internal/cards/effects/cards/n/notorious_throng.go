@@ -30,7 +30,7 @@ func init() {
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			x := 0
 			for _, p := range ctx.Game.Seats {
-				if p != nil && p.ID != ctx.Controller() {
+				if p != nil && ctx.Game.IsOpponent(ctx.Controller(), p.ID) {
 					x += ctx.Game.DamageTakenThisTurn(p.ID)
 				}
 			}

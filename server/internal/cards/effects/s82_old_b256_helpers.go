@@ -27,7 +27,7 @@ func S82OldB256CardPutIntoAnOpponentsGraveyard(ev game.Event, source *game.Card,
 		return false
 	}
 	c, ok := g.LookupCardForEffect(ev.CardID)
-	if !ok || c.IsToken() || c.Owner == source.Controller {
+	if !ok || c.IsToken() || !g.IsOpponent(source.Controller, c.Owner) {
 		return false
 	}
 	z := g.FindCardZoneForEffect(ev.CardID)

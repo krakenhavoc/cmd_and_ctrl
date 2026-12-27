@@ -39,7 +39,7 @@ func init() {
 }
 
 func moltenLavamancerDamage(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-	if ev.Kind != game.EventDealDamage || ev.Combat || ev.Amount <= 0 || ev.Target == source.Controller ||
+	if ev.Kind != game.EventDealDamage || ev.Combat || ev.Amount <= 0 || !g.IsOpponent(source.Controller, ev.Target) ||
 		g.PlayerByIDForEffect(ev.Target) == nil || !effects.IsYourTurn(g, source.Controller) {
 		return false
 	}

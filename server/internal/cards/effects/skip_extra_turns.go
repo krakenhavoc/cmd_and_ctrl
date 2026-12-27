@@ -16,9 +16,8 @@ import (
 // 614.10a — an opponent's Final Fortune never loses them the game), and
 // the next queued turn, or normal rotation, follows.
 //
-// "Opponent" is any player other than the permanent's controller, which
-// is how Kismet reads it. The controller's OWN extra turns are not
-// touched: the card says "an opponent". SkipExtraTurns is the variant
+// "Opponent" is CR 102.3's, so a teammate's extra turn is not skipped,
+// and the controller's OWN extra turns are not touched: the card says "an opponent". SkipExtraTurns is the variant
 // that drops that comparison (Ugin's Nexus, Gerrard's Hourglass Pendant).
 //
 // PureCancel: Replace does nothing but cancel, so two of these on one
@@ -26,8 +25,8 @@ import (
 // CR 616 ordering to ask about — the turn is skipped whichever applies
 // first. The window cannot ask in any case (it sets mustSettleNow).
 func SkipOpponentsExtraTurns() game.ReplacementEffect {
-	return skipExtraTurnsReplacement("Skip an opponent's extra turn", func(ev *game.ReplacementEvent, src *game.Card) bool {
-		return ev.Actor != src.Controller
+	return skipExtraTurnsReplacement("Skip an opponent's extra turn", func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
+		return g.IsOpponent(src.Controller, ev.Actor)
 	})
 }
 
@@ -45,7 +44,7 @@ func SkipOpponentsExtraTurns() game.ReplacementEffect {
 // taken if the permanent has left by then (the Ugin's Nexus ruling of
 // 2014-09-20), and one queued before the permanent arrived is skipped.
 func SkipExtraTurns() game.ReplacementEffect {
-	return skipExtraTurnsReplacement("Skip every extra turn", func(*game.ReplacementEvent, *game.Card) bool {
+	return skipExtraTurnsReplacement("Skip every extra turn", func(*game.ReplacementEvent, *game.Game, *game.Card) bool {
 		return true
 	})
 }
@@ -53,14 +52,14 @@ func SkipExtraTurns() game.ReplacementEffect {
 // skipExtraTurnsReplacement is the one constructor behind both skips: a
 // pure cancel of a RepEventExtraTurn whose taker passes `whose`. The
 // taker must be a real player (ev.Actor non-zero).
-func skipExtraTurnsReplacement(label string, whose func(ev *game.ReplacementEvent, src *game.Card) bool) game.ReplacementEffect {
+func skipExtraTurnsReplacement(label string, whose func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool) game.ReplacementEffect {
 	return game.ReplacementEffect{
 		Watches: []game.EventKind{game.EventExtraTurnBegin},
-		AppliesTo: func(ev *game.ReplacementEvent, _ *game.Game, src *game.Card) bool {
+		AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
 			if ev.Kind != game.RepEventExtraTurn || src == nil || ev.Actor == uuid.Nil {
 				return false
 			}
-			return whose(ev, src)
+			return whose(ev, g, src)
 		},
 		Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 			ev.Cancel()

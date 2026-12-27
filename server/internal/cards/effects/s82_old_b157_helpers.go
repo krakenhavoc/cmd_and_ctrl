@@ -46,7 +46,7 @@ func OldB157YouOrYourPermanentIsTargeted(ev game.Event, source *game.Card, g *ga
 		return false
 	}
 	you := source.Controller
-	if you == uuid.Nil || ev.Actor == uuid.Nil || ev.Actor == you {
+	if you == uuid.Nil || ev.Actor == uuid.Nil || !g.IsOpponent(you, ev.Actor) {
 		return false
 	}
 	if p := g.PlayerByIDForEffect(ev.Actor); p == nil {

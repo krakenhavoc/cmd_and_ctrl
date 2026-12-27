@@ -29,7 +29,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.On(game.EventCast,
 				func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-					return effects.YouCast(nil)(ev, source, lki, g) && !effects.IsYourTurn(g, source.Controller)
+					return effects.YouCast(nil)(ev, source, lki, g) && effects.GapB127IsOpponentsTurn(g, source.Controller)
 				},
 				"Dream Spoilers — up to one target creature an opponent controls gets -1/-1 until end of turn",
 				func(g *game.Game, item *game.StackItem) error {

@@ -43,7 +43,7 @@ func init() {
 				effects.TargetPermanent("up to one target noncreature artifact you control", effects.Artifact(), effects.Noncreature(), effects.YouControl()).WithCount(0, 1)),
 			effects.OncePerBatchPerPlayer(effects.On(game.EventDealDamage,
 				func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-					if ev.Target == source.Controller || !effects.CombatDamageToPlayerBy(ev, source.Controller, g) {
+					if !g.IsOpponent(source.Controller, ev.Target) || !effects.CombatDamageToPlayerBy(ev, source.Controller, g) {
 						return false
 					}
 					c, ok := g.LookupCardForEffect(ev.Source)

@@ -104,7 +104,7 @@ func TestKeyedPayUnlessDeclineKeepsItsCauseAfterTheSlotMovedOn(t *testing.T) {
 		t.Errorf("discard cause = (%q, %s, %s), want the asking spell (effect, %s, %s)",
 			ev.Cause, ev.CauseController, ev.CauseItem, item.Controller, item.ID)
 	}
-	if !DiscardCausedByOpponentOf(*ev, payer.ID) {
+	if !DiscardCausedByOpponentOf(nil, *ev, payer.ID) {
 		t.Error("the discard is not read as an opponent's spell causing it")
 	}
 	g.WithWriteLock(func() {

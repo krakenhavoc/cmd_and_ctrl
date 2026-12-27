@@ -48,7 +48,7 @@ func opponentsYouAreAttacking(q game.CostQuery) int {
 		if c.Controller != q.Controller || !c.IsCreature() || c.AttackingTarget == uuid.Nil {
 			continue
 		}
-		if p := q.Game.DefendingPlayerForAttackForEffect(c.AttackingTarget); p != uuid.Nil && p != q.Controller {
+		if p := q.Game.DefendingPlayerForAttackForEffect(c.AttackingTarget); p != uuid.Nil && q.Game.IsOpponent(q.Controller, p) {
 			seen[p] = true
 		}
 	}

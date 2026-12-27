@@ -42,7 +42,7 @@ func init() {
 					return false
 				}
 				dealer := effects.B17DamageSourceController(ev, g)
-				return dealer != uuid.Nil && dealer != source.Controller
+				return dealer != uuid.Nil && g.IsOpponent(source.Controller, dealer)
 			},
 			Key: label,
 			Build: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {

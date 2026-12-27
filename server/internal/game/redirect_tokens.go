@@ -16,11 +16,10 @@ import "github.com/google/uuid"
 const ModRedirectTokens ModKind = "redirectTokens"
 
 // redirectTokensAppliesLocked is ModRedirectTokens's AppliesTo: any
-// creation under another player's control (every other player is an
-// opponent at a free-for-all table).
-func redirectTokensAppliesLocked(m Mod, ev *ReplacementEvent) bool {
+// creation under the control of an opponent of the record's player.
+func redirectTokensAppliesLocked(g *Game, m Mod, ev *ReplacementEvent) bool {
 	return ev.Kind == RepEventCreateTokens && ev.TokenCount() > 0 &&
-		m.Player != uuid.Nil && ev.TokenController != uuid.Nil && ev.TokenController != m.Player
+		m.Player != uuid.Nil && ev.TokenController != uuid.Nil && g.IsOpponent(m.Player, ev.TokenController)
 }
 
 // RedirectOpponentTokensThisTurnForEffect registers a ModRedirectTokens

@@ -55,7 +55,7 @@ func thatCreatureCombatDamage(opponentOnly bool) game.EachConditionFunc {
 		if ev.Kind != game.EventDealDamage || !ev.Combat || ev.Amount <= 0 || p.Object.ID == uuid.Nil || ev.Source != p.Object.ID {
 			return nil
 		}
-		if g.PlayerByIDForEffect(ev.Target) == nil || (opponentOnly && ev.Target == dt.Controller) {
+		if g.PlayerByIDForEffect(ev.Target) == nil || (opponentOnly && !g.IsOpponent(dt.Controller, ev.Target)) {
 			return nil
 		}
 		ref, ok := g.PermanentRefForEffect(ev.Source)

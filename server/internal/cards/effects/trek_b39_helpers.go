@@ -145,7 +145,7 @@ var trekB39TroiAfter = game.RegisterChooseCardsThen("resolution-cast/cmdr-troi-c
 		return nil
 	}
 	for _, id := range r.Picked {
-		if id == controller {
+		if !g.IsOpponent(controller, id) {
 			continue
 		}
 		return g.CopySpellForEffect(id, controller, true, nil)

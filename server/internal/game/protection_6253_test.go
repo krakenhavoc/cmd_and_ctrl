@@ -21,13 +21,13 @@ func TestProtectionFromOpponentsCreaturesParsesAndBinds(t *testing.T) {
 
 	h := layeredBattlefieldCard(t, g, hero)
 	tb, mb, tr := layeredBattlefieldCard(t, g, theirBear), layeredBattlefieldCard(t, g, myBear), layeredBattlefieldCard(t, g, theirRock)
-	if !ProtectedFrom(&h, SourceCharacteristics(&tb)) {
+	if !ProtectedFrom(nil, &h, SourceCharacteristics(&tb)) {
 		t.Error("an opponent's creature is not stopped")
 	}
-	if ProtectedFrom(&h, SourceCharacteristics(&mb)) {
+	if ProtectedFrom(nil, &h, SourceCharacteristics(&mb)) {
 		t.Error("my own creature is stopped")
 	}
-	if ProtectedFrom(&h, SourceCharacteristics(&tr)) {
+	if ProtectedFrom(nil, &h, SourceCharacteristics(&tr)) {
 		t.Error("an opponent's noncreature artifact is stopped")
 	}
 	// Blocking (CR 702.16f): their creature can't block it, mine can.

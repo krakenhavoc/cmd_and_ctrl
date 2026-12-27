@@ -44,7 +44,7 @@ func willieLumpkinHits(g *game.Game, item *game.StackItem) error {
 		return err
 	}
 	victim := item.Trigger.Event.Target
-	if p := g.PlayerByIDForEffect(victim); p == nil || p.Eliminated || victim == item.Controller {
+	if p := g.PlayerByIDForEffect(victim); p == nil || p.Eliminated || !g.IsOpponent(item.Controller, victim) {
 		return nil
 	}
 	return effects.MayChoice{

@@ -40,7 +40,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		CastCondition: func(g *game.Game, controller uuid.UUID, _ game.Card) bool {
 			active := effects.ActivePlayerIDOf(g)
-			return active != uuid.Nil && active != controller
+			return active != uuid.Nil && g.IsOpponent(controller, active)
 		},
 		CastConditionLabel: "Cast this spell only during an opponent's turn.",
 		Targets: effects.TargetCreature("target creature that player controls", func(g *game.Game, _ uuid.UUID, c game.Card) bool {

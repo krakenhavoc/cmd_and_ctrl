@@ -53,7 +53,7 @@ func init() {
 func opponentsWhoLostLifeThisTurn(g *game.Game, player uuid.UUID) int {
 	n := 0
 	for _, p := range g.Seats {
-		if p != nil && p.ID != player && g.TurnTallyFor(p.ID).LifeLost > 0 {
+		if p != nil && g.IsOpponent(player, p.ID) && g.TurnTallyFor(p.ID).LifeLost > 0 {
 			n++
 		}
 	}

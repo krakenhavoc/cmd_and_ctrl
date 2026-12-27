@@ -47,7 +47,7 @@ func init() {
 // `you` nor that attacker.
 func karazikarOpponentAttacksAnotherOpponent(g *game.Game, ev game.Event, you uuid.UUID) bool {
 	defender := effects.AttackedPlayer(g, ev)
-	return defender != uuid.Nil && ev.Actor != uuid.Nil && ev.Actor != you && defender != you && defender != ev.Actor
+	return defender != uuid.Nil && ev.Actor != uuid.Nil && g.IsOpponent(you, ev.Actor) && g.IsOpponent(you, defender) && defender != ev.Actor
 }
 
 func karazikarTapAndGoad(g *game.Game, item *game.StackItem) error {

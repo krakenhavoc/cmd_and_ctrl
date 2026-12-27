@@ -16,7 +16,7 @@ import (
 func GapB82DamageDealtToOpponents(g *game.Game, controller uuid.UUID) int {
 	total := 0
 	for _, ev := range g.EventsThisTurn() {
-		if ev.Kind != game.EventDealDamage || ev.Amount <= 0 || ev.Target == controller {
+		if ev.Kind != game.EventDealDamage || ev.Amount <= 0 || !g.IsOpponent(controller, ev.Target) {
 			continue
 		}
 		if g.PlayerByIDForEffect(ev.Target) == nil {
@@ -113,7 +113,7 @@ func GapB82OpponentCreaturesWithPower4(q game.CostQuery) int {
 	}
 	n := 0
 	for _, c := range q.Game.BattlefieldCardsForEffect() {
-		if c.Controller != q.Controller && c.IsCreature() && c.CurrentPower() >= 4 {
+		if q.Game.IsOpponent(q.Controller, c.Controller) && c.IsCreature() && c.CurrentPower() >= 4 {
 			n++
 		}
 	}

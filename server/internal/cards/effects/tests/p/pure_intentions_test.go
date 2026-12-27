@@ -101,7 +101,7 @@ func TestPureIntentionsCondition(t *testing.T) {
 		{"cleanup", game.Event{Kind: game.EventDiscardCard, Actor: me, Cause: game.MoveCauseRule}, false},
 		{"another player's discard", game.Event{Kind: game.EventDiscardCard, Actor: them, Cause: game.MoveCauseEffect, CauseController: me}, false},
 	} {
-		if got := game.DiscardCausedByOpponentOf(tc.ev, me); got != tc.want {
+		if got := game.DiscardCausedByOpponentOf(nil, tc.ev, me); got != tc.want {
 			t.Errorf("%s: %v, want %v", tc.name, got, tc.want)
 		}
 	}

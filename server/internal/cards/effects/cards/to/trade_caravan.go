@@ -33,7 +33,7 @@ func init() {
 			Cost:    effects.RemoveCountersFromThis(currency, 2),
 			Targets: effects.TargetPermanent("target basic land", effects.OldB096BasicLandMatch),
 			Condition: func(g *game.Game, controller, _ uuid.UUID) bool {
-				return g.Turn.Step == game.StepUpkeep && !effects.IsYourTurn(g, controller)
+				return g.Turn.Step == game.StepUpkeep && effects.GapB127IsOpponentsTurn(g, controller)
 			},
 			Effect: effects.UntapTheTarget,
 		}},

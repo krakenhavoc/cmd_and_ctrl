@@ -13,7 +13,7 @@ import "github.com/google/uuid"
 // Caller must hold g.mu (read or write).
 func (g *Game) OpponentCastSpellWithManaValueAtMostThisTurnForEffect(you uuid.UUID, max int) bool {
 	for _, r := range g.TurnTally.SpellManaValues {
-		if r.Player != you && r.ManaValue <= max {
+		if g.IsOpponent(you, r.Player) && r.ManaValue <= max {
 			return true
 		}
 	}
