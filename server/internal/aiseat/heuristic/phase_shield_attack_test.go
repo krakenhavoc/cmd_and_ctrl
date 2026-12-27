@@ -76,6 +76,25 @@ func TestPhasingShieldKeepsTheKillAfterBlocks8672(t *testing.T) {
 	}
 }
 
+// Adeline's own trigger, still on the stack, makes a 1/1 Human attacking
+// seat 1 whatever Chaos Warp does to her: seven 2/2s past one blocker and
+// the Human are 13, the kill (seed 10550302 round 7 was exactly this).
+func TestPhasingShieldCountsTheStackedAttackToken8672(t *testing.T) {
+	in := attackUnderWarp(t, 7)
+	label := "Adeline — a tapped and attacking Human for each opponent"
+	for i := range in.View.Battlefield.Cards {
+		if c := &in.View.Battlefield.Cards[i]; c.InstanceID == cardID(1) {
+			c.AbilityRows = []protocol.AbilityRowView{{Kind: "triggered", Label: label,
+				Purpose: &protocol.PurposeView{Tokens: 1, CreatureTokens: 1, Fires: "you_attack", PerOpponent: true}}}
+		}
+	}
+	trig := protocol.StackItemView{ID: "item-adeline", Kind: "triggered", Controller: seatID(0).String(), SourceCardID: cardID(1), Label: label}
+	in.View.StackItems = append([]protocol.StackItemView{trig}, in.View.StackItems...)
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "Pass priority" {
+		t.Errorf("with Adeline's Human on the stack chose %q, want the attack kept", got)
+	}
+}
+
 func TestPhaseShieldKeepsKillIsOffInBaselineConfig(t *testing.T) {
 	if heuristic.BaselineConfig().PhaseShieldKeepsKill || !heuristic.DefaultConfig().PhaseShieldKeepsKill {
 		t.Error("PhaseShieldKeepsKill: want on in DefaultConfig and off in BaselineConfig")
