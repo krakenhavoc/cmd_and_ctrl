@@ -505,6 +505,15 @@ type PermanentConfig struct {
 	// Kinjalli's Sunwing, scried off itself beside Syr Konrad and
 	// Falkenrath Noble (last_outlet.go, #3615 bot192).
 	KeepLastOutlet bool
+	// KeepDeathPayoff charges a sacrifice of a permanent with death_payoff
+	// rows, while another free sacrifice outlet of the bot's stays and the
+	// payoff is not dying anyway, Config.DeathPayoff for each of its rows,
+	// times each death's triggers, per creature that stays (up to
+	// outletFodderCap). Off (the baseline and
+	// `heuristic-without:KeepDeathPayoff`) Carrion Feeder ate Blood Artist
+	// for its counter beside three Spirit tokens (keep_payoff.go,
+	// #9118).
+	KeepDeathPayoff bool
 	// OwnFlickerRepeatsEnters prices a declared flicker of the bot's own
 	// nontoken permanent with an enters trigger by what that trigger
 	// does again (entersValue of its declared purpose), so Ghostly
@@ -654,6 +663,8 @@ func permanentDefaults(c *PermanentConfig) {
 	c.OutletSacrificesLast = true
 	// bot192: the last free outlet keeps itself.
 	c.KeepLastOutlet = true
+	// #9118: a death payoff is not an outlet's fodder.
+	c.KeepDeathPayoff = true
 	// #8028: a flicker that hands its pick's enters trigger back is no
 	// removal.
 	c.FlickerSparesEntersPicks = true
@@ -740,6 +751,7 @@ func permanentBaseline(c *PermanentConfig) {
 	c.PriceKeepLegs = false
 	c.OutletSacrificesLast = false
 	c.KeepLastOutlet = false
+	c.KeepDeathPayoff = false
 	c.FlickerSparesEntersPicks = false
 	c.PriceDelayedFlickers = false
 	c.OwnFlickerRepeatsEnters = false
