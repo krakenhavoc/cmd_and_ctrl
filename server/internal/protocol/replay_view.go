@@ -254,6 +254,7 @@ var replayLogKinds = map[LogKind]replayWords{
 	LogRoomFullyUnlocked:      replayWordsByCard,
 	LogSettings:               replayWordsByCard,
 	LogAwaySeat:               replayWordsByCard,
+	LogTableVote:              replayWordsByCard,
 	LogIdleClose:              replayWordsByCard,
 	LogSpawn:                  replayWordsByCard,
 	LogConjure:                replayWordsByCard,

@@ -1538,6 +1538,9 @@ export type LogKind =
   // seat; `seat` who decided (NoSeat for the admin); `amount` the
   // minutes the seat had been offline.
   | "away_seat"
+  // #8842: a vote somebody called at the table ended. `seat` called it,
+  // `label` is the question and `choice` each option's count.
+  | "table_vote"
   // ADR 0211 §4, §6: the server closed the table, or warned that it
   // will, because nobody used it. `label` is "idle_lobby", "idle_game",
   // "idle_bots" or "idle_warning"; `amount` the hours idle (minutes for

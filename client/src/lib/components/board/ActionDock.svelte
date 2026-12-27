@@ -1342,6 +1342,7 @@
   }
   .q-text {
     min-width: 0;
+    overflow-wrap: anywhere; /* a vote is text a player typed (#8841) */
   }
   .q-detail {
     color: var(--fg-dim);
@@ -1361,6 +1362,7 @@
     padding: 0 10px;
     font-size: 0.82em;
     white-space: normal;
+    overflow-wrap: anywhere;
     text-align: left;
   }
   /* The row's emphasised option (Attack … with all). Accent outline,
