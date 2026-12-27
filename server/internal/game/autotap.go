@@ -1683,7 +1683,7 @@ func gatherSourcesRaw(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool
 	// (Manabarbs, Price of Glory), read once per gather. Nil on nearly
 	// every board.
 	tolls := g.tapTollsLocked(controller)
-	active := g.activePlayerIDLocked()
+	ownTurn := g.IsActiveTeamPlayerLocked(controller)
 	for _, c := range g.Battlefield.Cards {
 		foreign := c.Controller != controller
 		if foreign && (!piracy || !c.IsLand()) {
@@ -1876,7 +1876,7 @@ func gatherSourcesRaw(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool
 				// #1242: Frozen is a claim about an UNTAP the source would
 				// miss, so it is asked only of a source this plan taps. A
 				// sacrifice-only source is gone, not tapped.
-				Frozen:             picked.TapCost && (sourceFrozenLocked(g, c, restrictions, controller) || tapTollLoss(tolls, c, controller, active)),
+				Frozen:             picked.TapCost && (sourceFrozenLocked(g, c, restrictions, controller) || tapTollLoss(tolls, c, controller, ownTurn)),
 				Wanted:             wanted,
 				Sacrifices:         picked.SacrificeCost || depletesLast,
 				SacrificesCreature: picked.SacrificeCost && c.IsCreature(),
@@ -1899,8 +1899,8 @@ func gatherSourcesRaw(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool
 				// once-each-turn one.
 				FreeOncePerTurn: autoTapFreeOncePerTurn(*picked),
 				// #2392: life the payment spends.
-				Pain:  picked.LifeCost + picked.RiderSelfDamage + g.selfLifeGainLossLocked(controller, c.InstanceID, picked) + tapTriggerSelfDamage(&c, picked) + tapTollDamage(tolls, c, picked, controller, active),
-				Table: picked.touchesOpponents() || tapTollGift(tolls, c, picked, controller, active),
+				Pain:  picked.LifeCost + picked.RiderSelfDamage + g.selfLifeGainLossLocked(controller, c.InstanceID, picked) + tapTriggerSelfDamage(&c, picked) + tapTollDamage(tolls, c, picked, controller, ownTurn),
+				Table: picked.touchesOpponents() || tapTollGift(tolls, c, picked, controller, ownTurn),
 				// ADR 0129 §5: energy the payment spends.
 				Energy: picked.EnergyCost,
 				// #2455: the mana the ability owes; zero unless costed.

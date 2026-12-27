@@ -40,7 +40,7 @@ func init() {
 						return err
 					}
 					g := ctx.Game
-					if game.PhaseOf(g.Turn.Step) == game.PhaseCombat && effects.ActivePlayerIDOf(g) == ctx.Controller() {
+					if game.PhaseOf(g.Turn.Step) == game.PhaseCombat && effects.IsYourTurn(g, ctx.Controller()) {
 						return effects.ExtraCombatAfterThisPhase().Apply(ctx)
 					}
 					return nil

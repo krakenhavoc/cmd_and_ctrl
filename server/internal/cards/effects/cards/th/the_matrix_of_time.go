@@ -41,9 +41,7 @@ func init() {
 				Label:  "During your turn, you may play lands and cast spells from among cards exiled with The Matrix of Time",
 			},
 			Condition: func(g *game.Game, controller, _ uuid.UUID) bool {
-				// Read under the permission walk's lock: ActivePlayer would lock again.
-				seat := g.Turn.ActiveSeat
-				return seat >= 0 && seat < len(g.Seats) && g.Seats[seat] != nil && g.Seats[seat].ID == controller
+				return effects.IsYourTurn(g, controller)
 			},
 		}},
 		Triggered: []game.TriggeredAbility{

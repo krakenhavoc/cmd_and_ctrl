@@ -90,7 +90,7 @@ func (g *Game) DrawCard(playerID uuid.UUID) error {
 	if g.State != StateActive {
 		return ErrGameNotActive
 	}
-	if g.Turn.Step == StepDraw && g.activeSeatIDLocked() == playerID {
+	if g.Turn.Step == StepDraw && g.IsActiveTeamPlayerLocked(playerID) {
 		return nil
 	}
 	// #3927: the sandbox draw is still a draw (CR 121.2b). Refused out
@@ -11101,7 +11101,7 @@ func (g *Game) UntapAll(playerID uuid.UUID) error {
 	if g.playerByIDLocked(playerID) == nil {
 		return ErrPlayerNotFound
 	}
-	if g.Turn.Step == StepUntap && g.activeSeatIDLocked() == playerID {
+	if g.Turn.Step == StepUntap && g.IsActiveTeamPlayerLocked(playerID) {
 		return nil
 	}
 	g.untapAllForLocked(seatOfPlayerLocked(g, playerID))
