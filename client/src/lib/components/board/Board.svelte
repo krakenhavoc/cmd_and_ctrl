@@ -2261,11 +2261,9 @@
     if (target) startHandFreeCast(target.card, target.key);
   });
 
-  // #3955: "cast any number of Eldrazi cards you own from outside the game
-  // without paying their mana costs" (Spawnsire of Ulamog) and "you may
-  // play a card you own from outside the game this turn" (Wish). Answering
-  // the pick left a permission on each chosen card in the viewer's
-  // sideboard; once the frame carrying them arrives, the sideboard tab
+  // #3955: "you may play a card you own from outside the game this turn"
+  // (Wish). Answering the pick left a permission on the chosen card in the
+  // viewer's sideboard; once the frame carrying them arrives, the sideboard tab
   // opens, where each granted card has its cast button (which hands off to
   // the ordinary cast chain). Nothing granted, nothing opens.
   $effect(() => {

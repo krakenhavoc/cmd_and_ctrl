@@ -5,6 +5,8 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	cardslu "github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/cards/lu"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -31,9 +33,8 @@ func restoredMayCast(t *testing.T, g *game.Game, chooser uuid.UUID) (*game.Game,
 
 // --- Malcolm, Alluring Scoundrel ---------------------------------------------
 
-// Malcolm's free-cast offer at four chorus counters: the restored "yes"
-// still grants the {0} cast over the discarded card, and the restored "no"
-// grants nothing.
+// Malcolm's free-cast offer at four chorus counters: the restored offer still
+// casts the discarded card for {0}, and a restored decline grants nothing.
 func TestAMalcolmFreeCastOfferIsARestorePoint(t *testing.T) {
 	for _, accept := range []bool{true, false} {
 		g := effectstest.NewCatalogGame(t)
@@ -48,28 +49,70 @@ func TestAMalcolmFreeCastOfferIsARestorePoint(t *testing.T) {
 		effectstest.DealCombatDamageToPlayer(g, id, opp.ID, 2)
 		effectstest.PassPriorityAroundTable(t, g)
 		effectstest.AnswerDiscard(t, g, me.ID, pitch)
-		effectstest.PassPriorityAroundTable(t, g)
 
-		restored, c := restoredMayCast(t, g, me.ID)
-		if c.MayCastCard != pitch {
-			t.Fatalf("the restored offer names %v, want the discarded card %v", c.MayCastCard, pitch)
-		}
-		if err := restored.ResolveMayCast(c.ID, me.ID, accept); err != nil {
-			t.Fatalf("ResolveMayCast: %v", err)
-		}
+		restored := effectstest.RestoreRoundTrip(t, g, true)
+		effectstest.MustResolutionCastOffer(t, restored, me.ID, game.MayCastKeywordFreeCast, pitch)
 		var perm *game.CastPermission
 		restored.ReadSnapshot(func() { perm = restored.CastPermissionOnCardByIDForEffect(pitch) })
+		if perm == nil || perm.Cost != "{0}" || perm.Player != me.ID {
+			t.Fatalf("the restored offer holds %+v, want a {0} cast for the controller", perm)
+		}
 		if !accept {
+			effectstest.DeclineResolutionCast(t, restored, me.ID)
+			restored.ReadSnapshot(func() { perm = restored.CastPermissionOnCardByIDForEffect(pitch) })
 			if perm != nil {
-				t.Error("a declined offer granted a cast")
+				t.Error("a declined offer left a cast open")
 			}
 			continue
 		}
-		if perm == nil || perm.Cost != "{0}" || perm.Player != me.ID {
-			t.Fatalf("the restored yes granted %+v, want a {0} cast for the controller", perm)
+		if err := effectstest.CastThroughResolutionCast(t, restored, me.ID, pitch, game.CastSpellParams{Strict: true}); err != nil {
+			t.Fatalf("the free cast on the restored table: %v", err)
 		}
-		if err := restored.CastSpell(me.ID, pitch, game.CastSpellParams{Strict: true, FromZone: "graveyard"}); err != nil {
-			t.Fatalf("the granted free cast on the restored table: %v", err)
+	}
+}
+
+const oldMalcolmQuestionOracle = "test-9256-old-malcolm-question"
+
+func init() {
+	effects.Register(effects.Spec{
+		OracleID: oldMalcolmQuestionOracle,
+		Name:     "Test Old Malcolm Question",
+		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
+			return ctx.Game.QueueMayCastKeyedForEffect(game.MayCastPrompt{
+				Chooser: ctx.Controller(), Source: ctx.Source(), Card: ctx.Game.PlayerByIDForEffect(ctx.Controller()).Graveyard.Cards[0].InstanceID,
+				Question: "Malcolm, Alluring Scoundrel — cast Pitched Spell without paying its mana cost?",
+			}, cardslu.MalcolmFreeCast, nil)
+		},
+	})
+}
+
+// The yes/no Malcolm asked before #9256, saved while it was open: a restored
+// yes makes today's offer in the same resolution, and a restored no grants
+// nothing.
+func TestAnOldMalcolmQuestionStillAnswers(t *testing.T) {
+	for _, accept := range []bool{true, false} {
+		g := effectstest.NewCatalogGame(t)
+		me := g.Seats[0]
+		pitch := uuid.New()
+		me.Graveyard.PushTop(game.Card{
+			InstanceID: pitch, Name: "Pitched Spell", TypeLine: "Instant",
+			ManaCost: "{4}{U}{U}", Owner: me.ID, Controller: me.ID,
+		})
+		effectstest.CastCatalogSpell(t, g, "Test Old Malcolm Question", "Instant", oldMalcolmQuestionOracle, nil)
+		effectstest.PassPriorityAroundTable(t, g)
+		restored, c := restoredMayCast(t, g, me.ID)
+		if err := restored.ResolveMayCast(c.ID, me.ID, accept); err != nil {
+			t.Fatalf("ResolveMayCast: %v", err)
+		}
+		if !accept {
+			if len(restored.PlayerByIDForEffect(me.ID).CastPermissions) != 0 || restored.ResolutionPaused() {
+				t.Error("a declined question left a cast open")
+			}
+			continue
+		}
+		effectstest.MustResolutionCastOffer(t, restored, me.ID, game.MayCastKeywordFreeCast, pitch)
+		if err := effectstest.CastThroughResolutionCast(t, restored, me.ID, pitch, game.CastSpellParams{Strict: true}); err != nil {
+			t.Fatalf("the free cast on the restored table: %v", err)
 		}
 	}
 }

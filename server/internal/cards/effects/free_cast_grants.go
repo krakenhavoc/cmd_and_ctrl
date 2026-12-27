@@ -13,14 +13,14 @@ import (
 // over a set they just exiled (Emergent Ultimatum, Nicol Bolas,
 // God-Pharaoh).
 //
-// The free cast is a GRANT, not an inline cast: ADR 0066's posture on
-// every "you may cast it" a resolution offers (cascade, Malcolm). The
+// The cast is opened by a permission (ADR 0066) on each card. The
 // price is spelled "{0}" because an empty Cost means "pay the printed
 // cost", and it locks X at 0 (CR 107.3b). CastOnly, because the text
-// says cast. Duration is until end of turn.
+// says cast.
 //
-// `lapse` is the window's other end. A resolution that casts "as part of
-// itself" (Emergent Ultimatum) passes game.LapseStaysInExile: the cast is
+// `lapse` says when the cast is made. "You may cast ..." with no duration
+// is made during the resolution, or not at all (Emergent Ultimatum, Etali,
+// Primal Storm, Improvisation Capstone; #9256): it passes game.LapseStaysInExile: the cast is
 // made during the resolution (CR 608.2g, #4250), through the
 // resolution_cast prompt over the cards, each its own answer until the
 // player declines or none is left, and an uncast card stays in exile.
@@ -32,6 +32,8 @@ import (
 // still in exile. `timing` is TimingNormal for an ability that offers
 // the cast "this turn" (the card keeps its own timing), and TimingFlash
 // for a spell's resolution that casts "as part of" itself (CR 608.2g).
+// A card with no spell to cast (a land) gets none from an offer made
+// during the resolution.
 func GrantFreeCasts(g *game.Game, controller, source uuid.UUID, sourceName string,
 	timing game.GrantTiming, lapse game.PermissionLapse, ids []uuid.UUID) {
 	var granted []uuid.UUID
@@ -46,20 +48,49 @@ func GrantFreeCasts(g *game.Game, controller, source uuid.UUID, sourceName strin
 		if !ok || z == nil || z.Kind != game.ZoneExile {
 			continue
 		}
-		g.GrantCastPermissionToCardsForEffect(game.CastPermission{
-			Player:      controller,
-			Zone:        game.ZoneExile,
-			Duration:    g.UntilEndOfTurnDuration(),
-			Cost:        "{0}",
-			Timing:      timing,
-			CastOnly:    true,
-			LapseOnPass: lapse,
-			Source:      source,
-			SourceName:  sourceName,
-			Label:       sourceName + " — cast it without paying its mana cost",
-		}, []game.Card{c})
+		perm := freeExileCastPermission(g, controller, source, sourceName, timing, lapse)
+		if lapse != "" && !perm.OffersASpell(c) {
+			continue
+		}
+		g.GrantCastPermissionToCardsForEffect(perm, []game.Card{c})
 		granted = append(granted, id)
 	}
+}
+
+// freeExileCastPermission is the free cast of a card in exile that
+// GrantFreeCasts and OfferFreePlaysFromExile stamp.
+func freeExileCastPermission(g *game.Game, controller, source uuid.UUID, sourceName string,
+	timing game.GrantTiming, lapse game.PermissionLapse) game.CastPermission {
+	return game.CastPermission{
+		Player:      controller,
+		Zone:        game.ZoneExile,
+		Duration:    g.UntilEndOfTurnDuration(),
+		Cost:        "{0}",
+		Timing:      timing,
+		CastOnly:    true,
+		LapseOnPass: lapse,
+		Source:      source,
+		SourceName:  sourceName,
+		Label:       sourceName + " — cast it without paying its mana cost",
+	}
+}
+
+// OfferFreePlaysFromExile is "you may play lands and cast spells from among
+// <those exiled cards> without paying their mana costs" (Brilliant Ultimatum,
+// Gix, Yawgmoth Praetor): the resolving effect's controller plays and casts
+// them now, one after another in any order, and can't play one later
+// (game.OfferPlayOrCastAmongForEffect).
+func OfferFreePlaysFromExile(ctx *Context, name string, ids []uuid.UUID) {
+	perm := freeExileCastPermission(ctx.Game, ctx.Controller(), ctx.Source(), name, game.TimingFlash, game.LapseStaysInExile)
+	ctx.Game.OfferPlayOrCastAmongForEffect(game.ResolutionCastOffer{
+		Chooser:      ctx.Controller(),
+		Source:       ctx.Source(),
+		Reason:       name,
+		Cards:        ids,
+		Permission:   &perm,
+		AcceptLabel:  "Play or cast it",
+		DeclineLabel: DeclineLeaveInExile,
+	})
 }
 
 // The decline labels the one-off offers use (#4250): where a card that is
@@ -67,6 +98,7 @@ func GrantFreeCasts(g *game.Game, controller, source uuid.UUID, sourceName strin
 const (
 	DeclineLeaveInExile     = "Leave it in exile"
 	DeclineLeaveInGraveyard = "Leave it in the graveyard"
+	DeclineLeaveOutside     = "Leave it outside the game"
 )
 
 // offerResolutionCastOver asks `controller` to cast `ids` during the

@@ -1186,7 +1186,7 @@ type PendingChoice struct {
 	// MayCastKeyword names the rule a PendingChoiceMayCast is asked
 	// under — "cascade", "discover", "suspend", "madness" — so the
 	// client can name it and word the decline (ADR 0099 §7). Empty for
-	// an offer whose card text is the whole story (hideaway, Malcolm).
+	// an offer whose card text is the whole story (a hideaway land).
 	// The branch names ride AcceptLabel / DeclineLabel, as a confirm's
 	// do. Wire-serialised.
 	MayCastKeyword string

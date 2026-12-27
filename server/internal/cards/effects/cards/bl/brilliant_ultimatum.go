@@ -18,12 +18,12 @@ import (
 // Boneyard Parley's flow over the exiled cards: the top five go to exile face up
 // (so the piles are public), the caster names the opponent who separates them
 // (either pile may be empty), and the caster takes one pile. The other pile
-// stays exiled. A land in the chosen pile is offered to be played now, as part
-// of the resolution, with a land drop (CR 305.2a, hideaway's offer; with no drop
-// left nothing is asked and the land stays exiled); a spell in it is handed the
-// {0} cast permission over the exiled card, castable at any speed until end of
-// turn (ADR 0066's posture on every "you may cast it" a resolution offers, the
-// window hideaway's spell uses).
+// stays exiled. The taken pile is offered whole while the Ultimatum resolves
+// (OfferPlayOrCastAmongForEffect, CR 608.2g): the caster plays a land or casts a
+// spell from it, one after another, in any order they like, until they stop. A
+// land takes a land drop (CR 305.2a) and is played as either of its land faces
+// (CR 712.12); with no drop left it is not offered. A card not played then stays
+// exiled for good.
 //
 // No simplification.
 func init() {
@@ -83,46 +83,16 @@ var brilliantUltimatumDealt = effects.PileTail("pile/s82-old-b518-brilliant-ulti
 	return brilliantUltimatumOffer(ctx, taken)
 })
 
-// brilliantUltimatumOffer plays and casts from the taken pile: each land is
-// offered now, each spell is granted a free cast until end of turn.
+// brilliantUltimatumOffer offers the taken pile's lands and spells together,
+// to be played and cast in any order as part of the resolution.
 func brilliantUltimatumOffer(ctx *effects.Context, pile []uuid.UUID) error {
-	player := ctx.Controller()
-	for _, id := range pile {
-		c, ok := ctx.Game.LookupCardForEffect(id)
-		if !ok || ctx.Game.FindCardZoneForEffect(id) == nil || ctx.Game.FindCardZoneForEffect(id).Kind != game.ZoneExile {
-			continue
-		}
-		if c.IsLand() {
-			if !ctx.Game.CanPlayLandDuringResolutionForEffect(player, id) {
-				continue
-			}
-			if err := ctx.Game.QueueMayCastKeyedForEffect(game.MayCastPrompt{
-				Chooser:  player,
-				Source:   ctx.Source(),
-				Card:     id,
-				Question: "Brilliant Ultimatum — play " + c.Name + "?",
-			}, brilliantUltimatumPlayLand, nil); err != nil {
-				return err
-			}
-			continue
-		}
-		ctx.Game.GrantCastPermissionOverCardForEffect(id, game.CastPermission{
-			Player:   player,
-			Zone:     game.ZoneExile,
-			Cost:     "{0}",
-			Timing:   game.TimingFlash,
-			CastOnly: true,
-			Source:   ctx.Source(),
-			Label:    "Brilliant Ultimatum — cast " + c.Name + " without paying its mana cost",
-		})
-	}
+	effects.OfferFreePlaysFromExile(ctx, "Brilliant Ultimatum", pile)
 	return nil
 }
 
-// brilliantUltimatumPlayLand is the land's offer: accepting plays it as part of
-// the resolution if a land drop is still left. An on-disk key: never renamed,
-// never reused.
-var brilliantUltimatumPlayLand = game.RegisterMayCastThen("may-cast/s82-old-b518-brilliant-ultimatum-play-land", func(g *game.Game, r game.MayCastAnswer) error {
+// The answer to a land's own question, which the card asked before #9256. Nothing asks it now: it is kept for a game saved
+// while one was open. An on-disk key: never renamed, never reused.
+var _ = game.RegisterMayCastThen("may-cast/s82-old-b518-brilliant-ultimatum-play-land", func(g *game.Game, r game.MayCastAnswer) error {
 	if !r.Accepted || !g.CanPlayLandDuringResolutionForEffect(r.Chooser, r.Card) {
 		return nil
 	}

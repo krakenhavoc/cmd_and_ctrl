@@ -15,11 +15,11 @@ import (
 // cards you own from outside the game without paying their mana costs".
 // It asks the owner for the cards, from the same pool TakeFromOutside
 // reads (their sideboard, or the card database when the deck seated
-// none), and grants a free, any-timing, cast-only, pass-closed cast over
-// each picked card in the container the pick ends in
-// (game.FreeCastFromOutsidePermission). The cards not cast when the
-// holder passes stay outside the game. The cast itself is an ordinary
-// cast_spell with `from_zone: "outside"`, taken from the sideboard tab.
+// none), and then offers the picked cards to be cast free during the
+// resolution (CR 608.2g, #9256): one resolution_cast prompt over cards
+// that each carry game.FreeCastFromOutsidePermission, one cast after
+// another until the owner stops. A card not cast then stays outside the
+// game and can't be cast later.
 //
 // The pick is "any number" (game.OutsideAnyNumber), and the same card
 // name may be chosen more than once from the database: a player may own
@@ -63,12 +63,22 @@ func RegisterPlayFromOutside(key, name string, match game.OutsideMatchFunc) outs
 			if !r.Answered {
 				return nil
 			}
-			for _, id := range g.StillOutsideForEffect(r.Chooser, r.Picked) {
-				g.FreeCastFromOutsideForEffect(r.Chooser, r.Source, id, name)
-			}
+			OfferFreeCastsFromOutside(g, r.Chooser, r.Source, name, g.StillOutsideForEffect(r.Chooser, r.Picked)...)
 			return nil
 		}),
 	}
+}
+
+// OfferFreeCastsFromOutside offers player the free cast of cards in their own
+// outside-the-game container, during the resolution (CR 608.2g).
+func OfferFreeCastsFromOutside(g *game.Game, player, source uuid.UUID, name string, ids ...uuid.UUID) {
+	var granted []uuid.UUID
+	for _, id := range ids {
+		if g.FreeCastFromOutsideForEffect(player, source, id, name) {
+			granted = append(granted, id)
+		}
+	}
+	OfferResolutionCastOver(g, player, source, name, game.MayCastKeywordFreeCast, DeclineLeaveOutside, granted...)
 }
 
 func (t PlayFromOutside) Apply(ctx *Context) error {

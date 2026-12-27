@@ -24,9 +24,9 @@ import (
 // "an opponent"). The card moves into that opponent's container and becomes
 // theirs (game.GiveOutsideCardForEffect), the gift is announced as given
 // (game.EventGiftGiven, which "whenever you give a gift" reads, CR 702.174c),
-// and the recipient is granted a free cast of it from outside the game during
-// the resolution (game.FreeCastFromOutsidePermission, CR 608.2g). A card they
-// do not cast stays theirs, outside the game. With no opponent left to receive
+// and the recipient is asked to cast it free from outside the game during the
+// resolution (CR 608.2g, #9256). A card they do not cast then stays theirs,
+// outside the game, and can't be cast later. With no opponent left to receive
 // it, nothing is gifted.
 //
 // The second ability is Jolly Gerbils' trigger with the Kids' three
@@ -95,6 +95,6 @@ var charitableKidsGiftTo = game.RegisterOptionPickThen("option-pick/s82-seam8-11
 		return nil
 	}
 	g.GiftGivenForEffect(r.Chooser, to, r.Source)
-	g.FreeCastFromOutsideForEffect(to, r.Source, card, "The Charitable Kids")
+	effects.OfferFreeCastsFromOutside(g, to, r.Source, "The Charitable Kids", card)
 	return nil
 })
