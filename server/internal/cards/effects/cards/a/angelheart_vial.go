@@ -15,14 +15,16 @@ import (
 //	 {2}, {T}, Remove four charge counters from this artifact: You gain 2 life
 //	 and draw a card."
 //
-// Sun Droplet's damage trigger made optional (CR 603.5): the amount is the
-// damage dealt, read off the event. The counters are a cost, paid as the
+// Sun Droplet's damage trigger made optional (CR 603.5): the amount is all
+// the damage dealt at that time, read off the event. The counters are a cost, paid as the
 // ability is activated.
 //
 // No simplification.
 func init() {
 	dealt := game.TriggeredAbility{
-		Watches: []game.EventKind{game.EventDealDamage},
+		Key:        "Angelheart Vial — put that many charge counters on it",
+		AtBatchEnd: effects.ThatMuchDamage(),
+		Watches:    []game.EventKind{game.EventDealDamage},
 		AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 			_, ok := effects.B43YouWereDealtDamage(ev, source, g)
 			return ok

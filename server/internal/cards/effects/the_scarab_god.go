@@ -108,9 +108,7 @@ func ScarabGodZombieException(t *game.Card) { ScarabGodZombieExceptionFor(nil)(t
 // nil reads the printed words.
 func ScarabGodZombieExceptionFor(reader *game.Card) func(*game.Card) {
 	return func(t *game.Card) {
-		t.Power = 4
-		t.Toughness = 4
-		t.VariableToughness = false
+		t.SetCopyExceptionPT(4, 4)
 		t.SetCopyExceptionColors(reader.TextColor("B"))
 		t.TypeLine = RetypedTypeLine(t.TypeLine, reader.TextSubtype("Zombie"))
 	}

@@ -38,7 +38,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{4}{U}: Tap target creature without flying.",
-			Purpose: game.Purpose{Answers: game.AnswerRestrict},
+			Purpose: game.Purpose{Answers: game.AnswerRestrict, TapsCreature: true},
 			Cost:    effects.ManaCost("{4}{U}"),
 			Targets: effects.TargetCreature("target creature without flying", effects.WithoutKeyword("flying")),
 			Effect:  effects.TapChosenPermanent,

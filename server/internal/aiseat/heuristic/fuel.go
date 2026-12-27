@@ -236,6 +236,13 @@ func (p *Policy) resolvedValueFor(st *state, c *protocol.CardView, x int, ps pur
 			}
 			body = &projected
 		}
+		if n := p.castEdictXCounters(st, c, x); n > 0 {
+			// #8951 (cast_edict_x.go): and those its cast trigger puts on it.
+			projected := *body
+			projected.Power += n
+			projected.Toughness += n
+			body = &projected
+		}
 		// #6595: a planeswalker enters with its printed loyalty, and a
 		// sacrifice-outlet Altar is not a mana source (engine_value.go).
 		body = p.planeswalkerBody(body)
@@ -270,6 +277,8 @@ func (p *Policy) resolvedValueFor(st *state, c *protocol.CardView, x int, ps pur
 		v += p.enterRemovalValue(st, entersRemoves(c))
 		// #7653 (enter_edict.go): and its edict.
 		v += p.enterEdictValue(st, c, pv)
+		// #8951 (cast_edict_x.go): or its cast trigger's, at X.
+		v += p.castEdictXValue(st, c, x)
 		// #7716 (enter_destroy.go): or its artifact or enchantment removal.
 		v += p.enterDestroyValue(st, c)
 		// #7986 (enter_exile_each.go): or its exile of each opponent's

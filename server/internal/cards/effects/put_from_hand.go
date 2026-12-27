@@ -304,6 +304,15 @@ func MayPutALandFromHandTapped(cardName string) PutFromHandOntoBattlefield {
 	return p
 }
 
+// MayPutALandFromHandOrDraw is the same clause followed by "If you don't,
+// draw a card" (Hakbal of the Surging Soul).
+func MayPutALandFromHandOrDraw(cardName string) PutFromHandOntoBattlefield {
+	p := MayPutALandFromHand(cardName)
+	p.ThenTail = MshA6OriginDrawIfNone
+	p.DeclineDraws = 1
+	return p
+}
+
 // handCardsMatching returns the cards in a player's hand that pass
 // `pred`, in hand order, skipping anything that could not be a
 // permanent (CR 110.4) and any token (CR 108.2, CR 111.8) — the same

@@ -39,9 +39,7 @@ func init() {
 						Copy:       item.Trigger.Event.CardID,
 						N:          1,
 						Except: func(tok *game.Card) {
-							tok.Power, tok.Toughness = 0, 1
-							tok.VariableToughness = false
-							tok.PrintedPTKnown = true
+							tok.SetCopyExceptionPT(0, 1)
 							tok.SetCopyExceptionColors("W")
 							tok.TypeLine = effects.S82MidB11TypeLineWithCreatureType(tok.TypeLine, "Illusion")
 						},

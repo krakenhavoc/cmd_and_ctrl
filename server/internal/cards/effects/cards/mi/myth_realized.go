@@ -78,6 +78,4 @@ func init() {
 }
 
 // mythRealizedLore is "put a lore counter on this enchantment".
-func mythRealizedLore(g *game.Game, item *game.StackItem) error {
-	return effects.AddCounter{Target: item.SourceCardID, Kind: game.CounterLore, N: 1}.Apply(effects.NewContext(g, item))
-}
+var mythRealizedLore = effects.Do(effects.CounterOnThis{Kind: game.CounterLore, N: 1})

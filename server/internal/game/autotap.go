@@ -2651,10 +2651,12 @@ func manaAbilityRestricted(a ManaAbilityShape) bool {
 // Three demands:
 //
 //   - the payment names the object it is for (plansRestricted): a CAST
-//     (ManaSpendForCast and its siblings) or an ACTIVATION whose context
-//     names its source (ManaSpendForAbility and its siblings, #7847). A
-//     prompt's cost, a combat tax, a special action and a caller with no
-//     context leave restricted output to the click, as S32 left all of it.
+//     (ManaSpendForCast and its siblings), an ACTIVATION whose context
+//     names its source (ManaSpendForAbility and its siblings, #7847), or a
+//     payment a restriction names by purpose: turn face up, foretell,
+//     unlock, cumulative upkeep (#8364). Any other prompt's cost, a combat
+//     tax, the planar die and a caller with no context leave restricted
+//     output to the click, as S32 left all of it.
 //   - the restrictions, resolved for this source exactly as the mint
 //     will resolve them (restrictionsFor: Cavern's chosen type is read
 //     now), admit the spell or the ability (ManaSpendContext.allows, the
@@ -2684,14 +2686,22 @@ func (g *Game) autoTapAdmitsRestricted(asker uuid.UUID, source Card, a ManaAbili
 }
 
 // plansRestricted reports whether the auto-tapper may consider restricted
-// mana for this payment at all: a cast, or an activated ability (a mana
-// ability's own mana cost included) whose source the context names.
+// mana for this payment at all: a cast, an activated ability (a mana
+// ability's own mana cost included) whose source the context names, or
+// one of the payments a restriction names by its purpose (#8364): turning
+// a permanent face up, foretelling, unlocking a door and paying a
+// cumulative upkeep. Each of those contexts says exactly what the mana is
+// spent on, so `allows` can answer for it as it does for a cast; the
+// object-property tags (colorless, monocolored) still refuse them
+// (hasPaidForObject).
 func (ctx ManaSpendContext) plansRestricted() bool {
 	switch ctx.Purpose {
 	case SpendPurposeCast:
 		return true
 	case SpendPurposeActivate:
 		return ctx.Object != uuid.Nil
+	case SpendPurposeTurnFaceUp, SpendPurposeForetell, SpendPurposeUnlock, SpendPurposeCumulativeUpkeep:
+		return true
 	}
 	return false
 }
@@ -3485,13 +3495,15 @@ func fullerSibling(sources []tapSource, order []int, eligible func(int) bool, pi
 
 // sameGenericGroup reports whether two candidates differ in nothing the
 // generic recruit ranks above the colour-count tier and the slot count:
-// the wish, the last-resort tiers, the cost tiers, frozen, and the
-// colours the hand still wants (#3604). Inside one group the recruit may
-// swap a source for a better-fitting one; across groups the order stands,
-// so no fit preference can reach for a Treasure to save a Sol Ring's
-// spare mana.
+// the wish, the last-resort tiers, the cost tiers, frozen, restricted
+// mana (Restricted, #3874), and the colours the hand still wants (#3604).
+// Inside one group the recruit may swap a source for a better-fitting
+// one; across groups the order stands, so no fit preference can reach for
+// a Treasure to save a Sol Ring's spare mana, or for Sol Ring to save a
+// Mishra's Workshop's artifact-only mana (ADR 0040 amendment, #7358).
 func sameGenericGroup(a, b tapSource) bool {
 	return a.Wanted == b.Wanted &&
+		a.Restricted == b.Restricted &&
 		a.FreeOncePerTurn == b.FreeOncePerTurn &&
 		a.LeavesHand == b.LeavesHand &&
 		a.lastResort() == b.lastResort() &&

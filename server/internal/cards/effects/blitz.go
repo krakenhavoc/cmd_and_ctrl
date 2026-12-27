@@ -90,10 +90,12 @@ func BlitzPayLife(cost string, life int) game.AlternativeCost {
 // opens only through its own offer, so the card cannot be cast from
 // there for its mana cost, and the hand offer — bound explicitly, since
 // an unbound offer is claimable from any zone the card may be cast
-// from — cannot be claimed from the graveyard.
+// from — cannot be claimed from the graveyard. The hand offer is the
+// command zone's too: a commander may be blitzed from there.
 func BlitzFromHandOrGraveyard(offer game.AlternativeCost) []game.AlternativeCost {
 	hand := offer
 	hand.FromZone = game.ZoneHand
+	hand.OrCommandZone = true
 	grave := offer
 	grave.Key = "blitz-graveyard"
 	grave.FromZone = game.ZoneGraveyard

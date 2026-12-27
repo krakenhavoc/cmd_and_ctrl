@@ -24,7 +24,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{W}, {T}: Tap target creature without reminder text.",
-			Purpose: game.Purpose{Answers: game.AnswerRestrict},
+			Purpose: game.Purpose{Answers: game.AnswerRestrict, TapsCreature: true},
 			Cost:    effects.Plus(effects.ManaCost("{W}"), effects.TapCost()),
 			Targets: effects.TargetCreature("target creature without reminder text", effects.WithoutReminderText()),
 			Effect:  effects.TapChosenPermanent,

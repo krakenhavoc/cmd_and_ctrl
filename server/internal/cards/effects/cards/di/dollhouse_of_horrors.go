@@ -75,9 +75,7 @@ func dollhouseOfHorrorsCopy(g *game.Game, item *game.StackItem) error {
 			v.GrantAbility(dollhouseOfHorrorsPumpGrant)
 			t.TypeLine = v.TypeLine
 			t.GrantedAbilities = v.GrantedAbilities
-			t.Power, t.Toughness = 0, 0
-			t.VariableToughness = false
-			t.PrintedPTKnown = true
+			t.SetCopyExceptionPT(0, 0)
 		},
 	}).Apply(ctx); err != nil {
 		return err

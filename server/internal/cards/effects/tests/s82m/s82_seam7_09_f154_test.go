@@ -180,14 +180,34 @@ func TestF154HalfKittenWhenYouAreDealtDamage(t *testing.T) {
 	}
 	// Damage to an opponent does nothing; damage to me makes a Gnome.
 	g.WithWriteLock(func() { _ = g.DealDamageToPlayerForEffect(engine, opp.ID, 2) })
+	g.RunStateChecksForTest()
 	f154Run(t, g, me, uuid.Nil)
 	if n := f154Gnomes(g, me); n != 0 {
 		t.Fatalf("damage to an opponent made %d Gnomes", n)
 	}
 	g.WithWriteLock(func() { _ = g.DealDamageToPlayerForEffect(engine, me.ID, 2) })
+	g.RunStateChecksForTest()
 	f154Run(t, g, me, uuid.Nil)
 	if n := f154Gnomes(g, me); n != 1 {
 		t.Fatalf("damage to me: %d Gnomes, want 1", n)
+	}
+}
+
+// Damage from two sources at one time is one "you're dealt damage" (#9065).
+func TestF154HalfKittenTriggersOnceForDamageDealtTogether(t *testing.T) {
+	g, me, opp := s709Table(t)
+	engine, _ := f154Combined(t, g, me, "Half-Kitten, Half-", "Creature — Cat", f154Kitten, "W", 1, 2, []string{"W", "W", "W"})
+	theirs := effectstest.B12Creature(g, opp.ID, "Bear", "Creature — Bear", 2, 2)
+	g.WithWriteLock(func() {
+		_ = g.DamageInstanceForEffect(func() error {
+			_ = g.DealDamageToPlayerForEffect(theirs, me.ID, 2)
+			return g.DealDamageToPlayerForEffect(engine, me.ID, 1)
+		})
+	})
+	g.RunStateChecksForTest()
+	f154Run(t, g, me, uuid.Nil)
+	if n := f154Gnomes(g, me); n != 1 {
+		t.Fatalf("%d Gnomes, want 1", n)
 	}
 }
 

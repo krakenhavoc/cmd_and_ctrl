@@ -473,7 +473,8 @@ export function buildStackLane(input: StackLaneInput): StackLaneModel {
 
   // Every card an item might need to name or draw: stack (spells),
   // battlefield (ability sources, most targets), exile and graveyards
-  // (dies-trigger sources, exiled / graveyard targets). The zone is
+  // (dies-trigger sources, exiled / graveyard targets), and the command
+  // zones (a commander's ability that works from there). The zone is
   // kept so a target can say where it lives.
   const anyCard = new Map<string, { card: CardView; zone: "stack" | "battlefield" | "other" }>();
   for (const c of stack.cards) anyCard.set(c.instance_id, { card: c, zone: "stack" });
@@ -484,6 +485,11 @@ export function buildStackLane(input: StackLaneInput): StackLaneModel {
   for (const c of exile?.cards ?? []) anyCard.set(c.instance_id, { card: c, zone: "other" });
   for (const s of seats) {
     for (const c of s.graveyard?.cards ?? []) {
+      anyCard.set(c.instance_id, { card: c, zone: "other" });
+    }
+    // An ability can come from the command zone: eminence, Derevi,
+    // commander ninjutsu.
+    for (const c of s.command?.cards ?? []) {
       anyCard.set(c.instance_id, { card: c, zone: "other" });
     }
   }

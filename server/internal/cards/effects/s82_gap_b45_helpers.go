@@ -190,7 +190,5 @@ func GapB45ColorlessEldraziCopy(tok *game.Card, power, toughness int) {
 	} else {
 		tok.ManaCost = ""
 	}
-	tok.Power, tok.Toughness = power, toughness
-	tok.VariableToughness = false
-	tok.PrintedPTKnown = true
+	tok.SetCopyExceptionPT(power, toughness)
 }

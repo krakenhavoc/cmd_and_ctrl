@@ -15,7 +15,7 @@ import (
 //
 // A cast trigger over a noncreature spell with a target creature chosen as it goes
 // on the stack (CR 603.3d). X is the mana value of the spell as it was cast, X in
-// its cost included (CR 202.3e), carried on the cast event; the pump is pinned to the
+// its cost included (CR 202.3e), read off the spell (ByCast); the pump is pinned to the
 // target (CR 611.2c) and the target is re-checked as the trigger resolves (CR 608.2b).
 // Choose a Background is a deck-building rule the deck validator applies
 // (deck/partner.go).
@@ -29,14 +29,9 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
 				effects.WheneverYouCast(effects.Noncreature(), "Livaan, Cultist of Tiamat — target creature gets +X/+0 until end of turn, where X is that spell's mana value",
-					func(g *game.Game, item *game.StackItem) error {
-						ctx := effects.NewContext(g, item)
-						id, ok := effects.B16FirstLegalTargetCard(ctx)
-						if !ok || item.Trigger == nil {
-							return nil
-						}
-						return effects.BoostUntilEOT{Target: id, Power: item.Trigger.Event.Amount, Label: "Livaan, Cultist of Tiamat — +X/+0"}.Apply(ctx)
-					}),
+					effects.Do(effects.ByCast{Amount: game.CastAmountManaValue, Make: func(n int) effects.Applier {
+						return effects.TheTargetGetsUntilEOT{Power: n, Label: "Livaan, Cultist of Tiamat — +X/+0"}
+					}})),
 				effects.TargetCreature("target creature")),
 		},
 	})

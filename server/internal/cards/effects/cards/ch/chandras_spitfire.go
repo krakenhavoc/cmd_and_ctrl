@@ -13,8 +13,9 @@ import (
 //	 Whenever an opponent is dealt noncombat damage, this creature gets
 //	 +3/+0 until end of turn."
 //
-// The trigger is Massacre Girl, Most Wanted's: one per noncombat damage
-// event to a player other than the Spitfire's controller.
+// The trigger is Massacre Girl, Most Wanted's: once for each opponent each time
+// they are dealt noncombat damage, however many sources deal it together
+// (the card's rulings; ThatMuchDamage groups by player and damage event).
 //
 // No simplification.
 func init() {
@@ -24,9 +25,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.AnOpponentWasDealtNoncombatDamage,
+			effects.WithAtBatchEnd(effects.On(game.EventDealDamage, effects.AnOpponentWasDealtNoncombatDamage,
 				"Chandra's Spitfire — +3/+0 until end of turn",
-				effects.ThisGetsUntilEndOfTurn(3, 0, "Chandra's Spitfire — +3/+0 until end of turn")),
+				effects.ThisGetsUntilEndOfTurn(3, 0, "Chandra's Spitfire — +3/+0 until end of turn")), effects.ThatMuchDamage()),
 		},
 	})
 }

@@ -758,7 +758,8 @@ at all.
   engine queues today is about the chooser's own material (gate 3 drops
   it), and "no" is an ANSWER rather than the absence of one — running
   it on a drop would be `dropDecline`'s claim, not this one's. The row
-  is worth revisiting with the first cross-table confirm.
+  is worth revisiting with the first cross-table confirm. **Revisited:** the
+  2026-12-27 amendment below moves it to `dropDefault`.
 
 ## Amendment — 2026-09-22: three resolution-time picks take their rows (#1214)
 
@@ -928,3 +929,34 @@ left to leave.
   its runner's ordinary wake; `TestRemoveSeatMidPromptLeavesTheBotTablePlaying`
   runs the CR 800.4g reassigned prompt to completion with the removal as
   the departure.
+
+## Amendment — 2026-12-27: a turn-order chain outlives the player it was asking
+
+**Status:** Accepted · 2026-12-27 · S70 — Public beta: a table strangers can find
+**Issue:** [#9013](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9013)
+**Decided by:** the owner, 2026-12-27: a player who leaves while a card is
+asking them a yes/no question counts as having said no.
+
+A card that asks each player in turn order queues one question at a time
+and hangs the next one off the last answer. #1006 made that safe for
+`option_pick` only. Every other kind such a chain asks still dropped with
+no action, so a player who conceded on Tempt with Discovery's question took
+the later opponents' questions with them, and the caster's lands.
+
+| Kind | Reassigned? | Drop action | What the rest of the card is told |
+|---|---|---|---|
+| `confirm` | yes (#961) | `dropDefault` | The declined branch. |
+| `search_library` | no | `dropDefault` | Nothing was found. |
+| `scry` / `surveil` / `look_at_top` | no | `dropDefault` | Nothing was moved. |
+| `choose_color` | no | `dropDefault` | No colour was named. |
+| `coin_call` | no | `dropDefault` | The flip was never made (`Stopped`). |
+
+- **This replaces #1006's note on `confirm`.** That note left the row alone
+  because every confirm is about its chooser's own material and because "no"
+  is an answer. Both are still so, but the continuation of a turn-order
+  chain is neither: it is the caster's spell. A "may" that nobody took is a
+  "may" that was not taken, and on a "may ... if they don't" card
+  (Combustible Gearhulk) the printed alternative is what happens.
+- **The gate is unchanged.** The action runs only when the object behind the
+  question is still in the game under another player, so the departed
+  player's own spells and permanents still finish nothing (CR 800.4a).

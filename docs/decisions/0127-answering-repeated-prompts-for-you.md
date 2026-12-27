@@ -396,7 +396,7 @@ The game skips a pay-unless prompt the asked player can't pay, and logs it as au
      catalog hasn't automated;
    - an untapped source while something may add to what it makes (Mana Flare, Mana Reflection, Wild Growth);
    - enough mana of the wrong colours, or floating mana that can't be spent on this;
-   - a cost with {X} or a symbol payable with life, a waterbend, and a payment that isn't mana, except energy (below);
+   - a cost with {X} or a symbol payable with life, a waterbend, and a payment that isn't mana, except energy and life (below);
    - a player who owes another answer that may be mana on its way, a seat another player controls, a bot, and any prompt
      while the loop notice is up (§7).
 5. **Beside a standing answer.** Never declines as before, with its key and notice. Always no longer asks when the player
@@ -420,6 +420,14 @@ The game skips a pay-unless prompt the asked player can't pay, and logs it as au
    the count exact: Damping Sphere, Contamination, Reality Twist, Hall of Gemstone's colour for the turn, Pale Moon. A
    catalog replacement says so with `ReplacementEffect.ManaNeverMore`; one that doesn't, and Mana Reflection, still
    makes the prompt asked.
+
+9. **Life (#9049).** A payment of life, alone (Morinfen's cumulative upkeep, "unless any player pays 5 life") or beside
+   mana (Infernal Darkness), is declined the same way when the player can't pay that life (CR 119.4, CR 119.8). A mana
+   ability can change a life total while a payment is asked for, so the player is still asked when one they could
+   activate gains life, deals them damage, has text the engine can't read, or could move the permanent that stops them
+   paying (a sacrifice outlet beside Platinum Emperion). They are also asked while any other prompt is open. A Signet, an
+   untapped basic land and Mana Confluence do none of these, so they don't keep the prompt open. The log names the life:
+   "Bob couldn't pay {B} and 2 life for Infernal Darkness (automatic)".
 
 **Consequence.** A player whose board shows no mana and who is still asked may be holding a card with a mana ability. That
 is the price of never declining for a player who could have paid.

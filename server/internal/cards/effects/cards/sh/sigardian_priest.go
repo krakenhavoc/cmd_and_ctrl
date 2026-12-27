@@ -19,6 +19,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}, {T}: Tap target non-Human creature.",
+			Purpose: effects.TapsCreature(),
 			Cost:    effects.Plus(effects.ManaCost("{1}"), effects.TapCost()),
 			Targets: effects.TargetCreature("target non-Human creature", effects.Not(effects.HasSubtype("Human"))),
 			Effect:  effects.TapChosenPermanent,

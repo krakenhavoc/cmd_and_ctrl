@@ -20,14 +20,16 @@ import (
 // Widespread Thieving hid, carried as the object captured as the trigger was
 // built (CR 607.2a). The free play is grantHiddenPlay (ADR 0091).
 //
-// No simplification.
+// Simplification: a hidden spell may wait until later in the turn
+// (effects.HiddenPlayCaveat).
 const widespreadThievingLabel = "Widespread Thieving — create a Treasure, then you may pay {W}{U}{B}{R}{G} to play the exiled card"
 
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "2c2e4b19-ac88-426a-9f1b-ac305cd512e8",
 		Name:         "Widespread Thieving",
-		Completeness: effects.CompletenessFull,
+		Completeness: effects.CompletenessCaveats,
+		Caveats:      []string{effects.HiddenPlayCaveat},
 		Triggered: []game.TriggeredAbility{
 			effects.Hideaway("Widespread Thieving", 5),
 			{

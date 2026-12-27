@@ -40,7 +40,7 @@ func (s TheEnteredGainsUntilEOT) Apply(ctx *Context) error {
 // Footprint: a write of the entering object; a row with no keyword or
 // label declares none.
 func (s TheEnteredGainsUntilEOT) Footprint() (game.FootprintStep, bool) {
-	return game.FootprintStep{Kind: game.FootprintKeywordOnSubject}, len(s.Keywords) > 0 && s.Label != ""
+	return game.FootprintStep{Kind: game.FootprintKeywordOnSubject, PlainKeywords: game.PlainDamageKeywords(s.Keywords)}, len(s.Keywords) > 0 && s.Label != ""
 }
 
 // CounterOnTheEntered is "put N <kind> counters on it" on a "whenever a
@@ -149,5 +149,5 @@ func (s TheAttackerGainsUntilEOT) Apply(ctx *Context) error {
 // Footprint: a write of the attacker; a row with no keyword or label
 // declares none.
 func (s TheAttackerGainsUntilEOT) Footprint() (game.FootprintStep, bool) {
-	return game.FootprintStep{Kind: game.FootprintKeywordOnSubject}, len(s.Keywords) > 0 && s.Label != ""
+	return game.FootprintStep{Kind: game.FootprintKeywordOnSubject, PlainKeywords: game.PlainDamageKeywords(s.Keywords)}, len(s.Keywords) > 0 && s.Label != ""
 }

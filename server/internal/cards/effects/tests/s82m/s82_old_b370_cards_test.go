@@ -339,6 +339,7 @@ func TestOldB370SwarmbornGiantIsSacrificedWhenYouAreDealtCombatDamage(t *testing
 	g.WithWriteLock(func() {
 		g.EmitEvent(game.Event{Kind: game.EventDealDamage, Source: attacker, Target: me.ID, Amount: 2, Combat: true})
 	})
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	if effectstest.ZoneOfCard(g, giant) != game.ZoneGraveyard {
 		t.Errorf("the Giant is in %v, want the graveyard", effectstest.ZoneOfCard(g, giant))

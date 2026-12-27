@@ -36,6 +36,7 @@ func init() {
 			},
 			{
 				Label:   "{T}, Pay {E}{E}: Tap target creature.",
+				Purpose: effects.TapsCreature(),
 				Cost:    effects.Plus(effects.TapCost(), effects.PayEnergy(2)),
 				Targets: effects.TargetCreature("target creature"),
 				Effect:  effects.TapChosenPermanent,

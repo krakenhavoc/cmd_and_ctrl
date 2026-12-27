@@ -15,8 +15,8 @@ import (
 //	 this artifact. If you do, you gain 1 life."
 //
 // "Dealt damage" is damage, not life loss, and "that many" is the damage
-// actually applied (Darien, King of Kjeldor's reading): one trigger per
-// damage event, with the amount fixed as it fires. The upkeep ability
+// actually applied (Darien, King of Kjeldor's reading): one trigger
+// each time, for the total of every source that dealt damage together. The upkeep ability
 // triggers for every player's upkeep, is asked of the Droplet's controller
 // as it resolves, and the life comes only if a counter really came off
 // this same object; with no counter there is nothing to ask.
@@ -24,7 +24,9 @@ import (
 // No simplification.
 func init() {
 	dealt := game.TriggeredAbility{
-		Watches: []game.EventKind{game.EventDealDamage},
+		Key:        "Sun Droplet — put that many charge counters on it",
+		AtBatchEnd: effects.ThatMuchDamage(),
+		Watches:    []game.EventKind{game.EventDealDamage},
 		AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 			_, ok := effects.B43YouWereDealtDamage(ev, source, g)
 			return ok

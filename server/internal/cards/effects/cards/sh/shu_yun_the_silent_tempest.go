@@ -26,14 +26,11 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
 				effects.On(game.EventCast, effects.B10NoncreatureSpellCastByYou, "Shu Yun — you may pay {R/W}{R/W}",
-					func(g *game.Game, item *game.StackItem) error {
-						return effects.MayPay{
-							Chooser:  item.Controller,
-							Cost:     "{R/W}{R/W}",
-							Question: "Shu Yun — pay {R/W}{R/W} so target creature gains double strike until end of turn?",
-							Then:     shuYunPaid,
-						}.Apply(effects.NewContext(g, item))
-					}),
+					effects.Do(effects.MayPay{
+						Cost:     "{R/W}{R/W}",
+						Question: "Shu Yun — pay {R/W}{R/W} so target creature gains double strike until end of turn?",
+						Then:     shuYunPaid,
+					})),
 				effects.TargetCreature("target creature")),
 		},
 	})
@@ -41,11 +38,4 @@ func init() {
 
 // shuYunPaid grants double strike to the chosen creature, if it is still a
 // legal target.
-var shuYunPaid = effects.PayUnlessBranches("pay-unless/shu-yun-double-strike",
-	func(ctx *effects.Context, _ game.PayUnlessAnswer) error {
-		target, ok := effects.B16FirstLegalTargetCard(ctx)
-		if !ok {
-			return nil
-		}
-		return effects.GrantKeywordUntilEOT{Target: target, Keywords: []string{"double strike"}, Label: "Shu Yun — double strike until end of turn"}.Apply(ctx)
-	}, nil)
+var shuYunPaid = effects.MayPayStep("pay-unless/shu-yun-double-strike", effects.TheTargetGetsUntilEOT{Keywords: []string{"double strike"}, Label: "Shu Yun — double strike until end of turn"})

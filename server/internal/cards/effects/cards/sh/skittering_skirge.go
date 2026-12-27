@@ -23,7 +23,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverYouCast(effects.Creature(), "Skittering Skirge — sacrifice this creature", effects.SacrificeThisIfStillOnBattlefield),
+			effects.WheneverYouCast(effects.Creature(), "Skittering Skirge — sacrifice this creature", effects.Do(effects.SacrificeThisPermanent{})),
 		},
 	})
 }

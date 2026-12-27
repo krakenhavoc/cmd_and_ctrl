@@ -25,10 +25,9 @@ func init() {
 		Name:         "Manaplasm",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverYouCast(nil, label, func(g *game.Game, item *game.StackItem) error {
-				x := effects.TriggeringSpellManaValue(g, item)
-				return effects.BoostUntilEOT{Target: item.SourceCardID, Power: x, Toughness: x, Label: label}.Apply(effects.NewContext(g, item))
-			}),
+			effects.WheneverYouCast(nil, label, effects.Do(effects.ByCast{Amount: game.CastAmountManaValue, Make: func(x int) effects.Applier {
+				return effects.ThisGetsUntilEOT{Power: x, Toughness: x, Label: label}
+			}})),
 		},
 	})
 }

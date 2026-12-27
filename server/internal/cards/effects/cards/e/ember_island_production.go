@@ -60,9 +60,7 @@ func emberIslandCopy(ctx *effects.Context, n int, subtype string) error {
 			N:          1,
 			Except: func(tok *game.Card) {
 				tok.TypeLine = effects.WithSubtypeInAddition(effects.RemoveLegendaryFromTypeLine(tok.TypeLine), subtype)
-				tok.Power, tok.Toughness = n, n
-				tok.VariableToughness = false
-				tok.PrintedPTKnown = true
+				tok.SetCopyExceptionPT(n, n)
 			},
 		}.Apply(ctx)
 	}

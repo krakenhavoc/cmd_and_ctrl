@@ -29,6 +29,7 @@ func init() {
 				Key: spookyClownMoxTap,
 				Activated: []effects.ActivatedAbility{{
 					Label:   "{1}, {T}: Tap target creature.",
+					Purpose: effects.TapsCreature(),
 					Cost:    effects.Plus(effects.ManaCost("{1}"), effects.TapCost()),
 					Targets: effects.TargetCreature("target creature"),
 					Effect:  effects.TapLegalCardTargets,

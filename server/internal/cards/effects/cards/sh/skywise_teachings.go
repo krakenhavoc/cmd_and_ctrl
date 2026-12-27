@@ -22,19 +22,13 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverYouCast(effects.Noncreature(), "Skywise Teachings — you may pay {1}{U}; if you do, create a 2/2 blue Djinn Monk with flying",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.MayPay{
-						Chooser:  item.Controller,
-						Cost:     "{1}{U}",
-						Question: "Skywise Teachings — pay {1}{U} to create a 2/2 blue Djinn Monk creature token with flying?",
-						Then:     skywiseTeachingsPaid,
-					}.Apply(effects.NewContext(g, item))
-				}),
+				effects.Do(effects.MayPay{
+					Cost:     "{1}{U}",
+					Question: "Skywise Teachings — pay {1}{U} to create a 2/2 blue Djinn Monk creature token with flying?",
+					Then:     skywiseTeachingsPaid,
+				})),
 		},
 	})
 }
 
-var skywiseTeachingsPaid = effects.PayUnlessBranches("pay-unless/skywise-teachings-djinn-monk",
-	func(ctx *effects.Context, _ game.PayUnlessAnswer) error {
-		return effects.CreateToken{Template: effects.TokenCard("2/2 blue Djinn Monk with flying"), N: 1}.Apply(ctx)
-	}, nil)
+var skywiseTeachingsPaid = effects.MayPayStep("pay-unless/skywise-teachings-djinn-monk", effects.CreateToken{Template: effects.TokenCard("2/2 blue Djinn Monk with flying"), N: 1})

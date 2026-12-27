@@ -37,7 +37,7 @@ func init() {
 					v := game.PrintedValues{TypeLine: t.TypeLine}
 					v.AddSubtype("Nightmare")
 					t.TypeLine = v.TypeLine
-					t.Power, t.Toughness, t.VariableToughness = 1, 1, false
+					t.SetCopyExceptionPT(1, 1)
 				}),
 		},
 	})

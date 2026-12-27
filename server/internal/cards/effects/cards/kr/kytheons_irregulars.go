@@ -23,6 +23,7 @@ func init() {
 		PrintedKeywords: []string{"renown 1"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{W}{W}: Tap target creature.",
+			Purpose: effects.TapsCreature(),
 			Cost:    effects.ManaCost("{W}{W}"),
 			Targets: effects.TargetCreature("target creature"),
 			Effect:  effects.TapChosenPermanent,

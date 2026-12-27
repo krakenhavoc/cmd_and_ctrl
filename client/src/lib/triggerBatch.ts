@@ -53,6 +53,7 @@ export function cardNames(
   add(view.exile?.cards);
   for (const s of view.seats ?? []) {
     add(s.graveyard?.cards);
+    add(s.command?.cards);
     add(s.hand?.cards);
   }
   return out;

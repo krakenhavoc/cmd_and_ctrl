@@ -28,8 +28,10 @@ func init() {
 		PrintedKeywords: []string{game.KeywordWither},
 		Replacements:    []game.ReplacementEffect{effects.EveB1HatchlingCounters("Noxious Hatchling")},
 		Triggered: []game.TriggeredAbility{
-			effects.EveB1RemoveCounterOnCast("Noxious Hatchling", "B"),
-			effects.EveB1RemoveCounterOnCast("Noxious Hatchling", "G"),
+			effects.WheneverYouCast(effects.OfColor("B"), "Noxious Hatchling — black spell: remove a -1/-1 counter from this creature",
+				effects.Do(effects.RemoveFromThis{Kind: game.CounterMinusOne})),
+			effects.WheneverYouCast(effects.OfColor("G"), "Noxious Hatchling — green spell: remove a -1/-1 counter from this creature",
+				effects.Do(effects.RemoveFromThis{Kind: game.CounterMinusOne})),
 		},
 	})
 }

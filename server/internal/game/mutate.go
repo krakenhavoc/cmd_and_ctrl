@@ -386,6 +386,9 @@ func (g *Game) mergeIntoLocked(host *Card, comp Card, under bool) {
 		self.setPrintedValues(CopiableValuesOf(*host))
 		host.MergedFrom = []Card{self}
 	}
+	if comp.IsCommander && !host.IsCommander {
+		g.moveCommanderDamageLocked(comp.InstanceID, host.InstanceID)
+	}
 	if under {
 		host.MergedFrom = append(host.MergedFrom, comp)
 	} else {
@@ -393,6 +396,48 @@ func (g *Game) mergeIntoLocked(host *Card, comp Card, under bool) {
 	}
 	host.applyMergedValues()
 	g.layerVersion.Add(1)
+}
+
+// mergedCommanderPassenger is the ID of the commander card that makes a
+// merged permanent a commander (CR 903.3c) when that card is not the
+// permanent's own: a commander that mutated onto another creature. False
+// for every other object, a merged commander whose own card is the
+// commander included.
+func mergedCommanderPassenger(c *Card) (uuid.UUID, bool) {
+	var found uuid.UUID
+	for i := range c.MergedFrom {
+		part := &c.MergedFrom[i]
+		if !part.IsCommander {
+			continue
+		}
+		if part.InstanceID == c.InstanceID {
+			return uuid.Nil, false
+		}
+		if found == uuid.Nil {
+			found = part.InstanceID
+		}
+	}
+	return found, found != uuid.Nil
+}
+
+// moveCommanderDamageLocked moves what each player has been dealt by the
+// commander `from` onto `to`. The CR 903.10a totals are the commander
+// CARD's (CR 903.3), but they are keyed by instance ID and a commander
+// that mutates onto a creature deals its damage under that creature's ID.
+// So the totals follow the commander onto the merged permanent
+// (mergeIntoLocked) and back to its card as the permanent leaves
+// (battlefieldExitLocked), and one commander has one running total
+// whichever creatures it has merged with. The tax stays on the card's own
+// ID: it is only ever read in the command zone.
+//
+// Caller must hold g.mu.
+func (g *Game) moveCommanderDamageLocked(from, to uuid.UUID) {
+	for _, p := range g.Seats {
+		if n, ok := p.CommanderDamage[from]; ok {
+			delete(p.CommanderDamage, from)
+			p.CommanderDamage[to] += n
+		}
+	}
 }
 
 // applyMergedValues writes a merged permanent's characteristics onto

@@ -53,6 +53,7 @@ func Cmdr2S50ShareAllCardTypes(a, b game.Card) bool {
 // over a card the caller picked, for a source that hid more than one card
 // (Evercoat Ursine's two hideaway abilities). The exile is the link
 // (CR 607.2a), so a card that is no longer hidden by that object is ignored.
+// A caller declares HiddenPlayCaveat.
 func Cmdr2S50PlayHiddenCard(g *game.Game, player uuid.UUID, source game.PermissionCardRef, id uuid.UUID, label string) {
 	stillHidden := false
 	for _, h := range g.HiddenCardsForEffect(source) {

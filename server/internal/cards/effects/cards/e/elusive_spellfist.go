@@ -22,16 +22,10 @@ func init() {
 		Name:         "Elusive Spellfist",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverYouCast(effects.Noncreature(), label, func(g *game.Game, item *game.StackItem) error {
-				if !effects.SourceIsStillThisPermanent(g, item) {
-					return nil
-				}
-				ctx := effects.NewContext(g, item)
-				if err := (effects.BoostUntilEOT{Target: item.SourceCardID, Power: 1, Label: "Elusive Spellfist — +1/+0"}).Apply(ctx); err != nil {
-					return err
-				}
-				return effects.RestrictUntilEOT{Target: item.SourceCardID, Restrictions: game.CantBeBlocked, Label: "Elusive Spellfist — can't be blocked"}.Apply(ctx)
-			}),
+			effects.WheneverYouCast(effects.Noncreature(), label, effects.Do(
+				effects.ThisGetsUntilEOT{Power: 1, Label: "Elusive Spellfist — +1/+0"},
+				effects.ThisRestrictedThisTurn{Restrictions: game.CantBeBlocked, Label: "Elusive Spellfist — can't be blocked"},
+			)),
 		},
 	})
 }

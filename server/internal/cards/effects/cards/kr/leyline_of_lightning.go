@@ -22,18 +22,11 @@ import (
 // No simplification.
 func init() {
 	t := effects.WheneverYouCast(nil, "Leyline of Lightning — you may pay {1}: it deals 1 damage to target player or planeswalker",
-		func(g *game.Game, item *game.StackItem) error {
-			ctx := effects.NewContext(g, item)
-			if len(ctx.LegalTargets()) == 0 {
-				return nil
-			}
-			return effects.MayPay{
-				Chooser:  item.Controller,
-				Cost:     "{1}",
-				Question: "Leyline of Lightning — pay {1}? If you do, it deals 1 damage to target player or planeswalker.",
-				Then:     leylineOfLightningPaid,
-			}.Apply(ctx)
-		})
+		effects.Do(effects.MayPay{
+			Cost:     "{1}",
+			Question: "Leyline of Lightning — pay {1}? If you do, it deals 1 damage to target player or planeswalker.",
+			Then:     leylineOfLightningPaid,
+		}))
 	t.Targets = effects.TargetPlayerOrPlaneswalker()
 	effects.Register(effects.Spec{
 		OracleID:     "bb87ec08-bb1b-43d8-8809-92904cbba685",
@@ -46,7 +39,4 @@ func init() {
 
 // leylineOfLightningPaid is the "if you do" half: the Leyline deals 1 damage
 // to the trigger's target. An on-disk key: never renamed, never reused.
-var leylineOfLightningPaid = effects.PayUnlessBranches("pay-unless/leyline-of-lightning-ping",
-	func(ctx *effects.Context, _ game.PayUnlessAnswer) error {
-		return effects.SourceDealsDamageToEachLegalTarget(1)(ctx.Game, ctx.Item)
-	}, nil)
+var leylineOfLightningPaid = effects.MayPayStep("pay-unless/leyline-of-lightning-ping", effects.DamageChosenTargets{N: 1})

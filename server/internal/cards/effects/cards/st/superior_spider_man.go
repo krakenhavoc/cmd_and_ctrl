@@ -42,7 +42,7 @@ func init() {
 // superiorSpiderManExcept is the except clause and the "when you do".
 func superiorSpiderManExcept(ev *game.ReplacementEvent, v *game.PrintedValues, g *game.Game, source *game.Card) {
 	v.SetName("Superior Spider-Man")
-	v.Power, v.Toughness = 4, 4
+	v.SetPowerToughness(4, 4)
 	v.AddSubtype("Spider")
 	v.AddSubtype("Human")
 	v.AddSubtype("Hero")

@@ -61,7 +61,7 @@ func init() {
 			effects.Optional(
 				effects.Targeting(
 					effects.WheneverYouCast(effects.HasSubtype("Merfolk"), "Merrow Reejerey — tap or untap target permanent",
-						effects.B38TapOrUntapTarget("Merrow Reejerey")),
+						effects.Do(effects.TapOrUntapChosenTarget{CardName: "Merrow Reejerey"})),
 					effects.TargetPermanent("target permanent")),
 				"Merrow Reejerey — tap or untap target permanent?"),
 		},

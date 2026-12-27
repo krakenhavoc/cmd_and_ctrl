@@ -14,9 +14,9 @@ import (
 //	 where X is the number of charge counters removed this way."
 //
 // Any player's cast triggers it. The count is the spell's mana value as the
-// trigger resolves, its announced X included while it is on the stack (CR
-// 202.3e). The ability removes every charge counter as a cost (a cost of
-// removing none is still payable, CR 118.3), and X reaches the effect as the
+// trigger resolves, its announced X included (CR 202.3e), or as it last
+// existed on the stack if it has left (CR 608.2h). The ability removes every
+// charge counter as a cost (a cost of removing none is still payable, CR 118.3), and X reaches the effect as the
 // number removed (Catti-brie's reading); the Fractal is the create-then-put
 // shape.
 //
@@ -29,13 +29,9 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventCast, effects.AnyPlayerCastAnInstantOrSorcery, "Geometric Nexus — put charge counters on it equal to the spell's mana value",
-				func(g *game.Game, item *game.StackItem) error {
-					n := effects.TriggeringSpellManaValue(g, item)
-					if n <= 0 {
-						return nil
-					}
-					return effects.AddCounter{Target: item.SourceCardID, Kind: game.CounterCharge, N: n}.Apply(effects.NewContext(g, item))
-				}),
+				effects.Do(effects.ByCast{Amount: game.CastAmountManaValue, Make: func(n int) effects.Applier {
+					return effects.CounterOnThis{Kind: game.CounterCharge, N: n}
+				}})),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{6}, {T}, Remove all charge counters from this artifact: Create a 0/0 green and blue Fractal creature token. Put X +1/+1 counters on it, where X is the number of charge counters removed this way.",

@@ -34,7 +34,9 @@ const (
 	BlockName BlockKind = "name"
 	// BlockSpectator: subject is the random id minted into one spectator
 	// session (auth.Principal.SpectatorID). It kills THAT session at this
-	// table. It names no one and is never listed (migration 0017).
+	// table. It names no one and is never listed (migration 0017). A seat
+	// removed from a started game leaves one too, with its player id
+	// (RemoveStartedSeatBlocking, #9027).
 	BlockSpectator BlockKind = "spectator"
 )
 

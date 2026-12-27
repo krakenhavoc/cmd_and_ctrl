@@ -26,6 +26,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}: Tap target creature. Activate only if you had a creature enter the battlefield under your control this turn.",
+			Purpose: effects.TapsCreature(),
 			Cost:    effects.TapCost(),
 			Targets: effects.TargetCreature("target creature"),
 			Condition: func(g *game.Game, controller, _ uuid.UUID) bool {

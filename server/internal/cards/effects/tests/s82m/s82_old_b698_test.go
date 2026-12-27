@@ -181,11 +181,13 @@ func TestS82OldB698BloodHoundTakesCountersForDamageAndLosesThemAtEnd(t *testing.
 	hound := effectstest.B12Push(g, me.ID, "Blood Hound", "Creature — Dog", oldB698Hound, 1, 1)
 	other := effectstest.B12Creature(g, g.Seats[1].ID, "Elsewhere", "Creature — Bear", 2, 2)
 	effectstest.GptB1DamagePlayer(g, g.Seats[1].ID, 3)
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	if effectstest.LatestConfirmFor(g, me.ID) != nil {
 		t.Fatal("damage to an opponent asked the Hound's controller")
 	}
 	effectstest.GptB1DamagePlayer(g, me.ID, 3)
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	effectstest.AnswerMayChoice(t, g, me.ID, true)
 	effectstest.PassPriorityAroundTable(t, g)
@@ -193,6 +195,7 @@ func TestS82OldB698BloodHoundTakesCountersForDamageAndLosesThemAtEnd(t *testing.
 		t.Fatalf("%d +1/+1 counters, want 3 (that much damage)", n)
 	}
 	effectstest.GptB1DamagePlayer(g, me.ID, 2)
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	effectstest.AnswerMayChoice(t, g, me.ID, false)
 	effectstest.PassPriorityAroundTable(t, g)
