@@ -6397,7 +6397,9 @@
     /* The second length keeps a message (280px, Game.svelte's .att) on a
        board too narrow for the first, such as a phone on its side. */
     left: min(calc(33.333% + 190px), calc(100% - 288px));
-    width: min(512px, calc(33.333% - 252px));
+    /* #8824: never under 240px here either; a tablet left it 15px, and
+       the opening roll's chips stood outside their panel. */
+    width: max(240px, min(512px, calc(33.333% - 252px)));
   }
   /* #4150: a phone has no spare column (the offsets above go to zero or
      negative width under 540px, which hid the docked stack card and left
