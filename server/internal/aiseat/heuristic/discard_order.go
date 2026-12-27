@@ -60,7 +60,7 @@ func (p *Policy) cleanupPrice(st *state, id string) float64 {
 // InstantThreshold or more.
 func (st *state) discardKeepPrice(cfg Config, id string) float64 {
 	c := st.mine[id]
-	v := st.keepFromDiscard(cfg, c) - st.discardPayoff(cfg, c) + st.answerDiscardCost(cfg, c) - st.returnCredit(cfg, c)
+	v := st.keepFromDiscard(cfg, c) - st.discardPayoff(cfg, c) + st.answerDiscardCost(cfg, c) - st.discardBackCredit(cfg, c)
 	if id != "" && id == st.cleanupKept {
 		// #7608 (cleanup_keeps_answer.go): held through the end step for
 		// a card priced below this.

@@ -129,6 +129,11 @@ type HandConfig struct {
 	// discard_return.go): Bloodghast, Master of Death. Off (the zero
 	// value) charges the whole card.
 	DiscardSeesReturn bool
+	// DiscardSeesIncarnation credits an incarnation's discard (Anger,
+	// Brawn: Purpose.GraveyardTeamWith) with its whole keep value while the
+	// bot controls a land of its type, else FuelRecast of it (#7242,
+	// discard_incarnation.go). Off (the zero value) charges the whole card.
+	DiscardSeesIncarnation bool
 	// DiscardKeepsEntryPayoffs, DiscardKeepsVehicles and
 	// DiscardKeepsScarceColor read the bot's board in a hand card's keep
 	// value (discard_board.go, #7615): a creature card adds the
@@ -496,6 +501,8 @@ func handDefaults(c *HandConfig) {
 	c.DiscardKeepsAnswers = true
 	// #7242: and a card that returns itself costs little.
 	c.DiscardSeesReturn = true
+	// #7242: and an incarnation works from the graveyard.
+	c.DiscardSeesIncarnation = true
 	// #7615: and what the bot's own board makes of the card.
 	c.DiscardKeepsEntryPayoffs = true
 	c.DiscardKeepsVehicles = true
@@ -604,6 +611,7 @@ func handBaseline(c *HandConfig) {
 	c.DiscardSeesUncastable = false
 	c.DiscardKeepsAnswers = false
 	c.DiscardSeesReturn = false
+	c.DiscardSeesIncarnation = false
 	c.DiscardKeepsEntryPayoffs = false
 	c.DiscardKeepsVehicles = false
 	c.DiscardKeepsScarceColor = false
