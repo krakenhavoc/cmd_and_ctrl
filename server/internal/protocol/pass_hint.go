@@ -75,13 +75,24 @@ func passHintFor(v GameView, viewerID string) string {
 			return ""
 		}
 	}
-	if v.Turn.ActiveSeat == seat {
+	if takesTurnOf(v, seat, v.Turn.ActiveSeat) {
 		return PassHintEndsTurn
 	}
-	if v.Turn.NextSeat != nil && *v.Turn.NextSeat == seat {
+	if v.Turn.NextSeat != nil && takesTurnOf(v, seat, *v.Turn.NextSeat) {
 		return PassHintYourTurnNext
 	}
 	return ""
+}
+
+// takesTurnOf reports whether `seat` takes the turn that turnSeat takes:
+// the seat itself or, under shared team turns (ActiveTeam is set only
+// then), its teammate (CR 805.4a, #9322).
+func takesTurnOf(v GameView, seat, turnSeat int) bool {
+	if seat == turnSeat {
+		return true
+	}
+	return v.Turn.ActiveTeam != 0 && turnSeat >= 0 && turnSeat < len(v.Seats) &&
+		v.Seats[seat].Team == v.Seats[turnSeat].Team
 }
 
 // turnViewFor is the turn as viewerID sees it: the public turn, plus the

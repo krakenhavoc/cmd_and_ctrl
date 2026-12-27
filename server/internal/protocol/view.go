@@ -12287,6 +12287,13 @@ func stampCombatTargets(g *game.Game, view *GameView) {
 		return
 	}
 	active := g.Seats[g.Turn.ActiveSeat]
+	// Under shared team turns the active seat's pass hands the open
+	// declaration to its teammate (ADR 0248 §7): the set is then theirs,
+	// priced for their creatures (#9322).
+	if h := g.Turn.PriorityHolder; g.SharesTeamTurns() && h >= 0 && h < len(g.Seats) &&
+		g.Seats[h] != nil && g.IsActiveTeamPlayerLocked(g.Seats[h].ID) {
+		active = g.Seats[h]
+	}
 	if active == nil {
 		return
 	}

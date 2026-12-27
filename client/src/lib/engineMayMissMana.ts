@@ -34,13 +34,8 @@
 
 import { isLand } from "./cardTypes";
 import type { CardView, GameView } from "./protocol";
-import {
-  castAnywayBlocked,
-  castAnywayOffered,
-  isActivePlayer,
-  isMainPhase,
-  movesFor,
-} from "./timing";
+import { castAnywayBlocked, castAnywayOffered, isMainPhase, movesFor } from "./timing";
+import { isActivePlayer } from "./turnSeats";
 
 // unpayableSpellInHand reports whether the viewer holds a spell the
 // server's move list leaves out for lack of mana alone (condition 1).

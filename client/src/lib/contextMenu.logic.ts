@@ -69,6 +69,7 @@ import type {
   SacrificeGroupView,
   TargetSharesView,
 } from "./protocol";
+import { isActivePlayer } from "./turnSeats";
 import { canFillEachOf, canFillShares, sacrificeRangeShortfall } from "./sacrificeCost";
 import { targetPriceRange } from "./targetPrices";
 import {
@@ -307,15 +308,12 @@ export function findCard(view: GameView, instanceID: string): CardView | null {
 }
 
 // mayClearCombat mirrors the server's gate on clear_combat (and
-// advance_step) from #4131: the active player, the priority holder, or
+// advance_step) from #4131: an active player, the priority holder, or
 // the admin.
 export function mayClearCombat(view: GameView, viewerID: string | null, isAdmin: boolean): boolean {
   if (isAdmin) return true;
   if (!viewerID || !view.turn) return false;
-  return (
-    view.seats[view.turn.active_seat]?.id === viewerID ||
-    view.seats[view.turn.priority_holder]?.id === viewerID
-  );
+  return isActivePlayer(view, viewerID) || view.seats[view.turn.priority_holder]?.id === viewerID;
 }
 
 // canOverride mirrors the server's requireCardController gate: a

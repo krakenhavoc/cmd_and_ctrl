@@ -153,6 +153,12 @@ In combat:
 - **Attacks stay their controller's.** Both teammates pass the "are you an active player" gate now, so the counts behind it ("creatures you attacked with", "opponents you attacked", "during their last turn") take only the attacks of creatures that player controlled (`attackIsPlayersLocked`).
 - An Emperor table is unchanged: each player takes their own turn there (CR 809.4).
 
+**Slice 2f** *(amendment, 2026-12-27, #9322)*. The client, and the verbs it sends, read the turn as the team's too. Before this the second player's main phases and attack were passed for them on default settings, because the client asked only whether they held `active_seat`.
+
+- **One client question.** `isActivePlayer(view, playerID)` (`client/src/lib/turnSeats.ts`) is true for every member of `turn.active_team`, and at a table without it for `active_seat` alone. Auto-pass, the response windows, attack mode, the dock and the board's turn marker all ask it. What stays on the active seat is what the engine keeps there: turn order, and choosing the targets of an attack another player declared (`attack_handoff`).
+- **End turn is each teammate's own.** `end_turn` keeps a standing pass for the player who sent it (`EndTurnByPassingFor`). The other teammate still gets each of their priority windows, so neither can end the other's turn. `pass_turn`, the sandbox jump, is either teammate's and does end it.
+- **The log's step lines** name both teammates.
+
 ### 8. Wire
 
 - `PlayerView.team`: 1 or 2.

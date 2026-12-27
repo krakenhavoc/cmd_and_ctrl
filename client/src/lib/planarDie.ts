@@ -15,6 +15,7 @@
 // title says.
 
 import type { GameView, LegalMoveView } from "./protocol";
+import { isActivePlayer } from "./turnSeats";
 
 export const PLANAR_DIE_KIND = "planar_die";
 
@@ -82,7 +83,8 @@ export function planarDieBlocked(view: GameView, seat: number, cost: string): st
   const t = view.turn;
   if (view.state !== "active" || view.mulligans_open)
     return "The planar die is rolled once the game is under way";
-  if (t.active_seat !== seat) return "Only the player whose turn it is can roll the planar die";
+  if (!isActivePlayer(view, view.seats.find((s) => s.seat === seat)?.id))
+    return "Only the player whose turn it is can roll the planar die";
   if (!MAIN_STEPS.has(t.step)) return "Roll the planar die in your main phase";
   if ((view.stack_items ?? []).length > 0 || (view.stack?.count ?? 0) > 0) {
     return "Roll the planar die when the stack is empty";

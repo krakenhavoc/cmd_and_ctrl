@@ -80,7 +80,7 @@
   import { stackHoldStatus, stackHoldStatusText } from "../../stackHold";
   import { settings } from "../../settings";
   import { ariaKeyshortcuts, effectiveBindings, formatChord, isMacLike } from "../../shortcuts";
-  import { passHint, primaryKind, primaryTitles, type PrimaryKind } from "../../dockHint";
+  import { passHint, primaryKind, primaryTitle, type PrimaryKind } from "../../dockHint";
   import { tableHeld, tableWaitLine } from "../../tableWait";
   import { L } from "../../labels";
   import LoopControl from "./LoopControl.svelte";
@@ -1012,7 +1012,7 @@
         onclick={onPassPriority}
         onkeydown={(e) => enterPresses(e, canPass, onPassPriority)}
         title={canPass
-          ? `${primaryTitles[primary]}${keyHint(keys.passPriority)}`
+          ? `${primaryTitle(primary, view)}${keyHint(keys.passPriority)}`
           : held
             ? tableWaitLine(view)
             : "you don't hold priority"}

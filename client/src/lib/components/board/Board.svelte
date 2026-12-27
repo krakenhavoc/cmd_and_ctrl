@@ -49,7 +49,7 @@
   } from "../../cardTypes";
   import { gameFinished } from "../../match";
   import { consideringDelayMs, isResponseWindowFor, responseWindowKey } from "../../considering";
-  import { activeSeatID as activeSeatOf, prioritySeatID as prioritySeatOf } from "../../turnSeats";
+  import { activeSeatIDs, prioritySeatID as prioritySeatOf } from "../../turnSeats";
   import { tableWaitShort } from "../../tableWait";
   import PlayerPanel from "./PlayerPanel.svelte";
   import SeatSummary from "./SeatSummary.svelte";
@@ -745,7 +745,8 @@
   // while a prompt is open shrinks its ceiling.
   const viewerLife = $derived(view.seats.find((s) => s.id === viewerID)?.life ?? 0);
 
-  const activeSeatID = $derived(activeSeatOf(view));
+  // The seats taking the turn: both teammates on a shared team turn (#9322).
+  const turnSeatIDs = $derived(activeSeatIDs(view));
   // #8974: nobody has priority once the game is finished, though the view
   // keeps its last holder; a bot would read "thinking…" for good.
   const prioritySeatID = $derived(gameFinished(view) ? null : prioritySeatOf(view));
@@ -4474,7 +4475,8 @@
     const controlled = cardsByController.get(seat.id) ?? [];
     return {
       isSelf: pos === "self",
-      isActiveSeat: seat.id === activeSeatID,
+      // On the viewer's own turn no other seat grows, a teammate included.
+      isActiveSeat: turnSeatIDs.has(seat.id) && !turnSeatIDs.has(viewerID ?? ""),
       controlsLegalTarget:
         seatControlsLegalTarget($targeting, seat.id, controlled) ||
         controlled.some((c) => isBoardPickable($boardChoicePick, c.instance_id)),
@@ -4923,7 +4925,7 @@
       spectator={true}
       {expanded}
       turnChip={expanded ? (reflowChips.get(seat.id) ?? null) : null}
-      isActive={seat.id === activeSeatID}
+      isActive={turnSeatIDs.has(seat.id)}
       hasPriority={seat.id === prioritySeatID}
       {viewerID}
       {isAdmin}
@@ -4953,7 +4955,7 @@
       flipped={seatIsFlipped(pos, opponentCount, opponentsInARow($settings.display.tableLayout))}
       {expanded}
       turnChip={expanded ? (reflowChips.get(seat.id) ?? null) : null}
-      isActive={seat.id === activeSeatID}
+      isActive={turnSeatIDs.has(seat.id)}
       hasPriority={seat.id === prioritySeatID}
       {viewerID}
       {isAdmin}
@@ -5040,7 +5042,7 @@
               {view}
               {viewerID}
               controlledCards={cardsByController.get(seat.id) ?? []}
-              isActive={seat.id === activeSeatID}
+              isActive={turnSeatIDs.has(seat.id)}
               hasPriority={seat.id === prioritySeatID}
               isMonarch={seat.id === monarchID}
               isInitiative={seat.id === initiativeID}

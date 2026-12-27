@@ -566,9 +566,9 @@ func requireCardController(g *game.Game, caller uuid.UUID, instanceID uuid.UUID)
 	return nil
 }
 
-// requireActivePlayer verifies that caller is the seated player whose
-// seat is the active turn's seat. uuid.Nil (admin / spectator)
-// bypasses the check.
+// requireActivePlayer verifies that caller is an active player: the
+// active turn's seat or, under shared team turns, its teammate (CR
+// 805.4a, #9322). uuid.Nil (admin / spectator) bypasses the check.
 func requireActivePlayer(g *game.Game, caller uuid.UUID) error {
 	if caller == uuid.Nil {
 		return nil
@@ -580,11 +580,18 @@ func requireActivePlayer(g *game.Game, caller uuid.UUID) error {
 	if snap.Turn.ActiveSeat < 0 || snap.Turn.ActiveSeat >= len(snap.Seats) {
 		return nil
 	}
-	active := snap.Seats[snap.Turn.ActiveSeat]
-	if active == nil || active.ID != caller {
+	if !takesTheTurn(g, caller) {
 		return ErrNotActivePlayer
 	}
 	return nil
+}
+
+// takesTheTurn reads the game itself: a Snapshot carries no settings, so it
+// can't tell a table with shared team turns from any other.
+func takesTheTurn(g *game.Game, player uuid.UUID) bool {
+	active := false
+	g.ReadSnapshot(func() { active = g.IsActiveTeamPlayerLocked(player) })
+	return active
 }
 
 // parseEnlist reads a declaration's optional `enlist` (#5658): the
@@ -1277,7 +1284,12 @@ func dispatch(g *game.Game, a Action) error {
 		if err := requireActivePlayer(g, a.Caller); err != nil {
 			return err
 		}
-		return g.EndTurnByPassing()
+		// The caller's own standing pass. An admin's names a.Player.
+		player := a.Caller
+		if player == uuid.Nil {
+			player = a.Player
+		}
+		return g.EndTurnByPassingFor(player)
 
 	case TypeMulligan:
 		if a.Player == uuid.Nil {

@@ -1865,7 +1865,8 @@ export interface LogEvent {
   wins?: number;
   // ADR 0121 §3: the seats an `opening_roll` entry names — the seats
   // that tied, or the seats the host rolled for. On `votes_revealed`
-  // (ADR 0180), each vote's voter, parallel to `votes`.
+  // (ADR 0180), each vote's voter, parallel to `votes`. On a `step` entry
+  // of a shared team turn (CR 805.4a), both teammates' seats.
   seats?: number[];
   // ADR 0180: what each seat in `seats` voted for, on `votes_revealed`.
   votes?: string[];
@@ -8045,7 +8046,8 @@ export interface TurnView {
   // absent at a table without teams.
   active_team?: number;
   // #3826: what the viewer's own next pass hands over. "ends_turn": it is
-  // the viewer's turn, they hold priority on an empty stack and no later
+  // the viewer's turn (their team's, under shared team turns), they hold
+  // priority on an empty stack and no later
   // step of the turn grants priority. "your_turn_next": the same in
   // another player's turn, with the viewer's turn next (next_seat counts
   // extra turns and skips). Absent for a routine pass. Per viewer; it
@@ -8100,7 +8102,8 @@ export interface TurnView {
   // S27: what the ACTIVE player's creatures may attack right now —
   // the other seats, the planeswalkers they don't control, and the
   // battles they don't protect (CR 506.2, 508.1d). Present only
-  // during declare_attackers. Server-computed: the client must not
+  // during declare_attackers. Under shared team turns, the set of the
+  // teammate who holds priority. Server-computed: the client must not
   // re-derive "who protects which battle".
   attack_targets?: AttackTargetView[];
 }
