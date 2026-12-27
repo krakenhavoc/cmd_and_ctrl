@@ -88,6 +88,7 @@ import (
 //   - YesSpellTax off a triggered row, or not positive (#7574);
 //   - Aura anywhere but the card, or a value other than benefit or
 //     harm (#3309);
+//   - EnchantedPlayerDraws below zero or without Aura (#9072);
 //   - ExtraLandDrops anywhere but the card, or on a card whose
 //     AdditionalLandPlays says a different number (#2678);
 //   - LandfallExtraTriggers anywhere but the card, or on a card with
@@ -359,6 +360,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.Aura != "" && p.Aura != game.AuraBenefit && p.Aura != game.AuraHarm {
 		fail("sets an Aura other than benefit or harm (#3309)")
+	}
+	if p.EnchantedPlayerDraws < 0 || p.EnchantedPlayerDraws > 0 && p.Aura == "" {
+		fail("sets EnchantedPlayerDraws below zero or without Aura — it is what an Aura on a player gives that player (#9072)")
 	}
 	if p.LandfallExtraTriggers != 0 && slot != PurposeOnCard {
 		fail("sets LandfallExtraTriggers off the card — a landfall doubler is the card's own static (#3146)")

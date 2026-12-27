@@ -3433,6 +3433,10 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   whose triggered mana ability adds mana for the land's controller
   (Wild Growth) declares `AuraBenefit` too
   (`TestLandAurasThatAddManaDeclareAuraBenefit`, #6699).
+- **An Aura on a player that lets that player draw as well as you** also
+  declares `EnchantedPlayerDraws`, the cards each of the two draws on that
+  player's turn (Tenuous Truce 1, #9072). A bot then puts it where the gift
+  helps least, not on the table leader as it puts a Curse.
 - **A spell whose every target is "up to" or "any number", and whose
   whole effect is on what it picks, declares `EmptyWhen:
   game.EmptyWithoutTargets`** (#8414, #8689), so the bot doesn't cast it

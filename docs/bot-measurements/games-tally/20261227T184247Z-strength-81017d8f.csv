@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-27T18:42:47Z,strength,ce65dd656631,"blc-animated-army,blc-family-matters,blc-peace-offering,blc-squirreled-away",4,48,0,heuristic vs heuristic-without:PactPicksWeakestSeat

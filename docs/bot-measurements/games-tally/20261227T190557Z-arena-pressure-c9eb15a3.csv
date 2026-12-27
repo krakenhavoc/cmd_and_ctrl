@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-27T19:05:57Z,arena-pressure,ce65dd656631,commander,4,8,0,heuristic-without:PactPicksWeakestSeat heuristic-without:PactPicksWeakestSeat heuristic-without:PactPicksWeakestSeat heuristic-without:PactPicksWeakestSeat

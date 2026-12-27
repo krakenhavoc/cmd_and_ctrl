@@ -1901,6 +1901,14 @@ type Purpose struct {
 	// price. effects.Register refuses it off the card.
 	Aura AuraPurpose
 
+	// EnchantedPlayerDraws is how many cards an Aura on a player gives that
+	// player on each of their turns, its controller drawing as many (#9072):
+	// Tenuous Truce's "at the beginning of enchanted opponent's end step,
+	// you and that player each draw a card" 1. A reader prices the
+	// controller's as a gain and the enchanted player's as a gift to that
+	// seat. Declared on the card, beside Aura.
+	EnchantedPlayerDraws int
+
 	// EdictSacrifices is set on a triggered row whose effect is only
 	// "each player sacrifices" or "each other player sacrifices"
 	// (#7915): Grave Pact, Butcher of Malakir, Fleshbag Marauder. It is
@@ -4045,6 +4053,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	out.CastSpells = p.CastSpells
 	out.FiresSubtype = p.FiresSubtype
 	out.FiresIf = p.FiresIf
+	out.EnchantedPlayerDraws = p.EnchantedPlayerDraws + o.EnchantedPlayerDraws
 	out.PlayerSacrifices = cmp.Or(p.PlayerSacrifices, o.PlayerSacrifices)
 	out.EachPlayerSacrificesX = cmp.Or(p.EachPlayerSacrificesX, o.EachPlayerSacrificesX)
 	out.CountersPerSacrificed = p.CountersPerSacrificed + o.CountersPerSacrificed
