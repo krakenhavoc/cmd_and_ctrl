@@ -3776,7 +3776,6 @@
         type="button"
         class="ibtn"
         class:on={showGameLog}
-        aria-pressed={showGameLog}
         aria-label={showGameLog ? "close game log" : "open game log"}
         title={`game log — what has happened at the table${keyHint(keys.toggleGameLog)}`}
         bind:this={gameLogButton}

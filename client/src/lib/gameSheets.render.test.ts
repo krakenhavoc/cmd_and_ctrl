@@ -332,6 +332,17 @@ describe("the opening hand, as a dock sheet (decision 2)", () => {
     expect(document.activeElement?.getAttribute("aria-label")).toBe("open game log");
   });
 
+  // The button's name already says what a press does. With aria-pressed as
+  // well, the open log read out as "close game log, pressed".
+  it("names the log button for what it does, without a pressed state", async () => {
+    const c = await mountGame(table());
+    const open = c.querySelector<HTMLButtonElement>('button[aria-label="open game log"]')!;
+    expect(open.hasAttribute("aria-pressed")).toBe(false);
+    click(open);
+    expect(open.getAttribute("aria-label")).toBe("close game log");
+    expect(open.hasAttribute("aria-pressed")).toBe(false);
+  });
+
   it("asks for a wide sheet, so the seven cards are full size (#2200)", async () => {
     const c = await mountGame(mulliganTable());
     const dlg = expectSheet(c, "keep or mulligan your hand");
