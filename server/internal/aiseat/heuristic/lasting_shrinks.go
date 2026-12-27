@@ -21,7 +21,8 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 //   - at one they don't, it is worth the power and toughness they take, at
 //     RemovalConfidence;
 //   - at the bot's own creature, it costs what shrinkLoss says the
-//     counters cost there.
+//     counters cost there, and with Config.TeamLosses at the teammate's
+//     too (#8620).
 //
 // Off (the baseline and `heuristic-without:PriceLastingShrinks`) the pick
 // keeps the price it had before the rows declared their counters: an
@@ -48,7 +49,7 @@ func (p *Policy) lastingShrinkValue(st *state, t targetRef, e *protocol.TargetPu
 	if c == nil || !isCreature(c) {
 		return 0, false
 	}
-	if c.Controller == st.me {
+	if c.Controller == st.me || p.teamLossCard(st, c) {
 		return -p.shrinkLoss(st, c, -pump.Toughness), true
 	}
 	if shrinkKills(c, pump) {

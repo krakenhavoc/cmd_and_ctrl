@@ -75,6 +75,10 @@ func (p *Policy) temporaryEffectValue(st *state, t targetRef, e *protocol.Target
 	if c == nil {
 		return 0, false
 	}
+	if e.UntilEndOfTurn == targetHarm && p.teamLossCard(st, c) {
+		// #8620 (team_losses.go): a harm on the teammate's.
+		return -st.hostWorth(p.cfg, c), true
+	}
 	mine := c.Controller == st.me
 	if mine == (e.UntilEndOfTurn == targetHarm) {
 		// A benefit on an opponent's permanent, a harm on our own.

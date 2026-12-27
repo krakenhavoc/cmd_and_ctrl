@@ -21,7 +21,8 @@ func init() {
 		Name:         "Zombie Ogre",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.IfVentureCond(effects.CondACreatureDiedThisTurn, effects.AtYourEndStep(effects.VentureLabel("Zombie Ogre"), effects.Venture)),
+			effects.TriggerWithPurpose(effects.IfVentureCond(effects.CondACreatureDiedThisTurn, effects.AtYourEndStep(effects.VentureLabel("Zombie Ogre"), effects.Venture)),
+				game.Purpose{Fires: game.FiresYourEndStep, FiresIf: game.FiresIfCreatureDied, Ventures: 1}),
 		},
 	})
 }
