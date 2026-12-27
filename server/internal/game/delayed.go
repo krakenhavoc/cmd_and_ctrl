@@ -550,8 +550,11 @@ func (g *Game) fireDelayedTriggersLocked(step Step) {
 			dropped = true
 			continue
 		}
-		if dt.At == step && g.Turn.Seq >= dt.NotBeforeSeq && (!dt.ControllerTurnOnly || g.activePlayerIDLocked() == dt.Controller) &&
-			(dt.TurnOf == uuid.Nil || g.activePlayerIDLocked() == dt.TurnOf) &&
+		// CR 805.4 (ADR 0248 §7): under shared team turns the team's
+		// turn is each of its players' turn, so "your next upkeep" of the
+		// active seat's teammate is this one (turnIsPlayersLocked).
+		if dt.At == step && g.Turn.Seq >= dt.NotBeforeSeq && (!dt.ControllerTurnOnly || g.turnIsPlayersLocked(dt.Controller)) &&
+			(dt.TurnOf == uuid.Nil || g.turnIsPlayersLocked(dt.TurnOf)) &&
 			(dt.OnExtraTurn == 0 || dt.OnExtraTurn == g.Turn.ExtraRef) &&
 			(dt.OnPhaseID == 0 || (dt.OnSeq == g.Turn.Seq && dt.OnPhaseID == g.Turn.PhaseID)) {
 			fire = append(fire, dt)
@@ -714,6 +717,13 @@ func (g *Game) playerStillInLocked(id uuid.UUID) bool {
 		}
 	}
 	return false
+}
+
+// turnIsPlayersLocked reports whether this turn is `player`'s: they are
+// the active seat's player or, under shared team turns, one of its
+// teammates (CR 805.4, IsActiveTeamPlayerLocked). Caller must hold g.mu.
+func (g *Game) turnIsPlayersLocked(player uuid.UUID) bool {
+	return g.activePlayerIDLocked() == player || g.IsActiveTeamPlayerLocked(player)
 }
 
 func (g *Game) activePlayerIDLocked() uuid.UUID {
