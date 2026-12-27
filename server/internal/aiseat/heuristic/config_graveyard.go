@@ -311,6 +311,13 @@ type GraveyardConfig struct {
 	// (the baseline) a graveyard card scores zero and the cap keeps the
 	// engine's order, the first seat's graveyard oldest first.
 	GraveyardTargetOrder bool
+	// GraveyardExileOrdersOwnLast puts the bot's own graveyard cards after
+	// the opponents' in that order when the source exiles what it picks
+	// (graveyard_exile_order.go, bot222), so Scavenging Ooze's capped
+	// offers are the opponents' cards. Off (BaselineConfig and the arena's
+	// `heuristic-without:GraveyardExileOrdersOwnLast`) the order ignores
+	// who owns the card.
+	GraveyardExileOrdersOwnLast bool
 	// DrainCountsReturns lets the drain count bring back the creature
 	// cards a dying body's leave trigger returns from the graveyard
 	// (Reveillark), each card once, after their returner dies
@@ -518,6 +525,8 @@ func graveyardDefaults(c *GraveyardConfig) {
 	c.PriceGraveyardReturns = true
 	// #8024: the cap keeps a graveyard's biggest cards.
 	c.GraveyardTargetOrder = true
+	// bot222: an exiling source is offered the opponents' graveyard cards first.
+	c.GraveyardExileOrdersOwnLast = true
 	// #7737: Reveillark's returns drain too.
 	c.DrainCountsReturns = true
 	// #7316: a commander killed by the damage division.
@@ -649,6 +658,7 @@ func graveyardBaseline(c *GraveyardConfig) {
 	c.PriceTopCreatureReturns = false
 	c.PriceGraveyardReturns = false
 	c.GraveyardTargetOrder = false
+	c.GraveyardExileOrdersOwnLast = false
 	c.DrainCountsReturns = false
 	c.CommanderKillByRecast = false
 	c.MillNeedsPlan = false
