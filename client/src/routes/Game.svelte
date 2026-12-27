@@ -206,6 +206,8 @@
     confirmAction,
     dockRequests,
     type DockRequest as DockRequestModel,
+    activeDockRequest,
+    undoBacksOut,
   } from "../lib/dock";
   import { modalOpen } from "../lib/modalLayers";
   import {
@@ -704,12 +706,25 @@
   // the next snapshot decides again. Read only when an error arrives.
   const autoPassFrames = new Set<string>();
   const autoPassRefused = $derived(!!$lastError?.replyTo && autoPassFrames.has($lastError.replyTo));
-  function sendPass(player: string | undefined, reason: string, notice: boolean): void {
+  // #8909: `automatic` marks a pass the player did not press for itself, so
+  // their Undo takes it back with the move it followed (ADR 0009).
+  function sendPass(
+    player: string | undefined,
+    reason: string,
+    notice: boolean,
+    automatic = notice,
+  ): void {
     // #8774: a pass the client decided on names the snapshot it decided
     // on, so with the seat open on two devices the slower one's pass is
     // refused instead of passing whatever window has opened since.
     const ifSeq = notice ? $lastSeq : undefined;
-    const frame = client.sendAction("pass_priority", player, undefined, reason, ifSeq);
+    const frame = client.sendAction(
+      "pass_priority",
+      player,
+      automatic ? { automatic: true } : undefined,
+      reason,
+      ifSeq,
+    );
     if (notice && frame) {
       autoPassFrames.add(frame);
       passNotice = { frame, reason, actionsSent: client.actionsSent };
@@ -838,6 +853,10 @@
         !!view?.loop_recording &&
         view.loop_recording.recorder === realViewerID &&
         view.loop_recording.status !== "proposed",
+      undoneHere:
+        undoneAt !== null &&
+        $actionCount === undoneAt.sent &&
+        $lastError?.replyTo !== undoneAt.frame,
       step,
       autopassToggle: autopassEnabled,
       viewerIsActive,
@@ -956,7 +975,22 @@
     sendPass(autopassPlayer, autopassReason(gates), true);
   });
 
+  // #8909: the viewer's last undo, until they act again: how many actions
+  // had been sent by then, and the frame it was sent on. While it stands,
+  // auto-pass leaves the priority it gave back alone. Before, the client
+  // passed again on the undo's own frame, so taking back an automatic pass
+  // changed nothing and spent the turn's undo.
+  let undoneAt = $state<{ frame: string; sent: number; seq: number } | null>(null);
+  // It ends with that priority: once a later frame shows the viewer
+  // without it, the next window is a new one.
+  $effect(() => {
+    const seq = $lastSeq;
+    if (undoneAt && seq !== undoneAt.seq && !autopassHasPriority) undoneAt = null;
+  });
+
   function toggleAutopass(): void {
+    // Skip to my turn is the player asking for passes again.
+    undoneAt = null;
     autopassEnabled = !autopassEnabled;
   }
 
@@ -1695,9 +1729,9 @@
 
   // A pass the viewer asked for. `reason` is only for the client log; the
   // two declaration follow-ups below name theirs, a click names none.
-  function passPriority(reason: string = MANUAL_PASS_REASON): void {
+  function passPriority(reason: string = MANUAL_PASS_REASON, automatic = false): void {
     cancelPendingPass();
-    sendPass(actingPlayer, reason, false);
+    sendPass(actingPlayer, reason, false, automatic);
   }
 
   // #2881, ADR 0143 §4.2: the dock's End turn walks the rest of the turn. The server
@@ -2367,7 +2401,7 @@
     if (view.pending_choices?.some((c) => c.chooser === viewerID)) return;
     if (seq === lastAutoPassedSeq) return;
     lastAutoPassedSeq = seq;
-    passPriority(ATTACK_PASS_REASON);
+    passPriority(ATTACK_PASS_REASON, true);
   });
   // #4326: the others go with the selection, and the board is told
   // which they are.
@@ -2670,8 +2704,28 @@
   // undo restores tap state and declarations together. That undo is
   // the action dock's one Undo, in its toggles row, a click away for
   // the whole step (ADR 0111 PR 3).
-  function undo(): void {
-    client.sendAction("undo");
+  // `pastAutomatic` takes back the move under a pass the client made by
+  // itself, too: one move to the player, one undo (#8909).
+  function undo(pastAutomatic = false): void {
+    const takesBackPass = passNotice?.actionsSent === client.actionsSent;
+    const frame = client.sendAction(
+      "undo",
+      undefined,
+      pastAutomatic ? { past_automatic: true } : undefined,
+    );
+    if (!frame) return;
+    undoneAt = { frame, sent: client.actionsSent, seq: $lastSeq };
+    // The dock must not go on saying "Passed for you" about that pass.
+    if (takesBackPass) passNotice = null;
+  }
+
+  // The dock's Undo and its key. #8909: while the player is choosing
+  // targets, modes, X or a cost, Undo backs out of that. The pass line's
+  // Undo names the pass it takes back, so it stays `undo`.
+  function undoOrBackOut(): void {
+    const back = undoBacksOut($activeDockRequest);
+    if (back) back.onPress();
+    else undo(true);
   }
 
   // #1279: the viewer is a defender whose block declaration is still
@@ -2757,7 +2811,7 @@
     if (view.pending_choices?.some((c) => c.chooser === viewerID)) return;
     if (seq === lastAutoPassedSeq) return;
     lastAutoPassedSeq = seq;
-    passPriority(NO_BLOCKS_PASS_REASON);
+    passPriority(NO_BLOCKS_PASS_REASON, true);
   });
 
   function declareBlockTarget(attackerCardID: string): void {
@@ -2929,7 +2983,7 @@
       // #3266: the key presses the primary, so it commits a staged attack.
       passPriority: pressPrimary,
       passTurn,
-      undo: () => client.sendAction("undo"),
+      undo: undoOrBackOut,
       // Availability guarantees exactly one defender here — the
       // enablement rule refuses to guess between opponents.
       attackAll: () => {
@@ -4182,7 +4236,7 @@
           undosLeft={viewerSeat?.undos_remaining ?? 0}
           canUndo={undoBlocked === null}
           undoBlockedReason={undoBlocked}
-          onUndo={undo}
+          onUndo={undoOrBackOut}
           onSize={onDockSize}
           onSheet={onDockSheet}
           sheetCoversBoard={sheetCovers}
@@ -4354,7 +4408,7 @@
         view={$snapshot}
         {viewerID}
         live={!replaying}
-        onUndo={undo}
+        onUndo={() => undo()}
         onForgetTriggerOrder={forgetTriggerOrder}
       />
       <AutoPassNotice
@@ -4368,7 +4422,7 @@
         }}
         refusedFrame={$lastError?.replyTo ?? null}
         live={!replaying}
-        onUndo={undo}
+        onUndo={() => undo()}
       />
       <DamageAutoAssign
         view={$snapshot}
@@ -4376,7 +4430,7 @@
         live={!replaying}
         {sendAction}
         canUndo={undoBlocked === null}
-        onUndo={undo}
+        onUndo={() => undo()}
       />
       <AutoTapPreviewModal
         {gameID}
