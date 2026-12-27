@@ -211,6 +211,10 @@ func (p *Policy) Reset() {
 // under a millisecond on a four-player board, which is what keeps
 // the policy inside MaxThink with room to spare.
 type state struct {
+	// triggerTraits memoizes pendingTriggerTraits by trigger ID for this
+	// decision: a trigger_order prompt offers about two orders per
+	// trigger, each priced over every trigger (trig119).
+	triggerTraits *triggerTraitsMemo
 	// handRowPricing is set while handDiscardRowValue asks payoffOf for
 	// a hand row's price before its own (hand_discard_row.go, #8649).
 	handRowPricing bool

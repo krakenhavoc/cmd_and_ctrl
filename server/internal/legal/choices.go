@@ -296,8 +296,9 @@ func (e *enumerator) choiceMoves() bool {
 			ids := c.TriggerOrderIDs
 			// Copies of one trigger can still differ in what they read
 			// (#3021's Valkyries), so every ordering stays a move.
+			names := triggerOrderNames(g, ids)
 			for _, order := range triggerOrders(len(ids)) {
-				label := triggerOrderLabel(g, reason, ids, order)
+				label := triggerOrderLabelOf(reason, names, order)
 				p := base()
 				for _, i := range order {
 					p.Order = append(p.Order, ids[i].String())
@@ -316,7 +317,7 @@ func (e *enumerator) choiceMoves() bool {
 				for _, i := range order {
 					p.Order = append(p.Order, ids[i].String())
 				}
-				e.addChoice(c, triggerOrderLabel(g, reason, ids, order)+", and use this order again", p)
+				e.addChoice(c, triggerOrderLabelOf(reason, names, order)+", and use this order again", p)
 			}
 
 		case game.PendingChoiceOptionalReplacement, game.PendingChoiceTriggerPrompt,
@@ -1922,16 +1923,27 @@ func rememberableTriggerOrder(g *game.Game, c *game.PendingChoice) []int {
 	return order
 }
 
-func triggerOrderLabel(g *game.Game, reason string, ids []uuid.UUID, order []int) string {
+// triggerOrderNames names each trigger of a prompt for its order labels:
+// its pending label, or "trigger N", with "(trigger N)" added to copies
+// that read alike. A prompt offers about two orders per trigger, so the
+// names are worked out once for all of them: looked up per order, 320
+// triggers cost 320 × 320 lookups for each of 642 orders (trig119).
+func triggerOrderNames(g *game.Game, ids []uuid.UUID) []string {
+	labels := make(map[uuid.UUID]string, len(ids))
+	for _, t := range g.PendingTriggers {
+		if t == nil || t.Label == "" {
+			continue
+		}
+		if _, ok := labels[t.ID]; !ok {
+			labels[t.ID] = t.Label
+		}
+	}
 	byIndex := make([]string, len(ids))
 	count := map[string]int{}
 	for i, id := range ids {
 		byIndex[i] = fmt.Sprintf("trigger %d", i+1)
-		for _, t := range g.PendingTriggers {
-			if t != nil && t.ID == id && t.Label != "" {
-				byIndex[i] = t.Label
-				break
-			}
+		if l, ok := labels[id]; ok {
+			byIndex[i] = l
 		}
 		count[byIndex[i]]++
 	}
@@ -1942,6 +1954,12 @@ func triggerOrderLabel(g *game.Game, reason string, ids []uuid.UUID, order []int
 			byIndex[i] += fmt.Sprintf(" (trigger %d)", i+1)
 		}
 	}
+	return byIndex
+}
+
+// triggerOrderLabelOf is a trigger_order move's label: the order, by
+// the names triggerOrderNames made, first resolves first.
+func triggerOrderLabelOf(reason string, byIndex []string, order []int) string {
 	names := make([]string, len(order))
 	for n, i := range order {
 		names[n] = byIndex[i]
