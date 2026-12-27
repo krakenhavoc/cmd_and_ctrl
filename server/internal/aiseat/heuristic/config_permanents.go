@@ -65,6 +65,13 @@ type PermanentConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:PriceModeVentures`.
 	PriceModeVentures bool
+	// PriceHandVentureRows prices a row activated from the hand that
+	// discards its card and ventures (Radiant Solar's) at PriceVentures'
+	// room less the card's discard-cost price, in place of the flat
+	// ActivateBase that charged nothing for the card (venture_hand_row.go,
+	// #8338). Needs PriceVentures. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:PriceHandVentureRows`.
+	PriceHandVentureRows bool
 	// PriceIdleCrew prices crewing a Vehicle below passing when the crew
 	// can pay off nothing this turn: the Vehicle is already a creature,
 	// or no attack (the bot's turn) or block (an opponent's) is left
@@ -531,6 +538,7 @@ func permanentDefaults(c *PermanentConfig) {
 	c.PriceVentureTriggers = true
 	c.PriceVentureConditions = true
 	c.PriceModeVentures = true
+	c.PriceHandVentureRows = true
 	c.PriceGodDevotion = true
 	c.PriceTokenPayoffs = true
 	c.PriceCastEnterPayoffs = true
@@ -651,6 +659,7 @@ func permanentBaseline(c *PermanentConfig) {
 	c.PriceVentureTriggers = false
 	c.PriceVentureConditions = false
 	c.PriceModeVentures = false
+	c.PriceHandVentureRows = false
 	c.PriceGodDevotion = false
 	// §7, sacrifice outlets (PR 8).
 	c.SacrificeDyingAnyway = false

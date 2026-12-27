@@ -483,6 +483,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		if v, why, ok := p.libraryTopReturnValue(st, cp); ok {
 			return v, why
 		}
+		// #8338: a hand row that discards its card to venture
+		// (venture_hand_row.go).
+		if v, why, ok := p.handVentureRowValue(st, cp); ok {
+			return v, why
+		}
 		v := p.cfg.ActivateBase
 		reason := "activate"
 		// ADR 0106 §1 decision 8 (owner decision 2): an "Any player may
