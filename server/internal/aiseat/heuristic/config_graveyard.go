@@ -90,6 +90,14 @@ type GraveyardConfig struct {
 	// engine and drain, not its body alone (graveyard_pick_worth.go). On in
 	// DefaultConfig; off in BaselineConfig.
 	GraveyardPickReturnedWorth bool
+	// GraveyardPickMassReturn prices each creature card GraveyardPickByUse
+	// puts into the graveyard at its whole worth while the bot holds a
+	// mass return it can cast (Living Death, from hand or from its
+	// graveyard): that spell brings every creature card back, so a card no
+	// better than one already there is one more creature returned, not a
+	// backup target (graveyard_pick_mass.go, #9138). On in DefaultConfig;
+	// off in BaselineConfig and `heuristic-without:GraveyardPickMassReturn`.
+	GraveyardPickMassReturn bool
 	// GraveyardLeaversWorthless gives a card that leaves the graveyard as
 	// soon as it is put there (CardView.LeavesGraveyard: Worldspine Wurm,
 	// Kozilek) no reanimation or graveyard-use price in a search or look
@@ -603,6 +611,8 @@ func graveyardDefaults(c *GraveyardConfig) {
 	c.GraveyardPickByUse = true
 	// bot108: and a creature is priced as its reanimation will price it.
 	c.GraveyardPickReturnedWorth = true
+	// #9138: and every creature card counts with a mass return in hand.
+	c.GraveyardPickMassReturn = true
 	// #7643's audit: Worldspine Wurm doesn't stay there.
 	c.GraveyardLeaversWorthless = true
 	// #7899: and an escape keeps the creature cards it can bring back.
@@ -714,6 +724,7 @@ func graveyardBaseline(c *GraveyardConfig) {
 	c.PriceGraveyardSearch = false
 	c.GraveyardPickByUse = false
 	c.GraveyardPickReturnedWorth = false
+	c.GraveyardPickMassReturn = false
 	c.GraveyardLeaversWorthless = false
 	c.FuelKeepsReanimationTargets = false
 	c.PriceReturnedCards = false
