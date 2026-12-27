@@ -439,29 +439,34 @@ files avoids that.
 
 Until the switch, GitHub's default setup does the scanning. While it is on,
 GitHub rejects the results the workflow uploads, so it must be turned off, and
-only the owner can do that. Do it as part of the first promotion that carries
-`codeql.yml`:
+only the owner can do that. Do it after the first promotion that carries
+`codeql.yml` has merged. It isn't urgent: until then default setup keeps
+scanning `main`, and only the workflow's uploads fail.
 
-1. Open the promotion as usual. Two sets of `Analyze (…)` checks run on it.
-   Default setup's are the ones that count. The workflow's fail when they
-   upload, which is expected and doesn't block the merge.
-2. When default setup's checks have passed and the promotion is ready to merge,
-   open Settings → Advanced Security. Next to **CodeQL analysis**, open the
+1. Merge the promotion as usual. Default setup still scans the PR and `main`.
+   The workflow's own `Analyze (…)` checks fail when they upload, which is
+   expected and doesn't block the merge.
+2. After the merge, wait for the **cmd_and_ctrl CodeQL** run on `main`'s latest
+   commit to finish. Go fails last, after about two hours.
+3. Open Settings → Advanced Security. Next to **CodeQL analysis**, open the
    **⋯** menu and choose **Disable CodeQL**.
-3. Merge the promotion straight away. The push to `main` starts the workflow's
-   first real scan.
-4. Check that the **cmd_and_ctrl CodeQL** run on `main` is green in all four
-   jobs. If one failed, turn default setup back on in the same place.
-   GitHub then disables the workflow, so enable it again on the Actions tab
-   before a second try.
-5. Once all four are green, remove default setup's old results: Security → Code
+4. On that same run, choose **Re-run jobs** → **Re-run failed jobs**. If
+   `main` has moved on since, use the run for its newest commit.
+5. Check that all four jobs are green. If one failed, turn default setup back
+   on in the same place. GitHub then disables the workflow, so enable it again
+   on the Actions tab before a second try.
+6. Once all four are green, remove default setup's old results: Security → Code
    scanning → **Tool status** → CodeQL, select the default setup configuration,
    then **⋯** → **Delete configuration**. Left in place, its alerts stay open
    even after the code is fixed.
 
-**Nothing scans `main` between steps 2 and 4**: a few minutes for three of the
-languages and about two hours for Go, plus any wait between steps 2 and 3, so
-don't turn default setup off early. Existing alerts stay visible throughout.
+**No new scan of `main` completes between step 3 and the end of step 4**: a few
+minutes for three of the languages and about two hours for Go. Existing alerts
+stay visible throughout.
+
+The re-run in step 4 has not been tried. If it doesn't upload, the next push to
+`main` or the weekly scan starts a fresh run; turn default setup back on if
+neither is near.
 
 ## Runners and credentials
 
