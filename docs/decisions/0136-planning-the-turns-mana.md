@@ -1424,6 +1424,18 @@ Left out: a land face (played, not cast), a fused cast (CR 702.102, both halves 
 
 **Back-out** is in `tests/a/autotap_tap80_funding_colour_test.go`. Reverting `keepFunding` fails `TestAutoTapFundsASignetWithTheColourNoHeldCardNeeds` and `TestAutoTapFundsAFilterLandWithTheColourNoHeldCardNeeds`; reverting the twobrid choice fails `TestAutoTapPaysATwobridPipAsTwoForAHeldCardsColour`, and reverting `floatAfter`'s twobrid fallback fails `TestAutoTapWeighsATwobridPipPaidAsTwoForAHeldCard`. `TestAutoTapFundsASignetAsBeforeWithNothingHeld` and `TestAutoTapPaysATwobridPipWithItsColourWithNothingHeld` are guards and pass both ways.
 
+### Amendment 2026-12-27 (tap84): a hybrid pip paid from floating mana keeps a held card's colour ([#9303](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9303))
+
+**Why.** The pool's coloured pass pays a hybrid pip (`{U/B}`, `{G/W/P}`; CR 107.4e, 107.4f) with the first run in its order that pays it. tap78's keep reaches the generic pass and tap80's the twobrid pip, but not this one. With `{U}{B}` floating, Oona's Gatewarden's `{U/B}` was paid with the `{U}` beside a held `{U}` and lands that make no blue.
+
+**What changes** (`autotap_hybrid_keep.go`). For an auto-paid cast with a keep and a hybrid pip, the pool also allocates the cost with the runs of the needed colours walked after the rest of their restriction tier (`keepLastOrder`). It does this for the printed cost and for tap80's twobrid alternative. It takes that allocation only when it pays the whole cost and leaves strictly more of the needed colours (`keepCoverage`). `floatAfter` pays a hybrid pip the same way: of the mana with the fewest options, a colour no held card needs goes first.
+
+**Never weaker or stronger.** Ordering only. The alternative is taken only when it pays the whole cost, so whether a cost can be paid never changes. Which colour pays a hybrid pip is the player's choice under CR 601.2h. Manual payment, activations and a cast with nothing held have no keep and are unchanged.
+
+**Measured.** tap84's probe deals random boards: basics, 1–2 mana floating, a hybrid or Phyrexian spell auto-paid at each life claim, and 1–2 held cards. A held card counts as stranded when a joint payment that spends the pool first (ADR 0118) would have kept it. On `feat/bot-r11-tap80-1`, 13 held cards were stranded on 2,232 jointly payable boards (seeds 4 and 8). Here it's 11, with none newly stranded. Nine of the 11 left are Providence of Night's five hybrid pips, where the land plan picks the colours. The other two are generic pool spends that must spend one of the colours a held `{W}{U}` needs, and pick by colour order rather than by what the lands can still make. Without floating mana (basics, duals, painlands), 0 boards miss before and after, apart from ADR 0136's pain ranking.
+
+**Back-out** is in `tests/a/autotap_tap84_hybrid_pool_test.go`. Reverting the alternative fails `TestFloatingBPaysAHybridBesideAHeldBlueCard` and `TestFloatingWPaysAjanisHybridPhyrexianBesideAHeldGreenCard`. `TestFloatingHybridSpendIsUnchangedWithNothingHeld` and `TestFloatingHybridStillPaysWhenEveryColourIsHeld` are guards and pass both ways.
+
 ## Measurements
 
 PRs 4c and 5 add their rows under PR 2's baseline, and PR 6 records the exit run against P1–P7. PRs 4, 4b and 4d reported theirs in their pull requests (#2752, #2776, #2778).
