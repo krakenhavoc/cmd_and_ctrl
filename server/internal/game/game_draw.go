@@ -86,23 +86,39 @@ func (g *Game) drawControllerLocked(source uuid.UUID) uuid.UUID {
 	return c.Owner
 }
 
-// rangedDrawLocked is CR 801.15 and 801.16: the game is a draw for
-// `ctrl` and every player within ctrl's range of influence. They leave
-// the game (LeftInADraw), and the remaining players continue. An
-// emperor's draw is their team's (CR 809.5c), which teamLeavesWithLocked
-// carries out with the same cause. When the draw covers everyone still
-// in the game, the game ends in a draw as at any other table. Reports
-// whether the game ended.
+// rangedDrawLocked is CR 801.15: the game is a draw for `ctrl` and
+// every player within ctrl's range of influence. See rangedDrawForLocked.
 //
 // Caller must hold g.mu (write).
 func (g *Game) rangedDrawLocked(ctrl, source uuid.UUID) bool {
+	return g.rangedDrawForLocked([]uuid.UUID{ctrl}, source)
+}
+
+// rangedDrawForLocked is CR 801.15 and 801.16: the game is a draw for
+// each player in `ctrls` and every player within the range of influence
+// of any of them. They leave the game (LeftInADraw), and the remaining
+// players continue. An emperor's draw is their team's (CR 809.5c), which
+// teamLeavesWithLocked carries out with the same cause. When the draw
+// covers everyone still in the game, the game ends in a draw as at any
+// other table. Reports whether the game ended.
+//
+// Caller must hold g.mu (write).
+func (g *Game) rangedDrawForLocked(ctrls []uuid.UUID, source uuid.UUID) bool {
+	reached := func(id uuid.UUID) bool {
+		for _, c := range ctrls {
+			if g.WithinInfluenceLocked(c, id) {
+				return true
+			}
+		}
+		return false
+	}
 	var drawn []*Player
 	rest := 0
 	for _, p := range g.Seats {
 		if p == nil || p.Eliminated {
 			continue
 		}
-		if g.WithinInfluenceLocked(ctrl, p.ID) {
+		if reached(p.ID) {
 			drawn = append(drawn, p)
 		} else {
 			rest++

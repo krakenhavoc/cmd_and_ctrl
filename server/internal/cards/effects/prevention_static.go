@@ -251,7 +251,14 @@ func (p PreventionStatic) applies(ev *game.ReplacementEvent, g *game.Game, src *
 	if p.From != nil && !p.From(ev, g, ev.SourceLKI, src) {
 		return false
 	}
-	return staticProtects(p.To, ev.DamageTarget, g, src)
+	if !staticProtects(p.To, ev.DamageTarget, g, src) {
+		return false
+	}
+	// CR 801.13b (ADR 0250 §3): under a limited range of influence the
+	// static prevents damage only to a recipient within its controller's
+	// range (it always names one, To), and, when it names a source
+	// (From), only from a source within that range too.
+	return g.PreventionReachesForEffect(src.Controller, src.InstanceID, ev, p.From != nil, true)
 }
 
 // staticProtects reports whether `target` is what the static protects.
