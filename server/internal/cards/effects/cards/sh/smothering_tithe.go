@@ -38,6 +38,10 @@ func init() {
 			// the Treasure a tax-paying bot weighs (ADR 0136, 2026-10-09).
 			// #6595: and it fires once for each card an opponent draws.
 			Purpose: game.Purpose{Fires: game.FiresOpponentDraw, Tokens: 1},
+			// #8736: a fixed {2} the drawer decides, and a Treasure for
+			// you on a decline, which the trigger-order check reads
+			// beside the other items of a batch (owner, 2026-12-27).
+			ManaTax: game.ManaTax{Mana: "{2}", Treasures: 1},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				return effects.PayUnless{

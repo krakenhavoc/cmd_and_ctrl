@@ -144,6 +144,15 @@ const (
 	// The item writes the spell or ability its triggering event names and
 	// spends the mana of the player who controls it.
 	FootprintWardTax FootprintKind = "ward_tax"
+	// FootprintPayerMayPayTax: the player the item's triggering event
+	// names may pay the fixed generic mana in ManaCost as the item
+	// resolves, and the steps after it are what happens if they don't
+	// (Smothering Tithe's "that player may pay {2}. If the player doesn't,
+	// you create a Treasure token", #8736, ADR 0018's amendment of
+	// 2026-12-27). Read off the row's declared ManaTax
+	// (declinedTaxAccessLocked). The payer decides, so the item is
+	// optional with the payer as its chooser.
+	FootprintPayerMayPayTax FootprintKind = "payer_may_pay_tax"
 	// FootprintDoubleCountersOnSource: as many counters of kind Counter
 	// on the item's source as it has as the item resolves, if it is still
 	// on the battlefield ("double the number of +1/+1 counters on this
@@ -2042,6 +2051,13 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 		if eliminable[a.controller] {
 			return triggerOrderWhy{reason: TriggerOrderReasonElimination, player: a.controller}
 		}
+		// A player who has left can't pay a tax (#8736): whether they are
+		// still there when it resolves shows.
+		for _, p := range sortedIDs(a.manaOf) {
+			if eliminable[p] {
+				return triggerOrderWhy{reason: TriggerOrderReasonElimination, player: p}
+			}
+		}
 	}
 	// The board's layer statics, read once and only for a batch with a
 	// characteristic read in it.
@@ -2207,7 +2223,7 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 		if a.manaOf[p] {
 			return triggerOrderWhy{reason: TriggerOrderReasonMana, player: p, both: true}
 		}
-		if a.entersUnder(p) || (a.landSetReads && a.controller == p) || g.writesObjectsOfLocked(a, p) {
+		if a.entersUnder(p) || a.manaPools[p] || (a.landSetReads && a.controller == p) || g.writesObjectsOfLocked(a, p) {
 			return triggerOrderWhy{reason: TriggerOrderReasonMana, player: p}
 		}
 	}
@@ -2921,8 +2937,12 @@ func (g *Game) triggerAccessLocked(t *StackItem) (triggerAccess, bool) {
 		}
 	}
 	if len(footprint) == 0 {
-		// Ward {N}: described by its declared tax (#8342).
+		// Ward {N}: described by its declared tax (#8342). Smothering
+		// Tithe: by its tax and the Treasure a decline makes (#8736).
 		if row.Modes == nil {
+			if row.ManaTax.Treasures > 0 {
+				return g.declinedTaxAccessLocked(t, row)
+			}
 			return g.wardTaxAccessLocked(t)
 		}
 		return triggerAccess{}, false
@@ -3116,6 +3136,7 @@ func footprintReveals(steps []FootprintStep) bool {
 			FootprintScheduleForEventCard, FootprintKeywordOnSubject, FootprintUntapSource, FootprintRestrictSource, FootprintTapTargets, FootprintCondition,
 			FootprintUntapLandsYouControl, FootprintUntapCounteredYouControl, FootprintDamageTargetPlayer, FootprintExileDeadCardWithSource, FootprintExileDiscardedCard, FootprintExileEventAttacker,
 			FootprintWardTax, FootprintAddMana, FootprintEventAttackerDamagesController, FootprintProliferate,
+			FootprintPayerMayPayTax,
 			FootprintPumpOtherAttackers, FootprintSubjectDamagesTarget,
 			FootprintSwitchTargetsPT, FootprintBasePTTargets, FootprintExileDeadCard,
 			FootprintRemoveCounterFromSource, FootprintCopyTriggeringSpell, FootprintCreateTokenCopyOfSource:
@@ -4940,6 +4961,61 @@ func (g *Game) wardTaxAccessLocked(t *StackItem) (triggerAccess, bool) {
 	a.graveyardFeed = true
 	g.markRulesLocked(&a)
 	a.steps = []FootprintStep{{Kind: FootprintWardTax}}
+	return a, true
+}
+
+// declinedTaxAccessLocked describes an item of a row with no footprint
+// whose declared ManaTax is "that player may pay {N}; if they don't, you
+// create a Treasure" (Smothering Tithe, #8736, ADR 0018's amendment of
+// 2026-12-27). The payer is the player the triggering event names, and
+// another player than the item's controller. The item spends the payer's
+// mana (manaOf), so another item that spends it, adds to it, untaps or
+// otherwise changes the payer's permanents, or puts one under them, asks
+// (accessesConflictLocked); a payer the batch could take out of the game
+// asks too. The Treasure is read as the registry's declared step
+// (ManaTaxDecline), the most a decline does, so an item that reads it, or a
+// permanent that reacts to it being made, asks as for any token maker. The
+// payer's decision is the item's "you may", with the payer as its chooser:
+// an item that shows them something hidden first asks (optionalOrderShows).
+// TestDeclaredManaTaxesDoOnlyWhatTheyDeclare holds every such row to
+// doing only that, paid and declined.
+//
+// Caller must hold g.mu.
+func (g *Game) declinedTaxAccessLocked(t *StackItem, row TriggeredAbility) (triggerAccess, bool) {
+	tax, payer, ok := manaTaxOf(t)
+	if !ok || tax.Treasures <= 0 || tax.Mana == "" || tax.SourcePower || tax.Draws > 0 || tax.MayDraw || tax.Counters || len(row.ManaTaxDecline) == 0 {
+		return triggerAccess{}, false
+	}
+	if cost, err := ParseCost(tax.Mana); err != nil || !fixedManaOnly(cost) {
+		return triggerAccess{}, false
+	}
+	if p := g.playerByIDLocked(payer); p == nil || p.Eliminated || payer == t.Controller {
+		return triggerAccess{}, false
+	}
+	if len(g.paysLifeForColorsLocked(payer)) > 0 || g.payerManaCostsMoreThanTappingLocked(payer) {
+		return triggerAccess{}, false
+	}
+	if g.Battlefield != nil {
+		for i := range g.Battlefield.Cards {
+			// A triggered mana ability (CR 605.1b) does what the check
+			// doesn't read.
+			if len(manaTriggersOf(&g.Battlefield.Cards[i])) > 0 {
+				return triggerAccess{}, false
+			}
+		}
+	}
+	a := newTriggerAccess(t.Controller)
+	a.manaOf = map[uuid.UUID]bool{payer: true}
+	a.emit(manaPaymentEvents...)
+	for _, s := range row.ManaTaxDecline {
+		if !g.addFootprintStepLocked(&a, t, s, nil) {
+			return triggerAccess{}, false
+		}
+	}
+	g.markRulesLocked(&a)
+	a.steps = append([]FootprintStep{{Kind: FootprintPayerMayPayTax, ManaCost: tax.Mana}}, row.ManaTaxDecline...)
+	a.steps = append(a.steps, a.folded...)
+	a.optional, a.chooser = true, payer
 	return a, true
 }
 
