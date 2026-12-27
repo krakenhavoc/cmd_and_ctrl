@@ -21,6 +21,7 @@ import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/suite"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/tiers"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/botarena"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/gamestally"
 )
 
 // strength.go is `boteval strength` (#3615): the two numbers that say
@@ -62,6 +63,8 @@ type strengthOpts struct {
 	baseline  botarena.SeatSpec
 	current   botarena.SeatSpec
 	failElo   float64
+	tally     tallyFlags
+	tablesArg string
 }
 
 func parseStrength(args []string, out io.Writer) (strengthOpts, error) {
@@ -83,9 +86,11 @@ func parseStrength(args []string, out io.Writer) (strengthOpts, error) {
 	fs.Float64Var(&o.failElo, "fail-elo", 0, "exit 1 on the games only when the regression is significant AND the Elo point estimate is at least this many points below the baseline; 0 fails on significance alone (the nightly passes 100, see docs/bot-testing.md)")
 	base := fs.String("baseline", botarena.PinnedContestant, "the games' opponent: heuristic-pinned (default), or any arena contestant, e.g. heuristic-baseline (the heuristic before S66)")
 	cur := fs.String("current", "heuristic", "the games' current side: heuristic (default), or any heuristic arena contestant, e.g. heuristic-lookahead against --baseline heuristic")
+	o.tally.register(fs)
 	if err := fs.Parse(args); err != nil {
 		return o, err
 	}
+	o.tablesArg = *tables
 	if fs.NArg() > 0 {
 		return o, fmt.Errorf("unexpected argument %q", fs.Arg(0))
 	}
@@ -203,6 +208,7 @@ func runStrength(args []string) int {
 			return 1
 		}
 		res.Games = &rep
+		o.tally.record(os.Stderr, "strength", strengthTallyEntries(o, rep)...)
 	}
 
 	md := strengthMarkdown(res)
@@ -411,4 +417,31 @@ func yesNoMark(b bool) string {
 		return "yes"
 	}
 	return "no"
+}
+
+// strengthTallyEntries are a strength run's lines in the games tally
+// (#8662), one per table size.
+func strengthTallyEntries(o strengthOpts, rep botarena.StrengthReport) []gamestally.Entry {
+	bySeats := map[int]int{}
+	var sizes []int
+	for _, g := range rep.Games {
+		n := 0
+		if g.Table >= 0 && g.Table < len(o.tables) {
+			n = len(o.tables[g.Table])
+		}
+		if _, ok := bySeats[n]; !ok {
+			sizes = append(sizes, n)
+		}
+		bySeats[n]++
+	}
+	sort.Ints(sizes)
+	now, rev := time.Now(), tallyRev()
+	out := make([]gamestally.Entry, 0, len(sizes))
+	for _, n := range sizes {
+		out = append(out, gamestally.Entry{
+			Date: now, Tool: "strength", Rev: rev, Table: o.tablesArg, Seats: n, Games: bySeats[n],
+			Note: o.current.Contestant() + " vs " + o.baseline.Contestant(),
+		})
+	}
+	return out
 }

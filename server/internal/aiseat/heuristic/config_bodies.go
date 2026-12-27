@@ -618,6 +618,14 @@ type BodyConfig struct {
 	// the row keeps the flat activation price. On in DefaultConfig; off
 	// in BaselineConfig.
 	PriceMonstrosityX bool
+	// MonstrousIdleEveryWindow prices a monstrosity row of a creature
+	// already monstrous as idle in every window (data125): the row does
+	// nothing (CR 701.37b). Off, an opponent's turn before blockers skips
+	// the counter price and the monstrous check with it, so Hydra
+	// Broodmaster's Monstrosity X=8 kept its X-scaled flat (+5.30) and
+	// was taken three times in one game. On in DefaultConfig; off in
+	// BaselineConfig.
+	MonstrousIdleEveryWindow bool
 	// ChargeGrantedSacrifice charges an unpriced, untargeted row that
 	// another permanent grants, and that sacrifices its nontoken source,
 	// for the source, as a priced row is charged (granted_sacrifice.go,
@@ -668,6 +676,13 @@ type BodyConfig struct {
 	// arena's `heuristic-without:CounterWaitCountsQueue`) each key spell
 	// meets the one-turn test alone, and both wait.
 	CounterWaitCountsQueue bool
+	// CounterHoldCastsRock casts the best idle mana rock in the last main
+	// phase of the bot's turn when WaryOfOpenCounters holds a key spell
+	// for a later turn, unless the rock taps the mana the hand's instants
+	// need (counter_wary_rock.go, #8681). Off (the baseline and the
+	// arena's `heuristic-without:CounterHoldCastsRock`) the hold passes
+	// with the rock in hand and the mana unused.
+	CounterHoldCastsRock bool
 	// CounterWarByStake keeps a counter that would only protect a spell
 	// of the bot's from an opponent's counter when that spell's stake,
 	// what it would do for the bot, is below the KeepCounterThreat bar
@@ -1082,6 +1097,8 @@ func bodyDefaults(c *BodyConfig) {
 	c.AdaptReadsCostClause = true
 	// #7010: Monstrosity X by its announced X.
 	c.PriceMonstrosityX = true
+	// #8679: a monstrous creature's monstrosity row is idle everywhere.
+	c.MonstrousIdleEveryWindow = true
 	// #7079: a granted row pays for the card it sacrifices.
 	c.ChargeGrantedSacrifice = true
 	// #8015: "create X tokens" by its X.
@@ -1129,6 +1146,7 @@ func bodyDefaults(c *BodyConfig) {
 	c.ReadKnownCounters = true
 	// #8459: and two waiting key spells count the turn's queue.
 	c.CounterWaitCountsQueue = true
+	c.CounterHoldCastsRock = true
 	// #8483: and a counter war is fought only over a spell worth it.
 	c.CounterWarByStake = true
 	// #6612: a buff Aura is worth a share of its host.
@@ -1288,6 +1306,7 @@ func bodyBaseline(c *BodyConfig) {
 	c.PriceAdapt = false
 	c.AdaptReadsCostClause = false
 	c.PriceMonstrosityX = false
+	c.MonstrousIdleEveryWindow = false
 	c.ChargeGrantedSacrifice = false
 	c.PriceXTokens = false
 	c.EarlyDeathGrowth = false
@@ -1311,6 +1330,7 @@ func bodyBaseline(c *BodyConfig) {
 	c.WaryOfOpenCounters = false
 	c.ReadKnownCounters = false
 	c.CounterWaitCountsQueue = false
+	c.CounterHoldCastsRock = false
 	c.CounterWarByStake = false
 	c.AnimateNeedsUntapped = false
 	c.PriceLandAnimation = false

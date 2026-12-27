@@ -9505,7 +9505,8 @@ keyword trigger has no catalog row: prowess's footprint is declared in
 needs a case in `game/trigger_footprint_keyed_test.go` (undying's,
 persist's and oildying's return, which resolve from a graveyard, have
 theirs in `effects/tests/ex/footprint_conformance_dies_returns_8284_test.go`,
-#8284). A delayed
+#8284, and evolve's counter, which needs a creature entering, has its own in
+`effects/tests/ex/footprint_conformance_evolve_8648_test.go`, #8648). A delayed
 trigger's body declares its footprint beside its registration with
 `.Footprint(...)` (`SacrificeListedCardsBody`, #8038; a flicker's return
 declares `FootprintReturnExiled`, #8039), and each one needs

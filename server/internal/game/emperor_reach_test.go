@@ -223,3 +223,134 @@ func TestEmperorChoosesOnlyWithinRange(t *testing.T) {
 		t.Errorf("offered %v, want only the near creature %v", cards, nearBear)
 	}
 }
+
+// CR 801.12: the world rule applies to a permanent only if other world
+// permanents are within its controller's range of influence. The two
+// emperors (seats 1 and 4) can't reach each other, so both their worlds
+// stay; a general's newer world within the seat-1 emperor's range sweeps
+// the emperor's older one, and stays itself, since that general (seat 2,
+// range 1) reaches the emperor but not seat 4.
+func TestEmperorWorldRuleOnlyWithinRange(t *testing.T) {
+	g := newEmperorGame(t)
+	e1, e2, gen := g.Seats[1], g.Seats[4], g.Seats[2]
+	a, b, c := worldCard(e1.ID, "World A"), worldCard(e2.ID, "World B"), worldCard(gen.ID, "World C")
+	e1.Hand.PushTop(a)
+	e2.Hand.PushTop(b)
+	gen.Hand.PushTop(c)
+	worldPut(t, g, a.InstanceID)
+	worldPut(t, g, b.InstanceID)
+	if wrPerm(g, a.InstanceID) == nil || wrPerm(g, b.InstanceID) == nil {
+		t.Fatal("two worlds out of each other's range: the world rule swept one")
+	}
+	worldPut(t, g, c.InstanceID)
+	if wrPerm(g, a.InstanceID) != nil {
+		t.Error("the emperor's older world stayed beside a newer one in its range")
+	}
+	if wrPerm(g, c.InstanceID) == nil {
+		t.Error("the newest world left")
+	}
+	// Seat 4 reaches seat 2 (two seats away), so World B is older than a
+	// world in its controller's range and goes too.
+	if wrPerm(g, b.InstanceID) != nil {
+		t.Error("the far emperor's older world stayed though the general's newer world is within its range")
+	}
+}
+
+// CR 801.5a: a choice among cards offers only the cards within the
+// chooser's range, and its bounds drop with the candidates. A pick of two
+// from three graveyards' cards, one of them out of range, offers two.
+func TestEmperorChoosesCardsOnlyWithinRange(t *testing.T) {
+	g := newEmperorGame(t)
+	me := g.Seats[0] // a general: reaches seats 0, 1 and 5
+	put := func(seat int, name string) uuid.UUID {
+		c := NewCard(name, g.Seats[seat].ID)
+		g.Seats[seat].Graveyard.PushTop(c)
+		return c.InstanceID
+	}
+	mine, near, far := put(0, "Mine"), put(5, "Near"), put(3, "Far")
+	g.WithWriteLock(func() {
+		g.QueueChooseCardsForEffect(ChooseCardsPrompt{
+			Chooser: me.ID, Cards: []uuid.UUID{mine, far, near}, Min: 3, Max: 3,
+			Question: "test — choose cards in graveyards",
+		})
+	})
+	var pc *PendingChoice
+	for _, c := range g.PendingChoices {
+		if c != nil && c.Kind == PendingChoiceChooseCards && c.Chooser == me.ID {
+			pc = c
+		}
+	}
+	if pc == nil {
+		t.Fatal("no prompt queued")
+	}
+	if !slices.Equal(pc.ChooseCards, []uuid.UUID{mine, near}) {
+		t.Errorf("offered %v, want %v", pc.ChooseCards, []uuid.UUID{mine, near})
+	}
+	if pc.ChooseMin != 2 || pc.ChooseMax != 2 {
+		t.Errorf("bounds %d–%d, want 2–2", pc.ChooseMin, pc.ChooseMax)
+	}
+}
+
+// CR 801.10 at the keyed entry points (a continuation hangs off the
+// answer): a batch leaves out what is out of the controller's range and
+// the rest happens, and a keyed life change out of range does nothing.
+func TestEmperorKeyedEffectsSkipWhatIsOutOfRange(t *testing.T) {
+	g := newEmperorGame(t)
+	me, far, near := g.Seats[0], g.Seats[3], g.Seats[5]
+	var farA, nearA, farB, nearB, farC, nearC uuid.UUID
+	g.WithWriteLock(func() {
+		farA = pushReadyAttackerForTest(g, far.ID, "Far A", 2)
+		nearA = pushReadyAttackerForTest(g, near.ID, "Near A", 2)
+		farB = pushReadyAttackerForTest(g, far.ID, "Far B", 2)
+		nearB = pushReadyAttackerForTest(g, near.ID, "Near B", 2)
+		farC = pushReadyAttackerForTest(g, far.ID, "Far C", 2)
+		nearC = pushReadyAttackerForTest(g, near.ID, "Near C", 2)
+	})
+	farLife, nearLife := far.Life, near.Life
+	resolvingAs(g, me.ID, func() {
+		_ = g.DestroyPermanentsKeyedForEffect([]uuid.UUID{farA, nearA}, KeyedTail{})
+		_ = g.ExileCardsKeyedForEffect([]uuid.UUID{farB, nearB}, KeyedTail{})
+		_ = g.BounceCardsToHandKeyedForEffect([]uuid.UUID{farC, nearC}, KeyedTail{})
+		_ = g.ChangePlayerLifeKeyedForEffect(uuid.Nil, far.ID, -3, KeyedTail{})
+		_ = g.ChangePlayerLifeKeyedForEffect(uuid.Nil, near.ID, -3, KeyedTail{})
+	})
+	for _, id := range []uuid.UUID{farA, farB, farC} {
+		if _, ok := battlefieldCardByID(g, id); !ok {
+			t.Errorf("a creature out of range left the battlefield: %v", id)
+		}
+	}
+	for _, id := range []uuid.UUID{nearA, nearB, nearC} {
+		if _, ok := battlefieldCardByID(g, id); ok {
+			t.Errorf("a creature in range stayed: %v", id)
+		}
+	}
+	if far.Life != farLife || near.Life != nearLife-3 {
+		t.Errorf("life: far %d→%d, near %d→%d; want only the near player to lose 3", farLife, far.Life, nearLife, near.Life)
+	}
+}
+
+// CR 801.10 for "each player sacrifices" and "each player discards": a
+// player out of the controller's range is not asked. The general on seat
+// 0 reaches seats 0, 1 and 5, so three of the six are asked.
+func TestEmperorEachPlayerRunsAskOnlyWithinRange(t *testing.T) {
+	g := newEmperorGame(t)
+	g.WithWriteLock(func() {
+		for _, p := range g.Seats {
+			pushReadyAttackerForTest(g, p.ID, "Bear", 2)
+		}
+	})
+	var sac, disc int
+	resolvingAs(g, g.Seats[0].ID, func() {
+		sac = g.EachPlayerSacrificesForEffect(uuid.Nil, uuid.Nil, &TargetSpec{Zones: []ZoneKind{ZoneBattlefield}}, "test — each player sacrifices a creature")
+	})
+	if sac != 3 {
+		t.Errorf("sacrifice asked %d seats, want 3", sac)
+	}
+	g2 := newEmperorGame(t)
+	resolvingAs(g2, g2.Seats[0].ID, func() {
+		disc = g2.EachPlayerDiscardsForEffect(uuid.Nil, DiscardPrompt{N: 1})
+	})
+	if disc != 3 {
+		t.Errorf("discard asked %d seats, want 3", disc)
+	}
+}

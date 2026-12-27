@@ -1264,10 +1264,11 @@ multiplayer format (400, `emperor needs a multiplayer format`), can't be
 turned off while more seats are taken than the format has (422), and
 `start` refuses it without exactly six seats or beside Archenemy or
 Two-Headed Giant (409). `GET /config` reports whether the server offers it
-(`features.emperor`, `game.EmperorOffered`). It is **off** until the board
-can draw six seats (ADR 0250 §7): a server that does not offer it answers
-400 (`emperor is not offered on this server yet`), and the client does not
-draw it.
+(`features.emperor`, `game.EmperorOffered`). It is **on** since the board
+draws six seats (#8605, ADR 0250 §7). A server built with the constant false
+answers 400 (`emperor is not offered on this server yet`), and its client
+does not draw the box. Six seats weigh more under the capacity caps (ADR 0148,
+ADR 0250 §10), but no new limit applies.
 
 `casual` is optional. `true` turns on the **Casual: any card** option (seam
 S7-32, #8042), applied through the engine's settings exactly as `PATCH
@@ -1275,9 +1276,11 @@ S7-32, #8042), applied through the engine's settings exactly as `PATCH
 uploaded. A refusal deletes the table and answers with the settings error.
 
 `format` is optional: `"commander"` (the default, and what a table that names
-none is) or `"standard"` ([ADR 0222](decisions/0222-formats-beyond-commander-standard-1v1-and-booster-draft.md) §1). It is applied through the engine's
+none is), `"standard"` ([ADR 0222](decisions/0222-formats-beyond-commander-standard-1v1-and-booster-draft.md) §1) or `"oathbreaker"` ([ADR 0249](decisions/0249-oathbreaker.md), #8522). It is applied through the engine's
 settings as soon as the creator has sat down, before any bot or other person
-can: a Standard table has two seats and starts at 20 life. The answer and
+can: a Standard table has two seats and starts at 20 life, and an Oathbreaker
+table has up to four seats, starts at 20 life and has no commander damage.
+Both are offered on every deployment, plain and Casual. The answer and
 every later meta of a table of another format carry `format` and `max_seats`;
 a Commander table's carry neither, so its JSON is what it was. A format this
 server does not know answers **400** and creates nothing. With
@@ -2252,6 +2255,21 @@ commander, and every card `legalities.standard == "legal"` (violation codes
 shared `wrong_card_count` and `not_legal_in_format`). A pre-built deck built
 for another format is a **422** that says so in one sentence. A signed-in
 player's saved copy records the table's format.
+
+Oathbreaker ([ADR 0249](decisions/0249-oathbreaker.md), #8522): exactly 60
+cards counting the Oathbreaker and its signature spell, singleton except basic
+lands, one planeswalker Oathbreaker (two with partner, each with its own spell)
+and one instant or sorcery signature spell inside its colour identity, every
+card inside that identity and `legalities.oathbreaker == "legal"`. A sideboard
+is never used (rule 906.13), and the check says so. The text import reads `Oathbreaker:` and `Signature Spell:`
+headings (or both cards under `Commander:`, told apart by type), a Moxfield
+`signatureSpells` board and an Archidekt `Signature Spell` category. Violation
+codes: `missing_commander`, `too_many_commanders`, `not_a_legal_commander`,
+`missing_signature_spell`, `too_many_signature_spells`,
+`signature_spell_pairing`, and the shared `wrong_card_count`,
+`color_identity_violation` and `not_legal_in_format`. A list of another format pasted
+at an Oathbreaker table gets the single `not_an_oathbreaker_deck`, which says
+how to list one.
 
 **Request** — exactly one of `deck` and `source`:
 

@@ -204,7 +204,8 @@ func (g *Game) discardRunKeyedLocked(asks []uuid.UUID, p DiscardPrompt, then Pro
 	}
 	p.runThen = then.key
 	p.carry = copyUUIDs(carry)
-	_, err := g.runPromptsKeyedLocked(asks, then, p.Source, RunData{Carry: carry}, func(seat, run uuid.UUID) bool {
+	// CR 801.10: a player out of the effect's range of influence is not asked.
+	_, err := g.runPromptsKeyedLocked(g.effectReachesAllLocked(asks), then, p.Source, RunData{Carry: carry}, func(seat, run uuid.UUID) bool {
 		leg := p
 		leg.Player = seat
 		return g.queueDiscardPromptLocked(leg, run) != uuid.Nil
