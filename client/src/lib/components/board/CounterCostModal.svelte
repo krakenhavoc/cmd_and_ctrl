@@ -41,6 +41,7 @@
 
   import type { CardView } from "../../protocol";
   import { cancelAction, confirmAction } from "../../dock";
+  import { keepStepFocus } from "../../keepFocus";
   import DockSheet from "./DockSheet.svelte";
   import {
     counterChoiceKey,
@@ -200,7 +201,10 @@
                   class="step"
                   aria-label="Remove one fewer from {rowOf(c)}"
                   disabled={(counts[counterChoiceKey(c)] ?? 0) === 0}
-                  onclick={() => bump(c, -1)}>−</button
+                  onclick={(e) => {
+                    keepStepFocus(e);
+                    bump(c, -1);
+                  }}>−</button
                 >
                 <span class="prompt-num">{counts[counterChoiceKey(c)] ?? 0}</span>
                 <button
@@ -208,7 +212,10 @@
                   class="step"
                   aria-label="Remove one more from {rowOf(c)}"
                   disabled={(counts[counterChoiceKey(c)] ?? 0) >= ceilingFor(c)}
-                  onclick={() => bump(c, 1)}>+</button
+                  onclick={(e) => {
+                    keepStepFocus(e);
+                    bump(c, 1);
+                  }}>+</button
                 >
               </div>
             {:else}

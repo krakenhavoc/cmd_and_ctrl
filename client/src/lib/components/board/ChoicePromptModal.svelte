@@ -139,7 +139,7 @@
     payAmountResource,
     payAmountStart,
   } from "../../payEnergy";
-  import { keepListFocus } from "../../keepFocus";
+  import { keepListFocus, keepStepFocus } from "../../keepFocus";
   import { L } from "../../labels";
   import {
     searchCreatureNames,
@@ -3091,7 +3091,10 @@
         class="pay-amount-step"
         aria-label={payAmountLess}
         disabled={payAmountValue <= payAmountFloor(payAmountView)}
-        onclick={() => stepPayAmount(-1)}>−</button
+        onclick={(e) => {
+          keepStepFocus(e);
+          stepPayAmount(-1);
+        }}>−</button
       >
       <input
         type="number"
@@ -3112,7 +3115,10 @@
         class="pay-amount-step"
         aria-label={payAmountMore}
         disabled={payAmountValue >= payAmountView.max}
-        onclick={() => stepPayAmount(1)}>+</button
+        onclick={(e) => {
+          keepStepFocus(e);
+          stepPayAmount(1);
+        }}>+</button
       >
       {#if payAmountUnit === "energy"}
         <span class="pay-amount-of">of {viewerEnergy} {"{E}"}</span>
@@ -4040,7 +4046,10 @@
                 class="step-btn"
                 aria-label={L.removeDamage(blockerName(id))}
                 disabled={amount <= 0}
-                onclick={() => stepDamage(id, -1)}>−</button
+                onclick={(e) => {
+                  keepStepFocus(e);
+                  stepDamage(id, -1);
+                }}>−</button
               >
               <label class="assign-input">
                 <span class="sr-only">damage to {blockerName(id)}</span>
@@ -4057,7 +4066,10 @@
                 class="step-btn"
                 aria-label={L.addDamage(blockerName(id))}
                 disabled={assignedDamage >= damageFrame.attacker_power && damageShares.trample <= 0}
-                onclick={() => stepDamage(id, 1)}>+</button
+                onclick={(e) => {
+                  keepStepFocus(e);
+                  stepDamage(id, 1);
+                }}>+</button
               >
             </span>
           </li>
@@ -4079,7 +4091,10 @@
                 class="step-btn"
                 aria-label={L.removeDamage("the defending player")}
                 disabled={damageShares.trample <= 0}
-                onclick={() => stepTrampleDamage(-1)}>−</button
+                onclick={(e) => {
+                  keepStepFocus(e);
+                  stepTrampleDamage(-1);
+                }}>−</button
               >
               <label class="assign-input">
                 <span class="sr-only">trample damage to defending player</span>
@@ -4096,7 +4111,10 @@
                 class="step-btn"
                 aria-label={L.addDamage("the defending player")}
                 disabled={assignedDamage >= damageFrame.attacker_power}
-                onclick={() => stepTrampleDamage(1)}>+</button
+                onclick={(e) => {
+                  keepStepFocus(e);
+                  stepTrampleDamage(1);
+                }}>+</button
               >
             </span>
           </li>
