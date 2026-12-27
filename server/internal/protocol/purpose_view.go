@@ -1377,6 +1377,9 @@ type ReturnTermsView struct {
 	// KickedGainsLife: a kicked cast gains the life that
 	// loses_life_target_mana_value takes on an unkicked one.
 	KickedGainsLife bool `json:"kicked_gains_life,omitempty"`
+	// SpentColor: the return happens only if mana of this colour ("B")
+	// was spent to cast the spell.
+	SpentColor string `json:"spent_color,omitempty"`
 }
 
 // TargetPurposeView is game.TargetPurpose on the wire: what the spell
