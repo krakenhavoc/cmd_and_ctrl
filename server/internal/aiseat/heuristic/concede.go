@@ -14,7 +14,8 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
 // the table waits thirty seconds. The cost of conceding a turn too
 // early is that somebody's game got taken away from them.
 //
-// So every one of these has to hold, on three consecutive turns:
+// So every one of these has to hold, on three consecutive turns (each
+// turn judged at the bot's first decision in it, ConcedeReadsTurnStart):
 //
 //   - at or below ConcedeLife (3 by default)
 //   - nothing in hand — no upswing left to draw into a hand full of
@@ -38,6 +39,19 @@ func (p *Policy) ShouldConcede(in aiseat.Input) bool {
 	}
 	p.mu.Lock()
 	defer p.mu.Unlock()
+	// #9302: one judgement a turn, made at the bot's first decision
+	// in it. The card it draws for the turn is a card in hand until it
+	// is played, and judging every decision let that card reset the
+	// count: heads-up, every other turn is the bot's own, so three
+	// hopeless turns in a row never came. A turn that starts hopeless
+	// counts, and a turn that starts with hope resets the count, as
+	// before; what the bot draws into shows at the next turn's start.
+	if p.cfg.ConcedeReadsTurnStart {
+		if in.View.Turn.Seq == p.judgedTurn {
+			return p.hopelessTurns >= p.cfg.ConcedeTurns
+		}
+		p.judgedTurn = in.View.Turn.Seq
+	}
 	st := p.newState(in)
 	if !p.hopeless(st) {
 		p.hopelessTurns, p.hopelessTurn = 0, 0

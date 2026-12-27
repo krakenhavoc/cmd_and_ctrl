@@ -138,3 +138,51 @@ func TestConcedeCanBeDisabled(t *testing.T) {
 		}
 	}
 }
+
+// #9302 (Config.ConcedeReadsTurnStart): heads-up, every other turn is
+// the bot's own, and the card it draws for that turn sits in its hand
+// until it plays it. Judged at every decision, that card reset the count
+// each time, so the bot never conceded heads-up. Each turn is judged once,
+// at the bot's first decision in it.
+func TestConcedeIsNotResetByTheCardDrawnForTheTurn(t *testing.T) {
+	play := func(p *heuristic.Policy) bool {
+		p.ShouldConcede(hopelessAt(1)) // the opponent's turn
+		p.ShouldConcede(hopelessAt(2)) // the bot's upkeep, before its draw
+		p.ShouldConcede(hopelessAt(2, withHandCount(1)))
+		p.ShouldConcede(hopelessAt(2)) // the drawn land played
+		return p.ShouldConcede(hopelessAt(3))
+	}
+	if !play(heuristic.New()) {
+		t.Errorf("a land drawn and played mid-turn reset the count (HopelessTurns after turn 3: want 3)")
+	}
+	off := withConfig(func(c *heuristic.Config) { c.ConcedeReadsTurnStart = false })
+	if play(off) {
+		t.Error("with ConcedeReadsTurnStart off the drawn card resets the count: the test shows nothing")
+	}
+	if heuristic.BaselineConfig().ConcedeReadsTurnStart {
+		t.Error("BaselineConfig must judge every decision, as before")
+	}
+}
+
+func TestConcedeStillResetsWhenATurnStartsWithHope(t *testing.T) {
+	p := heuristic.New()
+	p.ShouldConcede(hopelessAt(1))
+	p.ShouldConcede(hopelessAt(2))
+	// Turn 3 starts with a creature drawn and cast last turn on the board.
+	v := newView(
+		[]protocol.PlayerView{newSeat(0, withLife(1), withHandCount(0)), newSeat(1)},
+		withBattlefield(creature(cardID(10), 0, "Mine", 1, 1), creature(cardID(20), 1, "Killer", 4, 4)),
+		withTurn(3, 1, "upkeep"),
+	)
+	if p.ShouldConcede(input(0, v, passMove(0))) {
+		t.Fatal("conceded with a creature on the board")
+	}
+	// It dies during turn 3: that turn was judged at its start, so the
+	// count starts again from turn 4.
+	if p.ShouldConcede(hopelessAt(3)) || p.ShouldConcede(hopelessAt(4)) || p.ShouldConcede(hopelessAt(5)) {
+		t.Fatal("conceded before three fresh hopeless turns")
+	}
+	if !p.ShouldConcede(hopelessAt(6)) {
+		t.Fatal("three fresh hopeless turns must end in a concede")
+	}
+}

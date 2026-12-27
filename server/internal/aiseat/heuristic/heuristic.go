@@ -74,6 +74,9 @@ type Policy struct {
 	// counted on, so one turn cannot count twice.
 	hopelessTurns int
 	hopelessTurn  int
+	// judgedTurn is the turn ShouldConcede last judged, under
+	// Config.ConcedeReadsTurnStart.
+	judgedTurn int
 	// tail is the turn plan the last sorcery-speed window chose, kept
 	// for an opponent's tax prompt before the plan's next cast
 	// (Config.PlanWeighTaxes, tax.go).
