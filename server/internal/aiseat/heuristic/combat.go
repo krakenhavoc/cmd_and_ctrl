@@ -600,6 +600,8 @@ func (p *Policy) decideAttackAny(st *state, moves []legal.Move) (aiseat.Decision
 	// #6795: the best attack at a seat that cannot block it
 	// (attack_open_free.go).
 	free, freeVal, freeReason := -1, 0.0, ""
+	// #8733: the creatures each pushed seat's kill doesn't need.
+	spares := map[string]map[string]bool{}
 	for i := range moves {
 		if !plainAttack(moves[i]) {
 			continue
@@ -678,6 +680,11 @@ func (p *Policy) decideAttackAny(st *state, moves []legal.Move) (aiseat.Decision
 			// #6726: priced by what it adds to the kill (push_value.go).
 			v = p.pushAttackValue(st, atk, ap.Target) - float64(attackTaxValue(moves[i]))*p.cfg.AttackTaxPenalty
 			reason = "all-in for the kill"
+			// #8733: one the kill doesn't need, less the bonus and with
+			// its home charges (push_spares.go).
+			if p.pushSpare(st, def, atk, spares) {
+				v, reason = p.pushSpareValue(st, home, atk, v)
+			}
 		} else if push[ap.Target] {
 			v += p.cfg.LethalBonus
 			reason = "all-in for the kill"
