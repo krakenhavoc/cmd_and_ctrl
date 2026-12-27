@@ -83,10 +83,17 @@ export function gameOverText(view: GameView | null | undefined): {
   const several = winnersOf(view);
   if (several.length > 1) {
     const names = andList(several.map((s) => s.name));
+    // ADR 0252 §3: a Star table's shared win.
+    if (outcome?.cause === "star_enemies_out") {
+      return { winner: null, text: `${names} win the game — both of their enemies are out.` };
+    }
     const how = outcome?.source_name ? ` — ${outcome.source_name}` : ".";
     return { winner: null, text: `${names} win the game${how}` };
   }
   if (winner) {
+    if (outcome?.cause === "star_enemies_out") {
+      return { winner, text: "wins the game — both of their enemies are out." };
+    }
     if (outcome?.cause === "effect" && outcome.source_name) {
       return { winner, text: `wins the game — ${outcome.source_name}` };
     }

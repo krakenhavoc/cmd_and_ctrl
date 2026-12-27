@@ -32,7 +32,7 @@
   // otherwise nothing. The rule itself is battlefieldClickPlan, in
   // contextMenu.logic, so it is testable without rendering Svelte.
 
-  import { influenceMark, inRangeNames } from "../../teams";
+  import { influenceMark, inRangeNames, starEnemyNames, starMark } from "../../teams";
   import type {
     ActionPayload,
     ActionType,
@@ -1292,6 +1292,8 @@
       {considering}
       influence={influenceMark(view.seats, viewerID, seat)}
       rangeNames={inRangeNames(view.seats, seat)}
+      star={starMark(view.seats, viewerID, seat)}
+      starEnemies={starEnemyNames(view.seats, seat)}
       seated={!header}
       {header}
       handCount={!header && !isSelf && $settings.display.showOpponentHandCount

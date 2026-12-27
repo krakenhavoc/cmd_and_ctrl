@@ -50,7 +50,7 @@
   import { DEFAULT_AWAY_AFTER, describeAwayAfter } from "../away";
   import { formatOf } from "../formats";
   import { L } from "../labels";
-  import { emperorOffered, twoHeadedGiantOffered } from "../env";
+  import { emperorOffered, starOffered, twoHeadedGiantOffered } from "../env";
 
   interface Props {
     settings: TableSettingsView;
@@ -423,6 +423,34 @@
           Fixed once the game has started.
         {:else}
           Six seats in two teams of three: seats 1–3 and 4–6, each with its emperor in the middle.
+        {/if}
+      </p>
+    </section>
+  {/if}
+
+  <!-- #8524 (ADR 0252): Star, in a multiplayer format, drawn where the
+       server offers it (or a table already has it on), fixed once the
+       game starts. -->
+  {#if $starOffered || settings.star === true}
+    <section class="tsp-field" data-field="star" class:locked={lifeLocked}>
+      <div class="tsp-row">
+        <label class="tsp-label" for="tsp-star">{L.starSetting}</label>
+        <span class="tsp-control">
+          <input
+            id="tsp-star"
+            type="checkbox"
+            disabled={disabled || lifeLocked}
+            checked={settings.star === true}
+            onchange={(e) => apply({ star: e.currentTarget.checked })}
+          />
+        </span>
+      </div>
+      <p class="tsp-hint">
+        {#if lifeLocked}
+          Fixed once the game has started.
+        {:else}
+          Five seats. Each player's enemies are the two players not beside them, and a player wins
+          once both are out.
         {/if}
       </p>
     </section>
