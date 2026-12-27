@@ -365,6 +365,17 @@ so they are makers of their controller's creature: Pantlaza, Sun-Favored's
 discover goes after its controller's Wakening Sun's Avatar, which had
 destroyed the Hornet Nest the discover cast first (#8472, data110, seed
 11010100).
+For the same reason a discover or cascade goes before a count of the
+spells its controller has cast this turn: Chimil, the Inner Sun's
+end-step discover before Murmuration's "for each spell you've cast this
+turn", whose Storm Crows count the spell the discover casts (#8740,
+trig105). A count of its controller's graveyard goes before a creature
+that died beside it returns itself: Skyfisher Spider's "1 life for each
+creature card in your graveyard" before undying, persist, Enduring
+Curiosity's or Ashcloud Phoenix's return, and before Murderous Rider's
+"put it on the bottom" (#8739, trig105). The count moves none of those
+cards. The Spider keeps its place beside Mimic Vat, which could take the
+Spider's own card, and beside its own return.
 The
 expert check behind these is
 in [Trigger prompts a player
