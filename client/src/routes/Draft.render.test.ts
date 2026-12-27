@@ -535,6 +535,79 @@ describe("the create form", () => {
 
 // ---- A cube as the pack source (ADR 0222 §8, #5441) ----
 
+// #9237: the server refuses a create that would end a draft other people
+// are in, and names it; the page asks, and sends the id back on a yes.
+describe("a create that would end a running draft", () => {
+  const RUNNING = "0d000000-0000-4000-8000-000000000001";
+  const refused = (others: number): Answer => ({
+    status: 409,
+    body: {
+      error: "you already have a draft going with other people in it",
+      code: "draft_running",
+      running: { id: RUNNING, name: "Thursday draft", others },
+    },
+  });
+  const made: Answer = {
+    status: 201,
+    body: {
+      token: "seat-token",
+      expires_at: "2099-01-01T00:00:00Z",
+      draft: view({ state: "lobby" }),
+    },
+  };
+  const dialog = (c: HTMLElement): HTMLElement | null =>
+    c.querySelector(`[role="dialog"][aria-label="${L.draftReplaceDialog}"]`);
+  const inDialog = (c: HTMLElement, name: string): HTMLElement =>
+    [...dialog(c)!.querySelectorAll("button")].find((b) => text(b) === name)!;
+
+  async function ask(others = 2): Promise<{ c: HTMLElement; routes: Record<string, Answer> }> {
+    const routes: Record<string, Answer> = {
+      "GET /draft/sets": { body: SETS },
+      "POST /draft": refused(others),
+    };
+    serve(routes);
+    rememberDraftSeat(RUNNING, { token: "old", expires_at: "2099-01-01T00:00:00Z" });
+    const { container: c } = render(Draft as never, {} as never);
+    await settle();
+    expect(dialog(c)).toBeNull();
+    c.querySelector("form")!.dispatchEvent(
+      new Event("submit", { bubbles: true, cancelable: true }),
+    );
+    await settle();
+    return { c, routes };
+  }
+
+  it("asks first, and a no sends nothing", async () => {
+    const { c } = await ask();
+    expect(text(dialog(c)!.querySelector("h2"))).toBe("End “Thursday draft”?");
+    expect(text(dialog(c)!.querySelector("p"))).toBe(
+      "You created that draft, and 2 other people are in it. You can have one draft going at a time, so creating this one ends that one for everyone.",
+    );
+    expect(document.activeElement).toBe(inDialog(c, L.draftReplaceKeep));
+    expect(main(c).querySelector('[role="alert"]')).toBeNull();
+    click(inDialog(c, L.draftReplaceKeep));
+    await settle();
+    expect(dialog(c)).toBeNull();
+    expect(sent("POST", "/draft")).toHaveLength(1);
+    expect(storedDraftSeat(RUNNING)?.token).toBe("old");
+    expect(button(c, L.draftCreate).disabled).toBe(false);
+  });
+
+  it("names the draft it may end on a yes, and forgets the old seat", async () => {
+    const { c, routes } = await ask(1);
+    expect(text(dialog(c)!.querySelector("p"))).toContain("1 other person is in it.");
+    routes["POST /draft"] = made;
+    click(inDialog(c, L.draftReplaceConfirm));
+    await settle();
+    const posts = sent("POST", "/draft");
+    expect(posts).toHaveLength(2);
+    expect(posts[0].body).not.toHaveProperty("replace");
+    expect(posts[1].body).toEqual({ ...posts[0].body, replace: RUNNING });
+    expect(storedDraftSeat(RUNNING)).toBeNull();
+    expect(location.hash).toBe(`#/draft/${ID}`);
+  });
+});
+
 describe("the create form, for a cube", () => {
   const USER = "6f9619ff-8b86-4011-b42d-00c04fc964ff";
   const BIG = "11111111-0000-4000-8000-000000000000";
@@ -1613,6 +1686,39 @@ describe("the rounds", () => {
       ...over,
     });
 
+  it("offers no table and calls no match in play once the draft has ended (#9237)", async () => {
+    const opening = rounds();
+    const c = await room({ ...opening, play: { ...opening.play!, table: undefined } });
+    socket().frame("draft", { ...rounds(), seq: 81 });
+    flushSync();
+    const said = c.querySelector('[data-testid="draft-announce"]');
+    expect(text(said)).toBe("Your table is ready.");
+    socket().drop(1000, "draft replaced");
+    flushSync();
+    expect(text(said)).toBe("");
+    expect(c.querySelector('[data-testid="draft-ended"]')).not.toBeNull();
+    expect(c.querySelector('[data-testid="draft-your-match"]')).toBeNull();
+    expect(text(main(c))).toContain("Sam against Ian: no result here");
+    expect(text(main(c))).not.toContain(": playing");
+    cleanup();
+    const b = await room(
+      afterPicks({
+        phase: "building",
+        build: {
+          deadline: "2026-11-11T19:15:00Z",
+          now: "2026-11-11T19:00:00Z",
+          seconds: 900,
+          deck_min: 40,
+          submitted: false,
+        },
+      }),
+    );
+    expect(text(main(b))).toContain("When the timer ends");
+    socket().drop(1000, "draft replaced");
+    flushSync();
+    expect(text(main(b))).not.toContain("When the timer ends");
+  });
+
   it("names the opponent, every match and the win-loss table", async () => {
     const c = await room(rounds());
     const panel = c.querySelector('[data-testid="draft-rounds"]')!;
@@ -1780,7 +1886,8 @@ describe("a finished draft", () => {
     const c = await room(done());
     socket().drop(1000, "draft closed");
     expect(text(c.querySelector("h1"))).toBe("Friday draft");
-    expect(text(main(c))).toContain("This draft has closed.");
+    expect(text(main(c))).toContain("This draft has closed, or your seat in it has ended.");
+    expect(text(main(c))).toContain("What is on this page stays until you leave it.");
     expect(text(c.querySelector('[data-testid="draft-pool"]'))).toContain("Shoreline Looter");
   });
 });
@@ -1797,11 +1904,80 @@ describe("a draft that is gone, and a lost connection", () => {
     socket().frame("draft", view());
     socket().drop(1000, "draft closed");
     expect(text(c.querySelector("h1"))).toBe(L.draftGone);
-    expect(text(main(c))).toContain("This draft was closed");
+    expect(text(main(c))).toContain("This draft has closed, or your seat in it has ended.");
     expect(c.querySelector(`[aria-label="${L.draftPack}"]`)).toBeNull();
     expect(storedDraftSeat(ID)).toBeNull();
     vi.advanceTimersByTime(120_000);
     expect(FakeSocket.opened).toHaveLength(1);
+  });
+
+  // #9237: one text served every ending, and was false for most of them.
+  const ENDINGS: [reason: string, title: string, says: string][] = [
+    [
+      "draft replaced",
+      L.draftGone,
+      "The person who created this draft has created another one, and that ended this one for everyone in it.",
+    ],
+    [
+      "draft left",
+      L.draftLeftTitle,
+      "You left this draft in another tab or on another device, so it has ended on this page too.",
+    ],
+    [
+      "session revoked",
+      L.draftSignedOutTitle,
+      "You were signed out, so this page lost your seat in the draft. The draft itself was not closed: while it runs, its invite link takes you back to your seat once you sign in to the same account again.",
+    ],
+    [
+      "draft idle",
+      L.draftGone,
+      "This draft was closed because nobody had done anything in it for a while.",
+    ],
+  ];
+  it.each(ENDINGS)("says why the draft ended: %s", async (reason, title, says) => {
+    let c = await room();
+    socket().drop(1000, reason);
+    expect(text(c.querySelector("h1"))).toBe(title);
+    expect(text(c.querySelector('[data-testid="draft-ended"] [role="status"]'))).toBe(says);
+    // Nothing of the pick is left running on the page.
+    expect(c.querySelector('[role="timer"], [data-testid="draft-stats-button"]')).toBeNull();
+    expect(storedDraftSeat(ID)).toBeNull();
+
+    // While a deck is built the page keeps it, says why, and takes no deck.
+    cleanup();
+    c = await room(
+      afterPicks({
+        phase: "building",
+        build: {
+          deadline: "2026-11-11T19:15:00Z",
+          now: "2026-11-11T19:00:00Z",
+          seconds: 900,
+          deck_min: 40,
+          submitted: false,
+        },
+      }),
+    );
+    socket().drop(1000, reason);
+    expect(text(c.querySelector("h1"))).toBe("Friday draft");
+    expect(text(c.querySelector('[data-testid="draft-ended"]'))).toBe(says);
+    expect(text(main(c))).not.toContain("Reconnecting");
+    expect(c.querySelector('[role="timer"]')).toBeNull();
+    expect(button(c, L.draftSubmitDeck).disabled).toBe(true);
+  });
+
+  it("does not call leaving from this page an ending in another tab", async () => {
+    const c = await room();
+    let answer: (r: Response) => void = () => {};
+    globalThis.fetch = vi.fn(() => new Promise<Response>((r) => (answer = r))) as never;
+    click(button(c, L.draftLeave));
+    click(button(c, L.draftLeaveConfirm));
+    // The socket closes before the answer lands.
+    socket().drop(1000, "draft left");
+    expect(c.querySelector('[data-testid="draft-ended"]')).toBeNull();
+    expect(c.querySelector('[data-testid="draft-reconnecting"]')).toBeNull();
+    answer(new Response(null, { status: 204 }));
+    await settle();
+    expect(location.hash).toBe("#/draft");
   });
 
   it("forgets the seat and says so plainly when the server no longer knows it", async () => {

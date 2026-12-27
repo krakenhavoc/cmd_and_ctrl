@@ -641,8 +641,138 @@ func TestANewDraftReplacesTheCreatorsOld(t *testing.T) {
 	_ = conn.conn.SetReadDeadline(time.Now().Add(5 * time.Second))
 	_, _, err := conn.conn.ReadMessage()
 	ce, ok := err.(*websocket.CloseError)
-	if !ok || ce.Code != websocket.CloseNormalClosure || ce.Text != draft.ClosedReason {
-		t.Fatalf("the old draft's socket: %v, want a normal closure saying %q", err, draft.ClosedReason)
+	if !ok || ce.Code != websocket.CloseNormalClosure || ce.Text != draft.ReplacedReason {
+		t.Fatalf("the old draft's socket: %v, want a normal closure saying %q", err, draft.ReplacedReason)
+	}
+}
+
+// closeOf reads a draft socket until the server closes it.
+func (c *draftConn) closeOf() *websocket.CloseError {
+	c.t.Helper()
+	_ = c.conn.SetReadDeadline(time.Now().Add(5 * time.Second))
+	for {
+		_, _, err := c.conn.ReadMessage()
+		if err == nil {
+			continue
+		}
+		ce, ok := err.(*websocket.CloseError)
+		if !ok {
+			c.t.Fatalf("the socket ended without a close frame: %v", err)
+		}
+		return ce
+	}
+}
+
+// #9237: a create that would end a draft other people are in is refused
+// until it names that draft, so no page can end it unasked. The refusal
+// ends nothing.
+func TestANewDraftAsksBeforeEndingOneWithPeopleInIt(t *testing.T) {
+	s := newDraftStack(t)
+	tok, _ := s.signIn(t, "Ian")
+	first := s.create(t, tok, `{"set":"syn","name":"Friday draft","seats":4}`)
+	base := "/draft/" + first.Draft.ID.String()
+	_, sam := s.call(t, http.MethodPost, base+"/join", "", `{"invite":"`+first.Draft.Invite+`","name":"Sam"}`)
+	conn := s.dial(t, first.Draft.ID, sam.Token)
+	conn.next()
+
+	for _, state := range []string{"lobby", "picking"} {
+		if state == "picking" {
+			if resp, _ := s.call(t, http.MethodPost, base+"/start", first.Token, ""); resp.StatusCode != http.StatusOK {
+				t.Fatalf("start: %d", resp.StatusCode)
+			}
+		}
+		for _, body := range []string{`{"set":"syn"}`, `{"set":"syn","replace":"` + uuid.NewString() + `"}`} {
+			req, _ := http.NewRequest(http.MethodPost, s.srv.URL+"/draft", strings.NewReader(body))
+			req.Header.Set("Authorization", "Bearer "+tok)
+			resp, err := s.srv.Client().Do(req)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var got struct {
+				Code    string `json:"code"`
+				Running struct {
+					ID     uuid.UUID `json:"id"`
+					Name   string    `json:"name"`
+					Others int       `json:"others"`
+				} `json:"running"`
+			}
+			err = json.NewDecoder(resp.Body).Decode(&got)
+			_ = resp.Body.Close()
+			if err != nil || resp.StatusCode != http.StatusConflict || got.Code != CodeDraftRunning ||
+				got.Running.ID != first.Draft.ID || got.Running.Name != "Friday draft" || got.Running.Others != 1 {
+				t.Fatalf("%s, create %s: %d %+v %v", state, body, resp.StatusCode, got, err)
+			}
+			if s.lobby.DraftCount() != 1 || s.lobby.DraftRoom(first.Draft.ID) == nil {
+				t.Fatalf("%s: the refused create ended the draft", state)
+			}
+		}
+	}
+	// A visitor's create has nothing to do with it.
+	s.create(t, "", `{"set":"syn"}`)
+
+	second := s.create(t, tok, `{"set":"syn","replace":"`+first.Draft.ID.String()+`"}`)
+	if s.lobby.DraftRoom(first.Draft.ID) != nil || s.lobby.DraftRoom(second.Draft.ID) == nil {
+		t.Fatal("the agreed create did not replace the draft")
+	}
+	if ce := conn.closeOf(); ce.Code != websocket.CloseNormalClosure || ce.Text != draft.ReplacedReason {
+		t.Fatalf("Sam's socket: %v, want 1000 %q", ce, draft.ReplacedReason)
+	}
+	if resp, _ := s.call(t, http.MethodPost, "/draft", tok, `{"set":"syn","replace":"nonsense"}`); resp.StatusCode != http.StatusBadRequest {
+		t.Fatalf("a replace that is no id: %d, want 400", resp.StatusCode)
+	}
+}
+
+// #9237: a create the load cap refuses leaves the draft it would have
+// replaced alone, and the old draft's own cost does not refuse it.
+func TestARefusedCreateEndsNothing(t *testing.T) {
+	s := newDraftStack(t)
+	lim := capacity.Limits{MaxLoad: 5, TableWeight: 2, HumanSeatWeight: 1, BotSeatWeight: 1}
+	s.lobby.SetCapacity(lim, nil)
+	tok, _ := s.signIn(t, "Ian")
+	first := s.create(t, tok, `{"set":"syn"}`)
+	second := s.create(t, tok, `{"set":"syn"}`)
+	if s.lobby.DraftRoom(first.Draft.ID) != nil {
+		t.Fatal("the first draft was not replaced")
+	}
+	lim.MaxLoad = 1
+	s.lobby.SetCapacity(lim, nil)
+	if resp, _ := s.call(t, http.MethodPost, "/draft", tok, `{"set":"syn"}`); resp.StatusCode != http.StatusServiceUnavailable {
+		t.Fatalf("a create over the cap: %d, want 503", resp.StatusCode)
+	}
+	if s.lobby.DraftRoom(second.Draft.ID) == nil {
+		t.Fatal("a create the server refused ended the draft it would have replaced")
+	}
+}
+
+// #9237: a seat left from another tab, and a sign-in revoked, each close
+// the socket with their own reason, and the draft goes on.
+func TestADraftSocketIsToldWhyItEnded(t *testing.T) {
+	s := newDraftStack(t)
+	tok, user := s.signIn(t, "Una")
+	host, _ := s.signIn(t, "Ian")
+	first := s.create(t, host, `{"set":"syn","seats":4}`)
+	base := "/draft/" + first.Draft.ID.String()
+	join := `{"invite":"` + first.Draft.Invite + `","name":"Sam"}`
+	_, sam := s.call(t, http.MethodPost, base+"/join", "", join)
+	_, una := s.call(t, http.MethodPost, base+"/join", tok, join)
+	samConn, unaConn := s.dial(t, first.Draft.ID, sam.Token), s.dial(t, first.Draft.ID, una.Token)
+	samConn.next()
+	unaConn.next()
+
+	if resp, _ := s.call(t, http.MethodPost, base+"/leave", sam.Token, ""); resp.StatusCode != http.StatusNoContent {
+		t.Fatalf("leave: %d", resp.StatusCode)
+	}
+	if ce := samConn.closeOf(); ce.Code != websocket.CloseNormalClosure || ce.Text != draft.LeftReason {
+		t.Fatalf("the leaver's socket: %v, want 1000 %q", ce, draft.LeftReason)
+	}
+	if n := s.hub.EvictUserSessions(user, time.Now().Add(time.Second)); n != 1 {
+		t.Fatalf("%d sockets closed for the revoked sign-in, want 1", n)
+	}
+	if ce := unaConn.closeOf(); ce.Code != websocket.CloseNormalClosure || ce.Text != ws.SessionRevokedReason {
+		t.Fatalf("the revoked socket: %v, want 1000 %q", ce, ws.SessionRevokedReason)
+	}
+	if s.lobby.DraftRoom(first.Draft.ID) == nil {
+		t.Fatal("the draft closed for the host")
 	}
 }
 
@@ -1062,8 +1192,8 @@ func TestIdleDraftsClose(t *testing.T) {
 		if err == nil {
 			continue
 		}
-		if ce, ok := err.(*websocket.CloseError); !ok || ce.Text != draft.ClosedReason {
-			t.Errorf("the closed draft's socket: %v", err)
+		if ce, ok := err.(*websocket.CloseError); !ok || ce.Text != draft.IdleReason {
+			t.Errorf("the idle draft's socket: %v, want %q", err, draft.IdleReason)
 		}
 		break
 	}

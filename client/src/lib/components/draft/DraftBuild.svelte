@@ -53,6 +53,8 @@
     view: DraftView;
     /** The socket is open: a deck can be sent. */
     live: boolean;
+    /** The draft has ended for this page: no deck can be sent any more. */
+    closed?: boolean;
     /** A deck is on its way to the server. */
     pending: boolean;
     /** The server's sentence for a refused deck. */
@@ -76,6 +78,7 @@
   const {
     view,
     live,
+    closed = false,
     pending,
     error,
     onsubmit,
@@ -194,7 +197,9 @@
         <p class="help">
           Play at least {deckMin} cards: the ones you drafted, plus as many basic lands as you like. The
           rest of what you drafted is your sideboard.
-          {#if view.build?.untimed}
+          {#if closed}
+            <!-- No timer runs and no rounds follow on this page. -->
+          {:else if view.build?.untimed}
             There is no timer: the rounds begin when everyone has submitted a deck.
           {:else}
             When the timer ends, a deck is built for anyone who has not submitted one.
@@ -288,7 +293,9 @@
             {pending ? "Submitting…" : L.draftSubmitDeck}
           </button>
           <p class="help" role="status" data-testid="draft-build-status">
-            {#if problem}
+            {#if closed}
+              This draft has ended on this page, so a deck can’t be submitted.
+            {:else if problem}
               {problem}
             {:else if !live}
               Reconnecting… Your deck is kept on this page.

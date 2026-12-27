@@ -45,6 +45,12 @@
   import { loadArchetypesOpen } from "../../draftArchetypes";
   import { buildSecondsLeft } from "../../draftBuild";
   import {
+    draftEndingOf,
+    draftEndingText,
+    draftEndingTitle,
+    type DraftEnding,
+  } from "../../draftEnding";
+  import {
     forgetSplit,
     loadSplit,
     moveTo,
@@ -93,8 +99,9 @@
 
   let view = $state<DraftView | null>(null);
   let status = $state<DraftSocketStatus>("connecting");
-  // The draft closed under us (close 1000, "draft closed").
-  const closed = $derived(status === "closed");
+  // The server ended this page's draft (close 1000), and why (#9237).
+  let ending = $state<DraftEnding | null>(null);
+  const closed = $derived(ending !== null);
 
   // The pick timer counts from the server's clock: `deadline - now` when
   // the frame was built, less the time passed here since it arrived.
@@ -111,7 +118,7 @@
     view ? [...(view.pack ?? []), ...(view.picks ?? []), ...(view.pool ?? [])] : [],
   );
   const seconds = $derived(
-    !view
+    !view || closed
       ? null
       : view.state === "picking"
         ? secondsLeft(view, clock - frameAt)
@@ -159,6 +166,7 @@
   let busy = $state(false);
   let actionError = $state("");
   let confirmLeave = $state(false);
+  let leaving = false;
   let copied = $state(false);
   let copyFailed = $state(false);
 
@@ -303,7 +311,7 @@
     }
   }
 
-  function onStatus(next: DraftSocketStatus): void {
+  function onStatus(next: DraftSocketStatus, reason: string): void {
     status = next;
     if (next === "connected") {
       resend = true;
@@ -316,6 +324,9 @@
       ongone();
     } else if (next === "closed") {
       forgetDraftSeat(id);
+      // Leaving from this page closes its socket too, just before the
+      // page moves on: that is no news.
+      if (!leaving) ending = draftEndingOf(reason);
     }
   }
 
@@ -458,12 +469,15 @@
   async function leave(): Promise<void> {
     if (busy) return;
     busy = true;
+    leaving = true;
     actionError = "";
     try {
       await leaveDraft(id, token);
     } catch (err) {
-      // A seat that is already gone has left: carry on out.
-      if (!isDraftGone(err)) {
+      // A seat that is already gone has left, and so has one whose socket
+      // the server closed meanwhile: carry on out.
+      if (!isDraftGone(err) && status !== "closed") {
+        leaving = false;
         actionError = draftErrorMessage(err, "Couldn’t leave the draft. Try again in a moment.");
         busy = false;
         return;
@@ -551,13 +565,13 @@
 
 <Page
   eyebrow="Draft"
-  title={closed && view?.state !== "done" ? L.draftGone : (view?.name ?? "Draft")}
+  title={ending && view?.state !== "done" ? draftEndingTitle(ending) : (view?.name ?? "Draft")}
   {meta}
   {actions}
   width={roomWidth}
 >
   <!-- Said once per change, never per second (DESIGN.md §8). -->
-  <p class="sr-only" aria-live="polite" data-testid="draft-announce">{announce}</p>
+  <p class="sr-only" aria-live="polite" data-testid="draft-announce">{ending ? "" : announce}</p>
 
   <!-- The pick clock as a fuse (#5848 §7): only while a pick is being made,
        pinned under the site header as the page scrolls. The text clock
@@ -574,12 +588,9 @@
       </p>
     {/if}
 
-    {#if closed && view?.state !== "done"}
-      <div class="card">
-        <p class="help">
-          This draft was closed: nobody was in it for a while, or everyone left. Nothing from it is
-          kept.
-        </p>
+    {#if ending && view?.state !== "done"}
+      <div class="card" data-testid="draft-ended">
+        <p class="help" role="status">{draftEndingText(ending)}</p>
         <a class="link-arrow" href={DRAFT_NEW_HASH}>{L.draftNewDraft}</a>
       </div>
     {:else if !view}
@@ -587,7 +598,12 @@
         {status === "reconnecting" ? "Connection lost. Reconnecting…" : "Connecting to the draft…"}
       </p>
     {:else}
-      {#if !live && !closed}
+      {#if ending}
+        <p class="notice warn" role="status" data-testid="draft-ended">
+          <Icon name="warn" size={14} />
+          <span>{draftEndingText(ending)}</span>
+        </p>
+      {:else if !live && status !== "closed"}
         <p class="notice warn" role="status" data-testid="draft-reconnecting">
           <Icon name="warn" size={14} />
           <span>
@@ -599,7 +615,7 @@
         </p>
       {/if}
 
-      {#if confirmLeave}
+      {#if confirmLeave && !closed}
         <div class="card ask" role="group" aria-label="leave this draft?">
           <p class="help strong">Leave this draft?</p>
           <p class="help">
@@ -936,7 +952,7 @@
                 </section>
               </div>
             {:else if building}
-              {#if view.trade}
+              {#if view.trade && !closed}
                 {@const tr = view.trade}
                 <section class="card prompt" data-testid="draft-trade">
                   <h3>{L.draftTrade}</h3>
@@ -988,6 +1004,7 @@
               <DraftBuild
                 {view}
                 {live}
+                {closed}
                 pending={pendingDeck !== null}
                 error={deckError}
                 onsubmit={submitDeck}
@@ -1032,7 +1049,7 @@
     {/if}
   </div>
 
-  {#if view?.state === "picking"}
+  {#if view?.state === "picking" && !closed}
     <DraftCornerButtons
       picks={picks.length}
       {deckView}

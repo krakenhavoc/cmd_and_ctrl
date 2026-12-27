@@ -320,7 +320,7 @@ func TestLeavingClosesTheSeatsSockets(t *testing.T) {
 	if err != nil || humans != 1 {
 		t.Fatalf("Leave = %d, %v", humans, err)
 	}
-	if b.closed != ClosedReason {
+	if b.closed != LeftReason {
 		t.Fatalf("the leaver's socket was closed with %q", b.closed)
 	}
 	if v := a.last(t); len(v.Players) != 1 {
@@ -346,7 +346,7 @@ func TestLeavingDuringThePicks(t *testing.T) {
 	if _, err := r.Leave(seats[1]); err != nil {
 		t.Fatal(err)
 	}
-	if b.closed != ClosedReason {
+	if b.closed != LeftReason {
 		t.Fatal("the leaver's socket stayed open")
 	}
 	if v := a.last(t); !v.Players[1].Bot || v.Players[1].Picking {
@@ -368,9 +368,9 @@ func TestClosingARoom(t *testing.T) {
 		t.Fatal(err)
 	}
 	n := a.count()
-	r.Close()
-	r.Close()
-	if a.closed != ClosedReason {
+	r.Close(ReplacedReason)
+	r.Close(IdleReason) // a closed room keeps its first reason
+	if a.closed != ReplacedReason {
 		t.Fatalf("closed with %q", a.closed)
 	}
 	clock.Advance(time.Hour)
@@ -472,5 +472,37 @@ func TestTheRealTimerDrivesADraft(t *testing.T) {
 	}
 	if v := s.last(t); v.State != StateDone {
 		t.Fatalf("the socket's last view is %s", v.State)
+	}
+}
+
+// Who a draft would be ended for: every person but the one named, a
+// guest always, a bot never (#9237).
+func TestOthersThan(t *testing.T) {
+	r, _, seats := newRoom(t, PickOne, 4, 1, 9)
+	me := uuid.New()
+	mine, err := r.Join("Ian", me)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := r.OthersThan(me); got != 1 {
+		t.Fatalf("with one guest beside me: %d, want 1", got)
+	}
+	if err := r.Start(seats[0]); err != nil {
+		t.Fatal(err)
+	}
+	if got := r.OthersThan(me); got != 1 {
+		t.Fatalf("bots are counted as people: %d, want 1", got)
+	}
+	if _, err := r.Leave(mine); err != nil {
+		t.Fatal(err)
+	}
+	if got := r.OthersThan(me); got != 1 {
+		t.Fatalf("after I left: %d, want 1", got)
+	}
+	if _, err := r.Leave(seats[0]); err != nil {
+		t.Fatal(err)
+	}
+	if got := r.OthersThan(me); got != 0 {
+		t.Fatalf("with nobody left: %d, want 0", got)
 	}
 }

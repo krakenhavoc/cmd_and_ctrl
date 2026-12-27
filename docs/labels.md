@@ -515,6 +515,9 @@ registered, or when this file is stale.
 | `draftSeatsField` | `Seats` | combobox | text | `lib/components/draft/DraftCreate.svelte` | the create form's number of seats, 2 to 8; a seat no person takes is a bot |
 | `draftNameField` | `Draft name` | textbox | text | `lib/components/draft/DraftCreate.svelte` | the create form's optional name for the draft |
 | `draftCreate` | `Create draft` | button | text | `lib/components/draft/DraftCreate.svelte` | the create form's primary: POST /draft, then the draft's own page |
+| `draftReplaceDialog` | `End the draft you have going` | dialog | aria | `lib/components/draft/DraftReplaceDialog.svelte` | asks before Create draft ends the caller's unfinished draft while other people are in it (#9237); not asked when nobody else is |
+| `draftReplaceKeep` | `Keep that draft` | button | text | `lib/components/draft/DraftReplaceDialog.svelte` | the way back from the question that asks before a new draft ends a running one |
+| `draftReplaceConfirm` | `End it and create this one` | button | text | `lib/components/draft/DraftReplaceDialog.svelte` | ends the running draft for everyone in it and creates the new one |
 | `draftReturn` | `Return to your draft` | link | text | `lib/components/draft/DraftCreate.svelte` | the create form's link back to a draft this browser still holds a seat in |
 | `draftSeeSets` | `See which sets can be drafted` | link | text | `lib/components/draft/DraftCreate.svelte` | the create form's link to #/draft/sets |
 | `draftGuestName` | `Name at the draft` | textbox | text | `lib/components/draft/DraftJoin.svelte` | the join page's name field, shown to a visitor who is not signed in |
@@ -648,7 +651,9 @@ registered, or when this file is stale.
 | `draftCubeField` | `Cube to draft` | combobox | text | `lib/components/draft/DraftCreate.svelte` | the create form's cube picker: the caller's cubes, the ones that cannot be drafted disabled with the reason |
 | `draftPackSize` | `Cards in a pack` | combobox | text | `lib/components/draft/DraftCreate.svelte` | the create form's pack size for a cube draft, 9 to 20, 15 by default; a set's packs have their own size |
 | `homeDraftCard` | `Draft a set` | heading | text | `routes/Lobby.svelte` | the signed-in Home's start card for a booster draft, beside Practice game and Bring a deck; opens #/draft |
-| `draftGone` | `This draft is gone` | heading | text | `routes/Draft.svelte`<br>`lib/components/draft/DraftJoin.svelte`<br>`lib/components/draft/DraftRoom.svelte` | a draft that closed, or a seat that is no longer the viewer's: a plain message and the way to a new draft |
+| `draftGone` | `This draft is gone` | heading | text | `routes/Draft.svelte`<br>`lib/components/draft/DraftJoin.svelte`<br>`lib/draftEnding.ts` | a draft that closed, or a seat that is no longer the viewer's: a plain message and the way to a new draft |
+| `draftLeftTitle` | `You left this draft` | heading | text | `lib/draftEnding.ts` | the draft page's title in a tab whose seat left the draft from another tab or device (#9237) |
+| `draftSignedOutTitle` | `You were signed out` | heading | text | `lib/draftEnding.ts` | the draft page's title once the sign-in its seat was taken with is withdrawn; the draft goes on (#9237) |
 | `draftNewDraft` | `Start another draft` | link | text | `routes/Draft.svelte`<br>`lib/components/draft/DraftJoin.svelte`<br>`lib/components/draft/DraftRoom.svelte` | the link to the create form from a finished or closed draft |
 | `draftGroupWhite` | `White` | heading | text | `lib/draft.ts` | a drafted pool's group of white cards |
 | `draftGroupBlue` | `Blue` | heading | text | `lib/draft.ts` | a drafted pool's group of blue cards |
