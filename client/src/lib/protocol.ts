@@ -3126,6 +3126,11 @@ export interface StackItemView {
   // single clause of its own (granted, delayed, rule-made) and any
   // item whose source the table cannot see; show `label` then.
   ability_text?: string;
+  // #8725: on a pending trigger whose row does one thing on its first N
+  // resolutions each turn (Rose Room Treasurer), N and the row's count
+  // so far this turn. The trigger-order suggestion reads them.
+  first_resolutions_up_to?: number;
+  resolved_this_turn?: number;
   targets?: TargetRefView[];
   modes?: number[];
   // #764: the oracle bullet of each chosen mode, in announce order

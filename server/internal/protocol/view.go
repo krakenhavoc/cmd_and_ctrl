@@ -3180,8 +3180,19 @@ type StackItemView struct {
 	// answers (a granted or borrowed ability, a delayed or reflexive
 	// trigger, a rule's item), and an item whose source the table cannot
 	// see (face down, or in a hand or library nobody else knows).
-	AbilityText string          `json:"ability_text,omitempty"`
-	Targets     []TargetRefView `json:"targets,omitempty"`
+	AbilityText string `json:"ability_text,omitempty"`
+	// FirstResolutionsUpTo is N for a triggered item whose row does one
+	// thing "if this is the first [or second …] time this ability has
+	// resolved this turn" and another otherwise (Rose Room Treasurer's
+	// Treasure, then its "you may pay {X}"), and ResolvedThisTurn is how
+	// many times that row of this source object has resolved this turn
+	// (Game.ResolvedThisTurn, the count its effect reads). Both are set
+	// only on a pending trigger, and only for such a row (#8725): the
+	// trigger-order suggestion reads them to tell which branch the item
+	// takes. Public: every player saw each resolution.
+	FirstResolutionsUpTo int             `json:"first_resolutions_up_to,omitempty"`
+	ResolvedThisTurn     int             `json:"resolved_this_turn,omitempty"`
+	Targets              []TargetRefView `json:"targets,omitempty"`
 	Modes       []int           `json:"modes,omitempty"`
 	// ModeLabels is the oracle bullet of each chosen mode, in
 	// printed (resolution) order and with repeats — what "modes: 0, 2" used to
@@ -13834,6 +13845,9 @@ func viewOfStackItemSlice(g *game.Game, items []*game.StackItem) []StackItemView
 		}
 		v := viewOfStackItem(it)
 		v.AbilityText = abilityTextOf(g, it)
+		if n, upTo, ok := g.OwnResolutionsBranchLocked(it); ok {
+			v.ResolvedThisTurn, v.FirstResolutionsUpTo = n, upTo
+		}
 		out = append(out, v)
 	}
 	if len(out) == 0 {

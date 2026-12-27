@@ -3925,6 +3925,7 @@ func stampTriggerOrderSuggestions(v *GameView) {
 			}
 			items[i] = item
 		}
+		withinFirstResolutions(items, traits)
 		// #7394: Genesis Chamber's Myr is its controller's own when the
 		// creature that entered is.
 		if ownEntererInBatch(v, owner, items) {
@@ -3944,6 +3945,33 @@ func stampTriggerOrderSuggestions(v *GameView) {
 		}
 		if sorted {
 			c.TriggerOrderSuggestedWhy = TriggerOrderSuggestedWhy(ordered, life)
+		}
+	}
+}
+
+// withinFirstResolutions reads a "the first or second time this ability
+// has resolved this turn, <A>; otherwise, <B>" row by the branch its items
+// take (#8725). Rose Room Treasurer's text names both a Treasure and "you
+// may pay {X}", so manaUse reads it as a maker and a payer, and the "mana
+// before a payment of mana" rule (#7491) leaves it beside Mentor of the
+// Meek's "you may pay {1}". But while the row's count this turn, plus
+// every item of it in the batch, is at most its N, each item resolves as
+// the first branch (the count is per source object and read as it
+// resolves), and the payment can't happen: it is a maker only. Past N,
+// one of them pays, and the text's reading stands.
+func withinFirstResolutions(items []*StackItemView, traits []TriggerTraits) {
+	for i, it := range items {
+		if it == nil || it.FirstResolutionsUpTo <= 0 || !traits[i].PaysMana {
+			continue
+		}
+		k := 0
+		for _, o := range items {
+			if o != nil && o.SourceCardID == it.SourceCardID && o.Label == it.Label {
+				k++
+			}
+		}
+		if it.ResolvedThisTurn+k <= it.FirstResolutionsUpTo {
+			traits[i].PaysMana = false
 		}
 	}
 }
