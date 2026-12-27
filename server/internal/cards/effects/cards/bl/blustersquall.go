@@ -23,7 +23,7 @@ func init() {
 		Name:         "Blustersquall",
 		Purpose:      game.Purpose{Answers: game.AnswerRestrict},
 		Completeness: effects.CompletenessFull,
-		Targets:      effects.TargetCreature("target creature you don't control", effects.OpponentControls()),
+		Targets:      effects.TargetCreature("target creature you don't control", effects.YouDontControl()),
 		AlternativeCosts: []game.AlternativeCost{
 			effects.Overload("{3}{U}"),
 		},

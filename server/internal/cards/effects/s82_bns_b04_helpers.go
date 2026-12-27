@@ -13,8 +13,8 @@ import (
 // s82Bns04DerivedFromOwnBasicLands is Star Compass's DerivedMatch: "a basic
 // land you control" — Reflecting Pool's DerivedFromOwnLands narrowed to
 // basics. Pair it with DerivedColorsOnly: "any color" cannot make {C}.
-func S82Bns04DerivedFromOwnBasicLands() func(game.Card, uuid.UUID) bool {
-	return func(c game.Card, controller uuid.UUID) bool {
+func S82Bns04DerivedFromOwnBasicLands() func(*game.Game, game.Card, uuid.UUID) bool {
+	return func(_ *game.Game, c game.Card, controller uuid.UUID) bool {
 		return c.Controller == controller && c.IsLand() && c.HasSupertype("Basic")
 	}
 }

@@ -36,7 +36,7 @@ func init() {
 			effects.Mode("Until end of turn, any number of target lands you control become 1/1 Elemental creatures with vigilance, indestructible, and haste. They're still lands.",
 				effects.TargetPermanent("any number of target lands you control", effects.Land(), effects.YouControl()).WithCount(0, 0)),
 			effects.Mode("Choose target creature you don't control. Each creature you control deals damage equal to its power to that creature.",
-				effects.TargetCreature("target creature you don't control", effects.OpponentControls())),
+				effects.TargetCreature("target creature you don't control", effects.YouDontControl())),
 		).OrUpToIf(2, effects.YouControlACommander),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if ctx.HasMode(0) {

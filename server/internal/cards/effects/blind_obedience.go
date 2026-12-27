@@ -39,7 +39,7 @@ func OpponentsArtifactsAndCreaturesEnterTapped(name string) game.ReplacementEffe
 				return false
 			}
 			entering, ok := g.LookupCardForEffect(ev.CardID)
-			if !ok || entering.Controller == src.Controller {
+			if !ok || !g.IsOpponent(src.Controller, entering.Controller) {
 				return false
 			}
 			return entering.IsCreature() || entering.IsArtifact()

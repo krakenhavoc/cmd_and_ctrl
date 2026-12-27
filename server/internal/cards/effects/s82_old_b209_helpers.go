@@ -41,7 +41,7 @@ func OldB209HallarKicked(g *game.Game, item *game.StackItem) error {
 // source's controller, was dealt damage (B28CreatureWasDealtDamage).
 func OldB209OpponentCreatureDealtDamage(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 	c, ok := B28CreatureWasDealtDamage(ev, g)
-	return ok && c.Controller != source.Controller
+	return ok && g.IsOpponent(source.Controller, c.Controller)
 }
 
 // OldB209LoreCounterOnTarget puts a lore counter on the first still-legal target.

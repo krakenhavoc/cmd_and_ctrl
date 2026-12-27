@@ -89,6 +89,6 @@ var (
 	// the body's Params. An on-disk key.
 	s82OldB40SonataDamageBody = game.ReflexiveBody("flamethrower-sonata/damage", effects.BreechesBlastEffect,
 		effects.ConstTargets(func() *game.TargetSpec {
-			return effects.TargetPermanent("target creature or planeswalker you don't control", effects.Or(effects.Creature(), effects.Planeswalker()), effects.OpponentControls())
+			return effects.TargetPermanent("target creature or planeswalker you don't control", effects.Or(effects.Creature(), effects.Planeswalker()), effects.YouDontControl())
 		}))
 )

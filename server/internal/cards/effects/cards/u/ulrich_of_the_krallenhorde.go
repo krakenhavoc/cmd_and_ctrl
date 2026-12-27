@@ -23,7 +23,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{pump, effects.TransformAtUpkeepIfNoSpellsLastTurn("Ulrich of the Krallenhorde")},
 	})
 	fight := effects.On(game.EventTransform, effects.ThisTransformedInto(1), "Ulrich, Uncontested Alpha — fight a non-Werewolf", effects.B30SourceFightsFirstLegalTarget)
-	fight.Targets = effects.TargetCreature("target non-Werewolf creature you don't control", effects.Not(effects.HasSubtype("Werewolf")), effects.OpponentControls())
+	fight.Targets = effects.TargetCreature("target non-Werewolf creature you don't control", effects.Not(effects.HasSubtype("Werewolf")), effects.YouDontControl())
 	effects.Register(effects.Spec{OracleID: oracle + "#1", Name: "Ulrich, Uncontested Alpha", Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{effects.Optional(fight, "Ulrich, Uncontested Alpha — fight?"), effects.TransformAtUpkeepIfAPlayerCastTwoSpellsLastTurn("Ulrich, Uncontested Alpha")},
 	})

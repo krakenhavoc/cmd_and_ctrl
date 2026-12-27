@@ -41,7 +41,7 @@ func init() {
 					return false
 				}
 				land, ok := g.LookupCardForEffect(ev.CardID)
-				if !ok || !land.IsLand() || land.Controller == source.Controller {
+				if !ok || !land.IsLand() || !g.IsOpponent(source.Controller, land.Controller) {
 					return false
 				}
 				theirs, mine := 0, 0

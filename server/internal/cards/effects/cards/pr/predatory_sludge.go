@@ -24,7 +24,7 @@ func init() {
 		Name:            "Predatory Sludge",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"menace"},
-		AsEnters:        effects.ChooseRequiredPermanentAsEnters("Predatory Sludge — choose a permanent you don't control", effects.OpponentControls()),
+		AsEnters:        effects.ChooseRequiredPermanentAsEnters("Predatory Sludge — choose a permanent you don't control", effects.YouDontControl()),
 		Triggered: []game.TriggeredAbility{
 			effects.WhenTheChosenPermanentIsPutIntoAGraveyard("Predatory Sludge — conjure a card named Predatory Sludge into your hand",
 				effects.Do(effects.CheckConjure("Predatory Sludge",

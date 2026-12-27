@@ -53,7 +53,7 @@ func init() {
 			return game.PhaseOf(g.Turn.Step) == game.PhaseCombat
 		},
 		CastConditionLabel: "Cast this spell only during combat.",
-		Targets:            effects.TargetCreature("target creature you don't control", effects.OpponentControls()),
+		Targets:            effects.TargetCreature("target creature you don't control", effects.YouDontControl()),
 		Purpose:            game.Purpose{Answers: game.AnswerRemove},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			target := effects.FirstLegalBattlefieldTarget(ctx)

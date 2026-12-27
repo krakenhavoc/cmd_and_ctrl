@@ -32,7 +32,7 @@ func OpponentsCreatureEntered(ev game.Event, source *game.Card, _ game.Character
 		return false
 	}
 	c, ok := g.LookupCardForEffect(ev.CardID)
-	if !ok || !c.IsCreature() || c.Controller == source.Controller {
+	if !ok || !c.IsCreature() || !g.IsOpponent(source.Controller, c.Controller) {
 		return false
 	}
 	p := g.PlayerByIDForEffect(c.Controller)

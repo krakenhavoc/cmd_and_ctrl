@@ -36,7 +36,7 @@ func init() {
 				effects.TargetCreature("target creature you control", effects.YouControl()),
 				pathsOfTuinvaleBounce(pathsOfTuinvaleLessTail)),
 			effects.ModeDoing("Return target creature you don't control to its owner's hand. That card perpetually gains \"This spell costs {1} more to cast.\"",
-				effects.TargetCreature("target creature you don't control", effects.OpponentControls()),
+				effects.TargetCreature("target creature you don't control", effects.YouDontControl()),
 				pathsOfTuinvaleBounce(pathsOfTuinvaleMoreTail)),
 		),
 	})

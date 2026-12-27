@@ -24,7 +24,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WhenThisEnters("Pheres-Band Brawler — it fights up to one target creature you don't control", effects.ItFightsTheFirstTarget),
-				effects.TargetCreature("up to one target creature you don't control", effects.OpponentControls()).WithCount(0, 1)),
+				effects.TargetCreature("up to one target creature you don't control", effects.YouDontControl()).WithCount(0, 1)),
 		},
 	})
 }

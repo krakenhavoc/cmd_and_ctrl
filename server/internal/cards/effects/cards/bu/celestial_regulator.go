@@ -41,7 +41,7 @@ func init() {
 					}
 					return effects.TapAndFreeze{Targets: []uuid.UUID{id}, Label: "Celestial Regulator — doesn't untap during its controller's next untap step"}.Apply(ctx)
 				}),
-				effects.TargetCreature("target creature you don't control", effects.OpponentControls())),
+				effects.TargetCreature("target creature you don't control", effects.YouDontControl())),
 		},
 	})
 }

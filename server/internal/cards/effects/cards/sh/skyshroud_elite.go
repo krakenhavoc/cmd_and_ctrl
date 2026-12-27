@@ -41,7 +41,7 @@ func init() {
 // `you` controls a land that is not basic.
 func skyshroudEliteOpponentHasNonbasicLand(g *game.Game, you uuid.UUID) bool {
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.Controller != you && c.IsLand() && !c.HasSupertype("basic") {
+		if g.IsOpponent(you, c.Controller) && c.IsLand() && !c.HasSupertype("basic") {
 			return true
 		}
 	}

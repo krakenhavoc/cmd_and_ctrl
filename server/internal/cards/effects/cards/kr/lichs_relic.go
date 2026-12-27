@@ -61,7 +61,7 @@ func lichsRelicClause(opponents int) *game.TargetSpec {
 func lichsRelicMayPay(g *game.Game, item *game.StackItem) error {
 	var opponents []uuid.UUID
 	for _, p := range g.Seats {
-		if p != nil && !p.Eliminated && p.ID != item.Controller {
+		if p != nil && !p.Eliminated && g.IsOpponent(item.Controller, p.ID) {
 			opponents = append(opponents, p.ID)
 		}
 	}

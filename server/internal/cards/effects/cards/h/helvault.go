@@ -38,7 +38,7 @@ func init() {
 				Label:   "{7}, {T}: Exile target creature you don't control.",
 				Purpose: game.Purpose{Answers: game.AnswerRemove},
 				Cost:    effects.Plus(effects.ManaCost("{7}"), effects.TapCost()),
-				Targets: effects.TargetCreature("target creature you don't control", effects.OpponentControls()),
+				Targets: effects.TargetCreature("target creature you don't control", effects.YouDontControl()),
 				Effect:  effects.FearOfAbductionExile,
 			},
 		},

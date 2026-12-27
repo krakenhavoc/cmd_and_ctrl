@@ -74,11 +74,11 @@ func init() {
 					ctx := effects.NewContext(g, item)
 					self := item.SourceCardID
 					exileSelf := !ctx.IsNewSourceObject(self)
-					return effects.ExileAllMatching{Match: func(_ *game.Game, _ uuid.UUID, c game.Card) bool {
+					return effects.ExileAllMatching{Match: func(g *game.Game, _ uuid.UUID, c game.Card) bool {
 						if c.InstanceID == self {
 							return exileSelf
 						}
-						return c.IsCreature() && c.Controller != item.Controller
+						return c.IsCreature() && g.IsOpponent(item.Controller, c.Controller)
 					}}.Apply(ctx)
 				},
 			},

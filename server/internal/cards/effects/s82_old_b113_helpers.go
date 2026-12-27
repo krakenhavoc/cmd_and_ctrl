@@ -139,7 +139,7 @@ var s82OldB113CounterPick = game.RegisterChooseCardsThen("choose-cards/s82-old-b
 // opponent of `you` controls has a bounty counter on it.
 func S82OldB113BountyOnOpponentsPermanent(g *game.Game, you uuid.UUID) bool {
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.Controller != you && c.Counters["bounty"] > 0 {
+		if g.IsOpponent(you, c.Controller) && c.Counters["bounty"] > 0 {
 			return true
 		}
 	}

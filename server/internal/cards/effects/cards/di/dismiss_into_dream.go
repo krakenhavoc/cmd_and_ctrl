@@ -20,8 +20,8 @@ import (
 //
 // No simplification.
 func init() {
-	opponentsCreatures := func(target *game.Card, _ *game.Game, source *game.Card) bool {
-		return target.IsCreature() && target.Controller != source.Controller
+	opponentsCreatures := func(target *game.Card, g *game.Game, source *game.Card) bool {
+		return target.IsCreature() && g.IsOpponent(source.Controller, target.Controller)
 	}
 	effects.Register(effects.Spec{
 		OracleID:     "b76566a9-f998-4a20-b073-4b60862843c9",

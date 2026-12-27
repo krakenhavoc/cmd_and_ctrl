@@ -40,8 +40,8 @@ func init() {
 			{
 				Label: "Survivors your opponents control can't block.",
 				Layer: game.Layer6Ability,
-				AppliesTo: func(target *game.Card, _ *game.Game, source *game.Card) bool {
-					return target.IsCreature() && target.Controller != source.Controller &&
+				AppliesTo: func(target *game.Card, g *game.Game, source *game.Card) bool {
+					return target.IsCreature() && g.IsOpponent(source.Controller, target.Controller) &&
 						target.HasSubtype(source.TextSubtype("Survivor"))
 				},
 				Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {

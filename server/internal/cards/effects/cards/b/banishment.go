@@ -48,7 +48,7 @@ func init() {
 				}
 				ids := []uuid.UUID{victim}
 				for _, o := range g.BattlefieldCardsForEffect() {
-					if o.InstanceID != victim && o.Controller != item.Controller && !o.IsLand() && o.Name == c.Name {
+					if o.InstanceID != victim && g.IsOpponent(item.Controller, o.Controller) && !o.IsLand() && o.Name == c.Name {
 						ids = append(ids, o.InstanceID)
 					}
 				}

@@ -19,8 +19,8 @@ func IfAnOpponentsCreatureAttacksAllTheirCreaturesAttack() game.StaticAbility {
 	return game.StaticAbility{
 		Layer: game.Layer6Ability,
 		Label: "If a creature an opponent controls attacks, all creatures that opponent controls attack if able.",
-		AppliesTo: func(target *game.Card, _ *game.Game, source *game.Card) bool {
-			return target.IsCreature() && target.Controller != uuid.Nil && target.Controller != source.Controller
+		AppliesTo: func(target *game.Card, g *game.Game, source *game.Card) bool {
+			return target.IsCreature() && target.Controller != uuid.Nil && g.IsOpponent(source.Controller, target.Controller)
 		},
 		Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, source *game.Card) {
 			r := requirementFrom(source, uuid.Nil)

@@ -46,7 +46,7 @@ func init() {
 					return false
 				}
 				c, ok := g.LookupCardForEffect(ev.Target)
-				if !ok || c.Controller == source.Controller || c.Counters["bounty"] <= 0 {
+				if !ok || !g.IsOpponent(source.Controller, c.Controller) || c.Counters["bounty"] <= 0 {
 					return false
 				}
 				return c.IsCreature() || c.IsPlaneswalker()

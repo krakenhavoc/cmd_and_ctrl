@@ -40,7 +40,7 @@ func kaimaEndStep(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
 	var goaded []uuid.UUID
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.Controller == item.Controller || !c.IsCreature() {
+		if !g.IsOpponent(item.Controller, c.Controller) || !c.IsCreature() {
 			continue
 		}
 		for _, a := range g.BattlefieldCardsForEffect() {

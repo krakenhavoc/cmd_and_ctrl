@@ -22,7 +22,7 @@ func F221PreventOneDamageToYou(label string) game.ReplacementEffect {
 				return false
 			}
 			ch, ok := DamageSourceCharacteristics(ev, g)
-			return ok && ch.Controller != src.Controller && ch.Controller != uuid.Nil
+			return ok && g.IsOpponent(src.Controller, ch.Controller) && ch.Controller != uuid.Nil
 		},
 		Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 			ev.DamageAmount--
