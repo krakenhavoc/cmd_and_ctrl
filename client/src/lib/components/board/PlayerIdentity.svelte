@@ -51,7 +51,7 @@
   import { presenceChip, standInSinceText } from "../../away";
   import { voiceSeatBadge, voiceSeats } from "../../voiceRoom";
   import { L } from "../../labels";
-  import type { InfluenceMark } from "../../teams";
+  import type { InfluenceMark, StarMark } from "../../teams";
   import { freeStickerCount, sheetsTitle, ticketCostText } from "../../stickers";
 
   type ActionSender = (type: ActionType, params?: ActionPayload["params"], player?: string) => void;
@@ -107,6 +107,11 @@
     // the table's limit and the commanders' names, so the caller, who has
     // the view, passes it.
     damageMark?: readonly PlayerKeywordBadge[];
+    // #8524 (ADR 0252 §5): at a Star table, whether this opponent is one
+    // of the viewer's enemies or an ally (teams.ts starMark), and the
+    // names of this seat's own two enemies.
+    star?: StarMark | null;
+    starEnemies?: readonly string[];
   }
 
   const {
@@ -129,6 +134,8 @@
     influence = null,
     rangeNames = [],
     damageMark = [],
+    star = null,
+    starEnemies = [],
   }: Props = $props();
 
   // The steppers and marker toggles are for a seat still in the game
@@ -392,6 +399,21 @@
     <span class="name" data-dice-avoid title={ownLabel}>{displayLabel}</span>
     <!-- #8521 (ADR 0248): the seat's Two-Headed Giant team. Teammates
          share their life and poison, so both show the team's totals. -->
+    {#if star}
+      <!-- #8524 (ADR 0252): a Star table. Your enemies are the two players
+           not beside you; you win once both are out. -->
+      <span
+        class="tag star"
+        class:enemy={star === "enemy"}
+        data-dice-avoid
+        data-star={star}
+        title={(star === "enemy"
+          ? "one of your two enemies: you win once both are out"
+          : "sits beside you: still an opponent, but their departure doesn't win you the game") +
+          (starEnemies.length > 0 ? `. Their enemies: ${starEnemies.join(" and ")}` : "")}
+        >{star === "enemy" ? L.starEnemy : L.starAlly}</span
+      >
+    {/if}
     {#if seat.team && seat.range_of_influence}
       <!-- #8523 (ADR 0250): an Emperor table's team and role. Nothing is
            shared; the team loses when its emperor does (CR 809.5b). -->
@@ -1620,6 +1642,15 @@
   }
   .tag.range.out {
     opacity: 0.7;
+  }
+  .tag.star {
+    margin-top: 0;
+    margin-bottom: 2px;
+    color: var(--fg-dim);
+  }
+  .tag.star.enemy {
+    color: var(--danger);
+    border-color: rgba(255, 122, 122, 0.4);
   }
   .tag.host {
     display: inline-flex;

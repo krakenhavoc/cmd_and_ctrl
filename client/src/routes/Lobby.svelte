@@ -36,7 +36,7 @@
     type UploadDeckResponse,
   } from "../lib/api";
   import { inviteURL, reclaimURL, spectatorInviteURL, navigate, route } from "../lib/router";
-  import { emperorOffered, twoHeadedGiantOffered } from "../lib/env";
+  import { emperorOffered, starOffered, twoHeadedGiantOffered } from "../lib/env";
   import { L } from "../lib/labels";
   import { canArrangeTeams, roleOfTableSeat, swapOptions, teamOfTableSeat } from "../lib/teams";
   import NewTableRow from "../lib/components/NewTableRow.svelte";
@@ -345,6 +345,9 @@
   let wantTwoHeadedGiant = $state(false);
   // #8523 (ADR 0250): an Emperor table, where the server offers it.
   let wantEmperor = $state(false);
+  // #8524 (ADR 0252): a Star table, five seats, where the server offers
+  // it. One variant at a time (CR 800.2).
+  let wantStar = $state(false);
   // ADR 0222 §1: the new table's format. Commander unless the creator
   // picks another; the last setup is offered only for the format it
   // was captured at, so the two can never disagree.
@@ -755,7 +758,8 @@
         results: $community.results === true && wantResults,
         planechase: wantPlanechase && newFormat === "commander",
         twoHeadedGiant: $twoHeadedGiantOffered && wantTwoHeadedGiant,
-        emperor: $emperorOffered && wantEmperor && !wantTwoHeadedGiant,
+        emperor: $emperorOffered && wantEmperor && !wantTwoHeadedGiant && !wantStar,
+        star: $starOffered && wantStar && !wantTwoHeadedGiant && !wantEmperor,
         casual: wantCasual,
       });
       if (meta.invite_token) recentInvites.set(meta.id, meta.invite_token);
@@ -1817,10 +1821,30 @@
         {/if}
         {#if $emperorOffered}
           <label class="use-setup">
-            <input type="checkbox" bind:checked={wantEmperor} disabled={wantTwoHeadedGiant} />
+            <input
+              type="checkbox"
+              bind:checked={wantEmperor}
+              disabled={wantTwoHeadedGiant || wantStar}
+            />
             <span>
               {L.emperorSetting}
               <span class="setup-sum">six seats, two teams of three, each guarding its emperor</span
+              >
+            </span>
+          </label>
+        {/if}
+        {#if $starOffered}
+          <label class="use-setup">
+            <input
+              type="checkbox"
+              bind:checked={wantStar}
+              disabled={wantTwoHeadedGiant || wantEmperor}
+            />
+            <span>
+              {L.starSetting}
+              <span class="setup-sum"
+                >five seats; your enemies are the two players not beside you, and you win once both
+                are out</span
               >
             </span>
           </label>

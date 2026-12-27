@@ -896,8 +896,16 @@ export interface OutcomeView {
   // left lost at once, CR 104.4a — a draw) or "mandatory_loop" (a loop
   // of only mandatory actions repeated with no way to stop, CR 732.4 —
   // a draw) or "draw_effect" (an effect stated that the game is a draw,
-  // CR 104.4c — Divine Intervention; `source` is its card).
-  cause: "last_standing" | "effect" | "all_lost" | "mandatory_loop" | "draw_effect";
+  // CR 104.4c — Divine Intervention; `source` is its card) or
+  // "star_enemies_out" (a Star table: both of the winner's enemies have
+  // left, ADR 0252 §3).
+  cause:
+    | "last_standing"
+    | "effect"
+    | "all_lost"
+    | "mandatory_loop"
+    | "draw_effect"
+    | "star_enemies_out";
   // The object whose effect won, for an effect win; the loop's card,
   // for a mandatory loop's draw.
   source?: string;
@@ -3431,6 +3439,10 @@ export interface PlayerView {
   // #8605: the opponents seated next to the player, the only ones they
   // may attack (CR 809.3c); absent at a table without the rule.
   attack_neighbours?: string[];
+  // ADR 0252 §5: the player's two enemies at a Star table, the players
+  // not seated next to them, fixed by the starting seats; the player
+  // wins once both have left. Absent at every other table. Public.
+  star_enemies?: string[];
   // S82 #5458 (Rainbow Dash): the player's coolness, a percentage;
   // absent at 0%. Not a counter. Public.
   coolness?: number;
@@ -8224,6 +8236,9 @@ export interface TableSettingsView {
   // ADR 0250: the Emperor option (CR 809). Absent is off. Fixed once the
   // game is active; the lobby refuses it until the board draws six seats.
   emperor?: boolean;
+  // ADR 0252: the Star option. Absent is off. Fixed once the game is
+  // active.
+  star?: boolean;
   // ADR 0222 §1: the table's format, "standard", or absent for
   // Commander, the default. Chosen when the table is made; read it
   // through formatOf (formats.ts).

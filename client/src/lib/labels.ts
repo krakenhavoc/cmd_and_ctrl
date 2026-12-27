@@ -779,6 +779,27 @@ export const LABEL_SPECS = {
     owners: [`${BOARD}PlayerIdentity.svelte`],
     doc: "the tag on an opponent's seat at an Emperor table outside your range of influence: you can't target them or what they control (CR 801.4, #8605)",
   }),
+  starSetting: label({
+    name: "Star variant",
+    kind: "text",
+    role: "checkbox",
+    owners: ["lib/components/TableSettingsPanel.svelte", "routes/Lobby.svelte"],
+    doc: "the Star table option (#8524, ADR 0252): the new-table form's box and the table settings switch, five seats where each player's enemies are the two not beside them; locked once the game starts; drawn only where the server offers it",
+  }),
+  starEnemy: label({
+    name: "Enemy",
+    kind: "text",
+    role: "generic",
+    owners: [`${BOARD}PlayerIdentity.svelte`],
+    doc: "the tag on an opponent's seat at a Star table who is one of your two enemies, the players not beside you: you win once both are out (ADR 0252 §2)",
+  }),
+  starAlly: label({
+    name: "Ally",
+    kind: "text",
+    role: "generic",
+    owners: [`${BOARD}PlayerIdentity.svelte`],
+    doc: "the tag on an opponent's seat at a Star table who sits beside you: still an opponent, but their departure doesn't win you the game (ADR 0252 §2)",
+  }),
   teamName: dynamicLabel({
     stem: "Team ",
     match: "prefix",
