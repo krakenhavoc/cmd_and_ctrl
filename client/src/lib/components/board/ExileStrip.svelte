@@ -57,6 +57,7 @@
   import { settings } from "../../settings";
   import { fetchAutoTapPreview, type AutoTapPreview } from "../../api";
   import { cardImageURL } from "../../cardImage";
+  import { PLAYS_HELD_REASON, playsHeld } from "../../dock";
   import {
     CAST_ZONE_MARGIN_PX,
     IDLE,
@@ -200,6 +201,8 @@
   // #2202: castStripLegality, which asks a commander the command zone
   // panel's own gate.
   function legalityFor(e: CastStripEntry): Legality {
+    // #8886: nothing here is cast while a cost sheet is open, as in the hand.
+    if ($playsHeld) return { legal: false, reason: PLAYS_HELD_REASON };
     return castStripLegality(e, view, viewerID);
   }
 
@@ -557,13 +560,17 @@
         <Card
           card={e.card}
           showManaCost={badge === null}
-          ready={legal.castableFrom(e.card.instance_id, e.zone)}
+          ready={!$playsHeld && legal.castableFrom(e.card.instance_id, e.zone)}
           readyZone={e.zone}
           {legal}
           onClick={leg.legal && onCastCard ? () => cast(e) : undefined}
           onCastAnyway={castAnywayHere(e) ? () => castAnyway(e) : undefined}
-          castAnywayBlocked={castAnywayHere(e) ? castStripCastAnywayBlocked(e, view, viewerID) : ""}
-          onActivateAbility={activateFor(e)}
+          castAnywayBlocked={castAnywayHere(e)
+            ? $playsHeld
+              ? PLAYS_HELD_REASON
+              : castStripCastAnywayBlocked(e, view, viewerID)
+            : ""}
+          onActivateAbility={$playsHeld ? undefined : activateFor(e)}
           {sorcerySpeedBlocked}
           {legalGate}
         />

@@ -133,7 +133,7 @@
     type Span,
   } from "../../boardExpand";
   import { seatSelector } from "../../boardAnchor";
-  import { currentDockRequest, dockKeyFor } from "../../dock";
+  import { currentDockRequest, dockKeyFor, playsHeld } from "../../dock";
   import { foreignModalOpen } from "../../modalLayers";
   import { onDestroy, tick, untrack } from "svelte";
   import { get } from "svelte/store";
@@ -2144,6 +2144,15 @@
   // ADR 0118 §2 (owner decision 6): "Cast anyway (pay on paper)" asks
   // first. The row (Hand, the strip, the command zone panel, the admin
   // menu) only sets castAnywayPending; while it is set the dock asks
+  // startPlay is handlePlayCard for a card the player clicked, dragged or
+  // pressed on the table, in a pile or in the zone browser. #8886: it does
+  // nothing while a cost sheet is open. The sheet is not modal, so a click
+  // on a card in hand meant for "Discard a card" used to play it.
+  function startPlay(...args: Parameters<typeof handlePlayCard>): void {
+    if ($playsHeld) return;
+    handlePlayCard(...args);
+  }
+
   // "Cast <card> and pay the rest on paper?". Cast starts the ordinary
   // cast chain with `forceCast`; Cancel and Escape send nothing. The
   // question goes away, also sending nothing, once the card has left the
@@ -2165,7 +2174,8 @@
   $effect(() => {
     const p = $castAnywayPending;
     if (!p) return;
-    if (locateCard(view, p.card.instance_id)?.zone !== p.zone) clearCastAnyway();
+    // #8886: nor is it asked while a cost sheet is open.
+    if ($playsHeld || locateCard(view, p.card.instance_id)?.zone !== p.zone) clearCastAnyway();
   });
 
   // ADR 0131 §4: the card menu's "Pay life for {B}…" row only sets
@@ -4885,7 +4895,7 @@
       {onDeclareAttack}
       {onDeclareBlock}
       onTapToggle={handleTapToggle}
-      onPlayCard={handlePlayCard}
+      onPlayCard={startPlay}
       onDrawCard={handleDrawCard}
       onTargetPlayer={handleTargetPlayer}
       onTargetCard={handleTargetCard}
@@ -4915,7 +4925,7 @@
       {onDeclareAttack}
       {onDeclareBlock}
       onTapToggle={handleTapToggle}
-      onPlayCard={handlePlayCard}
+      onPlayCard={startPlay}
       onDrawCard={handleDrawCard}
       onTargetPlayer={handleTargetPlayer}
       onTargetCard={handleTargetCard}
@@ -6060,7 +6070,7 @@
       sendAction={guardedSendAction}
       onClose={closeZoneBrowser}
       onTargetCard={handleTargetCard}
-      onCastCard={handlePlayCard}
+      onCastCard={$playsHeld ? undefined : startPlay}
       onActivateAbility={handleActivateAbility}
       onActivateManaAbility={(card, index) => handleMenuActivate(card, { kind: "mana", index })}
       sorcerySpeedBlocked={browsedZoneSorcerySpeedBlocked}
