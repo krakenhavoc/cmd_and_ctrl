@@ -16,6 +16,7 @@
   import { keepListFocus } from "../../keepFocus";
   import { L } from "../../labels";
   import {
+    chooserReason,
     deckProblem,
     gameOfText,
     lastGameText,
@@ -193,7 +194,7 @@
     <fieldset class="choice" disabled={!chooser || ready}>
       <legend>Who plays first</legend>
       {#if chooser}
-        <p class="choice-note">You lost the last game, so you choose.</p>
+        <p class="choice-note">{chooserReason(match, viewerSeat)}</p>
         <label>
           <input
             type="radio"
