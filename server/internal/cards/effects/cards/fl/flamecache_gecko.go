@@ -27,7 +27,7 @@ func init() {
 		Name:         "Flamecache Gecko",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.AllOf(effects.Self, func(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WhenThisEntersIf(effects.AllOf(func(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.OpponentLifeLostThisTurn(g, source.Controller) > 0
 			}), "Flamecache Gecko — add {B}{R} (an opponent lost life this turn)",
 				effects.Do(effects.If{

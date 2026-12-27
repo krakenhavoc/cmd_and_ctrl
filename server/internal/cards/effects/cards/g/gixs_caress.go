@@ -2,6 +2,7 @@ package cardsg
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Gix's Caress — Sorcery {2}{B}:
@@ -23,6 +24,7 @@ func init() {
 		Name:         "Gix's Caress",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
+		Purpose:      game.Purpose{Tokens: 1, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, Discards: 1})},
 		// The token waits for the choice from the revealed hand (CR 608.2c, #4155).
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(effects.ChooseNonlandFromTargetedHand),

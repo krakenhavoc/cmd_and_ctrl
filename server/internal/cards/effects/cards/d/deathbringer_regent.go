@@ -31,8 +31,8 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-				return effects.B06SelfETB(ev, source, lki, g) && deathbringerRegentCondition(g, source.InstanceID)
+			effects.WhenThisEntersIf(func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+				return deathbringerRegentCondition(g, source.InstanceID)
 			}, "Deathbringer Regent — destroy all other creatures", func(g *game.Game, item *game.StackItem) error {
 				if !deathbringerRegentCondition(g, item.SourceCardID) {
 					return nil

@@ -104,5 +104,5 @@ func (CondTributeWasntPaid) Condition() (game.FootprintStep, bool) {
 // tribute wasn't paid, <effect>": one ETB trigger whose intervening "if"
 // is checked as it triggers and again as it resolves (CR 603.4).
 func WhenEntersIfTributeWasntPaid(label string, effect Effect) game.TriggeredAbility {
-	return InterveningIf(CondTributeWasntPaid{}, On(game.EventETB, AllOf(Self, TributeWasntPaid), label, effect))
+	return InterveningIf(CondTributeWasntPaid{}, WhenThisEntersIf(AllOf(TributeWasntPaid), label, effect))
 }

@@ -30,7 +30,7 @@ func init() {
 		AlternativeCosts: []game.AlternativeCost{effects.Prowl("{1}{B}")},
 		Static:           []game.StaticAbility{effects.RestrictSelf(game.CantBlock)},
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.InterveningIf(effects.CondThisInYourGraveyard{}, effects.InGraveyard(effects.On(game.EventDealDamage, auntiesSnitchGoblinOrRogueDealtDamage,
+			effects.Optional(effects.InterveningIf(effects.CondThisInYourGraveyard{}, effects.InGraveyard(effects.OnCombatDamage(auntiesSnitchGoblinOrRogueDealtDamage,
 				"Auntie's Snitch — return this card to your hand", effects.ReturnThisCardFromYourGraveyardToHand))),
 				"Auntie's Snitch — return this card to your hand?"),
 		},

@@ -34,8 +34,8 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Purpose:         game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepSacrifice}},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-				return effects.B06SelfETB(ev, source, lki, g) && effects.B16EnteredFromStack(g, source.InstanceID)
+			effects.WhenThisEntersIf(func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+				return effects.B16EnteredFromStack(g, source.InstanceID)
 			}, "Bringer of the Last Gift — each player sacrifices all other creatures; each returns the creature cards that weren't put there this way",
 				bringerOfTheLastGiftResolve),
 		},

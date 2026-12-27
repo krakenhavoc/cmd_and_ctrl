@@ -21,7 +21,7 @@ import (
 // alternative costs (the card's own, which is how the engine knows mutate).
 // A card the catalog does not know has no mutate here.
 func init() {
-	t := effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+	t := effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 		return effects.B36SelfDealtCombatDamageToPlayer(ev, source, g)
 	}, "Otrimi — return target creature card with mutate from your graveyard to your hand",
 		func(g *game.Game, item *game.StackItem) error {

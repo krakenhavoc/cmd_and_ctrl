@@ -28,6 +28,7 @@ func init() {
 		Name:         "Gruesome Discovery",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target player"),
+		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 2}),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			player := effects.TargetedPlayer(ctx)
 			if player == uuid.Nil {

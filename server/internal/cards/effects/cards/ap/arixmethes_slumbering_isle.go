@@ -68,6 +68,10 @@ func init() {
 		Static: []game.StaticAbility{{
 			Label: "Is a land while it has a slumber counter on it.",
 			Layer: game.Layer4Type,
+			// Only its own types, and only by whether a counter is there
+			// (#8616).
+			SelfOnly:        true,
+			WhileOwnCounter: "slumber",
 			AppliesTo: func(target *game.Card, _ *game.Game, source *game.Card) bool {
 				return target.InstanceID == source.InstanceID && target.Counters["slumber"] > 0
 			},
@@ -79,16 +83,7 @@ func init() {
 			},
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.On(game.EventCast, effects.ByYou, "Arixmethes, Slumbering Isle — remove a slumber counter", func(g *game.Game, item *game.StackItem) error {
-				if !effects.B09SourceStillOnBattlefield(g, item) {
-					return nil
-				}
-				c, ok := g.LookupCardForEffect(item.SourceCardID)
-				if !ok || c.Counters["slumber"] <= 0 {
-					return nil
-				}
-				return effects.AddCounter{Target: item.SourceCardID, Kind: "slumber", N: -1}.Apply(effects.NewContext(g, item))
-			}), "Arixmethes — remove a slumber counter?"),
+			effects.Optional(effects.On(game.EventCast, effects.ByYou, "Arixmethes, Slumbering Isle — remove a slumber counter", effects.Do(effects.CounterOffThis{Kind: "slumber", N: 1})), "Arixmethes — remove a slumber counter?"),
 		},
 		ManaAbilities: []effects.ManaAbility{{
 			Cost:     effects.ManaAbilityCost{Tap: true},

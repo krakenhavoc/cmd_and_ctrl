@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/heuristic"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
@@ -93,5 +94,49 @@ func TestAnEmperorCountsMore(t *testing.T) {
 	mine := map[string]*heuristic.SeatEval{"me": {ID: "me", Strength: 10, Emperor: true}, "foe": {ID: "foe", Strength: 10}}
 	if w.ScoreEval(mine, "me") <= w.ScoreEval(evals(false), "me") {
 		t.Error("the bot's own emperor strength should weigh more")
+	}
+}
+
+// hopelessEmperorTable is concede.go's hopeless position at an Emperor
+// table: seat `me` at 1 life with no hand and no creatures, and a 4/4 on
+// seat `killer`.
+func hopelessEmperorTable(turn, me, killer int) aiseat.Input {
+	seats := emperorSeats()
+	seats[me].Life = 1
+	seats[me].Hand.Count = 0
+	v := newView(seats, withBattlefield(creature(cardID(20), killer, "Killer", 4, 4)), withTurn(turn, killer, "upkeep"))
+	return input(me, v, passMove(me))
+}
+
+func concedesWithin3(p *heuristic.Policy, me, killer int) bool {
+	for turn := 1; turn <= 3; turn++ {
+		if p.ShouldConcede(hopelessEmperorTable(turn, me, killer)) {
+			return true
+		}
+	}
+	return false
+}
+
+// CR 809.5b: a team loses when its emperor loses, so an emperor that
+// concedes takes both its generals out. The emperor never scoops while a
+// teammate is still in the game; without the switch it does.
+func TestTheEmperorNeverConcedesForItsTeam(t *testing.T) {
+	if concedesWithin3(emperorPolicy(true), 1, 3) {
+		t.Error("the emperor conceded with both generals still in the game")
+	}
+	if !concedesWithin3(emperorPolicy(false), 1, 3) {
+		t.Error("switch off kept the emperor in; the test no longer shows the difference")
+	}
+}
+
+// CR 809.3c: only an opponent seated next to a player can attack them,
+// so the general on seat 0 is hopeless against a board on seat 5 beside
+// it, and not against one on seat 4, three seats away.
+func TestAGeneralIsHopelessOnlyAgainstItsNeighbour(t *testing.T) {
+	if concedesWithin3(emperorPolicy(true), 0, 4) {
+		t.Error("the general conceded to a board that can't attack it")
+	}
+	if !concedesWithin3(emperorPolicy(true), 0, 5) {
+		t.Error("the general kept playing a lost position against the opponent beside it")
 	}
 }

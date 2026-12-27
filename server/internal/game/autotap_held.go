@@ -591,7 +591,7 @@ type heldScore struct {
 	// held Lightning Bolt and {R}{R}.
 	demand   int
 	coverage int // untapped sources of a colour a held card needs
-	colours  int // colours the untapped plain sources make (follow4, #7248); set only by betterCostedLocked
+	colours  int // colours of the deck the untapped plain sources make (follow4, #7248; tap68, #8559)
 }
 
 func (a heldScore) better(b heldScore) bool {
@@ -735,14 +735,32 @@ func (j *heldJudge) judge(plan tapPlan, sources []tapSource) (heldScore, heldThr
 		sc.left = manaLeftAfter(plan, sources, nil)
 		sc.restricted = manaLeftRestricted(plan, sources)
 	}
+	// tap68 (#8559): last, the colours of the deck the plain sources left
+	// untapped make (follow4's tie-break, #7248), so between two plans
+	// equal on every key above the climb no longer keeps whichever it met
+	// first: Birds of Paradise stays beside a donated Llanowar Elves. Not
+	// for a spell that reads the colours spent (converge, #3853): its wish
+	// ranks first, and the colours it spreads over are what it wants.
+	if len(j.wish.colors()) == 0 && !j.wish.distinct() {
+		sc.colours = coloursLeftAfter(plan, sources)
+	}
 	var need [5]bool
 	var pips [5]int
 	snowPips := 0
 	var alone []heldCard
 	for _, h := range j.held {
-		if j.payable(h, out) {
+		ok := j.payable(h, out)
+		if ok {
 			sc.payable++
 			alone = append(alone, h)
+		}
+		// tap68 (#8560): a held ability adds no colour demand unless what
+		// this plan leaves could pay for it. Castle Ardenvale's {2}{W}{W}
+		// beside two Plains kept them back from a {1}{W}{U} and spent
+		// the only Forest, though neither payment leaves the ability
+		// payable. A card in hand still counts as before.
+		if !ok && h.abilitySource != uuid.Nil {
+			continue
 		}
 		for k, ok := range h.colors {
 			need[k] = need[k] || ok

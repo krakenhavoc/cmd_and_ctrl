@@ -33,11 +33,11 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverThisAttacks("Diviner of Mist — mill four cards, then you may cast an instant or sorcery spell with mana value 4 or less from your graveyard without paying its mana cost",
+			effects.TriggerWithPurpose(effects.WheneverThisAttacks("Diviner of Mist — mill four cards, then you may cast an instant or sorcery spell with mana value 4 or less from your graveyard without paying its mana cost",
 				effects.Do(
 					effects.MillCards{N: 4},
 					effects.Instruction(divinerOfMistOffer),
-				)),
+				)), game.Purpose{Fires: game.FiresSelfAttacks, SelfMills: 4}),
 		},
 	})
 }

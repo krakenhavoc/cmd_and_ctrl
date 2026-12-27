@@ -42,6 +42,7 @@ func init() {
 			effects.UpToOneTargetCreature("up to one target creature"),
 			effects.TargetPlayer("target player"),
 		),
+		Purpose: effects.ForTargets(game.TargetPurpose{Slot: 1, LifeGain: 2}),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {
 				if t, ok := ctx.ClauseTarget(0); ok && t.Kind == game.TargetCard {

@@ -24,9 +24,9 @@ func init() {
 		Name:         "Seeker's Folly",
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
-			effects.ModeDoing("Target opponent discards two cards.",
+			effects.ModeWithPurpose(effects.ModeDoing("Target opponent discards two cards.",
 				effects.TargetPlayer("target opponent", effects.Opponent()),
-				effects.TheModesTargetDiscards(2)),
+				effects.TheModesTargetDiscards(2)), effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 2})),
 			effects.ModeWithPurpose(effects.ModeDoing("Creatures your opponents control get -1/-1 until end of turn.", nil,
 				func(_ *game.StackItem, ctx *effects.Context, _ int) error {
 					return effects.BoostUntilEOT{

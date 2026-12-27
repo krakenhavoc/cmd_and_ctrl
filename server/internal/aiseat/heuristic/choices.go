@@ -496,7 +496,8 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			targets = st.dropUnpaidWard(targets, p.cfg.FaceDownWard)
 			// A suspect or goad by the whole body it turns away.
 			if ch != nil && ch.PickTarget != nil && !ch.PickTarget.Beneficial && goadsPick(st.ownPickText(ch)) {
-				return st.goadTargetsValue(p.cfg, targets, goadOnlyPick(st.ownPickText(ch)), suspectsPick(st.ownPickText(ch))), "pick target: goad the biggest body"
+				text := st.ownPickText(ch)
+				return st.goadTargetsValue(p.cfg, targets, goadOnlyPick(text), suspectsPick(text), cantBlockRider(text)), "pick target: goad the biggest body"
 			}
 		}
 		// #7380: a counter that takes its pick to the power the same
@@ -531,7 +532,8 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		// (destroy_targets.go).
 		// Its own permanent is lost to it, priced as a Harmful pick is.
 		if p.cfg.PriceDestroyIndestructible && st.pickDestroysOnly(p.cfg, ch) {
-			rest, own := st.splitOwn(st.dropIndestructible(targets))
+			// #8643 (team_trigger_losses.go): and the teammate's.
+			rest, own := st.splitOwn(st.dropIndestructible(targets), func(c *protocol.CardView) bool { return p.ownOrMateCard(st, c) })
 			if len(own) > 0 {
 				v, ok := p.triggerTargetValue(st, ch, rest)
 				if !ok {
@@ -541,6 +543,11 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			}
 			targets = rest
 		}
+		// #8643 (team_trigger_losses.go): an exile trigger's pick of the
+		// bot's own or the teammate's permanent is lost.
+		if v, ok := p.exileTriggerOwnValue(st, ch, targets); ok {
+			return v, "pick target: an exile loses our own"
+		}
 		// #7099: a stun at a creature already tapped and stunned does
 		// nothing (stun_picks.go).
 		if st.pickStunsOnly(p.cfg, ch) {
@@ -548,7 +555,7 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			// data55: a stun on the bot's own creature is a loss.
 			var ownLoss float64
 			if p.cfg.StunSparesOwn {
-				targets, ownLoss = st.splitOwnStuns(targets)
+				targets, ownLoss = st.splitOwnStuns(targets, func(c *protocol.CardView) bool { return p.ownOrMateCard(st, c) })
 			}
 			if st.ownStunLock() {
 				return st.lockedStunValue(p.cfg, targets) - ownLoss, "pick target: lock it under the stun lock"
@@ -788,7 +795,7 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			if sign < 0 {
 				// A discard the bot's own payoffs pay for
 				// (discard_payoff.go).
-				v += st.discardPayoff(p.cfg, c) + st.forcedDiscardCredit(p.cfg, c, forced) - st.answerDiscardCost(p.cfg, c) + st.returnCredit(p.cfg, c)
+				v += st.discardPayoff(p.cfg, c) + st.forcedDiscardCredit(p.cfg, c, forced) - st.answerDiscardCost(p.cfg, c) + st.discardBackCredit(p.cfg, c)
 			}
 		}
 		if sign < 0 {
@@ -1799,7 +1806,7 @@ func (st *state) valueKeptInHand(cfg Config, ch *protocol.PendingChoiceView, nam
 			}
 			// Named is discarded: what the bot's own discard payoffs
 			// pay for it (discard_payoff.go) is kept too.
-			kept += st.discardPayoff(cfg, c) + st.forcedDiscardCredit(cfg, c, forced) - st.answerDiscardCost(cfg, c) + st.returnCredit(cfg, c)
+			kept += st.discardPayoff(cfg, c) + st.forcedDiscardCredit(cfg, c, forced) - st.answerDiscardCost(cfg, c) + st.discardBackCredit(cfg, c)
 			continue
 		}
 		if !manifest && strings.Contains(strings.ToLower(ch.Reason), "discard") {

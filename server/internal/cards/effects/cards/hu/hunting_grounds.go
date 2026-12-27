@@ -28,7 +28,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{{
 			Watches: []game.EventKind{game.EventCast},
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return effects.B15OpponentCastSpell(ev, source) && effects.FraThresholdMet(g, source.Controller)
+				return effects.B15OpponentCastSpell(ev, source, g) && effects.FraThresholdMet(g, source.Controller)
 			},
 			Key: "Hunting Grounds — you may put a creature card from your hand onto the battlefield",
 			Effect: func(g *game.Game, item *game.StackItem) error {

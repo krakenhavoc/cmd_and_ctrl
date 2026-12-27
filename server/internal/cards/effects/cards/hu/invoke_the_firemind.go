@@ -31,10 +31,10 @@ func init() {
 				func(_ *game.StackItem, ctx *effects.Context, _ int) error {
 					return effects.DrawCards{N: ctx.X()}.Apply(ctx)
 				}),
-			effects.ModeDoing("Invoke the Firemind deals X damage to any target.", effects.TargetAny(),
+			effects.ModeWithPurpose(effects.ModeDoing("Invoke the Firemind deals X damage to any target.", effects.TargetAny(),
 				effects.RfCreatureBModeTargetDoes(func(ctx *effects.Context, id uuid.UUID) error {
 					return effects.DealDamage{Source: ctx.Source(), Target: id, Amount: ctx.X()}.Apply(ctx)
-				})),
+				})), effects.ForTargets(game.TargetPurpose{Slot: 0, DamageIsX: true})),
 		),
 	})
 }

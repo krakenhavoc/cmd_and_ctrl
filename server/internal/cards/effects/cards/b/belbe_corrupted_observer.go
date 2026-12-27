@@ -1,6 +1,8 @@
 package cardsb
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -30,15 +32,32 @@ func init() {
 				func(g *game.Game, item *game.StackItem) error {
 					n := 0
 					for _, p := range g.Seats {
-						if p.ID != item.Controller && !p.Eliminated && g.TurnTallyFor(p.ID).LifeLost > 0 {
+						if effects.PlayerIsAnOpponent(g, item.Controller, p.ID) && !p.Eliminated && g.TurnTallyFor(p.ID).LifeLost > 0 {
 							n++
 						}
 					}
-					if n == 0 || g.Turn.ActiveSeat < 0 || g.Turn.ActiveSeat >= len(g.Seats) {
+					if n == 0 {
 						return nil
 					}
-					return effects.AddMana{Player: g.Seats[g.Turn.ActiveSeat].ID, Amount: effects.ManaN(2*n, "C")}.Apply(effects.NewContext(g, item))
+					return belbeActivePlayer.Apply(effects.NewContext(g, item),
+						"Belbe, Corrupted Observer — choose the active player who adds the mana", game.ControlForBenefit)
 				}),
 		},
 	})
 }
+
+// belbeActivePlayer adds the mana for the one active player the trigger
+// refers to (CR 805.9: Belbe's controller chooses which, under shared
+// team turns). The count is read again as the mana is added.
+var belbeActivePlayer = effects.TheActivePlayerThen("option-pick/belbe-corrupted-observer-active-player", func(ctx *effects.Context, active uuid.UUID) error {
+	n := 0
+	for _, p := range ctx.Game.Seats {
+		if effects.PlayerIsAnOpponent(ctx.Game, ctx.Controller(), p.ID) && !p.Eliminated && ctx.Game.TurnTallyFor(p.ID).LifeLost > 0 {
+			n++
+		}
+	}
+	if n == 0 {
+		return nil
+	}
+	return effects.AddMana{Player: active, Amount: effects.ManaN(2*n, "C")}.Apply(ctx)
+})

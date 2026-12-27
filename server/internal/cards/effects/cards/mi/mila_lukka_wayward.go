@@ -115,7 +115,7 @@ func init() {
 // an attacker declared by an opponent against a planeswalker the source's
 // controller controls.
 func oldB51OpponentAttacksYourPlaneswalker(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-	if ev.Kind != game.EventAttack || source == nil || ev.Actor == uuid.Nil || ev.Actor == source.Controller {
+	if ev.Kind != game.EventAttack || source == nil || !effects.ActorIsAnOpponent(ev, source, g) {
 		return false
 	}
 	if g.PlayerByIDForEffect(ev.Actor) == nil {

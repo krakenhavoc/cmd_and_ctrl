@@ -57,7 +57,7 @@ func init() {
 // condition: an opponent's end step began and you have lost no life
 // this turn.
 func luminarchAscensionOpponentsEndStepUnscathed(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-	return ev.Actor != uuid.Nil && ev.Actor != source.Controller && luminarchAscensionUnscathed(g, source.Controller)
+	return effects.ActorIsAnOpponent(ev, source, g) && luminarchAscensionUnscathed(g, source.Controller)
 }
 
 // luminarchAscensionUnscathed is "you didn't lose life this turn".

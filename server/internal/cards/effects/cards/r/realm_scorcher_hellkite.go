@@ -34,7 +34,7 @@ func init() {
 		PrintedKeywords: []string{"flying", "haste"},
 		OptionalCosts:   []game.AdditionalCost{effects.G2Bargain()},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.AllOf(effects.Self, effects.DiminisherWitchWasBargained),
+			effects.WhenThisEntersIf(effects.AllOf(effects.DiminisherWitchWasBargained),
 				"Realm-Scorcher Hellkite — add four mana in any combination of colors",
 				effects.Do(effects.AddMana{Produced: effects.AnyCombinationOfColors(4)})),
 		},

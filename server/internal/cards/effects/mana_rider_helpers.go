@@ -54,7 +54,7 @@ func PainRider(n int) func(g *game.Game, controller, source uuid.UUID) error {
 func EachOpponentGainsLifeRider(n int) func(g *game.Game, controller, source uuid.UUID) error {
 	return func(g *game.Game, controller, source uuid.UUID) error {
 		for _, p := range g.Seats {
-			if p == nil || p.Eliminated || p.ID == controller {
+			if p == nil || p.Eliminated || !PlayerIsAnOpponent(g, controller, p.ID) {
 				continue
 			}
 			if err := g.ChangePlayerLifeForEffect(source, p.ID, n); err != nil {

@@ -23,6 +23,7 @@ func init() {
 		XMatters:     true,
 		Completeness: effects.CompletenessFull,
 		Targets:      c15MeteorBlastTargets(),
+		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Damage: 4}),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.B10DamageEachLegalTarget(ctx, 4)
 		},

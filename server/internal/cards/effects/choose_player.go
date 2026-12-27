@@ -82,7 +82,7 @@ func (p PlayerPool) Seats(ctx *Context, chooser uuid.UUID) []uuid.UUID {
 	}
 	out := all[:0:0]
 	for _, id := range all {
-		if id != me {
+		if PlayerIsAnOpponent(ctx.Game, me, id) {
 			out = append(out, id)
 		}
 	}

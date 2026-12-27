@@ -35,9 +35,10 @@ func init() {
 			},
 		}},
 		Triggered: []game.TriggeredAbility{{
-			Watches:   []game.EventKind{game.EventDealDamage},
-			AppliesTo: effects.ThisDealtCombatDamageToACreature,
-			Key:       destroyLabel,
+			Watches:     []game.EventKind{game.EventDealDamage},
+			DamageWatch: game.DamageWatch{CombatOnly: true},
+			AppliesTo:   effects.ThisDealtCombatDamageToACreature,
+			Key:         destroyLabel,
 			Build: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {
 				item := game.NewTriggeredItem(source, destroyLabel)
 				item.Params.Object = effects.DamagedCreatureRef(g, ev.Target)

@@ -31,7 +31,7 @@ func init() {
 				Watches: []game.EventKind{game.EventBecomesTarget},
 				Key:     label,
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-					if ev.StackItemID == uuid.Nil || ev.Actor == uuid.Nil || ev.Actor == source.Controller || ev.CardID == uuid.Nil {
+					if ev.StackItemID == uuid.Nil || !effects.ActorIsAnOpponent(ev, source, g) || ev.CardID == uuid.Nil {
 						return false
 					}
 					c, ok := g.LookupCardForEffect(ev.CardID)

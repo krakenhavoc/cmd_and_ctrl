@@ -134,7 +134,9 @@ import (
 // Damage dealt to each creature goes before a trigger that puts its
 // controller's creature onto the battlefield (#7159, owner decision:
 // Kozilek's Return before Artisan of Kozilek's reanimation); a maker of
-// another player's creature or a token copy keeps its place. The same
+// another player's creature or a token copy keeps its place, and Benthic
+// Anomaly's copy summed from opponents' creatures goes before the damage
+// (#8704: the damage first kills what it would total). The same
 // decision covers its controller's own "destroy all" and "destroy each"
 // (#7674, owner decision of 2026-12-23: Novablast Wurm before Razorkin
 // Hordecaller's Gremlin), not a sweep that exiles, returns, shrinks or
@@ -454,6 +456,13 @@ type TriggerTraits struct {
 	// copy reads the creatures a sweep may kill first) are not one. It
 	// goes after damage dealt to each creature (#7159).
 	MakesOwnCreature bool
+	// CopiesChosenTotal is Benthic Anomaly's "for each opponent, choose a
+	// creature that player controls. Create a token that's a copy of one
+	// of those creatures, except its power is equal to the total power of
+	// those creatures": the creatures still there as it resolves set the
+	// token's size, so it goes before its controller's damage to each
+	// creature (#8704).
+	CopiesChosenTotal bool
 	// DestroysEach is what a "destroy all" or "destroy each" that may
 	// reach its controller's own new creature destroys, "other creatures",
 	// "non-dinosaur creatures", several joined with ";", or "" for none
@@ -608,6 +617,7 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	} else if t.MakesTokens && !t.MakesCreatures && copiesCreature(text) {
 		t.MakesCreatures = true
 	}
+	t.CopiesChosenTotal = has("for each opponent, choose a creature") && (has("copy of") || has("copies of"))
 	// #8472: discover and cascade cast the card they find as they
 	// resolve (CR 701.57a, 702.85a), and that spell resolves before the
 	// rest of the batch, so a creature it finds enters under its
@@ -3281,6 +3291,19 @@ var triggerOrderRules = []triggerOrderRule{
 		// A maker that exiles or returns its controller's own
 		// permanents first keeps its place, as for a destroy (#7875).
 		return b2f(a.DamagesEachCreature && !a.CountsBoard && b.MakesOwnCreature && !b.DamagesEachCreature && !b.MovesOwnPermanents)
+	}},
+	{"a copy summed from opponents' creatures before your damage to each creature", func(a, b TriggerTraits, _ int) float64 {
+		// #8704: Benthic Anomaly's cast trigger before Kozilek's Return's
+		// "5 damage to each creature" (seed 12600102, round 8). The damage
+		// first killed two of the three creatures the copy would have
+		// summed, and the token was a 5/6 instead of about 14/15. The copy
+		// first is never worse against damage: a creature that survives
+		// the damage is still there to choose, and the summed token's
+		// toughness is at least that creature's, so the token survives
+		// too. A destroy-all destroys the token as well, so it keeps its
+		// place. Damage counted by the board (one more creature) keeps
+		// its order.
+		return b2f(a.CopiesChosenTotal && !a.DamagesEachCreature && b.DamagesEachCreature && !b.CountsBoard)
 	}},
 	{"your destroy-all before your new creatures", func(a, b TriggerTraits, _ int) float64 {
 		// #7674, owner decision (2026-12-23), extending #7159's to its

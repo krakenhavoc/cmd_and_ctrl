@@ -26,8 +26,8 @@ func init() {
 		Name:         "Counterbalance",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return source != nil && ev.CardID != uuid.Nil && ev.Actor != uuid.Nil && ev.Actor != source.Controller
+			effects.Optional(effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				return source != nil && ev.CardID != uuid.Nil && effects.ActorIsAnOpponent(ev, source, g)
 			}, "Counterbalance — reveal the top card of your library; counter that spell if it has the same mana value", counterbalanceResolve),
 				"Reveal the top card of your library? If you do, that spell is countered if it has the same mana value."),
 		},

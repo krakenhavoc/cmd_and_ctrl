@@ -108,7 +108,7 @@ func GapB153CreatureWithCounterTargetedBySpell(ev game.Event, source *game.Card,
 	if ev.Kind != game.EventBecomesTarget || ev.CardID == uuid.Nil || ev.TargeterKind != game.StackItemSpell {
 		return false
 	}
-	if ev.Actor == uuid.Nil || ev.Actor == source.Controller || g.PlayerByIDForEffect(ev.Actor) == nil {
+	if !ActorIsAnOpponent(ev, source, g) || g.PlayerByIDForEffect(ev.Actor) == nil {
 		return false
 	}
 	c, ok := g.LookupCardForEffect(ev.CardID)

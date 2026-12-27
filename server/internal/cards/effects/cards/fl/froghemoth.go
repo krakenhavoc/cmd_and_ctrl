@@ -34,9 +34,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"trample", "haste"},
 		Triggered: []game.TriggeredAbility{{
-			Watches:   []game.EventKind{game.EventDealDamage},
-			AppliesTo: effects.ThisDealtCombatDamageToAPlayer,
-			Key:       froghemothLabel,
+			Watches:     []game.EventKind{game.EventDealDamage},
+			DamageWatch: game.DamageWatch{CombatOnly: true},
+			AppliesTo:   effects.ThisDealtCombatDamageToAPlayer,
+			Key:         froghemothLabel,
 			TargetsFrom: func(tc game.TriggerContext, _ *game.Card, _ *game.Game) *game.TargetSpec {
 				n, victim := tc.Event.Amount, tc.Event.Target
 				if n <= 0 || victim == uuid.Nil {

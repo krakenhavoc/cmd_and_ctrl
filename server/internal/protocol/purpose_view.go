@@ -542,6 +542,9 @@ type PurposeView struct {
 	// least this power (#7638): Bitter Work's 4. Not an amount: Priced
 	// ignores it.
 	AttackerMinPower int `json:"attacker_min_power,omitempty"`
+	// FiresIf: the condition a firing also needs, "creature_died",
+	// "land_entered" or "pack_tactics" (#8338). Not an amount.
+	FiresIf string `json:"fires_if,omitempty"`
 	// PerOpponent: one firing does the row's amounts once for each
 	// opponent of its controller (#6659): Adeline's Human for each.
 	PerOpponent bool `json:"per_opponent,omitempty"`
@@ -712,6 +715,10 @@ type PurposeView struct {
 	// abilities give its controller's creatures (#6724): Echoing Assault's
 	// {pump: {keywords: [menace]}, tokens_only: true}.
 	StandingGrant *StandingGrantView `json:"standing_grant,omitempty"`
+	// CommanderGrant, on a card: what a Background gives each commander
+	// creature its controller owns (#8402, ADR 0251). It does nothing
+	// without one, so a reader counts it for the creatures it reaches.
+	CommanderGrant *CommanderGrantView `json:"commander_grant,omitempty"`
 	// HalvesLife: on a combat_damage_to_player row, the player the
 	// source hits loses half their life, rounded up (#6791): Shredder,
 	// Shadow Master's.
@@ -1032,6 +1039,7 @@ func (p *PurposeView) Priced() bool {
 	q.Fires, q.DoublesPlusOneCounters, q.CreatureEntryCounters = "", false, 0
 	q.AttackersAtLeast, q.OncePerTurn, q.CastSpells, q.FiresSubtype = 0, false, "", ""
 	q.AttackerMinPower = 0
+	q.FiresIf = ""
 	// And an attack trigger's counted damage, by the attack it adds to
 	// (#7638, attack_counted_damage.go).
 	q.DamageEachOpponentPerType, q.DamageDefenderPerType = "", ""
@@ -1240,6 +1248,10 @@ func (p *PurposeView) Priced() bool {
 	// A standing grant, by the kill it makes (#6724, standing_grants.go):
 	// the card's cast is priced as before.
 	q.StandingGrant = nil
+	// A Background's grant, by the commander creature it reaches (#8402,
+	// commander_grant.go): the card's cast keeps the price it had, and
+	// the grant is added.
+	q.CommanderGrant = nil
 	// And a hit's halving, by the block it prices (#6791,
 	// block_halving.go): the card's cast is priced as before.
 	q.HalvesLife = false
@@ -1615,6 +1627,21 @@ type StandingGrantView struct {
 	Pump                PumpView `json:"pump"`
 	TokensOnly          bool     `json:"tokens_only,omitempty"`
 	OpponentsLoseFlying bool     `json:"opponents_lose_flying,omitempty"`
+}
+
+// CommanderGrantView is PurposeView.CommanderGrant (#8402, ADR 0251).
+type CommanderGrantView struct {
+	// Pump is what each commander creature itself gets while the grant
+	// stays; absent for none.
+	Pump *PumpView `json:"pump,omitempty"`
+	// Team is what the granted ability gives the creatures of the
+	// commander's controller.
+	Team *StandingGrantView `json:"team,omitempty"`
+	// Does is what one firing of the granted trigger does, its `fires`
+	// how often. AsItEnters: it fires as the creature enters too, and
+	// only then when `does` has no `fires`.
+	Does       *PurposeView `json:"does,omitempty"`
+	AsItEnters bool         `json:"as_it_enters,omitempty"`
 }
 
 // CounterAnthemView is PurposeView.CounterAnthem (#6724).
@@ -2153,6 +2180,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		Fires:                       string(p.Fires),
 		AttackersAtLeast:            p.AttackersAtLeast,
 		AttackerMinPower:            p.AttackerMinPower,
+		FiresIf:                     string(p.FiresIf),
 		PerOpponent:                 p.PerOpponent,
 		OncePerTurn:                 p.OncePerTurn,
 		EnteringCounters:            p.EnteringCounters,
@@ -2214,10 +2242,11 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 	if ca := p.CounterAnthem; ca != nil {
 		v.CounterAnthem = &CounterAnthemView{Kind: ca.Kind, Threshold: ca.Threshold, Pump: PumpView{Power: ca.Pump.Power, Toughness: ca.Pump.Toughness, Keywords: append([]string(nil), ca.Pump.Keywords...)}}
 	}
-	if sg := p.StandingGrant; sg != nil {
-		v.StandingGrant = &StandingGrantView{
-			Pump:       PumpView{Power: sg.Pump.Power, Toughness: sg.Pump.Toughness, Keywords: append([]string(nil), sg.Pump.Keywords...)},
-			TokensOnly: sg.TokensOnly, OpponentsLoseFlying: sg.OpponentsLoseFlying,
+	v.StandingGrant = viewOfStandingGrant(p.StandingGrant)
+	if cg := p.CommanderGrant; cg != nil {
+		v.CommanderGrant = &CommanderGrantView{Team: viewOfStandingGrant(cg.Team), Does: viewOfPurpose(derefPurpose(cg.Does)), AsItEnters: cg.AsItEnters}
+		if pm := cg.Pump; pm.Power != 0 || pm.Toughness != 0 || len(pm.Keywords) > 0 {
+			v.CommanderGrant.Pump = &PumpView{Power: pm.Power, Toughness: pm.Toughness, Keywords: append([]string(nil), pm.Keywords...)}
 		}
 	}
 	if w := p.WinsGame; w != nil {
@@ -2416,6 +2445,17 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		}
 	}
 	return v
+}
+
+// viewOfStandingGrant is sg on the wire, nil for nil.
+func viewOfStandingGrant(sg *game.StandingGrant) *StandingGrantView {
+	if sg == nil {
+		return nil
+	}
+	return &StandingGrantView{
+		Pump:       PumpView{Power: sg.Pump.Power, Toughness: sg.Pump.Toughness, Keywords: append([]string(nil), sg.Pump.Keywords...)},
+		TokensOnly: sg.TokensOnly, OpponentsLoseFlying: sg.OpponentsLoseFlying,
+	}
 }
 
 // derefPurpose is *p, the zero Purpose for nil.

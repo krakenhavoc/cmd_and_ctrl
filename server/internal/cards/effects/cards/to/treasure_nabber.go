@@ -38,7 +38,7 @@ func init() {
 			Watches: []game.EventKind{game.EventManaAbilityActivated},
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if ev.Kind != game.EventManaAbilityActivated || ev.Source == uuid.Nil || ev.Actor == uuid.Nil ||
-					source == nil || ev.Actor == source.Controller {
+					source == nil || !g.IsOpponent(source.Controller, ev.Actor) { // tap73 (#8696): CR 102.3, a teammate is no opponent
 					return false
 				}
 				c, ok := g.LookupCardForEffect(ev.Source)

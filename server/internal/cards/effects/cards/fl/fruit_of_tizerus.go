@@ -26,6 +26,7 @@ func init() {
 		Name:             "Fruit of Tizerus",
 		Completeness:     effects.CompletenessFull,
 		Targets:          effects.TargetPlayer("target player"),
+		Purpose:          effects.ForTargets(game.TargetPurpose{Slot: 0, LifeLoss: 2}),
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Escape("{3}{B}", 3)},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

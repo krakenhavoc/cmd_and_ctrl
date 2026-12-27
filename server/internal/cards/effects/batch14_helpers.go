@@ -104,8 +104,8 @@ func B14SelfOrDragonYouControlEntered(ev game.Event, source *game.Card, g *game.
 // b14OpponentsEndStepBegan is "at the beginning of each opponent's
 // end step" — Archfiend of Depravity. The event's Actor is the
 // active player, whose end step it is.
-func B14OpponentsEndStepBegan(ev game.Event, source *game.Card) bool {
-	return ev.Kind == game.EventBeginEndStep && ev.Actor != uuid.Nil && ev.Actor != source.Controller
+func B14OpponentsEndStepBegan(ev game.Event, source *game.Card, g *game.Game) bool {
+	return ev.Kind == game.EventBeginEndStep && ActorIsAnOpponent(ev, source, g)
 }
 
 // b14PermanentYouControlLeft is Resourceful Defense's condition: a
@@ -207,7 +207,7 @@ func B14CreaturesControlled(g *game.Game, player uuid.UUID) int {
 func B14CardsInOpponentsGraveyards(g *game.Game, controller uuid.UUID) int {
 	n := 0
 	for _, p := range g.Seats {
-		if p == nil || p.ID == controller || p.Graveyard == nil {
+		if p == nil || !PlayerIsAnOpponent(g, controller, p.ID) || p.Graveyard == nil {
 			continue
 		}
 		n += p.Graveyard.Size()

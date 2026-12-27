@@ -36,7 +36,8 @@ func init() {
 			Effect:  effects.ThisGetsUntilEndOfTurn(2, 0, "Rampaging Raptor — +2/+0"),
 		}},
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventDealDamage},
+			Watches:     []game.EventKind{game.EventDealDamage},
+			DamageWatch: game.DamageWatch{CombatOnly: true},
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return ev.Source == source.InstanceID && ev.Target != source.Controller &&
 					effects.CombatDamageToPlayerBy(ev, source.Controller, g)

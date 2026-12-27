@@ -186,8 +186,9 @@ func keyedFrameSample() *ReplacementEvent {
 			Groups: []TokenGroup{{Template: Card{Name: "Zombie"}, Count: 1, Entry: TokenEntryOptions{Tapped: true},
 				CreatedWith: PermissionCardRef{ID: id("tmw"), Epoch: 3}}},
 		}},
-		asCommanderMove: true,
-		commanderAnswer: commanderZoneDecline,
+		asCommanderMove:     true,
+		commanderAnswer:     commanderZoneDecline,
+		oathbreakerDeclined: true,
 		// #4253: a damage event's fields and its tail's data half.
 		DamageSource: id("dmg-src"), DamageTarget: id("dmg-tgt"), DamageAmount: 3, DamageInstance: 12,
 		SourceLKI: &Characteristic{Name: "Nemesis", Colors: []string{"R"}},

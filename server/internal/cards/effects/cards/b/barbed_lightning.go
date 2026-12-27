@@ -28,8 +28,8 @@ func init() {
 		Modes: effects.Entwining(effects.ChooseOne(
 			effects.ModeDoing("Barbed Lightning deals 3 damage to target creature.",
 				effects.TargetCreature("target creature"), barbedLightningDamage),
-			effects.ModeDoing("Barbed Lightning deals 3 damage to target player or planeswalker.",
-				effects.TargetPlayerOrPlaneswalker(), barbedLightningDamage),
+			effects.ModeWithPurpose(effects.ModeDoing("Barbed Lightning deals 3 damage to target player or planeswalker.",
+				effects.TargetPlayerOrPlaneswalker(), barbedLightningDamage), effects.ForTargets(game.TargetPurpose{Slot: 0, Damage: 3})),
 		)),
 	})
 }

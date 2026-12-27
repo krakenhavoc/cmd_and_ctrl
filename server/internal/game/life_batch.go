@@ -230,7 +230,7 @@ func (c *BatchEndCondition) holds(source *Card, g *Game, first Event) bool {
 	}
 	if c.OpponentLostExactly > 0 {
 		for _, seat := range g.Seats {
-			if seat == nil || seat.Eliminated || seat.ID == source.Controller {
+			if seat == nil || seat.Eliminated || !g.IsOpponent(source.Controller, seat.ID) {
 				continue
 			}
 			if g.lifeLostInBatchLocked(seat.ID) == c.OpponentLostExactly {

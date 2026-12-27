@@ -158,7 +158,10 @@ func (p *Policy) openingKeepValue(st *state, lands, spells []*protocol.CardView)
 		}
 	}
 	want := openingLandsWanted(len(lands) + len(spells))
-	surplus := st.landWantedValue(cfg, cfg.LandsWanted)
+	// A late land's price, whatever the library holds: what an opening
+	// hand bottoms is read by openingLandsWanted, not by the top end the
+	// library keeps (LandsWantedReadsLibrary, #8666).
+	surplus := st.w.ManaSource * 0.3
 	// #6768 (Config.OpeningRampCoversLand): kept ramp is the wanted
 	// count's last land.
 	covered := cfg.OpeningRampCoversLand && want >= openingRampCoverFrom && slices.ContainsFunc(spells, func(c *protocol.CardView) bool {

@@ -1,8 +1,6 @@
 package cardsap
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -35,7 +33,7 @@ func init() {
 		},
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventBecomesTarget, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-				return effects.Self(ev, source, lki, g) && ev.Actor != uuid.Nil && ev.Actor != source.Controller &&
+				return effects.Self(ev, source, lki, g) && effects.ActorIsAnOpponent(ev, source, g) &&
 					g.PlayerByIDForEffect(ev.Actor) != nil
 			}, "Ashenmoor Liege — that player loses 4 life", func(g *game.Game, item *game.StackItem) error {
 				who := item.Trigger.Event.Actor

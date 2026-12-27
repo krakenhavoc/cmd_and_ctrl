@@ -26,14 +26,11 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventETB, effects.TrekB46NonHumanCreatureEntered, "Uhura, Xenolinguist — pay {1} to draw a card",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.MayPay{
-						Chooser:  item.Controller,
-						Cost:     "{1}",
-						Question: "Uhura, Xenolinguist — pay {1} to draw a card?",
-						Then:     effects.MayPayDrawACard,
-					}.Apply(effects.NewContext(g, item))
-				}),
+				effects.Do(effects.MayPay{
+					Cost:     "{1}",
+					Question: "Uhura, Xenolinguist — pay {1} to draw a card?",
+					Then:     effects.MayPayDrawACard,
+				})),
 		},
 	})
 }

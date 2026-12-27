@@ -38,7 +38,7 @@ func init() {
 			Label: "Kaito Shizuki emblem",
 			Text:  "Whenever a creature you control deals combat damage to a player, search your library for a blue or black creature card, put it onto the battlefield, then shuffle.",
 			Triggered: []game.TriggeredAbility{
-				effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return effects.CombatDamageToPlayerBy(ev, source.Controller, g)
 				}, "Kaito Shizuki emblem — search your library for a blue or black creature card, put it onto the battlefield, then shuffle",
 					effects.Do(effects.Instruction(func(ctx *effects.Context) error {

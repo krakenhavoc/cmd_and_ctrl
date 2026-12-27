@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "8cd0fcac-800a-431c-aca9-804998704606",
 		Name:         "Mind Ravel",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, Discards: 1})},
 		Targets:      effects.TargetPlayer("target player"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := effects.TargetPlayerDiscards(1)(ctx.Game, item); err != nil {

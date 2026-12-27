@@ -28,7 +28,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.TriggerWithPurpose(effects.Targeting(effects.InterveningIf(effects.CondControlTwoOrMoreOfSubtype("Gate"),
-				effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ControlTwoOrMoreOfSubtype("Gate")),
+				effects.WhenThisEntersIf(effects.AllOf(effects.ControlTwoOrMoreOfSubtype("Gate")),
 					"Ubul Sar Gatekeepers — if you control two or more Gates, target creature an opponent controls gets -2/-2 until end of turn",
 					effects.BoostTargetUntilEOT("Ubul Sar Gatekeepers — -2/-2 until end of turn", -2, -2))),
 				effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())),

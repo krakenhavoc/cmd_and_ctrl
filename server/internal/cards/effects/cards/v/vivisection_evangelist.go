@@ -26,7 +26,7 @@ func init() {
 		PrintedKeywords: []string{"vigilance"},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.InterveningIf(effects.CondCorrupted{}, effects.On(game.EventETB, effects.AllOf(effects.Self, effects.YouAreCorrupted),
+				effects.InterveningIf(effects.CondCorrupted{}, effects.WhenThisEntersIf(effects.AllOf(effects.YouAreCorrupted),
 					"Corrupted — Vivisection Evangelist — destroy target creature or planeswalker an opponent controls",
 					effects.DestroyFirstLegalTarget)),
 				effects.TargetPermanent("target creature or planeswalker an opponent controls", effects.Or(effects.Creature(), effects.Planeswalker()), effects.OpponentControls())),

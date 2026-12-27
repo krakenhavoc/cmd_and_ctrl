@@ -29,8 +29,8 @@ func init() {
 			effects.Targeting(effects.InterveningIf(effects.CondBoard{
 				Name: "you control an artifact",
 				Test: func(ctx *effects.Context) bool { return effects.B03ArtifactsControlled(ctx.Game, ctx.Controller()) > 0 },
-			}, effects.On(game.EventETB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-				return effects.Self(ev, source, lki, g) && effects.B03ArtifactsControlled(g, source.Controller) > 0
+			}, effects.WhenThisEntersIf(func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+				return effects.B03ArtifactsControlled(g, source.Controller) > 0
 			}, "Waylaying Pirates — tap target artifact or creature an opponent controls and put a stun counter on it", effects.TapTargetAndStunIt)),
 				effects.TargetPermanent("target artifact or creature an opponent controls",
 					effects.And(effects.Or(effects.Artifact(), effects.Creature()), effects.OpponentControls()))),

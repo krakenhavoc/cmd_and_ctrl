@@ -77,8 +77,9 @@ func OldB396PolisCrusherTrigger() game.TriggeredAbility {
 		return ok && info.Monstrous
 	}
 	t := game.TriggeredAbility{
-		Watches: []game.EventKind{game.EventDealDamage},
-		Key:     "Polis Crusher — destroy target enchantment that player controls",
+		Watches:     []game.EventKind{game.EventDealDamage},
+		DamageWatch: game.DamageWatch{CombatOnly: true},
+		Key:         "Polis Crusher — destroy target enchantment that player controls",
 		AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 			return ev.Source == source.InstanceID && CombatDamageToPlayerBy(ev, source.Controller, g) && monstrous(g, source)
 		},

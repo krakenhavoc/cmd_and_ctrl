@@ -26,6 +26,14 @@ var keyedFootprintCases = map[string]func(g *Game, src *Card) *StackItem{
 	exaltedPumpBody.key: func(g *Game, src *Card) *StackItem {
 		return exaltedTrigger.Build(Event{Kind: EventAttack, Actor: src.Controller, CardID: src.InstanceID}, src, Characteristic{}, g)
 	},
+	// The probe has attacked seat 1 this combat, so its melee counts one
+	// opponent (#8683).
+	meleePumpBody.key: func(g *Game, src *Card) *StackItem {
+		g.TurnTally.Attacks = append(g.TurnTally.Attacks, AttackRecord{
+			Attacker: src.InstanceID, Epoch: src.ObjectEpoch, Defender: g.Seats[1].ID, PhaseID: g.Turn.PhaseID,
+		})
+		return meleeTrigger.Build(Event{Kind: EventAttack, Actor: src.Controller, CardID: src.InstanceID}, src, Characteristic{}, g)
+	},
 }
 
 // keyedFootprintCasesElsewhere are the bodies whose conformance case
@@ -38,6 +46,9 @@ var keyedFootprintCasesElsewhere = map[string]bool{
 	// suspend's tick a card in exile, in
 	// cards/effects/tests/ex/footprint_conformance_keyed_8488_test.go.
 	"offspring/granted-token": true, "suspend/tick": true,
+	// #8648: evolve's counter needs a creature entering through the real
+	// entry path, in cards/effects/tests/ex/footprint_conformance_evolve_8648_test.go.
+	evolveGrowKey: true,
 }
 
 func TestEveryKeyedFootprintBodyHasAConformanceCase(t *testing.T) {

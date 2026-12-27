@@ -31,8 +31,9 @@ import (
 //
 // Three details are the rule rather than defensive coding:
 //
-//   - "An OPPONENT controls" is `ev.Actor != source.Controller`. Your
-//     own pump spell on your own Sliver does not tax you.
+//   - "An OPPONENT controls" is effects.ActorIsAnOpponent (CR 102.3).
+//     Your own pump spell on your own Sliver does not tax you, nor
+//     does a Two-Headed Giant teammate's.
 //   - It fires per target INSTANCE (CR 115.3), because
 //     EventBecomesTarget is emitted per target slot. A spell that
 //     targets two of your Slivers is taxed twice, and the controller

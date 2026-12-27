@@ -19,11 +19,7 @@ func S82OldB697TargetPlayerSkipsNextCombatThisTurn(_ *game.StackItem, ctx *Conte
 	if ctx.Item != nil {
 		label = ctx.Item.Label
 	}
-	for _, t := range ctx.LegalTargets() {
-		if t.Kind == game.TargetPlayer {
-			ctx.Game.SkipNextCombatPhaseThisTurnForEffect(t.ID, ctx.Source(), label)
-		}
-	}
+	ctx.Game.SkipNextCombatPhaseThisTurnForPlayersForEffect(LegalTargetPlayers(ctx), ctx.Source(), label)
 	return nil
 }
 

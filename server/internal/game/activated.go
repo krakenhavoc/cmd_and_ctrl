@@ -2817,6 +2817,28 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 	if ab.Cost.BottomSelf {
 		asking = append(asking, costCommanderMovesTo(ZoneLibrary, cardID)...)
 	}
+	// #8655, Oathbreaker rule 906.10: at an Oathbreaker table the
+	// Oathbreaker is asked first on its way to a graveyard or exile too:
+	// the sacrifices, the discards and the exiles. See
+	// oathbreakerCostMovesLocked.
+	graveyardBound := append(append(append([]uuid.UUID(nil), sacrifices...), discards...), randoms...)
+	if ab.Cost.GraveyardSelf {
+		graveyardBound = append(graveyardBound, cardID)
+	}
+	exileBound := append(append(append([]uuid.UUID(nil), params.ExilePermanentIDs...), exileNamed...), libraryExiles...)
+	if ab.Cost.ExileSelf {
+		exileBound = append(exileBound, cardID)
+	}
+	if grantor != uuid.Nil {
+		exileBound = append(exileBound, grantor)
+	}
+	if ab.Cost.ExileCards != nil && ab.Cost.ExileCards.ToLibraryBottom {
+		asking = append(asking, g.oathbreakerCostMovesLocked(ZoneLibrary, exiles...)...)
+	} else {
+		exileBound = append(exileBound, exiles...)
+	}
+	asking = append(asking, g.oathbreakerCostMovesLocked(ZoneGraveyard, graveyardBound...)...)
+	asking = append(asking, g.oathbreakerCostMovesLocked(ZoneExile, exileBound...)...)
 	// #2055: an "of an opponent's choice" clause still unanswered parks
 	// the announcement here, where nothing has been paid (CR 601.2c
 	// comes before CR 601.2h): the controller names an opponent and that

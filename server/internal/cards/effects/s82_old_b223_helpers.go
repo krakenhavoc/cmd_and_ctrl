@@ -19,7 +19,7 @@ func OldB223RaidAtYourEndStep(label string, effect Effect) game.TriggeredAbility
 // attacked this turn, <effect>", an intervening "if" read as it enters and
 // again as it resolves.
 func OldB223RaidWhenThisEnters(label string, effect Effect) game.TriggeredAbility {
-	return InterveningIf(AvatarB11CondYouAttacked{}, On(game.EventETB, AllOf(Self, TmcB6YouAttackedThisTurn), label, effect))
+	return InterveningIf(AvatarB11CondYouAttacked{}, WhenThisEntersIf(AllOf(TmcB6YouAttackedThisTurn), label, effect))
 }
 
 // OldB223MayLoot is "you may draw a card. If you do, discard a card" (Sage of

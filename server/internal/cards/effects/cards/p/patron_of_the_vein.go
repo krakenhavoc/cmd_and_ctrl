@@ -27,6 +27,10 @@ import (
 // exile happened.
 //
 // No simplification.
+//
+// The death row is effects.ExileTheDeadCard then
+// effects.CounterOnEachOfTypeYouControl{Subtype: "Vampire"}, so it declares
+// its footprint (#8657).
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "8dbc8fdb-36ce-4f30-b679-9c2029fcd9c6",
@@ -47,16 +51,8 @@ func init() {
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return effects.B33OpponentsCreatureDied(ev, source, g)
 				},
-				Key: "Patron of the Vein — exile the creature and put a +1/+1 counter on each Vampire you control",
-				Effect: func(g *game.Game, item *game.StackItem) error {
-					dead := item.Trigger.Event.CardID
-					if z := g.FindCardZoneForEffect(dead); z != nil && z.Kind == game.ZoneGraveyard {
-						if err := (effects.ExileTarget{Target: dead}).Apply(effects.NewContext(g, item)); err != nil {
-							return err
-						}
-					}
-					return effects.B17PutCounterOnEachVampireYouControl(g, item)
-				},
+				Key:    "Patron of the Vein — exile the creature and put a +1/+1 counter on each Vampire you control",
+				Effect: effects.Do(effects.ExileTheDeadCard{}, effects.CounterOnEachOfTypeYouControl{Subtype: "Vampire"}),
 			},
 		},
 	})

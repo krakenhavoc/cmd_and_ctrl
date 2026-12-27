@@ -23,6 +23,11 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 //     has a use for mana nothing else wants;
 //   - a harm at the bot's own, or a benefit at an opponent's, costs it;
 //   - a benefit at the bot's own keeps the ordinary price.
+//
+// With Config.TeamLosses a harm at the teammate's permanent costs it too
+// (#8620): Bounty Board's payout goes to every opponent of the creature's
+// controller, so on the teammate's creature it pays the other team
+// (CR 810.8a, team_losses.go).
 
 // lastingMarkTiebreak is the share of a permanent's worth that orders the
 // targets of a mark.
@@ -49,7 +54,7 @@ func (p *Policy) lastingMarkValue(st *state, t targetRef, e *protocol.TargetPurp
 		return 0, false
 	}
 	v := p.cfg.OwnPermanentTarget + lastingMarkTiebreak*st.permanentValue(c)
-	if own || !harm {
+	if own || !harm || p.teamLossCard(st, c) {
 		return -v, true
 	}
 	return v, true
