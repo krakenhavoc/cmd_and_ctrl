@@ -104,6 +104,10 @@ type Report struct {
 	// Unknown is the names the card index could not resolve. They are
 	// in no bucket.
 	Unknown []string `json:"unknown"`
+	// Suggestions maps an unknown name to the card it was probably meant
+	// to be, for a report a player asked for (deck.NearestNames). Build
+	// leaves it empty: it reads the whole index for each name.
+	Suggestions map[string]string `json:"suggestions,omitempty"`
 	// Violations is deck.Validate's answer, reported and never
 	// blocking: the checker answers "how much of this is automated",
 	// not "is this legal".
@@ -264,7 +268,7 @@ func BuildWith(idx *cards.Index, d Deck, verdicts map[string]catalog.Entry) (*Re
 		if e.Count <= 0 {
 			continue
 		}
-		c, ok := idx.FindByName(e.Name)
+		c, ok := e.Find(idx)
 		if !ok {
 			n := strings.TrimSpace(e.Name)
 			if k := strings.ToLower(n); !unknownSeen[k] {

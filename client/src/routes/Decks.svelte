@@ -66,6 +66,7 @@
     type DeckRequestResponse,
     type DeckCoverageViolation,
   } from "../lib/deckcheck";
+  import { refusalLines } from "../lib/deckRefusals";
   import {
     decksAccess,
     defaultSaveName,
@@ -136,10 +137,6 @@
 
   function bucketCount(b: CoverageBucket): number {
     return report ? report.copies[b] : 0;
-  }
-
-  function violationLabel(v: DeckCoverageViolation): string {
-    return v.card ? `${v.card}: ${v.message}` : v.message;
   }
 
   // The link the report names, canonical, or the list as pasted: what a
@@ -543,10 +540,10 @@
           </button>
         </div>
       {/if}
-      {#if errorViolations.length > 0}
+      {#if refusalLines(errorViolations, errorMessage).length > 0}
         <ul class="violations">
-          {#each errorViolations as v (v.code + (v.card ?? "") + v.message)}
-            <li>{violationLabel(v)}</li>
+          {#each refusalLines(errorViolations, errorMessage) as line (line)}
+            <li>{line}</li>
           {/each}
         </ul>
       {/if}
@@ -638,8 +635,8 @@
             >
           </p>
           <ul class="violations info">
-            {#each report.violations as v (v.code + (v.card ?? "") + v.message)}
-              <li>{violationLabel(v)}</li>
+            {#each refusalLines(report.violations) as line (line)}
+              <li>{line}</li>
             {/each}
           </ul>
         {/if}
@@ -773,13 +770,15 @@
                 <span class="sec-n">{report.unknown.length}</span>
               </h3>
               <p class="sec-note">
-                The card index couldn't match these names — check the spelling, or they may not be a
-                real Magic card.
+                No card has these names. Check the spelling, and use the English name.
               </p>
             </div>
             <ul class="unknown-list">
               {#each report.unknown as name (name)}
-                <li>{name}</li>
+                <li>
+                  {name}{#if report.suggestions?.[name]}
+                    <span class="maybe">Did you mean {report.suggestions[name]}?</span>{/if}
+                </li>
               {/each}
             </ul>
           </section>
@@ -905,7 +904,7 @@
                         {/each}
                         {#if libReport.unknown.length > 0}
                           <p class="help">
-                            Not found in the card index: {libReport.unknown.join(", ")}
+                            No card has these names: {libReport.unknown.join(", ")}
                           </p>
                         {/if}
                         <!-- ADR 0179: the saved deck as a cart at each shop. -->
@@ -1514,6 +1513,9 @@
     font-size: 12px;
     color: var(--fg-muted);
     overflow-wrap: anywhere;
+  }
+  .unknown-list .maybe {
+    color: var(--fg);
   }
 
   /* --- the library and the pre-built list --------------------------- */

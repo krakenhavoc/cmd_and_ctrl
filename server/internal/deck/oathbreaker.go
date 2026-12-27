@@ -125,7 +125,7 @@ func oathbreakerPoolViolation(c cards.Card, spec game.FormatSpec, casual bool) *
 	return &Violation{
 		Code:    CodeNotLegalInFormat,
 		Card:    c.Name,
-		Message: fmt.Sprintf("%q %s (status: %q)%s", c.Name, why, legal, casualHint),
+		Message: fmt.Sprintf("%q %s: take it out%s", c.Name, why, casualHint),
 	}
 }
 
@@ -289,7 +289,7 @@ func oathbreakerIdentityViolations(main []cards.Card, allowed map[string]struct{
 		vs = append(vs, Violation{
 			Code:    CodeColorIdentity,
 			Card:    c.Name,
-			Message: fmt.Sprintf("%q has color identity %v but your Oathbreaker allows %v", c.Name, c.ColorIdentity, allowedList),
+			Message: offIdentityMessage(c, offIdentity(c, allowed), allowedList, "your Oathbreaker's"),
 		})
 	}
 	return vs
@@ -327,7 +327,7 @@ func signatureSpellIdentityViolations(walkers, spells []cards.Card) []Violation 
 				vs = append(vs, Violation{
 					Code:    CodeColorIdentity,
 					Card:    s.Name,
-					Message: fmt.Sprintf("signature spell %q has color identity %v but your Oathbreaker allows %v", s.Name, s.ColorIdentity, allowedList),
+					Message: "signature spell " + offIdentityMessage(s, offIdentity(s, allowed), allowedList, "your Oathbreaker's"),
 				})
 			}
 		}
