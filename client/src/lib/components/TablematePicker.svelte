@@ -230,7 +230,7 @@
     margin-left: 6px;
     font-size: 10.5px;
     font-weight: 600;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   /* Deliberately the same weight as YourDecksPicker: a short list of
      people, one button, no chrome. */
@@ -285,7 +285,7 @@
   }
   .sub {
     font-size: 11.5px;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .row-actions {
     display: flex;

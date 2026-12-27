@@ -2615,7 +2615,7 @@
     font-size: 10.5px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-weight: 600;
   }
 
@@ -2649,7 +2649,7 @@
     font-weight: 600;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .nt-row {
     flex: 1 1 360px;
@@ -3426,7 +3426,7 @@
     font-weight: 600;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .hname {
     font-weight: 700;

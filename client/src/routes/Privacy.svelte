@@ -458,7 +458,7 @@
     line-height: 1.55;
   }
   dt {
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-family: var(--font-mono);
     font-size: 10.5px;
     letter-spacing: 0.12em;

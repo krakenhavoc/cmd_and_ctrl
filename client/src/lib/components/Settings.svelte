@@ -1823,7 +1823,7 @@
     font-size: 10.5px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-weight: 600;
   }
   section h3:not(:first-child) {
@@ -2264,7 +2264,7 @@
     font-size: 10px;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .sc-row {
     display: flex;

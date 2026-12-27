@@ -95,7 +95,7 @@
     align-items: center;
     gap: 10px;
     font-size: 10px;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     padding: 2px 12px 0;
   }
   /* Beside an avatar on a narrow board (820px) the label goes over the
@@ -121,7 +121,7 @@
   .label {
     white-space: nowrap;
     font-size: 11px;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     line-height: 1;
   }
   .count {
@@ -138,7 +138,7 @@
     border: 1px solid var(--overlay-strong);
     border-radius: 50%;
     background: transparent;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font: inherit;
     font-size: 10px;
     cursor: pointer;
@@ -158,7 +158,7 @@
     border: 1px dashed var(--overlay-strong);
     border-radius: 999px;
     background: transparent;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font: inherit;
     font-size: 10px;
     cursor: pointer;

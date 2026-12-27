@@ -167,7 +167,7 @@
     font-weight: 600;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .coach-min-title {
     flex: 1 1 auto;
@@ -204,7 +204,7 @@
     margin: 0;
     font-size: 12px;
     line-height: 1.4;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .coach-title {
     margin: 0;

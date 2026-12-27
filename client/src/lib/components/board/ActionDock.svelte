@@ -1082,7 +1082,7 @@
     text-overflow: ellipsis;
   }
   .pass-hint {
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .pass-hint.waiting {
     color: var(--fg);
@@ -1092,7 +1092,7 @@
     opacity: 0.85;
   }
   .hold-status {
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-variant-numeric: tabular-nums;
   }
   .hold-line {
@@ -1385,7 +1385,7 @@
     overflow-wrap: anywhere; /* a vote is text a player typed (#8841) */
   }
   .q-detail {
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .dock-row {
     display: flex;
@@ -1421,7 +1421,7 @@
     background: color-mix(in srgb, var(--accent) 24%, transparent);
   }
   .note {
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-weight: 500;
   }
   .seat-dot {
@@ -1435,7 +1435,7 @@
     margin: 0;
     font-size: 0.72rem;
     line-height: 1.35;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .dock-hint.warn {
     color: var(--danger);

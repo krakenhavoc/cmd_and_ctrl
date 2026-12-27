@@ -246,7 +246,7 @@
     font-size: 11px;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .sc-group ul {
     list-style: none;
@@ -287,7 +287,7 @@
   }
   .sc-why {
     font-size: 11px;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-style: italic;
   }
   .sc-warn {
@@ -299,7 +299,7 @@
   }
   .sc-none {
     font-size: 11px;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-style: italic;
   }
   kbd {

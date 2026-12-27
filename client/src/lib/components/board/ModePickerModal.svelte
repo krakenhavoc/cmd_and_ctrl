@@ -288,7 +288,7 @@
   .cost {
     font-family: var(--font-mono);
     font-size: 12px;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     white-space: nowrap;
   }
   .mode-summary {

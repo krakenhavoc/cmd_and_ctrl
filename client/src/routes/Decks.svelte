@@ -1101,7 +1101,7 @@
   .sec-count {
     font-family: var(--font-mono);
     font-size: 12px;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .grow {
     flex: 1;
@@ -1245,7 +1245,7 @@
     align-items: center;
     gap: 4px;
     margin-top: 2px;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-family: var(--font-mono);
     font-size: 11px;
     text-decoration: none;
@@ -1431,14 +1431,14 @@
   }
   .sec-note {
     margin: 0;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-size: 12px;
   }
   .sec-n {
     font-family: var(--font-mono);
     font-size: 11.5px;
     font-weight: 600;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .cards {
     list-style: none;
@@ -1480,7 +1480,7 @@
   .count {
     font-family: var(--font-mono);
     font-size: 11px;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   /* A card's own list. "caveats" is a bucket's class too, on its total above. */
   ul.caveats {
@@ -1567,7 +1567,7 @@
   .cov-detail {
     margin-top: 2px;
     font-size: 11.5px;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .lib-report {
     max-height: 320px;
@@ -1592,7 +1592,7 @@
     color: var(--fg-muted);
   }
   .caveat {
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
 
   @media (max-width: 480px) {

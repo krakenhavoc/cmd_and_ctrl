@@ -427,7 +427,7 @@
     font-size: 13px;
   }
   .dim {
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .notice {
     display: flex;
@@ -510,7 +510,7 @@
     font-size: 10px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     margin-right: 4px;
   }
   .sep {
@@ -553,7 +553,7 @@
     font-size: 9.5px;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     white-space: nowrap;
   }
 
@@ -616,14 +616,14 @@
   }
   .sec-note {
     margin: 0;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-size: 12.5px;
   }
   .sec-n {
     font-family: var(--font-mono);
     font-size: 12px;
     font-weight: 600;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .dot {
     width: 9px;
@@ -787,7 +787,7 @@
     font-size: 10px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .chips {
     display: flex;
@@ -913,7 +913,7 @@
     font-size: 9.5px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .it-missing {
     margin: 0;
@@ -1021,7 +1021,7 @@
     text-decoration: underline;
   }
   .rules {
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
 
   @media (max-width: 760px) {

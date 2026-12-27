@@ -223,7 +223,7 @@
     font-size: 10px;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .admin-page :global(.filters select),
   .admin-page :global(.filters input) {
@@ -269,7 +269,7 @@
     font-weight: 600;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     border-bottom: 1px solid var(--border);
     white-space: nowrap;
   }
@@ -338,7 +338,7 @@
     font-size: 10px;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .admin-page :global(.facts dd) {
     margin: 3px 0 0;
