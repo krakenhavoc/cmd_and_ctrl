@@ -6984,6 +6984,8 @@ func (g *Game) leaveGameLocked(p *Player, cause LossCause, source uuid.UUID) boo
 		CardID: source,
 		Label:  string(cause),
 		Amount: asBegan,
+		// The names the log keeps for what is about to go.
+		PublicNames: g.departingPublicNamesLocked(p),
 	})
 	// #769 / CR 800.4a: everything they own leaves the game, their
 	// control effects end, and anything still controlled by them is
