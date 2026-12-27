@@ -16,7 +16,7 @@ import (
 //	 onto the battlefield."
 //
 // Cellar Door's bottom-card move (index 0 is the bottom); the creature's
-// power is its own printed or current power as a card in the graveyard, and
+// power is read as a card's, a `*` by its own ability (CR 208.2a), and
 // Grenzo's is read as the ability resolves (last known if he is gone).
 func init() {
 	effects.Register(effects.Spec{
@@ -42,7 +42,7 @@ func init() {
 				if !bottom.IsCreature() {
 					return nil
 				}
-				if bottom.Power > effects.B29PowerAsItLastStood(g, item.SourceCardID) {
+				if g.PowerAnywhereForEffect(bottom) > effects.B29PowerAsItLastStood(g, item.SourceCardID) {
 					return nil
 				}
 				// A replacement that sent the card elsewhere leaves nothing here to return.

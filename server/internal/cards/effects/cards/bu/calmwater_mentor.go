@@ -13,7 +13,8 @@ import (
 //	 hand, then shuffle."
 //
 // Imperial Recruiter's tutor with a limit of two and the "you may" prompt.
-// The power check reads the printed value of a card in the library.
+// The power check reads the card in the library, a `*` by its own ability
+// (CR 208.2a).
 //
 // No simplification.
 func init() {
@@ -25,7 +26,7 @@ func init() {
 			effects.WhenThisEnters("Calmwater Mentor — search for up to two creature cards with power 2 or less", func(g *game.Game, item *game.StackItem) error {
 				return effects.SearchLibrary{
 					Player:    item.Controller,
-					Predicate: func(c game.Card) bool { return c.IsCreature() && c.Power <= 2 },
+					Predicate: func(c game.Card) bool { return c.IsCreature() && g.PowerAnywhereForEffect(c) <= 2 },
 					Dest:      game.ZoneHand,
 					Limit:     2,
 					Optional:  true,
