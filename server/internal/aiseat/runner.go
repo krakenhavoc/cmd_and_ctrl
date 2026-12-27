@@ -732,9 +732,7 @@ func (r *Runner) step(ctx context.Context) bool {
 		// look precognitive) is skipped. The stack hold below is a
 		// different wait, for the people reading another seat's item
 		// (ADR 0119 §2), and still applies.
-		if !r.passesQuickly(mv, moves) {
-			r.pace(ctx, started, minThink)
-		}
+		r.pace(ctx, started, r.thinkFor(mv, moves, minThink))
 		if mv.Kind == legal.KindPass && stackHold > 0 && !r.holdForStack(ctx, stackHold) {
 			// The top of the stack changed while this seat waited, so
 			// the pass was decided on a frame that is gone. Report the
@@ -1185,13 +1183,27 @@ func onlyPass(moves []legal.Move) bool {
 	return len(moves) == 1 && moves[0].Kind == legal.KindPass
 }
 
-// passesQuickly reports whether mv is a pass that needs no think time:
-// the seat's one legal move, or a choice to do nothing with an empty
-// stack and no attack to watch (#8944, ADR 0075's 2026-12-27 amendment).
-// Three bots thinking in turn before doing nothing made every empty step
-// of a person's own turn seconds long.
-func (r *Runner) passesQuickly(mv legal.Move, moves []legal.Move) bool {
-	return onlyPass(moves) || (mv.Kind == legal.KindPass && r.room.Game.NothingToWatch())
+// quickPass is the longest a bot waits before choosing to do nothing
+// when there is nothing to watch and a person is waiting on the table. It
+// is not zero because the wait is also what spreads a table's work out
+// (ADR 0148's caps are measured with it).
+const quickPass = 250 * time.Millisecond
+
+// thinkFor is how long mv takes to send at a table whose think time is
+// minThink. A pass that is the seat's one legal move takes none (#2898),
+// and a choice to do nothing with an empty stack and no attack to watch
+// takes quickPass at most (#8944, ADR 0075's 2026-12-27 amendment):
+// three bots thinking in turn before doing nothing made every empty step
+// of a person's own turn seconds long. A table with no person left in the
+// game has nobody to hurry for and keeps its pace.
+func (r *Runner) thinkFor(mv legal.Move, moves []legal.Move, minThink time.Duration) time.Duration {
+	switch {
+	case onlyPass(moves):
+		return 0
+	case mv.Kind == legal.KindPass && r.room.Game.NothingToWatch() && r.room.Game.PersonPlaying():
+		return min(minThink, quickPass)
+	}
+	return minThink
 }
 
 // pace holds the runner so the decision takes at least minThink of

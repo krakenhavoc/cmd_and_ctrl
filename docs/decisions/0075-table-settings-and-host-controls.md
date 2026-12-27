@@ -481,6 +481,9 @@ and corrects one wording. The "no unblock" consequence above no longer holds.
 
 A bot's `MinThink` (§2.2) applied to every decision, passes included, unless passing was its only move (#2898). Bots pass one after another, so three of them could add about 2 s at Normal and 6 s at Slow to each empty step, on a person's own turn too.
 
-- **What changes:** a bot that chooses to pass while the stack is empty and no attack is under way does so at once, at every pace.
+- **What changes:** a bot that chooses to pass while the stack is empty and no attack is under way waits at most 250 ms (nothing at Fast), at every pace.
+- **Only while a person is still in the game.** A table of bots has nobody to hurry for, so it keeps its pace.
 - **What keeps its full time:** every real play; a pass on something on the stack (and ADR 0119's stack hold); and a pass from declare attackers to the end of combat once creatures are attacking, because ADR 0134 relies on that wait to leave the strike on screen.
 - **The cost:** a pause now ends in a play more often than not, so it can hint that a bot is holding something. The wait used to hide that. The owner accepted it for a faster turn.
+
+**Why not zero, and why not at every table.** The wait also spreads out a server's work. Measured on a local server held to 2 CPUs, near ADR 0148's cap: with no wait at any table, 17 four-bot tables used about 1.1-1.3 CPUs, up from 0.7-0.9, and the slowest 5% of people's moves went from 38-140 ms to 88-295 ms. With the rule as written, 19 tables of one person and three bots cost the same as before it (0.4 CPUs, 20-26 ms).

@@ -145,8 +145,8 @@ first release so the wire shape never changes as policies land.
 
 `MinThink` is 700ms for every tier: a fast decision is held so the
 table does not feel precognitive. A seat whose only legal move is to pass has no decision to hide, so it
-passes without the hold (#2898). So does one that chooses to do nothing while the stack is empty and
-no creature is attacking (#8944). A pass during an attack keeps the hold, so the strike stays on screen
+passes without the hold (#2898). One that chooses to do nothing while the stack is empty and
+no creature is attacking waits at most 250ms, as long as a person is still in the game (#8944). A pass during an attack keeps the hold, so the strike stays on screen
 (ADR 0134), and the stack hold below still applies. `MaxThink` is a hard deadline, not a
 target — on expiry the runner takes the fallback answer and logs the
 miss. **The table never waits on a model.**

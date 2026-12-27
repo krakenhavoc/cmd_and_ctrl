@@ -17,8 +17,8 @@ import (
 )
 
 // pass_pacing_internal_test.go pins #2898: a seat whose only legal move
-// is to pass skips MinThink, and #8944: so does one that chooses to pass
-// with an empty stack and no attack under way, while the ADR 0119 §2 stack hold on another
+// is to pass skips MinThink, and #8944: one that chooses to pass with
+// an empty stack and no attack under way waits quickPass at most, while the ADR 0119 §2 stack hold on another
 // seat's item still applies and a window with a real choice is still
 // paced.
 
@@ -208,7 +208,7 @@ func (choosesPass) Decide(_ context.Context, in Input) (Decision, error) {
 	return Decision{Index: PassIndex(in.Moves)}, nil
 }
 
-// #8944: a seat that could play a land and chooses to pass does so at once
+// #8944: a seat that could play a land and chooses to pass does so quickly
 // on an empty stack, and still takes its think time while a creature is
 // attacking or an item is on the stack.
 func TestChosenPassIsQuickOnlyWithNothingToWatch(t *testing.T) {
@@ -247,11 +247,24 @@ func TestChosenPassIsQuickOnlyWithNothingToWatch(t *testing.T) {
 			// A second legal move, so the lone-pass rule cannot answer.
 			moves = append(moves, legal.Move{Kind: legal.KindLand})
 			r := &Runner{room: room, seat: active}
-			if got := r.passesQuickly(moves[pass], moves); got != c.quick {
-				t.Errorf("passesQuickly(pass) = %v, want %v", got, c.quick)
+			want := think
+			if c.quick {
+				want = quickPass
 			}
-			if r.passesQuickly(legal.Move{Kind: legal.KindLand}, moves) {
-				t.Error("a real play skipped its think time")
+			if got := r.thinkFor(moves[pass], moves, think); got != want {
+				t.Errorf("a pass thinks for %v, want %v", got, want)
+			}
+			if got := r.thinkFor(moves[pass], moves, 0); got != 0 {
+				t.Errorf("a pass at the fast pace thinks for %v, want 0", got)
+			}
+			if got := r.thinkFor(legal.Move{Kind: legal.KindLand}, moves, think); got != think {
+				t.Errorf("a real play thinks for %v, want %v", got, think)
+			}
+			for _, p := range g.Seats {
+				p.IsBot = true
+			}
+			if got := r.thinkFor(moves[pass], moves, think); got != think {
+				t.Errorf("a pass at a table of bots thinks for %v, want %v", got, think)
 			}
 		})
 	}
@@ -274,7 +287,7 @@ func TestChosenPassIsQuickOnlyWithNothingToWatch(t *testing.T) {
 		t.Fatalf("fixture drifted: want a chosen pass, got move %d of %+v", idx, moves)
 	}
 	if took := at.Sub(started); took >= 5*think {
-		t.Errorf("a chosen pass on an empty stack took %v; it should not be paced", took)
+		t.Errorf("a chosen pass on an empty stack took %v, want about quickPass", took)
 	}
 	cancel()
 	waitDone(t, r)
