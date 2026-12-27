@@ -29,7 +29,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"menace"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.AllOf(effects.Self, func(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WhenThisEntersIf(effects.AllOf(func(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.OpponentLifeLostThisTurn(g, source.Controller) > 0
 			}), "Vampire Socialite — a +1/+1 counter on each other Vampire you control (an opponent lost life this turn)",
 				effects.Do(effects.If{

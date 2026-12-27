@@ -24,7 +24,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(effects.Targeting(
-				effects.On(game.EventETB, effects.AllOf(effects.Self, pitKeeperFourCreatureCards),
+				effects.WhenThisEntersIf(effects.AllOf(pitKeeperFourCreatureCards),
 					"Pit Keeper — return target creature card from your graveyard to your hand",
 					func(g *game.Game, item *game.StackItem) error {
 						if effects.B11CreatureCardsInGraveyard(g, item.Controller) < 4 {

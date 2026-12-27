@@ -20,7 +20,7 @@ import (
 // resolution still was the second spell, so the check at trigger time is
 // the whole of it.
 func init() {
-	t := effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisWasTheNthSpellYouCast(2)),
+	t := effects.WhenThisEntersIf(effects.AllOf(effects.ThisWasTheNthSpellYouCast(2)),
 		"Codespell Cleric — put a +1/+1 counter on target creature", effects.B36CounterOnChosenAnimal)
 	t.Targets = effects.TargetCreature("target creature")
 	effects.Register(effects.Spec{

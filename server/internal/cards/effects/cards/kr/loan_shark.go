@@ -28,7 +28,7 @@ func init() {
 		SpecialActions: []game.SpecialAction{effects.Plot("{3}{U}")},
 		Triggered: []game.TriggeredAbility{
 			effects.InterveningIf(effects.CondSpellsCast{AtLeast: 2},
-				effects.On(game.EventETB, effects.AllOf(effects.Self, effects.YouHaveCastSpellsThisTurn(2)),
+				effects.WhenThisEntersIf(effects.AllOf(effects.YouHaveCastSpellsThisTurn(2)),
 					"Loan Shark — draw a card (cast two or more spells this turn)",
 					effects.Do(effects.DrawCards{N: 1}))),
 		},

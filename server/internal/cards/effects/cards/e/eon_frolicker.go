@@ -30,7 +30,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.On(game.EventETB, effects.AllOf(effects.Self, effects.GeologicalAppraiserWasCast), label,
+			effects.Targeting(effects.WhenThisEntersIf(effects.AllOf(effects.GeologicalAppraiserWasCast), label,
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					for _, t := range ctx.LegalTargets() {

@@ -29,7 +29,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"haste"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.AllOf(effects.Self, effects.YouHaveDeliriumWhen),
+			effects.WhenThisEntersIf(effects.AllOf(effects.YouHaveDeliriumWhen),
 				name+" — Delirium: creatures with power 2 or less can't block this turn",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)

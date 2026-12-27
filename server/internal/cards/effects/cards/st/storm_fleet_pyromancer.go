@@ -23,7 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.TriggerWithPurpose(effects.Targeting(
-				effects.On(game.EventETB, effects.AllOf(effects.Self, effects.TmcB6YouAttackedThisTurn),
+				effects.WhenThisEntersIf(effects.AllOf(effects.TmcB6YouAttackedThisTurn),
 					"Storm Fleet Pyromancer — Raid: 2 damage to any target",
 					effects.Do(effects.If{Cond: effects.AvatarB11CondYouAttacked{}, Then: []effects.Applier{
 						effects.Instruction(func(ctx *effects.Context) error {

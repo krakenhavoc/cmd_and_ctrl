@@ -28,7 +28,7 @@ func init() {
 		Purpose:       game.Purpose{Tokens: 1},
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{W}")},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedAtLeast(1)),
+			effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedAtLeast(1)),
 				"Phyrexian Warhorse — kicked: create a 1/1 white Soldier creature token",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Soldier"), N: 1})),
 		},

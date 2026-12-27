@@ -55,7 +55,7 @@ func init() {
 		}},
 		Triggered: []game.TriggeredAbility{
 			pullOfTheMistMoonExile(label),
-			effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedAtLeast(1)),
+			effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedAtLeast(1)),
 				"Pull of the Mist Moon — choose a nonland permanent card in your hand; it perpetually gains an enters-exile ability",
 				pullOfTheMistMoonPick),
 		},

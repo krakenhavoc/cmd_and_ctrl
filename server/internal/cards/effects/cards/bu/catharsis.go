@@ -39,10 +39,10 @@ func init() {
 			effects.Evoke("{R/W}{R/W}"),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.AllOf(effects.Self, effects.DeceitSpent("W")),
+			effects.WhenThisEntersIf(effects.AllOf(effects.DeceitSpent("W")),
 				"Catharsis — create two 1/1 green and white Kithkin creature tokens",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 green and white Kithkin"), N: 2})),
-			effects.On(game.EventETB, effects.AllOf(effects.Self, effects.DeceitSpent("R")),
+			effects.WhenThisEntersIf(effects.AllOf(effects.DeceitSpent("R")),
 				"Catharsis — creatures you control get +1/+1 and gain haste until end of turn",
 				effects.Do(
 					effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 1, Toughness: 1, Label: "Catharsis — +1/+1"},

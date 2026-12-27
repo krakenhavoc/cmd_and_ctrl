@@ -68,7 +68,7 @@ func VoidHolds(_ game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) 
 // left the battlefield this turn or a spell was warped this turn, …".
 // Set Targets on the returned ability for a targeted body.
 func WhenThisEntersIfVoid(label string, effect Effect) game.TriggeredAbility {
-	return InterveningIf(CondVoid{}, On(game.EventETB, AllOf(Self, VoidHolds), label, effect))
+	return InterveningIf(CondVoid{}, WhenThisEntersIf(AllOf(VoidHolds), label, effect))
 }
 
 // WheneverThisAttacksIfVoid is "Void — Whenever ~ attacks, if a nonland

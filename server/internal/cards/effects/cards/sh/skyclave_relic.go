@@ -30,7 +30,7 @@ func init() {
 		PrintedKeywords: []string{"indestructible"},
 		OptionalCosts:   []game.AdditionalCost{effects.Kicker("{3}")},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedAtLeast(1)),
+			effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedAtLeast(1)),
 				"Skyclave Relic — kicked, create two tapped copies of this artifact", skyclaveRelicCopies),
 		},
 		ManaAbilities: []effects.ManaAbility{

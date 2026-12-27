@@ -24,7 +24,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.InterveningIf(effects.CondControlTwoOrMoreOfSubtype("Gate"),
-				effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ControlTwoOrMoreOfSubtype("Gate")),
+				effects.WhenThisEntersIf(effects.AllOf(effects.ControlTwoOrMoreOfSubtype("Gate")),
 					"Sunspire Gatekeepers — if you control two or more Gates, create a 2/2 white Knight creature token with vigilance",
 					effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 white Knight with vigilance"), N: 1}))),
 		},

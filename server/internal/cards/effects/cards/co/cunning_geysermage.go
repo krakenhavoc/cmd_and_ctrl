@@ -28,7 +28,7 @@ func init() {
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{2}{U}")},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedAtLeast(1)),
+				effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedAtLeast(1)),
 					"Cunning Geysermage — kicked, return up to one other target creature to its owner's hand",
 					effects.BounceChosenTarget),
 				effects.Another(effects.UpToOneTargetCreature("up to one other target creature")),

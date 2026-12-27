@@ -34,7 +34,7 @@ func init() {
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.On(game.EventETB, effects.AllOf(effects.Self, effects.GeologicalAppraiserWasCast),
+				effects.WhenThisEntersIf(effects.AllOf(effects.GeologicalAppraiserWasCast),
 					"Annie Flash, the Veteran — return target permanent card with mana value 3 or less from your graveyard to the battlefield tapped",
 					effects.ReturnFirstLegalGraveyardTargetToBattlefieldTapped),
 				effects.TargetCardInGraveyard("target permanent card with mana value 3 or less from your graveyard",

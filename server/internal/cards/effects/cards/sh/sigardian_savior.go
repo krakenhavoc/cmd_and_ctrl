@@ -32,7 +32,7 @@ func init() {
 		Purpose:         game.Purpose{Answers: game.AnswerValue},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.On(game.EventETB, effects.AllOf(effects.Self, effects.CrestingMosasaurusYouCastIt),
+				effects.WhenThisEntersIf(effects.AllOf(effects.CrestingMosasaurusYouCastIt),
 					"Sigardian Savior — return up to two target creature cards with mana value 2 or less from your graveyard to the battlefield",
 					func(g *game.Game, item *game.StackItem) error {
 						if !effects.B16EnteredFromStack(g, item.SourceCardID) {

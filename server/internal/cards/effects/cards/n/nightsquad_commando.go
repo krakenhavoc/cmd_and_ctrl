@@ -23,7 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Tokens: 1},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.AllOf(effects.Self, effects.TmcB6YouAttackedThisTurn),
+			effects.WhenThisEntersIf(effects.AllOf(effects.TmcB6YouAttackedThisTurn),
 				"Nightsquad Commando — create a 1/1 white Human Soldier creature token",
 				effects.Do(effects.If{Cond: effects.AvatarB11CondYouAttacked{}, Then: []effects.Applier{
 					effects.CreateToken{Template: effects.TokenCard("1/1 white Human Soldier"), N: 1},
