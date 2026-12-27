@@ -21,6 +21,7 @@ func init() {
 		Name:         "Surging Dementia",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target player"),
+		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 1}),
 		Triggered:    []game.TriggeredAbility{effects.S82OldB566Ripple("Surging Dementia", 4)},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.TargetOpponentDiscards(1)(ctx.Game, item)

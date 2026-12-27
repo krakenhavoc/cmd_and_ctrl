@@ -25,7 +25,7 @@ func init() {
 		OracleID:     "cc7d902e-c86e-4771-ba66-2f63e847cff1",
 		Name:         name,
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(game.TargetPurpose{Slot: 1, Sacrifices: "creature"})},
 		Targets: effects.Clauses(
 			effects.TargetCardInGraveyard("target creature card from your graveyard", effects.YouOwn(), effects.Creature()),
 			effects.TargetPlayer("target player"),

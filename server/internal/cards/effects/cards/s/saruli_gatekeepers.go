@@ -24,7 +24,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.InterveningIf(effects.CondControlTwoOrMoreOfSubtype("Gate"),
-				effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ControlTwoOrMoreOfSubtype("Gate")),
+				effects.WhenThisEntersIf(effects.AllOf(effects.ControlTwoOrMoreOfSubtype("Gate")),
 					"Saruli Gatekeepers — if you control two or more Gates, you gain 7 life",
 					effects.Do(effects.GainLife{Amount: 7}))),
 		},

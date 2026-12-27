@@ -29,7 +29,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"double strike"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.AllOf(effects.Self, effects.EnteredFromYourGraveyard),
+			effects.WhenThisEntersIf(effects.AllOf(effects.EnteredFromYourGraveyard),
 				"Phyrexian Dragon Engine — you may discard your hand; if you do, draw three cards",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.MayChoice{

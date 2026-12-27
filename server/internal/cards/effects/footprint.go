@@ -210,7 +210,8 @@ func FootprintOfRow(t game.TriggeredAbility) []game.FootprintStep {
 func stepActsOnTarget(step game.FootprintStep) bool {
 	switch step.Kind {
 	case game.FootprintExileTargets, game.FootprintDestroyTargets, game.FootprintTargetPlayerLosesLife,
-		game.FootprintDamageTargetPlayer, game.FootprintTapTargets, game.FootprintCreateTokenCopyOfTarget:
+		game.FootprintDamageTargetPlayer, game.FootprintTapTargets, game.FootprintCreateTokenCopyOfTarget,
+		game.FootprintSubjectDamagesTarget, game.FootprintSwitchTargetsPT, game.FootprintBasePTTargets:
 		return true
 	}
 	return slices.ContainsFunc(step.Paid, stepActsOnTarget)

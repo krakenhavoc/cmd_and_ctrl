@@ -83,11 +83,80 @@ func TestOneWaitingKeySpellStillWaits(t *testing.T) {
 	}
 }
 
-// With nine lands next turn pays for both: each waits a turn as before.
-func TestKeySpellsNextTurnPaysForWaitAsBefore(t *testing.T) {
+// With nine lands next turn pays for both. Off (#8650's
+// CounterWaitBaitsPair) each waits a turn as before; on, the lesser goes
+// now as the other's bait.
+func TestKeySpellsNextTurnPaysForTheLesserGoesNow(t *testing.T) {
 	in := counterQueueTable(t, 9)
-	d := decide(t, queuePolicy(true), in)
+	d := decide(t, pairPolicy(false), in)
 	if got := chose(t, in, d); !matches(got, "") {
-		t.Errorf("on: chose %q (%s), want both held", got, d.Reason)
+		t.Errorf("off: chose %q (%s), want both held: the test shows nothing", got, d.Reason)
+	}
+	d = decide(t, pairPolicy(true), in)
+	if got := chose(t, in, d); got != "Cast Zegana, Utopian Speaker" {
+		t.Errorf("on: chose %q (%s), want Zegana cast now as Mist Dancer's bait", got, d.Reason)
+	}
+}
+
+func pairPolicy(on bool) *heuristic.Policy {
+	c := heuristic.DefaultConfig()
+	c.CounterWaitBaitsPair = on
+	return heuristic.NewWithConfig(c)
+}
+
+// pairTable is bot213's seed 213003, turn 11, in small (#8650): eleven
+// lands, a six-mana key creature in hand and a six-mana commander in the
+// command zone, a blue seat with three Islands open, six cards and a
+// counter seen.
+func pairTable(t *testing.T) aiseat.Input {
+	t.Helper()
+	titan := creature(cardID(5), 0, "Sun Titan", 6, 6, keywords("vigilance"))
+	titan.ManaCost = "{4}{G}{G}"
+	titan.Colors = []string{"G"}
+	yshtola := creature(cardID(999), 0, "Y'shtola, Night's Blessed", 2, 4, commander())
+	yshtola.ManaCost = "{4}{G}{G}"
+	yshtola.Colors = []string{"G"}
+	me := newSeat(0, withHand(titan))
+	me.Command = protocol.ZoneView{Kind: "command", Count: 1, Cards: []protocol.CardView{yshtola}}
+	opp := newSeat(1, withHandCount(6))
+	oppCmdr := creature(cardID(998), 1, "Opposing Commander", 3, 3, commander())
+	oppCmdr.Colors = []string{"W", "U"}
+	opp.Command = protocol.ZoneView{Kind: "command", Count: 1, Cards: []protocol.CardView{oppCmdr}}
+	var bf []protocol.CardView
+	for i := range 11 {
+		bf = append(bf, planForest(cardID(30+i)))
+	}
+	for i := range 3 {
+		c := land(cardID(60+i), 1)
+		c.Name, c.TypeLine = "Island", "Basic Land — Island"
+		c.ManaAbilities = []protocol.ManaAbilityView{{TapCost: true, Produced: "{U}"}}
+		bf = append(bf, c)
+	}
+	v := newView([]protocol.PlayerView{me, opp, newSeat(2), newSeat(3)},
+		withBattlefield(bf...), withTurn(11, 0, "precombat_main"),
+		withLog(protocol.LogEvent{Seq: 10, Kind: protocol.LogCounter, Seat: 1}))
+	return input(0, v, passMove(0), castMove(t, 0, titan.InstanceID, "Cast Sun Titan"),
+		commandCastMove(t, 0, yshtola.InstanceID, "Cast Y'shtola, Night's Blessed"))
+}
+
+func TestPairedKeySpellsCastOneWithElevenLands(t *testing.T) {
+	in := pairTable(t)
+	d := decide(t, pairPolicy(false), in)
+	got := chose(t, in, d)
+	t.Logf("off: %q (%s)", got, d.Reason)
+	if !matches(got, "") {
+		t.Fatalf("off: chose %q (%s), want both held: the test shows nothing", got, d.Reason)
+	}
+	d = decide(t, pairPolicy(true), in)
+	got = chose(t, in, d)
+	t.Logf("on: %q (%s)", got, d.Reason)
+	if matches(got, "") {
+		t.Errorf("on: passed (%s) with eleven lands and two six-drops that next turn pays for", d.Reason)
+	}
+	if heuristic.BaselineConfig().CounterWaitBaitsPair {
+		t.Fatal("BaselineConfig must leave CounterWaitBaitsPair off")
+	}
+	if !heuristic.DefaultConfig().CounterWaitBaitsPair {
+		t.Fatal("DefaultConfig must have CounterWaitBaitsPair on")
 	}
 }

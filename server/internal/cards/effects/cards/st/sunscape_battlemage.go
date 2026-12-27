@@ -27,10 +27,10 @@ func init() {
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: effects.Kickers("{1}{G}", "{2}{U}"),
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedWith("{1}{G}")),
+			effects.Targeting(effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedWith("{1}{G}")),
 				"Sunscape Battlemage — kicked with {1}{G}, destroy target creature with flying",
 				effects.DestroyChosenPermanent), effects.TargetCreature("target creature with flying", effects.HasKeyword("flying"))),
-			effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedWith("{2}{U}")),
+			effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedWith("{2}{U}")),
 				"Sunscape Battlemage — kicked with {2}{U}, draw two cards",
 				effects.Do(effects.DrawCards{N: 2})),
 		},

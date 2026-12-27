@@ -30,8 +30,8 @@ func init() {
 			Targeting(InterveningIf(CondBoard{
 				Name: "you control three or more creatures",
 				Test: func(ctx *Context) bool { return DundoolinWeaverThreeCreatures(ctx.Game, ctx.Controller()) },
-			}, On(game.EventETB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-				return Self(ev, source, lki, g) && DundoolinWeaverThreeCreatures(g, source.Controller)
+			}, WhenThisEntersIf(func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+				return DundoolinWeaverThreeCreatures(g, source.Controller)
 			}, "Dundoolin Weaver — return target permanent card from your graveyard to your hand", ReturnTargetGraveyardCardToHand)),
 				TargetCardInGraveyard("target permanent card from your graveyard", Permanent(), YouOwn())),
 		},

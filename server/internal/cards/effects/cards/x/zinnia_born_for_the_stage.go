@@ -38,8 +38,8 @@ func init() {
 				effects.FlickerFirstLegalTargetUnderOwner),
 				effects.Another(effects.TargetCreature("up to one other target creature")).WithCount(0, 1)),
 			effects.On(game.EventStepBegan, effects.AllOf(effects.StepBegan(game.StepBeginCombat, false),
-				func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-					return ev.Actor != source.Controller
+				func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+					return effects.ActorIsAnOpponent(ev, source, g)
 				}),
 				"Zinnia, Born for the Stage — you may have the opponent gain control of Zinnia until end of turn; if you do, untap Zinnia and goad it",
 				func(g *game.Game, item *game.StackItem) error {

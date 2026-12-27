@@ -28,7 +28,8 @@ func init() {
 			effects.MayChooseNotToUntapSelf("Immovable Rod — you may choose not to untap this artifact"),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventUntapCard, effects.Self, effects.VentureLabel("Immovable Rod"), effects.Venture),
+			effects.TriggerWithPurpose(effects.On(game.EventUntapCard, effects.Self, effects.VentureLabel("Immovable Rod"), effects.Venture),
+				game.Purpose{Fires: game.FiresSelfUntaps, Ventures: 1}),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{3}{W}, {T}: For as long as this artifact remains tapped, another target permanent loses all abilities and can't attack or block.",

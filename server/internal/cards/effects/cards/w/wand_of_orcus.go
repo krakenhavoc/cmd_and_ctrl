@@ -55,7 +55,7 @@ func init() {
 						},
 					}.Apply(ctx)
 				}),
-			effects.On(game.EventDealDamage,
+			effects.OnCombatDamage(
 				func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return effects.AttachedCreatureDealtCombatDamageToPlayer(ev, source, g)
 				},

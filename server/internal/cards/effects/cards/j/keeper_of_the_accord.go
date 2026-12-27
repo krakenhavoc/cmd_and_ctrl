@@ -1,8 +1,6 @@
 package cardsj
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -38,7 +36,7 @@ func init() {
 			{
 				Watches: []game.EventKind{game.EventBeginEndStep},
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-					return ev.Actor != uuid.Nil && ev.Actor != source.Controller &&
+					return effects.ActorIsAnOpponent(ev, source, g) &&
 						effects.B11OpponentControlsMoreThanYou(g, source.Controller, ev.Actor, game.Card.IsCreature)
 				},
 				Key: "Keeper of the Accord — create a Soldier",
@@ -54,7 +52,7 @@ func init() {
 			{
 				Watches: []game.EventKind{game.EventBeginEndStep},
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-					return ev.Actor != uuid.Nil && ev.Actor != source.Controller &&
+					return effects.ActorIsAnOpponent(ev, source, g) &&
 						effects.B11OpponentControlsMoreThanYou(g, source.Controller, ev.Actor, game.Card.IsLand)
 				},
 				Key: "Keeper of the Accord — you may search for a basic Plains",

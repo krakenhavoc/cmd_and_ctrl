@@ -27,7 +27,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"deathtouch"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.DeathtouchCreatureYouControlHitAPlayer, "White Widow — put a +1/+1 counter on the creature with deathtouch that dealt the damage",
+			effects.OnCombatDamage(effects.DeathtouchCreatureYouControlHitAPlayer, "White Widow — put a +1/+1 counter on the creature with deathtouch that dealt the damage",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.AddCounter{Target: item.Trigger.Event.Source, Kind: game.CounterPlusOne, N: 1}.Apply(effects.NewContext(g, item))
 				}),

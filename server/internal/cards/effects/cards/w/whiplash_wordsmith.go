@@ -47,6 +47,7 @@ func init() {
 		Name:         "Vicious Verse",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
+		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Damage: 1}),
 		OnResolve:    effects.ViciousVerseResolve,
 	})
 }

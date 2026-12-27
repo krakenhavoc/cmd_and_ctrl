@@ -31,7 +31,7 @@ func init() {
 			effects.GrantToAttached("vigilance"),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.AllOf(effects.Self, castInYourMainPhase),
+			effects.WhenThisEntersIf(effects.AllOf(castInYourMainPhase),
 				"Sentinel's Mark — enchanted creature gains lifelink until end of turn",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)

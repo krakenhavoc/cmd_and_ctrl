@@ -26,12 +26,13 @@ func init() {
 		XMatters:                   true,
 		EntersWithCountersFromCast: []game.EntryCountersFromCast{effects.XCounters(game.CounterPlusOne)},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-				return effects.Self(ev, source, lki, g) && source.CastX() >= 5
+			effects.WhenThisEntersIf(func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+				return source.CastX() >= 5
 			}, "Aberrant — ravenous: X was 5 or more, draw a card", effects.Do(effects.DrawCards{N: 1})),
 			{
-				Watches: []game.EventKind{game.EventDealDamage},
-				Key:     "Aberrant — destroy target artifact or enchantment that player controls",
+				Watches:     []game.EventKind{game.EventDealDamage},
+				DamageWatch: game.DamageWatch{CombatOnly: true},
+				Key:         "Aberrant — destroy target artifact or enchantment that player controls",
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return ev.Source == source.InstanceID && effects.CombatDamageToPlayerBy(ev, source.Controller, g)
 				},

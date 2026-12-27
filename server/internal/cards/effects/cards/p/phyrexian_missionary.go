@@ -27,7 +27,7 @@ func init() {
 		PrintedKeywords: []string{"lifelink"},
 		OptionalCosts:   []game.AdditionalCost{effects.Kicker("{1}{B}")},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedAtLeast(1)),
+			effects.Targeting(effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedAtLeast(1)),
 				"Phyrexian Missionary — kicked: return target creature card from your graveyard to your hand",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.ReturnLegalGraveyardTargetsToHand(effects.NewContext(g, item))

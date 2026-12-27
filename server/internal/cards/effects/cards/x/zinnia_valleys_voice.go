@@ -40,6 +40,9 @@ func init() {
 			Label:    "Gets +X/+0, where X is the number of other creatures you control with base power 1.",
 			Layer:    game.Layer7PT,
 			SubLayer: game.SubLayer7C_Modify,
+			// Zinnia's own power only, so evolve's comparison of two other
+			// creatures can't see it (#8648).
+			SelfOnly: true,
 			AppliesTo: func(target *game.Card, _ *game.Game, source *game.Card) bool {
 				return target.InstanceID == source.InstanceID
 			},

@@ -29,7 +29,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		OptionalCosts:   []game.AdditionalCost{effects.Kicker("{3}")},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedAtLeast(1)),
+			effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedAtLeast(1)),
 				"Verix Bladewing — create Karox Bladewing, a legendary 4/4 red Dragon creature token with flying",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("4/4 red Legendary Dragon named Karox Bladewing with flying"), N: 1})),
 		},

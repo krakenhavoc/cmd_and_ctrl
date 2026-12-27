@@ -63,7 +63,7 @@ func (p *Policy) sweepStopsKillValue(st *state, card *protocol.CardView, sweeps 
 			}
 		}
 	}
-	if !theirs || !st.stopsNextKill(life, gone) {
+	if !theirs || !st.stopsNextKill(life, gone, p.cfg.LowLifeSkipsTeammate) {
 		return 0, ""
 	}
 	return p.cfg.LethalBonus, " (it stops the attack that kills me next)"

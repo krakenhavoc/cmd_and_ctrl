@@ -1,6 +1,7 @@
 package testss82m
 
 import (
+	"math/rand/v2"
 	"testing"
 
 	"github.com/google/uuid"
@@ -146,6 +147,66 @@ func TestD039BiorhythmSetsEveryLifeToTheirCreatureCount(t *testing.T) {
 	}
 	if third.Life != 0 && !third.Eliminated {
 		t.Errorf("a player with no creatures is at %d life", third.Life)
+	}
+}
+
+// CR 810.9d: at a Two-Headed Giant table Biorhythm's team chooses the one
+// member it sets. Team 1's members control 2 and 5 creatures, so its
+// primary player is asked and picks 2; team 2's both control one, so it is
+// set to 1 without a question.
+func TestD039BiorhythmTwoHeadedGiantTeamChoosesItsMember(t *testing.T) {
+	g := game.NewGame()
+	for i := 0; i < 4; i++ {
+		deck := make([]game.Card, 20)
+		for j := range deck {
+			deck[j] = game.NewCard("basic-filler", uuid.Nil)
+		}
+		if _, err := g.AddPlayer(string(rune('A'+i)), deck); err != nil {
+			t.Fatalf("AddPlayer: %v", err)
+		}
+	}
+	on := true
+	if err := g.UpdateSettings(uuid.Nil, game.SettingsPatch{TwoHeadedGiant: &on}); err != nil {
+		t.Fatalf("UpdateSettings: %v", err)
+	}
+	if err := g.Start(rand.New(rand.NewPCG(11, 22))); err != nil {
+		t.Fatalf("Start: %v", err)
+	}
+	for _, p := range g.Seats {
+		if err := g.KeepHand(p.ID); err != nil {
+			t.Fatalf("KeepHand: %v", err)
+		}
+	}
+	s := g.Seats
+	for i, n := range []int{2, 5, 1, 1} {
+		for j := 0; j < n; j++ {
+			effectstest.B12Creature(g, s[i].ID, "Bear", "Creature — Bear", 1, 1)
+		}
+	}
+	effectstest.CastCatalogSpell(t, g, "Biorhythm", "Sorcery", d039Biorhythm, nil)
+	effectstest.PassPriorityAroundTable(t, g)
+	var ask *game.PendingChoice
+	for _, c := range g.PendingChoices {
+		if c.Kind == game.PendingChoiceOptionPick {
+			ask = c
+		}
+	}
+	if ask == nil || ask.Chooser != s[0].ID || len(ask.PickOptions) != 2 {
+		t.Fatalf("no CR 810.9d prompt to team 1's primary player: %+v", ask)
+	}
+	idx := -1
+	for i, o := range ask.PickOptions {
+		if o.Player == s[0].ID {
+			idx = i
+		}
+	}
+	if err := g.ResolveOptionPick(ask.ID, s[0].ID, idx); err != nil {
+		t.Fatalf("answer: %v", err)
+	}
+	for i, want := range []int{2, 2, 1, 1} {
+		if s[i].Life != want {
+			t.Errorf("seat %d at %d life, want %d", i, s[i].Life, want)
+		}
 	}
 }
 

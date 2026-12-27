@@ -50,7 +50,16 @@ import (
 // and none when even every mana creature together can't (the model can't
 // tell then what the engine will tap).
 func (p *Policy) finisherPayers(st *state, card *protocol.CardView, pump *protocol.PumpView) map[string]bool {
-	if !p.cfg.FinishersCountPayment || card == nil {
+	if !p.cfg.FinishersCountPayment {
+		return nil
+	}
+	return p.creaturePayers(st, card, pump)
+}
+
+// creaturePayers is finisherPayers without its switch: the mana
+// creatures paying card's cost must tap, the least worth pumped first.
+func (p *Policy) creaturePayers(st *state, card *protocol.CardView, pump *protocol.PumpView) map[string]bool {
+	if card == nil {
 		return nil
 	}
 	cost := parseManaCost(card.ManaCost, 0)

@@ -19,7 +19,7 @@ func MoreCardsInHandThanEachOpponent(g *game.Game, you uuid.UUID) bool {
 	}
 	mine := len(me.Hand.Cards)
 	for _, p := range g.Seats {
-		if p == nil || p.Eliminated || p.ID == you {
+		if p == nil || p.Eliminated || !PlayerIsAnOpponent(g, you, p.ID) {
 			continue
 		}
 		if p.Hand != nil && len(p.Hand.Cards) >= mine {

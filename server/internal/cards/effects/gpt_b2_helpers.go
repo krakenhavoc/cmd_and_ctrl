@@ -12,7 +12,7 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 // A permanent that was not cast, or was cast without that colour, does
 // not trigger. The trigger targets `targets`.
 func GptWhenEntersIfSpent(c, label string, targets *game.TargetSpec, effect Effect) game.TriggeredAbility {
-	return Targeting(On(game.EventETB, AllOf(Self, func(_ game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+	return Targeting(WhenThisEntersIf(AllOf(func(_ game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 		return source.ManaSpentToCast().Count(c) > 0
 	}), label, effect), targets)
 }

@@ -46,14 +46,11 @@ func init() {
 		}},
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventUntapCard, effects.Self, "Key to the City — you may pay {2} to draw a card",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.MayPay{
-						Chooser:  item.Controller,
-						Cost:     "{2}",
-						Question: "Key to the City — pay {2} to draw a card?",
-						Then:     effects.MayPayDrawACard,
-					}.Apply(effects.NewContext(g, item))
-				}),
+				effects.Do(effects.MayPay{
+					Cost:     "{2}",
+					Question: "Key to the City — pay {2} to draw a card?",
+					Then:     effects.MayPayDrawACard,
+				})),
 		},
 	})
 }

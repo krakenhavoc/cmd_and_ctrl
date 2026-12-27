@@ -26,7 +26,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordUndying},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.On(game.EventETB, effects.AllOf(effects.Self, effects.EnteredFromAGraveyard),
+			effects.Targeting(effects.WhenThisEntersIf(effects.AllOf(effects.EnteredFromAGraveyard),
 				"Treacherous Pit-Dweller — target opponent gains control of it",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)

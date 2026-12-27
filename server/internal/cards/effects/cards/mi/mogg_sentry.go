@@ -22,8 +22,8 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{{
 			Watches: []game.EventKind{game.EventCast},
-			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return effects.B15OpponentCastSpell(ev, source)
+			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				return effects.B15OpponentCastSpell(ev, source, g)
 			},
 			Key:    "Mogg Sentry — it gets +2/+2 until end of turn",
 			Effect: effects.ThisGetsUntilEndOfTurn(2, 2, "Mogg Sentry — +2/+2 until end of turn"),

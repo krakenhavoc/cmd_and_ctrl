@@ -28,6 +28,8 @@ func init() {
 		OracleID:     "f9516b60-36dd-4f8a-bebb-ac1bc0961f07",
 		Name:         "Candlekeep Sage",
 		Completeness: effects.CompletenessFull,
+		// #8402: what the grant gives a commander creature, for a bot.
+		Purpose: game.Purpose{CommanderGrant: &game.CommanderGrant{AsItEnters: true, Does: &game.Purpose{Draws: 1}}},
 		Grants: []effects.AbilityGrant{{
 			Key: candlekeepSageGrant,
 			Triggered: []game.TriggeredAbility{

@@ -24,9 +24,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"trample"},
 		Triggered: []game.TriggeredAbility{
-			effects.PaysWhenDamaged(effects.OncePerBatch(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			effects.TriggerWithPurpose(effects.PaysWhenDamaged(effects.OncePerBatch(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return effects.B35SelfWasDealtDamage(ev, source)
 			}, effects.VentureLabel("Zalto, Fire Giant Duke"), effects.Venture))),
+				game.Purpose{Fires: game.FiresSelfDamaged, Ventures: 1}),
 		},
 	})
 }

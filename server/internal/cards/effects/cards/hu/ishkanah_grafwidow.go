@@ -27,7 +27,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"reach"},
 		Triggered: []game.TriggeredAbility{
-			effects.InterveningIf(effects.B24CondDelirium{}, effects.On(game.EventETB, effects.AllOf(effects.Self, effects.YouHaveDeliriumWhen),
+			effects.InterveningIf(effects.B24CondDelirium{}, effects.WhenThisEntersIf(effects.AllOf(effects.YouHaveDeliriumWhen),
 				"Ishkanah, Grafwidow — create three 1/2 green Spider creature tokens with reach",
 				effects.Do(effects.CreateTokenAdvanced{Spec: effects.Token(effects.TokenCard("1/2 green Spider with reach")), N: 3}))),
 		},

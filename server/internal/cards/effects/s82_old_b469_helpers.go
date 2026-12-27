@@ -39,7 +39,7 @@ func OldB469IfMetalcraft(effect Effect) Effect {
 // enters, if you control three or more artifacts, …". Set Targets on the
 // returned ability for a targeted body.
 func OldB469WhenThisEntersIfMetalcraft(label string, effect Effect) game.TriggeredAbility {
-	return On(game.EventETB, AllOf(Self, OldB469WhenMetalcraft), label, OldB469IfMetalcraft(effect))
+	return WhenThisEntersIf(AllOf(OldB469WhenMetalcraft), label, OldB469IfMetalcraft(effect))
 }
 
 // OldB469MetalcraftActivation is "Activate only if you control three or

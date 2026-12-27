@@ -24,6 +24,7 @@ func init() {
 		Name:         "Cry of Contrition",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target player"),
+		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 1}),
 		OnResolve: effects.ResolveSteps(effects.Instruction(func(ctx *effects.Context) error {
 			return effects.TargetPlayerDiscards(1)(ctx.Game, ctx.Item)
 		})),

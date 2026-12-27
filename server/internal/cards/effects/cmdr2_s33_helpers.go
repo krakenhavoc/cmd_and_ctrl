@@ -95,7 +95,7 @@ var cmdr2S33MisfortuneTellerClause = CardTail("misfortune-teller/exiled-card-cla
 // permanent is still on the battlefield (EventSacrifice), so it is read as
 // it stands there. The sacrificing player is the event's Actor.
 func Cmdr2S33OpponentSacrificedANoncreatureToken(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-	if ev.Kind != game.EventSacrifice || ev.CardID == uuid.Nil || source == nil || ev.Actor == uuid.Nil || ev.Actor == source.Controller {
+	if ev.Kind != game.EventSacrifice || ev.CardID == uuid.Nil || source == nil || !ActorIsAnOpponent(ev, source, g) {
 		return false
 	}
 	c, ok := g.LookupCardForEffect(ev.CardID)

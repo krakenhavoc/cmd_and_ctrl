@@ -1248,6 +1248,11 @@ type enumerator struct {
 	keepMemo   map[uuid.UUID][]keepLockMemo
 	noKeepMemo bool
 	keepAsked  int
+	// noKeepSwap turns off the swap of interchangeable sacrificed lands
+	// (#8427, keepLocksBySwap), for the test that compares the two;
+	// keepSwapped counts the lock lists it derived.
+	noKeepSwap  bool
+	keepSwapped int
 	// costBars is the pass's answer to the "players can't pay life or
 	// sacrifice …" world rules (#6753), asked once on first use: the
 	// enumeration asks it per activated ability, and each ask walked the

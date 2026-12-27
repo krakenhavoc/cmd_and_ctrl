@@ -53,7 +53,7 @@ func MorMoreLifeThanAnOpponent(g *game.Game, you uuid.UUID) bool {
 		return false
 	}
 	for _, p := range g.Seats {
-		if p == nil || p.Eliminated || p.ID == you {
+		if p == nil || p.Eliminated || !PlayerIsAnOpponent(g, you, p.ID) {
 			continue
 		}
 		if me.Life > p.Life {

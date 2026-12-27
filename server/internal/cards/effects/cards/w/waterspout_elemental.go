@@ -39,7 +39,7 @@ func init() {
 			SkipsTurns: 1,
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.AllOf(effects.Self, func(_ game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			effects.WhenThisEntersIf(effects.AllOf(func(_ game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return game.CardKickedTimes(*source) > 0
 			}), "Waterspout Elemental — return all other creatures to their owners' hands and you skip your next turn",
 				func(g *game.Game, item *game.StackItem) error {

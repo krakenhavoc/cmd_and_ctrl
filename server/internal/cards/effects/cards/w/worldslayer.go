@@ -28,7 +28,7 @@ func init() {
 			Sweep:   game.Sweep{Matches: game.SweepAllPermanents, How: game.SweepDestroy, Partial: true},
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.AttachedCreatureDealtCombatDamageToPlayer(ev, source, g)
 			}, "Worldslayer — destroy all permanents other than this Equipment",
 				func(g *game.Game, item *game.StackItem) error {

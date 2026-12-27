@@ -28,6 +28,8 @@ func init() {
 		OracleID:     "54ad73d1-a17d-468c-a0ba-05c532a02cb2",
 		Name:         "Criminal Past",
 		Completeness: effects.CompletenessFull,
+		// #8402: what the grant gives a commander creature, for a bot.
+		Purpose: game.Purpose{CommanderGrant: &game.CommanderGrant{Pump: game.Pump{Keywords: []string{"menace"}}}},
 		Grants: []effects.AbilityGrant{{
 			Key: criminalPastGrant,
 			Static: []game.StaticAbility{{

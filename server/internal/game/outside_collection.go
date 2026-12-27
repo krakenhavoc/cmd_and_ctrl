@@ -107,6 +107,11 @@ func (g *Game) outsidePoolOpenLocked(player uuid.UUID) bool {
 	if p == nil || p.Eliminated {
 		return false
 	}
+	// Oathbreaker rule 906.13 (ADR 0249): "Abilities that refer to cards
+	// owned outside of the game don't function."
+	if g.isOathbreakerTableLocked() {
+		return false
+	}
 	return g.ControllerOfPlayerLocked(player) == player
 }
 

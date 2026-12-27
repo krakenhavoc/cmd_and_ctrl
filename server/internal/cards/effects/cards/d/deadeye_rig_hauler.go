@@ -25,7 +25,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.Optional(
-				effects.On(game.EventETB, effects.AllOf(effects.Self, effects.TmcB6YouAttackedThisTurn),
+				effects.WhenThisEntersIf(effects.AllOf(effects.TmcB6YouAttackedThisTurn),
 					"Deadeye Rig-Hauler — Raid: return target creature to its owner's hand",
 					effects.Do(effects.If{Cond: effects.TmcB6CondYouAttacked{}, Then: []effects.Applier{
 						effects.Instruction(func(ctx *effects.Context) error { return effects.BounceChosenTarget(ctx.Game, ctx.Item) }),

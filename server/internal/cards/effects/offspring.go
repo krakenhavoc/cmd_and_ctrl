@@ -85,7 +85,7 @@ func Offspring(mana string) game.AdditionalCost {
 // on the battlefield the trigger-order check reads it as reacting to no
 // other entry in the batch (#8539).
 func OffspringToken(cardName string) game.TriggeredAbility {
-	t := On(game.EventETB, AllOf(Self, offspringWasPaid),
+	t := WhenThisEntersIf(AllOf(offspringWasPaid),
 		cardName+" — create a 1/1 token copy of it",
 		func(g *game.Game, item *game.StackItem) error {
 			return CreateTokenCopy{

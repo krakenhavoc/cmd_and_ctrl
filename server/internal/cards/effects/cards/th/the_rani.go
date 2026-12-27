@@ -54,7 +54,7 @@ func theRaniGoadedCreatureHitAnOpponent(ev game.Event, source *game.Card, _ game
 		return false
 	}
 	p := g.PlayerByIDForEffect(ev.Target)
-	if p == nil || p.ID == source.Controller {
+	if p == nil || !effects.PlayerIsAnOpponent(g, source.Controller, p.ID) {
 		return false
 	}
 	c, ok := g.LookupCardForEffect(ev.Source)

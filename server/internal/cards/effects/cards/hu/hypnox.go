@@ -27,8 +27,8 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.On(game.EventETB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-					return effects.B06SelfETB(ev, source, lki, g) && effects.B30CastFromHand(g, source.InstanceID)
+				effects.WhenThisEntersIf(func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+					return effects.B30CastFromHand(g, source.InstanceID)
 				}, "Hypnox — exile all cards from target opponent's hand", effects.S82OldD003HypnoxExile),
 				effects.TargetPlayer("target opponent", effects.Opponent())),
 			effects.S82OldB627ReturnLinkedExiledCardsToHand("Hypnox — return the exiled cards to their owner's hand"),

@@ -25,8 +25,7 @@ func init() {
 		PrintedKeywords: []string{"trample", "haste"},
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverThisDealsCombatDamageToAPlayer("Wayward Guide-Beast — return a land you control to its owner's hand",
-				effects.Do(effects.ReturnOneYouControl{
-					Match:    effects.MatchLand,
+				effects.Do(effects.ReturnALandYouControl{
 					Question: "Wayward Guide-Beast — return a land you control to its owner's hand",
 				})),
 		},

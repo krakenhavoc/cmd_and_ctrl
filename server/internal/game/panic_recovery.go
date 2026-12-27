@@ -27,6 +27,7 @@ func (g *Game) RestoreAfterPanic(src *Game) {
 	g.Settings = src.Settings
 
 	g.harvestDepth = 0
+	g.teamStepEcho = nil
 	g.arriving = nil
 	g.mixedEntry = uuid.Nil
 	g.loopReplaying = false

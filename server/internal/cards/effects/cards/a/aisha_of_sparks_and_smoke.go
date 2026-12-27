@@ -48,7 +48,7 @@ func init() {
 			},
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return ev.Kind == game.EventDealDamage && ev.Combat && ev.Amount > 0 && ev.Source == source.InstanceID
 			}, "Aisha of Sparks and Smoke — you may cast a sorcery spell from your hand with mana value less than or equal to that damage without paying its mana cost",
 				func(g *game.Game, item *game.StackItem) error {

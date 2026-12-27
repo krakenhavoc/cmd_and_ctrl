@@ -35,11 +35,11 @@ func init() {
 		},
 		Triggered: []game.TriggeredAbility{
 			effects.TriggerWithPurpose(effects.Targeting(
-				effects.On(game.EventETB, effects.AllOf(effects.Self, effects.DeceitSpent("R")),
+				effects.WhenThisEntersIf(effects.AllOf(effects.DeceitSpent("R")),
 					"Vibrance — 3 damage to any target",
 					effects.SourceDealsDamageToEachLegalTarget(3)),
 				effects.TargetAny()), effects.ForTargets(effects.DamageToTarget(0, 3))),
-			effects.On(game.EventETB, effects.AllOf(effects.Self, effects.DeceitSpent("G")),
+			effects.WhenThisEntersIf(effects.AllOf(effects.DeceitSpent("G")),
 				"Vibrance — search your library for a land card, put it into your hand, then you gain 2 life",
 				effects.Do(
 					effects.Instruction(func(ctx *effects.Context) error {

@@ -30,7 +30,7 @@ func init() {
 			effects.WhenThisEnters("Black Widow, Daring Operative — mill three cards", effects.Do(effects.MillCards{N: 3})),
 			// #7631: declared, so a bot counts the graveyard before it takes
 			// a creature card out of it.
-			effects.TriggerWithPurpose(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.TriggerWithPurpose(effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B36SelfDealtCombatDamageToPlayer(ev, source, g)
 			}, "Black Widow, Daring Operative — each opponent loses life equal to the number of creature cards in your graveyard",
 				func(g *game.Game, item *game.StackItem) error {

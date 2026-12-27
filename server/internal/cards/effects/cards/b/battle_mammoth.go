@@ -29,7 +29,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.OptionalDraw(effects.On(game.EventBecomesTarget,
 				func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-					if ev.Kind != game.EventBecomesTarget || ev.CardID == uuid.Nil || ev.Actor == uuid.Nil || ev.Actor == source.Controller {
+					if ev.Kind != game.EventBecomesTarget || ev.CardID == uuid.Nil || !effects.ActorIsAnOpponent(ev, source, g) {
 						return false
 					}
 					c, ok := g.LookupCardForEffect(ev.CardID)

@@ -1,6 +1,7 @@
 package game
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/google/uuid"
@@ -8,7 +9,9 @@ import (
 
 // trigger_drain_team_test.go: the trigger drain at a Two-Headed Giant
 // table places the active team's batches first, then the other team's
-// (CR 805.7, ADR 0248), whichever way the turn order runs.
+// (CR 805.7, ADR 0248), whichever way the turn order runs. Each team's
+// two triggers are one batch its primary player orders
+// (team_trigger_order_test.go); these tests answer it in seat order.
 
 // drainOneTriggerPerSeat queues one trigger for each seat, drains them
 // and returns each seat's placed item by seat.
@@ -25,7 +28,22 @@ func drainOneTriggerPerSeat(t *testing.T, g *Game, reverse bool) []*StackItem {
 				ID: ids[s], Kind: StackItemTriggered, Controller: p.ID, Owner: p.ID, Label: p.Name + "'s trigger",
 			})
 		}
-		if !g.drainPendingTriggersAPNAPLocked() {
+		if g.drainPendingTriggersAPNAPLocked() {
+			return
+		}
+		// CR 805.7: each team orders its players' triggers together.
+		// Answer with the order the team's seats were met in: the
+		// placement is the prompt's list, so it resolves reversed.
+		for _, c := range slices.Clone(g.PendingChoices) {
+			if c == nil || c.Kind != PendingChoiceTriggerOrder {
+				continue
+			}
+			order := slices.Clone(c.TriggerOrderIDs)
+			slices.Reverse(order)
+			idx, _ := g.findChoiceLocked(c.ID)
+			g.applyTriggerOrderLocked(idx, order, false)
+		}
+		if len(g.PendingTriggers) != 0 {
 			t.Fatal("the drain held")
 		}
 	})

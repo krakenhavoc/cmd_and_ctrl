@@ -3024,7 +3024,13 @@ func autoTapPreview(c Config, w http.ResponseWriter, r *http.Request) error {
 		spend.CostHasC = game.CostStringHasColorless(price.Ability.Cost.Mana)
 		// #8166: the card cycling or ninjutsu moves is not held.
 		spend = spend.WithSourceLeaving(price.Ability, price.Zone)
-		cost := costAsPaidForPreview(g, p.PlayerID, total, xValue, spend, phyrexian, nil)
+		cost, phyrexianLife := costAsPaidForPreview(g, p.PlayerID, total, xValue, spend, phyrexian, nil)
+		// #8676: the life this activation pays after its mana (its "Pay
+		// N life" at this X, and the Phyrexian life claimed) comes off
+		// the plan's pain budget, as ActivateCatalogAbility's auto-tap
+		// plans it (#7937), so the preview never lists a City of Brass
+		// the click then refuses.
+		spend = spend.WithLifeOwed(g.ActivationLifeOwed(p.PlayerID, cardID, price.Ability.Cost, xValue) + phyrexianLife)
 		// #1212: no source wish for an ability. "If mana from a
 		// Treasure was spent to activate this ability" (Forsworn
 		// Paladin, Jetmir's Fixer) is real printed text and is
@@ -3077,7 +3083,13 @@ func autoTapPreview(c Config, w http.ResponseWriter, r *http.Request) error {
 	// the card type, which a modal DFC's two faces need not share
 	// (ADR 0034).
 	spend := game.ManaSpendForCastParams(price.Card, params).PaidBy(p.PlayerID)
-	cost := costAsPaidForPreview(g, p.PlayerID, price.Total, xValue, spend, phyrexian, excluded)
+	cost, phyrexianLife := costAsPaidForPreview(g, p.PlayerID, price.Total, xValue, spend, phyrexian, excluded)
+	// #8676: and the life the cast pays besides its mana (a "pay X
+	// life", an alternative or optional cost's life, a commander tax
+	// paid in life, a target's life tax, the Phyrexian life claimed)
+	// comes off the plan's pain budget, as CastSpell's auto-tap plans it
+	// (tap71, #8664), read by the function castSpellLocked charges with.
+	spend = spend.WithLifeOwed(g.CastLifeOwed(p.PlayerID, card, params) + phyrexianLife)
 	// The cost string reported back is the one this cast PAYS, not
 	// the one in the card's corner — a flashed-back Think Twice reads
 	// "{2}{U}" and an airbent permanent reads "{2}". The commander tax
@@ -3376,7 +3388,9 @@ func previewTargetsParam(raw string) ([]game.TargetRef, error) {
 // color" grant (#1600, game.CostAsPaidBy — the reading every engine
 // payment makes before its Phyrexian strike), then with the Phyrexian
 // symbols the caller says they are paying with life removed, so the
-// preview plans only the mana the announcement still owes (#916).
+// preview plans only the mana the announcement still owes (#916). The
+// second result is the life those symbols cost, which the plan's pain
+// budget leaves out (#8676).
 //
 // game.PhyrexianLifePlan is the SAME strike the engine makes, reading
 // the same pool, so the preview and the payment pick the same
@@ -3392,22 +3406,21 @@ func costAsPaidForPreview(
 	spend game.ManaSpendContext,
 	claimed int,
 	excluded map[uuid.UUID]bool,
-) game.ParsedCost {
+) (game.ParsedCost, int) {
 	// #2575: with the plan's exclusions, which a "no more than one mana
 	// of each color" clause chooses its colours around.
 	cost = g.CostAsPaidByExcluding(playerID, spend, cost, xValue, excluded)
 	if claimed <= 0 {
-		return cost
+		return cost, 0
 	}
 	if have := cost.PhyrexianSymbols(); claimed > have {
 		claimed = have
 	}
 	seat := g.PlayerByIDForEffect(playerID)
 	if seat == nil {
-		return cost
+		return cost, 0
 	}
-	reduced, _ := game.PhyrexianLifePlan(cost, seat.ManaPool, spend, claimed)
-	return reduced
+	return game.PhyrexianLifePlan(cost, seat.ManaPool, spend, claimed)
 }
 
 // writeAutoTapPreview renders the auto-tap preview body for an

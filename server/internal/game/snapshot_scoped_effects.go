@@ -199,7 +199,7 @@ func (s *GameSnapshot) checkEffectKeys() error {
 			if !KnownChooseCardsThen(c.PickThen) {
 				unknown = append(unknown, "choose-cards continuation "+c.PickThen)
 			}
-			if untapChoicePlanOf(c.OptionCarry, c.PickNums) == nil {
+			if plan, _ := untapChoicePromptPlan(c.PickThen, c.OptionCarry, c.PickNums); plan == nil {
 				unknown = append(unknown, "untap choice plan")
 			}
 		case c.Kind == PendingChoiceChooseCards || c.Kind == PendingChoiceResolutionCast || c.Kind == PendingChoiceRevealPick || c.Kind == PendingChoiceChooseSource ||

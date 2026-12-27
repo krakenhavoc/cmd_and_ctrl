@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "484eeb13-fe74-45fe-b089-7beec87cfcdb",
 		Name:         "Wrench Mind",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{Answers: game.AnswerValue, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, Discards: 2})},
 		Targets:      effects.TargetPlayer("target player"),
 		OnResolve:    effects.OldB607WrenchMindDiscard,
 	})

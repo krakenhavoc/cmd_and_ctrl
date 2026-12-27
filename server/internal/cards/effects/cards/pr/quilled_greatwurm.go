@@ -51,6 +51,7 @@ func init() {
 		AlternativeCosts: []game.AlternativeCost{effects.CastFromGraveyardByRemovingCounters("{4}{G}{G}", 6, "creatures you control", effects.Creature())},
 		Triggered: []game.TriggeredAbility{{
 			Watches:              []game.EventKind{game.EventDealDamage},
+			DamageWatch:          game.DamageWatch{CombatOnly: true},
 			AppliesTo:            quilledGreatwurmCombatDamageOnYourTurn,
 			AtBatchEnd:           effects.ThatMuchDamageDealtAtLeast(1),
 			SubjectIsEventSource: true,

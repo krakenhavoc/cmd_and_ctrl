@@ -35,6 +35,8 @@ func init() {
 		Static:       []game.StaticAbility{borrow},
 		Triggered: []game.TriggeredAbility{{
 			Watches: []game.EventKind{game.EventETB},
+			// "When this enters, if you cast it": its own entry alone (#8658).
+			Enters: true,
 			AppliesTo: func(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
 				return effects.B06SelfETB(ev, source, ch, g) && effects.B16EnteredFromStack(g, source.InstanceID)
 			},

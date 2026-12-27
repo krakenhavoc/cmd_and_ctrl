@@ -218,7 +218,7 @@ func B41ZombieYouControlDealtCombatDamageToAnOpponent(ev game.Event, source *gam
 		return false
 	}
 	p := g.PlayerByIDForEffect(ev.Target)
-	if p == nil || p.ID == source.Controller {
+	if p == nil || !PlayerIsAnOpponent(g, source.Controller, p.ID) {
 		return false
 	}
 	c, ok := g.LookupCardForEffect(ev.Source)
@@ -253,13 +253,13 @@ func B41FirstZombieHitOnThatOpponent(ev game.Event, source *game.Card, g *game.G
 // the tax charged by the same pay-unless prompt, but watching a whole
 // board rather than one card.
 //
-// `ev.Actor != source.Controller` is the "an opponent controls" half,
+// ActorIsAnOpponent is the "an opponent controls" half (CR 102.3),
 // and it means your own Giant Growth on your own Sliver does not tax
 // you. Per target INSTANCE, because EventBecomesTarget is emitted per
 // target slot (CR 115.3) — a spell targeting two of your Slivers is
 // taxed twice.
 func B41SliverYouControlBecameAnOpponentsTarget(ev game.Event, source *game.Card, g *game.Game) bool {
-	if ev.Actor == uuid.Nil || ev.Actor == source.Controller {
+	if !ActorIsAnOpponent(ev, source, g) {
 		return false
 	}
 	c, ok := g.LookupCardForEffect(ev.CardID)

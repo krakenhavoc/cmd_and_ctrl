@@ -23,7 +23,7 @@ func init() {
 		Activated:    []effects.ActivatedAbility{effects.Specialize("{2}")},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.On(game.EventETB, effects.AllOf(effects.Self, effects.GeologicalAppraiserWasCast),
+				effects.WhenThisEntersIf(effects.AllOf(effects.GeologicalAppraiserWasCast),
 					"Gale, Conduit of the Arcane — return target instant or sorcery card from your graveyard to your hand",
 					effects.ReturnFirstLegalGraveyardTargetToHand),
 				effects.TargetCardInGraveyard("target instant or sorcery card from your graveyard",

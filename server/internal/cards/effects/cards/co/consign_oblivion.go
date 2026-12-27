@@ -32,6 +32,7 @@ func init() {
 		Name:         "Oblivion",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
+		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 2}),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.TargetOpponentDiscards(2)(ctx.Game, item)
 		},

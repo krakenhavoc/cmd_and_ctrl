@@ -43,9 +43,9 @@ func init() {
 						game.SetCreatureTypesMod(ctx.TextSubtypes("Rabbit")...),
 						game.SetBasePowerMod(0), game.SetBaseToughnessMod(1))
 				}),
-			effects.SpreeModeDoing("Target player draws two cards.", "{3}",
+			effects.ModeWithPurpose(effects.SpreeModeDoing("Target player draws two cards.", "{3}",
 				effects.TargetPlayer("target player"),
-				effects.TheModesTargetPlayerDrawsTwo),
+				effects.TheModesTargetPlayerDrawsTwo), effects.ForTargets(game.TargetPurpose{Slot: 0, Draws: 2})),
 		),
 	})
 }
