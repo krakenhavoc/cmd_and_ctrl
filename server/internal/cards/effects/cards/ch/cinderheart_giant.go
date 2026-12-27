@@ -31,7 +31,7 @@ func init() {
 					ctx := effects.NewContext(g, item)
 					var ids []uuid.UUID
 					for _, c := range g.BattlefieldCardsForEffect() {
-						if c.IsCreature() && c.Controller != item.Controller {
+						if c.IsCreature() && g.IsOpponent(item.Controller, c.Controller) {
 							ids = append(ids, c.InstanceID)
 						}
 					}

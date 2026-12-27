@@ -166,7 +166,8 @@ func (st *state) graveyardSearchValue(cfg Config, c *protocol.CardView) float64 
 }
 
 // reanimates reports whether a card declares that it returns a creature
-// from a graveyard to the battlefield.
+// from a graveyard to the battlefield. A return with terms (Victimize) is
+// not one: conditional_returns.go reads those.
 func reanimates(c *protocol.CardView) bool {
 	return c != nil && purposeReanimates(c.Purpose)
 }
@@ -177,7 +178,7 @@ func purposeReanimates(ps *protocol.PurposeView) bool {
 		return false
 	}
 	for _, t := range *ps.Targets {
-		if t.Reanimates {
+		if t.Reanimates && t.ReturnTerms == nil {
 			return true
 		}
 	}

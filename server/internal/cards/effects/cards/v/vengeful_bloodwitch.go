@@ -37,7 +37,7 @@ func init() {
 			},
 			Targets: effects.TargetPlayer("target opponent", effects.Opponent()),
 			Purpose: game.Purpose{DeathPayoff: true, LifeGain: 1, Targets: &game.TargetPurposes{{Slot: 0, LifeLoss: 1}}},
-			Effect:  effects.DrainTargetOpponentOne,
+			Effect:  effects.Do(effects.TargetPlayerLosesYouGain{N: 1}),
 		}},
 	})
 }

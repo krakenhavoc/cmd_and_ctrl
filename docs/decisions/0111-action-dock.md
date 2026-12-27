@@ -475,3 +475,12 @@ The server decides, per viewer, in `TurnView.pass_hint` (`ends_turn` or `your_tu
 Not decided here: the viewer's own auto-pass and stops stay on the client (ADR 0009), so the hint is the structural fact and never a promise about which earlier window the client stops at. A viewer who is stopped mid-turn sees Next, and the hint appears at the end step they are stopped at; it is never wrong, only absent when they do not stop there. An opponent's response after the pass still asks the viewer again.
 
 The label is not "End turn", as the issue suggested, because End turn is already the name of the secondary button (ADR 0143 §4.2) and two buttons with one accessible name break the e2e suite's `getByRole` and a screen reader's list. It does not contain "end turn" as a substring either, so a substring match on End turn still finds one button.
+
+---
+
+## Amendment: Enter after a mouse click, and a table that waits (#8787, #8786)
+
+2026-12-27. Two rules in §1 did not hold in play.
+
+- **Enter belongs to a control the player reached from the keyboard, not to one the mouse left focused.** A click on a target, a mode or a card in a sheet leaves the browser's focus on it, without a focus ring. Enter then pressed that control again, so it un-picked the last pick while the bar said **Done ⏎**. Now, when the open request has a button that says Enter and the focus is only what the last click or tap left, Enter is that button's. While the button is still disabled Enter does nothing. A player who tabs to a card or an option keeps today's behaviour, and a yes/no question still never takes Enter.
+- **The primary and End turn are disabled while a prompt holds the table.** The server refuses every pass until it is answered (ADR 0018 §6), whoever has priority. The status line and the stack's header say who the table is waiting for: "waiting for Dev to answer Consecrated Sphinx". The attack row steps aside for the same time, as the legal-action highlights already do. The client reads `blocks_table` on the prompt, the engine's own answer, and never the prompt's kind.

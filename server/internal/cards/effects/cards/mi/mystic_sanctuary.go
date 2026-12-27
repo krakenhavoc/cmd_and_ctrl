@@ -52,7 +52,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
 				effects.Optional(
-					effects.On(game.EventETB, effects.SelfEnteredUntapped,
+					effects.WhenThisEntersIf(effects.SelfEnteredUntapped,
 						"Mystic Sanctuary — put an instant or sorcery on top of your library",
 						effects.PutChosenTargetOnTopOfLibrary),
 					"Mystic Sanctuary — put target instant or sorcery card from your graveyard on top of your library?"),

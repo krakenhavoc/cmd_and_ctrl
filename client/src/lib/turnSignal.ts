@@ -41,16 +41,16 @@ export const SIGNAL_PREFIX = "● Your turn — ";
 
 /**
  * Put the signal on the document and return the function that takes it
- * off again, restoring exactly the title and icon the page had.
+ * off again. The icon goes back to what it was; the title only loses the
+ * prefix, so a page change made meanwhile keeps its own title (#8782).
  */
 export function showTurnSignal(doc: Document): () => void {
-  const title = doc.title;
   const icon = doc.querySelector('link[rel="icon"]');
   const href = icon?.getAttribute("href") ?? null;
-  doc.title = SIGNAL_PREFIX + title;
+  doc.title = SIGNAL_PREFIX + doc.title;
   applyFavicon(doc, rootFaviconColours(doc), true);
   return () => {
-    doc.title = title;
+    if (doc.title.startsWith(SIGNAL_PREFIX)) doc.title = doc.title.slice(SIGNAL_PREFIX.length);
     if (href !== null) icon?.setAttribute("href", href);
   };
 }

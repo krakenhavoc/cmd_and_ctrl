@@ -258,13 +258,17 @@
     return $route.name === name;
   }
 
+  // Focus goes back to the menu's button first: the menu item is gone
+  // when the dialog closes, and the dialog hands focus to what had it.
   function settings(): void {
     closeAccount();
+    accountEl?.querySelector<HTMLButtonElement>(".acct-btn")?.focus();
     openSettings();
   }
 
   function openDelete(): void {
     closeAccount();
+    accountEl?.querySelector<HTMLButtonElement>(".acct-btn")?.focus();
     deleteOpen = true;
   }
 

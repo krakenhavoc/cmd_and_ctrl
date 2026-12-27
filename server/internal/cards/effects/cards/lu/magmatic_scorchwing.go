@@ -41,10 +41,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.On(game.EventETB,
-				effects.AllOf(effects.Self, func(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.Targeting(effects.WhenThisEntersIf(
+				func(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return noNonbasicInLibrary(g, source.Controller)
-				}),
+				},
 				"Magmatic Scorchwing — if there are no nonbasic land cards in your library, it deals 3 damage to any target",
 				func(g *game.Game, item *game.StackItem) error {
 					if !noNonbasicInLibrary(g, item.Controller) {

@@ -45,7 +45,7 @@ func init() {
 				}),
 				effects.Clauses(
 					effects.TargetPermanent("target Dalek you control", effects.Subtype("Dalek"), effects.YouControl()),
-					effects.TargetCreature("target creature you don't control", effects.OpponentControls()),
+					effects.TargetCreature("target creature you don't control", effects.YouDontControl()),
 				)),
 		},
 	})

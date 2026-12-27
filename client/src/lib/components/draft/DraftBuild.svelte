@@ -34,6 +34,7 @@
     moveCard,
     sameDeck,
     setBasic,
+    shortOfLands,
     splitPool,
     type BasicLand,
     type BuildState,
@@ -284,6 +285,10 @@
               {/if}
             {:else if submitted}
               You changed your deck since you submitted it. Submit again to play this one.
+            {:else if shortOfLands(lands, suggestion)}
+              {cardCount(size)}, but only {lands}
+              {lands === 1 ? "land" : "lands"}. Add basic lands before you submit, or submit it as
+              it is.
             {:else}
               {cardCount(size)}. Ready to submit.
             {/if}

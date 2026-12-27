@@ -5782,6 +5782,15 @@ Bojuka Bog), or an inline closure with the same body. The trig42 audit counted 2
 `TestEntersRowsMatchOnlyTheirOwnEntry`, are unchanged; the probe now covers these rows too. The bot's readers of the
 row's `enters` flag (#7637) see it on these rows as well. Tests: `effects/tests/to/trigger_independence_enters_rows_test.go`.
 
+### Note 2026-12-27 (#8687): an "if" beside the entry, however it is written
+
+`IsWhenThisEntersRow` reads a bare `Self` and nothing inside another condition, so a "When this enters, if …" row kept
+the prompt unless it went through `effects.WhenThisEntersIf` (#8658). The rows that spelled it another way now declare
+`Enters` too: comparisons in a closure (The One Ring), named conditions (`SelfEnteredUntapped`), the rows that gift,
+squad, soulbond and battlebond build, literals over `AllOf(Self, …)`, and a bare `Self` under `InterveningIfYou`. The
+Highland Runner and The Gunky Runner also watch the first upkeep, so they set `OwnEntry` instead.
+`TestOwnEntryRowsDeclareEnters` (`cards/coverage`) reads the source and fails on a new one. It has no exceptions.
+
 ## Amendment 2026-12-24 (eighth) — "Whenever you gain life" reacts only to its controller's gain (#7820) · Accepted · S83
 
 ### What was wrong
@@ -9013,3 +9022,154 @@ asks.
 - `footprint_conformance_test.go`'s `CreateTokenThenMillMaySacrificeThis` case, with a tail that always sacrifices.
 
 **Back-out.** Dropping the two declarations and restoring the closures brings the prompts back.
+
+## Amendment 2026-12-27 (ninety-fifth) — six end-step rows with footprints, and six that keep asking (#8741) · Accepted · S75
+
+The trig105 audit (#8741) paired the end-step cards in the arena's decks and found twelve rows with no footprint, so a
+batch with any of them asked for an order whatever sat beside it. Six now declare one.
+
+1. **The six rows.** Each does what its closure did, under the label it had.
+   - Wilderness Reclamation: `UntapLandsYouControl` (the Sword of Feast and Famine step).
+   - Xolatoyac, the Smiling Flood: `UntapCounteredPermanentsYouControl`, a new kind (`untap_countered_you_control`).
+   - Gadrak, the Crown-Scourge: `CreateTokensForEachNontokenDeathThisTurn`, a token step whose count is the turn's
+     tally of nontoken creatures that died (`AmountFromNontokenDeaths`).
+   - Spawnbed Protector: `ReturnChosenGraveyardCardsToHand`, then `CreateToken`.
+   - Primordial Mist: `Manifest` declares a new kind (`manifest`) for the item's own controller.
+   - Betor, Ancestor's Voice: `CountersForLifeGainedOnClause`, a counter step whose number is the life its controller
+     gained this turn (`AmountFromLifeGained`), then `ReanimateClause`.
+2. **An untap writes only what is tapped.** Both untaps read every permanent in their set and write the tapped ones,
+   since an untapped permanent can't be untapped (CR 701.26b). Two untaps of one permanent commute (`untapsOnly`): the
+   second finds it untapped. An untap beside a tap of the same permanent still asks.
+3. **What the counts read.** A counter put on a permanent of the controller's that had none, or an entry that could
+   come in tapped with one, can grow Xolatoyac's set, so that pair asks. Gadrak's count asks beside anything that takes
+   a permanent off the battlefield, or puts a creature card onto it while a static changes power and toughness. Betor's
+   number asks beside a life gain, and is a gain read even when nothing has been gained yet.
+4. **A manifest is a library read, a face-down entry and a card seen.** It asks beside a draw or a mill, beside
+   anything that reads or changes each creature, and beside a "you may" decided later.
+5. **A step that needs a target needs a target clause.** `FootprintReturnToHandTargets` and
+   `FootprintReturnFromGraveyard` join the steps `FootprintOfRow` refuses on a row that declares none.
+
+**Six rows keep asking, on purpose.** Each has a player decide something as it resolves, off a board, a hand or a mana
+pool that the other items can change:
+
+| row | what is decided as it resolves |
+|---|---|
+| Killer Service | whether to pay {2}, and which token to sacrifice |
+| Chimil, the Inner Sun | whether to cast the discovered card, which can do anything |
+| Fandaniel, Telophoroi Ascian | each opponent sacrifices a nontoken creature or loses life counted off your graveyard |
+| Promise of Aclazotz | which creature to sacrifice, then which token to copy |
+| Kynaios and Tiro of Meletis | each player may put a land onto the battlefield |
+| Ziatora, the Incinerator | which creature to sacrifice, then a reflexive trigger's target |
+
+**Measured.** A throwaway probe put each pair of the arena decks' end-step cards on two boards, one with tapped lands,
+counters, graveyard cards, deaths and life gained, one bare, and played both orders of every two-item prompt. Over the
+1,569 settled boards the prompts fell from 726 to 644. All 82 that went left the same board either way, none was added,
+and no pair whose orders were both played out and differed went unasked. This is not the audit's own probe, so its
+numbers don't compare with the 236 there. What still asks and leaves the same board is a row with no footprint (the six
+above, or one outside this issue such as Duplicity or Tombstone Stairwell), an "if" read again as it resolves (Jadar), a
+proliferate (Atraxa), a "you may" beside a card seen, or two items on one library or graveyard.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `game/trigger_end_step_8741_test.go`: what each new step reads and writes, and what each asks beside.
+- `effects/tests/to/trigger_independence_end_step_8741_test.go`: each row's steps; eight pairs that give no prompt and
+  do both things; Betor beside Spawnbed Protector, and Xolatoyac beside Atraxa, which still ask.
+- `effects/tests/ex/footprint_conformance_test.go`: a case for each new step and for `Manifest`.
+
+**Back-out.** Restoring the five closures and dropping `Manifest.Footprint` brings the prompts back.
+
+## Amendment 2026-12-27 (ninety-sixth) — fourteen combat-damage triggers: eleven with footprints, three that keep asking (#8742) · Accepted · S75
+
+The trig105 audit (#8742) paired combat-damage creatures from the arena's decks and found fourteen rows that were still
+closures, so every batch with one asked. Eleven now declare what they do. Three keep asking on purpose. Who was hit, by
+what and for how much is read off the item's triggering damage event, which is fixed before the batch exists.
+
+### On the board and on life totals
+
+1. **Mist-Syndicate Naga, Giant Adephage.** The row is `Do(CreateTokenCopyOfThis{})`, as Copy Catchers' is. The copy's
+   own trigger watches only combat damage (`DamageWatch.CombatOnly`), and no item deals combat damage, so the copy no
+   longer counts as watching a batch that deals damage. A token copy of the source now counts as revealing and deciding
+   nothing, and the steps of the copy's "When this enters" rows are read in its place, as a copied spell's are. A
+   legendary source is refused: its copy would meet the legend rule.
+2. **Cazur, Ruthless Stalker.** `FootprintCounterOnDamager` reads and writes the creature that dealt the damage. An
+   item that only reads that creature (its own damage, its own copy) still ties with it and asks. Beside another item
+   that only puts +1/+1 counters on it, it commutes, as the ninety-third amendment's item 5 has it.
+3. **Hydra Omnivore** and the three cards that share its helper. `FootprintDamageOtherOpponents` is the damage step for
+   the event's amount, at every opponent but the one hit. A source with lifelink, infect, wither or toxic is refused,
+   as in every damage step, and a replacement of damage is the reactor rule's.
+4. **Shredder, Shadow Master** and the cards with the same combat-damage closure (Unstoppable Slasher, Virtus the
+   Veiled, Ebonblade Reaper, Radioactive Man, Scytheclaw). `FootprintDamagedPlayerLosesHalfLife` reads that player's
+   life total as it resolves. Any other item that changes it, up or down, makes the batch ask, a second halving
+   included. It is refused where players share a life total.
+5. **Hellkite Tyrant.** `FootprintGainControlOfDamagedPlayersArtifacts` writes each artifact that player controls, and
+   describes each as arriving under its new controller, so a count of their creatures or lands, or a cost they may pay,
+   sees it. An item that could add an artifact to that player's side conflicts. The step is refused, and the batch asks,
+   for a legendary artifact, one with a triggered ability (it would watch for its new controller), one whose
+   definition does more than make mana, activate, or hold a static or a replacement (a revealed library would be another
+   player's), one that is face down, a Ring-bearer, a planeswalker or a battle, and on a board with a static that sets
+   card types, copiable values or control. An artifact with a static or a replacement changes the rules, so it asks. An
+   item that reads abilities or a target's legality also asks while a static on the board could change them. While a
+   static sets power or toughness, a creature can die of the change of sides, so what watches a death asks.
+6. **Mari, the Killing Quill.** `FootprintRemoveCounterFromDamagedPlayersExile`, then a draw and two Treasures. It is
+   described only while that player owns an exiled card with a hit counter. The row is optional and draws, so beside
+   another draw or another "you may" it still asks (#7821).
+
+The prompt's sentence for points 4 and 5 is new: "Shredder, Shadow Master's trigger counts a life total as it resolves,
+and another of these triggers can change it."
+
+### On a library, a hand or exile
+
+7. **Fallen Shinobi** ("that player exiles the top two cards of their library … you may play those cards") is
+   `FootprintDamagedPlayerExilesTop`, Gonti's step, with two cards face up. The permission is not a cast while the
+   trigger resolves.
+8. **Nashi, Moon Sage's Scion** is `FootprintExileTopEachPlayer`: the same step for every player still in the game,
+   so it ties with a draw, a mill or a scry of any player's library.
+9. **Dragonlord Ojutai** is `FootprintDigToHand`: its controller's library is touched beyond a draw, one card goes to
+   their hand, and that card is picked as the trigger resolves. Another item that shows a hidden card can change the
+   pick, so it asks as a "you may" does (#7821). The prompt says "Dragonlord Ojutai's pick is made as it resolves …".
+10. **Higure, the Still Wind** is `FootprintMaySearchToHand`: the same, with a search, a reveal and a shuffle, each of
+    which a watcher sees. It is refused while a permanent takes over, narrows or stops searches (Opposition Agent,
+    Aven Mindcensor, Leonin Arbiter, Stranglehold, Ashiok). It is refused too while its controller's hand or library
+    holds a card they could cast while searching (Panglacial Wurm). The two zones are read together, so the prompt
+    says nothing about which of them holds the card.
+11. **Moon-Circuit Hacker** is `FootprintMayDrawDiscardUnlessEntered`. A Hacker that entered this turn stays one that
+    entered this turn, so the row is then read as "you may draw a card", and beside Ninja of the Deep Hours it is the
+    same two decisions in either order. Otherwise the player also discards: the source is read, and the discard is read
+    only while every card in the player's hand and library is one a discard just puts into the graveyard
+    (`discardPoolInertLocked`).
+
+Points 7 to 11 all count as showing a hidden card, so a "you may" beside one still asks: Fallen Shinobi beside Ninja of
+the Deep Hours does, since the exiled cards are seen before the draw is decided.
+
+### What still asks, on purpose
+
+- **Bismuth Mindrender** and **Silent-Blade Oni** let their controller cast a spell while the trigger resolves
+  (CR 608.2g). That spell goes on the stack above the triggers still waiting and can do anything to them.
+- **Rampant Frogantua** mills, then puts any number of the milled lands onto the battlefield together.
+  `FootprintPutLandFromHand` reads one land. Several can see each other enter, each can trigger, and any milled card
+  can trigger from the graveyard, so the step can't be described exactly.
+
+**Measured.** A probe attacked with each pair of 55 combat-damage creatures from those decks and played every order of a
+batch of up to four items. Over 1,540 pairs, 1,465 of which reached damage, the prompts fell from 779 to 584. No pair
+asks that didn't before, and all 77 whose orders ended differently still ask. Of the 195 that went, 186 ended alike in
+every order, and nine had more than four items and were not played out. The audit's own probe counted 356 of 541, over
+other pairs, so the numbers don't compare. What still asks and ends alike is mostly rows outside this issue.
+
+No snapshot, wire or closure-field change, and what each card does is the same. Moon-Circuit Hacker's
+on-disk answer key keeps its name.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_combat_hits_8742_test.go`: batches of each row with no prompt, whose two orders
+  end alike when asked for, batches that must still ask, and Naga copied from the graveyard. On the base every no-prompt
+  batch asked.
+- `game/combat_hit_footprints_test.go`: what conflicts with the artifact set and with the halved life total.
+- `effects/tests/to/trigger_independence_library_rows_8742_test.go`: each of the five beside a counter and beside a
+  token gives no prompt, and asked in both orders it ends in the same state. Without the footprints each asks. Beside
+  a draw, scry, mill, exile, search, shuffle, discard or exile watcher, and with a taken-over search, Panglacial Wurm
+  or a madness card, they still ask. The three rows left asking are pinned.
+- `effects/tests/ex/footprint_conformance_test.go`: a case for each step, the Hacker's both ways.
+
+**Back-out.** Restoring the closures brings the prompts back.

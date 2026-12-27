@@ -24,7 +24,7 @@ func init() {
 				func(g *game.Game, item *game.StackItem) error {
 					x := 0
 					for _, c := range g.BattlefieldCardsForEffect() {
-						if c.Controller != item.Controller && c.IsCreature() && c.Tapped {
+						if g.IsOpponent(item.Controller, c.Controller) && c.IsCreature() && c.Tapped {
 							x = max(x, c.CurrentPower())
 						}
 					}

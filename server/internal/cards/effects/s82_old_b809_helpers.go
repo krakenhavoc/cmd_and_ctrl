@@ -18,7 +18,7 @@ func S82OldB809OpponentsLandOfTypeBecameTapped(subtype string) When {
 			return false
 		}
 		c, ok := g.LookupCardForEffect(ev.CardID)
-		if !ok || c.Controller == source.Controller || !c.IsLand() || !c.HasSubtypeWord(subtype) {
+		if !ok || !g.IsOpponent(source.Controller, c.Controller) || !c.IsLand() || !c.HasSubtypeWord(subtype) {
 			return false
 		}
 		return ev.Kind == game.EventTapCard || c.Tapped

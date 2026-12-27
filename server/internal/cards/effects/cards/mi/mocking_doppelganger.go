@@ -54,7 +54,7 @@ func init() {
 				func(g *game.Game, controller uuid.UUID, self uuid.UUID) []uuid.UUID {
 					var out []uuid.UUID
 					for _, id := range effects.AnyCreatureOnBattlefield(g, controller, self) {
-						if c, ok := g.LookupCardForEffect(id); ok && c.Controller != controller {
+						if c, ok := g.LookupCardForEffect(id); ok && g.IsOpponent(controller, c.Controller) {
 							out = append(out, id)
 						}
 					}

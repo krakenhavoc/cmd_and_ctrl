@@ -8,6 +8,7 @@ import {
   findSet,
   matchesColor,
   matchesQuery,
+  sameHash,
   searchSets,
   setOptionLabel,
   setSummary,
@@ -75,6 +76,14 @@ describe("matchesQuery", () => {
       ],
     });
     expect(matchesQuery(mdfc, "akoum teeth")).toBe(true);
+  });
+
+  it("finds a name typed without its accents, with curly quotes or extra spaces (#8784)", () => {
+    const vault = card({ name: "Lim-Dûl's Vault" });
+    for (const q of ["lim-dul's vault", "Lim-Dûl’s Vault", "  lim-dul's   vault "]) {
+      expect(matchesQuery(vault, q), q).toBe(true);
+    }
+    expect(matchesQuery(vault, "lim-dal's vault")).toBe(false);
   });
 
   it("an empty or whitespace query matches everything", () => {
@@ -409,5 +418,12 @@ describe("searchSets, the set picker's filter (#4790)", () => {
   it("gives the year a set came out", () => {
     expect(setYear(set("hml", "Homelands", "1995-10-01"))).toBe("1995");
     expect(setYear({ ...set("x", "X", ""), released: undefined })).toBe("");
+  });
+});
+
+describe("sameHash", () => {
+  it("ignores how a hash is escaped, and does not throw on a malformed one (#8784)", () => {
+    expect(sameHash("#/catalog?q=a%2Cb", "#/catalog?q=a,b")).toBe(true);
+    expect(sameHash("#/catalog?q=100%", "#/catalog?q=100%25")).toBe(true);
   });
 });

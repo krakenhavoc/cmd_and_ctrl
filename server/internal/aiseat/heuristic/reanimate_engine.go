@@ -45,12 +45,7 @@ func (p *Policy) reanimateForTurnValue(st *state, id string, e *protocol.TargetP
 	if c == nil || !isCreature(c) {
 		return 0, false
 	}
-	hasty := withKeyword(c, "haste")
-	v := p.hasteAttackValue(st, hasty) + p.entersValue(st, c, cardPurpose(c)) + p.enterRemovalValue(st, entersRemoves(c))
-	if p.cfg.ReturnsPayEnters {
-		v += st.creatureEnterPayoff(p.cfg)
-	}
-	return v, true
+	return p.hasteAttackValue(st, withKeyword(c, "haste")) + p.enteredOnlyValue(st, c), true
 }
 
 // withKeyword is a copy of c with keyword k among its abilities.

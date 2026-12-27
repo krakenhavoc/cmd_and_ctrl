@@ -32,7 +32,7 @@ func init() {
 			effects.Optional(effects.Targeting(effects.On(game.EventTurnedFaceUp, effects.ACreatureYouControlWasTurnedFaceUp,
 				"Temur War Shaman — have it fight target creature you don't control",
 				effects.Cmdr2S37TurnedUpCreatureFights),
-				effects.TargetCreature("target creature you don't control", effects.OpponentControls())),
+				effects.TargetCreature("target creature you don't control", effects.YouDontControl())),
 				"Temur War Shaman — have the creature fight target creature you don't control?"),
 		},
 	})

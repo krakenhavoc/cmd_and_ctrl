@@ -40,7 +40,7 @@ import (
 // declares game.KeywordSoulbond in its PrintedKeywords.
 func Soulbond(cardName string) []game.TriggeredAbility {
 	return []game.TriggeredAbility{
-		On(game.EventETB, soulbondThisEntered, cardName+" — soulbond: pair it with another unpaired creature you control", soulbondPairThis),
+		WhenThisEntersIf(soulbondThisEntered, cardName+" — soulbond: pair it with another unpaired creature you control", soulbondPairThis),
 		On(game.EventETB, soulbondAnotherEntered, cardName+" — soulbond: pair it with the creature that entered", soulbondPairEntered),
 	}
 }

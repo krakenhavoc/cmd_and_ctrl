@@ -27,7 +27,7 @@ func init() {
 		OracleID:     "7fb675e7-1fca-4b51-9629-ac2ed4dca217",
 		Name:         "Seatower Imprisonment",
 		Completeness: effects.CompletenessFull,
-		Targets:      effects.TargetPermanent("enchant creature or planeswalker you don't control", effects.And(effects.Or(effects.Creature(), effects.Planeswalker()), effects.OpponentControls())),
+		Targets:      effects.TargetPermanent("enchant creature or planeswalker you don't control", effects.And(effects.Or(effects.Creature(), effects.Planeswalker()), effects.YouDontControl())),
 		Purpose:      game.Purpose{Aura: game.AuraHarm},
 		Static: []game.StaticAbility{
 			effects.RestrictAttached(game.CantAttackOrBlock | game.CantActivate | game.CantActivateMana),

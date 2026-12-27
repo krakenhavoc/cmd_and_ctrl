@@ -30,7 +30,7 @@ func init() {
 			Purpose: game.Purpose{Answers: game.AnswerSacOutlet, LifeGain: 1},
 			Cost:    effects.B25SacrificeAGoblin(),
 			Targets: effects.TargetPlayer("target player"),
-			Effect:  effects.DrainTargetOpponentOne,
+			Effect:  effects.Do(effects.TargetPlayerLosesYouGain{N: 1}),
 		}},
 	})
 }

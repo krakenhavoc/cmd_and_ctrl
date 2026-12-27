@@ -226,6 +226,80 @@ describe("a scheduled table's page", () => {
     expect(location.hash).toBe(`#/games/${GAME}`);
   });
 
+  it("says waitlist when the last seat went while the page was open (#8809)", async () => {
+    setSession(sess("identified", ME));
+    current = base({ open_seats: 1 });
+    afterWrite = base({ open_seats: 0, you: { state: "waiting", position: 1 } });
+    const { container } = render(Scheduled, { id: "p1" });
+    await settle();
+    click(button(container, L.reserveSeat)!);
+    await settle();
+    expect(container.textContent).toContain("You’re on the waitlist.");
+    expect(container.textContent).not.toContain("You have a seat");
+  });
+
+  it("reads the plan again when you come back to the tab (#8809)", async () => {
+    const { container } = render(Scheduled, { id: "p1" });
+    await settle();
+    current = base({ open_seats: 0, waitlist: 0 });
+    document.dispatchEvent(new Event("visibilitychange"));
+    await settle();
+    expect(container.textContent).toContain("All 4 seats taken");
+  });
+
+  it("claims nothing about a place at a cancelled table (#8809)", async () => {
+    setSession(sess("identified", ME));
+    current = base({ status: "cancelled", you: { state: "seat", position: 2 } });
+    const { container } = render(Scheduled, { id: "p1" });
+    await settle();
+    expect(container.textContent).not.toContain("You have a seat");
+    expect(container.textContent).not.toContain("seats open");
+  });
+
+  it("changes only what the host edited (#8810)", async () => {
+    setSession(sess("identified", ME));
+    current = base({ is_host: true, moves_left: 2, you: { state: "seat", position: 1 } });
+    afterWrite = { ...current, name: "Saturday pod", players: 3 };
+    const { container } = render(Scheduled, { id: "p1" });
+    await settle();
+    click(button(container, L.changeScheduled)!);
+    await settle();
+    const form = container.querySelector<HTMLFormElement>(
+      `form[aria-label="${L.changeScheduled}"]`,
+    )!;
+    expect(form.textContent).toContain("The start can change 2 more times.");
+    expect(button(form, L.saveScheduledChanges)!.disabled).toBe(true);
+    const name = form.querySelector<HTMLInputElement>("#cp-name")!;
+    expect(document.activeElement).toBe(name);
+    name.value = "Saturday pod";
+    name.dispatchEvent(new Event("input"));
+    const players = form.querySelector<HTMLSelectElement>("#cp-players")!;
+    players.value = "3";
+    players.dispatchEvent(new Event("change"));
+    flushSync();
+    expect(form.textContent).toContain("front of the waitlist");
+    form.dispatchEvent(new Event("submit", { cancelable: true }));
+    await settle();
+    expect(calls.find((c) => c.method === "PATCH")).toMatchObject({
+      path: "/scheduled/p1",
+      body: { name: "Saturday pod", players: 3 },
+    });
+    expect(container.querySelector("form")).toBeNull();
+    expect(container.textContent).toContain("Saturday pod");
+  });
+
+  it("fixes the start once the moves are spent, and still changes the rest (#8810)", async () => {
+    setSession(sess("identified", ME));
+    current = base({ is_host: true, moves_left: 0, you: { state: "seat", position: 1 } });
+    const { container } = render(Scheduled, { id: "p1" });
+    await settle();
+    click(button(container, L.changeScheduled)!);
+    await settle();
+    expect(container.querySelector<HTMLInputElement>("#cp-date")!.disabled).toBe(true);
+    expect(container.querySelector<HTMLInputElement>("#cp-name")!.disabled).toBe(false);
+    expect(container.textContent).toContain("can’t change again");
+  });
+
   it("says a plan is gone on a 404", async () => {
     const { container } = render(Scheduled, { id: "nope" });
     await settle();

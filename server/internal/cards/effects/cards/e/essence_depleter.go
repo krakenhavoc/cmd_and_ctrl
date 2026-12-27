@@ -26,7 +26,7 @@ func init() {
 			Label:   "{1}{C}: Target opponent loses 1 life and you gain 1 life.",
 			Cost:    effects.ManaCost("{1}{C}"),
 			Targets: effects.TargetPlayer("target opponent", effects.Opponent()),
-			Effect:  effects.DrainTargetOpponentOne,
+			Effect:  effects.Do(effects.TargetPlayerLosesYouGain{N: 1}),
 		}},
 	})
 }

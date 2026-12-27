@@ -81,10 +81,7 @@ func init() {
 		Name:         "Lazav, the Multifarious",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB,
-				func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-					return ev.CardID == source.InstanceID
-				},
+			effects.WhenThisEnters(
 				"Lazav, the Multifarious — surveil 1",
 				effects.Do(effects.Surveil{N: 1})),
 		},

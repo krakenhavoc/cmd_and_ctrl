@@ -122,6 +122,34 @@ async function settle(): Promise<void> {
 }
 
 describe("intercept arcs (#4728)", () => {
+  // #8772: Chromium fires focusout as a focused node is removed, which
+  // for a node Svelte removes is inside Svelte's own update. State
+  // written there throws state_unsafe_mutation, so nothing may be
+  // written before the update is over.
+  it("clears the pairing after focusout, not during it", async () => {
+    const { container, board } = mountArrows(scene());
+    await settle();
+    const wall = board.querySelector('[data-instance-id="wall"]')!;
+    const before = container.innerHTML;
+    wall.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
+    flushSync();
+    const during = container.innerHTML;
+    expect(during).not.toBe(before);
+    wall.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
+    flushSync();
+    expect(container.innerHTML).toBe(during);
+    await settle();
+    expect(container.innerHTML).toBe(before);
+    // Focus going from one end of a pairing to the other never drops it.
+    wall.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
+    wall.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
+    board
+      .querySelector('[data-instance-id="bears"]')!
+      .dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
+    await settle();
+    expect(container.innerHTML).not.toBe(before);
+  });
+
   it("stops a blocked attack at one shield node with the blocker count", async () => {
     const { container } = mountArrows(scene());
     await settle();
@@ -133,6 +161,31 @@ describe("intercept arcs (#4728)", () => {
     // Angel keeps its arrowhead.
     expect(container.querySelectorAll("path.rest")).toHaveLength(1);
     expect(container.querySelectorAll(".attack-line path.head")).toHaveLength(1);
+  });
+
+  it("does not search the board again for each creature in a wide attack", async () => {
+    const searches = async (attackers: number): Promise<number> => {
+      const cards = Array.from({ length: attackers }, (_, i) =>
+        card(`a${i}`, "me", { attacking_target: "opp" }),
+      );
+      const real = Element.prototype.querySelectorAll;
+      let n = 0;
+      Element.prototype.querySelectorAll = function (this: Element, sel: string) {
+        if (sel.includes("data-")) n++;
+        return real.call(this, sel);
+      } as typeof real;
+      try {
+        const { container } = mountArrows(cards);
+        await settle();
+        expect(real.call(container, "path.attack")).toHaveLength(attackers);
+      } finally {
+        Element.prototype.querySelectorAll = real;
+      }
+      cleanup();
+      document.body.innerHTML = "";
+      return n;
+    };
+    expect(await searches(30)).toBe(await searches(2));
   });
 
   it("puts the node between the attacker and the blockers' row", async () => {

@@ -41,7 +41,7 @@ func init() {
 			effects.ModeDoing("Target creature you control fights target creature you don't control.",
 				effects.Clauses(
 					effects.TargetCreature("target creature you control", effects.YouControl()),
-					effects.TargetCreature("target creature you don't control", effects.OpponentControls()),
+					effects.TargetCreature("target creature you don't control", effects.YouDontControl()),
 				),
 				effects.FightTheModesTargets),
 		),

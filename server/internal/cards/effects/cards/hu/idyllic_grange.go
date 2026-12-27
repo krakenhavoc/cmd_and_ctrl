@@ -58,9 +58,7 @@ func init() {
 		}},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-					return effects.B27SelfEnteredUntapped(ev, source)
-				}, "Idyllic Grange — put a +1/+1 counter on target creature you control",
+				effects.WhenThisEntersIf(effects.SelfEnteredUntapped, "Idyllic Grange — put a +1/+1 counter on target creature you control",
 					effects.PlusOneCounterOnChosenTarget),
 				effects.TargetCreature("target creature you control", effects.YouControl())),
 		},

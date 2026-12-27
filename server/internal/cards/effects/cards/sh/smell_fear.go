@@ -26,7 +26,7 @@ func init() {
 		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets: effects.Clauses(
 			effects.TargetCreature("target creature you control", effects.YouControl()),
-			effects.TargetCreature("up to one target creature you don't control", effects.OpponentControls()).WithCount(0, 1),
+			effects.TargetCreature("up to one target creature you don't control", effects.YouDontControl()).WithCount(0, 1),
 		),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error { return effects.Proliferate{}.Apply(ctx) }),

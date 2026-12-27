@@ -55,9 +55,9 @@ func TestProtectionMagicShieldsUpToThreeCreatures(t *testing.T) {
 // and each does what it says to an opponent's creature.
 func TestSummonMagusSistersChapterDrawsABulletAtRandom(t *testing.T) {
 	seen := map[string]bool{}
-	for key := byte(0); key < 48 && len(seen) < 3; key++ {
+	for key := 0; key < effectstest.D5681Keys && len(seen) < 3; key++ {
 		g := effectstest.NewCatalogGame(t)
-		g.SetRNGKeyForTest(effectstest.RandomModesKey(key))
+		g.SetRNGKeyForTest(effectstest.D5681SearchKey(key))
 		seat := g.Turn.ActiveSeat
 		me, opp := g.Seats[seat], g.Seats[(seat+1)%len(g.Seats)]
 		ogre := effectstest.TdCreature(g, opp.ID, "Ogre", 2, 2)
@@ -91,7 +91,7 @@ func TestSummonMagusSistersChapterDrawsABulletAtRandom(t *testing.T) {
 		}
 	}
 	if len(seen) != 3 {
-		t.Errorf("48 draws reached %v; a uniform pick reaches all three", seen)
+		t.Errorf("%d draws reached %v; a uniform pick reaches all three", effectstest.D5681Keys, seen)
 	}
 }
 

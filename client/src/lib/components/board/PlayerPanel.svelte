@@ -55,10 +55,12 @@
   } from "../../cardTypes";
   import {
     BACK_ZONES,
+    LAND_MIN_W,
     ZONE_LABEL,
     ZONE_WEIGHT,
     backRowShares,
     isSpreadZone,
+    zoneMinWidth,
     type BackZone,
   } from "../../backRow";
   import {
@@ -533,9 +535,14 @@
     backSplit
       ? partBackRow(
           landPiles,
-          backZones.map((z) => ({ zone: z, weight: zonePiles[z] * ZONE_WEIGHT[z] })),
+          backZones.map((z) => ({
+            zone: z,
+            weight: zonePiles[z] * ZONE_WEIGHT[z],
+            min: zoneMinWidth(z, buckets[z].length),
+          })),
           backSplit.left,
           backSplit.zones,
+          landPiles > 0 ? LAND_MIN_W : 0,
         )
       : { left: backZones, right: [] as BackZone[] },
   );
@@ -2265,8 +2272,9 @@
       );
     }
     /* The promise tokens leave the hand's edge, which the avatar now
-       holds the middle of: they hang just off it on the battlefield's
-       side, at the commander's end (z over the back row's corner). */
+       holds the middle of: an upright opponent's hang just off it on the
+       battlefield's side, at the commander's end (z over the back row's
+       corner). */
     .panel.opponent .grid-bottom {
       position: relative;
     }
@@ -2276,11 +2284,23 @@
       bottom: calc(100% + 4px);
       z-index: 4;
     }
+    /* A top-row opponent's back row starts with its labels, which the
+       tokens covered there at 820px (#8766). They sit beside the avatar
+       instead, under the piles, just short of the back row (--seat-notch
+       is the band the avatar's overhang keeps clear of it). The hand's
+       row stops at the piles, so this is measured across the panel from
+       the end it shares with it; of the 14px gap --seat-side leaves by
+       the avatar, "+ Promise" needs 10 at 820px. */
     .panel.opponent.flipped .grid-bottom > :global(.promises) {
+      --promise-w: calc(var(--seat-side) + 10px);
       right: auto;
-      left: 0;
-      bottom: auto;
-      top: calc(100% + 4px);
+      left: calc(100cqw - var(--promise-w));
+      bottom: calc(0px - var(--seat-notch, 0px));
+      box-sizing: border-box;
+      width: var(--promise-w);
+      padding-inline: 2px;
+      flex-wrap: wrap;
+      gap: 4px;
     }
     /* The tile's title and aria-label still carry the pile's name, so
        the piles stay one short row. Each thumb fits its column, in

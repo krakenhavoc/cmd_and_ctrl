@@ -149,41 +149,58 @@ export function isScheduledReturn(hash: string | null | undefined): hash is stri
   return parseHash(hash).name === "scheduled";
 }
 
+// isInviteReturn accepts a stored return route only if it parses as a
+// pod's invite link (ADR 0220 §3b) or a friend link (ADR 0213 slice 7):
+// opened signed out, they come back to the invite after sign-in (#8807).
+export function isInviteReturn(hash: string | null | undefined): hash is string {
+  if (!hash || !hash.startsWith("#/")) return false;
+  const name = parseHash(hash).name;
+  return name === "podJoin" || name === "friendAdd";
+}
+
 // isReturnRoute is every route a sign-in may return to: the decks page
 // (ADR 0112 §3 item 7), the admin views (ADR 0124 §7, amending that
-// item) and a scheduled table's page (ADR 0215 slice 3), and nothing else.
+// item), a scheduled table's page (ADR 0215 slice 3) and a pod or friend
+// invite, and nothing else.
 export function isReturnRoute(hash: string | null | undefined): hash is string {
-  return isDecksReturn(hash) || isAdminViewReturn(hash) || isScheduledReturn(hash);
+  return (
+    isDecksReturn(hash) ||
+    isAdminViewReturn(hash) ||
+    isScheduledReturn(hash) ||
+    isInviteReturn(hash)
+  );
+}
+
+function remember(hash: string): void {
+  const st = storage();
+  if (!st) return;
+  try {
+    st.setItem(AFTER_SIGN_IN_KEY, hash);
+    st.removeItem(AFTER_SIGN_IN_TEXT_KEY);
+  } catch {
+    // Storage full or blocked: the sign-in lands on the Lobby instead.
+  }
+}
+
+// rememberInviteReturn stores a pod or friend invite as the route the
+// next sign-in returns to, just before a signed-out visitor follows its
+// Sign in link. Any other hash is ignored.
+export function rememberInviteReturn(hash: string): void {
+  if (isInviteReturn(hash)) remember(hash);
 }
 
 // rememberScheduledReturn stores a scheduled table's page as the route
 // the next sign-in returns to, just before a signed-out visitor follows
 // its Sign in link. Any other hash is ignored.
 export function rememberScheduledReturn(hash: string): void {
-  if (!isScheduledReturn(hash)) return;
-  const st = storage();
-  if (!st) return;
-  try {
-    st.setItem(AFTER_SIGN_IN_KEY, hash);
-    st.removeItem(AFTER_SIGN_IN_TEXT_KEY);
-  } catch {
-    // Storage full or blocked: the sign-in lands on the Lobby instead.
-  }
+  if (isScheduledReturn(hash)) remember(hash);
 }
 
 // rememberReturnRoute stores an admin view as the route the next sign-in
 // returns to, just before the router sends a signed-out visitor from it
 // to #/login. Any other hash is ignored.
 export function rememberReturnRoute(hash: string): void {
-  if (!isAdminViewReturn(hash)) return;
-  const st = storage();
-  if (!st) return;
-  try {
-    st.setItem(AFTER_SIGN_IN_KEY, hash);
-    st.removeItem(AFTER_SIGN_IN_TEXT_KEY);
-  } catch {
-    // Storage full or blocked: the sign-in lands on the Lobby instead.
-  }
+  if (isAdminViewReturn(hash)) remember(hash);
 }
 
 // returnHashFor is the route that shows the same deck again: a checked
@@ -225,8 +242,7 @@ export function rememberAfterSignIn(checked: DeckCheckRequest | null): void {
 let pendingText = "";
 
 // takeAfterSignIn reads and clears both keys, and returns the stored
-// route if it is a return route (isReturnRoute: the decks page or an
-// admin view). Called once by the Discord round
+// route if it is a return route (isReturnRoute). Called once by the Discord round
 // trip's login-page branch (App.svelte, oauthCompleteTarget).
 export function takeAfterSignIn(): string | null {
   const st = storage();

@@ -1,8 +1,6 @@
 package cardsn
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -33,20 +31,11 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverThisDealsCombatDamageToAPlayer(
 				"Nashi — exile the top card of each player's library; you may play one of them, paying life equal to its mana value",
-				cmdr2S45NashiExile),
+				effects.Do(effects.EachPlayerExilesTopPlayOneForLife{ // a declared step (#8742)
+					SourceName: "Nashi, Moon Sage's Scion",
+					AltCostKey: "nashi_moon_sages_scion",
+					Label:      "Play one of those cards, paying life equal to its mana value rather than its mana cost (Nashi, Moon Sage's Scion)",
+				})),
 		},
 	})
-}
-
-func cmdr2S45NashiExile(g *game.Game, item *game.StackItem) error {
-	perm := effects.ExileTopWithPermission{}.Permission()
-	perm.CastsLeft = 1
-	perm.BudgetGroup = uuid.New()
-	perm.Source = item.SourceCardID
-	perm.SourceName = "Nashi, Moon Sage's Scion"
-	perm.AltCostKey = "nashi_moon_sages_scion"
-	perm.LifeEqualToManaValue = true
-	perm.Label = "Play one of those cards, paying life equal to its mana value rather than its mana cost (Nashi, Moon Sage's Scion)"
-	step := game.KeyedTail{Ref: effects.ExileTopEachStep, Source: effects.NewContext(g, item).Source(), N: 1, Permission: &perm, Player: item.Controller}
-	return effects.ExileTopEachFrom(g, step, effects.ApnapPlayers(g), nil)
 }

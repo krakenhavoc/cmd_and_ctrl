@@ -27,11 +27,16 @@ func init() {
 		Purpose:         game.Purpose{Ventures: 1},
 		PrintedKeywords: []string{"flying", "lifelink"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, radiantSolarEntered, effects.VentureLabel("Radiant Solar"), effects.Venture),
+			// #8338: each other nontoken creature's entering ventures
+			// once too; its own is the card's Ventures above.
+			effects.TriggerWithPurpose(effects.On(game.EventETB, radiantSolarEntered, effects.VentureLabel("Radiant Solar"), effects.Venture),
+				game.Purpose{Fires: game.FiresCreatureEnters, Ventures: 1}),
 		},
 		Activated: []effects.ActivatedAbility{{
-			Label:   "{W}, Discard this card: Venture into the dungeon and you gain 3 life.",
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Label: "{W}, Discard this card: Venture into the dungeon and you gain 3 life.",
+			// #8338: the discard ventures once; the bot charges the
+			// card it throws away (venture_hand_row.go).
+			Purpose: game.Purpose{Answers: game.AnswerValue, Ventures: 1},
 			Cost:    game.AbilityCost{Mana: "{W}", DiscardSelf: true},
 			Zones:   []game.ZoneKind{game.ZoneHand},
 			Effect:  effects.Venturing(effects.GainLife{Amount: 3}),

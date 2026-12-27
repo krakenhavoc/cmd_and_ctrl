@@ -339,6 +339,20 @@ describe("availability", () => {
     expect(denied.reason).toBe("you don't hold priority");
   });
 
+  it("offers neither pass nor End turn while the table waits for a prompt (#8786)", () => {
+    const ctx = liveContext({
+      passLegal: undefined,
+      activePlayer: true,
+      tableWait: "waiting for Dev to choose",
+    });
+    for (const id of ["passPriority", "passTurn"] as const) {
+      expect(shortcutAvailability(id, ctx)).toEqual({
+        enabled: false,
+        reason: "waiting for Dev to choose",
+      });
+    }
+  });
+
   it("stays permissive when the frame carried no move list at all", () => {
     // undefined is "no information", not "nothing is legal". A false
     // no costs the player a window they were entitled to; a false yes

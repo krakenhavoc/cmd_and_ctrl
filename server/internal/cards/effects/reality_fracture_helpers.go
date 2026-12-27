@@ -528,7 +528,7 @@ func RfOpponentCreatureWouldDie(ev *game.ReplacementEvent, g *game.Game, src *ga
 		return false
 	}
 	c, ok := g.LookupCardForEffect(ev.CardID)
-	return ok && c.IsCreature() && c.Controller != src.Controller
+	return ok && c.IsCreature() && g.IsOpponent(src.Controller, c.Controller)
 }
 
 // opponentNontokenCreatureWouldDie is rfOpponentCreatureWouldDie narrowed

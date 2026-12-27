@@ -34,5 +34,5 @@ func init() {
 // renamed, never reused.
 var loathsomeCuratorDestroyBody = game.ReflexiveBody("loathsome-curator/destroy", effects.SimpleBody(effects.DestroyFirstLegalTarget),
 	effects.ConstTargets(func() *game.TargetSpec {
-		return effects.TargetCreature("target creature you don't control with mana value 3 or less", effects.OpponentControls(), effects.ManaValueLE(3))
+		return effects.TargetCreature("target creature you don't control with mana value 3 or less", effects.YouDontControl(), effects.ManaValueLE(3))
 	}))

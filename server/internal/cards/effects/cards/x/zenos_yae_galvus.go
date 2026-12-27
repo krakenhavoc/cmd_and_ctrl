@@ -80,7 +80,7 @@ func zenosMyFirstFriend(g *game.Game, item *game.StackItem) error {
 	zenos := item.SourceCardID
 	var candidates []uuid.UUID
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.IsCreature() && c.Controller != item.Controller {
+		if c.IsCreature() && g.IsOpponent(item.Controller, c.Controller) {
 			candidates = append(candidates, c.InstanceID)
 		}
 	}

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { acceptRematch, leaveRematch, offerRematch } from "./api";
 import { gameOverRequest, type GameOverRematch } from "./choiceDock";
 import type { GameView, PlayerView, RematchView } from "./protocol";
-import { rematchHostSeat, rematchPlan } from "./rematch";
+import { notStartedText, rematchHash, rematchHostSeat, rematchPlan } from "./rematch";
 import { currentSession, setSession } from "./session";
 
 // rematch.test.ts: #3285 (ADR 0164). What a finished table offers each
@@ -21,6 +21,29 @@ const offer = (over: Partial<RematchView> = {}): RematchView => ({
   host_name: "Ann",
   open: true,
   ...over,
+});
+
+describe("rematchHash", () => {
+  it("sends the host to the lobby, which has the Start button (#8797)", () => {
+    expect(rematchHash("host", "g2")).toBe("#/lobby");
+  });
+
+  it("sends a player who accepted to the new board", () => {
+    expect(rematchHash("guest", "g2")).toBe("#/games/g2");
+  });
+});
+
+describe("notStartedText", () => {
+  const v = view([seat("a", 0, { name: "Ann", is_host: true }), seat("b", 1)], { state: "lobby" });
+
+  it("names the host everyone else is waiting for (#8797)", () => {
+    expect(notStartedText(v, "b")).toBe("Waiting for Ann to start.");
+    expect(notStartedText(v, null)).toBe("Waiting for Ann to start.");
+  });
+
+  it("tells the host where Start is", () => {
+    expect(notStartedText(v, "a")).toBe("Start the game from the lobby.");
+  });
 });
 
 describe("rematchHostSeat", () => {

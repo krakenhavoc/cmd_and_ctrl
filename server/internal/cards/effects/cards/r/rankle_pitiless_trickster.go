@@ -32,7 +32,7 @@ func init() {
 			return false
 		}
 		for _, c := range g.BattlefieldCardsForEffect() {
-			if c.IsCreature() && c.Controller != source.Controller {
+			if c.IsCreature() && g.IsOpponent(source.Controller, c.Controller) {
 				return false
 			}
 		}

@@ -174,6 +174,12 @@ func controlledVerbAllowed(stage game.ControlStage, t Type) bool {
 	return ok
 }
 
+// isConcession reports whether t concedes the game in play, alone or
+// with its match (ADR 0222 §3).
+func isConcession(t Type) bool {
+	return t == TypeConcede || t == TypeConcedeMatch
+}
+
 // routeControlledPlayer applies the rules above. Admin and spectator
 // connections (Caller uuid.Nil) are untouched.
 func routeControlledPlayer(g *game.Game, a Action) (Action, error) {
@@ -182,7 +188,7 @@ func routeControlledPlayer(g *game.Game, a Action) (Action, error) {
 		return a, nil
 	}
 	if g.ControllerOfPlayer(a.Caller) != a.Caller {
-		if a.Type == TypeConcede {
+		if isConcession(a.Type) {
 			return a, nil
 		}
 		return a, game.ErrPlayerControlled
@@ -202,7 +208,7 @@ func routeControlledPlayer(g *game.Game, a Action) (Action, error) {
 	if target == uuid.Nil || target == a.Caller || g.ControllerOfPlayer(target) != a.Caller {
 		return a, nil
 	}
-	if a.Type == TypeConcede {
+	if isConcession(a.Type) {
 		return a, ErrPlayerCallerMismatch
 	}
 	// ADR 0166 amendment (2026-10-19, #4025): what the controller may

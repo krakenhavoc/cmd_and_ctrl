@@ -1,8 +1,6 @@
 package cardsch
 
 import (
-	"slices"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -39,17 +37,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventETB, championOfThePathAnotherElementalEntered,
 				"Champion of the Path — it deals damage equal to its power to each opponent",
-				func(g *game.Game, item *game.StackItem) error {
-					if item.Trigger == nil {
-						return nil
-					}
-					ctx := effects.NewContext(g, item)
-					info, ok := ctx.TriggeringPermanent()
-					if !ok || !slices.Contains(info.Characteristic.Types, "Creature") || info.Power <= 0 {
-						return nil
-					}
-					return effects.OriginOfThorDealToEachOpponent(ctx, item.Trigger.Event.CardID, info.Power)
-				}),
+				effects.Do(effects.TheSubjectDealsDamageEqualToItsPowerToEachOpponent{})),
 			effects.ReturnTheExiledCardToHand("Champion of the Path"),
 		},
 	})

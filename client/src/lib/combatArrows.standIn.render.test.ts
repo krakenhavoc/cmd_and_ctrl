@@ -70,6 +70,7 @@ function mountArrows(boardHTML: string) {
   board.innerHTML = boardHTML;
   document.body.appendChild(board);
   const v = dockTestView({});
+  v.seats = [...v.seats, { ...v.seats[1], id: "cat", name: "Cat", seat: 2 }];
   v.battlefield = { kind: "battlefield", count: 2, cards: [ogre, bear] } as GameView["battlefield"];
   return render(
     CombatArrows as never,

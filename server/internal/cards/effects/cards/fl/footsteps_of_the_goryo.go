@@ -2,6 +2,7 @@ package cardsfl
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Footsteps of the Goryo — Sorcery — Arcane {2}{B} (Saviors of Kamigawa,
@@ -21,7 +22,10 @@ func init() {
 		OracleID:     "d0e8d9f0-86e9-46b7-ba6f-2976ff9148d6",
 		Name:         "Footsteps of the Goryo",
 		Completeness: effects.CompletenessFull,
-		Targets:      effects.TargetCardInGraveyard("target creature card from your graveyard", effects.YouOwn(), effects.Creature()),
-		OnResolve:    effects.OldB587FootstepsReturn,
+		// #8543: no haste, and sacrificed at the end step, so it is worth
+		// what its entering does.
+		Purpose:   effects.ForTargets(effects.ReanimatesUnder(0, game.ReturnTerms{SacrificedAtEndStep: true})),
+		Targets:   effects.TargetCardInGraveyard("target creature card from your graveyard", effects.YouOwn(), effects.Creature()),
+		OnResolve: effects.OldB587FootstepsReturn,
 	})
 }

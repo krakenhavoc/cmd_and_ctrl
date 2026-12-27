@@ -65,7 +65,7 @@ func hullbreakerHorrorTrigger() game.TriggeredAbility {
 		func(g *game.Game, item *game.StackItem) error { return nil })
 	t.Modes = effects.ChooseN("Choose up to one", 0, 1,
 		effects.ModeDoing("Return target spell you don't control to its owner's hand.",
-			effects.TargetSpell("target spell you don't control", effects.OpponentControls()),
+			effects.TargetSpell("target spell you don't control", effects.YouDontControl()),
 			hullbreakerHorrorBounceSpell),
 		effects.ModeDoing("Return target nonland permanent to its owner's hand.",
 			effects.Harmful(effects.TargetPermanent("target nonland permanent", effects.Nonland())),

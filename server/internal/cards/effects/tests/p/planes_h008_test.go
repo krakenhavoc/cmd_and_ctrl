@@ -372,7 +372,7 @@ func TestMirroredDepthsCasterFlipsAndALostFlipCountersTheSpell(t *testing.T) {
 	me := g.Seats[g.Turn.ActiveSeat]
 	opp := g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
 	won, lost := 0, 0
-	for i := 0; i < 24 && (won == 0 || lost == 0); i++ {
+	for i := 0; i < 64 && (won == 0 || lost == 0); i++ {
 		// An opponent casts, so the flipper is not the planar controller.
 		g.WithWriteLock(func() { g.Turn.PriorityHolder = (g.Turn.ActiveSeat + 1) % len(g.Seats) })
 		bolt := effectstest.HandSpell(opp, "Test Shock", "Instant", "{R}")

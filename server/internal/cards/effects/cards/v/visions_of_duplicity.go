@@ -29,7 +29,7 @@ func init() {
 		CastableZones:     []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts:  []game.AlternativeCost{effects.VisionsFlashbackAlternative("{8}{U}{U}")},
 		SelfCostModifiers: []game.CostModifier{effects.VisionsFlashbackDiscount()},
-		Targets:           effects.TargetCreature("two target creatures you don't control", effects.OpponentControls()).WithCount(2, 2),
+		Targets:           effects.TargetCreature("two target creatures you don't control", effects.YouDontControl()).WithCount(2, 2),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			legal := ctx.LegalTargets()
 			if len(legal) != 2 {

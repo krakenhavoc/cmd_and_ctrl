@@ -42,7 +42,7 @@ func init() {
 		Name:         "Lagoon Breach",
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Answers: game.AnswerRemove},
-		Targets:      effects.TargetCreature("target attacking creature you don't control", effects.IsAttackingCreature(), effects.OpponentControls()),
+		Targets:      effects.TargetCreature("target attacking creature you don't control", effects.IsAttackingCreature(), effects.YouDontControl()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.OwnerTucksFirstTargetTopOrBottom(ctx, "Lagoon Breach — put it on your choice of the top or bottom of your library")
 		},

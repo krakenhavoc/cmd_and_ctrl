@@ -154,6 +154,19 @@ describe("the dice layer", () => {
     expect(announcer(r.container).querySelectorAll("p")).toHaveLength(1);
   });
 
+  it("reads a roll made again after an undo, at the rewound seq (#8791)", () => {
+    const r = mountLayer([]);
+    r.setProps({ view: viewWith([roll(5, 1, [14])]) });
+    advance(DICE_TUMBLE_MS + DICE_HOLD_MS + DICE_FADE_MS);
+    r.setProps({ view: viewWith([]) });
+    advance(1);
+    r.setProps({ view: viewWith([roll(5, 1, [14])]) });
+    advance(DICE_TUMBLE_MS);
+    const read = [...announcer(r.container).querySelectorAll("p")];
+    expect(read).toHaveLength(2);
+    expect(read[1].textContent).toContain("Opp rolled a d20 for Hoarding Ogre: 14");
+  });
+
   it("sits beside the roller's avatar, toward the centre of the table", () => {
     const board = boardWithAvatar({ left: 700, top: 20, width: 40, height: 40 });
     const r = mountLayer([], board);

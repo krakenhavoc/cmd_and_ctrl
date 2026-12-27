@@ -22,7 +22,7 @@ func OldB888GaeasAvengerPT() game.StaticAbility {
 		Apply: func(c *game.Characteristic, _ *game.Card, g *game.Game, source *game.Card) {
 			n := 1
 			for _, p := range g.Battlefield.Cards {
-				if p.Controller != source.Controller && p.IsArtifact() {
+				if g.IsOpponent(source.Controller, p.Controller) && p.IsArtifact() {
 					n++
 				}
 			}

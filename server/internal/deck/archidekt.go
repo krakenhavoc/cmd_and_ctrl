@@ -31,6 +31,15 @@ var archidektAPIHost = "https://archidekt.com"
 type archidektDeck struct {
 	Name  string          `json:"name"`
 	Cards []archidektCard `json:"cards"`
+	// Categories are the deck's categories. IncludedInDeck is the owner's
+	// switch for whether a category's cards count as the deck: off for
+	// "Maybeboard" and "Tokens & Extras", and for any category of their
+	// own they turn off (#8761). A pointer, so a payload without the flag
+	// leaves nothing out.
+	Categories []struct {
+		Name           string `json:"name"`
+		IncludedInDeck *bool  `json:"includedInDeck"`
+	} `json:"categories"`
 }
 
 type archidektCard struct {
@@ -65,6 +74,13 @@ func ParseArchidekt(raw []byte) (name string, entries []Entry, err error) {
 		return "", nil, errors.New("deck: archidekt export had no cards — maybe the wrong JSON shape or a private deck?")
 	}
 
+	notInDeck := map[string]bool{}
+	for _, cat := range doc.Categories {
+		if cat.IncludedInDeck != nil && !*cat.IncludedInDeck {
+			notInDeck[cat.Name] = true
+		}
+	}
+
 	for _, c := range doc.Cards {
 		if c.Quantity <= 0 {
 			continue
@@ -92,6 +108,11 @@ func ParseArchidekt(raw []byte) (name string, entries []Entry, err error) {
 			// Maybeboard cards aren't part of the deck list; skip so
 			// validation doesn't complain about card-count overflow.
 			continue
+		default:
+			// A card's first category is the one Archidekt counts it by.
+			if len(c.Categories) > 0 && notInDeck[c.Categories[0]] {
+				continue
+			}
 		}
 		entries = append(entries, entry)
 	}

@@ -74,6 +74,8 @@ import (
 //   - EachOpponentMills or EachOpponentMillsCounted anywhere but the card
 //     or an activated row, or both at once, or Sweep.DamagesOpponents on
 //     a sweep that deals no damage or a printed amount (#7655);
+//   - SelfMillsCounted anywhere but a self_attacks row, of a count other
+//     than source_power, or beside SelfMills (#8706);
 //   - ManaOnly anywhere but the card, or without exactly AnswerValue
 //     (#7417);
 //   - CountsFightCreatures anywhere but a spell or its modes, or without
@@ -675,6 +677,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if (p.EachOpponentMills != 0 || p.EachOpponentMillsCounted != "") && slot != PurposeOnCard && slot != PurposeOnActivated {
 		fail("sets EachOpponentMills off the card or an activated row — nothing reads it there (#7655)")
 	}
+	if c := p.SelfMillsCounted; c != "" && (c != game.MillCountSourcePower || slot != PurposeOnTriggered || p.Fires != game.FiresSelfAttacks || p.SelfMills != 0) {
+		fail("sets SelfMillsCounted off a self_attacks row, to a count other than source_power, or beside SelfMills: a counted mill has no printed number (#8706)")
+	}
 	if p.EachOpponentMills < 0 || (p.EachOpponentMills != 0 && p.EachOpponentMillsCounted != "") {
 		fail("sets EachOpponentMills below zero, or beside EachOpponentMillsCounted: a counted mill has no printed number (#7655)")
 	}
@@ -906,9 +911,16 @@ func checkCommanderGrant(name, where string, slot PurposeSlot, cg *game.Commande
 // venturesFire reports whether a triggered row of frequency f may
 // declare Ventures beside it (#8338): one firing on its source attacking
 // (Triumphant Adventurer), dealing combat damage to a player (Yuan-Ti
-// Malison) or dying (Clattering Skeletons) ventures that many times.
+// Malison) or dying (Clattering Skeletons) ventures that many times, and
+// so does one on its controller casting a spell (Varis, Silverymoon
+// Ranger, once a turn) or a creature entering under its control
+// (Radiant Solar's other nontoken creatures).
 func venturesFire(f game.TriggerFrequency) bool {
-	return f == game.FiresSelfAttacks || f == game.FiresCombatDamageToPlayer || f == game.FiresSelfDies
+	switch f {
+	case game.FiresSelfAttacks, game.FiresCombatDamageToPlayer, game.FiresSelfDies, game.FiresYouCast, game.FiresCreatureEnters:
+		return true
+	}
+	return false
 }
 
 // checkFires is the guard for Purpose.Fires and the fields that ride on
@@ -1682,6 +1694,11 @@ func CheckConditionalPurposes(spec Spec) {
 				"with two kickers the view cannot say which was paid (#7780)", spec.Name))
 		}
 	}
+	for _, e := range spec.Purpose.Targets.List() {
+		if rt := e.ReturnTerms; rt != nil && rt.KickedGainsLife && (len(spec.OptionalCosts) != 1 || spec.OptionalCosts[0].Key != game.KickerKey) {
+			panic(fmt.Sprintf("effects.Register: %q declares ReturnTerms.KickedGainsLife but not exactly one kicker optional cost (#8543)", spec.Name))
+		}
+	}
 	if spec.Purpose.KickedEach {
 		// #7823: what each kick of a multikicker does.
 		if spec.Purpose.Kicked == nil || len(spec.OptionalCosts) != 1 || spec.OptionalCosts[0].Key != game.MultikickerKey {
@@ -1754,6 +1771,35 @@ func checkTriggeredPurpose(name, where string, t game.TriggeredAbility) {
 	CheckPurpose(name, where, PurposeOnTriggered, t.Purpose)
 	checkTargetPurposes(name, where, t.Purpose, t.Targets, t.Targets != nil || t.TargetsFrom == nil)
 	checkModePurposes(name, where, PurposeOnMode, t.Modes)
+}
+
+// checkReturnTerms refuses a TargetPurpose.ReturnTerms (#8543) that
+// nothing can read: one that says nothing or a negative amount, one
+// without Reanimates or beside another return's own flag, a Cards that is
+// not the clause's exact count, SacrificesCreature or an OffMainBlight on
+// a statement with a second clause (whose effect would hang on it too), and a
+// KickedGainsLife off the card or without the loss it replaces.
+func checkReturnTerms(e game.TargetPurpose, clause *game.TargetSpec, clauses int, losesLife bool, where string, fail func(string)) {
+	rt := e.ReturnTerms
+	if rt == nil {
+		return
+	}
+	switch {
+	case *rt == game.ReturnTerms{}:
+		fail(fmt.Sprintf("sets ReturnTerms that say nothing on slot %d — leave them nil (#8543)", e.Slot))
+	case !e.Reanimates || e.ReanimatesForTurn || e.LesserPower:
+		fail(fmt.Sprintf("sets ReturnTerms on slot %d without a plain Reanimates (#8543)", e.Slot))
+	case rt.Cards < 0 || rt.OffMainBlight < 0 || rt.MaxManaValue < 0:
+		fail(fmt.Sprintf("has a negative ReturnTerms amount on slot %d (#8543)", e.Slot))
+	case rt.Cards != 0 && (rt.Cards == 1 || clause.Min != rt.Cards || clause.Max != rt.Cards):
+		fail(fmt.Sprintf("sets ReturnTerms.Cards %d on slot %d, whose clause %q does not name exactly that many (#8543)", rt.Cards, e.Slot, clause.Label))
+	case rt.Cards == 0 && clause.Min > 1:
+		fail(fmt.Sprintf("leaves ReturnTerms.Cards out on slot %d, whose clause %q names at least %d (#8543)", e.Slot, clause.Label, clause.Min))
+	case (rt.SacrificesCreature || rt.OffMainBlight != 0) && clauses != 1:
+		fail(fmt.Sprintf("sets a ReturnTerms condition on slot %d of a statement with another clause (#8543)", e.Slot))
+	case rt.KickedGainsLife && (where != "card" || !losesLife):
+		fail(fmt.Sprintf("sets ReturnTerms.KickedGainsLife on slot %d off the card or without LosesLifeTargetManaValue (#8543)", e.Slot))
+	}
 }
 
 // checkTargetPurposes is the guard for Purpose.Targets (ADR 0126's
@@ -1887,6 +1933,7 @@ func checkTargetPurposes(name, where string, p game.Purpose, stmt *game.TargetSp
 		if e.ReanimatesForTurn && !e.Reanimates {
 			fail(fmt.Sprintf("reanimates slot %d for the turn without reanimating it (#7901)", e.Slot))
 		}
+		checkReturnTerms(e, clause, stmt.ClauseCount(), p.LosesLifeTargetManaValue, where, fail)
 		if e.Exiles && e.Reanimates {
 			fail(fmt.Sprintf("both exiles and reanimates slot %d (#4559)", e.Slot))
 		}
@@ -2381,6 +2428,13 @@ func Reanimates(slot int) game.TargetPurpose {
 // less power than the row's source (#7331): Mirko, Obsessive Theorist.
 func ReanimatesLesserPower(slot int) game.TargetPurpose {
 	return game.TargetPurpose{Slot: slot, Reanimates: true, LesserPower: true}
+}
+
+// ReanimatesUnder is Reanimates for a return with a condition or a charge
+// (#8543): Victimize is ForTargets(ReanimatesUnder(0, game.ReturnTerms{
+// Cards: 2, SacrificesCreature: true, Tapped: true})).
+func ReanimatesUnder(slot int, terms game.ReturnTerms) game.TargetPurpose {
+	return game.TargetPurpose{Slot: slot, Reanimates: true, ReturnTerms: &terms}
 }
 
 // ReanimatesForTurn is Reanimates for a return that gains haste and is

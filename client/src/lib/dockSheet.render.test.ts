@@ -17,6 +17,7 @@ vi.mock("./api", async (orig) => ({
   fetchAutoTapPreview: vi.fn(async () => ({ ok: true, cost: "{X}{R}", plan: [] })),
 }));
 
+import DiscardPromptModal from "./components/board/DiscardPromptModal.svelte";
 import XCostModal from "./components/board/XCostModal.svelte";
 import DockHarness from "./test/DockHarness.svelte";
 import { _resetForTests as resetDock, pushDockRequest } from "./dock";
@@ -25,6 +26,7 @@ import { defaultSettings, settings } from "./settings";
 import type { CardView } from "./protocol";
 import { render, click, cleanup, flushSync } from "./test/render.svelte";
 import {
+  dockTestView,
   barButton,
   barPrimary,
   barSecondaries,
@@ -195,5 +197,71 @@ describe("a dock sheet (the X picker)", () => {
     expect(dockDialog()).toBeNull();
     expect(document.querySelector(".dock-btn.next")).not.toBeNull();
     expect(get(modalOpen)).toBe(false);
+  });
+});
+
+// #8787: the picks of a sheet are buttons, and a mouse click leaves the
+// focus on the last one. Enter then belongs to the button that says so.
+describe("Enter in a sheet after picking with the mouse", () => {
+  const hand = ["a", "b", "c"].map((id) => ({
+    instance_id: id,
+    name: id,
+    owner: "me",
+    controller: "me",
+  })) as CardView[];
+
+  function mountDiscard() {
+    const sent: unknown[] = [];
+    const snap = dockTestView({ discard_pending: { me: 2 } });
+    snap.seats[0].hand = { kind: "hand", owner: "me", count: 3, cards: hand } as never;
+    render(
+      DockHarness as never,
+      {
+        component: DiscardPromptModal,
+        props: { snap, viewerID: "me", sendAction: (_t: string, p: unknown) => sent.push(p) },
+      } as never,
+    );
+    return sent;
+  }
+  const pick = (name: string) =>
+    document.querySelector<HTMLButtonElement>(`button[aria-label="select ${name}"]`)!;
+  // What a browser does with the mouse: focus, then a click that counts.
+  const mouse = (el: HTMLElement) => {
+    el.focus();
+    el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }));
+    flushSync();
+  };
+  const enter = (el: HTMLElement) => {
+    const e = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
+    el.dispatchEvent(e);
+    flushSync();
+    return e;
+  };
+
+  it("presses the primary, not the last pick", () => {
+    const sent = mountDiscard();
+    mouse(pick("a"));
+    mouse(pick("b"));
+    expect(enter(pick("b")).defaultPrevented).toBe(true);
+    expect(sent).toEqual([{ card_ids: ["a", "b"] }]);
+  });
+
+  it("un-picks nothing while there is more to pick", () => {
+    const sent = mountDiscard();
+    mouse(pick("a"));
+    // The browser's own Enter-click is prevented, so "a" stays picked.
+    expect(enter(pick("a")).defaultPrevented).toBe(true);
+    expect(pick("a").getAttribute("aria-pressed")).toBe("true");
+    expect(sent).toEqual([]);
+  });
+
+  it("is the pick's own again once Tab has moved the focus", () => {
+    const sent = mountDiscard();
+    mouse(pick("a"));
+    mouse(pick("b"));
+    pressKey("Tab", pick("b"));
+    pick("a").focus();
+    expect(enter(pick("a")).defaultPrevented).toBe(false);
+    expect(sent).toEqual([]);
   });
 });
