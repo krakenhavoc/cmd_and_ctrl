@@ -73,6 +73,9 @@ func (p *Policy) landfallPayoffFirst(st *state, moves []legal.Move, d aiseat.Dec
 		} else if left := total - st.manaSpentBy(moves[i]); left < st.biggestOtherCastWithin(total, c.InstanceID) {
 			continue
 		}
+		if p.payoffCrowdsOut(st, moves, i, land, gain > 0) {
+			continue
+		}
 		spends[i] = -1
 		if known {
 			spends[i] = first
@@ -135,7 +138,11 @@ func mostSpendPayoff(st *state, spends map[int]int, best int) int {
 // Rigging and Experimental Lab (+1.50, +2.30), and its manifest dread
 // was lost.
 func (p *Policy) bestPricedCast(st *state, moves []legal.Move, land *protocol.CardView) int {
-	if !p.cfg.LandfallPayoffBestCast || p.landUnlocksSpell(st, land) {
+	if !p.cfg.LandfallPayoffBestCast {
+		return -1
+	}
+	unlocks := p.landUnlocksSpell(st, land)
+	if unlocks && !p.cfg.LandfallBestCastPricesUnlocked {
 		return -1
 	}
 	top := -1
@@ -146,6 +153,9 @@ func (p *Policy) bestPricedCast(st *state, moves []legal.Move, land *protocol.Ca
 		if top < 0 || st.generalVals[i] > st.generalVals[top] {
 			top = i
 		}
+	}
+	if unlocks && top >= 0 && !p.outpricesUnlocked(st, land, st.generalVals[top]) {
+		return -1
 	}
 	return top
 }

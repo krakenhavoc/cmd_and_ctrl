@@ -531,6 +531,23 @@ type LandConfig struct {
 	// in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-landbeforebestpayoff`.
 	LandfallPayoffBestCast bool
+	// LandfallBestCastPricesUnlocked lets LandfallPayoffBestCast cast the
+	// payoff first when the land does make a hand card payable, so long as
+	// the payoff outprices every card the land unlocks, each priced as a
+	// cast of it (landfall_unlocked.go): the bot then casts the payoff
+	// after the land anyway, and the land paid it nothing. Druid Class
+	// went down after the Forest that unlocked Earthbender Ascension, and
+	// Earthbender stayed in hand. On in DefaultConfig; off in
+	// BaselineConfig and `heuristic-without:LandfallBestCastPricesUnlocked`.
+	LandfallBestCastPricesUnlocked bool
+	// LandfallPayoffKeepsBestCast keeps LandfallPayoffFirst from casting
+	// the payoff first when that leaves the best-priced cast on offer
+	// unpayable this turn, where the land first pays for it
+	// (landfall_keeps_best.go): Druid Class went before a Mountain for its
+	// one life and Lord Windgrace stayed in the command zone. On in
+	// DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:LandfallPayoffKeepsBestCast`.
+	LandfallPayoffKeepsBestCast bool
 	// LandfallPayoffMostSpend lets LandfallPayoffFirst cast, of the
 	// payoffs that may go before the land drop, the one whose first cast
 	// spends the most this turn, its own landfall mana counted, over the
@@ -833,6 +850,10 @@ func landDefaults(c *LandConfig) {
 	c.LandfallPayoffBySpend = true
 	// #7379: the best-priced cast goes before the land it pays on.
 	c.LandfallPayoffBestCast = true
+	// #9041: and when the land unlocks only cheaper-priced casts.
+	c.LandfallBestCastPricesUnlocked = true
+	// #9041: and never at the cost of the best-priced cast.
+	c.LandfallPayoffKeepsBestCast = true
 	// #7995: the payoff whose landfall mana spends the most goes first.
 	c.LandfallPayoffMostSpend = true
 	c.PriceSearchedLandDrop = true
@@ -962,6 +983,8 @@ func landBaseline(c *LandConfig) {
 	c.DrawForLandFirst = false
 	c.LandfallPayoffBySpend = false
 	c.LandfallPayoffBestCast = false
+	c.LandfallBestCastPricesUnlocked = false
+	c.LandfallPayoffKeepsBestCast = false
 	c.LandfallPayoffMostSpend = false
 	c.CashSpareDrawLands = false
 	c.PriceSearchedLandDrop = false
