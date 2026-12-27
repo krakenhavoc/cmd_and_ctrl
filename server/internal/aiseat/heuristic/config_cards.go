@@ -47,6 +47,12 @@ type CardFlowConfig struct {
 	// (puts.go, #6764). On in DefaultConfig; off in BaselineConfig and the
 	// arena's `heuristic-declinedrawsfree`.
 	PriceDeclineDraws bool
+	// DeclineDrawsReadRoom prices those cards by the room in the bot's hand,
+	// as other draws are: one it would discard at the next cleanup is worth
+	// drawOverflowShare of a card (decline_draw_room.go, #9181: Hakbal of the
+	// Surging Soul). Needs PriceDeclineDraws. On in DefaultConfig; off in
+	// BaselineConfig and as `heuristic-without:DeclineDrawsReadRoom`.
+	DeclineDrawsReadRoom bool
 	// ImpulseNeedsMana prices an impulse the bot has no mana to cast as the
 	// chance that it is a land (impulse.go, #7146). On in DefaultConfig; off
 	// in BaselineConfig and the arena's `heuristic-impulsenomana`.
@@ -659,6 +665,8 @@ func cardFlowDefaults(c *CardFlowConfig) {
 	c.ImpulsePickPlayable = true
 	// #6764: a declined put that draws is worth the card.
 	c.PriceDeclineDraws = true
+	// #9181: and only a card the hand has room for is worth a whole one.
+	c.DeclineDrawsReadRoom = true
 	// #7146: an impulse with no mana left plays only a land.
 	c.ImpulseNeedsMana = true
 	// #7147: a pick into hand is priced as a card in hand.
@@ -777,6 +785,7 @@ func cardFlowBaseline(c *CardFlowConfig) {
 	c.RefundedDrawNow = false
 	c.ImpulsePickPlayable = false
 	c.PriceDeclineDraws = false
+	c.DeclineDrawsReadRoom = false
 	c.ImpulseNeedsMana = false
 	c.LibraryPicksByHand = false
 	c.TutorPicksByHand = false
