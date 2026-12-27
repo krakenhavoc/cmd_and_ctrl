@@ -682,3 +682,35 @@ func TestEmperorMassEffectsSkipWhatIsOutOfRange(t *testing.T) {
 		}
 	}
 }
+
+// CR 801.7a (#9148), the rule's own example: "Carissa controls a
+// Runeclaw Bear owned by Alex and they each control an Extractor Demon
+// ... The Runeclaw Bear is destroyed and is put into Alex's graveyard.
+// The ability of Alex's Extractor Demon doesn't trigger because the
+// leaves-the-battlefield event was outside Alex's range of influence. The
+// ability of Carissa's Extractor Demon does trigger, even though the
+// creature is going to a graveyard outside her range." Carissa is the
+// general on seat 0 and Alex sits across, on seat 3: out of each other's
+// range.
+func TestEmperorLeavesTheBattlefieldLooksBack(t *testing.T) {
+	g := newEmperorGame(t)
+	carissa, alex := g.Seats[0], g.Seats[3]
+	bear := Card{InstanceID: uuid.New(), Name: "Runeclaw Bear", TypeLine: "Creature — Bear", Owner: alex.ID, Controller: alex.ID}
+	g.WithWriteLock(func() { alex.Graveyard.PushTop(bear) })
+	died := Event{Kind: EventLTB, CardID: bear.InstanceID, LastKnownController: carissa.ID}
+	carissasDemon := Card{InstanceID: uuid.New(), Owner: carissa.ID, Controller: carissa.ID}
+	alexsDemon := Card{InstanceID: uuid.New(), Owner: alex.ID, Controller: alex.ID}
+	g.WithWriteLock(func() {
+		if !g.triggerEventInInfluenceLocked(died, carissasDemon) {
+			t.Error("Carissa's Extractor Demon doesn't trigger, though the bear left the battlefield under her control")
+		}
+		if g.triggerEventInInfluenceLocked(died, alexsDemon) {
+			t.Error("Alex's Extractor Demon triggers on a leaves-the-battlefield event outside his range")
+		}
+		// An event with no last-known controller keeps the after-state.
+		moved := Event{Kind: EventZoneMove, CardID: bear.InstanceID}
+		if !g.triggerEventInInfluenceLocked(moved, alexsDemon) || g.triggerEventInInfluenceLocked(moved, carissasDemon) {
+			t.Error("a card in a graveyard is not placed with its owner")
+		}
+	})
+}

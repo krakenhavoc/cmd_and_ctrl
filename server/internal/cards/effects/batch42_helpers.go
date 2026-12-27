@@ -46,15 +46,13 @@ func B42CreatureSpellWithFlying() CostPredicate {
 // the whole table's, as printed.
 //
 // Effective subtypes, so a changeling and anything a layer-4 effect
-// has retyped are Elves here too.
-func B42CountCreaturesWithSubtype(g *game.Game, subtype string) int {
-	n := 0
-	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.IsCreature() && c.HasSubtype(subtype) {
-			n++
-		}
-	}
-	return n
+// has retyped are Elves here too. `viewer` is the controller of the
+// spell or ability that counts: at an Emperor table it sees only the
+// creatures within its range of influence (CR 801.11, #9148).
+func B42CountCreaturesWithSubtype(g *game.Game, viewer uuid.UUID, subtype string) int {
+	return CountSeenOnBattlefield(g, viewer, func(c game.Card) bool {
+		return c.IsCreature() && c.HasSubtype(subtype)
+	})
 }
 
 // b42GreatestPowerControlledBy is the scalar behind Orcish

@@ -35,7 +35,7 @@ func init() {
 				if len(ts) == 0 {
 					return nil
 				}
-				x := effects.B42CountCreaturesWithSubtype(g, g.TextReaderForEffect(item).TextSubtype("Cleric"))
+				x := effects.B42CountCreaturesWithSubtype(g, item.Controller, g.TextReaderForEffect(item).TextSubtype("Cleric"))
 				return effects.PreventNextDamage{Target: ts[0].ID, Amount: x, Label: "Battlefield Medic: prevent the next X damage"}.Apply(ctx)
 			},
 		}},

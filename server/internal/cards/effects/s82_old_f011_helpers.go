@@ -1,6 +1,8 @@
 package effects
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
@@ -19,22 +21,31 @@ func EachCreatureGetsPerOtherSharingAType() game.StaticAbility {
 		AppliesTo: func(target *game.Card, _ *game.Game, _ *game.Card) bool {
 			return target.IsCreature()
 		},
-		Apply: func(c *game.Characteristic, target *game.Card, g *game.Game, _ *game.Card) {
-			n := sharedCreatureTypeCount(g, target)
+		Apply: func(c *game.Characteristic, target *game.Card, g *game.Game, source *game.Card) {
+			n := sharedCreatureTypeCount(g, target, source)
 			c.Power += n
 			c.Toughness += n
 		},
 	}
 }
 
-func sharedCreatureTypeCount(g *game.Game, target *game.Card) int {
+// sharedCreatureTypeCount is the count for `target`: the other creatures
+// that share a creature type with it, among those the static's controller
+// sees. At an Emperor table that is the creatures within the controller's
+// range of influence, even when it boosts a creature whose own range is
+// smaller (CR 801.11 and both its Coat of Arms examples, #9148).
+func sharedCreatureTypeCount(g *game.Game, target, source *game.Card) int {
 	if g == nil || g.Battlefield == nil {
 		return 0
+	}
+	viewer := uuid.Nil
+	if source != nil {
+		viewer = source.Controller
 	}
 	n := 0
 	for i := range g.Battlefield.Cards {
 		other := &g.Battlefield.Cards[i]
-		if other.InstanceID == target.InstanceID || !other.IsCreature() {
+		if other.InstanceID == target.InstanceID || !other.IsCreature() || !g.SeesForEffect(viewer, other) {
 			continue
 		}
 		if game.SharesCreatureType(target, other) {
