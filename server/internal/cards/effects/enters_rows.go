@@ -54,9 +54,9 @@ func classifyEnters(d *game.CardDef) {
 // the bot does not price a used trigger on it (#7637). cond is the "if"
 // alone; the row's own Self is added here.
 func WhenThisEntersIf(cond When, label string, effect Effect) game.TriggeredAbility {
-	t := On(game.EventETB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+	t := WhenThisEnters(label, effect)
+	t.AppliesTo = func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 		return Self(ev, source, lki, g) && cond(ev, source, lki, g)
-	}, label, effect)
-	t.Enters = true
+	}
 	return t
 }

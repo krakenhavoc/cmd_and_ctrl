@@ -9386,16 +9386,20 @@ label, and the `Effect` declared beside it:
 
 ```go
 Triggered: []game.TriggeredAbility{{
-    Watches: []game.EventKind{game.EventETB},
-    AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-        return ev.CardID == source.InstanceID
-    },
-    Key: "Mulldrifter — draw two cards",
+    Watches:   []game.EventKind{game.EventETB},
+    AppliesTo: effects.Self,
+    Enters:    true,
+    Key:       "Mulldrifter — draw two cards",
     Effect: func(g *game.Game, item *game.StackItem) error {
         return DrawCards{Player: item.Controller, N: 2}.Apply(NewContext(g, item))
     },
 }},
 ```
+
+"When this enters, **if** …" is `WhenThisEntersIf(cond, label, effect)`, with
+`cond` the "if" alone. `Enters` tells the trigger-order check and the bot that the
+row can't trigger again, so a literal with a condition of its own sets it
+(`TestOwnEntryRowsDeclareEnters`, #8687).
 
 **A value from trigger time goes on the item, not in a closure.** The
 triggering event is on `item.Trigger` already (#1223) — "that player"

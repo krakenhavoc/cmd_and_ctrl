@@ -28,6 +28,7 @@ func init() {
 		XMatters:     true,
 		Triggered: []game.TriggeredAbility{{
 			Watches:   []game.EventKind{game.EventETB},
+			Enters:    true,
 			AppliesTo: effects.AllOf(effects.Self, effects.GeologicalAppraiserWasCast),
 			Key:       "Rocco, Cabaretti Caterer — you may search for a creature card with mana value X or less and put it onto the battlefield",
 			XFromCast: true,

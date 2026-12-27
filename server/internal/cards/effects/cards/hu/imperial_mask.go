@@ -28,8 +28,8 @@ func init() {
 		Completeness:   effects.CompletenessFull,
 		PlayerKeywords: []string{effects.KeywordHexproof},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return ev.CardID == source.InstanceID && !source.IsToken()
+			effects.WhenThisEntersIf(func(_ game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+				return !source.IsToken()
 			}, "Imperial Mask — if it's not a token, each of your teammates creates a token that's a copy of it",
 				func(g *game.Game, item *game.StackItem) error {
 					src, ok := g.LookupCardForEffect(item.SourceCardID)

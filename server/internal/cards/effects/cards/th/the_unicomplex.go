@@ -37,6 +37,7 @@ func init() {
 		}},
 		Triggered: []game.TriggeredAbility{{
 			Watches:   []game.EventKind{game.EventETB},
+			Enters:    true,
 			AppliesTo: effects.SelfEnteredUntapped,
 			Key:       "The Unicomplex — choose one",
 			Effect:    func(*game.Game, *game.StackItem) error { return nil },

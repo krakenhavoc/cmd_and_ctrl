@@ -49,8 +49,8 @@ func init() {
 		Completeness:    CompletenessFull,
 		PrintedKeywords: []string{"flying", "haste"},
 		Triggered: []game.TriggeredAbility{
-			On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return ev.CardID == source.InstanceID && B16EnteredFromStack(g, source.InstanceID)
+			WhenThisEntersIf(func(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				return B16EnteredFromStack(g, source.InstanceID)
 			}, "Retriever Phoenix — learn", Do(Learn{})),
 		},
 		Replacements: []game.ReplacementEffect{ReturnThisInsteadOfLearning("Retriever Phoenix")},

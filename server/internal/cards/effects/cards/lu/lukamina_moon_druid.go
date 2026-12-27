@@ -27,6 +27,7 @@ func init() {
 		Activated:    []effects.ActivatedAbility{effects.LukaminaWildShape()},
 		Triggered: []game.TriggeredAbility{{
 			Watches:   []game.EventKind{game.EventETB},
+			Enters:    true,
 			AppliesTo: effects.AllOf(effects.Self, effects.GeologicalAppraiserWasCast),
 			Key:       "Lukamina, Moon Druid — seek a land card with a basic land type",
 			Effect:    effects.LukaminaSeekBasicTypedLand,
