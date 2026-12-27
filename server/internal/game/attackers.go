@@ -258,6 +258,10 @@ func (g *Game) clearAttackAnnouncementsLocked() {
 // and the body is the part of it that can still be delivered. That is
 // CreateTokensAttackingForEffect's posture, said once for both doors.
 //
+// A permanent whose controller is not an attacking player is the same
+// (CR 506.3b): Andúril on an opponent's legendary creature makes its
+// controller two Spirits that aren't attacking.
+//
 // That case CLEARS the field rather than leaving it, which matters on
 // the token door alone: a token is minted with its AttackingTarget
 // already stamped, so bailing out quietly would leave it attacking a
@@ -275,7 +279,8 @@ func (g *Game) stampEntryAttackerLocked(id, defender uuid.UUID) {
 	if c == nil {
 		return
 	}
-	if defender == uuid.Nil || g.classifyAttackTargetLocked(defender) == AttackTargetNone {
+	if defender == uuid.Nil || !g.IsActiveTeamPlayerLocked(c.Controller) ||
+		g.classifyAttackTargetLocked(defender) == AttackTargetNone {
 		g.setAttackTargetLocked(c, uuid.Nil)
 		return
 	}
