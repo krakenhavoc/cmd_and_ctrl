@@ -1,4 +1,4 @@
-package testsex
+package testst
 
 import (
 	"math/rand/v2"
@@ -21,6 +21,7 @@ import (
 const (
 	tapMaddeningImp = "97dea59e-2090-4653-9ed9-86820a20605f"
 	tapBelbe        = "f1c303d8-6d77-4bc6-82d1-2a409a6f2cfd"
+	tapNettlingImp  = "c58dfcbf-49e6-4ef0-bd31-ebd81b0cfa41"
 )
 
 func tapTwoHeadedGiantTable(t *testing.T) *game.Game {
@@ -101,7 +102,7 @@ func tapPick(t *testing.T, g *game.Game, c *game.PendingChoice, player uuid.UUID
 func TestCR8059NettlingImpMayTargetEitherActivePlayersCreature(t *testing.T) {
 	g := tapTwoHeadedGiantTable(t)
 	s := g.Seats
-	imp := effectstest.PushCatalogPermanent(g, s[2].ID, "Nettling Imp", "Creature — Imp", faNettlingImp, false)
+	imp := effectstest.PushCatalogPermanent(g, s[2].ID, "Nettling Imp", "Creature — Imp", tapNettlingImp, false)
 	bear := effectstest.ApaPush(g, s[1].ID, s[1].ID, effectstest.ApaCreature("Teammate's Bear", "", 2, 2))
 	effectstest.AdvanceTo(t, g, game.StepBeginCombat)
 	if err := g.ActivateCatalogAbility(s[2].ID, imp, 0, game.ActivateAbilityParams{Targets: effectstest.LtCardTarget(bear)}); err != nil {

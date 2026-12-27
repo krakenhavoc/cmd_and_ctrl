@@ -62,13 +62,7 @@ func init() {
 // kozilekTargetPlayers is the cast trigger's players that are still
 // legal targets as it resolves.
 func KozilekTargetPlayers(ctx *Context) []uuid.UUID {
-	var out []uuid.UUID
-	for _, t := range ctx.LegalTargets() {
-		if t.Kind == game.TargetPlayer {
-			out = append(out, t.ID)
-		}
-	}
-	return out
+	return LegalTargetPlayers(ctx)
 }
 
 // kozilekDrawPerManifest is "for each card manifested this way, you
