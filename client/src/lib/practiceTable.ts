@@ -354,8 +354,9 @@ export function practiceErrorMessage(err: unknown): string {
  * out. Returns false when there was nothing to end.
  *
  * Settings go back first and unconditionally. The session goes back
- * only if the tab is still holding the practice seat's: a player who
- * signed out during the tutorial stays signed out.
+ * only if the tab is still holding the practice seat's (the one it
+ * opened with, or the same seat taken back, #9239): a player who signed
+ * out during the tutorial stays signed out.
  */
 export function endPractice(opts: { keepalive?: boolean } = {}): boolean {
   const rec = active ?? readRecord();
@@ -365,7 +366,8 @@ export function endPractice(opts: { keepalive?: boolean } = {}): boolean {
   settings.update((s) => withSettings(s, rec.saved));
 
   const current = currentSession();
-  const holdingPractice = current !== null && current.token === rec.practiceToken;
+  const holdingPractice =
+    current !== null && (current.token === rec.practiceToken || current.gameID === rec.gameID);
   // The session the practice seat replaced, or, when that one has run
   // out, the signed-in session kept aside behind it (ADR 0110 §1 item
   // 6: an admin-token session that expired during the tutorial). The

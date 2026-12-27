@@ -12,7 +12,7 @@
 // the seat that counts is the one GET /me names, not the one this tab
 // holds: another tab may have joined a different table since.
 
-import { fetchMyGames, rejoinMyGame } from "./api";
+import { fetchMyGames, rejoinMyGame, rejoinTable } from "./api";
 import { isGameClosedBody } from "./gameClosed";
 import { signedInUserID } from "./myGames";
 import { currentSession, LobbyApiError, type Session } from "./session";
@@ -44,13 +44,18 @@ async function ask(path: string): Promise<Answer | null> {
   }
 }
 
-/** askTable is what GET /games/{id} says about the table itself. */
+/**
+ * askTable is what GET /games/{id} says about the table itself. A practice
+ * game and a draft match are open but `onUnlisted`: no list has them.
+ */
 export async function askTable(
   gameID: string,
+  onUnlisted?: () => void,
 ): Promise<"open" | "table_closed" | "table_missing" | "unknown"> {
   const a = await ask(`/games/${encodeURIComponent(gameID)}`);
   if (!a) return "unknown";
   if (a.ok) {
+    if (a.body.practice === true || a.body.draft_id) onUnlisted?.();
     const archived = a.body.archived_at;
     return typeof archived === "string" && archived !== "" ? "table_closed" : "open";
   }
@@ -97,6 +102,8 @@ export function standingAt(
 export class RefusedDial {
   private tried = false;
   private left = false;
+  // Practice games and draft matches are not in GET /me/games (#9239).
+  private unlisted = false;
 
   constructor(private readonly gameID: string) {}
 
@@ -114,7 +121,7 @@ export class RefusedDial {
    * live socket on purpose, when only the table itself is in question.
    */
   async why(refused: boolean): Promise<Refusal> {
-    const table = await askTable(this.gameID);
+    const table = await askTable(this.gameID, () => (this.unlisted = true));
     if (table !== "open") return table;
     if (!refused) return "unknown";
     const me = await ask("/me");
@@ -129,6 +136,14 @@ export class RefusedDial {
   // route redials with it; there is nothing left for the ladder to do.
   private async takeSeatBack(): Promise<Refusal> {
     try {
+      if (this.unlisted) {
+        // The server gives only the caller's own seat, and refuses anyone
+        // who has none (lobby.ReclaimByUser).
+        if (this.left) return "unknown";
+        this.tried = true;
+        await rejoinTable(this.gameID);
+        return "unknown";
+      }
       const mine = await fetchMyGames();
       const path = mine.find((g) => g.id === this.gameID)?.rejoin;
       if (!path) return "no_seat";

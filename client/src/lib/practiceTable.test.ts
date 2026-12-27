@@ -289,6 +289,15 @@ describe("leaving the practice table", () => {
     expect(next.navigate).toHaveBeenCalledWith("#/lobby");
   });
 
+  // #9239: taking the seat back after a drop mints it a new session.
+  it("restores after the seat was taken back under a new session", async () => {
+    const m = await openPractice();
+    m.setSession(session("retaken", { gameID: "practice-game", playerID: "seat-0" }));
+    m.route.set({ name: "lobby" });
+    expect(m.currentSession()?.token).toBe("my-real-seat");
+    expect(m.leavePracticeTable.mock.calls[0]?.[2]).toBe("my-real-seat");
+  });
+
   it("a player who signed out during the tutorial stays signed out", async () => {
     const m = await openPractice();
     m.setSession(null);

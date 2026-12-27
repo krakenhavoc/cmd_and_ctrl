@@ -63,14 +63,21 @@ const REJOIN = `/me/games/${HERE}/session`;
 
 // uma is a server where the cookie is Uma's seat at OTHER and she also
 // holds a seat HERE. The rejoin moves the cookie, unless `stolen`.
-function uma(opts: { stolen?: boolean; seatHere?: boolean } = {}): string[] {
+// `unlisted` is a practice game or a draft match: GET /me/games leaves it
+// out, and the rejoin route is what says whether she has a seat.
+function uma(
+  opts: { stolen?: boolean; seatHere?: boolean; unlisted?: Record<string, unknown> } = {},
+): string[] {
   let cookie = holding(OTHER, UMA).principal;
   return server({
-    [TABLE]: open,
+    [TABLE]: () => json(200, { id: HERE, state: "active", ...opts.unlisted }),
     "GET /me": () => json(200, cookie),
     "GET /me/games": () =>
-      json(200, { games: opts.seatHere === false ? [] : [{ id: HERE, rejoin: REJOIN }] }),
+      json(200, {
+        games: opts.seatHere === false || opts.unlisted ? [] : [{ id: HERE, rejoin: REJOIN }],
+      }),
     [`POST ${REJOIN}`]: () => {
+      if (opts.seatHere === false) return json(403, { error: "lobby: player not in this game" });
       const s = holding(HERE, UMA);
       if (!opts.stolen) cookie = s.principal;
       return json(200, {
@@ -220,5 +227,38 @@ describe("RefusedDial", () => {
     dial.leave();
     await dial.why(true);
     expect(seen.some((r) => r.startsWith("POST"))).toBe(false);
+  });
+});
+
+// #9239: a drop used to cost a signed-in person these seats.
+describe.each([
+  ["a draft match", { practice: false, draft_id: "d-1" }],
+  ["a practice game", { practice: true }],
+])("RefusedDial at %s", (_name, unlisted) => {
+  it("takes the seat back, once per drop", async () => {
+    session.set(holding(HERE, UMA));
+    const asked = uma({ unlisted, stolen: true });
+    const dial = new RefusedDial(HERE);
+    expect(await dial.why(true)).toBe("unknown");
+    expect(currentSession()?.token).toBe("fresh");
+    expect(await dial.why(true)).toBe("seat_elsewhere");
+    expect(asked.filter((r) => r.startsWith("POST"))).toHaveLength(1);
+  });
+
+  it("still finds no seat for someone who has none", async () => {
+    session.set(holding(null, UMA));
+    uma({ unlisted, seatHere: false });
+    expect(await new RefusedDial(HERE).why(true)).toBe("no_seat");
+    expect(currentSession()?.gameID).toBeUndefined();
+  });
+
+  it("asks nothing for a guest", async () => {
+    session.set(holding(HERE, null));
+    const asked = server({
+      [TABLE]: () => json(200, { id: HERE, ...unlisted }),
+      "GET /me": () => json(200, holding(OTHER, null).principal),
+    });
+    expect(await new RefusedDial(HERE).why(true)).toBe("seat_lost");
+    expect(asked.some((r) => r.startsWith("POST"))).toBe(false);
   });
 });
