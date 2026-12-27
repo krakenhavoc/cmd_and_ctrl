@@ -539,6 +539,14 @@ type LandConfig struct {
 	// mana pays for the third. Off (BaselineConfig and
 	// `heuristic-without:LandfallPayoffMostSpend`) the price decides.
 	LandfallPayoffMostSpend bool
+	// LandfallSpendCountsKicks lets LandfallPayoffBySpend's search pay a
+	// card's kicker or multikicker as often as the bot would (#7995,
+	// landfall_kicks.go): Lotus Cobra before the Forest pays for Marshal's
+	// Anthem kicked once and Llanowar Elves, where the printed cost read the
+	// Forest first as the bigger turn. Off (BaselineConfig and
+	// `heuristic-without:LandfallSpendCountsKicks`) only the printed cost is
+	// read.
+	LandfallSpendCountsKicks bool
 	// CashSpareDrawLands charges a surplus land's keep value, not a whole
 	// land, for a land that sacrifices itself to draw a card (Silent
 	// Clearing) once the bot's other sources cover RampWantCap and
@@ -835,6 +843,8 @@ func landDefaults(c *LandConfig) {
 	c.LandfallPayoffBestCast = true
 	// #7995: the payoff whose landfall mana spends the most goes first.
 	c.LandfallPayoffMostSpend = true
+	// #7995: and a kicked cast is part of that spend.
+	c.LandfallSpendCountsKicks = true
 	c.PriceSearchedLandDrop = true
 	c.PriceRevealedLands = true
 	// #8362: expected draws from the bot's own decklist (ADR 0247).
@@ -963,6 +973,7 @@ func landBaseline(c *LandConfig) {
 	c.LandfallPayoffBySpend = false
 	c.LandfallPayoffBestCast = false
 	c.LandfallPayoffMostSpend = false
+	c.LandfallSpendCountsKicks = false
 	c.CashSpareDrawLands = false
 	c.PriceSearchedLandDrop = false
 	c.PriceRevealedLands = false

@@ -63,7 +63,7 @@ func (p *Policy) landfallPayoffFirst(st *state, moves []legal.Move, d aiseat.Dec
 		if c == nil || isLand(c) || !isPermanentSpell(c) || !st.paysOnLandfall(p.cfg, c) || !st.landfallFiresFor(p.cfg, c, land, total-st.manaSpentBy(moves[i])) {
 			continue
 		}
-		first, with, known := p.payoffFirstSpend(st, land, gain > 0, c)
+		first, with, known := p.payoffFirstSpend(st, moves, moves[i], land, gain > 0, c)
 		if i == topCast {
 			// #7379: cast this turn either way.
 		} else if known {
@@ -158,7 +158,9 @@ func (p *Policy) bestPricedCast(st *state, moves []legal.Move, land *protocol.Ca
 // false when the search cannot price the payoff (the switch is off, or
 // the payoff has X, an additional cost, is past the search's cheapest
 // cards or is not payable in its mana model), and the caller keeps the
-// biggest-other-cast guard.
+// biggest-other-cast guard. m is the payoff's cast. With
+// Config.LandfallSpendCountsKicks a card is also read at the kicks the bot
+// would pay (landfall_kicks.go).
 //
 // The guard it replaces asked whether the mana left after the payoff
 // paid for the biggest other card the turn could cast, whether or not
@@ -166,7 +168,7 @@ func (p *Policy) bestPricedCast(st *state, moves []legal.Move, land *protocol.Ca
 // round 6) Titania's Command at six kept Tatyova, Benthic Druid behind
 // Rejuvenating Springs, and the bot then cast Tatyova and Courser of
 // Kruphix, which Tatyova first pays for too, one card short.
-func (p *Policy) payoffFirstSpend(st *state, land *protocol.CardView, untapped bool, payoff *protocol.CardView) (first, with int, known bool) {
+func (p *Policy) payoffFirstSpend(st *state, moves []legal.Move, m legal.Move, land *protocol.CardView, untapped bool, payoff *protocol.CardView) (first, with int, known bool) {
 	if !p.cfg.LandfallPayoffBySpend || st.seat == nil {
 		return 0, 0, false
 	}
@@ -190,19 +192,26 @@ func (p *Policy) payoffFirstSpend(st *state, land *protocol.CardView, untapped b
 	// whichever goes first, and the payoff's own (Lotus Cobra) only when
 	// it goes first. Read as one mana of any colour each.
 	after = withAnyMana(after, st.boardLandfallMana(p.cfg))
-	with, _ = maxSpendSet(after, cards, 0, p.cfg.LandSpendRocks)
-	if _, ok := payMana(append([]manaUnit(nil), before...), cards[pi].cost, nil); !ok {
+	own := ownLandfallMana(payoff) * st.landfallTriggers(p.cfg)
+	kicks := p.landfallKicks(st, moves, cards, withAnyMana(after, own))
+	with = maxSpendKicked(after, cards, kicks, 0, p.cfg.LandSpendRocks)
+	cost := cards[pi].cost
+	if set := decode[castParams](m.Params).OptionalCosts; len(set) > 0 && p.cfg.LandfallSpendCountsKicks {
+		if kicked, _, ok := withKicks(payoff, cost, set); ok {
+			cost = kicked
+		}
+	}
+	if _, ok := payMana(append([]manaUnit(nil), before...), cost, nil); !ok {
 		// The move is on offer, so the model misreads a source: keep
 		// the old guard.
 		return 0, 0, false
 	}
-	rest, ok := payMana(append([]manaUnit(nil), after...), cards[pi].cost, nil)
+	rest, ok := payMana(append([]manaUnit(nil), after...), cost, nil)
 	if !ok {
 		return 0, 0, false
 	}
-	rest = withAnyMana(rest, ownLandfallMana(payoff)*st.landfallTriggers(p.cfg))
-	got, _ := maxSpendSet(rest, cards, 1<<pi, p.cfg.LandSpendRocks)
-	return cards[pi].cost.total() + got, with, true
+	rest = withAnyMana(rest, own)
+	return cost.total() + maxSpendKicked(rest, cards, kicks, 1<<pi, p.cfg.LandSpendRocks), with, true
 }
 
 // paysOnLandfall reports whether c has a declared landfall row and none
