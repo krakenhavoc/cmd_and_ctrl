@@ -40,10 +40,10 @@ func TrekB20OtherCreatureYouControlWithACounter(target *game.Card, g *game.Game,
 // trekB20IsFirstSpellCastThisGame reports whether the resolving spell is
 // the first spell its controller cast this game (First Contact): the very
 // object stamped as it became cast (Player.FirstSpellCast, CR 601.2i). A
-// copy is not cast (CR 707.10) and is a different object, so it never is.
+// copy put onto the stack is not cast (CR 707.10) and is a different object, so it never is.
 func TrekB20IsFirstSpellCastThisGame(ctx *Context) bool {
 	item := ctx.Item
-	if item == nil || item.IsCopy {
+	if !item.WasCast() {
 		return false
 	}
 	p := ctx.Game.PlayerByIDForEffect(ctx.Controller())

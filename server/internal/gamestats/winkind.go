@@ -238,9 +238,9 @@ func lastBlow(before []protocol.LogEvent, seat int, seatFor func(protocol.LogEve
 }
 
 // comboRule is the part of the combo rule that holds for these exits in
-// turn t with actor's actions, or "". A combat exit is a combo only by
+// turn t with any one actor's actions, or "". A combat exit is a combo only by
 // the loop or combats rule.
-func (f *logFacts) comboRule(t int, actor *int, exits []exit) ComboRule {
+func (f *logFacts) comboRule(t int, actors []int, exits []exit) ComboRule {
 	tf := f.turns[t]
 	if tf == nil {
 		return ""
@@ -254,14 +254,18 @@ func (f *logFacts) comboRule(t int, actor *int, exits []exit) ComboRule {
 			nonCombat = true
 		}
 	}
-	if nonCombat && actor != nil {
-		for _, n := range tf.uses[*actor] {
-			if n >= ComboRepeatsMin {
-				return ComboRepeats
+	if nonCombat {
+		for _, actor := range actors {
+			for _, n := range tf.uses[actor] {
+				if n >= ComboRepeatsMin {
+					return ComboRepeats
+				}
 			}
 		}
-		if tf.actions[*actor] >= ComboActionsMin {
-			return ComboActions
+		for _, actor := range actors {
+			if tf.actions[actor] >= ComboActionsMin {
+				return ComboActions
+			}
 		}
 	}
 	if tf.combats >= ComboCombatsMin {
@@ -273,8 +277,8 @@ func (f *logFacts) comboRule(t int, actor *int, exits []exit) ComboRule {
 // classify is ADR 0217 §3's ordered list over one batch of exits in turn
 // t: the first rule that matches any of them, with concession only when
 // every one of them conceded.
-func (f *logFacts) classify(t int, actor *int, exits []exit) (Kind, ComboRule) {
-	if rule := f.comboRule(t, actor, exits); rule != "" {
+func (f *logFacts) classify(t int, actors []int, exits []exit) (Kind, ComboRule) {
+	if rule := f.comboRule(t, actors, exits); rule != "" {
 		return KindCombo, rule
 	}
 	if len(exits) == 0 {
@@ -300,13 +304,15 @@ func (f *logFacts) classify(t int, actor *int, exits []exit) (Kind, ComboRule) {
 }
 
 // winKind is the game's kind, its turn and the combo rule that fired.
-func (f *logFacts) winKind(outcome string, winner *int) (Kind, *int, ComboRule) {
-	if outcome != "win" || winner == nil {
+// winners is every seat that won: one, or several who won together
+// (a team, or an effect that names more than one player).
+func (f *logFacts) winKind(outcome string, winners []int) (Kind, *int, ComboRule) {
+	if outcome != "win" || len(winners) == 0 {
 		return "", nil, ""
 	}
 	if f.gameOver != nil && f.gameOver.Cause == "effect" {
 		t := f.gameOver.Turn
-		k, rule := f.classify(t, winner, nil)
+		k, rule := f.classify(t, winners, nil)
 		if k == "" {
 			k = KindWinEffect
 		}
@@ -314,7 +320,7 @@ func (f *logFacts) winKind(outcome string, winner *int) (Kind, *int, ComboRule) 
 	}
 	var opp []exit
 	for _, e := range f.exits {
-		if e.seat != *winner {
+		if !contains(winners, e.seat) {
 			opp = append(opp, e)
 		}
 	}
@@ -331,22 +337,24 @@ func (f *logFacts) winKind(outcome string, winner *int) (Kind, *int, ComboRule) 
 			}
 		}
 	}
-	k, rule := f.classify(last.turn, winner, batch)
+	k, rule := f.classify(last.turn, winners, batch)
 	return k, ptr(last.turn), rule
 }
 
 // outKind is how one seat left: its exit alone, with the seat that dealt
-// the last blow (or else the winner) as the combo rule's actor.
-func (f *logFacts) outKind(seat int, winner *int) (Kind, *int) {
+// the last blow (or else the winners) as the combo rule's actor.
+func (f *logFacts) outKind(seat int, winners []int) (Kind, *int) {
 	for _, e := range f.exits {
 		if e.seat != seat {
 			continue
 		}
-		actor := e.by
-		if actor == nil && winner != nil && *winner != seat {
-			actor = winner
+		var actors []int
+		if e.by != nil {
+			actors = []int{*e.by}
+		} else if !contains(winners, seat) {
+			actors = winners
 		}
-		k, _ := f.classify(e.turn, actor, []exit{e})
+		k, _ := f.classify(e.turn, actors, []exit{e})
 		return k, e.by
 	}
 	return "", nil

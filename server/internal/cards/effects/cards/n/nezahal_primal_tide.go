@@ -43,7 +43,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Discard three cards: Exile Nezahal. Return it to the battlefield tapped under its owner's control at the beginning of the next end step.",
-			Purpose: game.Purpose{Answers: game.AnswerSurvive},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 			Cost:    effects.DiscardN(3, "three cards"),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.ExileThisThenReturnItTappedAtTheNextEndStep(effects.NewContext(g, item),

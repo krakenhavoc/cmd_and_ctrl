@@ -48,6 +48,7 @@ func init() {
 		PrintedKeywords: []string{"menace"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Discard a card with mana value X: Counter target spell with mana value X.",
+			Purpose: effects.ForTargets(effects.CountersTarget(0)),
 			Cost:    effects.DiscardCardWithManaValueX("a card with mana value X"),
 			Targets: effects.TargetSpell("target spell with mana value X").WithManaValueEqualsX(),
 			Effect:  effects.CounterTheChosenSpell,

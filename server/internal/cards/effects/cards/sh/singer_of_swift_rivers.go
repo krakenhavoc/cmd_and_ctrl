@@ -31,7 +31,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WithTargetsFrom(
 				effects.WhenThisEnters("Singer of Swift Rivers — put a shield counter on another target creature you control",
-					effects.ShieldCounterOnTarget),
+					effects.Do(effects.CounterOnChosenTarget{Kind: game.CounterShield, N: 1})),
 				effects.AnotherTarget(func(other effects.CardPredicate) *game.TargetSpec {
 					return effects.TargetCreature("another target creature you control", effects.YouControl(), other)
 				})),

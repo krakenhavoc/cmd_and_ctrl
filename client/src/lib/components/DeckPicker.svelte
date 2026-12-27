@@ -28,6 +28,8 @@
     type PickerTab,
   } from "../deckPicker";
   import { L } from "../labels";
+  import { pastedLinkHost } from "../deckLink";
+  import { refusalLines } from "../deckRefusals";
   import { fitsFormat, formatOf } from "../formats";
   import DeckGrid from "./DeckGrid.svelte";
   import SideboardList from "./decks/SideboardList.svelte";
@@ -224,20 +226,7 @@
 
   // --- Paste a list --------------------------------------------------
   let source = $state("");
-  const link = $derived(looksLikeURL(source));
-
-  function looksLikeURL(s: string): boolean {
-    const t = s.trim();
-    return t.startsWith("http://") || t.startsWith("https://");
-  }
-
-  function linkHost(s: string): string {
-    try {
-      return new URL(s.trim()).hostname.replace(/^www\./, "");
-    } catch {
-      return s.trim();
-    }
-  }
+  const link = $derived(pastedLinkHost(source));
 
   // --- what committing says, for the caller's primary ----------------
   let busy = $state(false);
@@ -248,7 +237,7 @@
       return {
         label: busy
           ? link
-            ? `Fetching from ${linkHost(source)}…`
+            ? `Fetching from ${link}…`
             : "Uploading…"
           : link
             ? L.importDeck
@@ -301,9 +290,8 @@
     libraryNote = "";
   }
 
-  function violationLabel(v: ApiViolation): string {
-    return v.card ? `${v.card}: ${v.message}` : v.message;
-  }
+  const refusals = $derived(refusalLines(violations, errorMessage));
+  const notes = $derived(refusalLines(warnings));
 
   function pastedMessage(res: UploadDeckResponse): string {
     // ADR 0222 §2: a deck of a format with no commander names none.
@@ -552,20 +540,20 @@
       <p class="success" role="status"><Icon name="check" size={13} /> {successMessage}</p>
     {/if}
     {#if errorMessage}
-      <pre class="deck-error">{errorMessage}</pre>
+      <pre class="deck-error" role="alert">{errorMessage}</pre>
     {/if}
     {#if libraryNote}
       <p class="library-note" role="status">
         {libraryNote} <a href="#/decks">Open your decks</a>
       </p>
     {/if}
-    {#if violations.length || warnings.length}
+    {#if refusals.length || notes.length}
       <ul class="viol">
-        {#each violations as v (v.code + (v.card ?? "") + v.message)}
-          <li class="vi"><span class="code">{v.code}</span>{violationLabel(v)}</li>
+        {#each refusals as line (line)}
+          <li class="vi">{line}</li>
         {/each}
-        {#each warnings as v (v.code + (v.card ?? "") + v.message)}
-          <li class="vi warn"><span class="code">{v.code}</span>{violationLabel(v)}</li>
+        {#each notes as line (line)}
+          <li class="vi warn">{line}</li>
         {/each}
       </ul>
     {/if}
@@ -868,30 +856,17 @@
     gap: 6px;
   }
   .vi {
-    display: flex;
-    align-items: center;
-    gap: 10px;
     padding: 8px 10px;
+    overflow-wrap: anywhere;
     border-radius: var(--radius);
     background: color-mix(in srgb, var(--danger) 8%, transparent);
     border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent);
     font-size: 12.5px;
     color: var(--fg);
   }
-  .vi .code {
-    flex: 0 0 auto;
-    font-family: var(--font-mono);
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    color: var(--danger);
-  }
   .vi.warn {
     background: var(--accent-soft);
     border-color: color-mix(in srgb, var(--accent) 40%, transparent);
-  }
-  .vi.warn .code {
-    color: var(--accent-strong);
   }
   /* Muted on purpose. Red is for a deck that was rejected and the accent
      for one that lost something; this deck is fine, and the note is

@@ -15,6 +15,10 @@ func TestCountersIsNotOnTheWire(t *testing.T) {
 	if v := viewOfPurpose(plain); v == nil || v.Targets != nil {
 		t.Errorf("a Counters entry alone: view %+v, want no targets", v)
 	}
+	undeclared := game.Purpose{Targets: game.ForTargets(game.TargetPurpose{Slot: 0, Counters: true})}
+	if v := viewOfPurpose(undeclared); v != nil {
+		t.Errorf("a row that declares only Counters: view %+v, want none", v)
+	}
 	paid := game.Purpose{Answers: game.AnswerRemove}
 	paid.Targets = game.ForTargets(game.TargetPurpose{Slot: 0, Counters: true, Returns: game.TargetReturn{Treasures: 2}})
 	v := viewOfPurpose(paid)

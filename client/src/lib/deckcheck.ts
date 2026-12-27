@@ -77,6 +77,8 @@ export interface CoverageReport {
   cards: CoverageCard[];
   /** Names the card index could not resolve. */
   unknown: string[];
+  /** The card an unknown name was probably meant to be, by that name. */
+  suggestions?: Record<string, string>;
   violations: DeckCoverageViolation[];
   /**
    * ADR 0172 §2: the deck's companion, bucketed like any card but not

@@ -25,6 +25,7 @@ func init() {
 		PrintedKeywords: []string{"flying", game.KeywordPersist},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{U}, Sacrifice this creature: Counter target noncreature spell.",
+			Purpose: effects.ForTargets(effects.CountersTarget(0)),
 			Cost:    effects.Plus(effects.ManaCost("{U}"), effects.SacrificeThis()),
 			Targets: effects.TargetSpell("target noncreature spell", effects.Noncreature()),
 			Effect: func(g *game.Game, item *game.StackItem) error {

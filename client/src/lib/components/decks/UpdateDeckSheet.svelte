@@ -226,8 +226,8 @@
         {/if}
         {#if preview.report.unknown.length > 0}
           <p class="warn">
-            Not found in the card index: {preview.report.unknown.slice(0, 8).join(", ")}{preview
-              .report.unknown.length > 8
+            No card has these names: {preview.report.unknown.slice(0, 8).join(", ")}{preview.report
+              .unknown.length > 8
               ? ` and ${preview.report.unknown.length - 8} more`
               : ""}
           </p>

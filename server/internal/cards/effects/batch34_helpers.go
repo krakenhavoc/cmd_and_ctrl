@@ -327,11 +327,13 @@ func B34PutCounterThenDoubleCounters(ctx *Context) error {
 // b34DrawPerCreatureYouControlMatching is "draw a card for each
 // creature you control that <match>" as a trigger body — Armorcraft
 // Judge, Regal Force. Counted at resolution, as printed.
-func B34DrawPerCreatureYouControlMatching(match func(game.Card) bool) func(g *game.Game, item *game.StackItem) error {
-	return func(g *game.Game, item *game.StackItem) error {
-		n := B34CreaturesYouControlMatching(g, item.Controller, match)
-		return DrawCards{Player: item.Controller, N: n}.Apply(NewContext(g, item))
-	}
+//
+// Its footprint is DrawForEach's, a read of the board and a draw of no more
+// than the creatures its controller controls (#9070).
+func B34DrawPerCreatureYouControlMatching(match func(game.Card) bool) Effect {
+	return Do(DrawForEach{Name: "creature you control that matches", Yours: true, Count: func(ctx *Context) int {
+		return B34CreaturesYouControlMatching(ctx.Game, ctx.Controller(), match)
+	}})
 }
 
 // b34DamageChosenTargetPerElemental is Omnath, Locus of the Roil's

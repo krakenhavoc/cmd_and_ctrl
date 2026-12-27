@@ -38,7 +38,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{G}{G}: Return this enchantment to its owner's hand.",
-			Purpose: game.Purpose{Answers: game.AnswerSurvive},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 			Cost:    effects.ManaCost("{G}{G}"),
 			Effect:  effects.ReturnThisPermanentToOwnersHand,
 		}},

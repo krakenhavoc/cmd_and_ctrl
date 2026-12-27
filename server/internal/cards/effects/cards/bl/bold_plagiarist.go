@@ -42,7 +42,7 @@ func init() {
 					}
 					ev := item.Trigger.Event
 					n := effects.B33CountersPlacedDelta(ev, ev.Label, g)
-					if n <= 0 || !effects.OnBattlefield(g, item.SourceCardID) {
+					if n <= 0 || !effects.SourceIsStillThisPermanent(g, item) {
 						return nil
 					}
 					return g.AddCounterByForEffect(effects.B11CounterPlacerOf(ev, g), item.SourceCardID, ev.Label, n)

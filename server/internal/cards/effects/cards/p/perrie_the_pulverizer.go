@@ -28,7 +28,7 @@ func init() {
 		Name:         "Perrie, the Pulverizer",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Perrie — put a shield counter on target creature", effects.ShieldCounterOnTarget), effects.TargetCreature("target creature")),
+			effects.Targeting(effects.WhenThisEnters("Perrie — put a shield counter on target creature", effects.Do(effects.CounterOnChosenTarget{Kind: game.CounterShield, N: 1})), effects.TargetCreature("target creature")),
 			effects.Targeting(effects.WheneverThisAttacks("Perrie — target creature you control gains trample and gets +X/+X", func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				id, ok := effects.B16FirstLegalTargetCard(ctx)

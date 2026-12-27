@@ -23,7 +23,7 @@ func init() {
 		AsEnters:     effects.ChooseCardNameAsEnters("Declaration of Naught — choose a card name"),
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{U}: Counter target spell with the chosen name.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 			Cost:    effects.ManaCost("{U}"),
 			Targets: effects.WithTheChosenName(effects.TargetSpell("target spell with the chosen name")),
 			Effect:  effects.CounterTheChosenSpell,

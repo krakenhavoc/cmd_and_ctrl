@@ -46,7 +46,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}, {T}, Put a card exiled with this artifact into its owner's graveyard: Counter target spell if it has the same name as that card.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 			Cost:    effects.Plus(effects.ManaCost("{2}"), effects.TapCost(), effects.ProcessCardExiledWithThis("a card exiled with this artifact", nil)),
 			Targets: effects.TargetSpell("target spell"),
 			Effect: func(g *game.Game, item *game.StackItem) error {

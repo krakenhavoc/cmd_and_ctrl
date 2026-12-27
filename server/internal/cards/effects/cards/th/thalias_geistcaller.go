@@ -37,7 +37,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Sacrifice a Spirit: This creature gains indestructible until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerSurvive | game.AnswerSacOutlet},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive | game.AnswerSacOutlet, SurvivesSourceOnly: true},
 			Cost:    effects.SacrificeN(1, "a Spirit", effects.HasSubtype("Spirit")),
 			Effect:  effects.ThisGainsKeywordUntilEndOfTurn("indestructible", "Thalia's Geistcaller — indestructible until end of turn"),
 		}},

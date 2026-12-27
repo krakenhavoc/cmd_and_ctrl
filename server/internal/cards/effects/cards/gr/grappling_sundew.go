@@ -23,7 +23,7 @@ func init() {
 		PrintedKeywords: []string{"defender", "reach"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{4}{G}: This creature gains indestructible until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerSurvive},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 			Cost:    effects.ManaCost("{4}{G}"),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.GrantKeywordUntilEOT{Target: item.SourceCardID, Keywords: []string{"indestructible"},

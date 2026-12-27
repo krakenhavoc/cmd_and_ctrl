@@ -43,7 +43,7 @@ func init() {
 				Label:   "−10: Chandra deals 6 damage to target player or planeswalker and each creature that player or that planeswalker's controller controls.",
 				Cost:    effects.LoyaltyCost(-10),
 				Targets: effects.TargetPlayerOrPlaneswalker(),
-				Purpose: effects.ForTargets(effects.DamageToTarget(0, 6)),
+				Purpose: effects.HittingUntargetedPermanents(effects.ForTargets(effects.DamageToTarget(0, 6))),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.OldB264DamageTargetPlayerOrPlaneswalkerAndTheirCreatures(g, item, 6)
 				},

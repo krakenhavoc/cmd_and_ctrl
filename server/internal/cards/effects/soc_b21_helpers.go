@@ -33,11 +33,11 @@ func SocB21CostsLessManaIfItTargets(unit, label string, match CardPredicate) gam
 // socB21CastAnotherInstantOrSorcery is "if you've cast another instant or
 // sorcery spell this turn", read by the spell that is resolving. The tally
 // counts every instant and sorcery spell the controller cast this turn,
-// this one included when it was cast; a copy was never cast, so the spell it
+// this one included when it was cast; a copy put onto the stack was never cast, so the spell it
 // copies counts as the other one.
 func socB21CastAnotherInstantOrSorcery(item *game.StackItem, ctx *Context) bool {
 	need := 2
-	if item.IsCopy {
+	if !item.WasCast() {
 		need = 1
 	}
 	return ctx.Game.CastTallyFor(ctx.Controller()).InstantSorcery >= need

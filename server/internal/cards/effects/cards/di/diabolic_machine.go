@@ -22,7 +22,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{3}: Regenerate this creature.",
-			Purpose: game.Purpose{Answers: game.AnswerSurvive},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 			Cost:    effects.ManaCost("{3}"),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.Regenerate{Target: item.SourceCardID}.Apply(effects.NewContext(g, item))

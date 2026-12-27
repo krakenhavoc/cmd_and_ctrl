@@ -34,6 +34,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "78df47c3-b771-4377-8963-ae3065fdcf8a",
 		Name:         "Waltz of Rage",
+		Purpose:      game.Purpose{HitsUntargetedPermanents: true},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature you control", effects.YouControl()),
 		OnResolve: effects.ResolveSteps(

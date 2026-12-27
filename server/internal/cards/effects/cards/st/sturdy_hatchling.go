@@ -30,7 +30,7 @@ func init() {
 		Replacements: []game.ReplacementEffect{effects.EveB1HatchlingCounters("Sturdy Hatchling")},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{G/U}: This creature gains shroud until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerProtect},
+			Purpose: game.Purpose{Answers: game.AnswerProtect, SurvivesSourceOnly: true},
 			Cost:    effects.ManaCost("{G/U}"),
 			Effect:  effects.ThisGainsKeywordUntilEndOfTurn("shroud", "Sturdy Hatchling — shroud until end of turn"),
 		}},

@@ -36,7 +36,7 @@ func init() {
 	const name = "Map to Lorthos's Temple"
 	checkOff := func(objective string) effects.Effect {
 		return func(g *game.Game, item *game.StackItem) error {
-			if !effects.OnBattlefield(g, item.SourceCardID) {
+			if !effects.SourceIsStillThisPermanent(g, item) {
 				return nil
 			}
 			g.AddNoteForEffect(item.SourceCardID, objective)

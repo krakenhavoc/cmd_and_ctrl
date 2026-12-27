@@ -49,6 +49,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:     "Pay 2 life: Counter target red or green spell. Any player may activate this ability.",
+				Purpose:   effects.ForTargets(effects.CountersTarget(0)),
 				Cost:      game.AbilityCost{Life: 2},
 				Targets:   target(),
 				AnyPlayer: true,
@@ -56,6 +57,7 @@ func init() {
 			},
 			{
 				Label:     "{2}: Counter target red or green spell. Any player may activate this ability.",
+				Purpose:   effects.ForTargets(effects.CountersTarget(0)),
 				Cost:      game.AbilityCost{Mana: "{2}"},
 				Targets:   target(),
 				AnyPlayer: true,

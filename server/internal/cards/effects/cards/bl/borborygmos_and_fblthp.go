@@ -46,7 +46,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{U}: Put Borborygmos and Fblthp into its owner's library third from the top.",
-			Purpose: game.Purpose{Answers: game.AnswerSurvive},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 			Cost:    effects.ManaCost("{1}{U}"),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				if !effects.B09SourceStillOnBattlefield(g, item) {

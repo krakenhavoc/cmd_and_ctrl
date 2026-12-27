@@ -23,6 +23,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Sacrifice this creature: Counter target spell unless its controller pays {3}.",
+			Purpose: effects.ForTargets(effects.CountersTarget(0)),
 			Cost:    effects.SacrificeThis(),
 			Targets: effects.TargetSpell("target spell"),
 			Effect:  effects.CounterTheTargetSpellUnlessPaid("Spiketail Drake", "{3}"),

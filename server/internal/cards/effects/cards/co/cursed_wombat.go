@@ -37,7 +37,7 @@ func init() {
 			Triggered: []game.TriggeredAbility{
 				effects.On(game.EventCounterPlaced, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 					return effects.GapB50CountersPlacedOnThis(ev, source, lki, g) && !effects.B11TriggeredThisTurn(g, source.InstanceID, label)
-				}, label, effects.PutCounterOnSelf),
+				}, label, effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
 			},
 			Text: text,
 		}},

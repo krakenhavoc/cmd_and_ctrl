@@ -137,7 +137,7 @@ func parseDeckURL(rawURL string) (string, *url.URL, error) {
 	if strings.TrimSpace(rawURL) == "" {
 		return "", nil, fmt.Errorf("%w: empty URL", ErrUnknownSource)
 	}
-	u, err := url.Parse(strings.TrimSpace(rawURL))
+	u, err := url.Parse(withScheme(strings.TrimSpace(rawURL)))
 	if err != nil {
 		return "", nil, fmt.Errorf("%w: %v", ErrUnknownSource, err)
 	}
@@ -158,6 +158,49 @@ func parseDeckURL(rawURL string) (string, *url.URL, error) {
 		return SourceArchidekt, u, nil
 	}
 	return "", nil, fmt.Errorf("%w: host %q", ErrUnknownSource, u.Host)
+}
+
+// deckHosts are the deck sites' names as a person types or copies them.
+var deckHosts = []string{"moxfield.com/", "www.moxfield.com/", "archidekt.com/", "www.archidekt.com/"}
+
+// withScheme puts https:// in front of a deck link copied without it, as a
+// phone's address bar shows one (#9207). Anything else is left alone.
+func withScheme(link string) string {
+	low := strings.ToLower(link)
+	for _, h := range deckHosts {
+		if strings.HasPrefix(low, h) {
+			return "https://" + link
+		}
+	}
+	return link
+}
+
+// ErrManyDeckLinks is LinkIn's answer to a text with links to two decks.
+var ErrManyDeckLinks = errors.New("that text links to more than one deck: paste one link at a time")
+
+// LinkIn returns the one deck link in a pasted text that holds no list: the
+// link alone, with or without https://, or with words around it (#9207).
+// ok is false for a list, or for a text with no deck link.
+func LinkIn(src string) (link string, ok bool, err error) {
+	if len(src) > 4096 {
+		return "", false, nil
+	}
+	found := map[string]string{}
+	for _, line := range strings.Split(src, "\n") {
+		if startsWithCount(strings.TrimSpace(line)) {
+			return "", false, nil
+		}
+		for _, word := range strings.Fields(line) {
+			word = withScheme(strings.Trim(word, "<>()[]\"',.;"))
+			if ref, err := ParseDeckURL(word); err == nil {
+				found[ref.Key()], link = word, word
+			}
+		}
+	}
+	if len(found) > 1 {
+		return "", false, ErrManyDeckLinks
+	}
+	return link, len(found) == 1, nil
 }
 
 // readLimitedBody reads up to maxBody bytes from r and returns the

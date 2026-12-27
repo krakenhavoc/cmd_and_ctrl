@@ -23,7 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{3}: Tap this creature. It gains indestructible until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerProtect},
+			Purpose: game.Purpose{Answers: game.AnswerProtect, SurvivesSourceOnly: true},
 			Cost:    effects.ManaCost("{3}"),
 			Effect:  effects.B23IndestructibleAndTapThis("Drudge Sentinel — gains indestructible until end of turn"),
 		}},

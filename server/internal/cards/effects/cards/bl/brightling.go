@@ -40,7 +40,7 @@ func init() {
 			},
 			{
 				Label:   "{W}: Return this creature to its owner's hand.",
-				Purpose: game.Purpose{Answers: game.AnswerSurvive},
+				Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 				Cost:    effects.ManaCost("{W}"),
 				Effect:  effects.ReturnThisPermanentToOwnersHand,
 			},

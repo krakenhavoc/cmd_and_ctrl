@@ -25,7 +25,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Discard a card: This creature gains protection from the color of your choice until end of turn.",
 			Cost:    effects.DiscardACard(),
-			Purpose: game.Purpose{Answers: game.AnswerProtect},
+			Purpose: game.Purpose{Answers: game.AnswerProtect, SurvivesSourceOnly: true},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				if !effects.OnBattlefield(g, item.SourceCardID) || effects.SourceIsNewObject(g, item) {

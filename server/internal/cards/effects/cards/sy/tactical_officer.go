@@ -29,12 +29,7 @@ func init() {
 			effects.OncePerBatch(effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.AttackDeclaredByYou(ev, source.Controller) && atLeastEight(g, source.Controller)
 			}, "Tactical Officer — put a +1/+1 counter on this creature, then untap it",
-				func(g *game.Game, item *game.StackItem) error {
-					if err := effects.PutCounterOnSelf(g, item); err != nil {
-						return err
-					}
-					return effects.B31UntapSelf(g, item)
-				})),
+				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}, effects.UntapThis{}))),
 		},
 	})
 }

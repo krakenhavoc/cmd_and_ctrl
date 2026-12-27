@@ -37,7 +37,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "Tap another untapped creature you control: Tyvar gains indestructible until end of turn. Tap it.",
-				Purpose: game.Purpose{Answers: game.AnswerSurvive},
+				Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 				Cost:    effects.TapAnotherUntapped("another untapped creature you control", effects.Creature()),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					if !effects.B09SourceStillOnBattlefield(g, item) {

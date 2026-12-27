@@ -29,7 +29,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{U}{U}, Sacrifice this creature: Counter target spell with the same name as a card exiled with this creature.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 			Cost:    effects.Plus(effects.ManaCost("{U}{U}"), effects.SacrificeThis()),
 			Targets: effects.SameNameAsCardExiledWithThis(effects.TargetSpell("target spell with the same name as a card exiled with this creature")),
 			Effect:  effects.CounterTheChosenSpell,

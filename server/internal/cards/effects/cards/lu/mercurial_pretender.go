@@ -28,7 +28,7 @@ func init() {
 			Text: "{2}{U}{U}: Return this creature to its owner's hand.",
 			Activated: []effects.ActivatedAbility{{
 				Label:   "{2}{U}{U}: Return this creature to its owner's hand.",
-				Purpose: game.Purpose{Answers: game.AnswerSurvive},
+				Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 				Cost:    effects.ManaCost("{2}{U}{U}"),
 				Effect:  effects.ReturnThisPermanentToOwnersHand,
 			}},

@@ -23,7 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:     "{1}, {T}: Counter target activated ability. Activate only if you control four or more snow permanents.",
-			Purpose:   game.Purpose{Answers: game.AnswerRemove},
+			Purpose:   game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 			Cost:      effects.Plus(effects.ManaCost("{1}"), effects.TapCost()),
 			Condition: effects.S82OldB567SnowPermanentsAtLeast(4),
 			Targets:   effects.TargetSpellOrAbility("target activated ability", effects.AnActivatedAbilityItem()),

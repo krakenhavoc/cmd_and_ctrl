@@ -24,6 +24,7 @@ func init() {
 		PrintedKeywords: []string{"defender"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{U}, Sacrifice this creature: Counter target creature spell.",
+			Purpose: effects.ForTargets(effects.CountersTarget(0)),
 			Cost:    effects.Plus(effects.ManaCost("{1}{U}"), effects.SacrificeThis()),
 			Targets: effects.TargetSpell("target creature spell", effects.Creature()),
 			Effect:  effects.CounterTheChosenSpell,

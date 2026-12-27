@@ -469,6 +469,7 @@ func TestSpiritLinkGainsLifeOnDamageDealtToACreature(t *testing.T) {
 	before := me.Life
 	// Damage to a CREATURE — the Swords' condition would miss this.
 	effectstest.EmitNoncombatDamage(g, mine, theirs, 3)
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 
 	if got := me.Life - before; got != 3 {

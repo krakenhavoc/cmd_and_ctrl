@@ -17,8 +17,8 @@ import (
 //
 // A restriction on the host (Arco-Flagellant's bit) and Vampiric Link's damage
 // trigger turned on the host's own controller, who is read as the creature last
-// had them if it has left the battlefield (CR 608.2h). Combat or not, every
-// damage event counts.
+// had them if it has left the battlefield (CR 608.2h). Combat or not, all
+// it deals at one time is one loss.
 //
 // No simplification.
 func init() {
@@ -37,8 +37,9 @@ func init() {
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return ev.Amount > 0 && source.IsAttachedTo(ev.Source)
 			},
-			Key:    "Visions of Brutality — its controller loses that much life",
-			Effect: effects.OldB295DamagedCreatureControllerLosesLife,
+			Key:        "Visions of Brutality — its controller loses that much life",
+			AtBatchEnd: effects.ThatMuchDamageDealtAtLeast(1),
+			Effect:     effects.OldB295DamagedCreatureControllerLosesLife,
 		}},
 	})
 }

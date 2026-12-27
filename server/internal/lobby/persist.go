@@ -79,7 +79,7 @@ func seatRecords(seats []SeatInfo) []SeatRecord {
 			UserID:    s.UserID,
 			GuestName: s.Name,
 			DeckID:    s.DeckID,
-			DeckName:  s.DeckName,
+			DeckName:  s.deckNameOnRecord(),
 			DeckPower: s.DeckPower,
 		}
 		// A Discord seat with no users row yet (no database when it
@@ -656,7 +656,6 @@ func (l *Lobby) loadEntry(id uuid.UUID, room *ws.Room) (*gameEntry, error) {
 			Name:      s.GuestName,
 			Seat:      s.Seat,
 			DeckID:    s.DeckID,
-			DeckName:  s.DeckName,
 			DeckPower: s.DeckPower,
 			UserID:    s.UserID,
 			DiscordID: s.PendingDiscordID,
@@ -669,6 +668,7 @@ func (l *Lobby) loadEntry(id uuid.UUID, room *ws.Room) (*gameEntry, error) {
 			StandIn:      s.StandIn,
 			StandInSince: s.StandInSince,
 		}
+		info.readDeckName(l.cardIndex.Load(), s.DeckName)
 		info.BotOwnKey = info.BotKeyOwner != uuid.Nil
 		if p := room.Game.PlayerByID(s.PlayerID); p != nil {
 			info.DeckUploaded = p.DeckImported

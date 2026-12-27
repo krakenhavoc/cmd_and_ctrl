@@ -32,7 +32,7 @@ func init() {
 		PrintedKeywords: []string{"defender"},
 		Activated: []effects.ActivatedAbility{{
 			Label:     "{4}: Return this creature to its owner's hand. Any player may activate this ability.",
-			Purpose:   game.Purpose{Answers: game.AnswerSurvive},
+			Purpose:   game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 			Cost:      effects.ManaCost("{4}"),
 			AnyPlayer: true,
 			Effect:    effects.ReturnThisPermanentToOwnersHand,

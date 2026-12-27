@@ -23,7 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}, Sacrifice another creature: This creature gains deathtouch and indestructible until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerPump | game.AnswerSurvive},
+			Purpose: game.Purpose{Answers: game.AnswerPump | game.AnswerSurvive, SurvivesSourceOnly: true},
 			Cost:    effects.Plus(effects.ManaCost("{1}"), effects.SacrificeAnotherN(1, "another creature", effects.Creature())),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.GrantKeywordUntilEOT{Target: item.SourceCardID, Keywords: []string{"deathtouch", "indestructible"},

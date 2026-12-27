@@ -81,7 +81,7 @@ func gourmandsCounters() game.TriggeredAbility {
 	t := effects.AtLevel(3, effects.WhenYouGainLifeOnly(effects.On(game.EventChangeLife, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 		return effects.SocB28FirstLifeGainThisTurn(ev, source, g)
 	}, "Gourmand's Talent — put a +1/+1 counter on each creature you control",
-		effects.Do(effects.Instruction(effects.PutAPlusOneCounterOnEachCreatureYouControlStep)))))
+		effects.Do(effects.CounterOnEachCreatureYouControl{N: 1}))))
 	t.Purpose = game.Purpose{Fires: game.FiresLifeGain, OncePerTurn: true, TeamCounters: 1}
 	return t
 }

@@ -40,7 +40,7 @@ func init() {
 					effects.If{Cond: jettRenoBig{Not: true}, Then: []effects.Applier{effects.Surveil{N: 1}}})),
 			effects.On(game.EventFacedDilemma, effects.YouFacedADilemma,
 				"Jett Reno, Problem Solver — put a +1/+1 counter on Jett Reno",
-				effects.B35PutCounterOnSelf),
+				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
 		},
 	})
 }

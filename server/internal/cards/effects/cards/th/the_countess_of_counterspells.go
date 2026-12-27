@@ -45,7 +45,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{U}{U}: Counter target spell. Activate this ability only if you control ten or more Nails.",
 			Cost:    effects.ManaCost("{U}{U}"),
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 			Targets: effects.TargetSpell("target spell"),
 			Condition: func(g *game.Game, controller, _ uuid.UUID) bool {
 				return effects.CountControlled(g, controller, countessIsNail) >= 10

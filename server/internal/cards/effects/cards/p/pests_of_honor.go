@@ -25,7 +25,7 @@ func init() {
 		Name:         "Pests of Honor",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.AtBeginningOfYourCombatIfCelebration("Pests of Honor — put a +1/+1 counter on this creature", effects.PutCounterOnSelf),
+			effects.AtBeginningOfYourCombatIfCelebration("Pests of Honor — put a +1/+1 counter on this creature", effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
 		},
 	})
 }

@@ -24,7 +24,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "{1}{U}: This creature gains shroud until end of turn.",
-				Purpose: game.Purpose{Answers: game.AnswerProtect},
+				Purpose: game.Purpose{Answers: game.AnswerProtect, SurvivesSourceOnly: true},
 				Cost:    effects.ManaCost("{1}{U}"),
 				Effect:  effects.ThisGainsKeywordUntilEndOfTurn("shroud", "Minotaur Illusionist — shroud"),
 			},

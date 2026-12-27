@@ -25,6 +25,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Sacrifice this creature: Counter target instant or sorcery spell unless its controller pays {1}.",
+			Purpose: effects.ForTargets(effects.CountersTarget(0)),
 			Cost:    effects.SacrificeThis(),
 			Targets: effects.TargetInstantOrSorcerySpell("target instant or sorcery spell"),
 			Effect:  effects.CounterTheTargetSpellUnlessPaid("Judge's Familiar", "{1}"),

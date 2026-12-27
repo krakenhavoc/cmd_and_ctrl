@@ -17,8 +17,8 @@ import (
 // included, the ruling) and your life total is read at the same moment. Your
 // life becomes the old toughness by the necessary gain or loss, which goes
 // through the ordinary life-change pipeline (replacement effects may modify it,
-// triggers may trigger on it, and a player who can't gain or lose life can't be
-// moved that way). The Tree's toughness is set to the old life total by a
+// triggers may trigger on it). If you can't gain or lose the life, no part of
+// the exchange happens and the Tree keeps its toughness. The Tree's toughness is set to the old life total by a
 // continuous effect with no stated duration (CR 611.2a, 613.4b): a layer 7b
 // base-toughness effect pinned to this object that lasts as long as it is the
 // same permanent, with Auras, Equipment and counters applying after it (the
@@ -54,6 +54,10 @@ func init() {
 					return nil
 				}
 				toughness, life := tree.CurrentToughness(), p.Life
+				// CR 701.12g: life that can't move that way stops the whole exchange.
+				if !g.LifeTotalCanBecomeLocked(p, toughness) {
+					return nil
+				}
 				if err := (effects.ScopedEffectFor{
 					Target:   item.SourceCardID,
 					Mods:     []game.Mod{game.SetBaseToughnessMod(life)},

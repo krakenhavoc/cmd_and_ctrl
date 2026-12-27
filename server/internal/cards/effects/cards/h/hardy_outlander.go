@@ -40,11 +40,7 @@ func init() {
 							if !ok {
 								return nil
 							}
-							src, ok := g.LookupCardForEffect(item.SourceCardID)
-							if !ok {
-								return nil
-							}
-							x := src.CurrentPower()
+							x := effects.SourcePowerNow(ctx)
 							if x == 0 {
 								return nil
 							}

@@ -48,7 +48,7 @@ func init() {
 			},
 			{
 				Label:   "{2}{B}, Discard a land card: Soul of Windgrace gains indestructible until end of turn. Tap it.",
-				Purpose: game.Purpose{Answers: game.AnswerProtect},
+				Purpose: game.Purpose{Answers: game.AnswerProtect, SurvivesSourceOnly: true},
 				Cost:    effects.Plus(effects.ManaCost("{2}{B}"), effects.DiscardCardsMatching(1, "a land card", game.Card.IsLand)),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)

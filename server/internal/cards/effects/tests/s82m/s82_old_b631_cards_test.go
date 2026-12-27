@@ -203,16 +203,19 @@ func TestOldB631SoulLinkGainsLifeForDamageDealtAndDamageTaken(t *testing.T) {
 	effectstest.Enchant(t, g, "Soul Link", oldB631SoulLink, host)
 	life, oppLife := me.Life, opp.Life
 	effectstest.EmitNoncombatDamage(g, host, other, 3) // the host deals damage
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	if me.Life != life+3 {
 		t.Errorf("life %d after the host dealt 3, want %d", me.Life, life+3)
 	}
 	effectstest.EmitNoncombatDamage(g, other, host, 2) // the host is dealt damage
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	if me.Life != life+5 {
 		t.Errorf("life %d after the host was dealt 2, want %d", me.Life, life+5)
 	}
 	effectstest.EmitNoncombatDamage(g, other, other, 4) // neither: no gain
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	if me.Life != life+5 || opp.Life != oppLife {
 		t.Errorf("life %d / %d, want %d / %d after unrelated damage", me.Life, opp.Life, life+5, oppLife)

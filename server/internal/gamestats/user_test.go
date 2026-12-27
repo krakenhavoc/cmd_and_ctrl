@@ -2,6 +2,7 @@ package gamestats
 
 import (
 	"context"
+	"reflect"
 	"testing"
 
 	"github.com/google/uuid"
@@ -74,8 +75,10 @@ func TestForUserRecordGroupsAndRecent(t *testing.T) {
 	if got.AvgPlace == nil || *got.AvgPlace != 2 {
 		t.Errorf("avg place = %v, want 2", got.AvgPlace)
 	}
-	if len(got.ByDeck) != 1 || got.ByDeck[0].Name != "Atraxa Superfriends" || got.ByDeck[0].Games != 2 {
-		t.Errorf("by deck = %+v, want one deck of 2 games under its newest name", got.ByDeck)
+	// A seat with no deck name on record goes under its commanders (#9023).
+	if len(got.ByDeck) != 2 || got.ByDeck[0].Name != "Atraxa Superfriends" || got.ByDeck[0].Games != 2 ||
+		got.ByDeck[1].Name != "Tymna / Thrasios" {
+		t.Errorf("by deck = %+v, want one deck of 2 games under its newest name, then the unnamed one", got.ByDeck)
 	}
 	if len(got.ByCommander) != 2 || got.ByCommander[0].Name != "Atraxa" || got.ByCommander[0].Games != 2 ||
 		got.ByCommander[1].Name != "Tymna / Thrasios" {
@@ -202,4 +205,52 @@ func TestForUserTopCards(t *testing.T) {
 	if err != nil || none.TopCards == nil || len(none.TopCards) != 0 {
 		t.Errorf("empty = %+v, %v; want a non-nil empty list", none.TopCards, err)
 	}
+}
+
+// #9023: a deck pasted at a table before its seat was given a name goes
+// by the saved deck's name, two saved decks of one name stay two, and a
+// deck since deleted is still listed, under its commanders.
+func TestForUserNamesDecksWithNoNameOnTheSeat(t *testing.T) {
+	s, d := openStore(t)
+	if _, err := d.Exec(`INSERT INTO users (id, display_name, created_at, last_seen_at) VALUES ('u-me', 'u-me', 1, 1)`); err != nil {
+		t.Fatal(err)
+	}
+	seedSeat(t, d, 1000, "A", "u-me", "d1", "Kenrith, the Returned King", "win", 1, 7, `["Kenrith, the Returned King"]`)
+	seedSeat(t, d, 2000, "B", "u-me", "d1", "", "loss", 2, 7, `["Kenrith, the Returned King"]`)
+	seedSeat(t, d, 3000, "C", "u-me", "d2", "Kenrith, the Returned King", "loss", 2, 7, `["Kenrith, the Returned King"]`)
+	if _, err := d.Exec(`UPDATE seats SET deck_name = NULL`); err != nil {
+		t.Fatal(err)
+	}
+	ctx := context.Background()
+	check := func(when string, want ...int) {
+		t.Helper()
+		got, err := s.ForUser(ctx, "u-me")
+		if err != nil {
+			t.Fatal(err)
+		}
+		var games []int
+		for _, g := range got.ByDeck {
+			if g.Name != "Kenrith, the Returned King" {
+				t.Errorf("%s: a deck is called %q", when, g.Name)
+			}
+			games = append(games, g.Games)
+		}
+		if !reflect.DeepEqual(games, want) {
+			t.Errorf("%s: games by deck = %v, want %v", when, games, want)
+		}
+		rows, err := s.AdvancedSeats(ctx, "u-me", nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, r := range rows {
+			if r.DeckName != "Kenrith, the Returned King" {
+				t.Errorf("%s: advanced seat's deck is called %q", when, r.DeckName)
+			}
+		}
+	}
+	check("saved", 2, 1)
+	if _, err := d.Exec(`DELETE FROM decks WHERE id = 'd1'`); err != nil {
+		t.Fatal(err)
+	}
+	check("one deleted", 2, 1)
 }

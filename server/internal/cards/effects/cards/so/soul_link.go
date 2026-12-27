@@ -34,16 +34,18 @@ func init() {
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 					return ev.Amount > 0 && source.IsAttachedTo(ev.Source)
 				},
-				Key:    "Soul Link — enchanted creature deals damage: gain that much life",
-				Effect: gain,
+				Key:        "Soul Link — enchanted creature deals damage: gain that much life",
+				AtBatchEnd: effects.ThatMuchDamageDealtAtLeast(1),
+				Effect:     gain,
 			},
 			{
 				Watches: []game.EventKind{game.EventDealDamage},
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 					return ev.Amount > 0 && source.AttachedTo.Kind == game.TargetCard && source.AttachedTo.ID == ev.Target
 				},
-				Key:    "Soul Link — enchanted creature is dealt damage: gain that much life",
-				Effect: gain,
+				Key:        "Soul Link — enchanted creature is dealt damage: gain that much life",
+				AtBatchEnd: effects.ThatMuchDamage(),
+				Effect:     gain,
 			},
 		},
 	})

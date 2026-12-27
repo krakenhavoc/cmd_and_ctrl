@@ -30,6 +30,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Channel — {2}{U}, Discard this card: Counter target spell or ability unless its controller pays {3}.",
+			Purpose: effects.ForTargets(effects.CountersTarget(0)),
 			Cost:    effects.Plus(effects.ManaCost("{2}{U}"), effects.DiscardThis()),
 			Zones:   []game.ZoneKind{game.ZoneHand},
 			Targets: effects.TargetSpellOrAbility("target spell or ability"),

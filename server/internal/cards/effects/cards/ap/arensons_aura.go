@@ -27,6 +27,7 @@ func init() {
 			},
 			{
 				Label:   "{3}{U}{U}: Counter target enchantment spell.",
+				Purpose: effects.ForTargets(effects.CountersTarget(0)),
 				Cost:    effects.ManaCost("{3}{U}{U}"),
 				Targets: effects.TargetSpell("target enchantment spell", effects.Enchantment()),
 				Effect:  effects.S82OldB700CounterTheTargetItem,

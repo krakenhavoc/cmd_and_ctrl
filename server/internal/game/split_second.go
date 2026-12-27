@@ -137,7 +137,7 @@ func (gr SplitSecondGrant) reaches(sourceController uuid.UUID, item *StackItem, 
 	case gr.AllSpells:
 		// Every spell, whoever controls or cast it.
 	case gr.YouCast:
-		if item.IsCopy || spellCasterOf(item) != sourceController {
+		if !item.WasCast() || spellCasterOf(item) != sourceController {
 			return false
 		}
 	case item.Controller != sourceController:

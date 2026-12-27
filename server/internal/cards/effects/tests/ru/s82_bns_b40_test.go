@@ -211,16 +211,19 @@ func TestS82BnsB40ToweringWaveMysticMillsThatManyCards(t *testing.T) {
 	other := effectstest.B12Creature(g, opp.ID, "Bear", "Creature — Bear", 2, 2)
 	effectstest.AdvanceToMain(t, g)
 	effectstest.EmitNoncombatDamage(g, other, mystic, 2)
+	g.RunStateChecksForTest()
 	bnsSettle(t, g, me.ID, nil)
 	if opp.Graveyard.Size() != 0 {
 		t.Fatal("damage dealt to the Mystic triggered it")
 	}
 	effectstest.EmitNoncombatDamage(g, mystic, other, 2)
+	g.RunStateChecksForTest()
 	bnsSettle(t, g, me.ID, &game.TargetRef{Kind: game.TargetPlayer, ID: opp.ID})
 	if got := opp.Graveyard.Size(); got != 2 {
 		t.Errorf("target player milled %d, want 2", got)
 	}
 	effectstest.DealCombatDamageToPlayer(g, mystic, opp.ID, 2)
+	g.RunStateChecksForTest()
 	bnsSettle(t, g, me.ID, &game.TargetRef{Kind: game.TargetPlayer, ID: me.ID})
 	if got := me.Graveyard.Size(); got != 2 {
 		t.Errorf("the controller, targeted, milled %d, want 2", got)

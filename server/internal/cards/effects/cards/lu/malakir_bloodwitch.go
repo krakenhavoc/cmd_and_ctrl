@@ -31,14 +31,7 @@ func init() {
 		Purpose:         game.Purpose{SubtypeDrain: "Vampire"},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Malakir Bloodwitch — each opponent loses life equal to the number of Vampires you control and you gain the life lost",
-				func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
-					word := "Vampire"
-					if src, ok := g.LookupCardForEffect(ctx.Source()); ok {
-						word = src.TextSubtype("Vampire") // a word of the source's text (CR 612.2)
-					}
-					return effects.B21DrainEachOpponentAndGainTheTotal(g, item, effects.VowB05VampiresControlledBy(g, ctx.Controller(), word))
-				}),
+				effects.Do(effects.DrainForEachOfTypeYouControl{Subtype: "Vampire"})),
 		},
 	})
 }

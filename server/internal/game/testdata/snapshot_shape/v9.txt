@@ -144597,11 +144597,13 @@ spellsCastThisTurn{}.artifact	number:int
 spellsCastThisTurn{}.cardTypes	string
 spellsCastThisTurn{}.colorSpells	string
 spellsCastThisTurn{}.colors	string
+spellsCastThisTurn{}.creatureSubtypes	string
 spellsCastThisTurn{}.dragonSpells	number:int
 spellsCastThisTurn{}.enchantment	number:int
 spellsCastThisTurn{}.faceDownCreatureSpells	number:int
 spellsCastThisTurn{}.flyingCreatureSubtypes	string
 spellsCastThisTurn{}.fromExile	number:int
+spellsCastThisTurn{}.historic	number:int
 spellsCastThisTurn{}.instantSorcery	number:int
 spellsCastThisTurn{}.instantSorceryColors	string
 spellsCastThisTurn{}.instantSorceryFromGraveyard	number:int
@@ -144617,9 +144619,11 @@ spellsCastThisTurn{}.maxManaValue	number:int
 spellsCastThisTurn{}.merfolkSpells	number:int
 spellsCastThisTurn{}.nonPhyrexian	number:int
 spellsCastThisTurn{}.noncreatureCardTypes	string
+spellsCastThisTurn{}.nonlegendaryArtifact	number:int
 spellsCastThisTurn{}.notFromHand	number:int
 spellsCastThisTurn{}.omenSpells	number:int
 spellsCastThisTurn{}.otterSpellsExceptAlania	number:int
+spellsCastThisTurn{}.outlaw	number:int
 spellsCastThisTurn{}.sorceries	number:int
 spellsCastThisTurn{}.targetingCreature	number:int
 spellsCastThisTurn{}.xSpells	number:int

@@ -48,7 +48,7 @@ func init() {
 func silentGravestoneExile(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
 	ids := effects.AllGraveyardsCardIDs(ctx, func(game.Card) bool { return true })
-	if z := g.FindCardZoneForEffect(item.SourceCardID); z != nil && z.Kind == game.ZoneBattlefield {
+	if effects.SourceIsStillThisPermanent(g, item) {
 		ids = append([]uuid.UUID{item.SourceCardID}, ids...)
 	}
 	you := item.Controller
