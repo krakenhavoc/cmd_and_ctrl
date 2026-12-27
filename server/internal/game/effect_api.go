@@ -1362,6 +1362,21 @@ func (g *Game) BounceToHandForEffect(cardID uuid.UUID) error {
 	return err
 }
 
+// PutCommanderIntoHandForEffect is "put your commander into your hand
+// from the command zone" (Command Beacon): BounceToHandForEffect without
+// the CR 903.9b offer (#8876). Its owner chose to fetch that commander,
+// so a "yes" to the command zone would only spend the effect for nothing.
+// An effect that takes every commander along with something else
+// (Campfire) keeps the offer.
+func (g *Game) PutCommanderIntoHandForEffect(cardID uuid.UUID) error {
+	// CR 801.10: out of the resolving effect's range of influence, nothing happens.
+	if !g.effectReachesLocked(cardID) {
+		return nil
+	}
+	_, err := g.routeCardToZoneLocked(zoneRoute{CardID: cardID, Dst: ZoneHand, commanderAnswer: commanderZoneDecline})
+	return err
+}
+
 // TuckOptions is WHERE on the library a tuck lands. The zero value is
 // the top, which is what "put it on top of its owner's library" and the
 // bare "shuffles it into their library" (tuck, then shuffle) both want.
