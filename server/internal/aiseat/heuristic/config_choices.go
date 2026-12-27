@@ -167,6 +167,14 @@ type ChoiceConfig struct {
 	// `heuristic-without:CursePicksLastingSeat`), the pick is priced as
 	// burn: the finishing bonus at a seat on 3.
 	CursePicksLastingSeat bool
+	// DeclaredCursePicksLastingSeat extends CursePicksLastingSeat to a
+	// Curse that declares its Aura purpose (Purpose.Aura harm: Curse of
+	// the Pierced Heart, Tenuous Truce), whose player pick the
+	// PriceAuraPurpose branch priced as damage again (aura_host.go,
+	// #9050). Off (the baseline and
+	// `heuristic-without:DeclaredCursePicksLastingSeat`), such a Curse
+	// goes back to the seat closest to dying.
+	DeclaredCursePicksLastingSeat bool
 	// OrderDamageReplacements answers a CR 616.1 replacement-order prompt
 	// whose options all modify damage (double, triple, prevent half,
 	// prevent N, prevent all) with the order that leaves the least damage
@@ -339,6 +347,8 @@ func choiceDefaults(c *ChoiceConfig) {
 	c.PlayerBulletHelpsPick = true
 	// bot132: a Curse goes on a seat that keeps it.
 	c.CursePicksLastingSeat = true
+	// #9050: and one that declares its Aura purpose.
+	c.DeclaredCursePicksLastingSeat = true
 	// #7460: damage replacements in the order that leaves the least.
 	c.OrderDamageReplacements = true
 	// judged37: a keep-one-of-each sweep takes all but the kept set.
@@ -401,6 +411,7 @@ func choiceBaseline(c *ChoiceConfig) {
 	c.PriceOpponentGifts = false
 	c.PlayerBulletHelpsPick = false
 	c.CursePicksLastingSeat = false
+	c.DeclaredCursePicksLastingSeat = false
 	c.OrderDamageReplacements = false
 	c.PriceKeepOneOfEach = false
 	c.PickCountsTargetsPermanents = false
