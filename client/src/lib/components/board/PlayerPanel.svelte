@@ -2494,6 +2494,12 @@
       );
     }
   }
+  /* The same on a desktop at 200% zoom, whose half is shorter still. */
+  @container (min-width: 600px) and (max-width: 759px) and (max-height: 260px) {
+    .panel.self.docked .grid-creatures {
+      padding-right: var(--dock-w, 0px);
+    }
+  }
   .flipped .rail :global(.pile .label) {
     display: none;
   }

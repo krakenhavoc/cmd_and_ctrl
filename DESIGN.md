@@ -334,6 +334,14 @@ counter, the checks, the button and the live-region line change all the same.
   footer. The bottom-right corner belongs to the action dock; the stack pile is
   left; the hover zoom is top-right; the coach card is bottom-left (ADR 0111 §4,
   ADR 0119 §1). New table UI must not cover the dock (`--dock-w`, `--dock-h`).
+- **A desktop at 200% browser zoom is a short window** (`max-height: 620px`,
+  600px wide and up). The table may be cramped there, but every control stays
+  reachable and every text readable (`browser-zoom.spec.ts`): the hover zoom and
+  an expanded board stand left of the dock at the board's full height instead of
+  above it, your creature row and your expand button end at the dock, and the
+  opening hand's dock is its buttons alone until View table. An expanded board
+  lies over the avatars there, so it opens on a click, never on hover. This is
+  for zoom, not a phone layout; don't add other heights.
 - **A battlefield tile's foot** holds keyword and ability chips on the left and
   power/toughness on the right, and nothing else. The chips' last line leaves
   room for the number. Don't add a badge there that most cards would carry.

@@ -1666,6 +1666,23 @@
     min-height: 46px;
     font-size: 16px;
   }
+  /* A short window (a laptop at 150% or 200% zoom): the hand, its cost
+     and the whole dock don't fit one above the other, and were drawn over
+     each other. The stage's dock is its buttons alone, and View table
+     brings the rest back; what still doesn't fit scrolls. */
+  @media (min-width: 600px) and (max-height: 620px) {
+    .action-dock.staged > :is(.dock-head, .dock-status, .dock-toggles) {
+      display: none;
+    }
+    .dock-sheet.stage {
+      padding-bottom: 96px;
+    }
+    .dock-sheet.stage .sheet-body {
+      overflow-y: auto;
+      justify-content: safe center;
+      gap: 6px;
+    }
+  }
   @keyframes stage-in {
     from {
       opacity: 0;

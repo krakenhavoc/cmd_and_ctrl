@@ -5278,6 +5278,13 @@
       padding: 16px 0 32px;
     }
   }
+  /* 200% browser zoom: smaller again (ActionDock's short stage). */
+  @media (min-width: 600px) and (max-height: 620px) {
+    .mulligan-cards {
+      --fan-w: min(calc((100vw - 160px) / (var(--n, 7) * 0.95)), calc(27vh * 5 / 7));
+      padding: 8px 0 28px;
+    }
+  }
   .mulligan-card {
     position: relative;
     flex: none;

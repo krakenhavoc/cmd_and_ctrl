@@ -4596,11 +4596,18 @@
   function onPhone(): boolean {
     return typeof matchMedia === "function" && matchMedia("(max-width: 599px)").matches;
   }
+  // A desktop at 200% zoom: no room beside or under an avatar, so an
+  // expanded board takes the board's full height, left of the dock. It lies
+  // over the avatars there, so a hover never opens it: it would land under
+  // the pointer of someone about to click that player.
+  function onShortWindow(): boolean {
+    return typeof matchMedia === "function" && matchMedia("(max-height: 620px)").matches;
+  }
   // Without a hover-capable pointer nothing peeks (ADR 0120 §1). jsdom
   // has no matchMedia; that counts as a mouse, so a test can hover.
   function canPeek(): boolean {
     if (typeof matchMedia !== "function") return true;
-    return matchMedia("(hover: hover)").matches && !onPhone();
+    return matchMedia("(hover: hover)").matches && !onPhone() && !onShortWindow();
   }
 
   // The avatar's reports (PlayerIdentity.svelte), through context so the
@@ -4701,7 +4708,7 @@
   }
   function measureOverlay(): void {
     const e = expanded;
-    if (!e || !boardEl || onPhone()) {
+    if (!e || !boardEl || onPhone() || onShortWindow()) {
       overlaySpan = null;
       return;
     }
@@ -6288,6 +6295,13 @@
     opacity: 0;
     transition: opacity 120ms ease;
   }
+  /* A short window (200% zoom): the dock is as tall as your half, so your
+     own button stands left of it. */
+  @media (min-width: 600px) and (max-height: 620px) {
+    .slot[data-pos="self"] > .expand-board {
+      right: calc(var(--dock-w, 0px) + 16px);
+    }
+  }
   .slot:hover > .expand-board,
   .expand-board:focus-visible {
     opacity: 1;
@@ -6325,6 +6339,16 @@
   .board-expanded.fill {
     left: 6px;
     right: 6px;
+  }
+  /* A short window (200% zoom): above the dock there is room for little
+     more than the header, so it stands left of the dock instead. */
+  @media (min-width: 600px) and (max-height: 620px) {
+    .board-expanded {
+      bottom: 10px;
+    }
+    .board-expanded.fill {
+      right: calc(var(--dock-w, 0px) + 25px);
+    }
   }
   /* §4: a 120 ms fade in, from 0.98, only with animations on and motion
      not reduced. */
