@@ -68,14 +68,17 @@ func (t TapToll) declared() bool { return t.Damage > 0 || t.Loss || t.Gift }
 type boundTapToll struct {
 	toll       TapToll
 	controller uuid.UUID
+	// mate: the controller is the tapper's teammate, so no opponent of
+	// theirs (CR 102.3; tap73, #8696). Bound per gather, for its tapper.
+	mate bool
 }
 
 // tapTollsLocked is every declared toll in play: the battlefield's rows,
 // a face-up vanguard's or conspiracy's (CR 902.7) and a face-up plane's
-// (CR 901.7). Nil on nearly every board.
+// (CR 901.7), each bound for `tapper`. Nil on nearly every board.
 //
 // Caller must hold g.mu (a read lock is enough).
-func (g *Game) tapTollsLocked() []boundTapToll {
+func (g *Game) tapTollsLocked(tapper uuid.UUID) []boundTapToll {
 	if g.Battlefield == nil {
 		return nil
 	}
@@ -83,7 +86,7 @@ func (g *Game) tapTollsLocked() []boundTapToll {
 	add := func(c *Card) {
 		for _, t := range triggersOf(c) {
 			if t.TapToll.declared() {
-				out = append(out, boundTapToll{toll: t.TapToll, controller: c.Controller})
+				out = append(out, boundTapToll{toll: t.TapToll, controller: c.Controller, mate: g.AreTeammates(tapper, c.Controller)})
 			}
 		}
 	}
@@ -121,7 +124,7 @@ func tapTollOf(tolls []boundTapToll, c *Card, tapper, active uuid.UUID) (damage 
 		if t.Subtype != "" && !c.HasSubtype(t.Subtype) {
 			continue
 		}
-		if t.OpponentsOnly && b.controller == tapper {
+		if t.OpponentsOnly && (b.controller == tapper || b.mate) {
 			continue
 		}
 		if t.ControllerOnly && b.controller != tapper {

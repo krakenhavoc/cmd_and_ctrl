@@ -39,6 +39,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "86be501c-6f05-4ce0-adb0-7adb135bfb93",
 		Name:         "Ever After",
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCardInGraveyard("up to two target creature cards from your graveyard", effects.Creature(), effects.YouOwn()).WithCount(0, 2),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

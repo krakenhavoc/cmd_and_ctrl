@@ -1,6 +1,8 @@
 package cardslu
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -18,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "d2110083-b30f-43f1-9352-7536f5e19d3c",
 		Name:         "Meteor Shower",
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets},
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
 		Targets:      effects.TargetAny().WithCount(0, 0).Dividing(effects.DivideXPlus(1)),

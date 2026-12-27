@@ -37,6 +37,7 @@ func init() {
 					return effects.ChoosePlayer{
 						Among:    effects.Opponents,
 						Question: "Choose Your Demise — choose an opponent to choose one of the piles",
+						Decides:  true,
 						ThenKey:  chooseYourDemiseChooser,
 						Carry:    looked,
 					}.Apply(ctx)

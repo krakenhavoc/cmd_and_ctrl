@@ -45,7 +45,7 @@ func (l *Lobby) dropAfterPanic(id uuid.UUID, room *ws.Room) {
 		// A draft waits for this match: it is told the match has no
 		// winner, as for one nobody finished. Before the entry goes,
 		// while the report can still find the draft.
-		contain.Do(nil, metrics.PanicLobby, func() { l.reportDraftMatch(entry, true) }, "game_id", id)
+		contain.Do(nil, metrics.PanicLobby, func() { l.reportDraftMatch(entry, matchAbandoned) }, "game_id", id)
 		l.dropPanicked(id, entry)
 	}
 	if evictor != nil {

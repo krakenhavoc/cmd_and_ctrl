@@ -3555,6 +3555,7 @@ option option-pick/backdraft-spell
 option option-pick/baleful-mastery-opponent-draws
 option option-pick/ballroom-brawlers-keyword
 option option-pick/beckoning-will-o-wisp-opponent
+option option-pick/belbe-corrupted-observer-active-player
 option option-pick/bellowing-mauler-lose-or-sacrifice
 option option-pick/bend-or-break-opponent
 option option-pick/bend-or-break-pile
@@ -3728,6 +3729,7 @@ option option-pick/liliana-of-the-dark-realms-pump
 option option-pick/lim-duls-hex-pay
 option option-pick/linvala-shield-of-sea-gate-keyword
 option option-pick/lunar-avenger-keyword
+option option-pick/maddening-imp-active-player
 option option-pick/maelstrom-archangel-avatar-copy
 option option-pick/maelstrom-archangel-avatar-token
 option option-pick/maitre-tree-opponent-picked
@@ -3922,6 +3924,7 @@ option option-pick/shah-of-naar-isle-draw
 option option-pick/shifting-ceratops-keyword
 option option-pick/sigurd-boast-lore
 option option-pick/silverquill-pledgemage-keyword
+option option-pick/sirens-call-active-player
 option option-pick/six-y-beast-guesser
 option option-pick/skullwinder-opponent
 option option-pick/slithermuse-opponent
@@ -8007,6 +8010,7 @@ tail together/s82-old-b054-chosen-returns
 tail together/s82-old-b170-bond-of-revival-haste
 tail together/s82-old-b735-return-of-the-nightstalkers
 tail token-and-attach-source/attach
+tail token-then-counters/plus-one
 tail tokens-then/old-b072-reckless-crew-attach
 tail tomb-fortress/after-mill
 tail tombstone-stairwell/next-players-tombspawn

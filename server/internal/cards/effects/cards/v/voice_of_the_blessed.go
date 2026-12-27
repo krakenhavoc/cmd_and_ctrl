@@ -27,9 +27,9 @@ func init() {
 		Name:         "Voice of the Blessed",
 		Completeness: effects.CompletenessFull,
 		Static: []game.StaticAbility{
-			effects.KeywordGrant(voiceOfTheBlessedCounters(4), "flying"),
-			effects.KeywordGrant(voiceOfTheBlessedCounters(4), "vigilance"),
-			effects.KeywordGrant(voiceOfTheBlessedCounters(10), "indestructible"),
+			voiceOfTheBlessedGrant(4, "flying", "Has flying while it has four or more +1/+1 counters on it."),
+			voiceOfTheBlessedGrant(4, "vigilance", "Has vigilance while it has four or more +1/+1 counters on it."),
+			voiceOfTheBlessedGrant(10, "indestructible", "Has indestructible while it has ten or more +1/+1 counters on it."),
 		},
 		Triggered: []game.TriggeredAbility{
 			effects.LifeGainPaying(
@@ -41,6 +41,19 @@ func init() {
 
 // voiceOfTheBlessedCounters is "as long as this creature has n or more
 // +1/+1 counters on it".
+// voiceOfTheBlessedGrant is one of its keywords at n or more +1/+1
+// counters. It reaches only Voice itself, and only by its count of +1/+1
+// counters (#8709), so the trigger-order check doesn't read a counter on
+// it as a change to the rules every other trigger resolves under.
+func voiceOfTheBlessedGrant(n int, keyword, label string) game.StaticAbility {
+	st := effects.KeywordGrant(voiceOfTheBlessedCounters(n), keyword)
+	st.Label = label
+	st.SelfOnly = true
+	st.WhileOwnCounter = game.CounterPlusOne
+	st.WhileOwnCounterAtLeast = n
+	return st
+}
+
 func voiceOfTheBlessedCounters(n int) func(target *game.Card, g *game.Game, source *game.Card) bool {
 	return func(target *game.Card, _ *game.Game, source *game.Card) bool {
 		return target.InstanceID == source.InstanceID && target.Counters[game.CounterPlusOne] >= n

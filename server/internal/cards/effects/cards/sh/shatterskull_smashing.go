@@ -29,6 +29,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "78301998-fd9b-4cd5-afad-dbcb43cac2a7",
 		Name:         "Shatterskull Smashing",
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets},
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
 		Targets: effects.TargetPermanent("up to two target creatures and/or planeswalkers",

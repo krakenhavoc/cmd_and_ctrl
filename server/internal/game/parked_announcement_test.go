@@ -104,6 +104,10 @@ func TestAParkedAnnouncementOnTheWrongPromptIsRefused(t *testing.T) {
 		"a cast with an activation's params":    {PendingChoicePickTarget, OpponentTargetAnnounceKey, &parkedAnnouncementSnapshot{Activate: &ActivateAnnounce{}}, false},
 		"a marker with no frame (a pick)":       {PendingChoicePickTarget, OpponentTargetAnnounceKey, nil, false},
 		"a marker with no frame (a 903.9b ask)": {PendingChoiceOptionalReplacement, CostCommanderAnnounceKey, nil, false},
+		// #8675: a mana activation parks only on CR 903.9b's question.
+		"a mana activation":                   {PendingChoiceOptionalReplacement, CostCommanderAnnounceKey, &parkedAnnouncementSnapshot{Mana: &ManaAnnounce{}}, true},
+		"a mana activation on a pick":         {PendingChoicePickTarget, OpponentTargetAnnounceKey, &parkedAnnouncementSnapshot{Mana: &ManaAnnounce{}}, false},
+		"a mana activation with other params": {PendingChoiceOptionalReplacement, CostCommanderAnnounceKey, &parkedAnnouncementSnapshot{Mana: &ManaAnnounce{}, Activation: true, Activate: &ActivateAnnounce{}}, false},
 	} {
 		snap := parkedSnapshotTable(t, tc.kind, tc.marker, tc.parked)
 		err := snap.checkEffectKeys()

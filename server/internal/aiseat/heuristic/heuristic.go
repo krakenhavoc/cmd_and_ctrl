@@ -205,6 +205,9 @@ func (p *Policy) Reset() {
 // under a millisecond on a four-player board, which is what keeps
 // the policy inside MaxThink with room to spare.
 type state struct {
+	// handRowPricing is set while handDiscardRowValue asks payoffOf for
+	// a hand row's price before its own (hand_discard_row.go, #8649).
+	handRowPricing bool
 	// searchPicked is set while a multi-card search pick is priced: the
 	// lands before the one being priced, which colorSources counts as
 	// the bot's own (search_pick_sources.go, #8412).
@@ -591,6 +594,10 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	}
 	if !p.cfg.CombatReadsPrevention {
 		in.View = withoutDamageLimits(in.View)
+	}
+	if p.cfg.CombatSeesShields {
+		// #8670: a shielded creature doesn't die in combat.
+		in.View = withCombatShields(in.View)
 	}
 	if !p.cfg.PriceKickedEach {
 		// #7823: a multikicker's payoff reads as it did before.
@@ -994,6 +1001,10 @@ func (p *Policy) decideAll(ctx context.Context, in aiseat.Input) (aiseat.Decisio
 			// #7640: a creature the bot has only this turn (home_worth.go).
 			d, ok = p.borrowedAttack(st, am)
 		}
+		if !ok {
+			// #8702: a creature only this turn (turn_creature_attack.go).
+			d, ok = p.turnCreatureAttack(st, am)
+		}
 		if ok {
 			// #6922: the kill made under an opponent's attack-count
 			// trigger when it can be (attack_punisher_kill.go).
@@ -1008,6 +1019,11 @@ func (p *Policy) decideAll(ctx context.Context, in aiseat.Input) (aiseat.Decisio
 			// #7563: not an attacker whose own attack trigger draws the
 			// bot out (attack_deck_out.go).
 			if d2, ok := p.attackDeckOutGate(st, am, d); ok {
+				return back(d2), nil, nil
+			}
+			// #8654: nor one whose own attack trigger mills the library
+			// under the floor for no kill (attack_self_mill.go).
+			if d2, ok := p.attackSelfMillGate(st, am, d); ok {
 				return back(d2), nil, nil
 			}
 			return back(d), nil, nil
@@ -1238,6 +1254,9 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 	// heldRem is the best instant removal held for an opponent's turn
 	// (hold_removal.go).
 	heldRem, heldRemVal := -1, 0.0
+	// heldRemAll is every such cast over the bar, with its price.
+	var heldRemAll []int
+	var heldRemAllVals []float64
 	// heldDraw is the best draw instant held for the end step before the
 	// bot's turn (eot_draws.go).
 	heldDraw, heldDrawVal := -1, 0.0
@@ -1326,6 +1345,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			// window's best move either, so no plan is weighed against it.
 			if v > threshold && (heldRem < 0 || v > heldRemVal) {
 				heldRem, heldRemVal = i, v
+			}
+			if v > threshold {
+				// #8622 (cleanup_held_mana.go): every held cast, not only
+				// the best, since the cleanup may discard another one.
+				heldRemAll, heldRemAllVals = append(heldRemAll, i), append(heldRemAllVals, v)
 			}
 			continue
 		}
@@ -1617,6 +1641,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 	if p.takeSpendsHeld(st, moves, take, takeVal, heldIdx, heldVals) {
 		// #7084 (held_spend.go): at instant speed the take waits while
 		// it would leave a held card worth more uncastable.
+		take = -1
+	}
+	if p.takeStrandsDoomedHeld(st, moves, take, takeVal, heldRemAll, heldRemAllVals) {
+		// #8622 (cleanup_held_mana.go): nor, in the second main phase, the
+		// mana of a held card the cleanup discards.
 		take = -1
 	}
 	if p.takeSpendsFlashHold(st, moves, take, takeVal, heldFlash, heldFlashVal) {

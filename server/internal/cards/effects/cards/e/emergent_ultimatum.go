@@ -89,6 +89,7 @@ func emergentUltimatumChoose(ctx *effects.Context, found []uuid.UUID) error {
 	return effects.ChoosePlayer{
 		Among:    effects.Opponents,
 		Question: "Emergent Ultimatum — choose an opponent to pick one of the exiled cards",
+		Decides:  true,
 		ThenKey:  EmergentUltimatumOpponent,
 		Carry:    found,
 	}.Apply(ctx)

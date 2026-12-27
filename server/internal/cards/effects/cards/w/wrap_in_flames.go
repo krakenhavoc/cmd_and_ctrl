@@ -22,9 +22,9 @@ func init() {
 		Name:         "Wrap in Flames",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("up to three target creatures").WithCount(0, 3),
-		Purpose: effects.ForTargets(game.TargetPurpose{
+		Purpose: effects.WithEmptyWithoutTargets(effects.ForTargets(game.TargetPurpose{
 			Slot: 0, Damage: 1, UntilEndOfTurn: game.TargetHarm, Pump: &game.Pump{CantBlock: true},
-		}),
+		})),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if err := effects.B10DamageEachLegalTarget(ctx, 1); err != nil {
 				return err

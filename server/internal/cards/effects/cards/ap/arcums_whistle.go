@@ -54,7 +54,13 @@ func arcumsWhistleAsks(g *game.Game, item *game.StackItem) error {
 	if !ok || g.Turn.ActiveSeat < 0 || g.Turn.ActiveSeat >= len(g.Seats) {
 		return nil
 	}
+	// "That player" is the active player the target was chosen for: its
+	// controller, which under shared team turns may be either active
+	// player (CR 805.9).
 	payer := g.Seats[g.Turn.ActiveSeat].ID
+	if g.IsActiveTeamPlayerLocked(c.Controller) {
+		payer = c.Controller
+	}
 	mv := c.ManaValue()
 	if mv <= 0 {
 		return nil // {0} is always paid

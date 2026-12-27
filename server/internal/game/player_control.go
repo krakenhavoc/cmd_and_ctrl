@@ -199,11 +199,25 @@ func (g *Game) ControllerOfPlayerLocked(p uuid.UUID) uuid.UUID {
 func (g *Game) playerControllerLocked(p uuid.UUID) uuid.UUID {
 	for i := len(g.PlayerControls) - 1; i >= 0; i-- {
 		r := g.PlayerControls[i]
-		if r.Controlled == p && g.controlLiveLocked(r) {
+		if g.controlCoversLocked(r, p) && g.controlLiveLocked(r) {
 			return r.Controller
 		}
 	}
 	return p
+}
+
+// controlCoversLocked reports whether record r is over p: r names p, or,
+// under shared team turns, r names p's teammate. CR 805.8: "If an effect
+// causes a player to control another player, the first player controls
+// the affected player's team." A controller on the controlled player's
+// own team is not made to control themselves. Whether r applies right
+// now is controlLiveLocked's question, not this one's. Caller must hold
+// g.mu.
+func (g *Game) controlCoversLocked(r PlayerControl, p uuid.UUID) bool {
+	if r.Controlled == p {
+		return true
+	}
+	return r.Controller != p && g.sharedTeamLocked() && g.AreTeammates(r.Controlled, p)
 }
 
 // ControllerOfPlayer is ControllerOfPlayerLocked under the read lock.

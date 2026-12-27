@@ -27,6 +27,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "6fa27f8a-bade-460f-853a-abc1c05c946a",
 		Name:         "Behold the Sinister Six!",
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetCardInGraveyard("up to six target creature cards with different names from your graveyard",
 			effects.Creature(), effects.YouOwn()).WithCount(0, 6).EachDifferent(effects.EachDifferentName()),

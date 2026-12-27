@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "9d2b9f3b-9ba1-4f28-8cd9-490803190e24",
 		Name:         "March from the Tomb",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerValue},
 		Targets: effects.TargetCardInGraveyard("any number of target Ally creature cards with total mana value 8 or less from your graveyard",
 			effects.Creature(), effects.HasSubtype("Ally"), effects.YouOwn()).WithCount(0, 0).WithTotal(effects.TotalManaValueAtMost(8)),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

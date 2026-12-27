@@ -27,6 +27,7 @@ func S82OldB005CKarnScionPlusOne(g *game.Game, item *game.StackItem) error {
 	return ChoosePlayer{
 		Among:    Opponents,
 		Question: "Karn, Scion of Urza — choose an opponent to choose one of the revealed cards",
+		Decides:  true,
 		ThenKey:  s82OldB005CKarnChooser,
 		Carry:    revealed,
 	}.Apply(ctx)

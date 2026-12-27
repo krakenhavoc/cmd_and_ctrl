@@ -45,6 +45,7 @@ func init() {
 			return effects.ChoosePlayer{
 				Among:    effects.Opponents,
 				Question: guidedPassageName + " — choose an opponent to choose from your library",
+				Decides:  true,
 				ThenKey:  guidedPassageOpponent,
 			}.Apply(ctx)
 		},

@@ -212,6 +212,12 @@ const (
 	// the beginning of the next end step", #8038). A nontoken card goes to
 	// its owner's graveyard, so the step touches that player's cards.
 	FootprintSacrificeTargets FootprintKind = "sacrifice_targets"
+	// FootprintSacrificeSource: the controller may have to sacrifice the
+	// item's source, on what the item's own earlier steps found (Demonic
+	// Covenant's "if two cards that share all their card types were
+	// milled this way, sacrifice this enchantment", #8617). Declared as
+	// if it happened: only the permanent they still control is written.
+	FootprintSacrificeSource FootprintKind = "sacrifice_source"
 	// FootprintReturnToHandTargets: each card the item lists that is on
 	// the battlefield or in a graveyard goes to its owner's hand (a
 	// delayed "return it to its owner's hand at the beginning of the next
@@ -920,6 +926,13 @@ type FootprintStep struct {
 	// controller (Combat Calligrapher's "that attacking player creates",
 	// #8537).
 	TokenForAttacker bool
+	// TokenPlusOneCounters is the number of +1/+1 counters a
+	// FootprintCreateToken step then puts on each token it made, and
+	// TokenCountersFromSpellMV marks one whose number is the triggering
+	// spell's mana value as the item resolves (Deekah, Fractal Theorist's
+	// "Put X +1/+1 counters on it", #8673; addTokenCountersLocked).
+	TokenPlusOneCounters     int
+	TokenCountersFromSpellMV bool
 	// Options are the templates of a FootprintCreateOneOfTokens step,
 	// one FootprintCreateToken step each.
 	Options []FootprintStep
@@ -1037,6 +1050,11 @@ type triggerAccess struct {
 	// takenCounters counts, by kind, the counters the item's
 	// FootprintRemoveCounterFromSource steps take off its source (#8616).
 	takenCounters map[string]int
+	// counterThresholds are, by kind, the counts of the item's source's
+	// counters at which a FootprintTransformSourceAtCounters step would
+	// transform it (#8673): counterThresholdReachedLocked asks when the
+	// batch could reach one.
+	counterThresholds map[string]int
 	// folded are the steps of a copied spell's "When this enters" rows,
 	// which resolve right after the item (#8616): with steps, what
 	// optionalOrderShows reads.
@@ -1130,6 +1148,13 @@ type triggerAccess struct {
 	// batch, so it sees the events of the items after it and not of
 	// those before (#3013).
 	tokenWatches map[EventKind]bool
+	// tokenEntryRows are the rows of a token copy the item creates that
+	// watch permanents entering through a declared entry filter
+	// (EntryWatch, #8708): Scute Swarm's copy sees only a land entering
+	// under its controller. They react to the batch only when its entries
+	// may match that filter, read as entryWatchSetAsideLocked reads a row
+	// in play; their other watched kinds are in tokenWatches.
+	tokenEntryRows []TriggeredAbility
 	// charReads is set when the item reads a characteristic of an
 	// object on the battlefield through the layers (an amount read off
 	// the trigger's subject, #3013): a static on the board can change
@@ -1183,6 +1208,18 @@ type triggerAccess struct {
 	// (#8156). A permanent that dies or is sacrificed leaves the
 	// battlefield, which a GraveyardWatch.NotFromBattlefield row excludes.
 	graveyardFeed bool
+	// creatureMayLeave is set when the item emits EventLTB from any step
+	// but one that says the permanent leaving isn't a creature, which
+	// sets leaverNotCreature while it emits (#8617).
+	creatureMayLeave, leaverNotCreature bool
+	// graveyardCDA is set when the item creates a token whose power and
+	// toughness are defined by the cards in graveyards
+	// (StaticAbility.GraveyardCDA, #8617). The token reads graveyards for
+	// as long as it is there, so nothing it is afterwards depends on the
+	// order, unless something lowers its toughness: then whether it
+	// survives its entry (CR 704.5f) depends on what is in the graveyards
+	// by then (graveyardMayChange).
+	graveyardCDA bool
 	// steps is the footprint the item was described by, and optional is
 	// set when it is the "yes" of a CR 603.5 "you may" decided as the
 	// item resolves (#7821): optionalOrderShowsLocked reads both.
@@ -1335,6 +1372,10 @@ type batchEntries struct {
 	// cardMoves is set when an item emits EventZoneMove from a step other
 	// than a token's creation (triggerAccess.nonTokenZoneMove, #8403).
 	cardMoves bool
+	// creatureLeaves is set when an item can make a creature leave the
+	// battlefield (triggerAccess.creatureMayLeave, #8617), or when the
+	// batch is not read step by step.
+	creatureLeaves bool
 }
 
 // mayLetALandEnter reports whether the batch could put a land onto the
@@ -1609,6 +1650,9 @@ func (a *triggerAccess) emit(kinds ...EventKind) {
 		if k == EventZoneMove && !a.tokenStep {
 			a.nonTokenZoneMove = true
 		}
+		if k == EventLTB && !a.leaverNotCreature {
+			a.creatureMayLeave = true
+		}
 	}
 }
 
@@ -1775,6 +1819,12 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 	if id, taken := g.lastCounterTakenLocked(accs); taken {
 		return triggerOrderWhy{reason: TriggerOrderReasonRules, card: g.whyCardNameLocked(id)}
 	}
+	if id, reached := g.counterThresholdReachedLocked(accs); reached {
+		return triggerOrderWhy{reason: TriggerOrderReasonRules, card: g.whyCardNameLocked(id)}
+	}
+	if id, crossed := g.ownCounterThresholdCrossedLocked(accs); crossed {
+		return triggerOrderWhy{reason: TriggerOrderReasonRules, card: g.whyCardNameLocked(id)}
+	}
 	// A state trigger the board check read past (#8153) still makes the
 	// batch ask when an item could make its state true: then it triggers
 	// partway through the batch, after some items and before others.
@@ -1866,6 +1916,7 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 		entries.entries = append(entries.entries, a.entries...)
 		entries.graveyard = entries.graveyard || a.graveyardFeed
 		entries.cardMoves = entries.cardMoves || a.nonTokenZoneMove
+		entries.creatureLeaves = entries.creatureLeaves || a.creatureMayLeave
 	}
 	// The extra token a token adder makes beside each creation (#8382).
 	entries.entries = append(entries.entries, g.tokenAdderEntriesLocked(emits)...)
@@ -1881,10 +1932,19 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 	// A token the batch creates with a keyword trigger that watches an
 	// event the batch causes (evolve watches entering) reacts to the
 	// items after its maker and not to those before it.
+	var tokenTypesChange *boardTypeChange
 	for _, a := range accs {
 		for _, k := range sortedKinds(a.tokenWatches) {
 			if emits[k] {
 				return triggerOrderWhy{reason: TriggerOrderReasonReactor, event: k, token: true}
+			}
+		}
+		// A token copy's filtered entry row, under its creator's control
+		// (CR 111.2) and with no text change (CR 707.2), reacts only to
+		// an entry its filter may see (#8708).
+		for _, r := range a.tokenEntryRows {
+			if emits[EventETB] && !g.entryWatchSetAsideLocked(r, &Card{Controller: a.controller}, emits, entries, &tokenTypesChange) {
+				return triggerOrderWhy{reason: TriggerOrderReasonReactor, event: EventETB, token: true}
 			}
 		}
 	}
@@ -2009,6 +2069,14 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	if b.counterSetReads && (g.counterSetSeesLocked(a) || a.cards[b.controller] || a.draws[b.controller] > 0 || footprintReveals(a.steps)) {
 		return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: g.whyCardNameLocked(b.source), event: EventCounterPlaced}
 	}
+	// b makes a token sized by the graveyards, something on the board
+	// could lower its toughness, and a can change a graveyard: whether the
+	// token dies as it enters can depend on the order (#8617).
+	if b.graveyardCDA && graveyardMayChange(a) {
+		if card, ok := g.enteringToughnessStaticLocked(); ok {
+			return triggerOrderWhy{reason: TriggerOrderReasonCharacteristic, card: card, token: true}
+		}
+	}
 	// b's controller picks a land as b resolves (#8572): from their hand,
 	// or one they control. A card a adds to that hand first, or a hidden
 	// one it shows, can change the pick.
@@ -2084,10 +2152,11 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 		return triggerOrderWhy{reason: TriggerOrderReasonCondition, card: g.whyCardNameLocked(b.source)}
 	}
 	// A tie on one object asks, whatever the two do to it, unless both
-	// only pump it (pumpsCommuteOn).
+	// only pump it (pumpsCommuteOn) or only put +1/+1 counters on it
+	// (plusCountersCommuteOn).
 	for _, id := range sortedIDs(a.writes) {
 		if b.writes[id] || b.reads[id] {
-			if pumpsCommuteOn(a, b, id) {
+			if pumpsCommuteOn(a, b, id) || plusCountersCommuteOn(a, b, id) {
 				continue
 			}
 			return triggerOrderWhy{reason: TriggerOrderReasonObjectTie, card: g.whyCardNameLocked(id), both: b.writes[id]}
@@ -2173,6 +2242,42 @@ func pumpOnlyAccess(a *triggerAccess) bool {
 // creature in either case.
 func pumpsCommuteOn(a, b *triggerAccess, id uuid.UUID) bool {
 	return a.pumped[id] && b.pumped[id] && pumpOnlyAccess(a) && pumpOnlyAccess(b)
+}
+
+// plusCounterSteps are the steps that do nothing but put N +1/+1
+// counters on permanents: their source, each creature their controller
+// controls, or their target. Each emits EventCounterPlaced, which the
+// reactor rules read apart.
+var plusCounterSteps = map[FootprintKind]bool{
+	FootprintCounterOnSource: true, FootprintCounterOnEachCreature: true, FootprintCounterOnTargets: true,
+}
+
+// plusCounterOnlyAccess reports an item whose every step is a
+// plusCounterSteps step of +1/+1 counters.
+func plusCounterOnlyAccess(a *triggerAccess) bool {
+	if len(a.steps) == 0 || a.rules {
+		return false
+	}
+	for _, s := range a.steps {
+		if !plusCounterSteps[s.Kind] || s.Counter != CounterPlusOne || s.N <= 0 {
+			return false
+		}
+	}
+	return true
+}
+
+// plusCountersCommuteOn reports two items that both only put +1/+1
+// counters on permanents, id among them (#8709): Archangel of Thune's
+// counter on each creature beside Ajani's Pridemate's on itself, two
+// Archangels, Heliod's counter on its target beside the target's own. The
+// object ends the batch with the sum of the two in either order, and a
+// +1/+1 counter only raises its toughness, so none dies between them. A
+// static of the object's that reads its counters makes it rules-bearing
+// (rules), unless it turns on at a count, which
+// ownCounterThresholdCrossedLocked checks; a trigger on a counter being
+// placed is a reactor, read apart. So the order leaves the same object.
+func plusCountersCommuteOn(a, b *triggerAccess, id uuid.UUID) bool {
+	return a.writes[id] && b.writes[id] && plusCounterOnlyAccess(a) && plusCounterOnlyAccess(b)
 }
 
 // boardConditionSees reports whether what a does can change a board
@@ -2267,6 +2372,54 @@ func graveyardConditionSees(a *triggerAccess) bool {
 		return true
 	}
 	return a.emits[EventZoneMove] || a.emits[EventLTB] || a.emits[EventMill]
+}
+
+// graveyardMayChange is graveyardConditionSees without a token's own
+// entry, which is declared as a zone move and changes no graveyard.
+func graveyardMayChange(a *triggerAccess) bool {
+	if len(a.writes) > 0 || len(a.pumped) > 0 || a.rules || a.pumpRules {
+		return true
+	}
+	return a.nonTokenZoneMove || a.emits[EventLTB] || a.emits[EventMill]
+}
+
+// enteringToughnessStaticLocked names a permanent or emblem with a static
+// that could change the toughness of a token as it enters: one in layer
+// 7, a copy effect or an ability removal. One that applies only to its
+// own source (SelfOnly, GraveyardCDA) or to what its source is attached
+// to (FixedPT) never reaches a token that has just entered. A continuing
+// effect of a resolved spell or ability locked in its objects before the
+// token existed (CR 611.2c).
+//
+// Caller must hold g.mu.
+func (g *Game) enteringToughnessStaticLocked() (card string, ok bool) {
+	zones := []*Zone{g.Battlefield}
+	for _, p := range g.Seats {
+		if p != nil {
+			zones = append(zones, p.Emblems)
+		}
+	}
+	for _, z := range zones {
+		if z == nil {
+			continue
+		}
+		for i := range z.Cards {
+			d := catalogDef(catalogAbilityKeyOf(&z.Cards[i]))
+			if d == nil {
+				continue
+			}
+			for j := range d.Static {
+				st := &d.Static[j]
+				if st.SelfOnly || st.GraveyardCDA || (st.FixedPT && !st.RemovesAbilities) {
+					continue
+				}
+				if st.Layer == Layer7PT || st.Layer == Layer1Copy || st.RemovesAbilities {
+					return whyCardName(z.Cards[i]), true
+				}
+			}
+		}
+	}
+	return "", false
 }
 
 // addConditionReadLocked adds what an intervening "if" reads, or reports
@@ -2865,9 +3018,10 @@ func footprintReveals(steps []FootprintStep) bool {
 		switch s.Kind {
 		case FootprintDamageDrawer, FootprintDrawerLosesLife:
 			// A fixed loss to the player who drew (#8616).
-		case FootprintCounterOnSubject, FootprintDestroyTargets, FootprintDamageSubject, FootprintUntapSubject:
+		case FootprintCounterOnSubject, FootprintDestroyTargets, FootprintDamageSubject, FootprintUntapSubject, FootprintSacrificeSource:
 			// Counters on, damage to or an untap of the entering object
-			// (#8439, #8487, #8538), or a destroyed target: it reveals nothing.
+			// (#8439, #8487, #8538), a destroyed target,
+			// or the source sacrificed (#8617): it reveals nothing.
 		case FootprintSacrificeSourceUnlessEscaped, FootprintGrantTargets, FootprintReturnLandYouControl:
 			// All three act on permanents everyone sees (#8572).
 		case FootprintGainLife, FootprintCreateOneOfTokens, FootprintDamageEachOpponent,
@@ -2899,9 +3053,10 @@ func footprintDecides(steps []FootprintStep) bool {
 		switch s.Kind {
 		case FootprintDamageDrawer, FootprintDrawerLosesLife:
 			// A fixed loss to the player who drew (#8616).
-		case FootprintCounterOnSubject, FootprintDestroyTargets, FootprintDamageSubject, FootprintUntapSubject:
+		case FootprintCounterOnSubject, FootprintDestroyTargets, FootprintDamageSubject, FootprintUntapSubject, FootprintSacrificeSource:
 			// Counters on, damage to or an untap of the entering object
-			// (#8439, #8487, #8538), or a destroyed target: it decides nothing.
+			// (#8439, #8487, #8538), a destroyed target,
+			// or the source sacrificed (#8617): it decides nothing.
 		case FootprintSacrificeSourceUnlessEscaped, FootprintGrantTargets:
 			// The source or the chosen target, and nothing picked (#8572).
 		case FootprintGainLife, FootprintDamageEachOpponent, FootprintLoseLifeEachOpponent,
@@ -3673,6 +3828,27 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			}
 		}
 		a.emit(EventSacrifice, EventZoneMove, EventLTB, EventUnattach)
+	case FootprintSacrificeSource:
+		// CR 701.21a: only a permanent its controller controls. Its
+		// events are FootprintSacrificeTargets'. A source that is no
+		// creature, and that no static on the board could make one, says
+		// so, for a row that sees only creatures leave
+		// (TriggeredAbility.LeaveWatch).
+		a.reads[t.SourceCardID] = true
+		c, ok := g.LookupCardForEffect(t.SourceCardID)
+		if !ok || c.Controller != you {
+			break
+		}
+		if z := g.findCardZoneLocked(t.SourceCardID); z == nil || z.Kind != ZoneBattlefield {
+			break
+		}
+		a.writes[t.SourceCardID] = true
+		if !c.IsToken() {
+			a.cards[c.Owner] = true
+		}
+		a.leaverNotCreature = !c.IsCreature() && !g.boardTypeChangesLocked().cardTypes
+		a.emit(EventSacrifice, EventZoneMove, EventLTB, EventUnattach)
+		a.leaverNotCreature = false
 	case FootprintReturnToHandTargets:
 		// The bodies skip a card in any other zone, and Zara's skips one
 		// that is no longer the same object, so the step may describe
@@ -3859,10 +4035,11 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 	case FootprintEnergy, FootprintPlayerCounter:
 		a.emit(EventPlayerCounterPlaced)
 	case FootprintCreateToken, FootprintInvestigate:
-		selfDies, ok := tokenTemplateInert(s.TokenKey, s.TokenManual)
+		selfDies, graveyardCDA, ok := tokenTemplateInert(s.TokenKey, s.TokenManual)
 		if !ok {
 			return false
 		}
+		a.graveyardCDA = a.graveyardCDA || graveyardCDA
 		for _, k := range tokenKeywordWatches(s.TokenKey, s.TokenKeywords) {
 			a.tokenWatches[k] = true
 		}
@@ -3897,6 +4074,13 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.tokenStep = false
 		if s.Kind == FootprintInvestigate {
 			a.emit(EventInvestigate)
+		}
+		if (s.TokenPlusOneCounters != 0 || s.TokenCountersFromSpellMV) && (s.Kind != FootprintCreateToken || !g.addTokenCountersLocked(a, t, s)) {
+			return false
+		}
+	case FootprintTransformSourceAtCounters:
+		if !g.addTransformAtCountersLocked(a, t, s) {
+			return false
 		}
 	case FootprintRemoveTimeCounterFromSource:
 		c, ok := g.LookupCardForEffect(t.SourceCardID)
@@ -4270,22 +4454,45 @@ func tokenKeywordWatches(key string, keywords []string) []EventKind {
 // caller adds them to the item's tokenWatches, as it does a keyword
 // trigger's (#3013): the batch then asks if another item makes a
 // permanent leave.
-func tokenTemplateInert(key string, manual bool) (selfDies []EventKind, ok bool) {
+//
+// The one static it allows is the token's own characteristic-defining
+// ability declared as StaticAbility.GraveyardCDA (Disa the Restless'
+// Tarmogoyf, #8617): it affects no object but the token (CR 604.3a).
+// graveyardCDA reports it, for the caller to record on the item.
+func tokenTemplateInert(key string, manual bool) (selfDies []EventKind, graveyardCDA, ok bool) {
 	if manual {
-		return nil, false
+		return nil, false, false
 	}
 	d := catalogDef(key)
 	if d == nil {
-		return nil, true
+		return nil, false, true
+	}
+	if len(d.Static) > 0 && allGraveyardCDA(d.Static) {
+		rest := *d
+		rest.Static = nil
+		d = &rest
+		graveyardCDA = true
 	}
 	for i := range d.Triggered {
 		if !tokenRowOnlyOwnDeath(&d.Triggered[i]) {
-			return nil, false
+			return nil, false, false
 		}
 		selfDies = append(selfDies, d.Triggered[i].Watches...)
 	}
 	global, own := defBearsRules(d)
-	return selfDies, !global && !own
+	return selfDies, graveyardCDA, !global && !own
+}
+
+// allGraveyardCDA reports statics that are each their own object's
+// characteristic-defining ability read off the graveyards
+// (StaticAbility.GraveyardCDA, #8617).
+func allGraveyardCDA(sts []StaticAbility) bool {
+	for i := range sts {
+		if !sts[i].GraveyardCDA {
+			return false
+		}
+	}
+	return true
 }
 
 // tokenRowOnlyOwnDeath reports a token row that fires only on its own
@@ -5147,6 +5354,9 @@ var knownBuiltinReplacementLabels = map[string]bool{
 //     #8403): a row that sees only cards put into or leaving a graveyard
 //     does not react to a batch whose only zone moves are tokens being
 //     created (graveyardMovesSetAside).
+//   - a leaving filter (TriggeredAbility.LeaveWatch, #8617): a row that
+//     sees only creatures leaving the battlefield does not react to a
+//     batch that takes none off it (leaveWatchSetAside).
 //   - a damage filter (TriggeredAbility.DamageWatch, #8177): a row that
 //     sees only combat damage does not react to the damage a batch's
 //     items deal, which is never combat damage (damageWatchSetAside).
@@ -5200,6 +5410,9 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 						continue
 					}
 					if graveyardMovesSetAside(t, emits, entries) {
+						continue
+					}
+					if leaveWatchSetAside(t, emits, entries) {
 						continue
 					}
 					if damageWatchSetAside(t, emits) {
@@ -5573,6 +5786,24 @@ func graveyardWatchSetAside(t TriggeredAbility, emits map[EventKind]bool, entrie
 	}
 	for _, k := range t.Watches {
 		if emits[k] && k != EventZoneMove && k != EventMill && k != EventDiscardCard {
+			return false
+		}
+	}
+	return true
+}
+
+// leaveWatchSetAside reports whether the trigger row t, which watches an
+// event kind the batch causes, can be set aside because its filter
+// excludes everything the batch does (TriggeredAbility.LeaveWatch, #8617):
+// leaving the battlefield is the only kind it watches that the batch
+// causes, and every permanent the batch's items can take off the
+// battlefield is known not to be a creature.
+func leaveWatchSetAside(t TriggeredAbility, emits map[EventKind]bool, entries batchEntries) bool {
+	if !t.LeaveWatch.Creature || entries.creatureLeaves {
+		return false
+	}
+	for _, k := range t.Watches {
+		if emits[k] && k != EventLTB {
 			return false
 		}
 	}
@@ -6184,8 +6415,16 @@ func (g *Game) addTokenCopyLocked(a *triggerAccess, t *StackItem, src Card, entr
 				// Any other row of the copy's watches its events from the
 				// battlefield: read as a token keyword trigger is, it
 				// reacts to the batch only through an event it watches.
+				// An entry it watches through a declared filter is read
+				// against what the batch puts onto the battlefield (#8708).
+				filtered := r.EntryWatch.Declared()
+				if filtered {
+					a.tokenEntryRows = append(a.tokenEntryRows, *r)
+				}
 				for _, k := range r.Watches {
-					a.tokenWatches[k] = true
+					if !filtered || k != EventETB {
+						a.tokenWatches[k] = true
+					}
 				}
 			default:
 				return nil, false

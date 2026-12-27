@@ -36,7 +36,8 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"deathtouch"},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverThisAttacks("Winter, Cynical Opportunist — mill three cards", effects.Do(effects.MillCards{N: 3})),
+			effects.TriggerWithPurpose(effects.WheneverThisAttacks("Winter, Cynical Opportunist — mill three cards", effects.Do(effects.MillCards{N: 3})),
+				game.Purpose{Fires: game.FiresSelfAttacks, SelfMills: 3}),
 			effects.AtYourEndStep("Winter, Cynical Opportunist — you may exile any number of cards from your graveyard with four or more card types among them",
 				winterEndStep),
 		},

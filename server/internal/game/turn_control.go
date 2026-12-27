@@ -103,7 +103,9 @@ func (g *Game) beginTurnControlsLocked() {
 	}
 	var next []PlayerControl
 	for i, r := range g.PlayerControls {
-		if r.UntilKind() != ControlUntilTurn || r.Stage != ControlAwaitingTurn || r.Controlled != active {
+		// CR 805.8: under shared team turns a teammate's "next turn"
+		// is their team's, which begins on the primary seat.
+		if r.UntilKind() != ControlUntilTurn || r.Stage != ControlAwaitingTurn || !g.IsActiveTeamPlayerLocked(r.Controlled) {
 			continue
 		}
 		if next == nil {
@@ -120,7 +122,7 @@ func (g *Game) beginTurnControlsLocked() {
 	}
 	g.PlayerControls = next
 	for _, r := range next {
-		if r.Stage != ControlTurn || r.TurnSeq != g.Turn.Seq || r.Controlled != active {
+		if r.Stage != ControlTurn || r.TurnSeq != g.Turn.Seq || !g.IsActiveTeamPlayerLocked(r.Controlled) {
 			continue
 		}
 		// CR 800.4a: a controller who has left controls nobody. The
@@ -201,7 +203,7 @@ func (g *Game) ControlUntilOfPlayerLocked(p uuid.UUID) ControlUntil {
 	}
 	for i := len(g.PlayerControls) - 1; i >= 0; i-- {
 		r := g.PlayerControls[i]
-		if r.Controlled == p && g.controlLiveLocked(r) {
+		if g.controlCoversLocked(r, p) && g.controlLiveLocked(r) {
 			return r.UntilKind()
 		}
 	}
@@ -227,7 +229,7 @@ func (g *Game) ControlStageOfPlayerLocked(p uuid.UUID) ControlStage {
 	}
 	for i := len(g.PlayerControls) - 1; i >= 0; i-- {
 		r := g.PlayerControls[i]
-		if r.Controlled == p && g.controlLiveLocked(r) {
+		if g.controlCoversLocked(r, p) && g.controlLiveLocked(r) {
 			return r.Stage
 		}
 	}
@@ -313,6 +315,36 @@ func (g *Game) LivePlayerControlsLocked() []PlayerControl {
 		}
 		if !newer {
 			out = append(out, r)
+		}
+	}
+	return g.teamControlsLocked(out)
+}
+
+// teamControlsLocked adds, under shared team turns, the teammates of each
+// player a listed record controls (CR 805.8: "the first player controls
+// the affected player's team"). Each is listed as a copy of the record
+// that controls them (ControllerOfPlayerLocked's), naming them, unless
+// they are listed already or have left the game. A free-for-all table's
+// list is returned as it is. Caller must hold g.mu.
+func (g *Game) teamControlsLocked(out []PlayerControl) []PlayerControl {
+	if !g.sharedTeamLocked() || len(out) == 0 {
+		return out
+	}
+	listed := func(id uuid.UUID) bool {
+		return slices.ContainsFunc(out, func(r PlayerControl) bool { return r.Controlled == id })
+	}
+	n := len(out)
+	for _, r := range out[:n] {
+		if r.UntilKind() == ControlUntilDeclarations {
+			continue
+		}
+		for _, q := range g.TeammatesLocked(g.playerByIDLocked(r.Controlled)) {
+			if q.Eliminated || q.ID == r.Controller || listed(q.ID) || g.playerControllerLocked(q.ID) != r.Controller {
+				continue
+			}
+			c := r
+			c.Controlled = q.ID
+			out = append(out, c)
 		}
 	}
 	return out

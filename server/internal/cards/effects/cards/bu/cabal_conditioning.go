@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "37a04d5a-9272-42bd-b448-c658375bbbc3",
 		Name:         "Cabal Conditioning",
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("any number of target players").WithCount(0, 0),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

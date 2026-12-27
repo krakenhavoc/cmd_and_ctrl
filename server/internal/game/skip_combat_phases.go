@@ -90,6 +90,23 @@ func (g *Game) SkipCombatPhasesOfNextTurnForEffect(player, source uuid.UUID, lab
 	return g.RegisterScopedRuleEffectForEffect(source, ScopeGame, uuid.Nil, []Mod{m}, IndefiniteDuration(), label)
 }
 
+// SkipCombatPhasesOfNextTurnForPlayersForEffect is one effect that makes
+// each of players skip all combat phases of their next turn, in the order
+// given. Under shared team turns a team reached through both of its
+// players skips the combat phases of one turn, not two (CR 805.8), so one
+// record is written for the team. Reports whether any record was written.
+//
+// Caller must hold g.mu (write).
+func (g *Game) SkipCombatPhasesOfNextTurnForPlayersForEffect(players []uuid.UUID, source uuid.UUID, label string) bool {
+	wrote := false
+	for _, id := range g.onePlayerPerTeamLocked(players) {
+		if g.SkipCombatPhasesOfNextTurnForEffect(id, source, label) {
+			wrote = true
+		}
+	}
+	return wrote
+}
+
 // combatSkipRecord reports whether e is a combat-phase skip record, and
 // its one mod.
 func combatSkipRecord(e ScopedEffect) (Mod, bool) {

@@ -580,6 +580,22 @@ type LandConfig struct {
 	// WipeReserveCountsOuts. Off (the baseline and the arena's
 	// `heuristic-without:WipeOutsCountHand`) only the draws are outs.
 	WipeOutsCountHand bool
+	// KnownLibraryCards reads the cards of its own library the bot knows
+	// (a scry's, a look's), which the view shows where they lie, in place
+	// of spreading them over the whole library (known_library.go, ADR 0247
+	// amendment 4, #8625). It needs DrawsReadOwnLibrary. Off (the baseline
+	// and the arena's `heuristic-without:KnownLibraryCards`) a land put on
+	// the bottom is as likely a draw as any other.
+	KnownLibraryCards bool
+	// LandsWantedReadsLibrary raises the mana sources a land is wanted up
+	// to (LandsWanted, landWantedValue and drawFit) to the highest mana
+	// value, at most landsWantedCap, at which the bot's own library is
+	// still expected to hold landsWantedTopCards nonland cards of that
+	// value or more (lands_wanted_library.go, #8666, ADR 0247 §2). It
+	// needs DrawsReadOwnLibrary. Off (the baseline and the arena's
+	// `heuristic-without:LandsWantedReadsLibrary`) LandsWanted stands for
+	// every deck.
+	LandsWantedReadsLibrary bool
 	// ShockPayNeedsTarget leaves out of a shockland's "pay 2 life so it
 	// enters untapped?" a hand card whose spell needs a target it has none
 	// of now (handCardHasNoTarget, as LandSpellNeedsTarget reads the land
@@ -828,6 +844,9 @@ func landDefaults(c *LandConfig) {
 	// #8588: and costs nothing when a second wipe, or a tutor for one, is
 	// in hand.
 	c.WipeOutsCountHand = true
+	c.KnownLibraryCards = true
+	// #8666: a land stays wanted while the library holds the top end.
+	c.LandsWantedReadsLibrary = true
 	// judged36: a shockland's life buys only a spell that can be cast.
 	c.ShockPayNeedsTarget = true
 	// #6764: a put land by the subtype payoffs it triggers.
@@ -950,6 +969,8 @@ func landBaseline(c *LandConfig) {
 	c.DrawsReadOwnLibrary = false
 	c.WipeReserveCountsOuts = false
 	c.WipeOutsCountHand = false
+	c.KnownLibraryCards = false
+	c.LandsWantedReadsLibrary = false
 	c.ShockPayNeedsTarget = false
 	c.PutSeesLandSubtype = false
 	c.LandOnTopOfUncastable = false

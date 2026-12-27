@@ -16,7 +16,7 @@ func init() {
 		Name:         "Unearthly Blizzard",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("up to three target creatures").WithCount(0, 3),
-		Purpose:      effects.ForTargets(effects.CantBlockUntilEOT(0, 0, 0)),
+		Purpose:      effects.WithEmptyWithoutTargets(effects.ForTargets(effects.CantBlockUntilEOT(0, 0, 0))),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {
 				if t.Kind != game.TargetCard {

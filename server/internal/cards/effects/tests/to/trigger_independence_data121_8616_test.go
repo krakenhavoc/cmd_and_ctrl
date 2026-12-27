@@ -171,7 +171,8 @@ func TestSalinaesCopyOfALegendYouControlStillAsks(t *testing.T) {
 }
 
 // Every static that declares WhileOwnCounter gives its source the same
-// characteristics with one such counter as with seven, and leaves every
+// characteristics with one such counter as with seven (with its
+// WhileOwnCounterAtLeast, at that count as six past it), and leaves every
 // other object alone (TestSelfOnlyStaticsApplyToTheirSourceOnly's probe,
 // which SelfOnly puts it under).
 func TestWhileOwnCounterStaticsReadOnlyWhetherOneIsThere(t *testing.T) {
@@ -201,12 +202,20 @@ func TestWhileOwnCounterStaticsReadOnlyWhetherOneIsThere(t *testing.T) {
 				})
 				return applies, got
 			}
-			none, _ := at(0)
-			one, atOne := at(1)
-			seven, atSeven := at(7)
+			// WhileOwnCounterAtLeast moves the count it turns on at
+			// (#8709): off below it, the same at it as six past it.
+			n := max(st.WhileOwnCounterAtLeast, 1)
+			none, _ := at(n - 1)
+			one, atOne := at(n)
+			seven, atSeven := at(n + 6)
 			if none == one || one != seven || !reflect.DeepEqual(atOne, atSeven) {
-				t.Errorf("%s static %d: applies at 0, 1 and 7 counters: %v, %v, %v; the same at 1 and 7: %v",
-					spec.Name, i, none, one, seven, reflect.DeepEqual(atOne, atSeven))
+				t.Errorf("%s static %d: applies at %d, %d and %d counters: %v, %v, %v; the same at %d and %d: %v",
+					spec.Name, i, n-1, n, n+6, none, one, seven, n, n+6, reflect.DeepEqual(atOne, atSeven))
+			}
+			if n > 1 {
+				if below, _ := at(0); below {
+					t.Errorf("%s static %d applies with no counter, below its %d", spec.Name, i, n)
+				}
 			}
 		}
 	}

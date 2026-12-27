@@ -29,6 +29,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "e1e5592c-3605-4069-89d0-b462dec83516",
 		Name:         "Proclamation of Rebirth",
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetCardInGraveyard("up to three target creature cards with mana value 1 or less from your graveyard",
 			effects.Creature(), effects.ManaValueLE(1), effects.YouOwn()).WithCount(0, 3),

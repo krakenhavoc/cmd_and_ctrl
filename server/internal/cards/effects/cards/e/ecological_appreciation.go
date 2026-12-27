@@ -74,6 +74,7 @@ var ecologicalAppreciationChooseTail = effects.CardTail("ecological-appreciation
 	return effects.ChoosePlayer{
 		Among:    effects.Opponents,
 		Question: "Ecological Appreciation — choose an opponent to pick two of the revealed cards to shuffle into your library",
+		Decides:  true,
 		ThenKey:  ecologicalAppreciationOpponent,
 		Carry:    o.IDs,
 	}.Apply(ctx)

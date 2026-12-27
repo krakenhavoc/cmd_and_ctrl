@@ -290,6 +290,14 @@ type TimingConfig struct {
 	// On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-noloyaltyeot`.
 	LoyaltyInEndStep bool
+	// LoyaltyOnOpponentsTurn widens LoyaltyInEndStep to every window of
+	// an opponent's turn with an empty stack, the first of them its
+	// upkeep (loyalty_eot.go, #8614): a walker that may activate on any
+	// player's turn and is killed before the end step loses the turn's
+	// activation, and the +1 it skipped would have stood in the combat.
+	// Needs LoyaltyInEndStep. On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-without:LoyaltyOnOpponentsTurn`.
+	LoyaltyOnOpponentsTurn bool
 	// HoldFlashSacrifice holds an instant-speed cast of a card that
 	// prints the "flash, but sacrificed at cleanup" rider (Necromancy,
 	// Lightning Reflexes; #3712, flash_sacrifice.go) for the bot's own
@@ -423,6 +431,13 @@ type TimingConfig struct {
 	// #7698), as HoldTeamPumps holds a team pump. On in DefaultConfig; off
 	// in BaselineConfig and `heuristic-without:HoldInstantPumps`.
 	HoldInstantPumps bool
+	// HoldInstantPumpsCountPayment counts the kill HoldInstantPumps casts
+	// a pump for before attackers with the mana creatures its payment taps
+	// tapped (instant_pump_timing.go, bot221): a Giant Growth paid by
+	// Llanowar Elves takes the Elves out of the swing. On in DefaultConfig;
+	// off in BaselineConfig and
+	// `heuristic-without:HoldInstantPumpsCountPayment`.
+	HoldInstantPumpsCountPayment bool
 	// HoldTramplePumps lets HoldInstantPumps hold an instant pump that
 	// grants trample, which changes no block (CR 702.19b), and prices it
 	// after blocks by what it changes in them (trample_pump_hold.go,
@@ -547,6 +562,8 @@ func timingDefaults(c *TimingConfig) {
 	c.WaitPastTriggers = true
 	// #6681: a plus loyalty ability is used in the end step.
 	c.LoyaltyInEndStep = true
+	// #8614: and in any empty-stack window of an opponent's turn.
+	c.LoyaltyOnOpponentsTurn = true
 	// #7061: a rock beside a held instant, its colours kept.
 	c.HoldKeepsColours = true
 	// #7061: and a rock whose mana keeps the hold payable is cast.
@@ -559,6 +576,8 @@ func timingDefaults(c *TimingConfig) {
 	c.HoldTeamPumps = true
 	// #7698: an instant pump of one creature waits for them too.
 	c.HoldInstantPumps = true
+	// bot221: and the kill it is cast for counts its payer tapped.
+	c.HoldInstantPumpsCountPayment = true
 	// #8201: and so does one that grants trample.
 	c.HoldTramplePumps = true
 	// #7584: a targeted mana sink waits for the bot's own stack too.
@@ -582,6 +601,7 @@ func timingBaseline(c *TimingConfig) {
 	c.HoldFlashSacrifice = false
 	c.HoldTeamPumps = false
 	c.HoldInstantPumps = false
+	c.HoldInstantPumpsCountPayment = false
 	c.HoldTramplePumps = false
 	c.RollDieBeforeHold = false
 	c.RollSpareManaDie = false
@@ -629,6 +649,7 @@ func timingBaseline(c *TimingConfig) {
 	c.WaitForMainFromGraveyard = false
 	c.WaitPastTriggers = false
 	c.LoyaltyInEndStep = false
+	c.LoyaltyOnOpponentsTurn = false
 	c.HoldKeepsColours = false
 	c.RockBeforeAnyHold = false
 	c.RampRockBeforeHold = false

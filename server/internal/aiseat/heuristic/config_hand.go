@@ -46,6 +46,14 @@ type HandConfig struct {
 	// mana a discard spares cycling it, and never less than the card
 	// cycling would find. Off (the zero value) prices it by the card alone.
 	SelfReplacingDiscards bool
+	// PriceHandDiscardRows prices a row activated from the hand that
+	// discards its own card (cycling, channel, Faerie Macabre) by its
+	// declared purpose in place of the flat ActivateBase, less
+	// discardsCost for the card it throws away (hand_discard_row.go,
+	// #8649). Off (the zero value and the arena's
+	// `heuristic-without:PriceHandDiscardRows`) such a row is ActivateBase
+	// plus its targets, and the card is free.
+	PriceHandDiscardRows bool
 	// DiscardByDistance prices a card the bot discards from its own
 	// hand by how far it is from castable (#2691, card_choices.go
 	// handKeepValue): DistanceDiscount per mana it is short, counting
@@ -121,6 +129,11 @@ type HandConfig struct {
 	// discard_return.go): Bloodghast, Master of Death. Off (the zero
 	// value) charges the whole card.
 	DiscardSeesReturn bool
+	// DiscardSeesIncarnation credits an incarnation's discard (Anger,
+	// Brawn: Purpose.GraveyardTeamWith) with its whole keep value while the
+	// bot controls a land of its type, else FuelRecast of it (#7242,
+	// discard_incarnation.go). Off (the zero value) charges the whole card.
+	DiscardSeesIncarnation bool
 	// DiscardKeepsEntryPayoffs, DiscardKeepsVehicles and
 	// DiscardKeepsScarceColor read the bot's board in a hand card's keep
 	// value (discard_board.go, #7615): a creature card adds the
@@ -243,6 +256,13 @@ type HandConfig struct {
 	// `heuristic-holdthroughcleanup`, it is held and discarded. On in
 	// DefaultConfig; off in BaselineConfig.
 	ReleaseBeforeCleanup bool
+	// LastMainKeepsDoomedHeld keeps, in the bot's postcombat main phase,
+	// the mana of a held instant the cleanup would discard from a cast
+	// worth less than the held one (cleanup_held_mana.go, #8622), so
+	// ReleaseBeforeCleanup has it in the end step. Off (BaselineConfig and
+	// `heuristic-without:LastMainKeepsDoomedHeld`) Baleful Strix spent
+	// Infernal Grasp's mana and the Grasp was discarded.
+	LastMainKeepsDoomedHeld bool
 	// CleanupKeepsAnswer holds instant removal ReleaseBeforeCleanup would
 	// cast when the hand is one card over its maximum and another card's
 	// keep price is under InstantThreshold: the cleanup discards that card
@@ -470,6 +490,8 @@ func handDefaults(c *HandConfig) {
 	// arena); `heuristic-cantblock` turns it on.
 	c.PriceDiscardPayoffs = true
 	c.SelfReplacingDiscards = true
+	// #8649: a hand row pays for the card it discards.
+	c.PriceHandDiscardRows = true
 	c.DiscardByDistance = true
 	c.DistanceDiscount = 0.60
 	c.DiscardSpellPerMana = 1.00
@@ -486,6 +508,8 @@ func handDefaults(c *HandConfig) {
 	c.DiscardKeepsAnswers = true
 	// #7242: and a card that returns itself costs little.
 	c.DiscardSeesReturn = true
+	// #7242: and an incarnation works from the graveyard.
+	c.DiscardSeesIncarnation = true
 	// #7615: and what the bot's own board makes of the card.
 	c.DiscardKeepsEntryPayoffs = true
 	c.DiscardKeepsVehicles = true
@@ -519,6 +543,8 @@ func handDefaults(c *HandConfig) {
 	c.DiscardSeesDeadSacrifices = true
 	// #6969: no instant held into the cleanup's discard.
 	c.ReleaseBeforeCleanup = true
+	// #8622: and the second main phase keeps that card's mana.
+	c.LastMainKeepsDoomedHeld = true
 	// #7608: a spare card is discarded before held removal.
 	c.CleanupKeepsAnswer = true
 	// #6756.
@@ -583,6 +609,7 @@ func handBaseline(c *HandConfig) {
 	c.PriceDiscardPayoffs = false
 	// ADR 0126's amendment of 2026-10-12 (#2457): self-replacing discards.
 	c.SelfReplacingDiscards = false
+	c.PriceHandDiscardRows = false
 	c.DiscardByDistance = false
 	c.DeadWipeKeepShare = 0
 	c.PriceOwnUpkeep = false
@@ -593,6 +620,7 @@ func handBaseline(c *HandConfig) {
 	c.DiscardSeesUncastable = false
 	c.DiscardKeepsAnswers = false
 	c.DiscardSeesReturn = false
+	c.DiscardSeesIncarnation = false
 	c.DiscardKeepsEntryPayoffs = false
 	c.DiscardKeepsVehicles = false
 	c.DiscardKeepsScarceColor = false
@@ -612,6 +640,7 @@ func handBaseline(c *HandConfig) {
 	c.CastBeforeLoot = false
 	c.DiscardKeepsHeldPick = false
 	c.ReleaseBeforeCleanup = false
+	c.LastMainKeepsDoomedHeld = false
 	c.CleanupKeepsAnswer = false
 	c.LeftoverDiscardCasts = false
 	c.LeftoverSpareRockCasts = false

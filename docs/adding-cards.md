@@ -3424,6 +3424,17 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   whose triggered mana ability adds mana for the land's controller
   (Wild Growth) declares `AuraBenefit` too
   (`TestLandAurasThatAddManaDeclareAuraBenefit`, #6699).
+- **A spell whose every target is "up to" or "any number", and whose
+  whole effect is on what it picks, declares `EmptyWhen:
+  game.EmptyWithoutTargets`** (#8414, #8689), so the bot doesn't cast it
+  with no target for nothing: `game.Purpose{EmptyWhen:
+  game.EmptyWithoutTargets}`, or `effects.WithEmptyWithoutTargets(p)`
+  around a purpose a constructor builds. A spell with an untargeted part
+  (a draw, a token, a search, life, a scry, a clause on "each" or "all")
+  does not. `TestUpToSpellsDeclareEmptyWithoutTargets` (in
+  `internal/cards/effects/tests/ds`) fails on a spell of that shape that
+  neither declares it nor says what it does untargeted in
+  `emptyWithoutTargetsExceptions`.
 - **A board wipe always declares its `Sweep`** (ADR 0126 owner decision
   2): `Matches` (the class), `How` (destroy, exile, bounce, damage,
   minus, sacrifice), `Amount` for damage and minus, or `AmountIsX` when
@@ -9546,6 +9557,19 @@ template has none of them. `TestEntryWatchSubtypeRowsMatchOnlyTheirFilter`
 registry, so write the condition as one of those rather than a closure
 around it (#8340). The check then sets it aside beside a Treasure, Food
 or Clue.
+
+A row that sees only creatures leave the battlefield ("whenever a creature
+with a coin counter on it dies or is put into exile", Athreos,
+Shroud-Veiled) can be wrapped in `effects.WatchingCreaturesLeave(row)`
+(#8617). The check then sets it aside beside a noncreature permanent that
+sacrifices itself. `TestLeaveWatchRowsMatchOnlyTheirFilter` fails on a row
+that declares it and matches a noncreature.
+
+A token whose power and toughness are defined by the cards in graveyards
+(Disa the Restless' Tarmogoyf) declares `GraveyardCDA: true` on that static,
+so the check can read the token as inert (#8617). Declare it only when the
+toughness is never below 1 and nothing but graveyards is read.
+`TestGraveyardCDAStaticsSizeOnlyTheirSource` holds each declaration to it.
 
 **Combat declarations (#830, #859):** BOTH combat declarations
 announce once, at their **lock-in** — the first priority boundary of
