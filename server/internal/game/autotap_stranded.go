@@ -226,6 +226,16 @@ func (g *Game) unstrandCostedLocked(p *Player, plan tapPlan, firstTaps int, shor
 		if now.payable < was.payable || now.keep > was.keep || !nowThrift.noDearerThan(wasThrift) {
 			return
 		}
+		// tap83 (#9188): nor one that leaves fewer held cards payable
+		// with the mana the plan floats (#7905, floatAfter), as tap32's
+		// keepRetryKeepsHeldLocked refuses. Dimir Aqueduct and a Plains
+		// paid {1}{U} and floated the {B} a held card needs; the
+		// Aqueduct's {B} into Mossfire Valley strands no filter land and
+		// leaves the Plains, more mana, but floats a {G} and strands the
+		// held {B}.
+		if was.heldAboveKeep(now) {
+			return
+		}
 		if now.payable == was.payable && left <= wasLeft {
 			return
 		}
