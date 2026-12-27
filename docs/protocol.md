@@ -3879,6 +3879,23 @@ as it did.
   every view, so no snapshot change. The heuristic credits such a flashback
   only while its life is below the bot's (`Config.DiscardSeesGraveyard`).
 
+## A cast that can't be countered (#9047)
+
+One additive field on `CardView` and on each of its `faces`. A client that
+ignores it behaves exactly as it did.
+
+- **`CardView.cant_be_countered`** (bool, omitted when false) says that the
+  viewer's own cast of this card could not be countered as the board stands:
+  the card's own text, a permanent's static ("Creature spells you cast can't
+  be countered"), or a grant on the player, "the next spell you cast"
+  included. A condition read off the spell on the stack (Banefire's X) and
+  the mana that pays for it (Cavern of Souls) are not known before the cast,
+  and leave it out. It is one seat's answer, so no other viewer reads it, a
+  face-down card never carries it, and a land has none. On the stack
+  `StackItemView.cant_be_countered` is the answer. Computed on every view,
+  never stored, so no snapshot change. The heuristic bot reads it under a
+  Chalice of the Void (`Config.ReadsManaValueCounters`).
+
 ## A hand card's jump-start and retrace costs, and a graveyard's dredge (#6639, #6900)
 
 Three additive fields on `CardView`. A client that ignores them behaves
@@ -4954,6 +4971,8 @@ Every field is omitted when zero.
 | `landfall_payoff` | on a triggered row: it pays out whenever a land enters under its controller's control; see below ([#3072](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3072)) | Tatyova, Benthic Druid |
 | `creature_enter_payoff` | on a triggered row: it pays out whenever a creature enters under its controller's control; the same fields as `landfall_payoff`, per creature (#3165), and `creature_subtype`; one with no amount pays what the row's own `targets` declare (Coercive Recruiter's `threatens`, #7317) | Purphoros, God of the Forge |
 | `life_gain_payoff` | on a triggered row: it pays out whenever its controller gains life; the same fields as `landfall_payoff`, per life-gain event, not per point (CR 119.9), and never `life_gain` (#4979) | Heliod, Sun-Crowned |
+| `target_punish` | on a triggered row: what it takes from a player when a permanent becomes the target of a spell or ability; see below ([#9045](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9045)). Not an amount: `Priced` ignores it | Giggling Skitterspike |
+| `counters_mana_value` | on a triggered row that counters each spell cast, by any player, of one mana value: where that number is read. `source_charge_counters` is the `charge` count in the source's `counters` ([#9047](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9047)). Not an amount | Chalice of the Void |
 | `fires` | on a triggered row: how often it fires, once per event: `your_upkeep`, `opponent_upkeep` (each upkeep of each opponent of its controller, [#7617](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7617): Sheoldred, Whispering One), `each_upkeep` (every player's upkeep, #7617: Woebringer Demon), `your_first_main` (the beginning of its controller's first main phase, [#7654](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7654): Black Market Connections), `opponent_draw` (each card an opponent draws), `opponent_second_draw` (each opponent's second card in a turn, [#7974](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7974): Faerie Mastermind), `combat_damage_to_player` (each player its controller's creatures deal combat damage to), `creature_enters`, `life_gain`, `self_attacks` (each time its source attacks, [#6608](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6608)), `you_attack`, `you_attack_player` (once for each player its controller attacks, [#7638](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7638): Horizon Explorer), `self_dies` (once, when its source dies, [#6712](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6712): Kokusho, the Evening Star's drain), `self_leaves` (once, when its source leaves the battlefield by any way, [#7737](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7737): Reveillark's return), `creature_attacks` (each creature its controller attacks with, [#6724](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6724): Hellrider) `player_attacks` (once each combat any player attacks with at least `attackers_at_least` creatures, [#6922](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6922): Aurelia, the Law Above), `counters_on_self` (each time one or more +1/+1 counters are put on its source, [#7618](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7618): Herd Baloth's Beast), `you_surveil` (each time its controller surveils, [#7150](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7150): Dimir Spybug's counter), `your_combat` (once at the beginning of combat on its controller's turn, [#6809](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6809): Hakbal of the Surging Soul's explore), `your_end_step` (once at the beginning of each of its controller's end steps, [#7331](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7331): Mirko's return), `opponent_sacrifice` (each permanent an opponent of its controller sacrifices, [#7023](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7023): Bloodroot Apothecary's poison), `you_draw` (each card its controller draws, #7080: Wizard Class's level 3), `opponent_artifact_dies` (each artifact an opponent controls put into a graveyard from the battlefield, #7080: Party Dude's level 2), `becomes_level` (once, when its Class becomes the level that gates it, [#7080](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7080): Wizard Class's two draws), `you_cast` (each spell of `cast_spells`' kind its controller casts, #7080: Stormchaser's Talent's Otters), `your_nontoken_creature_dies` (each nontoken creature its controller controls that dies, itself included, [#7952](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7952): Phenomenon Investigators' Believe), `opponent_creature_dies` (each creature an opponent of its controller controls that dies, [#7477](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7477): Yahenni, Undying Partisan; Sangromancer's `life_gain` 3, [#7692](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7692)), `opponent_nontoken_creature_dies` (each nontoken creature an opponent of its controller controls that dies, [#8305](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8305): Overseer of the Damned's 2/2 Zombie), `nontoken_creature_dies` (each nontoken creature that dies, whoever controls it; such a row may declare `controller_loses_life`, what one death costs its controller, [#8441](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8441): Life Insurance), `opponent_search` (each time an opponent of its controller searches their own library, [#6696](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6696): Archivist of Oghma), `host_attacks` (the creature its source is attached to attacks, [#8338](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8338): Delver's Torch), `self_damaged` (its source is dealt damage, #8338: Zalto, Fire Giant Duke), `self_untaps` (its source untaps, #8338: Immovable Rod), `your_creature_card_binned` (each creature card put into its controller's graveyard from anywhere, #8338: Sefris of the Hidden Ways), `you_sacrifice_clue` (each Clue its controller sacrifices, #8338: Thorough Investigation), `your_card_binned` (each card of `fires_subtype`, no token, put into its controller's graveyard from anywhere, [#8698](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8698): Yuma, Proud Protector's Deserts) or `opponent_loses_life` (each life loss of an opponent of its controller, damage included, [#8011](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8011): Exquisite Blood). The row's other fields are what one firing does. Not an amount: `Priced` ignores it ([ADR 0241](decisions/0241-how-often-a-trigger-fires.md), #6595) | Thopter Spy Network |
 | `attackers_at_least` | on a `player_attacks` row: how many creatures a player must attack with to fire it (#6922). Not an amount | Aurelia, the Law Above's 3 and 5 |
 | `fires_if` | on a triggered row that only ventures: what a firing also needs. `creature_died` (a creature died this turn), `land_entered` (its controller had a land enter this turn) or `pack_tactics` (its controller attacked with total power 6 or greater) ([#8338](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8338)). Not an amount | Zombie Ogre `"creature_died"` |
@@ -5268,6 +5287,28 @@ controller for each land, as printed amounts:
 
 A payoff conditioned on the lands (Field of the Dead) declares none. It
 rides on `ability_rows[i].purpose` like `discard_payoff`.
+
+`target_punish` (#9045) is what a "becomes the target of a spell or
+ability" trigger takes. It is an event of its own, so it stands beside
+`fires` on a row that has both (Giggling Skitterspike's attack). One of the
+first three fields is set. Ward is not one: its cost is read off the row's
+label.
+
+- `damage`: a printed amount of damage (Bonecrusher Giant 2).
+- `damage_source_power`: damage equal to the source's power (Giggling
+  Skitterspike).
+- `life_loss`: a printed life loss (Forsaken Wastes 5).
+- `hits`: who takes it. `targeter` is the controller of the spell or
+  ability, `each_opponent` each opponent of the row's controller,
+  `any_target` a target its controller picks (Livewire Lash), and
+  `controller` the row's own controller (Tethered Skirge).
+- `watches`: whose becoming a target fires it, absent for the source itself.
+  `your_dragons` is each Dragon its controller controls (Thunderbreak
+  Regent), `you_or_your_permanents` its controller and everything they
+  control, once for each spell or ability (Leyline of Combustion).
+- `spells_only`: an ability that targets it doesn't fire it.
+- `opponents_only`: only a spell or ability an opponent of its controller
+  controls fires it.
 
 Where it rides:
 

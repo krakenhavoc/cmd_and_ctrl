@@ -42,6 +42,7 @@ func init() {
 						return effects.DealDamage{Source: item.SourceCardID, Target: item.Trigger.Event.Actor, Amount: 2}.Apply(effects.NewContext(g, item))
 					})
 				t.OncePerBatch = true
+				t.Purpose = game.Purpose{TargetPunish: &game.TargetPunish{Damage: 2, Hits: game.PunishTargeter, Watches: game.PunishWatchesYours, OpponentsOnly: true}}
 				t.BatchKey = func(ev game.Event, _ *game.Card, _ *game.Game) string { return ev.StackItemID.String() }
 				return t
 			}(),

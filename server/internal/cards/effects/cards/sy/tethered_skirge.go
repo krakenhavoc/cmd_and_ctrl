@@ -22,7 +22,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventBecomesTarget, effects.Self, "Tethered Skirge — you lose 1 life", effects.Do(effects.YouLoseLife(1))),
+			effects.TriggerWithPurpose(effects.On(game.EventBecomesTarget, effects.Self, "Tethered Skirge — you lose 1 life", effects.Do(effects.YouLoseLife(1))), game.Purpose{TargetPunish: &game.TargetPunish{LifeLoss: 1, Hits: game.PunishController}}),
 		},
 	})
 }

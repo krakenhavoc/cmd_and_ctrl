@@ -132,6 +132,11 @@ func (p *Policy) holdsRemovalUnless(st *state, m legal.Move, fights func(id stri
 			// and a hold loses its mana to whatever develops more.
 			return false
 		}
+		if st.readySweepFloor(p.cfg, bc) > 0 {
+			// ready_sweep_removal.go (#9055): Magus of the Disk can fire
+			// before the end step the hold waits for.
+			return false
+		}
 		if st.duelOpeningDorkTempo(p.cfg, bc) > 0 {
 			// duel_dork_kill.go (#8055): the mana it adds is spent in its
 			// controller's next main phase, before the end step the hold
