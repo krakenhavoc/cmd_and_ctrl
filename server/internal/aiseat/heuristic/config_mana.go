@@ -317,6 +317,13 @@ type ManaConfig struct {
 	// the plan's Wayta, Trainer Prodigy was never cast. On in
 	// DefaultConfig; off in BaselineConfig.
 	PlanCastKeepsNext bool
+	// DropOpaqueRiderMana reads a mana row of the bot's own that the
+	// auto-tapper never plans (`auto_tap_skips`) as one that adds no mana
+	// (opaque_rider_mana.go, #8121). Off, the arena's
+	// `heuristic-without:DropOpaqueRiderMana`, the turn plan counted
+	// Hourglass of the Lost's {W} for an Aethersphere Harvester the
+	// engine never offered. On in DefaultConfig; off in BaselineConfig.
+	DropOpaqueRiderMana bool
 	// KeepHeldByWorth orders, under KeepManaSources, two held instants of
 	// one cost by what holding each is worth (held removal at its best
 	// opposing creature, a counterspell at CounterValue), so the reserve
@@ -646,6 +653,8 @@ func manaDefaults(c *ManaConfig) {
 	// #8120: and a rock's payment keeps the card it ramps into.
 	c.RockKeepsRampTarget = true
 	c.PlanCastKeepsNext = true
+	// #8121: a row auto-pay never plans is no mana.
+	c.DropOpaqueRiderMana = true
 	// #8513: the worthier held instant of one cost is kept first.
 	c.KeepHeldByWorth = true
 	// #8048: and between rocks of one price, the one that makes the colours the hand needs.
@@ -761,6 +770,7 @@ func manaBaseline(c *ManaConfig) {
 	c.KeepManaSources = false
 	c.RockKeepsRampTarget = false
 	c.PlanCastKeepsNext = false
+	c.DropOpaqueRiderMana = false
 	c.KeepHeldByWorth = false
 	c.RockTieColours = false
 	c.RockKeepsHoldColours = false

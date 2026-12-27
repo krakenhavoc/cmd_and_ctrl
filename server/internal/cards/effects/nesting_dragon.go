@@ -58,8 +58,10 @@ func printedDragonEggToken() TokenTemplate {
 			Keywords:  []string{"defender"},
 		},
 		Triggered: []game.TriggeredAbility{
-			WhenThisDies("Dragon Egg — create a 2/2 red Dragon",
+			// #8834: what the death leaves.
+			TriggerWithPurpose(WhenThisDies("Dragon Egg — create a 2/2 red Dragon",
 				Do(CreateToken{Template: NestingDragonDragonToken(), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 2, CreatureTokenToughness: 2, CreatureTokenKeywords: "flying"}),
 		},
 		Text: "Defender\nWhen this token dies, create a 2/2 red Dragon creature token with flying and " +
 			"\"{R}: This token gets +1/+0 until end of turn.\"",

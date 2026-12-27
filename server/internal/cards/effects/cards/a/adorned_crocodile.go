@@ -25,8 +25,10 @@ func init() {
 		Name:         "Adorned Crocodile",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Adorned Crocodile — create a 2/2 black Zombie Druid",
+			// #8834: the 2/2 it leaves is declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Adorned Crocodile — create a 2/2 black Zombie Druid",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 black Zombie Druid"), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 2, CreatureTokenToughness: 2}),
 		},
 		Activated: []effects.ActivatedAbility{
 			effects.Renew("{B}", "Put a +1/+1 counter on target creature.",

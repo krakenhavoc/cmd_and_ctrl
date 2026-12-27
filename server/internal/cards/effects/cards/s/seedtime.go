@@ -27,8 +27,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		CastCondition: func(g *game.Game, controller uuid.UUID, _ game.Card) bool {
-			return g.Turn.ActiveSeat >= 0 && g.Turn.ActiveSeat < len(g.Seats) &&
-				g.Seats[g.Turn.ActiveSeat] != nil && g.Seats[g.Turn.ActiveSeat].ID == controller
+			return effects.IsYourTurn(g, controller)
 		},
 		CastConditionLabel: "Cast this spell only during your turn.",
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

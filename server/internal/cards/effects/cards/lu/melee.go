@@ -44,8 +44,7 @@ func init() {
 		Purpose:      game.Purpose{Answers: game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		CastCondition: func(g *game.Game, controller uuid.UUID, _ game.Card) bool {
-			active := g.Turn.ActiveSeat
-			if active < 0 || active >= len(g.Seats) || g.Seats[active] == nil || g.Seats[active].ID != controller {
+			if !effects.IsYourTurn(g, controller) {
 				return false
 			}
 			return g.Turn.Step == game.StepBeginCombat || g.Turn.Step == game.StepDeclareAttackers

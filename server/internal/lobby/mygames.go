@@ -220,6 +220,27 @@ func (l *Lobby) ReclaimByUser(gameID, userID uuid.UUID) (GameMeta, SeatInfo, err
 	return copyMeta(entry.meta), seat, nil
 }
 
+// HoldsSeat reports whether playerID is a seat at the live table gameID
+// now. False for a table that is gone or archived and for a seat that has
+// been removed, so whoever held one may join again.
+func (l *Lobby) HoldsSeat(gameID, playerID uuid.UUID) bool {
+	if playerID == uuid.Nil {
+		return false
+	}
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	entry, ok := l.games[gameID]
+	if !ok || entry.meta.Archived() || entry.room.Game.SeatRemoved(playerID) {
+		return false
+	}
+	for _, s := range entry.meta.Players {
+		if s.PlayerID == playerID {
+			return true
+		}
+	}
+	return false
+}
+
 // LinkSeat attaches a Discord identity to a seat that is already held,
 // in any game state: a guest who signs in mid-game becomes that seat's
 // user (ADR 0051 sub-PR 4). The caller has established that the

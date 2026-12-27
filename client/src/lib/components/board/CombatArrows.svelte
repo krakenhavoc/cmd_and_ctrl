@@ -68,6 +68,7 @@
   import { get } from "svelte/store";
   import type { CardView, GameView } from "../../protocol";
   import { blockedAttackersOf } from "../../attackTargets";
+  import { gameFinished } from "../../match";
   import { blockBoard } from "../../blockPick";
   import { EASE, cancelAnimations, canAnimate, run } from "../../motion";
   import { settings } from "../../settings";
@@ -159,6 +160,14 @@
 
   const pairs = $derived.by((): Pair[] => {
     const out: Pair[] = [];
+    // #8974: a finished game keeps its last combat on the wire, but
+    // nothing is attacking. The last beat still plays, as a ghost.
+    if (!gameFinished(view)) addCombatPairs(out);
+    addStackPairs(out);
+    return out;
+  });
+
+  function addCombatPairs(out: Pair[]): void {
     const byID = new Map<string, CardView>();
     for (const c of view.battlefield.cards) byID.set(c.instance_id, c);
     // #8789: a creature whose planeswalker or battle has left is still
@@ -210,6 +219,9 @@
         toTargetID: s.target,
       });
     }
+  }
+
+  function addStackPairs(out: Pair[]): void {
     // S14: stack-item target arrows. Each StackItem carries its
     // announce-time targets[]; draw one arrow per player / card slot
     // so the board shows who each spell is aimed at. Self / none
@@ -234,8 +246,7 @@
         }
       }
     }
-    return out;
-  });
+  }
 
   type ArrowKind =
     | "attack"

@@ -26,7 +26,7 @@ func init() {
 	}
 	reduction := effects.CostsLess(1, "During your turn, this spell costs {2}{U}{U} less to cast.",
 		func(q game.CostQuery) bool {
-			return q.Game != nil && effects.ActivePlayerIDOf(q.Game) == q.Controller
+			return effects.IsYourTurn(q.Game, q.Controller)
 		})
 	reduction.Unit = &unit
 	effects.Register(effects.Spec{

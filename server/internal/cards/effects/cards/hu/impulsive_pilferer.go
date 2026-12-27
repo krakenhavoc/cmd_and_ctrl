@@ -25,10 +25,12 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated:    []effects.ActivatedAbility{effects.Encore("{3}{R}")},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Impulsive Pilferer — create a Treasure", effects.Do(effects.CreateToken{
+			// #8834: the Treasure it leaves, declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Impulsive Pilferer — create a Treasure", effects.Do(effects.CreateToken{
 				Template: effects.TreasureToken(),
 				N:        1,
 			})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1}),
 		},
 	})
 }

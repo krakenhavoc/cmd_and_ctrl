@@ -26,8 +26,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"haste"},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Harried Spearguard — create a 1/1 black Rat creature token with \"This token can't block.\"",
+			// #8834: the Rat it leaves, declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Harried Spearguard — create a 1/1 black Rat creature token with \"This token can't block.\"",
 				effects.Do(effects.CreateToken{Template: effects.CantBlockRatToken(), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1}),
 		},
 	})
 }

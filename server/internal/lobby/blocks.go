@@ -58,6 +58,8 @@ var ErrBlockedFromTable = errors.New("you were removed from this table and can't
 const (
 	CodeBlockedFromTable = "blocked_from_table"
 	CodeNameNotAllowed   = "name_not_allowed"
+	// CodeNameTaken is ErrNameTaken's (#8845).
+	CodeNameTaken = "name_taken"
 )
 
 // CodeGameClosed is the `code` of every ErrGameArchived refusal: the
@@ -160,6 +162,19 @@ func (e *gameEntry) blockedLocked(userID uuid.UUID, discordID, name string) bool
 			return true
 		}
 		if _, ok := e.blocks[blockKey{BlockName, moderation.OldKey(name)}]; ok {
+			return true
+		}
+	}
+	return false
+}
+
+// nameTakenLocked reports whether a seat at the table, a bot's or an
+// agent's included, already goes by name (#8845; moderation.Key).
+// Both of a seat's names count: one linked to Discord shows its display
+// name and keeps the one it sat down with.
+func (e *gameEntry) nameTakenLocked(name string) bool {
+	for _, s := range e.meta.Players {
+		if moderation.Key(s.Name) == moderation.Key(name) || (s.DisplayName != "" && moderation.Key(s.DisplayName) == moderation.Key(name)) {
 			return true
 		}
 	}

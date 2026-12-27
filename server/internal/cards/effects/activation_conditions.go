@@ -33,15 +33,14 @@ import (
 // ManaAbility.Condition.
 type ActivationCondition = func(g *game.Game, controller, source uuid.UUID) bool
 
-// IsYourTurn reports whether `controller` is the active player. Reads
-// g.Turn and g.Seats directly, because g.ActivePlayer takes the read
-// lock and a condition already runs under g.mu.
+// IsYourTurn is "it's your turn" for `controller`: they are an active
+// player. Under shared team turns the turn is the team's (CR 805.4a), so
+// it is each teammate's turn (#8703, ADR 0248 §7); at any other table it
+// is the active seat's alone. A card asks this, never Turn.ActiveSeat,
+// which names only the active team's primary player. It takes no lock,
+// because a condition already runs under g.mu.
 func IsYourTurn(g *game.Game, controller uuid.UUID) bool {
-	if g.Turn.ActiveSeat < 0 || g.Turn.ActiveSeat >= len(g.Seats) {
-		return false
-	}
-	active := g.Seats[g.Turn.ActiveSeat]
-	return active != nil && active.ID == controller
+	return g != nil && g.IsActiveTeamPlayerLocked(controller)
 }
 
 // DuringYourTurn — "Activate only during your turn" (Sanctum of

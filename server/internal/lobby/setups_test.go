@@ -202,6 +202,62 @@ func TestTheLastSetupNeverUndoesATickedOption(t *testing.T) {
 	}
 }
 
+// #8971: best of three chosen in the create form wins over a saved
+// single game, and a saved best of three applies when the form says
+// nothing.
+func TestTheLastSetupNeverUndoesABestOfThree(t *testing.T) {
+	for _, tc := range []struct {
+		name               string
+		saved, asked, want int
+	}{
+		{"the form's best of three beats a saved single game", 1, 3, 3},
+		{"a saved best of three applies when the form says nothing", 3, 0, 3},
+		{"a saved single game stays one when the form says nothing", 1, 0, 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			s := newTableStack(t)
+			alice, aliceID := s.signIn(t, "discord-99", "Alice")
+			saved := game.DefaultTableSettings()
+			saved.Format, saved.StartingLife, saved.BestOf = game.FormatStandard, 20, tc.saved
+			s.putSetup(t, aliceID, tablesetups.Setup{Settings: settingsJSON(t, completeSettingsPatch(saved))})
+			code, out, _, raw := s.create(t, alice, createGameRequest{Name: "again", Setup: "last", Format: "standard", BestOf: tc.asked})
+			if code != http.StatusCreated {
+				t.Fatalf("create: %d %s", code, raw)
+			}
+			if out.Setup == nil || !out.Setup.Settings || len(out.Setup.Skipped) != 0 {
+				t.Fatalf("setup result: %+v", out.Setup)
+			}
+			g, err := s.lobby.LookupGame(out.ID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := g.TableSettingsSnapshot().EffectiveBestOf(); got != tc.want {
+				t.Errorf("best of %d, want %d", got, tc.want)
+			}
+		})
+	}
+}
+
+// Every option a new table starts without is left out of a setup's patch
+// when the setup has it off, so one added later cannot undo a choice made
+// in the create form (#8796, #8971). The fields listed are not options
+// the form offers: a new table always takes the setup's value.
+func TestDropOptionsOffCoversEveryOption(t *testing.T) {
+	always := map[string]bool{
+		"UndoLimit": true, "UndoScope": true, "StartingLife": true, "CommanderDamage": true,
+		"BotPace": true, "AllowSpawn": true, "FreeMulligans": true, "AwayAfter": true, "Format": true,
+	}
+	p := completeSettingsPatch(game.DefaultTableSettings())
+	dropOptionsOff(&p)
+	v := reflect.ValueOf(p)
+	for i := range v.NumField() {
+		name := v.Type().Field(i).Name
+		if kept := !v.Field(i).IsNil(); kept != always[name] {
+			t.Errorf("%s: kept %v, want %v", name, kept, always[name])
+		}
+	}
+}
+
 func TestCreateWithTheLastSetup(t *testing.T) {
 	s := newTableStack(t)
 	alice, aliceID := s.signIn(t, "discord-99", "Alice")

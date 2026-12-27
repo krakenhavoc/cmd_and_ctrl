@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-27T14:39:13Z,strength,wt/8189@31c426c57c01,"boros-voltron,blc-animated-army,mono-white-weenie,otc-most-wanted;boros-voltron,otc-quick-draw,selesnya-tokens,mkc-blame-game;boros-voltron,mono-white-weenie,dsc-endless-punishment,mardu-vampires",4,12,0,heuristic vs heuristic-without:EquipBeforeEquipmentCast

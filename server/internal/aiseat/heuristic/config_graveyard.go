@@ -240,6 +240,14 @@ type GraveyardConfig struct {
 	// the bot's own card as one it could use, an opponent's at
 	// OwnPermanentTarget.
 	PriceGraveyardExile bool
+	// GraveyardExilePaysPayoffs charges a graveyard exile of the bot's own
+	// (HoldGraveyardExileRows' and PriceGraveyardExile's) the life the
+	// graveyard's owner takes from it for the cards leaving
+	// (Purpose.GraveyardLeavePayoff: Syr Konrad, the Grim;
+	// graveyard_exile_payoffs.go, #8220), and refuses one that would kill
+	// the bot. On in DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:GraveyardExilePaysPayoffs`.
+	GraveyardExilePaysPayoffs bool
 	// PriceMillCost prices a "Mill N cards" cost (#3870,
 	// legal.MoveCost.Mill; mill_cost.go): each milled card at what a
 	// dredge already pays for one (millValue, the graveyard's fuel
@@ -522,6 +530,7 @@ func graveyardDefaults(c *GraveyardConfig) {
 	c.ReanimationWaitsForSetup = true
 	// #4559: a mana sink spent last, an exile priced by what it takes.
 	c.PriceGraveyardExile = true
+	c.GraveyardExilePaysPayoffs = true
 	// #3870: a mill cost priced like the dredge's mill.
 	c.PriceMillCost = true
 	// data50: Spirit-Sister's Call's sacrifice buys its target back.
@@ -659,6 +668,7 @@ func graveyardBaseline(c *GraveyardConfig) {
 	c.ExileReadsDredge = false
 	c.ModeGraveyardExileReadsYard = false
 	c.PriceGraveyardExile = false
+	c.GraveyardExilePaysPayoffs = false
 	// #3161: a reanimation target priced as the permanent it becomes.
 	c.PriceReanimation = false
 	c.ReanimateLeavesWithOwner = false

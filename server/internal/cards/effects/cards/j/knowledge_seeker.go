@@ -31,8 +31,10 @@ func init() {
 				return effects.B41DrewYourSecondCardThisTurn(ev, source, g)
 			}, "Knowledge Seeker — put a +1/+1 counter on this creature",
 				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
-			effects.WhenThisDies("Knowledge Seeker — create a Clue token",
+			// #8834: the Clue it leaves, declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Knowledge Seeker — create a Clue token",
 				effects.Do(effects.CreateToken{Template: effects.ClueToken(), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1}),
 		},
 	})
 }

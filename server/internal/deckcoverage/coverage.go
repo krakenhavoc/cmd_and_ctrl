@@ -64,9 +64,14 @@ type Card struct {
 	Count  int    `json:"count"`
 	Bucket Bucket `json:"bucket"`
 	// Caveats is the card's player-facing caveat sentences, exactly as
-	// the catalogue page shows them. Non-empty only in the Caveats
-	// bucket.
+	// the catalogue page shows them. Non-empty in the Caveats bucket,
+	// and for an OutOfScope card, whose one sentence says what it can't
+	// do.
 	Caveats []string `json:"caveats,omitempty"`
+	// OutOfScope marks a card C2 has decided not to play (#8353,
+	// game.OutOfScope). It is Manual, and a deck request never asks for
+	// it.
+	OutOfScope bool `json:"out_of_scope,omitempty"`
 }
 
 // Report is one deck's coverage (ADR 0095 §1's CoverageReport).
@@ -161,7 +166,19 @@ func (r *Report) AsPrintedCopies() (n, total int) {
 // Needed reports whether the deck has anything to request: a manual or
 // an unreviewed card (ADR 0095 §3 step 2).
 func (r *Report) Needed() bool {
-	return r.Counts[Manual]+r.Counts[Unreviewed] > 0
+	return len(r.Requestable(Manual))+len(r.Requestable(Unreviewed)) > 0
+}
+
+// Requestable is CardsIn without the cards C2 has decided not to play
+// (Card.OutOfScope): what a deck request may ask for.
+func (r *Report) Requestable(b Bucket) []Card {
+	var out []Card
+	for _, c := range r.CardsIn(b) {
+		if !c.OutOfScope {
+			out = append(out, c)
+		}
+	}
+	return out
 }
 
 // CardsIn returns the report's cards in one bucket, in report order.
@@ -305,11 +322,12 @@ func BuildWith(idx *cards.Index, d Deck, verdicts map[string]catalog.Entry) (*Re
 			oracle = c.OracleID.String()
 		}
 		r.Cards = append(r.Cards, Card{
-			Name:     c.Name,
-			OracleID: oracle,
-			Count:    e.Count,
-			Bucket:   bucket,
-			Caveats:  caveats,
+			Name:       c.Name,
+			OracleID:   oracle,
+			Count:      e.Count,
+			Bucket:     bucket,
+			Caveats:    caveats,
+			OutOfScope: outOfScope(c),
 		})
 	}
 
@@ -338,7 +356,7 @@ func BuildWith(idx *cards.Index, d Deck, verdicts map[string]catalog.Entry) (*Re
 		if c.OracleID != uuid.Nil {
 			oracle = c.OracleID.String()
 		}
-		r.Companion = &Card{Name: c.Name, OracleID: oracle, Count: 1, Bucket: bucket, Caveats: caveats}
+		r.Companion = &Card{Name: c.Name, OracleID: oracle, Count: 1, Bucket: bucket, Caveats: caveats, OutOfScope: outOfScope(*c)}
 	}
 
 	// ADR 0191: the sideboard, read after the companion is settled so a
@@ -386,7 +404,7 @@ func sideboardCards(side []cards.Card, verdicts map[string]catalog.Entry) []Card
 			oracle = c.OracleID.String()
 		}
 		byKey[key] = len(out)
-		out = append(out, Card{Name: c.Name, OracleID: oracle, Count: 1, Bucket: bucket, Caveats: caveats})
+		out = append(out, Card{Name: c.Name, OracleID: oracle, Count: 1, Bucket: bucket, Caveats: caveats, OutOfScope: outOfScope(c)})
 	}
 	rank := make(map[Bucket]int, len(Buckets))
 	for i, b := range Buckets {
@@ -401,11 +419,20 @@ func sideboardCards(side []cards.Card, verdicts map[string]catalog.Entry) []Card
 	return out
 }
 
+// outOfScope is Card.OutOfScope.
+func outOfScope(c cards.Card) bool {
+	_, ok := game.OutOfScope(c.OracleID.String())
+	return ok
+}
+
 // bucketOf decides one card's bucket. The order matters only for a
 // catalogued card whose printed text is nothing the engine lacks —
 // Serra Angel's keywords — which lands in NoEffect, as ADR 0095's
 // table orders it: there is nothing on it for anybody to review.
 func bucketOf(c cards.Card, isCommander bool, verdicts map[string]catalog.Entry) (Bucket, []string) {
+	if oos, ok := game.OutOfScope(c.OracleID.String()); ok {
+		return Manual, []string{oos.Note}
+	}
 	gc := deck.ToGameCard(c, isCommander)
 	switch {
 	case game.Unimplemented(gc):

@@ -29,7 +29,9 @@ func printedBoarFoodToken() TokenTemplate {
 			Colors:    []string{"G"},
 		},
 		Triggered: []game.TriggeredAbility{
-			WhenThisDies("Boar — create a Food token", Do(CreateToken{Template: FoodToken(), N: 1})),
+			// #8834: what the death leaves.
+			TriggerWithPurpose(WhenThisDies("Boar — create a Food token", Do(CreateToken{Template: FoodToken(), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1}),
 		},
 		Text: "When this creature dies, create a Food token.",
 	}

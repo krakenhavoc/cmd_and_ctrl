@@ -230,7 +230,7 @@ func (g *Game) CanPlayLandFaceDuringResolutionForEffect(playerID, cardID uuid.UU
 	if g.LandPlayGateLocked(playerID, card, src.Kind) != nil {
 		return false
 	}
-	return g.activePlayerIDLocked() == playerID && g.LandDropsRemainingLocked(playerID) > 0
+	return g.IsActiveTeamPlayerLocked(playerID) && g.LandDropsRemainingLocked(playerID) > 0
 }
 
 // PlayLandDuringResolutionForEffect is "you may PLAY [that land]" when

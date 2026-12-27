@@ -976,17 +976,23 @@ type AttackRecord struct {
 	FaceDown    bool `json:"faceDown,omitempty"`
 }
 
-// attackIsPlayersLocked reports whether the attack was made by a creature
-// `player` controlled as it was declared. Under shared team turns that is
-// one attacking player, not the whole team (CR 805.10c). A record with no
-// controller (an older snapshot's) is nobody's.
+// attackIsPlayersLocked reports whether `a`, an attack of the turn in
+// progress, was made by a creature `player` controlled as it was
+// declared. Under shared team turns both active players attack in one
+// declaration (CR 805.10b) and each attack stays its controller's (#8703).
+// A record written before attack records named their controller (S82) is
+// the active seat's.
 //
 // Caller must hold g.mu.
 func (g *Game) attackIsPlayersLocked(a AttackRecord, player uuid.UUID) bool {
-	return player != uuid.Nil && a.Controller == player
+	if a.Controller == uuid.Nil {
+		return player != uuid.Nil && player == g.activeSeatIDLocked()
+	}
+	return a.Controller == player
 }
 
-// AttackIsPlayersForEffect is attackIsPlayersLocked for a card's effect.
+// AttackIsPlayersForEffect is attackIsPlayersLocked for a card's own
+// count of "the players you attacked".
 //
 // Caller must hold g.mu.
 func (g *Game) AttackIsPlayersForEffect(a AttackRecord, player uuid.UUID) bool {
@@ -1038,17 +1044,17 @@ func (g *Game) DeclaredAsBlockerThisCombat(c *Card) bool {
 // declared, this turn: Sandswirl Wanderglyph's "each opponent who
 // attacked you or a planeswalker you control this turn" (#2719).
 //
-// Only the active player declares attackers (CR 508.1), so every
-// record in this turn's tally is theirs and `player` must be the
-// active player to have any. An attack on a battle is neither.
+// Only an active player declares attackers (CR 508.1), so `player` must
+// be one to have any; under shared team turns a teammate's attacks are
+// theirs (attackIsPlayersLocked). An attack on a battle is neither.
 //
 // Caller must hold g.mu.
 func (g *Game) AttackedYouOrYourPlaneswalkerThisTurn(player, you uuid.UUID) bool {
-	if player == uuid.Nil || you == uuid.Nil || player == you || g.activePlayerIDLocked() != player {
+	if player == uuid.Nil || you == uuid.Nil || player == you || !g.IsActiveTeamPlayerLocked(player) {
 		return false
 	}
 	for _, a := range g.TurnTally.Attacks {
-		if a.Defender == you || a.PlaneswalkerController == you {
+		if (a.Defender == you || a.PlaneswalkerController == you) && g.attackIsPlayersLocked(a, player) {
 			return true
 		}
 	}

@@ -272,11 +272,15 @@
   .clock-slot {
     margin-inline-start: auto;
   }
+  /* #8973: two columns where each has room for a card's name beside its
+     button, else the sideboard under the deck. The width decides, not a
+     breakpoint (DESIGN.md §5). The lists are the one part that shrinks to
+     fit the screen, but never to nothing: below that the dialog scrolls. */
   .lists {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
     gap: 16px;
-    min-height: 0;
+    min-height: 140px;
     overflow: auto;
   }
   .list {

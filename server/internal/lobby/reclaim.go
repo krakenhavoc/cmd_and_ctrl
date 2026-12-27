@@ -11,7 +11,7 @@ package lobby
 // their own table and cannot play it. See ADR 0044 decision 4, which
 // scopes reclaim as the BACKSTOP: the ordinary recovery is meant to
 // be "the stored session still validates and the socket redials".
-// This is what the host does when that has already failed.
+// This is what a site admin does when that has already failed.
 //
 // It is an authentication surface, so the shape is deliberately
 // narrow:
@@ -24,7 +24,7 @@ package lobby
 //     ID or the invite token, so holding any of those (or all of
 //     them) gets you nothing.
 //   - SHORT TTL. ReclaimTTL, quarter of an hour, reported back to the
-//     caller so the host can see what they just handed out.
+//     caller so the admin can see what they just handed out.
 //   - SINGLE USE. Redemption consumes the ticket under the lobby
 //     mutex; a second presentation of the same string is
 //     indistinguishable from a forged one.
