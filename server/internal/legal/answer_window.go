@@ -435,6 +435,12 @@ type answerWindow struct {
 	// (sacPaymentNarrow).
 	sacTargets     map[uuid.UUID]bool
 	sacOnlyTargets bool
+	// sacBeyond is set when an opponent's targeted item also hits
+	// permanents of the seat's it doesn't target (hitsBeyondTargets), so
+	// giving one up as a payment can answer it. Only a counter that would
+	// do nothing reads it (paymentAnswers, #7787): `sac_outlet` itself
+	// matches as before.
+	sacBeyond bool
 	// protectOnlyYou is set when `protect` matches only because an
 	// opponent's item targets the seat itself and harms it (#7334's
 	// targetOnYouKinds), and nothing else on the stack or in combat
@@ -1249,6 +1255,7 @@ func (w *answerWindow) readStackEntries(g *game.Game, seat uuid.UUID, entries []
 			kinds := hitsBeyondTargets(g, seat, e)
 			w.surviveWide = w.surviveWide || kinds.Has(game.AnswerSurvive)
 			w.protectWide = w.protectWide || kinds.Has(game.AnswerProtect)
+			w.sacBeyond = w.sacBeyond || kinds.Has(game.AnswerSacOutlet)
 		}
 		if e.item != nil && abilityReaches(g, seat, e.item) {
 			kinds := sweepSavingKinds(abilitySweeps(g, e.item))

@@ -3966,7 +3966,9 @@ ModeWithPurpose(ModeDoing("Draw a card.", nil, draw), game.Purpose{Draws: 1, Ans
   its pick, a spell that can be copied onto new targets (storm), and a
   spell with a rider that can answer the window by itself: life for you, a
   creature token, a free cast, damage, life loss or a forced draw for an
-  opponent. A removal spell that returns something to
+  opponent. An activated row that only counters its pick declares it the same
+  way (`TestActivatedCountersDeclareCounters`); its costs are read for you. A
+  removal spell that returns something to
   the controller (Swords to Plowshares, Generous Gift) is still `remove`.
 - Protection for your own permanents is `survive` (indestructible, phase
   out), `protect` (hexproof, protection from a colour) or both, and a

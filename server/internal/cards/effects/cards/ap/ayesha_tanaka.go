@@ -29,6 +29,7 @@ func init() {
 		PrintedKeywords: []string{"banding"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}: Counter target activated ability from an artifact source unless that ability's controller pays {W}.",
+			Purpose: effects.ForTargets(effects.CountersTarget(0)),
 			Cost:    effects.TapCost(),
 			Targets: effects.TargetSpellOrAbility("target activated ability from an artifact source", effects.AnActivatedAbilityItem(), effects.OldB607FromAnArtifactSource()),
 			Effect:  effects.OldB883CounterActivatedAbilityUnlessItsControllerPays("{W}", "Ayesha Tanaka"),

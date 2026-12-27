@@ -5305,7 +5305,8 @@ These keep the verdict they had:
   can't be countered;
 - an announcement that answers anything besides `remove` and `value`;
 - a move with any target that can be countered, or that isn't on the stack;
-- a modal spell, and an activation (Glen Elendra Archmage's row);
+- a modal spell. An activation (Glen Elendra Archmage's row) kept it here
+  too; the amendment on activated counters below reads it;
 - Flusterstorm, left undeclared: its storm copies may choose new targets;
 - a cast whose payment gives up a permanent an opponent's item targets, or
   any permanent where `sac_outlet` matches otherwise (`paymentAnswers`):
@@ -5456,3 +5457,52 @@ finds the cards that hit past their target. The verdicts are in
 `answer_window_saves_source_only_test.go` (internal/legal), whose "a Murder
 at your other creature" cases fail without the change. Server-side only: no
 wire or snapshot change.
+
+### Amendment of 2026-12-27 (#7787): an activated counter that would do nothing holds no stop
+
+**The problem.** #7787 and #7805 read casts only. Glen Elendra Archmage or
+Disruptive Student still stopped its controller at a spell that can't be
+countered, or that their own counter already targets.
+
+**Decision.** An activation goes through `counterVerdict` too
+(`counterActivationVerdict`, `answer_window_counter_activation.go`), on the
+same terms: no verdict yet, not modal, and every target picked by a clause
+declared `Counters`. Its row declares it. An activation's payment can be
+worth making whatever the counter does, so these keep the verdict:
+
+- a permanent it sacrifices, returns or exiles, its own source included,
+  that `paymentAnswers` says could answer the window. That now includes one
+  given up under a targeted spell that also hits what it doesn't target
+  (Star of Extinction), for casts as well;
+- a source that sacrifices itself while blocking or blocked (owner answer 4
+  of ADR 0142);
+- a discard, when a permanent of the seat's or a card in its hand triggers
+  on one (madness, Glint-Horn Buccaneer);
+- a tapped creature at beginning of combat or declare attackers, where it
+  escapes a goad or a lure, and any tap a permanent of the seat's triggers on;
+- a removed counter that does something by itself (-1/-1, stun, shield);
+- a cost of any other kind, until someone reads it.
+
+**Channel** needs no rule of its own: Mirrorshell Crab discards only itself,
+from the hand, so only a discard trigger keeps its stop. The seat's own end
+step with too many cards in hand still offers it (#7543).
+
+**The seat's own activated counter counts** as its counter spell does in
+#7805 (`ownCounterAims`). An ability leaves the stack the same way whatever
+becomes of its source, and every player gets priority before the next item
+resolves, so the later window is the same. Another player's item
+above it still keeps the stop.
+
+**Declared** on 66 cards, three of which grant the ability (Equinox, Psychic
+Trance, Sunken Field). Left out: Goblin Artisans (it may draw instead), Ouphe
+Vandals (it also destroys the artifact), Glen Elendra Guardian (a forced
+draw), and three whose declared answers give them a verdict already, which
+this only fills in: Ertai, the Corrupted and Voidmage Prodigy (`sac_outlet`)
+and Vodalian Mage (`restrict`).
+
+**Tests.** `answer_window_counter_activation_test.go` (internal/legal), whose
+`false` cases fail without the call; one plays the later window through the
+engine from every seat. `TestActivatedCountersDeclareCounters`
+(internal/decks) fails on a row that declares it and does more, and on a
+plain one that doesn't declare it. Server-side only: no wire or snapshot
+change, and the smart-pass agreement fixture is unchanged.

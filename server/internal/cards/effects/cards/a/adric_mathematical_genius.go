@@ -33,6 +33,7 @@ func init() {
 			},
 			{
 				Label:   "Ultimate Sacrifice — {1}{U}, Sacrifice Adric: Counter target activated or triggered ability.",
+				Purpose: effects.ForTargets(effects.CountersTarget(0)),
 				Cost:    effects.Plus(effects.ManaCost("{1}{U}"), effects.SacrificeThis()),
 				Targets: effects.AbilityOnStack("target activated or triggered ability"),
 				Effect:  effects.CounterTheChosenSpell,

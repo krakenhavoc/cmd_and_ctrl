@@ -21,6 +21,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{U}{U}, {T}, Discard a card: Counter target creature spell.",
+			Purpose: effects.ForTargets(effects.CountersTarget(0)),
 			Cost:    effects.NemSpellshaperCost("{U}{U}"),
 			Targets: effects.TargetSpell("target creature spell", effects.Creature()),
 			Effect:  effects.CounterTheChosenSpell,
