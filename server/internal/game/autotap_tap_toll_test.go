@@ -67,3 +67,21 @@ func TestTapTollGiftFilters(t *testing.T) {
 		}
 	}
 }
+
+// tap73 (#8696): a teammate's "whenever an opponent taps" row charges
+// nothing (CR 102.3), and an opponent's still does.
+func TestTapTollOpponentsOnlySkipsATeammate(t *testing.T) {
+	me, mate := uuid.New(), uuid.New()
+	island := Card{Name: "Island", TypeLine: "Basic Land — Island"}
+	vorinclex := TapToll{Loss: true, OpponentsOnly: true}
+	if _, l, _ := tapTollOf([]boundTapToll{{toll: vorinclex, controller: mate, mate: true}}, &island, me, me); l {
+		t.Error("a teammate's Vorinclex: loss, want none")
+	}
+	if _, l, _ := tapTollOf([]boundTapToll{{toll: vorinclex, controller: mate}}, &island, me, me); !l {
+		t.Error("an opponent's Vorinclex: no loss, want one")
+	}
+	// Manabarbs hits every player, a teammate's included.
+	if d, _, _ := tapTollOf([]boundTapToll{{toll: TapToll{Damage: 1}, controller: mate, mate: true}}, &island, me, me); d != 1 {
+		t.Errorf("a teammate's Manabarbs: damage %d, want 1", d)
+	}
+}
