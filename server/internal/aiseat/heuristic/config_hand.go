@@ -420,6 +420,13 @@ type HandConfig struct {
 	// the lands that make mana alone, as #6702 did; the arena's
 	// `heuristic-filterlandsnone`.
 	KeepCountsFilterLands bool
+	// KeepReadsSplitHalves reads a split card in an opening hand by the
+	// halves it can be cast as from hand (mulligan_split.go, #8811): two
+	// Swamps cast Polluted Cistern's {1}{B} door, though the card's
+	// joined cost (CR 709.4b) is {1}{B}{4}{B}. It feeds the keep tests and
+	// the bottom pick's no-play cost. Off reads the joined cost, as
+	// before; the arena's `heuristic-without:KeepReadsSplitHalves`.
+	KeepReadsSplitHalves bool
 	// MulliganNoLandTo mulligans a hand with no land that makes mana
 	// while the hand the mulligan leads to holds at least this many
 	// cards, past MaxMulligans and the stop at six (#6702): a seven
@@ -583,6 +590,8 @@ func handDefaults(c *HandConfig) {
 	c.KeepCountsManaLands = true
 	// #7344: a filter land beside a land that pays it is a land.
 	c.KeepCountsFilterLands = true
+	// #8811: a split card is castable by a half.
+	c.KeepReadsSplitHalves = true
 	c.MulliganNoLandTo = 5
 	// #6702: a one-land six is mulliganed to five.
 	c.MulliganOneLandTo = 5
@@ -664,6 +673,7 @@ func handBaseline(c *HandConfig) {
 	// #6702: every land counted, and a no-land hand kept at six.
 	c.KeepCountsManaLands = false
 	c.KeepCountsFilterLands = false
+	c.KeepReadsSplitHalves = false
 	c.MulliganNoLandTo = 0
 	c.MulliganOneLandTo = 0
 	c.KeepCountsFastMana = false
