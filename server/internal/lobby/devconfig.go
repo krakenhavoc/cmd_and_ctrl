@@ -43,11 +43,15 @@ type clientConfigResponse struct {
 //
 // "emperor" is whether this server offers the Emperor option (#8523,
 // ADR 0250 §7). It follows emperorOffered.
+//
+// "star" is whether this server offers the Star option (#8524, ADR
+// 0252). It follows starOffered.
 type clientFeatures struct {
 	appenv.Features
 	Planechase     bool `json:"planechase"`
 	TwoHeadedGiant bool `json:"two_headed_giant"`
 	Emperor        bool `json:"emperor"`
+	Star           bool `json:"star"`
 }
 
 // clientConfig serves GET /config. Unauthenticated, mirroring
@@ -59,7 +63,7 @@ type clientFeatures struct {
 func clientConfig(c Config, w http.ResponseWriter, _ *http.Request) error {
 	return writeJSON(w, http.StatusOK, clientConfigResponse{
 		Env:      c.Env.String(),
-		Features: clientFeatures{Features: c.Features, Planechase: true, TwoHeadedGiant: twoHeadedGiantOffered, Emperor: emperorOffered},
+		Features: clientFeatures{Features: c.Features, Planechase: true, TwoHeadedGiant: twoHeadedGiantOffered, Emperor: emperorOffered, Star: starOffered},
 		Shops:    shopsOrEmpty(c.Shops),
 		Support:  c.Support,
 	})

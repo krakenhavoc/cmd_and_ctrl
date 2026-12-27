@@ -1817,6 +1817,10 @@ func (g *Game) start(key *[32]byte, mode startMode) error {
 	if len(g.Seats) < MinPlayers {
 		return ErrNotEnoughPlayers
 	}
+	// ADR 0252 §1: a Star table is five seats, and no other variant.
+	if err := g.checkStarStartLocked(); err != nil {
+		return err
+	}
 	// ADR 0250 §1: an Emperor table is two teams of three, and seats
 	// the table its own way, so it is asked first.
 	if err := g.checkEmperorStartLocked(); err != nil {

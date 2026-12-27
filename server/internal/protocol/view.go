@@ -3402,6 +3402,11 @@ type PlayerView struct {
 	// without the rule, and empty for an emperor between two generals.
 	// Public.
 	AttackNeighbours []string `json:"attack_neighbours,omitempty"`
+	// StarEnemies lists this player's two enemies at a Star table, the
+	// two players not seated next to them, fixed by the starting seats
+	// (ADR 0252 §2): the player wins once both have left. Omitted at
+	// every other table. Public.
+	StarEnemies []string `json:"star_enemies,omitempty"`
 	// Coolness is the player's coolness, a percentage (Rainbow Dash, S82
 	// #5458): omitted at 0%. Public: every viewer gets the same number.
 	Coolness int `json:"coolness,omitempty"`
@@ -14133,6 +14138,7 @@ func viewOfPlayer(g *game.Game, p *game.Player, ids *idStrings) PlayerView {
 		RangeOfInfluence:      g.RangeOfInfluenceLocked(p),
 		InRange:               g.InRangeIDsLocked(p),
 		AttackNeighbours:      g.AttackNeighbourIDsLocked(p),
+		StarEnemies:           g.StarEnemyIDsLocked(p),
 		Coolness:              p.Coolness,
 		HeadChef:              g.HeadChef != uuid.Nil && g.HeadChef == p.ID,
 		Guild:                 g.GuildForEffect(p.ID),
@@ -18397,6 +18403,9 @@ type TableSettingsView struct {
 	// Emperor is the Emperor option (CR 809, ADR 0250): omitted when off.
 	// Fixed once the game is active.
 	Emperor bool `json:"emperor,omitempty"`
+	// Star is the Star option (ADR 0252): omitted when off. Fixed once
+	// the game is active.
+	Star bool `json:"star,omitempty"`
 	// Format is the table's format (ADR 0222 §1): "standard", or
 	// omitted for Commander, the default, so a Commander table's wire
 	// is what it was. Fixed once the game is active.
@@ -18540,6 +18549,7 @@ func viewOfTableSettings(s game.TableSettings) *TableSettingsView {
 		Archenemy:      s.Archenemy,
 		TwoHeadedGiant: s.TwoHeadedGiant,
 		Emperor:        s.Emperor,
+		Star:           s.Star,
 		Format:         string(storedFormatOf(s)),
 		BestOf:         storedBestOfOf(s),
 		Casual:         s.Casual,
