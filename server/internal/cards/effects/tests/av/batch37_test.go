@@ -94,7 +94,7 @@ func TestB37SkyknightVanguardMakesATappedAttackingSoldier(t *testing.T) {
 	})
 
 	effectstest.DeclareAttack(t, g, opp.ID, vanguard)
-	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.PassAndSettleAttackSplit(t, g, me.ID)
 
 	tokens := effectstest.B33AttackingTokensNamed(g, me.ID, opp.ID, "Soldier")
 	if len(tokens) != 1 {

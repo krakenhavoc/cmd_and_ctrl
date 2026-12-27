@@ -1,6 +1,8 @@
 package effects
 
 import (
+	"strings"
+
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
@@ -106,32 +108,13 @@ func meldPartnerFor(g *game.Game, src, controller uuid.UUID, partner, partnerTyp
 // whenThisAttacksTokensTappedAndAttacking is the Hanweir pair's attack
 // trigger, on Hanweir Garrison and on the permanent it melds into:
 // "Whenever this creature attacks, create N <template> tokens that are
-// tapped and attacking." The tokens attack the player or permanent the
-// source attacked, read off the attack EVENT at trigger time and
-// carried on the item (CR 506.4's defending player is fixed at
-// declaration), and were never declared as attackers, so "whenever a
-// creature attacks" does not fire for them (CR 508.4) — the source's
-// own trigger included. A defender that has left the game by
-// resolution gets no tokens rather than tokens attacking nobody.
+// tapped and attacking." The controller chooses what each token attacks,
+// what the source attacked asked about first, and the tokens were never
+// declared as attackers, so "whenever a creature attacks" does not fire
+// for them (CR 508.4), the source's own trigger included.
 func WhenThisAttacksTokensTappedAndAttacking(label, template string, n int) game.TriggeredAbility {
-	return game.TriggeredAbility{
-		Watches:   []game.EventKind{game.EventAttack},
-		AppliesTo: ThisAttacked,
-		Key:       label,
-		Build: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {
-			item := game.NewTriggeredItem(source, label)
-			item.Params.Player = B17DefendingPlayer(g, ev)
-			return item
-		},
-		Effect: func(g *game.Game, item *game.StackItem) error {
-			defender := item.Params.Player
-			if defender == uuid.Nil {
-				return nil
-			}
-			tmpl := TokenCard(template)
-			tmpl.Tapped = true
-			tmpl.AttackingTarget = defender
-			return CreateToken{Controller: item.Controller, Template: tmpl, N: n}.Apply(NewContext(g, item))
-		},
-	}
+	name, _, _ := strings.Cut(label, " — ")
+	return WheneverThisAttacks(label, func(g *game.Game, item *game.StackItem) error {
+		return TappedAttackingTokensOfYourChoice(NewContext(g, item), name, TokenCard(template), n)
+	})
 }

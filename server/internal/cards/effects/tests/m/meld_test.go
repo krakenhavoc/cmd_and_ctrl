@@ -422,7 +422,7 @@ func TestHanweirBattlementsMeldsWithTheGarrisonAndTheTownshipAttacks(t *testing.
 		t.Errorf("mana value %d, want 3 ({2}{R} + a land's none)", mv)
 	}
 	effectstest.DeclareAttack(t, g, opp.ID, township.InstanceID)
-	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.PassAndSettleAttackSplit(t, g, me.ID)
 	horrors := 0
 	for _, c := range g.Battlefield.Cards {
 		if c.Name == "Eldrazi Horror" && c.Controller == me.ID {
