@@ -246,6 +246,11 @@ func (p *Policy) keepsCounter(st *state, m legal.Move) bool {
 		}
 		v, war, ok := st.counterThreatOf(p.cfg, sc)
 		bar := p.cfg.KeepCounterThreat * reserve * float64(cards) / float64(max(st.countersAt[t.ID], 1))
+		if ok && war && p.warGuardsLethal(st, sc) {
+			// bot241 (counter_war_lethal.go): it would save this
+			// turn's kill.
+			return false
+		}
 		if ok && war && st.warStakeKept(p.cfg, sc, bar) {
 			// #8483 (counter_war_stake.go): the bot's spell it would
 			// save is worth less than the counter kept.
