@@ -26,7 +26,7 @@ func init() {
 		Name:         "Voldaren Ambusher",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.On(game.EventETB, effects.AllOf(effects.Self, func(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.Targeting(effects.WhenThisEntersIf(effects.AllOf(func(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.OpponentLifeLostThisTurn(g, source.Controller) > 0
 			}), label, func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)

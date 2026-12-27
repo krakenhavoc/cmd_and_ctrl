@@ -3678,6 +3678,13 @@ type handNeed struct {
 	card uuid.UUID
 	pips [5]int
 	mv   int
+	// sigLocked marks a signature spell its caster can't cast now: no
+	// Oathbreaker of theirs that unlocks it is on the battlefield (tap72,
+	// #8677). sigOathbreaker is the one that would (uuid.Nil: any of
+	// theirs). The wish drops it unless the payment is for that
+	// Oathbreaker (withoutShutSignatures).
+	sigLocked      bool
+	sigOathbreaker uuid.UUID
 }
 
 // handNeedsFor is the cards whose colours the generic recruit may hold
@@ -3726,6 +3733,10 @@ func handNeedsFor(g *Game, controller uuid.UUID) []handNeed {
 				continue
 			}
 			n := handNeed{card: c.InstanceID}
+			if c.SignatureSpell() {
+				n.sigOathbreaker = g.signatureSpellOathbreakerLocked(&c)
+				n.sigLocked = !g.controlsOathbreakerLocked(controller, n.sigOathbreaker)
+			}
 			colored := false
 			for _, r := range parsed.Required {
 				for _, opt := range r.Options {

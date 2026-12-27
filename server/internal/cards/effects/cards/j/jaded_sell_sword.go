@@ -23,7 +23,7 @@ func init() {
 		ReadsManaSpent: game.ReadsPoolManaOnly,
 		Completeness:   effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.AllOf(effects.Self, func(_ game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			effects.WhenThisEntersIf(effects.AllOf(func(_ game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return source.ManaSpentToCast().FromTreasure()
 			}), "Jaded Sell-Sword — first strike and haste until end of turn", func(g *game.Game, item *game.StackItem) error {
 				if effects.SourceIsNewObject(g, item) || !effects.OnBattlefield(g, item.SourceCardID) {

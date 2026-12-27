@@ -47,7 +47,7 @@ func TrialBounceBlockersAndBlocked(item *game.StackItem, ctx *Context) error {
 // the creature is on the battlefield), and once triggered it resolves
 // whatever the graveyard holds then (no intervening-if recheck, CR 603.4).
 func ThresholdEntersTrigger(label string, effect Effect) game.TriggeredAbility {
-	return On(game.EventETB, AllOf(Self, func(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+	return WhenThisEntersIf(AllOf(func(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 		return FraThresholdMet(g, source.Controller)
 	}), label, effect)
 }

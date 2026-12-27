@@ -714,6 +714,15 @@ type CastSpellParams struct {
 	// payload chooses a random discard.
 	engineDiscards []uuid.UUID
 
+	// lifeOwed is the life this cast pays besides its mana and its
+	// Phyrexian symbols (tap71, #8664): the additional cost's fixed and X
+	// life, an alternative cost's life, a commander tax paid in life and
+	// a target's life tax, the sum castSpellLocked checks against CR
+	// 119.4. The auto-tap comes off its pain budget (applyAutoTapLocked,
+	// #7937's lifeOwed), so the click never takes the caster to 0. A
+	// BUDGET input set by castSpellLocked, never by a payload.
+	lifeOwed int
+
 	// AssistPlayer is the player the caster asks to help pay the
 	// generic mana of a spell with assist (CR 702.132a, ADR 0150 §4).
 	// Must be another player still in the game, and the spell must have
@@ -1827,6 +1836,13 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 			)
 			return targetTaxRefusal(targetTaxLines, targetTax)
 		}
+	}
+	// tap71 (#8664): every life cost of this cast but its Phyrexian
+	// symbols (applyAutoTapLocked strikes those itself), for the
+	// auto-tap's pain budget.
+	params.lifeOwed = commanderLife + targetTax + planLife(costPlan, params.XValue)
+	if alt != nil {
+		params.lifeOwed += alt.Life
 	}
 	// #1727, CR 118.3: one permanent pays one sacrifice. The
 	// alternative cost's sacrifice (AltCostIDs) and the additional
@@ -3495,7 +3511,7 @@ func (g *Game) applyAutoTapLocked(p *Player, card Card, params CastSpellParams) 
 	// can reach it today. Once the plan exists the two agree: it funds
 	// every symbol it did not strike, so the payment's own pass ranks
 	// the struck one unpayable and strikes it again.
-	cost, _, err = g.strikePhyrexianLifeLocked(p, card.Name, cost, g.WithSpellNumberForEffect(ManaSpendForCastParams(card, params).PaidBy(p.ID)), params.PhyrexianLife, nil)
+	cost, phyrexianLife, err := g.strikePhyrexianLifeLocked(p, card.Name, cost, g.WithSpellNumberForEffect(ManaSpendForCastParams(card, params).PaidBy(p.ID)), params.PhyrexianLife, nil)
 	if err != nil {
 		return nil
 	}
@@ -3534,7 +3550,12 @@ func (g *Game) applyAutoTapLocked(p *Player, card Card, params CastSpellParams) 
 	// clone before anything here is tapped, so a refusal leaves no land
 	// tapped and no mana floating. ADR 0074 amendment: with a plan
 	// without trigger mana as the fallback (autoTapFundedLocked).
-	plan, short, ok := g.autoTapFundedLocked(p, cost, params.XValue, spendCtx, excluded, WantedManaSourcesFor(card))
+	//
+	// tap71 (#8664): the life the cast pays besides its mana comes off
+	// the plan's pain budget, as an activation's does (#7937), so City of
+	// Brass never pays the last pip of a Toxic Deluge that leaves 0.
+	planCtx := spendCtx.WithLifeOwed(phyrexianLife + params.lifeOwed)
+	plan, short, ok := g.autoTapFundedLocked(p, cost, params.XValue, planCtx, excluded, WantedManaSourcesFor(card))
 	if !ok {
 		return &InsufficientManaError{Missing: p.ManaPool.MissingFor(cost, params.XValue, spendCtx)}
 	}

@@ -34,7 +34,7 @@ func init() {
 				return effects.B18OpponentDiscarded(ev, source, g)
 			}, "Tourach — put a +1/+1 counter on Tourach", effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
 			effects.Targeting(
-				effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedAtLeast(1)),
+				effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedAtLeast(1)),
 					"Tourach — target opponent discards two cards at random",
 					func(g *game.Game, item *game.StackItem) error {
 						ctx := effects.NewContext(g, item)

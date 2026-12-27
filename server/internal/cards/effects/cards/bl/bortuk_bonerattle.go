@@ -30,7 +30,7 @@ func init() {
 		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.On(game.EventETB, effects.AllOf(effects.Self, effects.CrestingMosasaurusYouCastIt),
+				effects.WhenThisEntersIf(effects.AllOf(effects.CrestingMosasaurusYouCastIt),
 					"Bortuk Bonerattle — return target creature card from your graveyard to the battlefield or your hand",
 					bortukBonerattleReturn),
 				effects.TargetCardInGraveyard("target creature card in your graveyard", effects.Creature(), effects.YouOwn())),

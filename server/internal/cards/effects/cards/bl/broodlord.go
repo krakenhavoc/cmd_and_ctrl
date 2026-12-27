@@ -25,8 +25,8 @@ func init() {
 		XMatters:                   true,
 		EntersWithCountersFromCast: []game.EntryCountersFromCast{effects.XCounters(game.CounterPlusOne)},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-				return effects.Self(ev, source, lki, g) && source.CastX() >= 5
+			effects.WhenThisEntersIf(func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+				return source.CastX() >= 5
 			}, "Broodlord — ravenous: X was 5 or more, draw a card", effects.Do(effects.DrawCards{N: 1})),
 			{
 				Watches:   []game.EventKind{game.EventETB},

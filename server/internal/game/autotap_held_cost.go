@@ -56,7 +56,7 @@ type handNeedMemo struct {
 // once: per pass when the wish reads a pass's memo, per payment otherwise.
 func (w *autoTapWish) handNeeds(g *Game, controller uuid.UUID) []handNeed {
 	if w == nil {
-		return handNeedsFor(g, controller)
+		return withoutShutSignatures(g, controller, uuid.Nil, handNeedsFor(g, controller))
 	}
 	if w.needs == nil || w.needs.g != g || w.needs.controller != controller {
 		if m := w.sources; m != nil && m.g == g {
@@ -65,7 +65,36 @@ func (w *autoTapWish) handNeeds(g *Game, controller uuid.UUID) []handNeed {
 			w.needs = newHandNeedMemo(g, controller)
 		}
 	}
-	return withoutPaid(w.needs.needs, w.paidCard())
+	return withoutShutSignatures(g, controller, w.paidCard(), withoutPaid(w.needs.needs, w.paidCard()))
+}
+
+// withoutShutSignatures is `needs` less each signature spell `controller`
+// can't cast now (tap72, #8677; tap67's heldSignatureShutLocked for the
+// held judge, #8600): one with no Oathbreaker of theirs out to unlock
+// it, unless `paid` is that Oathbreaker, which unlocks it once it
+// resolves. The generic recruit held a colour back for it, so a shut
+// signature spell changed which source paid.
+//
+// Caller must hold g.mu.
+func withoutShutSignatures(g *Game, controller, paid uuid.UUID, needs []handNeed) []handNeed {
+	var out []handNeed
+	for i := range needs {
+		n := &needs[i]
+		if !n.sigLocked || g.paysForOwnOathbreakerLocked(controller, paid, n.sigOathbreaker) {
+			if out != nil {
+				out = append(out, *n)
+			}
+			continue
+		}
+		if out == nil {
+			out = make([]handNeed, 0, len(needs)-1)
+			out = append(out, needs[:i]...)
+		}
+	}
+	if out == nil {
+		return needs
+	}
+	return out
 }
 
 // heldCardMemo is handNeedMemo for the held cards' judge, which a payment

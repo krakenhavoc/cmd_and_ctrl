@@ -25,7 +25,7 @@ func init() {
 		Name:         "Strongbox Raider",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.AllOf(effects.Self, effects.TmcB6YouAttackedThisTurn),
+			effects.WhenThisEntersIf(effects.AllOf(effects.TmcB6YouAttackedThisTurn),
 				"Strongbox Raider — Raid: exile the top two cards of your library, choose one of them, you may play it until the end of your next turn",
 				effects.Do(effects.If{Cond: effects.AvatarB11CondYouAttacked{}, Then: []effects.Applier{
 					effects.Instruction(effects.StdB15ExileTopTwoChooseOnePlay),

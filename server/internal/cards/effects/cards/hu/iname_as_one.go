@@ -28,8 +28,8 @@ func init() {
 		Name:         "Iname as One",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-				return effects.B06SelfETB(ev, source, lki, g) && effects.B30CastFromHand(g, source.InstanceID)
+			effects.WhenThisEntersIf(func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+				return effects.B30CastFromHand(g, source.InstanceID)
 			}, "Iname as One — you may search your library for a Spirit permanent card, put it onto the battlefield, then shuffle", effects.OldB587InameSearch),
 			effects.Targeting(effects.Optional(
 				effects.WhenThisDies("Iname as One — you may exile it; if you do, return target Spirit permanent card from your graveyard to the battlefield", effects.OldB587InameDies),

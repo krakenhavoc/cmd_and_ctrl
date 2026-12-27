@@ -30,7 +30,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"reach"},
 		OptionalCosts:   []game.AdditionalCost{effects.OptionalCollectEvidence(6)},
-		Triggered: []game.TriggeredAbility{effects.Targeting(effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisEvidenceCollected),
+		Triggered: []game.TriggeredAbility{effects.Targeting(effects.WhenThisEntersIf(effects.AllOf(effects.ThisEvidenceCollected),
 			"Vitu-Ghazi Inspector — if evidence was collected, put a +1/+1 counter on target creature and gain 2 life",
 			effects.Do(effects.Instruction(func(ctx *effects.Context) error { return effects.PlusOneCounterOnTheTarget(ctx.Game, ctx.Item) }), effects.GainLife{Amount: 2})),
 			effects.TargetCreature("target creature"))},

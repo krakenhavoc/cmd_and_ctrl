@@ -53,9 +53,7 @@ func init() {
 // marked Enters, the promise TestEntersRowsMatchOnlyTheirOwnEntry probes
 // and the trigger-order check reads (#8488).
 func jackedRabbitRavenousDraw() game.TriggeredAbility {
-	t := effects.On(game.EventETB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-		return effects.Self(ev, source, lki, g) && source.CastX() >= 5
+	return effects.WhenThisEntersIf(func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+		return source.CastX() >= 5
 	}, "Jacked Rabbit — ravenous: X was 5 or more, draw a card", effects.Do(effects.DrawCards{N: 1}))
-	t.Enters = true
-	return t
 }

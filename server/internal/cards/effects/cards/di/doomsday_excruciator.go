@@ -35,7 +35,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.AllOf(effects.Self, doomsdayExcruciatorWasCast),
+			effects.WhenThisEntersIf(effects.AllOf(doomsdayExcruciatorWasCast),
 				"Doomsday Excruciator — each player exiles all but the bottom six cards of their library face down",
 				doomsdayExcruciatorExile),
 			effects.AtYourUpkeep("Doomsday Excruciator — draw a card", effects.Do(effects.DrawCards{N: 1})),

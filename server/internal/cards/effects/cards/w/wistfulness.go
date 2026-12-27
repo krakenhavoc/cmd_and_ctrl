@@ -33,14 +33,14 @@ func init() {
 		},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.On(game.EventETB, effects.AllOf(effects.Self, effects.DeceitSpent("G")),
+				effects.WhenThisEntersIf(effects.AllOf(effects.DeceitSpent("G")),
 					"Wistfulness — exile target artifact or enchantment an opponent controls",
 					func(g *game.Game, item *game.StackItem) error {
 						return effects.ExileTheFirstTargetIfLegal(effects.NewContext(g, item))
 					}),
 				effects.TargetPermanent("target artifact or enchantment an opponent controls",
 					effects.Or(effects.Artifact(), effects.Enchantment()), effects.OpponentControls())),
-			effects.On(game.EventETB, effects.AllOf(effects.Self, effects.DeceitSpent("U")),
+			effects.WhenThisEntersIf(effects.AllOf(effects.DeceitSpent("U")),
 				"Wistfulness — draw two cards, then discard a card",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.DrawThenDiscard(g, item.Controller, item.SourceCardID, 2, 1, "")

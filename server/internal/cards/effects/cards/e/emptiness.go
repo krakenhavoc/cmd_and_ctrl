@@ -40,12 +40,12 @@ func init() {
 		},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.On(game.EventETB, effects.AllOf(effects.Self, effects.DeceitSpent("W")),
+				effects.WhenThisEntersIf(effects.AllOf(effects.DeceitSpent("W")),
 					"Emptiness — return target creature card with mana value 3 or less from your graveyard to the battlefield",
 					effects.ReturnFirstLegalGraveyardTargetToBattlefield),
 				effects.TargetCardInGraveyard("target creature card with mana value 3 or less from your graveyard", effects.YouOwn(), effects.Creature(), effects.ManaValueLE(3))),
 			effects.Targeting(
-				effects.On(game.EventETB, effects.AllOf(effects.Self, effects.DeceitSpent("B")),
+				effects.WhenThisEntersIf(effects.AllOf(effects.DeceitSpent("B")),
 					"Emptiness — put three -1/-1 counters on up to one target creature",
 					emptinessCounters),
 				effects.TargetCreature("up to one target creature").WithCount(0, 1)),

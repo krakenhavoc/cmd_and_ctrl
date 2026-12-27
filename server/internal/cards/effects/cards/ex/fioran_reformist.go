@@ -39,8 +39,8 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.InterveningIf(
 				effects.CondBoard{Name: "a player is the monarch", Test: func(ctx *effects.Context) bool { return ctx.Game.Monarch != uuid.Nil }},
-				effects.On(game.EventETB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-					return effects.Self(ev, source, lki, g) && g.Monarch != uuid.Nil
+				effects.WhenThisEntersIf(func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+					return g.Monarch != uuid.Nil
 				}, "Fioran Reformist — if a player is the monarch, get rid of the monarchy", func(g *game.Game, _ *game.StackItem) error {
 					g.ClearMonarchForEffect()
 					return nil

@@ -27,7 +27,7 @@ func init() {
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{4}")},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedAtLeast(1)),
+				effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedAtLeast(1)),
 					"Tazeem Roilmage — kicked, return target instant or sorcery card from your graveyard to your hand",
 					func(g *game.Game, item *game.StackItem) error {
 						return effects.ReturnLegalGraveyardTargetsToHand(effects.NewContext(g, item))

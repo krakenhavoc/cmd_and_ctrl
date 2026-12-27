@@ -49,7 +49,7 @@ func WheneverThisAttacksIfDescend(n int, label string, effect Effect) game.Trigg
 // Scavenger, Council of Echoes): checked as it enters and again as the
 // trigger resolves (CR 603.4).
 func WhenThisEntersIfDescend(n int, label string, effect Effect) game.TriggeredAbility {
-	return InterveningIf(CondDescend{N: n}, On(game.EventETB, AllOf(Self, DescendHolds(n)), label, effect))
+	return InterveningIf(CondDescend{N: n}, WhenThisEntersIf(AllOf(DescendHolds(n)), label, effect))
 }
 
 // CondDescended is "if you descended this turn" (CR 700.11: a permanent

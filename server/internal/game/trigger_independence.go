@@ -776,6 +776,16 @@ var keyedBodyFootprints = map[string][]FootprintStep{
 	// same object on the battlefield, writes only a +1/+1 pinned to it,
 	// and registering the record emits no event (trig60).
 	exaltedPumpBody.key: {{Kind: FootprintPumpObject, N: 1}},
+	// CR 702.121a: "it gets +1/+1 until end of turn for each opponent you
+	// attacked with a creature this combat" (resolveMeleeLocked), for the
+	// melee creature pinned in Params.Object. The count is read from this
+	// combat's attack records, which no item on the stack adds to (a
+	// creature put onto the battlefield attacking is no record) and which
+	// keep a player who has left the game, so like exalted it reads only
+	// whether that creature is still the same object on the battlefield
+	// and writes only a +N/+N pinned to it (#8683). Melee beside battle
+	// cry, or beside another described pump, then asks for no order.
+	meleePumpBody.key: {{Kind: FootprintPumpObject, N: 1}},
 	// CR 702.93a, CR 702.79a: "return it to the battlefield under its
 	// owner's control with a +1/+1 [-1/-1] counter on it"
 	// (resolveDiesReturn), and Hound of Urabrask's oildying (#8284).
@@ -846,6 +856,14 @@ type FootprintStep struct {
 	// once it has left, the amount is its frozen last-known value and
 	// nothing another item does can change it (#3013).
 	AmountFromSubject bool
+	// AmountFromSourcePower marks a FootprintDamageEachOpponent step
+	// whose amount is the item's source's power through the layers as
+	// the item resolves (Giggling Skitterspike: "it deals damage equal
+	// to its power to each opponent", #8659). N is unused. The check
+	// reads the source and its characteristics, so a pump or counter on
+	// it, or a change a power-setting static could see, still asks
+	// (footprintSourcePowerLocked).
+	AmountFromSourcePower bool
 	// Cond is the state a FootprintCondition step reads, with N its
 	// threshold where it has one.
 	Cond FootprintCond
@@ -2065,9 +2083,13 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	if (b.graveyardReads && graveyardConditionSees(a)) || (b.graveyardGrowOnly && g.graveyardMayShrinkLocked(a, b.controller)) {
 		return triggerOrderWhy{reason: TriggerOrderReasonCondition, card: g.whyCardNameLocked(b.source)}
 	}
-	// A tie on one object asks, whatever the two do to it.
+	// A tie on one object asks, whatever the two do to it, unless both
+	// only pump it (pumpsCommuteOn).
 	for _, id := range sortedIDs(a.writes) {
 		if b.writes[id] || b.reads[id] {
+			if pumpsCommuteOn(a, b, id) {
+				continue
+			}
 			return triggerOrderWhy{reason: TriggerOrderReasonObjectTie, card: g.whyCardNameLocked(id), both: b.writes[id]}
 		}
 	}
@@ -2117,6 +2139,40 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 		}
 	}
 	return triggerOrderWhy{}
+}
+
+// pumpOnlySteps are the steps that do nothing but give a creature a
+// positive +N/+N until end of turn (each declares itself only for a pump
+// that is not negative): a layer-7c record that emits no event. Doubling
+// a power is not one: it reads the power it doubles.
+var pumpOnlySteps = map[FootprintKind]bool{
+	FootprintPumpSource: true, FootprintPumpObject: true, FootprintPumpOtherAttackers: true,
+}
+
+// pumpOnlyAccess reports an item whose every step is a pumpOnlySteps step.
+func pumpOnlyAccess(a *triggerAccess) bool {
+	if len(a.steps) == 0 || a.rules || len(a.countersOn) > 0 {
+		return false
+	}
+	for _, s := range a.steps {
+		if !pumpOnlySteps[s.Kind] {
+			return false
+		}
+	}
+	return true
+}
+
+// pumpsCommuteOn reports two items that both only pump id (#8683): two
+// battle cries pumping the same third attacker, battle cry and melee on the
+// melee creature, exalted beside a pump of the lone attacker. Each adds a
+// +N/+N in layer 7c, which adds the same whichever is applied first (CR
+// 613.4c), and neither reads the creature but to find it: a positive pump
+// kills nothing between them and registers no event, and a pump of a
+// creature whose own abilities shape the rules (pumpRules) or a power read
+// elsewhere is handled by the rules above. So the order leaves the same
+// creature in either case.
+func pumpsCommuteOn(a, b *triggerAccess, id uuid.UUID) bool {
+	return a.pumped[id] && b.pumped[id] && pumpOnlyAccess(a) && pumpOnlyAccess(b)
 }
 
 // boardConditionSees reports whether what a does can change a board
@@ -2823,6 +2879,7 @@ func footprintReveals(steps []FootprintStep) bool {
 			FootprintUntapLandsYouControl, FootprintDamageTargetPlayer, FootprintExileDeadCardWithSource, FootprintExileDiscardedCard, FootprintExileEventAttacker,
 			FootprintWardTax, FootprintAddMana, FootprintEventAttackerDamagesController, FootprintProliferate,
 			FootprintPumpOtherAttackers, FootprintSubjectDamagesTarget,
+			FootprintSwitchTargetsPT, FootprintBasePTTargets, FootprintExileDeadCard,
 			FootprintRemoveCounterFromSource, FootprintCopyTriggeringSpell:
 			// A copied spell is public; what its token's entry does is in
 			// the steps as folded.
@@ -2857,6 +2914,7 @@ func footprintDecides(steps []FootprintStep) bool {
 			FootprintUntapLandsYouControl, FootprintDamageTargetPlayer, FootprintExileDeadCardWithSource, FootprintExileDiscardedCard, FootprintDamagedPlayerMills,
 			FootprintExileEventAttacker, FootprintEventAttackerDamagesController, FootprintExileBottomEachOpponent,
 			FootprintPumpOtherAttackers, FootprintSubjectDamagesTarget,
+			FootprintSwitchTargetsPT, FootprintBasePTTargets, FootprintExileDeadCard,
 			FootprintDamagedPlayerExilesTop, FootprintRemoveCounterFromSource, FootprintCopyTriggeringSpell:
 		case FootprintAddMana:
 			// The colour of "one mana of any color" is picked as it
@@ -3039,7 +3097,7 @@ func (g *Game) markRulesLocked(a *triggerAccess) {
 		}
 	}
 	for id := range a.pumped {
-		if !a.writes[id] && !g.objectInertLocked(id) {
+		if !a.writes[id] && !g.pumpInertLocked(id) {
 			a.pumpRules = true
 		}
 	}
@@ -3110,6 +3168,13 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		}
 		a.emit(EventChangeLife)
 	case FootprintDamageEachOpponent:
+		n := s.N
+		if s.AmountFromSourcePower {
+			var ok bool
+			if n, ok = g.footprintSourcePowerLocked(a, t); !ok {
+				return false
+			}
+		}
 		if !g.footprintDamageSourceLocked(a, t.SourceCardID) {
 			return false
 		}
@@ -3118,7 +3183,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 				continue
 			}
 			a.life[p.ID] |= lifeDown
-			a.lifeLoss[p.ID] += s.N
+			a.lifeLoss[p.ID] += n
 		}
 		a.emit(EventDealDamage, EventChangeLife)
 	case FootprintDamageController:
@@ -3987,6 +4052,10 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		return g.addPumpOtherAttackersLocked(a, t)
 	case FootprintSubjectDamagesTarget:
 		return g.addSubjectDamagesTargetLocked(a, t)
+	case FootprintSwitchTargetsPT, FootprintBasePTTargets:
+		return g.addTargetPTLocked(a, s, targets)
+	case FootprintExileDeadCard:
+		return g.addExileDeadCardLocked(a, t)
 	case FootprintPumpSource, FootprintDoubleSourcePower:
 		// resolveProwess: nothing for a source that left, or left and
 		// came back as a new object (CR 400.7); otherwise a layer-7c
@@ -4262,6 +4331,52 @@ func (g *Game) objectInertLocked(id uuid.UUID) bool {
 		d = &rest
 	}
 	global, own := defBearsRules(d)
+	return !global && !own
+}
+
+// pumpInertLocked reports an object a pump can't reach past: one
+// objectInertLocked calls inert, or one whose only own-rules slot is
+// trigger doublers that each read no power or toughness
+// (TriggerDoubler.ReadsNoPowerToughness, #8671). A pump changes only
+// power and toughness and emits no event, so such a doubler doubles the
+// same triggers before it as after it. Every other change to the object
+// still goes through objectInertLocked: once a destroy or a bounce takes
+// the doubler away, it doubles nothing.
+//
+// Caller must hold g.mu.
+func (g *Game) pumpInertLocked(id uuid.UUID) bool {
+	if g.objectInertLocked(id) {
+		return true
+	}
+	c, ok := g.LookupCardForEffect(id)
+	if !ok || Unimplemented(c) || c.AttachedTo.ID != uuid.Nil || len(c.GrantedAbilities) > 0 {
+		return false
+	}
+	if g.Battlefield != nil {
+		for i := range g.Battlefield.Cards {
+			if g.Battlefield.Cards[i].AttachedTo.ID == id {
+				return false
+			}
+		}
+	}
+	d := catalogDef(catalogAbilityKeyOf(&c))
+	if d == nil || len(d.TriggerDoublers) == 0 {
+		return false
+	}
+	for i := range d.TriggerDoublers {
+		if !d.TriggerDoublers[i].ReadsNoPowerToughness {
+			return false
+		}
+	}
+	rest := *d
+	rest.TriggerDoublers = nil
+	if g.Battlefield != nil && g.Battlefield.Contains(id) && len(rest.Replacements) > 0 && allEntryOnly(rest.Replacements) {
+		rest.Replacements = nil
+	}
+	if len(rest.Static) > 0 && allReachOnlyTheirSource(rest.Static) {
+		rest.Static = nil
+	}
+	global, own := defBearsRules(&rest)
 	return !global && !own
 }
 
@@ -5722,7 +5837,7 @@ func (g *Game) writtenObjectsRippleLocked(written map[uuid.UUID]bool) bool {
 	return false
 }
 
-// damageRecordCardFields are the Card fields that only record damage
+// recordOnlyCardFields are the Card fields that only record damage
 // already dealt: whom the card has dealt damage to, and which sources
 // dealt the damage marked on it. Such a record names an object without
 // following it: changing the object, or moving it, neither changes the
@@ -5730,15 +5845,25 @@ func (g *Game) writtenObjectsRippleLocked(written map[uuid.UUID]bool) bool {
 // the check cannot describe, or a rules slot that makes the board opaque).
 // So it is no ripple. Before #7455 a creature that had once attacked Ral,
 // Crackling Wit made every later loyalty counter on him ask.
-var damageRecordCardFields = map[string]bool{"DealtDamageThisGame": true, "MarkedBySource": true}
+//
+// A block assignment is the same (#8683): BlockingTarget and AlsoBlocking
+// name the attackers a creature blocks, and pumping one of them, putting a
+// counter on it or even moving it changes nothing the assignment does
+// between two resolutions. Whatever reads who blocks whom (rampage's
+// count, Gang of Elk's) declares that read itself. Before this, every batch of two
+// different items that touched a blocked attacker asked, because the
+// creature blocking it named it: two bushido triggers of attackers, or a
+// "whenever this becomes blocked" pump beside another trigger.
+var recordOnlyCardFields = map[string]bool{"DealtDamageThisGame": true, "MarkedBySource": true,
+	"BlockingTarget": true, "AlsoBlocking": true}
 
 // cardMentionsAnyID is mentionsAnyID over a card's fields, less
-// damageRecordCardFields.
+// recordOnlyCardFields.
 func cardMentionsAnyID(c *Card, ids map[uuid.UUID]bool, seen map[uintptr]bool) bool {
 	v := reflect.ValueOf(c).Elem()
 	ty := v.Type()
 	for i := 0; i < v.NumField(); i++ {
-		if !damageRecordCardFields[ty.Field(i).Name] && mentionsAnyID(v.Field(i), ids, seen) {
+		if !recordOnlyCardFields[ty.Field(i).Name] && mentionsAnyID(v.Field(i), ids, seen) {
 			return true
 		}
 	}
@@ -5953,6 +6078,22 @@ var cardDefFieldClass = map[string]defFieldClass{
 	"GameActionReplacements": defFieldRules, "DiceModifiers": defFieldRules,
 }
 
+// combatDamageOnly reports "can't be prevented" statics that each cover
+// only combat damage (Frenzied Baloth; Questing Beast's, for creatures
+// its controller controls). Combat damage is dealt only in the combat
+// damage step, by attacking and blocking creatures; the damage a
+// resolving trigger deals is noncombat damage. So such a static changes
+// nothing an item of a trigger batch does, and the check reads past it
+// (#8682).
+func combatDamageOnly(sts []UnpreventableDamageStatic) bool {
+	for i := range sts {
+		if sts[i].Scope != UnpreventableCombat && sts[i].Scope != UnpreventableCombatByYourCreatures {
+			return false
+		}
+	}
+	return len(sts) > 0
+}
+
 // defBearsRules reports whether a definition has a rules slot set
 // (global: the board is opaque) or an own-rules slot set (own: changing
 // this permanent changes the rules).
@@ -5962,6 +6103,9 @@ func defBearsRules(d *CardDef) (global, own bool) {
 	for i := 0; i < v.NumField(); i++ {
 		f := ty.Field(i)
 		if !f.IsExported() || v.Field(i).IsZero() {
+			continue
+		}
+		if f.Name == "DamageCantBePrevented" && combatDamageOnly(d.DamageCantBePrevented) {
 			continue
 		}
 		switch class, ok := cardDefFieldClass[f.Name]; {
