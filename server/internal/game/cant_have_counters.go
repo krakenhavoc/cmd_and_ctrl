@@ -95,7 +95,7 @@ func (g *Game) counterPlacementRefusedLocked(ev *ReplacementEvent) bool {
 		// A PLAYER placement: Melira's "can't get additional poison
 		// counters this turn" refuses poison (cant_get_poison.go), and
 		// "can't get counters" every kind (cant_get_counters.go).
-		if ev.CounterName == CounterPoison && g.playerCantGetPoisonLocked(ev.CounterPlayer) {
+		if ev.CounterName == CounterPoison && g.teamCantGetPoisonLocked(ev.CounterPlayer) {
 			return true
 		}
 		return g.playerCantGetCountersLocked(ev.CounterPlayer)
