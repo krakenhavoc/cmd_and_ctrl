@@ -403,6 +403,14 @@ type GraveyardConfig struct {
 	// Stinkweed Imp in an opposing graveyard was worth nothing to the
 	// Bog. Off is the arena's `heuristic-nobogdredge`.
 	ExileReadsDredge bool
+	// ModeGraveyardExileReadsYard prices a chosen mode's "exile target
+	// player's graveyard" player pick (Titania's Command, the Charms) by
+	// graveyardHateValue and the life it gains, as the same exile on a
+	// trigger is, not as damage at that player (mode_graveyard_exile.go,
+	// #8710). Off (BaselineConfig and the arena's
+	// `heuristic-without:ModeGraveyardExileReadsYard`) the pick follows
+	// the threat read.
+	ModeGraveyardExileReadsYard bool
 	// DredgePlaySoon is what a dredged card is worth on top of its
 	// cardValue when the bot could play it this turn or next (#2390,
 	// dredge.go). A dredge trades an unknown card for a known one, and
@@ -584,6 +592,8 @@ func graveyardDefaults(c *GraveyardConfig) {
 	c.PriceHandFlashback = true
 	// #6900: Bojuka Bog reads a dredge engine.
 	c.ExileReadsDredge = true
+	// #8710: a modal graveyard exile reads the graveyards.
+	c.ModeGraveyardExileReadsYard = true
 	c.DredgePlaySoon = 0.50
 	c.DredgeLibraryFloor = 10
 	// #8069: a token returned to pay an activation is lost.
@@ -617,6 +627,7 @@ func graveyardDefaults(c *GraveyardConfig) {
 func graveyardBaseline(c *GraveyardConfig) {
 	c.PriceHandFlashback = false
 	c.ExileReadsDredge = false
+	c.ModeGraveyardExileReadsYard = false
 	c.PriceGraveyardExile = false
 	// #3161: a reanimation target priced as the permanent it becomes.
 	c.PriceReanimation = false
