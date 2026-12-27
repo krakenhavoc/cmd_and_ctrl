@@ -9455,6 +9455,11 @@ end of your next turn"; Stella Lee, Wild Card, #8129),
 `UntapThis` ("untap this creature" in a triggered row, the item's
 source while it is still the object that triggered; Thermo-Alchemist,
 #8151),
+`UntapLandsYouControl` and `UntapCounteredPermanentsYouControl` ("untap
+all lands you control", "untap each permanent you control with a counter
+on it"; Wilderness Reclamation, Xolatoyac, #8741),
+`ReturnChosenGraveyardCardsToHand` (Spawnbed Protector, #8741) and
+`Manifest` for the item's own controller (Primordial Mist, #8741),
 `MillEachOpponent` ("each opponent mills N cards", each in turn through
 the keyed mill; Ruin Crab, #8159),
 `EachOpponentLosesLife` (a drain is

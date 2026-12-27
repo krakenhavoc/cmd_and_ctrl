@@ -8961,3 +8961,60 @@ No snapshot, wire or closure-field change.
 
 **Back-out.** Restoring the four rows' closures, dropping `WhileOwnCounterAtLeast` from Voice and dropping
 `plusCountersCommuteOn` brings the prompts back.
+
+## Amendment 2026-12-27 (ninety-fourth) — six end-step rows with footprints, and six that keep asking (#8741) · Accepted · S75
+
+The trig105 audit (#8741) paired the end-step cards in the arena's decks and found twelve rows with no footprint, so a
+batch with any of them asked for an order whatever sat beside it. Six now declare one.
+
+1. **The six rows.** Each does what its closure did, under the label it had.
+   - Wilderness Reclamation: `UntapLandsYouControl` (the Sword of Feast and Famine step).
+   - Xolatoyac, the Smiling Flood: `UntapCounteredPermanentsYouControl`, a new kind (`untap_countered_you_control`).
+   - Gadrak, the Crown-Scourge: `CreateTokensForEachNontokenDeathThisTurn`, a token step whose count is the turn's
+     tally of nontoken creatures that died (`AmountFromNontokenDeaths`).
+   - Spawnbed Protector: `ReturnChosenGraveyardCardsToHand`, then `CreateToken`.
+   - Primordial Mist: `Manifest` declares a new kind (`manifest`) for the item's own controller.
+   - Betor, Ancestor's Voice: `CountersForLifeGainedOnClause`, a counter step whose number is the life its controller
+     gained this turn (`AmountFromLifeGained`), then `ReanimateClause`.
+2. **An untap writes only what is tapped.** Both untaps read every permanent in their set and write the tapped ones,
+   since an untapped permanent can't be untapped (CR 701.26b). Two untaps of one permanent commute (`untapsOnly`): the
+   second finds it untapped. An untap beside a tap of the same permanent still asks.
+3. **What the counts read.** A counter put on a permanent of the controller's that had none, or an entry that could
+   come in tapped with one, can grow Xolatoyac's set, so that pair asks. Gadrak's count asks beside anything that takes
+   a permanent off the battlefield, or puts a creature card onto it while a static changes power and toughness. Betor's
+   number asks beside a life gain, and is a gain read even when nothing has been gained yet.
+4. **A manifest is a library read, a face-down entry and a card seen.** It asks beside a draw or a mill, beside
+   anything that reads or changes each creature, and beside a "you may" decided later.
+5. **A step that needs a target needs a target clause.** `FootprintReturnToHandTargets` and
+   `FootprintReturnFromGraveyard` join the steps `FootprintOfRow` refuses on a row that declares none.
+
+**Six rows keep asking, on purpose.** Each has a player decide something as it resolves, off a board, a hand or a mana
+pool that the other items can change:
+
+| row | what is decided as it resolves |
+|---|---|
+| Killer Service | whether to pay {2}, and which token to sacrifice |
+| Chimil, the Inner Sun | whether to cast the discovered card, which can do anything |
+| Fandaniel, Telophoroi Ascian | each opponent sacrifices a nontoken creature or loses life counted off your graveyard |
+| Promise of Aclazotz | which creature to sacrifice, then which token to copy |
+| Kynaios and Tiro of Meletis | each player may put a land onto the battlefield |
+| Ziatora, the Incinerator | which creature to sacrifice, then a reflexive trigger's target |
+
+**Measured.** A throwaway probe put each pair of the arena decks' end-step cards on two boards, one with tapped lands,
+counters, graveyard cards, deaths and life gained, one bare, and played both orders of every two-item prompt. Over the
+1,569 settled boards the prompts fell from 726 to 644. All 82 that went left the same board either way, none was added,
+and no pair whose orders were both played out and differed went unasked. This is not the audit's own probe, so its
+numbers don't compare with the 236 there. What still asks and leaves the same board is a row with no footprint (the six
+above, or one outside this issue such as Duplicity or Tombstone Stairwell), an "if" read again as it resolves (Jadar), a
+proliferate (Atraxa), a "you may" beside a card seen, or two items on one library or graveyard.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `game/trigger_end_step_8741_test.go`: what each new step reads and writes, and what each asks beside.
+- `effects/tests/to/trigger_independence_end_step_8741_test.go`: each row's steps; eight pairs that give no prompt and
+  do both things; Betor beside Spawnbed Protector, and Xolatoyac beside Atraxa, which still ask.
+- `effects/tests/ex/footprint_conformance_test.go`: a case for each new step and for `Manifest`.
+
+**Back-out.** Restoring the five closures and dropping `Manifest.Footprint` brings the prompts back.
