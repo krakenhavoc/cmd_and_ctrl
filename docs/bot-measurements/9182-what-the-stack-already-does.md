@@ -40,8 +40,9 @@ seatings, turn budget 60, seeds 9182000–9182001, 9182010–9182011, 9182020–
 
 The two draws are one m3c deal (seed 9182031) in its two seatings. Both ran into the
 10-minute wall clock at turn 15. The switches are not the cause: with all five off on
-both sides, the deal also stops at turn 15, at a 4-minute wall. What makes it slow was
-not looked into.
+both sides, the deal also stops at turn 15, at a 4-minute wall. Nor is it stuck: run
+alone, with the switches on, each seating ends at turn 16 with a winner after about two
+minutes. The machine was running other work when the draws were played.
 
 These plays are rare, so the games only check for a regression. They show no gain and
 can't rule out a small loss. The Scryfall dump held only the cards of the built-in
