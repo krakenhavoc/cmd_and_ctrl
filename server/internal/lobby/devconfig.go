@@ -40,10 +40,14 @@ type clientConfigResponse struct {
 // "two_headed_giant" is whether this server offers the Two-Headed
 // Giant option (#8521, ADR 0248); the client draws the option only when
 // it is true. It follows twoHeadedGiantOffered.
+//
+// "emperor" is whether this server offers the Emperor option (#8523,
+// ADR 0250 §7). It follows emperorOffered.
 type clientFeatures struct {
 	appenv.Features
 	Planechase     bool `json:"planechase"`
 	TwoHeadedGiant bool `json:"two_headed_giant"`
+	Emperor        bool `json:"emperor"`
 }
 
 // clientConfig serves GET /config. Unauthenticated, mirroring
@@ -55,7 +59,7 @@ type clientFeatures struct {
 func clientConfig(c Config, w http.ResponseWriter, _ *http.Request) error {
 	return writeJSON(w, http.StatusOK, clientConfigResponse{
 		Env:      c.Env.String(),
-		Features: clientFeatures{Features: c.Features, Planechase: true, TwoHeadedGiant: twoHeadedGiantOffered},
+		Features: clientFeatures{Features: c.Features, Planechase: true, TwoHeadedGiant: twoHeadedGiantOffered, Emperor: emperorOffered},
 		Shops:    shopsOrEmpty(c.Shops),
 		Support:  c.Support,
 	})

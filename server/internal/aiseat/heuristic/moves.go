@@ -2017,8 +2017,9 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		// #8130 (wipe_reserve_pressure.go): less of it, the more of the
 		// bot's life the board it takes could swing for.
 		// #8470 (wipe_outs.go): and less again, the likelier the bot's
-		// own library gives it another wipe.
-		v -= st.wipeReserve(p.cfg, ps.sweeps) * st.wipeReserveShare(p.cfg, ps.sweeps, cp.XValue, ps.sweepSpares) * st.wipeOutsShare(p.cfg)
+		// own library gives it another wipe. #8588: and none of it
+		// when a second wipe, or a tutor for one, is in its hand.
+		v -= st.wipeReserve(p.cfg, ps.sweeps) * st.wipeReserveShare(p.cfg, ps.sweeps, cp.XValue, ps.sweepSpares) * st.wipeOutsShare(p.cfg) * st.wipeHandOutShare(p.cfg, cp.InstanceID)
 		// #6712 (sweep_drains.go): and what the deaths drain from the bot.
 		if p.cfg.PriceSweeps && len(ps.sweeps) > 0 {
 			if dv, refuse := p.sweepDrainCost(st, ps.sweeps, cp.XValue); refuse {
@@ -2658,7 +2659,8 @@ func (st *state) opponentsChoiceValue(cfg Config, controller string, targets []t
 	var v float64
 	for _, t := range targets {
 		if t.Kind == "card" {
-			if c := st.bf[t.ID]; c != nil && c.Controller == st.me {
+			// data119 (team_losses.go): the teammate's loss is the bot's.
+			if c := st.bf[t.ID]; c != nil && (c.Controller == st.me || (cfg.TeamLosses && st.mate(c.Controller))) {
 				// #7749: a tapped land it loses for good untaps next turn.
 				v -= st.permanentValue(untappedLoss(cfg, c))
 				continue
@@ -2694,6 +2696,11 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 		if cfg.PriceCombatDoom && st.combatDoomedAtNothing(c, cfg.CombatDoomFreesAttackers) {
 			// #7099 (combat_doom.go): this combat already kills it.
 			return 0
+		}
+		if v, ok := st.leavingTargetValue(cfg, c); ok {
+			// #8591 (removal_leaving.go): a delayed trigger takes it away
+			// this turn.
+			return v
 		}
 		// #7070 (stack_sweep.go): what a sweep on the stack leaves.
 		left := st.sweepLeaves(cfg, c)

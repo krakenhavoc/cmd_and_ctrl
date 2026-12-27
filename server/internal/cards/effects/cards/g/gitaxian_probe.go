@@ -2,6 +2,7 @@ package cardsg
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Gitaxian Probe — Sorcery {U/P} (EDHREC rank 523):
@@ -27,6 +28,7 @@ func init() {
 		OracleID:     "1d67f5ff-1fce-45e5-b6a1-416c569351e2",
 		Name:         "Gitaxian Probe",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerValue}, // #8571: as Peek, the caster's draw and nothing done to the player
 		Targets:      effects.TargetPlayer("target player"),
 		OnResolve:    effects.LookAtTargetPlayersHandThenDraw,
 	})

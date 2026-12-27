@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "94f0a572-e91c-4b56-a5d1-6cbbeabd210d",
 		Name:         "Infernal Grasp",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove}, // #4734: destroys a permanent
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, DamagesController: 2}, // #4734: destroys a permanent; #8592: and its caster loses 2
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {

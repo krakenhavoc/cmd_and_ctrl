@@ -220,7 +220,7 @@ func (g *Game) commandersInCommandZoneLocked(owner uuid.UUID) []uuid.UUID {
 	var out []uuid.UUID
 	for i := range p.Command.Cards {
 		c := &p.Command.Cards[i]
-		if c.IsCommander && c.CommanderPlayer() == owner && !c.IsToken() {
+		if c.CommanderForEffect() && c.CommanderPlayer() == owner && !c.IsToken() {
 			out = append(out, c.InstanceID)
 		}
 	}

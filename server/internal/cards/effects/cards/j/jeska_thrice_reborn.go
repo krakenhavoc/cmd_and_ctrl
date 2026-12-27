@@ -39,15 +39,7 @@ func init() {
 		XMatters:     true,
 		Replacements: []game.ReplacementEffect{
 			effects.B19EntersWithCountersCounted(game.CounterLoyalty, func(g *game.Game, src *game.Card) int {
-				p := g.PlayerByIDForEffect(src.Controller)
-				if p == nil {
-					return 0
-				}
-				n := 0
-				for _, casts := range p.CommanderCasts {
-					n += casts
-				}
-				return n
+				return g.CommanderCastsForEffect(src.Controller)
 			}, "Jeska, Thrice Reborn: enters with a loyalty counter for each time you've cast a commander from the command zone"),
 		},
 		Activated: []effects.ActivatedAbility{

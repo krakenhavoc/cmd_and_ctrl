@@ -1241,6 +1241,16 @@ PRs 2 and 3 can be built in parallel. The owner's answers leave this plan as it 
 
 **Back-out** is in `cards/effects/tests/a/autotap_tap48_painless_held_test.go`. Dropping `painless` fails `TestAutoTapKeepsAFilterLandForAHeldCardOverAPainland`. The three guards pass both ways: the Hierarch kept with a held `{R}` and with nothing held, and no life spent now beside City of Brass and a Mountain.
 
+### Amendment 2026-12-26: a held card only a sacrificed source pays is not free either ([#8556](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8556))
+
+**Why.** `painless` (#8184, above) counted a held card that only a Treasure could pay for as free. Forest, Sol Ring, Watery Grave and Twilight Mire paid `{3}{B}` with the Grave's `{B}`, Sol Ring and the Mire's `{C}`, which leaves a held `{U}` to a Treasure (or to Mana Confluence's life). The Forest's `{G}` into the Mire pays the same with the same three taps and keeps the Grave for the `{U}`. That plan funds the filter land, so the ordinary held-cards climb never reached it, and `betterCostedLocked` returned early without asking what the held cards would cost.
+
+**What changes.** `heldScore` gains `free`: how many of the payable held cards the sources left could pay for with neither life nor a source the payment sacrifices (`tapSource.lastResort`: a Treasure, a Lotus Petal, a creature's granted ability, a source that loses its last counter), in `heldFreeCount`. It ranks just after `painless`, so it only breaks a tie there, and it costs no solve while no such source is left. `betterCostedLocked` returns its first plan at once only when `free` equals `payable`. When the ordinary plan spends nothing dear and leaves a held card payable but not free, `freeHeldCostedLocked` (`autotap_held_free.go`) asks the costed planner with every dear candidate left out and weighs its plan with `betterCostedLocked`. It is taken only when the held-cards judge ranks it higher with more held cards free, it spends nothing the ordinary plan did not (`heldThrift.noDearerThan`, taps included), it floats nothing, and the payment funds it on a clone. `keepHeldCardsLocked`'s early return is unchanged, so the ordinary climb runs where it ran before.
+
+**Never weaker or stronger.** Ordering only, with the bounds of the amendment above. Manual tapping is unchanged. On 1,500 random boards (basics, the ten painlands, City of Brass, Mana Confluence, Watery Grave, Twilight Mire, Sol Ring, Mind Stone, Treasures, 0 to 2 held instants), 3 payments changed, each the same taps and life now with one more held card payable for free. (Folding sacrificed sources into `painless` itself changed 22, because the climb then ran on every Treasure board and moved on lower keys.)
+
+**Back-out** is in `cards/effects/tests/a/autotap_tap65_held_dear_test.go`: the Treasure and Mana Confluence boards fail without it, and the board with neither passes both ways.
+
 ### Amendment 2026-12-25: the swap is skipped only when the held cards are also payable together ([#8211](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8211))
 
 **Why.** `keepHeldCardsLocked` calls the swap when the plan leaves the payable held cards not castable together (tap34, #7880). But the swap returned at once when no `Keep` source was tapped and every held card the board could pay was payable, and it never compared `together`. In tap49's audit (seed 4949906, turn 24), Nyxbloom Ancient's seat paid a `{5}{G}{U}` with Command Tower and Tropical Island, holding Opposition `{2}{U}{U}` and Mana Drain `{U}{U}`. That left three Forests and an Island. Each blue card was payable alone, but the two together were one blue short. Tropical Island and a Forest pay the same cost and keep the Tower. The climb left the Tower out, the planner took the Tropical Island and the Island, which scored the same, and the swap that would have tried the Forest returned before it started.
@@ -1250,6 +1260,16 @@ PRs 2 and 3 can be built in parallel. The owner's answers leave this plan as it 
 **Never weaker or stronger.** Ordering only: the swap is asked in one more case, and it moves only to a plan of the same cost from the same candidates that the held-cards judge ranks higher and that spends nothing dearer.
 
 **Back-out** is in `autotap_tap49_together_test.go`. Dropping the `together` comparison fails `TestAutoTapKeepsCommandTowerSoTwoHeldBlueSpellsAreCastTogether`. `TestAutoTapWithOneHeldBlueSpellIsUnchanged` is the guard and passes both ways.
+
+### Amendment 2026-12-26: the held-cards climb re-splits an alternative that costs more life ([#8555](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8555))
+
+**Why.** Beside Mana Confluence or City of Brass, a `{1}{U}` was paid with a Forest and Yavimaya Coast's painful `{U}`, and a held `{G}` then costs Confluence's life too. Confluence's `{U}` and the Coast's painless `{C}` pay the same point now and keep the Forest. The climb left the Forest out, the planner booked the Coast's `{U}` and Confluence's `{1}` (two points), and the thrift rule refused it. #7919's re-split (`painlessHalfLocked`) runs on the finished plan only.
+
+**What changes.** In `climbHeldLocked`, an alternative that costs more life than the plan it climbs from is passed through `painlessHalfLocked`. The re-split is kept only when it costs less life and books no source sacrificed for its mana (`tapSource.lastResort`) that the climb's first plan does not book (`sacrificesBeyond`), so a point of life is never traded for a Treasure.
+
+**Never weaker or stronger.** Ordering only: the alternative still has to pass `heldThrift.noDearerThan` and `heldScore.better`. On 1,500 random boards (basics, the ten painlands, City of Brass, Mana Confluence, shocks, Twilight Mire, Sol Ring, Mind Stone, Treasures, 0 to 2 held instants), 5 payments changed: one keeps a held `{3}` free at the same life, two float a mana fewer at the same life, and two with nothing held keep Mind Stone (a Keep source) and tap Confluence at the same life. None spends a Treasure or more life.
+
+**Back-out** is in `cards/effects/tests/a/autotap_tap65_painland_held_test.go`: the Confluence, City of Brass and two-Coast boards fail without it, and the nothing-held guard passes both ways.
 
 ### Amendment 2026-12-25: a held card is weighed at every face it may be cast as ([#8345](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8345))
 

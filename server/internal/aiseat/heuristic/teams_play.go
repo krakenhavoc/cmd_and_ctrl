@@ -51,7 +51,9 @@ const teamPoisonLethal = 15
 // teamPlay reports whether the bot plays as a team: Config.TeamCoordination
 // at a table where the bot has a teammate.
 func (st *state) teamPlay() bool {
-	return st.coordinate && len(st.mates) > 0
+	// Every read here is shared turns and shared life, Two-Headed Giant's
+	// (CR 805, 810); an Emperor team shares neither (CR 809.7, #8523).
+	return st.coordinate && len(st.mates) > 0 && st.sharedTeams
 }
 
 // poisonLimit is the poison count that loses the bot: ten (CR 104.3d), or

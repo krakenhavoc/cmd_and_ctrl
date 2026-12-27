@@ -66,7 +66,7 @@ func init() {
 // sacrificed permanent was a commander. Keyed (on disk).
 var teveshSzatSacrificed = effects.RegisterSacrificedOne("prompt-run/tevesh-szat-draw", func(ctx *effects.Context, sacrificed uuid.UUID) error {
 	n := 2
-	if c, ok := ctx.Game.LookupCardForEffect(sacrificed); ok && c.IsCommander {
+	if c, ok := ctx.Game.LookupCardForEffect(sacrificed); ok && c.CommanderForEffect() {
 		n = 3
 	}
 	return effects.DrawCards{N: n}.Apply(ctx)
@@ -77,7 +77,7 @@ func teveshSzatTakeCommanders(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
 	var onField []uuid.UUID
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.IsCommander && c.Controller != ctx.Controller() {
+		if c.CommanderForEffect() && c.Controller != ctx.Controller() {
 			onField = append(onField, c.InstanceID)
 		}
 	}
@@ -90,7 +90,7 @@ func teveshSzatTakeCommanders(g *game.Game, item *game.StackItem) error {
 			continue
 		}
 		for _, c := range p.Command.Cards {
-			if c.IsCommander && c.IsPermanent() {
+			if c.CommanderForEffect() && c.IsPermanent() {
 				fromCommandZone = append(fromCommandZone, c.InstanceID)
 			}
 		}

@@ -42,7 +42,7 @@ import (
 //
 // Caller must hold g.mu.
 func (g *Game) activeTeammatesLocked() []*Player {
-	if !g.teamsInPlayLocked() || g.Turn.ActiveSeat < 0 || g.Turn.ActiveSeat >= len(g.Seats) {
+	if !g.sharedTeamLocked() || g.Turn.ActiveSeat < 0 || g.Turn.ActiveSeat >= len(g.Seats) {
 		return nil
 	}
 	var out []*Player
@@ -67,7 +67,7 @@ func (g *Game) IsActiveTeamPlayerLocked(player uuid.UUID) bool {
 	if g.activeSeatIDLocked() == player {
 		return true
 	}
-	return g.teamsInPlayLocked() && g.AreTeammates(g.activeSeatIDLocked(), player)
+	return g.sharedTeamLocked() && g.AreTeammates(g.activeSeatIDLocked(), player)
 }
 
 // teamTurnPassesSeatLocked reports whether the rotation passes this seat
@@ -76,7 +76,7 @@ func (g *Game) IsActiveTeamPlayerLocked(player uuid.UUID) bool {
 //
 // Caller must hold g.mu.
 func (g *Game) teamTurnPassesSeatLocked(seat int) bool {
-	if !g.teamsInPlayLocked() || seat < 0 || seat >= len(g.Seats) || g.Seats[seat] == nil {
+	if !g.sharedTeamLocked() || seat < 0 || seat >= len(g.Seats) || g.Seats[seat] == nil {
 		return false
 	}
 	p := g.Seats[seat]
@@ -88,6 +88,12 @@ func (g *Game) teamTurnPassesSeatLocked(seat int) bool {
 //
 // Caller must hold g.mu.
 func (g *Game) teamStartingSeatLocked(seat int) int {
+	// CR 809.4 (ADR 0250 §4): at an Emperor table an emperor goes
+	// first. The roll picks a seat at random, and its team's emperor
+	// takes the first turn, so each emperor is equally likely.
+	if e := g.emperorStartingSeatLocked(seat); e >= 0 {
+		return e
+	}
 	if !g.teamTurnPassesSeatLocked(seat) {
 		return seat
 	}
@@ -110,7 +116,7 @@ func (g *Game) skipsFirstDrawLocked() bool {
 	if g.Turn.Seq != 1 || g.Turn.ActiveSeat != g.StartingSeat {
 		return false
 	}
-	return g.teamsInPlayLocked() || g.startingPlayerCountLocked() == 2
+	return g.sharedTeamLocked() || g.startingPlayerCountLocked() == 2
 }
 
 // teamDrawStepDrawersLocked is who draws in the draw step's turn-based
@@ -144,9 +150,5 @@ func appendNewIDs(ids, more []uuid.UUID) []uuid.UUID {
 //
 // Caller must hold g.mu.
 func (g *Game) defendsAgainstLocked(attacker *Card, seat uuid.UUID) bool {
-	d := g.defendingPlayerForAttackerLocked(attacker)
-	if d == uuid.Nil {
-		return false
-	}
-	return d == seat || g.AreTeammates(d, seat)
+	return g.DefendsWith(g.defendingPlayerForAttackerLocked(attacker), seat)
 }

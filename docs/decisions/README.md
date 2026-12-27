@@ -252,6 +252,7 @@ have no file on any branch; numbers are never reused, so they stay empty.
 | 0247 | [Draw-aware evaluation: the bot's own library, and opponents from public information only](0247-draw-aware-evaluation.md) | Accepted |
 | 0248 | [Two-Headed Giant and the team seam (CR 810, 805)](0248-two-headed-giant-and-the-team-seam.md) | Accepted |
 | 0249 | [Oathbreaker as a format](0249-oathbreaker.md) | Proposed |
+| 0250 | [Emperor as a table option](0250-emperor-as-a-table-option.md) | Accepted |
 
 ## Picking a number
 

@@ -127,6 +127,8 @@ type Policy struct {
 	// is given, not learned, so Reset keeps it.
 	ownDeck     []aiseat.DeckCard
 	ownDeckSeat string
+	// ownNames is ownDeck's wipes and tutors for any card by name (#8588).
+	ownNames *ownDeckNames
 	// libMarks is the bot's library count at its last few turns, the
 	// library clock (#6790, library_clock.go).
 	libMarks []libraryMark
@@ -294,7 +296,7 @@ type state struct {
 	teams map[string]int
 	// sharedTeams is set when the teams share life and turns (Two-Headed
 	// Giant, PlayerView.Team); an Archenemy table's teams (#8582,
-	// archenemyTeams) share neither.
+	// archenemyTeams) and an Emperor table's (CR 809.7) share neither.
 	sharedTeams bool
 	// leader is the highest-threat opponent, or "" when there is
 	// none left.
@@ -749,6 +751,13 @@ func (p *Policy) newState(in aiseat.Input) *state {
 			st.sharedTeams = shared
 			st.evals = withTeammates(st.evals, st.mates)
 		}
+		// #8523: shared life and shared turns are Two-Headed Giant's
+		// (CR 805, 810), not every team's: an Emperor team has neither.
+		// Every team table but Emperor's is Two-Headed Giant's.
+		st.sharedTeams = st.sharedTeams && !emperorTable(v)
+	}
+	if p.cfg.EmperorAware {
+		st.evals = withEmperors(st.evals, v)
 	}
 	st.opps = st.w.rankOpponents(st.evals, st.me, st.order, st.mates)
 	if len(st.opps) > 0 {
@@ -862,6 +871,39 @@ func (p *Policy) Decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 // attack of a CR 508.1d requirement included, then chooses among the
 // rest, and the answer is mapped back onto in.Moves.
 func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, []aiseat.PlanMember, error) {
+	if emperorTable(&in.View) {
+		// emperor.go (#8523): deploy on purpose, or not at all.
+		if p.cfg.EmperorAware {
+			if i := deployMove(in); i >= 0 {
+				return aiseat.Decision{Index: i, Reason: "deploy: arm the general beside an opponent (CR 804.2, 809.3c)"}, nil, nil
+			}
+		}
+		run, idx := withoutDeployMoves(in)
+		d, plan, err := p.decideTeams(ctx, run)
+		return remapDecision(d, plan, idx), plan, err
+	}
+	return p.decideTeams(ctx, in)
+}
+
+// remapDecision maps a decision made on a filtered move list back onto
+// the original list's indices (idx nil: nothing was filtered).
+func remapDecision(d aiseat.Decision, plan []aiseat.PlanMember, idx []int) aiseat.Decision {
+	if idx == nil {
+		return d
+	}
+	if d.Index >= 0 && d.Index < len(idx) {
+		d.Index = idx[d.Index]
+	}
+	for i := range plan {
+		if plan[i].Index >= 0 && plan[i].Index < len(idx) {
+			plan[i].Index = idx[plan[i].Index]
+		}
+	}
+	return d
+}
+
+// decideTeams is decide without the team's own attacks (teams.go).
+func (p *Policy) decideTeams(ctx context.Context, in aiseat.Input) (aiseat.Decision, []aiseat.PlanMember, error) {
 	if !p.cfg.TeamAware {
 		return p.decideAll(ctx, in)
 	}

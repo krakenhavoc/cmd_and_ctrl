@@ -39,7 +39,7 @@ func (w Weights) rankOpponents(evals map[string]*SeatEval, me string, order []st
 		out = append(out, e)
 	}
 	sort.SliceStable(out, func(i, j int) bool {
-		ti, tj := w.Threat(out[i]), w.Threat(out[j])
+		ti, tj := w.Threat(out[i])*emperorScale(out[i]), w.Threat(out[j])*emperorScale(out[j])
 		if ti != tj {
 			return ti > tj
 		}

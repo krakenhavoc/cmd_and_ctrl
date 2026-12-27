@@ -35,7 +35,7 @@ const shieldBrokerLabel = "Shield Broker — put a shield counter on target nonc
 
 // shieldBrokerNoncommander is "noncommander".
 func shieldBrokerNoncommander(_ *game.Game, _ uuid.UUID, c game.Card) bool {
-	return !c.IsCommander
+	return !c.CommanderForEffect()
 }
 
 func resolveShieldBroker(g *game.Game, item *game.StackItem) error {

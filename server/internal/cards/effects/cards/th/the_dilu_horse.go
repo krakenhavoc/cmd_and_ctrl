@@ -30,7 +30,7 @@ func init() {
 			Label: "Commanders you control have horsemanship.",
 			Layer: game.Layer6Ability,
 			AppliesTo: func(target *game.Card, _ *game.Game, source *game.Card) bool {
-				return target.IsCommander && !target.IsToken() && target.Controller == source.Controller
+				return target.CommanderForEffect() && !target.IsToken() && target.Controller == source.Controller
 			},
 			Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
 				effects.AppendKeywordsTo(c, []string{"horsemanship"})

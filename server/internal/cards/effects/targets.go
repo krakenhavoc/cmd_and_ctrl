@@ -433,7 +433,15 @@ func AnotherTarget(build func(other CardPredicate) *game.TargetSpec) func(game.T
 
 // Opponent passes for players other than the caster.
 func Opponent() PlayerPredicate {
-	return func(_ *game.Game, caster uuid.UUID, p *game.Player) bool { return p.ID != caster }
+	// CR 102.3: at a table with teams a teammate is not an opponent (ADR
+	// 0248 §6, ADR 0250 §2). At a free-for-all table this is "another
+	// player", as it always was.
+	return func(g *game.Game, caster uuid.UUID, p *game.Player) bool {
+		if g == nil {
+			return p.ID != caster
+		}
+		return g.IsOpponent(caster, p.ID)
+	}
 }
 
 // --- spec constructors ------------------------------------------
@@ -1169,7 +1177,7 @@ func Snow() CardPredicate {
 // equip target.
 func YourCommander() CardPredicate {
 	return func(_ *game.Game, caster uuid.UUID, c game.Card) bool {
-		return c.IsCommander && c.Controller == caster
+		return c.CommanderForEffect() && c.Controller == caster
 	}
 }
 
@@ -1177,7 +1185,7 @@ func YourCommander() CardPredicate {
 // CR 903.4), whoever controls it: Timely Ward's "if it targets a
 // commander". YourCommander is the narrower, controller-bound one.
 func ACommander() CardPredicate {
-	return func(_ *game.Game, _ uuid.UUID, c game.Card) bool { return c.IsCommander }
+	return func(_ *game.Game, _ uuid.UUID, c game.Card) bool { return c.CommanderForEffect() }
 }
 
 // Clauses builds a multi-clause target statement out of the ordinary

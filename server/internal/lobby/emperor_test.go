@@ -1,0 +1,105 @@
+package lobby
+
+// emperor_test.go: #8523 (ADR 0250), the Emperor option's lobby half.
+
+import (
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"testing"
+
+	"github.com/google/uuid"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/ws"
+)
+
+// ADR 0250 §7: until the board draws six seats the option is not offered:
+// POST /games refuses it with 400 and makes no table, PATCH settings
+// refuses it, and GET /config says so.
+func TestEmperorNotOfferedYet(t *testing.T) {
+	if emperorOffered {
+		t.Skip("offered on this server")
+	}
+	s := newSeatRemoveStack(t)
+	tok := adminToken(t, s.srv)
+	before := len(s.l.List())
+	resp := postJSON(t, s.srv, "/games", tok, createGameRequest{Name: "empire", Emperor: true})
+	s.wantStatus(t, resp, http.StatusBadRequest)
+	if after := len(s.l.List()); after != before {
+		t.Fatalf("a refused create left a table: %d → %d", before, after)
+	}
+	meta, err := s.l.Create("empire")
+	if err != nil {
+		t.Fatal(err)
+	}
+	on := true
+	if _, err := s.l.UpdateSettings(meta.ID, uuid.Nil, game.SettingsPatch{Emperor: &on}); err != game.ErrEmperorNotOffered {
+		t.Fatalf("UpdateSettings(emperor) = %v, want ErrEmperorNotOffered", err)
+	}
+}
+
+func TestClientConfigReportsEmperorOffer(t *testing.T) {
+	rec := httptest.NewRecorder()
+	if err := clientConfig(Config{}, rec, httptest.NewRequest(http.MethodGet, "/config", nil)); err != nil {
+		t.Fatal(err)
+	}
+	var body clientConfigResponse
+	if err := json.NewDecoder(rec.Body).Decode(&body); err != nil {
+		t.Fatal(err)
+	}
+	if body.Features.Emperor != emperorOffered {
+		t.Fatalf("emperor = %v, want %v", body.Features.Emperor, emperorOffered)
+	}
+}
+
+// ADR 0250: the engine's Emperor refusals reach the client as the status
+// its controls expect.
+func TestEmperorErrorStatuses(t *testing.T) {
+	for _, tc := range []struct {
+		err  error
+		want int
+	}{
+		{game.ErrEmperorNotOffered, http.StatusBadRequest},
+		{game.ErrEmperorFormat, http.StatusBadRequest},
+		{game.ErrEmperorLocked, http.StatusUnprocessableEntity},
+		{game.ErrEmperorSeats, http.StatusConflict},
+		{game.ErrEmperorVariant, http.StatusConflict},
+	} {
+		rec := httptest.NewRecorder()
+		writeLobbyError(rec, tc.err)
+		if rec.Code != tc.want {
+			t.Errorf("%v: status %d, want %d", tc.err, rec.Code, tc.want)
+		}
+	}
+}
+
+// The lobby's GameMeta caches the engine's Emperor setting and its six
+// seats, so the list pairs the seats into teams of three and the join
+// page counts six chairs. The option is turned on in the engine directly
+// while the lobby refuses it (ADR 0250 §7).
+func TestGameMetaCachesEmperor(t *testing.T) {
+	l := NewLobby(ws.NewRoomManager(quietLogger(), ""))
+	meta, err := l.Create("empire")
+	if err != nil {
+		t.Fatal(err)
+	}
+	on := true
+	l.mu.Lock()
+	g := l.games[meta.ID].room.Game
+	l.mu.Unlock()
+	if err := g.UpdateSettings(uuid.Nil, game.SettingsPatch{Emperor: &on}); err != nil {
+		t.Fatal(err)
+	}
+	away := 5
+	if _, err := l.UpdateSettings(meta.ID, uuid.Nil, game.SettingsPatch{AwayAfter: &away}); err != nil {
+		t.Fatal(err)
+	}
+	got := mustGet(t, l, meta.ID)
+	if !got.Emperor || got.MaxSeats != game.EmperorSeats {
+		t.Fatalf("GameMeta emperor=%v max_seats=%d, want true and %d", got.Emperor, got.MaxSeats, game.EmperorSeats)
+	}
+	if n := g.SeatCap(); n != game.EmperorSeats {
+		t.Fatalf("the table seats %d, want %d", n, game.EmperorSeats)
+	}
+}

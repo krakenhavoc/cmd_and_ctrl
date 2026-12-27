@@ -412,6 +412,12 @@ type GameSnapshot struct {
 	// (ADR 0248 §3). Additive within v9: absent means no teams.
 	Teams []TeamTotals `json:"teams,omitempty"`
 
+	// InfluenceSeats is Game.InfluenceSeats, the seats in the game as the
+	// turn began at an Emperor table (CR 801.2c, ADR 0250 §3). Additive
+	// within v9: absent means every seat still in the game, which is what
+	// the engine reads before a turn has recorded it.
+	InfluenceSeats SeatSet `json:"influenceSeats,omitempty"`
+
 	// TurnPlan / NextPhaseID are the rest of the turn (ADR 0059
 	// Decisions 3 and 10). Pure data, additive within v7. A file
 	// without them (written before the plan, or by an older binary)
@@ -3265,6 +3271,7 @@ func (g *Game) captureSnapshotEventsLocked(copyEvents bool) *GameSnapshot {
 	}
 	s.ExtraTurns = cloneExtraTurns(g.ExtraTurns)
 	s.Teams = append([]TeamTotals(nil), g.Teams...)
+	s.InfluenceSeats = g.InfluenceSeats
 	s.NextExtraRef = g.NextExtraRef
 	s.TurnPlan = clonePlan(g.TurnPlan)
 	s.NextPhaseID = g.NextPhaseID
@@ -4811,6 +4818,7 @@ func (s *GameSnapshot) restoreGame() *Game {
 
 	g.ExtraTurns = cloneExtraTurns(s.ExtraTurns)
 	g.Teams = append([]TeamTotals(nil), s.Teams...)
+	g.InfluenceSeats = s.InfluenceSeats
 	g.NextExtraRef = s.NextExtraRef
 	g.TurnPlan = clonePlan(s.TurnPlan)
 	g.NextPhaseID = s.NextPhaseID

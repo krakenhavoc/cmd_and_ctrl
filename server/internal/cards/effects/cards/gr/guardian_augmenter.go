@@ -42,7 +42,7 @@ func init() {
 				Label: "Commanders you control have hexproof.",
 				Layer: game.Layer6Ability,
 				AppliesTo: func(target *game.Card, _ *game.Game, source *game.Card) bool {
-					return target.IsCommander && target.Controller == source.Controller
+					return target.CommanderForEffect() && target.Controller == source.Controller
 				},
 				Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
 					c.Abilities = game.AppendKeywordAbility(c.Abilities, "hexproof")

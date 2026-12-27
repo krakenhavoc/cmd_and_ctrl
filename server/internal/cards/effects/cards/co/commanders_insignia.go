@@ -34,12 +34,7 @@ func init() {
 				return target.IsCreature() && target.Controller == source.Controller
 			},
 			Apply: func(c *game.Characteristic, _ *game.Card, g *game.Game, source *game.Card) {
-				n := 0
-				if p := g.PlayerByIDForEffect(source.Controller); p != nil {
-					for _, casts := range p.CommanderCasts {
-						n += casts
-					}
-				}
+				n := g.CommanderCastsForEffect(source.Controller)
 				c.Power += n
 				c.Toughness += n
 			},

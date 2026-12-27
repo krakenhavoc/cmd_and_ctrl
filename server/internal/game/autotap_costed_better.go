@@ -76,7 +76,11 @@ func (g *Game) betterCostedLocked(p *Player, plan tapPlan, cost ParsedCost, xVal
 	}
 	best := plan
 	bestScore, firstThrift := score(plan)
-	if bestScore.payable == len(j.held) && bestScore.keep == 0 && !costedOvershoots(plan, all, cost, xValue) && !unplannedCostedBeside(plan, costed, excluded) {
+	// tap65 (#8556): and only when every held card stays payable without
+	// life or a Treasure, as keepHeldCardsLocked's early return asks of
+	// life: a plan that funds Twilight Mire from Watery Grave's {B} and
+	// leaves a held {U} to Mana Confluence is climbed.
+	if bestScore.payable == len(j.held) && bestScore.free == bestScore.payable && bestScore.keep == 0 && !costedOvershoots(plan, all, cost, xValue) && !unplannedCostedBeside(plan, costed, excluded) {
 		return nil, false
 	}
 

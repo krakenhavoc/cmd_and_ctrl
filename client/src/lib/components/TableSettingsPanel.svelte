@@ -50,7 +50,7 @@
   import { DEFAULT_AWAY_AFTER, describeAwayAfter } from "../away";
   import { formatOf } from "../formats";
   import { L } from "../labels";
-  import { twoHeadedGiantOffered } from "../env";
+  import { emperorOffered, twoHeadedGiantOffered } from "../env";
 
   interface Props {
     settings: TableSettingsView;
@@ -396,6 +396,33 @@
           Fixed once the game has started.
         {:else}
           Two teams of two: the first two seats and the last two, each with a shared life total.
+        {/if}
+      </p>
+    </section>
+  {/if}
+
+  <!-- #8523 (ADR 0250): Emperor, in a multiplayer format, drawn where
+       the server offers it (or a table already has it on), fixed once
+       the game starts. -->
+  {#if $emperorOffered || settings.emperor === true}
+    <section class="tsp-field" data-field="emperor" class:locked={lifeLocked}>
+      <div class="tsp-row">
+        <label class="tsp-label" for="tsp-emperor">{L.emperorSetting}</label>
+        <span class="tsp-control">
+          <input
+            id="tsp-emperor"
+            type="checkbox"
+            disabled={disabled || lifeLocked}
+            checked={settings.emperor === true}
+            onchange={(e) => apply({ emperor: e.currentTarget.checked })}
+          />
+        </span>
+      </div>
+      <p class="tsp-hint">
+        {#if lifeLocked}
+          Fixed once the game has started.
+        {:else}
+          Six seats in two teams of three: seats 1–3 and 4–6, each with its emperor in the middle.
         {/if}
       </p>
     </section>

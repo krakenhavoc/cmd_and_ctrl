@@ -36,7 +36,7 @@ func init() {
 			}
 			var commanders []uuid.UUID
 			for _, c := range ctx.Game.BattlefieldCardsForEffect() {
-				if c.IsCommander && c.Controller == player {
+				if c.CommanderForEffect() && c.Controller == player {
 					commanders = append(commanders, c.InstanceID)
 				}
 			}

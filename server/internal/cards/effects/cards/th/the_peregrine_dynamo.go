@@ -47,5 +47,5 @@ func init() {
 // peregrineDynamoNotACommander is "that's not a commander" for the source of
 // the ability.
 func peregrineDynamoNotACommander(_ *game.Game, _ uuid.UUID, c game.Card) bool {
-	return !c.IsCommander
+	return !c.CommanderForEffect()
 }

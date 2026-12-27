@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "492108b7-f831-4739-925f-c3a419859c52",
 		Name:         "Mordor Muster",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Amass: 1, Draws: 1, Answers: game.AnswerValue},
+		Purpose:      game.Purpose{Amass: 1, Draws: 1, Answers: game.AnswerValue, DamagesController: 1}, // #8592: you lose 1
 		OnResolve: effects.ResolveSteps(
 			effects.DrawCards{N: 1},
 			effects.Instruction(func(ctx *effects.Context) error {

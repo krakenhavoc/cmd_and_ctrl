@@ -29,7 +29,7 @@ func EnchantCommanderCreature() *game.TargetSpec {
 		Label: "enchant commander creature (on the battlefield, or a commander in your command zone)",
 		Zones: []game.ZoneKind{game.ZoneBattlefield, game.ZoneCommand},
 		CardOK: func(_ *game.Game, caster uuid.UUID, c game.Card, zone game.ZoneKind) bool {
-			if !c.IsCommander || !c.IsCreature() {
+			if !c.CommanderForEffect() || !c.IsCreature() {
 				return false
 			}
 			if zone == game.ZoneCommand {

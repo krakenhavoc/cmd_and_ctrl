@@ -93,14 +93,40 @@ type TeamTotals struct {
 // sit together (CR 805.1, 810.3).
 func teamOfSeat(seat int) int { return seat/2 + 1 }
 
-// teamsInPlayLocked reports whether this game has teams.
+// teamsInPlayLocked reports whether this game has teams: a Two-Headed
+// Giant table (ADR 0248) or an Emperor table (ADR 0250).
 //
 // Caller must hold g.mu.
-func (g *Game) teamsInPlayLocked() bool { return len(g.Teams) > 0 }
+func (g *Game) teamsInPlayLocked() bool { return g.sharedTeamLocked() || g.emperorInPlayLocked() }
 
-// TeamsInPlay reports whether this game has teams (ADR 0248). Caller must
-// hold g.mu (read or write).
+// sharedTeamLocked reports whether this game's teams share a life total,
+// poison counters and turns (Two-Headed Giant, CR 810.2, 810.4, 810.10;
+// ADR 0248). Emperor teams have teams but share none of these (CR 809.7,
+// ADR 0250 §2), so every shared-team rule asks this, not teamsInPlay.
+//
+// Caller must hold g.mu.
+func (g *Game) sharedTeamLocked() bool { return len(g.Teams) > 0 }
+
+// TeamsInPlay reports whether this game has teams (ADR 0248, ADR 0250).
+// Caller must hold g.mu (read or write).
 func (g *Game) TeamsInPlay() bool { return g.teamsInPlayLocked() }
+
+// SharesTeamTurns reports whether the teams share life, poison and turns
+// (Two-Headed Giant; CR 805, 810). False at an Emperor table, whose
+// players take their own turns (CR 809.4). Caller must hold g.mu (read
+// or write).
+func (g *Game) SharesTeamTurns() bool { return g.sharedTeamLocked() }
+
+// DefendsWith reports whether `seat` may block for `defender`: it is the
+// defending player or, under shared team turns, that player's teammate
+// (CR 805.10d). At an Emperor table only the attacked player blocks (CR
+// 802.4a). Caller must hold g.mu (read or write).
+func (g *Game) DefendsWith(defender, seat uuid.UUID) bool {
+	if defender == uuid.Nil {
+		return false
+	}
+	return defender == seat || (g.sharedTeamLocked() && g.AreTeammates(defender, seat))
+}
 
 // AreTeammates reports whether a and b are different players on the same
 // team (CR 102.3). Always false at a table without teams. Caller must
@@ -136,6 +162,18 @@ func (g *Game) TeammatesLocked(p *Player) []*Player {
 		}
 	}
 	return out
+}
+
+// sharedTeammatesLocked is TeammatesLocked under shared team rules (Two-
+// Headed Giant), and nil at an Emperor table: there one player's "can't
+// lose", "can't win" and turn are their own (CR 809.5, 809.7; ADR 0250).
+//
+// Caller must hold g.mu.
+func (g *Game) sharedTeammatesLocked(p *Player) []*Player {
+	if !g.sharedTeamLocked() {
+		return nil
+	}
+	return g.TeammatesLocked(p)
 }
 
 // teamMembersLocked is every seat on team `team`, in seat order.
@@ -176,8 +214,12 @@ func (g *Game) assignTeamsLocked() {
 			continue
 		}
 		p.Team = 0
-		if g.Settings.TwoHeadedGiant {
+		switch {
+		case g.Settings.TwoHeadedGiant:
 			p.Team = teamOfSeat(i)
+		case g.Settings.Emperor:
+			// ADR 0250 §2: three seats a team, the emperor in the middle.
+			p.Team = emperorTeamOfSeat(i)
 		}
 	}
 	if !g.Settings.TwoHeadedGiant {
@@ -327,7 +369,7 @@ func (g *Game) syncTeamTotalsLocked() bool {
 //
 // Caller must hold g.mu.
 func (g *Game) poisonLethalLocked(p *Player) int {
-	if p != nil && p.Team != 0 && g.teamsInPlayLocked() {
+	if p != nil && p.Team != 0 && g.sharedTeamLocked() {
 		return TeamPoisonLethal
 	}
 	return PoisonLethal
@@ -340,6 +382,12 @@ func (g *Game) poisonLethalLocked(p *Player) int {
 //
 // Caller must hold g.mu.
 func (g *Game) teamLeavesWithLocked(p *Player, cause LossCause, source uuid.UUID) {
+	// CR 809.5b (ADR 0250 §5): at an Emperor table the team loses only
+	// when its emperor loses. A general who loses or concedes leaves
+	// alone (CR 800.4a).
+	if !g.sharedTeamLocked() && !g.IsEmperorLocked(p) {
+		return
+	}
 	for _, q := range g.TeammatesLocked(p) {
 		if !q.Eliminated {
 			g.leaveGameLocked(q, cause, source)
@@ -395,7 +443,9 @@ func (g *Game) lastTeamStandingLocked() bool {
 	var only uuid.UUID
 	n := 0
 	for i, p := range g.Seats {
-		if p != nil && p.Team == team {
+		// CR 809.5a (ADR 0250 §5): an Emperor team wins with its
+		// emperor, but a general who already lost stays lost (CR 104.3).
+		if p != nil && p.Team == team && (g.sharedTeamLocked() || !p.Eliminated) {
 			mask |= 1 << uint(i)
 			only = p.ID
 			n++
@@ -422,6 +472,11 @@ func (g *Game) lastTeamStandingLocked() bool {
 func (g *Game) gameGoesOnWithoutLocked(p *Player) bool {
 	if p == nil || p.Team == 0 || !g.teamsInPlayLocked() {
 		return g.survivingSeatsLocked() > 1
+	}
+	if !g.sharedTeamLocked() && !g.IsEmperorLocked(p) {
+		// An Emperor general leaves alone (CR 809.5b): their team is
+		// still in the game, so count sides with p already out.
+		return g.survivingSidesLocked() > 1
 	}
 	n := 0
 	seen := map[int]bool{}

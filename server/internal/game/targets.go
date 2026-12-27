@@ -2396,6 +2396,11 @@ func (g *Game) specMatchLocked(src TargetSource, spec *TargetSpec, ref TargetRef
 		// ref to exactly one thing.
 		if spec.Abilities {
 			if item := g.StackMeta[ref.ID]; item != nil && item.Kind != StackItemSpell {
+				// CR 801.4 (ADR 0250 §3): an ability controlled by a
+				// player out of range is out of range too.
+				if targeting && !g.WithinInfluenceLocked(src.Controller, item.Controller) {
+					return false
+				}
 				return (spec.AbilityOK == nil || spec.AbilityOK(g, src.Controller, item)) &&
 					spec.itemTargetsOnlySourceAdmits(g, src, item.ID) &&
 					!spec.excludesSource(src, item.SourceCardID)

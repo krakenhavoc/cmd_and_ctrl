@@ -750,6 +750,17 @@ type AnswerConfig struct {
 	// the pick is priced as removal of the creature, as before. On in
 	// DefaultConfig; off in BaselineConfig.
 	PriceCombatDoom bool
+	// RemovalSeesLeaving prices a removal, damage or steal pick at an
+	// opposing permanent that a waiting delayed trigger takes off the
+	// battlefield this turn (delayed_triggers[].removes: a myriad copy,
+	// an encore or Echoing Assault token, a Sneak Attack creature) at
+	// what it still does before it goes: once its combat has begun, the
+	// combat damage it would deal the bot, and nothing else
+	// (removal_leaving.go, #8591). Off, the arena's
+	// `heuristic-without:RemovalSeesLeaving`, the pick is priced as
+	// removal of the whole body, as before. On in DefaultConfig; off in
+	// BaselineConfig.
+	RemovalSeesLeaving bool
 	// DamageLordShrink counts, in DamageByKills's price, a blocker that
 	// dies only because the same division kills the anthem lord it
 	// shares a controller and a type with: its damage reaches its
@@ -1225,6 +1236,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.StunSparesOwn = true
 	// #7099: and no pick at what this combat already kills.
 	c.PriceCombatDoom = true
+	// #8591: nor at what a delayed trigger takes away this turn.
+	c.RemovalSeesLeaving = true
 	// #8073: a lord's death shrinks a damaged blocker into lethal.
 	c.DamageLordShrink = true
 	// #6699: no destroy at an indestructible permanent.
@@ -1485,6 +1498,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.StunSkipsStunned = false
 	c.StunSparesOwn = false
 	c.PriceCombatDoom = false
+	c.RemovalSeesLeaving = false
 	c.DamageLordShrink = false
 	c.PriceDestroyIndestructible = false
 	c.PriceVictimDies = false

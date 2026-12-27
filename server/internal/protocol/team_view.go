@@ -27,7 +27,7 @@ type TeamView struct {
 //
 // Caller holds g's lock.
 func viewOfTeams(g *game.Game) []TeamView {
-	if !g.TeamsInPlay() {
+	if !g.SharesTeamTurns() {
 		return nil
 	}
 	var out []TeamView
@@ -55,7 +55,9 @@ func viewOfTeams(g *game.Game) []TeamView {
 //
 // Caller holds g's lock.
 func activeTeamOf(g *game.Game) int {
-	if !g.TeamsInPlay() || g.Turn.ActiveSeat < 0 || g.Turn.ActiveSeat >= len(g.Seats) {
+	// Only shared team turns have an active team; at an Emperor table
+	// each player takes their own turn (CR 809.4).
+	if !g.SharesTeamTurns() || g.Turn.ActiveSeat < 0 || g.Turn.ActiveSeat >= len(g.Seats) {
 		return 0
 	}
 	if p := g.Seats[g.Turn.ActiveSeat]; p != nil {

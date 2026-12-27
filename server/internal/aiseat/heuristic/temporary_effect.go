@@ -112,6 +112,11 @@ func (p *Policy) temporaryBenefitValue(st *state, c *protocol.CardView, pump *pr
 	if inCombatNow(st, c) {
 		gain += p.cfg.CombatGrant
 	}
+	// #8583 (pump_block_kill.go): a pump that makes the bot's blocker
+	// kill the attacker it blocks.
+	if k, ok := p.pumpBlockKill(st, c, pump); ok && k > gain {
+		gain = k
+	}
 	// #4312: a grant that keeps c when the stack would remove it is worth
 	// what keeping it is worth (grant_save.go).
 	if saved, ok := p.grantSave(st, c, pump); ok && saved > gain {

@@ -58,5 +58,5 @@ const everettAttackLabel = "Everett K. Ross, Hapless Attaché — an opponent at
 // msc7CommanderCreatureYouControl is the target test of "commander
 // creatures you control".
 func Msc7CommanderCreatureYouControl(target *game.Card, _ *game.Game, source *game.Card) bool {
-	return target.IsCreature() && target.IsCommander && target.Controller == source.Controller
+	return target.IsCreature() && target.CommanderForEffect() && target.Controller == source.Controller
 }

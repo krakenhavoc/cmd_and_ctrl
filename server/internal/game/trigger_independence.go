@@ -86,7 +86,9 @@ const (
 	// cards (Howling Mine's and Rites of Flourishing's "that player draws
 	// an additional card", #7984). One player fixed by the triggering
 	// event, as for FootprintDamageDrawer, read only while that player is
-	// in the game.
+	// in the game. The player whose upkeep triggered it, the Actor of an
+	// EventBeginUpkeep, is the same one fixed player (Ghirapur Orrery's
+	// "that player draws three cards", #8581).
 	FootprintDrawStepPlayerDraws FootprintKind = "draw_step_player_draws"
 	// FootprintLeaverControllerDraws: the player who controlled the
 	// permanent whose leaving the battlefield triggered the item, as it
@@ -268,6 +270,8 @@ const (
 	// end of turn, a layer-6 record pinned to that object, if it is still
 	// that object on the battlefield (Rapid Augmenter's "it gains haste
 	// until end of turn", #8128). Registering the record emits no event.
+	// On an EventAttack it is the declared attacker the event names
+	// (Frontier Warmonger's menace, #8579).
 	// The step writes the object, so anything else that touches it ties,
 	// and markRulesLocked treats a rules-bearing one as it treats any
 	// written object.
@@ -307,6 +311,19 @@ const (
 	// source was tapped (CR 701.26b: an untapped permanent does not
 	// untap).
 	FootprintUntapSource FootprintKind = "untap_source"
+	// FootprintRestrictSource: the item's source gets a combat
+	// restriction until end of turn ("this creature can't be blocked this
+	// turn", Rapid Augmenter, #8578), if it is still on the battlefield. A
+	// write of the source alone: registering the record emits no event,
+	// the argument FootprintPumpSource makes (#7817).
+	FootprintRestrictSource FootprintKind = "restrict_source"
+	// FootprintTapTargets: each chosen target still on the battlefield
+	// is tapped and doesn't untap during its controller's next untap step
+	// (Junk Winder, #8578). A write of each target, and an EventTapCard
+	// (CR 701.26a: one already tapped does not become tapped and emits
+	// nothing). A face-down target is refused: a tap can turn one face
+	// up (Illusionary Mask, #6219).
+	FootprintTapTargets FootprintKind = "tap_targets"
 	// FootprintUntapLandsYouControl: every land the item's controller
 	// controls untaps (Sword of Feast and Famine's "you untap all lands
 	// you control", #8346). Each such land is read and written, and the
@@ -1652,18 +1669,7 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 	// 104.3c, state-based losses checked between the resolutions): a player
 	// the batch's life loss could bring to 0, or one it could make draw
 	// from an empty library.
-	eliminable := map[uuid.UUID]bool{}
-	for _, p := range g.Seats {
-		if p == nil || p.Eliminated {
-			continue
-		}
-		if n := loss[p.ID]; n > 0 && p.Life-n <= 0 {
-			eliminable[p.ID] = true
-		}
-		if n := draws[p.ID]; n > 0 && (p.Library == nil || n > len(p.Library.Cards)) {
-			eliminable[p.ID] = true
-		}
-	}
+	eliminable := g.batchEliminableLocked(loss, draws)
 	// A controller who can leave the game takes the rest of the batch
 	// with them (CR 800.4a), so where they leave in it shows.
 	for _, a := range accs {
@@ -1805,7 +1811,12 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 		}
 	}
 	for p, dir := range a.life {
+		// At a team table the life total is the team's (CR 810.9a), so
+		// a gain to one teammate and a loss to the other meet on it.
 		other := b.life[p]
+		for _, q := range g.TeammatesLocked(g.playerByIDLocked(p)) {
+			other |= b.life[q.ID]
+		}
 		// Gains commute with gains and losses with losses. A gain
 		// and a loss commute too, unless the player could reach 0 in
 		// between and lose (CR 704.5a).
@@ -1822,7 +1833,7 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 		}
 	}
 	for _, p := range sortedIDs(eliminable) {
-		if a.life[p]&lifeDown == 0 && a.draws[p] == 0 {
+		if !g.accessCanEliminateLocked(a, p) {
 			continue
 		}
 		// a can take p out of the game: then whatever b does to p, or
@@ -2494,7 +2505,7 @@ func footprintReveals(steps []FootprintStep) bool {
 			FootprintTargetPlayerLosesLife, FootprintDamageAttackedPlayer, FootprintCounterOnSource, FootprintDoubleCountersOnSource,
 			FootprintCounterOnEachSubtype, FootprintCounterOnEachCreature, FootprintExileTargets, FootprintCounterOnTargets, FootprintEnergy, FootprintPlayerCounter, FootprintCreateToken,
 			FootprintInvestigate, FootprintMonarch, FootprintHeadChef, FootprintPumpSource, FootprintPumpObject,
-			FootprintScheduleForEventCard, FootprintKeywordOnSubject, FootprintUntapSource, FootprintCondition,
+			FootprintScheduleForEventCard, FootprintKeywordOnSubject, FootprintUntapSource, FootprintRestrictSource, FootprintTapTargets, FootprintCondition,
 			FootprintUntapLandsYouControl, FootprintDamageTargetPlayer, FootprintExileDeadCardWithSource, FootprintExileEventAttacker,
 			FootprintWardTax, FootprintAddMana, FootprintEventAttackerDamagesController, FootprintProliferate:
 		default:
@@ -2520,7 +2531,7 @@ func footprintDecides(steps []FootprintStep) bool {
 			FootprintDraw, FootprintMill, FootprintMillEachOpponent, FootprintEnergy, FootprintPlayerCounter,
 			FootprintCreateToken, FootprintInvestigate, FootprintMonarch, FootprintHeadChef,
 			FootprintPumpSource, FootprintPumpObject, FootprintScheduleForEventCard, FootprintKeywordOnSubject,
-			FootprintImpulseExile, FootprintUntapSource, FootprintCondition,
+			FootprintImpulseExile, FootprintUntapSource, FootprintRestrictSource, FootprintTapTargets, FootprintCondition,
 			FootprintUntapLandsYouControl, FootprintDamageTargetPlayer, FootprintExileDeadCardWithSource, FootprintDamagedPlayerMills,
 			FootprintExileEventAttacker, FootprintEventAttackerDamagesController, FootprintExileBottomEachOpponent,
 			FootprintDamagedPlayerExilesTop:
@@ -2960,6 +2971,24 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		}
 		a.graveyardFeed = true
 		a.emit(EventZoneMove)
+	case FootprintRestrictSource:
+		a.reads[t.SourceCardID] = true
+		if z := g.findCardZoneLocked(t.SourceCardID); z != nil && z.Kind == ZoneBattlefield {
+			a.writes[t.SourceCardID] = true
+		}
+	case FootprintTapTargets:
+		for _, id := range targets {
+			a.reads[id] = true
+			z := g.findCardZoneLocked(id)
+			if z == nil || z.Kind != ZoneBattlefield {
+				continue
+			}
+			if c, ok := g.LookupCardForEffect(id); !ok || c.FaceDown {
+				return false
+			}
+			a.writes[id] = true
+		}
+		a.emit(EventTapCard)
 	case FootprintUntapSource:
 		a.reads[t.SourceCardID] = true
 		if z := g.findCardZoneLocked(t.SourceCardID); z != nil && z.Kind == ZoneBattlefield {
@@ -3132,7 +3161,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		}
 		var who uuid.UUID
 		switch {
-		case s.Kind == FootprintDrawStepPlayerDraws && t.Trigger.Event.Kind == EventBeginDrawStep:
+		case s.Kind == FootprintDrawStepPlayerDraws && (t.Trigger.Event.Kind == EventBeginDrawStep || t.Trigger.Event.Kind == EventBeginUpkeep):
 			who = t.Trigger.Event.Actor
 		case s.Kind == FootprintLeaverControllerDraws:
 			who, _ = t.Trigger.Event.LeftUnderControlOf()
@@ -3354,6 +3383,22 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		// The object that entered, from the triggering event. No entry,
 		// or one with no object snapshot: refused. Nothing for an object
 		// that left, or left and came back as a new one (CR 400.7).
+		if t.Trigger != nil && t.Trigger.Event.Kind == EventAttack {
+			// The declared attacker the event names (Frontier
+			// Warmonger's "those creatures gain menace", #8579): a
+			// write of it while it is on the battlefield, and the item
+			// reads its own event (two name different attackers).
+			id := t.Trigger.Event.CardID
+			if id == uuid.Nil {
+				return false
+			}
+			a.reads[id] = true
+			a.ownReads = true
+			if z := g.findCardZoneLocked(id); z != nil && z.Kind == ZoneBattlefield {
+				a.writes[id] = true
+			}
+			break
+		}
 		if t.Trigger == nil || t.Trigger.Event.Kind != EventETB || t.Trigger.Object == nil {
 			return false
 		}
@@ -5226,6 +5271,67 @@ func foldableTokenEntryStep(s FootprintStep) bool {
 	case FootprintCreateToken, FootprintInvestigate, FootprintDraw, FootprintGainLife,
 		FootprintScry, FootprintSurveil, FootprintMill, FootprintEnergy, FootprintPlayerCounter:
 		return true
+	}
+	return false
+}
+
+// batchEliminableLocked is every player the batch could take out of the
+// game while it resolves (CR 104.3b and 104.3c, state-based losses
+// checked between the resolutions): one whose life the batch's loss
+// could bring to 0, or one it could make draw from an empty library.
+// loss and draws are the batch's totals per player.
+//
+// At a team table (ADR 0248) the life total is the team's (CR 810.9a),
+// and the loss dealt to each member is applied to it (CR 810.9), so a
+// team's members' losses are added up against it. A player who leaves
+// takes their team with them (CR 810.8a), so each teammate of a player
+// who could leave could leave too.
+//
+// Caller must hold g.mu.
+func (g *Game) batchEliminableLocked(loss, draws map[uuid.UUID]int) map[uuid.UUID]bool {
+	eliminable := map[uuid.UUID]bool{}
+	for _, p := range g.Seats {
+		if p == nil || p.Eliminated {
+			continue
+		}
+		n := loss[p.ID]
+		for _, q := range g.TeammatesLocked(p) {
+			n += loss[q.ID]
+		}
+		if n > 0 && p.Life-n <= 0 {
+			eliminable[p.ID] = true
+		}
+		if d := draws[p.ID]; d > 0 && (p.Library == nil || d > len(p.Library.Cards)) {
+			eliminable[p.ID] = true
+		}
+	}
+	for _, p := range g.Seats {
+		if p == nil || p.Eliminated || !eliminable[p.ID] {
+			continue
+		}
+		for _, q := range g.TeammatesLocked(p) {
+			if !q.Eliminated {
+				eliminable[q.ID] = true
+			}
+		}
+	}
+	return eliminable
+}
+
+// accessCanEliminateLocked reports whether a, by itself, can take p out
+// of the game: it makes p lose life or draw. At a team table a loss of
+// life or a draw for any of p's teammates can too, since the team shares
+// one life total and leaves together (CR 810.9a, 810.8a).
+//
+// Caller must hold g.mu.
+func (g *Game) accessCanEliminateLocked(a *triggerAccess, p uuid.UUID) bool {
+	if a.life[p]&lifeDown != 0 || a.draws[p] != 0 {
+		return true
+	}
+	for _, q := range g.TeammatesLocked(g.playerByIDLocked(p)) {
+		if a.life[q.ID]&lifeDown != 0 || a.draws[q.ID] != 0 {
+			return true
+		}
 	}
 	return false
 }

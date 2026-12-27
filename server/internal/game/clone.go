@@ -171,6 +171,8 @@ func (g *Game) cloneLocked() *Game {
 	out.ExtraTurns = cloneExtraTurns(g.ExtraTurns)
 	// ADR 0248 §3: the team totals are plain data.
 	out.Teams = append([]TeamTotals(nil), g.Teams...)
+	// ADR 0250 §3: and so is who was in the game as the turn began.
+	out.InfluenceSeats = g.InfluenceSeats
 	out.NextExtraRef = g.NextExtraRef
 	// ADR 0059 Decision 10: the turn plan is plain data too. An undo
 	// past a Relentless Assault must take its phases back out.
@@ -1523,6 +1525,7 @@ func (g *Game) RestoreFrom(src *Game) {
 	g.DelayedTriggers = src.DelayedTriggers
 	g.ExtraTurns = src.ExtraTurns
 	g.Teams = src.Teams
+	g.InfluenceSeats = src.InfluenceSeats
 	g.NextExtraRef = src.NextExtraRef
 	g.TurnPlan = src.TurnPlan
 	g.NextPhaseID = src.NextPhaseID

@@ -45,7 +45,7 @@ func esiorTargetsACommanderYouControl(q game.CostQuery) bool {
 		if t.Kind != game.TargetCard {
 			continue
 		}
-		if c, ok := q.Game.LookupCardForEffect(t.ID); ok && c.IsCommander && c.Controller == q.Source.Controller {
+		if c, ok := q.Game.LookupCardForEffect(t.ID); ok && c.CommanderForEffect() && c.Controller == q.Source.Controller {
 			return true
 		}
 	}

@@ -30,6 +30,10 @@ import (
 //     is Preemptive, and the stack exit routes it home before any
 //     resolution exit is offered (routeStackCardToGraveyardLocked).
 //   - There is no commander damage (FormatSpec.NoCommanderDamage).
+//   - A card's "your commander" means the Oathbreaker alone (rule 906.14,
+//     owner decision on #8522): card text reads CommanderForEffect and
+//     CommanderCastsForEffect, which leave the signature spell out. The
+//     format's own rules above still read IsCommander.
 //   - 20 life and 60-card decks (the format row in format.go).
 //
 // Nothing here adds a field reachable from Game but the one card flag,
@@ -52,6 +56,47 @@ const signatureSpellNoOathbreaker = "You can cast your signature spell only whil
 // neither, CR 903.3 by analogy).
 func (c *Card) SignatureSpell() bool {
 	return c != nil && c.IsSignatureSpell && c.IsCommander && !c.IsToken()
+}
+
+// CommanderForEffect reports whether a rule or an effect that refers to a
+// commander means c: "your commander", "commanders you control", "a
+// commander spell", "noncommander", a count of the times you've cast your
+// commander, and every other such reference in a card's text. It is
+// IsCommander, less an Oathbreaker deck's signature spell: official
+// Oathbreaker rule 906.14 says "If another rule or effect refers to your
+// commander, it instead refers to your Oathbreaker" (owner decision on
+// #8522, 2026-12-26; ADR 0249). At any other table it is IsCommander.
+//
+// The format's own rules still read IsCommander, so the signature spell
+// keeps them: it is cast from the command zone, pays its own tax (CR 903.8
+// by analogy) and goes home. Only what a card says about "your commander"
+// skips it.
+func (c *Card) CommanderForEffect() bool {
+	return c != nil && c.IsCommander && !c.SignatureSpell()
+}
+
+// CommanderCastsForEffect is how many times `player` has cast their
+// commander from the command zone this game, as a card's text counts it
+// ("for each time you've cast your commander from the command zone this
+// game"): Player.CommanderCasts summed over every commander they cast,
+// partners included, less the casts of a signature spell (rule 906.14,
+// CommanderForEffect). The signature spell's own tax still reads its own
+// entry. Zero for a player who is not seated.
+//
+// Caller must hold g.mu.
+func (g *Game) CommanderCastsForEffect(player uuid.UUID) int {
+	p := g.playerByIDLocked(player)
+	if p == nil {
+		return 0
+	}
+	n := 0
+	for id, casts := range p.CommanderCasts {
+		if c := g.findCardByIDLocked(id); c != nil && c.SignatureSpell() {
+			continue
+		}
+		n += casts
+	}
+	return n
 }
 
 // isOathbreakerTableLocked reports whether the table plays Oathbreaker.

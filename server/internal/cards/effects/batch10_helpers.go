@@ -86,7 +86,7 @@ func B10CommanderYouControlDealtCombatDamageToOpponent(ev game.Event, source *ga
 		return false
 	}
 	src, ok := g.LookupCardForEffect(ev.Source)
-	return ok && src.IsCommander
+	return ok && src.CommanderForEffect()
 }
 
 // b10LandYouControlDied is Titania, Protector of Argoth's second

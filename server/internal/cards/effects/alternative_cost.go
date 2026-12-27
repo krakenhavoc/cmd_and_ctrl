@@ -778,7 +778,7 @@ func FreeIfYouControlCommander(label string) game.AlternativeCost {
 // least one permanent that is somebody's commander.
 func ControlsACommander(g *game.Game, controller uuid.UUID) bool {
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.IsCommander && c.Controller == controller {
+		if c.CommanderForEffect() && c.Controller == controller {
 			return true
 		}
 	}

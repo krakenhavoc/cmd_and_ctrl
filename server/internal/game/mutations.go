@@ -7981,8 +7981,8 @@ func (g *Game) drainPendingTriggersAPNAPLocked() bool {
 	// instead of rescanning StackMeta per placement.
 	seq := g.nextStackSeqLocked()
 	var announce []*StackItem
-	for offset := 0; offset < numSeats; offset++ {
-		seat := g.SeatInTurnOrderForEffect(g.Turn.ActiveSeat, offset)
+	order := g.triggerDrainSeatsLocked()
+	for _, seat := range order {
 		for _, t := range bySeat[seat] {
 			t.Seq = seq
 			seq++
@@ -7996,8 +7996,11 @@ func (g *Game) drainPendingTriggersAPNAPLocked() bool {
 	// #6697: one line per seat whose batch the game ordered itself, in
 	// APNAP order (bySeat is a map), before anything the placement
 	// triggers.
-	for offset := 0; offset < numSeats && len(selfOrdered) > 0; offset++ {
-		id := g.Seats[g.SeatInTurnOrderForEffect(g.Turn.ActiveSeat, offset)].ID
+	for _, seat := range order {
+		if len(selfOrdered) == 0 {
+			break
+		}
+		id := g.Seats[seat].ID
 		for _, ev := range selfOrdered {
 			if ev.Actor == id {
 				g.EmitEvent(ev)
@@ -8005,8 +8008,47 @@ func (g *Game) drainPendingTriggersAPNAPLocked() bool {
 		}
 	}
 	g.announcePlacedTargetsLocked(announce)
-	g.announcePlacedTriggersLocked(bySeat, numSeats)
+	g.announcePlacedTriggersLocked(bySeat)
 	return true
+}
+
+// triggerDrainSeatsLocked is the order the trigger drain places each
+// seat's batch in: APNAP, the active player first and then the others in
+// turn order (CR 101.4, 603.3b).
+//
+// At a team table (ADR 0248) it is the active team first and then the
+// other team (CR 805.7), each team's seats in the order the turn-order
+// walk from the active seat meets them. Teammates sit side by side (CR
+// 805.1), so with the default turn order this is the plain walk; once the
+// turn order is reversed the walk from the primary seat meets the other
+// team before the teammate, which would put the other team's triggers
+// between the active team's.
+//
+// Caller must hold g.mu.
+func (g *Game) triggerDrainSeatsLocked() []int {
+	n := len(g.Seats)
+	walk := make([]int, 0, n)
+	for offset := 0; offset < n; offset++ {
+		walk = append(walk, g.SeatInTurnOrderForEffect(g.Turn.ActiveSeat, offset))
+	}
+	if !g.teamsInPlayLocked() {
+		return walk
+	}
+	out := make([]int, 0, n)
+	placed := make([]bool, n)
+	for _, s := range walk {
+		if placed[s] {
+			continue
+		}
+		team := g.Seats[s].Team
+		for _, t := range walk {
+			if !placed[t] && (t == s || (team != 0 && g.Seats[t].Team == team)) {
+				placed[t] = true
+				out = append(out, t)
+			}
+		}
+	}
+	return out
 }
 
 // unorderedCount is how many of items no ordering answer has placed.
@@ -8035,14 +8077,13 @@ func unorderedCount(items []*StackItem) int {
 // does not have.
 //
 // Caller must hold g.mu.
-func (g *Game) announcePlacedTriggersLocked(bySeat map[int][]*StackItem, numSeats int) {
+func (g *Game) announcePlacedTriggersLocked(bySeat map[int][]*StackItem) {
 	// S8-30: the batch is on the stack, watched or not (Geometric Weird).
 	g.noteStackSourcesLocked()
 	if !g.triggerPlacedWatchedLocked() {
 		return
 	}
-	for offset := 0; offset < numSeats; offset++ {
-		seat := g.SeatInTurnOrderForEffect(g.Turn.ActiveSeat, offset)
+	for _, seat := range g.triggerDrainSeatsLocked() {
 		for _, t := range bySeat[seat] {
 			if g.StackMeta[t.ID] != t {
 				// Gone already: an earlier placement's event set off
@@ -10813,7 +10854,7 @@ func commanderIdentityFor(g *Game, p *Player) commanderIdentity {
 	var out commanderIdentity
 	var found, missing bool
 	add := func(c *Card) {
-		if !c.IsCommander || c.CommanderPlayer() != p.ID {
+		if !c.CommanderForEffect() || c.CommanderPlayer() != p.ID {
 			return
 		}
 		found = true
