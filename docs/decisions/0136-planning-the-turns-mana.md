@@ -1333,6 +1333,20 @@ Left out: a land face (played, not cast), a fused cast (CR 702.102, both halves 
 
 **Back-out** is in `tests/m/mana_filter_trim_test.go`. Dropping the trim fails `TestAutoTapFundsOneFilterLandExactlyBesideATreasure` (the Swamp and Blood Crypt orders) and `TestAutoTapFundsASignetFromATalismanBesideSolRing`. `TestAutoTapFundsOneFilterLandExactlyWithNoTreasure` is the guard and passes both ways.
 
+### Amendment 2026-12-27: a counter is weighed before the mana left untapped ([#8484](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8484))
+
+**Why.** A row that removes a counter from its source (a Vivid land's or Mirrodin's Core's "{T}, Remove a charge counter") ranks after a row that costs only a tap, and the Keep steps count it as they count a mana creature. That made the two a tie in the held-cards judge. Its next key that differed was the mana left untapped (#6933), which kept a creature that makes two mana and spent the counter. Greenweaver Druid beside Vivid Creek paid a `{G}` with the Creek's counter, and Birds of Paradise under Llanowar beside Mirrodin's Core did the same for a `{U}`. The mana kept is gone at the end of the turn, and the counter never comes back.
+
+**What changes.** `heldScore` gains `counters`: how many of the plan's rows remove a counter from their source. Fewer is better. It ranks after every key that reads the held cards (`payable`, `together`, `painless`, `free`, `faces`) and `keep`, and just above `left`.
+
+**Where it stays as it was.** A counter is still spent when the other payment would leave a held card unpayable: with a `{G}{G}` instant in hand, the Druid stays and the Creek pays. A plain land still pays before either. A granted creature with no mana row of its own (Grizzly Bears under Llanowar) stays a last resort (ADR 0093 Decision 6), so a counter is spent before it is tapped.
+
+**Never weaker or stronger.** Ordering only (#1212): the candidates and the cost are the same, and manual tapping is unchanged.
+
+**Measured.** tap61's audit was not saved, so it was rebuilt from the issue's description: the same card list, planes and seeds, but not the same boards. On seeds 31 to 34 (3,200 boards), boards where another payment taps no more permanents, leaves the same held cards payable and removes fewer counters fell from 63 to 12, all of them under Llanowar. Over seeds 31 to 54 (19,200 boards) they fell from 279 to 51. Of those 51, 44 are boards where every such payment taps Grizzly Bears, which ADR 0093 keeps last.
+
+**Back-out** is in `tests/t/tap_counter_before_mana_left_test.go`: without the key, `TestTapCounterSparedBesideATwoManaCreature` fails on all five boards. `TestTapCounterStillPaysForAHeldCard` is the guard and passes both ways.
+
 ## Measurements
 
 PRs 4c and 5 add their rows under PR 2's baseline, and PR 6 records the exit run against P1–P7. PRs 4, 4b and 4d reported theirs in their pull requests (#2752, #2776, #2778).
