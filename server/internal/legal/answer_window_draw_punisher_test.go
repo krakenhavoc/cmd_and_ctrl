@@ -1,6 +1,7 @@
 package legal_test
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/google/uuid"
@@ -126,5 +127,49 @@ func TestAnswersNowDrawPunisherMatchesOnlyBeforeYourOwnDraw(t *testing.T) {
 				t.Errorf("answers_now %s, want %s", verdictString(got), tc.want)
 			}
 		})
+	}
+}
+
+// TestAnswersNowUntapOfAPunisherInYourOwnUpkeep is the rest of #7752: in
+// the seat's own upkeep, a move whose target clause is declared Beneficial
+// leaves an opponent's draw punisher where it is, so it keeps no verdict.
+// Kiora's Follower's "{T}: Untap another target permanent" at Sheoldred
+// matched as removal of her. Swords to Plowshares beside it still does.
+func TestAnswersNowUntapOfAPunisherInYourOwnUpkeep(t *testing.T) {
+	b := newKindBoard(t, 1, false) // active at the next upkeep
+	// The kind board's relics would fill the untap's target sets before
+	// Sheoldred's.
+	b.g.WithWriteLock(func() {
+		kept := b.g.Battlefield.Cards[:0]
+		for _, c := range b.g.Battlefield.Cards {
+			if !strings.HasPrefix(c.Name, "Relic (") {
+				kept = append(kept, c)
+			}
+		}
+		b.g.Battlefield.Cards = kept
+	})
+	lands(b.g, b.seat, "Plains", "Plains", 1)
+	sheoldred := battlefieldCard(b.g, b.other, sheoldredAW())
+	follower := battlefieldCard(b.g, b.seat, game.Card{Name: "Kiora's Follower", TypeLine: "Creature — Merfolk", ManaCost: "{G}{U}",
+		OracleID: "22c044ad-77d7-4c93-953d-e2daa9686ff7", Power: 2, Toughness: 2})
+	advanceTo(t, b.g, game.StepUpkeep)
+	swords := handCard(b.seat, game.Card{Name: "Swords to Plowshares", TypeLine: "Instant", ManaCost: "{W}", OracleID: oracleSwordsAW})
+	givePriority(b.g, b.seat)
+	moves := legal.EnumerateFor(b.g, b.seat.ID)
+	aimed := 0
+	for _, m := range activationsOf(moves, follower) {
+		if !paramsName(m, sheoldred) {
+			continue
+		}
+		aimed++
+		if m.AnswersNow != nil {
+			t.Errorf("Kiora's Follower untapping the opponent's Sheoldred in your own upkeep: answers_now %s, want absent", verdictString(m.AnswersNow))
+		}
+	}
+	if aimed == 0 {
+		t.Fatalf("no untap aimed at Sheoldred: %v", labels(moves))
+	}
+	if got := swordsAt(t, moves, swords, sheoldred).AnswersNow; verdictString(got) != "true" {
+		t.Errorf("Swords at the opponent's Sheoldred beside it: answers_now %s, want true", verdictString(got))
 	}
 }

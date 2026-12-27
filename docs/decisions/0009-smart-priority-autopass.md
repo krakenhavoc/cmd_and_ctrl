@@ -3850,7 +3850,9 @@ per tapped, the cast's mana value) still matches. In pass31's 48 audit
 games the seat's own empty upkeep stopped 32 times. 6 of them were held
 only by Lightning Strike, Shock or Kiora's Follower at a punisher they
 couldn't remove, and the heuristic acted in none. Kiora's Follower's
-untap (a `Beneficial` target) is left for later in #7752.
+untap (a `Beneficial` target) was left for later in #7752, and done on
+2026-12-27: a target picked under a clause declared `Beneficial` never
+matches a draw punisher (`TestAnswersNowUntapOfAPunisherInYourOwnUpkeep`).
 `TestAnswersNowBurnBelowAPunishersToughnessInYourOwnUpkeep`
 (internal/legal) fails without the change.
 
