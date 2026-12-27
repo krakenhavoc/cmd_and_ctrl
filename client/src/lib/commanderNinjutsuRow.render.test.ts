@@ -14,12 +14,14 @@ import { describe, it, expect, afterEach } from "vitest";
 import ExileStrip from "./components/board/ExileStrip.svelte";
 import { legalActionsOf } from "./legalActions";
 import { closeAbilityPopover } from "./abilityPopover";
+import { PLAYS_HELD_REASON, _resetForTests as resetDock, pushDockRequest } from "./dock";
 import type { CardView, GameView } from "./protocol";
 import { render, click, cleanup, flushSync } from "./test/render.svelte";
 
 afterEach(() => {
   closeAbilityPopover();
   cleanup();
+  resetDock();
 });
 
 const yuriko = (returnCards: string[], withRows = true): CardView =>
@@ -216,6 +218,29 @@ describe("a commander with a live command-zone ability", () => {
     click(m.card);
     flushSync();
     expect(m.container.ownerDocument.querySelector('[role="menuitem"]')).toBeNull();
+  });
+
+  // #8886: a click meant for the sheet starts nothing here.
+  it("is dimmed and inert while a cost sheet is open, and comes back after", () => {
+    const m = mount({ live: true });
+    const sheet = pushDockRequest({
+      rank: "flow",
+      label: "Discard a card",
+      sheet: { key: "sheet", attach: () => () => {}, holdsPlays: true },
+    } as never);
+    flushSync();
+    expect(m.slot.classList.contains("blocked")).toBe(true);
+    expect(m.slot.title).toBe(PLAYS_HELD_REASON);
+    expect(m.card.querySelector(".ready-pips")).toBeNull();
+    click(m.card);
+    flushSync();
+    expect(m.container.ownerDocument.querySelector('[role="menuitem"]')).toBeNull();
+
+    sheet.close();
+    flushSync();
+    click(m.card);
+    flushSync();
+    expect(m.container.ownerDocument.querySelector('[role="menuitem"]')).not.toBeNull();
   });
 
   it("keeps the click as the cast while it can be cast", () => {

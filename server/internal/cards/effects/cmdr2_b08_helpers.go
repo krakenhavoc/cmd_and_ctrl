@@ -83,18 +83,15 @@ func Cmdr2B08TramplerYouControlDealtCombatDamageToAPlayer(ev game.Event, source 
 	return ok && game.HasKeyword(&dealer, "trample")
 }
 
-// cmdr2B08CreateBeastForTheDamage creates an X/X green Dinosaur Beast
-// creature token with trample, X the settled damage total.
-func Cmdr2B08CreateBeastForTheDamage(g *game.Game, item *game.StackItem) error {
-	x := SettledEventAmount(item)
-	return CreateToken{Template: game.Card{
-		Name:      "Dinosaur Beast",
-		TypeLine:  "Token Creature — Dinosaur Beast",
-		Colors:    []string{"G"},
-		Power:     x,
-		Toughness: x,
-		Keywords:  []string{"trample"},
-	}, N: 1}.Apply(NewContext(g, item))
+// Cmdr2B08DinosaurBeast is Quartzwood Crasher's green Dinosaur Beast with
+// trample, before the damage sizes it.
+func Cmdr2B08DinosaurBeast() game.Card {
+	return game.Card{
+		Name:     "Dinosaur Beast",
+		TypeLine: "Token Creature — Dinosaur Beast",
+		Colors:   []string{"G"},
+		Keywords: []string{"trample"},
+	}
 }
 
 // cmdr2B08RecipientIsOpponentOrTheirPermanent reports whether damage to

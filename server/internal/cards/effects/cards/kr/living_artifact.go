@@ -12,8 +12,8 @@ import (
 //	 At the beginning of your upkeep, you may remove a vitality counter from this Aura. If you do,
 //	 you gain 1 life."
 //
-// "You" is the Aura's controller, not the artifact's. Each damage event to them (combat or not) is
-// one trigger, putting that many counters on the Aura. The upkeep trigger asks as it resolves;
+// "You" is the Aura's controller, not the artifact's. Each time they are dealt damage (combat or
+// not) is one trigger, putting the total from every source on the Aura. The upkeep trigger asks as it resolves;
 // removing the counter is the doing, so an Aura with none, or one that has gone, gains nothing.
 //
 // No simplification.
@@ -25,7 +25,7 @@ func init() {
 		Targets:      effects.EnchantPermanent(effects.Artifact()),
 		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			effects.WithAtBatchEnd(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return ev.Amount > 0 && ev.Target == source.Controller
 			}, "Living Artifact — put that many vitality counters on it",
 				func(g *game.Game, item *game.StackItem) error {
@@ -33,7 +33,7 @@ func init() {
 						return nil
 					}
 					return effects.AddCounter{Target: item.SourceCardID, Kind: "vitality", N: item.Trigger.Event.Amount}.Apply(effects.NewContext(g, item))
-				}),
+				}), effects.ThatMuchDamage()),
 			effects.Optional(effects.AtYourUpkeep("Living Artifact — you may remove a vitality counter from it; if you do, you gain 1 life",
 				func(g *game.Game, item *game.StackItem) error {
 					if !effects.SourceIsStillThisPermanent(g, item) {

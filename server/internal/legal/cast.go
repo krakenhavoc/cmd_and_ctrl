@@ -1539,7 +1539,7 @@ func (e *enumerator) castMovesPayingOptional(card game.Card, from string, perm *
 	}
 
 	total := e.opts.MaxExpansionPerSource
-	emit := e.castMoveEmitter(g, card, from, offer, optional, chosen, giftTo, altOpponent, teamIDs, conspireIDs, blightIDs, revealIDs, beholdType, exileIDs, returnIDs, handExile, exileCardIDs, branch, addCost, spend)
+	emit := e.castMoveEmitter(g, card, cardSpec, from, offer, optional, chosen, giftTo, altOpponent, teamIDs, conspireIDs, blightIDs, revealIDs, beholdType, exileIDs, returnIDs, handExile, exileCardIDs, branch, addCost, spend)
 	// #1013: the first announcement the expansion makes, kept so the
 	// ALTERNATIVE cost payments can be offered against it below.
 	var first *announcedCast
@@ -2106,6 +2106,7 @@ type castEmitter func(altPaid []uuid.UUID, modes []int, targets []game.TargetRef
 func (e *enumerator) castMoveEmitter(
 	g *game.Game,
 	card game.Card,
+	cardSpec *game.TargetSpec,
 	from string,
 	offer *game.AlternativeCost,
 	optional []game.AdditionalCost,
@@ -2335,14 +2336,19 @@ func (e *enumerator) castMoveEmitter(
 			// declare attackers step with nothing attacking.
 			// #7906: and a cast whose every target is an opponent's item
 			// under their harmless items waits until it is on top.
+			// #7787: and a counter whose every target can't be countered
+			// answers nothing. #7805: nor does one at a spell the seat's
+			// own counter already targets.
 			AnswersNow: e.answerWindow().buriedTargetVerdict(targets, e.answerWindow().ownDeclareIdleVerdict(e.answerWindow().ownTriggerVerdict(targets, ownPurpose.Targets, false,
 				e.answerWindow().ownStackOnlyVerdict(targets, ownPurpose.Targets,
 					e.answerWindow().handSizeVerdict(card.InstanceID,
-						e.answerWindow().combatTargetVerdict(targets, ownPurpose.Targets, answers.Has(game.AnswerRemove),
+						e.answerWindow().combatTargetVerdict(targets, ownPurpose.Targets, pickedUnder{cardSpec, modeSpec, modes}, answers.Has(game.AnswerRemove),
 							e.answerWindow().targetedEvasionVerdict(ownPurpose, targets, len(sacs) > 0,
 								e.answerWindow().redirectVerdict(g, targets, ownPurpose.Targets,
 									e.answerWindow().ownCombatValueVerdict(g, valueOnly, castCombatCounts(ownPurpose, modeSpec, modes, offer), targets,
-										e.answerWindow().castAnswersNow(g, &card, answers, targetsStack, castDraws(ownPurpose, modeSpec, modes, offer), castBlockersFromCombat(ownPurpose, modeSpec, modes, offer), castPreventsCombatOnly(ownPurpose, modeSpec, modes, offer), castPreventsYouOnly(ownPurpose, modeSpec, modes, offer), castManaOnly(ownPurpose, offer), sacs, exileIDs, returnIDs, altPaid)))))))))),
+										e.answerWindow().counterVerdict(g, e.seat, targets, ownPurpose.Targets, answers, modeSpec != nil,
+											e.answerWindow().castAnswersNow(g, &card, answers, targetsStack, castDraws(ownPurpose, modeSpec, modes, offer), castBlockersFromCombat(ownPurpose, modeSpec, modes, offer), castPreventsCombatOnly(ownPurpose, modeSpec, modes, offer), castPreventsYouOnly(ownPurpose, modeSpec, modes, offer), castManaOnly(ownPurpose, offer), sacs, exileIDs, returnIDs, altPaid),
+											sacs, exileIDs, returnIDs, altPaid, blightIDs)))))))))),
 			IdleHint: idle,
 			Value:    xv,
 			Params: mustJSON(castParams{

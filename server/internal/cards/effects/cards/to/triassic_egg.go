@@ -33,7 +33,7 @@ func init() {
 			},
 			{
 				Label:     "Sacrifice this artifact: Choose one. Activate only if there are two or more hatchling counters on this artifact. • You may put a creature card from your hand onto the battlefield. • Return target creature card from your graveyard to the battlefield.",
-				Purpose:   game.Purpose{Answers: game.AnswerValue},
+				Purpose:   game.Purpose{Answers: game.AnswerMakesBlocker},
 				Cost:      effects.SacrificeThis(),
 				Condition: effects.SourceHasCountersAtLeast(kind, 2),
 				Modes: effects.ChooseOne(

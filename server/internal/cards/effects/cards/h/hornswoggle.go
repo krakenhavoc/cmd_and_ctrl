@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "71b178bd-3b37-4de9-97a3-96e23d5444a4",
 		Name:         "Hornswoggle",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Targets:      effects.TargetSpell("target creature spell", effects.Creature()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := effects.CounterTheTargetSpell(item, ctx); err != nil {

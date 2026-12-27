@@ -39,10 +39,7 @@ func init() {
 						N:          2,
 						Except: func(t *game.Card) {
 							t.TypeLine = effects.RemoveLegendaryFromTypeLine(t.TypeLine)
-							t.Power = 2
-							t.Toughness = 2
-							t.VariableToughness = false
-							t.PrintedPTKnown = true
+							t.SetCopyExceptionPT(2, 2)
 						},
 					}.Apply(effects.NewContext(g, item))
 				}),

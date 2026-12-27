@@ -20,6 +20,8 @@
   // rows that 2-D placement is meaningless. A follow-up can wire
   // within-row reordering when the UX is designed for it.
 
+  import { untrack } from "svelte";
+  import { get } from "svelte/store";
   import type { CardView, GameView } from "../../protocol";
   import type { CantAttackChip } from "../../cantAttack";
   import { cardImageURL, tableImageSize } from "../../cardImage";
@@ -826,6 +828,8 @@
   // sweep doesn't flash the zoom panel on every card in its path.
   // A per-card timer is cancelled on leave / click / unmount.
   let hoverTimer: ReturnType<typeof setTimeout> | null = null;
+  // The card this tile put in the zoom, while the pointer rests on it.
+  let zoomedID: string | null = null;
 
   function cancelHoverTimer(): void {
     if (hoverTimer !== null) {
@@ -845,14 +849,46 @@
     cancelHoverTimer();
     const delay = $settings.display.hoverDelayMs;
     if (delay <= 0) {
-      hoveredCard.set(card);
+      showZoom();
       return;
     }
     hoverTimer = setTimeout(() => {
       hoverTimer = null;
-      hoveredCard.set(card);
+      showZoom();
     }, delay);
   }
+
+  function showZoom(): void {
+    if (showBack) return;
+    zoomedID = card.instance_id;
+    hoveredCard.set(card);
+  }
+
+  // Only ever clears our own write: a card hovered after this one owns
+  // the slot.
+  function dropZoom(): void {
+    const id = zoomedID;
+    zoomedID = null;
+    if (id !== null) hoveredCard.update((c) => (c?.instance_id === id ? null : c));
+  }
+
+  // An open zoom follows its card: new counters or damage show in it, and
+  // a card turned to its back closes it.
+  $effect(() => {
+    const live = card;
+    const back = showBack;
+    untrack(() => {
+      const id = zoomedID ?? (isZoomPinned(live.instance_id) ? live.instance_id : null);
+      if (id === null || get(hoveredCard)?.instance_id !== id) return;
+      if (back) {
+        if (isZoomPinned(id)) unpinZoom();
+        dropZoom();
+        return;
+      }
+      if (zoomedID !== null) zoomedID = live.instance_id;
+      hoveredCard.set(live);
+    });
+  });
 
   function handleLeave(): void {
     // Cancel any pending delayed-show so the zoom doesn't pop up
@@ -860,11 +896,11 @@
     cancelHoverTimer();
     cancelPress();
     // #3338: a pinned zoom outlives the finger lifting off the card.
-    if (isZoomPinned(card.instance_id)) return;
-    // Only clear if we still own the slot — guards against a snapshot
-    // rebuild that swaps the hovered card out from under us before the
-    // pointerleave fires.
-    hoveredCard.update((c) => (c?.instance_id === card.instance_id ? null : c));
+    if (isZoomPinned(card.instance_id)) {
+      zoomedID = null;
+      return;
+    }
+    dropZoom();
   }
 
   // #3338: a long-press reads the card. A touch or pen resting on it for
@@ -909,7 +945,10 @@
 
   $effect(() => () => {
     cancelPress();
-    // A card that leaves the board takes its pinned zoom with it.
+    // A card that leaves the board takes its zoom with it, pinned or
+    // hovered: a removed element never fires pointerleave.
+    cancelHoverTimer();
+    dropZoom();
     if (isZoomPinned(card.instance_id)) unpinZoom();
   });
 

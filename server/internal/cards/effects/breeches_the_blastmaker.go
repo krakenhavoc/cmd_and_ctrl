@@ -204,7 +204,7 @@ func breechesFlipResult(g *game.Game, item *game.StackItem, spell uuid.UUID, res
 	return ReflexiveTrigger{
 		Label:  "Breeches, the Blastmaker — damage equal to that spell's mana value",
 		Body:   breechesBlastBody,
-		Params: game.EffectParams{Amount: SpellManaValueForEffect(g, spell)},
+		Params: game.EffectParams{Amount: NamedSpellManaValue(g, spell)},
 	}.Apply(ctx)
 }
 

@@ -52,10 +52,13 @@ func S82OldB698ColorlessForXPlusOne(_ *game.Game, _, _ uuid.UUID, paid game.Paid
 // S82OldB698YoureDealtDamageMayPutCounters is Blood Hound's first ability:
 // "Whenever you're dealt damage, you may put that many +1/+1 counters on this
 // creature." The amount is what was applied (CR 119.3), read off the event; one
-// trigger and one question for each damage event.
+// trigger and one question each time, for the total of every source that dealt
+// damage together.
 func S82OldB698YoureDealtDamageMayPutCounters(name string) game.TriggeredAbility {
 	return game.TriggeredAbility{
-		Watches: []game.EventKind{game.EventDealDamage},
+		Key:        name + " — you may put that many +1/+1 counters on it",
+		AtBatchEnd: ThatMuchDamage(),
+		Watches:    []game.EventKind{game.EventDealDamage},
 		AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 			_, ok := B43YouWereDealtDamage(ev, source, g)
 			return ok

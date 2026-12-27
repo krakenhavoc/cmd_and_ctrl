@@ -918,6 +918,7 @@ func TestB12AllWillBeOneIgnoresOtherPlayersCountersAndRemovals(t *testing.T) {
 		g.EmitEvent(game.Event{Kind: game.EventResolve, Actor: opp.ID})
 		_ = g.AddCounterForEffect(theirBear, "+1/+1", 2)
 	})
+	g.RunStateChecksForTest() // the batch settles here
 	effectstest.PassPriorityAroundTable(t, g)
 	if effectstest.LatestPickTarget(g, me.ID) != nil {
 		t.Fatal("an opponent putting counters must not trigger it")
@@ -927,6 +928,7 @@ func TestB12AllWillBeOneIgnoresOtherPlayersCountersAndRemovals(t *testing.T) {
 		g.EmitEvent(game.Event{Kind: game.EventResolve, Actor: me.ID})
 		_ = g.AddCounterForEffect(theirBear, "+1/+1", -1)
 	})
+	g.RunStateChecksForTest() // the batch settles here
 	effectstest.PassPriorityAroundTable(t, g)
 	if effectstest.LatestPickTarget(g, me.ID) != nil {
 		t.Fatal("a removal must not trigger it")
@@ -973,6 +975,7 @@ func TestB12AllWillBeOneFiresForCountersOnAPlayer(t *testing.T) {
 		g.EmitEvent(game.Event{Kind: game.EventResolve, Actor: opp.ID})
 		_ = g.AddPlayerCounterByForEffect(opp.ID, opp.ID, "poison", 1)
 	})
+	g.RunStateChecksForTest() // the batch settles here
 	effectstest.PassPriorityAroundTable(t, g)
 	if effectstest.LatestPickTarget(g, me.ID) != nil {
 		t.Fatal("a removal or an opponent's placement must not trigger it")

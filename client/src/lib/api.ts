@@ -18,7 +18,6 @@ import {
   type ReportSettings,
 } from "./bugReport";
 import { loyaltyPaymentsWire, splicePaymentsWire } from "./targeting";
-import { isGameClosedBody } from "./gameClosed";
 import { redactSecrets } from "./redact";
 import type { PrebuiltDecksResponse } from "./prebuiltDecks";
 import type { MyGame } from "./myGames";
@@ -362,7 +361,7 @@ export async function getGame(id: string): Promise<GameMeta> {
 // fetchSeatTable reads the table this browser's seat is at, for the
 // pages around it (lib/guestSeat.ts): its meta, null when the server has
 // no such table, and undefined when it can't say. Plain fetch for the
-// reason tableIsClosed gives: a 401 here must not sign the tab out.
+// reason tableRefusal.ts gives: a 401 here must not sign the tab out.
 export async function fetchSeatTable(gameID: string): Promise<GameMeta | null | undefined> {
   const token = currentSession()?.token;
   try {
@@ -377,36 +376,6 @@ export async function fetchSeatTable(gameID: string): Promise<GameMeta | null | 
     return { ...meta, players: meta.players ?? [] };
   } catch {
     return undefined;
-  }
-}
-
-// tableIsClosed answers the Game route's question after a failed dial
-// (#5082, ADR 0211 §4): was this table closed? A refused upgrade to an
-// archived table reaches the browser as a bare 1006, so the socket alone
-// cannot tell it from a network blip. GET /games/{id} still answers a
-// seat or a spectator of an archived table, with `archived_at` set; a
-// 409 `game_closed` is read the same way, should the route ever refuse.
-//
-// Only a definite yes is true. Anything else (an open table, a 404 for a
-// deleted one, a 401, a 5xx, a network error) is false, and the
-// reconnect ladder carries on as before. Plain fetch, not authFetch: a
-// 401 here must not sign the tab out, which is the dead-session probe's
-// call to make (session.ts checkSessionAlive).
-export async function tableIsClosed(gameID: string): Promise<boolean> {
-  const headers = new Headers({ Accept: "application/json" });
-  const token = currentSession()?.token;
-  if (token) headers.set("Authorization", `Bearer ${token}`);
-  try {
-    const res = await fetch(`/games/${encodeURIComponent(gameID)}`, {
-      method: "GET",
-      headers,
-      credentials: "same-origin",
-    });
-    const body = (await res.json()) as { archived_at?: unknown } | null;
-    if (res.ok) return typeof body?.archived_at === "string" && body.archived_at !== "";
-    return res.status === 409 && isGameClosedBody(body);
-  } catch {
-    return false;
   }
 }
 
@@ -427,7 +396,8 @@ export interface CreateGameResponse extends GameMeta {
 // `voiceRoom` asks for a Discord voice room (ADR 0159 §1), and `lfg`
 // posts it to the Discord's #lfg board (ADR 0161 §1), and `results` opts
 // it in to a results post when its game ends (ADR 0174 §1), and
-// `planechase` makes it a Planechase table (ADR 0216 §1), and `casual`
+// `planechase` makes it a Planechase table (ADR 0216 §1), and `vanguard`
+// and `ranks` deal each player a vanguard and a Rank card (ADR 0232), and `casual`
 // turns on "Casual: any card" (seam S7-32, #8042), and `format` picks the table's format
 // (ADR 0222 §1; Commander is the default and is not sent).
 export async function createGame(
@@ -438,6 +408,8 @@ export async function createGame(
     lfg?: boolean;
     results?: boolean;
     planechase?: boolean;
+    vanguard?: boolean;
+    ranks?: boolean;
     // #8521 (ADR 0248): a Two-Headed Giant table, where the server offers it.
     twoHeadedGiant?: boolean;
     // #8523 (ADR 0250): an Emperor table, where the server offers it.
@@ -457,6 +429,8 @@ export async function createGame(
     lfg?: boolean;
     results?: boolean;
     planechase?: boolean;
+    vanguard?: boolean;
+    ranks?: boolean;
     two_headed_giant?: boolean;
     emperor?: boolean;
     star?: boolean;
@@ -469,6 +443,8 @@ export async function createGame(
   if (opts.lfg) body.lfg = true;
   if (opts.results) body.results = true;
   if (opts.planechase) body.planechase = true;
+  if (opts.vanguard) body.vanguard = true;
+  if (opts.ranks) body.ranks = true;
   if (opts.twoHeadedGiant) body.two_headed_giant = true;
   if (opts.emperor) body.emperor = true;
   if (opts.star) body.star = true;
@@ -1523,6 +1499,11 @@ export function offerRematch(gameID: string): Promise<Session> {
 
 export function acceptRematch(gameID: string): Promise<Session> {
   return rematchSession(`/games/${encodeURIComponent(gameID)}/rematch/accept`);
+}
+
+/** A spectator of the finished table goes to watch the new one (#8963). */
+export function watchRematch(gameID: string): Promise<Session> {
+  return rematchSession(`/games/${encodeURIComponent(gameID)}/rematch/watch`);
 }
 
 export async function leaveRematch(gameID: string): Promise<void> {

@@ -52,9 +52,7 @@ func init() {
 							Copy:       t.ID,
 							N:          1,
 							Except: func(tok *game.Card) {
-								tok.Power, tok.Toughness = 6, 6
-								tok.VariableToughness = false
-								tok.PrintedPTKnown = true
+								tok.SetCopyExceptionPT(6, 6)
 								tok.SetCopyExceptionColors("G")
 								tok.TypeLine = effects.S82MidB11TypeLineWithCreatureType(tok.TypeLine, "Dinosaur")
 								tok.Keywords = append(tok.Keywords, "trample")

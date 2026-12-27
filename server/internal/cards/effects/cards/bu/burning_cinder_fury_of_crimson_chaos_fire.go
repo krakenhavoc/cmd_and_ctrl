@@ -71,16 +71,8 @@ func init() {
 	})
 }
 
-func burningCinderFuryActive(g *game.Game) *game.Player {
-	if g.Turn.ActiveSeat < 0 || g.Turn.ActiveSeat >= len(g.Seats) {
-		return nil
-	}
-	return g.Seats[g.Turn.ActiveSeat]
-}
-
-func burningCinderFuryDidntTap(g *game.Game) bool {
-	p := burningCinderFuryActive(g)
-	return p != nil && g.TurnTallyFor(p.ID).NonlandTapped == 0
+func burningCinderFuryDidntTap(g *game.Game, player uuid.UUID) bool {
+	return player != uuid.Nil && g.TurnTallyFor(player).NonlandTapped == 0
 }
 
 // burningCinderFuryChosen schedules the control change. An on-disk key:
@@ -112,22 +104,16 @@ var burningCinderFuryGive = game.DelayedBody("burning-cinder-fury/give-control",
 	})
 
 // burningCinderFuryDamage is the end-step ability with its intervening "if"
-// (CR 603.4) checked as it would trigger and again as it resolves.
+// (CR 603.4) checked as it would trigger and again as it resolves. "That
+// player" is the one the end step event names (CR 805.4d).
 func burningCinderFuryDamage() game.TriggeredAbility {
-	t := effects.AtEachStep(game.StepEnd, "Burning Cinder Fury of Crimson Chaos Fire — 3 damage to that player",
+	return effects.InterveningIf(effects.CondBoard{Name: "that player didn't tap any nonland permanents this turn", Test: func(ctx *effects.Context) bool {
+		return burningCinderFuryDidntTap(ctx.Game, effects.TriggeringActor(ctx.Item))
+	}}, effects.On(game.EventBeginEndStep, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
+		return burningCinderFuryDidntTap(g, ev.Actor)
+	}, "Burning Cinder Fury of Crimson Chaos Fire — 3 damage to that player",
 		func(g *game.Game, item *game.StackItem) error {
 			ctx := effects.NewContext(g, item)
-			p := burningCinderFuryActive(g)
-			if p == nil {
-				return nil
-			}
-			return effects.DealDamage{Source: ctx.Source(), Target: p.ID, Amount: 3}.Apply(ctx)
-		})
-	when := t.AppliesTo
-	t.AppliesTo = func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-		return burningCinderFuryDidntTap(g) && when(ev, source, lki, g)
-	}
-	return effects.InterveningIf(effects.CondBoard{Name: "that player didn't tap any nonland permanents this turn", Test: func(ctx *effects.Context) bool {
-		return burningCinderFuryDidntTap(ctx.Game)
-	}}, t)
+			return effects.DealDamage{Source: ctx.Source(), Target: effects.TriggeringActor(item), Amount: 3}.Apply(ctx)
+		}))
 }

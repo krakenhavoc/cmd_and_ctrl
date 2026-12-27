@@ -90,12 +90,14 @@ func TestOldB056SunDropletCountsDamageButNotLifeLoss(t *testing.T) {
 		t.Fatalf("%d charge counters after plain life loss, want 0", n)
 	}
 	effectstest.DealCombatDamageToPlayer(g, hitter, me.ID, 4)
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	if n := effectstest.CountersOn(g, droplet, "charge"); n != 4 {
 		t.Errorf("%d charge counters after 4 damage, want 4", n)
 	}
 	// Damage to another player does not count.
 	effectstest.DealCombatDamageToPlayer(g, hitter, opp.ID, 2)
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	if n := effectstest.CountersOn(g, droplet, "charge"); n != 4 {
 		t.Errorf("%d charge counters after damage to someone else, want still 4", n)

@@ -15,8 +15,8 @@ import (
 // Archfiend of Depravity's "each opponent's end step" watcher, the active player
 // being the event's actor. The intervening "if" (CR 603.4) reads the turn's cast
 // tally of THAT player (total minus noncreature spells) when the step begins
-// (AppliesTo) and again as the trigger resolves (If; the active player is still
-// the one whose end step it is). The token is created under the enchantment's
+// (AppliesTo) and again as the trigger resolves (If; the player the trigger's
+// event names). The token is created under the enchantment's
 // controller.
 //
 // No simplification.
@@ -34,7 +34,7 @@ func init() {
 			Key: label,
 			Effect: effects.Do(effects.If{
 				Cond: effects.CondBoard{Name: "that player didn't cast a creature spell this turn", Test: func(ctx *effects.Context) bool {
-					return !castACreatureSpell(ctx.Game, ctx.Game.Seats[ctx.Game.Turn.ActiveSeat].ID)
+					return !castACreatureSpell(ctx.Game, effects.TriggeringActor(ctx.Item))
 				}},
 				Then: []effects.Applier{effects.CreateToken{Template: effects.TokenCard("2/2 green Lizard"), N: 1}},
 			}),

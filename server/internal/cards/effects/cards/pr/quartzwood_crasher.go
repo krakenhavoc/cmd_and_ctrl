@@ -32,7 +32,7 @@ func init() {
 			AppliesTo:   effects.Cmdr2B08TramplerYouControlDealtCombatDamageToAPlayer,
 			Key:         "Quartzwood Crasher — create an X/X green Dinosaur Beast with trample, X the damage dealt to that player",
 			AtBatchEnd:  effects.ThatMuchDamage(),
-			Effect:      effects.Cmdr2B08CreateBeastForTheDamage,
+			Effect:      effects.Do(effects.CreateTokenSizedByTheDamage{Template: effects.Cmdr2B08DinosaurBeast()}),
 		}},
 	})
 }

@@ -54,9 +54,7 @@ func init() {
 						N:          1,
 						Except: func(tok *game.Card) {
 							tok.TypeLine = effects.SocB19WithCreatureAndSubtypeInAddition(tok.TypeLine, dragon)
-							tok.Power, tok.Toughness = 4, 4
-							tok.VariableToughness = false
-							tok.PrintedPTKnown = true
+							tok.SetCopyExceptionPT(4, 4)
 							if !slices.Contains(tok.Keywords, "flying") {
 								tok.Keywords = append(tok.Keywords, "flying")
 							}

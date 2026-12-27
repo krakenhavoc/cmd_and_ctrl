@@ -20,7 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "a7dad8fe-b0b8-4c6d-ad11-76b402952799",
 		Name:         "Deny Entry",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpell("target creature spell", effects.Creature()),
 		OnResolve:    effects.CounterTheTargetThenLootOne,

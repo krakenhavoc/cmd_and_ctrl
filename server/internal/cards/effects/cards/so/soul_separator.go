@@ -72,9 +72,7 @@ var gapB07SoulSeparatorTokens = effects.CardTail("then/gap-b07-soul-separator-to
 		Copy:       id,
 		N:          1,
 		Except: func(t *game.Card) {
-			t.Power, t.Toughness = 1, 1
-			t.VariableToughness = false
-			t.PrintedPTKnown = true
+			t.SetCopyExceptionPT(1, 1)
 			t.TypeLine = effects.SocB19WithCreatureAndSubtypeInAddition(t.TypeLine, spirit)
 			if !effects.HasKeywordWord(t.Keywords, "flying") {
 				t.Keywords = append(t.Keywords, "flying")

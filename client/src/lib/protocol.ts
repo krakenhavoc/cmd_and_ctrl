@@ -678,8 +678,7 @@ export interface GameView {
   // to this viewer's own access. Absent when the server offers none.
   voice?: VoiceView;
   // The host's rematch offer on an ended table (#3285, ADR 0164), reduced
-  // by the server to this viewer's own part. Absent until one is offered,
-  // and for a spectator.
+  // by the server to this viewer's own part. Absent until one is offered.
   rematch?: RematchView;
   // When the server will close this started game for having had no move
   // by a person (ADR 0211 §6), RFC 3339 UTC. Absent until the game is
@@ -4041,6 +4040,11 @@ export interface AdditionalCostView {
   // and the announced X is both the life paid and the number the
   // spell's own text uses.
   demands_x?: boolean;
+  // #8887: the X above is paid in life. `demands_x` alone doesn't say so
+  // (discard X, blight X and exile X set it too). `pay_life_x_max` is the
+  // largest X the server lets the viewer pay right now, absent at 0.
+  pay_life_x?: boolean;
+  pay_life_x_max?: number;
   label?: string;
   // ADR 0100 §2: an either/or additional cost — "sacrifice an artifact
   // or discard a card". Each branch is one of these views, with its
@@ -4998,6 +5002,11 @@ export interface ActivatedAbilityView {
   // ("Not enough energy (have 2, need 3)").
   energy_cost?: number;
   energy_cost_x?: boolean;
+  // #8887: "Pay X life" (Krumar Initiate): the announced X is added to
+  // life_cost, and demands_x is set. `life_x_max` is the largest X the
+  // server lets the activator pay right now, absent at 0.
+  life_cost_x?: boolean;
+  life_x_max?: number;
   sorcery_speed?: boolean;
   // #1208: true when the engine will refuse this activation RIGHT NOW
   // for timing (CR 602.5d, CR 606.3), as modified by any per-player
@@ -5575,6 +5584,9 @@ export interface PurposeView {
   yes_spell_tax?: number;
   // #3309: on an Aura card, what it does to the permanent it enchants.
   aura?: "benefit" | "harm" | string;
+  // #9072: on each turn of the player this Aura enchants, that player and
+  // the Aura's controller each draw this many cards (Tenuous Truce 1).
+  enchanted_player_draws?: number;
   // #3712: the card may be cast as though it had flash and is sacrificed
   // at the next cleanup step when it was. Absent otherwise.
   flash_cleanup_sacrifice?: boolean;
@@ -8181,7 +8193,7 @@ export interface StackPositionView {
   y: number;
 }
 
-export type RematchPart = "host" | "undecided" | "accepted" | "declined";
+export type RematchPart = "host" | "undecided" | "accepted" | "declined" | "spectator";
 
 // ADR 0177 §1: PlayerView.presence.
 export interface PresenceView {

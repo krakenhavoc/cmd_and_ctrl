@@ -180,9 +180,6 @@ func TestPriceOfGloryTollOnATeamsTurn(t *testing.T) {
 // effects.IsYourTurn.
 func TestNoCardComparesAPlayerWithTheActiveSeat(t *testing.T) {
 	bad := regexp.MustCompile(`Seats\[(g|ctx\.Game|q\.Game)\.Turn\.ActiveSeat\]\.ID\s*[!=]=|[!=]=\s*(g|ctx\.Game|q\.Game)\.Seats\[(g|ctx\.Game|q\.Game)\.Turn\.ActiveSeat\]\.ID|ActivePlayerIDOf\([^)]*\)\s*[!=]=\s*[^u]`)
-	// "target creature that player controls" at each player's end step: the
-	// player whose step it is, not whose turn it is.
-	allowed := map[string]bool{"louvaq_the_aberrant.go": true}
 	scanned := 0
 	err := filepath.WalkDir("../..", func(path string, d os.DirEntry, err error) error {
 		if err != nil {
@@ -191,7 +188,7 @@ func TestNoCardComparesAPlayerWithTheActiveSeat(t *testing.T) {
 		if d.IsDir() && (d.Name() == "tests" || d.Name() == "effectstest") {
 			return filepath.SkipDir
 		}
-		if d.IsDir() || !strings.HasSuffix(path, ".go") || allowed[d.Name()] {
+		if d.IsDir() || !strings.HasSuffix(path, ".go") {
 			return nil
 		}
 		src, err := os.ReadFile(path)

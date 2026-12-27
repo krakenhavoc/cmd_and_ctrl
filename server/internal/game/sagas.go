@@ -148,7 +148,8 @@ func (g *Game) sagaEntersWithLoreCounterLocked(cardID uuid.UUID) {
 
 // advanceSagasForActiveSeatLocked is the CR 714.3 turn-based action
 // at the start of the active player's precombat main phase: one lore
-// counter onto each Saga that player controls.
+// counter onto each Saga that player controls. Under shared team turns each
+// active player does it (CR 805.4).
 //
 // Routed through the CR 614 window (#3942), marked
 // CounterFromTurnBasedAction. A replacement watches for an event
@@ -174,14 +175,7 @@ func (g *Game) sagaEntersWithLoreCounterLocked(cardID uuid.UUID) {
 //
 // Caller must hold g.mu.
 func (g *Game) advanceSagasForActiveSeatLocked() {
-	if g.Turn.ActiveSeat < 0 || g.Turn.ActiveSeat >= len(g.Seats) {
-		return
-	}
-	active := g.Seats[g.Turn.ActiveSeat]
-	if active == nil || active.Eliminated {
-		return
-	}
-	g.advanceActiveSeatSagasLocked(active.ID, false)
+	g.advanceActivePlayersSagasLocked(false)
 }
 
 // advanceBedtimeStorySagasForActiveSeatLocked is bedtime story's
@@ -192,29 +186,32 @@ func (g *Game) advanceSagasForActiveSeatLocked() {
 // player's end step, for the Sagas with bedtime story only; the precombat
 // main phase skips them. Caller must hold g.mu.
 func (g *Game) advanceBedtimeStorySagasForActiveSeatLocked() {
-	if g.Turn.ActiveSeat < 0 || g.Turn.ActiveSeat >= len(g.Seats) {
-		return
-	}
-	active := g.Seats[g.Turn.ActiveSeat]
-	if active == nil || active.Eliminated {
-		return
-	}
-	g.advanceActiveSeatSagasLocked(active.ID, true)
+	g.advanceActivePlayersSagasLocked(true)
 }
 
-// advanceActiveSeatSagasLocked has `active` put one lore counter on each
-// Saga they control whose bedtime story (sagaHasBedtimeStory) is
-// `bedtime`. Caller must hold g.mu.
-func (g *Game) advanceActiveSeatSagasLocked(active uuid.UUID, bedtime bool) {
+// advanceActivePlayersSagasLocked has each active player, the active seat
+// first, put one lore counter on each Saga they control whose bedtime
+// story (sagaHasBedtimeStory) is `bedtime`. Caller must hold g.mu.
+func (g *Game) advanceActivePlayersSagasLocked(bedtime bool) {
+	for _, id := range g.activeTeamPlayersLocked() {
+		if g.playerInGameLocked(id) {
+			g.advancePlayersSagasLocked(id, bedtime)
+		}
+	}
+}
+
+// advancePlayersSagasLocked is one player's part of that action. Caller
+// must hold g.mu.
+func (g *Game) advancePlayersSagasLocked(player uuid.UUID, bedtime bool) {
 	var sagas []uuid.UUID
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
-		if c.Controller == active && IsSaga(*c) && sagaHasBedtimeStory(c) == bedtime {
+		if c.Controller == player && IsSaga(*c) && sagaHasBedtimeStory(c) == bedtime {
 			sagas = append(sagas, c.InstanceID)
 		}
 	}
 	for _, id := range sagas {
-		g.advanceSagaLocked(id, active)
+		g.advanceSagaLocked(id, player)
 	}
 }
 

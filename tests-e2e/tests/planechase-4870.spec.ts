@@ -231,9 +231,19 @@ test.describe("Planechase table (#4870)", () => {
       const firstPlane = planar(first).planechase!.face_up[0].name;
       await expect(zone).toBeVisible();
       await expect(zone).toContainText(firstPlane);
+      // #8799: the plane rests as a tab; a click opens it, Escape closes it.
+      const tab = zone.getByRole("button", {
+        name: L.planarTab(firstPlane),
+        exact: true,
+      });
+      await expect(tab).toHaveAttribute("aria-expanded", "false");
+      await tab.click();
       await expect(
         zone.getByRole("status", { name: L.planarDeck.any.stem, exact: false }),
       ).toBeVisible();
+      await tab.press("Escape");
+      await page.mouse.move(640, 10);
+      await expect(tab).toHaveAttribute("aria-expanded", "false");
 
       const roll = page.getByRole("button", {
         name: L.rollPlanarDie,

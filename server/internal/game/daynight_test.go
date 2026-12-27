@@ -366,3 +366,38 @@ func TestNightboundAloneMakesItNight(t *testing.T) {
 		t.Fatalf("a nightbound permanent with no daybound one entered; it is %q, want night", g.DayNightDesignation())
 	}
 }
+
+// Under shared team turns the check reads the previous active team (CR
+// 502.2a): night when no player on it cast a spell, day when any one of
+// them cast two or more. One spell each is not two.
+func TestUntapStepCheckReadsThePreviousTeam(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		from  DayNightDesignation
+		casts [4]int
+		want  DayNightDesignation
+	}{
+		{"the teammate's spell keeps it day", DesignationDay, [4]int{0, 1, 0, 0}, DesignationDay},
+		{"no spell from the team makes it night", DesignationDay, [4]int{0, 0, 3, 3}, DesignationNight},
+		{"the teammate's two spells make it day", DesignationNight, [4]int{0, 2, 0, 0}, DesignationDay},
+		{"one spell each leaves it night", DesignationNight, [4]int{1, 1, 0, 0}, DesignationNight},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			g := newTwoHeadedGiantGame(t)
+			advanceToStepOfSeat(t, g, 0, StepPrecombatMain)
+			setDayNight(g, tc.from)
+			g.WithWriteLock(func() {
+				g.SpellsCastThisTurn = map[uuid.UUID]CastTally{}
+				for i, n := range tc.casts {
+					if n > 0 {
+						g.SpellsCastThisTurn[g.Seats[i].ID] = CastTally{Total: n}
+					}
+				}
+			})
+			advanceToStepOfSeat(t, g, 2, StepUpkeep)
+			if got := g.DayNightDesignation(); got != tc.want {
+				t.Errorf("in team 2's upkeep it is %q, want %q", got, tc.want)
+			}
+		})
+	}
+}

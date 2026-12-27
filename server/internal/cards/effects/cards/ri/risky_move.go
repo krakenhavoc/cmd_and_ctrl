@@ -16,7 +16,7 @@ import (
 //	 flip, that opponent gains control of that creature."
 //
 // Two registered triggers. The upkeep one hands the enchantment to the
-// active player for good (CR 611.2a). The second reads the control-change
+// player its event names, for good (CR 611.2a). The second reads the control-change
 // event (CR 613.1b): its new controller is the event's gainer and a player
 // other than the one it came from, so the first cast does not trigger it.
 // As it resolves the controller picks a creature they control (nothing
@@ -34,13 +34,13 @@ func init() {
 			effects.AtEachUpkeep("Risky Move — that player gains control of this enchantment",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
-					active := effects.ActivePlayerIDOf(g)
-					if active == uuid.Nil || !effects.OnBattlefield(g, item.SourceCardID) || g.AbilitySourceIsNewObjectForEffect(item) {
+					player := effects.TriggeringActor(item)
+					if player == uuid.Nil || !effects.OnBattlefield(g, item.SourceCardID) || g.AbilitySourceIsNewObjectForEffect(item) {
 						return nil
 					}
 					return effects.GainControl{
 						Target:     item.SourceCardID,
-						Controller: active,
+						Controller: player,
 						Duration:   game.IndefiniteDuration(),
 						Label:      "Risky Move — that player gains control of this enchantment",
 					}.Apply(ctx)

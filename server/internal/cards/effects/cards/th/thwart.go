@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "615a149a-2869-4b18-bbbe-9ec1825049d7",
 		Name:         "Thwart",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Targets:      effects.TargetSpell("target spell"),
 		AlternativeCosts: []game.AlternativeCost{
 			effects.ReturnInstead(

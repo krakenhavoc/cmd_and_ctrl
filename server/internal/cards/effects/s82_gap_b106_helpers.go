@@ -7,13 +7,16 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 // gapB106CopyTheCastSpell is "copy it. You may choose new targets for the
 // copy" for a trigger on a spell's cast (Codie, Ravenous Codex; Melek, Izzet
 // Paragon): the copy is of the spell the trigger's event names, under the
-// trigger's controller.
+// trigger's controller. The spell is named, not targeted, so one countered
+// before the trigger resolves is copied as it last existed on the stack (CR
+// 608.2h).
 func GapB106CopyTheCastSpell(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
 	return CopySpell{
 		StackID:          ctx.Trigger().Event.CardID,
 		Controller:       item.Controller,
 		ChooseNewTargets: true,
+		FromLastKnown:    true,
 	}.Apply(ctx)
 }
 

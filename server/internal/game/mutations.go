@@ -101,6 +101,10 @@ func (g *Game) DrawCard(playerID uuid.UUID) error {
 	if err := g.drawCardLocked(playerID); err != nil {
 		return err
 	}
+	// #8910: a draw is not a route, so it does not run the prune a card
+	// moved by hand does, and the drawn card can be the last one an open
+	// pick from the library still offered.
+	g.pruneCardSetChoicesLocked()
 	// Sandbox draw is a special action; the drawer keeps priority
 	// and CR 117.5 puts SBAs + the trigger drain here (Smothering
 	// Tithe, Consecrated Sphinx watch draws).
@@ -1151,6 +1155,15 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	grantSource := uuid.Nil
 	if grant != nil {
 		grantSource = grant.Source
+	}
+	// #9064: "if that spell would be put into a graveyard, exile it
+	// instead" is about the spell cast this way, whichever cost was paid
+	// (Mission Briefing over an overload card).
+	exileInstead := alt != nil && alt.ExileInsteadOfGraveyard
+	bottomInstead := alt != nil && alt.BottomInsteadOfGraveyard
+	if grant != nil && g.castUsesGrantLocked(card, src.Kind, alt) {
+		exileInstead = exileInstead || grant.exilesInsteadOfGraveyard(card)
+		bottomInstead = (bottomInstead || grant.BottomInsteadOfGraveyard) && !exileInstead
 	}
 	grantCard := card
 	// CR 708.4, ADR 0082 decision 2: the whole of "casting a card
@@ -2647,10 +2660,10 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 		// #3863: "if that spell would be put into your graveyard,
 		// exile it instead" — the narrower clause, carried for the same
 		// reason.
-		ExileInsteadOfGraveyard: alt != nil && alt.ExileInsteadOfGraveyard && !card.PrepareCopy && !card.CardCopy,
+		ExileInsteadOfGraveyard: exileInstead && !card.PrepareCopy && !card.CardCopy,
 		// The same clause with the owner's library bottom as the
 		// destination (Quintorius, Loremaster).
-		BottomInsteadOfGraveyard: alt != nil && alt.BottomInsteadOfGraveyard && !card.PrepareCopy && !card.CardCopy,
+		BottomInsteadOfGraveyard: bottomInstead && !card.PrepareCopy && !card.CardCopy,
 		CastFromZone:             src.Kind,
 		// #761: the mana that actually paid, or the fact that the
 		// engine waived the charge. Stamped here for the reason
@@ -13877,8 +13890,8 @@ func (g *Game) SetUndoLimit(actor uuid.UUID, limit int) error {
 
 // SpendUndo decrements the named player's UndosRemaining if they
 // have any to spend; returns ErrNoUndosRemaining when the budget is
-// exhausted. Called from the room layer immediately before a successful
-// RestoreFrom so the budget is only debited on a successful undo.
+// exhausted. Called from the room layer immediately after a successful
+// RestoreForUndo so the budget is only debited on a successful undo.
 //
 // Returns ErrPlayerNotFound for an unseated playerID. Admin / spectator
 // undos (callerID uuid.Nil) bypass this entirely — the room layer

@@ -24,9 +24,9 @@ func init() {
 		Name:         "Wildfire Elemental",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatchPerPlayer(effects.On(game.EventDealDamage, effects.BnsB42OpponentDealtNoncombatDamage,
+			effects.WithAtBatchEnd(effects.On(game.EventDealDamage, effects.BnsB42OpponentDealtNoncombatDamage,
 				"Wildfire Elemental — creatures you control get +1/+0 until end of turn",
-				effects.Do(effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 1, Label: "Wildfire Elemental — +1/+0"}))),
+				effects.Do(effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 1, Label: "Wildfire Elemental — +1/+0"})), effects.ThatMuchDamage()),
 		},
 	})
 }

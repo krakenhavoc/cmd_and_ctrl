@@ -769,6 +769,7 @@ func TestB43DarienMakesOneSoldierPerPointOfDamageAndOnlyIfYouSayYes(t *testing.T
 	effectstest.B43Catalog(g, me.ID, "Darien, King of Kjeldor", "Legendary Creature — Human Soldier", effectstest.B43DarienOracle, 3, 3)
 	bolt := effectstest.B43Creature(g, g.Seats[1].ID, "Some Source", "Creature — Elemental", 1, 1)
 	g.WithWriteLock(func() { _ = g.DealDamageToPlayerForEffect(bolt, me.ID, 3) })
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	effectstest.AnswerMayChoice(t, g, me.ID, true)
 	effectstest.PassPriorityAroundTable(t, g)

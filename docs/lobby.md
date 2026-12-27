@@ -1266,6 +1266,11 @@ through the engine's settings exactly as `PATCH /games/{id}/settings` with
 starts. Every deployment offers it (ADR 0216 owner answer 3, amended
 2026-12-24).
 
+`vanguard` and `ranks` are optional and independent (#8970). `true` deals each
+player a random vanguard card, or a random Rank card, when the game starts
+([ADR 0232](decisions/0232-vanguard-as-a-table-option.md)). Each is applied and
+can be changed as `planechase` is.
+
 `two_headed_giant` is optional. `true` makes the table a Two-Headed Giant
 table (#8521, ADR 0248): two teams of two, the first two seats and the last
 two, which the host arranges with
@@ -1716,6 +1721,8 @@ sets it back to 1.
 | `allow_spawn` | bool | Whether the host and admin may spawn cards and tokens on a live table. |
 | `free_mulligans` | `-1`, or 0..7 | How many of each seat's mulligans are free (#3387; [ADR 0168](decisions/0168-the-london-mulligan.md)'s amendments). `0`, the default, is the rules: one free in a game of three or more (CR 103.5c), none at two players. `N` gives N at any table, never fewer than the rules. `-1` makes every mulligan free. Omitted from the response when 0. **Rejected once the game is active.** |
 | `planechase` | bool | Plays the game with a communal planar deck of every plane in the card database, one card per oracle ID, shuffled per game ([ADR 0216](decisions/0216-planechase-as-a-table-option.md)). Default off, and omitted from the response when off. **Rejected once the game is active** (422, "planechase cannot change once the game has started"). Offered on every deployment (ADR 0216 owner answer 3, amended 2026-12-24). A Planechase table refuses `POST /games/{id}/start` with 409 when the server has no card database or the deck breaks CR 901.15a. |
+| `vanguard` | bool | Deals each player a vanguard card at random, face up in their command zone, whose hand and life modifiers change their hand size and starting life ([ADR 0232](decisions/0232-vanguard-as-a-table-option.md)). Default off, and omitted from the response when off. **Rejected once the game is active.** |
+| `ranks` | bool | Deals each player a Rank card at random into their command zone (ADR 0232's Rank cards amendment). Default off, and omitted from the response when off. **Rejected once the game is active.** |
 | `casual` | bool | The **Casual: any card** option (seam S7-32, #6479). The deck check accepts cards Scryfall marks `not_legal` or `banned` in the table's format (Un, acorn, playtest, Alchemy and banned cards); the deck's shape (size, copies, commander, colour identity) is still the format's. Every deck route reads it, a bot seat's included; without it such a card is refused with `not_legal_in_format` and a message naming the option. Default off, and omitted from the response when off. **Rejected once the game is active** (422, "the casual option cannot change once the game has started"). Turning it **off** is rejected with 422 once a seat has a deck ("Casual cannot be turned off once a seat has a deck"); turning it on is always allowed. A saved setup carries it. |
 | `away_after` | 0..30 | Minutes a seat the table is waiting on must be offline before the table is offered a way on without it ([ADR 0177](decisions/0177-away-players-and-moving-the-table-on.md) §7). Default 3; `0` never offers. Changeable at any time, and a change applies to the clocks already running. Practice tables never offer. |
 
@@ -2155,17 +2162,19 @@ body, or `{}`, is the plain one. See [Scheduled tables](#scheduled-tables-adr-02
 | 404 | game not found |
 | 409 | not enough players (min 2), or a Two-Headed Giant table without exactly four seats or with Archenemy on (ADR 0248), or one or more seats haven't uploaded a deck, or a Planechase table whose communal planar deck the server cannot build (no card database, or fewer cards than CR 901.15a's minimum); or the table has been archived (`code: "game_closed"`); or seats are still held (`code: "seats_held"`) |
 
-### Rematch: `POST /games/{id}/rematch`, `/rematch/accept`, `/rematch/leave` (ADR 0164, #3285)
+### Rematch: `POST /games/{id}/rematch`, `/rematch/accept`, `/rematch/leave`, `/rematch/watch` (ADR 0164, #3285)
 
 The host of a finished table offers the same game again. Each route is called
 with a **seat session at the finished table** (`Authorization: Bearer`, or the
-cookie); the admin token and a spectator are refused (403).
+cookie); the admin token and a spectator are refused (403). `/rematch/watch` is
+the other way round: a **spectator session** at the finished table, and nobody else.
 
 | Route | Who | Answers |
 |---|---|---|
 | `POST /games/{id}/rematch` | the table's host | 201, a seat session at the **new** table |
 | `POST /games/{id}/rematch/accept` | another human seat, while the offer is open | 200, a seat session at the new table |
 | `POST /games/{id}/rematch/leave` | another human seat | 204 |
+| `POST /games/{id}/rematch/watch` | a spectator of the finished table, once a rematch was offered | 200, a spectator session at the new table |
 
 "The host" is the table's host. When every human has lost and the bots won, the
 engine has nobody left to host, and the **first human seat** is the host for this
@@ -2189,6 +2198,11 @@ came from.
 **Accepting** seats the caller at the new table with their own deck, and answers
 the same way. **Leaving** records a no; the caller may still accept while the
 offer is open, but not after accepting.
+
+**Watching** (#8963) answers with a spectator session at the new table, as
+`POST /games/{id}/spectate` does. The new table has no invite, so the session at
+the old one is the credential. It works after the offer has closed, and shares the
+join and spectate rate limit. A person either table has blocked is refused (403).
 
 The offer is `GameView.rematch` on the old table ([protocol.md](protocol.md)): the
 new table's id, the host, whether the offer is `open`, and the viewer's own part.
@@ -3281,6 +3295,15 @@ client asks this route after a failed dial (and after the 1000 an
 archive closes sockets with) and, when `archived_at` is set, stops
 redialling and says "This table was closed." (#5082). The client shows
 the same sentence for every `game_closed` refusal above.
+
+The same question settles the other refusals (#8860,
+`client/src/lib/tableRefusal.ts`). A 404 stops on "This table isn't
+here.", with a Try again, since a table the last boot left on disk
+answers the same and can come back. For an open table the client reads
+`GET /me`: a signed-in person whose session is bound elsewhere gets their
+seat back through its `rejoin` path, once per drop, and anyone else is
+told they are not at this table. No answer, or a 5xx, leaves the redial
+as it was.
 
 **Response 200** — the updated `GameMeta`, carrying `archived_at`.
 Invite tokens are stripped.
@@ -6066,7 +6089,7 @@ with the same answer, `This table can't take your reservation` (**403**).
 
 **Doors-open** (§1). The table is created as the host's (its creator, and
 its named host until they sit down), with the plan's name and create
-options: Planechase, Casual, the last setup's settings (not its bots: the
+options: Planechase, Vanguard, Rank cards, Casual, the last setup's settings (not its bots: the
 seats are held), the voice room, #lfg and results. Nobody is seated, the host
 included. Opening skips the open-table cap and the create rate limit but
 not the load cap: a full server is tried every minute until the grace
@@ -6232,6 +6255,7 @@ part by start.
   "name": "Friday pod", "starts_at": 1793998800000, "zone": "America/New_York",
   "players": 4, "length_minutes": 180,
   "voice_room": true, "lfg": true, "results": false, "planechase": false,
+  "vanguard": false, "ranks": false,
   "casual": false,
   "setup": "last", "fill_bots": true,
   "friends": ["<user uuid>"]

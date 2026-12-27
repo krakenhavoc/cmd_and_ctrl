@@ -1,8 +1,6 @@
 package cardsbl
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -29,35 +27,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverYouGainLife("Blech, Loafing Pest — a +1/+1 counter on each Pest, Bat, Insect, Snake, and Spider you control",
-				blechCounters),
+				effects.Do(effects.CounterOnEachOfTypesYouControl{Subtypes: []string{"Pest", "Bat", "Insect", "Snake", "Spider"}})),
 		},
 	})
-}
-
-// blechCounters puts the counters on.
-func blechCounters(g *game.Game, item *game.StackItem) error {
-	ctx := effects.NewContext(g, item)
-	subtypes := ctx.TextSubtypes("Pest", "Bat", "Insect", "Snake", "Spider")
-	var ids []uuid.UUID
-	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.Controller != item.Controller {
-			continue
-		}
-		for _, sub := range subtypes {
-			if c.HasSubtypeWord(sub) {
-				ids = append(ids, c.InstanceID)
-				break
-			}
-		}
-	}
-	group := ctx.AsGroupMember()
-	for _, id := range ids {
-		if !effects.OnBattlefield(g, id) {
-			continue
-		}
-		if err := (effects.AddCounter{Target: id, Kind: game.CounterPlusOne, N: 1}).Apply(group); err != nil {
-			return err
-		}
-	}
-	return nil
 }

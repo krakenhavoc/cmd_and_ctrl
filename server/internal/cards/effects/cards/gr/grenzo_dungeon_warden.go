@@ -28,7 +28,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}: Put the bottom card of your library into your graveyard. If it's a creature card with power less than or equal to Grenzo's power, put it onto the battlefield.",
 			Cost:    effects.ManaCost("{2}"),
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Answers: game.AnswerMakesBlocker},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				p := g.PlayerByIDForEffect(item.Controller)
 				if p == nil || p.Library == nil || len(p.Library.Cards) == 0 {

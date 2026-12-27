@@ -103,6 +103,9 @@ type Policy struct {
 	// hasteMoves is the haste Equipment equipped in the bot's own
 	// precombat main phase this turn (#7207, haste_equip_move.go).
 	hasteMoves *turnEquipMoves
+	// swing is the sweep the bot put off to this turn's second main phase
+	// and its creatures that attack first (#8117, swing_before_sweep.go).
+	swing *sweepSwing
 	// splitMoves is the Equipment equip_split.go moved this turn (#7150).
 	splitMoves *turnEquipMoves
 	// hasteRuns is the dry runs Rank and decide share within one
@@ -248,6 +251,9 @@ type state struct {
 	// sweepSparesCounter is Config.SweepSparesCounter, for the same two
 	// (only_keyword_sweep.go, #8368).
 	sweepSparesCounter bool
+	// partialSweepDeaths is Config.CountPartialSweepDeaths, for the readers
+	// of a sweep's deaths (sweep_partial_deaths.go, #9144).
+	partialSweepDeaths bool
 	// menaceTwo is Config.MenaceNeedsTwo, for lethalCombatWith (#6724).
 	menaceTwo bool
 	// trimLethal is Config.TrimCountsLethalCombat under SearchLethal,
@@ -627,6 +633,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		sweepOnlyKeyword:   p.cfg.SweepOnlyKeyword,
 		sweepSparesKeyword: p.cfg.SweepSparesKeyword,
 		sweepSparesCounter: p.cfg.SweepSparesCounter,
+		partialSweepDeaths: p.cfg.CountPartialSweepDeaths,
 		menaceTwo:          p.cfg.MenaceNeedsTwo,
 		// #7150
 		trimLethal:   p.cfg.SearchLethal && p.cfg.TrimCountsLethalCombat,
@@ -1150,6 +1157,10 @@ func (p *Policy) decideAll(ctx context.Context, in aiseat.Input) (aiseat.Decisio
 	if d2, ok := p.sweepAfterKill(st, in.Moves, d); ok {
 		// #6724 (sweep_after_kill.go): the swing that kills goes first.
 		d, plan = d2, nil
+	} else if d2, ok := p.swingBeforeSweep(st, in.Moves, d); ok {
+		// #8117 (swing_before_sweep.go): the creatures the sweep removes
+		// attack before it.
+		d, plan = d2, nil
 	} else if d2, ok := p.developAfterKill(st, in.Moves, d); ok {
 		// #6724 (develop_after_kill.go): before a cast that adds nothing
 		// to it, too.
@@ -1239,6 +1250,10 @@ func (p *Policy) decideAll(ctx context.Context, in aiseat.Input) (aiseat.Decisio
 	if d2, ok := p.rockFundsActivation(st, in.Moves, d); ok {
 		// #7622 (rock_funds_activation.go): the rock an activation would
 		// strand, when its mana pays for the activation too.
+		d, plan = d2, nil
+	}
+	if d2, ok := p.keepSweepAfterSwing(st, in.Moves, d); ok {
+		// #8117 (swing_before_sweep.go): the sweep put off is still cast.
 		d, plan = d2, nil
 	}
 	// #7318 (delve_saves.go): paid with graveyard cards nothing uses.

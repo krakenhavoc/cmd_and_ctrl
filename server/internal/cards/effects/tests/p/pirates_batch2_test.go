@@ -115,6 +115,7 @@ func TestMalcolmTriggersOnNoncombatPirateDamage(t *testing.T) {
 	pirate := effectstest.PushCatalogPermanent(g, me.ID, "Corsair", "Creature — Human Pirate", "", false)
 
 	g.WithWriteLock(func() { _ = g.DealDamageToPlayerForEffect(pirate, victim.ID, 1) })
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 
 	if effectstest.CountBattlefieldNamed(g, me.ID, "Treasure") != 1 {
@@ -138,6 +139,7 @@ func TestMalcolmCountsOpponentsDamagedNotPiratesThatDealtDamage(t *testing.T) {
 		_ = g.DealDamageToPlayerForEffect(p1, v1.ID, 1)
 		_ = g.DealDamageToPlayerForEffect(p2, v2.ID, 1)
 	})
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 
 	if n := effectstest.CountBattlefieldNamed(g, me.ID, "Treasure"); n != 2 {
@@ -157,6 +159,7 @@ func TestMalcolmCollapsesTwoPiratesHittingTheSameOpponent(t *testing.T) {
 		_ = g.DealDamageToPlayerForEffect(p1, victim.ID, 1)
 		_ = g.DealDamageToPlayerForEffect(p2, victim.ID, 1)
 	})
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 
 	if n := effectstest.CountBattlefieldNamed(g, me.ID, "Treasure"); n != 1 {

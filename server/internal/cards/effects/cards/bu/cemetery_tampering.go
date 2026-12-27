@@ -26,12 +26,14 @@ import (
 // PlayHiddenCard's, a land played during the resolution and a spell a {0}
 // grant (ADR 0091).
 //
-// No simplification.
+// Simplification: a hidden spell may wait until later in the turn
+// (effects.HiddenPlayCaveat).
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "9babcd0a-531f-417d-905e-b916a87112bb",
 		Name:         "Cemetery Tampering",
-		Completeness: effects.CompletenessFull,
+		Completeness: effects.CompletenessCaveats,
+		Caveats:      []string{effects.HiddenPlayCaveat},
 		Triggered: []game.TriggeredAbility{
 			effects.Hideaway("Cemetery Tampering", 5),
 			{

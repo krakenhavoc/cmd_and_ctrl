@@ -64,9 +64,7 @@ var ardynDemonCopy = effects.ExileThenTokenCopyTail("exile-then-token-copy/ardyn
 // that makes the copy (CR 612.2, #3984); nil reads the printed words.
 func ardynDemonExceptionThrough(reader *game.Card) func(t *game.Card) {
 	return func(t *game.Card) {
-		t.Power = 5
-		t.Toughness = 5
-		t.VariableToughness = false
+		t.SetCopyExceptionPT(5, 5)
 		t.SetCopyExceptionColors(reader.TextColors("B")...)
 		t.TypeLine = effects.RetypedTypeLine(t.TypeLine, reader.TextSubtypes("Demon")...)
 	}

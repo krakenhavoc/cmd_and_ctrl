@@ -155,6 +155,24 @@ func (h *Hub) SeatPresence(game, seat uuid.UUID) (state string, since time.Time)
 	return h.seatPresenceLocked(game, seat)
 }
 
+// SeatLastAway is the last time seat stopped being present, or was first
+// shown as away by a hub that had not seen it leave, whichever is later.
+// Unlike SeatPresence it still answers once the seat is back, so the away
+// clock can tell that a frame went out saying it was gone (#9132). Zero
+// for a seat that has been present all along.
+func (h *Hub) SeatLastAway(game, seat uuid.UUID) time.Time {
+	h.mu.RLock()
+	defer h.mu.RUnlock()
+	k := seatKey{game, seat}
+	last := h.seatOffline[k]
+	for _, at := range []time.Time{h.seatLeft[k], h.seatSeen[k]} {
+		if at.After(last) {
+			last = at
+		}
+	}
+	return last
+}
+
 // seatPresenceLocked is SeatPresence. Caller holds h.mu for writing,
 // because a first sighting is recorded.
 func (h *Hub) seatPresenceLocked(game, seat uuid.UUID) (string, time.Time) {
@@ -254,8 +272,8 @@ func (h *Hub) stampPresenceExcept(room *Room, view protocol.GameView, self uuid.
 // sends nothing.
 //
 // The hub never calls it on its own when a connection opens or closes:
-// the lobby's away clock does, on its next tick, for a table whose
-// presence changed (lobby.TickAway). So a reload costs the table one
+// the lobby's away clock does, on its next tick, for a table where a
+// seat came, went, or did both since the last one (lobby.TickAway). So a reload costs the table one
 // frame at most, and a test reading frames in order sees none.
 func (h *Hub) RefreshPresence(gameID uuid.UUID) {
 	m := h.loadManager()

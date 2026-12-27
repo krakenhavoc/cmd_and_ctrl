@@ -20,7 +20,7 @@ import (
 // Signet posture). The counter ability prints both instructions:
 // "only as a sorcery" is SorcerySpeed, and "only if you've cast an
 // instant or sorcery spell this turn" is the condition (CR 602.1b,
-// #743), read off this turn's cast events for you. A spell counts
+// #743), read off your cast tally for this turn. A spell counts
 // once cast, whether it resolved or not.
 //
 // No simplification.
@@ -53,15 +53,8 @@ func init() {
 }
 
 // hallOfOraclesCastInstantOrSorceryThisTurn is the Hall's counter
-// condition: an EventCast this turn, by you, of an instant or sorcery.
+// condition: you cast an instant or sorcery this turn, each spell read as it
+// became cast (CR 601.2i).
 func hallOfOraclesCastInstantOrSorceryThisTurn(g *game.Game, controller, _ uuid.UUID) bool {
-	for _, ev := range g.EventsThisTurn() {
-		if ev.Kind != game.EventCast || ev.Actor != controller {
-			continue
-		}
-		if c, ok := g.LookupCardForEffect(ev.CardID); ok && (c.IsInstant() || c.IsSorcery()) {
-			return true
-		}
-	}
-	return false
+	return g.CastTallyFor(controller).InstantSorcery > 0
 }

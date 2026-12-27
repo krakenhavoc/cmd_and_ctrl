@@ -62,7 +62,8 @@ type DayNightState struct {
 	// "it becomes day / night".
 	Designation DayNightDesignation `json:"designation,omitempty"`
 	// PrevTurnSpells is how many spells the previous turn's active
-	// player cast during that turn, and PrevTurnKnown says there was a
+	// player cast during that turn (the most any one of them cast, under
+	// shared team turns), and PrevTurnKnown says there was a
 	// previous turn at all. CR 502.2 asks "did the previous turn's
 	// active player cast no spells" at the start of the NEXT turn, and
 	// by then SpellsCastThisTurn has been reset, so the count is copied
@@ -200,13 +201,21 @@ func (g *Game) becomeDayNightLocked(to DayNightDesignation) {
 // beside recordLastTurnAttacksLocked. Copies are not cast (CR 707.10),
 // so CastTally.Total is exactly the number the rule counts.
 //
+// Under shared team turns the rule asks whether no player on the team
+// cast a spell, and whether any one of them cast two or more (CR
+// 502.2a): the most that one active player cast answers both.
+//
 // Caller must hold g.mu.
 func (g *Game) recordPrevTurnSpellsLocked() {
-	seat := g.Turn.ActiveSeat
-	if seat < 0 || seat >= len(g.Seats) || g.Seats[seat] == nil {
+	active := g.activeTeamPlayersLocked()
+	if len(active) == 0 {
 		return
 	}
-	g.DayNight.PrevTurnSpells = g.CastTallyFor(g.Seats[seat].ID).Total
+	most := 0
+	for _, id := range active {
+		most = max(most, g.CastTallyFor(id).Total)
+	}
+	g.DayNight.PrevTurnSpells = most
 	g.DayNight.PrevTurnKnown = true
 	g.recordPrevTurnAllSpellsLocked()
 }

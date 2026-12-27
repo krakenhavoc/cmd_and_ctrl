@@ -69,6 +69,7 @@ func TestKeyedConfirmMayCreateTokensIsARestorePoint(t *testing.T) {
 	effectstest.B43Catalog(g, me.ID, "Darien, King of Kjeldor", "Legendary Creature — Human Soldier", effectstest.B43DarienOracle, 3, 3)
 	src := effectstest.B43Creature(g, g.Seats[1].ID, "Some Source", "Creature — Elemental", 1, 1)
 	g.WithWriteLock(func() { _ = g.DealDamageToPlayerForEffect(src, me.ID, 3) })
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	g, ask := effectstest.RestoreAtConfirm(t, g, me.ID, effects.MayCreateTokens.Key())
 	if ask.PickMatchArg != effects.TokenWord(3, "1/1 white Soldier") {

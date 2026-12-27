@@ -906,11 +906,13 @@ func TestRFPBMassacreGirlGrowsOnNoncombatDamageToAnOpponentOnly(t *testing.T) {
 	src := effectstest.B16Creature(g, me.ID, "Pinger", "Creature — Wizard", 1, 1)
 
 	g.WithWriteLock(func() { _ = g.DealDamageToPlayerForEffect(src, opp.ID, 2) })
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	if p, _ := effectstest.RfPT(t, g, girl); p != 5 {
 		t.Errorf("power %d, want 5 after noncombat damage to an opponent", p)
 	}
 	g.WithWriteLock(func() { _ = g.DealDamageToPlayerForEffect(src, me.ID, 2) })
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	if p, _ := effectstest.RfPT(t, g, girl); p != 5 {
 		t.Errorf("power %d: damage to her own controller must not grow her", p)

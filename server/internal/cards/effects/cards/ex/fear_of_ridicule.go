@@ -61,8 +61,6 @@ var fearOfRidiculeExiled = effects.ExileThenTokenCopyTail("exile-then-token-copy
 			}
 		}
 		t.TypeLine = v.TypeLine
-		t.Power, t.Toughness = 1, 1
-		t.VariableToughness = false
-		t.PrintedPTKnown = true
+		t.SetCopyExceptionPT(1, 1)
 	}
 })

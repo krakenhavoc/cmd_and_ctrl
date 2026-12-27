@@ -19,7 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "c04dd88f-fb7f-43be-b586-7fc5642073dc",
 		Name:         "Avoid Fate",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpell("target instant or Aura spell that targets a permanent you control", effects.OldB883InstantOrAuraSpellTargetingYourPermanent()),
 		OnResolve:    effects.OldB883CounterTheTargetSpell,

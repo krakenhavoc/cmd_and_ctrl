@@ -743,6 +743,8 @@ func Handler(c Config) http.Handler {
 	mux.Handle("POST /games/{id}/rematch", auth.Middleware(c.Auth)(handlerFunc(c, offerRematch)))
 	mux.Handle("POST /games/{id}/rematch/accept", auth.Middleware(c.Auth)(handlerFunc(c, acceptRematch)))
 	mux.Handle("POST /games/{id}/rematch/leave", auth.Middleware(c.Auth)(handlerFunc(c, leaveRematch)))
+	// Mints a session, so it draws on the join and spectate bucket.
+	mux.Handle("POST /games/{id}/rematch/watch", limit.Middleware(auth.Middleware(c.Auth)(handlerFunc(c, watchRematch))))
 	// #3429, ADR 0176: where a seat has dragged its stack panel. The caller
 	// is the seat; one drag is one write, so the cheap bucket's rate.
 	stackPosLimit := newLimiter(2, 10)
@@ -1410,6 +1412,11 @@ type createGameRequest struct {
 	// /games/{id}/settings would apply it. The host can still change it
 	// there while the table is in the lobby.
 	Planechase bool `json:"planechase,omitempty"`
+	// Vanguard and Ranks deal each player a vanguard card and a Rank
+	// card at random (ADR 0232 and its 2026-12-06 amendment), applied as
+	// Planechase is. The two are independent.
+	Vanguard bool `json:"vanguard,omitempty"`
+	Ranks    bool `json:"ranks,omitempty"`
 	// TwoHeadedGiant makes the table a Two-Headed Giant table (#8521,
 	// ADR 0248), applied through the engine's UpdateSettings exactly as
 	// PATCH /games/{id}/settings with {"two_headed_giant": true} would.
@@ -1729,6 +1736,16 @@ func createGameWith(limit, ipLimit *ratelimit.Limiter) lobbyHandler {
 			on := true
 			if _, perr := c.Lobby.UpdateSettings(meta.ID, actor, game.SettingsPatch{Planechase: &on}); perr != nil && c.Log != nil {
 				c.Log.Warn("planechase on create failed", "game_id", meta.ID.String(), "err", perr)
+			}
+		}
+		if body.Vanguard || body.Ranks {
+			// ADR 0232 §1, with Planechase's actor.
+			actor := uuid.Nil
+			if out.Seat != nil {
+				actor = out.Seat.PlayerID
+			}
+			if _, verr := c.Lobby.UpdateSettings(meta.ID, actor, commandZonePatch(body.Vanguard, body.Ranks)); verr != nil && c.Log != nil {
+				c.Log.Warn("vanguard or ranks on create failed", "game_id", meta.ID.String(), "err", verr)
 			}
 		}
 		if body.TwoHeadedGiant {
@@ -3069,10 +3086,19 @@ func autoTapPreview(c Config, w http.ResponseWriter, r *http.Request) error {
 		// kinds, nothing reads them off an activation yet, and the
 		// catalog declaration is per CARD rather than per ability.
 		//
+		var xBest *int
+		if wantXBest {
+			// #8888: the scan takes the waterbend taps off at each X, so it
+			// is given the cost before them, which still has its {X}.
+			beforeTaps, _ := costAsPaidForPreview(g, p.PlayerID, price.Total, xValue, spend, phyrexian, nil)
+			if best, found := g.AutoTapLargestX(p.PlayerID, beforeTaps, spend, excluded, 0, -1, len(params.WaterbendIDs)); found {
+				xBest = &best
+			}
+		}
 		// `cost` stays the printed string, as on the cast branch: the
 		// modifiers are generic, and plan / missing carry the total.
 		return writeAutoTapPreview(g, p.PlayerID, cost, xValue, excluded,
-			price.Ability.Cost.Mana, spend, 0, 0, 0, nil, wantXBest, nil, w)
+			price.Ability.Cost.Mana, spend, 0, 0, 0, nil, xBest, nil, w)
 	}
 	// #696: the whole of the cast's price, from the engine's one
 	// pricer. The alternative cost claimed at announce, a granted
@@ -3145,12 +3171,31 @@ func autoTapPreview(c Config, w http.ResponseWriter, r *http.Request) error {
 	if ceiling, ok := g.SpellXCeilingForCast(p.PlayerID, card, params); ok {
 		xMax = &ceiling
 	}
+	prefer := game.WantedManaSourcesFor(price.Card)
+	var xBest *int
+	if wantXBest {
+		ceiling := -1
+		if xMax != nil {
+			ceiling = *xMax
+		}
+		best, found := 0, false
+		if cost.XSlots > 0 {
+			best, found = g.AutoTapLargestX(p.PlayerID, cost, spend, excluded, prefer, ceiling, 0)
+		} else {
+			// #8888: convoke, improvise, waterbend and delve have folded
+			// {X} into the generic, so the cast is priced again at each X.
+			best, found = g.AutoTapLargestCastX(p.PlayerID, card, params, excluded, phyrexian, ceiling)
+		}
+		if found {
+			xBest = &best
+		}
+	}
 	var optionalBest []optionalBestView
 	if wantOptionalBest {
 		optionalBest = optionalBestViews(g.AutoTapLargestOptionalPayments(p.PlayerID, card, params, excluded, phyrexian))
 	}
 	return writeAutoTapPreview(g, p.PlayerID, cost, xValue, excluded,
-		price.Paid, spend, game.WantedManaSourcesFor(price.Card), price.DelveBudget, price.LoyaltyBudget, xMax, wantXBest, optionalBest, w)
+		price.Paid, spend, prefer, price.DelveBudget, price.LoyaltyBudget, xMax, xBest, optionalBest, w)
 }
 
 // optionalBestView is one optional cost's entry in the auto-tap
@@ -3470,7 +3515,7 @@ func writeAutoTapPreview(
 	delveBudget int,
 	loyaltyBudget int,
 	xMax *int,
-	wantXBest bool,
+	xBest *int,
 	optionalBest []optionalBestView,
 	w http.ResponseWriter,
 ) error {
@@ -3528,8 +3573,9 @@ func writeAutoTapPreview(
 		// XBest is the largest X the auto-tapper can pay for from the
 		// pool and the untapped sources, under XMax (#7578): the X
 		// picker's opening number. Only when the request asks
-		// (?x_best=1) and the cost has {X}; absent when even X = 0
-		// cannot be paid.
+		// (?x_best=1) and the cost has {X}, one a tapping keyword or
+		// delve has folded into the generic included (#8888); absent
+		// when even X = 0 cannot be paid.
 		XBest *int `json:"x_best,omitempty"`
 		// OptionalBest is, for each optional additional cost with a
 		// mana part, the largest number of payments of it the
@@ -3539,16 +3585,7 @@ func writeAutoTapPreview(
 		// when the cast can't be funded even without it.
 		OptionalBest []optionalBestView `json:"optional_best,omitempty"`
 	}
-	body := response{OK: ok, Cost: costStr, DelveBudget: delveBudget, LoyaltyBudget: loyaltyBudget, XMax: xMax, OptionalBest: optionalBest}
-	if wantXBest {
-		ceiling := -1
-		if xMax != nil {
-			ceiling = *xMax
-		}
-		if best, found := g.AutoTapLargestX(playerID, cost, spend, excluded, prefer, ceiling); found {
-			body.XBest = &best
-		}
-	}
+	body := response{OK: ok, Cost: costStr, DelveBudget: delveBudget, LoyaltyBudget: loyaltyBudget, XMax: xMax, XBest: xBest, OptionalBest: optionalBest}
 	if ok {
 		body.Plan = make([]string, len(plan))
 		body.Sources = make([]source, len(plan))

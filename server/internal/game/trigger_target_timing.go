@@ -1,5 +1,7 @@
 package game
 
+import "slices"
+
 // trigger_target_timing.go holds one rule (#809): a targeted
 // triggered ability's legal-target set belongs to the moment the
 // ability goes on the stack, not to the moment the event fired.
@@ -32,6 +34,10 @@ package game
 // priority again. So the frozen set is re-read there, against the
 // board as it stands, and a prompt with nothing left to offer is
 // withdrawn rather than left for a player who cannot answer it.
+//
+// Nor is an ability dropped for having nothing to target when the event
+// fires, if its target may yet arrive (clauseMayStillFillLocked): it is
+// asked with an empty list, and this same re-read fills it or withdraws it.
 //
 // Widening is as much a part of this as emptying: with a Lightning
 // Bolt still under the spell that resolved, the prompt must offer the
@@ -109,7 +115,12 @@ func (g *Game) refreshTargetChoicesLocked() {
 			spec = &f.boundSteps()[f.step].Clause
 		}
 		lt := g.legalTargetsLocked(SourceObject(f.source.Controller, &f.source).WithTrigger(f.tc), spec)
-		if len(lt.Players) > 0 || len(lt.Cards) > 0 {
+		// The same test the dispatch makes: a clause that needs two cards
+		// and has one is as unanswerable as one that has none. A clause
+		// that needs none can always be answered with nothing, even when no
+		// candidate fits its total.
+		if (len(lt.Players) > 0 || len(lt.Cards) > 0) &&
+			g.fillableCountLocked(spec, lt) >= g.clauseMinLocked(f.source.Controller, spec) {
 			c.PickTargetPlayers, c.PickTargetCards = lt.Players, lt.Cards
 			continue
 		}
@@ -124,6 +135,43 @@ func (g *Game) refreshTargetChoicesLocked() {
 		cf.step++
 		g.queueCopyTargetStepLocked(cf)
 	}
+}
+
+// clauseMayStillFillLocked reports whether a clause with too few legal
+// targets now may have enough at the next priority-grant boundary, which
+// is when CR 603.3d asks. Two things put a card in a graveyard between an
+// event and that boundary:
+//
+//   - the rest of a simultaneous exit. A board wipe moves its permanents
+//     one at a time, so the first of two Myr Retrievers to leave triggers
+//     while the second is still on the battlefield, although they died
+//     together.
+//   - the rest of a resolution, whose last step puts the instant or
+//     sorcery itself in its owner's graveyard (CR 608.2n): an Eternal
+//     Witness returned by Reanimate can take the Reanimate.
+//
+// Only a clause that looks in graveyards is held, and not one whose target
+// is drawn at random, which has no prompt to refresh.
+//
+// Caller must hold g.mu.
+func (g *Game) clauseMayStillFillLocked(c *TargetClause) bool {
+	return (len(g.simultaneousExit) > 0 || g.resolutionOpen) &&
+		!c.AtRandom && slices.Contains(c.Zones, ZoneGraveyard)
+}
+
+// unfillableClausesMayFillLocked reports whether every required clause that
+// has too few legal targets now may still get them.
+//
+// Caller must hold g.mu.
+func (g *Game) unfillableClausesMayFillLocked(src TargetSource, steps []AnnouncedClause) bool {
+	for i := range steps {
+		c := &steps[i].Clause
+		n := g.fillableCountLocked(c, g.LegalTargetsForAnnouncedClauseForEffect(src, steps, i, nil))
+		if n < g.clauseMinLocked(src.Controller, c) && !g.clauseMayStillFillLocked(c) {
+			return false
+		}
+	}
+	return true
 }
 
 // layersCurrentForTargetsLocked brings stale layers current before a

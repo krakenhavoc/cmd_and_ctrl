@@ -23,7 +23,11 @@
   // Positioned `fixed` rather than in flow: this has to be unmissable
   // from wherever it is mounted, and a banner that scrolls off the top
   // of a long board is a banner that is not doing its job.
-  import { connectionAnnouncement, connectionBanner } from "../connectionBanner";
+  //
+  // Except when there is no board (#8860): a table that would not have
+  // this tab gets a card in the middle of the page, not a strip over it.
+  import { connectionAnnouncement, connectionBanner, dialingStopped } from "../connectionBanner";
+  import { SIGNED_IN_RETURN_LINK } from "../joinRecovery";
   import { settings } from "../settings";
   import type { ConnectionStatus } from "../ws";
 
@@ -42,11 +46,33 @@
     signedIn?: boolean;
     /** The socket was refused at the server's connection cap (ADR 0148). */
     full?: boolean;
+    /** Whether a snapshot is on screen behind the banner. */
+    hasBoard?: boolean;
+    /**
+     * The table's own way out. The strip covers the command bar's, so it
+     * carries one itself while the client is still trying (#8860).
+     */
+    onLeave?: () => void;
+    /** What that way out is called, where it is not Tables. */
+    leaveLabel?: string;
   }
 
-  let { status, attempt = 0, onRetry, signedIn = false, full = false }: Props = $props();
+  let {
+    status,
+    attempt = 0,
+    onRetry,
+    signedIn = false,
+    full = false,
+    hasBoard = true,
+    onLeave,
+    leaveLabel = SIGNED_IN_RETURN_LINK.label,
+  }: Props = $props();
 
-  const banner = $derived(connectionBanner(status, attempt, signedIn, full));
+  const banner = $derived(connectionBanner(status, attempt, signedIn, full, hasBoard));
+  const asCard = $derived(!hasBoard && dialingStopped(status));
+  // The card's one filled button. Trying again rarely finds a missing
+  // table, so only a seat to go back to outranks the way out.
+  const retryLeads = $derived(status === "seat_elsewhere");
   // #2995: "Reconnected" is only true after a drop. A fresh table goes
   // connecting to connected and has nothing to be reconnected from, so
   // the connected line stays silent until the status has been stale.
@@ -61,8 +87,7 @@
     if (status !== "disconnected") dialed = true;
     if (
       status === "reconnecting" ||
-      status === "session_ended" ||
-      status === "table_closed" ||
+      dialingStopped(status) ||
       (status === "disconnected" && dialed)
     ) {
       dropped = true;
@@ -99,19 +124,26 @@
     class:tone-retrying={banner.tone === "retrying"}
     class:tone-lost={banner.tone === "lost"}
     class:tone-ended={banner.tone === "ended"}
+    class:as-card={asCard}
   >
     <span class="dot" class:animate aria-hidden="true"></span>
     <div class="copy">
       <strong class="headline">{banner.headline}</strong>
       <span class="detail">{banner.detail}</span>
     </div>
-    {#if banner.link}
-      <!-- A dead session cannot be fixed by dialling harder (#1475) —
-           this replaces the retry button with a real navigation. -->
-      <a class="retry" href={banner.link.href}>{banner.link.label}</a>
-    {:else if onRetry}
-      <button type="button" class="retry" onclick={() => onRetry?.()}>{banner.retryLabel}</button>
-    {/if}
+    <div class="actions">
+      {#if banner.retryLabel && onRetry}
+        <button type="button" class="act retry" class:lead={retryLeads} onclick={() => onRetry?.()}
+          >{banner.retryLabel}</button
+        >
+      {/if}
+      {#if banner.link}
+        <a class="act leave" class:lead={!retryLeads} href={banner.link.href}>{banner.link.label}</a
+        >
+      {:else if onLeave}
+        <button type="button" class="act leave" onclick={() => onLeave?.()}>{leaveLabel}</button>
+      {/if}
+    </div>
   </div>
 {/if}
 
@@ -201,9 +233,15 @@
     opacity: 0.9;
   }
 
-  .retry {
+  .actions {
     flex: none;
+    display: flex;
+    gap: 0.5rem;
     margin-left: auto;
+  }
+
+  .act {
+    box-sizing: border-box;
     padding: 0.3rem 0.8rem;
     border: 1px solid var(--tone-color);
     border-radius: var(--radius, 8px);
@@ -212,16 +250,73 @@
     font: inherit;
     font-weight: 600;
     cursor: pointer;
-    /* .retry is also used as an <a> (#1475's session_ended link) —
-       these two only matter for that case, a <button> ignores them. */
     text-decoration: none;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
   }
 
-  .retry:hover,
-  .retry:focus-visible {
+  .act:hover,
+  .act:focus-visible {
     background: color-mix(in srgb, var(--tone-color) 18%, transparent);
+  }
+
+  .as-card {
+    top: 50%;
+    left: 50%;
+    right: auto;
+    transform: translate(-50%, -50%);
+    box-sizing: border-box;
+    width: min(26rem, calc(100vw - 2rem));
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+    padding: 1.4rem;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    font-size: 0.94rem;
+    line-height: 1.45;
+  }
+  .as-card .dot {
+    display: none;
+  }
+  .as-card .copy {
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .as-card .headline {
+    color: var(--fg);
+    font-size: 1.15rem;
+  }
+  .as-card .actions {
+    margin-left: 0;
+  }
+  .as-card .act {
+    min-height: 40px;
+    border-color: var(--border-strong);
+    color: var(--fg);
+  }
+  .as-card .lead {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-fg);
+  }
+
+  @media (max-width: 640px) {
+    .connection-banner {
+      flex-wrap: wrap;
+    }
+    .copy {
+      flex: 1 1 0;
+    }
+    .connection-banner:not(.as-card) .actions {
+      flex-basis: 100%;
+      justify-content: flex-end;
+    }
+    .act {
+      min-height: 40px;
+    }
   }
 
   /* Belt to the settings toggle's braces, for a preference the browser

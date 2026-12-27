@@ -330,6 +330,7 @@ func TokenCopyTemplateFromCard(src game.Card) game.Card {
 		Power:              src.Power,
 		Toughness:          src.Toughness,
 		VariableToughness:  src.VariableToughness,
+		PTCDADropped:       src.PTCDADropped,
 		ManaCost:           src.ManaCost,
 		Colors:             append([]string(nil), src.Colors...),
 		ProducedMana:       append([]string(nil), src.ProducedMana...),

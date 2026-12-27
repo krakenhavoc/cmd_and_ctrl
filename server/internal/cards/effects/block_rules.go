@@ -448,15 +448,24 @@ func (r CantBeBlockedThisTurnExceptBy) Apply(ctx *Context) error {
 // `label` is the clause the player reads after the refusal: "Goblin Goon
 // can't block Grizzly Bears: <label>."
 //
-//	BlockRules: []game.BlockRule{CantBlockUnless(YouControlMoreThanTheAttackingPlayer(QueryType("creature")),
-//	    "it can't block unless its controller controls more creatures than the attacking player")}, // Goblin Goon
+//	BlockRules: []game.BlockRule{CantBlockUnless(YouHaveCardsInHandAtLeast(4),
+//	    "it can't block unless its controller has four or more cards in hand")}, // Vantress Gargoyle
 func CantBlockUnless(cond func(g *game.Game, you uuid.UUID) bool, label string) game.BlockRule {
+	return CantBlockAttackerUnless(func(g *game.Game, _ *game.Card, you uuid.UUID) bool { return cond(g, you) }, label)
+}
+
+// CantBlockAttackerUnless is CantBlockUnless with a condition that also
+// reads the attacker it would block.
+//
+//	BlockRules: []game.BlockRule{CantBlockAttackerUnless(YouControlMoreThanTheAttackingPlayer(QueryType("creature")),
+//	    "it can't block unless its controller controls more creatures than the attacking player")}, // Goblin Goon
+func CantBlockAttackerUnless(cond func(g *game.Game, attacker *game.Card, you uuid.UUID) bool, label string) game.BlockRule {
 	self := OnSelf()
 	return game.BlockRule{
 		Reason: game.BlockReasonCantBlockAttacker,
 		Label:  label,
-		Pair: func(g *game.Game, _, blocker, source *game.Card) bool {
-			return self(g, blocker, source) && !cond(g, source.Controller)
+		Pair: func(g *game.Game, attacker, blocker, source *game.Card) bool {
+			return self(g, blocker, source) && !cond(g, attacker, source.Controller)
 		},
 	}
 }
@@ -464,13 +473,14 @@ func CantBlockUnless(cond func(g *game.Game, you uuid.UUID) bool, label string) 
 // YouControlMoreThanTheAttackingPlayer — "you control more <permanents>
 // than attacking player", the condition of Goblin Goon's, Mogg Toady's
 // and Monstrous Hound's "can't block" halves. The attacking player is the
-// active player (CR 506.2). Counts are of effective characteristics.
-func YouControlMoreThanTheAttackingPlayer(queries ...game.PermanentQuery) func(*game.Game, uuid.UUID) bool {
-	return func(g *game.Game, you uuid.UUID) bool {
-		if len(g.Seats) == 0 || g.Turn.ActiveSeat < 0 || g.Turn.ActiveSeat >= len(g.Seats) {
+// active player (CR 506.2), and under shared team turns the attacker's
+// controller (CR 805.10c). Counts are of effective characteristics.
+func YouControlMoreThanTheAttackingPlayer(queries ...game.PermanentQuery) func(*game.Game, *game.Card, uuid.UUID) bool {
+	return func(g *game.Game, attacker *game.Card, you uuid.UUID) bool {
+		attacking := AttackingPlayerOf(g, attacker)
+		if attacking == uuid.Nil {
 			return false
 		}
-		attacking := g.Seats[g.Turn.ActiveSeat].ID
 		return g.CountMatchingForEffect(you, queries) > g.CountMatchingForEffect(attacking, queries)
 	}
 }

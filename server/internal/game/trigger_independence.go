@@ -182,7 +182,8 @@ const (
 	// 608.2b), if it is on the battlefield (Strixhaven Rivalry's and Ten
 	// Wizards Mountain's "put a +1/+1 counter on up to one target
 	// creature", #8089). FootprintCounterOnSource for a chosen target:
-	// each card target is read and, while on the battlefield, written,
+	// each card target is read and, while on the battlefield, written (so
+	// it also describes "on each of them", Heroic Feast, #8817),
 	// and the placement emits EventCounterPlaced. With no target chosen
 	// the item does nothing. The counters are placed as any counter is,
 	// through the replacements that scale them.
@@ -393,7 +394,8 @@ const (
 	// FootprintGrantTargets: each chosen target still on the battlefield
 	// gains subtypes and abilities, by one record pinned to it
 	// (Clavileño, First of the Blessed: "becomes a Demon in addition to
-	// its other types. It gains …", #8572). A write of each target:
+	// its other types. It gains …", #8572), or only Keywords until end of
+	// turn (#8817). A write of each target:
 	// registering the record emits no event.
 	FootprintGrantTargets FootprintKind = "grant_targets"
 	// FootprintSacrificeSourceUnlessEscaped: the item's controller
@@ -941,6 +943,9 @@ type FootprintStep struct {
 	// FootprintCounterOnEachSubtype step.
 	Counter string
 	// Keywords are what a FootprintKeywordsOnYourCreatures step grants.
+	// On a FootprintGrantTargets step they mark one that gives its target
+	// these keywords until end of turn and nothing else, so no subtype
+	// (Spider-Man, Peter Parker's indestructible, #8817).
 	Keywords []string
 	// OnlyIfCast marks the step of a row that fires only for a permanent
 	// whose spell was cast with a cost paid (printed offspring, CR
@@ -1115,6 +1120,14 @@ type FootprintStep struct {
 	// (effects.AddPhases' Footprint, #8721). Two such steps commute only
 	// when theirs are equal.
 	Phases string
+	// Subtypes are the printed subtypes of a
+	// FootprintCounterOnEachPermanentOfSubtypes step, before a text change
+	// (#8817).
+	Subtypes []string
+	// FullPartyN marks a FootprintCounterOnTargets step that puts this many
+	// +1/+1 counters in place of N while the item's controller has a full
+	// party as it resolves (The Destined White Mage, #8817).
+	FullPartyN int
 }
 
 // FootprintTokenOf describes a token template for a FootprintStep.
@@ -1266,6 +1279,11 @@ type triggerAccess struct {
 	// another item that puts a permanent onto the battlefield under that
 	// player can add one.
 	subtypeReads []string
+	// permanentSubtypeReads are subtypeReads for a set of permanents,
+	// creatures or not, and partyReads is set when the item asks whether
+	// its controller has a full party (countedTypesConflictLocked, #8817).
+	permanentSubtypeReads []string
+	partyReads            bool
 	// creatureSetReads is set when a FootprintCounterOnEachCreature step
 	// counts every creature under the item's controller as it resolves
 	// (#8341): subtypeReads with no subtype.
@@ -1391,6 +1409,11 @@ type triggerAccess struct {
 	// (#8156). A permanent that dies or is sacrificed leaves the
 	// battlefield, which a GraveyardWatch.NotFromBattlefield row excludes.
 	graveyardFeed bool
+	// shrinks is set when the item removes something a static on the
+	// board may count to size a creature, and shrinkCard names the first
+	// such static's card (shrinkConflictLocked, #8848).
+	shrinks    bool
+	shrinkCard string
 	// creatureMayLeave is set when the item emits EventLTB from any step
 	// but one that says the permanent leaving isn't a creature, which
 	// sets leaverNotCreature while it emits (#8617).
@@ -1650,7 +1673,7 @@ func (g *Game) entryJoinsReadSetLocked(a, b *triggerAccess) bool {
 		}
 		return *typesChange
 	}
-	for _, e := range a.entries {
+	for _, e := range g.entriesWithAddersLocked(a) {
 		if e.controller != b.controller {
 			continue
 		}
@@ -2038,6 +2061,7 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 	// (#8152). Those items are read as more items of the batch, and the
 	// row is set aside as a reactor, so its triggers have to commute with
 	// every item like any other.
+	batch := len(accs)
 	var pre batchDraws
 	for i := range accs {
 		pre.add(&accs[i])
@@ -2074,6 +2098,14 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 			induced = map[inducedRow]bool{}
 		}
 		induced[r] = true
+	}
+	// A counter one of those added items puts on a permanent can carry its
+	// count across a static's threshold too (#8817: Blech's on a creature
+	// that gains flying at four).
+	if len(accs) > batch {
+		if id, crossed := g.ownCounterThresholdCrossedLocked(accs); crossed {
+			return triggerOrderWhy{reason: TriggerOrderReasonRules, card: g.whyCardNameLocked(id)}
+		}
 	}
 	emits := map[EventKind]bool{}
 	written := map[uuid.UUID]bool{}
@@ -2319,6 +2351,12 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	if w := g.combatHitConflictLocked(a, b); w.reason != "" {
 		return w
 	}
+	if w := g.countedTypesConflictLocked(a, b, eliminable, statics); w.reason != "" {
+		return w
+	}
+	if w := g.shrinkConflictLocked(a, b); w.reason != "" {
+		return w
+	}
 	if a.pumpRules && (b.charReads || b.traitReads || b.boardReads) {
 		return triggerOrderWhy{reason: TriggerOrderReasonRules, card: g.whyCardNameLocked(a.source)}
 	}
@@ -2377,7 +2415,7 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	}
 	// A tie on one object asks, whatever the two do to it, unless both
 	// only pump it (pumpsCommuteOn), only put +1/+1 counters on it
-	// (plusCountersCommuteOn), only add to its power and toughness
+	// (countersAndGrantsCommuteOn), only add to its power and toughness
 	// (ptAddsCommuteOn), one only adds to them and the other deals
 	// printed damage from it (ptAddBesideFixedDamageLocked, #8722), or
 	// only untap (untapsOnly), or one of them only gives it keywords and
@@ -2387,7 +2425,7 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 			continue
 		}
 		if b.writes[id] || b.reads[id] {
-			if pumpsCommuteOn(a, b, id) || plusCountersCommuteOn(a, b, id) || ptAddsCommuteOn(a, b, id) || g.ptAddBesideFixedDamageLocked(a, b, id) || (untapsOnly(a) && untapsOnly(b)) || damageSourceSpared(a, b, id) {
+			if pumpsCommuteOn(a, b, id) || countersAndGrantsCommuteOn(a, b, id) || ptAddsCommuteOn(a, b, id) || g.ptAddBesideFixedDamageLocked(a, b, id) || (untapsOnly(a) && untapsOnly(b)) || damageSourceSpared(a, b, id) {
 				continue
 			}
 			return triggerOrderWhy{reason: TriggerOrderReasonObjectTie, card: g.whyCardNameLocked(id), both: b.writes[id]}
@@ -2483,6 +2521,8 @@ func pumpsCommuteOn(a, b *triggerAccess, id uuid.UUID) bool {
 var plusCounterSteps = map[FootprintKind]bool{
 	FootprintCounterOnSource: true, FootprintCounterOnEachCreature: true, FootprintCounterOnTargets: true,
 	FootprintCounterOnDamager: true,
+	// #8817: on each permanent of several subtypes.
+	FootprintCounterOnEachPermanentOfSubtypes: true,
 }
 
 // plusCounterOnlyAccess reports an item whose every step is a
@@ -2965,6 +3005,9 @@ func (g *Game) identicalBatchOrderShowsLocked(items []*StackItem, mode TriggerOr
 		}
 		return triggerOrderWhy{}, false
 	}
+	if id, differ := thresholdAmountsDiffer(items, accs); differ {
+		return triggerOrderWhy{reason: TriggerOrderReasonObjectTie, card: g.whyCardNameLocked(id), both: true}, true
+	}
 	if !reads {
 		return triggerOrderWhy{}, false
 	}
@@ -3266,6 +3309,12 @@ func footprintReveals(steps []FootprintStep) bool {
 		case FootprintCounterOnDamager, FootprintDamageOtherOpponents, FootprintDamagedPlayerLosesHalfLife,
 			FootprintGainControlOfDamagedPlayersArtifacts, FootprintRemoveCounterFromDamagedPlayersExile:
 			// Life totals, permanents and a face-up exiled card (#8742).
+		case FootprintCounterOnEachPermanentOfSubtypes, FootprintCountersOnSourceThenUntap:
+			// Permanents everyone sees (#8817).
+		case FootprintTokenSizedByDamage, FootprintExileGraveyardCardByType, FootprintMayPutGraveyardTargetUnderYou:
+			// A token, or a card that was in a graveyard already (#8848).
+			// FootprintManifestThatPlayersTop is left out: its controller
+			// may look at the card.
 		case FootprintCounterOnSubject, FootprintDestroyTargets, FootprintDamageSubject, FootprintUntapSubject, FootprintSacrificeSource, FootprintKeywordsOnYourCreatures:
 			// Counters on, damage to or an untap of the entering object
 			// (#8439, #8487, #8538), a destroyed target,
@@ -3321,6 +3370,11 @@ func footprintDecides(steps []FootprintStep) bool {
 		case FootprintCounterOnDamager, FootprintDamageOtherOpponents, FootprintDamagedPlayerLosesHalfLife,
 			FootprintGainControlOfDamagedPlayersArtifacts, FootprintRemoveCounterFromDamagedPlayersExile:
 			// The triggering damage says who and how much (#8742).
+		case FootprintCounterOnEachPermanentOfSubtypes, FootprintCountersOnSourceThenUntap:
+			// The board and the triggering gain say what happens (#8817).
+		case FootprintTokenSizedByDamage, FootprintManifestThatPlayersTop, FootprintExileGraveyardCardByType:
+			// The triggering event and the chosen target settle it (#8848).
+			// FootprintMayPutGraveyardTargetUnderYou's "may" is left out.
 		case FootprintCounterOnSubject, FootprintDestroyTargets, FootprintDamageSubject, FootprintUntapSubject, FootprintSacrificeSource, FootprintKeywordsOnYourCreatures:
 			// Counters on, damage to or an untap of the entering object
 			// (#8439, #8487, #8538), a destroyed target,
@@ -4077,7 +4131,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			a.reads[id] = true
 			if z := g.findCardZoneLocked(id); z != nil && z.Kind == ZoneBattlefield {
 				a.writes[id] = true
-				a.grantsTypes = true
+				a.grantsTypes = a.grantsTypes || len(s.Keywords) == 0
 			}
 		}
 	case FootprintSacrificeSourceUnlessEscaped:
@@ -4141,6 +4195,12 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		} else if s.N <= 0 || s.Counter == "" {
 			return false
 		}
+		if s.FullPartyN != 0 {
+			if s.FullPartyN < 0 || s.Counter != CounterPlusOne {
+				return false
+			}
+			a.addPartyRead()
+		}
 		for _, id := range targets {
 			a.reads[id] = true
 			if z := g.findCardZoneLocked(id); z != nil && z.Kind == ZoneBattlefield {
@@ -4176,6 +4236,9 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			a.writes[id] = true
 			if !c.IsToken() {
 				a.cards[c.Owner] = true
+			}
+			if card, may := g.removalMayShrinkLocked(c); may {
+				a.shrinks, a.shrinkCard = true, card
 			}
 		}
 		a.emit(EventZoneMove, EventLTB, EventUnattach)
@@ -4709,6 +4772,12 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 	case FootprintCounterOnDamager, FootprintDamageOtherOpponents, FootprintDamagedPlayerLosesHalfLife,
 		FootprintGainControlOfDamagedPlayersArtifacts, FootprintRemoveCounterFromDamagedPlayersExile:
 		return g.addCombatHitStepLocked(a, t, s)
+	case FootprintCounterOnEachPermanentOfSubtypes:
+		return g.addCounterOnEachPermanentOfSubtypesLocked(a, t, s)
+	case FootprintCountersOnSourceThenUntap:
+		return g.addCountersOnSourceThenUntapLocked(a, t, s)
+	case FootprintTokenSizedByDamage, FootprintManifestThatPlayersTop, FootprintExileGraveyardCardByType, FootprintMayPutGraveyardTargetUnderYou:
+		return g.addDamageRewardStepLocked(a, t, s, targets)
 	case FootprintSwitchTargetsPT, FootprintBasePTTargets:
 		return g.addTargetPTLocked(a, s, targets)
 	case FootprintExileDeadCard:

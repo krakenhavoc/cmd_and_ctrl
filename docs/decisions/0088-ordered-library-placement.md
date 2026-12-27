@@ -494,3 +494,13 @@ CR 404.2: "Each graveyard is kept in a single face-up pile. A player can examine
 - It is not a look: a graveyard is public, so nobody is made a knower, nothing is redacted, and it stays outside `IsLookAtTopKind`. It blocks the table (asked mid-resolution, like `look_at_top`) and is dropped when its chooser leaves (their graveyard leaves with them, CR 800.4a). The enumerator offers "leave the order alone" (always accepted) and each card pulled to the top.
 - A refused answer (a card missing, repeated or foreign, or another seat answering) leaves the prompt open and the pile unchanged. The prompt is plain data (kind, chooser, pile), so a table waiting on it is a restore point; no snapshot field was added.
 - "Then reorder" after a move that can pause is the registered tail `effects.S82SeamReorderYourGraveyard`, so the order is asked once the move has settled.
+
+## Amendment 2026-12-27 — a card that left by hand is no longer part of the answer (#8910)
+
+A player can draw or move a card by hand while a scry, a surveil, a look, a `put_in_library` or a `graveyard_order` prompt over it is open. The answer had to name every card of the prompt, and the check also needed each one still there, so no answer was accepted and the table waited for good. The manual action stays allowed; the answer now goes by the cards that are still there.
+
+- `Game.LiveLookedAtCardsLocked` lists them, whichever way the others left. The view's `options`, its `top_count` (never more than are left) and the legal moves are built from it, so a client drops the card from the prompt.
+- `partitionChoiceCards` needs each card still there exactly once. One that has gone may be named or left out, and is ignored either way. A card the prompt never offered, or a card named twice, is still refused.
+- With none left, the empty answer resolves the prompt and the rest of the effect happens (Opt still draws).
+- A scry or surveil event keeps the size looked at (CR 701.22, 701.25): the cards were seen before they were moved.
+- A card that arrived in the graveyard by hand while its order was asked stays above the chosen order. It was never offered.

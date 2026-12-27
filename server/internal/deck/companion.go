@@ -240,6 +240,12 @@ func companionViolations(list *List, spec game.FormatSpec, casual bool) []Violat
 			Card:    c.Name,
 			Message: notLegalMessage(*c, spec.Deck.Legality, legal),
 		})
+	} else if spec.Deck.Legality == game.FormatCommander.Spec().Deck.Legality && !casual && c.OracleID.String() == lutriOracleID {
+		vs = append(vs, Violation{
+			Code:    CodeCompanionNotLegal,
+			Card:    c.Name,
+			Message: fmt.Sprintf("%q is banned as a companion in Commander; it can still be in the deck or be your commander%s", c.Name, casualHint),
+		})
 	}
 	if len(list.Commanders) == 1 || len(list.Commanders) == 2 {
 		allowed := commanderAllowedIdentity(list) // CR 903.4b too

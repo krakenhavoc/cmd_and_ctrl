@@ -61,7 +61,7 @@ var kinzuCopyTail = effects.CardTail("kinzu-of-the-bleak-coven/copy", func(ctx *
 	if !ok {
 		return nil
 	}
-	tmpl.Power, tmpl.Toughness, tmpl.VariableToughness = 1, 1, false
+	tmpl.SetCopyExceptionPT(1, 1)
 	tmpl.Keywords = append(append([]string(nil), tmpl.Keywords...), "toxic 1")
 	return effects.CreateTokenCopies(ctx, ctx.Controller(), tmpl, 1)
 })
