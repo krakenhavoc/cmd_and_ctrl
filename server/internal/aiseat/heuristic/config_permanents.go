@@ -197,6 +197,15 @@ type PermanentConfig struct {
 	// (the baseline and the arena's `heuristic-noopposingyield`) it is
 	// priced as its body, as before.
 	PriceOpposingYield bool
+	// PriceCommanderGrants prices a Background that declares what it
+	// gives a commander creature (Purpose.CommanderGrant, ADR 0251) by
+	// the commander creature it goes on, both when the bot casts it and
+	// as a removal target: more with one on the battlefield or a turn
+	// from it, and with none a poorer target (commander_grant.go,
+	// #8402: Noble Heritage was +3.00 either way). On in DefaultConfig;
+	// off in BaselineConfig and the arena's
+	// `heuristic-without:PriceCommanderGrants`.
+	PriceCommanderGrants bool
 	// VoidSelfTargetSacrifice prices an activation whose cost sacrifices
 	// its source, with that source as its only pick, at minus the
 	// source: the ability cannot resolve (self_target_sacrifice.go,
@@ -500,6 +509,7 @@ func permanentDefaults(c *PermanentConfig) {
 	c.PriceEnterDamage = true
 	// #6719: and an opposing engine's yield.
 	c.PriceOpposingYield = true
+	c.PriceCommanderGrants = true
 	// #7182: Seal of Cleansing is not sacrificed at itself.
 	c.VoidSelfTargetSacrifice = true
 	// #7086: a flicker removes only a token.
@@ -613,6 +623,7 @@ func permanentBaseline(c *PermanentConfig) {
 	c.BeforeCastYieldsToOwnLoyalty = false
 	c.PriceEnterDamage = false
 	c.PriceOpposingYield = false
+	c.PriceCommanderGrants = false
 	c.VoidSelfTargetSacrifice = false
 	c.PriceFlickers = false
 	c.PriceSagaChapters = false

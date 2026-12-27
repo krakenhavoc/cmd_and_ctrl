@@ -1971,6 +1971,9 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 			v += p.attackDoublingValue(st, card, cp.XValue)
 			// #8173: what its anthem adds to the board (hand_anthem.go).
 			v += p.handAnthemValue(st, card)
+			// #8402: what a Background gives the commander creature it
+			// goes on (commander_grant.go).
+			v += st.commanderGrantCast(p.cfg, card)
 		}
 		// #6696: what the cast sets off on the bot's board (cast_engines.go).
 		v += st.castPayoffs(p.cfg, card)
@@ -2748,6 +2751,8 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 		base += st.clockShield(cfg, c)
 		// #7214 (lord_anthem.go): what a lord's anthem gives.
 		base += st.anthemLoss(cfg, c)
+		// #8402 (commander_grant.go): what a Background gives.
+		base += st.commanderGrantLoss(cfg, c)
 		// #8103 (rock_removal_turns.go): a rock's mana over the rounds left.
 		base = max(base, st.rockRemovalFloor(cfg, c))
 		// #6699 (mana_denial.go): mana its controller has nothing to

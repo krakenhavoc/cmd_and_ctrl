@@ -253,6 +253,7 @@ have no file on any branch; numbers are never reused, so they stay empty.
 | 0248 | [Two-Headed Giant and the team seam (CR 810, 805)](0248-two-headed-giant-and-the-team-seam.md) | Accepted |
 | 0249 | [Oathbreaker as a format](0249-oathbreaker.md) | Proposed |
 | 0250 | [Emperor as a table option](0250-emperor-as-a-table-option.md) | Accepted |
+| 0251 | [What a Background gives a commander creature](0251-what-a-background-gives-a-commander-creature.md) | Accepted |
 
 ## Picking a number
 

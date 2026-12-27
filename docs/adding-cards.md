@@ -3659,6 +3659,12 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   `game.Purpose{StandingGrant: &game.StandingGrant{Pump: game.Pump{Keywords:
   []string{"menace"}}, TokensOnly: true}}`. One with a condition, a count or
   another subset of creatures declares none.
+  A Background declares what "Commander creatures you own have ..." gives one
+  such creature as `CommanderGrant` on the card, never on its rows: Tavern
+  Brawler is `game.Purpose{CommanderGrant: &game.CommanderGrant{Does:
+  &game.Purpose{Fires: game.FiresYourUpkeep, Impulse: 1}}}`
+  ([#8402](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8402), ADR 0251).
+  One whose cost, condition or count can't be declared declares none.
   A "whenever this deals combat
   damage to a player, that player loses half their life" trigger declares
   `game.Purpose{Fires: game.FiresCombatDamageToPlayer, HalvesLife: true}`
