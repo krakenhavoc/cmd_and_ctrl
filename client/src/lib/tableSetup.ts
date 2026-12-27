@@ -12,7 +12,10 @@
 
 import { isAdmin } from "./admin";
 import { formatOf } from "./formats";
+import { L } from "./labels";
+import { matchLengthChip } from "./matchLength";
 import { signedInUserID } from "./myGames";
+import type { TableSettingsView } from "./protocol";
 import type { Session } from "./session";
 import type { Tablemate } from "./tablemates";
 
@@ -24,22 +27,12 @@ export interface SetupBot {
   name: string;
 }
 
-/** The settings a setup carries: a complete PATCH /games/{id}/settings body. */
-export interface SetupSettings {
-  undo_limit?: number;
-  undo_scope?: string;
-  starting_life?: number;
-  commander_damage?: number;
-  bot_pace?: string;
-  allow_spawn?: boolean;
-  free_mulligans?: number;
-  /**
-   * The format of the table the setup was captured at (ADR 0222 §1).
-   * Absent from a setup saved before formats existed, which is a
-   * Commander setup.
-   */
-  format?: string;
-}
+/**
+ * The settings a setup carries: a complete PATCH /games/{id}/settings
+ * body. A setup saved before a setting existed leaves it out: one with no
+ * `format` is a Commander setup (ADR 0222 §1).
+ */
+export type SetupSettings = Partial<TableSettingsView>;
 
 /** A remembered setup, as GET /me/setup serves it. */
 export interface TableSetup {
@@ -87,24 +80,80 @@ export function canCreateTables(s: Session | null | undefined): boolean {
 const DEFAULTS = {
   commander_damage: 21,
   bot_pace: "normal",
-  allow_spawn: false,
 };
 
 /**
+ * What each setting adds to setupSummary's line, "" for nothing (#8975).
+ * Every setting has a row, so a new one cannot come back with a setup
+ * unmentioned: the type refuses a missing row, and tableSetup.test.ts
+ * reads the server's list. "options" are said before the bots, "rules"
+ * after them, each in the order given here. A "quiet" one is deliberately
+ * not said: undos and the away time change no rule of the game.
+ */
+type SettingLine = "quiet" | { group: "options" | "rules"; say: (s: SetupSettings) => string };
+
+const option = (say: (s: SetupSettings) => string): SettingLine => ({ group: "options", say });
+const rule = (say: (s: SetupSettings) => string): SettingLine => ({ group: "rules", say });
+
+export const SETUP_LINES: Record<keyof TableSettingsView, SettingLine> = {
+  // ADR 0222 §1: a setup of another format says so first, and its
+  // starting life is compared with that format's.
+  format: option((s) => {
+    const format = formatOf(s.format);
+    return format.id === "commander" ? "" : format.name;
+  }),
+  best_of: option((s) => matchLengthChip(s.best_of)),
+  two_headed_giant: option((s) => (s.two_headed_giant ? L.twoHeadedGiantSetting : "")),
+  emperor: option((s) => (s.emperor ? L.emperorSetting : "")),
+  planechase: option((s) => (s.planechase ? L.planechaseSetting : "")),
+  archenemy: option((s) => (s.archenemy ? L.archenemySetting : "")),
+  vanguard: option((s) => (s.vanguard ? L.vanguardSetting : "")),
+  ranks: option((s) => (s.ranks ? L.ranksSetting : "")),
+  casual: option((s) => (s.casual ? L.casualSetting : "")),
+  starting_life: rule((s) =>
+    s.starting_life !== undefined && s.starting_life !== formatOf(s.format).startingLife
+      ? `starting life ${s.starting_life}`
+      : "",
+  ),
+  commander_damage: rule((s) =>
+    formatOf(s.format).hasCommander &&
+    s.commander_damage !== undefined &&
+    s.commander_damage !== DEFAULTS.commander_damage
+      ? `commander damage ${s.commander_damage}`
+      : "",
+  ),
+  bot_pace: rule((s) =>
+    s.bot_pace !== undefined && s.bot_pace !== DEFAULTS.bot_pace ? `${s.bot_pace} table pace` : "",
+  ),
+  allow_spawn: rule((s) => (s.allow_spawn === true ? "spawning on" : "")),
+  free_mulligans: rule((s) => {
+    if (s.free_mulligans === -1) return "unlimited free mulligans";
+    const n = s.free_mulligans ?? 0;
+    return n > 0 ? `${n} free mulligan${n === 1 ? "" : "s"}` : "";
+  }),
+  undo_limit: "quiet",
+  undo_scope: "quiet",
+  away_after: "quiet",
+};
+
+function settingLines(s: SetupSettings, group: "options" | "rules"): string[] {
+  return Object.values(SETUP_LINES)
+    .map((line) => (line !== "quiet" && line.group === group ? line.say(s) : ""))
+    .filter(Boolean);
+}
+
+/**
  * setupSummary is the one line the create form shows beside "Use my
- * last setup": the bots, then any setting that differs from a new
- * table's default. `deckName` turns a curated deck id into its name.
+ * last setup": the format and every table option it has on, the bots,
+ * then any other setting that differs from a new table's default
+ * (SETUP_LINES). `deckName` turns a curated deck id into its name.
  */
 export function setupSummary(
   setup: TableSetup,
   deckName: (id: string) => string = (id) => id,
 ): string {
-  const parts: string[] = [];
   const s = setup.settings ?? {};
-  // ADR 0222 §1: a setup of another format says so first, and its
-  // starting life is compared with that format's.
-  const format = formatOf(s.format);
-  if (format.id !== "commander") parts.push(format.name);
+  const parts = settingLines(s, "options");
   const bots = setup.bots ?? [];
   if (bots.length === 0) {
     parts.push("no bots");
@@ -115,24 +164,7 @@ export function setupSummary(
     });
     parts.push(`${bots.length} bot${bots.length === 1 ? "" : "s"}: ${names.join(", ")}`);
   }
-  if (s.starting_life !== undefined && s.starting_life !== format.startingLife) {
-    parts.push(`starting life ${s.starting_life}`);
-  }
-  if (
-    format.hasCommander &&
-    s.commander_damage !== undefined &&
-    s.commander_damage !== DEFAULTS.commander_damage
-  ) {
-    parts.push(`commander damage ${s.commander_damage}`);
-  }
-  if (s.bot_pace !== undefined && s.bot_pace !== DEFAULTS.bot_pace) {
-    parts.push(`${s.bot_pace} table pace`);
-  }
-  if (s.allow_spawn === true) parts.push("spawning on");
-  if (s.free_mulligans === -1) parts.push("unlimited free mulligans");
-  else if (s.free_mulligans !== undefined && s.free_mulligans > 0) {
-    parts.push(`${s.free_mulligans} free mulligan${s.free_mulligans === 1 ? "" : "s"}`);
-  }
+  parts.push(...settingLines(s, "rules"));
   return parts.join(" · ");
 }
 
