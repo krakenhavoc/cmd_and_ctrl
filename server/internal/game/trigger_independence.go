@@ -5563,19 +5563,23 @@ func allCombatDeclarationMods(mods []Mod) bool {
 // playerStaticReadable reports a player static the trigger-order check
 // can read past (#8023): one whose only statement is when its player may
 // cast spells (Teferi, Time Raveler's +1), when they may activate
-// abilities, or whom creatures can't attack. Each is read only as a
-// player casts a spell (CR 601.3), activates an ability (CR 602.5) or
-// declares attackers (CR 508.1), and nothing a batch resolves does any
-// of those, so the static changes no step in either order. A static
+// abilities, whom creatures can't attack, or a promise about the next
+// spell they cast (Panoptic Projektor's "the next face-down creature
+// spell you cast this turn costs {3} less to cast", #8579). Each is read
+// only as a player casts a spell (CR 601), activates an ability
+// (CR 602.5) or declares attackers (CR 508.1), and nothing a batch
+// resolves does any of those: an item that casts a spell as it resolves
+// has no footprint. So the static changes no step in either order. A static
 // with any other statement (a hexproof, a life lock, a cast ban, a
 // counter shield, a mana ability) keeps the board opaque, and so does
 // a field added later, until someone argues it here.
 func playerStaticReadable(s PlayerStatic) bool {
-	if s.Timing.Timing == TimingNormal && s.ActivationTiming.Timing == TimingNormal && s.CantAttack.Protected == uuid.Nil {
+	if s.Timing.Timing == TimingNormal && s.ActivationTiming.Timing == TimingNormal && s.CantAttack.Protected == uuid.Nil && !s.NextSpell.Active {
 		return false
 	}
 	rest := s
 	rest.Timing, rest.ActivationTiming, rest.CantAttack = CastTimingRule{}, ActivationTimingGrant{}, CantAttackGrant{}
+	rest.NextSpell = NextSpellPromise{}
 	rest.Source, rest.Label, rest.Duration = uuid.Nil, "", Duration{}
 	return reflect.ValueOf(rest).IsZero()
 }

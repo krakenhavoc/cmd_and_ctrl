@@ -48,11 +48,7 @@ func alienInvasionBegin(g *game.Game, item *game.StackItem) error {
 // on this enchantment, then put an invasion counter on this enchantment" as
 // a keyed tail. An on-disk key.
 var alienInvasionGrow = CardTail("alien-invasion/grow", func(ctx *Context, o game.TailOutcome) error {
-	self, ok := ctx.Game.LookupCardForEffect(ctx.Source())
-	if !ok {
-		return nil
-	}
-	if n := self.Counters[alienInvasionCounter]; n > 0 && len(o.IDs) > 0 {
+	if n := SourceCounters(ctx, alienInvasionCounter); n > 0 && len(o.IDs) > 0 {
 		if err := (AddCounter{Target: o.IDs[0], Kind: game.CounterPlusOne, N: n}).Apply(ctx); err != nil {
 			return err
 		}

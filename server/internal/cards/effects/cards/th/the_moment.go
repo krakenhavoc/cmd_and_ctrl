@@ -57,10 +57,7 @@ func init() {
 				SorcerySpeed: true,
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
-					n := 0
-					if c, ok := g.LookupCardForEffect(item.SourceCardID); ok {
-						n = c.Counters[game.CounterTime]
-					}
+					n := effects.SourceCounters(ctx, game.CounterTime)
 					return effects.DestroyAllMatching{Match: effects.And(effects.Not(effects.Land()), effects.ManaValueLE(n)), ThenTail: ctx.ItemTail(theMomentThenSacrifice)}.Apply(ctx)
 				},
 			},

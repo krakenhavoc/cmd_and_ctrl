@@ -13,20 +13,16 @@ import (
 //	 token gains haste.
 //	 Equip {5}"
 //
-// The token is minted through CreateTokenCopy, which carries the
-// copied creature's oracle ID onto the new object — its own ETB
+// The token carries the copied creature's oracle ID — its own ETB
 // triggers, statics and activated abilities all come along, exactly
-// as printed. "Except the token isn't legendary" and "gains haste"
-// are both TEMPLATE edits (Except): the haste half reuses
-// TokenCopyGainsHaste (token_copy.go) verbatim — Reflection of
-// Kiki-Jiki's and Electroduplicate's own "except it has haste" share
-// the same body — and the legendary half is
-// removeLegendaryFromTypeLine, legendaryTypeLine's mirror image.
+// as printed. "Except the token isn't legendary" is an edit to the
+// copied values (removeLegendaryFromTypeLine), so a copy of the token
+// isn't legendary either. "That token gains haste" is an effect on the
+// token, not part of the copy, so a copy of it has none (the rulings).
 //
-// With nothing equipped the trigger fires and does nothing — there is
-// no host to copy, and a resolution that finds nothing to do is not
-// an error (the same posture CreateTokenCopy already takes for a
-// `Copy` that can no longer be found).
+// With nothing equipped the trigger fires and does nothing. A Helm that
+// has left the battlefield still copies the creature it last equipped
+// (the ruling).
 //
 // No simplification.
 func init() {
@@ -47,19 +43,18 @@ func init() {
 
 // helmOfTheHostCopyEquippedCreature reads the current host off the
 // Helm itself (not captured from Build — the equipped creature can
-// change between turns) and mints the nonlegendary, hasty copy.
+// change between turns), or the one it last equipped, and mints the
+// nonlegendary copy, which then gains haste.
 func helmOfTheHostCopyEquippedCreature(g *game.Game, item *game.StackItem) error {
-	host := effects.AttachedHostFor(g, item.SourceCardID)
-	if host == nil {
+	ctx := effects.NewContext(g, item)
+	tmpl, ok := effects.AttachedHostCopyTemplate(ctx)
+	if !ok {
 		return nil
 	}
-	return effects.CreateTokenCopy{
+	tmpl.TypeLine = effects.RemoveLegendaryFromTypeLine(tmpl.TypeLine)
+	return g.CreateTokensKeyedForEffect(game.TokenCreation{
 		Controller: item.Controller,
-		Copy:       host.InstanceID,
-		N:          1,
-		Except: func(t *game.Card) {
-			t.TypeLine = effects.RemoveLegendaryFromTypeLine(t.TypeLine)
-			effects.TokenCopyGainsHaste(t)
-		},
-	}.Apply(effects.NewContext(g, item))
+		Source:     item.SourceCardID,
+		Groups:     []game.TokenGroup{{Template: effects.CopiedToken(tmpl), Count: 1}},
+	}, effects.WithWord(ctx.ItemTail(effects.ThenTokensGainHaste), "Helm of the Host"))
 }

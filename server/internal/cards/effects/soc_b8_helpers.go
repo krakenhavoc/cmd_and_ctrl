@@ -83,6 +83,27 @@ func SocB8ExileTokensAtNextEndStep(key, label string) game.TailRef {
 	})
 }
 
+// HasteAndExileTokensAtNextEndStep is SocB8ExileTokensAtNextEndStep with
+// "they gain haste" first (Rionya, Fire Dancer), `card` naming the card. An
+// on-disk key.
+func HasteAndExileTokensAtNextEndStep(key, card, label string) game.TailRef {
+	return CardTail(key, func(ctx *Context, o game.TailOutcome) error {
+		if len(o.IDs) == 0 {
+			return nil
+		}
+		if err := TokensGainHaste(ctx, o.IDs, card); err != nil {
+			return err
+		}
+		return ScheduleDelayedTrigger{
+			At:         game.StepEnd,
+			Controller: ctx.Controller(),
+			Label:      label,
+			Cards:      append([]uuid.UUID(nil), o.IDs...),
+			Body:       ExileListedCardsBody,
+		}.Apply(ctx)
+	})
+}
+
 // socB8AttackingAnOpponentOf reports whether the creature is attacking a
 // player who is an opponent of `player` — the player, not a planeswalker
 // or battle that player controls or protects (CR 508.1b).
