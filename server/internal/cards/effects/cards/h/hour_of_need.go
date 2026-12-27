@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "2002dd67-2347-4869-98de-299074206684",
 		Name:         "Hour of Need",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerRemove},
 		Targets:      effects.TargetCreature("any number of target creatures").WithCount(0, 0),
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsMorePerTargetBeyondFirst("{1}{U}", "Strive — This spell costs {1}{U} more to cast for each target beyond the first."),

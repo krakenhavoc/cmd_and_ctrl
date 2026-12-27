@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "8432729e-5fd4-4661-8b79-e41b1d03eb7b",
 		Name:             "Travel Preparations",
+		Purpose:          game.Purpose{EmptyWhen: game.EmptyWithoutTargets},
 		Completeness:     effects.CompletenessFull,
 		Targets:          effects.TargetCreature("up to two target creatures").WithCount(0, 2),
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},

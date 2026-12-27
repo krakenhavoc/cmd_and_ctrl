@@ -26,7 +26,7 @@ func init() {
 		OracleID:     "3362dec2-b157-4a00-8abf-0d7b5a14c6f8",
 		Name:         "Launch the Fleet",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0)),
+		Purpose:      effects.WithEmptyWithoutTargets(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0))),
 		Targets:      effects.TargetCreature("any number of target creatures").WithCount(0, 0),
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsMorePerTargetBeyondFirst("{1}", "Strive — This spell costs {1} more to cast for each target beyond the first."),

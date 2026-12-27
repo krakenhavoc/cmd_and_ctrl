@@ -87,6 +87,11 @@ func (DrawTheGame) Apply(ctx *Context) error {
 	if ctx.Game.State != game.StateActive {
 		return game.ErrStopResolution
 	}
+	// CR 801.15: under a limited range the draw is for the controller
+	// and the players in range, who leave; the game goes on without them.
+	if p := ctx.Game.PlayerByIDForEffect(ctx.Controller()); p != nil && p.Eliminated {
+		return game.ErrStopResolution
+	}
 	return nil
 }
 

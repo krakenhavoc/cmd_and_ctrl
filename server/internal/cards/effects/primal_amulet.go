@@ -39,7 +39,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			WheneverYouCast(Or(Instant(), Sorcery()),
 				"Primal Amulet — put a charge counter on it; at four, you may remove them and transform it",
-				primalAmuletCharge),
+				Do(PrimalAmuletCharge{})),
 		},
 	})
 }
@@ -48,13 +48,28 @@ func init() {
 // under it plus "#1" (game.CatalogKey).
 const PrimalAmuletOracleID = "8e4d0da0-c7d8-4a20-9bfd-02c1331a7a49"
 
-// primalAmuletCharge is the cast trigger, in printed order.
-func primalAmuletCharge(g *game.Game, item *game.StackItem) error {
+// PrimalAmuletCharge is the cast trigger, in printed order: a charge
+// counter on the Amulet, then at four "you may remove those counters and
+// transform it".
+type PrimalAmuletCharge struct{}
+
+func (PrimalAmuletCharge) Apply(ctx *Context) error {
+	g, item := ctx.Game, ctx.Item
 	if !B09SourceStillOnBattlefield(g, item) {
 		return nil
 	}
 	source := item.SourceCardID
-	return g.AddCounterByKeyedForEffect(uuid.Nil, source, game.CounterCharge, 1, NewContext(g, item).ItemTail(primalAmuletAsk))
+	return g.AddCounterByKeyedForEffect(uuid.Nil, source, game.CounterCharge, 1, ctx.ItemTail(primalAmuletAsk))
+}
+
+// The step is a charge counter on its source and the four-counter
+// transform, which the check describes only while the batch can't bring
+// the Amulet to four (game.FootprintTransformSourceAtCounters, #8673).
+func (PrimalAmuletCharge) footprints() ([]game.FootprintStep, bool) {
+	return []game.FootprintStep{
+		{Kind: game.FootprintCounterOnSource, N: 1, Counter: game.CounterCharge},
+		{Kind: game.FootprintTransformSourceAtCounters, N: 4, Counter: game.CounterCharge},
+	}, true
 }
 
 // primalAmuletAsk is "at four, you may remove them and transform it", read

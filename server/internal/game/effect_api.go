@@ -3848,6 +3848,11 @@ func (g *Game) SurveilKeyedForEffect(playerID, source uuid.UUID, n int, after Ke
 //
 // Caller must hold g.mu.
 func (g *Game) keywordLookAtTopForEffect(action KeywordAction, kind PendingChoiceKind, playerID, source uuid.UUID, n int, keyed KeyedTail) int {
+	if !g.effectReachesLocked(playerID) {
+		// CR 801.10: a player out of the resolving effect's range of
+		// influence scries or surveils nothing; the continuation runs.
+		n = 0
+	}
 	if n <= 0 {
 		return g.lookAtTopWithTailLocked(kind, playerID, source, n, keyed)
 	}

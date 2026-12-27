@@ -30,6 +30,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "78eb5399-8c8b-4310-b585-e4ccd9d7c9cc",
 		Name:         "Wake to Slaughter",
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetCardInGraveyard("up to two target creature cards in your graveyard",
 			effects.YouOwn(), effects.Creature()).WithCount(0, 2),
@@ -55,6 +56,7 @@ func wakeToSlaughterResolve(_ *game.StackItem, ctx *effects.Context) error {
 	return effects.ChoosePlayer{
 		Among:    effects.Opponents,
 		Question: "Wake to Slaughter — choose an opponent to pick which creature card returns to your hand",
+		Decides:  true,
 		ThenKey:  wakeToSlaughterOpponent,
 		Carry:    ids,
 	}.Apply(ctx)

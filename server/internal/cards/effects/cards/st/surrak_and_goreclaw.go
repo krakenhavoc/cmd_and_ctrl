@@ -30,9 +30,7 @@ func init() {
 			effects.TribalKeywordGrant(effects.TribeFilter{Others: true, YoursOnly: true}, "trample"),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return effects.B15AnotherNontokenCreatureYouControlEntered(ev, source, g)
-			}, "Surrak and Goreclaw — put a +1/+1 counter on it; it gains haste until end of turn", surrakEntered),
+			effects.On(game.EventETB, effects.AnotherNontokenCreatureEnteredUnderYourControl, "Surrak and Goreclaw — put a +1/+1 counter on it; it gains haste until end of turn", surrakEntered),
 		},
 	})
 }

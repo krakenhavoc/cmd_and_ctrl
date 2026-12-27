@@ -21,18 +21,20 @@ import (
 // socB4TriggeringSpellManaValue).
 //
 // The token is created first and the counters are then PUT on it, as
-// printed, rather than entering with them: the second step finds the
-// tokens the first made in the event log after the cursor it filed, so
-// a creation that waits on a question (a CR 616 order) still gets its
-// counters, and a doubled creation puts X on each Fractal. With X = 0
-// the Fractal is a 0/0 and dies to CR 704.5f, as in paper.
+// printed, rather than entering with them
+// (effects.CreateTokenThenPutPlusOneCounters): the counters ride the
+// creation's keyed continuation, so a creation that waits on a question
+// (a CR 616 order) still gets them, and a doubled creation puts X on
+// each Fractal. With X = 0 the Fractal is a 0/0 and dies to CR 704.5f,
+// as in paper. The step declares a footprint, so the trigger-order
+// check can read it beside other cast triggers (#8673).
 //
 // No simplification.
 const DeekahFractalTheoristOracleID = "6b071146-2f83-4fda-a55a-46fcb74e6f28"
 
-// deekahBeforeFractal files the event cursor and X before the creation.
-// An on-disk key.
-const deekahBeforeFractal = "deekah-fractal-theorist/before-fractal"
+// "deekah-fractal-theorist/before-fractal" was the step record that
+// carried the event cursor and X across a pause when the magecraft was
+// two closures (before #8673). Retired: an on-disk key, never reused.
 
 func init() {
 	effects.Register(effects.Spec{
@@ -41,29 +43,10 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Magecraft("Deekah, Fractal Theorist — create a Fractal with X +1/+1 counters (magecraft)",
-				effects.Do(
-					effects.Instruction(func(ctx *effects.Context) error {
-						x := effects.SocB4TriggeringSpellManaValue(ctx.Game, ctx.Item)
-						ctx.RecordStep(deekahBeforeFractal, nil, int(effects.B25LastEventSeq(ctx.Game)), x)
-						_, err := ctx.Game.CreateTokensForEffect(ctx.Controller(), ctx.TextToken(effects.TokenCard("0/0 green and blue Fractal")), 1, game.TokenEntryOptions{})
-						return err
-					}),
-					effects.Instruction(func(ctx *effects.Context) error {
-						rec := ctx.StepRecord(deekahBeforeFractal)
-						if len(rec.Ns) < 2 || rec.Ns[1] <= 0 {
-							return nil
-						}
-						for _, id := range effects.B27TokensCreatedByAfter(ctx.Game, ctx.Controller(), uint64(rec.Ns[0])) {
-							if !effects.OnBattlefield(ctx.Game, id) {
-								continue
-							}
-							if err := (effects.AddCounter{Target: id, Kind: game.CounterPlusOne, N: rec.Ns[1]}).Apply(ctx.AsGroupMember()); err != nil {
-								return err
-							}
-						}
-						return nil
-					}),
-				)),
+				effects.Do(effects.CreateTokenThenPutPlusOneCounters{
+					Template:              effects.TokenCard("0/0 green and blue Fractal"),
+					FromTriggeringSpellMV: true,
+				})),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{3}{U}: Target creature token can't be blocked this turn",

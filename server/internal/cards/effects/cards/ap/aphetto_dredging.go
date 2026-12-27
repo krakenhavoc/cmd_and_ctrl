@@ -22,7 +22,7 @@ func init() {
 		OracleID:                  "6cb8c627-6b2f-48a7-b2d9-8772defea560",
 		Name:                      "Aphetto Dredging",
 		Completeness:              effects.CompletenessFull,
-		Purpose:                   game.Purpose{Answers: game.AnswerValue},
+		Purpose:                   game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerValue},
 		ChoosesCreatureTypeAsCast: true,
 		Targets: effects.OfTheChosenType(effects.TargetCardInGraveyard("up to three target creature cards of the creature type of your choice from your graveyard",
 			effects.YouOwn(), effects.Creature()).WithCount(0, 3)),

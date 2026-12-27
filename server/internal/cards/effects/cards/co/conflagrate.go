@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "0de0bc10-9699-47f9-bb98-b5bac2063756",
 		Name:             "Conflagrate",
+		Purpose:          game.Purpose{EmptyWhen: game.EmptyWithoutTargets},
 		Completeness:     effects.CompletenessFull,
 		XMatters:         true,
 		Targets:          effects.TargetAny().WithCount(0, 0).Dividing(effects.DivideX()),

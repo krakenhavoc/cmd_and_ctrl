@@ -30,9 +30,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.AtYourEndStep("Warden of the Grove — put a +1/+1 counter on it",
 				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return effects.B15AnotherNontokenCreatureYouControlEntered(ev, source, g)
-			}, "Warden of the Grove — it endures X",
+			effects.On(game.EventETB, effects.AnotherNontokenCreatureEnteredUnderYourControl, "Warden of the Grove — it endures X",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					return effects.EndureN(ctx, ctx.Trigger().Event.CardID, effects.StdB9CountersOnSource(ctx), "Warden of the Grove")

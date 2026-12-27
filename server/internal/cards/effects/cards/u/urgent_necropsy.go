@@ -32,7 +32,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:       "378a6203-0d47-4165-bdc2-43dfdfb4d15d",
 		Name:           "Urgent Necropsy",
-		Purpose:        game.Purpose{Answers: game.AnswerRemove},
+		Purpose:        game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerRemove},
 		Completeness:   effects.CompletenessFull,
 		AdditionalCost: effects.CollectEvidenceFromTargetsCost(),
 		Targets: effects.Clauses(

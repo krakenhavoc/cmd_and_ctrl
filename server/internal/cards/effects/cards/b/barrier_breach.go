@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "581425e6-3128-4f83-9efc-17028fc65078",
 		Name:         "Barrier Breach",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerRemove},
 		Targets:      effects.TargetPermanent("up to three target enchantments", effects.Enchantment()).WithCount(0, 3),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.ExileEveryLegalCardTarget(ctx.Game, item)

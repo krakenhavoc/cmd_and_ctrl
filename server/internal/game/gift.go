@@ -59,11 +59,15 @@ func offersGift(optional []AdditionalCost, chosen []int) bool {
 // One list for the announce check, the bot enumerator and the view,
 // so the client can never offer a recipient the server refuses.
 //
+// At a table with teams a teammate is not an opponent (CR 102.3), and
+// with a limited range of influence (an Emperor table) the caster may
+// choose only an opponent within it (CR 801.5a).
+//
 // Caller must hold g.mu.
 func (g *Game) GiftOpponentsLocked(caster uuid.UUID) []uuid.UUID {
 	var out []uuid.UUID
 	for _, p := range g.Seats {
-		if p == nil || p.ID == caster || p.Eliminated {
+		if p == nil || p.ID == caster || p.Eliminated || !g.IsOpponent(caster, p.ID) || !g.WithinInfluenceLocked(caster, p.ID) {
 			continue
 		}
 		out = append(out, p.ID)

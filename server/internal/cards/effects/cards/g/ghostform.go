@@ -18,7 +18,7 @@ func init() {
 		OracleID:     "8d813b72-8ead-4a61-88ff-e93c8d843196",
 		Name:         "Ghostform",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.CantBeBlockedUntilEOT(0, 0, 0)),
+		Purpose:      effects.WithEmptyWithoutTargets(effects.ForTargets(effects.CantBeBlockedUntilEOT(0, 0, 0))),
 		Targets:      effects.TargetCreature("up to two target creatures").WithCount(0, 2),
 		OnResolve:    effects.TargetsCantBeBlockedThisTurn("Ghostform — can't be blocked this turn"),
 	})

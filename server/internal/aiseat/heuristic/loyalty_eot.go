@@ -20,11 +20,25 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
 // last window of any turn in which the activation is still there, such a
 // move needs only LeftoverThreshold. A minus ability spends loyalty, and
 // keeps the normal bar.
+//
+// With Config.LoyaltyOnOpponentsTurn (#8614) the same bar holds in every
+// window of an opponent's turn with an empty stack, from its upkeep on.
+// Waiting for the end step lost the activation whenever the walker died
+// first: in 16 decision-logged games Teferi, Master of Time was killed
+// on both opponents' turns it saw an upkeep of (seed 2051006 turn 20, by
+// Ugin, the Ineffable's −3 in that player's main phase; seed 2051000
+// turn 23, in combat), with its +1 priced at 1.00 in each window and
+// never taken. Taken in the upkeep, the +1 also stands in the combat
+// that follows. On the bot's own turn nothing changes: its main phase
+// is a sorcery window, where the normal bar decides.
 
 // loyaltyUseOrLose reports whether m is a plus loyalty activation that
 // gets LeftoverThreshold in this window.
 func (p *Policy) loyaltyUseOrLose(st *state, m legal.Move) bool {
-	if !p.cfg.LoyaltyInEndStep || m.Kind != legal.KindActivate || st.step != "end" {
+	if !p.cfg.LoyaltyInEndStep || m.Kind != legal.KindActivate {
+		return false
+	}
+	if st.step != "end" && (!p.cfg.LoyaltyOnOpponentsTurn || st.myTurn) {
 		return false
 	}
 	if len(st.view.Stack.Cards) > 0 || len(st.view.StackItems) > 0 {

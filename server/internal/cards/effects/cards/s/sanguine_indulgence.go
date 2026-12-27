@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "010ec11a-0484-486d-b7c0-de65593bf457",
 		Name:         "Sanguine Indulgence",
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets},
 		Completeness: effects.CompletenessFull,
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsLess(3, "This spell costs {3} less to cast if you've gained 3 or more life this turn.",
