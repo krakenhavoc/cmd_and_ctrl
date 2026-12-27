@@ -9817,3 +9817,42 @@ deals damage; `GrowsChosen` describes only a counter and a keyword on a creature
   quest counters, whose reflexive trigger targets the source and resolves before the probe reads what changed.
 
 **Back-out.** Dropping `GrowsChosen` from Earthbender Ascension's row brings back the prompts for a charged Ascension.
+
+## Amendment 2026-12-27 (hundred and tenth) — an intervening "if" that compares two powers (#8754) · Accepted · S75
+
+Pelt Collector at no counters beside Cathars' Crusade, with a 3/3 entering under the same player, asked "These
+triggers both change Pelt Collector" (#8754, found on `feat/bot-r11-trig103-1`). Both orders give the same game.
+Pelt first: its "if" holds (3 > 1), Pelt gets a counter, then Crusade puts one on each creature. Crusade first:
+Pelt is 2/2, the creature 4/4, the "if" still holds, and Pelt gets its counter. Pelt ends with two either way. Pelt's
+"if" declared only `FootprintCondBoard`, so the check read it as a read of the whole board, and its item was not one
+of the counter-only items that commute (`plusCountersCommuteOn`).
+
+1. **The "if" says what it compares.** `FootprintCondSubjectOutpowersSource` ("subject_outpowers_source") is
+   Pelt's "if that creature's power is greater than this creature's". It is checked as the trigger fires and again
+   as the item resolves (CR 603.4). It reads the creature the triggering event names, as it is now or as it last
+   existed (CR 608.2h), and the item's source, both through the layers, and nothing else on the board.
+2. **The same on both doesn't change it.** An item that puts the same number of +1/+1 counters on both creatures,
+   and does nothing else, adds the same amount to each power, so the comparison comes out the same in either order
+   (`addsSameToBothLocked`). Today that is a `FootprintCounterOnEachCreature` step (Cathars' Crusade's counter on
+   each creature its controller controls) with both creatures on the battlefield. A replacement that changes how
+   many counters are put (`counterPlacementReplacedLocked`, Hardened Scales) is refused, since it need not treat the
+   two alike. Beside such an item, a tie on either creature is skipped when the comparing item's other steps only
+   put +1/+1 counters (`comparisonCommutesOnLocked`).
+3. **Anything else asks.** Another change to either creature (a counter on the entering creature alone, a pump of
+   Pelt), a permanent entering or leaving, an attachment, or a change to the rules can change the comparison
+   (`powerComparisonSeesLocked`), and the batch asks for the condition. A static on the board that could change a
+   power still asks through the characteristic rule (`charReads`).
+
+What still asks: Pelt beside Good-Fortune Unicorn's counter on the entering creature; Pelt beside Crusade under
+Hardened Scales; Pelt at two counters beside Crusade, whose trample turns on partway (#8723); a creature dying
+beside Crusade, since the dead creature gets no counter and Pelt does.
+
+### Tests
+
+- `effects/tests/to/trigger_order_pelt_crusade_8754_test.go`: Pelt at 0 beside Crusade with a 3/3 entering gives
+  no prompt and ends with two counters, the 3/3 with one. Beside Good-Fortune Unicorn, and beside Crusade under
+  Hardened Scales, it still asks, and not as an undescribed row. On the base the first case asked.
+- `game/power_comparison_footprint_test.go`: the comparison commutes only with an item that adds the same to both.
+
+**Back-out.** Pelt's "if" declaring `FootprintCondBoard` again, and dropping the kind and its two rules, brings the
+prompt back.
