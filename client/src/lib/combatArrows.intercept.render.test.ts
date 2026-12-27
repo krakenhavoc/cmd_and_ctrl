@@ -169,7 +169,16 @@ describe("intercept arcs (#4728)", () => {
         card(`a${i}`, "me", { attacking_target: "opp" }),
       );
       const real = Element.prototype.querySelectorAll;
+      const realFrame = globalThis.requestAnimationFrame;
       let n = 0;
+      // The arrows measure once a frame until the cards are still, so the
+      // cost is counted for each frame, not for the whole wait.
+      let frames = 0;
+      globalThis.requestAnimationFrame = (cb) =>
+        realFrame((t) => {
+          frames++;
+          cb(t);
+        });
       Element.prototype.querySelectorAll = function (this: Element, sel: string) {
         if (sel.includes("data-")) n++;
         return real.call(this, sel);
@@ -180,10 +189,12 @@ describe("intercept arcs (#4728)", () => {
         expect(real.call(container, "path.attack")).toHaveLength(attackers);
       } finally {
         Element.prototype.querySelectorAll = real;
+        globalThis.requestAnimationFrame = realFrame;
       }
       cleanup();
       document.body.innerHTML = "";
-      return n;
+      expect(n).toBeGreaterThan(0);
+      return n / frames;
     };
     expect(await searches(30)).toBe(await searches(2));
   });

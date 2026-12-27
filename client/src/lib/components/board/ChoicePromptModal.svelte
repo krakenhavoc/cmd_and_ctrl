@@ -3643,8 +3643,7 @@
       </p>
     {:else if isOptionPick}
       <p class="prompt-hint">
-        Someone else's spell or ability is asking you. Every option listed is one you can take, and
-        the game waits until you pick one.
+        Every option listed is one you can take. The game waits until you pick one.
       </p>
       <ul class="pick-options">
         {#each pickOptions as opt, i (i)}

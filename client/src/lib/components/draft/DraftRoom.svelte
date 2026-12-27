@@ -290,6 +290,11 @@
     if (prev?.pack && !next.pack && next.state === "picking") {
       void tick().then(() => waitingEl?.focus());
     }
+    // The build is over: the rounds take its place, and what to do next is
+    // at the top of the page, which may be scrolled deep into the deck.
+    if (prev?.phase === "building" && next.phase === "rounds") {
+      void tick().then(() => window.scrollTo({ top: 0 }));
+    }
   }
 
   function onStatus(next: DraftSocketStatus): void {
@@ -569,7 +574,7 @@
           This draft was closed: nobody was in it for a while, or everyone left. Nothing from it is
           kept.
         </p>
-        <a class="link-arrow" href={DRAFT_NEW_HASH}>{L.draftNewDraft} →</a>
+        <a class="link-arrow" href={DRAFT_NEW_HASH}>{L.draftNewDraft}</a>
       </div>
     {:else if !view}
       <p class="help" role="status">

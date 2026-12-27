@@ -433,7 +433,11 @@
 {#if card}
   <DockSheet
     label={card.name}
-    src="alternative cost · CR 118.9"
+    src={offers.length > 0
+      ? "alternative cost · CR 118.9"
+      : addOns.length > 0 || branches.length > 0 || spliceOffers.length > 0
+        ? "additional cost · CR 118.8"
+        : "assist · CR 702.132a"}
     width={560}
     sheetKey={`alt:${card.instance_id}`}
     primary={confirmAction("Cast", confirm, {

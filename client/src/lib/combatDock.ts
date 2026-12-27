@@ -87,10 +87,13 @@ function attackQuestion(input: AttackRowInput): { question: string; detail: stri
       detail: "click a creature to add or remove it",
     };
   }
+  // Some of the reasons say "can't attack" themselves.
+  const cant =
+    blockedHint && !blockedHint.includes("can't attack") ? `can't: ${blockedHint}` : blockedHint;
   if (ready) {
     const detail = [
       plan.declared.length > 0 ? `${plan.declared.length} already declared` : "",
-      blockedHint ? `can't: ${blockedHint}` : "",
+      cant,
     ]
       .filter(Boolean)
       .join(" · ");
@@ -98,7 +101,7 @@ function attackQuestion(input: AttackRowInput): { question: string; detail: stri
   }
   return {
     question: `${plan.declared.length} declared`,
-    detail: blockedHint ? `${blockedHint} can't attack` : "",
+    detail: cant,
   };
 }
 
