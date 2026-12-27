@@ -188,7 +188,7 @@ var Inventory = join(
 	cols("player_reports", Deleted, "every report the person filed or is the subject of, whole",
 		"id", "reporter_player_id", "reporter_user_id", "reporter_name",
 		"reported_player_id", "reported_user_id", "reported_name", "reason"),
-	cols("player_reports", Kept, "a recent-chat excerpt carries other players' lines under their seat names; it goes with its report at 90 days, and a report that names neither the deleted person as reporter nor as subject keeps its excerpt as it was",
+	cols("player_reports", Kept, "a recent-chat excerpt carries other players' lines under their seat names, and marks which are the reported player's; it goes with its report at 90 days, and a report that names neither the deleted person as reporter nor as subject keeps its excerpt as it was",
 		"excerpt"),
 	cols("player_reports", NotPersonal, "when and where",
 		"created_at", "game_id"),

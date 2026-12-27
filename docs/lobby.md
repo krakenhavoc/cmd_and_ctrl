@@ -6566,7 +6566,8 @@ same record in the same list, with the reported line reading `<name>
 **Response 201** `{"id": "<report id>"}`. The report keeps both seats'
 names and account ids, the table's name, the reason (at most 300
 characters), and up to 10 recent chat lines (everyone's, with the seat
-names they were written under, already masked). Nobody is notified, the
+names they were written under, already masked, and whether the reported
+player wrote each). Nobody is notified, the
 reported player is not told, and nothing happens to them automatically.
 
 **Rate limit:** per reporter (their account, or their seat for a guest),
@@ -6748,10 +6749,16 @@ The reports, newest first, for the admin **Reports** tab (`#/admin/reports`).
     "reporter": { "player_id": "<uuid>", "user_id": "<uuid, signed-in only>", "name": "Alice" },
     "reported": { "player_id": "<uuid>", "name": "Bob" },
     "reason": "slurs in chat",
-    "excerpt": [{ "author": "Bob", "text": "you are ********", "at": "2026-10-13T11:51:00Z" }]
+    "excerpt": [{ "author": "Bob", "text": "you are ********", "at": "2026-10-13T11:51:00Z", "reported": true }]
   }]
 }
 ```
+
+`reported` on a chat line says whether the reported player or spectator
+wrote it, decided when the report is filed by seat or spectator session,
+never by name: two guests can share one. It is absent on every line of a
+report filed before the server kept it (#8862), and the tab then marks
+none.
 
 A report is removed **90 days** after it is filed (`lobby.ReportRetention`,
 swept every 6 hours and on every filing and read), or sooner, oldest

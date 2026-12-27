@@ -184,7 +184,7 @@
     },
     {
       what: "Chat",
-      details: `Table chat is not stored. The server holds the last ${F.chatRecentLines} lines of each table in memory, with the seat names they were written under, and only so that a player report can attach them. They are gone when the server restarts. A listed slur is replaced with asterisks before anyone sees the line.`,
+      details: `Table chat is not stored. The server holds the last ${F.chatRecentLines} lines of each table in memory, with the seat names they were written under and which player or spectator wrote each, and only so that a player report can attach them. They are gone when the server restarts. A listed slur is replaced with asterisks before anyone sees the line.`,
       why: "So a report about what someone said has the words in it, and so slurs do not reach the table.",
       howLong:
         "In memory only, until the server restarts. A copy is kept only inside a report (see below).",
@@ -192,7 +192,7 @@
     },
     {
       what: "Player reports",
-      details: `When a player at your table reports another, the server keeps both parties’ names and account ids (a spectator can be reported too), the reporter’s one-line reason, the table’s name, and up to ${F.reportChatLines} recent chat lines (everyone’s, with the seat names they were written under). Only server admins can read it. On a server with a mod log, the bot also posts the table’s name, the reported player’s name and the reason (never who reported, the chat lines or any id) to a private channel only the CMD & CTRL Discord server’s moderators can read. Nobody is told who reported, and nothing happens to the reported player unless an admin decides it should. One person can file ${F.reportsPerWindow} reports in a burst, then one every ${F.reportEveryMinutes} minutes.`,
+      details: `When a player at your table reports another, the server keeps both parties’ names and account ids (a spectator can be reported too), the reporter’s one-line reason, the table’s name, and up to ${F.reportChatLines} recent chat lines (everyone’s, with the seat names they were written under, and a mark on the ones the reported person wrote). Only server admins can read it. On a server with a mod log, the bot also posts the table’s name, the reported player’s name and the reason (never who reported, the chat lines or any id) to a private channel only the CMD & CTRL Discord server’s moderators can read. Nobody is told who reported, and nothing happens to the reported player unless an admin decides it should. One person can file ${F.reportsPerWindow} reports in a burst, then one every ${F.reportEveryMinutes} minutes.`,
       why: "So the operator can see abuse at a public table and act on it.",
       howLong: `${F.reportDays} days after it is filed, or sooner if more than ${F.reportMax} are waiting (the oldest go first), or when an admin dismisses it. Deleting your account removes every report you filed or are the subject of; a report that only quotes one of your chat lines keeps the line until it expires. A mod log post is a Discord message that stays until a Discord moderator deletes it.`,
       source:
