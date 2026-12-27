@@ -1032,6 +1032,11 @@ func (p *Policy) decideAll(ctx context.Context, in aiseat.Input) (aiseat.Decisio
 	}
 
 	d, plan := p.decideGeneral(ctx, st, in.Moves)
+	if d2, ok := p.signatureBeforeExit(st, in.Moves, d, plan); ok {
+		// #8690 (oathbreaker_guard.go): the signature spell before its
+		// Oathbreaker's last loyalty locks it.
+		d, plan = d2, nil
+	}
 	if d2, ok := p.mainPhaseCast(st, in.Moves, d); ok {
 		// #7616 (main_phase_casts.go): waiting gains nothing here.
 		d, plan = d2, nil

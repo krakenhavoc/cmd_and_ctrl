@@ -381,6 +381,12 @@ type PermanentConfig struct {
 	// On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:PriceExposedLoyalty`.
 	PriceExposedLoyalty bool
+	// SignatureBeforeOathbreakerExit casts the bot's signature spell from
+	// the command zone before a loyalty activation that takes its
+	// Oathbreaker to 0 and locks the spell (oathbreaker_guard.go, #8690,
+	// rule 906.11). On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-without:SignatureBeforeOathbreakerExit`.
+	SignatureBeforeOathbreakerExit bool
 	// PriceSacOutlets prices a permanent whose only mana abilities
 	// sacrifice another permanent (Ashnod's Altar) as a utility permanent
 	// and a sacrifice outlet for the bot's death payoffs, not as a mana
@@ -556,6 +562,8 @@ func permanentDefaults(c *PermanentConfig) {
 	c.PriceEngineYield = true
 	// #7720: a minus ability that leaves the walker in reach.
 	c.PriceExposedLoyalty = true
+	// #8690: the signature spell before its Oathbreaker's last loyalty.
+	c.SignatureBeforeOathbreakerExit = true
 	c.DeathsAnyCreature = true
 	// #6655: an enters effect that does nothing now.
 	c.ChargeIdleEnters = true
@@ -653,6 +661,7 @@ func permanentBaseline(c *PermanentConfig) {
 	c.OutletChargesCommander = false
 	c.PricePlaneswalkerLoyalty = false
 	c.PriceExposedLoyalty = false
+	c.SignatureBeforeOathbreakerExit = false
 	c.PriceSacOutlets = false
 	c.PriceEngineYield = false
 	c.DeathsAnyCreature = false
