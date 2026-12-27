@@ -71,6 +71,8 @@ var activatedRowScopes = map[string]rowScope{
 	// ADR 0129 §8: the printed energy component; a player's energy is
 	// public, so the shortfall it greys the row with is too.
 	"EnergyCost": rowPublic, "EnergyCostX": rowPublic,
+	// #8887: "Pay X life" and its ceiling, read off a public life total.
+	"LifeCostX": rowPublic, "LifeXMax": rowPublic,
 	// #3845: the printed mill component; library sizes are public, so
 	// the shortfall it greys the row with is too.
 	"MillCost":     rowPublic,

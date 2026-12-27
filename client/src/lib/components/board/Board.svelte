@@ -199,6 +199,7 @@
     tapCostLimit,
     alternativeCostsOf,
     alternativeCostByKey,
+    payLifeXMax,
     xCeilingFor,
     castTargetOverride,
     modesUnderChoices,
@@ -686,6 +687,18 @@
       if (t.includes("land") || (c.mana_abilities?.length ?? 0) > 0) sources++;
     }
     return Math.max(0, floating + sources - 1);
+  });
+
+  // #8887: the cast the X picker is open for, as the frame has it now. A
+  // life payment while it is open (Mana Confluence tapped for the spell)
+  // lowers what "pay X life" may ask for, and the server restamps that on
+  // the live card, not on the one the click handed over.
+  const xPromptLifeMax = $derived.by(() => {
+    if (!xPromptCard) return undefined;
+    const live = findCard(view, xPromptCard.instance_id);
+    const face = xPromptChoices.face;
+    const now = live && face !== undefined ? cardAsFace(live, face) : live;
+    return payLifeXMax(now ?? xPromptCard);
   });
 
   // The ability picker's opening guess. Same mana estimate, divided
@@ -2131,6 +2144,15 @@
     afterFace(card, base);
   }
 
+  // startPlay is handlePlayCard for a card the player clicked, dragged or
+  // pressed on the table, in a pile or in the zone browser. #8886: it does
+  // nothing while a cost sheet is open. The sheet is not modal, so a click
+  // on a card in hand meant for "Discard a card" used to play it.
+  function startPlay(...args: Parameters<typeof handlePlayCard>): void {
+    if ($playsHeld) return;
+    handlePlayCard(...args);
+  }
+
   // ADR 0103: a door button on a Room (Card.svelte's door strip) asks
   // for an unlock through the roomDoors store; the Board is the one
   // place that sends it, as the context menu's rows are.
@@ -2144,15 +2166,6 @@
   // ADR 0118 §2 (owner decision 6): "Cast anyway (pay on paper)" asks
   // first. The row (Hand, the strip, the command zone panel, the admin
   // menu) only sets castAnywayPending; while it is set the dock asks
-  // startPlay is handlePlayCard for a card the player clicked, dragged or
-  // pressed on the table, in a pile or in the zone browser. #8886: it does
-  // nothing while a cost sheet is open. The sheet is not modal, so a click
-  // on a card in hand meant for "Discard a card" used to play it.
-  function startPlay(...args: Parameters<typeof handlePlayCard>): void {
-    if ($playsHeld) return;
-    handlePlayCard(...args);
-  }
-
   // "Cast <card> and pay the rest on paper?". Cast starts the ordinary
   // cast chain with `forceCast`; Cancel and Escape send nothing. The
   // question goes away, also sending nothing, once the card has left the
@@ -5809,6 +5822,9 @@
     suggestedMax={xPromptCard?.additional_cost?.blight_x
       ? Math.min(suggestedX, xPromptCard.additional_cost.blight_x_max ?? 0)
       : suggestedX}
+    maxX={xPromptLifeMax}
+    maxXUnit={xPromptLifeMax !== undefined ? "life" : undefined}
+    life={viewerLife}
     xCeiling={xPromptCard ? xCeilingFor(xPromptCard, xPromptChoices.altCost) : undefined}
     xValues={xPromptCard?.x_values}
     minX={xPromptCard ? optionalCostXFloor(xPromptCard, xPromptChoices.optionalCosts) : 0}
@@ -5835,7 +5851,12 @@
     maxX={xAbilityPrompt
       ? abilityMaxX(xAbilityPrompt.ability, viewerEnergy, xAbilityLoyalty)
       : undefined}
-    maxXUnit={xAbilityPrompt?.ability.loyalty_cost_x ? "loyalty" : "energy"}
+    maxXUnit={xAbilityPrompt?.ability.life_cost_x
+      ? "life"
+      : xAbilityPrompt?.ability.loyalty_cost_x
+        ? "loyalty"
+        : "energy"}
+    life={viewerLife}
     xValues={xAbilityPrompt?.ability.x_values}
     confirmVerb="Activate"
     onConfirm={confirmAbilityX}

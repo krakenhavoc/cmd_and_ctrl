@@ -2112,6 +2112,13 @@ type AdditionalCostView struct {
 	// both the life paid and the number the spell's own text uses.
 	// Added in S23.
 	DemandsX bool `json:"demands_x,omitempty"`
+	// PayLifeX marks the clause whose X is life ("pay X life", Toxic
+	// Deluge), which DemandsX alone does not say: blight X, discard X and
+	// exile X set that too. PayLifeXMax is the largest X the caster may pay
+	// right now (game.PayLifeXCeilingForEffect), absent at 0, so the
+	// client's X picker stops where CastSpell does (#8887).
+	PayLifeX    bool `json:"pay_life_x,omitempty"`
+	PayLifeXMax int  `json:"pay_life_x_max,omitempty"`
 	// Label is the clause as printed ("Discard a card"), shown
 	// above the picker.
 	Label string `json:"label,omitempty"`
@@ -6192,6 +6199,11 @@ type ActivatedAbilityView struct {
 	// ("Not enough energy (have 2, need 3)").
 	EnergyCost  int  `json:"energy_cost,omitempty"`
 	EnergyCostX bool `json:"energy_cost_x,omitempty"`
+	// LifeCostX marks "Pay X life" (Krumar Initiate, #8887): the announced
+	// X is added to LifeCost, and DemandsX is set. LifeXMax is the largest
+	// X the activator may pay right now, absent at 0.
+	LifeCostX bool `json:"life_cost_x,omitempty"`
+	LifeXMax  int  `json:"life_x_max,omitempty"`
 	// MillCost is the printed "Mill N cards" component (#3845, CR
 	// 701.17a): the cards an activation mills off the top of the
 	// activator's library. Omitted at zero. When the library is short
@@ -10627,6 +10639,11 @@ func viewOfAdditionalCost(g *game.Game, caster, castID uuid.UUID, ac *game.Addit
 		Label:        ac.Label,
 		ManaCost:     ac.ManaCost,
 		PayLife:      ac.PayLife,
+	}
+	if ac.PayLifeX {
+		// #8887: from the predicate the validator refuses with.
+		out.PayLifeX = true
+		out.PayLifeXMax = g.PayLifeXCeilingForEffect(caster, ac)
 	}
 	if ac.DiscardX && ac.DiscardAtRandom {
 		// S82: "discard X cards at random" (Devastating Dreams) — X is
@@ -17264,6 +17281,10 @@ func viewOfActivatedAbilityRows(g *game.Game, c game.Card, raw []game.ActivatedA
 		// activation would cost this player at this moment.
 		if life, ok := g.AbilityLifeCostLocked(caster, c.InstanceID, a.Cost); ok {
 			v.LifeCost = life
+			if a.Cost.LifeX {
+				v.LifeCostX = true
+				v.LifeXMax = max(0, g.LifeXCeilingLocked(g.PlayerByIDForEffect(caster), a.Cost, life, game.MaxAnnouncedX))
+			}
 		}
 		// CR 606.3 is carried by the loyalty component itself, so a
 		// catalog entry doesn't have to remember to set SorcerySpeed

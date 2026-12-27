@@ -2468,6 +2468,14 @@ export function xCeilingFor(card: CardView, altCost: string | undefined): number
   return ceiling;
 }
 
+// payLifeXMax is the largest X a "pay X life" cost (Toxic Deluge) lets the
+// viewer announce for this cast, as the server counted it, or undefined for
+// a cast whose X is not paid in life (#8887).
+export function payLifeXMax(card: CardView): number | undefined {
+  const ac = card.additional_cost;
+  return ac?.pay_life_x ? (ac.pay_life_x_max ?? 0) : undefined;
+}
+
 // castLocksXAtZero reports CR 107.3b: a spell with {X} in its mana
 // cost, cast while paying neither that cost nor an alternative cost
 // that includes X, has 0 as its only legal X — so there is nothing to
