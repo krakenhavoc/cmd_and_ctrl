@@ -207,6 +207,8 @@ func classifyFixedPT(d *game.CardDef) {
 // PumpAttached is "Equipped creature gets +P/+T" / "Enchanted
 // creature gets +P/+T" — a layer 7c modify, which is where every
 // non-setting P/T change belongs (CR 613.4c).
+//
+//go:noinline
 func PumpAttached(power, toughness int) game.StaticAbility {
 	return game.StaticAbility{
 		Label:     "Attached creature gets " + SignedPT(power, toughness) + ".",
@@ -232,6 +234,8 @@ func PumpAttached(power, toughness int) game.StaticAbility {
 //
 // Deduped on apply, so an Equipment granting haste to a creature
 // that already prints haste does not produce two badges.
+//
+//go:noinline
 func GrantToAttached(keywords ...string) game.StaticAbility {
 	return game.StaticAbility{
 		Label:     "Attached creature has " + joinWords(keywords) + ".",

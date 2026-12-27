@@ -116,17 +116,199 @@ func TestGrantedOffspringBesideRavenousDrawDoesNotAsk(t *testing.T) {
 	}
 }
 
-// Where the copy carries a static, it still asks: Blade Splicer's copy
-// gives Golems first strike as it enters, which the check can't yet
-// compare with what the rest of the batch reads.
-func TestGrantedOffspringOfACreatureWithAStaticStillAsks(t *testing.T) {
-	g := effectstest.NewCatalogGame(t)
+const o8488ThopterEngineer = "4ac53b34-20d2-4a53-bade-4f998fb6ae67"
+
+// Test creatures whose enters trigger makes a Golem and whose static is
+// not one a token copy may bring: each of them still asks.
+var (
+	o8488FlyingLord   = o8488Lord("Flying Lord Probe", effects.TribalKeywordGrant(effects.TribeFilter{YoursOnly: true}, "flying"))
+	o8488LifelinkLord = o8488Lord("Lifelink Lord Probe", effects.TribalKeywordGrant(effects.TribeFilter{YoursOnly: true}, "lifelink"))
+	o8488Anthem       = o8488Lord("Anthem Lord Probe", effects.TribalAnthem(effects.TribeFilter{YoursOnly: true}, 1, 1))
+	o8488OpaqueLord   = o8488Lord("Opaque Lord Probe", effects.KeywordGrant(func(target *game.Card, g *game.Game, source *game.Card) bool {
+		return k8089Any(target, g, source) && !game.HasKeyword(target, "menace")
+	}, "first strike"))
+	o8488PlainLord = o8488Lord("Plain Lord Probe", effects.TribalKeywordGrant(effects.TribeFilter{YoursOnly: true}, "first strike"))
+
+	o8488CoruscationMage = "88bb91b5-2ccd-4ce9-8cd4-e54d63c12abf"
+
+	// Printed offspring beside a described enters trigger and a keyword
+	// lord.
+	o8488Printed = "test-8488-printed-offspring"
+)
+
+func o8488Golem(name string) game.TriggeredAbility {
+	return effects.WhenThisEnters(name+" — create a 3/3 Golem", effects.Do(effects.CreateToken{Template: game.Card{
+		Name: "Golem", TypeLine: "Token Artifact Creature — Golem", Power: 3, Toughness: 3}, N: 1}))
+}
+
+func o8488Lord(name string, st game.StaticAbility) string {
+	id := "test-8488-" + name
+	effects.Register(effects.Spec{OracleID: id, Name: name, Triggered: []game.TriggeredAbility{o8488Golem(name)}, Static: []game.StaticAbility{st}})
+	return id
+}
+
+func init() {
+	effects.Register(effects.Spec{
+		OracleID:      o8488Printed,
+		Name:          "Printed Offspring Probe",
+		OptionalCosts: []game.AdditionalCost{effects.Offspring("{2}")},
+		Triggered:     []game.TriggeredAbility{effects.OffspringToken("Printed Offspring Probe"), o8488Golem("Printed Offspring Probe")},
+		Static:        []game.StaticAbility{effects.TribalKeywordGrant(effects.TribeFilter{Tribes: []string{"Golem"}, YoursOnly: true}, "first strike")},
+	})
+}
+
+// o8488Play casts the creature with offspring paid, its own if it prints
+// it and Zinnia's otherwise, on a board with the given permanents of the
+// caster's, and settles the table as k8089Play does.
+func o8488Play(t *testing.T, name, typeLine, oracle, mode string, board ...string) (asked bool, g *game.Game) {
+	t.Helper()
+	g = effectstest.NewCatalogGame(t)
 	me := g.Seats[g.Turn.ActiveSeat]
 	effectstest.AdvanceToMain(t, g)
-	effectstest.PushCatalogPermanent(g, me.ID, "Zinnia, Valley's Voice", "Legendary Creature — Bird Bard", o8488Zinnia, false)
-	o8488Cast(t, g, me, "Blade Splicer", "Creature — Phyrexian Human Artificer", "{2}{W}", o8488BladeSplicer, 1, 1, 0)
-	if c := effectstest.TriggerOrderPrompt(g); c == nil {
-		t.Fatal("offspring of Blade Splicer, whose copy brings a static, must still ask")
+	if oracle != o8488Printed {
+		effectstest.PushCatalogPermanent(g, me.ID, "Zinnia, Valley's Voice", "Legendary Creature — Bird Bard", o8488Zinnia, false)
+	}
+	for _, o := range board {
+		spec, _ := effects.Lookup(o)
+		effectstest.PushCatalogPermanent(g, me.ID, spec.Name, "Enchantment", o, false)
+	}
+	if mode != "" {
+		if err := g.SetTriggerOrderPreference(me.ID, game.TriggerOrderAlways); err != nil {
+			t.Fatal(err)
+		}
+	}
+	id := o8488Cast(t, g, me, name, typeLine, "{2}{W}", oracle, 1, 1, 0)
+	return k8089Settle(t, g, id, mode == "reversed"), g
+}
+
+// A copy that brings a keyword grant for the rest of the board commutes
+// with a trigger that reads no keyword (#8488): the grant is a static, so
+// it covers what enters before it and what enters after.
+func TestOffspringOfAKeywordLordDoesNotAsk(t *testing.T) {
+	for _, c := range []struct{ name, typeLine, oracle, token, keyword string }{
+		{"Blade Splicer", "Creature — Phyrexian Human Artificer", o8488BladeSplicer, "Golem", "first strike"},
+		{"Thopter Engineer", "Creature — Human Artificer", o8488ThopterEngineer, "Thopter", "haste"},
+		{"Plain Lord Probe", "Creature — Test", o8488PlainLord, "Golem", "first strike"},
+		{"Printed Offspring Probe", "Creature — Test", o8488Printed, "Golem", "first strike"},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			k8089Same(t, func(mode string) (bool, string) {
+				asked, g := o8488Play(t, c.name, c.typeLine, c.oracle, mode)
+				if tokens, cards := effectstest.CopiesOnBattlefield(g, c.name); len(tokens) != 1 || len(cards) != 1 {
+					t.Errorf("%d token and %d card copies, want 1 and 1", len(tokens), len(cards))
+				}
+				made := 0
+				g.ReadSnapshot(func() {
+					for i := range g.Battlefield.Cards {
+						if p := &g.Battlefield.Cards[i]; p.IsToken() && p.HasSubtype(c.token) {
+							made++
+							if !game.HasKeyword(p, c.keyword) {
+								t.Errorf("a %s has no %s", c.token, c.keyword)
+							}
+						}
+					}
+				})
+				if made != 2 {
+					t.Errorf("%d %s tokens, want 2: one from the card and one from its copy", made, c.token)
+				}
+				return asked, k8089Final(g)
+			})
+		})
+	}
+}
+
+// Where the copy's static is anything else, or something beside it could
+// read the keyword, the batch still asks.
+func TestOffspringWhoseStaticCouldShowStillAsks(t *testing.T) {
+	for name, c := range map[string]struct {
+		card, typeLine, oracle string
+		board                  []string
+	}{
+		// A creature with flying as it enters is tallied for the turn.
+		"a grant of flying":                    {card: "Flying Lord Probe", typeLine: "Creature — Test", oracle: o8488FlyingLord},
+		"a grant of lifelink":                  {card: "Lifelink Lord Probe", typeLine: "Creature — Test", oracle: o8488LifelinkLord},
+		"a static that is no keyword grant":    {card: "Anthem Lord Probe", typeLine: "Creature — Test", oracle: o8488Anthem},
+		"a grant that reads a keyword":         {card: "Opaque Lord Probe", typeLine: "Creature — Test", oracle: o8488OpaqueLord},
+		"a board static that reads a keyword":  {card: "Blade Splicer", typeLine: "Creature — Phyrexian Human Artificer", oracle: o8488BladeSplicer, board: []string{k8089FlierLord}},
+		"a board static that declares nothing": {card: "Blade Splicer", typeLine: "Creature — Phyrexian Human Artificer", oracle: o8488BladeSplicer, board: []string{k8089Undeclared}},
+		"a legendary source (CR 704.5j)":       {card: "Blade Splicer", typeLine: "Legendary Creature — Phyrexian Human Artificer", oracle: o8488BladeSplicer},
+		"a legendary source with no static":    {card: "Hanged Executioner", typeLine: "Legendary Creature — Spirit", oracle: o8488HangedExecutioner},
+	} {
+		t.Run(name, func(t *testing.T) {
+			g := effectstest.NewCatalogGame(t)
+			me := g.Seats[g.Turn.ActiveSeat]
+			effectstest.AdvanceToMain(t, g)
+			effectstest.PushCatalogPermanent(g, me.ID, "Zinnia, Valley's Voice", "Legendary Creature — Bird Bard", o8488Zinnia, false)
+			for _, o := range c.board {
+				spec, _ := effects.Lookup(o)
+				effectstest.PushCatalogPermanent(g, me.ID, spec.Name, "Enchantment", o, false)
+			}
+			o8488Cast(t, g, me, c.card, c.typeLine, "{2}{W}", c.oracle, 1, 1, 0)
+			if effectstest.TriggerOrderPrompt(g) == nil {
+				t.Error("no trigger-order prompt opened")
+			}
+		})
+	}
+}
+
+// Zinnia gives a creature that prints offspring a second instance, and
+// both may be paid (CR 702.175b): two copies of a creature whose other row
+// watches nothing here are the same in either order (#8488).
+func TestPrintedAndGrantedOffspringTogetherDoNotAsk(t *testing.T) {
+	k8089Same(t, func(mode string) (bool, string) {
+		g := effectstest.NewCatalogGame(t)
+		me := g.Seats[g.Turn.ActiveSeat]
+		effectstest.AdvanceToMain(t, g)
+		effectstest.PushCatalogPermanent(g, me.ID, "Zinnia, Valley's Voice", "Legendary Creature — Bird Bard", o8488Zinnia, false)
+		if mode != "" {
+			if err := g.SetTriggerOrderPreference(me.ID, game.TriggerOrderAlways); err != nil {
+				t.Fatal(err)
+			}
+		}
+		id := uuid.New()
+		g.WithWriteLock(func() {
+			me.Hand.PushTop(game.Card{InstanceID: id, Name: "Coruscation Mage", TypeLine: "Creature — Otter Wizard", ManaCost: "{1}{R}",
+				OracleID: o8488CoruscationMage, Power: 2, Toughness: 2, Colors: []string{"R"}, Owner: me.ID, Controller: me.ID})
+		})
+		effectstest.FloatMana(t, g, me, "{R}{R}{R}{R}{R}{R}")
+		if err := g.CastSpell(me.ID, id, game.CastSpellParams{OptionalCosts: []int{0, 1}, Strict: true}); err != nil {
+			t.Fatalf("cast with both offspring costs: %v", err)
+		}
+		asked := k8089Settle(t, g, id, mode == "reversed")
+		if tokens, _ := effectstest.CopiesOnBattlefield(g, "Coruscation Mage"); len(tokens) != 2 {
+			t.Errorf("%d token copies, want 2", len(tokens))
+		}
+		return asked, k8089Final(g)
+	})
+}
+
+// A token copy carries the printed offspring row and was not cast, so it
+// makes no token of its own: the promise FootprintStep.OnlyIfCast makes.
+func TestEveryPrintedOffspringRowDeclaresTheCopy(t *testing.T) {
+	rows := 0
+	for _, spec := range effects.All() {
+		d := effects.Defs[spec.OracleID]
+		if d == nil {
+			continue
+		}
+		for _, r := range d.Triggered {
+			for _, s := range r.Footprint {
+				if !s.OnlyIfCast {
+					continue
+				}
+				rows++
+				if s.Kind != game.FootprintCreateTokenCopyOfSource || !r.Enters || len(r.Footprint) != 1 || len(spec.OptionalCosts) == 0 {
+					t.Errorf("%s: %q declares OnlyIfCast and is no printed offspring row", spec.Name, r.Key)
+				}
+				token := game.Card{InstanceID: uuid.New(), Name: spec.Name, OracleID: spec.OracleID, TypeLine: "Token Creature — Test"}
+				if r.AppliesTo(game.Event{Kind: game.EventETB, CardID: token.InstanceID}, &token, game.Characteristic{}, nil) {
+					t.Errorf("%s: %q fires for a token copy", spec.Name, r.Key)
+				}
+			}
+		}
+	}
+	if rows < 20 {
+		t.Errorf("%d printed offspring rows declare the copy, want at least 20", rows)
 	}
 }
 
