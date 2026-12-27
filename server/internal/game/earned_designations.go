@@ -104,13 +104,13 @@ func (g *Game) earnedDesignationSweepLocked(d *earnedDesignation) bool {
 		return false
 	}
 	var (
-		counts  [MaxPlayers]int
-		keyed   [MaxPlayers]uuid.UUID
-		waiting [MaxPlayers]bool
+		counts  [MaxTableSeats]int
+		keyed   [MaxTableSeats]uuid.UUID
+		waiting [MaxTableSeats]bool
 		someone bool
 	)
 	for i, p := range g.Seats {
-		if i < MaxPlayers && p != nil && !p.Eliminated && !d.has(p) {
+		if i < MaxTableSeats && p != nil && !p.Eliminated && !d.has(p) {
 			waiting[i], someone = true, true
 		}
 	}
@@ -120,7 +120,7 @@ func (g *Game) earnedDesignationSweepLocked(d *earnedDesignation) bool {
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
 		for s, p := range g.Seats {
-			if s >= MaxPlayers || !waiting[s] || p.ID != c.Controller {
+			if s >= MaxTableSeats || !waiting[s] || p.ID != c.Controller {
 				continue
 			}
 			if d.counts(c) {
@@ -135,7 +135,7 @@ func (g *Game) earnedDesignationSweepLocked(d *earnedDesignation) bool {
 	g.planarEarnedDesignationKeysLocked(d, &keyed, &waiting)
 	granted := false
 	for s, p := range g.Seats {
-		if s >= MaxPlayers || !waiting[s] || keyed[s] == uuid.Nil || counts[s] < d.threshold {
+		if s >= MaxTableSeats || !waiting[s] || keyed[s] == uuid.Nil || counts[s] < d.threshold {
 			continue
 		}
 		if d.grant(g, p, keyed[s]) {

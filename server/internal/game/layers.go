@@ -219,6 +219,18 @@ type StaticAbility struct {
 	// TheirSourcesDefender (cards/effects) holds every declaration to it.
 	OwnAttackPermission bool
 
+	// WhileOwnCounter declares that the static applies to no object but
+	// its own source, and that what it does depends on nothing but
+	// whether that source has a counter of this kind on it: Arixmethes,
+	// Slumbering Isle's "as long as it has a slumber counter on it, it's
+	// a land" (#8616). The trigger-order check then doesn't count it as
+	// rules-bearing (objectInertLocked), and a batch that could take the
+	// last such counter keeps asking (lastCounterTakenLocked). Leaving it
+	// unset is always safe and costs a prompt.
+	// TestWhileOwnCounterStaticsReadOnlyWhetherOneIsThere (cards/effects)
+	// holds every declaration to it.
+	WhileOwnCounter string
+
 	// SubtypesOnly declares that Apply changes no object's card types,
 	// supertypes or all-creature-types bit, only its subtypes: Dryad of
 	// the Ilysian Grove's "lands you control are every basic land type in
@@ -270,8 +282,9 @@ type StaticAbility struct {
 	// you control with a +1/+1 counter on it has first strike", Ainok
 	// Bond-Kin, #7498): the canonical tokens. Set by the shared keyword
 	// constructors (effects.KeywordGrant, B16GrantKeywords) and read by
-	// the view only (KeywordGrantsForEffect), as Anthem is. AppliesTo and
-	// Apply are what run.
+	// the view (KeywordGrantsForEffect), as Anthem is, and by the
+	// trigger-order check beside a mana payment (traitStaticInPlayLocked,
+	// #8508). AppliesTo and Apply are what run.
 	GrantsKeywords []string
 
 	// KeepsManaAbilities narrows RemovesAbilities to "loses all
@@ -923,6 +936,9 @@ func (g *Game) activeStaticAbilitiesLocked() []ContinuousEffect {
 	// CR 702.99a (#3867): a card encoded on a creature gives it cipher's
 	// triggered ability. One more source list; see cipher.go.
 	out = append(out, g.cipherContinuousEffectsLocked()...)
+	// CR 804.2 (ADR 0250 §6): at an Emperor table every creature has the
+	// deploy ability. One more source list; see emperor.go.
+	out = append(out, g.deployContinuousEffectsLocked()...)
 	// S82 seam S10-14 (#6479): an Equipment's bonuses lent past the
 	// creature it equips (The Kami Knight). One more source list; see
 	// shared_equipment_bonuses.go.

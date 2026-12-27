@@ -39,7 +39,7 @@ func init() {
 				game.Purpose{Tutors: 1}),
 			effects.ModeDoing("Destroy target artifact.", effects.TargetPermanent("target artifact", effects.Artifact()), effects.TitanOfIndustryDestroy),
 			effects.ModeDoing("Destroy target enchantment.", effects.TargetPermanent("target enchantment", effects.Enchantment()), effects.TitanOfIndustryDestroy),
-			effects.ModeSteps("Target player gains 3 life.", effects.TargetPlayer("target player"), effects.S82F104ModeTargetPlayerGainsLife(3)),
+			effects.ModeWithPurpose(effects.ModeSteps("Target player gains 3 life.", effects.TargetPlayer("target player"), effects.S82F104ModeTargetPlayerGainsLife(3)), effects.ForTargets(game.TargetPurpose{Slot: 0, LifeGain: 3})),
 		),
 	})
 }

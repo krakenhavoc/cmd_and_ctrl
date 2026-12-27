@@ -224,6 +224,14 @@ type StackConfig struct {
 	// baseline and `heuristic-without:CounterOneShotByEffect`) it is
 	// priced as any utility permanent.
 	CounterOneShotByEffect bool
+	// CounterPlayerTargetByHarm prices an opponent's nonpermanent spell
+	// whose only claim on the bot is a player target, and which declares
+	// no purpose, like any other spell of its mana value
+	// (counter_player_target.go, #8571): Negate no longer goes at a
+	// Gitaxian Probe naming the bot. Off (the baseline and
+	// `heuristic-without:CounterPlayerTargetByHarm`) every player target
+	// of the bot is priced at CounterValue.
+	CounterPlayerTargetByHarm bool
 	// CounterPricesLifeLoss adds, to what countering an opponent's spell
 	// is worth, the life it declares the bot loses (damage or life loss
 	// to each opponent or at the bot, at its X) on the life curve, and
@@ -232,6 +240,18 @@ type StackConfig struct {
 	// arena's `heuristic-without:CounterPricesLifeLoss`) Exsanguinate for
 	// more than the bot's life was a sorcery priced by its mana value.
 	CounterPricesLifeLoss bool
+	// CounterProxyByManaPaid prices a counterspell cast for an
+	// alternative cost by the mana that cost pays, not its printed mana
+	// value, when the window also offers another card's cast for its
+	// mana cost at the same spell. The mana-value proxy stands for the
+	// spell, and a counterspell's spell is its target, priced on top, so
+	// the proxy only ranked a pitched Force of Negation over a {U}
+	// counter by the {1}{U}{U} it did not pay (counter_paid_proxy.go,
+	// #8613). A pitch that is the only counter on offer keeps it. Off
+	// (the baseline and `heuristic-without:CounterProxyByManaPaid`) the
+	// bot pitched An Offer You Can't Refuse to Force at a Lightning
+	// Strike the Offer alone would have countered.
+	CounterProxyByManaPaid bool
 	// StackTriggerSweeps reads a triggered stack item's declared sweep
 	// (aiseat.TriggeredItemSweep: its row's, or its source's card-level
 	// sweep when that is its only triggered row) wherever a spell's is
@@ -318,8 +338,11 @@ func stackDefaults(c *StackConfig) {
 	c.CounterReadsYield = true
 	// #8495: a one-shot "sacrifice this" permanent by what it does.
 	c.CounterOneShotByEffect = true
+	// #8571: and a Gitaxian Probe naming the bot by its mana value.
+	c.CounterPlayerTargetByHarm = true
 	// #8141: and the life a spell takes from the bot.
 	c.CounterPricesLifeLoss = true
+	c.CounterProxyByManaPaid = true
 	// #7803: a triggered sweep dooms what it takes.
 	c.StackTriggerSweeps = true
 	// data70: an exile on the stack takes an indestructible pick.
@@ -359,7 +382,9 @@ func stackBaseline(c *StackConfig) {
 	c.AnswerWaitsForOwnCopy = false
 	c.CounterReadsYield = false
 	c.CounterOneShotByEffect = false
+	c.CounterPlayerTargetByHarm = false
 	c.CounterPricesLifeLoss = false
+	c.CounterProxyByManaPaid = false
 	c.StackTriggerSweeps = false
 	c.StackExileIgnoresIndestructible = false
 	c.CounterSavesCommander = false

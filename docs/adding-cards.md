@@ -3468,6 +3468,13 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   `Draws` or `Tokens`, set `Targets: game.ForTargets(...)` in the literal.
   `TestActivatedFixedDamageRowsDeclareIt` holds activated rows to it, and
   `TestUndeclaredFixedDamageTriggersOnlyFall` counts the triggers left.
+- **A plain amount for a target player** is declared the same way (#8571):
+  `effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 2})` for "target
+  player discards two cards", and likewise `Draws`, `LifeLoss`, `LifeGain`,
+  `Tokens`, `ExtraTurns`, `DamageIsX`, and `Sacrifices` for one permanent of a
+  kind. A count, a condition or a narrow pick (Duress) stays undeclared.
+  `TestSpellsDeclareWhatTheyDoToATargetPlayer` holds instants and sorceries
+  to it.
 - **`BitePurpose()`** is the whole purpose of a one-sided bite ("target
   creature you control deals damage equal to its power to …"), when nothing
   grows the biter first (#6700).
@@ -3652,6 +3659,12 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   `game.Purpose{StandingGrant: &game.StandingGrant{Pump: game.Pump{Keywords:
   []string{"menace"}}, TokensOnly: true}}`. One with a condition, a count or
   another subset of creatures declares none.
+  A Background declares what "Commander creatures you own have ..." gives one
+  such creature as `CommanderGrant` on the card, never on its rows: Tavern
+  Brawler is `game.Purpose{CommanderGrant: &game.CommanderGrant{Does:
+  &game.Purpose{Fires: game.FiresYourUpkeep, Impulse: 1}}}`
+  ([#8402](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8402), ADR 0251).
+  One whose cost, condition or count can't be declared declares none.
   A "whenever this deals combat
   damage to a player, that player loses half their life" trigger declares
   `game.Purpose{Fires: game.FiresCombatDamageToPlayer, HalvesLife: true}`
@@ -9442,13 +9455,18 @@ the keyed mill; Ruin Crab, #8159),
 subject as it resolves). "This creature gets +N/+M until end of turn"
 is `ThisGetsUntilEndOfTurn(n, m, label)`, already a `Do` of
 `ThisGetsUntilEOT`; it declares a pump of its source when neither value
-is negative (#7817). An intervening "if" re-checked as the
+is negative (#7817). "Remove a counter from this" is `CounterOffThis`; a
+static that only asks whether that counter is there sets `WhileOwnCounter`
+and `SelfOnly` (#8616). An intervening "if" re-checked as the
 ability resolves (CR 603.4) is `If{Cond, Then}` inside the `Do`, with a
 named condition from `cards/effects/footprint_if.go`
 (`Do(If{Cond: CondLifeGained{AtLeast: 3}, Then: []Applier{DrawCards{N: 1}}})`);
 keep the trigger-time check in the row's condition as before (#3033).
 An "if" about the permanents on the battlefield is `CondBoard`, or
-`InterveningIfYou(name, test, row)` for both checks at once. Its test must
+`InterveningIfYou(name, test, row)` for both checks at once. One that reads
+only lands you control is `CondLands` (Field of the Dead, #8572), and "you may
+put a land card from your hand onto the battlefield" is
+`MayPutALandFromHand(name)` straight in the `Do`, which declares itself. A `CondBoard` or `CondLands` test must
 not read a life total or a hand: the check takes a gain or a draw to change
 no board condition, so the order prompt is skipped and the trigger can be
 lost (#7660). "If you have 5 or less life" and "if you have no cards in
@@ -9466,6 +9484,14 @@ row with `XFromCast: true`; "a token for each …" on the battlefield is
 `CreateTokensForEach`; and a subject that is the event's source ("that
 creature" that dealt the damage) is `SubjectIsEventSource: true` with
 `GainLifeEqualToSubject`.
+"You may pay {1}. If you do, draw a card" is
+`Do(MayPay{Cost: "{1}", Question: "…", Then: MayPayDrawACard})` with no
+`Chooser`. Another paid half is one step registered with
+`MayPayStep(key, step)`, which gives the row a footprint when the step has
+one (Copy Catchers, #8508). "Other attacking creatures get +N/+N until end
+of turn" is `OtherAttackersGetUntilEOT`, "that creature deals damage equal
+to its power to any target" is `TheEnteredDamagesTarget{}` and "create a
+token that's a copy of this creature" is `CreateTokenCopyOfThis{}`.
 A hand-written closure doing the same thing keeps its batches asking. The coverage audit
 `TestOneSentenceTriggersDeclareFootprints` reads the oracle fixtures
 and fails on a new card whose one-sentence trigger ("…, put a +1/+1

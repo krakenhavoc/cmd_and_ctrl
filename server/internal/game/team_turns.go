@@ -42,7 +42,7 @@ import (
 //
 // Caller must hold g.mu.
 func (g *Game) activeTeammatesLocked() []*Player {
-	if !g.teamsInPlayLocked() || g.Turn.ActiveSeat < 0 || g.Turn.ActiveSeat >= len(g.Seats) {
+	if !g.sharedTeamLocked() || g.Turn.ActiveSeat < 0 || g.Turn.ActiveSeat >= len(g.Seats) {
 		return nil
 	}
 	var out []*Player
@@ -67,7 +67,7 @@ func (g *Game) IsActiveTeamPlayerLocked(player uuid.UUID) bool {
 	if g.activeSeatIDLocked() == player {
 		return true
 	}
-	return g.teamsInPlayLocked() && g.AreTeammates(g.activeSeatIDLocked(), player)
+	return g.sharedTeamLocked() && g.AreTeammates(g.activeSeatIDLocked(), player)
 }
 
 // teamTurnPassesSeatLocked reports whether the rotation passes this seat
@@ -76,7 +76,7 @@ func (g *Game) IsActiveTeamPlayerLocked(player uuid.UUID) bool {
 //
 // Caller must hold g.mu.
 func (g *Game) teamTurnPassesSeatLocked(seat int) bool {
-	if !g.teamsInPlayLocked() || seat < 0 || seat >= len(g.Seats) || g.Seats[seat] == nil {
+	if !g.sharedTeamLocked() || seat < 0 || seat >= len(g.Seats) || g.Seats[seat] == nil {
 		return false
 	}
 	p := g.Seats[seat]
@@ -88,6 +88,12 @@ func (g *Game) teamTurnPassesSeatLocked(seat int) bool {
 //
 // Caller must hold g.mu.
 func (g *Game) teamStartingSeatLocked(seat int) int {
+	// CR 809.4 (ADR 0250 §4): at an Emperor table an emperor goes
+	// first. The roll picks a seat at random, and its team's emperor
+	// takes the first turn, so each emperor is equally likely.
+	if e := g.emperorStartingSeatLocked(seat); e >= 0 {
+		return e
+	}
 	if !g.teamTurnPassesSeatLocked(seat) {
 		return seat
 	}
@@ -110,7 +116,7 @@ func (g *Game) skipsFirstDrawLocked() bool {
 	if g.Turn.Seq != 1 || g.Turn.ActiveSeat != g.StartingSeat {
 		return false
 	}
-	return g.teamsInPlayLocked() || g.startingPlayerCountLocked() == 2
+	return g.sharedTeamLocked() || g.startingPlayerCountLocked() == 2
 }
 
 // teamDrawStepDrawersLocked is who draws in the draw step's turn-based
@@ -144,9 +150,57 @@ func appendNewIDs(ids, more []uuid.UUID) []uuid.UUID {
 //
 // Caller must hold g.mu.
 func (g *Game) defendsAgainstLocked(attacker *Card, seat uuid.UUID) bool {
-	d := g.defendingPlayerForAttackerLocked(attacker)
-	if d == uuid.Nil {
+	return g.DefendsWith(g.defendingPlayerForAttackerLocked(attacker), seat)
+}
+
+// attackDeclarationEndsOnPassLocked reports whether the priority
+// holder's pass in declare_attackers is the one that ends the attack
+// declaration, so the checkpoint and the lock-in run on it (#1571,
+// #3622). At a table without teams that is the active player's pass.
+// Under shared team turns the active team has one combined attack (CR
+// 805.10b), so it is the pass of an active-team player that does not
+// hand the declaration on to a teammate: the teammate's pass after the
+// active seat's, or the active seat's when no teammate is left.
+//
+// Caller must hold g.mu.
+func (g *Game) attackDeclarationEndsOnPassLocked() bool {
+	h := g.Turn.PriorityHolder
+	if h == g.Turn.ActiveSeat {
+		return !g.attackDeclarationHandsToTeammateLocked()
+	}
+	if !g.teamsInPlayLocked() || h < 0 || h >= len(g.Seats) || g.Seats[h] == nil {
 		return false
 	}
-	return d == seat || g.AreTeammates(d, seat)
+	return g.IsActiveTeamPlayerLocked(g.Seats[h].ID)
+}
+
+// attackDeclarationHandsToTeammateLocked reports whether the priority
+// holder's pass in declare_attackers hands the open attack declaration
+// to a teammate rather than ending it (CR 805.10b, ADR 0248 §7): the
+// holder is the active seat, the declaration is not over, and the next
+// seat to receive priority is an active teammate still in the game.
+// Before it, the active seat's pass ended the declaration, so once the
+// active seat had declared an attacker its teammate was never offered
+// one.
+//
+// Caller must hold g.mu.
+func (g *Game) attackDeclarationHandsToTeammateLocked() bool {
+	if g.Turn.Step != StepDeclareAttackers || !g.teamsInPlayLocked() || g.attackDeclarationOverLocked() {
+		return false
+	}
+	h := g.Turn.PriorityHolder
+	if h != g.Turn.ActiveSeat || h < 0 || h >= len(g.Seats) {
+		return false
+	}
+	next := h
+	for range len(g.Seats) {
+		next = g.SeatInTurnOrderForEffect(next, 1)
+		if s := g.Seats[next]; s != nil && !s.Eliminated {
+			break
+		}
+	}
+	if next == h || g.Seats[next] == nil {
+		return false
+	}
+	return g.IsActiveTeamPlayerLocked(g.Seats[next].ID)
 }

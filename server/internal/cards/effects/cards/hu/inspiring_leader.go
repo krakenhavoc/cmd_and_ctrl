@@ -31,6 +31,8 @@ func init() {
 		OracleID:     "d46dcc75-55ff-4226-a392-a49755d269d2",
 		Name:         "Inspiring Leader",
 		Completeness: effects.CompletenessFull,
+		// #8402: what the grant gives a commander creature, for a bot.
+		Purpose: game.Purpose{CommanderGrant: &game.CommanderGrant{Team: &game.StandingGrant{Pump: game.Pump{Power: 2, Toughness: 2}, TokensOnly: true}}},
 		Static: []game.StaticAbility{effects.B16Anthem(func(target *game.Card, g *game.Game, source *game.Card) bool {
 			return target.IsCreature() && effects.IsToken(*target) &&
 				effects.B26ControlsCommanderCreatureOwnedBy(g, target.Controller, source.Controller)

@@ -84,12 +84,26 @@ func (p *Policy) ventureValue(st *state, n int) float64 {
 }
 
 // ventureCastValue is a cast's declared ventures.
-func (p *Policy) ventureCastValue(st *state, card *protocol.CardView) float64 {
+func (p *Policy) ventureCastValue(st *state, card *protocol.CardView, cp castParams) float64 {
 	if card == nil {
 		return 0
 	}
 	// #8338: and its triggered rows' (venture_triggers.go).
 	v := p.ventureTriggerValue(st, card)
+	v += p.ventureConditionValue(st, card) // venture_conditions.go
+	// #8338: a modal spell's ventures are its chosen modes' (You Find a
+	// Cursed Idol's third), read as castPurpose reads the rest of them.
+	if p.cfg.PriceModeVentures && card.Modes != nil && len(cp.Modes) > 0 {
+		n := 0
+		for _, m := range cp.Modes {
+			if m >= 0 && m < len(card.Modes.Options) && card.Modes.Options[m].Purpose != nil {
+				n += card.Modes.Options[m].Purpose.Ventures
+			}
+		}
+		if n > 0 {
+			return v + p.ventureValue(st, n)
+		}
+	}
 	if card.Purpose != nil {
 		v += p.ventureValue(st, card.Purpose.Ventures)
 	}

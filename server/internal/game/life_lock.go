@@ -138,10 +138,12 @@ func (g *Game) GrantLifeLossLockForEffect(player uuid.UUID, label string, source
 	})
 }
 
-// playerLifeLossLockedLocked reports whether a live stored "can't lose
-// life" statement binds p (the duration tested here as well as in the sweep,
-// for playerLifeTotalCantChangeLocked's reason). Caller must hold g.mu.
-func (g *Game) playerLifeLossLockedLocked(p *Player) bool {
+// playerLifeLossLockedOwnLocked is playerLifeLossLockedLocked's own half:
+// whether a live stored "can't lose life" statement binds p itself (the
+// duration tested here as well as in the sweep, for
+// playerLifeTotalCantChangeLocked's reason; team_life_rules.go adds the
+// teammate's, CR 810.9h). Caller must hold g.mu.
+func (g *Game) playerLifeLossLockedOwnLocked(p *Player) bool {
 	if p == nil {
 		return false
 	}

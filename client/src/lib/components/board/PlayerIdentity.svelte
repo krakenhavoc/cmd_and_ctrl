@@ -51,6 +51,7 @@
   import { presenceChip, standInSinceText } from "../../away";
   import { voiceSeatBadge, voiceSeats } from "../../voiceRoom";
   import { L } from "../../labels";
+  import type { InfluenceMark } from "../../teams";
   import { freeStickerCount, sheetsTitle, ticketCostText } from "../../stickers";
 
   type ActionSender = (type: ActionType, params?: ActionPayload["params"], player?: string) => void;
@@ -97,6 +98,11 @@
     // hides its centre, so the count rides beside the portrait. Null
     // shows nothing (the viewer's own seat, or the count setting off).
     handCount?: number | null;
+    // #8605 (ADR 0250 §7): at an Emperor table, how this opponent stands
+    // to the viewer (teams.ts influenceMark), and the names of the
+    // players within this seat's own range of influence (CR 801.2).
+    influence?: InfluenceMark | null;
+    rangeNames?: readonly string[];
   }
 
   const {
@@ -116,6 +122,8 @@
     seated = false,
     header = false,
     handCount = null,
+    influence = null,
+    rangeNames = [],
   }: Props = $props();
 
   const targetableByCast = $derived.by(() => {
@@ -371,7 +379,40 @@
     <span class="name" data-dice-avoid title={ownLabel}>{displayLabel}</span>
     <!-- #8521 (ADR 0248): the seat's Two-Headed Giant team. Teammates
          share their life and poison, so both show the team's totals. -->
-    {#if seat.team}
+    {#if seat.team && seat.range_of_influence}
+      <!-- #8523 (ADR 0250): an Emperor table's team and role. Nothing is
+           shared; the team loses when its emperor does (CR 809.5b). -->
+      <span
+        class="tag team"
+        data-dice-avoid
+        title={(seat.emperor
+          ? `reaches ${seat.range_of_influence} seats each way; the team loses if this player loses`
+          : `reaches ${seat.range_of_influence} seat each way; guards the team's emperor`) +
+          (rangeNames.length > 0 ? `. In range: ${rangeNames.join(", ")}` : "")}
+        >{L.teamName(seat.team)} · {seat.emperor ? L.emperorRole : L.generalRole}</span
+      >
+      {#if influence}
+        <!-- #8605: whether your spells and attacks reach this opponent
+             (CR 801.4, 809.3c). -->
+        <span
+          class="tag range"
+          class:attackable={influence === "attackable"}
+          class:out={influence === "out-of-range"}
+          data-dice-avoid
+          data-influence={influence}
+          title={influence === "attackable"
+            ? "sits next to you: you may attack them, and target them and what they control"
+            : influence === "in-range"
+              ? "within your range of influence: you may target them and what they control, but not attack them"
+              : "outside your range of influence: you can't target or attack them or what they control"}
+          >{influence === "attackable"
+            ? L.rangeAttackable
+            : influence === "in-range"
+              ? L.rangeIn
+              : L.rangeOut}</span
+        >
+      {/if}
+    {:else if seat.team}
       <span
         class="tag team"
         data-dice-avoid
@@ -465,9 +506,11 @@
       onpointerdown={() => expand?.press(seat.id)}
       aria-label={attackTargetable
         ? `attack ${displayLabel}`
-        : seat.team
-          ? `${displayLabel}, ${L.teamName(seat.team)}, ${seat.life} shared life`
-          : `${displayLabel}, ${seat.life} life`}
+        : seat.team && seat.range_of_influence
+          ? `${displayLabel}, ${L.teamName(seat.team)}, ${seat.emperor ? L.emperorRole : L.generalRole}, ${seat.life} life`
+          : seat.team
+            ? `${displayLabel}, ${L.teamName(seat.team)}, ${seat.life} shared life`
+            : `${displayLabel}, ${seat.life} life`}
     >
       {#if isBot}
         <span class="avatar bot-mark" aria-hidden="true">
@@ -1506,6 +1549,18 @@
   .tag.team {
     margin-top: 0;
     margin-bottom: 2px;
+  }
+  .tag.range {
+    margin-top: 0;
+    margin-bottom: 2px;
+    color: var(--fg-dim);
+  }
+  .tag.range.attackable {
+    color: var(--danger);
+    border-color: rgba(255, 122, 122, 0.4);
+  }
+  .tag.range.out {
+    opacity: 0.7;
   }
   .tag.host {
     display: inline-flex;

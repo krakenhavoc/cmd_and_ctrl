@@ -25,6 +25,7 @@ func init() {
 		Completeness:   effects.CompletenessFull,
 		SpecialActions: []game.SpecialAction{effects.Foretell("{3}{B}")},
 		Targets:        effects.TargetCardInGraveyard("target creature card in your graveyard", effects.YouOwn(), effects.Creature()),
+		Purpose:        effects.ForTargets(effects.Reanimates(0)),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			ids := effects.LegalTargetCardIDs(ctx)
 			if len(ids) == 0 {

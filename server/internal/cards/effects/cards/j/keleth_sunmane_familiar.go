@@ -44,5 +44,5 @@ func kelethCommanderYouControlAttacked(ev game.Event, source *game.Card, _ game.
 		return false
 	}
 	c, ok := g.LookupCardForEffect(ev.CardID)
-	return ok && c.IsCommander && c.Controller == source.Controller
+	return ok && c.CommanderForEffect() && c.Controller == source.Controller
 }

@@ -23,6 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetCardInGraveyard("target creature card with mana value X in your graveyard",
 			effects.YouOwn(), effects.Creature()).WithManaValueEqualsX(),
+		Purpose: effects.ForTargets(effects.ReanimatesForTurn(0)),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.PostmortemLungeReturn(ctx.Game, item)
 		},

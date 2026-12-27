@@ -48,7 +48,7 @@ func init() {
 					return effects.BoostUntilEOT{Target: t.ID, Power: -3, Toughness: -1, Label: "Witherbloom Command"}.Apply(ctx)
 				}), effects.ForTargets(effects.HarmUntilEOT(0, -3, -1))),
 			// The gain waits for a prompt the life loss asks (a CR 616 order; CR 608.2c, #4155).
-			effects.ModeSteps("Target opponent loses 2 life and you gain 2 life.", effects.TargetPlayer("target opponent", effects.Opponent()),
+			effects.ModeWithPurpose(effects.ModeSteps("Target opponent loses 2 life and you gain 2 life.", effects.TargetPlayer("target opponent", effects.Opponent()),
 				effects.Instruction(func(ctx *effects.Context) error {
 					t, ok := effects.ModeTarget(ctx, ctx.Occurrence())
 					if !ok || t.Kind != game.TargetPlayer {
@@ -56,7 +56,7 @@ func init() {
 					}
 					return ctx.Game.ChangePlayerLifeForEffect(ctx.Source(), t.ID, -2)
 				}),
-				effects.SocB15ModeYouGainLife(2)),
+				effects.SocB15ModeYouGainLife(2)), game.Purpose{LifeGain: 2, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, LifeLoss: 2})}),
 		),
 	})
 }

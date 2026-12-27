@@ -42,5 +42,5 @@ func ironsoulEnforcerAttacksAlone(ev game.Event, source *game.Card, c game.Chara
 		return true
 	}
 	a, ok := g.LookupCardForEffect(ev.CardID)
-	return ok && a.IsCommander && a.Controller == source.Controller
+	return ok && a.CommanderForEffect() && a.Controller == source.Controller
 }

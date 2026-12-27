@@ -57,11 +57,43 @@ nothing without a teammate.
   target doomed (`stack_doom.go`, whoever cast it), so the bot does not spend a
   second removal spell on the same threat.
 
+- **A person as the teammate.** The all-in check counts the teammate's
+  creatures that haven't attacked yet only when the teammate is a bot
+  (`PlayerView.is_bot`, or a bot standing in for an away player). A person
+  may not follow the bot into an all-in, so their undeclared creatures are
+  never counted (`mateJoins`, `team_race.go`). Their declared attackers are
+  counted, since those are already in the attack.
+
+## Racing as a team
+
+**`Config.TeamRace`** (`aiseat/heuristic/team_race.go`; without it:
+`heuristic-without:TeamRace`) builds on `TeamCoordination`. It applies the same
+team reading to the two-turn race (`race.go`) and the attrition horizon
+(`attrition.go`), which make most attack decisions. It changes nothing without
+a teammate.
+
+- **NOW.** The teammate's declared attackers at either opponent are part of the
+  swing, and so are the bot's own attackers at the defender's teammate. All of
+  them come off one shared life (CR 805.10b, 810.9) and meet one pool of the
+  defending team's blockers (CR 805.10d).
+- **NEXT.** The teammate's creatures are banked to attack again next turn only
+  when the teammate is a bot (`mateJoins`). A person may hold back, so the race
+  never rests on their next attack. The creatures NEXT runs into are the whole
+  defending team's, not one seat's.
+- **The crack-back.** A swing that kills the defender kills its teammate too
+  (CR 810.8a), so neither of them cracks back. The teammate's untapped
+  creatures stay home and block with the bot's.
+- **Attrition.** An exchange takes the sure damage off both opponents' shared
+  life. The edge test, the creatures that die and the board after the
+  exchange are counted team against team.
+
 ## Measuring it
 
 `boteval arena --two-headed-giant` (`botarena.Config.TwoHeadedGiant`) sets the
 engine's option and seats four. The first two `--seats` specs are one team and
-the last two the other, in every game. `--rotate` swaps the teams' sides and the
+the last two the other, in every game. Every seat is marked a bot on the
+wire (`SetBot`), as the lobby's bot seats are, so a bot counts on its
+teammate as it would at a live table of bots. `--rotate` swaps the teams' sides and the
 chairs within each team, in a four-game cycle (`TeamOrder`,
 `botarena/teams.go`).
 
@@ -74,3 +106,72 @@ A head to head of `heuristic,heuristic,heuristic-without:TeamAware,heuristic-wit
 is two seats with the switch against two without. Decks follow their spec, so
 play each lineup twice, as `a,a,b,b` and as `b,b,a,a`, on the same seeds. The
 numbers are on #8521.
+
+## At an Archenemy table (#8582)
+
+At an Archenemy table ([ADR 0231](../decisions/0231-archenemy-as-a-table-option.md))
+the wire carries no `team`, and the heuristic played free-for-all: the
+archenemy's two opponents attacked and burned each other nearly as hard as
+the archenemy, which won 33 of 36 of data117's arena games.
+
+**`Config.ArchenemyTeam`** (with `TeamAware`; `archenemyTeams` and
+`tableTeams` in `teams.go`; without it: `heuristic-without:ArchenemyTeam`)
+reads `GameView.archenemy` and plays the table as two teams: the archenemy
+alone, and everyone else (owner answer Q4(b): a team member's only opponent is
+the archenemy). A wire that carries `team` wins. Everything in the opponent
+and target list above applies. The life and block rows don't: ADR 0231 §6
+builds no shared life and no shared turns, so `st.sharedTeams` is false,
+`atUs` reads only the bot, and `isActive`, `defenderBlockers` and
+`beforeMyUntap` read only the bot's own seat (`shareTeam`). The archenemy
+itself has no teammate and plays as before.
+
+Until ADR 0231's engine team map (slice 2b) lands, the engine still offers an
+attack at a teammate. `withoutTeamAttackMoves` drops it, except when every
+offered move is one (an attack the rules require, such as a goaded creature's).
+
+`boteval arena --archenemy 1 --rotate`
+measures it. Chair 1 is the archenemy,
+and the per-seat pressure in `games.jsonl` splits attacks and damage into
+archenemy → others, others → archenemy and others → each other. The numbers
+are on #8582.
+
+## The teammate's losses (data119, #8595, #8596, #8597)
+
+**`Config.TeamLosses`** (`aiseat/heuristic/team_losses.go`; without it:
+`heuristic-without:TeamLosses`) closes the pricing paths that TeamAware's
+target pricing did not reach. Each of them still asked "is it the bot's own?"
+of the controller alone. Data119's arena games on roll-up 121 caught:
+
+- **Removal and damage at the teammate's permanents (#8595).** Lord Windgrace's
+  −11 destroyed the teammate's Tezzeret and Teferi, Abrade killed the teammate's
+  commander, and Reclamation Sage said yes to destroying the teammate's
+  Treasure. `damageCardValue`, `pricedTargetsHarm`, `opponentsChoiceValue`,
+  `castRemovesOwn` and `declineOwnLoss` now read the teammate's permanent as the
+  bot's own. `legal`'s `fullestSets` (a bot-only option) puts a teammate and
+  its cards on the seat's own side (CR 102.3), so the "opposing" fullest set is
+  the other team's.
+- **Player picks at the teammate (#8596).** A death drain picked the teammate as
+  "the opponent closest to dead", which moves no life under the shared total
+  (CR 810.9). Graveyard hate exiled the teammate's graveyard. Arc Trail's capped
+  "creature and …" pairs all ended at the teammate, the top-ranked seat.
+  `drainTargetValue` and `graveyardHateValue` price the teammate as the bot.
+  `TargetOrder` ranks the teammate's seat just before the bot's (#6848's
+  `OwnSeatLast`), and a removal's pick of the teammate's permanent after every
+  opponent's (#7781).
+- **An "each player sacrifices" enters edict (#8597).** Fleshbag Marauder took
+  the teammate's only creature, its commander. `enterEdictValue` now charges
+  the teammate's cheapest qualifying creature.
+
+- **Harmful counters and shrinks at the teammate's creature (#8620).** Bounty
+  Board marked the teammate's commander, and the counter pays the other team
+  when that creature dies. `lastingMarkValue`, `lastingShrinkValue`,
+  `opposingShrinkValue` and a harm until end of turn in `temporaryEffectValue`
+  now charge the teammate's creature as the bot's own.
+  [The games](../bot-measurements/8620-harmful-counters-on-the-teammates-creature.md).
+
+On the same seeds, all-heuristic 2HG tables went from 23 picks aimed to harm a
+teammate in 16 games to none. The removals still counted as teammate fire come
+from symmetric effects such as Supreme Verdict, Austere Command and Grave Pact,
+which `ScoreEval` already prices with the teammate. Head to head the switch
+moves no measurable number of games: 32 of 64, both seatings on the same deals.
+Free-for-all play is unchanged. The numbers are on #8521.

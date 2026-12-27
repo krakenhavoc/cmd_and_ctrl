@@ -34763,6 +34763,7 @@ heldCombatDamage.marks[].target	custom(uuid.UUID)
 heldCombatDamage.marks[].toAttackTarget	bool
 heldCombatDamage.step	string
 id	custom(uuid.UUID)
+influenceSeats	number:uint64
 initiative	custom(uuid.UUID)
 landsPlayedThisTurn	map:array
 landsPlayedThisTurn{}	number:int
@@ -142913,6 +142914,8 @@ seats[].sideboard.cards[].variableToughness	bool
 seats[].sideboard.cards[].warpText	number:uint8
 seats[].sideboard.kind	string
 seats[].sideboard.owner	custom(uuid.UUID)
+seats[].signatureSpellOathbreakers	map:array
+seats[].signatureSpellOathbreakers{}	custom(uuid.UUID)
 seats[].speed	number:int
 seats[].startingDeckSet	bool
 seats[].startingDeckSize	number:int
@@ -143353,6 +143356,7 @@ settings.bestOf	number:int
 settings.botPace	string
 settings.casual	bool
 settings.commanderDamage	number:int
+settings.emperor	bool
 settings.format	string
 settings.freeFirstMulligan	bool
 settings.freeMulligans	number:int

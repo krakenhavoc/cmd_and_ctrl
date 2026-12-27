@@ -53,7 +53,7 @@ func init() {
 					return effects.CreateToken{Controller: t.ID, Template: effects.TokenCard("1/1 green Squirrel"), N: 1}.Apply(ctx)
 				}),
 				effects.ForTargets(game.TargetPurpose{Slot: 0, Tokens: 1})),
-			effects.ModeDoing("Target opponent sacrifices a nontoken artifact of their choice.",
+			effects.ModeWithPurpose(effects.ModeDoing("Target opponent sacrifices a nontoken artifact of their choice.",
 				effects.TargetPlayer("target opponent", effects.Opponent()),
 				func(_ *game.StackItem, ctx *effects.Context, occ int) error {
 					t, ok := effects.ModeTarget(ctx, occ)
@@ -71,7 +71,7 @@ func init() {
 						Candidates: ids,
 						Question:   "Rootcast Apprenticeship — sacrifice a nontoken artifact",
 					}.Apply(ctx)
-				}),
+				}), effects.ForTargets(game.TargetPurpose{Slot: 0, Sacrifices: "nontoken artifact"})),
 		),
 	})
 }

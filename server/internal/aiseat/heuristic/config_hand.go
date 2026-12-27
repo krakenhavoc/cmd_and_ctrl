@@ -193,6 +193,13 @@ type HandConfig struct {
 	// declines to exile that creature (Currency Converter). Off (the zero
 	// value) prices a discard by what the card is worth in hand.
 	DiscardSeesGains bool
+	// DiscardCostSeesGains credits an activated row's discard cost what
+	// the discarded cards do in the graveyard: discardGains' reanimation,
+	// and an Exhume or Living Death in hand the bot can cast (#8544,
+	// discard_cost_gains.go: Survival of the Fittest bins Sheoldred with
+	// Exhume in hand). On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-without:DiscardCostSeesGains`.
+	DiscardCostSeesGains bool
 	// DiscardSeesCheapFlashback adds to the flashback DiscardSeesGraveyard
 	// credits the mana it saves over the hand cast, less the life it pays
 	// (#6768, discard_graveyard.go): at seven sources Deep Analysis
@@ -302,6 +309,21 @@ type HandConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-floodbottoms`.
 	OpeningBottomSpells bool
+	// OpeningBottomPlays prices a London mulligan keep that holds no
+	// spell its own kept lands can cast below one that holds such a
+	// spell (opening_bottom_plays.go, #8590): seed 10000101 kept three
+	// lands with Ripjaw Raptor and Hulking Raptor and put both
+	// three-drops on the bottom. Off (the baseline and
+	// `heuristic-without:OpeningBottomPlays`) the keep is priced card by
+	// card, as before.
+	OpeningBottomPlays bool
+	// EveryOpeningBottom asks the enumerator to offer every answer to the
+	// London mulligan's bottom pick (#8590,
+	// legal.Options.EveryOpeningBottom): seed 10000101's pick of 2 of 7
+	// was offered 12 of its 21 pairs, none of them keeping Topography
+	// Tracker. Off (the baseline and `heuristic-without:EveryOpeningBottom`)
+	// the pick is offered the walk's first 12.
+	EveryOpeningBottom bool
 	// OpeningRampCoversLand counts the ramp a keep of six or more holds
 	// (a mana rock or land search its lands cast early) as the last of
 	// its wanted lands, so a fourth land beside Sol Ring is a surplus
@@ -424,6 +446,15 @@ type HandConfig struct {
 	// discard. Off in BaselineConfig and the arena's
 	// `heuristic-landbeforediscard`.
 	DiscardLandBeforeDrop bool
+	// PlayerHarmKeepsProxy prices a cast that declares only harm to the
+	// opponent it names (discards, life lost) as a spell aimed at a player,
+	// mana-value proxy included, with its discards counted as far as the
+	// player has cards and LethalBonus paid only for a kill
+	// (player_harm_cast.go, #8571: Thoughtseize, Mind Rot, Bump in the
+	// Night). Off in BaselineConfig and the arena's
+	// `heuristic-without:PlayerHarmKeepsProxy`, where it is worth the
+	// change in that player's strength, less than the card it spends.
+	PlayerHarmKeepsProxy bool
 }
 
 // handDefaults sets the shipped values.
@@ -475,6 +506,8 @@ func handDefaults(c *HandConfig) {
 	c.DiscardSeesCheapFlashback = true
 	// #7242: and what the discard gets.
 	c.DiscardSeesGains = true
+	// #8544: and so does a discard cost.
+	c.DiscardCostSeesGains = true
 	// #6665: Tinybones' discard.
 	c.PriceOpponentDiscards = true
 	// #6788: cast before a loot, and a phase-out is not removal.
@@ -498,6 +531,8 @@ func handDefaults(c *HandConfig) {
 	// The London mulligan's bottom keeps the opening's ramp.
 	c.OpeningBottom = true
 	c.OpeningBottomSpells = true
+	c.OpeningBottomPlays = true
+	c.EveryOpeningBottom = true
 	c.OpeningRampCoversLand = true
 	// bot28: Sol Ring over a Talisman in the bottom pick.
 	c.OpeningRampByMana = true
@@ -531,10 +566,13 @@ func handDefaults(c *HandConfig) {
 	c.PriceHandSwaps = true
 	// #6765: a spare land is discarded to Lord Windgrace, not played.
 	c.DiscardLandBeforeDrop = true
+	// #8571: a declared discard or drain is still cast.
+	c.PlayerHarmKeepsProxy = true
 }
 
 // handBaseline turns off what BaselineConfig leaves out.
 func handBaseline(c *HandConfig) {
+	c.PlayerHarmKeepsProxy = false
 	c.PriceHandRecastDiscard = false
 	c.DiscardWeight = 0
 	c.DiscardCostByCard = false
@@ -567,6 +605,7 @@ func handBaseline(c *HandConfig) {
 	c.DiscardSeesDeadCards = false
 	c.DiscardSeesDeadSacrifices = false
 	c.DiscardSeesGains = false
+	c.DiscardCostSeesGains = false
 	c.DiscardSeesCheapFlashback = false
 	c.PriceOpponentDiscards = false
 	c.LandFloorCountsHand = false
@@ -581,6 +620,8 @@ func handBaseline(c *HandConfig) {
 	c.DiscardBySources = false
 	c.OpeningBottom = false
 	c.OpeningBottomSpells = false
+	c.OpeningBottomPlays = false
+	c.EveryOpeningBottom = false
 	c.OpeningRampCoversLand = false
 	c.OpeningRampByMana = false
 	c.IncarnationDiscardKill = false

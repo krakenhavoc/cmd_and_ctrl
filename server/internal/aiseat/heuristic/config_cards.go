@@ -141,6 +141,14 @@ type CardFlowConfig struct {
 	// Through Time priced at nothing. The arena's
 	// `heuristic-tutorweight1` seats the old 1.00.
 	TutorWeight float64
+	// PriceTutorCasts prices a hand tutor's cast (Demonic, Diabolic) by
+	// the best nonland card ADR 0247's own-library model still expects in
+	// the library that the bot could cast next turn: a card in hand plus
+	// Weights.PermanentPerMana a mana, floored at Hand × TutorWeight
+	// (tutor_cast.go, #8457). Needs DrawsReadOwnLibrary. On in
+	// DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:PriceTutorCasts`.
+	PriceTutorCasts bool
 	// PriceImpulse prices a declared `impulse` (#2480, impulse.go): a
 	// card exiled that the bot may play this turn is worth Weights.Hand
 	// in its own main phase with an empty stack, when it has a land drop
@@ -551,6 +559,8 @@ type CardFlowConfig struct {
 // cardFlowDefaults sets the shipped values.
 func cardFlowDefaults(c *CardFlowConfig) {
 	c.TutorWeight = 1.50
+	// #8457: and a hand tutor's cast priced by what is left to find.
+	c.PriceTutorCasts = true
 	// #2480: Professional Face-Breaker's impulse for a Treasure.
 	c.PriceImpulse = true
 	// #3966: a library exile cost priced like a mill, without the fuel.
@@ -707,6 +717,7 @@ func cardFlowDefaults(c *CardFlowConfig) {
 // cardFlowBaseline turns off what BaselineConfig leaves out.
 func cardFlowBaseline(c *CardFlowConfig) {
 	c.TutorWeight = 0
+	c.PriceTutorCasts = false
 	// #2480: an impulse priced, and a Treasure given up priced as a token.
 	c.PriceImpulse = false
 	// #3966: a library exile cost, read as free before it.

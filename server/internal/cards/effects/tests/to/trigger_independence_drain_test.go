@@ -73,15 +73,18 @@ func TestTwoDrainsOnOneEntryDoNotAsk(t *testing.T) {
 }
 
 func TestTwoDrainsStillAskWhenTheOrderCanShow(t *testing.T) {
-	t.Run("a lifegain payoff watches the gain", func(t *testing.T) {
+	// A described "whenever you gain life" payoff (Ajani's Pridemate) no
+	// longer keeps it: its counter is read as one more item of the batch
+	// (#8553). A watcher of the loss that turns it into a gain still does.
+	t.Run("a life watcher reacts to the loss", func(t *testing.T) {
 		g := effectstest.NewCatalogGame(t)
 		me := g.Seats[0]
 		drainBoard(g, me)
-		effectstest.PushCatalogPermanent(g, me.ID, "Ajani's Pridemate", "Creature — Cat Soldier", effectstest.B24AjanisPridemateOracle, false)
+		effectstest.PushCatalogPermanent(g, me.ID, "Exquisite Blood", "Enchantment", effectstest.B04ExquisiteBloodOracle, false)
 		before := promptsByReason(t, game.TriggerOrderReasonReactor)
 		effectstest.B20CastCreature(t, g, me, "Walking Corpse", "Creature — Zombie", "", 2, 2)
 		if ch := effectstest.SettleUntilOrderPrompt(t, g); ch == nil {
-			t.Fatal("a lifegain payoff on the board must keep the prompt")
+			t.Fatal("Exquisite Blood on the board must keep the prompt")
 		}
 		if got := promptsByReason(t, game.TriggerOrderReasonReactor) - before; got != 1 {
 			t.Errorf("counted %v under reactor, want 1", got)

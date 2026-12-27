@@ -1,8 +1,6 @@
 package cardsr
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -33,8 +31,8 @@ func init() {
 		Static:       []game.StaticAbility{effects.FirstStrikeDuringYourTurn()},
 		Triggered: []game.TriggeredAbility{{
 			Watches: []game.EventKind{game.EventDrawCard},
-			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return ev.Actor != uuid.Nil && ev.Actor != source.Controller
+			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				return effects.ActorIsAnOpponent(ev, source, g)
 			},
 			Key: "Razorkin Needlehead — 1 damage to the player who drew",
 			// ADR 0243: 1 to the opponent who drew, for each card.

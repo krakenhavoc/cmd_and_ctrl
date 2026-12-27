@@ -137,7 +137,7 @@ func (g *Game) CommandersOfForEffect(player uuid.UUID) []uuid.UUID {
 	g.eachIndexedZoneLocked(func(_ cardSlot, _ int, z *Zone) bool {
 		for i := range z.Cards {
 			c := &z.Cards[i]
-			if c.IsCommander && c.CommanderPlayer() == player && !c.CardCopy && !c.PrepareCopy {
+			if c.CommanderForEffect() && c.CommanderPlayer() == player && !c.CardCopy && !c.PrepareCopy {
 				out = append(out, c.InstanceID)
 			}
 		}
@@ -157,7 +157,7 @@ func (g *Game) OwnedCommandersForEffect(owner uuid.UUID) []uuid.UUID {
 	g.eachIndexedZoneLocked(func(_ cardSlot, _ int, z *Zone) bool {
 		for i := range z.Cards {
 			c := &z.Cards[i]
-			if c.IsCommander && commanderCandidate(c, owner) {
+			if c.CommanderForEffect() && commanderCandidate(c, owner) {
 				out = append(out, c.InstanceID)
 			}
 		}
@@ -196,7 +196,7 @@ func (g *Game) CommandersAllRevealedForEffect(owner uuid.UUID) bool {
 		}
 		for i := range z.Cards {
 			c := &z.Cards[i]
-			if c.IsCommander && c.CommanderPlayer() == owner && !g.commanderRevealedLocked(c) {
+			if c.CommanderForEffect() && c.CommanderPlayer() == owner && !g.commanderRevealedLocked(c) {
 				revealed = false
 				return true
 			}

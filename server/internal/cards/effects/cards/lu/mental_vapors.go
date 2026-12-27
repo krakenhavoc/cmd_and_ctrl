@@ -26,6 +26,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordCipher},
 		Targets:         effects.TargetPlayer("target player"),
+		Purpose:         effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 1}),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.TargetPlayerDiscards(1)(ctx.Game, item)
 		},

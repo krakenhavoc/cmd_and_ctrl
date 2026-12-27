@@ -75,6 +75,10 @@ func (p *Policy) temporaryEffectValue(st *state, t targetRef, e *protocol.Target
 	if c == nil {
 		return 0, false
 	}
+	if e.UntilEndOfTurn == targetHarm && p.teamLossCard(st, c) {
+		// #8620 (team_losses.go): a harm on the teammate's.
+		return -st.hostWorth(p.cfg, c), true
+	}
 	mine := c.Controller == st.me
 	if mine == (e.UntilEndOfTurn == targetHarm) {
 		// A benefit on an opponent's permanent, a harm on our own.
@@ -111,6 +115,11 @@ func (p *Policy) temporaryBenefitValue(st *state, c *protocol.CardView, pump *pr
 	}
 	if inCombatNow(st, c) {
 		gain += p.cfg.CombatGrant
+	}
+	// #8583 (pump_block_kill.go): a pump that makes the bot's blocker
+	// kill the attacker it blocks.
+	if k, ok := p.pumpBlockKill(st, c, pump); ok && k > gain {
+		gain = k
 	}
 	// #4312: a grant that keeps c when the stack would remove it is worth
 	// what keeping it is worth (grant_save.go).

@@ -176,7 +176,7 @@ func commandersStrikeThatCreature(g *game.Game, item *game.StackItem, _ game.Eff
 	}
 	var hits []hit
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.IsCommander && c.IsCreature() && c.Controller == item.Controller {
+		if c.CommanderForEffect() && c.IsCreature() && c.Controller == item.Controller {
 			if pw := c.CurrentPower(); pw > 0 {
 				hits = append(hits, hit{c.InstanceID, pw})
 			}

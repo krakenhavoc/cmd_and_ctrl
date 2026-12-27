@@ -84,8 +84,6 @@ var valueIsTheirTarget = map[string]string{
 	// top of their library, which no printed amount says (#2679).
 	"Doom Blade":        "removal",
 	"Go for the Throat": "removal",
-	"Infernal Grasp":    "removal",
-	"Withering Torment": "removal",
 	"Mortify":           "removal",
 	"Despark":           "removal",
 	"Murder":            "removal",

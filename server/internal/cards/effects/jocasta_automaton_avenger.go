@@ -46,7 +46,7 @@ func Msc13AttackedWithYourCommander(ev game.Event, source *game.Card, _ game.Cha
 		return false
 	}
 	c, ok := g.LookupCardForEffect(ev.CardID)
-	return ok && c.IsCommander && c.Controller == source.Controller
+	return ok && c.CommanderForEffect() && c.Controller == source.Controller
 }
 
 func msc13JocastaOffer(g *game.Game, item *game.StackItem) error {

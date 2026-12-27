@@ -40,8 +40,13 @@ type DeckCard struct {
 	// (ADR 0126 §4) that is not of attacking creatures only (#8470): a
 	// card the deck's builder knows clears a board. It is read off the
 	// card's own catalog row, the text a player knows of their own deck.
-	Wipe  bool
-	Count int
+	Wipe bool
+	// TutorsAnyCard is set when the card declares a search for any card
+	// into its controller's hand or onto the top of their library
+	// (game.Purpose.TutorsAnyCard, #8588): Demonic Tutor. Read off the
+	// card's own catalog row, as Wipe is.
+	TutorsAnyCard bool
+	Count         int
 }
 
 // OwnDeckReader is an optional Policy extension (ADR 0247 §1): a policy
@@ -75,7 +80,7 @@ func OwnDeckOf(g *game.Game, seat uuid.UUID) []DeckCard {
 			}
 			d := byName[c.Name]
 			if d == nil {
-				d = &DeckCard{Name: c.Name, Land: c.IsLand(), ManaValue: c.ManaValue(), Wipe: deckCardWipes(c)}
+				d = &DeckCard{Name: c.Name, Land: c.IsLand(), ManaValue: c.ManaValue(), Wipe: deckCardWipes(c), TutorsAnyCard: game.CardPurposeOfPtr(c).TutorsAnyCard > 0}
 				byName[c.Name] = d
 			}
 			d.Count++

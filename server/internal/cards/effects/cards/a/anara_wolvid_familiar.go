@@ -51,7 +51,7 @@ import (
 // No simplification.
 func init() {
 	commanderYouControlOnYourTurn := func(target *game.Card, g *game.Game, source *game.Card) bool {
-		return target.IsCommander &&
+		return target.CommanderForEffect() &&
 			target.Controller == source.Controller &&
 			effects.IsActivePlayer(g, source.Controller)
 	}

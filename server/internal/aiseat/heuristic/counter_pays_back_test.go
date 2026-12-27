@@ -49,6 +49,9 @@ func paybackTable(t *testing.T, counter, cast protocol.CardView, targets []proto
 func TestSwanSongKeptOffABoltAtAHealthyFace(t *testing.T) {
 	swan := paying(spell(cardID(1), 0, "Swan Song", "{U}"), protocol.TargetReturnView{CreatureTokens: 1, TokenPower: 2, TokenToughness: 2})
 	bolt := spell(cardID(30), 1, "Lightning Bolt", "{R}")
+	// The catalog row's own declaration: 3 damage to its target (#8571
+	// prices a player target that declares nothing by its mana value).
+	bolt.Purpose = &protocol.PurposeView{Targets: &[]protocol.TargetPurposeView{{Slot: 0, Damage: 3}}}
 	in := paybackTable(t, swan, bolt, []protocol.TargetRefView{{Kind: "player", ID: seatID(0).String()}}, 28, 2)
 	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "Pass priority" {
 		t.Errorf("the heuristic chose %q, want to take the 3 and keep Swan Song", got)

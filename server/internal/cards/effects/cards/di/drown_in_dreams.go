@@ -34,7 +34,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Modes: effects.ChooseOne(
-			effects.Mode("Target player draws X cards.", effects.TargetPlayer("target player")),
+			effects.ModeWithPurpose(effects.Mode("Target player draws X cards.", effects.TargetPlayer("target player")), effects.ForTargets(game.TargetPurpose{Slot: 0, DrawsIsX: true})),
 			effects.Mode("Target player mills twice X cards.", effects.TargetPlayer("target player")),
 		).OrUpToIf(2, effects.YouControlACommander),
 		OnResolve: effects.ResolveSteps(

@@ -39,7 +39,7 @@ func (p *Policy) ventureTriggerValue(st *state, card *protocol.CardView) float64
 	var firings float64
 	for i := range card.AbilityRows {
 		r := &card.AbilityRows[i]
-		if r.Kind != "triggered" || r.Purpose == nil || r.Purpose.Ventures <= 0 {
+		if r.Kind != "triggered" || r.Purpose == nil || r.Purpose.Ventures <= 0 || r.Purpose.FiresIf != "" {
 			continue
 		}
 		n := float64(r.Purpose.Ventures)

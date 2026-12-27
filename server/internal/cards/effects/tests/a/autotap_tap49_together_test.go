@@ -58,11 +58,15 @@ func TestAutoTapKeepsCommandTowerSoTwoHeldBlueSpellsAreCastTogether(t *testing.T
 }
 
 // Guard: with one blue card held, the Island pays for it whichever plan
-// is taken, and the board's order still decides, as before.
+// is taken, so tap49's held-together step changes nothing. tap67 (#8575):
+// the coloured pass now ranks a basic's row before the same pip's row on a
+// permanent that makes more colours, so a Forest and the Island pay where
+// board order used to tap the Tower and the Tropical first. Two taps
+// either way, and the two {G}/{U} sources stay open.
 func TestAutoTapWithOneHeldBlueSpellIsUnchanged(t *testing.T) {
 	g, me, tower, tropical, spell := tap49TowerBoard(t)
 	effectstest.HandSpell(me, "Mana Drain", "Instant", "{U}{U}")
 	tap44Cast(t, g, me, spell, "the {4}{G}{U} creature")
-	assertTapped(t, g, tower, true, "Command Tower")
-	assertTapped(t, g, tropical, true, "Tropical Island")
+	assertTapped(t, g, tower, false, "Command Tower")
+	assertTapped(t, g, tropical, false, "Tropical Island")
 }

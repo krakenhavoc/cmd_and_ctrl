@@ -49,3 +49,40 @@ func painLeft(sources []tapSource, out map[uuid.UUID]bool) bool {
 	}
 	return false
 }
+
+// heldFreeCount is heldPainlessCount with every source the payment would
+// sacrifice (tapSource.lastResort: a Treasure, a Lotus Petal, a creature's
+// granted ability, a source that loses its last counter) left out as well
+// (tap65, #8556). A held {U} left only to a Treasure was counted as free
+// as one Watery Grave pays. `painless` is heldPainlessCount's answer: with
+// no sacrificed source left, this is the same count and no solve is spent.
+func (j *heldJudge) heldFreeCount(alone []heldCard, out map[uuid.UUID]bool, sources []tapSource, painless int) int {
+	if len(alone) == 0 || painless == 0 {
+		return painless
+	}
+	free := map[uuid.UUID]bool(nil)
+	for i := range sources {
+		if !sources[i].lastResort() || out[sources[i].CardID] {
+			continue
+		}
+		if free == nil {
+			free = make(map[uuid.UUID]bool, len(out)+1)
+			for id, v := range out {
+				free[id] = v
+			}
+		}
+		free[sources[i].CardID] = true
+	}
+	if free == nil {
+		return painless
+	}
+	j.painless = true
+	defer func() { j.painless = false }()
+	n := 0
+	for _, h := range alone {
+		if j.payable(h, free) {
+			n++
+		}
+	}
+	return n
+}

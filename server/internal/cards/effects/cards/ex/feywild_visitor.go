@@ -27,6 +27,8 @@ func init() {
 		OracleID:     "cbc93912-2c36-4554-9b42-1dcca059fbb5",
 		Name:         "Feywild Visitor",
 		Completeness: effects.CompletenessFull,
+		// #8402: what the grant gives a commander creature, for a bot.
+		Purpose: game.Purpose{CommanderGrant: &game.CommanderGrant{Does: &game.Purpose{Fires: game.FiresCombatDamageToPlayer, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1, CreatureTokenKeywords: "flying"}}},
 		Grants: []effects.AbilityGrant{{
 			Key: feywildVisitorGrant,
 			Triggered: []game.TriggeredAbility{

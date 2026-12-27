@@ -28,6 +28,7 @@ func init() {
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.OptionalBehold("a", "Dragon")},
 		Targets:       effects.TargetPlayer("target player"),
+		Purpose:       effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 1}),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			victim, ok := effects.FirstLegalPlayerTarget(ctx)
 			if !ok {

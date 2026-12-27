@@ -20,6 +20,7 @@ func init() {
 		Name:         "Mindculling",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
+		Purpose:      game.Purpose{Draws: 2, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, Discards: 2})},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.DrawCards{Player: item.Controller, N: 2}).Apply(ctx); err != nil {
 				return err

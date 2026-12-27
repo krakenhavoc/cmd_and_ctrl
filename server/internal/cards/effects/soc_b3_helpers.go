@@ -24,17 +24,10 @@ func SocB3CreatureTokenYouControlDealtCombatDamageToAPlayer(ev game.Event, sourc
 // socB3CommanderCastsFromCommandZone is how many times `player` has cast
 // a commander from the command zone this game: Player.CommanderCasts,
 // which only a cast from the command zone bumps, summed over every
-// commander they cast.
+// commander they cast, an Oathbreaker's signature spell left out (rule
+// 906.14, game.CommanderCastsForEffect).
 func SocB3CommanderCastsFromCommandZone(g *game.Game, player uuid.UUID) int {
-	p := g.PlayerByIDForEffect(player)
-	if p == nil {
-		return 0
-	}
-	n := 0
-	for _, casts := range p.CommanderCasts {
-		n += casts
-	}
-	return n
+	return g.CommanderCastsForEffect(player)
 }
 
 // socB3SubtypeCantAttackYouOrYourPlaneswalkers is "<creatures of a

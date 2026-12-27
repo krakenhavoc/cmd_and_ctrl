@@ -51,7 +51,9 @@ const teamPoisonLethal = 15
 // teamPlay reports whether the bot plays as a team: Config.TeamCoordination
 // at a table where the bot has a teammate.
 func (st *state) teamPlay() bool {
-	return st.coordinate && len(st.mates) > 0
+	// Every read here is shared turns and shared life, Two-Headed Giant's
+	// (CR 805, 810); an Emperor team shares neither (CR 809.7, #8523).
+	return st.coordinate && len(st.mates) > 0 && st.sharedTeams
 }
 
 // poisonLimit is the poison count that loses the bot: ten (CR 104.3d), or
@@ -132,9 +134,11 @@ func (st *state) teamOpponents() bool {
 // at def's team (CR 805.10b): untapped, not summoning sick, no defender,
 // not yet attacking. The teammate is a separate seat, so the bot has no
 // move list for them; one that is already attacking is counted by the
-// caller as committed.
+// caller as committed. Only a teammate the bot can count on to follow
+// (mateJoins, team_race.go): a person may not join an all-in, so a
+// person's undeclared creatures are never counted.
 func (st *state) mateSwing() []*protocol.CardView {
-	if !st.teamPlay() || !st.myTurn {
+	if !st.teamPlay() || !st.myTurn || !st.mateJoins() {
 		return nil
 	}
 	var out []*protocol.CardView

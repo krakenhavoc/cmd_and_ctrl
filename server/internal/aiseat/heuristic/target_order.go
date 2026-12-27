@@ -60,6 +60,7 @@ func (p *Policy) TargetOrder(in aiseat.Input) legal.TargetOrder {
 	st := p.newState(in)
 	p.mu.Unlock()
 	removes := map[uuid.UUID]bool{}
+	untaps := map[uuid.UUID]bool{}
 	return func(c legal.TargetCandidate) float64 {
 		id := c.ID.String()
 		own := p.cfg.BeneficialOrdersOwnFirst && c.Beneficial
@@ -70,14 +71,25 @@ func (p *Policy) TargetOrder(in aiseat.Input) legal.TargetOrder {
 			if p.cfg.OwnSeatLast && id == st.me {
 				return ownSeatOrder
 			}
+			// data119 (team_losses.go): and the teammate's just before
+			// it, so Arc Trail's "creature and …" pairs end at the other
+			// team (seed 1190101).
+			if p.cfg.OwnSeatLast && p.teamLossSeat(st, id) {
+				return ownSeatOrder + 1
+			}
 			return st.w.Threat(st.evals[id])
 		}
 		if card := st.bf[id]; card != nil {
+			// #8611 (untap_lands_order.go): a land-untap row's own
+			// tapped lands first.
+			if p.cfg.UntapLandsOrderTapped && isLand(card) && st.untapsLandsSource(c.Source, untaps) {
+				return st.untapLandOrder(card)
+			}
 			v := st.w.boardValue(card, st.attach)
 			if own && card.Controller == st.me {
 				return v + ownBeneficialOrder
 			}
-			if card.Controller == st.me && p.removalCast(st, c.Source, removes) {
+			if (card.Controller == st.me || p.teamLossCard(st, card)) && p.removalCast(st, c.Source, removes) {
 				return v + ownRemovalOrder
 			}
 			return v
@@ -150,6 +162,12 @@ var _ aiseat.FullestSetsOfferer = (*Policy)(nil)
 func (p *Policy) SmallestSetPerCard() bool { return p.cfg.SmallestSetPerCard }
 
 var _ aiseat.SmallestSetsOfferer = (*Policy)(nil)
+
+// EveryOpeningBottom is aiseat.OpeningBottomsOfferer (#8590):
+// Config.EveryOpeningBottom.
+func (p *Policy) EveryOpeningBottom() bool { return p.cfg.EveryOpeningBottom }
+
+var _ aiseat.OpeningBottomsOfferer = (*Policy)(nil)
 
 // compile-time proof that the heuristic really is a TargetOrderer.
 // Without it the runner's type assertion would silently answer false

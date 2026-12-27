@@ -90,6 +90,11 @@ func (st *state) counterThreatOf(cfg Config, c *protocol.CardView) (v float64, w
 		switch ref.Kind {
 		case "player":
 			if ref.ID == st.me {
+				if cfg.CounterPlayerTargetByHarm && harmlessPlayerTarget(c, item) {
+					// #8571 (counter_player_target.go): Gitaxian
+					// Probe names the bot and does nothing to it.
+					continue
+				}
 				aimed = true
 				v += cfg.CounterValue
 			}

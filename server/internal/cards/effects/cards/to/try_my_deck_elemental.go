@@ -32,7 +32,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.GapB45GrantsDemonstrate("Try-My-Deck Elemental", func(spell game.Card, _ *game.Card, _ *game.Game) bool {
-				return spell.IsCommander
+				return spell.CommanderForEffect()
 			}),
 		},
 		LegendRuleExemptions: effects.LegendRuleDoesntApplyToYourCommanders(),

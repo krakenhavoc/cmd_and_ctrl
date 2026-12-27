@@ -147,6 +147,27 @@ func (c CondLifeGained) Condition() (game.FootprintStep, bool) {
 	return CondStep(game.FootprintCondLifeGained, max(c.AtLeast, 1)), true
 }
 
+// CondThisResolution is "if this is the Nth time this ability has
+// resolved this turn" (Tannuk, Memorial Ensign, #8534): the engine's
+// per-object tally of the item's own row (Game.ResolvedThisTurn, keyed on
+// its stack label), which counts the resolution in progress. Only the row
+// resolving moves it (game.FootprintCondOwnResolutions). Nth 0 means 1.
+//
+// It is not an intervening "if" (CR 603.4): it is checked only as the
+// item resolves. Write it after the row's first step, never as the first:
+// a Do that opens with an If declares that If's condition as the row's
+// intervening "if" (rowInterveningIf).
+type CondThisResolution struct{ Nth int }
+
+func (c CondThisResolution) Holds(ctx *Context) bool {
+	item := ctx.Item
+	return item != nil && ctx.Game.ResolvedThisTurn(item.SourceCardID, item.Label) == max(c.Nth, 1)
+}
+
+func (c CondThisResolution) Condition() (game.FootprintStep, bool) {
+	return CondStep(game.FootprintCondOwnResolutions, max(c.Nth, 1)), true
+}
+
 // CondLifeLost is "if you lost [N or more] life this turn".
 // AtLeast 0 means 1.
 type CondLifeLost struct{ AtLeast int }
@@ -305,4 +326,20 @@ func (c CondBoard) Holds(ctx *Context) bool { return c.Test != nil && c.Test(ctx
 
 func (c CondBoard) Condition() (game.FootprintStep, bool) {
 	return CondStep(game.FootprintCondBoard, 0), c.Test != nil
+}
+
+// CondLands is an intervening "if" about the lands the item's controller
+// controls and nothing else (Field of the Dead's seven names): Test may
+// read only those lands, through the layers. A CondBoard that narrow says
+// so, so an item that changes no land doesn't conflict with it.
+type CondLands struct {
+	// Name says what it checks, for a reader of the card file.
+	Name string
+	Test func(ctx *Context) bool
+}
+
+func (c CondLands) Holds(ctx *Context) bool { return c.Test != nil && c.Test(ctx) }
+
+func (c CondLands) Condition() (game.FootprintStep, bool) {
+	return CondStep(game.FootprintCondLands, 0), c.Test != nil
 }

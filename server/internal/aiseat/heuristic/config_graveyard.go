@@ -30,6 +30,13 @@ type GraveyardConfig struct {
 	// (idle_return.go, #6655). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-without:ChargeIdleReturns`.
 	ChargeIdleReturns bool
+	// ChargeIdleReanimations charges a noncreature permanent's cast whose
+	// value is its enters reanimation (Purpose.EntersReanimates:
+	// Necromancy) its body and the card kept for later when no graveyard
+	// it takes from holds a card of its kind (idle_return.go, #8547). On
+	// in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:ChargeIdleReanimations`.
+	ChargeIdleReanimations bool
 	// ChargeIdleGraveyardCasts charges a permanent's cast for its enters
 	// trigger that casts a card it picks from a graveyard when no
 	// graveyard it names holds one: Dire Fleet Daredevil with no instant
@@ -274,6 +281,14 @@ type GraveyardConfig struct {
 	// `heuristic-without:EnterReanimateAnyGraveyard`) such a card's
 	// trigger is left out, and Necromancy is a bare enchantment.
 	EnterReanimateAnyGraveyard bool
+	// PriceTopCreatureReturns prices a spell that returns the top
+	// creature card of the bot's graveyard for the turn (Purpose.
+	// ReturnsTopCreatureForTurn: Corpse Dance, Shallow Grave) by what
+	// that creature does with haste this turn, and declines it with no
+	// creature card there (top_creature_return.go, #8541). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:PriceTopCreatureReturns`.
+	PriceTopCreatureReturns bool
 	// PriceGraveyardReturns prices a graveyard row that declares
 	// returns_source (encore, unearth, Skeleton Crew) by the creature it
 	// gets back, in place of the flat ActivateBase (#7009,
@@ -480,6 +495,9 @@ func graveyardDefaults(c *GraveyardConfig) {
 	c.PriceEnterReanimation = true
 	// #8238: and Necromancy's from any graveyard.
 	c.EnterReanimateAnyGraveyard = true
+	// #8541: Corpse Dance by its top creature card, and not into an
+	// empty graveyard.
+	c.PriceTopCreatureReturns = true
 	// #7009: encore, unearth and Skeleton Crew by what they return.
 	c.PriceGraveyardReturns = true
 	// #8024: the cap keeps a graveyard's biggest cards.
@@ -513,6 +531,8 @@ func graveyardDefaults(c *GraveyardConfig) {
 	c.CastMillsKeepLibrary = true
 	// #6655: an enters trigger with nothing to return.
 	c.ChargeIdleReturns = true
+	// #8547: nor a Necromancy with no creature card in any graveyard.
+	c.ChargeIdleReanimations = true
 	// #8424: nor one with no graveyard spell to cast.
 	c.ChargeIdleGraveyardCasts = true
 	// #7150: a sacrifice the end step brings back, and what a returned
@@ -605,6 +625,7 @@ func graveyardBaseline(c *GraveyardConfig) {
 	c.OwnReturnPricesCreatures = false
 	c.PriceEnterReanimation = false
 	c.EnterReanimateAnyGraveyard = false
+	c.PriceTopCreatureReturns = false
 	c.PriceGraveyardReturns = false
 	c.GraveyardTargetOrder = false
 	c.DrainCountsReturns = false
@@ -621,6 +642,7 @@ func graveyardBaseline(c *GraveyardConfig) {
 	c.MillsKeepLibrary = false
 	c.CastMillsKeepLibrary = false
 	c.ChargeIdleReturns = false
+	c.ChargeIdleReanimations = false
 	c.ChargeIdleGraveyardCasts = false
 	c.SacrificesRecur = false
 	c.ReturnsPayEnters = false

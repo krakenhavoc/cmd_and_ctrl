@@ -35,7 +35,7 @@ func init() {
 					if t.Kind != game.TargetCard {
 						continue
 					}
-					if c, ok := ctx.Game.LookupCardForEffect(t.ID); ok && c.IsCommander && c.Controller == ctx.Controller() {
+					if c, ok := ctx.Game.LookupCardForEffect(t.ID); ok && c.CommanderForEffect() && c.Controller == ctx.Controller() {
 						hitsCommander = true
 					}
 				}

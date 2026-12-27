@@ -24,6 +24,7 @@ func init() {
 		Completeness:     effects.CompletenessFull,
 		XMatters:         true,
 		Targets:          effects.TargetAny(),
+		Purpose:          effects.ForTargets(game.TargetPurpose{Slot: 0, DamageIsX: true}),
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{X}{R}{R}{R}")},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

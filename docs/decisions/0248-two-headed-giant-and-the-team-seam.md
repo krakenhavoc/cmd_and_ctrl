@@ -102,13 +102,13 @@ Priority still passes seat by seat in turn order. All four seats passing in succ
 In combat:
 - A teammate is never a legal attack target, and nor are their planeswalkers or the battles they protect (`canAttackTargetLocked`, `AttackTargetsForEffect`; CR 805.10a).
 - The teammate's creatures join the active seat's declaration. The declaration verb has always taken each creature's own controller, so the team has one combined attack (805.10b).
+- The active seat's pass in declare attackers hands the open declaration to its teammate, who is offered its own creatures' attacks; the teammate's pass ends it, with the checkpoint and the lock-in (805.10b, #8618, `attackDeclarationHandsToTeammateLocked`). The active seat's own attack requirements are still judged at its pass. Before #8618 the active seat's pass ended the declaration, so once it had attacked, its teammate could not.
 - Either defending player may block a creature attacking either of them, or a planeswalker or battle of theirs (805.10d, `defendsAgainstLocked`). The same predicate decides who still owes a block declaration and what a "must block" requirement reads.
 - "The defending player" of an attacker stays the player it attacks (805.10e), which is what `defendingPlayerForAttackerLocked` already returns.
 
 **Known gaps (slice 2c):**
 - The CR 502.3 untap determination (a Winter Orb cap, a "you may choose not to untap") is asked of the active seat for the whole team's set.
 - `EventBeginUpkeep`, `EventBeginDrawStep` and the end step name the active seat only. A teammate's "at the beginning of your upkeep" trigger therefore doesn't fire yet. CR 805.4d's once-per-player rule for "each player's" triggers is the reason this needs its own slice.
-- The bot enumerator offers the teammate attacks only while it holds priority in the declare attackers step.
 - CR 805.7 (the active team's triggers first) and CR 805.8 (an extra turn for the team) follow the per-seat reading.
 
 ### 8. Wire
@@ -130,6 +130,7 @@ The snapshot adds `settings.twoHeadedGiant`, `seats[].team` and `teams`. All thr
 3. The lobby create form with `L.<key>` labels, and the client's team display (lanes var2hg2 and var2hg3).
 4. The bot: it never attacks its own team, it shares its read of threats, and it blocks for its teammate. Then an arena run on a Two-Headed Giant table.
 5. CR 810.9b–h's life payments and life setting: a payment by both teammates capped at the team's total (810.9b, 119.4a), "each player's life total becomes" (810.9d), and no exchange between teammates (810.9e). Proliferate's one extra poison counter per team (CR 701.34b) is in this slice too. Until then these follow the per-player reading, and the sync applies the result to the team. 810.9g and 810.9h ("can't gain life" or "can't lose life" covering the team) come with them.
+   5a. *(Amendment, 2026-12-26, lane var2hg6, #8521.)* Done: **810.9g and 810.9h.** The three readers (`playerCantGainLifeLocked`, `playerCantLoseLifeLocked`, `playerLifeLossLockedLocked`) ask each teammate's own record as well as the player's (`team_life_rules.go`), so a teammate can't gain life, lose life, or pay more than 0 life (`CanPayLifeLocked`) while either player is covered. "Your opponents can't gain life" now reads CR 102.3's opponents, so it no longer reaches the controller's teammate. **810.9e** holds with no change: teammates' totals are always equal (CR 810.9a, the sync), so an exchange between them moves nothing. **810.9d** holds for one number for every player (Repay in Kind, "each player's life total becomes 1"): the players are set in seat order and the team is synced after each, so the second member already stands at the number. Each has a test in `team_life_rules_test.go`. Still open: 810.9d where the number differs per player (Biorhythm: the team should choose its member, and the engine applies the last in seat order), 810.9b's cap on a joint payment, 810.9f's one member per team in a redistribution, and CR 701.34b.
 
 ## Consequences
 

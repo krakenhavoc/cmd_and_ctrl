@@ -121,6 +121,8 @@ func (p *Policy) enterEdictValue(st *state, c *protocol.CardView, body float64) 
 			}
 			v -= own
 		}
+		// data119 (team_losses.go): and what it takes from the teammate.
+		v -= p.mateEdictLoss(st, e)
 	}
 	return v
 }

@@ -42,20 +42,7 @@ func init() {
 				spell, ok := g.LookupCardForEffect(ev.CardID)
 				return ok && effects.Or(effects.Artifact(), effects.Creature())(g, source.Controller, game.ThroughTextOf(source, spell))
 			}, "Salinae, the Ocean Mother — copy that spell, except the copy is a 1/1 Fish creature in addition to its other types",
-				salinaeCopy),
+				effects.Do(effects.CopyTriggeringSpell{Size: 1, Subtype: "Fish"})),
 		},
 	})
-}
-
-func salinaeCopy(g *game.Game, item *game.StackItem) error {
-	ctx := effects.NewContext(g, item)
-	return effects.CopySpell{
-		StackID:       ctx.Trigger().Event.CardID,
-		FromLastKnown: true,
-		Except: func(v *game.PrintedValues) {
-			v.SetPowerToughness(1, 1)
-			v.AddCardType("Creature")
-			v.AddSubtype("Fish")
-		},
-	}.Apply(ctx)
 }

@@ -751,6 +751,15 @@ type Options struct {
 	// enumerates as before.
 	SmallestSetPerCard bool
 
+	// EveryOpeningBottom, with OrderTargets, offers every answer to the
+	// London mulligan's bottom pick (CR 103.5), past the per-source cap
+	// (#8590, openingBottomLimit in opening_bottom.go). The walk spent
+	// its 12 moves in hand order, so a pick of 2 of 7 was offered only
+	// pairs holding the hand's first or second card, and a pick of 3 of
+	// 7 offered 12 of 35. False, the default and what every non-bot
+	// caller passes, enumerates as before.
+	EveryOpeningBottom bool
+
 	// OrderCostFuel prices the cards a CARD-SHAPED COST would eat —
 	// the blue card Force of Will pitches, the five cards an Uro
 	// escapes with — so the payment the enumerator offers first is the
@@ -934,6 +943,11 @@ type TargetCandidate struct {
 	// cost would TAP rather than spend (ADR 0135 §1: a tap alternative
 	// cost). The policy prices tapping it, not losing it.
 	Tap bool
+	// Discard is true when a CostFuelOrder is asked about a card an
+	// activated ability's discard cost would discard (#8544: Survival of
+	// the Fittest's "Discard a creature card"). The card goes to its
+	// owner's graveyard, so the policy may credit what it does there.
+	Discard bool
 	// Saves is how much generic mana spending this candidate saves the
 	// cast (ADR 0135 §4, owner decision 5): an emerge payment's
 	// reduction, the sacrificed permanent's mana value as the pricer
@@ -1234,6 +1248,11 @@ type enumerator struct {
 	keepMemo   map[uuid.UUID][]keepLockMemo
 	noKeepMemo bool
 	keepAsked  int
+	// noKeepSwap turns off the swap of interchangeable sacrificed lands
+	// (#8427, keepLocksBySwap), for the test that compares the two;
+	// keepSwapped counts the lock lists it derived.
+	noKeepSwap  bool
+	keepSwapped int
 	// costBars is the pass's answer to the "players can't pay life or
 	// sacrifice …" world rules (#6753), asked once on first use: the
 	// enumeration asks it per activated ability, and each ask walked the

@@ -22,6 +22,7 @@ func init() {
 		Completeness:    CompletenessFull,
 		PrintedKeywords: []string{game.KeywordCipher},
 		Targets:         TargetPlayer("target opponent", Opponent()),
+		Purpose:         ForTargets(game.TargetPurpose{Slot: 0, LifeLoss: 3}),
 		OnResolve:       ShadowSliceLoseLife,
 	})
 }

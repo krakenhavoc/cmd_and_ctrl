@@ -28,6 +28,8 @@ func init() {
 		OracleID:     "7c5cd912-eddb-47c8-a31b-8ad2af46abd3",
 		Name:         "Tavern Brawler",
 		Completeness: effects.CompletenessFull,
+		// #8402: what the grant gives a commander creature, for a bot.
+		Purpose: game.Purpose{CommanderGrant: &game.CommanderGrant{Does: &game.Purpose{Fires: game.FiresYourUpkeep, Impulse: 1}}},
 		Grants: []effects.AbilityGrant{{
 			Key: tavernBrawlerGrant,
 			Triggered: []game.TriggeredAbility{

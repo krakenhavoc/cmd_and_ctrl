@@ -127,8 +127,8 @@ func heldCardsFor(g *Game, controller, paid uuid.UUID) []heldCard {
 				if !g.heldOffHandOpenLocked(controller, &c, z.Kind) {
 					continue
 				}
-			} else if c.ManaCost == "" {
-				continue
+			} else if c.ManaCost == "" || g.heldSignatureShutLocked(controller, paid, &c) {
+				continue // tap67 (#8600): a signature spell with no Oathbreaker out
 			}
 			// tap53 (#8345): the card's other faces, each at its own price
 			// and its own timing.
@@ -196,7 +196,9 @@ func heldCardsFor(g *Game, controller, paid uuid.UUID) []heldCard {
 // still counts as paid.
 func landDropColors(g *Game, controller uuid.UUID) [][]string {
 	p := g.playerByIDLocked(controller)
-	if p == nil || p.Hand == nil || g.activePlayerIDLocked() != controller || g.LandDropsRemainingLocked(controller) <= 0 {
+	// tap67 (#8599): at a shared-team-turns table the teammate is active
+	// too, with a land drop of their own (CR 805.4a, 805.4c).
+	if p == nil || p.Hand == nil || !g.IsActiveTeamPlayerLocked(controller) || g.LandDropsRemainingLocked(controller) <= 0 {
 		return nil
 	}
 	var out [][]string
@@ -567,6 +569,11 @@ type heldScore struct {
 	// or a mana creature is not tapped now to spare life on a held card
 	// that may never be cast.
 	painless int
+	// free is how many of the payable held cards the sources left could
+	// still pay for with neither life nor a source the payment sacrifices
+	// (tap65 #8556, heldFreeCount). It ranks just after painless, so it
+	// only breaks a tie there: a held card left only to a Treasure.
+	free int
 	// faces is how many faces of the held cards that have more than one
 	// are payable, each face counted (tap53, #8345): Fire // Ice
 	// payable as Fire and as Ice counts 2. Zero when none has more.
@@ -611,6 +618,9 @@ func (a heldScore) better(b heldScore) bool {
 	}
 	if a.painless != b.painless {
 		return a.painless > b.painless
+	}
+	if a.free != b.free {
+		return a.free > b.free
 	}
 	if a.faces != b.faces {
 		return a.faces > b.faces
@@ -694,7 +704,7 @@ func (j *heldJudge) judge(plan tapPlan, sources []tapSource) (heldScore, heldThr
 			read = append(read, s)
 		}
 		t.rider += int(s.RiderRank)
-		if s.Keep != keepPlain {
+		if s.keepLike() {
 			sc.keep++
 		}
 	}
@@ -730,9 +740,18 @@ func (j *heldJudge) judge(plan tapPlan, sources []tapSource) (heldScore, heldThr
 	snowPips := 0
 	var alone []heldCard
 	for _, h := range j.held {
-		if j.payable(h, out) {
+		ok := j.payable(h, out)
+		if ok {
 			sc.payable++
 			alone = append(alone, h)
+		}
+		// tap68 (#8560): a held ability adds no colour demand unless what
+		// this plan leaves could pay for it. Castle Ardenvale's {2}{W}{W}
+		// beside two Plains kept them back from a {1}{W}{U} and spent
+		// the only Forest, though neither payment leaves the ability
+		// payable. A card in hand still counts as before.
+		if !ok && h.abilitySource != uuid.Nil {
+			continue
 		}
 		for k, ok := range h.colors {
 			need[k] = need[k] || ok
@@ -776,6 +795,7 @@ func (j *heldJudge) judge(plan tapPlan, sources []tapSource) (heldScore, heldThr
 	// tap48: last, as it spends the most solves: which of them the
 	// sources left pay for without life.
 	sc.painless = j.heldPainlessCount(alone, out, sources)
+	sc.free = j.heldFreeCount(alone, out, sources, sc.painless)
 	sc.faces = j.facesPayable(out)
 	counted := map[uuid.UUID]bool{}
 	var makes [5]int
@@ -1310,6 +1330,7 @@ func (g *Game) climbHeldLocked(j *heldJudge, controller uuid.UUID, short ParsedC
 	sources []tapSource, best tapPlan, bestScore heldScore,
 	accept func(heldScore, heldThrift) bool, better func(a heldScore, at heldThrift, b heldScore, bt heldThrift) bool) (tapPlan, heldScore) {
 	_, bestThrift := j.judge(best, sources)
+	first := best
 	left := map[uuid.UUID]bool{}
 	tries := 0
 	for improved := true; improved && tries < heldSearchCap; {
@@ -1361,6 +1382,21 @@ func (g *Game) climbHeldLocked(j *heldJudge, controller uuid.UUID, short ParsedC
 				alt, ok, _ := g.autoTapWishedDearLocked(controller, short, 0, ex, wish)
 				if !ok {
 					continue
+				}
+				// tap65 (#8555): an alternative that costs more life than the
+				// plan it climbs from is re-split as the finished plan is
+				// (#7919's painless half). With the Forest left out, a {1}{U}
+				// beside Mana Confluence booked Yavimaya Coast's {U} and
+				// Confluence's {1}, two points; Confluence's {U} and the
+				// Coast's {C} pay one, as the plan did, and the Forest stays
+				// for a held {G}. Only when the re-split costs less life and
+				// sacrifices nothing the first plan did not: a point of life
+				// is not traded for a Treasure.
+				if pain := planPain(alt, sources); pain > planPain(best, sources) {
+					if split := g.painlessHalfLocked(controller, alt, short, 0, ex, wish); !samePlan(split, alt) &&
+						planPain(split, sources) < pain && !sacrificesBeyond(split, first, sources) {
+						alt = split
+					}
 				}
 				// tap39 (#8058): the planner's generic recruit takes the
 				// one-mana sources first and a bounce land last, so with
@@ -1477,4 +1513,18 @@ func samePlan(a, b tapPlan) bool {
 		}
 	}
 	return true
+}
+
+// sacrificesBeyond reports whether `plan` books a source sacrificed for its
+// mana (tapSource.lastResort) that `base` does not book (tap65, #8555).
+func sacrificesBeyond(plan, base tapPlan, sources []tapSource) bool {
+	for _, e := range plan {
+		if base.hasCard(e.CardID) {
+			continue
+		}
+		if s, ok := sourceFor(sources, e); ok && s.lastResort() {
+			return true
+		}
+	}
+	return false
 }

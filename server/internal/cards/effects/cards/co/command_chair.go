@@ -47,7 +47,7 @@ func init() {
 func commandChairProduced(g *game.Game, controller, _ uuid.UUID) string {
 	best := 0
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.IsCommander && c.Controller == controller && c.ManaValue() > best {
+		if c.CommanderForEffect() && c.Controller == controller && c.ManaValue() > best {
 			best = c.ManaValue()
 		}
 	}

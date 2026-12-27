@@ -22,6 +22,7 @@ func init() {
 		Name:         "Shower of Coals",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetAny().WithCount(0, 3),
+		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Damage: 2}),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			amount := 2
 			if effects.FraThresholdMet(ctx.Game, ctx.Controller()) {

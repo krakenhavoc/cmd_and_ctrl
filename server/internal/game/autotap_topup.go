@@ -655,6 +655,14 @@ func (g *Game) autoTapTopUpPlanLocked(
 					}
 				}
 			}
+			// tap65 (#8556): the plan leaves a held card payable only with
+			// life or a Treasure, and a costed plan keeps it free
+			// (autotap_held_free.go).
+			if !probe && !spends.dear {
+				if cplan, cok := g.freeHeldCostedLocked(p, plan, cost, xValue, excluded, wish); cok && g.planFundsLocked(p, cplan, cost, cost, xValue, ctx) {
+					return cplan, cost, true
+				}
+			}
 			// #6931: the plan taps the lands a Signet needed and
 			// strands it. A costed plan that funds it and leaves more
 			// mana is kept when the payment would fund the cost with it.

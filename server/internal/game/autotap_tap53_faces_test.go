@@ -83,12 +83,16 @@ func TestAutoTapKeepsTheIslandForEachFaceOfAHeldCard(t *testing.T) {
 	}
 }
 
-// The guards: nothing held, and a held blue card with one face, are as
-// before (the board order taps the Island with nothing at stake, and
-// keeps it for the {U}).
+// The guards: a held blue card with one face keeps the Island for the
+// {U}, and a land back face is not weighed as a held spell.
+//
+// tap63 (#8560): with nothing held the generic recruit now keeps the
+// Island too, as the only source of its colour, so tapping can no longer
+// tell whether a face was weighed. The land back face is checked on the
+// held judge's list instead.
 func TestAutoTapFacesGuards(t *testing.T) {
-	if !facesMindStone(t, nil) {
-		t.Errorf("with nothing held, the board order no longer taps the Island first: the fixture changed")
+	if facesMindStone(t, nil) {
+		t.Errorf("with nothing held, the only Island paid a {1} two Mountains pay (#8560)")
 	}
 	plainBlue := func(o uuid.UUID) Card {
 		c := NewCard("Opt", o)
@@ -106,9 +110,33 @@ func TestAutoTapFacesGuards(t *testing.T) {
 		c.SetFace(0)
 		return c
 	}
-	if !facesMindStone(t, landBack) {
-		t.Errorf("a land back face was weighed as a held spell")
+	// The control: a modal DFC's instant back face is on the list.
+	if n := facesHeldAlts(t, func(o uuid.UUID) Card {
+		return facesTwoFaced(o, LayoutModalDFC, "cccccccc-dddd-eeee-ffff-000000834502", "Instant")
+	}); n == 0 {
+		t.Errorf("a modal DFC's instant back face is not weighed: the check below proves nothing")
 	}
+	if n := facesHeldAlts(t, landBack); n != 0 {
+		t.Errorf("a land back face was weighed as a held spell (%d other faces)", n)
+	}
+}
+
+// facesHeldAlts is how many other faces the held judge weighs for `held`
+// in hand.
+func facesHeldAlts(t *testing.T, held func(owner uuid.UUID) Card) int {
+	t.Helper()
+	g, p := heldTable(t)
+	c := held(p.ID)
+	g.WithWriteLock(func() { p.Hand.PushTop(c) })
+	n := 0
+	g.ReadSnapshot(func() {
+		for _, h := range heldCardsFor(g, p.ID, uuid.Nil) {
+			if h.card == c.InstanceID {
+				n += len(h.alts)
+			}
+		}
+	})
+	return n
 }
 
 // On an opponent's turn an adventure creature without flash can't be

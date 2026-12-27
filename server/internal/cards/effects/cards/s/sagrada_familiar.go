@@ -24,7 +24,7 @@ import (
 // No simplification.
 func init() {
 	cheaper := effects.CostsLess(1, "Commander spells you cast cost {1} less to cast.", effects.YourSpell(),
-		func(q game.CostQuery) bool { return q.Card.IsCommander })
+		func(q game.CostQuery) bool { return q.Card.CommanderForEffect() })
 	effects.Register(effects.Spec{
 		OracleID:        "ba621907-7aaa-448a-8acc-5d28521eb581",
 		Name:            "Sagrada Familiar",

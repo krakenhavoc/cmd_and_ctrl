@@ -26,6 +26,7 @@ func init() {
 		Name:         "Pulse of the Dross",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target player"),
+		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 1}),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			target := effects.TargetedPlayer(ctx)
 			if target == uuid.Nil {

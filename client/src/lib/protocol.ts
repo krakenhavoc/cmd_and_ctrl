@@ -3396,6 +3396,20 @@ export interface PlayerView {
   // absent at a table without teams. life and poison already carry the
   // team's shared totals (CR 810.9a, 810.10a). Public.
   team?: number;
+  // ADR 0250 §8: true for a team's emperor at an Emperor table (CR
+  // 809.2); the team's other players are its generals. Absent
+  // elsewhere. Public.
+  emperor?: boolean;
+  // ADR 0250 §3: the player's range of influence in seats (CR 801.2,
+  // 809.3a), 2 for an emperor and 1 for a general; absent at a table
+  // without limited ranges. Public.
+  range_of_influence?: number;
+  // #8605: the other players within that range, in seat order (CR
+  // 801.2c: counted as the turn began); absent without limited ranges.
+  in_range?: string[];
+  // #8605: the opponents seated next to the player, the only ones they
+  // may attack (CR 809.3c); absent at a table without the rule.
+  attack_neighbours?: string[];
   // S82 #5458 (Rainbow Dash): the player's coolness, a percentage;
   // absent at 0%. Not a counter. Public.
   coolness?: number;
@@ -5594,6 +5608,9 @@ export interface PurposeView {
   // #7638: the power an attacking creature needs to fire a you_attack or
   // you_attack_player row (Bitter Work 4).
   attacker_min_power?: number;
+  // #8338: the condition a firing also needs (Zombie Ogre's "if a creature
+  // died this turn").
+  fires_if?: "creature_died" | "land_entered" | "pack_tactics";
   // #7638: a self_attacks row deals each opponent its source's power
   // (Giggling Skitterspike), or one for each permanent of this lowercase
   // subtype its controller controls (Dáin of the Ancient Halls "dwarf").
@@ -8148,6 +8165,9 @@ export interface TableSettingsView {
   // once the game is active; the lobby refuses it until shared team turns
   // and its client land.
   two_headed_giant?: boolean;
+  // ADR 0250: the Emperor option (CR 809). Absent is off. Fixed once the
+  // game is active; the lobby refuses it until the board draws six seats.
+  emperor?: boolean;
   // ADR 0222 §1: the table's format, "standard", or absent for
   // Commander, the default. Chosen when the table is made; read it
   // through formatOf (formats.ts).

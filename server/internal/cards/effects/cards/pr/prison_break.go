@@ -26,6 +26,7 @@ func init() {
 		CastableZonesIf:  []game.ConditionalCastZone{effects.MayhemCastableZone()},
 		AlternativeCosts: []game.AlternativeCost{effects.Mayhem("{3}{B}")},
 		Targets:          effects.TargetCardInGraveyard("target creature card from your graveyard", effects.YouOwn(), effects.Creature()),
+		Purpose:          effects.ForTargets(effects.Reanimates(0)),
 		OnResolve:        effects.ReturnTargetCreatureWithPlusOneCounter,
 	})
 }

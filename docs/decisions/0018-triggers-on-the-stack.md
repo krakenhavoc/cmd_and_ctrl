@@ -8323,3 +8323,479 @@ counter is part of each entry, as Doubling Season's scaling (#8095) is part of e
   entry counters.
 
 **Back-out.** Dropping the declaration from Grumgully's body brings the prompts back.
+
+## Amendment 2026-12-26 (seventy-ninth) — a row's count of its own resolutions (#8534) · Accepted · S75
+
+trig80's audit (#8534) found two rows that count their own resolutions this turn in closures: Tannuk, Memorial Ensign's
+landfall ("1 damage to each opponent; if this is the second time this ability has resolved this turn, draw a card", 29
+prompts in 8 games) and Rose Room Treasurer's Alliance ("create a Treasure if this is the first or second time …
+Otherwise, you may pay {X}", 13 prompts in 4 games). Every batch they sat in asked "The game can't yet compare X's
+trigger". The number follows the seventy-eighth (`feat/trig82-1`, roll-up 123).
+
+1. **`FootprintCondOwnResolutions`.** The count is the engine's per-object tally of the item's own row
+   (`Game.ResolvedThisTurn`, the resolution in progress counted). Only that row resolving moves it. Another item of
+   the row in the batch is interchangeable with this one, so the condition doesn't set `ownReads`. A new item of the
+   row is put on the stack only by an event the row watches, which the reactor rule reads. A step that moves the
+   source makes it a new object with its own count (CR 400.7), so the condition reads the source. In `effects` it is
+   `CondThisResolution{Nth}` inside an `If`, and its `Then` steps are declared as if they run, as for any `If`.
+2. **`FootprintCondOwnResolutionsAtMost`.** `WhileResolvedAtMost{N, Then, Otherwise}` runs `Then` while the count is N
+   or less, and `Otherwise` after that. `Otherwise` is not described. So the check reads the item only when the count
+   so far, plus every item of the row in the batch, is still N or less (`ownResolutionsPastLocked`). Then each of those
+   items resolves as `Then` alone. Past that, the batch asks as before.
+3. **The cards.** Tannuk's row is `Do(DamageEachOpponent{1}, If{CondThisResolution{2}, DrawCards{1}})`. Rose Room
+   Treasurer's row is `Do(WhileResolvedAtMost{2, CreateToken Treasure, MayPayX …})`, and its condition is now the
+   shared `AnotherCreatureEnteredUnderYourControl`, so the registry declares its creature entry filter (#8340). What
+   each row does is unchanged. Rose Room's third and later resolutions, the {X} payment and its reflexive damage to
+   any target, still ask.
+
+### Tests
+
+- `game/trigger_condition_own_resolutions_8534_test.go`: both conditions read only the source and keep two items of the
+  row interchangeable, and the at-most form counts the row's items in the batch.
+- `effects/tests/to/trigger_independence_own_resolutions_8534_test.go`: Tannuk beside Courser of Kruphix's gain or
+  Rampaging Baloths' Beast gives no prompt (on the base it asked with the audit's reason), still asks with Niv-Mizzet,
+  Parun watching the draw, and draws on the second land only. Rose Room's Treasure beside Soul Warden's gain gives no
+  prompt on its first and second resolutions (on the base it asked), and its third still asks.
+- `footprint_conformance_test.go`: `If:this-resolution` and `WhileResolvedAtMost`.
+
+**Back-out.** Restoring the two closures brings the prompts back.
+
+## Amendment 2026-12-26 (eightieth) — seven closures with footprints: a restriction on the source, a tapped target, an attacker's keyword, an upkeep player's draw (#8572, #8578, #8579, #8581) · Accepted · S75
+
+The data116, data117 and trig84 audits found hand-written closures that asked for an order beside items that touch none
+of what they touch: 21 prompts (#8572), 19 (#8578), 10 (#8579) and 23 (#8581). This amendment describes seven rows. The
+number follows the seventy-ninth (#8534, `feat/trig83-2`, roll-up 124); it was written as the seventy-fifth and
+renumbered by roll-up 125.
+
+1. **Rapid Augmenter** ("put a +1/+1 counter on this creature and it can't be blocked this turn"): `CounterOnThis`,
+   then **`FootprintRestrictSource`** ("restrict_source"). The source is read, and while it is on the battlefield it is
+   written. Registering a restriction record emits no event, the argument `FootprintPumpSource` makes (#7817).
+   Primitive: `effects.ThisRestrictedThisTurn`.
+2. **Junk Winder** ("tap target nonland permanent an opponent controls. It doesn't untap during its controller's next
+   untap step"): **`FootprintTapTargets`** ("tap_targets"). Each card target is read, and while it is on the battlefield
+   it is written. The step emits `EventTapCard`. A face-down target is refused, because a tap can turn one face up
+   (Illusionary Mask, #6219). The skipped untap is a record on the target and emits nothing. Primitive:
+   `effects.TapChosenTargetAndFreeze`, which needs a declared target clause. Two taps of one target still tied on that
+   object and asked; the eighty-fifth amendment ends that.
+3. **Frontier Warmonger** ("those creatures gain menace until end of turn", one trigger per declared attacker):
+   **`FootprintKeywordOnSubject`** (the fifty-third amendment, #8128) on an `EventAttack`. The step writes the attacker the
+   event names while it is on the battlefield, and the item reads its own event. Primitive:
+   `effects.TheAttackerGainsUntilEOT`.
+4. **Ghirapur Orrery** ("if that player has no cards in hand, that player draws three cards"):
+   the condition is now `effects.CondThatPlayerHasNoCardsInHand`, a `CondPlayers` that declares its read, `HandAtMost`
+   of `FootprintThatPlayer` (#7660), in place of `Cmdr2B01CondActorHandEmpty`, which declared none. The draw is
+   **`FootprintDrawStepPlayerDraws`**, which now also takes the Actor of an `EventBeginUpkeep`: one player, fixed by the
+   triggering step. Primitive: `effects.TheUpkeepPlayerDraws`. Asylum Visitor's row shares the condition, so it declares
+   the read too. A draw for that player beside the Orrery still asks: drawn first, it breaks the "if" (CR 603.4).
+5. **Creeping Bloodsucker** ("deals 1 damage to each opponent. You gain life equal to the damage dealt this way"):
+   `FootprintDamageEachOpponent`, then `FootprintGainLife`, the shape `DrainEachOpponentGainTheTotal` declares (#8080).
+   Primitive: `effects.DamageEachOpponentGainThatMuch`.
+6. **Beast-Kin Ranger** ("+1/+0 until end of turn"): `ThisGetsUntilEOT`, `FootprintPumpSource`.
+7. **Tataru Taru** ("create a tapped Treasure token"): `CreateTokenAdvanced` with `EntersTapped`, `FootprintCreateToken`.
+
+Each card row keeps its label and slot, so its catalog ref is unchanged.
+
+**Not covered.** Mycosynthwave's affinity grant and Meren of Clan Nel Toth's end-step return (#8581). Uro's sacrifice,
+Clavileño's Demon grant and Smothering Tithe's Treasure (#8572). Chitterspitter beside the Orrery is a real choice: its
+"you may sacrifice a token" is made as it resolves, and its controller is the player the Orrery draws for, so
+`optionalOrderShows` keeps asking (the sixty-ninth amendment's Yuma case). The "Something in play" prompt in 8480208
+(#8579) is not named here. No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_test.go`: `ThisRestrictedThisTurn`, `TapChosenTargetAndFreeze`,
+  `TheAttackerGainsUntilEOT`, `TheUpkeepPlayerDraws` and `DamageEachOpponentGainThatMuch` each resolve within their
+  declarations.
+- `effects/tests/to/trigger_independence_closures_8578_test.go`: two tokens entering under Junk Winder and Rapid Augmenter
+  (two taps of different targets, two counters, two hastes) give no prompt. Two taps of one target still ask.
+- `effects/tests/to/trigger_independence_warmonger_8579_test.go`: two and three Warmonger triggers beside Captain Lannery
+  Storm's Treasure give no prompt, and every attacker has menace. Beside Operations Officer's counter on itself, an
+  attacker, the batch still asks.
+- `effects/tests/to/trigger_independence_closures_8581_test.go`: Creeping Bloodsucker beside Phyrexian Arena gives no
+  prompt, and beside Bitterblossom it asks only at 1 life. Ghirapur Orrery beside Bitterblossom with an empty hand gives no
+  prompt, and beside Phyrexian Arena it still asks.
+- `effects/tests/to/trigger_independence_closures_8572_test.go`: Beast-Kin Ranger beside Soul Warden and Tataru Taru beside
+  Scrawling Crawler give no prompt. On the base, each of the batches that no longer ask named the converted row.
+
+**Back-out.** Restoring the closures brings the prompts back.
+
+## Amendment 2026-12-26 (eighty-first) — a "first time during each of their turns" life-loss row, read as one item of the batch (#8580) · Accepted · S75
+
+trig84's audit found Valgavoth, Harrower of Souls ("whenever an opponent loses life for the first time during each of
+their turns, put a +1/+1 counter on Valgavoth and draw a card") read as a reactor to any loss of life. Every batch that
+made the drawing opponent lose life asked "Valgavoth watches life totals": 9 prompts in 2 games, Scrawling Crawler's
+loss beside Fate Unraveler's damage on the same player. Its own row was a closure too (5 more).
+
+1. **`LifeWatch.OpponentFirstLossOnTheirTurn`.** A row that declares it promises its `AppliesTo` matches only an
+   opponent of its controller losing life during that opponent's own turn, the first time that turn. Valgavoth
+   declares it. `TestFirstLossLifeWatchRowsMatchOnlyTheirFilter` probes every declaration with its controller's loss,
+   the active opponent's gain, another opponent's loss and an opponent's loss on the controller's turn.
+2. **`inducedFirstLossItemsLocked`**, beside #8152's `inducedDrawItemsLocked`. When every item says whose life it
+   changes and the batch lowers the life of at most one player:
+   - if that player isn't the active player, isn't an opponent of the row's controller, or has lost life this turn
+     already, or nobody loses life, the row can't trigger and the reactor rule sets it aside;
+   - otherwise it triggers exactly once whatever the order, after whichever item makes the first loss. Its item is
+     built the way the harvester builds it and read as one more item of the batch, which must commute with all of
+     them, as #8152's draw items must. The row needs no "you may", target, mode, Build or intervening "if", and its
+     item must declare a footprint that changes no life total. An item that draws is refused while draw watchers'
+     items are already being read as part of the batch, because those were counted without its draw.
+
+   A batch that lowers two players' life, or a life total it doesn't name, keeps the reactor rule's prompt.
+3. Valgavoth's body is `Do(CounterOnThis{+1/+1, 1}, DrawCards{1})`. `CounterOnThis` goes through `AddCounter`, which
+   asks the #1432 new-object question, so it does what `B35PutCounterOnSelf` did.
+
+The other "first time each turn" life-loss rows in the catalog are "whenever **you** lose life for the first time each
+turn" (Vengeful Warchief, Gonti's Machinations, Intermediate Chirography). They aren't tied to the active player, so
+this flag doesn't cover them. A sibling flag could, with the same at-most-once argument. No snapshot, wire or
+closure-field change.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_first_loss_8580_test.go`: on an opponent's turn, the Crawler's loss and the
+  Unraveler's damage on the drawing opponent under my Valgavoth give no prompt. Valgavoth gets one counter and I draw
+  one. After the opponent's first loss of the turn the batch doesn't ask either, and Valgavoth stays at one counter.
+  Two opponents drawing, so two players losing life, still asks. On the base the first two asked "Valgavoth watches
+  life totals."
+
+**Back-out.** Dropping the `inducedFirstLossItemsLocked` call brings the prompts back.
+
+## Amendment 2026-12-26 (eighty-second) — "When you do, if this has N or more counters", declared while it can't happen (#8576) · Accepted · S75
+
+Earthbender Ascension's landfall ("put a quest counter on this enchantment. When you do, if it has four or more quest
+counters on it, put a +1/+1 counter on target creature you control. It gains trample until end of turn") made its
+reflexive trigger in an `Instruction`, which declares nothing. So every landfall batch with it asked "can't yet compare
+Earthbender Ascension's trigger": 30 prompts in 4 games, most beside Druid Class's gain.
+
+1. **`FootprintReflexiveIfSourceCounters`** (`effects.WhenYouDoIfSourceCounters`). It declares "When you do, if this
+   has N or more `Counter` counters on it" (CR 603.12, with the intervening "if" of CR 603.4). The reflexive trigger
+   isn't described: its target is chosen as it goes on the stack, above the batch's other items, so beside a token
+   maker or a counter doubler the order can show. The step is accepted only while the source, with the counters this
+   item's own `FootprintCounterOnSource` steps add (`triggerAccess.sourceCounters`), holds fewer than N. Then it can't
+   be made this resolution, and the row is a counter on itself. A source that has left can't make it.
+2. The step reads the source and marks the item `ownReads`, so the item isn't skipped as interchangeable. Any other
+   item that could put a counter on the source writes it and conflicts. That covers a second landfall of the same
+   Ascension beside another item, a proliferate, or a counter on a target. Two landfalls of one Ascension and nothing
+   else are identical items, whose order can't show.
+3. `effects.SourceHasCounters` is the shared check. `AirbenderAscensionCharged` now calls it.
+
+**Not shared with #8489's "when you do" (Aetherstorm Roc).** The Roc's reflexive trigger follows a payment that can
+always be made, so its steps would have to be declared. This step declares only when the reflexive trigger can't
+happen. A described reflexive item, read like #8152's induced items, would serve both and is left for #8489.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_reflexive_quest_8576_test.go`: with 0 or 2 quest counters, a land played
+  under Ascension and Druid Class gives no prompt. The counter lands, the gain happens, and no creature gets a
+  counter. With 3 or 5 it asks. With 2 and two lands entering together beside Druid Class, it asks. On the base the
+  first asked "can't yet compare Earthbender Ascension's trigger."
+- `effects/tests/ex/footprint_conformance_test.go`: a `WhenYouDoIfSourceCounters` case on a source with two quest
+  counters. A new `inert` mark holds a step that is declared only where it does nothing to emitting nothing and
+  declaring its source read.
+
+**Back-out.** Returning Earthbender Ascension's row to its `Instruction` brings the prompts back.
+
+## Amendment 2026-12-26 (eighty-third) — a described "whenever you gain life" row, read as items of the batch (#8553) · Accepted · S75
+
+A "whenever you gain life, (target / each) opponent loses …" row was described (#8064) but still a reactor, so any batch
+that gained its controller life asked "Vito watches life totals": 17 prompts in 3 games (Vito, Thorn of the Dusk Rose
+beside Sangromancer's gain and Elenda's counter, Sanguine Bond, Marauding Blight-Priest). Each gain triggers the row
+once, and its item goes on the stack above the items still waiting, so it is the shape #8152 settled for draws.
+
+1. **`inducedGainItemsLocked`**, beside `inducedDrawItemsLocked`. A `FootprintGainLife` step now records each gain's
+   amount (`triggerAccess.gains`, -1 for an amount read off another object). For every row on the battlefield that
+   declares `LifeWatch.YouGain`, watches only `EventChangeLife`, and has no "you may", mode, `TargetsFrom` or
+   intervening "if" and a footprint, one item per gain its controller makes is built as the harvester builds it (a
+   `Build` fill-in included, held to `builtItemIsPlain` by `triggerAccessLocked`). The items are read as more items of
+   the batch: they must commute with every item, and their losses count toward who could leave the game.
+2. **A player target is read for every player its `PlayerOK` allows.** Vito's and Sanguine Bond's "target opponent" is
+   chosen as the item goes on the stack, after some batch items have resolved. Each candidate gets its own copy of the
+   item, so every opponent is a possible loser. That is a superset of what the item does, the conservative reading of
+   a choice. A target that isn't a player keeps the prompt.
+3. **It's read as triggering on every gain**, even for a row that also asks "the first time each turn". More items
+   than it makes can only make the batch ask more.
+4. **Refused, so the prompt stays:** a gain whose amount isn't known, and an induced item that gains life or draws,
+   because that would trigger the row or a draw watcher again. Other life watchers stay reactors: Exquisite Blood's
+   "whenever an opponent loses life" sees the induced loss and asks.
+
+The rows this covers include Ajani's Pridemate's counter on itself. So the tests that held a Pridemate batch to asking
+(#2884, #7820, the drain pair) now hold it to not asking, and their "still asks" cases use Exquisite Blood. A gain under
+Vito and Bond beside Cruel Celebrant's drain doesn't ask either: every loss falls on opponents nobody can bring to 0.
+Order: draw items first, then gain items, then #8580's first-loss items, so each counts what the earlier ones add. No
+snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_induced_gain_8553_test.go`: Zulaport Cutthroat's drain beside Pitiless
+  Plunderer's Treasure under Vito, Sanguine Bond or Marauding Blight-Priest gives no prompt, and the losses land.
+  Sangromancer's gain beside Elenda under Vito (the issue's 8080307) gives none. Blood Artist aimed at an opponent on 2
+  life under Sanguine Bond still asks (the elimination rule), and so does Vito beside Exquisite Blood. On the base
+  the no-ask cases asked "<row> watches life totals."
+- The #2884, #7820, #8064, #8533 and drain tests are updated as above.
+
+**Back-out.** Dropping the `inducedGainItemsLocked` call brings the prompts back, and the old expectations with them.
+
+## Amendment 2026-12-26 (eighty-fourth) — "exile that card from your graveyard" on a discard row, with a footprint (#8508) · Accepted · S75
+
+The data113 audit (#8508) found Currency Converter's "Whenever you discard a card, you may exile that card from your
+graveyard" written as a closure, so a batch beside it asked "The game can't yet compare Currency Converter's trigger
+with the others" even beside Ethereal Investigator's Spirit (11310304 T4/T6, 11310904 T9, 11310302 T8). Bag of
+Holding's unconditional "exile that card from your graveyard" shared the same body.
+
+1. **`FootprintExileDiscardedCard`** ("exile_discarded_card"): the card whose discard triggered the item
+   (`Trigger.Event.CardID` on an `EventDiscardCard`) is exiled from its graveyard, linked to the item's source
+   (CR 607.2a), while it is still the object that was discarded (CR 400.7). No discard event, or one naming no card,
+   is refused. The card is read, and written while it is in a graveyard; the item reads its own event (`ownReads`).
+   The source is read, and written while it is on the battlefield, as the forty-third amendment's Mimic Vat step does:
+   two such items of one discard (Bag of Holding beside Currency Converter) tie on the card, since the first to resolve
+   takes it and links it to its own source. The owner's graveyard is touched beyond a draw, so a reader of graveyards
+   ties, and the step emits `EventZoneMove`. A graveyard card is already public, so the step is in
+   `footprintReveals`' and `footprintDecides`' lists, and Currency Converter's "you may" is decided on what the board
+   shows (#7821).
+2. **The cards.** Currency Converter's row is now `OptionalAboutIt` of a row whose effect is
+   `Do(ExileTheDiscardedCard{})`, and Bag of Holding's is the same step without the "you may". Their keys, labels and
+   purposes are unchanged, so the "exiled with this artifact" records their activated abilities read (`B27ExiledWith`)
+   still find the cards.
+
+### Tests
+
+- `footprint_conformance_test.go`'s `ExileTheDiscardedCard` case: a card of mine in my graveyard, named by a discard
+  event, goes to exile linked to the source, and the step declares the card written and every event it emits.
+- `trigger_independence_discard_exile_8508_test.go`: both rows declare the step; Currency Converter beside Ethereal
+  Investigator on a loot that is the turn's second draw gives no prompt (it asked on develop), exiles the card with
+  Currency Converter and makes the Spirit; Bag of Holding beside Currency Converter on one discard still asks.
+
+**Back-out.** Restoring the two closures brings the prompts back.
+
+## Amendment 2026-12-27 (eighty-fifth) — two taps of one target by one ability (#8578) · Accepted · S75
+
+The eightieth amendment gave Junk Winder's "tap target nonland permanent an opponent controls. It doesn't untap during
+its controller's next untap step" a footprint, a write of its target. Two tokens entering at once make two of those
+triggers, and a player who aims both at one permanent was asked for an order, because two writes of one object tie. That
+order can't show.
+
+1. **`sameTapOfOneTarget`**, a pair the conflict check skips, beside `interchangeableItems` and the two-`Commutes` skip.
+   Two items are such a pair when they are the same catalog ability, with the same controller, `Params` and one
+   chosen target, and the whole footprint of each is one `FootprintTapTargets`. The sources may differ (two Junk Winders).
+2. **Why the order can't show.** Only an untapped permanent can be tapped (CR 701.26a), so the second tap does nothing
+   and emits nothing. The skipped untap is recorded once however often it is put there
+   (`SkipNextUntapStepsForEffect`). So the first of the two that does anything does all of it. That needs no knowledge of
+   the target clause: if the first tap made the second item's target illegal (CR 608.2b), the target is tapped already.
+3. **Why one ability.** Another ability could keep the target tapped for more untap steps, or have a clause such as
+   "target untapped creature" that the first tap closes to it while the reverse order doesn't. Taps by two different
+   abilities still tie and ask. So do items with several targets: the step taps the first one still legal, so a first tap
+   that made one illegal could move the second item to the next.
+4. **Everything else is as it was.** The skip is for the pair alone. An item that reads or writes the tapped permanent
+   still ties with each tap, and a permanent that watches something becoming tapped is still a reactor. An "if", a second
+   step or a "you may" keeps the pair out.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `game/trigger_same_tap_8578_test.go`: what the pair must share, and a tap beside a destroy, an exile, a counter and a
+  read of its target, which still tie.
+- `effects/tests/to/trigger_independence_closures_8578_test.go`: two taps of one target from one Junk Winder, and four
+  from two, give no prompt and leave the target tapped with one untap step to skip. Beside Ivy Lane Denizen or Solitary
+  Sanctuary the batch still asks. On the base both of the first two asked.
+
+**Back-out.** Dropping the skip brings the prompt back.
+
+## Amendment 2026-12-27 (eighty-sixth) — a copied creature spell, a counter taken off its own source, and copies of one Wolf (#8616) · Accepted · S75
+
+The data121 audit (#8616) read 466 prompts and found four groups whose order it judged couldn't matter. Tataru Taru's
+Treasure beside Scrawling Crawler (7 prompts) no longer asks since #8572. This amendment is the other three.
+
+1. **Arixmethes, Slumbering Isle** ("you may remove a slumber counter from it"): **`FootprintRemoveCounterFromSource`**
+   ("remove_counter_from_source"), the primitive `effects.CounterOffThis`. The source is read, and written while it is on
+   the battlefield. A counter with a rule of its own (a P/T, keyword, loyalty, lore, shield, stun, time counter and the
+   like: `inertCounterKind`) is refused.
+   Arixmethes' own static ("as long as it has a slumber counter on it, it's a land") made any change to it a rules write.
+   **`StaticAbility.WhileOwnCounter`** declares a static that applies only to its own source and depends only on whether a
+   counter of that kind is there, and `objectInertLocked` reads past it. The one change that flips it is the last
+   counter, so a batch that could take the last one asks (`lastCounterTakenLocked`).
+2. **Salinae, the Ocean Mother** ("copy that spell, except the copy is a 1/1 Fish creature"):
+   **`FootprintCopyTriggeringSpell`** ("copy_triggering_spell"), the primitive `effects.CopyTriggeringSpell`. The copy
+   goes on the stack above the rest of the batch, so it resolves right after its maker, into a token (CR 608.3f). The
+   step is therefore read as creating that token, by the rules offspring's token copy is read by (the sixty-fourth
+   amendment, now shared as `addTokenCopyLocked`): a simple "When this enters" row is folded in, and a static, a
+   targeted entry or any other text it can't read keeps the prompt. It emits `EventSpellCopied` and `EventResolve` too,
+   and `EventCounterPlaced` when the copy could enter with counters. A spell with targets or modes, a face-down, spliced,
+   transforming or uncopyable one, and a legend whose name is already there (CR 704.5j) are refused.
+   The folded steps count for `optionalOrderShows`, so Arixmethes' "you may" beside a copy that draws still asks (#7821).
+3. **Kederekt Parasite**: its closure is now `If{CondBoard, DamageThePlayerWhoDrew{1}}`. Declared, the
+   "if" is checked again before the "you may" is asked (CR 603.4, #3907); the closure asked, then did nothing. Damage or life loss to the
+   player who drew is now in `footprintReveals`' and `footprintDecides`' lists: it shows and decides nothing.
+4. **Garruk's Wolf tokens** ("put a loyalty counter on each Garruk you control"): the row reads nothing but its
+   controller, so it is source-blind (#1968) and copies of it on different tokens don't ask. The narrow answer was
+   enough: "identical rows of copies of one token" in general would need to know that the effect doesn't read its
+   source, which is what the source-blind list says.
+
+**Not covered, on purpose.** The audit called every Salinae prompt needless. Some aren't, or can't be shown to be: a copy
+that draws before Arixmethes' "you may" is decided, a copy whose entry trigger picks a target, the last slumber counter,
+and Dreamtide Whale's proliferate, which chooses among permanents the copy joins. Those keep asking.
+
+Casting each of the 39 creatures and artifacts of the preview deck `preview-nauctis-sea-monsters` (which plays both cards) beside
+Salinae and an Arixmethes with four counters: 39 asked before, 17 ask now. Of the 17, Mulldrifter and Baleful Strix draw,
+and Arixmethes and Salinae themselves meet their namesake. Most others have an entry trigger or a static the check can't
+read (Scourge of Fleets, Gyruda, Tromokratis, Stormtide Leviathan), where the order may well not matter. #8616 stays
+open for those.
+
+Seven lockstep arena games with that deck in three seats, on the old and the new code: 146 order prompts in both, so none is new and
+none went away. The six Salinae batches copied Xeketh, Tromokratis or Scourge of Fleets, or had Xeketh in play, which
+draws when an emerged creature enters. The audit's own seeds were not replayed: their line-ups aren't recorded.
+
+### Tests
+
+- `trigger_independence_data121_8616_test.go`: no prompt for each group, and the outcome checked. Still asking: the last
+  slumber counter, copies of Baleful Strix and Eternal Witness, a legend already in play, a drawer at 2 life. A probe
+  holds each `WhileOwnCounter` static to "the same at one counter as at seven".
+- `footprint_conformance_test.go`: a case for each new primitive; the copy is resolved before the board is compared.
+
+## Amendment 2026-12-27 (eighty-seventh) — Uro's sacrifice and land drop, and Clavileño's Demon, with footprints (#8572) · Accepted · S75
+
+The data116 audit (#8572) found Uro, Titan of Nature's Wrath asking for the order of its own two triggers on every hard
+cast (11601000 t7 and t8, 11601002 t8, 11601003 t5), and Clavileño, First of the Blessed asking beside Glass-Cast Heart's
+Blood token (11600102 t5, 11600103 t5). Three closures declared nothing: "sacrifice it unless it escaped", "you may put a
+land card from your hand onto the battlefield", and "becomes a Demon … It gains …". Smothering Tithe, the issue's other
+row, is not here: another player's payment is an open owner question.
+
+1. **`FootprintSacrificeSourceUnlessEscaped`.** The source, while its controller controls it and it did not escape (CR
+   702.138b; how it was cast is fixed, CR 400.7d). A sacrifice of that one permanent. The card it puts into a graveyard is
+   recorded as `buries`, not as a touched card zone: it ties only with an item that touches a graveyard
+   (`footprintSparesGraveyard`, an allow-list), so a scry or a draw beside it does not ask.
+2. **`FootprintPutLandFromHand`** (`put_land_footprint.go`). The land is picked as the item resolves, and may be the card
+   the item just drew. The check reads every land in that player's **hand and library together**, as the forty-second
+   amendment's hidden pool does, so whether a prompt appears tells the table about a deck and never about a hand. The
+   step is described while each of those lands is one the check can read:
+   - A land's own "when this enters" trigger goes on the stack above the items still waiting, so it resolves straight
+     after the land's item in every order, and is folded into that item. Folded steps are a token, life, a scry, a
+     surveil, a returned land (`FootprintReturnLandYouControl`) and Field of the Dead's "if" (`FootprintCondLands`).
+   - "Enters tapped", a shockland's life and a count or type of lands you control are read (`landReads`).
+   - Anything else keeps the prompt. Mortuary Mire can target the Uro that was just sacrificed, Rivendell enters untapped
+     only beside a legendary creature, High Market could eat Uro first. So do an "as this enters" choice, a targeted or
+     modal entry trigger, a second copy of a legendary land you control, and a static that adds a card type.
+   - The land enters after everything its own item did, so its other triggers count only against other items' events
+     (`landWatches`). A landfall row already on the battlefield is still a reactor: Uro beside Tatyova asks.
+   - The pick can follow a card another item draws or shows, so such a batch asks (`handPick`).
+3. **`FootprintGrantTargets`.** Clavileño's one record on its target: a write of the target and no event. A count of a
+   creature type another item reads ties with it (`grantsTypes`).
+4. **Hand sizes.** `playerConditionSees` held a draw to be the only step that changes a hand. The land drop lowers one, and
+   a bounce land or a "return target … to its owner's hand" raises one, so those record it (`handMoves`) and an "if" that
+   counts a hand sees it.
+
+5. **The Ring.** `boardTypeChangesLocked` took the Ring emblem's "your Ring-bearer is legendary" (CR 701.54c) for a static
+   that could change the type line of anything entering. A permanent that enters is a new object nobody chose (CR 400.7),
+   so the emblem is read past. This also quiets token batches on any table with a Ring.
+
+The rows that share the steps change with them: Phlage's sacrifice, the bounce lands, and every trigger built on
+`MayPutALandFromHand` alone (Burgeoning, Chulane's second clause). Keys, labels and purposes are unchanged. As elsewhere in
+this ADR, what a player could do with priority between two of the items is set aside. No snapshot, wire or closure-field
+change.
+
+### Measured
+
+60 all-heuristic games on each build (a table with the stock Simic deck, and the four Lost Caverns precons), same seeds.
+Prompts fell from 461 to 453. Uro's own pair asked 30 times on both: that deck is built on landfall and sits beside an
+aristocrats deck, so each prompt but one now names a real or possible watcher (Tatyova, Field of the Dead, Icetill
+Explorer, Syr Konrad, Blood Artist) where it said "can't yet compare". The other is an aristocrats seat that took Uro and
+runs Urborg, Tomb of Yawgmoth. The gain is for a deck without such a watcher in play. Three of the 30 name Wurmcoil Engine,
+which only sees its own death: setting such a row aside is left for later. Clavileño beside Glass-Cast Heart no longer
+asks; its other prompts wait on the other row (Carmen, Majestic Heliopterus, Redemption Choir) or a watcher.
+
+### Tests
+
+- `footprint_conformance_test.go`: a case for each step and for the lands "if", including a shockland with its life paid.
+- `trigger_independence_uro_clavileno_8572_test.go`: for ten lands (a basic, Breeding Pool, Hinterland Harbor, Dreamroot
+  Cascade, Rejuvenating Springs, Temple of Mystery, Simic Growth Chamber, Path of Ancestry, City of Brass, Field of the
+  Dead) both orders are played and give the same game, and Uro's pair does not ask. Mortuary Mire and Rivendell give two
+  different games, and ask from the hand and from the library alike. Every nonbasic land of the stock Simic deck is
+  described. High Market, Elemental Bond, Tatyova and Life and Limb still ask; an escaped Uro beside Blood Artist, and
+  Uro beside an opponent's The Ring, do not. Clavileño beside Glass-Cast Heart gives no prompt, the Vampire is a Demon
+  and leaves its token; beside a counter on the same Vampire it still asks.
+- `trigger_hand_moves_test.go`: a hand-size "if" sees a land leave or join that hand, in the direction that can break it.
+
+**Back-out.** Restoring the closures brings the prompts back.
+
+## Amendment 2026-12-27 (eighty-eighth) — Demolisher Spawn, Pyrogoyf and "you may pay", with footprints (#8508) · Accepted · S75
+
+The data113 audit (#8508) found five more rows written as closures, so each asked "The game can't yet compare X's
+trigger with the others" beside anything. Four now declare a footprint. Winter, Cynical Opportunist's end-step pick
+keeps asking (point 5). What the cards do is unchanged.
+
+1. **Demolisher Spawn's pump.** `FootprintPumpOtherAttackers` ("pump_other_attackers") pumps every attacking creature
+   but the source, whoever controls it, and reads the whole set of attackers. A token or card that could enter
+   attacking ties with it, and so does an item that changes one of the attackers. Its "if" is
+   `FootprintCondCardTypesInGraveyard` ("card_types_in_graveyard"), which `B24CondDelirium` now declares, so the other
+   delirium rows written with it gain the read too. While there are enough types, only an item that takes a card out
+   of that graveyard can break it (`graveyardMayShrinkLocked`), so Winter's mill beside it doesn't ask. While there
+   aren't, any move into a graveyard ties. A card in a library or hand that triggers as it is milled (Kozilek) could
+   empty the graveyard. The check looks at both zones together, so the prompt doesn't say which one holds it.
+2. **Pyrogoyf's damage.** `FootprintSubjectDamagesTarget` ("subject_damages_target") is the creature that entered
+   dealing its power to the one target. The subject is read with its power through the layers and its damage traits,
+   so anything that feeds a graveyard ties. The step is refused, and the batch asks, when the subject has left, when
+   it has lifelink, infect or wither, when the target is a planeswalker or battle, and when a replacement on the board
+   watches damage.
+3. **"You may pay {N}. If you do, …".** `FootprintMayPayMana` ("may_pay_mana") comes before the paid step's own
+   footprint. The item is optional and decided by its controller (#7821), so it asks beside anything that shows them
+   a hidden card. The payment writes every permanent with a mana ability they control, since any may be tapped, and
+   emits the events of tapping for and spending mana. Another item ties with it when it spends that player's mana, adds
+   mana, puts a permanent under them or untaps their lands (`mayPayConflictLocked`). So two such abilities always ask,
+   except two triggers of one ability of one object, which are the same two decisions in either order. A mana ability
+   that reads the board ties with any item that changes something. The step is refused when the cost could be paid with
+   life, when a mana ability costs more than tapping (a Treasure), when another player's permanent has a mana ability
+   anyone may activate, and when a triggered mana ability is on the board. Ward's rule (#8342) is unchanged.
+4. **The cards.** `MayPay` with no `Chooser` is the controller's and has a footprint when its branch was registered by
+   `MayPayStep(key, step)`. Mentor of the Meek and the fifteen other rows with the same closure and
+   `pay-unless/draw-a-card` use it. Copy Catchers' branch is `CreateTokenCopyOfThis`, which declares offspring's
+   `FootprintCreateTokenCopyOfSource` (#8488). Both on-disk keys are the ones they had.
+5. **Winter keeps asking.** The pick puts any permanent card from the graveyard onto the battlefield, chosen as the
+   ability resolves, so a footprint would have to describe whatever that card does. The audit's partners aren't
+   described either (Whisperwood Elemental's manifest, Bowie Base One's goad). And a manifest shows its controller a
+   hidden card, which can change the pick, so that prompt is right by #7821.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_{demolisher_spawn,pyrogoyf,may_pay}_8508_test.go`: the issue's batches give no
+  prompt, and the same batch asked in both orders ends in the same state. Each file holds the batches that must still
+  ask: two payments, a draw, a mill, watchers, a Treasure, Mana Flare, K'rrik, a damage doubler, a token entering.
+- `trigger_independence_winter_8508_test.go`: Winter beside a mill and beside a manifest still asks.
+- `effects/tests/ex/footprint_conformance_test.go`: a case for each new step.
+
+### What a replay showed
+
+18 all-heuristic games on the decks with these cards played to the same results before and after, and asked 81 times
+both times. The nine prompts that named Copy Catchers or Demolisher Spawn now give another reason. Three have two or
+more Copy Catchers, which should ask. The other six meet a rule this amendment leaves alone: "something in play watches
+cards changing zones" (four), a landfall row that declares no entry filter (Hedron Crab), and a record that names a
+Swamp the payment could tap. No batch in those games had Pyrogoyf or Mentor of the Meek in it.
+
+**Back-out.** Restoring the closures brings the prompts back.
+
+## Amendment 2026-12-26 (eighty-ninth) — a next-spell promise, and Meren's return by experience (#8581) · Accepted · S75
+
+The data117 audit (#8581) found two closures that `feat/trig85-1` left: Mycosynthwave's "the next spell you cast this
+turn has affinity for artifacts" (6 prompts, seed 11710704 r4–8) and Meren of Clan Nel Toth's end-step return (5
+prompts beside the monarch's draw, 11710604 r5–10). Each asked "The game can't yet compare X's trigger with the
+others".
+
+1. **`FootprintNextSpellPromise`.** `effects.GrantNextSpellPromise` to the item's controller declares it. The promise
+   is a player static read only as that player casts a spell (CR 601.2f), and no described step casts one, so the step
+   writes nothing, reads nothing and emits nothing. Two promises both apply to the next spell, whichever came first.
+2. **`FootprintReturnTargetByExperience`.** `effects.ReturnChosenCardByExperience`, Meren's body, declares it. The
+   check reads the controller's experience counters now and describes the chosen card's move where they send it: to
+   the battlefield as `FootprintReturnFromGraveyard` does, or to hand as `FootprintReturnToHandTargets`' graveyard
+   leg does. Where the card goes is read as the item resolves, so the step records the player's experience as read,
+   and another item that emits `EventPlayerCounterPlaced` (any player counter, since that step does not name one, or a
+   proliferate) conflicts with it as a condition.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_trig88_8581_test.go`: Mycosynthwave's chaos beside Brazen Dwarf's damage
+  gives no prompt, and Meren's return beside the monarch's draw gives none either, whether the card goes to hand (no
+  counters) or to the battlefield (three). On the base each asked with the audit's sentence.
+- `game/footprint_return_by_experience_test.go`: the return asks beside an experience counter and beside energy, and
+  not beside a draw, a life gain or a promise. A promise touches nothing.
+- `effects/tests/ex/footprint_conformance_test.go`: `ReturnChosenCardByExperience` both ways, and
+  `GrantNextSpellPromise`, with `graveyardTarget` and `promises` probes.
+
+**Back-out.** Dropping the two `Footprint` methods brings the prompts back.

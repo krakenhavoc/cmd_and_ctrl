@@ -35,6 +35,7 @@ func init() {
 		Completeness:     effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{effects.Freerunning("{1}{B}", "Assassin")},
 		Targets:          effects.TargetCreatureInYourGraveyard(),
+		Purpose:          effects.ForTargets(effects.Reanimates(0)),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.ReturnFirstLegalGraveyardTargetToBattlefield(ctx.Game, item)
 		},

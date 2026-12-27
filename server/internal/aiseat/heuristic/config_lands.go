@@ -566,6 +566,13 @@ type LandConfig struct {
 	// arena's `heuristic-without:WipeReserveCountsOuts`) the reserve is
 	// the same for a deck's last wipe and for one of five.
 	WipeReserveCountsOuts bool
+	// WipeOutsCountHand drops the wipe reserve when the cast is not the
+	// bot's last wipe: another wipe of its own deck is in its hand, or a
+	// tutor that can find any card is, with a wipe still in its library
+	// (wipe_outs.go, ADR 0247 amendment 2, #8588). It needs
+	// WipeReserveCountsOuts. Off (the baseline and the arena's
+	// `heuristic-without:WipeOutsCountHand`) only the draws are outs.
+	WipeOutsCountHand bool
 	// ShockPayNeedsTarget leaves out of a shockland's "pay 2 life so it
 	// enters untapped?" a hand card whose spell needs a target it has none
 	// of now (handCardHasNoTarget, as LandSpellNeedsTarget reads the land
@@ -809,6 +816,9 @@ func landDefaults(c *LandConfig) {
 	c.DrawsReadOwnLibrary = true
 	// #8470: a wipe spent costs less with more wipes left to draw.
 	c.WipeReserveCountsOuts = true
+	// #8588: and costs nothing when a second wipe, or a tutor for one, is
+	// in hand.
+	c.WipeOutsCountHand = true
 	// judged36: a shockland's life buys only a spell that can be cast.
 	c.ShockPayNeedsTarget = true
 	// #6764: a put land by the subtype payoffs it triggers.
@@ -929,6 +939,7 @@ func landBaseline(c *LandConfig) {
 	c.PriceRevealedLands = false
 	c.DrawsReadOwnLibrary = false
 	c.WipeReserveCountsOuts = false
+	c.WipeOutsCountHand = false
 	c.ShockPayNeedsTarget = false
 	c.PutSeesLandSubtype = false
 	c.LandOnTopOfUncastable = false

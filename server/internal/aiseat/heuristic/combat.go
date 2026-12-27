@@ -702,7 +702,13 @@ func (p *Policy) decideAttackAny(st *state, moves []legal.Move) (aiseat.Decision
 				reason += fmt.Sprintf(" (turned face up %+.2f)", faceUp)
 			}
 		}
-		if ap.Target == focus && p.focusApplies(v) && !(push[ap.Target] && p.cfg.PushByKill && p.cfg.PushLeastPower) &&
+		// #8551: a commander's focus is the seat carrying its damage
+		// (commander_track.go).
+		seatFocus := focus
+		if s := p.commanderTrackSeat(st, atk, focus); s != "" {
+			seatFocus = s
+		}
+		if ap.Target == seatFocus && p.focusApplies(v) && !(push[ap.Target] && p.cfg.PushByKill && p.cfg.PushLeastPower) &&
 			!(untaxed[ap.Attacker] && attackTaxValue(moves[i]) > 0) {
 			fb := p.focusBonus(atk)
 			// #7943: the focus is spread as its damage is, short of a
@@ -716,6 +722,12 @@ func (p *Policy) decideAttackAny(st *state, moves []legal.Move) (aiseat.Decision
 		// #6609: damage that brings the seat within next turn's kill.
 		if !push[ap.Target] {
 			if k, why := p.nextKillValue(st, atk, def, available); k > 0 {
+				v += k
+				reason += why
+			}
+			// #8551: and the hits its damage already there saves
+			// (commander_track.go).
+			if k, why := p.commanderTrackValue(st, atk, def); k > 0 {
 				v += k
 				reason += why
 			}
@@ -865,7 +877,7 @@ func defenderBlockers(st *state, seat string) []*protocol.CardView {
 	var out []*protocol.CardView
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
-		if (c.Controller == seat || st.sameTeam(c.Controller, seat)) && isCreature(c) && !c.Tapped {
+		if (c.Controller == seat || st.shareTeam(c.Controller, seat)) && isCreature(c) && !c.Tapped {
 			out = append(out, c)
 		}
 	}

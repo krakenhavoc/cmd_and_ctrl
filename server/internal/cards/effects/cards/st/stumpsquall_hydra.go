@@ -44,7 +44,7 @@ func init() {
 				ctx := effects.NewContext(g, item)
 				var queue []uuid.UUID
 				for _, c := range g.BattlefieldCardsForEffect() {
-					if c.IsCommander && c.InstanceID != ctx.Source() {
+					if c.CommanderForEffect() && c.InstanceID != ctx.Source() {
 						queue = append(queue, c.InstanceID)
 					}
 				}

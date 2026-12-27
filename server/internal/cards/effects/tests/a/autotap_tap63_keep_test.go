@@ -23,6 +23,8 @@ const (
 	tap63HallOracle      = "2fc070dc-f2f7-4648-8069-31d74790a39c"
 	tap63CliffOracle     = "d7faa3c8-46cf-46b2-bfa4-89000307cf18"
 	tap63MutavaultOracle = "6b3cc59a-7ea5-4eb5-9bf9-5a9c07f80e2b"
+	tap63GavonyOracle    = "8a44e4e7-dfa2-427b-bbff-11c398fa60bb"
+	tap63PassageOracle   = "f29dc596-2121-4421-8463-15f6c2e8b9b3"
 )
 
 // tap63Board seats a commander of colour identity `identity` (which
@@ -154,4 +156,39 @@ func TestTap63KeepsMutavaultWhenALandLeftAnimatesIt(t *testing.T) {
 	vault := effectstest.PushCatalogPermanent(g, me.ID, "Mutavault", "Land", tap63MutavaultOracle, false)
 	tap63Cast(t, g, me, "{1}")
 	assertTapped(t, g, vault, false, "Mutavault")
+}
+
+// Two futile sources: with only a Swamp beside them, Shivan Gorge's
+// {2}{R} and Gavony Township's {2}{G}{W} can't be paid after a {2}
+// either way. A {2} kept one of them back and spent the Swamp; ranked
+// plain one at a time they only traded places. Both pay, and the {B}
+// stays open.
+func TestTap63TwoFutileUtilityLandsBothPay(t *testing.T) {
+	names := []string{"Shivan Gorge", "Swamp", "Gavony Township"}
+	g, me, _ := effectstest.SpendTable(t)
+	effectstest.RiderGiveImportedCommander(g, me, "Probe Commander", "", []string{"B", "G", "R", "W"})
+	ids := []uuid.UUID{
+		effectstest.PushCatalogPermanent(g, me.ID, names[0], "Legendary Land", tap63GorgeOracle, false),
+		effectstest.PushCatalogPermanent(g, me.ID, names[1], "Basic Land — Swamp", "", false),
+		effectstest.PushCatalogPermanent(g, me.ID, names[2], "Land", tap63GavonyOracle, false),
+	}
+	tap63Cast(t, g, me, "{2}")
+	tap63Want(t, g, names, ids, true, false, true)
+}
+
+// A futile source the plan taps: {3} from Hedron Archive, Rogue's Passage
+// and a Swamp, with no creature for the Passage to target. The Archive
+// kept back would have only the Passage's {C} for its {2}, so both are
+// plain sources: the Archive and the Passage pay, and the {B} stays.
+func TestTap63HedronArchiveAndRoguesPassageWithNoCreaturePay(t *testing.T) {
+	names := []string{"Hedron Archive", "Rogue's Passage", "Swamp"}
+	g, me, _ := effectstest.SpendTable(t)
+	effectstest.RiderGiveImportedCommander(g, me, "Probe Commander", "", []string{"B", "W"})
+	ids := []uuid.UUID{
+		effectstest.PushCatalogPermanent(g, me.ID, names[0], "Artifact", tap63HedronOracle, false),
+		effectstest.PushCatalogPermanent(g, me.ID, names[1], "Land", tap63PassageOracle, false),
+		effectstest.PushCatalogPermanent(g, me.ID, names[2], "Basic Land — Swamp", "", false),
+	}
+	tap63Cast(t, g, me, "{3}")
+	tap63Want(t, g, names, ids, true, true, false)
 }

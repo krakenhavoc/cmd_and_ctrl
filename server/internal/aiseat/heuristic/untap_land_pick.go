@@ -52,7 +52,7 @@ func (p *Policy) untapLandPickBonus(st *state, m legal.Move) float64 {
 		return 0
 	}
 	row := rowAt(src, cp.AbilityIndex)
-	if row == nil || !untapsItsTarget(row.Label) {
+	if row == nil || !(untapsItsTarget(row.Label) || (p.cfg.UntapLandsOrderTapped && untapLandsLabel(row.Label))) {
 		return 0
 	}
 	mana := 0

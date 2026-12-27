@@ -82,7 +82,8 @@ func (p *Policy) castRemovesOwn(st *state, c *protocol.CardView, cp castParams, 
 		return false
 	}
 	bc := st.bf[t.ID]
-	if bc == nil || bc.Controller != st.me || st.passesAway(bc) {
+	// data119 (team_losses.go): the teammate's permanent is the bot's.
+	if bc == nil || (bc.Controller != st.me && !p.teamLossCard(st, bc)) || st.passesAway(bc) {
 		return false
 	}
 	if p.cfg.BeneficialClauseKeeps && castBeneficial(c, cp, t) {

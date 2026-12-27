@@ -148,6 +148,9 @@ var gameFields = plan(
 	// ADR 0248 §3: each team's shared totals as of the last sync. Plain
 	// data.
 	"Teams", carried, "",
+	// ADR 0250 §3: who was in the game as the turn began (CR 801.2c).
+	// Plain data.
+	"InfluenceSeats", carried, "",
 	// ADR 0059 Decisions 3 and 10: the rest of the turn and its phase-id
 	// counter. Plain data. planAt is derived: it names the cursor the
 	// plan describes, and restore stamps it from the restored cursor.
@@ -1067,6 +1070,8 @@ var playerFields = plan(
 	"CompletedDungeons", carried, "",
 	"AttemptedEmptyDraw", carried, "",
 	"CommanderCasts", carried, "",
+	// #8561: a partner Oathbreaker pair's spell-to-Oathbreaker map.
+	"SignatureSpellOathbreakers", carried, "",
 	// #4973: the first spell cast this game (First Contact).
 	"FirstSpellCast", carried, "",
 	// S82 GAP7 f191: spells cast this game not from the starting deck (Echogoyfs).

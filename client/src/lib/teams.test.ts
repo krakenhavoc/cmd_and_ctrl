@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import type { GameMeta, SeatInfo } from "./api";
-import { canArrangeTeams, swapOptions, teamOfSeat } from "./teams";
+import type { PlayerView } from "./protocol";
+import { canArrangeTeams, influenceMark, inRangeNames, swapOptions, teamOfSeat } from "./teams";
 
 const seat = (n: number, name: string, extra: Partial<SeatInfo> = {}): SeatInfo =>
   ({ player_id: `p${n}`, name, seat: n, ...extra }) as SeatInfo;
@@ -44,5 +45,48 @@ describe("teams (#8521, ADR 0248)", () => {
       "Seat 2 · Team 1 · Bob",
       "Seat 3 · Team 2 · Carol",
     ]);
+  });
+});
+
+// #8605 (ADR 0250 §7): the Emperor board marks each opponent against the
+// viewer's range of influence (CR 801.2) and attackable neighbours (CR
+// 809.3c), as the server lists them.
+describe("influenceMark (#8605)", () => {
+  // Seats 0–2 team 1, 3–5 team 2; seat 1 and 4 the emperors.
+  const p = (i: number): PlayerView =>
+    ({
+      id: `p${i}`,
+      name: `P${i}`,
+      seat: i,
+      team: i < 3 ? 1 : 2,
+      emperor: i % 3 === 1,
+      range_of_influence: i % 3 === 1 ? 2 : 1,
+    }) as PlayerView;
+  const seats = [0, 1, 2, 3, 4, 5].map(p);
+  seats[2].in_range = ["p1", "p3"];
+  seats[2].attack_neighbours = ["p3"];
+  seats[1].in_range = ["p0", "p2", "p3", "p5"];
+  seats[1].attack_neighbours = [];
+
+  it("marks a general's neighbour attackable and the far emperor out of range", () => {
+    expect(influenceMark(seats, "p2", seats[3])).toBe("attackable");
+    expect(influenceMark(seats, "p2", seats[4])).toBe("out-of-range");
+  });
+  it("marks an emperor's reach without any attack", () => {
+    expect(influenceMark(seats, "p1", seats[3])).toBe("in-range");
+    expect(influenceMark(seats, "p1", seats[4])).toBe("out-of-range");
+  });
+  it("marks nothing on yourself, a teammate, for a spectator or off the variant", () => {
+    expect(influenceMark(seats, "p2", seats[2])).toBeNull();
+    expect(influenceMark(seats, "p2", seats[1])).toBeNull();
+    expect(influenceMark(seats, null, seats[3])).toBeNull();
+    const ffa = [
+      { id: "a", seat: 0 },
+      { id: "b", seat: 1 },
+    ] as PlayerView[];
+    expect(influenceMark(ffa, "a", ffa[1])).toBeNull();
+  });
+  it("names who is in a player's range, in seat order", () => {
+    expect(inRangeNames(seats, seats[1])).toEqual(["P0", "P2", "P3", "P5"]);
   });
 });

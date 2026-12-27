@@ -3377,6 +3377,24 @@ type PlayerView struct {
 	// above already carry the team's shared totals (CR 810.9a, 810.10a).
 	// Public.
 	Team int `json:"team,omitempty"`
+	// Emperor marks the player as their team's emperor at an Emperor
+	// table (CR 809.2, ADR 0250 §8); the team's other players are its
+	// generals. Omitted everywhere else. Public.
+	Emperor bool `json:"emperor,omitempty"`
+	// RangeOfInfluence is the player's range of influence in seats (CR
+	// 801.2, 809.3a): 2 for an emperor, 1 for a general, omitted at a
+	// table without limited ranges. Public.
+	RangeOfInfluence int `json:"range_of_influence,omitempty"`
+	// InRange lists, in seat order, the other players within this
+	// player's range of influence (CR 801.2, 801.2c: counted over the
+	// seats in the game as the turn began), omitted at a table without
+	// limited ranges (#8605, ADR 0250 §7). Public.
+	InRange []string `json:"in_range,omitempty"`
+	// AttackNeighbours lists the opponents this player may attack: those
+	// seated immediately next to them (CR 809.3c). Omitted at a table
+	// without the rule, and empty for an emperor between two generals.
+	// Public.
+	AttackNeighbours []string `json:"attack_neighbours,omitempty"`
 	// Coolness is the player's coolness, a percentage (Rainbow Dash, S82
 	// #5458): omitted at 0%. Public: every viewer gets the same number.
 	Coolness int `json:"coolness,omitempty"`
@@ -14071,6 +14089,10 @@ func viewOfPlayer(g *game.Game, p *game.Player, ids *idStrings) PlayerView {
 		Energy:                p.Energy,
 		Speed:                 p.Speed,
 		Team:                  p.Team,
+		Emperor:               g.IsEmperorLocked(p),
+		RangeOfInfluence:      g.RangeOfInfluenceLocked(p),
+		InRange:               g.InRangeIDsLocked(p),
+		AttackNeighbours:      g.AttackNeighbourIDsLocked(p),
 		Coolness:              p.Coolness,
 		HeadChef:              g.HeadChef != uuid.Nil && g.HeadChef == p.ID,
 		Guild:                 g.GuildForEffect(p.ID),
@@ -18329,6 +18351,9 @@ type TableSettingsView struct {
 	// TwoHeadedGiant is the Two-Headed Giant option (CR 810, ADR 0248):
 	// omitted when off. Fixed once the game is active.
 	TwoHeadedGiant bool `json:"two_headed_giant,omitempty"`
+	// Emperor is the Emperor option (CR 809, ADR 0250): omitted when off.
+	// Fixed once the game is active.
+	Emperor bool `json:"emperor,omitempty"`
 	// Format is the table's format (ADR 0222 §1): "standard", or
 	// omitted for Commander, the default, so a Commander table's wire
 	// is what it was. Fixed once the game is active.
@@ -18471,6 +18496,7 @@ func viewOfTableSettings(s game.TableSettings) *TableSettingsView {
 		Ranks:          s.Ranks,
 		Archenemy:      s.Archenemy,
 		TwoHeadedGiant: s.TwoHeadedGiant,
+		Emperor:        s.Emperor,
 		Format:         string(storedFormatOf(s)),
 		BestOf:         storedBestOfOf(s),
 		Casual:         s.Casual,

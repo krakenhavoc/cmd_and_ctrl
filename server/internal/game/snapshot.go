@@ -412,6 +412,12 @@ type GameSnapshot struct {
 	// (ADR 0248 §3). Additive within v9: absent means no teams.
 	Teams []TeamTotals `json:"teams,omitempty"`
 
+	// InfluenceSeats is Game.InfluenceSeats, the seats in the game as the
+	// turn began at an Emperor table (CR 801.2c, ADR 0250 §3). Additive
+	// within v9: absent means every seat still in the game, which is what
+	// the engine reads before a turn has recorded it.
+	InfluenceSeats SeatSet `json:"influenceSeats,omitempty"`
+
 	// TurnPlan / NextPhaseID are the rest of the turn (ADR 0059
 	// Decisions 3 and 10). Pure data, additive within v7. A file
 	// without them (written before the plan, or by an older binary)
@@ -1131,8 +1137,13 @@ type playerSnapshot struct {
 	CompletedDungeons  []string          `json:"completedDungeons,omitempty"`
 	AttemptedEmptyDraw bool              `json:"losesAtNextSba"`
 	CommanderCasts     map[uuid.UUID]int `json:"commanderCasts,omitempty"`
-	Counters           map[string]int    `json:"counters,omitempty"`
-	MaxHandSize        int               `json:"maxHandSize"`
+	// SignatureSpellOathbreakers is Player.SignatureSpellOathbreakers
+	// (#8561, partner Oathbreakers). Additive within v9: a file without
+	// it restores a player whose signature spells need any Oathbreaker
+	// of theirs, the one-Oathbreaker rule.
+	SignatureSpellOathbreakers map[uuid.UUID]uuid.UUID `json:"signatureSpellOathbreakers,omitempty"`
+	Counters                   map[string]int          `json:"counters,omitempty"`
+	MaxHandSize                int                     `json:"maxHandSize"`
 	// MaxHandSizeAt is the grant's timestamp (ADR 0113 §3, #2074).
 	// Additive within v7: a file without it restores a grant that
 	// sorts first.
@@ -3265,6 +3276,7 @@ func (g *Game) captureSnapshotEventsLocked(copyEvents bool) *GameSnapshot {
 	}
 	s.ExtraTurns = cloneExtraTurns(g.ExtraTurns)
 	s.Teams = append([]TeamTotals(nil), g.Teams...)
+	s.InfluenceSeats = g.InfluenceSeats
 	s.NextExtraRef = g.NextExtraRef
 	s.TurnPlan = clonePlan(g.TurnPlan)
 	s.NextPhaseID = g.NextPhaseID
@@ -4031,6 +4043,7 @@ func snapshotPlayer(p *Player, cen *ContinuationCensus) playerSnapshot {
 		CompletedDungeons:           append([]string(nil), p.CompletedDungeons...),
 		AttemptedEmptyDraw:          p.AttemptedEmptyDraw,
 		CommanderCasts:              copyIntMap(p.CommanderCasts),
+		SignatureSpellOathbreakers:  copyUUIDPairMap(p.SignatureSpellOathbreakers),
 		Counters:                    copyStringIntMap(p.Counters),
 		MaxHandSize:                 p.MaxHandSize,
 		MaxHandSizeAt:               p.MaxHandSizeAt,
@@ -4811,6 +4824,7 @@ func (s *GameSnapshot) restoreGame() *Game {
 
 	g.ExtraTurns = cloneExtraTurns(s.ExtraTurns)
 	g.Teams = append([]TeamTotals(nil), s.Teams...)
+	g.InfluenceSeats = s.InfluenceSeats
 	g.NextExtraRef = s.NextExtraRef
 	g.TurnPlan = clonePlan(s.TurnPlan)
 	g.NextPhaseID = s.NextPhaseID
@@ -5456,6 +5470,7 @@ func restorePlayer(p *playerSnapshot) *Player {
 	if out.CommanderCasts == nil {
 		out.CommanderCasts = make(map[uuid.UUID]int)
 	}
+	out.SignatureSpellOathbreakers = copyUUIDPairMap(p.SignatureSpellOathbreakers)
 	if len(p.LifeHistory) > 0 {
 		out.LifeHistory = make([]LifeChange, len(p.LifeHistory))
 		copy(out.LifeHistory, p.LifeHistory)

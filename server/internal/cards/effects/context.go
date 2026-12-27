@@ -482,15 +482,20 @@ func (c *Context) ManaSpentKnown() bool {
 	return c.Paid().Known()
 }
 
-// Opponents returns the IDs of every seated, non-eliminated player
-// other than the current item's controller, in seat order. "Each
-// opponent" effects (Exsanguinate) iterate this. Added in S20
-// sub-PR 3.
+// Opponents returns the IDs of every seated, non-eliminated opponent of
+// the current item's controller, in seat order. "Each opponent" effects
+// (Exsanguinate) iterate this. Added in S20 sub-PR 3.
+//
+// At a team table a teammate is not an opponent (CR 102.3; ADR 0248's
+// slice 2b). Under a limited range of influence (an Emperor table, ADR
+// 0250 §11) an opponent outside the controller's range is left out: the
+// effect can't affect them (CR 801.10) or read them (CR 801.11). At a
+// free-for-all table it is every other player, as before.
 func (c *Context) Opponents() []uuid.UUID {
 	me := c.Controller()
 	var out []uuid.UUID
 	for _, p := range c.Game.Seats {
-		if p == nil || p.Eliminated || p.ID == me {
+		if p == nil || p.Eliminated || p.ID == me || !c.Game.IsOpponent(me, p.ID) || !c.Game.WithinInfluenceLocked(me, p.ID) {
 			continue
 		}
 		out = append(out, p.ID)

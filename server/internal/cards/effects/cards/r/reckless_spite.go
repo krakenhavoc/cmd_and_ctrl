@@ -21,7 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "a684df3a-5441-4daa-86d1-c47a91b35e6a",
 		Name:         "Reckless Spite",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, DamagesController: 5}, // #8592: and its caster loses 5
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("two target nonblack creatures", effects.NonBlack()).WithCount(2, 2),
 		OnResolve: effects.ResolveSteps(

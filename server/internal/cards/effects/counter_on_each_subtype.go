@@ -56,9 +56,16 @@ func (s CounterOnEachOfTypeYouControl) Footprint() (game.FootprintStep, bool) {
 // already saved on a stack (Old Gnawbone, #8545) still restores them
 // whole. The footprint is the same: the event, too, is a constant of the
 // item.
+//
+// OrSourcePower reads the source's last-known power at resolution when the
+// item carries none, the reading a row used before it froze X (Elenda's
+// Hierophant, #8609), so an item saved on a stack before then still makes
+// its tokens. That power is the creature's as it last existed on the
+// battlefield (CR 603.10a), so it, too, is a constant of the item.
 type CreateTokensForItemAmount struct {
 	Template      game.Card
 	OrEventAmount bool
+	OrSourcePower bool
 }
 
 func (s CreateTokensForItemAmount) Apply(ctx *Context) error {
@@ -68,6 +75,11 @@ func (s CreateTokensForItemAmount) Apply(ctx *Context) error {
 	n := ctx.Item.Params.Amount
 	if n == 0 && s.OrEventAmount && ctx.Item.Trigger != nil {
 		n = ctx.Item.Trigger.Event.Amount
+	}
+	if n == 0 && s.OrSourcePower {
+		if info, ok := ctx.SourcePermanent(); ok {
+			n = info.Power
+		}
 	}
 	if n <= 0 {
 		return nil

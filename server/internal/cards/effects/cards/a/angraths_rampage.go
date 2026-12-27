@@ -25,9 +25,9 @@ func init() {
 		Name:         "Angrath's Rampage",
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
-			angrathsRampageMode("artifact", effects.Artifact()),
-			angrathsRampageMode("creature", effects.Creature()),
-			angrathsRampageMode("planeswalker", effects.Planeswalker()),
+			effects.ModeWithPurpose(angrathsRampageMode("artifact", effects.Artifact()), effects.ForTargets(game.TargetPurpose{Slot: 0, Sacrifices: "artifact"})),
+			effects.ModeWithPurpose(angrathsRampageMode("creature", effects.Creature()), effects.ForTargets(game.TargetPurpose{Slot: 0, Sacrifices: "creature"})),
+			effects.ModeWithPurpose(angrathsRampageMode("planeswalker", effects.Planeswalker()), effects.ForTargets(game.TargetPurpose{Slot: 0, Sacrifices: "planeswalker"})),
 		),
 	})
 }

@@ -81,9 +81,11 @@ func DoStepsOf(e Effect) ([]Applier, bool) {
 //     tail is a registered body the registry cannot read, so it is not on
 //     the list (#4253 retired the closure Then this line used to ask
 //     about; the keyed tail that replaced it is read the same way).
+//   - loyaltyOnEachGarruk: a loyalty counter on each Garruk the
+//     controller controls (#8616).
 func sourceBlindStep(a Applier) bool {
 	switch s := a.(type) {
-	case GainLife, DrawCards, MillCards, GetEnergy, CreateToken, BecomeTheMonarch:
+	case GainLife, DrawCards, MillCards, GetEnergy, CreateToken, BecomeTheMonarch, loyaltyOnEachGarruk:
 		return true
 	case Scry:
 		return s.ThenTail.IsZero()

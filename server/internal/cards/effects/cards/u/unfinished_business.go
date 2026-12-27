@@ -34,6 +34,7 @@ func init() {
 			effects.TargetCardInGraveyard("up to two target Aura and/or Equipment cards in your graveyard",
 				effects.YouOwn(), effects.Or(effects.HasSubtype("Aura"), effects.HasSubtype("Equipment"))).WithCount(0, 2),
 		),
+		Purpose: effects.ForTargets(effects.Reanimates(0)),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			g := ctx.Game
 			creature, ok := ctx.ClauseTarget(0)

@@ -1748,6 +1748,12 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		return castHarmful(card, cp, t) || p.castRemovesOwn(st, card, cp, t)
 	}, castEntry, card, card)
 	st.moveDraws, st.altPaid = 0, nil
+	// #8571 (player_harm_cast.go): a cast that only makes a player discard
+	// or lose life is still a spell aimed at a player.
+	harmV, harmShare, onlyHarm := p.playerHarmCast(st, card, targets, castEntry)
+	if onlyHarm {
+		targetV, targetsPriced = harmV, false
+	}
 	// #7186 (duel_burn.go): burn at a duel opponent's face it does not
 	// bring into reach keeps none of its picks' price.
 	if targetV > 0 && p.faceBurnOutOfReach(st, card, targets, castEntry) {
@@ -1762,6 +1768,9 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	if p.onlyRemovesOwn(st, card, cp, targets) || p.removesNothing(card, cp, targets) {
 		// #7631 (own_removal.go, up_to_removal.go): it does nothing else.
 		idleProxy = 1
+	}
+	if onlyHarm {
+		idleProxy = max(idleProxy, 1-harmShare)
 	}
 	// data35: an edict bullet at a player with nothing to sacrifice
 	// (edict_bullets.go).
@@ -1885,12 +1894,19 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 			// #7697: a team-pump sorcery that adds nothing is worth
 			// nothing, in place of the proxy (finisher_payment.go).
 			reason = "cast team pump"
+		} else if p.signaturePumpShortOfKill(st, card, cp.FromZone) {
+			// #8615 (signature_spell_pump.go): nor has a signature
+			// spell's team pump short of a kill, which spends no card.
+			reason = "cast team pump"
 		} else if !giftOnly {
 			// judged52: a spell that only helps another player's
 			// permanents keeps none of its own value (helpful_cast_pick.go).
 			// #7635: a face-down cast at the body it turns up as
 			// (face_down_counters.go).
 			effectV = p.resolvedValueFor(st, p.faceDownBody(st, card, cp), cp.XValue, ps, false, len(targets) > 0)
+			// #8613 (counter_paid_proxy.go): a counter's proxy is the
+			// mana it pays.
+			effectV -= p.counterUnpaidProxy(st, card, cp, ps)
 			v += effectV
 		}
 		// #6594: a team pump on the card is worth the attack it makes
@@ -1916,7 +1932,7 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		finisherWhy += deckWhy
 		// #8338: and each venture, at the room it would enter
 		// (venture_value.go).
-		v += p.ventureCastValue(st, card)
+		v += p.ventureCastValue(st, card, cp)
 		// #8338: and the initiative its spell text takes
 		// (initiative_rows.go).
 		v += p.initiativeSpellValue(st, card)
@@ -1962,6 +1978,9 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 			v += p.attackDoublingValue(st, card, cp.XValue)
 			// #8173: what its anthem adds to the board (hand_anthem.go).
 			v += p.handAnthemValue(st, card)
+			// #8402: what a Background gives the commander creature it
+			// goes on (commander_grant.go).
+			v += st.commanderGrantCast(p.cfg, card)
 		}
 		// #6696: what the cast sets off on the bot's board (cast_engines.go).
 		v += st.castPayoffs(p.cfg, card)
@@ -2017,8 +2036,9 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		// #8130 (wipe_reserve_pressure.go): less of it, the more of the
 		// bot's life the board it takes could swing for.
 		// #8470 (wipe_outs.go): and less again, the likelier the bot's
-		// own library gives it another wipe.
-		v -= st.wipeReserve(p.cfg, ps.sweeps) * st.wipeReserveShare(p.cfg, ps.sweeps, cp.XValue, ps.sweepSpares) * st.wipeOutsShare(p.cfg)
+		// own library gives it another wipe. #8588: and none of it
+		// when a second wipe, or a tutor for one, is in its hand.
+		v -= st.wipeReserve(p.cfg, ps.sweeps) * st.wipeReserveShare(p.cfg, ps.sweeps, cp.XValue, ps.sweepSpares) * st.wipeOutsShare(p.cfg) * st.wipeHandOutShare(p.cfg, cp.InstanceID)
 		// #6712 (sweep_drains.go): and what the deaths drain from the bot.
 		if p.cfg.PriceSweeps && len(ps.sweeps) > 0 {
 			if dv, refuse := p.sweepDrainCost(st, ps.sweeps, cp.XValue); refuse {
@@ -2064,6 +2084,14 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		// graveyard with nothing there to return.
 		if st.ownReturnEmpty(p.cfg, card) {
 			return emptyReturnValue, "cast declined: its graveyard holds nothing it returns"
+		}
+		// #8541 (top_creature_return.go): Corpse Dance's top creature
+		// card, or nothing to return.
+		if g, ok := p.topCreatureReturn(st, card); ok {
+			if g == nil {
+				return emptyReturnValue, "cast declined: its graveyard holds no creature card to return"
+			}
+			v += p.topCreatureTurnValue(st, g)
 		}
 		// #8414 (empty_cast.go): an "up to" spell cast with no target.
 		if untargetedEmptyCast(p.cfg, card, cp) {
@@ -2650,7 +2678,8 @@ func (st *state) opponentsChoiceValue(cfg Config, controller string, targets []t
 	var v float64
 	for _, t := range targets {
 		if t.Kind == "card" {
-			if c := st.bf[t.ID]; c != nil && c.Controller == st.me {
+			// data119 (team_losses.go): the teammate's loss is the bot's.
+			if c := st.bf[t.ID]; c != nil && (c.Controller == st.me || (cfg.TeamLosses && st.mate(c.Controller))) {
 				// #7749: a tapped land it loses for good untaps next turn.
 				v -= st.permanentValue(untappedLoss(cfg, c))
 				continue
@@ -2686,6 +2715,11 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 		if cfg.PriceCombatDoom && st.combatDoomedAtNothing(c, cfg.CombatDoomFreesAttackers) {
 			// #7099 (combat_doom.go): this combat already kills it.
 			return 0
+		}
+		if v, ok := st.leavingTargetValue(cfg, c); ok {
+			// #8591 (removal_leaving.go): a delayed trigger takes it away
+			// this turn.
+			return v
 		}
 		// #7070 (stack_sweep.go): what a sweep on the stack leaves.
 		left := st.sweepLeaves(cfg, c)
@@ -2724,6 +2758,8 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 		base += st.clockShield(cfg, c)
 		// #7214 (lord_anthem.go): what a lord's anthem gives.
 		base += st.anthemLoss(cfg, c)
+		// #8402 (commander_grant.go): what a Background gives.
+		base += st.commanderGrantLoss(cfg, c)
 		// #8103 (rock_removal_turns.go): a rock's mana over the rounds left.
 		base = max(base, st.rockRemovalFloor(cfg, c))
 		// #6699 (mana_denial.go): mana its controller has nothing to

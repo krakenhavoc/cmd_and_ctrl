@@ -1,6 +1,7 @@
 package teststo
 
 import (
+	"errors"
 	"testing"
 
 	"github.com/google/uuid"
@@ -59,8 +60,8 @@ func TestVitoBesideSanguineBondDoesNotAsk(t *testing.T) {
 }
 
 // Where the order shows, the prompt stays: an opponent the first loss can
-// take out of the game, Exquisite Blood turning the loss into a gain that
-// Vito and Bond see again, and a gain in the batch that Vito watches.
+// take out of the game, and Exquisite Blood turning the loss into a gain
+// that Vito and Bond see again.
 func TestGainDrainStillAsksWhereTheOrderShows(t *testing.T) {
 	for _, c := range []struct {
 		name  string
@@ -77,17 +78,6 @@ func TestGainDrainStillAsksWhereTheOrderShows(t *testing.T) {
 			effectstest.PushCatalogPermanent(g, me.ID, "Sanguine Bond", "Enchantment", sanguineBond8064Oracle, false)
 			effectstest.PushCatalogPermanent(g, me.ID, "Exquisite Blood", "Enchantment", exquisiteBlood8064Oracle, false)
 		}, func(g *game.Game, me, _ *game.Player) { gain8064(g, me.ID, 3) }},
-		{"Cruel Celebrant's gain beside Vito", func(g *game.Game, me, opp *game.Player) {
-			effectstest.PushCatalogPermanent(g, me.ID, "Vito, Thorn of the Dusk Rose", "Legendary Creature — Vampire Cleric", vito8064Oracle, false)
-			effectstest.PushCatalogPermanent(g, me.ID, "Sanguine Bond", "Enchantment", sanguineBond8064Oracle, false)
-			effectstest.PushCatalogPermanent(g, me.ID, "Cruel Celebrant", "Creature — Vampire", cruelCelebrant8064Oracle, false)
-		}, func(g *game.Game, me, opp *game.Player) {
-			// One gain puts Vito's and Bond's losses on the stack; a death
-			// beside it would batch Celebrant's gain, which both watch.
-			bear := effectstest.PushCatalogPermanent(g, me.ID, "Bear", "Creature — Bear", "", false)
-			gain8064(g, me.ID, 1)
-			wipe(g, bear)
-		}},
 	} {
 		g := effectstest.NewCatalogGame(t)
 		me, opp := g.Seats[0], g.Seats[1]
@@ -100,4 +90,37 @@ func TestGainDrainStillAsksWhereTheOrderShows(t *testing.T) {
 			t.Logf("%s: %q", c.name, ch.TriggerOrderWhy)
 		}
 	}
+}
+
+// A gain in the batch that Vito and Sanguine Bond watch: Cruel
+// Celebrant's drain beside their losses from an earlier gain. Since #8553
+// their triggers off Celebrant's gain are read as more items of the
+// batch: losses to opponents, which commute with the rest while nobody
+// can reach 0.
+func TestCelebrantsGainBesideVitoAndBondDoesNotAsk(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	effectstest.AdvanceToMain(t, g)
+	effectstest.PushCatalogPermanent(g, me.ID, "Vito, Thorn of the Dusk Rose", "Legendary Creature — Vampire Cleric", vito8064Oracle, false)
+	effectstest.PushCatalogPermanent(g, me.ID, "Sanguine Bond", "Enchantment", sanguineBond8064Oracle, false)
+	effectstest.PushCatalogPermanent(g, me.ID, "Cruel Celebrant", "Creature — Vampire", cruelCelebrant8064Oracle, false)
+	bear := effectstest.PushCatalogPermanent(g, me.ID, "Bear", "Creature — Bear", "", false)
+	gain8064(g, me.ID, 1)
+	wipe(g, bear)
+	for i := 0; i < 64; i++ {
+		if ch := effectstest.TriggerOrderPrompt(g); ch != nil {
+			t.Fatalf("asked for an order: %q", ch.TriggerOrderWhy)
+		}
+		if effectstest.LatestPickTarget(g, me.ID) != nil {
+			effectstest.PickPlayer(t, g, me.ID, opp.ID)
+			continue
+		}
+		if effectstest.StackFullyEmpty(g) {
+			return
+		}
+		if err := g.PassPriority(); err != nil && !errors.Is(err, game.ErrChoicePending) {
+			t.Fatal(err)
+		}
+	}
+	t.Fatal("the batch did not settle")
 }

@@ -2,6 +2,7 @@ package cardsd
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Deception — Sorcery {2}{B}
@@ -19,6 +20,7 @@ func init() {
 		Name:         "Deception",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
+		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 2}),
 		OnResolve:    effects.MindRotOnResolve,
 	})
 }

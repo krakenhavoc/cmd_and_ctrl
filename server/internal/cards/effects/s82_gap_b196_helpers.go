@@ -108,7 +108,7 @@ func GapB196PraesidiumProtectiva(g *game.Game, item *game.StackItem) error {
 
 // GapB196CommandersYouControl is the scope of "commanders you control".
 func GapB196CommandersYouControl(target *game.Card, _ *game.Game, source *game.Card) bool {
-	return target.IsCommander && target.Controller == source.Controller
+	return target.CommanderForEffect() && target.Controller == source.Controller
 }
 
 // AddTheArtifactTypeOnce is the layer 4 body of "<these> are artifacts in

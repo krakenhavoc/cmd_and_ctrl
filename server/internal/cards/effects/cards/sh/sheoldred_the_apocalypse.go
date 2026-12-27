@@ -1,8 +1,6 @@
 package cardssh
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -37,8 +35,8 @@ func init() {
 			effects.WheneverYouDraw("Sheoldred, the Apocalypse — you gain 2 life", effects.Do(effects.GainLife{Amount: 2})),
 			{
 				Watches: []game.EventKind{game.EventDrawCard},
-				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-					return ev.Actor != uuid.Nil && ev.Actor != source.Controller
+				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+					return effects.ActorIsAnOpponent(ev, source, g)
 				},
 				Key: "Sheoldred, the Apocalypse — an opponent loses 2 life",
 				// #6626: once per card an opponent draws, that opponent

@@ -31,7 +31,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WardGranted(effects.WardMana("{2}"), "Codsworth, Handy Helper — commanders you control have ward {2}",
 				func(target *game.Card, _ *game.Game, source *game.Card) bool {
-					return target.IsCommander && target.Controller == source.Controller
+					return target.CommanderForEffect() && target.Controller == source.Controller
 				}),
 		},
 		ManaAbilities: []effects.ManaAbility{{

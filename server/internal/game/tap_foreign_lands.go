@@ -68,6 +68,10 @@ func (g *Game) tapsForeignLand(player uuid.UUID, source Card, zone ZoneKind, ab 
 // The one gate ActivateManaAbility, the enumerator and the view share.
 // Caller must hold g.mu.
 func (g *Game) MayActivateManaLocked(player uuid.UUID, source Card, zone ZoneKind, ab ManaAbilityShape) bool {
+	// CR 801.6, as for MayActivateForEffect.
+	if !g.objectWithinInfluenceLocked(player, &source, zone) {
+		return false
+	}
 	return MayActivateMana(player, source, zone, ab) || g.tapsForeignLand(player, source, zone, ab) ||
 		// S11-13: an opponent's artifact, as though `player` controlled
 		// it (opponents_artifact_activation.go).

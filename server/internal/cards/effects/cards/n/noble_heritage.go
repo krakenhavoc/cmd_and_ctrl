@@ -31,6 +31,8 @@ func init() {
 		OracleID:     "2e342aa3-2590-4b59-852a-9adb31bafe5c",
 		Name:         "Noble Heritage",
 		Completeness: effects.CompletenessFull,
+		// #8402: what the grant gives a commander creature, for a bot.
+		Purpose: game.Purpose{CommanderGrant: &game.CommanderGrant{AsItEnters: true, Does: &game.Purpose{Fires: game.FiresYourUpkeep, TargetCounters: 2}}},
 		Grants: []effects.AbilityGrant{{
 			Key: nobleHeritageGrant,
 			Triggered: []game.TriggeredAbility{
@@ -44,7 +46,7 @@ func init() {
 		}},
 		Static: []game.StaticAbility{
 			effects.GrantAbilities(func(target *game.Card, _ *game.Game, source *game.Card) bool {
-				return target.IsCreature() && target.IsCommander && target.CommanderPlayer() == source.Controller
+				return target.IsCreature() && target.CommanderForEffect() && target.CommanderPlayer() == source.Controller
 			}, nobleHeritageGrant),
 		},
 	})

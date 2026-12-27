@@ -43,7 +43,19 @@ func (p *Policy) blockSalvage(st *state, atk *protocol.CardView, have, gang, add
 		v += h
 		why += ", stops its hit trigger"
 	}
-	if len(adding) != 1 || len(kept) > 0 || !p.cfg.BlockSpendsSaves || !containsCard(p.blockLosses(st, atk, gang), adding[0]) {
+	if len(adding) != 1 || len(kept) > 0 || !p.cfg.BlockSpendsSaves {
+		return v, why
+	}
+	if !containsCard(p.blockLosses(st, atk, gang), adding[0]) {
+		// #8583 (pump_block_kill.go): a lone blocker that lives anyway,
+		// made a kill by a pump in hand.
+		if p.cfg.PumpKillsAfterBlocks && len(have) == 0 && !gangKills(atk, gang) {
+			if kv, ok := p.pumpKillValue(st, atk, adding[0]); ok {
+				if s := kv - st.w.Hand; s > 0 {
+					return v + s, why + ", kills with a pump in hand"
+				}
+			}
+		}
 		return v, why
 	}
 	lost := p.blockLossValue(st, atk, gang) - p.blockLossValue(st, atk, have) + p.cardTradeCost(st, atk, gang, have, desperate)

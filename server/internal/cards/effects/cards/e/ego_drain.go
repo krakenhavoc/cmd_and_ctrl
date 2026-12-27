@@ -31,6 +31,7 @@ func init() {
 		Name:         "Ego Drain",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
+		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 1}),
 		// The exile from your hand waits for the choice from the revealed hand (CR 608.2c, #4155).
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(effects.ChooseNonlandFromTargetedHand),

@@ -25,7 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "ab1379b7-0016-4d2a-a83b-952666e43b89",
 		Name:         "Hymn of the Faller",
-		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerValue}, // #7971
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerValue, DamagesController: 1}, // #7971; #8592: you lose 1
 		Completeness: effects.CompletenessFull,
 		OnResolve: effects.ResolveSteps(
 			effects.Surveil{N: 1},

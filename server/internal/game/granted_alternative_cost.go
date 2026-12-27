@@ -279,7 +279,7 @@ func (gr GrantedAlternativeCost) covers(g *Game, caster uuid.UUID, card Card) bo
 	if !gr.Spells.Matches(card) {
 		return false
 	}
-	if gr.CommandersYouOwn && (!card.IsCommander || card.Owner != caster) {
+	if gr.CommandersYouOwn && (!card.CommanderForEffect() || card.Owner != caster) {
 		return false
 	}
 	// "a spell you cast that you don't own" (Grenzo, Crooked Jailer, S7-05):
