@@ -1017,6 +1017,14 @@ type FootprintStep struct {
 	// ManaPick marks a FootprintAddMana step whose colour is picked as
 	// the item resolves ("one mana of any color", #8463).
 	ManaPick bool
+	// PerAttacker marks a FootprintAddMana step that adds its N mana once
+	// for each attacking creature, whoever controls it, counted as the
+	// item resolves (Tesak, Judith's Hellhound's "add {R} for each
+	// attacking creature", #8729). The whole set of attackers is read as
+	// FootprintPumpOtherAttackers reads it, the item's source included:
+	// a token created attacking, an attacker removed and a player who
+	// leaves all change the count.
+	PerAttacker bool
 	// Attacking narrows a FootprintCounterOnEachCreature step to the
 	// attacking creatures the item's controller controls (Drana,
 	// Liberator of Malakir, #8461). A permanent put onto the battlefield
@@ -4485,6 +4493,9 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		// ends (CR 106.4): no described step reads or spends a pool, and
 		// a "whenever mana is added" watcher is the reactor rule's (#8463).
 		if s.N <= 0 || g.effectManaReplacedLocked(you, t.SourceCardID) {
+			return false
+		}
+		if s.PerAttacker && !g.addAttackerSetReadLocked(a, t, false) {
 			return false
 		}
 		a.manaPools[you] = true

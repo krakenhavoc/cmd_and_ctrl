@@ -143,16 +143,32 @@ func (g *Game) hiddenCardReactsFromGraveyardLocked(you uuid.UUID) bool {
 //
 // Caller must hold g.mu.
 func (g *Game) addPumpOtherAttackersLocked(a *triggerAccess, t *StackItem) bool {
+	return g.addAttackerSetReadLocked(a, t, true)
+}
+
+// addAttackerSetReadLocked adds the read of the whole set of attacking
+// creatures, whoever controls them, as the item resolves: each attacker is
+// read, every player still in the game is read (who leaves takes their
+// attackers with them and ends the attacks at them), whether each is a
+// creature is read through the layers, and the set is read
+// (allAttackersRead), so an item that puts a creature onto the battlefield
+// attacking joins it only if it resolves first. With pump, each attacking
+// creature but the item's source is pumped too (FootprintPumpOtherAttackers);
+// without, the source is read with the rest ("add {R} for each attacking
+// creature", FootprintAddMana with PerAttacker, #8729).
+//
+// Caller must hold g.mu.
+func (g *Game) addAttackerSetReadLocked(a *triggerAccess, t *StackItem, pump bool) bool {
 	if g.Battlefield == nil {
 		return false
 	}
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
-		if c.InstanceID == t.SourceCardID || c.AttackingTarget == uuid.Nil {
+		if c.AttackingTarget == uuid.Nil || (pump && c.InstanceID == t.SourceCardID) {
 			continue
 		}
 		a.reads[c.InstanceID] = true
-		if c.IsCreature() {
+		if pump && c.IsCreature() {
 			a.pumped[c.InstanceID] = true
 		}
 	}
