@@ -42,6 +42,7 @@
   import type { CardView } from "../../protocol";
   import { cancelAction, confirmAction } from "../../dock";
   import { keepStepFocus } from "../../keepFocus";
+  import { zoomKey } from "../../touchInspect";
   import DockSheet from "./DockSheet.svelte";
   import {
     counterChoiceKey,
@@ -189,7 +190,7 @@
     {:else}
       <ul class="prompt-options">
         {#each choices as c (counterChoiceKey(c))}
-          <li>
+          <li use:zoomKey={board.find((b) => b.instance_id === c.cardID)}>
             {#if multi}
               <div class="prompt-opt stepper-row">
                 <span class="name">{nameOf(c.cardID)}</span>

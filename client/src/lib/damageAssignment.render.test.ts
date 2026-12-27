@@ -21,7 +21,14 @@ import { L } from "./labels";
 import { defaultSettings, settings } from "./settings";
 import type { ActionType, CardView, DamageAssignmentView, GameView } from "./protocol";
 import { click, cleanup, flushSync, render } from "./test/render.svelte";
-import { barPrimary, dockDialog, dockTestView, nameOf, sheetPanel } from "./test/dockView";
+import {
+  barPrimary,
+  dockDialog,
+  dockTestView,
+  nameOf,
+  pressKey,
+  sheetPanel,
+} from "./test/dockView";
 
 class FakeObserver {
   observe(): void {}
@@ -178,6 +185,33 @@ describe("the damage sheet, with auto-assign off", () => {
     expect(numbers(sheet)).toEqual([4, 3, 2, 35]);
     click(barPrimary()!);
     expect(sent[0].params?.trample_to_player).toBe(35);
+  });
+
+  it("Enter in a number field deals the damage once it is all assigned (#9286)", () => {
+    const sent = mountSheet(view());
+    const fields = [...sheetPanel()!.querySelectorAll<HTMLInputElement>('input[type="number"]')];
+    const type = (el: HTMLInputElement, n: number) => {
+      el.focus();
+      el.value = String(n);
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+      flushSync();
+    };
+    type(fields[2], 1);
+    expect(barPrimary()!.disabled).toBe(true);
+    pressKey("Enter", fields[2]);
+    expect(sent).toEqual([]);
+    type(fields[2], 2);
+    pressKey("Enter", fields[2]);
+    expect(sent).toHaveLength(1);
+    expect(sent[0].params?.trample_to_player).toBe(35);
+  });
+
+  it("and in the field for the player too", () => {
+    const sent = mountSheet(view());
+    const over = [...sheetPanel()!.querySelectorAll<HTMLInputElement>('input[type="number"]')][3];
+    over.focus();
+    pressKey("Enter", over);
+    expect(sent).toHaveLength(1);
   });
 
   it("draws nothing on a card that is not in the assignment", () => {

@@ -229,7 +229,9 @@
   import { lastGameText, matchOf, poolOf, scoreLine, sideboardingOf } from "../lib/match";
   import BotFeed from "../lib/components/BotFeed.svelte";
   import Icon from "../lib/components/Icon.svelte";
+  import { keepFocus } from "../lib/keepFocus";
   import {
+    back as backTargeting,
     cancel as cancelTargeting,
     confirm as confirmTargeting,
     pickPlayer as pickTargetPlayer,
@@ -3286,6 +3288,11 @@
       ? targetingRequest($targeting, view, {
           onDone: confirmTargeting,
           onCancel: cancelTargeting,
+          onBack: () => {
+            // #9286: the first step has no Back. The focus goes to Done.
+            keepFocus(() => document.querySelector<HTMLElement>(".action-dock .request-primary"));
+            backTargeting();
+          },
           // #4435: the legal players as buttons, for a player the board
           // hides behind a dialog or the hand.
           onPlayer: playerRowOn ? pickTargetPlayer : undefined,

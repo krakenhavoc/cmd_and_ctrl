@@ -23,6 +23,7 @@
   import PickName from "./PickName.svelte";
   import { confirmAction } from "../../dock";
   import { L } from "../../labels";
+  import { zoomKey } from "../../touchInspect";
   import DockSheet from "./DockSheet.svelte";
 
   interface Props {
@@ -111,6 +112,7 @@
         <button
           type="button"
           class="card-pick"
+          use:zoomKey={c}
           class:selected={selected.has(c.instance_id)}
           disabled={!selected.has(c.instance_id) && selected.size >= owedCount}
           onclick={() => toggle(c.instance_id)}

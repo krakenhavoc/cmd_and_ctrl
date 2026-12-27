@@ -2501,12 +2501,15 @@
   // #1563: a divided step with two or more picks asks for the shares
   // first (CR 601.2d — the division is announced with the targets),
   // and the walk carries on from confirmDivision.
-  function stepOrFire(state: TargetingState): void {
+  //
+  // #9286: `prev` is the step Back returns to from the next one: this
+  // step, or for a step answered for the player the one before it.
+  function stepOrFire(state: TargetingState, prev: TargetingState | null = state): void {
     if (needsDivision(state)) {
       dividePrompt = state;
       return;
     }
-    continueWalk(state);
+    continueWalk(state, prev);
   }
 
   // dividePrompt is the walk paused on a divided step's shares; the
@@ -2529,7 +2532,7 @@
     const state = dividePrompt;
     dividePrompt = null;
     if (!state) return;
-    continueWalk(withDivision(state, dist));
+    continueWalk(withDivision(state, dist), state);
   }
 
   // S82 GAP12: the walk paused on dividing a sacrificed creature's
@@ -2574,8 +2577,8 @@
     fireTargets(p.state, p.targets);
   }
 
-  function continueWalk(state: TargetingState): void {
-    const next = advance(state);
+  function continueWalk(state: TargetingState, prev: TargetingState | null): void {
+    const next = advance(state, prev);
     if (next) {
       targeting.set(next);
       return;
@@ -2615,7 +2618,7 @@
     if (!ref) return;
     autoPicked = t;
     if (t.choiceID) autoAnswered.add(t.choiceID);
-    stepOrFire({ ...t, picked: [ref] });
+    stepOrFire({ ...t, picked: [ref] }, t.prev ?? null);
   });
   // The kept target is forgotten once no prompt could use it.
   $effect(() => {
@@ -4910,10 +4913,10 @@
     const verb = item.kind === "spell" ? "counter_spell" : "counter_ability";
     guardedSendAction(verb, { instance_id: item.id });
   }
+  const onCounterItem = $derived(isSpectator || $targeting ? undefined : counterStackItem);
 </script>
 
 <svelte:window onkeydown={onExpandKey} />
-  const onCounterItem = $derived(isSpectator || $targeting ? undefined : counterStackItem);
 
 <!-- One seat's PlayerPanel, on the table or (ADR 0120 §3) a second time
      in the expanded overlay, with exactly the same props and handlers, so
@@ -5927,9 +5930,7 @@
        "you may attach it to a creature" as it turns face up. -->
   <SacrificeCostModal
     source={morphSpecialPrompt?.card ?? null}
-    label={morphSpecialPrompt?.stage === "attach"
-      ? "a creature to attach it to"
-      : "another creature"}
+    label={morphSpecialPrompt?.stage === "attach" ? "a creature" : "another creature"}
     options={morphSpecialOptions}
     count={1}
     min={morphSpecialPrompt?.stage === "attach" ? 0 : 1}
@@ -5942,9 +5943,9 @@
   <SacrificeCostModal
     source={morphCostPrompt && morphCostPrompt.stage !== "discard" ? morphCostPrompt.card : null}
     label={morphCostPrompt?.stage === "copy"
-      ? "a creature to become a copy of"
+      ? "another creature"
       : morphCostPrompt?.row.return_sacrifices
-        ? "permanents you control to sacrifice"
+        ? "permanents you control"
         : "Islands you control"}
     options={morphCostOptions}
     count={morphCostPrompt?.stage === "return" ? (morphCostPrompt.row.return_count ?? 1) : 1}

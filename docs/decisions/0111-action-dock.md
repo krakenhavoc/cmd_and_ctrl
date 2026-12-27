@@ -514,3 +514,13 @@ While a `flow` request with a Cancel or Back is open, Undo now presses that butt
 ## Amendment: a new question under a focused button (#9285)
 
 2026-12-27. Two questions in a row are drawn with the same buttons, so the focused **Done** of one became the **Shuffle** of the next, and a second Enter answered it. When a new question opens while the focus is on a button of the last one, the focus goes to the question's dialog, also for a request that otherwise focuses its primary, and the question is read out. A question is told from the last by its `key`, the pending choice's ID, because two of the same trigger ask in the same words. The same question redrawn moves nothing.
+
+---
+
+## Amendment: one step back, and reading a card in a prompt (#9286)
+
+2026-12-27. §6 gave the targeting request Done and Cancel, so a wrong first pick in a spell with several targets cost the whole cast.
+
+- **Back, beside Cancel, from the second target step on.** It reopens the step before with its picks still chosen: Done keeps them, and another pick replaces them. A step the player was never asked (nothing legal, or one target picked for them) is passed over. Later picks and a division already announced are dropped. Back has no key: Escape and Undo still back out of the whole cast (#8909).
+- **Z reads a card in a prompt**, on a pick or on a row's buttons, as it does on the board. Escape or Z closes the zoom and does nothing else, so the prompt under it stays open.
+- **Enter in a combat damage number field deals the damage** once it is all assigned, as Enter does elsewhere in that sheet.

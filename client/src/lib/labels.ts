@@ -1463,6 +1463,13 @@ export const LABEL_SPECS = {
     owners: ["lib/targetingDock.ts"],
     doc: "a card-set pick answered by clicking permanents on the board (#2394)",
   }),
+  targetBack: label({
+    name: "Back",
+    kind: "text",
+    role: "button",
+    owners: ["lib/targetingDock.ts"],
+    doc: "#9286: beside Cancel from the second target step on: reopens the step before it with its picks still chosen",
+  }),
   showAsList: label({
     name: "Show as list",
     kind: "text",
