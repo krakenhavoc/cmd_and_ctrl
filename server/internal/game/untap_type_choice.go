@@ -182,13 +182,11 @@ func untapTypeChoiceAnswered(g *Game, r OptionPicked) error {
 // true), otherwise the whole set untaps at once.
 //
 // Caller must hold g.mu in write mode.
+//
+// CR 502.3 under shared team turns (ADR 0248 §7, team_untap.go): each
+// active player determines which of the permanents they control untap,
+// the active seat first, so the question may be asked of each of them in
+// turn before the whole set untaps.
 func (g *Game) determineUntapLocked(activePlayer uuid.UUID, ids []uuid.UUID) (paused bool) {
-	if plan := g.untapChoicePlanLocked(activePlayer, ids); plan != nil {
-		g.queueUntapChoiceLocked(activePlayer, plan)
-		return true
-	}
-	for _, id := range ids {
-		g.untapPermanentByIDLocked(id)
-	}
-	return false
+	return g.determineUntapForLocked(g.untapDeterminersLocked(activePlayer), ids)
 }

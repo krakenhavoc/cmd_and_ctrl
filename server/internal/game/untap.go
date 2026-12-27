@@ -1023,8 +1023,8 @@ func (g *Game) performUntapStepLocked(seat int) (paused bool) {
 	ids := g.untapStepSetLocked(activePlayer)
 	// CR 805.4 (ADR 0248 §7): it is the team's untap step, so each
 	// teammate's permanents untap too (their phasing first, as above).
-	// The CR 502.3 determination below is asked of the active seat for
-	// the whole set.
+	// The CR 502.3 determination below is asked of each active player
+	// for the permanents they control (team_untap.go).
 	for _, q := range g.activeTeammatesLocked() {
 		g.performPhasingLocked(q.ID)
 		g.RecomputeLayersIfStaleLocked()
