@@ -338,6 +338,17 @@ type LethalConfig struct {
 	// lethal that OneDrawFromLethal prices at the full lethal-threat
 	// level.
 	OneDrawLethalShare float64
+	// OneDrawFromTrackLethal is OneDrawFromLethal on the other two ways
+	// the bot dies (one_draw_tracks.go, #8923): an opposing commander
+	// whose next hit past the bot's blockers reaches lethal commander
+	// damage, and a creature without which its seat's infect and toxic
+	// swing no longer reaches the poison limit, are priced at least
+	// LethalClockFloor; one pump short, at LethalClockFloor times
+	// min(1, chance / OneDrawLethalShare), with the chance of a pump read
+	// from public information only. Off (the baseline and
+	// `heuristic-without:OneDrawFromTrackLethal`) a commander was priced
+	// only once its unblocked hit was lethal, and poison not at all.
+	OneDrawFromTrackLethal bool
 	// TrimLethalPush aims an all-in swing at one seat and stops adding
 	// attackers once the ones declared at it kill it on their own
 	// (lethal_push.go, #3615): the bot sent its whole team at a seat
@@ -640,6 +651,8 @@ func lethalDefaults(c *LethalConfig) {
 	// card short, from public information.
 	c.OneDrawFromLethal = true
 	c.OneDrawLethalShare = oneDrawLethalShare
+	// #8923: and on the commander-damage and poison tracks.
+	c.OneDrawFromTrackLethal = true
 	// #6773: the least power that makes the kill.
 	c.PushLeastPower = true
 	c.PushOverkill = 0.05
@@ -765,6 +778,7 @@ func lethalBaseline(c *LethalConfig) {
 	c.CommanderSwingLethal = false
 	c.OneDrawFromLethal = false
 	c.OneDrawLethalShare = 0
+	c.OneDrawFromTrackLethal = false
 	c.TrimLethalPush = false
 	c.PushLeastPower = false
 	c.PushOverkill = 0
