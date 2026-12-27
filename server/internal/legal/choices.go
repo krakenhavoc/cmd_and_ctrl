@@ -1426,6 +1426,8 @@ func (e *enumerator) choiceMoves() bool {
 					e.addChoice(c, reason+": bottom "+cardName(g, id), p)
 				}
 			}
+			// #9141: the seat's ranked answers (scry_order.go).
+			e.rankedScryAnswers(c, reason, cards, base)
 
 		case game.PendingChoiceSurveil:
 			// Same permutation shape as scry, with "bottom" replaced
@@ -1456,6 +1458,8 @@ func (e *enumerator) choiceMoves() bool {
 					e.addChoice(c, reason+": "+cardName(g, id)+" to graveyard", p)
 				}
 			}
+			// #9141: the seat's ranked answers (scry_order.go).
+			e.rankedScryAnswers(c, reason, cards, base)
 
 		case game.PendingChoiceRedistributeLife:
 			// #5537: "redistribute any number of players' life totals".

@@ -464,6 +464,13 @@ type CardFlowConfig struct {
 	// (search_order.go, #8264). Off (the baseline) they are the first
 	// twelve in reveal order.
 	LookOrderByPick bool
+	// ScryKeepsByRank ranks the cards a scry or a surveil shows by the
+	// price of keeping each, so the enumerator also offers "keep the k
+	// best, best first, the rest away" for each k, and prices the kept
+	// order by the card drawn next (scry_rank.go, #9141). Off (the
+	// baseline) a scry keeps its cards in the order seen and sends at
+	// most one of three or more away.
+	ScryKeepsByRank bool
 	// LookPickDrawPunish charges a draw spell taken from a look into the
 	// bot's hand for the life its draws cost while an opponent's
 	// permanent punishes each draw (library_pick.go, #8264).
@@ -569,6 +576,8 @@ func cardFlowDefaults(c *CardFlowConfig) {
 	c.SearchOrderByPick = true
 	// #8264: and a look that takes two, with its draws' life charged.
 	c.LookOrderByPick = true
+	// #9141: and a scry keeps its best card on top.
+	c.ScryKeepsByRank = true
 	c.LookPickDrawPunish = true
 	// #8393: Mystic Forge's top-of-library casts.
 	c.PriceTopOfLibraryPlay = true
@@ -724,6 +733,7 @@ func cardFlowBaseline(c *CardFlowConfig) {
 	c.PriceLibraryExileCost = false
 	c.SearchOrderByPick = false
 	c.LookOrderByPick = false
+	c.ScryKeepsByRank = false
 	c.LookPickDrawPunish = false
 	c.PriceTopOfLibraryPlay = false
 	// #2680 and #2678: puts from hand, own-permanent picks and extra
