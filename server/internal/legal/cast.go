@@ -1858,7 +1858,7 @@ modeLoop:
 					// cracked for its {U} (it may still tap for mana, as a
 					// sacrificed one may).
 					if len(discards)+len(sacs)+len(teamIDs)+len(conspireIDs)+len(blightIDs)+len(altCostSets[0])+len(returnIDs) > 0 &&
-						!e.canPayExcluding(payCost, payX, spend, game.CastAutoTapExclusions(game.CastSpellParams{
+						!e.canPayExcluding(payCost, payX, spend.WithLifeOwed(castLifeOwed(setReserved, payLife, payX, lifeAllowed, payCost)), game.CastAutoTapExclusions(game.CastSpellParams{
 							DiscardIDs:   discards,
 							SacrificeIDs: sacs,
 							TeamworkIDs:  teamIDs,
@@ -2018,7 +2018,8 @@ modeLoop:
 		// ADR 0135 §4: and an emerge payment at ITS price, which is the
 		// first announcement's less this permanent's mana value.
 		payCost, ok := e.altPaymentCost(card, fromZone, first, altPaid, perTarget, varSac, g.SacrificedManaCostForEffect(addCost, optional, chosen, first.sacs))
-		if !ok || !e.canPayExcluding(payCost, payX, spend, first.autoTapExclusions(altPaid)) {
+		altOwed := castLifeOwed(lifeReserved+e.g.CastTargetTaxForEffect(e.seat, card, first.targets), first.life, payX, lifeAllowed, payCost)
+		if !ok || !e.canPayExcluding(payCost, payX, spend.WithLifeOwed(altOwed), first.autoTapExclusions(altPaid)) {
 			continue
 		}
 		budget--
@@ -2666,6 +2667,20 @@ func (e *enumerator) canPayExcluding(
 	return e.canAutoTap(cost, x, spend, excluded)
 }
 
+// castLifeOwed is the life an announcement pays besides its mana (tap71,
+// #8664): `reserved` (its offer's, branch's, optional costs', commander
+// tax's and targets' life), 2 for each of its `phyrexian` symbols paid
+// with life, and a "pay X life" X (`lifeAllowed` false and no {X} in the
+// mana cost, castPayment's reading). CastSpell's auto-tap plans with it
+// off its pain budget, so every re-check of an announcement does too.
+func castLifeOwed(reserved, phyrexian, x int, lifeAllowed bool, cost game.ParsedCost) int {
+	owed := reserved + phyrexian*game.PhyrexianLifePerSymbol
+	if !lifeAllowed && cost.XSlots == 0 && x > 0 {
+		owed += x
+	}
+	return owed
+}
+
 // castPaymentSolve is one priced way to pay a cast's mana cost: the X
 // it announces, how many Phyrexian symbols it pays with life, and the
 // cost left for mana once those symbols are struck.
@@ -2720,7 +2735,21 @@ func (e *enumerator) castPayment(
 	floor, lifeCeiling, reserved int,
 	lifeAllowed bool,
 ) (castPaymentSolve, bool) {
-	if x, ok := e.announcedX(priced, spend, floor, lifeCeiling); ok {
+	// tap71 (#8664): the life the cast pays besides its mana comes off
+	// the auto-tapper's pain budget, as CastSpell's auto-tap plans it, so
+	// City of Brass never makes affordable a cast whose own life would
+	// then take the seat to 0.
+	if x, ok := e.announcedX(priced, spend.WithLifeOwed(reserved), floor, lifeCeiling); ok {
+		if !lifeAllowed && priced.XSlots == 0 {
+			// A "pay X life" X (Toxic Deluge) is life too: the largest X
+			// whose life leaves the plan its pain.
+			for x >= floor && !e.canPay(priced, x, spend.WithLifeOwed(reserved+x)) {
+				x--
+			}
+			if x < floor || x < 0 {
+				return castPaymentSolve{}, false
+			}
+		}
 		return castPaymentSolve{x: x, cost: priced}, true
 	}
 	if !lifeAllowed {
@@ -2736,7 +2765,7 @@ func (e *enumerator) castPayment(
 		if !e.g.CanPayLifeToCastOrActivateWith(e.p, reserved+life, e.worldBars()) {
 			break
 		}
-		if x, ok := e.announcedX(reduced, spend, floor, lifeCeiling); ok {
+		if x, ok := e.announcedX(reduced, spend.WithLifeOwed(reserved+life), floor, lifeCeiling); ok {
 			return castPaymentSolve{x: x, phyrexianLife: n, cost: reduced}, true
 		}
 	}
@@ -2762,7 +2791,7 @@ func (e *enumerator) allLifePayment(first *announcedCast, spend game.ManaSpendCo
 	if !e.g.CanPayLifeToCastOrActivateWith(e.p, reserved+life, e.worldBars()) {
 		return 0, game.ParsedCost{}, false
 	}
-	if !e.canPayExcluding(reduced, first.x, spend, first.autoTapExclusions(first.alt)) {
+	if !e.canPayExcluding(reduced, first.x, spend.WithLifeOwed(reserved+life), first.autoTapExclusions(first.alt)) {
 		return 0, game.ParsedCost{}, false
 	}
 	return n, reduced, true
