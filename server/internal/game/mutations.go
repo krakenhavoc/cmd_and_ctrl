@@ -11155,7 +11155,18 @@ func (g *Game) passPriorityLocked() error {
 	// and priority coming back round in the step asks nothing again.
 	// A table with no requirement on the board never gets past the
 	// fast path. See attack_requirements.go.
-	if g.Turn.Step == StepDeclareAttackers && g.Turn.PriorityHolder == g.Turn.ActiveSeat {
+	// CR 805.10b (ADR 0248 §7, #8618): under shared team turns the active
+	// team has one combined attack, so the active seat's pass hands the
+	// declaration to its teammate instead of ending it, and the
+	// teammate's pass is the one that ends it. The active seat's own
+	// requirements are still judged at its pass: the teammate cannot
+	// meet them for it.
+	if g.attackDeclarationHandsToTeammateLocked() {
+		g.RecomputeLayersIfStaleLocked()
+		if e := g.attackRequirementsUnmetLocked(); e != nil {
+			return e
+		}
+	} else if g.Turn.Step == StepDeclareAttackers && g.attackDeclarationEndsOnPassLocked() {
 		if err := g.attackCheckpointLocked(); err != nil {
 			return err
 		}
