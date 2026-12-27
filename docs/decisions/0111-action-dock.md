@@ -492,3 +492,12 @@ The label is not "End turn", as the issue suggested, because End turn is already
 2026-12-27. The dock's Undo and its key always sent the server's undo. While the player was choosing targets, modes, X or a cost, nothing of that cast had been sent, so the undo reached behind it: it took back the land they had played before, spent the turn's undo, and left the choosing open.
 
 While a `flow` request with a Cancel or Back is open, Undo now presses that button instead, and costs no undo. A prompt the game asked (`choice`) and a block declaration are not the player's to back out of, so there Undo is still the server's. The auto-pass line's Undo names the pass it takes back and is unchanged.
+
+---
+
+## Amendment: the same key twice (#8912)
+
+2026-12-27. §1's keyboard focus put a keyboard player one repeated key from something bigger than they meant.
+
+- **A block declaration's dialog takes the focus, not its primary.** The Space that passes into declare blockers is often pressed again, and "No blocks" cannot be taken back. It now opens as a yes/no question does (`focus: "dialog"`): Enter on the dialog presses nothing while the button reads **No blocks**, and **Done blocking** once a blocker is staged. Space does not pass either: a defender who still owes blocks holds no priority, and the shortcut says so. This supersedes "the primary button takes focus" in §1 for block declarations; the other primary requests keep it.
+- **The focus outlives the element that had it.** A land that taps moves to another pile, and a card in a scry, a surveil, the trigger order or the sideboarding screen moves to another place in a list. The keyboard focus stays on the card, or goes to the same button in the place it left. It never falls to the page, where Space is Pass and Enter is Done. A focus that only a mouse click left is still let go (#8787).

@@ -461,7 +461,8 @@
   //
   // PR 5: a request may ask for its dialog to take focus instead
   // (`focus: "dialog"`): a yes/no question, whose "Yes" must not be one
-  // stray Enter away. The dialog is focusable for that (tabindex -1)
+  // stray Enter away, or a block declaration, whose "No blocks" must not
+  // be (#8912). The dialog is focusable for that (tabindex -1)
   // and is not a control, so Enter on it presses nothing.
   let primaryEl: HTMLButtonElement | null = $state(null);
   let dialogEl: HTMLElement | null = $state(null);

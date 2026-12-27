@@ -143,9 +143,9 @@ export interface DockRequest {
   // opens and focus is on the body, the dock moves focus to its
   // primary ("primary", the default) — or, for a question whose
   // primary must not be one stray Enter away (a yes/no, PR 5: "a stray
-  // Enter must not accept an optional effect or pay a cost"), to the
-  // request's dialog itself ("dialog"), so a screen reader still lands
-  // on the question and the keys it names (Y / N) answer it.
+  // Enter must not accept an optional effect or pay a cost"; No blocks,
+  // #8912), to the request's dialog itself ("dialog"), so a screen reader
+  // still lands on the question and the keys it names (Y / N) answer it.
   focus?: "primary" | "dialog";
   // ADR 0111 §3 (Delivery PR 6, owner decision 2): the request is a
   // SHEET. Its `body` needs room (a scry, a card grid, a cost picker,
