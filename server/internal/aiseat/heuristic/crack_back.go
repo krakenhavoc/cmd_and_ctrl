@@ -112,16 +112,16 @@ func (p *Policy) crackBackSwings(st *state, home []*protocol.CardView, skip map[
 	weight = func(a *protocol.CardView) float64 {
 		w := float64(toxic(a)) * perPoison
 		if hasKeyword(a, "infect") {
-			return w + float64(combatPower(a))*perPoison
+			return w + float64(st.threatHit(a))*perPoison
 		}
 		if p.cfg.CrackBackCommanderDamage && st.cmdrKills(a) {
 			// #7055: its hit ends the game whatever the life total.
-			return w + float64(max(life, combatPower(a), 1))
+			return w + float64(max(life, st.threatHit(a), 1))
 		}
 		if cantLose {
 			return w
 		}
-		return w + float64(combatPower(a))
+		return w + float64(st.threatHit(a))
 	}
 	// #8521 (teams_play.go): the opposing team swings once, together, at
 	// both teammates' blockers.
@@ -182,9 +182,9 @@ func (p *Policy) crackTally(st *state, unblocked []*protocol.CardView, cantLose 
 	for _, a := range unblocked {
 		s.commander = s.commander || (p.cfg.CrackBackCommanderDamage && st.cmdrKills(a))
 		if hasKeyword(a, "infect") {
-			s.poison += combatPower(a)
+			s.poison += st.threatHit(a)
 		} else {
-			s.lost += combatPower(a)
+			s.lost += st.threatHit(a)
 		}
 		s.poison += toxic(a)
 	}

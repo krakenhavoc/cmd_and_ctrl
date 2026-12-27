@@ -33,7 +33,7 @@ func (st *state) cmdrKills(a *protocol.CardView) bool {
 	if a == nil || !a.IsCommander || st.seat == nil || a.Controller == st.me {
 		return false
 	}
-	p := combatPower(a)
+	p := st.threatHit(a)
 	return p > 0 && st.seat.CommanderDamage[a.InstanceID]+p >= st.cmdrLethal()
 }
 

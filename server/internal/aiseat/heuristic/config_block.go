@@ -460,6 +460,14 @@ type BlockConfig struct {
 	// exchanges (cmdr_crack.go, #7055). On in DefaultConfig; off in
 	// BaselineConfig.
 	CrackBackCommanderDamage bool
+	// CrackBackDoubleStrike reads an opposing double striker's unblocked
+	// hit as twice its power (CR 702.4b): in the crack-back's life and
+	// poison tally and its weights, in cmdrKills (the commander-damage
+	// track, CR 903.10a) and in the removal side's commander reads,
+	// commanderLethalNext and commanderClock (crack_double_strike.go).
+	// On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:CrackBackDoubleStrike`, where it counts once.
+	CrackBackDoubleStrike bool
 	// CrackBackAnswered counts an opponent whose swing kills the bot once
 	// an activated ability on its own board takes one blocker away as an
 	// opponent who could kill it: in the needed-at-home price, and in the
@@ -933,6 +941,8 @@ func blockDefaults(c *BlockConfig) {
 	c.BlockCommanderDamage = true
 	c.CommanderChumpWaits = true
 	c.CrackBackCommanderDamage = true
+	// crack_double_strike.go: a double striker hits twice.
+	c.CrackBackDoubleStrike = true
 	// #6791: a lone blocker their board can answer.
 	c.CrackBackAnswered = true
 	// #8700: one spare blocker against several lethal attackers.
@@ -1071,6 +1081,7 @@ func blockBaseline(c *BlockConfig) {
 	c.BlockCommanderDamage = false
 	c.CommanderChumpWaits = false
 	c.CrackBackCommanderDamage = false
+	c.CrackBackDoubleStrike = false
 	c.CrackBackAnswered = false
 	c.CrackBackSpare = false
 	c.BlockNextAttack = false
