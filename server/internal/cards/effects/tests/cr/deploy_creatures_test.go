@@ -141,3 +141,35 @@ func TestTargetOpponentIsNotATeammate(t *testing.T) {
 		t.Error("at a free-for-all table every other player is an opponent")
 	}
 }
+
+// CR 801.10: spells and abilities can't affect players outside their
+// controller's range of influence, and CR 102.3: a teammate is not an
+// opponent. "Each opponent loses 2 life" from the emperor on seat 1
+// reaches the opposing generals on seats 3 and 5, not its own generals
+// and not the other emperor three seats away.
+func TestEachOpponentIsWithinRange(t *testing.T) {
+	g := newEmperorCatalogGame(t)
+	item := &game.StackItem{Controller: g.Seats[1].ID}
+	ctx := effects.NewContext(g, item)
+	want := []uuid.UUID{g.Seats[3].ID, g.Seats[5].ID}
+	if got := ctx.Opponents(); fmt.Sprint(got) != fmt.Sprint(want) {
+		t.Fatalf("the emperor's opponents %v, want seats 3 and 5 %v", got, want)
+	}
+	before := make([]int, len(g.Seats))
+	for i, p := range g.Seats {
+		before[i] = p.Life
+	}
+	if err := effects.EachOpponentLosesLifeNow(g, item, 2); err != nil {
+		t.Fatal(err)
+	}
+	for i, p := range g.Seats {
+		lost := before[i] - p.Life
+		if (i == 3 || i == 5) != (lost == 2) {
+			t.Errorf("seat %d lost %d life", i, lost)
+		}
+	}
+	// The general on seat 2 reaches only seat 3 (range 1).
+	if got := effects.NewContext(g, &game.StackItem{Controller: g.Seats[2].ID}).Opponents(); len(got) != 1 || got[0] != g.Seats[3].ID {
+		t.Errorf("the general's opponents %v, want seat 3 alone", got)
+	}
+}
