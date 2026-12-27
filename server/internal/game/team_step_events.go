@@ -155,3 +155,14 @@ func stepTriggerNamesThatPlayer(source Card) bool {
 	}
 	return false
 }
+
+// ActivePlayersLocked is every active player, the active seat's first:
+// under shared team turns the active team's players still in the game
+// (CR 805.4a), otherwise the active seat's player alone. Nil when no
+// seat is active. CR 805.9's "the active player" is one of them, chosen
+// by the ability's controller (effects.TheActivePlayerThen).
+//
+// Caller must hold g.mu.
+func (g *Game) ActivePlayersLocked() []uuid.UUID {
+	return g.activeTeamPlayersLocked()
+}
