@@ -103,8 +103,11 @@ func SagaFinalChapter(c Card) int {
 // Saga that somehow entered with counters from a different effect
 // from double-stamping.
 //
+// `ev` is the entry event the Saga landed from, nil for a landing with no
+// window behind it.
+//
 // Caller must hold g.mu.
-func (g *Game) sagaEntersWithLoreCounterLocked(cardID uuid.UUID) {
+func (g *Game) sagaEntersWithLoreCounterLocked(cardID uuid.UUID, ev *ReplacementEvent) {
 	card := findBattlefieldCard(g, cardID)
 	if card == nil || !IsSaga(*card) {
 		return
@@ -121,7 +124,7 @@ func (g *Game) sagaEntersWithLoreCounterLocked(cardID uuid.UUID) {
 	if card = findBattlefieldCard(g, cardID); card == nil {
 		return
 	}
-	if HasKeyword(card, KeywordReadAhead) && SagaFinalChapter(*card) > 0 {
+	if sagaEnteredWithReadAhead(card, ev) {
 		return
 	}
 	// Bedtime story: "Don't put a lore counter on this Saga as it enters."
@@ -146,6 +149,23 @@ func (g *Game) sagaEntersWithLoreCounterLocked(cardID uuid.UUID) {
 			ErrorMsg: err.Error(),
 		})
 	}
+}
+
+// sagaEnteredWithReadAhead reports whether the Saga that just landed chose
+// its lore count as it entered (CR 714.3b), so CR 714.3a's counter is not
+// owed.
+//
+// The answer is the entry window's, not the board's now (CR 614.12, as
+// entryLostOwnAbilitiesLocked reads it): a Barbara Wright entering beside
+// the Saga gives it read ahead once both are on the battlefield, but the
+// Saga was never asked for a chapter, so it enters with one lore counter.
+// A landing with no window behind it is judged as it stands.
+func sagaEnteredWithReadAhead(card *Card, ev *ReplacementEvent) bool {
+	if ev != nil && ev.lookAhead != nil {
+		la := ev.lookAhead.result
+		return la.readAhead && la.finalChapter > 0
+	}
+	return HasKeyword(card, KeywordReadAhead) && SagaFinalChapter(*card) > 0
 }
 
 // advanceSagasForActiveSeatLocked is the CR 714.3 turn-based action
