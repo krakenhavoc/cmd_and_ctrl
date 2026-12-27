@@ -10,6 +10,10 @@
 // land drops, screw, flood and colour screw, its attacks against the
 // creatures that could have attacked, and the cards it held.
 //
+// Version 3 (#9021) reads a seat that was out before the end from
+// the last frame before it left, because its cards leave the game with
+// it: its commanders, deck hash, cast cards and commander damage dealt.
+//
 // A record is computed, never entered: Compute reads the game's final
 // omniscient view and its whole log (protocol.FullLogOf at game end, or
 // a merge of the replay log's frames for an older game), the replay's
@@ -31,7 +35,7 @@ import (
 // Version is the version of the definitions below (ADR 0165 §1, ADR 0217
 // §1). Bump it when any of them changes, so the backfill computes older
 // records again.
-const Version = 2
+const Version = 3
 
 // Source says what a record was derived from.
 type Source string
@@ -142,8 +146,9 @@ type Seat struct {
 	// TurnPosition is 1–4, the seat's place in turn order from the
 	// starting seat; nil when the game had no first turn.
 	TurnPosition *int
-	// DeckHash is DeckHash over the cards the seat owned; "" without a
-	// card index.
+	// DeckHash is DeckHash over the cards the seat owned, at the end or,
+	// for a seat that was out earlier, in the last frame before it left.
+	// "" without a card index, or when that frame was not read whole.
 	DeckHash string
 	// OutKind is how the seat left, in the win kinds; "" if it did not.
 	// OutBySeat is the seat whose source dealt the last damage or loss
@@ -224,6 +229,20 @@ func Compute(in Input) Game {
 		seatOfPlayer[p.ID] = p.Seat
 	}
 	cards := cardsOf(v)
+
+	// The replay's frames (ADR 0217 §1, §4), read once and first: the
+	// cards of a seat that left early are in them alone (departed.go).
+	smp, gone := newSampler(in.Cards), &departures{}
+	if in.Frames != nil {
+		whole := in.Frames(func(v *protocol.GameView) bool {
+			smp.observe(v)
+			gone.observe(v)
+			return true
+		})
+		out.FramesComplete = whole && smp.frames > 0
+	}
+	partialDeck := gone.restore(players, cards)
+
 	// seatFor is the seat responsible for an entry: the one the log
 	// names, or else the controller of the card it is about.
 	seatFor := func(e protocol.LogEvent) (*Seat, int) {
@@ -371,6 +390,12 @@ func Compute(in Input) Game {
 			at[n].Commanders = append(at[n].Commanders, c.Name)
 		}
 	}
+	for _, p := range players {
+		// No frame had them: the names the seat's final board kept.
+		if s := at[p.Seat]; partialDeck[p.ID] && len(s.Commanders) == 0 && p.FinalBoard != nil {
+			s.Commanders = append(s.Commanders, p.FinalBoard.Commanders...)
+		}
+	}
 	for i := range out.Seats {
 		s := &out.Seats[i]
 		sort.Strings(s.Commanders)
@@ -421,7 +446,9 @@ func Compute(in Input) Game {
 			// Turns pass in seat order, from the starting seat.
 			s.TurnPosition = ptr((i-first+len(players))%len(players) + 1)
 		}
-		s.DeckHash = seatDeckHash(p.ID, cards, in.Cards)
+		if !partialDeck[p.ID] {
+			s.DeckHash = seatDeckHash(p.ID, cards, in.Cards)
+		}
 		s.OutKind, s.OutBySeat = facts.outKind(p.Seat, in.WinnerSeat)
 		s.Targets = []TargetStat{}
 		for _, q := range players {
@@ -436,27 +463,17 @@ func Compute(in Input) Game {
 		}
 	}
 
-	// The replay's frames (ADR 0217 §1, §4).
-	if in.Frames != nil {
-		smp := newSampler(in.Cards)
-		out.FramesComplete = in.Frames(func(v *protocol.GameView) bool {
-			smp.observe(v)
-			return true
-		})
-		if smp.frames > 0 {
-			seats := make([]int, len(players))
-			for i, p := range players {
-				seats[i] = p.Seat
-			}
-			plays := smp.play(seats, func(seat, turn int) (int, int) {
-				k := seatTurn{seat, turn}
-				return turnDamage[k], turnSpells[k]
-			}, cast)
-			for i := range out.Seats {
-				out.Seats[i].Play = plays[out.Seats[i].Seat]
-			}
-		} else {
-			out.FramesComplete = false
+	if smp.frames > 0 {
+		seats := make([]int, len(players))
+		for i, p := range players {
+			seats[i] = p.Seat
+		}
+		plays := smp.play(seats, func(seat, turn int) (int, int) {
+			k := seatTurn{seat, turn}
+			return turnDamage[k], turnSpells[k]
+		}, cast)
+		for i := range out.Seats {
+			out.Seats[i].Play = plays[out.Seats[i].Seat]
 		}
 	}
 	return out
