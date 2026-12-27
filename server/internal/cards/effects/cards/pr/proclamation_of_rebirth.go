@@ -29,8 +29,10 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "e1e5592c-3605-4069-89d0-b462dec83516",
 		Name:         "Proclamation of Rebirth",
-		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets},
 		Completeness: effects.CompletenessFull,
+		// #8543. "Up to three": cast for none, it does nothing.
+		Purpose: game.Purpose{EmptyWhen: game.EmptyWithoutTargets,
+			Targets: game.ForTargets(effects.ReanimatesUnder(0, game.ReturnTerms{MaxManaValue: 1}))},
 		Targets: effects.TargetCardInGraveyard("up to three target creature cards with mana value 1 or less from your graveyard",
 			effects.Creature(), effects.ManaValueLE(1), effects.YouOwn()).WithCount(0, 3),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
@@ -43,9 +45,10 @@ func init() {
 			return effects.ReturnFromGraveyardTogether{Targets: ids, Controller: ctx.Controller()}.Apply(ctx)
 		},
 		Activated: []effects.ActivatedAbility{{
-			Label: proclamationOfRebirthForecast,
-			Zones: []game.ZoneKind{game.ZoneHand},
-			Cost:  effects.Plus(effects.ManaCost("{5}{W}"), game.AbilityCost{RevealThis: true}),
+			Label:   proclamationOfRebirthForecast,
+			Purpose: effects.ForTargets(effects.ReanimatesUnder(0, game.ReturnTerms{MaxManaValue: 1})), // #8543
+			Zones:   []game.ZoneKind{game.ZoneHand},
+			Cost:    effects.Plus(effects.ManaCost("{5}{W}"), game.AbilityCost{RevealThis: true}),
 			Targets: effects.TargetCardInGraveyard("target creature card with mana value 1 or less from your graveyard",
 				effects.Creature(), effects.ManaValueLE(1), effects.YouOwn()),
 			Condition: effects.AllConditions(effects.DuringYourUpkeep(), effects.OncePerTurnActivation(proclamationOfRebirthForecast)),

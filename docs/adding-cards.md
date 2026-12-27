@@ -3737,6 +3737,16 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   stops a player holding a free answer for an opponent's trigger that
   declares either and reaches something they control (ADR 0009, #3882).
   A permanent whose enters effect is a wipe keeps its `Sweep` on the card.
+- **A targeted return from a graveyard to the battlefield** declares
+  `ForTargets(Reanimates(slot))` when the caster keeps the card with no
+  strings, and `ReanimatesForTurn` when it gains haste and is exiled at the
+  end step. Any other condition or charge goes in
+  `ReanimatesUnder(slot, game.ReturnTerms{...})` (#8543): Victimize's two
+  cards for a creature sacrificed as it resolves, Footsteps of the Goryo's
+  sacrifice at the end step, a blight, a mana value limit. A return the
+  terms can't say (Torrent of Souls' "if {B} was spent") stays undeclared,
+  because a bare `Reanimates` promises more than the card does. A new term
+  needs a reader in `aiseat/heuristic/conditional_returns.go`.
 - `effects.Register` refuses a negative amount, `ControllerLosesLife` off
   an any-player row, `DeathPayoff` or `LandfallPayoff` off a triggered
   row, a `LandfallPayoff` that pays nothing, and a malformed `Sweep`.

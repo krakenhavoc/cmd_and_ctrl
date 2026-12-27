@@ -1352,6 +1352,29 @@ type GraveyardReturnView struct {
 	MaxPower int `json:"max_power,omitempty"`
 }
 
+// ReturnTermsView is game.ReturnTerms (#8543): the conditions and charges
+// of a declared reanimation.
+type ReturnTermsView struct {
+	// Cards: exactly this many cards, when more than one.
+	Cards int `json:"cards,omitempty"`
+	// SacrificesCreature: only if its controller sacrifices a creature as
+	// it resolves; with none to sacrifice it does nothing.
+	SacrificesCreature bool `json:"sacrifices_creature,omitempty"`
+	// Tapped: the returned cards enter tapped.
+	Tapped bool `json:"tapped,omitempty"`
+	// SacrificedAtEndStep: the returned creature is sacrificed at the
+	// beginning of the next end step, and gains no haste.
+	SacrificedAtEndStep bool `json:"sacrificed_at_end_step,omitempty"`
+	// OffMainBlight: outside its controller's own main phase it then
+	// blights this much.
+	OffMainBlight int `json:"off_main_blight,omitempty"`
+	// MaxManaValue: the greatest mana value a returned card may have.
+	MaxManaValue int `json:"max_mana_value,omitempty"`
+	// KickedGainsLife: a kicked cast gains the life that
+	// loses_life_target_mana_value takes on an unkicked one.
+	KickedGainsLife bool `json:"kicked_gains_life,omitempty"`
+}
+
 // TargetPurposeView is game.TargetPurpose on the wire: what the spell
 // or ability does to the target picked for clause `slot`. Every amount
 // is omitted when zero; `slot` is always sent.
@@ -1408,6 +1431,9 @@ type TargetPurposeView struct {
 	// and is exiled at the beginning of the next end step (#7901, Whip of
 	// Erebos).
 	ReanimatesForTurn bool `json:"reanimates_for_turn,omitempty"`
+	// ReturnTerms: beside reanimates, what the return asks for or takes
+	// back (#8543). Absent for an unconditional return.
+	ReturnTerms *ReturnTermsView `json:"return_terms,omitempty"`
 	// Exiles: the effect exiles the picked graveyard card (#4559).
 	Exiles bool `json:"exiles,omitempty"`
 	// PhasesOut: the clause phases the picked permanent out until its
@@ -2332,6 +2358,11 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 				DamageKicked:          t.DamageKicked,          // #7780
 				// #6719
 				DamageIsEnteredPower: t.DamageIsEnteredPower,
+			}
+			if rt := t.ReturnTerms; rt != nil {
+				// #8543
+				v := ReturnTermsView(*rt)
+				out[i].ReturnTerms = &v
 			}
 			if pm := t.Pump; pm != nil {
 				out[i].Pump = &PumpView{Power: pm.Power, Toughness: pm.Toughness, Keywords: append([]string(nil), pm.Keywords...), CantBeBlocked: pm.CantBeBlocked}
