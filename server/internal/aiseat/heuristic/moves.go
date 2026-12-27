@@ -920,7 +920,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			// exile row's pick of the bot's own permanent.
 			return rowHarmful(src, cp.AbilityIndex, t) || p.removalRowHarmsOwn(src, cp.AbilityIndex, t)
 		}, func(t targetRef) *protocol.TargetPurposeView {
-			return p.countedLossEntry(st, entryAtDrawsX(entryAtX(rowEntryFor(src, cp.AbilityIndex, t), cp.XValue, p.cfg.PriceXPumps), cp.XValue, p.cfg.PriceTargetDrawsX))
+			return p.countedLossEntry(st, entryAtDrawsX(entryAtX(p.giftEntry(st, rowEntryFor(src, cp.AbilityIndex, t), cp.XValue), cp.XValue, p.cfg.PriceXPumps), cp.XValue, p.cfg.PriceTargetDrawsX))
 		}, nil, src)
 		st.grantPay, st.moveDraws = nil, 0
 		targetV += benefitV + tapV + pmV + animV + fightV + dblV - keptWaste
@@ -1747,7 +1747,12 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	castEntry := func(t targetRef) *protocol.TargetPurposeView {
 		// #7575 (copy_held_legend.go): a declared token copy is read only
 		// where the legend rule takes it.
-		return p.copyEntry(st, t, entryAtTapped(entryAtEvenSplit(entryAtDrawsX(entryAtX(entryAtKicker(castEntryFor(card, cp, t), cp, p.cfg.PriceKickedDamage), cp.XValue, p.cfg.PriceXPumps), cp.XValue, p.cfg.PriceTargetDrawsX), picksFor(targets, t), p.cfg.PriceEvenSplitDamage), len(cp.TeamworkIDs)))
+		return p.copyEntry(st, t, entryAtTapped(entryAtEvenSplit(entryAtDrawsX(entryAtX(entryAtKicker(p.giftEntry(st, castEntryFor(card, cp, t), cp.XValue), cp, p.cfg.PriceKickedDamage), cp.XValue, p.cfg.PriceXPumps), cp.XValue, p.cfg.PriceTargetDrawsX), picksFor(targets, t), p.cfg.PriceEvenSplitDamage), len(cp.TeamworkIDs)))
+	}
+	// #9157: a gift that gives the bot nothing is kept for later, not
+	// aimed at somebody else (gift_to_player.go).
+	if why := p.idleGift(st, card, targets, castEntry); why != "" {
+		return tapsNoneDeclined, why
 	}
 	// #7960: Fireball's X split among more picks than X deals nothing
 	// (even_split_damage.go).
@@ -1839,7 +1844,7 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	// a creature it removes (bestow.go).
 	if p.isBestowCast(cp) {
 		targetV, targetsPriced = p.bestowTargetsValue(st, card, targets), false
-	} else if a := auraPurposeOf(card); a != "" && p.cfg.PriceAuraPurpose && !targetsPriced {
+	} else if a := auraPurposeOf(card); a != "" && p.cfg.PriceAuraPurpose && !targetsPriced && !helpsEnchantedPlayer(card, targets) {
 		// #3309: an Aura that declares a buff or a curse (aura_host.go).
 		targetV = st.auraTargetsValue(p.cfg, a, targets)
 		// #7205: a buff Aura is charged what the best of the bot's
@@ -1852,6 +1857,10 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	// (pact_player.go).
 	if pv, ok := p.pactTargetsValue(st, card, targets); ok {
 		targetV = pv
+	}
+	// #9157: nor is an Aura that helps its player (gift_to_player.go).
+	if gv, ok := p.playerAuraValue(st, card, targets); ok {
+		targetV = gv
 	}
 	var v float64
 	// effectV is what the resolved spell itself is worth, which each

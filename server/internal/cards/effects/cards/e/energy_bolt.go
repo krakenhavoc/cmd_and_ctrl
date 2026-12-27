@@ -28,11 +28,11 @@ func init() {
 				effects.RfCreatureBModeTargetDoes(func(ctx *effects.Context, id uuid.UUID) error {
 					return effects.DealDamage{Source: ctx.Source(), Target: id, Amount: ctx.X()}.Apply(ctx)
 				})), effects.ForTargets(game.TargetPurpose{Slot: 0, DamageIsX: true})),
-			effects.ModeDoing("Target player gains X life.",
+			effects.ModeWithPurpose(effects.ModeDoing("Target player gains X life.",
 				effects.TargetPlayer("target player"),
 				effects.RfCreatureBModeTargetDoes(func(ctx *effects.Context, id uuid.UUID) error {
 					return effects.GainLife{Player: id, Amount: ctx.X()}.Apply(ctx)
-				})),
+				})), effects.ForTargets(game.TargetPurpose{Slot: 0, LifeGainPerX: 1})),
 		),
 	})
 }

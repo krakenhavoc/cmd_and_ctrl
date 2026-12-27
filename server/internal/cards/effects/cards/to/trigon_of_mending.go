@@ -22,7 +22,7 @@ func init() {
 	effects.Register(effects.OldB470Trigon(
 		effects.Spec{OracleID: "17b1c870-ef94-49af-8f9b-a8765f1b54db", Name: "Trigon of Mending", Completeness: effects.CompletenessFull},
 		"{W}{W}", "Target player gains 3 life.",
-		effects.TargetPlayer("target player"), game.Purpose{},
+		effects.TargetPlayer("target player"), effects.ForTargets(game.TargetPurpose{Slot: 0, LifeGain: 3}),
 		func(g *game.Game, item *game.StackItem) error {
 			return effects.TargetPlayerGainsLife(3)(item, effects.NewContext(g, item))
 		}))

@@ -29,7 +29,7 @@ func init() {
 		Name:         name,
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.ChapterTriggerTargeting(1, effects.SagaChapterLabel(name, 1, "you and target opponent each create a Food token"),
+			effects.TriggerWithPurpose(effects.ChapterTriggerTargeting(1, effects.SagaChapterLabel(name, 1, "you and target opponent each create a Food token"),
 				effects.TargetPlayer("target opponent", effects.Opponent()),
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
@@ -42,7 +42,7 @@ func init() {
 						}
 					}
 					return nil
-				}),
+				}), effects.ForTargets(game.TargetPurpose{Slot: 0, Tokens: 1})),
 			effects.ChapterTrigger(2, effects.SagaChapterLabel(name, 2, "each opponent loses 3 life; create a Treasure token"),
 				effects.Do(effects.EachOpponentLosesLife{N: 3}, effects.CreateToken{Template: effects.TreasureToken(), N: 1})),
 			effects.ChapterTrigger(3, effects.SagaChapterLabel(name, 3, "create three tapped 1/1 white Spirit creature tokens with flying"),

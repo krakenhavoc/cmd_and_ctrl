@@ -28,7 +28,7 @@ func init() {
 		Completeness:       effects.CompletenessFull,
 		CastCondition:      effects.LegendarySorcery(),
 		CastConditionLabel: effects.LegendarySorceryLabel,
-		Purpose:            game.Purpose{ExtraTurns: 1},
+		Purpose:            effects.ForTargets(game.TargetPurpose{Slot: 0, ExtraTurns: 1}),
 		Targets: effects.Clauses(
 			effects.TargetPlayer("target player"),
 			effects.TargetPermanent("up to one target nonland permanent", effects.Nonland()).WithCount(0, 1),

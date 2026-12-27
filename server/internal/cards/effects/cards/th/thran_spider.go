@@ -32,6 +32,7 @@ func init() {
 			Watches:   []game.EventKind{game.EventETB},
 			AppliesTo: effects.Self,
 			Targets:   effects.TargetPlayer("target opponent", effects.Opponent()),
+			Purpose:   effects.ForTargets(game.TargetPurpose{Slot: 0, Tokens: 1}),
 			Key:       "Thran Spider — you and target opponent each create a tapped Powerstone token",
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)

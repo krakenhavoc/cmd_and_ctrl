@@ -22,6 +22,7 @@ func init() {
 		OracleID:     "daff0e7b-08f2-435f-97b9-9b000e94ffa8",
 		Name:         "Paradox Haze",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Aura: game.AuraBenefit, EnchantedPlayerUpkeeps: 1},
 		Targets:      effects.EnchantPlayer(),
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventBeginUpkeep, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
