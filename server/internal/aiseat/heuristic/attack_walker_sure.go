@@ -25,7 +25,8 @@ import (
 //
 // The kill is certain when the attacker alone deals the planeswalker the
 // loyalty it has left and nothing untapped at its controller's seat can
-// block it. The attack still pays the ordinary walker price's costs
+// block it, or when it tramples over everything that can
+// (Config.TramplersKillWalkers). The attack still pays the ordinary walker price's costs
 // (walkerAttack: the reserve, the attack tax, what the attacker is worth
 // at home), and gives up the damage it would deal a player. The all-in
 // kill and the two-turn race still come first: they end the game.
@@ -44,18 +45,25 @@ func (p *Policy) sureWalkerKill(st *state, moves []legal.Move, home []*protocol.
 		ap := decode[attackParams](moves[i].Params)
 		atk, w := st.bf[ap.Attacker], st.bf[ap.Target]
 		if atk == nil || w == nil || st.evals[ap.Target] != nil || !isType(w, "planeswalker") ||
-			w.Controller == st.me || protectedFrom(w, atk) || canBeBlockedAt(st, w.Controller, atk) {
+			w.Controller == st.me || protectedFrom(w, atk) {
 			continue
 		}
-		left := gangLoyaltyLeft(st, w, atk, 0)
-		if left <= 0 || combatPower(atk) < left {
-			continue
+		// #9180: or kills it past everything that can
+		// (attack_walker_trample.go).
+		blockers, _, _ := p.walkerBlockers(st, atk, w)
+		up, certain := p.certainWalkerKill(st, atk, w, blockers)
+		if !certain {
+			up = atk
+			left := gangLoyaltyLeft(st, w, atk, 0)
+			if canBeBlockedAt(st, w.Controller, atk) || left <= 0 || combatPower(atk) < left {
+				continue
+			}
 		}
 		v, reason, ok := p.walkerAttack(st, moves[i], atk, home, nil, nil, keepHome, bodies)
 		if !ok {
 			continue
 		}
-		v -= float64(combatPower(atk)) * p.cfg.DamageToOpponent
+		v -= float64(combatPower(up)) * p.cfg.DamageToOpponent
 		if best < 0 || v > bestVal {
 			best, bestVal, bestReason = i, v, reason
 		}

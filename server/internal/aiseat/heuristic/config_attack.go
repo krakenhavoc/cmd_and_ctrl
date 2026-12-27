@@ -386,6 +386,13 @@ type AttackConfig struct {
 	// (attack_walker_sure.go, #7611). The plan prices only seats. Off (the
 	// baseline) the plan comes first.
 	WalkerKillBeforeAttrition bool
+	// TramplersKillWalkers reads an attack at an opponent's planeswalker
+	// by a trampler whose power, after its own attack trigger, kills it
+	// past every creature that could block (attack_walker_trample.go,
+	// #9180) as a certain kill, not one any block stops. Off (the
+	// baseline and the arena's `heuristic-without:TramplersKillWalkers`)
+	// a block keeps all the loyalty.
+	TramplersKillWalkers bool
 	// RaceSpareKillsWalker lets a committed race or attrition plan, once
 	// its swing is declared, send an attacker outside it that certainly
 	// kills an opponent's planeswalker (sureWalkerKill), while no
@@ -1219,6 +1226,8 @@ func attackDefaults(c *AttackConfig) {
 	c.GrantsNeedAnAttack = true
 	// #7611: attacks that can't go wrong, at the right target.
 	c.WalkerKillBeforeAttrition = true
+	// #9180: a trampler kills a planeswalker past its blockers.
+	c.TramplersKillWalkers = true
 	// #8017: a race's leftover attacker kills a planeswalker.
 	c.RaceSpareKillsWalker = true
 	c.WideKeepsOpenSeats = true
@@ -1527,6 +1536,7 @@ func attackBaseline(c *AttackConfig) {
 	c.GrantsNeedAnAttack = false
 	c.TapStopsAttackers = false
 	c.WalkerKillBeforeAttrition = false
+	c.TramplersKillWalkers = false
 	c.RaceSpareKillsWalker = false
 	c.WideKeepsOpenSeats = false
 	c.WidePricesPunishers = false
