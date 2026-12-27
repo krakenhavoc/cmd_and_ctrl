@@ -838,3 +838,27 @@ describe("the cost picker's rule tag", () => {
     expect(tag({ assist: { max: 3, players: ["opp"] } })).toBe("assist · CR 702.132a");
   });
 });
+
+// CR 903.8: a commander's second cast owes the tax whichever cost is
+// chosen, so both rows quote the server's price and not the printed cost.
+describe("the cost picker for a taxed commander", () => {
+  it("shows the commander tax on every row", () => {
+    const commander = card("cmd", "The Ur-Dragon", {
+      mana_cost: "{4}{W}{U}{B}{R}{G}",
+      alternative_costs: [
+        { key: "granted-wubrg", label: "Fist of Suns", mana_cost: "{W}{U}{B}{R}{G}" },
+      ],
+      cast_prices: [
+        { alternative_cost: "granted-wubrg", cost: "{2}{W}{U}{B}{R}{G}" },
+        { cost: "{6}{W}{U}{B}{R}{G}" },
+      ],
+    });
+    const props = { card: commander, onConfirm: () => {}, onCancel: () => {} };
+    render(DockHarness as never, { component: AlternativeCostModal as never, props } as never);
+    flushSync();
+    const costs = [...sheetPanel()!.querySelectorAll(".note.cost [data-cost]")].map((el) =>
+      el.getAttribute("data-cost"),
+    );
+    expect(costs).toEqual(["{6}{W}{U}{B}{R}{G}", "{2}{W}{U}{B}{R}{G}"]);
+  });
+});

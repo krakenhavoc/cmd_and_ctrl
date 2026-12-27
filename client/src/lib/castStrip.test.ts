@@ -10,6 +10,7 @@ import {
   castStripBadge,
   castStripEntries,
   castStripLegality,
+  chargedCost,
   commanderCostBadge,
   commanderStripEntries,
   commanderTax,
@@ -224,5 +225,29 @@ describe("the commander's price tag", () => {
 
   it("commanderTax is {2} per earlier cast (CR 903.8)", () => {
     expect([0, 1, 2, undefined].map(commanderTax)).toEqual([0, 2, 4, 0]);
+  });
+});
+
+// CR 903.8: the cost prompts quote what the cast is charged, not what the
+// card prints.
+describe("chargedCost", () => {
+  const taxed = commander("c", "Mikaeus", [
+    { alternative_cost: "granted-wubrg", cost: "{2}{W}{U}{B}{R}{G}" },
+    { cost: "{X}{2}{W}" },
+    { alternative_cost: "granted-free", cost: "{2}" },
+  ]);
+
+  it("reads the server's price for the claimed cost, tax included", () => {
+    expect(chargedCost(taxed, undefined, "{X}{W}")).toBe("{X}{2}{W}");
+    expect(chargedCost(taxed, "granted-wubrg", "{W}{U}{B}{R}{G}")).toBe("{2}{W}{U}{B}{R}{G}");
+    // A free cast from the command zone still owes the tax.
+    expect(chargedCost(taxed, "granted-free", undefined)).toBe("{2}");
+  });
+
+  it("keeps the quoted cost when the server sent no price", () => {
+    expect(chargedCost(commander("c", "In hand"), undefined, "{2}{G}")).toBe("{2}{G}");
+    expect(chargedCost(taxed, "kicker", "{3}")).toBe("{3}");
+    const free = commander("c", "Free", [{ alternative_cost: "granted-free", cost: "{0}" }]);
+    expect(chargedCost(free, "granted-free", undefined)).toBeUndefined();
   });
 });
