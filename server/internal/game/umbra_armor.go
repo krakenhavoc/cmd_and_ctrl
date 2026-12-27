@@ -289,3 +289,37 @@ func (g *Game) hostsBeforeAttachmentsLocked(ids []uuid.UUID) []uuid.UUID {
 	}
 	return append(hosts, attached...)
 }
+
+// UmbraArmorAurasForEffect is how many Auras attached to the battlefield
+// permanent cardID would each replace its destruction with umbra armor
+// now (CR 702.89a): those with their own and, while a grant covers the
+// permanent (Umbra Mystic), every other Aura on it. It is the view's
+// CardView.UmbraArmor, which the bot reads as a shield that keeps the
+// permanent through a destroy, lethal damage or deathtouch (#9010).
+//
+// Caller must hold g.mu.
+func (g *Game) UmbraArmorAurasForEffect(cardID uuid.UUID) int {
+	if g == nil || g.Battlefield == nil || CatalogReplacements == nil {
+		return 0
+	}
+	n, granted, asked := 0, false, false
+	for i := range g.Battlefield.Cards {
+		aura := &g.Battlefield.Cards[i]
+		if aura.AttachedTo.Kind != TargetCard || aura.AttachedTo.ID != cardID || !aura.HasSubtype("Aura") {
+			continue
+		}
+		if hasOwnUmbraArmorLocked(aura) {
+			n++
+			continue
+		}
+		if !asked {
+			asked = true
+			granted = g.umbraArmorGrantedLocked(&ReplacementEvent{Kind: RepEventMove, Destruction: true,
+				CardID: cardID, OldZone: ZoneBattlefield, NewZone: ZoneGraveyard})
+		}
+		if granted {
+			n++
+		}
+	}
+	return n
+}

@@ -382,6 +382,16 @@ type AnswerConfig struct {
 	// baseline and `heuristic-without:CombatSeesShields`) the bot attacks
 	// into a shielded blocker expecting a trade.
 	CombatSeesShields bool
+	// ShieldsSeeUmbraArmor reads CardView.UmbraArmor as a third shield
+	// beside the shield counter and the regeneration shield: an Aura with
+	// umbra armor (CR 702.89a) replaces the creature's destruction by an
+	// effect, by lethal damage or by deathtouch, so RemovalSeesShields and
+	// CombatSeesShields treat the creature as shielded (umbra_armor.go,
+	// #9010). Off (the baseline and
+	// `heuristic-without:ShieldsSeeUmbraArmor`) the view's count is
+	// dropped, and Captivating Crew blocks a Snake Umbra'd commander for a
+	// kill that only destroys the Aura.
+	ShieldsSeeUmbraArmor bool
 	// PriceAnswers reads the answers an activated row declares (ADR
 	// 0142 decision 6, answers.go). In a window with something on the
 	// stack, an untargeted protect, pump or prevent row on a creature
@@ -1442,6 +1452,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.RemovalSeesShields = true
 	// #8670: and combat sees the same shields.
 	c.CombatSeesShields = true
+	// #9010: and an Aura's umbra armor.
+	c.ShieldsSeeUmbraArmor = true
 	c.PriceAnswers = true
 	c.PriceAnswerOnlyRows = true
 	// #7620: a stun is not removal, a life-loss draw waits for combat,
@@ -1503,6 +1515,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.RemovalSeesDeathReturns = false
 	c.RemovalSeesShields = false
 	c.CombatSeesShields = false
+	c.ShieldsSeeUmbraArmor = false
 	// ADR 0142 decision 6: declared answers.
 	c.PriceAnswers = false
 	c.PriceAnswerOnlyRows = false

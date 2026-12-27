@@ -4276,6 +4276,13 @@ type CardView struct {
 	// it to decide whether removal is worth casting. Cleared at the
 	// cleanup step and on zone exit; omitted when zero. Added in #667.
 	RegenerationShields int `json:"regeneration_shields,omitempty"`
+	// UmbraArmor is how many Auras attached to this permanent would each
+	// replace its destruction with umbra armor (CR 702.89a: "If enchanted
+	// permanent would be destroyed, instead remove all damage marked on
+	// it and destroy this Aura"), their own or granted (Umbra Mystic).
+	// Public, like the Auras. Battlefield only; omitted when zero
+	// (#9010).
+	UmbraArmor int `json:"umbra_armor,omitempty"`
 	// ExiledIfItDies names the effects that would exile this permanent
 	// instead if it died now (ADR 0108 §1 decision 6): Lava Coil's "if
 	// that creature would die this turn, exile it instead", by source
@@ -7791,6 +7798,7 @@ func viewOfGameLocked(g *game.Game) GameView {
 		stampCombatTargets(g, &view)
 		stampNoUntap(g, &view.Battlefield)
 		stampDeathMarks(g, &view.Battlefield)
+		stampUmbraArmor(g, &view.Battlefield)
 		stampCombatDamageLimits(g, &view.Battlefield)
 		stampLandTypeEffects(g, &view.Battlefield)
 		stampAnthems(g, &view.Battlefield)
@@ -12425,6 +12433,31 @@ func stampDeathMarks(g *game.Game, view *ZoneView) {
 		view.Cards[i].DetainedBy = g.DetainedByForEffect(id)
 		view.Cards[i].AssignsNoCombatDamage = g.PermanentAssignsNoCombatDamageForEffect(id)
 		view.Cards[i].RiotHaste = g.RiotHasteForEffect(id)
+	}
+}
+
+// stampUmbraArmor is CardView.UmbraArmor on each battlefield permanent an
+// Aura with umbra armor is attached to (#9010).
+func stampUmbraArmor(g *game.Game, view *ZoneView) {
+	if g == nil || g.Battlefield == nil || view == nil {
+		return
+	}
+	enchanted := map[uuid.UUID]bool{}
+	for i := range g.Battlefield.Cards {
+		if a := &g.Battlefield.Cards[i]; a.AttachedTo.Kind == game.TargetCard && a.HasSubtype("Aura") {
+			enchanted[a.AttachedTo.ID] = true
+		}
+	}
+	if len(enchanted) == 0 {
+		return
+	}
+	for i := range view.Cards {
+		if i >= len(g.Battlefield.Cards) {
+			break
+		}
+		if id := g.Battlefield.Cards[i].InstanceID; enchanted[id] {
+			view.Cards[i].UmbraArmor = g.UmbraArmorAurasForEffect(id)
+		}
 	}
 }
 
