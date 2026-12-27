@@ -40,11 +40,7 @@ func Old789CorrosionUpkeep(g *game.Game, item *game.StackItem) error {
 			doomed = append(doomed, c.InstanceID)
 		}
 	}
-	for _, id := range doomed {
-		if err := (DestroyTarget{Target: id, CantBeRegenerated: true}).Apply(ctx.AsGroupMember()); err != nil {
-			return err
-		}
-	}
+	ctx.Game.DestroyPermanentsForEffect(doomed, game.DestroyOptions{CantBeRegenerated: true})
 	return nil
 }
 

@@ -31,7 +31,7 @@ func init() {
 				return !source.Tapped
 			}, "Blinkmoth Urn — that player adds {C} for each artifact they control",
 				func(g *game.Game, item *game.StackItem) error {
-					if c, ok := g.LookupCardForEffect(item.SourceCardID); !ok || c.Tapped {
+					if !(effects.CondThisUntapped{}).Holds(effects.NewContext(g, item)) {
 						return nil
 					}
 					player := item.Trigger.Event.Actor

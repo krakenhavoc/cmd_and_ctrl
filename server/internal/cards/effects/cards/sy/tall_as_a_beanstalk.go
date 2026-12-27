@@ -25,10 +25,10 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
 		Purpose:      game.Purpose{Aura: game.AuraBenefit},
-		Static: []game.StaticAbility{
+		Static: effects.OnePrintedEffect("Enchanted creature gets +3/+3, has reach, and is a Giant in addition to its other types.",
 			effects.PumpAttached(3, 3),
 			effects.GrantToAttached("reach"),
-			{
+			game.StaticAbility{
 				Label:     "Attached creature is a Giant in addition to its other types.",
 				Layer:     game.Layer4Type,
 				AppliesTo: effects.AttachedToSource,
@@ -39,6 +39,6 @@ func init() {
 					}
 				},
 			},
-		},
+		),
 	})
 }

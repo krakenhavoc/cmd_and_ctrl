@@ -68,7 +68,7 @@ func handOfVecnaPump(g *game.Game, item *game.StackItem) error {
 		ids = append(ids, c.InstanceID)
 		options = append(options, game.ChoiceOption{Label: c.PublicName() + what})
 	}
-	if host, ok := effects.Cmdr2B21EquippedCreature(g, item.SourceCardID); ok {
+	if host, ok := effects.Cmdr2B21EquippedCreature(g, item); ok {
 		add(host, " (equipped creature)")
 	}
 	for _, c := range g.BattlefieldCardsForEffect() {

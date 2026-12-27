@@ -29,10 +29,10 @@ func init() {
 		Purpose:          game.Purpose{Aura: game.AuraBenefit},
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.S82OldB108CastFromGraveyardByLifeAndDiscard("{1}{B}{B}", 3)},
-		Static: []game.StaticAbility{
+		Static: effects.OnePrintedEffect("Enchanted creature gets +3/+1, has flying, and is a Demon in addition to its other types.",
 			effects.PumpAttached(3, 1),
 			effects.GrantToAttached("flying"),
 			effects.AttachedIsAlso("Demon"),
-		},
+		),
 	})
 }

@@ -35,7 +35,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{B}, Sacrifice two Blood tokens: Return this card from your graveyard to the battlefield.",
 			Purpose: game.Purpose{Answers: game.AnswerMakesBlocker},
-			Cost:    effects.Plus(effects.ManaCost("{B}"), effects.SacrificeN(2, "two Blood tokens", effects.HasSubtype("Blood"))),
+			Cost:    effects.Plus(effects.ManaCost("{B}"), effects.SacrificeN(2, "two Blood tokens", effects.HasSubtype("Blood"), effects.IsTokenPredicate())),
 			Zones:   []game.ZoneKind{game.ZoneGraveyard},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.ReturnThisFromGraveyardToBattlefield(g, item)

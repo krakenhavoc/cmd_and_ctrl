@@ -60,18 +60,18 @@ func sphereOfAnnihilationExile(g *game.Game, item *game.StackItem) error {
 			}
 		}
 	}
-	if src := ctx.Source(); src != uuid.Nil {
+	if src := ctx.Source(); src != uuid.Nil && !ctx.IsNewSourceObject(src) {
 		ids = append(ids, src)
 	}
 	seen := map[uuid.UUID]bool{}
+	var together []uuid.UUID
 	for _, id := range ids {
 		if seen[id] {
 			continue
 		}
 		seen[id] = true
-		if err := (effects.ExileTarget{Target: id}).Apply(ctx); err != nil {
-			return err
-		}
+		together = append(together, id)
 	}
+	ctx.Game.ExileCardsForEffect(together)
 	return nil
 }

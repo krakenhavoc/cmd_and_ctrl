@@ -31,7 +31,7 @@ func init() {
 		OracleID:     "89986b4b-3ee0-4bfb-9fc2-38ba20fed129",
 		Name:         "Mister Cheddar, Cheese Sliver",
 		Completeness: effects.CompletenessFull,
-		Static: []game.StaticAbility{{
+		Static: effects.OnePrintedEffect("Rats and Slivers you control are Rat Slivers in addition to their other types and have ratmanship.", game.StaticAbility{
 			Label:     "Rats and Slivers you control are Rat Slivers in addition to their other types.",
 			Layer:     game.Layer4Type,
 			AppliesTo: ratOrSliver,
@@ -42,6 +42,6 @@ func init() {
 					}
 				}
 			},
-		}, grant},
+		}, grant),
 	})
 }

@@ -37,7 +37,7 @@ func init() {
 				// "Flagbearer" is a word of the Aura's text, read through it
 				// (CR 612.2).
 				Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, source *game.Card) {
-					c.SetSubtypes(source.TextSubtypes("Flagbearer"))
+					c.SetCreatureTypes(source.TextSubtypes("Flagbearer"))
 				},
 			},
 			{

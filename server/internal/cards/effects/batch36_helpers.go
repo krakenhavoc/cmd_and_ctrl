@@ -204,15 +204,14 @@ const B36AngelOfSerenityExileLabel = "Angel of Serenity — exile up to three ot
 // answered when the trigger fired.
 func B36ExileChosenCreatures(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
-	for _, t := range ctx.LegalTargets() {
-		if t.Kind != game.TargetCard || t.ID == item.SourceCardID {
-			continue
-		}
-		if err := (ExileTarget{Target: t.ID, Linked: true}).Apply(ctx); err != nil {
-			return err
+	var ids []uuid.UUID
+	for _, id := range LegalTargetCardIDs(ctx) {
+		if id != item.SourceCardID {
+			ids = append(ids, id)
 		}
 	}
-	return nil
+	link, _ := ctx.SourceRef()
+	return g.ExileLinkedKeyedForEffect(link, ids, game.KeyedTail{})
 }
 
 // b36ReturnCardsExiledWithToOwnersHands is Angel of Serenity's leave

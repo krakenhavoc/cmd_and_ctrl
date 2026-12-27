@@ -58,16 +58,6 @@ func R35NightmareSowerCounter(g *game.Game, item *game.StackItem) error {
 	return AddCounter{Target: id, Kind: game.CounterMinusOne, N: 1}.Apply(ctx)
 }
 
-// R35EquippedCreatureOf is the creature the Equipment `source` is attached
-// to now, or uuid.Nil when it is unattached or gone.
-func R35EquippedCreatureOf(g *game.Game, source uuid.UUID) uuid.UUID {
-	eq, ok := g.LookupCardForEffect(source)
-	if !ok || !OnBattlefield(g, source) || eq.AttachedTo.Kind != game.TargetCard {
-		return uuid.Nil
-	}
-	return eq.AttachedTo.ID
-}
-
 // R35OneLastJobReturn is shared by One Last Job; Brotherhood Outcast.
 func R35OneLastJobReturn(_ *game.StackItem, ctx *Context, occ int) error {
 	t, ok := ModeTarget(ctx, occ)

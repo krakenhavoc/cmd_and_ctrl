@@ -27,8 +27,8 @@ func init() {
 		OracleID:     "90569b99-8b63-4d2e-b7de-b578b8adbdcb",
 		Name:         "Circle of the Moon Druid",
 		Completeness: effects.CompletenessFull,
-		Static: []game.StaticAbility{
-			{
+		Static: effects.OnePrintedEffect("Bear Form — During your turn, this creature is a Bear with base power and toughness 4/2.",
+			game.StaticAbility{
 				Label:     label,
 				Layer:     game.Layer4Type,
 				AppliesTo: duringYourTurn,
@@ -36,7 +36,7 @@ func init() {
 					c.SetCreatureTypes(source.TextSubtypes("Bear"))
 				},
 			},
-			{
+			game.StaticAbility{
 				Label:     label,
 				Layer:     game.Layer7PT,
 				SubLayer:  game.SubLayer7B_Set,
@@ -45,6 +45,6 @@ func init() {
 					c.Power, c.Toughness = 4, 2
 				},
 			},
-		},
+		),
 	})
 }

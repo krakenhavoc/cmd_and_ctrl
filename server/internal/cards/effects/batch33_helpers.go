@@ -503,6 +503,7 @@ func B33CreateTokenBody(template func() game.Card) func(g *game.Game, item *game
 // Package-level so the delayed trigger captures nothing.
 func b33SacrificeListedCards(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
+	var ids []uuid.UUID
 	for _, t := range item.Targets {
 		if t.Kind != game.TargetCard {
 			continue
@@ -511,10 +512,9 @@ func b33SacrificeListedCards(g *game.Game, item *game.StackItem) error {
 		if !ok || !OnBattlefield(g, t.ID) || c.Controller != item.Controller {
 			continue
 		}
-		if err := (SacrificePermanent{Target: t.ID}).Apply(ctx); err != nil {
-			return err
-		}
+		ids = append(ids, t.ID)
 	}
+	ctx.Game.SacrificeAllForEffect(uuid.Nil, ids)
 	return nil
 }
 

@@ -24,10 +24,10 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
 		Purpose:      game.Purpose{Aura: game.AuraBenefit},
-		Static: []game.StaticAbility{
+		Static: effects.OnePrintedEffect("Enchanted creature gets +2/+2, has first strike, and is a Knight in addition to its other types.",
 			effects.PumpAttached(2, 2),
 			effects.GrantToAttached("first strike"),
 			effects.AttachedIsAlso("Knight"),
-		},
+		),
 	})
 }

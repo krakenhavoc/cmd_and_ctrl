@@ -33,7 +33,7 @@ func init() {
 			}, "Trespasser's Curse — that player loses 1 life and you gain 1 life",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
-					if aura, ok := g.LookupCardForEffect(ctx.Source()); ok && aura.AttachedTo.Kind == game.TargetPlayer {
+					if aura, ok := ctx.SourcePermanent(); ok && aura.AttachedTo.Kind == game.TargetPlayer {
 						if err := g.ChangePlayerLifeForEffect(ctx.Source(), aura.AttachedTo.ID, -1); err != nil {
 							return err
 						}

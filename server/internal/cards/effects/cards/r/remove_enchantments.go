@@ -32,11 +32,7 @@ func init() {
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			you := ctx.Controller()
 			ret := oldB876RemoveEnchantmentsSet(ctx.Game, you, true, nil)
-			for _, id := range ret {
-				if err := (effects.BounceToHand{Target: id}).Apply(ctx.AsGroupMember()); err != nil {
-					return err
-				}
-			}
+			ctx.Game.BounceCardsToHandForEffect(ret)
 			doomed := oldB876RemoveEnchantmentsSet(ctx.Game, you, false, ret)
 			if len(doomed) == 0 {
 				return nil

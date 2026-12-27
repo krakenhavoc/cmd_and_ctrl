@@ -45,6 +45,30 @@ func (ce CollectEvidence) AskExcluding(ctx *Context, exclude uuid.UUID, question
 // YouSecretlyChoseForThis so the ability is not offered to anyone else.
 func RevealSecretChoice() game.AbilityCost { return game.AbilityCost{RevealSecretChoice: true} }
 
+// TheRevealedPlayer is "the chosen player" in the resolving ability of a
+// permanent that secretly chose one (QueueSecretPlayerChoiceForEffect), read
+// from the permanent as it is or as it last existed (CR 608.2h, #9113):
+// removing it in response doesn't undo the reveal. uuid.Nil when it chose none.
+func TheRevealedPlayer(ctx *Context) uuid.UUID {
+	src, ok := ctx.SourcePermanent()
+	if !ok {
+		return uuid.Nil
+	}
+	id, err := uuid.Parse(src.SecretChoice)
+	if err != nil {
+		return uuid.Nil
+	}
+	return id
+}
+
+// TheChosenType is "the chosen type" in the resolving ability of a permanent
+// that named a creature type, read from the permanent as it is or as it last
+// existed (CR 608.2h, #9113). "" when it named none.
+func TheChosenType(ctx *Context) string {
+	src, _ := ctx.SourcePermanent()
+	return src.NamedTribe
+}
+
 // YouSecretlyChoseForThis is the activation condition of a reveal-the-
 // choice ability: a choice was made for the source and the activator is
 // the player who made it (the printed ruling).

@@ -1,6 +1,8 @@
 package cardsa
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -24,14 +26,14 @@ func init() {
 			effects.WhenThisDies("Abu Ja'far — destroy all creatures blocking or blocked by it",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
+					var ids []uuid.UUID
 					for _, id := range effects.S82OldB378CombatPartners(ctx) {
 						if !effects.OnBattlefield(g, id) {
 							continue
 						}
-						if err := (effects.DestroyTarget{Target: id, CantBeRegenerated: true}).Apply(ctx.AsGroupMember()); err != nil {
-							return err
-						}
+						ids = append(ids, id)
 					}
+					ctx.Game.DestroyPermanentsForEffect(ids, game.DestroyOptions{CantBeRegenerated: true})
 					return nil
 				}),
 		},

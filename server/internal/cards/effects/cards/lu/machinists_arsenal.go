@@ -27,10 +27,10 @@ func init() {
 		OracleID:     "e7fff34e-9b80-4a67-a917-fd9efddb5a1f",
 		Name:         "Machinist's Arsenal",
 		Completeness: effects.CompletenessFull,
-		Static: []game.StaticAbility{
+		Static: effects.OnePrintedEffect("Equipped creature gets +2/+2 for each artifact you control and is an Artificer in addition to its other types.",
 			effects.PumpAttachedPer(2, 2, effects.ArtifactsControlledBy),
 			effects.AttachedIsAlso("Artificer"),
-		},
+		),
 		Triggered: []game.TriggeredAbility{effects.JobSelect("Machinist's Arsenal")},
 		Activated: []effects.ActivatedAbility{effects.EquipAbility("{4}")},
 	})

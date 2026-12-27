@@ -31,7 +31,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Coalition Construct — other creatures you control of the chosen type and creature cards of that type in your hand perpetually get +1/+1",
 				func(g *game.Game, item *game.StackItem) error {
-					tribe := g.NamedTribeOf(item.SourceCardID)
+					tribe := effects.TheChosenType(effects.NewContext(g, item))
 					if tribe == "" {
 						return nil
 					}

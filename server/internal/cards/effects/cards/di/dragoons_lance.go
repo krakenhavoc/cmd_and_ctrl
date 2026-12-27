@@ -29,11 +29,10 @@ func init() {
 		OracleID:     "a66c35fc-d5db-4cfd-9b85-d70b001d83d3",
 		Name:         "Dragoon's Lance",
 		Completeness: effects.CompletenessFull,
-		Static: []game.StaticAbility{
+		Static: append(effects.OnePrintedEffect("Equipped creature gets +1/+0 and is a Knight in addition to its other types.",
 			effects.PumpAttached(1, 0),
 			effects.AttachedIsAlso("Knight"),
-			effects.GrantToAttachedWhile(effects.DuringSourceControllersTurn, "flying"),
-		},
+		), effects.GrantToAttachedWhile(effects.DuringSourceControllersTurn, "flying")),
 		Triggered: []game.TriggeredAbility{effects.JobSelect("Dragoon's Lance")},
 		Activated: []effects.ActivatedAbility{effects.EquipAbility("{4}")},
 	})

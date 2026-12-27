@@ -352,10 +352,13 @@ func LoseAllAbilities(keep ...string) game.StaticAbility {
 // Nothing here is Mycosynth Lattice's additive shape; use
 // game.Layer4Type directly for that.
 //
-// The subtype half goes through Characteristic.SetSubtypes, which is
-// also what takes "is every creature type" away: a creature a
-// Maskwood Nexus made every type earlier in layer 4 and a Kenrith's
-// Transformation then set to Elk is an Elk (#670).
+// A new subtype replaces only the old ones of its own kind, and a
+// subtype of a card type that is gone goes with it (CR 205.1a,
+// #9115): an Equipment creature under a Darksteel Mutation is still
+// an Equipment, a Plains under an Imprisoned in the Moon still a
+// Plains. "Is every creature type" goes with the creature types: a
+// creature a Maskwood Nexus made every type earlier in layer 4 and a
+// Kenrith's Transformation then set to Elk is an Elk (#670).
 //
 // The subtypes are words of the Aura's text (CR 612.2, #3984): each is
 // read through the source as the pass applies it, so Kenrith's
@@ -367,8 +370,7 @@ func SetAttachedTypes(types []string, subtypes []string) game.StaticAbility {
 		Layer:     game.Layer4Type,
 		AppliesTo: AttachedToSource,
 		Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, source *game.Card) {
-			c.Types = append([]string(nil), types...)
-			c.SetSubtypes(source.TextSubtypes(subtypes...))
+			c.SetTypes(types, source.TextSubtypes(subtypes...))
 		},
 	}
 }

@@ -37,12 +37,12 @@ func init() {
 			}},
 			Text: "{1}: This creature gets +1/+0 until end of turn.",
 		}},
-		Static: []game.StaticAbility{
+		Static: effects.OnePrintedEffect("Enchanted creature gets +1/+1 and has flying, haste, and \"{1}: This creature gets +1/+0 until end of turn.\" It's a Dragon in addition to its other types.",
 			effects.PumpAttached(1, 1),
 			effects.GrantToAttached("flying", "haste"),
 			effects.GrantAbilitiesToAttached(draconicDestinyGrant),
 			effects.AttachedIsAlso("Dragon"),
-		},
+		),
 		Triggered: []game.TriggeredAbility{
 			effects.WhenEnchantedCreatureDies("Draconic Destiny — return this card to its owner's hand", effects.EndlessEvilReturn),
 		},

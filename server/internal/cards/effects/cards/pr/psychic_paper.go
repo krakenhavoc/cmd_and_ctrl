@@ -54,7 +54,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		AsAttached:   psychicPaperChoose,
 		Static: []game.StaticAbility{
-			effects.RestrictAttached(game.CantBeBlocked),
+			effects.ContinuesFromEarlierLayer(effects.RestrictAttached(game.CantBeBlocked)),
 			chosenNameStatic,
 			chosenTypeStatic,
 		},

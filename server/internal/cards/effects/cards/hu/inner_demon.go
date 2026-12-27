@@ -32,11 +32,11 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
 		Purpose:      game.Purpose{Aura: game.AuraBenefit},
-		Static: []game.StaticAbility{
+		Static: effects.OnePrintedEffect("Enchanted creature gets +2/+2, has flying, and is a Demon in addition to its other types.",
 			effects.PumpAttached(2, 2),
 			effects.GrantToAttached("flying"),
 			effects.AttachedIsAlso("Demon"),
-		},
+		),
 		Triggered: []game.TriggeredAbility{
 			effects.TriggerWithPurpose(effects.WhenThisEnters("Inner Demon — all non-Demon creatures get -2/-2 until end of turn",
 				func(g *game.Game, item *game.StackItem) error {

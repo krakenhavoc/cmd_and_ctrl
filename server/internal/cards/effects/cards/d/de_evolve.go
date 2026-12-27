@@ -31,11 +31,11 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
 		Purpose:      game.Purpose{Aura: game.AuraHarm},
-		Static: []game.StaticAbility{
+		Static: effects.OnePrintedEffect("Enchanted creature gets -4/-0, can't block, and is a Salamander.",
 			effects.PumpEnchantedCreature(-4, 0),
 			effects.RestrictAttached(game.CantBlock),
 			effects.SetAttachedCreatureTypes("Salamander"),
-		},
+		),
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventBeginUpkeep, func(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.FraThresholdMet(g, source.Controller)

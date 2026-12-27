@@ -97,14 +97,12 @@ func EnchantedCreatureAttacksAndIsNotBlocked(ev game.Event, source *game.Card, _
 	return g.UnblockedAttackerForEffect(host)
 }
 
-// enchantedCreatureOf is the creature the resolving Aura's source is
-// attached to, or uuid.Nil if the Aura has left or is unattached.
+// EnchantedCreatureOf is "enchanted creature" in the resolving ability of an
+// Aura: the permanent it is attached to, or was attached to as it left
+// (CR 608.2h, #9113), while that permanent is still there. uuid.Nil
+// otherwise.
 func EnchantedCreatureOf(ctx *Context) uuid.UUID {
-	aura, ok := ctx.Game.LookupCardForEffect(ctx.Source())
-	if !ok || aura.AttachedTo.Kind != game.TargetCard {
-		return uuid.Nil
-	}
-	return aura.AttachedTo.ID
+	return LastAttachedHostID(ctx.Game, ctx.Item)
 }
 
 // enchantedAssignsNoCombatDamage is "<the enchanted creature> assigns no

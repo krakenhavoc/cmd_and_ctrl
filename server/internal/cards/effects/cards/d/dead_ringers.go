@@ -46,11 +46,7 @@ func init() {
 			if !slices.Equal(colours[0], colours[1]) {
 				return nil
 			}
-			for _, t := range ctx.LegalTargets() {
-				if err := (effects.DestroyTarget{Target: t.ID, CantBeRegenerated: true}).Apply(ctx); err != nil {
-					return err
-				}
-			}
+			ctx.Game.DestroyPermanentsForEffect(effects.LegalTargetCardIDs(ctx), game.DestroyOptions{CantBeRegenerated: true})
 			return nil
 		},
 	})

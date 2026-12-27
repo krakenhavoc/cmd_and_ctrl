@@ -39,8 +39,8 @@ func init() {
 		OracleID:     "d169738e-af0b-4488-a399-3aa1d1933aa1",
 		Name:         "Brotherhood Regalia",
 		Completeness: effects.CompletenessFull,
-		Static: []game.StaticAbility{
-			{
+		Static: effects.OnePrintedEffect("Equipped creature has ward {2}, is an Assassin in addition to its other types, and can't be blocked.",
+			game.StaticAbility{
 				Label:     "Equipped creature is an Assassin in addition to its other types.",
 				Layer:     game.Layer4Type,
 				AppliesTo: effects.AttachedToSource,
@@ -53,7 +53,7 @@ func init() {
 				},
 			},
 			effects.RestrictAttached(game.CantBeBlocked),
-		},
+		),
 		Triggered: []game.TriggeredAbility{
 			effects.WardAttached(effects.WardMana("{2}"), "Brotherhood Regalia — ward {2}"),
 		},

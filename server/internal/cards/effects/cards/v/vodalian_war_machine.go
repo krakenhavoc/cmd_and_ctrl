@@ -1,6 +1,8 @@
 package cardsv
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -53,15 +55,15 @@ func init() {
 				if !ok {
 					return nil
 				}
+				var ids []uuid.UUID
 				for _, ref := range g.TappedToPaySourceThisTurnForEffect(self) {
 					info, ok := g.PermanentForEffect(ref)
 					if !ok || info.Left || !effects.S82OldB854HasSubtype(info, "Merfolk") {
 						continue
 					}
-					if err := (effects.DestroyTarget{Target: ref.ID}).Apply(ctx); err != nil {
-						return err
-					}
+					ids = append(ids, ref.ID)
 				}
+				ctx.Game.DestroyPermanentsForEffect(ids)
 				return nil
 			}),
 		},
