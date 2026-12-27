@@ -1,5 +1,5 @@
-import type { APIRequestContext } from "@playwright/test";
-import { ADMIN_TOKEN, SERVER_WS_ORIGIN } from "./env";
+import { request as browsers, type APIRequestContext } from "@playwright/test";
+import { ADMIN_TOKEN, CLIENT_ORIGIN, SERVER_WS_ORIGIN } from "./env";
 
 // Thin wrapper over the lobby's HTTP surface. The UI already covers
 // most happy paths in lobby.spec.ts; this helper is for tests that
@@ -219,15 +219,23 @@ export async function getGameAs(
 // into a particular shape (partly seated, full) before a test loads
 // the invite page — walking N browser contexts through the UI just to
 // fill seats is slow and tests nothing the join spec doesn't already.
+//
+// Each call is a browser of its own. A request context keeps the session
+// cookie the join sets, and the server seats one browser once per table
+// (#8870), so several joins can't share one.
 export async function joinViaAPI(
-  req: APIRequestContext,
   gameID: string,
   inviteToken: string,
   name: string,
 ): Promise<{ token: string; player_id: string }> {
-  const res = await req.post(`/games/${gameID}/join`, {
-    data: { invite_token: inviteToken, name },
-  });
-  if (!res.ok()) throw new Error(`join failed: ${res.status()} ${await res.text()}`);
-  return (await res.json()) as { token: string; player_id: string };
+  const own = await browsers.newContext({ baseURL: CLIENT_ORIGIN });
+  try {
+    const res = await own.post(`/games/${gameID}/join`, {
+      data: { invite_token: inviteToken, name },
+    });
+    if (!res.ok()) throw new Error(`join failed: ${res.status()} ${await res.text()}`);
+    return (await res.json()) as { token: string; player_id: string };
+  } finally {
+    await own.dispose();
+  }
 }

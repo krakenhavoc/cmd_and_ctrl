@@ -182,7 +182,7 @@ test.describe("Planechase table (#4870)", () => {
         const ctx = await playwright.request.newContext({
           baseURL: CLIENT_ORIGIN,
         });
-        others.push(await joinViaAPI(ctx, meta.id, invite, name));
+        others.push(await joinViaAPI(meta.id, invite, name));
         await ctx.dispose();
       }
       const deck = makeCommanderDeck();

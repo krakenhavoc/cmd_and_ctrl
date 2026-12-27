@@ -296,6 +296,14 @@ one with a non-nil `user_id` (the same person at their next table).
 Any other session, and a credential that no longer validates, joins by
 `name` exactly as before.
 
+**One seat per person.** A signed-in person who already holds a seat at
+the table, and a guest whose request carries the session of a seat they
+hold there (#8870), get the **409** `lobby: you already hold a seat at
+this table`, agent joins included. A guest is known only by that session,
+so two browsers always get two seats, and a guest whose seat was removed
+may join again. The Discord sign-in that carries an invite sends such a
+guest back to the join page, which offers the seat they hold.
+
 **A host's personal block** ([ADR 0213](decisions/0213-friends-recently-played-with-and-live-presence.md)
 §3). A signed-in person the table's host has blocked
 ([`PUT /me/blocks/{user_id}`](#get-meblocks-get-put-and-delete-meblocksuser_id))
@@ -375,7 +383,7 @@ agent seat:
 | 401 | invite token did not match; also the answer to a person the table's host has blocked (a personal block, above) |
 | 403 | the table removed and blocked this person (`code: "blocked_from_table"`, see [Moderation](#moderation-2984)) |
 | 404 | game not found |
-| 409 | game already started, game full, or the signed-in person already holds a seat at this table; or the table has been archived (`code: "game_closed"`) |
+| 409 | game already started, game full, or the caller already holds a seat at this table; or the table has been archived (`code: "game_closed"`) |
 | 503 | the connection cap is full: `code: "server_full"`, nothing was seated (see [When the server is full](#when-the-server-is-full-adr-0148)) |
 
 ---

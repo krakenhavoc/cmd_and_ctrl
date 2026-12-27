@@ -150,6 +150,11 @@ func seatRefusedAsGuest(c Config, w http.ResponseWriter, r *http.Request, entry 
 		http.Redirect(w, r, "/#/games/"+entry.GameID.String()+"/join?"+back.Encode(), http.StatusFound)
 		return nil
 	}
+	if guestSeatedAt(c, r, entry.GameID) {
+		backToInvite(w, r, entry)
+		return nil
+	}
+
 	meta, playerID, err := c.Lobby.JoinAs(entry.GameID, entry.InviteToken, name, DiscordIdentity{}, uuid.Nil)
 	if err != nil {
 		return err

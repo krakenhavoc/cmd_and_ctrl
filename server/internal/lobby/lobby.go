@@ -78,7 +78,9 @@ var (
 	ErrInvalidInviteKind = errors.New("lobby: invalid invite kind")
 	// ErrAlreadySeated is returned when a signed-in person claims, or
 	// links Discord to, a second seat at a table where they already
-	// hold one. One person, one seat per table (ADR 0051 sub-PR 4).
+	// hold one, and when a guest joins with the session of a seat they
+	// hold there (#8870). One person, one seat per table (ADR 0051 sub-PR
+	// 4).
 	ErrAlreadySeated = errors.New("lobby: you already hold a seat at this table")
 
 	// ErrAgentSignedIn refuses an agent join that carries a signed-in

@@ -16,7 +16,7 @@ test.describe("invite entry page", () => {
   test("preview shows the table name, seat roster and open seats", async ({ page, request }) => {
     const adminToken = await adminLogin(request);
     const game = await createGame(request, adminToken, `Preview ${Date.now()}`);
-    await joinViaAPI(request, game.id, game.invite_token!, "Seated One");
+    await joinViaAPI(game.id, game.invite_token!, "Seated One");
 
     // A brand-new context: the invite is the only credential, and the
     // preview endpoint is deliberately unauthenticated.
@@ -43,7 +43,7 @@ test.describe("invite entry page", () => {
     const game = await createGame(request, adminToken, `Full ${Date.now()}`);
     // Commander seats four.
     for (const name of ["One", "Two", "Three", "Four"]) {
-      await joinViaAPI(request, game.id, game.invite_token!, name);
+      await joinViaAPI(game.id, game.invite_token!, name);
     }
 
     await page.goto(`/#/games/${game.id}/join?t=${encodeURIComponent(game.invite_token!)}`);
@@ -60,7 +60,7 @@ test.describe("invite entry page", () => {
     const adminToken = await adminLogin(request);
     const game = await createGame(request, adminToken, `Spectate ${Date.now()}`);
     expect(game.spectator_invite).toBeTruthy();
-    await joinViaAPI(request, game.id, game.invite_token!, "Seated One");
+    await joinViaAPI(game.id, game.invite_token!, "Seated One");
 
     const url = `/#/games/${game.id}/join?t=${encodeURIComponent(game.spectator_invite!)}&spectator=1`;
     await page.goto(url);
