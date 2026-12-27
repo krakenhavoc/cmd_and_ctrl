@@ -33,6 +33,7 @@
   // contextMenu.logic, so it is testable without rendering Svelte.
 
   import { commanderPortraitID } from "../../commanderPortrait";
+  import { commanderDamageBadges } from "../../commanderDamageMark";
   import { influenceMark, inRangeNames } from "../../teams";
   import type {
     ActionPayload,
@@ -1288,6 +1289,7 @@
       {considering}
       influence={influenceMark(view.seats, viewerID, seat)}
       rangeNames={inRangeNames(view.seats, seat)}
+      damageMark={commanderDamageBadges(seat, view)}
       seated={!header}
       {header}
       handCount={!header && !isSelf && $settings.display.showOpponentHandCount

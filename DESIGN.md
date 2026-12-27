@@ -114,7 +114,7 @@ palette.
 | `--pick` | `#ffd07a` | Picked, or the source of what you are doing. | hand and strip picks, targeting arrows |
 | `--attack` | `#ff7a7a` | Attacking, or a player you can attack. | `.card.attacking` glow, combat arrows |
 | `--block` | `#91c3ff` | Blocking. | combat arrows |
-| `--danger` (`-soft`, `-line`) | `#ff6b6b` | Destructive actions, errors, the "this pass ends your turn" ring. | `button.danger`, `.prompt-hint.error` |
+| `--danger` (`-soft`, `-line`) | `#ff6b6b` | Destructive actions, errors, the "this pass ends your turn" ring, and the edge of a seat's commander-damage badge once one commander has dealt half of lethal. | `button.danger`, `.prompt-hint.error`, `.kw-warning` |
 | `--magenta` | `#b08aff` | A player override that is armed (hold, bluff). | `board/ActionDock.svelte`, `BluffChip.svelte` |
 | `--agent` (`-soft`, `-border`) | `#c3a6ff` | A seat played by an outside AI agent ([ADR 0122](docs/decisions/0122-an-agent-at-the-table-a-local-mcp-seat.md) §7). Never the bot chip's seat tint. | `AgentChip.svelte` |
 | `--mint` | `#5fd4a4` | Connected, live, success. | `.tag-connected`, Lobby `.chip.live` |

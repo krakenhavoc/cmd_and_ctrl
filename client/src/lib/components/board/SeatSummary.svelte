@@ -41,6 +41,7 @@
   // starts or ends on it (CombatArrows, boardAnchor.findStandIn).
 
   import { commanderPortraitID } from "../../commanderPortrait";
+  import { commanderDamageBadges } from "../../commanderDamageMark";
   import { influenceMark, inRangeNames } from "../../teams";
   import type { ActionPayload, ActionType, CardView, GameView, PlayerView } from "../../protocol";
   import { defendingPlayerOf } from "../../attackTargets";
@@ -265,6 +266,7 @@
     {considering}
     influence={influenceMark(view.seats, viewerID, seat)}
     rangeNames={inRangeNames(view.seats, seat)}
+    damageMark={commanderDamageBadges(seat, view)}
   />
 {/snippet}
 
