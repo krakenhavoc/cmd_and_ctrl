@@ -1855,8 +1855,12 @@ func checkTargetPurposes(name, where string, p game.Purpose, stmt *game.TargetSp
 		// hand is read off the pick the prompt offers, and a slot the built
 		// statement lacks is never asked about (Nantuko Slicer's kicker).
 		if !slices.ContainsFunc(entries, func(e game.TargetPurpose) bool {
-			// #6699: and one that is cast (Diluvian Primordial).
-			return e != game.TargetPurpose{Slot: e.Slot, ToHand: true} && e != game.TargetPurpose{Slot: e.Slot, CastsFree: true}
+			// #6699: and one that is cast (Diluvian Primordial). #7627: and
+			// one that is only tapped, as classifyTapTriggers already
+			// declares on such rows by their label (Aetherstorm Roc's, whose
+			// label names its payment instead).
+			return e != game.TargetPurpose{Slot: e.Slot, ToHand: true} && e != game.TargetPurpose{Slot: e.Slot, CastsFree: true} &&
+				(e.Taps == "" || e != game.TargetPurpose{Slot: e.Slot, Taps: e.Taps})
 		}) {
 			return
 		}
