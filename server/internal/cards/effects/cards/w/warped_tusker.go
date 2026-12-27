@@ -23,7 +23,8 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		Purpose:         game.Purpose{Tokens: 1, CreatureTokens: 1},
 		PrintedKeywords: []string{"reach"},
-		Activated:       []effects.ActivatedAbility{effects.Cycling("{2}{G}")},
+		// #8705: the cycling row declares its cycle trigger's Eldrazi Spawn too.
+		Activated: []effects.ActivatedAbility{effects.CycledPayoff(effects.Cycling("{2}{G}"), game.Purpose{Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 0, CreatureTokenToughness: 1})},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenYouCastThisSpell(label, effects.GapB51EldraziSpawn),
 			effects.InGraveyard(effects.On(game.EventCycle, effects.Self, label, effects.GapB51EldraziSpawn)),
