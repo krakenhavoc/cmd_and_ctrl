@@ -33,6 +33,13 @@ export type Kind =
   | "draft_trade"
   | "draft_deck";
 
+/** The payload of `draft_select` (#8792): what is chosen for one pick, not confirmed. */
+export interface DraftSelectPayload {
+  round: number;
+  pick: number;
+  cards: string[];
+}
+
 export const ErrorCode = {
   BadVersion: "bad_version",
   BadJSON: "bad_json",

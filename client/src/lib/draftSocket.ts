@@ -24,7 +24,7 @@
 // fake timers.
 
 import type { DraftView } from "./draft";
-import { ErrorCode, PROTOCOL_VERSION, uuid, type Kind } from "./protocol";
+import { ErrorCode, PROTOCOL_VERSION, uuid, type DraftSelectPayload, type Kind } from "./protocol";
 import { DEAD_SESSION_CHECK_AFTER_FAILURES, isTerminalClose, reconnectDelayMs } from "./ws";
 
 /**
@@ -151,7 +151,8 @@ export class DraftSocket {
    * out. No cards clears it. The server never answers.
    */
   select(round: number, pick: number, cards: readonly string[]): string | null {
-    return this.send("draft_select", { round, pick, cards: [...cards] });
+    const payload: DraftSelectPayload = { round, pick, cards: [...cards] };
+    return this.send("draft_select", payload);
   }
 
   /**
