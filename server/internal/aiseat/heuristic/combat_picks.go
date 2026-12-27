@@ -110,7 +110,7 @@ func (p *Policy) opposingShrinkValue(st *state, ch *protocol.PendingChoiceView, 
 		}
 		loss := p.shrinkLoss(st, c, n)
 		switch {
-		case c.Controller == st.me:
+		case c.Controller == st.me || p.teamLossCard(st, c): // #8620
 			v -= loss
 		case c.Toughness-n <= 0 || !hasKeyword(c, "indestructible") && c.DamageMarked >= c.Toughness-n:
 			v += st.threatRemovalValue(p.cfg, c, st.w.CreatureValue(c)+st.engineGrowth(p.cfg, c))
