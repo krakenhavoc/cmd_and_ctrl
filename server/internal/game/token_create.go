@@ -615,6 +615,7 @@ func (g *Game) mintTokenLocked(grp TokenGroup, controller uuid.UUID) Card {
 		kw = append(kw, grp.Entry.Keywords...)
 		tok.Keywords = kw
 	}
+	tok.spreadCopyExceptions()
 	for _, seat := range g.Seats {
 		tok.AddKnower(seat.ID)
 	}

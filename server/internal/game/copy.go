@@ -761,9 +761,15 @@ func (v PrintedValues) HasCardType(t string) bool {
 }
 
 // setTypeLine rewrites TypeLine — and the active face's, so ADR
-// 0034's invariant survives — from a parsed triple.
+// 0034's invariant survives — from a parsed triple. The other face of a
+// transforming object takes the same change (token_copy_faces.go).
 func (v *PrintedValues) setTypeLine(supers, types, subs []string) {
 	line := composeTypeLine(supers, types, subs)
+	if v.Layout == LayoutTransform && len(v.Faces) == 2 {
+		if other := 1 - v.ActiveFace; other == 0 || other == 1 {
+			v.Faces[other].TypeLine = typeLineWithException(v.Faces[other].TypeLine, v.TypeLine, line)
+		}
+	}
 	v.TypeLine = line
 	if v.ActiveFace >= 0 && v.ActiveFace < len(v.Faces) {
 		v.Faces[v.ActiveFace].TypeLine = line
