@@ -219,6 +219,18 @@ type StaticAbility struct {
 	// TheirSourcesDefender (cards/effects) holds every declaration to it.
 	OwnAttackPermission bool
 
+	// WhileOwnCounter declares that the static applies to no object but
+	// its own source, and that what it does depends on nothing but
+	// whether that source has a counter of this kind on it: Arixmethes,
+	// Slumbering Isle's "as long as it has a slumber counter on it, it's
+	// a land" (#8616). The trigger-order check then doesn't count it as
+	// rules-bearing (objectInertLocked), and a batch that could take the
+	// last such counter keeps asking (lastCounterTakenLocked). Leaving it
+	// unset is always safe and costs a prompt.
+	// TestWhileOwnCounterStaticsReadOnlyWhetherOneIsThere (cards/effects)
+	// holds every declaration to it.
+	WhileOwnCounter string
+
 	// SubtypesOnly declares that Apply changes no object's card types,
 	// supertypes or all-creature-types bit, only its subtypes: Dryad of
 	// the Ilysian Grove's "lands you control are every basic land type in
