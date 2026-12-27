@@ -39,6 +39,12 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // (Lignify, Darksteel Mutation, Witness Protection, Unable to Scream,
 // Infinite Coursework, Imprisoned in the Moon, Minimus Containment), so
 // at an opponent's creature it is priced as removal.
+//
+// With Config.AuraSkipsDoomedHosts (#9328) a buff's host that the stack
+// already removes (an exile or a removal spell at it, damage enough to
+// kill it) is priced at nothing: the Aura goes to the graveyard with it.
+// Before, a buff put onto the battlefield while Swords to Plowshares was
+// waiting at the bot's 6/6 enchanted the 6/6 over a 2/2 that stays.
 
 // The wire names of game.AuraPurpose.
 const (
@@ -77,6 +83,10 @@ func (st *state) auraHostPrice(cfg Config, purpose string, t targetRef) (float64
 		return -st.hostWorth(cfg, c), true
 	}
 	if purpose == auraBenefit {
+		// #9328: the stack already removes it, and the Aura goes with it.
+		if cfg.AuraSkipsDoomedHosts && st.doomedOnStack(c, cfg.PriceStackRemoval, cfg.AbilitiesOnStack) {
+			return 0, true
+		}
 		if cfg.ShareAuraBenefit && (isCreature(c) || !cfg.WholeLandAuraBenefit) {
 			return auraBenefitShare * st.hostWorth(cfg, c), true
 		}
