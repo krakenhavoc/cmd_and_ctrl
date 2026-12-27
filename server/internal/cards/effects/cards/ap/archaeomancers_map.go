@@ -17,6 +17,9 @@ import (
 // The search is a Plains-only fetch (up to two, to hand, revealed). The
 // catch-up half is an intervening-if (CR 603.4): the land that entered
 // belongs to an opponent who now controls strictly more lands than you.
+// It is checked again as the ability resolves, about that same opponent
+// (recorded on the item, as the land may have left), so two triggers from
+// one land stop once the first has caught you up.
 //
 // No simplification.
 func init() {
@@ -36,29 +39,34 @@ func init() {
 					Reason:    "Archaeomancer's Map — up to two basic Plains cards",
 				}.Apply(effects.NewContext(g, item))
 			}),
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				if source == nil {
-					return false
-				}
-				land, ok := g.LookupCardForEffect(ev.CardID)
-				if !ok || !land.IsLand() || !g.IsOpponent(source.Controller, land.Controller) {
-					return false
-				}
-				theirs, mine := 0, 0
-				for _, c := range g.BattlefieldCardsForEffect() {
-					if !c.IsLand() {
-						continue
+			effects.InterveningIf(effects.CondBoard{
+				Name: "that player controls more lands than you",
+				Test: func(ctx *effects.Context) bool {
+					return effects.B11OpponentControlsMoreThanYou(ctx.Game, ctx.Controller(), ctx.Item.Params.Player, game.Card.IsLand)
+				},
+			}, game.TriggeredAbility{
+				Watches: []game.EventKind{game.EventETB},
+				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+					if source == nil {
+						return false
 					}
-					switch c.Controller {
-					case land.Controller:
-						theirs++
-					case source.Controller:
-						mine++
+					land, ok := g.LookupCardForEffect(ev.CardID)
+					return ok && land.IsLand() && g.IsOpponent(source.Controller, land.Controller) &&
+						effects.B11OpponentControlsMoreThanYou(g, source.Controller, land.Controller, game.Card.IsLand)
+				},
+				Key: archaeomancersMapLandLabel,
+				Build: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {
+					item := game.NewTriggeredItem(source, archaeomancersMapLandLabel)
+					if land, ok := g.LookupCardForEffect(ev.CardID); ok {
+						item.Params.Player = land.Controller
 					}
-				}
-				return theirs > mine
-			}, "Archaeomancer's Map — you may put a land card from your hand onto the battlefield",
-				effects.Do(effects.MayPutALandFromHand("Archaeomancer's Map"))),
+					return item
+				},
+				Effect: effects.Do(effects.MayPutALandFromHand("Archaeomancer's Map")),
+			}),
 		},
 	})
 }
+
+// archaeomancersMapLandLabel is the catch-up trigger's stack label.
+const archaeomancersMapLandLabel = "Archaeomancer's Map — you may put a land card from your hand onto the battlefield"
