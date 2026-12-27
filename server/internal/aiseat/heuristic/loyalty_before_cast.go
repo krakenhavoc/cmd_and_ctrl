@@ -68,6 +68,11 @@ func (p *Policy) loyaltyBeforeCast(st *state, moves []legal.Move, d aiseat.Decis
 			// loot's discard.
 			continue
 		}
+		if p.untapWaitsForCast(st, m, card) {
+			// #7627 (untap_after_cast.go): an untap with nothing
+			// tapped to untap waits for what the cast taps.
+			continue
+		}
 		if best < 0 || vals[i] > vals[best] {
 			best = i
 		}

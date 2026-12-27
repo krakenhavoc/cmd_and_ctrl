@@ -462,6 +462,13 @@ type ManaConfig struct {
 	// state, and the walkers untapped untapped permanents in 83 of 92
 	// activations (bot68, data69).
 	UntapPicksSkipUntapped bool
+	// UntapWaitsForCast keeps LoyaltyBeforeCast from making a plus
+	// ability that declares UntapsTargets before a cast that spends mana
+	// while none of its picks is tapped: after the cast the same plus can
+	// untap what the cast tapped (untap_after_cast.go, #7627). Off (the
+	// baseline and `heuristic-without:UntapWaitsForCast`), Tezzeret the
+	// Seeker's +1 untapped an untapped Thought Vessel before the cast.
+	UntapWaitsForCast bool
 	// UntapRowsNeedEffect extends UntapPicksSkipUntapped to a row that
 	// also declares UntapGrowsArtifactCreature (Tezzeret, Cruel Captain's
 	// "0: Untap target artifact or creature. If it's an artifact creature,
@@ -666,6 +673,8 @@ func manaDefaults(c *ManaConfig) {
 	c.IdleUntapPicks = true
 	// #7627: an untap row's already-untapped pick adds nothing.
 	c.UntapPicksSkipUntapped = true
+	// #7627: and an untap plus waits for what the cast taps.
+	c.UntapWaitsForCast = true
 	// #7627: Tezzeret, Cruel Captain's 0 at an untapped non-artifact.
 	c.UntapRowsNeedEffect = true
 	// #8081: two untappers untapping each other net nothing.
@@ -759,6 +768,7 @@ func manaBaseline(c *ManaConfig) {
 	c.SpareManaSourceCost = 0
 	c.IdleUntapPicks = false
 	c.UntapPicksSkipUntapped = false
+	c.UntapWaitsForCast = false
 	c.UntapRowsNeedEffect = false
 	c.IdleUntapPayments = false
 	c.IdleManaNow = false
