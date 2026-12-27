@@ -1133,6 +1133,14 @@ type AttackConfig struct {
 	// by the blocker it taps and the attack it turns away (goad_rows.go,
 	// #7627). Off (the baseline) it is priced as removal of the creature.
 	PriceGoadRows bool
+	// AttackCopyEntry adds to AttackBounceOff's attack triggers what a
+	// self_attacks row's token copy deals as it enters (attack_copy_entry.go,
+	// #8699): Satya, Aetherflux Genius copying a Pyrogoyf of power 5 sets
+	// off both Pyrogoyfs, 10 damage at the table, whatever blocks, and the
+	// flat reserve no longer keeps her home unpriced. On in DefaultConfig;
+	// off (the baseline and `heuristic-without:AttackCopyEntry`) only
+	// AttackCopyKill reads the copy, and only for a kill.
+	AttackCopyEntry bool
 }
 
 // attackDefaults sets the shipped values.
@@ -1418,6 +1426,8 @@ func attackDefaults(c *AttackConfig) {
 	c.PriceEntryAttacks = true
 	c.StripAttackerShield = true
 	c.PriceGoadRows = true
+	// #8699: Satya's copy of Pyrogoyf deals its power twice.
+	c.AttackCopyEntry = true
 }
 
 // attackBaseline turns off what BaselineConfig leaves out.
@@ -1572,4 +1582,5 @@ func attackBaseline(c *AttackConfig) {
 	c.PriceEntryAttacks = false
 	c.StripAttackerShield = false
 	c.PriceGoadRows = false
+	c.AttackCopyEntry = false
 }
