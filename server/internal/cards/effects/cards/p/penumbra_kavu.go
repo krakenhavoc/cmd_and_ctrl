@@ -21,9 +21,10 @@ func init() {
 		Name:         "Penumbra Kavu",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
+			// #8834: the Kavu it leaves, declared.
 			effects.TriggerWithPurpose(effects.WhenThisDies("Penumbra Kavu — create a 3/3 black Kavu creature token",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("3/3 black Kavu"), N: 1})),
-				game.Purpose{Tokens: 1}),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 3, CreatureTokenToughness: 3}),
 		},
 	})
 }

@@ -23,9 +23,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordDevoid},
 		Triggered: []game.TriggeredAbility{
+			// #8834: the Scion it leaves is declared.
 			effects.TriggerWithPurpose(effects.WhenThisDies("Blisterpod — create a 1/1 colorless Eldrazi Scion",
 				effects.Do(effects.CreateToken{Template: effects.B28EldraziScionToken(), N: 1})),
-				game.Purpose{Tokens: 1}),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1}),
 		},
 	})
 }

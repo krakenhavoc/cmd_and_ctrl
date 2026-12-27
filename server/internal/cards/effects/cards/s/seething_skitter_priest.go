@@ -31,8 +31,10 @@ func init() {
 		Grants: []effects.AbilityGrant{{
 			Key: key,
 			Triggered: []game.TriggeredAbility{
-				effects.WhenThisDies("This creature — create a 1/1 colorless Phyrexian Mite artifact creature token with toxic 1 and \"This creature can't block.\"",
+				// #8834: the 1/1 Mite each creature given this row leaves is declared.
+				effects.TriggerWithPurpose(effects.WhenThisDies("This creature — create a 1/1 colorless Phyrexian Mite artifact creature token with toxic 1 and \"This creature can't block.\"",
 					effects.Do(effects.CreateToken{Template: effects.PhyrexianMiteToken(), N: 1})),
+					game.Purpose{Fires: game.FiresSelfDies, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1}),
 			},
 			Text: "When this creature dies, create a 1/1 colorless Phyrexian Mite artifact creature token with toxic 1 and \"This creature can't block.\"",
 		}},

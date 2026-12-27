@@ -18,7 +18,9 @@ func init() {
 		Name:         "Pretending Poxbearers",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Pretending Poxbearers — create a 1/1 Ally", effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Ally"), N: 1})),
+			// #8834: the 1/1 it leaves is declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Pretending Poxbearers — create a 1/1 Ally", effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Ally"), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1}),
 		},
 	})
 }

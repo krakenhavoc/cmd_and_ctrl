@@ -24,7 +24,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{effects.StartYourEngines},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Nesting Bot — create a 1/1 colorless Servo artifact creature token", effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 colorless Servo artifact"), N: 1})),
+			// #8834: the Servo it leaves, declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Nesting Bot — create a 1/1 colorless Servo artifact creature token", effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 colorless Servo artifact"), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1}),
 		},
 		Static: []game.StaticAbility{effects.MaxSpeedSelfPump(1, 0)},
 	})

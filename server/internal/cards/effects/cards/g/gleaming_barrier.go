@@ -24,7 +24,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"defender"},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Gleaming Barrier — create a Treasure token", effects.Do(effects.CreateToken{Template: effects.TreasureToken(), N: 1})),
+			// #8834: the Treasure it leaves is declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Gleaming Barrier — create a Treasure token", effects.Do(effects.CreateToken{Template: effects.TreasureToken(), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1}),
 		},
 	})
 }

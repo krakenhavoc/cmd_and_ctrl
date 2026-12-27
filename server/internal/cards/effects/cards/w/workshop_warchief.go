@@ -27,8 +27,10 @@ func init() {
 		AlternativeCosts: []game.AlternativeCost{effects.Blitz("{4}{G}{G}")},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Workshop Warchief — you gain 3 life", effects.Do(effects.GainLife{Amount: 3})),
-			effects.WhenThisDies("Workshop Warchief — create a 4/4 green Rhino Warrior",
+			// #8834: the 4/4 it leaves is declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Workshop Warchief — create a 4/4 green Rhino Warrior",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("4/4 green Rhino Warrior"), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 4, CreatureTokenToughness: 4}),
 		},
 	})
 }

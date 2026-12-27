@@ -28,7 +28,8 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying", "vigilance", "trample"},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Triplicate Titan — create three 3/3 Golems", func(g *game.Game, item *game.StackItem) error {
+			// #8834: the three 3/3s it leaves are declared (a different keyword each).
+			effects.TriggerWithPurpose(effects.WhenThisDies("Triplicate Titan — create three 3/3 Golems", func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				for _, kw := range []string{"flying", "vigilance", "trample"} {
 					if err := (effects.CreateToken{
@@ -41,6 +42,7 @@ func init() {
 				}
 				return nil
 			}),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 3, CreatureTokens: 3, CreatureTokenPower: 3, CreatureTokenToughness: 3}),
 		},
 	})
 }

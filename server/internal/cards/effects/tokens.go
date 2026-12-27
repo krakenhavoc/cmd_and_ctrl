@@ -527,7 +527,9 @@ func printedSmaugToken() TokenTemplate {
 			Keywords:  []string{"flying", "haste"},
 		},
 		Triggered: []game.TriggeredAbility{
-			WhenThisDies("Smaug — create fourteen Treasure tokens", Do(CreateToken{Template: TreasureToken(), N: 14})),
+			// #8834: what the death leaves.
+			TriggerWithPurpose(WhenThisDies("Smaug — create fourteen Treasure tokens", Do(CreateToken{Template: TreasureToken(), N: 14})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 14}),
 		},
 		Text: "Flying, haste\nWhen this creature dies, create fourteen Treasure tokens.",
 	}
