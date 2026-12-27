@@ -26,10 +26,12 @@
 //
 // Scope: module-level Svelte store. Intentionally not persisted —
 // manual stops are a now-intent, not a preference. Cleared on page
-// reload, cleared on consume, cleared on toggle-off.
+// reload, cleared on consume, cleared on toggle-off, cleared when the
+// game changes (noteGameForStops).
 
 import { get, type Readable } from "svelte/store";
 import { guardedWritable } from "./guardedStore";
+import { setHoldPriority } from "./holdPriority";
 import type { StepID } from "./turn";
 import { NO_PRIORITY_STEPS } from "./turn";
 
@@ -91,14 +93,27 @@ export function consumeManualStop(step: string | undefined | null): void {
   });
 }
 
-// clearAllManualStops empties the set. Used on game end / session
-// reset. Not wired to the session store currently — manual stops
-// already clear on reload; exposed for future reuse.
+// clearAllManualStops empties the set.
 export function clearAllManualStops(): void {
   manual.set(new Set());
 }
 
+let lastGame: string | null = null;
+
+// noteGameForStops is called with every frame (#9319). The pins and the
+// hold toggle are for the game they were set in, and both stores outlive
+// the board, so the first frame of a different game (a rematch, the next
+// game of a match) clears them. A reconnect, or a visit to another page
+// and back, is the same game and keeps them.
+export function noteGameForStops(game: string): void {
+  if (game === lastGame) return;
+  lastGame = game;
+  clearAllManualStops();
+  setHoldPriority(false);
+}
+
 // _resetForTests is the vitest teardown hook. Not for prod use.
 export function _resetForTests(): void {
+  lastGame = null;
   manual.set(new Set());
 }

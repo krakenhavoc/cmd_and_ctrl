@@ -23,7 +23,8 @@
 //     over, eliminated, an open pending choice, an owed
 //     declare-blockers decision (#328), an owed attack requirement
 //     (#1571), an owed free cast (#3490), the CR 732 loop breaker (#628),
-//     the viewer's own loop demonstration (ADR 0193, #4736). None of these can be out-voted by any toggle.
+//     the viewer's own loop demonstration (ADR 0193, #4736), a pick the
+//     viewer has open (#9315). None of these can be out-voted by any toggle.
 //  2. The safety belt (ADR 0009 §7, always on since ADR 0143 §4.2): entering the viewer's
 //     own precombat_main clears Skip to my turn instead of passing.
 //  3. A manual one-time stop on this step → hold (#526). Beats the
@@ -138,6 +139,10 @@ export interface AutopassGates {
   // priority back. Passing it again would spend their undo for nothing.
   // Absent is false.
   undoneHere?: boolean;
+  // #9315: the viewer is choosing targets, X, a mode or a cost for a move
+  // they have not sent (pickOpen.ts), or has attackers staged. Passing
+  // would take the window the move is for. Absent is false.
+  picking?: boolean;
   // The snapshot's current step, or null/undefined if unknown.
   step: string | null | undefined;
   // The session autopass toggle.
@@ -245,6 +250,7 @@ export function autopassDecision(g: AutopassGates): AutopassVerdict {
   if (g.loopSuspended) return "hold";
   if (g.loopDemo) return "hold";
   if (g.undoneHere) return "hold";
+  if (g.picking) return "hold";
   if (!g.step) return "hold";
 
   // 2. The safety belt (ADR 0009 §7), built in since ADR 0143 §4.2:

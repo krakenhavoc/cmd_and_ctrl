@@ -211,6 +211,15 @@ describe("timedPassReason", () => {
     ).toBe("stack hold ended, only a value instant to respond with");
   });
 
+  it("#9315: does not blame a stack hold for the wait after a cancelled pick", () => {
+    expect(timedPassReason("hold", "pass", gates({ step: "upkeep" }))).toBe(
+      autopassReason(gates({ step: "upkeep" })),
+    );
+    expect(
+      timedPassReason("hold", "pass", gates({ stackEmpty: false, autopassToggle: true })),
+    ).toBe("skipping to your turn");
+  });
+
   it("falls back to the ordinary reason when settings moved during a bluff wait", () => {
     expect(timedPassReason("bluff", "pass", gates({ stackEmpty: false }))).toBe(
       "nothing to respond with",

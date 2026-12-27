@@ -10,13 +10,18 @@
 // hands it, so these read what is (and is not) in it.
 
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { get } from "svelte/store";
+import { get, type Writable } from "svelte/store";
 
 import { PROTOCOL_VERSION, type CardView, type GameView, type PlayerView } from "./protocol";
 import { session, type Session } from "./session";
+import { abilityPopover } from "./abilityPopover";
+import { cardMenu } from "./contextMenu";
 import { _resetForTests as resetDock } from "./dock";
+import { manaSourcePicker } from "./manaSourcePicker";
 import { _resetForTests as resetModals, pushModalLayer } from "./modalLayers";
 import { begin, setConfirmHandler, targeting, togglePick } from "./targeting";
+import { isHoldingPriority, toggleHoldPriority, _resetForTests as resetHold } from "./holdPriority";
+import { hasManualStop, toggleManualStop, _resetForTests as resetStops } from "./priorityStops";
 import { render, click, cleanup, flushSync } from "./test/render.svelte";
 
 vi.mock("./components/board/Board.svelte", async () => ({
@@ -282,6 +287,104 @@ describe("the attention strip", () => {
     const strip = stripOf(c);
     expect(strip).not.toBeNull();
     expect(strip.getAttribute("role")).toBe("region");
+  });
+});
+
+// #9315, #9318, #9319, through the real route: the pick, the hold and the pins
+// as the auto-pass effect sees them.
+describe("auto-pass beside a pick, an undo and a rematch", () => {
+  const passes = () => FakeSocket.last!.actions().filter((a) => a === "pass_priority");
+  const log = (top: number) => [{ seq: top, kind: "cast", seat: 0, text: "" }];
+  // An opponent's spell the viewer cannot answer: Smart counts down 2 s.
+  const theirSpell = (): GameView =>
+    ({
+      ...mainPhase(),
+      turn: { ...mainPhase().turn, active_seat: 1 },
+      stack_items: [{ id: "s1", kind: "spell", controller: OPP, owner: OPP, source_card_id: "s1" }],
+      legal_moves: [],
+    }) as unknown as GameView;
+
+  afterEach(() => {
+    vi.useRealTimers();
+    resetStops();
+    resetHold();
+  });
+
+  it("stops a countdown already running, and starts a whole one when it is cancelled", async () => {
+    const c = await mountGame(mainPhase());
+    vi.useFakeTimers();
+    snapshot(theirSpell());
+    vi.advanceTimersByTime(1500);
+    expect(passes()).toHaveLength(0);
+    begin(arc(), "any");
+    flushSync();
+    vi.advanceTimersByTime(60_000);
+    expect(passes()).toHaveLength(0);
+
+    click(buttons(dockOf(c), "Cancel")[0]!);
+    flushSync();
+    expect(dockOf(c).querySelector(".hold-status")).not.toBeNull();
+    vi.advanceTimersByTime(1900);
+    expect(passes()).toHaveLength(0);
+    vi.advanceTimersByTime(200);
+    expect(passes()).toHaveLength(1);
+  });
+
+  it("waits while a card's own menu is open", async () => {
+    await mountGame(theirSpell());
+    vi.useFakeTimers();
+    const menus = [abilityPopover, manaSourcePicker, cardMenu] as unknown as Writable<unknown>[];
+    for (const menu of menus) {
+      menu.set({});
+      flushSync();
+      vi.advanceTimersByTime(10_000);
+      expect(passes()).toHaveLength(0);
+      menu.set(null);
+      flushSync();
+    }
+    vi.advanceTimersByTime(2100);
+    expect(passes()).toHaveLength(1);
+  });
+
+  it("does not pass at once when a pick is cancelled under Skip to my turn", async () => {
+    const c = await mountGame(theirSpell());
+    vi.useFakeTimers();
+    begin(arc(), "any");
+    flushSync();
+    click(dockOf(c).querySelector<HTMLButtonElement>("button.skip-to-my-turn")!);
+    flushSync();
+    vi.advanceTimersByTime(10_000);
+    expect(passes()).toHaveLength(0);
+    click(buttons(dockOf(c), "Cancel")[0]!);
+    flushSync();
+    expect(passes()).toHaveLength(0);
+    vi.advanceTimersByTime(2100);
+    expect(passes()).toHaveLength(1);
+  });
+
+  it("keeps hold through an undo and ends it when the stack resolves", async () => {
+    const at = (game: GameView, top: number) => ({ ...game, log: log(top) }) as GameView;
+    await mountGame(at(mainPhase(), 10));
+    toggleHoldPriority();
+    snapshot(at(theirSpell(), 12));
+    snapshot(at(mainPhase(), 10));
+    expect(isHoldingPriority()).toBe(true);
+    snapshot(at(theirSpell(), 12));
+    snapshot(at(mainPhase(), 14));
+    expect(isHoldingPriority()).toBe(false);
+  });
+
+  it("clears pins and hold at the next game of a match, not at a reconnect", async () => {
+    const game = (n: number) => ({ ...mainPhase(), match: { best_of: 3, game: n, wins: [0, 0] } });
+    await mountGame(game(1) as unknown as GameView);
+    toggleManualStop("upkeep");
+    toggleHoldPriority();
+    snapshot(game(1) as unknown as GameView);
+    expect(hasManualStop("upkeep")).toBe(true);
+    expect(isHoldingPriority()).toBe(true);
+    snapshot(game(2) as unknown as GameView);
+    expect(hasManualStop("upkeep")).toBe(false);
+    expect(isHoldingPriority()).toBe(false);
   });
 });
 
