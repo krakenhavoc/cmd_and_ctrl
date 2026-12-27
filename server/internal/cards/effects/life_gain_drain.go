@@ -3,7 +3,8 @@ package effects
 import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 
 // life_gain_drain.go — "Whenever you gain life, target opponent loses
-// that much life." (Sanguine Bond, Vito, Thorn of the Dusk Rose).
+// that much life." (Sanguine Bond, Vito, Thorn of the Dusk Rose,
+// Enduring Tenacity).
 //
 // The trigger watches EventChangeLife for a positive delta on its
 // controller, which every lifegain path emits (lifelink included), and
@@ -45,14 +46,23 @@ func WheneverYouGainLifeTargetOpponentLosesThatMuch(label string) game.Triggered
 type TargetPlayerLosesItemAmount struct{}
 
 func (TargetPlayerLosesItemAmount) Apply(ctx *Context) error {
-	if ctx.Item == nil || ctx.Item.Params.Amount <= 0 {
+	if ctx.Item == nil {
+		return nil
+	}
+	amount := ctx.Item.Params.Amount
+	if amount <= 0 && ctx.Item.Trigger != nil && ctx.Item.Trigger.Event.Kind == game.EventChangeLife {
+		// An Enduring Tenacity trigger saved before #8709 froze no
+		// amount: its row read the life it saw gained, so this does.
+		amount = ctx.Item.Trigger.Event.Amount
+	}
+	if amount <= 0 {
 		return nil
 	}
 	for _, t := range ctx.LegalTargets() {
 		if t.Kind != game.TargetPlayer {
 			continue
 		}
-		return ctx.Game.ChangePlayerLifeForEffect(ctx.Source(), t.ID, -ctx.Item.Params.Amount)
+		return ctx.Game.ChangePlayerLifeForEffect(ctx.Source(), t.ID, -amount)
 	}
 	return nil
 }

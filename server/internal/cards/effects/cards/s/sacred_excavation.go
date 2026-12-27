@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "5d8ff6a0-7037-4231-b6a9-ad97260bb267",
 		Name:         "Sacred Excavation",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerValue},
 		Targets: effects.TargetCardInGraveyard("up to two target cards with cycling from your graveyard",
 			effects.YouOwn(), effects.GapB158HasCyclingAbility).WithCount(0, 2),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

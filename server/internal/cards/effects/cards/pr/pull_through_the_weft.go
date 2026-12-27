@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "37bd9e54-c93e-4fec-9b21-6940da75ab7a",
 		Name:         "Pull Through the Weft",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerValue},
 		Targets: effects.TargetCardInGraveyard("up to two target nonland permanent cards from your graveyard",
 			effects.YouOwn(), effects.Permanent(), effects.Nonland()).WithCount(0, 2).Then(
 			effects.TargetCardInGraveyard("up to two target land cards from your graveyard", effects.YouOwn(), effects.Land()).WithCount(0, 2)),

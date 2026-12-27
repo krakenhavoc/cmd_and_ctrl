@@ -36,6 +36,7 @@ func init() {
 			return effects.ChoosePlayer{
 				Among:    effects.Opponents,
 				Question: "Epiphany at the Drownyard — choose an opponent to choose one of the two piles",
+				Decides:  true,
 				ThenKey:  epiphanyChooser,
 				Carry:    revealed,
 			}.Apply(ctx)

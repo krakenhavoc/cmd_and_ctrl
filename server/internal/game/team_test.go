@@ -361,3 +361,33 @@ func TestFreeForAllSnapshotHasNoTeamFields(t *testing.T) {
 		}
 	}
 }
+
+// CR 727 on a Two-Headed Giant table: a restart is the same table, so the
+// new game seats the same two teams, each with its shared life afresh
+// (CR 810.4). Before em5 the new game had no teams at all.
+func TestTwoHeadedGiantRestartKeepsTheTeams(t *testing.T) {
+	g := newTwoHeadedGiantGame(t)
+	teams := map[uuid.UUID]int{}
+	for _, p := range g.Seats {
+		teams[p.ID] = p.Team
+	}
+	teamDamage(t, g, g.Seats[0], 5)
+	g.WithWriteLock(func() { g.RestartTheGameForEffect(g.Seats[0].ID, uuid.Nil, nil) })
+	g.SettleResolution()
+	if g.State != StateActive || !g.MulligansOpen {
+		t.Fatalf("state %s, mulligans %v: want a new game", g.State, g.MulligansOpen)
+	}
+	for _, p := range g.Seats {
+		if p.Team == 0 || p.Team != teams[p.ID] {
+			t.Errorf("%s: team %d, was %d", p.Name, p.Team, teams[p.ID])
+		}
+	}
+	if len(g.Teams) != 2 {
+		t.Fatalf("%d team totals, want 2", len(g.Teams))
+	}
+	for _, tt := range g.Teams {
+		if tt.Life != g.Teams[0].Life || tt.Life <= 0 {
+			t.Errorf("team %d starts the new game at %d life, team 1 at %d", tt.ID, tt.Life, g.Teams[0].Life)
+		}
+	}
+}

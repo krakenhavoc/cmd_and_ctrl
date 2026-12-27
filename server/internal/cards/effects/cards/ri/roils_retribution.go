@@ -23,7 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetCreature("any number of target attacking or blocking creatures", effects.AttackingOrBlocking()).
 			WithCount(0, 0).Dividing(effects.Divide(5)),
-		Purpose: game.Purpose{Answers: game.AnswerRemove},
+		Purpose: game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerRemove},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.DealDividedDamage(ctx)
 		},

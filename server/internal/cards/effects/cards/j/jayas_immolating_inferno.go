@@ -31,7 +31,7 @@ func init() {
 		CastCondition:      effects.LegendarySorcery(),
 		CastConditionLabel: effects.LegendarySorceryLabel,
 		Targets:            upToThree,
-		Purpose:            effects.ForTargets(effects.DamageXToTarget(0)),
+		Purpose:            effects.WithEmptyWithoutTargets(effects.ForTargets(effects.DamageXToTarget(0))),
 		OnResolve:          effects.DamageXToEachLegalTarget(),
 	})
 }

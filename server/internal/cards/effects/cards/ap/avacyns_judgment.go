@@ -33,6 +33,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "f3ae58ed-8ef7-4e0a-945f-1f622157236b",
 		Name:         "Avacyn's Judgment",
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets},
 		Completeness: effects.CompletenessFull,
 		Madness:      "{X}{R}",
 		Targets:      effects.TargetAny().WithCount(0, 0).Dividing(effects.DivideBy(effects.DivideTwoOrXIfMadness)),

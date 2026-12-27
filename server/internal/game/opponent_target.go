@@ -272,7 +272,9 @@ func (g *Game) opponentChoosersForStepLocked(src TargetSource, steps []Announced
 		}
 	}
 	var out []uuid.UUID
-	for _, opp := range g.GiftOpponentsLocked(src.Controller) {
+	// CR 801.5a and 801.5c: an opponent in range, or the closest one to
+	// the left when none is.
+	for _, opp := range g.decidingOpponentsLocked(src.Controller) {
 		if only != uuid.Nil && opp != only {
 			continue
 		}
@@ -310,6 +312,7 @@ func (g *Game) opponentStepLegalLocked(src TargetSource, steps []AnnouncedClause
 	clause := &bound[idx].Clause
 	lt := g.LegalTargetsForAnnouncedClauseForEffect(src, bound, idx, append([]TargetRef(nil), picked...))
 	lt = withoutPicked(lt, picked, clause.Distinct)
+	lt = g.chooserReachesTargetsLocked(opp, lt)
 	need := max(clause.Min, 1)
 	return lt, g.fillableCountLocked(clause, lt) >= need
 }

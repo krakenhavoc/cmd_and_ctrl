@@ -30,6 +30,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "a97d9a72-2e47-491b-b1db-9829a9abbbd7",
 		Name:         "All Suns' Dawn",
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.Clauses(
 			allSunsDawnClause("white", "W"),

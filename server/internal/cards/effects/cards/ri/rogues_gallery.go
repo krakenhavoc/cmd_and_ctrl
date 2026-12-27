@@ -27,6 +27,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "7ea1b0e8-a577-47e2-b4cb-a6ca973742d0",
 		Name:         "Rogues' Gallery",
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets},
 		Completeness: effects.CompletenessFull,
 		Targets: clause("white", "W").Then(
 			clause("blue", "U"),

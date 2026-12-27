@@ -347,8 +347,14 @@ func (j *heldJudge) payable(h heldCard, out map[uuid.UUID]bool) bool {
 	}
 	solve := func(c ParsedCost) bool {
 		j.solves++
-		wish := j.solveWish()
-		if _, ok := j.g.autoTapWishedLocked(j.controller, c, 0, out, wish); ok {
+		var wish *autoTapWish
+		// #8623: each neutral solve below is kept for the pass.
+		plain := j.remember(heldSolvePlain, c, out, func() heldSolve {
+			wish = j.solveWish()
+			_, ok := j.g.autoTapWishedLocked(j.controller, c, 0, out, wish)
+			return heldSolve{ok: ok, pairs: wish.pairs}
+		})
+		if plain.ok {
 			return true
 		}
 		// #7676: and a source of mana that only some spells may spend, when
@@ -376,7 +382,10 @@ func (j *heldJudge) payable(h heldCard, out map[uuid.UUID]bool) bool {
 			return false
 		}
 		j.solves++
-		if _, ok := j.g.autoTapCostedPooledLocked(p, nil, c, 0, out, j.solveWish(), cheapSource); ok {
+		if j.remember(heldSolveCheapCosted, c, out, func() heldSolve {
+			_, ok := j.g.autoTapCostedPooledLocked(p, nil, c, 0, out, j.solveWish(), cheapSource)
+			return heldSolve{ok: ok}
+		}).ok {
 			return true
 		}
 		// tap16 (#7292): the payment's own costed fallback
@@ -386,14 +395,21 @@ func (j *heldJudge) payable(h heldCard, out map[uuid.UUID]bool) bool {
 		// is left to widen to.
 		if j.dearLeft(out) {
 			j.solves++
-			if _, ok := j.g.autoTapCostedPooledLocked(p, nil, c, 0, out, j.solveWish(), nil); ok {
+			if j.remember(heldSolveCosted, c, out, func() heldSolve {
+				_, ok := j.g.autoTapCostedPooledLocked(p, nil, c, 0, out, j.solveWish(), nil)
+				return heldSolve{ok: ok}
+			}).ok {
 				return true
 			}
 		}
 		// #7326: and the payment's last resort, a Ramos artifact's tap and
 		// sacrifice together. Free on a board with no such permanent.
-		if !wish.pairs {
+		if !plain.pairs {
 			return false
+		}
+		if wish == nil {
+			wish = j.solveWish()
+			wish.pairs = true
 		}
 		j.solves++
 		_, _, ok := j.g.autoTapPairedLocked(j.controller, pairedAsk{shorts: []ParsedCost{c}, p: p, cost: c, probe: true}, out, wish)
@@ -486,6 +502,12 @@ func (j *heldJudge) together(alone []heldCard, out map[uuid.UUID]bool) int {
 // costed, is among the sources not in `out`: the widened costed solve of
 // payable (#7292) can find nothing the cheap one did not otherwise.
 func (j *heldJudge) dearLeft(out map[uuid.UUID]bool) bool {
+	return j.remember(heldSolveDearLeft, ParsedCost{}, out, func() heldSolve {
+		return heldSolve{ok: j.dearLeftUncached(out)}
+	}).ok
+}
+
+func (j *heldJudge) dearLeftUncached(out map[uuid.UUID]bool) bool {
 	for _, costed := range []bool{false, true} {
 		for _, s := range gatherSources(j.g, j.controller, out, j.solveWish(), costed) {
 			if dearSource(s) {

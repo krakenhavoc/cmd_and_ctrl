@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "57544b37-fd5d-4da5-bbb6-7b4a09501dd1",
 		Name:         "Explosive Entry",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerRemove},
 		Targets: effects.TargetPermanent("up to one target artifact", effects.Artifact()).WithCount(0, 1).
 			Then(effects.TargetCreature("up to one target creature").WithCount(0, 1)),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

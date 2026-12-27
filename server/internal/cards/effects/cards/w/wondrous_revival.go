@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "19cab267-3c51-4322-b1af-22941bbbdadf",
 		Name:         "Wondrous Revival",
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetCardInGraveyard("up to three target Hero creature cards from your graveyard",
 			effects.YouOwn(), effects.Creature(), effects.Subtype("Hero")).WithCount(0, 3),

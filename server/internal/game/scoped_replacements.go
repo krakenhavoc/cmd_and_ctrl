@@ -948,6 +948,11 @@ func scopedReplacementAppliesLocked(g *Game, e ScopedEffect, mod int, m Mod, ev 
 	if !scopedReplacementMeetsLocked(g, e, m, ev) {
 		return false
 	}
+	// CR 801.13b (ADR 0250 §11): under a limited range a shield prevents
+	// only the damage its controller's range reaches.
+	if scopedKindPrevents(m.Kind) && !g.shieldWithinInfluenceLocked(e, m, ev) {
+		return false
+	}
 	if _, charged := g.chargedShieldChargeLocked(m); charged {
 		return g.chargedShieldOpenToLocked(e.Seq, mod, ev)
 	}

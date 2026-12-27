@@ -53,6 +53,71 @@ func (g *Game) lastCounterTakenLocked(accs []triggerAccess) (uuid.UUID, bool) {
 	return uuid.Nil, false
 }
 
+// ownCounterThresholdCrossedLocked reports a permanent with a static
+// that turns on at a count of its own counters
+// (StaticAbility.WhileOwnCounterAtLeast, #8709) whose count the batch
+// could carry across that count: Voice of the Blessed at three +1/+1
+// counters gains flying from its fourth. The static changes only that
+// permanent (objectInertLocked sets it aside), but it does so partway
+// through the batch, which the other items' footprints don't account
+// for. The count is known only for an item of the permanent's own whose
+// every step is a counter on or off its source, or a step that touches
+// no permanent; any other item that changes the permanent could change
+// the count by an amount the check can't bound, so it keeps the prompt.
+//
+// Caller must hold g.mu.
+func (g *Game) ownCounterThresholdCrossedLocked(accs []triggerAccess) (uuid.UUID, bool) {
+	if g.Battlefield == nil {
+		return uuid.Nil, false
+	}
+	for i := range g.Battlefield.Cards {
+		c := &g.Battlefield.Cards[i]
+		d := catalogDef(catalogAbilityKeyOf(c))
+		if d == nil {
+			continue
+		}
+		for _, st := range d.Static {
+			if st.WhileOwnCounter == "" || st.WhileOwnCounterAtLeast <= 1 {
+				continue
+			}
+			kind, n, have := st.WhileOwnCounter, st.WhileOwnCounterAtLeast, c.Counters[st.WhileOwnCounter]
+			low, high := have, have
+			for j := range accs {
+				a := &accs[j]
+				if !a.writes[c.InstanceID] && !a.countersOn[c.InstanceID] {
+					continue
+				}
+				if a.source != c.InstanceID || !stepsOnlyCountSource(a.steps) {
+					return c.InstanceID, true
+				}
+				high += a.sourceCounters[kind]
+				low -= a.takenCounters[kind]
+			}
+			if (have < n) != (high < n) || (have < n) != (low < n) {
+				return c.InstanceID, true
+			}
+		}
+	}
+	return uuid.Nil, false
+}
+
+// stepsOnlyCountSource reports a footprint whose steps change no
+// permanent but by putting counters on its source or taking them off.
+func stepsOnlyCountSource(steps []FootprintStep) bool {
+	if len(steps) == 0 {
+		return false
+	}
+	for _, s := range steps {
+		switch s.Kind {
+		case FootprintCounterOnSource, FootprintRemoveCounterFromSource,
+			FootprintGainLife, FootprintLoseLife, FootprintLoseLifeEachOpponent, FootprintTargetPlayerLosesLife, FootprintDraw:
+		default:
+			return false
+		}
+	}
+	return true
+}
+
 // addCopyTriggeringSpellLocked reads a FootprintCopyTriggeringSpell step
 // into a. The copy is read off the spell as the item would copy it now,
 // on the stack or as it last existed there (CR 608.2h).

@@ -20,7 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "8b9043d3-a1c6-4f49-9c49-ef78bbfbd4ac",
 		Name:         "Scarab Feast",
-		Purpose:      game.Purpose{Answers: game.AnswerGraveyard},
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerGraveyard},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.UpToNCardsFromASingleGraveyard(3),
 		OnResolve:    effects.ExileTargetCardsOnResolve,

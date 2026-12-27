@@ -68,6 +68,7 @@ func FactOrFictionReveal(ctx *Context) error {
 	return ChoosePlayer{
 		Among:    Opponents,
 		Question: "Fact or Fiction — choose an opponent to separate these cards into two piles",
+		Decides:  true,
 		ThenKey:  factOrFictionSplit,
 		Carry:    revealed,
 	}.Apply(ctx)

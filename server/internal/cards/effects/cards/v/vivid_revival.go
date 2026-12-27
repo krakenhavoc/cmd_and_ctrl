@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "b5d856a3-0305-4c3b-b447-99570d6e8195",
 		Name:         "Vivid Revival",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerValue},
 		Targets: effects.TargetCardInGraveyard("up to three target multicolored cards from your graveyard",
 			effects.YouOwn(), effects.Multicolored()).WithCount(0, 3),
 		OnResolve: effects.ResolveSteps(

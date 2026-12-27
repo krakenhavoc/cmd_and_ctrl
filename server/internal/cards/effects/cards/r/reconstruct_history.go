@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "97fad58a-8ee4-4f01-a47a-5ddc9ed845af",
 		Name:         "Reconstruct History",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerValue},
 		Targets: effects.Clauses(
 			effects.TargetCardInGraveyard("up to one target artifact card from your graveyard", effects.YouOwn(), effects.Artifact()).WithCount(0, 1),
 			effects.TargetCardInGraveyard("up to one target enchantment card from your graveyard", effects.YouOwn(), effects.Enchantment()).WithCount(0, 1),

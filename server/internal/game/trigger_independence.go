@@ -938,6 +938,13 @@ type FootprintStep struct {
 	// controller (Combat Calligrapher's "that attacking player creates",
 	// #8537).
 	TokenForAttacker bool
+	// TokenPlusOneCounters is the number of +1/+1 counters a
+	// FootprintCreateToken step then puts on each token it made, and
+	// TokenCountersFromSpellMV marks one whose number is the triggering
+	// spell's mana value as the item resolves (Deekah, Fractal Theorist's
+	// "Put X +1/+1 counters on it", #8673; addTokenCountersLocked).
+	TokenPlusOneCounters     int
+	TokenCountersFromSpellMV bool
 	// Options are the templates of a FootprintCreateOneOfTokens step,
 	// one FootprintCreateToken step each.
 	Options []FootprintStep
@@ -1061,6 +1068,11 @@ type triggerAccess struct {
 	// takenCounters counts, by kind, the counters the item's
 	// FootprintRemoveCounterFromSource steps take off its source (#8616).
 	takenCounters map[string]int
+	// counterThresholds are, by kind, the counts of the item's source's
+	// counters at which a FootprintTransformSourceAtCounters step would
+	// transform it (#8673): counterThresholdReachedLocked asks when the
+	// batch could reach one.
+	counterThresholds map[string]int
 	// folded are the steps of a copied spell's "When this enters" rows,
 	// which resolve right after the item (#8616): with steps, what
 	// optionalOrderShows reads.
@@ -1154,6 +1166,13 @@ type triggerAccess struct {
 	// batch, so it sees the events of the items after it and not of
 	// those before (#3013).
 	tokenWatches map[EventKind]bool
+	// tokenEntryRows are the rows of a token copy the item creates that
+	// watch permanents entering through a declared entry filter
+	// (EntryWatch, #8708): Scute Swarm's copy sees only a land entering
+	// under its controller. They react to the batch only when its entries
+	// may match that filter, read as entryWatchSetAsideLocked reads a row
+	// in play; their other watched kinds are in tokenWatches.
+	tokenEntryRows []TriggeredAbility
 	// charReads is set when the item reads a characteristic of an
 	// object on the battlefield through the layers (an amount read off
 	// the trigger's subject, #3013): a static on the board can change
@@ -1799,6 +1818,12 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 	if id, taken := g.lastCounterTakenLocked(accs); taken {
 		return triggerOrderWhy{reason: TriggerOrderReasonRules, card: g.whyCardNameLocked(id)}
 	}
+	if id, reached := g.counterThresholdReachedLocked(accs); reached {
+		return triggerOrderWhy{reason: TriggerOrderReasonRules, card: g.whyCardNameLocked(id)}
+	}
+	if id, crossed := g.ownCounterThresholdCrossedLocked(accs); crossed {
+		return triggerOrderWhy{reason: TriggerOrderReasonRules, card: g.whyCardNameLocked(id)}
+	}
 	// A state trigger the board check read past (#8153) still makes the
 	// batch ask when an item could make its state true: then it triggers
 	// partway through the batch, after some items and before others.
@@ -1906,10 +1931,19 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 	// A token the batch creates with a keyword trigger that watches an
 	// event the batch causes (evolve watches entering) reacts to the
 	// items after its maker and not to those before it.
+	var tokenTypesChange *boardTypeChange
 	for _, a := range accs {
 		for _, k := range sortedKinds(a.tokenWatches) {
 			if emits[k] {
 				return triggerOrderWhy{reason: TriggerOrderReasonReactor, event: k, token: true}
+			}
+		}
+		// A token copy's filtered entry row, under its creator's control
+		// (CR 111.2) and with no text change (CR 707.2), reacts only to
+		// an entry its filter may see (#8708).
+		for _, r := range a.tokenEntryRows {
+			if emits[EventETB] && !g.entryWatchSetAsideLocked(r, &Card{Controller: a.controller}, emits, entries, &tokenTypesChange) {
+				return triggerOrderWhy{reason: TriggerOrderReasonReactor, event: EventETB, token: true}
 			}
 		}
 	}
@@ -2112,14 +2146,15 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 		return triggerOrderWhy{reason: TriggerOrderReasonCondition, card: g.whyCardNameLocked(b.source)}
 	}
 	// A tie on one object asks, whatever the two do to it, unless both
-	// only pump it (pumpsCommuteOn), or one of them only gives it keywords
-	// and the steps of both commute with that on one creature (#8089).
+	// only pump it (pumpsCommuteOn) or only put +1/+1 counters on it
+	// (plusCountersCommuteOn), or one of them only gives it keywords and
+	// the steps of both commute with that on one creature (#8089).
 	for _, id := range sortedIDs(a.writes) {
 		if (a.keyworded[id] || b.keyworded[id]) && keywordTieSteps(a.steps) && keywordTieSteps(b.steps) {
 			continue
 		}
 		if b.writes[id] || b.reads[id] {
-			if pumpsCommuteOn(a, b, id) {
+			if pumpsCommuteOn(a, b, id) || plusCountersCommuteOn(a, b, id) {
 				continue
 			}
 			return triggerOrderWhy{reason: TriggerOrderReasonObjectTie, card: g.whyCardNameLocked(id), both: b.writes[id]}
@@ -2205,6 +2240,42 @@ func pumpOnlyAccess(a *triggerAccess) bool {
 // creature in either case.
 func pumpsCommuteOn(a, b *triggerAccess, id uuid.UUID) bool {
 	return a.pumped[id] && b.pumped[id] && pumpOnlyAccess(a) && pumpOnlyAccess(b)
+}
+
+// plusCounterSteps are the steps that do nothing but put N +1/+1
+// counters on permanents: their source, each creature their controller
+// controls, or their target. Each emits EventCounterPlaced, which the
+// reactor rules read apart.
+var plusCounterSteps = map[FootprintKind]bool{
+	FootprintCounterOnSource: true, FootprintCounterOnEachCreature: true, FootprintCounterOnTargets: true,
+}
+
+// plusCounterOnlyAccess reports an item whose every step is a
+// plusCounterSteps step of +1/+1 counters.
+func plusCounterOnlyAccess(a *triggerAccess) bool {
+	if len(a.steps) == 0 || a.rules {
+		return false
+	}
+	for _, s := range a.steps {
+		if !plusCounterSteps[s.Kind] || s.Counter != CounterPlusOne || s.N <= 0 {
+			return false
+		}
+	}
+	return true
+}
+
+// plusCountersCommuteOn reports two items that both only put +1/+1
+// counters on permanents, id among them (#8709): Archangel of Thune's
+// counter on each creature beside Ajani's Pridemate's on itself, two
+// Archangels, Heliod's counter on its target beside the target's own. The
+// object ends the batch with the sum of the two in either order, and a
+// +1/+1 counter only raises its toughness, so none dies between them. A
+// static of the object's that reads its counters makes it rules-bearing
+// (rules), unless it turns on at a count, which
+// ownCounterThresholdCrossedLocked checks; a trigger on a counter being
+// placed is a reactor, read apart. So the order leaves the same object.
+func plusCountersCommuteOn(a, b *triggerAccess, id uuid.UUID) bool {
+	return a.writes[id] && b.writes[id] && plusCounterOnlyAccess(a) && plusCounterOnlyAccess(b)
 }
 
 // boardConditionSees reports whether what a does can change a board
@@ -3934,6 +4005,13 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.tokenStep = false
 		if s.Kind == FootprintInvestigate {
 			a.emit(EventInvestigate)
+		}
+		if (s.TokenPlusOneCounters != 0 || s.TokenCountersFromSpellMV) && (s.Kind != FootprintCreateToken || !g.addTokenCountersLocked(a, t, s)) {
+			return false
+		}
+	case FootprintTransformSourceAtCounters:
+		if !g.addTransformAtCountersLocked(a, t, s) {
+			return false
 		}
 	case FootprintRemoveTimeCounterFromSource:
 		c, ok := g.LookupCardForEffect(t.SourceCardID)
@@ -6244,8 +6322,16 @@ func (g *Game) addTokenCopyLocked(a *triggerAccess, t *StackItem, src Card, entr
 				// Any other row of the copy's watches its events from the
 				// battlefield: read as a token keyword trigger is, it
 				// reacts to the batch only through an event it watches.
+				// An entry it watches through a declared filter is read
+				// against what the batch puts onto the battlefield (#8708).
+				filtered := r.EntryWatch.Declared()
+				if filtered {
+					a.tokenEntryRows = append(a.tokenEntryRows, *r)
+				}
 				for _, k := range r.Watches {
-					a.tokenWatches[k] = true
+					if !filtered || k != EventETB {
+						a.tokenWatches[k] = true
+					}
 				}
 			default:
 				return nil, false

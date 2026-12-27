@@ -335,11 +335,16 @@ func (p *Policy) counterWary(st *state, moves []legal.Move, d aiseat.Decision) (
 		// #8459 (counter_wary_queue.go): the lesser key spell goes now.
 		return q, true
 	}
+	hold := fmt.Sprintf("hold %s for a later turn, %s (+%.2f now, +%.2f a turn later)", card.Name, why, now, later)
+	if a, ok := p.counterHoldLoyalty(st, moves, d.Index, hold); ok {
+		// #8619 (counter_wary_activate.go): the walkers are used first.
+		return a, true
+	}
 	pass := passOrDecline(moves)
 	if pass < 0 {
 		return d, false
 	}
-	return aiseat.Decision{Index: pass, Reason: fmt.Sprintf("hold %s for a later turn, %s (+%.2f now, +%.2f a turn later)", card.Name, why, now, later)}, true
+	return aiseat.Decision{Index: pass, Reason: hold}, true
 }
 
 // noteCounterWait counts a turn the key spell named waited.

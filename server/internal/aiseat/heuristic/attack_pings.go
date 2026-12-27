@@ -51,11 +51,10 @@ func (st *state) attackPingRows() []attackPingRow {
 	var out []attackPingRow
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
-		// A source the stack already removes (another seat's Doom Blade
-		// at Hellrider, stack_doom.go) pings nothing in the swing.
-		if c.Controller != st.me || c.Unimplemented || st.doomedOnStack(c, true, true) {
+		if c.Controller != st.me || c.Unimplemented {
 			continue
 		}
+		from := len(out)
 		for ri := range c.AbilityRows {
 			r := &c.AbilityRows[ri]
 			if r.Kind != "triggered" || r.Purpose == nil || r.Purpose.Fires != "creature_attacks" {
@@ -64,6 +63,14 @@ func (st *state) attackPingRows() []attackPingRow {
 			if pp := r.Purpose; pp.DamageDefender > 0 || pp.FiresSubtype != "" && pp.LoseLifeEachOpponent > 0 {
 				out = append(out, attackPingRow{dmg: pp.DamageDefender, cols: c.Colors, loss: pp.LoseLifeEachOpponent, sub: pp.FiresSubtype})
 			}
+		}
+		// A source the stack already removes (another seat's Doom Blade
+		// at Hellrider, stack_doom.go) pings nothing in the swing. Asked
+		// only of a permanent with a row to drop: it walks the stack, and
+		// every swing the policy prices asks this of every permanent the
+		// bot controls (#8623).
+		if len(out) > from && st.doomedOnStack(c, true, true) {
+			out = out[:from]
 		}
 	}
 	return out

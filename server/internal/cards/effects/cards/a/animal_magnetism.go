@@ -40,6 +40,7 @@ func init() {
 			return effects.ChoosePlayer{
 				Among:    effects.Opponents,
 				Question: "Animal Magnetism — choose an opponent to choose a creature card from among the revealed cards",
+				Decides:  true,
 				ThenKey:  animalMagnetismOpponent,
 				Carry:    revealed,
 			}.Apply(ctx)

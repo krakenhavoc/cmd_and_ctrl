@@ -49,6 +49,12 @@ const CostCommanderAnnounceKey = "announce/cost-commander"
 // never renamed, never reused.
 const OpponentTargetAnnounceKey = "announce/opponent-target"
 
+// #8675, Oathbreaker rule 906.10: a THIRD announcement can park, a mana
+// ability activated directly by a player (manaAnnouncement). Only the CR
+// 903.9b question's frame carries one; it is written as parked.mana, with
+// Activation false and neither cast nor activate, so a binary from before
+// it refuses the file as a frame with no params.
+
 // parkedAnnouncement is a cast or an activation waiting on an answer:
 // nothing has been paid or moved. Plain data, and immutable once parked:
 // an answer builds a new value (withCommanderAnswers, withOpponentPicks)
@@ -66,6 +72,10 @@ type parkedAnnouncement struct {
 	index      int
 	activate   ActivateAbilityParams
 	cast       CastSpellParams
+	// mana says it is a mana ability's activation (#8675): index names
+	// the row, manaParams the params. activation is false.
+	mana       bool
+	manaParams ManaAbilityParams
 }
 
 // castAnnouncement is a spell's announcement.
@@ -78,8 +88,19 @@ func activationAnnouncement(controller, cardID uuid.UUID, name string, index int
 	return parkedAnnouncement{controller: controller, cardID: cardID, name: name, activation: true, index: index, activate: p}
 }
 
-// opponentPicks is what the announcement already carries.
+// manaAnnouncement is a mana ability's announcement (#8675): an activation
+// made directly by a player, parked before anything is paid on rule 906.10's
+// question about the Oathbreaker its cost moves.
+func manaAnnouncement(controller, cardID uuid.UUID, name string, index int, p ManaAbilityParams) parkedAnnouncement {
+	return parkedAnnouncement{controller: controller, cardID: cardID, name: name, mana: true, index: index, manaParams: p}
+}
+
+// opponentPicks is what the announcement already carries. A mana ability
+// has no targets (CR 605.1a), so it carries none.
 func (a parkedAnnouncement) opponentPicks() []opponentPick {
+	if a.mana {
+		return nil
+	}
 	if a.activation {
 		return a.activate.opponentPicks
 	}
@@ -88,6 +109,9 @@ func (a parkedAnnouncement) opponentPicks() []opponentPick {
 
 // withOpponentPicks is the announcement with `picks` attached.
 func (a parkedAnnouncement) withOpponentPicks(picks []opponentPick) parkedAnnouncement {
+	if a.mana {
+		return a
+	}
 	if a.activation {
 		a.activate.opponentPicks = picks
 	} else {
@@ -99,6 +123,10 @@ func (a parkedAnnouncement) withOpponentPicks(picks []opponentPick) parkedAnnoun
 // withCommanderAnswers is the announcement with the CR 903.9 answers
 // `answers` attached.
 func (a parkedAnnouncement) withCommanderAnswers(answers map[uuid.UUID]bool) parkedAnnouncement {
+	if a.mana {
+		a.manaParams.commanderAnswers = answers
+		return a
+	}
 	if a.activation {
 		a.activate.commanderAnswers = answers
 	} else {
@@ -111,6 +139,9 @@ func (a parkedAnnouncement) withCommanderAnswers(answers map[uuid.UUID]bool) par
 //
 // Caller must hold g.mu.
 func (a parkedAnnouncement) run(g *Game) error {
+	if a.mana {
+		return g.activateManaAbilityLocked(a.controller, a.cardID, a.index, a.manaParams)
+	}
 	if a.activation {
 		return g.activateCatalogAbilityLocked(a.controller, a.cardID, a.index, a.activate)
 	}
@@ -120,7 +151,7 @@ func (a parkedAnnouncement) run(g *Game) error {
 // sameAs reports whether two announcements are of the same thing: one
 // source, one ability (or the spell itself).
 func (a parkedAnnouncement) sameAs(o parkedAnnouncement) bool {
-	return a.cardID == o.cardID && a.activation == o.activation && a.index == o.index
+	return a.cardID == o.cardID && a.activation == o.activation && a.mana == o.mana && a.index == o.index
 }
 
 // parkedAnnouncementSnapshot is a parked frame as data: the announcement,
@@ -139,6 +170,10 @@ type parkedAnnouncementSnapshot struct {
 	// set, by Activation.
 	Cast     *AssistAnnounce   `json:"cast,omitempty"`
 	Activate *ActivateAnnounce `json:"activate,omitempty"`
+	// Mana is a mana ability's params (#8675), set instead of both when
+	// the announcement is a mana activation. Additive in v9: absent is a
+	// cast or a CR 602 activation, which every earlier file holds.
+	Mana *ManaAnnounce `json:"mana,omitempty"`
 
 	// The CR 903.9b question's frame: the commander it asks about, where
 	// a decline sends it, and the answers already given for other cards
@@ -167,6 +202,27 @@ type ActivateAnnounce struct {
 	// RandomTargets is ActivateAbilityParams.randomTargets, the targets
 	// the engine drew at random before the park.
 	RandomTargets []TargetRef `json:"randomTargets,omitempty"`
+}
+
+// ManaAnnounce is a mana ability activation's params as data (#8675): the
+// exported fields of ManaAbilityParams as themselves, and the commander
+// answers a re-run also reads beside them.
+type ManaAnnounce struct {
+	Params ManaAbilityParams `json:"params"`
+	// Commander is ManaAbilityParams.commanderAnswers.
+	Commander map[uuid.UUID]bool `json:"commander,omitempty"`
+}
+
+func newManaAnnounce(p ManaAbilityParams) *ManaAnnounce {
+	out := &ManaAnnounce{Params: p, Commander: copyCommanderAnswers(p.commanderAnswers)}
+	out.Params.commanderAnswers = nil
+	return out
+}
+
+func (a *ManaAnnounce) params() ManaAbilityParams {
+	p := a.Params
+	p.commanderAnswers = copyCommanderAnswers(a.Commander)
+	return p
 }
 
 func copyCommanderAnswers(in map[uuid.UUID]bool) map[uuid.UUID]bool {
@@ -238,6 +294,10 @@ func (a parkedAnnouncement) snapshot() (out parkedAnnouncementSnapshot, ok bool)
 		Controller: a.controller, Card: a.cardID, Name: a.name,
 		Activation: a.activation, Index: a.index,
 	}
+	if a.mana {
+		out.Mana = newManaAnnounce(a.manaParams)
+		return out, true
+	}
 	if a.activation {
 		out.Activate = newActivateAnnounce(a.activate)
 		return out, true
@@ -256,6 +316,8 @@ func (s *parkedAnnouncementSnapshot) announcement() parkedAnnouncement {
 		activation: s.Activation, index: s.Index,
 	}
 	switch {
+	case s.Mana != nil && !s.Activation:
+		a.mana, a.manaParams = true, s.Mana.params()
 	case s.Activation && s.Activate != nil:
 		a.activate = s.Activate.params()
 	case !s.Activation && s.Cast != nil:
@@ -357,6 +419,12 @@ func unknownParkedAnnouncementKeys(c *pendingChoiceSnapshot) []string {
 	switch {
 	case want == "" || c.PickThen != want:
 		return []string{fmt.Sprintf("parked announcement on a %s prompt with tail %q", c.Kind, c.PickThen)}
+	case s.Mana != nil && (c.Kind != PendingChoiceOptionalReplacement || s.Activation || s.Activate != nil || s.Cast != nil):
+		// #8675: a mana activation parks only on CR 903.9b's question,
+		// and carries nothing but its own params.
+		return []string{fmt.Sprintf("parked mana activation on a %s prompt with other params", c.Kind)}
+	case s.Mana != nil:
+		return nil
 	case s.Activation != (s.Activate != nil) || s.Activation == (s.Cast != nil):
 		return []string{fmt.Sprintf("parked announcement on a %s prompt with no params", c.Kind)}
 	case (c.Kind == PendingChoiceModePick || c.PickThen == opponentModeChooserThen.key) && s.Activation:

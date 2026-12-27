@@ -61,6 +61,7 @@ func (p *Policy) TargetOrder(in aiseat.Input) legal.TargetOrder {
 	p.mu.Unlock()
 	removes := map[uuid.UUID]bool{}
 	untaps := map[uuid.UUID]bool{}
+	exiles := map[uuid.UUID]bool{}
 	return func(c legal.TargetCandidate) float64 {
 		id := c.ID.String()
 		own := p.cfg.BeneficialOrdersOwnFirst && c.Beneficial
@@ -97,6 +98,11 @@ func (p *Policy) TargetOrder(in aiseat.Input) legal.TargetOrder {
 		// #8024 (graveyard_target_order.go): a graveyard card by its
 		// mana value, so the cap keeps the biggest.
 		if card := st.graveyard[id]; card != nil && p.cfg.GraveyardTargetOrder {
+			// bot222 (graveyard_exile_order.go): the bot's own after the
+			// opponents' for a source that exiles what it picks.
+			if v, ok := p.graveyardExileOrder(st, card, c.Source, exiles); ok {
+				return v
+			}
 			return graveyardTargetOrder(card)
 		}
 		return 0

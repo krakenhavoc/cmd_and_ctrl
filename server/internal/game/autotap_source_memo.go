@@ -80,6 +80,12 @@ type ManaSourceMemo struct {
 
 	// restricted is each seat's distinct restriction lists (admits).
 	restricted map[uuid.UUID][][]string
+
+	// solves is each seat's held-card solves (#8623,
+	// autotap_held_solve_memo.go). noHeldSolves turns them off, for the
+	// test that compares the two.
+	solves       map[uuid.UUID]*heldSolveMemo
+	noHeldSolves bool
 }
 
 type manaSourceMemoKey struct {

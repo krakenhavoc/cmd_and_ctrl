@@ -256,6 +256,13 @@ type HandConfig struct {
 	// `heuristic-holdthroughcleanup`, it is held and discarded. On in
 	// DefaultConfig; off in BaselineConfig.
 	ReleaseBeforeCleanup bool
+	// LastMainKeepsDoomedHeld keeps, in the bot's postcombat main phase,
+	// the mana of a held instant the cleanup would discard from a cast
+	// worth less than the held one (cleanup_held_mana.go, #8622), so
+	// ReleaseBeforeCleanup has it in the end step. Off (BaselineConfig and
+	// `heuristic-without:LastMainKeepsDoomedHeld`) Baleful Strix spent
+	// Infernal Grasp's mana and the Grasp was discarded.
+	LastMainKeepsDoomedHeld bool
 	// CleanupKeepsAnswer holds instant removal ReleaseBeforeCleanup would
 	// cast when the hand is one card over its maximum and another card's
 	// keep price is under InstantThreshold: the cleanup discards that card
@@ -536,6 +543,8 @@ func handDefaults(c *HandConfig) {
 	c.DiscardSeesDeadSacrifices = true
 	// #6969: no instant held into the cleanup's discard.
 	c.ReleaseBeforeCleanup = true
+	// #8622: and the second main phase keeps that card's mana.
+	c.LastMainKeepsDoomedHeld = true
 	// #7608: a spare card is discarded before held removal.
 	c.CleanupKeepsAnswer = true
 	// #6756.
@@ -631,6 +640,7 @@ func handBaseline(c *HandConfig) {
 	c.CastBeforeLoot = false
 	c.DiscardKeepsHeldPick = false
 	c.ReleaseBeforeCleanup = false
+	c.LastMainKeepsDoomedHeld = false
 	c.CleanupKeepsAnswer = false
 	c.LeftoverDiscardCasts = false
 	c.LeftoverSpareRockCasts = false
