@@ -29,7 +29,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverYouCast(effects.Noncreature(), "Papalymo Totolymo — 1 damage to each opponent, you gain 1 life",
-				effects.DamageEachOpponentThenGainLife(1)),
+				effects.Do(effects.DamageEachOpponent{N: 1}, effects.GainLife{Amount: 1})),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{4}, {T}, Sacrifice Papalymo Totolymo: Each opponent who lost life this turn sacrifices a creature with the greatest power among creatures they control.",

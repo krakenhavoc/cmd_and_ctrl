@@ -519,6 +519,14 @@ type AlternativeCost struct {
 	// unclaimable and the card file meant one or the other.
 	FromZone ZoneKind
 
+	// OrCommandZone lets an offer bound to the hand (FromZone) be claimed
+	// from the command zone as well. A commander is cast from there for
+	// any alternative cost it prints (CR 118.9, 903.8), so a card that
+	// binds its ordinary mutate or blitz offer to the hand only to tell it
+	// from a second, graveyard one (Brokkos, Sabin) sets it. An offer whose
+	// own text says "from your hand" (warp, miracle) never does.
+	OrCommandZone bool
+
 	// ExileOnLeavingStack is flashback's "if the flashback cost was
 	// paid, exile this card instead of putting it anywhere else any
 	// time it would leave the stack" (CR 702.34a).

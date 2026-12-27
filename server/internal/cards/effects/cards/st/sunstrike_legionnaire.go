@@ -29,6 +29,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}: Tap target creature with mana value 3 or less.",
+			Purpose: effects.TapsCreature(),
 			Cost:    effects.TapCost(),
 			Targets: effects.TargetCreature("target creature with mana value 3 or less", effects.ManaValueLE(3)),
 			Effect:  effects.TapChosenPermanent,

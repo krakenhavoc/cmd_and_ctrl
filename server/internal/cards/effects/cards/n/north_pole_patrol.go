@@ -33,6 +33,7 @@ func init() {
 			},
 			{
 				Label:   "Waterbend {3}, {T}: Tap target creature an opponent controls.",
+				Purpose: effects.TapsCreature(),
 				Cost:    effects.Plus(effects.WaterbendCost("{3}"), effects.TapCost()),
 				Targets: effects.TargetCreature("target creature an opponent controls", effects.OpponentControls()),
 				Effect:  effects.B36TapChosenCreature,

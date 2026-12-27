@@ -21,6 +21,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}: Tap target creature with power 2 or less.",
+			Purpose: effects.TapsCreature(),
 			Cost:    effects.TapCost(),
 			Targets: effects.TargetCreature("target creature with power 2 or less", effects.PowerLE(2)),
 			Effect:  effects.TapTheFirstLegalTarget,

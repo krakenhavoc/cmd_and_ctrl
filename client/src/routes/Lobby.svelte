@@ -71,6 +71,7 @@
     type ReadyMoment,
   } from "../lib/readyMoment";
   import { canInviteTablemates } from "../lib/tablemates";
+  import { downloadReplay, onReplayClick } from "../lib/replayDownload";
   import { TABLES_CHANGED_EVENT } from "../lib/tablesChanged";
   import {
     canCreateTables,
@@ -1146,8 +1147,13 @@
     }
     // The server's replay gate: an admin any time after the lobby.
     if (isAdmin && g.state !== "lobby") {
-      const url = replayURL(g.id);
-      if (url) items.push({ label: "Download replay", href: url, download: `${g.id}.jsonl` });
+      items.push({
+        label: "Download replay",
+        onclick: () => {
+          replayError = null;
+          void downloadReplay(g.id).then((why) => showReplayError(g.id, why));
+        },
+      });
     }
     if (isAdmin) {
       items.push({
@@ -1481,9 +1487,15 @@
   // since let go by the server has none.
   function replayFor(r: HistoryRow): string | null {
     const allowed = r.finished
-      ? isAdmin || r.seated || $session?.gameID === r.id
+      ? isAdmin || (r.played && (r.seated || $session?.gameID === r.id))
       : isAdmin && r.state === "active";
     return allowed ? replayURL(r.id) : null;
+  }
+
+  // Why the last Replay click started no download (#9027).
+  let replayError = $state<{ gameID: string; message: string } | null>(null);
+  function showReplayError(gameID: string, message: string | null): void {
+    replayError = message === null ? null : { gameID, message };
   }
 
   // "Cards from this game" (ADR 0179 §7): the ended games whose panel is
@@ -2416,6 +2428,9 @@
               {#if reclaimError?.gameID === g.id}
                 <div class="bot-error">{reclaimError.message}</div>
               {/if}
+              {#if replayError?.gameID === g.id}
+                <div class="bot-error" role="alert">{replayError.message}</div>
+              {/if}
 
               {#if confirmRemove?.gameID === g.id}
                 {@const rk = confirmRemove.kind}
@@ -2625,7 +2640,12 @@
                 <span class="hwhen">{whenLabel(r)}</span>
                 <span class="hact">
                   {#if replay}
-                    <a class="btn ghost sm" href={replay} download={`${r.id}.jsonl`}>
+                    <a
+                      class="btn ghost sm"
+                      href={replay}
+                      download={`${r.id}.jsonl`}
+                      onclick={(e) => onReplayClick(e, r.id, (why) => showReplayError(r.id, why))}
+                    >
                       <Icon name="draw" size={13} /> Replay
                     </a>
                   {/if}
@@ -2633,6 +2653,9 @@
                     <MoreMenu label={`more for ${r.name}`} items={ritems} />
                   {/if}
                 </span>
+                {#if replayError?.gameID === r.id}
+                  <p class="error hconfirm" role="alert">{replayError.message}</p>
+                {/if}
                 {#if r.finished && cardsOpen.includes(r.id)}
                   <div class="hconfirm">
                     <GameCardsPanel gameID={r.id} />

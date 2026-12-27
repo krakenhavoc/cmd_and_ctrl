@@ -32,24 +32,9 @@ func init() {
 				spell, ok := g.LookupCardForEffect(ev.CardID)
 				return ok && !game.ThroughTextOf(source, spell).IsCreature()
 			}, "Magebane Lizard — deals damage to that player equal to the number of noncreature spells they've cast this turn",
-				magebaneLizardDamage),
+				effects.Do(effects.ByCast{Amount: game.CastAmountNoncreatureTheyCast, Make: func(n int) effects.Applier {
+					return effects.DamageTheCaster{N: n}
+				}})),
 		},
 	})
-}
-
-// magebaneLizardDamage is the trigger's resolution: damage from the
-// Lizard to the caster, the caster's noncreature count this turn.
-func magebaneLizardDamage(g *game.Game, item *game.StackItem) error {
-	if item.Trigger == nil {
-		return nil
-	}
-	caster := item.Trigger.Event.Actor
-	if p := g.PlayerByIDForEffect(caster); p == nil || p.Eliminated {
-		return nil
-	}
-	return effects.DealDamage{
-		Source: item.SourceCardID,
-		Target: caster,
-		Amount: g.CastTallyFor(caster).Noncreature,
-	}.Apply(effects.NewContext(g, item))
 }

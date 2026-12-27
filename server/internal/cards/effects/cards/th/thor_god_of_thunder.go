@@ -20,9 +20,9 @@ import (
 // with the controller's next turn (ADR 0063, Gundabad Opportunist's
 // duration); "play" and not "cast", so nothing is stranded. No target in the
 // graveyard means no trigger (CR 603.3d). The cast trigger is Kaervek's
-// shape: the spell's mana value is read as the trigger fires, with its
-// announced X (CR 202.3e), because the spell may be gone by the time the
-// damage resolves; Thor is the damage source.
+// shape: the spell's mana value is read as the trigger resolves, with its
+// announced X (CR 202.3e), off the spell as it last existed on the stack if
+// it is gone by then (ByCast, CR 608.2h); Thor is the damage source.
 //
 // No simplification.
 func init() {
@@ -42,16 +42,9 @@ func init() {
 				AppliesTo: effects.YouCast(effects.Noncreature()),
 				Targets:   effects.TargetAny(),
 				Key:       "Thor — deal damage equal to that spell's mana value to any target",
-				Build: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {
-					amount := 0
-					if spell, ok := g.LookupCardForEffect(ev.CardID); ok {
-						amount, _ = g.ManaValueForEffect(spell)
-					}
-					item := game.NewTriggeredItem(source, "Thor — deal damage equal to that spell's mana value to any target")
-					item.Params.Amount = amount
-					return item
-				},
-				Effect: effects.DealAmountFromParamsToFirstTarget,
+				Effect: effects.Do(effects.ByCast{Amount: game.CastAmountManaValue, Make: func(n int) effects.Applier {
+					return effects.DamageChosenTargets{N: n}
+				}}),
 			},
 		},
 	})

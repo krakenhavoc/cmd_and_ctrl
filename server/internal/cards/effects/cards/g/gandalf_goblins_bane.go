@@ -40,16 +40,10 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverYouCast(effects.Noncreature(), "Gandalf, Goblins' Bane — +1/+1 until end of turn and 1 damage to each opponent",
-				func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
-					if effects.OnBattlefield(g, item.SourceCardID) {
-						if err := (effects.BoostUntilEOT{Target: item.SourceCardID, Power: 1, Toughness: 1,
-							Label: "Gandalf, Goblins' Bane — +1/+1 until end of turn"}).Apply(ctx); err != nil {
-							return err
-						}
-					}
-					return effects.DamageEachOpponent{N: 1}.Apply(ctx)
-				}),
+				effects.Do(
+					effects.ThisGetsUntilEOT{Power: 1, Toughness: 1, Label: "Gandalf, Goblins' Bane — +1/+1 until end of turn"},
+					effects.DamageEachOpponent{N: 1},
+				)),
 		},
 	})
 	effects.Register(effects.Spec{

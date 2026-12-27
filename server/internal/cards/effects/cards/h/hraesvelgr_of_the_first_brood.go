@@ -29,23 +29,9 @@ func init() {
 			return effects.B10NoncreatureSpellCastByYou(ev, source, lki, g)
 		},
 		"Hraesvelgr of the First Brood — Shiva's Aid: target creature gets +1/+0 and can't be blocked this turn",
-		func(g *game.Game, item *game.StackItem) error {
-			ctx := effects.NewContext(g, item)
-			for _, t := range ctx.LegalTargets() {
-				if t.Kind != game.TargetCard {
-					continue
-				}
-				if err := (effects.BoostUntilEOT{Target: t.ID, Power: 1, Label: "Shiva's Aid — +1/+0"}).Apply(ctx); err != nil {
-					return err
-				}
-				return effects.RestrictUntilEOT{
-					Target:       t.ID,
-					Restrictions: game.CantBeBlocked,
-					Label:        "Shiva's Aid — can't be blocked",
-				}.Apply(ctx)
-			}
-			return nil
-		})
+		effects.Do(
+			effects.TheTargetGetsUntilEOT{Power: 1, Label: "Shiva's Aid — +1/+0"},
+			effects.TheTargetGetsUntilEOT{Restrict: game.CantBeBlocked, Label: "Shiva's Aid — can't be blocked"}))
 	shivasAid.Targets = effects.TargetCreature("target creature")
 	effects.Register(effects.Spec{
 		OracleID:        "44cbf70c-61cf-473e-901d-039956ced642",

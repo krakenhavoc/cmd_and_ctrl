@@ -33,6 +33,7 @@ func init() {
 			},
 			{
 				Label:   "{T}, Collect evidence 3: Tap target creature you don't control.",
+				Purpose: effects.TapsCreature(),
 				Cost:    effects.Plus(effects.TapCost(), effects.CollectEvidenceN(3)),
 				Targets: effects.TargetCreature("target creature you don't control", effects.YouDontControl()),
 				Effect:  effects.B36TapChosenCreature,

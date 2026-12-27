@@ -1,8 +1,6 @@
 package cardsn
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -33,9 +31,7 @@ func init() {
 			effects.Targeting(effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.InstantOrSorceryCastByYou(ev, source, g)
 			}, "Niblis of Frost — tap target creature an opponent controls; it doesn't untap during its controller's next untap step",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.B751TapFreezeTargets(effects.NewContext(g, item), uuid.Nil, "Niblis of Frost")
-				}),
+				effects.Do(effects.TapChosenTargetAndFreeze{Label: "Niblis of Frost"})),
 				effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())),
 		},
 	})

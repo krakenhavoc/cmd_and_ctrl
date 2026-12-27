@@ -71,7 +71,8 @@ type TapAndFreeze struct {
 func (t TapAndFreeze) Apply(ctx *Context) error {
 	targets := ctx.WithoutNewSourceObject(t.Targets) // #1432
 	for _, id := range targets {
-		if err := ctx.Game.TapTargetForEffect(id); err != nil {
+		// By the effect's controller, as TapTarget does (Event.TappedBy).
+		if err := ctx.Game.TapTargetForEffectBy(id, ctx.Controller()); err != nil {
 			return err
 		}
 	}

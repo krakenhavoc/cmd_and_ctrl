@@ -43,15 +43,7 @@ func init() {
 				effects.Or(effects.Creature(), effects.Planeswalker()), effects.OpponentControls()),
 			Key:     "Skysovereign — 3 damage",
 			Purpose: effects.ForTargets(effects.DamageToTarget(0, 3)),
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {
-					return nil
-				}
-				return effects.DealDamage{
-					Target: item.Targets[0].ID,
-					Amount: 3,
-				}.Apply(effects.NewContext(g, item))
-			},
+			Effect:  effects.Do(effects.DamageChosenTargets{N: 3}),
 		}},
 	})
 }

@@ -59,7 +59,9 @@ package lobby
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"net/http"
+	"time"
 
 	"github.com/google/uuid"
 
@@ -286,6 +288,7 @@ func (l *Lobby) RemoveStartedSeatBlocking(id, playerID uuid.UUID, block bool) (G
 	if block {
 		l.addBlocksLocked(entry, blockKeysOf(seat), blockLabelOf(seat))
 	}
+	l.markSeatRemovedLocked(entry, playerID)
 	if l.broadcast != nil {
 		b := l.broadcast
 		broadcast = func() { b.BroadcastState(id, seq, view) }
@@ -295,6 +298,24 @@ func (l *Lobby) RemoveStartedSeatBlocking(id, playerID uuid.UUID, block bool) (G
 	l.syncStateLocked(entry)
 	l.syncHostLocked(entry)
 	return copyMeta(entry.meta), nil
+}
+
+// markSeatRemovedLocked writes down that a started game's seat was removed.
+// The engine's Removed flag refuses the seat's session while the table is in
+// memory; this row says it once the table is not (storedReplay, #9027). It is
+// an entry of its own, so lifting a block does not take it. Callers hold
+// l.mu.
+func (l *Lobby) markSeatRemovedLocked(entry *gameEntry, playerID uuid.UUID) {
+	if entry.practice {
+		return
+	}
+	ctx, cancel := storeCtx()
+	defer cancel()
+	if err := l.store.AddBlock(ctx, entry.meta.ID, BlockRecord{
+		Kind: BlockSpectator, Subject: playerID.String(), EntryID: uuid.NewString(), CreatedAt: time.Now().UTC(),
+	}); err != nil {
+		slog.Default().Warn("persist seat removal failed", "game_id", entry.meta.ID, "err", err)
+	}
 }
 
 // removeSeat handles DELETE /games/{id}/seats/{player}.

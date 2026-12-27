@@ -40,14 +40,7 @@ func init() {
 				AppliesTo: effects.B10NoncreatureSpellCastByYou,
 				Targets:   effects.TargetCreature("target creature you control", effects.YouControl()),
 				Key:       "Primeval Bounty — put three +1/+1 counters on target creature you control",
-				Effect: func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
-					id, ok := effects.B16FirstLegalTargetCard(ctx)
-					if !ok {
-						return nil
-					}
-					return effects.AddCounter{Target: id, Kind: "+1/+1", N: 3}.Apply(ctx)
-				},
+				Effect:    effects.Do(effects.CounterOnChosenTarget{Kind: game.CounterPlusOne, N: 3}),
 			},
 			effects.LandfallPaying("Primeval Bounty — gain 3 life", game.LandfallPayoff{LifeGain: 3}, effects.Do(effects.GainLife{Amount: 3})),
 		},

@@ -18,6 +18,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Tap three untapped creatures you control: Tap target creature.",
+			Purpose: effects.TapsCreature(),
 			Cost:    effects.S82MidB09TapThreeCreatures(),
 			Targets: effects.TargetCreature("target creature"),
 			Effect:  effects.TapChosenPermanent,

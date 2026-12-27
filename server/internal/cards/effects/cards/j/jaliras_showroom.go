@@ -30,13 +30,7 @@ import (
 // No simplification.
 func init() {
 	cast := effects.WheneverYouCast(effects.Creature(), "Jalira's Showroom — draw a card, then discard a card",
-		func(g *game.Game, item *game.StackItem) error {
-			ctx := effects.NewContext(g, item)
-			if err := (effects.DrawCards{N: 1}).Apply(ctx); err != nil {
-				return err
-			}
-			return effects.DiscardOne(g, item, ctx.Controller())
-		})
+		effects.Do(effects.Loot{Draw: 1}))
 	chaos := effects.Targeting(
 		effects.WheneverChaosEnsues("Jalira's Showroom — destroy up to one target creature; its controller reveals until a creature card, puts it onto the battlefield, and the rest on the bottom in a random order",
 			func(g *game.Game, item *game.StackItem) error {

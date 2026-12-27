@@ -341,6 +341,12 @@ func castZoneFromWire(fromZone string) (ZoneKind, bool) {
 	}
 }
 
+// boundElsewhere reports whether the offer is bound to a cast zone that
+// `zone` is not (FromZone, OrCommandZone).
+func (ac *AlternativeCost) boundElsewhere(zone ZoneKind) bool {
+	return ac.FromZone != "" && ac.FromZone != zone && !(ac.OrCommandZone && zone == ZoneCommand)
+}
+
 // zoneBoundAlternativeCosts returns the card's alternative costs
 // that are claimable only from `zone`. Used by the cast path to
 // answer "does casting out of here REQUIRE one of these", and by the
@@ -819,7 +825,7 @@ func (g *Game) validateCastPathLocked(card Card, srcKind ZoneKind, alt *Alternat
 	// ADR 0107 §4, CR 712.11d: a disturbed card is judged by the zone
 	// its FRONT face opens, though the spell is its back face.
 	key := castPathKey(card, alt)
-	if alt != nil && alt.FromZone != "" && alt.FromZone != srcKind {
+	if alt != nil && alt.boundElsewhere(srcKind) {
 		return ErrCastZoneNotAllowed
 	}
 	// #1665, miracle: an offer that needs a permission to be claimed

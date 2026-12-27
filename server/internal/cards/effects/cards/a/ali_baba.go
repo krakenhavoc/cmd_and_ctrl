@@ -19,6 +19,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{R}: Tap target Wall.",
+			Purpose: effects.TapsCreature(),
 			Cost:    effects.ManaCost("{R}"),
 			Targets: effects.OnlyTargets("Wall", effects.TargetPermanent("target Wall", effects.HasSubtype("Wall"))),
 			Effect:  effects.TapTheFirstLegalTarget,

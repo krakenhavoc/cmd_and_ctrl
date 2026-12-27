@@ -140,6 +140,29 @@ func TestPartnerWithDeclineNeitherSearchesNorShuffles(t *testing.T) {
 	}
 }
 
+// "May search" is asked once: the target player's yes opens the library,
+// with the partner on offer, and is not followed by a second "do you
+// search?".
+func TestPartnerWithAsksToSearchOnlyOnce(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[g.Turn.ActiveSeat]
+	frodo := pwSeedFrodo(me)
+	pwCastSam(t, g, me.ID)
+	effectstest.PassPriorityAroundTable(t, g)
+
+	effectstest.AnswerMayChoice(t, g, me.ID, true)
+	c := effectstest.SearchChoiceFor(g, me.ID)
+	if c == nil {
+		t.Fatal("a yes did not open the search")
+	}
+	if c.SearchIsUndecided() {
+		t.Fatal("the player who said yes is asked again whether to search")
+	}
+	if len(c.SearchCards) != 1 || c.SearchCards[0] != frodo {
+		t.Errorf("the search offers %v, want Frodo %v", c.SearchCards, frodo)
+	}
+}
+
 // With no card of that name in the library the search finds nothing,
 // and the library is still searched and shuffled.
 func TestPartnerWithNoCardFound(t *testing.T) {

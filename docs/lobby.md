@@ -2979,7 +2979,9 @@ who may call the route: a caller who may not remove may not block.
   separate "removed" result. The seat **stays in the seat list** (the
   game is under way and the seat is still part of its record) and shows
   as a player who left. The undo history is cleared, so the removal
-  cannot be taken back. See
+  cannot be taken back. A `table_blocks` marker (kind `spectator`, the
+  seat's player id) keeps the seat's session from downloading the replay
+  once the table has left memory (#9027). See
   [ADR 0060's 2026-10-12 amendment](decisions/0060-leaving-the-game.md).
 
 **Who may call it:** on an unstarted table the table **host**, the

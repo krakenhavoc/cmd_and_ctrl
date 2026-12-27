@@ -413,6 +413,61 @@ PR whose head is the marked commit. The develop → main promotion PR's head
 is develop's tip, so every promotion opened just after a census publish got
 no checks and could not merge (#1810).
 
+## Code scanning
+
+`.github/workflows/codeql.yml` runs CodeQL's default query suite over the
+workflows, the Go server, the client and the Python scripts. It runs on every
+push to `main`, on every PR into `main` and weekly (Saturdays 03:17 UTC). It
+isn't a required check. Alerts are on the repository's **Security** tab.
+
+A newer push to a PR cancels that PR's outdated scan. Scans of `main` and the
+weekly one are never cancelled and never replaced while they wait.
+
+**A Go scan takes minutes or hours.** A full one took 97 to 173 minutes in
+December 2026. For each file, CodeQL's Go extractor writes out every type the
+file can reach, and nearly every card file reaches most of the engine's. A
+66-line card produced 354,237 lines, and there are about 42,000 files. The time
+grows with the number of files, and nothing in the workflow shortens it without
+leaving code out of the scan.
+
+A PR scan is quick (4 to 7 minutes) when it can build on the database saved by
+`main`'s last scan. It falls back to a full scan when the PR changes 300 files
+or more, because GitHub's API lists at most 300. A promotion of fewer than 300
+files avoids that.
+
+### Switching from default setup
+
+Until the switch, GitHub's default setup does the scanning. While it is on,
+GitHub rejects the results the workflow uploads, so it must be turned off, and
+only the owner can do that. Do it after the first promotion that carries
+`codeql.yml` has merged. It isn't urgent: until then default setup keeps
+scanning `main`, and only the workflow's uploads fail.
+
+1. Merge the promotion as usual. Default setup still scans the PR and `main`.
+   The workflow's own `Analyze (…)` checks fail when they upload, which is
+   expected and doesn't block the merge.
+2. After the merge, wait for the **cmd_and_ctrl CodeQL** run on `main`'s latest
+   commit to finish. Go fails last, after about two hours.
+3. Open Settings → Advanced Security. Next to **CodeQL analysis**, open the
+   **⋯** menu and choose **Disable CodeQL**.
+4. On that same run, choose **Re-run jobs** → **Re-run failed jobs**. If
+   `main` has moved on since, use the run for its newest commit.
+5. Check that all four jobs are green. If one failed, turn default setup back
+   on in the same place. GitHub then disables the workflow, so enable it again
+   on the Actions tab before a second try.
+6. Once all four are green, remove default setup's old results: Security → Code
+   scanning → **Tool status** → CodeQL, select the default setup configuration,
+   then **⋯** → **Delete configuration**. Left in place, its alerts stay open
+   even after the code is fixed.
+
+**No new scan of `main` completes between step 3 and the end of step 4**: a few
+minutes for three of the languages and about two hours for Go. Existing alerts
+stay visible throughout.
+
+The re-run in step 4 has not been tried. If it doesn't upload, the next push to
+`main` or the weekly scan starts a fresh run; turn default setup back on if
+neither is near.
+
 ## Runners and credentials
 
 What can reach the hosts, and from where (#3335).
@@ -450,8 +505,8 @@ included if the runners share a host or a user. Do neither without
 first giving test jobs runners of their own, on a machine or user that
 holds no deploy key.
 
-**Actions.** Every workflow uses only GitHub's own `actions/*`, and
-the repository allows no others (Settings → Actions → General). Each
+**Actions.** Every workflow uses only GitHub's own actions (`actions/*`
+and `github/codeql-action`), and the repository allows no others (Settings → Actions → General). Each
 `uses:` is pinned to a full commit SHA, with its release tag in a
 trailing comment (`actions/checkout@<sha> # v7.0.1`), so a moved tag
 cannot change what runs in a job that holds a deploy key. Dependabot

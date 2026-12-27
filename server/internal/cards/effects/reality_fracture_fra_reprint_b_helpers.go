@@ -55,11 +55,10 @@ func RfReprintBLowPowerOrToughness() CardPredicate {
 	}
 }
 
-// rfReprintBSharkToken creates an X/X blue Shark creature token with
-// flying under `controller`'s control (Shark Typhoon).
-func RfReprintBSharkToken(ctx *Context, controller uuid.UUID, x int) error {
+// RfReprintBSharkToken is the step that creates an X/X blue Shark creature
+// token with flying under the effect's controller's control (Shark Typhoon).
+func RfReprintBSharkToken(x int) Applier {
 	return CreateToken{
-		Controller: controller,
 		Template: game.Card{
 			Name:      "Shark",
 			TypeLine:  "Token Creature — Shark",
@@ -69,7 +68,7 @@ func RfReprintBSharkToken(ctx *Context, controller uuid.UUID, x int) error {
 			Keywords:  []string{"flying"},
 		},
 		N: 1,
-	}.Apply(ctx)
+	}
 }
 
 // rfReprintBYouCreatedACreatureToken is the trigger condition "you

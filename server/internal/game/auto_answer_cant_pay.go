@@ -18,10 +18,12 @@ import "github.com/google/uuid"
 // Signet, a Spirit Guide in hand. So the prompt is skipped only when the
 // mana that player could possibly have is counted and is short.
 //
-// An energy payment (ADR 0129 §3) is the one non-mana payment read here
-// (#7486): its counters are a number no ability adds mid-payment, so a
-// player holding fewer than it asks for is declined the same way. Every
-// other non-mana payment (a sacrifice, a discard) is still asked.
+// An energy payment (ADR 0129 §3) is read here too (#7486): its counters
+// are a number no ability adds mid-payment, so a player holding fewer than
+// it asks for is declined the same way. So is a life payment, alone or
+// beside mana (#9049), when no mana ability the player has could raise
+// their life or lift what stops them losing it. Every other non-mana
+// payment (a sacrifice, a discard) is still asked.
 //
 // A source whose output is computed, such as Everflowing Chalice's "{C}
 // for each charge counter", is counted by what it would add now, so one
@@ -51,13 +53,24 @@ func (g *Game) cantPayPromptLocked(c *PendingChoice) bool {
 		return false
 	}
 	f := payUnlessFrameOf(c)
-	if f == nil || !f.tap.Empty() || (f.action != nil && f.action.Kind != PayActionEnergy) {
+	if f == nil || !f.tap.Empty() ||
+		(f.action != nil && f.action.Kind != PayActionEnergy && f.action.Kind != PayActionLife) {
 		return false
 	}
 	for _, o := range g.PendingChoices {
 		if o != nil && o.Chooser == p.ID && o.Kind != PendingChoicePayUnless && o.Kind != PendingChoiceConfirm {
 			return false
 		}
+	}
+	life := c.LifeCost
+	if f.action != nil && f.action.Kind == PayActionLife {
+		life += f.action.Count
+	}
+	if g.provablyShortOfLifeLocked(p, life, c.ID) {
+		return true
+	}
+	if f.action != nil && f.action.Kind == PayActionLife {
+		return false
 	}
 	if f.action != nil {
 		// #7486: energy is an exact count that no mana ability adds, so
@@ -66,6 +79,81 @@ func (g *Game) cantPayPromptLocked(c *PendingChoice) bool {
 		return !g.energyPaymentPayableLocked(p.ID, f.action)
 	}
 	return g.provablyShortOfManaLocked(p, f.cost)
+}
+
+// provablyShortOfLifeLocked reports whether p can't pay `life` life as
+// part of the payment `choice` asks for, and nothing they may still do
+// before answering could change that (#9049; CR 119.4, CR 119.8). Two
+// things could: a mana ability (mayGainLifeForPaymentLocked), and another
+// prompt that is open, whose answer may gain them life. Caller must hold
+// g.mu.
+func (g *Game) provablyShortOfLifeLocked(p *Player, life int, choice uuid.UUID) bool {
+	if g.CanPayLifeLocked(p, life) {
+		return false
+	}
+	for _, o := range g.PendingChoices {
+		if o != nil && o.ID != choice {
+			return false
+		}
+	}
+	return !g.mayGainLifeForPaymentLocked(p)
+}
+
+// mayGainLifeForPaymentLocked reports whether a mana ability p might
+// activate while a payment is asked for (CR 605.3a) could leave them able
+// to pay life they can't pay now, or can't be read (manaRowMayFreeLife).
+// A tapped source's rows count only when they could be activated anyway.
+// One a player has themselves (Channel) pays life for mana and gives none
+// back. Caller must hold g.mu.
+func (g *Game) mayGainLifeForPaymentLocked(p *Player) bool {
+	for _, pile := range []struct {
+		zone  *Zone
+		where ZoneKind
+	}{{p.Hand, ZoneHand}, {p.Graveyard, ZoneGraveyard}} {
+		if pile.zone == nil {
+			continue
+		}
+		for i := range pile.zone.Cards {
+			for _, ab := range ManaAbilitiesOf(&pile.zone.Cards[i]) {
+				if ManaAbilityFunctionsFromZone(ab, pile.where) && manaRowMayFreeLife(&ab) {
+					return true
+				}
+			}
+		}
+	}
+	if g.Battlefield == nil {
+		return false
+	}
+	for i := range g.Battlefield.Cards {
+		c := &g.Battlefield.Cards[i]
+		if c.Controller != p.ID && !g.MayReachManaAcrossLocked(p.ID, *c) {
+			continue
+		}
+		if MayMakeManaUnautomatedOf(c) {
+			return true
+		}
+		rows, _ := ManaAbilitiesWithOriginsOf(c)
+		for j := range rows {
+			ab := &rows[j]
+			if ManaAbilityFunctionsFromZone(*ab, ZoneBattlefield) && !g.manaSourceTappedOut(c, ab) &&
+				!g.manaTapBlockedBySicknessLocked(c, ab, p.ID) && manaRowMayFreeLife(ab) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// manaRowMayFreeLife reports whether activating ab could leave its
+// activator able to pay life they couldn't before. It may gain them life:
+// it says so, its rider can't be read, or it deals them damage, which a
+// replacement can turn into life. Or its cost may move a permanent or its
+// counters, and with it the Platinum Emperion that stops them paying.
+func manaRowMayFreeLife(ab *ManaAbilityShape) bool {
+	return (ab.Rider != nil && !ab.riderDeclared()) || ab.PreRider != nil ||
+		ab.RiderSelfLifeGain > 0 || ab.RiderGainLifeX || ab.RiderSelfDamage > 0 ||
+		ab.SacrificeCost || ab.SacrificeOther != nil || ab.ExilePermanents != nil || ab.ExileSelf || ab.ReturnSelf ||
+		ab.RemoveCounters != nil || ab.AddCounter != nil || len(ab.Either) > 0 || ab.RiderSacrificeWhenOutOf != ""
 }
 
 // provablyShortOfManaLocked reports whether p has less mana than cost

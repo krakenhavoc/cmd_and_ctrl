@@ -26,13 +26,7 @@ func CastersLoseLife(label string, n int, spellOK func(spell game.Card) bool) ga
 			// through HasColorWord follows a text change (CR 612.2).
 			return ok && spellOK(game.ThroughTextOf(source, spell))
 		},
-		Key: label,
-		Effect: func(g *game.Game, item *game.StackItem) error {
-			caster := item.Trigger.Event.Actor
-			if p := g.PlayerByIDForEffect(caster); p == nil || p.Eliminated {
-				return nil
-			}
-			return g.ChangePlayerLifeForEffect(item.SourceCardID, caster, -n)
-		},
+		Key:    label,
+		Effect: Do(TheCasterLosesLife{N: n}),
 	}
 }

@@ -32,10 +32,9 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventCast, effects.YouCast(nil),
 				"Aetherflux Reservoir — gain 1 life for each spell you've cast this turn",
-				func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
-					return effects.GainLife{Amount: g.CastTallyFor(ctx.Controller()).Total}.Apply(ctx)
-				}),
+				effects.Do(effects.ByCast{Amount: game.CastAmountSpellsYouCast, Make: func(n int) effects.Applier {
+					return effects.GainLife{Amount: n}
+				}})),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Pay 50 life: This artifact deals 50 damage to any target.",

@@ -26,7 +26,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.On(game.EventCast, effects.YouCast(effects.Or(effects.Instant(), effects.Sorcery())),
 				"Weaver of Lightning — 1 damage to target creature an opponent controls",
-				effects.DealDamageToTheTarget(1)),
+				effects.Do(effects.DamageChosenTargets{N: 1})),
 				effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())),
 		},
 	})

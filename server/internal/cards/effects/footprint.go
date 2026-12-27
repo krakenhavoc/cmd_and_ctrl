@@ -212,7 +212,8 @@ func stepActsOnTarget(step game.FootprintStep) bool {
 	case game.FootprintExileTargets, game.FootprintDestroyTargets, game.FootprintTargetPlayerLosesLife,
 		game.FootprintDamageTargetPlayer, game.FootprintTapTargets, game.FootprintCreateTokenCopyOfTarget,
 		game.FootprintSubjectDamagesTarget, game.FootprintSwitchTargetsPT, game.FootprintBasePTTargets,
-		game.FootprintReturnToHandTargets, game.FootprintReturnFromGraveyard:
+		game.FootprintReturnToHandTargets, game.FootprintReturnFromGraveyard,
+		game.FootprintPumpTargets, game.FootprintUntapTargets, game.FootprintTapOrUntapTargets, game.FootprintAlterTargets:
 		return true
 	}
 	return slices.ContainsFunc(step.Paid, stepActsOnTarget)

@@ -31,14 +31,9 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverYouCast(nil, "Aetherflux Car — put charge counters on this Vehicle equal to four times that spell's mana value",
-				func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
-					mv, ok := g.LastKnownSpellManaValueForEffect(ctx.Trigger().Event.CardID)
-					if !ok || mv <= 0 {
-						return nil
-					}
-					return effects.CounterOnThis{Kind: game.CounterCharge, N: 4 * mv}.Apply(ctx)
-				}),
+				effects.Do(effects.ByCast{Amount: game.CastAmountManaValue, Make: func(n int) effects.Applier {
+					return effects.CounterOnThis{Kind: game.CounterCharge, N: 4 * n}
+				}})),
 		},
 		Activated: []effects.ActivatedAbility{
 			{

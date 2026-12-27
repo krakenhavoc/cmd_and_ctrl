@@ -25,7 +25,7 @@ func init() {
 		PrintedKeywords: []string{game.KeywordDevoid},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}{U}, Put a card an opponent owns from exile into that player's graveyard: Tap target creature.",
-			Purpose: game.Purpose{Answers: game.AnswerRestrict},
+			Purpose: game.Purpose{Answers: game.AnswerRestrict, TapsCreature: true},
 			Cost:    effects.Plus(effects.ManaCost("{2}{U}"), effects.ProcessCards(1, "a card an opponent owns from exile", nil)),
 			Targets: effects.TargetCreature("target creature"),
 			Effect: func(g *game.Game, item *game.StackItem) error {

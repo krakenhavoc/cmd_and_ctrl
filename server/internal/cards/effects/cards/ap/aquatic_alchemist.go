@@ -34,9 +34,7 @@ func init() {
 			effects.On(game.EventCast,
 				effects.AllOf(effects.YouCast(effects.Or(effects.Instant(), effects.Sorcery())), effects.YouCastYourFirstInstantOrSorceryEachTurn),
 				"Aquatic Alchemist — +2/+0 until end of turn",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.BoostUntilEOT{Target: item.SourceCardID, Power: 2, Label: "Aquatic Alchemist — +2/+0"}.Apply(effects.NewContext(g, item))
-				}),
+				effects.Do(effects.ThisGetsUntilEOT{Power: 2, Label: "Aquatic Alchemist — +2/+0"})),
 		},
 	})
 	effects.Register(effects.Spec{
