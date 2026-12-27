@@ -26,7 +26,8 @@ func init() {
 			effects.OncePerBatch(effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return effects.AttackDeclaredByYou(ev, source.Controller)
 			}, "Thorough Investigation — investigate", effects.Do(effects.Investigate{N: 1}))),
-			effects.On(game.EventSacrifice, effects.LonisYouSacrificedAClue, effects.VentureLabel("Thorough Investigation"), effects.Venture),
+			effects.TriggerWithPurpose(effects.On(game.EventSacrifice, effects.LonisYouSacrificedAClue, effects.VentureLabel("Thorough Investigation"), effects.Venture),
+				game.Purpose{Fires: game.FiresYouSacrificeClue, Ventures: 1}),
 		},
 	})
 }

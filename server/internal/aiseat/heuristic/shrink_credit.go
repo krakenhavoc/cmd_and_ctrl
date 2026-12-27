@@ -21,9 +21,10 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // creature that survives is priced as before.
 
 // shrinkKillLoss is v, what losing the bot's creature c costs, less what
-// its death pays.
+// its death pays. A teammate's creature (#8620, team_losses.go) is charged
+// in full: its death pays its controller, not the bot.
 func (p *Policy) shrinkKillLoss(st *state, c *protocol.CardView, v float64) float64 {
-	if !p.cfg.ShrinkPicksCreditDeaths {
+	if !p.cfg.ShrinkPicksCreditDeaths || c.Controller != st.me {
 		return v
 	}
 	if credit := st.ownDiesCredit(p.cfg, c); credit > 0 {

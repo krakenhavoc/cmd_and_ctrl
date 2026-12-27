@@ -8375,8 +8375,8 @@ renumbered by roll-up 125.
    untap step"): **`FootprintTapTargets`** ("tap_targets"). Each card target is read, and while it is on the battlefield
    it is written. The step emits `EventTapCard`. A face-down target is refused, because a tap can turn one face up
    (Illusionary Mask, #6219). The skipped untap is a record on the target and emits nothing. Primitive:
-   `effects.TapChosenTargetAndFreeze`, which needs a declared target clause. Two taps of one target still tie on that
-   object and ask, though tapping is idempotent (CR 701.26a). Telling the check so is left on #8578.
+   `effects.TapChosenTargetAndFreeze`, which needs a declared target clause. Two taps of one target still tied on that
+   object and asked; the eighty-fifth amendment ends that.
 3. **Frontier Warmonger** ("those creatures gain menace until end of turn", one trigger per declared attacker):
    **`FootprintKeywordOnSubject`** (the fifty-third amendment, #8128) on an `EventAttack`. The step writes the attacker the
    event names while it is on the battlefield, and the item reads its own event. Primitive:
@@ -8566,7 +8566,94 @@ Holding's unconditional "exile that card from your graveyard" shared the same bo
 
 **Back-out.** Restoring the two closures brings the prompts back.
 
-## Amendment 2026-12-27 (eighty-fifth) — a token sized by the graveyards, a self-sacrifice after a mill, and a creature-only leaving filter (#8617) · Accepted · S75
+## Amendment 2026-12-27 (eighty-fifth) — two taps of one target by one ability (#8578) · Accepted · S75
+
+The eightieth amendment gave Junk Winder's "tap target nonland permanent an opponent controls. It doesn't untap during
+its controller's next untap step" a footprint, a write of its target. Two tokens entering at once make two of those
+triggers, and a player who aims both at one permanent was asked for an order, because two writes of one object tie. That
+order can't show.
+
+1. **`sameTapOfOneTarget`**, a pair the conflict check skips, beside `interchangeableItems` and the two-`Commutes` skip.
+   Two items are such a pair when they are the same catalog ability, with the same controller, `Params` and one
+   chosen target, and the whole footprint of each is one `FootprintTapTargets`. The sources may differ (two Junk Winders).
+2. **Why the order can't show.** Only an untapped permanent can be tapped (CR 701.26a), so the second tap does nothing
+   and emits nothing. The skipped untap is recorded once however often it is put there
+   (`SkipNextUntapStepsForEffect`). So the first of the two that does anything does all of it. That needs no knowledge of
+   the target clause: if the first tap made the second item's target illegal (CR 608.2b), the target is tapped already.
+3. **Why one ability.** Another ability could keep the target tapped for more untap steps, or have a clause such as
+   "target untapped creature" that the first tap closes to it while the reverse order doesn't. Taps by two different
+   abilities still tie and ask. So do items with several targets: the step taps the first one still legal, so a first tap
+   that made one illegal could move the second item to the next.
+4. **Everything else is as it was.** The skip is for the pair alone. An item that reads or writes the tapped permanent
+   still ties with each tap, and a permanent that watches something becoming tapped is still a reactor. An "if", a second
+   step or a "you may" keeps the pair out.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `game/trigger_same_tap_8578_test.go`: what the pair must share, and a tap beside a destroy, an exile, a counter and a
+  read of its target, which still tie.
+- `effects/tests/to/trigger_independence_closures_8578_test.go`: two taps of one target from one Junk Winder, and four
+  from two, give no prompt and leave the target tapped with one untap step to skip. Beside Ivy Lane Denizen or Solitary
+  Sanctuary the batch still asks. On the base both of the first two asked.
+
+**Back-out.** Dropping the skip brings the prompt back.
+
+## Amendment 2026-12-27 (eighty-sixth) — a copied creature spell, a counter taken off its own source, and copies of one Wolf (#8616) · Accepted · S75
+
+The data121 audit (#8616) read 466 prompts and found four groups whose order it judged couldn't matter. Tataru Taru's
+Treasure beside Scrawling Crawler (7 prompts) no longer asks since #8572. This amendment is the other three.
+
+1. **Arixmethes, Slumbering Isle** ("you may remove a slumber counter from it"): **`FootprintRemoveCounterFromSource`**
+   ("remove_counter_from_source"), the primitive `effects.CounterOffThis`. The source is read, and written while it is on
+   the battlefield. A counter with a rule of its own (a P/T, keyword, loyalty, lore, shield, stun, time counter and the
+   like: `inertCounterKind`) is refused.
+   Arixmethes' own static ("as long as it has a slumber counter on it, it's a land") made any change to it a rules write.
+   **`StaticAbility.WhileOwnCounter`** declares a static that applies only to its own source and depends only on whether a
+   counter of that kind is there, and `objectInertLocked` reads past it. The one change that flips it is the last
+   counter, so a batch that could take the last one asks (`lastCounterTakenLocked`).
+2. **Salinae, the Ocean Mother** ("copy that spell, except the copy is a 1/1 Fish creature"):
+   **`FootprintCopyTriggeringSpell`** ("copy_triggering_spell"), the primitive `effects.CopyTriggeringSpell`. The copy
+   goes on the stack above the rest of the batch, so it resolves right after its maker, into a token (CR 608.3f). The
+   step is therefore read as creating that token, by the rules offspring's token copy is read by (the sixty-fourth
+   amendment, now shared as `addTokenCopyLocked`): a simple "When this enters" row is folded in, and a static, a
+   targeted entry or any other text it can't read keeps the prompt. It emits `EventSpellCopied` and `EventResolve` too,
+   and `EventCounterPlaced` when the copy could enter with counters. A spell with targets or modes, a face-down, spliced,
+   transforming or uncopyable one, and a legend whose name is already there (CR 704.5j) are refused.
+   The folded steps count for `optionalOrderShows`, so Arixmethes' "you may" beside a copy that draws still asks (#7821).
+3. **Kederekt Parasite**: its closure is now `If{CondBoard, DamageThePlayerWhoDrew{1}}`. Declared, the
+   "if" is checked again before the "you may" is asked (CR 603.4, #3907); the closure asked, then did nothing. Damage or life loss to the
+   player who drew is now in `footprintReveals`' and `footprintDecides`' lists: it shows and decides nothing.
+4. **Garruk's Wolf tokens** ("put a loyalty counter on each Garruk you control"): the row reads nothing but its
+   controller, so it is source-blind (#1968) and copies of it on different tokens don't ask. The narrow answer was
+   enough: "identical rows of copies of one token" in general would need to know that the effect doesn't read its
+   source, which is what the source-blind list says.
+
+**Not covered, on purpose.** The audit called every Salinae prompt needless. Some aren't, or can't be shown to be: a copy
+that draws before Arixmethes' "you may" is decided, a copy whose entry trigger picks a target, the last slumber counter,
+and Dreamtide Whale's proliferate, which chooses among permanents the copy joins. Those keep asking.
+
+Casting each of the 39 creatures and artifacts of the preview deck `preview-nauctis-sea-monsters` (which plays both cards) beside
+Salinae and an Arixmethes with four counters: 39 asked before, 17 ask now. Of the 17, Mulldrifter and Baleful Strix draw,
+and Arixmethes and Salinae themselves meet their namesake. Most others have an entry trigger or a static the check can't
+read (Scourge of Fleets, Gyruda, Tromokratis, Stormtide Leviathan), where the order may well not matter. #8616 stays
+open for those.
+
+Seven lockstep arena games with that deck in three seats, on the old and the new code: 146 order prompts in both, so none is new and
+none went away. The six Salinae batches copied Xeketh, Tromokratis or Scourge of Fleets, or had Xeketh in play, which
+draws when an emerged creature enters. The audit's own seeds were not replayed: their line-ups aren't recorded.
+
+### Tests
+
+- `trigger_independence_data121_8616_test.go`: no prompt for each group, and the outcome checked. Still asking: the last
+  slumber counter, copies of Baleful Strix and Eternal Witness, a legend already in play, a drawer at 2 life. A probe
+  holds each `WhileOwnCounter` static to "the same at one counter as at seven".
+- `footprint_conformance_test.go`: a case for each new primitive; the copy is resolved before the board is compared.
+
+**Back-out.** Restoring the closures brings the prompts back.
+
+## Amendment 2026-12-27 (eighty-seventh) — a token sized by the graveyards, a self-sacrifice after a mill, and a creature-only leaving filter (#8617) · Accepted · S75
 
 The trig90 audit (#8617) found two rows behind 13 `trigger_order` prompts, most of them with nothing to order. Disa the
 Restless' Tarmogoyf token was refused by the token check for its own characteristic-defining ability (6 prompts, 9090403
@@ -8597,8 +8684,8 @@ every permanent that leaves, which the Covenant's sacrifice of itself is.
    check sets it aside when leaving is the only kind it watches that the batch causes, and nothing the batch can take off
    the battlefield is a creature. Only `FootprintSacrificeSource` says that so far, for a source that is not a creature
    on a board where no static could make it one. Every other step that takes a permanent off the battlefield still counts
-   as taking a creature, and so does a batch of mana taxes, whose payer can sacrifice one for mana. Athreos' second row declares it (`effects.WatchingCreaturesLeave`), and its coin counter is now
-   `CounterOnChosenTarget`.
+   as taking a creature, and so does a batch of mana taxes, whose payer can sacrifice one for mana. Athreos' second row
+   declares it (`effects.WatchingCreaturesLeave`), and its coin counter is now `CounterOnChosenTarget`.
 
 Demonic Covenant beside Spirit-Sister's Call still asks: the Call returns a card from the graveyard the mill fills. The
 other rows that watch creatures die do not declare the filter yet, so the Covenant beside one of them on the board still
