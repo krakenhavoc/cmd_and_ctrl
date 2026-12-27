@@ -12,8 +12,9 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 
 import { PROTOCOL_VERSION, type CardView, type GameView, type PlayerView } from "./protocol";
 import { session, type Session } from "./session";
-import { _resetForTests as resetDock } from "./dock";
+import { PLAYS_HELD_REASON, _resetForTests as resetDock } from "./dock";
 import { _resetForTests as resetModals } from "./modalLayers";
+import ShortcutLayer from "./components/ShortcutLayer.svelte";
 import { render, click, cleanup, flushSync } from "./test/render.svelte";
 
 vi.mock("./components/board/Board.svelte", async () => ({
@@ -345,5 +346,68 @@ describe("combat in the action dock", () => {
     expect(buttons(alert, "Choose attackers…")).toHaveLength(1);
     // Not drawn twice: the strip shows no toast for it.
     expect(stripOf(c).querySelector('[role="alert"]')).toBeNull();
+  });
+});
+
+const space = (at: EventTarget = document.activeElement ?? document.body) => {
+  at.dispatchEvent(new KeyboardEvent("keydown", { key: " ", bubbles: true, cancelable: true }));
+  flushSync();
+};
+
+describe("combat by keyboard", () => {
+  it("never takes the focus on an ordinary priority frame", async () => {
+    const c = await mountGame(declareAttackers());
+    (document.activeElement as HTMLElement | null)?.blur?.();
+    const next = declareAttackers();
+    next.turn.step = "postcombat_main";
+    snapshot(next);
+    expect(document.activeElement).toBe(document.body);
+    expect(c.querySelector("[data-ask-announcer]")?.textContent).toBe("");
+  });
+
+  it("refuses Space and T while a creature is selected, and says why (#9266)", async () => {
+    render(ShortcutLayer as never, {} as never);
+    const c = await mountGame(declareAttackers());
+    click(c.querySelector<HTMLElement>('[data-testid="select-b1"]')!);
+    flushSync();
+    space(document.body);
+    document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "t", bubbles: true }));
+    flushSync();
+    expect(FakeSocket.last!.actions()).toEqual([]);
+    expect(document.querySelector(".sc-toast")?.textContent).toBe(PLAYS_HELD_REASON);
+    // Backed out of, Space passes again.
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    flushSync();
+    space(document.body);
+    expect(FakeSocket.last!.actions()).toEqual(["pass_priority"]);
+  });
+
+  // Juggernaut: the server offers no pass while it must attack.
+  const forced = (): GameView => {
+    const v = declareAttackers();
+    v.battlefield.cards = [creature("b1", ME, { must_attack: true })];
+    v.legal_moves = [];
+    v.legal_actions = {
+      pass: false,
+      sources: { b1: { kinds: ["attack"], moves: 1, attack_targets: [OPP] } },
+    };
+    return v;
+  };
+
+  it("sends a forced attack with Space, as its button does (#9266)", async () => {
+    render(ShortcutLayer as never, {} as never);
+    const c = await mountGame(forced());
+    click(c.querySelector<HTMLElement>('[data-testid="select-b1"]')!);
+    flushSync();
+    expect(buttons(dockOf(c), "Attack with 1")).toHaveLength(1);
+    space(document.body);
+    expect(FakeSocket.last!.actions()).toEqual(["declare_attackers"]);
+  });
+
+  it("asks the server for its reason when the forced attack is not chosen (#9266)", async () => {
+    render(ShortcutLayer as never, {} as never);
+    await mountGame(forced());
+    space(document.body);
+    expect(FakeSocket.last!.actions()).toEqual(["pass_priority"]);
   });
 });

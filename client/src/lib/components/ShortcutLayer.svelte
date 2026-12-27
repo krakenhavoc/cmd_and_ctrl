@@ -95,9 +95,10 @@
 
 <ShortcutsOverlay />
 
-{#if hint}
-  <div class="sc-toast" role="status" aria-live="polite">{hint}</div>
-{/if}
+<!-- Always mounted, so a screen reader is already listening to it (#9266). -->
+<div role="status" aria-live="polite">
+  {#if hint}<div class="sc-toast">{hint}</div>{/if}
+</div>
 
 <style>
   /* Bottom-centre, pointer-transparent, gone in under two seconds.

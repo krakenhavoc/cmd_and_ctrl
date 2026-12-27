@@ -205,6 +205,8 @@
     SHEET_HAND_WIDTH,
     confirmAction,
     dockRequests,
+    flowOpen,
+    PLAYS_HELD_REASON,
     type DockRequest as DockRequestModel,
     activeDockRequest,
     undoBacksOut,
@@ -3049,6 +3051,9 @@
       // permissive about. ADR 0167: the acting seat's moves.
       passLegal: hasPassMove(actingView),
       tableWait: tableWaitLine(actingView),
+      openChoice: $flowOpen ? PLAYS_HELD_REASON : "",
+      attackToSend:
+        canDeclareAttackers && (attackStage.length > 0 || owesAttackRequirement(view, actingID)),
       // Admin undo bypasses the caller / budget gates, as the server
       // does (the dock's Undo reads the same canSpendUndo).
       // null means "no budget gate": an admin bypasses it, and so

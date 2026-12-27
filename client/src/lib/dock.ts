@@ -319,8 +319,21 @@ export const playsHeld: Readable<boolean> = guardedDerived(
   false,
 );
 
+// flowOpen is true while the player is part-way through something they
+// started (#9266): a sheet that holds plays, or a request they can back out
+// of (targets, the mana prompt, a selected attacker or blocker). The dock has
+// put its buttons in place of next and End turn, so Space and T must not
+// press those either. A controlled player's notice is a `flow` too, but it
+// has no Cancel: nothing in it is theirs to finish.
+export const flowOpen: Readable<boolean> = guardedDerived(
+  dockRequests,
+  (list) => list.some((r) => (r.sheet ? r.sheet.holdsPlays === true : undoBacksOut(r) !== null)),
+  "flowOpen",
+  false,
+);
+
 // Why a card is greyed while plays are held: its tooltip, and the word a
-// dragged card snaps back with.
+// dragged card snaps back with. Space and T say it too, while flowOpen.
 export const PLAYS_HELD_REASON = "Finish or cancel the open choice first";
 
 // takesBar reports whether a request replaces `next` and Pass turn in

@@ -11,6 +11,7 @@ import {
   currentDockRequest,
   DOCK_RANKS,
   dockRequests,
+  flowOpen,
   pushDockRequest,
   SHEET_HAND_WIDTH,
   SHEET_MAX_WIDTH,
@@ -24,6 +25,38 @@ beforeEach(_resetForTests);
 
 const req = (rank: DockRank, label: string): DockRequest => ({ rank, label });
 const labels = () => get(dockRequests).map((r) => r.label);
+
+describe("flowOpen (#9266)", () => {
+  const cancel = { id: "cancel", label: "Cancel", keyShortcuts: "Escape", onPress: () => {} };
+
+  it("is true for a flow the player can back out of, also under a stronger request", () => {
+    expect(get(flowOpen)).toBe(false);
+    const h = pushDockRequest({ ...req("flow", "Select target"), secondary: [cancel] });
+    expect(get(flowOpen)).toBe(true);
+    pushDockRequest(req("choice", "a may trigger"));
+    expect(get(flowOpen)).toBe(true);
+    h.close();
+    expect(get(flowOpen)).toBe(false);
+  });
+
+  it("is false for the game's questions, the attack row and a controlled turn's notice", () => {
+    for (const rank of DOCK_RANKS) pushDockRequest(req(rank, rank));
+    pushDockRequest({ ...req("blocks", "declare blockers"), secondary: [cancel] });
+    expect(get(flowOpen)).toBe(false);
+  });
+
+  it("follows holdsPlays for a sheet", () => {
+    const sheet = (holdsPlays: boolean): DockRequest => ({
+      ...req("flow", "sheet"),
+      secondary: [cancel],
+      sheet: { holdsPlays },
+    });
+    const h = pushDockRequest(sheet(false));
+    expect(get(flowOpen)).toBe(false);
+    h.update(sheet(true));
+    expect(get(flowOpen)).toBe(true);
+  });
+});
 
 describe("the dock request store", () => {
   it("is empty until something asks", () => {
