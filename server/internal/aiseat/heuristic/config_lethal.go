@@ -350,6 +350,14 @@ type LethalConfig struct {
 	// kept the Hydra home. On in DefaultConfig; off in BaselineConfig and
 	// the arena's `heuristic-overkilluncapped`.
 	PushOverkillCapped bool
+	// PushSparesHome keeps home a creature with a {T} ability that the
+	// all-in kill doesn't need: with it and the other such creatures
+	// tapped, lethalPush still kills the seat. Such a spare is priced at
+	// its push price less LethalBonus, less its crack-back and mana
+	// charges (push_spares.go, #8733). Off, a Delighted Halfling went into
+	// six blockers at +25.00 beside the swing that killed the seat. On in
+	// DefaultConfig; off in BaselineConfig.
+	PushSparesHome bool
 	// DrainLoopLethal reads an opponent holding both halves of a life
 	// drain loop (Sanguine Bond and Exquisite Blood, drain_loop.go,
 	// #8011): a sweep whose deaths make anyone but that seat lose life
@@ -609,6 +617,8 @@ func lethalDefaults(c *LethalConfig) {
 	c.PushOverkill = 0.05
 	// judged38: the overkill charge never sinks a kill below a pass.
 	c.PushOverkillCapped = true
+	// #8733: and the creatures the kill doesn't need stay home.
+	c.PushSparesHome = true
 	// #3615: one all-in kill at a time, and no overkill.
 	c.TrimLethalPush = true
 	// #8011: an assembled Sanguine Bond loop is the game.
@@ -728,6 +738,7 @@ func lethalBaseline(c *LethalConfig) {
 	c.PushLeastPower = false
 	c.PushOverkill = 0
 	c.PushOverkillCapped = false
+	c.PushSparesHome = false
 	c.DrainLoopLethal = false
 	c.PriceAltWins = false
 	c.AltWinNearShare = 0
