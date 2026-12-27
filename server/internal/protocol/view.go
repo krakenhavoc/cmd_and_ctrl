@@ -12223,7 +12223,7 @@ func stampManaCounterCosts(g *game.Game, card *game.Card, controller uuid.UUID, 
 
 // stampCombatTargets fills the two S27 combat-target projections that
 // need a game handle: the KIND of each attacker's declared target,
-// and the active player's legal attack-target set.
+// and the declaring player's legal attack-target set.
 //
 // Split out of viewOfCard for the reason stampActivatedAbilities is:
 // classifying an id as a seat, a planeswalker or a battle means
@@ -12286,15 +12286,10 @@ func stampCombatTargets(g *game.Game, view *GameView) {
 	if g.Turn.ActiveSeat < 0 || g.Turn.ActiveSeat >= len(g.Seats) {
 		return
 	}
-	active := g.Seats[g.Turn.ActiveSeat]
-	// Under shared team turns the active seat's pass hands the open
-	// declaration to its teammate (ADR 0248 §7): the set is then theirs,
-	// priced for their creatures (#9322).
-	if h := g.Turn.PriorityHolder; g.SharesTeamTurns() && h >= 0 && h < len(g.Seats) &&
-		g.Seats[h] != nil && g.IsActiveTeamPlayerLocked(g.Seats[h].ID) {
-		active = g.Seats[h]
-	}
-	if active == nil {
+	// The player declaring now: under shared team turns, the active seat's
+	// teammate once the declaration is theirs (#9339).
+	declaring := g.AttackDeclaringPlayerForEffect()
+	if declaring == uuid.Nil {
 		return
 	}
 	// ADR 0080: the per-creature attack tax, priced against a
@@ -12303,8 +12298,8 @@ func stampCombatTargets(g *game.Game, view *GameView) {
 	// same for every creature. Any creature the active seat controls
 	// answers the question; the first one is used so the answer is
 	// stable frame to frame.
-	probe := attackTaxProbe(g, active.ID)
-	for _, t := range g.AttackTargetsForEffect(active.ID) {
+	probe := attackTaxProbe(g, declaring)
+	for _, t := range g.AttackTargetsForEffect(declaring) {
 		row := AttackTargetView{
 			Kind: string(t.Kind),
 			ID:   t.ID.String(),
@@ -12315,7 +12310,7 @@ func stampCombatTargets(g *game.Game, view *GameView) {
 				Target:   t.ID,
 			}})
 			row.Tax, row.TaxLife = price.Cost, price.Life
-			row.TaxPhyrexian, row.TaxPhyrexianGranted = phyrexianSymbolsIn(g, active.ID, row.Tax)
+			row.TaxPhyrexian, row.TaxPhyrexianGranted = phyrexianSymbolsIn(g, declaring, row.Tax)
 		}
 		// #1533: the CR 508.1c room left under any attack limit.
 		if room, limited := g.AttackLimitRoomForEffect(t.ID); limited {
