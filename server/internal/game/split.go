@@ -190,10 +190,17 @@ func (c *Card) materialiseFaces(on []bool) {
 	c.ActiveFace = 0
 	c.Name = strings.Join(names, splitNameSeparator)
 	c.ManaCost = cost
-	c.Colors = colors
-	c.Power = 0
-	c.Toughness = 0
-	c.VariableToughness = false
+	// CR 707.9b, 707.9d: a colour or a size a copy exception gave the
+	// object ("except it's a 3/3 black Zombie creature") is the object's
+	// own and is on neither half, so no door takes it away.
+	if !c.ColorCDADropped {
+		c.Colors = colors
+	}
+	if !c.PTCDADropped {
+		c.Power = 0
+		c.Toughness = 0
+		c.VariableToughness = false
+	}
 	c.StartingLoyalty = 0
 	c.StartingDefense = 0
 	c.effective = nil

@@ -762,7 +762,9 @@ func (v PrintedValues) HasCardType(t string) bool {
 
 // setTypeLine rewrites TypeLine — and the active face's, so ADR
 // 0034's invariant survives — from a parsed triple. The other face of a
-// transforming object takes the same change (token_copy_faces.go).
+// transforming object takes the same change (token_copy_faces.go), and a
+// Room's halves share one type line (CR 709.5a), so there it is written on
+// both.
 func (v *PrintedValues) setTypeLine(supers, types, subs []string) {
 	line := composeTypeLine(supers, types, subs)
 	if v.Layout == LayoutTransform && len(v.Faces) == 2 {
@@ -771,6 +773,12 @@ func (v *PrintedValues) setTypeLine(supers, types, subs []string) {
 		}
 	}
 	v.TypeLine = line
+	if hasSharedTypeLine(&Card{Layout: v.Layout, Faces: v.Faces}) {
+		for i := range v.Faces {
+			v.Faces[i].TypeLine = line
+		}
+		return
+	}
 	if v.ActiveFace >= 0 && v.ActiveFace < len(v.Faces) {
 		v.Faces[v.ActiveFace].TypeLine = line
 	}

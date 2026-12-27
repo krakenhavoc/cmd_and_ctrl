@@ -113,6 +113,25 @@ func (c *Card) materialiseDoors() {
 	c.TypeLine = c.Faces[0].TypeLine
 }
 
+// settleRoomToken makes a token minted from a copy of a Room (CR 709.5) a
+// Room of its own: neither door is unlocked, since designations are not
+// copied, and it shows the halves it has unlocked, which is none. The type
+// line is one line for both halves (CR 709.5a), so an exception written on
+// the template's ("a Zombie creature in addition to its other types") is
+// written on both. A no-op for every token that is not a Room.
+func (c *Card) settleRoomToken() {
+	if !HasSharedTypeLineOf(c) {
+		return
+	}
+	c.Unlocked = 0
+	// The template's slice is shared by every token minted from it.
+	c.Faces = copyFaceSlice(c.Faces)
+	for i := range c.Faces {
+		c.Faces[i].TypeLine = c.TypeLine
+	}
+	c.materialiseDoors()
+}
+
 // IsUnlockedForEffect reports whether the named battlefield Room has
 // that door unlocked. False for anything not on the battlefield
 // (CR 400.7) and for a card that is not a Room.
