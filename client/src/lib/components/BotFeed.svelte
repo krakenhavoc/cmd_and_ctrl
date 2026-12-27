@@ -131,7 +131,7 @@
     letter-spacing: 0.14em;
     text-transform: uppercase;
     font-weight: 700;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -150,7 +150,7 @@
     font-weight: 700;
   }
   .muted {
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .undo-hint {
     display: inline-flex;

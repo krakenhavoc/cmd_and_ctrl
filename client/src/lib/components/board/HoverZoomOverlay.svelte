@@ -899,7 +899,7 @@
   .cost {
     font-family: var(--font-mono);
     font-size: 0.9167em;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     flex: 0 0 auto;
   }
   .oracle {
@@ -924,7 +924,7 @@
     mask-image: linear-gradient(to bottom, black 85%, transparent 100%);
   }
   .oracle.dim {
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-style: italic;
   }
   /* ADR 0160: an exchanged text box, set apart like a grant. */
@@ -954,7 +954,7 @@
   }
   .granted-from {
     margin-left: 6px;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-size: 10px;
   }
   /* Deliberately quiet — dim, small, no colour of its own. This is a
@@ -965,7 +965,7 @@
     font-size: 0.875em;
     line-height: 1.35;
     letter-spacing: 0.02em;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .info-foot {
     display: flex;
@@ -1023,7 +1023,7 @@
     font-size: 9.5px;
     text-transform: uppercase;
     letter-spacing: 0.14em;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-weight: 700;
   }
   .cmdr-rows {
@@ -1091,7 +1091,7 @@
   }
   .cmdr-empty {
     font-size: 10.5px;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     padding: 2px 0 0;
   }
 </style>

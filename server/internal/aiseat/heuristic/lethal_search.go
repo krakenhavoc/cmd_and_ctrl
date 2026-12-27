@@ -700,14 +700,14 @@ func (p *Policy) blockersRemoved(st *state, card *protocol.CardView, cp castPara
 // leavesABlocker reports whether a creature declares a trigger that
 // makes creature tokens (Wurmcoil Engine's death, a Hangarback's
 // Thopters): removing it may leave new blockers, so the search does not
-// count it as a blocker gone.
+// count it as a blocker gone. Its own attack (#8698) leaves none.
 func leavesABlocker(c *protocol.CardView) bool {
 	if c.Purpose != nil && c.Purpose.CreatureTokens > 0 && c.Purpose.Fires != "" {
 		return true
 	}
 	for i := range c.AbilityRows {
 		r := &c.AbilityRows[i]
-		if r.Kind == "triggered" && r.Purpose != nil && r.Purpose.CreatureTokens > 0 {
+		if r.Kind == "triggered" && r.Purpose != nil && r.Purpose.CreatureTokens > 0 && r.Purpose.Fires != "self_attacks" {
 			return true
 		}
 	}

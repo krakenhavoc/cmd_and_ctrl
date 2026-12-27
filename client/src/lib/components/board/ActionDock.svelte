@@ -480,6 +480,36 @@
     if (!active || active === document.body) el.focus();
   });
 
+  // An icon-only option (a player's "…", choose attackers) belongs to the
+  // one before it: the two wrap together, or Bo's "…" lands on the next
+  // line, beside the next player's name.
+  function rowPairs(row: readonly DockAction[]): DockAction[][] {
+    const out: DockAction[][] = [];
+    for (const a of row) {
+      if (a.icon && !a.label && out.length > 0) out.at(-1)!.push(a);
+      else out.push([a]);
+    }
+    return out;
+  }
+
+  // A request that left the focus elsewhere on the table is read out
+  // instead, once each time one opens. A sheet takes the focus itself.
+  let askLine = $state("");
+  let askedFor: string | null = null;
+  $effect(() => {
+    const r = req;
+    if (!r || r.sheet || (r.rank !== "choice" && r.rank !== "blocks")) {
+      askedFor = null;
+      askLine = "";
+      return;
+    }
+    if (askedFor === r.label) return;
+    askedFor = r.label;
+    const active = document.activeElement;
+    const inside = untrack(() => active === primaryEl || !!dialogEl?.contains(active));
+    askLine = inside ? "" : `Waiting for you: ${r.label}`;
+  });
+
   // ---- the one Undo ------------------------------------------------------
   const undoUnlimited = $derived(isUnlimitedUndo(undosLeft));
   const undoCount = $derived(formatUndoCount(undosLeft));
@@ -764,6 +794,9 @@
     </button>
   {/snippet}
 
+  <!-- Always mounted, so a screen reader is already listening to it. -->
+  <span class="visually-hidden" role="status" aria-live="polite" data-ask-announcer>{askLine}</span>
+
   <!-- The open request (lib/dock.ts): one non-modal dialog holding its
        question, its options and, when it takes the bar, its buttons. -->
   {#if req}
@@ -874,8 +907,14 @@
         {#if req.row && req.row.length > 0}
           <div class="dock-row" class:stack={req.rowLayout === "stack"}>
             {#if req.rowLead}<span class="row-lead">{req.rowLead}</span>{/if}
-            {#each req.row as a (a.id)}
-              {@render actionButton(a, "dock-btn row-btn")}
+            {#each rowPairs(req.row) as pair (pair[0].id)}
+              {#if pair.length > 1}
+                <span class="row-pair">
+                  {#each pair as a (a.id)}{@render actionButton(a, "dock-btn row-btn")}{/each}
+                </span>
+              {:else}
+                {@render actionButton(pair[0], "dock-btn row-btn")}
+              {/if}
             {/each}
           </div>
         {/if}
@@ -1043,7 +1082,7 @@
     text-overflow: ellipsis;
   }
   .pass-hint {
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .pass-hint.waiting {
     color: var(--fg);
@@ -1053,7 +1092,7 @@
     opacity: 0.85;
   }
   .hold-status {
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-variant-numeric: tabular-nums;
   }
   .hold-line {
@@ -1346,13 +1385,18 @@
     overflow-wrap: anywhere; /* a vote is text a player typed (#8841) */
   }
   .q-detail {
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .dock-row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 6px;
+  }
+  .row-pair {
+    display: inline-flex;
+    gap: 2px;
+    max-width: 100%;
   }
   .row-lead {
     font-size: 0.75rem;
@@ -1377,7 +1421,7 @@
     background: color-mix(in srgb, var(--accent) 24%, transparent);
   }
   .note {
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-weight: 500;
   }
   .seat-dot {
@@ -1391,7 +1435,7 @@
     margin: 0;
     font-size: 0.72rem;
     line-height: 1.35;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .dock-hint.warn {
     color: var(--danger);

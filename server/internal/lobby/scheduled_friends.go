@@ -215,7 +215,8 @@ func deleteScheduledSaved(c Config, w http.ResponseWriter, r *http.Request) erro
 }
 
 // fillSaved puts slice 9 on a plan's view: the seats saved, for the
-// host, and "saved" as the state of a friend a seat is saved for.
+// host, and "saved" as the state of a friend a seat is saved for, with
+// the start before a move made since it was saved.
 func fillSaved(ctx context.Context, c Config, v *scheduledView, plan schedule.Plan, viewer auth.Principal, signedIn bool) {
 	if !signedIn || plan.Saved == 0 || plan.Status != schedule.StatusScheduled {
 		return
@@ -236,6 +237,7 @@ func fillSaved(ctx context.Context, c Config, v *scheduledView, plan schedule.Pl
 	for _, s := range saved {
 		if s.UserID == me && v.You == nil {
 			v.You = &scheduledYou{State: stateSaved}
+			v.MovedFrom = movedFrom(plan, s.At)
 		}
 	}
 }

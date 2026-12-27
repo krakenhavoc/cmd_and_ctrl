@@ -63,35 +63,35 @@ Values shown are the default skin, **War room** (the bare `:root` block).
 
 ### Ground, surfaces and ink
 
-| Token | War room | Role |
-|---|---|---|
-| `--bg` | `#070d14` | Page ground, flat: no glow and no gradient behind the page. |
-| `--bg-1`, `--bg-2`, `--bg-3` | `#0c1520`, `#121e2c`, `#1a2a3c` | Ground steps. Older code; prefer the surface names. |
-| `--surface` | `#121e2c` | Cards, panels, dialogs. |
-| `--surface-raised` | `#1a2a3c` | Default buttons, raised rows, option numbers. |
-| `--surface-hover` | `#22354b` | Hover fill for buttons and rows. |
-| `--surface-sunken` | `#0a121b` | Inputs, option rows, logs: things set into a surface. |
-| `--border` | `rgba(140,180,225,0.11)` | Hairline between surfaces. |
-| `--border-strong` | `rgba(140,180,225,0.2)` | Button, input and dialog edges. |
-| `--fg` | `#e8eff7` | Body text and titles. |
-| `--fg-muted` | `#8fa3ba` | Ledes, secondary text, hints. |
-| `--fg-dim` | `#5d7187` | Placeholders, mono labels, separators. **Not for text a player must read to act**: it is 3.2 to 3.9:1 on the dark skins' grounds and surfaces. |
-| `--overlay-ink` | `#fff` | What washes are mixed from (black in the light skin). |
-| `--overlay-faint`, `--overlay`, `--overlay-strong` | 4%, 6%, 10% of `--overlay-ink` | Hover washes on transparent controls. |
-| `--scrim` | 72% of `--bg` | Behind full-screen dialogs. |
-| `--shadow-ink` | `#000` | Shadow colour (warm brown in the light skin). |
-| `--casing` | 78% of `--bg` | The dark edge a combat line is drawn over so it reads on any art (#4728). 85% white in the light skin. |
+| Token                                              | War room                        | Role                                                                                                                                                                                    |
+| -------------------------------------------------- | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--bg`                                             | `#070d14`                       | Page ground, flat: no glow and no gradient behind the page.                                                                                                                             |
+| `--bg-1`, `--bg-2`, `--bg-3`                       | `#0c1520`, `#121e2c`, `#1a2a3c` | Ground steps. Older code; prefer the surface names.                                                                                                                                     |
+| `--surface`                                        | `#121e2c`                       | Cards, panels, dialogs.                                                                                                                                                                 |
+| `--surface-raised`                                 | `#1a2a3c`                       | Default buttons, raised rows, option numbers.                                                                                                                                           |
+| `--surface-hover`                                  | `#22354b`                       | Hover fill for buttons and rows.                                                                                                                                                        |
+| `--surface-sunken`                                 | `#0a121b`                       | Inputs, option rows, logs: things set into a surface.                                                                                                                                   |
+| `--border`                                         | `rgba(140,180,225,0.11)`        | Hairline between surfaces.                                                                                                                                                              |
+| `--border-strong`                                  | `rgba(140,180,225,0.2)`         | Button, input and dialog edges.                                                                                                                                                         |
+| `--fg`                                             | `#e8eff7`                       | Body text and titles.                                                                                                                                                                   |
+| `--fg-muted`                                       | `#8fa3ba`                       | Ledes, secondary text, hints, mono labels.                                                                                                                                              |
+| `--fg-dim`                                         | `#5d7187`                       | Placeholders, disabled controls, separators and icons. **Never for words**: it is 2.9 to 3.9:1 in every skin but High contrast, and text needs 4.5:1. `dimText.test.ts` lists its uses. |
+| `--overlay-ink`                                    | `#fff`                          | What washes are mixed from (black in the light skin).                                                                                                                                   |
+| `--overlay-faint`, `--overlay`, `--overlay-strong` | 4%, 6%, 10% of `--overlay-ink`  | Hover washes on transparent controls.                                                                                                                                                   |
+| `--scrim`                                          | 72% of `--bg`                   | Behind full-screen dialogs.                                                                                                                                                             |
+| `--shadow-ink`                                     | `#000`                          | Shadow colour (warm brown in the light skin).                                                                                                                                           |
+| `--casing`                                         | 78% of `--bg`                   | The dark edge a combat line is drawn over so it reads on any art (#4728). 85% white in the light skin.                                                                                  |
 
 ### The accent family
 
-| Token | War room | Role |
-|---|---|---|
-| `--accent` | `#ff7a1a` | The one chrome accent: the primary button, selection, the current page's underline in the header, the wordmark's Cs, focus outlines on inputs. |
-| `--accent-strong` | `#ffa55e` | Hover of the primary, link colour, `:focus-visible` outline on buttons. |
-| `--accent-soft` | `rgba(255,122,26,0.16)` | Selected-row wash, input focus ring, `::selection`. |
-| `--accent-fg` | `#1f0b00` | Text on an `--accent` fill. |
-| `--accent-line`, `--accent-glow` | 50% and 7% of `--accent` | Derived borders and glows; follow any skin or custom accent. |
-| `--gold`, `--gold-strong`, `--gold-soft` | aliases of the accent | **Legacy names** from before skins. New code uses `--accent` for chrome and `--priority` for the turn. |
+| Token                                    | War room                 | Role                                                                                                                                           |
+| ---------------------------------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--accent`                               | `#ff7a1a`                | The one chrome accent: the primary button, selection, the current page's underline in the header, the wordmark's Cs, focus outlines on inputs. |
+| `--accent-strong`                        | `#ffa55e`                | Hover of the primary, link colour, `:focus-visible` outline on buttons.                                                                        |
+| `--accent-soft`                          | `rgba(255,122,26,0.16)`  | Selected-row wash, input focus ring, `::selection`.                                                                                            |
+| `--accent-fg`                            | `#1f0b00`                | Text on an `--accent` fill.                                                                                                                    |
+| `--accent-line`, `--accent-glow`         | 50% and 7% of `--accent` | Derived borders and glows; follow any skin or custom accent.                                                                                   |
+| `--gold`, `--gold-strong`, `--gold-soft` | aliases of the accent    | **Legacy names** from before skins. New code uses `--accent` for chrome and `--priority` for the turn.                                         |
 
 A player can override the accent with one colour (`display.accent`);
 `accentVars` in [`lib/skins.ts`](client/src/lib/skins.ts) derives
@@ -106,19 +106,19 @@ skin (the comment above them in `app.css`). Only `--ready` and `--agent` are
 retuned: by the light and high-contrast skins, and `--ready` by the colour-blind
 palette.
 
-| Token | Value | Meaning | Where |
-|---|---|---|---|
-| `--priority` (`-strong`, `-soft`) | `#d9b45c` | You have priority; whose turn it is. Not the chrome accent. | the active seat's edge (`.seat-turn`), the priority ring in `board/PlayerIdentity.svelte`, the dock's "your turn next" ring |
-| `--ready` (`-glow`, `-soft`, `-ink`) | `#2fd8ee` | This card, pile or button has a legal action **now** ([ADR 0105](docs/decisions/0105-legal-action-highlights.md)). Shown only while you owe a decision. | `.card.ready` outline in `board/Card.svelte` |
-| `--target` | `#6fe3a4` | A legal target while you choose one. | `.card.targetable` |
-| `--pick` | `#ffd07a` | Picked, or the source of what you are doing. | hand and strip picks, targeting arrows |
-| `--attack` | `#ff7a7a` | Attacking, or a player you can attack. | `.card.attacking` glow, combat arrows |
-| `--block` | `#91c3ff` | Blocking. | combat arrows |
-| `--danger` (`-soft`, `-line`) | `#ff6b6b` | Destructive actions, errors, the "this pass ends your turn" ring. | `button.danger`, `.prompt-hint.error` |
-| `--magenta` | `#b08aff` | A player override that is armed (hold, bluff). | `board/ActionDock.svelte`, `BluffChip.svelte` |
-| `--agent` (`-soft`, `-border`) | `#c3a6ff` | A seat played by an outside AI agent ([ADR 0122](docs/decisions/0122-an-agent-at-the-table-a-local-mcp-seat.md) §7). Never the bot chip's seat tint. | `AgentChip.svelte` |
-| `--mint` | `#5fd4a4` | Connected, live, success. | `.tag-connected`, Lobby `.chip.live` |
-| `--rose` | `#ff8aa5` | Accent within the ribbon stack lane only. | `board/StackLaneRibbon.svelte` |
+| Token                                | Value     | Meaning                                                                                                                                                 | Where                                                                                                                       |
+| ------------------------------------ | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `--priority` (`-strong`, `-soft`)    | `#d9b45c` | You have priority; whose turn it is. Not the chrome accent.                                                                                             | the active seat's edge (`.seat-turn`), the priority ring in `board/PlayerIdentity.svelte`, the dock's "your turn next" ring |
+| `--ready` (`-glow`, `-soft`, `-ink`) | `#2fd8ee` | This card, pile or button has a legal action **now** ([ADR 0105](docs/decisions/0105-legal-action-highlights.md)). Shown only while you owe a decision. | `.card.ready` outline in `board/Card.svelte`                                                                                |
+| `--target`                           | `#6fe3a4` | A legal target while you choose one.                                                                                                                    | `.card.targetable`                                                                                                          |
+| `--pick`                             | `#ffd07a` | Picked, or the source of what you are doing.                                                                                                            | hand and strip picks, targeting arrows                                                                                      |
+| `--attack`                           | `#ff7a7a` | Attacking, or a player you can attack.                                                                                                                  | `.card.attacking` glow, combat arrows                                                                                       |
+| `--block`                            | `#91c3ff` | Blocking.                                                                                                                                               | combat arrows                                                                                                               |
+| `--danger` (`-soft`, `-line`)        | `#ff6b6b` | Destructive actions, errors, the "this pass ends your turn" ring.                                                                                       | `button.danger`, `.prompt-hint.error`                                                                                       |
+| `--magenta`                          | `#b08aff` | A player override that is armed (hold, bluff).                                                                                                          | `board/ActionDock.svelte`, `BluffChip.svelte`                                                                               |
+| `--agent` (`-soft`, `-border`)       | `#c3a6ff` | A seat played by an outside AI agent ([ADR 0122](docs/decisions/0122-an-agent-at-the-table-a-local-mcp-seat.md) §7). Never the bot chip's seat tint.    | `AgentChip.svelte`                                                                                                          |
+| `--mint`                             | `#5fd4a4` | Connected, live, success.                                                                                                                               | `.tag-connected`, Lobby `.chip.live`                                                                                        |
+| `--rose`                             | `#ff8aa5` | Accent within the ribbon stack lane only.                                                                                                               | `board/StackLaneRibbon.svelte`                                                                                              |
 
 Readiness is never colour alone: the ring is an outline, and the kind of action
 is a pip **shape** (bolt, drop, star, sword, shield; ADR 0105 §7). The ready
@@ -129,9 +129,9 @@ ring is outset so it never hides the keyboard focus ring.
 Fixed per absolute seat, the same for every viewer
 ([`lib/colors.ts`](client/src/lib/colors.ts)); skins do not change them.
 
-| Seat | 0 | 1 | 2 | 3 | spectator / out of range |
-|---|---|---|---|---|---|
-| Colour | `#5fb0ff` blue | `#c98bff` purple | `#ffb45f` orange | `#5fd4a4` green | `#888888` |
+| Seat   | 0              | 1                | 2                | 3               | spectator / out of range |
+| ------ | -------------- | ---------------- | ---------------- | --------------- | ------------------------ |
+| Colour | `#5fb0ff` blue | `#c98bff` purple | `#ffb45f` orange | `#5fd4a4` green | `#888888`                |
 
 The table is one open surface, not a box per seat. A seat's board
 (`board/PlayerPanel.svelte`) sets `--seat-color` and draws a 13% wash of it from
@@ -178,14 +178,14 @@ A skin is a block of palette tokens keyed on `:root[data-theme="<id>"]`; the
 list is `SKINS` in [`lib/skins.ts`](client/src/lib/skins.ts). A skin overrides
 ground, surface, ink, border and accent tokens only.
 
-| id | Name | Ground | Accent | Notes |
-|---|---|---|---|---|
-| `warroom` | War room | `#070d14` | `#ff7a1a` | Default (`DEFAULT_SKIN`), the bare `:root` block. |
-| `arcade` | Arcade night | `#0c0a1a` | `#ff4f9a` | |
-| `prism` | Prism | `#0b0c10` | `#8f6bff` | |
-| `classic` | Classic | `#0b0a09` | `#d9b45c` | The original gold. |
-| `light` | Light | `#f3efe6` | `#9a7a2c` | Valid but **not in the picker** (`PICKER_SKINS`) until the table's on-art chips have light styles. Retunes `--ready` and `--agent`. |
-| `high-contrast` | High contrast | `#000` | `#ffd400` | White borders, no ready glow. |
+| id              | Name          | Ground    | Accent    | Notes                                                                                                                               |
+| --------------- | ------------- | --------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `warroom`       | War room      | `#070d14` | `#ff7a1a` | Default (`DEFAULT_SKIN`), the bare `:root` block.                                                                                   |
+| `arcade`        | Arcade night  | `#0c0a1a` | `#ff4f9a` |                                                                                                                                     |
+| `prism`         | Prism         | `#0b0c10` | `#8f6bff` |                                                                                                                                     |
+| `classic`       | Classic       | `#0b0a09` | `#d9b45c` | The original gold.                                                                                                                  |
+| `light`         | Light         | `#f3efe6` | `#9a7a2c` | Valid but **not in the picker** (`PICKER_SKINS`) until the table's on-art chips have light styles. Retunes `--ready` and `--agent`. |
+| `high-contrast` | High contrast | `#000`    | `#ffd400` | White borders, no ready glow.                                                                                                       |
 
 Two more root switches stack on any skin: `data-colorblind="1"` swaps `--ready`
 for a near-white (near-black on light), and the custom accent above. All root
@@ -200,11 +200,11 @@ attributes are written by `applyRootSettings` in
 Three voices, self-hosted (`client/public/fonts`, `@font-face` in `app.css`),
 each with a metric-close fallback.
 
-| Voice | Token | Family | Weights | For |
-|---|---|---|---|---|
-| display | `--font-display` | Bricolage Grotesque | 500–800 | Page and dialog titles, life totals, the step label, the wordmark, front-page hero. `h1`–`h3` default to it. |
-| ui | `--font-ui` | Instrument Sans | 400–700 | Everything else: names, buttons, body copy. The `:root` default. |
-| mono | `--font-mono` | JetBrains Mono | 500–700 | Counts, zone labels, P/T, sequence numbers, keyboard hints (`.kbd`), tags. Use `font-variant-numeric: tabular-nums` where numbers line up. |
+| Voice   | Token            | Family              | Weights | For                                                                                                                                        |
+| ------- | ---------------- | ------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| display | `--font-display` | Bricolage Grotesque | 500–800 | Page and dialog titles, life totals, the step label, the wordmark, front-page hero. `h1`–`h3` default to it.                               |
+| ui      | `--font-ui`      | Instrument Sans     | 400–700 | Everything else: names, buttons, body copy. The `:root` default.                                                                           |
+| mono    | `--font-mono`    | JetBrains Mono      | 500–700 | Counts, zone labels, P/T, sequence numbers, keyboard hints (`.kbd`), tags. Use `font-variant-numeric: tabular-nums` where numbers line up. |
 
 The mono voice is part of C2's identity: counts and small labels are mono,
 often uppercase with 0.06–0.14em tracking (`.tag`, `.prompt-src`, the global
@@ -214,18 +214,18 @@ voice, and so are headings and the eyebrow on a site page.
 There are no size tokens. The scale in use (px, from `app.css` and
 `Page.svelte`):
 
-| Size | Use |
-|---|---|
-| `clamp(38px, 4.9vw, 68px)` / 800 | Front-page hero title only (`routes/FrontPage.svelte`). |
-| 32px / 700, −0.02em | Page title (`.page-title`, `Page.svelte`): one size on every site page. |
-| 28px (`1.75rem`) / 800 | Bare `h1` outside the frame. |
-| 1.1875rem / 700 | A section heading on a site page: the bare `h2` inside `.site-page`, one style everywhere. |
-| 1.125rem | Front-page lede. |
-| 17px / 700 | Dialog and prompt titles (`.prompt-title`). |
-| 0.9375rem | Page lede (`.page-lede`); `.btn.lg` on the front page (15px). |
-| 14px / 700 | `.btn`. |
-| 12–13.5px | The table's and dialogs' working text (`.prompt-opt` 13px, `.prompt-hint` 12.5px, `.btn.sm` 12.5px). |
-| 10–11px mono | Tags, counts, key caps. |
+| Size                             | Use                                                                                                  |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `clamp(38px, 4.9vw, 68px)` / 800 | Front-page hero title only (`routes/FrontPage.svelte`).                                              |
+| 32px / 700, −0.02em              | Page title (`.page-title`, `Page.svelte`): one size on every site page.                              |
+| 28px (`1.75rem`) / 800           | Bare `h1` outside the frame.                                                                         |
+| 1.1875rem / 700                  | A section heading on a site page: the bare `h2` inside `.site-page`, one style everywhere.           |
+| 1.125rem                         | Front-page lede.                                                                                     |
+| 17px / 700                       | Dialog and prompt titles (`.prompt-title`).                                                          |
+| 0.9375rem                        | Page lede (`.page-lede`); `.btn.lg` on the front page (15px).                                        |
+| 14px / 700                       | `.btn`.                                                                                              |
+| 12–13.5px                        | The table's and dialogs' working text (`.prompt-opt` 13px, `.prompt-hint` 12.5px, `.btn.sm` 12.5px). |
+| 10–11px mono                     | Tags, counts, key caps.                                                                              |
 
 Text scale is a player setting (`accessibility.textScale`, 0.9 to 1.5) applied
 as `--font-scale` on `:root`'s `font-size`. Only rem and em sizes follow it, so
@@ -242,13 +242,13 @@ the head (`Page.svelte`). Reuse these rather than inventing new steps.
 
 **Radius.**
 
-| Token | Value | Use |
-|---|---|---|
-| `--radius-sm` | 4px | Key caps, tiny badges. |
-| `--radius` | 8px | Buttons, inputs, `.btn`. |
-| `--radius-lg` | 12px | `.card` and panels. |
-| `--radius-xl` | 16px | Dialogs (`.prompt-modal`). |
-| `999px` | (literal) | Pills: `.tag`, chips, scrollbar thumbs. |
+| Token         | Value     | Use                                     |
+| ------------- | --------- | --------------------------------------- |
+| `--radius-sm` | 4px       | Key caps, tiny badges.                  |
+| `--radius`    | 8px       | Buttons, inputs, `.btn`.                |
+| `--radius-lg` | 12px      | `.card` and panels.                     |
+| `--radius-xl` | 16px      | Dialogs (`.prompt-modal`).              |
+| `999px`       | (literal) | Pills: `.tag`, chips, scrollbar thumbs. |
 
 Many components still use literal 6, 10 and 14px radii; new code uses the
 tokens.
@@ -263,11 +263,11 @@ things.
 (`--border`). Shadows are for what floats (menus, popovers, dialogs, the dock)
 and the seat surfaces that float (`.seat-panel`).
 
-| Token | Value | Use |
-|---|---|---|
-| `--shadow-sm` | `0 1px 2px rgba(0,0,0,.4)` | A lifted chip. |
-| `--shadow` | `0 8px 24px rgba(0,0,0,.5)` | Menus, popovers. |
-| `--shadow-lg` | `0 24px 60px rgba(0,0,0,.65)` | Dialogs. |
+| Token                                    | Value                                      | Use                                           |
+| ---------------------------------------- | ------------------------------------------ | --------------------------------------------- |
+| `--shadow-sm`                            | `0 1px 2px rgba(0,0,0,.4)`                 | A lifted chip.                                |
+| `--shadow`                               | `0 8px 24px rgba(0,0,0,.5)`                | Menus, popovers.                              |
+| `--shadow-lg`                            | `0 24px 60px rgba(0,0,0,.65)`              | Dialogs.                                      |
 | `--shadow-glow`, `--ring`, `--ring-gold` | gold glow / 2px accent / 2px `--gold` ring | Stack lanes only (`board/StackLane*.svelte`). |
 
 **Layers.** The table's z-index ladder (ADR 0111 §3, checked in code): game log
@@ -362,29 +362,29 @@ counter, the checks, the button and the live-region line change all the same.
 
 ## 6. Components: what exists and when to use it
 
-| Need | Use | Notes |
-|---|---|---|
-| A non-game page | `Page.svelte` with `eyebrow`, `title`, `lede`, `meta`, `actions`, `width` | Title is sentence case, display face, one size. `eyebrow` is for a fact the title doesn't carry (which pod, which deck); leave it out rather than restate the page. The page's first-use tip has its own row under the head (`PageTipSlot`), never over controls. |
-| Site navigation | `SiteHeader.svelte`, `SiteFooter.svelte` | Grouped nav (ADR 0156 §3), one row on the page ground with a hairline under it; the current page has a 2px `--accent` underline. The footer is links and the legal line, no wordmark. Don't add links ad hoc; the Discord placements hide when no invite is configured. |
-| A button on a site page, or a link styled as one | `.btn`, `.btn.primary`, `.btn.ghost`, `.btn.discord`, `.btn.sm` | 40px tall (32px `sm`), `--radius`, 700 14px. **One primary per surface.** `.btn.discord` is the one brand colour that is not ours (`#5865f2`). |
-| A button in the table or a dialog | plain `<button>`, with `.primary`, `.danger` or `.ghost` | Default is the secondary style (raised surface, hairline). `button.ghost` is borderless and muted, unlike `.btn.ghost`. Disabled is 45% opacity; in the dock, buttons are **disabled, not hidden** (ADR 0111 §1). |
-| A form field | the bare element: `input` of type text, password, number, date or time, `textarea`, `select` | `app.css` styles them globally: `--surface-sunken`, a `--border-strong` hairline, `--radius`, and the `--accent` focus ring. Label every one with a `<label for>`; group radios in a `fieldset` with a `legend` (the Schedule a table form, ADR 0215). |
-| A text link with intent ("See the roadmap →") | `.link-arrow` | Accent-strong, the arrow nudges 2px on hover. |
-| A content block on a site page | `.card` inside the frame | `--surface`, hairline, `--radius-lg`, 22px padding; scoped by `:where(.site-page)` so the table's own `.card` is untouched. |
-| A deck in the library | `decks/DeckCard.svelte` | The commander's art leads. Update deck and Coverage report are buttons; everything else (stats, printings, sideboard, rename, delete) is in the card's ⋯ menu, which takes arrow keys, Home, End and Escape. Put a new deck action in the menu. |
-| A small status label | `.tag` (+ `.tag-connected`, `-disconnected`, `-connecting`) | Mono, uppercase, pill. Pages also have local `.chip` styles in the same shape (Lobby, About, Join); reuse the pattern, keep it mono. |
-| An icon | `Icon.svelte` with a name from [`lib/icons.ts`](client/src/lib/icons.ts) | One stroke set: 24-unit grid, 1.75 stroke, round caps, `currentColor`. Decorative by default; pass `label` when the icon is a control's only content. Add a glyph to `icons.ts` rather than using an emoji or a new icon font. |
-| The brand | `Wordmark.svelte` (`bar`, `header`, `hero`) | The mark's Cs are `--accent` and its diamond `--fg`, so it follows the skin. Keep `client/public/icons` in step (`client/tools/gen-icons.sh`). |
-| A full-screen dialog not about the turn (settings, bug report, deck import, zone browser) | `.prompt-backdrop` + `.prompt-modal`, and mount `<ModalLayer />` inside its `{#if}` | Scrim with 8px blur, z 200, max 760px, `--radius-xl`, `--shadow-lg`. Body family: `.prompt-title`, `.prompt-src`, `.prompt-hint`, `.prompt-options` / `.prompt-opt`, `.prompt-count`, `.prompt-foot`. |
-| Anything the game asks during play | An action-dock request: inline, or a `DockSheet` that grows up from the dock | **Never a centred modal** (ADR 0111 §2–3). The dock owns Enter / Escape; its primary sits in the corner. Register `<ModalLayer kind="sheet" />`. |
-| A deck's colour identity | `IdentityPips.svelte` | The mana symbols, {W} {U} {B} {R} {G} in WUBRG order, drawn by `board/ManaSymbol.svelte` as a cost is; {C} for a deck known to be colourless (`colorless`), nothing when unknown. One image with one name ("colour identity: white, blue"). A seat tile's status row and the deck picker's tiles (ADR 0212, #4847). |
-| Choosing a deck to sit down with | `DeckPicker.svelte` (tiles: `DeckGrid.svelte`) | The one deck picker (ADR 0212 §3): My decks, Pre-built and Paste a list as tabs, each grid a radio group of commander-art tiles that load their art only as they scroll into view (`lib/inView.ts`). It sends nothing until its caller commits: the lobby card's footer primary, or its own button in the table's deck dialog. The Add bot picker (`BotPicker.svelte`) reuses the grid. |
-| A short list of actions from a button | `ContextMenu.svelte` with `align="end"` under the button | Items may carry an icon, a line that says what each does, and a `group` heading (the lobby card's Invite menu, ADR 0212 §4). The same arrow keys, Escape and focus return as the right-click menu. |
-| A first-use tip | a `*.hint.ts` beside the feature, drawn by `HintLayer` / `TipCard` | Card plus ring, no scrim, never over the dock, a decision or an open dialog (ADR 0125 §3.5–3.6). |
-| A keyboard hint | `.kbd` | Mono key cap. Dock buttons also carry `aria-keyshortcuts`. |
-| An AI seat | the bot chip (dashed, seat-tinted, robot glyph) or `AgentChip.svelte` (solid violet, spark glyph) | Never swap their looks (ADR 0122 §7). |
-| Not production | `EnvBadge.svelte` | Not dismissible, click-through. |
-| A keyword's atmosphere on a battlefield card | the flourishes in `board/Card.svelte` (`lib/keywordFlourishes.ts`) | Flying lifts and sways, reach draws a bow, deathtouch has a dark inner edge, first and double strike carry one or two blades, lifelink glows blood red. They are decoration, not signals: the chip row is the fact, and the signal colours keep their meanings. They read effective keywords, sit under every badge and ring, and use `translate`, `rotate` and the resting `box-shadow` only. Reduced motion stops the sway and leaves the rest; Settings → Display turns them off. |
+| Need                                                                                      | Use                                                                                               | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| A non-game page                                                                           | `Page.svelte` with `eyebrow`, `title`, `lede`, `meta`, `actions`, `width`                         | Title is sentence case, display face, one size. `eyebrow` is for a fact the title doesn't carry (which pod, which deck); leave it out rather than restate the page. The page's first-use tip has its own row under the head (`PageTipSlot`), never over controls.                                                                                                                                                                                                                    |
+| Site navigation                                                                           | `SiteHeader.svelte`, `SiteFooter.svelte`                                                          | Grouped nav (ADR 0156 §3), one row on the page ground with a hairline under it; the current page has a 2px `--accent` underline. The footer is links and the legal line, no wordmark. Don't add links ad hoc; the Discord placements hide when no invite is configured.                                                                                                                                                                                                              |
+| A button on a site page, or a link styled as one                                          | `.btn`, `.btn.primary`, `.btn.ghost`, `.btn.discord`, `.btn.sm`                                   | 40px tall (32px `sm`), `--radius`, 700 14px. **One primary per surface.** `.btn.discord` is the one brand colour that is not ours (`#5865f2`).                                                                                                                                                                                                                                                                                                                                       |
+| A button in the table or a dialog                                                         | plain `<button>`, with `.primary`, `.danger` or `.ghost`                                          | Default is the secondary style (raised surface, hairline). `button.ghost` is borderless and muted, unlike `.btn.ghost`. Disabled is 45% opacity; in the dock, buttons are **disabled, not hidden** (ADR 0111 §1).                                                                                                                                                                                                                                                                    |
+| A form field                                                                              | the bare element: `input` of type text, password, number, date or time, `textarea`, `select`      | `app.css` styles them globally: `--surface-sunken`, a `--border-strong` hairline, `--radius`, and the `--accent` focus ring. Label every one with a `<label for>`; group radios in a `fieldset` with a `legend` (the Schedule a table form, ADR 0215).                                                                                                                                                                                                                               |
+| A text link with intent ("See the roadmap →")                                             | `.link-arrow`                                                                                     | Accent-strong, the arrow nudges 2px on hover.                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| A content block on a site page                                                            | `.card` inside the frame                                                                          | `--surface`, hairline, `--radius-lg`, 22px padding; scoped by `:where(.site-page)` so the table's own `.card` is untouched.                                                                                                                                                                                                                                                                                                                                                          |
+| A deck in the library                                                                     | `decks/DeckCard.svelte`                                                                           | The commander's art leads. Update deck and Coverage report are buttons; everything else (stats, printings, sideboard, rename, delete) is in the card's ⋯ menu, which takes arrow keys, Home, End and Escape. Put a new deck action in the menu.                                                                                                                                                                                                                                      |
+| A small status label                                                                      | `.tag` (+ `.tag-connected`, `-disconnected`, `-connecting`)                                       | Mono, uppercase, pill. Pages also have local `.chip` styles in the same shape (Lobby, About, Join); reuse the pattern, keep it mono.                                                                                                                                                                                                                                                                                                                                                 |
+| An icon                                                                                   | `Icon.svelte` with a name from [`lib/icons.ts`](client/src/lib/icons.ts)                          | One stroke set: 24-unit grid, 1.75 stroke, round caps, `currentColor`. Decorative by default; pass `label` when the icon is a control's only content. Add a glyph to `icons.ts` rather than using an emoji or a new icon font.                                                                                                                                                                                                                                                       |
+| The brand                                                                                 | `Wordmark.svelte` (`bar`, `header`, `hero`)                                                       | The mark's Cs are `--accent` and its diamond `--fg`, so it follows the skin. Keep `client/public/icons` in step (`client/tools/gen-icons.sh`).                                                                                                                                                                                                                                                                                                                                       |
+| A full-screen dialog not about the turn (settings, bug report, deck import, zone browser) | `.prompt-backdrop` + `.prompt-modal`, and mount `<ModalLayer />` inside its `{#if}`               | Scrim with 8px blur, z 200, max 760px, `--radius-xl`, `--shadow-lg`. Body family: `.prompt-title`, `.prompt-src`, `.prompt-hint`, `.prompt-options` / `.prompt-opt`, `.prompt-count`, `.prompt-foot`.                                                                                                                                                                                                                                                                                |
+| Anything the game asks during play                                                        | An action-dock request: inline, or a `DockSheet` that grows up from the dock                      | **Never a centred modal** (ADR 0111 §2–3). The dock owns Enter / Escape; its primary sits in the corner. Register `<ModalLayer kind="sheet" />`.                                                                                                                                                                                                                                                                                                                                     |
+| A deck's colour identity                                                                  | `IdentityPips.svelte`                                                                             | The mana symbols, {W} {U} {B} {R} {G} in WUBRG order, drawn by `board/ManaSymbol.svelte` as a cost is; {C} for a deck known to be colourless (`colorless`), nothing when unknown. One image with one name ("colour identity: white, blue"). A seat tile's status row and the deck picker's tiles (ADR 0212, #4847).                                                                                                                                                                  |
+| Choosing a deck to sit down with                                                          | `DeckPicker.svelte` (tiles: `DeckGrid.svelte`)                                                    | The one deck picker (ADR 0212 §3): My decks, Pre-built and Paste a list as tabs, each grid a radio group of commander-art tiles that load their art only as they scroll into view (`lib/inView.ts`). It sends nothing until its caller commits: the lobby card's footer primary, or its own button in the table's deck dialog. The Add bot picker (`BotPicker.svelte`) reuses the grid.                                                                                              |
+| A short list of actions from a button                                                     | `ContextMenu.svelte` with `align="end"` under the button                                          | Items may carry an icon, a line that says what each does, and a `group` heading (the lobby card's Invite menu, ADR 0212 §4). The same arrow keys, Escape and focus return as the right-click menu.                                                                                                                                                                                                                                                                                   |
+| A first-use tip                                                                           | a `*.hint.ts` beside the feature, drawn by `HintLayer` / `TipCard`                                | Card plus ring, no scrim, never over the dock, a decision or an open dialog (ADR 0125 §3.5–3.6).                                                                                                                                                                                                                                                                                                                                                                                     |
+| A keyboard hint                                                                           | `.kbd`                                                                                            | Mono key cap. Dock buttons also carry `aria-keyshortcuts`.                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| An AI seat                                                                                | the bot chip (dashed, seat-tinted, robot glyph) or `AgentChip.svelte` (solid violet, spark glyph) | Never swap their looks (ADR 0122 §7).                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| Not production                                                                            | `EnvBadge.svelte`                                                                                 | Not dismissible, click-through.                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| A keyword's atmosphere on a battlefield card                                              | the flourishes in `board/Card.svelte` (`lib/keywordFlourishes.ts`)                                | Flying lifts and sways, reach draws a bow, deathtouch has a dark inner edge, first and double strike carry one or two blades, lifelink glows blood red. They are decoration, not signals: the chip row is the fact, and the signal colours keep their meanings. They read effective keywords, sit under every badge and ring, and use `translate`, `rotate` and the resting `box-shadow` only. Reduced motion stops the sway and leaves the rest; Settings → Display turns them off. |
 
 Before writing new CSS for a site page, check `app.css`'s shared primitives
 (ADR 0156 §3 item 2): a page keeps its own CSS only for what is truly its own.
@@ -406,7 +406,7 @@ Before writing new CSS for a site page, check `app.css`'s shared primitives
 - Hint copy: a title of at most 32 characters, a body of at most 140, second
   person, present tense, no engine vocabulary, no rules teaching (ADR 0125 §3.4).
 - Use the typographic ellipsis (`…`) and real quotes. Loading states end in `…`.
-- The short name is **C2**; the full name is *cmd & ctrl* (AGENTS.md §1).
+- The short name is **C2**; the full name is _cmd & ctrl_ (AGENTS.md §1).
 
 ## 8. Accessibility floor
 
@@ -417,8 +417,8 @@ Every PR that touches UI meets this:
   `--accent` border and a 3px `--accent-soft` ring. Links get the browser's ring
   unless their component styles one. Never remove an outline without a replacement. The
   `accessibility.alwaysShowFocus` setting forces outlines on `:focus` too.
-- **Contrast.** Body text is `--fg` or `--fg-muted` on a surface (both above
-  6:1 in every picker skin). `--fg-dim` is for non-essential text only. Text on
+- **Contrast.** Body text is `--fg` or `--fg-muted` on a surface (both
+  5.6:1 or better in every picker skin). `--fg-dim` is never for words (section 2). Text on
   an accent fill is `--accent-fg`. Check a new colour pair under High contrast.
 - **Not colour alone.** Every signal also has a shape, an outline, a word or a
   position (ADR 0105 §7). Seat colours are paired with names.

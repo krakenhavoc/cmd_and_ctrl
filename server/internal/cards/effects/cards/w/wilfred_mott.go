@@ -15,7 +15,7 @@ import (
 //	 the rest on the bottom of your library in a random order."
 //
 // One upkeep trigger: the counter goes on Wilfred, then X is read from the
-// counters on him now (if he has left, X is 0 and nothing is looked at), the
+// counters on him now (or as he last had them if he has left, CR 608.2h), the
 // top X cards are looked at, one nonland permanent card with mana value 3 or
 // less may be put onto the battlefield, and the rest go to the bottom in a
 // random order (Armored Skyhunter's pile). "Look to the Stars" is an ability
@@ -36,15 +36,12 @@ func init() {
 
 func wilfredMottUpkeep(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
-	if effects.OnBattlefield(g, item.SourceCardID) {
+	if effects.SourceIsStillThisPermanent(g, item) {
 		if err := (effects.AddCounter{Target: item.SourceCardID, Kind: game.CounterTime, N: 1}).Apply(ctx); err != nil {
 			return err
 		}
 	}
-	x := 0
-	if c, ok := g.LookupCardForEffect(item.SourceCardID); ok && effects.OnBattlefield(g, item.SourceCardID) {
-		x = c.Counters[game.CounterTime]
-	}
+	x := effects.SourceCounters(ctx, game.CounterTime)
 	if x <= 0 {
 		return nil
 	}

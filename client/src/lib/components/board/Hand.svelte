@@ -1068,7 +1068,7 @@
      better tightly packed. */
   .empty {
     font-size: 11px;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     align-self: center;
     text-transform: uppercase;
     letter-spacing: 0.14em;

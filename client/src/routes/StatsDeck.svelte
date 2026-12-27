@@ -268,7 +268,7 @@
     font: 600 0.72rem/1 var(--font-mono);
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .picker select {
     width: 100%;

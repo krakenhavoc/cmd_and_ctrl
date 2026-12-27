@@ -190,7 +190,13 @@ test.describe("#3270 a free cast from hand is cast during the resolution", () =>
 
       // The cast starts by itself: Divination is on the stack, in a step a
       // sorcery could never be cast in, and nothing clicked it in the hand.
-      await s.admin.waitFor((v) => stackHolds(v, divination.instance_id), "Divination cast onto the stack", 20_000);
+      // The stack and the hand come over two connections (openAdminClient),
+      // so wait until both have the cast, not only the first.
+      await s.admin.waitFor(
+        (v) => stackHolds(v, divination.instance_id) && !findCardInPlayerHand(v, s.attacker.playerID, DIVINATION),
+        "Divination cast from hand onto the stack",
+        20_000,
+      );
       expect(s.admin.snapshot().turn?.step).toBe("declare_attackers");
       // "Cast a spell": the one cast spent the offer, and the Bolt stays.
       await s.admin.waitFor((v) => !offerOpen(v, s.attacker.playerID), "the offer is spent", 10_000);
@@ -241,7 +247,13 @@ test.describe("#3270 a free cast from hand is cast during the resolution", () =>
       await testInfo.attach("the targets on offer", { body: await page.screenshot(), contentType: "image/png" });
       await prompt.getByRole("button", { name: new RegExp(`^Cast Lightning Bolt\\b.* targeting ${BEARS}$`) }).click();
 
-      await s.admin.waitFor((v) => stackHolds(v, bolt.instance_id), "Lightning Bolt cast onto the stack", 20_000);
+      // The stack and the hand come over two connections (openAdminClient),
+      // so wait until both have the cast, not only the first.
+      await s.admin.waitFor(
+        (v) => stackHolds(v, bolt.instance_id) && !findCardInPlayerHand(v, s.attacker.playerID, BOLT),
+        "Lightning Bolt cast from hand onto the stack",
+        20_000,
+      );
       const v = s.admin.snapshot();
       expect(v.turn?.step).toBe("declare_attackers");
       expect(stackTargets(v, bolt.instance_id)).toEqual([bears.instance_id]);

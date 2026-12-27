@@ -16,8 +16,8 @@ import (
 // The first bullet is Restore with Empathy's return; the second is
 // Command Beacon's move, read for the commanders you own that are in
 // the command zone right now — with two (partners, a Background) you
-// choose which (CR 608.2c), with none nothing happens. A commander
-// going to a hand is a CR 903.9 destination like any other.
+// choose which (CR 608.2c), with none nothing happens. The CR 903.9b
+// offer is not made: the commander is already in the command zone (#8876).
 //
 // Entwined (CR 702.42, #3866) the graveyard return comes first (CR
 // 702.42b).

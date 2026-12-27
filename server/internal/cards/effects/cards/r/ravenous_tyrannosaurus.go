@@ -15,8 +15,8 @@ import (
 // Devour is devour.go's. The attack trigger splits the damage at CR
 // 120.4a's lethal line: the creature takes what it still needed to die
 // (toughness less damage already marked, floored at zero) and the rest
-// goes to its controller. Power is read as the trigger resolves; a
-// Tyrannosaurus that has left deals nothing. No simplifications.
+// goes to its controller. Power is read as the trigger resolves,
+// as it last was if the Tyrannosaurus has left (CR 608.2h). No simplifications.
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "9cfac390-4638-4654-8b50-65c0f0886b18",
@@ -37,15 +37,14 @@ func init() {
 				if !ok {
 					return nil
 				}
-				src, ok := g.LookupCardForEffect(item.SourceCardID)
-				if !ok {
-					return nil
-				}
 				victim, ok := g.LookupCardForEffect(id)
 				if !ok {
 					return nil
 				}
-				power := src.CurrentPower()
+				power := effects.SourcePowerOrLastKnown(ctx)
+				if power <= 0 {
+					return nil
+				}
 				lethal := victim.CurrentToughness() - victim.DamageMarked
 				if lethal < 0 {
 					lethal = 0

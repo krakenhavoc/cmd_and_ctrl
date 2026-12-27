@@ -13,8 +13,7 @@ import (
 //	 Encore {5}{R}"
 //
 // The attack trigger counts your artifacts as it resolves and hits the player
-// the attack was declared against (the engine has no planeswalker defenders, so
-// the attacked object is always the player). Encore is the shared constructor.
+// or planeswalker the attack was declared against. Encore is the shared constructor.
 //
 // No simplification.
 func init() {

@@ -36,10 +36,7 @@ func init() {
 				if !ok {
 					return nil
 				}
-				n := 0
-				if src, ok := g.LookupCardForEffect(item.SourceCardID); ok {
-					n = src.Counters[game.CounterLore]
-				}
+				n := effects.SourceCounters(ctx, game.CounterLore)
 				return effects.BoostUntilEOT{Target: t.ID, Power: n, Toughness: n, Label: "Scroll of the Masters — +1/+1 for each lore counter"}.Apply(ctx)
 			},
 		}},

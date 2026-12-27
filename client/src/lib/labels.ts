@@ -2965,6 +2965,13 @@ export const LABEL_SPECS = {
     owners: ["lib/tablesPage.ts"],
     doc: "Tables › History's filter for a table where one of your current friends sat (ADR 0213 §9)",
   }),
+  historyArchived: label({
+    name: "Archived",
+    kind: "text",
+    role: "button",
+    owners: ["lib/tablesPage.ts", "routes/Lobby.svelte"],
+    doc: "Tables › History's filter for archived tables, the mark beside a finished game's result once its table is archived, and the result of a table archived before it finished (#8875)",
+  }),
 
   // -- The front door (ADR 0156 §4–6) --
   signInWithDiscord: label({
@@ -3556,6 +3563,13 @@ export const LABEL_SPECS = {
   }),
 
   // -- Settings → Audio: a volume for each sound category (ADR 0209 §2, #4394) --
+  muteAllSounds: label({
+    name: "Mute all sounds",
+    kind: "aria",
+    role: "button",
+    owners: ["routes/Game.svelte", "lib/components/Settings.svelte"],
+    doc: "the game toolbar's speaker button (pressed while muted; also the M key) and the checkbox in Settings → Audio: one setting, and it silences the music too",
+  }),
   volumeMaster: label({
     name: "Master volume",
     kind: "text",

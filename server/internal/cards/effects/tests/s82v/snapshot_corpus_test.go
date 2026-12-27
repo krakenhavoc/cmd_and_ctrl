@@ -223,7 +223,10 @@ func corpusBoards() []corpusBoard {
 		// points with it — the cantBeBlockedExceptBy and
 		// limitBlockersPerDefender mods, and Text, on disk.
 		{"gingerbrute", corpusGingerbrute},
-		{"mirri_limit", corpusMirriLimit},
+		// #8879: Mirri's "this combat" now ends with the combat, so the
+		// live card builds the second board; the first stays as frozen.
+		{"mirri_limit", corpusMirriLimitAsFrozen},
+		{"mirri_limit_this_combat", corpusMirriLimit},
 		// v7, added by #1650 as a new file: a restriction whose
 		// affected set is a live rule — addRestrictions under the
 		// creaturesWithoutFlying scope on disk.
@@ -2825,6 +2828,13 @@ func corpusGingerbrute(t *testing.T) *game.Game {
 		t.Fatalf("setup: Gingerbrute registered %d scoped block rules, want 1", n)
 	}
 	return g
+}
+
+// corpusMirriLimitAsFrozen is the mirri_limit board as its fixture holds
+// it: her limit used to last until end of turn, and a file written then
+// must still restore. The live card builds mirri_limit_this_combat.
+func corpusMirriLimitAsFrozen(t *testing.T) *game.Game {
+	return corpusFrozenBoard(t, "mirri_limit")
 }
 
 // corpusMirriLimit is a real Mirri, Weatherlight Duelist attack: the

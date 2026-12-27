@@ -225,7 +225,7 @@
   }
 
   .log-header.earlier {
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-style: italic;
   }
 
@@ -276,7 +276,7 @@
   }
 
   .muted {
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
 
   /* Tone accents — one per LOG_TONE value in gameLog.ts. */
@@ -291,7 +291,7 @@
   }
 
   .tone-quiet {
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
 
   .tone-life {

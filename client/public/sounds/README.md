@@ -246,6 +246,8 @@ character for the event.
 
 `combat_resolve` (the war cry; takes run 5 and 7 s) is capped at 2 s with a
 300 ms fade-out, in code, so its tail doesn't cover the sounds after combat.
+`turn_change` (takes run 8 and 10 s) is capped at 1.5 s the same way, because it
+plays at the start of every other player's turn.
 The files are untouched. The caps live in `SOUND_MAX_MS` and `SOUND_FADE_MS`
 in `client/src/lib/sounds.ts` (#4567).
 

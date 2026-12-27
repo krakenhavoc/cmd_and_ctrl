@@ -238,7 +238,7 @@
   }
   .count {
     font-variant-numeric: tabular-nums;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-weight: 500;
   }
   .tab.on .count {

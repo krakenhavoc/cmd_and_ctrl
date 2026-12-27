@@ -20,9 +20,11 @@ func init() {
 		Name:         "Boomerang, Blade Flinger",
 		Completeness: CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			On(game.EventAttack, ThisAttacked,
+			// #8698: declared, so the bot prices what its own attack sets off.
+			TriggerWithPurpose(On(game.EventAttack, ThisAttacked,
 				"Boomerang, Blade Flinger — 1 damage to each opponent and gain 1 life",
 				Do(Instruction(BoomerangPingAndGain))),
+				game.Purpose{Fires: game.FiresSelfAttacks, DamageEachOpponent: 1, LifeGain: 1}),
 		},
 	})
 }

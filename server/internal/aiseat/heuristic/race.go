@@ -1321,7 +1321,12 @@ func (p *Policy) raceAttack(st *state, moves []legal.Move, plan *racePlan) (aise
 		}
 		// #7638: an attacker whose attack trigger pumps the team
 		// (attack_own_pump.go).
-		return p.racePumpExtra(st, moves, plan)
+		if d, ok := p.racePumpExtra(st, moves, plan); ok {
+			return d, true
+		}
+		// #8698: an attacker whose own attack trigger pays for whatever
+		// blocks it (race_trigger_extra.go).
+		return p.raceTriggerExtra(st, moves, plan)
 	}
 	reason := plan.reason
 	if reason == "" {

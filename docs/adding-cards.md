@@ -3659,6 +3659,17 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   "quest", Threshold: 7, Pump: game.Pump{Power: 5, Toughness: 5}}}`
   ([#6724](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6724),
   ADR 0241's amendment of 2026-12-21 on counter anthems).
+  An attack trigger that offers a sacrifice ("you may sacrifice a land. If
+  you do, draw a card") is wrapped in `effects.AttackSacrificePayoff`, not
+  `WithSacrificePayoff`, with `Of` naming what may be given up: Yuma, Proud
+  Protector's is `game.SacrificePayoff{Draws: 1, Of: game.SacrificeOfLand}`.
+  "Enters or attacks" is wrapped the same way. A trigger on a card of one
+  subtype put into your graveyard from anywhere fires
+  `game.FiresYourCardBinned` with `FiresSubtype`: Yuma's Plant is
+  `game.Purpose{Fires: game.FiresYourCardBinned, FiresSubtype: "Desert",
+  Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 4,
+  CreatureTokenToughness: 2, CreatureTokenKeywords: "reach"}`
+  ([#8698](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8698)).
   An attack trigger that creates a token copy of another creature you
   control declares `CopiesCreature` with which it can copy: Satya,
   Aetherflux Genius is `game.Purpose{Fires: game.FiresSelfAttacks,

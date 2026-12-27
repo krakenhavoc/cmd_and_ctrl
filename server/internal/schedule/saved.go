@@ -180,6 +180,30 @@ func (s *Store) SavedFor(ctx context.Context, user string) ([]Listing, error) {
 		AND p.id IN (SELECT schedule_id FROM scheduled_saved WHERE user_id = ?)`, user)
 }
 
+// SavedAtFor is when each seat saved for user was saved, by plan, on the
+// plans still waiting for their doors.
+func (s *Store) SavedAtFor(ctx context.Context, user string) (map[string]time.Time, error) {
+	rows, err := s.db.QueryContext(ctx, `SELECT v.schedule_id, v.created_at FROM scheduled_saved v
+		JOIN scheduled_tables p ON p.id = v.schedule_id
+		WHERE p.status = 'scheduled' AND v.user_id = ?`, user)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = rows.Close() }()
+	out := map[string]time.Time{}
+	for rows.Next() {
+		var (
+			plan string
+			at   int64
+		)
+		if err := rows.Scan(&plan, &at); err != nil {
+			return nil, err
+		}
+		out[plan] = fromMS(at)
+	}
+	return out, rows.Err()
+}
+
 // DropSavedBetween drops every seat either person saved for the other on
 // a plan still waiting, when a block or an unfriend comes between them
 // (ADR 0213 §3). It answers the plans it changed.

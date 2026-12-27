@@ -176,6 +176,8 @@ func (p *Policy) attackTriggerValue(st *state, atk *protocol.CardView, target st
 				continue
 			}
 			once := st.firingValue(p.cfg, pp) + st.declaredTokenBodies(p.cfg, pp)
+			// #8698 (attack_sacrifice.go): Yuma's land for a card.
+			once += p.attackSacrificeValue(st, c, pp)
 			// #7638: Giggling Skitterspike's power to each opponent.
 			once += float64(st.countedAttackDamage(c, pp)*len(st.opps)) * p.cfg.DamageToOpponent
 			// #7381: tokens counted off the source as it fires (Jacked

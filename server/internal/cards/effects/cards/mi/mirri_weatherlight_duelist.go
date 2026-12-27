@@ -23,9 +23,8 @@ import (
 //     every opponent may block with one creature, each counted on their
 //     own. It outlives Mirri, and binds creatures an opponent flashes
 //     in after it resolves — a rule about players, which CR 611.2c
-//     does not lock. "This combat" is the turn's combat, because the
-//     engine has no extra combats (#753); the primitive's comment says
-//     what has to change when it does.
+//     does not lock. "This combat" ends with that combat, so an extra
+//     combat the same turn is not limited until she attacks again.
 //   - The static is Crawlspace's line behind a condition
 //     (AttackLimit.While via AsLongAs(ThisIsTapped, …)). It is read
 //     live, so it switches on the moment Mirri taps to attack and stays

@@ -91,7 +91,7 @@
           That invite doesn’t lead to a draft any more. The draft may have closed, or the link may
           be incomplete. Ask the host for a fresh link.
         </p>
-        <a class="link-arrow" href={DRAFT_NEW_HASH}>{L.draftNewDraft} →</a>
+        <a class="link-arrow" href={DRAFT_NEW_HASH}>{L.draftNewDraft}</a>
       </div>
     {:else}
       {#if loadError}

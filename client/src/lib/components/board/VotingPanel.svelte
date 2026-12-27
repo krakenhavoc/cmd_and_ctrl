@@ -143,7 +143,7 @@
   }
   .initiator {
     font-size: 10px;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .options {
     list-style: none;
