@@ -690,6 +690,13 @@ type BodyConfig struct {
 	// baseline and `heuristic-without:PriceLandAnimation`) the row keeps
 	// the flat ActivateBase, the turn's last mana sink.
 	PriceLandAnimation bool
+	// AnimateLandForKill lets PriceLandAnimation read a creature land
+	// whose label sizes it as an X/X (land_animate_x.go, #6610): Cactus
+	// Preserve's X, the greatest mana value among the bot's commanders,
+	// and Lair of the Hydra's X, the one the move announces. Off (the
+	// baseline and `heuristic-without:AnimateLandForKill`) such a row
+	// keeps the flat ActivateBase, so the Preserve never completes a kill.
+	AnimateLandForKill bool
 	// PriceXPumps reads a benefit until end of turn whose power or
 	// toughness is the announced X (TargetPurpose.PumpPowerIsX and
 	// PumpToughnessIsX, #4976, pump_x.go) at the move's X: Tyvar's Stand
@@ -1136,6 +1143,8 @@ func bodyDefaults(c *BodyConfig) {
 	c.AnimateNeedsUntapped = true
 	// #8351, #8352: a creature land animates to attack or to block lethal.
 	c.PriceLandAnimation = true
+	// #6610 judged72: and reads Cactus Preserve's X/X.
+	c.AnimateLandForKill = true
 	// #7041: populate and proliferate.
 	c.PricePopulateProliferate = true
 	c.PopulateMakesNewToken = true
@@ -1314,6 +1323,7 @@ func bodyBaseline(c *BodyConfig) {
 	c.CounterWarByStake = false
 	c.AnimateNeedsUntapped = false
 	c.PriceLandAnimation = false
+	c.AnimateLandForKill = false
 	// #4976: a pump of the announced X was a benefit with no amount.
 	c.PriceXPumps = false
 	c.PricePopulateProliferate = false

@@ -79,6 +79,12 @@ func (p *Policy) manaSink(st *state, m legal.Move) bool {
 	if p.cfg.PriceExtraCombatRows && extraCombatRow(row) {
 		return false
 	}
+	// #6610 (land_animate_x.go): nor is a creature land's animation that
+	// completes a kill this turn. Taken last, the cast first left Cactus
+	// Preserve's {3} short.
+	if p.landAnimationKills(st, src, row, ap.XValue) {
+		return false
+	}
 	return true
 }
 

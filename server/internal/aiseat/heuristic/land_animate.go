@@ -104,11 +104,11 @@ func leadingInt(s string) (int, string, bool) {
 // landAnimateValue prices the bot's own creature land's animation row
 // with the switch on. False when the Config, the row or the window does
 // not price one, which keeps the row's other prices.
-func (p *Policy) landAnimateValue(st *state, src *protocol.CardView, row *protocol.ActivatedAbilityView, targets int) (float64, string, bool) {
+func (p *Policy) landAnimateValue(st *state, src *protocol.CardView, row *protocol.ActivatedAbilityView, targets, x int) (float64, string, bool) {
 	if !p.cfg.PriceLandAnimation || targets > 0 || src == nil || src.Controller != st.me || src.Tapped {
 		return 0, "", false
 	}
-	animated := animatedLand(src, row)
+	animated := p.animatedLandAt(st, src, row, x)
 	if animated == nil {
 		return 0, "", false
 	}

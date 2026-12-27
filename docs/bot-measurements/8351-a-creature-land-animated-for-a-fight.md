@@ -21,9 +21,18 @@ no rules text and the row no size. Then:
   its untapped blockers kills it and the land as one more blocker does
   not.
 
-A label without a size (Cactus Preserve's X/X) keeps the old price, and
-so does a label that mentions a counter (Raging Ravine: #7632 reads that
-as a lasting change).
+A label without a printed size keeps the old price, and so does a label
+that mentions a counter (Raging Ravine: #7632 reads that as a lasting
+change). Since #6610, `Config.AnimateLandForKill` (`land_animate_x.go`)
+reads two X/X sizes as well: Cactus Preserve's X, the greatest mana value
+among the bot's commanders, and Lair of the Hydra's announced X. Under the
+same switch an animation that completes a kill is no longer a mana sink
+that `SinkManaLast` takes after every cast.
+
+| #6610 run, on develop `7a5b0cf71` | games | branch wins | share (95% CI) | pairs same / split | suite |
+|---|---:|---:|---|---|---|
+| head to head vs `heuristic-without:AnimateLandForKill`, `boteval strength --tables` on the four OTC precons with Cactus Preserve, and on grand-larceny, quick-draw, blame-game, peace-offering; seeds 21100000–023, turn budget 40 | 96 | 47 | 49.0% (39.2–58.8%) | 1 (0 / 1) / 47 | — |
+| `boteval strength --seeds 4` vs the pin `7f9090ce8b6f`, branch; develop identical game for game (24 of 24) | 24 | 14 | 58.3% (38.8–75.5%), Elo +58 | 6 (4 / 2) / 6 | 2756 / 2952, as develop |
 
 **The audit.** 16 all-heuristic four-seat games on develop `06163a87d`,
 seeds 14300300–307 and 14300400–407, `--rotate --lockstep

@@ -1167,7 +1167,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			// #8351, #8352: a creature land's own animation is worth its
 			// attack, or a block that stops lethal damage (land_animate.go),
 			// in place of ActivateBase.
-			if lv, why, ok := p.landAnimateValue(st, src, row, len(cp.Targets)); ok {
+			if lv, why, ok := p.landAnimateValue(st, src, row, len(cp.Targets), cp.XValue); ok {
 				v, reason, purposed = lv, why, true
 			}
 			// A crew before attackers is worth the crewed Vehicle's
