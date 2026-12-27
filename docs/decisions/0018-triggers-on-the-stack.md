@@ -8358,36 +8358,6 @@ trigger". The number follows the seventy-eighth (`feat/trig82-1`, roll-up 123).
   prompt on its first and second resolutions (on the base it asked), and its third still asks.
 - `footprint_conformance_test.go`: `If:this-resolution` and `WhileResolvedAtMost`.
 
-## Amendment 2026-12-26 (eighty-second) — "exile that card from your graveyard" on a discard row, with a footprint (#8508) · Accepted · S75
-
-The data113 audit (#8508) found Currency Converter's "Whenever you discard a card, you may exile that card from your
-graveyard" written as a closure, so a batch beside it asked "The game can't yet compare Currency Converter's trigger
-with the others" even beside Ethereal Investigator's Spirit (11310304 T4/T6, 11310904 T9, 11310302 T8). Bag of
-Holding's unconditional "exile that card from your graveyard" shared the same body.
-
-1. **`FootprintExileDiscardedCard`** ("exile_discarded_card"): the card whose discard triggered the item
-   (`Trigger.Event.CardID` on an `EventDiscardCard`) is exiled from its graveyard, linked to the item's source
-   (CR 607.2a), while it is still the object that was discarded (CR 400.7). No discard event, or one naming no card,
-   is refused. The card is read, and written while it is in a graveyard; the item reads its own event (`ownReads`).
-   The source is read, and written while it is on the battlefield, as the forty-third amendment's Mimic Vat step does:
-   two such items of one discard (Bag of Holding beside Currency Converter) tie on the card, since the first to resolve
-   takes it and links it to its own source. The owner's graveyard is touched beyond a draw, so a reader of graveyards
-   ties, and the step emits `EventZoneMove`. A graveyard card is already public, so the step is in
-   `footprintReveals`' and `footprintDecides`' lists, and Currency Converter's "you may" is decided on what the board
-   shows (#7821).
-2. **The cards.** Currency Converter's row is now `OptionalAboutIt` of a row whose effect is
-   `Do(ExileTheDiscardedCard{})`, and Bag of Holding's is the same step without the "you may". Their keys, labels and
-   purposes are unchanged, so the "exiled with this artifact" records their activated abilities read (`B27ExiledWith`)
-   still find the cards.
-
-### Tests
-
-- `footprint_conformance_test.go`'s `ExileTheDiscardedCard` case: a card of mine in my graveyard, named by a discard
-  event, goes to exile linked to the source, and the step declares the card written and every event it emits.
-- `trigger_independence_discard_exile_8508_test.go`: both rows declare the step; Currency Converter beside Ethereal
-  Investigator on a loot that is the turn's second draw gives no prompt (it asked on develop), exiles the card with
-  Currency Converter and makes the Spirit; Bag of Holding beside Currency Converter on one discard still asks.
-
 **Back-out.** Restoring the two closures brings the prompts back.
 
 ## Amendment 2026-12-26 (eightieth) — seven closures with footprints: a restriction on the source, a tapped target, an attacker's keyword, an upkeep player's draw (#8572, #8578, #8579, #8581) · Accepted · S75
@@ -8563,3 +8533,35 @@ snapshot, wire or closure-field change.
 - The #2884, #7820, #8064, #8533 and drain tests are updated as above.
 
 **Back-out.** Dropping the `inducedGainItemsLocked` call brings the prompts back, and the old expectations with them.
+
+## Amendment 2026-12-26 (eighty-fourth) — "exile that card from your graveyard" on a discard row, with a footprint (#8508) · Accepted · S75
+
+The data113 audit (#8508) found Currency Converter's "Whenever you discard a card, you may exile that card from your
+graveyard" written as a closure, so a batch beside it asked "The game can't yet compare Currency Converter's trigger
+with the others" even beside Ethereal Investigator's Spirit (11310304 T4/T6, 11310904 T9, 11310302 T8). Bag of
+Holding's unconditional "exile that card from your graveyard" shared the same body.
+
+1. **`FootprintExileDiscardedCard`** ("exile_discarded_card"): the card whose discard triggered the item
+   (`Trigger.Event.CardID` on an `EventDiscardCard`) is exiled from its graveyard, linked to the item's source
+   (CR 607.2a), while it is still the object that was discarded (CR 400.7). No discard event, or one naming no card,
+   is refused. The card is read, and written while it is in a graveyard; the item reads its own event (`ownReads`).
+   The source is read, and written while it is on the battlefield, as the forty-third amendment's Mimic Vat step does:
+   two such items of one discard (Bag of Holding beside Currency Converter) tie on the card, since the first to resolve
+   takes it and links it to its own source. The owner's graveyard is touched beyond a draw, so a reader of graveyards
+   ties, and the step emits `EventZoneMove`. A graveyard card is already public, so the step is in
+   `footprintReveals`' and `footprintDecides`' lists, and Currency Converter's "you may" is decided on what the board
+   shows (#7821).
+2. **The cards.** Currency Converter's row is now `OptionalAboutIt` of a row whose effect is
+   `Do(ExileTheDiscardedCard{})`, and Bag of Holding's is the same step without the "you may". Their keys, labels and
+   purposes are unchanged, so the "exiled with this artifact" records their activated abilities read (`B27ExiledWith`)
+   still find the cards.
+
+### Tests
+
+- `footprint_conformance_test.go`'s `ExileTheDiscardedCard` case: a card of mine in my graveyard, named by a discard
+  event, goes to exile linked to the source, and the step declares the card written and every event it emits.
+- `trigger_independence_discard_exile_8508_test.go`: both rows declare the step; Currency Converter beside Ethereal
+  Investigator on a loot that is the turn's second draw gives no prompt (it asked on develop), exiles the card with
+  Currency Converter and makes the Spirit; Bag of Holding beside Currency Converter on one discard still asks.
+
+**Back-out.** Restoring the two closures brings the prompts back.
