@@ -50,6 +50,9 @@ type conformanceCase struct {
 	// departed destroys the item's source before the probe, so a damage
 	// step deals its damage as the source last existed (CR 608.2h).
 	departed bool
+	// diedSource is departed for a dies trigger: the item's triggering event
+	// is the source's own death, its object the source as it was (#8684).
+	diedSource bool
 	// movedOn then exiles it from the graveyard, so no last-known record
 	// matches the card any more (a commander gone to the command zone).
 	movedOn bool
@@ -187,8 +190,13 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"GainLife": {step: effects.GainLife{Amount: 3}},
 	// "You lose N life" (Bitterblossom, Phyrexian Arena, #7779).
 	"GainLife:loss": {step: effects.GainLife{Amount: -2}},
-	"DrawCards":     {step: effects.DrawCards{N: 2}},
-	"MillCards":     {step: effects.MillCards{N: 2}},
+	// #8684: "it deals damage equal to its power to each opponent" from a
+	// source that died, at its last-known power, and from the entering
+	// subject.
+	"ItDiedDealsDamageEqualToItsPowerToEachOpponent":     {step: effects.ItDiedDealsDamageEqualToItsPowerToEachOpponent{}, diedSource: true},
+	"TheSubjectDealsDamageEqualToItsPowerToEachOpponent": {step: effects.TheSubjectDealsDamageEqualToItsPowerToEachOpponent{}, subject: true},
+	"DrawCards": {step: effects.DrawCards{N: 2}},
+	"MillCards": {step: effects.MillCards{N: 2}},
 	// #8129: Stella Lee's impulse draw, both windows.
 	"ExileTopYouMayPlay":                 {step: effects.ExileTopYouMayPlay{N: 2}},
 	"ExileTopYouMayPlay:until-next-turn": {step: effects.ExileTopYouMayPlay{N: 1, Window: effects.ImpulseUntilEndOfYourNextTurn}},
@@ -866,6 +874,17 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 					me.Counters = map[string]int{}
 				}
 				me.Counters[game.CounterExperience] = c.experience
+			}
+			if c.diedSource {
+				g.WithWriteLock(func() {
+					if err := g.DestroyPermanentForEffect(src); err != nil {
+						t.Fatalf("destroying the source: %v", err)
+					}
+				})
+				item.Trigger = &game.TriggerContext{
+					Event:  game.Event{Kind: game.EventLTB, CardID: src, LastKnownController: me.ID, LastKnownTypes: []string{"Creature"}},
+					Object: &game.ObjectSnapshot{ID: src, Epoch: source.ObjectEpoch},
+				}
 			}
 			if c.departed {
 				g.WithWriteLock(func() {
