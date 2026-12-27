@@ -30,12 +30,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WhenYouCastThisSpell(label, func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
-				for _, id := range effects.GraveyardIDs(g, item.Controller, func(c game.Card) bool { return c.Name == "Demigod of Revenge" }) {
-					if err := (effects.ReturnFromGraveyard{Target: id, Dest: game.ZoneBattlefield, Controller: item.Controller}).Apply(ctx); err != nil {
-						return err
-					}
-				}
-				return nil
+				return effects.ReturnFromGraveyardTogether{Targets: effects.GraveyardIDs(g, item.Controller, func(c game.Card) bool { return c.Name == "Demigod of Revenge" }), Controller: item.Controller}.Apply(ctx)
 			}),
 		},
 	})

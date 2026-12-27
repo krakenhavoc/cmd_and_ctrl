@@ -108,11 +108,7 @@ func yangchenChapterOne(g *game.Game, item *game.StackItem) error {
 // are carried between legs.
 func yangchenChoose(ctx *Context, players []uuid.UUID, i int, chosen []uuid.UUID) error {
 	if i >= len(players) {
-		for _, id := range chosen {
-			if err := (ExileTarget{Target: id}).Apply(ctx); err != nil {
-				return err
-			}
-		}
+		ctx.Game.ExileCardsForEffect(chosen)
 		return nil
 	}
 	controller := ctx.Controller()

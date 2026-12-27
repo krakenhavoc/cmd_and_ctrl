@@ -28,11 +28,11 @@ func init() {
 		Static:       []game.StaticAbility{effects.ControlAttachedBySource()},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Carry Away — unattach enchanted Equipment", func(g *game.Game, item *game.StackItem) error {
-				aura, ok := g.LookupCardForEffect(item.SourceCardID)
-				if !ok || aura.AttachedTo.Kind != game.TargetCard {
+				host := effects.LastAttachedHost(g, item)
+				if host == nil {
 					return nil
 				}
-				return g.UnattachForEffect(aura.AttachedTo.ID)
+				return g.UnattachForEffect(host.InstanceID)
 			}),
 		},
 	})

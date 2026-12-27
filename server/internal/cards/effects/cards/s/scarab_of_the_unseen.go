@@ -38,11 +38,7 @@ func init() {
 							auras = append(auras, c.InstanceID)
 						}
 					}
-					for _, id := range auras {
-						if err := (effects.BounceToHand{Target: id}).Apply(ctx.AsGroupMember()); err != nil {
-							return err
-						}
-					}
+					ctx.Game.BounceCardsToHandForEffect(auras)
 				}
 				return effects.DrawACardAtTheNextUpkeep("Scarab of the Unseen — draw a card").Apply(ctx)
 			},

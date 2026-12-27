@@ -38,9 +38,9 @@ func OldD006Possessed(oracle, name, keyword, targetColor, targetWord string) Spe
 				Effect:  DestroyFirstLegalTarget,
 			}},
 		}},
-		Static: []game.StaticAbility{
+		Static: OnePrintedEffect("Threshold — As long as there are seven or more cards in your graveyard, this creature gets +1/+1, is black, and has \"{2}{B}, {T}: Destroy target "+targetWord+" creature.\"",
 			FraThresholdSelfPT(1, 1),
-			{
+			game.StaticAbility{
 				Label: "Is black while there are seven or more cards in your graveyard.",
 				Layer: game.Layer5Color,
 				AppliesTo: func(target *game.Card, g *game.Game, source *game.Card) bool {
@@ -53,7 +53,7 @@ func OldD006Possessed(oracle, name, keyword, targetColor, targetWord string) Spe
 			GrantAbilities(func(target *game.Card, g *game.Game, source *game.Card) bool {
 				return target.InstanceID == source.InstanceID && FraThresholdMet(g, source.Controller)
 			}, grant),
-		},
+		),
 	}
 }
 

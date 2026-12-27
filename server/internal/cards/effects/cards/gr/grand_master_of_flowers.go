@@ -37,8 +37,8 @@ func init() {
 		Name:            "Grand Master of Flowers",
 		Completeness:    effects.CompletenessFull,
 		StartingLoyalty: 3,
-		Static: []game.StaticAbility{
-			{
+		Static: effects.OnePrintedEffect("As long as this has seven or more loyalty counters on him, he's a 7/7 Dragon God creature with flying and indestructible.",
+			game.StaticAbility{
 				Label:     "As long as this has seven or more loyalty counters on it, it's a Dragon God creature in addition to its other types.",
 				Layer:     game.Layer4Type,
 				AppliesTo: grandMasterIsACreature,
@@ -55,7 +55,7 @@ func init() {
 			},
 			effects.Labelled(effects.KeywordGrant(grandMasterIsACreature, "flying"), "As long as this has seven or more loyalty counters on it, it has flying."),
 			effects.Labelled(effects.KeywordGrant(grandMasterIsACreature, "indestructible"), "As long as this has seven or more loyalty counters on it, it has indestructible."),
-			{
+			game.StaticAbility{
 				Label:     "As long as this has seven or more loyalty counters on it, it's a 7/7.",
 				Layer:     game.Layer7PT,
 				SubLayer:  game.SubLayer7B_Set,
@@ -64,7 +64,7 @@ func init() {
 					c.Power, c.Toughness = 7, 7
 				},
 			},
-		},
+		),
 		Activated: []effects.ActivatedAbility{
 			{
 				Label: "+1: Target creature without first strike, double strike, or vigilance can't attack or block until your next turn.",

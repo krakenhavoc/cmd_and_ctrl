@@ -39,13 +39,13 @@ func init() {
 				// "Dragon" and "black" are words of the Aura's text,
 				// read through it (CR 612.2, #3984).
 				Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, source *game.Card) {
-					c.SetSubtypes(source.TextSubtypes("Dragon"))
+					c.SetCreatureTypes(source.TextSubtypes("Dragon"))
 				},
 			},
 			effects.SetAttachedColors("B"),
 			effects.SetAttachedBasePT(4, 2),
-			effects.GrantToAttached("flying", "deathtouch"),
-			effects.GoadAttached(),
+			effects.ContinuesFromEarlierLayer(effects.GrantToAttached("flying", "deathtouch")),
+			effects.ContinuesFromEarlierLayer(effects.GoadAttached()),
 		},
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {

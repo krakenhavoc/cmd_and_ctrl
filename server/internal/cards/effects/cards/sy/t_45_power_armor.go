@@ -9,7 +9,7 @@ import (
 
 var t45PowerArmorPaid = effects.EnergyPaid("pay-unless/t-45-power-armor-untap-and-counter",
 	func(g *game.Game, item *game.StackItem) error {
-		equipped := effects.R35EquippedCreatureOf(g, item.SourceCardID)
+		equipped := effects.LastAttachedHostID(g, item)
 		if equipped == uuid.Nil {
 			return nil
 		}

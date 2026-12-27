@@ -32,8 +32,8 @@ func init() {
 		OracleID:     "9f53aac8-f21f-4928-af8f-65b40cb9149c",
 		Name:         "Futurist Operative",
 		Completeness: effects.CompletenessFull,
-		Static: []game.StaticAbility{
-			{
+		Static: effects.OnePrintedEffect("As long as this creature is tapped, it's a Human Citizen with base power and toughness 1/1 and can't be blocked.",
+			game.StaticAbility{
 				Label:     "As long as this creature is tapped, it's a Human Citizen.",
 				Layer:     game.Layer4Type,
 				AppliesTo: tapped,
@@ -41,7 +41,7 @@ func init() {
 					c.SetCreatureTypes(source.TextSubtypes("Human", "Citizen"))
 				},
 			},
-			{
+			game.StaticAbility{
 				Label:     "As long as this creature is tapped, it has base power and toughness 1/1.",
 				Layer:     game.Layer7PT,
 				SubLayer:  game.SubLayer7B_Set,
@@ -50,7 +50,7 @@ func init() {
 					c.Power, c.Toughness = 1, 1
 				},
 			},
-		},
+		),
 		BlockRules: []game.BlockRule{
 			effects.CantBeBlockedWhile(effects.OnSelf(), func(_ *game.Game, _ uuid.UUID, attacker game.Card) bool { return attacker.Tapped }),
 		},

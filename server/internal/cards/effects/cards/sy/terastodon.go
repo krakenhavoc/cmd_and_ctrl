@@ -1,6 +1,8 @@
 package cardssy
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -19,9 +21,8 @@ import (
 // 3/3s. "You may … up to three" is a zero-to-three target clause
 // chosen when the trigger goes on the stack — picking nothing is
 // declining — and each target still legal at resolution (CR 608.2b)
-// is destroyed through the single-target destroy verb, the one that
-// honours indestructible (the Sylvan Reclamation shape, one target
-// at a time). Each permanent's controller is read BEFORE it is
+// is destroyed in one event (CR 608.2f), which honours
+// indestructible. Each permanent's controller is read BEFORE it is
 // destroyed and its zone AFTER, so only what actually reached a
 // graveyard earns an Elephant: an indestructible permanent, or a
 // commander that went to the command zone instead, earns nothing, as
@@ -51,11 +52,11 @@ func init() {
 					}
 					victims = append(victims, effects.B12Victim{ID: t.ID, Controller: controller})
 				}
+				var ids []uuid.UUID
 				for _, v := range victims {
-					if err := (effects.DestroyTarget{Target: v.ID}).Apply(ctx); err != nil {
-						return err
-					}
+					ids = append(ids, v.ID)
 				}
+				ctx.Game.DestroyPermanentsForEffect(ids)
 				return effects.B12ElephantsForTheDestroyed(ctx, victims)
 			},
 		}},

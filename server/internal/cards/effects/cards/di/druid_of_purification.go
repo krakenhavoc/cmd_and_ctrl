@@ -43,11 +43,7 @@ func init() {
 // are carried between legs.
 func cmdrB24DruidChoose(ctx *effects.Context, players []uuid.UUID, i int, chosen []uuid.UUID) error {
 	if i >= len(players) {
-		for _, id := range chosen {
-			if err := (effects.DestroyTarget{Target: id}).Apply(ctx); err != nil {
-				return err
-			}
-		}
+		ctx.Game.DestroyPermanentsForEffect(chosen)
 		return nil
 	}
 	controller := ctx.Controller()

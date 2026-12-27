@@ -33,7 +33,7 @@ func init() {
 			Purpose: game.Purpose{Answers: game.AnswerMakesBlocker},
 			Cost:    effects.Plus(effects.ManaCost("{3}"), effects.TapCost()),
 			Effect: func(g *game.Game, item *game.StackItem) error {
-				tribe := g.NamedTribeOf(item.SourceCardID)
+				tribe := effects.TheChosenType(effects.NewContext(g, item))
 				if tribe == "" {
 					return nil
 				}

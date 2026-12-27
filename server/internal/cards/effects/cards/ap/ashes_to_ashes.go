@@ -23,11 +23,7 @@ func init() {
 		Purpose:      game.Purpose{Answers: game.AnswerRemove, DamagesController: 5, RemovesByExile: true}, // #6662: destroys or exiles what it targets; #7056: and deals 5 to its caster; #8046: by exile
 		Targets:      effects.TargetCreature("two target nonartifact creatures", effects.Not(effects.Artifact())).WithCount(2, 2),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
-			for _, t := range ctx.LegalTargets() {
-				if err := (effects.ExileTarget{Target: t.ID}).Apply(ctx); err != nil {
-					return err
-				}
-			}
+			ctx.Game.ExileCardsForEffect(effects.LegalTargetCardIDs(ctx))
 			return effects.DealDamage{Source: ctx.Source(), Target: ctx.Controller(), Amount: 5}.Apply(ctx)
 		},
 	})

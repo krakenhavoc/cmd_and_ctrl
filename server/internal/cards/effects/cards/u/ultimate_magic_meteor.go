@@ -84,11 +84,7 @@ func ultimateMagicMeteorStep(g *game.Game, item *game.StackItem, chosen, opps []
 		return nil
 	}
 	dctx := effects.NewContext(g, item).AsGroupMember()
-	for _, id := range chosen {
-		if err := (effects.DestroyTarget{Target: id}).Apply(dctx); err != nil {
-			return err
-		}
-	}
+	dctx.Game.DestroyPermanentsForEffect(chosen)
 	return nil
 }
 

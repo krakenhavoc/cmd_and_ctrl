@@ -50,13 +50,13 @@ func HasAStunCounter() CardPredicate {
 // still legal at resolution (CR 608.2b) goes to its OWNER's hand, and one that
 // is no longer legal is skipped while the rest still return.
 func BounceTheModesTargets(_ *game.StackItem, ctx *Context, occ int) error {
+	var ids []uuid.UUID
 	for _, t := range ctx.ModeTargets(occ) {
 		if !ctx.IsTargetLegal(t) {
 			continue
 		}
-		if err := (BounceToHand{Target: t.ID}).Apply(ctx); err != nil {
-			return err
-		}
+		ids = append(ids, t.ID)
 	}
+	ctx.Game.BounceCardsToHandForEffect(ids)
 	return nil
 }

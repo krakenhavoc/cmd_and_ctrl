@@ -1,6 +1,8 @@
 package effects
 
 import (
+	"fmt"
+
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
@@ -59,8 +61,8 @@ func OldB469SelfBecomesGolem(power, toughness int) []game.StaticAbility {
 	gate := func(target *game.Card, g *game.Game, source *game.Card) bool {
 		return SelfOnly(target, g, source) && somB1Metalcraft(g, source)
 	}
-	return []game.StaticAbility{
-		{
+	return OnePrintedEffect(fmt.Sprintf("Metalcraft — This artifact is a %d/%d Golem artifact creature as long as you control three or more artifacts.", power, toughness),
+		game.StaticAbility{
 			Label:     "Metalcraft — This artifact is a Golem artifact creature as long as you control three or more artifacts.",
 			Layer:     game.Layer4Type,
 			AppliesTo: gate,
@@ -73,7 +75,7 @@ func OldB469SelfBecomesGolem(power, toughness int) []game.StaticAbility {
 				}
 			},
 		},
-		{
+		game.StaticAbility{
 			Label:     "Metalcraft — This artifact is a 5/5 creature as long as you control three or more artifacts.",
 			Layer:     game.Layer7PT,
 			SubLayer:  game.SubLayer7B_Set,
@@ -83,5 +85,5 @@ func OldB469SelfBecomesGolem(power, toughness int) []game.StaticAbility {
 				c.Toughness = toughness
 			},
 		},
-	}
+	)
 }

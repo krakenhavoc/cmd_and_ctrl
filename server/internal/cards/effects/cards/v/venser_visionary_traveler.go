@@ -54,15 +54,15 @@ func init() {
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					seen := map[uuid.UUID]bool{}
+					var ids []uuid.UUID
 					for _, t := range ctx.LegalTargets() {
 						if t.Kind != game.TargetCard || seen[t.ID] {
 							continue
 						}
 						seen[t.ID] = true
-						if err := (effects.BounceToHand{Target: t.ID}).Apply(ctx); err != nil {
-							return err
-						}
+						ids = append(ids, t.ID)
 					}
+					ctx.Game.BounceCardsToHandForEffect(ids)
 					return nil
 				},
 			},

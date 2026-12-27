@@ -33,26 +33,15 @@ func Cmdr2B21HandAtMostOneDiscount(q game.CostQuery) int {
 	return 2
 }
 
-// cmdr2B21EquippedCreature is "equipped creature" as an ability resolves: the
-// creature on the battlefield the Equipment `source` is attached to now. False
-// when the Equipment is gone, unattached, or its host is no longer a creature
-// on the battlefield.
-func Cmdr2B21EquippedCreature(g *game.Game, source uuid.UUID) (game.Card, bool) {
-	if !OnBattlefield(g, source) {
+// Cmdr2B21EquippedCreature is "equipped creature" in the resolving ability of
+// an Equipment (LastAttachedHost). False when there is none, or it is not a
+// creature any more.
+func Cmdr2B21EquippedCreature(g *game.Game, item *game.StackItem) (game.Card, bool) {
+	host := LastAttachedHost(g, item)
+	if host == nil || !host.IsCreature() {
 		return game.Card{}, false
 	}
-	eq, ok := g.LookupCardForEffect(source)
-	if !ok || eq.AttachedTo.Kind != game.TargetCard {
-		return game.Card{}, false
-	}
-	if !OnBattlefield(g, eq.AttachedTo.ID) {
-		return game.Card{}, false
-	}
-	host, ok := g.LookupCardForEffect(eq.AttachedTo.ID)
-	if !ok || !host.IsCreature() {
-		return game.Card{}, false
-	}
-	return host, true
+	return *host, true
 }
 
 // cmdr2B21BasePTCount counts the creatures `controller` controls whose base

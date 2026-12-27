@@ -53,7 +53,8 @@ func init() {
 		effects.TargetCreature("enchant nonblack creature", effects.NonBlack()),
 		effects.PumpAttached(2, 2)))
 	effects.Register(aura("6f54e7ea-bb87-4ce0-96b6-4fc82605ed2a", "Grave Servitude", effects.EnchantCreature(),
-		effects.PumpAttached(3, -1), effects.SetAttachedColors("B")))
+		effects.OnePrintedEffect("Enchanted creature gets +3/-1 and is black.",
+			effects.PumpAttached(3, -1), effects.SetAttachedColors("B"))...))
 	effects.Register(aura("43c88fcd-aac9-4741-8fd6-31ac81c5bb6f", "Mystic Veil", effects.EnchantCreature(),
 		effects.GrantToAttached("shroud")))
 	effects.Register(aura("c6321de2-80b0-4679-93cf-97df75344e97", "Relic Ward",

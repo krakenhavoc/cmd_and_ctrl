@@ -46,7 +46,7 @@ func init() {
 // last enchanted, if the Aura has gone, as the ruling says), then
 // checks the win condition once the token is in play.
 func mechanizedProductionUpkeep(g *game.Game, item *game.StackItem) error {
-	tmpl, ok := effects.AttachedHostCopyTemplate(effects.NewContext(g, item))
+	tmpl, ok := effects.LastAttachedHostTokenTemplate(g, item)
 	if !ok {
 		return mechanizedProductionCheckWin(g, item)
 	}

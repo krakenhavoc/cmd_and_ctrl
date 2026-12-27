@@ -19,10 +19,10 @@ func init() {
 		OracleID:     "2d668f67-7cde-447a-8eb3-35c0c5c5ab69",
 		Name:         "Raven Wings",
 		Completeness: effects.CompletenessFull,
-		Static: []game.StaticAbility{
+		Static: effects.OnePrintedEffect("Equipped creature gets +1/+0, has flying, and is a Bird in addition to its other types.",
 			effects.PumpAttached(1, 0),
 			effects.GrantToAttached("flying"),
-			{
+			game.StaticAbility{
 				Label:     "Equipped creature is a Bird in addition to its other types.",
 				Layer:     game.Layer4Type,
 				AppliesTo: effects.AttachedToSource,
@@ -36,7 +36,7 @@ func init() {
 					c.Subtypes = append(append([]string(nil), c.Subtypes...), bird)
 				},
 			},
-		},
+		),
 		Activated: []effects.ActivatedAbility{effects.EquipAbility("{2}")},
 	})
 }

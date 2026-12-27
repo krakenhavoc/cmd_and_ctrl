@@ -180,13 +180,13 @@ func S82OldB677DefiantVanguardBlocks(label string) game.TriggeredAbility {
 var s82OldB677DestroyListedBody = game.DelayedBody("s82-old-b677/destroy-listed-objects",
 	func(g *game.Game, item *game.StackItem, p game.EffectParams) error {
 		ctx := NewContext(g, item)
+		var ids []uuid.UUID
 		for _, ref := range p.Objects {
 			if !OnBattlefield(g, ref.ID) || g.ObjectEpochForEffect(ref.ID) != ref.Epoch {
 				continue
 			}
-			if err := (DestroyTarget{Target: ref.ID}).Apply(ctx); err != nil {
-				return err
-			}
+			ids = append(ids, ref.ID)
 		}
+		ctx.Game.DestroyPermanentsForEffect(ids)
 		return nil
 	})

@@ -84,13 +84,13 @@ var venomousBreathBody = game.DelayedBody("venomous-breath/destroy-blockers-and-
 			}
 		}
 		ctx := effects.NewContext(g, item)
+		var ids []uuid.UUID
 		for _, id := range victims {
 			if !effects.OnBattlefield(g, id) {
 				continue
 			}
-			if err := (effects.DestroyTarget{Target: id}).Apply(ctx); err != nil {
-				return err
-			}
+			ids = append(ids, id)
 		}
+		ctx.Game.DestroyPermanentsForEffect(ids)
 		return nil
 	})

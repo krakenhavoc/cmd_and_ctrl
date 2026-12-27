@@ -101,11 +101,7 @@ func dualNatureExileSameName(g *game.Game, item *game.StackItem) error {
 			ids = append(ids, c.InstanceID)
 		}
 	}
-	for _, id := range ids {
-		if err := (effects.ExileTarget{Target: id}).Apply(ctx); err != nil {
-			return err
-		}
-	}
+	ctx.Game.ExileCardsForEffect(ids)
 	return nil
 }
 
@@ -117,10 +113,6 @@ func dualNatureExileCreated(g *game.Game, item *game.StackItem) error {
 	if !ok {
 		return nil
 	}
-	for _, id := range g.TokensCreatedWithForEffect(game.PermissionCardRef(ref)) {
-		if err := (effects.ExileTarget{Target: id}).Apply(ctx); err != nil {
-			return err
-		}
-	}
+	ctx.Game.ExileCardsForEffect(g.TokensCreatedWithForEffect(game.PermissionCardRef(ref)))
 	return nil
 }

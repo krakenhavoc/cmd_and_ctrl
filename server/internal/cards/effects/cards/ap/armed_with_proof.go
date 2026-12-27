@@ -31,10 +31,10 @@ func init() {
 			{Key: armedWithProofPumpGrant, Static: []game.StaticAbility{pump}, Text: "Equipped creature gets +2/+0."},
 			{Key: armedWithProofEquipGrant, Activated: []effects.ActivatedAbility{effects.EquipAbility("{2}")}, Text: "Equip {2}"},
 		},
-		Static: []game.StaticAbility{
+		Static: effects.OnePrintedEffect("Clues you control are Equipment in addition to their other types and have \"Equipped creature gets +2/+0\" and equip {2}.",
 			effects.AreAlsoEquipment("Clues you control are Equipment in addition to their other types.", effects.CmdrB1CluesYouControl),
 			effects.Labelled(effects.GrantAbilities(effects.CmdrB1CluesYouControl, armedWithProofPumpGrant, armedWithProofEquipGrant), "Clues you control have \"Equipped creature gets +2/+0\" and equip {2}."),
-		},
+		),
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Armed with Proof — investigate twice", effects.Do(effects.Investigate{N: 2})),
 		},

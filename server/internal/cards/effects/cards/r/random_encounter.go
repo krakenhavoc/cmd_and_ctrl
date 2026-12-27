@@ -103,14 +103,14 @@ var randomEncounterEntered = effects.TogetherTail("random-encounter/entered", fu
 // object on the battlefield (CR 400.7, 603.7c).
 var returnTheObjectsToHandBody = game.DelayedBody("fin/return-the-objects-to-hand", func(g *game.Game, item *game.StackItem, p game.EffectParams) error {
 	ctx := effects.NewContext(g, item)
+	var ids []uuid.UUID
 	for _, ref := range p.Objects {
 		c, ok := g.LookupCardForEffect(ref.ID)
 		if !ok || c.ObjectEpoch != ref.Epoch || !effects.OnBattlefield(g, ref.ID) {
 			continue
 		}
-		if err := (effects.BounceToHand{Target: ref.ID}).Apply(ctx); err != nil {
-			return err
-		}
+		ids = append(ids, ref.ID)
 	}
+	ctx.Game.BounceCardsToHandForEffect(ids)
 	return nil
 })

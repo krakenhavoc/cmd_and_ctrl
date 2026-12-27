@@ -44,7 +44,7 @@ func init() {
 
 func brassHeraldReveal(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
-	tribe := g.NamedTribeOf(item.SourceCardID)
+	tribe := effects.TheChosenType(ctx)
 	revealed := g.RevealTopOfLibraryForEffect(ctx.Controller(), ctx.Source(), 4,
 		"Brass Herald — reveal the top four cards of your library")
 	var bottom []uuid.UUID

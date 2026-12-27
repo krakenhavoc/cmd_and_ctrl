@@ -60,7 +60,8 @@ func init() {
 			Activated: []effects.ActivatedAbility{effects.Saddle(2)},
 			Text:      "Saddle 2",
 		}},
-		Static: []game.StaticAbility{mount, effects.GrantAbilities(mountTribes, grant)},
+		Static: effects.OnePrintedEffect("Each Beast, Camel, Horse, Elephant, and Wolf creature you control is a Mount in addition to its other types and has saddle 2.",
+			mount, effects.GrantAbilities(mountTribes, grant)),
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if !effects.AttackDeclaredByYou(ev, source.Controller) {

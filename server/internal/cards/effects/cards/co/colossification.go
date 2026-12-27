@@ -1,8 +1,6 @@
 package cardsco
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -23,11 +21,9 @@ import (
 // It is in the batch because the ETB is the whole tension of the card
 // and it is an unusual shape: an Aura trigger that acts on ITS OWN
 // HOST rather than drawing a card or hitting a target. The host is
-// read off the attachment relation at resolution, which is the only
-// correct time to read it — an Aura that has already fallen off (its
-// creature died in response to the trigger, or a Totem Armor
-// redirected it) taps nothing, because there is nothing it is
-// attached to.
+// read as the trigger resolves: what the Aura is attached to, or was
+// attached to as it left (CR 608.2h, #9113). If that creature has gone,
+// nothing is tapped.
 //
 // Note it says "enchanted creature", not "target creature": nothing
 // about the tap targets, so a creature with hexproof or protection
@@ -50,13 +46,7 @@ func init() {
 		},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Colossification — tap enchanted creature",
-				func(g *game.Game, item *game.StackItem) error {
-					host, ok := g.LookupCardForEffect(item.SourceCardID)
-					if !ok || host.AttachedTo.ID == uuid.Nil {
-						return nil
-					}
-					return effects.TapTarget{Target: host.AttachedTo.ID}.Apply(effects.NewContext(g, item))
-				}),
+				effects.TapAttachedHost),
 		},
 	})
 }

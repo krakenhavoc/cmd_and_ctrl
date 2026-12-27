@@ -81,8 +81,8 @@ func pactWeaponAttack(g *game.Game, item *game.StackItem) error {
 	}
 	x := drawn.ManaValue()
 	g.RevealForEffect(game.RevealSpec{Player: you, Source: ctx.Source(), Reason: "Pact Weapon — reveal the drawn card", Cards: []uuid.UUID{drawn.InstanceID}})
-	if src, ok := g.LookupCardForEffect(ctx.Source()); ok && src.AttachedTo.Kind == game.TargetCard && src.AttachedTo.ID != uuid.Nil {
-		if err := (effects.BoostUntilEOT{Target: src.AttachedTo.ID, Power: x, Toughness: x, Label: "Pact Weapon — +X/+X until end of turn"}).Apply(ctx); err != nil {
+	if host := effects.LastAttachedHost(g, item); host != nil {
+		if err := (effects.BoostUntilEOT{Target: host.InstanceID, Power: x, Toughness: x, Label: "Pact Weapon — +X/+X until end of turn"}).Apply(ctx); err != nil {
 			return err
 		}
 	}

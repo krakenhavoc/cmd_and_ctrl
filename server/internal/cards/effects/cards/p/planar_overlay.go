@@ -81,14 +81,14 @@ func planarOverlayNext(ctx *effects.Context, carry []uuid.UUID, seat, typ int) e
 		}
 	}
 	seen := map[uuid.UUID]bool{}
+	var ids []uuid.UUID
 	for _, id := range carry {
 		if seen[id] || !effects.OnBattlefield(ctx.Game, id) {
 			continue
 		}
 		seen[id] = true
-		if err := (effects.BounceToHand{Target: id}).Apply(ctx.AsGroupMember()); err != nil {
-			return err
-		}
+		ids = append(ids, id)
 	}
+	ctx.Game.BounceCardsToHandForEffect(ids)
 	return nil
 }

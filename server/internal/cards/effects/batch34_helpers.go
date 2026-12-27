@@ -397,8 +397,8 @@ func B34ReturnUpToTwoSmallCreatures(g *game.Game, item *game.StackItem) error {
 // b34DestroyChosenAndAllOthersWithItsName is Maelstrom Pulse's body:
 // the announced nonland permanent, if still legal, and every other
 // permanent on the battlefield that shares its name — everyone's,
-// lands included ("all other permanents"), tokens included. Each is
-// destroyed through the single-target verb, so an indestructible one
+// lands included ("all other permanents"), tokens included. They
+// are destroyed together (CR 608.2f, #9112), and an indestructible one
 // survives while the rest go. The name is read at resolution, off
 // the effective characteristics.
 func B34DestroyChosenAndAllOthersWithItsName(ctx *Context) error {
@@ -416,14 +416,7 @@ func B34DestroyChosenAndAllOthersWithItsName(ctx *Context) error {
 			ids = append(ids, c.InstanceID)
 		}
 	}
-	for _, target := range ids {
-		if !OnBattlefield(ctx.Game, target) {
-			continue
-		}
-		if err := (DestroyTarget{Target: target}).Apply(ctx.AsGroupMember()); err != nil {
-			return err
-		}
-	}
+	ctx.Game.DestroyPermanentsForEffect(ids)
 	return nil
 }
 

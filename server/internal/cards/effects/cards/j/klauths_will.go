@@ -1,6 +1,8 @@
 package cardsj
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -38,14 +40,14 @@ func init() {
 			effects.ModeWithPurpose(effects.ModeDoing("Smash Relics — Destroy up to X target artifacts and/or enchantments.",
 				effects.SocB10PestInfestationTargets(),
 				func(_ *game.StackItem, ctx *effects.Context, occ int) error {
+					var ids []uuid.UUID
 					for _, t := range ctx.ModeTargets(occ) {
 						if !ctx.IsTargetLegal(t) {
 							continue
 						}
-						if err := (effects.DestroyTarget{Target: t.ID}).Apply(ctx); err != nil {
-							return err
-						}
+						ids = append(ids, t.ID)
 					}
+					ctx.Game.DestroyPermanentsForEffect(ids)
 					return nil
 				}), game.Purpose{Answers: game.AnswerRemove}),
 		).OrUpToIf(2, effects.YouControlACommander),

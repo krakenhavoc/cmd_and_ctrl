@@ -38,7 +38,7 @@ func init() {
 			effects.WheneverACreatureYouControlDies("Ghost Lantern — put a +1/+1 counter on equipped creature",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
-					host, ok := effects.Cmdr2B21EquippedCreature(g, ctx.Source())
+					host, ok := effects.Cmdr2B21EquippedCreature(g, item)
 					if !ok {
 						return nil
 					}

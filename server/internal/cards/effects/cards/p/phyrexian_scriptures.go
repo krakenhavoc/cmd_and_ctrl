@@ -69,17 +69,13 @@ func scripturesChapterOne(g *game.Game, item *game.StackItem) error {
 
 func scripturesWipeNonartifacts(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
-	var doomed []game.Card
+	var doomed []uuid.UUID
 	for _, c := range g.BattlefieldCardsForEffect() {
 		if c.IsCreature() && !c.IsArtifact() {
-			doomed = append(doomed, c)
+			doomed = append(doomed, c.InstanceID)
 		}
 	}
-	for _, c := range doomed {
-		if err := (effects.DestroyTarget{Target: c.InstanceID}).Apply(ctx.AsGroupMember()); err != nil {
-			return err
-		}
-	}
+	ctx.Game.DestroyPermanentsForEffect(doomed)
 	return nil
 }
 

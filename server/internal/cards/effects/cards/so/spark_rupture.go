@@ -40,8 +40,8 @@ func init() {
 		OracleID:     "82e5642a-0803-432c-85d3-091fca75c82f",
 		Name:         "Spark Rupture",
 		Completeness: effects.CompletenessFull,
-		Static: []game.StaticAbility{
-			{
+		Static: effects.OnePrintedEffect("Each planeswalker with one or more loyalty counters on it loses all abilities and is a creature with power and toughness each equal to the number of loyalty counters on it.",
+			game.StaticAbility{
 				Label:     "Each planeswalker with one or more loyalty counters on it is a creature.",
 				Layer:     game.Layer4Type,
 				AppliesTo: sparkRuptureScope,
@@ -51,14 +51,14 @@ func init() {
 					}
 				},
 			},
-			{
+			game.StaticAbility{
 				Label:            "Each planeswalker with one or more loyalty counters on it loses all abilities.",
 				Layer:            game.Layer6Ability,
 				RemovesAbilities: true,
 				AppliesTo:        sparkRuptureScope,
 				Apply:            func(*game.Characteristic, *game.Card, *game.Game, *game.Card) {},
 			},
-			{
+			game.StaticAbility{
 				Label:     "Each planeswalker with one or more loyalty counters on it has power and toughness each equal to the number of loyalty counters on it.",
 				Layer:     game.Layer7PT,
 				SubLayer:  game.SubLayer7B_Set,
@@ -68,7 +68,7 @@ func init() {
 					c.Power, c.Toughness = n, n
 				},
 			},
-		},
+		),
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Spark Rupture — draw a card", effects.Do(effects.DrawCards{N: 1})),
 		},
