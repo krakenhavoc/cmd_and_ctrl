@@ -62,6 +62,9 @@ type Policy struct {
 	// computedMana is withComputedMana's battlefield copy of the last
 	// view (perf9, computed_mana.go).
 	computedMana computedManaMemo
+	// unplannedMana is withoutUnplannedMana's battlefield copy of the
+	// last view (opaque_rider_mana.go, #8121).
+	unplannedMana unplannedManaMemo
 
 	mu sync.Mutex
 	// agg is the aggression rotation (threat.go).
@@ -591,6 +594,10 @@ func (p *Policy) newState(in aiseat.Input) *state {
 			// judged84: and a land in the bot's own hand.
 			in.View = withComputedHandMana(in.View, in.Seat.String())
 		}
+	}
+	if p.cfg.DropOpaqueRiderMana {
+		// #8121: a row of its own that auto-pay never plans is no mana.
+		in.View = withoutUnplannedMana(in.View, in.Seat.String(), &p.unplannedMana)
 	}
 	if !p.cfg.CombatReadsPrevention {
 		in.View = withoutDamageLimits(in.View)
