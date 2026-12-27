@@ -40,8 +40,8 @@ func init() {
 			{Key: arterialAlchemyEquipGrant, Activated: []effects.ActivatedAbility{effects.EquipAbility("{2}")}, Text: "Equip {2}"},
 		},
 		Static: []game.StaticAbility{
-			effects.AreAlsoEquipment("Blood tokens you control are Equipment in addition to their other types.", vowB05BloodTokensYouControl),
-			effects.Labelled(effects.GrantAbilities(vowB05BloodTokensYouControl, arterialAlchemyPumpGrant, arterialAlchemyEquipGrant),
+			effects.AreAlsoEquipment("Blood tokens you control are Equipment in addition to their other types and have \"Equipped creature gets +2/+0\" and equip {2}.", vowB05BloodTokensYouControl),
+			effects.Labelled(effects.ContinuesFromEarlierLayer(effects.GrantAbilities(vowB05BloodTokensYouControl, arterialAlchemyPumpGrant, arterialAlchemyEquipGrant)),
 				"Blood tokens you control have \"Equipped creature gets +2/+0\" and \"Equip {2}\"."),
 		},
 		Triggered: []game.TriggeredAbility{

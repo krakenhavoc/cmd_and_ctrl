@@ -34,7 +34,7 @@ func init() {
 				Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
 				Cost:    effects.Plus(effects.ManaCost("{3}"), effects.SacrificeAnotherN(1, "another artifact", effects.Artifact())),
 				Effect: func(g *game.Game, item *game.StackItem) error {
-					host := effects.AttachedHostFor(g, item.SourceCardID)
+					host := effects.LastAttachedHost(g, item)
 					if host == nil || !host.IsCreature() {
 						return nil
 					}

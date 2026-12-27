@@ -44,14 +44,25 @@ func CardThatLeftAGraveyard(ev game.Event, g *game.Game) (game.Card, bool) {
 	return c, true
 }
 
+// SourceSawCardLeaveGraveyard reports whether `source` was already there to
+// see the card of `ev` leave a graveyard. A leaves-a-graveyard trigger looks
+// back in time (CR 603.10a), so a permanent sees neither its own return from
+// a graveyard nor that of a card that entered the battlefield with it
+// (Skeleton Crew's {5}{B}, Syr Konrad off a Rise of the Dark Realms, #8890).
+// Callers have already checked that the event is such a move.
+func SourceSawCardLeaveGraveyard(ev game.Event, source *game.Card, g *game.Game) bool {
+	return source.InstanceID != ev.CardID && !g.EnteredTogetherForEffect(source.InstanceID, ev.CardID)
+}
+
 // cardThatLeftYourGraveyard is cardThatLeftAGraveyard for "your
-// graveyard": the one the source's controller OWNS.
+// graveyard", the one the source's controller OWNS, as a trigger of
+// `source` sees it (SourceSawCardLeaveGraveyard).
 func CardThatLeftYourGraveyard(ev game.Event, source *game.Card, g *game.Game) (game.Card, bool) {
 	if source == nil {
 		return game.Card{}, false
 	}
 	c, ok := CardThatLeftAGraveyard(ev, g)
-	if !ok || c.Owner != source.Controller {
+	if !ok || c.Owner != source.Controller || !SourceSawCardLeaveGraveyard(ev, source, g) {
 		return game.Card{}, false
 	}
 	return c, true

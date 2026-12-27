@@ -35,9 +35,9 @@ func OldB869PreventCombatDamageDealtByAttached(label string) game.ReplacementEff
 
 // OldB869MinusCounterOnEnchanted is "put a -0/-1 counter on that creature" for
 // Takklemaggot's upkeep trigger: the creature the Aura enchants as the trigger
-// resolves.
+// resolves, or last enchanted once the Aura has left (CR 608.2h).
 func OldB869MinusCounterOnEnchanted(g *game.Game, item *game.StackItem) error {
-	host := AttachedHostFor(g, item.SourceCardID)
+	host := LastAttachedHost(g, item)
 	if host == nil {
 		return nil
 	}
@@ -98,7 +98,7 @@ func OldB869SleepCounters(label string) game.TriggeredAbility {
 			return item
 		},
 		Effect: func(g *game.Game, item *game.StackItem) error {
-			host := AttachedHostFor(g, item.SourceCardID)
+			host := LastAttachedHost(g, item)
 			if host == nil {
 				return nil
 			}
@@ -127,7 +127,7 @@ func OldB869SleepingDoesntUntap() game.UntapStepRestriction {
 
 // OldB869RemoveASleepCounter is "remove a sleep counter from that creature".
 func OldB869RemoveASleepCounter(g *game.Game, item *game.StackItem) error {
-	host := AttachedHostFor(g, item.SourceCardID)
+	host := LastAttachedHost(g, item)
 	if host == nil || host.Counters["sleep"] <= 0 {
 		return nil
 	}

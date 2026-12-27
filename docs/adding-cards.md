@@ -19462,6 +19462,10 @@ Seven pieces, each built for the card named beside it:
   (`castPaidAdditionalCostLocked`, CR 118.8): the spell's mandatory
   additional cost, a paid optional or granted cost, gift, splice,
   conspire, a Spree or escalate mode cost, or a commander tax (CR 903.8).
+- **"The first spell you cast each turn that mana from a Treasure was spent
+  to cast"** (Rain of Riches): count `Event.TreasureManaSpent` over
+  `g.EventsThisTurn()`. The payment record leaves the stack with its spell;
+  this fact stays in the log.
 
 ### Attractions (ADR 0207, #2121)
 

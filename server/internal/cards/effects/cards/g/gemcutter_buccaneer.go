@@ -51,8 +51,8 @@ func init() {
 			{Key: gemcutterEquipGrant, Activated: []effects.ActivatedAbility{effects.EquipAbility("{3}")}, Text: "Equip {3}"},
 		},
 		Static: []game.StaticAbility{
-			effects.AreAlsoEquipment("Treasures you control are Equipment in addition to their other types.", effects.TreasuresYouControl),
-			effects.Labelled(effects.GrantAbilities(effects.TreasuresYouControl, gemcutterPumpGrant, gemcutterEquipPirateGrant, gemcutterEquipGrant), "Treasures you control have \"Equipped creature gets +2/+0\", \"Equip Pirate {1}\" and \"Equip {3}\"."),
+			effects.AreAlsoEquipment("Treasures you control are Equipment in addition to their other types and have \"Equipped creature gets +2/+0,\" equip Pirate {1}, and equip {3}.", effects.TreasuresYouControl),
+			effects.Labelled(effects.ContinuesFromEarlierLayer(effects.GrantAbilities(effects.TreasuresYouControl, gemcutterPumpGrant, gemcutterEquipPirateGrant, gemcutterEquipGrant)), "Treasures you control have \"Equipped creature gets +2/+0\", \"Equip Pirate {1}\" and \"Equip {3}\"."),
 		},
 		Triggered: []game.TriggeredAbility{gemcutterTreasure()},
 	})

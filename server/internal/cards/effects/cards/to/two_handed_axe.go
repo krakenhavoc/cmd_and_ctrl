@@ -17,8 +17,8 @@ import (
 //
 // The Equipment is Baseball Bat's attack trigger over the creature it is
 // attached to as the trigger resolves (CR 701.10b, DoublePowerUntilEOT: the
-// doubling is read then, and an Axe that has fallen off by then doubles
-// nothing); the adventure half is the "<oracle_id>#1" spec, and the engine
+// doubling is read then, and an Axe that has left names the creature it last
+// equipped, CR 608.2h); the adventure half is the "<oracle_id>#1" spec, and the engine
 // exiles the resolved adventure with permission to cast the Equipment
 // (CR 715.3d).
 func init() {
@@ -34,7 +34,7 @@ func init() {
 				},
 				"Two-Handed Axe — double equipped creature's power until end of turn",
 				func(g *game.Game, item *game.StackItem) error {
-					host := effects.AttachedHostFor(g, item.SourceCardID)
+					host := effects.LastAttachedHost(g, item)
 					if host == nil {
 						return nil
 					}
