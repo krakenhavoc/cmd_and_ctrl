@@ -40,12 +40,7 @@ func init() {
 			},
 			Targets: effects.Beneficial(effects.TargetCreature("target creature")),
 			Key:     "Bristly Bill, Spine Sower — a +1/+1 counter on target creature",
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {
-					return nil
-				}
-				return effects.AddCounter{Target: item.Targets[0].ID, Kind: "+1/+1", N: 1}.Apply(effects.NewContext(g, item))
-			},
+			Effect:  effects.Do(effects.CounterOnChosenTarget{Kind: game.CounterPlusOne, N: 1}),
 		}, game.Purpose{LandfallPayoff: &game.LandfallPayoff{TargetCounters: 1}})},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{3}{G}{G}: Double the number of +1/+1 counters on each creature you control.",

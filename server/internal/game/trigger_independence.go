@@ -117,6 +117,9 @@ const (
 	// (Coal Hill School's "that player draws a card", #8089). One player
 	// fixed by the triggering event, as for FootprintDrawStepPlayerDraws,
 	// read only while the event is a cast and that player is in the game.
+	// The player who played the land that triggered it, the Actor of a
+	// Played EventZoneMove, is the same one fixed player (Horn of Greed's
+	// "that player draws a card", #9070).
 	FootprintCasterDraws FootprintKind = "caster_draws"
 	// FootprintDamagerControllerDraws: the player whose creatures dealt
 	// the triggering combat damage, its Trigger.Event.Actor on an
@@ -308,6 +311,9 @@ const (
 	// so anything else that touches it ties, and it emits
 	// EventCounterPlaced. The counters are placed as any counter is,
 	// through the replacements that scale them.
+	// On an EventTurnedFaceUp it is the permanent turned up, which gets
+	// them only while it is a creature, so its types are read through the
+	// layers (Salt Road Ambushers, #9070).
 	FootprintCounterOnSubject FootprintKind = "counter_on_subject"
 	// FootprintUntapSubject: the permanent whose entering triggered the
 	// item (its Trigger.Object on an EventETB) is untapped, if it is still
@@ -2777,6 +2783,8 @@ func (g *Game) addConditionReadLocked(a *triggerAccess, t *StackItem, s Footprin
 			}
 		}
 		return false
+	case FootprintCondAnyPlayerLostLife:
+		return g.addAnyPlayerLostLifeLocked(a, you, atLeast)
 	case FootprintCondCardsDrawn:
 		return tally.CardsDrawn >= atLeast
 	case FootprintCondCreatureDied:
@@ -3399,7 +3407,7 @@ func footprintDecides(steps []FootprintStep) bool {
 			FootprintExileEventAttacker, FootprintEventAttackerDamagesController, FootprintExileBottomEachOpponent,
 			FootprintPumpOtherAttackers, FootprintSubjectDamagesTarget,
 			FootprintSwitchTargetsPT, FootprintBasePTTargets, FootprintExileDeadCard,
-			FootprintDamagedPlayerExilesTop, FootprintExileTopEachPlayer, FootprintRemoveCounterFromSource, FootprintCopyTriggeringSpell, FootprintCreateTokenCopyOfSource:
+			FootprintDrawEachPlayer, FootprintDamagedPlayerExilesTop, FootprintExileTopEachPlayer, FootprintRemoveCounterFromSource, FootprintCopyTriggeringSpell, FootprintCreateTokenCopyOfSource:
 		case FootprintAddMana:
 			// The colour of "one mana of any color" is picked as it
 			// resolves; mana of a fixed colour is no choice (#8463).
@@ -4420,6 +4428,10 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.cards[you] = true
 		a.draws[you] += s.N
 		a.emit(EventDrawCard)
+	case FootprintDrawEachPlayer:
+		if !g.addDrawEachPlayerLocked(a, s.N) {
+			return false
+		}
 	case FootprintDrawStepPlayerDraws, FootprintLeaverControllerDraws, FootprintCasterDraws, FootprintDamagerControllerDraws:
 		// The player whose draw step it is, who controlled the permanent
 		// as it left, who cast the spell, or whose creatures dealt the
@@ -4435,7 +4447,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			who = t.Trigger.Event.Actor
 		case s.Kind == FootprintLeaverControllerDraws:
 			who, _ = t.Trigger.Event.LeftUnderControlOf()
-		case s.Kind == FootprintCasterDraws && t.Trigger.Event.Kind == EventCast:
+		case s.Kind == FootprintCasterDraws && (t.Trigger.Event.Kind == EventCast || t.Trigger.Event.Kind == EventZoneMove && t.Trigger.Event.Played):
 			who = t.Trigger.Event.Actor
 		case s.Kind == FootprintDamagerControllerDraws && t.Trigger.Event.Kind == EventDealDamage:
 			who = t.Trigger.Event.Actor
@@ -4781,7 +4793,15 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		// counters are FootprintCounterOnSource's. A counters-on-self
 		// watcher on the subject sees them, so the subject is in
 		// countersOn whether or not it is still there.
-		if s.N <= 0 || s.Counter == "" || t.Trigger == nil || t.Trigger.Event.Kind != EventETB || t.Trigger.Object == nil {
+		if s.N <= 0 || s.Counter == "" || t.Trigger == nil || t.Trigger.Object == nil {
+			return false
+		}
+		switch t.Trigger.Event.Kind {
+		case EventETB:
+		case EventTurnedFaceUp:
+			a.traitReads = true
+			a.boardReads = a.boardReads || g.boardChangesTypesLocked()
+		default:
 			return false
 		}
 		subject := t.Trigger.Object

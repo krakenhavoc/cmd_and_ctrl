@@ -72,6 +72,12 @@ type conformanceCase struct {
 	// cast gives the item a triggering cast: an opponent cast a spell
 	// (TheCasterDraws, #8089).
 	cast bool
+	// playedLand gives the item a triggering land play: an opponent's
+	// (TheLandPlayerDraws, #9070).
+	playedLand bool
+	// turnedUp makes the subject's event its being turned face up instead of
+	// its entering (CounterOnTheTurnedFaceUp, #9070).
+	turnedUp bool
 	// died gives the item a triggering death: an opponent's nontoken
 	// creature destroyed before the probe, the event naming the card in
 	// its graveyard (ScheduleForTheDeadCard, #8089). Such a step emits
@@ -372,6 +378,12 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"TheUpkeepPlayerLosesLife": {step: effects.TheUpkeepPlayerLosesLife{N: 2}, upkeep: true},
 	// #8089: Coal Hill School's "that player draws a card".
 	"TheCasterDraws": {step: effects.TheCasterDraws{N: 2}, cast: true},
+	// #9070: Horn of Greed's "that player draws a card", Salt Road Ambushers'
+	// counters on the creature turned up, and the two "each player" upkeeps.
+	"TheLandPlayerDraws":                {step: effects.TheLandPlayerDraws{N: 2}, playedLand: true},
+	"CounterOnTheTurnedFaceUp":          {step: effects.CounterOnTheTurnedFaceUp{Kind: game.CounterPlusOne, N: 2}, subject: true, turnedUp: true},
+	"EachPlayerDrawsCards":              {step: effects.EachPlayerDrawsCards{N: 2}},
+	"EachPlayerDrawsACardAndLosesALife": {step: effects.EachPlayerDrawsACardAndLosesALife{}},
 	// #8128: Rapid Augmenter's "it gains haste until end of turn".
 	"TheEnteredGainsUntilEOT": {step: effects.TheEnteredGainsUntilEOT{Keywords: []string{"haste"}, Label: "probe haste"}, subject: true, grants: true},
 	"CounterOnTheEntered":     {step: effects.CounterOnTheEntered{Kind: game.CounterPlusOne, N: 1}, subject: true},
@@ -654,6 +666,13 @@ var footprintConformanceCases = map[string]conformanceCase{
 				t.Fatal(err)
 			}
 		}),
+	// #9070: Y'shtola's "if a player lost 4 or more life", an opponent.
+	"If:any-player-lost-life": ifCase(effects.CondAnyPlayerLostLife{AtLeast: 4}, effects.DrawCards{N: 1},
+		func(t *testing.T, g *game.Game, _ *game.Player, src uuid.UUID) {
+			if err := g.ChangePlayerLifeForEffect(src, g.Seats[1].ID, -4); err != nil {
+				t.Fatal(err)
+			}
+		}),
 	"If:cards-drawn": ifCase(effects.CondCardsDrawn{AtLeast: 2}, effects.GainLife{Amount: 2},
 		func(t *testing.T, g *game.Game, me *game.Player, _ uuid.UUID) {
 			if err := g.DrawNForEffect(me.ID, 2); err != nil {
@@ -776,6 +795,8 @@ var footprintConformanceCases = map[string]conformanceCase{
 	}},
 	// #8536: Persistent Constrictor's -1/-1 counter.
 	"CounterOnChosenTarget:minus": {step: effects.CounterOnChosenTarget{Kind: game.CounterMinusOne, N: 1}, target: true},
+	// #9070: Singer of Swift Rivers' shield counter.
+	"CounterOnChosenTarget:shield": {step: effects.CounterOnChosenTarget{Kind: game.CounterShield, N: 1}, target: true},
 	// #8673: "create a 0/0 Fractal. Put N +1/+1 counters on it", a fixed N
 	// and Deekah's "where X is that spell's mana value" off a spell of mine
 	// on the stack.
@@ -1131,6 +1152,14 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 				item.Trigger = &game.TriggerContext{
 					Event:  game.Event{Kind: game.EventETB, CardID: subject, Actor: me.ID},
 					Object: &game.ObjectSnapshot{ID: subject, Epoch: epoch},
+				}
+			}
+			if c.turnedUp {
+				item.Trigger.Event.Kind = game.EventTurnedFaceUp
+			}
+			if c.playedLand {
+				item.Trigger = &game.TriggerContext{
+					Event: game.Event{Kind: game.EventZoneMove, Actor: opp.ID, CardID: uuid.New(), NewZone: game.ZoneBattlefield, Played: true},
 				}
 			}
 			if c.attacked {

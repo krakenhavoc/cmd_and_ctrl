@@ -26,7 +26,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"menace"},
 		Triggered: []game.TriggeredAbility{
-			effects.AtYourUpkeep("Stormfist Crusader — each player draws a card and loses 1 life", effects.B18EachPlayerDrawsAndLosesLife),
+			effects.AtYourUpkeep("Stormfist Crusader — each player draws a card and loses 1 life", effects.Do(effects.EachPlayerDrawsACardAndLosesALife{})),
 		},
 	})
 }

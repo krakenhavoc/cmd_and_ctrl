@@ -33,7 +33,7 @@ func init() {
 			},
 			OptionalPrompt: &game.TriggerOptionalPrompt{Question: "Deathbringer Thoctar — put a +1/+1 counter on it?"},
 			Key:            "Deathbringer Thoctar — you may put a +1/+1 counter on it",
-			Effect:         effects.PutCounterOnSelf,
+			Effect:         effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}),
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Remove a +1/+1 counter from this creature: It deals 1 damage to any target.",
