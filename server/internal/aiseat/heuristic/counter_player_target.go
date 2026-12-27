@@ -19,7 +19,10 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // declare what it does, and that must be its caster's draw alone, as
 // Peek and Gitaxian Probe declare (Draws, with Answers value). Burn and
 // discard at the bot declare their harm (Lightning Bolt's damage, a
-// target entry's discards) and keep CounterValue.
+// target entry's discards) and keep CounterValue. So does a cantrip that
+// answers something: Abeyance ("restrict") and Leadership Vacuum
+// ("remove") draw a card too, and what they do to the player they name has
+// no amount to declare.
 
 // harmlessPlayerTarget reports whether spell c, cast as stack item it,
 // is a nonpermanent spell whose declared purposes, for the way it was
@@ -35,6 +38,9 @@ func harmlessPlayerTarget(c *protocol.CardView, it *protocol.StackItemView) bool
 	}
 	for _, p := range ps {
 		q := *p
+		if q.Answers != nil && !q.AnswersNothing() {
+			return false
+		}
 		if q.Draws <= 0 && !q.DrawsIsX {
 			return false
 		}

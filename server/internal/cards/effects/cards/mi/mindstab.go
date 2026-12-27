@@ -25,6 +25,7 @@ func init() {
 		Name:         "Mindstab",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target player"),
+		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 3}),
 		SpecialActions: []game.SpecialAction{
 			effects.Suspend(4, "{B}"),
 		},

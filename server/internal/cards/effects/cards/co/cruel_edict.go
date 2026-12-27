@@ -17,7 +17,7 @@ func init() {
 		OracleID:     "10c585c4-bf5b-4d8f-94a9-e9a5036a688f",
 		Name:         "Cruel Edict",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, Sacrifices: "creature"})},
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if t, ok := effects.FirstLegalTarget(ctx); ok && t.Kind == game.TargetPlayer {

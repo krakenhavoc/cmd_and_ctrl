@@ -31,6 +31,7 @@ func init() {
 		Name:         "Beacon of Tomorrows",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target player"),
+		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, ExtraTurns: 1}),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := effects.TargetPlayerTakesExtraTurns(1)(item, ctx); err != nil {
 				return err

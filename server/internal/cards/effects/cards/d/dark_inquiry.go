@@ -2,6 +2,7 @@ package cardsd
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Dark Inquiry — Sorcery {2}{B}:
@@ -23,6 +24,7 @@ func init() {
 		Name:         "Dark Inquiry",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
+		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 1}),
 		OnResolve:    effects.TargetRevealsYouChooseDiscard(effects.Nonland(), "nonland card"),
 	})
 }

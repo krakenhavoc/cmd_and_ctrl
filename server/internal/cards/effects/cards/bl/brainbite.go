@@ -2,6 +2,7 @@ package cardsbl
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Brainbite — Sorcery {2}{U}{B}:
@@ -23,6 +24,7 @@ func init() {
 		Name:         "Brainbite",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
+		Purpose:      game.Purpose{Draws: 1, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, Discards: 1})},
 		// The draw waits for the question the choice asks (CR 608.2c, #4155).
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {

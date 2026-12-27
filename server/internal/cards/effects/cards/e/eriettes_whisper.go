@@ -30,6 +30,7 @@ func init() {
 			effects.TargetPlayer("target opponent", effects.Opponent()),
 			effects.TargetCreature("up to one target creature you control", effects.YouControl()).WithCount(0, 1),
 		),
+		Purpose: effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 2}),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			// The Role is the rest of the discard's sentence, so it rides
 			// the discard's continuation (ADR 0013 §5y): the answer is

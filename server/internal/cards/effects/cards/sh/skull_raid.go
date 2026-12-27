@@ -27,6 +27,7 @@ func init() {
 		Completeness:   effects.CompletenessFull,
 		SpecialActions: []game.SpecialAction{effects.Foretell("{1}{B}")},
 		Targets:        effects.TargetPlayer("target opponent", effects.Opponent()),
+		Purpose:        effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 2}),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			var victim uuid.UUID
 			for _, t := range ctx.LegalTargets() {

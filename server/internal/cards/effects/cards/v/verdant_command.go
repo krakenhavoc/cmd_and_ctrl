@@ -27,7 +27,7 @@ func init() {
 		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerGraveyard},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseN("Choose two", 2, 2,
-			effects.ModeDoing("Target player creates two tapped 1/1 green Squirrel creature tokens.",
+			effects.ModeWithPurpose(effects.ModeDoing("Target player creates two tapped 1/1 green Squirrel creature tokens.",
 				effects.TargetPlayer("target player"),
 				func(_ *game.StackItem, ctx *effects.Context, occ int) error {
 					t, ok := effects.ModeTarget(ctx, occ)
@@ -35,14 +35,14 @@ func init() {
 						return nil
 					}
 					return effects.CreateTokenAdvanced{Controller: t.ID, Spec: effects.Token(effects.TokenCard("1/1 green Squirrel")).EntersTapped(), N: 2}.Apply(ctx)
-				}),
+				}), effects.ForTargets(game.TargetPurpose{Slot: 0, Tokens: 2})),
 			effects.ModeDoing("Counter target loyalty ability of a planeswalker.",
 				effects.AbilityOnStack("target loyalty ability of a planeswalker", effects.OldB033LoyaltyAbilityOnStack()),
 				effects.CounterTheModesTarget),
 			effects.ModeDoing("Exile target card from a graveyard.",
 				effects.TargetCardInGraveyard("target card from a graveyard"),
 				effects.ExileTheModesTarget),
-			effects.ModeDoing("Target player gains 3 life.",
+			effects.ModeWithPurpose(effects.ModeDoing("Target player gains 3 life.",
 				effects.TargetPlayer("target player"),
 				func(_ *game.StackItem, ctx *effects.Context, occ int) error {
 					t, ok := effects.ModeTarget(ctx, occ)
@@ -50,7 +50,7 @@ func init() {
 						return nil
 					}
 					return effects.GainLife{Player: t.ID, Amount: 3}.Apply(ctx)
-				}),
+				}), effects.ForTargets(game.TargetPurpose{Slot: 0, LifeGain: 3})),
 		),
 	})
 }
