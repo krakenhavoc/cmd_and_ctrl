@@ -40,3 +40,5 @@ position stays a known miss (its frozen move list has only X=20).
 
 The hook also names X values for a steal bounded by an X paid in mana
 ([#8259](8259-a-steal-bounded-by-x-is-cast-for-the-x-it-needs.md)).
+It also names an X for an activation whose X is paid in energy
+([#8946](8946-an-energy-x-draw-draws-the-hands-room.md)).

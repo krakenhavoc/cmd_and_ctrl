@@ -142,7 +142,9 @@ type Purpose struct {
 	// DrawsIsX is set when its controller draws the spell's X ("draw X
 	// cards": Pull from Tomorrow) (#6593). Draws is then zero, and a
 	// reader takes the X the move names, as Sweep.AmountIsX does.
-	// Declared on the card or a spell's mode only.
+	// Declared on the card, a spell's mode or an activated row whose X
+	// is announced with the activation (#8946: Sphinx of the
+	// Revelation's "Pay X {E}: Draw X cards.").
 	DrawsIsX bool
 	// DrawsCounted is set when the cards its controller draws are a
 	// count taken at resolution, and names what is counted (#6593):

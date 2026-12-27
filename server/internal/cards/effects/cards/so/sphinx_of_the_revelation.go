@@ -30,8 +30,9 @@ func init() {
 			effects.WheneverYouGainLife("Sphinx of the Revelation — you get that many {E}", effects.YouGetThatManyEnergy),
 		},
 		Activated: []effects.ActivatedAbility{{
+			// #8946: the X announced is the cards drawn.
 			Label:   "{W}{U}{U}, {T}, Pay X {E}: Draw X cards.",
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Answers: game.AnswerValue, DrawsIsX: true},
 			Cost:    effects.Plus(effects.ManaCost("{W}{U}{U}"), effects.TapCost(), effects.PayXEnergy()),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)

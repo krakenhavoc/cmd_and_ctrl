@@ -263,6 +263,15 @@ type CardFlowConfig struct {
 	// reads the entry and the target is priced as an undeclared one. On
 	// in DefaultConfig; off in BaselineConfig.
 	PriceTargetDrawsX bool
+	// EnergyXDrawsToRoom asks the enumerator for the X that fills the hand
+	// to its room for an activation that pays X energy to draw X cards
+	// (Sphinx of the Revelation), beside the largest X it announces, and
+	// charges each card past the room a little, so of two X values the
+	// draw prices the same the smaller keeps the energy
+	// (energy_x_draw.go, aiseat.XOfferer, #8946). Off,
+	// `heuristic-without:EnergyXDrawsToRoom`, the one largest X is offered,
+	// as before. On in DefaultConfig; off in BaselineConfig.
+	EnergyXDrawsToRoom bool
 	// SearchPricesEnters adds to a search pick that puts a permanent onto
 	// the battlefield, or into a hand that casts it by its next main, the
 	// card's declared enters purposes, priced as the cast prices them
@@ -594,6 +603,8 @@ func cardFlowDefaults(c *CardFlowConfig) {
 	c.LibraryFloorGatesLands = true
 	// #7959: Blue Sun's Zenith draws the bot its X.
 	c.PriceTargetDrawsX = true
+	// #8946: an energy X draw for the cards the hand holds.
+	c.EnergyXDrawsToRoom = true
 	// #8111: and a search pick its found card's enters purposes.
 	c.SearchPricesEnters = true
 	// #6764: counters, explore and Brainstorm's top card.
@@ -742,6 +753,7 @@ func cardFlowBaseline(c *CardFlowConfig) {
 	c.DrawsKeepNextTurn = false
 	c.LibraryFloorGatesLands = false
 	c.PriceTargetDrawsX = false
+	c.EnergyXDrawsToRoom = false
 	c.SearchPricesEnters = false
 	c.PriceFreeChoiceValue = false
 	c.PriceFreeFaceUp = false

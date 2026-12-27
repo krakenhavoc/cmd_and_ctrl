@@ -1378,7 +1378,7 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 										keywordDivision[k] = id.String()
 									}
 								}
-								e.add(Move{
+								mv := Move{
 									Type:   TypeActivateAbility,
 									Player: e.seat,
 									Kind:   KindActivate,
@@ -1485,7 +1485,10 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 										Strict:            true,
 										AutoTap:           true,
 									}),
-								})
+								}
+								e.add(mv)
+								// #8946: more announcements of an energy-paid X (activation_x_offer.go).
+								e.offerActivationX(mv, ab.Cost)
 							}
 						}
 					}
