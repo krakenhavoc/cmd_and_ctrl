@@ -7521,6 +7521,9 @@ export interface AbilityRowView {
   // #7637: true on a row that triggers only as its own object enters (Gray
   // Merchant of Asphodel). Bot data.
   enters?: true;
+  // #8706: true on a row that triggers on its own object entering beside
+  // another event (Blight Titan's "enters or attacks"). Bot data.
+  own_entry?: true;
   // #7669: the event of the equipped creature an Equipment's triggered row
   // waits for (Sword of the Animist, Sword of Fire and Ice). Bot data.
   host_trigger?: "attacks" | "combat_damage";
