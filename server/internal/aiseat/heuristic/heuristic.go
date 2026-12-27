@@ -592,6 +592,10 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	if !p.cfg.CombatReadsPrevention {
 		in.View = withoutDamageLimits(in.View)
 	}
+	if p.cfg.CombatSeesShields {
+		// #8670: a shielded creature doesn't die in combat.
+		in.View = withCombatShields(in.View)
+	}
 	if !p.cfg.PriceKickedEach {
 		// #7823: a multikicker's payoff reads as it did before.
 		in.View = withoutKickedEach(in.View)

@@ -375,6 +375,13 @@ type AnswerConfig struct {
 	// `heuristic-without:RemovalSeesShields`) the pick is priced as
 	// removed.
 	RemovalSeesShields bool
+	// CombatSeesShields reads a creature with a shield counter (CR
+	// 122.1c) or a live regeneration shield (CR 701.19a) as one combat
+	// damage doesn't kill, wherever combat asks who dies: its
+	// CombatDamageLimit reads as 0 (combat_shields.go, #8670). Off (the
+	// baseline and `heuristic-without:CombatSeesShields`) the bot attacks
+	// into a shielded blocker expecting a trade.
+	CombatSeesShields bool
 	// PriceAnswers reads the answers an activated row declares (ADR
 	// 0142 decision 6, answers.go). In a window with something on the
 	// stack, an untargeted protect, pump or prevent row on a creature
@@ -1422,6 +1429,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.RemovalSeesDeathReturns = true
 	// #8667: and the shield a kill only takes.
 	c.RemovalSeesShields = true
+	// #8670: and combat sees the same shields.
+	c.CombatSeesShields = true
 	c.PriceAnswers = true
 	c.PriceAnswerOnlyRows = true
 	// #7620: a stun is not removal, a life-loss draw waits for combat,
@@ -1482,6 +1491,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.DestroySeesKeptPicks = false
 	c.RemovalSeesDeathReturns = false
 	c.RemovalSeesShields = false
+	c.CombatSeesShields = false
 	// ADR 0142 decision 6: declared answers.
 	c.PriceAnswers = false
 	c.PriceAnswerOnlyRows = false
