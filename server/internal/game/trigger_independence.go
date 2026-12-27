@@ -5000,7 +5000,8 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 		for _, zk := range triggerZones.zonesFor(k) {
 			for _, z := range g.triggerZonesOfKindLocked(zk) {
 				for i := range z.Cards {
-					if triggerZones.declares(CatalogKey(z.Cards[i])) && declaredZoneRowWatches(z.Cards[i], zk, k, counters) {
+					if triggerZones.declares(CatalogKey(z.Cards[i])) && declaredZoneRowWatches(z.Cards[i], zk, k, counters) &&
+						!g.zoneEntryWatchSetAsideLocked(z.Cards[i], zk, k, emits, entries, &typesChange) {
 						return whyCardName(z.Cards[i]), k, true
 					}
 				}
@@ -5064,6 +5065,36 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 		}
 	}
 	return "", "", false
+}
+
+// zoneEntryWatchSetAsideLocked reports whether every row of the card c,
+// sitting in a zone of kind zk, that watches EventETB from there can be
+// set aside for its declared entry filter (entryWatchSetAsideLocked), so
+// the entries the batch makes are none it sees (#8645). Bloodghast's
+// landfall watches from the graveyard, and a battlefield row's filter was
+// read already: without this, Wurmcoil Engine's Wurms read as a land
+// entering under Bloodghast's owner. A card is read as declaredZoneRowWatches
+// reads it, its "you" its owner (CR 108.4), and one the check can't read
+// is never set aside.
+//
+// Caller must hold g.mu.
+func (g *Game) zoneEntryWatchSetAsideLocked(c Card, zk ZoneKind, k EventKind, emits map[EventKind]bool, entries batchEntries, typesChange **boardTypeChange) bool {
+	if k != EventETB || CatalogTriggers == nil || c.SuspendGranted || c.ExileCountdown.Active() {
+		return false
+	}
+	c.Controller = c.Owner
+	triggers := append(TriggersForCard(c), zoneGrantedTriggersOf(&c)...)
+	watching := 0
+	for _, t := range triggers {
+		if !TriggerWatchesFromZone(t, zk) || !triggerWatches(t.Watches, k) {
+			continue
+		}
+		watching++
+		if !g.entryWatchSetAsideLocked(t, &c, emits, entries, typesChange) {
+			return false
+		}
+	}
+	return watching > 0
 }
 
 // declaredZoneRowWatches reports whether the card c, sitting in a zone
