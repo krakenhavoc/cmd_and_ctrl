@@ -401,7 +401,7 @@ function copyFor(c: PendingChoiceView, ctx: ChoiceDockContext): Copy {
       return {
         title: reason || "Choose one",
         tag: "choose one",
-        hint: "Someone else's spell or ability is asking you. Every option is one you can take.",
+        hint: "Every option is one you can take. The game waits until you pick one.",
       };
     case "entry_read_ahead":
       return {
