@@ -338,6 +338,8 @@ export interface DraftView {
   build?: DraftBuild;
   /** The viewer's own deck, once they have one. */
   deck?: DraftDeck;
+  /** In the rounds: the server built that deck, because none was submitted. */
+  deck_auto?: boolean;
   play?: DraftPlay;
 }
 
