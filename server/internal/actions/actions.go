@@ -2029,6 +2029,10 @@ func dispatch(g *game.Game, a Action) error {
 		if p.TurnsOnEmperor() && !game.EmperorOffered {
 			return game.ErrEmperorNotOffered
 		}
+		// ADR 0252 §1: and Star, while StarOffered is false.
+		if p.TurnsOnStar() && !game.StarOffered {
+			return game.ErrStarNotOffered
+		}
 		return g.UpdateSettings(a.Caller, p)
 
 	case TypeCounterSpell:

@@ -65,6 +65,10 @@ func (l *Lobby) UpdateSettings(id, actor uuid.UUID, patch game.SettingsPatch) (g
 	if patch.TurnsOnEmperor() && !emperorOffered {
 		return game.TableSettings{}, game.ErrEmperorNotOffered
 	}
+	// ADR 0252 §1: and Star (game.StarOffered).
+	if patch.TurnsOnStar() && !starOffered {
+		return game.TableSettings{}, game.ErrStarNotOffered
+	}
 	l.mu.Lock()
 	defer l.mu.Unlock()
 
@@ -141,6 +145,10 @@ const twoHeadedGiantOffered = true
 // option (#8523, ADR 0250 §7), which GET /config reports.
 const emperorOffered = game.EmperorOffered
 
+// starOffered is game.StarOffered, the one switch for the Star option
+// (#8524, ADR 0252 §1), which GET /config reports.
+const starOffered = game.StarOffered
+
 // syncFormatLocked copies the table's format and its seat cap from the
 // engine's settings onto the entry's meta (ADR 0222 §1). The engine is
 // the authority; the meta is a cache for the table list and the join
@@ -154,6 +162,8 @@ func syncFormatLocked(entry *gameEntry) {
 	entry.meta.TwoHeadedGiant = settings.TwoHeadedGiant
 	// ADR 0250: and into teams of three around an emperor.
 	entry.meta.Emperor = settings.Emperor
+	// ADR 0252: and five seats, each with two enemies.
+	entry.meta.Star = settings.Star
 	// ADR 0222 §3: and the match length, for a best-of-three.
 	if n := settings.EffectiveBestOf(); n > 1 {
 		entry.meta.BestOf = n
@@ -161,8 +171,8 @@ func syncFormatLocked(entry *gameEntry) {
 	if spec.Format != game.FormatCommander {
 		entry.meta.Format = string(spec.Format)
 	}
-	// The seat cap is the format's, or an Emperor table's six (ADR 0250
-	// §1).
+	// The seat cap is the format's, an Emperor table's six (ADR 0250
+	// §1) or a Star table's five (ADR 0252 §1).
 	if n := settings.SeatCap(); n != game.MaxPlayers {
 		entry.meta.MaxSeats = n
 	}

@@ -200,6 +200,10 @@ type GameMeta struct {
 	// with its emperor in the middle. A cache of the engine's table
 	// settings, like Format.
 	Emperor bool `json:"emperor,omitempty"`
+	// Star is whether the table plays the Star variant (#8524, ADR
+	// 0252): five seats, each player's enemies the two not beside them.
+	// A cache of the engine's table settings, like Format.
+	Star bool `json:"star,omitempty"`
 	// MaxSeats is how many seats the table's format has, omitted at a
 	// four-seat table.
 	MaxSeats int `json:"max_seats,omitempty"`

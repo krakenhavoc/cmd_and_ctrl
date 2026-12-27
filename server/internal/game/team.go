@@ -470,6 +470,11 @@ func (g *Game) lastTeamStandingLocked() bool {
 //
 // Caller must hold g.mu.
 func (g *Game) gameGoesOnWithoutLocked(p *Player) bool {
+	// ADR 0252 §3: at a Star table the departure that completes a
+	// player's pair of enemies ends the game.
+	if g.starQualifiesLocked() {
+		return false
+	}
 	if p == nil || p.Team == 0 || !g.teamsInPlayLocked() {
 		return g.survivingSeatsLocked() > 1
 	}
