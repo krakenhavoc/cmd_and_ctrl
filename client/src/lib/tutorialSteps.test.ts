@@ -48,6 +48,8 @@ import {
   forest,
   marwyn,
   memnite,
+  putBackOrder,
+  putBackPick,
   walker,
   type Board,
 } from "./test/tutorialBoards";
@@ -296,6 +298,46 @@ describe("step 3: read your hand", () => {
     expect(READ_HAND.first!(ctx(board({ step: "upkeep", mulligan: { kept: true } })))).toBeNull();
     expect(READ_HAND.first!(ctx(board({ step: "upkeep" })))).toBeNull();
   });
+
+  // #8917: kept, but a mulligan's cards still go back, and the board
+  // answers nothing until they do.
+  it("detours to the cards a mulligan puts back, then to their order", () => {
+    const kept = { step: "upkeep", mulligan: { kept: true } };
+    const one = READ_HAND.first!(ctx(board({ ...kept, choices: [putBackPick(1)] })))!;
+    expect(copyText(one.title, keys)).toBe("First, put a card back");
+    expect(copyText(one.body, keys)).toContain(`press ${L.chooseCards}`);
+    expect(one.anchor).toEqual({ label: L.actions });
+    const two = READ_HAND.first!(ctx(board({ ...kept, choices: [putBackPick(2)] })))!;
+    expect(copyText(two.title, keys)).toBe("First, put 2 cards back");
+    // The coach republishes a detour only when its id changes (#3006).
+    expect(two.id).not.toBe(one.id);
+    expect(READ_HAND.first!(ctx(board({ ...kept, choices: [putBackOrder] })))?.id).toBe(
+      "put-back-order",
+    );
+    // Steps 4, 7 and 8 share it.
+    const v = ctx(board({ ...kept, choices: [putBackPick(1)] }));
+    for (const s of [PLAY_LAND, CAST_CREATURE, ON_THE_STACK]) expect(s.first!(v)?.id).toBe(one.id);
+    // The bot's own pick is not the viewer's to answer, and a pick to the
+    // bottom later in the game is not a mulligan's.
+    const bots = { ...putBackPick(1), chooser: BOT };
+    expect(READ_HAND.first!(ctx(board({ ...kept, choices: [bots] })))).toBeNull();
+    expect(READ_HAND.first!(ctx(board({ choices: [putBackPick(1)] })))).toBeNull();
+  });
+});
+
+// The discard to hand size holds the turn the same way (#8917).
+describe("the discard to hand size", () => {
+  it("is a detour on every step that would otherwise point at Next or the hand", () => {
+    const v = ctx(board({ step: "cleanup", mine: [forest(), elves()], discard: 1 }));
+    for (const s of [PLAY_LAND, CAST_CREATURE, ON_THE_STACK, WATCH_BOT, RIGHT_CLICK, ATTACK]) {
+      const d = s.first!(v)!;
+      expect(d.id, s.id).toBe("discard:1");
+      expect(d.anchor, s.id).toEqual({ label: L.actions });
+    }
+    const other = board({ step: "cleanup" });
+    other.discard_pending = { [BOT]: 1 };
+    expect(PLAY_LAND.first!(ctx(other))?.id).toBe("to-main");
+  });
 });
 
 describe("step 4: play a land", () => {
@@ -533,7 +575,7 @@ describe("step 9: your commander", () => {
     expect(COMMANDER.hover?.event).toBeUndefined();
     expect(COMMANDER.done).toBeUndefined();
     expect(copyText(COMMANDER.body, keys)).toBe(
-      "Your commander waits here, in the command zone beside your hand. Once your lands can pay for it, click it to cast it.",
+      "Rest the pointer on your commander, in the command zone beside your hand, to read it (on a tablet, press and hold it). Once your lands can pay for it, a click casts it.",
     );
   });
 
@@ -760,6 +802,14 @@ describe("step 13: attack", () => {
   });
 
   const ready = () => elves();
+
+  // #8916: a click on the creature already aims it at the only opponent,
+  // and a click on the portrait then opens the bot's board.
+  it("points at the creature and the dock's attack button, never the portrait", () => {
+    const anchors = anchorsOf(ATTACK, ctx(board({ step: "declare_attackers", mine: [ready()] })));
+    expect(anchors.some((a) => "seatID" in a)).toBe(false);
+    expect(anchors).toContainEqual({ label: L.attackWith.any, within: L.actions });
+  });
 
   it("completes when one of your creatures is attacking", () => {
     const v = board({ step: "declare_attackers", mine: [ready()] });

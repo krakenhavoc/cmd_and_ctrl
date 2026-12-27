@@ -30,8 +30,10 @@ export interface CoverageCard {
   /** Copies in the list. */
   count: number;
   bucket: CoverageBucket;
-  /** Present only on a `caveats` card: its catalogue Caveats sentences. */
+  /** A `caveats` card's catalogue Caveats, or an out-of-scope card's note. */
   caveats?: string[];
+  /** A card C2 has decided not to play (#8353); never requestable. */
+  out_of_scope?: boolean;
 }
 
 export interface CoverageCounts {
@@ -339,14 +341,16 @@ export const BUCKET_BLURBS: Record<CoverageBucket, string> = {
 /**
  * canRequestCards reports whether "Request these cards" should show at
  * all: a check — a link or, since ADR 0095's 2026-09-25 amendment, a
- * pasted list — with at least one manual or unreviewed card. Whether
+ * pasted list — with at least one manual or unreviewed card, not counting
+ * the cards C2 has decided not to play. Whether
  * the VIEWER may press it is a separate question — see the
  * Discord-session check the page makes; the server's 403 is the final
  * word either way.
  */
 export function canRequestCards(report: CoverageReport | null | undefined): boolean {
   if (!report) return false;
-  return report.counts.manual > 0 || report.counts.unreviewed > 0;
+  const outOfScope = report.cards.filter((c) => c.out_of_scope).length;
+  return report.counts.manual > outOfScope || report.counts.unreviewed > 0;
 }
 
 /**

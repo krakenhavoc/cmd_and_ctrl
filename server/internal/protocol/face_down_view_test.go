@@ -345,6 +345,7 @@ func everyFieldCardView(owner string, knowers map[string]bool) CardView {
 		UntapsOnOthersTurns:    true,
 		Auto:                   true,
 		Unimplemented:          true,
+		OutOfScope:             "This card can't be cast here.",
 		MayMakeManaUnautomated: true,
 		// ADR 0153 §5: what an opponent-caused discard does for the card.
 		DiscardByOpponent: "battlefield",
@@ -839,7 +840,7 @@ func TestFaceDownPermanentShipsItsPublicBody(t *testing.T) {
 	// Identity: still gone, and mostly never stamped, because
 	// CatalogKey answers "" for a face-down permanent.
 	if theirs.ScryfallID != "" || theirs.ManaCost != "" || len(theirs.Faces) != 0 ||
-		theirs.Auto || theirs.TargetMode != "" || theirs.Unimplemented || theirs.MayMakeManaUnautomated || theirs.DiscardByOpponent != "" ||
+		theirs.Auto || theirs.TargetMode != "" || theirs.Unimplemented || theirs.OutOfScope != "" || theirs.MayMakeManaUnautomated || theirs.DiscardByOpponent != "" ||
 		len(theirs.ManaAbilities) != 0 || len(theirs.ActivatedAbilities) != 0 {
 		t.Errorf("opponent: the card under the back leaked: %+v", theirs)
 	}

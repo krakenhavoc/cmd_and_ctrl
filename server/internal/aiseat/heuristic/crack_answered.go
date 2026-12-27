@@ -39,15 +39,18 @@ import (
 // guess, and the bot does not price guesses as deaths.
 
 // answeredKillers is how many opponents could kill the bot through home
-// only by first answering one of its blockers.
+// only by first answering one of its blockers: with an ability on their
+// board, or, where the swing holds several lethal attackers, with anything
+// (Config.CrackBackSpare, crack_spare.go, #8700).
 func (p *Policy) answeredKillers(st *state, home []*protocol.CardView) int {
-	if !p.cfg.CrackBackAnswered {
+	if !p.cfg.CrackBackAnswered && !p.cfg.CrackBackSpare {
 		return 0
 	}
 	n := 0
 	for _, o := range st.opps {
 		theirs := st.crackAttackers(o.ID)
-		if !st.crackKills(theirs, home) && st.answeredCrackKills(o.ID, theirs, home) {
+		if (p.cfg.CrackBackSpare && st.needsSpare(p.grownAttackers(st, o.ID, theirs), home)) ||
+			(p.cfg.CrackBackAnswered && !st.crackKills(theirs, home) && st.answeredCrackKills(o.ID, theirs, home)) {
 			n++
 		}
 	}
@@ -55,10 +58,15 @@ func (p *Policy) answeredKillers(st *state, home []*protocol.CardView) int {
 }
 
 // swingOpensAnswer reports whether seat can answer a blocker out of home
-// and kill the bot with theirs, when it could not with every creature the
+// and kill the bot with theirs, or leaves no spare against several lethal
+// attackers (#8700), when it could not with every creature the
 // bot has untapped now still home.
 func (st *state) swingOpensAnswer(seat string, theirs, home []*protocol.CardView) bool {
-	if !st.crackAnswered || !st.answeredCrackKills(seat, theirs, home) {
+	opens := func(home []*protocol.CardView) bool {
+		return (st.crackAnswered && st.answeredCrackKills(seat, theirs, home)) ||
+			(st.crackSpare && st.needsSpare(theirs, home)) // #8700
+	}
+	if !opens(home) {
 		return false
 	}
 	var all []*protocol.CardView
@@ -68,7 +76,7 @@ func (st *state) swingOpensAnswer(seat string, theirs, home []*protocol.CardView
 			all = append(all, c)
 		}
 	}
-	return !st.crackKills(theirs, all) && !st.answeredCrackKills(seat, theirs, all)
+	return !st.crackKills(theirs, all) && !opens(all)
 }
 
 // crackAttackers is the creatures the crack-back has seat swing.

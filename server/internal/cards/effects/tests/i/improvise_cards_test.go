@@ -1,6 +1,7 @@
 package testsi
 
 import (
+	"encoding/json"
 	"strings"
 	"testing"
 
@@ -290,10 +291,10 @@ func TestSlyRequisitionerMakesAServoWhenANontokenArtifactDies(t *testing.T) {
 	}
 }
 
-// The bot enumerator prices the printed cost and offers no tap payments,
-// as for convoke: improvise artifacts alone do not make a spell castable
-// in its move list.
-func TestEnumeratorOffersNoImproviseTaps(t *testing.T) {
+// The move list offers an improvise payment only where mana alone can't
+// pay (#7706): five artifacts cast a {5} spell with no mana, and once the
+// pool holds {5} the cast taps nothing.
+func TestEnumeratorOffersImproviseTapsOnlyWhenManaCantPay(t *testing.T) {
 	g, me, _ := effectstest.TapTable(t)
 	effectstest.ImpArtifacts(g, me.ID, 5)
 	card := effectstest.HandCardOf(g, me, "Foundry Assembler", "Artifact Creature — Assembly-Worker", "{5}", foundryAssemblerOracle)
@@ -306,11 +307,23 @@ func TestEnumeratorOffersNoImproviseTaps(t *testing.T) {
 		}
 		return out
 	}
-	if got := cast(); len(got) != 0 {
-		t.Fatalf("a cast was enumerated with no mana, paid by artifacts alone: %v", got)
+	got := cast()
+	if len(got) == 0 {
+		t.Fatal("no cast enumerated for a {5} spell five improvising artifacts pay")
+	}
+	for _, m := range got {
+		var p struct {
+			TapIDs []string `json:"tap_ids"`
+		}
+		if err := json.Unmarshal(m.Params, &p); err != nil {
+			t.Fatal(err)
+		}
+		if len(p.TapIDs) != 5 {
+			t.Errorf("the cast taps %d artifacts, want 5: %s", len(p.TapIDs), m.Params)
+		}
 	}
 	effectstest.FillPoolColored(me, "C", 5)
-	got := cast()
+	got = cast()
 	if len(got) == 0 {
 		t.Fatal("no cast enumerated once the printed cost is payable")
 	}

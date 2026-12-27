@@ -16,7 +16,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{B/G}{B/G}: Exile target card from a graveyard. You gain 1 life.",
-			Purpose: game.Purpose{Answers: game.AnswerGraveyard},
+			Purpose: effects.WithAnswers(effects.ForTargets(effects.ExilesFromGraveyard(0, "")), game.AnswerGraveyard),
 			Cost:    effects.ManaCost("{B/G}{B/G}"),
 			Targets: effects.TargetCardInGraveyard("target card from a graveyard"),
 			Effect: func(g *game.Game, item *game.StackItem) error {

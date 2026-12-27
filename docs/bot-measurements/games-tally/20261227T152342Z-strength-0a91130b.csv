@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-27T15:23:42Z,strength,wt/8223@95a003fb22b8,"boros-voltron,mono-white-weenie,lcc-veloci-ramp-tor,mardu-vampires;lcc-blood-rites,blc-squirreled-away,boros-voltron,lcc-ahoy-mateys;mono-green-stompy,wubrg-dragons,boros-voltron,lcc-explorers-of-the-deep",4,12,0,heuristic vs heuristic-without:OwnFlickerChargesLoss

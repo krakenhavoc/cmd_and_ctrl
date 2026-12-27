@@ -34,7 +34,16 @@ import {
 } from "./labels";
 import { anchorsOf, type Anchor, type StepContext } from "./tutorial";
 import { TUTORIAL_STEPS } from "./tutorialSteps";
-import { auto, board, ctx, elves, forest, type Roll } from "./test/tutorialBoards";
+import {
+  auto,
+  board,
+  ctx,
+  elves,
+  forest,
+  putBackOrder,
+  putBackPick,
+  type Roll,
+} from "./test/tutorialBoards";
 import { HINTS } from "./hints";
 import type { Hint } from "./hints/hint";
 import { FIXTURE_HINTS, hintContexts } from "./test/hintContexts";
@@ -101,6 +110,10 @@ function contexts(): StepContext[] {
   for (const roll of rolls) out.push(ctx(board({ hand: [], step: "untap", roll })));
   // The opening hand still to keep, and kept (steps 4 and 7).
   for (const kept of [false, true]) out.push(ctx(board({ step: "upkeep", mulligan: { kept } })));
+  // The cards a mulligan puts back, and the discard to hand size.
+  for (const c of [putBackPick(1), putBackPick(2), putBackOrder])
+    out.push(ctx(board({ step: "upkeep", mulligan: { kept: true }, choices: [c] })));
+  out.push(ctx(board({ step: "cleanup", discard: 1 })));
   // A creature the server lists a cast for, with mana in the pool
   // (step 10's "one more creature", step 13's "spend your mana").
   const castable = elves();

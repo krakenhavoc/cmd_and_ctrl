@@ -192,7 +192,7 @@ func (g *Game) autoTapCostedAbilitiesGatedFor(asker uuid.UUID, source Card, gate
 	var out []autoTapCandidate
 	for i := range abilities {
 		o := origins.At(i)
-		if o.Borrowed && o.Lent != nil && o.Lent.EachOncePerTurn {
+		if o.lentOncePerTurn() {
 			continue
 		}
 		cost, ok := g.autoTapCostedCost(asker, source, abilities[i], gate)

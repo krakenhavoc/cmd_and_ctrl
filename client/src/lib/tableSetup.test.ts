@@ -2,15 +2,20 @@
 // form, what the last setup says, the order tablemates are offered in,
 // and the wire calls behind them.
 
+import { readFileSync } from "node:fs";
+
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { applyLastSetup, createGame, fetchLastDeck, fetchMySetup } from "./api";
+import { L } from "./labels";
 import { setSession, type Session } from "./session";
 import {
+  SETUP_LINES,
   canCreateTables,
   orderTablemates,
   setupResultMessage,
   setupSummary,
+  type SetupSettings,
   type TableSetup,
 } from "./tableSetup";
 import { canInviteTablemates, type Tablemate } from "./tablemates";
@@ -101,6 +106,83 @@ describe("setupSummary", () => {
           commander_damage: 21,
           bot_pace: "normal",
           allow_spawn: false,
+        },
+        bots: [],
+        tablemates: [],
+      }),
+    ).toBe("no bots");
+  });
+});
+
+// #8975: every setting a setup carries, turned on, and what the line then
+// says; "" for one that is deliberately not said.
+const ON: Record<string, [SetupSettings, string]> = {
+  format: [{ format: "standard", starting_life: 20 }, "Standard"],
+  best_of: [{ best_of: 3 }, L.matchBestOfThree],
+  two_headed_giant: [{ two_headed_giant: true }, L.twoHeadedGiantSetting],
+  emperor: [{ emperor: true }, L.emperorSetting],
+  planechase: [{ planechase: true }, L.planechaseSetting],
+  archenemy: [{ archenemy: -1 }, L.archenemySetting],
+  vanguard: [{ vanguard: true }, L.vanguardSetting],
+  ranks: [{ ranks: true }, L.ranksSetting],
+  casual: [{ casual: true }, L.casualSetting],
+  starting_life: [{ starting_life: 30 }, "starting life 30"],
+  commander_damage: [{ commander_damage: 15 }, "commander damage 15"],
+  bot_pace: [{ bot_pace: "slow" }, "slow table pace"],
+  allow_spawn: [{ allow_spawn: true }, "spawning on"],
+  free_mulligans: [{ free_mulligans: 1 }, "1 free mulligan"],
+  undo_limit: [{ undo_limit: 3 }, ""],
+  undo_scope: [{ undo_scope: "host_any" }, ""],
+  away_after: [{ away_after: 0 }, ""],
+};
+
+describe("setupSummary and the table options (#8975)", () => {
+  // The setup is the server's SettingsPatch, so its fields are the list.
+  const src = readFileSync("../server/internal/game/settings.go", "utf8");
+  const body = /type SettingsPatch struct \{([\s\S]*?)\n\}/.exec(src)?.[1] ?? "";
+  const wire = [...body.matchAll(/`json:"(\w+),omitempty"`/g)].map((m) => m[1]);
+
+  it("knows every setting the server puts in a setup", () => {
+    expect(wire).toContain("best_of");
+    expect(Object.keys(SETUP_LINES).sort()).toEqual([...wire].sort());
+    expect(Object.keys(ON).sort()).toEqual([...wire].sort());
+  });
+
+  it.each(Object.entries(ON))("says %s", (_key, [settings, said]) => {
+    const parts = setupSummary({ settings, bots: [], tablemates: [] }).split(" · ");
+    expect(parts.filter((p) => p !== "no bots")).toEqual(said ? [said] : []);
+  });
+
+  it("leads with the format and the options, then the bots, then the rest", () => {
+    expect(
+      setupSummary({
+        settings: {
+          format: "standard",
+          starting_life: 25,
+          best_of: 3,
+          planechase: true,
+          casual: true,
+        },
+        bots: [{ tier: "random", deck_id: "", name: "Robo" }],
+        tablemates: [],
+      }),
+    ).toBe(
+      "Standard · Best of three · Planechase · Casual: any card · 1 bot: Robo (random) · starting life 25",
+    );
+  });
+
+  it("says nothing for options that are off", () => {
+    expect(
+      setupSummary({
+        settings: {
+          best_of: 1,
+          archenemy: 0,
+          planechase: false,
+          vanguard: false,
+          ranks: false,
+          two_headed_giant: false,
+          emperor: false,
+          casual: false,
         },
         bots: [],
         tablemates: [],

@@ -3,6 +3,7 @@ import {
   bestOfSetting,
   clockText,
   deckProblem,
+  gameFinished,
   gameOfText,
   lastGameText,
   mainOf,
@@ -61,6 +62,15 @@ describe("a table's match", () => {
     expect(sideboardingOf({})).toBeNull();
     expect(matchOf({ match })).toBe(match);
     expect(sideboardingOf({ match })).toBe(sb);
+  });
+
+  it("knows a finished game from one in play", () => {
+    expect(gameFinished({ state: "active" })).toBe(false);
+    expect(gameFinished({ state: "active", match: { ...match, sideboarding: undefined } })).toBe(
+      false,
+    );
+    expect(gameFinished({ state: "active", match })).toBe(true);
+    expect(gameFinished({ state: "ended" })).toBe(true);
   });
 
   it("says the score, the game and the last result", () => {

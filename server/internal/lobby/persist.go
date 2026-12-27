@@ -358,7 +358,12 @@ func (l *Lobby) startWatchLocked(entry *gameEntry) {
 		return
 	}
 	entry.watching = true
-	go l.watchContained(entry, func() { l.watchEnd(entry) })
+	done := make(chan struct{})
+	entry.watchDone = done
+	go func() {
+		defer close(done)
+		l.watchContained(entry, func() { l.watchEnd(entry) })
+	}()
 }
 
 // dropEntryLocked removes an entry from the registry and stops its

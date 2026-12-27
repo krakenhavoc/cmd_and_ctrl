@@ -104,6 +104,21 @@ func (p *Policy) graveyardExileHold(st *state, cp activateParams) (float64, stri
 		return emptyActivation, "activate: hold the graveyard exile, no graveyard is worth it yet", true
 	}
 	v += st.w.Hand * float64(row.Purpose.Draws)
+	// #8220 (graveyard_exile_payoffs.go): and what the owners' permanents
+	// deal the bot for the cards leaving.
+	leaving := map[string][]*protocol.CardView{}
+	for _, id := range seats {
+		if s := st.seatByID(id); s != nil {
+			for j := range s.Graveyard.Cards {
+				leaving[id] = append(leaving[id], &s.Graveyard.Cards[j])
+			}
+		}
+	}
+	cost, refuse := p.graveyardLeaveCost(st, leaving)
+	if refuse {
+		return v + suicideValue, "activate: the graveyards it exiles would kill the bot", true
+	}
+	v -= cost
 	return v, "activate: the graveyards it exiles", true
 }
 

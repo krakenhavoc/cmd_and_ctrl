@@ -126,6 +126,30 @@ describe("commanders on a tombstone", () => {
     expect(commanderNames(view, seat())).toEqual([]);
   });
 
+  it("names the Oathbreaker and never its signature spell (#8972)", () => {
+    const spell = card("Lightning Bolt", { is_commander: true, is_signature_spell: true });
+    const walker = card("Chandra", { is_commander: true });
+    expect(commanderNames(gameView(), seat({ command: zone([spell, walker]) }))).toEqual([
+      "Chandra",
+    ]);
+    // The Oathbreaker in play: the spell alone in the command zone is still
+    // not a commander, flagged or not.
+    const inPlay = gameView({ battlefield: zone([walker]) });
+    expect(commanderNames(inPlay, seat({ command: zone([spell]) }))).toEqual(["Chandra"]);
+    // And the spell on the stack is not one either.
+    const cast = gameView({ battlefield: zone([walker]), stack: zone([spell]) });
+    expect(commanderNames(cast, seat())).toEqual(["Chandra"]);
+    // A final board that lists cards but no names.
+    expect(
+      finalBoardCommanders({
+        command: [
+          fcard("Lightning Bolt", { is_commander: true, is_signature_spell: true }),
+          fcard("Chandra", { is_commander: true }),
+        ],
+      }),
+    ).toEqual(["Chandra"]);
+  });
+
   it("names a commander a fresh client never saw, from the final board (#4547)", () => {
     // A spectator, or a player on a new device, opens the game after Pia
     // left: no earlier frame, nothing remembered, and her zones are empty

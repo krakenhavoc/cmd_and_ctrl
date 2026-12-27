@@ -4736,6 +4736,12 @@ type CardView struct {
 	// panel and the stack, not as a permanent board badge, which on
 	// a real battlefield would be most of the cards on the table.
 	Unimplemented bool `json:"unimplemented,omitempty"`
+	// OutOfScope is the sentence a player is told about a card C2 has
+	// decided not to play (#8353, game.OutOfScope): the Un cards whose
+	// mana is a half or infinite. The hover/inspect panel shows it in
+	// place of the unimplemented line. Absent for every other card, and
+	// cleared with Unimplemented on a redacted or face-down card.
+	OutOfScope string `json:"out_of_scope,omitempty"`
 	// MayMakeManaUnautomated (#2258, ADR 0118 decision 8) marks a
 	// card whose printed text has a mana ability the catalog does not
 	// run: Unimplemented and a printed "Add {X}" clause. Smart
@@ -7307,6 +7313,16 @@ type ManaAbilityView struct {
 	// nothing now (AddsNoMana). Describes the board as it is now.
 	// Stamped by stampManaIdentity, the pass with a game handle.
 	ProducesNow string `json:"produces_now,omitempty"`
+	// AutoTapSkips marks a row the auto-tapper never plans, whatever the
+	// board and the payment (#8121, game.AutoTapNeverPlansRow, the test the
+	// tapper itself makes): a rider it cannot read (Hourglass of the Lost's
+	// "{T}: Add {W}. Put a time counter on this artifact.") or a cost or an
+	// output that asks the player something (Ashnod's Altar, Spectral
+	// Searchlight, an exert). The row can still be activated by hand. The
+	// cast gate and auto-pay count no mana from it. Absent does not promise
+	// a plan: the other fields say what the board rules out now. From the
+	// catalog's row alone, in every zone the row is published in.
+	AutoTapSkips bool `json:"auto_tap_skips,omitempty"`
 }
 
 // TurnView is the wire representation of the turn cursor. PriorityHolder
@@ -9376,6 +9392,16 @@ func castStampsBaseFor(g *game.Game, caster uuid.UUID, c *CardView, f castFace, 
 	}
 	if !tc.Empty() {
 		out.TapCost = viewOfTapCost(g, caster, f.manaCost, tc)
+		// #7734: a plain convoke or improvise is capped by the total cost
+		// after the board's modifiers, as CastSpell caps it, priced for
+		// the default announcement out of this zone. So a Thalia's {1} is
+		// in the picker's cap and a Goblin Electromancer's {1} off is not. A
+		// cast that can't be priced without a claim keeps the printed cap.
+		if haveLive && !tc.HasChain() && tc.Extra == "" && !tc.InCost {
+			if n, ok := g.CastTapBudgetForEffect(caster, live, game.CastSpellParams{FromZone: delveZoneWire(kind), Face: f.index}); ok {
+				out.TapCost.Max = n
+			}
+		}
 	}
 	// ADR 0100 §4: delve. The options walk is the engine's own
 	// (DelveOptionsForEffect) and the hint is CastPrice.DelveBudget for
@@ -9434,6 +9460,10 @@ func castStampsBaseFor(g *game.Game, caster uuid.UUID, c *CardView, f castFace, 
 			// opened the zone — but the bit itself is derived below,
 			// once, out of this refusal and the price list together.
 			out.CantCast = cantCastReason(err)
+		} else if oos, ok := game.OutOfScope(gated.OracleID); ok && oos.CantCast {
+			// #8353: CastSpell refuses its cost (ErrUnparseableCost), so
+			// the card says why instead of offering a cast.
+			out.CantCast = oos.Note
 		}
 	}
 	// ADR 0109 §4: a LAND asks the land-play gate instead (CR 305.1: a
@@ -10244,7 +10274,9 @@ func viewOfLegalTargets(lt game.LegalTargets, spec *game.TargetSpec) *LegalTarge
 // the cost the cast will actually owe, because the alternative cost
 // and the commander tax are not chosen yet when a hand snapshot is
 // built. It is an affordance, not the gate — the server re-derives
-// the real budget at announce and rejects an over-tap there.
+// the real budget at announce and rejects an over-tap there. #7734: for
+// a plain convoke or improvise the caller replaces it with the engine's
+// budget for the default announcement (game.CastTapBudgetForEffect).
 //
 // Caller must hold g.mu.
 func viewOfTapCost(g *game.Game, caster uuid.UUID, manaCost string, tc *game.TapPermanentsCost) *TapCostView {
@@ -15860,6 +15892,7 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	// same reason as the cost fields above rather than because
 	// anyone could read much from it.
 	out.Unimplemented = false
+	out.OutOfScope = ""
 	out.MayMakeManaUnautomated = false
 	// ADR 0153: "put onto the battlefield when an opponent makes you
 	// discard it" names a creature card as loudly as its text does.
@@ -16334,6 +16367,7 @@ func viewOfCardPtrIDs(c *game.Card, ids *idStrings) CardView {
 		TextBoxFrom:            c.TextBoxFrom(),
 		TextChanges:            c.TextChanges(),
 		Unimplemented:          game.UnimplementedOf(c),
+		OutOfScope:             outOfScopeNote(c),
 		MayMakeManaUnautomated: game.MayMakeManaUnautomatedOf(c),
 		// #992: `target_mode` is the one announce field this
 		// function stamps, because it is a pure catalog read and
@@ -18273,6 +18307,7 @@ func viewOfManaAbilitiesFromZone(c *game.Card, zone game.ZoneKind) []ManaAbility
 			Produced:        a.Produced,
 			AnyPlayer:       a.AnyPlayer,
 			ChosenPlayer:    a.ChosenPlayerAdds,
+			AutoTapSkips:    game.AutoTapNeverPlansRow(a, origins.At(i)),
 		})
 	}
 	return out

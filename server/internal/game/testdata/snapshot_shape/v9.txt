@@ -134941,6 +134941,7 @@ seats[].finalBoard.battlefield[].counters{}	number:int
 seats[].finalBoard.battlefield[].faceDown	bool
 seats[].finalBoard.battlefield[].instanceId	custom(uuid.UUID)
 seats[].finalBoard.battlefield[].isCommander	bool
+seats[].finalBoard.battlefield[].isSignatureSpell	bool
 seats[].finalBoard.battlefield[].isToken	bool
 seats[].finalBoard.battlefield[].layout	string
 seats[].finalBoard.battlefield[].name	string
@@ -134959,6 +134960,7 @@ seats[].finalBoard.command[].counters{}	number:int
 seats[].finalBoard.command[].faceDown	bool
 seats[].finalBoard.command[].instanceId	custom(uuid.UUID)
 seats[].finalBoard.command[].isCommander	bool
+seats[].finalBoard.command[].isSignatureSpell	bool
 seats[].finalBoard.command[].isToken	bool
 seats[].finalBoard.command[].layout	string
 seats[].finalBoard.command[].name	string
@@ -134979,6 +134981,7 @@ seats[].finalBoard.exile[].counters{}	number:int
 seats[].finalBoard.exile[].faceDown	bool
 seats[].finalBoard.exile[].instanceId	custom(uuid.UUID)
 seats[].finalBoard.exile[].isCommander	bool
+seats[].finalBoard.exile[].isSignatureSpell	bool
 seats[].finalBoard.exile[].isToken	bool
 seats[].finalBoard.exile[].layout	string
 seats[].finalBoard.exile[].name	string
@@ -134997,6 +135000,7 @@ seats[].finalBoard.graveyard[].counters{}	number:int
 seats[].finalBoard.graveyard[].faceDown	bool
 seats[].finalBoard.graveyard[].instanceId	custom(uuid.UUID)
 seats[].finalBoard.graveyard[].isCommander	bool
+seats[].finalBoard.graveyard[].isSignatureSpell	bool
 seats[].finalBoard.graveyard[].isToken	bool
 seats[].finalBoard.graveyard[].layout	string
 seats[].finalBoard.graveyard[].name	string
@@ -135015,6 +135019,7 @@ seats[].finalBoard.hand[].counters{}	number:int
 seats[].finalBoard.hand[].faceDown	bool
 seats[].finalBoard.hand[].instanceId	custom(uuid.UUID)
 seats[].finalBoard.hand[].isCommander	bool
+seats[].finalBoard.hand[].isSignatureSpell	bool
 seats[].finalBoard.hand[].isToken	bool
 seats[].finalBoard.hand[].layout	string
 seats[].finalBoard.hand[].name	string

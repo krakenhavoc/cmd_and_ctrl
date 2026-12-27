@@ -1082,6 +1082,11 @@ A pasted list may name at most 2,000 cards in total (400 past that).
   (`server/internal/deckcoverage`):
   - `manual`: prints rules the engine will not run. Exactly
     `game.Unimplemented`, the bit behind the stack's `manual` chip.
+    A card C2 has decided not to play (#8353: Little Girl, Mons's Goblin
+    Waiters, Mox Lotus and Urza's Fun House, whose mana is a half or
+    infinite) is `manual` too, with `out_of_scope: true` and one
+    `caveats` sentence saying what it can't do. A deck request never
+    lists it.
   - `unreviewed`: catalogued, but not audited against its text.
   - `caveats`: catalogued with declared simplifications. `caveats` is
     the catalogue's player-facing sentences.
@@ -1954,6 +1959,11 @@ instead (same shape, each carrying `archived_at`), so the default
 answer to "what tables are there" does not grow without bound as old
 games pile up.
 
+A session with no account (a guest seat or a guest spectator) gets only the
+table it is at, in both lists ([#8943](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8943)).
+A practice table and a draft match are never listed, so a guest there gets an
+empty list.
+
 **Response 200**
 
 ```json
@@ -2028,7 +2038,9 @@ seat holds as the hint: `scryfall_id` is a printing with an image, for
 when none resolves; `color_identity` is `[]` for a colourless commander
 and `null` for a name the card index does not know. The seat's
 `color_identity` is their union in WUBRG order, absent for a colourless
-deck. Neither is sent with no card index, or before a deck is in.
+deck. Neither is sent with no card index, or before a deck is in. An
+Oathbreaker deck's seat names its Oathbreakers alone, never a signature
+spell (#8972).
 
 While any seat's deck lists Command From the Shadows (a conspiracy that
 keeps every commander secret until its first cast, S10-03), each seat's
@@ -2488,8 +2500,7 @@ nothing else. For a signed-in caller it *additionally*:
   fetcher returned, rendered as plain text (`source_format: "text"`),
   with the canonical link beside it in `decks.source_url`. Re-seating it
   re-parses the stored list and never calls the network; fetching it
-  again from the link is a later, explicit action. Saving the same name
-  from pasted text clears the link.
+  again from the link is a later, explicit action.
 - **Saves only a deck the caller seats at their own seat** ([ADR
   0112](decisions/0112-signed-in-home-player-mode-and-one-decks-page.md)
   §3 item 8): the session's game and seat must be the path's game and
@@ -2502,22 +2513,27 @@ nothing else. For a signed-in caller it *additionally*:
   leaves the seat's `deck_id` empty, clearing a previous one if there
   was one.
 - **The 200-deck cap (ADR 0110 section 6).** A signed-in caller keeps at
-  most 200 decks. The 201st *new* deck is not saved (updating a deck by
-  name is never refused), the upload still succeeds and seats the deck,
+  most 200 decks. The 201st *new* deck is not saved (seating one that is
+  already saved is never refused), the upload still succeeds and seats the deck,
   and the response carries `library_note`, a player sentence saying the
   library is full and to delete a deck on `#/decks`.
 
-**The update rule:** a caller's existing deck with the **same name**
-is updated in place — `source_text`, `source_format`, `commanders`,
-`card_count` and `updated_at` all overwrite the stored row, the
-`decks.id` does not change, and no duplicate row is created. Anything
-else (a new name, or no existing deck by that name) inserts a new row.
-`name` is the parsed deck's name (Moxfield exports carry one); a
-plain-text paste has none (`ParseText` has nowhere to put one), so it
-falls back to the deck's first commander's name. Two different
-plain-text pastes with the same commander and no other name therefore
-collide under this rule — rename one to keep both, the same as two
-Moxfield exports named identically would.
+**A deck seated here never replaces a different saved deck** (#8953). Its
+name is the parsed deck's name (Moxfield exports carry one). A plain-text
+paste has none (`ParseText` has nowhere to put one), so it is named for
+its commanders. Among the caller's decks called that, or that with a
+number after it ("Kenrith (2)"):
+
+- one with the **same list** is that deck: its row is updated in place
+  (same `decks.id`) and it keeps its name and its link;
+- else one with the **same link** is that deck, and takes the list the
+  link gives now;
+- else a new row is inserted, under the first of those names that is
+  free. If that is a numbered one, `library_note` tells the player what
+  the deck was saved as.
+
+Saving over a deck on purpose is `POST /me/decks`, where the button says
+"Replace" first, and `POST /me/decks/{id}/update`.
 
 A save (or setting the seat's `deck_id`) that fails for its own
 reasons (a transient store error) is logged and does **not** fail the
@@ -7411,13 +7427,16 @@ Each entry in a game's `players` (and the lobby's `GET /games`) may carry:
 
 Link Discord to a seat you already hold (S34 sub-PR 4, carried over
 from S12.5 [#59](https://github.com/krakenhavoc/cmd_and_ctrl/issues/59)).
-A navigation from the in-game menu: the server answers **302** to
+A navigation from the in-game menu, or, for a guest seat, from Tables or
+the site header's account menu (#8942): the server answers **302** to
 Discord's consent screen, always with `prompt=consent` (ADR 0110 §2
 item 4: it attaches an account to a seat, so the person sees which
 account it is), and the callback comes back to the same seat. Works
 in any game state. A guest who signs in mid-game becomes that seat's
 user, and a seat already linked to one Discord account can be moved
-to another.
+to another. The client does not offer it at a practice table (#8941):
+leaving that page ends the game and its session, so there is no seat
+to come back to.
 
 Needs a `player` session (401 without a session, 403 for any other
 role). Optional `?game=<uuid>`: when present it must be the session's

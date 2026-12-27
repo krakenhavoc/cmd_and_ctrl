@@ -617,8 +617,10 @@ type gameEntry struct {
 
 	// watching is set once watchEnd runs for this entry; stop is
 	// closed when the entry leaves l.games, which ends the watcher.
-	watching bool
-	stop     chan struct{}
+	// watchDone is closed once the watcher has ended.
+	watching  bool
+	stop      chan struct{}
+	watchDone chan struct{}
 
 	// practice marks the tutorial's practice table (practice.go, ADR
 	// 0076 §2.2): unlisted, never written to the store, reaped when

@@ -2879,7 +2879,7 @@
                                         isRevealPick ||
                                         isPermanentPick ||
                                         isRingBearer
-                                      ? "Choose"
+                                      ? L.chooseCards
                                       : isRevealedVariant && none && pickMin === 0
                                         ? "Choose nothing"
                                         : "Confirm";
