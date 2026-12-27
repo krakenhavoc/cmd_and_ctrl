@@ -165,6 +165,10 @@ func (p *Policy) noteAttackOffers(st *state, moves []legal.Move) {
 		offers[ap.Target][ap.Attacker] = true
 	}
 	st.attackOffers = offers
+	if m := st.crackMemory; m != nil {
+		// #8623: the kill they remember read the offers before these.
+		m.openedBases, m.opened = nil, nil
+	}
 }
 
 // offeredAttack reports whether creature id may join an attack at seat

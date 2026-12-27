@@ -387,3 +387,27 @@ func TestAMatchSurvivesARestartDuringSideboarding(t *testing.T) {
 		t.Errorf("score after the restart: %d-%d, want 1-0", m.Wins(alice), m.Wins(bob))
 	}
 }
+
+// A match the admin reopened still has its between-games timer (#7897
+// kept watchEnd alive past the end, #8260).
+func TestTheTimerRunsInAReopenedMatch(t *testing.T) {
+	l, _ := newDurableLobby(t, t.TempDir())
+	meta, alice, bob := startMatch(t, l, "Reopened")
+	room := l.RoomOf(meta.ID)
+	concedeGame(t, room, bob)
+	readyBoth(t, room, alice, bob)
+	concedeGame(t, room, bob)
+	waitFor(t, func() bool { _, _, _, ended := recorded(t, l, meta.ID); return ended })
+	undoPastTheEnd(t, l, meta.ID)
+	concedeGame(t, room, alice)
+	if !room.Game.SideboardingOpen() {
+		t.Fatal("no sideboarding window after the reopened game")
+	}
+	if _, _, err := room.ApplyExternal(func() error {
+		room.Game.SetSideboardingDeadlineForTest(time.Now().Add(20 * time.Millisecond))
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	waitFor(t, func() bool { return room.Game.MatchGameNumber() >= 3 })
+}

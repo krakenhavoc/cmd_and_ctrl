@@ -460,6 +460,21 @@ func TestResultsAndStandings(t *testing.T) {
 	if d.MatchRound() != 2 {
 		t.Fatalf("round = %d after round 1's last result", d.MatchRound())
 	}
+	// A correction replaces it, and pairs nothing.
+	rounds := d.MatchRound()
+	if err := d.CorrectMatch(n[0].Round, n[0].Index, other, 2, 0); !errors.Is(err, ErrNoSuchMatch) {
+		t.Fatalf("a corrected winner outside the match: %v", err)
+	}
+	if err := d.CorrectMatch(n[0].Round, n[0].Index, n[0].A, 2, 0); err != nil {
+		t.Fatal(err)
+	}
+	st = d.Standings()
+	if a, b := st[n[0].A], st[n[0].B]; a.Wins != 1 || a.Losses != 0 || b.Wins != 0 || b.Losses != 1 {
+		t.Fatalf("corrected standings = %+v", st)
+	}
+	if d.MatchRound() != rounds {
+		t.Fatalf("a correction moved the draft from round %d to %d", rounds, d.MatchRound())
+	}
 }
 
 // A person may leave after any round, or during one: the seat is a bot

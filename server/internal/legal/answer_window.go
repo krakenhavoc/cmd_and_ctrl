@@ -404,6 +404,10 @@ type answerWindow struct {
 	// cast of a permanent that pays out on that search matches
 	// (searchPunisherVerdict).
 	oppSearchOnTop bool
+	// combatWaits is set when the combat waits for the stack (#7852,
+	// #7924, combatWaitsForStack): readCombat matched nothing, and a
+	// ninjutsu waits with it.
+	combatWaits bool
 	// surviveTargets holds the seat's permanents that an opponent's item
 	// on the stack targets with something indestructible or regeneration
 	// can stop (#7396, survivableTarget): a destroy, damage, a toughness
@@ -669,7 +673,7 @@ func ownTopTrigger(g *game.Game, seat uuid.UUID) uuid.UUID {
 // for, and smart auto-pass passed the step and the ninjutsu with it. Any
 // other move keeps `v`.
 func (w *answerWindow) ninjutsuVerdict(ninjutsu bool, v *bool) *bool {
-	if !ninjutsu || !w.ownUnblocked {
+	if !ninjutsu || !w.ownUnblocked || w.combatWaits {
 		return v
 	}
 	yes := true
@@ -888,13 +892,20 @@ func slotOnlyRedirects(purposes *game.TargetPurposes, slot int) bool {
 // only when one of its picks is an opponent's item that targets the
 // seat, a permanent it controls, or a spell or ability it controls
 // (oppTargetsYours) and that no item of the seat's on the stack already
-// targets (ownAims: the redirect it would add is already on its way). A
-// move that carries no verdict (one that declares
-// `remove`, as Deflecting Swat and Misdirection do: the owner's Q1)
-// keeps none. Every other move keeps v.
+// targets (ownAims: the redirect it would add is already on its way).
+//
+// A move that carries no verdict (one that declares `remove`, as
+// Deflecting Swat and Misdirection do: the owner's Q1) keeps none while
+// any item on the stack has a target. With none that does, it is false
+// when changing targets is all it does (#8085, the owner's decision of
+// 2026-12-25). Every other move keeps v.
 func (w *answerWindow) redirectVerdict(g *game.Game, targets []game.TargetRef, purposes *game.TargetPurposes, v *bool) *bool {
 	if v == nil {
-		return v
+		if !onlyRedirects(g, targets, purposes) || stackHasTarget(g) {
+			return v
+		}
+		no := false
+		return &no
 	}
 	onStack := false
 	now := false
@@ -914,6 +925,28 @@ func (w *answerWindow) redirectVerdict(g *game.Game, targets []game.TargetRef, p
 		return v
 	}
 	return &now
+}
+
+// onlyRedirects reports whether every target of a move is a spell or
+// ability on the stack in a slot that only redirects it (#8085).
+func onlyRedirects(g *game.Game, targets []game.TargetRef, purposes *game.TargetPurposes) bool {
+	for _, r := range targets {
+		if r.Kind != game.TargetCard || !targetsStackObject(g, []game.TargetRef{r}) || !slotOnlyRedirects(purposes, r.Slot) {
+			return false
+		}
+	}
+	return len(targets) > 0
+}
+
+// stackHasTarget reports whether any item on the stack, whoever controls
+// it, has a target a redirect could change (CR 115.7).
+func stackHasTarget(g *game.Game) bool {
+	for _, e := range stackEntries(g) {
+		if e.item != nil && len(e.item.Targets) > 0 {
+			return true
+		}
+	}
+	return false
 }
 
 // ownStackOnlyVerdict is #7467: with an opponent's item on the stack, a
@@ -1273,7 +1306,11 @@ const ownSideAnswers = game.AnswerProtect | game.AnswerSurvive |
 // yet, and animate and combat_grant no longer match it on the seat's own
 // turn (the owner's decision of 2026-10-31, #4734).
 func (w *answerWindow) readCombat(g *game.Game, seat uuid.UUID) {
-	if g.Battlefield == nil || w.combatWaitsForStack(g, seat) {
+	if g.Battlefield == nil {
+		return
+	}
+	if w.combatWaitsForStack(g, seat) {
+		w.combatWaits = true
 		return
 	}
 	switch g.Turn.Step {

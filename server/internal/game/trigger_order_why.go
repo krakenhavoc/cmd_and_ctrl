@@ -36,7 +36,8 @@ type triggerOrderWhy struct {
 	player uuid.UUID
 	// both is set when two items both write the object an object tie
 	// names; identical when the batch is copies of one trigger; token
-	// when the reactor is a token the batch creates.
+	// when the reactor is a token the batch creates, or the size of one
+	// is what the order changes (#8617).
 	both, identical, token bool
 }
 
@@ -208,6 +209,11 @@ func (g *Game) triggerOrderSentenceLocked(w triggerOrderWhy, chooser uuid.UUID) 
 		}
 		return may + " is decided as it resolves, and another of these triggers could change what " + who + " " + knows + " by then."
 	case TriggerOrderReasonCharacteristic:
+		if w.token {
+			// #8617: a token sized by the graveyards, beside something
+			// that could lower its toughness.
+			return "One of these triggers can change the size of a token another creates, and " + w.card + " can decide whether it survives."
+		}
 		what := "What one of these triggers does"
 		if w.life != 0 {
 			what = "The " + lifeWords(w.life)

@@ -96,7 +96,7 @@ func (p *Policy) drawForLandFirst(st *state, moves []legal.Move, d aiseat.Decisi
 			// The mana pays for both already: the turn plan's order.
 			continue
 		}
-		chance := st.drawFindsLand(dps.draws, drawnLandShare)
+		chance := st.drawFindsLand(dps.draws)
 		if _, ok := payMana(withAnyMana(append([]manaUnit(nil), left...), landfall), castCost, nil); !ok {
 			if _, ok := payMana(withAnyMana(append([]manaUnit(nil), left...), landfall+1), castCost, nil); !ok {
 				continue
