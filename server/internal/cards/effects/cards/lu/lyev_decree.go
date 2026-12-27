@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "ace64875-ca4b-45c7-8b46-29ef2f2629dd",
 		Name:         "Lyev Decree",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerCombatGrant},
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerCombatGrant},
 		Targets:      effects.TargetCreature("up to two target creatures your opponents control", effects.OpponentControls()).WithCount(0, 2),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.DetainEachLegalTarget("Lyev Decree — detain")(ctx.Game, item)

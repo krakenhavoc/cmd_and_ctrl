@@ -220,3 +220,16 @@ func newSeatsGame(t *testing.T, n int) *game.Game {
 	}
 	return g
 }
+
+// TestDrawDepartureLine: under a limited range of influence a draw is
+// only for the players in range, who leave (CR 801.15), and the log says
+// so rather than calling it a loss.
+func TestDrawDepartureLine(t *testing.T) {
+	e := LogEvent{Cause: string(game.LeftInADraw)}
+	if got := renderEliminatedText(e, "B", "Divine Intervention"); got != "B left the game in a draw (Divine Intervention)" {
+		t.Errorf("got %q", got)
+	}
+	if got := renderEliminatedText(e, "B", ""); got != "B left the game in a draw (an effect)" {
+		t.Errorf("without a card name, got %q", got)
+	}
+}

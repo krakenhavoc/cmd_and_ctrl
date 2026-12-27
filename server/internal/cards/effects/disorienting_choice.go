@@ -25,7 +25,7 @@ func init() {
 		OracleID:     "7aa34ef4-5e11-491b-8dbe-6ef80e0ad26c",
 		Name:         "Disorienting Choice",
 		Completeness: CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1, Lands: 1, Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Tutors: 1, Lands: 1, Answers: game.AnswerRemove},
 		Targets:      PerOpponentClauses(game.MaxPlayers-1, "artifact or enchantment", Or(Artifact(), Enchantment())),
 		OnResolve: func(_ *game.StackItem, ctx *Context) error {
 			var picks []uuid.UUID

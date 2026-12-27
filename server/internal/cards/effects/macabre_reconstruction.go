@@ -26,6 +26,7 @@ func init() {
 	Register(Spec{
 		OracleID:     "04633ecd-eac0-426a-83a5-8e88262fca30",
 		Name:         "Macabre Reconstruction",
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets},
 		Completeness: CompletenessFull,
 		Targets:      TargetCardInGraveyard("up to two target creature cards from your graveyard", Creature(), YouOwn()).WithCount(0, 2),
 		SelfCostModifiers: []game.CostModifier{

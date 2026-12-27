@@ -1,6 +1,10 @@
 package game
 
-import "github.com/google/uuid"
+import (
+	"slices"
+
+	"github.com/google/uuid"
+)
 
 // emperor_reach.go: the parts of CR 801 that decide what a spell, an
 // ability or a source can reach under a limited range of influence (an
@@ -187,4 +191,121 @@ func (g *Game) chooserReachesAllLocked(chooser uuid.UUID, ids []uuid.UUID) []uui
 		}
 	}
 	return out
+}
+
+// ClosestDeciderToTheLeftForEffect is CR 801.5c for a question whose
+// answer is the player who then makes a choice ("an opponent separates
+// those cards into two piles"): "If an effect requires a choice and
+// there's no player who can make that choice within its controller's
+// range of influence, the closest appropriate player to its controller's
+// left makes that choice." `among` is the players the card admits (its
+// opponents, say). It answers that closest player when none of them who
+// is still in the game is within the controller's range, and uuid.Nil
+// otherwise: at a table without a limited range, when someone in range
+// can decide (CR 801.5a then has the controller pick among them), or
+// when nobody is left to decide at all.
+//
+// The left is the direction turns pass (CR 809.4: "Turn order goes to
+// the players' left"), so the walk follows SeatInTurnOrderForEffect.
+//
+// Caller must hold g.mu.
+func (g *Game) ClosestDeciderToTheLeftForEffect(controller uuid.UUID, among []uuid.UUID) uuid.UUID {
+	if !g.emperorInPlayLocked() || controller == uuid.Nil {
+		return uuid.Nil
+	}
+	cp := g.playerByIDLocked(controller)
+	if cp == nil {
+		return uuid.Nil
+	}
+	eligible := g.eligibleChosenPlayersLocked(among)
+	if len(eligible) == 0 || len(g.chooserReachesAllLocked(controller, eligible)) > 0 {
+		return uuid.Nil
+	}
+	for k := 1; k < len(g.Seats); k++ {
+		p := g.Seats[g.SeatInTurnOrderForEffect(cp.Seat, k)]
+		if p != nil && slices.Contains(eligible, p.ID) {
+			return p.ID
+		}
+	}
+	return uuid.Nil
+}
+
+// decidingOpponentsLocked is who may be named as the opponent who makes
+// a choice for `controller`'s spell or ability, "an opponent chooses
+// one" or "target creature of an opponent's choice": the opponents
+// within range (CR 801.5a, GiftOpponentsLocked), or, when none of them
+// is, the closest opponent to the controller's left alone (CR 801.5c).
+//
+// Caller must hold g.mu.
+func (g *Game) decidingOpponentsLocked(controller uuid.UUID) []uuid.UUID {
+	in := g.GiftOpponentsLocked(controller)
+	if len(in) > 0 || !g.emperorInPlayLocked() {
+		return in
+	}
+	var all []uuid.UUID
+	for _, p := range g.Seats {
+		if p != nil && !p.Eliminated && g.IsOpponent(controller, p.ID) {
+			all = append(all, p.ID)
+		}
+	}
+	if d := g.ClosestDeciderToTheLeftForEffect(controller, all); d != uuid.Nil {
+		return []uuid.UUID{d}
+	}
+	return nil
+}
+
+// chooserReachesTargetsLocked is CR 801.5a for targets an opponent picks
+// for someone else's spell ("of an opponent's choice"): what they pick
+// must be within their own range too, as well as the controller's (CR
+// 801.4, which the targeting walk already applies). The rule's example
+// is Cuombajj Witches. The input is returned as it is at a table
+// without a limited range.
+//
+// Caller must hold g.mu.
+func (g *Game) chooserReachesTargetsLocked(chooser uuid.UUID, lt LegalTargets) LegalTargets {
+	if !g.emperorInPlayLocked() || chooser == uuid.Nil {
+		return lt
+	}
+	return LegalTargets{
+		Players: g.chooserReachesAllLocked(chooser, lt.Players),
+		Cards:   g.chooserReachesAllLocked(chooser, lt.Cards),
+	}
+}
+
+// shieldWithinInfluenceLocked is CR 801.13b for a prevention shield a
+// spell or ability made (a scoped record): it prevents damage only where
+// its controller's range reaches. A shield that names the source of the
+// damage ("prevent all damage a source of your choice would deal")
+// affects only a source within range; one that names who is dealt the
+// damage ("prevent the next 4 damage that would be dealt to any target")
+// affects only a recipient within range; one that names neither ("prevent
+// all combat damage that would be dealt this turn", Fog) prevents damage
+// only when both are within range. Always true at a table without a
+// limited range, for a record with no controller, and for one a plane or
+// phenomenon made (CR 801.18).
+//
+// Caller must hold g.mu.
+func (g *Game) shieldWithinInfluenceLocked(e ScopedEffect, m Mod, ev *ReplacementEvent) bool {
+	if !g.emperorInPlayLocked() || ev == nil || ev.Kind != RepEventDamage || e.Controller == uuid.Nil {
+		return true
+	}
+	if g.planarCardLocked(e.Source.ID) != nil {
+		return true
+	}
+	source := func() bool {
+		if ev.SourceLKI != nil && ev.SourceLKI.Controller != uuid.Nil {
+			return g.WithinInfluenceLocked(e.Controller, ev.SourceLKI.Controller)
+		}
+		return g.reachesLocked(e.Controller, ev.DamageSource)
+	}
+	recipient := func() bool { return g.reachesLocked(e.Controller, ev.DamageTarget) }
+	switch {
+	case preventsFromASource(m.Kind):
+		return source()
+	case m.Kind == ModPreventCombatDamage && m.Player == uuid.Nil:
+		return source() && recipient()
+	case scopedKindPrevents(m.Kind):
+		return recipient()
+	}
+	return true
 }

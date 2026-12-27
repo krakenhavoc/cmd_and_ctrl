@@ -26,7 +26,7 @@ func init() {
 		OracleID:     "97773064-6534-4761-8c73-3ffd713f4569",
 		Name:         "Call of the Death-Dweller",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.Reanimates(0)),
+		Purpose:      effects.WithEmptyWithoutTargets(effects.ForTargets(effects.Reanimates(0))),
 		Targets: effects.TargetCardInGraveyard("up to two target creature cards with total mana value 3 or less from your graveyard",
 			effects.YouOwn(), effects.Creature()).WithCount(0, 2).WithTotal(effects.TotalManaValueAtMost(3)),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

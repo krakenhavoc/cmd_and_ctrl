@@ -31,7 +31,7 @@ func init() {
 			effects.TargetCardInGraveyard("up to one target creature card from your graveyard", effects.YouOwn(), effects.Creature()).WithCount(0, 1),
 			effects.TargetCardInGraveyard("up to one target permanent card from your graveyard", effects.YouOwn(), effects.Permanent()).WithCount(0, 1),
 		),
-		Purpose: effects.ForTargets(effects.Reanimates(0)),
+		Purpose: effects.WithEmptyWithoutTargets(effects.ForTargets(effects.Reanimates(0))),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {
 				return effects.ReturnClauseCardFromGraveyard(ctx, 0, game.ZoneBattlefield)

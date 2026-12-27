@@ -20,6 +20,11 @@ func (g *Game) DrawTheGameForEffect(source uuid.UUID) bool {
 	if g.State != StateActive {
 		return false
 	}
+	// CR 801.15 (an Emperor table, ADR 0250 §11): under a limited range
+	// the draw is for the effect's controller and the players in range.
+	if ctrl := g.drawControllerLocked(source); ctrl != uuid.Nil && g.emperorInPlayLocked() {
+		return g.rangedDrawLocked(ctrl, source)
+	}
 	g.endGameLocked(GameOutcome{Kind: OutcomeDraw, Cause: OutcomeCauseDrawEffect, Source: source})
 	return true
 }
@@ -56,4 +61,69 @@ func (g *Game) HighestLifeWinsOrDrawForEffect(source uuid.UUID) (bool, error) {
 		return g.DrawTheGameForEffect(source), nil
 	}
 	return g.WinTheGameForEffect(leader.ID, source)
+}
+
+// drawControllerLocked is who controls the effect that says the game is
+// a draw: the controller of the resolving spell or ability, or else of
+// the source object. uuid.Nil when neither is known, or for a plane or
+// phenomenon, which is exempt from a limited range (CR 801.18).
+//
+// Caller must hold g.mu.
+func (g *Game) drawControllerLocked(source uuid.UUID) uuid.UUID {
+	if g.planarCardLocked(source) != nil {
+		return uuid.Nil
+	}
+	if ctrl := g.resolvingControllerLocked(); ctrl != uuid.Nil {
+		return ctrl
+	}
+	c, zone := g.findCardAndZoneLocked(source)
+	if c == nil {
+		return uuid.Nil
+	}
+	if (zone == ZoneBattlefield || zone == ZoneStack) && c.Controller != uuid.Nil {
+		return c.Controller
+	}
+	return c.Owner
+}
+
+// rangedDrawLocked is CR 801.15 and 801.16: the game is a draw for
+// `ctrl` and every player within ctrl's range of influence. They leave
+// the game (LeftInADraw), and the remaining players continue. An
+// emperor's draw is their team's (CR 809.5c), which teamLeavesWithLocked
+// carries out with the same cause. When the draw covers everyone still
+// in the game, the game ends in a draw as at any other table. Reports
+// whether the game ended.
+//
+// Caller must hold g.mu (write).
+func (g *Game) rangedDrawLocked(ctrl, source uuid.UUID) bool {
+	var drawn []*Player
+	rest := 0
+	for _, p := range g.Seats {
+		if p == nil || p.Eliminated {
+			continue
+		}
+		if g.WithinInfluenceLocked(ctrl, p.ID) {
+			drawn = append(drawn, p)
+		} else {
+			rest++
+		}
+	}
+	if rest == 0 || len(drawn) == 0 {
+		g.endGameLocked(GameOutcome{Kind: OutcomeDraw, Cause: OutcomeCauseDrawEffect, Source: source})
+		return true
+	}
+	for _, p := range drawn {
+		g.leaveGameLocked(p, LeftInADraw, source)
+	}
+	if g.State != StateActive {
+		return true
+	}
+	// As rangedWinLocked: with the active seat gone the rotation waits for
+	// the next SBA pass, which nothing still resolving may run.
+	if a := g.playerByIDLocked(g.activeSeatIDLocked()); a != nil && a.Eliminated {
+		g.ActiveSeatLeftPending = true
+		return false
+	}
+	g.settleDeparturesLocked()
+	return g.State != StateActive
 }

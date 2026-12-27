@@ -45,6 +45,7 @@ func init() {
 					return effects.ChoosePlayer{
 						Among:    effects.Opponents,
 						Question: "Sphinx of Clear Skies — choose an opponent to separate these cards into two piles",
+						Decides:  true,
 						ThenKey:  sphinxOfClearSkiesSplit,
 						Carry:    revealed,
 					}.Apply(ctx)

@@ -18,7 +18,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "2c769dfc-79be-4fcb-840c-b72cafdd0a23",
 		Name:         "Rapid Decay",
-		Purpose:      game.Purpose{Answers: game.AnswerGraveyard},
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerGraveyard},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.UpToNCardsFromASingleGraveyard(3),
 		OnResolve:    effects.ExileTargetCardsOnResolve,

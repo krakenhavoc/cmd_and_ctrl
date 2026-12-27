@@ -29,7 +29,7 @@ func init() {
 		OracleID:     "4921dac2-4adf-4ac4-b1f4-d53385afd802",
 		Name:         "Turtle Tracks",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Lands: 1, Tutors: 1},
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Lands: 1, Tutors: 1},
 		Targets:      effects.TargetPlayer("any number of target players").WithCount(0, 0),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			var players []uuid.UUID

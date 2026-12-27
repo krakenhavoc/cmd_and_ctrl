@@ -427,22 +427,23 @@ func (g *Game) castTimingVerdictLocked(playerID uuid.UUID, card Card, zone ZoneK
 }
 
 // opponentsEndStepLocked reports whether it is the end step of a turn
-// taken by an opponent of `you` who is still in the game. Caller must hold
-// g.mu.
+// taken by an opponent of `you` who is still in the game: CR 102.3's, so
+// a teammate's end step is not one (tap73, #8712). Caller must hold g.mu.
 func (g *Game) opponentsEndStepLocked(you uuid.UUID) bool {
 	if g.Turn.Step != StepEnd || g.Turn.ActiveSeat < 0 || g.Turn.ActiveSeat >= len(g.Seats) {
 		return false
 	}
 	active := g.Seats[g.Turn.ActiveSeat]
-	return active != nil && active.ID != you && !active.Eliminated
+	return active != nil && g.IsOpponent(you, active.ID) && !active.Eliminated
 }
 
 // opponentCastASpellThisTurnLocked reports whether any opponent of `you`
 // still in the game has cast a spell this turn: the per-turn tally
-// (Game.SpellsCastThisTurn) of every other seat. Caller must hold g.mu.
+// (Game.SpellsCastThisTurn) of every other seat not on `you`'s team (CR
+// 102.3; tap73, #8712). Caller must hold g.mu.
 func (g *Game) opponentCastASpellThisTurnLocked(you uuid.UUID) bool {
 	for _, p := range g.Seats {
-		if p == nil || p.ID == you || p.Eliminated {
+		if p == nil || !g.IsOpponent(you, p.ID) || p.Eliminated {
 			continue
 		}
 		if g.CastTallyFor(p.ID).Total > 0 {

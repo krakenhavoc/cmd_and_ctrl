@@ -718,6 +718,20 @@ func (d *Draft) ReportMatch(round, index, winner, winsA, winsB int, _ time.Time)
 	return nil
 }
 
+// CorrectMatch replaces a played match's result, when the admin undid the
+// ending it came from and the match ended again (#8260). The standings
+// follow it. A round already paired keeps its pairings, so nothing else
+// moves; a finished draft stays finished.
+func (d *Draft) CorrectMatch(round, index, winner, winsA, winsB int) error {
+	p := d.pairing(round, index)
+	if p == nil || !p.Done || p.Coin || p.Bye() || (winner != NoSeat && !p.has(winner)) {
+		return ErrNoSuchMatch
+	}
+	p.Winner, p.WinsA, p.WinsB = winner, winsA, winsB
+	d.seq++
+	return nil
+}
+
 // afterLeave is run when a person leaves after the picks: their seat is
 // a bot now. During the build it is built for; during the rounds a
 // match it had not sat down to is tossed for if a bot is all that is

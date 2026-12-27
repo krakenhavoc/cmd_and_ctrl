@@ -38,6 +38,7 @@ func init() {
 			return effects.ChoosePlayer{
 				Among:    effects.Opponents,
 				Question: "Intrude on the Mind — choose an opponent to choose one of the two piles",
+				Decides:  true,
 				ThenKey:  intrudeChooser,
 				Carry:    revealed,
 			}.Apply(ctx)

@@ -14,7 +14,7 @@ func OldD019ShuffleAnyNumberOfCreatureCardsIntoLibrary(oracle, name string) Spec
 		Name:         name,
 		Completeness: CompletenessFull,
 		Targets:      TargetCardInGraveyard("any number of target creature cards from your graveyard", YouOwn(), Creature()).WithCount(0, 0),
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerValue},
 		OnResolve: func(item *game.StackItem, ctx *Context) error {
 			return R38ShuffleTargetGraveyardCardsIntoLibrary(ctx.Game, item)
 		},
