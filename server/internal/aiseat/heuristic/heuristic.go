@@ -1325,6 +1325,9 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 	// heldDraw is the best draw instant held for the end step before the
 	// bot's turn (eot_draws.go).
 	heldDraw, heldDrawVal := -1, 0.0
+	// heldFuel is the best cast held for a later turn's cast payoff
+	// (cast_fuel_hold.go).
+	heldFuel, heldFuelVal := -1, 0.0
 	// heldFlash is the best flash creature held for the opponents' turns
 	// (flash_hold.go).
 	heldFlash, heldFlashVal := -1, 0.0
@@ -1428,6 +1431,14 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			// face-only signature spell.
 			if v > threshold && (heldDraw < 0 || v > heldDrawVal) {
 				heldDraw, heldDrawVal = i, v
+			}
+			continue
+		}
+		if !once && p.holdsFuel(st, moves, moves[i], v) {
+			// #9299 (cast_fuel_hold.go): so does a cast worth making only
+			// for the copy a later turn's trigger makes as well.
+			if v > threshold && (heldFuel < 0 || v > heldFuelVal) {
+				heldFuel, heldFuelVal = i, v
 			}
 			continue
 		}
@@ -1629,6 +1640,10 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			// equip gives the target shroud or hexproof.
 			bar = p.cfg.PassThreshold
 			reason += ", last window before shroud"
+		} else if p.cfg.PassThreshold < threshold && v <= threshold && p.fuelDue(st, moves, moves[i], v) {
+			// #9299 (cast_fuel_hold.go): this turn's last window for its copy.
+			bar = p.cfg.PassThreshold
+			reason += ", this turn's cast trigger"
 		} else if p.cfg.LeftoverThreshold < threshold && v <= threshold && p.spareGrantSave(st, moves[i]) {
 			// #4312: a grant that keeps a permanent the stack would
 			// remove, with mana the rest of the turn does not need.
@@ -1772,7 +1787,7 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		// #8190 (ninja_hold.go): so does a sink.
 		sink = -1
 	}
-	if take < 0 && sink >= 0 && p.sinkSpendsHeld(st, moves, sink, heldRem, heldDraw, heldFlash) {
+	if take < 0 && sink >= 0 && p.sinkSpendsHeld(st, moves, sink, heldRem, heldDraw, heldFlash, heldFuel) {
 		// #6770 (sink_hold.go): the sink's mana is a held card's.
 		sink = -1
 	}
@@ -1804,6 +1819,9 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 	}
 	if passIdx >= 0 && heldDraw >= 0 {
 		return aiseat.Decision{Index: passIdx, Reason: fmt.Sprintf("hold for the end step before my turn: %s (+%.2f)%s", moves[heldDraw].Label, heldDrawVal, xNote)}, nil
+	}
+	if passIdx >= 0 && heldFuel >= 0 {
+		return aiseat.Decision{Index: passIdx, Reason: fmt.Sprintf("hold for a later turn's cast trigger: %s (+%.2f)", moves[heldFuel].Label, heldFuelVal)}, nil
 	}
 	if passIdx >= 0 && laterAct >= 0 {
 		return aiseat.Decision{Index: passIdx, Reason: fmt.Sprintf("hold up: %d mana for %s (+%.2f) over %s (+%.2f)", laterFor.cost.total(), laterFor.card.Name, laterFor.chance*laterFor.value, moves[laterAct].Label, laterActVal)}, nil
