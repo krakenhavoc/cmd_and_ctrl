@@ -204,12 +204,13 @@ export function inviteHash(raw: string): string {
 //     table where they hold a seat through another session (`rejoinable`,
 //     the GET /me/games entries with a `rejoin` path). Nothing else, and
 //     no fallback to the room: an empty list is the empty state.
-//   - A guest keeps the view it had: a guest seat sees its own table
-//     and any it created, or the room when neither is listed; a guest
-//     spectator sees the room.
+//   - A guest, seated or watching, sees the table they are at and no
+//     other (#8943). A practice table or a draft match is never listed,
+//     so for them the list is empty (unlistedTable says where they are).
 //
-// This is presentation only. GET /games is unchanged, and its invites
-// are already redacted per caller on the server (redactMetaFor).
+// For a guest the server sends no other table either. For a signed-in
+// person this is presentation only: GET /games still sends them the room,
+// its invites redacted per caller (redactMetaFor).
 export function myTables(
   games: GameMeta[],
   s: Session | null | undefined,
@@ -221,7 +222,13 @@ export function myTables(
       (g) => g.id === s?.gameID || g.is_creator === true || opts.rejoinable.has(g.id),
     );
   }
-  if (s?.principal.role !== "player" || !s.gameID) return games;
-  const mine = games.filter((g) => g.id === s.gameID || g.is_creator === true);
-  return mine.length > 0 ? mine : games;
+  return games.filter((g) => g.id === s?.gameID);
+}
+
+// unlistedTable is the game a guest is seated at that the list leaves out:
+// a practice table or a draft match. Null when it is listed, or for anyone
+// who is not a seated guest.
+export function unlistedTable(games: GameMeta[], s: Session | null | undefined): string | null {
+  if (!s?.gameID || s.principal.role !== "player" || canJoinByCode(s)) return null;
+  return games.some((g) => g.id === s.gameID) ? null : s.gameID;
 }

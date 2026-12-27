@@ -13,9 +13,11 @@
 
   interface Props {
     tip: ActiveTip;
+    /** A card zoom is open over the table: keep the tip, but do not draw it. */
+    underZoom?: boolean;
   }
 
-  const { tip }: Props = $props();
+  const { tip, underZoom = false }: Props = $props();
 </script>
 
 <HintCard
@@ -26,6 +28,7 @@
   ring={tip.ring}
   stripBottom={tip.stripBottom}
   reduceMotion={tip.reduceMotion}
+  {underZoom}
   action={tip.hint.action}
   onGotIt={() => dismissTip("got-it")}
   onHideTips={() => dismissTip("hide")}

@@ -1954,6 +1954,11 @@ instead (same shape, each carrying `archived_at`), so the default
 answer to "what tables are there" does not grow without bound as old
 games pile up.
 
+A session with no account (a guest seat or a guest spectator) gets only the
+table it is at, in both lists ([#8943](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8943)).
+A practice table and a draft match are never listed, so a guest there gets an
+empty list.
+
 **Response 200**
 
 ```json
@@ -7411,13 +7416,16 @@ Each entry in a game's `players` (and the lobby's `GET /games`) may carry:
 
 Link Discord to a seat you already hold (S34 sub-PR 4, carried over
 from S12.5 [#59](https://github.com/krakenhavoc/cmd_and_ctrl/issues/59)).
-A navigation from the in-game menu: the server answers **302** to
+A navigation from the in-game menu, or, for a guest seat, from Tables or
+the site header's account menu (#8942): the server answers **302** to
 Discord's consent screen, always with `prompt=consent` (ADR 0110 §2
 item 4: it attaches an account to a seat, so the person sees which
 account it is), and the callback comes back to the same seat. Works
 in any game state. A guest who signs in mid-game becomes that seat's
 user, and a seat already linked to one Discord account can be moved
-to another.
+to another. The client does not offer it at a practice table (#8941):
+leaving that page ends the game and its session, so there is no seat
+to come back to.
 
 Needs a `player` session (401 without a session, 403 for any other
 role). Optional `?game=<uuid>`: when present it must be the session's

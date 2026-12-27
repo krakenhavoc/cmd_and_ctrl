@@ -11,6 +11,7 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -2359,6 +2360,12 @@ func listGames(c Config, w http.ResponseWriter, r *http.Request) error {
 	admin := c.isAdmin(p)
 	if envflag.Truthy(r.URL.Query().Get("archived")) {
 		games = c.Lobby.ListArchived()
+	}
+	// #8943: anyone can be a guest with one click (a practice game, a
+	// draft), so a session with no account is told about the table it is at
+	// and no other.
+	if !admin && p.UserID == uuid.Nil {
+		games = slices.DeleteFunc(games, func(g GameMeta) bool { return g.ID != p.GameID })
 	}
 	for i := range games {
 		games[i] = redactMetaFor(p, admin, games[i].ID, games[i])
