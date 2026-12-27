@@ -33,7 +33,7 @@ func s82BroB21WasCast(_ game.Event, source *game.Card, _ game.Characteristic, _ 
 // trigger: ETB of this permanent, with the intervening if checked both as it
 // triggers and as it resolves.
 func S82BroB21EntersIfCast(label string, effect func(ctx *Context) error) game.TriggeredAbility {
-	return On(game.EventETB, AllOf(Self, s82BroB21WasCast), label,
+	return WhenThisEntersIf(AllOf(s82BroB21WasCast), label,
 		func(g *game.Game, item *game.StackItem) error {
 			ctx := NewContext(g, item)
 			if ctx.CastProvenance().FromZone == "" {

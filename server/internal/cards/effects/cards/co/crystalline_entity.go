@@ -31,7 +31,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Purpose:         game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, Partial: true}},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.AllOf(effects.Self, effects.CrestingMosasaurusYouCastIt),
+			effects.WhenThisEntersIf(effects.AllOf(effects.CrestingMosasaurusYouCastIt),
 				"Crystalline Entity — destroy all nonartifact creatures",
 				effects.Do(effects.DestroyAllMatching{Match: effects.And(effects.Creature(), effects.Not(effects.Artifact()))})),
 		},

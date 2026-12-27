@@ -16,6 +16,9 @@ import (
 // set, pump and counter, whatever their timestamps. "Any number" includes none.
 //
 // No simplification.
+//
+// The switch is effects.SwitchEachTargetPTUntilEOT, which declares its
+// footprint (#8657).
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "fedcb737-723b-4a38-b86c-dad6ac7bec7b",
@@ -24,9 +27,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.On(game.EventStepBegan, effects.StepBegan(game.StepBeginCombat, true),
 				"Inversion Behemoth — switch the power and toughness of any number of target creatures",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.SwitchEachTargetPT(effects.NewContext(g, item), "Inversion Behemoth — switch power and toughness")
-				}), effects.TargetCreature("any number of target creatures").WithCount(0, 0)),
+				effects.Do(effects.SwitchEachTargetPTUntilEOT{Label: "Inversion Behemoth — switch power and toughness"})), effects.TargetCreature("any number of target creatures").WithCount(0, 0)),
 		},
 	})
 }

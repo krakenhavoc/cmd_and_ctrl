@@ -26,7 +26,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.OptionalDraw(effects.InterveningIf(effects.CondControlTwoOrMoreOfSubtype("Gate"),
-				effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ControlTwoOrMoreOfSubtype("Gate")),
+				effects.WhenThisEntersIf(effects.AllOf(effects.ControlTwoOrMoreOfSubtype("Gate")),
 					"Opal Lake Gatekeepers — if you control two or more Gates, you may draw a card",
 					effects.Do(effects.DrawCards{N: 1}))),
 				"Opal Lake Gatekeepers — draw a card?", 1),

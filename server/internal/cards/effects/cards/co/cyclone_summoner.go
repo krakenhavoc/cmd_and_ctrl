@@ -26,8 +26,8 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepAllPermanents, How: game.SweepBounce}},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-				return effects.Self(ev, source, lki, g) && effects.B30CastFromHand(g, source.InstanceID)
+			effects.WhenThisEntersIf(func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+				return effects.B30CastFromHand(g, source.InstanceID)
 			}, "Cyclone Summoner — return all permanents to their owners' hands except for Giants, Wizards, and lands",
 				func(g *game.Game, item *game.StackItem) error {
 					if !effects.B30CastFromHand(g, item.SourceCardID) {

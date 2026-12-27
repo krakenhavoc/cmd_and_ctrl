@@ -23,7 +23,7 @@ func init() {
 		Name:         "Fire Nation Raider",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.AllOf(effects.Self, effects.TmcB6YouAttackedThisTurn),
+			effects.WhenThisEntersIf(effects.AllOf(effects.TmcB6YouAttackedThisTurn),
 				"Fire Nation Raider — Raid: create a Clue token",
 				effects.Do(effects.If{Cond: effects.AvatarB11CondYouAttacked{}, Then: []effects.Applier{
 					effects.CreateToken{Template: effects.ClueToken(), N: 1},

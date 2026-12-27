@@ -28,7 +28,7 @@ func init() {
 		Name:         "Yathan Roadwatcher",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.AllOf(effects.Self, effects.CrestingMosasaurusYouCastIt),
+			effects.WhenThisEntersIf(effects.AllOf(effects.CrestingMosasaurusYouCastIt),
 				"Yathan Roadwatcher — mill four cards",
 				effects.Do(
 					effects.Instruction(func(ctx *effects.Context) error {
