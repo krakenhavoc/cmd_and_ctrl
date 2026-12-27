@@ -102,13 +102,13 @@ Priority still passes seat by seat in turn order. All four seats passing in succ
 In combat:
 - A teammate is never a legal attack target, and nor are their planeswalkers or the battles they protect (`canAttackTargetLocked`, `AttackTargetsForEffect`; CR 805.10a).
 - The teammate's creatures join the active seat's declaration. The declaration verb has always taken each creature's own controller, so the team has one combined attack (805.10b).
+- The active seat's pass in declare attackers hands the open declaration to its teammate, who is offered its own creatures' attacks; the teammate's pass ends it, with the checkpoint and the lock-in (805.10b, #8618, `attackDeclarationHandsToTeammateLocked`). The active seat's own attack requirements are still judged at its pass. Before #8618 the active seat's pass ended the declaration, so once it had attacked, its teammate could not.
 - Either defending player may block a creature attacking either of them, or a planeswalker or battle of theirs (805.10d, `defendsAgainstLocked`). The same predicate decides who still owes a block declaration and what a "must block" requirement reads.
 - "The defending player" of an attacker stays the player it attacks (805.10e), which is what `defendingPlayerForAttackerLocked` already returns.
 
 **Known gaps (slice 2c):**
 - The CR 502.3 untap determination (a Winter Orb cap, a "you may choose not to untap") is asked of the active seat for the whole team's set.
 - `EventBeginUpkeep`, `EventBeginDrawStep` and the end step name the active seat only. A teammate's "at the beginning of your upkeep" trigger therefore doesn't fire yet. CR 805.4d's once-per-player rule for "each player's" triggers is the reason this needs its own slice.
-- The bot enumerator offers the teammate attacks only while it holds priority in the declare attackers step.
 - CR 805.7 (the active team's triggers first) and CR 805.8 (an extra turn for the team) follow the per-seat reading.
 
 ### 8. Wire

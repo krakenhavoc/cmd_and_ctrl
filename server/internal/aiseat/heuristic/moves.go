@@ -1894,12 +1894,19 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 			// #7697: a team-pump sorcery that adds nothing is worth
 			// nothing, in place of the proxy (finisher_payment.go).
 			reason = "cast team pump"
+		} else if p.signaturePumpShortOfKill(st, card, cp.FromZone) {
+			// #8615 (signature_spell_pump.go): nor has a signature
+			// spell's team pump short of a kill, which spends no card.
+			reason = "cast team pump"
 		} else if !giftOnly {
 			// judged52: a spell that only helps another player's
 			// permanents keeps none of its own value (helpful_cast_pick.go).
 			// #7635: a face-down cast at the body it turns up as
 			// (face_down_counters.go).
 			effectV = p.resolvedValueFor(st, p.faceDownBody(st, card, cp), cp.XValue, ps, false, len(targets) > 0)
+			// #8613 (counter_paid_proxy.go): a counter's proxy is the
+			// mana it pays.
+			effectV -= p.counterUnpaidProxy(st, card, cp, ps)
 			v += effectV
 		}
 		// #6594: a team pump on the card is worth the attack it makes

@@ -153,3 +153,60 @@ func TestKeepManaSourcesNeverCracksATreasureForALock(t *testing.T) {
 	}
 	t.Fatalf("no cast of Grizzly Bears offered: %v", labels(moves))
 }
+
+// #8427: Harrow is one cast move per land it may sacrifice, and a lock
+// list worked out for one Forest is shared with every interchangeable
+// Forest, the lands swapped. Every such move is one the engine accepts,
+// and none locks the land it sacrifices.
+func TestKeepManaSourcesSharedAcrossInterchangeableSacrificesAreAccepted(t *testing.T) {
+	g := newTable(t)
+	active := g.Seats[g.Turn.ActiveSeat]
+	clearHand(active)
+	harrow := handCard(active, game.Card{Name: "Harrow", TypeLine: "Instant", ManaCost: "{2}{G}", OracleID: "705509e9-a034-4a5a-9c65-66f58748b8a2"})
+	handCard(active, game.Card{Name: "Counterspell", TypeLine: "Instant", ManaCost: "{U}{U}"})
+	name := map[uuid.UUID]string{}
+	for range 6 {
+		name[battlefieldCard(g, active, basic("Forest", "Forest"))] = "Forest"
+	}
+	for range 2 {
+		name[battlefieldCard(g, active, basic("Island", "Island"))] = "Island"
+	}
+	advanceTo(t, g, game.StepPrecombatMain)
+	price := map[string]float64{"Island": 2, "Forest": 0.5}
+	moves := legal.EnumerateForWithOptions(g, active.ID, legal.Options{
+		KeepManaSources: func(_ legal.ManaKeepCast, c legal.TargetCandidate) float64 { return price[name[c.ID]] },
+	})
+	var casts []legal.Move
+	for _, m := range moves {
+		if m.Source == harrow && m.Type == legal.TypeCastSpell {
+			casts = append(casts, m)
+		}
+	}
+	if len(casts) != 8 {
+		t.Fatalf("want one Harrow move per land (8), got %d: %v", len(casts), labels(moves))
+	}
+	locking := 0
+	for _, m := range casts {
+		var p struct {
+			SacrificeIDs []string `json:"sacrifice_ids"`
+		}
+		if err := json.Unmarshal(m.Params, &p); err != nil {
+			t.Fatal(err)
+		}
+		locks := lockedSources(t, m)
+		if len(locks) > 0 {
+			locking++
+		}
+		for _, id := range locks {
+			for _, s := range p.SacrificeIDs {
+				if id.String() == s {
+					t.Errorf("%q locks the land it sacrifices: %s", m.Label, m.Params)
+				}
+			}
+		}
+	}
+	if locking == 0 {
+		t.Fatalf("no Harrow move locked anything; the test proves nothing")
+	}
+	dispatchAll(t, g, active.ID, casts)
+}

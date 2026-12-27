@@ -571,6 +571,24 @@ const (
 	// with the step, and the card moves to exile. The card is seen only by
 	// the item's controller, so the step isn't in footprintReveals' list.
 	FootprintDamagedPlayerExilesTop FootprintKind = "damaged_player_exiles_top"
+	// FootprintNextSpellPromise: the item's controller gets a promise
+	// about the next spell they cast this turn (Mycosynthwave's "the next
+	// spell you cast this turn has affinity for artifacts", #8581). The
+	// promise is a player static read only as that player casts a spell
+	// (CR 601.2f), and no described step casts one. It changes no object,
+	// life total, hand, library or graveyard, and emits no event; two of
+	// them both apply to the next spell, whichever was granted first.
+	FootprintNextSpellPromise FootprintKind = "next_spell_promise"
+	// FootprintReturnTargetByExperience: the item's chosen card in its
+	// controller's graveyard returns to the battlefield if its mana value
+	// is at most the controller's experience counters, and to its owner's
+	// hand otherwise (Meren of Clan Nel Toth's end step, #8581). Where it
+	// goes is read as the item resolves, so the step reads the
+	// controller's experience counters: another item that gives a player
+	// counters, or proliferates, ties with it. The return to the
+	// battlefield is FootprintReturnFromGraveyard's; the return to hand is
+	// FootprintReturnToHandTargets' graveyard leg.
+	FootprintReturnTargetByExperience FootprintKind = "return_target_by_experience"
 )
 
 // FootprintCond names the state an intervening "if" reads (#3033). The
@@ -1171,6 +1189,11 @@ type triggerAccess struct {
 	// the item resolves (#8463).
 	manaPools map[uuid.UUID]bool
 	manaPick  bool
+	// experienceReads are the players whose experience counters a
+	// FootprintReturnTargetByExperience step reads as it resolves
+	// (#8581): another item that gives a player counters or
+	// proliferates can change where the card goes.
+	experienceReads map[uuid.UUID]bool
 	// nonTokenZoneMove is set when the item emits EventZoneMove from any
 	// step but a token's creation: a card that moves, not a token that
 	// comes into the game (#8403). tokenStep is set while a token step
@@ -1551,6 +1574,8 @@ func newTriggerAccess(controller uuid.UUID) triggerAccess {
 		handReads:    map[uuid.UUID]lifeDirection{},
 		emits:        map[EventKind]bool{},
 		manaPools:    map[uuid.UUID]bool{},
+
+		experienceReads: map[uuid.UUID]bool{},
 	}
 }
 
@@ -2009,6 +2034,13 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	}
 	if a.monarch && b.monarch {
 		return triggerOrderWhy{reason: TriggerOrderReasonMonarch}
+	}
+	// b sends its card to the battlefield or to hand by its controller's
+	// experience counters, read as it resolves (#8581), and a gives a
+	// player counters (the step does not say which kind) or
+	// proliferates.
+	if len(b.experienceReads) > 0 && a.emits[EventPlayerCounterPlaced] {
+		return triggerOrderWhy{reason: TriggerOrderReasonCondition, card: g.whyCardNameLocked(b.source)}
 	}
 	// b may spend p's mana (a ward's payer, #8342): a spending p's mana
 	// too, or changing what p can pay with, can change whether p pays.
@@ -3663,6 +3695,10 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.beyondDraw[victim.ID] = true
 		a.graveyardFeed = true
 		a.emit(EventMill, EventZoneMove)
+	case FootprintNextSpellPromise:
+		// Nothing to record: see the kind.
+	case FootprintReturnTargetByExperience:
+		return g.addReturnTargetByExperienceStepLocked(a, you, targets)
 	case FootprintDamagedPlayerExilesTop:
 		// FootprintDamagedPlayerMills' player, and the face-down exile of
 		// FootprintExileBottomEachOpponent (#8545).
