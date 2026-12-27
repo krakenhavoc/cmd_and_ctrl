@@ -26,9 +26,12 @@ import (
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
-		OracleID:      "df587772-516f-4ae8-aefe-e6fc63f8b365",
-		Name:          "Sheoldred's Restoration",
-		Completeness:  effects.CompletenessFull,
+		OracleID:     "df587772-516f-4ae8-aefe-e6fc63f8b365",
+		Name:         "Sheoldred's Restoration",
+		Completeness: effects.CompletenessFull,
+		// #8543: Reanimate's life loss, a gain when kicked.
+		Purpose: game.Purpose{LosesLifeTargetManaValue: true,
+			Targets: game.ForTargets(effects.ReanimatesUnder(0, game.ReturnTerms{KickedGainsLife: true}))},
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{2}{W}")},
 		Targets:       effects.TargetCreatureInYourGraveyard(),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "9c47888b-28a5-4c43-9ee4-a9059e3c367d",
 		Name:         "Rolling Thunder",
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets},
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
 		Targets:      effects.TargetAny().WithCount(0, 0).Dividing(effects.DivideX()),

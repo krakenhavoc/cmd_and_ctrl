@@ -118,3 +118,56 @@ func TestGraveyardTargetOrderOffersTheReanimationTargetPastTheCap(t *testing.T) 
 		t.Errorf("with GraveyardTargetOrder off Sheoldred was offered; the fixture no longer shows the cap")
 	}
 }
+
+// bot222 (graveyard_exile_order.go, seed 222108, turns 8 and 9): with
+// the order by mana value alone, the bot's own big creature cards
+// filled the Ooze's twelve offers and an opponent's Birds of Paradise
+// was never one of them. The bot's own graveyard holds fourteen
+// five-mana creature cards here; the opponent's holds Birds.
+func TestGraveyardExileOffersTheOpponentsCardBeforeTheBotsOwn(t *testing.T) {
+	g, me := oozeBoard(t)
+	const own = 14
+	for i := 0; i < own; i++ {
+		c := game.Card{InstanceID: uuid.New(), Name: fmt.Sprintf("Own Beast %d", i), TypeLine: "Creature — Beast", ManaCost: "{4}{G}",
+			Power: 5, Toughness: 5, Owner: me.ID, Controller: me.ID}
+		c.KnownBy = map[uuid.UUID]bool{}
+		for _, s := range g.Seats {
+			c.KnownBy[s.ID] = true
+		}
+		me.Graveyard.PushTop(c)
+	}
+	opp := g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+	opp.Graveyard.Cards = nil
+	birds := game.Card{InstanceID: uuid.New(), Name: "Birds of Paradise", TypeLine: "Creature — Bird", ManaCost: "{G}",
+		Power: 0, Toughness: 1, Owner: opp.ID, Controller: opp.ID}
+	birds.KnownBy = map[uuid.UUID]bool{}
+	for _, s := range g.Seats {
+		birds.KnownBy[s.ID] = true
+	}
+	opp.Graveyard.PushTop(birds)
+	offered := func(pol *heuristic.Policy) (n int, got bool) {
+		in := aiseat.Input{View: protocol.FilterViewFor(protocol.ViewOfGame(g), me.ID.String()), Seat: me.ID}
+		for _, m := range legal.EnumerateForWithOptions(g, me.ID, legal.Options{OrderTargets: pol.TargetOrder(in), FullestTargetSets: pol.FullestTargetSets()}) {
+			if m.Kind != legal.KindActivate || !strings.HasPrefix(m.Label, "Scavenging Ooze:") {
+				continue
+			}
+			n++
+			if strings.HasSuffix(m.Label, "targeting Birds of Paradise") {
+				got = true
+			}
+		}
+		return n, got
+	}
+	n, got := offered(heuristic.New())
+	if n == 0 || n > own {
+		t.Fatalf("%d Ooze activations on offer; want the cap to bite on %d graveyard cards", n, own+1)
+	}
+	if !got {
+		t.Errorf("Scavenging Ooze was offered %d targets and none was the opponent's Birds of Paradise", n)
+	}
+	off := heuristic.New().Config()
+	off.GraveyardExileOrdersOwnLast = false
+	if _, got := offered(heuristic.NewWithConfig(off)); got {
+		t.Errorf("with GraveyardExileOrdersOwnLast off Birds was offered; the fixture no longer shows the cap")
+	}
+}

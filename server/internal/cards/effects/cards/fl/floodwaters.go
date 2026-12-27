@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "e89cce0e-4fd7-40fa-8a55-b07d72826956",
 		Name:         "Floodwaters",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerSurvive},
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerRemove | game.AnswerSurvive},
 		Targets:      effects.TargetCreature("up to two target creatures").WithCount(0, 2),
 		Activated:    []effects.ActivatedAbility{effects.Cycling("{2}")},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

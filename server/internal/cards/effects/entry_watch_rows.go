@@ -20,12 +20,20 @@ var (
 	anotherCreatureEnteredPC                 = reflect.ValueOf(AnotherCreatureEntered).Pointer()
 	creatureEnteredUnderYourControlPC        = reflect.ValueOf(CreatureEnteredUnderYourControl).Pointer()
 	anotherCreatureEnteredUnderYourControlPC = reflect.ValueOf(AnotherCreatureEnteredUnderYourControl).Pointer()
+
+	// The "nontoken creature" ones (#8714): Lonis, Pizza Parlor, The
+	// Great Henge, Anafenza, Bramble Sovereign.
+	aNontokenCreatureEnteredPC                       = reflect.ValueOf(ANontokenCreatureEntered).Pointer()
+	anotherNontokenCreatureEnteredPC                 = reflect.ValueOf(BbdAnotherNontokenCreatureEntered).Pointer()
+	nontokenCreatureEnteredUnderYourControlPC        = reflect.ValueOf(NontokenCreatureEnteredUnderYourControl).Pointer()
+	anotherNontokenCreatureEnteredUnderYourControlPC = reflect.ValueOf(AnotherNontokenCreatureEnteredUnderYourControl).Pointer()
 )
 
 // CreatureEntryWatchOf reports the entry filter a row's condition
 // declares when the condition is one of the "a creature enters"
 // predicates and the row watches permanents entering: a creature, under
-// the row's controller for the "you control" ones. ok is false for any
+// the row's controller for the "you control" ones, and a nontoken one for
+// the "nontoken" ones. ok is false for any
 // other row.
 func CreatureEntryWatchOf(t game.TriggeredAbility) (w game.EntryWatch, ok bool) {
 	if t.AppliesTo == nil || !slices.Contains(t.Watches, game.EventETB) {
@@ -36,6 +44,10 @@ func CreatureEntryWatchOf(t game.TriggeredAbility) (w game.EntryWatch, ok bool) 
 		return game.EntryWatch{Creature: true}, true
 	case creatureEnteredUnderYourControlPC, anotherCreatureEnteredUnderYourControlPC:
 		return game.EntryWatch{Creature: true, YourControl: true}, true
+	case aNontokenCreatureEnteredPC, anotherNontokenCreatureEnteredPC:
+		return game.EntryWatch{Creature: true, Nontoken: true}, true
+	case nontokenCreatureEnteredUnderYourControlPC, anotherNontokenCreatureEnteredUnderYourControlPC:
+		return game.EntryWatch{Creature: true, YourControl: true, Nontoken: true}, true
 	}
 	return game.EntryWatch{}, false
 }

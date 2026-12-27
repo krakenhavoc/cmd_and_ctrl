@@ -75,11 +75,9 @@ func TestHanabiBlastDiscardsItselfFromAnOtherwiseEmptyHand(t *testing.T) {
 // candidates: exactly one of the two is discarded, the other stays.
 func TestHanabiBlastReturnsThenDiscardsOneOfTwo(t *testing.T) {
 	sawBlastKept, sawBlastDiscarded := false, false
-	for seed := 0; seed < 24 && !(sawBlastKept && sawBlastDiscarded); seed++ {
+	for seed := 0; seed < effectstest.D5681Keys && !(sawBlastKept && sawBlastDiscarded); seed++ {
 		g := effectstest.NewCatalogGame(t)
-		var key [32]byte
-		key[0], key[1] = byte(seed), 0x5a
-		g.SetRNGKeyForTest(key)
+		g.SetRNGKeyForTest(effectstest.D5681SearchKey(seed))
 		me, opp := hanabiSeats(g)
 		blast, others := hanabiCast(t, g, game.TargetRef{Kind: game.TargetPlayer, ID: opp.ID}, 1)
 		if me.Hand.Size() != 1 || me.Graveyard.Size() < 1 {

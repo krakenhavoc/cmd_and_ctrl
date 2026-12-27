@@ -30,6 +30,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "151c867f-cc77-42de-9ae5-5fd2233ccdab",
 		Name:         "Afterlife from the Loam",
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets},
 		Completeness: effects.CompletenessFull,
 		Delve:        true,
 		Targets:      effects.CmdrB13PerPlayerGraveyardClauses("creature", effects.Creature()),

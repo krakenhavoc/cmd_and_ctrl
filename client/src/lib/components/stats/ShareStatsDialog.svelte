@@ -4,9 +4,9 @@
   // hash is kept on the server, so a link is shown once, right after it
   // is made; making a new one rotates it and the old one stops working.
   // The dialog says in one sentence what the link reveals.
-  import { onMount } from "svelte";
   import ModalLayer from "../ModalLayer.svelte";
   import { L } from "../../labels";
+  import { dialogFocus } from "../../dialogFocus";
   import { createShareLink, revokeShareLink, shareURL, SHARE_REVEALS } from "../../advancedStats";
   import { shareLinkChanged, statsPrefs } from "../../statsPrefs";
 
@@ -19,13 +19,8 @@
   let busy = $state(false);
   let error = $state("");
   let status = $state("");
-  let box: HTMLElement | undefined = $state();
 
   const madeAt = $derived($statsPrefs.share_link_at);
-
-  onMount(() => {
-    box?.querySelector<HTMLButtonElement>("button.primary")?.focus();
-  });
 
   function when(ms: number): string {
     return new Date(ms).toLocaleDateString(undefined, {
@@ -100,7 +95,7 @@
     aria-modal="true"
     aria-label={L.shareStatsDialog}
     data-testid="share-stats-dialog"
-    bind:this={box}
+    use:dialogFocus={"button.primary"}
   >
     <h2 class="prompt-title">Share your stats</h2>
     <p class="reveals">{SHARE_REVEALS}</p>

@@ -297,6 +297,17 @@ type GraveyardConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:PriceTopCreatureReturns`.
 	PriceTopCreatureReturns bool
+	// PriceConditionalReturns reads a declared reanimation that comes with
+	// terms (TargetPurpose.ReturnTerms: Victimize, Footsteps of the Goryo,
+	// Sheoldred's Restoration, Dose of Dawnglow, Proclamation of Rebirth):
+	// its cast is priced by the returns less what the terms take, and
+	// declined with nothing to sacrifice, and the plans around it
+	// (searches, discards, fuel, tutors) count it (conditional_returns.go,
+	// #8543). Off (the baseline and
+	// `heuristic-without:PriceConditionalReturns`) such a card reads as
+	// one that declares no return. On in DefaultConfig; off in
+	// BaselineConfig.
+	PriceConditionalReturns bool
 	// PriceGraveyardReturns prices a graveyard row that declares
 	// returns_source (encore, unearth, Skeleton Crew) by the creature it
 	// gets back, in place of the flat ActivateBase (#7009,
@@ -311,6 +322,13 @@ type GraveyardConfig struct {
 	// (the baseline) a graveyard card scores zero and the cap keeps the
 	// engine's order, the first seat's graveyard oldest first.
 	GraveyardTargetOrder bool
+	// GraveyardExileOrdersOwnLast puts the bot's own graveyard cards after
+	// the opponents' in that order when the source exiles what it picks
+	// (graveyard_exile_order.go, bot222), so Scavenging Ooze's capped
+	// offers are the opponents' cards. Off (BaselineConfig and the arena's
+	// `heuristic-without:GraveyardExileOrdersOwnLast`) the order ignores
+	// who owns the card.
+	GraveyardExileOrdersOwnLast bool
 	// DrainCountsReturns lets the drain count bring back the creature
 	// cards a dying body's leave trigger returns from the graveyard
 	// (Reveillark), each card once, after their returner dies
@@ -403,6 +421,14 @@ type GraveyardConfig struct {
 	// Stinkweed Imp in an opposing graveyard was worth nothing to the
 	// Bog. Off is the arena's `heuristic-nobogdredge`.
 	ExileReadsDredge bool
+	// ModeGraveyardExileReadsYard prices a chosen mode's "exile target
+	// player's graveyard" player pick (Titania's Command, the Charms) by
+	// graveyardHateValue and the life it gains, as the same exile on a
+	// trigger is, not as damage at that player (mode_graveyard_exile.go,
+	// #8710). Off (BaselineConfig and the arena's
+	// `heuristic-without:ModeGraveyardExileReadsYard`) the pick follows
+	// the threat read.
+	ModeGraveyardExileReadsYard bool
 	// DredgePlaySoon is what a dredged card is worth on top of its
 	// cardValue when the bot could play it this turn or next (#2390,
 	// dredge.go). A dredge trades an unknown card for a known one, and
@@ -506,10 +532,13 @@ func graveyardDefaults(c *GraveyardConfig) {
 	// #8541: Corpse Dance by its top creature card, and not into an
 	// empty graveyard.
 	c.PriceTopCreatureReturns = true
+	c.PriceConditionalReturns = true
 	// #7009: encore, unearth and Skeleton Crew by what they return.
 	c.PriceGraveyardReturns = true
 	// #8024: the cap keeps a graveyard's biggest cards.
 	c.GraveyardTargetOrder = true
+	// bot222: an exiling source is offered the opponents' graveyard cards first.
+	c.GraveyardExileOrdersOwnLast = true
 	// #7737: Reveillark's returns drain too.
 	c.DrainCountsReturns = true
 	// #7316: a commander killed by the damage division.
@@ -584,6 +613,8 @@ func graveyardDefaults(c *GraveyardConfig) {
 	c.PriceHandFlashback = true
 	// #6900: Bojuka Bog reads a dredge engine.
 	c.ExileReadsDredge = true
+	// #8710: a modal graveyard exile reads the graveyards.
+	c.ModeGraveyardExileReadsYard = true
 	c.DredgePlaySoon = 0.50
 	c.DredgeLibraryFloor = 10
 	// #8069: a token returned to pay an activation is lost.
@@ -617,6 +648,7 @@ func graveyardDefaults(c *GraveyardConfig) {
 func graveyardBaseline(c *GraveyardConfig) {
 	c.PriceHandFlashback = false
 	c.ExileReadsDredge = false
+	c.ModeGraveyardExileReadsYard = false
 	c.PriceGraveyardExile = false
 	// #3161: a reanimation target priced as the permanent it becomes.
 	c.PriceReanimation = false
@@ -636,8 +668,10 @@ func graveyardBaseline(c *GraveyardConfig) {
 	c.PriceEnterReanimation = false
 	c.EnterReanimateAnyGraveyard = false
 	c.PriceTopCreatureReturns = false
+	c.PriceConditionalReturns = false
 	c.PriceGraveyardReturns = false
 	c.GraveyardTargetOrder = false
+	c.GraveyardExileOrdersOwnLast = false
 	c.DrainCountsReturns = false
 	c.CommanderKillByRecast = false
 	c.MillNeedsPlan = false

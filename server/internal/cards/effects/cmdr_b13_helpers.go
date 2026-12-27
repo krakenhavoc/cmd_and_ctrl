@@ -70,15 +70,15 @@ func CmdrB13TotalPowerAtMost(n int) *game.TargetTotal {
 // cmdrB13PerPlayerGraveyardClauses is "for each player, choose up to one
 // target <what> card in that player's graveyard" (Afterlife from the Loam):
 // one "up to one" clause for the caster's own graveyard, then one per
-// possible opponent, each bound to the n-th seat after the caster's. A seat
+// other player, each bound to the n-th seat after the caster's. A seat
 // that is not at the table, or is eliminated, offers nothing.
 func CmdrB13PerPlayerGraveyardClauses(noun string, what ...CardPredicate) *game.TargetSpec {
 	own := TargetCardInGraveyard("up to one target "+noun+" card in your graveyard",
 		append([]CardPredicate{YouOwn()}, what...)...).WithCount(0, 1)
 	var rest []*game.TargetSpec
 	for n := 1; n <= game.MaxPlayers-1; n++ {
-		rest = append(rest, TargetCardInGraveyard("up to one target "+noun+" card in the "+NthOpponentWords[n]+" opponent's graveyard",
-			append([]CardPredicate{TrekB36OwnedByNthOpponent(n)}, what...)...).WithCount(0, 1))
+		rest = append(rest, TargetCardInGraveyard("up to one target "+noun+" card in the graveyard of the "+NthOpponentWords[n]+" player after you in turn order",
+			append([]CardPredicate{OwnedByNthPlayer(n)}, what...)...).WithCount(0, 1))
 	}
 	return Clauses(own, rest...)
 }

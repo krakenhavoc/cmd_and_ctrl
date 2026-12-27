@@ -38,6 +38,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "a754458d-55b5-44c2-98de-8bf26b82c1b1",
 		Name:         "Chaotic Transformation",
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.Clauses(
 			effects.TargetPermanent("up to one target artifact", effects.Artifact()).WithCount(0, 1),

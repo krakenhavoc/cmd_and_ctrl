@@ -29,12 +29,12 @@ import (
 //
 // No simplification.
 func init() {
-	creatureYouDontControl := effects.And(effects.Creature(), effects.OpponentControls())
+	creatureYouDontControl := effects.And(effects.Creature(), effects.YouDontControl())
 	effects.Register(effects.Spec{
 		OracleID:     "499a4715-6776-461b-bee4-22ed172d455e",
 		Name:         "Winds of Abandon",
 		Completeness: effects.CompletenessFull,
-		Targets:      effects.TargetCreature("target creature you don't control", effects.OpponentControls()),
+		Targets:      effects.TargetCreature("target creature you don't control", effects.YouDontControl()),
 		AlternativeCosts: []game.AlternativeCost{
 			effects.CostWithPurpose(effects.Overload("{4}{W}{W}"), game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepExile, OpponentsOnly: true,
 				Returns: game.SweepReturn{Lands: 1}}}),

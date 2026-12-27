@@ -2679,8 +2679,8 @@ func affectedPredicate(set []AffectedObject) func(*Card, *Game, *Card) bool {
 func scopePredicate(scope AffectedScope, controller uuid.UUID) func(*Card, *Game, *Card) bool {
 	switch scope {
 	case ScopeOpponentsCreatures, ScopeOpponentsAndTheirCreatures:
-		return func(target *Card, _ *Game, _ *Card) bool {
-			return target != nil && target.IsCreature() && target.Controller != controller
+		return func(target *Card, g *Game, _ *Card) bool {
+			return target != nil && target.IsCreature() && g.IsOpponent(controller, target.Controller)
 		}
 	case ScopeYourPermanents:
 		return func(target *Card, _ *Game, _ *Card) bool {

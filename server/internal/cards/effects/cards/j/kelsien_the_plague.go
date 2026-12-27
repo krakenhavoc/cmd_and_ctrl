@@ -44,7 +44,7 @@ func init() {
 			Label:   "{T}: Kelsien deals 1 damage to target creature you don't control. When that creature dies this turn, you get an experience counter.",
 			Purpose: effects.WithRiders(effects.ForTargets(effects.DamageToTarget(0, 1)), game.Purpose{Answers: game.AnswerRemove}),
 			Cost:    effects.TapCost(),
-			Targets: effects.TargetCreature("target creature you don't control", effects.OpponentControls()),
+			Targets: effects.TargetCreature("target creature you don't control", effects.YouDontControl()),
 			Effect:  kelsienPing,
 		}},
 	})

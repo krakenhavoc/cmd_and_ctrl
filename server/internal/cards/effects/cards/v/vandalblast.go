@@ -25,13 +25,13 @@ import (
 // the battlefield then.
 //
 // S23: that filter is now literally the same predicate the target
-// clause is built from — And(Artifact(), OpponentControls()) — rather
+// clause is built from — And(Artifact(), YouDontControl()) — rather
 // than a hand-inlined copy of it, which is the whole point of
 // building the mass primitives on the S20 predicate library. "You
 // don't control" is real and enforced in both modes: your own Sol
 // Ring is never a legal target, and never in the sweep either.
 func init() {
-	artifactYouDontControl := effects.And(effects.Artifact(), effects.OpponentControls())
+	artifactYouDontControl := effects.And(effects.Artifact(), effects.YouDontControl())
 	effects.Register(effects.Spec{
 		OracleID:     "3567c3c8-b3c7-45b7-935b-b1fdbc973720",
 		Name:         "Vandalblast",

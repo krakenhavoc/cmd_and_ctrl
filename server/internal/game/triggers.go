@@ -161,6 +161,17 @@ type GraveyardWatch struct {
 	GraveyardMovesOnly bool
 }
 
+// LeaveWatch declares what a row that watches permanents leaving the
+// battlefield sees, so the trigger-order check can read its filter
+// without calling AppliesTo (#8617).
+type LeaveWatch struct {
+	// Creature: only a permanent that was a creature as it last existed
+	// on the battlefield (CR 603.10a), whatever else the row asks:
+	// Athreos, Shroud-Veiled's "whenever a creature with a coin counter
+	// on it dies or is put into exile".
+	Creature bool
+}
+
 // DamageWatch declares what a row that watches damage being dealt sees,
 // so the trigger-order check can read its filter without calling
 // AppliesTo (#8177).
@@ -230,6 +241,14 @@ type TriggeredAbility struct {
 	// TestGraveyardWatchRowsMatchOnlyTheirFilter probes for every catalog
 	// row that declares one.
 	GraveyardWatch GraveyardWatch
+
+	// LeaveWatch is the filter of a row that watches permanents leaving
+	// the battlefield, declared as data beside its AppliesTo (#8617). The
+	// zero value declares nothing. It is a promise the trigger-order check
+	// relies on (reactorLocked): AppliesTo matches no exit the filter
+	// excludes, which TestLeaveWatchRowsMatchOnlyTheirFilter probes for
+	// every catalog row that declares one.
+	LeaveWatch LeaveWatch
 
 	// DamageWatch is the filter of a row that watches damage being dealt,
 	// declared as data beside its AppliesTo (ADR 0018's amendment of
@@ -919,7 +938,9 @@ type TriggeredAbility struct {
 	// ("whenever ~ enters or attacks": Sun Titan, Omo, Queen of Vesuva,
 	// #8498). Set by effects.WhenThisEntersOrAttacks, WhenThisEntersOrDies
 	// and WhenThisEntersOrLeaves. Unlike Enters, the row is not used up
-	// once its object is on the battlefield, so the bot never reads it.
+	// once its object is on the battlefield, so the bot does not price it
+	// as used; it reads it only for a self-mill its row declares, which a
+	// cast sets off as it would an Enters row's (#8706: Blight Titan).
 	// The trigger-order check sets it aside for a batch whose only
 	// watched kind is a permanent entering (ownEntrySetAside), which
 	// TestEntersRowsMatchOnlyTheirOwnEntry probes for every catalog row

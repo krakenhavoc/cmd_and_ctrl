@@ -24,7 +24,7 @@ func init() {
 		OracleID:         "c4d05f64-d1bb-4725-81ba-baf737f3066c",
 		Name:             "Vengeful Regrowth",
 		Completeness:     effects.CompletenessFull,
-		Purpose:          game.Purpose{Answers: game.AnswerValue},
+		Purpose:          game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerValue},
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{6}{G}{G}")},
 		Targets:          effects.TargetCardInGraveyard("up to three target land cards from your graveyard", effects.YouOwn(), effects.Land()).WithCount(0, 3),

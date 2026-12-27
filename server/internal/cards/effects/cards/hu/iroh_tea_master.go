@@ -99,7 +99,7 @@ var irohTeaMasterAllyBody = game.SimpleDelayedBody("iroh-tea-master/ally", func(
 func irohTeaMasterOwnedButOpponentsControl(g *game.Game, you uuid.UUID) int {
 	n := 0
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.Owner == you && c.Controller != you {
+		if c.Owner == you && g.IsOpponent(you, c.Controller) {
 			n++
 		}
 	}

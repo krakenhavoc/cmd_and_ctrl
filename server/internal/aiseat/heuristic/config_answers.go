@@ -375,6 +375,13 @@ type AnswerConfig struct {
 	// `heuristic-without:RemovalSeesShields`) the pick is priced as
 	// removed.
 	RemovalSeesShields bool
+	// CombatSeesShields reads a creature with a shield counter (CR
+	// 122.1c) or a live regeneration shield (CR 701.19a) as one combat
+	// damage doesn't kill, wherever combat asks who dies: its
+	// CombatDamageLimit reads as 0 (combat_shields.go, #8670). Off (the
+	// baseline and `heuristic-without:CombatSeesShields`) the bot attacks
+	// into a shielded blocker expecting a trade.
+	CombatSeesShields bool
 	// PriceAnswers reads the answers an activated row declares (ADR
 	// 0142 decision 6, answers.go). In a window with something on the
 	// stack, an untargeted protect, pump or prevent row on a creature
@@ -807,6 +814,15 @@ type AnswerConfig struct {
 	// `heuristic-nodestroyindestructible`, the pick is priced as removal.
 	// On in DefaultConfig; off in BaselineConfig.
 	PriceDestroyIndestructible bool
+	// DestroyRowsSeeKeptPicks prices a destroy-only trigger's or
+	// activated row's pick at an opposing creature (destroyOnlyLabel:
+	// Ravenous Chupacabra, Acidic Slime, a "{T}: Destroy target creature"
+	// row) at keptPickPrice, as a cast's destroy is: a free save, an
+	// undying or persist return and a shield the destroy only takes
+	// (destroy_rows_kept.go, #8669). Off (the baseline and
+	// `heuristic-without:DestroyRowsSeeKeptPicks`) only indestructible is
+	// read.
+	DestroyRowsSeeKeptPicks bool
 	// PriceVictimDies prices a kill of one opposing creature less the
 	// creature tokens its own declared self_dies rows make for its
 	// controller (victim_dies.go, #6917): Wurmcoil Engine's two 3/3s,
@@ -1273,6 +1289,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.DamageLordShrink = true
 	// #6699: no destroy at an indestructible permanent.
 	c.PriceDestroyIndestructible = true
+	// #8669: and what a destroy row's pick's controller keeps.
+	c.DestroyRowsSeeKeptPicks = true
 	// #6917: and less what its own death makes.
 	c.PriceVictimDies = true
 	// #7810: and less the creature its death steals.
@@ -1422,6 +1440,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.RemovalSeesDeathReturns = true
 	// #8667: and the shield a kill only takes.
 	c.RemovalSeesShields = true
+	// #8670: and combat sees the same shields.
+	c.CombatSeesShields = true
 	c.PriceAnswers = true
 	c.PriceAnswerOnlyRows = true
 	// #7620: a stun is not removal, a life-loss draw waits for combat,
@@ -1482,6 +1502,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.DestroySeesKeptPicks = false
 	c.RemovalSeesDeathReturns = false
 	c.RemovalSeesShields = false
+	c.CombatSeesShields = false
 	// ADR 0142 decision 6: declared answers.
 	c.PriceAnswers = false
 	c.PriceAnswerOnlyRows = false
@@ -1542,6 +1563,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.RemovalSeesLeaving = false
 	c.DamageLordShrink = false
 	c.PriceDestroyIndestructible = false
+	c.DestroyRowsSeeKeptPicks = false
 	c.PriceVictimDies = false
 	c.PriceVictimSteals = false
 	c.PriceRedirectChoices = false

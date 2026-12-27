@@ -1258,8 +1258,8 @@ borrow that shape. At a two-player table the clauses for the second and third se
 uncastable; and making them "up to one" would let the caster skip an opponent who has a legal permanent, which is stronger
 than printed.
 
-**Decision.** `TargetSpec.OpponentSlot int` (1-based, zero is no slot) binds a clause to the n-th seat after the chooser's in
-turn order, as DATA. Two readings, both through one place (`game/opponent_slot.go`):
+**Decision.** `TargetSpec.OpponentSlot int` (1-based, zero is no slot) binds a clause to the chooser's n-th opponent after them in
+turn order, as DATA (a teammate is not counted; `SlotEachPlayer` counts every player, #8732). Two readings, both through one place (`game/opponent_slot.go`):
 
 - **Who may be picked.** `opponentSlotAdmits`, folded into `sourceAdmits` beside `chooserAdmits`: the candidate must be
   controlled by the live player in that slot. A seat with no player, or an eliminated one, admits nothing. Because it lives in

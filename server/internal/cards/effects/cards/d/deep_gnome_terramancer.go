@@ -96,5 +96,5 @@ func dgtLandEnteredOpponentControlWithoutBeingPlayed(ev game.Event, source *game
 	if !ok || !c.IsLand() {
 		return false
 	}
-	return c.Controller != uuid.Nil && c.Controller != source.Controller
+	return c.Controller != uuid.Nil && g.IsOpponent(source.Controller, c.Controller)
 }

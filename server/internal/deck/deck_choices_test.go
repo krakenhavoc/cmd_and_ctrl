@@ -69,7 +69,7 @@ func TestDeckChoiceMarkerParsesAndRoundTrips(t *testing.T) {
 }
 
 func TestDeckChoiceMarkerAfterAPrinting(t *testing.T) {
-	e, ok, err := parseLine("1 Unknown Event Shores (UNK) 99 {choice: Green}", sectionMain)
+	e, _, ok, err := parseLine("1 Unknown Event Shores (UNK) 99 {choice: Green}", sectionMain)
 	if err != nil || !ok {
 		t.Fatal(err)
 	}

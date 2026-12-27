@@ -31,7 +31,7 @@ func (p *Policy) boardReanimationTargetLoss(st *state, c *protocol.CardView) flo
 		if r == nil || r.Exhausted || r.CounterCostN > 0 {
 			continue
 		}
-		if e := entryAt(r.Purpose, 0); e == nil || !e.Reanimates || e.ReanimatesForTurn {
+		if e := entryAt(r.Purpose, 0); e == nil || !e.Reanimates || e.ReanimatesForTurn || e.ReturnTerms != nil {
 			continue
 		}
 		worst = max(worst, p.targetLoss(st, r.LegalTargets, c))

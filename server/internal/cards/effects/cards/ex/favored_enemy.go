@@ -61,7 +61,7 @@ func init() {
 					effects.DomriFight),
 				effects.Clauses(
 					effects.TargetCreature("target creature you control", effects.YouControl()),
-					effects.TargetCreature("up to one target creature you don't control", effects.OpponentControls()).WithCount(0, 1),
+					effects.TargetCreature("up to one target creature you don't control", effects.YouDontControl()).WithCount(0, 1),
 				)),
 			effects.Targeting(
 				effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {

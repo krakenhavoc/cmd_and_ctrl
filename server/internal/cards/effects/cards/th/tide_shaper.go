@@ -48,6 +48,7 @@ func init() {
 		}},
 		Triggered: []game.TriggeredAbility{{
 			Watches: []game.EventKind{game.EventETB},
+			Enters:  true,
 			AppliesTo: effects.AllOf(effects.Self, func(_ game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return game.CardKickedTimes(*source) > 0
 			}),

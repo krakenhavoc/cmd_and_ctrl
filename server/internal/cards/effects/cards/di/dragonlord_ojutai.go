@@ -17,7 +17,7 @@ import (
 // The hexproof is a layer 6 grant to itself that applies only while it is
 // untapped, re-read on every layer pass (Illusion Spinners), so attacking
 // without vigilance removes it at once. The dig is Impulse's, over three
-// cards (LookAtTopThenTakeOneRestOnBottom).
+// cards (LookAtTopTakeOneRestOnBottom, a declared step, #8742).
 //
 // No simplification.
 func init() {
@@ -37,7 +37,7 @@ func init() {
 		},
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverThisDealsCombatDamageToAPlayer("Dragonlord Ojutai — look at the top three cards of your library; put one into your hand and the rest on the bottom in any order",
-				effects.LookAtTopThenTakeOneRestOnBottom(3, "Dragonlord Ojutai — put one of them into your hand")),
+				effects.Do(effects.LookAtTopTakeOneRestOnBottom{N: 3, Label: "Dragonlord Ojutai — put one of them into your hand"})),
 		},
 	})
 }

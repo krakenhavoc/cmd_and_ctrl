@@ -217,11 +217,21 @@ export async function joinPodByLink(token: string): Promise<PodRow> {
 
 // --- words -------------------------------------------------------------
 
+// The server's 404s about one person or invite, said for a page: the pod
+// itself is still there (#8809).
+const NOT_FOUND: Record<string, string> = {
+  "no such pod invite": "That invite isn’t waiting any more.",
+  "no such member": "They aren’t in this pod any more.",
+  "no such friend; you can invite one of your friends":
+    "They aren’t on your friends list any more.",
+};
+
 /** podErrorLine is what a page says when a call failed. */
 export function podErrorLine(err: unknown): string {
   if (err instanceof LobbyApiError) {
     if (err.status === 503) return "Pods aren’t available on this server.";
-    if (err.status === 404) return "That pod isn’t there any more.";
+    if (err.status === 404)
+      return NOT_FOUND[err.message.trim()] ?? "That pod isn’t there any more.";
     const m = err.message.trim();
     if (m) return m.charAt(0).toUpperCase() + m.slice(1) + (/[.!?]$/.test(m) ? "" : ".");
   }

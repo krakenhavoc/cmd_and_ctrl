@@ -36,7 +36,7 @@
     pileToggleID,
     type BoardChoicePick,
   } from "../../boardChoicePick";
-  import { fitRow, MIN_CARD_H, type RowReport } from "../../rowFit";
+  import { fitRow, spreadMinWidth, type RowReport } from "../../rowFit";
   import { namePileKey, pileDepths, STRIP_DEPTH } from "../../landStrip";
   import {
     NO_COMBAT_RINGS,
@@ -221,7 +221,7 @@
   const held = $derived(hold && cards.length === 0);
 
   // #4087: the least width a spread row asks of the back row: every card
-  // at the smallest size a row shrinks to (rowFit MIN_CARD_H, 5:7) and a
+  // at the smallest size a row shrinks to (rowFit spreadMinWidth, 5:7) and a
   // gap between them. A crowded back row shrinks the other zones before
   // it takes that from walkers, which never overlap and so cannot give
   // up more. An inline min-width, because the panel's flipped layout
@@ -229,9 +229,6 @@
   // its padding is on top of this; counted in it as well, a few small
   // walkers sat in a row wider than they needed, apart from the groups
   // beside it.
-  const spreadMin = (n: number): number =>
-    Math.ceil((MIN_CARD_H * 5) / 7) * n + 12 * Math.max(0, n - 1);
-
   // ADR 0120 §3: the surface this row is drawn on, table or expanded.
   const surface = popoverSurface();
 
@@ -419,7 +416,7 @@
   class:held
   data-zone={label}
   style:--row-share={share}
-  style:min-width={spread ? `${spreadMin(cards.length)}px` : undefined}
+  style:min-width={spread ? `${spreadMinWidth(cards.length)}px` : undefined}
 >
   <!-- #2995: the dice stay off the label (DiceLayer, data-dice-avoid). -->
   <span class="row-label" aria-hidden="true" data-dice-avoid>

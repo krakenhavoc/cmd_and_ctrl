@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "831273d4-ced3-4659-b1f6-d5a0aeed3421",
 		Name:         "Mischief and Mayhem",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 4, 4)),
+		Purpose:      effects.WithEmptyWithoutTargets(effects.ForTargets(effects.BenefitUntilEOT(0, 4, 4))),
 		Targets:      effects.TargetCreature("up to two target creatures").WithCount(0, 2),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {

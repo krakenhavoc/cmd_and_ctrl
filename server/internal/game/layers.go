@@ -221,6 +221,18 @@ type StaticAbility struct {
 	// TheirSourcesDefender (cards/effects) holds every declaration to it.
 	OwnAttackPermission bool
 
+	// GraveyardCDA declares a characteristic-defining ability (CR 604.3)
+	// that does nothing but set its own source's power and toughness, in
+	// layer 7a, from the cards in graveyards and nothing else, and never
+	// sets a toughness below 1: the Tarmogoyf token's (#8617). The
+	// trigger-order check then reads a token whose statics all declare it
+	// as inert (tokenTemplateInert): it changes no other object, and it
+	// can't enter with toughness 0 (CR 704.5f) unless something lowers
+	// it. Leaving it unset is always safe and costs a prompt.
+	// TestGraveyardCDAStaticsSizeOnlyTheirSource (cards/effects) holds
+	// every declaration to it.
+	GraveyardCDA bool
+
 	// WhileOwnCounter declares that the static applies to no object but
 	// its own source, and that what it does depends on nothing but
 	// whether that source has a counter of this kind on it: Arixmethes,
@@ -232,6 +244,14 @@ type StaticAbility struct {
 	// TestWhileOwnCounterStaticsReadOnlyWhetherOneIsThere (cards/effects)
 	// holds every declaration to it.
 	WhileOwnCounter string
+
+	// WhileOwnCounterAtLeast refines WhileOwnCounter to a count: the
+	// static depends on nothing but whether its source has at least this
+	// many counters of that kind (Voice of the Blessed's "as long as it
+	// has four or more +1/+1 counters on it", #8709). Zero or one is
+	// WhileOwnCounter's "a counter". A batch that could carry the count
+	// across it keeps asking (ownCounterThresholdCrossedLocked).
+	WhileOwnCounterAtLeast int
 
 	// SubtypesOnly declares that Apply changes no object's card types,
 	// supertypes or all-creature-types bit, only its subtypes: Dryad of

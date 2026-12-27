@@ -20,7 +20,7 @@ import (
 // # The exclusion, and why it is not a target restriction
 //
 // "You don't control" is the S23 non-X exclusion in its simplest
-// form: OpponentControls() as a predicate, applied at RESOLUTION to
+// form: YouDontControl() as a predicate, applied at RESOLUTION to
 // whatever is on the battlefield then. That matters in two ways a
 // targeted removal spell does not share:
 //
@@ -43,7 +43,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.DestroyAllMatching{
-				Match: effects.And(effects.OpponentControls(), effects.Or(effects.Creature(), effects.Planeswalker())),
+				Match: effects.And(effects.YouDontControl(), effects.Or(effects.Creature(), effects.Planeswalker())),
 			}.Apply(ctx)
 		},
 	})

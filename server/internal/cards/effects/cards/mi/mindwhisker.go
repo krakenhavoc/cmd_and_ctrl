@@ -31,7 +31,7 @@ func init() {
 			Layer:    game.Layer7PT,
 			SubLayer: game.SubLayer7C_Modify,
 			AppliesTo: func(target *game.Card, g *game.Game, source *game.Card) bool {
-				return target.IsCreature() && target.Controller != source.Controller &&
+				return target.IsCreature() && g.IsOpponent(source.Controller, target.Controller) &&
 					effects.FraThresholdMet(g, source.Controller)
 			},
 			Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {

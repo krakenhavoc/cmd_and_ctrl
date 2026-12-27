@@ -16,7 +16,7 @@ import (
 // Three printed clauses, three existing shapes. CantBeCountered is
 // the S23 rider — a counterspell aimed at Counterflux resolves and
 // does nothing (server/internal/game/cant_be_countered.go). "You
-// don't control" is OpponentControls(), the same predicate every
+// don't control" is YouDontControl(), the same predicate every
 // other "target X you don't control" clause in the catalog composes
 // with; CastSpell stamps the spell card's Card.Controller with its
 // caster, and the stack step of the layer pass keeps it in step with a
@@ -30,7 +30,7 @@ import (
 // controls — CounterAllMatching snapshots the stack once, so a
 // counter early in the sweep can't shrink the set a later one reads.
 // Counterflux itself is never swept: it's a spell the CASTER
-// controls, and OpponentControls() already excludes that.
+// controls, and YouDontControl() already excludes that.
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "8c983da8-1436-4c06-af9c-91b72cab48c1",
@@ -38,13 +38,13 @@ func init() {
 		Purpose:         game.Purpose{Answers: game.AnswerRemove},
 		Completeness:    effects.CompletenessFull,
 		CantBeCountered: true,
-		Targets:         effects.TargetSpell("target spell you don't control", effects.OpponentControls()),
+		Targets:         effects.TargetSpell("target spell you don't control", effects.YouDontControl()),
 		AlternativeCosts: []game.AlternativeCost{
 			effects.Overload("{1}{U}{U}{R}"),
 		},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if ctx.PaidAltCost("overload") {
-				return effects.CounterAllMatching{Match: effects.OpponentControls()}.Apply(ctx)
+				return effects.CounterAllMatching{Match: effects.YouDontControl()}.Apply(ctx)
 			}
 			if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {
 				return nil

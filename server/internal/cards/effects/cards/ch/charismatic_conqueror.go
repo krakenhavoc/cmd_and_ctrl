@@ -67,7 +67,7 @@ func charismaticConquerorWatch(ev game.Event, source *game.Card, _ game.Characte
 		return false
 	}
 	c, ok := g.LookupCardForEffect(ev.CardID)
-	if !ok || c.Controller == source.Controller || c.Tapped {
+	if !ok || !g.IsOpponent(source.Controller, c.Controller) || c.Tapped {
 		return false
 	}
 	return c.IsArtifact() || c.IsCreature()

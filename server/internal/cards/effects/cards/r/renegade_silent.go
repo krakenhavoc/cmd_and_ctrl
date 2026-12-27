@@ -33,7 +33,7 @@ func init() {
 			effects.Targeting(
 				effects.AtYourEndStep("Renegade Silent — goad up to one target creature you don't control, put a +1/+1 counter on this creature, then it phases out",
 					renegadeSilentEndStep),
-				effects.UpToOneTargetCreature("up to one target creature you don't control", effects.OpponentControls())),
+				effects.UpToOneTargetCreature("up to one target creature you don't control", effects.YouDontControl())),
 		},
 	})
 }

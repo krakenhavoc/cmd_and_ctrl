@@ -75,7 +75,7 @@ func covetedJewelAttackedAndUnblocked(ev game.Event, source *game.Card, g *game.
 		return false
 	}
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.AttackingTarget != you || c.Controller == you || !c.IsCreature() {
+		if c.AttackingTarget != you || !g.IsOpponent(you, c.Controller) || !c.IsCreature() {
 			continue
 		}
 		if g.UnblockedAttackerForEffect(c.InstanceID) {

@@ -7,6 +7,7 @@ import {
   botChipText,
   contextLine,
   filterHistory,
+  heldSlot,
   historyRows,
   lobbyPrimary,
   lobbySlots,
@@ -335,6 +336,22 @@ describe("a lobby table's readiness line (ADR 0212 §2)", () => {
       players: [seat(0), seat(1, { deck_uploaded: false }), seat(2, { deck_uploaded: false })],
     });
     expect(readiness(two, seat(0), { bots: true }).status).toBe("waiting on 2 decks");
+  });
+
+  it("counts a scheduled table's held seats apart from the open ones (#8808)", () => {
+    const g = meta({ players: [seat(0)], max_seats: 3, held_seats: 1 });
+    expect(lobbySlots(g)).toHaveLength(3);
+    expect(lobbySlots(g).map((_, i) => heldSlot(g, lobbySlots(g), i))).toEqual([
+      false,
+      false,
+      true,
+    ]);
+    expect(readiness(g, seat(0), { bots: true }).lead).toBe("1 seat open · 1 seat held");
+    const all = meta({ players: [seat(0)], max_seats: 2, held_seats: 1 });
+    expect(readiness(all, seat(0), { bots: true })).toMatchObject({
+      lead: "1 seat held",
+      status: "waiting for the people who reserved",
+    });
   });
 
   it("says every deck is in, capitalised when nothing comes before it", () => {

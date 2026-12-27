@@ -29,25 +29,26 @@ func bfCast(t *testing.T, g *game.Game, seat *game.Player, id uuid.UUID) error {
 // id `id`, cast by seat 0) keeps a roll that `want` accepts, by peeking
 // at the roll on a throwaway table. The kept roll is the higher of the
 // two draws.
-func bfKeyWhere(t *testing.T, id uuid.UUID, want func(kept int) bool) byte {
+func bfKeyWhere(t *testing.T, id uuid.UUID, want func(kept int) bool) [32]byte {
 	t.Helper()
-	for n := 0; n < 256; n++ {
+	for k := 0; k < effectstest.D5681Keys; k++ {
+		key := effectstest.D5681SearchKey(k)
 		g := effectstest.NewCatalogGame(t)
-		g.SetRNGKeyForTest(effectstest.RandomModesKey(byte(n)))
+		g.SetRNGKeyForTest(key)
 		var kept []int
 		g.WithWriteLock(func() {
 			kept, _ = g.RollDiceIgnoringLowestForEffect(game.RandomDraw{Player: g.Seats[0].ID, Source: id}, 20, 2, 1)
 		})
 		if len(kept) == 1 && want(kept[0]) {
-			return byte(n)
+			return key
 		}
 	}
-	t.Fatal("no key in 0..255 gives the wanted kept roll")
-	return 0
+	t.Fatalf("no key in 0..%d gives the wanted kept roll", effectstest.D5681Keys-1)
+	return [32]byte{}
 }
 
 // bfKeyFor is a key whose kept roll is 15 or more (high) or 14 or less.
-func bfKeyFor(t *testing.T, id uuid.UUID, high bool) byte {
+func bfKeyFor(t *testing.T, id uuid.UUID, high bool) [32]byte {
 	t.Helper()
 	return bfKeyWhere(t, id, func(kept int) bool { return (kept >= 15) == high })
 }
@@ -59,7 +60,7 @@ func TestBerserkersFrenzyHighRollTakesTheBlocksAndAnnouncesOneRoll(t *testing.T)
 	id := uuid.New()
 	key := bfKeyFor(t, id, true)
 	g := effectstest.NewCatalogGame(t)
-	g.SetRNGKeyForTest(effectstest.RandomModesKey(key))
+	g.SetRNGKeyForTest(key)
 	me := g.Seats[0]
 	effectstest.AdvanceTo(t, g, game.StepBeginCombat)
 	if err := bfCast(t, g, me, id); err != nil {
@@ -84,7 +85,7 @@ func TestBerserkersFrenzyHighRollTheCasterDeclaresTheBlocks(t *testing.T) {
 	id := uuid.New()
 	key := bfKeyFor(t, id, true)
 	g := effectstest.NewCatalogGame(t)
-	g.SetRNGKeyForTest(effectstest.RandomModesKey(key))
+	g.SetRNGKeyForTest(key)
 	me, opp := g.Seats[0], g.Seats[1]
 	bear := effectstest.B12Creature(g, me.ID, "Bear", "Creature — Bear", 2, 2)
 	wall := effectstest.B12Creature(g, opp.ID, "Wall", "Creature — Wall", 0, 4)
@@ -110,7 +111,7 @@ func TestBerserkersFrenzyLowRollMakesTheChosenCreaturesBlock(t *testing.T) {
 	id := uuid.New()
 	key := bfKeyFor(t, id, false)
 	g := effectstest.NewCatalogGame(t)
-	g.SetRNGKeyForTest(effectstest.RandomModesKey(key))
+	g.SetRNGKeyForTest(key)
 	me, opp := g.Seats[0], g.Seats[1]
 	bear := effectstest.B12Creature(g, me.ID, "Bear", "Creature — Bear", 2, 2)
 	chosen := effectstest.B12Creature(g, opp.ID, "Chosen Wall", "Creature — Wall", 0, 4)
@@ -151,7 +152,7 @@ func TestBerserkersFrenzyLowRollMayChooseNoCreature(t *testing.T) {
 	id := uuid.New()
 	key := bfKeyFor(t, id, false)
 	g := effectstest.NewCatalogGame(t)
-	g.SetRNGKeyForTest(effectstest.RandomModesKey(key))
+	g.SetRNGKeyForTest(key)
 	me, opp := g.Seats[0], g.Seats[1]
 	bear := effectstest.B12Creature(g, me.ID, "Bear", "Creature — Bear", 2, 2)
 	effectstest.B12Creature(g, opp.ID, "Wall", "Creature — Wall", 0, 4)
@@ -226,7 +227,7 @@ func TestBerserkersFrenzyRowBoundary(t *testing.T) {
 		id := uuid.New()
 		key := bfKeyWhere(t, id, func(kept int) bool { return kept == tc.kept })
 		g := effectstest.NewCatalogGame(t)
-		g.SetRNGKeyForTest(effectstest.RandomModesKey(key))
+		g.SetRNGKeyForTest(key)
 		me := g.Seats[0]
 		effectstest.AdvanceTo(t, g, game.StepPrecombatMain)
 		if err := bfCast(t, g, me, id); err != nil {

@@ -67,8 +67,14 @@ export const draftCard: Action<HTMLElement, DraftCardParams> = (node, initial) =
   const focusin = (): void => {
     if (focusVisible(node)) previewNow(params.card, node, params.scope);
   };
+  // A focused card that leaves with its pack fires focusout in the middle
+  // of Svelte's own update, where writing state throws (#8794): the write
+  // waits for the update to end.
   const focusout = (): void => {
-    if (preview.card?.id === params.card.id) hidePreview();
+    const id = params.card.id;
+    queueMicrotask(() => {
+      if (preview.card?.id === id) hidePreview();
+    });
   };
 
   node.addEventListener("pointerenter", enter);

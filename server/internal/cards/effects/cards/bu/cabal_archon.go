@@ -26,9 +26,7 @@ func init() {
 			Label:   "{B}, Sacrifice a Cleric: Target player loses 2 life and you gain 2 life.",
 			Cost:    effects.Plus(effects.ManaCost("{B}"), game.AbilityCost{SacrificeOther: effects.SacrificeSpec("a Cleric", effects.Subtype("Cleric"))}),
 			Targets: effects.TargetPlayer("target player"),
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				return effects.TargetOpponentLosesAndYouGain(g, item, 2)
-			},
+			Effect:  effects.Do(effects.TargetPlayerLosesYouGain{N: 2}),
 		}},
 	})
 }

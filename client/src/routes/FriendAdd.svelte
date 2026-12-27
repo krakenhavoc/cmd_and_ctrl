@@ -18,6 +18,7 @@
     FRIENDS_HASH,
     type FriendLinkPreview,
   } from "../lib/friends";
+  import { rememberInviteReturn } from "../lib/decksPage";
   import { L } from "../lib/labels";
   import { signedInUserID } from "../lib/myGames";
   import { LobbyApiError, session } from "../lib/session";
@@ -77,7 +78,11 @@
   {#if !isPerson}
     <div class="card note">
       <p>Sign in with Discord to add a friend.</p>
-      <a class="btn primary" href="#/login">Sign in with Discord</a>
+      <a
+        class="btn primary"
+        href="#/login"
+        onclick={() => rememberInviteReturn(window.location.hash)}>Sign in with Discord</a
+      >
     </div>
   {:else if loading}
     <p class="card note" role="status">Loading…</p>

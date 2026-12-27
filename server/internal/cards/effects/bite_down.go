@@ -42,7 +42,7 @@ func BitingSpell(oracleID, name string) Spec {
 		Targets: Clauses(
 			TargetCreature("target creature you control", YouControl()),
 			TargetPermanent("target creature or planeswalker you don't control",
-				Or(Creature(), Planeswalker()), OpponentControls()),
+				Or(Creature(), Planeswalker()), YouDontControl()),
 		),
 		OnResolve: OneSidedBite,
 	}

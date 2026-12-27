@@ -39,7 +39,7 @@ var faerieSlumberPartyFaeries = effects.MassTail("mass/faerie-slumber-party-faer
 	you := ctx.Controller()
 	seen := map[uuid.UUID]bool{}
 	for _, c := range swept {
-		if c.Controller != you {
+		if ctx.Game.IsOpponent(you, c.Controller) {
 			seen[c.Controller] = true
 		}
 	}

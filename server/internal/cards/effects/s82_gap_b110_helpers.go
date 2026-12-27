@@ -10,11 +10,11 @@ import (
 
 // gap110ControlledByNthPlayer passes for a permanent controlled by the
 // seat n places after the chooser's in turn order; n == 0 is the chooser
-// themselves. Eliminated seats keep their place (controlledByNthOpponent's
+// themselves. Eliminated seats keep their place (ControlledByNthPlayer's
 // rule), so the numbering never shifts mid-game.
 func gap110ControlledByNthPlayer(n int) CardPredicate {
 	if n > 0 {
-		return ControlledByNthOpponent(n)
+		return ControlledByNthPlayer(n)
 	}
 	return func(_ *game.Game, chooser uuid.UUID, c game.Card) bool {
 		return c.Controller == chooser
@@ -23,11 +23,11 @@ func gap110ControlledByNthPlayer(n int) CardPredicate {
 
 // gap110PerPlayerClauses is "for each player, up to one target <noun> that
 // player controls": one "up to one" clause per seat at the table, the first
-// for the chooser and the rest for the opponents in turn order. A clause for
+// for the chooser and the rest for the other players in turn order. A clause for
 // a seat that does not exist offers nothing, so the ability always resolves
 // and takes what it can.
 func Gap110PerPlayerClauses(noun string, what ...CardPredicate) *game.TargetSpec {
-	words := [...]string{"your", "the first opponent's", "the second opponent's", "the third opponent's"}
+	words := [...]string{"your", "the first other player's", "the second other player's", "the third other player's"}
 	var out []*game.TargetSpec
 	for n := 0; n < game.MaxPlayers; n++ {
 		spec := TargetPermanent("target "+noun+" controlled by "+words[n]+" seat",

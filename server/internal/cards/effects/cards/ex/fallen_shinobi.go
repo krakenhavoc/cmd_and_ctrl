@@ -29,19 +29,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverThisDealsCombatDamageToAPlayer(
 				"Fallen Shinobi — that player exiles the top two cards of their library; you may play them without paying their mana costs",
-				cmdr2S45FallenShinobiExile),
+				effects.Do(effects.DamagedPlayerExilesTopPlayFree{N: 2})), // a declared step (#8742)
 		},
 	})
-}
-
-func cmdr2S45FallenShinobiExile(g *game.Game, item *game.StackItem) error {
-	if item.Trigger == nil {
-		return nil
-	}
-	return effects.ExileTopWithPermission{
-		From:    item.Trigger.Event.Target,
-		GrantTo: item.Controller,
-		N:       2,
-		Free:    true,
-	}.Apply(effects.NewContext(g, item))
 }

@@ -122,6 +122,16 @@ func completeSettingsPatch(ts game.TableSettings) game.SettingsPatch {
 		// Seam S7-32: the Casual option, so a setup captured at a Casual
 		// table makes one.
 		Casual: &ts.Casual,
+		// #8796: and every other table option, which a rematch and a
+		// setup dropped without a word. Naming one that is off is a
+		// no-op, even where the option is not offered
+		// (Lobby.UpdateSettings refuses only turning it on).
+		Planechase:     &ts.Planechase,
+		Vanguard:       &ts.Vanguard,
+		Ranks:          &ts.Ranks,
+		Archenemy:      &ts.Archenemy,
+		TwoHeadedGiant: &ts.TwoHeadedGiant,
+		Emperor:        &ts.Emperor,
 	}
 }
 
@@ -296,7 +306,7 @@ func applySetupRoute(c Config, w http.ResponseWriter, r *http.Request) error {
 		c.logger().Error("reading a user's table setup failed", "err", err)
 		return httpError(http.StatusInternalServerError, "could not load your last setup; try again")
 	}
-	res := applySetup(r.Context(), c, p, id, rec.Setup)
+	res := applySetup(r.Context(), c, p, id, rec.Setup, false)
 	fresh, err := c.Lobby.Get(id)
 	if err != nil {
 		return err
@@ -322,17 +332,17 @@ func applyLastSetup(ctx context.Context, c Config, p auth.Principal, id uuid.UUI
 		c.logger().Error("reading a user's table setup failed", "err", err)
 		return setupResult{Skipped: []setupSkip{{Name: "setup", Reason: "your last setup could not be loaded"}}}
 	}
-	return applySetup(ctx, c, p, id, rec.Setup)
+	return applySetup(ctx, c, p, id, rec.Setup, true)
 }
 
 // applySetup applies setup to the lobby table id: the settings through
 // UpdateSettings, then each bot through the bot-seat pipeline, up to
 // the free seats. Anything that cannot be applied is skipped and
-// named.
-func applySetup(ctx context.Context, c Config, p auth.Principal, id uuid.UUID, setup tablesetups.Setup) setupResult {
+// named. newTable is dropOptionsOff's.
+func applySetup(ctx context.Context, c Config, p auth.Principal, id uuid.UUID, setup tablesetups.Setup, newTable bool) setupResult {
 	res := setupResult{Skipped: []setupSkip{}}
 
-	ok, skip := applySetupSettings(c, actorIn(p, id), id, setup.Settings)
+	ok, skip := applySetupSettings(c, actorIn(p, id), id, setup.Settings, newTable)
 	res.Settings = ok
 	if skip != nil {
 		res.Skipped = append(res.Skipped, *skip)
@@ -356,7 +366,7 @@ func applySetup(ctx context.Context, c Config, p auth.Principal, id uuid.UUID, s
 // id, as actor (applySetup, and a scheduled table's doors-open). It
 // answers whether they were applied, or the skip that says why not;
 // neither for a setup with no settings.
-func applySetupSettings(c Config, actor, id uuid.UUID, settings json.RawMessage) (bool, *setupSkip) {
+func applySetupSettings(c Config, actor, id uuid.UUID, settings json.RawMessage, newTable bool) (bool, *setupSkip) {
 	if len(bytes.TrimSpace(settings)) == 0 || bytes.Equal(bytes.TrimSpace(settings), []byte("{}")) {
 		return false, nil
 	}
@@ -372,6 +382,9 @@ func applySetupSettings(c Config, actor, id uuid.UUID, settings json.RawMessage)
 		commander := game.FormatCommander
 		patch.Format = &commander
 	}
+	if newTable {
+		dropOptionsOff(&patch)
+	}
 	if verr := patch.Validate(); verr != nil {
 		return false, &setupSkip{Name: "table settings", Reason: verr.Error()}
 	}
@@ -379,6 +392,21 @@ func applySetupSettings(c Config, actor, id uuid.UUID, settings json.RawMessage)
 		return false, &setupSkip{Name: "table settings", Reason: uerr.Error()}
 	}
 	return true, nil
+}
+
+// dropOptionsOff takes the table options a setup has off out of its
+// patch. A table that has just been made has every option off except the
+// ones its creator ticked in the same form, and a setup's "off" must not
+// undo a tick (#8796).
+func dropOptionsOff(p *game.SettingsPatch) {
+	for _, opt := range []**bool{&p.Planechase, &p.Vanguard, &p.Ranks, &p.TwoHeadedGiant, &p.Emperor, &p.Casual} {
+		if *opt != nil && !**opt {
+			*opt = nil
+		}
+	}
+	if p.Archenemy != nil && *p.Archenemy == 0 {
+		p.Archenemy = nil
+	}
 }
 
 // seatSetupBot adds one bot from a setup, through the same checks POST

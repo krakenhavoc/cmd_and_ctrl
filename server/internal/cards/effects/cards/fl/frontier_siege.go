@@ -43,7 +43,7 @@ func init() {
 			effects.WhenChosen("Dragons", effects.Optional(effects.Targeting(
 				effects.On(game.EventETB, aFlyingCreatureEnteredUnderYourControl,
 					"Frontier Siege — it fights target creature you don't control", frontierSiegeFight),
-				effects.TargetCreature("target creature you don't control", effects.OpponentControls())),
+				effects.TargetCreature("target creature you don't control", effects.YouDontControl())),
 				"Frontier Siege — have it fight target creature you don't control?")),
 		},
 	})

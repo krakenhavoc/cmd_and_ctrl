@@ -128,8 +128,9 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "7d178f1c-faf7-4efd-87a6-201a40c55ec8",
 		Name:         "Hunted by The Family",
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets},
 		Completeness: effects.CompletenessFull,
-		Targets:      effects.TargetCreature("up to four target creatures you don't control", effects.OpponentControls()).WithCount(0, 4),
+		Targets:      effects.TargetCreature("up to four target creatures you don't control", effects.YouDontControl()).WithCount(0, 4),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			var ids []uuid.UUID
 			for _, t := range ctx.LegalTargets() {

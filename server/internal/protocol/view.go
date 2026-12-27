@@ -475,6 +475,13 @@ type PendingChoiceView struct {
 	Count      int    `json:"count"`
 	Source     string `json:"source,omitempty"`
 	Reason     string `json:"reason,omitempty"`
+	// BlocksTable is the engine's own answer to "does the table wait for
+	// this one?" (Game.ChoicePromptBlocksTable, #8786): while such a
+	// prompt is open every pass is refused, so a client greys Pass and
+	// says who it is waiting for. A pay_unless asked outside a resolution
+	// is the one prompt play goes on around. Public: the prompt and its
+	// chooser are on every seat's view already.
+	BlocksTable bool `json:"blocks_table,omitempty"`
 	// PrivateText marks a prompt whose words name a card in a hidden
 	// zone (ADR 0133: an opening-hand action's question names the card
 	// in the chooser's hand). The chooser gets source, reason and
@@ -12746,6 +12753,7 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 			Count:         c.Count,
 			Source:        uuidStringOrEmpty(c.Source),
 			Reason:        c.Reason,
+			BlocksTable:   g.ChoicePromptBlocksTable(c),
 			NoLegalTarget: c.NoLegalTarget,
 			NoGain:        c.NoGain,
 			PayCost:       c.PayCost,

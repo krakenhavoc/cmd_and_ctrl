@@ -26,7 +26,7 @@ func init() {
 		OracleID:     "48ad5bd6-9568-4813-be29-99aef8b9327a",
 		Name:         "Split the Spoils",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerValue},
 		Targets: effects.TargetCardInGraveyard("up to five target permanent cards from your graveyard", effects.YouOwn(),
 			func(_ *game.Game, _ uuid.UUID, c game.Card) bool { return effects.IsPermanentCard(c) }).WithCount(0, 5),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

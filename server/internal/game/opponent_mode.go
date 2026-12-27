@@ -165,7 +165,9 @@ func (g *Game) opponentModeOptionsLocked(src TargetSource, ms *ModeSpec, opp uui
 // Caller must hold g.mu.
 func (g *Game) opponentModeChoosersLocked(src TargetSource, ms *ModeSpec) []uuid.UUID {
 	var out []uuid.UUID
-	for _, opp := range g.GiftOpponentsLocked(src.Controller) {
+	// CR 801.5a and 801.5c: an opponent in range, or the closest one to
+	// the left when none is.
+	for _, opp := range g.decidingOpponentsLocked(src.Controller) {
 		if EnoughChoosableModes(len(g.opponentModeOptionsLocked(src, ms, opp)), ms) {
 			out = append(out, opp)
 		}

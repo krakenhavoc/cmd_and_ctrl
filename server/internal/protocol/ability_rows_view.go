@@ -41,6 +41,12 @@ type AbilityRowView struct {
 	// object enters (game.TriggeredAbility.Enters, #7637): Gray Merchant
 	// of Asphodel's drain. Absent on every other row.
 	Enters bool `json:"enters,omitempty"`
+	// OwnEntry is true on a triggered row that triggers on its own object
+	// entering beside another event (game.TriggeredAbility.OwnEntry,
+	// #8498): Blight Titan's "whenever this creature enters or attacks".
+	// The bot reads it for the self-mill such a row declares (#8706).
+	// Absent on every other row.
+	OwnEntry bool `json:"own_entry,omitempty"`
 	// HostTrigger is, on an Equipment's triggered row, the event of the
 	// equipped creature it waits for (game.HostTrigger, #7669): "attacks"
 	// on Sword of the Animist's, "combat_damage" on Sword of Fire and
@@ -172,7 +178,7 @@ func viewOfAbilityRowList(rows []game.AbilityRow) []AbilityRowView {
 	}
 	out := make([]AbilityRowView, len(rows))
 	for i, r := range rows {
-		out[i] = AbilityRowView{Kind: string(r.Kind), Label: r.Label, Purpose: viewOfPurpose(r.Purpose), Exert: string(r.Exert), Dies: r.Dies, DamagedPayoff: r.DamagedPayoff, Enters: r.Enters, Spent: r.Spent, HostTrigger: string(r.HostTrigger), EntersTreasures: r.EntersTreasures, DeathTreasures: r.DeathTreasures, Chaos: r.Chaos, TapsArtifacts: string(r.TapsArtifacts), SacrificeOutlet: r.SacrificeOutlet, SacrificeSelf: r.SacrificeSelf, StopsDeaths: viewOfDeathStop(r.StopsDeaths), Discounts: viewOfSpellDiscount(r.Discounts), GrantsKeywords: viewOfGrants(r.GrantsKeywords), LocksOpponentsOnYourTurn: r.LocksOpponentsOnYourTurn}
+		out[i] = AbilityRowView{Kind: string(r.Kind), Label: r.Label, Purpose: viewOfPurpose(r.Purpose), Exert: string(r.Exert), Dies: r.Dies, DamagedPayoff: r.DamagedPayoff, Enters: r.Enters, OwnEntry: r.OwnEntry, Spent: r.Spent, HostTrigger: string(r.HostTrigger), EntersTreasures: r.EntersTreasures, DeathTreasures: r.DeathTreasures, Chaos: r.Chaos, TapsArtifacts: string(r.TapsArtifacts), SacrificeOutlet: r.SacrificeOutlet, SacrificeSelf: r.SacrificeSelf, StopsDeaths: viewOfDeathStop(r.StopsDeaths), Discounts: viewOfSpellDiscount(r.Discounts), GrantsKeywords: viewOfGrants(r.GrantsKeywords), LocksOpponentsOnYourTurn: r.LocksOpponentsOnYourTurn}
 	}
 	return out
 }

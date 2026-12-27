@@ -53,7 +53,7 @@ func init() {
 					return false
 				}
 				c, ok := g.LookupCardForEffect(ev.CardID)
-				return ok && c.IsCreature() && c.Controller != source.Controller
+				return ok && c.IsCreature() && g.IsOpponent(source.Controller, c.Controller)
 			}, "Death Kiss — double that creature's power until end of turn", func(g *game.Game, item *game.StackItem) error {
 				if item.Trigger == nil {
 					return nil

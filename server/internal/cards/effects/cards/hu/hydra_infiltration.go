@@ -30,7 +30,7 @@ func init() {
 				effects.TargetPlayer("target opponent", effects.Opponent())),
 			effects.Targeting(effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.AttackDeclaredByYou(ev, source.Controller) && game.AttackedAlone(g)
-			}, "HYDRA Infiltration — target opponent loses 1 life and you gain 1 life", effects.DrainTargetOpponentOne),
+			}, "HYDRA Infiltration — target opponent loses 1 life and you gain 1 life", effects.Do(effects.TargetPlayerLosesYouGain{N: 1})),
 				effects.TargetPlayer("target opponent", effects.Opponent())),
 		},
 	})

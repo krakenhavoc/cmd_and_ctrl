@@ -71,7 +71,8 @@ func TestAnswersNowTargetedEvasionOnlyInYourDeclareAttackers(t *testing.T) {
 			pushAbilityAW(b.g, b.other, b.otherBear, game.StackItemTriggered, "Other Bear — trigger", nil)
 			givePriority(b.g, b.seat)
 			return b, th, in, a
-		}, want{"true", "false"}, want{"true", "false"}},
+			// #7924: the combat waits for the opponent's harmless item.
+		}, want{"false", "false"}, want{"false", "false"}},
 		{"your attack, after blocks, unblocked", func(t *testing.T) (*kindBoard, uuid.UUID, uuid.UUID, uuid.UUID) {
 			b, th, in := evasionBoard(t, 0)
 			a := battlefieldCard(b.g, b.seat, creature("Seat Attacker", "{2}{U}", 3, 3))

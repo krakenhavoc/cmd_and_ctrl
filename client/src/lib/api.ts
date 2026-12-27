@@ -77,12 +77,18 @@ export interface GameMeta {
   // How many seats the table's format has; absent at a four-seat table.
   // Read it through tableSeats (formats.ts).
   max_seats?: number;
+  // A scheduled table's seats held for the people who reserved them (ADR
+  // 0215 §3), and when the last hold runs out (Unix ms). Absent with none.
+  held_seats?: number;
+  held_until?: number;
   // The length of the table's match (ADR 0222 §3): 3, or absent for a
   // best-of-one and for a table with no match. Once a best-of-three has
   // started the list also gives match_game, the number of the game it
   // is on, and each seat's match_wins.
   best_of?: number;
   match_game?: number;
+  // The draft this table is a match of (ADR 0222 §6); absent elsewhere.
+  draft_id?: string;
   // Set when an admin has archived the table: it drops out of the
   // default listing (GET /games) and appears under GET
   // /games?archived=1 instead. Nothing is deleted — unarchiving puts

@@ -59,10 +59,36 @@ func TestPlusLoyaltyIsUsedInTheEndStep(t *testing.T) {
 	}
 }
 
-// Earlier in the turn the activation is still there later: no change.
-func TestPlusLoyaltyWaitsBeforeTheEndStep(t *testing.T) {
+// Without #8614's switch, earlier in an opponent's turn the bot waits
+// for the end step, which the walker may not live to see.
+func TestPlusLoyaltyWaitsBeforeTheEndStepWithoutTheSwitch(t *testing.T) {
 	in := teferiTable(t, 1, "precombat_main")
+	off := heuristic.DefaultConfig()
+	off.LoyaltyOnOpponentsTurn = false
+	if got := chose(t, in, decide(t, heuristic.NewWithConfig(off), in)); got != "Pass priority" {
+		t.Errorf("in seat 1's main phase the heuristic without LoyaltyOnOpponentsTurn chose %q, want to wait for the end step", got)
+	}
+}
+
+// #8614 (loyalty_eot.go): from an opponent's upkeep on, the +1 is taken
+// in the first empty-stack window, so a walker killed in that player's
+// main phase or combat has used the turn's activation, and the loyalty
+// it added stands in the combat.
+func TestPlusLoyaltyIsUsedEarlyOnAnOpponentsTurn(t *testing.T) {
+	for _, step := range []string{"upkeep", "draw", "precombat_main", "declare_attackers"} {
+		in := teferiTable(t, 2, step)
+		if got := chose(t, in, decide(t, heuristic.New(), in)); got != teferiPlus {
+			t.Errorf("seat 2's %s: the heuristic chose %q, want the +1", step, got)
+		}
+	}
+}
+
+// On the bot's own turn the switch changes nothing: its upkeep still
+// waits (its main phase is a sorcery window, where the normal bar
+// decides).
+func TestPlusLoyaltyWaitsInItsOwnUpkeep(t *testing.T) {
+	in := teferiTable(t, 0, "upkeep")
 	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "Pass priority" {
-		t.Errorf("in seat 1's main phase the heuristic chose %q, want to wait for the end step", got)
+		t.Errorf("in its own upkeep the heuristic chose %q, want to wait", got)
 	}
 }

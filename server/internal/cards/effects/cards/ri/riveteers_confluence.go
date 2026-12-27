@@ -31,7 +31,7 @@ func init() {
 			effects.ModeWithPurpose(effects.ModeDoing("You draw a card and you lose 1 life.", nil, effects.DrawACardAndLoseOneLifeMode), game.Purpose{Draws: 1, Answers: game.AnswerValue}),
 			effects.ModeWithPurpose(effects.ModeDoing("Riveteers Confluence deals 1 damage to each creature and planeswalker you don't control.", nil,
 				func(_ *game.StackItem, ctx *effects.Context, _ int) error {
-					return effects.DamageEachMatching(ctx, effects.And(effects.Or(effects.Creature(), effects.Planeswalker()), effects.OpponentControls()), 1)
+					return effects.DamageEachMatching(ctx, effects.And(effects.Or(effects.Creature(), effects.Planeswalker()), effects.YouDontControl()), 1)
 				}), game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1, OpponentsOnly: true}}),
 			effects.ModeDoing("You may put a land card from your hand or graveyard onto the battlefield tapped.", nil,
 				func(item *game.StackItem, ctx *effects.Context, _ int) error {

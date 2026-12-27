@@ -92,6 +92,9 @@
     // has decided is "considering a response" — a public-timing
     // read, never a hint about whether they actually have one.
     priorityHolderConsidering?: boolean;
+    // #8786: "waiting for Dev" while a prompt holds the table, shown in
+    // place of who has priority; "" otherwise.
+    waitingFor?: string;
     // #3429: the board the card is placed on, the seat's saved spot, and
     // what a drop and a reset do about it. Without a board the card stays
     // docked.
@@ -115,6 +118,7 @@
     onActivateAbility,
     priorityHolderName = null,
     priorityHolderConsidering = false,
+    waitingFor = "",
     boardEl = null,
     position = null,
     onSave,
@@ -282,6 +286,8 @@
         <span class="hint split-second" title="no responses allowed (split second is active)">
           <Icon name="bolt" size={11} /> split second — no responses
         </span>
+      {:else if waitingFor}
+        <span class="hint">{waitingFor}</span>
       {:else if viewerHasPriority}
         <span class="hint">top resolves when everyone passes · you hold priority</span>
       {:else if priorityHolderName}

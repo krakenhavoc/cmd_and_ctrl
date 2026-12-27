@@ -21,22 +21,39 @@ const (
 	CriticalHitOracle         = "992e6845-1c6c-4b74-839c-317823bde15b"
 )
 
-// d5681Key finds an RNG key under which seat 0's next n d<sides> from
+// D5681Keys is how many RNG keys D5681Key tries. The 256 one-byte keys
+// were too few for a narrow want: three d6 showing 6, 6 and lower is about
+// 2.3% a key, so all 256 missed about once in 380 runs (#8727). At 4096 a
+// want that likely (or two sixes, 1/36) misses about once in 10^41.
+const D5681Keys = 4096
+
+// D5681SearchKey is the k-th key D5681Key tries. The first 256 are
+// RandomModesKey(0..255), the keys it always tried, so a source that had
+// one there still gets the same key.
+func D5681SearchKey(k int) [32]byte {
+	key := RandomModesKey(byte(k))
+	key[0] ^= byte(k >> 8)
+	key[1] ^= byte(k >> 16)
+	return key
+}
+
+// D5681Key finds an RNG key under which seat 0's next n d<sides> from
 // `source` are rolls `want` accepts, by peeking on a throwaway table.
 func D5681Key(t *testing.T, source uuid.UUID, sides, n int, want func(rolls []int) bool) [32]byte {
 	t.Helper()
-	for k := 0; k < 256; k++ {
+	for k := 0; k < D5681Keys; k++ {
+		key := D5681SearchKey(k)
 		g := NewCatalogGame(t)
-		g.SetRNGKeyForTest(RandomModesKey(byte(k)))
+		g.SetRNGKeyForTest(key)
 		var rolls []int
 		g.WithWriteLock(func() {
 			rolls, _ = g.RollDiceForEffect(game.RandomDraw{Player: g.Seats[0].ID, Source: source}, sides, n)
 		})
 		if len(rolls) == n && want(rolls) {
-			return RandomModesKey(byte(k))
+			return key
 		}
 	}
-	t.Fatal("no key in 0..255 gives the wanted rolls")
+	t.Fatalf("no key in 0..%d gives the wanted rolls", D5681Keys-1)
 	return [32]byte{}
 }
 

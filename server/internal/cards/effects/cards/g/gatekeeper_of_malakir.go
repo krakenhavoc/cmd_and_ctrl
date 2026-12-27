@@ -42,6 +42,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			{
 				Watches: []game.EventKind{game.EventETB},
+				Enters:  true,
 				// CR 603.4: "if it was kicked" is checked here, when
 				// the ability would trigger, and it reads the record
 				// the resolution path carried onto this permanent.

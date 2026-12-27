@@ -239,9 +239,9 @@ func TestS82BnsB02DetentionSphereExilesEverySameNamedPermanentAndReturnsThem(t *
 
 func TestS82BnsB02OutlawsMerrimentMakesOneOfThreeTokensEachUpkeep(t *testing.T) {
 	seen := map[string]bool{}
-	for key := byte(0); key < 40 && len(seen) < 3; key++ {
+	for key := 0; key < effectstest.D5681Keys && len(seen) < 3; key++ {
 		g := effectstest.NewCatalogGame(t)
-		g.SetRNGKeyForTest(effectstest.RandomModesKey(key))
+		g.SetRNGKeyForTest(effectstest.D5681SearchKey(key))
 		me, opp := g.Seats[0], g.Seats[1]
 		effectstest.B12Push(g, me.ID, "Outlaws' Merriment", "Enchantment", s82BnsMerrimentOracle, 0, 0)
 		effectstest.AdvanceToUpkeepOf(t, g, 0)

@@ -53,8 +53,8 @@ func init() {
 // name": a nonbasic land, controlled by an opponent of this
 // enchantment's controller, whose name is the one chosen for this
 // enchantment.
-func alpineMoonApplies(target *game.Card, _ *game.Game, source *game.Card) bool {
+func alpineMoonApplies(target *game.Card, g *game.Game, source *game.Card) bool {
 	return target.IsLand() && !target.HasSupertype("basic") &&
-		target.Controller != source.Controller &&
+		g.IsOpponent(source.Controller, target.Controller) &&
 		game.PermanentHasName(*target, source.ChosenName)
 }

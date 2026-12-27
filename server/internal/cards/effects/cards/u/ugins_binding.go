@@ -51,7 +51,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		Purpose:         game.Purpose{Answers: game.AnswerRemove},
 		PrintedKeywords: []string{game.KeywordDevoid},
-		Targets:         effects.TargetPermanent("target nonland permanent you don't control", effects.Nonland(), effects.OpponentControls()),
+		Targets:         effects.TargetPermanent("target nonland permanent you don't control", effects.Nonland(), effects.YouDontControl()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {
 				if t.Kind == game.TargetCard {
@@ -70,7 +70,7 @@ var uginsBindingBounceAllBody = game.SimpleDelayedBody("ugins-binding/bounce-all
 
 func uginsBindingBounceAll(g *game.Game, item *game.StackItem) error {
 	return effects.BounceAllMatching{
-		Match: effects.And(effects.Nonland(), effects.OpponentControls()),
+		Match: effects.And(effects.Nonland(), effects.YouDontControl()),
 	}.Apply(effects.NewContext(g, item))
 }
 

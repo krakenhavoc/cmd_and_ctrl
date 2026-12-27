@@ -94,7 +94,7 @@ func init() {
 			Activated: []effects.ActivatedAbility{{
 				Label:   "{1}: This creature fights target creature you don't control.",
 				Cost:    effects.ManaCost("{1}"),
-				Targets: effects.TargetCreature("target creature you don't control", effects.OpponentControls()),
+				Targets: effects.TargetCreature("target creature you don't control", effects.YouDontControl()),
 				Effect:  effects.B30SourceFightsFirstLegalTarget,
 			}},
 			Text: "{1}: This creature fights target creature you don't control.",

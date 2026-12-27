@@ -144,11 +144,11 @@ func s806CoinPrompt(g *game.Game) *game.PendingChoice {
 // one nothing. The open call is a restore point.
 func TestManaScrewCallsACoinAndAddsTwoOnAWin(t *testing.T) {
 	wins, losses := 0, 0
-	for i := 0; i < 24 && (wins == 0 || losses == 0); i++ {
+	for i := 0; i < effectstest.D5681Keys && (wins == 0 || losses == 0); i++ {
 		g := effectstest.NewCatalogGame(t)
 		effectstest.AdvanceToMain(t, g)
 		me := g.Seats[g.Turn.ActiveSeat]
-		g.SetRNGKeyForTest([32]byte{byte(i) + 1, 3, 9})
+		g.SetRNGKeyForTest(effectstest.D5681SearchKey(i))
 		screw := effectstest.PushBattlefieldCardWithTimestamp(g, game.Card{
 			InstanceID: uuid.New(), Name: "Mana Screw", TypeLine: "Artifact", OracleID: s806Screw, Owner: me.ID, Controller: me.ID,
 		})

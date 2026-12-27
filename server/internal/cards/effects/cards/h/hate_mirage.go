@@ -26,8 +26,9 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "2db23ceb-448b-45d6-a931-d72e8ccdb541",
 		Name:         "Hate Mirage",
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets},
 		Completeness: effects.CompletenessFull,
-		Targets:      effects.TargetCreature("up to two target creatures you don't control", effects.OpponentControls()).WithCount(0, 2),
+		Targets:      effects.TargetCreature("up to two target creatures you don't control", effects.YouDontControl()).WithCount(0, 2),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			var originals []uuid.UUID
 			for _, t := range ctx.LegalTargets() {

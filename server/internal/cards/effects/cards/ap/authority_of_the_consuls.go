@@ -1,8 +1,6 @@
 package cardsap
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -25,32 +23,13 @@ func init() {
 		OracleID:     "55f3c721-e13a-406e-bc8e-d6cdc91ac477",
 		Name:         "Authority of the Consuls",
 		Completeness: effects.CompletenessFull,
-		Replacements: []game.ReplacementEffect{{
-			Watches: []game.EventKind{game.EventZoneMove},
-			AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
-				if ev.Kind != game.RepEventMove || ev.NewZone != game.ZoneBattlefield {
-					return false
-				}
-				entering, ok := g.LookupCardForEffect(ev.CardID)
-				if !ok || entering.Controller == src.Controller {
-					return false
-				}
-				return entering.IsCreature()
-			},
-			Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
-				ev.EntersTapped = true
-				return nil
-			},
-			Modification: game.ModifyEntersTapped(),
-			Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID {
-				return src.Controller
-			},
-			Label: "Authority of the Consuls: enter tapped",
-		}},
+		Replacements: []game.ReplacementEffect{
+			effects.B31OpponentsCreaturesEnterTapped("Authority of the Consuls: enter tapped"),
+		},
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				entering, ok := g.LookupCardForEffect(ev.CardID)
-				if !ok || entering.Controller == source.Controller {
+				if !ok || !g.IsOpponent(source.Controller, entering.Controller) {
 					return false
 				}
 				return entering.IsCreature()

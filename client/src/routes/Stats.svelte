@@ -360,7 +360,7 @@
     overflow-wrap: anywhere;
   }
   .casts {
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-size: 0.85rem;
     white-space: nowrap;
   }
@@ -397,7 +397,7 @@
   }
   .game-sub,
   .game-meta {
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-size: 0.85rem;
   }
   .chip {

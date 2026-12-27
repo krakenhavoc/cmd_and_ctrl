@@ -93,5 +93,5 @@ var slinzaFightBody = game.ReflexiveBody("bns-b52/slinza-fight",
 		return effects.B10Fight(ctx, fighters[0], id)
 	}),
 	effects.ConstTargets(func() *game.TargetSpec {
-		return effects.TargetCreature("target creature you don't control", effects.OpponentControls())
+		return effects.TargetCreature("target creature you don't control", effects.YouDontControl())
 	}))

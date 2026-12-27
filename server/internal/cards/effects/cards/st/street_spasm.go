@@ -21,13 +21,13 @@ import (
 //
 // No simplification.
 func init() {
-	match := effects.And(effects.Creature(), effects.OpponentControls(), effects.WithoutKeyword("flying"))
+	match := effects.And(effects.Creature(), effects.YouDontControl(), effects.WithoutKeyword("flying"))
 	effects.Register(effects.Spec{
 		OracleID:     "95385d84-550c-4d6c-a889-62bdbc1d518d",
 		Name:         "Street Spasm",
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
-		Targets:      effects.TargetCreature("target creature without flying you don't control", effects.OpponentControls(), effects.WithoutKeyword("flying")),
+		Targets:      effects.TargetCreature("target creature without flying you don't control", effects.YouDontControl(), effects.WithoutKeyword("flying")),
 		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageXToTarget(0)), game.AnswerRemove),
 		AlternativeCosts: []game.AlternativeCost{
 			effects.CostWithPurpose(effects.Overload("{X}{X}{R}{R}"), game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, AmountIsX: true, OpponentsOnly: true, Partial: true}}),

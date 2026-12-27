@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "46537bac-b1eb-4c02-ba43-6c6b16c7729c",
 		Name:         "Downsize",
 		Completeness: effects.CompletenessFull,
-		Targets:      effects.TargetCreature("target creature you don't control", effects.OpponentControls()),
+		Targets:      effects.TargetCreature("target creature you don't control", effects.YouDontControl()),
 		Purpose:      effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, -4, 0)), game.AnswerRemove),
 		AlternativeCosts: []game.AlternativeCost{
 			effects.CostWithPurpose(effects.Overload("{2}{U}"), game.Purpose{}),
@@ -30,7 +30,7 @@ func init() {
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			boost := effects.BoostUntilEOT{Power: -4, Label: "Downsize — -4/-0"}
 			if ctx.PaidAltCost("overload") {
-				boost.Match = effects.And(effects.Creature(), effects.OpponentControls())
+				boost.Match = effects.And(effects.Creature(), effects.YouDontControl())
 				return boost.Apply(ctx)
 			}
 			id, ok := effects.B16FirstLegalTargetCard(ctx)

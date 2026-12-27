@@ -32,7 +32,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WhenThisEnters("Buried in the Garden — exile target nonland permanent you don't control until this Aura leaves the battlefield",
 				effects.ExileChosenTargetUntilThisLeaves("Buried in the Garden — the exiled permanent returns when Buried in the Garden leaves the battlefield")),
-				effects.TargetPermanent("target nonland permanent you don't control", effects.Nonland(), effects.OpponentControls())),
+				effects.TargetPermanent("target nonland permanent you don't control", effects.Nonland(), effects.YouDontControl())),
 		},
 		ManaTriggers: []game.ManaTrigger{
 			effects.WheneverAttachedTapsForMana(

@@ -152,6 +152,7 @@ PurposeView.sacrificed_noncreature_token
 PurposeView.sacrificer_poison
 PurposeView.saves
 PurposeView.self_mills
+PurposeView.self_mills_counted
 PurposeView.shields_controller
 PurposeView.standing_grant
 PurposeView.steals

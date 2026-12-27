@@ -23,6 +23,14 @@ var literalEntersRows = []struct{ name, typeLine string }{
 	{"Scoured Barrens", "Land"},
 	{"Bojuka Bog", "Land"},
 	{"Loran of the Third Path", "Legendary Creature — Human Artificer"},
+	// #8687: an "if" beside the entry, in each spelling that hid it: a
+	// comparison in a closure, a named condition, a keyword's own row, a
+	// literal over AllOf, and a bare Self under InterveningIfYou.
+	{"The One Ring", "Legendary Artifact"},
+	{"Mystic Sanctuary", "Land — Island"},
+	{"Imperial Hullbreachers", "Creature — Human Soldier"},
+	{"Gatekeeper of Malakir", "Creature — Vampire Warrior"},
+	{"Chrome Replicator", "Artifact Creature — Construct"},
 }
 
 func TestLiteralWhenThisEntersRowsSetEnters(t *testing.T) {
@@ -62,6 +70,20 @@ func TestALiteralEntersRowInPlayIsNotAReactor(t *testing.T) {
 		effectstest.SettleWithoutPrompts(t, g)
 		if got := treasuresOf(g, me.ID) - treasures; got != 1 {
 			t.Errorf("%s in play: %d Treasures, want 1", c.name, got)
+		}
+	}
+}
+
+// #8687: the two Runners watch the first upkeep beside their own entry, so
+// they can't set Enters. They declare the entry half with OwnEntry.
+func TestTheRunnersDeclareTheirOwnEntry(t *testing.T) {
+	for _, name := range []string{"The Highland Runner", "The Gunky Runner"} {
+		found := false
+		for _, r := range game.CatalogTriggers(effectstest.OracleByName(name)) {
+			found = found || r.OwnEntry
+		}
+		if !found {
+			t.Errorf("%s: no row sets OwnEntry", name)
 		}
 	}
 }

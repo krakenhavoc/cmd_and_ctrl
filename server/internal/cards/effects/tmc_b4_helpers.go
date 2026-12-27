@@ -78,6 +78,7 @@ func Squad(name string) game.TriggeredAbility {
 		Keyword: KeywordSquad,
 		Key:     label,
 		Watches: []game.EventKind{game.EventETB},
+		Enters:  true,
 		AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 			return ev.CardID == source.InstanceID && squadPayments(source) > 0
 		},

@@ -37,7 +37,7 @@ func OldB11OpponentCreatureDied(ev game.Event, source *game.Card, g *game.Game) 
 		return false
 	}
 	controller := LeftUnderControlOf(ev, c)
-	return controller != uuid.Nil && controller != source.Controller
+	return controller != uuid.Nil && g.IsOpponent(source.Controller, controller)
 }
 
 // OldB11GreatestPowerAmongOpponentsCreatures is "creature with the greatest
@@ -45,11 +45,11 @@ func OldB11OpponentCreatureDied(ev game.Event, source *game.Card, g *game.Game) 
 // current power is at least that of every other creature the caster's
 // opponents control (ties are all legal).
 func OldB11GreatestPowerAmongOpponentsCreatures(g *game.Game, caster uuid.UUID, c game.Card) bool {
-	if c.Controller == caster || !c.IsCreature() {
+	if !g.IsOpponent(caster, c.Controller) || !c.IsCreature() {
 		return false
 	}
 	for _, o := range g.BattlefieldCardsForEffect() {
-		if o.Controller != caster && o.IsCreature() && o.CurrentPower() > c.CurrentPower() {
+		if g.IsOpponent(caster, o.Controller) && o.IsCreature() && o.CurrentPower() > c.CurrentPower() {
 			return false
 		}
 	}

@@ -41,7 +41,7 @@ func init() {
 				}
 				return nil
 			}),
-			effects.DestroyAllMatching{Match: effects.And(effects.Creature(), effects.OpponentControls(), effects.DealtDamageThisTurn())},
+			effects.DestroyAllMatching{Match: effects.And(effects.Creature(), effects.YouDontControl(), effects.DealtDamageThisTurn())},
 		),
 	})
 }

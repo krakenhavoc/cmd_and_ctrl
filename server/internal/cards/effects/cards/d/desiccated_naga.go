@@ -26,9 +26,7 @@ func init() {
 			Cost:      effects.ManaCost("{3}{B}"),
 			Targets:   effects.TargetPlayer("target opponent", effects.Opponent()),
 			Condition: effects.ControlsAtLeast(1, func(c game.Card) bool { return c.IsPlaneswalker() && c.HasSubtypeWord("Liliana") }),
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				return effects.TargetOpponentLosesAndYouGain(g, item, 2)
-			},
+			Effect:    effects.Do(effects.TargetPlayerLosesYouGain{N: 2}),
 		}},
 	})
 }

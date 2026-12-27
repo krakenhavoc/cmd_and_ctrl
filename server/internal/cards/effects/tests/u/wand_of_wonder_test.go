@@ -21,7 +21,7 @@ func TestWandOfWonderIsRegisteredFull(t *testing.T) {
 
 // wandBoard is a table on which Wand of Wonder's roll shows `natural`: the die
 // is the first draw from the Wand's keyed stream, so the table is built under
-// each of 256 RNG keys until the roll the ability actually made is the wanted
+// one RNG key after another until the roll the ability actually made is the wanted
 // one. Each opponent's library is `libs[seat]` top first (a Sorcery per entry
 // named "Sorcery ..." and a Land per "Land ..."); the walk is run and the
 // resolution left open on its first prompt.
@@ -34,9 +34,9 @@ type wandTable struct {
 
 func wandRun(t *testing.T, natural int, libs [3][]string) wandTable {
 	t.Helper()
-	for k := 0; k < 256; k++ {
+	for k := 0; k < effectstest.D5681Keys; k++ {
 		g := effectstest.NewCatalogGame(t)
-		g.SetRNGKeyForTest(effectstest.RandomModesKey(byte(k)))
+		g.SetRNGKeyForTest(effectstest.D5681SearchKey(k))
 		me := g.Seats[0]
 		ids := map[string]uuid.UUID{}
 		for i, lib := range libs {

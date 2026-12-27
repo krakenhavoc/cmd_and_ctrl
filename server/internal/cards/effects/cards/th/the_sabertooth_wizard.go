@@ -64,7 +64,9 @@ func init() {
 			},
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverThisAttacks("The Sabertooth Wizard — mill cards equal to its power, then choose a creature or planeswalker card in your graveyard whose name begins with \"The\"; you may pay {W}{U}{B}{R}{G} to return it to the battlefield, else to your hand; with no creature card to choose, create a Treasure",
+			// The mill is declared as counted from its power (#8706); what it
+			// returns is not declared.
+			effects.TriggerWithPurpose(effects.WheneverThisAttacks("The Sabertooth Wizard — mill cards equal to its power, then choose a creature or planeswalker card in your graveyard whose name begins with \"The\"; you may pay {W}{U}{B}{R}{G} to return it to the battlefield, else to your hand; with no creature card to choose, create a Treasure",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					you := item.Controller
@@ -103,6 +105,7 @@ func init() {
 					})
 					return nil
 				}),
+				game.Purpose{Fires: game.FiresSelfAttacks, SelfMillsCounted: game.MillCountSourcePower}),
 		},
 	})
 }

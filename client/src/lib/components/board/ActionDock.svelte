@@ -37,7 +37,8 @@
   // Enter presses the open request's primary and Escape its cancel, as
   // lib/dock.ts's dockKeyFor decides: only a button that advertises the
   // key, never while a modal layer or a text field has the keyboard,
-  // never Enter on a focused control. It replaced Game.svelte's
+  // never Enter on a control focused from the keyboard (#8787: one a
+  // mouse click left focused gives it up). It replaced Game.svelte's
   // window-level targeting Enter / Escape and its combat-selection
   // Escape. Enter with focus on the board never presses `next`, and
   // Escape never touches it: `next` is not a request's button. Focus
@@ -52,6 +53,7 @@
   // a restore chip takes the prompt area. The sheet's own modal layer
   // ("sheet") stands the global shortcuts down but not this handler.
 
+  import { sideboardingOf } from "../../match";
   import type { GameView } from "../../protocol";
   import PhaseDisplay from "./PhaseDisplay.svelte";
   import BluffChip from "./BluffChip.svelte";
@@ -61,6 +63,7 @@
   import {
     activeDockRequest,
     dockKeyFor,
+    dockTakesEnter,
     isTypingTarget,
     sheetKey,
     sheetMaxHeight,
@@ -77,6 +80,7 @@
   import { settings } from "../../settings";
   import { ariaKeyshortcuts, effectiveBindings, formatChord, isMacLike } from "../../shortcuts";
   import { passHint, primaryKind, primaryTitles, type PrimaryKind } from "../../dockHint";
+  import { tableHeld, tableWaitLine } from "../../tableWait";
   import { L } from "../../labels";
   import LoopControl from "./LoopControl.svelte";
   import HandoffChip from "./HandoffChip.svelte";
@@ -184,8 +188,14 @@
   // `next`, Pass turn and the toggles are disabled (never hidden: the
   // e2e suite and the tutorial read them). The ⋯ menu stays.
   const preGame = $derived(!!view.opening_roll);
-  const canPass = $derived(viewerHasPriority && !preGame);
-  const canPassTurn = $derived(viewerIsActive && !preGame);
+  // #8769: nor is there one between two games of a match (ADR 0222 §3).
+  // Undo stays: it can take back the concession that ended the game.
+  const noTurn = $derived(preGame || sideboardingOf(view) !== null);
+  // #8786: nor while the table waits for a prompt. The server refuses
+  // every pass until it is answered, and End turn with it.
+  const held = $derived(tableHeld(view));
+  const canPass = $derived(viewerHasPriority && !noTurn && !held);
+  const canPassTurn = $derived(viewerIsActive && !noTurn && !held);
 
   // #3267: the primary says what pressing it does — Pass with something
   // on the stack, No attacks when creatures could attack and none has,
@@ -247,6 +257,25 @@
   // Enter before it gets here.
   // PR 6: a sheet's own modal layer is not "a modal over the dock", so
   // the handler reads foreignModalOpen, not modalOpen.
+  // #8787: where the last mouse click or tap left the focus. `detail` is 0
+  // for the click a key makes, and Tab moves the focus elsewhere.
+  let pointerFocus: Element | null = null;
+  function onWindowClick(e: MouseEvent): void {
+    if (e.detail > 0) pointerFocus = document.activeElement;
+  }
+  // Captured, because a board card answers Enter itself: once Enter is
+  // the dock's, the card must not see it.
+  function onWindowKeyCapture(e: KeyboardEvent): void {
+    if (e.key === "Tab") pointerFocus = null;
+    // The dock's own buttons press themselves.
+    if ((e.target as Element | null)?.closest?.(".dock-bar")) return;
+    const ctx = { modalOpen: $foreignModalOpen, pointerFocus };
+    if (e.defaultPrevented || !dockTakesEnter(e, req, ctx)) return;
+    const a = dockKeyFor(e as KeyboardEvent, req, ctx);
+    e.preventDefault();
+    e.stopPropagation();
+    if (!e.repeat) a?.onPress();
+  }
   function onWindowKey(e: KeyboardEvent): void {
     const a = dockKeyFor(e, req, { modalOpen: $foreignModalOpen });
     if (!a) return;
@@ -483,7 +512,9 @@
     return () => clearInterval(id);
   });
   const holdLine = $derived(stackHoldStatusText($stackHoldStatus, now));
-  const hint = $derived(passHint(view, viewerHasPriority));
+  const hint = $derived(passHint(view, viewerHasPriority, attackersStaged));
+  // #8786: the news on the line, so not in its dim colour.
+  const waiting = $derived(hint !== "" && hint === tableWaitLine(view));
 
   // ---- phone header ----------------------------------------------------
   // ADR 0111 §8: below 600px the header is one line and ▴ opens the
@@ -511,7 +542,11 @@
   });
 </script>
 
-<svelte:window onkeydown={onWindowKey} />
+<svelte:window
+  onkeydown={onWindowKey}
+  onkeydowncapture={onWindowKeyCapture}
+  onclickcapture={onWindowClick}
+/>
 
 <section class="action-dock" class:staged aria-label={L.actions} bind:this={root}>
   <div class="dock-head">
@@ -580,7 +615,7 @@
     {:else if hint && !reqTakesBar}
       <!-- What `next` will do — not while a request has taken the bar
            and `next` is not on it. -->
-      <span class="pass-hint">{hint}</span>
+      <span class="pass-hint" class:waiting>{hint}</span>
     {/if}
   </div>
 
@@ -596,7 +631,7 @@
       class:on={$holdPriority}
       aria-pressed={$holdPriority}
       aria-keyshortcuts={ariaKeys(keys.holdPriority)}
-      disabled={preGame}
+      disabled={noTurn}
       onclick={toggleHoldPriority}
       title={($holdPriority
         ? "hold ON — you keep priority on every stack item, yours and opponents', until the stack empties; click to release"
@@ -618,7 +653,7 @@
       aria-label={L.skipToMyTurn}
       aria-pressed={autopassEnabled}
       aria-keyshortcuts={ariaKeys(keys.toggleAutopass)}
-      disabled={preGame}
+      disabled={noTurn}
       onclick={onToggleAutopass}
       title={(autopassPaused
         ? "Skip to my turn PAUSED — a loop is resolving (CR 732). Use next to step through it; passing resumes on the next real play"
@@ -637,7 +672,7 @@
     <BluffChip
       keyHint={keyHint(keys.toggleBluff)}
       keyShortcuts={ariaKeys(keys.toggleBluff)}
-      locked={preGame}
+      locked={noTurn}
     />
     {#each outside?.chips ?? [] as chip (chip.kind + (chip.cardID ?? ""))}
       <!-- The cards you own outside the game are reached only through an
@@ -664,7 +699,7 @@
         type="button"
         class="action hold planar-die"
         data-testid="roll-planar-die"
-        disabled={!planarDie.button.enabled || preGame}
+        disabled={!planarDie.button.enabled || noTurn}
         title={planarDie.button.title}
         aria-describedby="planar-die-cost"
         onclick={() => planarDie?.onPress()}
@@ -906,7 +941,7 @@
       <!-- ADR 0143 §4.2: End turn is the active player's alone, so it is
            drawn only on your own turn. next keeps the corner either way
            (its margin-left: auto). -->
-      {#if viewerIsActive && !preGame}
+      {#if viewerIsActive && !noTurn}
         <button
           type="button"
           class="dock-btn secondary end-turn"
@@ -932,7 +967,9 @@
         onkeydown={(e) => enterPresses(e, canPass, onPassPriority)}
         title={canPass
           ? `${primaryTitles[primary]}${keyHint(keys.passPriority)}`
-          : "you don't hold priority"}
+          : held
+            ? tableWaitLine(view)
+            : "you don't hold priority"}
       >
         {primaryLabel}{#if nextCap}<kbd class="cap" aria-hidden="true">{nextCap}</kbd>{/if}
       </button>
@@ -1006,6 +1043,9 @@
   }
   .pass-hint {
     color: var(--fg-dim);
+  }
+  .pass-hint.waiting {
+    color: var(--fg);
   }
   .bluff-status {
     color: var(--magenta);

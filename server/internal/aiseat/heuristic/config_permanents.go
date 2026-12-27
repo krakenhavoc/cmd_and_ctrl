@@ -27,6 +27,15 @@ type PermanentConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:PriceLandingSweep`.
 	PriceLandingSweep bool
+	// PriceVentureCastTriggers widens PriceVentureTriggers to a row that
+	// ventures as its controller casts a spell (Varis, Silverymoon
+	// Ranger, once a turn) or as a creature enters under its control
+	// (Radiant Solar's others): the creature's cast is worth one venture
+	// for each such spell in hand the bot expects to cast over the window
+	// (venture_triggers.go, #8338). Needs PriceVentureTriggers. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:PriceVentureCastTriggers`.
+	PriceVentureCastTriggers bool
 	// PriceVentures adds to a cast or an activated row that ventures into
 	// the dungeon (Purpose.Ventures: Bar the Gate, Veteran Dungeoneer,
 	// Dungeon Map) VentureWeight of the room it would enter, read off the
@@ -50,12 +59,26 @@ type PermanentConfig struct {
 	// PriceVentureTriggers. Off in BaselineConfig and the arena's
 	// `heuristic-without:PriceVentureConditions`.
 	PriceVentureConditions bool
+	// PriceVentureActivations adds to an activation the ventures it sets
+	// off on the bot's own triggers (venture_activation.go, #8338): a Clue
+	// sacrificed beside Thorough Investigation, Immovable Rod's {3}{W},
+	// {T} row, which ventures when the Rod untaps. Priced at
+	// PriceVentures' room. Off in BaselineConfig and the arena's
+	// `heuristic-without:PriceVentureActivations`.
+	PriceVentureActivations bool
 	// PriceModeVentures prices a modal spell's chosen modes' ventures
 	// (You Find a Cursed Idol's "Steal Its Eyes") at PriceVentures' room,
 	// in place of the card's own (venture_value.go, #8338). On in
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:PriceModeVentures`.
 	PriceModeVentures bool
+	// PriceHandVentureRows prices a row activated from the hand that
+	// discards its card and ventures (Radiant Solar's) at PriceVentures'
+	// room less the card's discard-cost price, in place of the flat
+	// ActivateBase that charged nothing for the card (venture_hand_row.go,
+	// #8338). Needs PriceVentures. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:PriceHandVentureRows`.
+	PriceHandVentureRows bool
 	// PriceIdleCrew prices crewing a Vehicle below passing when the crew
 	// can pay off nothing this turn: the Vehicle is already a creature,
 	// or no attack (the bot's turn) or block (an opponent's) is left
@@ -492,6 +515,26 @@ type PermanentConfig struct {
 	// SpareUtilityTokenKeep is how many copies of a utility token the bot
 	// keeps at their full price under PriceSpareUtilityTokens.
 	SpareUtilityTokenKeep int
+	// ExposedLoyaltyBestLine charges a minus loyalty ability, against a seat
+	// with a castable signature burn spell (SignatureBurnReach), from the
+	// best loyalty the walker could reach this turn, its loyalty now or
+	// after its best plus ability on offer, rather than its loyalty now
+	// (exposed_loyalty.go, #8691). Off, a walker already in reach was
+	// charged nothing for staying there, so Garruk Wildspeaker on 3 beside
+	// a castable Bolt took his −1 over the +1 that moves him out of it.
+	// Needs PriceExposedLoyalty and SignatureBurnReach. Off in DefaultConfig
+	// and BaselineConfig: measured head to head it did not beat noise
+	// (docs/bot-measurements/8691-a-minus-into-a-signature-bolt.md).
+	// `heuristic-with:ExposedLoyaltyBestLine+SignatureBurnReach` plays it.
+	ExposedLoyaltyBestLine bool
+	// SignatureBurnReach counts an opponent's castable damage signature
+	// spell (Lightning Bolt in the command zone at an Oathbreaker table,
+	// rule 906.12 brings it back after every cast) in that seat's reach on
+	// the bot's walker (exposed_loyalty.go, #8691). Needs
+	// PriceExposedLoyalty. Outside an Oathbreaker table no card is a
+	// signature spell, so nothing changes there. Off in DefaultConfig and
+	// BaselineConfig, with ExposedLoyaltyBestLine and for the same reason.
+	SignatureBurnReach bool
 }
 
 // permanentDefaults sets the shipped values.
@@ -501,7 +544,9 @@ func permanentDefaults(c *PermanentConfig) {
 	c.VentureWeight = 0.5
 	c.PriceVentureTriggers = true
 	c.PriceVentureConditions = true
+	c.PriceVentureActivations = true
 	c.PriceModeVentures = true
+	c.PriceHandVentureRows = true
 	c.PriceGodDevotion = true
 	c.PriceTokenPayoffs = true
 	c.PriceCastEnterPayoffs = true
@@ -609,6 +654,10 @@ func permanentDefaults(c *PermanentConfig) {
 	// #8354: the fourth Blood is paid before the last rock.
 	c.PriceSpareUtilityTokens = true
 	c.SpareUtilityTokenKeep = 3
+	// #8691: ExposedLoyaltyBestLine and SignatureBurnReach stay off; see
+	// their fields.
+	// #8338: and a venture as a spell is cast or a creature enters.
+	c.PriceVentureCastTriggers = true
 }
 
 // permanentBaseline turns off what BaselineConfig leaves out.
@@ -617,7 +666,9 @@ func permanentBaseline(c *PermanentConfig) {
 	c.VentureWeight = 0
 	c.PriceVentureTriggers = false
 	c.PriceVentureConditions = false
+	c.PriceVentureActivations = false
 	c.PriceModeVentures = false
+	c.PriceHandVentureRows = false
 	c.PriceGodDevotion = false
 	// §7, sacrifice outlets (PR 8).
 	c.SacrificeDyingAnyway = false
@@ -683,4 +734,7 @@ func permanentBaseline(c *PermanentConfig) {
 	c.OwnFlickerRepeatsEnters = false
 	c.PriceSpareUtilityTokens = false
 	c.SpareUtilityTokenKeep = 0
+	c.ExposedLoyaltyBestLine = false
+	c.SignatureBurnReach = false
+	c.PriceVentureCastTriggers = false
 }

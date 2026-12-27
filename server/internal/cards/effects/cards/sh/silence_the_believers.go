@@ -18,7 +18,7 @@ func init() {
 		OracleID:     "3c2de008-5747-49c0-89c1-83331cb55896",
 		Name:         "Silence the Believers",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerRemove},
 		Targets:      effects.TargetCreature("any number of target creatures").WithCount(0, 0),
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsMorePerTargetBeyondFirst("{2}{B}", "Strive — This spell costs {2}{B} more to cast for each target beyond the first."),

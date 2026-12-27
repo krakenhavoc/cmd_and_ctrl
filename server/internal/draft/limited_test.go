@@ -152,6 +152,12 @@ func TestTheBuildTimerFallsBackToTheDeckBuilder(t *testing.T) {
 	if len(mine.Main) != 23 || mine.Basics["Island"] != 9 {
 		t.Fatalf("the submitted deck was replaced: %+v", mine)
 	}
+	// Each person's own view says whether the server built their deck (#8793).
+	for i, want := range []bool{false, true} {
+		if v, ok := d.ViewFor(people[i], t0.Add(DefaultBuildTimeout), nil); !ok || v.DeckAuto != want {
+			t.Errorf("seat %d: deck_auto = %v, %v; want %v", i, v.DeckAuto, ok, want)
+		}
+	}
 	late, ok := d.Deck(1)
 	if !ok || late.Size() < 40 {
 		t.Fatalf("the late seat's deck = %+v, %v", late, ok)
@@ -459,6 +465,21 @@ func TestResultsAndStandings(t *testing.T) {
 	}
 	if d.MatchRound() != 2 {
 		t.Fatalf("round = %d after round 1's last result", d.MatchRound())
+	}
+	// A correction replaces it, and pairs nothing.
+	rounds := d.MatchRound()
+	if err := d.CorrectMatch(n[0].Round, n[0].Index, other, 2, 0); !errors.Is(err, ErrNoSuchMatch) {
+		t.Fatalf("a corrected winner outside the match: %v", err)
+	}
+	if err := d.CorrectMatch(n[0].Round, n[0].Index, n[0].A, 2, 0); err != nil {
+		t.Fatal(err)
+	}
+	st = d.Standings()
+	if a, b := st[n[0].A], st[n[0].B]; a.Wins != 1 || a.Losses != 0 || b.Wins != 0 || b.Losses != 1 {
+		t.Fatalf("corrected standings = %+v", st)
+	}
+	if d.MatchRound() != rounds {
+		t.Fatalf("a correction moved the draft from round %d to %d", rounds, d.MatchRound())
 	}
 }
 

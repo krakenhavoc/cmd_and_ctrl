@@ -25,7 +25,7 @@ func init() {
 			Targets: game.ForTargets(effects.DamageToTarget(0, 4), effects.DamageToTarget(1, 2)),
 		},
 		Targets: effects.Clauses(
-			effects.TargetCreature("target creature you don't control", effects.OpponentControls()),
+			effects.TargetCreature("target creature you don't control", effects.YouDontControl()),
 			effects.TargetCreature("target creature you control", effects.YouControl()),
 		),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

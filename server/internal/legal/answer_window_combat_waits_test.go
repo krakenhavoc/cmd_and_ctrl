@@ -9,7 +9,8 @@ import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
 )
 
-// answer_window_combat_waits_test.go — #7852: on an opponent's turn, a
+// answer_window_combat_waits_test.go — #7852 (and #7924 on your own
+// turn): on an opponent's turn, a
 // combat that involves you matches nothing while an opponent's item that
 // threatens nothing of yours is on the stack. The same step's empty-stack
 // window always follows it (CR 117.3b, 117.4, 500.2), and the combat
@@ -58,13 +59,34 @@ func TestCombatStillMatchesUnderAThreat(t *testing.T) {
 	wantVerdict(t, moves, "sac_outlet", b.rows[game.AnswerSacOutlet], legal.KindActivate, verdict(true))
 }
 
-// The seat's own turn is unchanged: an opponent's harmless spell in the
-// seat's own declare attackers still leaves the combat's pump match.
-func TestCombatOnYourOwnTurnUnchangedUnderAnOpponentsItem(t *testing.T) {
+// #7924: on the seat's own turn the combat waits too. An opponent's
+// harmless item in the seat's own declare attackers step leaves the
+// combat's pump unmatched, and the empty stack, where the seat gets
+// priority first once the item resolves (CR 117.3b), matches it again.
+func TestCombatOnYourOwnTurnWaitsUnderAnOpponentsHarmlessItem(t *testing.T) {
 	b := newKindBoard(t, 0, false)
 	b.attack(t, b.bear, b.other.ID)
 	pushSpellAW(b.g, b.other, creature("Their Bear", "{1}{G}", 2, 2))
 	givePriority(b.g, b.seat)
 	moves := legal.EnumerateFor(b.g, b.seat.ID)
+	wantVerdict(t, moves, "pump", b.rows[game.AnswerPump], legal.KindActivate, verdict(false))
+}
+
+func TestCombatOnYourOwnTurnMatchesAgainOnceTheStackIsEmpty(t *testing.T) {
+	b := newKindBoard(t, 0, false)
+	b.attack(t, b.bear, b.other.ID)
+	givePriority(b.g, b.seat)
+	moves := legal.EnumerateFor(b.g, b.seat.ID)
 	wantVerdict(t, moves, "pump", b.rows[game.AnswerPump], legal.KindActivate, verdict(true))
+}
+
+// An opponent's Murder at the seat's own attacker still holds its saves.
+func TestCombatOnYourOwnTurnStillMatchesUnderAThreat(t *testing.T) {
+	b := newKindBoard(t, 0, false)
+	b.attack(t, b.bear, b.other.ID)
+	pushSpellAW(b.g, b.other, game.Card{Name: "Murder", TypeLine: "Instant", ManaCost: "{1}{B}{B}", OracleID: oracleMurder},
+		game.TargetRef{Kind: game.TargetCard, ID: b.bear})
+	givePriority(b.g, b.seat)
+	moves := legal.EnumerateFor(b.g, b.seat.ID)
+	wantVerdict(t, moves, "sac_outlet", b.rows[game.AnswerSacOutlet], legal.KindActivate, verdict(true))
 }

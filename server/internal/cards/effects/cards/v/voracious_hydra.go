@@ -49,7 +49,7 @@ func init() {
 				effects.ModeSteps("Double the number of +1/+1 counters on this creature.", nil,
 					effects.DoubleCountersOnThis{Kind: game.CounterPlusOne}),
 				effects.ModeDoing("This creature fights target creature you don't control.",
-					effects.TargetCreature("target creature you don't control", effects.OpponentControls()),
+					effects.TargetCreature("target creature you don't control", effects.YouDontControl()),
 					func(item *game.StackItem, ctx *effects.Context, occ int) error {
 						t, ok := effects.ModeTarget(ctx, occ)
 						if !ok {

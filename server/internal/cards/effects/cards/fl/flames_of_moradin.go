@@ -45,6 +45,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "a07b3aa8-9240-4ec6-918e-7e1ae719904c",
 		Name:         "Flames of Moradin",
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("up to three target artifacts", effects.Artifact()).WithCount(0, 3),
 		Grants: []effects.AbilityGrant{{

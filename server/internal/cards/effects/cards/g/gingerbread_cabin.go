@@ -46,9 +46,7 @@ func init() {
 			Label:    "Add {G}",
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return effects.B27SelfEnteredUntapped(ev, source)
-			}, "Gingerbread Cabin — create a Food token", effects.Do(effects.CreateToken{Template: effects.FoodToken(), N: 1})),
+			effects.WhenThisEntersIf(effects.SelfEnteredUntapped, "Gingerbread Cabin — create a Food token", effects.Do(effects.CreateToken{Template: effects.FoodToken(), N: 1})),
 		},
 	})
 }

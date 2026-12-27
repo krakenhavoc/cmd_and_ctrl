@@ -38,9 +38,7 @@ func init() {
 			return effects.B12OtherMountainsControlled(g, controller, uuid.Nil, "Mountain") >= 3
 		})},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return effects.B26SelfEnteredUntapped(ev, source)
-			}, "Dwarven Mine — create a 1/1 red Dwarf", effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 red Dwarf"), N: 1})),
+			effects.WhenThisEntersIf(effects.SelfEnteredUntapped, "Dwarven Mine — create a 1/1 red Dwarf", effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 red Dwarf"), N: 1})),
 		},
 	})
 }

@@ -25,10 +25,7 @@ func init() {
 		Name:         "Pizza Parlor",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
-				return ok && c.IsCreature() && !effects.IsToken(c)
-			}, "Pizza Parlor — create a Food token", effects.Do(effects.CreateToken{Template: effects.FoodToken(), N: 1})),
+			effects.On(game.EventETB, effects.NontokenCreatureEnteredUnderYourControl, "Pizza Parlor — create a Food token", effects.Do(effects.CreateToken{Template: effects.FoodToken(), N: 1})),
 			effects.WheneverChaosEnsues("Pizza Parlor — sacrifice any number of artifacts; creatures you control get +X/+X and gain haste",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.ChoosePermanents{

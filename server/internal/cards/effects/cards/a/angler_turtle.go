@@ -31,8 +31,8 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"hexproof"},
 		Static: []game.StaticAbility{
-			effects.AttacksEachCombatWhere(func(target *game.Card, _ *game.Game, source *game.Card) bool {
-				return target.Controller != source.Controller
+			effects.AttacksEachCombatWhere(func(target *game.Card, g *game.Game, source *game.Card) bool {
+				return g.IsOpponent(source.Controller, target.Controller)
 			}),
 		},
 	})

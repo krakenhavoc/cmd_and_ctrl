@@ -29,8 +29,8 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.InterveningIf(effects.CondLifeGained{},
-				effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-					return ev.CardID == source.InstanceID && effects.B15LifeGainedThisTurn(g, source.Controller) > 0
+				effects.WhenThisEntersIf(func(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+					return effects.B15LifeGainedThisTurn(g, source.Controller) > 0
 				}, "Courier Bat — return up to one target creature card from your graveyard to your hand",
 					effects.ReturnTargetGraveyardCardToHand)),
 				effects.TargetCardInGraveyard("up to one target creature card from your graveyard", effects.Creature(), effects.YouOwn()).WithCount(0, 1)),

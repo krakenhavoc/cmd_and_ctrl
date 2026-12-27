@@ -34,7 +34,7 @@ func init() {
 						return t.ID != source.Controller
 					}
 					c, ok := effects.RfCreatureATargetIsCreatureOnBattlefield(g, t)
-					return ok && c.Controller != source.Controller
+					return ok && g.IsOpponent(source.Controller, c.Controller)
 				})
 			}, "Danitha, Spear of Agony — put a +1/+1 counter on Danitha",
 				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),

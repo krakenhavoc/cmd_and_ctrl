@@ -278,7 +278,7 @@ func (g *Game) derivedManaLocked(c Card, ab *ManaAbilityShape, visiting map[uuid
 	}
 	for i := range cards {
 		cand := cards[i]
-		if cand.InstanceID == c.InstanceID || !ab.DerivedMatch(cand, c.Controller) {
+		if cand.InstanceID == c.InstanceID || !ab.DerivedMatch(g, cand, c.Controller) {
 			continue
 		}
 		for _, m := range g.producibleManaVisitingLocked(cand, visiting) {

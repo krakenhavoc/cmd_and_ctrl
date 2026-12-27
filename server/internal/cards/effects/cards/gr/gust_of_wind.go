@@ -28,7 +28,7 @@ func init() {
 			effects.CostsLess(2, "This spell costs {2} less to cast if you control a creature with flying.",
 				effects.YouControlA(effects.And(effects.Creature(), effects.HasKeyword("flying")))),
 		},
-		Targets:   effects.TargetPermanent("target nonland permanent you don't control", effects.And(effects.Nonland(), effects.OpponentControls())),
+		Targets:   effects.TargetPermanent("target nonland permanent you don't control", effects.And(effects.Nonland(), effects.YouDontControl())),
 		OnResolve: effects.BounceTargetThenDrawACard,
 	})
 }

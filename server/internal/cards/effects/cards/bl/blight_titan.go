@@ -26,7 +26,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"deathtouch"},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEntersOrAttacks("Blight Titan — mill two cards, then incubate X, where X is the number of creature cards in your graveyard",
+			// Its mill is declared once, as an attack's (Fires self_attacks,
+			// #8654); the row's OwnEntry tells the bot a cast sets it off too
+			// (#8706). The incubate's X is a count, left undeclared.
+			effects.TriggerWithPurpose(effects.WhenThisEntersOrAttacks("Blight Titan — mill two cards, then incubate X, where X is the number of creature cards in your graveyard",
 				// The incubate waits for a prompt the mill asks (a replacement offer; CR 608.2c, #4155)
 				// and counts the graveyard when it runs.
 				effects.Do(
@@ -38,6 +41,7 @@ func init() {
 						return effects.Incubate{N: n}.Apply(ctx)
 					}),
 				)),
+				game.Purpose{Fires: game.FiresSelfAttacks, SelfMills: 2}),
 		},
 	})
 }

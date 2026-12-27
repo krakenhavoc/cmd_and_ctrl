@@ -74,7 +74,7 @@ func S82OldB089OpponentLandWithAnotherLand(ev game.Event, source *game.Card, _ g
 		return false
 	}
 	land, ok := g.LookupCardForEffect(ev.CardID)
-	if !ok || !land.IsLand() || land.Controller == source.Controller {
+	if !ok || !land.IsLand() || !g.IsOpponent(source.Controller, land.Controller) {
 		return false
 	}
 	return g.EnteredWithCardTypeThisTurn(land.Controller, "land") >= 2

@@ -36,7 +36,7 @@ func init() {
 			effects.Optional(effects.Targeting(
 				effects.WhenThisEnters(name+" — it fights target creature you don't control",
 					effects.B30SourceFightsFirstLegalTarget),
-				effects.TargetCreature("target creature you don't control", effects.OpponentControls())),
+				effects.TargetCreature("target creature you don't control", effects.YouDontControl())),
 				name+" — have it fight target creature you don't control?"),
 			effects.On(game.EventFight, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return ev.Actor == source.Controller

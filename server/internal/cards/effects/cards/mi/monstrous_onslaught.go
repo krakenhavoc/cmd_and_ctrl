@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "52be3da7-1e55-44c4-88bc-fb578a635ec0",
 		Name:         "Monstrous Onslaught",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerRemove},
 		Targets:      effects.TargetCreature("any number of target creatures").WithCount(0, 0).Dividing(effects.DivideBy(effects.CmdrB5DivideGreatestPower)),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.DealDividedDamage(ctx)

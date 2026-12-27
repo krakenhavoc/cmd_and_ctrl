@@ -30,8 +30,8 @@ func init() {
 		Purpose: game.Purpose{OpponentsCreaturesShrink: 1},
 		Static: []game.StaticAbility{
 			effects.B16Anthem(effects.CreaturesYouControl, 1, 1),
-			effects.B16Anthem(func(target *game.Card, _ *game.Game, source *game.Card) bool {
-				return target.IsCreature() && target.Controller != source.Controller
+			effects.B16Anthem(func(target *game.Card, g *game.Game, source *game.Card) bool {
+				return target.IsCreature() && g.IsOpponent(source.Controller, target.Controller)
 			}, -1, -1),
 		},
 		Activated: []effects.ActivatedAbility{{

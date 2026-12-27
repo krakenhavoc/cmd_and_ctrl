@@ -57,6 +57,7 @@ func init() {
 	game.RegisterGrantedOptionalEntryTriggerOnce(RobbySquadKey, game.TriggeredAbility{
 		Keyword: effects.KeywordSquad,
 		Watches: []game.EventKind{game.EventETB},
+		Enters:  true,
 		AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 			return ev.CardID == source.InstanceID && game.GrantedOptionalKeyTimesOn(*source, RobbySquadKey) > 0
 		},

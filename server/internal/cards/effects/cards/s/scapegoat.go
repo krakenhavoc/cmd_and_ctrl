@@ -23,7 +23,7 @@ func init() {
 		OracleID:       "04eb4fc0-0cc5-44f1-af5a-44579125d5c2",
 		Name:           "Scapegoat",
 		Completeness:   effects.CompletenessFull,
-		Purpose:        game.Purpose{Answers: game.AnswerProtect},
+		Purpose:        game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerProtect},
 		AdditionalCost: effects.SacrificeCost("a creature", effects.Creature()),
 		Targets:        effects.TargetCreature("any number of target creatures you control", effects.YouControl()).WithCount(0, 0),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

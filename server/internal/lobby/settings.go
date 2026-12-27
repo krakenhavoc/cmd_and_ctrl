@@ -149,7 +149,7 @@ const emperorOffered = game.EmperorOffered
 func syncFormatLocked(entry *gameEntry) {
 	settings := entry.room.Game.TableSettingsSnapshot()
 	spec := settings.FormatSpec()
-	entry.meta.Format, entry.meta.MaxSeats, entry.meta.BestOf = "", 0, 0
+	entry.meta.Format, entry.meta.BestOf = "", 0
 	// ADR 0248: whether the seats pair into teams, for the lobby list.
 	entry.meta.TwoHeadedGiant = settings.TwoHeadedGiant
 	// ADR 0250: and into teams of three around an emperor.
@@ -161,10 +161,20 @@ func syncFormatLocked(entry *gameEntry) {
 	if spec.Format != game.FormatCommander {
 		entry.meta.Format = string(spec.Format)
 	}
-	// The seat cap is the format's, or an Emperor table's six (ADR 0250
-	// §1).
-	if n := settings.SeatCap(); n != game.MaxPlayers {
+	syncSeatsLocked(entry)
+}
+
+// syncSeatsLocked copies the table's seat count and its held seats onto
+// the entry's meta, after its settings or its plan change. The cap is the
+// format's, an Emperor table's six (ADR 0250 §1), or a scheduled table's
+// players. Callers hold l.mu.
+func syncSeatsLocked(entry *gameEntry) {
+	entry.meta.MaxSeats, entry.meta.HeldSeats, entry.meta.HeldUntil = 0, heldLocked(entry), 0
+	if n := seatCapLocked(entry); n != game.MaxPlayers {
 		entry.meta.MaxSeats = n
+	}
+	if entry.meta.HeldSeats > 0 {
+		entry.meta.HeldUntil = lastHoldLocked(entry).UnixMilli()
 	}
 }
 

@@ -85,7 +85,7 @@ func (p *Policy) equipSplitValue(st *state, src *protocol.CardView, cp activateP
 	key := splitKey(src, target)
 	s, done := st.equipSplits[key]
 	if !done {
-		s = p.judgeEquipSplit(st, src, host, target)
+		s = p.sharedSplit(st, src, host, target)
 		if st.equipSplits == nil {
 			st.equipSplits = map[string]equipSplit{}
 		}
