@@ -995,6 +995,20 @@ type Purpose struct {
 	// Refused on every other slot, and one that itself gains life.
 	// A pointer so Purpose stays comparable.
 	LifeGainPayoff *LifeGainPayoff
+	// TargetPunish is set on a TRIGGERED row that takes life from a player
+	// when a permanent becomes the target of a spell or ability
+	// (Bonecrusher Giant, Thunderbreak Regent, #9045), and says who loses
+	// what, and which targetings fire it. It is its own trigger event, so
+	// it stands beside Fires on a row that also fires on another one
+	// (Giggling Skitterspike's attack). Nil is "targeting costs nobody
+	// life". Ward is not one: its cost is read off the row's label.
+	// Refused on every other slot. A pointer so Purpose stays comparable.
+	TargetPunish *TargetPunish
+	// CountersManaValue is set on a TRIGGERED row that counters each spell
+	// cast, by any player, whose mana value is a number read off the source
+	// (#9047): Chalice of the Void, "source_charge_counters". Refused on
+	// every other slot and on a row that counters no spell.
+	CountersManaValue SpellCountedMV
 	// CastPayoff is set on a TRIGGERED row that pays out whenever its
 	// controller casts a spell of a kind ("whenever you cast a
 	// noncreature spell": Kessig Flamebreather's and Firebrand Archer's
@@ -3336,6 +3350,67 @@ type GraveyardLeavePayoff struct {
 // gained life whenever its controller gained life would trigger itself.
 type LifeGainPayoff LandfallPayoff
 
+// TargetPunish is what a "becomes the target of a spell or ability"
+// trigger takes from a player (Purpose.TargetPunish, #9045). One of
+// Damage, DamageSourcePower and LifeLoss is set.
+type TargetPunish struct {
+	// Damage is a printed amount of damage, DamageSourcePower damage equal
+	// to the source's power as the trigger resolves (Giggling
+	// Skitterspike), LifeLoss a printed life loss (Forsaken Wastes).
+	Damage            int
+	DamageSourcePower bool
+	LifeLoss          int
+	// Hits is who takes it.
+	Hits TargetPunishHits
+	// Watches is whose becoming a target fires it; the zero value is the
+	// source itself.
+	Watches TargetPunishWatch
+	// SpellsOnly: "becomes the target of a spell". An ability that targets
+	// it doesn't fire the row.
+	SpellsOnly bool
+	// OpponentsOnly: "of a spell or ability an opponent controls". The
+	// row's controller targeting its own permanent doesn't fire it.
+	OpponentsOnly bool
+}
+
+// TargetPunishHits is TargetPunish.Hits.
+type TargetPunishHits string
+
+const (
+	// PunishTargeter is the controller of the spell or ability that did the
+	// targeting (Bonecrusher Giant).
+	PunishTargeter TargetPunishHits = "targeter"
+	// PunishEachOpponent is each opponent of the row's controller, whoever
+	// did the targeting (Giggling Skitterspike).
+	PunishEachOpponent TargetPunishHits = "each_opponent"
+	// PunishAnyTarget is any target the row's controller picks (Livewire
+	// Lash).
+	PunishAnyTarget TargetPunishHits = "any_target"
+	// PunishController is the row's own controller (Tethered Skirge).
+	PunishController TargetPunishHits = "controller"
+)
+
+// TargetPunishWatch is TargetPunish.Watches.
+type TargetPunishWatch string
+
+const (
+	// PunishWatchesDragons is each Dragon the row's controller controls,
+	// once per target (Thunderbreak Regent).
+	PunishWatchesDragons TargetPunishWatch = "your_dragons"
+	// PunishWatchesYours is the row's controller and each permanent they
+	// control, once per spell or ability however many of them it targets
+	// (Leyline of Combustion).
+	PunishWatchesYours TargetPunishWatch = "you_or_your_permanents"
+)
+
+// SpellCountedMV is Purpose.CountersManaValue: where the mana value a row
+// counters is read (#9047).
+type SpellCountedMV string
+
+// CountersMVChargeCounters is the charge counters on the source (Chalice of
+// the Void).
+const CountersMVChargeCounters SpellCountedMV = "source_charge_counters"
+
 // IsZero reports whether nothing is declared.
 func (p Purpose) IsZero() bool {
 	return p == Purpose{}
@@ -4088,6 +4163,8 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	if out.LifeGainPayoff == nil {
 		out.LifeGainPayoff = o.LifeGainPayoff
 	}
+	out.TargetPunish = cmp.Or(p.TargetPunish, o.TargetPunish)
+	out.CountersManaValue = cmp.Or(p.CountersManaValue, o.CountersManaValue)
 	if out.CastPayoff == nil {
 		out.CastPayoff = o.CastPayoff
 	}

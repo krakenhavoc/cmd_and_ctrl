@@ -366,3 +366,40 @@ func TestAKillLinesOwnWipeGoesLast(t *testing.T) {
 		t.Errorf("switch off: want the old double count to call it lethal: %s", why)
 	}
 }
+
+// #9047 and #9045: a spell a Chalice of the Void counters, or one whose
+// target's trigger kills the bot first, is no piece of the kill.
+func TestNoLineThroughACounteredOrDeadlyCast(t *testing.T) {
+	line := func(p *heuristic.Policy, life int, foe ...protocol.CardView) bool {
+		veyran := creature(cardID(30), 0, "Veyran, Voice of Duality", 2, 2, sick())
+		veyran.Purpose = &protocol.PurposeView{InstantSorceryExtraTriggers: 1}
+		flame := castPayer(cardID(1), "Kessig Flamebreather", "noncreature", 1)
+		strike := lightningStrike(cardID(3))
+		v := newView([]protocol.PlayerView{newSeat(0, withHand(flame, strike), withLife(life)), newSeat(1, withLife(5)), newSeat(2, withLife(30))},
+			withBattlefield(append(append(mountains(6, 40), veyran), foe...)...), withTurn(9, 0, "precombat_main"))
+		_, why := decideOn(t, p, v, passMove(0),
+			castMove(t, 0, cardID(3), "Cast Lightning Strike targeting Seat1", playerTarget(1)),
+			castMove(t, 0, cardID(1), "Cast Kessig Flamebreather"))
+		return strings.Contains(why, "lethal line")
+	}
+	ley := punisher(cardID(31), 1, "Leyline of Combustion", 0, protocol.TargetPunishView{Damage: 2, Hits: "targeter", Watches: "you_or_your_permanents", OpponentsOnly: true})
+	for _, tc := range []struct {
+		name string
+		life int
+		foe  protocol.CardView
+		off  *heuristic.Policy
+	}{
+		{"Chalice on 2", 20, chalice(cardID(31), 1, 2), blindToChalice()},
+		{"Leyline at 2 life", 2, ley, freeTargetPunishers()},
+	} {
+		if !line(tc.off, tc.life, tc.foe) {
+			t.Errorf("%s: no line with the switch off; the test shows no difference", tc.name)
+		}
+		if line(heuristic.New(), tc.life, tc.foe) {
+			t.Errorf("%s: the line runs through a spell that never resolves", tc.name)
+		}
+	}
+	if !line(heuristic.New(), 20, chalice(cardID(31), 1, 3)) || !line(heuristic.New(), 20, ley) {
+		t.Error("a Chalice on 3, or a Leyline at 20 life, stops no kill")
+	}
+}

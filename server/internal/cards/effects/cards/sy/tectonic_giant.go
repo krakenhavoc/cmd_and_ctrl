@@ -35,7 +35,9 @@ func init() {
 			return effects.DamageToEachOpponent(ctx.Game, item, 3)
 		})
 	damage.Purpose = game.Purpose{DamageEachOpponent: 3}
-	trigger.Purpose = game.Purpose{Fires: game.FiresSelfAttacks, DamageEachOpponent: 3}
+	trigger.Purpose = game.Purpose{Fires: game.FiresSelfAttacks, DamageEachOpponent: 3,
+		// #9045: and the same choice when an opponent's spell targets it.
+		TargetPunish: &game.TargetPunish{Damage: 3, Hits: game.PunishEachOpponent, SpellsOnly: true, OpponentsOnly: true}}
 	trigger.Modes = effects.ChooseOne(
 		damage,
 		effects.ModeDoing("Exile the top two cards of your library. Choose one of them. Until the end of your next turn, you may play that card.", nil,

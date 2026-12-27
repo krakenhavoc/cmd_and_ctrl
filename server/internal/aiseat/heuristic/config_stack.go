@@ -17,6 +17,14 @@ type StackConfig struct {
 	// BaselineConfig and the arena's
 	// `heuristic-without:CastPunisherReleasesHold`.
 	CastPunisherReleasesHold bool
+	// ReadsManaValueCounters declines a cast that a permanent on the
+	// battlefield counters for its mana value, whoever controls it
+	// (Chalice of the Void), and charges a Chalice's X the bot's own cards
+	// at that mana value, in hand and in the command zone
+	// (chalice_counters.go, #9047). On in DefaultConfig; off in
+	// BaselineConfig and the arena's
+	// `heuristic-without:ReadsManaValueCounters`.
+	ReadsManaValueCounters bool
 	// CounterGuardsKill holds a counterspell at KillGuardValue, at the
 	// chance an opponent facing its death casts an answer, while the
 	// bot's next swing already kills the one opponent left
@@ -319,6 +327,8 @@ func stackDefaults(c *StackConfig) {
 	c.HoldRemovalThroughStack = true
 	// #8506: not from Guttersnipe pinging the bot in its own turn.
 	c.CastPunisherReleasesHold = true
+	// #9047: a one-drop under a Chalice of the Void on one is countered.
+	c.ReadsManaValueCounters = true
 	// #6770: a counterspell guards a kill set up for next turn.
 	c.CounterGuardsKill = true
 	c.KillGuardValue = 8.0
@@ -372,6 +382,7 @@ func stackBaseline(c *StackConfig) {
 	c.DoomSkipsCounteredSpells = false
 	c.HoldRemovalThroughStack = false
 	c.CastPunisherReleasesHold = false
+	c.ReadsManaValueCounters = false
 	c.CounterGuardsKill = false
 	c.CounterGuardsLife = false
 	c.CounterReanimations = false

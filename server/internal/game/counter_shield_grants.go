@@ -228,6 +228,24 @@ func (gr CounterShieldGrant) covers(you uuid.UUID, item *StackItem, spell Card) 
 	return gr.Filter.Matches(spell)
 }
 
+// counterShieldPromisedLocked reports whether an unspent one-use promise of
+// the item's controller would cover this spell once cast (#9047). Reads
+// only: spendCounterShieldPromisesLocked is what spends it. Caller must
+// hold g.mu.
+func (g *Game) counterShieldPromisedLocked(item *StackItem, spell Card) bool {
+	p := g.playerByIDLocked(item.Controller)
+	if p == nil {
+		return false
+	}
+	for _, s := range p.Statics {
+		gr := s.CantBeCountered
+		if gr.Active && gr.NextOnly && gr.ByColors == "" && !g.durationExpiredLocked(s.Duration, false) && gr.Filter.Matches(spell) {
+			return true
+		}
+	}
+	return false
+}
+
 // spendCounterShieldPromisesLocked is CR 601.2i for the one-use
 // promise: the spell `spellID` has just become cast by `caster`, so
 // every live promise of the caster's whose filter it matches is taken
