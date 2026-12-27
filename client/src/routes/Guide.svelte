@@ -148,6 +148,11 @@
                 Short of players? Ask in <strong>#looking-for-game</strong> on the Discord.
               {/if}
             </p>
+            <p>
+              Playing later? <span class="ui">{L.scheduleTable}</span> on <strong>Tables</strong>
+              sets a date and lets people reserve seats. For the people you play with often, add
+              <a href="#/friends">friends</a> or make a <a href="#/pods">pod</a>.
+            </p>
           </div>
         </li>
         <li class="step">
@@ -275,6 +280,8 @@
           <dd>Start a new table (you host it) and post its invite link.</dd>
           <dt><code>/c2-invite-dm</code></dt>
           <dd>DM someone an invite, to a new table or to one you host.</dd>
+          <dt><code>/c2-schedule</code></dt>
+          <dd>Schedule a table for later, or list and cancel the ones you have.</dd>
           <dt><code>/c2-games</code></dt>
           <dd>List the tables in the lobby and in play.</dd>
           <dt><code>/c2-card</code></dt>
@@ -283,6 +290,8 @@
           <dd>Check how much of a decklist the engine automates.</dd>
           <dt><code>/c2-deck-req</code></dt>
           <dd>Ask for a deck's missing cards to be added.</dd>
+          <dt><code>/c2-friend</code></dt>
+          <dd>Send someone a friend request here, even if you haven't played together.</dd>
         </dl>
         <p class="actions" data-testid="guide-discord">
           <a class="btn discord" href={invite} target="_blank" rel="noopener noreferrer"
