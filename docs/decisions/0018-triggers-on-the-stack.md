@@ -9733,7 +9733,7 @@ its Bird has "Whenever this creature attacks, target attacking creature gains fl
 
 **Back-out.** Dropping the `tokenRowOnlyAttacks` check in `tokenTemplateInert` brings the prompts back.
 
-## Amendment 2026-12-27 (hundred and eighth) — a pump of each creature its controller controls, and a sacrifice of any number for cards (#8757, #8746) · Accepted · S75
+## Amendment 2026-12-27 (hundred and tenth) — a pump of each creature its controller controls, and a sacrifice of any number for cards (#8757, #8746) · Accepted · S75
 
 Two shapes still answered "The game can't yet compare X's trigger with the others" beside every trigger in their
 batch. "Creatures you control get +N/+M until end of turn", written as `Do(BoostUntilEOT{Match: …})`, declared
@@ -9786,7 +9786,7 @@ Avenger of Zendikar's counters on a Plant it also pumps, and beside Khalni Garde
 **Back-out.** Restoring `BoostUntilEOT` in the 39 files and the Kitchen's closure, and dropping the two kinds and the
 two list entries, brings the prompts back.
 
-## Amendment 2026-12-27 (hundred and ninth) — a charged Earthbender Ascension's reflexive counter, described (#8576) · Accepted · S75
+## Amendment 2026-12-27 (hundred and eleventh) — a charged Earthbender Ascension's reflexive counter, described (#8576) · Accepted · S75
 
 The eighty-second amendment declared Earthbender Ascension's "When you do, if it has four or more quest counters on it"
 only while it can't happen. From three quest counters on, the row was refused, so a charged Ascension asked beside
@@ -9818,7 +9818,7 @@ deals damage; `GrowsChosen` describes only a counter and a keyword on a creature
 
 **Back-out.** Dropping `GrowsChosen` from Earthbender Ascension's row brings back the prompts for a charged Ascension.
 
-## Amendment 2026-12-27 (hundred and tenth) — an intervening "if" that compares two powers (#8754) · Accepted · S75
+## Amendment 2026-12-27 (hundred and twelfth) — an intervening "if" that compares two powers (#8754) · Accepted · S75
 
 Pelt Collector at no counters beside Cathars' Crusade, with a 3/3 entering under the same player, asked "These
 triggers both change Pelt Collector" (#8754, found on `feat/bot-r11-trig103-1`). Both orders give the same game.
