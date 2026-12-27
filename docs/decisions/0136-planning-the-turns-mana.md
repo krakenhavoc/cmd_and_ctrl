@@ -1436,6 +1436,24 @@ Left out: a land face (played, not cast), a fused cast (CR 702.102, both halves 
 
 **Back-out** is in `tests/a/autotap_tap82_commander_float_test.go`. Dropping the leave-one-out plans fails `TestTap82PartnerFloatsTheOtherPartnersGeneric` and `TestTap82SignetFloatPaysACommandersTax`. `TestTap82NoFloatForACommanderTheBoardCannotPay` is a guard and passes both ways.
 
+### Amendment 2026-12-27 (tap83): a stranded-filter retry and the Signet float weigh the held card's whole cost ([#9188](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9188), [#9189](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9189))
+
+**Why.** tap80's two-spell probe found two more shapes where a held card was stranded though the same taps, or one more, keep it.
+- **A filter chain taken over a basic** (#9188). Plains, Mossfire Valley and Dimir Aqueduct paid `{1}{U}` beside a held `{B}`. The held-cards steps had picked the Aqueduct and the Plains, which float the `{B}`. Then #6931's stranded-source retry (`unstrandCostedLocked`) saw Mossfire Valley left unfunded and took the Aqueduct's `{B}` into Mossfire, because that leaves more mana (the Plains). It compared held cards payable from the untapped sources only, which is none either way, so it never saw that its plan floats a `{G}` where the plan it replaced floated the `{B}`.
+- **A second Signet never asked for** (#9189). tap76's float step asks the costed planner for the cost plus a held card's coloured pips. For a held `{1}{U}` beside `{1}{G}` that's `{1}{G}{U}`, which Sol Ring and one Signet already pay, so the second Signet was never tried. Sol Ring's two `{C}` funding both Signets pay `{1}{G}` and float two, `{U}` among them. Izzet Boilerworks funding both Dimir and Boros Signet for `{1}{B}` is the same shape.
+
+**What changes.**
+- `unstrandCostedLocked`'s `consider` also refuses a plan that leaves fewer held cards payable once the float counts (`heldAboveKeep`, the same comparison tap32's `keepRetryKeepsHeldLocked` makes for the Keep retry).
+- `floatCostedOneMoreLocked` also asks for the cost plus the held card's whole cost, generic included, when it has a generic. The bounds and the clone check are unchanged: at most one more tap, nothing dearer, plain sources only, and a plan is taken only when strictly more held cards are castable in this step.
+
+**Never weaker or stronger.** Ordering only. The retry gains a reason to refuse, so it can only keep the plan it was given. The float step weighs one more candidate plan for the same cost from the same sources. Nothing changes with nothing held: both changes read the held cards and do nothing without them.
+
+**Measured.** A two-spell probe like tap80's (3 seeds × 6,000 random boards of 3–4 sources from basics, bounce lands, filter lands, four Signets, Mind Stone and Sol Ring, on real rows; 3,982 boards pay A and B as one cost). On tap80-1 + tap82-1, stranded held cards fall from 187 to 159. 28 boards are fixed, and none newly fail.
+
+**Not covered.** The 159 left are tap83's follow-up issue: among them, which source funds a Signet when one that makes two mana would leave a spare with the same taps (Selesnya Sanctuary over an Island for Dimir Signet), and chains that need two more taps (a bounce land funding two Signets for a cost the bounce land pays alone), past #7038's bound.
+
+**Back-out** is in `tests/a/autotap_tap83_chain_swap_test.go`. Reverting the retry's check fails `TestAutoTapPaysWithABasicOverAFilterChainForAHeldColour`. Reverting the whole-cost ask fails `TestAutoTapFundsBothSignetsFromSolRingForAHeldCard` and `TestAutoTapFundsBothSignetsFromABounceLandForAHeldCard`. `TestAutoTapPaysTheFilterBoardWithTheAqueductWithNothingHeld` and `TestAutoTapFundsOneSignetFromSolRingWithNothingHeld` are guards and pass both ways.
+
 ## Measurements
 
 PRs 4c and 5 add their rows under PR 2's baseline, and PR 6 records the exit run against P1–P7. PRs 4, 4b and 4d reported theirs in their pull requests (#2752, #2776, #2778).

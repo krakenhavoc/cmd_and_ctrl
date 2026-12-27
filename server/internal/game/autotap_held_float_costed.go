@@ -119,6 +119,18 @@ func (g *Game) floatCostedOneMoreLocked(p *Player, plan tapPlan, cost ParsedCost
 		bigger := cost
 		bigger.Required = append(append([]ColorRequirement(nil), cost.Required...), h.cost.Required...)
 		weigh(bigger, excluded)
+		// tap83 (#9189): and the cost plus the held card's whole cost,
+		// generic too. Sol Ring funds Simic Signet for {1}{G} and floats
+		// the {U}, which a held {1}{U} needs one more mana beside: the
+		// cost plus its {U} is {1}{G}{U}, which that one Signet already
+		// pays, so the second Signet was never asked for. Sol Ring's two
+		// {C} funding both Signets pay the {1}{G} and float two. The
+		// bounds above still decide: one more tap at most.
+		if h.cost.Generic > 0 {
+			whole := bigger
+			whole.Generic += h.cost.Generic
+			weigh(whole, excluded)
+		}
 	}
 	// tap82: the float may pay a held card's generic, not its pips. Dimir
 	// Signet, an Opulent Palace, an Island and a Swamp paid a partner's
