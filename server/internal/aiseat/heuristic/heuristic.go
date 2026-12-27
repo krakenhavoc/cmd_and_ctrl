@@ -784,6 +784,10 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	if p.cfg.EmperorAware {
 		st.evals = withEmperors(st.evals, v)
 	}
+	if p.cfg.StarAware {
+		// star.go (ADR 0252 §6): enemies first, allies of convenience.
+		st.evals = withStarWeights(st.evals, v, st.me)
+	}
 	st.opps = st.w.rankOpponents(st.evals, st.me, st.order, st.mates)
 	if len(st.opps) > 0 {
 		st.leader = st.opps[0].ID
