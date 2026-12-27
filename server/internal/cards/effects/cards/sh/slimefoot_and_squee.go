@@ -29,8 +29,10 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Tokens: 1, CreatureTokens: 1},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEntersOrAttacks("Slimefoot and Squee — create a 1/1 green Saproling creature token",
+			// #8698: the attack half, declared so the bot prices its own attack.
+			effects.TriggerWithPurpose(effects.WhenThisEntersOrAttacks("Slimefoot and Squee — create a 1/1 green Saproling creature token",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 green Saproling"), N: 1})),
+				game.Purpose{Fires: game.FiresSelfAttacks, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1}),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label: "{1}{B}{R}{G}, Sacrifice a Saproling: Return this card and up to one other target creature card from your graveyard to the battlefield. Activate only as a sorcery.",

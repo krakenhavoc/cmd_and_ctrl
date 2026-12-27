@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-27T15:31:39Z,arena,claude/festive-mayer-7tdc1a@7ca36a0e951e,commander,4,48,0,heuristic-without:CrackBackSpare heuristic heuristic-without:CrackBackSpare heuristic

@@ -27,20 +27,32 @@ func TestHandAnthemsAreCastOverTheFlatPick(t *testing.T) {
 		{"testdata/bot111-legion-lieutenant.json.gz", "Cast Legion Lieutenant", "Cast Nighthawk Scavenger"},
 	} {
 		in := loadTestdataInput(t, tc.file)
-		chose := func(on bool) string {
+		chose := func(set func(*Config)) string {
 			cfg := DefaultConfig()
-			cfg.PriceHandAnthems = on
+			set(&cfg)
 			d, err := NewWithConfig(cfg).Decide(context.Background(), in)
 			if err != nil {
 				t.Fatal(err)
 			}
 			return in.Moves[d.Index].Label
 		}
-		if got := chose(false); got != tc.flat {
+		// The logged pick is from before #8189, which turns the Glorious
+		// Anthem window's Swiftfoot Boots into the first equip of the Sword
+		// of Feast and Famine in play. So that switch is off too where the
+		// log is reproduced. It decides only between the Boots and the
+		// Sword: the other cases show that the anthem is not cast without
+		// PriceHandAnthems, and is cast with it, whichever way #8189 is set.
+		if got := chose(func(c *Config) { c.PriceHandAnthems, c.EquipBeforeEquipmentCast = false, false }); got != tc.flat {
 			t.Errorf("%s, switch off: chose %q, want the logged %q, or the test shows nothing", tc.file, got, tc.flat)
 		}
-		if got := chose(true); got != tc.anthem {
-			t.Errorf("%s: chose %q, want %q", tc.file, got, tc.anthem)
+		if got := chose(func(c *Config) { c.PriceHandAnthems = false }); got == tc.anthem {
+			t.Errorf("%s, switch off, the rest of the defaults on: chose %q, so the switch is not what casts it", tc.file, got)
+		}
+		if got := chose(func(*Config) {}); got != tc.anthem {
+			t.Errorf("%s, default config: chose %q, want %q", tc.file, got, tc.anthem)
+		}
+		if got := chose(func(c *Config) { c.EquipBeforeEquipmentCast = false }); got != tc.anthem {
+			t.Errorf("%s, #8189 off: chose %q, want %q", tc.file, got, tc.anthem)
 		}
 	}
 }

@@ -21,7 +21,9 @@ func init() {
 		Name:         "Mintstrosity",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Mintstrosity — create a Food token", effects.Do(effects.CreateToken{Template: effects.FoodToken(), N: 1})),
+			// #8834: the Food it leaves, declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Mintstrosity — create a Food token", effects.Do(effects.CreateToken{Template: effects.FoodToken(), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1}),
 		},
 	})
 }

@@ -1,4 +1,5 @@
 import { closedReasonLabel } from "./idleClose";
+import { L } from "./labels";
 import type { Session } from "./session";
 
 // myGames.ts is the pure half of "My games" (ADR 0051 decision 4, S34
@@ -86,19 +87,22 @@ export function canJoinByCode(s: Session | null | undefined): boolean {
 // A guest's seat is the case the feature exists for (ADR 0051: a guest
 // at a live table can sign in and become that seat's user); a Discord
 // seat may relink to another account. Admins, spectators and bot seats
-// have no seat of their own to link.
+// have no seat of their own to link. Neither has a practice table
+// (#8941): leaving its page for Discord ends the game and its session,
+// so there is no seat left to come back to.
 export function canLinkDiscord(opts: {
   role: Session["principal"]["role"] | undefined;
   discordEnabled: boolean;
   isBotSeat: boolean;
+  practice: boolean;
 }): boolean {
-  return opts.discordEnabled && opts.role === "player" && !opts.isBotSeat;
+  return opts.discordEnabled && opts.role === "player" && !opts.isBotSeat && !opts.practice;
 }
 
 // linkDiscordLabel is the menu entry's text: "Link Discord" for a guest
 // seat, and a relink for a seat that already carries an account.
 export function linkDiscordLabel(seatHasDiscord: boolean): string {
-  return seatHasDiscord ? "Link a different Discord account" : "Link Discord";
+  return seatHasDiscord ? "Link a different Discord account" : L.linkDiscord;
 }
 
 export type MyGameTone = "lobby" | "live" | "won" | "ended" | "archived";

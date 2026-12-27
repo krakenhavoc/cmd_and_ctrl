@@ -13,7 +13,8 @@ import (
 //	 draw a card for each tapped creature its controller controls.
 //	 Enchanted creature loses all abilities and can't attack or block."
 //
-// The entry trigger reads the host through the Aura's attachment. The
+// The entry trigger reads the host through the Aura's attachment, as the
+// Aura last existed if it has left (CR 608.2h). The
 // creature leaves combat first; the draw is then counted over every
 // tapped creature its controller controls, the enchanted one included
 // if it is tapped, and goes to the Aura's controller. The static half is
@@ -40,13 +41,14 @@ func init() {
 }
 
 func observedStasisEntry(g *game.Game, item *game.StackItem) error {
-	host := effects.AttachedHostFor(g, item.SourceCardID)
-	if host == nil {
+	hostController, ok := effects.LastAttachedHostController(g, item)
+	if !ok {
 		return nil
 	}
-	hostID, hostController := host.InstanceID, host.Controller
-	// Removing a creature that is not in combat does nothing.
-	_ = g.RemoveFromCombatForEffect(hostID)
+	if host := effects.LastAttachedHost(g, item); host != nil {
+		// Removing a creature that is not in combat does nothing.
+		_ = g.RemoveFromCombatForEffect(host.InstanceID)
+	}
 	n := 0
 	for _, c := range g.BattlefieldCardsForEffect() {
 		if c.Controller == hostController && c.IsCreature() && c.Tapped {

@@ -49,6 +49,8 @@ func init() {
 					return effects.AttackDeclared(ev, source)
 				},
 				Key: "Brimaz, King of Oreskos — an attacking 1/1 Cat Soldier with vigilance",
+				// #8698: declared, so the bot prices what its own attack sets off.
+				Purpose: game.Purpose{Fires: game.FiresSelfAttacks, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1, CreatureTokenKeywords: "vigilance"},
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.CreateTokensAttackingYourChoice{
 						Template: effects.TokenCard("1/1 white Cat Soldier with vigilance"),

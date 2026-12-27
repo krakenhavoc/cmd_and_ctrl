@@ -25,8 +25,10 @@
     ondeck: () => void;
     /** More buttons, drawn before Deck view. Give each the class "fab". */
     children?: Snippet;
+    /** On a phone: the height of the bar at the foot of the window to stay above. */
+    lift?: number;
   }
-  const { picks, deckView, ondeck, children }: Props = $props();
+  const { picks, deckView, ondeck, children, lift = 0 }: Props = $props();
 
   // D, unless the viewer is typing, holds a modifier or the page
   // already used the key.
@@ -41,7 +43,12 @@
 
 <svelte:window {onkeydown} />
 
-<div class="fabs" data-testid="draft-corner-buttons">
+<div
+  class="fabs"
+  class:lifted={lift > 0}
+  style:--lift="{lift}px"
+  data-testid="draft-corner-buttons"
+>
   {@render children?.()}
   <button
     type="button"
@@ -73,8 +80,11 @@
     flex-wrap: wrap;
     justify-content: flex-end;
     gap: 8px;
+    /* Only the buttons take taps, never the gaps in the row (#8884). */
+    pointer-events: none;
   }
   .fabs :global(.fab) {
+    pointer-events: auto;
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -118,6 +128,16 @@
     font-family: var(--font-mono);
     font-size: 11px;
     opacity: 0.8;
+  }
+  /* On a phone the pick bar is as wide as the window, so the row goes above
+     it, on one line: a phone has no key to name. */
+  @media (max-width: 819px) {
+    .lifted {
+      bottom: calc(max(16px, calc(env(safe-area-inset-bottom, 0px) + 16px)) + var(--lift) + 4px);
+    }
+    .fabs :global(.fab kbd) {
+      display: none;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     .fabs :global(.fab) {

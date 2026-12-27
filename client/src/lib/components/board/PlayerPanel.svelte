@@ -33,6 +33,7 @@
   // contextMenu.logic, so it is testable without rendering Svelte.
 
   import { commanderPortraitID } from "../../commanderPortrait";
+  import { commanderDamageBadges } from "../../commanderDamageMark";
   import { influenceMark, inRangeNames } from "../../teams";
   import type {
     ActionPayload,
@@ -1288,6 +1289,7 @@
       {considering}
       influence={influenceMark(view.seats, viewerID, seat)}
       rangeNames={inRangeNames(view.seats, seat)}
+      damageMark={commanderDamageBadges(seat, view)}
       seated={!header}
       {header}
       handCount={!header && !isSelf && $settings.display.showOpponentHandCount
@@ -2475,6 +2477,21 @@
         --card-h-sm: max(64px, calc(var(--card-h) * 0.5));
         --card-w-sm: calc(var(--card-h-sm) * 5 / 7);
       }
+    }
+  }
+  /* A tablet on its side: your half is short, and the dock's attack and
+     block requests make it tall enough to hide your last creatures while
+     you pick them. When it covers the creature row (the card, the 18px
+     label over it, 16px of slack), the row ends at the dock, centred over
+     your avatar and hand; else it keeps the full width. The clamp is that
+     test: the overlap in px, times 1000, is all of --dock-w or none. */
+  @container (min-width: 760px) and (max-width: 1199px) {
+    .panel.self.docked .grid-creatures {
+      padding-right: clamp(
+        0px,
+        (var(--card-h) + 18px + var(--dock-h, 0px) - 100cqh - 16px) * 1000,
+        var(--dock-w, 0px)
+      );
     }
   }
   .flipped .rail :global(.pile .label) {

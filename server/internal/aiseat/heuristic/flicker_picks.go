@@ -62,8 +62,9 @@ func (p *Policy) ownFlickerValue(st *state, c *protocol.CardView) (float64, bool
 		return -st.permanentValue(c), true
 	}
 	// #8372 (own_flicker_equipment.go): the bot's Equipment on it falls
-	// off.
-	loss := p.flickerEquipmentLoss(st, c)
+	// off. #8223 (flicker_loss.go): its counters and the bot's Auras on it
+	// are lost.
+	loss := p.flickerEquipmentLoss(st, c) + p.flickerObjectLoss(st, c)
 	// #8027, #8029 (own_flicker_gain.go): a save from the stack, an
 	// enters trigger again.
 	if v, ok := p.ownFlickerGain(st, c); ok {

@@ -43,7 +43,8 @@ func init() {
 			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B13AnotherCreatureYouControlEntered(ev, source, g)
 			}, "Boss's Chauffeur — put a +1/+1 counter on this creature", effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
-			effects.WhenThisDies("Boss's Chauffeur — create a 1/1 Citizen for each +1/+1 counter on it",
+			// #8820: a Citizen per +1/+1 counter, declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Boss's Chauffeur — create a 1/1 Citizen for each +1/+1 counter on it",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					left, ok := ctx.TriggeringPermanent()
@@ -52,6 +53,7 @@ func init() {
 					}
 					return effects.CreateToken{Template: effects.TokenCard("1/1 green and white Citizen"), N: left.Counters[game.CounterPlusOne]}.Apply(ctx)
 				}),
+				game.Purpose{Fires: game.FiresSelfDies, TokensCounted: game.TokenCountSourcePlusOneCounters, CreatureTokenPower: 1, CreatureTokenToughness: 1}),
 		},
 	})
 }

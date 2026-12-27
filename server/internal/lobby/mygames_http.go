@@ -8,6 +8,8 @@ import (
 	"errors"
 	"net/http"
 
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/auth"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/gamestats"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/metrics"
@@ -219,4 +221,16 @@ func signedInIdentity(c Config, r *http.Request) (DiscordIdentity, *auth.Princip
 		return DiscordIdentity{}, nil
 	}
 	return principalIdentity(p), &p
+}
+
+// guestSeatedAt reports whether the request's session is a guest's seat
+// at table id (#8870). A guest has no user for JoinAs to know them by, so
+// the seat session itself is what says they are already sitting there. A
+// signed-in person is JoinAs's to refuse. A request with no session, or
+// another table's, is a new person: two browsers in one household each
+// get a seat.
+func guestSeatedAt(c Config, r *http.Request, id uuid.UUID) bool {
+	p, ok := optionalSession(c, r)
+	return ok && p.Role == auth.RolePlayer && p.GameID == id &&
+		!isSignedInSession(p) && c.Lobby.HoldsSeat(id, p.PlayerID)
 }

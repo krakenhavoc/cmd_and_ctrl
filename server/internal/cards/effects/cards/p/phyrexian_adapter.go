@@ -71,7 +71,7 @@ func init() {
 		}},
 		Static: []game.StaticAbility{
 			{
-				Label:     "All Incubator tokens you control become Food, Blood, Clue, Treasure, and Powerstone in addition to their other types.",
+				Label:     "All Incubator tokens you control become Food, Blood, Clue, Treasure, and Powerstone in addition to their other types, and have the respective abilities of those tokens.",
 				Layer:     game.Layer4Type,
 				AppliesTo: incubatorTokens,
 				Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
@@ -85,7 +85,7 @@ func init() {
 					}
 				},
 			},
-			effects.GrantAbilities(incubatorTokens, bundle),
+			effects.ContinuesFromEarlierLayer(effects.GrantAbilities(incubatorTokens, bundle)),
 		},
 	})
 }

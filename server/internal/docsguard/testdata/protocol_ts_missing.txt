@@ -93,6 +93,7 @@ PurposeView.damages_controller
 PurposeView.destroys_target
 PurposeView.devotion_drain
 PurposeView.discard_payoff
+PurposeView.discover_counted
 PurposeView.doubles_plus_one_counters
 PurposeView.drawer_any_player
 PurposeView.drawer_loses_life

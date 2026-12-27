@@ -28,8 +28,10 @@ func init() {
 			Label:    "Add {C}",
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Dunes of the Dead — create a 2/2 black Zombie creature token",
+			// #8834: the 2/2 it leaves is declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Dunes of the Dead — create a 2/2 black Zombie creature token",
 				effects.Do(effects.CreateToken{Template: effects.BlackZombieToken(), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 2, CreatureTokenToughness: 2}),
 		},
 	})
 }

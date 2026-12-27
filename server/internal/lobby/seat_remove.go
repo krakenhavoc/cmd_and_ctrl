@@ -365,6 +365,10 @@ func removeSeat(c Config, w http.ResponseWriter, r *http.Request) error {
 	if c.SeatEvictor != nil {
 		c.SeatEvictor.EvictSeat(id, playerID)
 	}
+	if block {
+		// The person may also be watching from another browser.
+		evictBlockedSpectators(c, id)
+	}
 	// A host or creator managing their own table is not a mod action;
 	// an admin removing anyone is (#3325).
 	if admin {

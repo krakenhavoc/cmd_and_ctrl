@@ -169,9 +169,13 @@
   // OPPOSING PLAYER's ID, so every row here read 0 no matter how hard
   // a commander had connected. S25 rekeyed the map to commander
   // instance IDs (CR 903.10a), which is what this code always wanted.
+  //
+  // An Oathbreaker deck's signature spell is flagged a commander too, and
+  // is not one: no chip that says so, no damage section (#8972).
+  const isCommander = $derived(card?.is_commander === true && !card.is_signature_spell);
   const playerColors = $state<Record<string, string>>({});
   $effect(() => {
-    if (!card?.is_commander) return;
+    if (!isCommander) return;
     for (const s of view.seats) {
       const id = s.id;
       playerColors[id] = playerColor(s, (c) => {
@@ -181,7 +185,7 @@
   });
   const colorFor = (seat: PlayerView): string => playerColors[seat.id] ?? seatColor(seat.seat);
   const cmdrRows = $derived.by(() => {
-    if (!card?.is_commander) return [];
+    if (!card || !isCommander) return [];
     const instanceID = card.instance_id;
     const controllerID = card.controller;
     return view.seats
@@ -486,7 +490,9 @@
            about. Inspecting a card is the one moment a player is
            already asking what it does, so it costs nothing to answer
            the other half of the question here. -->
-      {#if card.unimplemented}
+      {#if card.out_of_scope}
+        <div class="not-implemented">{card.out_of_scope}</div>
+      {:else if card.unimplemented}
         <div class="not-implemented">rules not implemented — resolve this card by hand</div>
       {/if}
       <!-- #4106: the other side of a two-faced card, always listed, so
@@ -524,7 +530,9 @@
               >{card.token_copy ? "token copy" : "token"}</span
             >
           {/if}
-          {#if card.is_commander}
+          {#if card.is_signature_spell}
+            <span class="state state-cmd">{L.signatureSpellBadge}</span>
+          {:else if card.is_commander}
             <span class="state state-cmd">commander</span>
           {/if}
           {#if meldedFromNames}
@@ -602,7 +610,7 @@
           {/if}
         </footer>
       {/if}
-      {#if card.is_commander}
+      {#if isCommander}
         <section class="cmdr-dmg" aria-label="commander damage dealt">
           <span class="cmdr-label">commander damage dealt</span>
           {#if cmdrHasDamage}
@@ -899,7 +907,7 @@
   .cost {
     font-family: var(--font-mono);
     font-size: 0.9167em;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     flex: 0 0 auto;
   }
   .oracle {
@@ -924,7 +932,7 @@
     mask-image: linear-gradient(to bottom, black 85%, transparent 100%);
   }
   .oracle.dim {
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-style: italic;
   }
   /* ADR 0160: an exchanged text box, set apart like a grant. */
@@ -954,7 +962,7 @@
   }
   .granted-from {
     margin-left: 6px;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-size: 10px;
   }
   /* Deliberately quiet — dim, small, no colour of its own. This is a
@@ -965,7 +973,7 @@
     font-size: 0.875em;
     line-height: 1.35;
     letter-spacing: 0.02em;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .info-foot {
     display: flex;
@@ -1023,7 +1031,7 @@
     font-size: 9.5px;
     text-transform: uppercase;
     letter-spacing: 0.14em;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-weight: 700;
   }
   .cmdr-rows {
@@ -1091,7 +1099,7 @@
   }
   .cmdr-empty {
     font-size: 10.5px;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     padding: 2px 0 0;
   }
 </style>

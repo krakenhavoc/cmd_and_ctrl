@@ -538,7 +538,7 @@
                 checked={$settings.audio.muted}
                 onchange={(e) => change("audio", "muted", e.currentTarget.checked)}
               />
-              Mute all sounds
+              {L.muteAllSounds}
               {#if isFresh("audio.muted")}<span class="saved">✓ saved</span>{/if}
             </label>
             <p class="help">Toggle with <kbd>M</kbd> from anywhere in the game.</p>
@@ -1823,7 +1823,7 @@
     font-size: 10.5px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-weight: 600;
   }
   section h3:not(:first-child) {
@@ -2264,7 +2264,7 @@
     font-size: 10px;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .sc-row {
     display: flex;

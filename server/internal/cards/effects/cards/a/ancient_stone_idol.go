@@ -28,8 +28,11 @@ func init() {
 				"This spell costs {1} less to cast for each attacking creature."),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Ancient Stone Idol — create a 6/12 Construct",
+			// #8820: the 6/12 it leaves is declared, so a bot's kill or
+			// sweep of it is priced less the Construct.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Ancient Stone Idol — create a 6/12 Construct",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("6/12 colorless Construct artifact with trample"), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 6, CreatureTokenToughness: 12, CreatureTokenKeywords: "trample"}),
 		},
 	})
 }

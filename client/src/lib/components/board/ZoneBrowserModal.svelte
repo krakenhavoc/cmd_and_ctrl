@@ -35,6 +35,7 @@
   } from "../../zoneBrowser.logic";
   import { printedCostClaimable, type CastSourceZone } from "../../targeting";
   import ModalLayer from "../ModalLayer.svelte";
+  import { dialogFocus } from "../../dialogFocus";
   // #1406: the exile button's enabled state and price tag read the
   // same verdict the castable-from-exile strip does — `castable_here`
   // across every castable face, then the server's own move list —
@@ -420,6 +421,7 @@
   aria-modal="true"
   aria-labelledby="zone-browser-title"
   tabindex="-1"
+  use:dialogFocus
   onclick={backdropClick}
   onkeydown={onKey}
 >

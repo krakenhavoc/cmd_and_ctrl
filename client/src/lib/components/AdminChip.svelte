@@ -80,7 +80,7 @@
     font-size: 10.5px;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .mode-chip {
     display: inline-flex;

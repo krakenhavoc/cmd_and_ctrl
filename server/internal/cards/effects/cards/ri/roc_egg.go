@@ -24,8 +24,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"defender"},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Roc Egg — create a 3/3 white Bird creature token with flying",
+			// #8834: the 3/3 flier it leaves is declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Roc Egg — create a 3/3 white Bird creature token with flying",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("3/3 white Bird with flying"), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 3, CreatureTokenToughness: 3, CreatureTokenKeywords: "flying"}),
 		},
 	})
 }

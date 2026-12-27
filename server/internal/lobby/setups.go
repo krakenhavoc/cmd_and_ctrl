@@ -397,7 +397,8 @@ func applySetupSettings(c Config, actor, id uuid.UUID, settings json.RawMessage,
 // dropOptionsOff takes the table options a setup has off out of its
 // patch. A table that has just been made has every option off except the
 // ones its creator ticked in the same form, and a setup's "off" must not
-// undo a tick (#8796).
+// undo a tick (#8796). A single game is the match length's "off", so it
+// must not undo a best of three either (#8971).
 func dropOptionsOff(p *game.SettingsPatch) {
 	for _, opt := range []**bool{&p.Planechase, &p.Vanguard, &p.Ranks, &p.TwoHeadedGiant, &p.Emperor, &p.Casual} {
 		if *opt != nil && !**opt {
@@ -406,6 +407,9 @@ func dropOptionsOff(p *game.SettingsPatch) {
 	}
 	if p.Archenemy != nil && *p.Archenemy == 0 {
 		p.Archenemy = nil
+	}
+	if p.BestOf != nil && *p.BestOf <= 1 {
+		p.BestOf = nil
 	}
 }
 

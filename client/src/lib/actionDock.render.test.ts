@@ -582,6 +582,18 @@ describe("the dock's requests", () => {
   const dialog = (c: ParentNode, name: string) =>
     c.querySelector<HTMLElement>(`[role="dialog"][aria-label="${name}"]`);
 
+  it("says once that the creatures left out can't attack", () => {
+    const detail = (ready: boolean, blockedHint: string) =>
+      attackRowRequest(
+        attackInput({ plan: attackPlan({ declared: [bear("b0")] }), ready, blockedHint }),
+      ).detail;
+    expect(detail(false, "3 can't attack right now")).toBe("3 can't attack right now");
+    expect(detail(false, "1 tapped")).toBe("can't: 1 tapped");
+    expect(detail(true, "3 can't attack right now")).toBe(
+      "1 already declared · 3 can't attack right now",
+    );
+  });
+
   it("draws the attack row in a non-modal dialog, and keeps next and Pass turn", () => {
     pushDockRequest(
       attackRowRequest(
@@ -739,12 +751,27 @@ describe("the dock's requests", () => {
     expect(buttonsNamed(d.container, "End turn")).toHaveLength(1);
   });
 
-  it("focuses the blockers primary when it opens and focus is on the body", () => {
+  it("takes focus on the block dialog, never on No blocks, when focus is on the body (#8912)", () => {
     (document.activeElement as HTMLElement | null)?.blur?.();
+    let finished = 0;
     const d = mountDock();
-    pushDockRequest(blockRequest(0, () => {}));
+    const h = pushDockRequest(blockRequest(0, () => finished++));
     flushSync();
-    expect(document.activeElement).toBe(buttonsNamed(d.container, "No blocks")[0]);
+    const dlg = dialog(d.container, "declare blockers")!;
+    expect(document.activeElement).toBe(dlg);
+    // The key that passed into the step, pressed again.
+    const enter = () =>
+      dlg.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }),
+      );
+    enter();
+    expect(finished).toBe(0);
+    // With a blocker staged, Enter there is Done blocking.
+    h.update(blockRequest(1, () => finished++));
+    flushSync();
+    expect(document.activeElement).toBe(dlg);
+    enter();
+    expect(finished).toBe(1);
   });
 
   it("does not take focus from a control the player is on", () => {

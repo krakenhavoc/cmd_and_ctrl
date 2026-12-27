@@ -35,6 +35,8 @@
     ring?: Rect | null;
     stripBottom?: number;
     reduceMotion?: boolean;
+    /** Out of sight under an open card zoom, and out of the pointer's way. */
+    underZoom?: boolean;
     action?: { label: string; href: string };
     onGotIt?: () => void;
     onHideTips?: () => void;
@@ -51,6 +53,7 @@
     ring = null,
     stripBottom = 6,
     reduceMotion = false,
+    underZoom = false,
     action,
     onGotIt,
     onHideTips,
@@ -87,6 +90,7 @@
   <div
     class="hint-ring"
     class:pulse={!reduceMotion}
+    class:under-zoom={underZoom}
     aria-hidden="true"
     style:left="{ring.left - 3}px"
     style:top="{ring.top - 3}px"
@@ -104,6 +108,7 @@
   class:open
   class:with-action={!!action}
   class:animate={!reduceMotion}
+  class:under-zoom={underZoom}
   aria-label={L.tip}
   tabindex="-1"
   style:left={placement.kind === "card" ? `${placement.left}px` : undefined}
@@ -189,6 +194,15 @@
       opacity: 0;
       transform: translateY(4px);
     }
+  }
+  /* #8922: the zoom is over the hints (DESIGN.md §4), but it is trapped
+     in the table's stacking context and this card is outside it, so the
+     tip goes out of sight instead. Opacity, not visibility or display:
+     those would drop the focus of someone who is on the card. */
+  .hint-ring.under-zoom,
+  .hint-card.under-zoom {
+    opacity: 0;
+    pointer-events: none;
   }
   .hint-eyebrow {
     margin: 0;

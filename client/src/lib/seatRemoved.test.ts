@@ -196,3 +196,63 @@ describe("a removed seat that belongs to a signed-in person (#8859)", () => {
     expect(get(m.removedNotice)).toBe("");
   });
 });
+
+// The notice stayed over the table the person had just sat back down at.
+describe("the notice once the person is at a table again", () => {
+  const joined = (game: string): Session => {
+    const s = liveSession();
+    return {
+      ...s,
+      token: `seat-at-${game}`,
+      gameID: game,
+      playerID: "p2",
+      principal: { ...s.principal, game_id: game, player_id: "p2" },
+    };
+  };
+
+  it("goes away when they take a seat, at the same table or another", async () => {
+    const m = await load();
+    for (const game of ["g1", "g2"]) {
+      m.removedNotice.set(m.REMOVED_NOTICE);
+      m.setSession(joined(game));
+      expect(get(m.removedNotice)).toBe("");
+    }
+  });
+
+  it("goes away when they come back to watch", async () => {
+    const m = await load();
+    m.removedNotice.set(m.REMOVED_NOTICE);
+    const s = joined("g1");
+    m.setSession({ ...s, principal: { ...s.principal, role: "spectator", player_id: undefined } });
+    expect(get(m.removedNotice)).toBe("");
+  });
+
+  it("stays when they only sign in", async () => {
+    const m = await load();
+    m.removedNotice.set(m.REMOVED_NOTICE);
+    const s = liveSession();
+    m.setSession({
+      ...s,
+      gameID: undefined,
+      playerID: undefined,
+      principal: { ...s.principal, role: "identified", game_id: undefined, player_id: undefined },
+    });
+    expect(get(m.removedNotice)).toBe(m.REMOVED_NOTICE);
+  });
+
+  it("stays when the removal puts back the seat session saved behind a guest's", async () => {
+    const m = await load();
+    const mine = joined("g9");
+    mine.principal.user_id = "11111111-1111-4111-8111-111111111111";
+    m.setSession(mine);
+    m.setSession(liveSession()); // a ticket for a seat with no account
+    answer = new Response(
+      JSON.stringify({ token: "back", expires_at: mine.expiresAt, principal: mine.principal }),
+      { status: 200 },
+    );
+    m.removedNotice.set(m.REMOVED_NOTICE);
+    m.dropDeadSession(m.currentSession(), m.REMOVED_NOTICE);
+    await vi.waitFor(() => expect(m.currentSession()?.token).toBe("back"));
+    expect(get(m.removedNotice)).toBe(m.REMOVED_NOTICE);
+  });
+});

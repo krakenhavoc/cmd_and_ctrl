@@ -715,21 +715,33 @@ export const LABEL_SPECS = {
     name: "Planechase",
     kind: "text",
     role: "checkbox",
-    owners: ["lib/components/TableSettingsPanel.svelte", "routes/Lobby.svelte"],
+    owners: [
+      "lib/components/TableSettingsPanel.svelte",
+      "routes/Lobby.svelte",
+      "lib/tableSetup.ts",
+    ],
     doc: "the Planechase table option (ADR 0216 §1): the new-table form's box and the table settings switch, locked once the game starts; offered on every deployment",
   }),
   twoHeadedGiantSetting: label({
     name: "Two-Headed Giant",
     kind: "text",
     role: "checkbox",
-    owners: ["lib/components/TableSettingsPanel.svelte", "routes/Lobby.svelte"],
+    owners: [
+      "lib/components/TableSettingsPanel.svelte",
+      "routes/Lobby.svelte",
+      "lib/tableSetup.ts",
+    ],
     doc: "the Two-Headed Giant table option (#8521, ADR 0248): the new-table form's box and the table settings switch, two teams of two with a shared life total; locked once the game starts; drawn only where the server offers it",
   }),
   emperorSetting: label({
     name: "Emperor variant",
     kind: "text",
     role: "checkbox",
-    owners: ["lib/components/TableSettingsPanel.svelte", "routes/Lobby.svelte"],
+    owners: [
+      "lib/components/TableSettingsPanel.svelte",
+      "routes/Lobby.svelte",
+      "lib/tableSetup.ts",
+    ],
     doc: "the Emperor table option (#8523, ADR 0250): the new-table form's box and the table settings switch, six seats in two teams of three with an emperor between two generals; locked once the game starts; drawn only where the server offers it",
   }),
   emperorRole: label({
@@ -794,6 +806,27 @@ export const LABEL_SPECS = {
     owners: ["lib/components/SeatTile.svelte"],
     doc: "a Two-Headed Giant table's seat picker on a lobby tile (#8521): the host swaps this seat with another, which is how a player or a bot changes team",
   }),
+  vanguardSetting: label({
+    name: "Vanguard",
+    kind: "text",
+    role: "generic",
+    owners: ["lib/tableSetup.ts"],
+    doc: "the Vanguard table option (ADR 0232 §1), as the create form's last-setup line names it when the setup has it on (#8975)",
+  }),
+  ranksSetting: label({
+    name: "Rank cards",
+    kind: "text",
+    role: "generic",
+    owners: ["lib/tableSetup.ts"],
+    doc: "the Rank cards table option (seam S7-21), as the create form's last-setup line names it when the setup has it on (#8975)",
+  }),
+  archenemySetting: label({
+    name: "Archenemy",
+    kind: "text",
+    role: "generic",
+    owners: ["lib/tableSetup.ts"],
+    doc: "the Archenemy table option (ADR 0231), as the create form's last-setup line names it when the setup has it on (#8975)",
+  }),
   casualSetting: label({
     name: "Casual: any card",
     kind: "text",
@@ -802,6 +835,7 @@ export const LABEL_SPECS = {
       "lib/components/TableSettingsPanel.svelte",
       "routes/Lobby.svelte",
       "routes/ScheduleTable.svelte",
+      "lib/tableSetup.ts",
     ],
     doc: "the Casual table option (seam S7-32): the new-table form's box and the table settings switch that lets decks hold cards not legal in the table's format (Un, playtest, Alchemy, banned); locked once the game starts",
   }),
@@ -862,8 +896,12 @@ export const LABEL_SPECS = {
     name: "signature spell",
     kind: "aria",
     role: "generic",
-    owners: [`${BOARD}Card.svelte`, `${BOARD}CommandStrip.svelte`],
-    doc: "an Oathbreaker deck's signature spell (#8522): the SIG badge on the card in every zone, and the command-zone slot's title beside the Oathbreaker",
+    owners: [
+      `${BOARD}Card.svelte`,
+      `${BOARD}CommandStrip.svelte`,
+      `${BOARD}HoverZoomOverlay.svelte`,
+    ],
+    doc: "an Oathbreaker deck's signature spell (#8522): the SIG badge on the card in every zone, the command-zone slot's title beside the Oathbreaker, and the card preview's chip where a commander's says commander",
   }),
   signatureSpellTax: label({
     name: "signature spell tax",
@@ -1196,6 +1234,13 @@ export const LABEL_SPECS = {
     role: "button",
     owners: ["routes/Game.svelte"],
     doc: "the opening hand sheet's primary",
+  }),
+  chooseCards: label({
+    name: "Choose",
+    kind: "text",
+    role: "button",
+    owners: [`${BOARD}ChoicePromptModal.svelte`],
+    doc: "the primary of a choose-cards sheet, the London mulligan's bottom pick among them; the tutorial's mulligan detour names it",
   }),
   mulliganExileHand: label({
     name: "Exile hand and redraw",
@@ -2397,6 +2442,35 @@ export const LABEL_SPECS = {
     doc: "the site header's link to #/lobby, first in the signed-in nav (it read Lobby before ADR 0156)",
   }),
 
+  linkDiscord: label({
+    name: "Link Discord",
+    kind: "text",
+    role: "link",
+    owners: [
+      "lib/myGames.ts",
+      "lib/components/SiteHeader.svelte",
+      "lib/components/GuestSignOutDialog.svelte",
+      "routes/Lobby.svelte",
+    ],
+    doc: "puts a Discord account on the guest seat this browser holds (GET /auth/discord/link): the table's ⋯ menu, a guest's account menu and Tables, and the guest's sign-out question (ADR 0112 §3's note, #8942); never at a practice table (#8941)",
+  }),
+
+  guestSignOutDialog: label({
+    name: "Sign out of your guest seat",
+    kind: "aria",
+    role: "dialog",
+    owners: ["lib/components/GuestSignOutDialog.svelte"],
+    doc: "asks before a guest's Sign out, which loses the seat and its game in this browser (#8942); not asked of a signed-in person or where no seat is lost",
+  }),
+
+  signOutAnyway: label({
+    name: "Sign out anyway",
+    kind: "text",
+    role: "button",
+    owners: ["lib/components/GuestSignOutDialog.svelte"],
+    doc: "the guest's sign-out question: gives the seat up",
+  }),
+
   siteMenu: label({
     name: "Site menu",
     kind: "aria",
@@ -2995,6 +3069,25 @@ export const LABEL_SPECS = {
     owners: ["routes/FrontPage.svelte", "routes/RequestAccess.svelte"],
     doc: "the front page's and the gate page's way in without an account: #/practice, a guest practice game when signed out",
   }),
+  backToSeat: label({
+    name: "Back to your seat",
+    kind: "text",
+    role: "link",
+    owners: ["lib/components/HeldSeatCard.svelte", "routes/Join.svelte"],
+    doc: "an invite, spectator or reclaim link opened while this browser holds a seat: the way back to it (#8869, #8870); a button when a signed-in person's seat is held through another session",
+  }),
+  giveUpSeat: dynamicLabel({
+    make: (action: "join" | "watch" | "reclaim") =>
+      `Give up that seat and ${action === "reclaim" ? "continue" : action}`,
+    stem: "Give up that seat and ",
+    match: "prefix",
+    shape: "Give up that seat and <join, watch or continue>",
+    example: ["join"],
+    kind: "text",
+    role: "button",
+    owners: ["lib/components/HeldSeatCard.svelte"],
+    doc: "the same card, for a guest seated at another table: goes on to the link's own action, which loses that seat (#8869)",
+  }),
   findAPod: label({
     name: "Find a pod",
     kind: "text",
@@ -3563,6 +3656,13 @@ export const LABEL_SPECS = {
   }),
 
   // -- Settings → Audio: a volume for each sound category (ADR 0209 §2, #4394) --
+  muteAllSounds: label({
+    name: "Mute all sounds",
+    kind: "aria",
+    role: "button",
+    owners: ["routes/Game.svelte", "lib/components/Settings.svelte"],
+    doc: "the game toolbar's speaker button (pressed while muted; also the M key) and the checkbox in Settings → Audio: one setting, and it silences the music too",
+  }),
   volumeMaster: label({
     name: "Master volume",
     kind: "text",

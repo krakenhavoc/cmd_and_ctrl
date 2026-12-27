@@ -14,6 +14,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -143,57 +144,62 @@ func TestUploadDeckSavesToLibraryForSignedInUser(t *testing.T) {
 	}
 }
 
-func TestUploadDeckReuploadWithSameNameUpdatesInPlace(t *testing.T) {
+// #8953: a different list under a saved deck's name is saved beside it,
+// and the player is told the name. Seating either one again adds nothing
+// and says nothing.
+func TestUploadDeckNeverReplacesADifferentSavedDeck(t *testing.T) {
 	idx := buildMinimalDeckIndex(t)
 	st := newDeckLibraryStack(t, idx)
 	owner := mustLibraryUser(t, st.db, "Alice")
-
 	meta, _ := st.lobby.Create("FNM")
 	_, playerID, _ := st.lobby.Join(meta.ID, meta.InviteToken, "Alice")
 	tok := signedInToken(t, st.auth, meta.ID, playerID, owner)
 
-	// Moxfield JSON carries an explicit name, so both uploads share one
-	// without depending on the fallback-name path.
+	seat := func(source string) string {
+		t.Helper()
+		resp := postJSON(t, st.srv, "/games/"+meta.ID.String()+"/decks", tok,
+			uploadDeckRequest{Format: "moxfield", Source: source, PlayerID: playerID})
+		defer resp.Body.Close()
+		if resp.StatusCode != http.StatusOK {
+			body, _ := io.ReadAll(resp.Body)
+			t.Fatalf("upload: got %d (body=%s)", resp.StatusCode, body)
+		}
+		var out uploadDeckResponse
+		if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+			t.Fatal(err)
+		}
+		return out.LibraryNote
+	}
+	// Both are legal and carry the name; the inner id makes them differ.
 	first := `{"name":"Atraxa Superfriends","boards":{"commanders":{"cards":{"c1":{"quantity":1,"card":{"name":"Test Commander"}}}},"mainboard":{"cards":{"m1":{"quantity":99,"card":{"name":"Plains"}}}}}}`
-	resp := postJSON(t, st.srv, "/games/"+meta.ID.String()+"/decks", tok,
-		uploadDeckRequest{Format: "moxfield", Source: first, PlayerID: playerID})
-	if resp.StatusCode != http.StatusOK {
-		body, _ := io.ReadAll(resp.Body)
-		t.Fatalf("first upload: got %d (body=%s)", resp.StatusCode, body)
-	}
-	resp.Body.Close()
+	second := strings.Replace(first, `"m1"`, `"m2"`, 1)
 
-	decksAfterFirst, err := st.library.List(context.Background(), owner)
-	if err != nil || len(decksAfterFirst) != 1 {
-		t.Fatalf("after first upload: %v decks, err=%v, want 1", decksAfterFirst, err)
+	for _, step := range []struct {
+		source, note string
+		decks        int
+	}{
+		{first, "", 1},
+		{second, `You already have a different deck by that name, so this one was saved as "Atraxa Superfriends (2)".`, 2},
+		{second, "", 2},
+		{first, "", 2},
+	} {
+		if note := seat(step.source); note != step.note {
+			t.Errorf("library_note = %q, want %q", note, step.note)
+		}
+		if n, _ := st.library.Count(context.Background(), owner); n != step.decks {
+			t.Errorf("%d saved decks, want %d", n, step.decks)
+		}
 	}
-	firstID := decksAfterFirst[0].ID
-
-	// Re-upload the same-named deck. Card-for-card identical (99 Plains
-	// stays legal) but a different Moxfield-internal card id, so the
-	// bytes differ and updating in place is visible in source_text
-	// without the deck itself changing.
-	second := `{"name":"Atraxa Superfriends","boards":{"commanders":{"cards":{"c1":{"quantity":1,"card":{"name":"Test Commander"}}}},"mainboard":{"cards":{"m2":{"quantity":99,"card":{"name":"Plains"}}}}}}`
-	resp = postJSON(t, st.srv, "/games/"+meta.ID.String()+"/decks", tok,
-		uploadDeckRequest{Format: "moxfield", Source: second, PlayerID: playerID})
-	if resp.StatusCode != http.StatusOK {
-		body, _ := io.ReadAll(resp.Body)
-		t.Fatalf("second upload: got %d (body=%s)", resp.StatusCode, body)
-	}
-	resp.Body.Close()
-
-	decksAfterSecond, err := st.library.List(context.Background(), owner)
+	decks, err := st.library.List(context.Background(), owner)
 	if err != nil {
-		t.Fatalf("List: %v", err)
+		t.Fatal(err)
 	}
-	if len(decksAfterSecond) != 1 {
-		t.Fatalf("after second upload: %d decks, want 1 (update rule inserted a duplicate)", len(decksAfterSecond))
+	got := map[string]string{}
+	for _, d := range decks {
+		got[d.Name] = d.SourceText
 	}
-	if decksAfterSecond[0].ID != firstID {
-		t.Errorf("update rule: same owner+name got a new id (%s vs %s)", decksAfterSecond[0].ID, firstID)
-	}
-	if decksAfterSecond[0].SourceText != second {
-		t.Errorf("source_text not updated: got %q", decksAfterSecond[0].SourceText)
+	if got["Atraxa Superfriends"] != first || got["Atraxa Superfriends (2)"] != second {
+		t.Errorf("saved decks = %v, want each list under its own name", got)
 	}
 }
 
@@ -446,7 +452,7 @@ func TestSaveToLibrarySkipsAPrebuiltCatalogPick(t *testing.T) {
 	list := &deck.List{Name: "", Commanders: []cards.Card{{Name: "Test Commander"}}}
 	p := auth.Principal{Role: auth.RolePlayer, UserID: owner}
 
-	got, _ := saveToLibrary(context.Background(), Config{DeckLibrary: st.library}, p, p.GameID, p.PlayerID, "", "mono-red-aggro", "text", "1 Test Commander\n", list, []string{"Test Commander"})
+	got, _, _ := saveToLibrary(context.Background(), Config{DeckLibrary: st.library}, p, p.GameID, p.PlayerID, "", "mono-red-aggro", "text", "1 Test Commander\n", list, []string{"Test Commander"})
 	if got != "" {
 		t.Errorf("catalog pick: saveToLibrary = %q, want empty", got)
 	}
@@ -462,7 +468,7 @@ func TestSaveToLibrarySkipsAnUnparseableLink(t *testing.T) {
 	list := &deck.List{Name: "URL Deck", Commanders: []cards.Card{{Name: "Test Commander"}}}
 	p := auth.Principal{Role: auth.RolePlayer, UserID: owner}
 
-	got, _ := saveToLibrary(context.Background(), Config{DeckLibrary: st.library}, p, p.GameID, p.PlayerID, "", "", "url", "https://example.com/not-a-deck", list, []string{"Test Commander"})
+	got, _, _ := saveToLibrary(context.Background(), Config{DeckLibrary: st.library}, p, p.GameID, p.PlayerID, "", "", "url", "https://example.com/not-a-deck", list, []string{"Test Commander"})
 	if got != "" {
 		t.Errorf("unparseable link: saveToLibrary = %q, want empty", got)
 	}
@@ -477,7 +483,7 @@ func TestSaveToLibrarySkipsGuest(t *testing.T) {
 	list := &deck.List{Name: "Guest Deck", Commanders: []cards.Card{{Name: "Test Commander"}}}
 	p := auth.Principal{Role: auth.RolePlayer} // zero UserID
 
-	got, _ := saveToLibrary(context.Background(), Config{DeckLibrary: st.library}, p, p.GameID, p.PlayerID, "", "", "text", "1 Test Commander\n", list, []string{"Test Commander"})
+	got, _, _ := saveToLibrary(context.Background(), Config{DeckLibrary: st.library}, p, p.GameID, p.PlayerID, "", "", "text", "1 Test Commander\n", list, []string{"Test Commander"})
 	if got != "" {
 		t.Errorf("guest: saveToLibrary = %q, want empty", got)
 	}
@@ -490,7 +496,7 @@ func TestSaveToLibraryUsesCommanderFallbackName(t *testing.T) {
 	list := &deck.List{Commanders: []cards.Card{{Name: "Krenko, Mob Boss"}}}
 	p := auth.Principal{Role: auth.RolePlayer, UserID: owner}
 
-	got, _ := saveToLibrary(context.Background(), Config{DeckLibrary: st.library}, p, p.GameID, p.PlayerID, "", "", "text", "1 Krenko, Mob Boss\n", list, []string{"Krenko, Mob Boss"})
+	got, _, _ := saveToLibrary(context.Background(), Config{DeckLibrary: st.library}, p, p.GameID, p.PlayerID, "", "", "text", "1 Krenko, Mob Boss\n", list, []string{"Krenko, Mob Boss"})
 	if got == "" {
 		t.Fatal("saveToLibrary returned no id")
 	}

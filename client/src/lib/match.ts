@@ -28,6 +28,16 @@ export function sideboardingOf(
   return matchOf(view)?.sideboarding ?? null;
 }
 
+/**
+ * Whether the game on the board is finished: the table has ended, or its
+ * match is between games (the state is "active" then, and the board is
+ * the finished game's). Nobody has priority and nothing is attacking,
+ * whatever the last turn's fields still say (#8974).
+ */
+export function gameFinished(view: Pick<GameView, "state" | "match">): boolean {
+  return view.state === "ended" || sideboardingOf(view) !== null;
+}
+
 /** The viewer's own pool between games; null for a spectator. */
 export function poolOf(
   sb: SideboardingView | null | undefined,
@@ -71,15 +81,24 @@ export function lastGameText(match: MatchView, seats: readonly Seat[]): string {
  * name: "wins the match 2–1." With no winner, the whole sentence.
  */
 export function matchOverText(match: MatchView, seats: readonly Seat[]): string {
-  if (match.winner_seat === undefined) return `The match is a draw, ${scoreOf(match)}.`;
+  const won = matchWonText(match, seats);
+  return won === null ? `The match is a draw, ${scoreOf(match)}.` : `wins ${won}`;
+}
+
+/**
+ * What a finished match's winner won, with its score: "the match 2–1.",
+ * for a caller to put its own verb before. Null for a drawn match.
+ */
+export function matchWonText(match: MatchView, seats: readonly Seat[]): string | null {
+  if (match.winner_seat === undefined) return null;
   const winner = match.winner_seat;
   const loser = seats.find((s) => s.seat !== winner);
   const won = match.wins[winner] ?? 0;
   const lost = loser ? (match.wins[loser.seat] ?? 0) : 0;
   if (match.conceded_seat !== undefined && loser && match.conceded_seat === loser.seat) {
-    return `wins the match. ${loser.name} conceded it at ${won}–${lost}.`;
+    return `the match. ${loser.name} conceded it at ${won}–${lost}.`;
   }
-  return `wins the match ${won}–${lost}.`;
+  return `the match ${won}–${lost}.`;
 }
 
 /** One line of the sideboarding screen: a card name and its copies. */

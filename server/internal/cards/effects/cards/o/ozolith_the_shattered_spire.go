@@ -14,12 +14,14 @@ import (
 //	 creature you control, that many plus one +1/+1 counters are put on
 //	 it instead.
 //	 {1}{G}, {T}: Put a +1/+1 counter on target artifact or creature
-//	 you control. Activate only as a sorcery."
+//	 you control. Activate only as a sorcery.
+//	 Cycling {2}"
 //
 // Hardened Scales widened from creatures to artifacts too: the same
 // counter-placement replacement, with the type gate loosened. The
 // activated ability is an ordinary sorcery-speed counter placement, so
 // it goes through the same pipeline and gets its own extra counter.
+// Cycling is the ordinary hand ability (CR 702.29a), row 1 (#8898).
 //
 // No simplification.
 func init() {
@@ -53,6 +55,6 @@ func init() {
 			SorcerySpeed: true,
 			Targets:      effects.TargetPermanent("target artifact or creature you control", effects.Or(effects.Artifact(), effects.Creature()), effects.YouControl()),
 			Effect:       effects.PlusOneCounterOnChosenTarget,
-		}},
+		}, effects.Cycling("{2}")},
 	})
 }

@@ -6,10 +6,10 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 
 // DestroyEnchantedPermanent is "destroy enchanted <permanent>" as an Aura's
 // ability resolves (Pooling Venom, Yoke of the Damned): the permanent the Aura
-// is attached to now, which may take the Aura with it. An Aura that is no
-// longer attached destroys nothing.
+// is attached to, which may take the Aura with it, or the one it last enchanted
+// once the Aura has left (CR 608.2h).
 func DestroyEnchantedPermanent(g *game.Game, item *game.StackItem) error {
-	host := AttachedHostFor(g, item.SourceCardID)
+	host := LastAttachedHost(g, item)
 	if host == nil {
 		return nil
 	}

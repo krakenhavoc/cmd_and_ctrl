@@ -17,8 +17,8 @@ import (
 // "Your" is the Aura's controller, who need not control the creature. The
 // creature and every Aura attached to it as the trigger resolves (Mark of
 // Eviction itself among them) go to their owners' hands in one simultaneous
-// move (CR 400.7); a trigger whose Aura is not attached to anything does
-// nothing.
+// move (CR 400.7); an Aura that has left by
+// then means the creature it last enchanted (CR 608.2h).
 //
 // No simplification.
 func init() {
@@ -31,7 +31,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.AtYourUpkeep("Mark of Eviction — return enchanted creature and all Auras attached to it to their owners' hands",
 				func(g *game.Game, item *game.StackItem) error {
-					host := effects.AttachedHostFor(g, item.SourceCardID)
+					host := effects.LastAttachedHost(g, item)
 					if host == nil {
 						return nil
 					}

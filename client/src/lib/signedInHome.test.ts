@@ -9,9 +9,11 @@ import {
   isPublicRoute,
   joinBoxFor,
   myTables,
+  needsOwnSeat,
   oauthCompleteTarget,
   returnRouteFor,
   routeRedirect,
+  unlistedTable,
 } from "./signedInHome";
 
 // ADR 0112 §1, the signed-in home: who stays on #/login, where the
@@ -334,6 +336,22 @@ describe("joinBoxFor (§1 item 3)", () => {
   });
 });
 
+describe("needsOwnSeat: a table opened by its address (ADR 0162 §3)", () => {
+  it("asks for a signed-in person's seat at a table their session is not bound to", () => {
+    expect(needsOwnSeat(sess("identified", USER), "g1")).toBe(true);
+    expect(needsOwnSeat(sess("player", USER, { gameID: "g2" }), "g1")).toBe(true);
+    expect(needsOwnSeat(sess("spectator", USER, { gameID: "g2" }), "g1")).toBe(true);
+  });
+  it("leaves a seat at this table, a guest, an admin and a visitor alone", () => {
+    expect(needsOwnSeat(sess("player", USER, { gameID: "g1" }), "g1")).toBe(false);
+    expect(needsOwnSeat(sess("spectator", USER, { gameID: "g1" }), "g1")).toBe(false);
+    expect(needsOwnSeat(sess("player", NIL, { gameID: "g2" }), "g1")).toBe(false);
+    expect(needsOwnSeat(sess("identified", USER, { admin: true }), "g1")).toBe(false);
+    expect(needsOwnSeat(sess("admin"), "g1")).toBe(false);
+    expect(needsOwnSeat(null, "g1")).toBe(false);
+  });
+});
+
 describe("inviteHash", () => {
   it("pulls the fragment out of a pasted link", () => {
     expect(inviteHash("https://cmd.labxp.io/#/games/g1/join?t=abc")).toBe("#/games/g1/join?t=abc");
@@ -394,16 +412,22 @@ describe("myTables: what the Lobby lists (§1 item 6, owner answer 3)", () => {
     expect(myTables(all, person, { admin: true, rejoinable })).toEqual(all);
   });
 
-  it("keeps a guest's view as it was", () => {
-    // A guest seat: its own table and the ones it created, else all.
-    expect(
-      myTables(all, sess("player", NIL), { admin: false, rejoinable }).map((g) => g.id),
-    ).toEqual(["g1", "mine-created"]);
-    const elsewhere = sess("player", NIL, { gameID: "gone" });
-    const noneOfMine = [game("a"), game("b")];
-    expect(myTables(noneOfMine, elsewhere, { admin: false, rejoinable })).toEqual(noneOfMine);
-    // A guest spectator sees the room.
-    expect(myTables(all, sess("spectator"), { admin: false, rejoinable })).toEqual(all);
+  it("shows a guest the table they are at and no other (#8943)", () => {
+    const opts = { admin: false, rejoinable };
+    expect(myTables(all, sess("player", NIL), opts).map((g) => g.id)).toEqual(["g1"]);
+    expect(myTables(all, sess("spectator"), opts).map((g) => g.id)).toEqual(["g1"]);
+    // At a practice table or a draft match, which are never listed.
+    const elsewhere = sess("player", NIL, { gameID: "unlisted" });
+    expect(myTables(all, elsewhere, opts)).toEqual([]);
+  });
+
+  it("finds the unlisted game a guest is seated at, and nobody else's", () => {
+    const elsewhere = { gameID: "unlisted" };
+    expect(unlistedTable(all, sess("player", NIL, elsewhere))).toBe("unlisted");
+    expect(unlistedTable(all, sess("player", NIL))).toBeNull();
+    expect(unlistedTable(all, sess("player", USER, elsewhere))).toBeNull();
+    expect(unlistedTable(all, sess("spectator", NIL, elsewhere))).toBeNull();
+    expect(unlistedTable(all, null)).toBeNull();
   });
 });
 

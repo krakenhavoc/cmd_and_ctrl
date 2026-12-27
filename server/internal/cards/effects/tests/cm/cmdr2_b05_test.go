@@ -195,6 +195,65 @@ func TestCmdr2B05KopalaTaxesOpponentsAbilitiesAtYourMerfolk(t *testing.T) {
 	}
 }
 
+// "A Merfolk you control" is a permanent on the battlefield (CR 109.2,
+// #8892): an ability aimed at a Merfolk card in a graveyard is not taxed.
+func TestCmdr2B05KopalaDoesNotTaxAnAbilityAtAGraveyardCard(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	effectstest.AdvanceToMain(t, g)
+	me, opp := g.Seats[0], g.Seats[1]
+	effectstest.Cmdr2B05Card(g, me.ID, "Kopala, Warden of Waves", "Legendary Creature — Merfolk Wizard", cmdr2B05KopalaOracle, 2, 2)
+	reaper := effectstest.B12Push(g, opp.ID, "Cemetery Reaper", "Creature — Zombie", "70fa209f-5e79-44de-81ce-1d8d0d8c1006", 2, 2)
+	dead := effectstest.PushCatalogGraveyardCard(me, "Dead Merfolk", "Creature — Merfolk", "", 1, 1)
+	if err := effectstest.StrictProbe(t, g, opp.ID, reaper, "{C}{C}{B}", dead); err != nil {
+		t.Fatalf("Cemetery Reaper at a Merfolk card in a graveyard for {2}{B}: %v", err)
+	}
+}
+
+// The same rule for a spell on the stack, on every "a <thing> you control"
+// tax: a Counterspell at your creature spell costs {U}{U}. The same creature
+// on the battlefield is taxed (the control).
+func TestTargetTaxesReadPermanentsNotSpells(t *testing.T) {
+	const counterspell = "cc187110-1148-4090-bbb8-e205694a39f5"
+	for _, tc := range []struct {
+		name string
+		push func(t *testing.T, g *game.Game, me *game.Player)
+	}{
+		{"Kopala, Warden of Waves", func(_ *testing.T, g *game.Game, me *game.Player) {
+			effectstest.Cmdr2B05Card(g, me.ID, "Kopala, Warden of Waves", "Legendary Creature — Merfolk Wizard", cmdr2B05KopalaOracle, 2, 2)
+		}},
+		{"Kasmina, Enigmatic Mentor", func(_ *testing.T, g *game.Game, me *game.Player) {
+			id := effectstest.B12Push(g, me.ID, "Kasmina, Enigmatic Mentor", "Legendary Planeswalker — Kasmina", "df561b38-fe2a-4db9-a9d4-ec25b1c7572a", 0, 0)
+			g.WithWriteLock(func() { _ = g.AddCounterForEffect(id, game.CounterLoyalty, 5) })
+		}},
+		{"Monastery Siege", func(t *testing.T, g *game.Game, _ *game.Player) {
+			effectstest.CastSiege(t, g, "Monastery Siege", "240a33a8-23a0-4cb2-a9fd-1a2a21966bb8", "Dragons")
+		}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			g := effectstest.NewCatalogGame(t)
+			me, opp := g.Seats[0], g.Seats[1]
+			tc.push(t, g, me)
+			onBattlefield := effectstest.B12Creature(g, me.ID, "Merfolk", "Creature — Merfolk", 1, 1)
+			inGraveyard := effectstest.PushCatalogGraveyardCard(me, "Dead Merfolk", "Creature — Merfolk", "", 1, 1)
+			if got := effectstest.PriceOpponentsBoltAgainst(t, g, opp, effectstest.CardRefs(onBattlefield)); got != 3 {
+				t.Errorf("a spell at my Merfolk on the battlefield costs %d, want 3", got)
+			}
+			if got := effectstest.PriceOpponentsBoltAgainst(t, g, opp, effectstest.CardRefs(inGraveyard)); got != 1 {
+				t.Errorf("a spell at my Merfolk card in a graveyard costs %d, want 1", got)
+			}
+			spell := effectstest.CastCatalogSpell(t, g, "Merfolk Spell", "Creature — Merfolk", "", nil)
+			id := effectstest.PutInHand(opp, game.Card{Name: "Counterspell", TypeLine: "Instant", ManaCost: "{U}{U}", OracleID: counterspell})
+			if err := g.PassPriority(); err != nil {
+				t.Fatal(err)
+			}
+			effectstest.FloatForTest(g, opp, "UU")
+			if err := g.CastSpell(opp.ID, id, game.CastSpellParams{Strict: true, Targets: effectstest.CardRefs(spell)}); err != nil {
+				t.Errorf("Counterspell for {U}{U} at my Merfolk spell: %v", err)
+			}
+		})
+	}
+}
+
 // --- Stonybrook Banneret -------------------------------------------
 
 func TestCmdr2B05BanneretDiscountsMerfolkAndWizardSpells(t *testing.T) {

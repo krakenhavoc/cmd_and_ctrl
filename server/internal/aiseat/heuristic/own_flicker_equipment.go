@@ -21,7 +21,7 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // The charge is what equipping each one again costs: SpellPerMana per
 // mana of its equip cost (Purpose.EquipCost). Only the bot's own
 // Equipment counts; an opponent's on the bot's creature falling off is
-// no loss. Auras attached to the flickered permanent are #8223's.
+// no loss. Auras and counters are flicker_loss.go's (#8223).
 
 // flickerEquipmentLoss is what flickering the bot's own permanent c costs
 // in the bot's Equipment attached to it; zero with the switch off.
@@ -29,12 +29,9 @@ func (p *Policy) flickerEquipmentLoss(st *state, c *protocol.CardView) float64 {
 	if !p.cfg.FlickerChargesEquipment || c == nil || c.Controller != st.me {
 		return 0
 	}
-	// Whole mana, summed before the one multiply, so the map's order
-	// can't move the price's last bit (lockstep replays).
 	mana := 0
-	for _, e := range st.bf {
-		if e == nil || e.Controller != st.me || e.AttachedTo == nil || e.AttachedTo.Kind != "card" ||
-			e.AttachedTo.ID != c.InstanceID || !isType(e, "equipment") {
+	for _, e := range st.attachedTo(c) {
+		if e.Controller != st.me || !isType(e, "equipment") {
 			continue
 		}
 		n := 1

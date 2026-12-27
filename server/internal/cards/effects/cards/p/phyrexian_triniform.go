@@ -24,8 +24,10 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Tokens: 3, CreatureTokens: 3},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Phyrexian Triniform — create three 3/3 Phyrexian Golem artifact creature tokens",
+			// #8834: the three Golems it leaves, declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Phyrexian Triniform — create three 3/3 Phyrexian Golem artifact creature tokens",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("3/3 colorless Phyrexian Golem artifact"), N: 3})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 3, CreatureTokens: 3, CreatureTokenPower: 3, CreatureTokenToughness: 3}),
 		},
 		Activated: []effects.ActivatedAbility{effects.Encore("{12}")},
 	})

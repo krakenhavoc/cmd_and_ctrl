@@ -414,7 +414,7 @@
     font-weight: 600;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .thead h3 {
     margin: 0;
@@ -497,6 +497,6 @@
   .help {
     margin: 8px 0 0;
     font-size: 12px;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
 </style>

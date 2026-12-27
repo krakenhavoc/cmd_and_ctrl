@@ -111,6 +111,11 @@ type conformanceCase struct {
 	// needs subject, the probe proves it did something by the subject's
 	// keywords, and holds it to declaring the subject written.
 	grants bool
+	// grantsEach is a step that registers a keyword record on every
+	// creature its controller controls and emits no event
+	// (CreaturesYouControlGainUntilEOT, #8089): the probe holds who has
+	// that keyword afterwards to exactly the objects declared written.
+	grantsEach string
 	// restricts is a step that registers a combat restriction on its
 	// source and emits no event (ThisRestrictedThisTurn, #8578): the probe
 	// proves it did something by the source's restrictions, and holds it
@@ -426,6 +431,17 @@ var footprintConformanceCases = map[string]conformanceCase{
 		}},
 	// #8341: Cathars' Crusade's counters, on each of the controller's
 	// creatures and not on an opponent's.
+	// #8089: Ten Wizards Mountain's flying, on both of my creatures and
+	// not on the opponent's. It emits nothing, so grantsEach proves it did
+	// something by who has the keyword.
+	"CreaturesYouControlGainUntilEOT": {step: effects.CreaturesYouControlGainUntilEOT{Keywords: []string{"flying"}, Label: "probe flying"}, grantsEach: "flying",
+		board: func(g *game.Game, me *game.Player) {
+			effectstest.B21Push(g, me.ID, "Conformance Bear A", "Creature — Bear", "", 2, 2)
+			effectstest.B21Push(g, g.Seats[1].ID, "Conformance Bear B", "Creature — Bear", "", 2, 2)
+			effectstest.B21Push(g, me.ID, "Conformance Rock", "Artifact", "", 0, 0)
+		}},
+	// #8488: printed offspring's 1/1 copy of the item's source.
+	"OffspringCopyOfThis": {step: effects.OffspringCopyOfThis{}},
 	"CounterOnEachCreatureYouControl": {step: effects.CounterOnEachCreatureYouControl{N: 1},
 		board: func(g *game.Game, me *game.Player) {
 			effectstest.B21Push(g, me.ID, "Conformance Bear A", "Creature — Bear", "", 2, 2)
@@ -668,6 +684,18 @@ var footprintConformanceCases = map[string]conformanceCase{
 	// #8089: Strixhaven Rivalry's and Ten Wizards Mountain's "put a +1/+1
 	// counter on up to one target creature".
 	"CounterOnChosenTarget": {step: effects.CounterOnChosenTarget{Kind: game.CounterPlusOne, N: 1}, target: true},
+	// #8489: Aetherstorm Roc's payment, made, with its counter and tap; the
+	// tap on its own; and Satya's attacking copy of a target, its energy and
+	// the delayed sacrifice.
+	"MayPayEnergy": {step: effects.MayPayEnergy{N: 2, Question: "pay?", Then: conformanceEnergyPaid}, target: true,
+		setup: func(t *testing.T, g *game.Game, me *game.Player, _ uuid.UUID) {
+			if err := g.AddPlayerCounterForEffect(me.ID, game.CounterEnergy, 3); err != nil {
+				t.Fatalf("seeding energy: %v", err)
+			}
+		}},
+	"TapChosenTarget": {step: effects.TapChosenTarget{}, target: true},
+	"AttackingCopyOfTargetAndEnergy": {step: effects.AttackingCopyOfTargetAndEnergy{N: 2, Label: "Footprint conformance — sacrifice it",
+		EndStep: conformanceReturnBody}, target: true, attacked: true},
 	// #8617: Demonic Covenant's token, mill and self-sacrifice, with a
 	// tail that always sacrifices.
 	"CreateTokenThenMillMaySacrificeThis": {step: effects.CreateTokenThenMillMaySacrificeThis{
@@ -890,7 +918,7 @@ func answerConformancePrompts(t *testing.T, g *game.Game) {
 			// Every permanent and player offered (#8464).
 			err = g.ResolveProliferate(c.ID, c.Chooser, append(append([]uuid.UUID(nil), c.ChooseCards...), c.ChoosePlayers...))
 		case game.PendingChoicePayUnless:
-			// A "may pay" (#8508): paid.
+			// A "may pay" (#8508) or an energy payment (#8489): paid.
 			err = g.ResolvePayUnless(c.ID, c.Chooser, true)
 		case game.PendingChoiceEntryPayLife:
 			// A shockland's life, paid (#8572).
@@ -1228,6 +1256,23 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 				if !decl.Writes[src] {
 					t.Error("the step changes its source and does not declare it written")
 				}
+			case c.grantsEach != "":
+				if len(emitted) > 0 {
+					t.Errorf("a keyword grant emitted %v", emitted)
+				}
+				gained := 0
+				for _, card := range g.Battlefield.Cards {
+					has := effectstest.HasKeywordOf(g, card.InstanceID, c.grantsEach)
+					if has != decl.Writes[card.InstanceID] {
+						t.Errorf("%s has %s: %v, declared written: %v", card.Name, c.grantsEach, has, decl.Writes[card.InstanceID])
+					}
+					if has {
+						gained++
+					}
+				}
+				if gained < 2 {
+					t.Errorf("%d creatures gained %s, want both of mine: the probe proves nothing", gained, c.grantsEach)
+				}
 			case c.becomes:
 				if len(emitted) > 0 {
 					t.Errorf("a type and ability grant emitted %v", emitted)
@@ -1412,6 +1457,10 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 		})
 	}
 }
+
+// conformanceEnergyPaid is the paid half of MayPayEnergy's case.
+var conformanceEnergyPaid = effects.EnergyPaidSteps("footprint-conformance/energy-paid",
+	effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}, effects.TapChosenTarget{})
 
 // conformanceReturnBody is the delayed body ScheduleForTheDeadCard's case
 // queues. The probe never lets it trigger.

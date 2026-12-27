@@ -25,8 +25,10 @@ func init() {
 		Name:         "Exquisite Huntmaster",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Exquisite Huntmaster — create a 1/1 green Elf Warrior",
+			// #8834: the 1/1 it leaves is declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Exquisite Huntmaster — create a 1/1 green Elf Warrior",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 green Elf Warrior"), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1}),
 		},
 		Activated: []effects.ActivatedAbility{effects.Encore("{4}{B}")},
 	})

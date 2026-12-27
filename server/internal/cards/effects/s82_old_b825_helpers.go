@@ -100,17 +100,19 @@ func TheLastOreCounterWasRemovedFromThis(ev game.Event, source *game.Card, _ gam
 // DestroyEnchantedLandAndDealDamageToItsController is Orcish Mine's last
 // clause: "destroy enchanted land and this Aura deals 2 damage to that
 // land's controller". The land's controller is read before the destruction
-// (it may take the Aura with it, and the damage is dealt either way).
+// (it may take the Aura with it, and the damage is dealt either way). An Aura
+// that has left still names the land it last enchanted (CR 608.2h).
 func DestroyEnchantedLandAndDealDamageToItsController(damage int) Effect {
 	return func(g *game.Game, item *game.StackItem) error {
 		ctx := NewContext(g, item)
-		land := AttachedHostFor(g, item.SourceCardID)
-		if land == nil {
+		controller, ok := LastAttachedHostController(g, item)
+		if !ok {
 			return nil
 		}
-		id, controller := land.InstanceID, land.Controller
-		if err := (DestroyTarget{Target: id}).Apply(ctx); err != nil {
-			return err
+		if land := LastAttachedHost(g, item); land != nil {
+			if err := (DestroyTarget{Target: land.InstanceID}).Apply(ctx); err != nil {
+				return err
+			}
 		}
 		return DealDamage{Source: item.SourceCardID, Target: controller, Amount: damage}.Apply(ctx)
 	}

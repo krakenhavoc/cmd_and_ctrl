@@ -16,7 +16,8 @@ import (
 //
 // Robe of Stars' ability on an Aura: the Aura's controller pays, whoever
 // controls the creature, and the Aura goes with its host (CR 702.26g). An Aura
-// that has fallen off by resolution phases nothing out.
+// that has left by resolution phases out the creature it last enchanted (CR
+// 608.2h).
 //
 // No simplification.
 func init() {

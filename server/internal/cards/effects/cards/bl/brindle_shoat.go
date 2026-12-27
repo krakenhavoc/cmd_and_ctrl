@@ -20,8 +20,10 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Tokens: 1, CreatureTokens: 1},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Brindle Shoat — create a 3/3 green Boar creature token",
+			// #8834: the 3/3 it leaves is declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Brindle Shoat — create a 3/3 green Boar creature token",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("3/3 green Boar"), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 3, CreatureTokenToughness: 3}),
 		},
 	})
 }

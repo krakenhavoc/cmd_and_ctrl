@@ -21,8 +21,10 @@ func init() {
 		Name:         "Beskir Shieldmate",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Beskir Shieldmate — create a 1/1 white Human Warrior creature token",
+			// #8834: the 1/1 it leaves is declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Beskir Shieldmate — create a 1/1 white Human Warrior creature token",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Human Warrior"), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1}),
 		},
 	})
 }

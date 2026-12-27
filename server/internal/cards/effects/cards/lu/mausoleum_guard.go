@@ -21,10 +21,12 @@ func init() {
 		Name:         "Mausoleum Guard",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Mausoleum Guard — create two 1/1 white Spirit creature tokens with flying", effects.Do(effects.CreateToken{
+			// #8834: the two Spirits it leaves, declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Mausoleum Guard — create two 1/1 white Spirit creature tokens with flying", effects.Do(effects.CreateToken{
 				Template: effects.TokenCard("1/1 white Spirit with flying"),
 				N:        2,
 			})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 2, CreatureTokens: 2, CreatureTokenPower: 1, CreatureTokenToughness: 1, CreatureTokenKeywords: "flying"}),
 		},
 	})
 }

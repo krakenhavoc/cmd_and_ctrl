@@ -10,6 +10,14 @@ type GraveyardConfig struct {
 	// off in BaselineConfig and the arena's
 	// `heuristic-without:GraveyardDrainFirst`.
 	GraveyardDrainFirst bool
+	// ReanimationWaitsForSetup charges a reanimation cast what a better
+	// creature is worth that a card the bot can use now would put into its
+	// graveyard first (Entomb, Buried Alive, a discard outlet), less a
+	// turn's wait, and credits that card's cast with it
+	// (reanimation_setup.go, #8549). It needs DrawsReadOwnLibrary for the
+	// library's creatures. On in DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:ReanimationWaitsForSetup`.
+	ReanimationWaitsForSetup bool
 	// MillsKeepLibrary refuses an optional mill of the bot's own library, a
 	// "you may mill" confirm (PendingChoiceView.AcceptMills) or a row whose
 	// effect mills it (Purpose.SelfMills), that would leave the library
@@ -232,6 +240,14 @@ type GraveyardConfig struct {
 	// the bot's own card as one it could use, an opponent's at
 	// OwnPermanentTarget.
 	PriceGraveyardExile bool
+	// GraveyardExilePaysPayoffs charges a graveyard exile of the bot's own
+	// (HoldGraveyardExileRows' and PriceGraveyardExile's) the life the
+	// graveyard's owner takes from it for the cards leaving
+	// (Purpose.GraveyardLeavePayoff: Syr Konrad, the Grim;
+	// graveyard_exile_payoffs.go, #8220), and refuses one that would kill
+	// the bot. On in DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:GraveyardExilePaysPayoffs`.
+	GraveyardExilePaysPayoffs bool
 	// PriceMillCost prices a "Mill N cards" cost (#3870,
 	// legal.MoveCost.Mill; mill_cost.go): each milled card at what a
 	// dredge already pays for one (millValue, the graveyard's fuel
@@ -511,8 +527,10 @@ type GraveyardConfig struct {
 func graveyardDefaults(c *GraveyardConfig) {
 	c.PriceReanimation = true
 	c.SelfMillWeight = 0.50
+	c.ReanimationWaitsForSetup = true
 	// #4559: a mana sink spent last, an exile priced by what it takes.
 	c.PriceGraveyardExile = true
+	c.GraveyardExilePaysPayoffs = true
 	// #3870: a mill cost priced like the dredge's mill.
 	c.PriceMillCost = true
 	// data50: Spirit-Sister's Call's sacrifice buys its target back.
@@ -650,12 +668,14 @@ func graveyardBaseline(c *GraveyardConfig) {
 	c.ExileReadsDredge = false
 	c.ModeGraveyardExileReadsYard = false
 	c.PriceGraveyardExile = false
+	c.GraveyardExilePaysPayoffs = false
 	// #3161: a reanimation target priced as the permanent it becomes.
 	c.PriceReanimation = false
 	c.ReanimateLeavesWithOwner = false
 	c.ReturnSeesSurveilKill = false
 	c.PriceGraveyardToHand = false
 	c.SelfMillWeight = 0
+	c.ReanimationWaitsForSetup = false
 	c.ActivationReturnsTokenCost = false
 	c.ReturnReadsNonbasicDiscard = false
 	// #3870: a mill cost, read as free before it.

@@ -130,6 +130,15 @@ func TestSeatCommandersResolveAsASavedDecksDo(t *testing.T) {
 	if unknown == nil || unknown.cards[0].Name != "Nobody Knows Me" || unknown.cards[0].ScryfallID != "" || unknown.cards[0].ColorIdentity != nil {
 		t.Errorf("unknown commander = %+v", unknown)
 	}
+	// #8972: an Oathbreaker deck's signature spell is flagged a commander
+	// too, and the seat names the Oathbreaker alone, as a pre-built deck's
+	// tile does.
+	oath := seatDeckOf(uuid.Nil, "Kraum, Ludevic's Opus", "Test Commander")
+	oath[0].IsSignatureSpell = true
+	if got := resolveSeatCommanders(idx, oath); len(got.cards) != 1 || got.cards[0].Name != "Test Commander" {
+		t.Errorf("an Oathbreaker seat's commanders = %+v, want the Oathbreaker alone", got.cards)
+	}
+
 	if resolveSeatCommanders(nil, seatDeckOf(first, "Test Commander")) != nil {
 		t.Error("commanders with no card index")
 	}

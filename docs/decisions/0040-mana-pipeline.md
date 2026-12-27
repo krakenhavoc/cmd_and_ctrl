@@ -1662,7 +1662,7 @@ It covers every activated ability with a mana cost: equip, level up, cycling and
 ability's own cost (a Signet's {1}, CR 605.1a), which is planned as its own payment when the player activates it. A
 prompt's cost, a combat tax and the special actions (unlock, turn face up, foretell) plan no restricted mana, as before.
 *Superseded for the special actions and a cumulative upkeep by the
-[2026-12-26 amendment](#amendment-2026-12-26--restricted-mana-is-planned-for-the-special-action-or-upkeep-it-names-8364).*
+[2026-12-27 amendment](#amendment-2026-12-27--restricted-mana-is-planned-for-the-special-action-or-upkeep-it-names-8364).*
 Another player's land under Piracy stays a source for casts only (#6204). The costed planner still takes none.
 
 **Ranking.** `tapSource.Restricted` as in the 2026-10-16 amendment: among sources the thrift tiers rank equal, mana only

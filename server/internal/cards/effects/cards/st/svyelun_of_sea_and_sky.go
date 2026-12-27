@@ -26,7 +26,9 @@ func init() {
 			effects.Cmdr2B05SelfKeywordWhileOtherMerfolk(2, "indestructible"),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverThisAttacks("Svyelun of Sea and Sky — draw a card", effects.Do(effects.DrawCards{N: 1})),
+			// #8698: declared, so the bot prices what its own attack sets off.
+			effects.TriggerWithPurpose(effects.WheneverThisAttacks("Svyelun of Sea and Sky — draw a card", effects.Do(effects.DrawCards{N: 1})),
+				game.Purpose{Fires: game.FiresSelfAttacks, Draws: 1}),
 			effects.WardGranted(effects.WardMana("{1}"), "Svyelun of Sea and Sky — other Merfolk you control have ward {1}",
 				effects.Cmdr2B05MerfolkFilter(true, true).Matches),
 		},

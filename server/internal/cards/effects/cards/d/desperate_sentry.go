@@ -31,8 +31,10 @@ func init() {
 			Apply:     effects.PumpBy(3, 0),
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Desperate Sentry — create a 3/2 colorless Eldrazi Horror creature token",
+			// #8834: the 3/2 it leaves is declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Desperate Sentry — create a 3/2 colorless Eldrazi Horror creature token",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("3/2 colorless Eldrazi Horror"), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 3, CreatureTokenToughness: 2}),
 		},
 	})
 }

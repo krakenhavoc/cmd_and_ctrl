@@ -113,6 +113,25 @@ func TestKeyFoldsSpellingsOfOneName(t *testing.T) {
 	}
 }
 
+// A letter or digit the fold does not know still tells two names apart:
+// dropping it put "Player 2" and "Player 6", or two Cyrillic names, on
+// one key, and a block on one guest refused the other.
+func TestKeyKeepsTheCharactersItCannotFold(t *testing.T) {
+	for _, pair := range [][2]string{
+		{"Player 2", "Player 6"}, {"Player 2", "Player"}, {"Sam", "Sam 89"},
+		{"Дима", "Нина"}, {"Мария", "ap"}, {"李A", "王A"}, {"กิน", "กาน"},
+	} {
+		if a, b := Key(pair[0]), Key(pair[1]); a == b {
+			t.Errorf("Key(%q) = Key(%q) = %q, want two keys", pair[0], pair[1], a)
+		}
+	}
+	for _, same := range [][2]string{{"Player 2", "PLAYER2"}, {"Player 2", "p.l.a.y.e.r 2"}, {"Дима", " ДИМА "}} {
+		if a, b := Key(same[0]), Key(same[1]); a != b {
+			t.Errorf("Key(%q) = %q, Key(%q) = %q, want one key", same[0], a, same[1], b)
+		}
+	}
+}
+
 func TestDenylistLinesAreWellFormed(t *testing.T) {
 	if len(entries) < 20 {
 		t.Fatalf("denylist has %d entries; did the embed break?", len(entries))

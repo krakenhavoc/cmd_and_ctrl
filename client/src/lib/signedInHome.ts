@@ -2,7 +2,7 @@ import { isAdmin, isAdminAllowed } from "./admin";
 import { LIVE_HASH } from "./adminViews";
 import type { GameMeta } from "./api";
 import { isReturnRoute } from "./decksPage";
-import { canJoinByCode } from "./myGames";
+import { canJoinByCode, signedInUserID } from "./myGames";
 import type { Route } from "./router";
 import type { Session } from "./session";
 import { HISTORY_HASH } from "./tablesPage";
@@ -151,6 +151,15 @@ export function oauthCompleteTarget(s: Session, afterSignIn?: string | null): st
   return "#/lobby";
 }
 
+// needsOwnSeat reports whether a table opened by its address alone, as a
+// Discord DM's link opens it (ADR 0162 §3), must first ask for the
+// person's own seat there (rejoinMyGame): a signed-in person whose
+// session is bound to no table, or to another one. An admin's session
+// opens any table as it is.
+export function needsOwnSeat(s: Session | null | undefined, gameID: string): boolean {
+  return signedInUserID(s) !== null && s?.gameID !== gameID && !isAdmin(s);
+}
+
 // JoinBox is the Lobby's "Join a table" card for a session (§1 item 3):
 //
 //   - "code": a signed-in person pastes a code or a link. A code posts
@@ -195,12 +204,13 @@ export function inviteHash(raw: string): string {
 //     table where they hold a seat through another session (`rejoinable`,
 //     the GET /me/games entries with a `rejoin` path). Nothing else, and
 //     no fallback to the room: an empty list is the empty state.
-//   - A guest keeps the view it had: a guest seat sees its own table
-//     and any it created, or the room when neither is listed; a guest
-//     spectator sees the room.
+//   - A guest, seated or watching, sees the table they are at and no
+//     other (#8943). A practice table or a draft match is never listed,
+//     so for them the list is empty (unlistedTable says where they are).
 //
-// This is presentation only. GET /games is unchanged, and its invites
-// are already redacted per caller on the server (redactMetaFor).
+// For a guest the server sends no other table either. For a signed-in
+// person this is presentation only: GET /games still sends them the room,
+// its invites redacted per caller (redactMetaFor).
 export function myTables(
   games: GameMeta[],
   s: Session | null | undefined,
@@ -212,7 +222,13 @@ export function myTables(
       (g) => g.id === s?.gameID || g.is_creator === true || opts.rejoinable.has(g.id),
     );
   }
-  if (s?.principal.role !== "player" || !s.gameID) return games;
-  const mine = games.filter((g) => g.id === s.gameID || g.is_creator === true);
-  return mine.length > 0 ? mine : games;
+  return games.filter((g) => g.id === s?.gameID);
+}
+
+// unlistedTable is the game a guest is seated at that the list leaves out:
+// a practice table or a draft match. Null when it is listed, or for anyone
+// who is not a seated guest.
+export function unlistedTable(games: GameMeta[], s: Session | null | undefined): string | null {
+  if (!s?.gameID || s.principal.role !== "player" || canJoinByCode(s)) return null;
+  return games.some((g) => g.id === s.gameID) ? null : s.gameID;
 }

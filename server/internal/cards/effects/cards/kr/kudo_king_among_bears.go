@@ -21,7 +21,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Static: []game.StaticAbility{
 			{
-				Label:     "Other creatures are Bears in addition to their other types.",
+				Label:     "Other creatures have base power and toughness 2/2 and are Bears in addition to their other types.",
 				Layer:     game.Layer4Type,
 				AppliesTo: effects.GapB52OtherCreatures,
 				Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
@@ -35,6 +35,8 @@ func init() {
 				Layer:     game.Layer7PT,
 				SubLayer:  game.SubLayer7B_Set,
 				AppliesTo: effects.GapB52OtherCreatures,
+				// CR 613.6: one printed effect, begun in layer 4.
+				ContinuesAfterRemoval: true,
 				Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
 					c.Power = 2
 					c.Toughness = 2

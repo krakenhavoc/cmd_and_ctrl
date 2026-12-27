@@ -1,6 +1,8 @@
 package cardsg
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -30,6 +32,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "{T}: Exile target card from a graveyard.",
+				Purpose: effects.WithAnswers(effects.ForTargets(effects.ExilesFromGraveyard(0, "")), game.AnswerGraveyard),
 				Cost:    effects.TapCost(),
 				Targets: effects.TargetCardInGraveyard("target card from a graveyard"),
 				Effect:  effects.StdB26GhostVacuumExile,

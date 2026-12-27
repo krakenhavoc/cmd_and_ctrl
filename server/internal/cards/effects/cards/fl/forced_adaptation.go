@@ -12,8 +12,9 @@ import (
 //	 At the beginning of your upkeep, put a +1/+1 counter on enchanted
 //	 creature."
 //
-// "Your" is the Aura's controller, not the creature's. With no host the
-// ability does nothing (CR 608.2b).
+// "Your" is the Aura's controller, not the creature's. If the Aura
+// has left, the counter goes on the creature it last enchanted (CR 608.2h,
+// the card's ruling).
 //
 // No simplification.
 func init() {
@@ -30,7 +31,7 @@ func init() {
 }
 
 func forcedAdaptationCounter(g *game.Game, item *game.StackItem) error {
-	host := effects.AttachedHostFor(g, item.SourceCardID)
+	host := effects.LastAttachedHost(g, item)
 	if host == nil {
 		return nil
 	}

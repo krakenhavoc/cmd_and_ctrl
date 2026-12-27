@@ -31,8 +31,10 @@ func init() {
 		Completeness: CompletenessFull,
 		Static:       []game.StaticAbility{RestrictSelf(game.CantBlock)},
 		Triggered: []game.TriggeredAbility{
-			WhenThisDies("Ozox, the Clattering King — create Jumblebones",
+			// #8834: what the death leaves.
+			TriggerWithPurpose(WhenThisDies("Ozox, the Clattering King — create Jumblebones",
 				Do(CreateToken{Template: s82BnsB51JumblebonesToken(), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 2, CreatureTokenToughness: 1}),
 		},
 	})
 }

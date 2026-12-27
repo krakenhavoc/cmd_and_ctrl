@@ -114,27 +114,45 @@ var cmdr2B09TimotharExiled = CardTail("cmdr2-b09-timothar/after-exile", func(ctx
 	}, WithCarry(ctx.ItemTail(cmdr2B09TimotharBat), dead))
 })
 
-// cmdr2B09TimotharBat links the exiled card to the new Bat (CR 607.2a) and
+// cmdr2B09TimotharBat links the new Bat to the exiled card (CR 607.2a) and
 // gives the Bat the combat-damage trigger. It gains it with no stated
 // duration, so for as long as it is on the battlefield (CR 611.2a). An
 // on-disk key: never renamed, never reused.
+//
+// A token replacement can make more than one token (Anointed Procession,
+// Chatterfang), and "it gains" applies to each of them (the Timothar and
+// Chatterfang rulings), so each gets the trigger and its own link: the
+// exiled object in the token's Card.LinkedPermanent, which the snapshot and
+// the last-known information carry. Card.ExiledWith names one object only,
+// so it names the first token; it is what the table shows, and what a Bat
+// made before the per-token link (#8895) is read by.
 var cmdr2B09TimotharBat = CardTail("cmdr2-b09-timothar/bat", func(ctx *Context, o game.TailOutcome) error {
 	dead := TailCarry0(o)
-	if len(o.IDs) != 1 || dead == uuid.Nil {
+	if dead == uuid.Nil {
 		return nil
 	}
-	bat := o.IDs[0]
-	ref, ok := ctx.Game.PermanentRefForEffect(bat)
-	if !ok {
-		return nil
+	exiled := game.ObjectRef{ID: dead, Epoch: ctx.Game.ObjectEpochForEffect(dead)}
+	shown := false
+	for _, bat := range o.IDs {
+		ref, ok := ctx.Game.PermanentRefForEffect(bat)
+		if !ok {
+			continue
+		}
+		if !shown {
+			ctx.Game.RelinkExiledWithForEffect(dead, game.PermissionCardRef(ref))
+			shown = true
+		}
+		ctx.Game.SetLinkedPermanentForEffect(bat, exiled)
+		if err := (GrantAbilitiesFor{
+			Target:   bat,
+			Keys:     []string{Cmdr2B09TimotharBatKey},
+			Duration: ctx.Game.PinnedTo(game.IndefiniteDuration(), bat),
+			Label:    "Timothar, Baron of Bats — the Bat returns the exiled card",
+		}).Apply(ctx); err != nil {
+			return err
+		}
 	}
-	ctx.Game.RelinkExiledWithForEffect(dead, game.PermissionCardRef(ref))
-	return GrantAbilitiesFor{
-		Target:   bat,
-		Keys:     []string{Cmdr2B09TimotharBatKey},
-		Duration: ctx.Game.PinnedTo(game.IndefiniteDuration(), bat),
-		Label:    "Timothar, Baron of Bats — the Bat returns the exiled card",
-	}.Apply(ctx)
+	return nil
 })
 
 // cmdr2B09TimotharBatKey is the granted ability's bundle key.
@@ -144,16 +162,11 @@ const Cmdr2B09TimotharBatKey = "timothar-baron-of-bats/bat-returns"
 // return the exiled card to the battlefield tapped". The card is read off
 // the link first (the Bat is gone after the sacrifice), then the Bat is
 // sacrificed, then the card returns tapped under the Bat controller's
-// control (CR 110.2a); with no linked card in exile only the sacrifice
-// happens.
+// control (CR 110.2a); with no linked card in exile (another Bat returned
+// it, say) only the sacrifice happens.
 func Cmdr2B09BatReturnsTheCard(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
-	var cards []uuid.UUID
-	if ref, ok := g.SourceObjectForEffect(item); ok {
-		for _, c := range g.ExiledWithForEffect(game.PermissionCardRef(ref)) {
-			cards = append(cards, c.InstanceID)
-		}
-	}
+	cards := cmdr2B09BatsExiledCard(g, item)
 	if OnBattlefield(g, item.SourceCardID) {
 		if err := (SacrificePermanent{Target: item.SourceCardID}).Apply(ctx); err != nil {
 			return err
@@ -165,6 +178,31 @@ func Cmdr2B09BatReturnsTheCard(g *game.Game, item *game.StackItem) error {
 		}
 	}
 	return nil
+}
+
+// cmdr2B09BatsExiledCard is "the exiled card" of the Bat whose trigger
+// `item` is: the object its link names, while that object is still in exile
+// (a card that left exile and came back is a new one, CR 400.7). The link is
+// read off the Bat as it last existed when it has left (CR 608.2h). A Bat
+// with no link was made by a binary from before #8895, and its card names it
+// in Card.ExiledWith instead.
+func cmdr2B09BatsExiledCard(g *game.Game, item *game.StackItem) []uuid.UUID {
+	ref, ok := g.SourceObjectForEffect(item)
+	if !ok {
+		return nil
+	}
+	if info, ok := g.PermanentForEffect(ref); ok && info.LinkedPermanent != nil {
+		link := *info.LinkedPermanent
+		if z := g.FindCardZoneForEffect(link.ID); z == nil || z.Kind != game.ZoneExile || g.ObjectEpochForEffect(link.ID) != link.Epoch {
+			return nil
+		}
+		return []uuid.UUID{link.ID}
+	}
+	var cards []uuid.UUID
+	for _, c := range g.ExiledWithForEffect(game.PermissionCardRef(ref)) {
+		cards = append(cards, c.InstanceID)
+	}
+	return cards
 }
 
 // cmdr2B09ReturnTheEventCardUnderYourControl is "return that card to the

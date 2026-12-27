@@ -150,17 +150,20 @@ interface CommandCard {
   name?: string;
   type_line?: string;
   is_commander?: boolean;
+  is_signature_spell?: boolean;
 }
 
 /**
  * The commanders among a command zone's cards: those flagged, else every
  * card but a dungeon or an emblem, which a command zone also holds and
- * which are not commanders.
+ * which are not commanders. An Oathbreaker deck's signature spell is
+ * flagged a commander and is not one either (#8972).
  */
 function commandZoneCommanders<C extends CommandCard>(cards: readonly C[]): C[] {
-  const flagged = cards.filter((c) => c.is_commander === true);
+  const others = cards.filter((c) => !c.is_signature_spell);
+  const flagged = others.filter((c) => c.is_commander === true);
   if (flagged.length > 0) return flagged;
-  return cards.filter((c) => {
+  return others.filter((c) => {
     const t = c.type_line ?? "";
     return !t.includes("Dungeon") && !t.includes("Emblem");
   });
@@ -181,7 +184,7 @@ export function commanderNames(view: GameView, seat: PlayerView): string[] {
   for (const z of [view.battlefield, view.stack, view.exile, seat.graveyard]) {
     for (const c of z?.cards ?? []) {
       // The owner's: a commander they had stolen is another player's.
-      if (c.is_commander && c.owner === seat.id) addName(names, c.name);
+      if (c.is_commander && !c.is_signature_spell && c.owner === seat.id) addName(names, c.name);
     }
   }
   return names;

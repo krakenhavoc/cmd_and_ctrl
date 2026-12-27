@@ -15,6 +15,7 @@ import {
   dockKeyFor,
   dockTakesEnter,
   type DockAction,
+  undoBacksOut,
   type DockRequest,
 } from "./dock";
 import { blockRequest, combatSelectionRequest } from "./combatDock";
@@ -187,5 +188,18 @@ describe("Enter after a mouse click (#8787)", () => {
     expect(dockTakesEnter(e, yesNo, { modalOpen: false, pointerFocus: el })).toBe(false);
     expect(dockTakesEnter(e, flow(), { modalOpen: true, pointerFocus: el })).toBe(false);
     expect(dockTakesEnter(e, null, { modalOpen: false, pointerFocus: el })).toBe(false);
+  });
+});
+
+describe("Undo while choosing (#8909)", () => {
+  it("backs out of a cast in progress, one step at a time", () => {
+    expect(undoBacksOut(flow())?.id).toBe("cancel");
+  });
+
+  it("is the server's undo for a prompt the game asked, a step, or nothing open", () => {
+    expect(undoBacksOut(flow({ rank: "choice" }))).toBeNull();
+    expect(undoBacksOut(flow({ rank: "blocks" }))).toBeNull();
+    expect(undoBacksOut(flow({ secondary: [] }))).toBeNull();
+    expect(undoBacksOut(null)).toBeNull();
   });
 });

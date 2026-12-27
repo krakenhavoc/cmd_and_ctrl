@@ -522,6 +522,13 @@ func (g *Game) landEntryBatchLocked(b *entryBatch) error {
 	// part of the entry, before any of it is announced.
 	g.runAsEntersOthersLocked(landings)
 	release := g.beginSimultaneousEntryLocked()
+	// Stamped on every card before the first is announced, so a trigger
+	// harvested for one already sees which others entered with it (#8890).
+	for _, l := range landings {
+		if c := findBattlefieldCard(g, l.entered); c != nil {
+			c.EntryOrdinal = g.entryOrdinalForStampLocked()
+		}
+	}
 	for _, l := range landings {
 		g.announceEntryLocked(l)
 	}
