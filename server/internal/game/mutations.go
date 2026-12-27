@@ -6281,6 +6281,15 @@ func (g *Game) stateBasedActionsLocked() (fired, left bool) {
 		g.RecomputeLayersIfStaleLocked()
 	}
 
+	// CR 702.145c, d, f, g, ADR 0132 amendment 2026-12-27: daybound and
+	// nightbound hold "any time", so a werewolf that gets its abilities
+	// back at night, or one left behind when it stops being day or night,
+	// is put right here. Not a state-based action either, so it does not
+	// count toward `fired`.
+	if g.settleDayNightLocked() {
+		g.RecomputeLayersIfStaleLocked()
+	}
+
 	// S24 / CR 704.5m + 704.5n: an Equipment attached to something
 	// that is no longer a creature becomes unattached; an Aura
 	// attached to something it can no longer legally enchant is put
