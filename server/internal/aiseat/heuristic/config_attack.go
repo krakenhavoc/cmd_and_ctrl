@@ -927,6 +927,13 @@ type AttackConfig struct {
 	// in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:BorrowedCreaturesAttack`.
 	BorrowedCreaturesAttack bool
+	// TurnCreaturesAttack sends a creature that is one only this turn (a
+	// crewed Vehicle, Bello's animated artifacts) when the planner leaves
+	// it home, at a seat where no block kills it: it blocks nothing on an
+	// opponent's turn (turn_creature_attack.go, #8702). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:TurnCreaturesAttack`.
+	TurnCreaturesAttack bool
 	// DoomedKeepsNothing charges an attacker nothing for leaving home,
 	// and holds no reserve, when the last opponent's next swing kills the
 	// bot through every blocker it could have (home_worth.go, #7640). On
@@ -1317,6 +1324,7 @@ func attackDefaults(c *AttackConfig) {
 	c.AttritionOpenSeats = true
 	// #7640: a creature kept home that protects nothing attacks.
 	c.BorrowedCreaturesAttack = true
+	c.TurnCreaturesAttack = true // #8702
 	c.DoomedKeepsNothing = true
 	c.ReserveReadsGoad = true
 	// #7253: no second goad by the bot on one creature.
@@ -1422,6 +1430,7 @@ func attackBaseline(c *AttackConfig) {
 	c.AttritionOpenSeats = false
 	c.PressRunawayLeader = false
 	c.BorrowedCreaturesAttack = false
+	c.TurnCreaturesAttack = false
 	c.DoomedKeepsNothing = false
 	c.ReserveReadsGoad = false
 	c.GoadSkipsGoaded = false
