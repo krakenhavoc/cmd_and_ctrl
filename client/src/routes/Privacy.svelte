@@ -289,15 +289,11 @@
     },
     {
       who: "The model provider, when model bots are on",
-      what: "Bot seats at the “assisted” and “strong” tiers send a text description of the game as that seat sees it (its own hand, the public cards, life totals, the stack, its deck list and the legal moves) and the names of the players at the table to a language-model API: Anthropic’s, or an OpenAI-compatible endpoint the operator runs. No Discord ids, avatars, emails, sign-in tokens or chat messages are sent. With no model configured, which is the default, nothing is sent and those bots play on rules and a heuristic.",
+      what: "Bot seats at the “assisted” and “strong” tiers send a text description of the game as that seat sees it (its own hand, the public cards, life totals, the stack, its deck list and the legal moves) and the names of the players at the table to a language-model API: Anthropic’s, or an OpenAI-compatible endpoint the operator runs. No Discord ids, avatars, emails, sign-in tokens or chat messages are sent. With no model configured, which is the default, those tiers can’t be chosen and nothing is sent.",
     },
     {
       who: "Cloudflare",
       what: "Traffic reaches the server through a Cloudflare tunnel, so Cloudflare handles every request in transit, including the session cookie. Backups, when on, are stored in Cloudflare R2, encrypted.",
-    },
-    {
-      who: "Google Fonts",
-      what: "Your browser loads this site’s fonts from Google Fonts, so Google sees your network address and browser.",
     },
     {
       who: "Scryfall, Moxfield and Archidekt",
@@ -309,7 +305,7 @@
       // noreferrer"), settings.ts display.shopLinks. No server route
       // sees the click.
       who: "Card shops, if you follow a shop link",
-      what: `Where the site is set up for them, the Decks and Catalog pages show links to buy the cards at a shop such as TCGplayer or Card Kingdom. ${SHOP_DISCLOSURE} Following one takes you to the shop’s own site, sometimes through the shop’s partner network on the way, and from there the shop’s own privacy terms and cookies apply. The link holds card names and nothing about you, and it opens without telling the shop which page you came from. CMD & CTRL does not track the click: following a link sends nothing to this server and nothing is recorded. You can hide the links in Settings, under Display. That choice is kept with your settings: with your account if you are signed in, otherwise only in this browser.`,
+      what: `Where the site is set up for them, the Decks, Catalog, Tables and Stats pages show links to buy the cards at a shop such as TCGplayer or Card Kingdom. ${SHOP_DISCLOSURE} Following one takes you to the shop’s own site, sometimes through the shop’s partner network on the way, and from there the shop’s own privacy terms and cookies apply. The link holds card names and nothing about you, and it opens without telling the shop which page you came from. CMD & CTRL does not track the click: following a link sends nothing to this server and nothing is recorded. You can hide the links in Settings, under Display. That choice is kept with your settings: with your account if you are signed in, otherwise only in this browser.`,
     },
     {
       // #3558: routes/Funding.svelte. Plain links with rel="noopener
