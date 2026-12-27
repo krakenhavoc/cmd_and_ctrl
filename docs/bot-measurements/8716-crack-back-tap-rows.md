@@ -46,8 +46,9 @@ it is not; with four Scions on the battlefield it is.
 | four seats, `boteval strength --tables 'm3c-tricky-terrain,m3c-graveyard-overdrive,m3c-eldrazi-incursion,m3c-creative-energy' --seeds 8 --baseline heuristic-without:CrackBackTapRows` | 16 | 8 | 50.0% (28.0–72.0%), Elo +0 | 0 / 8 |
 | `boteval strength --seeds 4` vs the pin `7f9090ce8b6f`, develop `405d940444` | 24 | 14 | 58.3% (38.8–75.5%), Elo +58 | 6 (4/2) / 6 |
 | the same, branch (every game the same winner on the same turn) | 24 | 14 | 58.3% (38.8–75.5%), Elo +58 | 6 (4/2) / 6 |
+| both again after rebasing on develop `ede40e876e` (roll-up 133, #8626, #8639): develop and branch | 24 each | 14 | 58.3% (38.8–75.5%), Elo +58, every game the same | 6 (4/2) / 6 |
 
-Suite: 2762 / 2956 on both, the same misses, 0 new. In the heads-up games every
+Suite: 2762 / 2956 on both, the same misses, 0 new, on both develops. In the heads-up games every
 deal split and each deal lasted the same number of turns in both seatings: no
 game in these 128 reached a crack-back read with an opposing tap row that
 could pay. The change is kept because it removes a clearly wrong read, four
