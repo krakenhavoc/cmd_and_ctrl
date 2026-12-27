@@ -8938,17 +8938,26 @@ and counters.
    `TestWhileOwnCounterStaticsReadOnlyWhetherOneIsThere` now checks each declaration off at N - 1 and at 0, and the
    same at N as at N + 6.
 
-What still asks: two +1/+1 counter items on one creature (Archangel beside Ajani's Pridemate, Karlov or a second
-Archangel), "These triggers both change …". They commute too, but that needs the ninety-second amendment's object-tie
-skip for pumps (`pumpsCommuteOn`) to be extended to counters, so it is left for its own issue.
+5. **Two +1/+1 counter items on one permanent commute** (`plusCountersCommuteOn`, beside the ninety-second
+   amendment's `pumpsCommuteOn`). "A tie on one object asks" now skips an object both items write when every step of
+   each is `FootprintCounterOnSource`, `FootprintCounterOnEachCreature` or `FootprintCounterOnTargets` of N +1/+1
+   counters. The object ends with the sum in either order, and a +1/+1 counter only raises toughness, so nothing dies
+   between them. A rules-bearing object keeps the tie, a threshold static is item 4's, and a trigger on a counter
+   being placed is a reactor, read apart. Archangel beside Ajani's Pridemate, Karlov or a second Archangel, and Heliod
+   beside Pridemate, asked "These triggers both change Ajani's Pridemate".
+
+What still asks: Archangel beside Voice of the Blessed (item 4), and the 54 lifegain and death-payoff rows the wide pass
+found with no footprint, filed as #8726.
 
 No snapshot, wire or closure-field change.
 
 ### Tests
 
-- `effects/tests/to/trigger_order_lifegain_8709_test.go`: eleven pairs (Tenacity, Archangel, Heliod and Voice beside
-  Pridemate, Sanguine Bond, Blight-Priest, Epicure of Blood, Dina) give no prompt and leave the life totals and counters
+- `game/trigger_pumps_commute_8683_test.go`: the counter commute holds only for +1/+1-counter-only items.
+- `effects/tests/to/trigger_order_lifegain_8709_test.go`: fourteen pairs (Tenacity, Archangel, Heliod and Voice beside
+  Pridemate, Karlov, Sanguine Bond, Blight-Priest, Epicure of Blood, Dina, and two Archangels) give no prompt and leave the life totals and counters
   the printed text gives. On the base each asked. Two Voices give no prompt and get one counter each. Voice at three
   counters beside Pridemate, and Voice beside Archangel, still ask. A Tenacity item with no frozen amount drains 3.
 
-**Back-out.** Restoring the four rows' closures and dropping `WhileOwnCounterAtLeast` from Voice brings the prompts back.
+**Back-out.** Restoring the four rows' closures, dropping `WhileOwnCounterAtLeast` from Voice and dropping
+`plusCountersCommuteOn` brings the prompts back.
