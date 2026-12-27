@@ -552,6 +552,9 @@ type state struct {
 	// reflectedDamage is Config.ReflectedDamageKills for lethalCombatWith
 	// and unblockedPower (reflected_damage.go, #6610).
 	reflectedDamage bool
+	// deathDrainSwing is Config.AttackDeathDrainKills for the same
+	// (attack_death_drains.go, judged106).
+	deathDrainSwing bool
 	// counterAnthems is Config.CounterAnthems for lethalCombatWith
 	// (counter_anthem.go, #6724).
 	counterAnthems bool
@@ -665,6 +668,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		// #7638 (attack_counted_damage.go).
 		attackCountedDamage: p.cfg.AttackCountedDamage,
 		reflectedDamage:     p.cfg.ReflectedDamageKills,
+		deathDrainSwing:     p.cfg.AttackDeathDrainKills,
 		passingControl:      p.cfg.PricePassingControl,
 		// #7840 (passing_control.go).
 		passingSparesOwner: p.cfg.PassingControlSparesOwner,
