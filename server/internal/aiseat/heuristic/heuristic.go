@@ -1006,6 +1006,11 @@ func (p *Policy) decideAll(ctx context.Context, in aiseat.Input) (aiseat.Decisio
 			if d2, ok := p.attackDeckOutGate(st, am, d); ok {
 				return back(d2), nil, nil
 			}
+			// #8654: nor one whose own attack trigger mills the library
+			// under the floor for no kill (attack_self_mill.go).
+			if d2, ok := p.attackSelfMillGate(st, am, d); ok {
+				return back(d2), nil, nil
+			}
 			return back(d), nil, nil
 		}
 	}
