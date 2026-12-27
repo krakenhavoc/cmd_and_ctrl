@@ -252,3 +252,32 @@ func TestBestOfOneViewEndsWithItsGame(t *testing.T) {
 		t.Errorf("match = %+v", v.Match)
 	}
 }
+
+// #9378: a match conceded between games has a last line naming the
+// concession and the winner. A log written before the entry carried the
+// player who conceded still reads as a concession.
+func TestAMatchConcededBetweenGamesIsLoggedAsOne(t *testing.T) {
+	g := standardTable(t, 3)
+	alice, bob := g.Seats[0].ID, g.Seats[1].ID
+	// Alice lost the game and Bob gives up the match, so the line can't be
+	// read off the game that was played.
+	if err := g.Concede(alice); err != nil {
+		t.Fatal(err)
+	}
+	if err := g.ConcedeMatch(bob); err != nil {
+		t.Fatal(err)
+	}
+	log := ViewOfGame(g).Log
+	last := log[len(log)-1]
+	if last.Kind != LogGameOver || last.Seat != 0 || last.TargetSeat == nil || *last.TargetSeat != 1 {
+		t.Fatalf("last entry = %+v; want Alice's match, with Bob the target", last)
+	}
+	if want := "Alice won the match: Bob conceded it"; last.Text != want {
+		t.Errorf("last line = %q, want %q", last.Text, want)
+	}
+
+	last.TargetSeat, last.targetSeatName = nil, ""
+	if got, want := renderLogText(last, "", ""), "Alice won the match: their opponent conceded it"; got != want {
+		t.Errorf("an old log's last line = %q, want %q", got, want)
+	}
+}

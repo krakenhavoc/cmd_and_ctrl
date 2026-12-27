@@ -855,7 +855,8 @@ func (g *Game) concedeMatchBetweenGamesLocked(p *Player) {
 	g.State = StateEnded
 	g.Outcome = &GameOutcome{Kind: OutcomeWin, Winner: winner, Cause: OutcomeCauseMatchConceded}
 	g.EmitEvent(Event{Kind: EventConcede, Actor: p.ID})
-	g.EmitEvent(Event{Kind: EventGameOver, Actor: winner, Label: OutcomeCauseMatchConceded})
+	// The concession is silent in the log, so this line names both (#9378).
+	g.EmitEvent(Event{Kind: EventGameOver, Actor: winner, Target: p.ID, Label: OutcomeCauseMatchConceded})
 }
 
 // markMatchConcededLocked makes a concession somebody else makes for a
