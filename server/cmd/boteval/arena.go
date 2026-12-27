@@ -22,6 +22,7 @@ import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/botarena"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/gamestally"
 )
 
 // arena.go is `boteval arena`: N headless bot-vs-bot games and the
@@ -123,6 +124,9 @@ type arenaFlags struct {
 	archenemy int
 	// emperor plays every game as an Emperor table (ADR 0250, #8523).
 	emperor bool
+	// tally is --no-tally and --tally-dir: where the run's games are
+	// counted (#8662).
+	tally tallyFlags
 
 	// needsModel and needsIndex are conclusions parse drew, kept so
 	// the caller does not re-derive them.
@@ -187,6 +191,8 @@ func parseArenaFlags(args []string, out io.Writer) (*arenaFlags, error) {
 	} {
 		fs.Lookup("seats").Usage += ", " + v
 	}
+	var tally tallyFlags
+	tally.register(fs)
 	if err := fs.Parse(args); err != nil {
 		return nil, err
 	}
@@ -197,6 +203,7 @@ func parseArenaFlags(args []string, out io.Writer) (*arenaFlags, error) {
 		decLog: *decLog, decMode: *decMode,
 		replays: *replays, note: *note, printMD: *printMD, printJSON: *printJSON, autopass: *autopass, pressure: *pressure, oracleText: *oracleText,
 		planechase: *planechase, format: *format, twoHeadedGiant: *twoHeadedGiant, archenemy: *archenemy, emperor: *emperor,
+		tally: tally,
 	}
 	var err error
 	if a.seats, err = parseSeats(*seats); err != nil {
@@ -587,7 +594,50 @@ func runArena(args []string) int {
 	if runDir != "" {
 		say(progress, "\nartifacts: %s\n", runDir)
 	}
+	a.tally.record(os.Stderr, "arena", a.tallyEntry(played))
 	return exit
+}
+
+// tallyEntry is the run's line in the games tally (#8662).
+func (a *arenaFlags) tallyEntry(played int) gamestally.Entry {
+	tool := "arena"
+	if a.pressure {
+		tool = "arena-pressure"
+	}
+	return gamestally.Entry{
+		Date:  time.Now(),
+		Tool:  tool,
+		Rev:   tallyRev(),
+		Table: a.tableKind(),
+		Seats: len(a.seats),
+		Games: played,
+		Note:  strings.Join(contestantNames(a.seats), " "),
+	}
+}
+
+// tableKind names the run's table for the tally: its variant, else its
+// format, else commander.
+func (a *arenaFlags) tableKind() string {
+	var kinds []string
+	switch {
+	case a.twoHeadedGiant:
+		kinds = append(kinds, "two-headed-giant")
+	case a.emperor:
+		kinds = append(kinds, "emperor")
+	}
+	if a.archenemy != 0 {
+		kinds = append(kinds, "archenemy")
+	}
+	if a.planechase {
+		kinds = append(kinds, "planechase")
+	}
+	if a.format != "" {
+		kinds = append(kinds, a.format)
+	}
+	if len(kinds) == 0 {
+		return "commander"
+	}
+	return strings.Join(kinds, "+")
 }
 
 // arenaExit is the process's answer to "did this run do what it was
