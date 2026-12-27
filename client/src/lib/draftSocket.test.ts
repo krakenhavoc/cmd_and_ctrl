@@ -217,6 +217,16 @@ describe("the draft socket", () => {
     expect(views.map((v) => v.seq)).toEqual([4, 4]);
   });
 
+  it("stops for good when the check says a restart took the draft (#9238)", async () => {
+    const { statuses, reasons } = open(() => Promise.resolve("restarted"));
+    last().drop(1006);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(statuses).toEqual(["gone"]);
+    expect(reasons).toEqual(["restarted"]);
+    await vi.advanceTimersByTimeAsync(RECONNECT_CAP_MS * 4);
+    expect(FakeSocket.opened).toHaveLength(1);
+  });
+
   it("treats a deploy's 1001 as a drop, not an ending", () => {
     open();
     last().frame("draft", view(1));

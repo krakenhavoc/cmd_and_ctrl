@@ -49,6 +49,9 @@ const (
 	// draft while other people are in it, and did not name it in
 	// replace.
 	CodeDraftRunning = "draft_running"
+	// CodeDraftLostInRestart: the seat was good, and its draft went when
+	// the server restarted.
+	CodeDraftLostInRestart = "draft_lost_in_restart"
 )
 
 // CubeBooster is the booster label of a cube draft: its packs are cut
@@ -387,13 +390,19 @@ func previewDraft(c Config, w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	var seat uuid.UUID
+	var issued time.Time
 	if cred := draftCredential(r); cred != "" {
 		if p, verr := c.Auth.Validate(r.Context(), cred); verr == nil && p.Role == auth.RoleDrafter && p.DraftID == id {
-			seat = p.PlayerID
+			seat, issued = p.PlayerID, p.IssuedAt
 		}
 	}
 	preview, err := c.Lobby.PreviewDraft(id, r.URL.Query().Get("invite"), seat)
 	if err != nil {
+		// Only a seat of the draft is told what became of it.
+		if seat != uuid.Nil && c.Lobby.DraftLostInRestart(id, issued) {
+			return writeCoded(w, http.StatusNotFound, CodeDraftLostInRestart,
+				"the server restarted, and a draft is not kept through a restart")
+		}
 		return err
 	}
 	return writeJSON(w, http.StatusOK, preview)

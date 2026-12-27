@@ -406,6 +406,8 @@ export const SERVER_FULL_CODE = "server_full";
 export const SET_NOT_DRAFTABLE_CODE = "set_not_draftable";
 /** A create that would end the caller's draft with other people in it. */
 export const DRAFT_RUNNING_CODE = "draft_running";
+/** The seat was good, and its draft went when the server restarted (#9238). */
+export const DRAFT_LOST_IN_RESTART_CODE = "draft_lost_in_restart";
 
 /** A refused draft request: the server's sentence, its status and its code. */
 export class DraftApiError extends Error {

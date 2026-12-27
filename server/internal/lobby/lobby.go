@@ -430,6 +430,9 @@ type Lobby struct {
 	// draftCreate serialises signed-in people's draft creates, which
 	// close the creator's earlier draft (CreateDraft). Taken before mu.
 	draftCreate sync.Mutex
+	// started is when this lobby began, in the whole milliseconds a
+	// session's IssuedAt has. No draft is older (DraftLostInRestart).
+	started time.Time
 	// draftRecorder keeps a signed-in person's finished drafts
 	// (draft_matches.go); nil keeps nothing.
 	draftRecorder DraftRecorder
@@ -725,6 +728,7 @@ func NewLobbyWithStore(mgr *ws.RoomManager, store Store) *Lobby {
 		mgr:      mgr,
 		reclaims: make(map[[sha256.Size]byte]reclaimEntry),
 		store:    store,
+		started:  time.Now().Truncate(time.Millisecond),
 	}
 	if mgr != nil {
 		mgr.SetPanicCloseHandler(l.dropAfterPanic)

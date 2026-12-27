@@ -914,7 +914,11 @@ they are dealt, and it is what a signed-in drafter's
 
 What an invite page shows before joining. Needs the invite (or a seat
 token of that draft). 404 for an unknown draft or a wrong invite, the same
-answer for both.
+answer for both. One 404 says more, and only to a seat token of the draft
+asked about that is older than the running server: `code:
+"draft_lost_in_restart"` (#9238). A draft is in memory only, so the restart
+since then ended it if nothing had before. The page asks this route when its
+socket cannot reconnect, because a browser cannot read a refused upgrade.
 
 ```json
 { "id": "...", "name": "Friday draft", "set": "blb", "set_name": "Bloomburrow",

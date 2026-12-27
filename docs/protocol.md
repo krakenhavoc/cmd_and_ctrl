@@ -2760,6 +2760,11 @@ says which ending it was (#9237):
 A client treats a reason it does not know as `draft closed`. The web
 client's sentence for each is in `client/src/lib/draftEnding.ts`.
 
+A server that shuts down closes with 1001, as on `/ws`, and a client redials.
+The draft does not come back with the server: the redial is refused, and
+[`GET /draft/{id}`](lobby.md#get-draftidinvitecode) with the seat token
+answers 404 `draft_lost_in_restart`.
+
 ---
 
 ## Connection lifecycle (v0)

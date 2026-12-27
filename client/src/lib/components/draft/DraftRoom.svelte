@@ -13,7 +13,9 @@
 
   import {
     autoPickToast,
+    DRAFT_LOST_IN_RESTART_CODE,
     DRAFT_NEW_HASH,
+    DraftApiError,
     draftErrorMessage,
     draftInviteURL,
     draftSocketURL,
@@ -63,6 +65,7 @@
   import { boosterName, PACKS_ARE_APPROXIMATIONS } from "../../draftSets";
   import {
     DRAFT_DECK_REFUSED,
+    DRAFT_RESTARTED,
     DraftSocket,
     type DraftError,
     type DraftSocketStatus,
@@ -92,14 +95,14 @@
     id: string;
     /** The seat token this browser holds for the draft. */
     token: string;
-    /** The server says the draft, or this seat, is no longer there. */
+    /** The draft, or this seat, is no longer there, and nobody can say why. */
     ongone: () => void;
   }
   const { id, token, ongone }: Props = $props();
 
   let view = $state<DraftView | null>(null);
   let status = $state<DraftSocketStatus>("connecting");
-  // The server ended this page's draft (close 1000), and why (#9237).
+  // This page's draft ended, and why (#9237, #9238).
   let ending = $state<DraftEnding | null>(null);
   const closed = $derived(ending !== null);
 
@@ -321,7 +324,10 @@
     }
     if (next === "gone") {
       forgetDraftSeat(id);
-      ongone();
+      if (reason === DRAFT_RESTARTED) ending = "restarted";
+      // What was drafted stays on the page of someone who has a pool.
+      else if (view?.state === "done") ending = "unknown";
+      else ongone();
     } else if (next === "closed") {
       forgetDraftSeat(id);
       // Leaving from this page closes its socket too, just before the
@@ -369,6 +375,9 @@
           await previewDraft(id, { token });
           return "here";
         } catch (err) {
+          if (err instanceof DraftApiError && err.code === DRAFT_LOST_IN_RESTART_CODE) {
+            return DRAFT_RESTARTED;
+          }
           return isDraftGone(err) ? "gone" : "unknown";
         }
       },
@@ -590,7 +599,7 @@
 
     {#if ending && view?.state !== "done"}
       <div class="card" data-testid="draft-ended">
-        <p class="help" role="status">{draftEndingText(ending)}</p>
+        <p class="help" role="status">{draftEndingText(ending, view?.name)}</p>
         <a class="link-arrow" href={DRAFT_NEW_HASH}>{L.draftNewDraft}</a>
       </div>
     {:else if !view}
@@ -601,15 +610,16 @@
       {#if ending}
         <p class="notice warn" role="status" data-testid="draft-ended">
           <Icon name="warn" size={14} />
-          <span>{draftEndingText(ending)}</span>
+          <span>{draftEndingText(ending, view?.name)}</span>
         </p>
       {:else if !live && status !== "closed"}
         <p class="notice warn" role="status" data-testid="draft-reconnecting">
           <Icon name="warn" size={14} />
           <span>
-            Connection lost. Reconnecting… Your seat and your picks are kept.
+            Connection lost. Reconnecting… Your seat and your picks last only as long as the draft
+            does, and a server restart ends it.
             {#if view.state === "picking"}
-              While you are away, a card is picked for you after 10 seconds.
+              While the draft runs without you, a card is picked for you after 10 seconds.
             {/if}
           </span>
         </p>

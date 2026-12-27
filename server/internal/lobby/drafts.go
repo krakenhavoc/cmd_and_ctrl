@@ -276,6 +276,17 @@ func (l *Lobby) draftEntryOf(id uuid.UUID) (*draftEntry, bool) {
 	return e, ok
 }
 
+// DraftLostInRestart reports whether a draft that is not here was lost
+// when the server restarted (#9238). A draft is held in memory only, so
+// a seat token minted before this lobby began is for a draft no restart
+// kept.
+func (l *Lobby) DraftLostInRestart(id uuid.UUID, seatIssued time.Time) bool {
+	if _, ok := l.draftEntryOf(id); ok {
+		return false
+	}
+	return seatIssued.Before(l.started)
+}
+
 // DraftRoom is a live draft's room, or nil. It is how the draft socket
 // and slice 6 (#5440, which reads the pools with Room.Pools) reach a
 // draft.

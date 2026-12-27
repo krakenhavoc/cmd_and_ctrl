@@ -72,8 +72,14 @@ export interface DraftError {
   message: string;
 }
 
-/** What a failed dial learns over HTTP: is the draft, and the seat, still there? */
-export type DraftGoneCheck = () => Promise<"here" | "gone" | "unknown">;
+/** The reason given with "gone" when a server restart ended the draft (#9238). */
+export const DRAFT_RESTARTED = "restarted";
+
+/**
+ * What a failed dial learns over HTTP: is the draft, and the seat, still
+ * there? "restarted" is gone, and the server says a restart took it.
+ */
+export type DraftGoneCheck = () => Promise<"here" | "gone" | typeof DRAFT_RESTARTED | "unknown">;
 
 interface SocketLike {
   readyState: number;
@@ -86,10 +92,13 @@ interface SocketLike {
 export interface DraftSocketOptions {
   url: string;
   onView: (view: DraftView) => void;
-  /** `reason` is the server's close reason with "closed", else "". */
+  /**
+   * `reason` is the server's close reason with "closed", DRAFT_RESTARTED
+   * with a "gone" the check put down to a restart, else "".
+   */
   onStatus: (status: DraftSocketStatus, reason: string) => void;
   onError: (err: DraftError) => void;
-  /** Asked after failed dials; "gone" stops the socket for good. */
+  /** Asked after failed dials; "gone" and "restarted" stop the socket for good. */
   check?: DraftGoneCheck;
   /** For tests: the socket constructor and the jitter source. */
   socket?: new (url: string) => SocketLike;
@@ -379,10 +388,10 @@ export class DraftSocket {
       .catch((): "unknown" => "unknown")
       .then((answer) => {
         this.checking = false;
-        if (answer !== "gone" || this.stopped) return;
+        if ((answer !== "gone" && answer !== DRAFT_RESTARTED) || this.stopped) return;
         this.stop();
         this.dropSocket(1000, "gone");
-        this.setStatus("gone");
+        this.setStatus("gone", answer === DRAFT_RESTARTED ? answer : "");
       });
   }
 }

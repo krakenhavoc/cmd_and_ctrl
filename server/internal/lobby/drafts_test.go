@@ -776,6 +776,31 @@ func TestADraftSocketIsToldWhyItEnded(t *testing.T) {
 	}
 }
 
+// #9238: a seat whose draft went in a restart is told so; any other
+// missing draft is the plain 404.
+func TestADraftLostInARestartIsNamed(t *testing.T) {
+	s := newDraftStack(t)
+	out := s.create(t, "", `{"set":"syn"}`)
+	path := "/draft/" + out.Draft.ID.String()
+	if resp, got := s.call(t, http.MethodPost, path+"/leave", out.Token, ""); resp.StatusCode != http.StatusNoContent {
+		t.Fatalf("leave: %d %s", resp.StatusCode, got.Error)
+	}
+	if resp, got := s.call(t, http.MethodGet, path, out.Token, ""); resp.StatusCode != http.StatusNotFound || got.Code != "" {
+		t.Fatalf("a draft that closed while the server ran: %d %q, want a plain 404", resp.StatusCode, got.Code)
+	}
+	// The same seat, at a server that began after it was taken.
+	s.lobby.started = time.Now().Add(time.Minute)
+	if resp, got := s.call(t, http.MethodGet, path, out.Token, ""); resp.StatusCode != http.StatusNotFound || got.Code != CodeDraftLostInRestart {
+		t.Fatalf("a draft from before the restart: %d %q, want 404 %q", resp.StatusCode, got.Code, CodeDraftLostInRestart)
+	}
+	// Nobody else learns whether there was such a draft.
+	for _, p := range []string{path, path + "?invite=x", "/draft/" + uuid.NewString()} {
+		if resp, got := s.call(t, http.MethodGet, p, "", ""); resp.StatusCode != http.StatusNotFound || got.Code != "" {
+			t.Fatalf("%s with no seat: %d %q, want a plain 404", p, resp.StatusCode, got.Code)
+		}
+	}
+}
+
 // --- the seat token ---------------------------------------------------------------
 
 // A draft seat's token opens that draft and nothing else, and no other

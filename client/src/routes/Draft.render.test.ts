@@ -1996,6 +1996,66 @@ describe("a draft that is gone, and a lost connection", () => {
     expect(text(main(c))).toContain("This browser holds no seat in that draft");
   });
 
+  // #9238: a draft lives in the server's memory, so a restart ends it. The
+  // page promised the picks were kept, then forgot it had been in a draft.
+  describe("after a server restart", () => {
+    const lost: Answer = {
+      status: 404,
+      body: { error: "the server restarted", code: "draft_lost_in_restart" },
+    };
+    /** In a draft, the server goes away, and is back without it. */
+    async function restart(v: DraftView | null, props: object = {}): Promise<HTMLElement> {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval"] });
+      serve({ [`GET /draft/${ID}`]: lost });
+      rememberDraftSeat(ID, { token: "seat-token", expires_at: "2099-01-01T00:00:00Z" });
+      const { container: c } = render(Draft as never, { id: ID, ...props } as never);
+      flushSync();
+      if (v) socket().frame("draft", v);
+      socket().drop(1001, "server shutting down");
+      if (v) {
+        const note = text(c.querySelector('[data-testid="draft-reconnecting"]'));
+        expect(note).toContain("a server restart ends it");
+        expect(note).not.toContain("are kept");
+      }
+      for (let i = 0; i < 6 && !c.querySelector('[data-testid="draft-ended"]'); i++) {
+        await vi.advanceTimersByTimeAsync(5_000);
+        if (socket().readyState === 1) socket().drop(1006);
+        await vi.advanceTimersByTimeAsync(0);
+        flushSync();
+      }
+      return c;
+    }
+    const says = (what: string): string =>
+      `The server has restarted since you were last in ${what}, and a draft can’t be kept through a restart.`;
+
+    it("says so in place of the pick, also on a link that carries an invite", async () => {
+      for (const props of [{}, { invite: "AbC" }]) {
+        const c = await restart(view(), props);
+        expect(text(c.querySelector("h1"))).toBe(L.draftGone);
+        expect(text(c.querySelector('[data-testid="draft-ended"] [role="status"]'))).toBe(
+          says("“Friday draft”"),
+        );
+        expect(c.querySelector(`[aria-label="${L.draftPack}"]`)).toBeNull();
+        expect(storedDraftSeat(ID)).toBeNull();
+        cleanup();
+      }
+    });
+
+    it("says so to a page opened after it, which never saw the draft", async () => {
+      const c = await restart(null);
+      expect(text(c.querySelector('[data-testid="draft-ended"] [role="status"]'))).toBe(
+        says("this draft"),
+      );
+    });
+
+    it("leaves the finished pool on the page, as the page says it does", async () => {
+      const c = await restart(afterPicks({ phase: "finished" }));
+      expect(text(c.querySelector("h1"))).toBe("Friday draft");
+      expect(text(c.querySelector('[data-testid="draft-ended"]'))).toBe(says("“Friday draft”"));
+      expect(text(c.querySelector('[data-testid="draft-pool"]'))).toContain("Shoreline Looter");
+    });
+  });
+
   it("offers the invite page again when a dead seat's link still carries its invite", async () => {
     serve({ [`GET /draft/${ID}`]: { status: 401, body: { error: "unauthorized" } } });
     rememberDraftSeat(ID, { token: "dead", expires_at: "2099-01-01T00:00:00Z" });
