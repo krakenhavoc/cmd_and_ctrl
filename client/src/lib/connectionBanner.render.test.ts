@@ -141,6 +141,7 @@ describe("the way out", () => {
     "no_seat",
     "seat_lost",
     "seat_elsewhere",
+    "removed",
   ] as const;
 
   it.each(ALL_BANNERS)("is in the %s banner", (status) => {

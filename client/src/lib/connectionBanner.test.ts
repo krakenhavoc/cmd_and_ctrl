@@ -21,6 +21,7 @@ import {
 } from "./connectionBanner";
 import { GUEST_RETURN_ADVICE } from "./joinRecovery";
 import { L } from "./labels";
+import { REMOVED_NOTICE } from "./session";
 import type { ConnectionStatus } from "./ws";
 
 const ALL_STATUSES: ConnectionStatus[] = [
@@ -34,6 +35,7 @@ const ALL_STATUSES: ConnectionStatus[] = [
   "no_seat",
   "seat_lost",
   "seat_elsewhere",
+  "removed",
 ];
 
 describe("boardIsStale", () => {
@@ -216,6 +218,14 @@ describe("a table that would not have this tab", () => {
       const detail = connectionBanner(s, 1, false, false, false)?.detail ?? "";
       expect(detail).not.toContain(STALE_BOARD_SENTENCE);
     }
+  });
+});
+
+describe("a removal (#9243)", () => {
+  it("keeps its reason and has nothing to press but the way out", () => {
+    const b = connectionBanner("removed", 0);
+    expect(b).toMatchObject({ headline: REMOVED_NOTICE, retryLabel: "", tone: "ended" });
+    expect(b?.link?.href).toBe("#/lobby");
   });
 });
 

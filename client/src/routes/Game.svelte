@@ -14,7 +14,7 @@
   import { HISTORY_HASH } from "../lib/tablesPage";
   import { draftHash, draftOfMatch, rememberDraftMatch } from "../lib/draft";
   import { isPracticeGame, practiceTable, replayPractice } from "../lib/practiceTable";
-  import { removedNotice, session, type Session } from "../lib/session";
+  import { REMOVED_NOTICE, removedNotice, session, type Session } from "../lib/session";
   import { serverFull } from "../lib/serverFull";
   import {
     adminChipFor,
@@ -472,8 +472,20 @@
       .finally(() => (takingSeat = false));
   });
 
+  // #9243: the removal this page learned of, by the socket or by a request.
+  // It outlives the notice, which can be dismissed. A notice already up
+  // when the page opened is about another table.
+  let removedHere = $state(false);
+  const noticeBefore = get(removedNotice) !== "";
   $effect(() => {
-    if (takingSeat) return;
+    if ($removedNotice !== REMOVED_NOTICE || noticeBefore) return;
+    removedHere = true;
+  });
+
+  $effect(() => {
+    // A removed person's session is swapped for their sign-in, which has
+    // no way in here.
+    if (takingSeat || untrack(() => removedHere)) return;
     client.disconnect();
     client.setURL(wsURL);
     client.connect();
@@ -503,6 +515,7 @@
   $effect(() => {
     if ($status === "connected") refusedDial.arm();
   });
+  const shownStatus = $derived(removedHere ? "removed" : $status);
   onDestroy(() => refusedDial.leave());
   function retryConnection(): void {
     refusedDial.arm();
@@ -3711,10 +3724,10 @@
         >spawning on</span
       >
     {/if}
-    <span class={`status status-${$status}`} title={`seq ${$lastSeq}`}>
+    <span class={`status status-${shownStatus}`} title={`seq ${$lastSeq}`}>
       <i class="dot" aria-hidden="true"></i><span
         class="status-word"
-        class:sr-only={$status === "connected"}>{$status.replace("_", " ")}</span
+        class:sr-only={shownStatus === "connected"}>{shownStatus.replace("_", " ")}</span
       >
     </span>
     <!-- Pass turn moved to the action dock's action bar (ADR 0111 §7). -->
@@ -3867,7 +3880,7 @@
     <RemovedNotice withLink />
   {:else}
     <ConnectionBanner
-      status={$status}
+      status={shownStatus}
       attempt={$reconnectAttempt}
       onRetry={retryConnection}
       signedIn={lastKnownSignedIn}
@@ -4789,7 +4802,8 @@
   .status-table_missing .dot,
   .status-no_seat .dot,
   .status-seat_lost .dot,
-  .status-seat_elsewhere .dot {
+  .status-seat_elsewhere .dot,
+  .status-removed .dot {
     background: var(--danger);
     box-shadow: 0 0 8px var(--danger);
   }

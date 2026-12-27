@@ -129,7 +129,7 @@
     <span class="dot" class:animate aria-hidden="true"></span>
     <div class="copy">
       <strong class="headline">{banner.headline}</strong>
-      <span class="detail">{banner.detail}</span>
+      {#if banner.detail}<span class="detail">{banner.detail}</span>{/if}
     </div>
     <div class="actions">
       {#if banner.retryLabel && onRetry}
