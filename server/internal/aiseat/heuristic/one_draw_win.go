@@ -3,7 +3,7 @@ package heuristic
 import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 
 // one_draw_win.go is Config.OneDrawFromLoop (#8587, #8474 piece 2, ADR
-// 0247 amendment 4): an opponent one piece from a drain loop is priced by
+// 0247 amendment 5): an opponent one piece from a drain loop is priced by
 // the chance it completes the loop by its next turn, from public
 // information only.
 //
