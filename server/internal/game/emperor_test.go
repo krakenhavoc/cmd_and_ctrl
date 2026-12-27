@@ -577,3 +577,100 @@ func TestEmperorAttachmentsOutOfRange(t *testing.T) {
 		t.Error("a free-for-all table unattached an Equipment across the table")
 	}
 }
+
+// CR 801.15 and 809.5c: "the game is a draw" is a draw for the effect's
+// controller and every player in their range, who leave the game; the
+// others play on. An emperor's draw is their team's. The general on seat
+// 0 reaches their emperor (seat 1) and the opposing general on seat 5,
+// so team 1 leaves with its emperor and seat 5 leaves too; seats 3 and 4
+// are the last team standing and win.
+func TestEmperorDrawIsForThePlayersInRange(t *testing.T) {
+	g := newEmperorGame(t)
+	var src uuid.UUID
+	g.WithWriteLock(func() { src = pushReadyAttackerForTest(g, g.Seats[0].ID, "Divine Intervention", 0) })
+	resolvingAs(g, g.Seats[0].ID, func() { g.DrawTheGameForEffect(src) })
+	// The active emperor left mid-resolution, so the game-over check waits
+	// for the next state-based pass (ADR 0057 Decision 3).
+	g.WithWriteLock(func() { g.runStateChecksLocked() })
+	for _, s := range []int{0, 1, 2, 5} {
+		if p := g.Seats[s]; !p.Eliminated || p.LossCause != LeftInADraw {
+			t.Errorf("seat %d: eliminated %v, cause %q, want a draw", s, p.Eliminated, p.LossCause)
+		}
+	}
+	for _, s := range []int{3, 4} {
+		if g.Seats[s].Eliminated {
+			t.Errorf("seat %d, out of range, left the game", s)
+		}
+	}
+	if g.State != StateEnded || g.Outcome == nil || g.Outcome.Kind != OutcomeWin {
+		t.Fatalf("state %s, outcome %+v: the last team standing wins", g.State, g.Outcome)
+	}
+	if got := g.Outcome.WinnerSeatList(); !slices.Contains(got, 3) || !slices.Contains(got, 4) {
+		t.Errorf("winners %v, want seats 3 and 4 among them", got)
+	}
+
+	// A draw that reaches everyone still in the game is the game's draw.
+	g2 := newEmperorGame(t)
+	g2.WithWriteLock(func() {
+		src = pushReadyAttackerForTest(g2, g2.Seats[1].ID, "Divine Intervention", 0)
+		g2.Seats[4].Eliminated = true
+		g2.noteInfluenceSeatsLocked()
+	})
+	resolvingAs(g2, g2.Seats[1].ID, func() { g2.DrawTheGameForEffect(src) })
+	if g2.State != StateEnded || g2.Outcome == nil || g2.Outcome.Kind != OutcomeDraw {
+		t.Errorf("state %s, outcome %+v: a draw for everyone left ends the game in a draw", g2.State, g2.Outcome)
+	}
+
+	// A free-for-all table ends in a draw for everyone, as before.
+	ffa := newFourPlayerActiveGame(t)
+	ffa.WithWriteLock(func() { src = pushReadyAttackerForTest(ffa, ffa.Seats[0].ID, "Divine Intervention", 0) })
+	resolvingAs(ffa, ffa.Seats[0].ID, func() { ffa.DrawTheGameForEffect(src) })
+	if ffa.State != StateEnded || ffa.Outcome == nil || ffa.Outcome.Kind != OutcomeDraw {
+		t.Errorf("a free-for-all draw: state %s, outcome %+v", ffa.State, ffa.Outcome)
+	}
+}
+
+// CR 801.16: a mandatory loop is a draw for the player whose ability
+// loops and everyone in their range; the others play on. The general on
+// seat 3 reaches their emperor (seat 4) and the opposing general on seat
+// 2, so team 2 leaves with its emperor and seat 2 leaves too; seats 0
+// and 1 win.
+func TestEmperorLoopDrawIsForThePlayersInRange(t *testing.T) {
+	g := newEmperorGame(t)
+	var src uuid.UUID
+	g.WithWriteLock(func() {
+		src = pushReadyAttackerForTest(g, g.Seats[3].ID, "Looping Engine", 0)
+		g.LoopNotice = &LoopNotice{Source: src, Controller: g.Seats[3].ID, Mandatory: true}
+		g.declareLoopDrawLocked(Event{Kind: EventResolve, Source: src})
+	})
+	for _, s := range []int{2, 3, 4, 5} {
+		if p := g.Seats[s]; !p.Eliminated || p.LossCause != LeftInADraw {
+			t.Errorf("seat %d: eliminated %v, cause %q, want a draw", s, p.Eliminated, p.LossCause)
+		}
+	}
+	for _, s := range []int{0, 1} {
+		if g.Seats[s].Eliminated {
+			t.Errorf("seat %d, out of range, left the game", s)
+		}
+	}
+	if g.State != StateEnded || g.Outcome == nil || g.Outcome.Kind != OutcomeWin {
+		t.Errorf("state %s, outcome %+v: the last team standing wins", g.State, g.Outcome)
+	}
+	// The cause is a new value of an existing snapshot field, so a
+	// restore reads it back (additive within the version, #522).
+	raw, err := json.Marshal(g.CaptureSnapshot())
+	if err != nil {
+		t.Fatal(err)
+	}
+	var snap GameSnapshot
+	if err := json.Unmarshal(raw, &snap); err != nil {
+		t.Fatal(err)
+	}
+	r, err := snap.Restore()
+	if err != nil {
+		t.Fatalf("Restore: %v", err)
+	}
+	if got := r.Seats[3].LossCause; got != LeftInADraw {
+		t.Errorf("restored cause %q, want %q", got, LeftInADraw)
+	}
+}

@@ -34,6 +34,7 @@ func init() {
 			return effects.ChoosePlayer{
 				Among:    effects.Opponents,
 				Question: "Sauron's Ransom — choose an opponent to separate the top four cards of your library",
+				Decides:  true,
 				ThenKey:  sauronsRansomSplitter,
 			}.Apply(ctx)
 		},

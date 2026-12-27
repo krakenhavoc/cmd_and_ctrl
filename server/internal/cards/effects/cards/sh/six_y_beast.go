@@ -38,6 +38,7 @@ func init() {
 			return effects.ChoosePlayer{
 				Among:    effects.Opponents,
 				Question: "Six-y Beast — choose an opponent to guess the number of counters",
+				Decides:  true,
 				ThenKey:  sixyBeastGuesser,
 			}.Apply(effects.AsEntersStandIn(ctx.Game, card))
 		},

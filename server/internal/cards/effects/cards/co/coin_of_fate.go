@@ -54,6 +54,7 @@ func coinOfFateResolve(g *game.Game, item *game.StackItem) error {
 	return effects.ChoosePlayer{
 		Among:    effects.Opponents,
 		Question: "Coin of Fate — choose an opponent to choose one of the exiled cards",
+		Decides:  true,
 		ThenKey:  CoinOfFateOpponentChosen,
 		Carry:    exiled,
 	}.Apply(ctx)

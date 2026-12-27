@@ -49,6 +49,12 @@ const (
 	LossEffect LossCause = "effect"
 	// LossConcede — the player conceded (CR 104.3a). Never gated.
 	LossConcede LossCause = "concede"
+	// LeftInADraw — the game was a draw for the player, who left while
+	// the others played on: under a limited range of influence (an
+	// Emperor table, ADR 0250 §11) a draw is only for the players in
+	// range (CR 801.15, 801.16), and an emperor's draw is their team's
+	// (CR 809.5c). Not a loss, so never gated and never replaced.
+	LeftInADraw LossCause = "draw"
 )
 
 // GatableLossCauses are the five causes a "can't lose the game" gate

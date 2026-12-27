@@ -56,6 +56,7 @@ func wakeToSlaughterResolve(_ *game.StackItem, ctx *effects.Context) error {
 	return effects.ChoosePlayer{
 		Among:    effects.Opponents,
 		Question: "Wake to Slaughter — choose an opponent to pick which creature card returns to your hand",
+		Decides:  true,
 		ThenKey:  wakeToSlaughterOpponent,
 		Carry:    ids,
 	}.Apply(ctx)

@@ -713,8 +713,19 @@ func (g *Game) noteMandatoryLoopLocked(ev Event, repeated bool) {
 // nothing more (resolveTopAbilityLocked stops on an ended game).
 // Caller must hold g.mu.
 func (g *Game) declareLoopDrawLocked(ev Event) {
+	ctrl := uuid.Nil
+	if g.LoopNotice != nil {
+		ctrl = g.LoopNotice.Controller
+	}
 	g.LoopNotice = nil
 	g.TurnTally.LoopAllowance = nil
+	// CR 801.16 (an Emperor table, ADR 0250 §11): under a limited range
+	// the loop's draw is for the player whose ability loops and everyone
+	// within their range; the rest play on.
+	if ctrl != uuid.Nil && g.emperorInPlayLocked() && g.planarCardLocked(ev.Source) == nil {
+		g.rangedDrawLocked(ctrl, ev.Source)
+		return
+	}
 	g.endGameLocked(GameOutcome{Kind: OutcomeDraw, Cause: OutcomeCauseMandatoryLoop, Source: ev.Source})
 }
 

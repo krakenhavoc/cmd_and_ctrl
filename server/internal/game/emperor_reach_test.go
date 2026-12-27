@@ -354,3 +354,252 @@ func TestEmperorEachPlayerRunsAskOnlyWithinRange(t *testing.T) {
 		t.Errorf("discard asked %d seats, want 3", disc)
 	}
 }
+
+// CR 801.5a and 801.5c: an "an opponent" choice names an opponent within
+// the controller's range, never a teammate (CR 102.3); when no opponent
+// is in range, the closest one to the controller's left is the one, and
+// the controller names nobody. Here the emperor on seat 1 has lost both
+// opposing generals during the turn, so until the next turn begins (CR
+// 801.2c) the opposing emperor on seat 4 is three seats away.
+func TestEmperorClosestPlayerToTheLeftDecides(t *testing.T) {
+	g := newEmperorGame(t)
+	emp, opp := g.Seats[1], g.Seats[4]
+	g.WithWriteLock(func() {
+		g.noteInfluenceSeatsLocked()
+		if got := g.GiftOpponentsLocked(g.Seats[0].ID); !slices.Equal(got, []uuid.UUID{g.Seats[5].ID}) {
+			t.Errorf("a general's opponents to choose from are the general beside them only, got %v", got)
+		}
+		if got := g.GiftOpponentsLocked(emp.ID); !slices.Equal(got, []uuid.UUID{g.Seats[3].ID, g.Seats[5].ID}) {
+			t.Errorf("an emperor's opponents to choose from are both opposing generals, got %v", got)
+		}
+		if d := g.ClosestDeciderToTheLeftForEffect(emp.ID, []uuid.UUID{g.Seats[3].ID, opp.ID, g.Seats[5].ID}); d != uuid.Nil {
+			t.Errorf("with opponents in range nobody is found for the emperor, got %v", d)
+		}
+		g.Seats[3].Eliminated, g.Seats[5].Eliminated = true, true
+		if got := g.GiftOpponentsLocked(emp.ID); len(got) != 0 {
+			t.Errorf("no opponent is in range, got %v", got)
+		}
+		if d := g.ClosestDeciderToTheLeftForEffect(emp.ID, []uuid.UUID{g.Seats[3].ID, opp.ID, g.Seats[5].ID}); d != opp.ID {
+			t.Errorf("the closest opponent to the left decides: got %v, want seat 4", d)
+		}
+		if got := g.decidingOpponentsLocked(emp.ID); !slices.Equal(got, []uuid.UUID{opp.ID}) {
+			t.Errorf("the deciding opponent is seat 4 alone, got %v", got)
+		}
+		// CR 801.5a: what an out-of-range decider picks for someone
+		// else's spell must be within their own range too.
+		all := LegalTargets{}
+		for _, p := range g.Seats {
+			all.Players = append(all.Players, p.ID)
+		}
+		got := g.chooserReachesTargetsLocked(g.Seats[0].ID, all).Players
+		if want := []uuid.UUID{g.Seats[0].ID, g.Seats[1].ID, g.Seats[5].ID}; !slices.Equal(got, want) {
+			t.Errorf("a general picks only within their own range: got %v, want %v", got, want)
+		}
+	})
+	// A free-for-all table finds nobody: the controller always chooses.
+	ffa := newFourPlayerActiveGame(t)
+	ffa.WithWriteLock(func() {
+		me := ffa.Seats[0].ID
+		if d := ffa.ClosestDeciderToTheLeftForEffect(me, []uuid.UUID{ffa.Seats[2].ID}); d != uuid.Nil {
+			t.Errorf("a free-for-all table found a decider: %v", d)
+		}
+		if got := ffa.GiftOpponentsLocked(me); len(got) != 3 {
+			t.Errorf("a free-for-all table offers every other player, got %v", got)
+		}
+	})
+}
+
+// CR 801.13b: a prevention shield a spell or ability made prevents only
+// what its controller's range reaches. "Prevent the next N damage that
+// would be dealt to any target" names the recipient, so it shields only
+// a player in range; "prevent all combat damage" (Fog) names neither,
+// so it needs both the source and the recipient in range; a shield on a
+// source needs only the source in range. The general on seat 0 reaches
+// seats 5 and 1.
+func TestEmperorShieldsPreventOnlyWithinRange(t *testing.T) {
+	g := newEmperorGame(t)
+	me, far, near, oppEmp := g.Seats[0], g.Seats[3], g.Seats[5], g.Seats[4]
+	var mine, farSrc, nearSrc uuid.UUID
+	g.WithWriteLock(func() {
+		mine = pushReadyAttackerForTest(g, me.ID, "Healer", 1)
+		farSrc = pushReadyAttackerForTest(g, oppEmp.ID, "Far Pinger", 1)
+		nearSrc = pushReadyAttackerForTest(g, near.ID, "Near Pinger", 1)
+		for _, who := range []uuid.UUID{near.ID, far.ID} {
+			if !g.PreventNextDamageThisTurnForEffect(mine, who, 4, false, "Mending Hands") {
+				t.Fatal("the shield was not registered")
+			}
+		}
+	})
+	nearLife, farLife := near.Life, far.Life
+	g.WithWriteLock(func() {
+		for _, who := range []uuid.UUID{near.ID, far.ID} {
+			if err := g.DealDamageToPlayerForEffect(farSrc, who, 3); err != nil {
+				t.Fatalf("damage: %v", err)
+			}
+		}
+	})
+	if near.Life != nearLife {
+		t.Errorf("the shield on a player in range prevented nothing: life %d, was %d", near.Life, nearLife)
+	}
+	if far.Life != farLife-3 {
+		t.Errorf("the shield on a player out of range prevented damage: life %d, was %d", far.Life, farLife)
+	}
+
+	g.WithWriteLock(func() {
+		e := ScopedEffect{Controller: me.ID}
+		dmg := func(src, to uuid.UUID) *ReplacementEvent {
+			return &ReplacementEvent{Kind: RepEventDamage, DamageSource: src, DamageTarget: to, IsCombatDamage: true}
+		}
+		fog := Mod{Kind: ModPreventCombatDamage}
+		if g.shieldWithinInfluenceLocked(e, fog, dmg(farSrc, near.ID)) {
+			t.Error("Fog prevented damage from a source out of range (CR 801.13b's first example)")
+		}
+		if !g.shieldWithinInfluenceLocked(e, fog, dmg(nearSrc, me.ID)) {
+			t.Error("Fog didn't prevent damage with both source and recipient in range")
+		}
+		if g.shieldWithinInfluenceLocked(e, fog, dmg(nearSrc, far.ID)) {
+			t.Error("Fog prevented damage to a recipient out of range")
+		}
+		onSource := Mod{Kind: ModPreventFromSource}
+		if !g.shieldWithinInfluenceLocked(e, onSource, dmg(nearSrc, far.ID)) {
+			t.Error("a shield on a source in range didn't apply to its damage out of range")
+		}
+		if g.shieldWithinInfluenceLocked(e, onSource, dmg(farSrc, me.ID)) {
+			t.Error("a shield on a source out of range applied")
+		}
+	})
+	// At a free-for-all table every shield applies as before.
+	ffa := newFourPlayerActiveGame(t)
+	ffa.WithWriteLock(func() {
+		if !ffa.shieldWithinInfluenceLocked(ScopedEffect{Controller: ffa.Seats[0].ID}, Mod{Kind: ModPreventCombatDamage},
+			&ReplacementEvent{Kind: RepEventDamage, DamageSource: uuid.New(), DamageTarget: ffa.Seats[2].ID}) {
+			t.Error("a free-for-all shield was gated")
+		}
+	})
+}
+
+// CR 801.13a: a replacement that would make a spell or ability affect a
+// player outside its controller's range does nothing for that part. The
+// rule's example is Lava Axe into Captain's Maneuver: the next 3 of 5
+// damage to Rob are dealt to Carissa instead, who is out of Alex's range,
+// so Rob takes 2 and Carissa none. Here the general on seat 0 deals 5 to
+// the general on seat 5, whose redirection sends the next 3 to the
+// emperor on seat 4, two seats from seat 0 and out of a general's range.
+func TestEmperorRedirectOutOfRangeDoesNothing(t *testing.T) {
+	g := newEmperorGame(t)
+	me, rob, carissa := g.Seats[0], g.Seats[5], g.Seats[4]
+	var axe uuid.UUID
+	g.WithWriteLock(func() {
+		axe = pushReadyAttackerForTest(g, me.ID, "Lava Axe", 1)
+		if !g.RedirectDamageThisTurnForEffect(DamageRedirection{
+			Controller: rob.ID, ProtectPlayer: rob.ID, To: carissa.ID, Amount: 3, Label: "Captain's Maneuver",
+		}) {
+			t.Fatal("the redirection was not registered")
+		}
+	})
+	robLife, carissaLife := rob.Life, carissa.Life
+	g.WithWriteLock(func() {
+		if err := g.DealDamageToPlayerForEffect(axe, rob.ID, 5); err != nil {
+			t.Fatalf("damage: %v", err)
+		}
+	})
+	if rob.Life != robLife-2 {
+		t.Errorf("Rob took %d, want 2", robLife-rob.Life)
+	}
+	if carissa.Life != carissaLife {
+		t.Errorf("Carissa, out of range, took %d, want 0", carissaLife-carissa.Life)
+	}
+	// The same redirection to a player in range deals the 3 there.
+	ally := g.Seats[1]
+	g.WithWriteLock(func() {
+		if !g.RedirectDamageThisTurnForEffect(DamageRedirection{
+			Controller: rob.ID, ProtectPlayer: rob.ID, To: ally.ID, Amount: 3, Label: "Captain's Maneuver",
+		}) {
+			t.Fatal("the second redirection was not registered")
+		}
+	})
+	robLife, allyLife := rob.Life, ally.Life
+	g.WithWriteLock(func() {
+		if err := g.DealDamageToPlayerForEffect(axe, rob.ID, 5); err != nil {
+			t.Fatalf("damage: %v", err)
+		}
+	})
+	if rob.Life != robLife-2 || ally.Life != allyLife-3 {
+		t.Errorf("in range the redirection deals 2 and 3: Rob took %d, seat 1 took %d", robLife-rob.Life, allyLife-ally.Life)
+	}
+}
+
+// emperorDoorTold counts the runs of a keyed door's continuation, for
+// TestEmperorSingleKeyedDoorsSkipWhatIsOutOfRange.
+var (
+	emperorDoorRuns int
+	emperorDoorTold = RegisterTail("test/em5-door-told", func(_ *Game, _ TailOutcome) error {
+		emperorDoorRuns++
+		return nil
+	})
+)
+
+// CR 801.10 at the single-object keyed doors: a keyed mill, random
+// discard, discard of named cards, counter placement, scry or surveil of
+// a player or object out of the resolving effect's controller's range
+// does nothing, and its continuation still runs, told nothing happened.
+// The same doors aimed in range work. The general on seat 0 reaches
+// seat 5, not seat 3.
+func TestEmperorSingleKeyedDoorsSkipWhatIsOutOfRange(t *testing.T) {
+	g := newEmperorGame(t)
+	me, far, near := g.Seats[0], g.Seats[3], g.Seats[5]
+	var farBear, nearBear uuid.UUID
+	g.WithWriteLock(func() {
+		farBear = pushReadyAttackerForTest(g, far.ID, "Far Bear", 2)
+		nearBear = pushReadyAttackerForTest(g, near.ID, "Near Bear", 2)
+	})
+	tail := KeyedTail{Ref: emperorDoorTold, Player: me.ID}
+	farLib, nearLib := far.Library.Size(), near.Library.Size()
+	farHand, nearHand := far.Hand.Size(), near.Hand.Size()
+	emperorDoorRuns = 0
+	resolvingAs(g, me.ID, func() {
+		for _, p := range []*Player{far, near} {
+			if err := g.MillToZoneKeyedForEffect(p.ID, 2, ZoneGraveyard, MillUntil{}, tail); err != nil {
+				t.Errorf("mill: %v", err)
+			}
+			if err := g.MillToZoneKeyedMovedForEffect(p.ID, 1, ZoneGraveyard, tail); err != nil {
+				t.Errorf("mill those cards: %v", err)
+			}
+			if err := g.DiscardRandomKeyedForEffect(p.ID, 1, tail); err != nil {
+				t.Errorf("discard at random: %v", err)
+			}
+			if err := g.DiscardCardsKeyedForEffect(p.ID, []uuid.UUID{p.Hand.Cards[0].InstanceID}, uuid.Nil, tail); err != nil {
+				t.Errorf("discard: %v", err)
+			}
+		}
+		for _, id := range []uuid.UUID{farBear, nearBear} {
+			if err := g.AddCounterByKeyedForEffect(me.ID, id, "+1/+1", 1, tail); err != nil {
+				t.Errorf("counter: %v", err)
+			}
+		}
+		g.ScryKeyedForEffect(far.ID, uuid.Nil, 2, tail)
+		g.SurveilKeyedForEffect(far.ID, uuid.Nil, 2, tail)
+	})
+	if far.Library.Size() != farLib || far.Hand.Size() != farHand {
+		t.Errorf("out of range: library %d→%d, hand %d→%d; want both unchanged", farLib, far.Library.Size(), farHand, far.Hand.Size())
+	}
+	if near.Library.Size() != nearLib-3 || near.Hand.Size() != nearHand-2 {
+		t.Errorf("in range: library %d→%d (want -3), hand %d→%d (want -2)", nearLib, near.Library.Size(), nearHand, near.Hand.Size())
+	}
+	if c, _ := battlefieldCardByID(g, farBear); c.Counters["+1/+1"] != 0 {
+		t.Error("a counter landed on a creature out of range")
+	}
+	if c, _ := battlefieldCardByID(g, nearBear); c.Counters["+1/+1"] != 1 {
+		t.Error("no counter landed on a creature in range")
+	}
+	for _, c := range g.PendingChoices {
+		if c != nil && c.Chooser == far.ID && (c.Kind == PendingChoiceScry || c.Kind == PendingChoiceSurveil) {
+			t.Errorf("a player out of range was asked to %s", c.Kind)
+		}
+	}
+	// The seven doors aimed out of range and the five in range all told
+	// their continuation (a scry or surveil of nothing runs it at once).
+	if emperorDoorRuns != 12 {
+		t.Errorf("the continuations ran %d times, want 12 (every door, in range or not)", emperorDoorRuns)
+	}
+}
