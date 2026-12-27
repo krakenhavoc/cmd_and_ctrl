@@ -1,6 +1,10 @@
 package game
 
-import "github.com/google/uuid"
+import (
+	"slices"
+
+	"github.com/google/uuid"
+)
 
 // control_effects.go is gain-and-exchange of control from a spell or
 // an ability (CR 613.1b, CR 701.12; ADR 0063, #756).
@@ -123,6 +127,49 @@ func (g *Game) ExchangeControlForEffect(sourceID, a, b uuid.UUID, label string) 
 	g.registerScopedEffectLocked(sourceID, g.PinnedObjectsLocked(b), []Mod{SetControllerMod(bTo)},
 		g.PinnedTo(IndefiniteDuration(), b), label, ts)
 	return true
+}
+
+// ControlIsSettledForEffect reports whether `player` controls the
+// permanent `id` and nothing already in force could hand it to anyone
+// else as another effect ends: either no effect says who controls it and
+// `player` is its default controller, or the effect that does (the latest
+// one, CR 613.7) gives it to `player` with no end.
+//
+// It is what "gain control of all …" asks before it registers anything.
+// A permanent `player` controls only until end of turn is NOT settled:
+// their new, unending effect has to be there when the borrowing ends. One
+// that nobody ever took is, and needs no effect at all.
+//
+// Caller must hold g.mu (write).
+func (g *Game) ControlIsSettledForEffect(id, player uuid.UUID) bool {
+	g.RecomputeLayersIfStaleLocked()
+	c, ok := g.battlefieldCardLocked(id)
+	if !ok || c.Controller != player {
+		return false
+	}
+	var last *ScopedEffect
+	var to uuid.UUID
+	for i := range g.ScopedEffects {
+		e := &g.ScopedEffects[i]
+		if last != nil && e.Timestamp < last.Timestamp {
+			continue
+		}
+		if !slices.ContainsFunc(e.Affected, func(a AffectedObject) bool { return memberMatches(a, c) }) {
+			continue
+		}
+		for _, m := range e.Mods {
+			if m.Kind == ModSetController {
+				last, to = e, m.Player
+			}
+		}
+	}
+	ch := c.Effective()
+	if last == nil {
+		// A static (Control Magic on your own creature) names itself.
+		return ch.ControlSource == uuid.Nil && ch.ControlEffectController == uuid.Nil &&
+			(c.BaseController == uuid.Nil || c.BaseController == player)
+	}
+	return to == player && last.Duration.Kind == Indefinite && ch.ControlSource == last.Source.ID
 }
 
 // controlChange is one permanent's layer-2 control delta, collected

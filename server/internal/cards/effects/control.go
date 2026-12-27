@@ -62,6 +62,34 @@ func (c GainControl) Apply(ctx *Context) error {
 	return nil
 }
 
+// GainControlOfEach is "gain control of all <permanents>" and "each player
+// gains control of all <permanents> they own", with no stated duration (CR
+// 611.2a): `to` names who gains control of each permanent on the
+// battlefield, or uuid.Nil for one the instruction does not reach. All are
+// chosen before any moves.
+//
+// A permanent that player controls already is reached too when their control
+// is only for the moment: the new effect has the latest timestamp (CR
+// 613.7), so an older theft doesn't take it back when the borrowing ends.
+// One whose control is settled gets no effect, because it would change
+// nothing (game.ControlIsSettledForEffect).
+func GainControlOfEach(ctx *Context, label string, to func(c game.Card) uuid.UUID) error {
+	type gain struct{ card, player uuid.UUID }
+	var gains []gain
+	for _, c := range ctx.Game.BattlefieldCardsForEffect() {
+		if p := to(c); p != uuid.Nil && !ctx.Game.ControlIsSettledForEffect(c.InstanceID, p) {
+			gains = append(gains, gain{c.InstanceID, p})
+		}
+	}
+	for _, gn := range gains {
+		if err := (GainControl{Target: gn.card, Controller: gn.player, Duration: game.IndefiniteDuration(), Label: label}).
+			Apply(ctx.AsGroupMember()); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 // ExchangeControl is "exchange control of two target permanents"
 // (CR 701.12) — Switcheroo.
 //

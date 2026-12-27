@@ -1,6 +1,8 @@
 package cardsth
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -33,21 +35,8 @@ func init() {
 				effects.ExileFirstTarget), game.Purpose{Answers: game.AnswerRemove}),
 			effects.ChapterTrigger(2, effects.SagaChapterLabel("The Fall of Lord Konda", 2, "each player gains control of all permanents they own"),
 				func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item).AsGroupMember()
-					for _, c := range g.BattlefieldCardsForEffect() {
-						if c.Controller == c.Owner {
-							continue
-						}
-						if err := (effects.GainControl{
-							Target:     c.InstanceID,
-							Controller: c.Owner,
-							Duration:   game.IndefiniteDuration(),
-							Label:      "The Fall of Lord Konda — its owner gains control of it",
-						}).Apply(ctx); err != nil {
-							return err
-						}
-					}
-					return nil
+					return effects.GainControlOfEach(effects.NewContext(g, item), "The Fall of Lord Konda — its owner gains control of it",
+						func(c game.Card) uuid.UUID { return c.Owner })
 				}),
 			effects.ChapterTrigger(3, effects.SagaChapterLabel("The Fall of Lord Konda", 3, "exile it, then return it transformed"),
 				effects.ChapterExileAndReturnTransformed),
