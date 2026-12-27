@@ -549,12 +549,30 @@ about 30 games, or about 120 players, is enough for a hobby project. Human
 tables have no bots, so they cost less CPU than the bot tables measured
 here.
 
+**Checked again on 2026-12-27, locally** (#8900). A server held to 2 CPUs,
+17 four-bot tables with three spectators each, and four people at one more
+table: load 176 of 180. A move is timed from sending it until all four
+people have the new view.
+
+| | Move p50 | Move p95 | CPU, of 2 | Memory |
+|---|---|---|---|---|
+| No bot tables | 12 ms | 14-16 ms | 0.1 | 1.6-1.9 GB |
+| At the cap, 17 minutes | 11-15 ms | 30-151 ms | 0.7-0.9 | 2.4-3.2 GB |
+| All 17 left to their bots, playing out fast at once | 355-498 ms | 1.0-1.1 s | 1.9 | 3.5 GB |
+| The same, one playing out at a time (now) | 11-15 ms | 38-140 ms | 0.8-1.3 | 2.5-3.3 GB |
+
+- The cap holds at the bots' normal pace. The first test's two-minute steps ended before the sweep's first tick at five minutes, which is when a game left to its bots speeds up, so it never saw the third row.
+- At both caps a newcomer gets the `server_full` answer, a seated player can still reconnect, and a deleted table's room is free at once.
+- A finished table keeps about 1.2 MB of memory until the next restart, and its bots stop.
+- Memory is this machine's, with a card file of one printing per card. It is not a figure for production (#7516).
+
 **Re-running it.** The harness is `scripts/loadtest.mjs` (Node 22, no
 dependencies).
 - Point it at the dev preview first. Run it against production only with the owner's say-so and nobody playing.
 - Pass the admin token as `env:VAR` or as a file you delete afterwards. It is never printed.
 - Example: `node scripts/loadtest.mjs https://cmd-dev.labxp.io env:CMDCTRL_ADMIN_TOKEN --steps 10,20,30 --step-secs 120`
 - Stop early by creating `loadtest.STOP`, or press Ctrl-C.
+- Use steps longer than five minutes (`--step-secs 420`), so the idle sweep runs during the test.
 - It stops by itself at the first sign of a ceiling: healthz p95 over 2 s, more than 5% errors, three failed creates in a row, or stalled tables.
 - Its cleanup deletes every `loadtest-*` table, waiting for a crashed server to come back first.
 - Watch Grafana's Server and Hosts dashboards while it runs. The harness only sees the client side.
@@ -568,7 +586,7 @@ table after 24 hours with no activity, a started game after 48 hours with
 no move by a person (the players see a notice over the dock, and those
 with "Your turn" DMs get one DM, 12 hours before), and a game left to its
 bots with nobody at the table after an hour, having played it out at the
-fast pace first. What to do when:
+fast pace first, one such game at a time. What to do when:
 
 - **Someone asks for a closed table back.** `/admin/games`, filter
   archived: the row's outcome says why it closed and the table page shows

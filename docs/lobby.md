@@ -184,7 +184,8 @@ table, so it reaches a real result (owner decision 2): the sweep turns
 the play-out on, and off again when a person's seat has a socket, which
 also turns it off at once on connecting. The table's own pace setting
 is never changed, and the one-hour close stays as the backstop for a
-game that stalls.
+game that stalls. One such game plays out fast at a time (`MaxPlayOuts`); the
+others keep their pace and take a turn on a later sweep.
 
 **The Discord join at the connection cap.** `GET /auth/discord/callback`
 is a browser navigation, so a JSON 503 would be shown as a blank page. At
