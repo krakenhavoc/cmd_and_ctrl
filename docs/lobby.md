@@ -1082,6 +1082,11 @@ A pasted list may name at most 2,000 cards in total (400 past that).
   (`server/internal/deckcoverage`):
   - `manual`: prints rules the engine will not run. Exactly
     `game.Unimplemented`, the bit behind the stack's `manual` chip.
+    A card C2 has decided not to play (#8353: Little Girl, Mons's Goblin
+    Waiters, Mox Lotus and Urza's Fun House, whose mana is a half or
+    infinite) is `manual` too, with `out_of_scope: true` and one
+    `caveats` sentence saying what it can't do. A deck request never
+    lists it.
   - `unreviewed`: catalogued, but not audited against its text.
   - `caveats`: catalogued with declared simplifications. `caveats` is
     the catalogue's player-facing sentences.

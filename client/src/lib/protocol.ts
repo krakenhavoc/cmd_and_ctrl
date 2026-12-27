@@ -7135,6 +7135,9 @@ export interface CardView extends CastSurfaceView {
   // Most of a real battlefield would carry one, and a badge on
   // everything is a badge nobody reads.
   unimplemented?: boolean;
+  // #8353: what the player is told about a card C2 has decided not to
+  // play (the Un cards with half or infinite mana). Absent otherwise.
+  out_of_scope?: string;
   // #2258 (ADR 0118 decision 8): the card prints a mana ability the
   // catalog does not run (unimplemented AND the printed text has an
   // "Add {X}" clause). Smart autopass reads it to hold the main phase
