@@ -24,7 +24,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{X}, {T}, Discard a card: Look at the top X cards of your library. You may put a creature card with mana value X or less from among them onto the battlefield. Put the rest on the bottom of your library in a random order.",
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Answers: game.AnswerMakesBlocker},
 			Cost:    effects.Plus(effects.ManaCost("{X}"), effects.TapCost(), effects.DiscardACard()),
 			Effect:  effects.S82OldB172ArkbowDig,
 		}},

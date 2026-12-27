@@ -5169,7 +5169,7 @@ whether one of its answers matches the window now (see LegalMoveView).
 | `graveyard` | stack | exiles cards from graveyards, which answers a reanimation or regrowth trigger: "exile each opponent's graveyard", "exile all graveyards". Split from `restrict` (#4734) |
 | `combat_grant` | combat | grants a combat keyword or permission: flying, menace, trample, haste, lifelink, vigilance, reach, first strike, double strike, deathtouch, "can't be blocked", "can block an additional creature" |
 | `animate` | combat | becomes a creature until end of turn: a creature land, a Vehicle, crew |
-| `makes_blocker` | combat | creates creature tokens at instant speed |
+| `makes_blocker` | combat | creates creature tokens, or puts an untapped creature onto the battlefield, at instant speed |
 | `value` | — | answers nothing; always alone |
 
 `discard_payoff` (ADR 0126's amendment of 2026-10-06) says which

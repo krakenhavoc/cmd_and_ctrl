@@ -150,6 +150,18 @@ func (e *enumerator) doesNothingNow(source *game.Card, p game.Purpose) bool {
 	return false
 }
 
+// emptyBlockerVerdict is v, except that a row whose only answer is
+// makes_blocker answers nothing on a board where it does nothing
+// (doesNothingNow): Endless Sands with no creature exiled with it makes no
+// blocker.
+func (e *enumerator) emptyBlockerVerdict(source *game.Card, p game.Purpose, v *bool) *bool {
+	if v == nil || !*v || p.Answers != game.AnswerMakesBlocker || !e.doesNothingNow(source, p) {
+		return v
+	}
+	no := false
+	return &no
+}
+
 // untapsNext reports whether the permanent will untap in the seat's next
 // untap step as the board stands. One that won't (Basalt Monolith's
 // static, a Frost Titan's marker) pays more than a tap that comes back.

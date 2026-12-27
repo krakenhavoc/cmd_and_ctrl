@@ -35,7 +35,7 @@ func init() {
 			},
 			{
 				Label:   "{T}, Tap five untapped Myr you control: Search your library for a Myr creature card, put it onto the battlefield, then shuffle.",
-				Purpose: game.Purpose{Tutors: 1, Answers: game.AnswerValue},
+				Purpose: game.Purpose{Tutors: 1, Answers: game.AnswerMakesBlocker},
 				Cost: effects.Plus(effects.TapCost(), game.AbilityCost{TapOthers: &game.TapOthersCost{
 					Count:         5,
 					Filter:        effects.TargetPermanent("five untapped Myr you control", effects.OfCreatureType("Myr")),

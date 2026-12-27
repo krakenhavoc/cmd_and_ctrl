@@ -56,7 +56,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}{W}{B}, {T}: Put a creature card exiled with this permanent onto the battlefield under your control.",
 			Cost:    effects.Plus(effects.ManaCost("{2}{W}{B}"), effects.TapCost()),
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Answers: game.AnswerMakesBlocker},
 			Effect:  tombOfTheDuskRoseOffer,
 		}},
 	})
