@@ -273,10 +273,26 @@
     return kind === "block" || kind === "block-pending";
   }
 
+  // What one recomputeArrows has already found, so a wide attack does
+  // not search the whole board again for each end of each line. Null
+  // outside it: the DOM can have changed since.
+  let found: { tiles: Map<string, HTMLElement>; other: Map<string, HTMLElement | null> } | null =
+    null;
+
   // elRect is an element's board-relative box, found through boardAnchor.
   function elRect(boardRect: DOMRect, sel: string): Rect | null {
     if (!boardEl) return null;
-    const el = findAnchor(boardEl, sel);
+    let el = found?.other.get(sel);
+    if (el === undefined) {
+      el = findAnchor(boardEl, sel);
+      found?.other.set(sel, el);
+    }
+    return el ? toRect(boardRect, el) : null;
+  }
+
+  function tileRect(boardRect: DOMRect, cardID: string): Rect | null {
+    if (!found) return elRect(boardRect, cardSelector(cardID));
+    const el = found.tiles.get(cardID);
     return el ? toRect(boardRect, el) : null;
   }
 
@@ -295,7 +311,7 @@
   // (ADR 0077 §6 as amended, #4065), that card. A blocker on a seat
   // shrunk to its avatar still draws its line, from that player.
   function cardRect(boardRect: DOMRect, cardID: string): Rect | null {
-    const tile = elRect(boardRect, cardSelector(cardID));
+    const tile = tileRect(boardRect, cardID);
     if (tile || !boardEl) return tile;
     const controller = view.battlefield.cards.find((c) => c.instance_id === cardID)?.controller;
     const el = controller ? findStandIn(boardEl, controller) : null;
@@ -329,6 +345,15 @@
       nodes = [];
       return;
     }
+    found = { tiles: cardAnchors(boardEl), other: new Map() };
+    try {
+      measureArrows(boardEl, found.tiles);
+    } finally {
+      found = null;
+    }
+  }
+
+  function measureArrows(boardEl: HTMLElement, tiles: Map<string, HTMLElement>): void {
     const boardRect = boardEl.getBoundingClientRect();
     const board = { w: boardRect.width, h: boardRect.height };
     const midX = boardRect.width / 2;
@@ -439,7 +464,7 @@
     }
     arrows = next;
     nodes = nextNodes;
-    measureTiles(boardRect);
+    measureTiles(boardRect, tiles);
   }
 
   // ADR 0053: keep the last measured geometry of every combat arrow, so
@@ -481,12 +506,11 @@
   // them. Same lifetime rules as geoCache for cards that have left.
   const cardCache = new Map<string, CachedPoint>();
 
-  function measureTiles(boardRect: DOMRect): void {
-    if (!boardEl) return;
+  function measureTiles(boardRect: DOMRect, tiles: Map<string, HTMLElement>): void {
     const onBattlefield = new Set(view.battlefield.cards.map((c) => c.instance_id));
     const board = { w: boardRect.width, h: boardRect.height };
     // One element per ID, the one rectIn's findAnchor picks.
-    for (const [id, el] of cardAnchors(boardEl)) {
+    for (const [id, el] of tiles) {
       if (!onBattlefield.has(id)) continue;
       const r = el.getBoundingClientRect();
       cardCache.set(id, {
