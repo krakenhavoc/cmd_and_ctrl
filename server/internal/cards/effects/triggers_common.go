@@ -656,11 +656,20 @@ func AnOpponentGainedControlOfAPermanentYouOwn(ev game.Event, source *game.Card,
 // beginning of combat, postcombat main, end of combat, declare
 // attackers / blockers.
 func StepBegan(step game.Step, yours bool) When {
-	return func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+	return func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 		if ev.Kind != game.EventStepBegan || ev.Step != step {
 			return false
 		}
-		return !yours || ev.Actor == source.Controller
+		if !yours || ev.Actor == source.Controller {
+			return true
+		}
+		// CR 805.4 (ADR 0248 §7, slice 2c): under shared team turns the
+		// team's turn is each of its players' turn, so a teammate's "at
+		// the beginning of combat on your turn" triggers in the step the
+		// active seat's event announces. The step is begun once for the
+		// team, so this matches once, on that one event.
+		return g != nil && source != nil && g.IsActiveTeamPlayerLocked(ev.Actor) &&
+			g.IsActiveTeamPlayerLocked(source.Controller)
 	}
 }
 
