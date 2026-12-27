@@ -5320,3 +5320,49 @@ later window through the engine from every seat. Unsubstantiate,
 Flusterstorm, Mystic Confluence, a counterable target and Flare of Denial's
 sacrifice keep theirs. Server-side only; no wire or snapshot change, and
 the smart-pass agreement fixture is unchanged.
+
+### Amendment of 2026-12-27 (#7805): a second counter at a spell your counter already targets waits
+
+**The problem.** After you counter an opponent's spell you get priority
+again with your counter on top, and a backup counter held at the same spell
+stopped you: 21 stops in #7805's 32 games. Casting it then changes nothing.
+#7992 (above) has since passed most of these, where nothing below your
+counter threatens you. It keeps the stop when something does: their
+Divination, their Murder on your creature above it, and your Counterspell
+at the Divination on top still held Negate at the Divination.
+
+**Decision.** `counterVerdict` (#7787, above) also counts a pick as
+answered when a spell the seat controls targets it through a clause
+declared `Counters`, sits above it on the stack, and has no item of any
+other player above it (`ownCounterAims`, `answer_window_own_counter.go`).
+
+**The later window.** Everything above the seat's counter is the seat's
+own, so its counter is the next thing but the seat's own items to leave the
+stack, and every player gets priority before anything else resolves
+(CR 117.4). If the counter's "unless" is paid, its condition is false or its
+target is illegal, the spell is still there, no counter of the seat's
+targets it any more, and the backup has no verdict in that window. An
+opponent's answer to the counter goes on the stack above it, and the backup
+has no verdict under that either.
+
+This is narrower than the issue asked, which kept the backup's verdict only
+under an item that targets the seat's counter. Any other player's item above
+the counter resolves first, and can take the backup away (a discard,
+"players can't cast spells") or stop the counter without targeting it. Where
+those items are all harmless, #7992 still passes.
+
+These keep the verdict they had: a counter redirected at a spell above it,
+which resolves too late; a counter beside the seat's own Unsubstantiate,
+which declares no `Counters`; a counter another player controls, a
+teammate's included; and everything #7787 keeps.
+
+**Tests.** `answer_window_own_counter_test.go` (internal/legal): Negate at
+the Divination above is `false`, and fails without the change. Six boards
+and the redirected counter keep the stop.
+`TestAnswersNowSecondCounterGetsALaterWindow` plays the pass through the
+engine from every seat: Spell Pierce paid for, a counter that does nothing,
+and a counter an opponent counters each give the seat priority with the
+Divination still on the stack and the backup's stop back, and
+`TestAnswersNowSecondCounterInATeamGame` plays one in Two-Headed Giant. Server-side only;
+no wire or snapshot change, and the smart-pass agreement fixture is
+unchanged.

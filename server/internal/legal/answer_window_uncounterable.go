@@ -30,7 +30,8 @@ import (
 // The fact is declared on the card (TargetPurpose.Counters), not read from
 // its text (#7519). A cast keeps its verdict when any of these holds:
 //
-//   - a target can be countered, or isn't on the stack;
+//   - a target can be countered (and no counter of the seat's is on its
+//     way to it, #7805), or isn't on the stack;
 //   - a clause doesn't declare Counters: Unsubstantiate returns its pick
 //     and Mindbreak Trap exiles it, which still does something;
 //   - the announcement answers anything besides remove and value;
@@ -44,15 +45,16 @@ import (
 // A missed response costs the player more than an extra stop.
 
 // counterVerdict is v, or false for a cast with no verdict that only
-// counters, at targets on the stack where that does nothing (#7787).
+// counters, at targets on the stack that can't be countered (#7787) or that
+// a counter of the seat's already targets (#7805, ownCounterAims).
 // answers is what the announcement declares and gaveUp the permanents its
 // payment sacrifices, exiles, returns or shrinks.
-func (w *answerWindow) counterVerdict(g *game.Game, targets []game.TargetRef, purposes *game.TargetPurposes, answers game.Answers, modal bool, v *bool, gaveUp ...[]uuid.UUID) *bool {
+func (w *answerWindow) counterVerdict(g *game.Game, seat uuid.UUID, targets []game.TargetRef, purposes *game.TargetPurposes, answers game.Answers, modal bool, v *bool, gaveUp ...[]uuid.UUID) *bool {
 	if v != nil || modal || len(targets) == 0 || answers&^(game.AnswerRemove|game.AnswerValue) != 0 {
 		return v
 	}
 	for _, r := range targets {
-		if r.Kind != game.TargetCard || !slotCounters(purposes, r.Slot) || !stackItemCantBeCountered(g, r.ID) {
+		if r.Kind != game.TargetCard || !slotCounters(purposes, r.Slot) || !(stackItemCantBeCountered(g, r.ID) || ownCounterAims(g, seat, r.ID)) {
 			return v
 		}
 	}
