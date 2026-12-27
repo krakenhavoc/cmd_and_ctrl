@@ -45,7 +45,7 @@ func TestOutnumberDoesNotReserveBlocksForEarlierAttackers(t *testing.T) {
 				t.Fatalf("late attacker should stay home: %s", got)
 			}
 			if blocks == 1 {
-				off := withConfig(func(c *heuristic.Config) { c.PriceOutnumberLoss = false })
+				off := withConfig(func(c *heuristic.Config) { c.PriceOutnumberLoss = false; c.AttackGangPastDeclared = false })
 				if ok, got := attacksIn(t, off, in); !ok || !strings.Contains(got, "outnumbers") {
 					t.Fatalf("back-out should send the Bear: %s", got)
 				}
@@ -116,7 +116,7 @@ func TestTwoDeclaredAttackersDoNotSpendTwoBlockers(t *testing.T) {
 	if ok, got := attacksIn(t, heuristic.New(), in); ok {
 		t.Fatalf("either Giant still kills the Bear: %s", got)
 	}
-	off := withConfig(func(c *heuristic.Config) { c.PriceOutnumberLoss = false })
+	off := withConfig(func(c *heuristic.Config) { c.PriceOutnumberLoss = false; c.AttackGangPastDeclared = false })
 	if ok, got := attacksIn(t, off, in); !ok || !strings.Contains(got, "outnumbers") {
 		t.Fatalf("back-out should send the third attacker: %s", got)
 	}
