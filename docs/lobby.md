@@ -2488,8 +2488,7 @@ nothing else. For a signed-in caller it *additionally*:
   fetcher returned, rendered as plain text (`source_format: "text"`),
   with the canonical link beside it in `decks.source_url`. Re-seating it
   re-parses the stored list and never calls the network; fetching it
-  again from the link is a later, explicit action. Saving the same name
-  from pasted text clears the link.
+  again from the link is a later, explicit action.
 - **Saves only a deck the caller seats at their own seat** ([ADR
   0112](decisions/0112-signed-in-home-player-mode-and-one-decks-page.md)
   §3 item 8): the session's game and seat must be the path's game and
@@ -2502,22 +2501,27 @@ nothing else. For a signed-in caller it *additionally*:
   leaves the seat's `deck_id` empty, clearing a previous one if there
   was one.
 - **The 200-deck cap (ADR 0110 section 6).** A signed-in caller keeps at
-  most 200 decks. The 201st *new* deck is not saved (updating a deck by
-  name is never refused), the upload still succeeds and seats the deck,
+  most 200 decks. The 201st *new* deck is not saved (seating one that is
+  already saved is never refused), the upload still succeeds and seats the deck,
   and the response carries `library_note`, a player sentence saying the
   library is full and to delete a deck on `#/decks`.
 
-**The update rule:** a caller's existing deck with the **same name**
-is updated in place — `source_text`, `source_format`, `commanders`,
-`card_count` and `updated_at` all overwrite the stored row, the
-`decks.id` does not change, and no duplicate row is created. Anything
-else (a new name, or no existing deck by that name) inserts a new row.
-`name` is the parsed deck's name (Moxfield exports carry one); a
-plain-text paste has none (`ParseText` has nowhere to put one), so it
-falls back to the deck's first commander's name. Two different
-plain-text pastes with the same commander and no other name therefore
-collide under this rule — rename one to keep both, the same as two
-Moxfield exports named identically would.
+**A deck seated here never replaces a different saved deck** (#8953). Its
+name is the parsed deck's name (Moxfield exports carry one). A plain-text
+paste has none (`ParseText` has nowhere to put one), so it is named for
+its commanders. Among the caller's decks called that, or that with a
+number after it ("Kenrith (2)"):
+
+- one with the **same list** is that deck: its row is updated in place
+  (same `decks.id`) and it keeps its name and its link;
+- else one with the **same link** is that deck, and takes the list the
+  link gives now;
+- else a new row is inserted, under the first of those names that is
+  free. If that is a numbered one, `library_note` tells the player what
+  the deck was saved as.
+
+Saving over a deck on purpose is `POST /me/decks`, where the button says
+"Replace" first, and `POST /me/decks/{id}/update`.
 
 A save (or setting the seat's `deck_id`) that fails for its own
 reasons (a transient store error) is logged and does **not** fail the
