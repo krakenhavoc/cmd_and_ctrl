@@ -412,6 +412,17 @@ type TriggerTraits struct {
 	CountersOnOwn       bool
 	DamagesEachCreature bool
 	SparesSource        bool
+	// DamagesOwnEntering is damage dealt to the creature whose entry
+	// triggered it, when only a creature its controller controls
+	// triggers it: Marauding Raptor's "Whenever another creature you
+	// control enters, this creature deals 2 damage to it" (trig116).
+	// CountersReachEntering is a +1/+1 counter maker whose counters
+	// reach every creature its controller controls, or the one that
+	// entered: Cathars' Crusade's "on each creature you control",
+	// graft's and The Great Henge's "on it". A counter on its source or
+	// on a target is not one.
+	DamagesOwnEntering    bool
+	CountersReachEntering bool
 	// CountersOnNewToken is a +1/+1 counter maker whose every counter
 	// is on a token it creates (Printlifter Ooze's "the token enters
 	// with X +1/+1 counters on it"), and ReadsBoardPower a power read
@@ -1025,6 +1036,9 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	if m := eachCreatureDamage.FindStringSubmatch(text); m != nil && !damageSparesOwn.MatchString(strings.SplitN(m[2], " and ", 2)[0]) {
 		t.DamagesEachCreature, t.SparesSource = true, m[1] != ""
 	}
+	if damagesEntering(text) && ownEntering.MatchString(strings.ToLower(withoutQuotedAbilities(item.AbilityText))) {
+		t.DamagesOwnEntering = true
+	}
 	t.PumpsOwnToughness = t.Pumps && pumpsOwnToughness(withoutReminder(text), t)
 	t.TakesFromOwnGraveyard = t.TakesFromOwnGraveyard || ownGraveyardTake.MatchString(withoutReminder(text))
 	t.ChecksOwnGraveyardSize = graveyardThreshold.MatchString(text)
@@ -1088,6 +1102,8 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	}
 	t.ChecksOpponentMore = opponentMoreCheck(text)
 	t.PutsOwnLand = putsOwnLand(text)
+	t.CountersReachEntering = t.CountersOnOwn && !t.BoostsSelf &&
+		(t.CountersOnEntering || countersOnEachOwn(withoutReminder(text)))
 	return t
 }
 
@@ -1932,6 +1948,23 @@ var (
 // each other creature", "2 damage to each creature and each player", with
 // the rest of its clause (#7103).
 var eachCreatureDamage = regexp.MustCompile(`damage to each (other )?(?:(?:non[a-z]+|attacking|blocking|tapped|untapped) )?creature\b([^.;]*)`)
+
+// damagesEntering reports whether text deals damage to the creature a
+// trigger's entry condition names, "deals 2 damage to it", "damage to
+// that creature" (trig116).
+func damagesEntering(text string) bool {
+	return strings.Contains(text, "damage to it.") || strings.Contains(text, "damage to it ") ||
+		strings.Contains(text, "damage to it;") || strings.Contains(text, "damage to that creature")
+}
+
+// countersOnEachOwn reports whether text puts +1/+1 counters on every
+// creature its controller controls, "a +1/+1 counter on each creature you
+// control" (Cathars' Crusade). "Each other creature" and a creature type
+// are left out: they may miss the creature that entered (trig116).
+func countersOnEachOwn(text string) bool {
+	return strings.Contains(text, "+1/+1 counter on each creature you control") ||
+		strings.Contains(text, "+1/+1 counters on each creature you control")
+}
 
 // damageSparesOwn matches a sweep's set that leaves its controller's
 // creatures out, read up to its first "and": "each creature your
@@ -3265,6 +3298,18 @@ var triggerOrderRules = []triggerOrderRule{
 			return 0
 		}
 		return b2f(!(b.SparesSource && a.BoostsSelf && a.Source != "" && a.Source == b.Source))
+	}},
+	{"counters on your creatures before damage to your entering creature", func(a, b TriggerTraits, _ int) float64 {
+		// trig116: Cathars' Crusade's counter on each creature you
+		// control before Marauding Raptor's 2 damage to the creature
+		// that entered. Damage is lethal once it reaches toughness (CR
+		// 704.5g), and the counter raises it first; the damage reads
+		// nothing the counter changes. Under Panharmonicon or Yarok each
+		// copy of the damage resolved before the first counter, and a
+		// 5/5 died. The owner settled the same trade for damage to each
+		// creature (#7103).
+		return b2f(a.CountersReachEntering && !a.DamagesOwnEntering && !a.DamagesEachCreature &&
+			b.DamagesOwnEntering && !b.MakesCounters)
 	}},
 	{"pumps of your creatures before damage to each creature", func(a, b TriggerTraits, _ int) float64 {
 		// #7267: Steel-Plume Marshal's "other attacking creatures you
