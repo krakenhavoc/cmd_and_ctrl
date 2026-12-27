@@ -27,6 +27,15 @@ limited range of influence.
   team's. A seat is judged hopeless only if an opponent seated next to it has
   creatures, since that is the only opponent that can attack it.
 
+- **A wipe is priced by its range (CR 801.10; `Config.EmperorSweepRange`,
+  `emperor_range.go`).** A spell can't affect a permanent outside its
+  controller's range, and the engine skips those (ADR 0250 §3). So a general's
+  Wrath of God, at range 1, takes its own team's creatures and the one opposing
+  general's beside it, and nothing else. The wipe's price (`sweepValueFor`)
+  leaves out every permanent whose controller is outside the bot's range
+  (`PlayerView.InRange`). Before, it counted the whole table, so the wipe looked
+  as if it took all three opposing boards. Off is `heuristic-without:EmperorSweepRange`.
+
 ## Measuring it
 
 ```

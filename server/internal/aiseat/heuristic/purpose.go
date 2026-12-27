@@ -632,6 +632,10 @@ func (st *state) sweepValueFor(cfg Config, sweeps []protocol.SweepView, x int, s
 	}
 	for i := range cards {
 		c := &cards[i]
+		// #8523 (emperor_range.go): CR 801.10 spares what is out of range.
+		if cfg.EmperorSweepRange && st.outOfMyRange(c.Controller) {
+			continue
+		}
 		var s float64
 		for j := range sweeps {
 			if t := takes(c, &sweeps[j]); t > s {
