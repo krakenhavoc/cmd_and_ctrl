@@ -201,11 +201,12 @@
     {
       what: "Tables that removed you",
       details:
-        "When a table’s host (or an admin) removes someone, seated or watching, and chooses to block them, that table keeps what it needs to refuse them again: for a signed-in person, their account id, Discord id and the display name they had at the table; for a guest, their name folded to lower case without spacing or accents. Removing a spectator also keeps a random id for that one viewing session, which names no one. It is per table. The host and the creator of an unstarted table, and server admins, can see the list by that name (never a Discord id) and lift a block.",
+        "When a table’s host (or an admin) removes someone, seated or watching, and chooses to block them, that table keeps what it needs to refuse them again: for a signed-in person, their account id, Discord id and the display name they had at the table; for a guest, their name folded to lower case without spacing or accents. Removing a spectator also keeps a random id for that one viewing session, and an admin removing a player from a game in progress keeps that seat’s id, neither of which names anyone. It is per table. The host and the creator of an unstarted table, and server admins, can see the list by that name (never a Discord id) and lift a block.",
       why: "So a removed person cannot sit straight back down with the same invite link, and so the host can undo a mistake.",
       howLong:
         "Until the table is deleted, until the host or an admin lifts the block, or until you delete your account, which removes every block entry that names your account along with the display name kept in it (a guest’s folded name names no account and goes with the table).",
-      source: "migrations 0016 and 0017 table_blocks; lobby/blocks.go, lobby/spectators.go",
+      source:
+        "migrations 0016 and 0017 table_blocks; lobby/blocks.go, lobby/spectators.go, lobby/seat_remove.go",
     },
     {
       what: "Deck requests",

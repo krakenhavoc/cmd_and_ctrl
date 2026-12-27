@@ -32,6 +32,9 @@
   const current = $derived(index === null ? null : (frames[index] ?? null));
   const prev = $derived(index === null || index === 0 ? null : (frames[index - 1] ?? null));
 
+  // Where the slider and the counter stand: at live, the last frame.
+  const shown = $derived(index ?? frames.length - 1);
+
   async function load() {
     loading = true;
     error = null;
@@ -99,7 +102,7 @@
       <button onclick={() => select(0)} disabled={index === 0} title="first">|&lt;</button>
       <button onclick={() => step(-1)} disabled={index === 0} title="previous">&lt;</button>
       <button onclick={() => (playing = !playing)} title={playing ? "pause" : "play"}>
-        {playing ? "||" : "&gt;"}
+        {playing ? "||" : "\u25B6\uFE0E"}
       </button>
       <button onclick={() => step(1)} disabled={index === frames.length - 1} title="next"
         >&gt;</button
@@ -114,14 +117,14 @@
         type="range"
         min="0"
         max={frames.length - 1}
-        value={index ?? frames.length - 1}
+        value={shown}
         oninput={(e) => {
           playing = false;
           select(Number((e.currentTarget as HTMLInputElement).value));
         }}
         aria-label="Replay position"
       />
-      <span class="pos">{(index ?? 0) + 1}/{frames.length}</span>
+      <span class="pos">{shown + 1}/{frames.length}</span>
 
       <select bind:value={speed} aria-label="Playback speed">
         <option value={1000}>1×</option>

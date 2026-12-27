@@ -3029,7 +3029,18 @@ public zone (not a commander in the command zone, which can be secret), and
 otherwise reads "a card" and loses the fields that go with a name; a line of
 a kind the server does not know keeps only who and when; and a
 replacement-order prompt's rows are worded for its chooser alone. Returns
-204 when no Apply has fired yet (empty replay). The
+204 when no Apply has fired yet (empty replay), or the file is gone. A
+`HEAD` gets the same status without the body; the client's Replay links ask
+one first, to say why when there is nothing to download.
+
+The table need not be in memory (#9027): a boot does not bring an old
+finished table back, but its rows and its replay stay until it is deleted.
+The rules are then the same, read from the rows. The game counts as ended
+only when its row holds a result (a win or a draw), because a table that
+could not be restored, or was closed for being idle, also reads `ended`; a
+restore point that could still bring the game back unfinished refuses it
+too. Refusals: 403 for anyone the rules above leave out, 404 for a table
+that does not exist. The
 crash-recovery dump (single `<game-id>.json` file holding the
 latest snapshot) is orthogonal — it exists for server restarts;
 the replay log is the additive history.
