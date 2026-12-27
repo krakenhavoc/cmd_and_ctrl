@@ -9222,3 +9222,31 @@ isn't needed here. It is still what Aurora Shifter's "When you do" would need, a
 - `footprint_conformance_test.go`: `MayPayEnergy` (paid), `TapChosenTarget` and `AttackingCopyOfTargetAndEnergy`.
 
 **Back-out.** `EnergyPaid` with a closure and a hand-written Satya effect bring the prompts back.
+
+## Amendment 2026-12-27 (ninety-eighth) — a next-spell promise leaves the board readable (#8579) · Accepted · S75
+
+The trig84 audit had two prompts in seed 8480208 that said "Something in play could change how these triggers resolve"
+and named no card. Replayed on the audit's commit (`de9ffbc72`) under all 24 seatings of the four mkc decks, one seating
+gives the audit's prompts: `mkc-blame-game, mkc-deep-clue-sea, mkc-revenant-recon, mkc-deadly-disguise`. It also gives
+8480204's Warmonger prompts at t10 to t12. The cause was one `PlayerStatic`: Panoptic Projektor's "The next face-down
+creature spell you cast this turn costs {3} less to cast", which the twelfth amendment left opaque without arguing it.
+
+1. **`playerStaticReadable`** also reads past a static whose statement is a next-spell promise (`NextSpell`), whatever
+   riders it carries.
+2. **The argument** is the twelfth amendment's. Every reader of a promise runs as its player casts a spell: when it may
+   be cast, what it costs, what may pay for it, and the marks put on it as the promise is spent (CR 601). No step in
+   the footprint vocabulary casts a spell, so an item that casts one as it resolves is undescribed and asks for that.
+3. **Still opaque:** a promise beside any other statement the check can't read, on the same static or another one.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `trigger_independence_player_static_test.go`: Phyrexian Arena beside Bitterblossom gives no prompt under an opponent's
+  promise, for Projektor's and for one with other riders. Beside a granted hexproof it still asks.
+- `trigger_independence_warmonger_8579_test.go`: three attackers under Frontier Warmonger beside Captain Lannery Storm's
+  Treasure, after a real Panoptic Projektor activation, give no prompt.
+- Seed 8480208 on `3c55b1051`: 4 "Something in play" prompts before, 0 after. Two of those batches no longer ask. The two
+  with Warmonger still ask for another reason: "Something else in play is keeping track of Mirko", not examined here.
+
+**Back-out.** Dropping `NextSpell` from `playerStaticReadable` brings the prompts back.
