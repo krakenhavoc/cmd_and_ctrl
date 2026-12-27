@@ -821,6 +821,10 @@ const (
 	// controller's graveyard (Walltop Sentries' "if there's a Lesson card
 	// in your graveyard").
 	FootprintCondGraveyard FootprintCond = "graveyard"
+	// FootprintCondOpponents: how many opponents the item's controller has
+	// (Chittering Witch's Rats, #9070). A player leaving the game is all
+	// that changes it, so the read is of every other player still in it.
+	FootprintCondOpponents FootprintCond = "opponents"
 	// FootprintCondOwnResolutions: how many times the item's own row has
 	// resolved this turn on its source object, this resolution counted
 	// (Tannuk, Memorial Ensign's "if this is the second time this ability
@@ -963,7 +967,7 @@ type FootprintStep struct {
 	// a token was not cast.
 	OnlyIfCast bool
 	// Subtype is the printed creature type a FootprintCounterOnEachSubtype
-	// step counts, before a text change (#8298).
+	// step or an AmountFromBoard step counts, before a text change (#8298).
 	Subtype string
 	// TokenKey is the catalog key of a FootprintCreateToken step's
 	// template ("" for one with no entry), and TokenManual whether the
@@ -1114,6 +1118,15 @@ type FootprintStep struct {
 	// PlainKeywords marks a keyword grant that adds none of the keywords
 	// damage reads off its source (PlainDamageKeywords, #8838).
 	PlainKeywords bool
+	// AmountFromBoard marks a FootprintDraw, FootprintLoseLife or
+	// FootprintLoseLifeEachOpponent step whose amount is a count of the
+	// permanents the item's controller controls, read as it resolves
+	// (Regal Force, Champion of Dusk, #9070): no more than their
+	// creatures, or than their permanents with subtype Subtype when it is
+	// set. N is unused. The step reads the board as a FootprintCondBoard
+	// does, so any item that could change the count conflicts with it
+	// (boardAmountLocked).
+	AmountFromBoard bool
 	// ManaCost is the cost of a FootprintMayPayMana step ("{1}{U}",
 	// #8508).
 	ManaCost string
@@ -1810,7 +1823,7 @@ func (g *Game) layerStaticsSkippingLocked(skip func(st *StaticAbility, c *Card) 
 					continue
 				}
 				out.anyLife = out.anyLife || st.DependsOnLifeTotal
-				out.anyCards = out.anyCards || st.DependsOnHandSize || st.DependsOnLibraryTop
+				out.anyCards = out.anyCards || st.DependsOnHandSize || st.DependsOnLibraryTop || st.DependsOnLibrarySize
 				if st.Layer == Layer7PT || st.Layer == Layer1Copy || st.RemovesAbilities {
 					if !out.pt {
 						out.ptCard = whyCardName(z.Cards[i])
@@ -2748,6 +2761,8 @@ func (g *Game) enteringToughnessStaticLocked() (card string, ok bool) {
 //     changesLandsOfLocked and entryJoinsReadSetLocked conflict with.
 //   - The controller's graveyard: graveyardReads, which
 //     graveyardConditionSees conflicts with.
+//   - How many opponents there are: playerReads of each other player, which
+//     conflicts with an item that can take one of them out of the game.
 //   - Card types among the cards in the controller's graveyard: while there
 //     are enough, only an item that takes a card out can change the answer
 //     (graveyardGrowOnly, #8508); while there aren't, graveyardReads.
@@ -2846,6 +2861,12 @@ func (g *Game) addConditionReadLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.landReads = true
 	case FootprintCondGraveyard:
 		a.graveyardReads = true
+	case FootprintCondOpponents:
+		for _, p := range g.Seats {
+			if p != nil && !p.Eliminated && p.ID != you {
+				a.playerReads[p.ID] = true
+			}
+		}
 	case FootprintCondCardTypesInGraveyard:
 		return g.addCardTypesConditionLocked(a, you, s.N)
 	case FootprintCondOwnResolutions:
@@ -3761,6 +3782,11 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 	s, nothing, ok := g.settleCastAmountLocked(t, s)
 	if !ok || nothing {
 		return ok
+	}
+	if s.AmountFromBoard {
+		if s.N, ok = g.boardAmountLocked(a, t, s); !ok {
+			return false
+		}
 	}
 	switch s.Kind {
 	case FootprintGainLife:
@@ -7147,7 +7173,7 @@ func battlefieldRow(r *TriggeredAbility) bool {
 // same thing resolved against the maker's item: one about its controller
 // alone.
 func foldableTokenEntryStep(s FootprintStep) bool {
-	if s.AmountFromItem || s.AmountFromSubject || s.AmountFromCast != "" || s.TokenSizeFromCast != "" || len(s.Options) > 0 {
+	if s.AmountFromItem || s.AmountFromSubject || s.AmountFromBoard || s.AmountFromCast != "" || s.TokenSizeFromCast != "" || len(s.Options) > 0 {
 		return false
 	}
 	switch s.Kind {

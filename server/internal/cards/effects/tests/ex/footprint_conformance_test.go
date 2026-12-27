@@ -29,6 +29,10 @@ import (
 // or emits outside what game.FootprintDeclarationForTest — the check's
 // own reading of the step — declares.
 
+func conformanceVampire(g *game.Game, me *game.Player) {
+	effectstest.B21Push(g, me.ID, "Conformance Vampire", "Creature — Vampire", "", 1, 1)
+}
+
 // conformanceCase is one footprinter, resolved once.
 type conformanceCase struct {
 	step effects.Applier
@@ -769,6 +773,29 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"DrawForEach": {step: effects.DrawForEach{
 		Name:  "creature",
 		Count: func(ctx *effects.Context) int { return len(ctx.Game.Battlefield.Cards) },
+	}},
+	// #9070: counts of the board and of opponents, read as the item resolves.
+	"CreateTokensForEach:graveyard": {step: effects.CreateTokensForEach{
+		Template: effects.TokenCard("1/1 black and green Insect"), Name: "creature card in your graveyard", Read: game.FootprintCondGraveyard,
+		Count: func(ctx *effects.Context) int {
+			return effects.CreatureCardsInGraveyard(ctx.Game, ctx.Controller())
+		},
+	}, board: func(g *game.Game, me *game.Player) {
+		me.Graveyard.PushTop(game.Card{InstanceID: uuid.New(), Name: "Conformance Corpse", TypeLine: "Creature — Bear", Owner: me.ID, Controller: me.ID})
+	}},
+	"CreateTokensForEach:opponents": {step: effects.CreateTokensForEach{
+		Template: effects.TokenCard("1/1 black Rat"), Name: "opponent you have", Read: game.FootprintCondOpponents, Count: effects.OpponentCount,
+	}},
+	"DrawForEach:yours": {step: effects.DrawForEach{Name: "creature you control", Yours: true,
+		Count: func(ctx *effects.Context) int { return effects.B14CreaturesControlled(ctx.Game, ctx.Controller()) },
+	}},
+	"GainLifeForEach":                        {step: effects.GainLifeForEachCreatureYouControl()},
+	"DrawAndLoseLifeForEachOfTypeYouControl": {step: effects.DrawAndLoseLifeForEachOfTypeYouControl{Subtype: "Vampire"}, board: conformanceVampire},
+	"DrainForEachOfTypeYouControl":           {step: effects.DrainForEachOfTypeYouControl{Subtype: "Vampire"}, board: conformanceVampire},
+	"CounterOnEachAngelYouControl": {step: effects.CounterOnEachAngelYouControl{}, board: func(g *game.Game, me *game.Player) {
+		effectstest.B21Push(g, me.ID, "Conformance Angel A", "Creature — Angel", "", 4, 4)
+		effectstest.B21Push(g, me.ID, "Conformance Angel B", "Creature — Angel", "", 4, 4)
+		effectstest.B21Push(g, g.Seats[1].ID, "Conformance Angel C", "Creature — Angel", "", 4, 4)
 	}},
 	"If:nested": {step: effects.If{Cond: effects.CondNoSpellsCast{}, Then: []effects.Applier{
 		effects.GainLife{Amount: 1},

@@ -26,13 +26,9 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters(name+" — create a 1/1 black and green Insect creature token for each creature card in your graveyard",
-				func(g *game.Game, item *game.StackItem) error {
-					n := effects.CreatureCardsInGraveyard(g, item.Controller)
-					if n <= 0 {
-						return nil
-					}
-					return effects.CreateToken{Template: effects.TokenCard("1/1 black and green Insect"), N: n}.Apply(effects.NewContext(g, item))
-				}),
+				effects.Do(effects.CreateTokensForEach{Template: effects.TokenCard("1/1 black and green Insect"), Name: "creature card in your graveyard",
+					Read:  game.FootprintCondGraveyard,
+					Count: func(ctx *effects.Context) int { return effects.CreatureCardsInGraveyard(ctx.Game, ctx.Controller()) }})),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{B}{G}, Sacrifice another creature: You gain 1 life and draw a card.",
