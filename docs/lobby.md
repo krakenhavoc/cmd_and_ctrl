@@ -2028,7 +2028,9 @@ seat holds as the hint: `scryfall_id` is a printing with an image, for
 when none resolves; `color_identity` is `[]` for a colourless commander
 and `null` for a name the card index does not know. The seat's
 `color_identity` is their union in WUBRG order, absent for a colourless
-deck. Neither is sent with no card index, or before a deck is in.
+deck. Neither is sent with no card index, or before a deck is in. An
+Oathbreaker deck's seat names its Oathbreakers alone, never a signature
+spell (#8972).
 
 While any seat's deck lists Command From the Shadows (a conspiracy that
 keeps every commander secret until its first cast, S10-03), each seat's

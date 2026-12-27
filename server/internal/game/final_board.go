@@ -77,13 +77,16 @@ type FinalCard struct {
 	TypeLine   string `json:"typeLine,omitempty"`
 	// Power and Toughness are a creature card's, counters included, as
 	// the seat showed them. Zero for anything else.
-	Power       int            `json:"power,omitempty"`
-	Toughness   int            `json:"toughness,omitempty"`
-	Tapped      bool           `json:"tapped,omitempty"`
-	FaceDown    bool           `json:"faceDown,omitempty"`
-	IsToken     bool           `json:"isToken,omitempty"`
-	IsCommander bool           `json:"isCommander,omitempty"`
-	Counters    map[string]int `json:"counters,omitempty"`
+	Power       int  `json:"power,omitempty"`
+	Toughness   int  `json:"toughness,omitempty"`
+	Tapped      bool `json:"tapped,omitempty"`
+	FaceDown    bool `json:"faceDown,omitempty"`
+	IsToken     bool `json:"isToken,omitempty"`
+	IsCommander bool `json:"isCommander,omitempty"`
+	// IsSignatureSpell marks an Oathbreaker deck's signature spell, which
+	// IsCommander marks too (Card.IsSignatureSpell, #8972).
+	IsSignatureSpell bool           `json:"isSignatureSpell,omitempty"`
+	Counters         map[string]int `json:"counters,omitempty"`
 	// AttachedTo is the card an Aura, Equipment or Fortification was on,
 	// and AttachedToName what that host was called (a card's name, or a
 	// player's for a Curse), so the host can be named even when it was
@@ -130,7 +133,8 @@ func (g *Game) recordFinalBoardLocked(p *Player, revealed bool) {
 // commanderNamesLocked is the names of the commanders p owns, each once:
 // those in the command zone first, then the battlefield, the stack, the
 // graveyard, exile, the hand and the library. The name is the card's
-// printed name (the face that is up), not what a copy effect made it.
+// printed name (the face that is up), not what a copy effect made it. An
+// Oathbreaker deck's signature spell is not one of them (#8972).
 //
 // Caller must hold g.mu.
 func (g *Game) commanderNamesLocked(p *Player) []string {
@@ -141,7 +145,7 @@ func (g *Game) commanderNamesLocked(p *Player) []string {
 		}
 		for i := range z.Cards {
 			c := &z.Cards[i]
-			if !c.IsCommander || c.CommanderPlayer() != p.ID || c.Name == "" || slices.Contains(names, c.Name) {
+			if !c.CommanderForEffect() || c.CommanderPlayer() != p.ID || c.Name == "" || slices.Contains(names, c.Name) {
 				continue
 			}
 			names = append(names, c.Name)
@@ -170,9 +174,10 @@ func (g *Game) finalCardsLocked(z *Zone, revealed bool) []FinalCard {
 // leaves the card's identity out.
 func (g *Game) finalCardLocked(c *Card, onBattlefield, revealed bool) FinalCard {
 	fc := FinalCard{
-		InstanceID:  c.InstanceID,
-		IsToken:     IsTokenPtr(c),
-		IsCommander: c.IsCommander,
+		InstanceID:       c.InstanceID,
+		IsToken:          IsTokenPtr(c),
+		IsCommander:      c.IsCommander,
+		IsSignatureSpell: c.SignatureSpell(),
 	}
 	if len(c.Counters) > 0 {
 		fc.Counters = make(map[string]int, len(c.Counters))

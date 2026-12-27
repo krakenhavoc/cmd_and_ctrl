@@ -130,6 +130,7 @@ export function finalCardAsView(card: FinalCardView, ownerID: string): CardView 
     counters: card.counters,
     is_token: card.is_token,
     is_commander: card.is_commander,
+    is_signature_spell: card.is_signature_spell,
     face_down: card.face_down,
   } as CardView;
 }

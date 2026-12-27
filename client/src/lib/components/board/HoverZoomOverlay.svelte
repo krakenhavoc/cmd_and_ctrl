@@ -169,9 +169,13 @@
   // OPPOSING PLAYER's ID, so every row here read 0 no matter how hard
   // a commander had connected. S25 rekeyed the map to commander
   // instance IDs (CR 903.10a), which is what this code always wanted.
+  //
+  // An Oathbreaker deck's signature spell is flagged a commander too, and
+  // is not one: no chip that says so, no damage section (#8972).
+  const isCommander = $derived(card?.is_commander === true && !card.is_signature_spell);
   const playerColors = $state<Record<string, string>>({});
   $effect(() => {
-    if (!card?.is_commander) return;
+    if (!isCommander) return;
     for (const s of view.seats) {
       const id = s.id;
       playerColors[id] = playerColor(s, (c) => {
@@ -181,7 +185,7 @@
   });
   const colorFor = (seat: PlayerView): string => playerColors[seat.id] ?? seatColor(seat.seat);
   const cmdrRows = $derived.by(() => {
-    if (!card?.is_commander) return [];
+    if (!card || !isCommander) return [];
     const instanceID = card.instance_id;
     const controllerID = card.controller;
     return view.seats
@@ -524,7 +528,9 @@
               >{card.token_copy ? "token copy" : "token"}</span
             >
           {/if}
-          {#if card.is_commander}
+          {#if card.is_signature_spell}
+            <span class="state state-cmd">{L.signatureSpellBadge}</span>
+          {:else if card.is_commander}
             <span class="state state-cmd">commander</span>
           {/if}
           {#if meldedFromNames}
@@ -602,7 +608,7 @@
           {/if}
         </footer>
       {/if}
-      {#if card.is_commander}
+      {#if isCommander}
         <section class="cmdr-dmg" aria-label="commander damage dealt">
           <span class="cmdr-label">commander damage dealt</span>
           {#if cmdrHasDamage}

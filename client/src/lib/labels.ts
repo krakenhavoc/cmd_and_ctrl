@@ -896,8 +896,12 @@ export const LABEL_SPECS = {
     name: "signature spell",
     kind: "aria",
     role: "generic",
-    owners: [`${BOARD}Card.svelte`, `${BOARD}CommandStrip.svelte`],
-    doc: "an Oathbreaker deck's signature spell (#8522): the SIG badge on the card in every zone, and the command-zone slot's title beside the Oathbreaker",
+    owners: [
+      `${BOARD}Card.svelte`,
+      `${BOARD}CommandStrip.svelte`,
+      `${BOARD}HoverZoomOverlay.svelte`,
+    ],
+    doc: "an Oathbreaker deck's signature spell (#8522): the SIG badge on the card in every zone, the command-zone slot's title beside the Oathbreaker, and the card preview's chip where a commander's says commander",
   }),
   signatureSpellTax: label({
     name: "signature spell tax",

@@ -6793,6 +6793,7 @@ export interface FinalCardView {
   face_down?: boolean;
   is_token?: boolean;
   is_commander?: boolean;
+  is_signature_spell?: boolean;
   counters?: Record<string, number>;
   attached_to?: string;
   attached_to_name?: string;
