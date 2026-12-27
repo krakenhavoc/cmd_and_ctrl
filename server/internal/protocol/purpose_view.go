@@ -542,6 +542,9 @@ type PurposeView struct {
 	// least this power (#7638): Bitter Work's 4. Not an amount: Priced
 	// ignores it.
 	AttackerMinPower int `json:"attacker_min_power,omitempty"`
+	// FiresIf: the condition a firing also needs, "creature_died",
+	// "land_entered" or "pack_tactics" (#8338). Not an amount.
+	FiresIf string `json:"fires_if,omitempty"`
 	// PerOpponent: one firing does the row's amounts once for each
 	// opponent of its controller (#6659): Adeline's Human for each.
 	PerOpponent bool `json:"per_opponent,omitempty"`
@@ -1032,6 +1035,7 @@ func (p *PurposeView) Priced() bool {
 	q.Fires, q.DoublesPlusOneCounters, q.CreatureEntryCounters = "", false, 0
 	q.AttackersAtLeast, q.OncePerTurn, q.CastSpells, q.FiresSubtype = 0, false, "", ""
 	q.AttackerMinPower = 0
+	q.FiresIf = ""
 	// And an attack trigger's counted damage, by the attack it adds to
 	// (#7638, attack_counted_damage.go).
 	q.DamageEachOpponentPerType, q.DamageDefenderPerType = "", ""
@@ -2127,6 +2131,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		Fires:                       string(p.Fires),
 		AttackersAtLeast:            p.AttackersAtLeast,
 		AttackerMinPower:            p.AttackerMinPower,
+		FiresIf:                     string(p.FiresIf),
 		PerOpponent:                 p.PerOpponent,
 		OncePerTurn:                 p.OncePerTurn,
 		EnteringCounters:            p.EnteringCounters,

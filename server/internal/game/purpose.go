@@ -1013,6 +1013,12 @@ type Purpose struct {
 	// FiresYouAttackPlayer row it is asked of the creatures attacking
 	// that player. Refused on any other row.
 	AttackerMinPower int
+	// FiresIf is the printed condition a firing also needs (#8338): Zombie
+	// Ogre's "if a creature died this turn" at your end step, Intrepid
+	// Outlander's pack tactics as it attacks. A row without it whose text
+	// has a condition would be read as paying every time. Refused without
+	// Fires, and beside anything but Ventures: only that reader counts it.
+	FiresIf TriggerCondition
 	// PerOpponent: one firing does its amounts once for each opponent
 	// of its controller (#6659): Adeline, Resplendent Cathar's attack
 	// trigger is {Fires: you_attack, Tokens: 1, CreatureTokens: 1,
@@ -1311,8 +1317,9 @@ type Purpose struct {
 	// 701.49) as it resolves (#8338): a spell's effect (Bar the Gate's
 	// 1), a permanent's enters effect (Veteran Dungeoneer's 1), or what
 	// an activated row of the controller's own does (Dungeon Map's 1),
-	// or what one firing of a triggered row does, beside Fires
-	// self_attacks, combat_damage_to_player or self_dies (Triumphant
+	// or what one firing of a triggered row does, beside a Fires
+	// effects.CheckPurpose lists, such as self_attacks,
+	// combat_damage_to_player or self_dies (Triumphant
 	// Adventurer's, Yuan-Ti Malison's, Clattering Skeletons' 1).
 	// A reader prices each at the room it would enter, from the
 	// controller's dungeon on the board. Refused below zero and on
@@ -2127,12 +2134,49 @@ const (
 	// creature", CR 701.25). The row's SourceCounters are what one
 	// surveil puts on its source, however many cards it looks at.
 	FiresYouSurveil TriggerFrequency = "you_surveil"
+	// FiresHostAttacks: once each time the creature its source is attached
+	// to attacks (#8338; Delver's Torch).
+	FiresHostAttacks TriggerFrequency = "host_attacks"
+	// FiresSelfDamaged: once each time its source is dealt damage, however
+	// many sources deal it at once (#8338; Zalto, Fire Giant Duke).
+	FiresSelfDamaged TriggerFrequency = "self_damaged"
+	// FiresSelfUntaps: once each time its source becomes untapped (#8338;
+	// Immovable Rod).
+	FiresSelfUntaps TriggerFrequency = "self_untaps"
+	// FiresYourCreatureCardBinned: once for each creature card, no token,
+	// put into its controller's graveyard from anywhere (#8338; Sefris of
+	// the Hidden Ways, once a turn).
+	FiresYourCreatureCardBinned TriggerFrequency = "your_creature_card_binned"
+	// FiresYouSacrificeClue: once for each Clue its controller sacrifices
+	// (#8338; Thorough Investigation).
+	FiresYouSacrificeClue TriggerFrequency = "you_sacrifice_clue"
 )
+
+// TriggerCondition is Purpose.FiresIf: what must also be true for a firing
+// to do anything. The empty value is no condition.
+type TriggerCondition string
+
+const (
+	// FiresIfCreatureDied: a creature died this turn (Zombie Ogre).
+	FiresIfCreatureDied TriggerCondition = "creature_died"
+	// FiresIfLandEntered: its controller had a land enter the battlefield
+	// under their control this turn (Wandering Troubadour).
+	FiresIfLandEntered TriggerCondition = "land_entered"
+	// FiresIfPackTactics: its controller attacked with creatures of total
+	// power 6 or greater this combat (Intrepid Outlander).
+	FiresIfPackTactics TriggerCondition = "pack_tactics"
+)
+
+// Known reports whether c is one of the declared conditions.
+func (c TriggerCondition) Known() bool {
+	return c == FiresIfCreatureDied || c == FiresIfLandEntered || c == FiresIfPackTactics
+}
 
 // Known reports whether f is one of the declared frequencies.
 func (f TriggerFrequency) Known() bool {
 	switch f {
-	case FiresYourUpkeep, FiresOpponentUpkeep, FiresEachUpkeep, FiresYourFirstMain, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouSurveil, FiresYouAttack, FiresYouAttackPlayer, FiresSelfDies, FiresSelfLeaves, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresYourEndStep, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies, FiresOpponentSearch, FiresCountersOnSelf, FiresOpponentLosesLife, FiresOpponentSecondDraw, FiresYourNontokenCreatureDies, FiresOpponentNontokenCreatureDies, FiresNontokenCreatureDies:
+	case FiresYourUpkeep, FiresOpponentUpkeep, FiresEachUpkeep, FiresYourFirstMain, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouSurveil, FiresYouAttack, FiresYouAttackPlayer, FiresSelfDies, FiresSelfLeaves, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresYourEndStep, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies, FiresOpponentSearch, FiresCountersOnSelf, FiresOpponentLosesLife, FiresOpponentSecondDraw, FiresYourNontokenCreatureDies, FiresOpponentNontokenCreatureDies, FiresNontokenCreatureDies,
+		FiresHostAttacks, FiresSelfDamaged, FiresSelfUntaps, FiresYourCreatureCardBinned, FiresYouSacrificeClue:
 		return true
 	}
 	return false
@@ -3835,6 +3879,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	out.SacrificerPoison, out.SacrificedNoncreatureToken = p.SacrificerPoison, p.SacrificedNoncreatureToken
 	out.CastSpells = p.CastSpells
 	out.FiresSubtype = p.FiresSubtype
+	out.FiresIf = p.FiresIf
 	out.PlayerSacrifices = cmp.Or(p.PlayerSacrifices, o.PlayerSacrifices)
 	out.SacrificedWithout = cmp.Or(p.SacrificedWithout, o.SacrificedWithout)
 	if out.Fires == "" {
@@ -3845,6 +3890,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		out.SacrificerPoison, out.SacrificedNoncreatureToken = o.SacrificerPoison, o.SacrificedNoncreatureToken
 		out.CastSpells = o.CastSpells
 		out.FiresSubtype = o.FiresSubtype
+		out.FiresIf = o.FiresIf
 	}
 	out.DamageEachOpponentCastMV = p.DamageEachOpponentCastMV || o.DamageEachOpponentCastMV
 	out.TargetCounters = p.TargetCounters + o.TargetCounters
