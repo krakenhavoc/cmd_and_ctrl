@@ -28,17 +28,7 @@ func init() {
 					return effects.FloodTargetLand(effects.NewContext(g, item), "Xolatoyac, the Smiling Flood")
 				}), effects.TargetPermanent("target land", effects.Land())),
 			effects.AtYourEndStep("Xolatoyac, the Smiling Flood — untap each permanent you control with a counter on it",
-				func(g *game.Game, item *game.StackItem) error {
-					for _, c := range g.BattlefieldCardsForEffect() {
-						if c.Controller != item.Controller || !c.Tapped || !effects.B64HasAnyCounter()(g, item.Controller, c) {
-							continue
-						}
-						if err := g.UntapTargetForEffect(c.InstanceID); err != nil {
-							return err
-						}
-					}
-					return nil
-				}),
+				effects.Do(effects.UntapCounteredPermanentsYouControl{})),
 		},
 	})
 }

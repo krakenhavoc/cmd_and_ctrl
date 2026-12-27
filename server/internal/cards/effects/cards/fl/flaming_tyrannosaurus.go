@@ -45,22 +45,7 @@ func init() {
 					}),
 				effects.TargetAny()), effects.ForTargets(effects.DamageToTarget(0, 3))),
 			effects.DiesDamageByPower(effects.WhenThisDies("When this creature dies, it deals damage equal to its power to each opponent",
-				func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
-					info, ok := ctx.TriggeringPermanent()
-					if !ok || info.Power <= 0 {
-						return nil
-					}
-					// One printed instruction: one instance of damage to every opponent (CR 615.8).
-					return g.DamageInstanceForEffect(func() error {
-						for _, opp := range ctx.Opponents() {
-							if err := (effects.DealDamage{Source: item.SourceCardID, Target: opp, Amount: info.Power}).Apply(ctx); err != nil {
-								return err
-							}
-						}
-						return nil
-					})
-				})),
+				effects.Do(effects.ItDiedDealsDamageEqualToItsPowerToEachOpponent{}))),
 		},
 	})
 }

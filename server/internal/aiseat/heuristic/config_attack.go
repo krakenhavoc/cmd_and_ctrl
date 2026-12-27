@@ -660,6 +660,13 @@ type AttackConfig struct {
 	// kill them and live. On in DefaultConfig; off in BaselineConfig and
 	// the arena's `heuristic-racespendsfree`.
 	RaceSparesFreeKills bool
+	// RaceKeepsTappersHome keeps a creature with a {T} ability (a mana
+	// creature, a pinger) out of a two-turn race when a blocker could kill
+	// it for free and the swing without it still races as soon
+	// (race_tapper_home.go, #8744: Boreal Druid 1/1 into a lone 3/3 for "9
+	// now + 23 next" when 8 + 23 already raced). On in DefaultConfig; off
+	// in BaselineConfig and `heuristic-without:RaceKeepsTappersHome`.
+	RaceKeepsTappersHome bool
 	// RaceSpendsSpareReserve makes a committed race, when no crack-back
 	// could kill the bot with nothing at home, prefer of the swings that
 	// end the game as soon the one whose next-turn kill survives the loss
@@ -1377,6 +1384,8 @@ func attackDefaults(c *AttackConfig) {
 	c.LeaveForRecursion = true
 	// judged47: a race sends an attacker that forces a block it survives.
 	c.RaceSendsForcingExtras = true
+	// #8744: a race that holds without a mana creature keeps it home.
+	c.RaceKeepsTappersHome = true
 	// #7552: a creature put in attacking goes where its attack is
 	// worth the most.
 	c.PriceEntryAttacks = true
@@ -1529,6 +1538,7 @@ func attackBaseline(c *AttackConfig) {
 	c.RaceBeforeUltimate = false
 	c.LeaveForRecursion = false
 	c.RaceSendsForcingExtras = false
+	c.RaceKeepsTappersHome = false
 	c.PriceEntryAttacks = false
 	c.StripAttackerShield = false
 	c.PriceGoadRows = false

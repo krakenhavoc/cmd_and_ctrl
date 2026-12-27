@@ -27,7 +27,7 @@ func init() {
 	drain := func(n int) game.TriggeredAbility {
 		return effects.ChapterTriggerTargeting(n, effects.SagaChapterLabel(name, n, "target opponent loses 1 life and you gain 1 life"),
 			effects.TargetPlayer("target opponent", effects.Opponent()),
-			effects.DrainTargetOpponentOne)
+			effects.Do(effects.TargetPlayerLosesYouGain{N: 1}))
 	}
 	effects.Register(effects.Spec{
 		OracleID:     "e01860cd-0aa1-435a-9ef9-ee412bc458cd",

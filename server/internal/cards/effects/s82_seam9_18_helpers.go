@@ -67,7 +67,7 @@ func controlPointOpponent(g *game.Game, controller, who uuid.UUID) bool {
 // through game.PairBattlebondForEffect.
 func Battlebond(cardName string) []game.TriggeredAbility {
 	return []game.TriggeredAbility{
-		On(game.EventETB, battlebondThisEntered, cardName+" — battlebond: pair it with an unpaired battle you control", battlebondPairThis),
+		WhenThisEntersIf(battlebondThisEntered, cardName+" — battlebond: pair it with an unpaired battle you control", battlebondPairThis),
 		On(game.EventETB, battlebondBattleEntered, cardName+" — battlebond: pair it with the battle that entered", battlebondPairEntered),
 	}
 }

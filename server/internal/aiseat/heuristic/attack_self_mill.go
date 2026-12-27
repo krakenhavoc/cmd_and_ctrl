@@ -24,6 +24,14 @@ import (
 // Off (BaselineConfig and `heuristic-without:AttackMillsKeepLibrary`) the
 // attack is priced as before.
 
+//
+// #8706 added two the row's fixed SelfMills couldn't say. Blight Titan's
+// "whenever this creature enters or attacks, mill two cards" is one row:
+// it declares the attack's mill, and its OwnEntry (own_entry) lets
+// entersSelfMills read the same mill for a cast. The Sabertooth Wizard's
+// "mill cards equal to its power" declares SelfMillsCounted source_power,
+// read here as the attacker's power now.
+
 // attackSelfMills is the cards atk's own mandatory attack triggers declare
 // they mill from the bot's library.
 func attackSelfMills(atk *protocol.CardView) int {
@@ -32,6 +40,9 @@ func attackSelfMills(atk *protocol.CardView) int {
 		r := &atk.AbilityRows[ri]
 		if r.Kind == "triggered" && r.Purpose != nil && r.Purpose.Fires == "self_attacks" {
 			n += max(r.Purpose.SelfMills, 0)
+			if r.Purpose.SelfMillsCounted == "source_power" {
+				n += max(atk.Power, 0)
+			}
 		}
 	}
 	return n

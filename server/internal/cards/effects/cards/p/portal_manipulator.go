@@ -42,7 +42,7 @@ func init() {
 }
 
 func portalManipulatorTrigger(label string) game.TriggeredAbility {
-	t := effects.On(game.EventETB, effects.EntersDuringDeclareAttackers, label, func(g *game.Game, item *game.StackItem) error {
+	t := effects.WhenThisEntersIf(effects.EntersDuringDeclareAttackers, label, func(g *game.Game, item *game.StackItem) error {
 		ctx := effects.NewContext(g, item)
 		player, ok := ctx.ClauseTarget(0)
 		if !ok {

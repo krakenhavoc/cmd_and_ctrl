@@ -30,10 +30,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"vigilance"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				if ev.CardID != source.InstanceID {
-					return false
-				}
+			effects.WhenThisEntersIf(func(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.AnOpponentHasMoreLands(g, source.Controller)
 			}, "Loyal Warhound — search for a basic Plains", func(g *game.Game, item *game.StackItem) error {
 				if !effects.AnOpponentHasMoreLands(g, item.Controller) {

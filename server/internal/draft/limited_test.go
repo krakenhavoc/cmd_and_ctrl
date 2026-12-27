@@ -152,6 +152,12 @@ func TestTheBuildTimerFallsBackToTheDeckBuilder(t *testing.T) {
 	if len(mine.Main) != 23 || mine.Basics["Island"] != 9 {
 		t.Fatalf("the submitted deck was replaced: %+v", mine)
 	}
+	// Each person's own view says whether the server built their deck (#8793).
+	for i, want := range []bool{false, true} {
+		if v, ok := d.ViewFor(people[i], t0.Add(DefaultBuildTimeout), nil); !ok || v.DeckAuto != want {
+			t.Errorf("seat %d: deck_auto = %v, %v; want %v", i, v.DeckAuto, ok, want)
+		}
+	}
 	late, ok := d.Deck(1)
 	if !ok || late.Size() < 40 {
 		t.Fatalf("the late seat's deck = %+v, %v", late, ok)

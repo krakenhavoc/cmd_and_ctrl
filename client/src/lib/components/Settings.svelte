@@ -42,6 +42,7 @@
     type ShortcutID,
   } from "../shortcuts";
   import { openShortcutsHelp } from "../shortcutRuntime";
+  import { dialogFocus } from "../dialogFocus";
   import ModalLayer from "./ModalLayer.svelte";
   import PlaymatSettings from "./PlaymatSettings.svelte";
   import NotificationSettings from "./NotificationSettings.svelte";
@@ -456,6 +457,7 @@
       aria-modal="true"
       aria-labelledby="settings-title"
       tabindex="-1"
+      use:dialogFocus={"nav button[aria-current]"}
     >
       <header>
         <h2 id="settings-title">settings</h2>
@@ -2037,7 +2039,7 @@
     cursor: pointer;
   }
   .help {
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-size: 11.5px;
     line-height: 1.45;
     margin: 4px 0 8px;
@@ -2288,7 +2290,7 @@
   }
   .sc-desc {
     font-size: 11px;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     line-height: 1.35;
   }
   .sc-conflict {

@@ -200,7 +200,7 @@
   .legal {
     margin-top: 14px;
     max-width: 72ch;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-size: 12px;
     line-height: 1.55;
   }

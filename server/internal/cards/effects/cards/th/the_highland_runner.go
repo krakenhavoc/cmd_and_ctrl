@@ -35,6 +35,7 @@ func init() {
 	t := effects.OnAny([]game.EventKind{game.EventETB, game.EventBeginUpkeep}, effects.EntersOrFirstUpkeepAsYourCommander,
 		"The Highland Runner — you may have each player's life total become 20; if you do, your commanders stop being commanders and are shuffled into your library",
 		highlandRunnerResolve)
+	t.OwnEntry = true // its entry half is its own alone (#8687)
 	t.Zones = []game.ZoneKind{game.ZoneBattlefield, game.ZoneCommand}
 	t.OptionalPrompt = &game.TriggerOptionalPrompt{
 		Question: "The Highland Runner — have each player's life total become 20? (Your commanders stop being commanders and are shuffled into your library.)",

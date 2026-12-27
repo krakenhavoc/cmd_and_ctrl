@@ -86,6 +86,12 @@ type AbilityRow struct {
 	// Enters is the triggered row's TriggeredAbility.Enters (#7637): the
 	// row triggers only as its own object enters.
 	Enters bool
+	// OwnEntry is the triggered row's TriggeredAbility.OwnEntry (#8498):
+	// the row triggers on its own object entering beside another event
+	// ("whenever ~ enters or attacks"). The bot reads it for the cards an
+	// enters-or-attacks row mills its controller as the permanent enters
+	// (#8706: Blight Titan).
+	OwnEntry bool
 	// HostTrigger is the event of the equipped creature an Equipment's
 	// triggered row waits for, read off what the row watches (#7669,
 	// host_trigger.go). Empty on every other row.
@@ -186,7 +192,7 @@ func abilityRowsOf(c *Card, onBattlefield bool) []AbilityRow {
 			continue
 		}
 		label, generic := abilityRowText(t.Key, names, "Triggered ability")
-		out = append(out, AbilityRow{Kind: AbilityRowTriggered, Label: label, Generic: generic, Purpose: t.Purpose, Exert: t.Exert, Dies: t.Dies, DamagedPayoff: t.DamagedPayoff, Enters: t.Enters, Spent: onBattlefield && (t.Enters || t.TurnedUp || t.FromStack), HostTrigger: hostTriggerOf(c, &t), EntersTreasures: t.EntersTreasures, DeathTreasures: t.DeathTreasures, Chaos: IsChaosEnsuesRow(t, c)})
+		out = append(out, AbilityRow{Kind: AbilityRowTriggered, Label: label, Generic: generic, Purpose: t.Purpose, Exert: t.Exert, Dies: t.Dies, DamagedPayoff: t.DamagedPayoff, Enters: t.Enters, OwnEntry: t.OwnEntry, Spent: onBattlefield && (t.Enters || t.TurnedUp || t.FromStack), HostTrigger: hostTriggerOf(c, &t), EntersTreasures: t.EntersTreasures, DeathTreasures: t.DeathTreasures, Chaos: IsChaosEnsuesRow(t, c)})
 	}
 	out = appendStaticRows(out, c, names, onBattlefield)
 	for _, a := range activatedAbilitiesOf(c) {

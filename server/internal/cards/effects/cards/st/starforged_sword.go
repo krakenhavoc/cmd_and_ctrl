@@ -36,8 +36,8 @@ func init() {
 			effects.RemoveFromAttached("flying"),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return ev.CardID == source.InstanceID && source.GiftPromised()
+			effects.Targeting(effects.WhenThisEntersIf(func(_ game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+				return source.GiftPromised()
 			}, "Starforged Sword — attach it to target creature you control", effects.AttachSourceToTarget),
 				effects.PermanentYouControl("target creature you control", effects.Creature())),
 		},

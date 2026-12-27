@@ -33,11 +33,9 @@ func init() {
 	// "When Garruk's Uprising enters, if you control a creature with power
 	// 4 or greater, draw a card." It triggers only as the Uprising itself
 	// enters (#8494), which Enters declares to the trigger-order check.
-	entersDraw := effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-		return ev.CardID == source.InstanceID &&
-			effects.YouControlPowerFourOrGreater(g, source.Controller)
+	entersDraw := effects.WhenThisEntersIf(func(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+		return effects.YouControlPowerFourOrGreater(g, source.Controller)
 	}, "Garruk's Uprising — draw a card", effects.DrawIfYouControlPowerFourOrGreater)
-	entersDraw.Enters = true
 	effects.Register(effects.Spec{
 		OracleID:     "3127ae9b-a7a7-43ec-89d7-688f8445b33d",
 		Name:         "Garruk's Uprising",

@@ -32,8 +32,8 @@ func init() {
 			InterveningIf(CondBoard{
 				Name: "an opponent controls more lands than you",
 				Test: func(ctx *Context) bool { return B05OpponentControlsMoreLands(ctx.Game, ctx.Controller()) },
-			}, On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return ev.CardID == source.InstanceID && B05OpponentControlsMoreLands(g, source.Controller)
+			}, WhenThisEntersIf(func(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				return B05OpponentControlsMoreLands(g, source.Controller)
 			}, "Dora Milaje Elite — create a tapped Vibranium token",
 				Do(CreateTokenAdvanced{Spec: Token(VibraniumToken()).EntersTapped(), N: 1}))),
 		},

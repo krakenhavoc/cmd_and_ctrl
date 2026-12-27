@@ -29,8 +29,8 @@ func init() {
 		Name:         "The Notary Hobbits",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return ev.CardID == source.InstanceID && !source.IsToken()
+			effects.WhenThisEntersIf(func(_ game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+				return !source.IsToken()
 			}, "The Notary Hobbits — create two tokens that are copies of them, except the tokens aren't legendary",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.CreateTokenCopy{

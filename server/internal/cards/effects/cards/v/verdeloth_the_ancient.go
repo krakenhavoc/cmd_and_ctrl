@@ -39,6 +39,7 @@ func init() {
 		},
 		Triggered: []game.TriggeredAbility{{
 			Watches:   []game.EventKind{game.EventETB},
+			Enters:    true,
 			AppliesTo: effects.AllOf(effects.Self, effects.ThisKickedAtLeast(1)),
 			Key:       label,
 			// A fill-in Build (ADR 0041 P9): X is a fact of the moment

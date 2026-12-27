@@ -139,8 +139,11 @@
     position: absolute;
     left: 50%;
     top: 50%;
-    /* Upright on a tapped card too: undo the card's own tap rotation. */
-    transform: translate(-50%, -50%) rotate(calc(-1 * var(--tap-rot, 0deg)));
+    /* Upright on every card: undo the card's own tap rotation and, on an
+       opponent's card that faces them (--card-turn: -1, PlayerPanel), the
+       half turn of their panel (#8788). */
+    transform: translate(-50%, -50%)
+      rotate(calc(-1 * var(--tap-rot, 0deg) + (1 - var(--card-turn, 1)) * 90deg));
     z-index: 4;
     display: flex;
     align-items: center;

@@ -62,11 +62,9 @@ func OldB140ClockworkServantSpentTrigger() game.TriggeredAbility {
 	paid := func(g *game.Game, id uuid.UUID) bool {
 		return OldB140ThreeOfOneColor(g.CastProvenanceForEffect(id).Spent())
 	}
-	t := On(game.EventETB, Self, label, Do(DrawCards{N: 1}))
-	when := t.AppliesTo
-	t.AppliesTo = func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-		return source != nil && paid(g, source.InstanceID) && when(ev, source, lki, g)
-	}
+	t := WhenThisEntersIf(func(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+		return paid(g, source.InstanceID)
+	}, label, Do(DrawCards{N: 1}))
 	return InterveningIf(CondBoard{
 		Name: "at least three mana of the same color was spent to cast it",
 		Test: func(ctx *Context) bool { return paid(ctx.Game, ctx.Item.SourceCardID) },

@@ -50,6 +50,7 @@
   import { seatLabel } from "../../attackAll";
   import { canCastFromHand, type Legality } from "../../timing";
   import { NO_LEGAL_ACTIONS, withAvailable, type LegalActions } from "../../legalActions";
+  import { searchQuery, searchText } from "../../searchText";
 
   type ActionSender = (type: ActionType, params?: ActionPayload["params"], player?: string) => void;
 
@@ -392,9 +393,9 @@
 
   let query = $state("");
   const shown = $derived.by(() => {
-    const q = query.trim().toLowerCase();
+    const q = searchQuery(query);
     if (!q) return zoneCards;
-    return zoneCards.filter((c) => (c.name ?? "").toLowerCase().includes(q));
+    return zoneCards.filter((c) => searchText(c.name ?? "").includes(q));
   });
 
   function backdropClick(ev: MouseEvent): void {

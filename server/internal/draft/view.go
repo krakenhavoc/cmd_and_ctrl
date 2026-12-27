@@ -128,6 +128,9 @@ type View struct {
 	Build *BuildView `json:"build,omitempty"`
 	// Deck is the viewer's own deck, once it has one.
 	Deck *LimitedDeck `json:"deck,omitempty"`
+	// DeckAuto says, once the rounds have begun, that the server built
+	// that deck because the viewer had not submitted one.
+	DeckAuto bool `json:"deck_auto,omitempty"`
 	// Play is the rounds, present once they have begun.
 	Play *PlayView `json:"play,omitempty"`
 
@@ -383,6 +386,7 @@ func (d *Draft) playView(v *View, you int, now time.Time) {
 		v.Build = b
 		return
 	}
+	v.DeckAuto = p.auto[you]
 	if len(p.rounds) == 0 {
 		return
 	}

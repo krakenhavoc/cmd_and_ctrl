@@ -288,6 +288,7 @@
     type BulkAttackAttempt,
   } from "../lib/attackAll";
   import { hasPassMove, stackEmpty } from "../lib/timing";
+  import { tableHeld, tableWaitLine } from "../lib/tableWait";
   import { consumeManualStop, manualStops } from "../lib/priorityStops";
   import { blockTaxFor, blockTaxNote, finishBlocksParams } from "../lib/blockTax";
   import { attackDefaultStep, attackStepKey } from "../lib/attackDefault";
@@ -779,9 +780,11 @@
       // persists server-side regardless, but auto-passing here would
       // race the modal and let priority slip away before the player
       // answers. ADR 0167: for either of their two seats.
-      hasPendingChoice: !!view?.pending_choices?.some(
-        (c) => c.chooser === viewerID || c.chooser === realViewerID,
-      ),
+      // #8786: nor while the table waits for anyone else's answer. The
+      // server refuses that pass; the next frame decides again.
+      hasPendingChoice:
+        tableHeld(view) ||
+        !!view?.pending_choices?.some((c) => c.chooser === viewerID || c.chooser === realViewerID),
       // #328: never auto-pass a declare-blockers window the viewer
       // can actually block in. Declining to block is legal — an
       // explicit pass is how you decline — but a human has to be the
@@ -1763,7 +1766,7 @@
   // clicks. Derived directly from the step gates so the panel UX
   // tracks the priority/step state without separate state.
   const combatMode = $derived<"idle" | "attack" | "block">(
-    canDeclareAttackers ? "attack" : canDeclareBlockers ? "block" : "idle",
+    canDeclareAttackers && !tableHeld(view) ? "attack" : canDeclareBlockers ? "block" : "idle",
   );
 
   // The shared token, or a signed-in person on the server's admin
@@ -2917,6 +2920,7 @@
       // availability rule treats as "no information" and stays
       // permissive about. ADR 0167: the acting seat's moves.
       passLegal: hasPassMove(actingView),
+      tableWait: tableWaitLine(actingView),
       // Admin undo bypasses the caller / budget gates, as the server
       // does (the dock's Undo reads the same canSpendUndo).
       // null means "no budget gate": an admin bypasses it, and so
@@ -2928,7 +2932,7 @@
           : adminUnseated || undoUnlimited
             ? null
             : (viewerSeat?.undos_remaining ?? 0),
-      attackAllEligible: canDeclareAttackers ? attackPlan.eligible.length : 0,
+      attackAllEligible: canDeclareAttackers && !tableHeld(view) ? attackPlan.eligible.length : 0,
       attackAllDefenders: canDeclareAttackers ? attackPlan.defenders.length : 0,
     });
   });
@@ -2952,8 +2956,11 @@
   // stays live as creatures are declared one by one. It stays after
   // the last one is declared ("N declared"), and while a refusal of the
   // last attack-with-all waits for an answer.
+  // #8786: not while the table waits for a prompt: an attack is no more on
+  // offer then than a pass.
   const attackRowShown = $derived(
     canDeclareAttackers &&
+      !tableHeld(view) &&
       !mulligansOpen &&
       !gameEnded &&
       (attackAllReady || attackPlan.declared.length > 0 || bulkRefusal !== null),
@@ -5272,9 +5279,11 @@
   }
 
   /* Pre-game deck import modal (S08.5 wave 1) — the shared prompt
-     shell, sitting under the settings / bug-report modals. */
+     shell, at its full-screen layer (z 200, DESIGN.md §4): over the
+     action dock, which covered its main button on a tablet (#8763).
+     Settings and the bug report come later in the page, so they still
+     open over it. */
   .deck-import-modal-backdrop {
-    z-index: 50;
     padding: 1rem;
   }
   /* Wide enough for four of the picker's tiles; its tab bar runs to the
