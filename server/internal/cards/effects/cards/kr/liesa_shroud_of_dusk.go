@@ -33,13 +33,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventCast, func(ev game.Event, _ *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return ev.Actor != uuid.Nil
-			}, "Liesa, Shroud of Dusk — that player loses 2 life", func(g *game.Game, item *game.StackItem) error {
-				caster := effects.TriggeringActor(item)
-				if caster == uuid.Nil || g.PlayerByIDForEffect(caster) == nil {
-					return nil
-				}
-				return g.ChangePlayerLifeForEffect(item.SourceCardID, caster, -2)
-			}),
+			}, "Liesa, Shroud of Dusk — that player loses 2 life", effects.Do(effects.TheCasterLosesLife{N: 2})),
 		},
 	})
 }

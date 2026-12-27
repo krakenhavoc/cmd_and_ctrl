@@ -22,7 +22,7 @@ func init() {
 			effects.PartnerWith("Chakram Retriever", "Chakram Slinger"),
 			effects.Targeting(effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return ev.Kind == game.EventCast && ev.Actor == source.Controller && effects.IsYourTurn(g, source.Controller)
-			}, "Chakram Retriever — untap target creature", effects.UntapEachLegalTarget),
+			}, "Chakram Retriever — untap target creature", effects.Do(effects.UntapChosenTarget{})),
 				effects.TargetCreature("target creature")),
 		},
 	})

@@ -24,7 +24,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.AtYourUpkeep("Magmaroth — put a -1/-1 counter on it", effects.PutACounterOnThis(game.CounterMinusOne)),
-			effects.WheneverYouCast(effects.Noncreature(), "Magmaroth — remove a -1/-1 counter from it", effects.RemoveACounterFromThis(game.CounterMinusOne)),
+			effects.WheneverYouCast(effects.Noncreature(), "Magmaroth — remove a -1/-1 counter from it", effects.Do(effects.RemoveFromThis{Kind: game.CounterMinusOne})),
 		},
 	})
 }

@@ -181,14 +181,34 @@ func TestFireAndIceAtAPlayerBesideOhranFrostfangDoesNotAsk(t *testing.T) {
 	}
 }
 
-// Fire and Ice at a creature: damage to a permanent isn't described, so it
-// asks.
-func TestFireAndIceAtACreatureBesideOhranFrostfangAsks(t *testing.T) {
+// Fire and Ice at a creature that dies of it (#8838): nothing on the board
+// sees the death, and the draws don't see the creature.
+func TestFireAndIceAtACreatureBesideOhranFrostfangDoesNotAsk(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
 	bear := effectstest.PushVanillaCreature(g, g.Seats[2].ID, "Bear", 2, 2)
 	t8346Connect(t, g, "Sword of Fire and Ice", t8346FireAndIceOracle)
+	myHand := len(me.Hand.Cards)
+	if ch := t8346Settle(t, g, game.TargetRef{Kind: game.TargetCard, ID: bear}); ch != nil {
+		t.Fatalf("Fire and Ice at a creature beside Ohran Frostfang asked: %q", ch.TriggerOrderWhy)
+	}
+	if z := g.FindCardZoneForEffect(bear); z == nil || z.Kind != game.ZoneGraveyard {
+		t.Errorf("the Bear is in %v, want its owner's graveyard", z)
+	}
+	if got := len(me.Hand.Cards); got != myHand+2 {
+		t.Errorf("my hand %d → %d, want two draws", myHand, got)
+	}
+}
+
+// With Massacre Wurm out, its trigger on that death would go on the stack
+// between the two.
+func TestFireAndIceAtACreatureStillAsksBesideADeathWatcher(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	bear := effectstest.PushVanillaCreature(g, g.Seats[2].ID, "Bear", 2, 2)
+	effectstest.PushCatalogPermanent(g, g.Seats[0].ID, "Massacre Wurm", "Creature — Phyrexian Wurm", effectstest.OracleByName("Massacre Wurm"), false)
+	t8346Connect(t, g, "Sword of Fire and Ice", t8346FireAndIceOracle)
 	if ch := t8346Settle(t, g, game.TargetRef{Kind: game.TargetCard, ID: bear}); ch == nil {
-		t.Fatal("Fire and Ice at a creature beside Ohran Frostfang didn't ask")
+		t.Fatal("no order prompt with Massacre Wurm watching the creature die")
 	}
 }
 

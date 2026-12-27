@@ -60,22 +60,6 @@ func (p MayPayEnergy) Footprint() (game.FootprintStep, bool) {
 	return out, true
 }
 
-// TapChosenTarget is "tap [up to one] target <permanent>": the item's
-// first card target, if it was given one and it is still on the
-// battlefield. The row needs a declared target clause to choose it from.
-type TapChosenTarget struct{}
-
-func (TapChosenTarget) Apply(ctx *Context) error {
-	if ctx.Item == nil || len(ctx.Item.Targets) == 0 || ctx.Item.Targets[0].Kind != game.TargetCard {
-		return nil
-	}
-	return TapTarget{Target: ctx.Item.Targets[0].ID}.Apply(ctx)
-}
-
-func (TapChosenTarget) Footprint() (game.FootprintStep, bool) {
-	return game.FootprintStep{Kind: game.FootprintTapTargets}, true
-}
-
 // energyDeclined is energyPaid's mirror, for "<then> unless you pay N
 // {E}": `then` runs when the energy was not paid.
 func EnergyDeclined(key string, then Effect) game.PayUnlessElse {

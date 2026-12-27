@@ -24,19 +24,13 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverYouCast(effects.Or(effects.Instant(), effects.Sorcery()),
 				"Eyes of the Watcher — you may pay {1}; if you do, scry 2",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.MayPay{
-						Chooser:  item.Controller,
-						Cost:     "{1}",
-						Question: "Eyes of the Watcher — pay {1} to scry 2?",
-						Then:     eyesOfTheWatcherScry,
-					}.Apply(effects.NewContext(g, item))
-				}),
+				effects.Do(effects.MayPay{
+					Cost:     "{1}",
+					Question: "Eyes of the Watcher — pay {1} to scry 2?",
+					Then:     eyesOfTheWatcherScry,
+				})),
 		},
 	})
 }
 
-var eyesOfTheWatcherScry = effects.PayUnlessBranches("pay-unless/eyes-of-the-watcher-scry-2",
-	func(ctx *effects.Context, _ game.PayUnlessAnswer) error {
-		return effects.Scry{Player: ctx.Controller(), N: 2}.Apply(ctx)
-	}, nil)
+var eyesOfTheWatcherScry = effects.MayPayStep("pay-unless/eyes-of-the-watcher-scry-2", effects.Scry{N: 2})

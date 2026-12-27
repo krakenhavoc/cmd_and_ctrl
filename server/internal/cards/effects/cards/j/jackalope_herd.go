@@ -22,7 +22,7 @@ func init() {
 		Name:         "Jackalope Herd",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverYouCast(nil, "Jackalope Herd — return this creature to its owner's hand", effects.S82OldB744ReturnThisToHand),
+			effects.WheneverYouCast(nil, "Jackalope Herd — return this creature to its owner's hand", effects.Do(effects.ReturnThisToHand{})),
 		},
 	})
 }

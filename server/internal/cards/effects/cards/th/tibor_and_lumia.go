@@ -29,7 +29,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
 				effects.WheneverYouCast(effects.OfColor("U"), "Tibor and Lumia — target creature gains flying until end of turn",
-					effects.NeoB07TargetGetsUntilEOT("Tibor and Lumia — flying until end of turn", 0, 0, "flying")),
+					effects.Do(effects.TheTargetGetsUntilEOT{Keywords: []string{"flying"}, Label: "Tibor and Lumia — flying until end of turn — flying"})),
 				effects.TargetCreature("target creature"),
 			),
 			effects.TriggerWithPurpose(

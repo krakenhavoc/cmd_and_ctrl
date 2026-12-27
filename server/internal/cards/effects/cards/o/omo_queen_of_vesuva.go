@@ -27,20 +27,7 @@ func init() {
 	const name = "Omo, Queen of Vesuva"
 	const kind = "everything"
 	trigger := effects.Targeting(effects.WhenThisEntersOrAttacks(name+" — put an everything counter on each of up to one target land and up to one target creature",
-		func(g *game.Game, item *game.StackItem) error {
-			ctx := effects.NewContext(g, item)
-			for slot := 0; slot < 2; slot++ {
-				for _, t := range ctx.ClauseTargets(slot) {
-					if t.Kind != game.TargetCard || !ctx.IsTargetLegal(t) {
-						continue
-					}
-					if err := (effects.AddCounter{Target: t.ID, Kind: kind, N: 1}).Apply(ctx); err != nil {
-						return err
-					}
-				}
-			}
-			return nil
-		}), effects.Clauses(
+		effects.Do(effects.TypeCounterOnTheTargets{Kind: kind})), effects.Clauses(
 		effects.Beneficial(effects.TargetPermanent("up to one target land", effects.Land()).WithCount(0, 1)),
 		effects.Beneficial(effects.TargetCreature("up to one target creature").WithCount(0, 1)),
 	))

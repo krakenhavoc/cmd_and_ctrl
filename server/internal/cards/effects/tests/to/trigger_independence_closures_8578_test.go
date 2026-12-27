@@ -61,6 +61,7 @@ func t8578TokensBeside(t *testing.T, token string, n, opposing int, picks func(i
 		p.TriggerOrder = game.TriggerOrderWhenItMatters
 	}
 	pushUpkeepCard(t, g, me, "Junk Winder", "Creature — Serpent")
+	winder := g.Battlefield.Cards[len(g.Battlefield.Cards)-1].InstanceID
 	pushUpkeepCard(t, g, me, "Rapid Augmenter", "Artifact Creature — Otter Artificer")
 	for _, b := range beside {
 		pushUpkeepCard(t, g, me, b[0], b[1])
@@ -80,8 +81,11 @@ func t8578TokensBeside(t *testing.T, token string, n, opposing int, picks func(i
 	pick := 0
 	for i := 0; i < 128; i++ {
 		if p := effectstest.LatestPickTarget(g, me.ID); p != nil {
-			id := theirs[picks(pick)%len(theirs)]
-			pick++
+			id := winder // Solitary Sanctuary's counter goes on a creature I control
+			if c, _ := g.LookupCardForEffect(p.Source); c.Name != "Solitary Sanctuary" {
+				id = theirs[picks(pick)%len(theirs)]
+				pick++
+			}
 			if err := g.ResolvePickTarget(p.ID, me.ID, game.TargetRef{Kind: game.TargetCard, ID: id}); err != nil {
 				t.Fatalf("pick: %v", err)
 			}
@@ -183,12 +187,21 @@ func TestJunkWinderTwiceAtTheSameTargetStillAsksBeside(t *testing.T) {
 		{"Solitary Sanctuary", "Enchantment", "1/1 colorless Soldier artifact", "Solitary Sanctuary"},
 	} {
 		t.Run(c.name, func(t *testing.T) {
-			_, _, _, first := t8578TokensBeside(t, c.token, 2, 1, func(int) int { return 0 }, [2]string{c.name, c.typeLine})
+			g, _, _, first := t8578TokensBeside(t, c.token, 2, 1, func(int) int { return 0 }, [2]string{c.name, c.typeLine})
 			if first == nil {
 				t.Fatal("the batch did not ask")
 			}
 			if !strings.Contains(first.TriggerOrderWhy, c.why) {
 				t.Errorf("why %q, want it to name %s", first.TriggerOrderWhy, c.why)
+			}
+			if c.name != "Solitary Sanctuary" {
+				return
+			}
+			// I tapped the Bear, untapped the first time only (#8833).
+			for _, w := range g.Battlefield.Cards {
+				if w.Name == "Junk Winder" && w.Counters[game.CounterPlusOne] != 1 {
+					t.Errorf("Solitary Sanctuary put %d counters, want 1", w.Counters[game.CounterPlusOne])
+				}
 			}
 		})
 	}

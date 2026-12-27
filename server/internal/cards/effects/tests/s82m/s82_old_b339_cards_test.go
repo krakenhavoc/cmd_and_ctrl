@@ -101,7 +101,13 @@ func TestOldB339ShuYunGivesDoubleStrikeWhenYouPay(t *testing.T) {
 			t.Fatalf("cast: %v", err)
 		}
 		effectstest.MscM2PickTargets(t, g, bear)
-		effectstest.AnswerTriggerOrderInOfferedOrder(t, g)
+		// Prowess pumps Shu Yun and the paid trigger acts on the Bear, so the
+		// order can't matter and nobody is asked (#8833).
+		for _, c := range g.PendingChoices {
+			if c.Kind == game.PendingChoiceTriggerOrder {
+				t.Fatalf("an order prompt: %q", c.TriggerOrderWhy)
+			}
+		}
 		effectstest.PassPriorityAroundTable(t, g)
 		effectstest.AnswerPayUnless(t, g, me.ID, pay)
 		effectstest.PassPriorityAroundTable(t, g)

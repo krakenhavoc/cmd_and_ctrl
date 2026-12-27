@@ -1,8 +1,6 @@
 package cardspr
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -27,14 +25,11 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.WheneverYouCast(effects.Noncreature(), "Quiet Contemplation — you may pay {1}", func(g *game.Game, item *game.StackItem) error {
-					return effects.MayPay{
-						Chooser:  item.Controller,
-						Cost:     "{1}",
-						Question: "Pay {1} to tap target creature an opponent controls so it doesn't untap during its controller's next untap step?",
-						Then:     quietContemplationPaid,
-					}.Apply(effects.NewContext(g, item))
-				}),
+				effects.WheneverYouCast(effects.Noncreature(), "Quiet Contemplation — you may pay {1}", effects.Do(effects.MayPay{
+					Cost:     "{1}",
+					Question: "Pay {1} to tap target creature an opponent controls so it doesn't untap during its controller's next untap step?",
+					Then:     quietContemplationPaid,
+				})),
 				effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())),
 		},
 	})
@@ -42,11 +37,4 @@ func init() {
 
 // quietContemplationPaid is the paid half: tap the creature and hold it. An
 // on-disk key.
-var quietContemplationPaid = effects.PayUnlessBranches("pay-unless/s82-old-b352-quiet-contemplation-freeze",
-	func(ctx *effects.Context, _ game.PayUnlessAnswer) error {
-		id, ok := effects.B16FirstLegalTargetCard(ctx)
-		if !ok {
-			return nil
-		}
-		return effects.TapAndFreeze{Targets: []uuid.UUID{id}, Label: "Quiet Contemplation — it doesn't untap during its controller's next untap step"}.Apply(ctx)
-	}, nil)
+var quietContemplationPaid = effects.MayPayStep("pay-unless/s82-old-b352-quiet-contemplation-freeze", effects.TapChosenTargetAndFreeze{Label: "Quiet Contemplation — it doesn't untap during its controller's next untap step"})

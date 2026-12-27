@@ -34,7 +34,7 @@ func init() {
 		CostModifiers:        []game.CostModifier{effects.CostsColorLessIfLifePaid("G")},
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverYouCastAPermanentSpellOfColor("G", "Defiler of Vigor — put a +1/+1 counter on each creature you control",
-				effects.B11PutCounterOnEachCreatureYouControl),
+				effects.Do(effects.CounterOnEachCreatureYouControl{N: 1})),
 		},
 	})
 }

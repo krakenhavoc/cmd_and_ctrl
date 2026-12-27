@@ -23,16 +23,10 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverYouCast(effects.Noncreature(), "TVA Bureaucrat — gets +1/+0 until end of turn and can't be blocked this turn",
-				func(g *game.Game, item *game.StackItem) error {
-					if !effects.SourceIsStillThisPermanent(g, item) {
-						return nil
-					}
-					ctx := effects.NewContext(g, item)
-					if err := (effects.BoostUntilEOT{Target: item.SourceCardID, Power: 1, Label: "TVA Bureaucrat — +1/+0"}).Apply(ctx); err != nil {
-						return err
-					}
-					return effects.RestrictUntilEOT{Target: item.SourceCardID, Restrictions: game.CantBeBlocked, Label: "TVA Bureaucrat — can't be blocked"}.Apply(ctx)
-				}),
+				effects.Do(
+					effects.ThisGetsUntilEOT{Power: 1, Label: "TVA Bureaucrat — +1/+0"},
+					effects.ThisRestrictedThisTurn{Restrictions: game.CantBeBlocked, Label: "TVA Bureaucrat — can't be blocked"},
+				)),
 		},
 	})
 }

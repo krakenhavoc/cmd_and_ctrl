@@ -12,7 +12,7 @@ import (
 //	 Whenever you cast a green spell, you may untap this creature."
 //
 // Brass Man's untap-step restriction and the optional cast-trigger untap
-// (eveB1UntapOnCast).
+// declared as a step (UntapThis).
 //
 // No simplification.
 func init() {
@@ -21,6 +21,9 @@ func init() {
 		Name:                  "Nettle Sentinel",
 		Completeness:          effects.CompletenessFull,
 		UntapStepRestrictions: []game.UntapStepRestriction{effects.DoesntUntapDuringYourUntapStep()},
-		Triggered:             []game.TriggeredAbility{effects.EveB1UntapOnCast("Nettle Sentinel", "G")},
+		Triggered: []game.TriggeredAbility{
+			effects.Optional(effects.WheneverYouCast(effects.OfColor("G"), "Nettle Sentinel — untap it", effects.Do(effects.UntapThis{})),
+				"Nettle Sentinel — untap this creature?"),
+		},
 	})
 }
