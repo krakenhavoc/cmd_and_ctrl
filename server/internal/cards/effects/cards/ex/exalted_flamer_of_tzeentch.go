@@ -16,9 +16,7 @@ func init() {
 		Name:         "Exalted Flamer of Tzeentch",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventCast, effects.YouCast(effects.Or(effects.Instant(), effects.Sorcery())), "Exalted Flamer of Tzeentch — 1 damage to each opponent", func(g *game.Game, item *game.StackItem) error {
-				return effects.DamageToEachOpponent(g, item, 1)
-			}),
+			effects.On(game.EventCast, effects.YouCast(effects.Or(effects.Instant(), effects.Sorcery())), "Exalted Flamer of Tzeentch — 1 damage to each opponent", effects.Do(effects.DamageEachOpponent{N: 1})),
 			effects.AtYourUpkeep("Exalted Flamer of Tzeentch — return a random instant or sorcery", effects.ReturnRandomInstantOrSorceryFromYourGraveyard),
 		},
 	})
