@@ -5,9 +5,9 @@
 The win rate did not move. The plays the issue names did.
 
 No committed deck plays Entomb or Buried Alive. These games use a local Karador
-list that is not committed: five cards that put a creature card into the
-graveyard from the library, Survival of the Fittest, Putrid Imp, ten targeted or
-mass reanimation spells and about a dozen bombs. In a deck without such cards
+list that is not committed: four cards that search a creature card into
+the graveyard, Survival of the Fittest, Putrid Imp, nine reanimation spells and
+eleven bombs. In a deck without such cards
 the switch does nothing.
 
 ## Head to head
@@ -45,4 +45,6 @@ chair's policy changed. That chair played differently in 13 of 40 games, and won
 
 ## Against the pin
 
-Running; added when it ends.
+`boteval strength` on the same two tables, 24 deals × 2 seatings, seeds
+8549600–8549623: 66 of 96 (68.8%, 95% CI 58.9–77.1), no regression. That is the
+whole heuristic since the pin, not this switch.
