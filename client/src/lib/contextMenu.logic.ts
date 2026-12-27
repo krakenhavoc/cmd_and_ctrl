@@ -2202,7 +2202,8 @@ function combatItems(
   }
   // #1339 (CR 802.4a): only the attackers this card's controller is
   // DEFENDING against — attacking them, a planeswalker they control or
-  // a battle they protect. Every other attacker is somebody else's to
+  // a battle they protect, or their teammate's where teams share turns
+  // (CR 805.10d, #9340). Every other attacker is somebody else's to
   // block, and the server refuses it with not_defending.
   // #1706: a creature that can block more than one attacker and has
   // room is ADDED to another block rather than re-pointed, so it is

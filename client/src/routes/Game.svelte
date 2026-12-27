@@ -1870,7 +1870,8 @@
 
   // Creatures on the battlefield the viewer is defending against —
   // attacking them, a planeswalker they control or a battle they
-  // protect (CR 802.4a, #1339) — used to gate the block-mode flag
+  // protect (CR 802.4a, #1339), or the same of their teammate where teams
+  // share turns (CR 805.10d, #9340) — used to gate the block-mode flag
   // below so the canvas doesn't enter block mode when there's nothing
   // to block.
   const incomingAttackers = $derived.by(() => {
@@ -2930,6 +2931,7 @@
     const { selected, group } = blockPick;
     blockBoard.set({
       viewerID: ctx.viewerID,
+      incoming: new Set(incomingAttackers.map((c) => c.instance_id)),
       selected,
       group,
       targets: group

@@ -332,7 +332,8 @@ export function inCombatWindow(view: GameView | null | undefined): boolean {
 
 // isDefending reports whether the viewer is a defending player in this
 // combat (#2871): a creature is attacking them, or a planeswalker or
-// battle they defend. A creature token is a blocker, so a token maker
+// battle they defend, or their teammate's where teams share turns (CR
+// 805.10d). A creature token is a blocker, so a token maker
 // counts as a response only then.
 export function isDefending(view: GameView | null | undefined, me: string | null): boolean {
   if (!view || !me) return false;

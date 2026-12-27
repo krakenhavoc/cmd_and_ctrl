@@ -158,6 +158,7 @@ In combat:
 - **One client question.** `isActivePlayer(view, playerID)` (`client/src/lib/turnSeats.ts`) is true for every member of `turn.active_team`, and at a table without it for `active_seat` alone. Auto-pass, the response windows, attack mode, the dock and the board's turn marker all ask it. What stays on the active seat is what the engine keeps there: turn order, and choosing the targets of an attack another player declared (`attack_handoff`).
 - **End turn is each teammate's own.** `end_turn` keeps a standing pass for the player who sent it (`EndTurnByPassingFor`). The other teammate still gets each of their priority windows, so neither can end the other's turn. `pass_turn`, the sandbox jump, is either teammate's and does end it.
 - **The log's step lines** name both teammates.
+- *(#9340)* **Blocks.** `defendsAgainst` (`client/src/lib/attackTargets.ts`) mirrors the server's `DefendsWith`: where `turn.active_team` is sent, an attacker aimed at the viewer's teammate, or at that teammate's planeswalker or battle, is one the viewer may block (805.10d). The board clicks, the block list and the card menu all read it. At an Emperor table the attacked player still blocks alone (802.4a).
 
 ### 8. Wire
 

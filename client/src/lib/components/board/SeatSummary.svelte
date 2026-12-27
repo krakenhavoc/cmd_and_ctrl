@@ -44,7 +44,7 @@
   import { commanderDamageBadges } from "../../commanderDamageMark";
   import { influenceMark, inRangeNames } from "../../teams";
   import type { ActionPayload, ActionType, CardView, GameView, PlayerView } from "../../protocol";
-  import { defendingPlayerOf } from "../../attackTargets";
+  import { defendsAgainst } from "../../attackTargets";
   import { NO_LEGAL_ACTIONS, attackTargetOpen, type LegalActions } from "../../legalActions";
   import { buildSeatSummary, manaGroupTitle, manaLabel, MANA_ORDER } from "../../seatSummary";
   import ManaSymbol from "./ManaSymbol.svelte";
@@ -243,7 +243,7 @@
   // this only asks.
   function handlePipClick(c: CardView): void {
     if (onTargetCard?.(c)) return;
-    if (combatMode === "block" && defendingPlayerOf(c) === viewerID) {
+    if (combatMode === "block" && viewerID && defendsAgainst(view, c, viewerID)) {
       onDeclareBlock(c.instance_id);
       return;
     }
