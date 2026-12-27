@@ -122,6 +122,16 @@ func completeSettingsPatch(ts game.TableSettings) game.SettingsPatch {
 		// Seam S7-32: the Casual option, so a setup captured at a Casual
 		// table makes one.
 		Casual: &ts.Casual,
+		// #8796: and every other table option, which a rematch and a
+		// setup dropped without a word. Naming one that is off is a
+		// no-op, even where the option is not offered
+		// (Lobby.UpdateSettings refuses only turning it on).
+		Planechase:     &ts.Planechase,
+		Vanguard:       &ts.Vanguard,
+		Ranks:          &ts.Ranks,
+		Archenemy:      &ts.Archenemy,
+		TwoHeadedGiant: &ts.TwoHeadedGiant,
+		Emperor:        &ts.Emperor,
 	}
 }
 

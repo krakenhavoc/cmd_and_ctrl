@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
+	"reflect"
 	"testing"
 
 	"github.com/google/uuid"
@@ -162,6 +163,25 @@ func settingsJSON(t *testing.T, p game.SettingsPatch) json.RawMessage {
 		t.Fatal(err)
 	}
 	return raw
+}
+
+// Every field of SettingsPatch, so an option added later cannot be left
+// out of a rematch or a saved setup (#8796).
+func TestCompleteSettingsPatchNamesEverySetting(t *testing.T) {
+	ts := game.DefaultTableSettings()
+	ts.Planechase, ts.Vanguard, ts.Ranks = true, true, true
+	ts.TwoHeadedGiant, ts.Emperor, ts.Casual = true, true, true
+	ts.Archenemy = 2
+	v := reflect.ValueOf(completeSettingsPatch(ts))
+	for i := range v.NumField() {
+		if v.Field(i).IsNil() {
+			t.Errorf("completeSettingsPatch leaves %s out", v.Type().Field(i).Name)
+		}
+	}
+	p := completeSettingsPatch(ts)
+	if !*p.Planechase || !*p.Vanguard || !*p.Ranks || !*p.TwoHeadedGiant || !*p.Emperor || !*p.Casual || *p.Archenemy != 2 {
+		t.Errorf("the patch does not carry the table's own values: %+v", p)
+	}
 }
 
 func TestCreateWithTheLastSetup(t *testing.T) {

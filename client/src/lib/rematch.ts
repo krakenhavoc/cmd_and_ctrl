@@ -64,3 +64,14 @@ export function rematchPlan(
   }
   return rematchHostSeat(view)?.id === viewerID ? { kind: "offer" } : { kind: "none" };
 }
+
+/**
+ * Where the host goes once the rematch's table is made, and again from
+ * "open table": the lobby, where the table has its Start button (ADR 0164
+ * §1). The board of a table that has not started has no way to start it
+ * (#8797). A player who accepts goes to the board, which comes alive when
+ * the host starts.
+ */
+export function rematchHash(role: "host" | "guest", gameID: string): string {
+  return role === "host" ? "#/lobby" : `#/games/${gameID}`;
+}
