@@ -996,6 +996,8 @@ func (g *Game) keepHeldCardsLocked(controller uuid.UUID, plan tapPlan, short Par
 	// tap66 (#8566): a {2/R} pip paid as {2} by lands a held card can spare.
 	best = g.twobridHeldLocked(j, controller, short, excluded, wish, sources, best, firstThrift)
 	best = g.oneMoreTapLocked(j, controller, short, excluded, wish, sources, best, firstThrift)
+	// tap74 (#8734): and one more tap that floats a spare mana for a held card.
+	best = g.floatOneMoreLocked(j, controller, short, excluded, wish, sources, best, firstThrift)
 	return g.trimOvershootLocked(j, controller, short, excluded, wish, sources, best)
 }
 
