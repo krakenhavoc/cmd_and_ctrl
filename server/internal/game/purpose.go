@@ -1115,6 +1115,17 @@ type Purpose struct {
 	// sacrifices a creature". Refused unless Fires is opponent_upkeep or
 	// each_upkeep, and for a narrower class ("a non-Elf creature").
 	PlayerSacrifices string
+	// EachPlayerSacrificesX is the kind of permanent of which each player,
+	// its controller among them, sacrifices the X its source was cast for,
+	// each of their own choice (#8951): "creature" (SacrificesCreature) for
+	// Gluttonous Hellkite's "when you cast this spell, each player
+	// sacrifices X creatures". The source is still on the stack, so it is
+	// never among them. Declared on a triggered row with AnswerRemove.
+	EachPlayerSacrificesX string
+	// CountersPerSacrificed is how many +1/+1 counters the row's source
+	// enters with for each permanent EachPlayerSacrificesX takes, whoever
+	// sacrificed it (#8951): Gluttonous Hellkite 2. Refused without it.
+	CountersPerSacrificed int
 	// SacrificedWithout is set on a "when you control no <permanents>,
 	// sacrifice this" state trigger (#7617): the words the type line of
 	// one other permanent its controller controls must hold to keep the
@@ -1790,8 +1801,15 @@ type Purpose struct {
 	Learn int
 	// Discover is the N of the discover it does (CR 701.57a): Daring
 	// Discovery 4, Trumpeting Carnosaur's enters effect 5. A statement
-	// that discovers more than once declares none.
+	// that discovers more than once declares none. On a triggered row it is
+	// declared only by one that fires at its controller's end step (#8388)
+	// or on its source's death (self_dies, #8831).
 	Discover int
+	// DiscoverCounted is set when the N of the discover a self_dies row
+	// does is read off the source as it last existed (#8831):
+	// "source_toughness", Dinosaur Egg's "you may discover X, where X is
+	// its toughness". Discover is then zero.
+	DiscoverCounted DiscoverCount
 	// Amass is the N of "amass [subtype] N" (CR 701.47a), the +1/+1
 	// counters put on its controller's Army: Orcish Medicine 1, Eternal
 	// Skylord's enters effect 2.
@@ -2210,6 +2228,13 @@ func (f TriggerFrequency) Known() bool {
 
 // SacrificesCreature is Purpose.PlayerSacrifices' "a creature" (#7617).
 const SacrificesCreature = "creature"
+
+// DiscoverCount is Purpose.DiscoverCounted: what of its source counts the
+// N of a row's discover (#8831).
+type DiscoverCount string
+
+// DiscoverCountSourceToughness is its source's toughness (Dinosaur Egg).
+const DiscoverCountSourceToughness DiscoverCount = "source_toughness"
 
 // TokenCount is Purpose.TokensCounted: what of its source counts the
 // creature tokens a row makes (#6917).
@@ -3859,6 +3884,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		ReturnsLandsToHand:         p.ReturnsLandsToHand + o.ReturnsLandsToHand,
 		SelfMills:                  p.SelfMills + o.SelfMills,
 		SelfMillsCounted:           cmp.Or(p.SelfMillsCounted, o.SelfMillsCounted),
+		DiscoverCounted:            cmp.Or(p.DiscoverCounted, o.DiscoverCounted),
 		MillPlan:                   p.MillPlan || o.MillPlan,
 		ShieldsController:          p.ShieldsController || o.ShieldsController,
 		// Declared on the card alone, so at most one half has them.
@@ -4003,6 +4029,8 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	out.FiresSubtype = p.FiresSubtype
 	out.FiresIf = p.FiresIf
 	out.PlayerSacrifices = cmp.Or(p.PlayerSacrifices, o.PlayerSacrifices)
+	out.EachPlayerSacrificesX = cmp.Or(p.EachPlayerSacrificesX, o.EachPlayerSacrificesX)
+	out.CountersPerSacrificed = p.CountersPerSacrificed + o.CountersPerSacrificed
 	out.SacrificedWithout = cmp.Or(p.SacrificedWithout, o.SacrificedWithout)
 	if out.Fires == "" {
 		out.Fires, out.EnteringCounters, out.DrawsAtPower, out.LoseLifeThatMuch, out.DrawerLosesLife = o.Fires, o.EnteringCounters, o.DrawsAtPower, o.LoseLifeThatMuch, o.DrawerLosesLife

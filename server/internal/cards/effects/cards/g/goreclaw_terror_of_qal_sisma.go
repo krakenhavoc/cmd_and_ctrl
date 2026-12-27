@@ -15,10 +15,10 @@ import (
 //	 Whenever Goreclaw attacks, each creature you control with power 4
 //	 or greater gets +1/+1 and gains trample until end of turn."
 //
-// The cost half reads the spell's printed power off the stack (CR
-// 601.2f prices before the spell resolves, so a CDA that only becomes
-// 4-power on the battlefield doesn't discount here — there is no
-// printed CDA creature in the pool this matters for today). The
+// The cost half reads the spell's own power as its cost is determined
+// (CR 601.2f), with a `*` power's characteristic-defining ability applied
+// (CR 208.2a, 604.3: Ashaya, Lumra). What would raise the power once it is
+// on the battlefield, counters included, doesn't count. The
 // combat half is a CR 611.2c one-shot: the affected set — creatures
 // you control with power 4+ — is locked at the moment the trigger
 // resolves, via BoostUntilEOT and GrantKeywordUntilEOT sharing one
@@ -49,10 +49,10 @@ func init() {
 	})
 }
 
-// goreclawSpellPowerAtLeast4 reads the spell's printed power — CR
-// 601.2f prices the cast, not the battlefield object it will become.
+// goreclawSpellPowerAtLeast4 reads the spell's power off the battlefield:
+// printed, or what its own characteristic-defining ability says.
 func goreclawSpellPowerAtLeast4() effects.CostPredicate {
-	return func(q game.CostQuery) bool { return q.Card.Power >= 4 }
+	return func(q game.CostQuery) bool { return q.Game.PowerAnywhereForEffect(q.Card) >= 4 }
 }
 
 // goreclawPowerAtLeast4 is the battlefield-side twin: "each creature

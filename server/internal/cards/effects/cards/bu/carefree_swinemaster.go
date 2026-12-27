@@ -1,8 +1,6 @@
 package cardsbu
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -12,10 +10,8 @@ import (
 //	"Whenever this creature attacks, you may pay {1}{G}. If you do, create a
 //	 2/2 green Boar creature token that's tapped and attacking."
 //
-// The Boar attacks the player or planeswalker the Swinemaster attacked, read
-// off the attack event (CR 508.4: it was never declared as an attacker). A
-// defender that has left the game by the time the payment is made gets no
-// Boar rather than one attacking nobody.
+// The controller chooses what the Boar attacks, and it was never declared as
+// an attacker (CR 508.4).
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "411cf990-972c-4ee3-9ae4-98602f269407",
@@ -40,12 +36,5 @@ func init() {
 // reused.
 var carefreeSwinemasterPaid = effects.PayUnlessBranches("pay-unless/carefree-swinemaster-boar",
 	func(ctx *effects.Context, _ game.PayUnlessAnswer) error {
-		defender := effects.B17DefendingPlayer(ctx.Game, ctx.Trigger().Event)
-		if defender == uuid.Nil {
-			return nil
-		}
-		tmpl := effects.TokenCard("2/2 green Boar")
-		tmpl.Tapped = true
-		tmpl.AttackingTarget = defender
-		return effects.CreateToken{Controller: ctx.Controller(), Template: tmpl, N: 1}.Apply(ctx)
+		return effects.TappedAttackingTokensOfYourChoice(ctx, "Carefree Swinemaster", effects.TokenCard("2/2 green Boar"), 1)
 	}, nil)

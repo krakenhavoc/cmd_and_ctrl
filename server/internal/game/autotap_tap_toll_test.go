@@ -36,7 +36,7 @@ func TestTapTollOfFilters(t *testing.T) {
 		{"Vorinclex, your own", TapToll{Loss: true, OpponentsOnly: true}, me, island, me, 0, false},
 	}
 	for _, c := range cases {
-		d, l, _ := tapTollOf([]boundTapToll{{toll: c.toll, controller: c.owner}}, &c.c, me, c.active)
+		d, l, _ := tapTollOf([]boundTapToll{{toll: c.toll, controller: c.owner}}, &c.c, me, c.active == me)
 		if d != c.damage || l != c.loss {
 			t.Errorf("%s: damage %d loss %v, want %d %v", c.name, d, l, c.damage, c.loss)
 		}
@@ -61,7 +61,7 @@ func TestTapTollGiftFilters(t *testing.T) {
 		{"another player's plane", opp, tower, false},
 	}
 	for _, c := range cases {
-		d, l, g := tapTollOf([]boundTapToll{{toll: orchard, controller: c.owner}}, &c.c, me, me)
+		d, l, g := tapTollOf([]boundTapToll{{toll: orchard, controller: c.owner}}, &c.c, me, true)
 		if d != 0 || l || g != c.gift {
 			t.Errorf("%s: damage %d loss %v gift %v, want 0 false %v", c.name, d, l, g, c.gift)
 		}
@@ -74,14 +74,14 @@ func TestTapTollOpponentsOnlySkipsATeammate(t *testing.T) {
 	me, mate := uuid.New(), uuid.New()
 	island := Card{Name: "Island", TypeLine: "Basic Land — Island"}
 	vorinclex := TapToll{Loss: true, OpponentsOnly: true}
-	if _, l, _ := tapTollOf([]boundTapToll{{toll: vorinclex, controller: mate, mate: true}}, &island, me, me); l {
+	if _, l, _ := tapTollOf([]boundTapToll{{toll: vorinclex, controller: mate, mate: true}}, &island, me, true); l {
 		t.Error("a teammate's Vorinclex: loss, want none")
 	}
-	if _, l, _ := tapTollOf([]boundTapToll{{toll: vorinclex, controller: mate}}, &island, me, me); !l {
+	if _, l, _ := tapTollOf([]boundTapToll{{toll: vorinclex, controller: mate}}, &island, me, true); !l {
 		t.Error("an opponent's Vorinclex: no loss, want one")
 	}
 	// Manabarbs hits every player, a teammate's included.
-	if d, _, _ := tapTollOf([]boundTapToll{{toll: TapToll{Damage: 1}, controller: mate, mate: true}}, &island, me, me); d != 1 {
+	if d, _, _ := tapTollOf([]boundTapToll{{toll: TapToll{Damage: 1}, controller: mate, mate: true}}, &island, me, true); d != 1 {
 		t.Errorf("a teammate's Manabarbs: damage %d, want 1", d)
 	}
 }

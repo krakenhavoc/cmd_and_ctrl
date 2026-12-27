@@ -276,6 +276,11 @@ func discordCallback(c Config, w http.ResponseWriter, r *http.Request) error {
 		return nil
 	}
 
+	if guestSeatedAt(c, r, entry.GameID) {
+		backToInvite(w, r, entry, "")
+		return nil
+	}
+
 	meta, playerID, err := c.Lobby.JoinAs(entry.GameID, entry.InviteToken, "", identity, u.ID)
 	if err != nil {
 		// Join failures (game full, game started, invalid invite, etc.)
@@ -319,6 +324,18 @@ func discordCallback(c Config, w http.ResponseWriter, r *http.Request) error {
 	setUserIDFragment(frag, u.ID)
 	http.Redirect(w, r, "/#/oauth-complete?"+frag.Encode(), http.StatusFound)
 	return nil
+}
+
+// backToInvite sends the browser to the invite's join page: a guest who
+// already holds a seat there (#8870), which the page offers them (they can
+// link Discord to it from the table's menu), or, with code, one the page
+// has to say something to first.
+func backToInvite(w http.ResponseWriter, r *http.Request, entry discord.StateEntry, code string) {
+	q := url.Values{"t": {entry.InviteToken}}
+	if code != "" {
+		q.Set("error", code)
+	}
+	http.Redirect(w, r, "/#/games/"+entry.GameID.String()+"/join?"+q.Encode(), http.StatusFound)
 }
 
 // discordCallbackError handles a callback that carries Discord's

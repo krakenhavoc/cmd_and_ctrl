@@ -36,10 +36,12 @@ func init() {
 		Grants: []effects.AbilityGrant{{
 			Key: fakeYourOwnDeathReturn,
 			Triggered: []game.TriggeredAbility{
-				effects.WhenThisDies("Fake Your Own Death — return it and make a Treasure",
+				// #8834: the granted row declares the Treasure it leaves.
+				effects.TriggerWithPurpose(effects.WhenThisDies("Fake Your Own Death — return it and make a Treasure",
 					effects.ReturnThisCreatureFromGraveyard(nil, func(ctx *effects.Context) error {
 						return effects.CreateToken{Template: effects.TreasureToken(), N: 1}.Apply(ctx)
 					})),
+					game.Purpose{Fires: game.FiresSelfDies, Tokens: 1}),
 			},
 			Text: "When this creature dies, return it to the battlefield tapped under its owner's control and you create a Treasure token.",
 		}},

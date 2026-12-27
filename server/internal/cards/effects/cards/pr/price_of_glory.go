@@ -44,7 +44,8 @@ func init() {
 	})
 }
 
-// priceOfGloryNotTheirTurn is the intervening "if it's not that player's turn".
+// priceOfGloryNotTheirTurn is the intervening "if it's not that player's
+// turn". Under shared team turns it is each active player's turn (CR 805.4a).
 func priceOfGloryNotTheirTurn(g *game.Game, player uuid.UUID) bool {
-	return player != uuid.Nil && g.Seats[g.Turn.ActiveSeat].ID != player
+	return player != uuid.Nil && !effects.IsYourTurn(g, player)
 }

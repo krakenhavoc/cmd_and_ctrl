@@ -4954,6 +4954,8 @@ Every field is omitted when zero.
 | `drawer_any_player` | on an `opponent_draw` row with `drawer_loses_life`: it fires on every player's draw, its controller's too (#6610). Not an amount | Spiteful Visions |
 | `reflects_damage_of` | on a triggered row: each creature of this subtype its controller controls deals the damage it is dealt to any target that isn't one (#6610). Not an amount | Wrathful Raptors `dinosaur` |
 | `player_sacrifices` | on an `opponent_upkeep` or `each_upkeep` row: the player whose upkeep it is sacrifices one permanent of this kind, their choice (#7617). Only `"creature"` so far; an edict on a narrower class declares nothing. Not an amount | Sheoldred, Whispering One |
+| `each_player_sacrifices_x` | on a cast trigger with `answers` `remove`: each player, its controller among them, sacrifices the X its source was cast for, permanents of this kind of their own choice (#8951). Only `"creature"` so far. Not an amount | Gluttonous Hellkite |
+| `counters_per_sacrificed` | beside `each_player_sacrifices_x`: its source enters with this many +1/+1 counters for each permanent so sacrificed, whoever sacrificed it (#8951). `Priced` ignores it | Gluttonous Hellkite 2 |
 | `sacrificed_without` | on a triggered row: its source is sacrificed while its controller controls no other permanent whose type line has all these words, space separated and lowercase (#7617). Needs no `fires`. Not an amount | Covetous Dragon `"artifact"`, Dandân `"island"`, Ronom Serpent `"snow land"` |
 | `own_return_draws` | on a triggered row with `fires`: one firing lets its controller return one nonland permanent they own to their hand, and they draw this many cards only if they do (#7952). Never counted in `draws`; `Priced` ignores it | Phenomenon Investigators' Doubt 1 |
 | `sacrificer_poison` | on an `opponent_sacrifice` row: the opponent whose sacrifice fired it gets this many poison counters (#7023) | Bloodroot Apothecary 2 |
@@ -5038,6 +5040,7 @@ Every field is omitted when zero.
 | `surveil` | cards an untargeted instant's controller surveils as it resolves (CR 701.25a), read with the `you_surveil` rows it sets off ([#7150](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7150), [ADR 0241](decisions/0241-how-often-a-trigger-fires.md)). On the card only. Not an amount: `Priced` ignores it | Mission Briefing 2 |
 | `learn` | times its controller learns (CR 701.48a), a rider (#4978) | Field Trip 1 |
 | `discover` | the N of the discover it does (CR 701.57a), a rider (#4978) | Daring Discovery 4 |
+| `discover_counted` | on a triggered row that `fires` on `self_dies`: the N of its discover is read off its source, so `discover` stays absent: `source_toughness` (its toughness as it last existed) (#8831) | Dinosaur Egg: `source_toughness` |
 | `amass` | the N of "amass [subtype] N" (CR 701.47a), a rider (#4978) | Eternal Skylord's enters effect 2 |
 | `ring_tempts` | times the Ring tempts its controller (CR 701.54a), a rider (#4978) | Claim the Precious 1 |
 | `populate` | times it populates (CR 701.36a), a rider (#7041) | Cayth, Famed Mechanist's populate bullet 1 |

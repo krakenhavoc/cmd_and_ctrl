@@ -22,8 +22,10 @@ func init() {
 		Name:         "Stratagem Emulator",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Stratagem Emulator — create X 1/1 Borg artifact creature tokens, where X is its power",
+			// #8834: what the death leaves.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Stratagem Emulator — create X 1/1 Borg artifact creature tokens, where X is its power",
 				effects.TrekB33TokensEqualToItsPower(func() game.Card { return effects.TokenCard("1/1 colorless Borg artifact") })),
+				game.Purpose{Fires: game.FiresSelfDies, TokensCounted: game.TokenCountSourcePower, CreatureTokenPower: 1, CreatureTokenToughness: 1}),
 		},
 	})
 }

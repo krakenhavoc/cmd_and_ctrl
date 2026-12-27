@@ -19,8 +19,10 @@ func init() {
 		Name:         "Rasaad, Dragon Monk",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Rasaad, Dragon Monk — create two 1/1 blue Faerie Dragon creature tokens with flying",
+			// #8834: the two 1/1 fliers it leaves are declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Rasaad, Dragon Monk — create two 1/1 blue Faerie Dragon creature tokens with flying",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 blue Faerie Dragon with flying"), N: 2})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 2, CreatureTokens: 2, CreatureTokenPower: 1, CreatureTokenToughness: 1, CreatureTokenKeywords: "flying"}),
 		},
 	})
 }

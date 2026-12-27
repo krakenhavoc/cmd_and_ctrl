@@ -189,7 +189,7 @@ func (g *Game) armOpeningHandRevealLocked(seat, cardID uuid.UUID, rv *OpeningHan
 	default:
 		dt.At = StepUpkeep
 		dt.ControllerTurnOnly = true
-		if firstUpkeepBegun && g.activePlayerIDLocked() == seat {
+		if firstUpkeepBegun && g.IsActiveTeamPlayerLocked(seat) {
 			g.queueOpeningHandRevealNowLocked(dt)
 			return
 		}

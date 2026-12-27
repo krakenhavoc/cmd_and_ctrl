@@ -405,7 +405,7 @@ func TestNacatlWarPrideCopiesItselfAndMustBeBlockedByExactlyOne(t *testing.T) {
 	b := effectstest.ReqCreature(g, opp.ID, "Wall B", "", 0, 4)
 
 	effectstest.AttackAndTrigger(t, g, pride)
-	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.PassAndSettleAttackSplit(t, g, me.ID)
 	var tokens []uuid.UUID
 	for _, c := range g.Battlefield.Cards {
 		if c.Name == "Nacatl War-Pride" && c.InstanceID != pride {

@@ -105,7 +105,7 @@ func (g *Game) manaCounterPoolSourceLocked(p *Player) (PlayerStatic, bool) {
 //
 // Caller must hold g.mu.
 func (g *Game) manaCounterPoolLeftLocked(p *Player) int {
-	if _, ok := g.manaCounterPoolSourceLocked(p); !ok || g.activePlayerIDLocked() != p.ID {
+	if _, ok := g.manaCounterPoolSourceLocked(p); !ok || !g.IsActiveTeamPlayerLocked(p.ID) {
 		return 0
 	}
 	spent := 0

@@ -20,8 +20,10 @@ func init() {
 		Name:         "Symbiotic Beast",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Symbiotic Beast — create four 1/1 green Insect creature tokens",
+			// #8834: the four 1/1s it leaves are declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Symbiotic Beast — create four 1/1 green Insect creature tokens",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 green Insect"), N: 4})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 4, CreatureTokens: 4, CreatureTokenPower: 1, CreatureTokenToughness: 1}),
 		},
 	})
 }

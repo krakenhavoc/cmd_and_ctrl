@@ -3,8 +3,6 @@ package effects
 import (
 	"strings"
 
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
@@ -92,37 +90,8 @@ func unearthReturn(g *game.Game, item *game.StackItem) error {
 	// S9-14: the permanent this return makes "was unearthed" (Malfegor
 	// Avatar), marked before the entry so its enters triggers see it.
 	g.MarkUnearthedForEffect(id)
-	if err := (ReturnFromGraveyard{
-		Target: id,
-		Dest:   game.ZoneBattlefield,
-		// CR 108.4 made the activator the card's owner, so "under
-		// your control" and "under its owner's control" are the same
-		// player here — named anyway, because the rule the card
-		// prints is the first one.
-		Controller: item.Controller,
-	}).Apply(ctx); err != nil {
-		return err
-	}
-	// An entry replacement may have sent it somewhere else
-	// (a Leyline of the Void's exile, a Containment Priest's), and
-	// the three clauses below are all about a permanent that entered.
-	if z := g.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneBattlefield {
-		return nil
-	}
-	if err := (GrantKeywordUntilEOT{
-		Target:   id,
-		Keywords: []string{"haste"},
-		Label:    "Unearth — the returned creature has haste",
-	}).Apply(ctx); err != nil {
-		return err
-	}
-	if err := (ScheduleDelayedTrigger{
-		Label: "Unearth — exile the returned creature",
-		Cards: []uuid.UUID{id},
-		Body:  ExileListedCardsBody,
-	}).Apply(ctx); err != nil {
-		return err
-	}
-	ExileInsteadOfLeavingBattlefield(g, id, item.Controller, "Unearth: if it would leave the battlefield, exile it instead")
-	return nil
+	// CR 108.4 made the activator the card's owner, so the return under
+	// its owner's control is the "your control" the card prints. The
+	// three clauses after it are the entry's tail (returned_for_the_turn.go).
+	return ReturnForTheTurn{Target: id, Name: "Unearth", ExileInsteadOfLeaving: true}.Apply(ctx)
 }

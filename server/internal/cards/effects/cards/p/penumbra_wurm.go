@@ -21,9 +21,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"trample"},
 		Triggered: []game.TriggeredAbility{
+			// #8834: the Wurm it leaves, declared.
 			effects.TriggerWithPurpose(effects.WhenThisDies("Penumbra Wurm — create a 6/6 black Wurm creature token with trample",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("6/6 black Wurm with trample"), N: 1})),
-				game.Purpose{Tokens: 1}),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 6, CreatureTokenToughness: 6, CreatureTokenKeywords: "trample"}),
 		},
 	})
 }

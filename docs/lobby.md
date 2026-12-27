@@ -296,6 +296,14 @@ one with a non-nil `user_id` (the same person at their next table).
 Any other session, and a credential that no longer validates, joins by
 `name` exactly as before.
 
+**One seat per person.** A signed-in person who already holds a seat at
+the table, and a guest whose request carries the session of a seat they
+hold there (#8870), get the **409** `you already hold a seat at this
+table`, agent joins included. A guest is known only by that session,
+so two browsers always get two seats, and a guest whose seat was removed
+may join again. The Discord sign-in that carries an invite sends such a
+guest back to the join page, which offers the seat they hold.
+
 **A host's personal block** ([ADR 0213](decisions/0213-friends-recently-played-with-and-live-presence.md)
 §3). A signed-in person the table's host has blocked
 ([`PUT /me/blocks/{user_id}`](#get-meblocks-get-put-and-delete-meblocksuser_id))
@@ -375,8 +383,18 @@ agent seat:
 | 401 | invite token did not match; also the answer to a person the table's host has blocked (a personal block, above) |
 | 403 | the table removed and blocked this person (`code: "blocked_from_table"`, see [Moderation](#moderation-2984)) |
 | 404 | game not found |
-| 409 | game already started, game full, or the signed-in person already holds a seat at this table; or the table has been archived (`code: "game_closed"`) |
+| 409 | game already started, game full, or the caller already holds a seat at this table; a guest's name is already in use at the table (`code: "name_taken"`, below); or the table has been archived (`code: "game_closed"`) |
 | 503 | the connection cap is full: `code: "server_full"`, nothing was seated (see [When the server is full](#when-the-server-is-full-adr-0148)) |
+
+**Names (#8845).** A guest, an agent seat included, is refused a name that
+any seat at the table has, a bot's included. Names are compared as a block
+on a guest is, so `ana` matches `Ana`, except that the digits and the
+letters of other alphabets a block ignores count too
+(`moderation.SameName`): `Player 2` and `Player 6` are two names. A signed-in
+person keeps their own name whoever else has it, and so do a rematch seat
+and a member claiming a held seat at a scheduled table. Someone the
+sign-up gate seats as a guest under their Discord name goes back to
+`/#/games/{id}/join?error=name_taken&t={invite}` to type another.
 
 ---
 
@@ -3290,7 +3308,7 @@ information included. The shape reflects that:
 |---|---|
 | Admin-only to mint | same admin gate as `POST /games` (`requireAdmin`). A player seated at the table cannot mint one, not even for their own seat, unless they are an allowlisted admin. |
 | Minted, never derived | 32 bytes from `crypto/rand`. Not a function of the game ID, seat index, player ID or invite token. |
-| Short TTL | 15 minutes (`lobby.ReclaimTTL`), reported in the response as `expires_at` + `ttl_seconds` so the host can see what they handed out. |
+| Short TTL | 15 minutes (`lobby.ReclaimTTL`), reported in the response as `expires_at` + `ttl_seconds` so the admin can see what they handed out. |
 | Single use | redemption consumes it under the lobby mutex; a second presentation is indistinguishable from a forgery. |
 | Returns a seat, never creates one | the seat must already exist in `GameMeta.Players` at mint time **and** again at redemption. `JoinWithIdentity` is not widened. |
 | Not stored, not logged | held in memory keyed by the SHA-256 of the token, never written to `GameMeta` or to disk, never logged. |
@@ -5239,11 +5257,14 @@ one **off** until the person turns it on:
 
 **Away** means no open game socket for your seat, or every one reports
 its tab hidden (the `visibility` frame, [protocol.md](protocol.md)). At
-most **one DM per player per table per 10 minutes**, across all three.
+most **one DM per player per table per 10 minutes**, across all three; a
+`turn` DM held back by that goes when the 10 minutes are up, if the table
+is still waiting on you and you are still away.
 Never to a bot, an agent seat, a guest or a spectator, and never about a
 practice table. The message is one line naming the table (and the turn,
 for `turn`) and a link to `/#/games/{id}`, which rejoins a signed-in
-player's seat the usual way (`POST /me/games/{id}/session`). The idle
+player's seat the usual way (`POST /me/games/{id}/session`), after signing
+in first if need be. The idle
 warning also skips a seat that is out of the game or played by a
 stand-in, names the closing time as a Discord timestamp (each reader
 sees their own time zone), is dropped if a move takes the warning back

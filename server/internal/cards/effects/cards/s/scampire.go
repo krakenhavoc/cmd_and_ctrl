@@ -1,8 +1,6 @@
 package cardss
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -51,22 +49,5 @@ func scampireReturn(g *game.Game, item *game.StackItem) error {
 	}
 	ctx := effects.NewContext(g, item)
 	id := item.Targets[0].ID
-	if err := (effects.ReturnFromGraveyard{Target: id, Dest: game.ZoneBattlefield}).Apply(ctx); err != nil {
-		return err
-	}
-	if z := g.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneBattlefield {
-		return nil
-	}
-	if err := (effects.GrantKeywordUntilEOT{
-		Target:   id,
-		Keywords: []string{"haste"},
-		Label:    "Scampire — the returned creature has haste",
-	}).Apply(ctx); err != nil {
-		return err
-	}
-	return effects.ScheduleDelayedTrigger{
-		Label: "Scampire — exile the returned creature",
-		Cards: []uuid.UUID{id},
-		Body:  effects.ExileListedCardsBody,
-	}.Apply(ctx)
+	return effects.ReturnForTheTurn{Target: id, Name: "Scampire"}.Apply(ctx)
 }

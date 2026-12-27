@@ -6,19 +6,16 @@ import (
 
 // s82OldB554AttackingKithkinIfPaid is the paid branch of Militia's Pride's
 // "you may pay {W}. If you do, create a 1/1 white Kithkin Soldier creature token
-// that's tapped and attacking": the token enters tapped attacking whatever the
-// triggering creature attacked, which the rebuilt trigger item's event still
-// names, and was never declared as an attacker (CR 508.4). An on-disk key:
+// that's tapped and attacking": the token enters tapped attacking what its
+// controller chooses, asked first about what the triggering creature attacked
+// (the rebuilt trigger item's event still names it), and was never declared as an attacker (CR 508.4). An on-disk key:
 // never renamed, never reused.
 var s82OldB554AttackingKithkinIfPaid = PayUnlessBranches("pay-unless/old-b554-tapped-attacking-kithkin-soldier",
 	func(ctx *Context, _ game.PayUnlessAnswer) error {
 		if ctx.Item == nil || ctx.Item.Trigger == nil {
 			return nil
 		}
-		tmpl := TokenCard("1/1 white Kithkin Soldier")
-		tmpl.Tapped = true
-		tmpl.AttackingTarget = ctx.Item.Trigger.Event.Target
-		return CreateToken{Controller: ctx.Controller(), Template: tmpl, N: 1}.Apply(ctx)
+		return TappedAttackingTokensOfYourChoice(ctx, "Militia's Pride", TokenCard("1/1 white Kithkin Soldier"), 1)
 	}, nil)
 
 // S82OldB554MayPayForAnAttackingKithkin is the effect of Militia's Pride's

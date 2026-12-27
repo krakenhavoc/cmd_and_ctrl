@@ -27,8 +27,10 @@ func init() {
 			Effect: KnightOfTheLastBreathSpirits(1),
 		}},
 		Triggered: []game.TriggeredAbility{
-			WhenThisDies("Knight of the Last Breath — afterlife 3: create three 1/1 white and black Spirit creature tokens with flying",
+			// #8834: what the death leaves.
+			TriggerWithPurpose(WhenThisDies("Knight of the Last Breath — afterlife 3: create three 1/1 white and black Spirit creature tokens with flying",
 				KnightOfTheLastBreathSpirits(3)),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 3, CreatureTokens: 3, CreatureTokenPower: 1, CreatureTokenToughness: 1, CreatureTokenKeywords: "flying"}),
 		},
 	})
 }

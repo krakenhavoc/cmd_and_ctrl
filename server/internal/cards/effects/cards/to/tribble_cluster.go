@@ -28,8 +28,10 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.AtBeginningOfYourCombat("Tribble Cluster — put a +1/+1 counter on this creature",
 				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
-			effects.WhenThisDies("Tribble Cluster — create X 1/1 white Tribble tokens that can't block, where X is its power",
+			// #8834: what the death leaves.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Tribble Cluster — create X 1/1 white Tribble tokens that can't block, where X is its power",
 				effects.TrekB33TokensEqualToItsPower(effects.TribbleToken)),
+				game.Purpose{Fires: game.FiresSelfDies, TokensCounted: game.TokenCountSourcePower, CreatureTokenPower: 1, CreatureTokenToughness: 1}),
 		},
 	})
 }

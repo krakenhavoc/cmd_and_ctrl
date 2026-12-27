@@ -2030,6 +2030,12 @@ func joinGame(c Config, w http.ResponseWriter, r *http.Request) error {
 		return capacity.ErrServerFull
 	}
 
+	// #8870: a guest who comes back to the invite already has their seat.
+	// A second one would leave the first, deck and all, with nobody in it.
+	if guestSeatedAt(c, r, id) {
+		return ErrAlreadySeated
+	}
+
 	// An agent's MCP client (ADR 0122 §7) joins as a guest, never as a
 	// signed-in person: a session that would give the seat a user or a
 	// Discord identity is refused rather than ignored, so the rule is
@@ -5506,6 +5512,11 @@ func writeLobbyError(w http.ResponseWriter, err error) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusBadRequest)
 		_ = json.NewEncoder(w).Encode(map[string]string{"error": msg, "code": CodeNameNotAllowed})
+		return
+	case errors.Is(err, ErrNameTaken):
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusConflict)
+		_ = json.NewEncoder(w).Encode(map[string]string{"error": msg, "code": CodeNameTaken})
 		return
 	case errors.Is(err, ErrNotTableManager), errors.Is(err, ErrNotInviteManager), errors.Is(err, ErrNotSeatManager),
 		errors.Is(err, ErrNotSeatArranger):

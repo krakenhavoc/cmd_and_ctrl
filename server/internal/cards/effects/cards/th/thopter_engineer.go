@@ -19,6 +19,11 @@ import (
 //
 // No simplification.
 func init() {
+	haste := effects.Labelled(effects.KeywordGrant(func(target *game.Card, _ *game.Game, source *game.Card) bool {
+		return target.IsCreature() && target.IsArtifact() && target.Controller == source.Controller
+	}, "haste"), "Artifact creatures you control have haste.")
+	// It asks for types and a controller, never a keyword (#8488).
+	haste.KeywordBlind = true
 	effects.Register(effects.Spec{
 		OracleID:     "4ac53b34-20d2-4a53-bade-4f998fb6ae67",
 		Name:         "Thopter Engineer",
@@ -28,10 +33,6 @@ func init() {
 			effects.WhenThisEnters("Thopter Engineer — create a 1/1 Thopter with flying",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 colorless Thopter artifact with flying"), N: 1})),
 		},
-		Static: []game.StaticAbility{
-			effects.Labelled(effects.KeywordGrant(func(target *game.Card, _ *game.Game, source *game.Card) bool {
-				return target.IsCreature() && target.IsArtifact() && target.Controller == source.Controller
-			}, "haste"), "Artifact creatures you control have haste."),
-		},
+		Static: []game.StaticAbility{haste},
 	})
 }

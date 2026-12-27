@@ -25,6 +25,16 @@ that was the bot's own Demolisher Spawn, and Keiga's seat won. An exile
 keeps its full price. `heuristic-without:PriceVictimSteals` seats today's
 heuristic without it.
 
+`Config.PriceVictimCards` (on, `victim_cards.go`, #8831) takes off the
+same kills the cards a `self_dies` row gives the victim's controller: a
+card for each declared draw, and for a discover a card plus
+`DiscoverPerMana` for each point of N, printed (`discover`) or read off the
+victim (`discover_counted: source_toughness`, Dinosaur Egg). Before this,
+bot232's seed 12320802 cast Terminate on a 2/5 Dinosaur Egg over the same
+seat's commander, and the Egg's controller discovered 5. An exile keeps its
+full price. A sweep and a block don't count the discover.
+`heuristic-without:PriceVictimCards` seats today's heuristic without it.
+
 `Config.PriceCountedTokens` (on) prices an activated row of the bot's own
 whose tokens its source counts by the same token value: Twitching Doll's
 "{T}, Sacrifice: a 2/2 Spider for each counter" was priced at a flat token

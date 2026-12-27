@@ -22,7 +22,9 @@ func init() {
 		Name:         "Vinereap Mentor",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEntersOrDies("Vinereap Mentor — create a Food token", effects.Do(effects.CreateToken{Template: effects.FoodToken(), N: 1})),
+			// #8834: what the death leaves.
+			effects.TriggerWithPurpose(effects.WhenThisEntersOrDies("Vinereap Mentor — create a Food token", effects.Do(effects.CreateToken{Template: effects.FoodToken(), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1}),
 		},
 	})
 }

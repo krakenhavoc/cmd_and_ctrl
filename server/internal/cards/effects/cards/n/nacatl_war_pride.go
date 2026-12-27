@@ -62,20 +62,29 @@ func nacatlWarPrideCopies(g *game.Game, item *game.StackItem) error {
 	if !ok {
 		return nil
 	}
-	tmpl.Tapped = true
-	tmpl.AttackingTarget = target
-	made, err := g.CreateTokensForEffect(item.Controller, effects.CopiedToken(tmpl), x, game.TokenEntryOptions{Tapped: true})
-	if err != nil {
-		return err
-	}
-	if len(made) == 0 {
-		return nil
-	}
-	return effects.ScheduleDelayedTrigger{
-		At:         game.StepEnd,
-		Controller: item.Controller,
-		Label:      "Nacatl War-Pride — exile the tokens",
-		Cards:      made,
-		Body:       effects.ExileListedCardsBody,
+	return effects.CreateTokensAttackingYourChoice{
+		Template: tmpl,
+		Copy:     true,
+		N:        x,
+		Tapped:   true,
+		Prefer:   target,
+		Label:    "Nacatl War-Pride",
+		Tail:     game.KeyedTail{Ref: nacatlWarPrideExile},
 	}.Apply(effects.NewContext(g, item))
 }
+
+// nacatlWarPrideExile is "exile the tokens at the beginning of the next end
+// step". An on-disk key: never renamed, never reused.
+var nacatlWarPrideExile = effects.AttackingTokensThen("attacking-tokens/nacatl-war-pride-exile-the-tokens",
+	func(ctx *effects.Context, created []uuid.UUID, _ game.KeyedTail) error {
+		if len(created) == 0 {
+			return nil
+		}
+		return effects.ScheduleDelayedTrigger{
+			At:         game.StepEnd,
+			Controller: ctx.Controller(),
+			Label:      "Nacatl War-Pride — exile the tokens",
+			Cards:      created,
+			Body:       effects.ExileListedCardsBody,
+		}.Apply(ctx)
+	})

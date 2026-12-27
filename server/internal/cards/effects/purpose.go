@@ -120,6 +120,8 @@ import (
 //     condition or kind that is not declared (#6655);
 //   - PlayerSacrifices off an upkeep trigger, and SacrificedWithout off a
 //     triggered row (#7617);
+//   - EachPlayerSacrificesX off a triggered row or without AnswerRemove,
+//     and CountersPerSacrificed without it (#8951);
 //   - CommanderGrant off the card, giving nothing, or with a Does that
 //     does not say when it fires (#8402, ADR 0251);
 //   - NeedsLandTypes off the card, or naming a word that is no land type
@@ -633,6 +635,12 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 		}
 	default:
 		fail("names an EdictPlayer this build does not know (#7595)")
+	}
+	if p.EachPlayerSacrificesX != "" && (p.EachPlayerSacrificesX != game.SacrificesCreature || slot != PurposeOnTriggered || !p.Answers.Has(game.AnswerRemove)) {
+		fail("sets EachPlayerSacrificesX off a triggered row, without AnswerRemove, or to an unknown kind of permanent — it is what a cast trigger takes for the spell's X (#8951)")
+	}
+	if p.CountersPerSacrificed < 0 || p.CountersPerSacrificed > 0 && p.EachPlayerSacrificesX == "" {
+		fail("sets CountersPerSacrificed below zero or without EachPlayerSacrificesX — it is what each permanent so sacrificed adds to the source (#8951)")
 	}
 	if p.PreventsCombatDamageOnly && !p.Answers.Has(game.AnswerPrevent) {
 		fail("sets PreventsCombatDamageOnly without AnswerPrevent — it narrows the prevent answer it sits beside (#7251)")
@@ -1207,7 +1215,8 @@ func checkResolutionMana(rm *game.ResolutionMana, slot PurposeSlot, fail func(st
 // trigger declares its rider on the card, as Mulldrifter's draws are,
 // and a modal trigger's bullet on that bullet. The one exception is a
 // discover on a row that fires at its controller's end step, which the
-// bot prices per firing (Chimil, the Inner Sun, #8388).
+// bot prices per firing (Chimil, the Inner Sun, #8388), or on its source's
+// death, which it takes off a kill of that source (Dinosaur Egg, #8831).
 func checkRiders(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	if p.Scry < 0 || p.Learn < 0 || p.Discover < 0 || p.Amass < 0 || p.RingTempts < 0 || p.Populate < 0 || p.Proliferate < 0 {
 		fail("has a negative rider (#4978)")
@@ -1215,9 +1224,12 @@ func checkRiders(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	if p.Surveil < 0 || (p.Surveil != 0 && slot != PurposeOnCard && slot != PurposeOnActivated) {
 		fail("sets Surveil below 0 or on a triggered row — it is what a spell or an activation surveils as it resolves (#7150, #6699)")
 	}
-	endStepDiscover := p.Discover != 0 && p.Fires == game.FiresYourEndStep
-	if slot == PurposeOnTriggered && (p.Scry != 0 || p.Learn != 0 || (p.Discover != 0 && !endStepDiscover) || p.Amass != 0 || p.RingTempts != 0 || p.Populate != 0 || p.Proliferate != 0) {
-		fail("declares a rider (scry, learn, discover, amass, the Ring tempting, populate, proliferate) on a triggered row, which nothing reads — an enters trigger's rider is the card's own purpose (#4978); only a your_end_step row may declare a discover (#8388)")
+	pricedDiscover := p.Discover != 0 && (p.Fires == game.FiresYourEndStep || p.Fires == game.FiresSelfDies)
+	if c := p.DiscoverCounted; c != "" && (c != game.DiscoverCountSourceToughness || slot != PurposeOnTriggered || p.Fires != game.FiresSelfDies || p.Discover != 0) {
+		fail("sets DiscoverCounted off a self_dies row, to a count other than source_toughness, or beside Discover: a counted discover has no printed number (#8831)")
+	}
+	if slot == PurposeOnTriggered && (p.Scry != 0 || p.Learn != 0 || (p.Discover != 0 && !pricedDiscover) || p.Amass != 0 || p.RingTempts != 0 || p.Populate != 0 || p.Proliferate != 0) {
+		fail("declares a rider (scry, learn, discover, amass, the Ring tempting, populate, proliferate) on a triggered row, which nothing reads — an enters trigger's rider is the card's own purpose (#4978); only a your_end_step or a self_dies row may declare a discover (#8388, #8831)")
 	}
 }
 
@@ -2696,6 +2708,19 @@ func TriggerEdictOf(who game.EdictPlayer, t game.TriggeredAbility) game.Triggere
 func TriggerUpkeepEdict(fires game.TriggerFrequency, t game.TriggeredAbility) game.TriggeredAbility {
 	t = TriggerEdictOf(game.EdictEventActor, t)
 	t.Purpose.Fires, t.Purpose.PlayerSacrifices = fires, game.SacrificesCreature
+	return t
+}
+
+// TriggerCastEdictX is TriggerEdict for "when you cast this spell, each
+// player sacrifices X creatures. This creature enters with <n> +1/+1
+// counters on it for each creature sacrificed this way" (#8951), with what
+// it takes and what the source gains declared, so a bot prices the X it
+// announces. perSacrificed is n, 0 when the source gains nothing.
+//
+//	TriggerCastEdictX(2, WhenYouCastThisSpell("Gluttonous Hellkite — each player sacrifices X creatures; ...", ...))
+func TriggerCastEdictX(perSacrificed int, t game.TriggeredAbility) game.TriggeredAbility {
+	t = TriggerEdict(t)
+	t.Purpose.EachPlayerSacrificesX, t.Purpose.CountersPerSacrificed = game.SacrificesCreature, perSacrificed
 	return t
 }
 

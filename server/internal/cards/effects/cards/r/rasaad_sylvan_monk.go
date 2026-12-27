@@ -19,8 +19,10 @@ func init() {
 		Name:         "Rasaad, Sylvan Monk",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Rasaad, Sylvan Monk — create two 2/2 green Boar creature tokens",
+			// #8834: the two 2/2s it leaves are declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Rasaad, Sylvan Monk — create two 2/2 green Boar creature tokens",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 green Boar"), N: 2})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 2, CreatureTokens: 2, CreatureTokenPower: 2, CreatureTokenToughness: 2}),
 		},
 	})
 }

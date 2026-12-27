@@ -976,7 +976,7 @@ func (g *Game) UntilYourNextUpkeepDuration(player uuid.UUID) Duration {
 	if p := g.playerByIDLocked(player); p != nil {
 		upkeeps = p.UpkeepsBegun
 	}
-	if !(g.activePlayerIDLocked() == player && g.Turn.Step == StepUntap) {
+	if !(g.IsActiveTeamPlayerLocked(player) && g.Turn.Step == StepUntap) {
 		turns++
 	}
 	return Duration{
@@ -1050,7 +1050,7 @@ func (g *Game) endOfCombatOnNextTurnPassedLocked(d Duration) bool {
 		return true
 	case p.TurnsBegun < d.ExpiresAtTurnsBegun:
 		return false
-	case g.activePlayerIDLocked() != d.Player:
+	case !g.IsActiveTeamPlayerLocked(d.Player):
 		// The stamped turn has begun and another player's turn is in
 		// progress (an extra turn taken after it): it is over.
 		return true
@@ -1151,7 +1151,7 @@ func (g *Game) inCombatPhaseLocked(turn, phase int) bool {
 // endStepOfTurnStillAheadLocked reports whether it is `player`'s own
 // turn and their end step has not begun. Caller must hold g.mu.
 func (g *Game) endStepOfTurnStillAheadLocked(player uuid.UUID) bool {
-	if player == uuid.Nil || g.activePlayerIDLocked() != player {
+	if !g.IsActiveTeamPlayerLocked(player) {
 		return false
 	}
 	return !g.stepAtOrAfterEndLocked()
@@ -1709,7 +1709,7 @@ func (g *Game) durationExpiredLocked(d Duration, endOfTurn bool) bool {
 			return true
 		}
 		if p.UpkeepsBegun == d.ExpiresAfterTurnsBegun+1 {
-			inIt := g.Turn.Step == StepUpkeep && g.activePlayerIDLocked() == d.Player
+			inIt := g.Turn.Step == StepUpkeep && g.IsActiveTeamPlayerLocked(d.Player)
 			return !inIt
 		}
 		return p.Eliminated && p.TurnsBegun >= d.ExpiresAtTurnsBegun
@@ -1724,7 +1724,7 @@ func (g *Game) durationExpiredLocked(d Duration, endOfTurn bool) bool {
 			return false
 		}
 		c, ok := g.battlefieldCardLocked(d.Pinned)
-		return ok && c.Controller == g.activePlayerIDLocked()
+		return ok && g.IsActiveTeamPlayerLocked(c.Controller)
 	case ThisTurnAndNextTurn:
 		// The next turn's cleanup step (CR 514.2), whoever's turn it is
 		// (#5718), or any turn after that one as it begins: the backstop

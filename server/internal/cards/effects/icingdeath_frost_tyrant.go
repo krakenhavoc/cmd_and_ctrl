@@ -25,8 +25,10 @@ func init() {
 		PrintedKeywords: []string{"flying", "vigilance"},
 		Purpose:         game.Purpose{Tokens: 1},
 		Triggered: []game.TriggeredAbility{
-			WhenThisDies("Icingdeath, Frost Tyrant — create Icingdeath, Frost Tongue",
+			// #8834: what the death leaves.
+			TriggerWithPurpose(WhenThisDies("Icingdeath, Frost Tyrant — create Icingdeath, Frost Tongue",
 				Do(CreateToken{Template: IcingdeathFrostTongueToken(), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1}),
 		},
 	})
 }

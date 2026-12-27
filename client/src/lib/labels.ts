@@ -3082,6 +3082,25 @@ export const LABEL_SPECS = {
     owners: ["routes/FrontPage.svelte", "routes/RequestAccess.svelte"],
     doc: "the front page's and the gate page's way in without an account: #/practice, a guest practice game when signed out",
   }),
+  backToSeat: label({
+    name: "Back to your seat",
+    kind: "text",
+    role: "link",
+    owners: ["lib/components/HeldSeatCard.svelte", "routes/Join.svelte"],
+    doc: "an invite, spectator or reclaim link opened while this browser holds a seat: the way back to it (#8869, #8870); a button when a signed-in person's seat is held through another session",
+  }),
+  giveUpSeat: dynamicLabel({
+    make: (action: "join" | "watch" | "reclaim") =>
+      `Give up that seat and ${action === "reclaim" ? "continue" : action}`,
+    stem: "Give up that seat and ",
+    match: "prefix",
+    shape: "Give up that seat and <join, watch or continue>",
+    example: ["join"],
+    kind: "text",
+    role: "button",
+    owners: ["lib/components/HeldSeatCard.svelte"],
+    doc: "the same card, for a guest seated at another table: goes on to the link's own action, which loses that seat (#8869)",
+  }),
   findAPod: label({
     name: "Find a pod",
     kind: "text",

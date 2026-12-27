@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-27T15:39:50Z,strength,claude/lucid-lamport-ys39ku@79bfef2abc,precon,4,96,0,heuristic vs heuristic-pinned

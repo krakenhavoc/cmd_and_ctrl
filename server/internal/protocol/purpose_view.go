@@ -602,6 +602,14 @@ type PurposeView struct {
 	// row makes the player whose upkeep it is sacrifice one permanent of
 	// this kind (#7617). Not an amount: Priced ignores it.
 	PlayerSacrifices string `json:"player_sacrifices,omitempty"`
+	// EachPlayerSacrificesX ("creature"): each player, the row's
+	// controller among them, sacrifices the X the source was cast for, of
+	// this kind (#8951). Not an amount: Priced ignores it.
+	EachPlayerSacrificesX string `json:"each_player_sacrifices_x,omitempty"`
+	// CountersPerSacrificed: the source enters with this many +1/+1
+	// counters for each permanent EachPlayerSacrificesX takes (#8951):
+	// Gluttonous Hellkite 2. Priced ignores it.
+	CountersPerSacrificed int `json:"counters_per_sacrificed,omitempty"`
 	// SacrificedWithout: a state trigger sacrifices its source while its
 	// controller controls no other permanent whose type line has all these
 	// words (#7617): Covetous Dragon "artifact". Priced ignores it.
@@ -960,11 +968,15 @@ type PurposeView struct {
 	// printed amounts. Scry is the cards it scries (Preordain 2), Learn
 	// the times it learns, Discover the N of its discover, Amass the N
 	// of its amass, RingTempts the times the Ring tempts its controller.
-	Scry       int `json:"scry,omitempty"`
-	Learn      int `json:"learn,omitempty"`
-	Discover   int `json:"discover,omitempty"`
-	Amass      int `json:"amass,omitempty"`
-	RingTempts int `json:"ring_tempts,omitempty"`
+	Scry     int `json:"scry,omitempty"`
+	Learn    int `json:"learn,omitempty"`
+	Discover int `json:"discover,omitempty"`
+	// DiscoverCounted: the N of a self_dies row's discover is read off its
+	// source (#8831): "source_toughness" (Dinosaur Egg). Discover is then
+	// absent.
+	DiscoverCounted string `json:"discover_counted,omitempty"`
+	Amass           int    `json:"amass,omitempty"`
+	RingTempts      int    `json:"ring_tempts,omitempty"`
 	// Populate is the times it populates (CR 701.36a) and Proliferate
 	// the times it proliferates (CR 701.34a), riders too (#7041,
 	// Cayth, Famed Mechanist's two bullets).
@@ -1073,6 +1085,9 @@ func (p *PurposeView) Priced() bool {
 	// Nor who an upkeep edict takes from, nor what a permanent needs to
 	// stay, which a creature's cast reads (#7617).
 	q.PlayerSacrifices, q.SacrificedWithout = "", ""
+	// Nor what a cast trigger takes for X, which its own price reads
+	// (#8951, cast_edict_x.go).
+	q.EachPlayerSacrificesX, q.CountersPerSacrificed = "", 0
 	// Nor when the row does something (#7573, idle_combat_rows.go).
 	q.NeedsAttackers = false
 	// Nor whose attacker it takes out of combat, which the pick reads
@@ -1159,6 +1174,9 @@ func (p *PurposeView) Priced() bool {
 	q.Surveil = 0
 	// A row's self-mill is cards the library loses, not a payoff (#7175).
 	q.SelfMills, q.SelfMillsCounted = 0, ""
+	// A discover a death gives is read by the kill's price (#8831,
+	// victim_cards.go).
+	q.DiscoverCounted = ""
 	// Nor is an opponent's, or when a row does nothing (#7613).
 	q.EmptyWhen, q.TargetMills, q.MillPlan = "", 0, false
 	// Nor is a mill of each opponent: its kill is added to the move's own
@@ -2049,6 +2067,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		UntapGrowsArtifactCreature:  p.UntapGrowsArtifactCreature,
 		SelfMills:                   p.SelfMills,
 		SelfMillsCounted:            string(p.SelfMillsCounted),
+		DiscoverCounted:             string(p.DiscoverCounted),
 		ShieldsController:           p.ShieldsController,
 		StripsProtection:            p.StripsProtection,
 		LosesLifeTargetManaValue:    p.LosesLifeTargetManaValue,
@@ -2212,6 +2231,8 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		GainLifeThatMuch:            p.GainLifeThatMuch,
 		DrawerLosesLife:             p.DrawerLosesLife,
 		PlayerSacrifices:            p.PlayerSacrifices,
+		EachPlayerSacrificesX:       p.EachPlayerSacrificesX,
+		CountersPerSacrificed:       p.CountersPerSacrificed,
 		SacrificedWithout:           p.SacrificedWithout,
 		SacrificerPoison:            p.SacrificerPoison,
 		OwnReturnDraws:              p.OwnReturnDraws,

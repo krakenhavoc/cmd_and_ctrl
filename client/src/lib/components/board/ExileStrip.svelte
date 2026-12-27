@@ -86,7 +86,15 @@
   import { requestCastAnyway } from "../../castAnyway";
   import type { CastSourceZone } from "../../targeting";
   import type { Legality } from "../../timing";
-  import { NO_LEGAL_ACTIONS, type LegalActions } from "../../legalActions";
+  import {
+    handHasAction,
+    hasPips,
+    NO_LEGAL_ACTIONS,
+    NO_PIPS,
+    readyPips,
+    type LegalActions,
+  } from "../../legalActions";
+  import { openAbilityPopover, popoverSurface } from "../../abilityPopover";
   import { L } from "../../labels";
 
   interface Props {
@@ -139,11 +147,25 @@
   // card(s)` (labels.ts commandZone).
   const viewerSeat = $derived(view.seats.find((s) => s.id === viewerID));
   // A commander's abilities that work from the command zone, wired to
-  // Board's announce chain, or undefined when it has none.
+  // Board's announce chain, or undefined when it has none, and while a cost
+  // sheet is open (#8886).
   function activateFor(e: CastStripEntry): ((abilityIndex: number) => void) | undefined {
-    if (e.zone !== "command" || !onActivateAbility) return undefined;
+    if ($playsHeld || e.zone !== "command" || !onActivateAbility) return undefined;
     if ((e.card.zone_abilities ?? []).length === 0) return undefined;
     return (abilityIndex: number) => onActivateAbility(e.card, abilityIndex);
+  }
+  // The hand's rule (#3280, ADR 0105 §2) for a commander: one that cannot
+  // be cast right now but has an ability the server would take from the
+  // command zone (Derevi, commander ninjutsu) is not dimmed, and a plain
+  // click opens its popover. One that CAN be cast keeps its click as the
+  // cast; the pip and the right-click lead to the ability.
+  const surface = popoverSurface();
+  function canOpenMenu(e: CastStripEntry): boolean {
+    return activateFor(e) !== undefined && handHasAction(legalGate, e.card.instance_id);
+  }
+  function slotTitle(e: CastStripEntry, reason: string | undefined): string | undefined {
+    if (!canOpenMenu(e)) return reason;
+    return reason ? `${reason}. Click for its other abilities.` : "Click for its other abilities.";
   }
   // ADR 0105: what the server's move list says the viewer can cast
   // from exile this instant, mana included. The chip's cyan count, and
@@ -534,6 +556,8 @@
 {#snippet slot(e: CastStripEntry)}
   {@const leg = legalityFor(e)}
   {@const badge = castStripBadge(e)}
+  {@const acts = !leg.legal && canOpenMenu(e)}
+  {@const pips = activateFor(e) ? readyPips(legal, e.card, "command") : NO_PIPS}
   <!-- #8522: a signature spell's own tax, beside it (ADR 0249 rule 5).
        The price tag is the total; this chip is the part of it that is
        the spell's tax, which the Oathbreaker's does not share. -->
@@ -549,10 +573,10 @@
     class:drag-source={dragging && dragCardID === e.card.instance_id}
     onpointerdown={dragEnabled ? (ev) => onSlotPointerDown(ev, e) : undefined}
     onclickcapture={dragEnabled ? onSlotClickCapture : undefined}
-    class:blocked={!leg.legal}
+    class:blocked={!leg.legal && !acts}
     class:later={e.state === "later"}
     class:castable={leg.legal}
-    title={leg.legal ? undefined : leg.reason}
+    title={leg.legal ? undefined : slotTitle(e, leg.reason)}
   >
     <!-- #2396: .rise lifts the card on hover; the slot stays put. -->
     <div class="rise">
@@ -560,17 +584,22 @@
         <Card
           card={e.card}
           showManaCost={badge === null}
-          ready={!$playsHeld && legal.castableFrom(e.card.instance_id, e.zone)}
+          {pips}
+          ready={!$playsHeld && (legal.castableFrom(e.card.instance_id, e.zone) || hasPips(pips))}
           readyZone={e.zone}
           {legal}
-          onClick={leg.legal && onCastCard ? () => cast(e) : undefined}
+          onClick={leg.legal && onCastCard
+            ? () => cast(e)
+            : acts
+              ? () => openAbilityPopover(e.card.instance_id, surface)
+              : undefined}
           onCastAnyway={castAnywayHere(e) ? () => castAnyway(e) : undefined}
           castAnywayBlocked={castAnywayHere(e)
             ? $playsHeld
               ? PLAYS_HELD_REASON
               : castStripCastAnywayBlocked(e, view, viewerID)
             : ""}
-          onActivateAbility={$playsHeld ? undefined : activateFor(e)}
+          onActivateAbility={activateFor(e)}
           {sorcerySpeedBlocked}
           {legalGate}
         />

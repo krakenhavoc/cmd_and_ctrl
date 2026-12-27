@@ -21,8 +21,10 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Tokens: 1},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Discordant Piper — create a 0/1 white Goat",
+			// #8834: the 0/1 it leaves is declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Discordant Piper — create a 0/1 white Goat",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("0/1 white Goat"), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 0, CreatureTokenToughness: 1}),
 		},
 	})
 }

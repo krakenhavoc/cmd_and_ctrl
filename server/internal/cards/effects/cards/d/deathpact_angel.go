@@ -27,8 +27,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Deathpact Angel — create a 1/1 white and black Cleric creature token with the return ability",
+			// #8834: the Cleric it leaves is declared.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Deathpact Angel — create a 1/1 white and black Cleric creature token with the return ability",
 				effects.Do(effects.CreateToken{Template: effects.OldB416ClericToken(), N: 1})),
+				game.Purpose{Fires: game.FiresSelfDies, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1}),
 		},
 	})
 }

@@ -63,11 +63,7 @@ func rashmiFirstSpellOnYourTurn(ev game.Event, source *game.Card, g *game.Game) 
 	if ev.Kind != game.EventCast || ev.Actor != source.Controller {
 		return false
 	}
-	active := g.Seats[g.Turn.ActiveSeat]
-	if active == nil || active.ID != source.Controller {
-		return false
-	}
-	return g.CastTallyFor(source.Controller).Total == 1
+	return effects.IsYourTurn(g, source.Controller) && g.CastTallyFor(source.Controller).Total == 1
 }
 
 const rashmiName = "Rashmi and Ragavan"

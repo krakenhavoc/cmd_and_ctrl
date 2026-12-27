@@ -170,7 +170,7 @@ func (g *Game) payToCancelOpenLocked(dt *DelayedTrigger) bool {
 	if !dt.PayToCancel.NextTurnOnly {
 		return true
 	}
-	return g.activePlayerIDLocked() == dt.PayToCancel.Player && g.Turn.Seq >= dt.NotBeforeSeq
+	return g.IsActiveTeamPlayerLocked(dt.PayToCancel.Player) && g.Turn.Seq >= dt.NotBeforeSeq
 }
 
 func payToCancelWhat(dt *DelayedTrigger) string {

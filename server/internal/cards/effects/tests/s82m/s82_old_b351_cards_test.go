@@ -320,7 +320,7 @@ func TestOldB351AscendancyMakesATappedAttackingGoblinPerNontokenAttackerAndSacri
 	token := effectstest.PushToken(g, me.ID, effects.TokenCard("1/1 white Warrior"))
 	effectstest.AdvanceTo(t, g, game.StepBeginCombat)
 	effectstest.DeclareAttack(t, g, opp.ID, a, b, token)
-	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.PassAndSettleAttackSplit(t, g, me.ID)
 	n, tapped := effectstest.CountTokensNamed(g, me.ID, "Goblin")
 	if n != 2 || tapped != 2 {
 		t.Fatalf("%d Goblin tokens (%d tapped), want 2 tapped (one per nontoken attacker, none for the token)", n, tapped)
