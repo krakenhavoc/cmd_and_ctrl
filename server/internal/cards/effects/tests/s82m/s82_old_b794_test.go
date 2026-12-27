@@ -198,6 +198,7 @@ func TestOldB794EmberwildeCaliphMakesYouLoseLifeForDamageItDeals(t *testing.T) {
 	c := effectstest.BlbB1Push(g, me.ID, "Emberwilde Caliph", "Creature — Djinn", oldB794Caliph, 4, 4)
 	before := effectstest.LifeOf(g, me.ID)
 	effectstest.P2Ping(t, g, c, opp.ID, 4)
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	if got := effectstest.LifeOf(g, me.ID); got != before-4 {
 		t.Errorf("life %d, want %d", got, before-4)

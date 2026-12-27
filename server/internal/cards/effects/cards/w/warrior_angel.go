@@ -12,8 +12,8 @@ import (
 //	"Flying
 //	 Whenever this creature deals damage, you gain that much life."
 //
-// Exalted Angel's reading of "deals damage": each damage event the Angel is
-// the source of, with the amount actually dealt.
+// Exalted Angel's reading of "deals damage": one trigger for all the damage the Angel
+// deals at one time, with the amount actually dealt.
 //
 // No simplification.
 func init() {
@@ -27,7 +27,8 @@ func init() {
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return ev.Amount > 0 && ev.Source == source.InstanceID
 			},
-			Key: "Warrior Angel — you gain that much life",
+			Key:        "Warrior Angel — you gain that much life",
+			AtBatchEnd: effects.ThatMuchDamageDealtAtLeast(1),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.GainLife{Player: item.Controller, Amount: item.Trigger.Event.Amount}.Apply(effects.NewContext(g, item))
 			},

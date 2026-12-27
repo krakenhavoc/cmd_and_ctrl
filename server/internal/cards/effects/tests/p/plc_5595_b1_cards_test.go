@@ -670,6 +670,7 @@ func TestPlcB1VampiricLinkGainsTheDamageDealt(t *testing.T) {
 	effectstest.Enchant(t, g, "Vampiric Link", plcB1VampiricLinkOracle, mine)
 	life := me.Life
 	effectstest.EmitNoncombatDamage(g, mine, theirs, 2)
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	if got := me.Life - life; got != 2 {
 		t.Errorf("gained %d life, want 2", got)

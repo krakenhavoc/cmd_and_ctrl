@@ -12,9 +12,9 @@ import (
 //	"Whenever a creature you control deals combat damage, you gain that much
 //	 life."
 //
-// One trigger per creature per damage event, to a player, creature or any
-// other recipient; the life is the amount that creature dealt (the event's
-// Amount, after prevention), gained by Noble Purpose's controller.
+// One trigger per creature for the combat damage it deals at one time, to
+// players, creatures and any other recipient together; the life is that
+// total (after prevention), gained by Noble Purpose's controller.
 //
 // No simplification.
 func init() {
@@ -23,10 +23,10 @@ func init() {
 		Name:         "Noble Purpose",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OnCombatDamage(effects.OldB610YourCreatureDealtCombatDamage, "Noble Purpose — you gain that much life",
+			effects.WithAtBatchEnd(effects.OnCombatDamage(effects.OldB610YourCreatureDealtCombatDamage, "Noble Purpose — you gain that much life",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.GainLife{Player: item.Controller, Amount: item.Trigger.Event.Amount}.Apply(effects.NewContext(g, item))
-				}),
+				}), effects.ThatMuchDamageDealtAtLeast(1)),
 		},
 	})
 }

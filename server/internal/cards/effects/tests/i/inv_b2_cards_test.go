@@ -115,16 +115,19 @@ func TestInvB2HornedCheetahGainsLifeForAnyDamageItDeals(t *testing.T) {
 	theirs := effectstest.SeedBear(g, opp.ID)
 	before := me.Life
 	effectstest.EmitNoncombatDamage(g, cheetah, theirs, 2)
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	if got := me.Life - before; got != 2 {
 		t.Errorf("damage to a creature gained %d life, want 2", got)
 	}
 	effectstest.DealCombatDamageToPlayer(g, cheetah, opp.ID, 2)
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	if got := me.Life - before; got != 4 {
 		t.Errorf("combat damage to a player brought the gain to %d, want 4", got)
 	}
 	effectstest.EmitNoncombatDamage(g, theirs, cheetah, 2)
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	if got := me.Life - before; got != 4 {
 		t.Errorf("damage dealt TO the Cheetah gained life: total %d, want 4", got)

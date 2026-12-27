@@ -145,11 +145,13 @@ func TestD028GuiltyConscienceHurtsTheCreatureForWhatItDeals(t *testing.T) {
 	other := effectstest.B12Creature(g, me.ID, "Other", "Creature — Bear", 2, 5)
 	effectstest.AuraCast(t, g, "Guilty Conscience", d028Guilty, bear)
 	g.WithWriteLock(func() { _ = g.DealDamageToPlayerForEffect(other, opp.ID, 3) })
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	if got := effectstest.DamageMarkedOn(g, bear); got != 0 {
 		t.Errorf("the enchanted creature took %d from another creature's damage", got)
 	}
 	g.WithWriteLock(func() { _ = g.DealDamageToPlayerForEffect(bear, opp.ID, 3) })
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	if got := effectstest.DamageMarkedOn(g, bear); got != 3 {
 		t.Errorf("the enchanted creature took %d, want 3", got)

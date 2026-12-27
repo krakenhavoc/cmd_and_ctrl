@@ -77,6 +77,7 @@ func TestD042DoubtlessOneCountsEveryClericAndGainsTheDamage(t *testing.T) {
 	}
 	life := me.Life
 	effectstest.P2Ping(t, g, one, opp.ID, 3)
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	if me.Life != life+3 {
 		t.Errorf("life %d -> %d, want +3 (it dealt 3)", life, me.Life)
