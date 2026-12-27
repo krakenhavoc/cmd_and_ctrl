@@ -69,6 +69,10 @@ func (st *state) chaosValue(cfg Config) (float64, bool) {
 			if controller == st.me && strings.Contains(strings.ToLower(r.Label), planeDiscardsHandWords) {
 				v -= st.w.Hand * float64(len(st.seatHand()))
 			}
+			// #8337 (chaos_edict.go): an edict on every player.
+			if cfg.PriceChaosEdicts {
+				v += st.chaosEdictValue(cfg, &r)
+			}
 		}
 	}
 	return v, seen

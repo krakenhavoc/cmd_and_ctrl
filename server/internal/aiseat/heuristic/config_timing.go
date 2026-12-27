@@ -325,6 +325,13 @@ type TimingConfig struct {
 	// chaos only when it is worth keeping. Off in BaselineConfig and
 	// `heuristic-without:PriceChaosRows`.
 	PriceChaosRows bool
+	// PriceChaosEdicts adds, under PriceChaosRows, a chaos row that is an
+	// edict on every player (The Pit's "each player sacrifices a
+	// nonartifact creature", #8337): each live opponent gives up its
+	// cheapest creature that qualifies and the bot its own
+	// (chaos_edict.go). Off in BaselineConfig and
+	// `heuristic-without:PriceChaosEdicts`, such a row is worth 0, unread.
+	PriceChaosEdicts bool
 	// ActivationsWaitOffTurn holds, in the bot's own main phase, an
 	// instant-speed activation that costs no mana and gives nothing usable
 	// this turn: a card-flow row (scry, surveil, draw) with no mana or land
@@ -480,6 +487,8 @@ func timingDefaults(c *TimingConfig) {
 	// #8328: and a paid roll with the mana the turn would lose.
 	c.RollSpareManaDie = true
 	c.PriceChaosRows = true
+	// #8337: and a chaos edict on every player (The Pit).
+	c.PriceChaosEdicts = true
 	// #7217: free activations wait for a later window.
 	c.ActivationsWaitOffTurn = true
 	c.LeftoverKeepsTreasures = true
@@ -606,6 +615,7 @@ func timingBaseline(c *TimingConfig) {
 	c.RollDieBeforeHold = false
 	c.RollSpareManaDie = false
 	c.PriceChaosRows = false
+	c.PriceChaosEdicts = false
 	c.ActivationsWaitOffTurn = false
 	c.LeftoverKeepsTreasures = false
 	c.LeftoverTreasureBuysMana = false
