@@ -541,6 +541,8 @@ as the departed player's turn would have begun
   by consequence — `QueueChoiceForEffect` refuses a departed chooser and
   the trigger queue drops a departed controller's abilities — and has no
   test of its own.
+  (2026-12-27: 800.4b's control half is enforced where a control change is
+  registered, `controlChangeBarredLocked`, and tested.)
 
 ## Amendment — 2026-09-18: CR 800.4f's consequence, and the drop-action column (#961)
 

@@ -439,3 +439,23 @@ func TestGameEndingDepartureKeepsTheFinalBoard(t *testing.T) {
 		t.Error("the board the game ended on was swept")
 	}
 }
+
+// CR 800.4b: nothing changes to the control of a player who has left. The
+// permanent stays with whoever has it.
+func TestDepartedPlayerGainsNoControl(t *testing.T) {
+	g := newFourPlayerActiveGame(t)
+	a, b := g.Seats[0], g.Seats[1]
+	bear := pushKeywordCreature(t, g, a, 2, 2)
+	if err := g.Concede(b.ID); err != nil {
+		t.Fatal(err)
+	}
+	g.WithWriteLock(func() {
+		if g.GainControlForEffect(bear, bear, b.ID, IndefiniteDuration(), "gain control") {
+			t.Error("a control change to a departed player was registered")
+		}
+		g.RecomputeLayersIfStaleLocked()
+	})
+	if c := findBattlefieldCard(g, bear); c == nil || c.Controller != a.ID {
+		t.Error("the creature is not still on the battlefield under A")
+	}
+}
