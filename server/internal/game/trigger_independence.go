@@ -1929,6 +1929,9 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 			if sameTapOfOneTarget(items[i], items[j], &accs[i], &accs[j]) {
 				continue
 			}
+			if sameKeywordOnOneSubject(items[i], items[j], &accs[i], &accs[j]) {
+				continue
+			}
 			if w := g.accessesConflictLocked(&accs[i], &accs[j], eliminable, statics); w.reason != "" {
 				return w
 			}
@@ -2929,6 +2932,52 @@ func sameTapOfOneTarget(a, b *StackItem, aa, ba *triggerAccess) bool {
 		a.Controller == b.Controller && a.Label == b.Label &&
 		len(a.Targets) == 1 && reflect.DeepEqual(a.Targets, b.Targets) &&
 		reflect.DeepEqual(a.Params, b.Params)
+}
+
+// sameKeywordOnOneSubject reports two items of one ability, under one
+// controller, with no targets, that do nothing but give the same object
+// the same keywords until end of turn (FootprintKeywordOnSubject): two
+// Rapid Augmenters' "it gains haste until end of turn" on one entering
+// token (#8674). Each registers the same layer-6 record on that object
+// whichever resolves first, so the object ends the batch with the same
+// abilities either way. The object is the same entering object (its
+// snapshot's ID and epoch) or, on an attack, the same declared attacker.
+//
+// They must be one ability: two different grants (haste and menace, say)
+// still commute, but their labels and records differ, and nothing here
+// compares keyword lists. A second step or a "you may" is another write
+// or a decision, so neither is covered. What another item reads or writes
+// of the object is that pair's own conflict.
+func sameKeywordOnOneSubject(a, b *StackItem, aa, ba *triggerAccess) bool {
+	return keywordOnSubjectOnly(aa) && keywordOnSubjectOnly(ba) &&
+		a.Body == CatalogTriggeredBodyKey && a.Body == b.Body &&
+		a.Controller == b.Controller && a.Label == b.Label &&
+		len(a.Targets) == 0 && len(b.Targets) == 0 &&
+		reflect.DeepEqual(a.Params, b.Params) &&
+		sameTriggerSubject(a.Trigger, b.Trigger)
+}
+
+// keywordOnSubjectOnly reports an item whose whole footprint is one
+// FootprintKeywordOnSubject step it resolves without a decision.
+func keywordOnSubjectOnly(a *triggerAccess) bool {
+	return !a.optional && len(a.steps) == 1 && a.steps[0].Kind == FootprintKeywordOnSubject
+}
+
+// sameTriggerSubject reports two triggering events that name one object
+// the way FootprintKeywordOnSubject reads it: on an attack the declared
+// attacker, on an entry the entering object's ID and epoch (CR 400.7).
+func sameTriggerSubject(a, b *TriggerContext) bool {
+	if a == nil || b == nil || a.Event.Kind != b.Event.Kind {
+		return false
+	}
+	switch a.Event.Kind {
+	case EventAttack:
+		return a.Event.CardID != uuid.Nil && a.Event.CardID == b.Event.CardID
+	case EventETB:
+		return a.Object != nil && b.Object != nil &&
+			a.Object.ID == b.Object.ID && a.Object.Epoch == b.Object.Epoch
+	}
+	return false
 }
 
 // tapsOnly reports an item whose whole footprint is one
