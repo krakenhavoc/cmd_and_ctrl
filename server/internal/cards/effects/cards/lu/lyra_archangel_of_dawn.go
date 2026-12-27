@@ -26,7 +26,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverYouGainLife("Lyra, Archangel of Dawn — a +1/+1 counter on each Angel you control", effects.RfCreatureCPutCounterOnEachAngel),
+			effects.WheneverYouGainLife("Lyra, Archangel of Dawn — a +1/+1 counter on each Angel you control", effects.Do(effects.CounterOnEachOfTypeYouControl{Subtype: "Angel"})),
 		},
 	})
 }

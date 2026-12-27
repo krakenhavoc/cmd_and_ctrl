@@ -903,6 +903,13 @@ type FootprintStep struct {
 	// Bond: "target opponent loses that much life"; #8298, Elenda, the
 	// Dusk Rose: "X tokens, where X is Elenda's power"). N is unused.
 	AmountFromItem bool
+	// AmountFromEvent marks a FootprintCounterOnSource step whose count
+	// is the triggering event's Amount ("put that many +1/+1 counters on
+	// this creature" on a gain of life, Ageless Entity, #8726). The
+	// event is fixed as the trigger is put on the stack, so the count is
+	// a constant of the item, as AmountFromItem's is. N is unused. An
+	// item with no triggering event is refused.
+	AmountFromEvent bool
 	// TokenNonland marks a FootprintCreateToken step whose template is
 	// known not to be a land: it has a type line, and land is not on it.
 	// The zero value is the conservative one (the token might be a
@@ -2296,10 +2303,11 @@ func pumpsCommuteOn(a, b *triggerAccess, id uuid.UUID) bool {
 
 // plusCounterSteps are the steps that do nothing but put N +1/+1
 // counters on permanents: their source, each creature their controller
-// controls, or their target. Each emits EventCounterPlaced, which the
-// reactor rules read apart.
+// controls (of a creature type, #8726), or their target. Each emits
+// EventCounterPlaced, which the reactor rules read apart.
 var plusCounterSteps = map[FootprintKind]bool{
-	FootprintCounterOnSource: true, FootprintCounterOnEachCreature: true, FootprintCounterOnTargets: true,
+	FootprintCounterOnSource: true, FootprintCounterOnEachCreature: true, FootprintCounterOnEachSubtype: true,
+	FootprintCounterOnTargets: true,
 }
 
 // plusCounterOnlyAccess reports an item whose every step is a
@@ -2309,7 +2317,7 @@ func plusCounterOnlyAccess(a *triggerAccess) bool {
 		return false
 	}
 	for _, s := range a.steps {
-		if !plusCounterSteps[s.Kind] || s.Counter != CounterPlusOne || s.N <= 0 {
+		if !plusCounterSteps[s.Kind] || s.Counter != CounterPlusOne || (s.N <= 0 && !s.AmountFromEvent) {
 			return false
 		}
 	}
@@ -3580,6 +3588,13 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		if s.Kind == FootprintDoubleCountersOnSource && s.Counter == "" {
 			return false
 		}
+		n := s.N
+		if s.AmountFromEvent {
+			if s.Kind != FootprintCounterOnSource || t.Trigger == nil {
+				return false
+			}
+			n = t.Trigger.Event.Amount
+		}
 		a.countersOn[t.SourceCardID] = true
 		a.reads[t.SourceCardID] = true
 		if z := g.findCardZoneLocked(t.SourceCardID); z != nil && z.Kind == ZoneBattlefield {
@@ -3588,7 +3603,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 				if a.sourceCounters == nil {
 					a.sourceCounters = map[string]int{}
 				}
-				a.sourceCounters[s.Counter] += max(s.N, 1)
+				a.sourceCounters[s.Counter] += max(n, 1)
 			}
 		}
 		a.emit(EventCounterPlaced)

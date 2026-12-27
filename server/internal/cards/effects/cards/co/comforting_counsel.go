@@ -31,9 +31,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverYouGainLife("Comforting Counsel — put a growth counter on it",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.AddCounter{Target: item.SourceCardID, Kind: "growth", N: 1}.Apply(effects.NewContext(g, item))
-				}),
+				effects.Do(effects.CounterOnThis{Kind: "growth", N: 1})),
 		},
 		Static: []game.StaticAbility{anthem},
 	})

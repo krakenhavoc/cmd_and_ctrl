@@ -66,10 +66,15 @@ func TestPlusCountersCommuteOnlyForPlusCounterOnlyItems(t *testing.T) {
 		a.reads[id] = true
 		return &a
 	}
-	for _, k := range []FootprintKind{FootprintCounterOnSource, FootprintCounterOnEachCreature, FootprintCounterOnTargets} {
+	for _, k := range []FootprintKind{FootprintCounterOnSource, FootprintCounterOnEachCreature, FootprintCounterOnEachSubtype, FootprintCounterOnTargets} {
 		if !plusCountersCommuteOn(counter(k), counter(FootprintCounterOnEachCreature), id) {
 			t.Errorf("%s beside a counter on each creature: a tie", k)
 		}
+	}
+	thatMany := counter(FootprintCounterOnSource)
+	thatMany.steps[0] = FootprintStep{Kind: FootprintCounterOnSource, Counter: CounterPlusOne, AmountFromEvent: true}
+	if !plusCountersCommuteOn(thatMany, counter(FootprintCounterOnEachCreature), id) {
+		t.Error("that many +1/+1 counters beside a counter on each creature: a tie")
 	}
 	for name, b := range map[string]func() *triggerAccess{
 		"a -1/-1 counter": func() *triggerAccess {
@@ -83,6 +88,13 @@ func TestPlusCountersCommuteOnlyForPlusCounterOnlyItems(t *testing.T) {
 			return a
 		},
 		"a doubling": func() *triggerAccess { return counter(FootprintDoubleCountersOnSource) },
+		// #8726: "that many" counters still count as +1/+1 counters, but
+		// a zero N declared without the event amount is no step.
+		"a counter of no size": func() *triggerAccess {
+			a := counter(FootprintCounterOnSource)
+			a.steps[0].N = 0
+			return a
+		},
 		"a rules-bearing permanent": func() *triggerAccess {
 			a := counter(FootprintCounterOnSource)
 			a.rules = true

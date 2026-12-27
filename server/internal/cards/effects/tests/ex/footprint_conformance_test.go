@@ -228,6 +228,8 @@ var footprintConformanceCases = map[string]conformanceCase{
 	// #8616: Salinae's copy of an artifact spell, resolved into its token.
 	"CopyTriggeringSpell": {step: effects.CopyTriggeringSpell{Size: 1, Subtype: "Fish"}, copies: true},
 	"CounterOnThis":       {step: effects.CounterOnThis{Kind: game.CounterPlusOne, N: 2}},
+	// #8726: Ageless Entity's "that many", here the triggering event's 2.
+	"CounterOnThisThatMany": {step: effects.CounterOnThisThatMany{Kind: game.CounterPlusOne}, damaged: true},
 	// #8576: Earthbender Ascension's "When you do, if it has four or more
 	// quest counters on it", on a source with two: the step is declared
 	// only while it can't make its reflexive trigger, so it does nothing.

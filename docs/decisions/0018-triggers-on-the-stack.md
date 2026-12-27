@@ -9070,3 +9070,47 @@ No snapshot, wire or closure-field change.
 - `effects/tests/ex/footprint_conformance_test.go`: a case for each new step and for `Manifest`.
 
 **Back-out.** Restoring the five closures and dropping `Manifest.Footprint` brings the prompts back.
+
+## Amendment 2026-12-27 (ninety-eighth) — "that many" counters on the source, and counters on each creature of a type commute (#8726) · Accepted · S75
+
+The trig100 audit (#8726) paired every "whenever you gain life" row with Ajani's Pridemate and every death payoff with
+Blood Artist. Its +1/+1 counter rows asked "The game can't yet compare X's trigger with the others", because each put
+its counters with a closure, though steps for most of them already existed.
+
+1. **Five rows declare existing steps.** Lyra, Archangel of Dawn (Angels), Minwu, White Mage (Clerics) and Citizen V,
+   Helmut Zemo (Villains) are `CounterOnEachOfTypeYouControl` (the thirty-eighth amendment's
+   `FootprintCounterOnEachSubtype`), which reads the creature type as the source's text names it (CR 612.2).
+   Excalbian Gamemaster's death trigger is `CounterOnChosenTarget` (#8089). Exemplar of Light's and Comforting
+   Counsel's counter on themselves are `CounterOnThis`.
+2. **"That many" on the source.** `FootprintStep.AmountFromEvent` marks a `FootprintCounterOnSource` step whose count
+   is the triggering event's amount. The event is fixed as the trigger is put on the stack, so, like `AmountFromItem`,
+   the count is a constant of the item; it is what the item adds to its source's known counters
+   (`ownCounterThresholdCrossedLocked`). An item with no triggering event is refused. `effects.CounterOnThisThatMany`
+   declares it: Ageless Entity ("put that many +1/+1 counters on this creature" on a gain) and Selfless Squire (on
+   prevented damage), with the same placements as the closure they shared.
+3. **Counters on each creature of a type commute.** `FootprintCounterOnEachSubtype` joins the ninety-third
+   amendment's `plusCounterSteps`: it only puts +1/+1 counters, as `FootprintCounterOnEachCreature` does, so beside
+   another +1/+1-counter-only item the two sum the same on a creature they both reach. Lyra beside Archangel of Thune
+   (both Angels), Minwu beside Archangel, and Citizen V beside Archangel asked "These triggers both change X".
+
+What still asks, on purpose: Exemplar of Light, whose "whenever you put one or more +1/+1 counters on this creature"
+draw is fired mid-batch by its own counter item (a reactor); Comforting Counsel, whose anthem reads its own growth
+counters and reaches every creature its controller controls, so a counter on it changes the rules every item resolves
+under; and Minwu beside Voice of the Blessed at three counters, which carries Voice across its four-counter threshold
+by an amount the check doesn't bound for Voice.
+
+No snapshot, wire or closure-field change. The rows keep their labels, so a saved item of each resolves under its
+catalog ref as before.
+
+### Tests
+
+- `effects/tests/to/trigger_order_lifegain_counters_8726_test.go`: Ageless Entity, Lyra, Minwu and Citizen V beside
+  Pridemate or Archangel of Thune, and Excalbian Gamemaster beside Blood Artist as a creature dies, give no prompt and
+  leave the counters the printed text gives. Each asked on develop. Exemplar and Counsel still ask, each for its own
+  reason; Minwu beside Voice at three counters still asks.
+- `game/trigger_pumps_commute_8683_test.go`: the subtype step and an `AmountFromEvent` step commute; a counter step of
+  no size does not.
+- `footprint_conformance_test.go`'s `CounterOnThisThatMany` case.
+
+**Back-out.** Restoring the rows' closures and dropping `FootprintCounterOnEachSubtype` from `plusCounterSteps` brings
+the prompts back.

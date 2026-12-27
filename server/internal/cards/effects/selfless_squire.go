@@ -35,7 +35,7 @@ func init() {
 					return PreventDamageFromSource{Protect: ShieldYou}.Apply(NewContext(g, item))
 				}),
 			WheneverDamageToYouIsPrevented("Selfless Squire — put that many +1/+1 counters on it",
-				SelflessSquireCounters),
+				Do(CounterOnThisThatMany{Kind: game.CounterPlusOne})),
 		},
 	})
 }
@@ -43,8 +43,5 @@ func init() {
 // selflessSquireCounters is "put that many +1/+1 counters on this
 // creature": the damage the triggering application prevented.
 func SelflessSquireCounters(g *game.Game, item *game.StackItem) error {
-	if item.Trigger == nil || item.Trigger.Event.Amount <= 0 || !SourceIsStillThisPermanent(g, item) {
-		return nil
-	}
-	return CounterOnThis{Kind: game.CounterPlusOne, N: item.Trigger.Event.Amount}.Apply(NewContext(g, item))
+	return CounterOnThisThatMany{Kind: game.CounterPlusOne}.Apply(NewContext(g, item))
 }

@@ -29,7 +29,7 @@ func init() {
 		PrintedKeywords: []string{"lifelink"},
 		Triggered: []game.TriggeredAbility{
 			WheneverYouGainLife("Citizen V, Helmut Zemo — put a +1/+1 counter on each Villain you control",
-				Do(Instruction(Msc5CounterOnEachVillain))),
+				Do(CounterOnEachOfTypeYouControl{Subtype: "Villain"})),
 		},
 	})
 }

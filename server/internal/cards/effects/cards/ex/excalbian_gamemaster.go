@@ -36,7 +36,7 @@ func init() {
 				}))),
 			effects.TriggerWithPurpose(effects.Targeting(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B16SelfOrAnotherCreatureYouControlDied(ev, source, g)
-			}, "Excalbian Gamemaster — put a +1/+1 counter on target creature you control", effects.PlusOneCounterOnTheTarget),
+			}, "Excalbian Gamemaster — put a +1/+1 counter on target creature you control", effects.Do(effects.CounterOnChosenTarget{Kind: game.CounterPlusOne, N: 1})),
 				effects.TargetCreature("target creature you control", effects.YouControl())), game.Purpose{DeathPayoff: true}),
 		},
 	})

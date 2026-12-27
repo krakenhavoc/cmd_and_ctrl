@@ -26,7 +26,7 @@ func init() {
 		PrintedKeywords: []string{"vigilance", "lifelink"},
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverYouGainLife("Minwu, White Mage — put a +1/+1 counter on each Cleric you control",
-				effects.PutAPlusOneCounterOnEachYouControl(effects.Subtype("Cleric"))),
+				effects.Do(effects.CounterOnEachOfTypeYouControl{Subtype: "Cleric"})),
 		},
 	})
 }

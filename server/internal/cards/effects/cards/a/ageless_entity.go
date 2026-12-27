@@ -25,7 +25,7 @@ func init() {
 		Name:         "Ageless Entity",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverYouGainLife("Ageless Entity — put that many +1/+1 counters on this creature", effects.SelflessSquireCounters),
+			effects.WheneverYouGainLife("Ageless Entity — put that many +1/+1 counters on this creature", effects.Do(effects.CounterOnThisThatMany{Kind: game.CounterPlusOne})),
 		},
 	})
 }
