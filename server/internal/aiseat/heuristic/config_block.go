@@ -815,6 +815,14 @@ type BlockConfig struct {
 	// `heuristic-without:BlockChargesCommanderRecast`) Stella Lee, cast
 	// three times, chumped a 4/4 to keep Ugin on 1 loyalty.
 	BlockChargesCommanderRecast bool
+	// BlockNextAttackTrampleWaits keeps BlockNextAttack's desperate price
+	// off a chump by spare tokens in front of a trampler that kills
+	// nothing and leaves some of its damage connecting, unless the bot's
+	// free blockers can grow it into a kill or its spare tokens outnumber
+	// the opponents' creatures (block_trample_waits.go, #8840). Off (the
+	// baseline and `heuristic-without:BlockNextAttackTrampleWaits`) four
+	// Warrior 1/1s chump a 12/12 trampler for 1 life each at 26.
+	BlockNextAttackTrampleWaits bool
 }
 
 // blockDefaults sets the shipped values.
@@ -1039,6 +1047,9 @@ func blockDefaults(c *BlockConfig) {
 	c.PumpKillsAfterBlocks = true
 	// #8815: a commander lost blocking costs its recast.
 	c.BlockChargesCommanderRecast = true
+	// #8840: a token keeps for later the trampler's chump it makes as well
+	// then.
+	c.BlockNextAttackTrampleWaits = true
 }
 
 // blockBaseline turns off what BaselineConfig leaves out.
@@ -1163,4 +1174,5 @@ func blockBaseline(c *BlockConfig) {
 	c.BlockPumpKills = false
 	c.PumpKillsAfterBlocks = false
 	c.BlockChargesCommanderRecast = false
+	c.BlockNextAttackTrampleWaits = false
 }

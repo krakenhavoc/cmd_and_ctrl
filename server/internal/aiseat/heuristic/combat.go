@@ -1762,7 +1762,9 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 					if len(have) == 0 {
 						reason = "chump to survive"
 					}
-				case nextLethal && (allSpareTokens(adding) || p.allCashed(st, adding)):
+				case nextLethal && (allSpareTokens(adding) || p.allCashed(st, adding)) && !p.trampleChumpWaits(st, atk, have, gang):
+					// #8840 (Config.BlockNextAttackTrampleWaits): not a
+					// trampler's chump the token makes as well later.
 					sv = p.desperateSaved(st, life, through, saved)
 					reason = "chump before the next attack"
 				case nextLethal && p.evasiveSwingKills(st, atk, adding, life, through):
