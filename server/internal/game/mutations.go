@@ -8062,13 +8062,15 @@ func (g *Game) drainPendingTriggersAPNAPLocked() bool {
 // seat's batch in: APNAP, the active player first and then the others in
 // turn order (CR 101.4, 603.3b).
 //
-// At a team table (ADR 0248) it is the active team first and then the
-// other team (CR 805.7), each team's seats in the order the turn-order
+// Under shared team turns (Two-Headed Giant, ADR 0248) it is the active
+// team first and then the other team (CR 805.7), each team's seats in the
+// order the turn-order
 // walk from the active seat meets them. Teammates sit side by side (CR
 // 805.1), so with the default turn order this is the plain walk; once the
 // turn order is reversed the walk from the primary seat meets the other
 // team before the teammate, which would put the other team's triggers
-// between the active team's.
+// between the active team's. An Emperor table has teams but no shared
+// turns (CR 809.4, ADR 0250 §2), so it keeps the plain walk (#8924).
 //
 // Caller must hold g.mu.
 func (g *Game) triggerDrainSeatsLocked() []int {
@@ -8077,7 +8079,7 @@ func (g *Game) triggerDrainSeatsLocked() []int {
 	for offset := 0; offset < n; offset++ {
 		walk = append(walk, g.SeatInTurnOrderForEffect(g.Turn.ActiveSeat, offset))
 	}
-	if !g.teamsInPlayLocked() {
+	if !g.sharedTeamLocked() {
 		return walk
 	}
 	out := make([]int, 0, n)
