@@ -134,7 +134,7 @@ func (p *Policy) walkerGangValue(st *state, atk, w *protocol.CardView, blockers 
 	if !ok || g.size <= 0 {
 		return 0, "", false
 	}
-	killed := max(st.w.CombatValue(atk), st.permanentValue(atk)) + p.commanderDeath(atk)
+	killed := max(st.w.CombatValue(atk), st.permanentValue(atk)) + p.commanderDeath(st, atk)
 	worst := 0.0
 	for _, b := range blockers {
 		gain := 0.0

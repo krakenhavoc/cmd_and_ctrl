@@ -1238,11 +1238,11 @@ func (p *Policy) attackValueOf(st *state, atk *protocol.CardView, def *SeatEval,
 	}
 
 	// What the defender gains by killing the attacker.
-	killed := st.w.CombatValue(atk) + p.commanderDeath(atk)
+	killed := st.w.CombatValue(atk) + p.commanderDeath(st, atk)
 	if p.cfg.AttackKeepsBlockers {
 		// #6608: an engine (Zulaport Cutthroat) is lost at its board
 		// value, not its body.
-		killed = max(st.w.CombatValue(atk), st.permanentValue(atk)) + p.commanderDeath(atk)
+		killed = max(st.w.CombatValue(atk), st.permanentValue(atk)) + p.commanderDeath(st, atk)
 	}
 	// #6609: what my death triggers pay for it (attack_blocks.go).
 	killed -= p.attackerDeathValue(st, atk)
@@ -1298,11 +1298,17 @@ func (p *Policy) attackValueOf(st *state, atk *protocol.CardView, def *SeatEval,
 // commanderDeath is what the bot loses beyond the body when its
 // commander dies in combat (#2690, Config.GangAwareAttacks): the next
 // cast costs {2} more, priced as the board evaluation
-// prices each cast already made, Weights.CommanderTax. Zero for any
-// other creature, and with the knob off.
-func (p *Policy) commanderDeath(atk *protocol.CardView) float64 {
+// prices each cast already made, Weights.CommanderTax. With
+// Config.AttackChargesCommanderRecast (#8815) that is one for this death
+// and one for each cast already made, which the recast pays again, as
+// attackerWorth prices it. Zero for any other creature, and with the
+// knob off.
+func (p *Policy) commanderDeath(st *state, atk *protocol.CardView) float64 {
 	if !p.cfg.GangAwareAttacks || !atk.IsCommander {
 		return 0
+	}
+	if p.cfg.AttackChargesCommanderRecast && st != nil {
+		return p.cfg.Weights.CommanderTax * float64(1+st.commanderCastsOf(atk))
 	}
 	return p.cfg.Weights.CommanderTax
 }

@@ -255,9 +255,9 @@ func (p *Policy) wideValue(st *state, def *SeatEval, fixed, members []*protocol.
 // attackValue prices it.
 func (p *Policy) wideLoss(st *state, a *protocol.CardView) float64 {
 	if p.cfg.AttackKeepsBlockers {
-		return max(st.w.CombatValue(a), st.permanentValue(a)) + p.commanderDeath(a)
+		return max(st.w.CombatValue(a), st.permanentValue(a)) + p.commanderDeath(st, a)
 	}
-	return st.w.CombatValue(a) + p.commanderDeath(a)
+	return st.w.CombatValue(a) + p.commanderDeath(st, a)
 }
 
 // swingHomeCost is what sending every member at once costs the bot's

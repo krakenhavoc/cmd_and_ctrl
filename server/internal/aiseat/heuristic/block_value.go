@@ -98,6 +98,7 @@ func (p *Policy) blockLossValue(st *state, atk *protocol.CardView, blockers []*p
 		return st.lossValue(atk, blockers)
 	}
 	lost := p.blockLosses(st, atk, blockers)
+	kills := gangKills(atk, blockers)
 	// #7726 (size_growth.go): the counters a wither or infect attacker
 	// leaves on a blocker that lives.
 	v := p.witherCost(st, atk, blockers, lost, kept)
@@ -108,6 +109,11 @@ func (p *Policy) blockLossValue(st *state, atk *protocol.CardView, blockers []*p
 		l := p.blockerLoss(st, blk)
 		if hasKeyword(atk, "deathtouch") {
 			l *= 1.25
+		}
+		// block_commander_recast.go: and the recast of my own commander
+		// spent on a block that does not kill.
+		if !kills {
+			l += st.sweptNextTurn(blk, p.blockCommanderRecast(st, blk))
 		}
 		// #6796 (Config.BlockDeathCredits): what my death payoffs pay
 		// for it.

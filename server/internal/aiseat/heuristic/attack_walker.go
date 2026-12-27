@@ -88,7 +88,7 @@ func (p *Policy) walkerAttackValue(st *state, atk, w *protocol.CardView) (float6
 	if len(blockers) == 0 || len(blockers) <= declared && !hasKeyword(atk, "menace") && !p.holderExposed(st, atk, blockers) {
 		return v, "attack planeswalker: " + reason + ", undefended", true
 	}
-	killed := max(st.w.CombatValue(atk), st.permanentValue(atk)) + p.commanderDeath(atk) + st.ownHeldValue(p.cfg, atk)
+	killed := max(st.w.CombatValue(atk), st.permanentValue(atk)) + p.commanderDeath(st, atk) + st.ownHeldValue(p.cfg, atk)
 	worst := 0.0
 	for _, b := range blockers {
 		gain := v
