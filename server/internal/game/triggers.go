@@ -885,12 +885,15 @@ type TriggeredAbility struct {
 
 	// Dies marks a row that triggers when its own object dies ("When
 	// this creature dies, …": Doomed Traveler, Solemn Simulacrum). Set
-	// by effects.WhenThisDies and effects.WhenThisEntersOrDies and
-	// nowhere else; projected onto the row's `ability_rows` entry for
+	// by effects.WhenThisDies and effects.WhenThisEntersOrDies, and on
+	// the few rows written by hand around effects.CardDied; projected onto the row's `ability_rows` entry for
 	// the bot, which prices a creature whose death pays something as
-	// costing less to lose (#6611). The engine reads it in one place:
-	// the trigger-order check allows such a row on a token template
-	// (tokenTemplateInert, #8409).
+	// costing less to lose (#6611). The engine reads it in two places,
+	// both in the trigger-order check: it allows such a row on a token
+	// template (tokenTemplateInert, #8409), and it sets one aside on a
+	// permanent no item of the batch touches (ownDeathSetAside, #8572).
+	// TestOwnDeathRowsWatchOnlyTheirOwnObject holds every such row to
+	// firing only on its own object's death.
 	Dies bool
 
 	// DamagedPayoff marks a row that pays its controller whenever its own

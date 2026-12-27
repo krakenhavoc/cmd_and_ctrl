@@ -1300,6 +1300,13 @@ type batchEntries struct {
 	// cardMoves is set when an item emits EventZoneMove from a step other
 	// than a token's creation (triggerAccess.nonTokenZoneMove, #8403).
 	cardMoves bool
+	// written is every object an item of the batch writes, and
+	// writtenKnown is set when that is all the batch can change about an
+	// object: every item was read step by step and none changes the rules.
+	// Every step that makes a permanent leave the battlefield writes it,
+	// so a permanent outside written stays (ownDeathSetAside, #8572).
+	written      map[uuid.UUID]bool
+	writtenKnown bool
 }
 
 // mayLetALandEnter reports whether the batch could put a land onto the
@@ -1820,6 +1827,12 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 		entries.entries = append(entries.entries, a.entries...)
 		entries.graveyard = entries.graveyard || a.graveyardFeed
 		entries.cardMoves = entries.cardMoves || a.nonTokenZoneMove
+	}
+	entries.written, entries.writtenKnown = written, true
+	for _, a := range accs {
+		if a.rules || a.pumpRules {
+			entries.writtenKnown = false
+		}
 	}
 	// The extra token a token adder makes beside each creation (#8382).
 	entries.entries = append(entries.entries, g.tokenAdderEntriesLocked(emits)...)
@@ -4948,6 +4961,11 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 					if z == g.Battlefield && ownEntrySetAside(t, emits, entries) {
 						continue
 					}
+					// A "When this dies" row of a permanent no item touches
+					// (#8572): its object stays on the battlefield.
+					if z == g.Battlefield && ownDeathSetAside(t, c, emits, entries) {
+						continue
+					}
 					if lifeWatchSetAside(t, c.Controller, emits, lives) {
 						continue
 					}
@@ -5043,8 +5061,9 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 		if r.Label == finalityCounterLabel {
 			// CR 122.1h's effect applies only to a permanent with a
 			// finality counter on it (#4575): set aside on a board
-			// with none.
-			if ok && g.anyFinalityCounterLocked() {
+			// with none, and for a batch that can move none of them
+			// (#8508).
+			if ok && g.anyFinalityCounterLocked() && !g.finalityCountersUntouchedLocked(entries) {
 				return "", k, true
 			}
 			continue
@@ -5232,6 +5251,38 @@ func ownEntrySetAside(t TriggeredAbility, emits map[EventKind]bool, entries batc
 	}
 	for _, k := range t.Watches {
 		if emits[k] && k != EventETB {
+			return false
+		}
+	}
+	return true
+}
+
+// ownDeathSetAside reports whether the "When this dies" row t of the
+// permanent c in play (TriggeredAbility.Dies: effects.WhenThisDies, and
+// effects.WhenThisEntersOrDies with its own entry) can be set aside for
+// a batch that makes some other permanent leave the battlefield (#8572:
+// Wurmcoil Engine beside Uro's sacrifice). It fires only on c's own death
+// (CR 700.4), and every step that makes a permanent leave writes it, so
+// a batch whose items were all read step by step, change no rules and
+// write nothing of c can't kill it. A legendary c could still die to the
+// legend rule (CR 704.5j) when something enters, so it is set aside only
+// for a batch that puts nothing onto the battlefield.
+// TestOwnDeathRowsWatchOnlyTheirOwnObject holds every Dies row to it.
+func ownDeathSetAside(t TriggeredAbility, c *Card, emits map[EventKind]bool, entries batchEntries) bool {
+	if !t.Dies || !entries.writtenKnown || entries.written[c.InstanceID] {
+		return false
+	}
+	if c.IsLegendary() && (entries.unknown || len(entries.entries) > 0) {
+		return false
+	}
+	for _, k := range t.Watches {
+		if !emits[k] {
+			continue
+		}
+		if k == EventETB && (t.Enters || t.OwnEntry) && !entries.unknown {
+			continue
+		}
+		if k != EventLTB {
 			return false
 		}
 	}

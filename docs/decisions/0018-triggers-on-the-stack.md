@@ -8799,3 +8799,37 @@ others".
   `GrantNextSpellPromise`, with `graveyardTarget` and `promises` probes.
 
 **Back-out.** Dropping the two `Footprint` methods brings the prompts back.
+
+## Amendment 2026-12-27 (ninetieth) — a "when this dies" row, and a finality counter, on a permanent no item touches (#8572, #8508) · Accepted · S75
+
+After the eighty-seventh amendment, 3 of Uro's 30 replayed pairs still asked because Wurmcoil Engine was in play. The
+reactor rule read its "When this dies" row as watching Uro's sacrifice, though the row fires only when its own object
+dies (CR 700.4).
+
+1. **`ownDeathSetAside`.** A row marked `TriggeredAbility.Dies` (effects.WhenThisDies, WhenThisEntersOrDies, and the
+   rows written by hand with `CardDied`) on a permanent in play is set aside when every item of the batch was read step
+   by step, none changes the rules or pumps an object that bears them, and none writes that permanent. Every step that
+   makes a permanent leave the battlefield writes it, so the permanent stays where it is. An "enters or dies" row is set
+   aside for an entry only with its own-entry mark (`OwnEntry` or `Enters`) and a batch whose entries are known.
+2. **The legend rule.** A legendary permanent could still die to CR 704.5j when something enters, so its row is set
+   aside only for a batch that puts nothing onto the battlefield.
+
+3. **Finality counters** (#8508). CR 122.1h's built-in replacement was read as watching every zone move while any
+   permanent had a finality counter, so a batch that moved any card said "Something in play watches cards changing
+   zones". It applies only to a permanent with the counter being put into a graveyard, so the same reading sets it
+   aside (`finalityCountersUntouchedLocked`): every item read step by step, none changing the rules, none writing such a
+   permanent, and nothing entering while one of them is legendary.
+
+A row that sees any creature die (Blood Artist) is unchanged. No footprint, key, snapshot, wire or closure-field change.
+
+### Tests
+
+- `game/trigger_independence_own_death_8572_test.go`: the set-aside's cases, each refusal included.
+- `effects/tests/to/trigger_independence_own_death_8572_test.go`: Uro's pair beside Wurmcoil Engine gives one game in both
+  orders and no prompt (it asked once on develop). Every `Dies` row in the catalog matches its own death and no other
+  object leaving, nor its own move to exile or a hand.
+- `effects/tests/to/trigger_independence_finality_8508_test.go`: Uro's pair beside another permanent with a finality
+  counter gives one game in both orders and no prompt. Beside a legendary one it still asks, since the land enters.
+  `game/trigger_independence_own_death_8572_test.go` holds the refusals.
+
+**Back-out.** Removing the set-aside brings the prompts back.

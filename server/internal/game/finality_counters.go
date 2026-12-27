@@ -85,3 +85,30 @@ func (g *Game) anyFinalityCounterLocked() bool {
 	}
 	return false
 }
+
+// finalityCountersUntouchedLocked reports whether the batch whose entries
+// are given can put no permanent with a finality counter into a graveyard
+// (#8508), so that CR 122.1h's replacement applies to nothing it does:
+// every item was read step by step and changes no rules, and none writes
+// such a permanent (every step that makes a permanent leave the
+// battlefield writes it, as ownDeathSetAside reads). A legendary one
+// could still go to the legend rule (CR 704.5j) when something enters,
+// so a batch that puts anything onto the battlefield keeps it.
+//
+// Caller must hold g.mu.
+func (g *Game) finalityCountersUntouchedLocked(entries batchEntries) bool {
+	if !entries.writtenKnown || g.Battlefield == nil {
+		return false
+	}
+	enters := entries.unknown || len(entries.entries) > 0
+	for i := range g.Battlefield.Cards {
+		c := &g.Battlefield.Cards[i]
+		if c.Counters[CounterFinality] == 0 {
+			continue
+		}
+		if entries.written[c.InstanceID] || (enters && c.IsLegendary()) {
+			return false
+		}
+	}
+	return true
+}
