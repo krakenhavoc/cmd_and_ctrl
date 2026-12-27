@@ -102,10 +102,10 @@ func Cmdr2B08CreateBeastForTheDamage(g *game.Game, item *game.StackItem) error {
 // battlefield another player controls.
 func Cmdr2B08RecipientIsOpponentOrTheirPermanent(target uuid.UUID, g *game.Game, you uuid.UUID) bool {
 	if p := g.PlayerByIDForEffect(target); p != nil {
-		return p.ID != you
+		return PlayerIsAnOpponent(g, you, p.ID)
 	}
 	c, ok := g.LookupCardForEffect(target)
-	return ok && g.Battlefield.Contains(target) && c.Controller != you
+	return ok && g.Battlefield.Contains(target) && PlayerIsAnOpponent(g, you, c.Controller)
 }
 
 // cmdr2B08RecipientIsYouOrYourPermanent reports whether damage to `target`

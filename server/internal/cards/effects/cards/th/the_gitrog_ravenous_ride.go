@@ -39,7 +39,8 @@ func init() {
 		PrintedKeywords: []string{"trample", "haste"},
 		Activated:       []effects.ActivatedAbility{effects.Saddle(1)},
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventDealDamage},
+			Watches:     []game.EventKind{game.EventDealDamage},
+			DamageWatch: game.DamageWatch{CombatOnly: true},
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return ev.Source == source.InstanceID && effects.CombatDamageToPlayerBy(ev, source.Controller, g)
 			},

@@ -1,6 +1,10 @@
 package heuristic
 
-import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+import (
+	"strings"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
 
 // goad_heads_up.go is Config.HeadsUpGoadNeedsHold (bot132): heads-up, a
 // goad sends its creature's attack at the bot.
@@ -47,4 +51,38 @@ func (st *state) holdsAttack(c *protocol.CardView) bool {
 		}
 	}
 	return false
+}
+
+// Config.HeadsUpGoadPicks (bot210, #7627) carries the same reading to a
+// trigger's goad pick, which goadTargetsValue prices by the whole body it
+// turns away. Heads-up it turns nothing away, so a goad-only pick the bot
+// doesn't hold is worth nothing. When the same clause says the pick can't
+// block this turn (Puppet Master, String Puller), that rider keeps the
+// body's price only on a creature that could still block this turn. In
+// judged53's judged-b5113989-2648-s3 (seed 7853602, round 13) the bot's
+// 28/28 flying Havoc Eater attacked the last opponent's Karn, and the goad
+// went to a tapped Hazel of the Rootbloom (the biggest body) rather than
+// The Odd Acorn Gang, the one untapped reach creature that could block it.
+
+// headsUpWith reports whether controller is the bot's only opponent left.
+func (st *state) headsUpWith(controller string) bool {
+	for _, s := range st.view.Seats {
+		if s.ID != st.me && s.ID != controller && !s.Eliminated && s.Life > 0 {
+			return false
+		}
+	}
+	return true
+}
+
+// mayBlockThisTurn reports whether c can still be declared a blocker in
+// this turn's combat: the bot's turn, before blocks, c untapped and not
+// barred from blocking.
+func (st *state) mayBlockThisTurn(c *protocol.CardView) bool {
+	return st.myTurn && !c.Tapped && !hasRestriction(c, "cant_block") && !blocksDeclaredStep(st.step) && !combatOverStep(st.step)
+}
+
+// cantBlockRider reports a goad pick's wording that also bars its pick
+// from blocking this turn.
+func cantBlockRider(text string) bool {
+	return strings.Contains(text, "can't block") || strings.Contains(text, "can’t block")
 }

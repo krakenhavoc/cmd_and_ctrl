@@ -114,7 +114,7 @@ func init() {
 func saheeliPingEachOpponent(g *game.Game, controller, source uuid.UUID) error {
 	return g.DamageInstanceForEffect(func() error {
 		for _, p := range g.Seats {
-			if p == nil || p.Eliminated || p.ID == controller {
+			if p == nil || p.Eliminated || !PlayerIsAnOpponent(g, controller, p.ID) {
 				continue
 			}
 			if err := g.DealDamageToPlayerForEffect(source, p.ID, 1); err != nil {

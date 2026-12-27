@@ -104,7 +104,9 @@ func combatSkipRecord(e ScopedEffect) (Mod, bool) {
 // waiting record of a player who has left, arms the oldest waiting
 // record of the active player for this turn, and takes this turn's
 // combat phases out of the plan if one is armed. Copy on write, so an
-// undo snapshot taken before keeps the records as they were.
+// undo snapshot taken before keeps the records as they were. Under
+// shared team turns the oldest record of either active player is armed,
+// for the team (CR 805.8).
 //
 // Caller must hold g.mu (write).
 func (g *Game) armCombatSkipsLocked() {
@@ -114,7 +116,6 @@ func (g *Game) armCombatSkipsLocked() {
 	}) {
 		return
 	}
-	active := g.activePlayerIDLocked()
 	seq := g.Turn.Seq
 	armed := false
 	next := make([]ScopedEffect, 0, len(g.ScopedEffects))
@@ -131,7 +132,7 @@ func (g *Game) armCombatSkipsLocked() {
 		if p := g.playerByIDLocked(m.Player); p == nil || p.Eliminated {
 			continue
 		}
-		if m.Player == active && !armed {
+		if g.IsActiveTeamPlayerLocked(m.Player) && !armed {
 			// Records are in registration order, so this is the oldest.
 			m.Amount = seq
 			e.Mods = []Mod{m}
@@ -170,9 +171,8 @@ func (g *Game) dropCombatPhasesFromPlanLocked() {
 //
 // Caller holds g.mu.
 func (g *Game) combatPhasesSkippedThisTurnLocked() bool {
-	active := g.activePlayerIDLocked()
 	for _, e := range g.ScopedEffects {
-		if m, ok := combatSkipRecord(e); ok && m.Player == active && m.Amount == g.Turn.Seq {
+		if m, ok := combatSkipRecord(e); ok && g.IsActiveTeamPlayerLocked(m.Player) && m.Amount == g.Turn.Seq {
 			return true
 		}
 	}

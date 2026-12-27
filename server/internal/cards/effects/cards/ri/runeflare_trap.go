@@ -45,7 +45,7 @@ func init() {
 
 func anOpponentDrewThreeOrMoreCardsThisTurn(g *game.Game, controller uuid.UUID) bool {
 	for _, p := range g.Seats {
-		if p != nil && p.ID != controller && g.TurnTallyFor(p.ID).CardsDrawn >= 3 {
+		if p != nil && effects.PlayerIsAnOpponent(g, controller, p.ID) && g.TurnTallyFor(p.ID).CardsDrawn >= 3 {
 			return true
 		}
 	}

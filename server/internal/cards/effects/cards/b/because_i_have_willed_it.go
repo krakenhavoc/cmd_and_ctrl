@@ -30,7 +30,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.InterveningIf(becauseIHaveWilledItFour,
 				effects.On(game.EventBeginEndStep, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-					return effects.B14OpponentsEndStepBegan(ev, source) && g.CastTallyFor(ev.Actor).Total >= 4
+					return effects.B14OpponentsEndStepBegan(ev, source, g) && g.CastTallyFor(ev.Actor).Total >= 4
 				}, "Because I Have Willed It — abandon this scheme", func(g *game.Game, item *game.StackItem) error {
 					effects.AbandonThisScheme(g, item)
 					return nil

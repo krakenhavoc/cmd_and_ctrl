@@ -58,7 +58,7 @@ func init() {
 // anOpponentCastThreeOrMoreSpellsThisTurn is the trap's condition.
 func AnOpponentCastThreeOrMoreSpellsThisTurn(g *game.Game, controller uuid.UUID) bool {
 	for _, p := range g.Seats {
-		if p == nil || p.ID == controller {
+		if p == nil || !effects.PlayerIsAnOpponent(g, controller, p.ID) {
 			continue
 		}
 		if g.CastTallyFor(p.ID).Total >= 3 {

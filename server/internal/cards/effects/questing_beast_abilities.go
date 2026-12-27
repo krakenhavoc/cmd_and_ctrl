@@ -36,7 +36,7 @@ func QuestingBeastBlockRule() game.BlockRule {
 // controls". The target clause is built from the trigger's own event
 // (CR 603.3d): a planeswalker controlled by the opponent it damaged.
 func QuestingBeastTrigger() game.TriggeredAbility {
-	t := On(game.EventDealDamage, questingBeastHitAnOpponent,
+	t := OnCombatDamage(questingBeastHitAnOpponent,
 		"Questing Beast — that much damage to target planeswalker that player controls", questingBeastRedirect)
 	t.TargetsFrom = questingBeastPlaneswalkerClause
 	return t

@@ -38,7 +38,7 @@ func B22FirstSpellOnAnOpponentsTurn(ev game.Event, source *game.Card, g *game.Ga
 		return false
 	}
 	active := g.Seats[g.Turn.ActiveSeat]
-	if active == nil || active.ID == source.Controller {
+	if active == nil || !PlayerIsAnOpponent(g, source.Controller, active.ID) {
 		return false
 	}
 	return g.CastTallyFor(source.Controller).Total == 1

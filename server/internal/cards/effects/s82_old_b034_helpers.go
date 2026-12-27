@@ -66,7 +66,7 @@ func OldB034YouHaveMoreLifeThanAnOpponent(g *game.Game, you uuid.UUID) bool {
 		return false
 	}
 	for _, p := range g.Seats {
-		if p == nil || p.ID == you || p.Eliminated {
+		if p == nil || !PlayerIsAnOpponent(g, you, p.ID) || p.Eliminated {
 			continue
 		}
 		if me.Life > p.Life {

@@ -536,6 +536,28 @@ func (g *Game) autoTapTopUpPlanLocked(
 	wish *autoTapWish,
 	probe bool,
 ) (tapPlan, ParsedCost, bool) {
+	plan, short, ok := g.autoTapTopUpPlanFirstLocked(p, cost, xValue, ctx, excluded, wish, probe)
+	// tap70 (#8641): under a mana-burn static, the plan that floats least
+	// (autotap_burn.go).
+	if ok && !probe {
+		plan = g.lessBurnPlanLocked(p, plan, short, cost, xValue, ctx, excluded, wish)
+	}
+	return plan, short, ok
+}
+
+// autoTapTopUpPlanFirstLocked is autoTapTopUpPlanLocked before tap70's
+// burn step.
+//
+// Caller must hold g.mu.
+func (g *Game) autoTapTopUpPlanFirstLocked(
+	p *Player,
+	cost ParsedCost,
+	xValue int,
+	ctx ManaSpendContext,
+	excluded map[uuid.UUID]bool,
+	wish *autoTapWish,
+	probe bool,
+) (tapPlan, ParsedCost, bool) {
 	controller := p.ID
 	for _, short := range poolShortfalls(p.ManaPool, cost, xValue, ctx) {
 		if plan, ok, spends := g.autoTapWishedDearLocked(controller, short, 0, excluded, wish); ok {

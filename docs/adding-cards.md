@@ -9522,8 +9522,13 @@ condition reads only combat damage (`CombatDamageToPlayerBy`, `ev.Combat`)
 is wrapped in `CombatDamageOnly(row)`, or sets
 `DamageWatch: game.DamageWatch{CombatOnly: true}`: the trigger-order check
 then knows no batch item can trigger it (CR 510.2).
-`TestDamageWatchRowsMatchOnlyCombatDamage` fails on a row that declares
-it and matches noncombat damage. Don't declare it on "deals damage" rows.
+`effects.OnCombatDamage(when, …)` is `On(game.EventDealDamage, when, …)`
+with it declared. `TestDamageWatchRowsMatchOnlyCombatDamage` fails on a row
+that declares it and matches noncombat damage, and
+`TestCombatOnlyDamageRowsDeclareTheirFilter` (#8627) on a row that watches
+only `EventDealDamage`, matches some combat damage and none of the same
+events as noncombat damage, but declares nothing. Don't declare it on
+"deals damage" rows.
 
 A watcher of permanents entering is read as reacting to every batch
 that puts something onto the battlefield, unless it declares its filter

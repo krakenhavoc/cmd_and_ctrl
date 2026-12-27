@@ -70,7 +70,7 @@ func simicMoreLandsThanAnOpponent(g *game.Game, you uuid.UUID) bool {
 // during that last turn.
 func simicAnOpponent(g *game.Game, you uuid.UUID, test func(lands, draws int) bool) bool {
 	for _, p := range g.Seats {
-		if p == nil || p.Eliminated || p.ID == you {
+		if p == nil || p.Eliminated || !effects.PlayerIsAnOpponent(g, you, p.ID) {
 			continue
 		}
 		if lands, draws, ok := g.LastTurnLandsAndDrawsForEffect(p.ID); ok && test(lands, draws) {

@@ -354,20 +354,6 @@ func B26SearchBasicsOntoBattlefieldTapped(g *game.Game, item *game.StackItem, n 
 	}.Apply(NewContext(g, item))
 }
 
-// b26PutCounterOnSelfAndGainLife is Carmen's sacrifice trigger body:
-// a +1/+1 counter on the source if it is still on the battlefield,
-// and 1 life either way — the life is not conditional on the
-// counter landing.
-func B26PutCounterOnSelfAndGainLife(g *game.Game, item *game.StackItem) error {
-	ctx := NewContext(g, item)
-	if z := g.FindCardZoneForEffect(item.SourceCardID); z != nil && z.Kind == game.ZoneBattlefield {
-		if err := (AddCounter{Target: item.SourceCardID, Kind: "+1/+1", N: 1}).Apply(ctx); err != nil {
-			return err
-		}
-	}
-	return GainLife{Player: item.Controller, Amount: 1}.Apply(ctx)
-}
-
 // b26ReturnFirstLegalGraveyardTargetToBattlefield puts the first
 // still-legal graveyard target onto the battlefield under its
 // owner's control — Carmen's attack trigger, whose "up to one" may

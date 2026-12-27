@@ -27,7 +27,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Ultimecia, Temporal Threat — tap all creatures your opponents control",
 				effects.TapAllCreaturesYourOpponentsControl),
-			effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.CombatDamageToPlayerBy(ev, source.Controller, g)
 			}, "Ultimecia, Temporal Threat — draw a card", effects.Do(effects.DrawCards{N: 1})),
 		},

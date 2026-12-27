@@ -36,7 +36,7 @@ func init() {
 			Watches:      []game.EventKind{game.EventAttack},
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				defender := effects.AttackedPlayer(g, ev)
-				if defender == uuid.Nil || ev.Actor == uuid.Nil || ev.Actor == source.Controller {
+				if defender == uuid.Nil || !effects.ActorIsAnOpponent(ev, source, g) {
 					return false
 				}
 				atk, def := g.PlayerByIDForEffect(ev.Actor), g.PlayerByIDForEffect(defender)

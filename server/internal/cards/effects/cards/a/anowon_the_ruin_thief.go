@@ -44,11 +44,12 @@ func init() {
 			effects.TribalAnthem(effects.TribeFilter{Tribes: []string{"Rogue"}, Others: true, YoursOnly: true}, 1, 1),
 		},
 		Triggered: []game.TriggeredAbility{{
-			Watches:    []game.EventKind{game.EventDealDamage},
-			AppliesTo:  anowonRogueCombatDamageToAPlayer,
-			Key:        label,
-			AtBatchEnd: effects.ThatMuchDamage(),
-			Effect:     anowonMill,
+			Watches:     []game.EventKind{game.EventDealDamage},
+			DamageWatch: game.DamageWatch{CombatOnly: true},
+			AppliesTo:   anowonRogueCombatDamageToAPlayer,
+			Key:         label,
+			AtBatchEnd:  effects.ThatMuchDamage(),
+			Effect:      anowonMill,
 		}},
 	})
 }

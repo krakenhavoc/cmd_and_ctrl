@@ -1,11 +1,11 @@
 # ADR 0249 — Oathbreaker as a format
 
-**Status:** Proposed · 2026-12-26 · S75 — Agents at the table: a current seat, quieter turns, sharper bots (owner-requested addition, epic [#8520](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8520))
-**Still Proposed because:** rules 1–9 and 11 below are paraphrased from search extracts and marked *(verify)*. On 2026-12-26 at 21:45Z lane oath4 tried again: oathbreakermtg.org and magic.wizards.com are still refused by the cloud's network policy. The owner question on "your commander" is settled (§7), so reading the rules page is the only thing left before Accepted.
+**Status:** Accepted · 2026-12-27 (proposed 2026-12-26) · S75 — Agents at the table: a current seat, quieter turns, sharper bots (owner-requested addition, epic [#8520](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8520))
+**Accepted because:** the owner read oathbreakermtg.org/rules and /faq on 2026-12-26 (HTTP 200) and checked rules 1–9 against them on [#8522](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8522#issuecomment-8106442272). Rules 1–5, 7 and 8 are confirmed. Rule 6 was too narrow and is now official rule 906.10, built as written (§9). Rule 9 is not on the page, and the owner decided it (no commander damage). Rule 11 is confirmed by 906.3b and 906.4b and the FAQ. Lane oath6 added 906.3c and 906.13 (§9). No rule is left unverified.
 **Issue:** [#8522](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8522)
-**Owner decisions:** Ian, 2026-12-26 12:45 ET, recorded on #8520: build Oathbreaker as well as Two-Headed Giant, Emperor and Star. Ian, 2026-12-26 14:40 ET, recorded on #8522: "your commander" in card text means the Oathbreaker only (§7).
+**Owner decisions:** Ian, 2026-12-26 12:45 ET, recorded on #8520: build Oathbreaker as well as Two-Headed Giant, Emperor and Star. Ian, 2026-12-26 14:40 ET, recorded on #8522: "your commander" in card text means the Oathbreaker only (§7). Ian, 2026-12-26 18:45 ET, recorded on #8522: no commander damage in Oathbreaker (rule 9).
 **Numbering:** checked on 2026-12-26 at 17:55Z over `docs/decisions/` on all 874 remote heads. 0247 was the highest anywhere. Lane var2hg1 took **0248** for Two-Headed Giant (#8521), so this is **0249**. The comments on #8521 and #8522 record both choices.
-**Lanes:** oath2 built the format row, the deck check and import, the card flag and its snapshot and view fields, and the client (`feat/oath2-*`). oath1 built this ADR, the engine rules and the bot (`feat/oath1-*`). oath3 checked the CR numbers and added the e2e spec and the bot's timing (`feat/oath3-*`). oath4 made "your commander" the Oathbreaker alone (`feat/oath4-*`). oath5 added partner Oathbreakers (§8) and four more curated decks (`feat/oath5-*`). #8522 records the split.
+**Lanes:** oath2 built the format row, the deck check and import, the card flag and its snapshot and view fields, and the client (`feat/oath2-*`). oath1 built this ADR, the engine rules and the bot (`feat/oath1-*`). oath3 checked the CR numbers and added the e2e spec and the bot's timing (`feat/oath3-*`). oath4 made "your commander" the Oathbreaker alone (`feat/oath4-*`). oath5 added partner Oathbreakers (§8) and four more curated decks (`feat/oath5-*`). oath6 brought the rules in line with the owner's reading of the official page: rule 906.10 for the Oathbreaker's return, plus 906.3c and 906.13 (§9, `feat/oath6-*`). #8522 records the split.
 **Builds on:** [ADR 0222](0222-formats-beyond-commander-standard-1v1-and-booster-draft.md) (a format is a row: starting life, seats, deck rules), [ADR 0115](0115-commanders-die.md) (the CR 903.9a return as a state-based action), [ADR 0072](0072-protection.md) §4 (a Preemptive built-in replacement), [ADR 0041](0041-game-persistence.md) (additive snapshots, the closure ratchet) and [ADR 0148](0148-capacity-limits-for-a-public-launch.md) (capacity).
 
 ---
@@ -16,11 +16,11 @@ Oathbreaker is a multiplayer format that sits on top of Commander's machinery. E
 
 **Oathbreaker is not in the Comprehensive Rules.** Its rules and banned list belong to the format, at [oathbreakermtg.org/rules](https://oathbreakermtg.org/rules/) and [oathbreakermtg.org/banned-list](https://oathbreakermtg.org/banned-list/). Wizards' format page, [magic.wizards.com/formats/oathbreaker](https://magic.wizards.com/en/formats/oathbreaker), points to the same banned list.
 
-### How the sources were read, and what is unverified
+### How the sources were read
 
-The cloud session that wrote this ADR could reach none of oathbreakermtg.org, magic.wizards.com or media.wizards.com (the network policy refused all three). Two things follow.
+The cloud sessions that wrote this ADR could reach none of oathbreakermtg.org, magic.wizards.com or media.wizards.com, because the network policy refused all three.
 
-- **The Oathbreaker rules** below were taken on **2026-12-26** from search-engine extracts of oathbreakermtg.org/rules, its FAQ and the Wizards format page. They were not read from the page itself. Each rule is paraphrased, never quoted, and is marked **(verify)** until someone reads the page and confirms or corrects it here. The ADR stays *Proposed* until that is done.
+- **The Oathbreaker rules.** The first draft paraphrased them from search-engine extracts on 2026-12-26, and marked each one *(verify)*. That evening the owner read [oathbreakermtg.org/rules](https://oathbreakermtg.org/rules/) and its FAQ (2026-12-26, HTTP 200) and checked each rule on [#8522](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8522#issuecomment-8106442272). Each rule below now cites its official number (906.x), and the marks are gone. Where a rule is quoted, the quote is the owner's from that reading. Rule 9 has no official number: neither page mentions commander damage, so the owner decided it.
 - **The banned list** is read from data, not from the page. Scryfall's `legalities.oathbreaker` follows the format's list, and the deck check reads that key the way every format's card pool is read (ADR 0222 §2). In the dump on branch `work/s82-cards` (commit `383662320e`, 2026-12-08), 210 card names are `banned` in Oathbreaker. Most are the acorn and Un cards Commander also bars. The Oathbreaker-specific names include Sol Ring, Mana Vault, Dark Ritual, High Tide, Ad Nauseam, Doomsday, Natural Order, Tooth and Nail, Primal Surge, Lion's Eye Diamond, Expropriate, Biorhythm, Painter's Servant and Saheeli, the Gifted. A ban that changes reaches C2 with the next dump, and a curated deck that rots fails at Load (`realdump_oathbreaker_manual_test.go`), as the Standard decks do.
 - **CR numbers.** Lane oath1 could not download the pinned text, so it cited only CR numbers the tree already quotes for the same rule. On **2026-12-26** lane oath3 checked every CR number in this ADR and in the Oathbreaker code against the pinned text, `MagicCompRules 20260925.txt`. The copy used is `cr.txt` on branch `work/s82-cards`, effective September 25, 2026. Results:
   - **They match:** 903.3 (the designation is an attribute of the card, kept across zone changes), 903.4 (colour identity), 903.5b (singleton, basic lands aside), 903.8 (cast from the command zone, {2} more per earlier cast), 903.9a (the state-based return from a graveyard or exile), 903.9b (the hand and library replacement), 903.10a (21 combat damage from one commander) and 616.1 (the order in which replacements are applied).
@@ -30,17 +30,19 @@ The cloud session that wrote this ADR could reach none of oathbreakermtg.org, ma
 
 ### The format's rules, as read
 
-1. A deck is **exactly 60 cards**, the Oathbreaker and the signature spell among them. It is **singleton** except for basic lands. (verify)
-2. Each player starts at **20 life**. (verify)
-3. The **Oathbreaker** is a planeswalker card. The **signature spell** is an instant or sorcery card within the Oathbreaker's colour identity. Every card in the deck is within the Oathbreaker's colour identity. (verify)
-4. Both start face up in the command zone. (verify)
-5. Each is cast from the command zone and pays a **separate tax**: {2} more for each earlier cast of *that* card from the command zone. Casting the Oathbreaker doesn't make the signature spell cost more, and the other way round. (verify)
-6. The **Oathbreaker** returns like a commander: when it would leave the battlefield, its owner *may* put it into the command zone. (verify)
-7. The **signature spell** can be cast only while its owner's Oathbreaker is on the battlefield under their control. (verify)
-8. If the signature spell would go anywhere other than the stack or the command zone, it **goes to the command zone instead**. This is not a choice, and it takes precedence over other replacements; buyback is the example given. (verify)
-9. There is **no commander damage**. (verify)
-10. **"Your commander" means the Oathbreaker.** Rule 906.14: "If another rule or effect refers to your commander, it instead refers to your Oathbreaker." This one is quoted, not paraphrased: the owner read it at oathbreakermtg.org/rules on 2026-12-26 and posted it on #8522.
-11. **Partner Oathbreakers.** Two planeswalkers with partner may lead one deck as two Oathbreakers. Each has **its own signature spell**, inside **its own** Oathbreaker's colour identity, and each spell can be cast only while **its own** Oathbreaker is on the battlefield. The deck sits inside the two Oathbreakers' combined identity, and each card's tax is its own. Read by lane oath5 on **2026-12-26** from a search-engine extract of oathbreakermtg.org/rules and its FAQ (the page itself is still refused by the cloud, and so is mtg.wiki). One forum thread read the spell as tied to the deck's colours; the rule text quoted in that thread supports the per-Oathbreaker reading, which is the stricter one, and C2 takes it. (verify)
+1. A deck is **exactly 60 cards**, the Oathbreaker and the signature spell among them (906.6a). It is **singleton** except for basic lands (906.6b: different English names, basic lands aside).
+2. Each player starts at **20 life** (906.8).
+3. The **Oathbreaker** is a planeswalker card (906.3). A double-faced card counts only with a planeswalker front face (906.3a). The **signature spell** is an instant or sorcery card within the Oathbreaker's colour identity (906.4). Every card in the deck is within the Oathbreaker's colour identity (906.6c, 906.6d). Every card is vintage legal and none is banned (906.6f).
+4. Both start face up in the command zone (906.7).
+5. Each is cast from the command zone and pays a **separate tax**: {2} more for each earlier cast of *that* card from the command zone (906.9 for the Oathbreaker, 906.11 for the signature spell). Casting the Oathbreaker doesn't make the signature spell cost more, and the other way round.
+6. **The Oathbreaker's return (906.10):** "If an Oathbreaker would be exiled from anywhere or put into its owner's hand, graveyard, or library from anywhere, its owner may put it into the command zone instead. This replacement effect may apply more than once to the same event." It is optional, it works from any zone, and it is a replacement: the Oathbreaker never reaches the graveyard or exile when its owner says yes. The first draft read this as Commander's return from the battlefield. The owner's reading found that too narrow, and §9 builds it as written.
+7. The **signature spell** can be cast only while its owner's Oathbreaker is on the battlefield under their control (906.11, 906.4a).
+8. If the signature spell would go anywhere other than the stack or the command zone, it **goes to the command zone instead**. This is not a choice: 906.12 says "must". It also "takes precedence over other replacement effects such as buyback" (906.12a).
+9. There is **no commander damage**. Neither official page mentions commander damage either way. This rule is the **owner's decision** (Ian, 2026-12-26 18:45 ET, recorded on #8522), not an official rule.
+10. **"Your commander" means the Oathbreaker.** Rule 906.14: "If another rule or effect refers to your commander, it instead refers to your Oathbreaker." The owner read it at oathbreakermtg.org/rules on 2026-12-26 and posted it on #8522.
+11. **Partner Oathbreakers.** 906.3b: "If using the Partner mechanic, you may have two Oathbreakers." Each has **its own signature spell**, limited to **its own** Oathbreaker's colour identity (906.4b). The FAQ says that makes four command-zone cards and 56 in the library, and that only the signature spell of the Oathbreaker on the battlefield can be cast. The deck sits inside the two Oathbreakers' combined identity, and each card's tax is its own.
+12. **The legend rule.** Oathbreakers are subject to the legend rule (906.3c).
+13. **Outside the game.** Abilities that refer to cards owned outside the game don't function (906.13).
 
 ## Decision
 
@@ -67,7 +69,7 @@ Both command-zone cards carry `Card.IsCommander`. The signature spell also carri
 Carrying `IsCommander` means Commander's paths work unchanged:
 
 - **Casting from the command zone, and the tax (rule 5).** `Player.CommanderCasts` is keyed by card instance, so the two taxes were already separate. The tax is CR 903.8's {2} per earlier cast, by analogy.
-- **The Oathbreaker's return (rule 6)** is CR 903.9a and 903.9b by analogy: the optional state-based return from a graveyard or exile (ADR 0115) and the optional hand and library replacement. Nothing new.
+- **The Oathbreaker's return (rule 6)** is rule 906.10, a replacement from every zone into the command zone. Commander's own built-in, CR 903.9b's, already does that for a hand and a library. At an Oathbreaker table it also covers a graveyard and exile (§9). CR 903.9a's state-based return (ADR 0115) is kept only as the fallback for a move that cannot stop to ask.
 - **Colour identity** is read as CR 903.4 reads it, by analogy. Every card must sit inside it, as CR 903.5c requires of a commander's deck, and the deck's identity is the union of the two cards'. Because the signature spell must sit inside the Oathbreaker's identity, that union is the Oathbreaker's own.
 
 ### 3. The signature spell's two rules
@@ -117,6 +119,15 @@ Nothing new is stored, and the snapshot is unchanged. The engine computes the re
 - **No client change.** Each spell already shows its SIG badge and its own tax. The pairing is not on the wire yet; the castable flag already says which spell can be cast.
 - **Curated decks** (`decks/oathbreaker_more.go`): *Kenrith Siblings*, Will Kenrith with Counterspell and Rowan Kenrith with Lightning Bolt (blue-red), plus three single-Oathbreaker decks so every colour has one: *Knight-Errant's Muster* (Elspeth, Knight-Errant with Swords to Plowshares), *Seeker's Foundry* (Tezzeret the Seeker with Counterspell) and *Majesty's Graveyard* (Liliana, Death's Majesty with Infernal Grasp). Every non-basic card is Full and legal in Oathbreaker against the dump.
 
+### 9. The official rules oath6 matched (906.10, 906.3c, 906.13)
+
+- **906.10, the Oathbreaker's return (rule 6).** `commanderZoneReplacement` is CR 903.9b's optional built-in, and at a Commander table it covers a hand and a library only (ADR 0115). At an Oathbreaker table it also covers a **graveyard and exile** for an Oathbreaker (`oathbreakerReturnReplacesLocked`: a commander card that is not a signature spell, at a table whose format row has `Oathbreaker`). So a destroyed, exiled, discarded, milled, countered or state-based-dead Oathbreaker is asked before it moves. If its owner says yes, it goes straight to the command zone and never reaches the graveyard or exile. "May apply more than once to the same event" is the built-in's existing behaviour for CR 903.9b.
+  - **A "no" is final for that move.** `ReplacementEvent.oathbreakerDeclined` records it, and the resume clears the card's CR 903.9a mark, so the state-based action doesn't ask the same question again. A keyed CR 616 frame carries the flag (`replacementEventSnapshot.oathbreakerDeclined`, additive in v9, recorded in `snapshot_shape/v9.txt`). A file without the key restores a frame whose owner hasn't declined, which is right for every earlier file.
+  - **A move that can't stop to ask keeps a fallback.** A cost paid in one indivisible step (CR 601.2h) lands the card unasked, because a cost's graveyard and exile moves are not routed to the pre-payment question. CR 903.9a's state-based action then offers the command zone, as at a Commander table. The owner still gets the choice, one step later than 906.10 would ask it, and the card has been in the graveyard. Routing those cost moves through the pre-payment question is the remaining gap ([#8655](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8655)). No curated deck can sacrifice, discard or exile its own Oathbreaker as a cost.
+  - **What a player sees:** the existing "Send commander to command zone instead?" prompt, now asked before the move. The bot already answers it (it always takes the command zone), so it needed no change. Commander tables are untouched.
+- **906.3c, the legend rule (rule 12).** Nothing in the engine exempts an Oathbreaker. The CR 704.5j check reads every legendary permanent, and a test pins that it reads the Oathbreaker.
+- **906.13, outside the game (rule 13).** `outsidePoolOpenLocked` is the one gate every reach outside the game asks: a wish, learn, a companion's {3}, a sideboard pick and a card named from the collection. It is now closed for every player at an Oathbreaker table. The deck check's sideboard message says a sideboard is never used in Oathbreaker.
+
 ## Calls made here
 
 - **"Your commander" in card text is the Oathbreaker alone** (§7). This was an open owner question in the first build, which counted both. The owner settled it on 2026-12-26 with rule 906.14.
@@ -125,7 +136,7 @@ Nothing new is stored, and the snapshot is unchanged. The engine computes the re
 
 ## Consequences
 
-- An Oathbreaker table can be made in the create form. A pasted list is checked against the format, and the engine enforces rules 5 to 9 without a sandbox action.
+- An Oathbreaker table can be made in the create form. A pasted list is checked against the format, and the engine enforces rules 5 to 13 without a sandbox action.
 - The sandbox fallback is intact: a player can still move any card by hand. A hand move of a signature spell into a graveyard goes home, as the format says it should.
 - When the format's banned list changes, C2 follows it with the next Scryfall dump.
 
@@ -139,10 +150,17 @@ Nothing new is stored, and the snapshot is unchanged. The engine computes the re
   - an opponent's Oathbreaker doesn't count;
   - a resolved signature spell goes home, with its own tax;
   - a countered or exiled one goes home with no CR 903.9a prompt;
-  - the Oathbreaker itself is still offered the command zone;
+  - the Oathbreaker itself is still offered the command zone, before the move (906.10);
   - no commander-damage loss;
   - a snapshot round trip.
-- `game/oathbreaker_partner_test.go` (§8): the pairing by identity and by order, the pairing stamped at the start, each spell cast only with its own Oathbreaker, a blinked Oathbreaker keeping its spell, and the snapshot round trip with and without the key. `deck/oathbreaker_partner_test.go`: a pair validates, non-partners are refused, one spell each, each spell inside its own Oathbreaker's identity, the deck inside the combined identity, and the seating order.
+- `game/oathbreaker_official_rules_test.go` (§9):
+  - an Oathbreaker that would be exiled or destroyed is asked before it moves, and both answers land it where they say;
+  - a state-based death, a discard and a mill are asked before the move too ("from anywhere");
+  - a move that lands it unasked still gets CR 903.9a's offer;
+  - a Commander table still exiles first and asks afterwards;
+  - the legend rule applies to the Oathbreaker;
+  - the outside-the-game pool is closed at an Oathbreaker table and open at a Commander table.
+- `game/oathbreaker_partner_test.go` (§8): the pairing by identity and by order, the pairing stamped at the start, each spell cast only with its own Oathbreaker, a blinked Oathbreaker keeping its spell, and the snapshot round trip with and without the key. `deck/oathbreaker_partner_test.go`: a pair validates, its library is 56 cards, non-partners are refused, one spell each, each spell inside its own Oathbreaker's identity, the deck inside the combined identity, and the seating order.
 - `decks/oathbreaker_test.go` and `realdump_oathbreaker_manual_test.go`: the curated decks by the numbers, Full, parsed, and legal against the dump.
 - The deck-check tests are oath2's (`deck/oathbreaker_test.go`).
 - `game/oathbreaker_your_commander_test.go` (§7):

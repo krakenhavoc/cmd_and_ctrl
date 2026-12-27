@@ -23,8 +23,8 @@ func init() {
 		Name:         "Geth's Grimoire",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OptionalDraw(effects.On(game.EventDiscardCard, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return effects.B18OpponentDiscarded(ev, source)
+			effects.OptionalDraw(effects.On(game.EventDiscardCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				return effects.B18OpponentDiscarded(ev, source, g)
 			}, "Geth's Grimoire — draw a card", effects.Do(effects.DrawCards{N: 1})), "Geth's Grimoire — draw a card?", 1),
 		},
 	})

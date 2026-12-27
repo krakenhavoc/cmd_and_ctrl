@@ -138,7 +138,8 @@ type ChoosePlayerPrompt struct {
 //
 // Caller must hold g.mu.
 func (g *Game) QueueChoosePlayerForEffect(p ChoosePlayerPrompt) uuid.UUID {
-	eligible := g.eligibleChosenPlayersLocked(p.Among)
+	// CR 801.5a: the chooser picks a player within their range.
+	eligible := g.eligibleChosenPlayersLocked(g.chooserReachesAllLocked(p.Chooser, p.Among))
 	if len(eligible) == 0 || p.ThenKey.key == "" {
 		return uuid.Nil
 	}
@@ -220,7 +221,8 @@ func (g *Game) QueueChoosePlayerAsEntersForEffect(chooser, source uuid.UUID, que
 //
 // Caller must hold g.mu (an AsEnters hook does).
 func (g *Game) QueueChoosePlayerAsEntersWithPurposeForEffect(chooser, source uuid.UUID, question string, among []uuid.UUID, purpose ControlPurpose) uuid.UUID {
-	eligible := g.eligibleChosenPlayersLocked(among)
+	// CR 801.5a: the chooser picks a player within their range.
+	eligible := g.eligibleChosenPlayersLocked(g.chooserReachesAllLocked(chooser, among))
 	if len(eligible) == 0 {
 		return uuid.Nil
 	}

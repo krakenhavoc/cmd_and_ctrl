@@ -68,7 +68,7 @@ func lobeliaExileEachOpponentsTop(g *game.Game, item *game.StackItem) error {
 	}
 	src := game.PermissionCardRef(ref)
 	for _, p := range g.Seats {
-		if p == nil || p.Eliminated || p.ID == item.Controller || p.Library == nil || len(p.Library.Cards) == 0 {
+		if p == nil || p.Eliminated || !effects.PlayerIsAnOpponent(g, item.Controller, p.ID) || p.Library == nil || len(p.Library.Cards) == 0 {
 			continue
 		}
 		top := p.Library.Cards[len(p.Library.Cards)-1].InstanceID

@@ -127,6 +127,13 @@ type TimingConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:SignaturePumpAtItsAttack`.
 	SignaturePumpAtItsAttack bool
+	// SignatureSpellBeforeItsOathbreaker casts a held signature spell now
+	// when the stack is about to take the bot's Oathbreaker: the spell
+	// can be cast only while its Oathbreaker is on the battlefield
+	// (signature_spell_rescue.go, #8647). On in DefaultConfig; off in
+	// BaselineConfig and the arena's
+	// `heuristic-without:SignatureSpellBeforeItsOathbreaker`.
+	SignatureSpellBeforeItsOathbreaker bool
 	// EndStepDrawLadder makes the main-phase hold of an X draw (Pull
 	// from Tomorrow) weigh each X it could be held at beside the best
 	// development the rest of the mana casts, and develop first when
@@ -484,6 +491,7 @@ func timingDefaults(c *TimingConfig) {
 	c.SignatureSpellWaits = true
 	// #8615: and its team-pump signature spell is cast for its attack.
 	c.SignaturePumpAtItsAttack = true
+	c.SignatureSpellBeforeItsOathbreaker = true
 	// #6770: the held draw's X leaves room for development.
 	c.EndStepDrawLadder = true
 	// #6593: the end step's cast of a held draw is worth more than
@@ -592,6 +600,7 @@ func timingBaseline(c *TimingConfig) {
 	c.HoldDrawsForEndStep = false
 	c.SignatureSpellWaits = false
 	c.SignaturePumpAtItsAttack = false
+	c.SignatureSpellBeforeItsOathbreaker = false
 	c.EndStepDrawLadder = false
 	c.EndStepDrawRoom = false
 	c.HoldSelectionForEndStep = false

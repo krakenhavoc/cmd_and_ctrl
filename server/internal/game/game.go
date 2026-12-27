@@ -127,6 +127,11 @@ type Game struct {
 	// removed a whole departed player's cards under it (#2608). Not
 	// part of a snapshot: a clone is only ever taken between passes.
 	harvestDepth int
+	// teamStepEcho is the step event being emitted once per active
+	// player under shared team turns (team_step_events.go, CR 805.4d).
+	// Nil outside that synchronous emission, so never part of a
+	// snapshot or a clone.
+	teamStepEcho *teamStepEcho
 	// arriving is the permanents of the entry whose AsEntersOthers
 	// clauses are running (as_enters_others.go, #3862): on the
 	// battlefield, but not there yet for "all other creatures". Nil
@@ -3120,12 +3125,8 @@ func (g *Game) finishStepEntryLocked(canceled bool) {
 		// reason CR 714.3 puts that first: the turn-based action
 		// happens as the phase begins, and the triggers that watch
 		// the phase go on the stack above whatever it queued.
-		if g.Turn.ActiveSeat >= 0 && g.Turn.ActiveSeat < len(g.Seats) {
-			g.EmitEvent(Event{
-				Kind:  EventBeginPrecombatMain,
-				Actor: g.Seats[g.Turn.ActiveSeat].ID,
-			})
-		}
+		// CR 805.4d: one event per active player (team_step_events.go).
+		g.emitStepEventForActiveTeamLocked(EventBeginPrecombatMain)
 	case StepEnd:
 		// S22: announce the end step so "at the beginning of your
 		// end step" triggers auto-fire through the harvester. The
@@ -3143,12 +3144,9 @@ func (g *Game) finishStepEntryLocked(canceled bool) {
 		// action, moved here, ahead of the step's triggers as CR 714.3c
 		// is ahead of the phase's.
 		g.advanceBedtimeStorySagasForActiveSeatLocked()
-		if g.Turn.ActiveSeat >= 0 && g.Turn.ActiveSeat < len(g.Seats) {
-			g.EmitEvent(Event{
-				Kind:  EventBeginEndStep,
-				Actor: g.Seats[g.Turn.ActiveSeat].ID,
-			})
-		}
+		// CR 805.4d (ADR 0248 §7): under shared team turns it is each
+		// active player's end step, one event each.
+		g.emitStepEventForActiveTeamLocked(EventBeginEndStep)
 	case StepUpkeep:
 		// S19 sub-PR 5: announce the upkeep so "at the beginning of
 		// your upkeep" triggers auto-fire through the harvester.
@@ -3159,16 +3157,20 @@ func (g *Game) finishStepEntryLocked(canceled bool) {
 			// the event the "at the beginning of your upkeep" triggers
 			// watch, so echo's intervening if reads this upkeep as the
 			// current one (CR 702.30a, CR 603.4).
-			g.Seats[g.Turn.ActiveSeat].UpkeepsBegun++
+			// CR 805.4 (ADR 0248 §7): under shared team turns it is
+			// each active player's upkeep, so each one's count rises.
+			for _, id := range g.activeTeamPlayersLocked() {
+				if p := g.playerByIDLocked(id); p != nil {
+					p.UpkeepsBegun++
+				}
+			}
 			// #5737: "until your next upkeep" ends as this step begins,
 			// so the sweep runs on the count just raised and before the
 			// event: the upkeep's triggers are checked against a board
 			// the effect has already left (CR 503.1a).
 			g.ClearExpiredScopedStaticsLocked()
-			g.EmitEvent(Event{
-				Kind:  EventBeginUpkeep,
-				Actor: g.Seats[g.Turn.ActiveSeat].ID,
-			})
+			// CR 805.4d: one event per active player (team_step_events.go).
+			g.emitStepEventForActiveTeamLocked(EventBeginUpkeep)
 		}
 	case StepUntap:
 		if g.Turn.ActiveSeat >= 0 && g.Turn.ActiveSeat < len(g.Seats) {
@@ -3243,10 +3245,8 @@ func (g *Game) finishStepEntryLocked(canceled bool) {
 		// AFTER the draw, per CR 504.1/504.2 — the turn-based draw
 		// does not use the stack and goes first; the trigger goes on
 		// the stack when priority arrives, which is next.
-		g.EmitEvent(Event{
-			Kind:  EventBeginDrawStep,
-			Actor: g.Seats[g.Turn.ActiveSeat].ID,
-		})
+		// CR 805.4d: one event per active player (team_step_events.go).
+		g.emitStepEventForActiveTeamLocked(EventBeginDrawStep)
 	case StepFirstStrikeDamage:
 		// CR 510.4: the first combat damage step's turn-based action.
 		// It grants priority like any other step, so there is no
