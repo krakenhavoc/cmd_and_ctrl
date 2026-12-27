@@ -160,6 +160,7 @@
   import { combatMotion, stepChangePlaysCombatSound } from "../lib/combatStrikes";
   import { playStepWarCry } from "../lib/faceHit";
   import {
+    attackPlaces,
     attackRowRequest,
     blockGroupRequest,
     blockRequest,
@@ -3195,6 +3196,12 @@
           // #5658: "Attack" / "Enlist <creature>" for a creature with
           // someone to enlist as it attacks.
           combatSelectionEnlist,
+          attackPlaces(
+            [combatSelection.cardID, ...attackPickMore].flatMap((id) => [
+              ...legalActions.attackTargets(id),
+            ]),
+            view,
+          ),
         )
       : null,
   );

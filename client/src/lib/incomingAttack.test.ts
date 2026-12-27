@@ -1,9 +1,14 @@
 // incomingAttack.test.ts: what the block question says about the attack
-// (#9268).
+// (#9268), and what the attack prompt says to click (#9286).
 
 import { describe, expect, it } from "vitest";
 
-import { blockRequest, incomingAttackLine } from "./combatDock";
+import {
+  attackPlaces,
+  blockRequest,
+  combatSelectionRequest,
+  incomingAttackLine,
+} from "./combatDock";
 import type { CardView, GameView } from "./protocol";
 
 const seats = ["Rowan", "Mara", "Theo", "Dev"].map((name, seat) => ({ id: name, name, seat }));
@@ -109,5 +114,35 @@ describe("incomingAttackLine", () => {
     );
     expect(ask(0)).toBe("Choose blockers, or declare none");
     expect(ask(1, "Mara attacks you with Hill Giant")).toBe("1 blocker declared");
+  });
+});
+
+describe("the attack prompt's places (#9286)", () => {
+  const view = {
+    turn: {
+      attack_targets: [
+        { kind: "player", id: "Dev" },
+        { kind: "planeswalker", id: "jace" },
+        { kind: "battle", id: "siege" },
+      ],
+    },
+  } as unknown as GameView;
+
+  it("mentions a planeswalker or battle only when the creature may attack one", () => {
+    expect(attackPlaces(["Dev"], view)).toBe("an opponent's seat");
+    expect(attackPlaces(["Dev", "jace"], view)).toBe("an opponent's seat or planeswalker");
+    expect(attackPlaces(["Dev", "siege"], view)).toBe("an opponent's seat or a battle");
+    expect(attackPlaces(["Dev", "jace", "siege"], view)).toBe(
+      "an opponent's seat or planeswalker, or a battle",
+    );
+  });
+
+  it("says so in the question", () => {
+    const places = attackPlaces(["Dev", "jace"], view);
+    for (const adds of [false, true]) {
+      expect(
+        combatSelectionRequest("attacker", "Bear", () => {}, null, adds, null, places).question,
+      ).toContain("click an opponent's seat or planeswalker to commit");
+    }
   });
 });

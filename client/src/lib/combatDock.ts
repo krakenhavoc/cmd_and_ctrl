@@ -468,10 +468,26 @@ export interface ExertChoice {
 // the card's own reminder-text words.
 export const EXERT_NOTE = "An exerted creature won't untap during your next untap step.";
 
-function exertQuestion(cardName: string, exert: ExertChoice): string {
+const SEAT_ONLY = "an opponent's seat";
+
+// attackPlaces is what the attack prompt says to click: an opponent's seat,
+// and a planeswalker or a battle when one of `targets` is one (#9286).
+export function attackPlaces(
+  targets: readonly string[],
+  view: GameView | null | undefined,
+): string {
+  const kinds = new Set(
+    (view?.turn?.attack_targets ?? []).filter((t) => targets.includes(t.id)).map((t) => t.kind),
+  );
+  const walker = kinds.has("planeswalker") ? " or planeswalker" : "";
+  const battle = kinds.has("battle") ? `${walker ? "," : ""} or a battle` : "";
+  return `${SEAT_ONLY}${walker}${battle}`;
+}
+
+function exertQuestion(cardName: string, exert: ExertChoice, places: string): string {
   if (exert.chosen === null) return `Attack with ${cardName}: exert it as it attacks?`;
   const how = exert.chosen ? "Attacking and exerting" : "Attacking";
-  return `${how} with ${cardName} — click an opponent's seat to commit, or the creature again to cancel.`;
+  return `${how} with ${cardName} — click ${places} to commit, or the creature again to cancel.`;
 }
 
 function exertRow(exert: ExertChoice): DockAction[] {
@@ -505,11 +521,11 @@ export interface EnlistChoice {
   onChoose: (enlistID: string) => void;
 }
 
-function enlistQuestion(cardName: string, enlist: EnlistChoice): string {
+function enlistQuestion(cardName: string, enlist: EnlistChoice, places: string): string {
   if (enlist.chosen === null) return `Attack with ${cardName}: enlist a creature as it attacks?`;
   const picked = enlist.options.find((o) => o.id === enlist.chosen);
   const how = picked ? `Attacking and enlisting ${picked.name}` : "Attacking";
-  return `${how} with ${cardName} — click an opponent's seat to commit, or the creature again to cancel.`;
+  return `${how} with ${cardName} — click ${places} to commit, or the creature again to cancel.`;
 }
 
 function enlistRow(enlist: EnlistChoice): DockAction[] {
@@ -542,6 +558,8 @@ export function combatSelectionRequest(
   adds = false,
   // #5658: the enlist question, for an attacker with a creature to enlist.
   enlist: EnlistChoice | null = null,
+  // #9286: attackPlaces' "an opponent's seat or planeswalker".
+  places = SEAT_ONLY,
 ): DockRequest {
   const attacking = kind === "attacker";
   if (attacking && exert === null && enlist !== null) {
@@ -551,7 +569,7 @@ export function combatSelectionRequest(
       tag: "attack",
       tone: "danger",
       live: true,
-      question: enlistQuestion(cardName, enlist),
+      question: enlistQuestion(cardName, enlist, places),
       detail: ENLIST_NOTE,
       row: enlistRow(enlist),
       primary: null,
@@ -575,11 +593,11 @@ export function combatSelectionRequest(
     tone: "danger",
     live: true,
     question: asking
-      ? exertQuestion(cardName, exert)
+      ? exertQuestion(cardName, exert, places)
       : attacking && adds
-        ? `Attacking with ${cardName} — click an opponent's seat to commit, another creature to add it, or a selected one again to drop it.`
+        ? `Attacking with ${cardName} — click ${places} to commit, another creature to add it, or a selected one again to drop it.`
         : attacking
-          ? `Attacking with ${cardName} — click an opponent's seat to commit, or the creature again to cancel.`
+          ? `Attacking with ${cardName} — click ${places} to commit, or the creature again to cancel.`
           : `Blocking with ${cardName} — click an incoming attacker to commit, or the creature again to cancel.`,
     detail: asking ? EXERT_NOTE : undefined,
     row: asking ? exertRow(exert) : undefined,
