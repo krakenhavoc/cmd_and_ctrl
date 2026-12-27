@@ -19,7 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "33d6a17a-0112-4d4f-a24a-0769360408a8",
 		Name:            "Last Word",
-		Purpose:         game.Purpose{Answers: game.AnswerRemove},
+		Purpose:         game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Completeness:    effects.CompletenessFull,
 		CantBeCountered: true,
 		Targets:         effects.TargetSpell("target spell"),

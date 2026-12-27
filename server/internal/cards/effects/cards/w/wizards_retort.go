@@ -16,7 +16,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "b828251c-86a9-454f-9852-d0876d0f5153",
 		Name:         "Wizard's Retort",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpell("target spell"),
 		SelfCostModifiers: []game.CostModifier{

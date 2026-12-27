@@ -22,7 +22,7 @@ func init() {
 		OracleID:       "3b6d773b-e2f7-4e74-9e77-f2e0d369a31e",
 		Name:           "Familiar's Ruse",
 		Completeness:   effects.CompletenessFull,
-		Purpose:        game.Purpose{Answers: game.AnswerRemove},
+		Purpose:        game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		AdditionalCost: effects.ReturnPermanentToHandCost("a creature you control", effects.Creature()),
 		Targets:        effects.TargetSpell("target spell"),
 		OnResolve:      effects.CounterTheTargetSpell,

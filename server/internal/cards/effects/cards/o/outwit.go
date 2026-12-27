@@ -16,7 +16,7 @@ func init() {
 		OracleID:     "eac02e36-15c8-4b6d-b9b4-da549a722336",
 		Name:         "Outwit",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Targets:      effects.TargetSpell("target spell that targets a player", effects.SpellTargetsAPlayer()),
 		OnResolve:    effects.CounterTheTargetSpell,
 	})

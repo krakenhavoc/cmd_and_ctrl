@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "aefb1463-76fb-419e-8cda-8c5bfb88a3d2",
 		Name:         "Dispersal Shield",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Targets:      effects.TargetSpell("target spell"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			targets := ctx.LegalTargets()

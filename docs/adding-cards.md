@@ -3959,7 +3959,14 @@ ModeWithPurpose(ModeDoing("Draw a card.", nil, draw), game.Purpose{Draws: 1, Ans
   windows, and a counterspell is `remove` on the precedent of sweep
   ruling 8, which files stack removal there. The enumerator reads a
   counter from the announcement (a spell that targets the stack), so
-  nothing depends on the kind. A removal spell that returns something to
+  nothing depends on the kind. A clause that only counters its pick
+  declares `Targets: game.ForTargets(effects.CountersTarget(0))` beside it
+  (#7787), and smart auto-pass then passes it where countering does
+  nothing. Leave it off a clause that returns, exiles, copies or redirects
+  its pick, a spell that can be copied onto new targets (storm), and a
+  spell with a rider that can answer the window by itself: life for you, a
+  creature token, a free cast, damage, life loss or a forced draw for an
+  opponent. A removal spell that returns something to
   the controller (Swords to Plowshares, Generous Gift) is still `remove`.
 - Protection for your own permanents is `survive` (indestructible, phase
   out), `protect` (hexproof, protection from a colour) or both, and a

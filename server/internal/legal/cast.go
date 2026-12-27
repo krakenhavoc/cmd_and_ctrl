@@ -2336,6 +2336,9 @@ func (e *enumerator) castMoveEmitter(
 			// declare attackers step with nothing attacking.
 			// #7906: and a cast whose every target is an opponent's item
 			// under their harmless items waits until it is on top.
+			// #7787: and a counter whose every target can't be countered
+			// answers nothing. #7805: nor does one at a spell the seat's
+			// own counter already targets.
 			AnswersNow: e.answerWindow().buriedTargetVerdict(targets, e.answerWindow().ownDeclareIdleVerdict(e.answerWindow().ownTriggerVerdict(targets, ownPurpose.Targets, false,
 				e.answerWindow().ownStackOnlyVerdict(targets, ownPurpose.Targets,
 					e.answerWindow().handSizeVerdict(card.InstanceID,
@@ -2343,7 +2346,9 @@ func (e *enumerator) castMoveEmitter(
 							e.answerWindow().targetedEvasionVerdict(ownPurpose, targets, len(sacs) > 0,
 								e.answerWindow().redirectVerdict(g, targets, ownPurpose.Targets,
 									e.answerWindow().ownCombatValueVerdict(g, valueOnly, castCombatCounts(ownPurpose, modeSpec, modes, offer), targets,
-										e.answerWindow().castAnswersNow(g, &card, answers, targetsStack, castDraws(ownPurpose, modeSpec, modes, offer), castBlockersFromCombat(ownPurpose, modeSpec, modes, offer), castPreventsCombatOnly(ownPurpose, modeSpec, modes, offer), castPreventsYouOnly(ownPurpose, modeSpec, modes, offer), castManaOnly(ownPurpose, offer), sacs, exileIDs, returnIDs, altPaid)))))))))),
+										e.answerWindow().counterVerdict(g, e.seat, targets, ownPurpose.Targets, answers, modeSpec != nil,
+											e.answerWindow().castAnswersNow(g, &card, answers, targetsStack, castDraws(ownPurpose, modeSpec, modes, offer), castBlockersFromCombat(ownPurpose, modeSpec, modes, offer), castPreventsCombatOnly(ownPurpose, modeSpec, modes, offer), castPreventsYouOnly(ownPurpose, modeSpec, modes, offer), castManaOnly(ownPurpose, offer), sacs, exileIDs, returnIDs, altPaid),
+											sacs, exileIDs, returnIDs, altPaid, blightIDs)))))))))),
 			IdleHint: idle,
 			Value:    xv,
 			Params: mustJSON(castParams{

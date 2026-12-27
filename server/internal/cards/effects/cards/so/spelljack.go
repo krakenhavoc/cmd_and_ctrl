@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "7687b2a7-816d-4416-979b-675e35e235fc",
 		Name:         "Spelljack",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Targets:      effects.TargetSpell("target spell"),
 		OnResolve:    effects.S82OldB627CounterExileAndMayPlay("Spelljack"),
 	})

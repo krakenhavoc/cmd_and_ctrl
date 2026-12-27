@@ -21,7 +21,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
 		Targets:      effects.TargetSpell("target spell"),
-		Purpose:      game.Purpose{Scry: 2, Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Scry: 2, Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.GapB172CondescendBody(item, ctx, ctx.X())
 		},

@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "469bdca3-d373-4420-9266-921b6605f327",
 		Name:         "Force Void",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove, Draws: 1},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Draws: 1, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Targets:      effects.TargetSpell("target spell"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := effects.CounterTheTargetSpellUnlessPaid("Force Void", "{1}")(ctx.Game, item); err != nil {

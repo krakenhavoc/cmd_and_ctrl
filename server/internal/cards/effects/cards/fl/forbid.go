@@ -23,7 +23,7 @@ func init() {
 		OracleID:      "6e26a525-2584-490d-b106-621c1a30e1fd",
 		Name:          "Forbid",
 		Completeness:  effects.CompletenessFull,
-		Purpose:       game.Purpose{Answers: game.AnswerRemove},
+		Purpose:       game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Targets:       effects.TargetSpell("target spell"),
 		OptionalCosts: []game.AdditionalCost{effects.BuybackDiscard(2)},
 		OnResolve:     effects.CounterTheTargetSpell,

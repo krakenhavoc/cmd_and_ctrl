@@ -31,7 +31,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "70486bee-6ee7-41ea-b834-8caf4699302b",
 		Name:         "Daze",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove, CounterUnlessPays: 1},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, CounterUnlessPays: 1, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpell("target spell"),
 		AlternativeCosts: []game.AlternativeCost{

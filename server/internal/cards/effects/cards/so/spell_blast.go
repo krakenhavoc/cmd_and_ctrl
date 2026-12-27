@@ -20,7 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "04477339-7ed5-4770-9e5c-6e481ffcc858",
 		Name:         "Spell Blast",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpell("target spell with mana value X").WithManaValueEqualsX(),
 		OnResolve:    effects.CounterTheTargetSpell,
