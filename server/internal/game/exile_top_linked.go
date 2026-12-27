@@ -57,5 +57,5 @@ func (g *Game) ExileTopFaceDownLinkedForEffect(source ObjectRef, playerID uuid.U
 func (g *Game) ExileCardsLinkedForEffect(source ObjectRef, ids []uuid.UUID) int {
 	r := exileRoute
 	r.ExiledWith = PermissionCardRef(source)
-	return g.routeAllLocked(r, ids)
+	return g.routeAllLocked(r, g.effectReachesAllLocked(ids)) // CR 801.10
 }
