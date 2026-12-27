@@ -9,6 +9,7 @@
 // the strip; a missing anchor logs.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { readFileSync } from "node:fs";
 import { get, writable } from "svelte/store";
 
 import type { Route } from "./router";
@@ -25,6 +26,7 @@ import HintLayer from "./components/hints/HintLayer.svelte";
 import HintSlot from "./components/hints/HintSlot.svelte";
 import ShortcutLayer from "./components/ShortcutLayer.svelte";
 import { L } from "./labels";
+import { hoveredCard } from "./cardTypes";
 import { POLL_MS } from "./tutorial";
 import { defaultSettings, settings, settingsOpen } from "./settings";
 import { _resetHintsForTests, replayTips, TIP_BODY_ID, TIP_SLOT_ATTR } from "./hints/runtime";
@@ -33,7 +35,7 @@ import { _resetTableMomentForTests, publishTableMoment } from "./hints/tableMome
 import { SITE_WINDOW_MS } from "./hints/queue";
 import type { Hint, HintPlace } from "./hints/hint";
 import { moment } from "./test/hintContexts";
-import { ME } from "./test/tutorialBoards";
+import { elves, ME } from "./test/tutorialBoards";
 import { cleanup, click, flushSync, render } from "./test/render.svelte";
 
 function hint(id: `${HintPlace}.${string}`, extra: Partial<Hint> = {}): Hint {
@@ -94,6 +96,7 @@ beforeEach(() => {
   localStorage.clear();
   settings.set(defaultSettings());
   settingsOpen.set(false);
+  hoveredCard.set(null);
   routeStore.value!.set({ name: "lobby" });
   logs = [];
   _resetHintsForTests({ log: (m) => logs.push(m) });
@@ -353,6 +356,62 @@ describe("HintLayer at the table", () => {
     table.update({ moment: moment(), view: null, viewerID: ME });
     poll();
     expect(tip()).not.toBeNull();
+  });
+
+  // #8922: the zoom is over the hints, and it may open on top of the tip.
+  it("keeps the tip out of sight while a card zoom is open, unseen and with focus kept", () => {
+    routeStore.value!.set({ name: "game", gameID: "g" });
+    anchor();
+    publishTableMoment({ moment: moment(), view: null, viewerID: ME });
+    render(HintLayer as never, { hints: [hint("table.dock")] } as never);
+    poll();
+    const card = tip()!;
+    const hidden = () => card.classList.contains("under-zoom");
+    const ringHidden = () => document.querySelector(".hint-ring")!.classList.contains("under-zoom");
+    expect(hidden()).toBe(false);
+    card.focus();
+    const said = vi.fn();
+    const seen = new MutationObserver(said);
+    seen.observe(document.querySelector(".hint-live")!, {
+      childList: true,
+      characterData: true,
+      subtree: true,
+    });
+
+    hoveredCard.set(elves());
+    flushSync();
+    expect(hidden()).toBe(true);
+    expect(ringHidden()).toBe(true);
+    // From one card to the next: shut, then open again after the rest
+    // that opens a zoom. The tip does not blink in between.
+    hoveredCard.set(null);
+    flushSync();
+    poll(get(settings).display.hoverDelayMs);
+    expect(hidden()).toBe(true);
+    hoveredCard.set(elves());
+    flushSync();
+    poll(5_000);
+    expect(hidden()).toBe(true);
+
+    hoveredCard.set(null);
+    flushSync();
+    poll(1_000);
+    expect(hidden()).toBe(false);
+    expect(ringHidden()).toBe(false);
+    // The same card all along: not seen, not read out again, still focused.
+    expect(tip()).toBe(card);
+    expect(document.activeElement).toBe(card);
+    expect(get(settings).help.seen).toEqual({});
+    expect(seen.takeRecords()).toEqual([]);
+    expect(said).not.toHaveBeenCalled();
+    seen.disconnect();
+  });
+
+  it("hides with opacity, which keeps focus, and lets the pointer through", () => {
+    const css = readFileSync("src/lib/components/hints/HintCard.svelte", "utf8");
+    const rule = css.slice(css.indexOf(".hint-card.under-zoom {")).split("}")[0];
+    expect(rule).toContain("opacity: 0");
+    expect(rule).toContain("pointer-events: none");
   });
 
   it("shows nothing while the tutorial coach is visible", () => {
