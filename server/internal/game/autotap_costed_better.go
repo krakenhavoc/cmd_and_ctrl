@@ -1057,9 +1057,14 @@ func unplannedCostedBeside(plan tapPlan, costed []tapSource, excluded map[uuid.U
 // none, and a dear candidate (a painland's coloured half, City of Brass,
 // a Treasure: dearSource) counts for nothing, so a painland left beside a
 // basic is worth its {C} only (Archwing Dragon, #7222).
+//
+// tap68 (#8559): a colour outside the payer's commander identity counts
+// for nothing, as in the generic order (stampOffIdentity).
 func coloursLeftAfter(plan tapPlan, ordinary []tapSource) int {
 	var had [5]bool
+	var off uint8
 	for _, s := range ordinary {
+		off |= s.OffIdentity
 		if s.Doomed || dearSource(s) || plan.hasCard(s.CardID) {
 			continue
 		}
@@ -1071,11 +1076,5 @@ func coloursLeftAfter(plan tapPlan, ordinary []tapSource) int {
 			}
 		}
 	}
-	n := 0
-	for _, ok := range had {
-		if ok {
-			n++
-		}
-	}
-	return n
+	return genericColourCount(had, off)
 }

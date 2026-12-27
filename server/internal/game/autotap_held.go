@@ -589,7 +589,7 @@ type heldScore struct {
 	// held Lightning Bolt and {R}{R}.
 	demand   int
 	coverage int // untapped sources of a colour a held card needs
-	colours  int // colours the untapped plain sources make (follow4, #7248); set only by betterCostedLocked
+	colours  int // colours of the deck the untapped plain sources make (follow4, #7248; tap68, #8559)
 }
 
 func (a heldScore) better(b heldScore) bool {
@@ -732,6 +732,15 @@ func (j *heldJudge) judge(plan tapPlan, sources []tapSource) (heldScore, heldThr
 	if bigDear == 0 {
 		sc.left = manaLeftAfter(plan, sources, nil)
 		sc.restricted = manaLeftRestricted(plan, sources)
+	}
+	// tap68 (#8559): last, the colours of the deck the plain sources left
+	// untapped make (follow4's tie-break, #7248), so between two plans
+	// equal on every key above the climb no longer keeps whichever it met
+	// first: Birds of Paradise stays beside a donated Llanowar Elves. Not
+	// for a spell that reads the colours spent (converge, #3853): its wish
+	// ranks first, and the colours it spreads over are what it wants.
+	if len(j.wish.colors()) == 0 && !j.wish.distinct() {
+		sc.colours = coloursLeftAfter(plan, sources)
 	}
 	var need [5]bool
 	var pips [5]int
