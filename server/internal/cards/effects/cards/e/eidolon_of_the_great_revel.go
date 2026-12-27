@@ -24,7 +24,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return source != nil && effects.SpellManaValueForEffect(g, ev.CardID) <= 3
-			}, "Eidolon of the Great Revel — 2 damage to that player", effects.ScgB1DamageThatPlayer(2)),
+			}, "Eidolon of the Great Revel — 2 damage to that player", effects.Do(effects.DamageTheCaster{N: 2})),
 		},
 	})
 }

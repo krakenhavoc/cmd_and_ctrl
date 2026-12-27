@@ -15,8 +15,9 @@ import (
 //	 with flying."
 //
 // The cast trigger reads the spell's mana value as the trigger resolves
-// (CR 202.3e: an {X} counts only while the spell is on the stack), and
-// a spell that has already left the stack counts as zero.
+// (CR 202.3e), its announced {X} counted; a spell that has already left
+// the stack is read as it last existed there (CR 608.2h). An X of 0 still
+// creates a 0/0 Shark.
 //
 // The cycling half is the printed pair: the cycling ability draws the
 // card, and a separate "when you cycle this card" trigger, fired from
@@ -39,15 +40,14 @@ func init() {
 					if item.Trigger == nil {
 						return nil
 					}
-					return effects.RfReprintBSharkToken(effects.NewContext(g, item), item.Controller, item.Trigger.Event.Amount)
+					return effects.RfReprintBSharkToken(item.Trigger.Event.Amount).Apply(effects.NewContext(g, item))
 				})),
 			effects.WheneverYouCast(effects.Noncreature(), "Shark Typhoon — create an X/X blue Shark with flying, X the spell's mana value",
-				func(g *game.Game, item *game.StackItem) error {
-					if item.Trigger == nil {
-						return nil
-					}
-					return effects.RfReprintBSharkToken(effects.NewContext(g, item), item.Controller, effects.SpellManaValueForEffect(g, item.Trigger.Event.CardID))
-				}),
+				effects.Do(effects.IfElse{
+					Cond: effects.TriggeringSpellMVAtLeast{N: 1},
+					Then: []effects.Applier{effects.ByCast{Amount: game.CastAmountManaValue, Make: effects.RfReprintBSharkToken}},
+					Else: []effects.Applier{effects.RfReprintBSharkToken(0)},
+				})),
 		},
 	})
 }
