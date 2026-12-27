@@ -321,6 +321,23 @@ type LethalConfig struct {
 	// commander one hit from lethal commander damage is worth
 	// (RemovalByThreat).
 	LethalClockFloor float64
+	// OneDrawFromLethal prices removal of an opposing creature without
+	// which its controller's next all-in swing at the bot (as
+	// CommanderSwingLethal counts it) is no longer lethal now, or no
+	// longer one card short of lethal (one_draw_lethal.go, #8587, ADR
+	// 0247 §3). Lethal now is priced at least LethalClockFloor; one card
+	// short at LethalClockFloor times min(1, chance / OneDrawLethalShare),
+	// where the chance that seat holds or draws a burn spell, pump or
+	// hasty body by its next turn is read from public information only:
+	// a card the bot has seen in its hand, its commanders' colours, its
+	// hand and library counts, and Commander base rates. Off (the
+	// baseline and `heuristic-without:OneDrawFromLethal`) only a
+	// commander was priced for making a swing lethal.
+	OneDrawFromLethal bool
+	// OneDrawLethalShare is the chance of the card that makes a swing
+	// lethal that OneDrawFromLethal prices at the full lethal-threat
+	// level.
+	OneDrawLethalShare float64
 	// TrimLethalPush aims an all-in swing at one seat and stops adding
 	// attackers once the ones declared at it kill it on their own
 	// (lethal_push.go, #3615): the bot sent its whole team at a seat
@@ -619,6 +636,10 @@ func lethalDefaults(c *LethalConfig) {
 	c.LethalHitByLife = true
 	// #6660: a commander that makes its seat's swing lethal.
 	c.CommanderSwingLethal = true
+	// #8587: and any creature that makes a swing lethal, now or one
+	// card short, from public information.
+	c.OneDrawFromLethal = true
+	c.OneDrawLethalShare = oneDrawLethalShare
 	// #6773: the least power that makes the kill.
 	c.PushLeastPower = true
 	c.PushOverkill = 0.05
@@ -742,6 +763,8 @@ func lethalBaseline(c *LethalConfig) {
 	c.PushByKill = false
 	c.LethalHitByLife = false
 	c.CommanderSwingLethal = false
+	c.OneDrawFromLethal = false
+	c.OneDrawLethalShare = 0
 	c.TrimLethalPush = false
 	c.PushLeastPower = false
 	c.PushOverkill = 0
