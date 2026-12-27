@@ -1646,7 +1646,7 @@
   .tag.star {
     margin-top: 0;
     margin-bottom: 2px;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .tag.star.enemy {
     color: var(--danger);
