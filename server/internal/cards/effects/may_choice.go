@@ -234,16 +234,30 @@ func (m MayChoice) Apply(ctx *Context) error {
 	}
 	carry := append([]uuid.UUID{ctx.Controller()}, m.Carry...)
 	asked := game.NewAskedItem(ctx.Item)
+	decline := func() error {
+		return ctx.Game.RunConfirmThenForEffect(m.Then, game.ConfirmAnswer{
+			Chooser: chooser, Source: ctx.Source(), Carry: carry,
+			LifeCost: m.LifeCost, Word: m.Word, Objects: m.Objects, Item: asked.StackItem(),
+		})
+	}
 	if m.Draws > 0 {
 		drawer := m.Drawer
 		if drawer == uuid.Nil {
 			drawer = chooser
 		}
 		if !ctx.Game.CanChooseToDrawForEffect(drawer, m.Draws) {
-			return ctx.Game.RunConfirmThenForEffect(m.Then, game.ConfirmAnswer{
-				Chooser: chooser, Source: ctx.Source(), Carry: carry,
-				LifeCost: m.LifeCost, Word: m.Word, Objects: m.Objects, Item: asked.StackItem(),
-			})
+			return decline()
+		}
+	}
+	// #9025: a "you may pay N life" its chooser can't pay has one answer.
+	// CR 119.4 needs a life total at least the payment, and CR 119.8 rules
+	// a payment out for a player who can't lose life; CanPayLifeLocked is
+	// the engine's one reading of both, team totals included. The yes
+	// branch would re-check and do nothing, so nothing is asked and Then
+	// runs as a "no", as for a draw limit above.
+	if m.LifeCost > 0 {
+		if p := ctx.Game.PlayerByIDForEffect(chooser); p == nil || !ctx.Game.CanPayLifeLocked(p, m.LifeCost) {
+			return decline()
 		}
 	}
 	// #6920: the prompt says how many cards a yes draws, when the
