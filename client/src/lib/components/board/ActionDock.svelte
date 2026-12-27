@@ -492,6 +492,24 @@
     return out;
   }
 
+  // A request that left the focus elsewhere on the table is read out
+  // instead, once each time one opens. A sheet takes the focus itself.
+  let askLine = $state("");
+  let askedFor: string | null = null;
+  $effect(() => {
+    const r = req;
+    if (!r || r.sheet || (r.rank !== "choice" && r.rank !== "blocks")) {
+      askedFor = null;
+      askLine = "";
+      return;
+    }
+    if (askedFor === r.label) return;
+    askedFor = r.label;
+    const active = document.activeElement;
+    const inside = untrack(() => active === primaryEl || !!dialogEl?.contains(active));
+    askLine = inside ? "" : `Waiting for you: ${r.label}`;
+  });
+
   // ---- the one Undo ------------------------------------------------------
   const undoUnlimited = $derived(isUnlimitedUndo(undosLeft));
   const undoCount = $derived(formatUndoCount(undosLeft));
@@ -775,6 +793,9 @@
       {#if a.cap}<kbd class="cap" aria-hidden="true">{a.cap}</kbd>{/if}
     </button>
   {/snippet}
+
+  <!-- Always mounted, so a screen reader is already listening to it. -->
+  <span class="visually-hidden" role="status" aria-live="polite" data-ask-announcer>{askLine}</span>
 
   <!-- The open request (lib/dock.ts): one non-modal dialog holding its
        question, its options and, when it takes the bar, its buttons. -->

@@ -136,6 +136,20 @@ describe("HintLayer on a site page", () => {
     );
   });
 
+  it("reads a tip out once, though its anchor goes and comes back", () => {
+    const target = anchor();
+    render(HintLayer as never, { hints: [hint("lobby.controls")] } as never);
+    poll();
+    expect(live()).toContain("Tip: Your controls.");
+    target.remove();
+    poll();
+    expect(live()).toBe("");
+    document.body.appendChild(target);
+    poll();
+    expect(tip()).not.toBeNull();
+    expect(live()).toBe("");
+  });
+
   it("Got it marks the hint seen at its version, and the visit shows no second hint", () => {
     const target = anchor();
     render(
