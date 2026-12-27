@@ -1,8 +1,6 @@
 package cardskr
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -20,7 +18,7 @@ import (
 // counter, an anthem, an Equipment's bonus, a granted or lost ability or a
 // copy of another card is modified, and one that is exactly its printed self
 // (its own text included) is not. The trigger is every player's end step;
-// its target is a creature the player whose end step it is controls, chosen
+// its target is a creature the player its event names controls, chosen
 // as it goes on the stack (CR 603.3d), and the counter is optional (CR
 // 603.5). Note the counter makes that creature modified.
 //
@@ -36,8 +34,6 @@ func init() {
 			effects.On(game.EventBeginEndStep, func(game.Event, *game.Card, game.Characteristic, *game.Game) bool { return true }, label,
 				effects.PlusOneCounterOnTheTarget),
 			"Put a +1/+1 counter on the target creature?"),
-			effects.TargetCreature("target creature that player controls", func(g *game.Game, _ uuid.UUID, c game.Card) bool {
-				return len(g.Seats) > 0 && c.Controller == g.Seats[g.Turn.ActiveSeat].ID
-			}))},
+			effects.ControlledByThatEventActor(effects.TargetCreature("target creature that player controls")))},
 	})
 }

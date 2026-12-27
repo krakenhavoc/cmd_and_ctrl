@@ -29,7 +29,9 @@ import (
 //
 // "That player" is the attacking player, which is the active player
 // (CR 506.2) — read off the turn as the ability resolves, since the
-// event names only the defender. It draws even if the Jewel has left
+// event names only the defender. Under shared team turns it is the
+// unblocked attackers' controller, and the Jewel's controller chooses when
+// both players have one (CR 805.10c). It draws even if the Jewel has left
 // by then; the control change and the untap need the Jewel still to be
 // the object that triggered (CR 400.7). The control change has no
 // stated duration, so it lasts until the Jewel leaves (CR 611.2a), and
@@ -71,39 +73,71 @@ func covetedJewelAttackedAndUnblocked(ev game.Event, source *game.Card, g *game.
 		return false
 	}
 	you := source.Controller
-	if you == uuid.Nil || ev.Actor != you {
-		return false
-	}
+	return you != uuid.Nil && ev.Actor == you && len(covetedJewelUnblockedAttackers(g, you)) > 0
+}
+
+// covetedJewelUnblockedAttackers is every creature an opponent of `you`
+// controls that is attacking them and isn't blocked.
+func covetedJewelUnblockedAttackers(g *game.Game, you uuid.UUID) []uuid.UUID {
+	var out []uuid.UUID
 	for _, c := range g.BattlefieldCardsForEffect() {
 		if c.AttackingTarget != you || !g.IsOpponent(you, c.Controller) || !c.IsCreature() {
 			continue
 		}
 		if g.UnblockedAttackerForEffect(c.InstanceID) {
-			return true
+			out = append(out, c.InstanceID)
 		}
 	}
-	return false
+	return out
+}
+
+// covetedJewelAttackers is the attackers the trigger is about as it
+// resolves: those still unblocked and attacking, or, when they have all
+// left combat, those that attacked its controller this combat and that
+// nothing blocked.
+func covetedJewelAttackers(g *game.Game, you uuid.UUID) []uuid.UUID {
+	if live := covetedJewelUnblockedAttackers(g, you); len(live) > 0 {
+		return live
+	}
+	blocked := map[uuid.UUID]bool{}
+	for _, b := range g.TurnTally.CombatBlocks {
+		if b.PhaseID == g.Turn.PhaseID {
+			blocked[b.Attacker.ID] = true
+		}
+	}
+	var out []uuid.UUID
+	for _, a := range g.TurnTally.Attacks {
+		if a.PhaseID == g.Turn.PhaseID && a.Defender == you && !blocked[a.Attacker] {
+			out = append(out, a.Attacker)
+		}
+	}
+	return out
 }
 
 // covetedJewelSteal is the trigger's resolution: the attacking player
 // draws three, then takes the Jewel and untaps it.
 func covetedJewelSteal(g *game.Game, item *game.StackItem) error {
-	if len(g.Seats) == 0 {
-		return nil
-	}
-	attacker := g.Seats[g.Turn.ActiveSeat]
+	return covetedJewelTaken.ApplyAmong(effects.NewContext(g, item),
+		effects.AttackingPlayersOf(g, covetedJewelAttackers(g, effects.TriggeringActor(item))...),
+		"Coveted Jewel — choose the attacking player who draws three cards and gains control of it", game.ControlForBenefit)
+}
+
+// covetedJewelTaken is what the attacking player gets. An on-disk key: never
+// renamed, never reused.
+var covetedJewelTaken = effects.TheActivePlayerThen("option-pick/coveted-jewel-attacking-player", func(ctx *effects.Context, attacking uuid.UUID) error {
+	g := ctx.Game
+	attacker := g.PlayerByIDForEffect(attacking)
 	if attacker == nil || attacker.Eliminated {
 		return nil
 	}
-	ctx := effects.NewContext(g, item)
 	if err := (effects.DrawCards{Player: attacker.ID, N: 3}).Apply(ctx); err != nil {
 		return err
 	}
 	// CR 400.7: a Jewel that left and came back is a new object the
 	// trigger knows nothing about. GainControlForEffect refuses a Jewel
 	// that is not on the battlefield at all.
-	jewel := item.SourceCardID
-	if effects.SourceIsNewObject(g, item) {
+	jewel := ctx.Source()
+	if effects.SourceIsNewObject(g, ctx.Item) {
 		return nil
 	}
 	if !g.GainControlForEffect(jewel, jewel, attacker.ID, game.IndefiniteDuration(),
@@ -111,4 +145,4 @@ func covetedJewelSteal(g *game.Game, item *game.StackItem) error {
 		return nil
 	}
 	return g.UntapTargetForEffect(jewel)
-}
+})

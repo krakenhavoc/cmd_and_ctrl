@@ -72,22 +72,22 @@ func S82OldB504ShuffleThisIntoLibrary(g *game.Game, item *game.StackItem) error 
 
 // S82OldB504ActivePlayerSacrificesAMonocoloredCreature is Defiler of Souls'
 // "that player sacrifices a monocolored creature of their choice": the player
-// whose upkeep it is chooses among their own monocolored creatures (exactly one
+// the upkeep event names chooses among their own monocolored creatures (exactly one
 // colour, read through the layers); with none nothing happens.
 func S82OldB504ActivePlayerSacrificesAMonocoloredCreature(g *game.Game, item *game.StackItem) error {
-	active := g.Seats[g.Turn.ActiveSeat]
-	if active == nil {
+	player := TriggeringActor(item)
+	if player == uuid.Nil {
 		return nil
 	}
 	mono := B41Monocolored()
 	var candidates []uuid.UUID
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.Controller == active.ID && c.IsCreature() && mono(g, active.ID, c) {
+		if c.Controller == player && c.IsCreature() && mono(g, player, c) {
 			candidates = append(candidates, c.InstanceID)
 		}
 	}
 	return SacrificeChoice{
-		Player:     active.ID,
+		Player:     player,
 		Candidates: candidates,
 		Question:   "Defiler of Souls — sacrifice a monocolored creature",
 	}.Apply(NewContext(g, item))

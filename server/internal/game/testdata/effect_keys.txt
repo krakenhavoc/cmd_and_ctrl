@@ -3596,6 +3596,7 @@ option option-pick/copy-for-each-could-target-order
 option option-pick/cosmic-larva-two-lands-or-this
 option option-pick/court-of-ambition-answer-3
 option option-pick/court-of-ambition-answer-6
+option option-pick/coveted-jewel-attacking-player
 option option-pick/craig-boone-damage
 option option-pick/creeping-renaissance-type
 option option-pick/crucias-ambitious-or-expedient
@@ -3930,6 +3931,7 @@ option option-pick/skullwinder-opponent
 option option-pick/slithermuse-opponent
 option option-pick/slumbering-walker-remove-a-counter
 option option-pick/sorcerous-spyglass-look
+option option-pick/souls-of-the-faultless-attacking-player
 option option-pick/spatial-merging-bottom-order
 option option-pick/spellbook-draft
 option option-pick/sphinx-of-clear-skies-splitter

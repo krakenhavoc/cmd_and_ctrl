@@ -7253,8 +7253,9 @@ Static: []game.StaticAbility{CantAttackUnlessYouControlMoreThanDefendingPlayer(Q
 ```
 
 Their "can't block unless" halves are block rules:
-`CantBlockUnless(YouControlMoreThanTheAttackingPlayer(QueryType("creature")), label)`
-(the attacking player is the active player, CR 506.2) or
+`CantBlockAttackerUnless(YouControlMoreThanTheAttackingPlayer(QueryType("creature")), label)`
+(the attacking player is the active player, CR 506.2, and the attacker's
+controller under shared team turns, CR 805.10c) or
 `CantBlockUnless(YouHaveCardsInHandAtLeast(4), label)`.
 
 A resolved effect that gives a creature the Island form ("it becomes a
