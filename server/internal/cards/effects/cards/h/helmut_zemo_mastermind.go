@@ -1,8 +1,6 @@
 package cardsh
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -18,9 +16,10 @@ import (
 //
 // Emet-Selch's offer (OfferGraveyardCast): the cast is made as the ability
 // resolves, at the card's mana cost, and the spell is exiled if it would
-// go to the graveyard. The power bound is read live when the legal set is
-// computed and again on resolution (Carmen's technique), so a counter in
-// response widens it. The +1/+1 counter is the offer's follow-up and runs
+// go to the graveyard. The bound is this Zemo's own power, judged as the
+// target is chosen and again on resolution, so a counter in response keeps a
+// target legal; once he has left, it is the power he last had (CR 608.2b,
+// CR 608.2h). The +1/+1 counter is the offer's follow-up and runs
 // only when the spell really is cast.
 //
 // No simplification.
@@ -44,11 +43,9 @@ func init() {
 				effects.On(game.EventAttack, effects.Msc6ThisAttacks,
 					"Helmut Zemo — you may cast target instant or sorcery card from your graveyard",
 					msc6ZemoOffer),
-				effects.TargetCardInGraveyard("target instant or sorcery card with mana value less than or equal to Helmut Zemo's power in your graveyard",
-					effects.YouOwn(), effects.Or(effects.Instant(), effects.Sorcery()),
-					func(g *game.Game, caster uuid.UUID, c game.Card) bool {
-						return c.ManaValue() <= effects.B26GreatestPowerOfOracleYouControl(g, caster, Msc6ZemoOracleID)
-					})),
+				effects.RelativeToSource(effects.TargetCardInGraveyard("target instant or sorcery card with mana value less than or equal to Helmut Zemo's power in your graveyard",
+					effects.YouOwn(), effects.Or(effects.Instant(), effects.Sorcery())),
+					effects.ManaValueNoGreaterThanPower())),
 		},
 	})
 }
