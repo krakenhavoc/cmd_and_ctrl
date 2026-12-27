@@ -32,15 +32,11 @@ func init() {
 		Targets:      redSunsTwilightTargets(),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			var destroyed []uuid.UUID
-			for _, t := range ctx.LegalTargets() {
-				if t.Kind != game.TargetCard {
-					continue
-				}
-				if err := (effects.DestroyTarget{Target: t.ID}).Apply(ctx); err != nil {
-					return err
-				}
-				if z := ctx.Game.FindCardZoneForEffect(t.ID); z != nil && (z.Kind == game.ZoneGraveyard || z.Kind == game.ZoneCommand) {
-					destroyed = append(destroyed, t.ID)
+			ids := effects.LegalTargetCardIDs(ctx)
+			ctx.Game.DestroyPermanentsForEffect(ids)
+			for _, id := range ids {
+				if z := ctx.Game.FindCardZoneForEffect(id); z != nil && (z.Kind == game.ZoneGraveyard || z.Kind == game.ZoneCommand) {
+					destroyed = append(destroyed, id)
 				}
 			}
 			if ctx.X() < 5 || len(destroyed) == 0 {

@@ -25,14 +25,7 @@ import (
 func init() {
 	enters := effects.WhenThisEnters("Midnight Arsonist — destroy up to X target artifacts without mana abilities", func(g *game.Game, item *game.StackItem) error {
 		ctx := effects.NewContext(g, item)
-		for _, t := range ctx.LegalTargets() {
-			if t.Kind != game.TargetCard {
-				continue
-			}
-			if err := (effects.DestroyTarget{Target: t.ID}).Apply(ctx); err != nil {
-				return err
-			}
-		}
+		ctx.Game.DestroyPermanentsForEffect(effects.LegalTargetCardIDs(ctx))
 		return nil
 	})
 	enters.TargetsFrom = func(_ game.TriggerContext, source *game.Card, g *game.Game) *game.TargetSpec {

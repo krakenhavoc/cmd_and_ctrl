@@ -128,7 +128,8 @@ type BlockRule struct {
 	// NotAlone is "this creature can't block alone" (#5396: the Beast
 	// token Toby, Beastie Befriender makes; CR 506.5, 509.1b). The
 	// rule is about its own SOURCE: a declaration in which the source
-	// is the only creature its controller blocks with is illegal.
+	// is the only creature its controller blocks with is illegal (their
+	// team, under shared team turns: CR 805.10d).
 	// Judged on the whole declaration by blockAloneRefusalLocked and,
 	// as the declaration completes, by takeOutLoneNotAloneBlockerLocked
 	// (block_not_alone.go). Plain data, so it adds no route to the
@@ -142,7 +143,8 @@ type BlockRule struct {
 	// "can't block unless at least two other creatures block" is
 	// NotAloneMinOthers 2, and Okk's "can't block unless a creature with
 	// greater power also blocks" is NotAloneOthersPowerGreater. The other
-	// blockers counted are the same defending player's (CR 802.4b).
+	// blockers counted are the same defending player's (CR 802.4b), and
+	// their teammate's under shared team turns (CR 805.10d).
 	// Below 1 is 1; ignored without NotAlone. Plain data.
 	NotAloneMinOthers          int
 	NotAloneOthersPowerGreater bool

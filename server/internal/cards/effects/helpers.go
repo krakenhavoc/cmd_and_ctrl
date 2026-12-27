@@ -850,14 +850,7 @@ func ReturnFirstLegalGraveyardTargetUnderYourControl(g *game.Game, item *game.St
 // — Karn Liberated's −3 and Angel of the Ruins.
 func ExileEveryLegalCardTarget(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
-	for _, t := range ctx.LegalTargets() {
-		if t.Kind != game.TargetCard {
-			continue
-		}
-		if err := (ExileTarget{Target: t.ID}).Apply(ctx); err != nil {
-			return err
-		}
-	}
+	ctx.Game.ExileCardsForEffect(LegalTargetCardIDs(ctx))
 	return nil
 }
 
@@ -1705,14 +1698,7 @@ func PlusOneCounterOnChosenTarget(g *game.Game, item *game.StackItem) error {
 // kicker and Getaway Car share it.
 func BounceEachLegalTarget(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
-	for _, t := range ctx.LegalTargets() {
-		if t.Kind != game.TargetCard {
-			continue
-		}
-		if err := (BounceToHand{Target: t.ID}).Apply(ctx); err != nil {
-			return err
-		}
-	}
+	ctx.Game.BounceCardsToHandForEffect(LegalTargetCardIDs(ctx))
 	return nil
 }
 

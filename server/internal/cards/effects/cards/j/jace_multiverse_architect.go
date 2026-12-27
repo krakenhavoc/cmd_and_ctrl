@@ -22,7 +22,7 @@ import (
 //
 // The combat tax (#2719, ADR 0063's 2026-10-10 amendment) is the
 // pay-or-else every begin-of-step "pay or else" uses (UpkeepPayUnless),
-// asked of the opponent whose turn it is, so the table does not reach
+// asked of the opponent the event names ("they", CR 805.4d), so the table does not reach
 // declare attackers with the question open. On a decline the opponent
 // gets a this-turn attack restriction scoped to "Jaces you control":
 // the Jace's controller and their other planeswalkers stay open. The
@@ -35,7 +35,7 @@ func init() {
 		Name:         "Jace, Multiverse Architect",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventStepBegan, effects.AllOf(effects.StepBegan(game.StepBeginCombat, false), effects.ByAnOpponent),
+			effects.AtBeginningOfThatPlayersCombat(effects.ByAnOpponent,
 				"Jace, Multiverse Architect — that player may pay {2}", jaceMultiverseArchitectCombatTax),
 		},
 		Activated: []effects.ActivatedAbility{

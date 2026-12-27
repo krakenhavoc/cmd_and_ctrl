@@ -434,6 +434,11 @@ registered, or when this file is stale.
 | `tableMissing` | `This table isn't here.` | status | text | `lib/connectionBanner.ts` | #8860: the table page once the server answers that it has no such table: deleted, never existed, or left on disk by the last boot; it keeps a Try again |
 | `notAtTable` | `You're not at this table.` | status | text | `lib/connectionBanner.ts` | #8860: the table page for someone with no seat at an open table |
 | `seatLost` | `This browser has left this table.` | status | text | `lib/connectionBanner.ts` | #8860: the table page of a seat whose browser another tab moved to someone else's session, a guest's at another table usually |
+| `watchLost` | `This browser is no longer watching this table.` | status | text | `lib/connectionBanner.ts` | #9242: the table page of a watcher whose browser has moved to a different table or signed in since |
+| `adminViewLost` | `You're no longer viewing this table as an admin.` | status | text | `lib/connectionBanner.ts` | #9242: the table page of an admin with no seat there, once the browser's session is no longer an admin's |
+| `practiceEnded` | `This practice game has ended.` | status | text | `lib/connectionBanner.ts` | #9241: the table page of a practice game that is over: left, replaced by another, or lost to a server restart |
+| `anotherPracticeGame` | `Start another practice game` | link | text | `lib/connectionBanner.ts` | #9241: the way on from a practice game that is over or can't go on; opens #/practice in its place in the history |
+| `matchTableClosed` | `This match's table is closed.` | status | text | `lib/connectionBanner.ts` | #9240: the table page of a draft match whose table the server has dropped; Back to the draft beside it |
 | `seatElsewhere` | `Another tab moved to a different table.` | status | text | `lib/connectionBanner.ts` | #8860: the table page of a signed-in person's seat after two tabs took the browser's one session from each other; offers Back to your seat |
 | `idleCloseNotice` | `This game closes <when> unless someone moves` (ends with ` unless someone moves`) | status | text | `lib/idleClose.ts` | ADR 0211 §6: the one-line notice over the action dock once a started game has had no move by a person for 36 hours; `when` is the closing time in the viewer's own clock (`idle_close_at`), and any person's move takes it away |
 | `closedIdleLobby` | `Closed: never started` | generic | text | `lib/idleClose.ts` | ADR 0211 owner decision 4: the result chip in Tables › History and the admin views for a table the server closed after a day unstarted with no activity (`closed_reason: idle_lobby`) |
@@ -516,6 +521,9 @@ registered, or when this file is stale.
 | `draftSeatsField` | `Seats` | combobox | text | `lib/components/draft/DraftCreate.svelte` | the create form's number of seats, 2 to 8; a seat no person takes is a bot |
 | `draftNameField` | `Draft name` | textbox | text | `lib/components/draft/DraftCreate.svelte` | the create form's optional name for the draft |
 | `draftCreate` | `Create draft` | button | text | `lib/components/draft/DraftCreate.svelte` | the create form's primary: POST /draft, then the draft's own page |
+| `draftReplaceDialog` | `End the draft you have going` | dialog | aria | `lib/components/draft/DraftReplaceDialog.svelte` | asks before Create draft ends the caller's unfinished draft while other people are in it (#9237); not asked when nobody else is |
+| `draftReplaceKeep` | `Keep that draft` | button | text | `lib/components/draft/DraftReplaceDialog.svelte` | the way back from the question that asks before a new draft ends a running one |
+| `draftReplaceConfirm` | `End it and create this one` | button | text | `lib/components/draft/DraftReplaceDialog.svelte` | ends the running draft for everyone in it and creates the new one |
 | `draftReturn` | `Return to your draft` | link | text | `lib/components/draft/DraftCreate.svelte` | the create form's link back to a draft this browser still holds a seat in |
 | `draftSeeSets` | `See which sets can be drafted` | link | text | `lib/components/draft/DraftCreate.svelte` | the create form's link to #/draft/sets |
 | `draftGuestName` | `Name at the draft` | textbox | text | `lib/components/draft/DraftJoin.svelte` | the join page's name field, shown to a visitor who is not signed in |
@@ -649,7 +657,9 @@ registered, or when this file is stale.
 | `draftCubeField` | `Cube to draft` | combobox | text | `lib/components/draft/DraftCreate.svelte` | the create form's cube picker: the caller's cubes, the ones that cannot be drafted disabled with the reason |
 | `draftPackSize` | `Cards in a pack` | combobox | text | `lib/components/draft/DraftCreate.svelte` | the create form's pack size for a cube draft, 9 to 20, 15 by default; a set's packs have their own size |
 | `homeDraftCard` | `Draft a set` | heading | text | `routes/Lobby.svelte` | the signed-in Home's start card for a booster draft, beside Practice game and Bring a deck; opens #/draft |
-| `draftGone` | `This draft is gone` | heading | text | `routes/Draft.svelte`<br>`lib/components/draft/DraftJoin.svelte`<br>`lib/components/draft/DraftRoom.svelte` | a draft that closed, or a seat that is no longer the viewer's: a plain message and the way to a new draft |
+| `draftGone` | `This draft is gone` | heading | text | `routes/Draft.svelte`<br>`lib/components/draft/DraftJoin.svelte`<br>`lib/draftEnding.ts` | a draft that closed, or a seat that is no longer the viewer's: a plain message and the way to a new draft |
+| `draftLeftTitle` | `You left this draft` | heading | text | `lib/draftEnding.ts` | the draft page's title in a tab whose seat left the draft from another tab or device (#9237) |
+| `draftSignedOutTitle` | `You were signed out` | heading | text | `lib/draftEnding.ts` | the draft page's title once the sign-in its seat was taken with is withdrawn; the draft goes on (#9237) |
 | `draftNewDraft` | `Start another draft` | link | text | `routes/Draft.svelte`<br>`lib/components/draft/DraftJoin.svelte`<br>`lib/components/draft/DraftRoom.svelte` | the link to the create form from a finished or closed draft |
 | `draftGroupWhite` | `White` | heading | text | `lib/draft.ts` | a drafted pool's group of white cards |
 | `draftGroupBlue` | `Blue` | heading | text | `lib/draft.ts` | a drafted pool's group of blue cards |

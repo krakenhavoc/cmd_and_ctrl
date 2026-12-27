@@ -18,10 +18,6 @@ func EchoingDestroyAllWithTheTargetsName(ctx *Context, kind CardPredicate) error
 			ids = append(ids, id)
 		}
 	}
-	for _, id := range ids {
-		if err := (DestroyTarget{Target: id}).Apply(ctx); err != nil {
-			return err
-		}
-	}
+	ctx.Game.DestroyPermanentsForEffect(ids)
 	return nil
 }

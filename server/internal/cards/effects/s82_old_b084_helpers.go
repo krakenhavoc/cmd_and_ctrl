@@ -31,7 +31,7 @@ func OldB084AttachedIsColorInAddition(color, label string) game.StaticAbility {
 func OldB084UpkeepCounterIfEquippedIs(label, color string) game.TriggeredAbility {
 	return AtYourUpkeep(label, func(g *game.Game, item *game.StackItem) error {
 		ctx := NewContext(g, item)
-		host, ok := Cmdr2B21EquippedCreature(g, ctx.Source())
+		host, ok := Cmdr2B21EquippedCreature(g, item)
 		if !ok {
 			return nil
 		}

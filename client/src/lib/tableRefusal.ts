@@ -12,10 +12,12 @@
 // the seat that counts is the one GET /me names, not the one this tab
 // holds: another tab may have joined a different table since.
 
-import { fetchMyGames, rejoinMyGame } from "./api";
+import { isAdmin } from "./admin";
+import { fetchMyGames, rejoinMyGame, rejoinTable } from "./api";
 import { isGameClosedBody } from "./gameClosed";
 import { signedInUserID } from "./myGames";
 import { currentSession, LobbyApiError, type Session } from "./session";
+import { notedViewing, type Viewing } from "./tablePlace";
 import type { StoppedByServer } from "./ws";
 
 export type Refusal = StoppedByServer | "unknown";
@@ -44,13 +46,25 @@ async function ask(path: string): Promise<Answer | null> {
   }
 }
 
+/** What an open table's answer says it is, where it is not an ordinary one. */
+export interface UnlistedTable {
+  practice: boolean;
+  /** The draft the table is a match of. */
+  draftID: string | null;
+}
+
 /** askTable is what GET /games/{id} says about the table itself. */
 export async function askTable(
   gameID: string,
+  onUnlisted?: (t: UnlistedTable) => void,
 ): Promise<"open" | "table_closed" | "table_missing" | "unknown"> {
   const a = await ask(`/games/${encodeURIComponent(gameID)}`);
   if (!a) return "unknown";
   if (a.ok) {
+    const draftID = typeof a.body.draft_id === "string" && a.body.draft_id ? a.body.draft_id : null;
+    if (a.body.practice === true || draftID) {
+      onUnlisted?.({ practice: a.body.practice === true, draftID });
+    }
     const archived = a.body.archived_at;
     return typeof archived === "string" && archived !== "" ? "table_closed" : "open";
   }
@@ -85,6 +99,19 @@ export function standingAt(
 }
 
 /**
+ * viewingHere is how the person this tab belongs to was looking at the
+ * table with no seat at it: from the session the tab still holds, or from
+ * the tab's note once that has moved on too (#9242).
+ */
+function viewingHere(gameID: string, tab: Session | null): Viewing | null {
+  const at = tab?.gameID ?? tab?.principal.game_id;
+  if (at === gameID) return tab?.principal.role === "spectator" ? "watch" : null;
+  return isAdmin(tab) ? "admin" : notedViewing(gameID);
+}
+
+const NO_SEAT_FOR = { watch: "watch_lost", admin: "admin_lost" } as const;
+
+/**
  * RefusedDial answers ws.ts for one table, and takes a signed-in person's
  * own seat back when only their session had moved on (a rematch, or a
  * join in another tab).
@@ -97,8 +124,13 @@ export function standingAt(
 export class RefusedDial {
   private tried = false;
   private left = false;
+  // Practice games and draft matches are not in GET /me/games (#9239).
+  private unlisted = false;
 
-  constructor(private readonly gameID: string) {}
+  constructor(
+    private readonly gameID: string,
+    private readonly onUnlisted?: (t: UnlistedTable) => void,
+  ) {}
 
   arm(): void {
     this.tried = false;
@@ -114,21 +146,35 @@ export class RefusedDial {
    * live socket on purpose, when only the table itself is in question.
    */
   async why(refused: boolean): Promise<Refusal> {
-    const table = await askTable(this.gameID);
+    const table = await askTable(this.gameID, (t) => {
+      this.unlisted = true;
+      this.onUnlisted?.(t);
+    });
     if (table !== "open") return table;
     if (!refused) return "unknown";
     const me = await ask("/me");
     if (!me?.ok) return "unknown";
-    const standing = standingAt(this.gameID, currentSession(), me.body as unknown as Holder);
-    if (standing !== "ask_seat") return standing;
-    if (this.tried) return "seat_elsewhere";
-    return this.takeSeatBack();
+    const tab = currentSession();
+    const viewing = viewingHere(this.gameID, tab);
+    let standing: Refusal | "ask_seat" = standingAt(this.gameID, tab, me.body as unknown as Holder);
+    if (standing === "ask_seat") {
+      standing = this.tried ? "seat_elsewhere" : await this.takeSeatBack();
+    }
+    return standing === "no_seat" && viewing ? NO_SEAT_FOR[viewing] : standing;
   }
 
   // On success the new session changes the socket's URL, and the Game
   // route redials with it; there is nothing left for the ladder to do.
   private async takeSeatBack(): Promise<Refusal> {
     try {
+      if (this.unlisted) {
+        // The server gives only the caller's own seat, and refuses anyone
+        // who has none (lobby.ReclaimByUser).
+        if (this.left) return "unknown";
+        this.tried = true;
+        await rejoinTable(this.gameID);
+        return "unknown";
+      }
       const mine = await fetchMyGames();
       const path = mine.find((g) => g.id === this.gameID)?.rejoin;
       if (!path) return "no_seat";

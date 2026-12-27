@@ -1,7 +1,6 @@
 package cardsv
 
 import (
-	"github.com/google/uuid"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -34,26 +33,15 @@ func init() {
 	})
 }
 
-// volitionReinsEnchantedTapped is whether the permanent the Aura is attached to
-// is tapped now.
-func volitionReinsEnchantedTapped(g *game.Game, aura uuid.UUID) (uuid.UUID, bool) {
-	a, ok := g.LookupCardForEffect(aura)
-	if !ok || a.AttachedTo.Kind != game.TargetCard {
-		return uuid.Nil, false
-	}
-	host, ok := g.LookupCardForEffect(a.AttachedTo.ID)
-	return host.InstanceID, ok && host.Tapped
-}
-
 func volitionReinsTapped(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-	_, ok := volitionReinsEnchantedTapped(g, source.InstanceID)
-	return ok
+	host := g.AttachedHostOf(source)
+	return host != nil && host.Tapped
 }
 
 func volitionReinsUntap(g *game.Game, item *game.StackItem) error {
-	host, ok := volitionReinsEnchantedTapped(g, item.SourceCardID)
-	if !ok {
+	host := effects.LastAttachedHost(g, item)
+	if host == nil || !host.Tapped {
 		return nil
 	}
-	return effects.UntapTarget{Target: host}.Apply(effects.NewContext(g, item))
+	return effects.UntapTarget{Target: host.InstanceID}.Apply(effects.NewContext(g, item))
 }

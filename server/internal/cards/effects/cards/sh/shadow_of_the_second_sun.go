@@ -27,7 +27,9 @@ func init() {
 		OracleID:     "2ee9d018-02c7-43e7-ba2e-95e36d8ac0e8",
 		Name:         "Shadow of the Second Sun",
 		Completeness: effects.CompletenessFull,
-		Targets:      effects.EnchantPlayer(),
+		// The added phase is an upkeep and a draw step for that player.
+		Purpose: game.Purpose{Aura: game.AuraBenefit, EnchantedPlayerDraws: 1, EnchantedPlayerUpkeeps: 1},
+		Targets: effects.EnchantPlayer(),
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventStepBegan, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return ev.Kind == game.EventStepBegan && ev.Step == game.StepPostcombatMain &&

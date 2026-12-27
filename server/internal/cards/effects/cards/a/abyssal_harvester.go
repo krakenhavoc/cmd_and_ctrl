@@ -1,6 +1,8 @@
 package cardsa
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -77,16 +79,12 @@ var abyssalHarvesterExileOthers = effects.CardTail("abyssal-harvester/exile-othe
 	for _, id := range o.IDs {
 		spared[id.String()] = true
 	}
-	var doomed []game.Card
+	var doomed []uuid.UUID
 	for _, c := range ctx.Game.BattlefieldCardsForEffect() {
 		if c.Controller == ctx.Controller() && c.IsToken() && c.HasSubtype(nightmare) && !spared[c.InstanceID.String()] {
-			doomed = append(doomed, c)
+			doomed = append(doomed, c.InstanceID)
 		}
 	}
-	for _, c := range doomed {
-		if err := (effects.ExileTarget{Target: c.InstanceID}).Apply(ctx); err != nil {
-			return err
-		}
-	}
+	ctx.Game.ExileCardsForEffect(doomed)
 	return nil
 })

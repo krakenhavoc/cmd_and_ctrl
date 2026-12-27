@@ -68,12 +68,12 @@ func init() {
 			},
 			Text: "Other commanders you control get +2/+2 and have lifelink.",
 		}},
-		Static: []game.StaticAbility{
+		Static: effects.OnePrintedEffect("Equipped creature gets +2/+2, has lifelink and \"Other commanders you control get +2/+2 and have lifelink,\" and is a Performer in addition to its other types.",
 			effects.PumpAttached(2, 2),
 			effects.GrantToAttached("lifelink"),
 			effects.GrantAbilitiesToAttached(commandersKey),
 			effects.AttachedIsAlso("Performer"),
-		},
+		),
 		Triggered: []game.TriggeredAbility{effects.JobSelect("Dancer's Chakrams")},
 		Activated: []effects.ActivatedAbility{effects.EquipAbility("{3}")},
 	})

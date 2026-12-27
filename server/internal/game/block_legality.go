@@ -155,7 +155,8 @@ const (
 	// BlockReasonCantBlockAlone — the declaration would leave a
 	// creature that "can't block alone" as the only creature its
 	// controller blocks with (CR 506.5, 509.1b; BlockRule.NotAlone,
-	// #5396). Another blocker of that player's, on any attacker, makes
+	// #5396). Another blocker of that player's (or, under shared team
+	// turns, their teammate's: CR 805.10d), on any attacker, makes
 	// it legal: declare that one first, or both in one declaration.
 	// Like the count reasons it is a property of the declaration, so
 	// it comes only from the declaration verbs. Blocker is the creature

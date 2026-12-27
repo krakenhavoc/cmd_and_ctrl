@@ -28,11 +28,11 @@ func init() {
 			Purpose: game.Purpose{Answers: game.AnswerPump},
 			Cost:    effects.TapCost(),
 			Effect: func(g *game.Game, item *game.StackItem) error {
-				src, ok := g.LookupCardForEffect(item.SourceCardID)
-				if !ok || src.AttachedTo.Kind != game.TargetCard || !effects.OnBattlefield(g, item.SourceCardID) || effects.SourceIsNewObject(g, item) {
+				host := effects.LastAttachedHost(g, item)
+				if host == nil {
 					return nil
 				}
-				return effects.BoostUntilEOT{Target: src.AttachedTo.ID, Power: 2, Toughness: -2, Label: "Flowstone Embrace — +2/-2"}.Apply(effects.NewContext(g, item))
+				return effects.BoostUntilEOT{Target: host.InstanceID, Power: 2, Toughness: -2, Label: "Flowstone Embrace — +2/-2"}.Apply(effects.NewContext(g, item))
 			},
 		}},
 	})

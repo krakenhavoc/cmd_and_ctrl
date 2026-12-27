@@ -47,11 +47,7 @@ func init() {
 					ids = append(ids, o.InstanceID)
 				}
 			}
-			for _, id := range ids {
-				if err := (effects.ExileTarget{Target: id}).Apply(ctx.AsGroupMember()); err != nil {
-					return err
-				}
-			}
+			ctx.Game.ExileCardsForEffect(ids)
 			return nil
 		},
 	})

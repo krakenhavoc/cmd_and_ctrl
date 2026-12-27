@@ -73,7 +73,7 @@ func swordOfTheParunsStatic(tapped bool, label string, power, toughness int) gam
 
 func swordOfTheParunsAsk(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
-	host := effects.R35EquippedCreatureOf(g, item.SourceCardID)
+	host := effects.LastAttachedHostID(g, item)
 	if host == uuid.Nil {
 		return nil
 	}

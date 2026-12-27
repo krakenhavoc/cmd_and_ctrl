@@ -27,23 +27,26 @@ func init() {
 		Name:         "Curse of Conformity",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantPlayer(),
-		Static: []game.StaticAbility{{
-			Label:     "Nonlegendary creatures enchanted player controls lose all creature types.",
-			Layer:     game.Layer4Type,
-			AppliesTo: curseOfConformityApplies,
-			Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
-				c.SetCreatureTypes(nil)
+		Static: effects.OnePrintedEffect("Nonlegendary creatures enchanted player controls have base power and toughness 3/3 and lose all creature types.",
+			game.StaticAbility{
+				Label:     "Nonlegendary creatures enchanted player controls lose all creature types.",
+				Layer:     game.Layer4Type,
+				AppliesTo: curseOfConformityApplies,
+				Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
+					c.SetCreatureTypes(nil)
+				},
 			},
-		}, {
-			Label:     "Nonlegendary creatures enchanted player controls have base power and toughness 3/3.",
-			Layer:     game.Layer7PT,
-			SubLayer:  game.SubLayer7B_Set,
-			AppliesTo: curseOfConformityApplies,
-			Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
-				c.Power = 3
-				c.Toughness = 3
+			game.StaticAbility{
+				Label:     "Nonlegendary creatures enchanted player controls have base power and toughness 3/3.",
+				Layer:     game.Layer7PT,
+				SubLayer:  game.SubLayer7B_Set,
+				AppliesTo: curseOfConformityApplies,
+				Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
+					c.Power = 3
+					c.Toughness = 3
+				},
 			},
-		}},
+		),
 	})
 }
 

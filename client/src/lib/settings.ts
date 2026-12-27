@@ -1617,9 +1617,50 @@ function saveSettings(s: Settings): void {
 
 export const settings: Writable<Settings> = guardedWritable(loadSettings(), "settings");
 
+// True while this tab takes up another tab's audio settings, below.
+let following = false;
+
 // Persist on every mutation. Subscribe rather than wrapping every
 // setter because .update() / .set() fire here too.
-settings.subscribe((s) => saveSettings(s));
+settings.subscribe((s) => {
+  if (!following) saveSettings(s);
+});
+
+// Another tab of this browser changed the mute or a volume: take it up, so
+// a mute silences every open tab, and this tab's next save does not put the
+// old values back. Nothing is written here: the rest of this tab's copy may
+// be older than what is stored. Only the audio group follows. The practice
+// table forces some of the other groups for its own tab (practiceTable.ts).
+function followStoredAudio(raw: string | null): void {
+  if (!raw) return;
+  let stored: Partial<Settings> | null;
+  try {
+    stored = JSON.parse(raw) as Partial<Settings> | null;
+  } catch {
+    return;
+  }
+  // A tab running another version of the site stores another shape.
+  if (stored?.__version !== SETTINGS_VERSION || !stored.audio) return;
+  const cur = get(settings);
+  const from = stored.audio;
+  const audio = { ...cur.audio };
+  if (typeof from.muted === "boolean") audio.muted = from.muted;
+  for (const key of ["masterVolume", ...CATEGORY_VOLUME_KEYS, "musicVolume"] as const) {
+    audio[key] = volumeOr(from[key], audio[key]);
+  }
+  if (JSON.stringify(audio) === JSON.stringify(cur.audio)) return;
+  following = true;
+  try {
+    settings.set({ ...cur, audio });
+  } finally {
+    following = false;
+  }
+}
+if (typeof window !== "undefined") {
+  window.addEventListener?.("storage", (e) => {
+    if (e.key === STORAGE_KEY) followStoredAudio(e.newValue);
+  });
+}
 
 // Bridge audio.muted into sounds.ts. sounds.ts keeps its own cache
 // for cheap isMuted() reads from non-reactive call sites; this

@@ -77,13 +77,13 @@ var faerieArtisansExileOthers = effects.CardTail("faerie-artisans/exile-other-to
 	for _, id := range o.IDs {
 		spared[id] = true
 	}
+	var ids []uuid.UUID
 	for _, id := range ctx.Game.TokensCreatedWithForEffect(link) {
 		if spared[id] {
 			continue
 		}
-		if err := (effects.ExileTarget{Target: id}).Apply(ctx); err != nil {
-			return err
-		}
+		ids = append(ids, id)
 	}
+	ctx.Game.ExileCardsForEffect(ids)
 	return nil
 })

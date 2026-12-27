@@ -48,13 +48,14 @@ func OldB591AskSweep(ctx *Context, subtype, question string, then game.ChooseCar
 // counted.
 func OldB591ReturnSwept(ctx *Context, picked []uuid.UUID) (int, error) {
 	n := 0
+	var ids []uuid.UUID
 	for _, id := range picked {
-		if !OnBattlefield(ctx.Game, id) {
-			continue
+		if OnBattlefield(ctx.Game, id) {
+			ids = append(ids, id)
 		}
-		if err := (BounceToHand{Target: id}).Apply(ctx); err != nil {
-			return n, err
-		}
+	}
+	ctx.Game.BounceCardsToHandForEffect(ids)
+	for _, id := range ids {
 		if z := ctx.Game.FindCardZoneForEffect(id); z != nil && z.Kind == game.ZoneHand {
 			n++
 		}

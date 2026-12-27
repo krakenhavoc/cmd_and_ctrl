@@ -50,6 +50,10 @@ import (
 //     row declares no Targets (#7317);
 //   - a LifeGainPayoff anywhere but a triggered row, one that pays
 //     nothing or a negative amount, or one that gains life (#4979);
+//   - a TargetPunish anywhere but a triggered row, one that takes nothing
+//     or more than one kind of amount, or an unknown Hits or Watches
+//     (#9045); a CountersManaValue anywhere but a triggered row that
+//     counters the spell it triggers on, or an unknown one (#9047);
 //   - a Pump or PreventCombatDamageToSelf anywhere but a triggered or
 //     activated row, or a Pump that gives nothing (ADR 0130's
 //     amendment of 2026-10-07);
@@ -89,6 +93,7 @@ import (
 //   - Aura anywhere but the card, or a value other than benefit or
 //     harm (#3309);
 //   - EnchantedPlayerDraws below zero or without Aura (#9072);
+//   - EnchantedPlayerUpkeeps below zero or without AuraBenefit (#9157);
 //   - ExtraLandDrops anywhere but the card, or on a card whose
 //     AdditionalLandPlays says a different number (#2678);
 //   - LandfallExtraTriggers anywhere but the card, or on a card with
@@ -363,6 +368,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.EnchantedPlayerDraws < 0 || p.EnchantedPlayerDraws > 0 && p.Aura == "" {
 		fail("sets EnchantedPlayerDraws below zero or without Aura — it is what an Aura on a player gives that player (#9072)")
+	}
+	if p.EnchantedPlayerUpkeeps < 0 || p.EnchantedPlayerUpkeeps > 0 && p.Aura != game.AuraBenefit {
+		fail("sets EnchantedPlayerUpkeeps below zero or without AuraBenefit — it is what an Aura on a player gives that player (#9157)")
 	}
 	if p.LandfallExtraTriggers != 0 && slot != PurposeOnCard {
 		fail("sets LandfallExtraTriggers off the card — a landfall doubler is the card's own static (#3146)")
@@ -888,6 +896,10 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 		}
 	}
 	checkLifeGainPayoff(p.LifeGainPayoff, fail)
+	checkTargetPunish(p.TargetPunish, slot, fail)
+	if c := p.CountersManaValue; c != "" && (slot != PurposeOnTriggered || c != game.CountersMVChargeCounters) {
+		fail("sets CountersManaValue off a triggered row, or to a count other than source_charge_counters (#9047)")
+	}
 	checkSweep(p.Sweep, fail)
 	checkPickedRemoval(p.PickedRemoval, slot, fail)
 	checkSacrificePayoff(p.SacrificePayoff, slot, fail)
@@ -1487,6 +1499,36 @@ func checkLifeGainPayoff(g *game.LifeGainPayoff, fail func(string)) {
 	}
 }
 
+// checkTargetPunish is checkPurpose's half for a declared TargetPunish
+// (#9045): on a triggered row only, one kind of amount, and known words.
+func checkTargetPunish(t *game.TargetPunish, slot PurposeSlot, fail func(string)) {
+	if t == nil {
+		return
+	}
+	if slot != PurposeOnTriggered {
+		fail("sets TargetPunish off a triggered row — it is a \"becomes the target\" trigger (#9045)")
+	}
+	kinds := 0
+	for _, set := range []bool{t.Damage != 0, t.DamageSourcePower, t.LifeLoss != 0} {
+		if set {
+			kinds++
+		}
+	}
+	if kinds != 1 || t.Damage < 0 || t.LifeLoss < 0 {
+		fail("is a TargetPunish that takes nothing, a negative amount or more than one kind — set one of Damage, DamageSourcePower and LifeLoss (#9045)")
+	}
+	switch t.Hits {
+	case game.PunishTargeter, game.PunishEachOpponent, game.PunishAnyTarget, game.PunishController:
+	default:
+		fail("is a TargetPunish with no known Hits (#9045)")
+	}
+	switch t.Watches {
+	case "", game.PunishWatchesDragons, game.PunishWatchesYours:
+	default:
+		fail("is a TargetPunish with an unknown Watches (#9045)")
+	}
+}
+
 // checkPickedRemoval is checkPurpose's half for a declared
 // PickedRemoval (#6921): on the card only, a known class, a way that
 // takes no amount, and who picks.
@@ -1810,6 +1852,12 @@ func checkActivatedPurpose(name, where string, a ActivatedAbility, instantLoyalt
 // target entry against, so it may not declare one.
 func checkTriggeredPurpose(name, where string, t game.TriggeredAbility) {
 	CheckPurpose(name, where, PurposeOnTriggered, t.Purpose)
+	if t.Purpose.CountersManaValue != "" && !t.CountersEventSpell {
+		panic(fmt.Sprintf("effects.Register: %q %s declares CountersManaValue on a row that doesn't counter the spell it triggers on (#9047)", name, where))
+	}
+	if t.Purpose.TargetPunish != nil && !slices.Contains(t.Watches, game.EventBecomesTarget) {
+		panic(fmt.Sprintf("effects.Register: %q %s declares TargetPunish on a row that doesn't watch EventBecomesTarget (#9045)", name, where))
+	}
 	checkTargetPurposes(name, where, t.Purpose, t.Targets, t.Targets != nil || t.TargetsFrom == nil)
 	checkModePurposes(name, where, PurposeOnMode, t.Modes)
 }
@@ -1940,6 +1988,12 @@ func checkTargetPurposes(name, where string, p game.Purpose, stmt *game.TargetSp
 		}
 		if e.DrawsIsX && e.Draws != 0 {
 			fail(fmt.Sprintf("sets both Draws and DrawsIsX on slot %d (#7959)", e.Slot))
+		}
+		if e.LifeGainPerX < 0 || e.LifeGainPerCreature < 0 {
+			fail(fmt.Sprintf("sets a LifeGainPerX or LifeGainPerCreature below zero on slot %d (#9157)", e.Slot))
+		}
+		if e.LifeGain != 0 && (e.LifeGainPerX != 0 || e.LifeGainPerCreature != 0) || e.LifeGainPerX != 0 && e.LifeGainPerCreature != 0 {
+			fail(fmt.Sprintf("sets more than one of LifeGain, LifeGainPerX and LifeGainPerCreature on slot %d (#9157)", e.Slot))
 		}
 		if e.DamageDividedEvenly && !e.DamageIsX {
 			fail(fmt.Sprintf("sets DamageDividedEvenly without DamageIsX on slot %d (#7960)", e.Slot))

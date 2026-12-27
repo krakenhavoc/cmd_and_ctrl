@@ -27,7 +27,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"trample"},
 		Triggered: []game.TriggeredAbility{
-			effects.AtEachStep(game.StepEnd, "Crimson Honor Guard — 4 damage to that player unless they control a commander",
+			effects.On(game.EventBeginEndStep, effects.AnyPlayer, "Crimson Honor Guard — 4 damage to that player unless they control a commander",
 				func(g *game.Game, item *game.StackItem) error {
 					player := item.Trigger.Event.Actor
 					if effects.ControlsACommander(g, player) {

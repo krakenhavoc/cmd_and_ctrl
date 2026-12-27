@@ -667,6 +667,13 @@ export function shortcutAvailability(id: ShortcutID, ctx: ShortcutContext): Avai
       if (ctx.tableWait) return unavailable(ctx.tableWait);
       if (ctx.openChoice) return unavailable(ctx.openChoice);
       return AVAILABLE;
+    case "holdPriority":
+    case "toggleAutopass":
+    case "toggleBluff":
+      // Views, because they send no action frame, but each is about the
+      // viewer's own priority and a spectator has none.
+      if (ctx.spectator) return unavailable("spectating — read-only");
+      return AVAILABLE;
     case "sortHand":
       // A view, so not the action gates above, but a spectator holds
       // no hand of their own to sort.

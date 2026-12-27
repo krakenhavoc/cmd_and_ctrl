@@ -48,10 +48,10 @@ func init() {
 			},
 			Text: "Whenever this creature attacks, you may put a creature card from your hand onto the battlefield. If that card is an enchantment card, it enters tapped and attacking.",
 		}},
-		Static: []game.StaticAbility{
+		Static: effects.OnePrintedEffect("Equipped creature is a Shaman in addition to its other types and has \"Whenever this creature attacks, you may put a creature card from your hand onto the battlefield. If that card is an enchantment card, it enters tapped and attacking.\"",
 			effects.AttachedIsAlso("Shaman"),
 			effects.GrantAbilitiesToAttached(summonersGrimoireGrant),
-		},
+		),
 		Triggered: []game.TriggeredAbility{effects.JobSelect("Summoner's Grimoire")},
 		Activated: []effects.ActivatedAbility{effects.EquipAbility("{3}")},
 	})

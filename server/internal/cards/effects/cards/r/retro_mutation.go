@@ -30,11 +30,11 @@ func init() {
 		PrintedKeywords: []string{"flash"},
 		Targets:         effects.EnchantCreature(),
 		Purpose:         game.Purpose{Aura: game.AuraHarm, Answers: game.AnswerPump | game.AnswerRemove | game.AnswerRestrict},
-		Static: []game.StaticAbility{
+		Static: effects.OnePrintedEffect("Enchanted creature is a Turtle with base power and toughness 0/1. It can't attack and loses all abilities.",
 			effects.SetAttachedCreatureTypes("Turtle"),
 			effects.LoseAllAbilities(),
 			effects.SetAttachedBasePT(0, 1),
 			effects.RestrictAttached(game.CantAttack),
-		},
+		),
 	})
 }

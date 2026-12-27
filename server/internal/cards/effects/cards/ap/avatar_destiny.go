@@ -42,11 +42,11 @@ func init() {
 		Name:         "Avatar Destiny",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(effects.YouControl()),
-		Static: []game.StaticAbility{
+		Static: effects.OnePrintedEffect("Enchanted creature gets +1/+1 for each creature card in your graveyard and is an Avatar in addition to its other types.",
 			effects.PumpAttachedPer(1, 1, func(g *game.Game, source *game.Card) int {
 				return effects.B11CreatureCardsInGraveyard(g, source.Controller)
 			}),
-			{
+			game.StaticAbility{
 				Layer:     game.Layer4Type,
 				AppliesTo: effects.AttachedToSource,
 				Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, source *game.Card) {
@@ -57,7 +57,7 @@ func init() {
 					}
 				},
 			},
-		},
+		),
 		Triggered: []game.TriggeredAbility{
 			effects.WhenEnchantedCreatureDies("Avatar Destiny — mill cards equal to its power, then return this card to hand and up to one milled creature card to the battlefield", avatarDestinyMillAndReturn),
 		},

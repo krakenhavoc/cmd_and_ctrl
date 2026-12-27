@@ -34,8 +34,8 @@ func init() {
 			},
 			Text: "When this creature becomes the target of a spell or ability, sacrifice it.",
 		}},
-		Static: []game.StaticAbility{
-			{
+		Static: effects.OnePrintedEffect("Each creature your opponents control is an Illusion in addition to its other types and has \"When this creature becomes the target of a spell or ability, sacrifice it.\"",
+			game.StaticAbility{
 				Label:     "Each creature your opponents control is an Illusion in addition to its other types.",
 				Layer:     game.Layer4Type,
 				AppliesTo: opponentsCreatures,
@@ -50,7 +50,7 @@ func init() {
 				},
 			},
 			effects.GrantAbilities(opponentsCreatures, dismissIntoDreamSacrifice),
-		},
+		),
 	})
 }
 

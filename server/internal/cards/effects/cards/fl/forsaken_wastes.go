@@ -42,13 +42,13 @@ func init() {
 				}
 				return nil
 			}),
-			effects.On(game.EventBecomesTarget, effects.SelfTargetedByASpell, "Forsaken Wastes — that spell's controller loses 5 life",
+			effects.TriggerWithPurpose(effects.On(game.EventBecomesTarget, effects.SelfTargetedByASpell, "Forsaken Wastes — that spell's controller loses 5 life",
 				func(g *game.Game, item *game.StackItem) error {
 					if p := effects.TriggeringActor(item); p != uuid.Nil {
 						return g.ChangePlayerLifeForEffect(item.SourceCardID, p, -5)
 					}
 					return nil
-				}),
+				}), game.Purpose{TargetPunish: &game.TargetPunish{LifeLoss: 5, Hits: game.PunishTargeter, SpellsOnly: true}}),
 		},
 	})
 }

@@ -29,11 +29,11 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
 		Purpose:      game.Purpose{Aura: game.AuraBenefit},
-		Static: []game.StaticAbility{
+		Static: effects.OnePrintedEffect("Enchanted creature gets +4/+4, has flying and first strike, and is an Angel in addition to its other types.",
 			effects.PumpAttached(4, 4),
 			effects.GrantToAttached("flying", "first strike"),
 			effects.AttachedIsAlso("Angel"),
-		},
+		),
 		Triggered: []game.TriggeredAbility{
 			effects.WhenEnchantedCreatureDies("Angelic Destiny — return this card to its owner's hand", effects.EndlessEvilReturn),
 		},

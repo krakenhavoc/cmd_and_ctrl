@@ -1,6 +1,8 @@
 package cardsso
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -25,13 +27,13 @@ func init() {
 			effects.TargetPermanent("target land", effects.Land()),
 		),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
+			var ids []uuid.UUID
 			for slot := 0; slot < 2; slot++ {
 				if t, ok := ctx.ClauseTarget(slot); ok && t.Kind == game.TargetCard && ctx.IsTargetLegal(t) {
-					if err := (effects.DestroyTarget{Target: t.ID}).Apply(ctx); err != nil {
-						return err
-					}
+					ids = append(ids, t.ID)
 				}
 			}
+			ctx.Game.DestroyPermanentsForEffect(ids)
 			return nil
 		},
 	})

@@ -20,6 +20,20 @@ describe("waitingOnViewer", () => {
   it("is true when the viewer holds priority", () => {
     expect(waitingOnViewer(view({ turn: { priority_holder: 0 } }), ME)).toBe(true);
   });
+  it("is false for priority the client is about to pass by itself", () => {
+    const mine = { turn: { priority_holder: 0 } };
+    expect(waitingOnViewer(view(mine), ME, true)).toBe(false);
+    // What only the viewer can answer still counts.
+    expect(waitingOnViewer(view({ ...mine, discard_pending: { [ME]: 1 } }), ME, true)).toBe(true);
+    expect(shouldSignal(view(mine), ME, true, true)).toBe(false);
+  });
+  it("is false for priority while the table waits for someone else's answer", () => {
+    const held = (chooser: string, blocks_table: boolean) =>
+      view({ turn: { priority_holder: 0 }, pending_choices: [{ chooser, blocks_table }] });
+    expect(waitingOnViewer(held(OTHER, true), ME)).toBe(false);
+    expect(waitingOnViewer(held(ME, true), ME)).toBe(true);
+    expect(waitingOnViewer(held(OTHER, false), ME)).toBe(true);
+  });
   it("is false when someone else holds priority", () => {
     expect(waitingOnViewer(view(), ME)).toBe(false);
   });
@@ -57,6 +71,35 @@ describe("waitingOnViewer", () => {
     expect(waitingOnViewer(roll([mine]), ME)).toBe(false);
     expect(waitingOnViewer(roll([mine, theirs], { chooser: 0 }), ME)).toBe(true);
     expect(waitingOnViewer(roll([mine, theirs], { chooser: 1 }), ME)).toBe(false);
+  });
+  it("follows the player who plays the turn, not the seat whose turn it is", () => {
+    const control = (controller: string, controlled: string) => ({
+      player_controls: [{ controller, controlled, until: "turn" }],
+    });
+    const theirs = { turn: { priority_holder: 1 } };
+    expect(waitingOnViewer(view({ ...theirs, ...control(ME, OTHER) }), ME)).toBe(true);
+    expect(waitingOnViewer(view({ ...theirs, ...control(ME, OTHER) }), ME, true)).toBe(false);
+    const mine = { turn: { priority_holder: 0 }, discard_pending: { [ME]: 1 } };
+    expect(waitingOnViewer(view({ ...mine, ...control(OTHER, ME) }), ME)).toBe(false);
+    const discard = { discard_pending: { [OTHER]: 1 }, ...control(ME, OTHER) };
+    expect(waitingOnViewer(view(discard), ME)).toBe(true);
+  });
+  it("waits for each player to be ready between two games of a match", () => {
+    // The board is still the finished game's: the winner holds its priority,
+    // and the loser is out of it.
+    const between = (seat: number, ready: number[], over: Record<string, unknown> = {}) =>
+      view({
+        seats: [
+          { id: ME, seat, ...over },
+          { id: OTHER, seat: 1 - seat },
+        ],
+        turn: { priority_holder: 0 },
+        match: { best_of: 3, sideboarding: { ready } },
+      });
+    expect(waitingOnViewer(between(0, []), ME)).toBe(true);
+    expect(waitingOnViewer(between(0, [0]), ME)).toBe(false);
+    expect(waitingOnViewer(between(1, [0], { eliminated: true }), ME)).toBe(true);
+    expect(waitingOnViewer(between(1, [0, 1], { eliminated: true }), ME)).toBe(false);
   });
   it("is false while a bot plays the viewer's seat", () => {
     const seats = [{ id: ME, stand_in: { tier: "heuristic", since: "" } }, { id: OTHER }];

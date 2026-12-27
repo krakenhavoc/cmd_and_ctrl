@@ -27,9 +27,9 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
 		Purpose:      game.Purpose{Aura: game.AuraHarm},
-		Static: []game.StaticAbility{
+		Static: effects.OnePrintedEffect("Enchanted creature is a Spirit and can't attack or block.",
 			effects.SetAttachedCreatureTypes("Spirit"),
 			effects.RestrictAttached(game.CantAttackOrBlock),
-		},
+		),
 	})
 }

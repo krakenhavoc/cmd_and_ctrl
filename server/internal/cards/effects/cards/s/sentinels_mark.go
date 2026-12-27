@@ -35,11 +35,11 @@ func init() {
 				"Sentinel's Mark — enchanted creature gains lifelink until end of turn",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
-					aura, ok := g.LookupCardForEffect(ctx.Source())
-					if !ok || aura.AttachedTo.Kind != game.TargetCard {
+					host := effects.LastAttachedHost(g, item)
+					if host == nil {
 						return nil
 					}
-					return effects.GrantKeywordUntilEOT{Target: aura.AttachedTo.ID, Keywords: []string{"lifelink"},
+					return effects.GrantKeywordUntilEOT{Target: host.InstanceID, Keywords: []string{"lifelink"},
 						Label: "Sentinel's Mark — lifelink until end of turn"}.Apply(ctx)
 				}),
 		},

@@ -39,7 +39,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}: You and target opponent each draw two cards.",
-			Purpose: game.Purpose{Draws: 2},
+			Purpose: game.Purpose{Draws: 2, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, Draws: 2})},
 			Cost:    effects.TapCost(),
 			Targets: effects.TargetPlayer("target opponent", effects.Opponent()),
 			Effect: func(g *game.Game, item *game.StackItem) error {

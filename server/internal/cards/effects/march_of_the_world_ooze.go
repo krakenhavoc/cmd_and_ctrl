@@ -45,8 +45,8 @@ func init() {
 		OracleID:     "a04696c4-4138-47e2-8da4-81d61748519f",
 		Name:         "March of the World Ooze",
 		Completeness: CompletenessFull,
-		Static: []game.StaticAbility{
-			{
+		Static: OnePrintedEffect("Creatures you control have base power and toughness 6/6 and are Oozes in addition to their other types.",
+			game.StaticAbility{
 				Label:     "Creatures you control have base power and toughness 6/6.",
 				Layer:     game.Layer7PT,
 				SubLayer:  game.SubLayer7B_Set,
@@ -56,7 +56,7 @@ func init() {
 					c.Toughness = 6
 				},
 			},
-			{
+			game.StaticAbility{
 				Label:     "Creatures you control are Oozes in addition to their other types.",
 				Layer:     game.Layer4Type,
 				AppliesTo: B41CreatureYouControlStatic,
@@ -71,7 +71,7 @@ func init() {
 					c.Subtypes = append(c.Subtypes, ooze)
 				},
 			},
-		},
+		),
 		Triggered: []game.TriggeredAbility{
 			On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return g.IsOpponent(source.Controller, ev.Actor) && B29SpellCastOffTurn(ev, g)

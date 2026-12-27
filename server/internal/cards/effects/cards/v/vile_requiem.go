@@ -48,11 +48,7 @@ func init() {
 			Targets: targets,
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
-				for _, t := range ctx.LegalTargets() {
-					if err := (effects.DestroyTarget{Target: t.ID, CantBeRegenerated: true}).Apply(ctx); err != nil {
-						return err
-					}
-				}
+				ctx.Game.DestroyPermanentsForEffect(effects.LegalTargetCardIDs(ctx), game.DestroyOptions{CantBeRegenerated: true})
 				return nil
 			},
 		}},

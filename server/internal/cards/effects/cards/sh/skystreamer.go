@@ -22,7 +22,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordAssist, "flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			effects.TriggerWithPurpose(effects.Targeting(
 				effects.WhenThisEnters("Skystreamer — target player gains 4 life",
 					func(g *game.Game, item *game.StackItem) error {
 						ctx := effects.NewContext(g, item)
@@ -33,7 +33,7 @@ func init() {
 						}
 						return nil
 					}),
-				effects.TargetPlayer("target player")),
+				effects.TargetPlayer("target player")), effects.ForTargets(game.TargetPurpose{Slot: 0, LifeGain: 4})),
 		},
 	})
 }

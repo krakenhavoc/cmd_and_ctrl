@@ -20,15 +20,13 @@ import (
 // itself can make the third distinct power. The counter waits for any
 // prompt it asks (a CR 616 order) before the condition is read.
 //
-// Simplification: a hidden spell may wait until later in the turn
-// (effects.HiddenPlayCaveat).
+// No simplification.
 func init() {
 	const name = "Collector's Cage"
 	effects.Register(effects.Spec{
 		OracleID:     "8f5b71fd-469f-4370-a806-9bfefbae03a2",
 		Name:         name,
-		Completeness: effects.CompletenessCaveats,
-		Caveats:      []string{effects.HiddenPlayCaveat},
+		Completeness: effects.CompletenessFull,
 		Triggered:    []game.TriggeredAbility{effects.Hideaway(name, 5)},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}, {T}: Put a +1/+1 counter on target creature you control. Then if you control three or more creatures with different powers, you may play the exiled card without paying its mana cost.",

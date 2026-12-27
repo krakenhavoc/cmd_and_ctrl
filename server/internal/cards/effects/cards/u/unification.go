@@ -43,9 +43,9 @@ func init() {
 				unificationDrawThenShuffle),
 			effects.ChapterTrigger(2, effects.SagaChapterLabel(name, 2, "you may put a Spacecraft card from your hand or graveyard onto the battlefield"),
 				unificationPutSpacecraft),
-			effects.ChapterTriggerTargeting(3, effects.SagaChapterLabel(name, 3, "you and target opponent each draw two cards"),
+			effects.TriggerWithPurpose(effects.ChapterTriggerTargeting(3, effects.SagaChapterLabel(name, 3, "you and target opponent each draw two cards"),
 				effects.TargetPlayer("target opponent", effects.Opponent()),
-				effects.LoveSongEachDrawTwo),
+				effects.LoveSongEachDrawTwo), effects.ForTargets(game.TargetPurpose{Slot: 0, Draws: 2})),
 		},
 	})
 }

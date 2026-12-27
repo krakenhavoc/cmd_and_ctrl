@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-27T19:16:30Z,arena,claude/festive-mayer-7tdc1a@6722511933be,commander,4,48,0,heuristic-without:ActivatedSweepNetsBoard+RemovalStopsReadySweep+JoinSweepLifeLoss heuristic heuristic-without:ActivatedSweepNetsBoard+RemovalStopsReadySweep+JoinSweepLifeLoss heuristic

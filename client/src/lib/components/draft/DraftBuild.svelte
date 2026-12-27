@@ -9,8 +9,8 @@
   // #5702) follow the cards as they move.
   //
   // It opens on the split the picks screen kept (lib/draftSplit.ts), or,
-  // once a deck has been submitted, on that deck; every move is kept
-  // for a reload.
+  // once a deck has been submitted, on that deck; every move and every
+  // basic land added is kept for a reload.
   //
   // Everything here is the viewer's own: `view.pool` and `view.deck`
   // hold no other seat's cards (CR 905.1c). The server runs the limited
@@ -39,7 +39,7 @@
     type BasicLand,
     type BuildState,
   } from "../../draftBuild";
-  import { moveTo, type Zone } from "../../draftSplit";
+  import { loadBasics, moveTo, saveBasics, type Zone } from "../../draftSplit";
   import { L } from "../../labels";
   import { stickColumn } from "../../stickColumn";
   import ManaSymbol from "../board/ManaSymbol.svelte";
@@ -53,6 +53,8 @@
     view: DraftView;
     /** The socket is open: a deck can be sent. */
     live: boolean;
+    /** The draft has ended for this page: no deck can be sent any more. */
+    closed?: boolean;
     /** A deck is on its way to the server. */
     pending: boolean;
     /** The server's sentence for a refused deck. */
@@ -76,6 +78,7 @@
   const {
     view,
     live,
+    closed = false,
     pending,
     error,
     onsubmit,
@@ -91,12 +94,16 @@
   // The deck being built is this page's own until it is submitted. It
   // opens on the deck the server already holds for the seat, if any;
   // else on the split the picks screen kept: Main is every pick that is
-  // not in the Sideboard, so a card picked last is in Main.
+  // not in the Sideboard, so a card picked last is in Main. The basic
+  // lands are the ones this seat had added before a reload (#9244).
   function opening(): BuildState {
     const all = view.pool ?? view.picks ?? [];
     if (view.deck) return initialBuild(all, view.deck);
     const set = new Set(side);
-    return { main: all.filter((c) => !set.has(c.id)).map((c) => c.id), basics: {} };
+    return initialBuild(all, {
+      main: all.filter((c) => !set.has(c.id)).map((c) => c.id),
+      basics: peek ? {} : loadBasics(view.id, view.you),
+    });
   }
   let build = $state(opening());
 
@@ -122,6 +129,10 @@
     const now = sideIDs(build);
     const was = untrack(() => side);
     if (now.length !== was.length || now.some((id) => !was.includes(id))) onside(now);
+  });
+
+  $effect(() => {
+    if (!peek) saveBasics(view.id, view.you, build.basics);
   });
 
   function move(id: string, to: Zone): void {
@@ -186,7 +197,9 @@
         <p class="help">
           Play at least {deckMin} cards: the ones you drafted, plus as many basic lands as you like. The
           rest of what you drafted is your sideboard.
-          {#if view.build?.untimed}
+          {#if closed}
+            <!-- No timer runs and no rounds follow on this page. -->
+          {:else if view.build?.untimed}
             There is no timer: the rounds begin when everyone has submitted a deck.
           {:else}
             When the timer ends, a deck is built for anyone who has not submitted one.
@@ -280,7 +293,9 @@
             {pending ? "Submitting…" : L.draftSubmitDeck}
           </button>
           <p class="help" role="status" data-testid="draft-build-status">
-            {#if problem}
+            {#if closed}
+              This draft has ended on this page, so a deck can’t be submitted.
+            {:else if problem}
               {problem}
             {:else if !live}
               Reconnecting… Your deck is kept on this page.

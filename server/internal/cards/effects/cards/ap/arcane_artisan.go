@@ -138,10 +138,6 @@ func arcaneArtisanLeaves(g *game.Game, item *game.StackItem) error {
 var arcaneArtisanExileTokens = game.SimpleDelayedBody("arcane-artisan/exile-linked-tokens",
 	func(g *game.Game, item *game.StackItem) error {
 		ctx := effects.NewContext(g, item)
-		for _, id := range g.TokensCreatedWithForEffect(game.PermissionCardRef(item.Params.Object)) {
-			if err := (effects.ExileTarget{Target: id}).Apply(ctx); err != nil {
-				return err
-			}
-		}
+		ctx.Game.ExileCardsForEffect(g.TokensCreatedWithForEffect(game.PermissionCardRef(item.Params.Object)))
 		return nil
 	})

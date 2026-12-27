@@ -23,9 +23,9 @@ func init() {
 		OracleID:     "4eb24ae3-da1a-4565-934f-e25f56036d71",
 		Name:         "Silverskin Armor",
 		Completeness: effects.CompletenessFull,
-		Static: []game.StaticAbility{
+		Static: effects.OnePrintedEffect("Equipped creature gets +1/+1 and is an artifact in addition to its other types.",
 			effects.PumpAttached(1, 1),
-			{
+			game.StaticAbility{
 				Label:     "Equipped creature is an artifact in addition to its other types.",
 				Layer:     game.Layer4Type,
 				AppliesTo: effects.AttachedToSource,
@@ -35,7 +35,7 @@ func init() {
 					}
 				},
 			},
-		},
+		),
 		Activated: []effects.ActivatedAbility{effects.EquipAbility("{2}")},
 	})
 }

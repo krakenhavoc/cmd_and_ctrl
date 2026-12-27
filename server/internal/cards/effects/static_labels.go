@@ -303,3 +303,29 @@ func colorWords(letters []string) string {
 	}
 	return joinWords(words)
 }
+
+// OnePrintedEffect is one printed static ability written as a row per layer:
+// "equipped creature gets +1/+1, has flying, and is a Knight in addition to
+// its other types". The row in the earliest layer carries `label`, the whole
+// printed sentence, and the others are its later-layer parts
+// (ContinuesFromEarlierLayer, CR 613.6, #9116). Give it only the parts of
+// one ability: a separate printed ability stops with its source.
+func OnePrintedEffect(label string, parts ...game.StaticAbility) []game.StaticAbility {
+	first := 0
+	for i, p := range parts {
+		if p.Layer < parts[first].Layer {
+			first = i
+		}
+	}
+	out := make([]game.StaticAbility, len(parts))
+	for i, p := range parts {
+		if i == first {
+			// The row that starts the ability is the one the ability list shows.
+			p.ContinuesAfterRemoval = false
+			out[i] = Labelled(p, label)
+		} else {
+			out[i] = ContinuesFromEarlierLayer(p)
+		}
+	}
+	return out
+}

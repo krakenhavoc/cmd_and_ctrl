@@ -1,6 +1,7 @@
 package game
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/google/uuid"
@@ -238,5 +239,72 @@ func TestTeammatesDelayedYourUpkeepFiresAtTheTeamsUpkeep(t *testing.T) {
 	}
 	if !queued && fired == 0 {
 		t.Error("the teammate's delayed \"your next upkeep\" did not fire at the team's upkeep")
+	}
+}
+
+// teammateCombatEvents is the Actor of every EventTeammateBeginCombat since
+// `from`; the first must follow the step's own EventStepBegan at once.
+func teammateCombatEvents(t *testing.T, g *Game, from int) []uuid.UUID {
+	t.Helper()
+	var actors []uuid.UUID
+	for i := from; i < len(g.Events); i++ {
+		if g.Events[i].Kind != EventTeammateBeginCombat {
+			continue
+		}
+		if prev := g.Events[i-1]; len(actors) == 0 && (prev.Kind != EventStepBegan || prev.Step != StepBeginCombat) {
+			t.Errorf("EventTeammateBeginCombat follows %s, want the step's EventStepBegan", prev.Kind)
+		}
+		actors = append(actors, g.Events[i].Actor)
+	}
+	return actors
+}
+
+// CR 805.4d, #9037: the beginning of combat is announced once for the active
+// seat and once more for its teammate, so an ability that watches both events
+// triggers for each player and an "each combat" one triggers once.
+func TestTeammateBeginCombatNamesTheOtherActivePlayer(t *testing.T) {
+	g := newTwoHeadedGiantGame(t)
+	opp := g.Seats[2]
+	combat := func(ev Event, _ *Card) bool {
+		return ev.Kind == EventTeammateBeginCombat || ev.Step == StepBeginCombat
+	}
+	each := stepProbe(t, g, opp.ID, EventStepBegan, "probe-each-combat", combat)
+	mate := stepProbe(t, g, opp.ID, EventTeammateBeginCombat, "probe-teammate-combat", combat)
+	for _, seat := range []int{2, 0} {
+		advanceToStepOfSeat(t, g, seat, StepUpkeep)
+		*each, *mate = nil, nil
+		from := len(g.Events)
+		advanceToStepOfSeat(t, g, seat, StepPostcombatMain)
+		first, second := []uuid.UUID{g.Seats[seat].ID}, []uuid.UUID{g.Seats[seat+1].ID}
+		if got := teammateCombatEvents(t, g, from); !slices.Equal(got, second) {
+			t.Errorf("seat %d's combat: EventTeammateBeginCombat named %v, want the teammate alone (%v)", seat, got, second)
+		}
+		if !slices.Equal(*each, first) || !slices.Equal(*mate, second) {
+			t.Errorf("seat %d's combat: triggers for %v and %v, want %v and %v", seat, *each, *mate, first, second)
+		}
+	}
+}
+
+// No shared team turns, no teammate event: a free-for-all or Emperor game logs
+// nothing new in any player's combat.
+func TestNoTeammateBeginCombatWithoutSharedTeamTurns(t *testing.T) {
+	for name, g := range map[string]*Game{"free-for-all": newFourPlayerActiveGame(t), "Emperor": newEmperorGame(t)} {
+		start := g.Turn.ActiveSeat
+		combats := 0
+		for i := range g.Seats {
+			from := len(g.Events)
+			advanceToStepOfSeat(t, g, g.SeatInTurnOrderForEffect(start, i), StepPostcombatMain)
+			for _, ev := range g.Events[from:] {
+				if ev.Kind == EventStepBegan && ev.Step == StepBeginCombat {
+					combats++
+				}
+			}
+			if got := teammateCombatEvents(t, g, from); len(got) != 0 {
+				t.Errorf("%s: EventTeammateBeginCombat for %v", name, got)
+			}
+		}
+		if combats != len(g.Seats) {
+			t.Fatalf("%s: %d combats, want one for each of the %d players", name, combats, len(g.Seats))
+		}
 	}
 }

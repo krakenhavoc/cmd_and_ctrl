@@ -17,10 +17,10 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("enchant nonblack creature", effects.NonBlack()),
 		Purpose:      game.Purpose{Aura: game.AuraBenefit},
-		Static: []game.StaticAbility{
+		Static: effects.OnePrintedEffect("Enchanted creature gets +1/+2, has flying, and is an Angel in addition to its other types.",
 			effects.PumpAttached(1, 2),
 			effects.GrantToAttached("flying"),
 			effects.AddAttachedSubtypes("Angel"),
-		},
+		),
 	})
 }

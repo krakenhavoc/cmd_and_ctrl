@@ -15,7 +15,10 @@
   // next frame.
 
   import type { GameView } from "../../protocol";
-  import { filterBySeat, groupLog, logIcon, logTone, seatName } from "../../gameLog";
+  import { filterBySeat, groupLog, logCountText, logIcon, logTone, seatName } from "../../gameLog";
+  import { currentDockRequest, dockKeyFor } from "../../dock";
+  import { foreignModalOpen } from "../../modalLayers";
+  import { pinnedZoom } from "../../touchInspect";
   import { seatColor } from "../../colors";
   import Icon from "../Icon.svelte";
 
@@ -25,16 +28,24 @@
     // #2374: the opening hand's stage is up. The drawer draws above it
     // (it still ends above the dock, so it never covers Keep hand).
     overStage?: boolean;
+    // The action dock's height: the drawer ends above it, so it changes
+    // the drawer's height too.
+    dockHeight?: number;
     onClose: () => void;
   }
 
-  const { view, viewerID, overStage = false, onClose }: Props = $props();
+  const { view, viewerID, overStage = false, dockHeight = 0, onClose }: Props = $props();
 
   const viewerSeat = $derived(view.seats.findIndex((s) => s.id === viewerID));
   let mineOnly = $state(false);
   const filterSeat = $derived(mineOnly && viewerSeat >= 0 ? viewerSeat : null);
-  const groups = $derived(groupLog(filterBySeat(view.log ?? [], filterSeat)));
+  const shown = $derived(filterBySeat(view.log ?? [], filterSeat));
+  // Turn headers survive the filter, so a filtered log can be headers
+  // and nothing else: then it says so instead.
+  const noneOfMine = $derived(filterSeat !== null && !shown.some((e) => e.kind !== "step"));
+  const groups = $derived(noneOfMine ? [] : groupLog(shown));
   const total = $derived(view.log?.length ?? 0);
+  const count = $derived(logCountText(view.log ?? [], filterSeat));
 
   // Tail-following. `atBottom` is recomputed on every scroll; the
   // effect below only scrolls when it is true, so a reader parked
@@ -51,14 +62,47 @@
     // Touch the entry count so this reruns on every new frame.
     void total;
     void groups.length;
-    if (body && atBottom) body.scrollTop = body.scrollHeight;
+    followTail();
   });
+
+  // The drawer ends above the action dock, which grows and shrinks with
+  // what it has to say. A line and a taller dock usually arrive on the
+  // same frame, and the dock's new height is measured after the effect
+  // above has run, so follow the tail again when the height changes.
+  function followTail(): void {
+    if (body && atBottom) body.scrollTop = body.scrollHeight;
+  }
+  $effect(() => {
+    void dockHeight;
+    void overStage;
+    followTail();
+  });
+
+  // Escape closes the log last: not a key something already took, and not
+  // one a dialog, a popup or the open request was there for. That is read
+  // before anyone acts on the key, because what it closes is gone after.
+  let taken = false;
+  function onKeyCapture(e: KeyboardEvent): void {
+    if (e.key !== "Escape") return;
+    taken =
+      $foreignModalOpen ||
+      $pinnedZoom !== null ||
+      !!document.querySelector("[data-escape-owner]") ||
+      !!dockKeyFor(e, currentDockRequest(), { modalOpen: false });
+  }
+  function onKey(e: KeyboardEvent): void {
+    if (e.key !== "Escape" || taken || e.defaultPrevented || e.isComposing) return;
+    e.preventDefault();
+    onClose();
+  }
 </script>
+
+<svelte:window onresize={followTail} onkeydowncapture={onKeyCapture} onkeydown={onKey} />
 
 <aside class="log-panel" class:over-stage={overStage} aria-label="game log">
   <header class="log-head">
     <span class="log-title"><Icon name="scroll" size={14} /> game log</span>
-    <span class="muted log-count">{total} entries</span>
+    <span class="muted log-count">{count}</span>
     {#if viewerSeat >= 0}
       <label class="log-filter" title="show only entries involving your seat">
         <input type="checkbox" bind:checked={mineOnly} />
@@ -72,7 +116,9 @@
 
   <div class="log-body" bind:this={body} onscroll={onScroll}>
     {#if groups.length === 0}
-      <p class="muted log-empty">Nothing has happened yet.</p>
+      <p class="muted log-empty">
+        {noneOfMine && total > 0 ? "Nothing involving you yet." : "Nothing has happened yet."}
+      </p>
     {/if}
     {#each groups as group (group.key)}
       <section class="log-group">
@@ -211,7 +257,10 @@
 
   .log-header {
     position: sticky;
-    top: 0;
+    /* Up over the body's top padding, where the lines would show, and
+       over the entries' dots, which are drawn above a plain header. */
+    top: -0.2rem;
+    z-index: 1;
     margin: 0.6rem 0 0.2rem;
     padding: 0.25rem 0.4rem;
     background: var(--bg-1);
@@ -221,6 +270,7 @@
     font-weight: 600;
     letter-spacing: 0.02em;
     text-transform: lowercase;
+    overflow-wrap: anywhere;
     color: var(--fg);
   }
 
@@ -268,6 +318,8 @@
 
   .log-text {
     flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere; /* a player's name can be one long word */
   }
 
   .log-target {

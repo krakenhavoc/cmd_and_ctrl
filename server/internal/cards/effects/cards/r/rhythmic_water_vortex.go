@@ -1,6 +1,8 @@
 package cardsr
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -23,14 +25,14 @@ func init() {
 		Purpose:      game.Purpose{Tutors: 1, Answers: game.AnswerRemove},
 		Targets:      effects.TargetCreature("up to two target creatures").WithCount(0, 2),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
+			var ids []uuid.UUID
 			for _, t := range ctx.ClauseTargets(0) {
 				if t.Kind != game.TargetCard || !ctx.IsTargetLegal(t) {
 					continue
 				}
-				if err := (effects.BounceToHand{Target: t.ID}).Apply(ctx); err != nil {
-					return err
-				}
+				ids = append(ids, t.ID)
 			}
+			ctx.Game.BounceCardsToHandForEffect(ids)
 			return effects.SearchLibrary{
 				Player:        ctx.Controller(),
 				Predicate:     func(c game.Card) bool { return game.CardNameMatches(c, "Mu Yanling") },

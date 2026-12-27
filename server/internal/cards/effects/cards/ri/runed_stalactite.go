@@ -19,12 +19,12 @@ func init() {
 		OracleID:     "1c169307-71f5-4679-8b5a-d60c1109b9db",
 		Name:         "Runed Stalactite",
 		Completeness: effects.CompletenessFull,
-		Static: []game.StaticAbility{
+		Static: effects.OnePrintedEffect("Equipped creature gets +1/+1 and is every creature type.",
 			effects.PumpAttached(1, 1),
 			effects.EquippedCreatureIs(game.Layer4Type, "Equipped creature is every creature type.", func(c *game.Characteristic) {
 				c.AllCreatureTypes = true
 			}),
-		},
+		),
 		Activated: []effects.ActivatedAbility{effects.EquipAbility("{2}")},
 	})
 }

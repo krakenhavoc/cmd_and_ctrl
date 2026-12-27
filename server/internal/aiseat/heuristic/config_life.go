@@ -60,6 +60,13 @@ type LifeConfig struct {
 	// (cast_punisher.go, #8273). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-without:PriceCastPunishers`.
 	PriceCastPunishers bool
+	// PriceTargetPunishers charges a cast, an activation or a trigger's
+	// pick the life the "becomes the target of a spell or ability" triggers
+	// of its targets take from the bot (Giggling Skitterspike, Bonecrusher
+	// Giant, Thunderbreak Regent), and refuses one that takes its last life
+	// (target_punish.go, #9045). On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-without:PriceTargetPunishers`.
+	PriceTargetPunishers bool
 	// PriceSylvanPick prices Sylvan Library's pick by what each card is
 	// worth to put back or buy at 4 life, a land past this turn's land drops
 	// at half, and declines to pay for such a land (sylvan_pick.go, #7302).
@@ -436,6 +443,8 @@ func lifeDefaults(c *LifeConfig) {
 	c.FoodKeptAsFuel = true
 	// #8273: a cast under an opponent's Kaervek costs its mana value.
 	c.PriceCastPunishers = true
+	// #9045: and a pick its target's own trigger punishes, that damage.
+	c.PriceTargetPunishers = true
 }
 
 // lifeBaseline turns off what BaselineConfig leaves out.
@@ -479,6 +488,7 @@ func lifeBaseline(c *LifeConfig) {
 	c.PricePlayerPickGains = false
 	c.ChargeOwnCastLife = false
 	c.PriceCastPunishers = false
+	c.PriceTargetPunishers = false
 	c.PriceSylvanPick = false
 	c.PunisherPickAtBest = false
 	c.OfferXLifeSteps = false

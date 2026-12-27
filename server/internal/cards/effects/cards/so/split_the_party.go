@@ -66,10 +66,6 @@ func init() {
 
 // splitThePartyPick returns the chosen creatures. An on-disk key.
 var splitThePartyPick = effects.AskedPick("choose-cards/split-the-party-return", func(ctx *effects.Context, r game.CardsChosen) error {
-	for _, id := range r.Picked {
-		if err := (effects.BounceToHand{Target: id}).Apply(ctx); err != nil {
-			return err
-		}
-	}
+	ctx.Game.BounceCardsToHandForEffect(r.Picked)
 	return nil
 })

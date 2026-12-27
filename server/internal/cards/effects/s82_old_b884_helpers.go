@@ -133,11 +133,7 @@ func OldB884GolgothianSylex(g *game.Game, item *game.StackItem) error {
 	for _, c := range MatchingBattlefield(ctx, And(Not(IsTokenPredicate()), oldB884AntiquitiesPermanent)) {
 		ids = append(ids, c.InstanceID)
 	}
-	for _, id := range ids {
-		if err := (SacrificePermanent{Target: id}).Apply(ctx.AsGroupMember()); err != nil {
-			return err
-		}
-	}
+	ctx.Game.SacrificeAllForEffect(uuid.Nil, ids)
 	return nil
 }
 

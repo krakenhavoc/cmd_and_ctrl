@@ -1024,6 +1024,20 @@ type Purpose struct {
 	// Refused on every other slot, and one that itself gains life.
 	// A pointer so Purpose stays comparable.
 	LifeGainPayoff *LifeGainPayoff
+	// TargetPunish is set on a TRIGGERED row that takes life from a player
+	// when a permanent becomes the target of a spell or ability
+	// (Bonecrusher Giant, Thunderbreak Regent, #9045), and says who loses
+	// what, and which targetings fire it. It is its own trigger event, so
+	// it stands beside Fires on a row that also fires on another one
+	// (Giggling Skitterspike's attack). Nil is "targeting costs nobody
+	// life". Ward is not one: its cost is read off the row's label.
+	// Refused on every other slot. A pointer so Purpose stays comparable.
+	TargetPunish *TargetPunish
+	// CountersManaValue is set on a TRIGGERED row that counters each spell
+	// cast, by any player, whose mana value is a number read off the source
+	// (#9047): Chalice of the Void, "source_charge_counters". Refused on
+	// every other slot and on a row that counters no spell.
+	CountersManaValue SpellCountedMV
 	// CastPayoff is set on a TRIGGERED row that pays out whenever its
 	// controller casts a spell of a kind ("whenever you cast a
 	// noncreature spell": Kessig Flamebreather's and Firebrand Archer's
@@ -1925,8 +1939,16 @@ type Purpose struct {
 	// Tenuous Truce's "at the beginning of enchanted opponent's end step,
 	// you and that player each draw a card" 1. A reader prices the
 	// controller's as a gain and the enchanted player's as a gift to that
-	// seat. Declared on the card, beside Aura.
+	// seat. Beside AuraBenefit only the enchanted player draws (#9157):
+	// the draw step of Shadow of the Second Sun's added beginning phase 1.
+	// Declared on the card, beside Aura.
 	EnchantedPlayerDraws int
+	// EnchantedPlayerUpkeeps is how many more upkeep steps an Aura on a
+	// player gives that player each turn of theirs (#9157): Paradox Haze
+	// and Shadow of the Second Sun 1. A reader prices one by what that
+	// player's upkeep triggers do. Declared on the card, beside
+	// AuraBenefit.
+	EnchantedPlayerUpkeeps int
 
 	// EdictSacrifices is set on a triggered row whose effect is only
 	// "each player sacrifices" or "each other player sacrifices"
@@ -2464,6 +2486,20 @@ type TargetPurpose struct {
 	Tokens int
 	// LifeGain is the life the target player gains.
 	LifeGain int
+	// LifeGainPerX is the life the target player gains for each point of
+	// the spell's or ability's X (#9157): Stream of Life's "target player
+	// gains X life" 1, Heliod's Intervention's "twice X life" 2. LifeGain
+	// is then zero, and a reader takes the X the move names.
+	LifeGainPerX int
+	// LifeGainPerCreature is the life the target player gains for each
+	// creature on the battlefield, whoever controls it, counted at
+	// resolution (#9157): Congregate 2. LifeGain is then zero, and a
+	// reader counts from the view.
+	LifeGainPerCreature int
+	// UntapsBasics is set when the target player untaps all basic lands
+	// they control (#9157: Early Harvest). It is worth the mana those
+	// lands make again.
+	UntapsBasics bool
 	// LifeLoss is the life the target player loses: Sign in Blood 2.
 	// Damage is not here; it is Damage.
 	LifeLoss int
@@ -2920,7 +2956,7 @@ func (t TargetPurpose) IsZero() bool {
 // HasPlayerAmount reports whether the entry names an amount only a
 // player can be given: a draw, a discard, a token or a life change.
 func (t TargetPurpose) HasPlayerAmount() bool {
-	return t.Draws != 0 || t.DrawsIsX || t.Discards != 0 || t.Tokens != 0 || t.LifeGain != 0 || t.LifeLoss != 0 || t.LifeLossPerControlled != "" || t.ExtraTurns != 0
+	return t.Draws != 0 || t.DrawsIsX || t.Discards != 0 || t.Tokens != 0 || t.LifeGain != 0 || t.LifeGainPerX != 0 || t.LifeGainPerCreature != 0 || t.UntapsBasics || t.LifeLoss != 0 || t.LifeLossPerControlled != "" || t.ExtraTurns != 0
 }
 
 // ForTargets is the Purpose.Targets of these entries, nil for none.
@@ -3414,6 +3450,67 @@ type GraveyardLeavePayoff struct {
 // (#4979): printed amounts only. Its LifeGain is always zero: a row that
 // gained life whenever its controller gained life would trigger itself.
 type LifeGainPayoff LandfallPayoff
+
+// TargetPunish is what a "becomes the target of a spell or ability"
+// trigger takes from a player (Purpose.TargetPunish, #9045). One of
+// Damage, DamageSourcePower and LifeLoss is set.
+type TargetPunish struct {
+	// Damage is a printed amount of damage, DamageSourcePower damage equal
+	// to the source's power as the trigger resolves (Giggling
+	// Skitterspike), LifeLoss a printed life loss (Forsaken Wastes).
+	Damage            int
+	DamageSourcePower bool
+	LifeLoss          int
+	// Hits is who takes it.
+	Hits TargetPunishHits
+	// Watches is whose becoming a target fires it; the zero value is the
+	// source itself.
+	Watches TargetPunishWatch
+	// SpellsOnly: "becomes the target of a spell". An ability that targets
+	// it doesn't fire the row.
+	SpellsOnly bool
+	// OpponentsOnly: "of a spell or ability an opponent controls". The
+	// row's controller targeting its own permanent doesn't fire it.
+	OpponentsOnly bool
+}
+
+// TargetPunishHits is TargetPunish.Hits.
+type TargetPunishHits string
+
+const (
+	// PunishTargeter is the controller of the spell or ability that did the
+	// targeting (Bonecrusher Giant).
+	PunishTargeter TargetPunishHits = "targeter"
+	// PunishEachOpponent is each opponent of the row's controller, whoever
+	// did the targeting (Giggling Skitterspike).
+	PunishEachOpponent TargetPunishHits = "each_opponent"
+	// PunishAnyTarget is any target the row's controller picks (Livewire
+	// Lash).
+	PunishAnyTarget TargetPunishHits = "any_target"
+	// PunishController is the row's own controller (Tethered Skirge).
+	PunishController TargetPunishHits = "controller"
+)
+
+// TargetPunishWatch is TargetPunish.Watches.
+type TargetPunishWatch string
+
+const (
+	// PunishWatchesDragons is each Dragon the row's controller controls,
+	// once per target (Thunderbreak Regent).
+	PunishWatchesDragons TargetPunishWatch = "your_dragons"
+	// PunishWatchesYours is the row's controller and each permanent they
+	// control, once per spell or ability however many of them it targets
+	// (Leyline of Combustion).
+	PunishWatchesYours TargetPunishWatch = "you_or_your_permanents"
+)
+
+// SpellCountedMV is Purpose.CountersManaValue: where the mana value a row
+// counters is read (#9047).
+type SpellCountedMV string
+
+// CountersMVChargeCounters is the charge counters on the source (Chalice of
+// the Void).
+const CountersMVChargeCounters SpellCountedMV = "source_charge_counters"
 
 // IsZero reports whether nothing is declared.
 func (p Purpose) IsZero() bool {
@@ -4085,6 +4182,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	out.FiresSubtype = p.FiresSubtype
 	out.FiresIf = p.FiresIf
 	out.EnchantedPlayerDraws = p.EnchantedPlayerDraws + o.EnchantedPlayerDraws
+	out.EnchantedPlayerUpkeeps = p.EnchantedPlayerUpkeeps + o.EnchantedPlayerUpkeeps
 	out.PlayerSacrifices = cmp.Or(p.PlayerSacrifices, o.PlayerSacrifices)
 	out.EachPlayerSacrificesX = cmp.Or(p.EachPlayerSacrificesX, o.EachPlayerSacrificesX)
 	out.CountersPerSacrificed = p.CountersPerSacrificed + o.CountersPerSacrificed
@@ -4173,6 +4271,8 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	if out.LifeGainPayoff == nil {
 		out.LifeGainPayoff = o.LifeGainPayoff
 	}
+	out.TargetPunish = cmp.Or(p.TargetPunish, o.TargetPunish)
+	out.CountersManaValue = cmp.Or(p.CountersManaValue, o.CountersManaValue)
 	if out.CastPayoff == nil {
 		out.CastPayoff = o.CastPayoff
 	}
