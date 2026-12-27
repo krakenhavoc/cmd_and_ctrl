@@ -6798,6 +6798,9 @@ func (g *Game) addTokenCopyLocked(a *triggerAccess, t *StackItem, src Card, entr
 					return nil, false
 				}
 				// Printed offspring: the token was not cast.
+			case commandZoneOnlyRow(r):
+				// It triggers only from the command zone, where a token
+				// never is (token_copy_command_rows.go, #8616).
 			case tokenRowOnlyOwnDeath(r):
 				for _, k := range r.Watches {
 					a.tokenWatches[k] = true
