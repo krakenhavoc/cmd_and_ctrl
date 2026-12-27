@@ -91,7 +91,8 @@ func (p *Policy) lowLifePickValue(st *state, m legal.Move) (float64, string) {
 	drain := 0
 	for _, t := range targets {
 		c := st.bf[t.ID]
-		if t.Kind == "player" || c == nil || c.Controller == st.me || picked[c.InstanceID] {
+		// A teammate's creature never attacks the bot (CR 102.3, #8653).
+		if t.Kind == "player" || c == nil || c.Controller == st.me || (p.cfg.LowLifeSkipsTeammate && st.mate(c.Controller)) || picked[c.InstanceID] {
 			continue
 		}
 		picked[c.InstanceID] = true
@@ -106,7 +107,7 @@ func (p *Policy) lowLifePickValue(st *state, m legal.Move) (float64, string) {
 	if drain > 0 {
 		v, why = -st.w.LifeCostValue(life, drain), "pick target: paying its ward drains me"
 	}
-	if len(picked) > 0 && (st.pickStunsOnly(p.cfg, ch) || st.pickDestroysOnly(p.cfg, ch)) && st.stopsNextKill(life, picked) {
+	if len(picked) > 0 && (st.pickStunsOnly(p.cfg, ch) || st.pickDestroysOnly(p.cfg, ch)) && st.stopsNextKill(life, picked, p.cfg.LowLifeSkipsTeammate) {
 		v += p.cfg.LethalBonus
 		why = "pick target: stop the attack that kills me next"
 	}
@@ -116,8 +117,11 @@ func (p *Policy) lowLifePickValue(st *state, m legal.Move) (float64, string) {
 // stopsNextKill reports whether the first opponent's attack to come that
 // kills the bot at life no longer does without the creatures in gone. A
 // creature of the bot's in gone blocks that attack today but not once
-// they are gone (a sweep takes it too, #8077).
-func (st *state) stopsNextKill(life int, gone map[string]bool) bool {
+// they are gone (a sweep takes it too, #8077). At a team table the
+// teammate's seat attacks no one on the bot's team, and its untapped
+// creatures block beside the bot's (CR 805.10d, #8653). Both need team,
+// Config.LowLifeSkipsTeammate.
+func (st *state) stopsNextKill(life int, gone map[string]bool, team bool) bool {
 	seats := st.view.Seats
 	at := -1
 	active := st.view.Turn.ActiveSeat
@@ -134,7 +138,7 @@ func (st *state) stopsNextKill(life int, gone map[string]bool) bool {
 	}
 	var blockers, kept []*protocol.CardView
 	for _, c := range st.bf {
-		if c.Controller == st.me && isCreature(c) && !c.Tapped {
+		if (c.Controller == st.me || (team && st.sharedTeams && st.mate(c.Controller))) && isCreature(c) && !c.Tapped {
 			blockers = append(blockers, c)
 			if !gone[c.InstanceID] {
 				kept = append(kept, c)
@@ -144,15 +148,19 @@ func (st *state) stopsNextKill(life int, gone map[string]bool) bool {
 	// The active player attacks first, if its attack is still to come;
 	// the bot's own turn starts the round after it.
 	start := active
+	leading := true
 	for k := 0; k < len(seats); k++ {
 		i := (start + k) % len(seats)
-		if i == at {
-			if k == 0 {
-				continue
-			}
-			return false
-		}
 		s := &seats[i]
+		if i == at || (team && st.mate(s.ID)) {
+			// The bot's team's own turn comes first when it is under
+			// way; after an opponent, the bot's seat ends the walk.
+			if i == at && !leading {
+				return false
+			}
+			continue
+		}
+		leading = false
 		now := i == active
 		if s.Eliminated || (now && !beforeAttackers(st.step)) {
 			continue
