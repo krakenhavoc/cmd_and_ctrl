@@ -79,6 +79,18 @@ func (st *state) activatedGrown(seat string, theirs []*protocol.CardView, gone .
 			}
 		}
 	}
+	// #9101: or one creature's own pump (self_pumps.go).
+	if i, pw, tg, kw := st.selfPumpGrowth(seat, theirs, gone); i >= 0 && pw > bestAdded {
+		out := slices.Clone(theirs)
+		cp := *theirs[i]
+		cp.Power += pw
+		cp.Toughness += tg
+		if len(kw) > 0 {
+			cp.Abilities = append(slices.Clone(theirs[i].Abilities), kw...)
+		}
+		out[i] = &cp
+		return out
+	}
 	if best == nil {
 		return theirs
 	}

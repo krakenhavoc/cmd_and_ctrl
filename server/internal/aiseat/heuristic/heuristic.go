@@ -539,6 +539,8 @@ type state struct {
 	teamRace bool
 	// crackGrowth is Config.CrackBackTeamGrowth (crack_back_growth.go, #7546).
 	crackGrowth bool
+	// selfPumps is Config.ActivatedSelfPumps (self_pumps.go, #9101).
+	selfPumps bool
 	// crackCombat is Config.CrackBackCombatCounters (crack_back_combat.go, #7692).
 	crackCombat bool
 	// borrowed is the bot's creatures that go back to their owner at end
@@ -680,6 +682,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		teamRace:             p.cfg.TeamRace,
 		crackGrowth:          p.cfg.CrackBackTeamGrowth,
 		crackCombat:          p.cfg.CrackBackCombatCounters,
+		// #9101 (self_pumps.go).
+		selfPumps: p.cfg.ActivatedSelfPumps,
 		// #6724 (attack_pings.go).
 		attackPings: p.cfg.AttackPings,
 		// #6610 (attack_pings.go).

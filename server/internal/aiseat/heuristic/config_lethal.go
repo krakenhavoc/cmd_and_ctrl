@@ -278,6 +278,14 @@ type LethalConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-noactivatedpumps`.
 	ActivatedPumpsInKill bool
+	// ActivatedSelfPumps counts a creature's own repeatable activated
+	// pump paid with mana alone (Shivan Dragon's {R}: +1/+0) in the
+	// all-in kill check and the declared attackers' kill, in
+	// ActivatedPumpsInKill's window, and in the crack-back as an
+	// opponent's growth row (self_pumps.go, #9101). On in DefaultConfig;
+	// off in BaselineConfig and the arena's
+	// `heuristic-without:ActivatedSelfPumps`.
+	ActivatedSelfPumps bool
 	// KillTracksNow counts a kill this turn by commander damage or
 	// poison in the all-in push, the trim and the winning swing
 	// (kill_tracks.go, #6728). On in DefaultConfig; off in
@@ -632,6 +640,8 @@ func lethalDefaults(c *LethalConfig) {
 	c.LandBeforeKill = true
 	// #7058: and its activated team pumps its open mana pays for.
 	c.ActivatedPumpsInKill = true
+	// #9101: and a creature's own pump, both sides of the race.
+	c.ActivatedSelfPumps = true
 	// #6728, #6726: the all-in push.
 	c.KillTracksNow = true
 	// #6723: Adeline's Humans count toward an all-in kill.
@@ -767,6 +777,7 @@ func lethalBaseline(c *LethalConfig) {
 	c.HoldTaxedSwingMana = false
 	c.LandBeforeKill = false
 	c.ActivatedPumpsInKill = false
+	c.ActivatedSelfPumps = false
 	c.KillTracksNow = false
 	c.AttackTokensInKill = false
 	c.SelfAttackTokensInKill = false

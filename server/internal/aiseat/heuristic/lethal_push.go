@@ -146,10 +146,16 @@ func committedPower(st *state, def *SeatEval) int {
 	}
 	// #7058: with the activated team pumps still to be paid for.
 	attackers = st.withActivatedPumps(attackers)
-	if st.trimLethal {
-		return lethalCombat(st, def.ID, attackers, defenderBlockers(st, def.ID))
+	// #9101: and an attacker's own (self_pumps.go), the best of them.
+	best := 0
+	for _, sw := range st.selfPumpSwings(attackers) {
+		if st.trimLethal {
+			best = max(best, lethalCombat(st, def.ID, sw, defenderBlockers(st, def.ID)))
+		} else {
+			best = max(best, unblockedPower(st, def.ID, sw, defenderBlockers(st, def.ID)))
+		}
 	}
-	return unblockedPower(st, def.ID, attackers, defenderBlockers(st, def.ID))
+	return best
 }
 
 // committedAttackers is the bot's creatures already attacking def.
