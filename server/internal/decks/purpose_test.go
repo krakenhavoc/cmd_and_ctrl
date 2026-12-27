@@ -309,8 +309,11 @@ func specDeclaresPurpose(s effects.Spec) bool {
 // declaresBeyondAnswers reports whether p declares anything but Answers
 // and the flags that only qualify them: how a removal removes and when a
 // survive holds (#6789), which PurposeView.Priced leaves out too.
+// EmptyWhen (#8414, #8689) says only when the spell does nothing, so it
+// is no amount either.
 func declaresBeyondAnswers(p game.Purpose) bool {
 	p.Answers = 0
+	p.EmptyWhen = ""
 	p.RemovesByExile, p.SurviveNeedsGift, p.RemovesByBounce = false, false, false
 	p.SurviveBlinksSelf, p.SurvivePhasesOut = false, false
 	return !p.IsZero()
