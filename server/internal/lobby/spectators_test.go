@@ -4,6 +4,7 @@ package lobby
 // (#3113).
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"io"
@@ -334,10 +335,10 @@ func TestSignedInSpectatorBlockHoldsByAccountAndShowsTheDisplayName(t *testing.T
 	if err != nil || !blocked {
 		t.Fatalf("RemoveSpectator = %v, %v", blocked, err)
 	}
-	if !l.SpectatorRemoved(meta.ID, who.ID) {
+	if !l.SpectatorRemoved(auth.Principal{GameID: meta.ID, SpectatorID: who.ID}) {
 		t.Error("the removed session is not marked")
 	}
-	if l.SpectatorRemoved(meta.ID, uuid.New()) || l.SpectatorRemoved(uuid.New(), who.ID) {
+	if l.SpectatorRemoved(auth.Principal{GameID: meta.ID, SpectatorID: uuid.New()}) || l.SpectatorRemoved(auth.Principal{GameID: uuid.New(), SpectatorID: who.ID}) {
 		t.Error("an unrelated session or table reads as removed")
 	}
 	list, _ := l.BlockList(meta.ID)
@@ -356,6 +357,63 @@ func TestSignedInSpectatorBlockHoldsByAccountAndShowsTheDisplayName(t *testing.T
 	}
 	if _, err := l.SpectateAs(meta.ID, meta.SpectatorInvite, uuid.New(), "6000", "Eve"); err != nil {
 		t.Errorf("a different account called Eve: %v", err)
+	}
+}
+
+// An account's block holds against the account, so it ends the spectator
+// sessions the person already had in other browsers: made against their
+// seat or against one of those sessions, open right now or reopened
+// later. Another account watching is left alone.
+func TestAccountBlockEndsTheAccountsOtherSpectatorSessions(t *testing.T) {
+	for _, from := range []string{"spectator", "seat"} {
+		t.Run(from, func(t *testing.T) {
+			s := newSeatRemoveStack(t)
+			meta, alice, _ := s.table(t)
+			watchAs := func(name string, user uuid.UUID, discord string) watcher {
+				t.Helper()
+				tok, p, err := s.a.Issue(context.Background(), auth.Principal{Role: auth.RoleSpectator, GameID: meta.ID,
+					SpectatorID: uuid.New(), Name: name, UserID: user, DiscordID: discord}, time.Hour)
+				if err != nil {
+					t.Fatal(err)
+				}
+				conn, err := dialAdmitted(s.srv, tok)
+				if err != nil {
+					t.Fatal(err)
+				}
+				t.Cleanup(func() { _ = conn.Close() })
+				return watcher{sess: sessionResponse{Token: tok, Principal: p}, conn: conn}
+			}
+			user := uuid.New()
+			laptop, phone := watchAs("Eve", user, "5150"), watchAs("Eve", user, "5150")
+			other := watchAs("Eve", uuid.New(), "6000")
+
+			if from == "spectator" {
+				resp := s.removeSpectator(t, meta.ID, laptop.sess.Principal.SpectatorID, "?block=true", alice.Token)
+				var out removeSpectatorResponse
+				if resp.StatusCode != http.StatusOK || json.NewDecoder(resp.Body).Decode(&out) != nil {
+					t.Fatalf("block removal = %d", resp.StatusCode)
+				}
+				_ = resp.Body.Close()
+				if len(out.Spectators) != 1 || out.Spectators[0].ID != other.sess.Principal.SpectatorID.String() {
+					t.Errorf("still listed after the block: %+v, want the other account alone", out.Spectators)
+				}
+			} else {
+				_, seat, err := s.l.JoinAs(meta.ID, meta.InviteToken, "", DiscordIdentity{ID: "5150", Username: "eve"}, user)
+				if err != nil {
+					t.Fatal(err)
+				}
+				resp := doJSON(t, s.srv, http.MethodDelete, "/games/"+meta.ID.String()+"/seats/"+seat.String()+"?block=true", alice.Token, nil)
+				s.wantStatus(t, resp, http.StatusOK)
+			}
+			readsRemovedClose(t, laptop.conn)
+			readsRemovedClose(t, phone.conn)
+			if _, err := s.a.Validate(context.Background(), phone.sess.Token); !errors.Is(err, auth.ErrSeatRemoved) {
+				t.Errorf("the other session after the block: %v, want ErrSeatRemoved", err)
+			}
+			if _, err := s.a.Validate(context.Background(), other.sess.Token); err != nil {
+				t.Errorf("another account's session: %v, want it left alone", err)
+			}
+		})
 	}
 }
 
@@ -383,7 +441,7 @@ func TestSpectatorRemovalAndBlockSurviveARestart(t *testing.T) {
 		t.Fatalf("restored %d games", n)
 	}
 	for _, id := range []uuid.UUID{blockedGuest.ID, kickedOnly.ID} {
-		if !l2.SpectatorRemoved(meta.ID, id) {
+		if !l2.SpectatorRemoved(auth.Principal{GameID: meta.ID, SpectatorID: id}) {
 			t.Errorf("session %s is back after a restart", id)
 		}
 	}

@@ -61,10 +61,12 @@ export const REMOVE_SEAT_CONSEQUENCE =
 
 // A started game keeps the seat in the list: the player leaves the game
 // the way a conceding player does (CR 800.4a), and the engine records it
-// as a concession. They cannot reopen the table afterwards.
+// as a concession. Their session is dead, but without a block the
+// spectator link still lets them watch.
 export const REMOVE_STARTED_SEAT_CONSEQUENCE =
   "This concedes the player out of the game. " +
-  "Everything they own leaves with them, and they are disconnected and cannot come back to the table.";
+  "Everything they own leaves with them, and they are disconnected and cannot take this seat again. " +
+  "They can still watch with a spectator link unless you block them below.";
 
 /** The consequence sentence for the confirm on the table `g`. */
 export function removeSeatConsequence(g: GameMeta): string {

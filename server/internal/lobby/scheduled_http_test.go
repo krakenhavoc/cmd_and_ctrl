@@ -436,7 +436,7 @@ func TestDoorsOpenHoldTheSeatsUntilTheGraceEnds(t *testing.T) {
 	if code, _, _ := s.claim(t, plan.ID, s.bea); code != http.StatusConflict {
 		t.Errorf("a second claim: %d, want 409", code)
 	}
-	if code, _, raw := s.claim(t, plan.ID, s.dee); code != http.StatusConflict || !strings.Contains(raw, ErrNoHeldSeat.Error()) {
+	if code, _, raw := s.claim(t, plan.ID, s.dee); code != http.StatusConflict || !strings.Contains(raw, refusalText(ErrNoHeldSeat)) {
 		t.Errorf("Dee's claim with no hold: %d %s", code, raw)
 	}
 	// Ann, the host, takes seat 1 by the invite link: her hold lets her

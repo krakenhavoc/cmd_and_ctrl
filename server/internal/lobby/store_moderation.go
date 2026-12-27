@@ -26,7 +26,8 @@ const (
 	// BlockDiscord: subject is a Discord snowflake. Holds against that
 	// Discord account whether or not it has a users row yet.
 	BlockDiscord BlockKind = "discord"
-	// BlockName: subject is moderation.Key of a guest's name. Holds
+	// BlockName: subject is "2:" and moderation.Key of a guest's name, or
+	// moderation.OldKey alone in a row from before #8920. Holds
 	// against a guest (no account) who types the same name again, in any
 	// case, spacing or leetspeak. It does NOT hold against a different
 	// name; a guest has nothing else the server can recognise.

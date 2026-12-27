@@ -6494,7 +6494,7 @@ What a block keys on, and so what it holds against:
 | The removed seat was | Blocked by | A person gets back in by |
 |---|---|---|
 | signed in with Discord | their account and their Discord id | nothing short of a different Discord account; **or** signing out and joining as a guest under another name |
-| a guest | their name, folded (case, spacing, accents, leetspeak: `Bob`, `b0b` and `B O B` are one guest) | typing a different name |
+| a guest | their name, folded (case, spacing, accents, leetspeak: `Bob`, `b0b` and `B O B` are one guest; `Player 2` and `Player 6` are two, except to a block saved before #8920, which still matches the old, looser way) | typing a different name |
 
 A guest has no account, no stable id and no address the server keeps, so
 a name is all there is; the block is a speed bump for them, not a wall. A
@@ -6627,7 +6627,10 @@ this table." The session marker is a `table_blocks` row (kind
 `spectator`, migration 0017), so a restart does not bring it back. With
 `?block=true` the spectator's identities are blocked too, exactly as a
 seat's: account and Discord id for a signed-in spectator, the folded name
-for a guest who gave one. The answer is **200**
+for a guest who gave one. A block on an account, made here or with its
+seat, also ends every spectator session that account has at the table, in
+any browser; a block on a guest's name is checked only when someone joins
+or starts watching. The answer is **200**
 `{"blocked": bool, "spectators": [...]}`; `blocked` is **false** when a
 block was asked of a guest who gave no name, who has no identity a block
 can hold: they can come back with a new session while the spectator link
