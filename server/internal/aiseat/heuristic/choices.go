@@ -1067,6 +1067,11 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			// what the card gives by staying (#7947).
 			return v + p.graveyardLandTake(st, ch, cp.CardIDs) - p.recursionLeavesValue(st, cp.CardIDs), "take the best from the graveyard"
 		}
+		// #9046: a return from every player's graveyard onto the
+		// battlefield (Necromantic Selection, graveyard_put_any.go).
+		if v, ok := p.valuePutFromAnyGraveyard(st, ch, cp.CardIDs); ok {
+			return v, "put the best body onto the battlefield"
+		}
 		return 0.5, "choose cards"
 
 	case choiceUntapChoice:

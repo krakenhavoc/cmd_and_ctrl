@@ -170,6 +170,13 @@ type CardFlowConfig struct {
 	// land is put while lands are wanted (and still put after). Off
 	// (the zero value) prices the prompt as a discard of the named card.
 	PricePutsFromHand bool
+	// PricePutsFromAnyGraveyard prices a choose_cards pick that puts a
+	// card from any player's graveyard onto the battlefield under the bot's
+	// control by the body it puts (graveyard_put_any.go, #9046:
+	// Necromantic Selection's return, which was a flat 0.50 for every
+	// card). On in DefaultConfig; off in BaselineConfig and as the
+	// arena's `heuristic-without:PricePutsFromAnyGraveyard`.
+	PricePutsFromAnyGraveyard bool
 	// PricePutsFromCommandZone reads the bot's own commanders in the
 	// command zone as candidates of such a put (#8324,
 	// put_command_zone.go): The Command Zone's "other players may put
@@ -573,6 +580,8 @@ func cardFlowDefaults(c *CardFlowConfig) {
 	// #8393: Mystic Forge's top-of-library casts.
 	c.PriceTopOfLibraryPlay = true
 	c.PricePutsFromHand = true
+	// #9046: Necromantic Selection returns the best body.
+	c.PricePutsFromAnyGraveyard = true
 	// #8324: and a put of the bot's own commander from the command zone.
 	c.PricePutsFromCommandZone = true
 	c.SearchEnterPayoffs = true
@@ -729,6 +738,7 @@ func cardFlowBaseline(c *CardFlowConfig) {
 	// #2680 and #2678: puts from hand, own-permanent picks and extra
 	// land drops.
 	c.PricePutsFromHand = false
+	c.PricePutsFromAnyGraveyard = false
 	c.PricePutsFromCommandZone = false
 	c.SearchEnterPayoffs = false
 	c.PriceExiledCopyTokens = false
