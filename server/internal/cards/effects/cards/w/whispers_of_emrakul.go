@@ -2,6 +2,7 @@ package cardsw
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Whispers of Emrakul — Sorcery {1}{B} (Eldritch Moon, S82 OLD, #5541):
@@ -20,6 +21,7 @@ func init() {
 		Name:         "Whispers of Emrakul",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
+		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 1}),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {
 				n := 1

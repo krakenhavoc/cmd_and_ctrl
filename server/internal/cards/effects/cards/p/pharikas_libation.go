@@ -19,7 +19,7 @@ import (
 //
 // No simplification.
 func init() {
-	edict := func(what string, match effects.CardPredicate) game.ModeOption {
+	edict := func(what, kind string, match effects.CardPredicate) game.ModeOption {
 		return effects.ModeWithPurpose(effects.ModeDoing("Target opponent sacrifices "+what+" of their choice.",
 			effects.TargetPlayer("target opponent", effects.Opponent()),
 			func(item *game.StackItem, ctx *effects.Context, occ int) error {
@@ -29,15 +29,15 @@ func init() {
 				}
 				ctx.Game.PlayerSacrificesForEffect(item.SourceCardID, t.ID, effects.SacrificeSpec(what, match), "Pharika's Libation — sacrifice "+what)
 				return nil
-			}), game.Purpose{Answers: game.AnswerRemove})
+			}), game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, Sacrifices: kind})})
 	}
 	effects.Register(effects.Spec{
 		OracleID:     "32c84176-cf11-4010-b1cc-ed570a8c3e54",
 		Name:         "Pharika's Libation",
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
-			edict("a creature", effects.Creature()),
-			edict("an enchantment", effects.Enchantment()),
+			edict("a creature", "creature", effects.Creature()),
+			edict("an enchantment", "enchantment", effects.Enchantment()),
 		),
 	})
 }

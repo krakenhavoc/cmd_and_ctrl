@@ -26,6 +26,7 @@ func init() {
 		Completeness:     effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{effects.Prowl("{1}{B}")},
 		Targets:          effects.TargetPlayer("target player"),
+		Purpose:          game.Purpose{LifeGain: 3, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, LifeLoss: 3})},
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error { return effects.TargetPlayerLosesLifeYouGain(3)(ctx.Item, ctx) }),
 			effects.Instruction(effects.MorDrawIfProwled),

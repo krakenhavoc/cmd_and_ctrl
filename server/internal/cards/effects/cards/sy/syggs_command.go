@@ -45,9 +45,9 @@ func init() {
 						Label:    "Sygg's Command — lifelink until end of turn",
 					}.Apply(ctx)
 				}),
-			effects.ModeDoing("Target player draws a card.",
+			effects.ModeWithPurpose(effects.ModeDoing("Target player draws a card.",
 				effects.TargetPlayer("target player"),
-				effects.ModeTargetPlayerDraws),
+				effects.ModeTargetPlayerDraws), effects.ForTargets(game.TargetPurpose{Slot: 0, Draws: 1})),
 			effects.ModeDoing("Tap target creature. Put a stun counter on it.",
 				effects.TargetCreature("target creature"),
 				func(_ *game.StackItem, ctx *effects.Context, occ int) error {

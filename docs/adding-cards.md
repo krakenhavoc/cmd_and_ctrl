@@ -3468,6 +3468,13 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   `Draws` or `Tokens`, set `Targets: game.ForTargets(...)` in the literal.
   `TestActivatedFixedDamageRowsDeclareIt` holds activated rows to it, and
   `TestUndeclaredFixedDamageTriggersOnlyFall` counts the triggers left.
+- **A plain amount for a target player** is declared the same way (#8571):
+  `effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 2})` for "target
+  player discards two cards", and likewise `Draws`, `LifeLoss`, `LifeGain`,
+  `Tokens`, `ExtraTurns`, `DamageIsX`, and `Sacrifices` for one permanent of a
+  kind. A count, a condition or a narrow pick (Duress) stays undeclared.
+  `TestSpellsDeclareWhatTheyDoToATargetPlayer` holds instants and sorceries
+  to it.
 - **`BitePurpose()`** is the whole purpose of a one-sided bite ("target
   creature you control deals damage equal to its power to …"), when nothing
   grows the biter first (#6700).

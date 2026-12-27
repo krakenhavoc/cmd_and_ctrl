@@ -2,6 +2,7 @@ package cardsco
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Coercion — Sorcery {2}{B}:
@@ -21,6 +22,7 @@ func init() {
 		Name:         "Coercion",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
+		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 1}),
 		OnResolve:    effects.TargetRevealsYouChooseDiscard(nil, "card"),
 	})
 }

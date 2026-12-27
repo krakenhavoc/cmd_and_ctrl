@@ -28,6 +28,7 @@ func init() {
 		Name:         "Binding Negotiation",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
+		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 1}),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.ChooseFromRevealedHand{
 				Player:   effects.TargetedPlayer(ctx),

@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "f24d0138-c3d9-48ba-9031-6249808b220b",
 		Name:         "Grave Choice",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, Sacrifices: "nontoken creature"})},
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {

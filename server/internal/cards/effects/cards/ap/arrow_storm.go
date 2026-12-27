@@ -25,6 +25,7 @@ func init() {
 		Completeness:               effects.CompletenessFull,
 		SpellDamageCantBePrevented: effects.SpellRaid(),
 		Targets:                    effects.TargetAny(),
+		Purpose:                    effects.ForTargets(game.TargetPurpose{Slot: 0, Damage: 4}),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			amount := 4
 			if effects.SpellRaid()(ctx.Game, item) {

@@ -27,7 +27,7 @@ func init() {
 		OracleID:         "7975cb9d-d37e-44f8-9614-86d2ad453c35",
 		Name:             name,
 		Completeness:     effects.CompletenessFull,
-		Purpose:          game.Purpose{Answers: game.AnswerRemove},
+		Purpose:          game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, Sacrifices: "creature"})},
 		Targets:          effects.TargetPlayer("target player"),
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{5}{B}{B}")},

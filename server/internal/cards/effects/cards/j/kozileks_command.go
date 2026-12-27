@@ -44,7 +44,7 @@ func init() {
 					}
 					return effects.CreateToken{Controller: t.ID, Template: effects.EldraziSpawnToken(), N: ctx.X()}.Apply(ctx)
 				}),
-			effects.ModeDoing("Target player scries X, then draws a card.",
+			effects.ModeWithPurpose(effects.ModeDoing("Target player scries X, then draws a card.",
 				effects.TargetPlayer("target player"),
 				func(_ *game.StackItem, ctx *effects.Context, occ int) error {
 					t, ok := effects.ModeTarget(ctx, occ)
@@ -55,7 +55,7 @@ func init() {
 					draw := ctx.TailN(effects.ThenDrawCards, 1)
 					draw.Player = player
 					return effects.Scry{Player: player, N: ctx.X(), ThenTail: draw}.Apply(ctx)
-				}),
+				}), effects.ForTargets(game.TargetPurpose{Slot: 0, Draws: 1})),
 			effects.ModeDoing("Exile target creature with mana value X or less.",
 				effects.TargetCreature("target creature with mana value X or less").WithManaValueAtMostX(),
 				effects.MurdocksExileTheModesTarget),

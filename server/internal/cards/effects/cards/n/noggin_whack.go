@@ -28,6 +28,7 @@ func init() {
 		Completeness:     effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{effects.Prowl("{1}{B}")},
 		Targets:          effects.TargetPlayer("target player"),
+		Purpose:          effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 2}),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			target := effects.TargetedPlayer(ctx)
 			if target == uuid.Nil {

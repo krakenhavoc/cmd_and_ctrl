@@ -26,6 +26,7 @@ func init() {
 		Name:         "Liliana's Spoils",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
+		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 1}),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if _, ok := effects.FirstLegalPlayerTarget(ctx); !ok {
 				return nil

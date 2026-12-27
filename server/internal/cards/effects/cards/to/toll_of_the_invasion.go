@@ -23,7 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "3a7c2e32-8585-4f7f-8635-199e3c6cd8a9",
 		Name:         "Toll of the Invasion",
-		Purpose:      game.Purpose{Amass: 1},
+		Purpose:      game.Purpose{Amass: 1, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, Discards: 1})},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
 		// The amass waits for the choice from the revealed hand (CR 608.2c, #4155).

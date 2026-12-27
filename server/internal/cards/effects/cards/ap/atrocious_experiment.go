@@ -22,6 +22,7 @@ func init() {
 		Name:         "Atrocious Experiment",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target player"),
+		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Draws: 2, LifeLoss: 2}),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			p, ok := ctx.ClauseTarget(0)
 			if !ok || p.Kind != game.TargetPlayer {
