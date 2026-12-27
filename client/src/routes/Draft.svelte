@@ -66,7 +66,7 @@
         This browser holds no seat in that draft. The draft may have closed, or your seat in it may
         have ended. If someone invited you, open the invite link they sent.
       </p>
-      <a class="link-arrow" href={DRAFT_NEW_HASH}>{L.draftNewDraft} →</a>
+      <a class="link-arrow" href={DRAFT_NEW_HASH}>{L.draftNewDraft}</a>
     </div>
   </Page>
 {/if}
