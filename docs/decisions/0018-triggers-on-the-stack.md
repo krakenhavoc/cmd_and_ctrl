@@ -8816,10 +8816,18 @@ held a draw, a Treasure, a counter on a third creature, or a second evolver grow
    creature, since each changes what the other compares. `characteristicReadConflict` asks where a static on the board
    reads what another item changes. The prompt stays where `evolve.go` said it must: the order can decide whether the
    counter lands.
+3. **A self-only P/T static, for evolve.** Once evolve was described, two evolvers growing off one creature beside Zinnia,
+   Valley's Voice asked "can change Zinnia's bonus" (9400304 t12, and 9400306 t6, where two Storm Crows had been
+   skipped as identical). Zinnia's +X/+0 changes only Zinnia, and it now declares `StaticAbility.SelfOnly` (#8383's
+   flag, held by `TestSelfOnlyStaticsApplyToTheirSourceOnly`). `staticsReadByLocked` leaves a `SelfOnly` layer-7 static
+   out of `characteristicReadConflict` only for an item whose every step is `FootprintEvolve`, and only when the
+   static's source is neither creature the item reads. Those two creatures are exactly what evolve reads through the
+   layers. Every other item weighs the board's statics as before.
 
 ### Tests
 
-- `effects/tests/to/trigger_independence_evolve_8648_test.go`. Three batches give no prompt: evolve beside Elvish
+- `effects/tests/to/trigger_independence_evolve_8648_test.go`. Two evolvers beside Zinnia give no prompt. An evolving
+  Zinnia beside another evolver still asks. Three batches give no prompt: evolve beside Elvish
   Visionary's draw, two evolvers growing off one creature entering, and evolve beside Loporrit Scout pumping itself.
   On the base, each asked with the audit's sentence. An evolving Loporrit Scout still asks, because its pump of itself
   can make the comparison fail.

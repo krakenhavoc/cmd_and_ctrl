@@ -103,3 +103,45 @@ func TestEvolveBesideAPumpOfTheEvolverStillAsks(t *testing.T) {
 		t.Fatal("evolve beside a pump of the evolver itself did not ask")
 	}
 }
+
+const zinniaOracle = "d8c16a3a-dd9d-410c-a5d5-06339a89970f"
+
+// The 9400304 t12 board: Zinnia, Valley's Voice's +X/+0 changes only
+// Zinnia's power, so it can't change what either evolve trigger compares.
+func TestTwoEvolversBesideZinniaDoNotAsk(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[g.Turn.ActiveSeat].ID
+	effectstest.PushCatalogPermanent(g, me, "Zinnia, Valley's Voice", "Legendary Creature — Bird Bard", zinniaOracle, false)
+	a := effectstest.PushEvolveCreature(g, me, "Cloudfin Raptor", 0, 1)
+	b := effectstest.PushEvolveCreature(g, me, "Shambleshark", 1, 1)
+	effectstest.SettleWithoutPrompts(t, g)
+
+	effectstest.EnterCreature(t, g, me, "Grizzly Bears", 2, 2)
+	if ch := effectstest.SettleUntilOrderPrompt(t, g); ch != nil {
+		t.Fatalf("two evolvers beside Zinnia asked: %q", ch.TriggerOrderWhy)
+	}
+	effectstest.SettleWithoutPrompts(t, g)
+	for _, id := range []uuid.UUID{a, b} {
+		if n := effectstest.PlusOnes(g, id); n != 1 {
+			t.Errorf("evolver %s has %d +1/+1 counters, want 1", id, n)
+		}
+	}
+}
+
+// Zinnia evolving herself is one of the creatures compared: her static
+// is weighed again, and the batch asks.
+func TestAnEvolvingZinniaBesideAnotherEvolverStillAsks(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[g.Turn.ActiveSeat].ID
+	effectstest.PushBattlefieldCardWithTimestamp(g, game.Card{
+		InstanceID: uuid.New(), Name: "Zinnia, Valley's Voice", TypeLine: "Legendary Creature — Bird Bard", OracleID: zinniaOracle,
+		Power: 0, Toughness: 1, Keywords: []string{game.KeywordEvolve}, Owner: me, Controller: me,
+	})
+	effectstest.PushEvolveCreature(g, me, "Cloudfin Raptor", 0, 1)
+	effectstest.SettleWithoutPrompts(t, g)
+
+	effectstest.EnterCreature(t, g, me, "Grizzly Bears", 2, 2)
+	if ch := effectstest.SettleUntilOrderPrompt(t, g); ch == nil {
+		t.Fatal("an evolving Zinnia beside another evolver did not ask")
+	}
+}
