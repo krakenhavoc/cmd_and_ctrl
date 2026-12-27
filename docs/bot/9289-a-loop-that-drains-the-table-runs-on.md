@@ -22,7 +22,7 @@ it outright. A loop that drains nobody (Skeleton Crew's Pirates alone), drains
 the bot as well, or stops draining, stops at the cap as before. Off it is
 `heuristic-without:WinningLoopsRunOn`; `BaselineConfig()` turns it off.
 
-Tests: `winning_loop_test.go` (each case, the ceiling, the switch) and
+Measured in [9289-a-loop-that-drains-the-table-runs-on](../bot-measurements/9289-a-loop-that-drains-the-table-runs-on.md). Tests: `winning_loop_test.go` (each case, the ceiling, the switch) and
 `aiseat/winning_loop_game_test.go`, which plays the Zulaport version of the
 loop whole-engine with the real catalog: the bot wins in the turn, and with
 the switch off it stops at the cap with the game still on.
