@@ -8961,3 +8961,50 @@ No snapshot, wire or closure-field change.
 
 **Back-out.** Restoring the four rows' closures, dropping `WhileOwnCounterAtLeast` from Voice and dropping
 `plusCountersCommuteOn` brings the prompts back.
+
+## Amendment 2026-12-27 (ninety-fourth) — counters far below a threshold, and +1/+1 counters beside pumps and fixed damage (#8723, #8722) · Accepted · S75
+
+The trig101 audit put each "whenever a creature enters" catalog card beside eight common entry payoffs. Beside Soul
+Warden, Cathars' Crusade and the rest, a +1/+1 counter on Pelt Collector or Skyknight Squire read as a change to the
+rules (20 prompts), and Crusade's counter tied with another counter, a pump, or printed damage from the creature it
+also reached (22). Both orders of each left the same game.
+
+1. **Pelt Collector and Skyknight Squire declare their three-counter statics** with the ninety-third amendment's
+   `WhileOwnCounterAtLeast` (and `SelfOnly`). A counter on either is no longer a write to the rules while the batch
+   can't take it to three.
+2. **The threshold bound counts another item's known counters** (`countersAddedTo`). An item that isn't the
+   permanent's own, whose every step puts N counters on its source or on each creature its controller controls,
+   touches only players, or is an intervening "if", adds at most those N. Crusade's counter on Squire at 0 keeps it
+   below three; at 1 it doesn't. An intervening "if" only stops an item, so it stays a bound. Any other step that can
+   reach the permanent still keeps the prompt.
+3. **A replacement that adds counters keeps the prompt** (`counterPlacementReplacedLocked`, the read
+   `minusCountersSpareLocked` already made): under Hardened Scales or Doubling Season a counter can be more than its
+   step says, so a permanent below its count that the batch touches asks.
+4. **A pump and a +1/+1 counter commute on one creature** (`ptAddsCommuteOn`, beside `pumpsCommuteOn` and
+   `plusCountersCommuteOn`). Each item's steps are pumps of `pumpOnlySteps`, N +1/+1 counters on its source, each
+   creature, its target or the entering creature, and steps that touch only players (a draw, a printed gain or loss
+   of life). Both add in layer 7c (CR 613.4c). Griffin Protector, Beast-Kin Ranger and The Great Henge beside Crusade
+   no longer ask.
+5. **Printed player damage doesn't read a counter on its source** (`ptAddBesideFixedDamageLocked`). When one item only
+   adds to a creature's power and toughness (item 4) and the other only deals printed damage to players from that
+   creature, they don't tie on it: the damage reads its source's abilities, not its power. While a static on the
+   board could grant a damage-relevant keyword (`traitStaticInPlayLocked`), the tie stays. Witty Roastmaster and
+   Agate Instigator beside Crusade no longer ask.
+
+Still asks: Marauding Raptor's damage to the entering creature beside Crusade (the counter decides whether it
+lives), a count the batch can carry across its threshold, and Roastmaster beside Crusade under Syphon Sliver.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/to/trigger_order_counters_8722_8723_test.go`: Pelt and Squire at 0 beside Warden, Squire at 1 beside
+  Warden and at 0 beside Crusade give no prompt and the counters the text gives. Squire at 2 beside Warden, at 1
+  beside Crusade or under Hardened Scales, and Pelt at 2 beside Crusade still ask. Crusade beside Champion of Lambholt,
+  Boss's Chauffeur, Celebrity Fencer, Griffin Protector, Beast-Kin Ranger, Witty Roastmaster, Agate Instigator and
+  The Great Henge gives no prompt, with the counters, power and life the text gives.
+- `game/pt_add_commute_footprint_test.go`: the commute holds only for items that add to power and toughness, and
+  printed damage only for a printed amount.
+
+**Back-out.** Dropping the two cards' declarations, `countersAddedTo`, `ptAddsCommuteOn` and
+`ptAddBesideFixedDamageLocked` brings the prompts back.

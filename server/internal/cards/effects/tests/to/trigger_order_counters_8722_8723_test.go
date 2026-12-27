@@ -154,8 +154,8 @@ func TestGreatHengeBesideCrusadeDoesNotAsk(t *testing.T) {
 	if got := t8709Counters(g, bears); got != 2 {
 		t.Errorf("the entering creature has %d counters, want 2", got)
 	}
-	if got := len(me.Hand.Cards); got != hand {
-		t.Errorf("hand went from %d to %d, want the cast and the draw to cancel", hand, got)
+	if got := len(me.Hand.Cards); got != hand+1 {
+		t.Errorf("hand went from %d to %d, want the Henge's one draw", hand, got)
 	}
 }
 
@@ -167,5 +167,12 @@ func TestCrusadeBesideDamageThatCanSeeTheCounterStillAsks(t *testing.T) {
 	g, _, _ := t8723Board(t, nil, "Cathars' Crusade", "Marauding Raptor")
 	if _, ch := t8723Bears(t, g); ch == nil {
 		t.Error("Marauding Raptor beside Crusade: no prompt")
+	}
+	// Syphon Sliver grants lifelink: the check doesn't read which
+	// creatures a keyword grant reaches, so a damage source that gets a
+	// counter keeps the prompt.
+	g, _, _ = t8723Board(t, nil, "Cathars' Crusade", "Witty Roastmaster", "Syphon Sliver")
+	if _, ch := t8723Bears(t, g); ch == nil {
+		t.Error("Witty Roastmaster beside Crusade under Syphon Sliver: no prompt")
 	}
 }

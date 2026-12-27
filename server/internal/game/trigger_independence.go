@@ -2078,10 +2078,12 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	}
 	// A tie on one object asks, whatever the two do to it, unless both
 	// only pump it (pumpsCommuteOn) or only put +1/+1 counters on it
-	// (plusCountersCommuteOn).
+	// (plusCountersCommuteOn), only add to its power and toughness
+	// (ptAddsCommuteOn), or one only adds to them and the other deals
+	// printed damage from it (ptAddBesideFixedDamageLocked, #8722).
 	for _, id := range sortedIDs(a.writes) {
 		if b.writes[id] || b.reads[id] {
-			if pumpsCommuteOn(a, b, id) || plusCountersCommuteOn(a, b, id) {
+			if pumpsCommuteOn(a, b, id) || plusCountersCommuteOn(a, b, id) || ptAddsCommuteOn(a, b, id) || g.ptAddBesideFixedDamageLocked(a, b, id) {
 				continue
 			}
 			return triggerOrderWhy{reason: TriggerOrderReasonObjectTie, card: g.whyCardNameLocked(id), both: b.writes[id]}
