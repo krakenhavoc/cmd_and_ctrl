@@ -9389,9 +9389,7 @@ lives), a count the batch can carry across its threshold, and Roastmaster beside
 
 The trig101 audit (#8724) put each catalog landfall card beside 17 common ones and played a Forest. A row whose whole
 effect is "this creature gains <keyword> until end of turn" was a closure, so it asked "The game can't yet compare
-Snapping Creeper's trigger with the others" beside every partner. (Numbered ninety-sixth: `feat/bot-r11-trig103-1` and
-`feat/bot-r11-trig104-1` each carry a ninety-fourth, and `claude/lucid-lamport-ys39ku` a ninety-fifth, not yet on
-`develop`.)
+Snapping Creeper's trigger with the others" beside every partner.
 
 1. **`FootprintKeywordOnSource`** ("keyword_on_source"): the item's source gains or loses keywords until end of turn,
    a layer-6 record pinned to it (CR 613.1f), if it is still on the battlefield. Its access is
