@@ -323,23 +323,18 @@ func (g *Game) refuseForbiddenEntryLocked(ev *ReplacementEvent) bool {
 }
 
 // entryWouldBeLocked is EntryQuery.WouldBe's answer for a window: the
-// look-ahead's dry permanent, or — for a face-down entry, which the
-// look-ahead does not compute — CR 708.2's typeless 2/2 creature.
+// look-ahead's dry permanent, which for a face-down entry is the body it
+// would have (CR 708.2a), listed or not. Without a dry run, a face-down
+// entry is still never the card underneath.
 //
 // Caller must hold g.mu (write).
 func (g *Game) entryWouldBeLocked(ev *ReplacementEvent, entering Card) Card {
-	if ev.FaceDown != FaceDownNone {
-		return Card{
-			InstanceID: entering.InstanceID,
-			Owner:      entering.Owner,
-			Controller: ev.Actor,
-			TypeLine:   "Creature",
-			Power:      2,
-			Toughness:  2,
-		}
-	}
 	if perm, ok := g.entryCharacteristicsLocked(ev); ok {
 		return perm
+	}
+	if ev.FaceDown != FaceDownNone {
+		entering.SetFaceDownListed(ev.FaceDown, ev.FaceDownListed)
+		entering.effective = nil
 	}
 	return entering
 }
