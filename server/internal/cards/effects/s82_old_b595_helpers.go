@@ -16,11 +16,6 @@ func OldB595CantAttackUnlessYouHaveCastACreatureSpell() game.StaticAbility {
 	return selfAttackTargetRestriction(game.AttackTargetRestriction{ControllerMustHaveCastCreature: true})
 }
 
-// OldB595TapThis is "tap this creature" as a trigger's effect (Ogre Recluse).
-func OldB595TapThis(g *game.Game, item *game.StackItem) error {
-	return TapTarget{Target: item.SourceCardID}.Apply(NewContext(g, item))
-}
-
 // OldB595ProtectionFromColorsAmongYourPermanents is "This creature has protection from
 // each color among permanents you control" (Empty-Shrine Kannushi): one protection
 // quality per colour, read as the layer pass reaches layer 6 (so after colours have

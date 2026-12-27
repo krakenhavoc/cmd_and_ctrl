@@ -2036,6 +2036,7 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		v += p.entersStealsValue(st, card, cp)
 		// #8259: less the X it announces for nothing (enter_steal_x.go).
 		v -= p.stealXWaste(st, m, card, cp)
+		v -= p.castEdictXWaste(st, m, card, cp.XValue)
 		// #6655: an enters trigger with nothing in the graveyard to
 		// return (idle_return.go).
 		v -= p.idleReturnCost(st, card)

@@ -17,7 +17,7 @@ import (
 // The animation is afrB17Manland (one effect, layers 4, 5, 6 and 7b); the
 // quoted trigger is an ability bundle granted with it (ADR 0093), so it
 // belongs to the land and goes away with the effect. The token is created
-// tapped and attacking the player the land attacked (CR 508.4: it was never
+// tapped and attacking what its controller chooses (CR 508.4: it was never
 // declared as an attacker, so nothing triggers off its attack). The land's
 // own {T} ability can't be used while it is a creature that came under its
 // controller's control this turn (CR 302.6), which the engine supplies.

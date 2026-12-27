@@ -242,7 +242,7 @@ func landEatsPermanents(d *CardDef) bool {
 // means the same thing resolved against the item that put the land there:
 // one about its controller alone, or their lands.
 func foldableLandEntryStep(s FootprintStep) bool {
-	if s.AmountFromItem || s.AmountFromSubject || s.AmountFromCastCount || s.AmountFromNontokenDeaths || len(s.Options) > 0 || len(s.PlayerReads) > 0 {
+	if s.AmountFromItem || s.AmountFromSubject || s.AmountFromCastCount || s.AmountFromCast != "" || s.TokenSizeFromCast != "" || s.AmountFromNontokenDeaths || len(s.Options) > 0 || len(s.PlayerReads) > 0 {
 		return false
 	}
 	switch s.Kind {

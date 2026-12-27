@@ -510,6 +510,7 @@ session.subscribe((s) => {
 // aside. Clearing the session (s === null) leaves the saved copy alone;
 // signing out clears it explicitly.
 export function setSession(s: Session | null): void {
+  leftOnPurpose = s === null;
   if (s !== null) {
     expiryNotice.set("");
     // At a table again: what happened at an earlier one is over, and its
@@ -524,6 +525,16 @@ export function setSession(s: Session | null): void {
     }
   }
   session.set(s);
+}
+
+// leftOnPurpose is whether the last setSession was a sign-out. A session
+// that dies on its own never goes through setSession.
+let leftOnPurpose = false;
+
+/** Whether the session just gone ended by signing out, or by a removal
+ * from its table, rather than by running out. */
+export function sessionLeft(): boolean {
+  return leftOnPurpose || get(removedNotice) !== "";
 }
 
 // currentSession returns the current value synchronously. For use in

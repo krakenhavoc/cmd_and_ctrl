@@ -761,7 +761,7 @@ func TestStdB50AnimPakalMakesAttackingGnomes(t *testing.T) {
 	bear := effectstest.B16Creature(g, me.ID, "Bear", "Creature — Bear", 2, 2, "G")
 	effectstest.AdvanceToMain(t, g)
 	effectstest.DeclareAttack(t, g, opp.ID, bear)
-	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.PassAndSettleAttackSplit(t, g, me.ID)
 	if n := effectstest.CountersOn(g, pakal, game.CounterPlusOne); n != 1 {
 		t.Errorf("%d counters on Anim Pakal, want 1", n)
 	}

@@ -19,6 +19,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}, Discard a card: Tap target creature.",
+			Purpose: effects.TapsCreature(),
 			Cost:    effects.Plus(effects.TapCost(), effects.DiscardACard()),
 			Targets: effects.TargetCreature("target creature"),
 			Effect:  effects.TapChosenPermanent,

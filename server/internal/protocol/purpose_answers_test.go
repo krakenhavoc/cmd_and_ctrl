@@ -55,3 +55,17 @@ func TestPurposeViewPriced(t *testing.T) {
 		}
 	}
 }
+
+// #8258: a row that only taps a creature is a declaration for the
+// enumerator's answers_now. The view, which the bot prices a row from,
+// is the same as without it.
+func TestTapsCreatureStaysOffTheWire(t *testing.T) {
+	if v := viewOfPurpose(game.Purpose{TapsCreature: true}); v != nil {
+		t.Errorf("a purpose of TapsCreature alone is on the wire: %+v", v)
+	}
+	a, _ := json.Marshal(viewOfPurpose(game.Purpose{Answers: game.AnswerRestrict, TapsCreature: true}))
+	b, _ := json.Marshal(viewOfPurpose(game.Purpose{Answers: game.AnswerRestrict}))
+	if string(a) != string(b) {
+		t.Errorf("TapsCreature changes the view: %s, want %s", a, b)
+	}
+}

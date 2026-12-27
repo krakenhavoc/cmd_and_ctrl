@@ -23,7 +23,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventCast, func(ev game.Event, _ *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return ev.Kind == game.EventCast
-			}, "Ogre Recluse — tap this creature", effects.OldB595TapThis),
+			}, "Ogre Recluse — tap this creature", effects.Do(effects.TapThis{})),
 		},
 	})
 }

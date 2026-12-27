@@ -28,7 +28,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WheneverYouCast(effects.Or(effects.Instant(), effects.Sorcery()),
-				"Pink Horror — 2 damage to any target", effects.DamageToFirstTarget(2)),
+				"Pink Horror — 2 damage to any target", effects.Do(effects.DamageChosenTargets{N: 2})),
 				effects.TargetAny()),
 			// #8834: the two 2/2s it leaves are declared.
 			effects.TriggerWithPurpose(effects.WhenThisDies("Pink Horror — create two 2/2 blue and red Demon Horror creature tokens named Blue Horror",

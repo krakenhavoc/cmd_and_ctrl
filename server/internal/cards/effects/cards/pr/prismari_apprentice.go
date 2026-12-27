@@ -26,20 +26,11 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Magecraft("Prismari Apprentice — can't be blocked this turn; if that spell has mana value 5 or greater, put a +1/+1 counter on it (magecraft)",
-				func(g *game.Game, item *game.StackItem) error {
-					if !effects.SourceIsStillThisPermanent(g, item) {
-						return nil
-					}
-					ctx := effects.NewContext(g, item)
-					if err := (effects.RestrictUntilEOT{Target: item.SourceCardID, Restrictions: game.CantBeBlocked,
-						Label: "Prismari Apprentice — can't be blocked this turn"}).Apply(ctx); err != nil {
-						return err
-					}
-					if effects.TriggeringSpellManaValue(g, item) < 5 {
-						return nil
-					}
-					return effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}.Apply(ctx)
-				}),
+				effects.Do(
+					effects.ThisRestrictedThisTurn{Restrictions: game.CantBeBlocked, Label: "Prismari Apprentice — can't be blocked this turn"},
+					effects.If{Cond: effects.TriggeringSpellMVAtLeast{N: 5},
+						Then: []effects.Applier{effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}}},
+				)),
 		},
 	})
 }

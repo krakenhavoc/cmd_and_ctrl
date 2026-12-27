@@ -25,6 +25,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}: Tap target creature unless its controller pays 2 life.",
+			Purpose: effects.TapsCreature(),
 			Cost:    effects.TapCost(),
 			Targets: effects.TargetCreature("target creature"),
 			Effect:  S82OldB502TapUnlessPaysLife("Vectis Dominator", 2),

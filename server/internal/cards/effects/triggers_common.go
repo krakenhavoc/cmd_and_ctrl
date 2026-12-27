@@ -1208,7 +1208,9 @@ func InExile(t game.TriggeredAbility) game.TriggeredAbility {
 // intervening "if" (CR 603.4) holds when it triggers, because those are
 // the only two zones it watches from, and is checked again on
 // resolution: a source that has since left both — cast in response, so
-// it is on the stack — does nothing.
+// it is on the stack — does nothing, and neither does one that moved from
+// one to the other, which is a new object (CR 400.7): a commander that
+// dies in response and goes back to the command zone.
 //
 // The wrapped ability must declare its Effect (On / OnAny with a
 // non-nil effect): the resolution check wraps it.
@@ -1228,7 +1230,7 @@ func EminenceTrigger(t game.TriggeredAbility) game.TriggeredAbility {
 	}
 	inner := t.Effect
 	t.Effect = func(g *game.Game, item *game.StackItem) error {
-		if !eminenceSourceFunctions(g, item.SourceCardID) {
+		if !eminenceSourceFunctions(g, item) {
 			return nil
 		}
 		return inner(g, item)
@@ -1248,7 +1250,7 @@ func EminenceTrigger(t game.TriggeredAbility) game.TriggeredAbility {
 type CondEminence struct{}
 
 func (CondEminence) Holds(ctx *Context) bool {
-	return eminenceSourceFunctions(ctx.Game, ctx.Source())
+	return eminenceSourceFunctions(ctx.Game, ctx.Item)
 }
 
 func (CondEminence) Condition() (game.FootprintStep, bool) {
@@ -1256,10 +1258,19 @@ func (CondEminence) Condition() (game.FootprintStep, bool) {
 }
 
 // eminenceSourceFunctions is the intervening "if [this] is in the
-// command zone or on the battlefield".
-func eminenceSourceFunctions(g *game.Game, source uuid.UUID) bool {
-	z := g.FindCardZoneForEffect(source)
-	return z != nil && (z.Kind == game.ZoneBattlefield || z.Kind == game.ZoneCommand)
+// command zone or on the battlefield" as an eminence item resolves: the
+// source is in one of the two, and it is the same object the ability
+// triggered from (StackItem.SourceObject). An item with no stamp,
+// restored from a snapshot older than #1418, is asked about the zone only.
+func eminenceSourceFunctions(g *game.Game, item *game.StackItem) bool {
+	z := g.FindCardZoneForEffect(item.SourceCardID)
+	if z == nil || (z.Kind != game.ZoneBattlefield && z.Kind != game.ZoneCommand) {
+		return false
+	}
+	if item.SourceObject.ID != item.SourceCardID {
+		return true
+	}
+	return g.ObjectEpochForEffect(item.SourceCardID) == item.SourceObject.Epoch
 }
 
 // WhenThisBecomesPlotted — "When this card becomes plotted, …"

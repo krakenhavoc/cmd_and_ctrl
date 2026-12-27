@@ -144,3 +144,57 @@ func TestAutoTapStillOvershootsToKeepAHeldCardsColor(t *testing.T) {
 		t.Errorf("%d Mountains were tapped, want 1", n)
 	}
 }
+
+const testOvershootWorkshop = "test-overshoot-mishras-workshop"
+
+// #7358: Mishra's Workshop's {C}{C}{C} spends only on artifact spells, so it
+// is restricted mana the cast may spend (Restricted). A {2} artifact beside
+// it and Sol Ring: the generic recruit ranks the Workshop first (it makes
+// more than the {2}), and the overshoot fit must not trade it for Sol Ring,
+// which makes mana any spell could use. The Workshop pays alone and Sol
+// Ring stays up. A non-artifact {2} cannot use the Workshop at all, so Sol
+// Ring pays it, as before.
+func TestAutoTapOvershootFitKeepsRestrictedWorkshop(t *testing.T) {
+	withCatalogHook(t, func(oracleID string) []ManaAbilityShape {
+		switch oracleID {
+		case solRingOracle:
+			return solRingHook(oracleID)
+		case testOvershootWorkshop:
+			return []ManaAbilityShape{{TapCost: true, Produced: "{C}{C}{C}", Label: "Add {C}{C}{C}. Spend this mana only to cast artifact spells or activate abilities of artifacts.",
+				Restrictions: []string{ManaRestrictCast, ManaRestrictType("Artifact")}}}
+		}
+		return nil
+	})
+
+	t.Run("artifact spell pays with the Workshop", func(t *testing.T) {
+		g, p := overshootTable(t)
+		workshop := pushBattlefieldForTest(g, p.ID, "Mishra's Workshop", "Artifact Land", testOvershootWorkshop)
+		ring := pushBattlefieldForTest(g, p.ID, "Sol Ring", "Artifact", solRingOracle)
+
+		if _, err := tryAutoCast(g, p, "Prismatic Lens", "Artifact", "{2}"); err != nil {
+			t.Fatalf("auto-tapped {2} artifact: %v", err)
+		}
+		if tappedForTest(g, ring) {
+			t.Errorf("Sol Ring was tapped (pool %v); the Workshop pays {2} for an artifact in full", p.ManaPool)
+		}
+		if !tappedForTest(g, workshop) {
+			t.Error("want Mishra's Workshop tapped")
+		}
+	})
+
+	t.Run("non-artifact spell pays with Sol Ring", func(t *testing.T) {
+		g, p := overshootTable(t)
+		workshop := pushBattlefieldForTest(g, p.ID, "Mishra's Workshop", "Artifact Land", testOvershootWorkshop)
+		ring := pushBattlefieldForTest(g, p.ID, "Sol Ring", "Artifact", solRingOracle)
+
+		if _, err := tryAutoCast(g, p, "Spell {2}", "Instant", "{2}"); err != nil {
+			t.Fatalf("auto-tapped {2}: %v", err)
+		}
+		if !tappedForTest(g, ring) {
+			t.Error("want Sol Ring tapped; the Workshop cannot pay a non-artifact spell")
+		}
+		if tappedForTest(g, workshop) {
+			t.Errorf("Mishra's Workshop was tapped for a non-artifact spell (pool %v)", p.ManaPool)
+		}
+	})
+}

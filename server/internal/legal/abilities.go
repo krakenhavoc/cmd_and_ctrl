@@ -1436,11 +1436,14 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 									// #7991: and false with no verdict in the
 									// seat's own declare attackers step with
 									// nothing attacking.
+									// #8258: and a row that only taps a creature,
+									// only while the tap can keep it from
+									// attacking or blocking.
 									// #7906: and false when every target is an
 									// opponent's item under their harmless
 									// items.
 									AnswersNow: e.answerWindow().buriedTargetVerdict(targets, e.answerWindow().ownDeclareIdleVerdict(e.lastTapVerdict(source, zone, ab, targets, phyrexianLife > 0, tapXValue, e.loyaltyEndStepVerdict(source, zone, ab, targets,
-										e.answerWindow().ownTriggerVerdict(targets, ab.Purpose.Targets, true,
+										e.tapCreatureVerdict(ab.Purpose, targets, selfSacrificed(source, zone, ab.Cost.SacrificeSelf), e.answerWindow().ownTriggerVerdict(targets, ab.Purpose.Targets, true,
 											e.answerWindow().ownStackOnlyVerdict(targets, ab.Purpose.Targets,
 												e.answerWindow().handSizeActivationVerdict(source, zone, ab.Cost,
 													e.answerWindow().ninjutsuVerdict(ab.Ninjutsu,
@@ -1454,7 +1457,7 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 																				// #7925: a payment that gives up none of
 																				// the targeted permanents answers no
 																				// target-only sac_outlet.
-																				sacs, rets, perms, selfPayment(source, ab.Cost.SacrificeSelf && zone == game.ZoneBattlefield))))))))))))))),
+																				sacs, rets, perms, selfPayment(source, ab.Cost.SacrificeSelf && zone == game.ZoneBattlefield)))))))))))))))),
 									Params: mustJSON(activateParams{
 										SourceCardID:      source.InstanceID.String(),
 										AbilityIndex:      wireIndex,

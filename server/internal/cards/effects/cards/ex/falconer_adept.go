@@ -12,8 +12,8 @@ import (
 //	 with flying that's tapped and attacking."
 //
 // Hanweir Garrison's attack trigger (whenThisAttacksTokensTappedAndAttacking)
-// with one Bird: the token attacks the player the Adept attacked, read off
-// the attack event, and was never declared as an attacker (CR 508.4).
+// with one Bird: its controller chooses what it attacks, and it was never
+// declared as an attacker (CR 508.4).
 //
 // No simplification.
 func init() {

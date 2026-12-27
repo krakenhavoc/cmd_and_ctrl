@@ -2965,7 +2965,9 @@ who may call the route: a caller who may not remove may not block.
   separate "removed" result. The seat **stays in the seat list** (the
   game is under way and the seat is still part of its record) and shows
   as a player who left. The undo history is cleared, so the removal
-  cannot be taken back. See
+  cannot be taken back. A `table_blocks` marker (kind `spectator`, the
+  seat's player id) keeps the seat's session from downloading the replay
+  once the table has left memory (#9027). See
   [ADR 0060's 2026-10-12 amendment](decisions/0060-leaving-the-game.md).
 
 **Who may call it:** on an unstarted table the table **host**, the
@@ -5257,11 +5259,14 @@ one **off** until the person turns it on:
 
 **Away** means no open game socket for your seat, or every one reports
 its tab hidden (the `visibility` frame, [protocol.md](protocol.md)). At
-most **one DM per player per table per 10 minutes**, across all three.
+most **one DM per player per table per 10 minutes**, across all three; a
+`turn` DM held back by that goes when the 10 minutes are up, if the table
+is still waiting on you and you are still away.
 Never to a bot, an agent seat, a guest or a spectator, and never about a
 practice table. The message is one line naming the table (and the turn,
 for `turn`) and a link to `/#/games/{id}`, which rejoins a signed-in
-player's seat the usual way (`POST /me/games/{id}/session`). The idle
+player's seat the usual way (`POST /me/games/{id}/session`), after signing
+in first if need be. The idle
 warning also skips a seat that is out of the game or played by a
 stand-in, names the closing time as a Discord timestamp (each reader
 sees their own time zone), is dropped if a move takes the warning back

@@ -43,7 +43,7 @@ func init() {
 			effects.TriggerWithPurpose(effects.AtBeginningOfYourCombat("Hakbal of the Surging Soul — each Merfolk creature you control explores",
 				hakbalEachMerfolkExplores), game.Purpose{Fires: game.FiresYourCombat, TeamCounters: 1, TeamSubtype: "Merfolk"}),
 			effects.WheneverThisAttacks("Hakbal of the Surging Soul — you may put a land card from your hand onto the battlefield. If you don't, draw a card",
-				hakbalLandOrDraw),
+				effects.Do(effects.MayPutALandFromHandOrDraw("Hakbal of the Surging Soul"))),
 		},
 	})
 }
@@ -60,16 +60,4 @@ func hakbalEachMerfolkExplores(g *game.Game, item *game.StackItem) error {
 		}
 	}
 	return g.ExploreEachForEffect(ctx.Source(), explorers, ctx.Controller())
-}
-
-// hakbalLandOrDraw is the attack trigger: the optional put, then the draw
-// if no card arrived.
-func hakbalLandOrDraw(g *game.Game, item *game.StackItem) error {
-	return effects.PutFromHandOntoBattlefield{
-		Match:        effects.Land(),
-		Optional:     true,
-		Label:        "Hakbal of the Surging Soul — you may put a land card from your hand onto the battlefield",
-		ThenTail:     effects.MshA6OriginDrawIfNone,
-		DeclineDraws: 1,
-	}.Apply(effects.NewContext(g, item))
 }

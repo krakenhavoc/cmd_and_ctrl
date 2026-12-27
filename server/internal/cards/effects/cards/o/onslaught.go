@@ -23,7 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.On(game.EventCast, effects.YouCastACreatureSpell, label, effects.ThousandMoonsCrackshotTap),
+				effects.On(game.EventCast, effects.YouCastACreatureSpell, label, effects.Do(effects.TapChosenTarget{})),
 				effects.TargetCreature("target creature")),
 		},
 	})

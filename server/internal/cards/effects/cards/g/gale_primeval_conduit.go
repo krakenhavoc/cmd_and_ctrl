@@ -25,7 +25,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
 				effects.WheneverYouCast(effects.Or(effects.Instant(), effects.Sorcery()), "Gale, Primeval Conduit — put two +1/+1 counters on target creature",
-					effects.TwoPlusOneCountersOnFirstLegalTarget),
+					effects.Do(effects.CounterOnChosenTarget{Kind: game.CounterPlusOne, N: 2})),
 				effects.TargetCreature("target creature")),
 		},
 	})

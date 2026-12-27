@@ -17,8 +17,9 @@ import (
 // 2026-10-08), so a creature an opponent returned from THEIR graveyard
 // does not trigger it. The entering creature is the damage source. The
 // amount is its power when the trigger resolves (a pump in response
-// counts), falling back to the power at entry if it has left the
-// battlefield (CR 608.2h).
+// counts), or as it last existed on the battlefield if it has left
+// (CR 608.2h), and the damage names it by object, as Warstorm Surge's
+// does.
 //
 // No simplification.
 func init() {
@@ -32,29 +33,21 @@ func init() {
 			AppliesTo: effects.S82Bro13CreatureEnteredFromYourGraveyard,
 			Targets:   effects.TargetAny(),
 			Key:       "Flayer of the Hatebound — that creature deals damage equal to its power to any target",
-			Build: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {
-				item := game.NewTriggeredItem(source, "Flayer of the Hatebound — that creature deals damage equal to its power to any target")
-				if c, ok := g.LookupCardForEffect(ev.CardID); ok {
-					item.Params.Amount = c.CurrentPower()
-				}
-				return item
-			},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				if len(item.Targets) == 0 {
 					return nil
 				}
-				entered := item.Trigger.Event.CardID
-				amount := item.Params.Amount
-				if z := g.FindCardZoneForEffect(entered); z != nil && z.Kind == game.ZoneBattlefield {
-					if c, ok := g.LookupCardForEffect(entered); ok {
-						amount = c.CurrentPower()
-					}
+				ctx := effects.NewContext(g, item)
+				entered, ok := ctx.TriggeringPermanent()
+				if !ok {
+					return nil
 				}
+				ref := ctx.Trigger().Object.Ref()
 				return effects.DealDamage{
-					Source: entered,
-					Target: item.Targets[0].ID,
-					Amount: amount,
-				}.Apply(effects.NewContext(g, item))
+					SourceObject: &ref,
+					Target:       item.Targets[0].ID,
+					Amount:       max(entered.Power, 0),
+				}.Apply(ctx)
 			},
 		}},
 	})

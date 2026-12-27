@@ -28,6 +28,7 @@ func init() {
 			Key: grant,
 			Activated: []effects.ActivatedAbility{{
 				Label:   text,
+				Purpose: effects.TapsCreature(),
 				Cost:    effects.Plus(effects.ManaCost("{2}"), effects.TapCost()),
 				Targets: effects.TargetCreature("target creature"),
 				Effect:  effects.TapTheFirstLegalTarget,

@@ -29,10 +29,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(effects.TriggersOnlyOnceEachTurn(effects.WheneverYouCast(effects.Or(effects.Noncreature(), effects.OfCreatureType("Otter")),
 				"Harnesser of Storms — exile the top card of your library; you may play it this turn",
-				func(g *game.Game, item *game.StackItem) error {
-					_, err := effects.B12ImpulseExileForTurn(g, item, 1)
-					return err
-				})),
+				effects.Do(effects.ExileTopYouMayPlay{N: 1}))),
 				"Harnesser of Storms — exile the top card of your library? You may play it this turn."),
 		},
 	})

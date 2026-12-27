@@ -32,7 +32,7 @@ func init() {
 		}},
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(effects.WheneverYouCast(effects.Or(effects.Instant(), effects.Sorcery()),
-				"Gelectrode — untap this creature", effects.UntapThisPermanentEffect),
+				"Gelectrode — untap this creature", effects.Do(effects.UntapThis{})),
 				"Gelectrode — untap it?"),
 		},
 	})

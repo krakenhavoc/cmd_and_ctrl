@@ -25,7 +25,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
 				effects.Magecraft("Karok Wrangler — put a +1/+1 counter on target creature you control (magecraft)",
-					effects.PlusOneCounterOnTheTarget),
+					effects.Do(effects.CounterOnChosenTarget{Kind: game.CounterPlusOne, N: 1})),
 				effects.TargetCreature("target creature you control", effects.YouControl())),
 		},
 	})

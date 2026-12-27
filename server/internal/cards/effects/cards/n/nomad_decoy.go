@@ -22,12 +22,14 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "{W}, {T}: Tap target creature.",
+				Purpose: effects.TapsCreature(),
 				Cost:    effects.Plus(effects.ManaCost("{W}"), effects.TapCost()),
 				Targets: effects.TargetCreature("target creature"),
 				Effect:  effects.TapChosenPermanent,
 			},
 			{
 				Label:     "Threshold — {W}{W}, {T}: Tap two target creatures. Activate only if there are seven or more cards in your graveyard.",
+				Purpose:   effects.TapsCreature(),
 				Cost:      effects.Plus(effects.ManaCost("{W}{W}"), effects.TapCost()),
 				Targets:   effects.TargetCreature("two target creatures").WithCount(2, 2),
 				Condition: effects.GraveyardAtLeast(7, nil),

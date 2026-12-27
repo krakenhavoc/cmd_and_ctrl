@@ -14,7 +14,7 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 // the trigger resolves (CR 603.5). A source no longer on the battlefield
 // untaps nothing.
 func EveB1UntapOnCast(name, colour string) game.TriggeredAbility {
-	return Optional(WheneverYouCast(OfColor(colour), name+" — untap it", B31UntapSelf),
+	return Optional(WheneverYouCast(OfColor(colour), name+" — untap it", Do(UntapThis{})),
 		name+" — untap this creature?")
 }
 
@@ -31,5 +31,5 @@ func EveB1HatchlingCounters(name string) game.ReplacementEffect {
 func EveB1RemoveCounterOnCast(name, colour string) game.TriggeredAbility {
 	return WheneverYouCast(OfColor(colour),
 		name+" — "+game.ColorName(colour)+" spell: remove a -1/-1 counter from this creature",
-		Do(Instruction(StdB64RemoveAMinusCounterFromThis)))
+		Do(RemoveFromThis{Kind: game.CounterMinusOne}))
 }

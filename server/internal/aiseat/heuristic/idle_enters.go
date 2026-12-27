@@ -51,7 +51,7 @@ func (p *Policy) idleEntersCost(st *state, c *protocol.CardView, cp castParams) 
 			return 0
 		}
 		later = st.w.Hand
-	case cp.XValue == 0 && strings.Contains(c.ManaCost, "{X}"):
+	case (cp.XValue == 0 || p.castEdictXIdle(st, c, cp.XValue)) && strings.Contains(c.ManaCost, "{X}"):
 		spare := len(st.nextTurnMana(p.manaModel(st), nil)) - manaValue(c.ManaCost, 0)
 		later = p.cfg.SpellPerMana * float64(max(spare, 0))
 	default:

@@ -289,6 +289,7 @@ func TestPugnaciousPugilistMakesAnAttackingDevil(t *testing.T) {
 	me, opp := g.Seats[0], g.Seats[1]
 	id := effectstest.PushDiesCreatureForTest(g, me.ID, "Pugnacious Pugilist", effectstest.PugnaciousPugilistOracle, "Creature — Ogre Warrior", 4, 4)
 	effectstest.AttackWithTrigger(t, g, id, opp.ID, uuid.Nil)
+	effectstest.PassAndSettleAttackSplit(t, g, me.ID)
 	found := false
 	for _, c := range g.Battlefield.Cards {
 		if c.Name == "Devil" && c.Controller == me.ID && c.Tapped && c.AttackingTarget == opp.ID {

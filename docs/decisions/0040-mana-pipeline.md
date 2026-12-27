@@ -1639,6 +1639,31 @@ no colour for anyone else; nothing on the wire changes.
 opponent's pool, choosing yourself, refusals before payment, never auto-tapped) and the two cards' tests under
 `cards/effects/tests/u/`.
 
+## Amendment 2026-12-22 — the overshoot fit keeps restricted mana (#7358)
+
+**The gap.** The #3604 overshoot fit in the generic recruit swaps a pick that makes more mana than the cost needs for one
+that fits, but only among candidates `sameGenericGroup` calls interchangeable. That group compared every ranking key
+above the colour tier except `Restricted` (#3874, §4's "restricted mana first"). So a board of Mishra's Workshop
+(`{C}{C}{C}`, artifact spells only) and Sol Ring, paying a {2} artifact, ranked the Workshop first, and the fit then
+swapped it for Sol Ring. Sol Ring's two mana, usable for any spell, was spent instead of the Workshop's
+artifact-only mana, which the cast could have paid with a spare {C} left floating for the step.
+
+**The decision.** `sameGenericGroup` also compares `Restricted`. Restricted mana the cast may spend is never swapped for
+mana any spell could use, and the reverse is never swapped in either. The fit still applies within a group: a non-
+restricted {1} beside an Island still taps the Island (#3604), and a non-artifact {2} still taps Sol Ring and leaves the
+Workshop, because the Workshop is not a candidate for a spell it does not admit. `sameSiblingGroup` and `fullerSibling`
+read the same predicate, so a sibling of one permanent with a different restriction is no longer moved onto or swapped
+in the first pass either. That closes a path where a restricted booking could be moved onto unrestricted mana.
+
+**What it does not cover.** The full #7358 board also holds a card in the command zone (Anzrag, {2}{R}{G}). The
+held-cards climb then counts the Workshop's artifact-only mana as mana left for a spell it cannot pay, and puts Sol Ring
+back on develop. That is #7325's fix (`stampScarceDemand`), a separate change. This amendment is the ordering part only.
+
+**Snapshot and wire impact.** None. No `SnapshotSchemaVersion` bump, no closure, no protocol change.
+
+Tests: `game/autotap_overshoot_test.go`, `TestAutoTapOvershootFitKeepsRestrictedWorkshop` (the Workshop pays a {2}
+artifact alone and Sol Ring stays up; a non-artifact {2} still taps Sol Ring).
+
 ## Amendment 2026-12-24 — restricted mana is planned for an activated ability it admits (#7847)
 
 **Owner decision (2026-12-24, on [#7847](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7847)):** yes. Auto-pay may
@@ -1661,6 +1686,8 @@ names its source (`ManaSpendContext.plansRestricted`: purpose `activate` with an
 It covers every activated ability with a mana cost: equip, level up, cycling and channel from the hand, and a mana
 ability's own cost (a Signet's {1}, CR 605.1a), which is planned as its own payment when the player activates it. A
 prompt's cost, a combat tax and the special actions (unlock, turn face up, foretell) plan no restricted mana, as before.
+*Superseded for the special actions and a cumulative upkeep by the
+[2026-12-27 amendment](#amendment-2026-12-27--restricted-mana-is-planned-for-the-special-action-or-upkeep-it-names-8364).*
 Another player's land under Piracy stays a source for casts only (#6204). The costed planner still takes none.
 
 **Ranking.** `tapSource.Restricted` as in the 2026-10-16 amendment: among sources the thrift tiers rank equal, mana only
@@ -1748,7 +1775,7 @@ pay-to-prevent, pay-to-cancel and ransom moves) all ask it, so an offered paymen
   object being paid for (`hasPaidForObject`).
 - **Not stored.** `PaySpendPurpose` stays empty on these prompts and is mapped when paid, so no snapshot changes.
 - **Not planned.** `plansRestricted` doesn't admit it, so the auto-tapper still taps no restricted source for these
-  payments. That's #8364's open question. The mana already in the pool pays.
+  payments. (#8364, below, plans it for four named purposes; `effect_cost` stays out.) The mana already in the pool pays.
 - **Unchanged:** `costAsPaidByLocked` (Chromatic Orrery's widening) is still asked with the zero context, which a
   narrowed grant reads as naming no spell.
 
@@ -1757,3 +1784,31 @@ pay-to-prevent, pay-to-cancel and ransom moves) all ask it, so an offered paymen
 Tests: `cards/effects/tests/p/powerstone_effect_cost_test.go`. It has the ward board, which fails on develop, a guard
 that cast-only mana is still not offered for a ward, and a matcher table over the no-cast, positive, object and keyed
 tags.
+
+## Amendment 2026-12-27 — restricted mana is planned for the special action or upkeep it names (#8364)
+
+**The gap.** The 2026-12-24 amendment admitted restricted mana for an activation and left "the special actions (unlock,
+turn face up, foretell)" and a prompt's cost as before. Those payments already pay under their own purposes
+(`specialActionSpendContextFor`: `turn_face_up`, `foretell`, `unlock`, and #6189's `cumulative_upkeep` on the upkeep
+prompt), and the pool solver spends mana made for exactly them. But the planner never booked such a row. So Overgrown
+Zealot beside a face-down Willbender was offered no turn-face-up move and auto-pay refused it, though tapping the Zealot
+by hand paid. The same went for Karfell Harbinger and foretell, Creeping Peeper and an unlock, and Adarkar Unicorn and a
+cumulative upkeep. That's 7 catalog cards. Each restriction names the payment, so no other spend could want that mana.
+
+**The decision** (owner, 2026-12-27). `ManaSpendContext.plansRestricted` also admits the four purposes `turn_face_up`, `foretell`, `unlock`
+and `cumulative_upkeep`. The other demands stand: the matcher (`allows`) decides which rows pay, so Cavern of Souls or
+Ancient Ziggurat is never planned for one, and the object-property tags (colorless, monocolored) answer as the pool
+solver answers them (`hasPaidForObject`). No symbol-level tag is planned. A payment
+under `effect_cost` (#8371: any other pay-unless, a combat tax, the planar die, Ignore's cost) still plans none. The source memo keys these gathers by the restriction
+lists they admit, as it keys an activation's (`gatherInto`).
+
+**The bound.** The enumerator prices each special action under `SpecialActionSpendContextFor`, the context the payer
+pays under, so the move offered is the payment made. The pay-unless payer (`payCostWithLifeSpendLocked`) now carries
+its plan out under that context too (`materializePlanInLocked`). Before, it executed with no context, which is why the
+cumulative upkeep could not find the row its plan booked.
+
+**Snapshot and wire impact.** None. No closure: the census is unchanged.
+
+Tests: `cards/effects/tests/r/restricted_purpose_autopay_test.go` has the four boards (the move is offered and
+auto-pay taps the source), which fail on develop, and the Zealot's face-up mana refused for a creature spell.
+Back-out: drop the four purposes from `plansRestricted` and those boards fail.

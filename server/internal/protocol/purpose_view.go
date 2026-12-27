@@ -602,6 +602,14 @@ type PurposeView struct {
 	// row makes the player whose upkeep it is sacrifice one permanent of
 	// this kind (#7617). Not an amount: Priced ignores it.
 	PlayerSacrifices string `json:"player_sacrifices,omitempty"`
+	// EachPlayerSacrificesX ("creature"): each player, the row's
+	// controller among them, sacrifices the X the source was cast for, of
+	// this kind (#8951). Not an amount: Priced ignores it.
+	EachPlayerSacrificesX string `json:"each_player_sacrifices_x,omitempty"`
+	// CountersPerSacrificed: the source enters with this many +1/+1
+	// counters for each permanent EachPlayerSacrificesX takes (#8951):
+	// Gluttonous Hellkite 2. Priced ignores it.
+	CountersPerSacrificed int `json:"counters_per_sacrificed,omitempty"`
 	// SacrificedWithout: a state trigger sacrifices its source while its
 	// controller controls no other permanent whose type line has all these
 	// words (#7617): Covetous Dragon "artifact". Priced ignores it.
@@ -1077,6 +1085,9 @@ func (p *PurposeView) Priced() bool {
 	// Nor who an upkeep edict takes from, nor what a permanent needs to
 	// stay, which a creature's cast reads (#7617).
 	q.PlayerSacrifices, q.SacrificedWithout = "", ""
+	// Nor what a cast trigger takes for X, which its own price reads
+	// (#8951, cast_edict_x.go).
+	q.EachPlayerSacrificesX, q.CountersPerSacrificed = "", 0
 	// Nor when the row does something (#7573, idle_combat_rows.go).
 	q.NeedsAttackers = false
 	// Nor whose attacker it takes out of combat, which the pick reads
@@ -2011,6 +2022,7 @@ type EntryCounterView struct {
 func viewOfPurpose(p game.Purpose) *PurposeView {
 	// Server-side only (#7313): a purpose that says nothing else is no view.
 	p.DamagesUntargetedPlayer = false
+	p.TapsCreature = false // #8258, the same
 	if p.IsZero() {
 		return nil
 	}
@@ -2220,6 +2232,8 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		GainLifeThatMuch:            p.GainLifeThatMuch,
 		DrawerLosesLife:             p.DrawerLosesLife,
 		PlayerSacrifices:            p.PlayerSacrifices,
+		EachPlayerSacrificesX:       p.EachPlayerSacrificesX,
+		CountersPerSacrificed:       p.CountersPerSacrificed,
 		SacrificedWithout:           p.SacrificedWithout,
 		SacrificerPoison:            p.SacrificerPoison,
 		OwnReturnDraws:              p.OwnReturnDraws,

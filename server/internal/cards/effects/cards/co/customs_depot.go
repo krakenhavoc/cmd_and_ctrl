@@ -22,21 +22,15 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverYouCast(effects.Creature(), "Customs Depot — you may pay {1}; if you do, draw a card, then discard a card",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.MayPay{
-						Chooser:  item.Controller,
-						Cost:     "{1}",
-						Question: "Customs Depot — pay {1} to draw a card, then discard a card?",
-						Then:     customsDepotLoot,
-					}.Apply(effects.NewContext(g, item))
-				}),
+				effects.Do(effects.MayPay{
+					Cost:     "{1}",
+					Question: "Customs Depot — pay {1} to draw a card, then discard a card?",
+					Then:     customsDepotLoot,
+				})),
 		},
 	})
 }
 
 // customsDepotLoot is the paid branch. An on-disk key: never renamed, never
 // reused.
-var customsDepotLoot = effects.PayUnlessBranches("pay-unless/customs-depot-loot",
-	func(ctx *effects.Context, _ game.PayUnlessAnswer) error {
-		return effects.DrawThenDiscard(ctx.Game, ctx.Controller(), ctx.Source(), 1, 1, "")
-	}, nil)
+var customsDepotLoot = effects.MayPayStep("pay-unless/customs-depot-loot", effects.Loot{Draw: 1})

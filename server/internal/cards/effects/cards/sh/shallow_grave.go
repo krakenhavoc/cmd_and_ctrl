@@ -47,22 +47,5 @@ func shallowGraveReturn(item *game.StackItem, ctx *effects.Context) error {
 	if id == uuid.Nil {
 		return nil
 	}
-	if err := (effects.ReturnFromGraveyard{Target: id, Dest: game.ZoneBattlefield}).Apply(ctx); err != nil {
-		return err
-	}
-	if z := ctx.Game.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneBattlefield {
-		return nil
-	}
-	if err := (effects.GrantKeywordUntilEOT{
-		Target:   id,
-		Keywords: []string{"haste"},
-		Label:    "Shallow Grave — the returned creature has haste",
-	}).Apply(ctx); err != nil {
-		return err
-	}
-	return effects.ScheduleDelayedTrigger{
-		Label: "Shallow Grave — exile the returned creature",
-		Cards: []uuid.UUID{id},
-		Body:  effects.ExileListedCardsBody,
-	}.Apply(ctx)
+	return effects.ReturnForTheTurn{Target: id, Name: "Shallow Grave"}.Apply(ctx)
 }
