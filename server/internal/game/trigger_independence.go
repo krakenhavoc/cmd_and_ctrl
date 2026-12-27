@@ -2761,6 +2761,7 @@ func footprintReveals(steps []FootprintStep) bool {
 			FootprintUntapLandsYouControl, FootprintDamageTargetPlayer, FootprintExileDeadCardWithSource, FootprintExileDiscardedCard, FootprintExileEventAttacker,
 			FootprintWardTax, FootprintAddMana, FootprintEventAttackerDamagesController, FootprintProliferate,
 			FootprintPumpOtherAttackers, FootprintSubjectDamagesTarget,
+			FootprintSwitchTargetsPT, FootprintBasePTTargets, FootprintExileDeadCard,
 			FootprintRemoveCounterFromSource, FootprintCopyTriggeringSpell:
 			// A copied spell is public; what its token's entry does is in
 			// the steps as folded.
@@ -2795,6 +2796,7 @@ func footprintDecides(steps []FootprintStep) bool {
 			FootprintUntapLandsYouControl, FootprintDamageTargetPlayer, FootprintExileDeadCardWithSource, FootprintExileDiscardedCard, FootprintDamagedPlayerMills,
 			FootprintExileEventAttacker, FootprintEventAttackerDamagesController, FootprintExileBottomEachOpponent,
 			FootprintPumpOtherAttackers, FootprintSubjectDamagesTarget,
+			FootprintSwitchTargetsPT, FootprintBasePTTargets, FootprintExileDeadCard,
 			FootprintDamagedPlayerExilesTop, FootprintRemoveCounterFromSource, FootprintCopyTriggeringSpell:
 		case FootprintAddMana:
 			// The colour of "one mana of any color" is picked as it
@@ -3857,6 +3859,10 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		return g.addPumpOtherAttackersLocked(a, t)
 	case FootprintSubjectDamagesTarget:
 		return g.addSubjectDamagesTargetLocked(a, t)
+	case FootprintSwitchTargetsPT, FootprintBasePTTargets:
+		return g.addTargetPTLocked(a, s, targets)
+	case FootprintExileDeadCard:
+		return g.addExileDeadCardLocked(a, t)
 	case FootprintPumpSource, FootprintDoubleSourcePower:
 		// resolveProwess: nothing for a source that left, or left and
 		// came back as a new object (CR 400.7); otherwise a layer-7c
