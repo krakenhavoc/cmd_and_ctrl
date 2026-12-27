@@ -25,6 +25,15 @@ export const MAX_OVERLAP = 0.78;
 export const MIN_CARD_H = 56;
 
 /**
+ * The least width a spread row (walkers, battles) of n cards asks for:
+ * every card at the smallest size a row shrinks to (5:7), and the gaps
+ * between them. Its padding is on top of this.
+ */
+export function spreadMinWidth(n: number): number {
+  return Math.ceil((MIN_CARD_H * 5) / 7) * n + 12 * Math.max(0, n - 1);
+}
+
+/**
  * fitScale is the share of their own size a row's cards are drawn at so
  * the row fits `available`: 1 when it fits already, never below
  * `minScale`. `natural` is the width of everything that scales with the

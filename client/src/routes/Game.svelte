@@ -5229,9 +5229,11 @@
   }
 
   /* Pre-game deck import modal (S08.5 wave 1) — the shared prompt
-     shell, sitting under the settings / bug-report modals. */
+     shell, at its full-screen layer (z 200, DESIGN.md §4): over the
+     action dock, which covered its main button on a tablet (#8763).
+     Settings and the bug report come later in the page, so they still
+     open over it. */
   .deck-import-modal-backdrop {
-    z-index: 50;
     padding: 1rem;
   }
   /* Wide enough for four of the picker's tiles; its tab bar runs to the

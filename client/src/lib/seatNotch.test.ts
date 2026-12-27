@@ -157,6 +157,23 @@ describe("partBackRow (§3, call 3)", () => {
     });
   });
 
+  it("sends a group right when its least width no longer fits left (#8765)", () => {
+    // 1024x768: 12 lands in 2 piles, 2 walkers, 6 artifacts, 4 enchantments.
+    const board = [
+      { zone: "planeswalker", weight: 4, min: 104 },
+      { zone: "artifact", weight: 6, min: 84 },
+      { zone: "enchantment", weight: 4, min: 84 },
+    ];
+    expect(partBackRow(2, board, 263, 190, 76)).toEqual({
+      left: ["planeswalker"],
+      right: ["artifact", "enchantment"],
+    });
+    // With room for all three left, the weights decide as before.
+    expect(partBackRow(2, board, 292, 190, 76).left).toEqual(["planeswalker", "artifact"]);
+    // Nor does it go right where the rest would not fit either.
+    expect(partBackRow(2, board, 263, 150, 76).left).toEqual(["planeswalker", "artifact"]);
+  });
+
   it("sends everything right when the left part has none", () => {
     expect(partBackRow(0, zones, 0, 400)).toEqual({
       left: [],
