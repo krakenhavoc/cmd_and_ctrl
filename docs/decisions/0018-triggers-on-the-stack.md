@@ -8799,3 +8799,34 @@ others".
   `GrantNextSpellPromise`, with `graveyardTarget` and `promises` probes.
 
 **Back-out.** Dropping the two `Footprint` methods brings the prompts back.
+
+## Amendment 2026-12-27 (ninety-first) — two grants of one keyword to one object by one ability (#8674) · Accepted · S75
+
+The fifty-third amendment gave Rapid Augmenter's "it gains haste until end of turn" a footprint,
+`FootprintKeywordOnSubject`, a write of the object that entered. A player with two Rapid Augmenters gets two of those
+triggers for each creature that enters, both writing that creature, and was asked for an order: "These triggers both
+change Spirit" three times in one turn of seed 12240303 (data124). That order can't show.
+
+1. **`sameKeywordOnOneSubject`**, a pair the conflict check skips, beside `sameTapOfOneTarget` (the eighty-fifth
+   amendment). Two items are such a pair when they are the same catalog ability, with the same controller, label and
+   `Params`, no targets, and the whole footprint of each is one `FootprintKeywordOnSubject` naming the same object: the
+   same entering object (snapshot ID and epoch) or, on an attack, the same declared attacker. The sources may differ
+   (two Rapid Augmenters).
+2. **Why the order can't show.** Each item registers the same until-end-of-turn keyword record on that object, and
+   registering one emits nothing. Whichever resolves first, the object ends the batch with the same abilities, and an
+   item that finds the object gone does nothing either way.
+3. **Why one ability.** Two different grants also commute, but this check does not compare keyword lists, and one
+   ability with one label grants one list. Different abilities still tie and ask.
+4. **Everything else is as it was.** The skip is for the pair alone. An item that reads or writes the object still ties
+   with each grant. A second step or a "you may" keeps the pair out.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `game/trigger_same_keyword_8674_test.go`: what the pair must share, on an entry and on an attack.
+- `effects/tests/to/trigger_independence_double_haste_8674_test.go`: two Rapid Augmenters and one Spirit token give no
+  prompt, the Spirit gains haste and each Augmenter gets its counter. On the base it asked. Beside Trostani, Selesnya's
+  Voice, which reads the token, the batch still asks.
+
+**Back-out.** Dropping the skip brings the prompt back.
