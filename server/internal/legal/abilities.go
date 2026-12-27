@@ -1457,7 +1457,7 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 																				// #7925: a payment that gives up none of
 																				// the targeted permanents answers no
 																				// target-only sac_outlet.
-																				sacs, rets, perms, selfPayment(source, ab.Cost.SacrificeSelf && zone == game.ZoneBattlefield)))))))))))))))),
+																				sacs, rets, perms, selfPayment(source, ab.Cost.SacrificeSelf && zone == game.ZoneBattlefield))))))))))))))))),
 									Params: mustJSON(activateParams{
 										SourceCardID:      source.InstanceID.String(),
 										AbilityIndex:      wireIndex,
