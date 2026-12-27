@@ -83,9 +83,17 @@ func (p *Policy) hopeless(st *state) bool {
 	if me.Hand > 0 || me.CreatureCount > 0 {
 		return false
 	}
+	// emperor.go (#8523): at an Emperor table an emperor never scoops
+	// while its team is still in (CR 809.5b would take its teammates out
+	// with it), and only an opponent seated next to the bot can attack
+	// it (CR 809.3c).
+	emperor := p.cfg.EmperorAware && emperorTable(st.view)
+	if emperor && emperorConcedeTakesTeam(st.view, st.me) {
+		return false
+	}
 	// Somebody has to be able to finish it.
 	for _, o := range st.opps {
-		if o.CreatureCount > 0 {
+		if o.CreatureCount > 0 && (!emperor || seatedNextTo(st.view, st.me, o.ID)) {
 			return true
 		}
 	}

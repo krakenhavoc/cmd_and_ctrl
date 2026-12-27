@@ -82,7 +82,7 @@ func GapB125NoSharedCreatureType() CardPredicate {
 // targeting spell or ability's controller (its Actor), who is someone
 // else.
 func GapB125CounteredCreatureTargetedByOpponent(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-	if ev.Kind != game.EventBecomesTarget || ev.Actor == uuid.Nil || ev.Actor == source.Controller {
+	if ev.Kind != game.EventBecomesTarget || !ActorIsAnOpponent(ev, source, g) {
 		return false
 	}
 	c, ok := g.LookupCardForEffect(ev.CardID)

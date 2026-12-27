@@ -16,7 +16,7 @@ import (
 // left or changed colour still counts.
 func S82OldB488AnOpponentHadAGreenCreatureEnter(g *game.Game, controller uuid.UUID) bool {
 	for _, p := range g.Seats {
-		if p == nil || p.ID == controller {
+		if p == nil || !PlayerIsAnOpponent(g, controller, p.ID) {
 			continue
 		}
 		if g.EnteredCreatureOfColorThisTurn(p.ID, "G") > 0 {
@@ -31,7 +31,7 @@ func S82OldB488AnOpponentHadAGreenCreatureEnter(g *game.Game, controller uuid.UU
 // as each became cast (game.CastTally).
 func S82OldB488AnOpponentCastABlueSpell(g *game.Game, controller uuid.UUID) bool {
 	for _, p := range g.Seats {
-		if p == nil || p.ID == controller {
+		if p == nil || !PlayerIsAnOpponent(g, controller, p.ID) {
 			continue
 		}
 		for _, col := range g.CastTallyFor(p.ID).SpellColorsCast() {

@@ -463,9 +463,18 @@ func (g *Game) untapChoicePlanLocked(activePlayer uuid.UUID, set []uuid.UUID) *u
 // Decision 2).
 //
 // Caller must hold g.mu in write mode.
-func (g *Game) queueUntapChoiceLocked(activePlayer uuid.UUID, plan *untapChoicePlan) {
+//
+// `deferred` are the permanents of the active players still to determine
+// theirs under shared team turns (team_untap.go). Empty, the prompt is
+// the one it has always been; otherwise it names the team continuation
+// and carries them after the plan.
+func (g *Game) queueUntapChoiceLocked(activePlayer uuid.UUID, plan *untapChoicePlan, deferred []uuid.UUID) {
 	min, max := plan.bounds()
 	carry, nums := plan.carried()
+	then := untapChoiceThen
+	if len(deferred) > 0 {
+		carry, nums, then = carryDeferredUntaps(carry, nums, deferred)
+	}
 	id := g.QueueChooseCardsForEffect(ChooseCardsPrompt{
 		Chooser:  activePlayer,
 		Question: "Untap step — choose which permanents untap",
@@ -482,7 +491,7 @@ func (g *Game) queueUntapChoiceLocked(activePlayer uuid.UUID, plan *untapChoiceP
 		// and the plan rides the prompt as data (untapChoicePlanOf), so
 		// a paused untap step is a restore point. The set rule is read
 		// off the same data (untapChoiceRule).
-		ThenKey:   untapChoiceThen,
+		ThenKey:   then,
 		Carry:     carry,
 		CarryNums: nums,
 	})
@@ -579,7 +588,7 @@ func untapChoicePlanOf(ids []uuid.UUID, nums []int) *untapChoicePlan {
 // non-empty set. Built per check from the prompt's data, so nothing is
 // stored on the prompt but data.
 func untapChoiceRule(c *PendingChoice) func([]Card) bool {
-	plan := untapChoicePlanOf(c.OptionCarry, c.PickNums)
+	plan, _ := untapChoicePromptPlan(c.PickThen, c.OptionCarry, c.PickNums)
 	return func(picked []Card) bool {
 		if plan == nil {
 			return false

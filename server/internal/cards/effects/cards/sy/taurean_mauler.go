@@ -1,8 +1,6 @@
 package cardssy
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -30,8 +28,8 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{{
 			Watches: []game.EventKind{game.EventCast},
-			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return ev.Actor != uuid.Nil && ev.Actor != source.Controller
+			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				return effects.ActorIsAnOpponent(ev, source, g)
 			},
 			Key:    "Taurean Mauler — put a +1/+1 counter on this creature",
 			Effect: effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}),

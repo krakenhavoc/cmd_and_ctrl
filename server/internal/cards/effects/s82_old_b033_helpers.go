@@ -73,7 +73,7 @@ func OldB033NontokenCreatureToYourGraveyard(ev game.Event, source *game.Card, _ 
 // so it counts as the printed text says "a creature".
 func OldB033CreatureToAnOpponentsGraveyard(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 	dead, ok := DiedCreature(ev, g)
-	return ok && dead.Owner != source.Controller
+	return ok && PlayerIsAnOpponent(g, source.Controller, dead.Owner)
 }
 
 // OldB033YouSacrificedAToken is Burdened Aerialist's condition: you sacrificed

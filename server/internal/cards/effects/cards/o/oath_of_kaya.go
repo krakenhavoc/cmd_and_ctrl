@@ -25,7 +25,7 @@ func init() {
 	const attackLabel = "Oath of Kaya — 2 damage to that player and you gain 2 life"
 	attack := effects.OncePerBatch(effects.On(game.EventAttack,
 		func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-			if ev.Kind != game.EventAttack || ev.Actor == uuid.Nil || ev.Actor == source.Controller ||
+			if ev.Kind != game.EventAttack || !effects.ActorIsAnOpponent(ev, source, g) ||
 				g.PlayerByIDForEffect(ev.Actor) == nil || ev.Target == uuid.Nil {
 				return false
 			}

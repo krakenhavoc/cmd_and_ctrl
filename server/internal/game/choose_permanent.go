@@ -53,7 +53,7 @@ func (g *Game) queueChoosePermanentAsEntersLocked(chooser, source uuid.UUID, que
 	seen := make(map[uuid.UUID]bool, len(candidates))
 	ids := make([]uuid.UUID, 0, len(candidates))
 	epochs := make([]int, 0, len(candidates))
-	for _, id := range candidates {
+	for _, id := range g.chooserReachesAllLocked(chooser, candidates) { // CR 801.5a
 		c := findBattlefieldCard(g, id)
 		if c == nil || id == source || seen[id] {
 			continue

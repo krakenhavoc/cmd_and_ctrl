@@ -7898,10 +7898,20 @@ func (g *Game) drainPendingTriggersAPNAPLocked() bool {
 	// (once — items already Ordered don't re-prompt) and hold the
 	// WHOLE queue until every ordering prompt is answered, so the
 	// APNAP placement below still sees all seats at once.
+	//
+	// CR 805.7 (ADR 0248 §7): under shared team turns the batch is the
+	// team's, not the seat's. The members of a team put all the triggered
+	// abilities any of them controls on the stack in any order they
+	// choose, so one prompt covers both teammates' triggers, and it is
+	// asked of the team's primary player (CR 805.2: the primary player
+	// makes a choice the team can't agree on). triggerOrderGroupsLocked
+	// is one group per seat at any other table, which is the old drain.
+	groups := g.triggerOrderGroupsLocked(bySeat)
 	held := false
 	var selfOrdered []Event
-	for seat, items := range bySeat {
-		p := g.Seats[seat]
+	for _, grp := range groups {
+		p := g.Seats[grp.orderer]
+		items := grp.items
 		// ADR 0167 §4: the preference read is the answerer's. While
 		// another player controls p, the ordering is theirs to make
 		// (CR 723.5), so their "always" or "never" applies.
@@ -7935,7 +7945,7 @@ func (g *Game) drainPendingTriggersAPNAPLocked() bool {
 			continue
 		}
 		held = true
-		if g.hasTriggerOrderPromptLocked(p.ID) {
+		if g.groupHasTriggerOrderPromptLocked(grp) {
 			continue
 		}
 		// ADR 0018's #3013 amendment, sub-PR 1: count each prompt once,
@@ -7980,27 +7990,26 @@ func (g *Game) drainPendingTriggersAPNAPLocked() bool {
 	// starting Seq; incrementing locally keeps the drain O(triggers)
 	// instead of rescanning StackMeta per placement.
 	seq := g.nextStackSeqLocked()
-	var announce []*StackItem
-	order := g.triggerDrainSeatsLocked()
-	for _, seat := range order {
-		for _, t := range bySeat[seat] {
+	var announce, placed []*StackItem
+	for _, grp := range groups {
+		for _, t := range grp.items {
 			t.Seq = seq
 			seq++
 			g.StackMeta[t.ID] = t
+			placed = append(placed, t)
 			if t.TargetsAnnouncePending {
 				announce = append(announce, t)
 			}
 		}
 	}
 	g.recomputeSplitSecondLocked()
-	// #6697: one line per seat whose batch the game ordered itself, in
-	// APNAP order (bySeat is a map), before anything the placement
-	// triggers.
-	for _, seat := range order {
+	// #6697: one line per batch the game ordered itself, in APNAP order,
+	// before anything the placement triggers.
+	for _, grp := range groups {
 		if len(selfOrdered) == 0 {
 			break
 		}
-		id := g.Seats[seat].ID
+		id := g.Seats[grp.orderer].ID
 		for _, ev := range selfOrdered {
 			if ev.Actor == id {
 				g.EmitEvent(ev)
@@ -8008,7 +8017,7 @@ func (g *Game) drainPendingTriggersAPNAPLocked() bool {
 		}
 	}
 	g.announcePlacedTargetsLocked(announce)
-	g.announcePlacedTriggersLocked(bySeat)
+	g.announcePlacedTriggersLocked(placed)
 	return true
 }
 
@@ -8077,28 +8086,26 @@ func unorderedCount(items []*StackItem) int {
 // does not have.
 //
 // Caller must hold g.mu.
-func (g *Game) announcePlacedTriggersLocked(bySeat map[int][]*StackItem) {
+func (g *Game) announcePlacedTriggersLocked(placed []*StackItem) {
 	// S8-30: the batch is on the stack, watched or not (Geometric Weird).
 	g.noteStackSourcesLocked()
 	if !g.triggerPlacedWatchedLocked() {
 		return
 	}
-	for _, seat := range g.triggerDrainSeatsLocked() {
-		for _, t := range bySeat[seat] {
-			if g.StackMeta[t.ID] != t {
-				// Gone already: an earlier placement's event set off
-				// something that removed it, so there is nothing on
-				// the stack to announce.
-				continue
-			}
-			g.EmitEvent(Event{
-				Kind:        EventTriggerPlaced,
-				Actor:       t.Controller,
-				Source:      t.SourceCardID,
-				StackItemID: t.ID,
-				Label:       t.Label,
-			})
+	for _, t := range placed {
+		if g.StackMeta[t.ID] != t {
+			// Gone already: an earlier placement's event set off
+			// something that removed it, so there is nothing on
+			// the stack to announce.
+			continue
 		}
+		g.EmitEvent(Event{
+			Kind:        EventTriggerPlaced,
+			Actor:       t.Controller,
+			Source:      t.SourceCardID,
+			StackItemID: t.ID,
+			Label:       t.Label,
+		})
 	}
 }
 

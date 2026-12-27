@@ -52,7 +52,7 @@ func init() {
 // match accepts.
 func wasteNotOpponentDiscardedA(match func(game.Card) bool) effects.When {
 	return func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-		if !effects.B18OpponentDiscarded(ev, source) {
+		if !effects.B18OpponentDiscarded(ev, source, g) {
 			return false
 		}
 		c, ok := g.LookupCardForEffect(ev.CardID)

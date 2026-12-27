@@ -88,7 +88,7 @@ func OpponentsDrawsThisResolution(ctx *Context) int {
 		if ev.Batch < batch {
 			break
 		}
-		if ev.Batch == batch && ev.Kind == game.EventDrawCard && ev.Actor != uuid.Nil && ev.Actor != you {
+		if ev.Batch == batch && ev.Kind == game.EventDrawCard && PlayerIsAnOpponent(g, you, ev.Actor) {
 			n++
 		}
 	}

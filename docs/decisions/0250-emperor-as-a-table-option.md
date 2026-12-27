@@ -75,6 +75,12 @@ Hands follow CR 809.7: a teammate's hand is shown to its partners, through the s
 - **"Each opponent" (CR 801.10, 801.11, and CR 102.3).** `effects.Context.Opponents()`, which "each opponent" effects iterate, leaves out a teammate at any team table, and an opponent outside the controller's range at an Emperor table. This also completes ADR 0248's slice 2b for "each opponent". A free-for-all table is unchanged.
 - **"You win the game" (CR 801.14).** `WinTheGameForEffect` makes each of the winner's opponents within their range lose instead, as one batch, each through their own "can't lose" gate. An emperor's win takes out both opposing generals but not the other emperor. A lost emperor takes their team (CR 809.5b).
 
+**Since em3 (#8523), four more** (`emperor_reach.go`, each with its test in `emperor_reach_test.go`). Each gate answers "yes" at a table without a limited range, and lets an event through when it can't tell who controls its source:
+- **Damage (CR 801.2, 801.10).** `damageThroughReplacementsLocked`, the one door every damage event goes through, drops an event whose source's controller (its last-known information) can't reach the player dealt damage, or the controller of the permanent dealt damage. The continuation runs with zero, as for damage prevented in full. So a sweeper like "deals 3 damage to each creature and each player" passes over everything out of range. A plane or phenomenon is exempt (801.18). The sandbox's manual damage mark is exempt too: it is a player's hand on the table, not a source.
+- **Other effects (CR 801.10).** While a spell or ability resolves (`resolutionDepth > 0` and the resolving slot, the reading `life_instead.go` already makes), the engine's fire-and-forget entry points do nothing to a player or object out of its controller's range. These are destroy, sacrifice, exile, return to hand, tap, untap, put counters, draw, discard, mill, a life change, and the walk of `LoseLifeEachKeyedForEffect`. The rest of the effect works normally. This covers "destroy all creatures", "each player draws" and "each player sacrifices", whichever way the card walks the seats. Keyed entry points with a continuation (other than the life-loss walk) aren't gated yet (§11).
+- **Triggers (CR 801.7).** `harvestMatchLocked` lets an ability trigger only if its event happens entirely within its source's controller's range. That means the event's actor, its target and its card. An object that has left the battlefield is placed where it is now, with its owner (the after-state of 801.7a). The beginning of a step names no object and isn't gated.
+- **Choices (CR 801.5a).** `QueueChoosePlayerForEffect`, its as-enters form and `QueueChoosePermanentAsEntersForEffect` offer only players and permanents within the chooser's range.
+
 ### 4. Turn order and the first turn (CR 809.4)
 
 Every player takes their own turn, and turns go to the left in seat order. There are no shared turns. The opening roll picks a seat at random, and that seat's team's emperor takes the first turn (`emperorStartingSeatLocked`, called where Two-Headed Giant's primary seat is). With teams of equal size, each emperor is equally likely to go first. No player skips their first draw (CR 103.8c).
@@ -124,6 +130,8 @@ The snapshot adds `settings.emperor` and `influenceSeats`, alongside ADR 0248's 
 - **The emperor deploys.** When the bot is an emperor with no opponent beside it to attack (CR 809.3c), it deploys its strongest creature to a general who has one (CR 804.2). A bot with no such reason never deploys. Without the switch the bot never deploys at all.
 - **Team play without shared life.** ADR 0248's team reads (`Config.TeamAware`) apply at an Emperor table with two exceptions. An attacker aimed at a teammate is not one aimed at the bot (no shared life). The teammate's creatures don't block for the bot, and the teammate's turn is not the bot's (no shared turns). `Config.TeamCoordination` (ADR 0248's pooled crack-back, the teammate's blockers at home, and 15 poison) is off there for the same reason.
 
+Since em3 it also concedes as a team member (`concede.go`). An emperor never concedes while a teammate is still in the game, because its loss is its team's (CR 809.5b). A seat is judged hopeless only if an opponent seated next to it has creatures, since that is the only opponent that can attack it (CR 809.3c).
+
 Arena runs pass `--emperor` (`botarena.Config.Emperor`). The first three specs are one team and the last three the other. `EmperorTeamOrder` swaps the sides and turns the emperor's chair within each team over six games. The team tally and teammate fire are reported as for Two-Headed Giant.
 
 ### 10. Capacity (ADR 0148)
@@ -138,13 +146,14 @@ The one change is in the measurement. ADR 0148's ceiling was found with four-bot
 ### 11. Later slices
 
 1. ~~**The six-seat board** (client), then flip `EmperorOffered`~~: done in [#8605](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8605) (§7).
-2. **The rest of CR 801.** Until each lands, the per-table reading applies, which is weaker than the rules require, never stronger. Activating (801.6), Auras and Equipment (801.8, 801.9), "each opponent" (801.10) and "you win" (801.14) landed in #8605 (§3). Left:
-   - "each player" effects, and permanents swept by "each creature", limited to the range (801.10): there is no one helper for them, as `Context.Opponents()` is for "each opponent";
-   - choices of a player or object (801.5);
-   - triggers whose event happens out of range (801.7);
+2. **The rest of CR 801.** Until each lands, the per-table reading applies, which is weaker than the rules require, never stronger. Activating (801.6), Auras and Equipment (801.8, 801.9), "each opponent" (801.10) and "you win" (801.14) landed in #8605. Damage (801.2, 801.10), other effects at the fire-and-forget entry points (801.10), triggers (801.7) and choices of a player or a permanent as it enters (801.5a) landed in em3 (§3). Left:
+   - the keyed effect entry points (a continuation hangs off the answer), which need the continuation told that nothing happened;
+   - choices among cards (`QueueChooseCardsForEffect`), which need a floor that drops with the candidates, and CR 801.5c's "closest player to the left makes the choice";
    - information read from out of range (801.11), beyond "each opponent";
-   - draws (801.15, 809.5c): a draw for some players while the game goes on needs a departure that is neither a loss nor the game's end, which the outcome model doesn't have yet.
+   - draws (801.15, 801.16, 809.5c): a draw for some players while the game goes on needs a departure that is neither a loss nor the game's end, which the outcome model doesn't have yet;
+   - the world rule (801.12) and replacement and prevention shields (801.13).
 3. **CR 809.7's "teammates can't manipulate each other's cards"**, beyond the deploy ability, which is allowed.
+4. **CR 809.6's larger teams.**
 
 ## Consequences
 

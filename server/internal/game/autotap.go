@@ -1900,7 +1900,7 @@ func gatherSourcesRaw(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool
 				FreeOncePerTurn: autoTapFreeOncePerTurn(*picked),
 				// #2392: life the payment spends.
 				Pain:  picked.LifeCost + picked.RiderSelfDamage + g.selfLifeGainLossLocked(controller, c.InstanceID, picked) + tapTriggerSelfDamage(&c, picked) + tapTollDamage(tolls, c, picked, controller, active),
-				Table: picked.touchesOpponents(),
+				Table: picked.touchesOpponents() || tapTollGift(tolls, c, picked, controller, active),
 				// ADR 0129 §5: energy the payment spends.
 				Energy: picked.EnergyCost,
 				// #2455: the mana the ability owes; zero unless costed.

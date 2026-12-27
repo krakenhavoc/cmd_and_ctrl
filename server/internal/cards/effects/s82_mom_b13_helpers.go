@@ -14,7 +14,7 @@ import (
 // least n cards, read live.
 func S82OpponentHasGraveyardCards(g *game.Game, you uuid.UUID, n int) bool {
 	for _, p := range g.Seats {
-		if p == nil || p.ID == you || p.Eliminated || p.Graveyard == nil {
+		if p == nil || !PlayerIsAnOpponent(g, you, p.ID) || p.Eliminated || p.Graveyard == nil {
 			continue
 		}
 		if len(p.Graveyard.Cards) >= n {
@@ -29,7 +29,7 @@ func S82OpponentHasGraveyardCards(g *game.Game, you uuid.UUID, n int) bool {
 // it was cast, whatever became of it since).
 func S82AnOpponentCastBlueOrBlackSpellThisTurn(g *game.Game, you uuid.UUID) bool {
 	for _, p := range g.Seats {
-		if p == nil || p.ID == you {
+		if p == nil || !PlayerIsAnOpponent(g, you, p.ID) {
 			continue
 		}
 		for _, col := range g.CastTallyFor(p.ID).SpellColorsCast() {

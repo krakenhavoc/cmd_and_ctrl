@@ -49,7 +49,7 @@ func init() {
 // riverSongSpoilersWhen is "whenever an opponent scries, surveils, or
 // searches their library".
 func riverSongSpoilersWhen(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-	if ev.Actor == uuid.Nil || ev.Actor == source.Controller {
+	if !effects.ActorIsAnOpponent(ev, source, g) {
 		return false
 	}
 	switch ev.Kind {

@@ -45,7 +45,7 @@ func init() {
 		}},
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				if !effects.B15OpponentCastSpell(ev, source) {
+				if !effects.B15OpponentCastSpell(ev, source, g) {
 					return false
 				}
 				spell, ok := g.LookupCardForEffect(ev.CardID)

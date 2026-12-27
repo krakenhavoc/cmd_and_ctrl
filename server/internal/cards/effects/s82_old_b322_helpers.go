@@ -23,7 +23,7 @@ func OldB322AlhammarretAsEnters(card *game.Card, ctx *Context) error {
 	var options []game.ChoiceOption
 	seen := map[string]bool{}
 	for _, seat := range g.Seats {
-		if seat == nil || seat.ID == card.Controller || seat.Eliminated || seat.Hand == nil {
+		if seat == nil || !PlayerIsAnOpponent(g, card.Controller, seat.ID) || seat.Eliminated || seat.Hand == nil {
 			continue
 		}
 		g.RevealHandForEffect(seat.ID)
@@ -235,5 +235,5 @@ func OldB322CreatureAnOpponentControlsBecameYourTarget(ev game.Event, source *ga
 		return false
 	}
 	c, ok := g.LookupCardForEffect(ev.CardID)
-	return ok && c.IsCreature() && c.Controller != source.Controller
+	return ok && c.IsCreature() && PlayerIsAnOpponent(g, source.Controller, c.Controller)
 }

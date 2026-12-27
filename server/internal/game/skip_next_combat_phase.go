@@ -121,7 +121,8 @@ func nextCombatSkipRecord(e ScopedEffect) (Mod, bool) {
 // not begun and the active player has a waiting record, it removes the
 // oldest one and takes the rest of that phase out of the plan, and
 // reports true so the caller walks the cursor on (CR 500.11). Copy on
-// write, so an undo snapshot taken before keeps the record.
+// write, so an undo snapshot taken before keeps the record. Under shared
+// team turns a record of either active player is the team's (CR 805.8).
 //
 // Caller must hold g.mu (write).
 func (g *Game) spendNextCombatSkipLocked() bool {
@@ -132,10 +133,9 @@ func (g *Game) spendNextCombatSkipLocked() bool {
 		// This combat phase has begun: it can't be skipped (CR 614.10).
 		return false
 	}
-	active := g.activePlayerIDLocked()
 	idx := slices.IndexFunc(g.ScopedEffects, func(e ScopedEffect) bool {
 		m, ok := nextCombatSkipRecord(e)
-		return ok && m.Player == active
+		return ok && g.IsActiveTeamPlayerLocked(m.Player)
 	})
 	if idx < 0 {
 		return false

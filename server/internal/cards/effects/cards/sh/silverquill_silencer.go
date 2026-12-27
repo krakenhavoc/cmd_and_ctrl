@@ -3,8 +3,6 @@ package cardssh
 import (
 	"strings"
 
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -32,7 +30,7 @@ func init() {
 		AsEnters:     effects.ChooseCardNameAsEnters("Silverquill Silencer — choose a nonland card name"),
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				if ev.Actor == uuid.Nil || ev.Actor == source.Controller {
+				if !effects.ActorIsAnOpponent(ev, source, g) {
 					return false
 				}
 				named := strings.TrimSpace(source.ChosenName)

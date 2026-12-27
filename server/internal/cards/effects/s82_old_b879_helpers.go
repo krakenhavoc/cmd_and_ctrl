@@ -15,7 +15,7 @@ import (
 // stack (CR 202.3e).
 func OldB879InvokePrejudice(label string) game.TriggeredAbility {
 	return On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-		if ev.CardID == uuid.Nil || ev.Actor == uuid.Nil || ev.Actor == source.Controller {
+		if ev.CardID == uuid.Nil || !ActorIsAnOpponent(ev, source, g) {
 			return false
 		}
 		spell, ok := g.LookupCardForEffect(ev.CardID)

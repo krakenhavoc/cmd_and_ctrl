@@ -27,7 +27,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.OnAny(effects.MagecraftEvents, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				if ev.Actor == uuid.Nil || ev.Actor == source.Controller {
+				if !effects.ActorIsAnOpponent(ev, source, g) {
 					return false
 				}
 				spell, ok := g.LookupCardForEffect(ev.CardID)

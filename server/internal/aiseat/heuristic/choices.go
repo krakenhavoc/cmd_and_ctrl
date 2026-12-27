@@ -532,7 +532,8 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		// (destroy_targets.go).
 		// Its own permanent is lost to it, priced as a Harmful pick is.
 		if p.cfg.PriceDestroyIndestructible && st.pickDestroysOnly(p.cfg, ch) {
-			rest, own := st.splitOwn(st.dropIndestructible(targets))
+			// #8643 (team_trigger_losses.go): and the teammate's.
+			rest, own := st.splitOwn(st.dropIndestructible(targets), func(c *protocol.CardView) bool { return p.ownOrMateCard(st, c) })
 			if len(own) > 0 {
 				v, ok := p.triggerTargetValue(st, ch, rest)
 				if !ok {
@@ -542,6 +543,11 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			}
 			targets = rest
 		}
+		// #8643 (team_trigger_losses.go): an exile trigger's pick of the
+		// bot's own or the teammate's permanent is lost.
+		if v, ok := p.exileTriggerOwnValue(st, ch, targets); ok {
+			return v, "pick target: an exile loses our own"
+		}
 		// #7099: a stun at a creature already tapped and stunned does
 		// nothing (stun_picks.go).
 		if st.pickStunsOnly(p.cfg, ch) {
@@ -549,7 +555,7 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			// data55: a stun on the bot's own creature is a loss.
 			var ownLoss float64
 			if p.cfg.StunSparesOwn {
-				targets, ownLoss = st.splitOwnStuns(targets)
+				targets, ownLoss = st.splitOwnStuns(targets, func(c *protocol.CardView) bool { return p.ownOrMateCard(st, c) })
 			}
 			if st.ownStunLock() {
 				return st.lockedStunValue(p.cfg, targets) - ownLoss, "pick target: lock it under the stun lock"

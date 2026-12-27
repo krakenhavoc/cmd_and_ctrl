@@ -40,7 +40,7 @@ func init() {
 // their graveyard": one opponent's own graveyard, not the sum.
 func AnOpponentHasGraveyardOfAtLeast(g *game.Game, controller uuid.UUID, n int) bool {
 	for _, p := range g.Seats {
-		if p == nil || p.Eliminated || p.ID == controller || p.Graveyard == nil {
+		if p == nil || p.Eliminated || !PlayerIsAnOpponent(g, controller, p.ID) || p.Graveyard == nil {
 			continue
 		}
 		if len(p.Graveyard.Cards) >= n {

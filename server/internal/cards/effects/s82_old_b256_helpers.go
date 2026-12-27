@@ -16,7 +16,7 @@ import (
 // that merely changes graveyard does not arrive.
 func S82OldB256CardPutIntoAnOpponentsGraveyard(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 	for _, seat := range g.Seats {
-		if seat == nil || seat.ID == source.Controller {
+		if seat == nil || !PlayerIsAnOpponent(g, source.Controller, seat.ID) {
 			continue
 		}
 		if (GraveyardArrivals{}).arrival(ev, g, seat.ID) {

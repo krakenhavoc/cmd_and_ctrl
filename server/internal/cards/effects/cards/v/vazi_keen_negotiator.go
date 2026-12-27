@@ -70,7 +70,7 @@ func init() {
 // mana ability), and mana from a Treasure was spent to do it, read off the
 // payment record of the item on the stack.
 func s82SncB11OpponentPaidWithTreasureMana(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-	if ev.Actor == uuid.Nil || ev.Actor == source.Controller {
+	if !effects.ActorIsAnOpponent(ev, source, g) {
 		return false
 	}
 	switch ev.Kind {
