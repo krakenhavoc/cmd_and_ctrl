@@ -27,14 +27,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.InterveningIf(effects.B24CondDelirium{}, effects.On(game.EventAttack, effects.AllOf(effects.ThisAttacked, effects.YouHaveDeliriumWhen),
 				"Demolisher Spawn — other attacking creatures get +4/+4 until end of turn",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.BoostUntilEOT{
-						Match:     effects.And(effects.AttackingCreature(), effects.OtherThan(item.SourceCardID)),
-						Power:     4,
-						Toughness: 4,
-						Label:     "Demolisher Spawn",
-					}.Apply(effects.NewContext(g, item))
-				})),
+				effects.Do(effects.OtherAttackersGetUntilEOT{Power: 4, Toughness: 4, Label: "Demolisher Spawn"}))),
 		},
 	})
 }

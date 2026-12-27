@@ -270,8 +270,9 @@ type StaticAbility struct {
 	// you control with a +1/+1 counter on it has first strike", Ainok
 	// Bond-Kin, #7498): the canonical tokens. Set by the shared keyword
 	// constructors (effects.KeywordGrant, B16GrantKeywords) and read by
-	// the view only (KeywordGrantsForEffect), as Anthem is. AppliesTo and
-	// Apply are what run.
+	// the view (KeywordGrantsForEffect), as Anthem is, and by the
+	// trigger-order check beside a mana payment (traitStaticInPlayLocked,
+	// #8508). AppliesTo and Apply are what run.
 	GrantsKeywords []string
 
 	// KeepsManaAbilities narrows RemovesAbilities to "loses all

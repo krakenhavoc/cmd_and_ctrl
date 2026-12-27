@@ -19,14 +19,11 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverYouCast(effects.Instant(), "Lunar Mystic — you may pay {1} to draw a card",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.MayPay{
-						Chooser:  item.Controller,
-						Cost:     "{1}",
-						Question: "Lunar Mystic — pay {1} to draw a card?",
-						Then:     effects.MayPayDrawACard,
-					}.Apply(effects.NewContext(g, item))
-				}),
+				effects.Do(effects.MayPay{
+					Cost:     "{1}",
+					Question: "Lunar Mystic — pay {1} to draw a card?",
+					Then:     effects.MayPayDrawACard,
+				})),
 		},
 	})
 }

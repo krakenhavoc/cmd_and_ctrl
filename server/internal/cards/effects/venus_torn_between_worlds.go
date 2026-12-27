@@ -34,14 +34,11 @@ func init() {
 				Effect:     strengthOfWillCounters,
 			},
 			OnCombatDamage(YourCreatureWithACounterDealtCombatDamageToAPlayer,
-				"Venus — you may pay {U} to draw a card", func(g *game.Game, item *game.StackItem) error {
-					return MayPay{
-						Chooser:  item.Controller,
-						Cost:     "{U}",
-						Question: "Venus, Torn Between Worlds — pay {U} to draw a card?",
-						Then:     MayPayDrawACard,
-					}.Apply(NewContext(g, item))
-				}),
+				"Venus — you may pay {U} to draw a card", Do(MayPay{
+					Cost:     "{U}",
+					Question: "Venus, Torn Between Worlds — pay {U} to draw a card?",
+					Then:     MayPayDrawACard,
+				})),
 		},
 	})
 }

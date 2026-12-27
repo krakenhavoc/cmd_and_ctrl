@@ -845,6 +845,9 @@ type FootprintStep struct {
 	// read as it resolves (Murmuration, #8461). No described step casts a
 	// spell, so no other item of the batch can change it. N is unused.
 	AmountFromCastCount bool
+	// ManaCost is the cost of a FootprintMayPayMana step ("{1}{U}",
+	// #8508).
+	ManaCost string
 }
 
 // FootprintTokenOf describes a token template for a FootprintStep.
@@ -1021,6 +1024,13 @@ type triggerAccess struct {
 	// moves a card between zones or changes a permanent (which can put it
 	// there) can change whether the item does anything.
 	graveyardReads bool
+	// graveyardGrowOnly is set when that "if" counts card types there and
+	// already holds: only an item that takes a card out can break it
+	// (graveyardMayShrinkLocked, #8508).
+	graveyardGrowOnly bool
+	// allAttackersRead is set when a FootprintPumpOtherAttackers step
+	// reads the whole set of attackers as it resolves (#8508).
+	allAttackersRead bool
 	// lifeReads and handReads are the players whose life total or hand
 	// size the item's intervening "if" reads, with the directions a
 	// change could break it in (trigger_player_reads.go, #7660).
@@ -1048,6 +1058,11 @@ type triggerAccess struct {
 	// resolves: a ward's payer (#8342). Another item that spends it, or
 	// changes what that player can pay with, can change whether they pay.
 	manaOf map[uuid.UUID]bool
+	// mayPay is the player who may pay mana as the item resolves (a
+	// FootprintMayPayMana step, #8508), and mayPayReadsBoard whether a
+	// mana ability of theirs reads the board. Such an item is optional.
+	mayPay           uuid.UUID
+	mayPayReadsBoard bool
 	// chooser is the player who decides an optional item's "you may": its
 	// controller, or the player stamped on it as it was built
 	// (OptionalTrigger.Chooser, #8298).
@@ -1832,6 +1847,9 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	if (len(b.subtypeReads) > 0 || b.creatureSetReads || b.landSetReads || b.attackingSetReads) && a.entersUnder(b.controller) && g.entryJoinsReadSetLocked(a, b) {
 		return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: g.whyCardNameLocked(b.source), event: EventETB}
 	}
+	if b.allAttackersRead && a.attackersMayGrow() {
+		return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: g.whyCardNameLocked(b.source), event: EventETB}
+	}
 	if a.pumpRules && (b.charReads || b.traitReads || b.boardReads) {
 		return triggerOrderWhy{reason: TriggerOrderReasonRules, card: g.whyCardNameLocked(a.source)}
 	}
@@ -1855,6 +1873,9 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 			return triggerOrderWhy{reason: TriggerOrderReasonMana, player: p}
 		}
 	}
+	if w := g.mayPayConflictLocked(a, b); w.reason != "" {
+		return w
+	}
 	// b's intervening "if" reads what a changes (#3033).
 	if a.monarch && b.monarchRead {
 		return triggerOrderWhy{reason: TriggerOrderReasonCondition, card: g.whyCardNameLocked(b.source)}
@@ -1865,7 +1886,7 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	if playerConditionSees(a, b) {
 		return triggerOrderWhy{reason: TriggerOrderReasonCondition, card: g.whyCardNameLocked(b.source)}
 	}
-	if b.graveyardReads && graveyardConditionSees(a) {
+	if (b.graveyardReads && graveyardConditionSees(a)) || (b.graveyardGrowOnly && g.graveyardMayShrinkLocked(a, b.controller)) {
 		return triggerOrderWhy{reason: TriggerOrderReasonCondition, card: g.whyCardNameLocked(b.source)}
 	}
 	// A tie on one object asks, whatever the two do to it.
@@ -1906,7 +1927,7 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 		// A player who leaves takes their permanents with them (CR
 		// 800.4a), which a board condition sees, and is no longer one
 		// of the players a life or hand condition compares.
-		if b.life[p]&lifeUp != 0 || b.cards[p] || b.playerReads[p] || b.boardReads || b.graveyardReads || b.counterSetReads ||
+		if b.life[p]&lifeUp != 0 || b.cards[p] || b.playerReads[p] || b.boardReads || b.graveyardReads || b.graveyardGrowOnly || b.counterSetReads ||
 			b.lifeReads[p] != 0 || b.handReads[p] != 0 {
 			return triggerOrderWhy{reason: TriggerOrderReasonElimination, player: p}
 		}
@@ -2050,6 +2071,9 @@ func graveyardConditionSees(a *triggerAccess) bool {
 //   - The board: boardReads, which boardConditionSees conflicts with.
 //   - The controller's graveyard: graveyardReads, which
 //     graveyardConditionSees conflicts with.
+//   - Card types among the cards in the controller's graveyard: while there
+//     are enough, only an item that takes a card out can change the answer
+//     (graveyardGrowOnly, #8508); while there aren't, graveyardReads.
 //   - A life total or a hand size: lifeReads and handReads, by player
 //     and direction, which playerConditionSees conflicts with
 //     (addPlayerReadsLocked, #7660).
@@ -2139,6 +2163,8 @@ func (g *Game) addConditionReadLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.boardReads = true
 	case FootprintCondGraveyard:
 		a.graveyardReads = true
+	case FootprintCondCardTypesInGraveyard:
+		return g.addCardTypesConditionLocked(a, you, s.N)
 	case FootprintCondOwnResolutions:
 		a.reads[t.SourceCardID] = true
 	case FootprintCondOwnResolutionsAtMost:
@@ -2469,7 +2495,7 @@ func (g *Game) triggerAccessLocked(t *StackItem) (triggerAccess, bool) {
 	}
 	g.markRulesLocked(&a)
 	a.steps = footprint
-	a.optional = row.OptionalPrompt != nil
+	a.optional = row.OptionalPrompt != nil || a.mayPay != uuid.Nil
 	a.chooser = optionalChooser(t)
 	return a, true
 }
@@ -2542,6 +2568,10 @@ func sameOptionalDraw(a, b *triggerAccess) bool {
 	for _, s := range a.steps {
 		switch s.Kind {
 		case FootprintDraw, FootprintLeaverControllerDraws, FootprintDrawStepPlayerDraws, FootprintCasterDraws, FootprintDamagerControllerDraws:
+		case FootprintMayPayMana:
+			// "You may pay {1}. If you do, draw a card" twice (#8508): the
+			// same two decisions. Two that aren't one ability of one
+			// object still ask, for the mana (mayPayConflictLocked).
 		default:
 			return false
 		}
@@ -2571,7 +2601,8 @@ func footprintReveals(steps []FootprintStep) bool {
 			FootprintInvestigate, FootprintMonarch, FootprintHeadChef, FootprintPumpSource, FootprintPumpObject,
 			FootprintScheduleForEventCard, FootprintKeywordOnSubject, FootprintUntapSource, FootprintRestrictSource, FootprintTapTargets, FootprintCondition,
 			FootprintUntapLandsYouControl, FootprintDamageTargetPlayer, FootprintExileDeadCardWithSource, FootprintExileDiscardedCard, FootprintExileEventAttacker,
-			FootprintWardTax, FootprintAddMana, FootprintEventAttackerDamagesController, FootprintProliferate:
+			FootprintWardTax, FootprintAddMana, FootprintEventAttackerDamagesController, FootprintProliferate,
+			FootprintPumpOtherAttackers, FootprintSubjectDamagesTarget:
 		default:
 			return true
 		}
@@ -2598,7 +2629,7 @@ func footprintDecides(steps []FootprintStep) bool {
 			FootprintImpulseExile, FootprintUntapSource, FootprintRestrictSource, FootprintTapTargets, FootprintCondition,
 			FootprintUntapLandsYouControl, FootprintDamageTargetPlayer, FootprintExileDeadCardWithSource, FootprintExileDiscardedCard, FootprintDamagedPlayerMills,
 			FootprintExileEventAttacker, FootprintEventAttackerDamagesController, FootprintExileBottomEachOpponent,
-			FootprintDamagedPlayerExilesTop:
+			FootprintDamagedPlayerExilesTop, FootprintPumpOtherAttackers, FootprintSubjectDamagesTarget:
 		case FootprintAddMana:
 			// The colour of "one mana of any color" is picked as it
 			// resolves; mana of a fixed colour is no choice (#8463).
@@ -3606,6 +3637,12 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 				a.pumped[o.ID] = true
 			}
 		}
+	case FootprintMayPayMana:
+		return g.addMayPayManaLocked(a, t, s)
+	case FootprintPumpOtherAttackers:
+		return g.addPumpOtherAttackersLocked(a, t)
+	case FootprintSubjectDamagesTarget:
+		return g.addSubjectDamagesTargetLocked(a, t)
 	case FootprintPumpSource, FootprintDoubleSourcePower:
 		// resolveProwess: nothing for a source that left, or left and
 		// came back as a new object (CR 400.7); otherwise a layer-7c
@@ -4079,7 +4116,7 @@ func (g *Game) inducedDrawItemsLocked(accs []triggerAccess, drawers batchDraws) 
 			}
 			plain := true
 			for _, s := range t.Footprint {
-				if s.Kind == FootprintCondition {
+				if s.Kind == FootprintCondition || s.Kind == FootprintMayPayMana {
 					plain = false
 				}
 			}
@@ -4180,7 +4217,7 @@ func (g *Game) inducedGainItemsLocked(accs []triggerAccess) ([]*StackItem, []tri
 			}
 			plain := true
 			for _, s := range t.Footprint {
-				if s.Kind == FootprintCondition {
+				if s.Kind == FootprintCondition || s.Kind == FootprintMayPayMana {
 					plain = false
 				}
 			}
@@ -4330,7 +4367,7 @@ func (g *Game) inducedFirstLossItemsLocked(accs []triggerAccess, drawRowsInduced
 			}
 			plain := true
 			for _, s := range t.Footprint {
-				if s.Kind == FootprintCondition {
+				if s.Kind == FootprintCondition || s.Kind == FootprintMayPayMana {
 					plain = false
 				}
 			}
