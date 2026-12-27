@@ -2077,7 +2077,12 @@ seats (a player session of this table, or a signed-in person holding a
 seat here through another session), its spectators, its creator and the
 admin, before the game starts and after. Every other caller of `GET
 /games` and `GET /games/{id}` still gets `deck_name` and `deck_power`,
-but no commander. They go out only through the redaction every listed
+but no commander. A pasted list has no name of its own, so its seat is
+named as the deck library names it, after its commanders, or after one
+card for a format without them (#9023, `deck_label.go`). That name would
+say who the commanders are, so `deck_name` carries it only for the seat's
+own player and for a caller who is sent that seat's `commander_cards`;
+anyone else sees `deck_uploaded` with no `deck_name`. They go out only through the redaction every listed
 meta passes (`redactMetaFor`), so the routes that answer with a table
 without it never carry them: the invite preview (`GET
 /games/{id}/preview`, read before a session exists), the join, spectate
