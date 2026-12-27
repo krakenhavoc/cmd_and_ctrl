@@ -72,6 +72,8 @@
     /** An open seat's Invite, which opens the table's Invite menu. */
     oninvite?: (opener: HTMLElement) => void;
     inviteExpanded?: boolean;
+    /** An open seat held for someone who reserved it: "Held until 7:40 PM". */
+    held?: string;
     /** An open seat's Add bot. */
     addBot?: { disabled: boolean; onclick: () => void };
     /**
@@ -109,6 +111,7 @@
     remove,
     oninvite,
     inviteExpanded = false,
+    held = "",
     addBot,
     befriend,
     team,
@@ -137,7 +140,7 @@
   class:landed={moment?.landed === true}
   style:--seat={seatColor(seat)}
   style:--wave="{readyDelayMs(seat)}ms"
-  aria-label={L.seatTile(seat + 1, p ? seatName(p) : "open")}
+  aria-label={L.seatTile(seat + 1, p ? seatName(p) : held ? "held" : "open")}
 >
   {#if p && pick}
     <button
@@ -283,7 +286,7 @@
         {/if}
       </span>
     {:else}
-      <span class="who"><span class="name dim">Open seat</span></span>
+      <span class="who"><span class="name dim">{held || "Open seat"}</span></span>
       {#if oninvite || addBot}
         <span class="openacts">
           {#if oninvite}
@@ -311,7 +314,7 @@
           {/if}
         </span>
       {:else}
-        <span class="second">Waiting for a player</span>
+        <span class="second">{held ? "For someone who reserved" : "Waiting for a player"}</span>
       {/if}
     {/if}
   </span>

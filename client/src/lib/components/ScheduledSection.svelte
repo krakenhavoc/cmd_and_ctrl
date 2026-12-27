@@ -10,6 +10,7 @@
   import { L } from "../labels";
   import {
     fetchScheduled,
+    isOff,
     scheduledHash,
     seatsLine,
     startLine,
@@ -52,7 +53,7 @@
             </span>
             <span class="when">{startLine(p)}</span>
             <span class="sub">Hosted by {p.host}</span>
-            <span class="sub mono">{seatsLine(p)}</span>
+            {#if !isOff(p)}<span class="sub mono">{seatsLine(p)}</span>{/if}
           </a>
         </li>
       {/each}

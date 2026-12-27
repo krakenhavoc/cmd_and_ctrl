@@ -2559,6 +2559,20 @@ export const LABEL_SPECS = {
     owners: ["routes/Scheduled.svelte"],
     doc: "the host's cancel before the doors open, after a confirm (DELETE /scheduled/{id}, ADR 0215 §10)",
   }),
+  changeScheduled: label({
+    name: "Change table",
+    kind: "text",
+    role: "button",
+    owners: ["routes/Scheduled.svelte", "lib/components/ChangePlan.svelte"],
+    doc: "the host's page before the doors open: opens the form for a plan's name, start, players and length (ADR 0215 §10, #8810)",
+  }),
+  saveScheduledChanges: label({
+    name: "Save changes",
+    kind: "text",
+    role: "button",
+    owners: ["lib/components/ChangePlan.svelte"],
+    doc: "sends what changed (PATCH /scheduled/{id}); reservations are kept (ADR 0215 §10, #8810)",
+  }),
   scheduledPeople: label({
     name: "who's coming",
     kind: "aria",

@@ -323,6 +323,8 @@ registered, or when this file is stale.
 | `scheduledSignIn` | `Sign in to reserve` | link | text | `routes/Scheduled.svelte` | a signed-out visitor's one action on a plan's page; the sign-in comes back to the page (ADR 0215 §11) |
 | `copyScheduledLink` | `Copy page link` | button | text | `routes/Scheduled.svelte` | copies the plan's page, the link to post for the pod (ADR 0215 §4) |
 | `cancelScheduled` | `Cancel table` | button | text | `routes/Scheduled.svelte` | the host's cancel before the doors open, after a confirm (DELETE /scheduled/{id}, ADR 0215 §10) |
+| `changeScheduled` | `Change table` | button | text | `routes/Scheduled.svelte`<br>`lib/components/ChangePlan.svelte` | the host's page before the doors open: opens the form for a plan's name, start, players and length (ADR 0215 §10, #8810) |
+| `saveScheduledChanges` | `Save changes` | button | text | `lib/components/ChangePlan.svelte` | sends what changed (PATCH /scheduled/{id}); reservations are kept (ADR 0215 §10, #8810) |
 | `scheduledPeople` | `who's coming` | list | aria | `routes/Scheduled.svelte` | the names on a plan, seats then the waitlist; the host and the people on the list only (ADR 0215 §11) |
 | `reservedInDiscord` | `Reserved in Discord` | status | text | `routes/Scheduled.svelte` | a row on a plan's list whose latest action was Interested on the Discord event (ADR 0215 §5) |
 | `takeSeatWithDiscord` | `Take your seat with Discord` | link | text | `routes/Scheduled.svelte` | a signed-out visitor's way to a seat held through Interested; a member without an account sits as a guest (ADR 0215 Q5) |
