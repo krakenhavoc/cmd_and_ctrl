@@ -37,7 +37,7 @@ func (st *state) tutoredWipeKills(cfg Config, c *protocol.CardView) int {
 	if len(sweeps) == 0 || !st.canPayTutored(cfg, c) {
 		return 0
 	}
-	if cfg.PriceSweepDrains && st.myLife()-st.sweepDrainLoss(sweeps, 0, nil, cfg.DrainOthersOnly) < cfg.LifeFloor {
+	if cfg.PriceSweepDrains && st.myLife()-st.sweepDrainLoss(sweeps, 0, cfg.DrainOthersOnly) < cfg.LifeFloor {
 		return 0
 	}
 	dead := st.sweepDeaths(sweeps, 0, st.freelySaved(cfg, sweeps))
