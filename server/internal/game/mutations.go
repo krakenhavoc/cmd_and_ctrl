@@ -6285,6 +6285,15 @@ func (g *Game) stateBasedActionsLocked() (fired, left bool) {
 		g.RecomputeLayersIfStaleLocked()
 	}
 
+	// CR 702.145c, d, f, g, ADR 0132 amendment 2026-12-27: daybound and
+	// nightbound hold "any time", so a werewolf that gets its abilities
+	// back at night, or one left behind when it stops being day or night,
+	// is put right here. Not a state-based action either, so it does not
+	// count toward `fired`.
+	if g.settleDayNightLocked() {
+		g.RecomputeLayersIfStaleLocked()
+	}
+
 	// S24 / CR 704.5m + 704.5n: an Equipment attached to something
 	// that is no longer a creature becomes unattached; an Aura
 	// attached to something it can no longer legally enchant is put
@@ -13014,6 +13023,9 @@ func (g *Game) concedeLocked(p *Player) {
 	// check as an SBA-driven loss. eliminatePlayerLocked leaves with
 	// LossConcede and reads no gate.
 	g.eliminatePlayerLocked(p)
+	// An attack declaration the active player was still making goes on,
+	// without what it had pointed at the player who left.
+	declaring := g.unstageDepartedAttacksLocked()
 	// #1289: the departure may have dropped the last prompt a paused
 	// resolution was waiting on (ADR 0018 §6's departure table), which
 	// finishes that resolution. Its CR 704.3 boundary is owed now.
@@ -13040,7 +13052,10 @@ func (g *Game) concedeLocked(p *Player) {
 	// turn has no other, and the trigger waited for the next step or
 	// for the stack's top item to resolve first. Not while a prompt is
 	// open or nobody has priority: answering it, or the grant, runs it.
-	if g.State == StateActive && !g.MulligansOpen && !g.TurnChangePending &&
+	// Nor while the active player is part-way through declaring attackers:
+	// the boundary would lock in what they have so far (CR 508.2), and the
+	// lock-in runs it.
+	if g.State == StateActive && !g.MulligansOpen && !g.TurnChangePending && !declaring &&
 		g.Turn.PriorityHolder >= 0 && g.blockingChoiceLocked() == nil {
 		g.runStateChecksLocked()
 	}

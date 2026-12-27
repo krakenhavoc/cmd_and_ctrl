@@ -36,7 +36,8 @@ import "github.com/google/uuid"
 // control of `target` to `controller` for `d` (CR 613.1b).
 //
 // Returns false, having registered nothing, when `target` is not on
-// the battlefield: there is no object to change the control of.
+// the battlefield (there is no object to change the control of) or
+// `controller` has left the game (CR 800.4b: the change doesn't happen).
 //
 // The effect is PINNED to the target as it is now — instance ID plus
 // battlefield-entry stamp. That is CR 611.2c (the affected set is

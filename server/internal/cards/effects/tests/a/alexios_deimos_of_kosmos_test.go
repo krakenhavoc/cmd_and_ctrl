@@ -129,3 +129,34 @@ func TestAlexiosGoesToEachUpkeepsPlayer(t *testing.T) {
 		t.Error("Alexios can be sacrificed under his new controller")
 	}
 }
+
+// The player whose upkeep it is leaves with the trigger on the stack: Alexios
+// doesn't change to their control (CR 800.4b), and nobody is left to untap it
+// or put the counter on it.
+func TestAlexiosStaysWhenTheUpkeepPlayerLeaves(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	effectstest.AdvanceTo(t, g, game.StepPostcombatMain)
+	alexios := alexiosIn(g, me)
+	effectstest.AdvanceToUpkeepOfSeat(t, g, 1)
+	if len(g.StackMeta) != 1 {
+		t.Fatalf("%d items on the stack in the opponent's upkeep, want Alexios's trigger", len(g.StackMeta))
+	}
+	if err := g.Concede(opp.ID); err != nil {
+		t.Fatal(err)
+	}
+	// The table is already in the next player's upkeep, whose own trigger is
+	// on top. Resolve that one, then the departed player's.
+	third := g.Seats[2]
+	effectstest.PassPriorityAroundTable(t, g)
+	c := effectstest.FindBattlefieldCardForTest(g, alexios)
+	if c == nil {
+		t.Fatal("Alexios left the battlefield with a player who never had it")
+	}
+	if c.Controller != third.ID {
+		t.Errorf("controller %v, want the player whose upkeep it is now", c.Controller)
+	}
+	if n := c.Counters[game.CounterPlusOne]; n != 1 {
+		t.Errorf("%d +1/+1 counters, want 1: the departed player puts none", n)
+	}
+}

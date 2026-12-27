@@ -223,15 +223,15 @@ func TestTerminusIsARestorePointAtTheSecondTuck(t *testing.T) {
 
 // --- an "until" exile and a cast permission ------------------------------------
 
-// Oblivion Ring over a Needle (ExileUntil's keyed tail, exile-until/record-
+// Banishing Light over a Needle (ExileUntil's keyed tail, exile-until/record-
 // return): the exile asks, and after the restored answer the Needle is in
-// exile with its return recorded, so destroying the Ring brings it back.
-func TestOblivionRingIsARestorePointAtTheExile(t *testing.T) {
+// exile with its return recorded, so destroying the Light brings it back.
+func TestBanishingLightIsARestorePointAtTheExile(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	me, opp := effectstest.TableSeats(g)
 	needle := effectstest.B12Creature(g, opp.ID, "Needle", "Creature — Test", 1, 1)
 	effectstest.SeedExileOrderProbes(g, opp.ID)
-	ring := effectstest.CastCatalogSpell(t, g, "Oblivion Ring", "Enchantment", effectstest.G2OblivionRingOracle, nil)
+	light := effectstest.CastCatalogSpell(t, g, "Banishing Light", "Enchantment", "f28b21a6-f7ce-437a-8c5b-0423cb55cefb", nil)
 	effectstest.PassPriorityAroundTable(t, g)
 	effectstest.B04WaitForPick(t, g, me.ID)
 	effectstest.PickCard(t, g, me.ID, needle)
@@ -242,7 +242,7 @@ func TestOblivionRingIsARestorePointAtTheExile(t *testing.T) {
 	if _, ok := effectstest.FindInZone(g.Exile, needle); !ok {
 		t.Fatal("the Needle is not in exile after the restored answer")
 	}
-	g.WithWriteLock(func() { _ = g.DestroyPermanentForEffect(ring) })
+	g.WithWriteLock(func() { _ = g.DestroyPermanentForEffect(light) })
 	g.RunStateChecksForTest()
 	back := 0
 	for _, c := range g.Battlefield.Cards {
@@ -251,7 +251,7 @@ func TestOblivionRingIsARestorePointAtTheExile(t *testing.T) {
 		}
 	}
 	if back != 1 {
-		t.Fatalf("after the Ring left %d Needles are back, want 1: the return was not recorded off the disk", back)
+		t.Fatalf("after the Light left %d Needles are back, want 1: the return was not recorded off the disk", back)
 	}
 }
 

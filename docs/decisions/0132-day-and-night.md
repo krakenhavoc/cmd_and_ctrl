@@ -203,3 +203,13 @@ Ravager of the Fells: "it deals 2 damage to target opponent or planeswalker and 
 ### Out of scope
 
 - **A control or type change that moves a permanent into or out of a "can't transform" while it is day or night** is noticed at the next entry, exit or flip, the "any time" approximation section 4 already records for a granted keyword.
+
+## Amendment 2026-12-27: "any time" is any time
+
+"Out of scope" says the engine settles only when the designation or the battlefield changes, because no card gives a permanent daybound mid-game. A permanent can also get back daybound it had lost: Darksteel Mutation on a werewolf by day, destroyed at night, left the werewolf on its front face, and with nothing entering or leaving it stayed there until the next flip. The Weekly Princess, whose verb was built later (#6479), left a daybound permanent in a game that was neither day nor night, against CR 702.145d.
+
+`stateBasedActionsLocked` now also runs `settleDayNightLocked`, after its layer recompute and next to the other "any time" sweep (`earnedDesignationsSweepLocked`). It is still not a state-based action (CR 702.145c) and does not count as one: that pass is the one place that runs after every action with the board settled. This also covers the control or type change into or out of a "can't transform" that the 2026-10-16 amendment lists as out of scope.
+
+A permanent put onto the battlefield at night is turned to its back face as it lands (`landEntryLocked`), before any event about the entry. A created token has no zone move, so the listener alone left a token copy of a daybound card on its front face.
+
+Tests: `cards/effects/tests/cr/daybound_any_time_test.go`, `cards/effects/tests/cr/daybound_entry_test.go`.

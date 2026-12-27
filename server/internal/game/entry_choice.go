@@ -662,7 +662,12 @@ func (g *Game) landEntryLocked(ev *ReplacementEvent) (l entryLanding, ok bool, e
 		g.LandsPlayedThisTurn[landPlayer]++
 		landOrdinal = g.LandsPlayedThisTurn[landPlayer]
 	}
-	if doors != 0 {
+	// CR 702.145b: at night a daybound permanent enters transformed. Turned
+	// over as it lands, before any event about any permanent entering with
+	// it, so a created token is turned over too (its arrival is no zone
+	// move) and none of a group is seen on its front face and transformed.
+	turned := g.dayNightEntryLocked(entered)
+	if doors != 0 || turned {
 		if c := findBattlefieldCard(g, entered); c != nil {
 			moved = *c
 		}
