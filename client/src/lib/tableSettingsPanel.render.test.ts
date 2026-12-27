@@ -274,3 +274,23 @@ describe("the Planechase switch", () => {
     expect(box.disabled).toBe(true);
   });
 });
+
+// ADR 0232 (#8970): offered as Planechase is.
+describe.each(["vanguard", "ranks"] as const)("the %s switch", (field) => {
+  it("sends the one field in the lobby", () => {
+    const sent: Partial<TableSettingsView>[] = [];
+    const { container } = mount({ onpatch: (p) => sent.push(p) });
+    const box = control(container, field);
+    expect(box.checked).toBe(false);
+    click(box);
+    flushSync();
+    expect(sent).toEqual([{ [field]: true }]);
+  });
+
+  it("shows a table that plays it, locked once the game starts", () => {
+    const { container } = mount({ settings: { [field]: true }, gameState: "active" });
+    const box = control(container, field);
+    expect(box.checked).toBe(true);
+    expect(box.disabled).toBe(true);
+  });
+});

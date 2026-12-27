@@ -209,6 +209,9 @@ export function settingsSummary(s: TableSettingsView): string {
   if (s.bot_pace !== d.bot_pace) rest.push(`${s.bot_pace} pace`);
   if (s.allow_spawn) rest.push("spawning on");
   if (s.planechase) rest.push("Planechase");
+  // ADR 0232 and its Rank cards amendment.
+  if (s.vanguard) rest.push("Vanguard");
+  if (s.ranks) rest.push("Rank cards");
   // Seam S7-32.
   if (s.casual) rest.push("casual: any card");
   // ADR 0222 §3.
@@ -354,6 +357,13 @@ export function settingsPatchError(
   // fixed from then on, like free mulligans.
   if (patch.planechase !== undefined && startingLifeLocked(state)) {
     return "The game has already started, so Planechase is fixed.";
+  }
+  // ADR 0232 §1: both are dealt at Start.
+  if (patch.vanguard !== undefined && startingLifeLocked(state)) {
+    return "The game has already started, so Vanguard is fixed.";
+  }
+  if (patch.ranks !== undefined && startingLifeLocked(state)) {
+    return "The game has already started, so Rank cards are fixed.";
   }
   // Seam S7-32: the decks were checked against it at Start.
   if (patch.casual !== undefined && startingLifeLocked(state)) {

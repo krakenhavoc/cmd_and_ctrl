@@ -353,6 +353,13 @@ describe("the Schedule a table form", () => {
     time.dispatchEvent(new Event("input"));
     const three = container.querySelector<HTMLInputElement>('input[name="st-players"][value="3"]')!;
     click(three);
+    // #8970: the Vanguard and Rank cards options, by their labels.
+    for (const name of [L.vanguardSetting, L.ranksSetting]) {
+      const opt = [...container.querySelectorAll("label.opt")].find((l) =>
+        l.textContent?.trim().startsWith(name),
+      );
+      click(opt!.querySelector("input")!);
+    }
     flushSync();
     form.dispatchEvent(new Event("submit", { cancelable: true }));
     await settle();
@@ -362,6 +369,8 @@ describe("the Schedule a table form", () => {
       players: 3,
       length_minutes: 180,
       starts_at: Date.parse(`${day}T20:00:00Z`),
+      vanguard: true,
+      ranks: true,
     });
     expect(location.hash).toBe("#/scheduled/new1");
   });

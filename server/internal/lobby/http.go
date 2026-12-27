@@ -1410,6 +1410,11 @@ type createGameRequest struct {
 	// /games/{id}/settings would apply it. The host can still change it
 	// there while the table is in the lobby.
 	Planechase bool `json:"planechase,omitempty"`
+	// Vanguard and Ranks deal each player a vanguard card and a Rank
+	// card at random (ADR 0232 and its 2026-12-06 amendment), applied as
+	// Planechase is. The two are independent.
+	Vanguard bool `json:"vanguard,omitempty"`
+	Ranks    bool `json:"ranks,omitempty"`
 	// TwoHeadedGiant makes the table a Two-Headed Giant table (#8521,
 	// ADR 0248), applied through the engine's UpdateSettings exactly as
 	// PATCH /games/{id}/settings with {"two_headed_giant": true} would.
@@ -1724,6 +1729,16 @@ func createGameWith(limit, ipLimit *ratelimit.Limiter) lobbyHandler {
 			on := true
 			if _, perr := c.Lobby.UpdateSettings(meta.ID, actor, game.SettingsPatch{Planechase: &on}); perr != nil && c.Log != nil {
 				c.Log.Warn("planechase on create failed", "game_id", meta.ID.String(), "err", perr)
+			}
+		}
+		if body.Vanguard || body.Ranks {
+			// ADR 0232 §1, with Planechase's actor.
+			actor := uuid.Nil
+			if out.Seat != nil {
+				actor = out.Seat.PlayerID
+			}
+			if _, verr := c.Lobby.UpdateSettings(meta.ID, actor, commandZonePatch(body.Vanguard, body.Ranks)); verr != nil && c.Log != nil {
+				c.Log.Warn("vanguard or ranks on create failed", "game_id", meta.ID.String(), "err", verr)
 			}
 		}
 		if body.TwoHeadedGiant {

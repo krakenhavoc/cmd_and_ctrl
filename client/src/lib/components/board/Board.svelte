@@ -5120,9 +5120,10 @@
        events. -->
   <DiceLayer {view} {boardEl} {beatsPrimeKey} />
   {#if view.planechase}
-    <!-- ADR 0216 §10: the face-up plane, at the table's edge between the
-         opponents' row and your board (z 35: under the stack pile, 38,
-         and the strip, 40; the dock, 55, is never under it). -->
+    <!-- ADR 0216 §10: the face-up plane's tab, at the table's edge on the
+         line between the opponents' row and your board, where no permanent
+         is drawn (#8799; z 35: under the stack pile, 38, and the strip,
+         40; the dock, 55, is never under it). -->
     <div class="planar-anchor">
       <PlanarZone
         {view}
@@ -6156,9 +6157,9 @@
       radial-gradient(120% 100% at 50% 100%, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.45) 80%),
       var(--bg-1);
   }
-  /* ADR 0216 §10: the face-up plane sits at the table's left edge on the
-     line between the opponents' row and your board, where it covers no
-     avatar and no pile; the stack pile opens right of it, and the dock
+  /* ADR 0216 §10: the face-up plane's tab sits at the table's left edge on
+     the line between the opponents' row and your board, where it covers no
+     permanent (#8799), avatar or pile; the stack pile opens right of it, and the dock
      and the hover zoom are on the right. The row and focus layouts split
      the table evenly, the quadrant layout 0.7 / 1.3. */
   .planar-anchor {

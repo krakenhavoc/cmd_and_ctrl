@@ -48,4 +48,14 @@ describe("createGame options", () => {
       { name: "Plain table" },
     ]);
   });
+
+  // #8970 (ADR 0232).
+  it("sends vanguard and ranks only when asked", async () => {
+    await createGame("Avatars", { vanguard: true, ranks: true });
+    await createGame("Plain table", { vanguard: false, ranks: false });
+    expect(bodies).toEqual([
+      { name: "Avatars", vanguard: true, ranks: true },
+      { name: "Plain table" },
+    ]);
+  });
 });
