@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "ca8a0e81-f885-47ee-82bb-fb25ec61bb1c",
 		Name:         "Confound",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove, Draws: 1},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Draws: 1, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Targets:      effects.TargetSpell("target spell that targets a creature", effects.OldB637SpellTargetsACreature()),
 		OnResolve:    effects.ResolveSteps(effects.Instruction(func(ctx *effects.Context) error { return effects.SomB1CounterTheTargetSpells(ctx.Item, ctx) }), effects.DrawCards{N: 1}),
 	})

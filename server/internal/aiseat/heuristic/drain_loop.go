@@ -136,13 +136,17 @@ func (st *state) drainLoopCompletes(cfg Config, c *protocol.CardView, caster str
 // make a player other than a loop seat lose life through the declared
 // death drains: the loop then drains every opponent of that seat, the bot
 // among them.
-func (st *state) sweepStartsDrainLoop(cfg Config, sweeps []protocol.SweepView, x int) bool {
+func (st *state) sweepStartsDrainLoop(cfg Config, sweeps []protocol.SweepView, x int, spares map[string]bool) bool {
 	loops, ok := st.drainLoopSeats(cfg)
 	if !ok || len(sweeps) == 0 || (st.myEval != nil && st.myEval.CantLoseLife) {
 		return false
 	}
-	dead := st.sweepDeaths(sweeps, x, nil)
-	if len(dead) == 0 {
+	if !st.partialSweepDeaths {
+		spares = nil // #9144
+	}
+	sure := st.sweepDeaths(sweeps, x, spares)
+	may := st.sweepMayKill(sweeps, x, spares, sure)
+	if len(sure) == 0 && len(may) == 0 {
 		return false
 	}
 	for _, s := range st.view.Seats {
@@ -152,7 +156,11 @@ func (st *state) sweepStartsDrainLoop(cfg Config, sweeps []protocol.SweepView, x
 		if e := st.evals[s.ID]; e != nil && (e.Eliminated || e.CantLoseLife) {
 			continue
 		}
-		if st.deathDrainsOn(s.ID, "", dead, cfg.DrainOthersOnly) > 0 {
+		if st.deathDrainsOn(s.ID, "", sure, cfg.DrainOthersOnly) > 0 {
+			return true
+		}
+		// #9144: a partial sweep starts it when it is expected to drain 1.
+		if may != nil && partialShare*float64(st.deathDrainsOn(s.ID, "", may, cfg.DrainOthersOnly)) >= 1 {
 			return true
 		}
 	}

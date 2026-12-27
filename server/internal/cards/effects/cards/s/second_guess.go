@@ -17,7 +17,7 @@ func init() {
 		OracleID:     "b036eac6-60db-48ca-b6e1-b42afac959bd",
 		Name:         "Second Guess",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Targets:      effects.TargetSpell("target spell that's the second spell cast this turn", effects.SecondSpellCastThisTurn()),
 		OnResolve:    effects.CounterTheTargetSpell,
 	})

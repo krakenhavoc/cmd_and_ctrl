@@ -52,7 +52,7 @@ func GapB44MagmarchCandidates(g *game.Game, spell, caster, from uuid.UUID) []uui
 // `caster` controls that `spell` targets and nothing else: "targets only a
 // single nonland permanent an opponent controls".
 func GapB44MagmarchSoleTarget(g *game.Game, spell, caster uuid.UUID) (uuid.UUID, bool) {
-	sole, ok := g.StackItemSoleTargetForEffect(spell)
+	sole, ok := g.SpellSoleTargetForEffect(spell)
 	if !ok || sole.Kind != game.TargetCard {
 		return uuid.Nil, false
 	}

@@ -41,6 +41,14 @@ import (
 //     step, two separate damage instructions) is a different group, so
 //     it is never summed. With BatchEndCondition.AtLeast it reads
 //     "deals N or more damage".
+//   - BatchTotalCounters: the counters put on ONE permanent or player in
+//     the batch, of every kind and from every source together. The engine
+//     emits one event per kind and per damage source, so a proliferated
+//     permanent with two kinds, or a player two infect creatures hit in one
+//     combat damage step, is several events and one placement. Each
+//     permanent and each player is its own group. Two placements one
+//     resolution makes on the same permanent in turn count as one, the
+//     approximation below: fewer triggers for the same total, never more.
 //   - BatchTotalEvents: the number of events the ability matches in
 //     the batch. One group for the whole batch, the OncePerBatch unit
 //     (CR 603.2c), so two instructions of one resolution count as one
@@ -80,6 +88,12 @@ const (
 	BatchTotalDamageDealt BatchTotal = "damage_dealt"
 	// BatchTotalEvents counts the batch's matching events.
 	BatchTotalEvents BatchTotal = "events"
+	// BatchTotalCounters sums the counters the EventCounterPlaced and
+	// EventPlayerCounterPlaced events put on one permanent or player:
+	// "whenever you put one or more counters on a permanent or player, ...
+	// that much damage" (All Will Be One). One group per permanent or
+	// player.
+	BatchTotalCounters BatchTotal = "counters"
 	// BatchTotalLifeLost is the life the staged event's player lost in
 	// the batch, over every source (batchLifeLost): "whenever a player
 	// loses life, ... that many" (Hela, Mistress of Darkness). One group
@@ -91,7 +105,7 @@ const (
 // staged entry per distinct value, so two damaged creatures are two
 // triggers and one creature damaged twice by one step is one.
 func (c *BatchEndCondition) group(ev Event) string {
-	if c != nil && c.Total == BatchTotalLifeLost {
+	if c != nil && (c.Total == BatchTotalLifeLost || c.Total == BatchTotalCounters) {
 		return ev.Target.String()
 	}
 	if c != nil && c.Total == BatchTotalDamageDealt {
@@ -142,6 +156,12 @@ func (g *Game) batchTotalLocked(src *Card, lki Characteristic, t TriggeredAbilit
 			}
 			weight = ev.Amount
 		}
+		if t.AtBatchEnd.Total == BatchTotalCounters {
+			if ev.Target == uuid.Nil || ev.Target != first.Target {
+				continue
+			}
+			weight = g.countersPutByEventLocked(ev)
+		}
 		if weight <= 0 {
 			continue
 		}
@@ -163,7 +183,29 @@ func (g *Game) batchTotalLocked(src *Card, lki Characteristic, t TriggeredAbilit
 	if (t.AtBatchEnd.Total == BatchTotalDamage || t.AtBatchEnd.Total == BatchTotalDamageDealt) && total < first.Amount {
 		total = first.Amount
 	}
+	// A permanent that has already left the battlefield (sacrificed later in
+	// the same resolution) may no longer satisfy AppliesTo, and the event
+	// that triggered the ability still happened.
+	if t.AtBatchEnd.Total == BatchTotalCounters {
+		total = max(total, g.countersPutByEventLocked(first))
+	}
 	return total, cards
+}
+
+// countersPutByEventLocked is how many counters one EventCounterPlaced or
+// EventPlayerCounterPlaced put on its target. The first carries the total
+// after the change and the second the change itself. Zero for a removal and
+// for any other event.
+//
+// Caller must hold g.mu.
+func (g *Game) countersPutByEventLocked(ev Event) int {
+	switch ev.Kind {
+	case EventCounterPlaced:
+		return max(ev.Amount-g.counterCountBeforeLocked(ev), 0)
+	case EventPlayerCounterPlaced:
+		return max(ev.Amount, 0)
+	}
+	return 0
 }
 
 // eventLifeLoss is the life one EventChangeLife or EventDealDamage cost

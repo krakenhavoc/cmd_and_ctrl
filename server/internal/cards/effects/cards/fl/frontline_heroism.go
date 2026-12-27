@@ -18,7 +18,7 @@ import (
 // condition: exactly one target, a creature you control). The token is
 // created first, then the copy (CR 707.10) is put on the stack under the
 // trigger's controller with its target changed to the token; a spell
-// that has already left the stack leaves the token and no copy.
+// countered before then is copied as it last existed there (CR 608.2h).
 //
 // No simplifications.
 func init() {
@@ -45,7 +45,7 @@ func frontlineHeroismCopy(g *game.Game, item *game.StackItem) error {
 	}
 	ctx := effects.NewContext(g, item)
 	spell := item.Trigger.Event.CardID
-	target, haveTarget := g.StackItemSoleTargetForEffect(spell)
+	target, haveTarget := g.SpellSoleTargetForEffect(spell)
 	ids, err := g.CreateTokensForEffect(item.Controller, ctx.TextToken(effects.TokenCard("1/1 red Soldier with haste")), 1, game.TokenEntryOptions{})
 	if err != nil || len(ids) == 0 || !haveTarget || target.Kind != game.TargetCard {
 		return err

@@ -198,3 +198,39 @@ func TestLastActedStampsOnlyTheSeatThatActed(t *testing.T) {
 		t.Error("the seat that did not act was stamped")
 	}
 }
+
+// #9132: the away clock has to know a seat was away after it is back,
+// both for one that left and for one a fresh hub showed as away before
+// it connected.
+func TestSeatLastAwayOutlivesTheAbsence(t *testing.T) {
+	wsURL, g, _, hub, clk := presenceServer(t)
+	seat, other := g.Seats[0].ID, g.Seats[1].ID
+	shownAt := clk.now()
+	conn := dialAs(t, wsURL, seat)
+	readSnapshotFrame(t, conn)
+	awaitAway(t, hub, g.ID, seat, false)
+
+	// That frame said the other seat was offline.
+	if got := hub.SeatLastAway(g.ID, other); !got.Equal(shownAt) {
+		t.Errorf("shown as away: last away %v, want %v", got, shownAt)
+	}
+	conn2 := dialAs(t, wsURL, other)
+	defer conn2.Close()
+	readSnapshotFrame(t, conn2)
+	awaitAway(t, hub, g.ID, other, false)
+	if got := hub.SeatLastAway(g.ID, other); !got.Equal(shownAt) {
+		t.Errorf("back at the table: last away %v, want it kept at %v", got, shownAt)
+	}
+
+	leftAt := shownAt.Add(time.Minute)
+	clk.set(leftAt)
+	_ = conn.Close()
+	awaitAway(t, hub, g.ID, seat, true)
+	again := dialAs(t, wsURL, seat)
+	defer again.Close()
+	readSnapshotFrame(t, again)
+	awaitAway(t, hub, g.ID, seat, false)
+	if got := hub.SeatLastAway(g.ID, seat); !got.Equal(leftAt) {
+		t.Errorf("left and back: last away %v, want %v", got, leftAt)
+	}
+}

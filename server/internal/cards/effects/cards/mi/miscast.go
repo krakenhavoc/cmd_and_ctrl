@@ -19,7 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "e08c71aa-d35c-4c20-b4db-ae9d36ee3169",
 		Name:         "Miscast",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetInstantOrSorcerySpell("target instant or sorcery spell"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

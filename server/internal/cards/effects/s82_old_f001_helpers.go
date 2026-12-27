@@ -69,14 +69,11 @@ func DestroyTargetCreatureAndAllOtherCreaturesWithItsName(ctx *Context) error {
 // SpellHasASingleTarget is "a spell with a single target": CR 115.9a counts
 // the times any object or player was chosen as a target of the spell when
 // it was put on the stack, each instance separately, so a spell that names
-// the same object for two instances of "target" has two targets.
+// the same object for two instances of "target" has two targets. A spell that
+// has left the stack is read as it last existed there (CR 608.2h).
 func SpellHasASingleTarget(g *game.Game, spellID uuid.UUID) bool {
-	item := g.StackItemForEffect(spellID)
-	if item == nil || item.Kind != game.StackItemSpell {
-		return false
-	}
 	n := 0
-	for _, t := range item.AllTargets() {
+	for _, t := range g.LastKnownSpellTargetsForEffect(spellID) {
 		if t.Kind == game.TargetCard || t.Kind == game.TargetPlayer {
 			n++
 		}
@@ -95,13 +92,13 @@ func SpellHasASingleTarget(g *game.Game, spellID uuid.UUID) bool {
 // its target (the spell's own targeting restrictions, judged for the
 // caster: hexproof, protection, its zone). The spell itself is never one
 // (CR 115.5). Cards in a hand or a library are hidden; no instant or sorcery
-// targets one. A spell that has left the stack, or no longer has its single
-// target, makes no copy.
+// targets one. A spell countered in response is copied as it last existed on
+// the stack (CR 608.2h).
 func CopySpellForEachOtherObjectItCouldTarget(g *game.Game, caster, source, spellID uuid.UUID, name string) {
 	if !SpellHasASingleTarget(g, spellID) {
 		return
 	}
-	sole, ok := g.StackItemSoleTargetForEffect(spellID)
+	sole, ok := g.SpellSoleTargetForEffect(spellID)
 	if !ok {
 		return
 	}

@@ -43,7 +43,7 @@ func init() {
 					if effects.B15LifeGainedThisTurn(g, item.Controller) <= 0 {
 						return nil
 					}
-					return effects.CopySpell{StackID: item.SourceCardID, ChooseNewTargets: true}.Apply(effects.NewContext(g, item))
+					return effects.CopySpell{StackID: item.SourceCardID, ChooseNewTargets: true, FromLastKnown: true}.Apply(effects.NewContext(g, item))
 				}),
 		},
 	})

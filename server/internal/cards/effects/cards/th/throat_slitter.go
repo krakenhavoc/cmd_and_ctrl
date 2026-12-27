@@ -30,7 +30,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WheneverThisDealsCombatDamageToAPlayer(
 				"Throat Slitter — destroy target nonblack creature that player controls",
-				effects.DestroyFirstLegalTarget),
+				effects.Do(effects.DestroyChosenTarget{})),
 				effects.ControlledByThatPlayer(effects.TargetCreature("target nonblack creature that player controls", effects.NonBlack()))),
 		},
 	})

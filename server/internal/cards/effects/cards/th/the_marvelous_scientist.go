@@ -35,11 +35,7 @@ func init() {
 					if !effects.SourceIsStillThisPermanent(g, item) {
 						return nil
 					}
-					spell, ok := g.LookupCardForEffect(item.Trigger.Event.CardID)
-					if !ok {
-						return nil
-					}
-					mv, _ := g.ManaValueForEffect(spell)
+					mv := effects.TriggeringSpellManaValue(g, item)
 					return effects.UntilEndOfTurn(effects.NewContext(g, item), item.SourceCardID, nil,
 						"The Marvelous Scientist — base power and toughness equal to the spell's mana value",
 						game.SetBasePowerMod(mv), game.SetBaseToughnessMod(mv))

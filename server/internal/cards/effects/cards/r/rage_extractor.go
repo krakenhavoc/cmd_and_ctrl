@@ -28,12 +28,7 @@ func init() {
 			effects.Targeting(effects.On(game.EventCast, rageExtractorCast,
 				"Rage Extractor — it deals damage equal to that spell's mana value to any target",
 				effects.SourceDealsComputedDamageToEachLegalTarget(func(ctx *effects.Context) int {
-					spell, ok := ctx.Game.LookupCardForEffect(ctx.Trigger().Event.CardID)
-					if !ok {
-						return 0
-					}
-					mv, _ := ctx.Game.ManaValueForEffect(spell)
-					return mv
+					return effects.TriggeringSpellManaValue(ctx.Game, ctx.Item)
 				})),
 				effects.TargetAny()),
 		},

@@ -30,6 +30,8 @@ export interface PlanOptions {
   lfg?: boolean;
   results?: boolean;
   planechase?: boolean;
+  vanguard?: boolean;
+  ranks?: boolean;
   casual?: boolean;
   setup?: string;
   fill_bots?: boolean;
@@ -126,6 +128,8 @@ export interface NewPlan {
   lfg?: boolean;
   results?: boolean;
   planechase?: boolean;
+  vanguard?: boolean;
+  ranks?: boolean;
   casual?: boolean;
   setup?: "last";
   fill_bots?: boolean;

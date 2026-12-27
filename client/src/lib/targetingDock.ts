@@ -121,10 +121,12 @@ function targetingQuestion(state: TargetingState, batch: BatchPosition | null = 
 }
 
 // #1659: the CURRENT step's divided amount, so a player sees "divide 4
-// damage among up to 3 targets" while still picking. X-based amounts
-// show the announced X when the walk resolved it; divideFromXUnresolved
-// is the defensive fallback, so this never prints the 0 an unresolved X
-// would otherwise resolve to.
+// among up to 3 targets" while still picking. It does not say 4 of what
+// (#8889): the clause carries only the number, and a card may divide
+// damage, the damage it prevents, or counters (Verdurous Gearhulk).
+// X-based amounts show the announced X when the walk resolved it;
+// divideFromXUnresolved is the defensive fallback, so this never prints
+// the 0 an unresolved X would otherwise resolve to.
 function divideText(state: TargetingState): string {
   if (state.divide === undefined) return "";
   const amount =
@@ -133,7 +135,7 @@ function divideText(state: TargetingState): string {
     state.max > 0
       ? `up to ${state.max} target${state.max === 1 ? "" : "s"}`
       : "any number of targets";
-  return `divide ${amount} damage among ${targets}`;
+  return `divide ${amount} among ${targets}`;
 }
 
 // #1296: an ability whose price reads its target (Dragonfire Blade's

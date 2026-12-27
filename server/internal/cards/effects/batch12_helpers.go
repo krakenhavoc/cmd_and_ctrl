@@ -114,30 +114,17 @@ func B12YouSacrificedAnArtifact(ev game.Event, source *game.Card, g *game.Game) 
 
 // --- per-turn tallies --------------------------------------------
 
-// b12InstantsAndSorceriesCastBeforeThisTurn counts the instant and
-// sorcery spells `controller` cast this turn BEFORE the spell
-// `spell` — Thousand-Year Storm's copy count. The engine's per-turn
-// cast tally keeps only Total and Noncreature, so this is a filtered
-// scan over g.EventsThisTurn(), the bounded slice: every EventCast by
-// the controller this turn, kept when the card — looked up where it
-// sits now, a graveyard for a resolved one
-// — is an instant or sorcery. Spell copies are not cast and emit no
-// EventCast, so a Storm chain counts only the real casts, as
-// printed.
-//
-// Weaker, never stronger: a spell that has since left every tracked
-// zone is not counted.
-func B12InstantsAndSorceriesCastBeforeThisTurn(g *game.Game, controller, spell uuid.UUID) int {
-	n := 0
-	for _, ev := range g.EventsThisTurn() {
-		if ev.Kind != game.EventCast || ev.Actor != controller || ev.CardID == spell {
-			continue
-		}
-		if c, ok := g.LookupCardForEffect(ev.CardID); ok && (c.IsInstant() || c.IsSorcery()) {
-			n++
-		}
-	}
-	return n
+// B12InstantsAndSorceriesCastBeforeThisTurn counts the instant and
+// sorcery spells `controller` cast this turn BEFORE the instant or sorcery
+// spell that has just become cast — Thousand-Year Storm's copy count. It is
+// the engine's per-turn cast tally less that spell, so each spell counts as
+// it was when it became cast (CR 601.2i), wherever its card is now: an
+// Adventure that resolved is a creature card in exile (CR 715.4), and a copy
+// that was cast has ceased to exist (CR 707.10a). Spell copies made on the
+// stack are not cast (CR 707.10), so a Storm chain counts only the real
+// casts.
+func B12InstantsAndSorceriesCastBeforeThisTurn(g *game.Game, controller uuid.UUID) int {
+	return max(g.CastTallyFor(controller).InstantSorcery-1, 0)
 }
 
 // --- counter placement -------------------------------------------

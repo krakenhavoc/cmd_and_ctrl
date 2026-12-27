@@ -34,11 +34,31 @@ func (p *Policy) ownSweepDrainValue(st *state, sweeps []protocol.SweepView, x in
 	for id, on := range spares {
 		saved[id] = saved[id] || on
 	}
-	dead := st.sweepDeaths(sweeps, x, saved)
-	if len(dead) == 0 {
+	sure := st.sweepDeaths(sweeps, x, saved)
+	v, most, kills := p.ownDeathDrainValue(st, sure)
+	// #9144 (sweep_partial_deaths.go): a partial sweep's deaths in
+	// expectation, and a kill only on the sure ones.
+	if may := st.sweepMayKill(sweeps, x, saved, sure); may != nil {
+		mv, m, _ := p.ownDeathDrainValue(st, may)
+		v += partialShare * (mv - v)
+		most += int(partialShare * float64(m-most))
+	}
+	switch {
+	case kills > 0:
+		return v + p.cfg.LethalBonus*float64(kills), fmt.Sprintf(" (its deaths drain %d for lethal)", most)
+	case v == 0:
 		return 0, ""
 	}
-	v := 0.0
+	return v, fmt.Sprintf(" (its deaths drain %d)", most)
+}
+
+// ownDeathDrainValue is what the bot's death drains make of the deaths in
+// dead, before any LethalBonus, the most one opponent loses, and how many
+// opponents they kill.
+func (p *Policy) ownDeathDrainValue(st *state, dead map[string]bool) (v float64, most, kills int) {
+	if len(dead) == 0 {
+		return 0, 0, 0
+	}
 	if gain := st.deathGains(dead, p.cfg.DrainOthersOnly); st.myEval != nil && gain > 0 {
 		v += st.w.LifeCostValue(st.myEval.Life+gain, gain)
 	}
@@ -51,10 +71,9 @@ func (p *Policy) ownSweepDrainValue(st *state, sweeps []protocol.SweepView, x in
 		}
 	}
 	if low == nil {
-		return 0, ""
+		return 0, 0, 0
 	}
 	aimed := func(_, loser string) bool { return loser == low.ID }
-	most, kills := 0, 0
 	for _, o := range st.opps {
 		if o.Eliminated || o.CantLoseLife || o.NoDamage {
 			continue
@@ -66,13 +85,7 @@ func (p *Policy) ownSweepDrainValue(st *state, sweeps []protocol.SweepView, x in
 			kills++
 		}
 	}
-	switch {
-	case kills > 0:
-		return v + p.cfg.LethalBonus*float64(kills), fmt.Sprintf(" (its deaths drain %d for lethal)", most)
-	case v == 0:
-		return 0, ""
-	}
-	return v, fmt.Sprintf(" (its deaths drain %d)", most)
+	return v, most, kills
 }
 
 // deathGains is the life the bot's own death drains gain it when the

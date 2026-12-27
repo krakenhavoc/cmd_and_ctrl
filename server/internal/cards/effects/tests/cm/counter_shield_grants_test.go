@@ -200,12 +200,14 @@ func TestVeilOfSummerDrawsAfterAnOpponentsBlueOrBlackSpell(t *testing.T) {
 			g := effectstest.NewCatalogGame(t)
 			me := g.Seats[0]
 			caster := g.Seats[tc.seat]
-			id := uuid.New()
-			caster.Hand.PushTop(game.Card{InstanceID: id, Name: "Spell", TypeLine: "Instant",
-				ManaCost: "{" + tc.color + "}", Colors: []string{tc.color}, Owner: caster.ID, Controller: caster.ID})
-			g.WithWriteLock(func() {
-				g.EmitEvent(game.Event{Kind: game.EventCast, Actor: caster.ID, CardID: id, Source: id})
-			})
+			effectstest.AdvanceToMain(t, g)
+			for range tc.seat {
+				if err := g.PassPriority(); err != nil {
+					t.Fatal(err)
+				}
+			}
+			effectstest.CastFromHandForTest(t, g, caster, "Spell", "Instant", "{"+tc.color+"}", "", game.CastSpellParams{})
+			effectstest.PassPriorityAroundTable(t, g)
 			effectstest.CastCatalogSpell(t, g, "Veil of Summer", "Instant", effectstest.CgVeilOfSummerOracle, nil)
 			hand := me.Hand.Size()
 			effectstest.PassPriorityAroundTable(t, g)

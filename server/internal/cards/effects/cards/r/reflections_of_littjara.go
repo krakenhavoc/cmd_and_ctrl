@@ -40,7 +40,7 @@ func init() {
 				return ok && c.HasSubtype(source.NamedTribe)
 			}, "Reflections of Littjara — copy that spell", func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
-				return effects.CopySpell{StackID: ctx.Trigger().Event.CardID, ChooseNewTargets: true}.Apply(ctx)
+				return effects.CopySpell{StackID: ctx.Trigger().Event.CardID, ChooseNewTargets: true, FromLastKnown: true}.Apply(ctx)
 			}),
 		},
 	})

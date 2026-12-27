@@ -64,6 +64,8 @@ export function suggestedAbilityX(
   loyalty = 0,
 ): number {
   const floor = abilityMinX(ability);
+  // #8887: X paid in life starts from nothing; the player says how much.
+  if (ability.life_cost_x) return floor;
   // S9-12: a "Blight X" cost pays no mana for X; its ceiling is the guess.
   const blightMax = abilityBlightMaxX(ability);
   if (blightMax !== undefined) return Math.max(floor, blightMax);
@@ -90,7 +92,7 @@ export function abilityLoyaltyMaxX(
 }
 
 // abilityMaxX is the ceiling the X picker holds an ability's X under:
-// the energy for "Pay X {E}", the loyalty for a −X loyalty cost, and
+// the life for "Pay X life", the energy for "Pay X {E}", the loyalty for a −X loyalty cost, and
 // undefined (no ceiling) otherwise.
 export function abilityMaxX(
   ability: ActivatedAbilityView,
@@ -98,10 +100,19 @@ export function abilityMaxX(
   loyalty: number,
 ): number | undefined {
   return (
+    abilityLifeMaxX(ability) ??
     abilityBlightMaxX(ability) ??
     abilityLoyaltyMaxX(ability, loyalty) ??
     abilityEnergyMaxX(ability, energy)
   );
+}
+
+// abilityLifeMaxX is the largest X a "Pay X life" cost lets the player
+// announce (Krumar Initiate, #8887), which the server ships as
+// `life_x_max`. Undefined for an ability with no life X.
+export function abilityLifeMaxX(ability: ActivatedAbilityView): number | undefined {
+  if (!ability.life_cost_x) return undefined;
+  return Math.max(0, ability.life_x_max ?? 0);
 }
 
 // abilityBlightMaxX is the largest X a "Blight X" cost lets the player

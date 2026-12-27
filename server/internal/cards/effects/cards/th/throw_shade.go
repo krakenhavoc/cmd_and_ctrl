@@ -75,7 +75,7 @@ var throwShadeSacrificeBody = game.SimpleDelayedBody("throw-shade/sacrifice", fu
 		}.Apply(ctx)
 	}
 	return nil
-})
+}).PinsCards(game.ZoneBattlefield)
 
 // throwShadeDamageBody is the reflexive trigger: the victim is the trigger's
 // own clause, and the power read when the token was sacrificed rides the

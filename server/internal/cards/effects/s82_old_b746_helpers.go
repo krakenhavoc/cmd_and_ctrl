@@ -52,4 +52,4 @@ var oldB746DestroyListedBody = game.SimpleDelayedBody("destroy/old-b746-listed-c
 		}
 	}
 	return nil
-})
+}).PinsCards(game.ZoneBattlefield)

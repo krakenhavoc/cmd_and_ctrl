@@ -1399,7 +1399,7 @@ func (e *enumerator) choiceMoves() bool {
 			e.addChoice(c, reason+": haste", p)
 
 		case game.PendingChoiceScry:
-			cards := c.ScryCards
+			cards := g.LiveLookedAtCardsLocked(c)
 			all := idStrings(cards)
 			// Keep all, in order.
 			p := base()
@@ -1432,7 +1432,7 @@ func (e *enumerator) choiceMoves() bool {
 			// by "graveyard" — and the canonical set matters more
 			// here, because "bin all" and "keep all" are the two
 			// answers a surveil deck actually gives.
-			cards := c.ScryCards
+			cards := g.LiveLookedAtCardsLocked(c)
 			all := idStrings(cards)
 			p := base()
 			p.TopOrder = all
@@ -1498,7 +1498,7 @@ func (e *enumerator) choiceMoves() bool {
 			// space is permutations of the pile, so offer look_at_top's
 			// two that matter: leave it alone (always accepted, so it
 			// comes first), and pull each card to the top.
-			cards := c.ScryCards
+			cards := g.LiveLookedAtCardsLocked(c)
 			p := base()
 			p.TopOrder = idStrings(cards)
 			e.addAlwaysLegalChoice(c, reason+": leave the order alone (top to bottom: "+pileOrder(g, cards, -1)+")", p)
@@ -1521,7 +1521,7 @@ func (e *enumerator) choiceMoves() bool {
 			// the looked-at cards. Offer the two that matter — leave
 			// it alone, and pull each card to the front — rather
 			// than N! entries.
-			cards := c.ScryCards
+			cards := g.LiveLookedAtCardsLocked(c)
 			p := base()
 			p.TopOrder = idStrings(cards)
 			// Each label names the whole pile, top first: until
@@ -1550,7 +1550,7 @@ func (e *enumerator) choiceMoves() bool {
 			// choice is top OR bottom, bury all and bury each one. The
 			// first entry is always "leave it alone", which every
 			// placement accepts.
-			cards := c.ScryCards
+			cards := g.LiveLookedAtCardsLocked(c)
 			all := idStrings(cards)
 			if n := c.LibraryTopCount; n > 0 && n < len(cards) {
 				// #1298: EXACTLY n on top (Cream of the Crop). "Leave
@@ -1603,7 +1603,9 @@ func (e *enumerator) choiceMoves() bool {
 				lane(&p, ids)
 				e.addChoice(c, reason+": put "+cardName(g, id)+" first", p)
 			}
-			if c.LibraryPlacement == game.LibraryPlaceTopOrBottom {
+			// An exact top count no bigger than the pile left (#8910)
+			// takes every card, so nothing may go under.
+			if c.LibraryPlacement == game.LibraryPlaceTopOrBottom && c.LibraryTopCount == 0 {
 				p = base()
 				p.Bottom = all
 				p.TopOrder = []string{}

@@ -175,6 +175,8 @@ func (g *Game) delayedTriggerAccessLocked(t *StackItem, steps []FootprintStep) (
 			return triggerAccess{}, false
 		}
 		paramsChecked = true
+	} else if delayedParamsArePinsOnly(t) {
+		paramsChecked = true
 	} else if !reflect.ValueOf(t.Params).IsZero() {
 		return triggerAccess{}, false
 	}

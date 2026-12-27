@@ -79,6 +79,20 @@ func (g *Game) SpellSoleTargetForEffect(spellID uuid.UUID) (TargetRef, bool) {
 	return sole, found
 }
 
+// LastKnownSpellTargetsForEffect is every target of the spell `spellID`,
+// spliced text's included, on the stack or as the spell last existed there
+// (CR 608.2h). Nil for anything else. Caller must hold g.mu.
+func (g *Game) LastKnownSpellTargetsForEffect(spellID uuid.UUID) []TargetRef {
+	item := g.StackMeta[spellID]
+	if item == nil {
+		_, item, _ = g.lastKnownSpellLocked(spellID)
+	}
+	if item == nil || item.Kind != StackItemSpell {
+		return nil
+	}
+	return item.AllTargets()
+}
+
 // CopySpellWithNewTargetForEffect puts a copy of the spell `spellID` on the
 // stack under `controller` with every target being `to` (CR 707.10e), and
 // reports whether it did: a `to` that is not a legal target for each
