@@ -5746,6 +5746,9 @@ export interface PurposeView {
   // #7442: the spell does nothing unless its controller controls a land
   // with one of these land types, space separated (Corrupt "Swamp").
   needs_land_types?: string;
+  // #9174: its controller's lands of a land type chosen as it resolves each
+  // become a copy of the spell's target (March from Velis Vel).
+  lands_become_copies?: boolean;
   // #7634: its controller always discards their whole hand as the spell
   // resolves (Windfall), so `discards` is absent.
   discards_hand?: boolean;

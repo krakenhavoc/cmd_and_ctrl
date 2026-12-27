@@ -1723,6 +1723,10 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	// permanent of the bot's (OwnPermanentTarget), and it does not make
 	// an untargeted spell a targeted one (SpellFloor).
 	targets := spellTargets(card, cp)
+	// #9174: our lands as copies of a legend we control (land_copies.go).
+	if p.landCopiesWasted(st, card, targets) {
+		return tapsNoneDeclined, "cast declined: the legend rule takes the lands it copies onto"
+	}
 	// #7022: a steal from the opponent the attack kills this turn
 	// (owner_leaves.go).
 	if card != nil && card.Purpose != nil && card.Purpose.Steals && p.onlyDoomedSteals(st, targets) {
