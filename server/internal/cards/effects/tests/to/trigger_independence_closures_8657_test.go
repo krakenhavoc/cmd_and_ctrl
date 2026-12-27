@@ -23,6 +23,9 @@ func TestThe8657RowsDeclareAFootprint(t *testing.T) {
 		{"Inversion Behemoth", 0, []game.FootprintKind{game.FootprintSwitchTargetsPT}},
 		{"Octavia, Living Thesis", 1, []game.FootprintKind{game.FootprintBasePTTargets}},
 		{"Patron of the Vein", 1, []game.FootprintKind{game.FootprintExileDeadCard, game.FootprintCounterOnEachSubtype}},
+		// The audit's siblings: the same closures on other cards.
+		{"Crookclaw Transmuter", 0, []game.FootprintKind{game.FootprintSwitchTargetsPT}},
+		{"Curse of Clinging Webs", 0, []game.FootprintKind{game.FootprintExileDeadCard, game.FootprintCreateToken}},
 	} {
 		rows := game.CatalogTriggers(effectstest.OracleByName(c.name))
 		if len(rows) <= c.row || len(rows[c.row].Footprint) != len(c.want) {
