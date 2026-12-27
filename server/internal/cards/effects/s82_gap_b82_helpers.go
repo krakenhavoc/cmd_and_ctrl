@@ -67,10 +67,7 @@ func GapB82IndoraptorEnrage(g *game.Game, item *game.StackItem) error {
 	if len(creatures) == 0 {
 		return gapB82IndoraptorDamage(ctx, victim)
 	}
-	power := 0
-	if src, ok := g.LookupCardForEffect(ctx.Source()); ok {
-		power = max(src.CurrentPower(), 0)
-	}
+	power := max(SourcePowerOrLastKnown(ctx), 0)
 	return PickOption{
 		Player:   victim,
 		Question: "Indoraptor — take damage equal to its power, or sacrifice a nontoken creature?",
@@ -83,11 +80,7 @@ func GapB82IndoraptorEnrage(g *game.Game, item *game.StackItem) error {
 }
 
 func gapB82IndoraptorDamage(ctx *Context, victim uuid.UUID) error {
-	src, ok := ctx.Game.LookupCardForEffect(ctx.Source())
-	if !ok {
-		return nil
-	}
-	return DealDamage{Source: ctx.Source(), Target: victim, Amount: src.CurrentPower()}.Apply(ctx)
+	return DealDamage{Source: ctx.Source(), Target: victim, Amount: max(SourcePowerOrLastKnown(ctx), 0)}.Apply(ctx)
 }
 
 // gapB82IndoraptorAnswer is the opponent's answer. An on-disk key: never

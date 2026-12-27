@@ -35,12 +35,7 @@ func init() {
 						if !ok {
 							return nil
 						}
-						x := 0
-						if c, ok := g.LookupCardForEffect(item.SourceCardID); ok && effects.OnBattlefield(g, item.SourceCardID) {
-							x = c.CurrentPower()
-						} else if info, ok := g.LastKnownPermanentForEffect(item.SourceCardID); ok {
-							x = info.Power
-						}
+						x := effects.SourcePowerOrLastKnown(ctx)
 						if x <= 0 {
 							return nil
 						}

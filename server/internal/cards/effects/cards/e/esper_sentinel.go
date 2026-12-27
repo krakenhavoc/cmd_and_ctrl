@@ -20,8 +20,9 @@ import (
 //   - The pay-unless prompt, with X read at resolution from the
 //     Sentinel's current power (post-layer, counters included — the
 //     same number combat uses). If the Sentinel has left the
-//     battlefield by then, X is the power captured when the trigger
-//     went on the stack (CR 603.10). X of 0 is a free "payment": no
+//     battlefield by then, X is the power it last had there (CR
+//     608.2h), also when its card is back as a new object (CR 400.7).
+//     X of 0 is a free "payment": no
 //     prompt, no draw.
 func init() {
 	effects.Register(effects.Spec{
@@ -39,19 +40,19 @@ func init() {
 			// first noncreature spell).
 			Purpose: game.Purpose{Fires: game.FiresOpponentCast, Draws: 1},
 			ManaTax: game.ManaTax{SourcePower: true, Draws: 1},
-			// The Sentinel's power at trigger time is a board read the
-			// effect cannot re-derive from item.Trigger alone (ADR 0041
-			// P9's fill-in Build): it is the CR 603.10 fallback X if the
-			// source has since left the battlefield.
+			// The Sentinel's power at trigger time (ADR 0041 P9's fill-in
+			// Build) is only the fallback X, for a Sentinel the engine
+			// keeps no last-known information about.
 			Build: func(_ game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) *game.StackItem {
 				item := game.NewTriggeredItem(source, "Esper Sentinel — draw unless caster pays {X}")
 				item.Params.Amount = source.CurrentPower()
 				return item
 			},
 			Effect: func(g *game.Game, item *game.StackItem) error {
+				ctx := effects.NewContext(g, item)
 				x := item.Params.Amount
-				if live, ok := g.LookupCardForEffect(item.SourceCardID); ok {
-					x = live.CurrentPower()
+				if this, ok := ctx.SourcePermanent(); ok {
+					x = this.Power
 				}
 				if x <= 0 {
 					return nil
@@ -62,7 +63,7 @@ func init() {
 					Cost:     cost,
 					Question: "Esper Sentinel — pay " + cost + "?",
 					Else:     esperSentinelDecline,
-				}.Apply(effects.NewContext(g, item))
+				}.Apply(ctx)
 			},
 		}},
 	})

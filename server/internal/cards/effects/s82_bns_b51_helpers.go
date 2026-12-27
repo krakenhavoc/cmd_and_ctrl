@@ -162,9 +162,5 @@ func S82BnsB51NeerdivMill(g *game.Game, item *game.StackItem) error {
 	if p == uuid.Nil {
 		return nil
 	}
-	power := B13LastKnownPower(g, item.SourceCardID, game.Characteristic{})
-	if c, ok := g.LookupCardForEffect(item.SourceCardID); ok && OnBattlefield(g, item.SourceCardID) {
-		power = max(c.CurrentPower(), 0)
-	}
-	return MillCards{Player: p, N: power}.Apply(ctx)
+	return MillCards{Player: p, N: max(SourcePowerOrLastKnown(ctx), 0)}.Apply(ctx)
 }
