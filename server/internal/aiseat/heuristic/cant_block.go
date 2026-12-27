@@ -71,12 +71,12 @@ func (p *Policy) cantBlockValue(st *state, picks []*protocol.CardView) float64 {
 	return p.openedAttack(st, picks, false)
 }
 
-// openedAttack is cantBlockValue, counting with overElsewhere only what the
+// openedAttackNow is cantBlockValue, counting with overElsewhere only what the
 // attack adds over the best one open at another seat (opensOverElsewhere).
 // A pick that taps or can't block asks for that. A removal's test of
 // whether it opens an attack (removalOpens) does not:
 // the creature is gone for good there.
-func (p *Policy) openedAttack(st *state, picks []*protocol.CardView, overElsewhere bool) float64 {
+func (p *Policy) openedAttackNow(st *state, picks []*protocol.CardView, overElsewhere bool) float64 {
 	if len(picks) == 0 || !st.myTurn {
 		return 0
 	}
@@ -107,8 +107,8 @@ func (p *Policy) openedAttack(st *state, picks []*protocol.CardView, overElsewhe
 // removal hands over (opened_attack_return.go). overElsewhere is
 // openedAttack's.
 func (p *Policy) cantBlockGain(st, then *state, o *SeatEval, picks []*protocol.CardView, overElsewhere bool) float64 {
-	before := p.swingAt(st, o)
-	killsBefore := p.lethalPushAs(st, o, nil)
+	before := p.swingAtNow(st, o)
+	killsBefore := p.openedKills(st, o)
 	then.noBlock = map[string]bool{}
 	for _, c := range picks {
 		then.noBlock[c.InstanceID] = true
@@ -187,7 +187,7 @@ func (p *Policy) opensOverElsewhere(st *state, o *SeatEval, before, after float6
 	best := before
 	for _, x := range st.opps {
 		if x.ID != o.ID && !x.Eliminated {
-			best = max(best, p.swingAt(st, x))
+			best = max(best, p.swingAtNow(st, x))
 		}
 	}
 	return max(after-best, 0)

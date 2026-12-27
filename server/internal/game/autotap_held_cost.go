@@ -164,6 +164,17 @@ func (m *ManaSourceMemo) handNeeds(controller uuid.UUID) *handNeedMemo {
 	return n
 }
 
+// heldCardsRead is heldCards for a caller that must not leave them on the
+// wish: the judge reads more of a wish that holds them (restrictedWish,
+// heldAfter). It reads the ones already there, which it must not write to,
+// and prices the hand afresh otherwise (#8623).
+func (w *autoTapWish) heldCardsRead(g *Game, controller uuid.UUID) []heldCard {
+	if w != nil && w.held != nil && w.held.g == g && w.held.controller == controller {
+		return w.held.cards
+	}
+	return heldCardsForWish(g, controller, w)
+}
+
 // withoutPaid is `needs` less the card being paid for (#6704).
 func withoutPaid(needs []handNeed, paid uuid.UUID) []handNeed {
 	if paid == uuid.Nil {
