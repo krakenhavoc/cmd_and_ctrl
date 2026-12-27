@@ -28,7 +28,8 @@ const TarriansJournalOracleID = "a75b02ba-b0c8-47e3-a05c-e9ba221a7578"
 //	 addition to its other types."
 //
 // A standing permission over the controller's graveyard for this turn
-// (Yawgmoth's Will's shape), narrowed to creature cards, whose riders belong
+// (Yawgmoth's Will's shape), narrowed to creature cards and to one spell for
+// each activation ("a creature spell", CastsLeft), whose riders belong
 // to the permission: a creature cast through it enters with a finality counter
 // (CR 122.1h exiles it instead of letting it die) and is a Vampire in
 // addition to its other types for as long as it is that permanent
@@ -75,6 +76,7 @@ func init() {
 					Player:                item.Controller,
 					Zone:                  game.ZoneGraveyard,
 					Scope:                 game.ScopeStanding,
+					CastsLeft:             1,
 					CastOnly:              true,
 					Filter:                game.PermissionFilter{CreatureOnly: true},
 					Source:                item.SourceCardID,
