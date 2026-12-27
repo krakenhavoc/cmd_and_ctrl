@@ -152,7 +152,7 @@ func (st *state) counterThreatOf(cfg Config, c *protocol.CardView) (v float64, w
 			// #7204: and what its declared rows will yield the caster.
 			body += st.yieldFor(cfg, c, item.Controller)
 		}
-		v = body * st.leaderBoost(cfg, item.Controller)
+		v = body * st.answerBoost(cfg, item.Controller)
 		if cfg.PriceCounterSaves && st.lateRock(cfg, c, item.Controller) {
 			v *= lateRockShare
 		}

@@ -41,10 +41,15 @@ const lethalClockFloor = 10.0
 
 // removalBoost is LeaderBoost for a removal pick of permanent c, or 1.
 func (st *state) removalBoost(cfg Config, c *protocol.CardView) float64 {
+	return st.removalSeatBoost(cfg, c.Controller)
+}
+
+// removalSeatBoost is removalBoost for a pick controlled by seat.
+func (st *state) removalSeatBoost(cfg Config, seat string) float64 {
 	if !cfg.RemovalByThreat {
-		return st.leaderBoost(cfg, c.Controller)
+		return st.leaderBoost(cfg, seat)
 	}
-	if l := st.table().Leader(); l != nil && l.ID == c.Controller && c.Controller != st.me {
+	if l := st.table().Leader(); l != nil && l.ID == seat && seat != st.me {
 		if cfg.GradeLeaderBoost {
 			return st.gradedLeaderBoost(cfg)
 		}

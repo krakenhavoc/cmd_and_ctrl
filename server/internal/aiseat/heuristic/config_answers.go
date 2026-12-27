@@ -1202,6 +1202,14 @@ type AnswerConfig struct {
 	// baseline) the view loses it, and every kick count of the card is
 	// priced the same, so the unkicked cast is the one taken.
 	PriceKickedEach bool
+	// AnswersByThreat (#9287, answer_threat.go) gives LeaderBoost on a
+	// counterspell, a reanimation counter and a Terastodon pick to the
+	// seat RemovalByThreat's removal boosts: the table threat model's leader, graded by
+	// GradeLeaderBoost. Off (the baseline and
+	// `heuristic-without:AnswersByThreat`) they boost Weights.Threat's
+	// leader, the seat to point damage at, which counts the life a seat
+	// has already lost.
+	AnswersByThreat bool
 }
 
 // answerDefaults sets the shipped values.
@@ -1510,6 +1518,7 @@ func answerDefaults(c *AnswerConfig) {
 	c.PriceSweepReturns = true
 	// #7823: a multikicker's payoff once for each kick.
 	c.PriceKickedEach = true
+	c.AnswersByThreat = true
 }
 
 // answerBaseline turns off what BaselineConfig leaves out.
@@ -1686,4 +1695,5 @@ func answerBaseline(c *AnswerConfig) {
 	c.PriceVoteSweeps = false
 	c.PriceSweepReturns = false
 	c.PriceKickedEach = false
+	c.AnswersByThreat = false
 }

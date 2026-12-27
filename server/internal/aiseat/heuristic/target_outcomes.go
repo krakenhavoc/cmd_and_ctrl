@@ -174,7 +174,7 @@ func (p *Policy) destroyForTokenValue(st *state, targets []targetRef) (float64, 
 			v += tv - st.permanentValue(c)
 			continue
 		}
-		v += (st.permanentValue(c) - tv) * p.cfg.RemovalConfidence * st.leaderBoost(p.cfg, c.Controller)
+		v += (st.permanentValue(c) - tv) * p.cfg.RemovalConfidence * st.answerBoost(p.cfg, c.Controller)
 	}
 	return v, true
 }
