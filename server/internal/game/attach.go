@@ -212,6 +212,14 @@ func (g *Game) AttachForEffect(attachmentID uuid.UUID, host TargetRef) error {
 		g.emitAttachSkippedLocked(attachmentID, host, "this Equipment can't be attached to that creature")
 		return nil
 	}
+	// CR 301.5b-c, CR 702.16d: two more things that stop an Equipment that
+	// is not attached yet from moving at all. An animated Skullclamp never
+	// gives the creature -1 toughness, and an animated Grafted Wargear never
+	// becomes unattached from it.
+	if moved && isEquipmentAttachment(c) && host.Kind == TargetCard && !g.unattachedEquipmentMayEquipLocked(c, host.ID) {
+		g.emitAttachSkippedLocked(attachmentID, host, "this Equipment can't equip that permanent")
+		return nil
+	}
 	// CR 701.3d: moving an attachment off one permanent or player onto
 	// another makes it "become unattached" from the first, so a "whenever
 	// this Equipment becomes unattached from a permanent" ability
@@ -987,6 +995,22 @@ func (g *Game) equipmentAttachOnlyAdmitsLocked(c *Card, host TargetRef) bool {
 	src := SourceChooser(c.Controller)
 	src.text = c.TextWords
 	return g.specMatchLocked(src, d.AttachOnlyTo, host, false)
+}
+
+// unattachedEquipmentMayEquipLocked asks the two halves of CR 704.5n's test
+// that hold for every way of attaching an Equipment: one that is also a
+// creature can't equip unless it has reconfigure (CR 301.5c), and a permanent
+// with protection from the Equipment can't be equipped by it (CR 702.16d).
+// The rest of the test ("is the host a creature?") is not asked, because
+// "equip planeswalker" attaches to a noncreature (CR 702.6e).
+//
+// Caller must hold g.mu with fresh layers.
+func (g *Game) unattachedEquipmentMayEquipLocked(c *Card, host uuid.UUID) bool {
+	if !equipmentCreatureMayEquipLocked(c) {
+		return false
+	}
+	h := findBattlefieldCard(g, host)
+	return h == nil || !HasProtection(h) || !ProtectedFromAttachment(g, h, c)
 }
 
 // hostCantBeEquippedLocked reports whether `host` carries "can't be
