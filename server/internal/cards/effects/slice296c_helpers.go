@@ -62,26 +62,6 @@ func AttachedHostCopyTemplate(ctx *Context) (game.Card, bool) {
 	return ctx.Game.TokenCopyTemplateForObjectForEffect(host)
 }
 
-// dealtCombatDamageToPlayerOrPlaneswalkerByAttached is The Reaver
-// Cleaver's trigger condition: "whenever THIS CREATURE [the equipped
-// creature] deals combat damage to a player or planeswalker". The
-// Swords' attachedCreatureDealtCombatDamageToPlayer widened to also
-// match a planeswalker target, which none of the existing Swords
-// need.
-func DealtCombatDamageToPlayerOrPlaneswalkerByAttached(ev game.Event, source *game.Card, g *game.Game) bool {
-	if ev.Kind != game.EventDealDamage || !ev.Combat || ev.Amount <= 0 {
-		return false
-	}
-	if !source.IsAttachedTo(ev.Source) {
-		return false
-	}
-	if g.PlayerByIDForEffect(ev.Target) != nil {
-		return true
-	}
-	c, ok := g.LookupCardForEffect(ev.Target)
-	return ok && c.IsPlaneswalker()
-}
-
 // anotherArtifactOrCreaturePutIntoGraveyardFromBattlefield is
 // Tarrian's Soulcleaver's trigger condition. "Another" excludes only
 // the Soulcleaver's own instance, per the printed "another" — the
