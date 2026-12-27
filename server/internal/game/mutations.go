@@ -3340,6 +3340,11 @@ func (g *Game) applyCastCostLocked(p *Player, card Card, params CastSpellParams,
 	// #3853: stamped so the pool spend can tell mana whose rider fires on
 	// this spell from mana it would be wasted on (an ORDER, never a test).
 	spendCtx := g.stampRiderVerdictsLocked(g.WithSpellNumberForEffect(ManaSpendForCastParams(card, params).PaidBy(p.ID)), p.ID)
+	// tap78 (#8987): an auto-paid cast pays the generic part from colours
+	// the held cards don't need first. Ordering only (autotap_held_keep_colours.go).
+	if params.AutoTap && poolOffersColourChoice(p.ManaPool) {
+		spendCtx = g.withHeldKeepLocked(spendCtx, p.ID)
+	}
 	canPay := p.ManaPool.CanPayFor(cost, params.XValue, spendCtx)
 	if params.ForceCast || (!params.Strict && !canPay) {
 		strategy := spendStrategyForCast(card)
@@ -3545,6 +3550,9 @@ func (g *Game) applyAutoTapLocked(p *Player, card Card, params CastSpellParams) 
 	// tap71 (#8664): the life the cast pays besides its mana comes off
 	// the plan's pain budget, as an activation's does (#7937), so City of
 	// Brass never pays the last pip of a Toxic Deluge that leaves 0.
+	// tap78 (#8987): the colours the held cards need, so the plan's
+	// free picks and the pool's generic spend keep them (autotap_held_keep_colours.go).
+	spendCtx = g.withHeldKeepLocked(spendCtx, p.ID)
 	planCtx := spendCtx.WithLifeOwed(phyrexianLife + params.lifeOwed)
 	plan, short, ok := g.autoTapFundedLocked(p, cost, params.XValue, planCtx, excluded, WantedManaSourcesFor(card))
 	if !ok {
@@ -3624,6 +3632,9 @@ func (g *Game) materializePlanInLocked(p *Player, plan tapPlan, cost ParsedCost,
 	// Colour-picked one requirement at a time, a folded run written out
 	// (#3909).
 	pending := colourLedger(cost.unfolded().Required)
+	// tap78 (#8987): mana that pays no colour the cost still needs is
+	// made in a colour the held cards need, when the source offers one.
+	keep := spend.keepColors()
 	identity := commanderIdentityFor(g, p)
 	plan = g.sacrificesLastLocked(p.ID, plan, spend)
 	for _, planned := range plan {
@@ -3956,11 +3967,14 @@ func (g *Game) materializePlanInLocked(p *Player, plan tapPlan, cost ParsedCost,
 				// Costed entry books none of the cost being paid.
 				color = ps.Color
 				book = !ps.Funds
-				if book {
-					bookColorRequirement(color, &scratch)
+				if book && !bookColorRequirement(color, &scratch) {
+					// tap78 (#8987): mana that pays no pip still owed
+					// (a filter land's second mana) is made in a colour
+					// a held card needs, when the slot offers one.
+					color = keepRecolor(color, slot.Options, &keep)
 				}
 			} else {
-				color = pickColorForPlanned(planned, slot.Options, &scratch)
+				color = pickColorForPlanned(planned, slot.Options, &scratch, &keep)
 			}
 			if color == "" {
 				continue
@@ -4335,13 +4349,17 @@ func colourLedger(reqs []ColorRequirement) []ColorRequirement {
 // that runs when the colour is already decided: #779's one-colour
 // source mints N tokens of a colour the PLAN chose, and each of them
 // has to book its pip or the next slot re-pays it (#273).
-func bookColorRequirement(color string, pending *[]ColorRequirement) {
+//
+// It reports whether it ticked one off (tap78, #8987).
+func bookColorRequirement(color string, pending *[]ColorRequirement) bool {
 	if color == "" {
-		return
+		return false
 	}
 	if best, _ := mostRestrictiveRequirement([]string{color}, *pending); best >= 0 {
 		*pending = append((*pending)[:best], (*pending)[best+1:]...)
+		return true
 	}
+	return false
 }
 
 // mostRestrictiveRequirement finds the still-unsatisfied requirement

@@ -100,6 +100,12 @@ type spendWish struct {
 	// (WantsColorCount), as declared.
 	colorCount int
 
+	// keep is how much of each colour (W U B R G) the payer's held cards
+	// need, for an auto-paid cast (tap78, #8987, autotap_held_keep_colours.go): the
+	// generic pass spends it last and the executor's free pick makes it.
+	// Zero for every other payment.
+	keep [5]int
+
 	// verdicts is the answer to each conditioned rider key on the
 	// payer's floating mana (riderKey), stamped by
 	// stampRiderVerdictsLocked where a payment is made. A Condition
@@ -309,7 +315,7 @@ func spendGenericWished(pool ManaPool, used []int, order []int, need int, ctx Ma
 		}
 	}
 	if len(first) == 0 && len(last) == 0 && len(w.colors) == 0 {
-		return spendGeneric(pool, used, order, need)
+		return spendGenericKeeping(pool, used, order, need, w.keep)
 	}
 	need = spendGeneric(pool, used, first, need)
 	if len(w.colors) > 0 && need > 0 {
@@ -324,7 +330,7 @@ func spendGenericWished(pool ManaPool, used []int, order []int, need int, ctx Ma
 		need = spendGeneric(pool, used, wanted, need)
 		mid = rest
 	}
-	need = spendGeneric(pool, used, mid, need)
+	need = spendGenericKeeping(pool, used, mid, need, w.keep)
 	return spendGeneric(pool, used, last, need)
 }
 
@@ -751,7 +757,7 @@ func (cs *colorSpread) colorFor(s tapSource) string {
 // colour the planner recruited it for (plannedTap.Prefer) when it offers
 // it. A preference that could leave a pip unpaid would be a change to
 // payability; this one cannot, because it runs only when no pip matched.
-func pickColorForPlanned(planned plannedTap, options []string, pending *[]ColorRequirement) string {
+func pickColorForPlanned(planned plannedTap, options []string, pending *[]ColorRequirement, keep *[5]int) string {
 	if len(options) == 0 {
 		return ""
 	}
@@ -762,7 +768,8 @@ func pickColorForPlanned(planned plannedTap, options []string, pending *[]ColorR
 	if planned.Prefer != "" && colorOffered(options, planned.Prefer) {
 		return planned.Prefer
 	}
-	return options[0]
+	// tap78 (#8987): then a colour a held card needs (keepPick).
+	return keepRecolor(options[0], options, keep)
 }
 
 // favoredOnX is the colours a payment's X part should be paid with
