@@ -5,6 +5,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import App from "../App.svelte";
 import Pod from "../routes/Pod.svelte";
 import PodJoin from "../routes/PodJoin.svelte";
 import Pods from "../routes/Pods.svelte";
@@ -17,6 +18,7 @@ const ME = "5b0d6a3e-8f7f-4e0e-9b1a-0f3c1d2e4a5b";
 const BEA = "6f9619ff-8b86-d011-b42d-00c04fc964ff";
 const CAL = "7a1d3c10-0f6e-4d46-8d1b-3a1f4d7a9c22";
 const DEE = "8b2e4f60-1c3d-4e5f-9a7b-6c5d4e3f2a10";
+const POD2 = "a2222222-2222-4222-8222-222222222222";
 const POD = "a1111111-1111-4111-8111-111111111111";
 
 function sess(role: Session["principal"]["role"], userID?: string): Session {
@@ -44,6 +46,10 @@ let calls: { method: string; path: string; body?: unknown }[] = [];
 let role: "owner" | "member" = "owner";
 let joinStatus = 200;
 let suggestions: unknown[] = [];
+// Pending invites in place of Cal's, and the reply to DELETE on a member.
+let podInvites: unknown[] | null = null;
+let onDelete: (() => Response) | null = null;
+let podGone = false;
 
 function detail() {
   return {
@@ -57,7 +63,7 @@ function detail() {
       { user_id: ME, display_name: "Ann", joined_at: 1789820000000, sharing: false, owner: true },
       { user_id: BEA, display_name: "Bea", joined_at: 1789830000000, sharing: true },
     ],
-    invites: [
+    invites: podInvites ?? [
       {
         user_id: CAL,
         display_name: "Cal",
@@ -75,6 +81,9 @@ beforeEach(() => {
   role = "owner";
   joinStatus = 200;
   suggestions = [];
+  podInvites = null;
+  onDelete = null;
+  podGone = false;
   setSession(sess("identified", ME));
   vi.stubGlobal(
     "fetch",
@@ -97,7 +106,10 @@ beforeEach(() => {
           max_pods: 10,
           max_members: 12,
         });
-      if (path === `/pods/${POD}` && method === "GET") return reply(200, detail());
+      if (path === `/pods/${POD}` && method === "GET")
+        return podGone ? reply(404, { error: "no such pod" }) : reply(200, detail());
+      if (path === `/pods/${POD2}`) return reply(200, { ...detail(), id: POD2, name: "Friday" });
+      if (method === "DELETE" && onDelete) return onDelete();
       if (path === "/me/friends")
         return reply(200, {
           friends: [
@@ -257,6 +269,15 @@ describe("#/pods", () => {
     });
   });
 
+  it("opens with a suggestion of two people with the same name (#9165)", async () => {
+    suggestions = [{ ...SUGG, people: [{ display_name: "Sam" }, { display_name: "Sam" }] }];
+    const { container } = render(Pods as never, {} as never);
+    await settle();
+    expect(container.querySelector("#p-suggested")!.closest("section")!.textContent).toContain(
+      "Sam and Sam",
+    );
+  });
+
   it("Not now dismisses the suggestion by its key", async () => {
     suggestions = [SUGG];
     const { container } = render(Pods as never, {} as never);
@@ -328,7 +349,67 @@ describe("#/pods/<id>", () => {
     ).toBe(true);
   });
 
-  it("Make owner hands the pod over", async () => {
+  it("shows a member two invited people with the same name (#9165)", async () => {
+    role = "member";
+    podInvites = [1, 2].map(() => ({ display_name: "Sam", since: 5 }));
+    const { container } = render(Pod as never, { id: POD } as never);
+    await settle();
+    expect(container.textContent).toContain("Leave pod");
+    expect(container.textContent!.split("Sam").length - 1).toBe(2);
+    expect(container.textContent).toContain("2 members · 2 invited");
+  });
+
+  it("shows the pod in the address after going from one to another (#9166)", async () => {
+    window.location.hash = `#/pods/${POD}`;
+    const { container } = render(App as never, {} as never);
+    await vi.waitFor(() => expect(container.querySelector("h1")!.textContent).toBe("Thursday"));
+    window.location.hash = `#/pods/${POD2}`;
+    await vi.waitFor(() => expect(container.querySelector("h1")!.textContent).toBe("Friday"));
+    window.location.hash = "";
+  });
+
+  it("offers Copy again when a removal makes a new link (#9168)", async () => {
+    vi.stubGlobal("navigator", { clipboard: { writeText: async () => {} } });
+    const { container } = render(Pod as never, { id: POD } as never);
+    await settle();
+    click(button(container, L.makePodLink)!);
+    await settle();
+    click(button(container, L.copyPodLink)!);
+    await settle();
+    expect(button(container, "Copied")).toBeDefined();
+    onDelete = () =>
+      reply(200, { link: { token: "NEW", path: "#/pods/join/NEW", expires_at: 1790420000000 } });
+    click(container.querySelector<HTMLButtonElement>(".more-btn")!);
+    flushSync();
+    click(
+      [...container.querySelectorAll<HTMLButtonElement>("[role=menuitem]")].find(
+        (b) => b.textContent === L.removePodMember,
+      )!,
+    );
+    flushSync();
+    click(button(container.querySelector<HTMLElement>(".confirm")!, L.removePodMember)!);
+    await settle();
+    expect(container.querySelector<HTMLInputElement>(".link-box input")!.value).toContain("NEW");
+    expect(button(container, "Copied")).toBeUndefined();
+    expect(button(container, L.copyPodLink)).toBeDefined();
+  });
+
+  it("Leave after being removed says the pod is gone (#9169)", async () => {
+    role = "member";
+    const { container } = render(Pod as never, { id: POD } as never);
+    await settle();
+    podGone = true;
+    onDelete = () => reply(404, { error: "no such pod" });
+    click(button(container, L.leavePod)!);
+    flushSync();
+    click(button(container, L.leavePod)!);
+    await settle();
+    expect(container.textContent).toContain("you may have left it");
+    expect(container.textContent).not.toContain("Pod stats");
+    expect(button(container, L.leavePod)).toBeUndefined();
+  });
+
+  it("Make owner asks first, then hands the pod over (#9167)", async () => {
     const { container } = render(Pod as never, { id: POD } as never);
     await settle();
     click(container.querySelector<HTMLButtonElement>(".more-btn")!);
@@ -338,6 +419,10 @@ describe("#/pods/<id>", () => {
         (b) => b.textContent === L.makePodOwner,
       )!,
     );
+    flushSync();
+    expect(container.textContent).toContain("Make Bea the owner?");
+    expect(calls.some((c) => c.method === "PUT")).toBe(false);
+    click(button(container.querySelector<HTMLElement>(".confirm")!, L.makePodOwner)!);
     await settle();
     expect(calls.find((c) => c.method === "PUT" && c.path === `/pods/${POD}/owner`)?.body).toEqual({
       user_id: BEA,
