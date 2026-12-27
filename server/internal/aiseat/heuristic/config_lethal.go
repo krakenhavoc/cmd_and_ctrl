@@ -186,6 +186,12 @@ type LethalConfig struct {
 	// BaselineConfig and as the arena's
 	// `heuristic-without:SweepAfterKillTokens`.
 	SweepAfterKillTokens bool
+	// SweepAfterKillActivated has SweepAfterKill wait for a sweep an
+	// activated row of the bot's own permanent declares, too (Nevinyrral's
+	// Disk; sweep_after_kill.go, #9042). On in DefaultConfig; off in
+	// BaselineConfig and as the arena's
+	// `heuristic-without:SweepAfterKillActivated`.
+	SweepAfterKillActivated bool
 	// OpensCommanderTrack has a removal or can't-block pick that leaves
 	// the bot's commander with no blocker at a seat open the hit a chump
 	// would have stopped, priced on the commander-damage track
@@ -596,6 +602,8 @@ func lethalDefaults(c *LethalConfig) {
 	c.SweepAfterKill = true
 	// #7738: a Hangarback's Thopters block the swing the sweep left.
 	c.SweepAfterKillTokens = true
+	// #9042: Nevinyrral's Disk waits for the swing that kills, too.
+	c.SweepAfterKillActivated = true
 	// #7715: removing Aurelia opens Valgavoth's commander hit.
 	c.OpensCommanderTrack = true
 	// #6610: a kill line's own wipe goes last.
@@ -743,6 +751,7 @@ func lethalBaseline(c *LethalConfig) {
 	c.KillCountsFaceDown = false
 	c.SweepAfterKill = false
 	c.SweepAfterKillTokens = false
+	c.SweepAfterKillActivated = false
 	c.OpensCommanderTrack = false
 	c.KillWipeLast = false
 	c.ForcedDrawKills = false
