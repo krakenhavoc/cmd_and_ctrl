@@ -490,7 +490,9 @@
            about. Inspecting a card is the one moment a player is
            already asking what it does, so it costs nothing to answer
            the other half of the question here. -->
-      {#if card.unimplemented}
+      {#if card.out_of_scope}
+        <div class="not-implemented">{card.out_of_scope}</div>
+      {:else if card.unimplemented}
         <div class="not-implemented">rules not implemented — resolve this card by hand</div>
       {/if}
       <!-- #4106: the other side of a two-faced card, always listed, so

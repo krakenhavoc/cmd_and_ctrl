@@ -979,8 +979,8 @@ func renderDeckRequestIssueOnly(who deckRequester, fromBot bool, r *deckcoverage
 			fmt.Fprintf(&b, "- [ ] %s (%s)\n", c.Name, c.OracleID)
 		}
 	}
-	writeChecklist("Cards to add", r.CardsIn(deckcoverage.Manual))
-	writeChecklist("Cards to review", r.CardsIn(deckcoverage.Unreviewed))
+	writeChecklist("Cards to add", r.Requestable(deckcoverage.Manual))
+	writeChecklist("Cards to review", r.Requestable(deckcoverage.Unreviewed))
 
 	if caveated := r.CardsIn(deckcoverage.Caveats); len(caveated) > 0 {
 		b.WriteString("\n## Automated with caveats\n\n")

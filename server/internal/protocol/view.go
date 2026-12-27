@@ -4729,6 +4729,12 @@ type CardView struct {
 	// panel and the stack, not as a permanent board badge, which on
 	// a real battlefield would be most of the cards on the table.
 	Unimplemented bool `json:"unimplemented,omitempty"`
+	// OutOfScope is the sentence a player is told about a card C2 has
+	// decided not to play (#8353, game.OutOfScope): the Un cards whose
+	// mana is a half or infinite. The hover/inspect panel shows it in
+	// place of the unimplemented line. Absent for every other card, and
+	// cleared with Unimplemented on a redacted or face-down card.
+	OutOfScope string `json:"out_of_scope,omitempty"`
 	// MayMakeManaUnautomated (#2258, ADR 0118 decision 8) marks a
 	// card whose printed text has a mana ability the catalog does not
 	// run: Unimplemented and a printed "Add {X}" clause. Smart
@@ -9432,6 +9438,10 @@ func castStampsBaseFor(g *game.Game, caster uuid.UUID, c *CardView, f castFace, 
 			// opened the zone — but the bit itself is derived below,
 			// once, out of this refusal and the price list together.
 			out.CantCast = cantCastReason(err)
+		} else if oos, ok := game.OutOfScope(gated.OracleID); ok && oos.CantCast {
+			// #8353: CastSpell refuses its cost (ErrUnparseableCost), so
+			// the card says why instead of offering a cast.
+			out.CantCast = oos.Note
 		}
 	}
 	// ADR 0109 §4: a LAND asks the land-play gate instead (CR 305.1: a
@@ -15849,6 +15859,7 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	// same reason as the cost fields above rather than because
 	// anyone could read much from it.
 	out.Unimplemented = false
+	out.OutOfScope = ""
 	out.MayMakeManaUnautomated = false
 	// ADR 0153: "put onto the battlefield when an opponent makes you
 	// discard it" names a creature card as loudly as its text does.
@@ -16323,6 +16334,7 @@ func viewOfCardPtrIDs(c *game.Card, ids *idStrings) CardView {
 		TextBoxFrom:            c.TextBoxFrom(),
 		TextChanges:            c.TextChanges(),
 		Unimplemented:          game.UnimplementedOf(c),
+		OutOfScope:             outOfScopeNote(c),
 		MayMakeManaUnautomated: game.MayMakeManaUnautomatedOf(c),
 		// #992: `target_mode` is the one announce field this
 		// function stamps, because it is a pure catalog read and
