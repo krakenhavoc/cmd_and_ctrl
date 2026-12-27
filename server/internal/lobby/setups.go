@@ -99,6 +99,7 @@ func completeSettingsPatch(ts game.TableSettings) game.SettingsPatch {
 	away := ts.EffectiveAwayAfter()
 	format := ts.EffectiveFormat()
 	bestOf := ts.EffectiveBestOf()
+	teamSize, teams := ts.EffectiveEmperorTeamSize(), ts.EffectiveEmperorTeams()
 	return game.SettingsPatch{
 		UndoLimit:       &ts.UndoLimit,
 		UndoScope:       &ts.UndoScope,
@@ -132,6 +133,11 @@ func completeSettingsPatch(ts game.TableSettings) game.SettingsPatch {
 		Archenemy:      &ts.Archenemy,
 		TwoHeadedGiant: &ts.TwoHeadedGiant,
 		Emperor:        &ts.Emperor,
+		// ADR 0250 §12: and the Emperor layout, named as its effective
+		// value. Two teams of three is the default, which the lobby
+		// accepts whether or not larger teams are offered.
+		EmperorTeamSize: &teamSize,
+		EmperorTeams:    &teams,
 	}
 }
 
