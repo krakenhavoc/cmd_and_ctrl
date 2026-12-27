@@ -257,9 +257,12 @@ func (g *Game) DelveOptionsForEffect(caster, castID uuid.UUID) []uuid.UUID {
 // may not import a policy (#687).
 //
 //  1. lands first — a land does nothing from a graveyard;
-//  2. then cards the owner cannot cast from the graveyard before
-//     cards they can (flashback, escape, a granted permission), which
-//     are the ones worth keeping;
+//  2. then cards the owner cannot use from the graveyard before cards
+//     they can, which are the ones worth keeping: a card they can cast
+//     from there (flashback, escape, a granted permission), and a card
+//     with an ability that works from there (CR 113.6): unearth,
+//     scavenge, embalm, a graveyard return such as Bloodghast's or
+//     Prized Amalgam's (tap79);
 //  3. then the order the graveyard holds them in, oldest first, so the
 //     result is stable.
 //
@@ -279,7 +282,7 @@ func (g *Game) delvePaymentOrderLocked(p *Player, ids []uuid.UUID) []uuid.UUID {
 				continue
 			}
 			k.land = c.IsLand()
-			k.castable = castableFromOwnGraveyardLocked(g, p, c)
+			k.castable = castableFromOwnGraveyardLocked(g, p, c) || worksFromGraveyardLocked(g, c)
 			break
 		}
 		keys = append(keys, k)
@@ -310,6 +313,40 @@ func castableFromOwnGraveyardLocked(g *Game, p *Player, c Card) bool {
 		return true
 	}
 	return g.CastPermissionForLocked(p.ID, c, ZoneGraveyard) != nil
+}
+
+// worksFromGraveyardLocked reports whether the graveyard card has an
+// activated ability that may be activated from there (unearth,
+// scavenge, embalm, encore: AbilityFunctionsFromZone) or a triggered
+// ability that watches from there (Bloodghast, Prized Amalgam,
+// Vengevine: TriggerWatchesFromZone), its own or granted by a zone
+// grant. A card whose graveyard abilities a static has removed (Yixlid
+// Jailer, CR 613.1f) has none. Used only to ORDER delve candidates.
+//
+// Caller must hold g.mu.
+func worksFromGraveyardLocked(g *Game, c Card) bool {
+	found := false
+	for _, ab := range activatedAbilitiesOf(&c) {
+		if AbilityFunctionsFromZone(ab, ZoneGraveyard) {
+			found = true
+			break
+		}
+	}
+	if !found && CatalogTriggers != nil {
+		for _, t := range append(TriggersForCard(c), zoneGrantedTriggersOf(&c)...) {
+			if TriggerWatchesFromZone(t, ZoneGraveyard) {
+				found = true
+				break
+			}
+		}
+	}
+	if !found {
+		return false
+	}
+	if anyZoneRemovalDeclared() && g.zoneAbilitiesRemovedLocked(&c, ZoneGraveyard) {
+		return false
+	}
+	return true
 }
 
 // validateDelveLocked checks the cards a cast names to delve, without

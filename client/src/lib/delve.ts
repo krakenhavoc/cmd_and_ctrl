@@ -35,8 +35,9 @@ export function delveLimit(
 
 // chooseDelveForMe is the "Choose for me" button (ADR 0100 owner
 // decision 2): the first `limit` candidates in the server's payment
-// order — lands first, then cards with no graveyard cast surface, then
-// the rest, oldest first — which is what a bot with no fuel policy
+// order — lands first, then cards with no graveyard use, then cards
+// that can be cast or have an ability that works from there (flashback,
+// unearth, Bloodghast), oldest first — which is what a bot with no fuel policy
 // pays. It fills the picker and never confirms for the player.
 export function chooseDelveForMe(optionIDs: string[], limit: number): string[] {
   return optionIDs.slice(0, Math.max(0, limit));

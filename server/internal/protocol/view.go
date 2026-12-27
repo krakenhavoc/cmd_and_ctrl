@@ -2970,7 +2970,8 @@ type AssistPromptView struct {
 type DelveView struct {
 	// Options are the cards in the caster's own graveyard that may be
 	// exiled, in the server's payment order (lands first, then cards
-	// with no graveyard cast surface, then the rest, oldest first) —
+	// with no graveyard use, then cards that can be cast or have an
+	// ability that works from there, oldest first) —
 	// the order a bot with no fuel policy pays from, which is what the
 	// picker's "Choose for me" button fills from (ADR 0100 owner
 	// decision 2). The spell itself is never among them.

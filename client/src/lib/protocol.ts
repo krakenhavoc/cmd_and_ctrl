@@ -4562,8 +4562,9 @@ export interface AlternativeCostView {
 // cards the caster may exile, each paying for {1} of the generic mana.
 export interface DelveView {
   // The caster's own graveyard, in the server's payment order: lands
-  // first, then cards with no graveyard cast surface, then the rest,
-  // oldest first. "Choose for me" fills the budget from the front.
+  // first, then cards with no graveyard use, then cards that can be cast
+  // or have an ability that works from there, oldest first. "Choose for
+  // me" fills the budget from the front.
   options?: LegalTargetsView;
   // The budget for the default announcement (this zone, X = 0, nothing
   // tapped). A hint only — the preview's `delve_budget` is the cap.
