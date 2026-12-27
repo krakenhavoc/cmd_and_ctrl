@@ -16,10 +16,10 @@ import (
 //
 // "If it's the first combat phase of the turn" is an intervening if
 // (CR 603.4): asked as the creature attacks and again as the trigger
-// resolves. The untap reads the equipped creature as the ability resolves
-// (Sting's shape); the extra combat is the shared
+// resolves. "It" is the creature that attacked, wherever the Glove is as the
+// ability resolves; the extra combat is the shared
 // ExtraCombatAfterThisPhase and needs no creature, so it still happens
-// when the host has left.
+// when that creature has left.
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "8242cd78-6675-43b5-8924-0a88c3aa6f76",
@@ -34,10 +34,13 @@ func init() {
 					if !effects.IsFirstCombatPhase(g) {
 						return nil
 					}
-					if err := effects.UntapAttachedHost(g, item); err != nil {
-						return err
+					ctx := effects.NewContext(g, item)
+					if attacker, ok := effects.TriggeringObjectStillHere(g, item); ok {
+						if err := (effects.UntapTarget{Target: attacker}).Apply(ctx); err != nil {
+							return err
+						}
 					}
-					return effects.ExtraCombatAfterThisPhase().Apply(effects.NewContext(g, item))
+					return effects.ExtraCombatAfterThisPhase().Apply(ctx)
 				}),
 		},
 		Activated: []effects.ActivatedAbility{effects.EquipAbility("{3}")},
