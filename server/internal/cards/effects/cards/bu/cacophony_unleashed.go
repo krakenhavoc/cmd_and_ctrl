@@ -30,8 +30,8 @@ func init() {
 		// ADR 0126 §6: every creature except enchantment creatures, and only when cast.
 		Purpose: game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, Partial: true}},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-				return effects.Self(ev, source, lki, g) && effects.B16EnteredFromStack(g, source.InstanceID)
+			effects.WhenThisEntersIf(func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+				return effects.B16EnteredFromStack(g, source.InstanceID)
 			}, "Cacophony Unleashed — destroy all nonenchantment creatures", func(g *game.Game, item *game.StackItem) error {
 				if !effects.B16EnteredFromStack(g, item.SourceCardID) {
 					return nil

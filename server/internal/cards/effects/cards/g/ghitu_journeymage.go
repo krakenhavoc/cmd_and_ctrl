@@ -28,8 +28,8 @@ func init() {
 				Test: func(ctx *effects.Context) bool {
 					return effects.S82VowB02ControlsAnother(ctx.Game, ctx.Controller(), ctx.Source(), ctx.TextSubtype("Wizard"))
 				},
-			}, effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return effects.Self(ev, source, game.Characteristic{}, g) && effects.S82VowB02ControlsAnother(g, source.Controller, source.InstanceID, source.TextSubtype("Wizard"))
+			}, effects.WhenThisEntersIf(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				return effects.S82VowB02ControlsAnother(g, source.Controller, source.InstanceID, source.TextSubtype("Wizard"))
 			}, "Ghitu Journeymage — 2 damage to each opponent", effects.Do(effects.DamageEachOpponent{N: 2}))),
 		},
 	})
