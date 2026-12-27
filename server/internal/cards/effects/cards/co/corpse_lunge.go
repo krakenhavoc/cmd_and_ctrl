@@ -33,7 +33,7 @@ func init() {
 			power := 0
 			for _, id := range ctx.Exiled() {
 				if c, ok := ctx.Game.LookupCardForEffect(id); ok {
-					power = c.CurrentPower()
+					power = max(ctx.Game.PowerAnywhereForEffect(c), 0) // a * too (CR 208.2a)
 				}
 			}
 			if power <= 0 {

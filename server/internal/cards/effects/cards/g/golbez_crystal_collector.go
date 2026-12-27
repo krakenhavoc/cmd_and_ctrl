@@ -72,6 +72,12 @@ func golbezReturnAndDrain(g *game.Game, item *game.StackItem) error {
 	if !found {
 		return nil
 	}
+	// The hand is a hidden zone, so its power is the one it had in the
+	// graveyard (CR 608.2h).
+	power := 0
+	if c, ok := g.LookupCardForEffect(id); ok {
+		power = g.PowerAnywhereForEffect(c)
+	}
 	if err := (effects.ReturnFromGraveyard{Target: id, Dest: game.ZoneHand}).Apply(ctx); err != nil {
 		return err
 	}
@@ -85,8 +91,8 @@ func golbezReturnAndDrain(g *game.Game, item *game.StackItem) error {
 	if p := g.PlayerByIDForEffect(c.Owner); p == nil || !p.Hand.Contains(id) {
 		return nil
 	}
-	if n := c.CurrentPower(); n > 0 {
-		return effects.EachOpponentLosesLife{N: n}.Apply(ctx)
+	if power > 0 {
+		return effects.EachOpponentLosesLife{N: power}.Apply(ctx)
 	}
 	return nil
 }

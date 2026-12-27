@@ -82,6 +82,6 @@ var gapB07SoulSeparatorTokens = effects.CardTail("then/gap-b07-soul-separator-to
 		return err
 	}
 	zombie := ctx.TextToken(effects.TokenCard("0/0 black Zombie"))
-	zombie.Power, zombie.Toughness = max(card.PowerForComparison(), 0), max(card.CurrentToughness(), 0)
+	zombie.Power, zombie.Toughness = max(ctx.Game.PowerAnywhereForEffect(card), 0), max(ctx.Game.ToughnessAnywhereForEffect(card), 0)
 	return ctx.Game.CreateTokenForEffect(o.Tail.Player, zombie, 1)
 })

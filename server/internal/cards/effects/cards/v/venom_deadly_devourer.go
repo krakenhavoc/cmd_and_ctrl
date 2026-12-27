@@ -56,7 +56,7 @@ var venomDeadlyDevourerExiled = effects.CardTail("exile-then/venom-deadly-devour
 	return effects.ReflexiveTrigger{
 		Label:  "Venom, Deadly Devourer — put X +1/+1 counters on target Symbiote",
 		Body:   venomDeadlyDevourerBody,
-		Params: game.EffectParams{Amount: exiled.CurrentToughness()},
+		Params: game.EffectParams{Amount: ctx.Game.ToughnessAnywhereForEffect(exiled)},
 	}.Apply(ctx)
 })
 

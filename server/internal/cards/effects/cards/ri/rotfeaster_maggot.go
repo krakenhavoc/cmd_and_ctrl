@@ -33,7 +33,7 @@ func init() {
 						}
 						tail := ctx.ItemTail(rotfeasterMaggotGain)
 						if c, found := g.LookupCardForEffect(t.ID); found {
-							tail.N = max(c.CurrentToughness(), 0)
+							tail.N = max(g.ToughnessAnywhereForEffect(c), 0)
 						}
 						return effects.ExileTarget{Target: t.ID, ThenTail: tail}.Apply(ctx)
 					}),
