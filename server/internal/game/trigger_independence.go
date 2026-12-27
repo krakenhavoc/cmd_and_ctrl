@@ -4634,7 +4634,9 @@ func tokenKeywordWatches(key string, keywords []string) []EventKind {
 // maker could cause. Those rows' event kinds are returned, and the
 // caller adds them to the item's tokenWatches, as it does a keyword
 // trigger's (#3013): the batch then asks if another item makes a
-// permanent leave.
+// permanent leave. It also allows a row that watches nothing but attack
+// declarations (tokenRowOnlyAttacks, #8657), which can't fire while the
+// batch resolves.
 //
 // The one static it allows is the token's own characteristic-defining
 // ability declared as StaticAbility.GraveyardCDA (Disa the Restless'
@@ -4655,6 +4657,9 @@ func tokenTemplateInert(key string, manual bool) (selfDies []EventKind, graveyar
 		graveyardCDA = true
 	}
 	for i := range d.Triggered {
+		if tokenRowOnlyAttacks(&d.Triggered[i]) {
+			continue
+		}
 		if !tokenRowOnlyOwnDeath(&d.Triggered[i]) {
 			return nil, false, false
 		}
@@ -4662,6 +4667,29 @@ func tokenTemplateInert(key string, manual bool) (selfDies []EventKind, graveyar
 	}
 	global, own := defBearsRules(d)
 	return selfDies, graveyardCDA, !global && !own
+}
+
+// tokenRowOnlyAttacks reports a token row that watches attack
+// declarations and nothing else, and is no state trigger: Gwaihir,
+// Greatest of the Eagles' Bird's "Whenever this creature attacks"
+// (#8657). EventAttack is emitted only as attackers are declared, a
+// turn-based action, never while an item resolves, and a creature put
+// onto the battlefield attacking was never declared (CR 508.3a, 508.4).
+// So the row can't trigger while the batch resolves, and nothing it does
+// later depends on the order. The one thing that triggers such a row
+// without a declaration is The Vast Scrier's resolution
+// (TriggerOwnAttackTriggersForEffect), an undescribed item that makes
+// its batch ask anyway, and it puts a card from a hand, not a token.
+func tokenRowOnlyAttacks(r *TriggeredAbility) bool {
+	if len(r.Watches) == 0 || r.State != "" {
+		return false
+	}
+	for _, k := range r.Watches {
+		if k != EventAttack {
+			return false
+		}
+	}
+	return true
 }
 
 // allGraveyardCDA reports statics that are each their own object's
