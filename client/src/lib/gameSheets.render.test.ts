@@ -18,6 +18,8 @@ import { PROTOCOL_VERSION, type CardView, type GameView, type PlayerView } from 
 import { session, type Session } from "./session";
 import { _resetForTests as resetDock, SHEET_HAND_WIDTH } from "./dock";
 import { _resetForTests as resetModals } from "./modalLayers";
+import { currentContext, currentHandlers } from "./shortcutRuntime";
+import { shortcutAvailability, type ShortcutID } from "./shortcuts";
 import { targeting, setConfirmHandler } from "./targeting";
 import { defaultSettings, settings } from "./settings";
 import { render, click, cleanup, flushSync } from "./test/render.svelte";
@@ -341,6 +343,23 @@ describe("the opening hand, as a dock sheet (decision 2)", () => {
     click(open);
     expect(open.getAttribute("aria-label")).toBe("close game log");
     expect(open.hasAttribute("aria-pressed")).toBe(false);
+  });
+
+  // The log button's tooltip gives its key to everyone at the table.
+  it("lets a spectator open the game log with its key, and nothing else", async () => {
+    const watching = playerSession();
+    watching.principal = { ...watching.principal, role: "spectator", player_id: undefined };
+    watching.playerID = undefined;
+    session.set(watching);
+    const c = await mountGame(table());
+    const on = (id: ShortcutID) => shortcutAvailability(id, currentContext()).enabled;
+    expect(on("toggleGameLog")).toBe(true);
+    for (const id of ["passPriority", "undo", "holdPriority", "toggleAutopass"] as const) {
+      expect(on(id), id).toBe(false);
+    }
+    currentHandlers().toggleGameLog!();
+    flushSync();
+    expect(c.querySelector('aside[aria-label="game log"]')).not.toBeNull();
   });
 
   it("asks for a wide sheet, so the seven cards are full size (#2200)", async () => {

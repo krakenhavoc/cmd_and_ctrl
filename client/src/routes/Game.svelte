@@ -3079,7 +3079,8 @@
   // enable / disable decision itself is shortcuts.shortcutAvailability.
   $effect(() => {
     setShortcutContext({
-      atTable: !!view && !!viewerID,
+      // A spectator has no seat, and the log's key is still theirs.
+      atTable: !!view && (!!viewerID || isSpectator),
       spectator: isSpectator,
       replaying,
       gameOver: gameEnded,
