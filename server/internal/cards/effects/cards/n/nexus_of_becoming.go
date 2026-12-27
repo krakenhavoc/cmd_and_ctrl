@@ -108,7 +108,5 @@ func nexusGolemExceptionAs(t *game.Card, golem string) {
 	}
 	line := strings.Join(append(append([]string(nil), super...), types...), " ")
 	t.TypeLine = line + " — " + strings.Join(subs, " ")
-	t.Power, t.Toughness = 3, 3
-	t.VariableToughness = false
-	t.PrintedPTKnown = true
+	t.SetCopyExceptionPT(3, 3)
 }

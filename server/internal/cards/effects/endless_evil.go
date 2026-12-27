@@ -69,9 +69,7 @@ func endlessEvilCopy(g *game.Game, item *game.StackItem) error {
 	if !ok {
 		return nil
 	}
-	tmpl.Power = 1
-	tmpl.Toughness = 1
-	tmpl.VariableToughness = false
+	tmpl.SetCopyExceptionPT(1, 1)
 	return CreateTokenCopies(NewContext(g, item), item.Controller, tmpl, 1)
 }
 

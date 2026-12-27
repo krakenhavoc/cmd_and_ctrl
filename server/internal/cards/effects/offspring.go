@@ -108,7 +108,5 @@ func offspringWasPaid(_ game.Event, source *game.Card, _ game.Characteristic, _ 
 // with it, because a fixed 1 is not a stand-in for a characteristic-
 // defining toughness however the original printed it (#683).
 func OffspringOneOne(t *game.Card) {
-	t.Power = 1
-	t.Toughness = 1
-	t.VariableToughness = false
+	t.SetCopyExceptionPT(1, 1)
 }

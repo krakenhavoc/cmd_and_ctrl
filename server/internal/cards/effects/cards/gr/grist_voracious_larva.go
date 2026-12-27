@@ -209,9 +209,7 @@ var gristMilledBlack = effects.CardTail("grist-the-plague-swarm/deathtouch-count
 // copiable colors, creature types and power and toughness (CR 707.9b). Its
 // other card types stay.
 func gristInsectCopyException(t *game.Card) {
-	t.Power, t.Toughness = 1, 1
-	t.VariableToughness = false
-	t.PrintedPTKnown = true
+	t.SetCopyExceptionPT(1, 1)
 	t.Colors = []string{"B", "G"}
 	if i := strings.Index(t.TypeLine, " — "); i >= 0 {
 		t.TypeLine = t.TypeLine[:i]

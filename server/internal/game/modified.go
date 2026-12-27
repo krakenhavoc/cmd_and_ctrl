@@ -132,7 +132,7 @@ func (g *Game) printedVersionLocked(c *Card) Characteristic {
 	if CatalogStaticAbilities == nil || c.faceDownPermanent() {
 		return base
 	}
-	for _, s := range CatalogStaticAbilities(catalogKeyOf(c)) {
+	for _, s := range c.withoutPTCDA(CatalogStaticAbilities(catalogKeyOf(c))) {
 		if s.Apply == nil {
 			continue
 		}

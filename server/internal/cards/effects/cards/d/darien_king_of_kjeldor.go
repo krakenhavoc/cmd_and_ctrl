@@ -37,10 +37,9 @@ import (
 //     arrive (CR 603.10 — the ability is independent of its source
 //     once it is on the stack).
 //
-// One trigger per damage EVENT. Two creatures connecting in the same
-// combat damage step are two events, so they are two triggers and two
-// separate questions, each for its own amount — which is what "that
-// many" means per instance.
+// One trigger each time you are dealt damage: two creatures connecting in
+// the same combat damage step are one trigger and one question, for the
+// total (CR 603.2c, ThatMuchDamage).
 //
 // No simplification.
 func init() {
@@ -49,7 +48,9 @@ func init() {
 		Name:         "Darien, King of Kjeldor",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventDealDamage},
+			Key:        "Darien, King of Kjeldor — you may create that many Soldiers",
+			AtBatchEnd: effects.ThatMuchDamage(),
+			Watches:    []game.EventKind{game.EventDealDamage},
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				_, ok := effects.B43YouWereDealtDamage(ev, source, g)
 				return ok

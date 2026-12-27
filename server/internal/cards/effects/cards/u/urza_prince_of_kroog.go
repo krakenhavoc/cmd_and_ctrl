@@ -60,8 +60,6 @@ func init() {
 // to its other types" (CR 707.9b): base 1/1, the creature type and the
 // Soldier subtype added.
 func tokenCopyIsASoldier(tok *game.Card) {
-	tok.Power, tok.Toughness = 1, 1
-	tok.VariableToughness = false
-	tok.PrintedPTKnown = true
+	tok.SetCopyExceptionPT(1, 1)
 	tok.TypeLine = effects.SocB19WithCreatureAndSubtypeInAddition(tok.TypeLine, "Soldier")
 }

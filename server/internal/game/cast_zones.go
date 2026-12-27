@@ -737,6 +737,12 @@ func permissionClaimOK(card Card, alt *AlternativeCost, grant *CastPermission) b
 	if grant.AltCostKey == "" && !grant.NamesPrice() {
 		return true
 	}
+	// #9064: "you may cast it" under a claim of its own (Mission Briefing):
+	// the card's own alternative costs may be paid too. A cast at the mana
+	// cost still claims the permission's offer.
+	if alt != nil && grant.atPrintedCost() {
+		return true
+	}
 	// #4680: "You may cast creature spells from your graveyard using
 	// their sneak abilities" opens the zone to a sneak claim of a
 	// creature spell, the card's own sneak or the granted one, and to

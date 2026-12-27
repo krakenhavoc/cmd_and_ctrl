@@ -107,9 +107,7 @@ var CoilingRebirthCopy = EnteredTail("blb/coiling-rebirth-copy", func(ctx *Conte
 		Copy: entered,
 		N:    1,
 		Except: func(tok *game.Card) {
-			tok.Power, tok.Toughness = 1, 1
-			tok.VariableToughness = false
-			tok.PrintedPTKnown = true
+			tok.SetCopyExceptionPT(1, 1)
 		},
 	}.Apply(ctx)
 })

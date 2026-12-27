@@ -2732,6 +2732,15 @@ type Card struct {
 	// "spells you cast that refer to artifacts or Contraptions in their
 	// rules text". Not a copiable value, for WarpText's reason.
 	ArtifactTextRef PrintedFact
+
+	// PTCDADropped is ColorCDADropped for power and toughness: a copy
+	// exception gave this object a specific size ("except it's 1/1"), so
+	// it did not take the copied object's ability that defines them (CR
+	// 707.9d, #9063). That ability is a catalog row found through the
+	// copied oracle ID, so the object has to say it lacks it. A copiable
+	// value; written by SetCopyExceptionPT and SetPowerToughness, read by
+	// withoutPTCDA, reset with ColorCDADropped.
+	PTCDADropped bool
 }
 
 // AddKnower marks `viewerID` as having seen this card. No-op for

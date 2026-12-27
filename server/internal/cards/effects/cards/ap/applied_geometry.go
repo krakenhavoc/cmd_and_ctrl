@@ -52,9 +52,7 @@ func appliedGeometryCopy(ctx *effects.Context) error {
 			Copy:       t.ID,
 			N:          1,
 			Except: func(tok *game.Card) {
-				tok.Power, tok.Toughness = 0, 0
-				tok.VariableToughness = false
-				tok.PrintedPTKnown = true
+				tok.SetCopyExceptionPT(0, 0)
 				tok.TypeLine = effects.SocB19WithCreatureAndSubtypeInAddition(tok.TypeLine, fractal)
 			},
 		}.Apply(ctx)
