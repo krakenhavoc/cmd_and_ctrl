@@ -64,7 +64,7 @@ func (p *Policy) castSweepLife(st *state, m legal.Move, card *protocol.CardView,
 	}
 	var lost []int
 	if p.cfg.PriceSweepDrains {
-		lost = append(lost, st.sweepDrainLoss(ps.sweeps, cp.XValue, p.cfg.DrainOthersOnly))
+		lost = append(lost, st.sweepDrainLoss(ps.sweeps, cp.XValue, ps.sweepSpares, p.cfg.DrainOthersOnly))
 	}
 	if p.cfg.PriceSweepOwnDeathLoss {
 		lost = append(lost, st.sweepOwnDeathLoss(ps.sweeps, cp.XValue, ps.sweepSpares))

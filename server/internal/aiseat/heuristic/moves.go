@@ -1063,7 +1063,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 					v -= dv
 					// #9044 (sweep_life_joined.go): with the life the row costs.
 					if p.cfg.PriceSweepDrains {
-						dv, refuse = p.joinedSweepLife(st, []int{moveLife(m)}, []int{st.sweepDrainLoss(ps.sweeps, cp.XValue, p.cfg.DrainOthersOnly)})
+						dv, refuse = p.joinedSweepLife(st, []int{moveLife(m)}, []int{st.sweepDrainLoss(ps.sweeps, cp.XValue, ps.sweepSpares, p.cfg.DrainOthersOnly)})
 						if refuse {
 							return suicideValue, "activate declined: the life it pays and its deaths' drains would take it below the floor"
 						}
