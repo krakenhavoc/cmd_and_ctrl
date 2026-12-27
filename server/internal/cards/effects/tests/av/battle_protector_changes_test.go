@@ -6,7 +6,6 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -16,35 +15,6 @@ import (
 // gets a new protector, chosen by its controller.
 
 const zealousConscriptsOracle = "1dae6f39-2cbd-485c-b190-017a26401fd4"
-
-// karsusProtectedBy puts an imported Invasion of Karsus onto the battlefield
-// under `owner`'s control with `protector` protecting it, and resolves its
-// entry trigger.
-func karsusProtectedBy(t *testing.T, g *game.Game, owner, protector *game.Player) uuid.UUID {
-	t.Helper()
-	id := enterKarsus(t, g, owner)
-	effectstest.AnswerProtectorPrompt(t, g, owner.ID, protector.ID)
-	effectstest.PassPriorityAroundTable(t, g)
-	return id
-}
-
-func enterKarsus(t *testing.T, g *game.Game, owner *game.Player) uuid.UUID {
-	t.Helper()
-	id := effectstest.ImportToHand(effectstest.SiegeRow(effects.InvasionOfKarsusOracleID, "Invasion of Karsus",
-		"Refraction Elemental", "{2}{R}{R}", "4", "Creature — Elemental", "4", "4"), owner)
-	if err := g.MoveCardByID(game.ZoneRef{Kind: game.ZoneHand, Owner: owner.ID}, game.ZoneRef{Kind: game.ZoneBattlefield}, id); err != nil {
-		t.Fatalf("move the Siege to the battlefield: %v", err)
-	}
-	return id
-}
-
-func seatsFromActive(g *game.Game) [4]*game.Player {
-	var out [4]*game.Player
-	for i := range out {
-		out[i] = g.Seats[(g.Turn.ActiveSeat+i)%len(g.Seats)]
-	}
-	return out
-}
 
 func protectorPromptFor(g *game.Game, battle uuid.UUID) *game.PendingChoice {
 	for _, c := range g.PendingChoices {
@@ -61,8 +31,8 @@ func canAttackBattle(g *game.Game, who, battle uuid.UUID) bool {
 
 func TestSiegeGetsANewProtectorWhenItsProtectorLeavesTheGame(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
-	s := seatsFromActive(g)
-	id := karsusProtectedBy(t, g, s[0], s[1])
+	s := effectstest.PlayersFromActive(g)
+	id := effectstest.KarsusProtectedBy(t, g, s[0], s[1])
 	if err := g.Concede(s[1].ID); err != nil {
 		t.Fatalf("Concede: %v", err)
 	}
@@ -92,8 +62,8 @@ func TestSiegeGetsANewProtectorWhenItsProtectorLeavesTheGame(t *testing.T) {
 // answer to it.
 func TestOpenProtectorPromptStopsOfferingAPlayerWhoLeft(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
-	s := seatsFromActive(g)
-	id := enterKarsus(t, g, s[0])
+	s := effectstest.PlayersFromActive(g)
+	id := effectstest.EnterKarsus(t, g, s[0])
 	if err := g.Concede(s[1].ID); err != nil {
 		t.Fatalf("Concede: %v", err)
 	}
@@ -112,9 +82,9 @@ func TestOpenProtectorPromptStopsOfferingAPlayerWhoLeft(t *testing.T) {
 // opponent again, so whoever was chosen stays, unless that was the owner.
 func TestSiegeStolenByItsProtectorGetsANewProtector(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
-	s := seatsFromActive(g)
+	s := effectstest.PlayersFromActive(g)
 	owner, thief := s[1], s[0]
-	id := karsusProtectedBy(t, g, owner, thief)
+	id := effectstest.KarsusProtectedBy(t, g, owner, thief)
 
 	effectstest.CastCatalogSpell(t, g, "Zealous Conscripts", "Creature — Human Warrior", zealousConscriptsOracle, nil)
 	effectstest.PassPriorityAroundTable(t, g)

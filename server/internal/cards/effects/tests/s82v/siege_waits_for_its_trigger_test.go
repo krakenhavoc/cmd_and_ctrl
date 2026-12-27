@@ -1,4 +1,4 @@
-package testsav
+package testss82v
 
 import (
 	"testing"
@@ -32,8 +32,8 @@ func offeredTransformedCast(g *game.Game, who uuid.UUID) bool {
 // taken off, with its defeated trigger on the stack.
 func karsusDefeated(t *testing.T, g *game.Game) (uuid.UUID, [4]*game.Player) {
 	t.Helper()
-	s := seatsFromActive(g)
-	id := karsusProtectedBy(t, g, s[0], s[1])
+	s := effectstest.PlayersFromActive(g)
+	id := effectstest.KarsusProtectedBy(t, g, s[0], s[1])
 	effectstest.AdvanceToMain(t, g)
 	g.WithWriteLock(func() {
 		if err := g.DealDamageToCreatureForEffect(uuid.Nil, id, 4); err != nil {
@@ -127,8 +127,8 @@ func TestSiegeWithItsTriggerCounteredGoesToTheGraveyard(t *testing.T) {
 // Siege as damage does.
 func TestVampireHexmageDefeatsASiege(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
-	s := seatsFromActive(g)
-	id := karsusProtectedBy(t, g, s[0], s[1])
+	s := effectstest.PlayersFromActive(g)
+	id := effectstest.KarsusProtectedBy(t, g, s[0], s[1])
 	effectstest.AdvanceToMain(t, g)
 	hex := effectstest.PushCatalogPermanent(g, s[0].ID, "Vampire Hexmage", "Creature — Vampire Shaman", vampireHexmageOracle, false)
 	if err := g.ActivateCatalogAbility(s[0].ID, hex, 0, game.ActivateAbilityParams{Targets: []game.TargetRef{{Kind: game.TargetCard, ID: id}}}); err != nil {
@@ -144,8 +144,8 @@ func TestVampireHexmageDefeatsASiege(t *testing.T) {
 // a token can't be cast.
 func TestDefeatedTokenCopyOfASiegeIsNotCast(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
-	s := seatsFromActive(g)
-	id := karsusProtectedBy(t, g, s[0], s[1])
+	s := effectstest.PlayersFromActive(g)
+	id := effectstest.KarsusProtectedBy(t, g, s[0], s[1])
 	effectstest.CastCatalogSpell(t, g, "Mythos of Illuna", "Sorcery", mythosOfIllunaOracle, []game.TargetRef{{Kind: game.TargetCard, ID: id}})
 	effectstest.PassPriorityAroundTable(t, g)
 	effectstest.AnswerProtectorPrompt(t, g, s[0].ID, s[1].ID)
