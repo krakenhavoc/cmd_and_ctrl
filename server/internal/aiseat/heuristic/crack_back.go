@@ -144,12 +144,15 @@ func (p *Policy) crackBackSwings(st *state, home []*protocol.CardView, skip map[
 			theirs = attackPumped(theirs)
 		}
 		theirs = st.activatedGrown(o.ID, theirs) // #7546 (crack_back_growth.go)
+		// #8716 (crack_back_tappers.go): what its tap rows tap can't block.
+		theirs, blockers := p.tappedHome(st, o.ID, theirs, home)
 		pool = append(pool, theirs...)
 		if team {
 			teamSwing = append(teamSwing, theirs...)
+			home = blockers // both of them tap before their one swing
 			continue
 		}
-		s, kills := p.crackSwingOf(st, theirs, home, weight, life, budget, cantLose)
+		s, kills := p.crackSwingOf(st, theirs, blockers, weight, life, budget, cantLose)
 		r.swings = append(r.swings, s)
 		if kills {
 			killers++

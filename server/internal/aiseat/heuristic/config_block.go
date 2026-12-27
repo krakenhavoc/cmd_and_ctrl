@@ -260,6 +260,12 @@ type BlockConfig struct {
 	// attacker as unblockable (crack_kills_menace.go, #8707). On in
 	// DefaultConfig; off in BaselineConfig.
 	CrackKillsMenacePairs bool
+	// CrackBackTapRows takes from the crack-back's blockers at home the
+	// creatures an opponent's activated "tap target creature" rows can
+	// tap before blocks, paid with its mana and its sacrifice fodder,
+	// the tokens it remakes on its turn included (crack_back_tappers.go,
+	// #8716). On in DefaultConfig; off in BaselineConfig.
+	CrackBackTapRows bool
 	// CrackBackFocus weighs each opponent in that crack-back by the
 	// chance it swings at the bot, raised when the bot is the lowest
 	// living seat and when the bot is attacking that opponent this
@@ -850,6 +856,8 @@ func blockDefaults(c *BlockConfig) {
 	c.CrackKillsGangTramplers = true
 	// #8707: and two blockers stop a menace attacker.
 	c.CrackKillsMenacePairs = true
+	// #8716: and a blocker an opponent can tap first doesn't block.
+	c.CrackBackTapRows = true
 	c.CrackBackFocus = true
 	// #7170 (goad_crack.go).
 	c.CrackBackReadsGoad = true
@@ -994,6 +1002,7 @@ func blockBaseline(c *BlockConfig) {
 	c.CrackBackTrample = false
 	c.CrackKillsGangTramplers = false
 	c.CrackKillsMenacePairs = false
+	c.CrackBackTapRows = false
 	c.CrackBackFocus = false
 	c.CrackBackReadsGoad = false
 	c.CrackBackTeamGrowth = false
