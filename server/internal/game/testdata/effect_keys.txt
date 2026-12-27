@@ -2474,6 +2474,7 @@ choose choose-cards/undercity-plague-sacrifice
 choose choose-cards/underrealm-lich-take
 choose choose-cards/unification-put-spacecraft
 choose choose-cards/untap-choice
+choose choose-cards/untap-choice-team
 choose choose-cards/untap-up-to-lands
 choose choose-cards/urenis-lair-pick
 choose choose-cards/uvilda-refine
