@@ -1548,6 +1548,14 @@
     return !viewerSeat.deck_imported;
   });
 
+  // The deck picker is for a seat the viewer still has. Once they have been
+  // removed it would cover the notice that says so (#8859), and it stays
+  // away after that is dismissed.
+  let seatGone = $state(false);
+  $effect(() => {
+    if ($removedNotice) seatGone = true;
+  });
+
   // Step-transition sound cues. Snapshot-driven, so we track the last
   // seen step and only fire on a real change; the initial snapshot (or
   // a reconnect rebuild) sets the baseline silently.
@@ -3686,7 +3694,7 @@
     {/if}
   </header>
 
-  {#if viewerNeedsDeck && !deckImportDismissed && viewerID}
+  {#if viewerNeedsDeck && !deckImportDismissed && viewerID && !seatGone}
     <ModalLayer />
     <div
       class="prompt-backdrop deck-import-modal-backdrop"

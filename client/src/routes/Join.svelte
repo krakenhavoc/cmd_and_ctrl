@@ -19,6 +19,10 @@
   import Icon from "../lib/components/Icon.svelte";
   import AgentChip from "../lib/components/AgentChip.svelte";
   import Page from "../lib/components/Page.svelte";
+  import { L } from "../lib/labels";
+
+  const DEAD_INVITE_REASON =
+    "The host may have replaced it, the table may be gone, or part of the link may be missing.";
 
   // Props carried from the route parser (lib/router.ts). The
   // `spectator` flag flips the page from a player join (claims a
@@ -66,15 +70,27 @@
   let preview = $state<GamePreview | null>(null);
   let previewError = $state("");
   let previewLoading = $state(false);
+  // deadLink: the server looked and this link opens nothing: a rotated or
+  // mistyped invite (401: this read needs no session, so it is about the
+  // invite), or a table that is not there (404). Joining
+  // would be refused the same way, so the page says so and offers no form
+  // (#8861). Any other failure is not an answer about the link, and the
+  // form stays.
+  let deadLink = $state(false);
   async function loadPreview(): Promise<void> {
     if (!inviteToken) return;
     previewLoading = true;
     previewError = "";
+    deadLink = false;
     try {
       preview = await previewGame(gameID, inviteToken);
     } catch (err) {
       preview = null;
-      previewError = err instanceof LobbyApiError ? err.message : "couldn't load the table";
+      deadLink = err instanceof LobbyApiError && (err.status === 401 || err.status === 404);
+      previewError =
+        err instanceof LobbyApiError
+          ? lobbyErrorMessage(err, "").replace(/^lobby: /, "")
+          : "couldn't reach the server";
     } finally {
       previewLoading = false;
     }
@@ -85,6 +101,8 @@
   const openSeats = $derived(Math.max(0, maxSeats - seated.length));
   const tableFull = $derived(preview !== null && !spectator && openSeats === 0);
   const tableStarted = $derived(preview !== null && !spectator && preview.game.state !== "lobby");
+  // An archived table refuses every way in (#5082).
+  const tableClosed = $derived(Boolean(preview?.game.archived_at));
   const seatName = (p: SeatInfo): string => p.display_name || p.name;
   const initials = (p: SeatInfo): string => seatName(p).trim().slice(0, 1).toUpperCase() || "?";
 
@@ -171,11 +189,11 @@
   {/snippet}
   {#snippet meta()}
     <div class="chips">
-      {#if preview?.game.state === "active"}
+      {#if preview?.game.state === "active" && !tableClosed}
         <span class="chip live"><i class="dot"></i> in progress</span>
       {:else if preview?.game.state === "ended"}
         <span class="chip">ended</span>
-      {:else}
+      {:else if !deadLink && !tableClosed}
         <span class="chip">lobby</span>
       {/if}
       {#if spectator}
@@ -183,7 +201,7 @@
       {/if}
       {#if preview}
         <span class="meta">
-          {seated.length} of {maxSeats} seats{preview.game.state === "lobby"
+          {seated.length} of {maxSeats} seats{preview.game.state === "lobby" && !tableClosed
             ? " · starts when everyone's deck is in"
             : ""}
         </span>
@@ -211,12 +229,15 @@
           </li>
         {/each}
         {#each Array.from({ length: openSeats }, (_, i) => i) as i (i)}
-          <li class="seat open" class:yours={!spectator && i === 0 && !tableStarted}>
+          <li
+            class="seat open"
+            class:yours={!spectator && i === 0 && !tableStarted && !tableClosed}
+          >
             <span class="sav open"></span>
             <div class="sinfo">
               <div class="sname dim">Open seat</div>
               <div class="sstat you">
-                {!spectator && i === 0 && !tableStarted ? "This one's yours" : "—"}
+                {!spectator && i === 0 && !tableStarted && !tableClosed ? "This one's yours" : "—"}
               </div>
             </div>
           </li>
@@ -230,6 +251,18 @@
           <Icon name="x" size={14} />
           <span>invite token missing from URL — ask your host to resend the link.</span>
         </p>
+      {:else if deadLink}
+        <p class="notice err" role="alert">
+          <Icon name="x" size={14} />
+          <span><strong>This link doesn't work.</strong> {DEAD_INVITE_REASON}</span>
+        </p>
+        <p class="help">Ask your host for a new one.</p>
+      {:else if tableClosed}
+        <p class="notice err" role="alert">
+          <Icon name="x" size={14} />
+          <span><strong>{L.gameClosed}</strong> Nobody can join it or watch it any more.</span>
+        </p>
+        <p class="help">Ask your host for a link to another table.</p>
       {:else if tableStarted}
         <!--
           #1475 (ADR 0044 decision 4): a table that has already
@@ -329,7 +362,7 @@
         {/if}
       {/if}
 
-      {#if previewError && !error}
+      {#if previewError && !error && !deadLink}
         <p class="help dim">
           Couldn't load the table ({previewError}) — you can still try to join.
         </p>
