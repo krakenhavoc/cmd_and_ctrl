@@ -668,10 +668,11 @@ async function isSeatRemovedResponse(res: Response): Promise<boolean> {
 // The server also answers 401 to an invite or reclaim link that opens
 // nothing. That is about the link, not the session it was sent with, so it
 // must not sign anybody out (#8908). The sentences are lobby.go's
-// ErrInvalidInvite and ErrInvalidReclaim; TestInviteRefusalWording pins them.
+// ErrInvalidInvite and ErrInvalidReclaim as refusalText sends them;
+// TestInviteRefusalWording pins them.
 const INVITE_REFUSALS: readonly unknown[] = [
-  "lobby: invalid invite token",
-  "lobby: invalid or expired reclaim link",
+  "invalid invite token",
+  "invalid or expired reclaim link",
 ];
 
 async function inviteRefusal(res: Response): Promise<string | null> {
