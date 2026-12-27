@@ -91,6 +91,13 @@ type GeneralConfig struct {
 	// changes nothing. On in DefaultConfig; off in BaselineConfig and the
 	// arena's `heuristic-without:StarAware`.
 	StarAware bool
+	// EmperorSweepRange prices a wipe at a table with limited ranges of
+	// influence by what it can reach (emperor_range.go, #8523): CR 801.10
+	// spares every permanent whose controller is out of the caster's
+	// range, so it is no part of the wipe's price. Inert at every other
+	// table. On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:EmperorSweepRange`.
+	EmperorSweepRange bool
 	// TeamLosses, with TeamAware, prices what a move costs the bot's
 	// teammate as a cost to the bot (team_losses.go, data119): removal,
 	// damage, a "you may destroy", a harmful counter and a shrink until
@@ -649,6 +656,8 @@ func generalDefaults(c *GeneralConfig) {
 	c.TeamRace = true
 	c.EmperorAware = true
 	c.StarAware = true
+	// #8523: and a wipe is priced by what its range reaches.
+	c.EmperorSweepRange = true
 	// data119: and the teammate's losses are the bot's.
 	c.TeamLosses = true
 	// #8643: and so are those its own triggers cause.
@@ -766,6 +775,7 @@ func generalBaseline(c *GeneralConfig) {
 	c.TeamRace = false
 	c.EmperorAware = false
 	c.StarAware = false
+	c.EmperorSweepRange = false
 	c.TeamLosses = false
 	c.TeamTriggerLosses = false
 	c.BaitPassesWaitTest = false
