@@ -4592,7 +4592,7 @@
     gap: 8px;
   }
   .crumb b {
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-weight: 400;
   }
   .mono {
@@ -4877,7 +4877,7 @@
   }
   .board-failed p {
     margin: 0 0 10px;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     line-height: 1.45;
   }
   .board-failed-detail {
@@ -4901,7 +4901,7 @@
     font-size: 0.85rem;
   }
   .muted {
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .centered {
     text-align: center;
@@ -4951,7 +4951,7 @@
     letter-spacing: 0.14em;
     text-transform: uppercase;
     font-weight: 700;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -5286,7 +5286,7 @@
     text-transform: uppercase;
     letter-spacing: 0.12em;
     font-size: 0.75em;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-weight: 700;
   }
   .life-history-close {

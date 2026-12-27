@@ -1065,7 +1065,7 @@
     text-align: center;
     font-family: var(--font-mono);
     font-size: 10px;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .row-thumb {
     flex: 0 0 auto;
@@ -1116,7 +1116,7 @@
     font-size: 9px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .waiting ul {
     list-style: none;

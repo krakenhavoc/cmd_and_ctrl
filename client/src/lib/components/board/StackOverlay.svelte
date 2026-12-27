@@ -469,7 +469,7 @@
     border-radius: 6px;
     border: 1px solid var(--border);
     background: var(--surface-raised);
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     cursor: pointer;
   }
   .reset-pos:hover,
@@ -489,7 +489,7 @@
     font-size: 10px;
     text-transform: uppercase;
     letter-spacing: 0.14em;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-weight: 700;
     flex: 0 0 auto;
     display: inline-flex;
@@ -503,7 +503,7 @@
   }
   .hint {
     font-size: 11px;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -653,7 +653,7 @@
     font-size: 9px;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     border: 1px solid var(--border);
     border-radius: 999px;
     padding: 1px 6px;

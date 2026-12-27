@@ -848,7 +848,7 @@
     font-size: 9.5px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     padding: 8px 10px 4px;
   }
   .mi {

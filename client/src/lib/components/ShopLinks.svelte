@@ -97,7 +97,7 @@
   }
   .compact .lead {
     font-weight: 500;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .compact a {
     font-weight: 600;

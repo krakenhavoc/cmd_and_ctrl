@@ -1304,7 +1304,7 @@
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.04em;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .sr-only {
     position: absolute;
@@ -1491,7 +1491,7 @@
     padding: 0;
     border: 0;
     background: transparent;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-size: 11px;
     line-height: 1;
     cursor: pointer;
@@ -1595,7 +1595,7 @@
   .tag.range {
     margin-top: 0;
     margin-bottom: 2px;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .tag.range.attackable {
     color: var(--danger);

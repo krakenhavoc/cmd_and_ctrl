@@ -409,7 +409,7 @@
     font-weight: 700;
     letter-spacing: 0.04em;
     white-space: nowrap;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .next-extra {
     opacity: 0.75;
@@ -488,7 +488,7 @@
     letter-spacing: 0.06em;
     text-transform: uppercase;
     white-space: nowrap;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     transition: color 160ms var(--ease);
   }
   .phase-group.current-phase .phase-caption {
@@ -580,7 +580,7 @@
   }
 
   .no-priority {
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-weight: 500;
     letter-spacing: 0;
     text-transform: none;
