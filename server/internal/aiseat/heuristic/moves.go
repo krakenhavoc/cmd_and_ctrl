@@ -1885,6 +1885,10 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 			// #7697: a team-pump sorcery that adds nothing is worth
 			// nothing, in place of the proxy (finisher_payment.go).
 			reason = "cast team pump"
+		} else if p.signaturePumpShortOfKill(st, card, cp.FromZone) {
+			// #8615 (signature_spell_pump.go): nor has a signature
+			// spell's team pump short of a kill, which spends no card.
+			reason = "cast team pump"
 		} else if !giftOnly {
 			// judged52: a spell that only helps another player's
 			// permanents keeps none of its own value (helpful_cast_pick.go).

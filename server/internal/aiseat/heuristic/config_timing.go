@@ -119,6 +119,14 @@ type TimingConfig struct {
 	// (signature_spell_hold.go, #8522). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-nosigwait`.
 	SignatureSpellWaits bool
+	// SignaturePumpAtItsAttack prices a cast from the command zone of an
+	// Oathbreaker deck's team-pump signature spell (Overrun), declaring
+	// nothing else priced, at the attack it adds without the mana-value
+	// proxy, unless it is lethal: the spell spends no card, and each cast
+	// adds {2} to the next (signature_spell_pump.go, #8615). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:SignaturePumpAtItsAttack`.
+	SignaturePumpAtItsAttack bool
 	// EndStepDrawLadder makes the main-phase hold of an X draw (Pull
 	// from Tomorrow) weigh each X it could be held at beside the best
 	// development the rest of the mana casts, and develop first when
@@ -474,6 +482,8 @@ func timingDefaults(c *TimingConfig) {
 	// #8522: an Oathbreaker's face-only signature spell waits for the
 	// end step before the bot's turn too.
 	c.SignatureSpellWaits = true
+	// #8615: and its team-pump signature spell is cast for its attack.
+	c.SignaturePumpAtItsAttack = true
 	// #6770: the held draw's X leaves room for development.
 	c.EndStepDrawLadder = true
 	// #6593: the end step's cast of a held draw is worth more than
@@ -581,6 +591,7 @@ func timingBaseline(c *TimingConfig) {
 	c.HoldUpMana = false
 	c.HoldDrawsForEndStep = false
 	c.SignatureSpellWaits = false
+	c.SignaturePumpAtItsAttack = false
 	c.EndStepDrawLadder = false
 	c.EndStepDrawRoom = false
 	c.HoldSelectionForEndStep = false
