@@ -1,8 +1,6 @@
 package cardsso
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -17,8 +15,7 @@ import (
 //
 // The count is read as the ability resolves (CR 608.2b): each Attraction
 // once however many times it was visited (AttractionsVisitedThisTurn).
-// The tokens attack the player or permanent Squirrel Squatters attacked,
-// read off the attack event at trigger time (CR 506.4), and were never
+// Its controller chooses what each token attacks, and the tokens were never
 // declared as attackers (CR 508.4).
 //
 // No simplification.
@@ -29,27 +26,11 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEntersOpenAnAttraction("Squirrel Squatters"),
-			{
-				Watches:   []game.EventKind{game.EventAttack},
-				AppliesTo: effects.ThisAttacked,
-				Key:       "Squirrel Squatters — create a tapped and attacking Squirrel for each Attraction you've visited this turn",
-				Build: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {
-					item := game.NewTriggeredItem(source, "Squirrel Squatters — create a tapped and attacking Squirrel for each Attraction you've visited this turn")
-					item.Params.Player = effects.B17DefendingPlayer(g, ev)
-					return item
-				},
-				Effect: func(g *game.Game, item *game.StackItem) error {
-					defender := item.Params.Player
-					n := effects.AttractionsVisitedThisTurn(g, item.Controller)
-					if defender == uuid.Nil || n == 0 {
-						return nil
-					}
-					tmpl := effects.TokenCard("1/1 green Squirrel")
-					tmpl.Tapped = true
-					tmpl.AttackingTarget = defender
-					return effects.CreateToken{Controller: item.Controller, Template: tmpl, N: n}.Apply(effects.NewContext(g, item))
-				},
-			},
+			effects.WheneverThisAttacks("Squirrel Squatters — create a tapped and attacking Squirrel for each Attraction you've visited this turn",
+				func(g *game.Game, item *game.StackItem) error {
+					return effects.TappedAttackingTokensOfYourChoice(effects.NewContext(g, item), "Squirrel Squatters",
+						effects.TokenCard("1/1 green Squirrel"), effects.AttractionsVisitedThisTurn(g, item.Controller))
+				}),
 		},
 	})
 }

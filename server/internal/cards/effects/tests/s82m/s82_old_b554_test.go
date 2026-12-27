@@ -385,7 +385,7 @@ func TestOldB554MilitiasPridePaidMakesTheTokenAttackThePlayerTheCreatureAttacked
 	if !oldB554PayIfAsked(t, g, me, "W", true) {
 		t.Fatal("no {W} offer")
 	}
-	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.PassAndSettleAttackSplit(t, g, me.ID)
 	toks := oldB554TokensOf(g, me.ID, "Kithkin Soldier")
 	if len(toks) != 1 {
 		t.Fatalf("%d Kithkin Soldier tokens, want 1", len(toks))

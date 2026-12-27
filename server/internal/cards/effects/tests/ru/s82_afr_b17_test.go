@@ -112,7 +112,7 @@ func TestAFRB17DenAnimatesAndItsAttackMakesATappedAttackingGoblin(t *testing.T) 
 		t.Errorf("subtypes %v colours %v, want a red Goblin", c.Effective().Subtypes, c.EffectiveColors())
 	}
 	effectstest.DeclareAttack(t, g, opp.ID, den)
-	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.PassAndSettleAttackSplit(t, g, me.ID)
 	tokens := 0
 	for _, bc := range g.Battlefield.Cards {
 		if bc.IsToken() && bc.Name == "Goblin" && bc.Controller == me.ID {
