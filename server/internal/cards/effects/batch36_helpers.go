@@ -293,16 +293,13 @@ func BounceChosenTarget(g *game.Game, item *game.StackItem) error {
 	return BounceToHand{Target: id}.Apply(ctx)
 }
 
-// b36CounterOnChosenAnimal is Animal Sanctuary's body: a +1/+1
-// counter on the announced permanent, if still legal.
-func B36CounterOnChosenAnimal(g *game.Game, item *game.StackItem) error {
-	ctx := NewContext(g, item)
-	id, ok := B16FirstLegalTargetCard(ctx)
-	if !ok {
-		return nil
-	}
-	return AddCounter{Target: id, Kind: game.CounterPlusOne, N: 1}.Apply(ctx)
-}
+// B36CounterOnChosenAnimal is Animal Sanctuary's body: a +1/+1
+// counter on the announced permanent, if still legal. A Do of
+// CounterOnChosenTarget, which does the same (the first legal card
+// target gets the counter), so a triggered row built on it declares
+// game.FootprintCounterOnTargets and the trigger-order check can read it
+// (Deeproot Elite beside Topography Tracker's Map, trig113 audit).
+var B36CounterOnChosenAnimal = Do(CounterOnChosenTarget{Kind: game.CounterPlusOne, N: 1})
 
 // b36TapChosenCreature is Lossarnach Captain's entry body: the
 // announced creature, if still legal, is tapped.

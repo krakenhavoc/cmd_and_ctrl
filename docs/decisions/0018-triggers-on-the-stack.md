@@ -9201,3 +9201,26 @@ No snapshot, wire or closure-field change.
   with Warmonger still ask for another reason: "Something else in play is keeping track of Mirko", not examined here.
 
 **Back-out.** Dropping `NextSpell` from `playerStaticReadable` brings the prompts back.
+
+## Amendment 2026-12-27 — "a +1/+1 counter on target …" rows built on B36CounterOnChosenAnimal declare their step (trig113 audit) · Accepted · S75
+
+The trig113 audit (24 precon-table games, seeds 11300000–11300503) found Deeproot Elite's "put a +1/+1 counter on target
+Merfolk you control" asking beside Topography Tracker's Map (seed 11300101, turn 5): *"The game can't yet compare
+Deeproot Elite's trigger with the others"*. Its body, `effects.B36CounterOnChosenAnimal`, shared by 29 card files, was
+a closure that does exactly what `CounterOnChosenTarget{+1/+1, 1}` does: the first card target still legal gets the
+counter (CR 608.2b).
+
+1. **The helper is a Do.** `B36CounterOnChosenAnimal` is now `Do(CounterOnChosenTarget{Kind: +1/+1, N: 1})`, so every
+   triggered row built on it declares `FootprintCounterOnTargets` and is read like Strixhaven Rivalry's (#8089).
+   Activated abilities and spells that use it resolve the same way.
+2. **Deeproot Elite's filter as data.** Its row declares `EntryWatch{Subtypes: Merfolk, YourControl}`, so a Map or a
+   Clue entering doesn't make it a reactor. `TestEntryWatchRowsMatchOnlyTheirFilter` holds it to that.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_counter_on_chosen_trig113_test.go`: the helper is a Do of one step; five rows
+  declare the step; Topography Tracker entering beside Deeproot Elite gives no prompt, one Map and one counter.
+
+**Back-out.** Restoring the closure brings the prompts back.
