@@ -1,0 +1,3 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-27T10:21:38Z,arena-pressure,ad95f922e7bf,commander,4,48,0,heuristic heuristic heuristic heuristic (roll-up 128 build; it predates the tally and wrote no line)
+2026-12-27T10:21:38Z,arena-pressure,ad95f922e7bf,commander,4,48,0,random heuristic heuristic heuristic (roll-up 128 build; it predates the tally and wrote no line)
