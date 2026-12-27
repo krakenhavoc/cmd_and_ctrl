@@ -1344,8 +1344,10 @@ export class GameClient {
         // client saw. `highestSeq` here is still the PRE-this-frame
         // watermark (it is not reset on open any more, see the "open"
         // listener above), so it is exactly "the highest seq this
-        // client held" the owner decision asks for.
-        if (generationChanged && p.seq < this.highestSeq) {
+        // client held" the owner decision asks for. It is compared with
+        // where the table came back, not where it is now: whoever
+        // reconnected first may have played on past it already.
+        if (generationChanged && (p.restored_seq ?? p.seq) < this.highestSeq) {
           this.raiseRewindNotice();
         }
         this.generation = p.generation;

@@ -907,6 +907,28 @@ describe("#523 — restore generation", () => {
     expect(get(client.rewindNotice)).toBeNull();
   });
 
+  it("fires the toast when others have played past the seq this client held", () => {
+    const { client, socket } = connected();
+    const frame = (seq: number, generation: number, restored_seq: number) =>
+      JSON.stringify({
+        v: PROTOCOL_VERSION,
+        kind: "snapshot",
+        id: "frame-" + seq,
+        payload: { seq, generation, restored_seq, game: minimalView(seq) },
+      });
+
+    // Held 50; the server came back at 45 and is at 60 by now.
+    socket.emit("message", { data: snapshotFrame(50, 1) });
+    socket.emit("message", { data: frame(60, 2, 45) });
+    expect(get(client.lastSeq)).toBe(60);
+    expect(get(client.rewindNotice)?.message).toBe(REWIND_NOTICE);
+
+    // Came back at exactly what this client had: nothing was lost.
+    client.rewindNotice.set(null);
+    socket.emit("message", { data: frame(70, 3, 60) });
+    expect(get(client.rewindNotice)).toBeNull();
+  });
+
   it("still ignores a lower seq within an UNCHANGED generation (today's guard)", () => {
     const { client, socket } = connected();
 
