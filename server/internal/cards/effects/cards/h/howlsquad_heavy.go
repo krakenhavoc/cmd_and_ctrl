@@ -45,7 +45,8 @@ func init() {
 }
 
 // howlsquadHeavyToken creates the 1/1 red Goblin and pins "attacks this
-// combat if able" to that one token (the haste is the static's).
+// combat if able" to it, or to each token a doubler made (the haste is the
+// static's).
 func howlsquadHeavyToken(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
 	cursor := effects.B25LastEventSeq(g)
@@ -53,12 +54,14 @@ func howlsquadHeavyToken(g *game.Game, item *game.StackItem) error {
 		return err
 	}
 	for _, token := range effects.B27TokensCreatedByAfter(g, item.Controller, cursor) {
-		return effects.ScopedEffectFor{
+		if err := (effects.ScopedEffectFor{
 			Target:   token,
 			Mods:     []game.Mod{game.AddAttackRequirementMod(uuid.Nil)},
 			Duration: effects.DurationUntilEndOfTurn(ctx),
 			Label:    "Howlsquad Heavy — the token attacks this combat if able",
-		}.Apply(ctx)
+		}).Apply(ctx); err != nil {
+			return err
+		}
 	}
 	return nil
 }

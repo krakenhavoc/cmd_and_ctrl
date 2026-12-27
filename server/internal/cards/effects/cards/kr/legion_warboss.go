@@ -49,7 +49,7 @@ func init() {
 }
 
 // legionWarbossToken creates the 1/1 red Goblin and pins the printed
-// clause to that ONE token: haste and "attacks this combat if able",
+// clause to that token, or to each one a doubler made: haste and "attacks this combat if able",
 // both until end of turn (ScopedEffectFor, not a static — see the
 // card comment).
 func legionWarbossToken(g *game.Game, item *game.StackItem) error {
@@ -58,18 +58,15 @@ func legionWarbossToken(g *game.Game, item *game.StackItem) error {
 	if err := (effects.CreateToken{Template: effects.RedGoblinToken(), N: 1}).Apply(ctx); err != nil {
 		return err
 	}
-	tokens := effects.B27TokensCreatedByAfter(g, item.Controller, cursor)
-	if len(tokens) == 0 {
-		return nil
-	}
-	token := tokens[0]
-	if err := (effects.ScopedEffectFor{
-		Target:   token,
-		Mods:     []game.Mod{game.AddKeywordsMod("haste"), game.AddAttackRequirementMod(uuid.Nil)},
-		Duration: effects.DurationUntilEndOfTurn(ctx),
-		Label:    "Legion Warboss — the token has haste and attacks this combat if able",
-	}).Apply(ctx); err != nil {
-		return err
+	for _, token := range effects.B27TokensCreatedByAfter(g, item.Controller, cursor) {
+		if err := (effects.ScopedEffectFor{
+			Target:   token,
+			Mods:     []game.Mod{game.AddKeywordsMod("haste"), game.AddAttackRequirementMod(uuid.Nil)},
+			Duration: effects.DurationUntilEndOfTurn(ctx),
+			Label:    "Legion Warboss — the token has haste and attacks this combat if able",
+		}).Apply(ctx); err != nil {
+			return err
+		}
 	}
 	return nil
 }
