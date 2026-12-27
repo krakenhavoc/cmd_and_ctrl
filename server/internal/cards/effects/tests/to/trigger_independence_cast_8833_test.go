@@ -181,6 +181,24 @@ func attack8838(t *testing.T, names ...string) (*game.Game, *game.Player, *game.
 	return g, me, settle8833(t, g)
 }
 
+// Rows on their own source: a sacrifice, a return to hand and a tap, and
+// the shared Eventide helpers.
+func TestThe8833OwnSourceRowsDoNotAsk(t *testing.T) {
+	noAsk8833(t, "Creature — Bear", map[string]string{"Jalira's Showroom": "Artifact"}, "Ogre Recluse")
+	noAsk8833(t, "Sorcery", nil, "Illusory Demon", "Jackalope Herd", "Ogre Recluse", "Cinder Pyromancer", "Voracious Hatchling")
+	for _, n := range []string{"Skittering Horror", "Skittering Skirge", "Skittering Monstrosity"} {
+		g, me := board8833(t, nil, n, "Beast Whisperer")
+		if asked := cast8833(t, g, me, "Creature — Bear"); asked != nil {
+			t.Errorf("%s asked: %q", n, asked.TriggerOrderWhy)
+		}
+		for _, c := range g.Battlefield.Cards {
+			if c.Name == n {
+				t.Errorf("%s is still on the battlefield", n)
+			}
+		}
+	}
+}
+
 func TestThe8838PairsDoNotAsk(t *testing.T) {
 	merfolk := "Creature — Merfolk Wizard"
 	t.Run("Deeproot Waters beside Merrow Reejerey", func(t *testing.T) {

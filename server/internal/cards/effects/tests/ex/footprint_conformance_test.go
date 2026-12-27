@@ -541,7 +541,10 @@ var footprintConformanceCases = map[string]conformanceCase{
 		effectstest.PushCatalogPermanent(g, me.ID, "Forest", "Basic Land — Forest", "", false)
 		effectstest.PushBattlefieldCreature(g, g.Seats[1].ID)
 	}, setup: conformanceTapAll},
-	"Loot": {step: effects.Loot{Draw: 1}},
+	"SacrificeThisPermanent": {step: effects.SacrificeThisPermanent{}},
+	"ReturnThisToHand":       {step: effects.ReturnThisToHand{}},
+	"TapThis":                {step: effects.TapThis{}},
+	"Loot":                   {step: effects.Loot{Draw: 1}},
 	"RemoveFromThis": {step: effects.RemoveFromThis{Kind: game.CounterMinusOne}, setup: func(t *testing.T, g *game.Game, _ *game.Player, src uuid.UUID) {
 		if err := g.AddCounterForEffect(src, game.CounterMinusOne, 1); err != nil {
 			t.Fatal(err)

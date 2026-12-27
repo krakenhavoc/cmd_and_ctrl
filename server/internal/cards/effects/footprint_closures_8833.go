@@ -265,7 +265,9 @@ func (UntapNonlandPermanentsYouControl) Footprint() (game.FootprintStep, bool) {
 // Conduit). As a "you may" row's step it is the whole "yes".
 type Loot struct{ Draw int }
 
-func (s Loot) Apply(ctx *Context) error { return B16DrawThenDiscard(ctx.Game, ctx.Item, s.Draw) }
+func (s Loot) Apply(ctx *Context) error {
+	return DrawThenDiscard(ctx.Game, ctx.Controller(), ctx.Source(), s.Draw, 1, "")
+}
 
 func (s Loot) Footprint() (game.FootprintStep, bool) {
 	return game.FootprintStep{Kind: game.FootprintLoot, N: s.Draw}, s.Draw > 0
@@ -281,4 +283,35 @@ func (s RemoveFromThis) Apply(ctx *Context) error {
 
 func (s RemoveFromThis) Footprint() (game.FootprintStep, bool) {
 	return game.FootprintStep{Kind: game.FootprintRemoveCounterFromSource, N: 1, Counter: s.Kind}, s.Kind != ""
+}
+
+// SacrificeThisPermanent is "sacrifice this creature" (Illusory Demon),
+// while it is still the object that triggered (CR 400.7).
+type SacrificeThisPermanent struct{}
+
+func (SacrificeThisPermanent) Apply(ctx *Context) error { return SacrificeThisIfStillHere(ctx) }
+
+func (SacrificeThisPermanent) Footprint() (game.FootprintStep, bool) {
+	return game.FootprintStep{Kind: game.FootprintSacrificeSource}, true
+}
+
+// ReturnThisToHand is "return this creature to its owner's hand"
+// (Jackalope Herd), while it is still the object that triggered.
+type ReturnThisToHand struct{}
+
+func (ReturnThisToHand) Apply(ctx *Context) error {
+	return S82OldB744ReturnThisToHand(ctx.Game, ctx.Item)
+}
+
+func (ReturnThisToHand) Footprint() (game.FootprintStep, bool) {
+	return game.FootprintStep{Kind: game.FootprintReturnSourceToHand}, true
+}
+
+// TapThis is "tap this creature" (Ogre Recluse).
+type TapThis struct{}
+
+func (TapThis) Apply(ctx *Context) error { return TapTarget{Target: ctx.Source()}.Apply(ctx) }
+
+func (TapThis) Footprint() (game.FootprintStep, bool) {
+	return game.FootprintStep{Kind: game.FootprintTapSource}, true
 }

@@ -322,6 +322,12 @@ const (
 	// end of turn, neither number negative (Silverquill Apprentice,
 	// #8833). Recorded as a pump, like FootprintPumpObject.
 	FootprintPumpTargets FootprintKind = "pump_targets"
+	// FootprintReturnSourceToHand and FootprintTapSource: the item's
+	// source goes to its owner's hand (Jackalope Herd), or is tapped
+	// (Ogre Recluse, #8833), as FootprintReturnToHandTargets and
+	// FootprintTapTargets do to a target.
+	FootprintReturnSourceToHand FootprintKind = "return_source_to_hand"
+	FootprintTapSource          FootprintKind = "tap_source"
 	// FootprintUntapTargets: each of the item's targets untaps.
 	FootprintUntapTargets FootprintKind = "untap_targets"
 	// FootprintTapOrUntapTargets: the controller taps or untaps each of the
@@ -3167,7 +3173,7 @@ func footprintReveals(steps []FootprintStep) bool {
 			FootprintInvestigate, FootprintMonarch, FootprintHeadChef, FootprintPumpSource, FootprintPumpObject,
 			FootprintScheduleForEventCard, FootprintKeywordOnSubject, FootprintUntapSource, FootprintRestrictSource, FootprintTapTargets, FootprintCondition,
 			FootprintUntapLandsYouControl, FootprintUntapCounteredYouControl, FootprintUntapNonlandYouControl, FootprintDamageTargetPlayer, FootprintDamageCaster, FootprintCasterLosesLife,
-			FootprintPumpTargets, FootprintUntapTargets, FootprintTapOrUntapTargets, FootprintAlterTargets, FootprintExileDeadCardWithSource, FootprintExileDiscardedCard, FootprintExileEventAttacker,
+			FootprintPumpTargets, FootprintUntapTargets, FootprintTapOrUntapTargets, FootprintAlterTargets, FootprintReturnSourceToHand, FootprintTapSource, FootprintExileDeadCardWithSource, FootprintExileDiscardedCard, FootprintExileEventAttacker,
 			FootprintWardTax, FootprintAddMana, FootprintEventAttackerDamagesController, FootprintProliferate,
 			FootprintPumpOtherAttackers, FootprintSubjectDamagesTarget,
 			FootprintSwitchTargetsPT, FootprintBasePTTargets, FootprintExileDeadCard,
@@ -3207,7 +3213,7 @@ func footprintDecides(steps []FootprintStep) bool {
 			FootprintPumpSource, FootprintPumpObject, FootprintScheduleForEventCard, FootprintKeywordOnSubject,
 			FootprintManifest, FootprintImpulseExile, FootprintUntapSource, FootprintRestrictSource, FootprintTapTargets, FootprintCondition,
 			FootprintUntapLandsYouControl, FootprintUntapCounteredYouControl, FootprintUntapNonlandYouControl, FootprintDamageTargetPlayer, FootprintDamageCaster, FootprintCasterLosesLife,
-			FootprintPumpTargets, FootprintUntapTargets, FootprintTapOrUntapTargets, FootprintAlterTargets, FootprintExileDeadCardWithSource, FootprintExileDiscardedCard, FootprintDamagedPlayerMills,
+			FootprintPumpTargets, FootprintUntapTargets, FootprintTapOrUntapTargets, FootprintAlterTargets, FootprintReturnSourceToHand, FootprintTapSource, FootprintExileDeadCardWithSource, FootprintExileDiscardedCard, FootprintDamagedPlayerMills,
 			FootprintExileEventAttacker, FootprintEventAttackerDamagesController, FootprintExileBottomEachOpponent,
 			FootprintPumpOtherAttackers, FootprintSubjectDamagesTarget,
 			FootprintSwitchTargetsPT, FootprintBasePTTargets, FootprintExileDeadCard,
@@ -3863,6 +3869,11 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		return g.addTargetDamageLocked(a, t, s.N, targets)
 	case FootprintPumpTargets, FootprintUntapTargets, FootprintTapOrUntapTargets, FootprintAlterTargets:
 		return g.addTargetsLocked(a, s, targets)
+	case FootprintReturnSourceToHand, FootprintTapSource:
+		s.Kind = map[FootprintKind]FootprintKind{
+			FootprintReturnSourceToHand: FootprintReturnToHandTargets, FootprintTapSource: FootprintTapTargets}[s.Kind]
+		a.reads[t.SourceCardID] = true
+		return g.addFootprintStepLocked(a, t, s, []uuid.UUID{t.SourceCardID})
 	case FootprintLoot:
 		return g.addLootLocked(a, t, s)
 	case FootprintExileDiscardedCard:

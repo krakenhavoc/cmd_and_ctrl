@@ -22,9 +22,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventCast, effects.YouCast(effects.Creature()), "Skittering Horror — sacrifice it",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.SacrificePermanent{Target: item.SourceCardID}.Apply(effects.NewContext(g, item))
-				}),
+				effects.Do(effects.SacrificeThisPermanent{})),
 		},
 	})
 }
