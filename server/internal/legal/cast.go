@@ -1539,7 +1539,7 @@ func (e *enumerator) castMovesPayingOptional(card game.Card, from string, perm *
 	}
 
 	total := e.opts.MaxExpansionPerSource
-	emit := e.castMoveEmitter(g, card, from, offer, optional, chosen, giftTo, altOpponent, teamIDs, conspireIDs, blightIDs, revealIDs, beholdType, exileIDs, returnIDs, handExile, exileCardIDs, branch, addCost, spend)
+	emit := e.castMoveEmitter(g, card, cardSpec, from, offer, optional, chosen, giftTo, altOpponent, teamIDs, conspireIDs, blightIDs, revealIDs, beholdType, exileIDs, returnIDs, handExile, exileCardIDs, branch, addCost, spend)
 	// #1013: the first announcement the expansion makes, kept so the
 	// ALTERNATIVE cost payments can be offered against it below.
 	var first *announcedCast
@@ -2106,6 +2106,7 @@ type castEmitter func(altPaid []uuid.UUID, modes []int, targets []game.TargetRef
 func (e *enumerator) castMoveEmitter(
 	g *game.Game,
 	card game.Card,
+	cardSpec *game.TargetSpec,
 	from string,
 	offer *game.AlternativeCost,
 	optional []game.AdditionalCost,
@@ -2338,7 +2339,7 @@ func (e *enumerator) castMoveEmitter(
 			AnswersNow: e.answerWindow().buriedTargetVerdict(targets, e.answerWindow().ownDeclareIdleVerdict(e.answerWindow().ownTriggerVerdict(targets, ownPurpose.Targets, false,
 				e.answerWindow().ownStackOnlyVerdict(targets, ownPurpose.Targets,
 					e.answerWindow().handSizeVerdict(card.InstanceID,
-						e.answerWindow().combatTargetVerdict(targets, ownPurpose.Targets, answers.Has(game.AnswerRemove),
+						e.answerWindow().combatTargetVerdict(targets, ownPurpose.Targets, pickedUnder{cardSpec, modeSpec, modes}, answers.Has(game.AnswerRemove),
 							e.answerWindow().targetedEvasionVerdict(ownPurpose, targets, len(sacs) > 0,
 								e.answerWindow().redirectVerdict(g, targets, ownPurpose.Targets,
 									e.answerWindow().ownCombatValueVerdict(g, valueOnly, castCombatCounts(ownPurpose, modeSpec, modes, offer), targets,
