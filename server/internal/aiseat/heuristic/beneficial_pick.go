@@ -44,6 +44,9 @@ type turnPickCounts struct {
 	seat   string
 	turn   int
 	counts map[string]int
+	// marks is, for a loop-capped key, the board it was last chosen on
+	// (winning_loop.go, Config.WinningLoopsRunOn).
+	marks map[string]loopMark
 }
 
 func benefitKey(source, target string) string { return source + ">" + target }
