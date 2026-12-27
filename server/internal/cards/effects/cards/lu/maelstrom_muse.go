@@ -30,7 +30,8 @@ func init() {
 			effects.On(game.EventAttack, effects.ThisAttacked,
 				"Maelstrom Muse — the next instant or sorcery spell you cast this turn costs {X} less, X its power",
 				func(g *game.Game, item *game.StackItem) error {
-					x := effects.B31CurrentPowerOf(g, item.SourceCardID)
+					ctx := effects.NewContext(g, item)
+					x := effects.SourcePowerNow(ctx)
 					if x <= 0 {
 						return nil
 					}
@@ -38,7 +39,7 @@ func init() {
 						Filter: game.PermissionFilter{InstantOrSorceryOnly: true},
 						Reduce: x,
 						Text:   "The next instant or sorcery spell you cast this turn costs {X} less to cast.",
-					}}.Apply(effects.NewContext(g, item))
+					}}.Apply(ctx)
 				}),
 		},
 	})

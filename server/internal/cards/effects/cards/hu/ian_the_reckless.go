@@ -53,12 +53,7 @@ func init() {
 // target. Ian's power is read live, or from the departure record once he has gone.
 func ianTheRecklessDamage(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
-	power := 0
-	if effects.OnBattlefield(g, item.SourceCardID) {
-		power = effects.B31CurrentPowerOf(g, item.SourceCardID)
-	} else if info, ok := g.LastKnownPermanentForEffect(item.SourceCardID); ok {
-		power = info.Power
-	}
+	power := effects.SourcePowerNow(ctx)
 	if power <= 0 {
 		return nil
 	}
