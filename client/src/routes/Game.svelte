@@ -3976,7 +3976,7 @@
             <!-- Bot disclosures. Improvisation announcements always
                  show; per-move reasoning only with the S11.5 "show bot
                  reasoning" setting on. S31 sub-PR 8 / ADR 0033 §8. -->
-            <BotFeed chat={$chat} {seats} />
+            <BotFeed chat={$chat} {seats} covered={dockShown && stageUp} />
 
             <!-- ADR 0167 §9: "Playing as Bob", its toggle, and what the
                  controlled player and everyone else are told. -->
