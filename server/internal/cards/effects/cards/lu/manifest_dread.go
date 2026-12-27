@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "df5a66d1-61f6-44d9-b464-3ee739e78dce",
 		Name:         "Manifest Dread",
+		Purpose:      game.Purpose{FaceDown: 1},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.ManifestDread{}.Apply(ctx)

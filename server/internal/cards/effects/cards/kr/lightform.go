@@ -18,6 +18,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "f2df375c-3741-409f-91d1-21bf632b2e1d",
 		Name:         "Lightform",
+		Purpose:      game.Purpose{FaceDown: 1},
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Lightform — it becomes an Aura; manifest the top card of your library and attach it",

@@ -843,6 +843,11 @@ type Purpose struct {
 	// removal's face-down 2/2 for its target's controller is
 	// TargetReturn.FaceDown.
 	FaceDown int
+	// FaceDownFromHand says those FaceDown cards are cards its controller
+	// picks from their own hand (#7916): Scroll of Fate. Each costs the
+	// hand a card, and one with fewer cards puts down fewer. It is no
+	// discard, so Discards does not count them. Refused without FaceDown.
+	FaceDownFromHand bool
 	// TokensPerControlled makes the creature tokens an amount counted at
 	// resolution: the lowercase creature subtype whose count under its
 	// controller's control is how many it creates ("goblin" on Krenko,
@@ -4119,6 +4124,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		CreatureTokenToughness:      p.CreatureTokenToughness,
 		CreatureTokenKeywords:       p.CreatureTokenKeywords,
 		FaceDown:                    p.FaceDown + o.FaceDown,
+		FaceDownFromHand:            p.FaceDownFromHand || o.FaceDownFromHand,
 		TokensPerControlled:         p.TokensPerControlled,
 		Energy:                      p.Energy + o.Energy,
 		Sweep:                       p.Sweep,

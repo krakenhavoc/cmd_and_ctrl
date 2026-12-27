@@ -49,7 +49,7 @@ func (p *Policy) copyPickValue(st *state, t targetRef, e *protocol.TargetPurpose
 				ps.add(pv)
 			}
 		} else if c.Purpose.Priced() {
-			ps.add(c.Purpose)
+			ps.addCard(c.Purpose)
 		}
 		return max(0, p.resolvedValueFor(st, c, x, ps, false, false)), true
 	}

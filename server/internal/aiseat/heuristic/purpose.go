@@ -147,7 +147,12 @@ type purposeSet struct {
 	// battlefield under the bot's control (#7916, face_down_body.go).
 	// Priced under Config.PriceFaceDownBodies.
 	faceDown int
-	sweeps   []protocol.SweepView
+	// faceDownFromHand: they are cards the bot picks from its own hand.
+	// faceDownOfCard: the card itself declares them, as a spell or as it
+	// enters, not a row of it. Both are priced under
+	// Config.PriceFaceDownEntries.
+	faceDownFromHand, faceDownOfCard bool
+	sweeps                           []protocol.SweepView
 	// sweepSpares are the permanents a counted sweep spares on this cast
 	// (#6703): Showstopping Surprise's target, which deals the damage to
 	// each other creature. Set by valueOfCast under Config.CountSweeps.
@@ -231,6 +236,7 @@ func (ps *purposeSet) add(p *protocol.PurposeView) {
 		ps.xTokenBody = declaredTokenBody(p.CreatureTokenPower, p.CreatureTokenToughness, p.CreatureTokenKeywords)
 	}
 	ps.faceDown += p.FaceDown
+	ps.faceDownFromHand = ps.faceDownFromHand || p.FaceDownFromHand
 	ps.energy += p.Energy
 	ps.awaken += p.AwakenLand
 	ps.extraLands += p.ExtraLandDrops
@@ -244,6 +250,12 @@ func (ps *purposeSet) add(p *protocol.PurposeView) {
 	if p.Sweep != nil {
 		ps.sweeps = append(ps.sweeps, *p.Sweep)
 	}
+}
+
+// addCard is add for the purpose the card itself declares.
+func (ps *purposeSet) addCard(p *protocol.PurposeView) {
+	ps.add(p)
+	ps.faceDownOfCard = ps.faceDownOfCard || p != nil && p.FaceDown > 0
 }
 
 // hasAmounts reports whether any §6 amount is declared.
@@ -260,7 +272,7 @@ func (ps purposeSet) hasAmounts() bool {
 func cardPurpose(c *protocol.CardView) purposeSet {
 	var ps purposeSet
 	if c != nil {
-		ps.add(c.Purpose)
+		ps.addCard(c.Purpose)
 		if p := c.Purpose; p != nil && p.TokensCounted == tokensByLands && p.CreatureTokenToughness > 0 {
 			// #8079 (enters_land_tokens.go): an enters effect's token for
 			// each land. Only the card's own: an activated row's (Garruk's
@@ -387,7 +399,7 @@ func (p *Policy) purposePriced(ps purposeSet) bool {
 		// #8026: priced as it was before the rummage was declared.
 		return false
 	}
-	if ps.faceDown != 0 && !p.cfg.PriceFaceDownBodies {
+	if ps.faceDown != 0 && !p.readsFaceDown(ps) {
 		// #7916: priced as it was before the face-down 2/2 was declared.
 		return false
 	}
@@ -403,7 +415,7 @@ func (p *Policy) purposePriced(ps purposeSet) bool {
 		(p.cfg.PriceEachPlayerReanimation && ps.eachReanimates > 0) ||
 		(p.cfg.Weights.Turn != 0 && ps.turns != 0) ||
 		(p.cfg.PriceKickedEach && ps.kickedReturns > 0) ||
-		(p.cfg.PriceFaceDownBodies && ps.faceDown > 0)
+		p.readsFaceDown(ps)
 }
 
 // purposeValue prices a declared purpose for the bot: the §6 amounts
@@ -475,7 +487,7 @@ func (p *Policy) purposeValue(st *state, ps purposeSet, x int, self *protocol.Ca
 	v += p.riderValue(st, ps.riders, self)
 	// #7916: the face-down 2/2s it puts onto the battlefield
 	// (face_down_body.go).
-	v += p.faceDownValue(st, ps)
+	v += p.faceDownValue(st, ps, self)
 	if p.cfg.PriceImpulse && ps.impulse > 0 {
 		v += st.impulseValue(p.cfg, ps.impulse)
 	}

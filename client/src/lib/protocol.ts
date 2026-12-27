@@ -5666,6 +5666,9 @@ export interface PurposeView {
   // #7916: the face-down 2/2 creatures it puts onto the battlefield under
   // its controller's control (a manifest or a cloak). Not tokens.
   face_down?: number;
+  // #7916: those face-down cards are picked from its controller's own hand
+  // (Scroll of Fate). Never without `face_down`.
+  face_down_from_hand?: boolean;
   // ADR 0129 §7: energy counters it gives its controller.
   energy?: number;
   // #8104: the row makes its controller the monarch ("When this enters,

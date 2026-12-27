@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-27T22:51:07Z,arena,71d1c70e8cbb,commander,4,8,0,heuristic-without:PriceFaceDownEntries heuristic-without:PriceFaceDownEntries heuristic-without:PriceFaceDownEntries heuristic-without:PriceFaceDownEntries

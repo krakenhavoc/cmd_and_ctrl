@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "73b8adea-1786-44fc-b190-bf240b07f5b6",
 		Name:         "Cryptic Coat",
+		Purpose:      game.Purpose{FaceDown: 1},
 		Completeness: effects.CompletenessFull,
 		Static: []game.StaticAbility{
 			effects.PumpAttached(1, 0),

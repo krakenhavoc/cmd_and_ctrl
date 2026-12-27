@@ -308,6 +308,15 @@ type BodyConfig struct {
 	// On in DefaultConfig; off in BaselineConfig, where the row keeps
 	// that flat price.
 	PriceFaceDownBodies bool
+	// PriceFaceDownEntries prices the face-down 2/2s PriceFaceDownBodies
+	// did not reach (#7916, face_down_body.go): those a spell or an enters
+	// trigger puts down (Ethereal Ambush, Temur War Shaman), one for each
+	// firing of an upkeep or end-step row (Veiled Ascension, Whisperwood
+	// Elemental), and those taken from the bot's hand, less what the card
+	// it would pick there is worth (Scroll of Fate). Needs
+	// PriceFaceDownBodies. On in DefaultConfig. Off (BaselineConfig), each
+	// is priced as if the card declared no face-down 2/2.
+	PriceFaceDownEntries bool
 	// TokenBodyShare is the share of a creature's value a token of the
 	// same body is worth (#7011): it dies to the same removal and a
 	// bounce ends it (CR 111.7), and it has no card behind it.
@@ -1037,6 +1046,7 @@ func bodyDefaults(c *BodyConfig) {
 	c.TokenBodyShare = 0.80
 	// #7916: and a face-down 2/2 a row declares it puts down.
 	c.PriceFaceDownBodies = true
+	c.PriceFaceDownEntries = true
 	// #6665: so is a sorcery-speed row (outlast), which has no end
 	// step to wait for.
 	c.PriceSorcerySourceCounters = true
@@ -1280,6 +1290,7 @@ func bodyBaseline(c *BodyConfig) {
 	c.PriceTokenBodies = false
 	c.TokenBodyShare = 0
 	c.PriceFaceDownBodies = false
+	c.PriceFaceDownEntries = false
 	c.PriceSorcerySourceCounters = false
 	// #4320: a team pump was the flat ActivateBase in every window.
 	c.PriceTeamPumps = false

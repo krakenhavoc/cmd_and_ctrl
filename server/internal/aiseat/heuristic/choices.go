@@ -1808,10 +1808,7 @@ func (st *state) valueKeptInHand(cfg Config, ch *protocol.PendingChoiceView, nam
 		}
 		if slices.Contains(named, id) {
 			if manifest {
-				if cfg.ManifestKeepsCreature && isCreature(c) && c.ManaCost != "" {
-					// #7147 (library_pick.go): it can be turned face up.
-					kept += manifestCreatureKeep * st.handKeepValue(cfg, c)
-				}
+				kept += st.manifestedKeep(cfg, c)
 				continue
 			}
 			// Named is discarded: what the bot's own discard payoffs
