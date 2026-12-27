@@ -63,11 +63,15 @@ const (
 // Seed 9510070, turn 7: the teammate has sacrificed Soul Snare to exile
 // Patron of the Vein, so Labyrinth of Skophos goes at the 5/5 lifelink
 // Vampire. Seed 9510010, turn 6: the teammate's Stalking Leonin is exiling
-// Goldspan Dragon, so Path to Exile goes at Aetherborn Marauder.
+// Goldspan Dragon, so Path to Exile goes elsewhere. Of the other two
+// attackers, Aetherborn Marauder is a 2/2 whose only trigger is its spent
+// enters row, a chip attack the hold waits out since #9030
+// (Config.ChipSkipsNonHitRows), so Path goes at Olivia, Opulent Outlaw,
+// whose hit makes a Treasure. With that switch off it goes at the Marauder.
 func TestActivatedRemovalWindows(t *testing.T) {
 	for _, tc := range []struct{ file, was, want string }{
 		{afterSnare, "targeting Patron of the Vein", "targeting Vampire"},
-		{afterLeonin, "targeting Goldspan Dragon", "targeting Aetherborn Marauder"},
+		{afterLeonin, "targeting Goldspan Dragon", "targeting Olivia, Opulent Outlaw"},
 	} {
 		in, _ := activatedRemovalWindow(t, tc.file, remove(protocol.PurposeView{RemovesByExile: true}))
 		if got := windowPick(t, in, noActivatedRemoval); !strings.HasSuffix(got, tc.was) {
@@ -76,6 +80,11 @@ func TestActivatedRemovalWindows(t *testing.T) {
 		if got := windowPick(t, in, nil); !strings.HasSuffix(got, tc.want) {
 			t.Errorf("chose %q, want %q", got, tc.want)
 		}
+	}
+	in, _ := activatedRemovalWindow(t, afterLeonin, remove(protocol.PurposeView{RemovesByExile: true}))
+	hitRowsOff := func(c *Config) { c.ChipSkipsNonHitRows = false }
+	if got, want := windowPick(t, in, hitRowsOff), "targeting Aetherborn Marauder"; !strings.HasSuffix(got, want) {
+		t.Errorf("with ChipSkipsNonHitRows off chose %q, want %q", got, want)
 	}
 }
 

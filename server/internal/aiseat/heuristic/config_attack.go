@@ -261,6 +261,13 @@ type AttackConfig struct {
 	// Off, the bar is PassThreshold. On in DefaultConfig; off in
 	// BaselineConfig.
 	ChipBarHeldGap bool
+	// ChipSkipsNonHitRows leaves out of HoldThroughChip's "may fire on a
+	// hit" the triggered rows that cannot: an enters row, an enrage
+	// (damaged_payoff) row, and an Equipment row whose host_trigger is
+	// another event (hold_chip_attack.go, #9030). Off, a lone 1/3 Aftermath
+	// Analyst, whose only trigger is its enters mill, is no chip attack. On
+	// in DefaultConfig; off in BaselineConfig.
+	ChipSkipsNonHitRows bool
 	// BestPickBlockers extends BestPickInCombat to a pick released
 	// because it blocks one of the bot's attackers: the blocker is priced
 	// with what removing it saves this combat (the attacker it would
@@ -1397,6 +1404,8 @@ func attackDefaults(c *AttackConfig) {
 	c.HoldThroughChip = true
 	// #9955: and a hit worth less than the card's better held pick is too.
 	c.ChipBarHeldGap = true
+	// #9030: an enters trigger is no hit trigger.
+	c.ChipSkipsNonHitRows = true
 	// #6767: so is a blocker's.
 	c.BestPickBlockers = true
 	// #8935: and a blocker whose removal saves nothing needs no ratio.
@@ -1780,6 +1789,7 @@ func attackBaseline(c *AttackConfig) {
 	c.BestPickInCombat = false
 	c.HoldThroughChip = false
 	c.ChipBarHeldGap = false
+	c.ChipSkipsNonHitRows = false
 	c.BestPickBlockers = false
 	c.BestPickIdleBlocker = false
 	c.BestPickTakesChipHold = false
