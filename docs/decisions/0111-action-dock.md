@@ -484,3 +484,11 @@ The label is not "End turn", as the issue suggested, because End turn is already
 
 - **Enter belongs to a control the player reached from the keyboard, not to one the mouse left focused.** A click on a target, a mode or a card in a sheet leaves the browser's focus on it, without a focus ring. Enter then pressed that control again, so it un-picked the last pick while the bar said **Done ⏎**. Now, when the open request has a button that says Enter and the focus is only what the last click or tap left, Enter is that button's. While the button is still disabled Enter does nothing. A player who tabs to a card or an option keeps today's behaviour, and a yes/no question still never takes Enter.
 - **The primary and End turn are disabled while a prompt holds the table.** The server refuses every pass until it is answered (ADR 0018 §6), whoever has priority. The status line and the stack's header say who the table is waiting for: "waiting for Dev to answer Consecrated Sphinx". The attack row steps aside for the same time, as the legal-action highlights already do. The client reads `blocks_table` on the prompt, the engine's own answer, and never the prompt's kind.
+
+---
+
+## Amendment: Undo while the player is choosing (#8909)
+
+2026-12-27. The dock's Undo and its key always sent the server's undo. While the player was choosing targets, modes, X or a cost, nothing of that cast had been sent, so the undo reached behind it: it took back the land they had played before, spent the turn's undo, and left the choosing open.
+
+While a `flow` request with a Cancel or Back is open, Undo now presses that button instead, and costs no undo. A prompt the game asked (`choice`) and a block declaration are not the player's to back out of, so there Undo is still the server's. The auto-pass line's Undo names the pass it takes back and is unchanged.

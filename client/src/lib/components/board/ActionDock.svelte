@@ -64,6 +64,7 @@
     activeDockRequest,
     dockKeyFor,
     dockTakesEnter,
+    undoBacksOut,
     isTypingTarget,
     sheetKey,
     sheetMaxHeight,
@@ -483,14 +484,18 @@
   // ---- the one Undo ------------------------------------------------------
   const undoUnlimited = $derived(isUnlimitedUndo(undosLeft));
   const undoCount = $derived(formatUndoCount(undosLeft));
+  // #8909: part-way through a cast, Undo only backs out of it.
+  const undoStepsBack = $derived(undoBacksOut(req) !== null);
   const undoTitle = $derived(
-    (undoBlockedReason
-      ? `can't undo: ${undoBlockedReason}`
-      : undoUnlimited
-        ? "undo your most recent action — this table has no undo limit"
-        : !canUndo
-          ? "no undos remaining this turn (refreshes on your next untap)"
-          : `undo your most recent action — ${undoCount} left this turn`) + keyHint(keys.undo),
+    (undoStepsBack && canUndo
+      ? "back out of what you are choosing — costs no undo"
+      : undoBlockedReason
+        ? `can't undo: ${undoBlockedReason}`
+        : undoUnlimited
+          ? "undo your most recent action — this table has no undo limit"
+          : !canUndo
+            ? "no undos remaining this turn (refreshes on your next untap)"
+            : `undo your most recent action — ${undoCount} left this turn`) + keyHint(keys.undo),
   );
 
   // ---- status line ---------------------------------------------------

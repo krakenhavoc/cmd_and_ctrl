@@ -397,6 +397,18 @@ export function dockKeyAction(
   return ordered.find((a) => advertises(a, key)) ?? null;
 }
 
+// undoBacksOut is what Undo presses instead of taking back a move while
+// the player is part-way through one of their own (#8909): the open
+// request's Cancel or Back. Nothing has been sent yet, so there is nothing
+// of it to undo, and the server's undo would reach behind it, to the land
+// they played before. Only a `flow` (targets, X, modes, a cost): a prompt
+// the game asked is not theirs to back out of.
+export function undoBacksOut(request: DockRequest | null | undefined): DockAction | null {
+  if (request?.rank !== "flow") return null;
+  const a = dockKeyAction(request, "Escape");
+  return a && !a.disabled ? a : null;
+}
+
 export interface DockKeyContext {
   // foreignModalOpen from lib/modalLayers.ts: a dialog that is not the
   // dock's own sheet (PR 6) is on screen. A sheet's layer does not
