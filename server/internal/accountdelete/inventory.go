@@ -163,7 +163,8 @@ var Inventory = join(
 	// upcoming ones; the person's RSVPs go by account and by Discord id.
 	cols("scheduled_tables", Deleted, "every plan the person hosts, with its list: the upcoming ones are cancelled by it (owner decision 14), and a table that already opened stays an ordinary table",
 		"id", "host_user_id", "name", "starts_at", "length_minutes", "zone", "players", "options",
-		"status", "moves", "discord_event_id", "game_id", "created_at", "updated_at", "series_id"),
+		"status", "moves", "discord_event_id", "game_id", "created_at", "updated_at", "series_id",
+		"moved_at", "moved_from"),
 	// ADR 0215 §10 (slice 8, migration 0045): series and regulars.
 	cols("scheduled_series", Deleted, "every weekly series the person hosts, which ends it: its name, weekday, local time, zone and options",
 		"id", "host_user_id", "name", "weekday", "local_time", "zone", "every_weeks", "players", "length_minutes",

@@ -5989,7 +5989,10 @@ once the doors open, Take your seat (`POST …/claim`, then the table). The
 host and the people on the list see the names; the host has Remove
 reservation and Cancel table. A signed-out visitor's Sign in comes back to
 the page. **Change table** (`PATCH`) edits the name, start and zone, players
-and length before the doors open, and sends only what changed.
+and length before the doors open, and sends only what changed. After a move,
+the people who reserved or were saved a seat before it see "Time changed. It
+was …" on the page, and a shorter form on the row on Tables, until the doors
+open (`moved_from` below).
 
 Scheduling, reserving and claiming need a signed-in person. No credential
 is **401**; a guest's seat or spectator session and the admin token are
@@ -6082,6 +6085,12 @@ Every route but `GET /scheduled` answers a plan:
 - `open_seats` and `waitlist` are for everyone. `list` and `game_id` are
   for the host and the people on the list (§11); `discord_id` on each row,
   `moves_left` and the removed rows are the host's only.
+- `moved_from` is the start before the plan's last move (#8877, migration
+  0050), on this answer and on `GET /scheduled`, only while the plan is
+  `scheduled` and only for a caller whose reservation, or whose saved seat,
+  is older than the move. The host, a stranger and someone who reserved since
+  never get it. Only a new `starts_at` is a move, and moving straight back to
+  the start before the last move clears it.
 - `source` on a row is `discord` when that person's latest action was
   Interested on the Discord event (slice 5); the page shows "Reserved in
   Discord". A member with no account has an empty `display_name`.
