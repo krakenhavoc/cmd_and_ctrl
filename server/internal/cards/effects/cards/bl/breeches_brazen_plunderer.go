@@ -61,18 +61,8 @@ func init() {
 					dealer, ok := g.LookupCardForEffect(ev.Source)
 					return ok && effects.IsPirate(game.ThroughTextOf(source, dealer))
 				},
-				Key: "Breeches — exile their top card, playable this turn",
-				Effect: func(g *game.Game, item *game.StackItem) error {
-					if item.Trigger == nil {
-						return nil
-					}
-					return effects.ExileTopWithPermission{
-						From:     item.Trigger.Event.Target,
-						GrantTo:  item.Controller,
-						N:        1,
-						AnyColor: true,
-					}.Apply(effects.NewContext(g, item))
-				},
+				Key:    "Breeches — exile their top card, playable this turn",
+				Effect: effects.Do(effects.DamagedPlayerExilesTopWithPermission{Grant: effects.ExileTopWithPermission{N: 1, AnyColor: true}}),
 			}),
 		},
 	})

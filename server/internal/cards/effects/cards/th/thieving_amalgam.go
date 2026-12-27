@@ -40,12 +40,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.AtEachOpponentsUpkeep("Thieving Amalgam — manifest the top card of that player's library",
-				func(g *game.Game, item *game.StackItem) error {
-					if item.Trigger == nil {
-						return nil
-					}
-					return effects.ManifestTopOfLibrary{LibraryOwner: item.Trigger.Event.Actor}.Apply(effects.NewContext(g, item))
-				}),
+				effects.Do(effects.ManifestThatPlayersTopCard{})),
 			effects.On(game.EventLTB, effects.EdeaCreatureYouControlButDontOwnDied,
 				"Thieving Amalgam — its owner loses 2 life and you gain 2 life", thievingAmalgamDrain),
 		},

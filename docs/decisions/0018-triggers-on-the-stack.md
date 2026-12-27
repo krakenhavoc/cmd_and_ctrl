@@ -9173,3 +9173,119 @@ on-disk answer key keeps its name.
 - `effects/tests/ex/footprint_conformance_test.go`: a case for each step, the Hacker's both ways.
 
 **Back-out.** Restoring the closures brings the prompts back.
+
+## Amendment 2026-12-27 (hundred and fourth) — five "whenever you gain life" rows declare what they do (#8817) · Accepted · S75
+
+Blech, Loafing Pest, Spider-Man, Peter Parker, Heroic Feast, The Destined White Mage and Prize Pig were closures, so a
+life gain with one of them beside any other payoff asked for an order. Each now runs a step that says what it does.
+
+1. **Blech** is `FootprintCounterOnEachPermanentOfSubtypes`: one +1/+1 counter on each permanent its controller controls
+   with one or more of five subtypes. It is a new kind because the set is of permanents, not creatures, and one permanent
+   with two of the types gets one counter. It reads and writes each member, and beside another item that only puts +1/+1
+   counters on them it commutes.
+2. **Spider-Man** is `FootprintCounterOnTargets` and `FootprintGrantTargets`, whose new `Keywords` says the grant is those
+   keywords and no subtype. Indestructible stops only a destroy, so it is read past beside another item's +1/+1 counters
+   on the same creature. No other keyword is: hexproof, for one, changes whether a target is legal.
+3. **Heroic Feast** is `FootprintCounterOnTargets`, which already reads and writes every chosen target.
+4. **The Destined White Mage** is `FootprintCounterOnTargets` with a new `FullPartyN`, which makes the item read its
+   controller's party.
+5. **Prize Pig** is `FootprintCountersOnSourceThenUntap`. All it reads and changes is the Pig, so an item that touches the
+   Pig ties with it, below three ribbons and above.
+
+**A set counted by type.** An item that reads Blech's set or a party conflicts with an item that can change who is in it:
+one that puts a permanent with one of the types under that player, gives a permanent a type, changes who controls one, or
+can take a player out of the game whose permanent is in it. A party also conflicts with an item that takes a permanent
+off the battlefield. While a static or an emblem on the board sets types or copiable values, any item that changes
+something conflicts, since that static may read it. Two are read past: one that gives only basic land types, and a God's
+devotion on a God with none of the types.
+
+**Two checks widened, both toward asking.** The token a token adder makes beside another (Chatterfang's Squirrel) now
+counts as an entry for every set of creatures, not only for entry watchers. And a counter from an item the batch would
+cause is now held to the static-threshold check, as a counter from the batch itself is.
+
+### What still asks, on purpose
+
+- Prize Pig beside Archangel of Thune, or any other counter or untap on the Pig. The two mostly end alike, but the check
+  does not try to prove it.
+- Blech or the White Mage beside a token maker while Maskwood Nexus is out, where the order does change the counters.
+- Any of the counters on Voice of the Blessed as it crosses four.
+
+**An older gap, closed.** Items of one source and one label are taken as copies of one trigger, so one Prize Pig's
+triggers for different amounts were never asked about. With 3 and 1 life gained it ends with one ribbon or none, so such
+a batch now asks (`thresholdAmountsDiffer`). Equal amounts still don't.
+
+No snapshot, wire or closure-field change. What each card does, its label and Prize Pig's on-disk key are the same.
+
+### Tests
+
+- `effects/tests/to/trigger_order_lifegain_rows_8817_test.go`: batches of each row beside Ajani's Pridemate, Archangel of
+  Thune or another payoff, with no prompt, whose two orders end alike when asked for, and batches that still ask. With
+  the closures restored every no-prompt batch asks.
+- `game/lifegain_footprints_8817_test.go`: what conflicts with a set read by type, and what the new steps refuse.
+- `effects/tests/st/subtypes_only_land_types_8817_test.go`: a static declared `SubtypesOnly` gives only basic land types.
+- `effects/tests/ex/footprint_conformance_test.go`: a case for each step, the party's and the Pig's both ways.
+
+**Back-out.** Restoring the five closures brings the prompts back.
+
+## Amendment 2026-12-27 (hundred and fifth) — what a hit gives its controller (#8848) · Accepted · S75
+
+#8742's audit left six combat-damage rows with no footprint, so each asked beside every other trigger. All six are now
+described, and so are the cards written with the same helpers. New kinds are in `game/damage_reward_footprints.go`.
+
+1. **Ramirez DePietro, Pillager** ("exile the top card of that player's library … you may cast that card") is
+   `FootprintDamagedPlayerExilesTop`, Fallen Shinobi's step, with one card. Breeches, Edward Kenway's second row and
+   Rev, Tithe Extractor's exile use the same step.
+2. **Scion of Calamity** ("destroy target artifact or enchantment that player controls") is `FootprintDestroyTargets`.
+   So are Sunder Shaman, Throat Slitter, Rustmouth Ogre and the playtest Joven and Chandler.
+3. **Quartzwood Crasher** is `FootprintTokenSizedByDamage`: a created token whose power is the triggering damage. The
+   amount is settled before the batch exists, so a watcher of "power 4 or greater" is set aside for a hit of 3 and asks
+   for a hit of 4.
+4. **Orochi Soul-Reaver** is a Treasure, then `FootprintManifestThatPlayersTop`: the damaged player's library is
+   touched, and the 2/2 enters under Orochi's controller. That player may look at the card, so a "you may" beside it
+   still asks. The step is refused while a static could give the 2/2 a toughness of 0. Thieving Amalgam's upkeep row
+   is the same step for the player whose upkeep it is.
+5. **Misfortune Teller** is `FootprintExileGraveyardCardByType`. The target's types are read now, because a card in a
+   graveyard keeps them, and another item that moves the card ties on it. Only the matching reward is declared: a Rogue
+   for a creature card, a Treasure for a land card, both for a card that is both, and 3 life for any other card. The
+   row also triggers as the Teller enters, and it now says that no other permanent's entry sets it off
+   (`TriggeredAbility.OwnEntry`). Without that the Teller watched its own token.
+6. **Ink-Eyes, Servant of Oni** is `FootprintMayPutGraveyardTargetUnderYou`, decided as it resolves. It is described
+   only for a card that brings nothing another item can feel, which is the test a flickered card gets
+   (`returningCardInertLocked`). A legendary card, a commander, a card with an ability of its own, and any board with a
+   static that sets power or toughness still ask.
+
+### A creature that shrinks
+
+Destroying an artifact, or exiling a card from a graveyard, can lower the toughness of a creature that counts them.
+That creature can die (CR 704.5f), and a second item that raises the count or gives the creature a counter could have
+saved it had it gone first. An item now records that it can do this (`triggerAccess.shrinks`) while a static that
+isn't fixed is in play. It then asks beside any item that changes the board or a graveyard. This covers
+`FootprintDestroyTargets` everywhere, not only on these rows. Destroying a permanent only adds to the graveyards, so a
+static that grows with them and reads nothing else is set aside there: Grim Flayer's delirium says so
+(`StaticAbility.GrowsWithGraveyards`), and Tarmogoyf's kind already does (`GraveyardCDA`).
+
+The Crasher's token and the Teller's Rogue can also die as they enter, while a static could lower their toughness. Both
+steps then say that a creature may die. Other created tokens don't say so yet.
+
+### What still asks, on purpose
+
+- Each row beside another that works on the same card, permanent or library, and beside a watcher of what it does.
+- A commander in a graveyard as the target, for Ink-Eyes and the Teller: its owner may move it to the command zone
+  (CR 903.9).
+
+**Measured.** With #8742's probe (1,540 pairs, 1,465 of which reached damage), the prompts fell from 584 to 441. No pair
+asks that didn't before, and all 77 whose orders ended differently still ask. Of the 143 that went, 135 ended alike in
+every order, and 8 had more than four items and were not played out.
+
+No snapshot, wire or closure-field change, and what each card does is the same. Ink-Eyes' on-disk answer key keeps its
+name.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_damage_rewards_8848_test.go`: each row beside a counter and beside a token
+  gives no prompt, and asked in both orders it ends in the same state. Without the footprints each asks. Batches that
+  must still ask, two of which only the shrinking rule catches.
+- `effects/tests/ex/footprint_conformance_test.go`: a case for each step, the Teller's for each kind of card.
+- `effects/tests/ex/fixed_pt_grows_with_graveyards_test.go`: every static that says it only grows does.
+
+**Back-out.** Restoring the closures brings the prompts back.

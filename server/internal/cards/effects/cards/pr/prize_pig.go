@@ -1,8 +1,6 @@
 package cardspr
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -33,7 +31,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverYouGainLife("Prize Pig — put that many ribbon counters on this creature, then at three or more remove them and untap it",
-				prizePigRibbons),
+				effects.Do(effects.PrizePigRibbons{})),
 		},
 		ManaAbilities: []effects.ManaAbility{{
 			Cost:     effects.ManaAbilityCost{Tap: true},
@@ -42,37 +40,3 @@ func init() {
 		}},
 	})
 }
-
-const prizePigCounter = "ribbon"
-
-func prizePigRibbons(g *game.Game, item *game.StackItem) error {
-	if item.Trigger == nil || item.Trigger.Event.Amount <= 0 {
-		return nil
-	}
-	if !effects.OnBattlefield(g, item.SourceCardID) || effects.SourceIsNewObject(g, item) {
-		return nil
-	}
-	return g.AddCounterByKeyedForEffect(uuid.Nil, item.SourceCardID, prizePigCounter, item.Trigger.Event.Amount,
-		effects.NewContext(g, item).ItemTail(prizePigCheckTail))
-}
-
-// prizePigCheckTail is the "Then if …" after the counters settle. An on-disk
-// identity: never renamed, never reused.
-var prizePigCheckTail = effects.CardTail("then/prize-pig-ribbon-check", func(ctx *effects.Context, _ game.TailOutcome) error {
-	g, id := ctx.Game, ctx.Source()
-	if !effects.OnBattlefield(g, id) || effects.SourceIsNewObject(g, ctx.Item) {
-		return nil
-	}
-	c, ok := g.LookupCardForEffect(id)
-	if !ok {
-		return nil
-	}
-	n := c.Counters[prizePigCounter]
-	if n < 3 {
-		return nil
-	}
-	if err := g.AddCounterForEffect(id, prizePigCounter, -n); err != nil {
-		return err
-	}
-	return effects.UntapTarget{Target: id}.Apply(ctx)
-})
