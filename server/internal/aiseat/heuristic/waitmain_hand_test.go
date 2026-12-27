@@ -17,12 +17,6 @@ import (
 // (waitmain_hand.go): a play from hand that costs mana waits for the
 // bot's first main phase, whatever gives it instant speed.
 
-func upkeepHandPlays() *heuristic.Policy {
-	c := heuristic.DefaultConfig()
-	c.WaitForMainFromHand = false
-	return heuristic.NewWithConfig(c)
-}
-
 // handTable is a window with seven lands, `hand` in the bot's hand and
 // `theirs` on seat 1's board.
 func handTable(hand protocol.CardView, theirs []protocol.CardView, move legal.Move, opts ...func(*protocol.GameView)) aiseat.Input {
