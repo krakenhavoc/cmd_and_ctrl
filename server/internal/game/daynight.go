@@ -379,24 +379,30 @@ func (dayNightListener) OnEvent(g *Game, ev Event) {
 		}
 		g.dayNightEntryLocked(ev.CardID)
 		g.settleDayNightLocked()
-	case EventPhaseIn:
+	case EventTokenCreated, EventPhaseIn:
+		// A created token comes from no zone, so its arrival is announced
+		// as the creation and not as a zone move (CR 111.1).
 		g.settleDayNightLocked()
 	}
 }
 
 // dayNightEntryLocked turns a daybound permanent that has just entered
-// at night over to its back face, without a transform.
-func (g *Game) dayNightEntryLocked(cardID uuid.UUID) {
+// at night over to its back face, without a transform, and reports
+// whether it did. landEntryLocked calls it for every ordinary entry; the
+// listener's call covers a permanent put there without one (a sandbox
+// move, a spawn) and finds nothing to do otherwise.
+func (g *Game) dayNightEntryLocked(cardID uuid.UUID) bool {
 	if !g.IsNight() {
-		return
+		return false
 	}
 	card := findBattlefieldCard(g, cardID)
 	if card == nil || card.ActiveFace != 0 || !HasKeyword(card, KeywordDaybound) || !CanTransform(*card) {
-		return
+		return false
 	}
 	card.SetFace(1)
 	card.effective = nil
 	g.layerVersion.Add(1)
+	return true
 }
 
 // CatalogCantBecomeNight is the catalog hook for Spec.CantBecomeNight
