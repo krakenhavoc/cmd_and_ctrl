@@ -112,11 +112,13 @@ func (st *state) firingRowYield(cfg Config, c *protocol.CardView, pp *protocol.P
 	switch pp.Fires {
 	case "your_upkeep":
 		// #8168 (upkeep_row_life.go): less the life it costs.
-		return st.upkeepRowYield(cfg, pp, once, st.me)
+		// #8965 (firing_face_down.go): Veiled Ascension's cloak.
+		return st.upkeepRowYield(cfg, pp, once+st.firingFaceDownValue(cfg, pp), st.me)
 	case "your_end_step":
 		// #8070 (end_step_tokens.go): Demonic Covenant's 5/5 flier;
 		// #8388 (end_step_discover.go): Chimil's discover 5.
-		return st.endStepTokensYield(cfg, pp, once) + st.endStepDiscoverYield(cfg, pp)
+		return st.endStepTokensYield(cfg, pp, once) + st.endStepDiscoverYield(cfg, pp) +
+			st.firingFaceDownValue(cfg, pp)*engineTurns
 	case "your_first_main":
 		// #7654 (first_main_rows.go): Black Market Connections.
 		return st.firstMainYield(cfg, pp, once, st.me)
