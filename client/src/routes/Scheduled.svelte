@@ -12,10 +12,13 @@
   // A signed-out visitor gets one Sign in line, and the sign-in comes
   // back here.
   //
+  // Before the doors open the host can also change the table (#8810).
+  //
   // Slice 9: the host saves a seat for a friend while one is free, and
   // can take it back; the friend sees "saved you a seat" here and takes
   // or declines it.
-  import { onMount } from "svelte";
+  import { onMount, tick } from "svelte";
+  import ChangePlan from "../lib/components/ChangePlan.svelte";
   import Page from "../lib/components/Page.svelte";
   import { claimScheduledSeat } from "../lib/api";
   import { rememberScheduledReturn } from "../lib/decksPage";
@@ -25,6 +28,7 @@
   import { navigate } from "../lib/router";
   import {
     cancelPlan,
+    changePlan,
     clockText,
     discordEventLine,
     endSeries,
@@ -32,12 +36,14 @@
     setRegular,
     discordSignInURL,
     fetchPlan,
+    isOff,
     lengthText,
     personName,
     leavePlan,
     planActions,
     removable,
     removeReservation,
+    reservedText,
     reserveLabel,
     reserveSeat,
     saveSeatFor,
@@ -51,6 +57,7 @@
     takeBackSavedSeat,
     youLine,
     type Plan,
+    type PlanChanges,
     type PlanPerson,
     type PlanSaved,
   } from "../lib/scheduled";
@@ -119,7 +126,7 @@
       plan = await fetchPlan(id);
     } catch (err) {
       if (err instanceof LobbyApiError && err.status === 404) gone = true;
-      else error = scheduleErrorLine(err);
+      else if (spinner || !plan) error = scheduleErrorLine(err);
     } finally {
       loading = false;
     }
@@ -127,7 +134,8 @@
 
   // While the doors are about to open or a hold is running, the page
   // reads the plan again each minute, so Take your seat appears without
-  // a reload. A plan days away is read once.
+  // a reload. A plan days away is read again when you come back to the
+  // tab: people reserve and leave while it is open (#8809).
   onMount(() => {
     void load();
     const t = setInterval(() => {
@@ -135,16 +143,24 @@
       const soon = plan.doors_open_at - Date.now() < 30 * 60_000;
       if ((plan.status === "scheduled" && soon) || plan.status === "open") void load(false);
     }, 60_000);
-    return () => clearInterval(t);
+    const back = () => {
+      if (document.visibilityState === "visible" && plan && !isOff(plan) && !busy) void load(false);
+    };
+    document.addEventListener("visibilitychange", back);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener("visibilitychange", back);
+    };
   });
 
-  async function act(fn: () => Promise<Plan>, done: string): Promise<void> {
+  async function act(fn: () => Promise<Plan>, done: string | ((p: Plan) => string)): Promise<void> {
     if (busy) return;
     busy = true;
     note = null;
     try {
-      plan = await fn();
-      note = { ok: true, text: done };
+      const now = await fn();
+      plan = now;
+      note = { ok: true, text: typeof done === "string" ? done : done(now) };
     } catch (err) {
       note = { ok: false, text: scheduleErrorLine(err) };
       await load(false);
@@ -157,10 +173,7 @@
   }
 
   const doReserve = async () => {
-    await act(
-      () => reserveSeat(id),
-      plan && plan.open_seats > 0 ? "You have a seat." : "You're on the waitlist.",
-    );
+    await act(() => reserveSeat(id), reservedText);
     if (note?.ok) {
       const prefs = await loadNotifications();
       offerDM = shouldNudgeScheduled(prefs, $settings.help.seen);
@@ -194,7 +207,7 @@
   }
   const doLeave = () =>
     act(() => leavePlan(id), "You've left. Your place went to the next person.");
-  const doTakeSaved = () => act(() => reserveSeat(id), "You have a seat.");
+  const doTakeSaved = () => act(() => reserveSeat(id), reservedText);
   const doDeclineSaved = () =>
     act(() => leavePlan(id), "Declined. The seat went to the next person.");
   async function doSave(): Promise<void> {
@@ -208,7 +221,23 @@
   }
   const doTakeBack = (s: PlanSaved) =>
     act(() => takeBackSavedSeat(id, s.user_id), `Took back ${s.display_name}'s seat.`);
-  const doCancel = () => act(() => cancelPlan(id), "Cancelled. The people on the list can see it.");
+  const doCancel = () =>
+    act(
+      () => cancelPlan(id),
+      plan?.series
+        ? "Cancelled. The next one in the series is on Tables."
+        : "Cancelled. The people on the list can see it.",
+    );
+  let changing = $state(false);
+  let changeBtn = $state<HTMLButtonElement | null>(null);
+  function stopChanging(): void {
+    changing = false;
+    void tick().then(() => changeBtn?.focus());
+  }
+  async function doChange(changes: PlanChanges): Promise<void> {
+    await act(() => changePlan(id, changes), "Changed. People on the list can see it here.");
+    if (note?.ok) stopChanging();
+  }
   const doRemove = (r: PlanPerson) =>
     act(
       () => removeReservation(id, r.discord_id ?? ""),
@@ -347,7 +376,7 @@
     <div class="grid">
       <section class="card" aria-labelledby="sc-seat">
         <h2 id="sc-seat">Your seat</h2>
-        <p class="counts">{seatsLine(plan)}</p>
+        {#if !isOff(plan)}<p class="counts">{seatsLine(plan)}</p>{/if}
 
         {#if plan.status === "cancelled"}
           <p class="line">The host cancelled this table.</p>
@@ -554,8 +583,31 @@
     {#if can.cancel}
       <section class="card manage" aria-labelledby="sc-manage">
         <h2 id="sc-manage">Manage</h2>
+        {#if changing}
+          <ChangePlan
+            {plan}
+            {busy}
+            onsave={(changes) => void doChange(changes)}
+            oncancel={stopChanging}
+          />
+        {:else}
+          <button
+            type="button"
+            class="btn sm"
+            disabled={busy}
+            bind:this={changeBtn}
+            onclick={() => {
+              cancelling = false;
+              endingSeries = false;
+              changing = true;
+            }}>{L.changeScheduled}</button
+          >
+        {/if}
         {#if cancelling}
-          <p class="ask">Cancel {plan.name}? Everyone on the list loses their place.</p>
+          <p class="ask">
+            Cancel {plan.name}? Everyone on the list loses their place.{#if plan.series}{" "}
+              Only this one is cancelled: the next in the series is scheduled straight away.{/if}
+          </p>
           <div class="acts">
             <button
               type="button"

@@ -152,6 +152,12 @@ export default defineConfig({
       // reason as /avatars: without the proxy Vite answers with its
       // index.html and the board's background never loads.
       "/playmats": { target: goServer, changeOrigin: true },
+      // A friend link (/friends/add/{token}), a player's report
+      // (/users/{id}/…) and the bug report form (#8807): without these
+      // Vite answers with its index.html, in dev only.
+      "/friends": { target: goServer, changeOrigin: true },
+      "/users": { target: goServer, changeOrigin: true },
+      "/bugreport": { target: goServer, changeOrigin: true },
     },
   },
 });

@@ -14,10 +14,10 @@ import { tableSeats } from "./formats";
 /**
  * openSeats is how many seats a table has free. A table seats four
  * (ADR 0212 owner decision 5); bots hold seats too, so they count as
- * taken.
+ * taken, and so does a seat held for someone (ADR 0215 §3).
  */
 export function openSeats(g: GameMeta): number {
-  return Math.max(0, tableSeats(g) - g.players.length);
+  return Math.max(0, tableSeats(g) - g.players.length - (g.held_seats ?? 0));
 }
 
 /**
