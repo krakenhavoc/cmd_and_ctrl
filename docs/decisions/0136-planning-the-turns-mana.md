@@ -1384,9 +1384,29 @@ Left out: a land face (played, not cast), a fused cast (CR 702.102, both halves 
 - **The clone decides.** The step doesn't trust the judge's model of the float (`castableAfterLocked`). It carries each candidate out on a clone, pays the cost from the pool as the cast pays it, and counts the held cards castable in this step as the move list asks. A candidate is taken only when that count is higher than after the plan it replaces. There are two reasons. The pool's own spend can pay the generic with the mana a plan booked for the held card: Azorius Signet's `{W}` paid a `{2}{B}`'s generic and floated the `{U}`. And floating mana can fund a Signet, which the judge doesn't see: the Signet chain's floated mana funds Boros Signet for Swords' `{W}`.
 - **`floatAfter`** pays a cost's generic part in the pool's own order (`SpendPreserveColors`: colourless, then W U B R G, and mana that may still be made in more than one colour last). It used to take the first mana it met, so the judge read a floated `{C}` where the pool spends the `{C}` first.
 
-**Not covered.** The dear costed retries (#6779, #7030) aren't weighed: a payment that already spends a Treasure or life isn't made longer to float. The pool's generic spend order itself ignores held cards, so a plan with the right taps can still float the wrong colour: [#8987](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8987).
+**Not covered.** The dear costed retries (#6779, #7030) aren't weighed: a payment that already spends a Treasure or life isn't made longer to float. The pool's generic spend order itself ignores held cards, so a plan with the right taps can still float the wrong colour: [#8987](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8987), covered by tap78's amendment below.
 
 **Back-out** is in `tests/a/autotap_tap76_float_costed_test.go`. Dropping the step fails `TestAutoTapFloatsAFilterLandsSpareForAHeldCard` and `TestAutoTapFloatsASignetChainsSpareForAHeldCard`. The `...NothingHeld`, `...LaterStep`, `...APlainsPays...` and `...PaysNothingHeld` tests are guards and pass both ways.
+
+### Amendment 2026-12-27 (tap78): an auto-paid cast keeps the colour a held card needs in what floats ([#8987](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8987))
+
+**Why.** A plan could tap the right sources and still float the wrong colour, which stranded a held card the same taps could have kept. Two choices made that colour, and neither read the held cards.
+- **The pool's generic spend** (`SpendPreserveColors`: colourless, then W U B R G). Selesnya Sanctuary and Dimir Aqueduct paid a `{2}{U}` with `{W}{B}` and floated the `{G}`. Paying with `{G}{W}` floats the `{B}`, and Boros Garrison pays a held `{1}{B}`'s `{1}`.
+- **The executor's pick for mana that pays no pip still owed.** Plains funded Fetid Heath for a `{B}`, and the Heath made `{W}{B}` and floated the `{W}`. Making `{B}{B}` keeps the held `{1}{B}` castable with Azorius Chancery.
+
+**What changes.**
+- **The wish.** A cast sent with `AutoTap` adds to its spend wish (#3853's `spendWish`) the colours its controller's held cards need (`spendWish.keep`, `autotap_held_keep_colours.go`). That's each colour's single-colour pips for every held card castable in this step (`heldCard.now`), taking the most any one card asks for. A hybrid pip is left out, since either colour pays it.
+- **The pool.** The generic pass spends those colours last (`spendGenericKeeping`), after the wish's own preferences and before mana whose rider would be wasted.
+- **The executor.** For mana that pays no still-owed coloured requirement and funds no costed entry, the executor makes a held colour when the slot offers one (`keepRecolor`). The spell's own `Prefer` comes first.
+- **The judge.** `floatAfter` reads the same order for a cast, so the held-cards steps see the float the pool will leave. Simic Growth Chamber and a Forest now pay an `{X}{G}` at X=1 or a `{1}{G}` and float the `{U}` a held card needs.
+
+**Never weaker or stronger.** Ordering only, under #761's contract. The coloured pass is untouched, and the generic pass walks every run either way, so a cost is payable exactly when it was. The executor changes the colour only of mana that pays nothing the cost still needs a colour for. A cast without `AutoTap` (manual payment) and an activation read no held card, and keep the old order. So does a cast with nothing held.
+
+**Measured.** On the probe below (3 seeds × 6,000 random boards of bounce lands, filter lands, Signets, Mind Stone, Sol Ring and basics, 2,638 boards that can pay both spells), stranded held cards fall from 393 on `feat/tap76-1` to 201. 192 boards are fixed and none newly fail.
+
+**Not covered.** Which of a source's mana funds a Signet or a filter land's `{1}` ([#9051](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9051)). A twobrid pip paid with the held colour ([#9052](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9052)). Phyrexian life (#7495).
+
+**Back-out** is in `tests/a/autotap_tap78_float_colour_test.go`. Reverting the change fails `TestAutoTapPoolKeepsAHeldCardsColourWhenPayingGeneric`, `TestAutoTapFilterLandsFreePickKeepsAHeldCardsColour`, `TestAutoTapPoolKeepsABounceLandsHeldColour`, `TestAutoTapPoolKeepsAHeldColourOnX` and the AutoTap half of `TestPoolSpendForAManualCastIgnoresHeldCards`. `TestAutoTapPoolSpendOrderIsUnchangedWithNothingHeld` and the manual half are guards and pass both ways.
 
 ## Measurements
 
