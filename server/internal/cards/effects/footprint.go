@@ -195,7 +195,7 @@ func FootprintOfRow(t game.TriggeredAbility) []game.FootprintStep {
 		for _, step := range more {
 			// A step that acts on the chosen target needs a declared
 			// target clause to choose it from.
-			if (step.Kind == game.FootprintExileTargets || step.Kind == game.FootprintDestroyTargets || step.Kind == game.FootprintTargetPlayerLosesLife || step.Kind == game.FootprintDamageTargetPlayer || step.Kind == game.FootprintSubjectDamagesTarget || step.Kind == game.FootprintSwitchTargetsPT || step.Kind == game.FootprintBasePTTargets || step.Kind == game.FootprintReturnToHandTargets || step.Kind == game.FootprintReturnFromGraveyard) && t.Targets == nil && t.TargetsFrom == nil {
+			if (step.Kind == game.FootprintExileTargets || step.Kind == game.FootprintDestroyTargets || step.Kind == game.FootprintTargetPlayerLosesLife || step.Kind == game.FootprintDamageTargetPlayer || step.Kind == game.FootprintPumpTargets || step.Kind == game.FootprintUntapTargets || step.Kind == game.FootprintTapOrUntapTargets || step.Kind == game.FootprintAlterTargets || step.Kind == game.FootprintSubjectDamagesTarget || step.Kind == game.FootprintSwitchTargetsPT || step.Kind == game.FootprintBasePTTargets || step.Kind == game.FootprintReturnToHandTargets || step.Kind == game.FootprintReturnFromGraveyard) && t.Targets == nil && t.TargetsFrom == nil {
 				return nil
 			}
 		}
