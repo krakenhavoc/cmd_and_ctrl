@@ -40,17 +40,17 @@ func cultAttacks(t *testing.T, g *game.Game, cult uuid.UUID) []int {
 	return slices.Clone(item.Modes)
 }
 
-func cultGame(t *testing.T, key byte) (*game.Game, uuid.UUID) {
+func cultGame(t *testing.T, key int) (*game.Game, uuid.UUID) {
 	t.Helper()
 	g := effectstest.NewCatalogGame(t)
-	g.SetRNGKeyForTest(effectstest.RandomModesKey(key))
+	g.SetRNGKeyForTest(effectstest.D5681SearchKey(key))
 	cult := effectstest.B12Push(g, g.Seats[0].ID, "Cult of Skaro", "Legendary Artifact Creature — Dalek", cultOfSkaroOracle, 4, 4)
 	return g, cult
 }
 
 func TestCultOfSkaroPicksOneBulletWithoutAsking(t *testing.T) {
 	seen := map[int]bool{}
-	for key := byte(0); key < 48 && len(seen) < 4; key++ {
+	for key := 0; key < effectstest.D5681Keys && len(seen) < 4; key++ {
 		g, cult := cultGame(t, key)
 		me, opp := g.Seats[0], g.Seats[1]
 		hand, life, oppLife := me.Hand.Size(), me.Life, opp.Life
@@ -93,14 +93,14 @@ func TestCultOfSkaroPicksOneBulletWithoutAsking(t *testing.T) {
 		_ = life
 	}
 	if len(seen) != 4 {
-		t.Errorf("48 draws reached modes %v; a uniform pick reaches all four", seen)
+		t.Errorf("%d draws reached modes %v; a uniform pick reaches all four", effectstest.D5681Keys, seen)
 	}
 }
 
 // The draw comes from the keyed stream, so an undo then a redo of the
 // same attack names the same bullet.
 func TestCultOfSkaroModeReplaysAfterUndo(t *testing.T) {
-	for key := byte(0); key < 6; key++ {
+	for key := 0; key < 6; key++ {
 		g, cult := cultGame(t, key)
 		effectstest.AdvanceTo(t, g, game.StepDeclareAttackers)
 		pre := g.Clone()
@@ -143,9 +143,9 @@ func TestRandomModeIsLoggedAtRandom(t *testing.T) {
 // pick, and only that bullet asks one.
 func TestUmaroTargetsOnlyWhenTheDamageBulletIsDrawn(t *testing.T) {
 	asked, skipped := 0, 0
-	for key := byte(0); key < 40 && (asked == 0 || skipped == 0); key++ {
+	for key := 0; key < effectstest.D5681Keys && (asked == 0 || skipped == 0); key++ {
 		g := effectstest.NewCatalogGame(t)
-		g.SetRNGKeyForTest(effectstest.RandomModesKey(key))
+		g.SetRNGKeyForTest(effectstest.D5681SearchKey(key))
 		me, opp := g.Seats[0], g.Seats[1]
 		umaro := effectstest.B12Push(g, me.ID, "Umaro, Raging Yeti", "Legendary Creature — Yeti Berserker", umaroOracle, 6, 6)
 		bear := effectstest.B12Creature(g, me.ID, "Bear", "Creature — Bear", 2, 2)
@@ -181,6 +181,6 @@ func TestUmaroTargetsOnlyWhenTheDamageBulletIsDrawn(t *testing.T) {
 		}
 	}
 	if asked == 0 || skipped == 0 {
-		t.Errorf("40 draws should reach both the targeted bullet and a targetless one: asked %d, skipped %d", asked, skipped)
+		t.Errorf("%d draws should reach both the targeted bullet and a targetless one: asked %d, skipped %d", effectstest.D5681Keys, asked, skipped)
 	}
 }

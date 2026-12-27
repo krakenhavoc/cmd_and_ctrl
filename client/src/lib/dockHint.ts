@@ -19,6 +19,7 @@ import { commanderReturnWaiting, findCardView } from "./commanderReturn";
 import { openingRollStatus } from "./openingRoll";
 import type { GameView } from "./protocol";
 import { buildStackLane, stackSubject } from "./stackLane";
+import { tableWaitLine } from "./tableWait";
 import { STEP_LABELS, type StepID } from "./turn";
 
 // The step an all-pass on an empty stack moves to, for every step that
@@ -56,8 +57,19 @@ const NEXT_STEP: Partial<Record<StepID, StepID | "next_turn">> = {
  * "Waiting for Bob and Dave to roll", then "Carol is choosing who goes
  * first". A seat with a die to roll, the host and the chooser have a
  * request in the action bar instead, which hides this line.
+ *
+ * #8786: so is any prompt the table waits for. Every pass is refused until
+ * it is answered, so the line names who is answering.
+ *
+ * #8790: `attackersStaged` is primaryKind's. With creatures staged the
+ * primary declares them before it passes, so the step it moves to is
+ * declare blockers whatever has been declared so far.
  */
-export function passHint(view: GameView | null | undefined, viewerHasPriority: boolean): string {
+export function passHint(
+  view: GameView | null | undefined,
+  viewerHasPriority: boolean,
+  attackersStaged = 0,
+): string {
   if (view?.opening_roll) return openingRollStatus(view);
   if (!view || view.mulligans_open === true) return "";
   // ADR 0115 PR 5: CR 903.9a holds the whole boundary while an owner
@@ -76,6 +88,8 @@ export function passHint(view: GameView | null | undefined, viewerHasPriority: b
   // #7468: players choose for their triggers one at a time.
   const turns = triggerTurnsHint(view);
   if (turns) return turns;
+  const waiting = tableWaitLine(view);
+  if (waiting) return waiting;
   if (!viewerHasPriority) return blockWaitHint(view);
 
   const top = topOfStackName(view);
@@ -83,6 +97,9 @@ export function passHint(view: GameView | null | undefined, viewerHasPriority: b
 
   const step = view.turn?.step as StepID | undefined;
   if (!step) return "";
+  if (step === "declare_attackers" && attackersStaged > 0) {
+    return `attacking moves to ${STEP_LABELS.declare_blockers}`;
+  }
   const next = step === "declare_attackers" ? afterDeclareAttackers(view) : NEXT_STEP[step];
   if (!next) return "";
   if (next === "next_turn") {

@@ -126,6 +126,10 @@
     rangeNames = [],
   }: Props = $props();
 
+  // The steppers and marker toggles are for a seat still in the game
+  // (#8853). Once out, yours reads as everyone else's does.
+  const canAdjust = $derived(isSelf && !seat.eliminated);
+
   const targetableByCast = $derived.by(() => {
     const t = $targeting;
     if (!t) return false;
@@ -536,7 +540,7 @@
            beside it in the same row, rather than overlaying the
            avatar a second time. -->
       <div class="life-row">
-        {#if isSelf}
+        {#if canAdjust}
           <span class="life-chip">
             <button
               type="button"
@@ -684,7 +688,7 @@
           aria-label={L.draftNotes}><Icon name="book" size={12} /></span
         >
       {/if}
-      {#if isSelf}
+      {#if canAdjust}
         <div class="crown-row">
           <button
             type="button"
@@ -1009,25 +1013,36 @@
      animateThinking) — the chip's "thinking…" text carries the
      information on its own. The @media guard is the belt to that's
      braces for a browser-level preference set after load. */
-  .identity.thinking .avatar-wrap {
+  .identity.thinking .avatar-wrap::before {
+    content: "";
+    position: absolute;
+    /* Out to the border's outer edge, so the ring sits where the
+       avatar's own does. */
+    inset: -2.5px;
+    border-radius: 50%;
+    pointer-events: none;
+    box-shadow:
+      0 0 0 3px var(--priority),
+      0 0 30px rgba(255, 208, 122, 0.8);
+    /* Fade a drawn ring in and out; never animate the box-shadow itself.
+       A bot is thinking for most of a bot game, and animating the shadow
+       repainted on every screen refresh for as long as it did, half of
+       the main thread's time on a late board (#8835). The browser
+       can run an opacity fade without the page. */
     animation: bot-think 1.4s ease-in-out infinite;
   }
   @keyframes bot-think {
     0%,
     100% {
-      box-shadow:
-        0 0 0 2px var(--priority),
-        0 0 12px rgba(255, 208, 122, 0.35);
+      opacity: 0;
     }
     50% {
-      box-shadow:
-        0 0 0 3px var(--priority),
-        0 0 30px rgba(255, 208, 122, 0.8);
+      opacity: 1;
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .identity.thinking .avatar-wrap {
-      animation: none;
+    .identity.thinking .avatar-wrap::before {
+      content: none;
     }
   }
 
@@ -1047,6 +1062,14 @@
       0 0 0 2px var(--priority),
       0 0 26px rgba(255, 208, 122, 0.65),
       inset 0 1px 0 color-mix(in srgb, var(--overlay-ink) 8%, transparent);
+  }
+  /* The low point of the thinking pulse; its ::before is the high one. */
+  @media (prefers-reduced-motion: no-preference) {
+    .identity.thinking .avatar-wrap {
+      box-shadow:
+        0 0 0 2px var(--priority),
+        0 0 12px rgba(255, 208, 122, 0.35);
+    }
   }
   .identity.targetable .avatar-wrap {
     cursor: pointer;

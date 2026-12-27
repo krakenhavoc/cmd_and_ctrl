@@ -65,7 +65,7 @@ func WhenThisHitsAnOpponentThatMuchToEachOther(key string) game.TriggeredAbility
 			return B38ThisDealtCombatDamageToAnOpponent(ev, source, g)
 		},
 		Key:    key,
-		Effect: ThatMuchToEachOpponentButTheOneHit,
+		Effect: Do(ThatMuchToEachOtherOpponent{}),
 	}
 }
 

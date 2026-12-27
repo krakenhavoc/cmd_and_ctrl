@@ -2695,8 +2695,8 @@ answer for every table — so the client fetches it once.
   "tiers": [
     { "tier": "random", "label": "Random", "description": "…", "available": true },
     { "tier": "heuristic", "label": "Heuristic", "description": "…", "available": true },
-    { "tier": "assisted", "label": "Assisted (experimental)", "description": "…", "available": false, "reason": "needs a model: set CMDCTRL_OPENAI_ENDPOINT … or CMDCTRL_ANTHROPIC_API_KEY …" },
-    { "tier": "strong", "label": "Strong (experimental)", "description": "…", "available": false, "reason": "needs a model: …" }
+    { "tier": "assisted", "label": "Assisted (experimental)", "description": "…", "available": false, "reason": "this server has no AI model for them to use" },
+    { "tier": "strong", "label": "Strong (experimental)", "description": "…", "available": false, "reason": "this server has no AI model for them to use" }
   ],
   "decks": [
     { "id": "mono-red-aggro", "name": "Forge and Fury", "description": "aggro — …", "colors": ["R"], "commander": "Purphoros, God of the Forge",
@@ -2790,7 +2790,7 @@ The player-facing form names a curated deck from `GET /bot/options`:
 {
   "tier": "random",
   "deck": "mono-red-aggro",
-  "name": "Bot 1"            // optional; defaults to "Bot N"
+  "name": "Bot 1"            // optional; defaults to "Bot N". One already used at the table is changed to a free one
 }
 ```
 
@@ -5975,7 +5975,8 @@ for a signed-in person Reserve a seat (or Join the waitlist), Leave and,
 once the doors open, Take your seat (`POST …/claim`, then the table). The
 host and the people on the list see the names; the host has Remove
 reservation and Cancel table. A signed-out visitor's Sign in comes back to
-the page. Moving a plan (`PATCH`) has no page yet.
+the page. **Change table** (`PATCH`) edits the name, start and zone, players
+and length before the doors open, and sends only what changed.
 
 Scheduling, reserving and claiming need a signed-in person. No credential
 is **401**; a guest's seat or spectator session and the admin token are
@@ -6009,6 +6010,9 @@ everyone but its holder: a join by the invite link (**409**
 post (holds count as seated, and a table whose every free seat is held
 posts nothing) and the start (**409** `seats_held` until the host confirms,
 [above](#post-gamesidstart)). The table has the plan's number of seats.
+Its meta says so in `max_seats` when that isn't four, with `held_seats`, how
+many are held, and `held_until`, when the last hold runs out (Unix ms); both
+are absent with none held, and who the seats are for is never there.
 The holder takes the seat with [`POST /scheduled/{id}/claim`](#post-scheduledidclaim)
 or the invite link, and becomes `seated`. A seat nobody holds or sits in
 (someone left, or a hold lapsed) goes to the first on the waitlist, held

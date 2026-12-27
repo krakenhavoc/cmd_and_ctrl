@@ -2198,8 +2198,8 @@ export const LABEL_SPECS = {
     example: ["2 players"],
     kind: "text",
     role: "button",
-    owners: ["lib/tablesPage.ts"],
-    doc: "a lobby table's disabled primary: Waiting for 2 players, Waiting for players, Waiting for <host> to start (ADR 0212 §2)",
+    owners: ["lib/tablesPage.ts", "lib/rematch.ts"],
+    doc: "a lobby table's disabled primary: Waiting for 2 players, Waiting for players, Waiting for <host> to start (ADR 0212 §2); the last is also a line on the board of a table that has not started (#8797)",
   }),
   openTable: label({
     name: "Open table",
@@ -2558,6 +2558,20 @@ export const LABEL_SPECS = {
     role: "button",
     owners: ["routes/Scheduled.svelte"],
     doc: "the host's cancel before the doors open, after a confirm (DELETE /scheduled/{id}, ADR 0215 §10)",
+  }),
+  changeScheduled: label({
+    name: "Change table",
+    kind: "text",
+    role: "button",
+    owners: ["routes/Scheduled.svelte", "lib/components/ChangePlan.svelte"],
+    doc: "the host's page before the doors open: opens the form for a plan's name, start, players and length (ADR 0215 §10, #8810)",
+  }),
+  saveScheduledChanges: label({
+    name: "Save changes",
+    kind: "text",
+    role: "button",
+    owners: ["lib/components/ChangePlan.svelte"],
+    doc: "sends what changed (PATCH /scheduled/{id}); reservations are kept (ADR 0215 §10, #8810)",
   }),
   scheduledPeople: label({
     name: "who's coming",

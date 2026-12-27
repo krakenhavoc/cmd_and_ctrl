@@ -108,6 +108,8 @@
       await load(false);
     } catch (err) {
       note = { ok: false, text: podErrorLine(err) };
+      // Someone else changed the pod: show it as it is now.
+      await load(false);
     } finally {
       busy = false;
     }

@@ -230,6 +230,24 @@ func TestRematchOfferMakesAPrivateTableWithTheSameSetup(t *testing.T) {
 	}
 }
 
+// #8796: the table options come along, not only the numbers.
+func TestRematchKeepsTheTableOptions(t *testing.T) {
+	s := newSeatRemoveStack(t)
+	decks := map[uuid.UUID][]game.Card{}
+	host := SeatInfo{PlayerID: uuid.New(), Name: "Alice", DeckName: "A"}
+	decks[host.PlayerID] = botDeck(30)
+	want := game.DefaultTableSettings()
+	want.AwayAfter = game.DefaultAwayAfter // copied as the number, not as "unset"
+	want.Planechase, want.Casual, want.Vanguard = true, true, true
+	res, err := s.l.makeRematchTable("again", []SeatInfo{host}, decks, want, &host)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := s.l.RoomOf(res.Game.ID).Game.TableSettingsSnapshot(); got != want {
+		t.Errorf("the rematch's settings = %+v, want %+v", got, want)
+	}
+}
+
 func TestRematchIsHostOnlyAndOnlyAfterTheEnd(t *testing.T) {
 	rt := finishedTable(t, []string{"Alice", "Bob", "Carol"}, false, "Alice")
 	status := func(token string) int {

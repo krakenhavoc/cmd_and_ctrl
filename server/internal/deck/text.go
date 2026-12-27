@@ -460,7 +460,8 @@ func cutLabels(row string) (string, listSection, bool) {
 // A trailing "(SET) number" names the printing (ADR 0192 §2): Resolve
 // shows that printing's art when the index has it and it is the same
 // card. The name alone still identifies the card, and a suffix that
-// names nothing the index holds changes nothing.
+// names nothing the index holds changes nothing. Brackets that are part
+// of a card's own name ("B.F.M. (Big Furry Monster)") stay in LongName.
 func parseLine(line string, sec listSection) (entry Entry, leftOut, ok bool, err error) {
 	// Sideboard prefix overrides section for this one row.
 	line, prefixed := cutSideboardPrefix(line)
@@ -492,9 +493,26 @@ func parseLine(line string, sec listSection) (entry Entry, leftOut, ok bool, err
 
 	// Split off the set / collector suffix: "Sol Ring (C21) 243" →
 	// "Sol Ring" plus set "C21" and number "243".
+	longName := ""
 	if idx := strings.Index(name, " ("); idx >= 0 {
-		setCode, collectorNo = parsePrintingSuffix(name[idx+1:])
-		name = strings.TrimSpace(name[:idx])
+		full := name
+		setCode, collectorNo = parsePrintingSuffix(full[idx+1:])
+		name = strings.TrimSpace(full[:idx])
+		// #8798: a card's own name can hold brackets, so what stood
+		// before the last "(SET) number" is kept for Entry.Find, and
+		// that suffix is the printing.
+		last := strings.LastIndex(full, " (")
+		set, number := parsePrintingSuffix(full[last+1:])
+		if number != "" {
+			if longName = strings.TrimSpace(full[:last]); longName == name {
+				longName = ""
+			}
+			if longName != "" {
+				setCode, collectorNo = set, number
+			}
+		} else {
+			longName = full
+		}
 	}
 
 	if name == "" {
@@ -502,6 +520,7 @@ func parseLine(line string, sec listSection) (entry Entry, leftOut, ok bool, err
 	}
 	return Entry{
 		Name:        name,
+		LongName:    longName,
 		Count:       qty,
 		IsCommander: sec == sectionCommander,
 		IsSideboard: sec == sectionSideboard,

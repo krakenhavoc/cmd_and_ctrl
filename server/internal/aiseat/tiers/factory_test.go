@@ -35,8 +35,10 @@ func TestTierStatusTracksTheTransport(t *testing.T) {
 		}
 		// The reason has to name the fix. An operator reading the
 		// picker should not have to read this package to enable it.
-		if !strings.Contains(st.Reason, "CMDCTRL_OPENAI_ENDPOINT") || !strings.Contains(st.Reason, "CMDCTRL_ANTHROPIC_API_KEY") {
-			t.Errorf("%s reason does not name both ways to configure a model: %q", tier, st.Reason)
+		// #8858: every player who opens the Add bot picker reads this, and
+		// only the operator can set a variable. cmd/server logs how at boot.
+		if st.Reason == "" || strings.Contains(st.Reason, "CMDCTRL_") || strings.Contains(st.Reason, "restart") {
+			t.Errorf("%s reason is not one a player can use: %q", tier, st.Reason)
 		}
 	}
 

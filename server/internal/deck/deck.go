@@ -129,7 +129,13 @@ type List struct {
 // which board it lives in. Parsers produce []Entry; Resolve turns
 // that into a List by looking up each name in the cards.Index.
 type Entry struct {
-	Name        string
+	Name string
+	// LongName is the row's name with the brackets Name lost, or "" when
+	// it lost none that could be part of one: "Erase (Not the Urza's
+	// Legacy One)" is a different card from Erase, and only the card
+	// index can tell its brackets from a printing or a note (#8798). Read
+	// it through Find.
+	LongName    string
 	Count       int
 	IsCommander bool
 	// CommanderInferred is true when no heading or marker made this row
@@ -165,6 +171,17 @@ type Entry struct {
 	// cards that ask whether a card is premium or shiny (S8-39, owner
 	// answer Q21 c). Deck data, not data about a person.
 	Foil bool
+}
+
+// Find looks the row's card up: by the name with its brackets when the
+// index has a card of that name, and otherwise by the plain name.
+func (e Entry) Find(idx *cards.Index) (cards.Card, bool) {
+	if e.LongName != "" {
+		if c, ok := idx.FindByName(e.LongName); ok {
+			return c, true
+		}
+	}
+	return idx.FindByName(e.Name)
 }
 
 // UnknownCardError is returned when a decklist references a card the
@@ -218,7 +235,7 @@ func Resolve(idx *cards.Index, name string, entries []Entry) (*List, error) {
 		if e.Count <= 0 {
 			continue
 		}
-		c, ok := idx.FindByName(e.Name)
+		c, ok := e.Find(idx)
 		if !ok {
 			unknown = append(unknown, e.Name)
 			continue

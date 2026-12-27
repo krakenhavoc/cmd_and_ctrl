@@ -69,6 +69,11 @@
       <span class="chip">{matchLengthName(view.best_of)}</span>
     </div>
     <p class="help strong" data-testid="draft-your-match">{yourMatchLine(view)}</p>
+    {#if view.deck_auto}
+      <p class="help" data-testid="draft-deck-auto">
+        You had not submitted a deck, so one was built for you from your picks.
+      </p>
+    {/if}
     {#if error}
       <p class="notice err" role="alert">
         <Icon name="x" size={14} />

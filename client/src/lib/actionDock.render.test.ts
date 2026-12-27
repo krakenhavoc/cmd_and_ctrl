@@ -421,6 +421,63 @@ describe("ActionDock", () => {
 });
 
 // ADR 0111 PR 3: the one Undo, out of the ⋯ menu and the attack row.
+// #8786: a prompt another seat owes holds the table. The server refuses
+// every pass, so neither button that sends one is lit.
+describe("while the table waits for a prompt", () => {
+  const held = (over: Record<string, unknown> = {}) =>
+    gameView({
+      pending_choices: [
+        { id: "c", kind: "confirm", chooser: OPP, from_player: OPP, count: 1, ...over },
+      ] as unknown as GameView["pending_choices"],
+    });
+
+  it("greys the primary and End turn, and says who it is waiting for", () => {
+    const d = mountDock({ view: held({ blocks_table: true }) });
+    const next = d.q<HTMLButtonElement>(".dock-btn.next")!;
+    expect(next.disabled).toBe(true);
+    expect(next.title).toBe("waiting for Opp to choose");
+    expect(d.q<HTMLButtonElement>(".end-turn")!.disabled).toBe(true);
+    expect(d.q(".pass-hint")!.textContent).toBe("waiting for Opp to choose");
+
+    d.setProps({ view: gameView() } as never);
+    expect(next.disabled).toBe(false);
+  });
+
+  it("leaves both alone for a prompt play goes on around", () => {
+    const d = mountDock({ view: held({ kind: "pay_unless" }) });
+    expect(d.q<HTMLButtonElement>(".dock-btn.next")!.disabled).toBe(false);
+    expect(d.q<HTMLButtonElement>(".end-turn")!.disabled).toBe(false);
+  });
+});
+
+describe("once you are out of the game", () => {
+  it("disables hold, skip to my turn and bluff (#8853)", () => {
+    const disabled = (eliminated: boolean) => {
+      const seats = [{ ...seat(ME, "Me", 0), eliminated }, seat(OPP, "Opp", 1)];
+      const { q } = mountDock({ view: gameView({ seats }), viewerID: ME });
+      const got = [".action.hold", ".skip-to-my-turn", ".bluff-main"].map(
+        (sel) => q<HTMLButtonElement>(sel)?.disabled,
+      );
+      cleanup();
+      return got;
+    };
+    expect(disabled(false)).toEqual([false, false, false]);
+    expect(disabled(true)).toEqual([true, true, true]);
+  });
+
+  it("does not show skip to my turn as on, though it was", () => {
+    const pressed = (eliminated: boolean) => {
+      const seats = [{ ...seat(ME, "Me", 0), eliminated }, seat(OPP, "Opp", 1)];
+      const { q } = mountDock({ view: gameView({ seats }), viewerID: ME, autopassEnabled: true });
+      const got = q(".skip-to-my-turn")?.getAttribute("aria-pressed");
+      cleanup();
+      return got;
+    };
+    expect(pressed(false)).toBe("true");
+    expect(pressed(true)).toBe("false");
+  });
+});
+
 describe("the dock's one Undo", () => {
   it("sits last in the toggles row with the count left, and undoes", () => {
     let undone = 0;

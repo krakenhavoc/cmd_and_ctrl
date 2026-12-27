@@ -66,7 +66,7 @@ func TestPlusCountersCommuteOnlyForPlusCounterOnlyItems(t *testing.T) {
 		a.reads[id] = true
 		return &a
 	}
-	for _, k := range []FootprintKind{FootprintCounterOnSource, FootprintCounterOnEachCreature, FootprintCounterOnTargets} {
+	for _, k := range []FootprintKind{FootprintCounterOnSource, FootprintCounterOnEachCreature, FootprintCounterOnTargets, FootprintCounterOnDamager} {
 		if !plusCountersCommuteOn(counter(k), counter(FootprintCounterOnEachCreature), id) {
 			t.Errorf("%s beside a counter on each creature: a tie", k)
 		}

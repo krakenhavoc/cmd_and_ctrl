@@ -46,7 +46,7 @@
   } from "../lib/api";
   import { awayOfferFor, awayOfferRequest, standInSelf, type AwayAction } from "../lib/away";
   import StandInBanner from "../lib/components/board/StandInBanner.svelte";
-  import { rematchPlan } from "../lib/rematch";
+  import { notStartedText, rematchHash, rematchPlan } from "../lib/rematch";
   import { reportTargets } from "../lib/moderation";
   import { canLinkDiscord, linkDiscordLabel, signedInUserID } from "../lib/myGames";
   import { castPreviewParamsFromPayload } from "../lib/castPreview";
@@ -288,6 +288,7 @@
     type BulkAttackAttempt,
   } from "../lib/attackAll";
   import { hasPassMove, stackEmpty } from "../lib/timing";
+  import { tableHeld, tableWaitLine } from "../lib/tableWait";
   import { consumeManualStop, manualStops } from "../lib/priorityStops";
   import { blockTaxFor, blockTaxNote, finishBlocksParams } from "../lib/blockTax";
   import { attackDefaultStep, attackStepKey } from "../lib/attackDefault";
@@ -779,9 +780,11 @@
       // persists server-side regardless, but auto-passing here would
       // race the modal and let priority slip away before the player
       // answers. ADR 0167: for either of their two seats.
-      hasPendingChoice: !!view?.pending_choices?.some(
-        (c) => c.chooser === viewerID || c.chooser === realViewerID,
-      ),
+      // #8786: nor while the table waits for anyone else's answer. The
+      // server refuses that pass; the next frame decides again.
+      hasPendingChoice:
+        tableHeld(view) ||
+        !!view?.pending_choices?.some((c) => c.chooser === viewerID || c.chooser === realViewerID),
       // #328: never auto-pass a declare-blockers window the viewer
       // can actually block in. Declining to block is legal — an
       // explicit pass is how you decline — but a human has to be the
@@ -1365,6 +1368,13 @@
   );
   const viewerIsActive = $derived(viewerID !== null && activePlayer?.id === viewerID);
   const viewerEliminated = $derived(viewerSeat?.eliminated === true);
+  // #8856: the notice lies over the opponent across the table, so it can
+  // be put away. Back in the game (an undo, the next game of a match), it
+  // is ready for the next time.
+  let eliminatedNoticeClosed = $state(false);
+  $effect(() => {
+    if (!viewerEliminated) eliminatedNoticeClosed = false;
+  });
 
   // Game-end state. The server names the result on GameView.outcome
   // (ADR 0057): an effect win ends the game with the other seats still
@@ -1763,7 +1773,7 @@
   // clicks. Derived directly from the step gates so the panel UX
   // tracks the priority/step state without separate state.
   const combatMode = $derived<"idle" | "attack" | "block">(
-    canDeclareAttackers ? "attack" : canDeclareBlockers ? "block" : "idle",
+    canDeclareAttackers && !tableHeld(view) ? "attack" : canDeclareBlockers ? "block" : "idle",
   );
 
   // The shared token, or a signed-in person on the server's admin
@@ -2917,6 +2927,7 @@
       // availability rule treats as "no information" and stays
       // permissive about. ADR 0167: the acting seat's moves.
       passLegal: hasPassMove(actingView),
+      tableWait: tableWaitLine(actingView),
       // Admin undo bypasses the caller / budget gates, as the server
       // does (the dock's Undo reads the same canSpendUndo).
       // null means "no budget gate": an admin bypasses it, and so
@@ -2928,7 +2939,7 @@
           : adminUnseated || undoUnlimited
             ? null
             : (viewerSeat?.undos_remaining ?? 0),
-      attackAllEligible: canDeclareAttackers ? attackPlan.eligible.length : 0,
+      attackAllEligible: canDeclareAttackers && !tableHeld(view) ? attackPlan.eligible.length : 0,
       attackAllDefenders: canDeclareAttackers ? attackPlan.defenders.length : 0,
     });
   });
@@ -2952,8 +2963,11 @@
   // stays live as creatures are declared one by one. It stays after
   // the last one is declared ("N declared"), and while a refusal of the
   // last attack-with-all waits for an answer.
+  // #8786: not while the table waits for a prompt: an attack is no more on
+  // offer then than a pass.
   const attackRowShown = $derived(
     canDeclareAttackers &&
+      !tableHeld(view) &&
       !mulligansOpen &&
       !gameEnded &&
       (attackAllReady || attackPlan.declared.length > 0 || bulkRefusal !== null),
@@ -3288,15 +3302,19 @@
     return () => clearTimeout(t);
   });
   // #3285, ADR 0164: the host's Rematch, and the others' Join / No thanks.
-  // Offering and accepting swap this tab to a seat at the new table.
+  // Offering and accepting swap this tab to a seat at the new table: the
+  // host lands in the lobby to start it, the others on its board.
   const rematch = $derived(rematchPlan(view, viewerID, isPracticeGame(gameID)));
   let rematchBusy = $state(false);
-  async function runRematch(go: () => Promise<{ gameID?: string } | void>): Promise<void> {
+  async function runRematch(
+    go: () => Promise<{ gameID?: string } | void>,
+    role: "host" | "guest" = "guest",
+  ): Promise<void> {
     if (rematchBusy) return;
     rematchBusy = true;
     try {
       const s = await go();
-      if (s && s.gameID) navigate(`#/games/${s.gameID}`);
+      if (s && s.gameID) navigate(rematchHash(role, s.gameID));
     } catch (err) {
       lastError.set({
         code: "rematch",
@@ -3308,8 +3326,8 @@
     }
   }
   const rematchActions = {
-    onOffer: () => void runRematch(() => offerRematch(gameID)),
-    onOpen: (id: string) => navigate(`#/games/${id}`),
+    onOffer: () => void runRematch(() => offerRematch(gameID), "host"),
+    onOpen: (id: string) => navigate(rematchHash("host", id)),
     onAccept: () => void runRematch(() => acceptRematch(gameID)),
     onLeave: () => void runRematch(() => leaveRematch(gameID)),
   };
@@ -3840,6 +3858,13 @@
                   </button>
                 {/if}
               </div>
+            {:else if view.state === "lobby"}
+              <!-- #8797: a table that has not started looks like an empty
+                   board, and only the lobby can start it. -->
+              <div class="att" role="status">
+                <span class="att-label">Not started</span>
+                <span class="att-text">{notStartedText(view, viewerID)}</span>
+              </div>
             {:else if mulligansOpen && !gameEnded}
               <div class="att mulligan-banner" aria-label={L.openingHandDecisions}>
                 <span class="att-label">Opening hands</span>
@@ -3954,10 +3979,18 @@
                   </button>
                 {/if}
               </div>
-            {:else if viewerEliminated && !sideboarding}
+            {:else if viewerEliminated && !sideboarding && !eliminatedNoticeClosed}
               <div class="att eliminated" role="status">
                 <span class="att-label danger">eliminated</span>
                 <span class="att-text">You have been eliminated. Spectating.</span>
+                <button
+                  type="button"
+                  class="ghost att-close"
+                  onclick={() => (eliminatedNoticeClosed = true)}
+                  aria-label="dismiss"
+                >
+                  <Icon name="x" size={12} />
+                </button>
               </div>
             {/if}
           {/snippet}

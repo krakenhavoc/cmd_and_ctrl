@@ -13756,6 +13756,9 @@ func (g *Game) SetPoison(playerID uuid.UUID, amount int) error {
 	if p == nil {
 		return ErrPlayerNotFound
 	}
+	if p.Eliminated {
+		return ErrPlayerEliminated
+	}
 	if amount < 0 {
 		amount = 0
 	}
@@ -13813,6 +13816,9 @@ func (g *Game) AddPlayerCounter(playerID uuid.UUID, name string, delta int) erro
 	p := g.playerByIDLocked(playerID)
 	if p == nil {
 		return ErrPlayerNotFound
+	}
+	if p.Eliminated {
+		return ErrPlayerEliminated
 	}
 	if p.Counters == nil {
 		p.Counters = make(map[string]int)
@@ -13926,6 +13932,9 @@ func (g *Game) SetEnergy(playerID uuid.UUID, amount int) error {
 	p := g.playerByIDLocked(playerID)
 	if p == nil {
 		return ErrPlayerNotFound
+	}
+	if p.Eliminated {
+		return ErrPlayerEliminated
 	}
 	if amount < 0 {
 		amount = 0

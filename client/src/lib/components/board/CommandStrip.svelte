@@ -43,6 +43,7 @@
     class="command-strip"
     class:compact
     class:row
+    style:--strip-cards={cards.length}
     role="group"
     aria-label={L.commandZone(seat.name, seat.command?.count ?? cards.length)}
   >
