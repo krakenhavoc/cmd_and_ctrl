@@ -50,13 +50,13 @@ func init() {
 		}},
 		Triggered: []game.TriggeredAbility{
 			// #6719: the target's damage. #7381: and the damage a copy of it deals.
-			effects.TriggerWithPurpose(effects.Targeting(effects.On(game.EventETB, pyrogoyfLhurgoyfEntered,
+			pyrogoyfEntryWatch(effects.TriggerWithPurpose(effects.Targeting(effects.On(game.EventETB, pyrogoyfLhurgoyfEntered,
 				"Pyrogoyf — that creature deals damage equal to its power to any target",
-				pyrogoyfDamage), effects.TargetAny()),
+				effects.Do(effects.TheEnteredDamagesTarget{})), effects.TargetAny()),
 				game.Purpose{
 					Targets:          game.ForTargets(game.TargetPurpose{Slot: 0, DamageIsEnteredPower: true}),
 					EntryPowerDamage: &game.EntryPowerDamage{Subtype: "lhurgoyf"},
-				}),
+				})),
 		},
 	})
 }
@@ -71,21 +71,11 @@ func pyrogoyfLhurgoyfEntered(ev game.Event, source *game.Card, _ game.Characteri
 	return ok && c.IsCreature() && c.HasSubtype(source.TextSubtype("Lhurgoyf"))
 }
 
-// pyrogoyfDamage has the entering creature deal damage equal to its power,
-// read now or as it last existed, to the trigger's target.
-func pyrogoyfDamage(g *game.Game, item *game.StackItem) error {
-	ctx := effects.NewContext(g, item)
-	info, ok := ctx.TriggeringPermanent()
-	if !ok || info.Power <= 0 {
-		return nil
-	}
-	targets := ctx.LegalTargets()
-	if len(targets) == 0 {
-		return nil
-	}
-	return effects.DealDamage{
-		Source: item.Trigger.Event.CardID,
-		Target: targets[0].ID,
-		Amount: info.Power,
-	}.Apply(ctx)
+// pyrogoyfEntryWatch declares the row's Lhurgoyf-creature-you-control
+// filter, so the trigger-order check sees that a Treasure or a land
+// entering can't trigger it (#8645). Pyrogoyf is a Lhurgoyf itself, so
+// "this creature" is inside the filter.
+func pyrogoyfEntryWatch(t game.TriggeredAbility) game.TriggeredAbility {
+	t.EntryWatch = game.EntryWatch{Creature: true, YourControl: true, Subtypes: []string{"Lhurgoyf"}}
+	return t
 }

@@ -714,6 +714,15 @@ type CastSpellParams struct {
 	// payload chooses a random discard.
 	engineDiscards []uuid.UUID
 
+	// lifeOwed is the life this cast pays besides its mana and its
+	// Phyrexian symbols (tap71, #8664): the additional cost's fixed and X
+	// life, an alternative cost's life, a commander tax paid in life and
+	// a target's life tax, the sum castSpellLocked checks against CR
+	// 119.4. The auto-tap comes off its pain budget (applyAutoTapLocked,
+	// #7937's lifeOwed), so the click never takes the caster to 0. A
+	// BUDGET input set by castSpellLocked, never by a payload.
+	lifeOwed int
+
 	// AssistPlayer is the player the caster asks to help pay the
 	// generic mana of a spell with assist (CR 702.132a, ADR 0150 §4).
 	// Must be another player still in the game, and the spell must have
@@ -1798,11 +1807,12 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	// against the life total with every other life cost of this cast, and
 	// paid with them below.
 	_, commanderLife := commanderTaxLocked(p, card, params.FromZone)
+	// tap71 (#8664), #8676: every life cost of this cast but its
+	// Phyrexian symbols, by the function the auto-tap preview reads too
+	// (CastLifeOwed), for CR 119.4 and the auto-tap's pain budget.
+	params.lifeOwed = castLifeOwed(commanderLife, targetTax, costPlan, params.XValue, alt)
 	if commanderLife > 0 {
-		owed := commanderLife + targetTax + planLife(costPlan, params.XValue) + params.PhyrexianLife*PhyrexianLifePerSymbol
-		if alt != nil {
-			owed += alt.Life
-		}
+		owed := params.lifeOwed + params.PhyrexianLife*PhyrexianLifePerSymbol
 		if !g.CanPayLifeToCastOrActivateLocked(p, owed) {
 			slog.Warn("cast_spell rejected: can't pay the commander tax in life",
 				"card_name", card.Name,
@@ -1814,10 +1824,7 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 		}
 	}
 	if targetTax > 0 {
-		owed := commanderLife + targetTax + planLife(costPlan, params.XValue) + params.PhyrexianLife*PhyrexianLifePerSymbol
-		if alt != nil {
-			owed += alt.Life
-		}
+		owed := params.lifeOwed + params.PhyrexianLife*PhyrexianLifePerSymbol
 		if !g.CanPayLifeToCastOrActivateLocked(p, owed) {
 			slog.Warn("cast_spell rejected: can't pay the targeting tax",
 				"card_name", card.Name,
@@ -2399,6 +2406,17 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	asking = append(asking, costCommanderMovesTo(ZoneHand, spliceReturnIDsOf(params.SplicePayments)...)...)
 	// #5247: and the additional cost's return to hand (Fear of Isolation).
 	asking = append(asking, costCommanderMovesTo(ZoneHand, params.ReturnIDs...)...)
+	// #8655, Oathbreaker rule 906.10: at an Oathbreaker table the
+	// Oathbreaker is asked first on its way to a graveyard or exile too:
+	// a discard, a sacrifice, an alternative cost's card, a delve or an
+	// exile. See oathbreakerCostMovesLocked.
+	asking = append(asking, g.oathbreakerCostMovesLocked(ZoneGraveyard, append(append([]uuid.UUID(nil), allDiscards...), params.SacrificeIDs...)...)...)
+	if alt == nil || alt.ReturnToHand == nil {
+		asking = append(asking, g.oathbreakerCostMovesLocked(ZoneExile, params.AltCostIDs...)...)
+	}
+	exileBound := append(append(append(append([]uuid.UUID(nil), params.DelveIDs...), params.ExilePermanentIDs...), params.ExileFromHandIDs...), params.ExileIDs...)
+	exileBound = append(append(exileBound, spliceSpent...), beholdExileMoving(costPlan, params.RevealIDs)...)
+	asking = append(asking, g.oathbreakerCostMovesLocked(ZoneExile, exileBound...)...)
 	// #5771, CR 700.2e: an opponent's mode choice still to be made parks
 	// the cast here, at the same point and for the same reason: the
 	// caster names an opponent (when more than one could choose), that
@@ -3484,7 +3502,7 @@ func (g *Game) applyAutoTapLocked(p *Player, card Card, params CastSpellParams) 
 	// can reach it today. Once the plan exists the two agree: it funds
 	// every symbol it did not strike, so the payment's own pass ranks
 	// the struck one unpayable and strikes it again.
-	cost, _, err = g.strikePhyrexianLifeLocked(p, card.Name, cost, g.WithSpellNumberForEffect(ManaSpendForCastParams(card, params).PaidBy(p.ID)), params.PhyrexianLife, nil)
+	cost, phyrexianLife, err := g.strikePhyrexianLifeLocked(p, card.Name, cost, g.WithSpellNumberForEffect(ManaSpendForCastParams(card, params).PaidBy(p.ID)), params.PhyrexianLife, nil)
 	if err != nil {
 		return nil
 	}
@@ -3523,7 +3541,12 @@ func (g *Game) applyAutoTapLocked(p *Player, card Card, params CastSpellParams) 
 	// clone before anything here is tapped, so a refusal leaves no land
 	// tapped and no mana floating. ADR 0074 amendment: with a plan
 	// without trigger mana as the fallback (autoTapFundedLocked).
-	plan, short, ok := g.autoTapFundedLocked(p, cost, params.XValue, spendCtx, excluded, WantedManaSourcesFor(card))
+	//
+	// tap71 (#8664): the life the cast pays besides its mana comes off
+	// the plan's pain budget, as an activation's does (#7937), so City of
+	// Brass never pays the last pip of a Toxic Deluge that leaves 0.
+	planCtx := spendCtx.WithLifeOwed(phyrexianLife + params.lifeOwed)
+	plan, short, ok := g.autoTapFundedLocked(p, cost, params.XValue, planCtx, excluded, WantedManaSourcesFor(card))
 	if !ok {
 		return &InsufficientManaError{Missing: p.ManaPool.MissingFor(cost, params.XValue, spendCtx)}
 	}
@@ -7527,6 +7550,11 @@ func (g *Game) routeBattlefieldExitInBatchLocked(cardID uuid.UUID, r zoneRoute, 
 //
 // Caller must hold g.mu.
 func (g *Game) finishBattlefieldLeaveLocked(ev *ReplacementEvent, owner *Player) error {
+	// #8655: a "no" to rule 906.10 given before a cost was paid, as
+	// executeZoneRouteLocked does for every other move.
+	if ev.commanderAnswer == commanderZoneDecline {
+		defer g.clearOathbreakerDeclinedDueLocked(ev.CardID)
+	}
 	closeBatch := func() {}
 	if ev.zoneRoute != nil {
 		closeBatch = g.publishSimultaneousExitLocked(ev.zoneRoute.simultaneousExit)
@@ -7898,10 +7926,20 @@ func (g *Game) drainPendingTriggersAPNAPLocked() bool {
 	// (once — items already Ordered don't re-prompt) and hold the
 	// WHOLE queue until every ordering prompt is answered, so the
 	// APNAP placement below still sees all seats at once.
+	//
+	// CR 805.7 (ADR 0248 §7): under shared team turns the batch is the
+	// team's, not the seat's. The members of a team put all the triggered
+	// abilities any of them controls on the stack in any order they
+	// choose, so one prompt covers both teammates' triggers, and it is
+	// asked of the team's primary player (CR 805.2: the primary player
+	// makes a choice the team can't agree on). triggerOrderGroupsLocked
+	// is one group per seat at any other table, which is the old drain.
+	groups := g.triggerOrderGroupsLocked(bySeat)
 	held := false
 	var selfOrdered []Event
-	for seat, items := range bySeat {
-		p := g.Seats[seat]
+	for _, grp := range groups {
+		p := g.Seats[grp.orderer]
+		items := grp.items
 		// ADR 0167 §4: the preference read is the answerer's. While
 		// another player controls p, the ordering is theirs to make
 		// (CR 723.5), so their "always" or "never" applies.
@@ -7935,7 +7973,7 @@ func (g *Game) drainPendingTriggersAPNAPLocked() bool {
 			continue
 		}
 		held = true
-		if g.hasTriggerOrderPromptLocked(p.ID) {
+		if g.groupHasTriggerOrderPromptLocked(grp) {
 			continue
 		}
 		// ADR 0018's #3013 amendment, sub-PR 1: count each prompt once,
@@ -7980,27 +8018,26 @@ func (g *Game) drainPendingTriggersAPNAPLocked() bool {
 	// starting Seq; incrementing locally keeps the drain O(triggers)
 	// instead of rescanning StackMeta per placement.
 	seq := g.nextStackSeqLocked()
-	var announce []*StackItem
-	order := g.triggerDrainSeatsLocked()
-	for _, seat := range order {
-		for _, t := range bySeat[seat] {
+	var announce, placed []*StackItem
+	for _, grp := range groups {
+		for _, t := range grp.items {
 			t.Seq = seq
 			seq++
 			g.StackMeta[t.ID] = t
+			placed = append(placed, t)
 			if t.TargetsAnnouncePending {
 				announce = append(announce, t)
 			}
 		}
 	}
 	g.recomputeSplitSecondLocked()
-	// #6697: one line per seat whose batch the game ordered itself, in
-	// APNAP order (bySeat is a map), before anything the placement
-	// triggers.
-	for _, seat := range order {
+	// #6697: one line per batch the game ordered itself, in APNAP order,
+	// before anything the placement triggers.
+	for _, grp := range groups {
 		if len(selfOrdered) == 0 {
 			break
 		}
-		id := g.Seats[seat].ID
+		id := g.Seats[grp.orderer].ID
 		for _, ev := range selfOrdered {
 			if ev.Actor == id {
 				g.EmitEvent(ev)
@@ -8008,7 +8045,7 @@ func (g *Game) drainPendingTriggersAPNAPLocked() bool {
 		}
 	}
 	g.announcePlacedTargetsLocked(announce)
-	g.announcePlacedTriggersLocked(bySeat)
+	g.announcePlacedTriggersLocked(placed)
 	return true
 }
 
@@ -8077,28 +8114,26 @@ func unorderedCount(items []*StackItem) int {
 // does not have.
 //
 // Caller must hold g.mu.
-func (g *Game) announcePlacedTriggersLocked(bySeat map[int][]*StackItem) {
+func (g *Game) announcePlacedTriggersLocked(placed []*StackItem) {
 	// S8-30: the batch is on the stack, watched or not (Geometric Weird).
 	g.noteStackSourcesLocked()
 	if !g.triggerPlacedWatchedLocked() {
 		return
 	}
-	for _, seat := range g.triggerDrainSeatsLocked() {
-		for _, t := range bySeat[seat] {
-			if g.StackMeta[t.ID] != t {
-				// Gone already: an earlier placement's event set off
-				// something that removed it, so there is nothing on
-				// the stack to announce.
-				continue
-			}
-			g.EmitEvent(Event{
-				Kind:        EventTriggerPlaced,
-				Actor:       t.Controller,
-				Source:      t.SourceCardID,
-				StackItemID: t.ID,
-				Label:       t.Label,
-			})
+	for _, t := range placed {
+		if g.StackMeta[t.ID] != t {
+			// Gone already: an earlier placement's event set off
+			// something that removed it, so there is nothing on
+			// the stack to announce.
+			continue
 		}
+		g.EmitEvent(Event{
+			Kind:        EventTriggerPlaced,
+			Actor:       t.Controller,
+			Source:      t.SourceCardID,
+			StackItemID: t.ID,
+			Label:       t.Label,
+		})
 	}
 }
 
@@ -11196,7 +11231,18 @@ func (g *Game) passPriorityLocked() error {
 	// and priority coming back round in the step asks nothing again.
 	// A table with no requirement on the board never gets past the
 	// fast path. See attack_requirements.go.
-	if g.Turn.Step == StepDeclareAttackers && g.Turn.PriorityHolder == g.Turn.ActiveSeat {
+	// CR 805.10b (ADR 0248 §7, #8618): under shared team turns the active
+	// team has one combined attack, so the active seat's pass hands the
+	// declaration to its teammate instead of ending it, and the
+	// teammate's pass is the one that ends it. The active seat's own
+	// requirements are still judged at its pass: the teammate cannot
+	// meet them for it.
+	if g.attackDeclarationHandsToTeammateLocked() {
+		g.RecomputeLayersIfStaleLocked()
+		if e := g.attackRequirementsUnmetLocked(); e != nil {
+			return e
+		}
+	} else if g.Turn.Step == StepDeclareAttackers && g.attackDeclarationEndsOnPassLocked() {
 		if err := g.attackCheckpointLocked(); err != nil {
 			return err
 		}

@@ -38,6 +38,7 @@ func init() {
 			effects.TargetPlayer("target player"),
 			effects.TargetPermanent("target permanent an opponent controls", effects.OpponentControls()),
 		),
+		Purpose: effects.ForTargets(game.TargetPurpose{Slot: 0, Draws: 2}),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {
 				if t, ok := ctx.ClauseTarget(0); ok && t.Kind == game.TargetPlayer {

@@ -27,6 +27,7 @@ func init() {
 		Name:         "Ozai's Cruelty",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target player"),
+		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Damage: 2, Discards: 2}),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			victim := effects.TargetedPlayer(ctx)
 			if victim == uuid.Nil {

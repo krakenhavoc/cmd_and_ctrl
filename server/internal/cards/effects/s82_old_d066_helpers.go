@@ -21,7 +21,7 @@ import (
 func OldD066LiveOpponents(g *game.Game, you uuid.UUID) []*game.Player {
 	var out []*game.Player
 	for _, p := range g.Seats {
-		if p != nil && p.ID != you && !p.Eliminated {
+		if p != nil && PlayerIsAnOpponent(g, you, p.ID) && !p.Eliminated {
 			out = append(out, p)
 		}
 	}

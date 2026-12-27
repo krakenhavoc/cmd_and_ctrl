@@ -23,7 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.InterveningIf(effects.AvatarB11CondYouAttacked{},
-				effects.On(game.EventETB, effects.AllOf(effects.Self, effects.TmcB6YouAttackedThisTurn),
+				effects.WhenThisEntersIf(effects.AllOf(effects.TmcB6YouAttackedThisTurn),
 					"Storm Fleet Arsonist — raid: target opponent sacrifices a permanent of their choice",
 					func(g *game.Game, item *game.StackItem) error {
 						ctx := effects.NewContext(g, item)

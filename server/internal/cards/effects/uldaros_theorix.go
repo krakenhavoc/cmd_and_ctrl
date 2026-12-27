@@ -67,7 +67,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			Targeting(
-				On(game.EventETB, AllOf(Self, uldarosTheorixWasCast),
+				WhenThisEntersIf(AllOf(uldarosTheorixWasCast),
 					"Uldaros Theorix — exile up to one nonland card of each type from your graveyard, copy them, and cast copies with total mana value 6 or less",
 					uldarosTheorixResolve),
 				Clauses(

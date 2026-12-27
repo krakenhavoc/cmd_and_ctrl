@@ -30,8 +30,8 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.InterveningIf(effects.CondBoard{Name: "you cast it from your hand", Test: func(ctx *effects.Context) bool {
 				return effects.B30CastFromHand(ctx.Game, ctx.Item.SourceCardID)
-			}}, effects.On(game.EventETB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-				return effects.Self(ev, source, lki, g) && effects.B30CastFromHand(g, source.InstanceID)
+			}}, effects.WhenThisEntersIf(func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+				return effects.B30CastFromHand(g, source.InstanceID)
 			}, "Feasting Troll King — create three Food tokens",
 				effects.Do(effects.CreateToken{Template: effects.FoodToken(), N: 3}))),
 		},

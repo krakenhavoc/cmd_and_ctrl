@@ -29,8 +29,8 @@ func init() {
 		Purpose:        game.Purpose{EntersDrawsWith: game.EntersDrawsWithPower4},
 		SpecialActions: []game.SpecialAction{effects.Plot("{1}{G}")},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-				return effects.Self(ev, source, lki, g) && effects.YouControlPowerFourOrGreater(g, source.Controller)
+			effects.WhenThisEntersIf(func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+				return effects.YouControlPowerFourOrGreater(g, source.Controller)
 			}, "Beastbond Outcaster — draw a card", effects.DrawIfYouControlPowerFourOrGreater),
 		},
 	})

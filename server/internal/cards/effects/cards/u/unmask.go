@@ -36,6 +36,7 @@ func init() {
 				"a black card from your hand"),
 		},
 		Targets:   effects.TargetPlayer("target player"),
+		Purpose:   effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 1}),
 		OnResolve: effects.TargetRevealsYouChooseDiscard(effects.Nonland(), "nonland card"),
 	})
 }

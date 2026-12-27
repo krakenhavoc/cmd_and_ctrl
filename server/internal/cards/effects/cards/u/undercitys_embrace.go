@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "5b7b1839-2b44-4446-80b4-ddb59e4e835e",
 		Name:         "Undercity's Embrace",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, Sacrifices: "creature"})},
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {

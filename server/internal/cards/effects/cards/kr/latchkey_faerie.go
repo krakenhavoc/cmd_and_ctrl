@@ -29,7 +29,7 @@ func init() {
 		PrintedKeywords:  []string{"flying"},
 		AlternativeCosts: []game.AlternativeCost{effects.Prowl("{2}{U}")},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.AllOf(effects.Self, effects.MorCastWithProwl),
+			effects.WhenThisEntersIf(effects.AllOf(effects.MorCastWithProwl),
 				"Latchkey Faerie — draw a card", effects.Do(effects.DrawCards{N: 1})),
 		},
 	})

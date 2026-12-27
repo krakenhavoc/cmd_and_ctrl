@@ -35,7 +35,7 @@ func init() {
 		},
 		Purpose: game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepBounce, SparesSubtype: "Elemental"}},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.AllOf(effects.Self, effects.CrestingMosasaurusYouCastIt),
+			effects.WhenThisEntersIf(effects.AllOf(effects.CrestingMosasaurusYouCastIt),
 				"Sunderflock — return all non-Elemental creatures to their owners' hands",
 				effects.Do(effects.BounceAllMatching{Match: effects.And(effects.Creature(), effects.Not(effects.HasSubtype("Elemental")))})),
 		},

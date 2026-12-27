@@ -42,7 +42,7 @@ func init() {
 // permanent is still on the battlefield, with the sacrificing player in
 // Actor, so the card is looked up there.
 func AnOpponentSacrificedANontokenPermanent(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-	if ev.Kind != game.EventSacrifice || ev.CardID == uuid.Nil || ev.Actor == uuid.Nil || ev.Actor == source.Controller {
+	if ev.Kind != game.EventSacrifice || ev.CardID == uuid.Nil || !ActorIsAnOpponent(ev, source, g) {
 		return false
 	}
 	c, ok := g.LookupCardForEffect(ev.CardID)

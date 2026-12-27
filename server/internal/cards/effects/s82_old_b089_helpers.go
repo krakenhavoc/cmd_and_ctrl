@@ -40,7 +40,7 @@ func S82OldB089PartyCostReduction() game.CostModifier {
 // an opponent has eight or more cards in their graveyard.
 func S82OldB089AnOpponentHasEightInGraveyard(g *game.Game, controller, _ uuid.UUID) bool {
 	for _, p := range g.Seats {
-		if p != nil && p.ID != controller && !p.Eliminated && p.Graveyard != nil && p.Graveyard.Size() >= 8 {
+		if p != nil && PlayerIsAnOpponent(g, controller, p.ID) && !p.Eliminated && p.Graveyard != nil && p.Graveyard.Size() >= 8 {
 			return true
 		}
 	}

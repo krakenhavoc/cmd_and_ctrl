@@ -29,7 +29,7 @@ func init() {
 		OptionalCosts:   []game.AdditionalCost{effects.Kicker("{3}{R}")},
 		Triggered: []game.TriggeredAbility{
 			effects.TriggerWithPurpose(effects.Targeting(
-				effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedAtLeast(1)),
+				effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedAtLeast(1)),
 					"Keldon Overseer — kicked, gain control of target creature until end of turn; untap it; it gains haste",
 					effects.OldB208ThreatenTarget("Keldon Overseer")),
 				effects.TargetCreature("target creature")), effects.ForTargets(effects.ThreatensTarget(0))),

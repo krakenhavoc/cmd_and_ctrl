@@ -30,14 +30,11 @@ func init() {
 			effects.AtYourUpkeep("Lifecrafter's Bestiary — scry 1", effects.Do(effects.Scry{N: 1})),
 			effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.CreatureSpellCastByYou(ev, source, g)
-			}, "Lifecrafter's Bestiary — pay {G} to draw a card", func(g *game.Game, item *game.StackItem) error {
-				return effects.MayPay{
-					Chooser:  item.Controller,
-					Cost:     "{G}",
-					Question: "Lifecrafter's Bestiary — pay {G} to draw a card?",
-					Then:     effects.MayPayDrawACard,
-				}.Apply(effects.NewContext(g, item))
-			}),
+			}, "Lifecrafter's Bestiary — pay {G} to draw a card", effects.Do(effects.MayPay{
+				Cost:     "{G}",
+				Question: "Lifecrafter's Bestiary — pay {G} to draw a card?",
+				Then:     effects.MayPayDrawACard,
+			})),
 		},
 	})
 }

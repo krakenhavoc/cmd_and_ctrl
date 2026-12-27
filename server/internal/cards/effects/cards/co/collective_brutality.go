@@ -37,7 +37,7 @@ func init() {
 				effects.TargetCreature("target creature"),
 				effects.BoostTheModesTarget(-2, -2, "Collective Brutality")), effects.ForTargets(effects.HarmUntilEOT(0, -2, -2))),
 			// The gain waits for a prompt the loss asks (a CR 616 order; CR 608.2c, #4155).
-			effects.ModeSteps("Target opponent loses 2 life and you gain 2 life.",
+			effects.ModeWithPurpose(effects.ModeSteps("Target opponent loses 2 life and you gain 2 life.",
 				effects.TargetPlayer("target opponent", effects.Opponent()),
 				effects.Instruction(func(ctx *effects.Context) error {
 					t, ok := effects.ModeTarget(ctx, ctx.Occurrence())
@@ -46,7 +46,7 @@ func init() {
 					}
 					return effects.GainLife{Player: t.ID, Amount: -2}.Apply(ctx)
 				}),
-				effects.SocB15ModeYouGainLife(2)),
+				effects.SocB15ModeYouGainLife(2)), game.Purpose{LifeGain: 2, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, LifeLoss: 2})}),
 		), effects.EscalateDiscard(1)),
 	})
 }

@@ -318,6 +318,13 @@ type AttackConfig struct {
 	// (attack_deck_out.go, #7563; CR 704.5b): Ambling Stormshell from a
 	// library of two. On in DefaultConfig; off in BaselineConfig.
 	AttackDrawsCheckLibrary bool
+	// AttackMillsKeepLibrary keeps home an attacker whose own mandatory
+	// attack trigger (a declared self_attacks row's SelfMills) mills the
+	// bot's library under the floor MillsKeepLibrary keeps, unless the
+	// attack sets up a kill of the seat it attacks (attack_self_mill.go,
+	// #8654): Winter, Cynical Opportunist at a library of 3. Read only
+	// with MillsKeepLibrary. On in DefaultConfig; off in BaselineConfig.
+	AttackMillsKeepLibrary bool
 	// PriceAttackerSweeps reads an "attacking creatures" sweep
 	// (Aetherize) as the creatures attacking now, which is none outside
 	// combat (#3615). Off, the arena's `heuristic-noattackersweeps`, it
@@ -772,6 +779,16 @@ type AttackConfig struct {
 	// in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:TapCostKeepsSavers`.
 	TapCostKeepsSavers bool
+	// SaverEvasionNeedsKill lets SaverHoldsIdleTap count a saver's
+	// protection grant as evasion only where the attack it joins can kill:
+	// every attacker at its player connecting reaches that player's life
+	// (or the pick's commander damage reaches the limit), or those at a
+	// planeswalker reach its loyalty (saver_evasion_kill.go, #8610). Mother
+	// of Runes was tapped on the bot's turn for 1 point of evasion at a
+	// seat on 40, and could save nothing for the turn cycle. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:SaverEvasionNeedsKill`.
+	SaverEvasionNeedsKill bool
 	// AttackReadsMenace prices an attacker with menace as unblocked where
 	// fewer than two of the defender's untapped creatures could block it
 	// (attack_menace.go, #7630). A 3/3 with menace stayed home from a seat
@@ -917,6 +934,13 @@ type AttackConfig struct {
 	// in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:BorrowedCreaturesAttack`.
 	BorrowedCreaturesAttack bool
+	// TurnCreaturesAttack sends a creature that is one only this turn (a
+	// crewed Vehicle, Bello's animated artifacts) when the planner leaves
+	// it home, at a seat where no block kills it: it blocks nothing on an
+	// opponent's turn (turn_creature_attack.go, #8702). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:TurnCreaturesAttack`.
+	TurnCreaturesAttack bool
 	// DoomedKeepsNothing charges an attacker nothing for leaving home,
 	// and holds no reserve, when the last opponent's next swing kills the
 	// bot through every blocker it could have (home_worth.go, #7640). On
@@ -1139,6 +1163,8 @@ func attackDefaults(c *AttackConfig) {
 	c.PriceInitiativeRetakes = true
 	// #7563: no attack whose own trigger decks the bot.
 	c.AttackDrawsCheckLibrary = true
+	// #8654: nor one whose own attack trigger mills it under the floor.
+	c.AttackMillsKeepLibrary = true
 	// #3615: Aetherize answers an attack, not a board.
 	c.PriceAttackerSweeps = true
 	c.PriceNinjutsu = true
@@ -1270,6 +1296,8 @@ func attackDefaults(c *AttackConfig) {
 	c.SaverHoldsIdleTap = true
 	// #8518: a crew or tap cost doesn't spend a saver's tap.
 	c.TapCostKeepsSavers = true
+	// #8610: and her evasion grant only for a kill.
+	c.SaverEvasionNeedsKill = true
 	// #8478 (crack_lifelink.go).
 	c.KeepCountsLifelink = true
 	// #7630: one creature cannot block a menace attacker.
@@ -1305,6 +1333,7 @@ func attackDefaults(c *AttackConfig) {
 	c.AttritionOpenSeats = true
 	// #7640: a creature kept home that protects nothing attacks.
 	c.BorrowedCreaturesAttack = true
+	c.TurnCreaturesAttack = true // #8702
 	c.DoomedKeepsNothing = true
 	c.ReserveReadsGoad = true
 	// #7253: no second goad by the bot on one creature.
@@ -1390,6 +1419,7 @@ func attackBaseline(c *AttackConfig) {
 	c.AttackKeepsSavers = false
 	c.SaverHoldsIdleTap = false
 	c.TapCostKeepsSavers = false
+	c.SaverEvasionNeedsKill = false
 	c.KeepCountsLifelink = false
 	c.AttackReadsMenace = false
 	c.AttackKeepsHomeJobs = false
@@ -1409,6 +1439,7 @@ func attackBaseline(c *AttackConfig) {
 	c.AttritionOpenSeats = false
 	c.PressRunawayLeader = false
 	c.BorrowedCreaturesAttack = false
+	c.TurnCreaturesAttack = false
 	c.DoomedKeepsNothing = false
 	c.ReserveReadsGoad = false
 	c.GoadSkipsGoaded = false
@@ -1438,6 +1469,7 @@ func attackBaseline(c *AttackConfig) {
 	c.PriceInitiativeRows = false
 	c.PriceInitiativeRetakes = false
 	c.AttackDrawsCheckLibrary = false
+	c.AttackMillsKeepLibrary = false
 	c.PriceAttackerSweeps = false
 	c.PriceNinjutsu = false
 	c.HoldNinjas = false

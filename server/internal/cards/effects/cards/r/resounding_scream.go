@@ -24,6 +24,7 @@ func init() {
 		Name:         "Resounding Scream",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target player"),
+		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 1}),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return oldB508DiscardAtRandomFromTarget(ctx, 1)
 		},

@@ -101,14 +101,19 @@ func (g *Game) castFundedByAutoTapLocked(controller uuid.UUID, card Card, params
 	}
 	spend := ManaSpendForCastParams(price.Card, params).PaidBy(controller)
 	cost := g.costAsPaidByExcludingLocked(controller, spend, price.Total, params.XValue, excluded)
+	phyrexianLife := 0
 	if phyrexian > 0 {
 		if have := cost.PhyrexianSymbols(); phyrexian > have {
 			phyrexian = have
 		}
 		if p := g.playerByIDLocked(controller); p != nil {
-			cost, _ = PhyrexianLifePlan(cost, p.ManaPool, spend, phyrexian)
+			cost, phyrexianLife = PhyrexianLifePlan(cost, p.ManaPool, spend, phyrexian)
 		}
 	}
+	// #8676: the cast's own life, with this count of the optional cost,
+	// comes off the plan's pain budget, as CastSpell's auto-tap plans it
+	// (tap71, #8664).
+	spend = spend.WithLifeOwed(g.castLifeOwedLocked(controller, card, params) + phyrexianLife)
 	_, _, funded := g.autoTapTopUpLocked(controller, cost, params.XValue, spend, excluded, WantedManaSourcesFor(price.Card))
 	return funded
 }

@@ -29,7 +29,7 @@ func init() {
 		Completeness:     effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{effects.Sneak("{3}{W}{W}")},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.AllOf(effects.Self, effects.TmtB11EnteredSneaked),
+			effects.WhenThisEntersIf(effects.AllOf(effects.TmtB11EnteredSneaked),
 				"Leonardo, Leader in Blue — creatures you control get +2/+0 until end of turn",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.BoostUntilEOT{

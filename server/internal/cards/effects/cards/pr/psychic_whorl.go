@@ -2,6 +2,7 @@ package cardspr
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Psychic Whorl — Sorcery {2}{B} (Bloomburrow, #4467):
@@ -24,6 +25,7 @@ func init() {
 		Name:         "Psychic Whorl",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
+		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 2}),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error { return effects.TargetPlayerDiscards(2)(ctx.Game, ctx.Item) }),
 			effects.Instruction(psychicWhorlSurveil),

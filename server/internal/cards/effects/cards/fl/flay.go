@@ -23,6 +23,7 @@ func init() {
 		Name:         "Flay",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target player"),
+		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 1}),
 		OnResolve: effects.ResolveSteps(
 			effects.TargetPlayerDiscardsAtRandom{N: 1},
 			effects.Instruction(func(ctx *effects.Context) error {

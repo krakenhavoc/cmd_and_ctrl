@@ -152,3 +152,119 @@ func appendNewIDs(ids, more []uuid.UUID) []uuid.UUID {
 func (g *Game) defendsAgainstLocked(attacker *Card, seat uuid.UUID) bool {
 	return g.DefendsWith(g.defendingPlayerForAttackerLocked(attacker), seat)
 }
+
+// attackDeclarationEndsOnPassLocked reports whether the priority
+// holder's pass in declare_attackers is the one that ends the attack
+// declaration, so the checkpoint and the lock-in run on it (#1571,
+// #3622). At a table without teams that is the active player's pass.
+// Under shared team turns the active team has one combined attack (CR
+// 805.10b), so it is the pass of an active-team player that does not
+// hand the declaration on to a teammate: the teammate's pass after the
+// active seat's, or the active seat's when no teammate is left.
+//
+// Caller must hold g.mu.
+func (g *Game) attackDeclarationEndsOnPassLocked() bool {
+	h := g.Turn.PriorityHolder
+	if h == g.Turn.ActiveSeat {
+		return !g.attackDeclarationHandsToTeammateLocked()
+	}
+	if !g.teamsInPlayLocked() || h < 0 || h >= len(g.Seats) || g.Seats[h] == nil {
+		return false
+	}
+	return g.IsActiveTeamPlayerLocked(g.Seats[h].ID)
+}
+
+// attackDeclarationHandsToTeammateLocked reports whether the priority
+// holder's pass in declare_attackers hands the open attack declaration
+// to a teammate rather than ending it (CR 805.10b, ADR 0248 §7): the
+// holder is the active seat, the declaration is not over, and the next
+// seat to receive priority is an active teammate still in the game.
+// Before it, the active seat's pass ended the declaration, so once the
+// active seat had declared an attacker its teammate was never offered
+// one.
+//
+// Caller must hold g.mu.
+func (g *Game) attackDeclarationHandsToTeammateLocked() bool {
+	if g.Turn.Step != StepDeclareAttackers || !g.teamsInPlayLocked() || g.attackDeclarationOverLocked() {
+		return false
+	}
+	h := g.Turn.PriorityHolder
+	if h != g.Turn.ActiveSeat || h < 0 || h >= len(g.Seats) {
+		return false
+	}
+	next := h
+	for range len(g.Seats) {
+		next = g.SeatInTurnOrderForEffect(next, 1)
+		if s := g.Seats[next]; s != nil && !s.Eliminated {
+			break
+		}
+	}
+	if next == h || g.Seats[next] == nil {
+		return false
+	}
+	return g.IsActiveTeamPlayerLocked(g.Seats[next].ID)
+}
+
+// teamTurnSeatLocked is the seat whose turns `seat`'s player takes: the
+// seat itself or, under shared team turns, their team's primary seat (CR
+// 805.4, 805.2). CR 805.8: an extra turn given to a player is their
+// team's, so it is queued on this seat, and Turn.ActiveSeat stays the
+// team's primary player.
+//
+// Caller must hold g.mu.
+func (g *Game) teamTurnSeatLocked(seat int) int {
+	if !g.teamTurnPassesSeatLocked(seat) {
+		return seat
+	}
+	primary := g.PrimaryPlayerLocked(g.Seats[seat].Team)
+	for i, q := range g.Seats {
+		if q != nil && q.ID == primary {
+			return i
+		}
+	}
+	return seat
+}
+
+// turnSeatPlayersLocked are the players whose turns `seat` takes: the
+// seat's player and, under shared team turns, their teammates (CR 805.4,
+// 805.8). A "skip your next turn" of any of them is spent by this seat's
+// next turn. Nil for a seat out of range.
+//
+// Caller must hold g.mu.
+func (g *Game) turnSeatPlayersLocked(seat int) []uuid.UUID {
+	if seat < 0 || seat >= len(g.Seats) || g.Seats[seat] == nil {
+		return nil
+	}
+	out := []uuid.UUID{g.Seats[seat].ID}
+	for _, q := range g.sharedTeammatesLocked(g.Seats[seat]) {
+		out = append(out, q.ID)
+	}
+	return out
+}
+
+// onePlayerPerTeamLocked keeps, in order, the first of players from each
+// team under shared team turns; at any other table it is players
+// unchanged. CR 805.8: "If a single effect causes more than one player on
+// the same team to add or skip the same step, phase, or turn, that team
+// adds or skips only that step, phase, or turn." The ...ForPlayersForEffect
+// entry points are a single effect, and they give each team one.
+//
+// Caller must hold g.mu.
+func (g *Game) onePlayerPerTeamLocked(players []uuid.UUID) []uuid.UUID {
+	if !g.sharedTeamLocked() {
+		return players
+	}
+	var out []uuid.UUID
+	seen := make(map[int]bool)
+	for _, id := range players {
+		p := g.playerByIDLocked(id)
+		if p != nil && p.Team != 0 {
+			if seen[p.Team] {
+				continue
+			}
+			seen[p.Team] = true
+		}
+		out = append(out, id)
+	}
+	return out
+}

@@ -65,7 +65,7 @@ func damageHitsCreatureBattleOrOpponentOf(ev *game.ReplacementEvent, g *game.Gam
 		return false
 	}
 	if p := g.PlayerByIDForEffect(ev.DamageTarget); p != nil {
-		return p.ID != you
+		return effects.PlayerIsAnOpponent(g, you, p.ID)
 	}
 	c, ok := g.LookupCardForEffect(ev.DamageTarget)
 	return ok && effects.OnBattlefield(g, c.InstanceID) && (c.IsCreature() || c.IsBattle())

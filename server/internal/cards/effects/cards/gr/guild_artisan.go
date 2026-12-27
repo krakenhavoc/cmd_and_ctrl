@@ -35,6 +35,8 @@ func init() {
 		OracleID:     "aceac269-5100-428a-a4a3-bac57031e30b",
 		Name:         "Guild Artisan",
 		Completeness: effects.CompletenessFull,
+		// #8402: what the grant gives a commander creature, for a bot.
+		Purpose: game.Purpose{CommanderGrant: &game.CommanderGrant{Does: &game.Purpose{Fires: game.FiresSelfAttacks, Tokens: 2}}},
 		Grants: []effects.AbilityGrant{{
 			Key: guildArtisanGrant,
 			Triggered: []game.TriggeredAbility{

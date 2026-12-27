@@ -28,8 +28,8 @@ func init() {
 		SelfCostModifiers: []game.CostModifier{effects.AffinityFor("Affinity for artifacts", effects.Artifact())},
 		Purpose:           game.Purpose{Sweep: game.Sweep{Matches: game.SweepArtifacts, How: game.SweepExile}},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-				return effects.B06SelfETB(ev, source, lki, g) && effects.B30CastFromHand(g, source.InstanceID)
+			effects.WhenThisEntersIf(func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+				return effects.B30CastFromHand(g, source.InstanceID)
 			}, "Furnace Dragon — exile all artifacts", func(g *game.Game, item *game.StackItem) error {
 				if !effects.B30CastFromHand(g, item.SourceCardID) {
 					return nil

@@ -29,8 +29,8 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-				return effects.B06SelfETB(ev, source, lki, g) && effects.B16EnteredFromStack(g, source.InstanceID)
+			effects.WhenThisEntersIf(func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+				return effects.B16EnteredFromStack(g, source.InstanceID)
 			}, "North Wind Avatar — you may put a card you own from outside the game into your hand",
 				func(g *game.Game, item *game.StackItem) error {
 					if !effects.B16EnteredFromStack(g, item.SourceCardID) {

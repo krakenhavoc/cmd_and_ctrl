@@ -4,6 +4,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Energy Bolt — Sorcery {X}{R}{W} (Mirage, #5633):
@@ -22,11 +23,11 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
 		Modes: effects.ChooseOne(
-			effects.ModeDoing("Energy Bolt deals X damage to target player or planeswalker.",
+			effects.ModeWithPurpose(effects.ModeDoing("Energy Bolt deals X damage to target player or planeswalker.",
 				effects.TargetPlayerOrPlaneswalker(),
 				effects.RfCreatureBModeTargetDoes(func(ctx *effects.Context, id uuid.UUID) error {
 					return effects.DealDamage{Source: ctx.Source(), Target: id, Amount: ctx.X()}.Apply(ctx)
-				})),
+				})), effects.ForTargets(game.TargetPurpose{Slot: 0, DamageIsX: true})),
 			effects.ModeDoing("Target player gains X life.",
 				effects.TargetPlayer("target player"),
 				effects.RfCreatureBModeTargetDoes(func(ctx *effects.Context, id uuid.UUID) error {

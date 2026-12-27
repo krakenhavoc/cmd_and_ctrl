@@ -202,8 +202,10 @@ type StaticAbility struct {
 	// static's own source: a God's "isn't a creature unless your devotion
 	// …" (#8383). The trigger-order check then knows the static can't give
 	// a token entering the battlefield a type (boardChangesTypesLocked),
-	// since that token is never the source. Leaving it unset is always
-	// safe and costs a prompt. TestSelfOnlyStaticsApplyToTheirSourceOnly
+	// since that token is never the source. On a layer-7 P/T static it
+	// also tells the check that evolve's comparison of two other
+	// creatures can't see it (staticsReadByLocked, #8648). Leaving it
+	// unset is always safe and costs a prompt. TestSelfOnlyStaticsApplyToTheirSourceOnly
 	// (cards/effects) holds every declaration to it.
 	SelfOnly bool
 
@@ -218,6 +220,18 @@ type StaticAbility struct {
 	// safe and costs a prompt. TestOwnAttackPermissionStaticsOnlyWaive
 	// TheirSourcesDefender (cards/effects) holds every declaration to it.
 	OwnAttackPermission bool
+
+	// WhileOwnCounter declares that the static applies to no object but
+	// its own source, and that what it does depends on nothing but
+	// whether that source has a counter of this kind on it: Arixmethes,
+	// Slumbering Isle's "as long as it has a slumber counter on it, it's
+	// a land" (#8616). The trigger-order check then doesn't count it as
+	// rules-bearing (objectInertLocked), and a batch that could take the
+	// last such counter keeps asking (lastCounterTakenLocked). Leaving it
+	// unset is always safe and costs a prompt.
+	// TestWhileOwnCounterStaticsReadOnlyWhetherOneIsThere (cards/effects)
+	// holds every declaration to it.
+	WhileOwnCounter string
 
 	// SubtypesOnly declares that Apply changes no object's card types,
 	// supertypes or all-creature-types bit, only its subtypes: Dryad of
@@ -270,8 +284,9 @@ type StaticAbility struct {
 	// you control with a +1/+1 counter on it has first strike", Ainok
 	// Bond-Kin, #7498): the canonical tokens. Set by the shared keyword
 	// constructors (effects.KeywordGrant, B16GrantKeywords) and read by
-	// the view only (KeywordGrantsForEffect), as Anthem is. AppliesTo and
-	// Apply are what run.
+	// the view (KeywordGrantsForEffect), as Anthem is, and by the
+	// trigger-order check beside a mana payment (traitStaticInPlayLocked,
+	// #8508). AppliesTo and Apply are what run.
 	GrantsKeywords []string
 
 	// KeepsManaAbilities narrows RemovesAbilities to "loses all

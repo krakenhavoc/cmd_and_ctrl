@@ -27,14 +27,11 @@ func init() {
 		Name:         "Dawn of Hope",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverYouGainLife("Dawn of Hope — pay {2} to draw a card", func(g *game.Game, item *game.StackItem) error {
-				return effects.MayPay{
-					Chooser:  item.Controller,
-					Cost:     "{2}",
-					Question: "Dawn of Hope — pay {2} to draw a card?",
-					Then:     effects.MayPayDrawACard,
-				}.Apply(effects.NewContext(g, item))
-			}),
+			effects.WheneverYouGainLife("Dawn of Hope — pay {2} to draw a card", effects.Do(effects.MayPay{
+				Cost:     "{2}",
+				Question: "Dawn of Hope — pay {2} to draw a card?",
+				Then:     effects.MayPayDrawACard,
+			})),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{3}{W}: Create a 1/1 white Soldier creature token with lifelink.",

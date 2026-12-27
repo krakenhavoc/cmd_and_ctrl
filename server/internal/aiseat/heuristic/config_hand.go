@@ -46,6 +46,14 @@ type HandConfig struct {
 	// mana a discard spares cycling it, and never less than the card
 	// cycling would find. Off (the zero value) prices it by the card alone.
 	SelfReplacingDiscards bool
+	// PriceHandDiscardRows prices a row activated from the hand that
+	// discards its own card (cycling, channel, Faerie Macabre) by its
+	// declared purpose in place of the flat ActivateBase, less
+	// discardsCost for the card it throws away (hand_discard_row.go,
+	// #8649). Off (the zero value and the arena's
+	// `heuristic-without:PriceHandDiscardRows`) such a row is ActivateBase
+	// plus its targets, and the card is free.
+	PriceHandDiscardRows bool
 	// DiscardByDistance prices a card the bot discards from its own
 	// hand by how far it is from castable (#2691, card_choices.go
 	// handKeepValue): DistanceDiscount per mana it is short, counting
@@ -121,6 +129,11 @@ type HandConfig struct {
 	// discard_return.go): Bloodghast, Master of Death. Off (the zero
 	// value) charges the whole card.
 	DiscardSeesReturn bool
+	// DiscardSeesIncarnation credits an incarnation's discard (Anger,
+	// Brawn: Purpose.GraveyardTeamWith) with its whole keep value while the
+	// bot controls a land of its type, else FuelRecast of it (#7242,
+	// discard_incarnation.go). Off (the zero value) charges the whole card.
+	DiscardSeesIncarnation bool
 	// DiscardKeepsEntryPayoffs, DiscardKeepsVehicles and
 	// DiscardKeepsScarceColor read the bot's board in a hand card's keep
 	// value (discard_board.go, #7615): a creature card adds the
@@ -446,6 +459,15 @@ type HandConfig struct {
 	// discard. Off in BaselineConfig and the arena's
 	// `heuristic-landbeforediscard`.
 	DiscardLandBeforeDrop bool
+	// PlayerHarmKeepsProxy prices a cast that declares only harm to the
+	// opponent it names (discards, life lost) as a spell aimed at a player,
+	// mana-value proxy included, with its discards counted as far as the
+	// player has cards and LethalBonus paid only for a kill
+	// (player_harm_cast.go, #8571: Thoughtseize, Mind Rot, Bump in the
+	// Night). Off in BaselineConfig and the arena's
+	// `heuristic-without:PlayerHarmKeepsProxy`, where it is worth the
+	// change in that player's strength, less than the card it spends.
+	PlayerHarmKeepsProxy bool
 }
 
 // handDefaults sets the shipped values.
@@ -461,6 +483,8 @@ func handDefaults(c *HandConfig) {
 	// arena); `heuristic-cantblock` turns it on.
 	c.PriceDiscardPayoffs = true
 	c.SelfReplacingDiscards = true
+	// #8649: a hand row pays for the card it discards.
+	c.PriceHandDiscardRows = true
 	c.DiscardByDistance = true
 	c.DistanceDiscount = 0.60
 	c.DiscardSpellPerMana = 1.00
@@ -477,6 +501,8 @@ func handDefaults(c *HandConfig) {
 	c.DiscardKeepsAnswers = true
 	// #7242: and a card that returns itself costs little.
 	c.DiscardSeesReturn = true
+	// #7242: and an incarnation works from the graveyard.
+	c.DiscardSeesIncarnation = true
 	// #7615: and what the bot's own board makes of the card.
 	c.DiscardKeepsEntryPayoffs = true
 	c.DiscardKeepsVehicles = true
@@ -557,10 +583,13 @@ func handDefaults(c *HandConfig) {
 	c.PriceHandSwaps = true
 	// #6765: a spare land is discarded to Lord Windgrace, not played.
 	c.DiscardLandBeforeDrop = true
+	// #8571: a declared discard or drain is still cast.
+	c.PlayerHarmKeepsProxy = true
 }
 
 // handBaseline turns off what BaselineConfig leaves out.
 func handBaseline(c *HandConfig) {
+	c.PlayerHarmKeepsProxy = false
 	c.PriceHandRecastDiscard = false
 	c.DiscardWeight = 0
 	c.DiscardCostByCard = false
@@ -571,6 +600,7 @@ func handBaseline(c *HandConfig) {
 	c.PriceDiscardPayoffs = false
 	// ADR 0126's amendment of 2026-10-12 (#2457): self-replacing discards.
 	c.SelfReplacingDiscards = false
+	c.PriceHandDiscardRows = false
 	c.DiscardByDistance = false
 	c.DeadWipeKeepShare = 0
 	c.PriceOwnUpkeep = false
@@ -581,6 +611,7 @@ func handBaseline(c *HandConfig) {
 	c.DiscardSeesUncastable = false
 	c.DiscardKeepsAnswers = false
 	c.DiscardSeesReturn = false
+	c.DiscardSeesIncarnation = false
 	c.DiscardKeepsEntryPayoffs = false
 	c.DiscardKeepsVehicles = false
 	c.DiscardKeepsScarceColor = false

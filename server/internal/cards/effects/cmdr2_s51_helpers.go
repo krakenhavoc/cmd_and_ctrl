@@ -22,19 +22,22 @@ func printedCmdr2S51WolfToken() TokenTemplate {
 			Colors:    []string{"B", "G"},
 		},
 		Triggered: []game.TriggeredAbility{
-			WhenThisDies("Wolf — put a loyalty counter on each Garruk you control", cmdr2S51GarrukLoyalty),
+			WhenThisDies("Wolf — put a loyalty counter on each Garruk you control", Do(loyaltyOnEachGarruk{})),
 		},
 		Text: "When this creature dies, put a loyalty counter on each Garruk you control.",
 	}
 }
 
-// cmdr2S51GarrukLoyalty puts a loyalty counter on each Garruk the dying
-// token's controller controls when the trigger resolves.
-func cmdr2S51GarrukLoyalty(g *game.Game, item *game.StackItem) error {
-	ctx := NewContext(g, item)
+// loyaltyOnEachGarruk puts a loyalty counter on each Garruk the item's
+// controller controls as it resolves. It reads nothing else of the item,
+// so the triggers of two such Wolves are one effect queued twice and
+// their order is never asked (source_blind.go, #8616).
+type loyaltyOnEachGarruk struct{}
+
+func (loyaltyOnEachGarruk) Apply(ctx *Context) error {
 	var ids []game.Card
-	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.Controller == item.Controller && c.IsPlaneswalker() && c.HasSubtype("Garruk") {
+	for _, c := range ctx.Game.BattlefieldCardsForEffect() {
+		if c.Controller == ctx.Controller() && c.IsPlaneswalker() && c.HasSubtype("Garruk") {
 			ids = append(ids, c)
 		}
 	}

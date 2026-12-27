@@ -40,7 +40,9 @@ func (g *Game) NextTurnSeatForEffect() (seat int, ok bool) {
 			}
 			for s, p := range g.Seats {
 				if p != nil && p.ID == m.Player {
-					owed[s] += m.Amount
+					// CR 805.8: a teammate's skip is spent by the
+					// team's turn, on its primary seat.
+					owed[g.teamTurnSeatLocked(s)] += m.Amount
 					total += m.Amount
 					break
 				}
@@ -52,6 +54,11 @@ func (g *Game) NextTurnSeatForEffect() (seat int, ok bool) {
 	// passed.
 	takes := func(s int) bool {
 		if s < 0 || s >= n || g.Seats[s] == nil || g.Seats[s].Eliminated {
+			return false
+		}
+		if g.teamTurnPassesSeatLocked(s) {
+			// CR 805.4: the team takes its turn on its primary seat
+			// (chooseNextTurnLocked passes this seat the same way).
 			return false
 		}
 		if owed[s] > 0 {

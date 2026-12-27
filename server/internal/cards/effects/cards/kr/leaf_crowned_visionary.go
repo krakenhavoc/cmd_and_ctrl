@@ -32,14 +32,11 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B17ElfSpellCastByYou(ev, source, g)
-			}, "Leaf-Crowned Visionary — pay {G} to draw a card", func(g *game.Game, item *game.StackItem) error {
-				return effects.MayPay{
-					Chooser:  item.Controller,
-					Cost:     "{G}",
-					Question: "Leaf-Crowned Visionary — pay {G} to draw a card?",
-					Then:     effects.MayPayDrawACard,
-				}.Apply(effects.NewContext(g, item))
-			}),
+			}, "Leaf-Crowned Visionary — pay {G} to draw a card", effects.Do(effects.MayPay{
+				Cost:     "{G}",
+				Question: "Leaf-Crowned Visionary — pay {G} to draw a card?",
+				Then:     effects.MayPayDrawACard,
+			})),
 		},
 	})
 }

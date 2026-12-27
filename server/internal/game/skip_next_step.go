@@ -76,6 +76,24 @@ func (g *Game) SkipNextStepForEffect(player uuid.UUID, step Step, source uuid.UU
 	return g.RegisterScopedRuleEffectForEffect(source, ScopeGame, uuid.Nil, []Mod{m}, IndefiniteDuration(), label)
 }
 
+// SkipNextStepForPlayersForEffect is one effect that makes each of
+// players skip their next `step` ("each opponent skips their next untap
+// step", Brine Elemental), in the order given. Under shared team turns a
+// team made to skip it through both of its players skips its next such
+// step once (CR 805.8), so one record is written for the team. Reports
+// whether any record was written.
+//
+// Caller must hold g.mu (write).
+func (g *Game) SkipNextStepForPlayersForEffect(players []uuid.UUID, step Step, source uuid.UUID, label string) bool {
+	wrote := false
+	for _, id := range g.onePlayerPerTeamLocked(players) {
+		if g.SkipNextStepForEffect(id, step, source, label) {
+			wrote = true
+		}
+	}
+	return wrote
+}
+
 // nextStepSkipRecord reports whether e is a next-step skip record, and
 // its one mod.
 func nextStepSkipRecord(e ScopedEffect) (Mod, bool) {
@@ -89,7 +107,8 @@ func nextStepSkipRecord(e ScopedEffect) (Mod, bool) {
 // window did not cancel is about to begin: when the active player has a
 // waiting record for this step, it removes the oldest one and reports
 // true so the caller walks the cursor on (CR 500.11). Copy on write, so
-// an undo snapshot taken before keeps the record.
+// an undo snapshot taken before keeps the record. Under shared team turns
+// a record of either active player is the team's (CR 805.8).
 //
 // Caller must hold g.mu (write).
 func (g *Game) spendNextStepSkipLocked() bool {
@@ -99,10 +118,9 @@ func (g *Game) spendNextStepSkipLocked() bool {
 	if len(g.ScopedEffects) == 0 {
 		return false
 	}
-	active := g.activePlayerIDLocked()
 	idx := slices.IndexFunc(g.ScopedEffects, func(e ScopedEffect) bool {
 		m, ok := nextStepSkipRecord(e)
-		return ok && m.Player == active && m.Step == g.Turn.Step
+		return ok && g.IsActiveTeamPlayerLocked(m.Player) && m.Step == g.Turn.Step
 	})
 	if idx < 0 {
 		return false

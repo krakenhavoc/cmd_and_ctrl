@@ -45,3 +45,18 @@ func classifyEnters(d *game.CardDef) {
 		}
 	}
 }
+
+// WhenThisEntersIf is "When ~ enters, if …": WhenThisEnters whose
+// condition also asks cond, an intervening "if" read as the object enters
+// (#8658). The row still triggers only on its own object's entry, so it
+// declares Enters: the trigger-order check does not read a permanent
+// already in play as watching every entry (ownEntrySetAside, #7813), and
+// the bot does not price a used trigger on it (#7637). cond is the "if"
+// alone; the row's own Self is added here.
+func WhenThisEntersIf(cond When, label string, effect Effect) game.TriggeredAbility {
+	t := On(game.EventETB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+		return Self(ev, source, lki, g) && cond(ev, source, lki, g)
+	}, label, effect)
+	t.Enters = true
+	return t
+}

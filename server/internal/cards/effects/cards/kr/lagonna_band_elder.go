@@ -30,8 +30,8 @@ func init() {
 					src, ok := ctx.Game.LookupCardForEffect(ctx.Source())
 					return ok && controlsAnEnchantment(ctx.Game, &src)
 				},
-			}, effects.On(game.EventETB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-				return effects.Self(ev, source, lki, g) && controlsAnEnchantment(g, source)
+			}, effects.WhenThisEntersIf(func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+				return controlsAnEnchantment(g, source)
 			}, "Lagonna-Band Elder — you gain 3 life", effects.Do(effects.GainLife{Amount: 3}))),
 		},
 	})

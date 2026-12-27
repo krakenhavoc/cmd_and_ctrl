@@ -23,7 +23,7 @@ func init() {
 		Name:         "Tribute to Hunger",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, Sacrifices: "creature"})},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.EdictGainToughness(ctx, "Tribute to Hunger")
 		},

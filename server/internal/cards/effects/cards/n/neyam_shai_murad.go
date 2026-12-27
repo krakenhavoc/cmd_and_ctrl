@@ -26,8 +26,9 @@ import (
 // onto the battlefield under your control. With no candidate nothing is asked.
 func init() {
 	t := game.TriggeredAbility{
-		Watches: []game.EventKind{game.EventDealDamage},
-		Key:     "Neyam Shai Murad — you may have that player return target permanent card from their graveyard to their hand",
+		Watches:     []game.EventKind{game.EventDealDamage},
+		DamageWatch: game.DamageWatch{CombatOnly: true},
+		Key:         "Neyam Shai Murad — you may have that player return target permanent card from their graveyard to their hand",
 		AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 			return ev.Source == source.InstanceID && effects.CombatDamageToPlayerBy(ev, source.Controller, g)
 		},

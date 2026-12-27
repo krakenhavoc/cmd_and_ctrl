@@ -23,9 +23,9 @@ func init() {
 		Name:         "Shredder's Revenge",
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
-			effects.ModeDoing("Target player discards two cards.",
+			effects.ModeWithPurpose(effects.ModeDoing("Target player discards two cards.",
 				effects.TargetPlayer("target player"),
-				effects.TheModesTargetDiscards(2)),
+				effects.TheModesTargetDiscards(2)), effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 2})),
 			effects.ModeWithPurpose(effects.ModeSteps("Target player draws two cards and loses 2 life.",
 				effects.TargetPlayer("target player"),
 				effects.TmtB6ModeTargetDraws(2),

@@ -18,7 +18,7 @@ import (
 func OldB592MostCardsInAnOpponentsHand(g *game.Game, you uuid.UUID) int {
 	best := 0
 	for _, p := range g.Seats {
-		if p == nil || p.Eliminated || p.ID == you || p.Hand == nil {
+		if p == nil || p.Eliminated || !PlayerIsAnOpponent(g, you, p.ID) || p.Hand == nil {
 			continue
 		}
 		best = max(best, p.Hand.Size())

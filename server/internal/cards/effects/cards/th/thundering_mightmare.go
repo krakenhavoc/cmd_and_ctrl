@@ -37,8 +37,8 @@ func init() {
 		Grants: []effects.AbilityGrant{{
 			Key: ThunderingMightmareGrant,
 			Triggered: []game.TriggeredAbility{
-				effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-					return effects.B15OpponentCastSpell(ev, source)
+				effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+					return effects.B15OpponentCastSpell(ev, source, g)
 				}, "Thundering Mightmare — put a +1/+1 counter on this creature", effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
 			},
 			Text: "Whenever an opponent casts a spell, put a +1/+1 counter on this creature.",

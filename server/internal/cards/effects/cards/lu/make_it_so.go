@@ -27,9 +27,9 @@ func init() {
 		Name:         "Make It So",
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
-			effects.Mode("Untap target permanent you control. Target player draws two cards.",
+			effects.ModeWithPurpose(effects.Mode("Untap target permanent you control. Target player draws two cards.",
 				effects.Clauses(effects.TargetPermanent("target permanent you control", effects.YouControl()),
-					effects.TargetPlayer("target player"))),
+					effects.TargetPlayer("target player"))), effects.ForTargets(game.TargetPurpose{Slot: 1, Draws: 2})),
 			draw,
 		),
 		OnResolve: effects.ResolveSteps(

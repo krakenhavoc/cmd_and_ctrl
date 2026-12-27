@@ -11,7 +11,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID: "2dbe384b-71c4-43f9-be35-ba2894021b85", Name: "Garruk's Harbinger", Completeness: effects.CompletenessFull,
 		PrintedKeywords: []string{game.HexproofFromColor("B")},
-		Triggered: []game.TriggeredAbility{effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+		Triggered: []game.TriggeredAbility{effects.OnCombatDamage(func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 			if !ev.Combat || ev.Amount <= 0 || ev.Source != source.InstanceID {
 				return false
 			}

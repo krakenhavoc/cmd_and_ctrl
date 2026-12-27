@@ -35,6 +35,7 @@ func init() {
 			Triggered: []game.TriggeredAbility{
 				effects.Optional(game.TriggeredAbility{
 					Watches:     []game.EventKind{game.EventDealDamage},
+					DamageWatch: game.DamageWatch{CombatOnly: true},
 					AppliesTo:   effects.ThisDealtCombatDamageToAPlayer,
 					TargetsFrom: effects.S82OldB458TargetCreatureThatPlayerControls,
 					Key:         label,

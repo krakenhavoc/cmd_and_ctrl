@@ -51,14 +51,11 @@ func init() {
 				victim, ok := g.LookupCardForEffect(ev.Target)
 				return ok && victim.IsCreature() && effects.B15OnBattlefield(g, ev.Target)
 			}, "Ohabi Caleria — you may pay {2}; if you do, draw a card",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.MayPay{
-						Chooser:  item.Controller,
-						Cost:     "{2}",
-						Question: "Ohabi Caleria — pay {2} to draw a card?",
-						Then:     effects.MayPayDrawACard,
-					}.Apply(effects.NewContext(g, item))
-				}),
+				effects.Do(effects.MayPay{
+					Cost:     "{2}",
+					Question: "Ohabi Caleria — pay {2} to draw a card?",
+					Then:     effects.MayPayDrawACard,
+				})),
 		},
 	})
 }

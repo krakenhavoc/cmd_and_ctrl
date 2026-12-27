@@ -47,20 +47,11 @@ func init() {
 				effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 					return effects.AttackDeclaredByYou(ev, source.Controller)
 				}, "Clavileño — target attacking Vampire that isn't a Demon becomes a Demon and gains a dies trigger",
-					func(g *game.Game, item *game.StackItem) error {
-						ctx := effects.NewContext(g, item)
-						target, ok := effects.B16FirstLegalTargetCard(ctx)
-						if !ok {
-							return nil
-						}
-						return effects.GrantAbilitiesFor{
-							Target:   target,
-							Keys:     []string{clavilenoDemonDies},
-							Also:     []game.Mod{game.AddSubtypesMod(ctx.TextSubtype("Demon"))},
-							Duration: g.PinnedTo(game.IndefiniteDuration(), target),
-							Label:    "Clavileño — it becomes a Demon and gains the dies trigger",
-						}.Apply(ctx)
-					}),
+					effects.Do(effects.TheTargetBecomesAndGains{
+						Subtype: "Demon",
+						Keys:    []string{clavilenoDemonDies},
+						Label:   "Clavileño — it becomes a Demon and gains the dies trigger",
+					})),
 				effects.TargetCreature("target attacking Vampire that isn't a Demon",
 					effects.AttackingCreature(), effects.OfCreatureType("Vampire"), effects.Not(effects.OfCreatureType("Demon"))))),
 		},

@@ -21,6 +21,10 @@ import (
 // dealt as one damage instance to each opponent. Monstrosity is the shared
 // constructor.
 //
+// The damage is effects.ThisDealsDamageEqualToItsPowerToEachOpponent, which
+// declares its footprint (#8659): a batch beside it that touches neither the
+// Skitterspike nor a player's life doesn't ask for an order.
+//
 // The declared Purpose is the attack's firing alone (#7638): a bot reads it
 // into its own attack, and nothing reads the block's or the target's.
 //
@@ -38,13 +42,7 @@ func init() {
 					return effects.AttackDeclared(ev, source) || effects.SelfBlocksOnce(ev, source) || effects.SelfTargetedByASpell(ev, source, c, g)
 				},
 				"Giggling Skitterspike — damage equal to its power to each opponent",
-				func(g *game.Game, item *game.StackItem) error {
-					power := effects.PowerNowOrLastKnown(g, item.SourceCardID)
-					if power <= 0 {
-						return nil
-					}
-					return effects.OriginOfThorDealToEachOpponent(effects.NewContext(g, item), item.SourceCardID, power)
-				}), game.Purpose{Fires: game.FiresSelfAttacks, DamageEachOpponentPower: true}),
+				effects.Do(effects.ThisDealsDamageEqualToItsPowerToEachOpponent{})), game.Purpose{Fires: game.FiresSelfAttacks, DamageEachOpponentPower: true}),
 		},
 	})
 }

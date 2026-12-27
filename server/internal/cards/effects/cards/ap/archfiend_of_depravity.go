@@ -31,8 +31,8 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{{
 			Watches: []game.EventKind{game.EventBeginEndStep},
-			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return effects.B14OpponentsEndStepBegan(ev, source)
+			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				return effects.B14OpponentsEndStepBegan(ev, source, g)
 			},
 			Key:     "Archfiend of Depravity — that player keeps up to two creatures and sacrifices the rest",
 			Purpose: game.Purpose{Answers: game.AnswerRemove, EdictPlayer: game.EdictEventActor},

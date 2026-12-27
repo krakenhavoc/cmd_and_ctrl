@@ -119,6 +119,21 @@ type TimingConfig struct {
 	// (signature_spell_hold.go, #8522). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-nosigwait`.
 	SignatureSpellWaits bool
+	// SignaturePumpAtItsAttack prices a cast from the command zone of an
+	// Oathbreaker deck's team-pump signature spell (Overrun), declaring
+	// nothing else priced, at the attack it adds without the mana-value
+	// proxy, unless it is lethal: the spell spends no card, and each cast
+	// adds {2} to the next (signature_spell_pump.go, #8615). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:SignaturePumpAtItsAttack`.
+	SignaturePumpAtItsAttack bool
+	// SignatureSpellBeforeItsOathbreaker casts a held signature spell now
+	// when the stack is about to take the bot's Oathbreaker: the spell
+	// can be cast only while its Oathbreaker is on the battlefield
+	// (signature_spell_rescue.go, #8647). On in DefaultConfig; off in
+	// BaselineConfig and the arena's
+	// `heuristic-without:SignatureSpellBeforeItsOathbreaker`.
+	SignatureSpellBeforeItsOathbreaker bool
 	// EndStepDrawLadder makes the main-phase hold of an X draw (Pull
 	// from Tomorrow) weigh each X it could be held at beside the best
 	// development the rest of the mana casts, and develop first when
@@ -408,6 +423,13 @@ type TimingConfig struct {
 	// #7698), as HoldTeamPumps holds a team pump. On in DefaultConfig; off
 	// in BaselineConfig and `heuristic-without:HoldInstantPumps`.
 	HoldInstantPumps bool
+	// HoldInstantPumpsCountPayment counts the kill HoldInstantPumps casts
+	// a pump for before attackers with the mana creatures its payment taps
+	// tapped (instant_pump_timing.go, bot221): a Giant Growth paid by
+	// Llanowar Elves takes the Elves out of the swing. On in DefaultConfig;
+	// off in BaselineConfig and
+	// `heuristic-without:HoldInstantPumpsCountPayment`.
+	HoldInstantPumpsCountPayment bool
 	// HoldTramplePumps lets HoldInstantPumps hold an instant pump that
 	// grants trample, which changes no block (CR 702.19b), and prices it
 	// after blocks by what it changes in them (trample_pump_hold.go,
@@ -474,6 +496,9 @@ func timingDefaults(c *TimingConfig) {
 	// #8522: an Oathbreaker's face-only signature spell waits for the
 	// end step before the bot's turn too.
 	c.SignatureSpellWaits = true
+	// #8615: and its team-pump signature spell is cast for its attack.
+	c.SignaturePumpAtItsAttack = true
+	c.SignatureSpellBeforeItsOathbreaker = true
 	// #6770: the held draw's X leaves room for development.
 	c.EndStepDrawLadder = true
 	// #6593: the end step's cast of a held draw is worth more than
@@ -541,6 +566,8 @@ func timingDefaults(c *TimingConfig) {
 	c.HoldTeamPumps = true
 	// #7698: an instant pump of one creature waits for them too.
 	c.HoldInstantPumps = true
+	// bot221: and the kill it is cast for counts its payer tapped.
+	c.HoldInstantPumpsCountPayment = true
 	// #8201: and so does one that grants trample.
 	c.HoldTramplePumps = true
 	// #7584: a targeted mana sink waits for the bot's own stack too.
@@ -564,6 +591,7 @@ func timingBaseline(c *TimingConfig) {
 	c.HoldFlashSacrifice = false
 	c.HoldTeamPumps = false
 	c.HoldInstantPumps = false
+	c.HoldInstantPumpsCountPayment = false
 	c.HoldTramplePumps = false
 	c.RollDieBeforeHold = false
 	c.RollSpareManaDie = false
@@ -581,6 +609,8 @@ func timingBaseline(c *TimingConfig) {
 	c.HoldUpMana = false
 	c.HoldDrawsForEndStep = false
 	c.SignatureSpellWaits = false
+	c.SignaturePumpAtItsAttack = false
+	c.SignatureSpellBeforeItsOathbreaker = false
 	c.EndStepDrawLadder = false
 	c.EndStepDrawRoom = false
 	c.HoldSelectionForEndStep = false

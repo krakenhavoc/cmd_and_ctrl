@@ -29,7 +29,7 @@ func init() {
 		PrintedKeywords: []string{"menace"},
 		OptionalCosts:   []game.AdditionalCost{effects.Kicker("{5}{B}")},
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerWithPurpose(effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedAtLeast(1)),
+			effects.TriggerWithPurpose(effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedAtLeast(1)),
 				"Josu Vess — kicked, create eight 2/2 black Zombie Knight tokens with menace",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 black Zombie Knight with menace"), N: 8})),
 				game.Purpose{Tokens: 8, CreatureTokens: 8}),

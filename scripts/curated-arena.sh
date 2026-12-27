@@ -6,6 +6,8 @@
 # arena reports a stall without failing on it, so this reads the
 # summary it wrote. Needs CMDCTRL_SCRYFALL_DUMP and jq. Run from
 # server/. Seed 1000 is fixed: a red night replays with the same call.
+# boteval adds the run to the games tally (#8662); a runner's copy of it
+# is discarded with the runner.
 set -euo pipefail
 
 out=${1:?usage: curated-arena.sh OUT_DIR DECK,DECK,DECK,DECK}

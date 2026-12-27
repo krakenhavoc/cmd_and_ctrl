@@ -45,7 +45,7 @@ func init() {
 		StartingLoyalty: 4,
 		OptionalCosts:   []game.AdditionalCost{effects.Kicker("{2}")},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedAtLeast(1)),
+			effects.WhenThisEntersIf(effects.AllOf(effects.ThisKickedAtLeast(1)),
 				"Jace, Mirror Mage — kicked, create a token that's a copy of Jace, except it's not legendary and its starting loyalty is 1",
 				jaceMirrorMageCopy),
 		},

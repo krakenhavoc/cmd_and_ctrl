@@ -120,9 +120,9 @@ func (st *state) dropIndestructible(targets []targetRef) []targetRef {
 
 // splitOwn splits targets into the picks that are not the bot's own
 // permanents and those that are.
-func (st *state) splitOwn(targets []targetRef) (rest, own []targetRef) {
+func (st *state) splitOwn(targets []targetRef, mine func(*protocol.CardView) bool) (rest, own []targetRef) {
 	for _, t := range targets {
-		if c := st.bf[t.ID]; t.Kind != "player" && c != nil && c.Controller == st.me {
+		if c := st.bf[t.ID]; t.Kind != "player" && c != nil && mine(c) {
 			own = append(own, t)
 			continue
 		}

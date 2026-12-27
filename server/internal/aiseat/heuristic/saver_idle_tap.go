@@ -68,7 +68,9 @@ func (p *Policy) idleSaverTap(st *state, m legal.Move) bool {
 		if _, ok := p.grantSave(st, c, e.Pump); ok {
 			return false
 		}
-		if st.grantEvadesBlockers(c, e.Pump) {
+		// #8610 (saver_evasion_kill.go): evasion counts only where the
+		// attack it joins can kill.
+		if st.grantEvadesBlockers(c, e.Pump) && !p.evasionShortOfKill(st, c) {
 			return false
 		}
 	}

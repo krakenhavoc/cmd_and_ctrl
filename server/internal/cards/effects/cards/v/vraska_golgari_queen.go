@@ -32,7 +32,7 @@ func init() {
 			Label: "Vraska, Golgari Queen emblem",
 			Text:  emblemText,
 			Triggered: []game.TriggeredAbility{
-				effects.On(game.EventDealDamage,
+				effects.OnCombatDamage(
 					func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 						return effects.CombatDamageToPlayerBy(ev, source.Controller, g)
 					},

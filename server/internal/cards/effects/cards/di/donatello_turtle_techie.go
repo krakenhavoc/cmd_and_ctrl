@@ -25,8 +25,8 @@ func init() {
 			effects.InterveningIf(effects.CondBoard{
 				Name: "you control an artifact",
 				Test: func(ctx *effects.Context) bool { return effects.B03ArtifactsControlled(ctx.Game, ctx.Controller()) > 0 },
-			}, effects.On(game.EventETB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-				return effects.Self(ev, source, lki, g) && effects.B03ArtifactsControlled(g, source.Controller) > 0
+			}, effects.WhenThisEntersIf(func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+				return effects.B03ArtifactsControlled(g, source.Controller) > 0
 			}, "Donatello, Turtle Techie — draw a card", effects.Do(effects.DrawCards{N: 1}))),
 		},
 	})
