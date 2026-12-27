@@ -1197,6 +1197,13 @@ export const LABEL_SPECS = {
     owners: ["routes/Game.svelte"],
     doc: "the opening hand sheet's primary",
   }),
+  chooseCards: label({
+    name: "Choose",
+    kind: "text",
+    role: "button",
+    owners: [`${BOARD}ChoicePromptModal.svelte`],
+    doc: "the primary of a choose-cards sheet, the London mulligan's bottom pick among them; the tutorial's mulligan detour names it",
+  }),
   mulliganExileHand: label({
     name: "Exile hand and redraw",
     kind: "text",

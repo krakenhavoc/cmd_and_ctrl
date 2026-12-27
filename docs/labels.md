@@ -149,6 +149,7 @@ registered, or when this file is stale.
 | `opensFlashNeededNow` | `needed to cast it now` | generic | text | `lib/components/board/AlternativeCostModal.svelte` | #5363: under an optional cost in the cost picker that the chosen cost can be cast with right now only if it is paid (CR 601.3c); the picker ticks it |
 | `mulligan` | `keep or mulligan your hand` | dialog | aria | `routes/Game.svelte` | the opening hand sheet; the tutorial's play-land and cast-creature steps detour here while it waits |
 | `keepHand` | `Keep hand` | button | text | `routes/Game.svelte` | the opening hand sheet's primary |
+| `chooseCards` | `Choose` | button | text | `lib/components/board/ChoicePromptModal.svelte` | the primary of a choose-cards sheet, the London mulligan's bottom pick among them; the tutorial's mulligan detour names it |
 | `mulliganExileHand` | `Exile hand and redraw` | button | text | `routes/Game.svelte` | #6126: the opening hand sheet's Serum Powder button, shown only while the server offers the move; exiles the hand and draws as many, not a mulligan |
 | `mulliganRevealLook` | `Reveal and look at the top` | button | text | `routes/Game.svelte` | S9-13: the opening hand sheet's No-Regrets Egret button, shown only while the server offers the move; reveals the card and looks at the top of the library, not a mulligan |
 | `libraryTopSeen` | `Top of your library` | generic | text | `routes/Game.svelte` | S9-13: the opening hand sheet's line naming the top library cards the viewer has looked at (No-Regrets Egret), top first |

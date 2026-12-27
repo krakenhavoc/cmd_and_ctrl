@@ -119,6 +119,10 @@ eleven steps with anchors and completion predicates.
 >   it waits on the stack. It does not block: `next` moves on without it, and
 >   step 13 waits for an attacker.
 >
+> **Amended 2026-12-27 (S70, [#8917](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8917)):** after a
+> mulligan, steps 3, 4, 7 and 8 first point at the cards to put back; steps 4, 7,
+> 8, 11, 12 and 13 do the same for a discard to hand size.
+>
 > The step numbers in §2.5, §7 and ADR 0125 §5.1 are the order as it was before
 > this amendment.
 

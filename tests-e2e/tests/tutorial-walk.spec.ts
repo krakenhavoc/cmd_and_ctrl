@@ -31,6 +31,10 @@ import { DOCK_PRIMARY } from "./dock-primary";
 // them yet, and the walk answers their detours too, so a regression in
 // the deal shows as a step that never ran rather than a hang.
 //
+// A second walk takes a mulligan (#8917): the coach follows the player
+// to the card they put back, lights the sheet and its Choose, and then
+// goes on with the hand.
+//
 // #3012 pins three more things: the one-drop's Add row is live when
 // step 12 asks for it (a disabled row fails the click), step 13's attack
 // sends Memnite, and the player is never asked to order their triggers,
@@ -116,17 +120,7 @@ test("the practice tutorial walks all fourteen steps", async ({ browser }) => {
   });
 
   try {
-    await page.goto("/");
-    await page.evaluate(() => localStorage.removeItem("cmdctrl.session"));
-    // The token form lives on #/admin only (ADR 0112 §2 item 8).
-    await page.goto("/#/admin");
-    await page.getByPlaceholder("admin token").fill(ADMIN_TOKEN);
-    await page.getByRole("button", { name: "log in" }).click();
-    await expect(page).toHaveURL(/#\/lobby$/);
-
-    await page.goto("/#/practice");
-    await expect(page).toHaveURL(/#\/games\//, { timeout: 20_000 });
-
+    await openPractice(page);
     const walk = new Walk(page, triggerOrder);
     await walk.run();
 
@@ -153,6 +147,41 @@ test("the practice tutorial walks all fourteen steps", async ({ browser }) => {
     await context.close();
   }
 });
+
+test("the coach follows a mulligan to the card that goes back", async ({
+  browser,
+}) => {
+  test.setTimeout(120_000);
+  const context = await browser.newContext({
+    viewport: { width: 1366, height: 768 },
+  });
+  context.setDefaultTimeout(20_000);
+  const page = await context.newPage();
+  try {
+    await openPractice(page);
+    const walk = new Walk(page, [], { mulligan: true });
+    // Through "Read your hand", which only completes on the board's own
+    // hand, once the sheet is gone.
+    await walk.run(4);
+    expect(walk.putBack, "the coach asked for the card to put back").toBe(true);
+  } finally {
+    await context.close();
+  }
+});
+
+/** Sign in with the admin token and open the practice table. */
+async function openPractice(page: Page): Promise<void> {
+  await page.goto("/");
+  await page.evaluate(() => localStorage.removeItem("cmdctrl.session"));
+  // The token form lives on #/admin only (ADR 0112 §2 item 8).
+  await page.goto("/#/admin");
+  await page.getByPlaceholder("admin token").fill(ADMIN_TOKEN);
+  await page.getByRole("button", { name: "log in" }).click();
+  await expect(page).toHaveURL(/#\/lobby$/);
+
+  await page.goto("/#/practice");
+  await expect(page).toHaveURL(/#\/games\//, { timeout: 20_000 });
+}
 
 /** How long the walk lets one coach card stand before it calls the walk stuck. */
 function budgetFor(c: Coach): number {
@@ -235,6 +264,8 @@ class Walk {
   readonly shown = new Set<number>();
   /** The names of the creatures attacking once step 13 completed. */
   attackedWith: string[] = [];
+  /** The walk took a mulligan and put its card back. */
+  putBack = false;
   private readonly coach: Locator;
   private readonly dock: Locator;
   private readonly me: Locator;
@@ -243,6 +274,7 @@ class Walk {
   constructor(
     private readonly page: Page,
     private readonly triggerOrder: string[],
+    private readonly opts: { mulligan?: boolean } = {},
   ) {
     this.coach = page.getByRole("complementary", { name: "tutorial coach" });
     this.dock = page.getByRole("region", { name: L.actions, exact: true });
@@ -407,7 +439,8 @@ class Walk {
       .toBe(true);
   }
 
-  async run(): Promise<void> {
+  /** Walk to the end, or until the coach reaches step `until`. */
+  async run(until = Infinity): Promise<void> {
     await expect(this.coach).toBeVisible({ timeout: 20_000 });
     let key = "";
     let since = Date.now();
@@ -420,6 +453,7 @@ class Walk {
         this.triggerOrder.push(`${c.n} / ${TOTAL}: ${c.title}`);
         throw new Error(`asked to order triggers at ${c.n} / ${TOTAL}`);
       }
+      if (c.n >= until) return;
       const step = STEPS.find((s) => s.n === c.n);
       if (step && c.title === step.title && !this.shown.has(c.n)) {
         this.shown.add(c.n);
@@ -500,7 +534,9 @@ class Walk {
         return this.moved(c);
 
       case "First, keep your hand":
-        return this.keep(c);
+        return this.opts.mulligan ? this.mulligan(c) : this.keep(c);
+      case "First, put a card back":
+        return this.putCardBack(c);
 
       case "Read your hand":
         // Rest on a card in the middle of the hand (only the cards take
@@ -650,6 +686,61 @@ class Walk {
     }
     await dialog.getByRole("button", { name: L.keepHand, exact: true }).click();
     return this.moved(c);
+  }
+
+  /** One mulligan, then keep the new seven, whatever they are. */
+  private async mulligan(c: Coach): Promise<void> {
+    const dialog = this.page.getByRole("dialog", {
+      name: L.mulligan,
+      exact: true,
+    });
+    await dialog.getByRole("button", { name: "Mulligan", exact: true }).click();
+    // The keep now says what it costs, once the new hand is dealt.
+    await expect(dialog.locator(".keep-cost")).toBeVisible();
+    await dialog.getByRole("button", { name: /^Keep/ }).click();
+    return this.moved(c);
+  }
+
+  /**
+   * #8917, #8919: the card the mulligan puts back is picked in the
+   * dock's sheet, so the hole goes round the sheet and its button.
+   */
+  private async putCardBack(c: Coach): Promise<void> {
+    const choose = this.dock.getByRole("button", {
+      name: new RegExp(`^${L.chooseCards}$`),
+    });
+    const sheet = this.dock.locator(".dock-sheet");
+    await expect(sheet).toBeVisible();
+    for (const el of [sheet, choose]) {
+      await expect
+        .poll(() => this.lit(el), { message: "the coach lights the sheet" })
+        .toBe(true);
+    }
+    await sheet.locator("button.card-pick").first().click();
+    await choose.click();
+    await this.moved(c);
+    this.putBack = true;
+  }
+
+  /** Whether one of the scrim's holes covers all of `el`. */
+  private async lit(el: Locator): Promise<boolean> {
+    const box = await el.boundingBox();
+    const holes = await this.page
+      .locator(".tutorial-scrim")
+      .evaluateAll((els) =>
+        els.map((e) => {
+          const r = e.getBoundingClientRect();
+          return { l: r.left, t: r.top, r: r.right, b: r.bottom };
+        }),
+      );
+    if (!box) return false;
+    return holes.some(
+      (h) =>
+        h.l <= box.x &&
+        h.t <= box.y &&
+        h.r >= box.x + box.width &&
+        h.b >= box.y + box.height,
+    );
   }
 
   /**

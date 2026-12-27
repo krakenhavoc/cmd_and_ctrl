@@ -54,6 +54,9 @@
 //     so steps 4 and 7 carry a detour that says so and points at the
 //     dock. Steps 3, 4 and 7 point at the opening hand first while it
 //     is still to be kept: it is a stage over the whole table (#2346).
+//     After a mulligan they point at the pick of the cards to put back
+//     (#8917), and from step 4 on at the discard to hand size, for the
+//     same reason: the game waits on the dock's sheet, not on the step.
 //   - In Manual auto-pass, a spell the player casts waits on the
 //     stack until they press `next`: step 8 teaches the stack while it
 //     waits. The bot's turn waits on them at every step, so step 11
@@ -339,12 +342,64 @@ function keepHandFirst(c: StepContext): Detour | null {
 }
 
 /**
+ * putBackFirst is the detour while the viewer owes cards to the bottom
+ * of their library for a mulligan (CR 103.5): the pick, then with two or
+ * more cards their order. The hand is kept by then, so keepHandFirst has
+ * gone, but nothing on the board answers until the sheet does (#8917).
+ */
+function putBackFirst(c: StepContext): Detour | null {
+  if (!c.view?.mulligans_open) return null;
+  const mine = (c.view.pending_choices ?? []).filter((p) => p.chooser === c.viewerID);
+  const pick = mine.find((p) => p.choose_destination === "library_bottom");
+  if (pick) {
+    const n = pick.choose_max ?? pick.count ?? 1;
+    const one = n === 1;
+    return {
+      id: `put-back:${n}`,
+      title: one ? "First, put a card back" : `First, put ${n} cards back`,
+      body: one
+        ? `A mulligan costs you a card. Click the one you need least, then press ${L.chooseCards}: it goes on the bottom of your library.`
+        : `Your mulligans cost you ${n} cards. Click the ones you need least, then press ${L.chooseCards}: they go on the bottom of your library.`,
+      anchor: DOCK,
+    };
+  }
+  if (mine.some((p) => p.kind === "put_in_library")) {
+    return {
+      id: "put-back-order",
+      title: "Now put them in order",
+      body: "The cards go on the bottom of your library in the order shown. Any order will do: confirm it in the dock.",
+      anchor: DOCK,
+    };
+  }
+  return null;
+}
+
+/**
+ * discardFirst is the detour while the viewer owes the discard to hand
+ * size (CR 514.1): the turn waits on the dock's sheet, and its Next is
+ * not there to press.
+ */
+function discardFirst(c: StepContext): Detour | null {
+  const n = c.viewerID ? (c.view?.discard_pending?.[c.viewerID] ?? 0) : 0;
+  if (n <= 0) return null;
+  return {
+    id: `discard:${n}`,
+    title: "First, discard",
+    body: `Your turn ends with more cards in hand than you may keep. Click ${n === 1 ? "one" : n} to discard, then confirm in the dock.`,
+    anchor: DOCK,
+  };
+}
+
+/** What the opening hand still asks of the viewer: keep it, then put cards back. */
+const openingHandFirst = (c: StepContext): Detour | null => keepHandFirst(c) ?? putBackFirst(c);
+
+/**
  * The detour steps 4 and 7 share: a land or a creature waits for a main
- * phase, and before that for the opening hand to be kept.
+ * phase, and before that for the opening hand and any discard owed.
  */
 function toMainPhase(c: StepContext, what: string): Detour | null {
-  const keep = keepHandFirst(c);
-  if (keep) return keep;
+  const owed = openingHandFirst(c) ?? discardFirst(c);
+  if (owed) return owed;
   if (sorcerySpeed(c)) return null;
   return {
     id: myTurn(c) ? "to-main" : "await-turn",
@@ -435,7 +490,7 @@ export const READ_HAND: TutorialStep = {
   hint: "Hold the pointer still over any card in your hand for a moment.",
   anchor: HAND,
   hover: { ms: 600, event: "hand-hovered" },
-  first: keepHandFirst,
+  first: openingHandFirst,
 };
 
 export const PLAY_LAND: TutorialStep = {
@@ -672,6 +727,8 @@ export const WATCH_BOT: TutorialStep = {
     return !!me && !!c.view && autopassOn(c) && c.view.turn.active_seat !== me.seat;
   },
   first: (c) => {
+    const owed = discardFirst(c);
+    if (owed) return owed;
     // The safety belt clears the toggle the moment it is switched on in
     // the viewer's own first main phase, so it cannot be taught there.
     if (myTurn(c) && c.view?.turn.step === "precombat_main" && !autopassOn(c)) {
@@ -784,7 +841,7 @@ export const RIGHT_CLICK: TutorialStep = {
   },
   first: (c) => {
     if (!c.view) return null;
-    const wait = botTurn(c, "Wait for your turn") ?? autopassOff(c);
+    const wait = discardFirst(c) ?? botTurn(c, "Wait for your turn") ?? autopassOff(c);
     if (wait) return wait;
     const lesson = manaLessonCards(c.view, c.viewerID);
     if (lesson.length > 0 && !lesson.some(manaReady)) {
@@ -836,7 +893,7 @@ export const ATTACK: TutorialStep = {
   done: (c) => permanentsOf(c.view, c.viewerID).some((p) => !!p.attacking_target),
   first: (c) => {
     if (!c.view) return null;
-    const wait = botTurn(c, "Attacks wait for your turn") ?? autopassOff(c);
+    const wait = discardFirst(c) ?? botTurn(c, "Attacks wait for your turn") ?? autopassOff(c);
     if (wait) return wait;
     const step = c.view.turn.step;
     // No creature at all: the step waits for one (#2992).
