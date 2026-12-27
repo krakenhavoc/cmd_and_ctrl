@@ -50,10 +50,6 @@ var yidrisCascadeBody = game.SimpleDelayedBody("cascade/the-spell-you-just-cast-
 	if len(cast) == 0 {
 		return nil
 	}
-	spell, ok := g.LookupCardForEffect(cast[0])
-	if !ok {
-		return nil
-	}
-	mv, _ := g.ManaValueForEffect(spell)
+	mv := effects.NamedSpellManaValue(g, cast[0])
 	return g.CascadeForEffect(item.Controller, item.SourceCardID, mv)
 })

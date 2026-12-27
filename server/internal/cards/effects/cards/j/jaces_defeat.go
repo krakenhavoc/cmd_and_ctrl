@@ -15,7 +15,7 @@ func init() {
 		OracleID:     "8ed8e27b-2137-4e19-99bb-5e0d6d32e3af",
 		Name:         "Jace's Defeat",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove, Scry: 2},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Scry: 2, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Targets:      effects.TargetSpell("target blue spell", effects.OfColor("U")),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			wasJace := false

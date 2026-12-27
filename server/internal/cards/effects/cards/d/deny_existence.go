@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "b665a64b-4772-42dd-9fd2-fd8598e689ba",
 		Name:         "Deny Existence",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Targets:      effects.TargetSpell("target creature spell", effects.Creature()),
 		OnResolve:    effects.CounterTargetSpellAndExileIt,
 	})

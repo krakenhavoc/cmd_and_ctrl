@@ -471,6 +471,17 @@ var footprintConformanceCases = map[string]conformanceCase{
 					TypeLine: "Creature — Bear", Owner: g.Seats[1].ID, Controller: g.Seats[1].ID, Counters: map[string]int{"hit": 1}})
 			}
 		}},
+	// #8848: what a hit gives its controller. The exile runs once for each
+	// kind of card, and the manifest for a hit and for an upkeep.
+	"DamagedPlayerExilesTopWithPermission":  {step: effects.DamagedPlayerExilesTopWithPermission{Grant: effects.ExileTopWithPermission{N: 1, CastOnly: true, WhileExiled: true}}, damaged: true},
+	"CreateTokenSizedByTheDamage":           {step: effects.CreateTokenSizedByTheDamage{Template: effects.Cmdr2B08DinosaurBeast()}, damaged: true},
+	"ManifestThatPlayersTopCard":            {step: effects.ManifestThatPlayersTopCard{}, damaged: true},
+	"ManifestThatPlayersTopCard:upkeep":     {step: effects.ManifestThatPlayersTopCard{}, upkeep: true},
+	"ExileCardForRogueTreasureOrLife":       {step: effects.ExileCardForRogueTreasureOrLife{}, graveyardTarget: "{2}{G}"},
+	"ExileCardForRogueTreasureOrLife:both":  {step: effects.ExileCardForRogueTreasureOrLife{}, graveyardTarget: "{0}", setup: conformanceGraveyardType("Land Creature — Forest Dryad")},
+	"ExileCardForRogueTreasureOrLife:spell": {step: effects.ExileCardForRogueTreasureOrLife{}, graveyardTarget: "{U}", setup: conformanceGraveyardType("Instant")},
+	"MayPutGraveyardTargetUnderYou": {step: effects.MayPutGraveyardTargetUnderYou{Choice: effects.MayChoice{Question: "Put it onto the battlefield?",
+		YesLabel: "Yes", NoLabel: "No", Then: conformanceReanimate}}, graveyardTarget: "{2}{G}"},
 	// #8379: Sword of Body and Mind's "that player mills ten cards".
 	"DamagedPlayerMills": {step: effects.DamagedPlayerMills{N: 2}, damaged: true},
 	// #8545: Gonti's and Dream-Thief's Bandana's face-down exile of that
@@ -773,6 +784,33 @@ var footprintConformanceCases = map[string]conformanceCase{
 		castCost: "{3}"},
 	// #8673: Primal Amulet's charge counter, below its four-counter transform.
 	"PrimalAmuletCharge": {step: effects.PrimalAmuletCharge{}},
+	// #8817: five "whenever you gain life" rows. Blech's set with a creature
+	// of two of the types, a noncreature one and an opponent's; Prize Pig's
+	// ribbons below three and, tapped, reaching three.
+	"CounterOnEachOfTypesYouControl": {step: effects.CounterOnEachOfTypesYouControl{Subtypes: []string{"Pest", "Bat", "Insect", "Snake", "Spider"}},
+		board: func(g *game.Game, me *game.Player) {
+			effectstest.B21Push(g, me.ID, "Conformance Bat Snake", "Creature — Bat Snake", "", 1, 1)
+			effectstest.B21Push(g, me.ID, "Conformance Web", "Land — Spider", "", 0, 0)
+			effectstest.B21Push(g, me.ID, "Conformance Cat", "Creature — Cat", "", 1, 1)
+			effectstest.B21Push(g, g.Seats[1].ID, "Conformance Pest", "Creature — Pest", "", 1, 1)
+		}},
+	"CounterThenKeywordsOnChosenTarget": {step: effects.CounterThenKeywordsOnChosenTarget{
+		Kind: game.CounterPlusOne, N: 1, Keywords: []string{"indestructible"}, Label: "Conformance",
+	}, target: true},
+	"CounterOnEachChosenTarget":         {step: effects.CounterOnEachChosenTarget{Kind: game.CounterPlusOne, N: 1}, target: true},
+	"PlusCountersOnChosenTargetByParty": {step: effects.PlusCountersOnChosenTargetByParty{N: 1, FullParty: 3}, target: true},
+	"PlusCountersOnChosenTargetByParty:full": {step: effects.PlusCountersOnChosenTargetByParty{N: 1, FullParty: 3}, target: true,
+		board: func(g *game.Game, me *game.Player) { effectstest.FinB9FillParty(g, me.ID, "") }},
+	"PrizePigRibbons": {step: effects.PrizePigRibbons{}, damaged: true},
+	"PrizePigRibbons:full": {step: effects.PrizePigRibbons{}, damaged: true,
+		setup: func(t *testing.T, g *game.Game, _ *game.Player, src uuid.UUID) {
+			if err := g.AddCounterForEffect(src, effects.PrizePigCounter, 1); err != nil {
+				t.Fatal(err)
+			}
+			if err := g.TapTargetForEffect(src); err != nil {
+				t.Fatal(err)
+			}
+		}},
 }
 
 // footprinterTypes lists the receiver types of every footprint() method
@@ -943,6 +981,18 @@ var conformancePaidCopy = effects.MayPayStep("test/footprint-conformance-paid-co
 // conformanceNinjaInLibrary gives me a Ninja to find.
 func conformanceNinjaInLibrary(_ *testing.T, _ *game.Game, me *game.Player, _ uuid.UUID) {
 	effectstest.PushLibraryCardForTest(me, game.Card{Name: "Conformance Ninja", TypeLine: "Creature — Human Ninja"})
+}
+
+// conformanceReanimate is Ink-Eyes' "yes" under a test's own key.
+var conformanceReanimate = effects.MayYes("test/footprint-conformance-reanimate", func(ctx *effects.Context, _ game.ConfirmAnswer) error {
+	return effects.MoseoInfusion(ctx.Game, ctx.Item)
+})
+
+// conformanceGraveyardType gives the graveyard target another type line.
+func conformanceGraveyardType(line string) func(*testing.T, *game.Game, *game.Player, uuid.UUID) {
+	return func(_ *testing.T, _ *game.Game, me *game.Player, _ uuid.UUID) {
+		me.Graveyard.Cards[len(me.Graveyard.Cards)-1].TypeLine = line
+	}
 }
 
 func conformancePlains(g *game.Game, me *game.Player) {
@@ -1497,10 +1547,12 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 					continue
 				}
 				// A card manifested from a declared library (#8741): face
-				// down, whatever it is, by a step that declares the entry.
+				// down, whatever it is, by a step that declares its entry
+				// under the player who controls it (#8848: not always the
+				// library's owner).
 				if h := cardZoneHolder(b); h != uuid.Nil && decl.Cards[h] && still && confZoneOf(b) == "library" &&
 					confZoneOf(a) == "battlefield" && strings.HasSuffix(a, "|true") && decl.Emits[game.EventETB] &&
-					slices.ContainsFunc(decl.Entries, func(e game.FootprintEntryDeclaration) bool { return e.Controller == h }) {
+					slices.ContainsFunc(decl.Entries, func(e game.FootprintEntryDeclaration) bool { return e.Controller.String() == strings.Split(a, "|")[2] }) {
 					continue
 				}
 				t.Errorf("object %s changed undeclared: %q → %q", id, b, a)

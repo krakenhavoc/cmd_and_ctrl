@@ -23,7 +23,7 @@ func init() {
 		Name:            "Horribly Awry",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordDevoid},
-		Purpose:         game.Purpose{Answers: game.AnswerRemove},
+		Purpose:         game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Targets:         effects.TargetSpell("target creature spell with mana value 4 or less", effects.And(effects.Creature(), effects.ManaValueLE(4))),
 		OnResolve:       effects.CounterFirstTargetAndExile,
 	})

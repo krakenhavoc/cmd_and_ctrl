@@ -92,7 +92,8 @@ func B35YouActivatedAnAbilityTargetingACreatureOrPlayer(ev game.Event, source *g
 		case game.TargetPlayer:
 			return true
 		case game.TargetCard:
-			if c, ok := g.LookupCardForEffect(t.ID); ok && c.IsCreature() {
+			// A creature card in a graveyard is not a creature (CR 109.2).
+			if c, ok := g.LookupCardForEffect(t.ID); ok && OnBattlefield(g, t.ID) && c.IsCreature() {
 				return true
 			}
 		}

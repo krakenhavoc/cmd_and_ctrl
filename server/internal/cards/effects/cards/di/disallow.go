@@ -36,7 +36,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "88b51e15-6630-4e14-a6b8-db0aa12e34ef",
 		Name:         "Disallow",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpellOrAbility("target spell, activated ability, or triggered ability"),
 		OnResolve:    effects.CounterTheTargetSpell,

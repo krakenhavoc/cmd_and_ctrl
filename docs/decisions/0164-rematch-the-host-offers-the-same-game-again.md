@@ -73,3 +73,12 @@ On an ended table the dock's Back to lobby gains a **Rematch** button for the ho
 
 - The new table has **every** setting of the old one, not only the numbers §1 lists. `completeSettingsPatch` left out Planechase, Vanguard, Ranks, Archenemy, Two-Headed Giant and Emperor, so a rematch and a saved setup (ADR 0110) dropped them. A test walks `SettingsPatch`'s fields, so a later option cannot be left out.
 - Offering a rematch, and reopening its table, take the **host** to the lobby, where the table's Start button is (§1). They used to land on the board of a table that had not started, which cannot start it. A player who accepts still goes to the board, which comes alive when the host starts. Until then the board of a table that has not started says who it is waiting for.
+
+## Amendment 2026-12-27 (#8963): spectators can watch the rematch
+
+§2 showed a spectator nothing, and the new table is private, so people watching a table lost it when its players went on. Owner decision, 2026-12-27: add a button.
+
+- A spectator of the ended table now sees the offer, with `you: "spectator"`: the new table's id, the host and whether the offer is open. Not who accepted.
+- `POST /games/{id}/rematch/watch` turns their spectator session at the old table into one at the new table. Only a spectator of the old table may call it, and a person either table has blocked is refused. It is not tied to the offer being open: that decides who can still take a seat.
+- The new table stays private (decision 4). It has no invite and no listing; the only new way in is to have been watching the old one, and it gives no seat.
+- The game-over banner gains **Watch the rematch** beside Back to lobby for a spectator.

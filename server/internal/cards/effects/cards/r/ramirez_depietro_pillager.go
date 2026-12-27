@@ -29,18 +29,7 @@ func init() {
 				effects.Do(effects.GainLife{Amount: -2}, effects.CreateToken{Template: effects.TreasureToken(), N: 2})),
 			effects.WheneverOneOrMoreCreaturesYouControlDealCombatDamageToAPlayer(effects.OfCreatureType("Pirate"),
 				"Ramirez DePietro — exile the top card of that player's library; you may cast it for as long as it remains exiled",
-				func(g *game.Game, item *game.StackItem) error {
-					if item.Trigger == nil {
-						return nil
-					}
-					return effects.ExileTopWithPermission{
-						From:        item.Trigger.Event.Target,
-						GrantTo:     item.Controller,
-						N:           1,
-						CastOnly:    true,
-						WhileExiled: true,
-					}.Apply(effects.NewContext(g, item))
-				}),
+				effects.Do(effects.DamagedPlayerExilesTopWithPermission{Grant: effects.ExileTopWithPermission{N: 1, CastOnly: true, WhileExiled: true}})),
 		},
 	})
 }

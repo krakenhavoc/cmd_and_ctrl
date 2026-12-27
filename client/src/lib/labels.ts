@@ -1508,6 +1508,19 @@ export const LABEL_SPECS = {
     owners: [`${BOARD}XCostModal.svelte`],
     doc: "the X picker's ceiling for a special action's {X} (#5249, CR 107.3d), and for a cast or an activated ability's {X} the auto-tap preview's `x_best` (#7578): the largest X the server says the viewer can pay from the pool and auto-tap",
   }),
+  xPickerLife: dynamicLabel({
+    stem: "You'll pay ",
+    match: "prefix",
+    shape: "You'll pay <x> life. You have <n>.",
+    make: (x: number, life: number, max: number) =>
+      `You'll pay ${x} life. You have ${life}.` +
+      (max < life ? ` You can pay up to ${max} for X.` : ""),
+    example: [3, 7, 7],
+    kind: "text",
+    role: "paragraph",
+    owners: [`${BOARD}XCostModal.svelte`],
+    doc: "the X picker's line for an X paid in life (Toxic Deluge, Krumar Initiate, #8887): the life the X in the field costs and the viewer's total, and the server's ceiling on X when that is less than the total",
+  }),
   optionalCostManaShort: label({
     name: "You can't pay for this right now.",
     kind: "text",
@@ -2991,6 +3004,13 @@ export const LABEL_SPECS = {
     role: "button",
     owners: ["lib/components/PlayedWithDrawer.svelte"],
     doc: "drops an in-app invite from the drawer's Invites, silently (ADR 0213 §8)",
+  }),
+  watchRematch: label({
+    name: "Watch the rematch",
+    kind: "text",
+    role: "button",
+    owners: ["routes/Game.svelte"],
+    doc: "a finished table's banner, for a spectator once the rematch's table exists (#8963)",
   }),
   watchFriendsTable: label({
     name: "Watch their table",

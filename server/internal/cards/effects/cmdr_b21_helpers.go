@@ -58,7 +58,7 @@ func CmdrB21BaralOffer(g *game.Game, item *game.StackItem) error {
 			shared = append(shared, t)
 		}
 	}
-	mv, _ := g.ManaValueForEffect(spell)
+	mv := NamedSpellManaValue(g, spellID)
 	if mv <= 0 || len(shared) == 0 {
 		return cmdrB21RagavanToken(g, controller, source)
 	}

@@ -61,7 +61,7 @@ func precursorGolemCopies(g *game.Game, item *game.StackItem) error {
 		return nil
 	}
 	spell, caster := item.Trigger.Event.CardID, item.Trigger.Event.Actor
-	sole, ok := g.StackItemSoleTargetForEffect(spell)
+	sole, ok := g.SpellSoleTargetForEffect(spell)
 	if !ok || sole.Kind != game.TargetCard {
 		return nil
 	}

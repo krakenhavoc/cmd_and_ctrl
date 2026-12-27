@@ -745,6 +745,44 @@ describe("an alternative-cost tap picker", () => {
   });
 });
 
+// #8889: what the sheet says it pays for, and its heading, for a spell and
+// for an ability.
+describe("what a cost sheet says it is", () => {
+  const sheetText = (component: unknown, props: Record<string, unknown>): string => {
+    render(
+      DockHarness as never,
+      { component, props: { onConfirm: () => {}, onCancel: () => {}, ...props } } as never,
+    );
+    flushSync();
+    return sheetPanel()!.textContent!.replace(/\s+/g, " ");
+  };
+
+  it("a spell's sacrifice names the spell", () => {
+    const text = sheetText(SacrificeCostModal, {
+      source: card("rites", "Village Rites"),
+      label: "Sacrifice a creature",
+      options: [ox],
+      castName: "Village Rites",
+      additional: true,
+    });
+    expect(text).toContain("Sacrifice a creature to cast Village Rites.");
+    expect(text).not.toContain("Sacrifice Sacrifice");
+    expect(text).not.toContain("this ability");
+    expect(text).toContain("additional cost");
+  });
+
+  it("an ability's sacrifice is the ability's cost", () => {
+    const text = sheetText(SacrificeCostModal, {
+      source: card("altar", "Ashnod's Altar"),
+      label: "a creature",
+      options: [ox],
+    });
+    expect(text).toContain("Sacrifice a creature to pay for this ability.");
+    expect(text).toContain("ability cost");
+    expect(text).not.toContain("additional cost");
+  });
+});
+
 // ADR 0135 §4: the emerge picker shows each creature's mana value and the
 // price the spell is cast at with it sacrificed.
 describe("an emerge sacrifice picker", () => {

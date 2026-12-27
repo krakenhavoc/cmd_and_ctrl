@@ -25,7 +25,7 @@ func init() {
 		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 3)), game.AnswerRemove),
 		Targets:      effects.TargetCreature("target tapped creature", effects.TappedPermanent()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
-			if effects.B14InYourMainPhase(ctx.Game, ctx.Controller()) {
+			if effects.CastInYourMainPhase(ctx) {
 				return effects.DealDamageToTheTarget(5)(ctx.Game, item)
 			}
 			return effects.DealDamageToTheTarget(3)(ctx.Game, item)

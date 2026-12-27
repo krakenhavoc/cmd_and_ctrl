@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "9fb80575-9c8e-4745-9a8f-d48cdcbbb868",
 		Name:         "Guttural Response",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Targets:      effects.TargetSpell("target blue instant spell", effects.And(effects.OfColor("U"), effects.Instant())),
 		OnResolve:    effects.CounterTheTargetSpell,
 	})

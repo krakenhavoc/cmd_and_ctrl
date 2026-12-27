@@ -1,6 +1,10 @@
 package effects
 
-import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+import (
+	"github.com/google/uuid"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+)
 
 // Monstrous Vortex — Enchantment {3}{G}:
 //
@@ -28,21 +32,22 @@ func init() {
 }
 
 // triggeringSpellManaValue is "that spell's mana value" for a trigger
-// on a cast or copy event, read at resolution: the spell on the stack with
-// its announced X, or as it last existed there when it left before the
-// trigger resolved, X included (CR 202.3e, CR 608.2h, #8897). A spell found
-// in neither falls back to the card wherever it is now.
+// on a cast or copy event, read at resolution (NamedSpellManaValue).
 func TriggeringSpellManaValue(g *game.Game, item *game.StackItem) int {
 	if item.Trigger == nil {
 		return 0
 	}
-	if mv, ok := g.LastKnownSpellManaValueForEffect(item.Trigger.Event.CardID); ok {
+	return NamedSpellManaValue(g, item.Trigger.Event.CardID)
+}
+
+// NamedSpellManaValue is "that spell's mana value" for an effect that names
+// a spell without targeting it: the spell on the stack with its announced X,
+// or as it last existed there when it left before the effect applied, X
+// included (CR 202.3e, CR 608.2h, #8897). A spell found in neither falls back
+// to the card wherever it is now.
+func NamedSpellManaValue(g *game.Game, spellID uuid.UUID) int {
+	if mv, ok := g.LastKnownSpellManaValueForEffect(spellID); ok {
 		return mv
 	}
-	spell, ok := g.LookupCardForEffect(item.Trigger.Event.CardID)
-	if !ok {
-		return 0
-	}
-	mv, _ := g.ManaValueForEffect(spell)
-	return mv
+	return SpellManaValueForEffect(g, spellID)
 }

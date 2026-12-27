@@ -27,9 +27,10 @@ const (
 )
 
 // t8742Table is one combat damage step: attackers of the active player, each
-// having dealt 2 combat damage to the next opponent.
+// having dealt 2 combat damage to the next opponent, or damage if it is set.
 type t8742Table struct {
 	attackers []string
+	damage    int
 	// theirs and mine are permanents put onto the battlefield first.
 	theirs, mine []string
 	// fresh leaves the attackers' entry in this turn's tally.
@@ -72,8 +73,11 @@ func (tb t8742Table) start(t *testing.T, mode game.TriggerOrderMode) (*game.Game
 	push := func(p *game.Player, names []string) (out []uuid.UUID) {
 		for _, n := range names {
 			line := "Creature — Human Ninja"
-			if n == "Psychogenic Probe" {
+			switch n {
+			case "Psychogenic Probe":
 				line = "Artifact"
+			case "Night of Souls' Betrayal":
+				line = "Enchantment"
 			}
 			out = append(out, effectstest.PushCatalogPermanent(g, p.ID, n, line, catalogCard(n).OracleID, false))
 		}
@@ -85,6 +89,7 @@ func (tb t8742Table) start(t *testing.T, mode game.TriggerOrderMode) (*game.Game
 	if tb.setup != nil {
 		tb.setup(g, me, opp)
 	}
+	damage := max(tb.damage, 2)
 	g.WithWriteLock(func() {
 		for _, id := range ids {
 			delete(g.TurnTally.Entered, id)
@@ -96,7 +101,7 @@ func (tb t8742Table) start(t *testing.T, mode game.TriggerOrderMode) (*game.Game
 			}
 		}
 		for _, id := range ids {
-			g.EmitEvent(game.Event{Kind: game.EventDealDamage, Source: id, Target: opp.ID, Amount: 2, Combat: true})
+			g.EmitEvent(game.Event{Kind: game.EventDealDamage, Source: id, Target: opp.ID, Amount: damage, Combat: true})
 		}
 	})
 	return g, me
@@ -146,8 +151,18 @@ func t8742Settle(t *testing.T, g *game.Game, reverse bool) *game.PendingChoice {
 			err = g.ResolveTriggerOrder(c.ID, c.Chooser, order)
 		case game.PendingChoiceTriggerPrompt:
 			err = g.ResolveTriggerPrompt(c.ID, c.Chooser, true)
+		case game.PendingChoicePayUnless:
+			err = g.ResolvePayUnless(c.ID, c.Chooser, false)
+		case game.PendingChoiceCommanderReturn:
+			err = g.ResolveCommanderReturn(c.ID, c.Chooser, true)
 		case game.PendingChoiceConfirm:
 			err = g.ResolveConfirm(c.ID, c.Chooser, true)
+		case game.PendingChoicePickTarget:
+			if ids := first(c.PickTargetCards); len(ids) > 0 {
+				err = g.ResolvePickTarget(c.ID, c.Chooser, game.TargetRef{Kind: game.TargetCard, ID: ids[0]})
+			} else {
+				err = g.ResolvePickTarget(c.ID, c.Chooser, game.TargetRef{Kind: game.TargetPlayer, ID: c.PickTargetPlayers[0]})
+			}
 		case game.PendingChoiceChooseCards:
 			err = g.ResolveChooseCards(c.ID, c.Chooser, first(c.ChooseCards))
 		case game.PendingChoicePutInLibrary:

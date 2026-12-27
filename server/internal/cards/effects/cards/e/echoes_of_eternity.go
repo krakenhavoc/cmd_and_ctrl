@@ -51,7 +51,7 @@ func init() {
 				return ok && c.IsColorless()
 			}, "Echoes of Eternity — copy that spell", func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
-				return effects.CopySpell{StackID: ctx.Trigger().Event.CardID, ChooseNewTargets: true}.Apply(ctx)
+				return effects.CopySpell{StackID: ctx.Trigger().Event.CardID, ChooseNewTargets: true, FromLastKnown: true}.Apply(ctx)
 			}),
 		},
 	})

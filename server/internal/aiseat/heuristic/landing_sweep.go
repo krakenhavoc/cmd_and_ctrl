@@ -39,7 +39,7 @@ func (p *Policy) landingSweepValue(st *state, c *protocol.CardView) float64 {
 			continue
 		}
 		sweeps := []protocol.SweepView{*r.Purpose.Sweep}
-		drain, refused := p.sweepDrainCost(st, sweeps, 0)
+		drain, refused := p.sweepDrainCost(st, sweeps, 0, nil)
 		if refused {
 			continue
 		}

@@ -47,5 +47,5 @@ func init() {
 // mendicantCorePaid is the paid half, keyed (#4264): the spell is the asking trigger's event.
 var mendicantCorePaid = effects.PayUnlessBranches("pay-unless/mendicant-core-guidelight-copy-spell",
 	func(ctx *effects.Context, _ game.PayUnlessAnswer) error {
-		return effects.CopySpell{StackID: ctx.Trigger().Event.CardID, Controller: ctx.Controller()}.Apply(ctx)
+		return effects.CopySpell{StackID: ctx.Trigger().Event.CardID, Controller: ctx.Controller(), FromLastKnown: true}.Apply(ctx)
 	}, nil)

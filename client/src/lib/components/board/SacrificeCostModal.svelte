@@ -51,6 +51,7 @@
   } from "../../sacrificeCost";
   import type { SacrificeRange } from "../../sacrificeCost";
   import { cancelAction, confirmAction, type DockAction } from "../../dock";
+  import { costPickHint } from "../../costHint";
   import DockSheet from "./DockSheet.svelte";
 
   interface Props {
@@ -89,9 +90,8 @@
     // "Choose for me" takes the first of each key.
     different?: TargetDifferenceView;
     // ADR 0135 §1: the spell this pays for, when the picker pays a
-    // spell's alternative cost rather than an ability's cost. The hint
-    // then reads "Tap an untapped creature you control to cast Orim's
-    // Cure."
+    // spell's cost rather than an ability's. The hint then reads "Tap an
+    // untapped creature you control to cast Orim's Cure."
     castName?: string;
     // #3868: the spell's cost is an ADDITIONAL one (New Blood's "tap an
     // untapped Vampire you control"), so the sheet says so while the hint
@@ -136,10 +136,8 @@
   // The bounds this picker enforces. A caller that passes only
   // `count` gets N..N, which is exactly what it got before #1213.
   const range = $derived<SacrificeRange>({ min: min ?? count, max: count });
-  // ADR 0135 §1: a spell's alternative cost names the spell it pays for.
-  const hint = $derived(
-    `${verb} ${label} ${castName ? `to cast ${castName}.` : "to pay for this ability."}`,
-  );
+  // ADR 0135 §1: a spell's cost names the spell it pays for.
+  const hint = $derived(costPickHint(verb, label, castName));
   const ceiling = $derived(sacrificeCeiling(range, options.length));
 
   let chosen = $state<string[]>([]);
@@ -224,7 +222,7 @@
 {#if source}
   <DockSheet
     label={source.name}
-    src={castName && !additional ? "alternative cost" : "additional cost"}
+    src={castName ? (additional ? "additional cost" : "alternative cost") : "ability cost"}
     width={560}
     sheetKey={`sac:${source.instance_id}:${verb}:${label}`}
     count={chooseForMeButton.shown
@@ -233,11 +231,9 @@
     primary={confirmAction(all ? `${verb} all` : verb, confirm, { disabled: !ready })}
     {secondary}
   >
+    <p class="prompt-hint">{hint}</p>
     {#if all}
-      <p class="prompt-hint">{label} to cast {source.name}.</p>
       <p class="prompt-hint error">{sacrificeAllWarning(options.length)}</p>
-    {:else}
-      <p class="prompt-hint">{hint}</p>
     {/if}
     {#if eachOf && eachOf.length > 0}
       <p class="prompt-hint">

@@ -15,7 +15,7 @@ import (
 //
 // Longstalk Brawl's two clauses with the pump conditional: whether it was
 // cast in your main phase is read as the spell resolves with
-// b14InYourMainPhase, the same answer as at cast time (the stack must be
+// CastInYourMainPhase, the same answer as at cast time (the stack must be
 // empty for a step to end). The pump goes on the creature you control only
 // while it is still a legal target; if either target is illegal, neither
 // creature fights (CR 608.2b, CR 701.14b).
@@ -34,7 +34,7 @@ func init() {
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {
 				mine, ok := ctx.ClauseTarget(0)
-				if !ok || mine.Kind != game.TargetCard || !effects.B14InYourMainPhase(ctx.Game, ctx.Controller()) {
+				if !ok || mine.Kind != game.TargetCard || !effects.CastInYourMainPhase(ctx) {
 					return nil
 				}
 				return effects.BoostUntilEOT{Target: mine.ID, Power: 1, Toughness: 1, Label: "Tail Swipe — +1/+1"}.Apply(ctx)

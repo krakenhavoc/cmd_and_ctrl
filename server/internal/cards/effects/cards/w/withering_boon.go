@@ -20,7 +20,7 @@ func init() {
 		OracleID:       "6d87415b-0618-48e1-9510-320c4611ecda",
 		Name:           "Withering Boon",
 		Completeness:   effects.CompletenessFull,
-		Purpose:        game.Purpose{Answers: game.AnswerRemove},
+		Purpose:        game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		AdditionalCost: effects.PayLifeCost(3),
 		Targets:        effects.TargetSpell("target creature spell", effects.Creature()),
 		OnResolve:      effects.CounterTheTargetSpell,

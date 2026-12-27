@@ -54,8 +54,8 @@ func seasonOfGrowthTargetsYourCreature(ev game.Event, source *game.Card, _ game.
 		return false
 	}
 	for _, t := range item.Targets {
-		if t.Kind != game.TargetCard {
-			continue
+		if t.Kind != game.TargetCard || !effects.OnBattlefield(g, t.ID) {
+			continue // a creature card in a graveyard is not a creature (CR 109.2)
 		}
 		c, ok := g.LookupCardForEffect(t.ID)
 		if ok && c.IsCreature() && c.Controller == source.Controller {

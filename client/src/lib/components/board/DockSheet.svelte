@@ -58,6 +58,10 @@
     question?: string;
     // Draw the sheet as a stage over the whole table (DockSheetSpec.stage).
     stage?: boolean;
+    // #8886: a flow sheet keeps other cards from being played while it is
+    // open (dock.ts, playsHeld). False for one that asks nothing about a
+    // cost, which the player may leave open and play on.
+    holdsPlays?: boolean;
     children: Snippet;
   }
 
@@ -74,6 +78,7 @@
     refusal = null,
     question,
     stage = false,
+    holdsPlays = true,
     children,
   }: Props = $props();
 
@@ -112,7 +117,16 @@
     secondary,
     refusal,
     question,
-    sheet: { title: title ?? label, src, count, width, key: sheetKey, attach, stage },
+    sheet: {
+      title: title ?? label,
+      src,
+      count,
+      width,
+      key: sheetKey,
+      attach,
+      stage,
+      holdsPlays: rank === "flow" && holdsPlays,
+    },
   });
 </script>
 

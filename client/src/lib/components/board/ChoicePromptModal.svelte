@@ -2241,6 +2241,9 @@
     };
     const fromBF = seek(snap.battlefield?.cards);
     if (fromBF) return fromBF;
+    // #8889: a spell asking as it resolves (Expel the Interlopers).
+    const fromStack = seek(snap.stack?.cards);
+    if (fromStack) return fromStack;
     const fromExile = seek(snap.exile?.cards);
     if (fromExile) return fromExile;
     for (const p of snap.seats ?? []) {
@@ -2483,9 +2486,11 @@
     if (isCreatureTypePick) {
       // A click on a type is the answer (and Enter in the filter takes
       // the one best match): no bar.
+      // #8889: a permanent asks this as it enters, and a sorcery or an
+      // ability as it resolves, so the heading says what is chosen.
       return {
         label: c.reason || "Choose a creature type",
-        src: "as this enters · CR 614.12",
+        src: "creature type · CR 205.3m",
         width: 560,
         primary: null,
         secondary: [],
@@ -2517,7 +2522,7 @@
       const typed = typedCardName;
       return {
         label: c.reason || "Choose a card name",
-        src: "as this enters · CR 614.12",
+        src: "card name · CR 201.2",
         width: 560,
         primary: confirmAction(`Name “${typed || "…"}”`, () => pickCardName(typed), {
           disabled: typed === "",
@@ -3340,9 +3345,6 @@
         {/each}
       </div>
     {:else if isCreatureTypePick}
-      <p class="prompt-hint">
-        The choice is locked in for as long as this permanent stays on the battlefield.
-      </p>
       <input
         class="type-filter"
         type="text"
@@ -4449,10 +4451,9 @@
             <!-- ADR 0187 §8: a per-land any-player offer. -->
             You pay {active.any_player_offer?.each_life} life for each one you pick, once everyone has
             chosen.
-          {:else}
-            What happens to them is the card's business, and it will tell you next — choosing them
-            costs nothing on its own.
           {/if}
+          <!-- #8889: no sentence for the rest. The pick may be the whole
+               payment (a discard), and the question above says what it is. -->
         {:else if isRevealPick}
           {#if pickMin === pickMax}
             Pick {pickMax} of these.

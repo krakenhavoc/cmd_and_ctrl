@@ -35,9 +35,10 @@ func init() {
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B26SelfEnteredOrDealtCombatDamageToPlayer(ev, source, g)
 			},
-			Targets: effects.TargetCardInGraveyard("target card from a graveyard"),
-			Key:     "Misfortune Teller — exile target card from a graveyard; Rogue, Treasure or 3 life",
-			Effect:  effects.Cmdr2S33MisfortuneTellerExile,
+			OwnEntry: true, // #8848: no other permanent's entry
+			Targets:  effects.TargetCardInGraveyard("target card from a graveyard"),
+			Key:      "Misfortune Teller — exile target card from a graveyard; Rogue, Treasure or 3 life",
+			Effect:   effects.Do(effects.ExileCardForRogueTreasureOrLife{}),
 		}},
 	})
 }

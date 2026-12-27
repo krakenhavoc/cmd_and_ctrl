@@ -42,6 +42,7 @@
   import type { MenuAction } from "../../contextMenu.logic";
   import { fetchAutoTapPreview, type AutoTapPreview } from "../../api";
   import { cardImageURL } from "../../cardImage";
+  import { PLAYS_HELD_REASON, playsHeld } from "../../dock";
   import { L } from "../../labels";
   import { isLegalCardTarget, targeting } from "../../targeting";
   import { slotDips, type HandNotch } from "../../seatNotch";
@@ -346,7 +347,13 @@
   // chain a card in the viewer's own hand does, and the server finds
   // the card in the hand it is in.
   function foreignCastable(card: CardView): boolean {
-    return !isSelf && card.known_by_you === true && card.castable_here === true && !!onPlayCard;
+    return (
+      !isSelf &&
+      !$playsHeld &&
+      card.known_by_you === true &&
+      card.castable_here === true &&
+      !!onPlayCard
+    );
   }
 
   // #3280: a card that cannot be played or cast right now but has
@@ -362,6 +369,7 @@
   function handCanOpenMenu(card: CardView): boolean {
     return (
       isSelf &&
+      !$playsHeld &&
       ((card.zone_abilities?.length ?? 0) > 0 ||
         (card.zone_mana_abilities?.length ?? 0) > 0 ||
         (card.special_actions?.length ?? 0) > 0) &&
@@ -387,6 +395,9 @@
   // wire ships no move list for anyone but the viewer anyway).
   function legalityFor(c: CardView): Legality {
     if (!isSelf) return { legal: true };
+    // #8886: not while a cost sheet is open. The click, Enter, the drag and
+    // the ring all follow from this.
+    if ($playsHeld) return { legal: false, reason: PLAYS_HELD_REASON };
     return canCastFromHand(c, snap, viewerID);
   }
 
@@ -745,8 +756,8 @@
        something to do is not dead, whatever the highlight setting. -->
   {#each cards as c, i (c.instance_id)}
     {@const leg = legalityFor(c)}
-    {@const cPips = isSelf ? readyPips(legal, c, "hand") : NO_PIPS}
-    {@const dim = isSelf && !leg.legal && !handHasAction(legalGate, c.instance_id)}
+    {@const cPips = isSelf && !$playsHeld ? readyPips(legal, c, "hand") : NO_PIPS}
+    {@const dim = isSelf && !leg.legal && ($playsHeld || !handHasAction(legalGate, c.instance_id))}
     {@const shift = gapShift(i, c)}
     {@const gapX = shift === 0 ? "" : `translateX(calc(var(--card-w, 80px) * ${shift * 0.3})) `}
     <!-- #1508: the pointer handler is the drag-to-cast gesture, a
@@ -784,27 +795,31 @@
             showManaCost={isSelf || foreignCastable(c)}
             artOnly={isSelf && $settings.display.handArt}
             priority={isSelf}
-            onActivateAbility={isSelf && (c.zone_abilities?.length ?? 0) > 0
+            onActivateAbility={isSelf && !$playsHeld && (c.zone_abilities?.length ?? 0) > 0
               ? (idx) => onActivateAbility?.(c, idx)
               : undefined}
             onActivateManaAbility={isSelf && (c.zone_mana_abilities?.length ?? 0) > 0
               ? (idx) => onActivateManaAbility?.(c, idx)
               : undefined}
             {sorcerySpeedBlocked}
-            onSpecialAction={isSelf && (c.special_actions?.length ?? 0) > 0
+            onSpecialAction={isSelf && !$playsHeld && (c.special_actions?.length ?? 0) > 0
               ? onSpecialAction
               : undefined}
             onCastAnyway={castAnywayHere(c) ? () => requestCastAnyway(c, "hand") : undefined}
-            onPayLife={isSelf && grantedLifeOffered(c) ? () => requestPayLife(c) : undefined}
+            onPayLife={isSelf && !$playsHeld && grantedLifeOffered(c)
+              ? () => requestPayLife(c)
+              : undefined}
             castAnywayBlocked={castAnywayHere(c)
-              ? castAnywayBlocked(c, snap, viewerID, "hand")
+              ? $playsHeld
+                ? PLAYS_HELD_REASON
+                : castAnywayBlocked(c, snap, viewerID, "hand")
               : ""}
             legal={isSelf ? legal : undefined}
             legalGate={isSelf ? legalGate : undefined}
             pips={cPips}
             readyZone="hand"
             ready={isSelf
-              ? legal.castableFrom(c.instance_id, "hand") || hasPips(cPips)
+              ? !$playsHeld && (legal.castableFrom(c.instance_id, "hand") || hasPips(cPips))
               : foreignCastable(c)}
             idleHint={isSelf ? idleReadyHint(legal, c.instance_id, "hand") : undefined}
             onClick={handTargetable(c)

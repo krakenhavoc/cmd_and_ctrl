@@ -19,7 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "c251b676-0e98-4047-bed1-d72c83aa8da0",
 		Name:         "Precise Redaction",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpell("target white or black spell", effects.Or(effects.OfColor("W"), effects.OfColor("B"))),
 		OnResolve:    effects.CounterTheTargetSpell,
