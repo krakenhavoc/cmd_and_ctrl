@@ -54,6 +54,15 @@ type HandConfig struct {
 	// `heuristic-without:PriceHandDiscardRows`) such a row is ActivateBase
 	// plus its targets, and the card is free.
 	PriceHandDiscardRows bool
+	// PriceCycledPayoffs prices a cycling row by what the card's own
+	// "when you cycle this card" trigger does beside its draw, as the
+	// row declares it (Purpose.CycledPayoff: Shark Typhoon's X/X Shark at
+	// the cycling's X, Decree of Pain's -2/-2 sweep, Valor's Flagship's X
+	// Pilots; cycled_payoff.go, #8705). It is read through
+	// PriceHandDiscardRows. Off (the zero value and
+	// `heuristic-without:PriceCycledPayoffs`) such a row is priced by its
+	// draw alone.
+	PriceCycledPayoffs bool
 	// DiscardByDistance prices a card the bot discards from its own
 	// hand by how far it is from castable (#2691, card_choices.go
 	// handKeepValue): DistanceDiscount per mana it is short, counting
@@ -492,6 +501,8 @@ func handDefaults(c *HandConfig) {
 	c.SelfReplacingDiscards = true
 	// #8649: a hand row pays for the card it discards.
 	c.PriceHandDiscardRows = true
+	// #8705: and a cycling row by its own cycle trigger's payoff.
+	c.PriceCycledPayoffs = true
 	c.DiscardByDistance = true
 	c.DistanceDiscount = 0.60
 	c.DiscardSpellPerMana = 1.00
@@ -610,6 +621,7 @@ func handBaseline(c *HandConfig) {
 	// ADR 0126's amendment of 2026-10-12 (#2457): self-replacing discards.
 	c.SelfReplacingDiscards = false
 	c.PriceHandDiscardRows = false
+	c.PriceCycledPayoffs = false
 	c.DiscardByDistance = false
 	c.DeadWipeKeepShare = 0
 	c.PriceOwnUpkeep = false

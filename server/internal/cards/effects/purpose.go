@@ -612,8 +612,8 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 		if c == game.TokenCountLandsYouControl && slot != PurposeOnActivated && slot != PurposeOnCard {
 			fail("sets TokensCounted lands_you_control off an activated row of its controller's own or the card itself (#7912, #8079)")
 		}
-		if c == game.TokenCountX && slot != PurposeOnCard {
-			fail("sets TokensCounted x off the card — only a spell has a cast X (#8015)")
+		if c == game.TokenCountX && slot != PurposeOnCard && !(slot == PurposeOnActivated && p.CycledPayoff) {
+			fail("sets TokensCounted x off the card or a CycledPayoff row — only a spell has a cast X, and a cycle trigger its cycling's (#8015, #8705)")
 		}
 		if slot == PurposeOnCard && c != game.TokenCountX && c != game.TokenCountLandsYouControl {
 			fail("sets the card's TokensCounted to anything but x or lands_you_control — the card counts only its cast X or its controller's lands (#8015, #8079)")
@@ -625,7 +625,13 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 			fail("sets TokensCounted beside Tokens, CreatureTokens or TokensPerControlled, or without each token's CreatureTokenPower/CreatureTokenToughness (#6917)")
 		}
 	}
-	if p.CreatureTokenKeywords != "" && (p.CreatureTokenToughness <= 0 || p.CreatureTokenKeywords != strings.ToLower(p.CreatureTokenKeywords) || strings.Contains(p.CreatureTokenKeywords, " ")) {
+	if p.CycledPayoff && slot != PurposeOnActivated {
+		fail("sets CycledPayoff off an activated row — it says what a cycling row's own cycle trigger does (#8705)")
+	}
+	if p.CreatureTokenSizeX && (!p.CycledPayoff || p.Tokens != 0 || p.CreatureTokens != 0 || p.CreatureTokenPower != 0 || p.CreatureTokenToughness != 0 || p.TokensCounted != "") {
+		fail("sets CreatureTokenSizeX off a CycledPayoff row, or beside Tokens, CreatureTokens, a printed size or TokensCounted: the one X/X token has no printed number (#8705)")
+	}
+	if p.CreatureTokenKeywords != "" && ((p.CreatureTokenToughness <= 0 && !p.CreatureTokenSizeX) || p.CreatureTokenKeywords != strings.ToLower(p.CreatureTokenKeywords) || strings.Contains(p.CreatureTokenKeywords, " ")) {
 		fail("sets CreatureTokenKeywords without each token's CreatureTokenToughness, or not as lowercase comma-separated keywords (#7011)")
 	}
 	onSource := slot == PurposeOnTriggered || slot == PurposeOnFaceUp || slot == PurposeOnActivated || slot == PurposeOnAnyPlayerActivated

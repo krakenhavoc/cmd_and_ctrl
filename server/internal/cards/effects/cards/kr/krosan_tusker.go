@@ -24,7 +24,8 @@ func init() {
 		OracleID:     "82406175-63b3-4972-be8b-db0e70c908cb",
 		Name:         "Krosan Tusker",
 		Completeness: effects.CompletenessFull,
-		Activated:    []effects.ActivatedAbility{effects.Cycling("{2}{G}")},
+		// #8705: the cycling row declares its cycle trigger's basic land too.
+		Activated: []effects.ActivatedAbility{effects.CycledPayoff(effects.Cycling("{2}{G}"), game.Purpose{Tutors: 1, TutorsLandToHand: 1})},
 		Triggered: []game.TriggeredAbility{
 			effects.InGraveyard(effects.On(game.EventCycle, effects.Self,
 				"Krosan Tusker — cycled: you may search your library for a basic land card, reveal it, put it into your hand, then shuffle",

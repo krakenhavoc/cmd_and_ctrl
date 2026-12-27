@@ -836,6 +836,21 @@ type Purpose struct {
 	// separated and lowercase ("flying"), when the row declares its body
 	// (#7011: Migratory Route's Birds). Not an amount.
 	CreatureTokenKeywords string
+	// CreatureTokenSizeX makes the row's one creature token X/X, X the
+	// X its activation was announced with (#8705): Shark Typhoon's
+	// cycled "create an X/X blue Shark creature token with flying".
+	// Tokens, CreatureTokens and the token's size stay 0, since at X=0
+	// the 0/0 Shark is no token at all; CreatureTokenKeywords may give
+	// its keywords. Allowed only on a CycledPayoff row.
+	CreatureTokenSizeX bool
+	// CycledPayoff is set on a cycling row (effects.Cycling) whose card
+	// has a "when you cycle this card" trigger on itself (CR 702.29c,
+	// #8705): beside the cycling's own Draws, the row declares what that
+	// trigger does, which every activation of the row sets off. Shark
+	// Typhoon's X/X Shark, Decree of Pain's -2/-2 to every creature,
+	// Valor's Flagship's X Pilots. The trigger's own row is left as it
+	// is; the bot prices the payoff as the cycle's.
+	CycledPayoff bool
 	// FaceDown is how many face-down 2/2 creatures it puts onto the
 	// battlefield under its controller's control (#7916): Mastery of
 	// the Unseen's and Scroll of Fate's manifest 1. They are not
@@ -4118,6 +4133,8 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		CreatureTokenPower:          p.CreatureTokenPower,
 		CreatureTokenToughness:      p.CreatureTokenToughness,
 		CreatureTokenKeywords:       p.CreatureTokenKeywords,
+		CreatureTokenSizeX:          p.CreatureTokenSizeX || o.CreatureTokenSizeX,
+		CycledPayoff:                p.CycledPayoff || o.CycledPayoff,
 		FaceDown:                    p.FaceDown + o.FaceDown,
 		TokensPerControlled:         p.TokensPerControlled,
 		Energy:                      p.Energy + o.Energy,

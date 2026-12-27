@@ -22,7 +22,8 @@ func init() {
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.GainLife{Amount: 6}.Apply(ctx)
 		},
-		Activated: []effects.ActivatedAbility{effects.Cycling("{1}{W}")},
+		// #8705: the cycling row declares its cycle trigger's 2 life too.
+		Activated: []effects.ActivatedAbility{effects.CycledPayoff(effects.Cycling("{1}{W}"), game.Purpose{LifeGain: 2})},
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(
 				effects.InGraveyard(effects.On(game.EventCycle, effects.Self, "Renewed Faith — cycled: you may gain 2 life",
