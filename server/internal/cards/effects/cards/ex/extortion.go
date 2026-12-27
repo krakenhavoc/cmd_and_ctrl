@@ -21,6 +21,7 @@ func init() {
 		Name:         "Extortion",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target player"),
+		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 2}),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.ChooseFromRevealedHand{Player: effects.TargetedPlayer(ctx), Label: "card", Count: 2, UpTo: true, Look: true}.Apply(ctx)
 		},

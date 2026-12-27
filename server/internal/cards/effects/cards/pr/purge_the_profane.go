@@ -23,6 +23,7 @@ func init() {
 		Name:         "Purge the Profane",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
+		Purpose:      game.Purpose{LifeGain: 2, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, Discards: 2})},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			victim := effects.TargetedPlayer(ctx)
 			if victim == uuid.Nil {

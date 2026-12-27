@@ -25,6 +25,7 @@ func init() {
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Retrace("{B}")},
 		Targets:          effects.TargetPlayer("target player"),
+		Purpose:          effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 1}),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetPlayer {
 				return nil

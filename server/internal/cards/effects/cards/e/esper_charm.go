@@ -32,9 +32,9 @@ func init() {
 				func(item *game.StackItem, ctx *effects.Context, _ int) error {
 					return effects.DrawCards{Player: item.Controller, N: 2}.Apply(ctx)
 				}), game.Purpose{Draws: 2}),
-			effects.ModeDoing("Target player discards two cards.",
+			effects.ModeWithPurpose(effects.ModeDoing("Target player discards two cards.",
 				effects.TargetPlayer("target player"),
-				effects.TheModesTargetDiscards(2)),
+				effects.TheModesTargetDiscards(2)), effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 2})),
 		),
 	})
 }

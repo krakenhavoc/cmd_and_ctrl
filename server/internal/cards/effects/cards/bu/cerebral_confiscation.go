@@ -2,6 +2,7 @@ package cardsbu
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Cerebral Confiscation — Sorcery {2}{B}:
@@ -23,12 +24,12 @@ func init() {
 		Name:         "Cerebral Confiscation",
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
-			effects.ModeDoing("Target opponent discards two cards.",
+			effects.ModeWithPurpose(effects.ModeDoing("Target opponent discards two cards.",
 				effects.TargetPlayer("target opponent", effects.Opponent()),
-				effects.TheModesTargetDiscards(2)),
-			effects.ModeDoing("Target opponent reveals their hand. You choose a nonland card from it. That player discards that card.",
+				effects.TheModesTargetDiscards(2)), effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 2})),
+			effects.ModeWithPurpose(effects.ModeDoing("Target opponent reveals their hand. You choose a nonland card from it. That player discards that card.",
 				effects.TargetPlayer("target opponent", effects.Opponent()),
-				effects.ModeTargetRevealsYouChooseDiscard(effects.Nonland(), "nonland card")),
+				effects.ModeTargetRevealsYouChooseDiscard(effects.Nonland(), "nonland card")), effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 1})),
 		),
 	})
 }

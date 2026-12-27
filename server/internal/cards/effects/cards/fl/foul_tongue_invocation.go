@@ -29,7 +29,7 @@ func init() {
 			Value: effects.ControlsADragonAsCast,
 		}},
 		Targets: effects.TargetPlayer("target player"),
-		Purpose: game.Purpose{Answers: game.AnswerRemove},
+		Purpose: game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, Sacrifices: "creature"})},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := effects.TargetPlayerSacrificesACreature("Foul-Tongue Invocation — sacrifice a creature")(ctx.Game, item); err != nil {
 				return err

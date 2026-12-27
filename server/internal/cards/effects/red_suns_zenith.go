@@ -32,6 +32,7 @@ func init() {
 		XMatters:     true,
 		Completeness: CompletenessFull,
 		Targets:      TargetAny(),
+		Purpose:      ForTargets(game.TargetPurpose{Slot: 0, DamageIsX: true}),
 		OnResolve: func(item *game.StackItem, ctx *Context) error {
 			// The shuffle follows the damage as data (#4253): the tail's
 			// Player is the owner, its Source the Zenith.

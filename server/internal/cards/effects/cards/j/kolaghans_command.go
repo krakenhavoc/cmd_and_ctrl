@@ -44,7 +44,7 @@ func init() {
 			effects.ModeDoing("Return target creature card from your graveyard to your hand.",
 				effects.TargetCardInGraveyard("target creature card from your graveyard", effects.YouOwn(), effects.Creature()),
 				effects.ReturnTheModesGraveyardTargetToHand),
-			effects.ModeDoing("Target player discards a card.",
+			effects.ModeWithPurpose(effects.ModeDoing("Target player discards a card.",
 				effects.TargetPlayer("target player"),
 				func(item *game.StackItem, ctx *effects.Context, occ int) error {
 					t, ok := effects.ModeTarget(ctx, occ)
@@ -58,7 +58,7 @@ func init() {
 						Question: "Kolaghan's Command — discard a card",
 					})
 					return nil
-				}),
+				}), effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 1})),
 			effects.ModeDoing("Destroy target artifact.",
 				effects.TargetPermanent("target artifact", effects.Artifact()),
 				effects.DestroyTheModesTarget),
