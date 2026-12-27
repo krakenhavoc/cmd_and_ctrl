@@ -743,6 +743,8 @@ func Handler(c Config) http.Handler {
 	mux.Handle("POST /games/{id}/rematch", auth.Middleware(c.Auth)(handlerFunc(c, offerRematch)))
 	mux.Handle("POST /games/{id}/rematch/accept", auth.Middleware(c.Auth)(handlerFunc(c, acceptRematch)))
 	mux.Handle("POST /games/{id}/rematch/leave", auth.Middleware(c.Auth)(handlerFunc(c, leaveRematch)))
+	// Mints a session, so it draws on the join and spectate bucket.
+	mux.Handle("POST /games/{id}/rematch/watch", limit.Middleware(auth.Middleware(c.Auth)(handlerFunc(c, watchRematch))))
 	// #3429, ADR 0176: where a seat has dragged its stack panel. The caller
 	// is the seat; one drag is one write, so the cheap bucket's rate.
 	stackPosLimit := newLimiter(2, 10)

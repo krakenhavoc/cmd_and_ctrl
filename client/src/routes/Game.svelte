@@ -14,7 +14,7 @@
   import { HISTORY_HASH } from "../lib/tablesPage";
   import { draftHash, draftOfMatch, rememberDraftMatch } from "../lib/draft";
   import { isPracticeGame, practiceTable, replayPractice } from "../lib/practiceTable";
-  import { removedNotice, session } from "../lib/session";
+  import { removedNotice, session, type Session } from "../lib/session";
   import { serverFull } from "../lib/serverFull";
   import {
     adminChipFor,
@@ -40,6 +40,7 @@
     offerRematch,
     acceptRematch,
     leaveRematch,
+    watchRematch,
     answerAwaySeat,
     takeBackSeat,
     rejoinTable,
@@ -410,7 +411,13 @@
   // has a player_id bound to this game, we pin it; admin sessions
   // may omit ?player= and fall through to the spectator view.
   const baseURL = (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws";
-  const sess = $derived($session);
+  // A rematch installs the new table's session while this board is still
+  // mounted: the hash change that takes it down comes a task later.
+  // Following that session here would redial this table with the other
+  // table's token and clear the snapshot the board is drawing, so the
+  // session this table was opened with is held until the page is left.
+  let heldSession = $state.raw<Session | null>(null);
+  const sess = $derived(heldSession ?? $session);
   // lastKnownSignedIn remembers whether the last live session held a
   // signed-in identity (#1475). It has to be remembered rather than
   // read live: by the time the connection banner reaches
@@ -3426,9 +3433,14 @@
   ): Promise<void> {
     if (rematchBusy) return;
     rematchBusy = true;
+    heldSession = $session;
+    let leaving = false;
     try {
       const s = await go();
-      if (s && s.gameID) navigate(rematchHash(role, s.gameID));
+      if (s && s.gameID) {
+        leaving = true;
+        navigate(rematchHash(role, s.gameID));
+      }
     } catch (err) {
       lastError.set({
         code: "rematch",
@@ -3437,6 +3449,7 @@
       });
     } finally {
       rematchBusy = false;
+      if (!leaving) heldSession = null;
     }
   }
   const rematchActions = {
@@ -4101,6 +4114,16 @@
                 {#if !dockShown}
                   <!-- ADR 0111 PR 5: with the dock on screen, Back to
                        lobby is its primary; the banner stays here. -->
+                  {#if rematch.kind === "watch" && !matchDraft}
+                    <button
+                      type="button"
+                      class="att-btn"
+                      disabled={rematchBusy}
+                      onclick={() => void runRematch(() => watchRematch(gameID))}
+                    >
+                      {L.watchRematch}
+                    </button>
+                  {/if}
                   <button type="button" class="primary att-btn" onclick={back}>
                     {matchDraft ? L.draftBackToDraft : "Back to lobby"}
                   </button>

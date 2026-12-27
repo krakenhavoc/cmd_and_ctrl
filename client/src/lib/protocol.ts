@@ -678,8 +678,7 @@ export interface GameView {
   // to this viewer's own access. Absent when the server offers none.
   voice?: VoiceView;
   // The host's rematch offer on an ended table (#3285, ADR 0164), reduced
-  // by the server to this viewer's own part. Absent until one is offered,
-  // and for a spectator.
+  // by the server to this viewer's own part. Absent until one is offered.
   rematch?: RematchView;
   // When the server will close this started game for having had no move
   // by a person (ADR 0211 §6), RFC 3339 UTC. Absent until the game is
@@ -8177,7 +8176,7 @@ export interface StackPositionView {
   y: number;
 }
 
-export type RematchPart = "host" | "undecided" | "accepted" | "declined";
+export type RematchPart = "host" | "undecided" | "accepted" | "declined" | "spectator";
 
 // ADR 0177 §1: PlayerView.presence.
 export interface PresenceView {

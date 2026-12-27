@@ -3002,6 +3002,13 @@ export const LABEL_SPECS = {
     owners: ["lib/components/PlayedWithDrawer.svelte"],
     doc: "drops an in-app invite from the drawer's Invites, silently (ADR 0213 §8)",
   }),
+  watchRematch: label({
+    name: "Watch the rematch",
+    kind: "text",
+    role: "button",
+    owners: ["routes/Game.svelte"],
+    doc: "a finished table's banner, for a spectator once the rematch's table exists (#8963)",
+  }),
   watchFriendsTable: label({
     name: "Watch their table",
     kind: "text",

@@ -99,7 +99,7 @@ type GameView struct {
 	Voice *VoiceView `json:"voice,omitempty"`
 	// Rematch is the host's rematch offer on an ended table (#3285, ADR
 	// 0164), stamped by the room and reduced per viewer by FilterViewFor.
-	// Nil until a rematch is offered, and for a spectator.
+	// Nil until a rematch is offered.
 	Rematch *RematchView `json:"rematch,omitempty"`
 	// IdleCloseAt is when the server will close this started game for
 	// having had no human move (ADR 0211 §6), RFC 3339 UTC, stamped by

@@ -6,8 +6,9 @@ package lobby
 //	POST /games/{id}/rematch         — the ended table's host: offer one
 //	POST /games/{id}/rematch/accept  — another human seat: take a place
 //	POST /games/{id}/rematch/leave   — another human seat: decline
+//	POST /games/{id}/rematch/watch   — a spectator: watch the new table
 //
-// The caller is a seat at the OLD table, by its session. Offering and
+// The caller is a seat at the OLD table (or watching it), by its session. Offering and
 // accepting answer with a session for the caller's seat at the NEW table,
 // like a join does, and set the session cookie to it: the client swaps to
 // it and goes to the new table. The new table is started, filled with
@@ -19,6 +20,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/auth"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/capacity"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/metrics"
 )
 
@@ -79,6 +81,63 @@ func leaveRematch(c Config, w http.ResponseWriter, r *http.Request) error {
 	}
 	w.WriteHeader(http.StatusNoContent)
 	return nil
+}
+
+// watchRematch handles POST /games/{id}/rematch/watch (#8963): a
+// spectator of the ended table gets a spectator session at the new one,
+// as POST /games/{id}/spectate with an invite would give them. The new
+// table is private and has no invite, so their session at the old table is
+// the credential.
+func watchRematch(c Config, w http.ResponseWriter, r *http.Request) error {
+	id, err := gameIDFromPath(r)
+	if err != nil {
+		return err
+	}
+	old, ok := auth.PrincipalFromContext(r.Context())
+	if !ok {
+		return httpError(http.StatusInternalServerError, "missing principal")
+	}
+	if old.Role != auth.RoleSpectator || old.GameID != id {
+		return httpError(http.StatusForbidden, "only someone watching this table can go and watch its rematch")
+	}
+	if c.Lobby.ConnectionsFull() {
+		return capacity.ErrServerFull
+	}
+	meta, err := c.Lobby.WatchRematch(id, old.UserID, old.DiscordID, old.Name)
+	if err != nil {
+		return err
+	}
+	return writeSpectatorSession(c, w, r, old, meta)
+}
+
+// writeSpectatorSession mints a spectator session at meta's table for
+// someone who is watching another one, with the identity they have there.
+func writeSpectatorSession(c Config, w http.ResponseWriter, r *http.Request, old auth.Principal, meta GameMeta) error {
+	p := auth.Principal{
+		Role:        auth.RoleSpectator,
+		UserID:      old.UserID,
+		GameID:      meta.ID,
+		Name:        old.Name,
+		SpectatorID: uuid.New(),
+	}
+	var source *auth.Principal
+	if old.UserID != uuid.Nil {
+		p = withIdentity(p, principalIdentity(old))
+		source = &old
+	}
+	tok, issued, err := issueFor(r.Context(), c, p, source)
+	if err != nil {
+		return err
+	}
+	setSessionCookie(c, w, tok, issued.ExpiresAt)
+	meta.InviteToken = ""
+	meta.SpectatorInvite = ""
+	return writeJSON(w, http.StatusOK, sessionResponse{
+		Token:     tok,
+		ExpiresAt: issued.ExpiresAt,
+		Principal: issued,
+		Game:      &meta,
+	})
 }
 
 // writeRematchSession mints the caller's seat session for the new table,

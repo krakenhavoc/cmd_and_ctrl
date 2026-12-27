@@ -15,6 +15,7 @@ func TestFilterRematchFor(t *testing.T) {
 		{"a", RematchAccepted},
 		{"l", RematchDeclined},
 		{"u", RematchUndecided},
+		{SpectatorViewerID, RematchSpectator},
 	}
 	for _, c := range cases {
 		got := filterRematchFor(full, c.viewer)
@@ -28,9 +29,6 @@ func TestFilterRematchFor(t *testing.T) {
 		if got.GameID != "new" || got.HostName != "Hana" || !got.Open {
 			t.Errorf("viewer %q lost the shared fields: %+v", c.viewer, got)
 		}
-	}
-	if got := filterRematchFor(full, SpectatorViewerID); got != nil {
-		t.Errorf("a spectator sees %+v", got)
 	}
 	if got := filterRematchFor(nil, "h"); got != nil {
 		t.Errorf("no offer, but %+v", got)
