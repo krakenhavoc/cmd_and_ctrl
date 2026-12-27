@@ -30,9 +30,10 @@ import (
 // 0126 §7's discard price, with selfReplacingDiscard's cycling discount
 // (never less than the card the row draws). So cycling's declared draw
 // counts a card back and a cycler stays near even, ActivateBase above it
-// at best: a dead card cycles, a good one stays. A price that is one of
-// the activation's own verdicts ("activate: …", a refusal) is kept as it
-// is.
+// at best: a dead card cycles, a good one stays. A row that declares a
+// venture is left to #8338's PriceHandVentureRows, which prices the room
+// (Priced reads no venture). A price that is one of the activation's own
+// verdicts ("activate: …", a refusal) is kept as it is.
 
 // handDiscardRowValue prices activation m of a hand card whose row
 // discards it (see the file comment). ok is false for any other
@@ -43,7 +44,9 @@ func (p *Policy) handDiscardRowValue(st *state, m legal.Move, cp activateParams)
 	}
 	card := st.handCard(cp.SourceCardID)
 	row := handZoneRow(card, cp.AbilityIndex)
-	if row == nil || !row.DiscardSelf {
+	if row == nil || !row.DiscardSelf || row.Purpose != nil && row.Purpose.Ventures > 0 {
+		// A row that ventures is #8338's (Radiant Solar's declared
+		// venture, PriceHandVentureRows): Priced reads no venture.
 		return 0, "", false
 	}
 	st.handRowPricing = true

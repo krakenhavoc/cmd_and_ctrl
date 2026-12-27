@@ -120,3 +120,15 @@ func TestAChannelLandIsPlayedAsTheLand(t *testing.T) {
 		t.Errorf("the channel scored %.2f on, %.2f off: want the land charged", on, off)
 	}
 }
+
+// A row that declares a venture is #8338's to price: this switch leaves it
+// as it was.
+func TestAVentureHandRowIsLeftToItsOwnPrice(t *testing.T) {
+	c := discardRowCard(&protocol.PurposeView{Answers: &[]string{"value"}, Ventures: 1})
+	v := newView([]protocol.PlayerView{newSeat(0, withHand(c)), newSeat(1), newSeat(2), newSeat(3)},
+		withBattlefield(plainsBoard(2)...), withTurn(5, 0, "precombat_main"))
+	moves := []legal.Move{passMove(0), activate(t, 0, c.InstanceID, "Activate Radiant Solar: discard", nil)}
+	if on, off := valueOf(t, heuristic.New(), v, 1, moves...), valueOf(t, noHandDiscardRows(), v, 1, moves...); on != off {
+		t.Errorf("a venture row scored %.2f with the switch, %.2f without: want it left alone", on, off)
+	}
+}
