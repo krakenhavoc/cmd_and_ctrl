@@ -4,7 +4,7 @@ import path from "node:path";
 import { L } from "../../client/src/lib/labels";
 import { adminLogin, joinViaAPI, startGameAs, uploadDeckAs } from "./lobby-api";
 import { makeCommanderDeck } from "./deck-fixture";
-import { ADMIN_TOKEN, CLIENT_ORIGIN } from "./env";
+import { ADMIN_TOKEN } from "./env";
 import { closeAll, joinAsPlayer, type JoinedPlayer } from "./players";
 import { openAdminClient, type AdminClient } from "./s19-helpers";
 
@@ -102,7 +102,6 @@ test.describe("Star table (#8524)", () => {
   test("create a five-seat Star table, start it, and see each opponent as an enemy or an ally", async ({
     browser,
     request,
-    playwright,
   }, testInfo) => {
     const config = await request.get("/config");
     const offered =
@@ -132,13 +131,9 @@ test.describe("Star table (#8524)", () => {
       );
       const ids = players.map((p) => p.playerID);
       for (const name of NAMES.slice(2)) {
-        const ctx = await playwright.request.newContext({
-          baseURL: CLIENT_ORIGIN,
-        });
         ids.push(
-          (await joinViaAPI(ctx, game.id, game.invite_token, name)).player_id,
+          (await joinViaAPI(game.id, game.invite_token, name)).player_id,
         );
-        await ctx.dispose();
       }
       const adminToken = await adminLogin(request);
       const deck = makeCommanderDeck();
