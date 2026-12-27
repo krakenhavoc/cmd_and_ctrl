@@ -30,7 +30,7 @@ func init() {
 			Watches: []game.EventKind{game.EventETB},
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := g.LookupCardForEffect(ev.CardID)
-				return ok && c.IsCreature() && c.Controller != source.Controller
+				return ok && c.IsCreature() && g.IsOpponent(source.Controller, c.Controller) // data127 (#8738): CR 102.3, a teammate is no opponent
 			},
 			Key:            "Blood Seeker — that player loses 1 life",
 			Effect:         effects.ThatPlayerLosesOneLife,

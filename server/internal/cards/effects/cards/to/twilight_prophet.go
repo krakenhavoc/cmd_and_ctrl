@@ -73,11 +73,10 @@ const twilightProphetRecord = "twilight-prophet/x"
 var twilightProphetDrain = effects.RegisterThenSteps("then-steps/twilight-prophet-drain",
 	effects.Instruction(func(ctx *effects.Context) error {
 		x := ctx.StepRecord(twilightProphetRecord).N()
-		for _, p := range ctx.Game.Seats {
-			if p == nil || p.Eliminated || p.ID == ctx.Controller() {
-				continue
-			}
-			if err := ctx.Game.ChangePlayerLifeForEffect(ctx.Source(), p.ID, -x); err != nil {
+		// Each opponent (CR 102.3: not a teammate) within range of
+		// influence (CR 801.2), data127 (#8738).
+		for _, opp := range ctx.Opponents() {
+			if err := ctx.Game.ChangePlayerLifeForEffect(ctx.Source(), opp, -x); err != nil {
 				return err
 			}
 		}
