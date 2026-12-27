@@ -217,6 +217,17 @@ func (g *Game) autoTapCostedAbilitiesGatedFor(asker uuid.UUID, source Card, gate
 // Caller must hold g.mu.
 func (g *Game) plannedAbilityLocked(asker uuid.UUID, source Card, planned plannedTap, spend *ManaSpendContext) *ManaAbilityShape {
 	if !planned.Costed {
+		// tap81 (#9110): a source whose restricted mana only funds a
+		// costed entry is re-found under that entry's activation, the
+		// payment its mana is spent on, not under the spell's.
+		if planned.FundsFor != uuid.Nil {
+			funded, ok := g.battlefieldCardLocked(planned.FundsFor)
+			if !ok || funded == nil {
+				return nil
+			}
+			ctx := ManaSpendForAbility(*funded)
+			return g.autoTapAbilityForRef(asker, source, planned.Ref, &ctx)
+		}
 		return g.autoTapAbilityForRef(asker, source, planned.Ref, spend)
 	}
 	for _, cand := range g.autoTapCostedAbilitiesFor(asker, source) {
@@ -240,8 +251,11 @@ type costedSrc struct {
 	tapSource
 	pos int
 	// ord is the source's index in the search's ordinary candidates
-	// (costedTwins), or -1 for floating mana and chain members.
+	// (costedTwins), or -1 for floating mana, chain members and funders.
 	ord int
+	// fundsOnly marks a funder (tap81, #9110): restricted mana that may
+	// pay the chain's activations and never the cost being paid.
+	fundsOnly bool
 }
 
 // ownedReq is one coloured requirement and the position that owes it.
@@ -421,6 +435,14 @@ func (g *Game) searchCostedFromLocked(
 	sortTapSources(costed)
 	sortTapSources(ordinary)
 	plan, ok, exhausted := g.searchCostedLocked(p, pool, costed, ordinary, cost, xValue, wish)
+	if !ok && !exhausted {
+		// tap81 (#9110): restricted mana that may fund the chain, tried
+		// only when the search without it found no plan, so every plan
+		// made before is made exactly as before.
+		if funders := g.costedFundersLocked(p, costed, ordinary, excluded, keep); len(funders) > 0 {
+			return g.searchCostedFundedLocked(p, pool, costed, ordinary, funders, cost, xValue, wish)
+		}
+	}
 	if ok || !exhausted {
 		return plan, ok
 	}
@@ -466,6 +488,13 @@ func (g *Game) searchCostedLocked(p *Player, pool ManaPool, costed, ordinary []t
 // (spendWish.keep); the solved chain's generic funding avoids them
 // (keepFunding). Zero for every payment but an auto-paid cast.
 func searchCostedChains(costed, ordinary, floating []tapSource, cost ParsedCost, xValue int, painBudget spendBudget, budget int, keep [5]int) (tapPlan, bool, bool, int) {
+	return searchCostedChainsFunded(costed, ordinary, floating, nil, cost, xValue, painBudget, budget, keep)
+}
+
+// searchCostedChainsFunded is searchCostedChains with `funders`
+// (costedFunder, tap81): sources that may fund a chain member and never
+// pay the cost.
+func searchCostedChainsFunded(costed, ordinary, floating []tapSource, funders []costedFunder, cost ParsedCost, xValue int, painBudget spendBudget, budget int, keep [5]int) (tapPlan, bool, bool, int) {
 	keys := make([]string, len(costed))
 	for i := range costed {
 		keys[i] = costedShapeKey(costed[i])
@@ -480,7 +509,7 @@ func searchCostedChains(costed, ordinary, floating []tapSource, cost ParsedCost,
 			return nil, false
 		}
 		if len(seq) == size {
-			return solveCostedChain(costed, seq, ordinary, floating, cost, xValue, painBudget, &budget, twins, keep)
+			return solveCostedChain(costed, seq, ordinary, floating, funders, cost, xValue, painBudget, &budget, twins, keep)
 		}
 		for i := range costed {
 			if chosen[i] || chainHasCard(costed, seq, costed[i].CardID) {
@@ -504,7 +533,11 @@ func searchCostedChains(costed, ordinary, floating []tapSource, cost ParsedCost,
 		}
 		return nil, false
 	}
-	for size := minCostedChain(costed, ordinary, floating, cost, xValue); size <= len(costed) && size <= maxCostedChain; size++ {
+	bound := ordinary
+	if len(funders) > 0 {
+		bound = append(append([]tapSource(nil), ordinary...), fundersSources(funders)...)
+	}
+	for size := minCostedChain(costed, bound, floating, cost, xValue); size <= len(costed) && size <= maxCostedChain; size++ {
 		if plan, ok := try(size); ok {
 			return plan, true, false, budget
 		}
@@ -629,6 +662,7 @@ func solveCostedChain(
 	costed []tapSource,
 	seq []int,
 	ordinary, floating []tapSource,
+	funders []costedFunder,
 	cost ParsedCost,
 	xValue int, painBudget spendBudget,
 	budget *int,
@@ -656,6 +690,11 @@ func solveCostedChain(
 			continue
 		}
 		s.add(costedSrc{tapSource: o, pos: posOrdinary, ord: oi}, false)
+	}
+	for _, f := range funders {
+		if !s.taken[f.CardID] && f.fundsChain(costed, seq) {
+			s.add(costedSrc{tapSource: f.tapSource, pos: posOrdinary, ord: -1, fundsOnly: true}, false)
+		}
 	}
 	for j, i := range seq {
 		s.add(costedSrc{tapSource: costed[i], pos: j, ord: -1}, true)
@@ -751,7 +790,7 @@ func (s *costedSolver) colored(ri int) bool {
 	for pass := 0; pass < 2; pass++ {
 		for i := range s.srcs {
 			// The cycle rule: only mana made before the owner pays it.
-			if s.srcs[i].pos >= r.owner {
+			if s.srcs[i].pos >= r.owner || (s.srcs[i].fundsOnly && r.owner == s.m) {
 				continue
 			}
 			wasUsed := s.used[i]
@@ -843,7 +882,7 @@ func (s *costedSolver) generic() bool {
 				// prefers; position -1 is eligible for every owner.
 				r := -1
 				for ; next < len(order); next++ {
-					if c := order[next]; !s.used[c] && s.usable(c) {
+					if c := order[next]; !s.used[c] && s.usable(c) && (owner < s.m || !s.srcs[c].fundsOnly) {
 						r = c
 						next++
 						break
@@ -886,7 +925,7 @@ type slotRef struct{ i, k int }
 func (s *costedSolver) nextFreeSlot(owner int, from *slotRef, colourless bool) (int, int) {
 	k := from.k
 	for i := from.i; i < len(s.srcs); i, k = i+1, 0 {
-		if !s.used[i] || s.srcs[i].pos >= owner {
+		if !s.used[i] || s.srcs[i].pos >= owner || (s.srcs[i].fundsOnly && owner == s.m) {
 			continue
 		}
 		for ; k < len(s.srcs[i].Slots); k++ {
@@ -942,6 +981,9 @@ func (s *costedSolver) plan() tapPlan {
 			}
 			o := s.owner[i][k]
 			e.Slots[k] = plannedSlot{Color: c, Funds: o >= 0 && o < s.m}
+			if src.fundsOnly && o >= 0 && o < s.m && e.FundsFor == uuid.Nil {
+				e.FundsFor = s.chainCard(o)
+			}
 		}
 		return e
 	}
@@ -1055,7 +1097,9 @@ func (g *Game) payPlannedManaCostLocked(p *Player, source Card, ab *ManaAbilityS
 			// Ancestry's {W} (scry rider), the walk spent the Haven's
 			// snow {C} instead, and the activation the move list offered
 			// was refused (seed 104500).
-			if tok.Source != f.Source || tok.Color != f.Color || len(tok.Restrictions) > 0 {
+			// tap81 (#9110): restricted mana is spent here only when the
+			// activation admits it (a Powerstone's {C} funding a Signet).
+			if tok.Source != f.Source || tok.Color != f.Color || (len(tok.Restrictions) > 0 && !ctx.allows(tok.Restrictions)) {
 				continue
 			}
 			// One mana off the run (#3041): the run shrinks, and only

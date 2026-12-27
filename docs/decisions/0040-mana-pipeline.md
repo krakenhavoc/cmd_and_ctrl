@@ -1928,3 +1928,37 @@ hand is unchanged.
 **Snapshot and wire impact.** None.
 
 Tests: `cards/effects/tests/a/autotap_tap103_first_artifact_test.go`, `cards/effects/tests/a/autotap_tap104_artifact_ability_test.go`.
+
+## Amendment 2026-12-30 — restricted mana funds a costed source whose activation it admits (#9110)
+
+**The gap.** The #7847 amendment let auto-pay plan restricted mana for an activated ability its restriction admits, and
+kept one exception: "the costed planner still takes none". A mana ability's own mana cost (a Signet's {1}, CR 605.1a)
+is an activation, and Powerstone's "can't be spent to cast a nonartifact spell" doesn't stop it (CR 106.6). So a
+Powerstone and Dimir Signet make {U}{B}, by hand. Auto-pay refused a {U}{B} creature, a {1}{U}{B} creature beside an
+Island, and a {2} or {1}{U} artifact from them, and the move list didn't offer those casts.
+
+**The decision.** The costed planner may book a restricted source's mana to a chain member's cost when the
+restriction admits that member's activation (`costedFunder`, `autotap_costed_funders.go`). This applies #7847's owner
+decision to the costed planner.
+
+1. **The matcher decides.** A funder is a source that a gather under the costed source's activation
+   (`ManaSpendForAbility`) admits and the plain gather doesn't (`tapSource.Restricted`). It funds a chain only if it
+   admits every member. Mana for casts only, and Eldrazi Temple's {C}{C} for a Signet, is never a funder.
+2. **It never pays the cost being paid** (`costedSrc.fundsOnly`). The coloured pass, the generic slots and the generic
+   recruit all skip it for the spell's own requirements, so a payment never spends mana it may not spend. A Powerstone
+   only funds, even for an artifact spell whose cost it could pay. That's weaker than it could be, never stronger.
+3. **A last try.** The funders are searched only when the costed search without them finds no plan. Every plan made
+   before is made exactly as before. So an Island still funds the Signet beside an idle Powerstone.
+4. **One context end to end.** The plan entry names the costed entry it funds (`plannedTap.FundsFor`). The executor,
+   the clone check and the preview re-find the funder's ability under that entry's activation (`plannedAbilityLocked`).
+   The funding walk (`payPlannedManaCostLocked`) spends a named restricted token that activation's context allows.
+5. **Held-card re-booking leaves a funder alone.** tap80's `keepFunding` (#9051) may swap a chain member's booking
+   with the spell's own generic. A funder's slots are never moved, so that swap can't hand the spell a funder's mana.
+
+**Snapshot and wire impact.** None: `plannedTap` is a plan's, never stored. No closure: the census is unchanged.
+
+Tests: `cards/effects/tests/a/autotap_tap81_tokens_test.go`. The issue's four boards fail on develop: the {U}{B} creature
+(move list, preview and cast), the {1}{U}{B} beside an Island, and the {2} and {1}{U} artifacts. The guards are a
+{1}{U}{B} creature that needs the Powerstone to pay the spell, still refused, and an Island that still funds the Signet
+beside a Powerstone. The file also holds tap81's audit of Treasure, Gold, Powerstone, Lotus Petal, Wild Cantor and
+Jeweled Lotus payments, all already correct on develop.
