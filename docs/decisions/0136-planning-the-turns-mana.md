@@ -1408,6 +1408,18 @@ Left out: a land face (played, not cast), a fused cast (CR 702.102, both halves 
 
 **Back-out** is in `tests/a/autotap_tap78_float_colour_test.go`. Reverting the change fails `TestAutoTapPoolKeepsAHeldCardsColourWhenPayingGeneric`, `TestAutoTapFilterLandsFreePickKeepsAHeldCardsColour`, `TestAutoTapPoolKeepsABounceLandsHeldColour`, `TestAutoTapPoolKeepsAHeldColourOnX` and the AutoTap half of `TestPoolSpendForAManualCastIgnoresHeldCards`. `TestAutoTapPoolSpendOrderIsUnchangedWithNothingHeld` and the manual half are guards and pass both ways.
 
+### Amendment 2026-12-27 (tap82): the Signet-chain float may pay a held card's generic ([#9154](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9154))
+
+**Why.** tap76's step asks the costed planner for the payment's cost plus a held card's pips. When the floated mana is meant for the held card's generic (a partner's `{1}`, or a commander's tax), that bigger cost also books the land that makes the held card's colour. That's two taps more, past the bound, so the step found nothing. tap82's commander audit found it at Sultai tables. With Opulent Palace, Dimir Signet, an Island and a Swamp, a partner's `{B}{B}` was paid with the Palace and the Swamp, and the other partner's `{1}{G}` was stranded. The Swamp and the Island funding the Signet pay the same `{B}{B}` with one more tap and float the `{U}`. The Palace's `{G}` and that `{U}` then pay the `{1}{G}`. A `{G}` commander cast once (`{2}{G}`) is stranded the same way beside a `{B}{B}` sorcery.
+
+**What changes.** `floatCostedOneMoreLocked` also plans the cost alone with the costed planner, once for each permanent of the plan it replaces, with that permanent left out. It weighs each such plan and `betterCostedLocked`'s climb of it the same way as the bigger-cost plans. The bounds and the clone check are unchanged: one more tap, nothing dearer, plain sources only, and a plan is taken only when strictly more held cards are castable in this step.
+
+**Measured.** tap82's commander probe (random boards of basics, duals, tri-lands, any-colour lands, Signets, painlands, Talismans and Sol Ring, with UBG, BRG, WUB and WUBRG commanders, tax 0–4; it keeps the boards that can pay spell A, the commander and its tax as one cost). On `feat/bot-r11-tap78-1` → this branch, same seeds: partners 21 → 16 stranded of 1,361 boards; one commander 3 → 2 of 1,394. No board is newly stranded.
+
+**Not covered.** A float that would leave a partner payable only from mana that empties with the step, where the plan replaced leaves each partner payable from untapped sources but not both together. #7905's order ranks payable from untapped sources first, so that plan stays. Boards that keep the commander only through a painland's or a Talisman's life (#7495).
+
+**Back-out** is in `tests/a/autotap_tap82_commander_float_test.go`. Dropping the leave-one-out plans fails `TestTap82PartnerFloatsTheOtherPartnersGeneric` and `TestTap82SignetFloatPaysACommandersTax`. `TestTap82NoFloatForACommanderTheBoardCannotPay` is a guard and passes both ways.
+
 ## Measurements
 
 PRs 4c and 5 add their rows under PR 2's baseline, and PR 6 records the exit run against P1–P7. PRs 4, 4b and 4d reported theirs in their pull requests (#2752, #2776, #2778).
