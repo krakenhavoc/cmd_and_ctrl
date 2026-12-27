@@ -753,6 +753,13 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				rowTargets = st.dropIndestructible(rowTargets)
 			}
 		}
+		// #8669: and what its pick's controller keeps (destroy_rows_kept.go).
+		var keptWaste float64
+		if !across && src != nil {
+			if row := rowAt(src, cp.AbilityIndex); row != nil && destroyOnlyLabel(p.cfg, row.Label) {
+				keptWaste = p.destroyRowKeptWaste(st, rowTargets)
+			}
+		}
 		// #7253: a goad at a creature the bot already goaded does
 		// nothing (goad_regoad.go).
 		if p.cfg.GoadSkipsGoaded && !across && src != nil {
@@ -911,7 +918,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			return p.countedLossEntry(st, entryAtDrawsX(entryAtX(rowEntryFor(src, cp.AbilityIndex, t), cp.XValue, p.cfg.PriceXPumps), cp.XValue, p.cfg.PriceTargetDrawsX))
 		}, nil, src)
 		st.grantPay, st.moveDraws = nil, 0
-		targetV += benefitV + tapV + pmV + animV + fightV + dblV
+		targetV += benefitV + tapV + pmV + animV + fightV + dblV - keptWaste
 		if pmPriced {
 			targetsPriced = true
 		}
