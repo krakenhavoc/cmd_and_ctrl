@@ -4854,6 +4854,7 @@ Every field is omitted when zero.
 | `empty_when` | the board on which an activated row does nothing ([#7613](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7613)). `without_combat`: it only makes its own source a creature until end of turn, and that creature can neither attack nor block this turn, or it is one already. `under_own_copy`: it makes its source a copy, and an earlier such activation of the same source is still on the stack. `on_noncreature`: it only puts +1/+1 counters on a target that is no creature. `without_hand`: it only draws, then discards as many, with no other card in hand. On a spell card, `without_targets` alone ([#8414](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8414)): every target clause is "up to" and the whole effect is on what they pick, so cast with no target it does nothing | Cactus Preserve; Lazav, the Multifarious; Ozolith, the Shattered Spire; Geier Reach Sanitarium; Finale of Promise |
 | `target_mills` | an activated row's whole effect is that its target player mills that many cards (#7613) | Nephalia Drownyard 3 |
 | `each_opponent_mills` | on a card (its spell or enters effect) or an activated row: each opponent of its controller mills this many cards, a printed number ([#7655](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7655)) | Fractured Sanity 14 |
+| `self_mills_counted` | on a triggered row that `fires` on `self_attacks`: the cards it mills its controller are a count taken as it resolves, so `self_mills` stays absent: `source_power` (its source's power) (#8706) | The Sabertooth Wizard |
 | `each_opponent_mills_counted` | the same mill at a count taken as it resolves, so `each_opponent_mills` stays absent: `cards_in_their_hand` (the milled opponent's own hand) or `cards_in_your_hand` (its controller's) (#7655) | Folio of Fancies; The Water Crystal |
 | `mill_plan` | the card wants cards milled from an opponent: it mills in bulk or turn after turn, or is paid or sized by the cards there (#7613) | Bruvac the Grandiloquent, Consuming Aberration |
 | `exiled_card_for_token` | beside `needs_exiled_card`: the row puts one such card into its owner's graveyard and makes a token for it, a Treasure for a land card and a 2/2 creature for any other (2026-12-23, #6665) | Currency Converter |
@@ -5295,6 +5296,12 @@ triggers only as its own object enters ("When this creature enters", Gray
 Merchant of Asphodel), so on a permanent already on the battlefield it is
 spent. Additive, `v` unmoved, no snapshot change; it is bot data a client may
 ignore.
+
+**`ability_rows[i].own_entry`** (#8706) is `true` on a triggered row that
+triggers on its own object entering beside another event ("Whenever this
+creature enters or attacks", Blight Titan). Unlike `enters`, it is never
+spent; the bot reads it for the self-mill such a row declares, which a cast
+sets off. Additive, `v` unmoved, no snapshot change.
 
 **`ability_rows[i].host_trigger`** (#7669) is, on an Equipment's triggered
 row, the event of the equipped creature it waits for: `"attacks"` (Sword of

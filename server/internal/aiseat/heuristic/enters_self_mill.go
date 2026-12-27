@@ -40,7 +40,9 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 const putMillsShortValue = -1.0
 
 // entersSelfMills is the cards c's enters triggers declare they mill from
-// its controller's library.
+// its controller's library. A row that triggers on its own entry beside
+// another event (own_entry: Blight Titan's "enters or attacks", #8706)
+// mills as it enters too.
 func entersSelfMills(c *protocol.CardView) int {
 	if c == nil {
 		return 0
@@ -48,7 +50,7 @@ func entersSelfMills(c *protocol.CardView) int {
 	n := 0
 	for i := range c.AbilityRows {
 		r := &c.AbilityRows[i]
-		if r.Kind == "triggered" && r.Enters && r.Purpose != nil {
+		if r.Kind == "triggered" && (r.Enters || r.OwnEntry) && r.Purpose != nil {
 			n += max(r.Purpose.SelfMills, 0)
 		}
 	}
