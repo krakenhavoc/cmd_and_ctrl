@@ -159,13 +159,7 @@ func (s TheTargetGetsUntilEOT) footprints() ([]game.FootprintStep, bool) {
 // still legal as the item resolves.
 type UntapChosenTarget struct{}
 
-func (UntapChosenTarget) Apply(ctx *Context) error {
-	id, ok := B16FirstLegalTargetCard(ctx)
-	if !ok {
-		return nil
-	}
-	return UntapTarget{Target: id}.Apply(ctx)
-}
+func (UntapChosenTarget) Apply(ctx *Context) error { return OldB718UntapTheTarget(ctx.Game, ctx.Item) }
 
 func (UntapChosenTarget) Footprint() (game.FootprintStep, bool) {
 	return game.FootprintStep{Kind: game.FootprintUntapTargets}, true
@@ -321,13 +315,7 @@ func (TapThis) Footprint() (game.FootprintStep, bool) {
 // resolves (CR 608.2b).
 type ReturnChosenTargetToHand struct{}
 
-func (ReturnChosenTargetToHand) Apply(ctx *Context) error {
-	id, ok := B16FirstLegalTargetCard(ctx)
-	if !ok {
-		return nil
-	}
-	return BounceToHand{Target: id}.Apply(ctx)
-}
+func (ReturnChosenTargetToHand) Apply(ctx *Context) error { return BounceTheTarget(ctx.Game, ctx.Item) }
 
 func (ReturnChosenTargetToHand) Footprint() (game.FootprintStep, bool) {
 	return game.FootprintStep{Kind: game.FootprintReturnToHandTargets}, true
