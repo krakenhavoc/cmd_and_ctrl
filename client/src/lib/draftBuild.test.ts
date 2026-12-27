@@ -18,6 +18,7 @@ import {
   moveCard,
   sameDeck,
   setBasic,
+  shortOfLands,
   splitPool,
   toggleCard,
 } from "./draftBuild";
@@ -122,6 +123,16 @@ describe("the land-count suggestion", () => {
     expect(s.lands).toBe(17);
     expect(s.add).toBe(17);
     expect(s.basics).toEqual({ Mountain: 7, Forest: 10 });
+  });
+
+  it("warns below two thirds of the suggestion, and not above (#8771)", () => {
+    const s = landSuggestion(many(23, "g"), 40); // 17 lands
+    expect(shortOfLands(0, s)).toBe(true);
+    expect(shortOfLands(11, s)).toBe(true);
+    expect(shortOfLands(12, s)).toBe(false);
+    expect(shortOfLands(17, s)).toBe(false);
+    // A deck of lands alone has no suggestion, so nothing to be short of.
+    expect(shortOfLands(0, landSuggestion([], 40))).toBe(false);
   });
 
   it("asks for enough lands to reach the minimum deck", () => {

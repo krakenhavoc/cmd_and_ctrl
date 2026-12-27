@@ -208,6 +208,15 @@ export function buildProblem(size: number, deckMin: number): string {
   return `Your deck has ${size} ${size === 1 ? "card" : "cards"}. Add ${short} more to reach ${deckMin}.`;
 }
 
+/**
+ * Whether a deck has far fewer lands than its cards want: under two
+ * thirds of the suggestion (11 or fewer where 17 are usual). Such a deck
+ * is legal (CR 100.2b), so this warns and never stops a submit.
+ */
+export function shortOfLands(lands: number, s: LandSuggestion): boolean {
+  return lands * 3 < s.lands * 2;
+}
+
 /** Whether two decks hold the same cards and basics. */
 export function sameDeck(a: BuildState, deck: DraftDeck | undefined | null): boolean {
   if (!deck) return false;

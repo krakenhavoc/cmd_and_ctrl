@@ -247,6 +247,14 @@ describe("GameMenu", () => {
     expect(item(m.container, "Concede…")!.title).toBe("the game has ended");
   });
 
+  it("names the way out of a draft's match after its draft (#8768)", async () => {
+    const m = mountMenu({ backLabel: "Back to the draft" });
+    await open(m.trigger);
+    expect(item(m.container, "Back to lobby")).toBeFalsy();
+    click(item(m.container, "Back to the draft")!);
+    expect(m.calls.back).toHaveLength(1);
+  });
+
   it("closes, then acts, for each entry", async () => {
     const m = mountMenu();
     for (const [name, call] of [

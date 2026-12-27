@@ -787,15 +787,31 @@
     const leave = () => {
       focus = null;
     };
+    // #8772: a focused button that Svelte takes off the board fires
+    // focusout in the middle of Svelte's own update, where writing state
+    // throws. The write waits for the update to end; a focusin that came
+    // first (focus moving from one card to the next) keeps its pairing.
+    let blurs = 0;
+    const focusIn = (e: Event) => {
+      blurs++;
+      over(e);
+    };
+    const focusOut = () => {
+      const mine = ++blurs;
+      queueMicrotask(() => {
+        if (mine === blurs) leave();
+      });
+    };
     el.addEventListener("pointerover", over);
     el.addEventListener("pointerleave", leave);
-    el.addEventListener("focusin", over);
-    el.addEventListener("focusout", leave);
+    el.addEventListener("focusin", focusIn);
+    el.addEventListener("focusout", focusOut);
     return () => {
       el.removeEventListener("pointerover", over);
       el.removeEventListener("pointerleave", leave);
-      el.removeEventListener("focusin", over);
-      el.removeEventListener("focusout", leave);
+      el.removeEventListener("focusin", focusIn);
+      el.removeEventListener("focusout", focusOut);
+      blurs++;
     };
   });
 
