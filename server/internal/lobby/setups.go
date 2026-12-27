@@ -419,6 +419,14 @@ func dropOptionsOff(p *game.SettingsPatch) {
 	if p.BestOf != nil && *p.BestOf <= 1 {
 		p.BestOf = nil
 	}
+	// ADR 0250 §12: two teams of three is the Emperor layout a new
+	// table starts with, so a setup naming it changes nothing.
+	if p.EmperorTeamSize != nil && *p.EmperorTeamSize == game.EmperorTeamSize {
+		p.EmperorTeamSize = nil
+	}
+	if p.EmperorTeams != nil && *p.EmperorTeams == game.EmperorTeamCount {
+		p.EmperorTeams = nil
+	}
 }
 
 // seatSetupBot adds one bot from a setup, through the same checks POST
