@@ -480,6 +480,18 @@
     if (!active || active === document.body) el.focus();
   });
 
+  // An icon-only option (a player's "…", choose attackers) belongs to the
+  // one before it: the two wrap together, or Bo's "…" lands on the next
+  // line, beside the next player's name.
+  function rowPairs(row: readonly DockAction[]): DockAction[][] {
+    const out: DockAction[][] = [];
+    for (const a of row) {
+      if (a.icon && !a.label && out.length > 0) out.at(-1)!.push(a);
+      else out.push([a]);
+    }
+    return out;
+  }
+
   // ---- the one Undo ------------------------------------------------------
   const undoUnlimited = $derived(isUnlimitedUndo(undosLeft));
   const undoCount = $derived(formatUndoCount(undosLeft));
@@ -874,8 +886,14 @@
         {#if req.row && req.row.length > 0}
           <div class="dock-row" class:stack={req.rowLayout === "stack"}>
             {#if req.rowLead}<span class="row-lead">{req.rowLead}</span>{/if}
-            {#each req.row as a (a.id)}
-              {@render actionButton(a, "dock-btn row-btn")}
+            {#each rowPairs(req.row) as pair (pair[0].id)}
+              {#if pair.length > 1}
+                <span class="row-pair">
+                  {#each pair as a (a.id)}{@render actionButton(a, "dock-btn row-btn")}{/each}
+                </span>
+              {:else}
+                {@render actionButton(pair[0], "dock-btn row-btn")}
+              {/if}
             {/each}
           </div>
         {/if}
@@ -1353,6 +1371,11 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 6px;
+  }
+  .row-pair {
+    display: inline-flex;
+    gap: 2px;
+    max-width: 100%;
   }
   .row-lead {
     font-size: 0.75rem;

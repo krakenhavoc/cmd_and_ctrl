@@ -582,6 +582,18 @@ describe("the dock's requests", () => {
   const dialog = (c: ParentNode, name: string) =>
     c.querySelector<HTMLElement>(`[role="dialog"][aria-label="${name}"]`);
 
+  it("says once that the creatures left out can't attack", () => {
+    const detail = (ready: boolean, blockedHint: string) =>
+      attackRowRequest(
+        attackInput({ plan: attackPlan({ declared: [bear("b0")] }), ready, blockedHint }),
+      ).detail;
+    expect(detail(false, "3 can't attack right now")).toBe("3 can't attack right now");
+    expect(detail(false, "1 tapped")).toBe("can't: 1 tapped");
+    expect(detail(true, "3 can't attack right now")).toBe(
+      "1 already declared · 3 can't attack right now",
+    );
+  });
+
   it("draws the attack row in a non-modal dialog, and keeps next and Pass turn", () => {
     pushDockRequest(
       attackRowRequest(
