@@ -459,3 +459,24 @@ func TestDepartedPlayerGainsNoControl(t *testing.T) {
 		t.Error("the creature is not still on the battlefield under A")
 	}
 }
+
+// CR 800.4b: no token is created for a player who has left.
+func TestDepartedPlayerCreatesNoTokens(t *testing.T) {
+	g := newFourPlayerActiveGame(t)
+	b := g.Seats[1]
+	if err := g.Concede(b.ID); err != nil {
+		t.Fatal(err)
+	}
+	seen := len(g.Events)
+	g.WithWriteLock(func() {
+		ids, err := g.CreateTokensForEffect(b.ID, Card{Name: "Goblin", TypeLine: "Token Creature — Goblin", Power: 1, Toughness: 1}, 1, TokenEntryOptions{})
+		if err != nil || len(ids) != 0 {
+			t.Errorf("tokens for a departed player: %v, %v; want none", ids, err)
+		}
+	})
+	for _, e := range g.Events[seen:] {
+		if e.Kind == EventTokenCreated || e.Kind == EventETB {
+			t.Errorf("event %v for a token that isn't created", e.Kind)
+		}
+	}
+}

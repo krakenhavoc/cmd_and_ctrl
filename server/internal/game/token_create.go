@@ -415,6 +415,13 @@ func (g *Game) createTokensWithTailLocked(spec TokenCreation, tail *tokenTail) e
 //
 // Caller must hold g.mu.
 func (g *Game) createTokensLocked(ev *ReplacementEvent) error {
+	if p := g.playerByIDLocked(ev.TokenController); p != nil && p.Eliminated {
+		// CR 800.4b: no token is created for a player who has left, so
+		// nothing replaces the creation, nothing sees one enter, and the
+		// caller's continuation hears that none was made.
+		g.clearReplacementEventLocked(ev.ID)
+		return g.abandonTokenCreationLocked(ev)
+	}
 	out, err := g.applyReplacementsLocked(ev)
 	if errors.Is(err, errReplacementPending) {
 		// A prompt is queued and the resume owns the creation now.
