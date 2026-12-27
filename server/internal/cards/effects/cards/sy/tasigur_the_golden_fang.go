@@ -57,6 +57,7 @@ func tasigurAskAnOpponent(ctx *effects.Context) error {
 	return effects.ChoosePlayer{
 		Among:    effects.Opponents,
 		Question: "Tasigur, the Golden Fang — choose an opponent to choose a nonland card in your graveyard",
+		Decides:  true,
 		ThenKey:  tasigurOpponentChosen,
 	}.Apply(ctx)
 }

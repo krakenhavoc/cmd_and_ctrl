@@ -22,6 +22,7 @@ func OldB081FactOrFictionReveal(ctx *Context, n int) error {
 	return ChoosePlayer{
 		Among:    Opponents,
 		Question: card + " — choose an opponent to separate these cards into two piles",
+		Decides:  true,
 		ThenKey:  oldB081Split,
 		Carry:    revealed,
 	}.Apply(ctx)

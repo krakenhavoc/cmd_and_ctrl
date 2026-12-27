@@ -50,6 +50,7 @@ func init() {
 					return effects.ChoosePlayer{
 						Among:    effects.Opponents,
 						Question: "The Toymaker's Trap — choose an opponent to guess the number",
+						Decides:  true,
 						ThenKey:  toymakersTrapGuesser,
 					}.Apply(ctx)
 				}),

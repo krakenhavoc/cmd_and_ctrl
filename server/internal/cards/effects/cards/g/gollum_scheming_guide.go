@@ -68,6 +68,7 @@ var gollumSchemingGuideLooked = effects.CardTail("gollum-scheming-guide/looked",
 	return effects.ChoosePlayer{
 		Among:    effects.Opponents,
 		Question: "Gollum, Scheming Guide — choose an opponent to guess",
+		Decides:  true,
 		ThenKey:  gollumSchemingGuideGuesser,
 	}.Apply(ctx)
 })

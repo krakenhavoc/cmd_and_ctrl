@@ -57,6 +57,7 @@ var boneyardParleyExiled = effects.CardTail("then/boneyard-parley-exiled", func(
 	return effects.ChoosePlayer{
 		Among:    effects.Opponents,
 		Question: "Boneyard Parley — choose an opponent to separate these cards into two piles",
+		Decides:  true,
 		ThenKey:  boneyardParleyChosen,
 		Carry:    append([]uuid.UUID(nil), o.IDs...),
 	}.Apply(ctx)

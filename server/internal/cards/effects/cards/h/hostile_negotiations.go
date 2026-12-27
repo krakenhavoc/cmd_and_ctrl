@@ -90,6 +90,7 @@ var hostileNegotiationsFaceUp = effects.OptionPickThen("option-pick/hostile-nego
 	return effects.ChoosePlayer{
 		Among:    effects.Opponents,
 		Question: "Hostile Negotiations — choose an opponent to choose one of the piles",
+		Decides:  true,
 		ThenKey:  hostileNegotiationsChooser,
 		Carry:    effects.PackIDLists(up, down),
 	}.Apply(ctx)

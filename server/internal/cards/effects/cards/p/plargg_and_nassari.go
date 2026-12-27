@@ -98,6 +98,7 @@ func socB10PlarggPutToOpponent(ctx *effects.Context, hits []uuid.UUID) error {
 	return effects.ChoosePlayer{
 		Among:    effects.Opponents,
 		Question: socB10PlarggName + " — choose an opponent to choose one of the exiled cards",
+		Decides:  true,
 		ThenKey:  socB10PlarggOpponentChosen,
 		Carry:    hits,
 	}.Apply(ctx)
