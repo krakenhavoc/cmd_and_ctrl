@@ -91,6 +91,11 @@ func TestEveryTriggerOrderReasonHasASentence(t *testing.T) {
 			{"both", triggerOrderWhy{reason: TriggerOrderReasonMana, both: true}, "These triggers both ask a player to pay mana."},
 			{"one", triggerOrderWhy{reason: TriggerOrderReasonMana}, "One of these triggers asks a player to pay mana, and another changes what they can pay with."},
 		},
+		TriggerOrderReasonEnergy: {
+			{"both", triggerOrderWhy{reason: TriggerOrderReasonEnergy, player: me.ID, both: true}, "These triggers both ask you to pay {E}."},
+			{"one", triggerOrderWhy{reason: TriggerOrderReasonEnergy, player: me.ID}, "One of these triggers asks you to pay {E}, and another changes how much {E} you have."},
+			{"nobody found", triggerOrderWhy{reason: TriggerOrderReasonEnergy}, "One of these triggers asks a player to pay {E}, and another changes how much {E} they have."},
+		},
 		TriggerOrderReasonDecision: {
 			{"card", triggerOrderWhy{reason: TriggerOrderReasonDecision, card: "Shapers' Sanctuary"}, "Shapers' Sanctuary's \"you may\" is decided as it resolves, and another of these triggers could change what its player knows by then."},
 			{"no card", triggerOrderWhy{reason: TriggerOrderReasonDecision}, "One of these triggers' \"you may\" is decided as it resolves, and another of these triggers could change what its player knows by then."},

@@ -11,6 +11,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { writable } from "svelte/store";
 
 import { PROTOCOL_VERSION, type GameView } from "./protocol";
+import { L } from "./labels";
 import { session, type Session } from "./session";
 import { render, click, cleanup, flushSync } from "./test/render.svelte";
 
@@ -182,4 +183,43 @@ describe("the coach card in the Game route", () => {
     expect(root.style.getPropertyValue("--coach-w")).toBe("");
     expect(board(c).getAttribute("data-coached")).toBe("no");
   });
+});
+
+// #8941: Discord's round trip leaves the page, which ends the practice
+// game and its session, so the link could only fail there.
+describe("Link Discord in the ⋯ menu", () => {
+  const items = async (c: HTMLElement): Promise<string[]> => {
+    await new Promise((r) => setTimeout(r, 0));
+    flushSync();
+    click(c.querySelector<HTMLButtonElement>(`button[aria-label="${L.moreActions}"]`)!);
+    flushSync();
+    return [...c.querySelectorAll('[role="menuitem"]')].map((e) => e.textContent?.trim() ?? "");
+  };
+
+  beforeEach(() => {
+    globalThis.fetch = ((url: string) =>
+      Promise.resolve(
+        url === "/auth/discord/config"
+          ? new Response(JSON.stringify({ enabled: true }))
+          : new Response("{}", { status: 404 }),
+      )) as typeof fetch;
+  });
+
+  it("is offered at a real table", async () => {
+    expect(await items(await mountGame())).toContain("Link Discord");
+  });
+
+  for (const [who, userID] of [
+    ["a guest", undefined],
+    ["a signed-in person", "5b0d6a3e-8f7f-4e0e-9b1a-0f3c1d2e4a5b"],
+  ] as const) {
+    it(`is not offered to ${who} at a practice table`, async () => {
+      const s = playerSession();
+      session.set({ ...s, principal: { ...s.principal, user_id: userID } });
+      practiceStore().set({ gameID: "game-1" });
+      const names = await items(await mountGame());
+      expect(names.length).toBeGreaterThan(0);
+      expect(names.some((n) => /Discord/.test(n))).toBe(false);
+    });
+  }
 });

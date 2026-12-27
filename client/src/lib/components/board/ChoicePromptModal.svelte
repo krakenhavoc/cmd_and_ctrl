@@ -139,6 +139,7 @@
     payAmountResource,
     payAmountStart,
   } from "../../payEnergy";
+  import { keepListFocus } from "../../keepFocus";
   import { L } from "../../labels";
   import {
     searchCreatureNames,
@@ -2873,7 +2874,7 @@
                                         isRevealPick ||
                                         isPermanentPick ||
                                         isRingBearer
-                                      ? "Choose"
+                                      ? L.chooseCards
                                       : isRevealedVariant && none && pickMin === 0
                                         ? "Choose nothing"
                                         : "Confirm";
@@ -3248,7 +3249,7 @@
           {:else}
             <ol class="scry-list">
               {#each scryTop as id, i (id)}
-                <li>
+                <li data-row={id}>
                   <span class="prompt-num">{i + 1}</span>
                   <span class="scry-name">{scryCardName(id)}</span>
                   <button
@@ -3257,13 +3258,19 @@
                     disabled={i === 0}
                     title="move closer to the top"
                     aria-label={`move ${scryCardName(id)} up`}
-                    onclick={() => scryMoveUp(id)}>↑</button
+                    onclick={(e) => {
+                      keepListFocus(e);
+                      scryMoveUp(id);
+                    }}>↑</button
                   >
                   {#if !isReorderOnly}
                     <button
                       type="button"
                       class="lane-btn"
-                      onclick={() => scryToBottom(id)}
+                      onclick={(e) => {
+                        keepListFocus(e);
+                        scryToBottom(id);
+                      }}
                       aria-label={`put ${scryCardName(id)} ${
                         isSurveil ? "into your graveyard" : "on the bottom"
                       }`}>To {awayLabel}</button
@@ -3285,7 +3292,7 @@
           {:else}
             <ol class="scry-list">
               {#each scryBottom as id, i (id)}
-                <li>
+                <li data-row={id}>
                   {#if !isSurveil}
                     <span class="prompt-num">{i + 1}</span>
                   {/if}
@@ -3297,14 +3304,20 @@
                       disabled={i === 0}
                       title="move closer to the top of the pile"
                       aria-label={`move ${scryCardName(id)} up in the bottom pile`}
-                      onclick={() => scryBottomMoveUp(id)}>↑</button
+                      onclick={(e) => {
+                        keepListFocus(e);
+                        scryBottomMoveUp(id);
+                      }}>↑</button
                     >
                   {/if}
                   {#if !isBottomOnly}
                     <button
                       type="button"
                       class="lane-btn"
-                      onclick={() => scryToTop(id)}
+                      onclick={(e) => {
+                        keepListFocus(e);
+                        scryToTop(id);
+                      }}
                       aria-label={`keep ${scryCardName(id)} on top`}
                       >{topDepth > 1 ? topLaneLabel : "Keep on top"}</button
                     >
@@ -4184,7 +4197,10 @@
                 type="button"
                 class="prompt-opt"
                 class:on={run.placed}
-                onclick={() => (ordered = toggleRun(ordered, run))}
+                onclick={(e) => {
+                  keepListFocus(e);
+                  ordered = toggleRun(ordered, run);
+                }}
                 aria-pressed={run.placed}
                 aria-label={`${run.placed ? "deselect" : "select"} ${run.ids.length > 1 ? `all ${run.ids.length} ` : ""}${name}`}
               >
@@ -4205,7 +4221,10 @@
                   disabled={front}
                   aria-label={L.moveTriggersToFront(name, run.ids.length)}
                   title={run.ids.length > 1 ? "Resolve all of these first" : "Resolve this first"}
-                  onclick={() => (ordered = moveToFront(ordered, run.ids))}>To front</button
+                  onclick={(e) => {
+                    keepListFocus(e);
+                    ordered = moveToFront(ordered, run.ids);
+                  }}>To front</button
                 >
                 {#if run.ids.length > 1}
                   <button
@@ -4214,8 +4233,10 @@
                     disabled={front}
                     aria-label={L.moveOneTriggerToFront(name)}
                     title="Resolve one of these first"
-                    onclick={() => (ordered = moveToFront(ordered, run.ids.slice(0, 1)))}
-                    >1 to front</button
+                    onclick={(e) => {
+                      keepListFocus(e);
+                      ordered = moveToFront(ordered, run.ids.slice(0, 1));
+                    }}>1 to front</button
                   >
                 {/if}
               </div>

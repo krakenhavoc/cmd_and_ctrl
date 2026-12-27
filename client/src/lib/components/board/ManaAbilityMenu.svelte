@@ -12,7 +12,14 @@
   // below when there is no room, kept inside the viewport; #2960).
   // Keeping layout concerns out of this component lets the parent
   // figure out overflow and flipping itself.
+  //
+  // #8913: opened from the keyboard (the card, or its pip, has the
+  // focus ring), the first enabled row takes focus; Escape, Tab and
+  // choosing a row give it back. Opened with the mouse nothing moves
+  // until an arrow key is pressed. The arrows, Home and End are the
+  // dock's ⋯ menu's (menuKeys.ts).
 
+  import { onMount, tick } from "svelte";
   import type { ActivatedAbilityView, CardView, GameView, ManaAbilityView } from "../../protocol";
   import {
     chargedManaCostLabel,
@@ -28,7 +35,10 @@
   } from "../../contextMenu.logic";
   import { isBorrowedRow } from "../../abilityRef";
   import { fromHeading, unautomatedLines } from "../../borrowedRows";
+  import { isTypingTarget } from "../../dock";
+  import { cardTile, keepFocus, keyboardFocus } from "../../keepFocus";
   import { NO_LEGAL_ACTIONS, type LegalActions } from "../../legalActions";
+  import { menuRows, moveInMenu } from "../../menuKeys";
   import { PAY_LIFE_LABEL, PAY_LIFE_TITLE } from "../../payLifeForMana";
   import { maxPhyrexianLife, phyrexianLifeCost } from "../../phyrexianLife";
   import { L } from "../../labels";
@@ -168,15 +178,29 @@
     onMenuAction,
   }: Props = $props();
 
+  let menuEl: HTMLElement | undefined = $state();
+  const opener = keyboardFocus();
+  onMount(() => {
+    if (!opener) return;
+    void tick().then(() => menuRows(menuEl)[0]?.focus());
+  });
+
+  // Every way out that starts in the menu.
+  function close(): void {
+    const id = cardID;
+    keepFocus(() => (opener?.isConnected ? opener : cardTile(document, id)));
+    onClose?.();
+  }
+
   function fireSpecial(item: MenuItem): void {
     if (item.disabled || !item.action) return;
     onSpecialAction?.(item.action);
-    onClose?.();
+    close();
   }
 
   function activate(index: number, phyrexianLife?: number): void {
     onActivate(index, phyrexianLife);
-    onClose?.();
+    close();
   }
 
   // ADR 0131 §2: a mana ability whose own mana component has symbols the
@@ -270,7 +294,7 @@
   function fireLoyalty(item: MenuItem): void {
     if (item.disabled || !item.action) return;
     onMenuAction?.(item.action);
-    onClose?.();
+    close();
   }
 
   // ADR 0117 §3: the Sandbox row's words. On a mana source the Tap row
@@ -286,18 +310,18 @@
 
   function firePayLife(): void {
     onPayLife?.();
-    onClose?.();
+    close();
   }
 
   function fireCastFromBattlefield(): void {
     onCastFromBattlefield?.();
-    onClose?.();
+    close();
   }
 
   function fireCastAnyway(): void {
     if (!castAnyway || castAnyway.disabled) return;
     onCastAnyway?.();
-    onClose?.();
+    close();
   }
 
   // The Sandbox section's divider: always on a permanent's popover, as
@@ -313,14 +337,22 @@
 
   function activateAbility(index: number): void {
     onActivateAbility?.(index);
-    onClose?.();
+    close();
   }
 
   function onKey(ev: KeyboardEvent): void {
     if (ev.key === "Escape") {
       ev.preventDefault();
-      onClose?.();
+      close();
+      return;
     }
+    // Tab goes on from the card, not from the end of the page, where the
+    // popover is mounted.
+    if (ev.key === "Tab") {
+      if (menuEl?.contains(document.activeElement)) close();
+      return;
+    }
+    if (!isTypingTarget(ev.target)) moveInMenu(ev, menuRows(menuEl));
   }
 </script>
 
@@ -328,7 +360,7 @@
 
 <ModalLayer />
 
-<div class="mana-menu" role="menu" aria-label="abilities">
+<div class="mana-menu" role="menu" aria-label="abilities" bind:this={menuEl}>
   {#each special as item (item.id)}
     <button
       type="button"
@@ -613,7 +645,7 @@
           onclick={(ev) => {
             ev.stopPropagation();
             onRawTap?.();
-            onClose?.();
+            close();
           }}
         >
           <span class="label">{sandboxLabel}</span>
@@ -639,7 +671,7 @@
       data-rulings
       onclick={(ev) => {
         ev.stopPropagation();
-        setTimeout(() => onClose?.(), 0);
+        setTimeout(() => close(), 0);
       }}
     >
       <span class="label">{L.rulings}</span>
@@ -705,7 +737,11 @@
   .menu-item:focus-visible:not(:disabled) {
     background: color-mix(in srgb, var(--accent) 15%, transparent);
     border-color: color-mix(in srgb, var(--accent) 40%, transparent);
-    outline: none;
+  }
+  /* #8913: inside the row, because the rows touch. */
+  .menu-item:focus-visible {
+    outline: 2px solid var(--accent-strong);
+    outline-offset: -2px;
   }
   .menu-item:disabled {
     opacity: 0.45;

@@ -1197,6 +1197,13 @@ export const LABEL_SPECS = {
     owners: ["routes/Game.svelte"],
     doc: "the opening hand sheet's primary",
   }),
+  chooseCards: label({
+    name: "Choose",
+    kind: "text",
+    role: "button",
+    owners: [`${BOARD}ChoicePromptModal.svelte`],
+    doc: "the primary of a choose-cards sheet, the London mulligan's bottom pick among them; the tutorial's mulligan detour names it",
+  }),
   mulliganExileHand: label({
     name: "Exile hand and redraw",
     kind: "text",
@@ -2395,6 +2402,35 @@ export const LABEL_SPECS = {
     role: "link",
     owners: ["lib/components/SiteHeader.svelte"],
     doc: "the site header's link to #/lobby, first in the signed-in nav (it read Lobby before ADR 0156)",
+  }),
+
+  linkDiscord: label({
+    name: "Link Discord",
+    kind: "text",
+    role: "link",
+    owners: [
+      "lib/myGames.ts",
+      "lib/components/SiteHeader.svelte",
+      "lib/components/GuestSignOutDialog.svelte",
+      "routes/Lobby.svelte",
+    ],
+    doc: "puts a Discord account on the guest seat this browser holds (GET /auth/discord/link): the table's ⋯ menu, a guest's account menu and Tables, and the guest's sign-out question (ADR 0112 §3's note, #8942); never at a practice table (#8941)",
+  }),
+
+  guestSignOutDialog: label({
+    name: "Sign out of your guest seat",
+    kind: "aria",
+    role: "dialog",
+    owners: ["lib/components/GuestSignOutDialog.svelte"],
+    doc: "asks before a guest's Sign out, which loses the seat and its game in this browser (#8942); not asked of a signed-in person or where no seat is lost",
+  }),
+
+  signOutAnyway: label({
+    name: "Sign out anyway",
+    kind: "text",
+    role: "button",
+    owners: ["lib/components/GuestSignOutDialog.svelte"],
+    doc: "the guest's sign-out question: gives the seat up",
   }),
 
   siteMenu: label({

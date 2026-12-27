@@ -1538,3 +1538,17 @@ describe("the hold-priority toggle never skips (#7906, #7992)", () => {
     });
   }
 });
+
+describe("the priority an undo gave back (#8909)", () => {
+  // Their own spell on the stack is what auto-pass passes for them; that
+  // pass is what the undo took back.
+  const own = { stackEmpty: false, ownsEveryStackItem: true };
+
+  it("is the player's until they act, Skip to my turn included", () => {
+    expect(autopassDecision(gates(own))).toBe("pass");
+    expect(autopassDecision(gates({ ...own, undoneHere: true }))).toBe("hold");
+    expect(autopassDecision(gates({ ...own, undoneHere: true, autopassToggle: true }))).toBe(
+      "hold",
+    );
+  });
+});

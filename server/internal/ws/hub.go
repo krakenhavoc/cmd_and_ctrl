@@ -1329,7 +1329,11 @@ func (c *Client) handleAction(frame protocol.Frame) {
 		if c.admin && room.Game.CurrentState() == game.StateEnded {
 			caller = uuid.Nil
 		}
-		view, seq, err := room.UndoBy(caller, c.admin)
+		undo := room.UndoBy
+		if boolParam(payload.Params, "past_automatic") {
+			undo = room.UndoPastAutomaticBy
+		}
+		view, seq, err := undo(caller, c.admin)
 		if err != nil {
 			switch {
 			case errors.Is(err, ErrNothingToUndo):
@@ -1457,6 +1461,7 @@ func (c *Client) handleAction(frame protocol.Frame) {
 	// ADR 0121 §3: the opening roll's verbs, a table roll, and anything
 	// sent while the roll is open, mint no undo entry.
 	tag := c.actionTag(action.Type)
+	tag.AutoPass = action.Type == actions.TypePassPriority && boolParam(payload.Params, "automatic")
 	apply := func(fn func() error) (protocol.GameView, uint64, error) {
 		return room.ApplyAction(tag, fn)
 	}
@@ -1567,6 +1572,16 @@ func (c *Client) handleAction(frame protocol.Frame) {
 // and whether it is an admin connection.
 func (c *Client) actionTag(t actions.Type) ActionTag {
 	return ActionTag{Type: t, Actor: c.playerID, Admin: c.admin}
+}
+
+// boolParam reads one true-or-absent flag the hub acts on itself. Params
+// that do not parse are false: actions.Dispatch owns refusing those.
+func boolParam(params json.RawMessage, key string) bool {
+	var m map[string]json.RawMessage
+	if json.Unmarshal(params, &m) != nil {
+		return false
+	}
+	return string(m[key]) == "true"
 }
 
 // isTableSettingsAction reports whether an action type changes

@@ -6,16 +6,8 @@ import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
-var aetherstormRocPaid = effects.EnergyPaid("pay-unless/aetherstorm-roc-counter-and-tap",
-	func(g *game.Game, item *game.StackItem) error {
-		if err := effects.ThisStillHere(effects.PlusOneCountersOnThis(1))(g, item); err != nil {
-			return err
-		}
-		if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {
-			return nil
-		}
-		return effects.TapTarget{Target: item.Targets[0].ID}.Apply(effects.NewContext(g, item))
-	})
+var aetherstormRocPaid = effects.EnergyPaidSteps("pay-unless/aetherstorm-roc-counter-and-tap",
+	effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}, effects.TapChosenTarget{})
 
 // Aetherstorm Roc — Creature — Bird {2}{W}{W}, 3/3:
 //

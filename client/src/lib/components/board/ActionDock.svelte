@@ -64,6 +64,7 @@
     activeDockRequest,
     dockKeyFor,
     dockTakesEnter,
+    undoBacksOut,
     isTypingTarget,
     sheetKey,
     sheetMaxHeight,
@@ -460,7 +461,8 @@
   //
   // PR 5: a request may ask for its dialog to take focus instead
   // (`focus: "dialog"`): a yes/no question, whose "Yes" must not be one
-  // stray Enter away. The dialog is focusable for that (tabindex -1)
+  // stray Enter away, or a block declaration, whose "No blocks" must not
+  // be (#8912). The dialog is focusable for that (tabindex -1)
   // and is not a control, so Enter on it presses nothing.
   let primaryEl: HTMLButtonElement | null = $state(null);
   let dialogEl: HTMLElement | null = $state(null);
@@ -513,14 +515,18 @@
   // ---- the one Undo ------------------------------------------------------
   const undoUnlimited = $derived(isUnlimitedUndo(undosLeft));
   const undoCount = $derived(formatUndoCount(undosLeft));
+  // #8909: part-way through a cast, Undo only backs out of it.
+  const undoStepsBack = $derived(undoBacksOut(req) !== null);
   const undoTitle = $derived(
-    (undoBlockedReason
-      ? `can't undo: ${undoBlockedReason}`
-      : undoUnlimited
-        ? "undo your most recent action — this table has no undo limit"
-        : !canUndo
-          ? "no undos remaining this turn (refreshes on your next untap)"
-          : `undo your most recent action — ${undoCount} left this turn`) + keyHint(keys.undo),
+    (undoStepsBack && canUndo
+      ? "back out of what you are choosing — costs no undo"
+      : undoBlockedReason
+        ? `can't undo: ${undoBlockedReason}`
+        : undoUnlimited
+          ? "undo your most recent action — this table has no undo limit"
+          : !canUndo
+            ? "no undos remaining this turn (refreshes on your next untap)"
+            : `undo your most recent action — ${undoCount} left this turn`) + keyHint(keys.undo),
   );
 
   // ---- status line ---------------------------------------------------

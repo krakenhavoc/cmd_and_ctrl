@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type WebSocketRoute } from "@playwright/test";
 import { L } from "../../client/src/lib/labels";
 import { COMMANDER_NAME } from "./deck-fixture";
 import { adminLogin, createGame, startGameAs, uploadDeckAs } from "./lobby-api";
@@ -13,6 +13,9 @@ import { adminMoveByName, findCardOnBattlefield, openAdminClient } from "./s19-h
 //   - An opponent with an enchantment, an artifact and lands had the first
 //     one cut off at their panel's edge.
 //   - The labels of those three groups sat at different heights.
+//
+// #8950: at every supported width, four seats leave the strip narrower than
+// a "fetched" or "revealed" notice, which stood one word to a line.
 
 const NAMED = ["Sol Ring", "Rhystic Study"];
 const DECK =
@@ -20,7 +23,7 @@ const DECK =
     "\n",
   ) + "\n";
 
-test("four seats at 820px: messages keep their text, and no back-row card is cut off", async ({
+test("four seats, from 820px: messages keep their text, and no back-row card is cut off", async ({
   browser,
   request,
 }) => {
@@ -136,6 +139,105 @@ test("four seats at 820px: messages keep their text, and no back-row card is cut
       expect(l.count, `opponent ${i + 1}: labels in the back row`).toBe(3);
       expect.soft(l.spread, `opponent ${i + 1}: labels share a line`).toBeLessThanOrEqual(1);
       expect.soft(l.clear, `opponent ${i + 1}: labels are below the avatar`).toBeGreaterThanOrEqual(0);
+    }
+
+    // #8950. The notices are put into a copy of the server's last frame, so the
+    // text and the number of cards are the same on every run.
+    type Frame = { kind: string; payload?: { game?: { reveals?: unknown[] } } };
+    let socket: WebSocketRoute | null = null;
+    let latest: Frame | null = null;
+    await page.routeWebSocket(/\/ws/, (ws) => {
+      const server = ws.connectToServer();
+      ws.onMessage((m) => server.send(m));
+      server.onMessage((m) => {
+        const frame = typeof m === "string" ? (JSON.parse(m) as Frame) : null;
+        if (frame?.kind === "snapshot" && frame.payload?.game) {
+          socket = ws;
+          latest = frame;
+        }
+        ws.send(m);
+      });
+    });
+    await page.reload();
+    const strip = page.getByRole("region", { name: L.attention, exact: true });
+    await expect(strip).toBeAttached({ timeout: 30_000 });
+    await expect.poll(() => latest !== null).toBe(true);
+
+    const notices = [
+      {
+        verb: "fetched",
+        source: "Marsh Flats",
+        reason: "Fetchland — choose a land to put onto the battlefield",
+        to: "battlefield",
+        count: 1,
+      },
+      {
+        verb: "revealed",
+        source: "Fact or Fiction",
+        reason: "Fact or Fiction — the top five cards",
+        to: undefined,
+        count: 5,
+      },
+    ];
+    let seq = 1_000_000;
+    for (const size of [
+      { width: 820, height: 1180 },
+      { width: 1180, height: 820 },
+      { width: 1366, height: 768 },
+      { width: 1440, height: 900 },
+    ]) {
+      await page.setViewportSize(size);
+      for (const n of notices) {
+        const at = `${n.verb} at ${size.width}px`;
+        const frame = structuredClone(latest!) as Frame;
+        frame.payload!.game!.reveals = [
+          {
+            seq: ++seq,
+            seat: 1,
+            source: n.source,
+            reason: n.reason,
+            from: "library",
+            to: n.to,
+            cards: Array.from({ length: n.count }, () => ({ name: "Plains" })),
+          },
+        ];
+        socket!.send(JSON.stringify(frame));
+        const notice = strip.getByRole("status").filter({ hasText: n.reason });
+        await expect(notice, at).toBeVisible();
+        const got = await notice.evaluate((el) => {
+          const box = el.getBoundingClientRect();
+          const text = el.querySelector(".text")!.getBoundingClientRect();
+          const close = el.querySelector("button")!.getBoundingClientRect();
+          const cards = [...el.querySelectorAll(".reveal-card")].map((c) =>
+            c.getBoundingClientRect(),
+          );
+          const parts = [text, close, ...cards];
+          return {
+            text: text.width,
+            height: box.height,
+            page: box.right - document.documentElement.clientWidth,
+            past: Math.max(
+              ...parts.map((r) => Math.max(r.right - box.right, r.bottom - box.bottom)),
+            ),
+            cards: cards.map((r) => Math.round(r.width)),
+            under: [text, ...cards].filter(
+              (r) =>
+                r.left < close.right &&
+                close.left < r.right &&
+                r.top < close.bottom &&
+                close.top < r.bottom,
+            ).length,
+          };
+        });
+        expect.soft(got.text, `${at}: the text has a readable width`).toBeGreaterThanOrEqual(139);
+        expect.soft(got.height, `${at}: the notice is short`).toBeLessThanOrEqual(170);
+        expect.soft(got.past, `${at}: everything is inside the box`).toBeLessThanOrEqual(0);
+        expect.soft(got.page, `${at}: the box is on the page`).toBeLessThanOrEqual(0);
+        expect.soft(got.cards, `${at}: the cards keep their size`).toEqual(Array(n.count).fill(34));
+        expect.soft(got.under, `${at}: nothing is under the close button`).toBe(0);
+        await notice.getByRole("button", { name: "dismiss", exact: true }).click();
+        await expect(notice, `${at}: dismissed`).toHaveCount(0);
+      }
     }
   } finally {
     await closeAll(...players);
