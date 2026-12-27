@@ -5,7 +5,9 @@
 
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
+import PlayerIdentity from "./components/board/PlayerIdentity.svelte";
 import ShortcutLayer from "./components/ShortcutLayer.svelte";
+import type { PlayerView } from "./protocol";
 import { defaultSettings, settings } from "./settings";
 import {
   _resetForTests as resetShortcuts,
@@ -33,6 +35,30 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("ShortcutLayer", () => {
+  // #9285: the pick closes the prompt, so by the time the key reaches the
+  // window the player is no longer a button and the focus is on the page.
+  it("does not pass on the Space that picked a player", () => {
+    render(ShortcutLayer as never, {} as never);
+    let picks = 0;
+    const r = render(
+      PlayerIdentity as never,
+      {
+        seat: { id: "dev", name: "Dev", seat: 1, life: 40, mana_pool: [] } as unknown as PlayerView,
+        attackTargetable: true,
+        onDeclareAttack: () => {
+          picks++;
+          (document.activeElement as HTMLElement).blur();
+        },
+      } as never,
+    );
+    const avatar = r.container.querySelector<HTMLElement>('[aria-label="attack Dev"]')!;
+    avatar.focus();
+    press(avatar);
+    expect([picks, passes]).toEqual([1, 0]);
+    press(document.body);
+    expect(passes).toBe(1);
+  });
+
   it("says why a key did nothing in a region that was already there (#9266)", () => {
     const { container } = render(ShortcutLayer as never, {} as never);
     const region = container.querySelector('[role="status"]')!;

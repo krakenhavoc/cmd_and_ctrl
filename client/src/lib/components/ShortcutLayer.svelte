@@ -60,6 +60,9 @@
   }
 
   function onKeydown(ev: KeyboardEvent): void {
+    // #9285: the control that has the focus already took this key: Space on
+    // a player picks them as the target, and must not also pass priority.
+    if (ev.defaultPrevented) return;
     const result = dispatchShortcut({
       chord: chordFrom(ev),
       repeat: ev.repeat,

@@ -508,3 +508,9 @@ While a `flow` request with a Cancel or Back is open, Undo now presses that butt
 ## Amendment: what the block question says (#9268)
 
 2026-12-27. The block question says who attacks: "Mara attacks you with 2 Raging Goblins. Declare blockers". It is the dialog's description, so a screen reader hears it when the dialog takes the focus, and it is what is read out when the focus is elsewhere. The dialog's name stays "declare blockers" (§10). Every request's dialog can now take the focus (`tabindex="-1"`), so a click on its text puts the focus there; Space and Enter do there what they do on the page.
+
+---
+
+## Amendment: a new question under a focused button (#9285)
+
+2026-12-27. Two questions in a row are drawn with the same buttons, so the focused **Done** of one became the **Shuffle** of the next, and a second Enter answered it. When a new question opens while the focus is on a button of the last one, the focus goes to the question's dialog, also for a request that otherwise focuses its primary, and the question is read out. A question is told from the last by its `key`, the pending choice's ID, because two of the same trigger ask in the same words. The same question redrawn moves nothing.

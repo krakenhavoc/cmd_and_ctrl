@@ -379,6 +379,7 @@ export function targetingRequest(
       ];
   return {
     rank: state.choiceID ? "choice" : "flow",
+    key: state.choiceID,
     label: cardSet ? L.chooseOnBoard(state.card.name) : L.selectTarget(state.card.name),
     tag: cardSet ? "choose" : "target",
     tone: "gold",

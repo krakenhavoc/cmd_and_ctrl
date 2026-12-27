@@ -105,6 +105,11 @@ export interface DockRefusal {
 
 export interface DockRequest {
   rank: DockRank;
+  // #9285: which question this is, for the focus and the announcer: a
+  // pending choice's ID. Two questions in a row can carry one label (two
+  // of the same trigger), and share the dock's buttons. Defaults to the
+  // sheet's key, else the label.
+  key?: string;
   // The accessible name of the request's non-modal dialog: the name
   // the control it replaces carried, so e2e locators keep working.
   label: string;
@@ -243,6 +248,13 @@ export const SHEET_DEFAULT_WIDTH = 560;
 export function sheetKey(request: DockRequest | null | undefined): string | null {
   if (!request?.sheet) return null;
   return request.sheet.key ?? request.label;
+}
+
+// requestKey is which question a request asks (#9285). The same key again is
+// the same question redrawn.
+export function requestKey(request: DockRequest | null | undefined): string | null {
+  if (!request) return null;
+  return request.key ?? sheetKey(request) ?? request.label;
 }
 
 // sheetWidth is the width a sheet asks for, capped at the ADR's 720px

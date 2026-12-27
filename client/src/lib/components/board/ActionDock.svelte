@@ -64,6 +64,7 @@
     activeDockRequest,
     dockKeyFor,
     dockTakesEnter,
+    requestKey,
     undoBacksOut,
     isTypingTarget,
     sheetKey,
@@ -466,22 +467,59 @@
   // Enter on it presses nothing. Its tabindex never depends on the request:
   // this effect can run before a changed attribute is on the page, and the
   // focus was then refused (#9268).
+  //
+  // #9285: two questions in a row share the dock's buttons, so the focused
+  // "Done" of one became the "Shuffle" of the next. A new question under a
+  // focused button moves the focus to the dialog, whatever `focus` says.
+  //
+  // A question that did not get the focus from here is read out instead,
+  // once each time one opens. A sheet takes the focus itself (above).
   let primaryEl: HTMLButtonElement | null = $state(null);
   let dialogEl: HTMLElement | null = $state(null);
   let focusedFor: string | null = null;
+  let askedFor: string | null = null;
+  let asks = 0;
+  let ask = $state.raw({ n: 0, text: "" });
+  // What is read out: the question, where the dialog's name isn't it
+  // ("declare blockers", #9268). A `live` question reads itself out.
+  const asking = $derived(
+    req && !req.sheet && (req.rank === "choice" || req.rank === "blocks") ? req : null,
+  );
+  const describes = $derived(
+    !!asking?.question && !asking.live && !asking.label.includes(asking.question),
+  );
   $effect(() => {
-    const r = req;
-    const el = r?.focus === "dialog" ? dialogEl : primaryEl;
+    const r = asking;
+    const dialog = dialogEl;
+    const el = r?.focus === "dialog" ? dialog : primaryEl;
+    if (!req) focusedFor = null;
     if (!r) {
-      focusedFor = null;
+      askedFor = null;
+      ask = { n: asks, text: "" };
       return;
     }
-    // A sheet takes focus into itself instead (below).
-    if (!el || r.sheet || (r.rank !== "choice" && r.rank !== "blocks")) return;
-    if (focusedFor === r.label) return;
-    focusedFor = r.label;
+    if (!dialog) return;
+    const key = requestKey(r);
+    const opens = askedFor !== key;
     const active = document.activeElement;
-    if (!active || active === document.body) el.focus();
+    let landed = false;
+    if (opens && active !== dialog && dialog.contains(active)) {
+      focusedFor = key;
+      dialog.focus();
+    } else if (el && focusedFor !== key) {
+      focusedFor = key;
+      // The dialog has it from the last question, or from a click on its text.
+      if (!active || active === document.body || active === dialog) {
+        landed = active !== el;
+        el.focus();
+      }
+    }
+    if (!opens) return;
+    askedFor = key;
+    ask = {
+      n: ++asks,
+      text: landed ? "" : `Waiting for you: ${describes ? r.question : r.label}`,
+    };
   });
 
   // An icon-only option (a player's "…", choose attackers) belongs to the
@@ -495,32 +533,6 @@
     }
     return out;
   }
-
-  // A request that left the focus elsewhere on the table is read out
-  // instead, once each time one opens. A sheet takes the focus itself.
-  // What is read out: the question, where the dialog's name isn't it
-  // ("declare blockers", #9268). A `live` question reads itself out.
-  const asking = $derived(
-    req && !req.sheet && (req.rank === "choice" || req.rank === "blocks") ? req : null,
-  );
-  const describes = $derived(
-    !!asking?.question && !asking.live && !asking.label.includes(asking.question),
-  );
-  let askLine = $state("");
-  let askedFor: string | null = null;
-  $effect(() => {
-    const r = asking;
-    if (!r) {
-      askedFor = null;
-      askLine = "";
-      return;
-    }
-    if (askedFor === r.label) return;
-    askedFor = r.label;
-    const active = document.activeElement;
-    const inside = untrack(() => active === primaryEl || !!dialogEl?.contains(active));
-    askLine = inside ? "" : `Waiting for you: ${describes ? r.question : r.label}`;
-  });
 
   // ---- the one Undo ------------------------------------------------------
   const undoUnlimited = $derived(isUnlimitedUndo(undosLeft));
@@ -810,8 +822,11 @@
     </button>
   {/snippet}
 
-  <!-- Always mounted, so a screen reader is already listening to it. -->
-  <span class="visually-hidden" role="status" aria-live="polite" data-ask-announcer>{askLine}</span>
+  <!-- Always mounted, so a screen reader is already listening to it. Keyed,
+       so the same words asked again are read again. -->
+  <span class="visually-hidden" role="status" aria-live="polite" data-ask-announcer
+    >{#key ask.n}<span>{ask.text}</span>{/key}</span
+  >
 
   <!-- The open request (lib/dock.ts): one non-modal dialog holding its
        question, its options and, when it takes the bar, its buttons. -->
