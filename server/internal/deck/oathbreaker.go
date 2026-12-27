@@ -248,7 +248,9 @@ func validateOathbreaker(list *List, spec game.FormatSpec, casual bool) error {
 		}
 	}
 
-	// A sideboard is carried outside the game, as at a Commander table.
+	// A sideboard is carried outside the game, as at a Commander table,
+	// but nothing at an Oathbreaker table can reach it: rule 906.13,
+	// abilities that refer to cards owned outside the game don't function.
 	if n := len(list.Sideboard); n > MaxSideboard {
 		vs = append(vs, Violation{
 			Code:    CodeSideboardTooLarge,
@@ -257,8 +259,8 @@ func validateOathbreaker(list *List, spec game.FormatSpec, casual bool) error {
 	} else if n > 0 {
 		vs = append(vs, Violation{
 			Code: CodeSideboardUnsupported,
-			Message: fmt.Sprintf("deck has %d sideboard cards; Oathbreaker doesn't use a sideboard, so they stay outside the game and "+
-				"only a card that brings one in from outside the game can use them", n),
+			Message: fmt.Sprintf("deck has %d sideboard cards; Oathbreaker doesn't use a sideboard, and cards that reach outside the game "+
+				"don't work in Oathbreaker, so they are never used", n),
 		})
 	}
 

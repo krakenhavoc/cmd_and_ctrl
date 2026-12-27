@@ -82,15 +82,22 @@ var commanderZoneReplacement = ReplacementEffect{
 		if !isExitMove(ev.Kind) {
 			return false
 		}
+		card, ok := g.LookupCardForEffect(ev.CardID)
+		if !ok {
+			return false
+		}
 		switch ev.NewZone {
 		case ZoneHand, ZoneLibrary:
 			// CR 903.9b. A graveyard or exile is CR 903.9a's, after
 			// the move (ADR 0115).
+		case ZoneGraveyard, ZoneExile:
+			// Oathbreaker rule 906.10 (ADR 0249 rule 6): at an
+			// Oathbreaker table the Oathbreaker is replaced on its way
+			// to a graveyard or exile too, so it never gets there.
+			if !g.oathbreakerReturnReplacesLocked(card) {
+				return false
+			}
 		default:
-			return false
-		}
-		card, ok := g.LookupCardForEffect(ev.CardID)
-		if !ok {
 			return false
 		}
 		// S8-15: not into a command zone that already holds its
