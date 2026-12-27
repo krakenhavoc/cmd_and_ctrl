@@ -160,6 +160,15 @@ describe("the way out", () => {
     expect(onLeave).toHaveBeenCalledTimes(1);
   });
 
+  it("is the draft in a match's ended banner", () => {
+    const place = { kind: "match", draftHref: "#/draft/d-1", draftSeat: true };
+    const { container } = mount({ status: "table_missing", place, onRetry: vi.fn() });
+    expect(container.querySelector("button.retry")).toBeNull();
+    const link = container.querySelector("a.leave");
+    expect(link?.textContent).toBe(L.draftBackToDraft);
+    expect(link?.getAttribute("href")).toBe("#/draft/d-1");
+  });
+
   // #8907: Back must not lead to a practice game that is over.
   it("opens another practice game in this one's place", () => {
     location.hash = "#/games/old";

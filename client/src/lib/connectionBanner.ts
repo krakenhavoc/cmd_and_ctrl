@@ -183,7 +183,7 @@ interface Ended {
   headline: string;
   detail: string;
   retryLabel?: string;
-  /** Left out, it is Tables. */
+  /** Left out, it is the table's way out: Tables, or the match's draft. */
   link?: BannerLink;
   also?: BannerLink;
 }
@@ -195,10 +195,17 @@ const ANOTHER_PRACTICE_GAME: Pick<Ended, "link" | "also"> = {
   also: SIGNED_IN_RETURN_LINK,
 };
 
+// The draft page is where a match's seat comes back from. Whether the
+// match is still being played is for it to say.
+const SEAT_IN_DRAFT =
+  "This browser still has your seat in the draft. If your match is still on, you can go back to it from there.";
+
 // ended is what the banner says once the client has stopped dialling.
 function ended(status: EndedStatus, signedIn: boolean, place: TablePlace): Ended {
   return (
-    (place.kind === "practice" && practiceEnded(status, signedIn)) || tableEnded(status, signedIn)
+    (place.kind === "practice" && practiceEnded(status, signedIn)) ||
+    (place.kind === "match" && matchEnded(status, signedIn, place)) ||
+    tableEnded(status, signedIn)
   );
 }
 
@@ -232,6 +239,48 @@ function practiceEnded(status: EndedStatus, signedIn: boolean): Ended | null {
         headline: "Your session ended",
         detail: "This practice game can't go on without it.",
         ...ANOTHER_PRACTICE_GAME,
+      };
+    default:
+      return null;
+  }
+}
+
+// matchEnded is a draft match's (#9240). Its table has no invite and no
+// Tables entry, and once closed it never comes back.
+function matchEnded(status: EndedStatus, signedIn: boolean, place: TablePlace): Ended | null {
+  switch (status) {
+    case "table_closed":
+    case "table_missing":
+      return {
+        headline: L.matchTableClosed,
+        detail: `The match may be over, nobody may have played for a while, or the server may have restarted.${
+          place.draftHref ? " The draft's page shows where things stand." : ""
+        }`,
+      };
+    case "no_seat":
+      return {
+        headline: L.notAtTable,
+        detail: place.draftSeat
+          ? SEAT_IN_DRAFT
+          : "Only the players in a draft match can open its table.",
+      };
+    case "seat_lost":
+      if (!place.draftSeat && signedIn) return null;
+      return {
+        headline: L.seatLost,
+        detail: `Another tab joined a different table or changed who is signed in. ${
+          place.draftSeat ? SEAT_IN_DRAFT : "This browser no longer has your seat in the draft."
+        }`,
+      };
+    case "session_ended":
+      if (!signedIn && place.draftSeat) {
+        return { headline: "Your session ended", detail: SEAT_IN_DRAFT };
+      }
+      return {
+        headline: "Your session ended — sign in again",
+        detail: "Nothing you do will reach the game until you sign in again.",
+        link: place.draftHref ? undefined : SIGN_IN_LINK,
+        also: place.draftHref ? SIGN_IN_LINK : undefined,
       };
     default:
       return null;
@@ -311,8 +360,8 @@ function tableEnded(status: EndedStatus, signedIn: boolean): Ended {
 // module reading a session store that may already be empty. "seat_lost"
 // reads it too: a guest's seat needs a new link, a person's a sign-in.
 //
-// `place` is what kind of table this is (#9241): a practice game has
-// no invite, and ends for good.
+// `place` is what kind of table this is (#9240, #9241): a draft match goes
+// back to its draft, and neither it nor a practice game has an invite.
 //
 // `hasBoard` is false when no snapshot ever came, so nothing here may
 // talk about a board that is not on screen (#8860).
@@ -325,6 +374,9 @@ export function connectionBanner(
   place: TablePlace = ORDINARY_TABLE,
 ): ConnectionBannerState | null {
   if (!boardIsStale(status)) return null;
+  const wayOut: BannerLink = place.draftHref
+    ? { href: place.draftHref, label: L.draftBackToDraft }
+    : SIGNED_IN_RETURN_LINK;
   const about = (detail: string): string =>
     (hasBoard ? `${STALE_BOARD_SENTENCE} ${detail}` : detail).trim();
   // Turned away at the server's connection cap (ADR 0148): not a
@@ -350,7 +402,7 @@ export function connectionBanner(
       headline,
       detail,
       retryLabel = "",
-      link = SIGNED_IN_RETURN_LINK,
+      link = wayOut,
       also,
     } = ended(status, signedIn, place);
     return { tone: "ended", headline, detail: about(detail), retryLabel, link, also };
@@ -375,7 +427,7 @@ export function connectionAnnouncement(
   signedIn = false,
   place: TablePlace = ORDINARY_TABLE,
 ): string {
-  const onward = "Go to Tables to find another game.";
+  const onward = place.draftHref ? "Go back to the draft." : "Go to Tables to find another game.";
   if (place.kind !== "table" && dialingStopped(status) && status !== "seat_elsewhere") {
     const b = connectionBanner(status, attempt, signedIn, false, false, place);
     const next = b?.link?.replace ? "You can start another one." : onward;

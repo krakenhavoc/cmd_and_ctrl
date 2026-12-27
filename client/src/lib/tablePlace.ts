@@ -1,5 +1,5 @@
 // tablePlace.ts: what this browser remembers about a table that its
-// session no longer says (#9241, #9242).
+// session no longer says (#9240, #9241, #9242).
 //
 // Once a table is gone, or the browser's one session has moved on, the
 // server can't tell the table page what it was showing. A practice game
@@ -9,8 +9,12 @@
 
 /** What the connection banner needs to know about the table itself. */
 export interface TablePlace {
-  /** Practice games have no invite, and end for good. */
-  kind: "table" | "practice";
+  /** Practice games and draft matches have no invite, and end for good. */
+  kind: "table" | "practice" | "match";
+  /** The way back to the draft, when the tab knows its draft. */
+  draftHref?: string;
+  /** This browser still holds the person's seat in that draft. */
+  draftSeat?: boolean;
 }
 
 export const ORDINARY_TABLE: TablePlace = { kind: "table" };

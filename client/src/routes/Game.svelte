@@ -12,7 +12,7 @@
   import { describeThrown } from "../lib/guardedStore";
   import { navigate } from "../lib/router";
   import { HISTORY_HASH } from "../lib/tablesPage";
-  import { draftHash, draftOfMatch, rememberDraftMatch } from "../lib/draft";
+  import { draftHash, draftOfMatch, rememberDraftMatch, storedDraftSeat } from "../lib/draft";
   import { isPracticeGame, practiceTable, replayPractice } from "../lib/practiceTable";
   import { REMOVED_NOTICE, removedNotice, session, type Session } from "../lib/session";
   import { serverFull } from "../lib/serverFull";
@@ -372,7 +372,7 @@
   import { devFeature } from "../lib/env";
   import { gameWSURL } from "../lib/gameURL";
   import { RefusedDial, type UnlistedTable } from "../lib/tableRefusal";
-  import { noteViewing, ORDINARY_TABLE, wasPracticeGame, type TablePlace } from "../lib/tablePlace";
+  import { noteViewing, wasPracticeGame, type TablePlace } from "../lib/tablePlace";
   import { firstTurnHeadline, openingRollText, openingRollWinner } from "../lib/startingPlayer";
   import {
     freeMulliganCount,
@@ -517,6 +517,11 @@
     untrack(() => gameID),
     (t) => {
       unlisted = t;
+      // This browser drafted here, though not from this tab.
+      if (!matchDraft && t.draftID && storedDraftSeat(t.draftID)) {
+        rememberDraftMatch(gameID, t.draftID);
+        matchDraft = t.draftID;
+      }
     },
   );
   client.setRefusalCheck((refused) => refusedDial.why(refused));
@@ -531,13 +536,21 @@
     if (here) noteViewing(gameID, sess.principal.role === "spectator" ? "watch" : null);
     else if (isAdminSession(sess)) noteViewing(gameID, "admin");
   });
-  // What the connection banner says of a practice game.
+  // What the connection banner says of a practice game or a draft match.
   const shownStatus = $derived(removedHere ? "removed" : $status);
   const place = $derived.by<TablePlace>(() => {
     if ($practiceTable?.gameID === gameID || unlisted?.practice || wasPracticeGame(gameID)) {
       return { kind: "practice" };
     }
-    return ORDINARY_TABLE;
+    if (matchDraft) {
+      return {
+        kind: "match",
+        draftHref: draftHash(matchDraft),
+        // Read again at each change: another tab may have left the draft.
+        draftSeat: dialingStopped(shownStatus) && storedDraftSeat(matchDraft) !== null,
+      };
+    }
+    return { kind: unlisted?.draftID ? "match" : "table" };
   });
   onDestroy(() => refusedDial.leave());
   function retryConnection(): void {

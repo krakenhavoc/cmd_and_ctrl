@@ -16,6 +16,7 @@ import {
   boardIsStale,
   connectionAnnouncement,
   connectionBanner,
+  dialingStopped,
   offlineSendMessage,
   usesFreezeVocabulary,
 } from "./connectionBanner";
@@ -41,7 +42,9 @@ const ALL_STATUSES: ConnectionStatus[] = [
   "removed",
 ];
 
+const DRAFT = "#/draft/d-1";
 const PRACTICE: TablePlace = { kind: "practice" };
+const MATCH: TablePlace = { kind: "match", draftHref: DRAFT, draftSeat: true };
 
 describe("boardIsStale", () => {
   it("is true while the client is retrying", () => {
@@ -229,6 +232,43 @@ describe("a table that would not have this tab", () => {
 const at = (status: ConnectionStatus, place: TablePlace, signedIn = false) =>
   connectionBanner(status, 0, signedIn, false, false, place);
 
+describe("a draft match (#9240)", () => {
+  const ENDED = ALL_STATUSES.filter(dialingStopped);
+
+  it("offers the draft in every ended state, when the tab knows it", () => {
+    for (const status of ENDED) {
+      for (const signedIn of [false, true]) {
+        expect(at(status, MATCH, signedIn)?.link, status).toEqual({
+          href: DRAFT,
+          label: L.draftBackToDraft,
+        });
+        expect(at(status, { kind: "match" }, signedIn)?.link?.label).not.toBe(L.draftBackToDraft);
+      }
+    }
+  });
+
+  it("says a closed table is closed, for good", () => {
+    for (const status of ["table_missing", "table_closed"] as const) {
+      const b = at(status, MATCH);
+      expect(b?.headline).toBe(L.matchTableClosed);
+      expect(b?.retryLabel).toBe("");
+    }
+  });
+
+  it("never sends a player who still has the draft seat to a site admin", () => {
+    for (const status of ENDED) {
+      expect(at(status, MATCH)?.detail).not.toContain(GUEST_RETURN_ADVICE);
+    }
+    expect(at("seat_lost", MATCH)?.detail).toContain("still has your seat in the draft");
+    expect(at("seat_lost", { ...MATCH, draftSeat: false })?.detail).toContain("no longer has");
+  });
+
+  it("talks of no invite, which a match has not got", () => {
+    expect(at("no_seat", MATCH)?.detail).not.toContain("invite");
+    expect(at("no_seat", { kind: "match" })?.detail).not.toContain("invite");
+  });
+});
+
 describe("a practice game (#9241)", () => {
   it("has ended, and offers another", () => {
     for (const status of ["table_missing", "table_closed"] as const) {
@@ -323,10 +363,12 @@ describe("distinctness from the #266 freeze surface", () => {
       const banner = connectionBanner(s, 2);
       return banner ? [banner.headline, banner.detail, banner.retryLabel] : [];
     }),
-    ...ALL_STATUSES.flatMap((s) => [
-      connectionAnnouncement(s, 2, false, PRACTICE),
-      at(s, PRACTICE)?.detail ?? "",
-    ]),
+    ...ALL_STATUSES.flatMap((s) =>
+      [PRACTICE, MATCH].flatMap((p) => [
+        connectionAnnouncement(s, 2, false, p),
+        at(s, p)?.detail ?? "",
+      ]),
+    ),
   ];
 
   it("never reaches for #266's vocabulary", () => {

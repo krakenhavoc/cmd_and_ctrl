@@ -3462,6 +3462,13 @@ export const LABEL_SPECS = {
     owners: ["lib/connectionBanner.ts"],
     doc: "#9241: the way on from a practice game that is over or can't go on; opens #/practice in its place in the history",
   }),
+  matchTableClosed: label({
+    name: "This match's table is closed.",
+    kind: "text",
+    role: "status",
+    owners: ["lib/connectionBanner.ts"],
+    doc: "#9240: the table page of a draft match whose table the server has dropped; Back to the draft beside it",
+  }),
   seatElsewhere: label({
     name: "Another tab moved to a different table.",
     kind: "text",
