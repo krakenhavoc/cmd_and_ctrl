@@ -121,6 +121,7 @@ const ON: Record<string, [SetupSettings, string]> = {
   best_of: [{ best_of: 3 }, L.matchBestOfThree],
   two_headed_giant: [{ two_headed_giant: true }, L.twoHeadedGiantSetting],
   emperor: [{ emperor: true }, L.emperorSetting],
+  star: [{ star: true }, L.starSetting],
   planechase: [{ planechase: true }, L.planechaseSetting],
   archenemy: [{ archenemy: -1 }, L.archenemySetting],
   vanguard: [{ vanguard: true }, L.vanguardSetting],
