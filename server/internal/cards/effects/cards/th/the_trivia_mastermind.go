@@ -101,6 +101,7 @@ var triviaMastermindChosen = game.RegisterChooseCardsThen("choose-cards/the-triv
 	return effects.ChoosePlayer{
 		Among:    effects.Opponents,
 		Question: "The Trivia Mastermind — choose an opponent to guess about the named card",
+		Decides:  true,
 		ThenKey:  triviaMastermindGuesser,
 		Carry:    append([]uuid.UUID{card}, looked...),
 	}.Apply(ctx)

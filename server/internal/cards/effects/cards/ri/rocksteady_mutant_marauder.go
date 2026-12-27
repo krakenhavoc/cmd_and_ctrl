@@ -33,9 +33,7 @@ func init() {
 		PrintedKeywords: []string{"trample"},
 		Triggered: []game.TriggeredAbility{
 			effects.PartnerWith("Rocksteady, Mutant Marauder", "Bebop, Skull & Crossbones"),
-			effects.Targeting(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return effects.B15AnotherNontokenCreatureYouControlEntered(ev, source, g)
-			}, "Rocksteady, Mutant Marauder — put a +1/+1 counter on target creature", effects.PutPlusOneCounterOnEachLegalTarget),
+			effects.Targeting(effects.On(game.EventETB, effects.AnotherNontokenCreatureEnteredUnderYourControl, "Rocksteady, Mutant Marauder — put a +1/+1 counter on target creature", effects.PutPlusOneCounterOnEachLegalTarget),
 				effects.TargetCreature("target creature")),
 		},
 	})

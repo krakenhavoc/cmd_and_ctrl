@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "baa85b14-1c9f-4a19-9f07-93e3192c597d",
 		Name:         "Volcanic Wind",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerRemove},
 		Targets:      effects.TargetCreature("any number of target creatures").WithCount(0, 0).Dividing(effects.DivideBy(effects.OldB690DivideCreaturesOnBattlefield)),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.DealDividedDamage(ctx)

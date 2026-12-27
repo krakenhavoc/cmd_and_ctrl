@@ -35,6 +35,7 @@ func init() {
 			return effects.ChoosePlayer{
 				Among:    effects.Opponents,
 				Question: "Truth or Tale — choose an opponent to choose one of the two piles",
+				Decides:  true,
 				ThenKey:  effects.S82OldD101TruthOrTaleChooser,
 				Carry:    revealed,
 			}.Apply(ctx)

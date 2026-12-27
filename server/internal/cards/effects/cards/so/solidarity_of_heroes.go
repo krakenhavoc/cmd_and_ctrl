@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "3319b2df-7354-44b5-afa1-b9bc4a577254",
 		Name:         "Solidarity of Heroes",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerPump},
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerPump},
 		Targets:      effects.TargetCreature("any number of target creatures").WithCount(0, 0),
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsMorePerTargetBeyondFirst("{1}{G}", "Strive — This spell costs {1}{G} more to cast for each target beyond the first."),

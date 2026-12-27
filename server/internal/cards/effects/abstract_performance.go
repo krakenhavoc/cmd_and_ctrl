@@ -72,6 +72,7 @@ var abstractPerformanceFaceUp = CardTail("abstract-performance/after-face-up", f
 	return ChoosePlayer{
 		Among:    Opponents,
 		Question: "Abstract Performance — choose an opponent to choose one of the piles",
+		Decides:  true,
 		ThenKey:  abstractPerformanceChooser,
 		Carry:    PackIDLists(AbstractPerformanceStillExiled(g, o.Tail.Carry), AbstractPerformanceStillExiled(g, o.IDs)),
 	}.Apply(ctx)

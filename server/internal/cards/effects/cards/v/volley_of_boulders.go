@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "47860e92-e86a-49f2-80e3-fd144de08b4d",
 		Name:             "Volley of Boulders",
+		Purpose:          game.Purpose{EmptyWhen: game.EmptyWithoutTargets},
 		Completeness:     effects.CompletenessFull,
 		Targets:          effects.TargetAny().WithCount(0, 0).Dividing(effects.Divide(6)),
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},

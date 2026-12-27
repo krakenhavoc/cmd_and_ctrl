@@ -24,7 +24,7 @@ func init() {
 		Name:         "Blow Your House Down",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("up to three target creatures").WithCount(0, 3),
-		Purpose:      effects.ForTargets(effects.CantBlockUntilEOT(0, 0, 0)),
+		Purpose:      effects.WithEmptyWithoutTargets(effects.ForTargets(effects.CantBlockUntilEOT(0, 0, 0))),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			legal := ctx.LegalTargets()
 			for _, t := range legal {

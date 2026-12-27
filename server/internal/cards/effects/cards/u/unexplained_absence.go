@@ -28,8 +28,8 @@ func init() {
 		// judged83: an exile, and each pick's controller cloaks a 2/2,
 		// declared as that pick's return as Reality Shift's manifest is
 		// (#6724, #7894).
-		Purpose: game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true,
-			Targets: unexplainedAbsenceReturns()},
+		Purpose: effects.WithEmptyWithoutTargets(game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true,
+			Targets: unexplainedAbsenceReturns()}),
 		Targets: effects.Cmdr2S38SeatClauses(),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			var ids []uuid.UUID

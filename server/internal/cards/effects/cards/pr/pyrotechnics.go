@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "794b9ddf-1660-441f-9cc2-a0f5d4d0cf22",
 		Name:         "Pyrotechnics",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerRemove},
 		Targets:      effects.TargetAny().WithCount(0, 0).Dividing(effects.Divide(4)),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.DealDividedDamage(ctx)
