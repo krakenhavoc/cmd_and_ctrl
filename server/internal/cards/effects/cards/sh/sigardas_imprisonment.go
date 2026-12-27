@@ -29,7 +29,7 @@ func init() {
 			Purpose: game.Purpose{Answers: game.AnswerRemove, ExilesHost: true, Tokens: 1},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
-				if id := effects.CoopedUpHost(g, item); id != uuid.Nil {
+				if id := effects.LastAttachedHostID(g, item); id != uuid.Nil {
 					if err := (effects.ExileTarget{Target: id}).Apply(ctx); err != nil {
 						return err
 					}

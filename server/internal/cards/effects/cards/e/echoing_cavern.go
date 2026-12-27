@@ -51,7 +51,7 @@ func init() {
 			Exhaust: true,
 			Cost:    effects.Plus(effects.ManaCost("{4}"), effects.TapCost()),
 			Effect: effects.Do(effects.Instruction(func(ctx *effects.Context) error {
-				tribe := ctx.Game.NamedTribeOf(ctx.Source())
+				tribe := effects.TheChosenType(ctx)
 				if tribe == "" {
 					return nil
 				}

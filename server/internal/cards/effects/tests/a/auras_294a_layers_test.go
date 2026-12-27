@@ -164,7 +164,15 @@ func TestImprisonedInTheMoonTurnsACreatureIntoAColorlessLand(t *testing.T) {
 	}
 }
 
-func TestImprisonedInTheMoonStripsALandOfItsTypeAndItsOwnMana(t *testing.T) {
+// This test used to want the enchanted Forest to stop being a Forest (#9115).
+// The ruling (Scryfall): "If the enchanted permanent is a land and has land
+// types, it retains those types even though it loses any intrinsic mana
+// abilities associated with them. For example, a Plains enchanted by Imprisoned
+// in the Moon is still a Plains, but it can't tap for {W}, only for {C}."
+// CR 205.1a: "If an object's card type is removed, the subtypes correlated with
+// that card type will remain if they are also the subtypes of a card type the
+// object currently has". Being set to a land removes no land type.
+func TestImprisonedInTheMoonLeavesALandItsTypeButNotItsOwnMana(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	me, opp := g.Seats[0], g.Seats[1]
 	forest := effectstest.PushBattlefieldCardWithTimestamp(g, game.Card{
@@ -173,8 +181,11 @@ func TestImprisonedInTheMoonStripsALandOfItsTypeAndItsOwnMana(t *testing.T) {
 	})
 	effectstest.AuraCast(t, g, "Imprisoned in the Moon", imprisonedInTheMoonOracle, forest)
 
-	if effectstest.ContainsString(effectstest.EffectiveSubtypes(t, g, forest), "Forest") {
-		t.Errorf("the enchanted land is still a Forest: %v", effectstest.EffectiveSubtypes(t, g, forest))
+	if !effectstest.ContainsString(effectstest.EffectiveSubtypes(t, g, forest), "Forest") {
+		t.Errorf("the enchanted Forest is no longer a Forest: %v", effectstest.EffectiveSubtypes(t, g, forest))
+	}
+	if rows := effectstest.ManaAbilityProduced(t, g, forest); len(rows) != 1 {
+		t.Errorf("the enchanted Forest has mana abilities %v, want only the Aura's {C}", rows)
 	}
 	if err := effectstest.TapGrantedMana(t, g, opp.ID, forest, ""); err != nil {
 		t.Fatalf("tap the land: %v", err)

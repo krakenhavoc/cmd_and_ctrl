@@ -1,6 +1,8 @@
 package cardsex
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -74,13 +76,13 @@ func firesOfMountDoomEnters(g *game.Game, item *game.StackItem) error {
 	if err := effects.DealDamageToTheTarget(2)(g, item); err != nil {
 		return err
 	}
+	var ids []uuid.UUID
 	for _, c := range g.BattlefieldCardsForEffect() {
 		if c.HasSubtype("Equipment") && c.IsAttachedTo(creature) {
-			if err := (effects.DestroyTarget{Target: c.InstanceID}).Apply(ctx.AsGroupMember()); err != nil {
-				return err
-			}
+			ids = append(ids, c.InstanceID)
 		}
 	}
+	ctx.Game.DestroyPermanentsForEffect(ids)
 	return nil
 }
 

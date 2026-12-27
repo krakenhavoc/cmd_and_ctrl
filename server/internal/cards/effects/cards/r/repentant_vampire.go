@@ -47,8 +47,8 @@ func init() {
 			}},
 			Text: text,
 		}},
-		Static: []game.StaticAbility{
-			{
+		Static: effects.OnePrintedEffect("Threshold — As long as there are seven or more cards in your graveyard, this creature is white and has \"{T}: Destroy target black creature.\"",
+			game.StaticAbility{
 				Label:     "Threshold — this creature is white.",
 				Layer:     game.Layer5Color,
 				AppliesTo: self,
@@ -57,6 +57,6 @@ func init() {
 				},
 			},
 			effects.GrantAbilities(self, grant),
-		},
+		),
 	})
 }

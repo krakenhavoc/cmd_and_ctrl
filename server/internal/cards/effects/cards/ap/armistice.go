@@ -20,7 +20,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{3}{W}{W}: You draw a card and target opponent gains 3 life.",
-			Purpose: game.Purpose{Draws: 1},
+			Purpose: game.Purpose{Draws: 1, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, LifeGain: 3})},
 			Cost:    effects.ManaCost("{3}{W}{W}"),
 			Targets: effects.TargetPlayer("target opponent", effects.Opponent()),
 			Effect: func(g *game.Game, item *game.StackItem) error {

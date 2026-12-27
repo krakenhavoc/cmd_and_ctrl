@@ -23,17 +23,15 @@ import (
 // so milled cards are in the graveyard before they are counted. "Then if"
 // is not "if you do": a controller who declines to mill still plays the
 // exiled card when their graveyard already holds twenty. The free play is
-// PlayHiddenCard's, a land played during the resolution and a spell a {0}
-// grant (ADR 0091).
+// GrantHiddenPlay's: a land or a spell is played during the resolution or
+// stays hidden (ADR 0091).
 //
-// Simplification: a hidden spell may wait until later in the turn
-// (effects.HiddenPlayCaveat).
+// No simplification.
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "9babcd0a-531f-417d-905e-b916a87112bb",
 		Name:         "Cemetery Tampering",
-		Completeness: effects.CompletenessCaveats,
-		Caveats:      []string{effects.HiddenPlayCaveat},
+		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Hideaway("Cemetery Tampering", 5),
 			{

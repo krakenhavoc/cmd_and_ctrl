@@ -21,21 +21,25 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // buys the sweep, which is priced. A cast that would leave the bot below
 // LifeFloor is refused.
 
+// chargesXLife reports whether xLifeSweepCost charges cast cp of card for
+// its X: X is paid in life and the purpose declares a sweep of X.
+func (p *Policy) chargesXLife(card *protocol.CardView, cp castParams) bool {
+	if !p.cfg.PriceXLifeSweeps || cp.XValue <= 0 || !paysXLife(card) {
+		return false
+	}
+	for _, s := range castPurpose(card, cp).sweeps {
+		if s.AmountIsX {
+			return true
+		}
+	}
+	return false
+}
+
 // xLifeSweepCost is what a cast whose X is paid in life and whose
 // purpose declares a sweep of X charges for that life, and whether it
 // must be refused. Zero, false for every other cast.
 func (p *Policy) xLifeSweepCost(st *state, card *protocol.CardView, cp castParams) (float64, bool) {
-	if !p.cfg.PriceXLifeSweeps || cp.XValue <= 0 || !paysXLife(card) {
-		return 0, false
-	}
-	sweepsX := false
-	for _, s := range castPurpose(card, cp).sweeps {
-		if s.AmountIsX {
-			sweepsX = true
-			break
-		}
-	}
-	if !sweepsX {
+	if !p.chargesXLife(card, cp) {
 		return 0, false
 	}
 	life := st.myLife()

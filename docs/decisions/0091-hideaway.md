@@ -92,6 +92,9 @@ the permanent. An activated ability reads the reference off `StackItem.SourceEpo
 
 ## Decision 3 — A hidden spell is an ADR 0066 grant the card's ability writes; a hidden land is played on the spot
 
+> **Changed for a spell by the 2026-12-27 amendment below (#9082):** it is offered while the ability
+> resolves, and the rest-of-turn grant is gone.
+
 `effects.PlayHiddenCard` splits on what was hidden. A **land** is played during the resolution
 (Decision 5). A **spell** gets a grant for the controller:
 
@@ -154,20 +157,16 @@ hidden with nothing able to play it, which is the printed outcome.
 
 | Card | Shape | Completeness |
 |---|---|---|
-| Rabble Rousing | Hideaway 5; one Citizen per attacker (OncePerBatch), then ten creatures opens the card | caveat (amended below) |
-| Mosswort Bridge (#294) | Hideaway 4 land; total power 10 | caveat (amended below) |
-| Windbrisk Heights (#298) | Hideaway 4 land; attacked with three creatures this turn | caveat (amended below) |
-| Spinerock Knoll (#299) | Hideaway 4 land; one opponent dealt 7 damage this turn | caveat (amended below) |
+| Rabble Rousing | Hideaway 5; one Citizen per attacker (OncePerBatch), then ten creatures opens the card | full |
+| Mosswort Bridge (#294) | Hideaway 4 land; total power 10 | full |
+| Windbrisk Heights (#298) | Hideaway 4 land; attacked with three creatures this turn | full |
+| Spinerock Knoll (#299) | Hideaway 4 land; one opponent dealt 7 damage this turn | full |
 
 The three lands are the ones on the card-coverage roadmap, written as one table
 (`hideaway_lands.go`). Each condition is part of the effect ("you may play … if …"), so it is asked
 when the ability **resolves**. Rabble Rousing's check reads the board after its Citizens land, because
 it runs in the token creation's continuation. The grant-not-inline deviation is ADR-level and shared
 by every card, so none of the four carries a per-card caveat.
-
-**Amended 2026-12-27 (#9066).** The deviation is a player's business too: every card whose hidden
-spell is this grant is now `CompletenessCaveats` with the shared `HiddenPlayCaveat`, the four above
-included. Nothing in the engine changed.
 
 ## Out of scope
 
@@ -243,3 +242,37 @@ The trigger half ("whenever you play a land from exile or cast a spell from exil
 Back-out: drop `ExiledWith` from `ExileHiddenLinkedForEffect` and
 `TestUriangerDrawArcanumExilesTheTopCardFaceDownLinked` fails; drop its `FaceDown`/`HiddenBy` and
 `TestUriangerFaceDownCardIsHiddenFromOpponents` fails.
+
+## Amendment — 2026-12-27 (#9082): a hidden spell is offered as the ability resolves
+
+Decision 3 gave a hidden spell a permission until end of turn, because a cast could not be made from inside a
+resolution. That was stronger than printed: the player could wait for a better moment. The reason no longer holds.
+`Game.OfferResolutionCastForEffect` (ADR 0066's 2026-10-23 amendment, #4250) asks for a cast during the resolution
+(CR 608.2g), and Smuggler's Buggy already used it.
+
+`effects.GrantHiddenPlay`, and `Cmdr2S50PlayHiddenCard` for Evercoat Ursine's pick, now make that offer:
+
+- "Cast it free" or "Leave it hidden", over a `{0}`, `TimingFlash`, `CastOnly` permission that exists only while the
+  prompt is open. X is 0 (CR 107.3b). A cast the engine refuses leaves the prompt open.
+- Declining closes the permission (`LapseStaysInExile`). The card stays exiled face down and linked, so a later
+  activation offers it again.
+- A card with a spell face **and** a land face (a modal double-faced card, a land with an Adventure) is offered as a
+  spell first. If it is not cast and the player can play a land, the land face is offered next, with Decision 5's play.
+  `CastOnly` is on the spell permission because "play" is now two questions, not because the card says "cast".
+- A modal double-faced card with a land on **both** faces is asked about the front, then the back (CR 712.12, #9151).
+  Before, only the front could be played.
+- The land question names the card, so it is now private to the player it asks. Before, the whole table could read it.
+
+A game saved with an old permission open keeps it: it is stored data, and the cast path reads it as before. If the
+ability resolves again while one is open, answering the new offer ends both.
+
+What the table can still tell is which question is asked: a cast, a land, or nothing. That says whether the hidden card
+is a spell or a land, not which card it is.
+
+The offer is made by thirteen cards: Windbrisk Heights, Mosswort Bridge, Spinerock Knoll, Howltooth Hollow, Shelldock
+Isle, Clive's Hideaway, Evercoat Ursine, Fight Rigging, Collector's Cage, Cemetery Tampering, Wiretapping, Widespread
+Thieving and Rabble Rousing. New on-disk keys: `resolution-cast/hideaway-after-cast` and
+`may-cast/hideaway-play-other-land`. No engine change. All thirteen are Full: #9066 had marked them with a shared caveat
+for the old permission, and that caveat is gone.
+
+Tests: `effects/tests/g/hideaway_offer_9082_test.go`, `aiseat/hideaway_offer_bot_test.go`.

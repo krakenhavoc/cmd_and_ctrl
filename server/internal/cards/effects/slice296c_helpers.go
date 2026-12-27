@@ -29,39 +29,6 @@ func AttachedHostFor(g *game.Game, sourceID uuid.UUID) *game.Card {
 	return g.AttachedHostOf(&src)
 }
 
-// AttachedHostObject is "equipped creature" or "enchanted <permanent>" as
-// the resolving ability's source has it: what it is attached to now, or
-// what it was attached to as it last existed on the battlefield once it
-// has gone (CR 608.2h, Helm of the Host's 2018-04-27 ruling). False when
-// it was attached to nothing, which includes a host that left first.
-func AttachedHostObject(ctx *Context) (game.ObjectRef, bool) {
-	if info, ok := ctx.SourcePermanent(); ok && info.Left {
-		if info.AttachedObject == nil {
-			return game.ObjectRef{}, false
-		}
-		return *info.AttachedObject, true
-	}
-	host := AttachedHostFor(ctx.Game, ctx.Source())
-	if host == nil {
-		return game.ObjectRef{}, false
-	}
-	return game.ObjectRef{ID: host.InstanceID, Epoch: host.ObjectEpoch}, true
-}
-
-// AttachedHostCopyTemplate is a token copy of the equipped or enchanted
-// permanent (AttachedHostObject), from its last-known copiable values when
-// that object has gone too. False when there is nothing to copy.
-func AttachedHostCopyTemplate(ctx *Context) (game.Card, bool) {
-	host, ok := AttachedHostObject(ctx)
-	if !ok {
-		return game.Card{}, false
-	}
-	if info, ok := ctx.Game.PermanentForEffect(host); ok && !info.Left {
-		return TokenCopyTemplate(ctx.Game, host.ID)
-	}
-	return ctx.Game.TokenCopyTemplateForObjectForEffect(host)
-}
-
 // dealtCombatDamageToPlayerOrPlaneswalkerByAttached is The Reaver
 // Cleaver's trigger condition: "whenever THIS CREATURE [the equipped
 // creature] deals combat damage to a player or planeswalker". The

@@ -61,8 +61,8 @@ func init() {
 				return nil
 			}),
 		},
-		Static: []game.StaticAbility{
-			{
+		Static: effects.OnePrintedEffect("Each creature with a gold counter on it is a Wall in addition to its other creature types and has defender.",
+			game.StaticAbility{
 				Label: "Each creature with a gold counter on it is a Wall in addition to its other creature types.",
 				Layer: game.Layer4Type,
 				AppliesTo: func(target *game.Card, _ *game.Game, _ *game.Card) bool {
@@ -75,7 +75,7 @@ func init() {
 					}
 				},
 			},
-			{
+			game.StaticAbility{
 				Label: "Each creature with a gold counter on it has defender.",
 				Layer: game.Layer6Ability,
 				AppliesTo: func(target *game.Card, _ *game.Game, _ *game.Card) bool {
@@ -85,6 +85,6 @@ func init() {
 					effects.AppendKeywordsTo(c, []string{"defender"})
 				},
 			},
-		},
+		),
 	})
 }

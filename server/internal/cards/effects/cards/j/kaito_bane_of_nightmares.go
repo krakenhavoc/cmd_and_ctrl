@@ -48,8 +48,8 @@ func init() {
 				},
 			}},
 		},
-		Static: []game.StaticAbility{
-			{
+		Static: effects.OnePrintedEffect("During your turn, as long as this has one or more loyalty counters on him, he's a 3/4 Ninja creature and has hexproof.",
+			game.StaticAbility{
 				Label:     "During your turn, as long as this has one or more loyalty counters on him, he's a Ninja creature.",
 				Layer:     game.Layer4Type,
 				AppliesTo: kaitoIsACreature,
@@ -61,7 +61,7 @@ func init() {
 				},
 			},
 			effects.Labelled(effects.KeywordGrant(kaitoIsACreature, "hexproof"), "During your turn, as long as this has one or more loyalty counters on him, he has hexproof."),
-			{
+			game.StaticAbility{
 				Label:     "During your turn, as long as this has one or more loyalty counters on him, he's a 3/4.",
 				Layer:     game.Layer7PT,
 				SubLayer:  game.SubLayer7B_Set,
@@ -70,7 +70,7 @@ func init() {
 					c.Power, c.Toughness = 3, 4
 				},
 			},
-		},
+		),
 		Activated: []effects.ActivatedAbility{
 			effects.Ninjutsu("{1}{U}{B}"),
 			{

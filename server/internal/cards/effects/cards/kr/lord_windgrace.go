@@ -70,14 +70,7 @@ func init() {
 				Targets: effects.TargetPermanent("up to six target nonland permanents", effects.Nonland()).WithCount(0, 6),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
-					for _, t := range ctx.LegalTargets() {
-						if t.Kind != game.TargetCard {
-							continue
-						}
-						if err := (effects.DestroyTarget{Target: t.ID}).Apply(ctx); err != nil {
-							return err
-						}
-					}
+					ctx.Game.DestroyPermanentsForEffect(effects.LegalTargetCardIDs(ctx))
 					return effects.CreateToken{Template: effects.TokenCard("2/2 green Cat Warrior with forestwalk"), N: 6}.Apply(ctx)
 				},
 			},

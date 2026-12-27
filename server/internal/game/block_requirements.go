@@ -1064,11 +1064,10 @@ func (g *Game) blockRequirementErrorLocked(h blockReqHit) *BlockRefusedError {
 //
 // Caller must hold g.mu with fresh layers. Reads only.
 func (g *Game) blockRequirementsUnmetLocked(defender uuid.UUID) *BlockRefusedError {
-	w := g.blockRequirementWitnessLocked(defender)
+	base, w := g.blockRequirementOwedLocked(defender)
 	if len(w) == 0 {
 		return nil
 	}
-	base := g.currentBlockAssignmentLocked()
 	return g.explainBlockReachDropLocked(defender, withBlocks(base, w), base)
 }
 
@@ -1078,14 +1077,45 @@ func (g *Game) blockRequirementsUnmetLocked(defender uuid.UUID) *BlockRefusedErr
 //
 // Caller must hold g.mu with fresh layers. Reads only.
 func (g *Game) blockRequirementWitnessLocked(defender uuid.UUID) []BlockDeclaration {
+	_, w := g.blockRequirementOwedLocked(defender)
+	return w
+}
+
+// blockRequirementOwedLocked is blockRequirementWitnessLocked with the
+// assignment it was judged against. That is the staged one, and then,
+// under shared team turns, the one left once `defender` is done and the
+// blockers nobody can still keep company are out of it (CR 805.10d,
+// #9159): those obey nothing. An addition the declaration verb would
+// refuse is not owed, so the player can always finish.
+//
+// Caller must hold g.mu with fresh layers. Reads only.
+func (g *Game) blockRequirementOwedLocked(defender uuid.UUID) (blockAssignment, []BlockDeclaration) {
 	if g.blockRequirementsJudgedLocked(defender) || !g.anyBlockRequirementLocked(defender) {
-		return nil
+		return nil, nil
 	}
-	r := g.blockRequirementReachLocked(defender, g.currentBlockAssignmentLocked())
+	base := g.currentBlockAssignmentLocked()
+	if r := g.blockRequirementReachLocked(defender, base); r.addition > 0 {
+		return base, r.witness
+	}
+	if !g.sharedTeamLocked() {
+		return nil, nil
+	}
+	lone := g.loneNotAloneBlockersLocked(defender)
+	if len(lone) == 0 {
+		return nil, nil
+	}
+	done := base.clone()
+	for _, id := range lone {
+		delete(done, id)
+	}
+	r := g.blockRequirementReachLocked(defender, done)
 	if r.addition <= 0 {
-		return nil
+		return nil, nil
 	}
-	return r.witness
+	if _, err := g.checkBlockDeclarationLocked(base, r.witness); err != nil {
+		return nil, nil
+	}
+	return done, r.witness
 }
 
 // BlockRequirementsUnmetForEffect is blockRequirementsUnmetLocked for

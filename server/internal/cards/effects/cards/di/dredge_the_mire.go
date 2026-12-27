@@ -67,15 +67,14 @@ func init() {
 // dredgeTheMireChosen puts every opponent's chosen card onto the battlefield
 // under the caster's control. An on-disk key.
 var dredgeTheMireChosen = effects.RunThen("prompt-run/dredge-the-mire-chosen", func(ctx *effects.Context, r game.RunDone) error {
+	var ids []uuid.UUID
 	for _, opp := range r.Carry {
 		for _, id := range r.Picks().By(opp) {
 			if z := ctx.Game.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneGraveyard {
 				continue
 			}
-			if err := (effects.ReturnFromGraveyard{Target: id, Dest: game.ZoneBattlefield, Controller: ctx.Controller()}).Apply(ctx); err != nil {
-				return err
-			}
+			ids = append(ids, id)
 		}
 	}
-	return nil
+	return effects.ReturnFromGraveyardTogether{Targets: ids, Controller: ctx.Controller()}.Apply(ctx)
 })

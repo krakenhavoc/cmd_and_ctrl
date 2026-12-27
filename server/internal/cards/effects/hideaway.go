@@ -1,6 +1,8 @@
 package effects
 
 import (
+	"strings"
+
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
@@ -17,8 +19,8 @@ import (
 // The first is CR 702.75a whole: look at the top N, exile one face
 // down (a FaceDownHidden exile its controller may look at), the rest on
 // the bottom in a random order. The second is "you may play the exiled
-// card without paying its mana cost": a free-play grant over the card
-// that permanent hid.
+// card without paying its mana cost": a free play of the card that
+// permanent hid, offered while the ability resolves.
 //
 // The link is an OBJECT reference, {instance, epoch}, so the second
 // ability needs the permanent AS IT WAS when the ability went on the
@@ -137,45 +139,32 @@ func HiddenRefOfActivation(item *game.StackItem) game.PermissionCardRef {
 	return game.PermissionCardRef{ID: item.SourceCardID, Epoch: item.SourceEpoch}
 }
 
-// HiddenPlayCaveat is the player's note on every card whose hidden spell is
-// GrantHiddenPlay's grant: printed, the spell is cast while the ability
-// resolves or not at all (#9066, ADR 0091 Decision 4).
-const HiddenPlayCaveat = "If the exiled card is a spell, you may cast it at any time during the rest of the turn, not only as the ability resolves."
-
 // PlayHiddenCard is hideaway's payoff: "you may play the exiled card
 // without paying its mana cost" (CR 607.2a — "the exiled card" is the
 // one Source's hideaway exiled). Two shapes, by what was hidden:
 //
-// A LAND is played NOW, as part of the resolution (CR 608.2g, ADR 0091's
-// 2026-09-23 amendment): a "you may" prompt, then
-// PlayLandDuringResolutionForEffect — a land play that spends a land
-// drop (CR 305.2a) and needs no main phase and no empty stack. With no
-// land drop left, or on another player's turn, the instruction is
-// ignored (CR 305.2b / 305.3): nobody is asked and the land stays
-// hidden.
+// A SPELL is offered as the ability resolves (CR 608.2g, ADR 0091's
+// 2026-12-27 amendment, #9082): the resolution_cast prompt, "Cast it
+// free" or "Leave it hidden", over a {0} permission that ignores the
+// card's own timing. The permission lasts only as long as the prompt, so
+// declining leaves the card hidden, face down and linked, for a later
+// activation, and nothing to cast later in the turn. A cast the engine
+// refuses (no legal target) leaves the prompt open for another try.
 //
-// A SPELL is a GRANT, not an inline cast — ADR 0066's posture on every
-// "you may cast it" a resolution offers (cascade, Malcolm): the
-// announce path has no frame for a cast collected from inside a
-// resolution, so the player is handed a permission and casts the card
-// with an ordinary action once the ability has resolved. Its shape:
+// A LAND is played the same way (CR 608.2g, the 2026-09-23 amendment): a
+// "you may" prompt, then PlayLandDuringResolutionForEffect, a land play
+// that spends a land drop (CR 305.2a) and needs no main phase and no
+// empty stack. With no land drop left, or on another player's turn, the
+// instruction is ignored (CR 305.2b / 305.3): nobody is asked and the
+// land stays hidden.
 //
-//   - Cost "{0}" — "without paying its mana cost". Empty would mean
-//     the printed cost.
-//   - NOT CastOnly: hideaway says PLAY. (A land never reaches the grant
-//     — see above — but a permission that said "cast" would be the
-//     wrong statement of the card.)
-//   - TimingFlash — "as part of the resolution" ignores the card's own
-//     timing (CR 608.2g), so a sorcery hidden by an instant-speed
-//     activation is castable now rather than never.
-//   - Until end of turn, the zero Duration — the Malcolm window. What
-//     that adds over printed is a response window before the cast and
-//     the choice of when in the turn to take it; declared in ADR 0091 and
-//     to the player as HiddenPlayCaveat, which every caller carries.
+// A card that is BOTH (a modal double-faced card with a land face, a land
+// with an Adventure) is offered as a spell first and, if it isn't cast,
+// as a land: "play" covers either (CR 701.18b).
 //
 // Nothing hidden (already played, or this is a hideaway permanent that
-// was bounced and replayed), no grant. The card stays face down while
-// it waits: CR 406.3a turns it face up only as it is played.
+// was bounced and replayed), no offer. The card stays face down while
+// the player decides: CR 406.3a turns it face up only as it is played.
 type PlayHiddenCard struct {
 	Source game.PermissionCardRef
 	// Player may play it. Zero means the resolving item's controller.
@@ -192,9 +181,10 @@ func (p PlayHiddenCard) Apply(ctx *Context) error {
 	return nil
 }
 
-// grantHiddenPlay is PlayHiddenCard's body with nothing but scalars in
+// GrantHiddenPlay is PlayHiddenCard's body with nothing but scalars in
 // reach, for a continuation that must not hold a stack item across a
-// pause (an undo replays it against the restored game).
+// pause (an undo replays it against the restored game). `label` starts
+// with the card's name, then " — ".
 func GrantHiddenPlay(g *game.Game, player uuid.UUID, source game.PermissionCardRef, label string) {
 	hidden := g.HiddenCardsForEffect(source)
 	if len(hidden) == 0 {
@@ -202,44 +192,164 @@ func GrantHiddenPlay(g *game.Game, player uuid.UUID, source game.PermissionCardR
 	}
 	// "The exiled card" — one. A second hideaway on the same permanent
 	// (Evercoat Ursine) prints "one of them" and is its own clause.
-	id := hidden[0]
-	if c, ok := g.LookupCardForEffect(id); ok && c.IsLand() {
-		// A hidden LAND is played now, as part of this resolution
-		// (CR 608.2g, ADR 0091's 2026-09-23 amendment): a land play
-		// that spends a land drop (CR 305.2a) and needs no main phase
-		// and no empty stack. A player with no land drop left, or on
-		// someone else's turn, is not asked — CR 305.2b and 305.3 say
-		// the instruction is ignored — and the land stays hidden for a
-		// later activation.
-		if !g.CanPlayLandDuringResolutionForEffect(player, id) {
-			return
-		}
-		_ = g.QueueMayCastKeyedForEffect(game.MayCastPrompt{
-			Chooser:  player,
-			Source:   source.ID,
-			Card:     id,
-			Question: label + " — play " + c.Name + "?",
-		}, hideawayPlayLand, nil)
-		return
-	}
-	g.GrantCastPermissionOverCardForEffect(id, game.CastPermission{
-		Player: player,
-		Zone:   game.ZoneExile,
-		Cost:   "{0}",
-		Timing: game.TimingFlash,
-		Source: source.ID,
-		Label:  label,
-	})
+	offerHiddenCard(g, player, source.ID, hidden[0], label)
 }
 
-// hideawayPlayLand is the hidden land's offer (#4361): accepting plays it
-// as part of the resolution, and declining leaves it hidden. The player
-// and the land are the prompt's chooser and card. An on-disk key: never
-// renamed, never reused.
-var hideawayPlayLand = game.RegisterMayCastThen("may-cast/hideaway-play-land", func(g *game.Game, r game.MayCastAnswer) error {
-	if !r.Accepted {
+// offerHiddenCard offers one hidden card for a free play during the
+// resolution: as a spell when one of its faces is one, else as a land.
+func offerHiddenCard(g *game.Game, player, source, id uuid.UUID, label string) {
+	c, ok := g.LookupCardForEffect(id)
+	if !ok {
+		return
+	}
+	name, _, _ := strings.Cut(label, " — ")
+	perm := game.CastPermission{
+		Player:      player,
+		Zone:        game.ZoneExile,
+		Duration:    g.UntilEndOfTurnDuration(),
+		Cost:        "{0}",
+		Timing:      game.TimingFlash,
+		CastOnly:    true,
+		LapseOnPass: game.LapseStaysInExile,
+		Source:      source,
+		SourceName:  name,
+		Label:       label,
+	}
+	if !perm.OffersASpell(c) {
+		offerHiddenLand(g, player, source, id, name)
+		return
+	}
+	if g.OfferResolutionCastForEffect(game.ResolutionCastOffer{
+		Chooser:      player,
+		Source:       source,
+		Reason:       name,
+		Cards:        []uuid.UUID{id},
+		Permission:   &perm,
+		Keyword:      game.MayCastKeywordFreeCast,
+		AcceptLabel:  "Cast it free",
+		DeclineLabel: "Leave it hidden",
+		Then:         hideawayAfterCast,
+		Carry:        []uuid.UUID{id},
+	}) {
+		return
+	}
+	// No resolution is open, which no hideaway card reaches: the
+	// permission alone is the window, closing as the player next passes.
+	g.GrantCastPermissionOverCardForEffect(id, perm)
+}
+
+// hideawayAfterCast runs once the spell offer is answered: a card that was
+// not cast and is also a land to play is offered as one. Carry is the
+// hidden card. An on-disk key: never renamed, never reused.
+var hideawayAfterCast = game.RegisterChooseCardsThen("resolution-cast/hideaway-after-cast", func(g *game.Game, r game.CardsChosen) error {
+	if len(r.Picked) > 0 || len(r.Carry) == 0 {
 		return nil
 	}
-	_, err := g.PlayLandDuringResolutionForEffect(r.Chooser, r.Card)
+	name := "Hideaway"
+	if src, ok := g.LookupCardForEffect(r.Source); ok {
+		name = src.Name
+	}
+	offerHiddenLand(g, r.Chooser, r.Source, r.Carry[0], name)
+	return nil
+})
+
+// hiddenLandFaces are the faces a hidden card can be played as when it is
+// played as a land: each land face of a modal double-faced card (CR
+// 712.12, #9151), or the card's one land face.
+func hiddenLandFaces(c game.Card) []int {
+	var out []int
+	for _, f := range c.CastableFaces() {
+		up := c
+		if c.FaceCount() > 1 {
+			up.SetFace(f)
+		}
+		if up.IsLand() {
+			out = append(out, f)
+		}
+	}
+	return out
+}
+
+// offerHiddenLand offers a hidden land for a play during the resolution,
+// one face at a time: declining the front of a land with a land on its
+// back offers the back. A player with no land drop left, or on someone
+// else's turn, is not asked (CR 305.2b, 305.3), and the land stays hidden
+// for a later activation.
+func offerHiddenLand(g *game.Game, player, source, id uuid.UUID, name string) {
+	c, ok := g.LookupCardForEffect(id)
+	if !ok {
+		return
+	}
+	faces := hiddenLandFaces(c)
+	if len(faces) == 0 {
+		return
+	}
+	decline := "Leave it hidden"
+	if len(faces) > 1 {
+		decline = "Not this side"
+	}
+	offerHiddenLandFace(g, player, source, c, faces[0], name, decline, hideawayPlayLand)
+}
+
+// offerHiddenLandFace asks about one face. The question names it, so its
+// words are private to the player it asks.
+func offerHiddenLandFace(g *game.Game, player, source uuid.UUID, c game.Card, face int, name, decline string, then game.MayCastThen) {
+	if !g.CanPlayLandFaceDuringResolutionForEffect(player, c.InstanceID, face) {
+		return
+	}
+	if c.FaceCount() > 1 {
+		c.SetFace(face)
+	}
+	_ = g.QueueMayCastKeyedForEffect(game.MayCastPrompt{
+		Chooser:      player,
+		Source:       source,
+		Card:         c.InstanceID,
+		Question:     name + " — play " + c.Name + "?",
+		AcceptLabel:  "Play it",
+		DeclineLabel: decline,
+		Private:      true,
+	}, then, nil)
+}
+
+// hideawayPlayLand is the hidden land's offer (#4361): accepting plays its
+// first land face as part of the resolution. Declining offers the other
+// land face, if it has one, and otherwise leaves the card hidden. The
+// player and the land are the prompt's chooser and card. An on-disk key:
+// never renamed, never reused.
+var hideawayPlayLand = game.RegisterMayCastThen("may-cast/hideaway-play-land", func(g *game.Game, r game.MayCastAnswer) error {
+	c, ok := g.LookupCardForEffect(r.Card)
+	if !ok {
+		return nil
+	}
+	faces := hiddenLandFaces(c)
+	if len(faces) == 0 {
+		return nil
+	}
+	if r.Accepted {
+		_, err := g.PlayLandFaceDuringResolutionForEffect(r.Chooser, r.Card, faces[0])
+		return err
+	}
+	if len(faces) > 1 {
+		name := "Hideaway"
+		if src, ok := g.LookupCardForEffect(r.Source); ok {
+			name = src.Name
+		}
+		offerHiddenLandFace(g, r.Chooser, r.Source, c, faces[1], name, "Leave it hidden", hideawayPlayOtherLand)
+	}
+	return nil
+})
+
+// hideawayPlayOtherLand is the same for the second land face. An on-disk
+// key: never renamed, never reused.
+var hideawayPlayOtherLand = game.RegisterMayCastThen("may-cast/hideaway-play-other-land", func(g *game.Game, r game.MayCastAnswer) error {
+	c, ok := g.LookupCardForEffect(r.Card)
+	if !ok || !r.Accepted {
+		return nil
+	}
+	faces := hiddenLandFaces(c)
+	if len(faces) < 2 {
+		return nil
+	}
+	_, err := g.PlayLandFaceDuringResolutionForEffect(r.Chooser, r.Card, faces[1])
 	return err
 })

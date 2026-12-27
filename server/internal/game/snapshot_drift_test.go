@@ -312,6 +312,9 @@ var gameFields = plan(
 	// invented it would read an attacker unblocked before the
 	// defender chose.
 	"blocksDeclared", carried, "",
+	// #9085: who has declared and waits for a teammate. A restore that
+	// dropped it would ask them to declare again.
+	"blocksHeld", carried, "",
 	// #2021: whether the declaration as a whole is over. Carried with
 	// blocksDeclared: a restore that dropped it would ask a player who
 	// became a defending player afterwards to declare.

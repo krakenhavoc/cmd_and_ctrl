@@ -1,6 +1,8 @@
 package cardsw
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -28,15 +30,15 @@ func init() {
 			if !ok || t.Kind != game.TargetCard {
 				return nil
 			}
+			var ids []uuid.UUID
 			for _, id := range effects.S82RprB17SameNameAsTarget(ctx.Game, t.ID) {
 				c, ok := ctx.Game.LookupCardForEffect(id)
 				if !ok || !c.IsLand() {
 					continue
 				}
-				if err := (effects.DestroyTarget{Target: id}).Apply(ctx); err != nil {
-					return err
-				}
+				ids = append(ids, id)
 			}
+			ctx.Game.DestroyPermanentsForEffect(ids)
 			return nil
 		},
 	})

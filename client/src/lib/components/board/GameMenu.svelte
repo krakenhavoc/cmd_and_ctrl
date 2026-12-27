@@ -63,6 +63,7 @@
     canSendReport,
     reportErrorMessage,
     spectatorErrorMessage,
+    spectatorListErrorMessage,
     spectatorTargets,
   } from "../../moderation";
   import type { SpectatorLine } from "../../api";
@@ -96,6 +97,9 @@
   // Who is watching (#3113): read when the report form or the Spectators
   // panel opens, so it is as fresh as the click, and not polled.
   let watchers = $state<SpectatorLine[]>([]);
+  // The server has answered since the panel or form opened. Until then an
+  // empty list is not "nobody is watching".
+  let watchersRead = $state(false);
   let watchError = $state("");
   let watchNote = $state("");
   let watchBusy = $state<string | null>(null);
@@ -173,22 +177,27 @@
     if (cannotConcede) return;
     props.onConcedeMatch?.();
   }
+  function forgetWatchers(): void {
+    watchers = [];
+    watchersRead = false;
+  }
   async function loadWatchers(): Promise<void> {
     if (!props.loadSpectators) return;
     try {
       watchers = await props.loadSpectators();
+      watchersRead = true;
       watchError = "";
     } catch (err) {
       // The list is a convenience for the report form: a failed read
       // leaves the seats reportable and says nothing there. The panel
-      // shows it.
-      watchers = [];
-      watchError = spectatorErrorMessage(err);
+      // shows it, beside whatever list it already had.
+      watchError = spectatorListErrorMessage(err);
     }
   }
   function openReport(): void {
     reportError = "";
     reportSent = false;
+    forgetWatchers();
     const targets = props.reportTargets ?? [];
     if (!targets.some((t) => t.id === reportTarget)) reportTarget = targets[0]?.id ?? "";
     void show("report");
@@ -201,6 +210,7 @@
   async function openSpectators(): Promise<void> {
     watchNote = "";
     watchError = "";
+    forgetWatchers();
     void show("spectators");
     await loadWatchers();
   }
@@ -662,7 +672,9 @@
     <div class="pop spectators" role="dialog" aria-label="spectators">
       <div class="menu-h">{SPECTATORS_TITLE}</div>
       {#if watchers.length === 0}
-        <p class="report-note">{SPECTATORS_EMPTY}</p>
+        {#if watchersRead}
+          <p class="report-note">{SPECTATORS_EMPTY}</p>
+        {/if}
       {:else}
         <ul class="watchers" aria-label="spectators watching">
           {#each watchers as w (w.id)}

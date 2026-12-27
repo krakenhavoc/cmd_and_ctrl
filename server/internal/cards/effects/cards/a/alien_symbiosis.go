@@ -31,10 +31,10 @@ func init() {
 		Purpose:          game.Purpose{Aura: game.AuraBenefit},
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Msc17CastFromGraveyardByDiscarding("{1}{B}")},
-		Static: []game.StaticAbility{
+		Static: effects.OnePrintedEffect("Enchanted creature gets +1/+1, has menace, and is a Symbiote in addition to its other types.",
 			effects.PumpAttached(1, 1),
 			effects.GrantToAttached("menace"),
-			{
+			game.StaticAbility{
 				Layer:     game.Layer4Type,
 				AppliesTo: effects.AttachedToSource,
 				Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, source *game.Card) {
@@ -44,6 +44,6 @@ func init() {
 					}
 				},
 			},
-		},
+		),
 	})
 }

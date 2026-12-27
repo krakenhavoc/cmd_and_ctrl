@@ -45,7 +45,7 @@ func init() {
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				ts := ctx.LegalTargets()
-				chosen, _ := g.SecretChosenPlayerOf(item.SourceCardID)
+				chosen := effects.TheRevealedPlayer(ctx)
 				if len(ts) == 0 || chosen == uuid.Nil {
 					return nil
 				}

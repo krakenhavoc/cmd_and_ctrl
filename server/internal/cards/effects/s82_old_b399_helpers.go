@@ -34,21 +34,20 @@ func boostWords(power, toughness int) string {
 	return sign(power) + "/" + sign(toughness)
 }
 
-// s82OldB399EnchantedEquipmentHost is the creature the Equipment the resolving
-// Aura is attached to is attached to, or uuid.Nil when the Aura is not
-// attached, its host is not attached to anything, or what it is attached to
-// is not a creature.
-func s82OldB399EnchantedEquipmentHost(g *game.Game, aura uuid.UUID) uuid.UUID {
-	a, ok := g.LookupCardForEffect(aura)
-	if !ok || a.AttachedTo.Kind != game.TargetCard {
+// s82OldB399EnchantedEquipmentHost is the creature that the Equipment the
+// resolving Aura enchants is attached to, each link read as it is or as it last
+// existed (CR 608.2h, #9113). uuid.Nil when there is none to act on.
+func s82OldB399EnchantedEquipmentHost(g *game.Game, item *game.StackItem) uuid.UUID {
+	equipment, ok := LastAttachedObject(g, item)
+	if !ok {
 		return uuid.Nil
 	}
-	equipment, ok := g.LookupCardForEffect(a.AttachedTo.ID)
-	if !ok || equipment.AttachedTo.Kind != game.TargetCard {
+	ref, ok := lastAttachedObjectOf(g, equipment)
+	if !ok {
 		return uuid.Nil
 	}
-	host, ok := g.LookupCardForEffect(equipment.AttachedTo.ID)
-	if !ok || !host.IsCreature() {
+	host := liveObject(g, ref)
+	if host == nil || !host.IsCreature() {
 		return uuid.Nil
 	}
 	return host.InstanceID
@@ -57,13 +56,13 @@ func s82OldB399EnchantedEquipmentHost(g *game.Game, aura uuid.UUID) uuid.UUID {
 // S82OldB399EquipmentIsOnACreature is Artificer's Hex's intervening "if
 // enchanted Equipment is attached to a creature".
 func S82OldB399EquipmentIsOnACreature(ctx *Context) bool {
-	return s82OldB399EnchantedEquipmentHost(ctx.Game, ctx.Source()) != uuid.Nil
+	return s82OldB399EnchantedEquipmentHost(ctx.Game, ctx.Item) != uuid.Nil
 }
 
 // S82OldB399DestroyEnchantedEquipmentsCreature is "destroy that creature": the
 // creature the enchanted Equipment is attached to as the ability resolves.
 func S82OldB399DestroyEnchantedEquipmentsCreature(g *game.Game, item *game.StackItem) error {
-	host := s82OldB399EnchantedEquipmentHost(g, item.SourceCardID)
+	host := s82OldB399EnchantedEquipmentHost(g, item)
 	if host == uuid.Nil {
 		return nil
 	}

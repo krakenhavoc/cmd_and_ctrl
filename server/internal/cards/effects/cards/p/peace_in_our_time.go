@@ -16,7 +16,7 @@ import (
 //	 more peace counters on it, you win the game."
 //
 // The combat trigger fires on every player's turn, yours included, and
-// asks the active player (Web of Inertia's begin-combat shape). The
+// asks the player its event names (Web of Inertia's begin-combat shape). The
 // question is a draw (MayChoice.Draws), so a player a draw limit stops
 // from drawing is not asked and nothing else happens. On a yes they draw,
 // then the creatures they control can't attack for the rest of the turn
@@ -37,7 +37,7 @@ func init() {
 		Name:         "Peace in Our Time",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventStepBegan, effects.StepBegan(game.StepBeginCombat, false),
+			effects.AtBeginningOfThatPlayersCombat(effects.AnyPlayer,
 				"Peace in Our Time — that player may draw a card; if they do, they can't attack this turn", peaceInOurTimeAsk),
 			effects.On(game.EventBeginUpkeep, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return ev.Actor == source.Controller && source.Counters[peaceCounter] >= 12

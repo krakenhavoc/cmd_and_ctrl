@@ -13,8 +13,9 @@
   // The seat is a token kept in localStorage under the draft's id
   // (lib/draft.ts), not the session cookie, so a reload or a return visit
   // comes back to the same seat and the same picks. When the server says
-  // the seat is gone the token is forgotten: a link that still carries
-  // its invite offers the join page again, and any other shows a plain
+  // the seat is gone the token is forgotten. DraftRoom says what ended the
+  // draft when that is known; otherwise a link that still carries its
+  // invite offers the join page again, and any other shows a plain
   // message.
   import {
     DRAFT_NEW_HASH,

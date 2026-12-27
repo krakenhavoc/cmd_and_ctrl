@@ -6,10 +6,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { DraftCard } from "./draft";
 import {
   forgetSplit,
+  loadBasics,
   loadSplit,
   moveTo,
   pruneSide,
   pruneSplits,
+  saveBasics,
   saveSplit,
   splitCards,
 } from "./draftSplit";
@@ -87,6 +89,35 @@ describe("keeping the split", () => {
     expect(loadSplit("bad")).toEqual([]);
     expect(loadSplit("shape")).toEqual([]);
     expect(loadSplit("mixed")).toEqual(["a"]);
+  });
+
+  it("keeps the basic lands beside the sideboard, per draft and seat (#9244)", () => {
+    saveSplit("d1", ["a"]);
+    saveBasics("d1", 2, { Forest: 9, Plains: 8 });
+    expect(loadBasics("d1", 2)).toEqual({ Forest: 9, Plains: 8 });
+    expect(loadBasics("d1", 0)).toEqual({});
+    expect(loadBasics("d2", 2)).toEqual({});
+    // Either is saved without losing the other.
+    saveSplit("d1", []);
+    expect(loadBasics("d1", 2)).toEqual({ Forest: 9, Plains: 8 });
+    saveSplit("d1", ["b"]);
+    saveBasics("d1", 2, {});
+    expect(loadSplit("d1")).toEqual(["b"]);
+    expect(loadBasics("d1", 2)).toEqual({});
+    saveSplit("d1", []);
+    expect(localStorage.getItem("cmdctrl.draftSplit.d1")).toBeNull();
+  });
+
+  it("reads bad lands as none", () => {
+    localStorage.setItem(
+      "cmdctrl.draftSplit.d1",
+      JSON.stringify({
+        side: [],
+        seat: 0,
+        basics: { Forest: "9", Swamp: -1, Island: 2.5, Plains: 3 },
+      }),
+    );
+    expect(loadBasics("d1", 0)).toEqual({ Plains: 3 });
   });
 
   it("forgets a stale split on reading it", () => {

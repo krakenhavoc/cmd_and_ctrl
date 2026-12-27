@@ -29,11 +29,7 @@ func init() {
 		Completeness: CompletenessFull,
 		Targets:      SocB10PestInfestationTargets(),
 		OnResolve: func(item *game.StackItem, ctx *Context) error {
-			for _, id := range LegalTargetCards(item, ctx.Game) {
-				if err := (DestroyTarget{Target: id}).Apply(ctx); err != nil {
-					return err
-				}
-			}
+			ctx.Game.DestroyPermanentsForEffect(LegalTargetCards(item, ctx.Game))
 			return CreateToken{Template: PestToken(), N: 2 * ctx.X()}.Apply(ctx)
 		},
 	})

@@ -597,8 +597,8 @@ func B27OtherArtifactCreaturesYouControl(target *game.Card, _ *game.Game, source
 // Not a CDA — the ability is conditional (CR 604.3a) — so counters
 // and anthems still apply on top.
 func B27DuplicantStatics() []game.StaticAbility {
-	return []game.StaticAbility{
-		{
+	return OnePrintedEffect("As long as a card exiled with this creature is a creature card, this creature has the power, toughness, and creature types of the last creature card exiled with it. It's still a Shapeshifter.",
+		game.StaticAbility{
 			Label:     "This creature has the creature types of the last creature card exiled with it, and is still a Shapeshifter.",
 			Layer:     game.Layer4Type,
 			AppliesTo: SelfOnly,
@@ -607,11 +607,11 @@ func B27DuplicantStatics() []game.StaticAbility {
 			DependsOnExile: true,
 			Apply: func(c *game.Characteristic, _ *game.Card, g *game.Game, source *game.Card) {
 				if exiled, ok := B27LastCreatureCardExiledWith(g, source); ok {
-					c.SetSubtypes(b27CreatureTypesPlusShapeshifter(exiled, source.TextSubtype("Shapeshifter")))
+					c.SetCreatureTypes(b27CreatureTypesPlusShapeshifter(exiled, source.TextSubtype("Shapeshifter")))
 				}
 			},
 		},
-		{
+		game.StaticAbility{
 			Label:     "This creature has the power and toughness of the last creature card exiled with it.",
 			Layer:     game.Layer7PT,
 			SubLayer:  game.SubLayer7B_Set,
@@ -625,5 +625,5 @@ func B27DuplicantStatics() []game.StaticAbility {
 				}
 			},
 		},
-	}
+	)
 }

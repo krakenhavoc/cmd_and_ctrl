@@ -42,7 +42,7 @@ func init() {
 }
 
 func progenitorsIconPromise(g *game.Game, item *game.StackItem) error {
-	chosen := g.NamedTribeOf(item.SourceCardID)
+	chosen := effects.TheChosenType(effects.NewContext(g, item))
 	if chosen == "" {
 		return nil
 	}

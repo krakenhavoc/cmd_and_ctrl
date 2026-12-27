@@ -304,7 +304,7 @@ player other than the defending player reads the defender's name instead of
 | `block_requirement` | the declaration — or the defending player's `pass_priority`, `finish_blocks` or `advance_step` that ends it — would leave a CR 509.1c blocking requirement unobeyed that some legal declaration could obey (#1597, [ADR 0045](decisions/0045-combat-restrictions.md) Decisions 55-58): "blocks each combat if able" (Grand Melee, Razorgrass Screen), Lure's "all creatures able to block this creature do so", "must be blocked if able", "must be blocked by exactly one creature if able". A requirement never beats a restriction, so a Lure'd menace attacker with one potential blocker asks nothing. `card_id` is the creature that could obey it, and the sentence names the requirement and the card that prints it: "Wall One must block Bear if able (Lure).", "Their Wall must block this combat if able (Grand Melee).", "Gaea's Protector must be blocked if able." Only a defender whose declaration is still pending is judged. The creatures owed are on the snapshot as `CardView.must_block` |
 
 | `blocks_declared` | the blocker's controller has already FINISHED declaring blockers this combat (CR 509.1, #1501, [ADR 0045](decisions/0045-combat-restrictions.md) amendment of 2026-10-03): by `finish_blocks`, by passing, or by having no legal block as the step began. The declaration is one turn-based action, so a block after it — on a ninja that entered attacking after the declaration, say — is not part of it. Returned only once every other check has passed, so a block that is illegal anyway reports what is wrong with it (`flying`, `too_few_blockers`, …) rather than its lateness. A pairing the declaration already holds is not re-judged, so repeating it is still a no-op. `card_id` is the blocker. "You have already finished declaring blockers this combat." to the defender, "P2 has already finished declaring blockers this combat." to anyone else |
-| `cant_block_alone` | the declaration would leave a creature that "can't block alone" as the only creature its controller blocks with (CR 506.5, 509.1b, #5396): Toby, Beastie Befriender's Beast. Another blocker of the same player's, on any attacker, makes it legal, so declare that one first or both in one `declare_blockers`; another player's blockers do not count (CR 802.4b). The sentence is "Beast can't block alone: declare another blocker with it." A declaration that completes with it alone anyway (its companion taken back with `remove_from_combat`) takes it out before anything is announced. |
+| `cant_block_alone` | the declaration would leave a creature that "can't block alone" as the only creature its controller blocks with (CR 506.5, 509.1b, #5396): Toby, Beastie Befriender's Beast. Another blocker of the same player's, on any attacker, makes it legal, so declare that one first or both in one `declare_blockers`; another player's blockers do not count (CR 802.4b). In Two-Headed Giant a teammate's do (CR 805.10d, #9159), and the block is accepted while a teammate still declaring could add one; if they finish without it, the creature is taken out. The sentence is "Beast can't block alone: declare another blocker with it.", or "Beast can't block unless another creature on your team also blocks." A declaration that completes with it alone anyway (its companion taken back with `remove_from_combat`) takes it out before anything is announced. |
 
 The tokens are stable once shipped. The addendum reserves more
 (`tapped`, …); each is added to this table in the change that first sends
@@ -2746,8 +2746,25 @@ picked for 10 seconds into the pick. A bot seat picks at once.
 
 ### Closing
 
-When a draft closes (idle, or its last person left) its sockets
-are closed with code 1000 and reason `draft closed`. Do not redial.
+When a draft closes, or a seat's place in it ends, the sockets that lose it
+are closed with code 1000. Do not redial, whatever the reason. The reason
+says which ending it was (#9237):
+
+| Reason | What happened | Is the draft over? |
+|---|---|---|
+| `draft replaced` | its creator created another draft, which ends the first | yes |
+| `draft left` | this seat left, from this tab or another (`POST /draft/{id}/leave`) | only if nobody was left in it |
+| `session revoked` | the sign-in the seat was taken with was withdrawn (sign out everywhere, an admin's revocation, a deleted account) | no |
+| `draft idle` | the idle sweep closed it | yes |
+| `draft closed` | none of the above. Before #9237 it was sent for every ending but a revocation. | not known |
+
+A client treats a reason it does not know as `draft closed`. The web
+client's sentence for each is in `client/src/lib/draftEnding.ts`.
+
+A server that shuts down closes with 1001, as on `/ws`, and a client redials.
+The draft does not come back with the server: the redial is refused, and
+[`GET /draft/{id}`](lobby.md#get-draftidinvitecode) with the seat token
+answers 404 `draft_lost_in_restart`.
 
 ---
 
@@ -3879,6 +3896,23 @@ as it did.
   every view, so no snapshot change. The heuristic credits such a flashback
   only while its life is below the bot's (`Config.DiscardSeesGraveyard`).
 
+## A cast that can't be countered (#9047)
+
+One additive field on `CardView` and on each of its `faces`. A client that
+ignores it behaves exactly as it did.
+
+- **`CardView.cant_be_countered`** (bool, omitted when false) says that the
+  viewer's own cast of this card could not be countered as the board stands:
+  the card's own text, a permanent's static ("Creature spells you cast can't
+  be countered"), or a grant on the player, "the next spell you cast"
+  included. A condition read off the spell on the stack (Banefire's X) and
+  the mana that pays for it (Cavern of Souls) are not known before the cast,
+  and leave it out. It is one seat's answer, so no other viewer reads it, a
+  face-down card never carries it, and a land has none. On the stack
+  `StackItemView.cant_be_countered` is the answer. Computed on every view,
+  never stored, so no snapshot change. The heuristic bot reads it under a
+  Chalice of the Void (`Config.ReadsManaValueCounters`).
+
 ## A hand card's jump-start and retrace costs, and a graveyard's dredge (#6639, #6900)
 
 Three additive fields on `CardView`. A client that ignores them behaves
@@ -4954,6 +4988,8 @@ Every field is omitted when zero.
 | `landfall_payoff` | on a triggered row: it pays out whenever a land enters under its controller's control; see below ([#3072](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3072)) | Tatyova, Benthic Druid |
 | `creature_enter_payoff` | on a triggered row: it pays out whenever a creature enters under its controller's control; the same fields as `landfall_payoff`, per creature (#3165), and `creature_subtype`; one with no amount pays what the row's own `targets` declare (Coercive Recruiter's `threatens`, #7317) | Purphoros, God of the Forge |
 | `life_gain_payoff` | on a triggered row: it pays out whenever its controller gains life; the same fields as `landfall_payoff`, per life-gain event, not per point (CR 119.9), and never `life_gain` (#4979) | Heliod, Sun-Crowned |
+| `target_punish` | on a triggered row: what it takes from a player when a permanent becomes the target of a spell or ability; see below ([#9045](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9045)). Not an amount: `Priced` ignores it | Giggling Skitterspike |
+| `counters_mana_value` | on a triggered row that counters each spell cast, by any player, of one mana value: where that number is read. `source_charge_counters` is the `charge` count in the source's `counters` ([#9047](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9047)). Not an amount | Chalice of the Void |
 | `fires` | on a triggered row: how often it fires, once per event: `your_upkeep`, `opponent_upkeep` (each upkeep of each opponent of its controller, [#7617](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7617): Sheoldred, Whispering One), `each_upkeep` (every player's upkeep, #7617: Woebringer Demon), `your_first_main` (the beginning of its controller's first main phase, [#7654](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7654): Black Market Connections), `opponent_draw` (each card an opponent draws), `opponent_second_draw` (each opponent's second card in a turn, [#7974](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7974): Faerie Mastermind), `combat_damage_to_player` (each player its controller's creatures deal combat damage to), `creature_enters`, `life_gain`, `self_attacks` (each time its source attacks, [#6608](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6608)), `you_attack`, `you_attack_player` (once for each player its controller attacks, [#7638](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7638): Horizon Explorer), `self_dies` (once, when its source dies, [#6712](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6712): Kokusho, the Evening Star's drain), `self_leaves` (once, when its source leaves the battlefield by any way, [#7737](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7737): Reveillark's return), `creature_attacks` (each creature its controller attacks with, [#6724](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6724): Hellrider) `player_attacks` (once each combat any player attacks with at least `attackers_at_least` creatures, [#6922](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6922): Aurelia, the Law Above), `counters_on_self` (each time one or more +1/+1 counters are put on its source, [#7618](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7618): Herd Baloth's Beast), `you_surveil` (each time its controller surveils, [#7150](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7150): Dimir Spybug's counter), `your_combat` (once at the beginning of combat on its controller's turn, [#6809](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6809): Hakbal of the Surging Soul's explore), `your_end_step` (once at the beginning of each of its controller's end steps, [#7331](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7331): Mirko's return), `opponent_sacrifice` (each permanent an opponent of its controller sacrifices, [#7023](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7023): Bloodroot Apothecary's poison), `you_draw` (each card its controller draws, #7080: Wizard Class's level 3), `opponent_artifact_dies` (each artifact an opponent controls put into a graveyard from the battlefield, #7080: Party Dude's level 2), `becomes_level` (once, when its Class becomes the level that gates it, [#7080](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7080): Wizard Class's two draws), `you_cast` (each spell of `cast_spells`' kind its controller casts, #7080: Stormchaser's Talent's Otters), `your_nontoken_creature_dies` (each nontoken creature its controller controls that dies, itself included, [#7952](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7952): Phenomenon Investigators' Believe), `opponent_creature_dies` (each creature an opponent of its controller controls that dies, [#7477](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7477): Yahenni, Undying Partisan; Sangromancer's `life_gain` 3, [#7692](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7692)), `opponent_nontoken_creature_dies` (each nontoken creature an opponent of its controller controls that dies, [#8305](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8305): Overseer of the Damned's 2/2 Zombie), `nontoken_creature_dies` (each nontoken creature that dies, whoever controls it; such a row may declare `controller_loses_life`, what one death costs its controller, [#8441](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8441): Life Insurance), `opponent_search` (each time an opponent of its controller searches their own library, [#6696](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6696): Archivist of Oghma), `host_attacks` (the creature its source is attached to attacks, [#8338](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8338): Delver's Torch), `self_damaged` (its source is dealt damage, #8338: Zalto, Fire Giant Duke), `self_untaps` (its source untaps, #8338: Immovable Rod), `your_creature_card_binned` (each creature card put into its controller's graveyard from anywhere, #8338: Sefris of the Hidden Ways), `you_sacrifice_clue` (each Clue its controller sacrifices, #8338: Thorough Investigation), `your_card_binned` (each card of `fires_subtype`, no token, put into its controller's graveyard from anywhere, [#8698](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8698): Yuma, Proud Protector's Deserts) or `opponent_loses_life` (each life loss of an opponent of its controller, damage included, [#8011](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8011): Exquisite Blood). The row's other fields are what one firing does. Not an amount: `Priced` ignores it ([ADR 0241](decisions/0241-how-often-a-trigger-fires.md), #6595) | Thopter Spy Network |
 | `attackers_at_least` | on a `player_attacks` row: how many creatures a player must attack with to fire it (#6922). Not an amount | Aurelia, the Law Above's 3 and 5 |
 | `fires_if` | on a triggered row that only ventures: what a firing also needs. `creature_died` (a creature died this turn), `land_entered` (its controller had a land enter this turn) or `pack_tactics` (its controller attacked with total power 6 or greater) ([#8338](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8338)). Not an amount | Zombie Ogre `"creature_died"` |
@@ -4971,7 +5007,8 @@ Every field is omitted when zero.
 | `reflects_damage_of` | on a triggered row: each creature of this subtype its controller controls deals the damage it is dealt to any target that isn't one (#6610). Not an amount | Wrathful Raptors `dinosaur` |
 | `player_sacrifices` | on an `opponent_upkeep` or `each_upkeep` row: the player whose upkeep it is sacrifices one permanent of this kind, their choice (#7617). Only `"creature"` so far; an edict on a narrower class declares nothing. Not an amount | Sheoldred, Whispering One |
 | `each_player_sacrifices_x` | on a cast trigger with `answers` `remove`: each player, its controller among them, sacrifices the X its source was cast for, permanents of this kind of their own choice (#8951). Only `"creature"` so far. Not an amount | Gluttonous Hellkite |
-| `enchanted_player_draws` | on an Aura that enchants a player, beside `aura`: on each of that player's turns they and the Aura's controller each draw this many cards (#9072). `Priced` ignores it | Tenuous Truce 1 |
+| `enchanted_player_draws` | on an Aura that enchants a player, beside `aura`: on each of that player's turns they and the Aura's controller each draw this many cards (#9072); beside `aura` `benefit` only that player draws ([#9157](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9157)). `Priced` ignores it | Tenuous Truce 1, Shadow of the Second Sun 1 |
+| `enchanted_player_upkeeps` | on an Aura that enchants a player, beside `aura` `benefit`: that player gets this many more upkeep steps on each of their turns (#9157). `Priced` ignores it | Paradox Haze 1 |
 | `counters_per_sacrificed` | beside `each_player_sacrifices_x`: its source enters with this many +1/+1 counters for each permanent so sacrificed, whoever sacrificed it (#8951). `Priced` ignores it | Gluttonous Hellkite 2 |
 | `sacrificed_without` | on a triggered row: its source is sacrificed while its controller controls no other permanent whose type line has all these words, space separated and lowercase (#7617). Needs no `fires`. Not an amount | Covetous Dragon `"artifact"`, Dandân `"island"`, Ronom Serpent `"snow land"` |
 | `own_return_draws` | on a triggered row with `fires`: one firing lets its controller return one nonland permanent they own to their hand, and they draw this many cards only if they do (#7952). Never counted in `draws`; `Priced` ignores it | Phenomenon Investigators' Doubt 1 |
@@ -5269,6 +5306,28 @@ controller for each land, as printed amounts:
 A payoff conditioned on the lands (Field of the Dead) declares none. It
 rides on `ability_rows[i].purpose` like `discard_payoff`.
 
+`target_punish` (#9045) is what a "becomes the target of a spell or
+ability" trigger takes. It is an event of its own, so it stands beside
+`fires` on a row that has both (Giggling Skitterspike's attack). One of the
+first three fields is set. Ward is not one: its cost is read off the row's
+label.
+
+- `damage`: a printed amount of damage (Bonecrusher Giant 2).
+- `damage_source_power`: damage equal to the source's power (Giggling
+  Skitterspike).
+- `life_loss`: a printed life loss (Forsaken Wastes 5).
+- `hits`: who takes it. `targeter` is the controller of the spell or
+  ability, `each_opponent` each opponent of the row's controller,
+  `any_target` a target its controller picks (Livewire Lash), and
+  `controller` the row's own controller (Tethered Skirge).
+- `watches`: whose becoming a target fires it, absent for the source itself.
+  `your_dragons` is each Dragon its controller controls (Thunderbreak
+  Regent), `you_or_your_permanents` its controller and everything they
+  control, once for each spell or ability (Leyline of Combustion).
+- `spells_only`: an ability that targets it doesn't fire it.
+- `opponents_only`: only a spell or ability an opponent of its controller
+  controls fires it.
+
 Where it rides:
 
 - **`CardView.purpose`**: the spell's resolution, or a permanent's
@@ -5429,6 +5488,9 @@ opponent.
 | `extra_turns` | extra turns the target player takes after this one (CR 500.7); a bot aims it at itself ([ADR 0188](decisions/0188-skipped-turns-and-turn-bound-effects.md) Decision 10, #3566) | Time Warp 1, Time Stretch 2 |
 | `tokens` | tokens the target player creates | Prismari Command's Treasure 1 |
 | `life_gain` | life the target player gains | |
+| `life_gain_per_x` | life the target player gains for each point of the announced X (#9157); `life_gain` is then absent | Stream of Life 1, Heliod's Intervention 2 |
+| `life_gain_per_creature` | life the target player gains for each creature on the battlefield, whoever controls it (#9157); `life_gain` is then absent | Congregate 2 |
+| `untaps_basics` | the target player untaps all basic lands they control (#9157) | Early Harvest |
 | `life_loss` | life the target player loses (not damage) | Sign in Blood 2 |
 | `life_loss_per_controlled` | the target player loses 1 life for each permanent of this lowercase subtype the row's controller controls, counted as it resolves ([#7584](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7584)); `life_loss` is then absent | Ishkanah, Grafwidow `"spider"` |
 | `damage` | damage dealt to the target, player or permanent | Lightning Bolt 3 |

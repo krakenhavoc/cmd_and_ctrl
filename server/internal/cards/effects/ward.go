@@ -804,11 +804,7 @@ func wardSacrificePickLeg(sac WardSacrificeCost, n int) game.ChooseCardsFunc {
 		if !wardSacrificePickComplete(g, r.Chooser, sac, r.Picked, n) {
 			return WardCounter(g, targetingItem)
 		}
-		for _, id := range r.Picked {
-			if err := g.SacrificePermanentForEffect(id); err != nil {
-				return err
-			}
-		}
+		g.SacrificeAllForEffect(uuid.Nil, r.Picked)
 		return nil
 	}
 }

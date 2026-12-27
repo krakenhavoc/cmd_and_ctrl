@@ -79,6 +79,7 @@ var malikChosen = effects.VoteResultThen("vote/malik-grim-manipulator", func(ctx
 	if len(r.Carry) > 0 {
 		victim = r.Carry[0]
 	}
+	var ids []uuid.UUID
 	for i := range r.Options {
 		if r.Votes(i) == 0 {
 			continue
@@ -91,9 +92,8 @@ var malikChosen = effects.VoteResultThen("vote/malik-grim-manipulator", func(ctx
 		if !ok || c.Controller != victim || !effects.OnBattlefield(ctx.Game, id) {
 			continue
 		}
-		if err := ctx.Game.SacrificePermanentForEffect(id); err != nil {
-			return err
-		}
+		ids = append(ids, id)
 	}
+	ctx.Game.SacrificeAllForEffect(uuid.Nil, ids)
 	return nil
 })

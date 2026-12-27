@@ -27,9 +27,8 @@ import (
 // card and has no claim on the old one (CR 607.2a, CR 400.7).
 //
 // A hidden LAND is played during the resolution with the turn's land
-// drop (CR 608.2g, CR 305.2a); a hidden SPELL is a {0} grant cast
-// afterwards (ADR 0091), which may wait until later in the turn
-// (HiddenPlayCaveat) — see PlayHiddenCard.
+// drop (CR 608.2g, CR 305.2a); a hidden SPELL is offered as a free cast
+// during it, or stays hidden (ADR 0091) — see PlayHiddenCard.
 
 type hideawayLand struct {
 	oracle string
@@ -73,8 +72,7 @@ func init() {
 		Register(Spec{
 			OracleID:     land.oracle,
 			Name:         land.name,
-			Completeness: CompletenessCaveats,
-			Caveats:      []string{HiddenPlayCaveat},
+			Completeness: CompletenessFull,
 			Replacements: []game.ReplacementEffect{SelfEntersTapped()},
 			Triggered:    []game.TriggeredAbility{Hideaway(land.name, 4)},
 			ManaAbilities: []ManaAbility{{

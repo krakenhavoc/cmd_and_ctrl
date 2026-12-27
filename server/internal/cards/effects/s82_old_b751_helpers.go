@@ -46,14 +46,14 @@ func OldB751SearchForTheNameOf(ctx *Context, card, name string) error {
 // on disk.
 var OldB751ReturnTheObjectsToHandsBody = game.SimpleDelayedBody("s82-old-b751/return-the-objects-to-hands", func(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
+	var ids []uuid.UUID
 	for _, obj := range item.Params.Objects {
 		if !OnBattlefield(g, obj.ID) || g.ObjectEpochForEffect(obj.ID) != obj.Epoch {
 			continue
 		}
-		if err := (BounceToHand{Target: obj.ID}).Apply(ctx); err != nil {
-			return err
-		}
+		ids = append(ids, obj.ID)
 	}
+	ctx.Game.BounceCardsToHandForEffect(ids)
 	return nil
 })
 

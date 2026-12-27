@@ -106,6 +106,9 @@ Space.
 Enter is not bound at all, and Escape, Enter, Tab, Shift+Tab and Shift+Enter are in
 `RESERVED_CHORDS`: not shipped as a default, and refused by the rebinding UI.
 
+*Amended 2026-12-27 (#9298, owner decision).* Escape closes the game log, and last: a
+dialog, a popup, a card's zoom or a prompt's Cancel takes the key before it.
+
 Key auto-repeat never fires an action. Holding Space passes one priority window.
 
 ### 6. Persist overrides, never a materialised map

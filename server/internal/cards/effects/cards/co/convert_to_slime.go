@@ -38,6 +38,8 @@ func init() {
 		Purpose: game.Purpose{Answers: game.AnswerRemove},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			total := 0
+			var doomed []game.Card
+			var ids []uuid.UUID
 			seen := map[uuid.UUID]bool{}
 			for slot := 0; slot < 3; slot++ {
 				t, ok := ctx.ClauseTarget(slot)
@@ -49,10 +51,12 @@ func init() {
 				if !found {
 					continue
 				}
-				if err := (effects.DestroyTarget{Target: t.ID}).Apply(ctx); err != nil {
-					return err
-				}
-				if z := ctx.Game.FindCardZoneForEffect(t.ID); z != nil && (z.Kind == game.ZoneGraveyard || z.Kind == game.ZoneCommand) {
+				doomed = append(doomed, card)
+				ids = append(ids, t.ID)
+			}
+			ctx.Game.DestroyPermanentsForEffect(ids)
+			for _, card := range doomed {
+				if z := ctx.Game.FindCardZoneForEffect(card.InstanceID); z != nil && (z.Kind == game.ZoneGraveyard || z.Kind == game.ZoneCommand) {
 					total += card.ManaValue()
 				}
 			}

@@ -32,11 +32,7 @@ func TrialBounceBlockersAndBlocked(item *game.StackItem, ctx *Context) error {
 			ids = append(ids, c.InstanceID)
 		}
 	}
-	for _, c := range ids {
-		if err := (BounceToHand{Target: c}).Apply(ctx.AsGroupMember()); err != nil {
-			return err
-		}
-	}
+	ctx.Game.BounceCardsToHandForEffect(ids)
 	return nil
 }
 

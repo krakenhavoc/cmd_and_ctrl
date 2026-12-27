@@ -47,11 +47,7 @@ func init() {
 				for _, c := range effects.MatchingBattlefield(ctx, effects.And(effects.YouControl(), effects.IsTokenPredicate(), effects.HasSubtype("Synth"))) {
 					ids = append(ids, c.InstanceID)
 				}
-				for _, id := range ids {
-					if err := (effects.ExileTarget{Target: id}).Apply(ctx); err != nil {
-						return err
-					}
-				}
+				ctx.Game.ExileCardsForEffect(ids)
 				return nil
 			}),
 		},

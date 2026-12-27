@@ -29,6 +29,6 @@ func init() {
 		Targets:      effects.EnchantLand(effects.HasSubtype("Mountain")),
 		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Static: append(effects.S82OldB100AnimateAttachedLand("R", "Giant", 7, 7),
-			effects.GrantToAttached("haste")),
+			effects.ContinuesFromEarlierLayer(effects.GrantToAttached("haste"))),
 	})
 }

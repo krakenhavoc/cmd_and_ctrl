@@ -28,9 +28,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"first strike"},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.AtYourEndStep("King Kynaios of Meletis — you and target opponent each draw a card",
+			effects.TriggerWithPurpose(effects.Targeting(effects.AtYourEndStep("King Kynaios of Meletis — you and target opponent each draw a card",
 				effects.YouAndTargetOpponentEachDraw()),
-				effects.TargetPlayer("target opponent", effects.Opponent())),
+				effects.TargetPlayer("target opponent", effects.Opponent())), effects.ForTargets(game.TargetPurpose{Slot: 0, Draws: 1})),
 		},
 	})
 }

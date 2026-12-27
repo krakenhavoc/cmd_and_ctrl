@@ -24,6 +24,8 @@ func TestTriggerFrequencyDeclarations(t *testing.T) {
 		var out []game.Purpose
 		for _, tr := range spec.Triggered {
 			if tr.Purpose.Fires != "" {
+				// #9045: a pointer; TestTargetPunishDeclarations pins it.
+				tr.Purpose.TargetPunish = nil
 				out = append(out, tr.Purpose)
 			}
 		}

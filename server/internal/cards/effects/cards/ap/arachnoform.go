@@ -20,15 +20,15 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
 		Purpose:      game.Purpose{Aura: game.AuraBenefit},
-		Static: []game.StaticAbility{
+		Static: effects.OnePrintedEffect("Enchanted creature gets +2/+2, has reach, and is every creature type.",
 			effects.PumpAttached(2, 2),
 			effects.GrantToAttached("reach"),
-			{
+			game.StaticAbility{
 				Label:     "Enchanted creature is every creature type.",
 				Layer:     game.Layer4Type,
 				AppliesTo: effects.AttachedToSource,
 				Apply:     effects.ApplyAllCreatureTypes,
 			},
-		},
+		),
 	})
 }

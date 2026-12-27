@@ -28,8 +28,8 @@ func init() {
 			effects.InterveningIf(effects.CondBoard{
 				Name: "enchanted creature is untapped",
 				Test: func(ctx *effects.Context) bool {
-					aura, ok := ctx.Game.LookupCardForEffect(ctx.Source())
-					return ok && effects.S82OldB100EnchantedUntapped(ctx.Game, &aura)
+					host := effects.LastAttachedHost(ctx.Game, ctx.Item)
+					return host != nil && !host.Tapped
 				},
 			}, effects.On(game.EventStepBegan, effects.AllOf(effects.StepBegan(game.StepUpkeep, false),
 				func(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {

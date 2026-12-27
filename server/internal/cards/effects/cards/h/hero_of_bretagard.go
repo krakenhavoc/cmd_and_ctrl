@@ -27,6 +27,10 @@ import (
 //
 // No simplification.
 func init() {
+	const (
+		angel = "As long as this creature has five or more counters on it, it has flying and is an Angel in addition to its other types."
+		god   = "As long as this creature has ten or more counters on it, it has indestructible and is a God in addition to its other types."
+	)
 	effects.Register(effects.Spec{
 		OracleID:     "83f1408e-8270-49b4-9d3f-eacfd3645543",
 		Name:         "Hero of Bretagard",
@@ -49,12 +53,10 @@ func init() {
 				return effects.AddCounter{Target: item.SourceCardID, Kind: game.CounterPlusOne, N: n}.Apply(effects.NewContext(g, item))
 			},
 		}},
-		Static: []game.StaticAbility{
-			heroOfBretagardType("Angel", 5, "As long as this creature has five or more counters on it, it is an Angel in addition to its other types."),
-			heroOfBretagardKeyword("flying", 5, "As long as this creature has five or more counters on it, it has flying."),
-			heroOfBretagardType("God", 10, "As long as this creature has ten or more counters on it, it is a God in addition to its other types."),
-			heroOfBretagardKeyword("indestructible", 10, "As long as this creature has ten or more counters on it, it has indestructible."),
-		},
+		Static: append(
+			effects.OnePrintedEffect(angel, heroOfBretagardType("Angel", 5, angel), heroOfBretagardKeyword("flying", 5, angel)),
+			effects.OnePrintedEffect(god, heroOfBretagardType("God", 10, god), heroOfBretagardKeyword("indestructible", 10, god))...,
+		),
 	})
 }
 

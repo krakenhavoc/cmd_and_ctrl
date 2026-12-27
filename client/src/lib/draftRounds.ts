@@ -39,12 +39,15 @@ export function matchLengthName(bestOf: number | undefined): string {
   return bestOf === 3 ? "Best of three" : "Best of one";
 }
 
-/** One line for one match, as everyone at the draft may read it. */
-export function matchLine(view: Pick<DraftView, "players">, m: DraftMatch): string {
+/**
+ * One line for one match, as everyone at the draft may read it. `ended` is
+ * a page whose draft has ended: it hears no more results.
+ */
+export function matchLine(view: Pick<DraftView, "players">, m: DraftMatch, ended = false): string {
   const a = seatName(view, m.a);
   if (m.bye || m.b === undefined) return `${a} sits this round out`;
   const b = seatName(view, m.b);
-  if (!m.done) return `${a} against ${b}: playing`;
+  if (!m.done) return `${a} against ${b}: ${ended ? "no result here" : "playing"}`;
   const score = `${m.wins_a}–${m.wins_b}`;
   const how = m.coin ? ", decided by a coin toss" : "";
   if (m.winner === undefined) return `${a} and ${b} drew ${score}${how}`;

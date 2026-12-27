@@ -50,11 +50,11 @@ func init() {
 			Triggered: []game.TriggeredAbility{attack},
 			Text:      "Whenever this creature attacks, exile up to one target instant or sorcery card from defending player's graveyard. If you do, copy it. You may cast the copy by paying {3} rather than paying its mana cost.",
 		}},
-		Static: []game.StaticAbility{
+		Static: effects.OnePrintedEffect("Equipped creature gets +0/+2, is a Wizard in addition to its other types, and has \"Whenever this creature attacks, exile up to one target instant or sorcery card from defending player's graveyard. If you do, copy it. You may cast the copy by paying {3} rather than paying its mana cost.\"",
 			effects.PumpAttached(0, 2),
 			effects.AttachedIsAlso("Wizard"),
 			effects.GrantAbilitiesToAttached(grantKey),
-		},
+		),
 		Triggered: []game.TriggeredAbility{effects.JobSelect("Blue Mage's Cane")},
 		Activated: []effects.ActivatedAbility{effects.EquipAbility("{2}")},
 	})

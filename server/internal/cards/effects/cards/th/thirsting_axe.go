@@ -29,20 +29,18 @@ func init() {
 		Static:       []game.StaticAbility{effects.PumpAttached(4, 0)},
 		Triggered: []game.TriggeredAbility{
 			effects.InterveningIf(effects.CondBoard{Name: "equipped creature didn't deal combat damage to a creature this turn", Test: func(ctx *effects.Context) bool {
-				axe, ok := ctx.Game.LookupCardForEffect(ctx.Source())
-				return ok && equippedCreatureIdle(ctx.Game, &axe)
+				return creatureIdle(ctx.Game, effects.LastAttachedHost(ctx.Game, ctx.Item))
 			}}, effects.On(game.EventBeginEndStep, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return ev.Actor == source.Controller && equippedCreatureIdle(g, source)
+				return ev.Actor == source.Controller && creatureIdle(g, g.AttachedHostOf(source))
 			}, "Thirsting Axe — sacrifice equipped creature", sacrificeEquippedCreature)),
 		},
 		Activated: []effects.ActivatedAbility{effects.EquipAbility("{2}")},
 	})
 }
 
-// equippedCreatureIdle: a creature is attached to `axe` and it has dealt no
-// combat damage to a creature this turn.
-func equippedCreatureIdle(g *game.Game, axe *game.Card) bool {
-	host := g.AttachedHostOf(axe)
+// creatureIdle: there is an equipped creature and it has dealt no combat damage
+// to a creature this turn.
+func creatureIdle(g *game.Game, host *game.Card) bool {
 	if host == nil {
 		return false
 	}
@@ -56,15 +54,12 @@ func equippedCreatureIdle(g *game.Game, axe *game.Card) bool {
 	return true
 }
 
-// sacrificeEquippedCreature sacrifices the creature the source is attached to.
+// sacrificeEquippedCreature sacrifices the creature the Axe is, or last was,
+// attached to.
 func sacrificeEquippedCreature(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
-	axe, ok := g.LookupCardForEffect(ctx.Source())
-	if !ok {
-		return nil
-	}
-	host := g.AttachedHostOf(&axe)
-	if host == nil || !equippedCreatureIdle(g, &axe) { // CR 603.4: checked again on resolution
+	host := effects.LastAttachedHost(g, item)
+	if !creatureIdle(g, host) { // CR 603.4: checked again on resolution
 		return nil
 	}
 	return effects.SacrificePermanent{Target: host.InstanceID}.Apply(ctx)

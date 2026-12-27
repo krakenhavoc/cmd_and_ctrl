@@ -30,8 +30,8 @@ func init() {
 			WheneverAnotherCreatureEntersUnderYourControl("Skyknight Squire — put a +1/+1 counter on this creature",
 				Do(CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
 		},
-		Static: []game.StaticAbility{
-			{
+		Static: OnePrintedEffect("As long as this creature has three or more +1/+1 counters on it, it has flying and is a Knight in addition to its other types.",
+			game.StaticAbility{
 				Label:            "As long as this creature has three or more +1/+1 counters on it, it is a Knight in addition to its other types.",
 				Layer:            game.Layer4Type,
 				AppliesTo:        SkyknightSquireHasThreeCounters,
@@ -42,7 +42,7 @@ func init() {
 					}
 				},
 			},
-			{
+			game.StaticAbility{
 				Label:            "As long as this creature has three or more +1/+1 counters on it, it has flying.",
 				Layer:            game.Layer6Ability,
 				AppliesTo:        SkyknightSquireHasThreeCounters,
@@ -51,7 +51,7 @@ func init() {
 					c.Abilities = game.AppendKeywordAbility(c.Abilities, "flying")
 				},
 			},
-		},
+		),
 	})
 }
 

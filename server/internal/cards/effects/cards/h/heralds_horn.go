@@ -66,7 +66,7 @@ func init() {
 // take it.
 func heraldsHornUpkeep(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
-	tribe := g.NamedTribeOf(item.SourceCardID)
+	tribe := effects.TheChosenType(ctx)
 	looked := g.LookAtTopOfLibraryForEffect(item.Controller, 1)
 	if tribe == "" || len(looked) == 0 {
 		return nil

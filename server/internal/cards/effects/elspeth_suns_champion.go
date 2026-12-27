@@ -1,6 +1,8 @@
 package effects
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
@@ -77,17 +79,13 @@ func init() {
 					// the slice this would otherwise be walking, and
 					// the power that matters is the power at
 					// resolution, before anything has died.
-					var doomed []game.Card
+					var doomed []uuid.UUID
 					for _, c := range g.BattlefieldCardsForEffect() {
 						if c.IsCreature() && c.CurrentPower() >= 4 {
-							doomed = append(doomed, c)
+							doomed = append(doomed, c.InstanceID)
 						}
 					}
-					for _, c := range doomed {
-						if err := (DestroyTarget{Target: c.InstanceID}).Apply(ctx.AsGroupMember()); err != nil {
-							return err
-						}
-					}
+					ctx.Game.DestroyPermanentsForEffect(doomed)
 					return nil
 				},
 			},

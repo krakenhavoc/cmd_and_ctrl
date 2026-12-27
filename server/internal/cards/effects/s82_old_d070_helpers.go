@@ -128,14 +128,10 @@ func oldD070CostSymbols(cost string) []string {
 
 // OldD070AddManaEqualToEnchantedCost is Elemental Resonance's effect: the
 // Aura's controller adds mana equal to the mana cost of the permanent it
-// enchants, read as the trigger resolves (a permanent that is no longer there,
-// or has no mana cost, gives nothing).
+// enchants or, once the Aura has left, last enchanted (CR 608.2h, #9113). A
+// permanent that is no longer there, or has no mana cost, gives nothing.
 func OldD070AddManaEqualToEnchantedCost(g *game.Game, item *game.StackItem) error {
-	aura, ok := g.LookupCardForEffect(item.SourceCardID)
-	if !ok || !OnBattlefield(g, item.SourceCardID) {
-		return nil
-	}
-	host := g.AttachedHostOf(&aura)
+	host := LastAttachedHost(g, item)
 	if host == nil {
 		return nil
 	}

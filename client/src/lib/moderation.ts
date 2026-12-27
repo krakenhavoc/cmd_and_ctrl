@@ -136,6 +136,12 @@ export function spectatorErrorMessage(err: unknown): string {
   return "Couldn't remove the spectator. Try again.";
 }
 
+/** The sentence for a failed read of who is watching. */
+export function spectatorListErrorMessage(err: unknown): string {
+  if (err instanceof LobbyApiError) return err.message;
+  return "Couldn't load who's watching. Try again.";
+}
+
 // --- the block list and the unblock (#3113) -----------------------------
 
 export const BLOCK_LIST_TITLE = "Blocked from this table";

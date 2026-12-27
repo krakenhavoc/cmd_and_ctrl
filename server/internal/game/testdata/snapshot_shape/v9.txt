@@ -1189,6 +1189,8 @@ battlefield.owner	custom(uuid.UUID)
 blockDeclarationClosed	bool
 blocksDeclared	map:array
 blocksDeclared{}	bool
+blocksHeld	map:array
+blocksHeld{}	bool
 combatHadAttackers	bool
 continuations	object
 continuations.choiceResumeFrames	number:int

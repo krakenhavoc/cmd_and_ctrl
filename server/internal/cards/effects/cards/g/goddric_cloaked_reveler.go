@@ -65,9 +65,6 @@ func init() {
 			}},
 			Text: "{R}: Dragons you control get +1/+0 until end of turn.",
 		}},
-		Static: []game.StaticAbility{
-			typeStatic, ptStatic, flying,
-			effects.Labelled(effects.GrantAbilities(celebrating, grantKey), label),
-		},
+		Static: effects.OnePrintedEffect(label, typeStatic, ptStatic, flying, effects.GrantAbilities(celebrating, grantKey)),
 	})
 }

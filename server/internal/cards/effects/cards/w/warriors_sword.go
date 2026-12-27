@@ -23,10 +23,10 @@ func init() {
 		OracleID:     "a339961e-3555-467f-a4f8-c5eaac7e7ed1",
 		Name:         "Warrior's Sword",
 		Completeness: effects.CompletenessFull,
-		Static: []game.StaticAbility{
+		Static: effects.OnePrintedEffect("Equipped creature gets +3/+2 and is a Warrior in addition to its other types.",
 			effects.PumpAttached(3, 2),
 			effects.AttachedIsAlso("Warrior"),
-		},
+		),
 		Triggered: []game.TriggeredAbility{effects.JobSelect("Warrior's Sword")},
 		Activated: []effects.ActivatedAbility{effects.EquipAbility("{5}")},
 	})

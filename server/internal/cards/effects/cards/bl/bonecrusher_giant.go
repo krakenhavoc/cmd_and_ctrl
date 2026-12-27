@@ -75,6 +75,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{{
 			Watches:   []game.EventKind{game.EventBecomesTarget},
 			AppliesTo: effects.SelfTargetedByASpell,
+			Purpose:   game.Purpose{TargetPunish: &game.TargetPunish{Damage: 2, Hits: game.PunishTargeter, SpellsOnly: true}},
 			// "THAT SPELL'S CONTROLLER" is Event.Actor, captured in
 			// Build rather than looked up in the effect. The trigger
 			// is harvested at announce (CR 601.2c) and resolves later,

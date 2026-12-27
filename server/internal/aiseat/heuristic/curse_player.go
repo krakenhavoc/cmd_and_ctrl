@@ -82,6 +82,9 @@ func (p *Policy) curseAtSelf(st *state, card *protocol.CardView, targets []targe
 	if !p.cfg.CursePicksLastingSeat || !cursesPlayer(card, targets) {
 		return false
 	}
+	if p.cfg.GiftsPickWhoGains && helpsEnchantedPlayer(card, targets) {
+		return false // #9157: no Curse (gift_to_player.go)
+	}
 	for _, t := range targets {
 		if t.Kind == "player" && t.ID == st.me {
 			return true

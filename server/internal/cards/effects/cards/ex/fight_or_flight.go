@@ -13,9 +13,9 @@ import (
 //	 creatures that player controls into two piles. Only creatures in the
 //	 pile of their choice can attack this turn."
 //
-// Fight or Flight's controller separates the active opponent's creatures
-// (an empty pile is legal, CR 700.3d), and that opponent chooses the pile
-// that may attack. The restriction is read live (CR 611.2c): "can't attack"
+// Fight or Flight's controller separates the creatures of the opponent the
+// event names (CR 805.4d; an empty pile is legal, CR 700.3d), and that
+// opponent chooses the pile that may attack. The restriction is read live (CR 611.2c): "can't attack"
 // on every creature outside the chosen pile, so one that arrives later this
 // turn can't attack either, and a pile creature that left and came back is
 // a new object (CR 400.7). An opponent with no creatures is asked nothing.
@@ -27,7 +27,7 @@ func init() {
 		Name:         "Fight or Flight",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventStepBegan, effects.AllOf(effects.StepBegan(game.StepBeginCombat, false), effects.ByAnOpponent),
+			effects.AtBeginningOfThatPlayersCombat(effects.ByAnOpponent,
 				"Fight or Flight — separate that player's creatures into two piles; only creatures in the pile of their choice can attack this turn",
 				fightOrFlightSeparate),
 		},

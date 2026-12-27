@@ -347,13 +347,8 @@ func B26ReturnFirstLegalGraveyardTargetToBattlefield(g *game.Game, item *game.St
 	return nil
 }
 
-// b26SourceOnBattlefieldUntapped reports whether the item's source is
-// still on the battlefield and untapped — Genesis Chamber's
-// intervening-if, re-run at resolution.
-func B26SourceOnBattlefieldUntapped(g *game.Game, item *game.StackItem) bool {
-	if z := g.FindCardZoneForEffect(item.SourceCardID); z == nil || z.Kind != game.ZoneBattlefield {
-		return false
-	}
-	c, ok := g.LookupCardForEffect(item.SourceCardID)
-	return ok && !c.Tapped
+// B26SourceUntapped is Genesis Chamber's intervening "if this
+// artifact is untapped" as the ability resolves, CondThisUntapped's reading.
+func B26SourceUntapped(g *game.Game, item *game.StackItem) bool {
+	return CondThisUntapped{}.Holds(NewContext(g, item))
 }

@@ -515,6 +515,14 @@ type PurposeView struct {
 	// whenever its controller gains life, and says what it pays for each
 	// life-gain event (#4979).
 	LifeGainPayoff *LifeGainPayoffView `json:"life_gain_payoff,omitempty"`
+	// TargetPunish is present on a triggered row that takes life from a
+	// player when a permanent becomes the target of a spell or ability, and
+	// says who loses what and which targetings fire it (#9045).
+	TargetPunish *TargetPunishView `json:"target_punish,omitempty"`
+	// CountersManaValue is present on a triggered row that counters each
+	// spell cast whose mana value is a number read off its source (#9047):
+	// "source_charge_counters" (Chalice of the Void).
+	CountersManaValue string `json:"counters_mana_value,omitempty"`
 	// CastPayoff is present on a triggered row that pays out whenever
 	// its controller casts a spell of a kind: what it pays per cast
 	// (#6610).
@@ -1016,8 +1024,13 @@ type PurposeView struct {
 	Aura string `json:"aura,omitempty"`
 	// EnchantedPlayerDraws: on each turn of the player this Aura enchants,
 	// that player and the Aura's controller each draw this many cards
-	// (#9072): Tenuous Truce 1. Priced ignores it.
+	// (#9072): Tenuous Truce 1. Beside aura "benefit" only that player
+	// draws (#9157): Shadow of the Second Sun 1. Priced ignores it.
 	EnchantedPlayerDraws int `json:"enchanted_player_draws,omitempty"`
+	// EnchantedPlayerUpkeeps: the player this Aura enchants gets this many
+	// more upkeep steps on each of their turns (#9157): Paradox Haze 1.
+	// Priced ignores it.
+	EnchantedPlayerUpkeeps int `json:"enchanted_player_upkeeps,omitempty"`
 	// FlashCleanupSacrifice is true on a card that may be cast as though
 	// it had flash and is sacrificed at the next cleanup step when it was
 	// (Necromancy, Lightning Reflexes, #3712). Not an amount, like Aura.
@@ -1095,6 +1108,7 @@ func (p *PurposeView) Priced() bool {
 	// Nor the cards a pact Aura gives the player it enchants, which the
 	// pick of that player reads (#9072, pact_player.go).
 	q.EnchantedPlayerDraws = 0
+	q.EnchantedPlayerUpkeeps = 0
 	// Nor when the row does something (#7573, idle_combat_rows.go).
 	q.NeedsAttackers = false
 	// Nor whose attacker it takes out of combat, which the pick reads
@@ -1204,6 +1218,10 @@ func (p *PurposeView) Priced() bool {
 	q.EntersSteals, q.EntersStealsUpToX, q.DoublesTokens = "", false, false
 	// Nor does a damage doubler's chosen player (#8217, damage_doubler.go).
 	q.DoublesDamageToChosen = false
+	// Nor what targeting a permanent costs, or which casts are countered,
+	// which the bot's own moves read (#9045, target_punish.go; #9047,
+	// chalice_counters.go).
+	q.TargetPunish, q.CountersManaValue = nil, ""
 	// And one that exiles a permanent of each opponent (#7986,
 	// enter_exile_each.go).
 	q.EntersExilesEachOpponent = false
@@ -1441,7 +1459,18 @@ type TargetPurposeView struct {
 	ExtraTurns int `json:"extra_turns,omitempty"`
 	Tokens     int `json:"tokens,omitempty"`
 	LifeGain   int `json:"life_gain,omitempty"`
-	LifeLoss   int `json:"life_loss,omitempty"`
+	// LifeGainPerX: the target player gains this much life for each point
+	// of the spell's or ability's X (#9157, Stream of Life 1); LifeGain is
+	// then absent.
+	LifeGainPerX int `json:"life_gain_per_x,omitempty"`
+	// LifeGainPerCreature: the target player gains this much life for each
+	// creature on the battlefield (#9157, Congregate 2); LifeGain is then
+	// absent.
+	LifeGainPerCreature int `json:"life_gain_per_creature,omitempty"`
+	// UntapsBasics: the target player untaps all basic lands they control
+	// (#9157, Early Harvest).
+	UntapsBasics bool `json:"untaps_basics,omitempty"`
+	LifeLoss     int  `json:"life_loss,omitempty"`
 	// LifeLossPerControlled: the player loses 1 life for each permanent of
 	// this lowercase subtype the row's controller controls (#7584,
 	// Ishkanah, Grafwidow's "spider"); LifeLoss is then absent.
@@ -1904,6 +1933,20 @@ type GraveyardLeavePayoffView struct {
 // LandfallPayoffView's fields. Its life_gain is always absent.
 type LifeGainPayoffView LandfallPayoffView
 
+// TargetPunishView is game.TargetPunish on the wire (#9045). `hits` is
+// "targeter", "each_opponent", "any_target" or "controller"; `watches` is
+// absent for the source itself, else "your_dragons" or
+// "you_or_your_permanents".
+type TargetPunishView struct {
+	Damage            int    `json:"damage,omitempty"`
+	DamageSourcePower bool   `json:"damage_source_power,omitempty"`
+	LifeLoss          int    `json:"life_loss,omitempty"`
+	Hits              string `json:"hits"`
+	Watches           string `json:"watches,omitempty"`
+	SpellsOnly        bool   `json:"spells_only,omitempty"`
+	OpponentsOnly     bool   `json:"opponents_only,omitempty"`
+}
+
 // SelfReturnView is game.SelfReturn on the wire (#7242): `to` is "hand" or
 // "battlefield"; `mana` and `life` are the price of one return, absent
 // for a free one.
@@ -2260,6 +2303,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		PlayerSacrifices:            p.PlayerSacrifices,
 		EachPlayerSacrificesX:       p.EachPlayerSacrificesX,
 		EnchantedPlayerDraws:        p.EnchantedPlayerDraws,
+		EnchantedPlayerUpkeeps:      p.EnchantedPlayerUpkeeps,
 		CountersPerSacrificed:       p.CountersPerSacrificed,
 		SacrificedWithout:           p.SacrificedWithout,
 		SacrificerPoison:            p.SacrificerPoison,
@@ -2371,6 +2415,11 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		pay := LifeGainPayoffView(*g)
 		v.LifeGainPayoff = &pay
 	}
+	if t := p.TargetPunish; t != nil {
+		v.TargetPunish = &TargetPunishView{Damage: t.Damage, DamageSourcePower: t.DamageSourcePower, LifeLoss: t.LifeLoss,
+			Hits: string(t.Hits), Watches: string(t.Watches), SpellsOnly: t.SpellsOnly, OpponentsOnly: t.OpponentsOnly}
+	}
+	v.CountersManaValue = string(p.CountersManaValue)
 	if c := p.CastPayoff; c != nil {
 		v.CastPayoff = &CastPayoffView{Spells: c.Spells, MinManaValue: c.MinManaValue,
 			DamageEachOpponent: c.DamageEachOpponent, LoseLifeEachOpponent: c.LoseLifeEachOpponent,
@@ -2401,7 +2450,8 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		for i, t := range ts {
 			out[i] = TargetPurposeView{
 				Slot: t.Slot, Draws: t.Draws, DrawsIsX: t.DrawsIsX, Discards: t.Discards, ExtraTurns: t.ExtraTurns, Tokens: t.Tokens,
-				LifeGain: t.LifeGain, LifeLoss: t.LifeLoss, Damage: t.Damage, DamageIsX: t.DamageIsX, DamageDividedEvenly: t.DamageDividedEvenly, DamagePerTapped: t.DamagePerTapped, Reanimates: t.Reanimates, LesserPower: t.LesserPower, ReanimatesForTurn: t.ReanimatesForTurn, // #7901
+				LifeGain: t.LifeGain, LifeGainPerX: t.LifeGainPerX, LifeGainPerCreature: t.LifeGainPerCreature, UntapsBasics: t.UntapsBasics, // #9157
+				LifeLoss: t.LifeLoss, Damage: t.Damage, DamageIsX: t.DamageIsX, DamageDividedEvenly: t.DamageDividedEvenly, DamagePerTapped: t.DamagePerTapped, Reanimates: t.Reanimates, LesserPower: t.LesserPower, ReanimatesForTurn: t.ReanimatesForTurn, // #7901
 				Exiles: t.Exiles, ExileGrows: t.ExileGrows,
 				ExileCounterAt: t.ExileCounterAt, // #6763
 				UntilEndOfTurn: string(t.UntilEndOfTurn), Lasting: string(t.Lasting), Bites: t.Bites,

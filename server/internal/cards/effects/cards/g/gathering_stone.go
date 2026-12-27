@@ -61,7 +61,7 @@ func gatheringStoneLook(g *game.Game, item *game.StackItem) error {
 	if !ok {
 		return nil
 	}
-	tribe := g.NamedTribeOf(item.SourceCardID)
+	tribe := effects.TheChosenType(ctx)
 	if tribe != "" && c.HasSubtype(tribe) {
 		return effects.MayChoice{
 			Player:   item.Controller,

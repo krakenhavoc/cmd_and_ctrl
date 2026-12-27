@@ -24,21 +24,21 @@ func init() {
 		OracleID:     "33b1379f-b329-42cd-92ed-4811d44ed8dd",
 		Name:         "Undercover Skrull",
 		Completeness: effects.CompletenessFull,
-		Static: []game.StaticAbility{
-			{
+		Static: effects.OnePrintedEffect("As long as there are two or more creature cards in your graveyard, this creature gets +2/+2 and is all creature types.",
+			game.StaticAbility{
 				Label:     "As long as there are two or more creature cards in your graveyard, this creature gets +2/+2.",
 				Layer:     game.Layer7PT,
 				SubLayer:  game.SubLayer7C_Modify,
 				AppliesTo: skrullTwoCreatureCardsInYourGraveyard,
 				Apply:     effects.PumpBy(2, 2),
 			},
-			{
+			game.StaticAbility{
 				Label:     "As long as there are two or more creature cards in your graveyard, this creature is all creature types.",
 				Layer:     game.Layer4Type,
 				AppliesTo: skrullTwoCreatureCardsInYourGraveyard,
 				Apply:     effects.ApplyAllCreatureTypes,
 			},
-		},
+		),
 		ManaAbilities: []effects.ManaAbility{{
 			Cost:     effects.ManaAbilityCost{Tap: true},
 			Produced: "{W|U|B|R|G}",

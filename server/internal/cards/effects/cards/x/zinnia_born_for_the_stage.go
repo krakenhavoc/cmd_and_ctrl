@@ -19,7 +19,7 @@ import (
 //
 // The attack trigger is the plain blink with an "up to one other" target
 // (CR 608.2b: one that left gets nothing). The second ability is a "may",
-// asked as it resolves: the opponent whose combat it is gains control of
+// asked as it resolves: the opponent the event names ("them", CR 805.4d) gains control of
 // Zinnia until end of turn (layer 2, CR 611.2b), then Zinnia untaps and is
 // goaded by the player who gave it (CR 701.15a), so it must attack and must
 // attack a player other than its giver if able. "Goad them" can only mean
@@ -37,10 +37,7 @@ func init() {
 			effects.Targeting(effects.WheneverThisAttacks("Zinnia, Born for the Stage — exile up to one other target creature, then return it to the battlefield under its owner's control",
 				effects.FlickerFirstLegalTargetUnderOwner),
 				effects.Another(effects.TargetCreature("up to one other target creature")).WithCount(0, 1)),
-			effects.On(game.EventStepBegan, effects.AllOf(effects.StepBegan(game.StepBeginCombat, false),
-				func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-					return effects.ActorIsAnOpponent(ev, source, g)
-				}),
+			effects.AtBeginningOfThatPlayersCombat(effects.ByAnOpponent,
 				"Zinnia, Born for the Stage — you may have the opponent gain control of Zinnia until end of turn; if you do, untap Zinnia and goad it",
 				func(g *game.Game, item *game.StackItem) error {
 					if item.Trigger == nil || !effects.OnBattlefield(g, item.SourceCardID) || effects.SourceIsNewObject(g, item) ||

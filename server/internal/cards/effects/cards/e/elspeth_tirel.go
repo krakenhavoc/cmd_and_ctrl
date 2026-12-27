@@ -1,6 +1,8 @@
 package cardse
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -53,18 +55,14 @@ func init() {
 				Cost:    effects.LoyaltyCost(-5),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
-					var doomed []game.Card
+					var doomed []uuid.UUID
 					for _, c := range g.BattlefieldCardsForEffect() {
 						if c.InstanceID == item.SourceCardID || c.IsLand() || effects.IsToken(c) {
 							continue
 						}
-						doomed = append(doomed, c)
+						doomed = append(doomed, c.InstanceID)
 					}
-					for _, c := range doomed {
-						if err := (effects.DestroyTarget{Target: c.InstanceID}).Apply(ctx.AsGroupMember()); err != nil {
-							return err
-						}
-					}
+					ctx.Game.DestroyPermanentsForEffect(doomed)
 					return nil
 				},
 			},

@@ -169,14 +169,14 @@ var trekB18SacrificeListedObjectsBody = game.DelayedBody("sacrifice/listed-objec
 
 func trekB18SacrificeListedObjects(g *game.Game, item *game.StackItem, p game.EffectParams) error {
 	ctx := NewContext(g, item)
+	var ids []uuid.UUID
 	for _, ref := range p.Objects {
 		c, ok := g.LookupCardForEffect(ref.ID)
 		if !ok || c.ObjectEpoch != ref.Epoch || !OnBattlefield(g, ref.ID) || c.Controller != item.Controller {
 			continue
 		}
-		if err := (SacrificePermanent{Target: ref.ID}).Apply(ctx); err != nil {
-			return err
-		}
+		ids = append(ids, ref.ID)
 	}
+	ctx.Game.SacrificeAllForEffect(uuid.Nil, ids)
 	return nil
 }
