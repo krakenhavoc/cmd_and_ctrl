@@ -189,6 +189,17 @@ func (g *Game) triggerOrderSentenceLocked(w triggerOrderWhy, chooser uuid.UUID) 
 			return "These triggers both ask " + who + " to pay mana."
 		}
 		return "One of these triggers asks " + who + " to pay mana, and another changes what " + they + " can pay with."
+	case TriggerOrderReasonEnergy:
+		who, they := "a player", "they have"
+		if w.player == chooser {
+			who, they = "you", "you have"
+		} else if p := g.playerByIDLocked(w.player); p != nil && p.Name != "" {
+			who = p.Name
+		}
+		if w.both {
+			return "These triggers both ask " + who + " to pay {E}."
+		}
+		return "One of these triggers asks " + who + " to pay {E}, and another changes how much {E} " + they + "."
 	case TriggerOrderReasonDecision:
 		// #8342: the item is described; what can differ is what its
 		// chooser has seen when they answer its "you may".
