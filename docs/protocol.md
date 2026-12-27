@@ -2911,7 +2911,7 @@ would fail.
 | `face` | no | The printed face being cast (ADR 0034). A modal DFC's back face has its own mana cost. Defaults to 0, the front. |
 | `fuse` | no | tap53 (#8344) — `1` (or `true`) for a fused cast of a split card with fuse (ADR 0103, CR 702.102a), as `cast_spell`'s `fuse: true`: both halves' costs (CR 702.102c). Omitted, the preview prices the face asked for alone. Not a boolean is a 400. |
 | `x` | no | Caller-supplied X value for spells with `{X}` in their cost. Defaults to 0. |
-| `x_best` | no | #7578 — `1` asks for `x_best` in the response: the largest X the auto-tapper can pay for from the pool and the untapped sources (`game.AutoTapLargestX`, the same planner as `plan`), under `x_max`, scanning up from 0 to at most 64. The X picker asks once per prompt for its opening number, since it plans the payment once per X. Works on the `ability` branch too. Anything but a boolean is a 400. |
+| `x_best` | no | #7578 — `1` asks for `x_best` in the response: the largest X the auto-tapper can pay for from the pool and the untapped sources (`game.AutoTapLargestX`, the same planner as `plan`), under `x_max`, scanning up from 0 to at most 64. #8888: read for the payment the other params name, so `tap_ids`, `delve_ids` and `waterbend_ids` raise it (`game.AutoTapLargestCastX` where they fold `{X}` into the generic). The X picker asks once per prompt for its opening number, since it plans the payment once per X. Works on the `ability` branch too. Anything but a boolean is a 400. |
 | `optional_best` | no | #7760 — `1` asks for `optional_best` in the response: for each optional cost with a mana part, how many times the auto-tapper can pay it (`game.AutoTapLargestOptionalPayments`, the same pricer and planner as `plan`). The cost picker asks for it while it is open. Cast branch only. Anything but a boolean is a 400. |
 | `ability` | no | Price the card's CR 602 activated ability at this index instead of its cast cost. Every cast-shaped param above is ignored on this branch — an ability is not a cast — except `tap_ids`, which here names the permanents tapped for a TapOthers cost (#1422). #1405: priced by `Game.PriceActivation`, the function `ActivateCatalogAbility` charges, so board activation modifiers (Boom Scholar) and the ability's own cost clause (the channel lands, Dragonfire Blade) are in the plan and the `missing` list. No commander tax. |
 | `targets` | no | #1405 for an `ability`, tap50 (#8213) for a cast — the targets the activation or cast announces, as comma-separated `card:<uuid>` / `player:<uuid>` entries. A price that reads the target (Dragonfire Blade's "{1} less for each color of the creature it targets") is previewed at that target's price. On a cast, a per-target surcharge (strive) is priced for that many targets, and a mana creature the cast targets is planned last (#7926). The "Auto-tap & cast" retry sends the cast payload's card and player targets. Omitted, the no-target price, which is what the activation charges when it names no target and what the X and Phyrexian pickers want, since they open before targeting. Any other kind, or a malformed UUID, is a 400. Slot and mode are not carried; no cost reads them. |
@@ -2939,8 +2939,10 @@ Response shape:
 
 **#7578:** `x_best`, sent only when the request has `x_best=1` and the
 cost has `{X}`, is the largest X the auto-tapper can pay for right now,
-priced like the rest of the response and never above `x_max`. Absent when
-even X = 0 cannot be paid. The X picker opens at it until the player types
+priced like the rest of the response and never above `x_max`. A cost whose
+`{X}` convoke, improvise, waterbend or delve pays part of counts too (#8888),
+at the taps and cards the request names: with none named, it is what mana
+alone pays. Absent when even X = 0 cannot be paid. The X picker opens at it until the player types
 an X; it replaced a client-side count of untapped sources minus one, which
 ignored the cost's pips, its `{X}` slots and sources that make more than
 one mana.
