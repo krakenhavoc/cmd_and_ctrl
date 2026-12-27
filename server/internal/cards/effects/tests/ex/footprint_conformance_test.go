@@ -43,6 +43,10 @@ type conformanceCase struct {
 	// targetPlayer puts an opponent on the item as its one player
 	// target (TargetPlayerLosesLife).
 	targetPlayer bool
+	// stamped names the item's source object on it (StackItem.SourceObject),
+	// as the trigger dispatch does: a step that reads its source only while
+	// it is the same object refuses an item without it (#8659).
+	stamped bool
 	// departed destroys the item's source before the probe, so a damage
 	// step deals its damage as the source last existed (CR 608.2h).
 	departed bool
@@ -262,6 +266,8 @@ var footprintConformanceCases = map[string]conformanceCase{
 	// "Double this creature's power" (Devilish Valet, #7836).
 	"DoubleThisPower":    {step: effects.DoubleThisPower{Label: "Footprint conformance — double power"}, silent: true},
 	"DamageEachOpponent": {step: effects.DamageEachOpponent{N: 2}},
+	// #8659: Giggling Skitterspike's damage equal to its power.
+	"ThisDealsDamageEqualToItsPowerToEachOpponent": {step: effects.ThisDealsDamageEqualToItsPowerToEachOpponent{}, stamped: true},
 	// #7817: Steppe Lynx's and Brazen Wolves' pump of their own source.
 	"ThisGetsUntilEOT": {step: effects.ThisGetsUntilEOT{Power: 2, Toughness: 2, Label: "probe pump"}, pumps: true},
 	// #8508: Demolisher Spawn's "other attacking creatures get +4/+4".
@@ -790,6 +796,9 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 			}
 			item := game.NewTriggeredItem(&source, "Footprint conformance probe")
 			item.ID = uuid.New()
+			if c.stamped {
+				item.SourceObject = game.ObjectRef{ID: src, Epoch: source.ObjectEpoch}
+			}
 			if c.target {
 				victim := effectstest.PushBattlefieldCreature(g, opp.ID)
 				item.Targets = []game.TargetRef{{Kind: game.TargetCard, ID: victim}}
