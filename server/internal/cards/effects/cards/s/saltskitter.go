@@ -36,7 +36,7 @@ func init() {
 			}, "Saltskitter — exile this creature; return it at the beginning of the next end step",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
-					if !effects.OnBattlefield(g, item.SourceCardID) {
+					if !effects.SourceIsStillThisPermanent(g, item) {
 						return nil
 					}
 					return effects.ExileCardsThenScheduleReturn(ctx, []uuid.UUID{item.SourceCardID}, "Saltskitter — return it to the battlefield")

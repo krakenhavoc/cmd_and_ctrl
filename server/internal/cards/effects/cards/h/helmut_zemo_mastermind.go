@@ -1,6 +1,8 @@
 package cardsh
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -27,7 +29,13 @@ const Msc6ZemoOracleID = "657c5473-f153-4dd2-94a0-d477cbc2451d"
 
 var msc6ZemoCast = game.RegisterCastFollowUp("msc6/helmut-zemo-mastermind-counter",
 	func(g *game.Game, f game.CastFollowUp) error {
-		if !effects.OnBattlefield(g, f.Source) {
+		zemo, ok := g.LookupCardForEffect(f.Source)
+		if !ok || !effects.OnBattlefield(g, f.Source) {
+			return nil
+		}
+		// A Zemo who left and came back is a new object (CR 400.7). An offer
+		// saved before the object was recorded names none.
+		if f.Object.ID != uuid.Nil && f.Object.Epoch != zemo.ObjectEpoch {
 			return nil
 		}
 		return g.AddCounterForEffect(f.Source, game.CounterPlusOne, 1)
@@ -56,7 +64,9 @@ func msc6ZemoOffer(g *game.Game, item *game.StackItem) error {
 		if t.Kind != game.TargetCard {
 			continue
 		}
-		return effects.OfferGraveyardCast{Target: t.ID, SourceName: "Helmut Zemo, Mastermind", FollowUp: msc6ZemoCast}.Apply(ctx)
+		zemo, _ := ctx.SourceRef()
+		return effects.OfferGraveyardCast{Target: t.ID, SourceName: "Helmut Zemo, Mastermind",
+			FollowUp: msc6ZemoCast, FollowUpObject: zemo}.Apply(ctx)
 	}
 	return nil
 }

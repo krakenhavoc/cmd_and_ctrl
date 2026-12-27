@@ -41,7 +41,7 @@ func init() {
 				if c, ok := g.LookupCardForEffect(item.SourceCardID); ok {
 					owner = c.Owner
 				}
-				if !effects.OnBattlefield(g, item.SourceCardID) {
+				if !effects.SourceIsStillThisPermanent(g, item) {
 					return g.DrawNForEffect(owner, 3)
 				}
 				return g.TuckCardsToLibraryKeyedForEffect([]uuid.UUID{item.SourceCardID}, game.TuckOptions{},

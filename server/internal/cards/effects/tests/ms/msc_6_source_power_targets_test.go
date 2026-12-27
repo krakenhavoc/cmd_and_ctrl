@@ -72,3 +72,25 @@ func TestAttackTargetIsJudgedByTheDeadAttackersLastPower(t *testing.T) {
 		})
 	}
 }
+
+// "Put a +1/+1 counter on Helmut Zemo" is about the Zemo that attacked: one
+// that died and came back in response is a new object (CR 400.7).
+func TestZemoBackAsANewObjectGetsNoCounterForTheCast(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	zemo := effectstest.B12Push(g, me.ID, "Helmut Zemo, Mastermind", "Legendary Creature — Human Noble Villain", cardsh.Msc6ZemoOracleID, 3, 3)
+	div := effectstest.GyCard(me, "Divination", "Sorcery", "{2}{U}", effectstest.DivinationOracle)
+	effectstest.SeedLibrary(me, "A", "B", "C")
+	effectstest.DeclareAttack(t, g, opp.ID, zemo)
+	effectstest.PickCard(t, g, me.ID, div)
+	effectstest.FlickerInResponse(t, g, zemo)
+	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.FloatForTest(g, me, "UUU")
+	if err := msc6ZemoCastFromGraveyard(g, me, div); err != nil {
+		t.Fatalf("cast Divination from the graveyard: %v", err)
+	}
+	effectstest.CastInsideTheResolution(t, g, div)
+	if got := effectstest.B18Counters(t, g, zemo, "+1/+1"); got != 0 {
+		t.Errorf("the returned Zemo got %d counters: he is a new object", got)
+	}
+}
