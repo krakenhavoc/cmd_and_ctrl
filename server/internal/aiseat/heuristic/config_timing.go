@@ -423,6 +423,13 @@ type TimingConfig struct {
 	// #7698), as HoldTeamPumps holds a team pump. On in DefaultConfig; off
 	// in BaselineConfig and `heuristic-without:HoldInstantPumps`.
 	HoldInstantPumps bool
+	// HoldInstantPumpsCountPayment counts the kill HoldInstantPumps casts
+	// a pump for before attackers with the mana creatures its payment taps
+	// tapped (instant_pump_timing.go, bot221): a Giant Growth paid by
+	// Llanowar Elves takes the Elves out of the swing. On in DefaultConfig;
+	// off in BaselineConfig and
+	// `heuristic-without:HoldInstantPumpsCountPayment`.
+	HoldInstantPumpsCountPayment bool
 	// HoldTramplePumps lets HoldInstantPumps hold an instant pump that
 	// grants trample, which changes no block (CR 702.19b), and prices it
 	// after blocks by what it changes in them (trample_pump_hold.go,
@@ -559,6 +566,8 @@ func timingDefaults(c *TimingConfig) {
 	c.HoldTeamPumps = true
 	// #7698: an instant pump of one creature waits for them too.
 	c.HoldInstantPumps = true
+	// bot221: and the kill it is cast for counts its payer tapped.
+	c.HoldInstantPumpsCountPayment = true
 	// #8201: and so does one that grants trample.
 	c.HoldTramplePumps = true
 	// #7584: a targeted mana sink waits for the bot's own stack too.
@@ -582,6 +591,7 @@ func timingBaseline(c *TimingConfig) {
 	c.HoldFlashSacrifice = false
 	c.HoldTeamPumps = false
 	c.HoldInstantPumps = false
+	c.HoldInstantPumpsCountPayment = false
 	c.HoldTramplePumps = false
 	c.RollDieBeforeHold = false
 	c.RollSpareManaDie = false
