@@ -51,10 +51,11 @@ func init() {
 				Controller:   func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID { return src.Controller },
 			},
 			{
-				Watches:    []game.EventKind{game.EventDealDamage},
-				Prevention: true, // CR 615.1a — "prevent"
-				RowLabel:   "If a source would deal damage to you or a permanent you control, prevent half that damage, rounded up.",
-				Label:      "Gisela, Blade of Goldnight — prevent half that damage, rounded up",
+				Watches:         []game.EventKind{game.EventDealDamage},
+				Prevention:      true,                          // CR 615.1a — "prevent"
+				PreventionNames: game.PreventionNamesRecipient, // CR 801.13b
+				RowLabel:        "If a source would deal damage to you or a permanent you control, prevent half that damage, rounded up.",
+				Label:           "Gisela, Blade of Goldnight — prevent half that damage, rounded up",
 				AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
 					if src == nil || ev.Kind != game.RepEventDamage || ev.DamageAmount <= 0 {
 						return false

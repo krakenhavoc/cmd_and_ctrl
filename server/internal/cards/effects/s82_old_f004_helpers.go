@@ -87,9 +87,10 @@ var f004WildsFood = game.RegisterPromptRunThen("prompt-run/s82-old-f004-the-wild
 // would be dealt.
 func F004PreventDamageToCreaturesAndPlaneswalkersYouControl(label string) game.ReplacementEffect {
 	return game.ReplacementEffect{
-		Watches:     []game.EventKind{game.EventDealDamage},
-		Prevention:  true,
-		PreventsAll: true,
+		Watches:         []game.EventKind{game.EventDealDamage},
+		Prevention:      true,
+		PreventionNames: game.PreventionNamesRecipient, // CR 801.13b
+		PreventsAll:     true,
 		AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
 			if src == nil || ev.Kind != game.RepEventDamage || ev.DamageAmount <= 0 {
 				return false
