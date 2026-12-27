@@ -26,6 +26,56 @@ func EnergyPaid(key string, then Effect) game.PayUnlessElse {
 	}, nil)
 }
 
+// energyPaidSteps is what each EnergyPaidSteps branch does, by its key, for
+// MayPayEnergy's footprint. Written only as package-level vars initialise.
+var energyPaidSteps = map[string][]Applier{}
+
+// EnergyPaidSteps is EnergyPaid for a "<then>" written as primitives: the
+// branch runs them in order, and MayPayEnergy declares their footprints to
+// the trigger-order check (#8489). `key` is EnergyPaid's: an on-disk
+// identity, so moving a branch from one to the other keeps it.
+func EnergyPaidSteps(key string, steps ...Applier) game.PayUnlessElse {
+	h := EnergyPaid(key, Do(steps...))
+	energyPaidSteps[key] = steps
+	return h
+}
+
+// Footprint: the payment, and what its paid half does when that half was
+// written with EnergyPaidSteps and each step declares itself. A payment by
+// anyone but the item's controller, or one that carries data, is
+// undescribed.
+func (p MayPayEnergy) Footprint() (game.FootprintStep, bool) {
+	steps, ok := energyPaidSteps[p.Then.Key()]
+	if !ok || p.Chooser != uuid.Nil || len(p.Carry) > 0 || p.N <= 0 {
+		return game.FootprintStep{}, false
+	}
+	out := game.FootprintStep{Kind: game.FootprintPayEnergy, N: p.N}
+	for _, s := range steps {
+		more, ok := StepFootprints(s)
+		if !ok {
+			return game.FootprintStep{}, false
+		}
+		out.Paid = append(out.Paid, more...)
+	}
+	return out, true
+}
+
+// TapChosenTarget is "tap [up to one] target <permanent>": the item's
+// first card target, if it was given one and it is still on the
+// battlefield. The row needs a declared target clause to choose it from.
+type TapChosenTarget struct{}
+
+func (TapChosenTarget) Apply(ctx *Context) error {
+	if ctx.Item == nil || len(ctx.Item.Targets) == 0 || ctx.Item.Targets[0].Kind != game.TargetCard {
+		return nil
+	}
+	return TapTarget{Target: ctx.Item.Targets[0].ID}.Apply(ctx)
+}
+
+func (TapChosenTarget) Footprint() (game.FootprintStep, bool) {
+	return game.FootprintStep{Kind: game.FootprintTapTargets}, true
+}
+
 // energyDeclined is energyPaid's mirror, for "<then> unless you pay N
 // {E}": `then` runs when the energy was not paid.
 func EnergyDeclined(key string, then Effect) game.PayUnlessElse {
@@ -38,10 +88,10 @@ func EnergyDeclined(key string, then Effect) game.PayUnlessElse {
 var (
 	// energyPlusOneCounterOnThis is the Thriving cycle's and Scrapper
 	// Champion's "put a +1/+1 counter on it".
-	EnergyPlusOneCounterOnThis = EnergyPaid("pay-unless/energy-plus-one-counter-on-this", ThisStillHere(PlusOneCountersOnThis(1)))
+	EnergyPlusOneCounterOnThis = EnergyPaidSteps("pay-unless/energy-plus-one-counter-on-this", CounterOnThis{Kind: game.CounterPlusOne, N: 1})
 	// energyCreateServo is the Aether Chaser cycle's "create a 1/1
 	// colorless Servo artifact creature token".
-	EnergyCreateServo = EnergyPaid("pay-unless/energy-create-servo", createServo)
+	EnergyCreateServo = EnergyPaidSteps("pay-unless/energy-create-servo", CreateToken{Template: TokenCard("1/1 colorless Servo artifact"), N: 1})
 )
 
 // whenThisAttacksMayPayEnergy is "Whenever this creature attacks, you
@@ -55,15 +105,14 @@ func WhenThisAttacksMayPayEnergy(name string, n int, what string, then game.PayU
 }
 
 // mayPayEnergyThen is the body of "you may pay N {E}. If you do, <then>"
-// as a trigger's effect, for any trigger condition.
+// as a trigger's effect, for any trigger condition. It is a Do, so the row
+// declares its footprint when `then` was written with EnergyPaidSteps.
 func MayPayEnergyThen(name string, n int, what string, then game.PayUnlessElse) Effect {
-	return func(g *game.Game, item *game.StackItem) error {
-		return MayPayEnergy{
-			N:        n,
-			Question: name + " — pay " + EnergySymbols(n) + " to " + what + "?",
-			Then:     then,
-		}.Apply(NewContext(g, item))
-	}
+	return Do(MayPayEnergy{
+		N:        n,
+		Question: name + " — pay " + EnergySymbols(n) + " to " + what + "?",
+		Then:     then,
+	})
 }
 
 // thisStillHere runs `then` only while the source is the same permanent
@@ -76,11 +125,6 @@ func ThisStillHere(then Effect) Effect {
 		}
 		return then(g, item)
 	}
-}
-
-// createServo is "create a 1/1 colorless Servo artifact creature token".
-func createServo(g *game.Game, item *game.StackItem) error {
-	return CreateToken{Template: TokenCard("1/1 colorless Servo artifact"), N: 1}.Apply(NewContext(g, item))
 }
 
 // energySacrificeThis is the decline of "sacrifice this permanent unless

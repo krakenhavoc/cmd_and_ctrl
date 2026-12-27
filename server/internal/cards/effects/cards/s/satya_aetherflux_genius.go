@@ -1,8 +1,6 @@
 package cardss
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -44,47 +42,11 @@ func init() {
 			Key:       "Satya, Aetherflux Genius — create a tapped and attacking token copy; you get {E}{E}",
 			Targets: effects.Beneficial(effects.Another(effects.TargetCreature("up to one other target nontoken creature you control",
 				effects.YouControl(), effects.Not(effects.IsTokenPredicate())).WithCount(0, 1))),
-			Effect: satyaAttackEffect,
+			Effect: effects.Do(effects.AttackingCopyOfTargetAndEnergy{N: 2,
+				Label:   "Satya, Aetherflux Genius — sacrifice the token unless you pay {E} equal to its mana value",
+				EndStep: effects.GapB45SatyaSacrificeBody}),
 			// #7381: declared, so the bot sees what the copy's entry does.
 			Purpose: game.Purpose{Fires: game.FiresSelfAttacks, CopiesCreature: &game.CopiesCreature{Nontoken: true}},
 		}},
 	})
-}
-
-func satyaAttackEffect(g *game.Game, item *game.StackItem) error {
-	ctx := effects.NewContext(g, item)
-	var copyOf uuid.UUID
-	for _, t := range ctx.LegalTargets() {
-		if t.Kind == game.TargetCard {
-			copyOf = t.ID
-			break
-		}
-	}
-	var created []uuid.UUID
-	if defender := effects.B17DefendingPlayer(g, item.Trigger.Event); copyOf != uuid.Nil && defender != uuid.Nil {
-		cursor := effects.B25LastEventSeq(g)
-		if err := (effects.CreateTokenCopy{
-			Controller: item.Controller,
-			Copy:       copyOf,
-			N:          1,
-			Except: func(tok *game.Card) {
-				tok.Tapped = true
-				tok.AttackingTarget = defender
-			},
-		}).Apply(ctx); err != nil {
-			return err
-		}
-		created = effects.B27TokensCreatedByAfter(g, item.Controller, cursor)
-	}
-	if err := (effects.GetEnergy{N: 2}).Apply(ctx); err != nil {
-		return err
-	}
-	if len(created) == 0 {
-		return nil
-	}
-	return effects.ScheduleDelayedTrigger{
-		Label: "Satya, Aetherflux Genius — sacrifice the token unless you pay {E} equal to its mana value",
-		Cards: created,
-		Body:  effects.GapB45SatyaSacrificeBody,
-	}.Apply(ctx)
 }
