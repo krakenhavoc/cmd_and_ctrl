@@ -1130,6 +1130,13 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 					v += iv
 				}
 			}
+			// #8338: the ventures the activation sets off on the bot's
+			// own triggers: a Clue beside Thorough Investigation,
+			// Immovable Rod's untap (venture_activation.go).
+			if av := p.ventureActivationValue(st, src, row, cp.SacrificeIDs); av > 0 {
+				v += av
+				reason += " (sets off a venture)"
+			}
 			if tv, ok := p.teamPumpValue(st, src, row); ok {
 				if !purposed {
 					v, reason, purposed = 0, "activate (team pump)", true
