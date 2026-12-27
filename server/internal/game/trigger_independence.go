@@ -2292,15 +2292,17 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	}
 	// A tie on one object asks, whatever the two do to it, unless both
 	// only pump it (pumpsCommuteOn), only put +1/+1 counters on it
-	// (plusCountersCommuteOn) or only untap (untapsOnly), or one of them
-	// only gives it keywords and the steps of both commute with that on
-	// one creature (#8089).
+	// (plusCountersCommuteOn), only add to its power and toughness
+	// (ptAddsCommuteOn), one only adds to them and the other deals
+	// printed damage from it (ptAddBesideFixedDamageLocked, #8722), or
+	// only untap (untapsOnly), or one of them only gives it keywords and
+	// the steps of both commute with that on one creature (#8089).
 	for _, id := range sortedIDs(a.writes) {
 		if (a.keyworded[id] || b.keyworded[id]) && keywordTieSteps(a.steps) && keywordTieSteps(b.steps) {
 			continue
 		}
 		if b.writes[id] || b.reads[id] {
-			if pumpsCommuteOn(a, b, id) || plusCountersCommuteOn(a, b, id) || (untapsOnly(a) && untapsOnly(b)) {
+			if pumpsCommuteOn(a, b, id) || plusCountersCommuteOn(a, b, id) || ptAddsCommuteOn(a, b, id) || g.ptAddBesideFixedDamageLocked(a, b, id) || (untapsOnly(a) && untapsOnly(b)) {
 				continue
 			}
 			return triggerOrderWhy{reason: TriggerOrderReasonObjectTie, card: g.whyCardNameLocked(id), both: b.writes[id]}
