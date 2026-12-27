@@ -8365,7 +8365,8 @@ trigger". The number follows the seventy-eighth (`feat/trig82-1`, roll-up 123).
 
 The data116, data117 and trig84 audits found hand-written closures that asked for an order beside items that touch none
 of what they touch: 21 prompts (#8572), 19 (#8578), 10 (#8579) and 23 (#8581). This amendment describes seven rows. The
-number follows the seventy-fourth (#8535, `feat/trig82-1`), the highest on a queued branch at the time of writing.
+number follows the seventy-ninth (#8534, `feat/trig83-2`, roll-up 124); it was written as the seventy-fifth and
+renumbered by roll-up 125.
 
 1. **Rapid Augmenter** ("put a +1/+1 counter on this creature and it can't be blocked this turn"): `CounterOnThis`,
    then **`FootprintRestrictSource`** ("restrict_source"). The source is read, and while it is on the battlefield it is
