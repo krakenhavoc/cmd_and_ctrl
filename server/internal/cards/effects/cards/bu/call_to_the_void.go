@@ -42,7 +42,7 @@ func init() {
 			}
 			var asks []game.VoteAsk
 			if len(ids) > 0 {
-				players := append([]uuid.UUID{ctx.Controller()}, effects.OpponentsInTurnOrder(ctx.Game, ctx.Controller())...)
+				players := append([]uuid.UUID{ctx.Controller()}, effects.OtherPlayersInTurnOrder(ctx.Game, ctx.Controller())...)
 				for _, p := range players {
 					asks = append(asks,
 						game.VoteAsk{Voter: p, Relation: game.VoteAskControls, Question: "Call to the Void — secretly choose a creature you control"},
