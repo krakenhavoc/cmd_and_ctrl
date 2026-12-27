@@ -39,7 +39,7 @@ func init() {
 			},
 			{
 				Label:   "{T}, Remove three study counters from Grimoire of the Dead and sacrifice it: Put all creature cards from all graveyards onto the battlefield under your control. They're black Zombies in addition to their other colors and types.",
-				Purpose: game.Purpose{Answers: game.AnswerValue},
+				Purpose: game.Purpose{Answers: game.AnswerMakesBlocker},
 				Cost:    effects.Plus(effects.TapCost(), effects.RemoveCountersFromThis("study", 3), effects.SacrificeThis()),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)

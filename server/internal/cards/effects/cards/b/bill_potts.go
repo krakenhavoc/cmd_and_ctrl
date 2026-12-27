@@ -39,7 +39,7 @@ func init() {
 					if ev.Kind == game.EventActivateAbility {
 						return effects.CopyTheTriggeringAbility(g, item)
 					}
-					return effects.CopySpell{StackID: ev.CardID, Controller: item.Controller, ChooseNewTargets: true}.Apply(ctx)
+					return effects.CopySpell{StackID: ev.CardID, Controller: item.Controller, ChooseNewTargets: true, FromLastKnown: true}.Apply(ctx)
 				})),
 		},
 	})

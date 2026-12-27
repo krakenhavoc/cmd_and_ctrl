@@ -491,6 +491,14 @@ and it never marked a spectator's, whose lines all read "spectator".
 - **No migration.** The excerpt is one JSON column. Retention and account
   deletion are unchanged, and the privacy page states the mark.
 
+## Amendment 2026-12-27 — an undo gives no undos back (#8911)
+
+An undo restored the whole game, each seat's `UndosRemaining` included, and then debited one. The restored count was from before any undo taken since, so a limit above 1 never ran out. `Game.RestoreForUndo` now carries every seat's live count across the restore, as §2.3 already does for the settings.
+
+- An undo costs its caller one and changes no other seat's count. An admin's undo and a free one change nobody's.
+- The refill a new limit gives, and the refill at an untap step, are not taken back by undoing past them. A turn that begins again refills again.
+- A rolled-back bundle, a restart and a snapshot restore are not undos, and are unchanged.
+
 ## Amendment (2026-12-27, #8944): a bot passes quickly when there is nothing to watch
 
 **Status:** Accepted. **Owner decision (2026-12-27):** yes, at every pace.

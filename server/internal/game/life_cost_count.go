@@ -118,16 +118,16 @@ func (g *Game) AbilityLifeCostLocked(activator, source uuid.UUID, cost AbilityCo
 }
 
 // CommanderIdentityColorsForEffect is the combined colour identity of
-// `player`'s commanders (CR 903.4) as colour letters, and whether the
-// answer is authoritative. A player with no commander has a colourless
-// identity (known, no colours); `known` is false only when a commander's
-// identity data is missing altogether, and a caller that would grant
-// something for each colour OUTSIDE the identity (Commander's Plate) must
-// grant nothing then, the weaker direction. Safe to call from a layer
-// pass: it reads printed data first. Caller must hold g.mu.
+// `player`'s commanders (CR 903.4) as colour letters, and whether there is
+// one to read. A colourless commander is known, with no colours. `known` is
+// false for a player with no commander, who has no identity at all (CR
+// 903.4f), and when a commander's identity data is missing altogether; a
+// caller that would grant something for each colour OUTSIDE the identity
+// (Commander's Plate) grants nothing then. Safe to call from a layer pass:
+// it reads printed data first. Caller must hold g.mu.
 func (g *Game) CommanderIdentityColorsForEffect(player uuid.UUID) (colors []string, known bool) {
 	id := commanderIdentityFor(g, g.playerByIDLocked(player))
-	return append([]string(nil), id.Colors...), id.State != identityUnknown
+	return append([]string(nil), id.Colors...), id.State == identityKnown
 }
 
 // CommanderIdentityColorCountForEffect is the number of colours in

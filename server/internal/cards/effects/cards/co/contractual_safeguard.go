@@ -32,7 +32,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Answers: game.AnswerPump},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
-			if effects.B14InYourMainPhase(ctx.Game, ctx.Controller()) {
+			if effects.CastInYourMainPhase(ctx) {
 				return contractualSafeguardShield(ctx)
 			}
 			return contractualSafeguardKind(ctx)

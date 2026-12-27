@@ -29,7 +29,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{G}{W}{U}: Put Derevi onto the battlefield from the command zone.",
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Answers: game.AnswerMakesBlocker},
 			Cost:    effects.ManaCost("{1}{G}{W}{U}"),
 			Zones:   []game.ZoneKind{game.ZoneCommand},
 			Effect:  effects.Cmdr2S52PutThisFromCommandZone,

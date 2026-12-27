@@ -159,6 +159,8 @@ type scheduleBody struct {
 	LFG           bool   `json:"lfg,omitempty"`
 	Results       bool   `json:"results,omitempty"`
 	Planechase    bool   `json:"planechase,omitempty"`
+	Vanguard      bool   `json:"vanguard,omitempty"`
+	Ranks         bool   `json:"ranks,omitempty"`
 	Casual        bool   `json:"casual,omitempty"`
 	Setup         string `json:"setup,omitempty"`
 	FillBots      bool   `json:"fill_bots,omitempty"`
@@ -182,13 +184,15 @@ type schedulePatchBody struct {
 	LFG           *bool   `json:"lfg,omitempty"`
 	Results       *bool   `json:"results,omitempty"`
 	Planechase    *bool   `json:"planechase,omitempty"`
+	Vanguard      *bool   `json:"vanguard,omitempty"`
+	Ranks         *bool   `json:"ranks,omitempty"`
 	Casual        *bool   `json:"casual,omitempty"`
 	Setup         *string `json:"setup,omitempty"`
 	FillBots      *bool   `json:"fill_bots,omitempty"`
 }
 
 func (b schedulePatchBody) options() bool {
-	return b.VoiceRoom != nil || b.LFG != nil || b.Results != nil || b.Planechase != nil || b.Casual != nil || b.Setup != nil || b.FillBots != nil
+	return b.VoiceRoom != nil || b.LFG != nil || b.Results != nil || b.Planechase != nil || b.Vanguard != nil || b.Ranks != nil || b.Casual != nil || b.Setup != nil || b.FillBots != nil
 }
 
 // scheduleCaller is the signed-in person behind a schedule route, once
@@ -535,7 +539,8 @@ func postScheduled(limit *ratelimit.Limiter) lobbyHandler {
 			Name: body.Name, StartsAt: time.UnixMilli(body.StartsAt), LengthMinutes: body.LengthMinutes,
 			Zone: body.Zone, Players: body.Players,
 			Options: schedule.Options{
-				VoiceRoom: body.VoiceRoom, LFG: body.LFG, Results: body.Results, Planechase: body.Planechase, Casual: body.Casual,
+				VoiceRoom: body.VoiceRoom, LFG: body.LFG, Results: body.Results, Planechase: body.Planechase,
+				Vanguard: body.Vanguard, Ranks: body.Ranks, Casual: body.Casual,
 				Setup: strings.TrimSpace(body.Setup), FillBots: body.FillBots,
 			},
 			EveryWeeks: body.EveryWeeks,
@@ -605,6 +610,8 @@ func patchScheduled(limit *ratelimit.Limiter) lobbyHandler {
 			set(&o.LFG, body.LFG)
 			set(&o.Results, body.Results)
 			set(&o.Planechase, body.Planechase)
+			set(&o.Vanguard, body.Vanguard)
+			set(&o.Ranks, body.Ranks)
 			set(&o.Casual, body.Casual)
 			set(&o.FillBots, body.FillBots)
 			if body.Setup != nil {

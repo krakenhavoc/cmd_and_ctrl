@@ -94,6 +94,16 @@ func (u *undoDraft) awaitRecord(t *testing.T, wins, losses int) {
 	})
 }
 
+// awaitEnded waits for the lobby to record that e's match is over.
+func (u *undoDraft) awaitEnded(t *testing.T, e *gameEntry) {
+	t.Helper()
+	draftEventually(t, "the table reads as ended", func() bool {
+		u.lobby.mu.Lock()
+		defer u.lobby.mu.Unlock()
+		return e.meta.State == string(game.StateEnded)
+	})
+}
+
 func (u *undoDraft) open(id uuid.UUID) bool {
 	u.lobby.mu.Lock()
 	defer u.lobby.mu.Unlock()
@@ -203,6 +213,9 @@ func TestTheNextRoundWaitsForAReopenedMatch(t *testing.T) {
 	u.loses(t, e, me)
 	u.awaitRecord(t, 0, 1)
 	n, _ := u.matchTable(t, u.id, u.seat, 2)
+	// The standings and the table's own state are kept by two watchers,
+	// and round two reads the second.
+	u.awaitEnded(t, e)
 	if u.lobby.replayingEarlierRound(n) {
 		t.Fatal("round two waits for a match that is over")
 	}

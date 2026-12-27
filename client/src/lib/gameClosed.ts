@@ -11,7 +11,7 @@
 //   - WebSocket: the upgrade is refused with 409, which a browser never
 //     sees: it reports a bare 1006, and the reconnect ladder would redial
 //     it forever. So after a failed dial the Game route asks GET
-//     /games/{id} (api.ts tableIsClosed), which still answers a seat or
+//     /games/{id} (tableRefusal.ts askTable), which still answers a seat or
 //     a spectator of an archived table, with `archived_at` set; ws.ts
 //     then stops and the connection banner says GAME_CLOSED_MESSAGE.
 //

@@ -51,6 +51,7 @@ func init() {
 						StackID:          item.Trigger.Event.CardID,
 						Controller:       item.Controller,
 						ChooseNewTargets: true,
+						FromLastKnown:    true,
 						Except: func(v *game.PrintedValues) {
 							if effects.GapB220CopyIsAPermanentSpell(v) {
 								v.AddKeyword("haste")

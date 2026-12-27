@@ -25,7 +25,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(effects.Targeting(effects.WheneverThisDealsCombatDamageToAPlayer(
-				"Rustmouth Ogre — you may destroy target artifact that player controls", effects.DestroyFirstLegalTarget),
+				"Rustmouth Ogre — you may destroy target artifact that player controls", effects.Do(effects.DestroyChosenTarget{})),
 				effects.ControlledByThatPlayer(effects.TargetPermanent("target artifact that player controls", effects.Artifact()))),
 				"Rustmouth Ogre — destroy target artifact that player controls?"),
 		},

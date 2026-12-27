@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-27T16:23:14Z,strength,wt/8117@8c6ff8967bb6,"dsc-miracle-worker,lcc-veloci-ramp-tor,mkc-deadly-disguise,dsc-endless-punishment;mardu-vampires,atraxa-superfriends,golgari-reanimator,jund-landfall",4,16,0,heuristic vs heuristic-without:SwingBeforeSweep

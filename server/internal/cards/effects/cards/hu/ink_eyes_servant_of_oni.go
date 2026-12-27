@@ -25,7 +25,12 @@ import (
 func init() {
 	damage := effects.WheneverThisDealsCombatDamageToAPlayer(
 		"Ink-Eyes — you may put target creature card from that player's graveyard onto the battlefield under your control",
-		cmdr2S45InkEyesAsk)
+		effects.Do(effects.MayPutGraveyardTargetUnderYou{Choice: effects.MayChoice{
+			Question: "Ink-Eyes — put target creature card from that player's graveyard onto the battlefield under your control?",
+			YesLabel: "Put it onto the battlefield",
+			NoLabel:  "Decline",
+			Then:     cmdr2S45InkEyesYes,
+		}}))
 	damage.TargetsFrom = func(tc game.TriggerContext, _ *game.Card, _ *game.Game) *game.TargetSpec {
 		return effects.TargetCardInGraveyard("target creature card from that player's graveyard",
 			effects.Creature(), effects.OwnedBy(tc.Event.Target))
@@ -47,15 +52,6 @@ func init() {
 			},
 		},
 	})
-}
-
-func cmdr2S45InkEyesAsk(g *game.Game, item *game.StackItem) error {
-	return effects.MayChoice{
-		Question: "Ink-Eyes — put target creature card from that player's graveyard onto the battlefield under your control?",
-		YesLabel: "Put it onto the battlefield",
-		NoLabel:  "Decline",
-		Then:     cmdr2S45InkEyesYes,
-	}.Apply(effects.NewContext(g, item))
 }
 
 // cmdr2S45InkEyesYes is the "yes": the chosen creature card comes back under

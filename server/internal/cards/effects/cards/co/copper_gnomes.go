@@ -24,7 +24,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{4}, Sacrifice this creature: You may put an artifact card from your hand onto the battlefield.",
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Answers: game.AnswerMakesBlocker},
 			Cost:    effects.Plus(effects.ManaCost("{4}"), effects.SacrificeThis()),
 			Effect: effects.Do(effects.PutFromHandOntoBattlefield{
 				Match:    effects.Artifact(),

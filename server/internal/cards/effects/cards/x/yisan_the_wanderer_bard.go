@@ -32,7 +32,7 @@ func init() {
 		Purpose:      game.Purpose{Tutors: 1},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}{G}, {T}, Put a verse counter on Yisan: Search your library for a creature card with mana value equal to the number of verse counters on Yisan, put it onto the battlefield, then shuffle.",
-			Purpose: game.Purpose{Answers: game.AnswerValue, Tutors: 1},
+			Purpose: game.Purpose{Answers: game.AnswerMakesBlocker, Tutors: 1},
 			Cost:    effects.Plus(effects.ManaCost("{2}{G}"), effects.TapCost(), effects.AddCounterToThis(verse, 1)),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)

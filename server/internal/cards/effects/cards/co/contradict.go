@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "a48f259a-99a0-49c7-a11b-6e796f8a12f4",
 		Name:         "Contradict",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove, Draws: 1},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Draws: 1, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Targets:      effects.TargetSpell("target spell"),
 		OnResolve:    effects.CounterFirstTargetSpellThenDraw,
 	})

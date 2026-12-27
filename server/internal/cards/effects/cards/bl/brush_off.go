@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "873694c0-c100-4d24-a74f-1ab26442dd18",
 		Name:         "Brush Off",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Targets:      effects.TargetSpell("target spell"),
 		SelfCostModifiers: []game.CostModifier{
 			effects.SocB21CostsLessManaIfItTargets("{1}{U}",

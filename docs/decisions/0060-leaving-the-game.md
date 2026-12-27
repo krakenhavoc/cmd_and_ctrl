@@ -475,8 +475,11 @@ that turn then ends early because its active player left (ADR 0059
 Decision 6), and the duration still waits a full round for the
 never-taken turn.
 
-The engine has no "until a specific point in that turn" duration, so
-that half of the rule has nothing to implement.
+When this was written the engine had no "until a specific point in that
+turn" duration. It has several now ("until the end of your next turn",
+"until your next end step"), and `durationExpiredLocked` ends each of them
+as the departed player's turn would have begun
+(`TestUntilAPointInYourNextTurnEndsWhenADepartedPlayersTurnWouldHaveBegun`).
 
 ### Consequences of this amendment
 

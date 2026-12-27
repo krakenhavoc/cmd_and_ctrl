@@ -125,18 +125,10 @@ func init() {
 const ralMonsoonMageOracle = "16d40f56-691b-42a7-a5ab-157568921e03"
 
 // ralInstantsAndSorceriesCastThisTurn counts the instant and sorcery spells
-// `player` has cast this turn, the one still on the stack included.
+// `player` has cast this turn, the one still on the stack included, each read
+// as it became cast (CR 601.2i).
 func ralInstantsAndSorceriesCastThisTurn(g *game.Game, player uuid.UUID) int {
-	n := 0
-	for _, ev := range g.EventsThisTurn() {
-		if ev.Kind != game.EventCast || ev.Actor != player {
-			continue
-		}
-		if c, ok := g.LookupCardForEffect(ev.CardID); ok && (c.IsInstant() || c.IsSorcery()) {
-			n++
-		}
-	}
-	return n
+	return g.CastTallyFor(player).InstantSorcery
 }
 
 // ralControlsBlueOther is "you control a blue permanent other than Ral".

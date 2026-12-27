@@ -31,7 +31,7 @@ const (
 func init() {
 	death := effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 		dead, ok := effects.DiedCreature(ev, g)
-		return ok && effects.LeftUnderControlOf(ev, dead) == source.Controller && dead.HasSubtype(source.TextSubtype("Tentacle"))
+		return ok && effects.LeftUnderControlOf(ev, dead) == source.Controller && effects.LeftAsSubtype(ev, dead, source.TextSubtype("Tentacle"))
 	}, watcherTentacleLabel, watcherTentacleDeath)
 	death.Targets = effects.Clauses(
 		effects.TargetCreature("up to one target Kraken", effects.HasSubtype("Kraken")).WithCount(0, 1),

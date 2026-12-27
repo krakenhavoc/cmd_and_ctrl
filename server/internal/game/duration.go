@@ -1629,7 +1629,12 @@ func (g *Game) durationExpiredLocked(d Duration, endOfTurn bool) bool {
 		// already true when the sweep runs, so this reads exactly as
 		// the pre-#945 `endOfTurn ||` did.
 		turns := g.turnsBegunForLocked(d.Player)
-		return (endOfTurn && turns >= d.ExpiresAfterTurnsBegun) || turns > d.ExpiresAfterTurnsBegun
+		if turns > d.ExpiresAfterTurnsBegun || (endOfTurn && turns == d.ExpiresAfterTurnsBegun) {
+			return true
+		}
+		// CR 800.4m: that turn's cleanup never comes for a player who has
+		// left, so the effect ends as the turn would have begun.
+		return turns == d.ExpiresAfterTurnsBegun && g.departedPlayersTurnPassedLocked(d.Player)
 	case UntilYourNextTurn:
 		return g.turnsBegunForLocked(d.Player) >= d.ExpiresAtTurnsBegun
 	case UntilYourNextEndStep:
@@ -1645,8 +1650,15 @@ func (g *Game) durationExpiredLocked(d Duration, endOfTurn bool) bool {
 		// last end step that began, so any real end step on or after
 		// the stamped turn closes it, and a turn that skipped it does
 		// not.
+		//
+		// A player who has left begins no more end steps, so the window
+		// closes as the turn it names would have begun (CR 800.4m).
 		p := g.playerByIDLocked(d.Player)
-		return p != nil && p.EndStepTurn >= d.ExpiresAtTurnsBegun
+		if p == nil {
+			return false
+		}
+		return p.EndStepTurn >= d.ExpiresAtTurnsBegun ||
+			(p.TurnsBegun >= d.ExpiresAtTurnsBegun && g.departedPlayersTurnPassedLocked(d.Player))
 	case UntilNextEndStep:
 		// Over once an end step has begun since the effect was made
 		// (UntilNextEndStep): the count has grown past its stamp.
@@ -1739,6 +1751,17 @@ func (g *Game) durationExpiredLocked(d Duration, endOfTurn bool) bool {
 		return false
 	}
 	return false
+}
+
+// departedPlayersTurnPassedLocked reports whether `player` has left the
+// game and the turn in progress is not theirs. Their seat-turn count then
+// includes the turn that would have begun (noteTurnBegunLocked), and no
+// step of it is still to come. While the turn they left during is still
+// being closed (the state-based checks settle first, rotation.go) it is
+// theirs, and its effects last. Caller must hold g.mu.
+func (g *Game) departedPlayersTurnPassedLocked(player uuid.UUID) bool {
+	p := g.playerByIDLocked(player)
+	return p != nil && p.Eliminated && g.activePlayerIDLocked() != player
 }
 
 // durationConditionHoldsLocked re-runs a ForAsLongAs duration's

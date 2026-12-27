@@ -13,8 +13,9 @@
 // swallowed, so the tap that closes the zoom never acts on what is under
 // it. The long-press's own click is swallowed too.
 
-import { get } from "svelte/store";
+import { get, type Readable } from "svelte/store";
 import { hoveredCard } from "./cardTypes";
+import { guardedWritable } from "./guardedStore";
 import type { CardView } from "./protocol";
 
 /** How long a finger must rest on a card before its zoom pins. */
@@ -28,6 +29,10 @@ const SWALLOW_CAP_MS = 10_000;
 
 let pinnedID: string | null = null;
 let teardown: (() => void) | null = null;
+
+const pinnedStore = guardedWritable<string | null>(null, "pinnedZoom");
+/** The card whose zoom is pinned; the panel reads that one out. */
+export const pinnedZoom: Readable<string | null> = pinnedStore;
 
 /** Whether a zoom is pinned, for one card when an id is given. */
 export function isZoomPinned(instanceID?: string): boolean {
@@ -69,6 +74,7 @@ export function pinZoom(card: CardView): void {
   unpinZoom();
   hoveredCard.set(card);
   pinnedID = card.instance_id;
+  pinnedStore.set(pinnedID);
   if (typeof window === "undefined") return;
   const onDown = (): void => {
     unpinZoom();
@@ -98,6 +104,7 @@ export function unpinZoom(): void {
   if (pinnedID === null) return;
   const id = pinnedID;
   pinnedID = null;
+  pinnedStore.set(null);
   if (get(hoveredCard)?.instance_id === id) hoveredCard.set(null);
 }
 

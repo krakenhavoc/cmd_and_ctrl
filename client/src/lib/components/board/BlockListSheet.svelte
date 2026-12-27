@@ -70,6 +70,7 @@
   title="Choose blockers"
   width={620}
   sheetKey="blocks-list"
+  holdsPlays={false}
   count={`${staged} ${staged === 1 ? "blocker" : "blockers"} declared`}
   primary={confirmAction(staged > 0 ? "Done blocking" : "No blocks", onFinish, {
     id: "finish-blocks",

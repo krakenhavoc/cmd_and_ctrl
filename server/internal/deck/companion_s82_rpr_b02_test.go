@@ -1,11 +1,14 @@
 package deck
 
 import (
+	"slices"
+	"strings"
 	"testing"
 
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // companion_s82_rpr_b02_test.go — the conditions of Lurrus, Kaheera, Keruga,
@@ -115,5 +118,39 @@ func TestRprB02LutriFlagsRepeatedNonlandNamesOnly(t *testing.T) {
 	)
 	if len(got) != 1 || got[0] != "Bolt" {
 		t.Errorf("offenders %v, want [Bolt] once", got)
+	}
+}
+
+// Commander bans Lutri as a companion only: Scryfall calls the card
+// "legal", so the ban is the validator's own. In the deck and as the
+// commander it stays legal, and a Casual table applies no ban list.
+func TestLutriIsBannedAsACompanionInCommanderOnly(t *testing.T) {
+	lutri := costed("Lutri, the Spellchaser", "Legendary Creature — Elemental Otter", "{1}{U/R}{U/R}", "U", "R")
+	lutri.OracleID = uuid.MustParse(lutriOracleID)
+	lutri.Keywords = []string{"Companion", "Flash"}
+
+	list := companionDeck()
+	list.Companion = &lutri
+	if codes := violationCodes(Validate(list, game.FormatCommander)); !slices.Contains(codes, CodeCompanionNotLegal) {
+		t.Errorf("Lutri as a companion: codes %v, want %s", codes, CodeCompanionNotLegal)
+	}
+	if err := Validate(list, game.FormatCommander); err == nil || !strings.Contains(err.Error(), "banned as a companion") {
+		t.Errorf("Lutri as a companion: %v, want a message that names the ban", err)
+	}
+	if codes := violationCodes(ValidateAt(list, Table{Format: game.FormatCommander, Casual: true})); slices.Contains(codes, CodeCompanionNotLegal) {
+		t.Errorf("Lutri as a companion at a Casual table: codes %v, want no %s", codes, CodeCompanionNotLegal)
+	}
+
+	inDeck := companionDeck()
+	inDeck.Companion = nil
+	inDeck.Mainboard[0] = lutri
+	if codes := violationCodes(Validate(inDeck, game.FormatCommander)); len(codes) != 0 {
+		t.Errorf("Lutri in the deck: codes %v, want none", codes)
+	}
+	asCommander := companionDeck()
+	asCommander.Companion = nil
+	asCommander.Commanders = []cards.Card{lutri}
+	if codes := violationCodes(Validate(asCommander, game.FormatCommander)); slices.Contains(codes, CodeNotLegalInFormat) || slices.Contains(codes, CodeCompanionNotLegal) {
+		t.Errorf("Lutri as the commander: codes %v", codes)
 	}
 }

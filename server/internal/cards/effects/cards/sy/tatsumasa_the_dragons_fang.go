@@ -29,7 +29,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "{6}, Exile Tatsumasa: Create a 5/5 blue Dragon Spirit creature token with flying. Return Tatsumasa to the battlefield under its owner's control when that token dies.",
-				Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1, Answers: game.AnswerValue},
+				Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1, Answers: game.AnswerMakesBlocker},
 				Cost:    effects.Plus(effects.ManaCost("{6}"), effects.ExileThis()),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)

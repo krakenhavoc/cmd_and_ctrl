@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "b081726f-0ed6-4ab0-833e-f510ac6fbeaa",
 		Name:         "Stymied Hopes",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove, Scry: 1},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Scry: 1, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Targets:      effects.TargetSpell("target spell"),
 		OnResolve: effects.ResolveSteps(effects.Instruction(func(ctx *effects.Context) error {
 			return effects.CounterTheTargetSpellUnlessPaid("Stymied Hopes", "{1}")(ctx.Game, ctx.Item)

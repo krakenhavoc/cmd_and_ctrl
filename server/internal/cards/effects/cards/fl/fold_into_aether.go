@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "bc2f807b-555d-4a62-ab14-75fe62c64b97",
 		Name:         "Fold into Aether",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Targets:      effects.TargetSpell("target spell"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			legal := ctx.LegalTargets()

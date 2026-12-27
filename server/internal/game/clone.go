@@ -1453,6 +1453,34 @@ func cloneVote(v *Vote) *Vote {
 	return out
 }
 
+// RestoreForUndo is RestoreFrom for an undo: every seat keeps the undos
+// it has left now (#8911). The clone holds the count from before the
+// undone action, and so from before any undo taken since, so restoring it
+// handed each undo back and a limit above 1 never ran out.
+//
+// Only an undo wants this. A rolled-back bundle and a contained panic go
+// back to a state that never moved on, and a restart or the next game of
+// a match starts a fresh count: those are RestoreFrom.
+//
+// Caller MUST hold g.mu (write).
+func (g *Game) RestoreForUndo(src *Game) {
+	left := make(map[uuid.UUID]int, len(g.Seats))
+	for _, p := range g.Seats {
+		if p != nil {
+			left[p.ID] = p.UndosRemaining
+		}
+	}
+	g.RestoreFrom(src)
+	for _, p := range g.Seats {
+		if p == nil {
+			continue
+		}
+		if n, ok := left[p.ID]; ok {
+			p.UndosRemaining = n
+		}
+	}
+}
+
 // RestoreFrom replaces this game's state with src while keeping the
 // receiver's mutex untouched. Used by the room's undo stack: src is
 // always a previously-captured Clone() that no other goroutine
@@ -1505,7 +1533,8 @@ func (g *Game) RestoreFrom(src *Game) {
 	g.DayNight = src.DayNight
 	// Settings are NOT restored (ADR 0075 §2.3): the live value is
 	// carried forward, so an undo cannot roll back a settings change —
-	// least of all the undo limit it is spending against. A snapshot
+	// least of all the undo limit it is spending against (the count of
+	// undos left is RestoreForUndo's). A snapshot
 	// restore is a different path (restoreGame) and does restore them.
 	g.StartingSeat = src.StartingSeat
 	g.SplitSecondActive = src.SplitSecondActive

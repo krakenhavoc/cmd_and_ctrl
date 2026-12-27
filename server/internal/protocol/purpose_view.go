@@ -1014,6 +1014,10 @@ type PurposeView struct {
 	// to the permanent it enchants. Absent when the card declares none.
 	// Not an amount, like Answers.
 	Aura string `json:"aura,omitempty"`
+	// EnchantedPlayerDraws: on each turn of the player this Aura enchants,
+	// that player and the Aura's controller each draw this many cards
+	// (#9072): Tenuous Truce 1. Priced ignores it.
+	EnchantedPlayerDraws int `json:"enchanted_player_draws,omitempty"`
 	// FlashCleanupSacrifice is true on a card that may be cast as though
 	// it had flash and is sacrificed at the next cleanup step when it was
 	// (Necromancy, Lightning Reflexes, #3712). Not an amount, like Aura.
@@ -1088,6 +1092,9 @@ func (p *PurposeView) Priced() bool {
 	// Nor what a cast trigger takes for X, which its own price reads
 	// (#8951, cast_edict_x.go).
 	q.EachPlayerSacrificesX, q.CountersPerSacrificed = "", 0
+	// Nor the cards a pact Aura gives the player it enchants, which the
+	// pick of that player reads (#9072, pact_player.go).
+	q.EnchantedPlayerDraws = 0
 	// Nor when the row does something (#7573, idle_combat_rows.go).
 	q.NeedsAttackers = false
 	// Nor whose attacker it takes out of combat, which the pick reads
@@ -1318,6 +1325,21 @@ func (p *PurposeView) Priced() bool {
 		q.Targets = nil
 	}
 	return q != PurposeView{}
+}
+
+// viewedTargets is the target entries the view carries: all but one that
+// says only Counters (#7787), which the enumerator alone reads.
+func viewedTargets(p *game.TargetPurposes) []game.TargetPurpose {
+	var out []game.TargetPurpose
+	for _, t := range p.List() {
+		counters := t.Counters
+		t.Counters = false
+		if counters && t.IsZero() {
+			continue
+		}
+		out = append(out, t)
+	}
+	return out
 }
 
 // onlyTokenCopies reports whether every target entry says MakesTokenCopy
@@ -2233,6 +2255,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		DrawerLosesLife:             p.DrawerLosesLife,
 		PlayerSacrifices:            p.PlayerSacrifices,
 		EachPlayerSacrificesX:       p.EachPlayerSacrificesX,
+		EnchantedPlayerDraws:        p.EnchantedPlayerDraws,
 		CountersPerSacrificed:       p.CountersPerSacrificed,
 		SacrificedWithout:           p.SacrificedWithout,
 		SacrificerPoison:            p.SacrificerPoison,
@@ -2369,7 +2392,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 	if rm := p.ResolutionMana; rm != nil {
 		v.ResolutionMana = &ResolutionManaView{Resolution: rm.Resolution, Mana: rm.Mana}
 	}
-	if ts := p.Targets.List(); len(ts) > 0 {
+	if ts := viewedTargets(p.Targets); len(ts) > 0 {
 		out := make([]TargetPurposeView, len(ts))
 		for i, t := range ts {
 			out[i] = TargetPurposeView{

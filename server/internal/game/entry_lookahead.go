@@ -200,6 +200,12 @@ func (g *Game) entryCharacteristicsLocked(ev *ReplacementEvent) (Card, bool) {
 	if ev.EntersAsCopyOf != nil {
 		perm.applyCopy(*ev.EntersAsCopyOf, Card{})
 	}
+	// CR 708.3: a card put onto the battlefield face down is turned face
+	// down before it enters, so what it would be is the face-down body
+	// (CR 708.2a), listed or not, and nothing the card underneath says.
+	if ev.FaceDown != FaceDownNone {
+		perm.SetFaceDownListed(ev.FaceDown, ev.FaceDownListed)
+	}
 	// The would-be controller: the entry's actor, which an
 	// entry_controller answer rewrites (ADR 0102 decision 2).
 	controller := ev.Actor

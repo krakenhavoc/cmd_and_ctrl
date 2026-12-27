@@ -1,6 +1,8 @@
 package effects
 
 import (
+	"strconv"
+
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
@@ -119,4 +121,40 @@ func CountersOfKindYouPutInTheSameBatch(g *game.Game, ev game.Event, you uuid.UU
 // names on the event (Event.Actor, #3942).
 func CountersPutBy(ev game.Event, you uuid.UUID, g *game.Game, requireBattlefield bool) (int, bool) {
 	return b12CountersPlacedBy(ev, you, g, requireBattlefield)
+}
+
+// OncePerCombatDamageCounters is "whenever (you put) one or more -1/-1
+// counters (are put) on a creature" when several creatures with wither or
+// infect damage one creature in the same combat damage step. All combat
+// damage is dealt at the same time (CR 510.2) and the counters are its result
+// (CR 120.3d), so they are one placement and one trigger (CR 603.2c), though
+// the engine emits one EventCounterPlaced per source (Hapatra, Vizier of
+// Poisons; Obelisk Spider; Auntie Ool, Cursewretch; Wickersmith's Tools).
+//
+// Outside combat damage every event keeps its own trigger: two placements of
+// one kind on one creature inside a resolution ("put a -1/-1 counter on it,
+// then proliferate") happen one after the other. An ability that reads "that
+// many" of a single kind and only adds it up (Nest of Scarabs) needs neither.
+func OncePerCombatDamageCounters(t game.TriggeredAbility) game.TriggeredAbility {
+	t.OncePerBatch = true
+	t.BatchKey = combatDamageCountersKey
+	return t
+}
+
+// combatDamageCountersKey is the creature for counters that combat damage put
+// on it, and the creature with the event's own sequence number otherwise. The
+// damage event is logged before the counters it results in, and combat damage
+// is a batch of its own.
+func combatDamageCountersKey(ev game.Event, _ *game.Card, g *game.Game) string {
+	target := ev.Target.String()
+	for i := len(g.Events) - 1; i >= 0; i-- {
+		e := g.Events[i]
+		if e.Batch < ev.Batch {
+			break
+		}
+		if e.Batch == ev.Batch && e.Kind == game.EventDealDamage && e.Combat && e.Target == ev.Target {
+			return target
+		}
+	}
+	return target + "|" + strconv.FormatUint(ev.Seq, 10)
 }

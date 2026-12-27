@@ -218,6 +218,8 @@ type Options struct {
 	LFG        bool   `json:"lfg,omitempty"`
 	Results    bool   `json:"results,omitempty"`
 	Planechase bool   `json:"planechase,omitempty"`
+	Vanguard   bool   `json:"vanguard,omitempty"`
+	Ranks      bool   `json:"ranks,omitempty"`
 	Casual     bool   `json:"casual,omitempty"`
 	Setup      string `json:"setup,omitempty"`
 	FillBots   bool   `json:"fill_bots,omitempty"`

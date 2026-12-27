@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "4b2e9aa9-6f91-41de-84b6-e9a89be06a53",
 		Name:         "Dissipate",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Targets:      effects.TargetSpell("target spell"),
 		OnResolve:    effects.CounterTargetSpellAndExileIt,
 	})

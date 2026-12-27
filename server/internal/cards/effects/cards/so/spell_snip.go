@@ -13,7 +13,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "cfdae813-7241-4f6c-99f0-c772af34af91",
 		Name:         "Spell Snip",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpell("target spell"),
 		Activated:    []effects.ActivatedAbility{effects.Cycling("{2}")},

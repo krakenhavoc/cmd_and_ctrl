@@ -54,9 +54,7 @@ func tecutlanDiscover(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
 	x := 0
 	if spells := ctx.PayloadCards(); len(spells) > 0 {
-		if spell, ok := g.LookupCardForEffect(spells[0]); ok {
-			x, _ = g.ManaValueForEffect(spell)
-		}
+		x = effects.NamedSpellManaValue(g, spells[0])
 	}
 	return effects.Discover{N: x}.Apply(ctx)
 }

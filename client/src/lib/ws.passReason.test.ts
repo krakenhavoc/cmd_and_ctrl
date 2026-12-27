@@ -58,6 +58,27 @@ function connected(): { client: GameClient; socket: FakeSocket } {
   return { client, socket };
 }
 
+describe("an action with the connection down (#9136)", () => {
+  it("is refused in words that never name the wire's action", () => {
+    const client = new GameClient("ws://test/ws");
+    expect(client.sendAction("set_match_deck")).toBeNull();
+    const message = get(client.lastError)?.message ?? "";
+    expect(message).toContain("your last action was not sent");
+    expect(message).not.toContain("set_match_deck");
+    // The log a bug report attaches still says which one it was.
+    expect(get(client.log).some((e) => e.text.includes('action "set_match_deck"'))).toBe(true);
+  });
+
+  it("stops saying the board is not live once it is", () => {
+    const client = new GameClient("ws://test/ws");
+    client.sendAction("pass_priority");
+    expect(get(client.lastError)).not.toBeNull();
+    client.connect();
+    FakeSocket.last!.emit("open", {});
+    expect(get(client.lastError)).toBeNull();
+  });
+});
+
 describe("sendAction's reason (#3343)", () => {
   it("writes the reason into the sent line, and not onto the wire", () => {
     const { client, socket } = connected();

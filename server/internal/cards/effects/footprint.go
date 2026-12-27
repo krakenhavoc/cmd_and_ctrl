@@ -216,7 +216,7 @@ func stepActsOnTarget(step game.FootprintStep) bool {
 		game.FootprintPumpTargets, game.FootprintUntapTargets, game.FootprintTapOrUntapTargets, game.FootprintAlterTargets:
 		return true
 	}
-	return slices.ContainsFunc(step.Paid, stepActsOnTarget)
+	return game.FootprintTargetsAGraveyardCard(step.Kind) || slices.ContainsFunc(step.Paid, stepActsOnTarget)
 }
 
 // multiFootprinter is a primitive whose footprint is several steps: an

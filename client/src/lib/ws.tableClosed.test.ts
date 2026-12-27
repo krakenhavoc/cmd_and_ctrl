@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import { get } from "svelte/store";
 
-import { CLOSE_NORMAL, GameClient, type TableClosedCheck } from "./ws";
+import { CLOSE_NORMAL, GameClient, type RefusalCheck } from "./ws";
 import { SEAT_REMOVED_MESSAGE } from "./session";
 
 // #5082, ADR 0211 §4 on the client: an archived table refuses every
@@ -9,8 +9,8 @@ import { SEAT_REMOVED_MESSAGE } from "./session";
 // that status, only a bare 1006, so without help a seat or spectator
 // whose table was closed redials it every 30 seconds forever under
 // "Connection lost — reconnecting". The client now asks the server
-// whether the table was closed (the Game route installs api.ts's
-// tableIsClosed, GET /games/{id}) after a dial that never opened, and
+// whether the table was closed (the Game route installs tableRefusal.ts's
+// RefusedDial, GET /games/{id}) after a dial that never opened, and
 // after the 1000 an archive closes sockets with, and stops on
 // "table_closed" when it was.
 
@@ -87,16 +87,16 @@ afterEach(() => {
 
 // archivedTable is the server once the table was archived: every upgrade
 // refused, and GET /games/{id} answering with archived_at.
-function archivedTable(): Mock<TableClosedCheck> {
+function archivedTable(): Mock<RefusalCheck> {
   FakeSocket.server = () => "refuse";
-  return vi.fn(async () => true);
+  return vi.fn(async () => "table_closed" as const);
 }
 
 describe("#5082 — a seat whose table was closed", () => {
   it("stops redialling after the first refused dial and says the table was closed", async () => {
     const check = archivedTable();
     const client = new GameClient(WS_URL);
-    client.setTableClosedCheck(check);
+    client.setRefusalCheck(check);
     client.connect();
     await settle();
 
@@ -111,8 +111,8 @@ describe("#5082 — a seat whose table was closed", () => {
 
   it("stops after a live socket drops and the redial is refused", async () => {
     const client = new GameClient(WS_URL);
-    const check = vi.fn(async () => true);
-    client.setTableClosedCheck(check);
+    const check = vi.fn(async () => "table_closed" as const);
+    client.setRefusalCheck(check);
     client.connect();
     await settle();
     expect(get(client.status)).toBe("connected");
@@ -140,8 +140,8 @@ describe("#5082 — a seat whose table was closed", () => {
   // so instead of offering a Reconnect the server would refuse.
   it("reads the archive's 1000 as table_closed", async () => {
     const client = new GameClient(WS_URL);
-    const check = vi.fn(async () => true);
-    client.setTableClosedCheck(check);
+    const check = vi.fn(async () => "table_closed" as const);
+    client.setRefusalCheck(check);
     client.connect();
     await settle();
 
@@ -152,9 +152,9 @@ describe("#5082 — a seat whose table was closed", () => {
     expect(get(client.status)).toBe("table_closed");
   });
 
-  it("leaves a deleted table's 1000 on disconnected", async () => {
+  it("leaves a 1000 it learns nothing about on disconnected", async () => {
     const client = new GameClient(WS_URL);
-    client.setTableClosedCheck(async () => false);
+    client.setRefusalCheck(async () => "unknown" as const);
     client.connect();
     await settle();
 
@@ -165,8 +165,8 @@ describe("#5082 — a seat whose table was closed", () => {
 
   it("does not ask about a removed seat, which has its own notice", async () => {
     const client = new GameClient(WS_URL);
-    const check = vi.fn(async () => true);
-    client.setTableClosedCheck(check);
+    const check = vi.fn(async () => "table_closed" as const);
+    client.setRefusalCheck(check);
     client.connect();
     await settle();
 
@@ -182,9 +182,9 @@ describe("#5082 — a table that is still open", () => {
   // closed", and the ladder carries on exactly as before.
   it("keeps the reconnect ladder when the answer is no", async () => {
     FakeSocket.server = () => "refuse";
-    const check = vi.fn(async () => false);
+    const check = vi.fn(async () => "unknown" as const);
     const client = new GameClient(WS_URL);
-    client.setTableClosedCheck(check);
+    client.setRefusalCheck(check);
     client.connect();
     await settle();
     expect(get(client.status)).toBe("reconnecting");
@@ -206,7 +206,7 @@ describe("#5082 — a table that is still open", () => {
   it("keeps the ladder when the question itself fails", async () => {
     FakeSocket.server = () => "refuse";
     const client = new GameClient(WS_URL);
-    client.setTableClosedCheck(async () => {
+    client.setRefusalCheck(async () => {
       throw new Error("offline");
     });
     client.connect();
@@ -219,9 +219,9 @@ describe("#5082 — a table that is still open", () => {
   it("asks one question at a time", async () => {
     FakeSocket.server = () => "refuse";
     // Never answers: every later failed dial finds one already out.
-    const check = vi.fn(() => new Promise<boolean>(() => {}));
+    const check = vi.fn(() => new Promise<never>(() => {}));
     const client = new GameClient(WS_URL);
-    client.setTableClosedCheck(check);
+    client.setRefusalCheck(check);
     client.connect();
     await settle();
     await vi.advanceTimersByTimeAsync(HALF_AN_HOUR);
@@ -234,11 +234,11 @@ describe("#5082 — a table that is still open", () => {
   // world the client has left (the table was unarchived meanwhile).
   it("drops a verdict that arrives after the socket came back", async () => {
     FakeSocket.server = () => "refuse";
-    let answer: (closed: boolean) => void = () => {};
+    let answer: (why: "table_closed") => void = () => {};
     const client = new GameClient(WS_URL);
-    client.setTableClosedCheck(
+    client.setRefusalCheck(
       () =>
-        new Promise<boolean>((resolve) => {
+        new Promise<"table_closed">((resolve) => {
           answer = resolve;
         }),
     );
@@ -250,7 +250,7 @@ describe("#5082 — a table that is still open", () => {
     await settle();
     expect(get(client.status)).toBe("connected");
 
-    answer(true);
+    answer("table_closed");
     await settle();
     expect(get(client.status)).toBe("connected");
   });
@@ -263,5 +263,42 @@ describe("#5082 — a table that is still open", () => {
     await vi.advanceTimersByTimeAsync(HALF_AN_HOUR);
     await settle();
     expect(get(client.status)).toBe("reconnecting");
+  });
+});
+
+// #8860: the other answers stop the ladder the same way.
+describe("a table that would not have this client", () => {
+  it.each(["table_missing", "no_seat", "seat_lost", "seat_elsewhere"] as const)(
+    "stops on %s, and dials again when asked",
+    async (why) => {
+      FakeSocket.server = () => "refuse";
+      const client = new GameClient(WS_URL);
+      const check = vi.fn(async () => why);
+      client.setRefusalCheck(check);
+      client.connect();
+      await settle();
+      expect(check).toHaveBeenCalledWith(true);
+      expect(get(client.status)).toBe(why);
+      const dials = FakeSocket.opened.length;
+      await vi.advanceTimersByTimeAsync(HALF_AN_HOUR);
+      expect(FakeSocket.opened).toHaveLength(dials);
+
+      FakeSocket.server = () => "accept";
+      client.retryNow();
+      await settle();
+      expect(get(client.status)).toBe("connected");
+    },
+  );
+
+  it("says so when the table is deleted under a live socket", async () => {
+    const client = new GameClient(WS_URL);
+    const check = vi.fn(async () => "table_missing" as const);
+    client.setRefusalCheck(check);
+    client.connect();
+    await settle();
+    lastSocket().emit("close", { code: CLOSE_NORMAL, reason: "game deleted" });
+    await settle();
+    expect(check).toHaveBeenCalledWith(false);
+    expect(get(client.status)).toBe("table_missing");
   });
 });

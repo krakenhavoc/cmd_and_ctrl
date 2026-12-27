@@ -22,11 +22,7 @@ func cmdr2S41CascadeTheSpell(g *game.Game, item *game.StackItem) error {
 	if len(cast) == 0 {
 		return nil
 	}
-	mv := 0
-	if spell, ok := g.LookupCardForEffect(cast[0]); ok {
-		mv, _ = g.ManaValueForEffect(spell)
-	}
-	return g.CascadeForEffect(item.Controller, item.SourceCardID, mv)
+	return g.CascadeForEffect(item.Controller, item.SourceCardID, NamedSpellManaValue(g, cast[0]))
 }
 
 // cmdr2S41DifferentInstantSorceryManaValues is the number of different mana

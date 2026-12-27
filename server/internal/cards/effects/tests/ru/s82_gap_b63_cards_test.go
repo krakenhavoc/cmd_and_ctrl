@@ -210,6 +210,34 @@ func TestGapb63MegaslothCostsOneLessForEachCounterAmongPlayersAndPermanents(t *t
 	}
 }
 
+// The counters of a player who has left the game aren't among the players'.
+func TestGapb63MegaslothDropsTheCountersOfAPlayerWhoLeft(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me, leaver := g.Seats[0], g.Seats[1]
+	effectstest.AdvanceToMain(t, g)
+	if err := g.AddPlayerCounter(me.ID, game.CounterEnergy, 5); err != nil {
+		t.Fatal(err)
+	}
+	if err := g.AddPlayerCounter(leaver.ID, game.CounterEnergy, 5); err != nil {
+		t.Fatal(err)
+	}
+	if err := g.Concede(leaver.ID); err != nil {
+		t.Fatal(err)
+	}
+	id := uuid.New()
+	me.Hand.PushTop(game.Card{InstanceID: id, Name: "Lumbering Megasloth", TypeLine: "Creature — Sloth Mutant",
+		OracleID: gapb63MegaslothOracle, ManaCost: "{10}{G}{G}", Power: 8, Toughness: 8, Keywords: []string{"trample"},
+		Owner: me.ID, Controller: me.ID})
+	effectstest.FloatMana(t, g, me, "{C}{C}{G}{G}")
+	if err := g.CastSpell(me.ID, id, game.CastSpellParams{Strict: true}); err == nil {
+		t.Fatal("the departed player's counters still make it cheaper")
+	}
+	effectstest.FloatMana(t, g, me, "{C}{C}{C}")
+	if err := g.CastSpell(me.ID, id, game.CastSpellParams{Strict: true}); err != nil {
+		t.Fatalf("cast for {5}{G}{G}: %v", err)
+	}
+}
+
 // --- Rampaging Yao Guai -------------------------------------------------------------
 
 func gapb63CastYaoGuai(t *testing.T, g *game.Game, x int) uuid.UUID {
