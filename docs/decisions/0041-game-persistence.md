@@ -2688,6 +2688,17 @@ commits several times a second.
   (`closeRestorePoints`, before the reaper removes the file), so neither
   brings the file back.
 
+### Correction, 2026-12-27: a table that has not started is written at once
+
+The lobby writes a seat change (a join, a leave, a bot, a deck) to the
+database as it happens. Holding the restore point back for up to an
+interval let a crash bring the two back different: a player who had just
+sat down was on the seat list with no seat in the game, was refused as
+"removed from table", and kept the host from starting; one who had just
+left was dealt in. So every commit before Start is written at once, as an
+ended table's is. Such commits are few and their files small. The
+interval applies from Start.
+
 ### Measured
 
 `BenchmarkRestorePointMidgame` (`server/internal/ws`), the midgame board
