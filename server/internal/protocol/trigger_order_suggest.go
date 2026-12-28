@@ -3947,6 +3947,8 @@ func atoiSafe(s string) int {
 // exile, command zones) for its declared row purpose; a hidden source is
 // read from its label alone.
 func stampTriggerOrderSuggestions(v *GameView) {
+	var pending map[string]*StackItemView
+	var read triggerTraitsReads
 	for ci := range v.PendingChoices {
 		c := &v.PendingChoices[ci]
 		if c.Kind != "trigger_order" || len(c.TriggerOptions) < 2 {
@@ -3968,17 +3970,22 @@ func stampTriggerOrderSuggestions(v *GameView) {
 		base := make([]string, n)
 		traits := make([]TriggerTraits, n)
 		items := make([]*StackItemView, n)
+		if pending == nil {
+			pending = make(map[string]*StackItemView, len(v.PendingTriggers))
+			for i := range v.PendingTriggers {
+				if _, ok := pending[v.PendingTriggers[i].ID]; !ok {
+					pending[v.PendingTriggers[i].ID] = &v.PendingTriggers[i]
+				}
+			}
+		}
 		for i := range base {
 			base[i] = c.TriggerOptions[n-1-i].ID
-			item := pendingTriggerView(v, base[i])
+			item := pending[base[i]]
 			if item == nil {
 				item = &StackItemView{ID: base[i], Label: c.TriggerOptions[n-1-i].Label}
 			}
-			traits[i] = TriggerTraitsOf(item, triggerRowPurpose(v, item))
+			traits[i] = read.of(v, item)
 			traits[i].Graveyard, traits[i].HandEmpty = yard, handEmpty
-			if sourceLeftBattlefield(v, item) {
-				withoutDepartedSourcePower(&traits[i])
-			}
 			items[i] = item
 		}
 		withinFirstResolutions(items, traits)
@@ -4030,6 +4037,45 @@ func withinFirstResolutions(items []*StackItemView, traits []TriggerTraits) {
 			traits[i].PaysMana = false
 		}
 	}
+}
+
+// triggerTraitsReads is one view's reads of its pending triggers'
+// traits (#9310). A token flood's 320 triggers are four kinds, and
+// TriggerTraitsOf, triggerRowPurpose and sourceLeftBattlefield read
+// only a trigger's label, ability text and source, so each distinct
+// triple is read once per view. The answer is the one a fresh read
+// gives (TestTriggerTraitsReadsMatchAFreshRead).
+type triggerTraitsReads struct {
+	byKey map[triggerTraitsKey]TriggerTraits
+}
+
+type triggerTraitsKey struct {
+	label, text, source string
+}
+
+// of is item's traits as stampTriggerOrderSuggestions reads them, before
+// the seat's graveyard and hand are filled in.
+func (r *triggerTraitsReads) of(v *GameView, item *StackItemView) TriggerTraits {
+	k := triggerTraitsKey{item.Label, item.AbilityText, item.SourceCardID}
+	if t, ok := r.byKey[k]; ok {
+		return t
+	}
+	t := readTriggerTraits(v, item)
+	if r.byKey == nil {
+		r.byKey = make(map[triggerTraitsKey]TriggerTraits)
+	}
+	r.byKey[k] = t
+	return t
+}
+
+// readTriggerTraits is one pending trigger's traits read afresh: its
+// row purpose and text, and its departed source's power taken out.
+func readTriggerTraits(v *GameView, item *StackItemView) TriggerTraits {
+	t := TriggerTraitsOf(item, triggerRowPurpose(v, item))
+	if sourceLeftBattlefield(v, item) {
+		withoutDepartedSourcePower(&t)
+	}
+	return t
 }
 
 // sourceLeftBattlefield reports whether a pending trigger's source is

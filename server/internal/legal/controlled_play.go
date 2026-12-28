@@ -139,6 +139,7 @@ func (e *enumerator) controlledChoiceMoves() bool {
 		}
 		e.out = append(e.out, sub.out...)
 		e.cuts = append(e.cuts, sub.cuts...)
+		e.folded = append(e.folded, sub.folded...)
 		e.added += sub.added
 	}
 	return owed
@@ -165,6 +166,7 @@ func (e *enumerator) controlledTurnMoves() {
 		}
 		e.out = append(e.out, sub.out...)
 		e.cuts = append(e.cuts, sub.cuts...)
+		e.folded = append(e.folded, sub.folded...)
 		e.added += sub.added
 	}
 }

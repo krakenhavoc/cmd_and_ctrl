@@ -297,13 +297,26 @@ func (e *enumerator) choiceMoves() bool {
 			// Copies of one trigger can still differ in what they read
 			// (#3021's Valkyries), so every ordering stays a move.
 			names := triggerOrderNames(g, ids)
-			for _, order := range triggerOrders(len(ids)) {
+			// #9310: the view keeps one of these, so it is offered one,
+			// the first (Options.foldTriggerOrdersOver).
+			fold := e.opts.foldTriggerOrdersOver > 0 && triggerOrderCount(len(ids)) > e.opts.foldTriggerOrdersOver
+			var orders [][]int
+			if fold {
+				orders = canonicalOrders(len(ids))[:1]
+				e.folded = append(e.folded, e.seat)
+			} else {
+				orders = triggerOrders(len(ids))
+			}
+			for _, order := range orders {
 				label := triggerOrderLabelOf(reason, names, order)
 				p := base()
 				for _, i := range order {
 					p.Order = append(p.Order, ids[i].String())
 				}
 				e.addChoice(c, label, p)
+			}
+			if fold {
+				break
 			}
 			// ADR 0018's eighth amendment (I1): an agent seat pays for
 			// every prompt in tokens, so a keyed batch also offers the
@@ -2474,32 +2487,51 @@ func canonicalOrders(n int) [][]int {
 // agent seat (ADR 0122) plays as a player and has no drag-to-reorder:
 // an arena agent with three landfall triggers could not put the one it
 // wanted first.
+//
+// For n of 4 or more the only repeats are the first trigger moved first
+// and the last moved last, which are the collected order, so they are
+// left out as they are built (#9310: the list was deduplicated by
+// formatting every order, which was half of a 320-trigger prompt's
+// view). TestTriggerOrdersMatchTheDeduplicatedList pins the list.
 func triggerOrders(n int) [][]int {
 	if n <= 3 {
 		return permutations(n)
 	}
 	out := canonicalOrders(n)
 	for i := 0; i < n; i++ {
-		first := []int{i}
-		var last []int
-		for j := 0; j < n; j++ {
-			if j != i {
-				first = append(first, j)
-				last = append(last, j)
+		if i > 0 {
+			first := make([]int, 0, n)
+			first = append(first, i)
+			for j := 0; j < n; j++ {
+				if j != i {
+					first = append(first, j)
+				}
 			}
+			out = append(out, first)
 		}
-		out = append(out, first, append(last, i))
-	}
-	seen := map[string]bool{}
-	uniq := out[:0]
-	for _, o := range out {
-		k := fmt.Sprint(o)
-		if !seen[k] {
-			seen[k] = true
-			uniq = append(uniq, o)
+		if i < n-1 {
+			last := make([]int, 0, n)
+			for j := 0; j < n; j++ {
+				if j != i {
+					last = append(last, j)
+				}
+			}
+			out = append(out, append(last, i))
 		}
 	}
-	return uniq
+	return out
+}
+
+// triggerOrderCount is len(triggerOrders(n)), without building them.
+func triggerOrderCount(n int) int {
+	if n <= 3 {
+		c := 1
+		for i := 2; i <= n; i++ {
+			c *= i
+		}
+		return c
+	}
+	return 2 * n
 }
 
 // permutations lists every ordering of 0..n-1, the identity first.
