@@ -27,7 +27,9 @@ import (
 //     attack rotation ranks opponents with (threat.go);
 //   - a permanent is priced by Weights.boardValue, the same function
 //     Evaluate adds up, so #727's attachment roles and every
-//     restriction discount apply here too.
+//     restriction discount apply here too; with
+//     Config.LordAnthemTargetOrder (#9787) an opposing lord also adds
+//     what its anthems give (anthemLoss, the removal price's own read).
 //
 // Two things it deliberately does NOT do.
 //
@@ -87,6 +89,11 @@ func (p *Policy) TargetOrder(in aiseat.Input) legal.TargetOrder {
 				return st.untapLandOrder(card)
 			}
 			v := st.w.boardValue(card, st.attach)
+			// #9787: a lord by what its anthems give too, so the cap keeps
+			// it ahead of the creatures it pumps.
+			if p.cfg.LordAnthemTargetOrder {
+				v += st.anthemLoss(p.cfg, card)
+			}
 			if own && card.Controller == st.me {
 				return v + ownBeneficialOrder
 			}
