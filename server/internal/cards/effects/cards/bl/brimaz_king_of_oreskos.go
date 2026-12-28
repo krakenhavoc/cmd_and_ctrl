@@ -60,15 +60,18 @@ func init() {
 					}.Apply(effects.NewContext(g, item))
 				},
 			},
-			effects.On(game.EventBlock, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			effects.PinBlockFoe(effects.On(game.EventBlock, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return effects.B28SelfBlocked(ev, source)
 			}, "Brimaz, King of Oreskos — a 1/1 Cat Soldier with vigilance, blocking that creature",
 				func(g *game.Game, item *game.StackItem) error {
 					if item.Trigger == nil {
 						return nil
 					}
-					return g.CreateTokensBlockingForEffect(item.Controller, effects.NewContext(g, item).TextToken(effects.TokenCard("1/1 white Cat Soldier with vigilance")), 1, item.Trigger.Event.Target)
-				}),
+					// Once that creature has gone the token enters all the
+					// same, and blocks nothing (CR 506.3e).
+					blocked, _ := effects.BlockFoeHere(g, item)
+					return g.CreateTokensBlockingForEffect(item.Controller, effects.NewContext(g, item).TextToken(effects.TokenCard("1/1 white Cat Soldier with vigilance")), 1, blocked)
+				})),
 		},
 	})
 }

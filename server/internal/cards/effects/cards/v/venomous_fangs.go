@@ -24,8 +24,8 @@ func init() {
 		Targets:      effects.EnchantCreature(),
 		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.S82OldB725EnchantedDealtDamageToACreature,
-				"Venomous Fangs — destroy the other creature", effects.S82OldB725DestroyTheOtherCreature),
+			effects.AboutEventTarget(effects.On(game.EventDealDamage, effects.S82OldB725EnchantedDealtDamageToACreature,
+				"Venomous Fangs — destroy the other creature", effects.S82OldB725DestroyTheOtherCreature)),
 		},
 	})
 }

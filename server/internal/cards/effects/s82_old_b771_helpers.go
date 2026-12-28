@@ -100,7 +100,7 @@ func S82OldB771DamageTheEnteredCreature(g *game.Game, item *game.StackItem) erro
 	id := item.Trigger.Event.CardID
 	ctx := NewContext(g, item)
 	ref, ok := ctx.SourceRef()
-	if id == uuid.Nil || !ok || !OnBattlefield(g, id) {
+	if !ok || !ctx.TriggerSubjectHere(id) {
 		return nil
 	}
 	return DealDamage{SourceObject: &ref, Target: id, Amount: 2}.Apply(ctx)

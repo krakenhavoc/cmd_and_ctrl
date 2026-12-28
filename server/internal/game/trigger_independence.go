@@ -1203,6 +1203,14 @@ type FootprintStep struct {
 	// it the reflexive trigger is undescribed and the step is accepted
 	// only while it can't be made.
 	ReflexiveGrowsChosen bool
+	// TokenManaValue is a FootprintCreateToken step's template mana
+	// value, and TokenManaValueKnown whether that is the mana value the
+	// token enters with: a typed template whose mana cost reads (zero
+	// for none, CR 202.3a). False is the conservative value. A watcher
+	// that declares a minimum mana value (EntryWatch.MinManaValue) does
+	// not react to a token known to be cheaper (#8531).
+	TokenManaValue      int
+	TokenManaValueKnown bool
 }
 
 // FootprintTokenOf describes a token template for a FootprintStep.
@@ -1216,13 +1224,26 @@ func FootprintTokenOf(tmpl Card) (key string, manual bool, keywords []string) {
 // whether it is known not to be a land.
 func FootprintTokenStep(kind FootprintKind, n int, tmpl Card) FootprintStep {
 	key, manual, keywords := FootprintTokenOf(tmpl)
+	mv, mvKnown := templateManaValue(tmpl)
 	return FootprintStep{
 		Kind: kind, N: n, TokenKey: key, TokenManual: manual, TokenKeywords: keywords,
 		TokenNonland:  footprintTemplateNonland(tmpl),
 		TokenTypeLine: tmpl.TypeLine, TokenChangeling: templateHasChangeling(tmpl),
 		TokenPower: tmpl.Power, TokenPowerKnown: templatePowerKnown(tmpl),
 		TokenUntapped: !tmpl.Tapped, TokenNoManaCost: tmpl.ManaCost == "",
+		TokenManaValue: mv, TokenManaValueKnown: mvKnown,
 	}
+}
+
+// templateManaValue is a token template's mana value and whether it is
+// known (#8531): a typed template whose mana cost reads, zero when it
+// has none (CR 202.3a). A token that is a copy takes its copied object's
+// mana cost (CR 707.2), but a template the footprint names is not one.
+func templateManaValue(tmpl Card) (int, bool) {
+	if tmpl.TypeLine == "" {
+		return 0, false
+	}
+	return tmpl.ParsedManaValue()
 }
 
 // templatePowerKnown reports whether a token template's Power is the
@@ -1644,6 +1665,12 @@ type footprintEntry struct {
 	keywords      []string
 	// noManaCost marks a token known to have no mana cost (#9494).
 	noManaCost bool
+	// manaValue is the entering token's template mana value, and
+	// manaValueKnown whether that is the mana value the token enters
+	// with: a typed template that is not a copy of another object
+	// (#8531). False for a card or a token copy.
+	manaValue      int
+	manaValueKnown bool
 }
 
 // withoutUntapped is b without the entries known to enter untapped, for
@@ -1732,18 +1759,20 @@ type batchEntries struct {
 // whether a static on the board could give an entering token a type it
 // was not printed with: then every entry might be a land.
 func (b batchEntries) mayLetALandEnter(controller uuid.UUID, underOnly, typesChange bool) bool {
-	return b.mayMatch(controller, EntryWatch{Land: true, YourControl: underOnly}, boardTypeChange{cardTypes: typesChange}, false)
+	return b.mayMatch(controller, EntryWatch{Land: true, YourControl: underOnly}, boardTypeChange{cardTypes: typesChange}, false, false)
 }
 
 // mayMatch reports whether the batch could put onto the battlefield a
 // permanent that the entry filter w of a row controlled by controller
 // sees: under controller when w.YourControl is set, a land when w.Land
 // is, and one with a subtype of w.Subtypes when it lists any (#8203), a
-// nontoken one when w.Nontoken is, and one with power w.MinPower or
-// more when it is set (#8494). powerChanges is whether a static or an
-// entry replacement on the board could change an entering token's
-// power: then its printed power is not read.
-func (b batchEntries) mayMatch(controller uuid.UUID, w EntryWatch, tc boardTypeChange, powerChanges bool) bool {
+// nontoken one when w.Nontoken is, one with power w.MinPower or more
+// when it is set (#8494), an artifact when w.Artifact is, and one with
+// mana value w.MinManaValue or more when it is set (#8531). powerChanges
+// is whether a static or an entry replacement on the board could change
+// an entering token's power: then its printed power is not read.
+// manaValueChanges is the same for its mana value.
+func (b batchEntries) mayMatch(controller uuid.UUID, w EntryWatch, tc boardTypeChange, powerChanges, manaValueChanges bool) bool {
 	if b.unknown {
 		return true
 	}
@@ -1767,6 +1796,12 @@ func (b batchEntries) mayMatch(controller uuid.UUID, w EntryWatch, tc boardTypeC
 			continue
 		}
 		if w.Keyword != "" && e.keywordsKnown && !keywordsInclude(e.keywords, w.Keyword) {
+			continue
+		}
+		if w.Artifact && !e.mayBeArtifact(tc.cardTypes) {
+			continue
+		}
+		if w.MinManaValue > 0 && e.manaValueKnown && !manaValueChanges && e.manaValue < w.MinManaValue {
 			continue
 		}
 		return true
@@ -4914,7 +4949,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		}
 		a.entries = append(a.entries, footprintEntry{controller: creator, nonland: s.TokenNonland, typeLine: s.TokenTypeLine, changeling: s.TokenChangeling,
 			token: true, power: s.TokenPower, powerKnown: s.TokenPowerKnown, untapped: s.TokenUntapped, attacking: s.TokenAttacking, noManaCost: s.TokenNoManaCost,
-			keywordsKnown: !s.TokenManual, keywords: s.TokenKeywords})
+			keywordsKnown: !s.TokenManual, keywords: s.TokenKeywords, manaValue: s.TokenManaValue, manaValueKnown: s.TokenManaValueKnown})
 		a.tokenStep = true
 		a.emit(EventTokenCreated, EventETB, EventZoneMove)
 		a.tokenStep = false
@@ -6628,7 +6663,8 @@ func suspendLastCounterSetAside(t TriggeredAbility, c Card, counters batchCounte
 //
 // Caller must hold g.mu.
 func (g *Game) entryWatchSetAsideLocked(t TriggeredAbility, c *Card, emits map[EventKind]bool, entries batchEntries, typesChange **boardTypeChange) bool {
-	if !t.EntryWatch.Land && len(t.EntryWatch.Subtypes) == 0 && !t.EntryWatch.Creature && !t.EntryWatch.Nontoken && t.EntryWatch.MinPower == 0 && !t.EntryWatch.Tapped && t.EntryWatch.Keyword == "" {
+	if !t.EntryWatch.Land && len(t.EntryWatch.Subtypes) == 0 && !t.EntryWatch.Creature && !t.EntryWatch.Nontoken && t.EntryWatch.MinPower == 0 &&
+		!t.EntryWatch.Tapped && t.EntryWatch.Keyword == "" && !t.EntryWatch.Artifact && t.EntryWatch.MinManaValue == 0 {
 		return false
 	}
 	// A subtype filter reads the row's words, which a text change can
@@ -6652,6 +6688,10 @@ func (g *Game) entryWatchSetAsideLocked(t TriggeredAbility, c *Card, emits map[E
 	if t.EntryWatch.Tapped && !g.boardMayTapEntriesLocked() {
 		entries = entries.withoutUntapped()
 	}
+	manaValueChanges := false
+	if t.EntryWatch.MinManaValue > 0 {
+		manaValueChanges = (**typesChange).cardTypes || g.boardHasUndeclaredReplacementLocked()
+	}
 	w := t.EntryWatch
 	// A keyword filter is read off a token's template only while no
 	// static on the board could give it that keyword (#8990).
@@ -6660,7 +6700,29 @@ func (g *Game) entryWatchSetAsideLocked(t TriggeredAbility, c *Card, emits map[E
 			w.Keyword = ""
 		}
 	}
-	return !entries.mayMatch(c.Controller, w, **typesChange, powerChanges)
+	return !entries.mayMatch(c.Controller, w, **typesChange, powerChanges, manaValueChanges)
+}
+
+// boardHasUndeclaredReplacementLocked reports whether a permanent on the
+// battlefield has a replacement effect that declares no
+// ReplacementModification (#8531). Only such an effect could make a token
+// enter as a copy of something else (Essence of the Wild, CR 707.2): no
+// declared modification copies. A static copy effect is a Layer1Copy
+// static, which boardTypeChangesLocked already answers (cardTypes).
+//
+// Caller must hold g.mu.
+func (g *Game) boardHasUndeclaredReplacementLocked() bool {
+	if g.Battlefield == nil || CatalogReplacements == nil {
+		return false
+	}
+	for i := range g.Battlefield.Cards {
+		for _, r := range CatalogReplacements(catalogAbilityKeyOf(&g.Battlefield.Cards[i])) {
+			if !r.Modification.Declared() {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // boardMayTapEntriesLocked reports whether a replacement on the

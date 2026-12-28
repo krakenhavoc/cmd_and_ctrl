@@ -65,7 +65,7 @@ func init() {
 					ctx := effects.NewContext(g, item)
 					counters := denryKlinCounters(ctx)
 					creature := item.Trigger.Event.CardID
-					if !effects.OnBattlefield(g, creature) {
+					if !ctx.TriggerSubjectHere(creature) {
 						return nil
 					}
 					kinds := make([]string, 0, len(counters))

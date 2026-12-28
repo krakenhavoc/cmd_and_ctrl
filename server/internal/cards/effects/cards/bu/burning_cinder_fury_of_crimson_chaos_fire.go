@@ -48,7 +48,7 @@ func init() {
 					}
 					ev := item.Trigger.Event
 					c, ok := g.LookupCardForEffect(ev.CardID)
-					if !ok || !effects.OnBattlefield(g, ev.CardID) {
+					if !ok || !effects.NewContext(g, item).TriggerSubjectHere(ev.CardID) {
 						return nil
 					}
 					tapper := ev.Actor

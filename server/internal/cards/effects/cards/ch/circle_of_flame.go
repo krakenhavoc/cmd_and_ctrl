@@ -30,7 +30,7 @@ func init() {
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					attacker := ctx.Trigger().Event.CardID
-					if !effects.OnBattlefield(g, attacker) {
+					if !ctx.TriggerSubjectHere(attacker) {
 						return nil
 					}
 					return effects.DealDamage{Source: item.SourceCardID, Target: attacker, Amount: 1}.Apply(ctx)

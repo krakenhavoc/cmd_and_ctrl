@@ -1,8 +1,6 @@
 package cardsh
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -31,24 +29,25 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
+			effects.AboutEventSource(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
 				return effects.CreatureDealtCombatDamageToYou(ev, source, ch, g) && g.EnteredThisTurn(source.InstanceID)
-			}, "Hixus, Prison Warden — exile that creature until Hixus leaves the battlefield", hixusExile),
+			}, "Hixus, Prison Warden — exile that creature until Hixus leaves the battlefield", hixusExile)),
 		},
 	})
 }
 
 func hixusExile(g *game.Game, item *game.StackItem) error {
-	if item.Trigger == nil || item.Trigger.Event.Source == uuid.Nil {
+	if item.Trigger == nil {
 		return nil
 	}
 	if !g.EnteredThisTurn(item.SourceCardID) {
 		return nil
 	}
-	id := item.Trigger.Event.Source
-	if !effects.OnBattlefield(g, id) {
+	ctx := effects.NewContext(g, item)
+	id, here := ctx.EventSourceHere()
+	if !here {
 		return nil
 	}
 	return effects.ExileUntil{Target: id, ThisLeaves: true,
-		Label: "Hixus, Prison Warden — the exiled creature returns when Hixus leaves the battlefield"}.Apply(effects.NewContext(g, item))
+		Label: "Hixus, Prison Warden — the exiled creature returns when Hixus leaves the battlefield"}.Apply(ctx)
 }

@@ -2744,8 +2744,10 @@ condition combat/your-creature-hit-the-player
 condition condition/im-going-on-an-adventure-enters
 condition damage/a-creature-combat-to-you
 condition damage/a-creature-deals-combat-damage-to-this-planeswalker
+condition damage/acidic-dagger-each-non-wall
 condition damage/acidic-dagger-non-wall
 condition damage/each-creature-dealt-damage
+condition damage/each-creature-that-deals-combat-damage-to-this-planeswalker
 condition damage/each-opponent-creature-dealt-damage
 condition damage/either-of-those-creatures-deals-combat-damage
 condition damage/gorgons-or-snakes-combat-to-player

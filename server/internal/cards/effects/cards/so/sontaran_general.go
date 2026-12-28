@@ -25,7 +25,7 @@ import (
 func init() {
 	battalion := effects.GtcBattalion("Sontaran General — for each opponent, goad up to one target creature that player controls; those creatures can't block this turn",
 		sontaranGeneralBattalion)
-	battalion.Targets = effects.PerOpponentClauses(game.MaxPlayers-1, "creature", effects.Creature())
+	battalion.Targets = effects.PerOpponentClauses(game.MaxOpponents, "creature", effects.Creature())
 	effects.Register(effects.Spec{
 		OracleID:        "76a416fa-d97b-4c24-af41-b2382f1fd546",
 		Name:            "Sontaran General",

@@ -1074,9 +1074,13 @@ ceiling of one: `options[]` are the candidates, `choose_min` and
 `choose_max` are both `1`, and `resolve_choice { choice_id, card_ids:
 [id] }` names the source. The candidates are everything CR 609.7a
 allows that has the card's property ("a red source"): permanents,
-spells on the stack, face-up cards in a command zone, and cards in a
-graveyard or exile that an item on the stack, a waiting prevention or
-replacement effect or a waiting delayed trigger refers to. A card in a
+spells on the stack, face-up objects in a command zone (a commander, an
+emblem, a vanguard, a scheme, a plane, a face-up conspiracy), and cards in
+a graveyard or exile that an item on the stack, a waiting prevention or
+replacement effect or a waiting delayed trigger refers to. So is a token
+one of those refers to that has ceased to exist (#9707): its option is the
+token as it last existed, and its `instance_id` is in no zone of the view,
+as an emblem's is only in `emblems[]`. A card in a
 hand or a library is never offered. All of them are public, so the
 options and the bounds reach every seat. The client captions each one
 with its controller and its zone.
@@ -1258,14 +1262,18 @@ of it, nothing is asked.
 It carries `divide_shield: { label?, charge, entries: [{ id, source_id,
 source_name?, target_id, target_name?, target_is_player?, amount,
 combat? }] }`: one entry per source and recipient, `amount` being the
-damage as it would be dealt before any other replacement. It is answered
+damage as it would be dealt before any other replacement. When several
+shields meet the same damage they are asked about one at a time, and
+`amount` is what the shields divided before this one left (#9708); a shield
+with one event left, or enough for all of them, is not asked about. It is answered
 with `resolve_choice { choice_id, distribution: { <entry id>: share } }`,
 each share between 0 and its entry's `amount` and the shares adding up
 to exactly `charge` (every 1 damage the shield can prevent, it does). An
 entry given nothing is not prevented at all; an entry given N has at
 most N prevented. Damage that can't be prevented is never an entry. If
 the chooser leaves the game, the shield is divided in the order the
-damage was opened and the damage is dealt.
+entries are listed (the order the damage was opened, with damage that fewer
+shields can stop first) and the damage is dealt.
 
 ### `entry_reveal_from_hand` — a card choice inside an entry replacement (#1198, CR 614.1c)
 

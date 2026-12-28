@@ -133,6 +133,17 @@ describe("damageSource", () => {
     expect(damageSourceWhere(snap, "c4")).toBe("in a graveyard");
     expect(damageSourceWhere(snap, "nowhere")).toBe("");
   });
+
+  it("captions an emblem and a token that has ceased to exist (#9707)", () => {
+    const withEmblem = snapWith({});
+    withEmblem.seats[1].emblems = [{ instance_id: "e1", label: "Chandra emblem", text: "" }];
+    expect(damageSourceCaption(withEmblem, card("e1", "Chandra emblem", "them"), "me")).toBe(
+      "Bob's · in the command zone",
+    );
+    expect(damageSourceCaption(withEmblem, card("t1", "Devil", "them"), "me")).toBe(
+      "Bob's · no longer on the battlefield",
+    );
+  });
   it("says Yours for the viewer's own sources, and the seat's name to anyone else", () => {
     expect(damageSourceCaption(snap, mine, "me")).toBe("Yours · on the battlefield");
     expect(damageSourceCaption(snap, mine, null)).toBe("Me's · on the battlefield");

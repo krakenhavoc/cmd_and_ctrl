@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "94d9878e-9786-438c-8b33-c1dff730b748",
 		Name:         "Decoy Gambit",
 		Completeness: effects.CompletenessFull,
-		Targets:      effects.PerOpponentClauses(game.MaxPlayers-1, "creature", effects.Creature()),
+		Targets:      effects.PerOpponentClauses(game.MaxOpponents, "creature", effects.Creature()),
 		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerRemove},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {

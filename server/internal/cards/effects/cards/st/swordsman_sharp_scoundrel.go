@@ -50,7 +50,8 @@ func init() {
 				)),
 			effects.On(game.EventAttack, effects.EquippedCreatureYouControlAttacks, "Swordsman — the equipped creature connives",
 				func(g *game.Game, item *game.StackItem) error {
-					return effects.ConniveEach{Controller: item.Controller, Creatures: []uuid.UUID{item.Trigger.Event.CardID}}.Apply(effects.NewContext(g, item))
+					ctx := effects.NewContext(g, item)
+					return effects.ConniveEach{Controller: item.Controller, Creatures: []uuid.UUID{effects.ConnivingSubject(ctx, item.Trigger.Event.CardID)}}.Apply(ctx)
 				}),
 		},
 	})

@@ -30,9 +30,9 @@ import (
 //
 // No simplification.
 func init() {
-	trigger := effects.On(game.EventAttach, effects.ThisBecameAttachedToACreature,
+	trigger := effects.AboutEventTarget(effects.On(game.EventAttach, effects.ThisBecameAttachedToACreature,
 		"Blade of Shared Souls — you may have the equipped creature become a copy of another target creature you control",
-		bladeOfSharedSoulsCopy)
+		bladeOfSharedSoulsCopy))
 	trigger.TargetsFrom = bladeOfSharedSoulsTargets
 	effects.Register(effects.Spec{
 		OracleID:     "bfecd486-8326-426b-ac2b-54946f6ae707",
@@ -57,7 +57,8 @@ func bladeOfSharedSoulsTargets(tc game.TriggerContext, _ *game.Card, _ *game.Gam
 // copy of the chosen creature while this Equipment stays attached to it.
 func bladeOfSharedSoulsCopy(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
-	if item.Trigger == nil {
+	creature, here := ctx.EventTargetHere()
+	if !here {
 		return nil
 	}
 	for _, t := range ctx.LegalTargets() {
@@ -65,7 +66,7 @@ func bladeOfSharedSoulsCopy(g *game.Game, item *game.StackItem) error {
 			continue
 		}
 		return effects.BecomeCopy{
-			Targets:  []uuid.UUID{item.Trigger.Event.Target},
+			Targets:  []uuid.UUID{creature},
 			Of:       t.ID,
 			Duration: effects.CopyWhileSourceAttached,
 			Label:    "Blade of Shared Souls — becomes a copy while attached",

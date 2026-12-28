@@ -106,7 +106,7 @@ func TestAKeywordEntryWatchReadsTheTokensTemplate(t *testing.T) {
 		{"a token whose keywords aren't known", footprintEntry{controller: me, nonland: true, typeLine: "Token Creature — Bird", token: true}, true},
 		{"a card", footprintEntry{controller: me, nonland: true}, true},
 	} {
-		if got := (batchEntries{entries: []footprintEntry{c.entry}}).mayMatch(me, w, boardTypeChange{}, false); got != c.sees {
+		if got := (batchEntries{entries: []footprintEntry{c.entry}}).mayMatch(me, w, boardTypeChange{}, false, false); got != c.sees {
 			t.Errorf("%s: sees %v, want %v", c.name, got, c.sees)
 		}
 	}

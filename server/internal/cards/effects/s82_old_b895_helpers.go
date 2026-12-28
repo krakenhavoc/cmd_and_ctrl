@@ -59,13 +59,12 @@ func S82OldB895Kudzu(g *game.Game, item *game.StackItem) error {
 	if item.Trigger == nil {
 		return nil
 	}
-	land := item.Trigger.Event.CardID
-	c, ok := BattlefieldCardForEffect(g, land)
+	ctx := NewContext(g, item)
+	land, controller, ok := enchantedLandToDestroy(ctx)
 	if !ok {
 		return nil
 	}
-	ctx := NewContext(g, item)
-	return g.DestroyPermanentsKeyedForEffect([]uuid.UUID{land}, WithCarry(ctx.ItemTail(s82OldB895KudzuOffer), c.Controller))
+	return g.DestroyPermanentsKeyedForEffect(land, WithCarry(ctx.ItemTail(s82OldB895KudzuOffer), controller))
 }
 
 // s82OldB895KudzuOffer asks the destroyed land's controller where the Aura goes. An on-disk key:

@@ -37,7 +37,7 @@ func init() {
 				return ok && c.ManaValue() >= 7
 			}, "Maular, the Next Evolution — double the attacking creature's power and toughness",
 				func(g *game.Game, item *game.StackItem) error {
-					if item.Trigger == nil || !effects.OnBattlefield(g, item.Trigger.Event.CardID) {
+					if item.Trigger == nil || !effects.NewContext(g, item).TriggerSubjectHere(item.Trigger.Event.CardID) {
 						return nil
 					}
 					return effects.DoublePowerAndToughnessOfEachUntilEOT(effects.NewContext(g, item), []uuid.UUID{item.Trigger.Event.CardID},

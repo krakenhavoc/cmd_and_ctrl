@@ -32,7 +32,8 @@ func init() {
 			effects.On(game.EventETB, theDogronmasterEntered,
 				"The Dogronmaster — create a token that's a copy of Armadillo Cloak attached to that creature",
 				func(g *game.Game, item *game.StackItem) error {
-					if item.Trigger == nil {
+					// An Aura with nothing to be attached to is not created (CR 303.4i).
+					if item.Trigger == nil || !effects.NewContext(g, item).TriggerSubjectHere(item.Trigger.Event.CardID) {
 						return nil
 					}
 					t, ok := game.CatalogTemplateForEffect(theDogronmasterArmadilloCloak)

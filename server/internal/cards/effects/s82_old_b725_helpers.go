@@ -24,10 +24,7 @@ func S82OldB725EnchantedDealtDamageToACreature(ev game.Event, source *game.Card,
 // S82OldB725DestroyTheOtherCreature is "destroy the other creature": the
 // creature the enchanted one dealt damage to, if it is still on the battlefield.
 func S82OldB725DestroyTheOtherCreature(g *game.Game, item *game.StackItem) error {
-	if item.Trigger == nil || !OnBattlefield(g, item.Trigger.Event.Target) {
-		return nil
-	}
-	return DestroyTarget{Target: item.Trigger.Event.Target}.Apply(NewContext(g, item))
+	return S82OldB091DestroyTheDamagedPermanent(g, item)
 }
 
 // S82OldB725PutCounterOnEnchanted is "put a +1/+1 counter on that creature"

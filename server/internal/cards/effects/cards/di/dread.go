@@ -29,9 +29,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"fear"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.AboutEventSource(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B13CreatureDealtDamageToYou(ev, source, g)
-			}, "Dread — destroy the creature that damaged you", effects.DestroyTheCreatureThatDealtTheDamage),
+			}, "Dread — destroy the creature that damaged you", effects.DestroyTheCreatureThatDealtTheDamage)),
 			effects.WhenThisIsPutIntoAGraveyardFromAnywhereShuffleItIn("Dread — shuffle it into its owner's library"),
 		},
 	})

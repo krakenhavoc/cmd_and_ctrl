@@ -29,7 +29,7 @@ func ForNthOpponentPoisonedAsCast(n, minPoison int, spec *game.TargetSpec) *game
 // spell was cast.
 func PerPoisonedOpponentGraveyardClauses(minPoison int, noun string, what ...CardPredicate) []*game.TargetSpec {
 	var out []*game.TargetSpec
-	for n := 1; n <= game.MaxPlayers-1; n++ {
+	for n := 1; n <= game.MaxOpponents; n++ {
 		out = append(out, ForNthOpponentPoisonedAsCast(n, minPoison, TargetCardInGraveyard(
 			"up to one target "+noun+" from the graveyard of the "+NthOpponentWords[n]+
 				" opponent after you in turn order, if they had "+strconv.Itoa(minPoison)+" or more poison counters as you cast this spell", what...).WithCount(0, 1)))

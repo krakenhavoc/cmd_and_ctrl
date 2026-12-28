@@ -17,9 +17,9 @@ import (
 //	 turn, draw a card."
 //
 // The attack trigger is Apothecary White's once-per-declaration shape; X
-// is Galvanizing Tenor's count of opponents (an attack on a planeswalker
-// or battle attacks no player, CR 506.3), read as the ability resolves
-// with the declaration's attackers recorded. No opponent attacked means
+// is the number of opponents your creatures are attacking as it resolves
+// (an attack on a planeswalker or battle attacks no player, CR 508.6), so
+// one attacked in an earlier combat doesn't count. No opponent attacked means
 // no surveil. The end-step trigger fires on every player's end step and is
 // an intervening if (CR 603.4), checked as the step begins and again on
 // resolution; the count reads the turn's graveyard arrivals
@@ -37,7 +37,7 @@ func init() {
 			effects.OncePerBatch(effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return effects.AttackDeclaredByYou(ev, source.Controller)
 			}, "Dimir Strandcatcher — surveil X, where X is the number of opponents being attacked", func(g *game.Game, item *game.StackItem) error {
-				x := effects.TrekB37OpponentsAttackedThisTurn(g, item.Controller)
+				x := effects.OpponentsYoureAttacking(g, item.Controller)
 				if x <= 0 {
 					return nil
 				}

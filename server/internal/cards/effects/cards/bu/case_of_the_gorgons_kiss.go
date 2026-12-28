@@ -86,17 +86,14 @@ func init() {
 }
 
 // threeOrMoreCreatureCardsWentToGraveyardsThisTurn is the solve condition:
-// at least three zone moves into a graveyard this turn of cards that are
-// creature cards where they are now. A token is not a card and ceases to
-// exist, so it is never found and never counted.
+// at least three creature cards put into graveyards this turn, over every
+// player's graveyard and from any zone. The turn's tally judged each card by
+// its types in the graveyard as it arrived, and never counts a token.
 func threeOrMoreCreatureCardsWentToGraveyardsThisTurn(g *game.Game, _, _ uuid.UUID) bool {
 	n := 0
-	for _, ev := range g.EventsThisTurn() {
-		if ev.Kind != game.EventZoneMove || ev.NewZone != game.ZoneGraveyard || ev.CardID == uuid.Nil {
-			continue
-		}
-		if c, ok := g.LookupCardForEffect(ev.CardID); ok && !c.IsToken() && c.IsCreature() {
-			n++
+	for _, p := range g.Seats {
+		if p != nil {
+			n += g.CreatureCardsToGraveyardThisTurn(p.ID)
 		}
 	}
 	return n >= 3

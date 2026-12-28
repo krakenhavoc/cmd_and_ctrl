@@ -209,6 +209,7 @@ func (r GraveyardBecomesExile) Build() game.ReplacementEffect {
 		},
 		Modification:    plain,
 		SelfReplacement: r.SelfOnly,
+		ActsOnItsSource: r.LinkExiled,
 		StopsDeaths:     r.stopsDeaths(),
 		Label:           r.Label,
 	}

@@ -23,8 +23,8 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated:    []effects.ActivatedAbility{effects.Encore("{5}{R}")},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventAttack, effects.Self, "Fathom Fleet Swordjack — damage to the attacked player equal to the number of artifacts you control",
-				effects.S82OldB082DamageAttackedPlayerPerArtifact),
+			effects.AboutEventTarget(effects.On(game.EventAttack, effects.Self, "Fathom Fleet Swordjack — damage to the attacked player equal to the number of artifacts you control",
+				effects.S82OldB082DamageAttackedPlayerPerArtifact)),
 		},
 	})
 }

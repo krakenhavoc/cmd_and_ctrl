@@ -28,7 +28,7 @@ func init() {
 		Name:         "Tempted by the Oriq",
 		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Steals: true}, // #7022: its pick leaves with its owner
 		Completeness: effects.CompletenessFull,
-		Targets: effects.PerOpponentClauses(game.MaxPlayers-1, "creature or planeswalker with mana value 3 or less",
+		Targets: effects.PerOpponentClauses(game.MaxOpponents, "creature or planeswalker with mana value 3 or less",
 			effects.Or(effects.Creature(), effects.Planeswalker()), effects.ManaValueLE(3)),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {

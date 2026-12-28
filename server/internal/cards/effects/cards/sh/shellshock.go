@@ -31,8 +31,8 @@ func init() {
 		Name:         "Shellshock",
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
-		Targets:      effects.PerOpponentClauses(game.MaxPlayers-1, "creature", effects.Creature()),
-		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Targets: game.ForTargets(effects.DamageXToTarget(0), effects.DamageXToTarget(1), effects.DamageXToTarget(2)), Answers: game.AnswerRemove},
+		Targets:      effects.PerOpponentClauses(game.MaxOpponents, "creature", effects.Creature()),
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Targets: game.ForTargets(effects.PerOpponentPurposes(effects.DamageXToTarget)...), Answers: game.AnswerRemove},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			var ids []uuid.UUID
 			for _, t := range ctx.LegalTargets() {

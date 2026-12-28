@@ -2,6 +2,7 @@ package effects
 
 import (
 	"sort"
+	"strconv"
 
 	"github.com/google/uuid"
 
@@ -90,13 +91,13 @@ func Cmdr2S38FaceUpCreatureDealtCombatDamageToAPlayer(ev game.Event, source *gam
 
 // cmdr2S38SeatClauses are Unexplained Absence's "for each player, up to one
 // target nonland permanent that player controls": one clause per seat,
-// counted from the caster in turn order, so a table of any size up to four
+// counted from the caster in turn order, so a table of any size
 // is covered and a seat that is not there has nothing to pick.
 func Cmdr2S38SeatClauses() *game.TargetSpec {
 	var clauses []*game.TargetSpec
-	for k := 0; k < game.MaxPlayers; k++ {
+	for k := 0; k < game.MaxTableSeats; k++ {
 		k := k
-		clauses = append(clauses, TargetPermanent("up to one target nonland permanent (player "+string(rune('1'+k))+" from you)",
+		clauses = append(clauses, TargetPermanent("up to one target nonland permanent (player "+strconv.Itoa(k+1)+" from you)",
 			Nonland(), func(g *game.Game, caster uuid.UUID, c game.Card) bool {
 				return cmdr2S38SeatFrom(g, caster, k) == c.Controller
 			}).WithCount(0, 1))

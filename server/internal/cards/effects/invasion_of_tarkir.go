@@ -64,13 +64,10 @@ const InvasionOfTarkirOracleID = "5c7f02ad-1daf-4d1a-bef0-0b2064f9b67e"
 
 // tarkirAnyOtherTarget is TargetAny with the card's own label.
 //
-// "any OTHER target" is enforced at RESOLUTION rather than in the
-// clause, which is Screaming Nemesis's posture (b35TargetAnyOther): a
-// target spec is built once per card and cannot name the instance it
-// hangs off. A Siege chosen as its own target is skipped rather than
-// damaged.
+// Another leaves the Siege itself out of the choice; the check as the ability
+// resolves stays for a trigger restored from before it did.
 func TarkirAnyOtherTarget() *game.TargetSpec {
-	spec := TargetAny()
+	spec := Another(TargetAny())
 	spec.Label = "any other target"
 	return spec
 }
@@ -157,8 +154,7 @@ func invasionOfTarkirDamage(g *game.Game, item *game.StackItem) error {
 		return nil
 	}
 	t := item.Targets[0]
-	// "any OTHER target": the Siege cannot damage itself, and the
-	// check is here because the clause could not make it.
+	// "any OTHER target": the Siege cannot damage itself.
 	if t.ID == item.SourceCardID {
 		return nil
 	}

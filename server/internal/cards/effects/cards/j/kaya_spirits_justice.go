@@ -63,7 +63,7 @@ func init() {
 				Label: "−2: Exile target creature you control. For each other player, exile up to one target creature that player controls.",
 				Cost:  effects.LoyaltyCost(-2),
 				Targets: effects.Clauses(effects.TargetCreature("target creature you control", effects.YouControl()),
-					effects.PerOpponentClauses(game.MaxPlayers-1, "creature", effects.Creature())),
+					effects.PerOpponentClauses(game.MaxOpponents, "creature", effects.Creature())),
 				Effect: kayaSpiritsJusticeExileTargets,
 			},
 		},
