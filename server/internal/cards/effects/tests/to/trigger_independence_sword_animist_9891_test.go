@@ -39,6 +39,12 @@ func TestSwordOfTheAnimistDeclaresItsSearch(t *testing.T) {
 // the Forest if asked to search (or stops at the first order prompt, with
 // stopAtAsk), and returns the first order prompt and
 // the Forest.
+// t9891Pick, when set, is the card a target prompt takes if offered.
+var t9891Pick uuid.UUID
+
+// t9891Opp gives the opponent a Bear for a target prompt to take.
+var t9891Opp bool
+
 func t9891Attack(t *testing.T, stopAtAsk bool, beside ...[2]string) (*game.Game, *game.Player, uuid.UUID, *game.PendingChoice) {
 	t.Helper()
 	g := effectstest.NewCatalogGame(t)
@@ -60,6 +66,9 @@ func t9891Attack(t *testing.T, stopAtAsk bool, beside ...[2]string) (*game.Game,
 		}
 	}
 	effectstest.PushLand(g, me.ID, "Plains")
+	if t9891Opp {
+		t9891Pick = effectstest.SeedBear(g, opp.ID)
+	}
 	forest := effectstest.PushLibraryCardForTest(me, game.Card{Name: "Forest", TypeLine: "Basic Land — Forest"})
 	effectstest.PushLibraryCardForTest(me, game.Card{Name: "Mountain", TypeLine: "Basic Land — Mountain"})
 	effectstest.AdvanceTo(t, g, game.StepDeclareAttackers)
@@ -97,6 +106,11 @@ func t9891Attack(t *testing.T, stopAtAsk bool, beside ...[2]string) (*game.Game,
 				ref := game.TargetRef{Kind: game.TargetCard}
 				if len(c.PickTargetCards) > 0 {
 					ref.ID = c.PickTargetCards[0]
+				}
+				for _, id := range c.PickTargetCards {
+					if id == t9891Pick {
+						ref.ID = id
+					}
 				}
 				if err := g.ResolvePickTarget(c.ID, c.Chooser, ref); err != nil {
 					t.Fatalf("pick: %v", err)
