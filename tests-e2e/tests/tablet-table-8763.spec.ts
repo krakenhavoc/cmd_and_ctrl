@@ -294,7 +294,9 @@ test("a touch tablet: the deck dialog, a full board, a discard and the steppers"
         .catch(() => {});
     await expect(async () => {
       if (!(await tiles.first().isVisible())) {
-        await press(page, /^End turn/);
+        // Pressed again while it runs, End turn stops (#9316).
+        if ((await page.locator("button.end-turn[aria-pressed=false]").count()) > 0)
+          await press(page, /^End turn/);
         for (const [i, p] of players.entries())
           if (i !== me) await press(p.page, /^(Pass|Next)/);
       }
