@@ -1,4 +1,4 @@
-package testscm
+package testsp
 
 import (
 	"math/rand/v2"
@@ -15,6 +15,9 @@ import (
 // are one team with one life total (CR 810.9), so all silence (4 each, 8
 // from the team) is the least it can lose: judged128's seed 12810206
 // lost a team at 16 life when both of its bots snitched (8 + 8).
+
+// dilemmaTeamOracle is Prisoner's Dilemma's oracle ID.
+const dilemmaTeamOracle = "fecbbc79-2f74-46b3-a049-45736f904f58"
 
 // newDilemmaTeamGame is a started Two-Headed Giant table, its active
 // player in the draw step.
@@ -58,7 +61,7 @@ func TestPrisonersDilemmaTeamOfOpponentsHintsSilence(t *testing.T) {
 		t.Fatalf("%d opponents, want the other team's 2", len(opps))
 	}
 	before := opps[0].Life
-	effectstest.CastCatalogSpell(t, g, "Prisoner's Dilemma", "Sorcery", s49Dilemma, nil)
+	effectstest.CastCatalogSpell(t, g, "Prisoner's Dilemma", "Sorcery", dilemmaTeamOracle, nil)
 	effectstest.PassPriorityAroundTable(t, g)
 	for _, o := range opps {
 		ballot := effectstest.BallotFor(g, o.ID)
