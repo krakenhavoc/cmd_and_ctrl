@@ -138,3 +138,28 @@ var mayDrawThenDiscardUnlessEnteredAnswer = MayYes("confirm/moon-circuit-hacker-
 	}
 	return DrawThenDiscard(ctx.Game, ctx.Controller(), ctx.Source(), 1, 1, "")
 })
+
+// MaySearchBasicLandTapped is "you may search your library for a basic
+// land card, put it onto the battlefield tapped, then shuffle" (Sword of
+// the Animist, Bitterthorn, Nissa's Animus, #9891). Reason is the
+// prompt's banner. Its footprint is game.FootprintMaySearchBasicLandTapped.
+type MaySearchBasicLandTapped struct {
+	Reason string
+}
+
+func (s MaySearchBasicLandTapped) Apply(ctx *Context) error {
+	return SearchLibrary{
+		Player:        ctx.Controller(),
+		Predicate:     IsBasicLand,
+		Dest:          game.ZoneBattlefield,
+		Limit:         1,
+		TappedOnEntry: true,
+		Optional:      true,
+		Shuffle:       true,
+		Reason:        s.Reason,
+	}.Apply(ctx)
+}
+
+func (s MaySearchBasicLandTapped) Footprint() (game.FootprintStep, bool) {
+	return game.FootprintStep{Kind: game.FootprintMaySearchBasicLandTapped}, true
+}

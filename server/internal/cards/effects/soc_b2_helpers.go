@@ -19,22 +19,12 @@ import (
 // The condition is attachedCreatureAttacked: EventAttack carries the
 // attacking creature and fires once per creature on its declaration, so
 // one Equipment on one creature is one trigger per combat. The search is
-// Optional, so the searcher may decline the land and the shuffle.
+// Optional, so the searcher may decline the land and the shuffle. The
+// search is a declared step (#9891), so the trigger-order check reads it.
 func EquippedCreatureAttacksSearchBasicLand(name string) game.TriggeredAbility {
 	return On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 		return AttachedCreatureAttacked(ev, source)
-	}, name+" — search for a basic land", func(g *game.Game, item *game.StackItem) error {
-		return SearchLibrary{
-			Player:        item.Controller,
-			Predicate:     IsBasicLand,
-			Dest:          game.ZoneBattlefield,
-			Limit:         1,
-			TappedOnEntry: true,
-			Optional:      true,
-			Shuffle:       true,
-			Reason:        name + " — search for a basic land card",
-		}.Apply(NewContext(g, item))
-	})
+	}, name+" — search for a basic land", Do(MaySearchBasicLandTapped{Reason: name + " — search for a basic land card"}))
 }
 
 // replicateMana is "Replicate [mana]" (Changing Loyalty's {2}, CR
