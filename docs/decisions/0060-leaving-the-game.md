@@ -1007,3 +1007,25 @@ the prompt had. So:
 
 A prompt that names nothing of the leaver's is untouched. The step's other
 damage stays held and is dealt once no prompt is open.
+
+## Amendment — 2026-12-28: every open prompt follows what is left (#9497)
+
+**Status:** Accepted · 2026-12-28 · S70 — Public beta: a table strangers can find
+**Issue:** [#9497](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9497)
+
+Going through every prompt kind for the same lock found these too. Each is
+trimmed to what is left. When nothing is, it closes, and the rest goes on as
+that kind's own offer does with nothing to choose
+(`settleDepartedPromptsLocked`):
+
+| Kind | Nothing left to choose |
+|---|---|
+| `entry_choose_permanents`, `entry_sacrifice` and their siblings | "You didn't": the permanent enters on that branch. |
+| `aura_host` | The Aura stays where it is (CR 303.4g). |
+| `untap_choice` | The rest of the untap step happens. |
+| `retarget` | The target stays, and the next one is asked. Also closed when the spell or ability itself has gone. |
+| `choose_source`, `reveal_pick`, a `choose_cards` with no zone | The kind's drop action. |
+| `choose_protector` | Always a seat left; the ones that left are no longer offered. |
+
+`TestEveryChoiceKindSaysWhatADepartureLeaves` needs a row for every kind, so
+a new one cannot be forgotten.

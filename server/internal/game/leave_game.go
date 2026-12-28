@@ -118,8 +118,11 @@ func (g *Game) leaveGameObjectsLocked(playerID uuid.UUID) {
 	// who owned nothing can still be the one attacked, or have controlled
 	// a creature step 4 exiled.
 	g.settleDepartedDamageChoicesLocked()
+	// And every other prompt that lists what has gone and that the prunes
+	// below don't cover (departed_prompts.go).
+	g.settleDepartedPromptsLocked(removed)
 
-	if removed == 0 {
+	if len(removed) == 0 {
 		return
 	}
 	// Two more prompt families can be left asking about objects that
@@ -193,8 +196,8 @@ func (g *Game) handOnPlanarControllerLocked(leaving uuid.UUID) {
 // names, so ownership is the test here.
 //
 // Caller must hold g.mu.
-func (g *Game) removeObjectsOwnedByLocked(playerID uuid.UUID) int {
-	removed := 0
+func (g *Game) removeObjectsOwnedByLocked(playerID uuid.UUID) map[uuid.UUID]bool {
+	removed := map[uuid.UUID]bool{}
 	sweep := func(z *Zone) {
 		if z == nil || len(z.Cards) == 0 {
 			return
@@ -202,7 +205,7 @@ func (g *Game) removeObjectsOwnedByLocked(playerID uuid.UUID) int {
 		kept := make([]Card, 0, len(z.Cards))
 		for _, c := range z.Cards {
 			if c.Owner == playerID {
-				removed++
+				removed[c.InstanceID] = true
 				g.forgetObjectLocked(c.InstanceID)
 				continue
 			}
@@ -253,7 +256,7 @@ func (g *Game) removeObjectsOwnedByLocked(playerID uuid.UUID) int {
 		// went with Emblems above).
 		sweep(p.SchemeDeck)
 	}
-	if removed > 0 {
+	if len(removed) > 0 {
 		g.recomputeSplitSecondLocked()
 	}
 	return removed
