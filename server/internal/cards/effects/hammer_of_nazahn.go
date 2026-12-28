@@ -67,6 +67,9 @@ func HammerOfNazahnAttachEnteringEquipment(g *game.Game, item *game.StackItem) e
 		return nil
 	}
 	ctx := NewContext(g, item)
+	if !ctx.TriggerSubjectHere(entering) {
+		return nil
+	}
 	for _, t := range ctx.LegalTargets() {
 		if t.Kind != game.TargetCard {
 			continue

@@ -102,7 +102,7 @@ func OldB443LostInTheWoods(g *game.Game, item *game.StackItem) error {
 	if len(top) == 0 {
 		return nil
 	}
-	if c, ok := g.LookupCardForEffect(top[0]); ok && c.HasSubtypeWord("Forest") {
+	if c, ok := g.LookupCardForEffect(top[0]); ok && c.HasSubtypeWord("Forest") && NewContext(g, item).TriggerSubjectHere(item.Trigger.Event.CardID) {
 		if err := NothingIfGone(g.RemoveFromCombatForEffect(item.Trigger.Event.CardID)); err != nil {
 			return err
 		}

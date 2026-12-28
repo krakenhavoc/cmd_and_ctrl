@@ -1,0 +1,271 @@
+package testst
+
+import (
+	"testing"
+
+	"github.com/google/uuid"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+)
+
+// that_permanent_unguarded_acts_test.go: triggers whose act on "it" or "that
+// creature" gets round the guarded primitives. "It" left and came back as a
+// new object while the trigger waited (CR 400.7), so the trigger leaves the
+// new object alone, does the rest of its text, and reads what it needs of the
+// old one as it last existed (CR 608.2h). source_trigger_subject_test.go
+// holds every other card to the same question.
+
+type objectTable struct {
+	g       *game.Game
+	me, opp *game.Player
+}
+
+type objectRow struct {
+	name string
+	// setUp leaves the trigger waiting and returns its subject and a second
+	// permanent measure may want.
+	setUp func(t *testing.T, b objectTable) (subject, other uuid.UUID)
+	// flickered runs once the subject is back.
+	flickered  func(t *testing.T, b objectTable, subject, other uuid.UUID)
+	measure    func(t *testing.T, b objectTable, subject, other uuid.UUID) int
+	here, back int
+}
+
+// waitingAbout fails unless a trigger whose event names id is on the stack.
+func waitingAbout(t *testing.T, name string, g *game.Game, id uuid.UUID) {
+	t.Helper()
+	for _, item := range g.StackMeta {
+		if item.Trigger != nil && (item.Trigger.Event.CardID == id || item.Trigger.Event.Source == id || item.Trigger.Event.Target == id) {
+			return
+		}
+	}
+	t.Fatalf("%s: setup: no trigger about the permanent is on the stack", name)
+}
+
+func runObjectRows(t *testing.T, rows []objectRow) {
+	t.Helper()
+	for _, tc := range rows {
+		for _, cameBack := range []bool{false, true} {
+			g := effectstest.NewCatalogGame(t)
+			me, opp := effectstest.SeatsForCombat(g)
+			effectstest.AdvanceToMain(t, g)
+			b := objectTable{g, me, opp}
+			me.Hand.Cards = nil
+			subject, other := tc.setUp(t, b)
+			waitingAbout(t, tc.name, g, subject)
+			want := tc.here
+			if cameBack {
+				effectstest.FlickerInResponse(t, g, subject)
+				if tc.flickered != nil {
+					tc.flickered(t, b, subject, other)
+				}
+				want = tc.back
+			}
+			settleObjects(t, g, me)
+			if got := tc.measure(t, b, subject, other); got != want {
+				t.Errorf("%s, came back %v: got %d, want %d", tc.name, cameBack, got, want)
+			}
+		}
+	}
+}
+
+// settleObjects resolves what waits: a "you may" is a yes, a payment is paid
+// and a discard is the first card in hand.
+func settleObjects(t *testing.T, g *game.Game, me *game.Player) {
+	t.Helper()
+	for i := 0; i < 6; i++ {
+		effectstest.PassPriorityAroundTable(t, g)
+		if effectstest.PendingOfKind(g, game.PendingChoiceTriggerPrompt) != nil {
+			effectstest.AnswerLatestTriggerPrompt(t, g, me.ID, true)
+		}
+		if pc := effectstest.DiscardChoiceFor(g, me.ID); pc != nil {
+			effectstest.AnswerDiscard(t, g, me.ID, me.Hand.Cards[0].InstanceID)
+		}
+	}
+}
+
+func countNamed(g *game.Game, name string) int {
+	n := 0
+	for _, c := range g.Battlefield.Cards {
+		n += oneIf(c.Name == name)
+	}
+	return n
+}
+
+func bear(size int) game.Card {
+	return game.Card{Name: "Bear", TypeLine: "Creature — Bear", Power: size, Toughness: size}
+}
+
+// A nonland card to discard to connive, whatever is drawn.
+func handOfOneSpell(me *game.Player) {
+	effectstest.HandCard(me, "Pitch", "Sorcery")
+}
+
+func TestAnActThatGetsRoundTheGuardLeavesANewObjectAlone(t *testing.T) {
+	prev := game.CatalogCardPool
+	game.CatalogCardPool = oneCardPool{game.Card{Name: "Pool Blade", TypeLine: "Artifact — Equipment", ManaCost: "{1}", OracleID: "that-permanent-pool-blade"}}
+	t.Cleanup(func() { game.CatalogCardPool = prev })
+	runObjectRows(t, []objectRow{
+		{name: "Hammer of Nazahn, itself", // "it" is the ability's own source
+			setUp: func(t *testing.T, b objectTable) (uuid.UUID, uuid.UUID) {
+				host := pushSubject(b.g, b.me.ID, "Host", "Creature — Bear")
+				hammer := effectstest.B12Push(b.g, b.me.ID, "Hammer of Nazahn", "Legendary Artifact — Equipment", "e3955573-3db5-490e-903e-65e0172a9202", 0, 0)
+				effectstest.EmitETBForTest(b.g, b.me.ID, hammer)
+				effectstest.AnswerTriggerTargets(t, b.g, b.me.ID, host)
+				return hammer, host
+			},
+			measure: func(_ *testing.T, b objectTable, _, host uuid.UUID) int {
+				return oneIf(attachedNamed(b.g, "Hammer of Nazahn", host))
+			}, here: 1, back: 0},
+		{name: "Shielded by Faith", // AttachSourceForEffect
+			setUp: func(t *testing.T, b objectTable) (uuid.UUID, uuid.UUID) {
+				host := pushSubject(b.g, b.me.ID, "Host", "Creature — Bear")
+				aura := effectstest.B12Push(b.g, b.me.ID, "Shielded by Faith", "Enchantment — Aura", shieldedByFaithOracle, 0, 0)
+				effectstest.AttachForTest(t, b.g, aura, host)
+				return enters(b.g, b.me.ID, bear(2)), aura
+			},
+			measure: func(t *testing.T, b objectTable, bear, aura uuid.UUID) int {
+				return oneIf(effectstest.AttachedToNow(t, b.g, aura, bear))
+			}, here: 1, back: 0},
+		{name: "Emperor Apatzec Intli IV", // the sizes it had; haste for the object that entered
+			setUp: func(_ *testing.T, b objectTable) (uuid.UUID, uuid.UUID) {
+				effectstest.B12Push(b.g, b.me.ID, "Emperor Apatzec Intli IV", "Legendary Creature — Human Noble", "8539dbe6-02f2-4c7a-8caf-8ea4a7934b45", 3, 3)
+				b.me.Life = 20
+				id := effectstest.PushTestPermanent(b.g, b.me.ID, bear(3))
+				effectstest.SetCountersOn(b.g, id, map[string]int{game.CounterPlusOne: 1})
+				effectstest.EmitETBForTest(b.g, b.me.ID, id)
+				b.g.RunStateChecksForTest()
+				return id, uuid.Nil
+			},
+			measure: func(t *testing.T, b objectTable, bear, _ uuid.UUID) int {
+				return b.me.Life + 100*oneIf(effectstest.EffectiveAbilitiesContain(t, b.g, bear, "haste"))
+			}, here: 124, back: 24},
+		{name: "Leaf-Leap Guide",
+			setUp: func(_ *testing.T, b objectTable) (uuid.UUID, uuid.UUID) {
+				guide := effectstest.B12Push(b.g, b.me.ID, "Leaf-Leap Guide", "Creature — Frog Scout", "06a2b72c-573c-46db-bc35-2429f696d026", 1, 1)
+				return enters(b.g, b.me.ID, bear(2)), guide
+			},
+			measure: func(t *testing.T, b objectTable, bear, guide uuid.UUID) int {
+				return 10*effectstest.EffectivePower(t, b.g, guide) + effectstest.EffectivePower(t, b.g, bear)
+			}, here: 23, back: 22},
+		{name: "Eye of Singularity", // the new object is another permanent with that name
+			setUp: func(_ *testing.T, b objectTable) (uuid.UUID, uuid.UUID) {
+				effectstest.B12Push(b.g, b.opp.ID, "Eye of Singularity", "World Enchantment", "e13edf92-cdba-4c24-b81b-088b1554fde6", 0, 0)
+				effectstest.PushTestPermanent(b.g, b.opp.ID, bear(2))
+				return enters(b.g, b.me.ID, bear(2)), uuid.Nil
+			},
+			measure: func(_ *testing.T, b objectTable, _, _ uuid.UUID) int { return countNamed(b.g, "Bear") },
+			here:    1, back: 0},
+		{name: "Martial Impetus", // the new object is another creature
+			setUp: func(t *testing.T, b objectTable) (uuid.UUID, uuid.UUID) {
+				id := pushSubject(b.g, b.me.ID, "Bear", "Creature — Bear")
+				aura := effectstest.B12Push(b.g, b.me.ID, "Martial Impetus", "Enchantment — Aura", "c8decfdf-1421-4649-acde-5215e7f08bb9", 0, 0)
+				effectstest.AttachForTest(t, b.g, aura, id)
+				subjectAttacks(t, b.g, b.me, b.opp, id)
+				return id, aura
+			},
+			flickered: func(t *testing.T, b objectTable, id, _ uuid.UUID) {
+				effectstest.FindBattlefieldCardForTest(b.g, id).AttackingTarget = b.opp.ID
+			},
+			// 2/9, with the Aura's own +1/+1 while it is still enchanted.
+			measure: func(t *testing.T, b objectTable, id, _ uuid.UUID) int { return effectstest.EffectivePower(t, b.g, id) },
+			here:    3, back: 3},
+		{name: "Steam Vines", // damages the last controller, destroys nothing
+			setUp: func(t *testing.T, b objectTable) (uuid.UUID, uuid.UUID) {
+				land := effectstest.B12Permanent(b.g, b.opp.ID, "Test Land", "Land")
+				effectstest.PushAuraOnLand(t, b.g, b.me.ID, "Steam Vines", "1e687c04-b573-425d-b2d1-0e0cbe02bb52", land)
+				b.opp.Life = 20
+				effectstest.TapForTest(t, b.g, land)
+				b.g.RunStateChecksForTest()
+				return land, uuid.Nil
+			},
+			measure: func(_ *testing.T, b objectTable, land, _ uuid.UUID) int {
+				return b.opp.Life + 100*oneIf(b.g.Battlefield.Contains(land))
+			}, here: 19, back: 119},
+		{name: "Stonehewer Giant Avatar", // the Equipment is made and attached to nothing
+			setUp: func(t *testing.T, b objectTable) (uuid.UUID, uuid.UUID) {
+				effectstest.GiveVanguard(t, b.g, b.me, "c11d27dc-ce50-450d-8632-6c3665be2577", 0, 0)
+				c := bear(2)
+				c.ManaCost = "{3}{G}"
+				return enters(b.g, b.me.ID, c), uuid.Nil
+			},
+			measure: func(_ *testing.T, b objectTable, id, _ uuid.UUID) int {
+				return 10*countNamed(b.g, "Pool Blade") + oneIf(attachedNamed(b.g, "Pool Blade", id))
+			}, here: 11, back: 10},
+		{name: "Sword of the Meek", // returns, and is attached to nothing
+			setUp: func(_ *testing.T, b objectTable) (uuid.UUID, uuid.UUID) {
+				sword := effectstest.GraveyardCardOf(b.g, b.me, "Sword of the Meek", "Artifact — Equipment", "{2}", "215c287d-56a5-46da-b49e-8524b6d320a4")
+				return enters(b.g, b.me.ID, bear(1)), sword
+			},
+			measure: func(_ *testing.T, b objectTable, id, sword uuid.UUID) int {
+				return 10*oneIf(b.g.Battlefield.Contains(sword)) + oneIf(attachedNamed(b.g, "Sword of the Meek", id))
+			}, here: 11, back: 10},
+		{name: "Baron Strucker, HYDRA Overlord", // still connives, for no counter (CR 701.50b)
+			setUp: func(_ *testing.T, b objectTable) (uuid.UUID, uuid.UUID) {
+				effectstest.B12Push(b.g, b.me.ID, "Baron Strucker, HYDRA Overlord", "Legendary Creature — Human Villain", "c91e64d4-e687-4ccd-a56e-796cff6e052c", 2, 2)
+				handOfOneSpell(b.me)
+				return enters(b.g, b.me.ID, game.Card{Name: "Goon", TypeLine: "Creature — Human Villain", Power: 2, Toughness: 2}), uuid.Nil
+			},
+			measure: func(_ *testing.T, b objectTable, id, _ uuid.UUID) int {
+				return 10*len(b.me.Graveyard.Cards) + plusOnes(b.g, id)
+			}, here: 11, back: 10},
+		{name: "Jiang Yanggu, Alone",
+			setUp: func(t *testing.T, b objectTable) (uuid.UUID, uuid.UUID) {
+				effectstest.B12Push(b.g, b.me.ID, "Jiang Yanggu, Alone", "Legendary Creature — Human Druid", "fa8b3557-b35a-4a68-ab85-cf09683f3bc5", 4, 4)
+				id := pushSubject(b.g, b.me.ID, "Bear", "Creature — Bear")
+				handOfOneSpell(b.me)
+				subjectAttacks(t, b.g, b.me, b.opp, id)
+				return id, uuid.Nil
+			},
+			measure: func(_ *testing.T, b objectTable, id, _ uuid.UUID) int {
+				return 10*len(b.me.Graveyard.Cards) + plusOnes(b.g, id)
+			}, here: 11, back: 10},
+	})
+}
+
+const shieldedByFaithOracle = "79085dea-8daa-41c0-a975-61e3e6da2e26"
+
+// oneCardPool is a catalog of one card, for a random pick.
+type oneCardPool struct{ card game.Card }
+
+func (p oneCardPool) CatalogCardFacts() []game.CatalogCardFacts {
+	return []game.CatalogCardFacts{game.FactsOfCatalogCard(p.card)}
+}
+
+func (p oneCardPool) CatalogCardTemplate(oracleID string) (game.Card, bool) {
+	return p.card, oracleID == p.card.OracleID
+}
+
+// A token put onto the battlefield blocking a creature that has gone enters
+// all the same and blocks nothing (CR 506.3e).
+func TestATokenBlockingACreatureThatCameBackBlocksNothing(t *testing.T) {
+	for _, cameBack := range []bool{false, true} {
+		g := effectstest.NewCatalogGame(t)
+		me, opp := effectstest.SeatsForCombat(g)
+		brimaz := effectstest.B12Push(g, opp.ID, "Brimaz, King of Oreskos", "Legendary Creature — Cat Soldier", "49471b65-be9d-4ded-b2e5-dfc81b306b54", 3, 4)
+		raider := pushSubject(g, me.ID, "Raider", "Creature — Bear")
+		effectstest.AttackIntoBlocks(t, g, opp.ID, raider)
+		if err := g.DeclareBlocker(brimaz, raider); err != nil {
+			t.Fatal(err)
+		}
+		effectstest.LockInBlocks(t, g)
+		waitingAbout(t, "Brimaz", g, raider)
+		if cameBack {
+			effectstest.FlickerInResponse(t, g, raider)
+			// Attacking, as Undying Evil could not leave it but ninjutsu could.
+			effectstest.FindBattlefieldCardForTest(g, raider).AttackingTarget = opp.ID
+		}
+		effectstest.PassPriorityAroundTable(t, g)
+		made, blocking := 0, false
+		for _, c := range g.Battlefield.Cards {
+			if c.Name == "Cat Soldier" {
+				made++
+				blocking = c.IsBlockingAttacker(raider)
+			}
+		}
+		if made != 1 || blocking == cameBack {
+			t.Errorf("came back %v: %d tokens, blocking %v", cameBack, made, blocking)
+		}
+	}
+}

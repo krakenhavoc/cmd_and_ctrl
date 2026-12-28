@@ -80,7 +80,7 @@ func fighterClassForceBlock(g *game.Game, item *game.StackItem) error {
 		return nil
 	}
 	attacker := item.Trigger.Event.CardID
-	if !effects.OnBattlefield(g, attacker) {
+	if !ctx.TriggerSubjectHere(attacker) {
 		return nil
 	}
 	ref, ok := g.PermanentRefForEffect(attacker)

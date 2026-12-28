@@ -57,7 +57,11 @@ func Gap7F115BlockerPerpetuallyShrinks(g *game.Game, item *game.StackItem) error
 	if item.Trigger == nil || item.Trigger.Event.CardID == uuid.Nil {
 		return nil
 	}
-	return PerpetuallyModifyCard(NewContext(g, item), item.Trigger.Event.CardID, game.ModifyPTMod(-2, 0))
+	ctx := NewContext(g, item)
+	if ctx.IsNewTriggerSubject(item.Trigger.Event.CardID) {
+		return nil
+	}
+	return PerpetuallyModifyCard(ctx, item.Trigger.Event.CardID, game.ModifyPTMod(-2, 0))
 }
 
 // Gap7F115PartisanOffer is Benalish Partisan's trigger body: its owner may

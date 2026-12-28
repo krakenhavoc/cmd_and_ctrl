@@ -49,12 +49,15 @@ func martialImpetusPump(g *game.Game, item *game.StackItem) error {
 		return nil
 	}
 	enchanted := item.Trigger.Event.CardID
+	ctx := effects.NewContext(g, item)
+	// Back as a new object, it is another creature.
+	here := ctx.TriggerSubjectHere(enchanted)
 	return effects.BoostUntilEOT{
 		Match: func(g *game.Game, controller uuid.UUID, c game.Card) bool {
-			return c.IsCreature() && c.InstanceID != enchanted && effects.SocB8AttackingAnOpponentOf(g, controller, c)
+			return c.IsCreature() && (!here || c.InstanceID != enchanted) && effects.SocB8AttackingAnOpponentOf(g, controller, c)
 		},
 		Power:     1,
 		Toughness: 1,
 		Label:     "Martial Impetus — +1/+1",
-	}.Apply(effects.NewContext(g, item))
+	}.Apply(ctx)
 }

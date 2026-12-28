@@ -113,9 +113,11 @@ func (c *Context) IsNewTriggerSubject(target uuid.UUID) bool {
 // check for a body whose first half happens elsewhere: "move a counter from
 // this creature onto it" removes nothing when there is no "it" to move the
 // counter onto. A trigger saved before subjects were kept has no object to
-// compare, and is judged by the battlefield alone.
+// compare, and is judged by the battlefield alone. When the event was about
+// the ability's own source ("this or another creature you control enters"),
+// the source is asked.
 func (c *Context) TriggerSubjectHere(id uuid.UUID) bool {
-	return OnBattlefield(c.Game, id) && !c.IsNewTriggerSubject(id)
+	return OnBattlefield(c.Game, id) && !c.IsNewTriggerSubject(id) && !c.IsNewSourceObjectAsThis(id)
 }
 
 // TriggerSubjectInfo is TriggeringPermanent for a body that reads the

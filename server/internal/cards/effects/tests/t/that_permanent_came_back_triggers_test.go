@@ -136,8 +136,7 @@ var subjectCases = []subjectCase{
 		},
 		measure: func(_ *testing.T, g *game.Game, id uuid.UUID) int {
 			return oneIf(attachedNamed(g, "Blade", id))
-		}, here: 1, back: 0,
-		bypass: "AttachForEffect takes no item"},
+		}, here: 1, back: 0},
 	{name: "Wand of Orcus", // GrantKeywordUntilEOT.Match
 		setUp: func(t *testing.T, g *game.Game, me, opp *game.Player) (uuid.UUID, *game.Player) {
 			bear := pushSubject(g, me.ID, "Bear", "Creature — Bear")
@@ -148,8 +147,7 @@ var subjectCases = []subjectCase{
 		},
 		measure: func(t *testing.T, g *game.Game, id uuid.UUID) int {
 			return oneIf(effectstest.EffectiveAbilitiesContain(t, g, id, "deathtouch"))
-		}, here: 1, back: 0,
-		bypass: "a Match closure compares the ID"},
+		}, here: 1, back: 0},
 	{name: "Fighter Class", // an ObjectRef made at resolution
 		setUp: func(t *testing.T, g *game.Game, me, opp *game.Player) (uuid.UUID, *game.Player) {
 			class := effectstest.PushClass(g, me.ID, "Fighter Class", "Enchantment — Class", "8a280ba8-6b7b-46dd-9c2b-6d0027cfff30")
@@ -166,8 +164,7 @@ var subjectCases = []subjectCase{
 		},
 		measure: func(_ *testing.T, g *game.Game, _ uuid.UUID) int {
 			return len(effectstest.BlocksAttackerRecords(g))
-		}, here: 1, back: 0,
-		bypass: "the ObjectRef is made at resolution"},
+		}, here: 1, back: 0},
 }
 
 func TestATriggerLeavesAPermanentThatDiedAndCameBackAlone(t *testing.T) {

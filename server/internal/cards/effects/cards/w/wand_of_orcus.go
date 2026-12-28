@@ -43,6 +43,7 @@ func init() {
 					}
 					host := item.Trigger.Event.CardID
 					ctx := effects.NewContext(g, item)
+					here := ctx.TriggerSubjectHere(host)
 					zombie := ctx.TextSubtype("Zombie")
 					return effects.GrantKeywordUntilEOT{
 						Keywords: []string{"deathtouch"},
@@ -51,7 +52,7 @@ func init() {
 							if !c.IsCreature() {
 								return false
 							}
-							return c.InstanceID == host || (c.Controller == caster && c.HasSubtype(zombie))
+							return (here && c.InstanceID == host) || (c.Controller == caster && c.HasSubtype(zombie))
 						},
 					}.Apply(ctx)
 				}),
