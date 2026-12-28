@@ -144,13 +144,23 @@ func (p *Policy) planAttritionWith(st *state, moves []legal.Move, focus string, 
 		if step.x.back > 0 {
 			back = fmt.Sprintf(" (%d cast again)", step.x.back)
 		}
-		return &racePlan{
+		// #7943: a line that trades nothing at a seat far behind the
+		// table is a chip the plan leaves to the per-attacker price, with
+		// Config.SpreadAttritionChips (attack_spread.go).
+		plan := &racePlan{
 			target: def.ID, swing: step.swing,
 			now: step.e.now, next: step.e.next, crack: step.e.crack,
 			life: def.Life, myLife: st.myEval.Life,
 			reason: fmt.Sprintf("attack: attrition — %d of mine%s for %d of theirs and %d sure now, a race within %d exchange(s); crack-back %d < my %d%s",
 				step.x.mine, back, step.x.theirs, step.x.sure, step.turns, step.x.crack, st.myEval.Life, leaderNote(leader)),
 		}
+		if p.spreadsChips(committed, step) && p.chipLeftToPrice(st, def.ID, step) {
+			// The seat the plan tries first is the one it would hit;
+			// a later seat's line is no better a chip, and may run into
+			// the blockers the open-seat order put it behind.
+			return nil
+		}
+		return plan
 	}
 	return nil
 }
