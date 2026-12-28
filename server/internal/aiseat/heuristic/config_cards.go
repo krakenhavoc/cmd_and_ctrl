@@ -538,6 +538,14 @@ type CardFlowConfig struct {
 	// baseline) a scry keeps its cards in the order seen and sends at
 	// most one of three or more away.
 	ScryKeepsByRank bool
+	// LookLandsFillOnce counts the lands a scry's or a surveil's answer
+	// keeps on top: once they fill the hand (LandsWanted, and every hand
+	// card within reach castable, colours too), each further land it sends
+	// away is priced as a late land, and the ranking puts the lands the
+	// hand needs over the rest (look_lands_fill.go, #9814). Off (the
+	// baseline) each shown land is priced alone, so a surveil showing four
+	// lands to a hand one land short kept all four on top.
+	LookLandsFillOnce bool
 	// LookPickDrawPunish charges a draw spell taken from a look into the
 	// bot's hand for the life its draws cost while an opponent's
 	// permanent punishes each draw (library_pick.go, #8264).
@@ -653,6 +661,8 @@ func cardFlowDefaults(c *CardFlowConfig) {
 	c.LookOrderByPick = true
 	// #9141: and a scry keeps its best card on top.
 	c.ScryKeepsByRank = true
+	// #9814: and counts the lands it keeps for the hand.
+	c.LookLandsFillOnce = true
 	c.LookPickDrawPunish = true
 	// #8393: Mystic Forge's top-of-library casts.
 	c.PriceTopOfLibraryPlay = true
@@ -827,6 +837,7 @@ func cardFlowBaseline(c *CardFlowConfig) {
 	c.SearchOrderByPick = false
 	c.LookOrderByPick = false
 	c.ScryKeepsByRank = false
+	c.LookLandsFillOnce = false
 	c.LookPickDrawPunish = false
 	c.PriceTopOfLibraryPlay = false
 	// #2680 and #2678: puts from hand, own-permanent picks and extra
