@@ -580,10 +580,19 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 			if perTarget {
 				continue
 			}
+			floor := enumeratedXFloor(game.CatalogAbilityKey(*source), ab.Cost.FloorX())
 			var ok bool
-			if basePay, ok = capEnergyX(basePay, ab.Cost, energyCeiling,
-				enumeratedXFloor(game.CatalogAbilityKey(*source), ab.Cost.FloorX())); !ok {
+			if basePay, ok = capEnergyX(basePay, ab.Cost, energyCeiling, floor); !ok {
 				continue
+			}
+			// #9906: the mana is paid first, and the auto-tap holds the
+			// X's energy back from an energy-paying mana source (Conversion
+			// Apparatus), so the X offered is one whose energy the mana
+			// payment leaves.
+			if chargesMana {
+				if basePay, ok = e.capEnergyXByMana(source, ab, basePay, floor); !ok {
+					continue
+				}
 			}
 		}
 		if ab.Cost.LifeX {
@@ -1662,7 +1671,9 @@ func (e *enumerator) abilityManaPayment(source *game.Card, zone game.ZoneKind, a
 	// COMPUTED component, the amount the engine charges beside it. The
 	// caller already refused an unpriceable one, so ok is not re-read.
 	reserved, _ := e.g.AbilityLifeCostLocked(e.seat, source.InstanceID, ab.Cost)
-	x, life, ok := e.affordablePayment(cost, e.abilitySpend(source), floor, reserved, excluded)
+	// #9906: and the printed energy, which the auto-tap keeps away from an
+	// energy-paying mana source, as payAbilityManaCostNoteLocked plans it.
+	x, life, ok := e.affordablePayment(cost, e.abilitySpend(source).WithEnergyOwed(ab.Cost.Energy), floor, reserved, excluded)
 	if !ok {
 		return abilityManaPayment{}, false
 	}

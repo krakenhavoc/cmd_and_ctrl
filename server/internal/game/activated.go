@@ -2962,8 +2962,9 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 		// before 601.2h, the order the cast path already follows.
 		manaCost = WaterbendReduced(manaCost, params.XValue, len(params.WaterbendIDs))
 		// #7937: the life this activation pays after its mana comes off
-		// the auto-tapper's pain budget.
-		spent, note, err := g.payAbilityManaCostNoteLocked(p, cardID, source.Name, manaCost, params, riderCtx.WithLifeOwed(lifeCost), excluded)
+		// the auto-tapper's pain budget. #9906: and the energy off its
+		// energy budget.
+		spent, note, err := g.payAbilityManaCostNoteLocked(p, cardID, source.Name, manaCost, params, riderCtx.WithLifeOwed(lifeCost).WithEnergyOwed(energyCost), excluded)
 		if err != nil {
 			return err
 		}

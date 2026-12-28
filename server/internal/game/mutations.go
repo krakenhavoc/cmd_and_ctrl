@@ -732,6 +732,12 @@ type CastSpellParams struct {
 	// BUDGET input set by castSpellLocked, never by a payload.
 	lifeOwed int
 
+	// energyOwed is the energy this cast pays besides its mana (#9906): an
+	// alternative cost's and the plan's, the sum castSpellLocked checks.
+	// The auto-tap leaves it out of its energy budget, as it does lifeOwed.
+	// A BUDGET input set by castSpellLocked, never by a payload.
+	energyOwed int
+
 	// AssistPlayer is the player the caster asks to help pay the
 	// generic mana of a spell with assist (CR 702.132a, ADR 0150 §4).
 	// Must be another player still in the game, and the spell must have
@@ -1880,6 +1886,7 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	if alt != nil {
 		energyOwed += alt.Energy
 	}
+	params.energyOwed = energyOwed
 	if err := EnergyShortfall(p, energyOwed); err != nil {
 		slog.Warn("cast_spell rejected: not enough energy",
 			"card_name", card.Name,
@@ -3544,7 +3551,7 @@ func (g *Game) applyAutoTapLocked(p *Player, card Card, params CastSpellParams) 
 	// tap78 (#8987): the colours the held cards need, so the plan's
 	// free picks and the pool's generic spend keep them (autotap_held_keep_colours.go).
 	spendCtx = g.withHeldKeepLocked(spendCtx, p.ID)
-	planCtx := spendCtx.WithLifeOwed(phyrexianLife + params.lifeOwed)
+	planCtx := spendCtx.WithLifeOwed(phyrexianLife + params.lifeOwed).WithEnergyOwed(params.energyOwed)
 	plan, short, ok := g.autoTapFundedLocked(p, cost, params.XValue, planCtx, excluded, WantedManaSourcesFor(card))
 	if !ok {
 		return &InsufficientManaError{Missing: p.ManaPool.MissingFor(cost, params.XValue, spendCtx)}
