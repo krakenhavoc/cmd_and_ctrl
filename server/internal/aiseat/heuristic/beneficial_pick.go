@@ -104,6 +104,16 @@ func (st *state) beneficialPickValue(cfg Config, targets []targetRef, repeats ma
 func (st *state) beneficialPickValueText(cfg Config, targets []targetRef, repeats map[string]int, text string, gain, landOnly bool) float64 {
 	var v float64
 	for _, t := range targets {
+		if st.helpsTheTeammate(t) {
+			// #9522: the teammate's side is the bot's (teams.go), but its
+			// own comes first: below any pick of its own not fed twice.
+			share := cfg.OwnPermanentTarget / 2
+			if repeats[t.ID] >= beneficialRepeatLimit {
+				share = cfg.OwnPermanentTarget / 8
+			}
+			v += share
+			continue
+		}
 		if t.Kind != "card" {
 			if t.ID == st.me {
 				v += cfg.OwnPermanentTarget
@@ -217,15 +227,25 @@ func (st *state) onlyGifts(targets, opposing []targetRef) bool {
 		return false
 	}
 	for _, t := range opposing {
-		if t.Kind != "card" || !st.helpsAnOpponent(t) {
+		if t.Kind != "card" || !st.helpsAnOpponent(t) || st.helpsTheTeammate(t) {
 			return false
 		}
 	}
 	return true
 }
 
-// helpsAnOpponent reports whether t is an opponent or an opponent's
-// permanent.
+// helpsTheTeammate reports whether t is the bot's teammate or a permanent
+// of theirs: never at a table without teams, or without Config.TeamAware.
+func (st *state) helpsTheTeammate(t targetRef) bool {
+	if t.Kind == "player" {
+		return st.mate(t.ID)
+	}
+	c := st.bf[t.ID]
+	return c != nil && st.mate(c.Controller)
+}
+
+// helpsAnOpponent reports whether t is another player or their permanent.
+// A teammate is one too: beneficialPickValue prices the two apart.
 func (st *state) helpsAnOpponent(t targetRef) bool {
 	if t.Kind == "player" {
 		return t.ID != st.me
