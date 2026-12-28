@@ -374,6 +374,27 @@ describe("GameMenu", () => {
     expect(m.container.querySelector('[role="dialog"]')).toBeNull();
   });
 
+  it("says a concession can be undone only when it can (#9505)", async () => {
+    const said = async (over: Partial<GameMenuOptions>) => {
+      const m = mountMenu(over);
+      await open(m.trigger);
+      click(item(m.container, "Concede…")!);
+      await settle();
+      const text = m.container.querySelector(".confirm-body")!.textContent!;
+      cleanup();
+      return text.replace(/\s+/g, " ").trim();
+    };
+    const out = "You'll be eliminated and keep watching as a spectator.";
+    expect(await said({ concessionUndoable: true })).toBe(
+      `${out} You can undo this only until someone else acts.`,
+    );
+    expect(await said({})).toBe(`${out} This can't be undone.`);
+    // A match's own text, which offers both concessions, is unchanged.
+    expect(await said({ concessionUndoable: true, onConcedeMatch: () => {} })).toBe(
+      "Conceding the game gives your opponent this game, and the match goes on to the next one. Conceding the match ends it now. Neither can be undone.",
+    );
+  });
+
   it("has the vote launcher: a topic, the options, and start", async () => {
     const m = mountMenu();
     await open(m.trigger);
@@ -747,6 +768,21 @@ describe("the ⋯ menu at the table", () => {
     expect(dockOf(c)!.contains(dlg)).toBe(true);
     click([...dlg.querySelectorAll("button")].find((b) => accessibleName(b) === "Concede")!);
     expect(FakeSocket.last!.actions()).toContain("concede");
+  });
+
+  it("says a concession can be undone where the game goes on, and not where it ends (#9505)", async () => {
+    for (const [seats, words] of [
+      [3, "You can undo this only until someone else acts."],
+      [2, "This can't be undone."],
+    ] as const) {
+      const all = [seat(ME, "Me", 0), seat(OPP, "Opp", 1), seat("p-3", "Third", 2)];
+      const c = await mountGame("player", view({ seats: all.slice(0, seats) }));
+      await open(moreButtons(c)[0]!);
+      click(item(c, "Concede…")!);
+      await settle();
+      expect(c.querySelector(".confirm-body")!.textContent).toContain(words);
+      cleanup();
+    }
   });
 
   it("opens the keyboard shortcuts from Help, and offers no tutorial at a real table", async () => {

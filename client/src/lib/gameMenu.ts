@@ -132,7 +132,10 @@ export interface GameMenuOptions {
     spectatorID: string,
     block: boolean,
   ) => Promise<{ blocked: boolean; spectators: SpectatorLine[] }>;
-  // Called once the confirm is accepted. Concede is irreversible.
+  // #9505: the concede confirmation says the player can take it back until
+  // somebody else acts (concession.ts). Absent or false: it can't be undone.
+  concessionUndoable?: boolean;
+  // Called once the confirm is accepted.
   onConcede: () => void;
   // ADR 0222 §3: set at a table playing a best-of-three, whose concede
   // confirmation offers both: Concede concedes the game in play and the

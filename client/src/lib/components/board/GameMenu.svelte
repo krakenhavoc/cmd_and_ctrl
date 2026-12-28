@@ -728,7 +728,10 @@
         </p>
       {:else}
         <p class="confirm-body">
-          You'll be eliminated and keep watching as a spectator. This can't be undone.
+          You'll be eliminated and keep watching as a spectator.
+          {props.concessionUndoable
+            ? "You can undo this only until someone else acts."
+            : "This can't be undone."}
         </p>
       {/if}
       <div class="pop-actions">
