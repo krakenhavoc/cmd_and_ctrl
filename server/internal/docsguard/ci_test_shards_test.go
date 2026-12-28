@@ -158,10 +158,10 @@ func TestOnlyCardPackagesSkipTheRaceDetector(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(ci), "../scripts/go-test-parallel.sh $SHARD_ARGS; exit ;;") {
+	if !strings.Contains(string(ci), "../scripts/go-test-parallel.sh $SHARD_ARGS 2>&1 | tee \"$RUNNER_TEMP/go-test.log\"; exit ;;") {
 		t.Errorf("%s no longer hands a -part shard to go-test-parallel.sh with all its arguments", ciWorkflow)
 	}
-	if !strings.Contains(string(ci), "\n          go test -cover -timeout 30m $SHARD_ARGS\n") {
+	if !strings.Contains(string(ci), "\n          go test -cover -timeout 30m $SHARD_ARGS 2>&1 | tee \"$RUNNER_TEMP/go-test.log\"\n") {
 		t.Errorf("%s no longer runs a shard as `go test -cover -timeout 30m $SHARD_ARGS`; "+
 			"-race comes from %s, so check it still reaches every other shard", ciWorkflow, shardScript)
 	}
