@@ -482,6 +482,15 @@ type BlockConfig struct {
 	// On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:CrackBackDoubleStrike`, where it counts once.
 	CrackBackDoubleStrike bool
+	// CommanderDamageAmps applies damage amplifiers to the commander-damage
+	// track (CR 903.10a): an opposing commander's next hit at the bot, in
+	// cmdrKills, commanderLethalNext and commanderClock, carries its
+	// controller's amplifiers and a third seat's AnySource ones (Angrath's
+	// Marauders, Gisela, Fiery Emancipation, Torbran); and the bot's own
+	// commander's hit in the kill-this-turn track (trackKillPast) carries
+	// the bot's (cmdr_damage_amps.go). On in DefaultConfig; off in
+	// BaselineConfig and `heuristic-without:CommanderDamageAmps`.
+	CommanderDamageAmps bool
 	// CrackBackAnswered counts an opponent whose swing kills the bot once
 	// an activated ability on its own board takes one blocker away as an
 	// opponent who could kill it: in the needed-at-home price, and in the
@@ -985,6 +994,8 @@ func blockDefaults(c *BlockConfig) {
 	c.CrackBackCommanderDamage = true
 	// crack_double_strike.go: a double striker hits twice.
 	c.CrackBackDoubleStrike = true
+	// cmdr_damage_amps.go: a doubled commander hit.
+	c.CommanderDamageAmps = true
 	// #6791: a lone blocker their board can answer.
 	c.CrackBackAnswered = true
 	// #8700: one spare blocker against several lethal attackers.
@@ -1133,6 +1144,7 @@ func blockBaseline(c *BlockConfig) {
 	c.CommanderChumpWaits = false
 	c.CrackBackCommanderDamage = false
 	c.CrackBackDoubleStrike = false
+	c.CommanderDamageAmps = false
 	c.CrackBackAnswered = false
 	c.CrackBackSpare = false
 	c.BlockNextAttack = false
