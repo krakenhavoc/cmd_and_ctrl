@@ -257,6 +257,11 @@ func (p *Policy) openingKeepValue(st *state, lands, spells []*protocol.CardView)
 		// the bottomed ones are not.
 		if extra := keptShort(st, c, lands, sources) - st.manaShort(cfg, c, sources, ""); extra > 0 && cfg.DiscardByDistance && !enough {
 			kv *= math.Pow(cfg.DistanceDiscount, float64(extra))
+		} else if enough && cfg.DiscardByDistance && cfg.OpeningBottomKeepsColours {
+			// #9506: the lands are enough, but not of every colour.
+			if cs := keptColourShort(st, c, lands); cs > 0 {
+				kv *= math.Pow(cfg.DistanceDiscount, float64(cs))
+			}
 		}
 		if openingRamp(c, lands, manaLands) {
 			floor := openingRampFloor(cfg, c)
@@ -331,6 +336,27 @@ func keptShort(st *state, c *protocol.CardView, lands []*protocol.CardView, sour
 		}
 	}
 	return max(short, colorShort, 0)
+}
+
+// keptColourShort is the coloured half of keptShort: how many of c's
+// coloured pips the battlefield's sources and the kept lands leave
+// unmade (Config.OpeningBottomKeepsColours, #9506). A dual counts for
+// each colour it makes.
+func keptColourShort(st *state, c *protocol.CardView, lands []*protocol.CardView) int {
+	colors := map[string]int{}
+	for _, l := range lands {
+		for k := range producedColors(l) {
+			colors[k]++
+		}
+	}
+	have := st.colorSources()
+	short := 0
+	for k, n := range colorPips(c.ManaCost) {
+		if gap := n - have[k] - colors[k]; gap > 0 {
+			short += gap
+		}
+	}
+	return short
 }
 
 // landSearchRow reports whether one of c's ability rows declares that it
