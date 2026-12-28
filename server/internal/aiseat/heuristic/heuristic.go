@@ -357,6 +357,9 @@ type state struct {
 	// moveDraws is the cards the cast or activation whose picks are being
 	// priced draws the bot (own_draw_triggers.go). Zero outside that pricing.
 	moveDraws int
+	// flickerTaps is set while the picks of a row that returns what it
+	// exiles tapped are being priced (tapped_flicker.go).
+	flickerTaps bool
 	// altPaid is the bot's permanents that the cast whose picks are being
 	// priced sacrifices for its alternative cost (alt_cost_sacrifice.go,
 	// #7976). Nil outside that pricing.
@@ -593,6 +596,8 @@ type state struct {
 	crackGrowth bool
 	// crackCombat is Config.CrackBackCombatCounters (crack_back_combat.go, #7692).
 	crackCombat bool
+	// crackEquips is Config.CrackBackEquips (crack_back_equips.go, #9811).
+	crackEquips bool
 	// borrowed is the bot's creatures that go back to their owner at end
 	// of turn (home_worth.go, #7640). Nil with
 	// Config.BorrowedCreaturesAttack off.
@@ -765,6 +770,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		sharedNext:           p.cfg.SharedTurnNext,
 		crackGrowth:          p.cfg.CrackBackTeamGrowth,
 		crackCombat:          p.cfg.CrackBackCombatCounters,
+		crackEquips:          p.cfg.CrackBackEquips,
 		// #6724 (attack_pings.go).
 		attackPings: p.cfg.AttackPings,
 		// #6610 (attack_pings.go).

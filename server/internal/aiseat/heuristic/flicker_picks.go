@@ -35,12 +35,18 @@ func (p *Policy) flickerValue(st *state, t targetRef, e *protocol.TargetPurposeV
 		return 0, false
 	}
 	if c.Controller == st.me {
-		return p.ownFlickerValue(st, c)
+		v, ok := p.ownFlickerValue(st, c)
+		return p.ownTappedFlicker(st, c, v, ok)
+	}
+	// #9691 (tapped_flicker.go): the teammate's, and a pick that comes
+	// back tapped.
+	if v, ok := p.mateFlickerValue(st, c); ok {
+		return v, true
 	}
 	if c.IsToken {
 		return st.cardTargetValue(p.cfg, c.InstanceID), true
 	}
-	return 0, true
+	return p.flickerTapValue(st, c), true
 }
 
 // ownFlickerValue prices a flicker of the bot's own permanent c

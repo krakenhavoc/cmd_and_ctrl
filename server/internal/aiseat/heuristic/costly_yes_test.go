@@ -220,6 +220,13 @@ func TestTapOfferGuards(t *testing.T) {
 				c.Power, c.Toughness = 0, 1
 				return true
 			}
+			// Armed with Proof's Clues are +2/+0 Equipment their seat
+			// equips next turn (CrackBackEquips, crack_back_equips.go),
+			// which makes the crack-back need even a 0/1. Taken off, so
+			// this case still asks only about a chump that kills nothing.
+			if c.Name == "Clue" && isEquipment(c) {
+				c.AbilityRows = nil
+			}
 			// Every attacker beats a 0/1.
 			if c.Controller != me && isCreature(c) {
 				c.Power = max(c.Power, 1)

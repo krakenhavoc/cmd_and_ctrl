@@ -35,6 +35,13 @@ type AnswerConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:RestrictRowStopsCombat`.
 	RestrictRowStopsCombat bool
+	// PriceTapSpells prices the picks of a spell that only taps its targets
+	// by the block or the attack the tap stops (tap_spells.go, #9479:
+	// Pressure Point), not as removal. Off in DefaultConfig and
+	// BaselineConfig: measured head to head it lost, 37 of 96 games
+	// (docs/bot-measurements/9479-a-tap-spell-is-worth-the-attack-it-stops.md).
+	// `heuristic-with:PriceTapSpells` plays it.
+	PriceTapSpells bool
 	// TargetsPriceLifespan prices an opposing permanent with vanishing or
 	// fading, as a target, by the turns its counters leave it
 	// (lifespan_target.go, #9465: Ugin, the Ineffable's -3 at a Deep Forest
@@ -1542,6 +1549,9 @@ func answerDefaults(c *AnswerConfig) {
 	c.OwnPickKeepsHold = true
 	c.TargetsPriceLifespan = true
 	c.RestrictRowStopsCombat = true
+	// #9479: off, the bot won 37 of 96 games with it on
+	// (docs/bot-measurements/9479-a-tap-spell-is-worth-the-attack-it-stops.md).
+	c.PriceTapSpells = false
 	// #6696: leftover mana does not spend a removal card.
 	c.LeftoverKeepsAnswers = true
 	// #8612: and a bare modal bullet reads the card's "remove".
@@ -1823,6 +1833,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.OwnPickKeepsHold = false
 	c.TargetsPriceLifespan = false
 	c.RestrictRowStopsCombat = false
+	c.PriceTapSpells = false
 	c.LeftoverKeepsAnswers = false
 	c.LeftoverReadsBareModes = false
 	c.KeepAnswers = false
