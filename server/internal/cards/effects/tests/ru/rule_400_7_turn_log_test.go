@@ -711,3 +711,54 @@ func TestFreeRangeChickenThatReturnedIsNotTheOneThatRolled(t *testing.T) {
 		}
 	}
 }
+
+// "If that creature was dealt excess damage this turn" is about the creature
+// the Electromancer damaged, not an earlier object of the same card
+// (CR 400.7), and still about it when it has died and come back.
+func TestOverclockedElectromancerReadsTheExcessOfTheCreatureItDamaged(t *testing.T) {
+	setup := func(t *testing.T, toughness int) (g *game.Game, me *game.Player, wall uuid.UUID, fight func()) {
+		g, me, opp := tlTable(t)
+		mancer := effectstest.M3cb1Push(g, me.ID, game.Card{Name: "Overclocked Electromancer", TypeLine: "Creature — Lizard Wizard",
+			OracleID: gapB45Electromancer, ManaCost: "{2}{R}", Power: 2, Toughness: 2})
+		wall = effectstest.M3cb1Push(g, opp.ID, game.Card{Name: "Wall", TypeLine: "Creature — Wall", Power: 0, Toughness: toughness})
+		return g, me, wall, func() {
+			gapB45AdvanceToAttackers(t, g, me, false)
+			effectstest.DeclareAttack(t, g, opp.ID, mancer)
+			effectstest.PassPriorityAroundTable(t, g)
+			effectstest.AdvanceTo(t, g, game.StepDeclareBlockers)
+			if err := g.DeclareBlocker(wall, mancer); err != nil {
+				t.Fatalf("DeclareBlocker: %v", err)
+			}
+			effectstest.LockInBlocks(t, g)
+			effectstest.PassPriorityAroundTable(t, g)
+			effectstest.AdvanceTo(t, g, game.StepCombatDamage)
+		}
+	}
+	t.Run("the earlier object's excess does not count", func(t *testing.T) {
+		g, me, wall, fight := setup(t, 6)
+		g.WithWriteLock(func() {
+			ctx := effects.NewContext(g, &game.StackItem{ID: uuid.New(), Controller: me.ID, SourceCardID: uuid.New()})
+			if err := (effects.DealDamage{Source: uuid.New(), Target: wall, Amount: 9}).Apply(ctx); err != nil {
+				t.Fatal(err)
+			}
+		})
+		tlBounceAndReturn(t, g, wall)
+		fight() // 4 damage to an undamaged 0/6
+		effectstest.PassPriorityAroundTable(t, g)
+		if got := me.Counters["energy"]; got != 0 {
+			t.Errorf("energy %d, want 0: the new object was dealt no excess damage", got)
+		}
+	})
+	t.Run("the damaged creature comes back while the trigger waits", func(t *testing.T) {
+		g, me, wall, fight := setup(t, 1)
+		fight()
+		if err := g.MoveCardByID(game.ZoneRef{Kind: game.ZoneGraveyard, Owner: effectstest.B12Card(t, g, wall).Owner},
+			game.ZoneRef{Kind: game.ZoneBattlefield}, wall); err != nil {
+			t.Fatal(err)
+		}
+		effectstest.PassPriorityAroundTable(t, g)
+		if got := me.Counters["energy"]; got != 3 {
+			t.Errorf("energy %d, want 3 for the excess dealt to the creature that died", got)
+		}
+	})
+}

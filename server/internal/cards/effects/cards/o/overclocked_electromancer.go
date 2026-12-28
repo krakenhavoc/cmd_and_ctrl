@@ -46,10 +46,10 @@ func init() {
 						return false
 					}
 					victim, ok := g.LookupCardForEffect(ev.Target)
-					return ok && victim.IsCreature() && effects.GapB45ExcessDealtTo(g, ev.Target) > 0
+					return ok && victim.IsCreature() && effects.GapB45ExcessDealtTo(g, ev) > 0
 				},
 				Effect: func(g *game.Game, item *game.StackItem) error {
-					x := effects.GapB45ExcessDealtTo(g, item.Trigger.Event.Target)
+					x := effects.GapB45ExcessDealtTo(g, item.Trigger.Event)
 					if x <= 0 { // CR 603.4: the intervening "if" is rechecked
 						return nil
 					}

@@ -76,6 +76,25 @@ func EventsOfPermanentThisTurn(g *game.Game, ref game.ObjectRef) []game.Event {
 	return events[lastDeparture(events[:last], ref.ID)+1 : last+1]
 }
 
+// EventsOfPermanentAt is the part of this turn's events that falls in the life
+// of the permanent `id` was as the event `at` happened: between the times its
+// card left the battlefield just before and just after it (CR 400.7).
+func EventsOfPermanentAt(g *game.Game, id uuid.UUID, at game.Event) []game.Event {
+	events := g.EventsThisTurn()
+	from, to := 0, len(events)
+	for i, ev := range events {
+		if ev.Kind != game.EventLTB || ev.CardID != id {
+			continue
+		}
+		if ev.Seq > at.Seq {
+			to = i + 1
+			break
+		}
+		from = i + 1
+	}
+	return events[from:to]
+}
+
 // lastDeparture is the index of the latest event of `cardID` leaving the
 // battlefield, or -1.
 func lastDeparture(events []game.Event, cardID uuid.UUID) int {
