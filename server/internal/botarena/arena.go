@@ -10225,6 +10225,8 @@ func seatDeck(cfg Config, spec SeatSpec) ([]game.Card, error) {
 		return HasteBattleDeck(uuid.Nil), nil
 	case CountersDeckID:
 		return CountersBattleDeck(uuid.Nil), nil
+	case CyclingDeckID:
+		return CyclingBattleDeck(uuid.Nil), nil
 	}
 	return CuratedDeck(cfg.Index, spec.Deck)
 }

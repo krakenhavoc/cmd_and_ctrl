@@ -24,7 +24,7 @@ func init() {
 		Name:         "Shefet Monitor",
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Tutors: 1},
-		Activated:    []effects.ActivatedAbility{effects.Cycling("{3}{G}")},
+		Activated:    []effects.ActivatedAbility{effects.CycledPayoff(effects.Cycling("{3}{G}"), game.Purpose{Lands: 1, LandsUntapped: 1})},
 		Triggered: []game.TriggeredAbility{
 			effects.InGraveyard(effects.On(game.EventCycle, effects.Self, "Shefet Monitor — you may search for a basic land card or a Desert card and put it onto the battlefield",
 				func(g *game.Game, item *game.StackItem) error {

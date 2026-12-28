@@ -30,7 +30,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{effects.Cycling("{4}{G}{G}")},
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.Targeting(
+			effects.TriggerWithPurpose(effects.Optional(effects.Targeting(
 				effects.InGraveyard(effects.On(game.EventCycle, effects.Self,
 					"Decree of Savagery — cycled: you may put four +1/+1 counters on target creature",
 					func(g *game.Game, item *game.StackItem) error {
@@ -42,7 +42,7 @@ func init() {
 						return effects.AddCounter{Target: ts[0].ID, Kind: game.CounterPlusOne, N: 4}.Apply(ctx)
 					})),
 				effects.TargetCreature("target creature")),
-				"Put four +1/+1 counters on target creature?"),
+				"Put four +1/+1 counters on target creature?"), effects.ForTargets(effects.LastingBenefit(0, 4, 4))),
 		},
 	})
 }

@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "52fa7e9b-36d9-409c-8981-6f8dfd8bb031",
 		Name:         "Stir the Sands",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tokens: 1, CreatureTokens: 1},
+		Purpose:      game.Purpose{Tokens: 3, CreatureTokens: 3, CreatureTokenPower: 2, CreatureTokenToughness: 2},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.CreateToken{Template: effects.TokenCard("2/2 black Zombie"), N: 3}.Apply(ctx)
 		},

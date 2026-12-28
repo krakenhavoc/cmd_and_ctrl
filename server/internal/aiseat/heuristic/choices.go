@@ -1378,6 +1378,14 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			}
 			return 1, "may: decline, it is aimed at our own permanent"
 		}
+		// #8753: a cycle trigger's "may" aimed at the bot's own
+		// (cycled_targets.go).
+		if kind == choiceTriggerPrompt && p.declinesCycleTrigger(st, ch) {
+			if cp.Apply != nil && *cp.Apply {
+				return 0.25, "may: yes would cost more than it gives"
+			}
+			return 1, "may: decline, its target is better left alone"
+		}
 		// #8223: a "may flicker" that loses counters, an Aura or a token
 		// for nothing (own_flicker_prompt.go).
 		if kind == choiceTriggerPrompt && p.declineOwnFlicker(st, ch) {

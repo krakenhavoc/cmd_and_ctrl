@@ -151,7 +151,8 @@ import (
 //     of the controller's own or a self_dies, self_attacks or
 //     your_upkeep trigger (#6917, #7381, #7618), beside a printed
 //     Tokens, or without the token's size (#6917), the count x
-//     anywhere but the card (#8015), and lands_you_control anywhere but
+//     anywhere but the card (#8015), paid_x anywhere but a CycledPayoff
+//     row (#8753), and lands_you_control anywhere but
 //     an activated row of the controller's own or the card itself, a
 //     permanent's enters effect (#7912, #8079);
 //   - TeamCounters below zero or anywhere but an activated row of the
@@ -619,13 +620,16 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if c := p.TokensCounted; c != "" {
 		if !c.Known() {
-			fail(fmt.Sprintf("names a TokensCounted %q other than source_plus_one_counters, source_counters, source_power, lands_you_control or x (#6917, #7912, #8015)", c))
+			fail(fmt.Sprintf("names a TokensCounted %q other than source_plus_one_counters, source_counters, source_power, lands_you_control, x or paid_x (#6917, #7912, #8015, #8753)", c))
 		}
 		if c == game.TokenCountLandsYouControl && slot != PurposeOnActivated && slot != PurposeOnCard {
 			fail("sets TokensCounted lands_you_control off an activated row of its controller's own or the card itself (#7912, #8079)")
 		}
 		if c == game.TokenCountX && slot != PurposeOnCard && !(slot == PurposeOnActivated && p.CycledPayoff) {
 			fail("sets TokensCounted x off the card or a CycledPayoff row — only a spell has a cast X, and a cycle trigger its cycling's (#8015, #8705)")
+		}
+		if c == game.TokenCountPaidX && !(slot == PurposeOnActivated && p.CycledPayoff) {
+			fail("sets TokensCounted paid_x off a CycledPayoff row — only a cycle trigger's payment is priced by the mana left (#8753)")
 		}
 		if slot == PurposeOnCard && c != game.TokenCountX && c != game.TokenCountLandsYouControl {
 			fail("sets the card's TokensCounted to anything but x or lands_you_control — the card counts only its cast X or its controller's lands (#8015, #8079)")

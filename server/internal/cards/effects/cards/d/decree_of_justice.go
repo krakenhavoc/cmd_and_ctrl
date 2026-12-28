@@ -31,7 +31,8 @@ func init() {
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.CreateToken{Template: effects.TokenCard("4/4 white Angel with flying"), N: ctx.X()}.Apply(ctx)
 		},
-		Activated: []effects.ActivatedAbility{effects.Cycling("{2}{W}")},
+		// #8753: the cycling row declares the Soldiers its trigger's {X} pays for.
+		Activated: []effects.ActivatedAbility{effects.CycledPayoff(effects.Cycling("{2}{W}"), game.Purpose{TokensCounted: game.TokenCountPaidX, CreatureTokenPower: 1, CreatureTokenToughness: 1})},
 		Triggered: []game.TriggeredAbility{
 			effects.InGraveyard(effects.On(game.EventCycle, effects.Self,
 				"Decree of Justice — cycled: you may pay {X}; if you do, create X 1/1 white Soldier tokens",

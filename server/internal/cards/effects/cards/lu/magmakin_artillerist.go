@@ -52,6 +52,6 @@ func init() {
 					return effects.DamageToEachOpponent(g, item, 1)
 				})),
 		},
-		Activated: []effects.ActivatedAbility{effects.Cycling("{1}{R}")},
+		Activated: []effects.ActivatedAbility{effects.CycledPayoff(effects.Cycling("{1}{R}"), game.Purpose{DamageEachOpponent: 1})},
 	})
 }

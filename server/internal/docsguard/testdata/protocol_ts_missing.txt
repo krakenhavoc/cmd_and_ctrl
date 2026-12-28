@@ -6,6 +6,7 @@
 #   go test ./internal/docsguard -run ClientProtocol -update-protocol-ts
 # A line ending in "pending" waits for a pull request opened before this test.
 AbilityRowView.grants_keywords
+ActivatedAbilityView.cycle_trigger
 ActivatedAbilityView.level_adds
 ActivatedAbilityView.level_anthems
 AdditionalCostView.counter_add_blocked
@@ -36,6 +37,7 @@ CouncilBallotView
 CounterAnthemView
 CounterCostView
 CounterKindCount
+CycleTriggerView
 DamageBonusView
 DamageShareView
 DevotionGateView

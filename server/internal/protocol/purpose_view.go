@@ -436,7 +436,8 @@ type PurposeView struct {
 	// "lands_you_control" (Garruk, Primal Hunter's −6, #7912; Avenger of
 	// Zendikar's enters Plants, on the card itself, #8079), "x" (the
 	// X its spell was cast with, on the card itself: Secure the Wastes,
-	// #8015).
+	// #8015), "paid_x" (the {X} its cycle trigger's controller pays as it
+	// resolves, on a cycling row: Decree of Justice, #8753).
 	TokensCounted string `json:"tokens_counted,omitempty"`
 	// Energy is the energy counters it gives its controller (ADR 0129
 	// §7).
