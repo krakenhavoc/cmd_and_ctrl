@@ -426,3 +426,14 @@ charges are scaled by the chance the bot keeps the permanent, so a shrunk
 creature that is dying anyway still goes first.
 `heuristic-without:FuelReadsLastingBody`
 ([the measurement](../bot-measurements/9463-a-shrunk-commander-is-not-cheap-fuel.md)).
+
+**What it holds in exile goes back** (`Config.ChargeFreedExiles`,
+`freed_exiles.go`, #9468). A permanent of the bot's with an open "until this
+leaves the battlefield" return in `delayed_triggers` costs, wherever the bot
+gives it up or risks it in combat, the opponents' cards that return would give
+back: each at its board value on its owner's side, or one card in hand for a
+return to hand. The bot's own card, a teammate's, a token (gone for good) and a
+return to a graveyard add nothing. Before, The Eldest Reborn took Bronzebeak
+Foragers, and Florian went home, over a Charismatic Conqueror under Darksteel
+Mutation. `heuristic-without:ChargeFreedExiles`
+([the measurement](../bot-measurements/9468-an-edict-spares-the-exile-holder.md)).

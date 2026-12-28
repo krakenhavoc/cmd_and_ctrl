@@ -322,6 +322,14 @@ type PermanentConfig struct {
 	// copy is priced, which carries no ability rows, anthems or grants, so
 	// an engine costs its body alone.
 	SacrificePicksReadBoard bool
+	// ChargeFreedExiles charges a permanent of the bot's that holds an
+	// opponent's card in exile "until this leaves the battlefield" with
+	// that card, wherever the bot gives the holder up or loses it in combat
+	// (freed_exiles.go, #9468, data137). Off (the baseline and
+	// `heuristic-without:ChargeFreedExiles`) an edict took Bronzebeak
+	// Foragers over a neutered Charismatic Conqueror and gave an opponent
+	// Florian back.
+	ChargeFreedExiles bool
 	// OwnFlickersPriced prices a declared flicker of the bot's own
 	// permanent (TargetPurpose.Flickers, Eldrazi Confluence's second
 	// mode) by what it does to it: a token is gone, and a nontoken
@@ -613,6 +621,8 @@ func permanentDefaults(c *PermanentConfig) {
 	c.SacrificeKeepsEngines = true
 	// #7615: an edict's pick reads the battlefield.
 	c.SacrificePicksReadBoard = true
+	// #9468: and with what leaves exile when it goes.
+	c.ChargeFreedExiles = true
 	c.OwnFlickersPriced = true
 	// #8372: a flicker of a suited-up creature costs its Equipment.
 	c.FlickerChargesEquipment = true
@@ -735,6 +745,7 @@ func permanentBaseline(c *PermanentConfig) {
 	c.SacrificePickPayoffs = false
 	c.SacrificeKeepsEngines = false
 	c.SacrificePicksReadBoard = false
+	c.ChargeFreedExiles = false
 	c.OwnFlickersPriced = false
 	c.FlickerChargesEquipment = false
 	c.OwnFlickerChargesLoss = false
