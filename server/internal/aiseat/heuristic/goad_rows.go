@@ -33,8 +33,14 @@ const goadFullPower = 4
 // goadRowPicks prices the picks of a goad-only row. ok is false, and the
 // targets keep their ordinary price, for any other row or with the switch
 // off.
-func (p *Policy) goadRowPicks(st *state, row *protocol.ActivatedAbilityView, targets []targetRef) (v float64, ok bool) {
-	if !p.cfg.PriceGoadRows || row == nil || row.Purpose != nil || !goadOnlyLabel(row.Label) {
+//
+// modes is the move's chosen bullets: a modal row whose every chosen
+// bullet only goads is a goad row too (goad_mode.go, #9698).
+func (p *Policy) goadRowPicks(st *state, row *protocol.ActivatedAbilityView, modes []int, targets []targetRef) (v float64, ok bool) {
+	if !p.cfg.PriceGoadRows || row == nil {
+		return 0, false
+	}
+	if (row.Purpose != nil || !goadOnlyLabel(row.Label)) && !p.goadModeChosen(row, modes) {
 		return 0, false
 	}
 	for _, t := range targets {

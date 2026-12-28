@@ -792,7 +792,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		// #7253: a goad at a creature the bot already goaded does
 		// nothing (goad_regoad.go).
 		if p.cfg.GoadSkipsGoaded && !across && src != nil {
-			if row := rowAt(src, cp.AbilityIndex); row != nil && goadOnlyLabel(row.Label) {
+			if row := rowAt(src, cp.AbilityIndex); row != nil && (goadOnlyLabel(row.Label) || p.goadModeChosen(row, cp.Modes)) {
 				rowTargets = st.dropRegoads(rowTargets)
 			}
 		}
@@ -890,7 +890,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		goadRow := false
 		if !across && src != nil {
 			var gv float64
-			if gv, goadRow = p.goadRowPicks(st, rowAt(src, cp.AbilityIndex), rowTargets); goadRow {
+			if gv, goadRow = p.goadRowPicks(st, rowAt(src, cp.AbilityIndex), cp.Modes, rowTargets); goadRow {
 				rowTargets = nil
 				tapV += gv
 			}
@@ -1096,6 +1096,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 					v += p.fetchOwnLandValue(st, src, row, ps)
 					reason = "activate fetch"
 				}
+				ps = purposeSet{}
+			}
+			// #9698 (goad_mode.go): a chosen goad bullet isn't the row's
+			// declared answer and draw.
+			if goadRow && p.goadModeChosen(row, cp.Modes) {
 				ps = purposeSet{}
 			}
 			if p.purposePriced(ps) {
