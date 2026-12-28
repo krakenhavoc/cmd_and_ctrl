@@ -56,6 +56,10 @@ type searchTailSpec struct {
 	// BothZones and HoldFound are SearchLibrarySpec's (#6156).
 	BothZones bool `json:"bothZones,omitempty"`
 	HoldFound bool `json:"holdFound,omitempty"`
+	// MoreFinds and FoundBefore are SearchLibrarySpec's: one search in
+	// several finds. FindNoMore asks nothing, so it is never written.
+	MoreFinds   bool `json:"moreFinds,omitempty"`
+	FoundBefore int  `json:"foundBefore,omitempty"`
 }
 
 // searchEntryRun is the rest of a battlefield search, riding the entry
@@ -81,6 +85,7 @@ func searchTailSpecOf(spec SearchLibrarySpec) searchTailSpec {
 		TakeAll: spec.TakeAll, LibraryUntouched: spec.libraryUntouched, ExileFoundFor: spec.exileFoundFor,
 		OntoBattlefieldIfSubtype: spec.OntoBattlefieldIfSubtype,
 		BothZones:                spec.BothZones, HoldFound: spec.HoldFound,
+		MoreFinds: spec.MoreFinds, FoundBefore: spec.FoundBefore,
 	}
 	if spec.FirstEntersUnderControlOf != uuid.Nil {
 		f := spec.FirstEntersUnderControlOf
@@ -106,6 +111,7 @@ func (s searchTailSpec) searchSpec() SearchLibrarySpec {
 		TakeAll: s.TakeAll, libraryUntouched: s.LibraryUntouched, exileFoundFor: s.ExileFoundFor,
 		OntoBattlefieldIfSubtype: s.OntoBattlefieldIfSubtype,
 		BothZones:                s.BothZones, HoldFound: s.HoldFound,
+		MoreFinds: s.MoreFinds, FoundBefore: s.FoundBefore,
 	}
 	if s.FirstEntersUnderControlOf != nil {
 		out.FirstEntersUnderControlOf = *s.FirstEntersUnderControlOf

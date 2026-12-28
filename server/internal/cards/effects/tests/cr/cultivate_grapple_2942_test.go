@@ -10,8 +10,9 @@ import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
-// #2942: "up to two basic land cards" is zero, one or two. The prompt
-// to the battlefield and the prompt to the hand are each optional.
+// #2942: "up to two basic land cards" is zero, one or two. Each prompt may
+// find nothing, but a single land goes to the battlefield (Cultivate's
+// ruling), so finding none there ends the search.
 func TestCultivateAndKodamasReachTakeZeroOneOrTwo(t *testing.T) {
 	cards := []struct{ name, typeLine, oracle string }{
 		{"Cultivate", "Sorcery", effectstest.C2875CultivateOracle},
@@ -26,7 +27,6 @@ func TestCultivateAndKodamasReachTakeZeroOneOrTwo(t *testing.T) {
 		}{
 			{"zero", -1, -1, 0, 0},
 			{"one to the battlefield", 0, -1, 1, 0},
-			{"one to the hand", -1, 1, 0, 1},
 			{"two", 0, 1, 1, 1},
 		} {
 			t.Run(card.name+" "+tc.name, func(t *testing.T) {
@@ -43,7 +43,9 @@ func TestCultivateAndKodamasReachTakeZeroOneOrTwo(t *testing.T) {
 				effectstest.CastCatalogSpell(t, g, card.name, card.typeLine, card.oracle, nil)
 				effectstest.PassPriorityAroundTable(t, g)
 				effectstest.AnswerOrDecline(t, g, me.ID, tc.bf, forests)
-				effectstest.AnswerOrDecline(t, g, me.ID, tc.hand, forests)
+				if tc.bf >= 0 {
+					effectstest.AnswerOrDecline(t, g, me.ID, tc.hand, forests)
+				}
 
 				onField, inHand := 0, 0
 				for _, id := range forests {

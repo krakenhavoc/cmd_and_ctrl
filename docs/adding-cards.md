@@ -11207,6 +11207,12 @@ the Earth) sets nothing. Today the two behave the same at the prompt,
 and a card that says "may" keeps the flag so that stays true if "you
 may search" ever stops shuffling on a decline.
 
+**Two cards to two places is one search (CR 701.23h).** "Put one onto the
+battlefield tapped and the other into your hand" (Cultivate, Final Parting)
+asks once per place: the first find sets `MoreFinds: true` and no `Shuffle`,
+and its `ThenTail` makes the next with `effects.NextFind(o, …)`. The search is
+announced and shuffled once, by the last find.
+
 **"Search your library and/or graveyard" (#3217):** set
 `AlsoGraveyard: true` on `SearchLibrary` and write `Shuffle: true` as the
 card prints it ("If you search your library this way, shuffle"):

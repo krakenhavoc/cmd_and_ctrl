@@ -2687,6 +2687,28 @@ type SearchLibrarySpec struct {
 	// graveyard, so nothing in it is forced.
 	TakeAll bool
 
+	// MoreFinds marks a find that is not the last of ONE search whose cards
+	// go to different places ("put one onto the battlefield tapped and the
+	// other into your hand", Cultivate): the searcher is asked for each
+	// place in turn, but "the player searches that library only once" (CR
+	// 701.23h). It announces no EventSearchLibrary and must not set
+	// Shuffle: ThenTail goes on with the next find, which carries
+	// FoundBefore, and the last find announces and shuffles.
+	MoreFinds bool
+
+	// FoundBefore is how many cards the earlier finds of the same search
+	// found: TailOutcome.Amount of the MoreFinds find before it. The
+	// announcement counts them, and an Aven Mindcensor's "top four cards"
+	// are still the four the search began with, so a later find looks at
+	// that many fewer.
+	FoundBefore int
+
+	// FindNoMore ends a search whose earlier find ended it: nothing is
+	// asked, and the search is announced and shuffled with what
+	// FoundBefore says. "Up to two ..., put one onto the battlefield tapped
+	// and the other into your hand" with none found the first time.
+	FindNoMore bool
+
 	// graveyardFinds is set by SearchLibraryThenForEffect, on the copy it
 	// carries to the take, for a TakeAll search: the graveyard matches the
 	// rules make the searcher find. executeSearchTakeLocked takes the ones
@@ -2974,13 +2996,16 @@ func (g *Game) SearchLibraryThenForEffect(spec SearchLibrarySpec) error {
 	if !spec.searchesGraveyard() && !spec.searchesHand() && g.searchCantLocked(spec.Player) {
 		return g.skipBlockedSearchLocked(spec, p)
 	}
+	if spec.FindNoMore {
+		return g.finishSearchLocked(spec, p, nil)
+	}
 	// Collect every match, not just the first `limit` — the whole
 	// point of the chooser is that the searcher sees the full set.
 	matches := make([]uuid.UUID, 0, len(p.Library.Cards))
 	matched := make([]Card, 0, len(p.Library.Cards))
 	// #6090: an opponent's Aven Mindcensor narrows the look to the top
 	// cards of the library (search_top_n.go).
-	libraryCards := g.searchableLibraryCards(spec.Player, p.Library.Cards)
+	libraryCards := g.searchableLibraryCardsAfter(spec.Player, p.Library.Cards, spec.FoundBefore)
 	if barred {
 		libraryCards = nil // only the graveyard or hand half of an and/or search remains
 	}
@@ -3567,6 +3592,7 @@ func (g *Game) finishSearchLocked(spec SearchLibrarySpec, p *Player, found []uui
 	// the effect's own continuation finds none of them (the reading
 	// every "exile it instead" gets).
 	thenFound := found
+	foundInAll := spec.FoundBefore + len(found)
 	if spec.exileFoundFor != uuid.Nil {
 		g.grantImpulseExilePermissionLocked(SearchExilePermission(), spec.exileFoundFor, found)
 		thenFound = nil
@@ -3577,6 +3603,10 @@ func (g *Game) finishSearchLocked(spec SearchLibrarySpec, p *Player, found []uui
 		// Archivist of Oghma must not fire), no shuffle. The
 		// instruction after the search still happens.
 		return g.runSearchThenLocked(spec, thenFound)
+	}
+	if spec.MoreFinds {
+		// CR 701.23h: the same search goes on in ThenTail.
+		return g.runKeyedTailLocked(spec.ThenTail, thenFound, foundInAll)
 	}
 	label := ""
 	if spec.Shuffle {
@@ -3593,7 +3623,7 @@ func (g *Game) finishSearchLocked(spec SearchLibrarySpec, p *Player, found []uui
 		// opponent searches THEIR library" (Archivist of Oghma) could
 		// not be told apart from "an opponent searches YOUR library".
 		Target: p.ID,
-		Amount: len(found),
+		Amount: foundInAll,
 	})
 	if spec.Shuffle {
 		// The shuffle is what un-knows the library again: whatever
