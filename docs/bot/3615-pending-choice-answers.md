@@ -263,6 +263,21 @@ together.
   Terminus, End of the Line or Molecule Man. An opponent's grant is never
   read.
   `heuristic-without:TopReadsMiracle`.
+- **A known top a shuffle or an exile gives up** (`ShuffleReadsKnownTop`,
+  `ExileTopReadsKnownTop`, `shuffle_known_top.go`, #9776 and #9816). Oracle of
+  Mul Daya, Courser of Kruphix and Mystic Forge show the bot its top card, and
+  so does a scry's keep. A move that searches its own library and shuffles it
+  (a fetch, Sakura-Tribe Elder, Cultivate, Solemn Simulacrum's "search for a
+  basic land?") and Mystic Forge's "exile the top card of your library" were
+  priced as if the top were unknown: Sakura-Tribe Elder shuffled away a
+  revealed Avenger of Zendikar for +0.90, and Forge paid 1 life at 13 to exile
+  Eternal Witness. Such a move is now charged the top card's `drawValue`
+  less `libraryMean` (#7410's comparison), between 0 and a card in hand
+  (`Weights.Hand`). A poor top is no credit, because `drawValue` reads some
+  good cards low (Black Market Connections), and a credit took Forge's exile
+  over Eternal Witness in the suite's `judged-282389fa-2543-s1`. A row that
+  hands the exiled card back (Ugin's +1) isn't charged. `heuristic-without:ShuffleReadsKnownTop`,
+  `heuristic-without:ExileTopReadsKnownTop`.
 - **A binned creature a free return brings back** (`BinnedCardsReturn`,
   `binned_returns.go`, #7331). A surveil and an explore priced the
   graveyard as the bottom of the library. A creature card they put there

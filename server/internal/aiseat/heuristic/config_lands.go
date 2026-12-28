@@ -623,8 +623,8 @@ type LandConfig struct {
 	// library and shuffles it (a fetch, Sakura-Tribe Elder, Cultivate,
 	// Solemn Simulacrum's search) the top card the bot knows (Oracle of
 	// Mul Daya, Courser of Kruphix, a scry's keep), as that card's worth as
-	// the next draw less a random card's: a credit when the top is worse
-	// (shuffle_known_top.go, #9776, ADR 0247 §2). Off (the baseline and
+	// the next draw less a random card's, at most a card in hand and never
+	// a credit (shuffle_known_top.go, #9776, ADR 0247 §2). Off (the baseline and
 	// the arena's `heuristic-without:ShuffleReadsKnownTop`) a shuffle is
 	// priced as if the top were unknown.
 	ShuffleReadsKnownTop bool

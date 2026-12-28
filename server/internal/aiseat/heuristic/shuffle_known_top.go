@@ -23,13 +23,19 @@ import (
 // With the switch, such a move is charged what the known top is worth as
 // the next draw (topWorth, drawValue) less what a random card of the
 // library is (libraryMean): the comparison ordered_top_shuffle.go makes
-// for Ponder's "may shuffle" (#7410). A top worse than the library's
-// average is a credit, so a dead land at 27 lands is shuffled away.
+// for Ponder's "may shuffle" (#7410).
 //
-// The charge is capped at a card in hand (Weights.Hand) either way. The
-// top is the next draw, not a card lost: whatever it is, a card takes its
-// place. Uncapped, drawValue's price of a seven-drop (Benthic Anomaly at
-// 9) kept Mystic Forge from ever exiling it.
+// The charge is capped at a card in hand (Weights.Hand). The top is the
+// next draw, not a card lost: whatever it is, a card takes its place.
+// Uncapped, drawValue's price of a seven-drop (Benthic Anomaly at 9) kept
+// Mystic Forge from ever exiling it.
+//
+// A top worse than the library's average is no credit. drawValue misprices
+// some cards low (Black Market Connections, an enchantment with no
+// declared purpose, reads as a poor draw), and a credit then took Forge's
+// exile ahead of casting Eternal Witness in the strength suite's
+// judged-282389fa-2543-s1. A move that shuffles or exiles a poor top is
+// priced as before.
 //
 // A move shuffles the library when it is:
 //
@@ -134,7 +140,7 @@ func (st *state) shufflesOwnLibrary(m legal.Move) bool {
 
 // shuffledTopCost is what m costs by shuffling away or exiling the top
 // card the bot knows: the card's worth as its next draw less a random
-// card's, negative for a top worse than the library's average. verb says
+// card's, between 0 and a card in hand. verb says
 // which. ok is false when m does neither, the bot does not know its top,
 // or the switch for it is off.
 func (p *Policy) shuffledTopCost(st *state, m legal.Move) (cost float64, top *protocol.CardView, verb string, ok bool) {
@@ -156,7 +162,7 @@ func (p *Policy) shuffledTopCost(st *state, m legal.Move) (cost float64, top *pr
 	fresh := *top
 	fresh.Tapped, fresh.SummoningSick, fresh.Restrictions = false, false, nil
 	cost = st.topWorth(p.cfg, st.me, &fresh) - p.libraryMean(st, st.me)
-	return min(max(cost, -st.w.Hand), st.w.Hand), top, verb, true
+	return min(max(cost, 0), st.w.Hand), top, verb, true
 }
 
 // chargeShuffledTop takes shuffledTopCost off v.
@@ -165,8 +171,5 @@ func (p *Policy) chargeShuffledTop(st *state, m legal.Move, v float64, reason st
 	if !ok || cost == 0 {
 		return v, reason
 	}
-	if cost > 0 {
-		return v - cost, reason + " (" + verb + " " + top.Name + " on top)"
-	}
-	return v - cost, reason + " (" + verb + " " + top.Name + ", a poor draw, from the top)"
+	return v - cost, reason + " (" + verb + " " + top.Name + " on top)"
 }

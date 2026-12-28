@@ -95,16 +95,14 @@ func TestAFetchIsChargedTheKnownTopItShufflesAway(t *testing.T) {
 	}
 }
 
-func TestAFetchIsCreditedForADeadTop(t *testing.T) {
+func TestAFetchIsNotCreditedForADeadTop(t *testing.T) {
+	// A top worse than average is no credit: drawValue prices some good
+	// cards low (Black Market Connections), and the credit took Forge's
+	// exile over Eternal Witness in judged-282389fa-2543-s1.
 	on, off := shuffleConfigs()
 	in := shuffleWindow(t, 14, forestCard(), nil)
-	a, why := shuffleRank(t, on, in, 1)
-	b, _ := shuffleRank(t, off, in, 1)
-	if a <= b {
-		t.Errorf("a Forest on top at 14 lands: the fetch is %.2f on, %.2f off; want the shuffle credited", a, b)
-	}
-	if !strings.Contains(why, "a poor draw") {
-		t.Errorf("reason %q", why)
+	if a, b := shuffleMust(shuffleRank(t, on, in, 1)), shuffleMust(shuffleRank(t, off, in, 1)); a != b {
+		t.Errorf("a Forest on top at 14 lands: the fetch is %.2f on, %.2f off; want the same", a, b)
 	}
 }
 
@@ -216,12 +214,13 @@ func TestMysticForgeKeepsAGoodTopItCanSee(t *testing.T) {
 	if got := chose(t, in, decide(t, heuristic.NewWithConfig(on), in)); got != "Pass priority" {
 		t.Errorf("Eternal Witness on top: chose %q, want it kept for the draw", got)
 	}
-	// A dead land on top at 14 lands is worth exiling, more than before.
+	// A dead land on top at 14 lands is still exiled, priced as before.
 	in = forgeWindow(t, 14, 30, forgeExileLabel, forestCard())
-	a, why := shuffleRank(t, on, in, 1)
-	b, _ := shuffleRank(t, off, in, 1)
-	if a <= b || !strings.Contains(why, "exiles Forest") {
-		t.Errorf("a Forest on top at 14 lands: the exile is %.2f (%s) on, %.2f off; want it credited", a, why, b)
+	if got := chose(t, in, decide(t, heuristic.NewWithConfig(on), in)); !strings.HasPrefix(got, "Mystic Forge") {
+		t.Errorf("a Forest on top at 14 lands: chose %q, want it exiled", got)
+	}
+	if a, b := shuffleMust(shuffleRank(t, on, in, 1)), shuffleMust(shuffleRank(t, off, in, 1)); a != b {
+		t.Errorf("a Forest on top at 14 lands: the exile is %.2f on, %.2f off; want the same", a, b)
 	}
 	// A row that gives the exiled card back (Ugin's +1) is not charged.
 	ugin := "+1: Exile the top card of your library face down and look at it. When that token leaves the battlefield, put the exiled card into your hand."
