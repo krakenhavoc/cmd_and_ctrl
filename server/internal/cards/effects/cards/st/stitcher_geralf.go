@@ -87,7 +87,7 @@ var stitcherGeralfExiled = effects.CardTail("stitcher-geralf/exiled", func(ctx *
 	x := 0
 	for _, id := range o.IDs {
 		if c, ok := ctx.Game.LookupCardForEffect(id); ok {
-			x += c.PowerForComparison()
+			x += ctx.Game.PowerAnywhereForEffect(c)
 		}
 	}
 	return stitcherGeralfZombie(ctx, x)

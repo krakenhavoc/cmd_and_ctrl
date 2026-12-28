@@ -15,10 +15,9 @@ import (
 //
 // Imperial Recruiter's white twin, with toughness in place of power.
 // The tutor is optional, so the prompt always opens and "fail to
-// find" is always an answer. The toughness check reads the printed
-// value: a card in the library has no battlefield characteristics
-// for the layer engine to modify, so there is nothing else it could
-// mean.
+// find" is always an answer. The toughness check reads the card in the
+// library: its printed toughness, or what its own ability says for a
+// `*` (CR 208.2a).
 //
 // No simplification.
 func init() {
@@ -31,7 +30,7 @@ func init() {
 				return effects.SearchLibrary{
 					Player: item.Controller,
 					Predicate: func(c game.Card) bool {
-						return c.IsCreature() && c.Toughness <= 2
+						return c.IsCreature() && g.ToughnessAnywhereForEffect(c) <= 2
 					},
 					Dest:     game.ZoneHand,
 					Limit:    1,

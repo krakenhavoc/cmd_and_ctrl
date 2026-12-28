@@ -459,6 +459,8 @@ export interface SideboardingView {
   // stands, which only the chooser's frame carries.
   chooser_seat: number;
   play_first?: boolean;
+  /** How many choices the server has taken in this window; the chooser's frame only. Absent at 0. */
+  play_first_choices?: number;
   deck_min: number;
   sideboard_max: number;
   /** The sideboard has no size limit and `sideboard_max` is not read (a limited table, CR 100.4b). */
@@ -5627,8 +5629,9 @@ export interface PurposeView {
   // #8385: an enters drain of each opponent counted by the permanents of
   // this subtype its controller controls (Malakir Bloodwitch "Vampire").
   subtype_drain?: string;
-  // #8385: a "you_cast" row's spells, or a "creature_attacks" row's
-  // attackers, narrowed to one creature subtype (Deeproot Waters "Merfolk").
+  // #8385: a "you_cast" row's spells, a "creature_attacks" row's
+  // attackers, or a death_payoff row's deaths (#9281), narrowed to one
+  // creature subtype (Deeproot Waters "Merfolk").
   fires_subtype?: string;
   // #7242: what a spell that only adds mana counts. Bot data.
   mana_counted?: string;

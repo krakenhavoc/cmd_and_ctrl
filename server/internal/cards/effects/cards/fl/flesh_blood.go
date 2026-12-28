@@ -48,7 +48,7 @@ func init() {
 			}
 			return effects.ExileTarget{
 				Target:   card.ID,
-				ThenTail: effects.WithN(ctx.ItemTail(fleshCounters), c.CurrentPower()),
+				ThenTail: effects.WithN(ctx.ItemTail(fleshCounters), max(ctx.Game.PowerAnywhereForEffect(c), 0)),
 			}.Apply(ctx)
 		},
 	})

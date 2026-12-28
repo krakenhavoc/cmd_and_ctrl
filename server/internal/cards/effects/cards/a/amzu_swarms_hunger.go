@@ -58,7 +58,9 @@ func init() {
 					}
 					for _, token := range effects.B27TokensCreatedByAfter(g, item.Controller, cursor) {
 						if greatest > 0 {
-							return effects.AddCounter{Target: token, Kind: game.CounterPlusOne, N: greatest}.Apply(ctx)
+							if err := (effects.AddCounter{Target: token, Kind: game.CounterPlusOne, N: greatest}).Apply(ctx); err != nil {
+								return err
+							}
 						}
 					}
 					return nil

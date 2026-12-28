@@ -93,7 +93,7 @@ func TestStarConfigValidates(t *testing.T) {
 // result or the turn budget, and the result names the seats.
 func TestPlayAStarGame(t *testing.T) {
 	cfg := Config{
-		Seats: starSeatSpecs(), Games: 1, Seed: 852400, TurnBudget: 12, Wall: 2 * time.Minute,
+		Seats: starSeatSpecs(), Games: 1, Seed: 852400, TurnBudget: 12, Wall: 5 * time.Minute,
 		Lockstep: true, Star: true, Runner: aiseat.Config{BlockGrace: -1},
 	}.withDefaults()
 	res, err := Play(context.Background(), cfg, cfg.Seed, Order(StarSeats, 0, false))

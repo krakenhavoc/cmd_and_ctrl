@@ -1444,7 +1444,9 @@ Every table has at most one **host**: the seat that may manage the table
   ([ADR 0060](decisions/0060-leaving-the-game.md)), hosting passes to the
   next human seat in turn order, skipping bots, agents and departed seats and
   wrapping around the table. If no human is left, nobody hosts and only the
-  admin can manage the table. The pass is permanent: an undo that brings the
+  admin can manage the table. Losing or drawing a game of a best-of-three
+  passes nothing on while the match continues; conceding the match does.
+  The pass is permanent: an undo that brings the
   old host back does not hand the table back.
 
 `GameMeta.host_player_id` is the host's player ID. When there is no host it

@@ -16,9 +16,8 @@ import (
 //	 At the beginning of your upkeep, put a +1/+1 counter on each of up to
 //	 three target noncreature artifacts."
 //
-// The animation is ONE effect at one timestamp (CR 613.7): a layer-4 type set
-// (Suit Up's SetTypesMod, so an artifact land or enchantment stops being one),
-// flying, and, only when the target is not a Vehicle as the ability resolves,
+// The animation is ONE effect at one timestamp (CR 613.7): the two types added
+// at layer 4 (an artifact land is still a land, CR 205.1b), flying, and, only when the target is not a Vehicle as the ability resolves,
 // the layer-7b 1/1 (a Vehicle keeps its printed power and toughness). The
 // upkeep trigger is Leo's Guidance's up-to-three targets over noncreature
 // artifacts of any controller, counters on each still-legal target
@@ -52,10 +51,7 @@ func init() {
 					if !ok {
 						return nil
 					}
-					mods := []game.Mod{
-						game.SetTypesMod([]string{"Artifact", "Creature"}, nil),
-						game.AddKeywordsMod("flying"),
-					}
+					mods := append(effects.ArtifactCreatureMods(), game.AddKeywordsMod("flying"))
 					if !c.HasSubtype("Vehicle") {
 						mods = append(mods, game.SetBasePTMods(1, 1)...)
 					}

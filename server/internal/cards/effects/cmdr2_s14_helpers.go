@@ -35,13 +35,14 @@ func Cmdr2S14SubtypeLandEntersUnderYourControl(subtype string) When {
 }
 
 // cmdr2S14DesertCardToYourGraveyard is "a Desert card is put into your
-// graveyard from anywhere" (the Gitrog Monster's reading).
+// graveyard from anywhere" (the Gitrog Monster's reading; a token isn't a
+// card, CR 108.2b).
 func Cmdr2S14DesertCardToYourGraveyard(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 	if ev.NewZone != game.ZoneGraveyard {
 		return false
 	}
 	c, ok := g.LookupCardForEffect(ev.CardID)
-	return ok && c.IsLand() && c.HasSubtype("Desert") && c.Owner == source.Controller
+	return ok && c.IsLand() && !c.IsToken() && c.HasSubtype("Desert") && c.Owner == source.Controller
 }
 
 // cmdr2S14LandCardsToYourGraveyardEvents are the event kinds that can

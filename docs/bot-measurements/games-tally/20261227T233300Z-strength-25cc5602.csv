@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-27T23:33:00Z,strength,dd6474db5aad,"mono-black-aristocrats,orzhov-aristocrats,mardu-vampires,lcc-blood-rites;orzhov-aristocrats,selesnya-tokens,mono-black-aristocrats,dsc-death-toll;mono-black-aristocrats,gruul-counters,orzhov-aristocrats,jund-landfall",4,48,0,heuristic vs heuristic-without:PriceOwnEdictEngines

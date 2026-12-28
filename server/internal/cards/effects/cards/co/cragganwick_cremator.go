@@ -34,7 +34,12 @@ func init() {
 						return err
 					}
 					discarded, ok := effects.B25DiscardedByAfter(g, item.Controller, mark)
-					if !ok || !discarded.IsCreature() || discarded.Power <= 0 {
+					if !ok || !discarded.IsCreature() {
+						return nil
+					}
+					// A `*` is read by the card's own ability (CR 208.2a).
+					power := g.PowerAnywhereForEffect(discarded)
+					if power <= 0 {
 						return nil
 					}
 					target, ok := effects.FirstLegalTarget(ctx)
@@ -45,7 +50,7 @@ func init() {
 					if !ok {
 						return nil
 					}
-					return effects.DealDamage{SourceObject: &ref, Target: target.ID, Amount: discarded.Power}.Apply(ctx)
+					return effects.DealDamage{SourceObject: &ref, Target: target.ID, Amount: power}.Apply(ctx)
 				}),
 				effects.TargetPlayerOrPlaneswalker()),
 		},

@@ -15,6 +15,10 @@
 // it: its commanders, deck hash, cast cards and commander damage dealt.
 // It also gives a game several players won at once a win kind.
 //
+// Version 4 (#9373) gives the draw to everyone who drew: both players of
+// a drawn match, and the players who went out together at the end of a
+// drawn game (draw.go).
+//
 // A record is computed, never entered: Compute reads the game's final
 // omniscient view and its whole log (protocol.FullLogOf at game end, or
 // a merge of the replay log's frames for an older game), the replay's
@@ -36,7 +40,7 @@ import (
 // Version is the version of the definitions below (ADR 0165 §1, ADR 0217
 // §1). Bump it when any of them changes, so the backfill computes older
 // records again.
-const Version = 3
+const Version = 4
 
 // Source says what a record was derived from.
 type Source string
@@ -114,8 +118,7 @@ type Seat struct {
 	Seat   int
 	Result Result
 	// Place is 1 for the winner, then by reverse elimination order;
-	// seats still standing in a draw share 1. Nil when the game has no
-	// outcome.
+	// the seats that drew share 1. Nil when the game has no outcome.
 	Place          *int
 	EliminatedTurn *int
 	Conceded       bool
@@ -410,7 +413,13 @@ func Compute(in Input) Game {
 	}
 
 	winners := winnerSeatsOf(in)
-	placeAndResult(out.Seats, at, eliminated, in.Outcome, winners)
+	nameOf := func(id string) string { return cards[id].Name }
+	facts := readLogFacts(in.Log, seatFor, nameOf)
+	if in.View.Match != nil && in.View.Match.BestOf > 1 {
+		matchPlaceAndResult(out.Seats, in.Outcome, winners)
+	} else {
+		placeAndResult(out.Seats, at, eliminated, in.Outcome, winners, drewSeats(players, eliminated, facts.exits, gone))
+	}
 
 	// ADR 0222 §3: the games of a best-of-three, from the final view,
 	// so a record computed from a replay keeps them too. The seats'
@@ -430,8 +439,6 @@ func Compute(in Input) Game {
 
 	// Version 2: how the game was won and how each seat left (ADR 0217
 	// §3), turn order, the deck hash and the spread across opponents.
-	nameOf := func(id string) string { return cards[id].Name }
-	facts := readLogFacts(in.Log, seatFor, nameOf)
 	out.WinKind, out.WinTurn, out.ComboRule = facts.winKind(in.Outcome, winners)
 	if out.WinKind == "" {
 		out.WinTurn, out.ComboRule = nil, ""
@@ -481,7 +488,6 @@ func Compute(in Input) Game {
 	return out
 }
 
-// placeAndResult fills Result and Place (ADR 0165 §3).
 // winnerSeatsOf is the game's winning seats: games.winner_seat when
 // there is one, else every winner of a game several players won at once
 // (S8-16, the final view's outcome.winner_seats). Nil for none.
@@ -495,7 +501,9 @@ func winnerSeatsOf(in Input) []int {
 	return nil
 }
 
-func placeAndResult(seats []Seat, at map[int]*Seat, eliminated []int, outcome string, winners []int) {
+// placeAndResult fills Result and Place (ADR 0165 §3). drew is the seats
+// that are out and still drew a drawn game (drewSeats).
+func placeAndResult(seats []Seat, at map[int]*Seat, eliminated []int, outcome string, winners []int, drew map[int]bool) {
 	n := len(seats)
 	out := make(map[int]bool, len(eliminated))
 	for _, s := range eliminated {
@@ -526,7 +534,7 @@ func placeAndResult(seats []Seat, at map[int]*Seat, eliminated []int, outcome st
 		}
 	case outcome == "draw":
 		for i := range seats {
-			if s := &seats[i]; !out[s.Seat] {
+			if s := &seats[i]; !out[s.Seat] || drew[s.Seat] {
 				s.Result = ResultDraw
 				s.Place = ptr(1)
 			} else {
@@ -541,7 +549,7 @@ func placeAndResult(seats []Seat, at map[int]*Seat, eliminated []int, outcome st
 	}
 	// The first seat out places last, the next one place above it.
 	for i, s := range eliminated {
-		if at[s] != nil && at[s].Result != ResultWin {
+		if at[s] != nil && at[s].Result == ResultLoss {
 			at[s].Place = ptr(n - i)
 		}
 	}

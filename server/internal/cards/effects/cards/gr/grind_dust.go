@@ -22,6 +22,7 @@ func init() {
 		OracleID:     oracle,
 		Name:         "Grind",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets}, // #8713: wholly on its optional targets
 		Targets:      effects.TargetCreature("up to two target creatures").WithCount(0, 2),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {
@@ -39,6 +40,7 @@ func init() {
 		OracleID:     oracle + "#1",
 		Name:         "Dust",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets}, // #8713: wholly on its optional targets
 		Targets: effects.TargetCreature("any number of target creatures that have -1/-1 counters on them",
 			func(_ *game.Game, _ uuid.UUID, c game.Card) bool { return c.Counters[game.CounterMinusOne] > 0 }).WithCount(0, 0),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error { return effects.ExileEachLegalCardTarget(ctx) },

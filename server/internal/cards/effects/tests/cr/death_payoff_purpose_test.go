@@ -25,6 +25,8 @@ func TestDeathPayoffDeclarations(t *testing.T) {
 		{"391978f6-0bbc-41e8-9246-f7d0e21c7900", "Nadier's Nightblade", game.Purpose{DeathPayoff: true}},
 		{"a4d33e21-d3fe-4d5b-903c-b75e859d6f7f", "Elas il-Kor, Sadistic Pilgrim", game.Purpose{DeathPayoff: true, DeathPayoffOthersOnly: true, LoseLifeEachOpponent: 1}},
 		{"322f44f0-e6da-4ee0-b474-e7d5e9a461c5", "Morbid Opportunist", game.Purpose{Draws: 1, DeathPayoff: true, DeathPayoffOthersOnly: true}},
+		// #9281: only an Angel's death.
+		{"49039519-62db-4605-b600-cef6f34c893f", "Rampage of the Valkyries", game.Purpose{DeathPayoff: true, Answers: game.AnswerRemove, EdictPlayer: game.EdictOpponents, FiresSubtype: "Angel"}},
 	} {
 		spec, ok := effects.Lookup(c.oracle)
 		if !ok {

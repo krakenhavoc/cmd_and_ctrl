@@ -15,10 +15,38 @@ package heuristic
 // at the beginning of combat. Off (BaselineConfig), every haste grant before
 // blocks counts.
 
+//
+// Config.LockedAttackGrants (#3615 data129) widens the same reading to every
+// grant on a creature of the bot's that is not attacking, the haste of a
+// summoning-sick one staying HasteNeedsOpenAttack's. With one creature
+// attacking, any action locks the declaration in, an activation included
+// (game.commitAttackDeclarationLocked runs at the top of the state checks),
+// so the creature can't attack this combat. pumpAttackGain priced such a
+// grant by the attack it would add, because beforeAttackers is true for the
+// whole step. In data129's heads-up seed 12910702
+// (lcc-explorers-of-the-deep against otc-desert-bloom, round 12), Thassa
+// attacked alone for the kill and the bot then paid {1}{U} three times, at
+// +26.80, +26.80 and +26.50, to make Svyelun, Hakbal and World Breaker
+// unblockable. The first activation closed the declaration with eight
+// attacks still on offer, and none of the three attacked.
+
 // hasteTooLate reports that the bot has declared an attacker, so a creature
 // given haste now can no longer join the attack.
 func (p *Policy) hasteTooLate(st *state) bool {
-	if !p.cfg.HasteNeedsOpenAttack || !st.myTurn || st.step != "declare_attackers" {
+	return p.cfg.HasteNeedsOpenAttack && st.ownAttackerDeclared()
+}
+
+// grantTooLate reports that the bot has declared an attacker, so a grant
+// now on a creature that is not attacking adds no attack
+// (Config.LockedAttackGrants).
+func (p *Policy) grantTooLate(st *state) bool {
+	return p.cfg.LockedAttackGrants && st.ownAttackerDeclared()
+}
+
+// ownAttackerDeclared reports whether a creature of the bot's is attacking
+// in its own declare-attackers step.
+func (st *state) ownAttackerDeclared() bool {
+	if !st.myTurn || st.step != "declare_attackers" {
 		return false
 	}
 	for _, c := range st.bf {

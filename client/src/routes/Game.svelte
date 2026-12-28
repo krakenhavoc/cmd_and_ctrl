@@ -228,6 +228,7 @@
   import TeamLife from "../lib/components/board/TeamLife.svelte";
   import SideboardingSheet from "../lib/components/board/SideboardingSheet.svelte";
   import { lastGameText, matchOf, poolOf, scoreLine, sideboardingOf } from "../lib/match";
+  import { PlayFirstPick } from "../lib/playFirstPick.svelte";
   import BotFeed from "../lib/components/BotFeed.svelte";
   import Icon from "../lib/components/Icon.svelte";
   import { zoomKey } from "../lib/touchInspect";
@@ -1680,6 +1681,22 @@
   $effect(() => {
     if (!sideboarding) sideboardingHidden = false;
   });
+  // The play-or-draw choice, held through a lost connection (#9374). It is
+  // kept here because the screen can be set aside while it waits. A socket
+  // is open before the table's next frame arrives, and until then the
+  // board is the one from before the drop.
+  let staleSnapshot = $state.raw<typeof $snapshot>(null);
+  $effect(() => {
+    if ($status !== "connected") staleSnapshot = untrack(() => $snapshot);
+  });
+  const playFirstPick = new PlayFirstPick(
+    () => ({
+      match,
+      seat: viewerSeat?.seat ?? null,
+      live: $status === "connected" && $snapshot !== staleSnapshot,
+    }),
+    choosePlayFirst,
+  );
   // The dock's primary while the screen is set aside: there is no turn to
   // act on until the next game (#8769).
   const sideboardDockRequest = $derived<DockRequestModel | null>(
@@ -4718,7 +4735,9 @@
       error={autoPassRefused ? "" : ($lastError?.message ?? "")}
       connected={$status === "connected"}
       onSetDeck={setMatchDeck}
-      onChoosePlayFirst={choosePlayFirst}
+      playFirst={playFirstPick.playFirst}
+      playFirstUnsent={playFirstPick.unsent}
+      onChoosePlayFirst={(first) => playFirstPick.choose(first)}
       onReady={sideboardReady}
       onConcedeMatch={concedeMatch}
       onHide={() => (sideboardingHidden = true)}

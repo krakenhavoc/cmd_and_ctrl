@@ -15728,6 +15728,14 @@ changes in the same record, one timestamp (Polymorphist's Jest,
 Frodo, Sauron's Bane). Don't use `SetTypesMod` for this: it sets the
 card types too, so an artifact creature would stop being an artifact.
 
+**"Becomes an artifact creature"** and **"becomes a 4/4 Angel artifact
+creature"** take no card type away, with or without "in addition" (CR
+205.1b), so they are not `SetTypesMod` either. Put
+`effects.ArtifactCreatureMods(ctx.TextSubtypes("Angel")...)` in the
+record: it adds both card types and, when creature types are named,
+replaces the ones the object had. An "in addition to its other types"
+card keeps those too: `game.AddTypesMod` and `game.AddSubtypesMod`.
+
 **"…and isn't a Human"** is `game.LoseSubtypesMod(ctx.TextSubtype("Human"))`
 in the same kind of record (#4072, layer 4, CR 613.1d): it removes the
 named subtypes and nothing else, so a Human lord stops pumping the

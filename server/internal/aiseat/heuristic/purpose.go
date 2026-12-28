@@ -139,6 +139,9 @@ type purposeSet struct {
 	// xTokenBody is the body of the creature tokens it makes X of (#8015,
 	// x_tokens.go): made at the cast's X under Config.PriceXTokens.
 	xTokenBody *protocol.CardView
+	// xSizedTokenBody is the body, keywords only, of the one creature
+	// token it makes X/X (#8705, cycled_payoff.go).
+	xSizedTokenBody *protocol.CardView
 	// landTokenBody is the body of the creature tokens it makes one of
 	// for each land its controller controls (#8079,
 	// enters_land_tokens.go).
@@ -225,6 +228,10 @@ func (ps *purposeSet) add(p *protocol.PurposeView) {
 	}
 	if p.TokensPerControlled != "" {
 		ps.tokensPer = p.TokensPerControlled
+	}
+	if p.CreatureTokenSizeX {
+		// #8705 (cycled_payoff.go): one X/X token, made at the X.
+		ps.xSizedTokenBody = declaredTokenBody(0, 0, p.CreatureTokenKeywords)
 	}
 	if p.TokensCounted == tokensCountedX && p.CreatureTokenToughness > 0 {
 		// #8015 (x_tokens.go): X tokens, made at the cast's X.
@@ -399,6 +406,7 @@ func (p *Policy) purposePriced(ps purposeSet) bool {
 		(p.cfg.PriceTargetPurposes && ps.targetsPriced) || (p.cfg.PriceImpulse && ps.impulse > 0) ||
 		(p.cfg.PriceTokenPayoffs && ps.tokensPer != "") ||
 		(p.cfg.PriceXTokens && ps.xTokenBody != nil) ||
+		(p.cfg.PriceCycledPayoffs && ps.xSizedTokenBody != nil) ||
 		(p.cfg.PriceEntersLandTokens && ps.landTokenBody != nil) ||
 		(p.cfg.PriceEachPlayerReanimation && ps.eachReanimates > 0) ||
 		(p.cfg.Weights.Turn != 0 && ps.turns != 0) ||
@@ -416,6 +424,8 @@ func (p *Policy) purposeValue(st *state, ps purposeSet, x int, self *protocol.Ca
 	var v float64
 	// #8015 (x_tokens.go): the tokens it makes X of, at this X.
 	ps = p.withXTokens(ps, x)
+	// #8705 (cycled_payoff.go): and the one token it makes X/X.
+	ps = p.withXSizedToken(ps, x)
 	// #8079 (enters_land_tokens.go): and those it makes one of per land.
 	ps = p.withLandTokens(st, ps)
 	ps = st.withRummage(p.cfg, ps, self)

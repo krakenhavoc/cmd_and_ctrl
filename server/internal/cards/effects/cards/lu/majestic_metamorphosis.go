@@ -13,10 +13,9 @@ import (
 //	 artifact creature and gains flying.
 //	 Draw a card."
 //
-// I Am Iron Man's shape with a subtype. "Becomes an Angel artifact creature"
-// does not say "in addition", so it sets the target's card types to Artifact
-// and Creature and its subtypes to Angel (CR 205.1a, layer 4): a type it
-// loses (Enchantment) takes its subtypes with it, supertypes stay. The base
+// I Am Iron Man's shape with a subtype. The target keeps its card types and
+// its subtypes other than creature types, and Angel replaces its creature
+// types (CR 205.1b, layer 4): an Equipment stays one, a Golem doesn't. The base
 // 4/4 is layer 7b, so counters and other pumps still apply on top. Types,
 // base size and flying are one effect for the turn, over the object that was
 // targeted. The draw does not depend on the target: it happens whenever the
@@ -38,12 +37,11 @@ func init() {
 				}
 				return effects.ScopedEffectFor{
 					Target: id,
-					Mods: []game.Mod{
-						game.SetTypesMod([]string{"Artifact", "Creature"}, []string{"Angel"}),
+					Mods: append(effects.ArtifactCreatureMods(ctx.TextSubtypes("Angel")...),
 						game.SetBasePowerMod(4),
 						game.SetBaseToughnessMod(4),
 						game.AddKeywordsMod("flying"),
-					},
+					),
 					Duration: effects.DurationUntilEndOfTurn(ctx),
 					Label:    "Majestic Metamorphosis — becomes a 4/4 Angel artifact creature with flying",
 				}.Apply(ctx)

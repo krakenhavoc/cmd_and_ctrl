@@ -23,13 +23,16 @@ func init() {
 			effects.WhenThisDies("Rootless Yew — search your library for a creature card with power or toughness 6 or greater, reveal it, put it into your hand, then shuffle",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.SearchLibrary{
-						Player:    item.Controller,
-						Predicate: func(c game.Card) bool { return c.IsCreature() && (c.Power >= 6 || c.Toughness >= 6) },
-						Dest:      game.ZoneHand,
-						Limit:     1,
-						Reveal:    true,
-						Shuffle:   true,
-						Reason:    "Rootless Yew — a creature card with power or toughness 6 or greater",
+						Player: item.Controller,
+						// A `*` is read by the card's own ability (CR 208.2a).
+						Predicate: func(c game.Card) bool {
+							return c.IsCreature() && (g.PowerAnywhereForEffect(c) >= 6 || g.ToughnessAnywhereForEffect(c) >= 6)
+						},
+						Dest:    game.ZoneHand,
+						Limit:   1,
+						Reveal:  true,
+						Shuffle: true,
+						Reason:  "Rootless Yew — a creature card with power or toughness 6 or greater",
 					}.Apply(effects.NewContext(g, item))
 				}),
 		},

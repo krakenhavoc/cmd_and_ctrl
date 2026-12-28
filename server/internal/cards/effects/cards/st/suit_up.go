@@ -12,10 +12,9 @@ import (
 //	 creature with base power and toughness 4/5.
 //	 Draw a card."
 //
-// One layer-4 type SET (Kitesail Larcenist's SetTypesMod, CR 205.1a: a
-// target that is a land or enchantment creature stops being one, and the
-// subtypes that belonged to the old types go with it; a Vehicle keeps
-// Vehicle and a creature keeps its creature types) and the layer-7b 4/5 at
+// ArtifactCreatureMods: the target gains both types and keeps every other
+// type and subtype it had (CR 205.1b), so an enchantment creature is still an
+// enchantment and a Vehicle still a Vehicle. That and the layer-7b 4/5 share
 // one timestamp. Then you draw, unless the target was illegal (CR 608.2b).
 //
 // No simplification.
@@ -31,7 +30,7 @@ func init() {
 				if t.Kind != game.TargetCard {
 					continue
 				}
-				mods := append([]game.Mod{game.SetTypesMod([]string{"Artifact", "Creature"}, nil)}, game.SetBasePTMods(4, 5)...)
+				mods := append(effects.ArtifactCreatureMods(), game.SetBasePTMods(4, 5)...)
 				if err := (effects.ScopedEffectFor{
 					Target:   t.ID,
 					Mods:     mods,

@@ -107,7 +107,9 @@ var journeyTable = effects.CardTail("journey-to-the-lost-city/table", func(ctx *
 			return nil
 		}
 		for _, token := range effects.B27TokensCreatedByAfter(g, you, cursor) {
-			return effects.AddCounter{Target: token, Kind: game.CounterPlusOne, N: creatures}.Apply(ctx)
+			if err := (effects.AddCounter{Target: token, Kind: game.CounterPlusOne, N: creatures}).Apply(ctx); err != nil {
+				return err
+			}
 		}
 		return nil
 	case roll == 20:
