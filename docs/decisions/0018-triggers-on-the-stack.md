@@ -10556,3 +10556,34 @@ No snapshot, wire or closure-field change; the two test accessors are functions.
 - `game/self_pinned_record_9098_test.go`: the record's guards one at a time.
 
 **Back-out.** Dropping the three `Footprint` calls and the `epochIsAmount` branch brings the prompts back.
+
+## Amendment 2026-12-28 (hundred and twenty-eighth) — Nelly Borca's "suspect target creature. Then goad all suspected creatures" declares its step (#8686) · Accepted · S75
+
+Nelly Borca, Impulsive Accuser's attack trigger was a closure, so beside Giggling Skitterspike's damage to each opponent
+(#8659's table, data122 seed 12220000 round 11) the batch asked "The game can't yet compare Nelly Borca's trigger with
+the others".
+
+1. **`FootprintSuspectTargetsGoadSuspected`** ("suspect_targets_goad_suspected"), whose Do step is
+   `effects.SuspectTargetThenGoadSuspected`: each chosen target still on the battlefield becomes suspected (CR 701.60a),
+   then the controller goads every suspected creature (CR 701.15a). Both are records on the permanents and emit no
+   event. The step writes each target on the battlefield and reads and writes every permanent suspected as the check
+   runs. An item with no chosen target is refused.
+2. **The suspected set.** "All suspected creatures" is read as the item resolves, and only a suspect adds to it. The
+   step sets `triggerAccess.suspectedSetReads` and `suspects`, and an item that reads the set ties with any that adds
+   to it, whatever each targets. The sentence is "Nelly Borca's trigger counts the suspected creatures as it resolves,
+   and another of these triggers can change it." Every other suspect effect is still a closure, which asks anyway.
+3. The legacy "the goad ends" delayed trigger the goad schedules ends nothing (#7710), so the step declares nothing for it.
+
+No snapshot, wire or closure-field change: the row's on-disk key is its label, unchanged.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_nelly_suspect_8686_test.go`: Nelly and the Skitterspike attack with a
+  creature already suspected. No prompt (on develop it asked), each opponent takes 3, and both the target and the
+  suspected creature are suspected and goaded by Nelly's controller.
+- `game/suspect_goad_footprint_8686_test.go`: the writes, a refusal with no target, and a tie with a second
+  suspect-and-goad of another creature but not with a life gain or damage to each opponent.
+- `effects/tests/ex/footprint_conformance_suspect_goad_8686_test.go`: two conformance cases. The probe's object
+  fingerprint now records `Suspected` and the goads, so an undeclared suspect or goad fails it.
+
+**Back-out.** Making Nelly's row a closure again brings the prompt back.
