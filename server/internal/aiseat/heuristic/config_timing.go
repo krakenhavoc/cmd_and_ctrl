@@ -365,6 +365,21 @@ type TimingConfig struct {
 	// turn (activation_wait.go, #7217). Off (the baseline and the arena's
 	// `heuristic-activatenow`) they are taken when they clear the bar.
 	ActivationsWaitOffTurn bool
+	// TapDrawCreaturesWait extends ActivationsWaitOffTurn to a {T}
+	// card-flow row on the bot's own untapped creature (Loran of the
+	// Third Path's "{T}: You and target opponent each draw a card"): in
+	// the bot's own main phase it waits for the end step before the
+	// bot's turn unless the card drawn can be used this turn
+	// (tap_draw_wait.go, #9785). Off in BaselineConfig and
+	// `heuristic-without:TapDrawCreaturesWait`.
+	TapDrawCreaturesWait bool
+	// EvasionGrantsWaitForCombat holds, in the bot's own precombat main,
+	// an instant-speed activation that only makes its own creature
+	// unblockable (or gives it an evasion keyword) until end of turn, for
+	// the beginning of combat, after the main phase's plays; a grant
+	// priced at a kill is taken now (evasion_grant_wait.go, #9784). Off
+	// in BaselineConfig and `heuristic-without:EvasionGrantsWaitForCombat`.
+	EvasionGrantsWaitForCombat bool
 	// LeftoverKeepsTreasures keeps a move out of the leftover window when
 	// its mana is more than the bot's untapped repeatable sources make,
 	// so paying it cracks a Treasure, a Gold or a Lotus Petal that would
@@ -528,6 +543,10 @@ func timingDefaults(c *TimingConfig) {
 	c.PriceChaosEdicts = true
 	// #7217: free activations wait for a later window.
 	c.ActivationsWaitOffTurn = true
+	// #9785, #9784: a creature's tap-draw waits for the end step, an
+	// evasion grant for the beginning of combat.
+	c.TapDrawCreaturesWait = true
+	c.EvasionGrantsWaitForCombat = true
 	c.LeftoverKeepsTreasures = true
 	c.LeftoverTreasureBuysMana = true
 	// #7443: not by sacrificing an Eldrazi Scion.
@@ -662,6 +681,8 @@ func timingBaseline(c *TimingConfig) {
 	c.PriceChaosRows = false
 	c.PriceChaosEdicts = false
 	c.ActivationsWaitOffTurn = false
+	c.TapDrawCreaturesWait = false
+	c.EvasionGrantsWaitForCombat = false
 	c.LeftoverKeepsTreasures = false
 	c.LeftoverTreasureBuysMana = false
 	c.LeftoverRampSparesCreatures = false

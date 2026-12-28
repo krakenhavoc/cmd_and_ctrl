@@ -1528,7 +1528,8 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		}
 		if p.waitsOffTurn(st, moves, moves[i]) || p.manaSourceWaits(st, moves, moves[i]) ||
 			p.activationWaitsForOwnStack(st, moves[i]) || p.activationWaitsForOwnPermanent(st, moves[i]) ||
-			p.tokenWaitsForSweep(st, moves[i]) || p.faceUpTapWaits(st, moves[i]) {
+			p.tokenWaitsForSweep(st, moves[i]) || p.faceUpTapWaits(st, moves[i]) ||
+			p.tapDrawWaits(st, moves, moves[i]) || p.evasionGrantWaits(st, moves[i], v) {
 			// #7217 (activation_wait.go): a free instant-speed activation
 			// that gives nothing usable this turn waits. #7624
 			// (mana_source_wait.go): so does one that spends a mana source.
@@ -1539,6 +1540,9 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			// a face-down attacker is turned up after blocks. #9182
 			// (doomed_twice.go): and a token is made after a sweep on the
 			// stack that would take it.
+			// #9785 (tap_draw_wait.go): a creature's tap-draw waits for the
+			// end step. #9784 (evasion_grant_wait.go): an evasion grant for
+			// the beginning of combat.
 			if v > threshold && (heldAct < 0 || v > heldActVal) {
 				heldAct, heldActVal = i, v
 			}
@@ -1683,6 +1687,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			// #7644 (face_up_tapper.go): only this combat has a target.
 			bar = p.cfg.PassThreshold
 			reason += ", only this combat"
+		} else if p.cfg.PassThreshold < threshold && v <= threshold && p.evasionGrantNow(st, moves[i]) {
+			// #9784 (evasion_grant_wait.go): the grant waited for this
+			// window from the main phase.
+			bar = p.cfg.PassThreshold
+			reason += ", before attackers"
 		} else if p.cfg.PassThreshold < threshold && v <= threshold && p.crackBeforeMyTurn(st, moves[i]) {
 			// #7217 (activation_wait.go): a fetch that waited is cracked
 			// before the bot's turn.
