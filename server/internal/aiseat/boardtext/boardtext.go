@@ -118,8 +118,11 @@ func Render(v *protocol.GameView, seat string, opts Options) string {
 	if v.Turn.Extra {
 		b.WriteString(" (extra turn)")
 	}
-	if as := seatAt(v, v.Turn.ActiveSeat); as != nil {
-		fmt.Fprintf(&b, " — active player: %s", SeatLabel(as, me))
+	// Under shared team turns both teammates are active (CR 805.4a).
+	if active := v.TurnTakers(v.Turn.ActiveSeat); len(active) == 1 {
+		fmt.Fprintf(&b, " — active player: %s", seatLabels(active, me))
+	} else if len(active) > 1 {
+		fmt.Fprintf(&b, " — active players: %s", seatLabels(active, me))
 	}
 	if ph := seatAt(v, v.Turn.PriorityHolder); ph != nil {
 		fmt.Fprintf(&b, " — priority: %s", SeatLabel(ph, me))
@@ -128,8 +131,8 @@ func Render(v *protocol.GameView, seat string, opts Options) string {
 	// decides it (an extra turn, a skip charge, a departed seat), so a
 	// model never reads the answer off the seat order.
 	if v.Turn.NextSeat != nil {
-		if ns := seatAt(v, *v.Turn.NextSeat); ns != nil {
-			fmt.Fprintf(&b, " — next turn: %s", SeatLabel(ns, me))
+		if next := v.TurnTakers(*v.Turn.NextSeat); len(next) > 0 {
+			fmt.Fprintf(&b, " — next turn: %s", seatLabels(next, me))
 		}
 	}
 	// #3826: the engine's answer to "what does my pass hand over", so a
@@ -808,6 +811,15 @@ func SeatLabel(s *protocol.PlayerView, me string) string {
 		return name + " (YOU)"
 	}
 	return name
+}
+
+// seatLabels is SeatLabel for several seats, "Ann, Bo (YOU)".
+func seatLabels(seats []*protocol.PlayerView, me string) string {
+	names := make([]string, len(seats))
+	for i, s := range seats {
+		names[i] = SeatLabel(s, me)
+	}
+	return strings.Join(names, ", ")
 }
 
 func SeatLabelByID(v *protocol.GameView, id, me string) string {

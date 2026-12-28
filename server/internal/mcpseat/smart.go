@@ -84,7 +84,7 @@ func smartPassApplies(v *protocol.GameView, me string, moves []legal.Move) (int,
 	if holdsMiracleCast(moves) {
 		return 0, false
 	}
-	mine := v.Turn.ActiveSeat == self.Seat
+	mine := onTurn(v, self)
 	step := v.Turn.Step
 
 	if len(v.StackItems) > 0 {

@@ -63,14 +63,16 @@ type attackAllPayload struct {
 }
 
 // declaringAttackers reports whether the view is the seat's own
-// declare-attackers step: its pass there ends the declaration.
+// declare-attackers step: its pass there ends the declaration. A team's
+// two players declare one after the other (#9339), each in a window of
+// their own.
 func declaringAttackers(v *protocol.GameView, me string) bool {
 	// #9438: a team's attack that is declared is only waiting for passes.
 	if v == nil || v.Turn.Step != stepDeclareAttackers || v.Turn.TeamAttackDeclared {
 		return false
 	}
 	self := mySeat(v, me)
-	return self != nil && v.Turn.ActiveSeat == self.Seat
+	return self != nil && onTurn(v, self)
 }
 
 // withAttackDeclaration is the window's list with the declare-attackers

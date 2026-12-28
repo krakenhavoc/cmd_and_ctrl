@@ -56760,5 +56760,1347 @@
     ],
     "verdict": "stop",
     "why": "a matched answer with the stack empty holds in any window (rule 7)"
+  },
+  {
+    "name": "team_turn_second_teammate_main",
+    "note": "a Two-Headed Giant team's first main phase, the stack empty; the viewer is the team's second player and holds Raise the Alarm and two lands",
+    "viewer": "000005c8-0000-4000-8000-000000000000",
+    "view": {
+      "id": "000005c9-0000-4000-8000-000000000000",
+      "state": "active",
+      "seats": [
+        {
+          "id": "000005ca-0000-4000-8000-000000000000",
+          "name": "Seat0",
+          "seat": 0,
+          "life": 30,
+          "team": 1,
+          "library": {
+            "kind": "library",
+            "owner": "000005ca-0000-4000-8000-000000000000",
+            "count": 13,
+            "cards": []
+          },
+          "hand": {
+            "kind": "hand",
+            "owner": "000005ca-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "graveyard": {
+            "kind": "graveyard",
+            "owner": "000005ca-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "command": {
+            "kind": "command",
+            "owner": "000005ca-0000-4000-8000-000000000000",
+            "count": 1,
+            "cards": [
+              {
+                "instance_id": "000005cb-0000-4000-8000-000000000000",
+                "name": "Commander 0",
+                "owner": "000005ca-0000-4000-8000-000000000000",
+                "controller": "000005ca-0000-4000-8000-000000000000",
+                "is_commander": true,
+                "known_by_you": true
+              }
+            ]
+          },
+          "commander_damage": {},
+          "life_history": [],
+          "hand_kept": true,
+          "undos_remaining": 1,
+          "max_hand_size": 7,
+          "land_drops_per_turn": 1,
+          "lands_played_this_turn": 0
+        },
+        {
+          "id": "000005c8-0000-4000-8000-000000000000",
+          "name": "Seat1",
+          "seat": 1,
+          "life": 30,
+          "team": 1,
+          "library": {
+            "kind": "library",
+            "owner": "000005c8-0000-4000-8000-000000000000",
+            "count": 13,
+            "cards": [
+              {
+                "instance_id": "000005cc-0000-4000-8000-000000000000",
+                "name": "",
+                "owner": "000005c8-0000-4000-8000-000000000000",
+                "controller": "000005c8-0000-4000-8000-000000000000"
+              },
+              {
+                "instance_id": "000005cd-0000-4000-8000-000000000000",
+                "name": "",
+                "owner": "000005c8-0000-4000-8000-000000000000",
+                "controller": "000005c8-0000-4000-8000-000000000000"
+              },
+              {
+                "instance_id": "000005ce-0000-4000-8000-000000000000",
+                "name": "",
+                "owner": "000005c8-0000-4000-8000-000000000000",
+                "controller": "000005c8-0000-4000-8000-000000000000"
+              },
+              {
+                "instance_id": "000005cf-0000-4000-8000-000000000000",
+                "name": "",
+                "owner": "000005c8-0000-4000-8000-000000000000",
+                "controller": "000005c8-0000-4000-8000-000000000000"
+              },
+              {
+                "instance_id": "000005d0-0000-4000-8000-000000000000",
+                "name": "",
+                "owner": "000005c8-0000-4000-8000-000000000000",
+                "controller": "000005c8-0000-4000-8000-000000000000"
+              },
+              {
+                "instance_id": "000005d1-0000-4000-8000-000000000000",
+                "name": "",
+                "owner": "000005c8-0000-4000-8000-000000000000",
+                "controller": "000005c8-0000-4000-8000-000000000000"
+              },
+              {
+                "instance_id": "000005d2-0000-4000-8000-000000000000",
+                "name": "",
+                "owner": "000005c8-0000-4000-8000-000000000000",
+                "controller": "000005c8-0000-4000-8000-000000000000"
+              },
+              {
+                "instance_id": "000005d3-0000-4000-8000-000000000000",
+                "name": "",
+                "owner": "000005c8-0000-4000-8000-000000000000",
+                "controller": "000005c8-0000-4000-8000-000000000000"
+              },
+              {
+                "instance_id": "000005d4-0000-4000-8000-000000000000",
+                "name": "",
+                "owner": "000005c8-0000-4000-8000-000000000000",
+                "controller": "000005c8-0000-4000-8000-000000000000"
+              },
+              {
+                "instance_id": "000005d5-0000-4000-8000-000000000000",
+                "name": "",
+                "owner": "000005c8-0000-4000-8000-000000000000",
+                "controller": "000005c8-0000-4000-8000-000000000000"
+              },
+              {
+                "instance_id": "000005d6-0000-4000-8000-000000000000",
+                "name": "",
+                "owner": "000005c8-0000-4000-8000-000000000000",
+                "controller": "000005c8-0000-4000-8000-000000000000"
+              },
+              {
+                "instance_id": "000005d7-0000-4000-8000-000000000000",
+                "name": "",
+                "owner": "000005c8-0000-4000-8000-000000000000",
+                "controller": "000005c8-0000-4000-8000-000000000000"
+              },
+              {
+                "instance_id": "000005d8-0000-4000-8000-000000000000",
+                "name": "",
+                "owner": "000005c8-0000-4000-8000-000000000000",
+                "controller": "000005c8-0000-4000-8000-000000000000"
+              }
+            ]
+          },
+          "hand": {
+            "kind": "hand",
+            "owner": "000005c8-0000-4000-8000-000000000000",
+            "count": 1,
+            "cards": [
+              {
+                "instance_id": "000005d9-0000-4000-8000-000000000000",
+                "name": "Raise the Alarm",
+                "owner": "000005c8-0000-4000-8000-000000000000",
+                "controller": "000005c8-0000-4000-8000-000000000000",
+                "type_line": "Instant",
+                "colors": [
+                  "W"
+                ],
+                "known_by_you": true,
+                "auto": true,
+                "mana_cost": "{1}{W}",
+                "purpose": {
+                  "tokens": 2,
+                  "creature_tokens": 2,
+                  "creature_token_power": 1,
+                  "creature_token_toughness": 1,
+                  "answers": [
+                    "makes_blocker"
+                  ]
+                }
+              }
+            ]
+          },
+          "graveyard": {
+            "kind": "graveyard",
+            "owner": "000005c8-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "command": {
+            "kind": "command",
+            "owner": "000005c8-0000-4000-8000-000000000000",
+            "count": 1,
+            "cards": [
+              {
+                "instance_id": "000005da-0000-4000-8000-000000000000",
+                "name": "Commander 1",
+                "owner": "000005c8-0000-4000-8000-000000000000",
+                "controller": "000005c8-0000-4000-8000-000000000000",
+                "is_commander": true,
+                "known_by_you": true,
+                "cast_prices": [
+                  {
+                    "cost": "{0}",
+                    "printed": true
+                  }
+                ]
+              }
+            ]
+          },
+          "commander_damage": {},
+          "life_history": [],
+          "hand_kept": true,
+          "undos_remaining": 1,
+          "max_hand_size": 7,
+          "land_drops_per_turn": 1,
+          "lands_played_this_turn": 0
+        },
+        {
+          "id": "000005db-0000-4000-8000-000000000000",
+          "name": "Seat2",
+          "seat": 2,
+          "life": 30,
+          "team": 2,
+          "library": {
+            "kind": "library",
+            "owner": "000005db-0000-4000-8000-000000000000",
+            "count": 13,
+            "cards": []
+          },
+          "hand": {
+            "kind": "hand",
+            "owner": "000005db-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "graveyard": {
+            "kind": "graveyard",
+            "owner": "000005db-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "command": {
+            "kind": "command",
+            "owner": "000005db-0000-4000-8000-000000000000",
+            "count": 1,
+            "cards": [
+              {
+                "instance_id": "000005dc-0000-4000-8000-000000000000",
+                "name": "Commander 2",
+                "owner": "000005db-0000-4000-8000-000000000000",
+                "controller": "000005db-0000-4000-8000-000000000000",
+                "is_commander": true,
+                "known_by_you": true
+              }
+            ]
+          },
+          "commander_damage": {},
+          "life_history": [],
+          "hand_kept": true,
+          "undos_remaining": 1,
+          "max_hand_size": 7,
+          "land_drops_per_turn": 1,
+          "lands_played_this_turn": 0
+        },
+        {
+          "id": "000005dd-0000-4000-8000-000000000000",
+          "name": "Seat3",
+          "seat": 3,
+          "life": 30,
+          "team": 2,
+          "library": {
+            "kind": "library",
+            "owner": "000005dd-0000-4000-8000-000000000000",
+            "count": 13,
+            "cards": []
+          },
+          "hand": {
+            "kind": "hand",
+            "owner": "000005dd-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "graveyard": {
+            "kind": "graveyard",
+            "owner": "000005dd-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "command": {
+            "kind": "command",
+            "owner": "000005dd-0000-4000-8000-000000000000",
+            "count": 1,
+            "cards": [
+              {
+                "instance_id": "000005de-0000-4000-8000-000000000000",
+                "name": "Commander 3",
+                "owner": "000005dd-0000-4000-8000-000000000000",
+                "controller": "000005dd-0000-4000-8000-000000000000",
+                "is_commander": true,
+                "known_by_you": true
+              }
+            ]
+          },
+          "commander_damage": {},
+          "life_history": [],
+          "hand_kept": true,
+          "undos_remaining": 1,
+          "max_hand_size": 7,
+          "land_drops_per_turn": 1,
+          "lands_played_this_turn": 0
+        }
+      ],
+      "battlefield": {
+        "kind": "battlefield",
+        "count": 2,
+        "cards": [
+          {
+            "instance_id": "000005df-0000-4000-8000-000000000000",
+            "name": "Plains",
+            "owner": "000005c8-0000-4000-8000-000000000000",
+            "controller": "000005c8-0000-4000-8000-000000000000",
+            "type_line": "Basic Land — Plains",
+            "known_by_you": true,
+            "battle_x": 0,
+            "battle_y": 0,
+            "mana_abilities": [
+              {
+                "index": 0,
+                "ref": "land:W",
+                "label": "Add {W}",
+                "tap_cost": true,
+                "produced": "{W}"
+              }
+            ]
+          },
+          {
+            "instance_id": "000005e0-0000-4000-8000-000000000000",
+            "name": "Plains",
+            "owner": "000005c8-0000-4000-8000-000000000000",
+            "controller": "000005c8-0000-4000-8000-000000000000",
+            "type_line": "Basic Land — Plains",
+            "known_by_you": true,
+            "battle_x": 0,
+            "battle_y": 0,
+            "mana_abilities": [
+              {
+                "index": 0,
+                "ref": "land:W",
+                "label": "Add {W}",
+                "tap_cost": true,
+                "produced": "{W}"
+              }
+            ]
+          }
+        ]
+      },
+      "stack": {
+        "kind": "stack",
+        "count": 0,
+        "cards": []
+      },
+      "exile": {
+        "kind": "exile",
+        "count": 0,
+        "cards": []
+      },
+      "phased_out": {
+        "kind": "phased_out",
+        "count": 0,
+        "cards": []
+      },
+      "turn": {
+        "seq": 1,
+        "number": 1,
+        "active_seat": 0,
+        "priority_holder": 1,
+        "phase": "precombat_main",
+        "step": "precombat_main",
+        "next_seat": 2,
+        "active_team": 1,
+        "phase_id": 2,
+        "phase_ordinal": 1,
+        "upcoming": [
+          {
+            "step": "begin_combat",
+            "phase_id": 3
+          },
+          {
+            "step": "declare_attackers",
+            "phase_id": 3
+          },
+          {
+            "step": "declare_blockers",
+            "phase_id": 3
+          },
+          {
+            "step": "first_strike_damage",
+            "phase_id": 3
+          },
+          {
+            "step": "combat_damage",
+            "phase_id": 3
+          },
+          {
+            "step": "end_combat",
+            "phase_id": 3
+          },
+          {
+            "step": "postcombat_main",
+            "phase_id": 4
+          },
+          {
+            "step": "end",
+            "phase_id": 5
+          },
+          {
+            "step": "cleanup",
+            "phase_id": 5
+          }
+        ]
+      },
+      "mulligans_open": false,
+      "undo_limit": 1,
+      "settings": {
+        "undo_limit": 1,
+        "undo_scope": "own",
+        "starting_life": 30,
+        "commander_damage": 21,
+        "bot_pace": "normal",
+        "allow_spawn": false,
+        "away_after": 3,
+        "two_headed_giant": true
+      },
+      "starting_seat": 0,
+      "teams": [
+        {
+          "team": 1,
+          "players": [
+            "000005ca-0000-4000-8000-000000000000",
+            "000005c8-0000-4000-8000-000000000000"
+          ],
+          "life": 30
+        },
+        {
+          "team": 2,
+          "players": [
+            "000005db-0000-4000-8000-000000000000",
+            "000005dd-0000-4000-8000-000000000000"
+          ],
+          "life": 30
+        }
+      ],
+      "legal_moves": [
+        {
+          "type": "pass_priority",
+          "player": "000005c8-0000-4000-8000-000000000000",
+          "kind": "pass",
+          "label": "Pass priority",
+          "source": "00000000-0000-0000-0000-000000000000",
+          "always_legal": true
+        },
+        {
+          "type": "cast_spell",
+          "player": "000005c8-0000-4000-8000-000000000000",
+          "params": {
+            "instance_id": "000005d9-0000-4000-8000-000000000000",
+            "from_zone": "hand",
+            "strict": true,
+            "auto_tap": true
+          },
+          "kind": "cast",
+          "label": "Cast Raise the Alarm",
+          "source": "000005d9-0000-4000-8000-000000000000",
+          "cost": {
+            "mana": "{1}{W}"
+          },
+          "answers_now": false
+        },
+        {
+          "type": "cast_spell",
+          "player": "000005c8-0000-4000-8000-000000000000",
+          "params": {
+            "instance_id": "000005da-0000-4000-8000-000000000000",
+            "from_zone": "command",
+            "strict": true,
+            "auto_tap": true
+          },
+          "kind": "cast",
+          "label": "Cast Commander 1 from the command zone",
+          "source": "000005da-0000-4000-8000-000000000000",
+          "cost": {
+            "mana": "{0}"
+          }
+        },
+        {
+          "type": "activate_mana_ability",
+          "player": "000005c8-0000-4000-8000-000000000000",
+          "params": {
+            "card_id": "000005df-0000-4000-8000-000000000000",
+            "ability_index": 0,
+            "ref": "land:W"
+          },
+          "kind": "mana",
+          "label": "Plains: Add {W}",
+          "source": "000005df-0000-4000-8000-000000000000"
+        },
+        {
+          "type": "activate_mana_ability",
+          "player": "000005c8-0000-4000-8000-000000000000",
+          "params": {
+            "card_id": "000005e0-0000-4000-8000-000000000000",
+            "ability_index": 0,
+            "ref": "land:W"
+          },
+          "kind": "mana",
+          "label": "Plains: Add {W}",
+          "source": "000005e0-0000-4000-8000-000000000000"
+        }
+      ],
+      "legal_actions": {
+        "pass": true,
+        "sources": {
+          "000005d9-0000-4000-8000-000000000000": {
+            "kinds": [
+              "cast"
+            ],
+            "moves": 1,
+            "zones": [
+              "hand"
+            ],
+            "faces": [
+              0
+            ]
+          },
+          "000005da-0000-4000-8000-000000000000": {
+            "kinds": [
+              "cast"
+            ],
+            "moves": 1,
+            "zones": [
+              "command"
+            ],
+            "faces": [
+              0
+            ]
+          },
+          "000005df-0000-4000-8000-000000000000": {
+            "kinds": [
+              "mana"
+            ],
+            "moves": 1,
+            "mana_abilities": [
+              "land:W"
+            ]
+          },
+          "000005e0-0000-4000-8000-000000000000": {
+            "kinds": [
+              "mana"
+            ],
+            "moves": 1,
+            "mana_abilities": [
+              "land:W"
+            ]
+          }
+        }
+      },
+      "log": [
+        {
+          "seq": 1,
+          "kind": "settings",
+          "batch": 1,
+          "seat": -1,
+          "choice": "true",
+          "label": "two_headed_giant",
+          "text": "The admin turned on Two-Headed Giant"
+        },
+        {
+          "seq": 2,
+          "kind": "settings",
+          "batch": 1,
+          "seat": -1,
+          "choice": "30",
+          "label": "starting_life",
+          "text": "The admin set starting life to 30"
+        },
+        {
+          "seq": 3,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "untap",
+          "batch": 1,
+          "seat": 0,
+          "seats": [
+            0,
+            1
+          ],
+          "text": "Turn 1 (round 1) — Seat0 \u0026 Seat1 · untap"
+        },
+        {
+          "seq": 4,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "upkeep",
+          "batch": 2,
+          "seat": 0,
+          "seats": [
+            0,
+            1
+          ],
+          "text": "Turn 1 (round 1) — Seat0 \u0026 Seat1 · upkeep"
+        },
+        {
+          "seq": 7,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "draw",
+          "batch": 3,
+          "seat": 0,
+          "seats": [
+            0,
+            1
+          ],
+          "text": "Turn 1 (round 1) — Seat0 \u0026 Seat1 · draw"
+        },
+        {
+          "seq": 8,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "precombat_main",
+          "batch": 4,
+          "seat": 0,
+          "seats": [
+            0,
+            1
+          ],
+          "text": "Turn 1 (round 1) — Seat0 \u0026 Seat1 · precombat main"
+        }
+      ]
+    },
+    "moves": [
+      {
+        "source": "000005d9-0000-4000-8000-000000000000",
+        "name": "Raise the Alarm",
+        "kind": "cast",
+        "answers_now": false,
+        "why": "nothing to answer in the seat's own main phase"
+      },
+      {
+        "source": "000005da-0000-4000-8000-000000000000",
+        "name": "",
+        "kind": "cast",
+        "answers_now": null,
+        "why": "declares nothing it answers, or only value: classed as before"
+      },
+      {
+        "source": "000005df-0000-4000-8000-000000000000",
+        "name": "Plains",
+        "kind": "mana",
+        "answers_now": null,
+        "why": "declares nothing it answers, or only value: classed as before"
+      },
+      {
+        "source": "000005e0-0000-4000-8000-000000000000",
+        "name": "Plains",
+        "kind": "mana",
+        "answers_now": null,
+        "why": "declares nothing it answers, or only value: classed as before"
+      }
+    ],
+    "verdict": "stop",
+    "why": "the seat's own main phase stops, whichever teammate it is"
+  },
+  {
+    "name": "team_turn_second_teammate_end_step",
+    "note": "a Two-Headed Giant team's end step, the stack empty; the viewer is the team's second player and holds Raise the Alarm and two lands",
+    "viewer": "000005e1-0000-4000-8000-000000000000",
+    "view": {
+      "id": "000005e2-0000-4000-8000-000000000000",
+      "state": "active",
+      "seats": [
+        {
+          "id": "000005e3-0000-4000-8000-000000000000",
+          "name": "Seat0",
+          "seat": 0,
+          "life": 30,
+          "team": 1,
+          "library": {
+            "kind": "library",
+            "owner": "000005e3-0000-4000-8000-000000000000",
+            "count": 13,
+            "cards": []
+          },
+          "hand": {
+            "kind": "hand",
+            "owner": "000005e3-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "graveyard": {
+            "kind": "graveyard",
+            "owner": "000005e3-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "command": {
+            "kind": "command",
+            "owner": "000005e3-0000-4000-8000-000000000000",
+            "count": 1,
+            "cards": [
+              {
+                "instance_id": "000005e4-0000-4000-8000-000000000000",
+                "name": "Commander 0",
+                "owner": "000005e3-0000-4000-8000-000000000000",
+                "controller": "000005e3-0000-4000-8000-000000000000",
+                "is_commander": true,
+                "known_by_you": true
+              }
+            ]
+          },
+          "commander_damage": {},
+          "life_history": [],
+          "hand_kept": true,
+          "undos_remaining": 1,
+          "max_hand_size": 7,
+          "land_drops_per_turn": 1,
+          "lands_played_this_turn": 0
+        },
+        {
+          "id": "000005e1-0000-4000-8000-000000000000",
+          "name": "Seat1",
+          "seat": 1,
+          "life": 30,
+          "team": 1,
+          "library": {
+            "kind": "library",
+            "owner": "000005e1-0000-4000-8000-000000000000",
+            "count": 13,
+            "cards": [
+              {
+                "instance_id": "000005e5-0000-4000-8000-000000000000",
+                "name": "",
+                "owner": "000005e1-0000-4000-8000-000000000000",
+                "controller": "000005e1-0000-4000-8000-000000000000"
+              },
+              {
+                "instance_id": "000005e6-0000-4000-8000-000000000000",
+                "name": "",
+                "owner": "000005e1-0000-4000-8000-000000000000",
+                "controller": "000005e1-0000-4000-8000-000000000000"
+              },
+              {
+                "instance_id": "000005e7-0000-4000-8000-000000000000",
+                "name": "",
+                "owner": "000005e1-0000-4000-8000-000000000000",
+                "controller": "000005e1-0000-4000-8000-000000000000"
+              },
+              {
+                "instance_id": "000005e8-0000-4000-8000-000000000000",
+                "name": "",
+                "owner": "000005e1-0000-4000-8000-000000000000",
+                "controller": "000005e1-0000-4000-8000-000000000000"
+              },
+              {
+                "instance_id": "000005e9-0000-4000-8000-000000000000",
+                "name": "",
+                "owner": "000005e1-0000-4000-8000-000000000000",
+                "controller": "000005e1-0000-4000-8000-000000000000"
+              },
+              {
+                "instance_id": "000005ea-0000-4000-8000-000000000000",
+                "name": "",
+                "owner": "000005e1-0000-4000-8000-000000000000",
+                "controller": "000005e1-0000-4000-8000-000000000000"
+              },
+              {
+                "instance_id": "000005eb-0000-4000-8000-000000000000",
+                "name": "",
+                "owner": "000005e1-0000-4000-8000-000000000000",
+                "controller": "000005e1-0000-4000-8000-000000000000"
+              },
+              {
+                "instance_id": "000005ec-0000-4000-8000-000000000000",
+                "name": "",
+                "owner": "000005e1-0000-4000-8000-000000000000",
+                "controller": "000005e1-0000-4000-8000-000000000000"
+              },
+              {
+                "instance_id": "000005ed-0000-4000-8000-000000000000",
+                "name": "",
+                "owner": "000005e1-0000-4000-8000-000000000000",
+                "controller": "000005e1-0000-4000-8000-000000000000"
+              },
+              {
+                "instance_id": "000005ee-0000-4000-8000-000000000000",
+                "name": "",
+                "owner": "000005e1-0000-4000-8000-000000000000",
+                "controller": "000005e1-0000-4000-8000-000000000000"
+              },
+              {
+                "instance_id": "000005ef-0000-4000-8000-000000000000",
+                "name": "",
+                "owner": "000005e1-0000-4000-8000-000000000000",
+                "controller": "000005e1-0000-4000-8000-000000000000"
+              },
+              {
+                "instance_id": "000005f0-0000-4000-8000-000000000000",
+                "name": "",
+                "owner": "000005e1-0000-4000-8000-000000000000",
+                "controller": "000005e1-0000-4000-8000-000000000000"
+              },
+              {
+                "instance_id": "000005f1-0000-4000-8000-000000000000",
+                "name": "",
+                "owner": "000005e1-0000-4000-8000-000000000000",
+                "controller": "000005e1-0000-4000-8000-000000000000"
+              }
+            ]
+          },
+          "hand": {
+            "kind": "hand",
+            "owner": "000005e1-0000-4000-8000-000000000000",
+            "count": 1,
+            "cards": [
+              {
+                "instance_id": "000005f2-0000-4000-8000-000000000000",
+                "name": "Raise the Alarm",
+                "owner": "000005e1-0000-4000-8000-000000000000",
+                "controller": "000005e1-0000-4000-8000-000000000000",
+                "type_line": "Instant",
+                "colors": [
+                  "W"
+                ],
+                "known_by_you": true,
+                "auto": true,
+                "mana_cost": "{1}{W}",
+                "purpose": {
+                  "tokens": 2,
+                  "creature_tokens": 2,
+                  "creature_token_power": 1,
+                  "creature_token_toughness": 1,
+                  "answers": [
+                    "makes_blocker"
+                  ]
+                }
+              }
+            ]
+          },
+          "graveyard": {
+            "kind": "graveyard",
+            "owner": "000005e1-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "command": {
+            "kind": "command",
+            "owner": "000005e1-0000-4000-8000-000000000000",
+            "count": 1,
+            "cards": [
+              {
+                "instance_id": "000005f3-0000-4000-8000-000000000000",
+                "name": "Commander 1",
+                "owner": "000005e1-0000-4000-8000-000000000000",
+                "controller": "000005e1-0000-4000-8000-000000000000",
+                "is_commander": true,
+                "known_by_you": true,
+                "cast_prices": [
+                  {
+                    "cost": "{0}",
+                    "printed": true
+                  }
+                ]
+              }
+            ]
+          },
+          "commander_damage": {},
+          "life_history": [],
+          "hand_kept": true,
+          "undos_remaining": 1,
+          "max_hand_size": 7,
+          "land_drops_per_turn": 1,
+          "lands_played_this_turn": 0
+        },
+        {
+          "id": "000005f4-0000-4000-8000-000000000000",
+          "name": "Seat2",
+          "seat": 2,
+          "life": 30,
+          "team": 2,
+          "library": {
+            "kind": "library",
+            "owner": "000005f4-0000-4000-8000-000000000000",
+            "count": 13,
+            "cards": []
+          },
+          "hand": {
+            "kind": "hand",
+            "owner": "000005f4-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "graveyard": {
+            "kind": "graveyard",
+            "owner": "000005f4-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "command": {
+            "kind": "command",
+            "owner": "000005f4-0000-4000-8000-000000000000",
+            "count": 1,
+            "cards": [
+              {
+                "instance_id": "000005f5-0000-4000-8000-000000000000",
+                "name": "Commander 2",
+                "owner": "000005f4-0000-4000-8000-000000000000",
+                "controller": "000005f4-0000-4000-8000-000000000000",
+                "is_commander": true,
+                "known_by_you": true
+              }
+            ]
+          },
+          "commander_damage": {},
+          "life_history": [],
+          "hand_kept": true,
+          "undos_remaining": 1,
+          "max_hand_size": 7,
+          "land_drops_per_turn": 1,
+          "lands_played_this_turn": 0
+        },
+        {
+          "id": "000005f6-0000-4000-8000-000000000000",
+          "name": "Seat3",
+          "seat": 3,
+          "life": 30,
+          "team": 2,
+          "library": {
+            "kind": "library",
+            "owner": "000005f6-0000-4000-8000-000000000000",
+            "count": 13,
+            "cards": []
+          },
+          "hand": {
+            "kind": "hand",
+            "owner": "000005f6-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "graveyard": {
+            "kind": "graveyard",
+            "owner": "000005f6-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "command": {
+            "kind": "command",
+            "owner": "000005f6-0000-4000-8000-000000000000",
+            "count": 1,
+            "cards": [
+              {
+                "instance_id": "000005f7-0000-4000-8000-000000000000",
+                "name": "Commander 3",
+                "owner": "000005f6-0000-4000-8000-000000000000",
+                "controller": "000005f6-0000-4000-8000-000000000000",
+                "is_commander": true,
+                "known_by_you": true
+              }
+            ]
+          },
+          "commander_damage": {},
+          "life_history": [],
+          "hand_kept": true,
+          "undos_remaining": 1,
+          "max_hand_size": 7,
+          "land_drops_per_turn": 1,
+          "lands_played_this_turn": 0
+        }
+      ],
+      "battlefield": {
+        "kind": "battlefield",
+        "count": 2,
+        "cards": [
+          {
+            "instance_id": "000005f8-0000-4000-8000-000000000000",
+            "name": "Plains",
+            "owner": "000005e1-0000-4000-8000-000000000000",
+            "controller": "000005e1-0000-4000-8000-000000000000",
+            "type_line": "Basic Land — Plains",
+            "known_by_you": true,
+            "battle_x": 0,
+            "battle_y": 0,
+            "mana_abilities": [
+              {
+                "index": 0,
+                "ref": "land:W",
+                "label": "Add {W}",
+                "tap_cost": true,
+                "produced": "{W}"
+              }
+            ]
+          },
+          {
+            "instance_id": "000005f9-0000-4000-8000-000000000000",
+            "name": "Plains",
+            "owner": "000005e1-0000-4000-8000-000000000000",
+            "controller": "000005e1-0000-4000-8000-000000000000",
+            "type_line": "Basic Land — Plains",
+            "known_by_you": true,
+            "battle_x": 0,
+            "battle_y": 0,
+            "mana_abilities": [
+              {
+                "index": 0,
+                "ref": "land:W",
+                "label": "Add {W}",
+                "tap_cost": true,
+                "produced": "{W}"
+              }
+            ]
+          }
+        ]
+      },
+      "stack": {
+        "kind": "stack",
+        "count": 0,
+        "cards": []
+      },
+      "exile": {
+        "kind": "exile",
+        "count": 0,
+        "cards": []
+      },
+      "phased_out": {
+        "kind": "phased_out",
+        "count": 0,
+        "cards": []
+      },
+      "turn": {
+        "seq": 1,
+        "number": 1,
+        "active_seat": 0,
+        "priority_holder": 1,
+        "phase": "ending",
+        "step": "end",
+        "next_seat": 2,
+        "active_team": 1,
+        "pass_hint": "ends_turn",
+        "phase_id": 5,
+        "phase_ordinal": 1,
+        "upcoming": [
+          {
+            "step": "cleanup",
+            "phase_id": 5
+          }
+        ]
+      },
+      "mulligans_open": false,
+      "undo_limit": 1,
+      "settings": {
+        "undo_limit": 1,
+        "undo_scope": "own",
+        "starting_life": 30,
+        "commander_damage": 21,
+        "bot_pace": "normal",
+        "allow_spawn": false,
+        "away_after": 3,
+        "two_headed_giant": true
+      },
+      "starting_seat": 0,
+      "teams": [
+        {
+          "team": 1,
+          "players": [
+            "000005e3-0000-4000-8000-000000000000",
+            "000005e1-0000-4000-8000-000000000000"
+          ],
+          "life": 30
+        },
+        {
+          "team": 2,
+          "players": [
+            "000005f4-0000-4000-8000-000000000000",
+            "000005f6-0000-4000-8000-000000000000"
+          ],
+          "life": 30
+        }
+      ],
+      "legal_moves": [
+        {
+          "type": "pass_priority",
+          "player": "000005e1-0000-4000-8000-000000000000",
+          "kind": "pass",
+          "label": "Pass priority",
+          "source": "00000000-0000-0000-0000-000000000000",
+          "always_legal": true
+        },
+        {
+          "type": "cast_spell",
+          "player": "000005e1-0000-4000-8000-000000000000",
+          "params": {
+            "instance_id": "000005f2-0000-4000-8000-000000000000",
+            "from_zone": "hand",
+            "strict": true,
+            "auto_tap": true
+          },
+          "kind": "cast",
+          "label": "Cast Raise the Alarm",
+          "source": "000005f2-0000-4000-8000-000000000000",
+          "cost": {
+            "mana": "{1}{W}"
+          },
+          "answers_now": false
+        },
+        {
+          "type": "activate_mana_ability",
+          "player": "000005e1-0000-4000-8000-000000000000",
+          "params": {
+            "card_id": "000005f8-0000-4000-8000-000000000000",
+            "ability_index": 0,
+            "ref": "land:W"
+          },
+          "kind": "mana",
+          "label": "Plains: Add {W}",
+          "source": "000005f8-0000-4000-8000-000000000000"
+        },
+        {
+          "type": "activate_mana_ability",
+          "player": "000005e1-0000-4000-8000-000000000000",
+          "params": {
+            "card_id": "000005f9-0000-4000-8000-000000000000",
+            "ability_index": 0,
+            "ref": "land:W"
+          },
+          "kind": "mana",
+          "label": "Plains: Add {W}",
+          "source": "000005f9-0000-4000-8000-000000000000"
+        }
+      ],
+      "legal_actions": {
+        "pass": true,
+        "sources": {
+          "000005f2-0000-4000-8000-000000000000": {
+            "kinds": [
+              "cast"
+            ],
+            "moves": 1,
+            "zones": [
+              "hand"
+            ],
+            "faces": [
+              0
+            ]
+          },
+          "000005f8-0000-4000-8000-000000000000": {
+            "kinds": [
+              "mana"
+            ],
+            "moves": 1,
+            "mana_abilities": [
+              "land:W"
+            ]
+          },
+          "000005f9-0000-4000-8000-000000000000": {
+            "kinds": [
+              "mana"
+            ],
+            "moves": 1,
+            "mana_abilities": [
+              "land:W"
+            ]
+          }
+        }
+      },
+      "log": [
+        {
+          "seq": 1,
+          "kind": "settings",
+          "batch": 1,
+          "seat": -1,
+          "choice": "true",
+          "label": "two_headed_giant",
+          "text": "The admin turned on Two-Headed Giant"
+        },
+        {
+          "seq": 2,
+          "kind": "settings",
+          "batch": 1,
+          "seat": -1,
+          "choice": "30",
+          "label": "starting_life",
+          "text": "The admin set starting life to 30"
+        },
+        {
+          "seq": 3,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "untap",
+          "batch": 1,
+          "seat": 0,
+          "seats": [
+            0,
+            1
+          ],
+          "text": "Turn 1 (round 1) — Seat0 \u0026 Seat1 · untap"
+        },
+        {
+          "seq": 4,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "upkeep",
+          "batch": 2,
+          "seat": 0,
+          "seats": [
+            0,
+            1
+          ],
+          "text": "Turn 1 (round 1) — Seat0 \u0026 Seat1 · upkeep"
+        },
+        {
+          "seq": 7,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "draw",
+          "batch": 3,
+          "seat": 0,
+          "seats": [
+            0,
+            1
+          ],
+          "text": "Turn 1 (round 1) — Seat0 \u0026 Seat1 · draw"
+        },
+        {
+          "seq": 8,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "precombat_main",
+          "batch": 4,
+          "seat": 0,
+          "seats": [
+            0,
+            1
+          ],
+          "text": "Turn 1 (round 1) — Seat0 \u0026 Seat1 · precombat main"
+        },
+        {
+          "seq": 11,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "begin_combat",
+          "batch": 5,
+          "seat": 0,
+          "seats": [
+            0,
+            1
+          ],
+          "text": "Turn 1 (round 1) — Seat0 \u0026 Seat1 · begin combat"
+        },
+        {
+          "seq": 13,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "declare_attackers",
+          "batch": 6,
+          "seat": 0,
+          "seats": [
+            0,
+            1
+          ],
+          "text": "Turn 1 (round 1) — Seat0 \u0026 Seat1 · declare attackers"
+        },
+        {
+          "seq": 14,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "end_combat",
+          "batch": 10,
+          "seat": 0,
+          "seats": [
+            0,
+            1
+          ],
+          "text": "Turn 1 (round 1) — Seat0 \u0026 Seat1 · end combat"
+        },
+        {
+          "seq": 15,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "postcombat_main",
+          "batch": 11,
+          "seat": 0,
+          "seats": [
+            0,
+            1
+          ],
+          "text": "Turn 1 (round 1) — Seat0 \u0026 Seat1 · postcombat main"
+        },
+        {
+          "seq": 16,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "end",
+          "batch": 12,
+          "seat": 0,
+          "seats": [
+            0,
+            1
+          ],
+          "text": "Turn 1 (round 1) — Seat0 \u0026 Seat1 · end"
+        }
+      ]
+    },
+    "moves": [
+      {
+        "source": "000005f2-0000-4000-8000-000000000000",
+        "name": "Raise the Alarm",
+        "kind": "cast",
+        "answers_now": false,
+        "why": "makes_blocker fits an opponent's end step, not the seat's own"
+      },
+      {
+        "source": "000005f8-0000-4000-8000-000000000000",
+        "name": "Plains",
+        "kind": "mana",
+        "answers_now": null,
+        "why": "declares nothing it answers, or only value: classed as before"
+      },
+      {
+        "source": "000005f9-0000-4000-8000-000000000000",
+        "name": "Plains",
+        "kind": "mana",
+        "answers_now": null,
+        "why": "declares nothing it answers, or only value: classed as before"
+      }
+    ],
+    "verdict": "pass",
+    "why": "an idle step of the seat's own turn passes"
   }
 ]

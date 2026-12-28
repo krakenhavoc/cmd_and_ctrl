@@ -180,6 +180,7 @@ In combat:
 - **End turn is each teammate's own.** `end_turn` keeps a standing pass for the player who sent it (`EndTurnByPassingFor`). The other teammate still gets each of their priority windows, so neither can end the other's turn. `pass_turn`, the sandbox jump, is either teammate's and does end it.
 - **The log's step lines** name both teammates.
 - *(#9340)* **Blocks.** `defendsAgainst` (`client/src/lib/attackTargets.ts`) mirrors the server's `DefendsWith`: where `turn.active_team` is sent, an attacker aimed at the viewer's teammate, or at that teammate's planeswalker or battle, is one the viewer may block (805.10d). The board clicks, the block list and the card menu all read it. At an Emperor table the attacked player still blocks alone (802.4a).
+- **The MCP seat asks the same question.** `GameView.TakesTurnOf` (`server/internal/protocol/team_view.go`) is `isActivePlayer`'s rule in Go, read by `pass_until`, the declare attackers window and the board text. Before this an agent in a team's second seat had its main phases and attack passed for it.
 
 ### 8. Wire
 
