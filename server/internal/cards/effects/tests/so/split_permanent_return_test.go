@@ -22,6 +22,7 @@ const (
 	otrimiSplitOracle       = "c5054364-2a19-4b70-869b-94d48b7b12c0"
 	flickerwispReturnOracle = "b23a3d30-6b8e-4aad-890f-db0c3af43ace"
 	journeyReturnOracle     = "4a080242-412d-4968-ad57-2667dab977f5"
+	regrowthOracle          = "e6e4a8bd-5c40-4654-8de1-0da9afed90fd"
 	returnMurderOracle      = "938b4e2c-88d9-4637-bc00-e228920c9a78"
 	stoneName               = "The Mightstone and Weakstone"
 	splitHost, splitTop     = "Host", "Otrimi, the Ever-Playful"
