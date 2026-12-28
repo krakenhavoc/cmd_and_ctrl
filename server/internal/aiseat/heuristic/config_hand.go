@@ -456,6 +456,15 @@ type HandConfig struct {
 	// the bottom pick's no-play cost. Off reads the joined cost, as
 	// before; the arena's `heuristic-without:KeepReadsSplitHalves`.
 	KeepReadsSplitHalves bool
+	// KeepReadsFetchTypes reads a fetch land in an opening hand whose
+	// land-search row names basic land types as those types' colours
+	// only (mulligan_fetch_types.go, #9935): Polluted Delta is blue or
+	// black, not green. A fetch naming no type (Prismatic Vista) stays
+	// any colour. It feeds the keep tests and the bottom pick's colour
+	// cover and no-play cost. Off reads every land with no mana ability
+	// as any colour, as before; the arena's
+	// `heuristic-without:KeepReadsFetchTypes`.
+	KeepReadsFetchTypes bool
 	// MulliganNoLandTo mulligans a hand with no land that makes mana
 	// while the hand the mulligan leads to holds at least this many
 	// cards, past MaxMulligans and the stop at six (#6702): a seven
@@ -627,6 +636,8 @@ func handDefaults(c *HandConfig) {
 	c.KeepCountsFilterLands = true
 	// #8811: a split card is castable by a half.
 	c.KeepReadsSplitHalves = true
+	// #9935: Polluted Delta is an Island or a Swamp, not any colour.
+	c.KeepReadsFetchTypes = true
 	c.MulliganNoLandTo = 5
 	// #6702: a one-land six is mulliganed to five.
 	c.MulliganOneLandTo = 5
@@ -712,6 +723,7 @@ func handBaseline(c *HandConfig) {
 	c.KeepCountsManaLands = false
 	c.KeepCountsFilterLands = false
 	c.KeepReadsSplitHalves = false
+	c.KeepReadsFetchTypes = false
 	c.MulliganNoLandTo = 0
 	c.MulliganOneLandTo = 0
 	c.KeepCountsFastMana = false
