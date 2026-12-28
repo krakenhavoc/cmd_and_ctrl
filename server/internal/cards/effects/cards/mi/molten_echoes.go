@@ -16,8 +16,8 @@ import (
 // The type is chosen as the enchantment enters (CR 614.12) and kept on the
 // permanent. The trigger fires for each nontoken creature of that type that
 // enters under your control, judged on the entering card's layered types; the
-// token is a copy of it with haste until end of turn, and a delayed trigger
-// exiles exactly that token at the beginning of the next end step.
+// token is a copy of it, gains haste with no duration, and is exiled by a
+// delayed trigger at the beginning of the next end step (WithTheTokens).
 //
 // No simplification.
 func init() {
@@ -38,31 +38,10 @@ func init() {
 
 func moltenEchoesCopy(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
-	cursor := effects.B25LastEventSeq(g)
-	if err := (effects.CreateTokenCopy{
+	return effects.CreateTokenCopy{
 		Controller: ctx.Controller(),
 		Copy:       item.Trigger.Event.CardID,
 		N:          1,
-	}).Apply(ctx); err != nil {
-		return err
-	}
-	tokens := effects.B27TokensCreatedByAfter(g, ctx.Controller(), cursor)
-	for _, token := range tokens {
-		if err := (effects.ScopedEffectFor{
-			Target:   token,
-			Mods:     []game.Mod{game.AddKeywordsMod("haste")},
-			Duration: effects.DurationUntilEndOfTurn(ctx),
-			Label:    "Molten Echoes — the token gains haste",
-		}).Apply(ctx); err != nil {
-			return err
-		}
-	}
-	if len(tokens) == 0 {
-		return nil
-	}
-	return effects.ScheduleDelayedTrigger{
-		Label: "Molten Echoes — exile the token",
-		Cards: tokens,
-		Body:  effects.ExileListedCardsBody,
+		Then:       effects.WithTheTokens{Card: "Molten Echoes", Gain: []string{"haste"}, Exile: true}.Then(ctx, ctx.Controller()),
 	}.Apply(ctx)
 }

@@ -15,10 +15,10 @@ import (
 //	Sweeping Cleave {1}{R}, Instant — Adventure:
 //	"Target creature you control gains double strike until end of turn."
 //
-// The Equipment is Baseball Bat's attack trigger over the creature it is
-// attached to as the trigger resolves (CR 701.10b, DoublePowerUntilEOT: the
-// doubling is read then, and an Axe that has left names the creature it last
-// equipped, CR 608.2h); the adventure half is the "<oracle_id>#1" spec, and the engine
+// The Equipment is Baseball Bat's attack trigger. "Its" is the creature that
+// attacked, wherever the Axe is as the trigger resolves (CR 701.10b,
+// DoublePowerUntilEOT: the doubling is read then; TriggeringObjectStillHere).
+// The adventure half is the "<oracle_id>#1" spec, and the engine
 // exiles the resolved adventure with permission to cast the Equipment
 // (CR 715.3d).
 func init() {
@@ -34,11 +34,11 @@ func init() {
 				},
 				"Two-Handed Axe — double equipped creature's power until end of turn",
 				func(g *game.Game, item *game.StackItem) error {
-					host := effects.LastAttachedHost(g, item)
-					if host == nil {
+					attacker, ok := effects.TriggeringObjectStillHere(g, item)
+					if !ok {
 						return nil
 					}
-					return effects.DoublePowerUntilEOT(effects.NewContext(g, item), host.InstanceID, "Two-Handed Axe — double power")
+					return effects.DoublePowerUntilEOT(effects.NewContext(g, item), attacker, "Two-Handed Axe — double power")
 				}),
 		},
 		Activated: []effects.ActivatedAbility{effects.EquipAbility("{1}{R}")},

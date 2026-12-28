@@ -37,7 +37,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{
 			effects.Renew("{2}{B}{G}{U}", "Put two +1/+1 counters and a flying counter on target creature.",
-				effects.TargetCreature("target creature"), kheruGoldkeeperRenew),
+				effects.Beneficial(effects.TargetCreature("target creature")), kheruGoldkeeperRenew),
 		},
 	})
 }

@@ -33,15 +33,8 @@ func init() {
 				return ev.Target == source.InstanceID && ev.CardID != uuid.Nil
 			}, "Nessian Boar — that creature's controller draws a card",
 				func(g *game.Game, item *game.StackItem) error {
-					if item.Trigger == nil {
-						return nil
-					}
-					ev := item.Trigger.Event
-					controller := ev.Actor
-					if c, ok := g.LookupCardForEffect(ev.CardID); ok {
-						controller = c.Controller
-					}
-					if controller == uuid.Nil {
+					controller, ok := effects.TriggeringPermanentsController(g, item)
+					if !ok {
 						return nil
 					}
 					return effects.DrawCards{Player: controller, N: 1}.Apply(effects.NewContext(g, item))

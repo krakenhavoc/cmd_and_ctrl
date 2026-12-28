@@ -19,8 +19,8 @@ const (
 //	 or 1/5.
 //	 Morph {2}{U}"
 //
-// Primal Clay's as-enters choice (a layer 7b base power and toughness gated on
-// the word), asked a second time as it turns face up: the morph declaration
+// Primal Clay's as-enters choice (EntryForms: the size is written onto the
+// copiable values, CR 208.2b, 613.2a), asked a second time as it turns face up: the morph declaration
 // carries the same question (game.FaceDownCast.AsTurnedFaceUpChoice), put before
 // the turned-face-up event on every route up, CR 708.11. Face down it is the
 // vanilla 2/2 (CR 708.2a) and makes no choice; cast face up it asks as it enters
@@ -34,6 +34,12 @@ func init() {
 		Completeness:     effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{effects.AsTurnedFaceUpChoosing(effects.Morph("{2}{U}"), "Aquamorph Entity", aquamorphEntityTall, aquamorphEntityWide)},
 		AsEnters:         effects.ChooseOptionAsEnters("Aquamorph Entity", aquamorphEntityTall, aquamorphEntityWide),
+		EntryForms: []game.EntryForm{
+			{Word: aquamorphEntityTall, SetsPT: true, Power: 5, Toughness: 1},
+			{Word: aquamorphEntityWide, SetsPT: true, Power: 1, Toughness: 5},
+		},
+		// Read only by a permanent saved before EntryForms (#9427), which
+		// kept its word. Never removed: a restore counts the rows (#522).
 		Static: []game.StaticAbility{
 			effects.StaticWhenChosen(aquamorphEntityTall, effects.GapB53SelfBasePT(5, 1, "This creature is a 5/1.")),
 			effects.StaticWhenChosen(aquamorphEntityWide, effects.GapB53SelfBasePT(1, 5, "This creature is a 1/5.")),

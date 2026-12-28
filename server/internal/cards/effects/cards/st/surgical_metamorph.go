@@ -39,7 +39,7 @@ func init() {
 					return effects.CopyCandidates(g, self, func(game.Card) bool { return true })
 				},
 				func(_ *game.ReplacementEvent, v *game.PrintedValues, _ *game.Game, _ *game.Card) {
-					v.AddCardType("artifact")
+					v.AddCardType("Artifact")
 				}),
 		},
 	})

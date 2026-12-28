@@ -2841,6 +2841,11 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 			// (Greatest Show in the Multiverse) come in to exile.
 			err = g.payOutsideExileCostLocked(playerID, cardID, params.ExileIDs, link)
 		} else {
+			// #9535: "the exiled card's power" is its power in the
+			// graveyard, read before the payment moves it.
+			if item := g.StackMeta[cardID]; item != nil {
+				item.Paid.ExiledPowers = g.graveyardPowersLocked(params.ExileIDs)
+			}
 			err = g.payExileCardsCostToLocked(playerID, cardID, params.ExileIDs, params.commanderAnswers, link)
 		}
 		if err != nil {

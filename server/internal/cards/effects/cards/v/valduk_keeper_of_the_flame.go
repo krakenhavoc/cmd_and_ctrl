@@ -40,7 +40,7 @@ func rprB03AurasAndEquipmentAttachedToTheSource(ctx *effects.Context) int {
 	n := 0
 	if info, ok := ctx.SourcePermanent(); ok && info.Left {
 		for _, ref := range info.Attachments {
-			if c, found := ctx.Game.LookupCardForEffect(ref.ID); found && (c.IsAura() || c.HasSubtype("Equipment")) {
+			if effects.WasAttachedAs(ctx.Game, ref, "Aura") || effects.WasAttachedAs(ctx.Game, ref, "Equipment") {
 				n++
 			}
 		}

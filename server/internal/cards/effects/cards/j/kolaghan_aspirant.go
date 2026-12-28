@@ -24,14 +24,11 @@ func init() {
 			effects.On(game.EventBlock, effects.ViciousBattleragerBlocked,
 				"Kolaghan Aspirant — it deals 1 damage to the creature blocking it",
 				func(g *game.Game, item *game.StackItem) error {
-					if item.Trigger == nil || item.Trigger.Object == nil {
+					id, ok := effects.TriggeringPermanentHere(g, item)
+					if !ok {
 						return nil
 					}
-					o := item.Trigger.Object
-					if _, ok := g.PermanentForEffect(game.ObjectRef{ID: o.ID, Epoch: o.Epoch}); !ok {
-						return nil
-					}
-					return effects.DealDamage{Source: item.SourceCardID, Target: o.ID, Amount: 1}.Apply(effects.NewContext(g, item))
+					return effects.DealDamage{Source: item.SourceCardID, Target: id, Amount: 1}.Apply(effects.NewContext(g, item))
 				}),
 		},
 	})

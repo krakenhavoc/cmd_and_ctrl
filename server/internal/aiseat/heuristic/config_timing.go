@@ -112,6 +112,16 @@ type TimingConfig struct {
 	// (eot_draws.go, #6593). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-noeotdraws`.
 	HoldDrawsForEndStep bool
+	// HoldCastFuel holds an instant answer that is worth casting only for the
+	// free copy of the bot's own "first instant or sorcery each turn"
+	// payoff (Arcane Bombardment), whose trigger the end step before the
+	// bot's turn sets off as well: Aetherize with nothing attacking
+	// (cast_fuel_hold.go, #9299). It is cast now when the hand has an
+	// instant for every opposing turn's trigger and this one besides, or
+	// when the copy helps this turn and no big attack is coming. On in
+	// DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:HoldCastFuel`.
+	HoldCastFuel bool
 	// SignatureSpellWaits casts an Oathbreaker deck's instant signature
 	// spell aimed only at players, short of lethal, in the end step
 	// before the bot's turn rather than in its own turn: the spell comes
@@ -532,6 +542,8 @@ func timingDefaults(c *TimingConfig) {
 	// #6593: a draw instant is cast in the end step before the bot's
 	// turn.
 	c.HoldDrawsForEndStep = true
+	// #9299: a cast made only for Arcane Bombardment's copy waits for it.
+	c.HoldCastFuel = true
 	// #8522: an Oathbreaker's face-only signature spell waits for the
 	// end step before the bot's turn too.
 	c.SignatureSpellWaits = true
@@ -654,6 +666,7 @@ func timingBaseline(c *TimingConfig) {
 	c.HoldThroughEquip = false
 	c.HoldUpMana = false
 	c.HoldDrawsForEndStep = false
+	c.HoldCastFuel = false
 	c.SignatureSpellWaits = false
 	c.SignaturePumpAtItsAttack = false
 	c.SignatureSpellBeforeItsOathbreaker = false

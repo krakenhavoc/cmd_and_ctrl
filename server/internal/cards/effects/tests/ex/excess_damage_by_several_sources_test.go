@@ -80,3 +80,32 @@ func TestToralfDealsTheWholeExcessOfTwoSourcesOnce(t *testing.T) {
 		t.Errorf("Toralf dealt %d, want 5 (8 damage to a 3/3)", got)
 	}
 }
+
+// Band Together again: Fall of Cair Andros triggers once for the 3/3, with X
+// the whole excess.
+func TestFallOfCairAndrosTriggersOnceForTwoSourcesTogether(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	effectstest.PushCatalogPermanent(g, me.ID, "Fall of Cair Andros", "Enchantment", effectstest.FallOfCairOracle, false)
+	g1, g2 := excessTogetherGiant(g, me.ID), excessTogetherGiant(g, me.ID)
+	victim := effectstest.ApaPush(g, opp.ID, opp.ID, game.Card{Name: "Victim", TypeLine: "Creature — Bear", Power: 3, Toughness: 3})
+
+	effectstest.CastCatalogSpell(t, g, "Band Together", "Instant", excessTogetherBand, []game.TargetRef{
+		{Kind: game.TargetCard, ID: g1}, {Kind: game.TargetCard, ID: g2}, {Kind: game.TargetCard, ID: victim},
+	})
+	effectstest.PassPriorityAroundTable(t, g)
+	army := effectstest.ArmyOf(t, g, me.ID).InstanceID
+	if got := effectstest.CountersOn(g, army, game.CounterPlusOne); got != 5 {
+		t.Errorf("the Army has %d counters, want 5 (8 damage to a 3/3)", got)
+	}
+	// One placement on the Army for each trigger that resolved.
+	placed := 0
+	for _, ev := range g.Events {
+		if ev.Kind == game.EventCounterPlaced && (ev.CardID == army || ev.Target == army) {
+			placed++
+		}
+	}
+	if placed != 1 {
+		t.Errorf("Fall of Cair Andros amassed %d times, want 1", placed)
+	}
+}

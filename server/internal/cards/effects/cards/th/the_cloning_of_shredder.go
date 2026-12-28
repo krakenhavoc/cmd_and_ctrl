@@ -67,6 +67,9 @@ func init() {
 func cloningOfShredderExcept(t *game.Card) {
 	t.TypeLine = effects.WithSubtypeInAddition(effects.RemoveLegendaryFromTypeLine(t.TypeLine), "Mutant")
 	for i := range t.Faces {
+		if t.Layout == game.LayoutPrepare && i > 0 {
+			break // a prepare spell takes no exception (CR 722.3c)
+		}
 		t.Faces[i].TypeLine = effects.WithSubtypeInAddition(effects.RemoveLegendaryFromTypeLine(t.Faces[i].TypeLine), "Mutant")
 	}
 }

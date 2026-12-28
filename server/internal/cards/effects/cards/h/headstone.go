@@ -11,7 +11,7 @@ import (
 //	 Draw a card at the beginning of the next turn's upkeep."
 //
 // Moratorium Stone's graveyard exile with Gravebind's delayed draw: a CR 603.7
-// delayed trigger at the next upkeep at the table, whoever's it is, controlled
+// delayed trigger at the next turn's upkeep, whoever's it is, controlled
 // by Headstone's controller. A target that is no longer legal takes the whole
 // spell with it (CR 608.2b), the delayed draw included.
 //
@@ -31,9 +31,10 @@ func init() {
 				return err
 			}
 			return effects.ScheduleDelayedTrigger{
-				At:    game.StepUpkeep,
-				Label: "Headstone — draw a card",
-				Body:  effects.DrawOneBody,
+				At:            game.StepUpkeep,
+				AfterThisTurn: true,
+				Label:         "Headstone — draw a card",
+				Body:          effects.DrawOneBody,
 			}.Apply(ctx)
 		},
 	})

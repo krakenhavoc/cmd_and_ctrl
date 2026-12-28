@@ -73,20 +73,52 @@ type CreateTokenCopy struct {
 	Copy       uuid.UUID
 	N          int
 	Except     func(t *game.Card)
+	// AsCard says the text names the card ("target creature card in your
+	// graveyard"), not the permanent it was (TokenCopyTemplateOfCard).
+	AsCard bool
+	// Then is what the text says next about the tokens ("It gains haste.
+	// Sacrifice it at the beginning of the next end step."), WithTheTokens
+	// for the common sentences. It runs once the tokens have entered, told
+	// which did, even when a token stopped to ask a question on the way
+	// in. Never read the tokens back on the line after Apply (#9428).
+	Then game.KeyedTail
 }
 
 func (c CreateTokenCopy) Apply(ctx *Context) error {
 	if c.N <= 0 {
 		return nil
 	}
-	tmpl, ok := TokenCopyTemplate(ctx.Game, c.Copy)
+	tmpl, ok := tokenCopyTemplateFor(ctx.Game, c.Copy, c.AsCard)
 	if !ok {
 		return nil
 	}
 	if c.Except != nil {
 		c.Except(&tmpl)
 	}
-	return CreateTokenCopies(ctx, c.Controller, tmpl, c.N)
+	return CreateTokenCopiesThen(ctx, c.Controller, tmpl, c.N, c.Then)
+}
+
+func tokenCopyTemplateFor(g *game.Game, id uuid.UUID, asCard bool) (game.Card, bool) {
+	if asCard {
+		return TokenCopyTemplateOfCard(g, id)
+	}
+	return TokenCopyTemplate(g, id)
+}
+
+// CreateTokenCopiesThen is CreateTokenCopies with the rest of the effect,
+// told the tokens that entered (CreateTokenCopy.Then).
+func CreateTokenCopiesThen(ctx *Context, controller uuid.UUID, tmpl game.Card, n int, then game.KeyedTail) error {
+	if then.IsZero() {
+		return CreateTokenCopies(ctx, controller, tmpl, n)
+	}
+	if controller == uuid.Nil {
+		controller = ctx.Controller()
+	}
+	return ctx.Game.CreateTokensKeyedForEffect(game.TokenCreation{
+		Controller: controller,
+		Source:     ctx.Source(),
+		Groups:     []game.TokenGroup{{Template: CopiedToken(tmpl), Count: n}},
+	}, then)
 }
 
 // CreateTokenCopiesTogether is "for each <object>, create a token that's a
@@ -109,6 +141,8 @@ type CreateTokenCopiesTogether struct {
 	// N is how many tokens copy each original; zero means one.
 	N      int
 	Except func(t *game.Card)
+	// AsCard is CreateTokenCopy.AsCard, for every one of Copies.
+	AsCard bool
 	Then   game.KeyedTail
 }
 
@@ -123,7 +157,7 @@ func (c CreateTokenCopiesTogether) Apply(ctx *Context) error {
 	}
 	groups := make([]game.TokenGroup, 0, len(c.Copies))
 	for _, id := range c.Copies {
-		tmpl, ok := TokenCopyTemplate(ctx.Game, id)
+		tmpl, ok := tokenCopyTemplateFor(ctx.Game, id, c.AsCard)
 		if !ok {
 			continue
 		}
@@ -319,89 +353,55 @@ func TokenCopyTemplate(g *game.Game, cardID uuid.UUID) (game.Card, bool) {
 	return TokenCopyTemplateFromCard(src), true
 }
 
-// tokenCopyTemplateFromCard is TokenCopyTemplate's body over a card already
-// chosen as the copy source: the template carrying its copiable values.
+// TokenCopyTemplateFromCard is TokenCopyTemplate's body over a card already
+// chosen as the copy source: a token with every copiable value the card has
+// (game.CopiableValuesOf), a flip card's other half, a preparation card's
+// prepare spell (CR 722.2b) and a starting loyalty a copy effect set (CR
+// 707.9b) among them (#9426).
 func TokenCopyTemplateFromCard(src game.Card) game.Card {
-	out := game.Card{
-		Name:               src.Name,
-		ScryfallID:         src.ScryfallID,
-		OracleID:           src.OracleID,
-		TypeLine:           tokenTypeLine(src.TypeLine),
-		Power:              src.Power,
-		Toughness:          src.Toughness,
-		VariableToughness:  src.VariableToughness,
-		PTCDADropped:       src.PTCDADropped,
-		ManaCost:           src.ManaCost,
-		Colors:             append([]string(nil), src.Colors...),
-		ProducedMana:       append([]string(nil), src.ProducedMana...),
-		Keywords:           append([]string(nil), src.Keywords...),
-		ManaAbilities:      append([]game.ManaAbilityShape(nil), src.ManaAbilities...),
-		ActivatedAbilities: append([]game.ActivatedAbilityShape(nil), src.ActivatedAbilities...),
-		// CR 707.9a: an ability an earlier copy effect granted is part of
-		// the copiable values, so a token copy of that copy has it too.
-		GrantedAbilities: append([]string(nil), src.GrantedAbilities...),
-		// CR 707.9b: and so is a keyword an earlier copy exception took
-		// away (#5675).
-		LostKeywords: append([]string(nil), src.LostKeywords...),
-		// S8-23, CR 707.9b: and so is an own ability an earlier copy
-		// exception left out.
-		CopyLostAbilities: append([]game.OwnAbilityRemoval(nil), src.CopyLostAbilities...),
-	}
-	if src.OracleID == "" && src.TokenKey != "" {
-		// A copy of a TOKEN (CR 707.2) takes the token's catalog
-		// identity: with no oracle ID the key is the only thing its
-		// abilities are found by.
-		out.TokenKey = src.TokenKey
-		out.PrintedPTKnown = src.PrintedPTKnown
-	}
-	if src.Layout == game.LayoutTransform && len(src.Faces) == 2 {
+	v := game.CopiableValuesOf(src)
+	switch {
+	case src.Layout == game.LayoutTransform && len(src.Faces) == 2:
 		// CR 707.8a, ADR 0185: a token copy of a transforming permanent
 		// or card, a token or a real card, is a transforming token with
 		// both faces, entering with whichever face the original shows
-		// and none of its counters (not copiable). Each face carries the
-		// Token supertype, or a transform would turn the token into a
-		// card.
-		out.Layout = src.Layout
-		out.Faces = game.CopiableValuesOf(src).Clone().Faces
-		for i := range out.Faces {
-			out.Faces[i].TypeLine = tokenTypeLine(out.Faces[i].TypeLine)
-		}
-		out.ActiveFace = src.ActiveFace
-	} else if game.HasSharedTypeLine(src) {
+		// and none of its counters (not copiable).
+	case game.HasSharedTypeLine(src):
 		// CR 709.5, ADR 0103: which half a characteristic is in is part
-		// of a Room's copiable values, so the token has both halves, each
-		// with the Token supertype. It enters with both doors locked
-		// (CR 709.5d) and its controller can unlock them.
-		out.Layout = src.Layout
-		out.Faces = game.CopiableValuesOf(src).Faces
-		for i := range out.Faces {
-			out.Faces[i].TypeLine = tokenTypeLine(out.Faces[i].TypeLine)
-		}
-		out.ColorCDADropped = src.ColorCDADropped
-	} else if sv := game.SingleFacedCopiableValuesOf(src); sv.OracleID != src.OracleID || sv.TokenKey != src.TokenKey {
-		// A token copy of the back face of a modal double-faced
-		// permanent is single-faced (CR 707.8) but keeps that face's
-		// catalog entry.
-		if sv.OracleID != "" {
-			out.OracleID = sv.OracleID
-		} else {
-			out.TokenKey = sv.TokenKey
-		}
+		// of a Room's copiable values, so the token has both halves. It
+		// enters with both doors locked (CR 709.5d) and its controller can
+		// unlock them.
+	case src.Layout == game.LayoutSplit, src.Layout == game.LayoutMeld:
+		// A token can't be melded (CR 701.42b).
+		v.Layout, v.Faces, v.ActiveFace = "", nil, 0
+	default:
+		// A token copy of the back face of a modal double-faced permanent
+		// is single-faced (CR 707.8) but keeps that face's catalog entry.
+		v = game.SingleFacedCopiableValuesOf(src)
 	}
+	out := game.TokenOfCopiableValues(v)
+	out.ManaAbilities = append([]game.ManaAbilityShape(nil), src.ManaAbilities...)
+	out.ActivatedAbilities = append([]game.ActivatedAbilityShape(nil), src.ActivatedAbilities...)
 	return out
 }
 
-// tokenTypeLine prepends the "Token" supertype to a printed type
-// line. Already-tokenised lines are returned unchanged so a copy of
-// a token stays a single "Token".
-func tokenTypeLine(printed string) string {
-	if printed == "" {
-		return "Token"
+// TokenCopyTemplateOfCard is TokenCopyTemplate for text that names a CARD:
+// "a copy of target creature card in your graveyard", "a copy of that card".
+// A card in a graveyard, a library or exile is a new object (CR 400.7) and is
+// copied as the card it is there, with its front face's characteristics only
+// (CR 712.8a), even when it left the battlefield this turn: a Clone that died
+// as a Dragon is copied as Clone. TokenCopyTemplate would read the permanent
+// it was, which is right for "a copy of that creature" (CR 608.2h). A
+// permanent is copied by its copiable values either way (#9424).
+func TokenCopyTemplateOfCard(g *game.Game, cardID uuid.UUID) (game.Card, bool) {
+	if z := g.FindCardZoneForEffect(cardID); z == nil || z.Kind == game.ZoneBattlefield {
+		return TokenCopyTemplate(g, cardID)
 	}
-	if ContainsFoldASCII(printed, "token") {
-		return printed
+	src, ok := g.LookupCardForEffect(cardID)
+	if !ok {
+		return game.Card{}, false
 	}
-	return "Token " + printed
+	return TokenCopyTemplateFromCard(src), true
 }
 
 // retypedTypeLine rebuilds a type line with its subtypes REPLACED by

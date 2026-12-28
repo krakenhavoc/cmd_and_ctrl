@@ -22,8 +22,8 @@ func init() {
 		Name:         "Boros Reckoner",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.Cmdr2B08EnrageTrigger("Boros Reckoner — it deals that much damage to any target", effects.DamagedCreatureReflectsChosenAmount),
-				effects.TargetAny()),
+			effects.TriggerWithPurpose(effects.Targeting(effects.Cmdr2B08EnrageTrigger("Boros Reckoner — it deals that much damage to any target", effects.DamagedCreatureReflectsChosenAmount),
+				effects.TargetAny()), effects.ForTargets(effects.ThatMuchDamageToTarget(0))), // #9418
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{R/W}: This creature gains first strike until end of turn.",

@@ -59,6 +59,10 @@ func (p *Policy) chargeOwnCastLife(st *state, m legal.Move, v float64, reason st
 func (p *Policy) dearOwnCastLife(st *state, m legal.Move) bool {
 	// #8273: with what an opponent's Kaervek may take (cast_punisher.go).
 	// #9045: and what its targets' triggers take (target_punish.go).
+	// #9415: or a creature that is its last life (entry_punisher.go).
+	if p.entryPunishLethal(st, m) {
+		return true
+	}
 	n := p.ownCastLifeLoss(st, m) + p.castPunishLoss(st, m) + p.targetPunishLoss(st, m)
 	return n > 0 && (st.myEval == nil || st.myEval.Life-n <= st.w.DangerLife)
 }

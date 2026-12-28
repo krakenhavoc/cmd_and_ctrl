@@ -1935,7 +1935,8 @@ func (g *Game) counterAbilityLocked(abilityID uuid.UUID) error {
 		return ErrCardNotOnStack
 	}
 	source, controller, label := item.SourceCardID, item.Controller, item.Label
-	g.rememberLeavingVisitLocked(item)
+	// #9429, CR 608.2h: for "copy that ability", which doesn't target it.
+	g.rememberAbilityLocked(item)
 	delete(g.StackMeta, abilityID)
 	g.recomputeSplitSecondLocked()
 	// #1211: the event shape events.go documents — Source is THE

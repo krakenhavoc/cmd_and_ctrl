@@ -20,7 +20,7 @@ func MorReinforce(n int, cost, label string) ActivatedAbility {
 		Purpose: game.Purpose{Answers: game.AnswerPump},
 		Cost:    Plus(ManaCost(cost), DiscardThis()),
 		Zones:   []game.ZoneKind{game.ZoneHand},
-		Targets: TargetCreature("target creature"),
+		Targets: Beneficial(TargetCreature("target creature")),
 		Effect:  RenewCountersOnTarget(game.CounterPlusOne, n),
 	}
 }

@@ -58,6 +58,12 @@ export const PILE_CHROME_H = 168;
 /** One pending-trigger row under the pile, and the group's heading. */
 export const PILE_PENDING_ROW_H = 24;
 export const PILE_PENDING_HEAD_H = 22;
+/**
+ * The pending triggers the group shows at once. A big board can have a
+ * hundred waiting; listed in full they ran the pile down the whole table
+ * and off its foot, over every board. StackLanePile sizes its list by it.
+ */
+export const PILE_PENDING_ROWS_MAX = 8;
 
 /** How many lower items peek out above the top card, and how many are hidden. */
 export interface PileDepth {
@@ -71,9 +77,13 @@ export function pileDepth(stackCount: number): PileDepth {
   return { peeking, more: lower - peeking };
 }
 
-/** The height the pending-trigger group adds under the pile. */
+/**
+ * The height the pending-trigger group adds under the pile. Past
+ * PILE_PENDING_ROWS_MAX triggers the group scrolls and grows no taller.
+ */
 export function pendingHeight(pendingCount: number): number {
-  return pendingCount > 0 ? PILE_PENDING_HEAD_H + pendingCount * PILE_PENDING_ROW_H : 0;
+  const rows = Math.min(pendingCount, PILE_PENDING_ROWS_MAX);
+  return rows > 0 ? PILE_PENDING_HEAD_H + rows * PILE_PENDING_ROW_H : 0;
 }
 
 /** The vertical band the pile may occupy, in board pixels. */

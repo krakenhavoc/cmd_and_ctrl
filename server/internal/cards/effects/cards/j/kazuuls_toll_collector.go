@@ -34,7 +34,7 @@ func init() {
 				if !ok {
 					return nil
 				}
-				return g.AttachForEffect(equip.ID, game.TargetRef{Kind: game.TargetCard, ID: ctx.Source()})
+				return effects.AttachToThis(g, item, equip.ID)
 			},
 		}},
 	})

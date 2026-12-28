@@ -18,7 +18,7 @@ import (
 // resolution the activator is marked a knower of one card in that
 // hand ("look at", not "reveal" — Gitaxian Probe's posture, so the
 // rest of the table learns nothing), and a CR 603.7 delayed trigger
-// is scheduled for the very next upkeep at the table, whoever's it
+// is scheduled for the next turn's upkeep, whoever's it
 // is (Arcane Denial's "the next turn's upkeep"). The draw goes on
 // the stack when that upkeep begins, so it can be responded to, and
 // it is controlled by the Bauble's controller (CR 603.7d).
@@ -43,9 +43,10 @@ func init() {
 					}
 				}
 				return effects.ScheduleDelayedTrigger{
-					At:    game.StepUpkeep,
-					Label: "Urza's Bauble — draw a card",
-					Body:  effects.DrawOneBody,
+					At:            game.StepUpkeep,
+					AfterThisTurn: true,
+					Label:         "Urza's Bauble — draw a card",
+					Body:          effects.DrawOneBody,
 				}.Apply(ctx)
 			},
 		}},

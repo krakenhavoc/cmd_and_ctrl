@@ -65,18 +65,7 @@ func siegeGangLieutenantGoblins(g *game.Game, item *game.StackItem) error {
 		return nil
 	}
 	ctx := effects.NewContext(g, item)
-	cursor := effects.B25LastEventSeq(g)
-	if err := (effects.CreateToken{Template: effects.RedGoblinToken(), N: 2}).Apply(ctx); err != nil {
-		return err
-	}
-	for _, id := range effects.B27TokensCreatedByAfter(g, item.Controller, cursor) {
-		if err := (effects.GrantKeywordUntilEOT{
-			Target:   id,
-			Keywords: []string{"haste"},
-			Label:    "Siege-Gang Lieutenant — the Goblins gain haste",
-		}).Apply(ctx); err != nil {
-			return err
-		}
-	}
-	return nil
+	return effects.CreateToken{Template: effects.RedGoblinToken(), N: 2,
+		Then: effects.WithTheTokens{Card: "Siege-Gang Lieutenant", Gain: []string{"haste"}, UntilEOT: true}.Then(ctx, item.Controller),
+	}.Apply(ctx)
 }

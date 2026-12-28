@@ -38,6 +38,10 @@ type CardDef struct {
 	// manaCostForValue for a card in a graveyard. Zero for every other
 	// card.
 	GraveyardManaValue int
+	// EntryForms are the forms the card's own "as this creature enters, it
+	// becomes your choice of ..." clause offers, by the word that chooses
+	// each (entry_form.go, CR 208.2b). Nil for every other card.
+	EntryForms []EntryForm
 	// Resolve runs the card's OnResolve; nil when it has none.
 	Resolve func(g *Game, item *StackItem) error
 	// ResumeResolve runs the card's OnResolve steps from the position

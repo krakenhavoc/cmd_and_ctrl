@@ -45,7 +45,7 @@ func init() {
 			Condition: func(g *game.Game, controller, _ uuid.UUID) bool {
 				return g.EnteredWithCardTypeThisTurn(controller, "creature") >= 2
 			},
-			Targets: effects.TargetCreature("target creature"),
+			Targets: effects.Beneficial(effects.TargetCreature("target creature")),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				t, ok := ctx.ClauseTarget(0)

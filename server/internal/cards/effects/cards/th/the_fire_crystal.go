@@ -61,21 +61,10 @@ func theFireCrystalCopyAndSacrifice(g *game.Game, item *game.StackItem) error {
 	if copyOf == uuid.Nil {
 		return nil
 	}
-	cursor := effects.B25LastEventSeq(g)
-	if err := (effects.CreateTokenCopy{
+	return effects.CreateTokenCopy{
 		Controller: item.Controller,
 		Copy:       copyOf,
 		N:          1,
-	}).Apply(ctx); err != nil {
-		return err
-	}
-	tokens := effects.B27TokensCreatedByAfter(g, item.Controller, cursor)
-	if len(tokens) == 0 {
-		return nil
-	}
-	return effects.ScheduleDelayedTrigger{
-		Label: "The Fire Crystal — sacrifice the token",
-		Cards: tokens,
-		Body:  effects.SacrificeListedCardsBody,
+		Then:       effects.WithTheTokens{Card: "The Fire Crystal", Sacrifice: true}.Then(ctx, item.Controller),
 	}.Apply(ctx)
 }

@@ -52,7 +52,7 @@ func init() {
 			Label:   "{R}{R}: This creature and another target creature each get +1/+0 until end of turn.",
 			Purpose: game.Purpose{Answers: game.AnswerPump},
 			Cost:    effects.ManaCost("{R}{R}"),
-			Targets: effects.Another(effects.TargetCreature("another target creature")),
+			Targets: effects.Beneficial(effects.Another(effects.TargetCreature("another target creature"))),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				if err := (effects.BoostUntilEOT{Target: ctx.Source(), Power: 1, Label: "Deadly Dancer — +1/+0"}).Apply(ctx); err != nil {

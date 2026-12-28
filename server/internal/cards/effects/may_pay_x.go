@@ -101,7 +101,8 @@ func XAsHighAsYouCan(_ *Context, ceiling int) int { return ceiling }
 // created" trigger fires once.
 //
 // Tail runs with every token made, also when there is nothing to attack
-// (CR 508.4a: they are made, not attacking). It is a registered tail
+// (CR 508.4a: they are made, not attacking), as for a controller who is not
+// an attacking player (CR 506.3b, nothing is asked). It is a registered tail
 // (AttackingTokensThen, #4294) and the split between the things to attack
 // is plain data (game.AttackSplit), so a table waiting on one of the
 // questions is a restore point. A card whose rest reads the asking item
@@ -147,8 +148,11 @@ func (c CreateTokensAttackingYourChoice) Apply(ctx *Context) error {
 		controller = ctx.Controller()
 	}
 	var targets []uuid.UUID
-	for _, ref := range ctx.Game.AttackTargetsForEffect(controller) {
-		targets = append(targets, ref.ID)
+	// CR 506.3b: only an attacking player's tokens can be attacking.
+	if ctx.Game.IsActiveTeamPlayerLocked(controller) {
+		for _, ref := range ctx.Game.AttackTargetsForEffect(controller) {
+			targets = append(targets, ref.ID)
+		}
 	}
 	if i := slices.Index(targets, c.Prefer); i > 0 {
 		targets = append([]uuid.UUID{c.Prefer}, slices.Delete(targets, i, i+1)...)

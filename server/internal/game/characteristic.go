@@ -167,18 +167,30 @@ type Characteristic struct {
 	// is that place, and game.CatalogAbilityKey is the accessor that
 	// reads it.
 	//
-	// Timestamps (CR 613.6) do not need a second field. Printed
+	// Timestamps (CR 613.7) are not needed to read it. Printed
 	// abilities are part of the object and are removed by any
 	// removal effect that applies to it, whenever either arrived;
 	// granted KEYWORDS ride in `Abilities` and are governed by the
 	// layer-6 bucket's timestamp sort, which clears the slice in the
-	// removal's slot and lets a later grant append after it.
+	// removal's slot and lets a later grant append after it. The one
+	// exception is a granted WARD, which is never written onto the
+	// creature, so the sort can't order it: AbilitiesRemovedAt below
+	// is for that.
 	//
 	// Since ADR 0093 it means "its OWN abilities are gone" — printed,
 	// copy-granted (CR 707.9a) and token-template — and not "it has no
 	// abilities": a layer-6 grant sorted after the removal survives in
 	// GrantedAbilities below, and every reader keeps that half.
 	AbilitiesRemoved bool
+
+	// AbilitiesRemovedAt is the CR 613.7 timestamp of the latest LAYER-6
+	// removal that applied to this object, 0 for none. Only
+	// GrantLostToAbilityRemovalForEffect reads it (#9402). A layer-4
+	// removal (CR 305.7) is not recorded: it applies before every grant.
+	// Bookkeeping of the layer pass, not a characteristic, so the CR 613.8
+	// probe ignores it (sameCharacteristic) and it is never serialized: a
+	// restore recomputes the layers, and this with them.
+	AbilitiesRemovedAt int64 `json:"-"`
 
 	// IntrinsicLandManaRemoved records that a layer-6 effect took away the
 	// mana abilities a land's basic land types give it (CR 305.6), as

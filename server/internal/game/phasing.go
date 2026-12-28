@@ -246,6 +246,14 @@ func (g *Game) phaseOutLocked(source uuid.UUID, ids []uuid.UUID, opts phaseOutOp
 	if len(order) == 0 {
 		return
 	}
+	// CR 608.2h, 702.26b: an ability already on the stack cannot see the
+	// permanent any more, so it reads it as it last existed. The same
+	// record a battlefield exit writes, for the whole set before any of it
+	// moves, so a host still names what was attached to it. phaseInLocked
+	// forgets it again.
+	for _, id := range order {
+		g.rememberDepartingPermanentLocked(id)
+	}
 	moved := make([]uuid.UUID, 0, len(order))
 	for _, id := range order {
 		idx := findCardOnBattlefield(g, id)
@@ -275,7 +283,9 @@ func (g *Game) phaseOutLocked(source uuid.UUID, ids []uuid.UUID, opts phaseOutOp
 		c.PhaseInLockedBy = opts.LockedBy
 		c.PhaseInOnPlaneswalk = opts.UntilPlaneswalk
 		c.PhaseInOnVisitRollBy, c.PhaseInOnVisitRollAtMost = opts.UntilVisitRollBy, opts.UntilVisitRollAtMost
-		c.TapOnPhaseIn = opts.TapOnPhaseIn
+		// "Tap that CREATURE as it phases in": not the Auras and Equipment
+		// that went with it (CR 702.26g).
+		c.TapOnPhaseIn = opts.TapOnPhaseIn && !indirect[id]
 		// The layer cache is a battlefield-only cache and this object
 		// is leaving the battlefield SLICE. Nilled here rather than in
 		// the listener for the reason the transform arm of
@@ -372,6 +382,9 @@ func (g *Game) phaseInLocked(ids []uuid.UUID) []uuid.UUID {
 		c.effective = nil
 		g.PhasedOut.Cards = append(g.PhasedOut.Cards[:idx], g.PhasedOut.Cards[idx+1:]...)
 		g.Battlefield.Cards = append(g.Battlefield.Cards, c)
+		// The same object is back (CR 702.26d), so there is nothing "last
+		// known" about it: every read is of the live permanent again.
+		g.forgetPhasedOutRecordLocked(ObjectRef{ID: id, Epoch: c.ObjectEpoch})
 		actors[id] = c.Controller
 		moved = append(moved, id)
 	}
@@ -495,7 +508,10 @@ func (g *Game) performPhasingLocked(activePlayer uuid.UUID) {
 	if g.PhasedOut != nil {
 		for i := range g.PhasedOut.Cards {
 			c := &g.PhasedOut.Cards[i]
-			if c.PhasedOutBy != activePlayer {
+			// uuid.Nil: the player it phased out under has left the game
+			// and their turn would have begun, so any player's untap step
+			// is the one (CR 702.26n, releasePhasedOutOfDepartedLocked).
+			if c.PhasedOutBy != activePlayer && c.PhasedOutBy != uuid.Nil {
 				continue
 			}
 			// CR 702.26g: an attachment that phased out indirectly
@@ -543,6 +559,28 @@ func (g *Game) performPhasingLocked(activePlayer uuid.UUID) {
 	g.phaseOutLocked(uuid.Nil, out, phaseOutOptions{})
 }
 
+// releasePhasedOutOfDepartedLocked is CR 702.26n: a permanent that
+// phased out under a player who has since left the game "phases in during
+// the next untap step after that player's next turn would have begun".
+// Called as that turn would have begun. It makes the permanent due at
+// whichever untap step comes next by clearing PhasedOutBy, which survives
+// a skipped untap step and a restore.
+//
+// What comes back is the other players' own: the departed player's cards
+// left with them (CR 702.26k), and their control effects ended.
+//
+// Caller must hold g.mu in write mode.
+func (g *Game) releasePhasedOutOfDepartedLocked(playerID uuid.UUID) {
+	if g.PhasedOut == nil {
+		return
+	}
+	for i := range g.PhasedOut.Cards {
+		if c := &g.PhasedOut.Cards[i]; c.PhasedOutBy == playerID {
+			c.PhasedOutBy = uuid.Nil
+		}
+	}
+}
+
 // withIndirectlyPhasedAttachmentsLocked grows a phase-in set by the
 // attachments that phased out with each of its members (CR 702.26g),
 // transitively. The mirror of phaseOutSetLocked, over g.PhasedOut.
@@ -584,6 +622,16 @@ func (g *Game) withIndirectlyPhasedAttachmentsLocked(ids []uuid.UUID) []uuid.UUI
 	return out
 }
 
+// onBattlefieldOrPhasedOutLocked reports whether the permanent `id` has
+// not left the battlefield, phased in or out (CR 702.26d). A permanent
+// blinked out of exile comes back with a new instance ID, so it is not
+// mistaken for the one that left.
+//
+// Caller must hold g.mu.
+func (g *Game) onBattlefieldOrPhasedOutLocked(id uuid.UUID) bool {
+	return findCardOnBattlefield(g, id) >= 0 || g.IsPhasedOutForEffect(id)
+}
+
 // sweepPhaseInLocksLocked phases in every permanent whose "until ~
 // leaves the battlefield" duration has ended — Oubliette destroyed,
 // Out of Time's last time counter removed.
@@ -612,7 +660,9 @@ func (g *Game) sweepPhaseInLocksLocked() bool {
 		if c.PhaseInLockedBy == uuid.Nil {
 			continue
 		}
-		if findCardOnBattlefield(g, c.PhaseInLockedBy) >= 0 {
+		// Phasing out is not leaving the battlefield (CR 702.26d), so an
+		// Oubliette that is itself phased out has not let go.
+		if g.onBattlefieldOrPhasedOutLocked(c.PhaseInLockedBy) {
 			continue
 		}
 		ready = append(ready, c.InstanceID)
@@ -748,10 +798,16 @@ func (g *Game) PhaseOutForEffect(source uuid.UUID, ids ...uuid.UUID) error {
 // whose presence is the duration; `tapOnPhaseIn` is Oubliette's "Tap
 // that creature as it phases in this way".
 //
+// Nothing phases out when `until` has already left the battlefield: the
+// duration is over before it starts, and both cards' rulings say so.
+//
 // Caller must hold g.mu.
 func (g *Game) PhaseOutUntilLeavesForEffect(source, until uuid.UUID, tapOnPhaseIn bool, ids ...uuid.UUID) error {
 	if until == uuid.Nil {
 		return ErrInvalidParam
+	}
+	if !g.onBattlefieldOrPhasedOutLocked(until) {
+		return nil
 	}
 	g.phaseOutLocked(source, ids, phaseOutOptions{LockedBy: until, TapOnPhaseIn: tapOnPhaseIn})
 	return nil

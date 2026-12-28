@@ -737,7 +737,6 @@
 </script>
 
 <!-- ADR 0076 §2.5: a pointer-only hover signal for the tutorial; not a control. -->
-<!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
   bind:this={handEl}
   class="hand"
@@ -746,7 +745,9 @@
   class:reordering
   class:scroll={fit.scroll}
   style:--hand-overlap={overlap}
+  role={isSelf ? "region" : undefined}
   aria-label={isSelf ? L.yourHand : "opponent hand"}
+  data-area={isSelf ? "" : undefined}
   onpointerenter={isSelf ? () => tutorialEmit("hand-hovered") : undefined}
 >
   <!-- ADR 0105 §2 (sub-PR 4): a hand card's pips (a star for

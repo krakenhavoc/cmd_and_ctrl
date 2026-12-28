@@ -29,7 +29,7 @@ func init() {
 				return effects.AttackDeclared(ev, source)
 			}, "Sibilant Spirit — defending player may draw a card",
 				func(g *game.Game, item *game.StackItem) error {
-					defender := g.DefendingPlayerForAttackerForEffect(item.SourceCardID)
+					defender := effects.DefendingPlayerOfThis(g, item)
 					if g.PlayerByIDForEffect(defender) == nil {
 						return nil
 					}

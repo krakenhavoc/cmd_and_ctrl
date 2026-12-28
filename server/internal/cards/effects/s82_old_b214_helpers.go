@@ -11,7 +11,7 @@ import (
 // OldB214DestroyAttachedEquipmentBody is Corrosive Ooze's delayed trigger at
 // end of combat: destroy every Equipment attached, as the trigger resolves, to
 // the creature the item names.
-var OldB214DestroyAttachedEquipmentBody = game.SimpleDelayedBody("s82-old-b214/destroy-attached-equipment", oldB214DestroyAttachedEquipment)
+var OldB214DestroyAttachedEquipmentBody = game.SimpleDelayedBody("s82-old-b214/destroy-attached-equipment", oldB214DestroyAttachedEquipment).PinsCards(game.ZoneBattlefield)
 
 func oldB214DestroyAttachedEquipment(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)

@@ -29,7 +29,7 @@ func init() {
 			Label:   "{2}, {T}: Target creature gets +1/+1 for as long as this artifact remains tapped.",
 			Purpose: game.Purpose{Answers: game.AnswerPump},
 			Cost:    effects.Plus(effects.ManaCost("{2}"), effects.TapCost()),
-			Targets: effects.TargetCreature("target creature"),
+			Targets: effects.Beneficial(effects.TargetCreature("target creature")),
 			Effect:  effects.TargetGetsWhileThisRemainsTapped("Tawnos's Weaponry — +1/+1 while tapped", game.ModifyPTMod(1, 1)),
 		}},
 	})

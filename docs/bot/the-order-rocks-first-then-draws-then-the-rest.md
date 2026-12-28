@@ -43,6 +43,19 @@ six instants and sorceries in its graveyard, Chain Reaction among them, and
 it never cast the Ponder in its hand. `heuristic-without:PriceGraveyardCopyCasts`
 turns it off; `BaselineConfig` leaves it off.
 
+**An instant answer worth casting only for that copy waits** (#9299,
+`Config.HoldCastFuel`, on, `cast_fuel_hold.go`). Every player's turn has a
+first spell, so the end step before the bot's turn makes the same copy, and
+until then Aetherize can still answer an attack. It goes at once when the hand
+has more such instants than there are opposing turns left to cast them in, when
+the bot can't cast in those turns, when its cleanup would discard the card or
+the stack is taking Bombardment, and when the copy would probably help this turn
+(most of the graveyard draws, finds a card or makes mana, with mana or a land
+drop left to use it) and the opponents' creatures can't take half its life. An
+instant that answers nothing is not held. `heuristic-without:HoldCastFuel` turns
+it off; `BaselineConfig` leaves it off.
+[Measurements](../bot-measurements/9299-cast-fuel-waits.md).
+
 **A draw for the land drop goes before a cast it can pay for** (#7654,
 `Config.DrawForLandFirst`, on, `draw_for_land.go`). With a land drop left
 and no land in hand, the bot may have a draw spell and another cast that

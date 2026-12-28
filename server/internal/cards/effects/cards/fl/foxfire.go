@@ -13,7 +13,7 @@ import (
 //	 Draw a card at the beginning of the next turn's upkeep."
 //
 // ADR 0108 §7, Delivery PR 7 (#1904): Maze of Ith's effect as a spell,
-// then Gravebind's delayed draw at the next upkeep, whoever's turn it is
+// then Gravebind's delayed draw at the next turn's upkeep, whoever's turn it is
 // (CR 603.7). The draw is scheduled even if the creature has gone: the
 // spell resolves as long as one target is legal, and with one target an
 // illegal one means it doesn't resolve at all (CR 608.2b).
@@ -31,9 +31,10 @@ func init() {
 				return err
 			}
 			return effects.ScheduleDelayedTrigger{
-				At:    game.StepUpkeep,
-				Label: "Foxfire — draw a card",
-				Body:  effects.DrawOneBody,
+				At:            game.StepUpkeep,
+				AfterThisTurn: true,
+				Label:         "Foxfire — draw a card",
+				Body:          effects.DrawOneBody,
 			}.Apply(ctx)
 		},
 	})

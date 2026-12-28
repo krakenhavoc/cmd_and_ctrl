@@ -45,7 +45,7 @@ func init() {
 			{
 				Label:   "−2: Put two +1/+1 counters on target creature. It becomes an Angel in addition to its other types and gains flying.",
 				Cost:    effects.LoyaltyCost(-2),
-				Targets: effects.TargetCreature("target creature"),
+				Targets: effects.Beneficial(effects.TargetCreature("target creature")),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					for _, t := range ctx.LegalTargets() {

@@ -659,14 +659,14 @@ func TestB41AetherTunnelPumpsAndUnblocksItsHost(t *testing.T) {
 	effectstest.AssertRestrictions(t, g, bear, game.CantBeBlocked)
 }
 
-func TestB41CanopyCoverGrantsHexproofAndNotEvasion(t *testing.T) {
+func TestB41CanopyCoverIsNeitherHexproofNorEvasion(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	me := g.Seats[0]
 	bear := effectstest.B12Creature(g, me.ID, "Bear", "Creature — Bear", 2, 2)
 	effectstest.CastCatalogSpell(t, g, "Canopy Cover", "Enchantment — Aura", effectstest.B41CanopyCoverOracle, effectstest.CardRefs(bear))
 	effectstest.PassPriorityAroundTable(t, g)
-	if !effectstest.HasEffectiveKeyword(t, g, bear, "hexproof") {
-		t.Error("CR 702.11b — \"can't be the target of spells or abilities your opponents control\" IS hexproof")
+	if effectstest.HasEffectiveKeyword(t, g, bear, "hexproof") {
+		t.Error("the Aura bars its controller's opponents itself; it grants no hexproof (CR 702.11b's \"your\" is the creature's controller)")
 	}
 	// The declared caveat: the conditional block restriction is not
 	// modelled, so nothing is set. A test pins the caveat so it cannot

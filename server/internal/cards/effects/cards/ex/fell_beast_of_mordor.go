@@ -41,12 +41,7 @@ func init() {
 
 // fellBeastDrain is the trigger body: X is the +1/+1 counters on the source.
 func fellBeastDrain(g *game.Game, item *game.StackItem) error {
-	x := 0
-	if c, ok := g.LookupCardForEffect(item.SourceCardID); ok && effects.OnBattlefield(g, item.SourceCardID) {
-		x = c.Counters[game.CounterPlusOne]
-	} else {
-		x = g.LastKnownCountersForEffect(item.SourceCardID)[game.CounterPlusOne]
-	}
+	x := effects.SourceCounters(effects.NewContext(g, item), game.CounterPlusOne)
 	if x <= 0 {
 		return nil
 	}

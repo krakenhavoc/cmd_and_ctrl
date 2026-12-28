@@ -43,7 +43,7 @@ func init() {
 			Key:     "Sigarda's Aid — attach that Equipment to target creature you control",
 			Targets: effects.TargetCreature("target creature you control", effects.YouControl()),
 			Effect: func(g *game.Game, item *game.StackItem) error {
-				return effects.HammerOfNazahnAttachEnteringEquipment(g, item, item.Trigger.Event.CardID)
+				return effects.HammerOfNazahnAttachEnteringEquipment(g, item)
 			},
 			OptionalPrompt: &game.TriggerOptionalPrompt{
 				Question: "Sigarda's Aid — attach that Equipment to target creature you control?",

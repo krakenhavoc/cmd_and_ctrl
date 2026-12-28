@@ -30,10 +30,20 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // graveyardCopyPayoff is what casting card adds through the bot's own
 // GraveyardCopy cast payoffs. Zero with the switch off.
 func (p *Policy) graveyardCopyPayoff(st *state, card *protocol.CardView) float64 {
-	if !p.cfg.PriceGraveyardCopyCasts || card == nil || st.seat == nil {
+	n := len(p.graveyardCopySources(st, card))
+	if n == 0 {
 		return 0
 	}
-	var v float64
+	return float64(n) * p.randomGraveyardCopyValue(st, card)
+}
+
+// graveyardCopySources are the bot's own permanents whose GraveyardCopy
+// cast payoff casting card sets off now, one entry for each row.
+func (p *Policy) graveyardCopySources(st *state, card *protocol.CardView) []*protocol.CardView {
+	if !p.cfg.PriceGraveyardCopyCasts || card == nil || st.seat == nil {
+		return nil
+	}
+	var out []*protocol.CardView
 	for _, b := range st.bf {
 		if b.Controller != st.me {
 			continue
@@ -50,10 +60,10 @@ func (p *Policy) graveyardCopyPayoff(st *state, card *protocol.CardView) float64
 			if pay.FirstEachTurn && st.castPayoffSpentThisTurn(b, card) {
 				continue
 			}
-			v += p.randomGraveyardCopyValue(st, card)
+			out = append(out, b)
 		}
 	}
-	return v
+	return out
 }
 
 // castPayoffSpentThisTurn reports whether the log shows source b

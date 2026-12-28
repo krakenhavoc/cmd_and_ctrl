@@ -41,6 +41,17 @@ describe("followUntilStill", () => {
     expect(frames(1000)).toBeLessThan(30);
   });
 
+  it("waits by the clock when frames are slow", () => {
+    let now = 0;
+    vi.spyOn(performance, "now").mockImplementation(() => now);
+    const measure = vi.fn(() => ((now += 80), [100]));
+    followUntilStill(measure);
+    frames(1000);
+    // The first look, then five still frames: 400ms, not fifteen (1.2s).
+    expect(measure).toHaveBeenCalledTimes(6);
+    vi.restoreAllMocks();
+  });
+
   it("gives up on something that never stops moving", () => {
     let x = 0;
     followUntilStill(() => [(x += 10)]);

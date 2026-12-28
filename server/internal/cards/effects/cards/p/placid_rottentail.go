@@ -31,7 +31,7 @@ func init() {
 			Cost:         effects.Plus(effects.ManaCost("{2}{G}"), effects.ExileThis()),
 			Zones:        []game.ZoneKind{game.ZoneGraveyard},
 			SorcerySpeed: true,
-			Targets:      effects.TargetCreature("target creature"),
+			Targets:      effects.Beneficial(effects.TargetCreature("target creature")),
 			Effect:       effects.RenewCountersOnTarget(game.CounterPlusOne, 2),
 		}},
 	})

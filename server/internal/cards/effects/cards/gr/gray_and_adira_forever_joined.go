@@ -53,33 +53,13 @@ func grayAndAdiraCopy(g *game.Game, item *game.StackItem) error {
 	if copyOf == uuid.Nil {
 		return nil
 	}
-	cursor := effects.B25LastEventSeq(g)
-	if err := (effects.CreateTokenCopy{
+	return effects.CreateTokenCopy{
 		Controller: item.Controller,
 		Copy:       copyOf,
 		N:          1,
 		Except: func(t *game.Card) {
 			t.TypeLine = effects.RemoveLegendaryFromTypeLine(t.TypeLine)
 		},
-	}).Apply(ctx); err != nil {
-		return err
-	}
-	tokens := effects.B27TokensCreatedByAfter(g, item.Controller, cursor)
-	if len(tokens) == 0 {
-		return nil
-	}
-	for _, id := range tokens {
-		if err := (effects.GrantKeywordUntilEOT{
-			Target:   id,
-			Keywords: []string{"haste"},
-			Label:    "Gray and Adira, Forever Joined — haste until end of turn",
-		}).Apply(ctx.AsGroupMember()); err != nil {
-			return err
-		}
-	}
-	return effects.ScheduleDelayedTrigger{
-		Label: "Gray and Adira, Forever Joined — sacrifice the token",
-		Cards: tokens,
-		Body:  effects.SacrificeListedCardsBody,
+		Then: effects.WithTheTokens{Card: "Gray and Adira, Forever Joined", Gain: []string{"haste"}, UntilEOT: true, Sacrifice: true}.Then(ctx, item.Controller),
 	}.Apply(ctx)
 }

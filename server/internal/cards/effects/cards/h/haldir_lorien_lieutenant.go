@@ -41,14 +41,7 @@ func init() {
 
 func haldirPump(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
-	n := 0
-	if effects.OnBattlefield(g, item.SourceCardID) {
-		if c, ok := g.LookupCardForEffect(item.SourceCardID); ok {
-			n = c.Counters[game.CounterPlusOne]
-		}
-	} else {
-		n = g.LastKnownCountersForEffect(item.SourceCardID)[game.CounterPlusOne]
-	}
+	n := effects.SourceCounters(ctx, game.CounterPlusOne)
 	self, elf := item.SourceCardID, ctx.TextSubtype("Elf")
 	elves := func(_ *game.Game, you uuid.UUID, c game.Card) bool {
 		return c.IsCreature() && c.Controller == you && c.InstanceID != self && c.HasSubtype(elf)

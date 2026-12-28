@@ -4,7 +4,7 @@
 // pinned here; `measureStackArrows` is exercised against a hand-built
 // DOM whose rects are stubbed, since jsdom does no layout.
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import type { CardView, PlayerView, StackItemView, ZoneView } from "./protocol";
 import { seatColor } from "./colors";
@@ -520,6 +520,58 @@ describe("planSourceMarks (#3380: tie each item to its caster's seat)", () => {
       { kind: "player", id: ME, color: seatColor(0), fromTop: true },
       { kind: "player", id: BOT, color: seatColor(1), fromTop: false },
     ]);
+  });
+
+  // Walking the document for each source made an update cost the stack
+  // times the board.
+  it("walks the board no more often for fifty sources than for one", () => {
+    const triggers = (n: number) =>
+      buildStackLane({
+        stack: zone("stack", []),
+        stackItems: Array.from(
+          { length: n },
+          (_, i) =>
+            ({
+              id: `t${i}`,
+              kind: "triggered",
+              controller: ME,
+              owner: ME,
+              source_card_id: `c${i}`,
+            }) as StackItemView,
+        ),
+        pendingTriggers: [],
+        seats: [seat(ME, "Me", 0), seat(BOT, "Bot 2", 1)],
+        battlefield: zone("battlefield", []),
+        viewerID: ME,
+        priorityHolder: ME,
+        splitSecondActive: false,
+      }).stackItems;
+    const board = document.createElement("div");
+    board.innerHTML = Array.from(
+      { length: 50 },
+      (_, i) => `<div data-instance-id="c${i}" id="c${i}"></div>`,
+    ).join("");
+    document.body.appendChild(board);
+    const realRect = Element.prototype.getBoundingClientRect;
+    Element.prototype.getBoundingClientRect = () =>
+      ({ left: 0, top: 0, width: 10, height: 10 }) as DOMRect;
+    const walks = vi.spyOn(board, "querySelectorAll");
+    try {
+      const one = triggers(1);
+      const fifty = triggers(50);
+      expect(findSourceMarks(board, one)).toHaveLength(1);
+      const forOne = walks.mock.calls.length;
+      walks.mockClear();
+      // The top of the stack first.
+      expect(findSourceMarks(board, fifty).map((m) => m.el.id)).toEqual(
+        Array.from({ length: 50 }, (_, i) => `c${49 - i}`),
+      );
+      expect(walks.mock.calls.length).toBe(forOne);
+    } finally {
+      Element.prototype.getBoundingClientRect = realRect;
+      walks.mockRestore();
+      board.remove();
+    }
   });
 
   it("finds the marks on the board, glows them, and clears them", () => {

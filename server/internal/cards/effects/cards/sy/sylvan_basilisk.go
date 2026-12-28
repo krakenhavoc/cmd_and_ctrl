@@ -22,17 +22,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventBlock, effects.ViciousBattleragerBlocked,
-				"Sylvan Basilisk — destroy that creature",
-				func(g *game.Game, item *game.StackItem) error {
-					if item.Trigger == nil || item.Trigger.Object == nil {
-						return nil
-					}
-					o := item.Trigger.Object
-					if _, ok := g.PermanentForEffect(game.ObjectRef{ID: o.ID, Epoch: o.Epoch}); !ok {
-						return nil
-					}
-					return effects.DestroyTarget{Target: o.ID}.Apply(effects.NewContext(g, item))
-				}),
+				"Sylvan Basilisk — destroy that creature", effects.OldB606DestroyTheBlocker),
 		},
 	})
 }

@@ -26,7 +26,7 @@ func init() {
 		PrintedKeywords: []string{"reach"},
 		Activated: []effects.ActivatedAbility{
 			effects.Renew("{4}{G}", "Put two +1/+1 counters and a reach counter on target creature.",
-				effects.TargetCreature("target creature"), saguPummelerRenew),
+				effects.Beneficial(effects.TargetCreature("target creature")), saguPummelerRenew),
 		},
 	})
 }

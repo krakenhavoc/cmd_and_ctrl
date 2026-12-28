@@ -40,12 +40,7 @@ func init() {
 					if !ok {
 						return nil
 					}
-					x := 0
-					if c, ok := g.LookupCardForEffect(item.SourceCardID); ok && effects.OnBattlefield(g, item.SourceCardID) {
-						x = c.Counters["quest"]
-					} else if info, ok := g.LastKnownPermanentForEffect(item.SourceCardID); ok {
-						x = info.Counters["quest"]
-					}
+					x := effects.SourceCounters(ctx, "quest")
 					return effects.BoostUntilEOT{Target: t.ID, Power: x, Toughness: x, Label: "Sierra, Nuka's Biggest Fan — +X/+X"}.Apply(ctx)
 				}),
 				effects.TargetCreature("target creature you control", effects.YouControl())),

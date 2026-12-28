@@ -97,6 +97,16 @@ type BecomeCopy struct {
 	// Of is the object whose copiable values are taken.
 	Of uuid.UUID
 
+	// OfObject, when set, is Of as the PERMANENT the text means: "this
+	// creature" (Context.SourceRef), "that creature" (Trigger.Object). It is
+	// read as it is now while that object is on the battlefield and as it
+	// last existed there once it has left (CR 608.2h), so a token that has
+	// ceased to exist is still copied, and a Clone gives what it was copying
+	// and not the Clone card in a graveyard. A text that says "card" ("a
+	// copy of that card") leaves it zero: Of alone reads the card where it
+	// is. With no record of the object, Of is read instead.
+	OfObject game.ObjectRef
+
 	// Values, when set, are used instead of reading Of — for a card
 	// whose text says which values ("that card", read as last-known
 	// information once it has moved; see Lazav).
@@ -133,12 +143,15 @@ func (b BecomeCopy) Apply(ctx *Context) error {
 // the cases where the copy did not happen and a rider hanging off it
 // must not.
 func (b BecomeCopy) ApplyReports(ctx *Context) (bool, error) {
+	if b.Of == uuid.Nil {
+		b.Of = b.OfObject.ID
+	}
 	var v game.PrintedValues
 	switch {
 	case b.Values != nil:
 		v = b.Values.Clone()
 	default:
-		got, ok := ctx.Game.CopiableValuesForEffect(b.Of)
+		got, ok := b.copiedValues(ctx.Game)
 		if !ok {
 			return false, nil
 		}
@@ -167,6 +180,18 @@ func (b BecomeCopy) ApplyReports(ctx *Context) (bool, error) {
 		label = "becomes a copy"
 	}
 	return ctx.Game.BecomeCopyForEffect(ctx.Source(), b.Of, targets, v, d, label), nil
+}
+
+// copiedValues are the copiable values (CR 707.2) of the object OfObject
+// names, live or as it last existed (CR 608.2h), and otherwise of the card
+// Of where it is now. False when there is nothing to read.
+func (b BecomeCopy) copiedValues(g *game.Game) (game.PrintedValues, bool) {
+	if b.OfObject.ID != uuid.Nil {
+		if info, ok := g.PermanentForEffect(b.OfObject); ok && info.Copiable != nil {
+			return info.Copiable.Clone(), true
+		}
+	}
+	return g.CopiableValuesForEffect(b.Of)
 }
 
 // copyDurationFor is the game.Duration a BecomeCopy of kind `kind` lasts

@@ -152,6 +152,17 @@ type AnswerConfig struct {
 	// (threaten.go, #7712). On in DefaultConfig; off in BaselineConfig and
 	// `heuristic-without:ThreatenBoardOutlets`.
 	ThreatenBoardOutlets bool
+	// DeclaredThreatensAreBrief has StealLeavesWithOwner leave a trigger
+	// whose row declares that it holds its pick until end of turn alone,
+	// whatever its label says (threaten_declared.go, #9417). On in
+	// DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:DeclaredThreatensAreBrief`.
+	DeclaredThreatensAreBrief bool
+	// PriceTriggerDamage prices the target of the bot's own "it deals that
+	// much damage" trigger by the damage its prompt says it deals, not as
+	// removal (trigger_damage.go, #9418). On in DefaultConfig; off in
+	// BaselineConfig and `heuristic-without:PriceTriggerDamage`.
+	PriceTriggerDamage bool
 	// AimEdictsByLoss prices a "target opponent sacrifices a creature" pick
 	// by the permanent that player gives up (edict_aim.go, #7629). On in
 	// DefaultConfig; off in BaselineConfig and the arena's
@@ -1468,6 +1479,10 @@ func answerDefaults(c *AnswerConfig) {
 	c.PriceThreatens = true
 	// #7712: its sacrifice outlet is on the battlefield.
 	c.ThreatenBoardOutlets = true
+	// #9417: a steal declared until end of turn is no lasting one.
+	c.DeclaredThreatensAreBrief = true
+	// #9418: "that much damage" is worth what it kills.
+	c.PriceTriggerDamage = true
 	// #7629: an edict goes where it takes the most.
 	c.AimEdictsByLoss = true
 	// #7627, #7629: declared taps and edicts, the attack a tap opens, and
@@ -1712,6 +1727,8 @@ func answerBaseline(c *AnswerConfig) {
 	c.MarginReadsAnswerMana = false
 	c.PriceThreatens = false
 	c.ThreatenBoardOutlets = false
+	c.DeclaredThreatensAreBrief = false
+	c.PriceTriggerDamage = false
 	c.AimEdictsByLoss = false
 	c.PriceTapEntries = false
 	c.HeadsUpGoadNeedsHold = false

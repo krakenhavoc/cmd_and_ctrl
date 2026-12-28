@@ -1959,7 +1959,9 @@ func (g *Game) altCostExilesFromStackLocked(card Card, item *StackItem) bool {
 
 // TargetSpecUnderAlternativeCost applies an alternative cost's
 // rewrite of the target clause: overload deletes it, cleave swaps
-// it, anything else leaves the printed clause alone. Used at
+// it, a face-down cast has no clause to begin with (CR 708.2a: the
+// spell has no text, so Gift of Doom cast for its morph cost enchants
+// nothing, #9507), and anything else leaves the printed clause alone. Used at
 // announce (CR 601.2c), again at resolution (CR 608.2b) so both
 // checks judge the spell under the text it was actually cast with,
 // and by the view layer so the client's picker shows the legal set
@@ -1968,7 +1970,7 @@ func TargetSpecUnderAlternativeCost(base *TargetSpec, alt *AlternativeCost) *Tar
 	if alt == nil {
 		return base
 	}
-	if alt.ClearsTargets {
+	if alt.ClearsTargets || alt.FaceDown != nil {
 		return nil
 	}
 	if alt.Targets != nil {
