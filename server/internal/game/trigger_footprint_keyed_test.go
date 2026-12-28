@@ -38,6 +38,26 @@ var keyedFootprintCases = map[string]func(g *Game, src *Card) *StackItem{
 		})
 		return meleeTrigger.Build(Event{Kind: EventAttack, Actor: src.Controller, CardID: src.InstanceID}, src, Characteristic{}, g)
 	},
+	// #9881: the item queueAltCostEntryTriggerLocked builds for an
+	// evoked permanent, which sacrifices the probe.
+	"evoke/sacrifice": func(_ *Game, src *Card) *StackItem {
+		label := src.Name + " — Evoke, sacrifice it"
+		return &StackItem{
+			Kind: StackItemTriggered, Controller: src.Controller, Owner: src.Controller,
+			SourceCardID: src.InstanceID, Label: label,
+			Body:   evokeSacrificeBody.Key(),
+			Effect: bodyEffect(evokeSacrificeBody.Key(), EffectParams{}),
+		}
+	},
+}
+
+// TestEvokeFootprintKeyNamesItsBody pins keyedBodyFootprints' on-disk
+// "evoke/sacrifice" to the body evoke's sacrifice resolves through (#9881).
+func TestEvokeFootprintKeyNamesItsBody(t *testing.T) {
+	steps, ok := keyedBodyFootprints[evokeSacrificeBody.Key()]
+	if !ok || len(steps) != 1 || steps[0].Kind != FootprintSacrificeSource {
+		t.Errorf("%q: declared %+v, want one FootprintSacrificeSource step", evokeSacrificeBody.Key(), steps)
+	}
 }
 
 // keyedFootprintCasesElsewhere are the bodies whose conformance case

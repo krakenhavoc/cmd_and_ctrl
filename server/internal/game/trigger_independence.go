@@ -955,6 +955,14 @@ var keyedBodyFootprints = map[string][]FootprintStep{
 	// creature that entered is greater (resolveEvolve, #8648). It reads
 	// both creatures and writes only a +1/+1 counter on its source.
 	evolveGrowKey: {{Kind: FootprintEvolve}},
+	// CR 702.74a: evoke's "when this permanent enters, if its evoke cost
+	// was paid, its controller sacrifices it" (evokeSacrificeBody, keyed
+	// by its on-disk name for the reason undying's is, #9881). The body
+	// sacrifices only its own source, and does nothing for one that has
+	// left or can't be sacrificed, so the step describes the most it
+	// does. Mulldrifter's "draw two cards" beside its own evoke then
+	// asks for no order. TestEvokeFootprintKeyNamesItsBody pins the key.
+	"evoke/sacrifice": {{Kind: FootprintSacrificeSource}},
 }
 
 // KeyedBodyFootprint is the declared footprint of an engine keyword
@@ -3369,7 +3377,7 @@ func (g *Game) triggerAccessLocked(t *StackItem) (triggerAccess, bool) {
 		// Ward {N}: described by its declared tax (#8342). Smothering
 		// Tithe: by its tax and the Treasure a decline makes (#8736).
 		if row.Modes == nil {
-			if row.ManaTax.Treasures > 0 {
+			if row.ManaTax.Treasures > 0 || (row.ManaTax.Draws > 0 && row.ManaTax.Mana != "") {
 				return g.declinedTaxAccessLocked(t, row)
 			}
 			return g.wardTaxAccessLocked(t)
@@ -5729,10 +5737,27 @@ func (g *Game) wardTaxAccessLocked(t *StackItem) (triggerAccess, bool) {
 // TestDeclaredManaTaxesDoOnlyWhatTheyDeclare holds every such row to
 // doing only that, paid and declined.
 //
+// A row whose decline is "you [may] draw N cards" and nothing else (Rhystic
+// Study, Mystic Remora, #9881) is read the same way, its decline as the
+// FootprintDraw step for the item's controller. Its draw reveals a card, so
+// beside an item that shows anyone something hidden, or that decides
+// anything, the batch still asks (optionalOrderShows): that covers the
+// controller's own "you may draw" as well as the payer's decision. A draw
+// the batch counts toward an empty library asks too, though the controller
+// could decline it.
+//
 // Caller must hold g.mu.
 func (g *Game) declinedTaxAccessLocked(t *StackItem, row TriggeredAbility) (triggerAccess, bool) {
 	tax, payer, ok := manaTaxOf(t)
-	if !ok || tax.Treasures <= 0 || tax.Mana == "" || tax.SourcePower || tax.Draws > 0 || tax.MayDraw || tax.Counters || len(row.ManaTaxDecline) == 0 {
+	if !ok || tax.Mana == "" || tax.SourcePower || tax.Counters {
+		return triggerAccess{}, false
+	}
+	decline := row.ManaTaxDecline
+	switch {
+	case tax.Treasures > 0 && tax.Draws == 0 && !tax.MayDraw && len(decline) > 0:
+	case tax.Draws > 0 && tax.Treasures == 0 && len(decline) == 0:
+		decline = []FootprintStep{{Kind: FootprintDraw, N: tax.Draws}}
+	default:
 		return triggerAccess{}, false
 	}
 	if cost, err := ParseCost(tax.Mana); err != nil || !fixedManaOnly(cost) {
@@ -5756,13 +5781,13 @@ func (g *Game) declinedTaxAccessLocked(t *StackItem, row TriggeredAbility) (trig
 	a := newTriggerAccess(t.Controller)
 	a.manaOf = map[uuid.UUID]bool{payer: true}
 	a.emit(manaPaymentEvents...)
-	for _, s := range row.ManaTaxDecline {
+	for _, s := range decline {
 		if !g.addFootprintStepLocked(&a, t, s, nil) {
 			return triggerAccess{}, false
 		}
 	}
 	g.markRulesLocked(&a)
-	a.steps = append([]FootprintStep{{Kind: FootprintPayerMayPayTax, ManaCost: tax.Mana}}, row.ManaTaxDecline...)
+	a.steps = append([]FootprintStep{{Kind: FootprintPayerMayPayTax, ManaCost: tax.Mana}}, decline...)
 	a.steps = append(a.steps, a.folded...)
 	a.optional, a.chooser = true, payer
 	return a, true
