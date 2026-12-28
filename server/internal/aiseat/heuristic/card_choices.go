@@ -233,7 +233,9 @@ func (st *state) nonlandKeepValue(cfg Config, c *protocol.CardView) float64 {
 		return st.cardValue(cfg, c)
 	}
 	// #7242 (discard_color_gap.go): a card far from its colours.
-	return st.spellKeepValue(cfg, c, st.manaSources(), "") * st.colorGapKeep(cfg, c)
+	v := st.spellKeepValue(cfg, c, st.manaSources(), "") * st.colorGapKeep(cfg, c)
+	// #9669 (discard_twin.go): and a cheaper twin of a dearer spell.
+	return st.cheaperTwinKeep(cfg, c, v)
 }
 
 // spellKeepValue is a nonland card's keep value, with the land
