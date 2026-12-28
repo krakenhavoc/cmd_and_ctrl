@@ -1,6 +1,7 @@
 package game
 
 import (
+	"slices"
 	"strconv"
 
 	"github.com/google/uuid"
@@ -297,14 +298,18 @@ func suspendLastCounterRemoved(g *Game, item *StackItem) error {
 // an open resolution the permission alone is the window, for the rest of
 // the turn as before.
 //
+// "Play", not "cast": a card with a land face its owner can play now (a
+// modal double-faced card's land back, a land creature card that was given
+// suspend; CR 305.2a, 712.12) is asked under MayCastKeywordPlayOrFree,
+// which takes the land play as well as the cast.
+//
 // Caller must hold g.mu (write).
 func (g *Game) offerSuspendedCastLocked(chooser, cardID uuid.UUID) error {
 	c := exiledCardByIDLocked(g, cardID)
 	if c == nil || !g.playerInGameLocked(chooser) {
 		return nil
 	}
-	g.grantSuspendedFreeCastLocked(chooser, cardID)
-	g.queueResolutionCastOfferLocked(resolutionCastOffer{
+	offer := resolutionCastOffer{
 		Chooser:      chooser,
 		Source:       cardID,
 		Reason:       "Suspend",
@@ -312,7 +317,19 @@ func (g *Game) offerSuspendedCastLocked(chooser, cardID uuid.UUID) error {
 		Keyword:      MayCastKeywordSuspend,
 		AcceptLabel:  "Cast it free",
 		DeclineLabel: "Leave it in exile",
+	}
+	land := slices.ContainsFunc(c.CastableFaces(), func(face int) bool {
+		return g.CanPlayLandFaceDuringResolutionForEffect(chooser, cardID, face)
 	})
+	if land {
+		offer.Keyword = MayCastKeywordPlayOrFree
+		offer.AcceptLabel = "Play or cast it"
+	}
+	if !land && !(&CastPermission{}).OffersASpell(*c) {
+		return nil // a land that can't be played now
+	}
+	g.grantSuspendedFreeCastLocked(chooser, cardID)
+	g.queueResolutionCastOfferLocked(offer)
 	return nil
 }
 

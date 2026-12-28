@@ -35,6 +35,9 @@ func rampagingClassmateBoost(g *game.Game, item *game.StackItem) error {
 	self := item.SourceCardID
 	n := 0
 	for _, c := range g.BattlefieldCardsForEffect() {
+		if !g.SeesForEffect(item.Controller, &c) {
+			continue
+		}
 		if c.InstanceID != self && c.AttackingTarget != uuid.Nil && c.IsCreature() {
 			n++
 		}

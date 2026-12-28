@@ -137,12 +137,12 @@ func OtherNontokenCreaturesOnBattlefield(g *game.Game, self uuid.UUID) []uuid.UU
 // IsCreature as well, because "face-down creatures" is what Ixidron
 // says and an effect could in principle have made one of them
 // something else.
-func FaceDownCreaturesOnBattlefield(g *game.Game) int {
-	n := 0
-	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.FaceDownIsPermanent() && c.IsCreature() {
-			n++
-		}
-	}
-	return n
+//
+// `viewer` is the controller of the counting ability: at an Emperor table
+// it sees only the creatures within its range of influence (CR 801.11,
+// #9490).
+func FaceDownCreaturesOnBattlefield(g *game.Game, viewer uuid.UUID) int {
+	return CountSeenOnBattlefield(g, viewer, func(c game.Card) bool {
+		return c.FaceDownIsPermanent() && c.IsCreature()
+	})
 }

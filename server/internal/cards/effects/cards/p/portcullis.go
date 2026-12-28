@@ -25,13 +25,13 @@ import (
 func init() {
 	const exileLabel = "Portcullis — exile that creature"
 	enters := effects.On(game.EventETB, func(ev game.Event, source *game.Card, c game.Characteristic, g *game.Game) bool {
-		return effects.AnotherCreatureEntered(ev, source, c, g) && effects.OldB751TwoOrMoreOtherCreatures(g, ev.CardID)
+		return effects.AnotherCreatureEntered(ev, source, c, g) && effects.OldB751TwoOrMoreOtherCreatures(g, source.Controller, ev.CardID)
 	}, exileLabel, func(g *game.Game, item *game.StackItem) error {
 		if item.Trigger == nil {
 			return nil
 		}
 		id := item.Trigger.Event.CardID
-		if !effects.OnBattlefield(g, id) || !effects.OldB751TwoOrMoreOtherCreatures(g, id) {
+		if !effects.OnBattlefield(g, id) || !effects.OldB751TwoOrMoreOtherCreatures(g, item.Controller, id) {
 			return nil
 		}
 		return effects.ExileTarget{Target: id, Linked: true}.Apply(effects.NewContext(g, item))

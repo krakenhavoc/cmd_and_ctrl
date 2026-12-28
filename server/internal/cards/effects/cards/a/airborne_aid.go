@@ -23,7 +23,7 @@ func init() {
 		Name:         "Airborne Aid",
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
-			n := effects.B42CountCreaturesWithSubtype(ctx.Game, ctx.Game.TextReaderForEffect(item).TextSubtype("Bird"))
+			n := effects.B42CountCreaturesWithSubtype(ctx.Game, item.Controller, ctx.Game.TextReaderForEffect(item).TextSubtype("Bird"))
 			return effects.DrawCards{Player: item.Controller, N: n}.Apply(ctx)
 		},
 	})

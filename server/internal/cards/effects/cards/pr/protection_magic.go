@@ -23,7 +23,7 @@ func init() {
 		Name:         "Protection Magic",
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerSurvive},
-		Targets:      effects.TargetCreature("up to three target creatures").WithCount(0, 3),
+		Targets:      effects.Beneficial(effects.TargetCreature("up to three target creatures")).WithCount(0, 3),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {
 				if t.Kind != game.TargetCard {

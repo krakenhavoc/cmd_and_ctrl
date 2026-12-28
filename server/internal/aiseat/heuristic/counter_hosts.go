@@ -156,14 +156,8 @@ func (p *Policy) counterHostPickValue(st *state, ch *protocol.PendingChoiceView,
 	}
 	// The prompt does not carry how many counters there are. One ranks the
 	// creatures: the growth and the tokens counted both go by the counter.
-	const n = 1
-	best := 0.0
-	for _, id := range ch.PickTarget.Cards {
-		if c := st.bf[id]; c != nil && c.Controller == st.me {
-			best = max(best, p.counterHostGain(st, c, n))
-		}
-	}
-	if best <= 0 {
+	gains := p.counterHostGains(st, ch)
+	if gains.best <= 0 {
 		return 0, false
 	}
 	repeats := p.beneficialRepeats(st, ch.Source)
@@ -178,7 +172,11 @@ func (p *Policy) counterHostPickValue(st *state, ch *protocol.PendingChoiceView,
 		case repeats[t.ID] >= beneficialRepeatLimit:
 			v += p.cfg.OwnPermanentTarget / 4
 		default:
-			v += p.cfg.OwnPermanentTarget * (1 + p.counterHostGain(st, c, n)/best/2)
+			gain, ok := gains.gain[t.ID]
+			if !ok {
+				gain = p.counterHostGain(st, c, 1)
+			}
+			v += p.cfg.OwnPermanentTarget * (1 + gain/gains.best/2)
 		}
 	}
 	return v, true

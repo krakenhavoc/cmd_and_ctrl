@@ -12,6 +12,9 @@ import (
 func R34PlusOnePerAuraAndEquipmentOnSource(c *game.Characteristic, _ *game.Card, g *game.Game, source *game.Card) {
 	n := 0
 	for _, a := range g.BattlefieldCardsForEffect() {
+		if !g.SeesForEffect(source.Controller, &a) {
+			continue
+		}
 		if a.IsAttachedTo(source.InstanceID) && (a.IsAura() || a.HasSubtype("Equipment")) {
 			n++
 		}

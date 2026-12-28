@@ -24,7 +24,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerRemove},
 		Targets: effects.TargetPermanent("up to one target artifact", effects.Artifact()).WithCount(0, 1).
-			Then(effects.TargetCreature("up to one target creature").WithCount(0, 1)),
+			Then(effects.Beneficial(effects.TargetCreature("up to one target creature")).WithCount(0, 1)),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			// The counter goes first so the destroy is the last act and
 			// nothing is gated on its outcome; the two halves are

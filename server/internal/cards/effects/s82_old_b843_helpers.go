@@ -33,6 +33,9 @@ func S82OldB843DefenderControlsASnowLand(g *game.Game, _ uuid.UUID, c game.Card)
 func S82OldB843PestilenceRatsPower(c *game.Characteristic, _ *game.Card, g *game.Game, source *game.Card) {
 	n := 0
 	for _, o := range g.BattlefieldCardsForEffect() {
+		if !g.SeesForEffect(source.Controller, &o) {
+			continue
+		}
 		if o.InstanceID != source.InstanceID && o.HasSubtypeWord("Rat") {
 			n++
 		}

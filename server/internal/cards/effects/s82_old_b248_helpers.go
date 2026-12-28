@@ -25,8 +25,9 @@ func CantAttackUnlessYouHaveAtMostCardsInHand(n int) game.StaticAbility {
 // The source is read as the damage event snapshotted it (CR 608.2h).
 func OldB248PreventOneFromOpponentsToYou() game.ReplacementEffect {
 	return game.ReplacementEffect{
-		Watches:    []game.EventKind{game.EventDealDamage},
-		Prevention: true, // CR 615.1a
+		Watches:         []game.EventKind{game.EventDealDamage},
+		Prevention:      true,                     // CR 615.1a
+		PreventionNames: game.PreventionNamesBoth, // CR 801.13b
 		AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
 			if src == nil || ev.Kind != game.RepEventDamage || ev.DamageAmount <= 0 || ev.DamageTarget != src.Controller {
 				return false
@@ -52,9 +53,10 @@ func OldB248PreventOneFromOpponentsToYou() game.ReplacementEffect {
 // recipient is you or a permanent you control on the battlefield.
 func OldB248PreventDamageBySourcesNamedChosen() game.ReplacementEffect {
 	return game.ReplacementEffect{
-		Watches:     []game.EventKind{game.EventDealDamage},
-		Prevention:  true, // CR 615.1a
-		PreventsAll: true,
+		Watches:         []game.EventKind{game.EventDealDamage},
+		Prevention:      true,                     // CR 615.1a
+		PreventionNames: game.PreventionNamesBoth, // CR 801.13b
+		PreventsAll:     true,
 		AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
 			if src == nil || ev.Kind != game.RepEventDamage || ev.DamageAmount <= 0 {
 				return false

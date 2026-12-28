@@ -67,7 +67,9 @@ func yetAnotherNightTrigger() game.TriggeredAbility {
 			}),
 		effects.ModeDoing("All modes reset and can be chosen again. You lose 5 life.", nil,
 			func(item *game.StackItem, ctx *effects.Context, _ int) error {
-				ctx.Game.ResetModesChosenForEffect(game.ModeAbility{Source: item.SourceCardID, Epoch: item.SourceEpoch, Label: yetAnotherNightLabel})
+				if self, ok := ctx.SourceRef(); ok {
+					ctx.Game.ResetModesChosenForEffect(game.ModeAbility{Source: self.ID, Epoch: self.Epoch, Label: yetAnotherNightLabel})
+				}
 				return ctx.Game.ChangePlayerLifeForEffect(ctx.Source(), item.Controller, -5)
 			}),
 		effects.ModeDoing("Sacrifice this enchantment.", nil,

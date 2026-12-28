@@ -21,6 +21,9 @@ func cmdr2B05ControlsOtherMerfolk(g *game.Game, source *game.Card, n int) bool {
 	f := Cmdr2B05MerfolkFilter(true, true)
 	count := 0
 	for _, c := range g.BattlefieldCardsForEffect() {
+		if !g.SeesForEffect(source.Controller, &c) {
+			continue
+		}
 		c := c
 		if f.Matches(&c, g, source) {
 			count++

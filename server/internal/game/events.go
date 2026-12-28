@@ -2853,6 +2853,7 @@ const (
 // event lands on PendingTriggers above the thing that targeted.
 // Caller must hold g.mu.
 func (g *Game) emitBecameTargetLocked(actor, source, itemID uuid.UUID, targets []TargetRef, announcedCrimeSlot ...int) {
+	g.recordTargetObjectsLocked(itemID, targets)
 	crimeSlot := -1
 	if len(announcedCrimeSlot) > 0 {
 		crimeSlot = announcedCrimeSlot[0]

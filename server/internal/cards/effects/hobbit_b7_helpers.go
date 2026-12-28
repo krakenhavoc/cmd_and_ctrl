@@ -12,6 +12,9 @@ import (
 func HobB7ArtifactsByOpponents(g *game.Game, you uuid.UUID) int {
 	n := 0
 	for _, c := range g.BattlefieldCardsForEffect() {
+		if !g.SeesForEffect(you, &c) {
+			continue
+		}
 		if g.IsOpponent(you, c.Controller) && c.IsArtifact() {
 			n++
 		}
@@ -30,6 +33,9 @@ func HobB7GreatestArtifactsAnOpponentControls() func(q game.CostQuery) int {
 		perPlayer := map[uuid.UUID]int{}
 		greatest := 0
 		for _, c := range q.Game.Battlefield.Cards {
+			if !q.Game.SeesForEffect(q.Controller, &c) {
+				continue
+			}
 			if !q.Game.IsOpponent(q.Controller, c.Controller) || !c.IsArtifact() {
 				continue
 			}

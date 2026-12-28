@@ -33,38 +33,8 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventStepBegan, effects.StepBegan(game.StepUpkeep, true), label, effects.Do(
 				// The Treasures wait for a prompt the counters ask (CR 608.2c, #4155).
-				effects.Instruction(func(ctx *effects.Context) error {
-					src := ctx.Item.SourceCardID
-					if !effects.OnBattlefield(ctx.Game, src) {
-						return nil
-					}
-					return effects.AddCounter{Target: src, Kind: "descent", N: 2}.Apply(ctx)
-				}),
-				effects.Instruction(func(ctx *effects.Context) error {
-					g, src := ctx.Game, ctx.Item.SourceCardID
-					if !effects.OnBattlefield(g, src) {
-						return nil
-					}
-					c, ok := g.LookupCardForEffect(src)
-					if !ok || c.Counters["descent"] <= 0 {
-						return nil
-					}
-					x := c.Counters["descent"]
-					players := effects.SeatsFromActive(g)
-					for _, p := range players {
-						if err := (effects.CreateToken{Controller: p, Template: effects.TreasureToken(), N: x}).Apply(ctx.AsGroupMember()); err != nil {
-							return err
-						}
-					}
-					return g.DamageInstanceForEffect(func() error {
-						for _, p := range players {
-							if err := (effects.DealDamage{Source: src, Target: p, Amount: x}).Apply(ctx.AsGroupMember()); err != nil {
-								return err
-							}
-						}
-						return nil
-					})
-				}),
+				effects.CounterOnThis{Kind: "descent", N: 2},
+				effects.EachPlayerTokensAndDamagePerCounter{Kind: "descent", Template: effects.TreasureToken()},
 			)),
 		},
 	})

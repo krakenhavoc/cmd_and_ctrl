@@ -20,9 +20,12 @@ import (
 // Helm of Chatzuk's grant (ADR 0224).
 func init() {
 	const label = "Wall of Caltrops — it gains banding until end of turn"
-	blockersAreOnlyWalls := func(g *game.Game, source uuid.UUID, attacker uuid.UUID) bool {
+	blockersAreOnlyWalls := func(g *game.Game, viewer, source, attacker uuid.UUID) bool {
 		others := 0
 		for _, c := range g.BattlefieldCardsForEffect() {
+			if !g.SeesForEffect(viewer, &c) {
+				continue
+			}
 			if !c.IsCreature() || !c.IsBlockingAttacker(attacker) {
 				continue
 			}
@@ -36,7 +39,7 @@ func init() {
 		return others > 0
 	}
 	t := effects.On(game.EventBlock, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-		return effects.B28SelfBlocked(ev, source) && blockersAreOnlyWalls(g, source.InstanceID, ev.Target)
+		return effects.B28SelfBlocked(ev, source) && blockersAreOnlyWalls(g, source.Controller, source.InstanceID, ev.Target)
 	}, label, effects.Do(effects.GrantKeywordUntilEOT{Keywords: []string{game.KeywordBanding}, Label: label}))
 	t.Effect = func(g *game.Game, item *game.StackItem) error {
 		if !effects.SourceIsStillThisPermanent(g, item) {
@@ -54,7 +57,7 @@ func init() {
 				if ctx.Item == nil || ctx.Item.Trigger == nil {
 					return true
 				}
-				return blockersAreOnlyWalls(ctx.Game, ctx.Source(), ctx.Item.Trigger.Event.Target)
+				return blockersAreOnlyWalls(ctx.Game, ctx.Controller(), ctx.Source(), ctx.Item.Trigger.Event.Target)
 			}}, t),
 		},
 	})

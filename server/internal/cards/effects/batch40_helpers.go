@@ -38,6 +38,9 @@ func B40CatchUpDualCondition() func(g *game.Game, controller uuid.UUID) bool {
 	return func(g *game.Game, controller uuid.UUID) bool {
 		total := 0
 		for _, c := range g.BattlefieldCardsForEffect() {
+			if !g.SeesForEffect(controller, &c) {
+				continue
+			}
 			if PlayerIsAnOpponent(g, controller, c.Controller) && c.IsLand() {
 				total++
 			}

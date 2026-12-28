@@ -28,7 +28,7 @@ func init() {
 				effects.TargetPermanent("target artifact or enchantment", effects.Or(effects.Artifact(), effects.Enchantment())),
 				honkGooseIsLoose),
 			effects.ModeDoing("The Goose Laid an Egg — Put a +1/+1 counter on target creature. You create a Food token.",
-				effects.TargetCreature("target creature"),
+				effects.Beneficial(effects.TargetCreature("target creature")),
 				honkGooseLaidAnEgg),
 		),
 	})

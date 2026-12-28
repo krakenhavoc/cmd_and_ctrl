@@ -30,10 +30,12 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.InterveningIfYou("a player controls more creatures than each other player",
-				func(g *game.Game, _ uuid.UUID) bool { return effects.OldB680MostCreatures(g) != uuid.Nil },
+				func(g *game.Game, controller uuid.UUID) bool {
+					return effects.OldB680MostCreatures(g, controller) != uuid.Nil
+				},
 				effects.AtYourUpkeep("Wild Mammoth — the player who controls the most creatures gains control of this creature",
 					effects.Do(effects.Instruction(func(ctx *effects.Context) error {
-						most := effects.OldB680MostCreatures(ctx.Game)
+						most := effects.OldB680MostCreatures(ctx.Game, ctx.Controller())
 						if most == uuid.Nil || most == ctx.Controller() || !effects.OnBattlefield(ctx.Game, ctx.Source()) {
 							return nil
 						}

@@ -17,6 +17,9 @@ func OldC002PumpPerOtherAttacking(subtype string, perCreature int, label string)
 		n := 0
 		for i := range g.Battlefield.Cards {
 			c := &g.Battlefield.Cards[i]
+			if !g.SeesForEffect(item.Controller, c) {
+				continue
+			}
 			if c.InstanceID != item.SourceCardID && c.IsCreature() && c.HasSubtype(word) && c.AttackingTarget != uuid.Nil {
 				n++
 			}
@@ -42,6 +45,9 @@ func OldC002PumpTargetSliverByTheSlivers(label string) Effect {
 		word := g.TextReaderForEffect(item).TextSubtype("Sliver")
 		n := 0
 		for i := range g.Battlefield.Cards {
+			if !g.SeesForEffect(item.Controller, &g.Battlefield.Cards[i]) {
+				continue
+			}
 			if g.Battlefield.Cards[i].HasSubtype(word) {
 				n++
 			}

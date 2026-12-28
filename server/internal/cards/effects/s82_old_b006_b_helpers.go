@@ -36,7 +36,7 @@ func OldB006UntapEachEnchantedPermanentYouControl(g *game.Game, item *game.Stack
 	ctx := NewContext(g, item)
 	var ids []uuid.UUID
 	for _, c := range MatchingBattlefield(ctx, YouControl()) {
-		if c.Tapped && B18AurasAttachedTo(g, c.InstanceID) > 0 {
+		if c.Tapped && B18AurasAttachedTo(g, item.Controller, c.InstanceID) > 0 {
 			ids = append(ids, c.InstanceID)
 		}
 	}

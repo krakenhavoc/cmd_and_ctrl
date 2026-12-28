@@ -21,7 +21,7 @@ func newEmperorLayoutLobby(t *testing.T, size, teams int) *Game {
 	t.Helper()
 	g := NewGame()
 	on := true
-	if err := g.UpdateSettings(uuid.Nil, SettingsPatch{Emperor: &on, EmperorTeamSize: &size, EmperorTeams: &teams}); err != nil {
+	if err := g.UpdateSettings(uuid.Nil, SettingsPatch{Emperor: &on, Casual: &on, EmperorTeamSize: &size, EmperorTeams: &teams}); err != nil {
 		t.Fatalf("UpdateSettings %d×%d: %v", teams, size, err)
 	}
 	for i := range size * teams {
@@ -268,5 +268,32 @@ func TestEmperorLargerTeamsSurviveASnapshot(t *testing.T) {
 		if strings.Contains(string(def), key) {
 			t.Errorf("a two-teams-of-three snapshot carries %s", key)
 		}
+	}
+}
+
+// ADR 0250 §12, the owner's decision on #8523 (2026-12-27): the larger
+// Emperor tables are offered on Casual tables only. A layout other than
+// two teams of three is refused without Casual, and Casual can't be
+// turned off under one; two teams of three needs neither.
+func TestEmperorLargerTeamsNeedACasualTable(t *testing.T) {
+	on, off := true, false
+	g := NewGame()
+	if err := g.UpdateSettings(uuid.Nil, SettingsPatch{Emperor: &on, EmperorTeamSize: new(4)}); !errors.Is(err, ErrEmperorLayoutCasual) {
+		t.Fatalf("two teams of four off a Casual table: err = %v, want ErrEmperorLayoutCasual", err)
+	}
+	if err := g.UpdateSettings(uuid.Nil, SettingsPatch{Emperor: &on, EmperorTeamSize: new(3), EmperorTeams: new(2)}); err != nil {
+		t.Fatalf("two teams of three off a Casual table: %v", err)
+	}
+	if err := g.UpdateSettings(uuid.Nil, SettingsPatch{Casual: &on, EmperorTeams: new(3)}); err != nil {
+		t.Fatalf("three teams of three at a Casual table: %v", err)
+	}
+	if err := g.UpdateSettings(uuid.Nil, SettingsPatch{Casual: &off}); !errors.Is(err, ErrEmperorLayoutCasual) {
+		t.Fatalf("Casual off under three teams: err = %v, want ErrEmperorLayoutCasual", err)
+	}
+	if s := g.TableSettingsSnapshot(); !s.Casual || s.EffectiveEmperorTeams() != 3 {
+		t.Fatalf("a refused patch changed the settings: %+v", s)
+	}
+	if err := g.UpdateSettings(uuid.Nil, SettingsPatch{Casual: &off, EmperorTeams: new(2)}); err != nil {
+		t.Fatalf("back to two teams of three with Casual off: %v", err)
 	}
 }

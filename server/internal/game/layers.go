@@ -244,6 +244,17 @@ type StaticAbility struct {
 	// declaration to it.
 	GrowsWithGraveyards bool
 
+	// GrowsWithPermanents declares a layer-7 static that applies to no
+	// object but its own source, reads nothing but the permanents on the
+	// battlefield (never taps, counters, hands, libraries, graveyards, life
+	// totals or the turn), and never lowers power or toughness when one
+	// enters: Karn, Legacy Reforged's "greatest mana value among artifacts
+	// you control" (#9494). A token entering then can't shrink its source
+	// (staticsMayMoveCountLocked). Leaving it unset is always safe and costs
+	// a prompt. TestGrowsWithPermanentsStaticsOnlyGrow (cards/effects) holds
+	// every declaration to it.
+	GrowsWithPermanents bool
+
 	// WhileOwnCounter declares that the static applies to no object but
 	// its own source, and that what it does depends on nothing but
 	// whether that source has a counter of this kind on it: Arixmethes,
@@ -830,6 +841,15 @@ type staticContinuousEffect struct {
 	// set by bindSameSetRows on a row that declares SameSetAs and on the
 	// row it names; nil everywhere else.
 	sameSet *sameSetRows
+
+	// lockedSet marks a scoped record whose affected set was locked when
+	// its spell or ability resolved (CR 611.2c). CR 801.10's range was
+	// applied to that set once, as it was registered
+	// (registerScopedEffectLocked), so AppliesTo does not ask it again.
+	// Every other effect (a static ability, a live-rule record) picks
+	// its objects as the pass runs, and AppliesTo holds it to its
+	// controller's range of influence there (#9146).
+	lockedSet bool
 }
 
 func (e staticContinuousEffect) Layer() (Layer, SubLayer) {
@@ -845,6 +865,12 @@ func (e staticContinuousEffect) Timestamp() int64 {
 }
 
 func (e staticContinuousEffect) AppliesTo(target *Card, g *Game) bool {
+	// CR 801.10 (#9146): an effect over every matching permanent
+	// affects only those within its controller's range of influence.
+	// Always true at a table without a limited range.
+	if !e.lockedSet && !g.continuousEffectReachesLocked(e.source, target) {
+		return false
+	}
 	if e.ability.SameSetAs != "" {
 		// CR 613.6: the set the named earlier row began with.
 		return e.inSameSet(target)

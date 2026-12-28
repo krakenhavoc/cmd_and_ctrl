@@ -33,6 +33,9 @@ func init() {
 					locus := ctx.TextSubtype("Locus")
 					n := 0
 					for _, c := range ctx.Game.BattlefieldCardsForEffect() {
+						if !ctx.Game.SeesForEffect(ctx.Controller(), &c) {
+							continue
+						}
 						if c.HasSubtype(locus) {
 							n++
 						}

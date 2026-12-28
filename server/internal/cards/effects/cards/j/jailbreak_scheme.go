@@ -28,7 +28,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Modes: effects.Spree(
 			effects.SpreeModeDoing("Put a +1/+1 counter on target creature. It can't be blocked this turn.", "{3}",
-				effects.TargetCreature("target creature"),
+				effects.Beneficial(effects.TargetCreature("target creature")),
 				func(_ *game.StackItem, ctx *effects.Context, occ int) error {
 					t, ok := effects.ModeTarget(ctx, occ)
 					if !ok {

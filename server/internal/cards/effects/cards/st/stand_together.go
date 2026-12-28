@@ -23,8 +23,8 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Answers: game.AnswerPump},
 		Targets: effects.Clauses(
-			effects.TargetCreature("target creature"),
-			effects.Distinct(effects.TargetCreature("another target creature")),
+			effects.Beneficial(effects.TargetCreature("target creature")),
+			effects.Distinct(effects.Beneficial(effects.TargetCreature("another target creature"))),
 		),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {

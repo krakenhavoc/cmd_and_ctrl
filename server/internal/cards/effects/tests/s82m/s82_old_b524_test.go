@@ -307,7 +307,7 @@ func TestOldB524EvershrikeReturnsWithAnAuraFromHand(t *testing.T) {
 	if !g.Battlefield.Contains(aura) {
 		t.Fatal("the Aura was not put onto the battlefield")
 	}
-	if got := effects.B18AurasAttachedTo(g, shrike); got != 1 {
+	if got := effects.B18AurasAttachedTo(g, uuid.Nil, shrike); got != 1 {
 		t.Errorf("%d Auras attached to Evershrike, want 1", got)
 	}
 }

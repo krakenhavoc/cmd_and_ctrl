@@ -27,8 +27,8 @@ func init() {
 			Layer:     game.Layer7PT,
 			SubLayer:  game.SubLayer7A_CDA,
 			AppliesTo: effects.SelfOnly,
-			Apply: func(c *game.Characteristic, _ *game.Card, g *game.Game, _ *game.Card) {
-				c.Toughness = 1 + effects.OldB826GreenCreatures(g)
+			Apply: func(c *game.Characteristic, _ *game.Card, g *game.Game, source *game.Card) {
+				c.Toughness = 1 + effects.OldB826GreenCreatures(g, source.Controller)
 			},
 		}},
 	})

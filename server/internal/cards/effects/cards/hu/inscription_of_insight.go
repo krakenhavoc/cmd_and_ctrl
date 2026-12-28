@@ -35,7 +35,7 @@ func init() {
 				func(_ *game.StackItem, ctx *effects.Context, occ int) error {
 					var ids []uuid.UUID
 					for _, t := range ctx.ModeTargets(occ) {
-						if t.Kind != game.TargetCard {
+						if t.Kind != game.TargetCard || !ctx.IsTargetLegal(t) {
 							continue
 						}
 						ids = append(ids, t.ID)

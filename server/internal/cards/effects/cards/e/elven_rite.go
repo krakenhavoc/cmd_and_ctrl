@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "755dbf29-7484-444f-b5df-29ec4b4bbc82",
 		Name:         "Elven Rite",
 		Completeness: effects.CompletenessFull,
-		Targets:      effects.TargetCreature("one or two target creatures").WithCount(1, 2).Dividing(effects.Divide(2)),
+		Targets:      effects.Beneficial(effects.TargetCreature("one or two target creatures")).WithCount(1, 2).Dividing(effects.Divide(2)),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.PutDividedCounters(ctx, game.CounterPlusOne)
 		},

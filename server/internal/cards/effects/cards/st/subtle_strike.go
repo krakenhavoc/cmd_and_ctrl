@@ -26,7 +26,7 @@ func init() {
 				effects.TargetCreature("target creature"),
 				effects.BoostTheModesTarget(-1, -1, "Subtle Strike")), effects.ForTargets(effects.HarmUntilEOT(0, -1, -1))),
 			effects.ModeDoing("Put a +1/+1 counter on target creature.",
-				effects.TargetCreature("target creature"), effects.PlusOneCounterOnTheModesTarget),
+				effects.Beneficial(effects.TargetCreature("target creature")), effects.PlusOneCounterOnTheModesTarget),
 		),
 	})
 }

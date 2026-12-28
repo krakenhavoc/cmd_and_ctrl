@@ -26,7 +26,7 @@ func init() {
 		Name:            "Flame On!",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordRebound},
-		Targets:         effects.TargetCreature("target creature"),
+		Targets:         effects.Beneficial(effects.TargetCreature("target creature")),
 		// The flying waits for the counters' prompt (a CR 616 order; CR 608.2c, #4155).
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {

@@ -31,7 +31,7 @@ func init() {
 				ctx := effects.NewContext(g, item)
 				g.RecomputeLayersIfStaleLocked()
 				wizard := ctx.TextSubtype("Wizard")
-				n := effects.CmdrB5CountBattlefield(g, func(c game.Card) bool { return c.HasSubtype(wizard) })
+				n := effects.CmdrB5CountBattlefield(g, item.Controller, func(c game.Card) bool { return c.HasSubtype(wizard) })
 				if n <= 0 {
 					return nil
 				}

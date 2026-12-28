@@ -38,6 +38,9 @@ func OldB560PumpPerOtherAttackingAurochs(label string) Effect {
 		aurochs := g.TextReaderForEffect(item).TextSubtype("Aurochs")
 		for i := range g.Battlefield.Cards {
 			c := &g.Battlefield.Cards[i]
+			if !g.SeesForEffect(item.Controller, c) {
+				continue
+			}
 			if c.InstanceID != item.SourceCardID && c.IsCreature() && c.HasSubtype(aurochs) && c.AttackingTarget != uuid.Nil {
 				n++
 			}

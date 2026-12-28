@@ -30,8 +30,8 @@ func init() {
 			Layer:     game.Layer7PT,
 			SubLayer:  game.SubLayer7C_Modify,
 			AppliesTo: effects.SelfOnly,
-			Apply: func(c *game.Characteristic, _ *game.Card, g *game.Game, _ *game.Card) {
-				n := effects.Cmdr2B19AurasOnTheBattlefield(g)
+			Apply: func(c *game.Characteristic, _ *game.Card, g *game.Game, source *game.Card) {
+				n := effects.Cmdr2B19AurasOnTheBattlefield(g, source.Controller)
 				c.Power += n
 				c.Toughness += n
 			},

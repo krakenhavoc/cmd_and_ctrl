@@ -91,6 +91,9 @@ func AttachedCreatureAttackedAlone(ev game.Event, source *game.Card, _ game.Char
 	}
 	n := 0
 	for i := range g.Battlefield.Cards {
+		if !g.SeesForEffect(source.Controller, &g.Battlefield.Cards[i]) {
+			continue
+		}
 		if g.Battlefield.Cards[i].AttackingTarget != uuid.Nil {
 			n++
 		}

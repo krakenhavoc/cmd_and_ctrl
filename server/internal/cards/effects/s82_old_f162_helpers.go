@@ -3,6 +3,8 @@ package effects
 import (
 	"strings"
 
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
@@ -39,7 +41,7 @@ func DistinctEnglishLettersIn(names ...string) int {
 // controls whose name begins with letter (CR 123.6d's reading: case ignored,
 // a leading character that is not a letter skipped). The base name is read
 // (Card.Name), as the layer pass that asks is not finished.
-func NonlandPermanentsNamedWithLetter(g *game.Game, letter string) int {
+func NonlandPermanentsNamedWithLetter(g *game.Game, viewer uuid.UUID, letter string) int {
 	r := []rune(letter)
 	if len(r) != 1 || g == nil || g.Battlefield == nil {
 		return 0
@@ -47,6 +49,9 @@ func NonlandPermanentsNamedWithLetter(g *game.Game, letter string) int {
 	n := 0
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
+		if !g.SeesForEffect(viewer, c) {
+			continue
+		}
 		if !c.IsLand() && game.StickerBeginsWith(c.Name, r[0]) {
 			n++
 		}

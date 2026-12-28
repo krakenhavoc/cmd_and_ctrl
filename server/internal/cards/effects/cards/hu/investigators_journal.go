@@ -30,10 +30,13 @@ func init() {
 		Name:         "Investigator's Journal",
 		Completeness: effects.CompletenessFull,
 		Replacements: []game.ReplacementEffect{
-			effects.B19EntersWithCountersCounted("suspect", func(g *game.Game, _ *game.Card) int {
+			effects.B19EntersWithCountersCounted("suspect", func(g *game.Game, src *game.Card) int {
 				most := 0
 				per := map[uuid.UUID]int{}
 				for _, c := range g.BattlefieldCardsForEffect() {
+					if !g.SeesForEffect(src.Controller, &c) {
+						continue
+					}
 					if !c.IsCreature() {
 						continue
 					}

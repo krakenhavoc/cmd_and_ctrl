@@ -525,6 +525,12 @@ func (g *Game) updateSettingsLocked(actor uuid.UUID, patch SettingsPatch) error 
 	if !validEmperorLayout(next.EffectiveEmperorTeamSize(), next.EffectiveEmperorTeams()) {
 		return fmt.Errorf("%w: %d teams of %d", ErrEmperorLayout, next.EffectiveEmperorTeams(), next.EffectiveEmperorTeamSize())
 	}
+	// ADR 0250 §12 (the owner's decision on #8523): a larger layout is a
+	// Casual table's only. Two teams of three is stored as zero, so this
+	// reads whether any other layout is kept.
+	if (next.EmperorTeamSize != 0 || next.EmperorTeams != 0) && !next.Casual {
+		return ErrEmperorLayoutCasual
+	}
 	if err := checkSeatingOptions(old, next); err != nil {
 		return err
 	}

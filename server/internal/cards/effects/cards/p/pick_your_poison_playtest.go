@@ -31,7 +31,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseTotalExactly(4, true,
 			effects.Pawprint(1, effects.ModeDoing("Put a +1/+1 counter on target creature.",
-				effects.TargetCreature("target creature"), effects.PlusOneCounterOnTheModesTarget)),
+				effects.Beneficial(effects.TargetCreature("target creature")), effects.PlusOneCounterOnTheModesTarget)),
 			effects.Pawprint(2, effects.ModeDoing("Create a 1/1 black Snake creature token with deathtouch.", nil,
 				func(_ *game.StackItem, ctx *effects.Context, _ int) error {
 					return effects.CreateToken{Template: effects.TokenCard("1/1 black Snake with deathtouch"), N: 1}.Apply(ctx)

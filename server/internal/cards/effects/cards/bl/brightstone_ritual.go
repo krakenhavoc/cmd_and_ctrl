@@ -23,7 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Answers: game.AnswerValue, ManaOnly: true, ManaCounted: game.ManaCountCreaturesOfSubtype, ManaCountSubtype: "Goblin"},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
-			n := effects.B42CountCreaturesWithSubtype(ctx.Game, ctx.Game.TextReaderForEffect(item).TextSubtype("Goblin"))
+			n := effects.B42CountCreaturesWithSubtype(ctx.Game, item.Controller, ctx.Game.TextReaderForEffect(item).TextSubtype("Goblin"))
 			if n == 0 {
 				return nil
 			}

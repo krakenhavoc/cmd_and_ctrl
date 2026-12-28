@@ -51,6 +51,11 @@ func setEmperor(g *game.Game, on bool, size, teams int) error {
 		return nil
 	}
 	patch := game.SettingsPatch{Emperor: &on}
+	// ADR 0250 §12: a larger layout is a Casual table's only. The option
+	// changes only the deck check, which the arena doesn't run.
+	if size != 0 || teams != 0 {
+		patch.Casual = &on
+	}
 	if size != 0 {
 		patch.EmperorTeamSize = &size
 	}

@@ -139,6 +139,16 @@ func HiddenRefOfActivation(item *game.StackItem) game.PermissionCardRef {
 	return game.PermissionCardRef{ID: item.SourceCardID, Epoch: item.SourceEpoch}
 }
 
+// HiddenRefOfTrigger is HiddenRefOfActivation for a TRIGGERED linked
+// ability: the permanent it triggered from, as the object it was then. A
+// trigger carries no StackItem.SourceEpoch, so its object is
+// SourceObjectForEffect's (CR 400.7, CR 607.2a). The zero ref, which links
+// to nothing, when there is none.
+func HiddenRefOfTrigger(g *game.Game, item *game.StackItem) game.PermissionCardRef {
+	ref, _ := g.SourceObjectForEffect(item)
+	return game.PermissionCardRef(ref)
+}
+
 // PlayHiddenCard is hideaway's payoff: "you may play the exiled card
 // without paying its mana cost" (CR 607.2a — "the exiled card" is the
 // one Source's hideaway exiled). Two shapes, by what was hidden:

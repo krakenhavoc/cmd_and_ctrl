@@ -22,7 +22,7 @@ func init() {
 		OracleID:         "29e1c6e3-d76e-4388-b4e9-f732fdec4338",
 		Name:             "Angelfire Ignition",
 		Completeness:     effects.CompletenessFull,
-		Targets:          effects.TargetCreature("target creature"),
+		Targets:          effects.Beneficial(effects.TargetCreature("target creature")),
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{2}{R}{W}")},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

@@ -59,9 +59,12 @@ var OldB751ReturnTheObjectsToHandsBody = game.SimpleDelayedBody("s82-old-b751/re
 
 // OldB751TwoOrMoreOtherCreatures reports whether, besides `except`, at least
 // two creatures are on the battlefield (Portcullis's intervening "if").
-func OldB751TwoOrMoreOtherCreatures(g *game.Game, except uuid.UUID) bool {
+func OldB751TwoOrMoreOtherCreatures(g *game.Game, viewer, except uuid.UUID) bool {
 	n := 0
 	for _, c := range g.BattlefieldCardsForEffect() {
+		if !g.SeesForEffect(viewer, &c) {
+			continue
+		}
 		if c.InstanceID != except && c.IsCreature() {
 			n++
 		}

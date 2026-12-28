@@ -33,7 +33,7 @@ func MrdB5PerEquipmentOnThis(n int) game.StaticAbility {
 		SubLayer:  game.SubLayer7C_Modify,
 		AppliesTo: SelfOnly,
 		Apply: func(c *game.Characteristic, _ *game.Card, g *game.Game, source *game.Card) {
-			k := n * S82AfrB08EquipmentAttachedTo(g, source.InstanceID)
+			k := n * S82AfrB08EquipmentAttachedTo(g, source.Controller, source.InstanceID)
 			c.Power += k
 			c.Toughness += k
 		},

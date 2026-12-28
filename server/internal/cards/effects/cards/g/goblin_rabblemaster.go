@@ -57,6 +57,9 @@ func rabblemasterPumpForOtherAttackingGoblins(g *game.Game, item *game.StackItem
 	goblin := g.TextReaderForEffect(item).TextSubtype("Goblin")
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
+		if !g.SeesForEffect(item.Controller, c) {
+			continue
+		}
 		if c.InstanceID == item.SourceCardID {
 			continue
 		}

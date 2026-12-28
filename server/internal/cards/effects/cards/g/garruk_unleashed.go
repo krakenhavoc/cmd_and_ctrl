@@ -30,6 +30,9 @@ func garrukUnleashedOutnumbered(ctx *effects.Context) error {
 	ctx.Game.RecomputeLayersIfStaleLocked()
 	counts := map[uuid.UUID]int{}
 	for _, c := range ctx.Game.BattlefieldCardsForEffect() {
+		if !ctx.Game.SeesForEffect(ctx.Controller(), &c) {
+			continue
+		}
 		if c.IsCreature() {
 			counts[c.Controller]++
 		}

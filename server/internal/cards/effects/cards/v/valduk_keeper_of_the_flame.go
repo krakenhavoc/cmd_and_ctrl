@@ -47,6 +47,9 @@ func rprB03AurasAndEquipmentAttachedToTheSource(ctx *effects.Context) int {
 		return n
 	}
 	for _, c := range ctx.Game.BattlefieldCardsForEffect() {
+		if !ctx.Game.SeesForEffect(ctx.Controller(), &c) {
+			continue
+		}
 		if (c.IsAura() || c.HasSubtype("Equipment")) && c.IsAttachedTo(ctx.Source()) {
 			n++
 		}

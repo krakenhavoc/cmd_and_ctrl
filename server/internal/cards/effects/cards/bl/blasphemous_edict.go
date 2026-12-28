@@ -30,9 +30,12 @@ func init() {
 			Key:      "thirteen_creatures",
 			Label:    "Pay {B} (thirteen or more creatures on the battlefield)",
 			ManaCost: "{B}",
-			Condition: func(g *game.Game, _ uuid.UUID) bool {
+			Condition: func(g *game.Game, controller uuid.UUID) bool {
 				n := 0
 				for _, c := range g.BattlefieldCardsForEffect() {
+					if !g.SeesForEffect(controller, &c) {
+						continue
+					}
 					if c.IsCreature() {
 						n++
 					}

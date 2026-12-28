@@ -83,11 +83,16 @@ func (st *state) knownCounterCastable(seat string, c *protocol.CardView) bool {
 		!c.Purpose.Declares("remove") || !isType(c, "instant") && !hasKeyword(c, "flash") {
 		return false
 	}
-	// A hybrid or Phyrexian symbol counts one mana of any colour, and X
-	// counts zero: the least the counter can be cast for.
+	return st.knownCostPayable(seat, c.ManaCost)
+}
+
+// knownCostPayable reports whether seat's open mana pays for cost, a
+// known card's mana cost: a hybrid or Phyrexian symbol counts one mana
+// of any colour, and X counts zero, the least the card can be cast for.
+func (st *state) knownCostPayable(seat, cost string) bool {
 	total := 0
 	need := map[string]int{}
-	for _, sym := range manaSymbols(c.ManaCost) {
+	for _, sym := range manaSymbols(cost) {
 		if n, err := strconv.Atoi(sym); err == nil {
 			total += n
 			continue

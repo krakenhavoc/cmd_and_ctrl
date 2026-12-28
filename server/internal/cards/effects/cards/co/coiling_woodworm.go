@@ -31,6 +31,9 @@ func init() {
 				forest := source.TextSubtype("Forest")
 				n := 0
 				for _, p := range g.BattlefieldCardsForEffect() {
+					if !g.SeesForEffect(source.Controller, &p) {
+						continue
+					}
 					if p.HasSubtype(forest) {
 						n++
 					}

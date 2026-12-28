@@ -31,7 +31,7 @@ func init() {
 			effects.WheneverThisAttacks("Klauth, Unrivaled Ancient — add X mana in any combination of colors, X the total power of attacking creatures",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
-					x := effects.AfrB18TotalPowerOfAttackingCreatures(g)
+					x := effects.AfrB18TotalPowerOfAttackingCreatures(g, item.Controller)
 					if x <= 0 {
 						return nil
 					}
