@@ -543,3 +543,13 @@ While a `flow` request with a Cancel or Back is open, Undo now presses that butt
 - **The click selects nothing and the dock says why**, in an alert on the attack row, or on the selection's request while other creatures are selected: "Wall of Omens can't attack: defender". The verdict is the server's (`legal_actions`), and the words are the ones the attack row's count and the token list already use (`attackRefusal`, `BLOCKER_LABELS`). It is the same for a mouse, a tap and the keyboard.
 - **What was selected stays selected.** The reason goes with the next combat click, or with its dismiss button.
 - Taking a staged or a selected creature back out comes first, so one that can no longer attack still comes out. A creature already declared can still be re-pointed.
+
+---
+
+## Amendment: a token group's list and the attackers already staged (#9651)
+
+2026-12-28. No ADR said how the list behind a token group treats members that are already staged (#4423).
+
+- **"Select N" and "All" leave staged members out**, so a second batch adds to the attack in place of re-aiming the first. A staged member picked by hand is still re-aimed at the seat pressed, or taken out.
+- **A staged member's row says who it attacks**: "attacking Cy (staged)".
+- **Each seat's button counts the picked members that can attack that seat.** At none it is off, and a line above the buttons says why. The line is a polite live region and the button's description.

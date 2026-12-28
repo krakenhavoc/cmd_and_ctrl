@@ -311,6 +311,7 @@
     exertChoiceAt,
     enlistChoiceAt,
     planAttackAll,
+    seatLabel,
     type AttackAllParams,
     type BulkAttackAttempt,
   } from "../lib/attackAll";
@@ -3006,7 +3007,14 @@
       return;
     }
     const params = attackAllParams(attackPlan, defenderSeatID, { only: attackerIDs });
-    if (!params) return;
+    if (!params) {
+      // #9651: the list turns the button off for a seat the group can't
+      // attack; if the table changed under it, say so.
+      const who = attackPlan.defenders.find((s) => s.id === defenderSeatID);
+      attackNote = `Those creatures can't attack ${who ? seatLabel(who) : "that player"}`;
+      return;
+    }
+    attackNote = "";
     // #4423: a group's attack is staged, like a click on one creature,
     // and joins whatever else is staged. Sending it here as its own
     // declaration emptied the stage, dropping the creatures the player

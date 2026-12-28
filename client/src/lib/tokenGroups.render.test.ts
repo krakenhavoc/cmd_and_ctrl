@@ -21,6 +21,7 @@ import { get } from "svelte/store";
 import { cleanup, click, flushSync, render } from "./test/render.svelte";
 import { boardDamageAssign } from "./damageAssignment";
 import { L } from "./labels";
+import { legalActionsOf } from "./legalActions";
 
 afterEach(() => {
   targeting.set(null);
@@ -269,6 +270,11 @@ function mountList(
     combatMode?: "idle" | "attack" | "block";
     attachmentsByHost?: Record<string, CardView[]>;
     staged?: string[];
+    // Who each staged member attacks, and another seat to attack.
+    stagedAt?: Record<string, string>;
+    cy?: boolean;
+    // The targets the server lists per member; absent is no digest.
+    targets?: Record<string, string[]>;
   } = {},
 ) {
   const attacks: Array<{ ids: string[]; seat: string }> = [];
@@ -276,13 +282,27 @@ function mountList(
   const targeted: string[] = [];
   const used: string[] = [];
   let closed = 0;
+  const view = snap(members);
+  if (opts.cy) view.seats.push(seat("cy", "Cy", 2));
+  if (opts.targets) {
+    view.legal_actions = {
+      sources: Object.fromEntries(
+        Object.entries(opts.targets).map(([id, attack_targets]) => [
+          id,
+          { kinds: ["attack"], moves: attack_targets.length, attack_targets },
+        ]),
+      ),
+    } as unknown as GameView["legal_actions"];
+  }
+  const staged = opts.staged ?? Object.keys(opts.stagedAt ?? {});
   render(
     TokenGroupModal as never,
     {
       groupKey: "g",
       members,
       attachmentsByHost: opts.attachmentsByHost ?? {},
-      view: snap(members),
+      view,
+      ...(opts.targets ? { legalGate: legalActionsOf(view) } : {}),
       viewerID: "me",
       combatMode: opts.combatMode ?? "attack",
       canTap: true,
@@ -293,7 +313,11 @@ function mountList(
       },
       onTapToggle: () => {},
       onAttack: (ids: string[], seatID: string) => attacks.push({ ids, seat: seatID }),
-      stagedAttackers: new Set(opts.staged ?? []),
+      stagedAttackers: new Set(staged),
+      stagedAttacks: Object.entries(opts.stagedAt ?? {}).map(([attacker, target]) => ({
+        attacker,
+        target,
+      })),
       onUnstage: (ids: string[]) => unstaged.push(ids),
       onBlock: () => {},
       onClose: () => closed++,
@@ -373,6 +397,51 @@ describe("the token group's list (#1724)", () => {
   it("#4423: offers no way out of the attack when nothing is staged", () => {
     mountList(members());
     expect(body().querySelector('[data-testid="tg-unstage"]')).toBeNull();
+  });
+
+  it("#9651: 'Select N' and 'All' leave out the staged ones, whose rows say who they attack", () => {
+    const five = ["s1", "s2", "s3", "s4", "s5"].map((id) => soldier(id));
+    const { attacks } = mountList(five, {
+      cy: true,
+      stagedAt: { s1: "bob", s2: "bob", s3: "bob" },
+    });
+    expect(text(rowButtons()[0])).toContain("attacking Bob (staged)");
+    expect(text(rowButtons()[3])).not.toContain("staged");
+    setCount(2);
+    click(button(/^Select 2$/));
+    expect(checkedIDs()).toEqual(["s4", "s5"]);
+    click(button(/^All 2$/));
+    expect(checkedIDs()).toEqual(["s4", "s5"]);
+    click(button(/^Attack Cy with 2$/));
+    expect(attacks).toEqual([{ ids: ["s4", "s5"], seat: "cy" }]);
+  });
+
+  it("#9651: a staged one picked by hand is still re-aimed", () => {
+    const { attacks } = mountList([soldier("s1"), soldier("s2")], {
+      cy: true,
+      stagedAt: { s1: "bob" },
+    });
+    click(rowButtons()[0]);
+    click(button(/^Attack Cy with 1$/));
+    expect(attacks).toEqual([{ ids: ["s1"], seat: "cy" }]);
+  });
+
+  it("#9651: a seat none of the picked ones can attack is off, and says why", () => {
+    const { attacks } = mountList([soldier("s1"), soldier("s2")], {
+      cy: true,
+      targets: { s1: ["bob"], s2: ["bob", "cy"] },
+    });
+    const why = () => text(body().querySelector("#tg-cant"));
+    expect(why()).toBe("");
+    click(rowButtons()[0]);
+    const cy = button(/^Attack Cy with 0$/);
+    expect(cy.disabled).toBe(true);
+    expect(why()).toBe("The one you picked can't attack Cy.");
+    expect(cy.getAttribute("aria-describedby")).toBe("tg-cant");
+    click(rowButtons()[1]);
+    expect(why()).toBe("Only 1 of the ones you picked can attack Cy.");
+    click(button(/^Attack Cy with 1$/));
+    expect(attacks).toEqual([{ ids: ["s2"], seat: "cy" }]);
   });
 
   it("shows a member's counters and attachments as badges on its row", () => {

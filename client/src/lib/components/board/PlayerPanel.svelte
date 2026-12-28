@@ -154,6 +154,8 @@
     selectedCombatCardID: string | null;
     // #3266: the attackers the viewer has staged, drawn as attacking.
     stagedAttackers?: ReadonlySet<string>;
+    // #9651: the same, with what each one attacks, for the group's list.
+    stagedAttacks?: readonly { attacker: string; target: string }[];
     onSelectCombatCard: (cardID: string) => void;
     onDeclareAttack: (targetPlayerID: string) => void;
     onDeclareBlock: (attackerCardID: string) => void;
@@ -277,6 +279,7 @@
     combatMode,
     selectedCombatCardID,
     stagedAttackers,
+    stagedAttacks,
     onSelectCombatCard,
     onDeclareAttack,
     onDeclareBlock,
@@ -1489,6 +1492,7 @@
     onAttack={isSelf ? onDeclareAttackers : undefined}
     onUnstage={isSelf ? onUnstageAttackers : undefined}
     {stagedAttackers}
+    {stagedAttacks}
     onBlock={isSelf ? declareGroupBlockers : undefined}
     onClose={() => (openGroupKey = null)}
     legalGate={rowGate}

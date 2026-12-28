@@ -371,13 +371,15 @@ export interface GroupListContext {
   isLegalTarget?: (c: CardView) => boolean;
   // Why a member can't attack right now, or null when it can.
   attackBlocker?: (c: CardView) => string | null;
+  // #9651: whether a member is already staged to attack.
+  isStaged?: (c: CardView) => boolean;
 }
 
 // bulkCandidates is what "select N" and "all" pick from, in the order
 // they pick it. For an attack it is exactly the members that can
-// attack now — untapped, not summoning sick, not already attacking —
-// so "attack with 5" never spends a slot on a token the server would
-// skip. A block reaches for the untapped members; a target prompt for
+// attack now — untapped, not summoning sick, not already attacking or
+// staged to (#9651) — so "attack with 5" never spends a slot on a token
+// the server would skip, and a second batch never re-aims the first. A block reaches for the untapped members; a target prompt for
 // the legal ones. Tapping takes untapped first, so "select 3, tap"
 // taps three that were untapped.
 export function bulkCandidates(
@@ -390,7 +392,10 @@ export function bulkCandidates(
       return members.filter((c) => ctx.isLegalTarget?.(c) ?? false);
     case "attack":
       return members.filter(
-        (c) => !c.attacking_target && (ctx.attackBlocker?.(c) ?? null) === null,
+        (c) =>
+          !c.attacking_target &&
+          !(ctx.isStaged?.(c) ?? false) &&
+          (ctx.attackBlocker?.(c) ?? null) === null,
       );
     case "block":
       return members.filter((c) => !c.tapped);

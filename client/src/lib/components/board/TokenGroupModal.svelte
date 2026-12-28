@@ -31,7 +31,13 @@
   import type { CardView, GameView, PlayerView } from "../../protocol";
   import { targeting, isLegalCardTarget } from "../../targeting";
   import { boardChoicePick, isBoardPickable, isBoardPicked } from "../../boardChoicePick";
-  import { attackRefusal, BLOCKER_LABELS, planAttackAll, seatLabel } from "../../attackAll";
+  import {
+    attackRefusal,
+    BLOCKER_LABELS,
+    eligibleAt,
+    planAttackAll,
+    seatLabel,
+  } from "../../attackAll";
   import { NO_LEGAL_ACTIONS, type LegalActions } from "../../legalActions";
   import { attackersDefendedBy } from "../../attackTargets";
   import {
@@ -68,6 +74,8 @@
     // staged ones, and onUnstage takes some back out, so the count can
     // be changed before the attack is sent.
     stagedAttackers?: ReadonlySet<string>;
+    // #9651: what each staged creature attacks, for its row.
+    stagedAttacks?: readonly { attacker: string; target: string }[];
     onUnstage?: (attackerIDs: string[]) => void;
     onBlock?: (blockerIDs: string[], attackerID: string) => void;
     onClose: () => void;
@@ -91,6 +99,7 @@
     onTapToggle,
     onAttack,
     stagedAttackers,
+    stagedAttacks = [],
     onUnstage,
     onBlock,
     onClose,
@@ -112,8 +121,11 @@
     return r ? BLOCKER_LABELS[r] : null;
   };
 
+  const isStaged = (c: CardView) => stagedAttackers?.has(c.instance_id) ?? false;
+
   const incoming = $derived(viewerID ? attackersDefendedBy(view, viewerID) : []);
-  const defenders = $derived<PlayerView[]>(planAttackAll(view, viewerID, legalGate).defenders);
+  const attackPlan = $derived(planAttackAll(view, viewerID, legalGate));
+  const defenders = $derived<PlayerView[]>(attackPlan.defenders);
 
   const mode = $derived.by((): GroupListMode => {
     if (($targeting !== null || $boardChoicePick !== null) && !!onTarget && members.some(legal)) {
@@ -126,7 +138,7 @@
   });
 
   const candidates = $derived(
-    bulkCandidates(members, mode, { isLegalTarget: legal, attackBlocker: cantAttack }),
+    bulkCandidates(members, mode, { isLegalTarget: legal, attackBlocker: cantAttack, isStaged }),
   );
 
   // Why a row can't take part in the current action, or null.
@@ -195,8 +207,39 @@
     }
     onClose();
   }
+  // #9651: the picked members that can attack one seat. A staged one picked
+  // by hand counts: the attack re-aims it. "Select N" and "All" leave it out.
+  function pickedAt(seatID: string): string[] {
+    const ok = new Set(eligibleAt(attackPlan, seatID).map((c) => c.instance_id));
+    return picked.filter((c) => ok.has(c.instance_id)).map((c) => c.instance_id);
+  }
+  // Which seats some picked attacker can't attack, in words. A member that
+  // can't attack at all says so on its own row.
+  const seatRefusals = $derived.by((): string[] => {
+    if (mode !== "attack") return [];
+    const able = picked.filter((c) => !c.attacking_target && cantAttack(c) === null).length;
+    return defenders.flatMap((seat) => {
+      const n = pickedAt(seat.id).length;
+      if (n >= able) return [];
+      const who = seatLabel(seat);
+      if (n > 0) return [`Only ${n} of the ones you picked can attack ${who}.`];
+      return [
+        able === 1
+          ? `The one you picked can't attack ${who}.`
+          : `The ones you picked can't attack ${who}.`,
+      ];
+    });
+  });
+  function stagedLabel(id: string): string {
+    const target = stagedAttacks.find((s) => s.attacker === id)?.target;
+    const seat = view.seats.find((s) => s.id === target);
+    const at = seat
+      ? seatLabel(seat)
+      : view.battlefield.cards?.find((c) => c.instance_id === target)?.name;
+    return at ? `attacking ${at} (staged)` : "attacking (staged)";
+  }
   function attack(seatID: string): void {
-    const ids = pickedForAction.map((c) => c.instance_id);
+    const ids = pickedAt(seatID);
     if (!onAttack || ids.length === 0) return;
     onAttack(ids, seatID);
     onClose();
@@ -270,7 +313,7 @@
         ? "Pick which of these to choose."
         : "Pick which of these to target."
       : mode === "attack"
-        ? "Pick which of these attack. Select N takes untapped, non-summoning-sick ones first."
+        ? "Pick which of these attack. Select N and All leave out any that can't attack or already do."
         : mode === "block"
           ? "Pick which of these block."
           : "Pick one, a number, or all of them.",
@@ -342,8 +385,8 @@
                 {#each rowBadges(c, attachmentsByHost[c.instance_id] ?? [], reason) as b, i (i)}
                   <span class="tg-badge {b.kind}">{b.text}</span>
                 {/each}
-                {#if stagedAttackers?.has(c.instance_id)}
-                  <span class="tg-badge counter">attacking (staged)</span>
+                {#if isStaged(c)}
+                  <span class="tg-badge counter">{stagedLabel(c.instance_id)}</span>
                 {/if}
               </span>
               {#if c.power !== undefined || c.toughness !== undefined}
@@ -353,6 +396,7 @@
           </li>
         {/each}
       </ul>
+      <p class="tg-cant" id="tg-cant" role="status" aria-live="polite">{seatRefusals.join(" ")}</p>
       <div class="prompt-foot tg-actions">
         <span class="prompt-count" aria-live="polite" data-testid="tg-count"
           >{picked.length} selected</span
@@ -367,12 +411,13 @@
           >
         {:else if mode === "attack"}
           {#each defenders as seat (seat.id)}
+            {@const n = pickedAt(seat.id).length}
             <button
               type="button"
               class="primary"
-              disabled={pickedForAction.length === 0}
-              onclick={() => attack(seat.id)}
-              >Attack {seatLabel(seat)} with {pickedForAction.length}</button
+              disabled={n === 0}
+              aria-describedby={seatRefusals.length > 0 ? "tg-cant" : undefined}
+              onclick={() => attack(seat.id)}>Attack {seatLabel(seat)} with {n}</button
             >
           {/each}
           {#if onUnstage && (stagedAttackers?.size ?? 0) > 0}
@@ -485,6 +530,12 @@
   .tg-badge.damage,
   .tg-badge.reason {
     color: var(--danger);
+  }
+  /* Always there, so the live region is known before it says anything. */
+  .tg-cant {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--fg);
   }
   .pt {
     font-family: var(--font-mono);

@@ -5303,6 +5303,7 @@
       {combatMode}
       {selectedCombatCardID}
       {stagedAttackers}
+      {stagedAttacks}
       {onSelectCombatCard}
       {onDeclareAttack}
       {onDeclareBlock}
@@ -5333,6 +5334,7 @@
       {combatMode}
       {selectedCombatCardID}
       {stagedAttackers}
+      {stagedAttacks}
       {onSelectCombatCard}
       {onDeclareAttack}
       {onDeclareBlock}
