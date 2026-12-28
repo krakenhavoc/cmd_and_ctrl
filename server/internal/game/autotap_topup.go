@@ -651,7 +651,7 @@ func (g *Game) autoTapTopUpPlanFirstLocked(
 						// Grove's {C} beside Delighted Halfling and stranded
 						// a held Pongify the Forest and the Grove could pay.
 						if alt, aok := g.plainKeepingLocked(controller, short, excluded, wish); aok && plannedPermanents(alt) <= plannedPermanents(cplan) &&
-							g.keepRetryKeepsHeldLocked(p, plan, alt, excluded, wish) && g.planFundsLocked(p, alt, short, cost, xValue, ctx) {
+							g.keepRetryKeepsHeldLocked(p, plan, alt, keepRetryPaid(p, cost, xValue), excluded, wish) && g.planFundsLocked(p, alt, short, cost, xValue, ctx) {
 							return alt, short, true
 						}
 						// tap20 (#7435): weighed as #6779's costed plan
@@ -669,7 +669,7 @@ func (g *Game) autoTapTopUpPlanFirstLocked(
 					// tap32 (#7815): a costed plan that leaves fewer held
 					// cards payable than the plan it replaces is not taken
 					// (autotap_keep_held.go).
-					if probe || g.keepRetryKeepsHeldLocked(p, plan, cplan, excluded, wish) {
+					if probe || g.keepRetryKeepsHeldLocked(p, plan, cplan, keepRetryPaid(p, cost, xValue), excluded, wish) {
 						return cplan, cost, true
 					}
 				}
