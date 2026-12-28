@@ -283,6 +283,7 @@ func movesOnlyNamedCards(a *triggerAccess) bool {
 		case FootprintGainLife, FootprintLoseLife, FootprintLoseLifeEachOpponent, FootprintTargetPlayerLosesLife,
 			FootprintLeaverControllerLosesLife, FootprintDamageEachOpponent, FootprintDamageController,
 			FootprintDraw, FootprintDrawEachPlayer, FootprintLeaverControllerDraws,
+			FootprintLeaverOpponentsDraw, FootprintLeaverOpponentsGainLife,
 			FootprintCreateToken, FootprintInvestigate,
 			FootprintReturnSourceFromGraveyard, FootprintReturnFromGraveyard:
 		default:
