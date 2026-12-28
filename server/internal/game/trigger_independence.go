@@ -2456,6 +2456,9 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 			if sameKeywordOnOneSubject(items[i], items[j], &accs[i], &accs[j]) {
 				continue
 			}
+			if g.plusOneCountersCommuteLocked(&accs[i], &accs[j]) {
+				continue
+			}
 			if w := g.accessesConflictLocked(&accs[i], &accs[j], eliminable, statics); w.reason != "" {
 				return w
 			}
@@ -3886,6 +3889,52 @@ func sameKeywordOnOneSubject(a, b *StackItem, aa, ba *triggerAccess) bool {
 		len(a.Targets) == 0 && len(b.Targets) == 0 &&
 		reflect.DeepEqual(a.Params, b.Params) &&
 		sameTriggerSubject(a.Trigger, b.Trigger)
+}
+
+// plusOneCountersCommuteLocked reports two items that each do nothing but
+// put +1/+1 counters on permanents, with no decision, and so leave every
+// permanent they share with the same counters in either order (#9896:
+// Yahenni's "put a +1/+1 counter on Yahenni" beside Cordial Vampire's "on
+// each Vampire you control"). Adding counters commutes (CR 122.1), and a
+// +1/+1 counter only raises power and toughness, so neither item can kill
+// what the other counts, or take it off the battlefield. What each reads
+// is its source, or the creatures its controller controls of a subtype,
+// and a counter changes neither, unless a static on the board can change
+// a type line (boardTypeChangesLocked), which this leaves asking. A
+// watcher of counters being put (EventCounterPlaced) is the reactor
+// rule's, a state trigger's threshold is stateWatchMadeTrueLocked's, and a
+// rules-bearing permanent written (rules, pumpRules) stays a conflict.
+//
+// Caller must hold g.mu.
+func (g *Game) plusOneCountersCommuteLocked(a, b *triggerAccess) bool {
+	if !plusOneCountersOnly(a) || !plusOneCountersOnly(b) {
+		return false
+	}
+	if (a.traitReads || b.traitReads) && g.boardTypeChangesLocked().any() {
+		return false
+	}
+	return true
+}
+
+// plusOneCountersOnly reports an item whose whole footprint puts +1/+1
+// counters on its source, on each creature its controller controls, or on
+// each of those with a subtype, decided by nobody, that reads nothing of
+// its own trigger and writes no permanent that bears rules.
+func plusOneCountersOnly(a *triggerAccess) bool {
+	if a.optional || a.ownReads || a.rules || a.pumpRules || len(a.steps) == 0 || len(a.draws) > 0 || len(a.cards) > 0 {
+		return false
+	}
+	for _, s := range a.steps {
+		switch s.Kind {
+		case FootprintCounterOnSource, FootprintCounterOnEachSubtype, FootprintCounterOnEachCreature:
+			if s.Counter != CounterPlusOne || s.N <= 0 {
+				return false
+			}
+		default:
+			return false
+		}
+	}
+	return true
 }
 
 // keywordOnSubjectOnly reports an item whose whole footprint is one
