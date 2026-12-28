@@ -115,6 +115,11 @@ type GameOutcome struct {
 	// additive: an outcome written before it has none. Read it through
 	// WinnerSeatList.
 	WinnerSeats uint8 `json:"winnerSeats,omitempty"`
+	// WinnerSeatsHigh is WinnerSeats for the seats past the eighth (bit i
+	// is seat 8+i), which an Emperor table of larger teams has (ADR 0250
+	// §12, #9610). A second field because retyping a saved one is a new
+	// schema version. withWinners sets both.
+	WinnerSeatsHigh uint8 `json:"winnerSeatsHigh,omitempty"`
 	// Cause is OutcomeCauseLastStanding, OutcomeCauseEffect,
 	// OutcomeCauseAllLost or OutcomeCauseMandatoryLoop.
 	Cause string `json:"cause"`

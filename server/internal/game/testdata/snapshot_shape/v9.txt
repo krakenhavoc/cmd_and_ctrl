@@ -69741,6 +69741,7 @@ outcome.kind	string
 outcome.source	custom(uuid.UUID)
 outcome.winner	custom(uuid.UUID)
 outcome.winnerSeats	number:uint8
+outcome.winnerSeatsHigh	number:uint8
 parkedDraws	array
 parkedDraws[]	object
 parkedDraws[].actor	custom(uuid.UUID)
