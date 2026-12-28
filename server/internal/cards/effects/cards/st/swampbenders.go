@@ -34,7 +34,7 @@ func init() {
 				SubLayer:  game.SubLayer7A_CDA,
 				AppliesTo: effects.SelfOnly,
 				Apply: func(c *game.Characteristic, _ *game.Card, g *game.Game, source *game.Card) {
-					n := effects.AvB27SwampsOnTheBattlefield(g, source.TextSubtype("Swamp"))
+					n := effects.AvB27SwampsOnTheBattlefield(g, source.Controller, source.TextSubtype("Swamp"))
 					c.Power = n
 					c.Toughness = n
 				},

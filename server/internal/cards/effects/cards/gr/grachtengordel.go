@@ -60,7 +60,7 @@ func init() {
 						return err
 					}
 				}
-				return effects.DrawCards{N: effects.CountersOfKindAmongPermanents(g, effects.FloodCounter)}.Apply(ctx)
+				return effects.DrawCards{N: effects.CountersOfKindAmongPermanents(g, item.Controller, effects.FloodCounter)}.Apply(ctx)
 			}),
 		effects.TargetPermanent("target land", effects.Land()))
 	effects.Register(effects.Spec{
