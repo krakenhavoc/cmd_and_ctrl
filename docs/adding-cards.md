@@ -3518,6 +3518,9 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   `Draws` or `Tokens`, set `Targets: game.ForTargets(...)` in the literal.
   `TestActivatedFixedDamageRowsDeclareIt` holds activated rows to it, and
   `TestUndeclaredFixedDamageTriggersOnlyFall` counts the triggers left.
+- **A steal until end of turn** is `effects.ForTargets(effects.ThreatensTarget(slot))`.
+  A row whose clauses are built as it triggers, one for each opponent
+  (Hideous Taskmaster, #9417), declares it once, for slot 0.
 - **A plain amount for a target player** is declared the same way (#8571):
   `effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 2})` for "target
   player discards two cards", and likewise `Draws`, `LifeLoss`, `LifeGain`,
