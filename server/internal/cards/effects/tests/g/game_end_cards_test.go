@@ -297,6 +297,56 @@ func TestLaboratoryManiacAgainstPlatinumAngel(t *testing.T) {
 	}
 }
 
+// TestDrawStepFromAnEmptyLibraryByPassing (#9356): the table passes out of
+// the upkeep and the active player's own draw finds no card. The Maniac wins
+// during the draw, before any state-based action is checked; the Angel keeps
+// its controller in; neither leaves the player out in the draw step.
+func TestDrawStepFromAnEmptyLibraryByPassing(t *testing.T) {
+	setUp := func(t *testing.T, name, oracle, typeLine string) (*game.Game, *game.Player) {
+		g := effectstest.NewCatalogGame(t)
+		me := g.Seats[1]
+		if name != "" {
+			effectstest.PushPermanentForTest(g, me.ID, name, oracle, typeLine)
+		}
+		effectstest.AdvanceToUpkeepOf(t, g, 1)
+		effectstest.EmptyLibrary(me)
+		return g, me
+	}
+	passOutOfUpkeep := func(t *testing.T, g *game.Game) {
+		t.Helper()
+		for i := 0; i < 8 && g.State == game.StateActive && g.Turn.ActiveSeat == 1 && g.Turn.Step == game.StepUpkeep; i++ {
+			if err := g.PassPriority(); err != nil {
+				t.Fatalf("PassPriority: %v", err)
+			}
+		}
+	}
+	t.Run("nothing", func(t *testing.T) {
+		g, me := setUp(t, "", "", "")
+		passOutOfUpkeep(t, g)
+		if !me.Eliminated || me.LossCause != game.LossEmptyDraw {
+			t.Fatalf("still in at %s, cause %q", g.Turn.Step, me.LossCause)
+		}
+	})
+	t.Run("Laboratory Maniac", func(t *testing.T) {
+		g, me := setUp(t, "Laboratory Maniac", effectstest.LabManiacOracle, "Creature — Human Wizard")
+		g.Seats[2].Life = 0
+		passOutOfUpkeep(t, g)
+		if g.Outcome == nil || g.Outcome.Winner != me.ID || g.Outcome.Cause != game.OutcomeCauseEffect {
+			t.Fatalf("outcome %+v, want the Maniac's controller winning by the effect", g.Outcome)
+		}
+		if g.Seats[2].Eliminated {
+			t.Errorf("a state-based action was performed after the game was won")
+		}
+	})
+	t.Run("Platinum Angel", func(t *testing.T) {
+		g, me := setUp(t, "Platinum Angel", effectstest.PlatinumAngelOrc, "Artifact Creature — Angel")
+		passOutOfUpkeep(t, g)
+		if me.Eliminated || g.State != game.StateActive || g.Turn.Step != game.StepDraw || g.Turn.ActiveSeat != 1 {
+			t.Fatalf("eliminated=%v at seat %d %s, want still in the draw step", me.Eliminated, g.Turn.ActiveSeat, g.Turn.Step)
+		}
+	})
+}
+
 // TestThassasOracleWinsWhenDevotionCoversTheLibrary: devotion 2, two
 // cards left. The pick keeps one on top, the other goes under, and 2 >=
 // 2 wins.

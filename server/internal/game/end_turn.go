@@ -222,8 +222,13 @@ func (g *Game) finishEndingTheTurnLocked() bool {
 	g.runStepEntryHooksLocked()
 	// The boundary every step entry gets from its caller (AdvanceStep's
 	// closing check): the cleanup step either ended the turn, and the
-	// next one's upkeep has triggers to drain, or it is waiting on a
-	// discard or a priority window that has already drained its own.
+	// next one's upkeep has triggers to drain, or it granted a priority
+	// window that has already drained its own. A step still waiting on its
+	// discard keeps the check for the answer: CR 514.3a asks whether that
+	// one performs anything (step_boundary.go).
+	if g.State != StateActive || g.stepEntryUnfinishedLocked() {
+		return fired
+	}
 	return g.stateChecksLocked(true) || fired
 }
 
