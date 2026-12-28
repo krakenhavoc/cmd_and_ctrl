@@ -246,16 +246,23 @@ func combatStatusOnlyFilter(f DamageSourceFilter) bool {
 }
 
 // DamageSourceRefLocked pins the object `id` names right now as a damage
-// source (CR 400.7): its instance, its epoch and its zone. ok is false
-// for an ID in no zone.
+// source (CR 400.7): its instance, its epoch and its zone. An object the
+// card index can't find (damage_source_objects.go) is pinned too: a face-up
+// command-zone object, and a token that has ceased to exist as the
+// permanent it last was. ok is false for any other ID in no zone.
 //
 // Caller must hold g.mu.
 func (g *Game) DamageSourceRefLocked(id uuid.UUID) (ObjectRef, ZoneKind, bool) {
-	z := g.findCardZoneLocked(id)
-	if z == nil {
-		return ObjectRef{}, "", false
+	if z := g.findCardZoneLocked(id); z != nil {
+		return ObjectRef{ID: id, Epoch: g.cardObjectEpochLocked(id)}, z.Kind, true
 	}
-	return ObjectRef{ID: id, Epoch: g.cardObjectEpochLocked(id)}, z.Kind, true
+	if c := g.faceUpCommandObjectLocked(id); c != nil {
+		return ObjectRef{ID: id, Epoch: c.ObjectEpoch}, ZoneCommand, true
+	}
+	if rec, ok := g.vanishedPermanentLocked(id); ok {
+		return ObjectRef{ID: id, Epoch: rec.Epoch}, ZoneBattlefield, true
+	}
+	return ObjectRef{}, "", false
 }
 
 func clonePermanentQueries(qs []PermanentQuery) []PermanentQuery {
@@ -424,7 +431,9 @@ func (g *Game) nextFromSourceAppliesLocked(e ScopedEffect, m Mod, ev *Replacemen
 //     2 damage"): one zone change, and the card is not on the battlefield
 //     (the same reading departedDamageSourceLocked makes of the source);
 //   - a token that has ceased to exist (CR 704.5d) and so is in no zone:
-//     it cannot have come back as a new object (CR 111.8).
+//     it cannot have come back as a new object (CR 111.8). An emblem and
+//     the other command-zone objects outside the card index read the same
+//     way, and never leave.
 //
 // Caller must hold g.mu.
 func (g *Game) damageFromChosenSourceLocked(m Mod, id uuid.UUID) bool {
@@ -1008,7 +1017,8 @@ func (g *Game) preventionFollowUpForUnpreventableLocked(ev *ReplacementEvent, id
 //
 // The candidates are public by construction — permanents, spells, cards
 // in the command zone and cards in graveyards and exile that something
-// still refers to — so nothing about the prompt is redacted. They are
+// still refers to — so nothing about the prompt is redacted. A candidate
+// the card index can't find is shown through DamageSourceObjectLocked. They are
 // not re-checked against a zone on the answer: CR 609.7a lets a player
 // choose an object that has left the zone it was in.
 const PendingChoiceChooseSource PendingChoiceKind = "choose_source"
@@ -1126,14 +1136,15 @@ func (g *Game) ResolveChooseSource(choiceID, chooserID uuid.UUID, picks []uuid.U
 //
 //  1. permanents on the battlefield;
 //  2. spells on the stack;
-//  3. face-up objects in each command zone;
+//  3. face-up objects in each command zone: commanders, then emblems, the
+//     cards that share their container and face-up planar cards;
 //  4. objects referred to by an item on the stack (its source and its
 //     targets), by a scoped replacement or prevention effect waiting to
 //     apply (its source, its affected objects and the objects its mods
 //     name) or by a delayed trigger waiting to trigger (its source and
 //     its cards) — wherever they are now, so long as the zone is public.
 //     A card in a hand or a library is a new object nobody can see, and
-//     is never offered.
+//     is never offered. A token that has ceased to exist is.
 //
 // The properties are read off the battlefield's effective
 // characteristics, off a spell or command-zone card as it is, and off a
@@ -1204,6 +1215,14 @@ func (g *Game) damageSourceCandidatesLocked(qs []PermanentQuery, controller uuid
 			add(c.InstanceID, matches(SourceCharacteristics(c)) && (controller == uuid.Nil || p.ID == controller))
 		}
 	}
+	// #9707: the command-zone objects outside the card index. Each has a
+	// controller (CR 114.2, 313.5, 314.5, 315.6, 901.6).
+	g.forEachCommandSourceLocked(func(c *Card) bool {
+		if !c.FaceDown {
+			add(c.InstanceID, matches(SourceCharacteristics(c)) && (controller == uuid.Nil || c.Controller == controller))
+		}
+		return true
+	})
 	for _, id := range g.referredToObjectsLocked() {
 		if seen[id] {
 			continue
@@ -1285,7 +1304,8 @@ func (g *Game) referredSourceControlledByLocked(id uuid.UUID, ch *Characteristic
 	}
 	z := g.findCardZoneLocked(id)
 	if z == nil {
-		return false
+		// A vanished permanent (#9707), as it last existed.
+		return ch != nil && ch.Controller == controller
 	}
 	switch z.Kind {
 	case ZoneBattlefield, ZoneStack:
@@ -1312,13 +1332,18 @@ func cmpSeqDesc[T int | int64 | uint64](a, b T) int {
 // referredSourceCharacteristicsLocked is the characteristics a referred-to
 // object is judged by, and whether it may be offered at all: a public
 // zone only. A card that left the battlefield and has not moved since is
-// judged as it last existed there (CR 608.2h).
+// judged as it last existed there (CR 608.2h), and so is a token that has
+// ceased to exist (#9707).
 //
 // Caller must hold g.mu.
 func (g *Game) referredSourceCharacteristicsLocked(id uuid.UUID) (*Characteristic, bool) {
 	z := g.findCardZoneLocked(id)
 	if z == nil {
-		return nil, false
+		rec, ok := g.vanishedPermanentLocked(id)
+		if !ok {
+			return nil, false
+		}
+		return lastKnownSourceCharacteristics(rec), true
 	}
 	switch z.Kind {
 	case ZoneHand, ZoneLibrary:
