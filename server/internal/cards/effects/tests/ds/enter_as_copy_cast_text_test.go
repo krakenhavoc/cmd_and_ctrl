@@ -102,3 +102,31 @@ func TestACreatureEnteringAsACopyLosesItsOwnEscapeImpendingAndSunburstCounters(t
 		}
 	}
 }
+
+// "If another creature enters the battlefield as a copy of Chamber Sentry,
+// consider what mana was spent to cast that creature to determine how many
+// +1/+1 counters it enters with" (ruling; CR 707.5). Sunburst reads the same
+// mana, and "escapes with" reads whether the Clone escaped (CR 702.138b).
+func TestACloneCountsItsOwnManaAndEscapeForTheCardItCopies(t *testing.T) {
+	const chamberSentry, hangarback = "65f8e726-be50-49ee-96fc-d3a2080d7b8c", "dde55256-5259-44e7-a267-fca45a7f0d04"
+	clone := copyTextEntry{name: "Clone", typeLine: "Creature — Shapeshifter", cost: "{3}{U}", oracle: effectstest.OracleClone, mana: "WUBR"}
+	escaped := clone
+	escaped.altCost, escaped.exile, escaped.mana = "escape", 3, ""
+	for _, tc := range []struct {
+		entry copyTextEntry
+		onto  string
+		want  int
+	}{
+		{clone, effectstest.EtchedOracleOracle, 4},
+		{clone, chamberSentry, 4},
+		{clone, hangarback, 0},
+		{clone, copyTextTyphon, 0},
+		{escaped, copyTextTyphon, 3},
+	} {
+		tc.entry.onto = tc.onto
+		g, id := tc.entry.castOnto(t)
+		if got := effectstest.CounterCount(g, id, game.CounterPlusOne); got != tc.want {
+			t.Errorf("a Clone (%q) of %s has %d +1/+1 counters, want %d", tc.entry.altCost, tc.onto, got, tc.want)
+		}
+	}
+}

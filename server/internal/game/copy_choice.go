@@ -328,7 +328,7 @@ func (g *Game) ResolveCopyTarget(choiceID, chooserID, cardID uuid.UUID) error {
 			if sel := chosen.effect.CopySelector; sel != nil && sel.Except != nil {
 				sel.Except(ev, &values, g, chosen.source)
 			}
-			ev.EntersAsCopyOf = &values
+			g.wearEntryCopyLocked(ev, values, false)
 			ev.copyUntilEndOfTurn = chosen.effect.CopySelector != nil && chosen.effect.CopySelector.UntilEndOfTurn
 			ev.copyUntilTurnedFaceDown = chosen.effect.CopySelector != nil && chosen.effect.CopySelector.UntilTurnedFaceDown
 			if sel := chosen.effect.CopySelector; sel != nil && sel.AddChosenColors {
@@ -440,7 +440,7 @@ func (g *Game) copyOfTwoStepLocked(ev *ReplacementEvent, chosen activeReplacemen
 	if sel.Except != nil {
 		sel.Except(ev, &values, g, chosen.source)
 	}
-	ev.EntersAsCopyOf = &values
+	g.wearEntryCopyLocked(ev, values, false)
 	if power > 0 {
 		ev.AddCounterAtETB(CounterPlusOne, power)
 	}
@@ -506,7 +506,7 @@ func (g *Game) copyOfSeveralStepLocked(ev *ReplacementEvent, chosen activeReplac
 	if sel.Except != nil {
 		sel.Except(ev, &values, g, chosen.source)
 	}
-	ev.EntersAsCopyOf = &values
+	g.wearEntryCopyLocked(ev, values, false)
 	return false
 }
 
