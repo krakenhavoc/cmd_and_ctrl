@@ -1,6 +1,10 @@
 package game
 
-import "github.com/google/uuid"
+import (
+	"slices"
+
+	"github.com/google/uuid"
+)
 
 // attackers.go — the attack declaration's lock-in (#859).
 //
@@ -26,6 +30,11 @@ import "github.com/google/uuid"
 //
 // Under shared team turns the first of these waits until both players on
 // the active team have declared (team_attack_declaration.go, #9339).
+//
+// A staged attacker that leaves the battlefield locks the declaration in
+// just before it goes (#9439, announceAttackBeforeExitLocked), so it is
+// still there for everything that reads an attacker. Not under shared team
+// turns, where that would end the attack before the teammate declares.
 //
 // commitAttackDeclarationLocked is the one place attack-declaration
 // triggers are harvested from: it emits the events, and the ordinary
@@ -186,6 +195,31 @@ func (g *Game) commitAttackDeclarationLocked() {
 	// is refused until the requirement is met and a closed declaration
 	// would refuse the very attack that meets it.
 	_ = g.attackCheckpointLocked()
+}
+
+// announceAttackBeforeExitLocked locks the staged attack in as `cardID`, or
+// a permanent leaving with it, is about to leave the battlefield while
+// staged as an attacker (#9439). It was declared, so it attacked
+// (CR 508.3a), though nothing else has reached the lock-in yet.
+//
+// Not while a cost to attack is being paid: a creature sacrificed for that
+// is gone before the chosen creatures become attacking creatures
+// (CR 508.1j-k), and the declaration isn't finished. A chosen attack's open
+// halves are held back by the lock-in itself (#4154).
+//
+// Caller must hold g.mu in write mode.
+func (g *Game) announceAttackBeforeExitLocked(cardID uuid.UUID) {
+	if g.Turn.Step != StepDeclareAttackers || g.payingAttackCost || g.sharedTeamLocked() ||
+		!g.playerInGameLocked(g.activeSeatIDLocked()) {
+		return
+	}
+	staged := func(id uuid.UUID) bool {
+		c := findBattlefieldCard(g, id)
+		return c != nil && c.AttackingTarget != uuid.Nil && !g.announcedAttacks[id]
+	}
+	if staged(cardID) || slices.ContainsFunc(g.simultaneousExit, func(c Card) bool { return staged(c.InstanceID) }) {
+		g.commitAttackDeclarationLocked()
+	}
 }
 
 // noteAttackAnnouncedLocked records that `id` has had its one

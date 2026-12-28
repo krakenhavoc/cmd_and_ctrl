@@ -11784,6 +11784,12 @@ func (g *Game) DeclareAttackerDeclWith(one AttackDeclaration, params DeclareAtta
 				if err := g.payAttackTaxLocked(card.Controller, price, params); err != nil {
 					return err
 				}
+				// A sacrifice moves the battlefield up under `card`, and
+				// may take the attacker itself: then nothing attacks
+				// (CR 508.1k).
+				if card = findBattlefieldCard(g, attackerID); card == nil {
+					return nil
+				}
 			}
 			// Staged, paid at the lock-in. A re-point keeps a choice
 			// already staged; clear_combat or undo is how it is taken
