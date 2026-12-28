@@ -33,14 +33,14 @@ func init() {
 		Name:         "Neko-Te",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.NotHostTrigger(effects.On(game.EventDealDamage, nekoTeEquippedDealtDamageToACreature, tapLabel,
+			effects.NotHostTrigger(effects.AboutEventTarget(effects.On(game.EventDealDamage, nekoTeEquippedDealtDamageToACreature, tapLabel,
 				func(g *game.Game, item *game.StackItem) error {
 					if item.Trigger == nil {
 						return nil
 					}
 					ctx := effects.NewContext(g, item)
-					id := item.Trigger.Event.Target
-					if !effects.OnBattlefield(g, id) {
+					id, here := ctx.EventTargetHere()
+					if !here {
 						return nil
 					}
 					if err := g.TapTargetForEffect(id); err != nil {
@@ -51,7 +51,7 @@ func init() {
 						return nil
 					}
 					return effects.DoesntUntapWhile{Targets: []uuid.UUID{id}, Duration: d}.Apply(ctx)
-				})),
+				}))),
 			effects.On(game.EventDealDamage, nekoTeEquippedDealtDamageToAPlayer, loseLabel,
 				func(g *game.Game, item *game.StackItem) error {
 					if item.Trigger == nil {

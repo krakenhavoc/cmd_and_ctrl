@@ -29,9 +29,9 @@ func init() {
 		Name:         "Tephraderm",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.ThisIsDealtDamageByACreature,
+			effects.AboutEventSource(effects.On(game.EventDealDamage, effects.ThisIsDealtDamageByACreature,
 				"Tephraderm — it deals that much damage to that creature",
-				effects.DamageBackToTheCreatureThatDealtIt),
+				effects.DamageBackToTheCreatureThatDealtIt)),
 			{
 				Watches:   []game.EventKind{game.EventDealDamage},
 				AppliesTo: effects.ThisIsDealtDamageByASpell,

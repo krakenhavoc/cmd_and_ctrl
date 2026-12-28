@@ -42,8 +42,9 @@ func init() {
 				}
 				return g.PlayerByIDForEffect(ev.Target) != nil && g.IsRenowned(ev.Source)
 			},
-			Key:    "Aragorn, Hornburg Hero — double the number of +1/+1 counters on the renowned creature",
-			Effect: aragornDouble,
+			Key:                  "Aragorn, Hornburg Hero — double the number of +1/+1 counters on the renowned creature",
+			Effect:               aragornDouble,
+			SubjectIsEventSource: true,
 		}},
 	})
 }
@@ -54,8 +55,9 @@ func aragornDouble(g *game.Game, item *game.StackItem) error {
 	if item.Trigger == nil {
 		return nil
 	}
-	id := item.Trigger.Event.Source
-	if !effects.OnBattlefield(g, id) {
+	ctx := effects.NewContext(g, item)
+	id, here := ctx.EventSourceHere()
+	if !here {
 		return nil
 	}
 	c, ok := g.LookupCardForEffect(id)
@@ -66,5 +68,5 @@ func aragornDouble(g *game.Game, item *game.StackItem) error {
 	if n <= 0 {
 		return nil
 	}
-	return effects.AddCounter{Target: id, Kind: game.CounterPlusOne, N: n}.Apply(effects.NewContext(g, item))
+	return effects.AddCounter{Target: id, Kind: game.CounterPlusOne, N: n}.Apply(ctx)
 }

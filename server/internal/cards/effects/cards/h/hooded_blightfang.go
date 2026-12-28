@@ -34,8 +34,8 @@ func init() {
 			effects.On(game.EventAttack, hoodedBlightfangDeathtouchAttacks,
 				"Hooded Blightfang — each opponent loses 1 life and you gain 1 life",
 				effects.Do(effects.EachOpponentLosesLife{N: 1}, effects.GainLife{Amount: 1})),
-			effects.On(game.EventDealDamage, hoodedBlightfangHitAPlaneswalker,
-				"Hooded Blightfang — destroy that planeswalker", hoodedBlightfangDestroy),
+			effects.AboutEventTarget(effects.On(game.EventDealDamage, hoodedBlightfangHitAPlaneswalker,
+				"Hooded Blightfang — destroy that planeswalker", effects.S82OldB091DestroyTheDamagedPermanent)),
 		},
 	})
 }
@@ -64,15 +64,4 @@ func hoodedBlightfangHitAPlaneswalker(ev game.Event, source *game.Card, _ game.C
 	}
 	dealer, ok := g.LookupCardForEffect(ev.Source)
 	return hoodedBlightfangYourDeathtouchCreature(source, dealer, ok)
-}
-
-func hoodedBlightfangDestroy(g *game.Game, item *game.StackItem) error {
-	if item.Trigger == nil {
-		return nil
-	}
-	id := item.Trigger.Event.Target
-	if !effects.OnBattlefield(g, id) {
-		return nil
-	}
-	return effects.DestroyTarget{Target: id}.Apply(effects.NewContext(g, item))
 }

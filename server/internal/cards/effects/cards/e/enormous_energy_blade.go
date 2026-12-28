@@ -28,14 +28,16 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Static:       []game.StaticAbility{effects.PumpAttached(4, 0)},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventAttach, effects.ThisBecameAttachedToACreature,
+			effects.AboutEventTarget(effects.On(game.EventAttach, effects.ThisBecameAttachedToACreature,
 				"Enormous Energy Blade — tap that creature",
 				func(g *game.Game, item *game.StackItem) error {
-					if item.Trigger == nil || !effects.OnBattlefield(g, item.Trigger.Event.Target) {
+					ctx := effects.NewContext(g, item)
+					creature, here := ctx.EventTargetHere()
+					if !here {
 						return nil
 					}
-					return effects.TapTarget{Target: item.Trigger.Event.Target}.Apply(effects.NewContext(g, item))
-				}),
+					return effects.TapTarget{Target: creature}.Apply(ctx)
+				})),
 		},
 		Activated: []effects.ActivatedAbility{effects.EquipAbility("{2}")},
 	})

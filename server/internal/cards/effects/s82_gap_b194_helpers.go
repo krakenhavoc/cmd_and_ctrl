@@ -162,11 +162,8 @@ func GapB194AnotherSourceYouControlDealtExactlyOne(ev game.Event, source *game.C
 // that has left by then takes nothing (CR 608.2b).
 func GapB194DealTwoToTheDamaged(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
-	target := ctx.Trigger().Event.Target
-	if target == uuid.Nil {
-		return nil
-	}
-	if g.PlayerByIDForEffect(target) == nil && !OnBattlefield(g, target) {
+	target, here := ctx.EventTargetHere()
+	if !here {
 		return nil
 	}
 	return DealDamage{Source: item.SourceCardID, Target: target, Amount: 2}.Apply(ctx)

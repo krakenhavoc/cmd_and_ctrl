@@ -105,7 +105,7 @@ func battlebondPairThis(g *game.Game, item *game.StackItem) error {
 
 func battlebondPairEntered(g *game.Game, item *game.StackItem) error {
 	entered := item.Trigger.Event.CardID
-	if !g.CanPairBattlebondForEffect(item.Controller, item.SourceCardID, entered) {
+	if !NewContext(g, item).TriggerSubjectHere(entered) || !g.CanPairBattlebondForEffect(item.Controller, item.SourceCardID, entered) {
 		return nil
 	}
 	return battlebondAsk(g, item, "Battlebond — pair "+soulbondName(g, item.SourceCardID)+" with "+soulbondName(g, entered)+"?",

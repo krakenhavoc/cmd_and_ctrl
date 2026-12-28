@@ -45,7 +45,8 @@ func S82OldB501GlassdustHulk(label string) Effect {
 // attacker has left the battlefield.
 func S82OldB501SovereignsSearch(g *game.Game, item *game.StackItem) error {
 	attacker := item.Trigger.Event.CardID
-	if !OnBattlefield(g, attacker) {
+	ctx := NewContext(g, item)
+	if !ctx.TriggerSubjectHere(attacker) {
 		return nil
 	}
 	return SearchLibrary{
@@ -57,7 +58,7 @@ func S82OldB501SovereignsSearch(g *game.Game, item *game.StackItem) error {
 		Optional:         true,
 		Reason:           "Sovereigns of Lost Alara — an Aura card that could enchant that creature",
 		EntersAttachedTo: game.TargetRef{Kind: game.TargetCard, ID: attacker},
-	}.Apply(NewContext(g, item))
+	}.Apply(ctx)
 }
 
 // S82OldB501YouSacrificedACreature is "whenever you sacrifice a creature". The

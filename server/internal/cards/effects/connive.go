@@ -50,6 +50,17 @@ func (c ConniveEach) Apply(ctx *Context) error {
 	return conniveChain(ctx.Game, ctx.Item, c.Controller, append([]uuid.UUID(nil), c.Creatures...))
 }
 
+// ConnivingSubject is the permanent the trigger's event named, to connive:
+// uuid.Nil once it is back as a new object. "It" still connives, so its
+// controller draws and discards, and the new object gets no counter
+// (CR 400.7, 701.50b).
+func ConnivingSubject(ctx *Context, id uuid.UUID) uuid.UUID {
+	if ctx.IsNewTriggerSubject(id) {
+		return uuid.Nil
+	}
+	return id
+}
+
 func conniveChain(g *game.Game, _ *game.StackItem, controller uuid.UUID, ids []uuid.UUID) error {
 	return ConniveNext(g, controller, ids)
 }

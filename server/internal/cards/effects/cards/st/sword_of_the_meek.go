@@ -55,8 +55,12 @@ func swordOfTheMeekReturn(g *game.Game, item *game.StackItem) error {
 	if z := g.FindCardZoneForEffect(item.SourceCardID); z == nil || z.Kind != game.ZoneGraveyard {
 		return nil
 	}
-	tail := effects.NewContext(g, item).ItemTail(swordOfTheMeekAttach)
-	tail.Carry = []uuid.UUID{item.Trigger.Event.CardID}
+	ctx := effects.NewContext(g, item)
+	tail := ctx.ItemTail(swordOfTheMeekAttach)
+	// It still returns when that creature has gone, and is attached to nothing.
+	if creature := item.Trigger.Event.CardID; ctx.TriggerSubjectHere(creature) {
+		tail.Carry = []uuid.UUID{creature}
+	}
 	return g.ReturnFromGraveyardToBattlefieldKeyedForEffect(item.SourceCardID, item.Controller, false, tail)
 }
 

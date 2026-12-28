@@ -58,6 +58,9 @@ func init() {
 					func(g *game.Game, item *game.StackItem) error {
 						ctx := effects.NewContext(g, item)
 						creature := game.TargetRef{Kind: game.TargetCard, ID: item.Trigger.Event.CardID}
+						if !ctx.TriggerSubjectHere(creature.ID) {
+							return nil
+						}
 						for _, t := range ctx.LegalTargets() {
 							if t.Kind != game.TargetCard {
 								continue

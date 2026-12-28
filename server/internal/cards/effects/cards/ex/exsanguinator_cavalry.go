@@ -19,14 +19,14 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"menace", "lifelink"},
 		Triggered: []game.TriggeredAbility{
-			effects.OnCombatDamage(effects.S82Mom09KnightDealtCombatDamage,
+			effects.AboutEventSource(effects.OnCombatDamage(effects.S82Mom09KnightDealtCombatDamage,
 				"Exsanguinator Cavalry — +1/+1 counter on that Knight and create a Blood token",
 				func(g *game.Game, item *game.StackItem) error {
 					if err := effects.S82Mom09CounterOnThatCreature(g, item); err != nil {
 						return err
 					}
 					return effects.CreateToken{Controller: item.Controller, Template: effects.BloodToken(), N: 1}.Apply(effects.NewContext(g, item))
-				}),
+				})),
 		},
 	})
 }

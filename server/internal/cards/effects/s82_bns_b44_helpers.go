@@ -98,7 +98,7 @@ func EidolonOfAstralWindsPump(g *game.Game, item *game.StackItem) error {
 func SmokeShroudReturn(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
 	ninja := item.Trigger.Event.CardID
-	if !OnBattlefield(g, ninja) {
+	if !ctx.TriggerSubjectHere(ninja) {
 		return nil
 	}
 	if z := g.FindCardZoneForEffect(item.SourceCardID); z == nil || z.Kind != game.ZoneGraveyard {

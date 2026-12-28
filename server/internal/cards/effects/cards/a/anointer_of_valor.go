@@ -56,9 +56,10 @@ const anointerOfValorLabel = "Anointer of Valor — pay {3}; when you do, put a 
 var anointerOfValorPaid = effects.PayUnlessBranches("pay-unless/anointer-of-valor-counter",
 	func(ctx *effects.Context, r game.PayUnlessAnswer) error {
 		return effects.ReflexiveTrigger{
-			Label: "Anointer of Valor — put a +1/+1 counter on that creature",
-			Cards: r.Carry,
-			Body:  anointerOfValorCounterBody,
+			Label:  "Anointer of Valor — put a +1/+1 counter on that creature",
+			Cards:  r.Carry,
+			Body:   anointerOfValorCounterBody,
+			Params: ctx.PinnedToSubject(game.EffectParams{}),
 		}.Apply(ctx)
 	}, nil)
 
@@ -67,6 +68,9 @@ var anointerOfValorPaid = effects.PayUnlessBranches("pay-unless/anointer-of-valo
 var anointerOfValorCounterBody = game.ReflexiveBody("anointer-of-valor/counter", effects.SimpleBody(func(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
 	for _, id := range ctx.PayloadCards() {
+		if !ctx.PinnedHere(id) {
+			continue
+		}
 		if err := (effects.AddCounter{Target: id, Kind: game.CounterPlusOne, N: 1}).Apply(ctx); err != nil {
 			return err
 		}
