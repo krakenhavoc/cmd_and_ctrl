@@ -76,7 +76,10 @@ var (
 	t8673Archmage   = [2]string{"Archmage of Runes", "Creature — Giant Wizard"}
 	t8673Guttersnip = [2]string{"Guttersnipe", "Creature — Goblin Shaman"}
 	t8673Swiftspear = [2]string{"Monastery Swiftspear", "Creature — Human Monk"}
-	t8673SoulWarden = [2]string{"Soul Warden", "Creature — Human Cleric"}
+	// Soul's Attendant: Soul Warden's "you may" twin. Soul Warden's fixed
+	// gain for the Fractal is read as an item of the batch and commutes
+	// with the rest (#9791), so it no longer keeps a prompt.
+	t8673SoulWarden = [2]string{"Soul's Attendant", "Creature — Human Cleric"}
 	t8673Amulet     = [2]string{"Primal Amulet", "Artifact"}
 	t8673Veyran     = [2]string{"Veyran, Voice of Duality", "Legendary Creature — Efreet Wizard"}
 )
@@ -125,7 +128,7 @@ func TestDeekahStillAsksBesideAnEntryWatcher(t *testing.T) {
 	t8673Cast(t, g, me, "{2}{U}", 3)
 	c := t8673FirstPrompt(t, g)
 	if c == nil {
-		t.Fatal("no prompt beside Soul Warden, want one")
+		t.Fatal("no prompt beside Soul's Attendant, want one")
 	}
 	t8673NotUndescribed(t, c)
 }

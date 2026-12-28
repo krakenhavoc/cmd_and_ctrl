@@ -47,12 +47,12 @@ func TestATokenEnteringBesideAClosureEntersOrRowDoesNotAsk(t *testing.T) {
 }
 
 // The token still matters to a "whenever a creature enters" watcher
-// beside Inferno Titan: Soul Warden sees the Warrior, so the order still
+// beside Inferno Titan: Soul's Attendant's "you may" sees the Warrior, so the order still
 // shows.
-func TestATokenEnteringBesideInfernoTitanAndSoulWardenStillAsks(t *testing.T) {
-	g := t75ShieldmateDies(t, trig150EntersOrRows[0], [3]string{"Soul Warden", "Creature — Human Cleric", effectstest.B04SoulWardenOracle})
+func TestATokenEnteringBesideInfernoTitanAndSoulsAttendantStillAsks(t *testing.T) {
+	g := t75ShieldmateDies(t, trig150EntersOrRows[0], [3]string{"Soul's Attendant", "Creature — Human Cleric", effectstest.OracleByName("Soul's Attendant")})
 	if ch := t61Settle(t, g); ch == nil {
-		t.Fatal("Beskir Shieldmate's Warrior beside Soul Warden and Inferno Titan did not ask")
+		t.Fatal("Beskir Shieldmate's Warrior beside Soul's Attendant and Inferno Titan did not ask")
 	}
 }
 

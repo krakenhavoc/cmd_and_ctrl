@@ -58,7 +58,8 @@ func TestASubtypeEntryWatcherIsNotAReactorToATreasure(t *testing.T) {
 }
 
 // Beside a watcher of every artifact entering under its controller
-// (Reckless Fireweaver) the same batch still asks: the filter only sets
+// (Quicksmith Genius, whose "you may" loot keeps the order showing; #9791
+// reads Reckless Fireweaver's fixed ping as commuting) the same batch still asks: the filter only sets
 // aside the row that declares it, and the Treasure is an artifact. Soul
 // Warden, which sees only creatures, no longer keeps it (#8340).
 func TestATreasureBatchStillAsksBesideAnArtifactEntryWatcher(t *testing.T) {
@@ -67,11 +68,11 @@ func TestATreasureBatchStillAsksBesideAnArtifactEntryWatcher(t *testing.T) {
 	effectstest.PushCatalogPermanent(g, me.ID, "Sword of the Squeak", "Artifact — Equipment", swordOfTheSqueakOracle, false)
 	effectstest.PushCatalogPermanent(g, me.ID, "Pitiless Plunderer", "Creature — Human Pirate", effectstest.PitilessPlundererOracle, false)
 	effectstest.PushCatalogPermanent(g, me.ID, "Zulaport Cutthroat", "Creature — Human Rogue Ally", effectstest.ZulaportOracle, false)
-	effectstest.PushCatalogPermanent(g, me.ID, "Reckless Fireweaver", "Creature — Human Artificer", recklessFireweaver, false)
+	effectstest.PushCatalogPermanent(g, me.ID, "Quicksmith Genius", "Creature — Human Artificer", quicksmithGenius, false)
 	bear := effectstest.PushCatalogPermanent(g, me.ID, "Bear", "Creature — Bear", "", false)
 	wipe(g, bear)
 	if ch := effectstest.SettleUntilOrderPrompt(t, g); ch == nil {
-		t.Fatal("Reckless Fireweaver's controller wasn't asked: an artifact watcher sees the Treasure")
+		t.Fatal("Quicksmith Genius's controller wasn't asked: an artifact watcher sees the Treasure")
 	}
 }
 

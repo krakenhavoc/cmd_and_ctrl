@@ -102,9 +102,11 @@ func TestATappedTokenMakerAndADrainDoNotAsk(t *testing.T) {
 	}
 }
 
+// Quicksmith Genius's "you may" loot for each Treasure keeps the prompt.
+// Impact Tremors' fixed damage commutes with the batch (#9791).
 func TestATappedTokenMakerAndADrainStillAskBesideAnEntryWatcher(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
-	effectstest.PushCatalogPermanent(g, g.Seats[0].ID, "Impact Tremors", "Enchantment", effectstest.ImpactTremorsOracle, false)
+	effectstest.PushCatalogPermanent(g, g.Seats[0].ID, "Quicksmith Genius", "Creature — Human Artificer", quicksmithGenius, false)
 	before := promptsByReason(t, game.TriggerOrderReasonReactor)
 	castStolenSpellBesideDonAndres(t, g)
 	if ch := effectstest.SettleUntilOrderPrompt(t, g); ch == nil {

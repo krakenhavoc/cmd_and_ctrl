@@ -69,12 +69,13 @@ func TestGwaihirsBirdBesideADrawDoesNotAsk(t *testing.T) {
 	}
 }
 
-// Soul Warden sees the Bird enter, so the prompt stays.
+// Soul's Attendant sees the Bird enter, and its "you may" keeps the prompt.
+// (Soul Warden's fixed gain for the Bird commutes with the batch, #9791.)
 func TestGwaihirsBirdBesideAnEntryWatcherStillAsks(t *testing.T) {
 	_, _, _, ch := t8657Gwaihir(t, drawProbe8657(t),
-		[3]string{"Soul Warden", "Creature — Human Cleric", effectstest.B04SoulWardenOracle})
+		[3]string{"Soul's Attendant", "Creature — Human Cleric", effectstest.OracleByName("Soul's Attendant")})
 	if ch == nil {
-		t.Fatal("the Bird beside Soul Warden did not ask")
+		t.Fatal("the Bird beside Soul's Attendant did not ask")
 	}
 }
 

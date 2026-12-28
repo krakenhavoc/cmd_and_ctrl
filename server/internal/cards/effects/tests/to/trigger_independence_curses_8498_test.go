@@ -99,14 +99,14 @@ func TestVengefulAncestorBesideCurseOfVitalityDoesNotAsk(t *testing.T) {
 	}
 }
 
-// A watcher of creatures entering still asks: the check reads Soul
-// Warden as reacting to both halves' Zombies.
-func TestCurseOfDisturbanceBesideSoulWardenStillAsks(t *testing.T) {
+// A watcher of creatures entering still asks: the check reads Soul's
+// Attendant's "you may" as reacting to both halves' Zombies.
+func TestCurseOfDisturbanceBesideSoulsAttendantStillAsks(t *testing.T) {
 	g, _, _, _ := t147CursedGoadedAttack(t, "Curse of Disturbance", t147DisturbanceOracle, func(g *game.Game, _, _, victim *game.Player) {
-		effectstest.PushCatalogPermanent(g, victim.ID, "Soul Warden", "Creature — Human Cleric", effectstest.B04SoulWardenOracle, false)
+		effectstest.PushCatalogPermanent(g, victim.ID, "Soul's Attendant", "Creature — Human Cleric", effectstest.OracleByName("Soul's Attendant"), false)
 	})
 	if ch := effectstest.SettleUntilOrderPrompt(t, g); ch == nil {
-		t.Fatal("no prompt: Soul Warden watches the Zombies entering")
+		t.Fatal("no prompt: Soul's Attendant watches the Zombies entering")
 	}
 }
 
