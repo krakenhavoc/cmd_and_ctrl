@@ -615,6 +615,9 @@ type state struct {
 	// only while the copy is priced (doomed_twice.go, #9182).
 	stackEachExile bool
 	sweptBefore    map[string]sweptBefore
+	// stackReflexiveDestroy is Config.StackReadsReflexiveDestroy for
+	// stackHarmTo (stack_reflexive_destroy.go).
+	stackReflexiveDestroy bool
 	// damageDoublers is Config.CountsDamageDoublers for damageToMeFactor
 	// (#8217).
 	damageDoublers bool
@@ -854,6 +857,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	st.stackEachExile = p.cfg.StackDoomReadsEachExile
 	st.stackActivatedRemoval = p.cfg.StackActivatedRemoval
 	st.mateCombatRemoval = p.cfg.MateCombatRemoval
+	st.stackReflexiveDestroy = p.cfg.StackReadsReflexiveDestroy
 	st.damageDoublers = p.cfg.CountsDamageDoublers
 	if anyDoubler(v) {
 		st.sweepDoublers = p.cfg.SweepReadsDamageDoublers

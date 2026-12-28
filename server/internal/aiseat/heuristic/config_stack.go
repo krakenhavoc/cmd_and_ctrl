@@ -206,6 +206,13 @@ type StackConfig struct {
 	// nothing without a teammate. On in DefaultConfig; off in
 	// BaselineConfig and `heuristic-without:MateCombatRemoval`.
 	MateCombatRemoval bool
+	// StackReadsReflexiveDestroy (#9680) extends it to the reflexive destroy of a
+	// sacrifice payoff (stack_reflexive_destroy.go): Grist, the Hunger
+	// Tide's −2, Ruthless Lawbringer, Cavalier of Night. Off (the baseline
+	// and `heuristic-without:StackReadsReflexiveDestroy`), the bot cast
+	// Generous Gift at the Ghalta its teammate's Grist was destroying at a
+	// Two-Headed Giant table.
+	StackReadsReflexiveDestroy bool
 	// StackSelfSacrifice extends PriceStackDoom's read of the stack to a
 	// permanent's own trigger that sacrifices it because its controller
 	// can't pay (self_sacrifice_doom.go, #7963): Eldrazi Monument's
@@ -345,6 +352,8 @@ func stackDefaults(c *StackConfig) {
 	// #9574: and an activated destroy or exile, and a teammate's Labyrinth.
 	c.StackActivatedRemoval = true
 	c.MateCombatRemoval = true
+	// #9680: a sacrifice payoff's reflexive destroy (Grist's −2).
+	c.StackReadsReflexiveDestroy = true
 	// #7963: a permanent its own upkeep trigger sacrifices.
 	c.StackSelfSacrifice = true
 	// #3615: undeclared removal on the stack counts.
@@ -412,6 +421,7 @@ func stackBaseline(c *StackConfig) {
 	c.StackDoomReadsEachExile = false
 	c.StackActivatedRemoval = false
 	c.MateCombatRemoval = false
+	c.StackReadsReflexiveDestroy = false
 	c.StackSelfSacrifice = false
 	c.DoomSkipsCounteredSpells = false
 	c.DoomWaitsForWard = false
