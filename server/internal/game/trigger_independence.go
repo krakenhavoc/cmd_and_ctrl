@@ -4138,6 +4138,20 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		if s.Kind == FootprintDamageCaster || s.Kind == FootprintCasterLosesLife {
 			want = EventCast
 		}
+		if s.AmountFromSourcePower {
+			// "Damage equal to its power to that player" (Gleeful
+			// Arsonist, #8680): the source's power through the layers as
+			// the item resolves, read as FootprintDamageEachOpponent's.
+			// Only the damage step reads it; a source that has left or is
+			// another object now is refused.
+			if s.Kind != FootprintDamageCaster {
+				return false
+			}
+			var ok bool
+			if s.N, ok = g.footprintSourcePowerLocked(a, t); !ok {
+				return false
+			}
+		}
 		if s.N <= 0 || t.Trigger == nil || t.Trigger.Event.Kind != want {
 			return false
 		}
