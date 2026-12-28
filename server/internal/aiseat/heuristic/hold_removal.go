@@ -60,6 +60,8 @@ func (p *Policy) holdsRemoval(st *state, m legal.Move) bool {
 // holdsRemovalUnless is holdsRemoval with fights saying which picks are in
 // a combat with the bot that lets the removal go (hold_chip_attack.go).
 func (p *Policy) holdsRemovalUnless(st *state, m legal.Move, fights func(id string) bool) bool {
+	// #9467 (own_pick_hold.go): a pick of the bot's own lets nothing go.
+	m = p.withoutOwnLosses(st, m)
 	if p.turnGrantEnds(st, m) {
 		// #8253 (turn_grant_hold.go): its grant ends before the turn the
 		// hold waits for.

@@ -29,6 +29,14 @@ type AnswerConfig struct {
 	// in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:UpToRemovalNeedsPick`.
 	UpToRemovalNeedsPick bool
+	// OwnPickKeepsHold holds a removal instant that also names a permanent
+	// of the bot's own it could have left out as long as the same cast
+	// without it, and counts the face-down 2/2 a removal gives back for the
+	// bot's own creature (own_pick_hold.go, #9467: Unexplained Absence at
+	// its own Swiftfoot Boots and Esix, while Esix alone was held). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:OwnPickKeepsHold`.
+	OwnPickKeepsHold bool
 	// WeakPickKeepsCard keeps a removal card in hand in the bot's own turn
 	// when the only pick free to go now is a noncreature permanent worth no
 	// more than holdRemovalShare of the card's best held pick (held_pick.go,
@@ -1451,6 +1459,7 @@ func answerDefaults(c *AnswerConfig) {
 	c.OpenedAttackMeetsReturn = true
 	c.UpToRemovalNeedsPick = true
 	c.WeakPickKeepsCard = true
+	c.OwnPickKeepsHold = true
 	// #6696: leftover mana does not spend a removal card.
 	c.LeftoverKeepsAnswers = true
 	// #8612: and a bare modal bullet reads the card's "remove".
@@ -1720,6 +1729,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.OpenedAttackMeetsReturn = false
 	c.UpToRemovalNeedsPick = false
 	c.WeakPickKeepsCard = false
+	c.OwnPickKeepsHold = false
 	c.LeftoverKeepsAnswers = false
 	c.LeftoverReadsBareModes = false
 	c.KeepAnswers = false

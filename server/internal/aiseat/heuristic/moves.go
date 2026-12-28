@@ -1880,6 +1880,8 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	targetV += p.fightBulletDelta(st, card, cp, targets, castEntry)
 	// #6568: one-for-one removal at a token (token_removal.go).
 	targetV -= p.tokenRemovalWaste(st, card, cp, targets, castEntry)
+	// #9467: what its own creature's exile gives back (own_pick_hold.go).
+	targetV += p.ridingReturns(st, card, cp, targets)
 	// #7719: casualty's copy at the best other pick (casualty_copy.go).
 	targetV += p.casualtyCopyValue(st, card, cp, targets, func(t targetRef) bool {
 		return castHarmful(card, cp, t) || p.castRemovesOwn(st, card, cp, t)
