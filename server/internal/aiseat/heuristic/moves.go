@@ -2270,6 +2270,14 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 			v += dv
 			finisherWhy += why
 		}
+		// #9679 (graveyard_lock.go): Rest in Peace, by the graveyards
+		// and the bot's own death triggers it takes.
+		if gv, ok := p.graveyardLockValue(st, card); ok {
+			if gv < 0 {
+				return graveyardLockDeclined, "cast declined: it takes more of the bot's own graveyard and death triggers than the opponents'"
+			}
+			v += gv
+		}
 		// #6923 (mass_return.go): Living Death's returns, by whose
 		// creatures come back and what their entries deal the bot.
 		if mv, refuse := p.massReturnValue(st, card); refuse {
