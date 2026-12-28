@@ -377,6 +377,14 @@ type GeneralConfig struct {
 	// the trigger takes a mana creature over the commander. A spell or an
 	// activation being weighed keeps the cap either way.
 	CommanderPickByRecast bool
+	// CommanderCapCountsTax counts, under #2679's cap on a spell's removal
+	// of an opposing commander, the turns past the next one its owner
+	// can't pay for its next cast, tax included (commander_away.go,
+	// #9512). Off (the baseline and the arena's
+	// `heuristic-without:CommanderCapCountsTax`) a commander whose next
+	// cast is fourteen mana beside nine lands is capped as if it came back
+	// next turn.
+	CommanderCapCountsTax bool
 	// PriceEvenSplitDamage reads a target entry's DamageDividedEvenly
 	// (Fireball's "X damage divided evenly, rounded down, among any
 	// number of targets") as X divided by the move's picks, and declines a
@@ -693,6 +701,8 @@ func generalDefaults(c *GeneralConfig) {
 	c.CommanderCapYield = true
 	// #6719: a commander picked by the bot's own trigger.
 	c.CommanderPickByRecast = true
+	// #9512: a commander its owner can't recast next turn stays away.
+	c.CommanderCapCountsTax = true
 	// #6696: removal before a turn the bot can't cast in.
 	c.ActBeforeLockedTurn = true
 	// #6696: Vedalken Archmage before the artifacts it draws for.
@@ -855,6 +865,7 @@ func generalBaseline(c *GeneralConfig) {
 	c.StopTargetLoops = false
 	c.CommanderCapYield = false
 	c.CommanderPickByRecast = false
+	c.CommanderCapCountsTax = false
 	c.ActBeforeLockedTurn = false
 	c.PriceCastEngines = false
 	c.RowCounterPicksBeneficial = false
