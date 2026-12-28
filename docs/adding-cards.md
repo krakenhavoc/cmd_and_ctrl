@@ -10791,8 +10791,11 @@ ExileTopWithPermission{From: c, GrantTo: c, N: 1, WhileExiled: true,
 The keys are `CondAttackedWithToken`, `CondAttackedWithCommander`,
 `CondAttackedWithSubtype` (`Subtype`), `CondAttackedWithAtLeast` (`N`,
 different creatures), `CondAttackedWithObject` (`attackedWithObject(item)`
-for "this creature"), `CondAttackedThisTurn`, `CondControlSubtype` and
-`CondLoreCounterOnObject`; a new one is a `game.RegisterPermissionCondition`
+for "this creature"), `CondAttackedThisTurn`, `CondControlSubtype`,
+`CondLoreCounterOnObject` and `CondSourceOnBattlefield`
+(`effects.WhileSourceIsOnBattlefield(g, source)`, for a permission that is a
+static ability of the permanent that exiled the card: Uba Mask, Shared Fate);
+a new one is a `game.RegisterPermissionCondition`
 in `game/cast_permission_condition.go` (a pure predicate over the game and
 the holder, plus the printed clause for the client). Two things are NOT
 conditions: a spell-type gate ("if it's a creature spell", "an instant or
