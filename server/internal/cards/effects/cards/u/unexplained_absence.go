@@ -49,7 +49,7 @@ func init() {
 // unexplainedAbsenceReturns is one face-down 2/2 return per seat clause.
 func unexplainedAbsenceReturns() *game.TargetPurposes {
 	var ts []game.TargetPurpose
-	for k := 0; k < game.MaxPlayers; k++ {
+	for k := 0; k < game.MaxTableSeats; k++ {
 		ts = append(ts, effects.RemovalReturning(k, game.TargetReturn{FaceDown: 1}))
 	}
 	return game.ForTargets(ts...)

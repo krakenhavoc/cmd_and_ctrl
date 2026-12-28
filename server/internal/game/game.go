@@ -28,6 +28,12 @@ const (
 // MaxPlayers. A per-seat array is sized by this.
 const MaxTableSeats = EmperorMaxSeats
 
+// MaxOpponents is the most opponents a player has at any table: six at an
+// Emperor table of three teams of three (CR 809.6), four at a Star table
+// (ADR 0252), three elsewhere. A card's static "for each opponent" clause
+// list has this many clauses (#9687).
+const MaxOpponents = 6
+
 // State is the lifecycle state of a game.
 type State string
 

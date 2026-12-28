@@ -27,7 +27,7 @@ import (
 func init() {
 	trigger := effects.WhenThisEnters("Havoc Eater — for each opponent, goad up to one target creature that player controls, then put X +1/+1 counters on this creature",
 		havocEaterEnters)
-	trigger.Targets = effects.PerOpponentClauses(game.MaxPlayers-1, "creature", effects.Creature())
+	trigger.Targets = effects.PerOpponentClauses(game.MaxOpponents, "creature", effects.Creature())
 	effects.Register(effects.Spec{
 		OracleID:        "769c511c-37ce-4a9d-85f8-1ba91c2daf82",
 		Name:            "Havoc Eater",

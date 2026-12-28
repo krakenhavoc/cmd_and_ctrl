@@ -38,7 +38,7 @@ func init() {
 	const name = "Welcome to . . ."
 	chapterOne := effects.ChapterTriggerTargeting(1, effects.SagaChapterLabel(name, 1,
 		"for each opponent, up to one target noncreature artifact they control becomes a 0/4 Wall artifact creature with defender for as long as you control this Saga"),
-		effects.PerOpponentClauses(game.MaxPlayers-1, "noncreature artifact", effects.Artifact(), effects.Noncreature()),
+		effects.PerOpponentClauses(game.MaxOpponents, "noncreature artifact", effects.Artifact(), effects.Noncreature()),
 		welcomeToWallUp)
 	effects.Register(effects.Spec{
 		OracleID:     WelcomeToJurassicParkOracleID,

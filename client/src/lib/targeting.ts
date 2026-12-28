@@ -1247,6 +1247,19 @@ function skippable(s: TargetStep, done: TargetRef[] = []): boolean {
   return n === 0 && s.min === 0;
 }
 
+// walkPosition is the current step's place among the steps the player is
+// asked about, 1-based. An optional clause with nothing legal at all is
+// passed over and not counted: "for each opponent" has a clause for every
+// opponent the largest table has (#9687).
+export function walkPosition(t: TargetingState): { index: number; total: number } {
+  const asked = (s: TargetStep, i: number) =>
+    i === t.step || s.min > 0 || !s.legal || s.legal.players.size + s.legal.cards.size > 0;
+  return {
+    index: t.steps.slice(0, t.step + 1).filter(asked).length,
+    total: t.steps.filter(asked).length,
+  };
+}
+
 function pruneRelation(s: TargetStep, done: TargetRef[]): TargetStep["legal"] {
   const legal = pruneDistinct(s, done);
   if (!s.relation || !legal) return legal;

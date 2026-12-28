@@ -81,18 +81,15 @@ func s82SNC22ContestedLands(g *game.Game, player uuid.UUID) []uuid.UUID {
 	return out
 }
 
-// s82SNC22SeatLands is "target land that player controls" for the seat k
-// places after the caster in turn order (the table has at most four seats).
+// S82SNC22SeatLands is "for each player, … target land that player controls":
+// the caster's own, then one for each other seat in turn order, required while
+// a live player sits there (ForNthPlayer).
 func S82SNC22SeatLands() *game.TargetSpec {
-	var clauses []*game.TargetSpec
-	for k := 0; k < game.MaxPlayers; k++ {
-		k := k
-		clauses = append(clauses, TargetPermanent("target land (player "+string(rune('1'+k))+" from you) controls", Land(),
-			func(g *game.Game, caster uuid.UUID, c game.Card) bool {
-				return cmdr2S38SeatFrom(g, caster, k) == c.Controller
-			}))
+	var rest []*game.TargetSpec
+	for n := 1; n < game.MaxTableSeats; n++ {
+		rest = append(rest, ForNthPlayer(n, TargetPermanent("target land controlled by the "+NthOpponentWords[n]+" player after you in turn order", Land())))
 	}
-	return Clauses(clauses[0], clauses[1:]...)
+	return Clauses(TargetPermanent("target land you control", Land(), YouControl()), rest...)
 }
 
 // s82SNC22TurfWarHit is the intervening-"if" half of Turf War's second
