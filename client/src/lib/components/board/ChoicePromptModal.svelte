@@ -115,6 +115,7 @@
   import { doubledRunLabel } from "../../triggerDoubling";
   import {
     rejectionForPrompt,
+    rejectionIsOver,
     type ChoiceRejection,
     type ChoiceSubmission,
     type ServerErrorLike,
@@ -210,13 +211,23 @@
     // here instead (#624). Optional so a caller with no error feed
     // still mounts the modal.
     lastError?: ServerErrorLike | null;
+    // Whether answers reach the table. A "not connected" refusal goes once
+    // they do again (#9504).
+    live?: boolean;
     // ADR 0111 PR 5: the action dock is on screen (Game.svelte's
     // dockShown). An inline kind is drawn there, so without a dock (the
     // dev replay scrubber's past frame) it is not drawn at all.
     docked?: boolean;
   }
 
-  const { snap, viewerID, sendAction, lastError = null, docked = true }: Props = $props();
+  const {
+    snap,
+    viewerID,
+    sendAction,
+    lastError = null,
+    live = true,
+    docked = true,
+  }: Props = $props();
 
   // First choice addressed to the viewer. Queue ordering: front of
   // list is "what the chooser sees next." One modal at a time; when
@@ -392,10 +403,14 @@
   // The shown rejection is latched rather than derived: lastError
   // clears itself after a few seconds, and a player reading the card's
   // text again should not lose the reason halfway. It clears when they
-  // send another answer or the prompt changes.
+  // send another answer or the prompt changes, and a "not connected" one
+  // when the table is live again.
   $effect(() => {
     const hit = rejectionForPrompt(submission, active?.id ?? null, lastError);
-    if (hit) {
+    if (rejectionIsOver(hit ?? rejection, live)) {
+      rejection = null;
+      inlineRefusal.set(null);
+    } else if (hit) {
       rejection = hit;
       // ADR 0111 PR 5 / PR 6: an inline prompt or a sheet shows the
       // refusal in the dock, beside the board, so the strip's toast

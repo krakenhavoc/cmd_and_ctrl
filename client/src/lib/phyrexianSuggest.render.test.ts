@@ -9,15 +9,15 @@
 
 import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
 
-const preview = vi.hoisted(() => ({ need: 0, calls: [] as number[] }));
+const preview = vi.hoisted(() => ({ need: 0, owed: 0, calls: [] as number[] }));
 vi.mock("./api", async (orig) => ({
   ...(await orig<typeof import("./api")>()),
   fetchAutoTapPreview: vi.fn(async (_g: string, _c: string, opts: { phyrexianLife?: number }) => {
     const n = opts.phyrexianLife ?? 0;
     preview.calls.push(n);
     return n >= preview.need
-      ? { ok: true, cost: "{1}{B/P}{B/P}", plan: [] }
-      : { ok: false, cost: "{1}{B/P}{B/P}", plan: [], missing: ["{B}"] };
+      ? { ok: true, cost: "{1}{B/P}{B/P}", plan: [], life_owed: preview.owed }
+      : { ok: false, cost: "{1}{B/P}{B/P}", plan: [], missing: ["{B}"], life_owed: preview.owed };
   }),
 }));
 
@@ -43,6 +43,7 @@ beforeEach(() => {
   resetDock();
   resetModals();
   preview.need = 0;
+  preview.owed = 0;
   preview.calls = [];
 });
 afterEach(cleanup);
@@ -102,5 +103,16 @@ describe("the Phyrexian stepper's opening count", () => {
     mount(false);
     await settle();
     expect(nameOf(barPrimary()!)).toBe("Cast");
+  });
+
+  // #9403, CR 119.4: with 17 of the 20 life owed to the rest of the cost,
+  // only one symbol can be bought, however short the mana is.
+  it("stops at the life the rest of the cost leaves", async () => {
+    preview.need = 2;
+    preview.owed = 17;
+    mount(true);
+    await settle();
+    expect(nameOf(barPrimary()!)).toBe("Cast for 2 life");
+    expect(preview.calls).toEqual([0, 1]);
   });
 });

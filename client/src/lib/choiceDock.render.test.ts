@@ -924,6 +924,37 @@ describe("a refusal of the answer (#624)", () => {
     expect(stripOf(c).querySelector('[role="alert"]')?.textContent).toContain("not your priority");
     expect(dockOf(c).querySelector('[role="alert"]')).toBeNull();
   });
+
+  it("says it was not sent while the table is not live, and stops saying so once it is (#9504)", async () => {
+    const c = await mountGame(
+      withChoice({ kind: "pay_unless", reason: "Rhystic Study — pay {1}?", pay_cost: "{1}" }),
+    );
+    const dlg = expectInDock(c, "Rhystic Study — pay {1}?");
+    const dead = FakeSocket.last!;
+    dead.readyState = 3;
+    vi.useFakeTimers();
+    try {
+      dead.emit("close", { code: 1006, reason: "" });
+      flushSync();
+      click(buttons(dlg, "Pay {1}")[0]);
+      flushSync();
+      expect(dlg.querySelector('[role="alert"]')?.textContent).toContain("was not sent");
+      vi.advanceTimersByTime(30_000);
+      flushSync();
+      expect(FakeSocket.last).not.toBe(dead);
+      // Still true, so still said.
+      expect(dlg.querySelector('[role="alert"]')).not.toBeNull();
+      FakeSocket.last!.emit("open", {});
+      flushSync();
+      expect(dlg.querySelector('[role="alert"]')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+    // Nothing was sent by itself; the question is still there to answer.
+    expect(answers()).toEqual([]);
+    click(buttons(dlg, "Pay {1}")[0]);
+    expect(answers()).toHaveLength(1);
+  });
 });
 
 describe("the vote, in the dock", () => {

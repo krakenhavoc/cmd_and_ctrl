@@ -11,6 +11,7 @@ import {
   stageAt,
   stageMany,
   stagedParams,
+  stillAttackable,
   unstage,
   unstageMany,
   type StagedAttack,
@@ -51,6 +52,27 @@ describe("staging attackers", () => {
     expect(soleTarget(["bob"])).toBe("bob");
     expect(soleTarget(["bob", "walker"])).toBeNull();
     expect(soleTarget([])).toBeNull();
+  });
+
+  it("drops an attack at something that can't be attacked any more, and keeps the rest (#9499)", () => {
+    const stage: StagedAttack[] = [
+      { attacker: "bear", target: "bob" },
+      { attacker: "elf", target: "walker" },
+      { attacker: "wolf", target: "cy" },
+    ];
+    const view = (ids?: string[]) =>
+      ({ turn: { attack_targets: ids?.map((id) => ({ id, kind: "player" })) } }) as GameView;
+    const pruned = (v: GameView | null) =>
+      pruneStage(
+        stage,
+        () => true,
+        (t) => stillAttackable(v, t),
+      );
+    expect(pruned(view(["cy"]))).toEqual([{ attacker: "wolf", target: "cy" }]);
+    expect(pruned(view(["bob", "cy", "walker"]))).toBe(stage);
+    // A frame that doesn't list them says nothing.
+    expect(pruned(view())).toBe(stage);
+    expect(pruned(null)).toBe(stage);
   });
 
   it("drops creatures that can no longer attack, and keeps the array when none did", () => {

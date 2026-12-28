@@ -1817,6 +1817,11 @@ type DamageAssignmentFrame struct {
 	// their declared order. The client re-orders via drag; the
 	// server validates the re-ordered permutation on submit.
 	BlockerIDs []uuid.UUID
+	// AttackTarget is what the attacker attacked as the prompt was queued:
+	// where an answered trample share goes when the attacker itself has
+	// left the game before the step's damage is dealt (#9502). Nil in a
+	// blocker's prompt and in a frame restored from before the field.
+	AttackTarget uuid.UUID `json:",omitempty"`
 	// AttackerPower is the effective power of the attacker at the
 	// time of prompt queue. Total assigned damage must equal this
 	// value; with trample, the leftover spills to
@@ -4164,10 +4169,9 @@ func (g *Game) applyDamageAssignmentLocked(frame *DamageAssignmentFrame, ordered
 		return
 	}
 	// Determine the defending player: find the attacker if still on
-	// battlefield; otherwise look at the prompt's original intent —
-	// trample-to-player was only allowed for a live attacker that had
-	// declared a target. Fall back to any seat that isn't the
-	// controller (best-effort).
+	// battlefield; otherwise what it attacked as the prompt was queued. A
+	// frame from before that was recorded falls back to any seat that
+	// isn't the controller (best-effort).
 	//
 	// S27: the attacker may have been attacking a planeswalker or a
 	// battle, in which case trample overflow goes to THAT, not to its
@@ -4181,7 +4185,7 @@ func (g *Game) applyDamageAssignmentLocked(frame *DamageAssignmentFrame, ordered
 		g.markCombatDamageToPlayerFromFrameLocked(frame.DefendingPlayer, trampleToPlayer, frame)
 		return
 	}
-	var defenderID uuid.UUID
+	defenderID := frame.AttackTarget
 	if atkCard := findBattlefieldCard(g, frame.AttackerID); atkCard != nil {
 		defenderID = atkCard.AttackingTarget
 	}
@@ -4197,6 +4201,9 @@ func (g *Game) applyDamageAssignmentLocked(frame *DamageAssignmentFrame, ordered
 	if defenderID != uuid.Nil && g.classifyAttackTargetLocked(defenderID) != AttackTargetPlayer {
 		g.markCombatDamageFromFrameLocked(defenderID, trampleToPlayer, frame)
 		return
+	}
+	if p := g.playerByIDLocked(defenderID); p != nil && p.Eliminated {
+		return // #9502: assigned to a player who has left since.
 	}
 	if defenderID == uuid.Nil {
 		for _, s := range g.Seats {

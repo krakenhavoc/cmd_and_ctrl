@@ -37,7 +37,10 @@ import (
 // The landfall row's steps are declared (CounterOnThis, then
 // WhenYouDoIfSourceCounters, #8576), so the trigger-order check reads it
 // as a quest counter on itself while it holds fewer than three: then the
-// reflexive part can't happen this resolution. From three on it asks.
+// reflexive part can't happen this resolution. From three on it reads
+// the reflexive trigger too (GrowsChosen): a +1/+1 counter and trample
+// on any creature its controller controls, so it asks beside anything
+// that touches those creatures or makes one, and not beside a life gain.
 //
 // The landfall row declares its quest counter and the four it needs
 // (LandfallPayoff.QuestCounters, #8005), so the bot reads the card as a
@@ -63,7 +66,7 @@ func init() {
 				game.LandfallPayoff{QuestCounters: 1, QuestThreshold: 4},
 				effects.Do(effects.CounterOnThis{Kind: "quest", N: 1}, effects.WhenYouDoIfSourceCounters{Kind: "quest", AtLeast: 4,
 					Label: "Earthbender Ascension — put a +1/+1 counter on target creature you control; it gains trample",
-					Body:  earthbenderAscensionGrowBody})),
+					Body:  earthbenderAscensionGrowBody, GrowsChosen: true})),
 		},
 	})
 }

@@ -9,6 +9,9 @@
   // viewer→opponent count; - decrements (clamped at 0). The other
   // direction (opponent→viewer) is read-only here; the opponent
   // adjusts that side on their own identity.
+  //
+  // #9501: once either of the two is out of the game the counts are read
+  // only, and nothing shows where nothing was promised.
 
   import type { ActionPayload, ActionType, GameView } from "../../protocol";
 
@@ -30,6 +33,10 @@
     viewerID ? (view.promises?.[`${opponentID}->${viewerID}`] ?? 0) : 0,
   );
 
+  const canChange = $derived(
+    !(view.seats ?? []).some((s) => (s.id === viewerID || s.id === opponentID) && s.eliminated),
+  );
+
   function bump(delta: number): void {
     if (!viewerID) return;
     const next = Math.max(0, owedToOpponent + delta);
@@ -42,7 +49,7 @@
 </script>
 
 {#if viewerID && viewerID !== opponentID}
-  {#if owedToViewer === 0 && owedToOpponent === 0}
+  {#if owedToViewer === 0 && owedToOpponent === 0 && canChange}
     <!-- #2483: nothing owed either way, so nothing on the table. The one
          control shows while this board is hovered or focused, and
          records a promise you make them. -->
@@ -55,7 +62,7 @@
         onclick={() => bump(1)}>+ Promise</button
       >
     </div>
-  {:else}
+  {:else if owedToViewer > 0 || owedToOpponent > 0}
     <div
       class="promises"
       aria-label="promise tokens"
@@ -67,24 +74,30 @@
           <span class="count">{owedToViewer}</span>
         </span>
       {/if}
-      <span class="seg owe">
-        <span class="label">You owe</span>
-        <span class="steps">
-          <button
-            type="button"
-            title="One fewer promise you owe them"
-            aria-label="decrement promise"
-            onclick={() => bump(-1)}>−</button
-          >
-          <span class="count">{owedToOpponent}</span>
-          <button
-            type="button"
-            title="One more promise you owe them"
-            aria-label="increment promise"
-            onclick={() => bump(1)}>+</button
-          >
+      {#if canChange || owedToOpponent > 0}
+        <span class="seg owe">
+          <span class="label">You owe</span>
+          <span class="steps">
+            {#if canChange}
+              <button
+                type="button"
+                title="One fewer promise you owe them"
+                aria-label="decrement promise"
+                onclick={() => bump(-1)}>−</button
+              >
+            {/if}
+            <span class="count">{owedToOpponent}</span>
+            {#if canChange}
+              <button
+                type="button"
+                title="One more promise you owe them"
+                aria-label="increment promise"
+                onclick={() => bump(1)}>+</button
+              >
+            {/if}
+          </span>
         </span>
-      </span>
+      {/if}
     </div>
   {/if}
 {/if}

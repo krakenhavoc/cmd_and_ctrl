@@ -25,7 +25,7 @@ func init() {
 			Label:   "{4}{W}: Creatures you control get +1/+1 until end of turn.",
 			Cost:    effects.ManaCost("{4}{W}"),
 			Purpose: game.Purpose{TeamPump: &game.Pump{Power: 1, Toughness: 1}, Answers: game.AnswerPump},
-			Effect: effects.Do(effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 1, Toughness: 1,
+			Effect: effects.Do(effects.PumpEachCreatureYouControl{Power: 1, Toughness: 1,
 				Label: "Timid Shieldbearer — +1/+1"}),
 		}},
 	})

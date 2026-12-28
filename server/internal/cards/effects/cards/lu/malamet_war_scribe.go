@@ -25,7 +25,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Malamet War Scribe — creatures you control get +2/+1 until end of turn",
-				effects.Do(effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 2, Toughness: 1,
+				effects.Do(effects.PumpEachCreatureYouControl{Power: 2, Toughness: 1,
 					Label: "Malamet War Scribe — creatures you control get +2/+1"})),
 		},
 	})

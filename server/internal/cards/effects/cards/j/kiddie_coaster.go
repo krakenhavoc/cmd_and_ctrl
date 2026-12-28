@@ -23,7 +23,7 @@ func init() {
 		Name:         "Kiddie Coaster",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Visit("Kiddie Coaster", effects.Do(effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 1, Label: "Kiddie Coaster — creatures you control get +1/+0"})),
+			effects.Visit("Kiddie Coaster", effects.Do(effects.PumpEachCreatureYouControl{Power: 1, Label: "Kiddie Coaster — creatures you control get +1/+0"})),
 		},
 	})
 }

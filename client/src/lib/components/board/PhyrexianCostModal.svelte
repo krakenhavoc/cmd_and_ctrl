@@ -93,14 +93,16 @@
     onCancel,
   }: Props = $props();
 
-  // CR 119.4: a player may pay life only down to 0, so the ceiling is
-  // the symbols the cost prints or what the life total can buy,
-  // whichever is smaller. Recomputed from the live snapshot, so a
-  // life loss while the modal is open shrinks it.
-  const max = $derived(maxPhyrexianLife(symbols, life));
-
   let n = $state(0);
   let preview = $state<AutoTapPreview | null>(null);
+
+  // CR 119.4: a player may pay life only down to 0, so the ceiling is
+  // the symbols the cost prints or what the life total can buy after the
+  // life the rest of the cost takes (#9403, the preview's life_owed),
+  // whichever is smaller. Recomputed from the live snapshot, so a
+  // life loss while the modal is open shrinks it.
+  const max = $derived(maxPhyrexianLife(symbols, life, preview?.life_owed));
+
   let loading = $state(false);
   // ADR 0131: still stepping up to the smallest payable count. Ends the
   // first time the preview says the mana half is affordable, or at the

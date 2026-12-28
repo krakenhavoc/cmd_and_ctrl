@@ -599,10 +599,13 @@ const (
 	// #8576): a reflexive trigger (CR 603.12) with an intervening "if"
 	// (CR 603.4) on the item's own source, made only if the source has N
 	// or more such counters once the item's earlier steps have put theirs
-	// on it. The reflexive trigger itself is not described: the step is
-	// accepted only while the source, with the counters this item's own
-	// FootprintCounterOnSource steps add, holds fewer than N, so it can't
-	// be made this resolution. The source is read, and the item is not
+	// on it. While the source, with the counters this item's own
+	// FootprintCounterOnSource steps add, holds fewer than N, the
+	// reflexive trigger can't be made this resolution and the step does
+	// nothing more. From N on it is made and resolves right after the
+	// item; only a ReflexiveGrowsChosen step describes it (a +1/+1
+	// counter and a keyword on a creature the controller chooses then),
+	// any other is refused. The source is read, and the item is not
 	// interchangeable with a copy of itself (ownReads), so any other item
 	// that could put a counter on the source (a second landfall of the
 	// same permanent, a proliferate) conflicts with it and the batch asks.
@@ -1166,6 +1169,13 @@ type FootprintStep struct {
 	// +1/+1 counters in place of N while the item's controller has a full
 	// party as it resolves (The Destined White Mage, #8817).
 	FullPartyN int
+	// ReflexiveGrowsChosen marks a FootprintReflexiveIfSourceCounters
+	// step whose reflexive trigger puts a +1/+1 counter on a creature its
+	// controller controls, chosen as the trigger is made, and grants it a
+	// keyword until end of turn (Earthbender Ascension, #8576). Without
+	// it the reflexive trigger is undescribed and the step is accepted
+	// only while it can't be made.
+	ReflexiveGrowsChosen bool
 }
 
 // FootprintTokenOf describes a token template for a FootprintStep.
@@ -1334,6 +1344,12 @@ type triggerAccess struct {
 	// counts every creature under the item's controller as it resolves
 	// (#8341): subtypeReads with no subtype.
 	creatureSetReads bool
+	// artifactCreatureSetReads is set when a
+	// FootprintSacrificeAnyDrawAndLose step picks among the artifacts and
+	// creatures under the item's controller as it resolves (#8746): an
+	// artifact or a creature another item puts onto the battlefield under
+	// that player joins the set.
+	artifactCreatureSetReads bool
 	// attackingSetReads is set when a FootprintCounterOnEachCreature step
 	// with Attacking counts the attacking creatures under the item's
 	// controller as it resolves (#8461): a token another item creates
@@ -1414,6 +1430,11 @@ type triggerAccess struct {
 	// item of the same ability may do something else
 	// (interchangeableItems, #7455).
 	ownReads bool
+	// powerCompared are the two objects a
+	// FootprintCondSubjectOutpowersSource condition compares the powers
+	// of: the triggering creature and the item's source (#8754). Zero
+	// when the item has none.
+	powerCompared [2]uuid.UUID
 	// ownResolutionsAtMost is a FootprintCondOwnResolutionsAtMost step's
 	// N: the item is described only while every item of its row in the
 	// batch resolves within the first N this turn (#8534). Zero: none.
@@ -1619,6 +1640,15 @@ func (e footprintEntry) mayBeCreature(typesChange bool) bool {
 	return Card{TypeLine: e.typeLine}.IsCreature()
 }
 
+// mayBeArtifact is mayBeCreature for an artifact (#8746): a Food, a Clue
+// or a Treasure is one.
+func (e footprintEntry) mayBeArtifact(typesChange bool) bool {
+	if e.typeLine == "" || typesChange {
+		return true
+	}
+	return Card{TypeLine: e.typeLine}.IsArtifact()
+}
+
 // batchEntries is what a batch's footprints say about the permanents
 // they put onto the battlefield, for a watcher that declares an entry
 // filter (TriggeredAbility.EntryWatch, #3556), and whether they put a
@@ -1740,6 +1770,9 @@ func (g *Game) entryJoinsReadSetLocked(a, b *triggerAccess) bool {
 			return true
 		}
 		if b.creatureSetReads && e.mayBeCreature(changes().cardTypes) {
+			return true
+		}
+		if b.artifactCreatureSetReads && (e.mayBeCreature(changes().cardTypes) || e.mayBeArtifact(changes().cardTypes)) {
 			return true
 		}
 		if b.attackingSetReads && e.attacking && e.mayBeCreature(changes().cardTypes) {
@@ -2409,7 +2442,7 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	// place is read as anyone's, and one it does not type as anything;
 	// a typed token outside b's set (a Clue beside Avenger of Zendikar's
 	// Plants) is set aside (#8475).
-	if (len(b.subtypeReads) > 0 || b.creatureSetReads || b.landSetReads || b.landReads || b.attackingSetReads) && a.entersUnder(b.controller) && g.entryJoinsReadSetLocked(a, b) {
+	if (len(b.subtypeReads) > 0 || b.creatureSetReads || b.artifactCreatureSetReads || b.landSetReads || b.landReads || b.attackingSetReads) && a.entersUnder(b.controller) && g.entryJoinsReadSetLocked(a, b) {
 		return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: g.whyCardNameLocked(b.source), event: EventETB}
 	}
 	// b untaps its controller's permanents with counters on them (#8741),
@@ -2486,6 +2519,9 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	if b.boardReads && boardConditionSees(a, statics) {
 		return triggerOrderWhy{reason: TriggerOrderReasonCondition, card: g.whyCardNameLocked(b.source)}
 	}
+	if g.powerComparisonSeesLocked(a, b) {
+		return triggerOrderWhy{reason: TriggerOrderReasonCondition, card: g.whyCardNameLocked(b.source)}
+	}
 	if playerConditionSees(a, b) {
 		return triggerOrderWhy{reason: TriggerOrderReasonCondition, card: g.whyCardNameLocked(b.source)}
 	}
@@ -2504,7 +2540,7 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 			continue
 		}
 		if b.writes[id] || b.reads[id] {
-			if pumpsCommuteOn(a, b, id) || countersAndGrantsCommuteOn(a, b, id) || ptAddsCommuteOn(a, b, id) || g.ptAddBesideFixedDamageLocked(a, b, id) || (untapsOnly(a) && untapsOnly(b)) || damageSourceSpared(a, b, id) {
+			if pumpsCommuteOn(a, b, id) || countersAndGrantsCommuteOn(a, b, id) || ptAddsCommuteOn(a, b, id) || g.ptAddBesideFixedDamageLocked(a, b, id) || (untapsOnly(a) && untapsOnly(b)) || damageSourceSpared(a, b, id) || g.comparisonCommutesOnLocked(a, b, id) {
 				continue
 			}
 			return triggerOrderWhy{reason: TriggerOrderReasonObjectTie, card: g.whyCardNameLocked(id), both: b.writes[id]}
@@ -2563,7 +2599,7 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 // that is not negative): a layer-7c record that emits no event. Doubling
 // a power is not one: it reads the power it doubles.
 var pumpOnlySteps = map[FootprintKind]bool{
-	FootprintPumpSource: true, FootprintPumpObject: true, FootprintPumpOtherAttackers: true, FootprintPumpTargets: true,
+	FootprintPumpSource: true, FootprintPumpObject: true, FootprintPumpOtherAttackers: true, FootprintPumpTargets: true, FootprintPumpEachCreature: true,
 }
 
 // pumpOnlyAccess reports an item whose every step is a pumpOnlySteps step.
@@ -2911,6 +2947,8 @@ func (g *Game) addConditionReadLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.boardReads = a.boardReads || g.boardChangesTypesLocked()
 	case FootprintCondBoard:
 		a.boardReads = true
+	case FootprintCondSubjectOutpowersSource:
+		return g.addPowerComparisonLocked(a, t)
 	case FootprintCondLands:
 		a.landReads = true
 	case FootprintCondGraveyard:
@@ -3422,7 +3460,7 @@ func footprintReveals(steps []FootprintStep) bool {
 			FootprintUntapLandsYouControl, FootprintUntapCounteredYouControl, FootprintUntapNonlandYouControl, FootprintDamageTargetPlayer, FootprintDamageCaster, FootprintCasterLosesLife,
 			FootprintPumpTargets, FootprintUntapTargets, FootprintTapOrUntapTargets, FootprintAlterTargets, FootprintReturnSourceToHand, FootprintTapSource, FootprintExileDeadCardWithSource, FootprintExileDiscardedCard, FootprintExileEventAttacker,
 			FootprintWardTax, FootprintAddMana, FootprintEventAttackerDamagesController, FootprintProliferate,
-			FootprintPumpOtherAttackers, FootprintSubjectDamagesTarget,
+			FootprintPumpOtherAttackers, FootprintPumpEachCreature, FootprintSubjectDamagesTarget,
 			FootprintSwitchTargetsPT, FootprintBasePTTargets, FootprintExileDeadCard,
 			FootprintRemoveCounterFromSource, FootprintCopyTriggeringSpell, FootprintCreateTokenCopyOfSource, FootprintAddPhases:
 			// A copied spell or creature is public; what its token's entry
@@ -3433,6 +3471,8 @@ func footprintReveals(steps []FootprintStep) bool {
 			if footprintReveals(s.Paid) {
 				return true
 			}
+		case FootprintNextSpellPromise:
+			// A promise about the next spell, public and fixed (#8746).
 		default:
 			return true
 		}
@@ -3486,9 +3526,11 @@ func footprintDecides(steps []FootprintStep) bool {
 			FootprintUntapLandsYouControl, FootprintUntapCounteredYouControl, FootprintUntapNonlandYouControl, FootprintDamageTargetPlayer, FootprintDamageCaster, FootprintCasterLosesLife,
 			FootprintPumpTargets, FootprintUntapTargets, FootprintTapOrUntapTargets, FootprintAlterTargets, FootprintReturnSourceToHand, FootprintTapSource, FootprintExileDeadCardWithSource, FootprintExileDiscardedCard, FootprintDamagedPlayerMills,
 			FootprintExileEventAttacker, FootprintEventAttackerDamagesController, FootprintExileBottomEachOpponent,
-			FootprintPumpOtherAttackers, FootprintSubjectDamagesTarget,
+			FootprintPumpOtherAttackers, FootprintPumpEachCreature, FootprintSubjectDamagesTarget,
 			FootprintSwitchTargetsPT, FootprintBasePTTargets, FootprintExileDeadCard,
 			FootprintDrawEachPlayer, FootprintDamagedPlayerExilesTop, FootprintExileTopEachPlayer, FootprintRemoveCounterFromSource, FootprintCopyTriggeringSpell, FootprintCreateTokenCopyOfSource, FootprintAddPhases:
+		case FootprintNextSpellPromise:
+			// Nothing is picked as it resolves (#8746).
 		case FootprintAddMana:
 			// The colour of "one mana of any color" is picked as it
 			// resolves; mana of a fixed colour is no choice (#8463).
@@ -4064,9 +4106,38 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			break
 		}
 		c, ok := g.LookupCardForEffect(t.SourceCardID)
-		if !ok || c.Counters[s.Counter]+a.sourceCounters[s.Counter] >= s.N {
+		if !ok {
 			return false
 		}
+		if c.Counters[s.Counter]+a.sourceCounters[s.Counter] < s.N {
+			break
+		}
+		// Charged (#8576): the reflexive trigger is made, goes on the
+		// stack above the rest of the batch and resolves right after
+		// this item (CR 603.12, CR 603.3b). Its target is chosen then,
+		// among the creatures the controller controls at that moment,
+		// and it gets a +1/+1 counter and trample (Earthbender
+		// Ascension). Any of them may be chosen, so each is read,
+		// written and may get the counter, and the set is read: a
+		// creature another item makes earlier in the batch could be the
+		// target.
+		if !s.ReflexiveGrowsChosen {
+			return false
+		}
+		for i := range g.Battlefield.Cards {
+			bc := &g.Battlefield.Cards[i]
+			if bc.Controller == you && bc.IsCreature() {
+				a.reads[bc.InstanceID] = true
+				a.writes[bc.InstanceID] = true
+				a.countersOn[bc.InstanceID] = true
+			}
+		}
+		a.traitReads = true
+		a.creatureSetReads = true
+		// The trigger is made and put on the stack, its target becomes
+		// a target (a heroic-style watcher of abilities sees it), and it
+		// resolves.
+		a.emit(EventTrigger, EventBecomesTarget, EventResolve, EventCounterPlaced)
 	case FootprintProliferate:
 		if !g.addProliferateLocked(a) {
 			return false
@@ -4598,6 +4669,8 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.emit(EventMill, EventZoneMove)
 	case FootprintNextSpellPromise:
 		// Nothing to record: see the kind.
+	case FootprintSacrificeAnyDrawAndLose:
+		return g.addSacrificeAnyDrawAndLoseLocked(a, t)
 	case FootprintReturnTargetByExperience:
 		return g.addReturnTargetByExperienceStepLocked(a, you, targets)
 	case FootprintDamagedPlayerExilesTop:
@@ -4931,6 +5004,8 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		return g.addMayPayManaLocked(a, t, s)
 	case FootprintPumpOtherAttackers:
 		return g.addPumpOtherAttackersLocked(a, t)
+	case FootprintPumpEachCreature:
+		return g.addPumpEachCreatureLocked(a, t)
 	case FootprintSubjectDamagesTarget:
 		return g.addSubjectDamagesTargetLocked(a, t)
 	case FootprintCounterOnDamager, FootprintDamageOtherOpponents, FootprintDamagedPlayerLosesHalfLife,

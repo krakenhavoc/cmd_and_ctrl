@@ -9733,6 +9733,130 @@ its Bird has "Whenever this creature attacks, target attacking creature gains fl
 
 **Back-out.** Dropping the `tokenRowOnlyAttacks` check in `tokenTemplateInert` brings the prompts back.
 
+## Amendment 2026-12-27 (hundred and tenth) — a pump of each creature its controller controls, and a sacrifice of any number for cards (#8757, #8746) · Accepted · S75
+
+Two shapes still answered "The game can't yet compare X's trigger with the others" beside every trigger in their
+batch. "Creatures you control get +N/+M until end of turn", written as `Do(BoostUntilEOT{Match: …})`, declared
+nothing, because a `CardPredicate` is a function the check can't read: Canyon Jerboa's landfall (#8724), Wildfire
+Elemental, Zhao, Ruthless Admiral and the rest of #8757's list. Asmoranomardicadaistinaculdacar's Kitchen's chaos row
+was a closure, and it was the one row left in Mycosynthwave's batch after `FootprintNextSpellPromise` (trig104's
+data117 replay asked in 12 places, game 11710704, #8746).
+
+1. **A pump of each creature its controller controls is a step.** `effects.PumpEachCreatureYouControl{Power,
+   Toughness}` resolves as `BoostUntilEOT{Match: And(Creature(), YouControl())}` did, with the same labels, and
+   declares `FootprintPumpEachCreature` ("pump_each_creature") when neither value is negative. The set is fixed as
+   the item resolves (CR 611.2c). Each creature the item's controller controls then is read and pumped, and the set
+   is read (`creatureSetReads`, the forty-first amendment's set): a creature another item puts onto the battlefield
+   under that player is pumped only if it enters first, so that batch asks. Whether each is a creature, and who
+   controls it, is read through the layers. A static that could change either makes the step read the board, as
+   `FootprintPumpOtherAttackers` does. The step joins `pumpOnlySteps` (ninety-second amendment): a +N/+M in layer 7c
+   sums the same in either order (CR 613.4c), kills nothing and emits no event. The 39 card files whose Do held that
+   literal now use the step. Rows that match a subtype, attackers or blockers, or give a negative value, and rows
+   written as closures, are unchanged.
+2. **A sacrifice of any number, then a draw and a loss of that many, is a step.**
+   `effects.SacrificeAnyArtifactsOrCreaturesDrawAndLose` is the Kitchen's chaos body, its pick keyed as before
+   (`prompt-run/asmoranomardicadaistinaculdacars-kitchen-sacrifice`). It declares `FootprintSacrificeAnyDrawAndLose`
+   ("sacrifice_any_draw_lose"). Each artifact and creature the controller controls is written, since any may be
+   sacrificed (CR 701.21a). The set is read, and a creature or artifact another item puts onto the battlefield under
+   that player joins it (`artifactCreatureSetReads`): a Treasure, a Food or a Clue counts. The pick is made as the
+   item resolves and none is a legal pick (CR 608.2d), so the item is read as an optional one its controller decides
+   (`optionalOrderShows`, the amendment of 2026-12-24). Another item that shows that player a
+   hidden card, or that itself decides something, keeps the prompt. The draw and the loss are declared at the number
+   of candidates the board holds, an upper bound, so the elimination rules read the worst case.
+3. **A next-spell promise reveals nothing and decides nothing.** `FootprintNextSpellPromise` joins the lists of
+   `footprintReveals` and `footprintDecides`. Its promise is public and fixed, and nothing is picked as it resolves.
+
+What still asks: the Kitchen beside a draw (Panopticon's chaos), beside a token maker under its controller (The
+Matrix of Time's Treasures), or with a "whenever a creature dies" watcher out (Blood Artist); Canyon Jerboa beside
+Avenger of Zendikar's counters on a Plant it also pumps, and beside Khalni Garden's new Plant.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_team_pump_8757_test.go`: Canyon Jerboa's landfall beside Courser of Kruphix
+  and beside Steppe Lynx gives no prompt, and Jerboa ends 1 power bigger. Beside Avenger of Zendikar with a Plant out,
+  and beside Khalni Garden, it still asks, for a reason other than an undescribed row. Five rows declare the step.
+- `effects/tests/to/trigger_independence_kitchen_8746_test.go`: the Kitchen's chaos beside Mycosynthwave gives no
+  prompt; the Bear is sacrificed, a card drawn, a life lost and the promise granted. Beside Panopticon and The Matrix
+  of Time it still asks, and so does Mycosynthwave's batch with Blood Artist out, which sees the sacrifice; none of them
+  as undescribed. On the base every no-prompt case asked.
+- `game/trigger_pumps_commute_8683_test.go`: `FootprintPumpEachCreature` commutes with the other pump-only steps.
+- `footprint_conformance_test.go`: a case for each step. The pump grows the controller's two creatures and not the
+  opponent's, and the sacrifice declares everything it changes.
+
+**Back-out.** Restoring `BoostUntilEOT` in the 39 files and the Kitchen's closure, and dropping the two kinds and the
+two list entries, brings the prompts back.
+
+## Amendment 2026-12-27 (hundred and eleventh) — a charged Earthbender Ascension's reflexive counter, described (#8576) · Accepted · S75
+
+The eighty-second amendment declared Earthbender Ascension's "When you do, if it has four or more quest counters on it"
+only while it can't happen. From three quest counters on, the row was refused, so a charged Ascension asked beside
+everything, Druid Class's "you gain 1 life" included.
+
+1. **`FootprintStep.ReflexiveGrowsChosen`** (`effects.WhenYouDoIfSourceCounters.GrowsChosen`). A step that sets it
+   declares its reflexive trigger as "put a +1/+1 counter on target creature you control; it gains a keyword until end
+   of turn", and nothing else. Once the source, with this item's own counters, holds N or more, the trigger is made,
+   goes on the stack above the batch's other items and resolves right after this item (CR 603.12, CR 603.3b). Its
+   target is chosen then, so the check doesn't know which creature it will be: every creature the controller controls
+   is read, written and may get the counter (`countersOn`), and the set of creatures is read (`creatureSetReads`), so
+   a creature another item makes earlier in the batch could be the target and that batch asks. The step emits
+   `EventTrigger`, `EventBecomesTarget`, `EventResolve` and `EventCounterPlaced`: the trigger is made, its target becomes a
+   target, and it resolves.
+2. A step without `GrowsChosen` is still refused at its threshold. Earthbender Ascension is the only row that sets it.
+3. Below the threshold nothing changes.
+
+**Still not shared with #8489's "when you do" (Aetherstorm Roc).** The Roc's reflexive trigger follows a payment and
+deals damage; `GrowsChosen` describes only a counter and a keyword on a creature chosen as the trigger is made.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_reflexive_quest_8576_test.go`: with 3 or 5 quest counters, a land played
+  under Ascension and Druid Class gives no prompt; the gain happens and the Bear gets the reflexive counter. On the
+  base it asked "can't yet compare Earthbender Ascension's trigger." With 3, beside Rampaging Baloths' Beast or Mossborn
+  Hydra's doubling, it still asks; with 2 it doesn't name Ascension.
+- `effects/tests/ex/footprint_conformance_test.go`: a `WhenYouDoIfSourceCounters:charged` case on a source with four
+  quest counters, whose reflexive trigger targets the source and resolves before the probe reads what changed.
+
+**Back-out.** Dropping `GrowsChosen` from Earthbender Ascension's row brings back the prompts for a charged Ascension.
+
+## Amendment 2026-12-27 (hundred and twelfth) — an intervening "if" that compares two powers (#8754) · Accepted · S75
+
+Pelt Collector at no counters beside Cathars' Crusade, with a 3/3 entering under the same player, asked "These
+triggers both change Pelt Collector" (#8754, found on `feat/bot-r11-trig103-1`). Both orders give the same game.
+Pelt first: its "if" holds (3 > 1), Pelt gets a counter, then Crusade puts one on each creature. Crusade first:
+Pelt is 2/2, the creature 4/4, the "if" still holds, and Pelt gets its counter. Pelt ends with two either way. Pelt's
+"if" declared only `FootprintCondBoard`, so the check read it as a read of the whole board, and its item was not one
+of the counter-only items that commute (`plusCountersCommuteOn`).
+
+1. **The "if" says what it compares.** `FootprintCondSubjectOutpowersSource` ("subject_outpowers_source") is
+   Pelt's "if that creature's power is greater than this creature's". It is checked as the trigger fires and again
+   as the item resolves (CR 603.4). It reads the creature the triggering event names, as it is now or as it last
+   existed (CR 608.2h), and the item's source, both through the layers, and nothing else on the board.
+2. **The same on both doesn't change it.** An item that puts the same number of +1/+1 counters on both creatures,
+   and does nothing else, adds the same amount to each power, so the comparison comes out the same in either order
+   (`addsSameToBothLocked`). Today that is a `FootprintCounterOnEachCreature` step (Cathars' Crusade's counter on
+   each creature its controller controls) with both creatures on the battlefield. A replacement that changes how
+   many counters are put (`counterPlacementReplacedLocked`, Hardened Scales) is refused, since it need not treat the
+   two alike. Beside such an item, a tie on either creature is skipped when the comparing item's other steps only
+   put +1/+1 counters (`comparisonCommutesOnLocked`).
+3. **Anything else asks.** Another change to either creature (a counter on the entering creature alone, a pump of
+   Pelt), a permanent entering or leaving, an attachment, or a change to the rules can change the comparison
+   (`powerComparisonSeesLocked`), and the batch asks for the condition. A static on the board that could change a
+   power still asks through the characteristic rule (`charReads`).
+
+What still asks: Pelt beside Good-Fortune Unicorn's counter on the entering creature; Pelt beside Crusade under
+Hardened Scales; Pelt at two counters beside Crusade, whose trample turns on partway (#8723); a creature dying
+beside Crusade, since the dead creature gets no counter and Pelt does.
+
+### Tests
+
+- `effects/tests/to/trigger_order_pelt_crusade_8754_test.go`: Pelt at 0 beside Crusade with a 3/3 entering gives
+  no prompt and ends with two counters, the 3/3 with one. Beside Good-Fortune Unicorn, and beside Crusade under
+  Hardened Scales, it still asks, and not as an undescribed row. On the base the first case asked.
+- `game/power_comparison_footprint_test.go`: the comparison commutes only with an item that adds the same to both.
+
+**Back-out.** Pelt's "if" declaring `FootprintCondBoard` again, and dropping the kind and its two rules, brings the
+prompt back.
+
 ## Amendment 2026-12-27 (hundred and thirteenth) — a "when this dies" row, and a finality counter, on a permanent the batch can't take away (#8572, #8508) · Accepted · S75
 
 In 60 replayed games, 3 of Uro's 30 pairs still asked because Wurmcoil Engine was in play. The reactor rule read its

@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-27T15:02:50Z,arena,feat/bot-r11-bot236-1@f4e4bc1b9aaf,commander,4,24,0,heuristic-without:MiracleWindowCloses heuristic heuristic-without:MiracleWindowCloses heuristic
