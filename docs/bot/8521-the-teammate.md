@@ -60,7 +60,6 @@ nothing without a teammate.
 - **Removal.** A removal spell the teammate already has on the stack makes its
   target doomed (`stack_doom.go`, whoever cast it), so the bot does not spend a
   second removal spell on the same threat.
-
 - **A person as the teammate.** The all-in check counts the teammate's
   creatures that haven't attacked yet only when the teammate is a bot
   (`PlayerView.is_bot`, or a bot standing in for an away player). A person
@@ -143,6 +142,25 @@ measures it. Chair 1 is the archenemy,
 and the per-seat pressure in `games.jsonl` splits attacks and damage into
 archenemy → others, others → archenemy and others → each other. The numbers
 are on #8582.
+
+## The team's turn, its draw step and its last chance (#9576, #9577, #9575)
+
+Three switches, each `heuristic-without:<Switch>`:
+
+- `Config.SharedTurnNext` (`shared_turn_next.go`): the team's next turn is the
+  bot's (CR 805.4), so the second player of a team no longer expects an attack
+  from its teammate before it untaps.
+  [The windows and games](../bot-measurements/9576-the-teams-next-turn-is-the-bots.md).
+- `Config.DrawPunishersCountTheStep` (`draw_step_loss.go`): an opposing draw
+  punisher is read by every card of the coming draw step, a teammate's on the
+  same life total among them. The bot's own extra cards count at every table.
+  [Measurement](../bot-measurements/9577-every-card-of-the-draw-step.md).
+- `Config.TeamLastChance` (`team_last_chance.go`): `DeadAnywayAttacks` and
+  `DoomedKeepsNothing` read an opposing team as the one opponent left.
+  [Measurement](../bot-measurements/9575-the-last-chance-against-a-team.md).
+
+`Config.MateCombatRemoval` (#9574) counts a teammate's Labyrinth of Skophos on
+the stack as the bot's own ([3615](3615-removal-the-stack-already-makes.md)).
 
 ## The teammate's losses (data119, #8595, #8596, #8597)
 
