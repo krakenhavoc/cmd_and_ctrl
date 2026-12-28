@@ -47,6 +47,8 @@ The variant works in any format. The CR 903 commander rules apply as usual, exce
 
 **Not offered yet.** Both the lobby's settings route and `set_table_settings` refuse to turn the option on (`ErrTwoHeadedGiantNotOffered`, 400) until shared team turns (§7, slice 2) and the client (slice 3) land. This is the same approach ADR 0231 took with Archenemy.
 
+*(Amendment, 2026-12-28, #9355.)* Turning the option on is refused where the table could never start: in a format that seats two (`ErrTwoHeadedGiantFormat`, as Emperor's `ErrEmperorFormat`), and beside Emperor or Star (CR 800.2), which until now only `Start` refused. A table saved with such a pair keeps it until the host changes one of the two, so its other settings still work.
+
 ### 2. Teams and seats
 
 `Player.Team` is plain data: 1 or 2, and 0 at a table without teams. The team comes from the seat: seats 0 and 1 are team 1, and seats 2 and 3 are team 2. That way teammates always sit next to each other (CR 805.1, 810.3), and a host moves a player to the other team by moving their seat in the lobby. A team's first seat is its primary player (CR 805.2, `PrimaryPlayerLocked`).
@@ -64,6 +66,8 @@ The engine keeps writing a change to the one player it happened to, which is wha
 - **When it runs.** After every life change (`damage_tail.go`, `life_tail.go`), after every player-counter placement of poison (`player_counters.go`), and at the top of every state-based-action pass. That last run catches a write made anywhere else before anything reads a total.
 
 A team's starting life is CR 103.4a's 30. The exception is a host who has moved the table's `starting_life` away from its format's default; the team then starts at that number. That covers the 60-life Commander Two-Headed Giant house rule without a second setting. The CR has no Commander-specific starting life for Two-Headed Giant (CR 903 doesn't mention it), so 30 is the default because that is what the rules say. `setUpTeamLifeLocked` runs at the end of `beginPregameLocked`, so a restart (CR 727) and a new game of a match start the same way.
+
+*(Amendment, 2026-12-28, #9355.)* That reading could not tell a host's 40 from the Commander default, so a chosen 40 started the teams at 30, and the lobby and settings said 40 while they did. `TableSettings.startingLifeChosen` (additive in v9) now records that the host set the format's own number at a Two-Headed Giant table. `EffectiveStartingLife` is the one reading of the starting life, and what the seats, the settings on the wire, the log and `Start` all use. A saved table without the field reads as before.
 
 ### 4. Winning and losing as a team
 

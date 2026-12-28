@@ -84,7 +84,14 @@ func TestEmperorStartRefusals(t *testing.T) {
 		"archenemy":        {Archenemy: new(1)},
 	} {
 		g := newEmperorLobby(t, EmperorSeats)
-		if err := g.UpdateSettings(uuid.Nil, patch); err != nil {
+		err := g.UpdateSettings(uuid.Nil, patch)
+		if patch.TwoHeadedGiant != nil {
+			if !errors.Is(err, ErrEmperorVariant) {
+				t.Errorf("turning on %s = %v, want ErrEmperorVariant", name, err)
+			}
+			// A table saved with both on (#9355) is refused at Start.
+			g.Settings.TwoHeadedGiant = true
+		} else if err != nil {
 			t.Fatal(err)
 		}
 		if err := g.Start(rand.New(rand.NewPCG(1, 2))); !errors.Is(err, ErrEmperorVariant) {

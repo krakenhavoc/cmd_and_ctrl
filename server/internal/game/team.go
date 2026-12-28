@@ -65,6 +65,9 @@ var (
 	// ErrTwoHeadedGiantArchenemy refuses Two-Headed Giant with Archenemy:
 	// they seat the table in two different ways.
 	ErrTwoHeadedGiantArchenemy = errors.New("game: two-headed giant can't be played with archenemy")
+	// ErrTwoHeadedGiantFormat refuses Two-Headed Giant in a format that
+	// seats two.
+	ErrTwoHeadedGiantFormat = errors.New("game: two-headed giant needs a multiplayer format")
 	// ErrTwoHeadedGiantNotOffered is the lobby's refusal while the option
 	// is built in the engine but not yet offered (ADR 0248 §7): shared
 	// team turns and the client land first.
@@ -263,15 +266,52 @@ func (g *Game) checkTwoHeadedGiantStartLocked() error {
 	return nil
 }
 
-// teamStartingLife is a team's starting life total (ADR 0248 §3): CR
-// 103.4a's 30, unless the host set the table's starting life away from
-// its format's default, in which case the team starts at that (a
-// Commander 2HG house rule such as 60).
-func (s TableSettings) teamStartingLife() int {
-	if s.StartingLife > 0 && s.StartingLife != s.FormatSpec().StartingLife {
-		return s.StartingLife
+// EffectiveStartingLife is what a player starts at with these settings
+// (CR 103.4): StartingLife, or at a Two-Headed Giant table CR 103.4a's 30
+// until the host sets a number (ADR 0248 §3). A StartingLife that isn't
+// the format's own can only be the host's; one that is counts only with
+// StartingLifeChosen.
+func (s TableSettings) EffectiveStartingLife() int {
+	if s.TwoHeadedGiant && !s.StartingLifeChosen &&
+		(s.StartingLife <= 0 || s.StartingLife == s.FormatSpec().StartingLife) {
+		return TwoHeadedGiantLife
 	}
-	return TwoHeadedGiantLife
+	return s.StartingLife
+}
+
+// withStartingLife is s with the host's starting life n. At a Two-Headed
+// Giant table 30 is stored as the format's own number, not chosen, which
+// is what turning the option off goes back to; choosing the format's own
+// number is recorded, so the teams start there.
+func (s TableSettings) withStartingLife(n int, chosen bool) TableSettings {
+	s.StartingLife, s.StartingLifeChosen = n, false
+	if own := s.FormatSpec().StartingLife; s.TwoHeadedGiant {
+		if n == TwoHeadedGiantLife {
+			s.StartingLife = own
+		}
+		s.StartingLifeChosen = n == own && chosen
+	}
+	return s
+}
+
+// checkSeatingOptions refuses a change to a Two-Headed Giant table that
+// could never start: a format that seats two (CR 810.1), or a second
+// option that seats the table its own way (CR 800.2). A table saved with
+// such a pair keeps it, so its other settings still change and the pair
+// can be undone.
+func checkSeatingOptions(old, next TableSettings) error {
+	twoSeats := func(s TableSettings) bool {
+		return s.TwoHeadedGiant && s.FormatSpec().MaxSeats < TwoHeadedGiantSeats
+	}
+	switch {
+	case twoSeats(next) && !twoSeats(old):
+		return ErrTwoHeadedGiantFormat
+	case next.TwoHeadedGiant && next.Emperor && !(old.TwoHeadedGiant && old.Emperor):
+		return ErrEmperorVariant
+	case next.TwoHeadedGiant && next.Star && !(old.TwoHeadedGiant && old.Star):
+		return ErrStarVariant
+	}
+	return nil
 }
 
 // setUpTeamLifeLocked gives each team its starting life and no poison, and
@@ -281,7 +321,7 @@ func (s TableSettings) teamStartingLife() int {
 //
 // Caller must hold g.mu.
 func (g *Game) setUpTeamLifeLocked() {
-	life := g.Settings.teamStartingLife()
+	life := g.Settings.EffectiveStartingLife()
 	for i := range g.Teams {
 		t := &g.Teams[i]
 		t.Life, t.Poison = life, 0

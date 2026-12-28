@@ -1663,7 +1663,7 @@ func (g *Game) AddPlayer(name string, deck []Card) (*Player, error) {
 
 	seat := len(g.Seats)
 	p := newPlayer(name, seat)
-	p.Life = g.Settings.StartingLife
+	p.Life = g.Settings.EffectiveStartingLife()
 
 	if countCompanions(deck) > 1 {
 		return nil, ErrTooManyCompanions
@@ -1968,7 +1968,7 @@ func (g *Game) beginPregameLocked() {
 		// CR 103.4b / 902.4 (ADR 0232): plus a vanguard's life modifier,
 		// on top of the archenemy's 60 (CR 904.13b, ADR 0231, owner answer
 		// Q4(c)) for the archenemy.
-		base := g.Settings.StartingLife
+		base := g.Settings.EffectiveStartingLife()
 		if p.Archenemy {
 			base = ArchenemyStartingLife
 		}

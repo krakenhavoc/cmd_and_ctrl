@@ -4159,6 +4159,27 @@ func renderSettingsText(e LogEvent) string {
 			return fmt.Sprintf("%s turned on Planechase", who)
 		}
 		return fmt.Sprintf("%s turned off Planechase", who)
+	case game.SettingTwoHeadedGiant:
+		// ADR 0248 §1.
+		if e.Choice == "true" {
+			return fmt.Sprintf("%s turned on Two-Headed Giant", who)
+		}
+		return fmt.Sprintf("%s turned off Two-Headed Giant", who)
+	case game.SettingEmperor:
+		// ADR 0250 §1.
+		if e.Choice == "true" {
+			return fmt.Sprintf("%s turned on Emperor", who)
+		}
+		return fmt.Sprintf("%s turned off Emperor", who)
+	case game.SettingArchenemy:
+		// ADR 0231 §1.
+		switch e.Choice {
+		case "0":
+			return fmt.Sprintf("%s turned off Archenemy", who)
+		case strconv.Itoa(game.ArchenemyRandom):
+			return fmt.Sprintf("%s turned on Archenemy, with the archenemy chosen at random", who)
+		}
+		return fmt.Sprintf("%s turned on Archenemy, with seat %s as the archenemy", who, e.Choice)
 	case game.SettingStar:
 		// ADR 0252 §1.
 		if e.Choice == "true" {

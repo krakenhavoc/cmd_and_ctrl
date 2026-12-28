@@ -128,6 +128,7 @@ const ON: Record<string, [SetupSettings, string]> = {
   ranks: [{ ranks: true }, L.ranksSetting],
   casual: [{ casual: true }, L.casualSetting],
   starting_life: [{ starting_life: 30 }, "starting life 30"],
+  starting_life_chosen: [{ starting_life_chosen: true }, ""],
   commander_damage: [{ commander_damage: 15 }, "commander damage 15"],
   bot_pace: [{ bot_pace: "slow" }, "slow table pace"],
   allow_spawn: [{ allow_spawn: true }, "spawning on"],

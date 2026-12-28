@@ -21,6 +21,8 @@
     type SeatLookup,
   } from "../lib/heldSeat";
   import { L } from "../lib/labels";
+  import { exactPlayers } from "../lib/tablesPage";
+  import { roleOfTableSeat, teamOfTableSeat } from "../lib/teams";
   import { loadGuestName, NAME_TAKEN_MESSAGE, rememberGuestName } from "../lib/guestName";
   import { seatColor } from "../lib/colors";
   import DeckPowerBadge from "../lib/components/DeckPowerBadge.svelte";
@@ -155,6 +157,23 @@
       (situation.kind === "none" || givenUp) &&
       !seatedHere,
   );
+  // #9355: an option that seats the table its own way, and the team each
+  // seat is on. Joining takes the first open seat, after the taken ones.
+  const option = $derived(preview ? exactPlayers(preview.game) : null);
+  const teamLine = (seat: number): string => {
+    const team = preview ? teamOfTableSeat(preview.game, seat) : undefined;
+    if (team === undefined || !preview) return "";
+    return [L.teamName(team), roleOfTableSeat(preview.game, seat)].filter(Boolean).join(" · ");
+  };
+  const joinTeam = $derived.by(() => {
+    if (!preview || !offersSeat || openSeats === 0) return "";
+    const team = teamOfTableSeat(preview.game, seated.length);
+    if (team === undefined) return "";
+    const game = preview.game;
+    const mates = seated.filter((p) => teamOfTableSeat(game, p.seat) === team).map(seatName);
+    const withMates = mates.length > 0 ? ` with ${mates.join(" and ")}` : "";
+    return `Joining now puts you on ${L.teamName(team)}${withMates}. The host can swap seats until the game starts.`;
+  });
   const seatName = (p: SeatInfo): string => p.display_name || p.name;
   const initials = (p: SeatInfo): string => seatName(p).trim().slice(0, 1).toUpperCase() || "?";
 
@@ -248,13 +267,18 @@
       {:else if !deadLink && !tableClosed}
         <span class="chip">lobby</span>
       {/if}
+      {#if option}
+        <span class="chip">{option.option}</span>
+      {/if}
       {#if spectator}
         <span class="chip ro"><Icon name="exile" size={11} /> read-only</span>
       {/if}
       {#if preview}
         <span class="meta">
           {seated.length} of {maxSeats} seats{preview.game.state === "lobby" && !tableClosed
-            ? " · starts when everyone's deck is in"
+            ? option
+              ? ` · starts with ${option.players} players, when everyone's deck is in`
+              : " · starts when everyone's deck is in"
             : ""}
         </span>
       {:else}
@@ -272,6 +296,7 @@
             </span>
             <div class="sinfo">
               <div class="sname">{seatName(p)}</div>
+              {#if teamLine(p.seat)}<div class="steam">{teamLine(p.seat)}</div>{/if}
               {#if p.is_agent}<div class="sagent"><AgentChip seat={p} /></div>{/if}
               <div class="sstat">
                 {#if p.deck_uploaded}<DeckPowerBadge power={p.deck_power ?? 0} />
@@ -285,6 +310,9 @@
             <span class="sav open"></span>
             <div class="sinfo">
               <div class="sname dim">Open seat</div>
+              {#if teamLine(seated.length + i)}<div class="steam">
+                  {teamLine(seated.length + i)}
+                </div>{/if}
               <div class="sstat you">
                 {offersSeat && i === 0 ? "This one's yours" : "—"}
               </div>
@@ -292,6 +320,7 @@
           </li>
         {/each}
       </ul>
+      {#if joinTeam}<p class="help">{joinTeam}</p>{/if}
     {/if}
 
     <div class="card">
@@ -554,6 +583,10 @@
   .seat.open.yours .sname.dim {
     color: var(--accent-strong);
     font-weight: 700;
+  }
+  .steam {
+    font-size: 11px;
+    color: var(--fg-muted);
   }
   .sstat {
     font-size: 10.5px;

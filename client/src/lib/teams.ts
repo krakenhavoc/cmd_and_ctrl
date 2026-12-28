@@ -6,10 +6,43 @@
 // from the seat here.
 
 import type { GameMeta, SeatInfo } from "./api";
-import type { PlayerView, TeamView } from "./protocol";
+import type { PlayerView, TableSettingsView, TeamView } from "./protocol";
+import { formatOf } from "./formats";
 import { L } from "./labels";
 import type { SeatRemovalViewer } from "./seatRemoval";
 import { seatName } from "./tablesPage";
+
+/** What a team starts at unless the host sets another number (CR 103.4a, 810.4). */
+export const TWO_HEADED_GIANT_LIFE = 30;
+
+// The options that seat the table their own way. The server allows one at a
+// time, in a format that seats at least four (#9355).
+const TEAM_OPTIONS = [
+  { key: "two_headed_giant", name: L.twoHeadedGiantSetting },
+  { key: "emperor", name: L.emperorSetting },
+  { key: "star", name: L.starSetting },
+] as const;
+
+export type TeamOption = (typeof TEAM_OPTIONS)[number]["key"];
+
+/** Whether a format seats enough players for a team option. */
+export function formatSeatsTeams(format: string | undefined): boolean {
+  return formatOf(format).seats >= 4;
+}
+
+/**
+ * Why `key` can't be turned on at a table with these settings, or null
+ * when it can. One that is on can always be turned off.
+ */
+export function teamOptionBlocked(
+  s: Pick<TableSettingsView, TeamOption | "format">,
+  key: TeamOption,
+): string | null {
+  if (s[key]) return null;
+  if (!formatSeatsTeams(s.format)) return `${formatOf(s.format).name} is for two players.`;
+  const other = TEAM_OPTIONS.find((o) => o.key !== key && s[o.key]);
+  return other ? `Turn off ${other.name} first.` : null;
+}
 
 /** The team of a 0-based seat at a Two-Headed Giant table. */
 export function teamOfSeat(seat: number): 1 | 2 {

@@ -144575,6 +144575,7 @@ settings.planechase	bool
 settings.ranks	bool
 settings.star	bool
 settings.startingLife	number:int
+settings.startingLifeChosen	bool
 settings.twoHeadedGiant	bool
 settings.undoLimit	number:int
 settings.undoScope	string

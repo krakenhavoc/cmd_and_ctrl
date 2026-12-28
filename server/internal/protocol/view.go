@@ -18436,7 +18436,9 @@ type TableSettingsView struct {
 	UndoLimit int `json:"undo_limit"`
 	// UndoScope is "own" or "host_any".
 	UndoScope string `json:"undo_scope"`
-	// StartingLife is fixed once the game is active.
+	// StartingLife is what each player starts at, or at a Two-Headed
+	// Giant table each team: 30 there until the host sets a number (CR
+	// 103.4a, #9355). Fixed once the game is active.
 	StartingLife int `json:"starting_life"`
 	// CommanderDamage is the damage from one commander that loses.
 	CommanderDamage int `json:"commander_damage"`
@@ -18604,7 +18606,7 @@ func viewOfTableSettings(s game.TableSettings) *TableSettingsView {
 	return &TableSettingsView{
 		UndoLimit:       s.UndoLimit,
 		UndoScope:       string(s.UndoScope),
-		StartingLife:    s.StartingLife,
+		StartingLife:    s.EffectiveStartingLife(),
 		CommanderDamage: s.CommanderDamage,
 		BotPace:         string(s.BotPace),
 		AllowSpawn:      s.AllowSpawn,

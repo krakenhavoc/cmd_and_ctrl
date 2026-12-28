@@ -1310,7 +1310,9 @@ with the settings error. `GET /config` reports whether the server offers
 it (`features.two_headed_giant`, the lobby's `twoHeadedGiantOffered`, on
 since the engine's shared team turns and the client's team readout
 landed); a server that does not answers 400 (`two-headed giant is not
-offered on this server yet`), and the client does not draw it.
+offered on this server yet`), and the client does not draw it. It needs a
+multiplayer format (400, "two-headed giant needs a multiplayer format") and
+can't be on beside `emperor` or `star` (409).
 
 `emperor` is optional. `true` makes the table an Emperor table (#8523,
 [ADR 0250](decisions/0250-emperor-as-a-table-option.md)): six seats in two
@@ -1744,7 +1746,8 @@ sets it back to 1.
 |---|---|---|
 | `undo_limit` | `-1` and up | Per-player per-turn undo budget. `-1` is unlimited (never debited, shown as ∞), `0` turns undo off. Takes effect immediately and refreshes every seat's `undos_remaining`. |
 | `undo_scope` | `"own"` \| `"host_any"` | Whose entries a seat may take back. |
-| `starting_life` | 1..999 | Each seat's life at `start`. In the lobby it also rewrites the already-seated players' totals. **Rejected once the game is active.** |
+| `starting_life` | 1..999 | Each seat's life at `start`. In the lobby it also rewrites the already-seated players' totals. At a Two-Headed Giant table it is what each team starts on, and reads 30 (CR 103.4a) until the host sets a number; any number the host sets is kept, 40 included ([ADR 0248](decisions/0248-two-headed-giant-and-the-team-seam.md) §3). **Rejected once the game is active.** |
+| `starting_life_chosen` | bool | Only read in a patch, beside `starting_life`. `false` says that number is the table's stored one, not one the host chose; a saved setup and a rematch send it. Left out, the number is the host's. |
 | `commander_damage` | 1..99 | Damage from one commander that loses the game. Read at the next state-based action check, so lowering it can lose somebody the game at that check. |
 | `bot_pace` | `"fast"` \| `"normal"` \| `"slow"` | The table pace (shown as **Table pace**, formerly "Bot speed"): bot think time, and the stack hold every seat, person or bot, waits before auto-passing another player's spell: fast 0 s, normal 2 s, slow 3 s ([ADR 0143](decisions/0143-gameplay-settings-overhaul.md) §2.6). |
 | `allow_spawn` | bool | Whether the host and admin may spawn cards and tokens on a live table. |
@@ -1785,10 +1788,11 @@ settings forward rather than rolling them back.
 
 | Status | Reason |
 |---|---|
-| 400 | malformed body, or a value outside its range (`undo_limit` below `-1`, `starting_life` outside 1..999, `commander_damage` outside 1..99, an unknown `undo_scope` or `bot_pace`) |
+| 400 | malformed body, or a value outside its range (`undo_limit` below `-1`, `starting_life` outside 1..999, `commander_damage` outside 1..99, an unknown `undo_scope` or `bot_pace`), or `two_headed_giant` in a format that seats two |
 | 401 | unauthenticated |
 | 403 | caller is neither the host of this table nor the admin |
 | 404 | game not found |
+| 409 | `two_headed_giant` beside `emperor` or `star`: turn the other off first |
 | 422 | `starting_life` changed after the game started — the value has already been applied; use the life controls to adjust totals. Likewise `free_mulligans`, because the mulligan window opens at `start` |
 
 ### `POST /games/{id}/spawn`
