@@ -146978,6 +146978,8 @@ turnTally.graveyardBecomes[].setPT	bool
 turnTally.graveyardBecomes[].source	custom(uuid.UUID)
 turnTally.graveyardBecomes[].timestamp	number:int64
 turnTally.graveyardBecomes[].toughness	number:int
+turnTally.harvested	map:string
+turnTally.harvested{}	number:int
 turnTally.lastSpellCast	object
 turnTally.lastSpellCast.colors	array
 turnTally.lastSpellCast.colors[]	string

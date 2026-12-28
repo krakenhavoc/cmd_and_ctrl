@@ -66,11 +66,11 @@ func tidusCheer() game.TriggeredAbility {
 		// before the draw.
 		effects.Do(effects.If{
 			Cond: effects.CondBoard{Name: "Cheer has not happened this turn", Test: func(ctx *effects.Context) bool {
-				return !effects.B28DoneThisTurn(ctx.Game, ctx.Item.SourceCardID, tidusCheerDone)
+				return !effects.B28ItemDoneThisTurn(ctx.Game, ctx.Item, tidusCheerDone)
 			}},
 			Then: []effects.Applier{
 				effects.Instruction(func(ctx *effects.Context) error {
-					effects.B28NoteDoneThisTurn(ctx.Game, ctx.Item.SourceCardID, tidusCheerDone)
+					effects.B28NoteDoneThisTurn(ctx.Game, ctx.Item, tidusCheerDone)
 					return nil
 				}),
 				effects.DrawCards{N: 1},
@@ -80,7 +80,7 @@ func tidusCheer() game.TriggeredAbility {
 	when := t.AppliesTo
 	t.AppliesTo = func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 		return when(ev, source, lki, g) &&
-			!effects.B28DoneThisTurn(g, source.InstanceID, tidusCheerDone)
+			!effects.B28DoneThisTurn(g, source, tidusCheerDone)
 	}
 	t.OptionalPrompt = &game.TriggerOptionalPrompt{Question: "Cheer — draw a card and proliferate?"}
 	return t

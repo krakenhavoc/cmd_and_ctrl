@@ -64,7 +64,7 @@ func init() {
 				Watches: []game.EventKind{game.EventChangeLife, game.EventDealDamage},
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return helaLifeLost(ev, g) > 0 && effects.IsYourTurn(g, source.Controller) &&
-						!effects.B28DoneThisTurn(g, source.InstanceID, helaDone)
+						!effects.B28DoneThisTurn(g, source, helaDone)
 				},
 				Key:        helaLabel,
 				AtBatchEnd: effects.ThatMuchLifeLost(),
@@ -114,11 +114,11 @@ func helaLifeLost(ev game.Event, g *game.Game) int {
 // Zombies": the TOTAL the player lost (the settled event's Amount), unless
 // the turn's one use was spent while this trigger waited.
 func helaZombies(g *game.Game, item *game.StackItem) error {
-	if effects.B28DoneThisTurn(g, item.SourceCardID, helaDone) {
+	if effects.B28ItemDoneThisTurn(g, item, helaDone) {
 		return nil
 	}
 	n := effects.SettledEventAmount(item)
-	effects.B28NoteDoneThisTurn(g, item.SourceCardID, helaDone)
+	effects.B28NoteDoneThisTurn(g, item, helaDone)
 	_, err := g.CreateTokensForEffect(item.Controller, effects.NewContext(g, item).TextToken(effects.TokenCard("2/2 black Zombie")), n,
 		game.TokenEntryOptions{Tapped: true})
 	return err
