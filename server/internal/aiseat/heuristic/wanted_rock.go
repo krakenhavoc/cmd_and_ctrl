@@ -30,7 +30,7 @@ func (p *Policy) wantedRockCost(st *state, c *protocol.CardView, paid []string, 
 	if !p.cfg.WantedRockCostsMana || !p.manaRock(st, c) || WontUntap(c) {
 		return full
 	}
-	short := min(repeatableMana(c), p.spareManaBar(st)-st.otherMana(c, paid))
+	short := min(repeatableMana(c), p.spareManaBar(st)-st.otherMana(c, paid, p.cfg.SacrificeReadsGrantedMana))
 	if short <= 0 {
 		return full
 	}

@@ -399,6 +399,12 @@ type ManaConfig struct {
 	// `heuristic-nosparemana`) charges the rock's whole board value (1.00
 	// untapped), and a card (1.20) never cleared PassThreshold beside it.
 	PriceSpareManaSources bool
+	// SacrificeReadsGrantedMana charges a sacrifice for the mana rows it
+	// grants the bot's other permanents (Ring of Unity's {C}{C} on each
+	// artifact), and leaves those rows out of the mana the spare-rock
+	// test counts after it (granted_mana.go, #9899). On in DefaultConfig;
+	// off in BaselineConfig and `heuristic-without:SacrificeReadsGrantedMana`.
+	SacrificeReadsGrantedMana bool
 	// IdleRockPastWaits lets a move that cannot be made in that window
 	// stop vetoing the idle rock (idle_rock_waits.go, #6754): one that
 	// waits for the end step (an instant, an activation with no
@@ -698,6 +704,8 @@ func manaDefaults(c *ManaConfig) {
 	// #5085: a spare mana rock costs what is left of it, so Mind
 	// Stone is cashed in for a card late and kept early.
 	c.PriceSpareManaSources = true
+	// #9899: a sacrifice loses the mana it grants.
+	c.SacrificeReadsGrantedMana = true
 	c.SpareManaKeep = 5
 	c.SpareManaSourceCost = 0.50
 	c.ManaFloat = -0.50
@@ -802,6 +810,7 @@ func manaBaseline(c *ManaConfig) {
 	c.PriceResolutionMana = false
 	// #5085: every sacrificed mana rock cost its board value.
 	c.PriceSpareManaSources = false
+	c.SacrificeReadsGrantedMana = false
 	c.IdleRockPastWaits = false
 	c.IdleRockFirstMain = false
 	c.IdleRockKeepsPayable = false
