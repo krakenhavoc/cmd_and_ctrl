@@ -35,8 +35,9 @@ type enterEdict struct {
 	// everyone is "each player": the bot sacrifices too.
 	everyone bool
 	// nontoken and walkers are what may be sacrificed: "a nontoken
-	// creature", "a creature or planeswalker".
-	nontoken, walkers bool
+	// creature", "a creature or planeswalker". nonartifact is The Pit's
+	// "a nonartifact creature" (#8337, chaos_edict.go).
+	nontoken, walkers, nonartifact bool
 }
 
 // parseEnterEdict reads label as an edict's effect, false for any other.
@@ -55,6 +56,9 @@ func parseEnterEdict(label string) (enterEdict, bool) {
 	if rest, ok := strings.CutPrefix(s, "nontoken "); ok {
 		e.nontoken, s = true, rest
 	}
+	if rest, ok := strings.CutPrefix(s, "nonartifact "); ok {
+		e.nonartifact, s = true, rest
+	}
 	s, ok := strings.CutPrefix(s, "creature")
 	if !ok {
 		return e, false
@@ -70,6 +74,9 @@ func parseEnterEdict(label string) (enterEdict, bool) {
 // takes reports whether c may be sacrificed to e.
 func (e enterEdict) takes(c *protocol.CardView) bool {
 	if e.nontoken && c.IsToken {
+		return false
+	}
+	if e.nonartifact && isType(c, "artifact") {
 		return false
 	}
 	return isCreature(c) || (e.walkers && isType(c, "planeswalker"))

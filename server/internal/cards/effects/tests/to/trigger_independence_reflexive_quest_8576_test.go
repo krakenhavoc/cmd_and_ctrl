@@ -1,6 +1,7 @@
 package teststo
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/google/uuid"
@@ -13,7 +14,9 @@ import (
 // Ascension's landfall "put a quest counter on this enchantment. When you
 // do, if it has four or more quest counters on it, …" is a quest counter
 // on itself while it holds fewer than three, because its reflexive part
-// can't happen this resolution.
+// can't happen this resolution. From three on it is that counter and the
+// reflexive +1/+1 counter and trample on a creature its controller
+// chooses.
 
 const (
 	earthbenderAscensionOracle = "f8966fd5-2926-4ba0-b7d6-cfea40cd4e05"
@@ -68,13 +71,50 @@ func TestEarthbenderAscensionBelowThreeQuestDoesNotAsk(t *testing.T) {
 }
 
 // From three on, the counter charges it and the reflexive trigger goes
-// on the stack above the rest of the batch: the batch still asks.
-func TestEarthbenderAscensionAtThreeQuestStillAsks(t *testing.T) {
+// on the stack above the rest of the batch: a +1/+1 counter and trample
+// on a creature its controller chooses then. Druid Class's gain touches
+// no creature, so the order still can't show and nothing asks; the
+// Bear, the only creature, gets the counter.
+func TestEarthbenderAscensionChargedBesideALifeGainDoesNotAsk(t *testing.T) {
 	for _, quest := range []int{3, 5} {
-		g, _, _, _ := ascensionBoard(t, quest)
+		g, me, asc, bear := ascensionBoard(t, quest)
+		life := me.Life
 		effectstest.B31PlayLand(t, g, "Forest", "Basic Land — Forest", "")
-		if ch := effectstest.SettleUntilOrderPrompt(t, g); ch == nil {
-			t.Errorf("%d quest: a charged Ascension must keep the prompt", quest)
+		if ch := effectstest.SettleUntilOrderPrompt(t, g); ch != nil {
+			t.Fatalf("%d quest: asked for an order: %q", quest, ch.TriggerOrderWhy)
+		}
+		effectstest.AssistCardSettle(t, g, me.ID, &game.TargetRef{Kind: game.TargetCard, ID: bear}, true)
+		if got := effectstest.CounterCount(g, asc, "quest"); got != quest+1 {
+			t.Errorf("%d quest: Ascension has %d quest counters, want %d", quest, got, quest+1)
+		}
+		if me.Life != life+1 {
+			t.Errorf("%d quest: life %d → %d, want +1", quest, life, me.Life)
+		}
+		if got := effectstest.CounterCount(g, bear, game.CounterPlusOne); got != 1 {
+			t.Errorf("%d quest: the Bear has %d +1/+1 counters, want 1", quest, got)
+		}
+	}
+}
+
+// Charged, the order shows beside a token maker (the reflexive counter
+// can go on a Beast made earlier in the batch) and beside Mossborn
+// Hydra's doubling (the counter can land before or after it): both ask.
+func TestEarthbenderAscensionChargedBesideABeastOrAHydraStillAsks(t *testing.T) {
+	for _, quest := range []int{2, 3} {
+		for _, c := range []struct{ name, typeLine, oracle string }{
+			{"Rampaging Baloths", "Creature — Beast", "2d3e6549-6cc6-434f-a189-ba3b55e64c34"},
+			{"Mossborn Hydra", "Creature — Elemental Hydra", "84122d81-9634-4d3f-85a5-f6cf4303691a"},
+		} {
+			g, me, _, _ := ascensionBoard(t, quest)
+			effectstest.PushCatalogPermanent(g, me.ID, c.name, c.typeLine, c.oracle, false)
+			effectstest.B31PlayLand(t, g, "Forest", "Basic Land — Forest", "")
+			ch := effectstest.SettleUntilOrderPrompt(t, g)
+			if quest >= 3 && ch == nil {
+				t.Errorf("%d quest beside %s: a charged Ascension must keep the prompt", quest, c.name)
+			}
+			if quest < 3 && ch != nil && strings.Contains(ch.TriggerOrderWhy, "Earthbender") {
+				t.Errorf("%d quest beside %s: the prompt names Earthbender Ascension: %q", quest, c.name, ch.TriggerOrderWhy)
+			}
 		}
 	}
 }

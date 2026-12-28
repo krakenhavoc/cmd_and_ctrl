@@ -66,15 +66,16 @@ func init() {
 			// priced less what it leaves. #7738: the Thopters fly, so they
 			// block a flier after a sweep.
 			Purpose: game.Purpose{Fires: game.FiresSelfDies, TokensCounted: game.TokenCountSourcePlusOneCounters, CreatureTokenPower: 1, CreatureTokenToughness: 1, CreatureTokenKeywords: "flying"},
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				ctx := effects.NewContext(g, item)
-				info, _ := ctx.TriggeringPermanent()
-				n := info.Counters["+1/+1"]
-				if n <= 0 {
-					return nil
-				}
-				return effects.CreateToken{Controller: item.Controller, Template: effects.TokenCard("1/1 colorless Thopter artifact with flying"), N: n}.Apply(ctx)
+			// #8743: the count is the +1/+1 counters it had as it last
+			// existed (CR 603.10a), frozen on the item, so the step is a
+			// declared one. An item saved before then reads them as it
+			// resolves, as the row did.
+			Build: func(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {
+				item := game.NewTriggeredItem(source, "Hangarback Walker — create a Thopter for each +1/+1 counter it had")
+				item.Params.Amount = effects.LastKnownPlusOneCounters(g, source.InstanceID)
+				return item
 			},
+			Effect: effects.Do(effects.CreateTokensForItemAmount{Template: effects.TokenCard("1/1 colorless Thopter artifact with flying"), OrSourcePlusOneCounters: true}),
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}, {T}: Put a +1/+1 counter on this creature.",

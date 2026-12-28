@@ -1,0 +1,1 @@
+judged (miracle): Cramped Vents's granted miracle {B} now passes the gate (#7970), but the cast is priced +0.80 under the draw step's bar: a Room in hand projects no ability rows, so its door's six damage at Kalonian Hydra is unpriced [#8251]; chose "Pass priority"
