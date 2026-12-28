@@ -17,12 +17,13 @@ import (
 // The initiative is Goliath Paladin's shared entry trigger. "Whenever you
 // attack" is Battlesong Berserker's once-per-declaration trigger with an
 // intervening "if" (CR 603.4, read as the attack is declared and again as it
-// resolves): you hold the initiative, or the owner of an attacked planeswalker
-// or the player you attack does, read off the creatures you have attacking.
-// The Soldiers enter tapped and attacking, and their controller chooses what
-// each attacks (CR 508.4; Basri Ket's CreateTokensAttackingYourChoice, the
-// first attacker's target offered first); they were never declared as
-// attackers, so they fire no attack trigger, this one included.
+// resolves): you hold the initiative, or a player you attack does (CR 508.6:
+// not one whose planeswalker or battle you attack), read off the creatures
+// you have attacking. The Soldiers enter tapped and attacking, and their
+// controller chooses what each attacks (CR 508.4; Basri Ket's
+// CreateTokensAttackingYourChoice, the first attacker's target offered
+// first); they were never declared as attackers, so they fire no attack
+// trigger, this one included.
 //
 // No simplification.
 func init() {

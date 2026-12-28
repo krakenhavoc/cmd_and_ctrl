@@ -349,6 +349,14 @@ func (g *Game) settleDayNightLocked() bool {
 		// Werewolves you control can't transform") stays as it is:
 		// "can't" beats the daybound / nightbound instruction (CR 101.2).
 		if (night && frontDaybound || !night && backNightbound) && CanTransform(*c) && !g.cantTransformLocked(c) {
+			// A member of an open simultaneous exit is leaving in the same
+			// event as whatever held it: a board wipe takes Immerwolf and
+			// its werewolf at once, so there is no moment at which the
+			// werewolf is free to turn over. One that stays after all is
+			// caught by the call in stateBasedActionsLocked.
+			if _, leaving := g.simultaneousExitCardLocked(c.InstanceID); leaving {
+				continue
+			}
 			g.transformInPlaceLocked(c)
 			turned = true
 		}

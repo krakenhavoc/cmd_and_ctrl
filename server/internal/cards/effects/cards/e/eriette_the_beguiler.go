@@ -33,20 +33,25 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"lifelink"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventAttach, eriettePredicate,
+			effects.AboutEventTarget(effects.On(game.EventAttach, eriettePredicate,
 				"Eriette, the Beguiler — gain control of that permanent for as long as that Aura is attached to it",
 				func(g *game.Game, item *game.StackItem) error {
-					ev := effects.NewContext(g, item).Trigger().Event
-					duration, ok := g.WhileAttachedToDuration(ev.CardID, ev.Target)
+					ctx := effects.NewContext(g, item)
+					aura := ctx.Trigger().Event.CardID
+					permanent, here := ctx.EventTargetHere()
+					if !here || !ctx.TriggerSubjectHere(aura) {
+						return nil
+					}
+					duration, ok := g.WhileAttachedToDuration(aura, permanent)
 					if !ok {
 						return nil
 					}
 					return effects.GainControl{
-						Target:   ev.Target,
+						Target:   permanent,
 						Duration: duration,
 						Label:    "Eriette, the Beguiler — gain control while the Aura is attached",
-					}.Apply(effects.NewContext(g, item))
-				}),
+					}.Apply(ctx)
+				})),
 		},
 	})
 }

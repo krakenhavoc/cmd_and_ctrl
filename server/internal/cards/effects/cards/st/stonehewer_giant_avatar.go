@@ -63,6 +63,11 @@ func stonehewerGiantAvatarEquip(g *game.Game, item *game.StackItem) error {
 // effect changed what was created) isn't attached. An on-disk key: never
 // renamed, never reused.
 var stonehewerGiantAvatarAttach = effects.CardTail("then/stonehewer-giant-avatar-attach", func(ctx *effects.Context, o game.TailOutcome) error {
+	// The Equipment is made either way; a creature that has gone, or come
+	// back as a new object, does not get it (CR 400.7).
+	if !ctx.TriggerSubjectHere(effects.TailCarry0(o)) {
+		return nil
+	}
 	for _, id := range o.IDs {
 		if c, ok := ctx.Game.LookupCardForEffect(id); !ok || !c.HasSubtype("Equipment") {
 			continue

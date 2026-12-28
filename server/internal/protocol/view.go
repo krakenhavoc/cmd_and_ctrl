@@ -13417,6 +13417,10 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 					// same knower filter every Options list passes.
 					card, ok = g.LookupOutsideCardForEffect(id)
 				}
+				if !ok && c.Kind == game.PendingChoiceChooseSource {
+					// #9707: an emblem, or a token that has ceased to exist.
+					card, ok = g.DamageSourceObjectLocked(id)
+				}
 				if ok {
 					cv := viewOfCard(card)
 					// #7411: a card looked at in a library says what it

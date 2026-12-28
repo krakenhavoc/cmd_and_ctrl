@@ -59,7 +59,7 @@ func init() {
 func ibHalfheartBlocked(g *game.Game, item *game.StackItem) error {
 	goblin := item.Trigger.Event.CardID
 	c, ok := g.LookupCardForEffect(goblin)
-	if !ok || !effects.OnBattlefield(g, goblin) || c.Controller != item.Controller {
+	if !ok || !effects.NewContext(g, item).TriggerSubjectHere(goblin) || c.Controller != item.Controller {
 		return nil
 	}
 	blockers := effects.BlockersOf(g, goblin)

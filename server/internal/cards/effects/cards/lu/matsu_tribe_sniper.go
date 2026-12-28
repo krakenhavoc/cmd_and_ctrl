@@ -35,13 +35,15 @@ func init() {
 			Effect:  effects.DealDamageToTheTarget(1),
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.ThisDealtDamageToACreature, label,
+			effects.AboutEventTarget(effects.On(game.EventDealDamage, effects.ThisDealtDamageToACreature, label,
 				func(g *game.Game, item *game.StackItem) error {
-					if item.Trigger == nil {
+					ctx := effects.NewContext(g, item)
+					creature, here := ctx.EventTargetHere()
+					if !here {
 						return nil
 					}
-					return effects.TapAndFreeze{Targets: []uuid.UUID{item.Trigger.Event.Target}, Label: label}.Apply(effects.NewContext(g, item))
-				}),
+					return effects.TapAndFreeze{Targets: []uuid.UUID{creature}, Label: label}.Apply(ctx)
+				})),
 		},
 	})
 }

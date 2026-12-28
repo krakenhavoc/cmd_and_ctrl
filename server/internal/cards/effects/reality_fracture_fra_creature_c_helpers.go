@@ -187,12 +187,17 @@ func RfCreatureCJiangAloneEffect(g *game.Game, item *game.StackItem) error {
 	if item.Trigger == nil {
 		return nil
 	}
+	// With "that creature" gone, only the discard and the draw are left.
+	var attacker []uuid.UUID
+	if id := item.Trigger.Event.CardID; NewContext(g, item).TriggerSubjectHere(id) {
+		attacker = []uuid.UUID{id}
+	}
 	return g.PlayerDiscardsThenKeyedForEffect(game.DiscardPrompt{
 		Player:   item.Controller,
 		Source:   item.SourceCardID,
 		N:        1,
 		Question: "Jiang Yanggu, Alone — discard a card, then draw a card",
-	}, rfCreatureCJiangAloneRest, []uuid.UUID{item.Trigger.Event.CardID})
+	}, rfCreatureCJiangAloneRest, attacker)
 }
 
 // rfCreatureCJiangAloneRest is the draw and the counters once the discard

@@ -22,10 +22,10 @@ import (
 //
 // The permanent turns over like any daybound permanent and keeps its
 // loyalty counters (CR 712.18). The back face's 0 is Gideon, Ally of
-// Zendikar's animation: a scoped effect with a type, a subtype, a base
-// power and toughness and three keywords, ending with the turn. It stays
-// a planeswalker, so it can still be attacked and takes damage as one
-// (CR 306.8), which is a printed drawback and not a gap.
+// Zendikar's animation, except that the card doesn't say she is "still a
+// planeswalker": she becomes a creature instead (CR 205.1a), so until the
+// turn ends damage removes no loyalty from her and nothing that wants a
+// planeswalker sees her. She keeps her counters and her loyalty abilities.
 //
 // The +1's second half (#3172) is a PlayerStatic grant with an until-your-
 // next-turn duration (game.GrantCreaturesEnterWithCountersForEffect) read by
@@ -93,8 +93,7 @@ func init() {
 					return effects.ScopedEffectFor{
 						Target: item.SourceCardID,
 						Mods: []game.Mod{
-							game.AddTypesMod("Creature"),
-							game.AddSubtypesMod(ctx.TextSubtypes("Werewolf")...),
+							game.SetTypesMod([]string{"Creature"}, ctx.TextSubtypes("Werewolf")),
 							game.SetBasePowerMod(5),
 							game.SetBaseToughnessMod(5),
 							game.AddKeywordsMod("trample", "indestructible", "haste"),

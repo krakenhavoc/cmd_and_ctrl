@@ -28,28 +28,23 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"vigilance", "trample"},
 		Triggered: []game.TriggeredAbility{
-			effects.OnCombatDamage(effects.GapB63CreatureYouControlDealtCombatDamageToAPlayer,
+			effects.AboutEventSource(effects.OnCombatDamage(effects.GapB63CreatureYouControlDealtCombatDamageToAPlayer,
 				"Marcus, Mutant Mayor — draw a card if that creature has a +1/+1 counter on it; otherwise put a +1/+1 counter on it",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					if item.Trigger == nil {
 						return nil
 					}
-					id := item.Trigger.Event.Source
-					counters := 0
-					if c, ok := g.LookupCardForEffect(id); ok && effects.OnBattlefield(g, id) {
-						counters = c.Counters[game.CounterPlusOne]
-					} else if info, ok := g.LastKnownPermanentForEffect(id); ok {
-						counters = info.Counters[game.CounterPlusOne]
-					}
-					if counters > 0 {
+					// As it is now, or as it last existed (CR 608.2h).
+					if it, ok := ctx.EventSourceInfo(); ok && it.Counters[game.CounterPlusOne] > 0 {
 						return effects.DrawCards{N: 1}.Apply(ctx)
 					}
-					if !effects.OnBattlefield(g, id) {
+					id, here := ctx.EventSourceHere()
+					if !here {
 						return nil
 					}
 					return effects.AddCounter{Target: id, Kind: game.CounterPlusOne, N: 1}.Apply(ctx)
-				}),
+				})),
 		},
 	})
 }

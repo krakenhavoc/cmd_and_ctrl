@@ -150,10 +150,14 @@ func preventedCommandersStrikeTrigger(g *game.Game, item *game.StackItem, p game
 		return nil
 	}
 	ctx := NewContext(g, item)
+	creature := item.Trigger.Event.Source
 	t := ReflexiveTrigger{
 		Label: ShieldSourceName(ctx) + " — each commander creature you control deals damage equal to its power to that creature",
 		Body:  commandersStrikeThatCreatureBody,
-		Cards: []uuid.UUID{item.Trigger.Event.Source},
+		Cards: []uuid.UUID{creature},
+		// The follow-up runs as the damage is prevented, so this is the
+		// creature that would have dealt it.
+		Params: game.EffectParams{Object: game.ObjectRef{ID: creature, Epoch: g.ObjectEpochForEffect(creature)}},
 	}
 	return t.Apply(ctx)
 }
@@ -170,7 +174,7 @@ func commandersStrikeThatCreature(g *game.Game, item *game.StackItem, _ game.Eff
 		return nil
 	}
 	victim := targets[0]
-	if !OnBattlefield(g, victim) {
+	if !ctx.PinnedHere(victim) {
 		return nil
 	}
 	type hit struct {

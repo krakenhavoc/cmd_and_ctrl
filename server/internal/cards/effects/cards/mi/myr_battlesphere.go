@@ -36,7 +36,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Myr Battlesphere — create four 1/1 colorless Myr artifact creature tokens",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 colorless Myr artifact"), N: 4})),
-			effects.WheneverThisAttacks("Myr Battlesphere — you may tap X untapped Myr you control", myrBattlesphereAttack),
+			effects.AboutEventTarget(effects.WheneverThisAttacks("Myr Battlesphere — you may tap X untapped Myr you control", myrBattlesphereAttack)),
 		},
 	})
 }
@@ -65,6 +65,7 @@ func myrBattlesphereAttack(g *game.Game, item *game.StackItem) error {
 		LiveZone: game.ZoneBattlefield,
 		ThenKey:  myrBattlespherePick,
 		Asked:    game.NewAskedItem(item),
+		Carry:    effects.NewContext(g, item).CarryEventTarget(),
 	})
 	return nil
 }
@@ -72,13 +73,13 @@ func myrBattlesphereAttack(g *game.Game, item *game.StackItem) error {
 // myrBattlespherePick is the Myr chosen to tap, keyed (#4253): the trigger
 // item rides the prompt as data, so the Context reads the attacked player.
 var myrBattlespherePick = effects.AskedPick("choose-cards/myr-battlesphere-tap", func(ctx *effects.Context, r game.CardsChosen) error {
-	return myrBattlesphereTapAndHit(ctx.Game, ctx.Item, r.Picked)
+	return myrBattlesphereTapAndHit(ctx, r.Picked, ctx.CarriedEventTarget(r.Carry))
 })
 
 // myrBattlesphereTapAndHit taps the picks that are still untapped Myr
 // and, if any were, pumps the Battlesphere and hits what it attacks.
-func myrBattlesphereTapAndHit(g *game.Game, item *game.StackItem, picked []uuid.UUID) error {
-	ctx := effects.NewContext(g, item)
+func myrBattlesphereTapAndHit(ctx *effects.Context, picked []uuid.UUID, attacked uuid.UUID) error {
+	g, item := ctx.Game, ctx.Item
 	word := ctx.TextSubtype("Myr")
 	x := 0
 	for _, id := range picked {
@@ -97,7 +98,6 @@ func myrBattlesphereTapAndHit(g *game.Game, item *game.StackItem, picked []uuid.
 	if err := (effects.BoostUntilEOT{Target: item.SourceCardID, Power: x, Label: "Myr Battlesphere — +X/+0"}).Apply(ctx); err != nil {
 		return err
 	}
-	attacked := item.Trigger.Event.Target
 	if g.PlayerByIDForEffect(attacked) == nil {
 		if c, ok := g.LookupCardForEffect(attacked); !ok || !c.IsPlaneswalker() {
 			return nil

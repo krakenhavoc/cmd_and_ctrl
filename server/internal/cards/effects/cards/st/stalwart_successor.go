@@ -34,7 +34,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"menace"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventCounterPlaced, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.AboutEventTarget(effects.On(game.EventCounterPlaced, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if ev.Target == uuid.Nil || ev.Amount <= g.CounterCountBeforeForEffect(ev) {
 					return false
 				}
@@ -47,12 +47,12 @@ func init() {
 			}, "Stalwart Successor — put a +1/+1 counter on that creature",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
-					target := ctx.Trigger().Event.Target
-					if !effects.OnBattlefield(g, target) {
+					target, here := ctx.EventTargetHere()
+					if !here {
 						return nil
 					}
 					return effects.AddCounter{Target: target, Kind: game.CounterPlusOne, N: 1}.Apply(ctx)
-				}),
+				})),
 		},
 	})
 }

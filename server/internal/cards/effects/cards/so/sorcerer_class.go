@@ -28,7 +28,8 @@ const sorcererClassGrant = "sorcerer-class/spell-or-level-mana"
 // or an activation that is a Class level-up (ManaRestrictClassLevel, read off
 // ActivatedAbility.ClassLevel, which LevelUp sets), including another Class's
 // or this one's own level 3. Level 3 is a cast trigger gated at level 3; the spell
-// is the damage source, and the count is read as the trigger resolves (CR 608.2h:
+// is the damage source (countered in response, it still deals the damage, as it
+// last existed on the stack), and the count is read as the trigger resolves (CR 608.2h:
 // "the number of ... you've cast this turn" is not locked in as it triggers), so
 // it includes the spell that triggered it and any cast in response. The damage is
 // dealt to each opponent separately (CR 120.3).

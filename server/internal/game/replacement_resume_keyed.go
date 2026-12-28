@@ -475,15 +475,12 @@ var replacementEventFields = map[string]replacementEventField{
 	"mustSettleNow": repFieldCarried,
 
 	// A draw.
-	"DrawPlayer":  repFieldCarried,
-	"DrawCount":   repFieldCarried,
-	"DrawCycled":  repFieldCarried,
-	"DrawFrom":    repFieldCarried,
-	"drawPending": repFieldCarried,
-	// The synthetic whole-instruction event (draw_instruction.go) is asked
-	// read-only and never pauses, so no frame holds it: if one ever did,
-	// it would not be keyed.
-	"DrawInstruction": repFieldGate,
+	"DrawPlayer":      repFieldCarried,
+	"DrawCount":       repFieldCarried,
+	"DrawCycled":      repFieldCarried,
+	"DrawFrom":        repFieldCarried,
+	"drawPending":     repFieldCarried,
+	"DrawInstruction": repFieldCarried,
 	"drawInstead":     repFieldCarried,
 	"drawAfter":       repFieldCarried,
 	"drawTail":        repFieldCarried,
@@ -847,16 +844,17 @@ type replacementEventSnapshot struct {
 	Source        *uuid.UUID           `json:"source,omitempty"`
 	MustSettleNow bool                 `json:"mustSettleNow,omitempty"`
 
-	DrawPlayer     *uuid.UUID            `json:"drawPlayer,omitempty"`
-	DrawCount      int                   `json:"drawCount,omitempty"`
-	DrawCycled     *uuid.UUID            `json:"drawCycled,omitempty"`
-	DrawFrom       *uuid.UUID            `json:"drawFrom,omitempty"`
-	DrawPending    []pendingDrawSnapshot `json:"drawPending,omitempty"`
-	DrawInstead    *insteadRunSnapshot   `json:"drawInstead,omitempty"`
-	DrawAfter      []insteadRunSnapshot  `json:"drawAfter,omitempty"`
-	DrawTail       int                   `json:"drawTail,omitempty"`
-	DrawThen       *drawThenSnapshot     `json:"drawThen,omitempty"`
-	KeywordInstead *insteadRunSnapshot   `json:"keywordInstead,omitempty"`
+	DrawPlayer      *uuid.UUID            `json:"drawPlayer,omitempty"`
+	DrawCount       int                   `json:"drawCount,omitempty"`
+	DrawInstruction bool                  `json:"drawInstruction,omitempty"`
+	DrawCycled      *uuid.UUID            `json:"drawCycled,omitempty"`
+	DrawFrom        *uuid.UUID            `json:"drawFrom,omitempty"`
+	DrawPending     []pendingDrawSnapshot `json:"drawPending,omitempty"`
+	DrawInstead     *insteadRunSnapshot   `json:"drawInstead,omitempty"`
+	DrawAfter       []insteadRunSnapshot  `json:"drawAfter,omitempty"`
+	DrawTail        int                   `json:"drawTail,omitempty"`
+	DrawThen        *drawThenSnapshot     `json:"drawThen,omitempty"`
+	KeywordInstead  *insteadRunSnapshot   `json:"keywordInstead,omitempty"`
 
 	KeywordAction      KeywordAction `json:"keywordAction,omitempty"`
 	KeywordActionCount int           `json:"keywordActionCount,omitempty"`
@@ -1391,6 +1389,7 @@ func (g *Game) snapshotReplacementEvent(ev *ReplacementEvent, cen *ContinuationC
 		MustSettleNow:             ev.mustSettleNow,
 		DrawPlayer:                uuidPtrOrNil(ev.DrawPlayer),
 		DrawCount:                 ev.DrawCount,
+		DrawInstruction:           ev.DrawInstruction,
 		DrawCycled:                uuidPtrOrNil(ev.DrawCycled),
 		DrawFrom:                  uuidPtrOrNil(ev.DrawFrom),
 		DrawInstead:               drawInsteadSnapshotOrNil(ev.drawInstead),
@@ -1598,6 +1597,7 @@ func restoreReplacementEvent(s *replacementEventSnapshot) *ReplacementEvent {
 		mustSettleNow:             s.MustSettleNow,
 		DrawPlayer:                uuidOrNil(s.DrawPlayer),
 		DrawCount:                 s.DrawCount,
+		DrawInstruction:           s.DrawInstruction,
 		DrawCycled:                uuidOrNil(s.DrawCycled),
 		DrawFrom:                  uuidOrNil(s.DrawFrom),
 		drawTail:                  s.DrawTail,

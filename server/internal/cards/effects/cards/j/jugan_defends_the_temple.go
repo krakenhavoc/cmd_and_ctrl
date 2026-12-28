@@ -96,7 +96,7 @@ var remnantOfTheRisingStarPaid = effects.PayUnlessBranches("pay-unless/remnant-o
 			Label:  "Remnant of the Rising Star — put X +1/+1 counters on that creature",
 			Body:   remnantOfTheRisingStarCountersBody,
 			Cards:  []uuid.UUID{r.Carry[0]},
-			Params: game.EffectParams{Amount: r.Number},
+			Params: ctx.PinnedToSubject(game.EffectParams{Amount: r.Number}),
 		}.Apply(ctx)
 	}, nil)
 
@@ -106,7 +106,7 @@ var remnantOfTheRisingStarCountersBody = game.ReflexiveBody("remnant-of-the-risi
 	func(g *game.Game, item *game.StackItem, p game.EffectParams) error {
 		ctx := effects.NewContext(g, item)
 		cards := ctx.PayloadCards()
-		if p.Amount <= 0 || len(cards) == 0 || !effects.OnBattlefield(g, cards[0]) {
+		if p.Amount <= 0 || len(cards) == 0 || !ctx.PinnedHere(cards[0]) {
 			return nil
 		}
 		return effects.AddCounter{Target: cards[0], Kind: game.CounterPlusOne, N: p.Amount}.Apply(ctx)

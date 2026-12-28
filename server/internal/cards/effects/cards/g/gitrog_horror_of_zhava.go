@@ -76,7 +76,11 @@ func init() {
 			effects.Landfall("Gitrog, Horror of Zhava — the land perpetually gains \""+text+"\"",
 				func(g *game.Game, item *game.StackItem) error {
 					id := item.Trigger.Event.CardID
-					return effects.PerpetuallyModifyCard(effects.NewContext(g, item), id, game.GrantAbilitiesMod(key))
+					ctx := effects.NewContext(g, item)
+					if ctx.IsNewTriggerSubject(id) {
+						return nil
+					}
+					return effects.PerpetuallyModifyCard(ctx, id, game.GrantAbilitiesMod(key))
 				}),
 		},
 	})

@@ -45,14 +45,20 @@ func init() {
 		Name:         "Dissipation Field",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventDealDamage},
+			Watches:              []game.EventKind{game.EventDealDamage},
+			SubjectIsEventSource: true,
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				_, ok := effects.B41PermanentDealtDamageToYou(ev, source, g)
 				return ok
 			},
 			Key: "Dissipation Field — return it to its owner's hand",
 			Effect: func(g *game.Game, item *game.StackItem) error {
-				return effects.BounceToHand{Target: item.Trigger.Event.Source}.Apply(effects.NewContext(g, item))
+				ctx := effects.NewContext(g, item)
+				permanent, here := ctx.EventSourceHere()
+				if !here {
+					return nil
+				}
+				return effects.BounceToHand{Target: permanent}.Apply(ctx)
 			},
 		}},
 	})
