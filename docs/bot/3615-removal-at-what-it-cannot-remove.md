@@ -1117,6 +1117,12 @@ three times with every land tapped, and the ward {4} countered each ping.
 `heuristic-without:ActivateReadsWard` and `heuristic-without:WardReadsAttached`
 turn them off; `BaselineConfig` leaves both off.
 
+A creature that lost all abilities after the attachment was put on it has no
+ward from it (CR 613.7). The view marks that attachment `host_lost_grants`, and
+`Config.WardReadsLostGrant` (#9608) skips it; `heuristic-without:WardReadsLostGrant`
+turns that off, and `BaselineConfig` leaves it off.
+[Measurement](../bot-measurements/9608-a-granted-ward-the-creature-has-lost.md).
+
 With `Config.CastNeedsLandTypes` (`cast_land_types.go`, #7442), a cast
 whose purpose declares `needs_land_types` is declined below passing while
 the bot controls no land with one of those types, read off each land's type

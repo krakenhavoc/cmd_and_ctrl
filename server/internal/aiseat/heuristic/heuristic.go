@@ -288,6 +288,8 @@ type state struct {
 	cleanupKept string
 	// wardReadsAttached is Config.WardReadsAttached (#7829).
 	wardReadsAttached bool
+	// wardReadsLostGrant is Config.WardReadsLostGrant (#9608).
+	wardReadsLostGrant bool
 	// landChoices are the legal drops whose sequencing can differ (#4317).
 	landChoices []legal.Move
 	// heldSweepCasts memoizes heldSweepCast: a held sweep's best cast on
@@ -752,9 +754,10 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		blockerBars:  p.cfg.ReadBlockerBars,
 		attackerBars: p.cfg.ReadAttackerBars,
 		// #7270 (opponent_cards.go).
-		castsTheirCards:   p.cfg.CastSeesOpponentCards,
-		wardReadsRow:      p.cfg.WardCostReadsRow,
-		wardReadsAttached: p.cfg.WardReadsAttached,
+		castsTheirCards:    p.cfg.CastSeesOpponentCards,
+		wardReadsRow:       p.cfg.WardCostReadsRow,
+		wardReadsAttached:  p.cfg.WardReadsAttached,
+		wardReadsLostGrant: p.cfg.WardReadsLostGrant,
 		// #7879 (split_half.go).
 		splitHalfCasts:  p.cfg.SplitHalfCasts,
 		faceCastPurpose: p.cfg.FaceCastReadsPurpose,
