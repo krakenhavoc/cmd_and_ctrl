@@ -24,7 +24,8 @@ import (
 // so they are not an intervening "if": a trigger put on the stack and
 // then robbed of its condition still resolves, and simply does less.
 // The opponent who picks "you draw a card" gives the controller the
-// draw; the other is their own discard from hand.
+// draw; the other is their own discard from hand. An opponent who has left
+// the game still counts for the Dalek (CR 800.4i) and faces no choice.
 //
 // No simplifications.
 var davrosChoice = effects.NewVillainousChoice("davros-dalek-creator",
@@ -56,23 +57,23 @@ func init() {
 					// #4155). The opponents who lost 3 life are found again for it: making
 					// a token does not change how much life was lost this turn.
 					effects.Instruction(func(ctx *effects.Context) error {
-						if len(davrosLosers(ctx)) == 0 {
+						if len(davrosLosers(ctx, ctx.OpponentsAndDeparted())) == 0 {
 							return nil
 						}
 						return effects.CreateToken{Template: effects.TokenCard("3/3 black Dalek artifact with menace"), N: 1}.Apply(ctx)
 					}),
 					effects.Instruction(func(ctx *effects.Context) error {
-						return effects.FaceVillainousChoice{Players: davrosLosers(ctx), Choice: davrosChoice}.Apply(ctx)
+						return effects.FaceVillainousChoice{Players: davrosLosers(ctx, ctx.Opponents()), Choice: davrosChoice}.Apply(ctx)
 					}),
 				)),
 		},
 	})
 }
 
-// davrosLosers are the opponents who lost 3 or more life this turn.
-func davrosLosers(ctx *effects.Context) []uuid.UUID {
+// davrosLosers are those of opponents who lost 3 or more life this turn.
+func davrosLosers(ctx *effects.Context, opponents []uuid.UUID) []uuid.UUID {
 	var losers []uuid.UUID
-	for _, opp := range ctx.Opponents() {
+	for _, opp := range opponents {
 		if effects.B18LifeLostThisTurn(ctx.Game, opp) >= 3 {
 			losers = append(losers, opp)
 		}

@@ -1,8 +1,6 @@
 package cardssy
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -34,7 +32,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.AtYourEndStep("Teysa — investigate for each opponent who lost life this turn",
 				func(g *game.Game, item *game.StackItem) error {
-					n := opponentsWhoLostLifeThisTurn(g, item.Controller)
+					n := effects.OpponentsWhoLostLifeThisTurn(g, item.Controller, 1)
 					if n == 0 {
 						return nil
 					}
@@ -45,19 +43,6 @@ func init() {
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white and black Spirit with flying"), N: 1}))),
 		},
 	})
-}
-
-// opponentsWhoLostLifeThisTurn is the number of opponents of `player` whose
-// turn tally shows any life lost, a player who has since left the game
-// counted (CR 800.4, the Teysa ruling).
-func opponentsWhoLostLifeThisTurn(g *game.Game, player uuid.UUID) int {
-	n := 0
-	for _, p := range g.Seats {
-		if p != nil && g.IsOpponent(player, p.ID) && g.TurnTallyFor(p.ID).LifeLost > 0 {
-			n++
-		}
-	}
-	return n
 }
 
 // aClueYouControlWasPutIntoAGraveyard is "whenever a Clue you control is put

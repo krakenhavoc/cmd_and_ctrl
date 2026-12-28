@@ -23,10 +23,10 @@ import (
 // targets are chosen, CR 115.3, so it resolves before the spell or ability
 // that did the targeting): an opponent targeting you or one of your
 // permanents is asked to pay 4 life or have it countered. Paying is a cost
-// (CR 118.3) and needs a life total of at least 4 (CR 119.4); one who
-// cannot pay is not asked. The targeting spell or ability is named by the
-// event, so it is countered by its stack ID, and one already gone is
-// ignored.
+// (CR 118.3) and needs a life total of at least 4 (CR 119.4) that can go down
+// (CR 119.8); one who cannot pay is not asked. The targeting spell or ability
+// is named by the event, so it is countered by its stack ID, and one already
+// gone is ignored.
 //
 // The second watches the engine's spell-copied event (CR 707.10), whose
 // actor is the copy's controller, so a copy an opponent makes does not
@@ -83,7 +83,7 @@ func s82SncParnesseCounterUnlessLife(g *game.Game, item *game.StackItem) error {
 	if g.StackItemForEffect(targeting) == nil {
 		return nil
 	}
-	if p := g.PlayerByIDForEffect(payer); p == nil || p.Life < 4 {
+	if !g.CanPayLifeLocked(g.PlayerByIDForEffect(payer), 4) {
 		return effects.WardCounter(g, targeting)
 	}
 	_, err := g.QueueConfirmKeyedForEffect(game.ConfirmPrompt{

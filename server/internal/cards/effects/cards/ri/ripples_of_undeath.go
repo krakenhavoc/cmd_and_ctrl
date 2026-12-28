@@ -31,23 +31,9 @@ import (
 //   - "You may pay {1} and 3 life" is an optional cost paid DURING
 //     RESOLUTION, which is MayPay.
 //
-// # The cost is split, and why that is faithful
-//
-// The engine's may-pay prompt carries a parsed MANA cost and nothing
-// else — a ParsedCost has no life component — so the {1} rides the
-// prompt and the 3 life is paid inside OnPay, before the card is
-// taken. Two things keep that honest:
-//
-//   - CR 119.4 says a player may pay 3 life only at a life total of
-//     at least 3, so the offer is not made below it. A pending choice
-//     holds the table until it is answered, so nothing can change the
-//     life total between the check and the payment.
-//   - The life is paid through the COST path (PayLifeForEffect), so
-//     it is a real payment that a life-loss watcher sees, and it is
-//     paid BEFORE the card moves — the order the card prints.
-//
-// The question names both halves so the player is never asked about
-// half a cost.
+// The {1} and the 3 life are one cost (MayPay.LifeCost): both are paid
+// or neither is (CR 118.3), and a player who can't pay 3 life is not
+// offered it (CR 119.4, 119.8).
 //
 // An empty library mills nothing and the offer is still made: "you
 // may pay" is not conditional on the mill having found cards, and
@@ -83,35 +69,22 @@ func ripplesOfUndeathMillThenOffer(g *game.Game, item *game.StackItem) error {
 	}.Apply(effects.NewContext(g, item))
 }
 
-// ripplesOfUndeathOffer asks the controller whether to pay. The life
-// half is checked here rather than in OnPay: CR 119.4 makes a payment
-// the player cannot afford no payment at all, and an offer nobody can
-// take is not an offer.
+// ripplesOfUndeathOffer asks the controller whether to pay.
 func ripplesOfUndeathOffer(ctx *effects.Context, milled []uuid.UUID) error {
-	controller := ctx.Controller()
-	p := ctx.Game.PlayerByIDForEffect(controller)
-	if p == nil || p.Life < ripplesOfUndeathLife {
-		return nil
-	}
 	cards := append([]uuid.UUID(nil), milled...)
 	return effects.MayPay{
-		Chooser:  controller,
+		Chooser:  ctx.Controller(),
 		Cost:     "{1}",
+		LifeCost: ripplesOfUndeathLife,
 		Question: "Ripples of Undeath — pay {1} and 3 life to put one of the milled cards into your hand?",
 		Then:     RipplesOfUndeathPaid,
 		Carry:    cards,
 	}.Apply(ctx)
 }
 
-// ripplesOfUndeathTakeOne pays the life half and asks which of the
-// milled cards to keep. The life goes first: the card prints the
-// payment before the card moves, and a Blood Artist style payoff
-// watching the loss has to see it in that order.
+// ripplesOfUndeathTakeOne asks which of the milled cards to keep.
 func ripplesOfUndeathTakeOne(ctx *effects.Context, milled []uuid.UUID) error {
 	player := ctx.Controller()
-	if err := ctx.Game.PayLifeForEffect(ctx.Source(), player, ripplesOfUndeathLife); err != nil {
-		return err
-	}
 	var candidates []uuid.UUID
 	for _, id := range milled {
 		if effects.StillFindableMilled(ctx.Game, id) {
@@ -128,8 +101,9 @@ func ripplesOfUndeathTakeOne(ctx *effects.Context, milled []uuid.UUID) error {
 }
 
 // ripplesOfUndeathPaid is the paid half, keyed (#4264): the cards that were milled ride the prompt.
-var RipplesOfUndeathPaid = effects.PayUnlessBranches("pay-unless/ripples-of-undeath-take-one",
-	func(ctx *effects.Context, r game.PayUnlessAnswer) error { return ripplesOfUndeathTakeOne(ctx, r.Carry) }, nil)
+var RipplesOfUndeathPaid = effects.MayPayLifeBranches("pay-unless/ripples-of-undeath-paid-take-one",
+	"pay-unless/ripples-of-undeath-take-one", ripplesOfUndeathLife,
+	func(ctx *effects.Context, r game.PayUnlessAnswer) error { return ripplesOfUndeathTakeOne(ctx, r.Carry) })
 
 // ripplesOfUndeathMilled is the clause after the mill (#4253 slice 9).
 var ripplesOfUndeathMilled = effects.CardTail("ripples-of-undeath/after-mill", func(ctx *effects.Context, o game.TailOutcome) error {

@@ -16,8 +16,9 @@ import (
 //	 Death Sickle — Equip {2}"
 //
 // Job select is living weapon with a Hero. The counters are counted as
-// the end-step ability resolves: every seated player who lost life this
-// turn (damage or loss, b18LifeLostThisTurn), yourself included. The
+// the end-step ability resolves: every player who lost life this turn
+// (damage or loss, PlayersWhoLostLifeThisTurn), yourself and any who have
+// left the game included. The
 // bonus is read live from the Equipment's counters on every layer pass.
 //
 // No simplification.
@@ -37,12 +38,7 @@ func init() {
 			effects.JobSelect("Reaper's Scythe"),
 			effects.AtYourEndStep("Reaper's Scythe — put a soul counter on it for each player who lost life this turn",
 				func(g *game.Game, item *game.StackItem) error {
-					n := 0
-					for _, p := range g.Seats {
-						if p != nil && !p.Eliminated && effects.B18LifeLostThisTurn(g, p.ID) > 0 {
-							n++
-						}
-					}
+					n := effects.PlayersWhoLostLifeThisTurn(g, 1)
 					return effects.AddCounter{Target: item.SourceCardID, Kind: soul, N: n}.Apply(effects.NewContext(g, item))
 				}),
 		},

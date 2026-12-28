@@ -51,7 +51,7 @@ func (a *OldB015PayThreeLifeUnless) Ask(ctx *Context, victim, card uuid.UUID) er
 		return nil
 	}
 	options := []game.ChoiceOption{{Label: a.declineLabel, Harm: a.declineHarm}}
-	if p.Life >= 3 {
+	if ctx.Game.CanPayLifeLocked(p, 3) {
 		options = append(options, game.ChoiceOption{Label: OldB015PayLifeLabel, LifeCost: 3})
 	}
 	return PickOption{
