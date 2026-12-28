@@ -137,6 +137,7 @@ PurposeView.land_entry_unless_land_types
 PurposeView.lands_from_hand
 PurposeView.lands_untapped_at_lands
 PurposeView.lose_life_that_much
+PurposeView.loses_at_extra_turn_end
 PurposeView.loses_life_target_mana_value
 PurposeView.manifests
 PurposeView.next_spell_reduces
