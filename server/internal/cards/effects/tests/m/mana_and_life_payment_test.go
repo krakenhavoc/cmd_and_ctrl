@@ -97,6 +97,10 @@ func manaLifeCases() []manaLifeCase {
 	}
 }
 
+func manaLifeEmperion(g *game.Game, owner uuid.UUID) {
+	effectstest.PushCatalogPermanent(g, owner, "Platinum Emperion", "Artifact Creature — Golem", effectstest.PlatinumEmperionOracle, false)
+}
+
 // manaLifePayMove is the enumerator's "pay" for the open offer, nil when it
 // lists none.
 func manaLifePayMove(t *testing.T, g *game.Game, chooser uuid.UUID) *legal.Move {
@@ -153,7 +157,7 @@ func TestManaAndLifeAreOneOffer(t *testing.T) {
 func TestManaAndLifeIsNotOfferedUnderALifeLock(t *testing.T) {
 	for _, tc := range manaLifeCases() {
 		t.Run(tc.name, func(t *testing.T) {
-			g := tc.ask(t, func(g *game.Game, me *game.Player) { lifePayEmperion(g, me.ID) })
+			g := tc.ask(t, func(g *game.Game, me *game.Player) { manaLifeEmperion(g, me.ID) })
 			if ask := effectstest.PayUnlessFor(g, g.Seats[0].ID); ask != nil {
 				t.Errorf("offered %q to a player who can't pay life", ask.Reason)
 			}
@@ -171,7 +175,7 @@ func TestManaAndLifeTakesNoManaWhenTheLifeFails(t *testing.T) {
 			g := tc.ask(t, func(*game.Game, *game.Player) {})
 			me := g.Seats[0]
 			effectstest.FloatMana(t, g, me, "{W}{B}{B}{B}")
-			lifePayEmperion(g, me.ID)
+			manaLifeEmperion(g, me.ID)
 			life := me.Life
 			effectstest.AnswerPayUnless(t, g, me.ID, true)
 			if me.ManaPool.Total() != 4 || me.Life != life || tc.bought(t, g) {
@@ -259,6 +263,35 @@ func TestAnOfferFromBeforeTheLifeJoinedItStillCostsTheLife(t *testing.T) {
 			effectstest.AnswerPayUnless(t, g, me.ID, true)
 			if me.Life != life-tc.life || !tc.bought(t, g) {
 				t.Errorf("life %d -> %d, bought %v; want %d paid and bought", life, me.Life, tc.bought(t, g), tc.life)
+			}
+		})
+	}
+}
+
+// The same old offer, when the life can't be paid any more: the mana is spent,
+// nothing is bought, and it is not an engine error.
+func TestAnOfferFromBeforeTheLifeJoinedItBuysNothingUnderALifeLock(t *testing.T) {
+	for _, tc := range manaLifeCases() {
+		t.Run(tc.name, func(t *testing.T) {
+			g := tc.ask(t, func(*game.Game, *game.Player) {})
+			snap := g.CaptureSnapshot()
+			for i := range snap.PendingChoices {
+				snap.PendingChoices[i].LifeCost = 0
+				snap.PendingChoices[i].PickThen = tc.oldKey
+			}
+			g = effectstest.RestoreRoundTripFrom(t, snap)
+			me := g.Seats[0]
+			effectstest.FloatMana(t, g, me, "{W}{B}{B}{B}")
+			manaLifeEmperion(g, me.ID)
+			life, from := me.Life, len(g.Events)
+			effectstest.AnswerPayUnless(t, g, me.ID, true)
+			if me.Life != life || tc.bought(t, g) {
+				t.Errorf("life %d -> %d, bought %v; want nothing", life, me.Life, tc.bought(t, g))
+			}
+			for _, ev := range g.Events[from:] {
+				if ev.Kind == game.EventEffectError {
+					t.Errorf("effect error: %s", ev.ErrorMsg)
+				}
 			}
 		})
 	}

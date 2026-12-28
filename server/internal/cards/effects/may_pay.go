@@ -119,8 +119,8 @@ func (p MayPay) Apply(ctx *Context) error {
 // meaning, because an older binary would charge a new offer's life twice.
 func MayPayLifeBranches(key, oldKey string, life int, paid func(ctx *Context, r game.PayUnlessAnswer) error) game.PayUnlessElse {
 	PayUnlessBranches(oldKey, func(ctx *Context, r game.PayUnlessAnswer) error {
-		if err := ctx.Game.PayLifeForEffect(ctx.Source(), ctx.Controller(), life); err != nil {
-			return err
+		if ctx.Game.PayLifeForEffect(ctx.Source(), ctx.Controller(), life) != nil {
+			return nil // the mana is spent, but there is no "if you do"
 		}
 		return paid(ctx, r)
 	}, nil)
