@@ -441,3 +441,9 @@ Soulflayer's static reads the keywords of the cards exiled with it; Rayami's rea
 - The static declares `DependsOnExile`, so a card leaving exile recomputes the layers. A card arriving from the battlefield or a graveyard, and the blood counter put on it, already bump.
 - The replacement is Dauthi Voidwalker's `ReplacementEvent.ExileCounter` over every nontoken creature (CR 614.1a, 700.4). No engine change was needed for it.
 - No snapshot, protocol or client change.
+
+## Amendment 2026-12-28: delve pays a two-mana hybrid announced as {2} (#9404)
+
+`DelveBudget` counts a `{2/B}` as two generic mana (CR 601.2b, 702.66a). Which hybrids the cards pay is chosen by what the
+rest of the mana can pay (`delveRemainders`; [ADR 0040](0040-mana-pipeline.md), amendment of 2026-12-28). The plain generic
+mana is still paid first.

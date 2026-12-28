@@ -3100,7 +3100,7 @@ func autoTapPreview(c Config, w http.ResponseWriter, r *http.Request) error {
 		// `cost` stays the printed string, as on the cast branch: the
 		// modifiers are generic, and plan / missing carry the total.
 		return writeAutoTapPreview(g, p.PlayerID, cost, xValue, excluded,
-			price.Ability.Cost.Mana, spend, 0, 0, 0, lifeOwed, nil, xBest, nil, w)
+			price.Ability.Cost.Mana, spend, 0, 0, 0, lifeOwed, nil, nil, xBest, nil, w)
 	}
 	// #696: the whole of the cast's price, from the engine's one
 	// pricer. The alternative cost claimed at announce, a granted
@@ -3197,8 +3197,12 @@ func autoTapPreview(c Config, w http.ResponseWriter, r *http.Request) error {
 	if wantOptionalBest {
 		optionalBest = optionalBestViews(g.AutoTapLargestOptionalPayments(p.PlayerID, card, params, excluded, phyrexian))
 	}
+	var taps *game.CastTapShape
+	if shape, ok := g.CastTapShapeFor(p.PlayerID, price.Card, params); ok {
+		taps = &shape
+	}
 	return writeAutoTapPreview(g, p.PlayerID, cost, xValue, excluded,
-		price.Paid, spend, prefer, price.DelveBudget, price.LoyaltyBudget, lifeOwed, xMax, xBest, optionalBest, w)
+		price.Paid, spend, prefer, price.DelveBudget, price.LoyaltyBudget, lifeOwed, taps, xMax, xBest, optionalBest, w)
 }
 
 // optionalBestView is one optional cost's entry in the auto-tap
@@ -3518,6 +3522,7 @@ func writeAutoTapPreview(
 	delveBudget int,
 	loyaltyBudget int,
 	lifeOwed int,
+	taps *game.CastTapShape,
 	xMax *int,
 	xBest *int,
 	optionalBest []optionalBestView,
@@ -3573,6 +3578,10 @@ func writeAutoTapPreview(
 		// its Phyrexian symbols (#9403): what the Phyrexian picker leaves
 		// out of the life it may claim (CR 119.4).
 		LifeOwed int `json:"life_owed,omitempty"`
+		// Taps is what the permanents tapped for convoke or improvise may
+		// pay of this announcement (#9407), whatever tap_ids it names.
+		// Absent for every other cast and on the ability branch.
+		Taps *game.CastTapShape `json:"taps,omitempty"`
 		// XMax is the spell's printed "X can't be greater than
 		// <count>", read now for the caster (#2581) — the largest X
 		// the cast may announce. Absent for a card with no ceiling and
@@ -3593,7 +3602,7 @@ func writeAutoTapPreview(
 		// when the cast can't be funded even without it.
 		OptionalBest []optionalBestView `json:"optional_best,omitempty"`
 	}
-	body := response{OK: ok, Cost: costStr, DelveBudget: delveBudget, LoyaltyBudget: loyaltyBudget, LifeOwed: lifeOwed, XMax: xMax, XBest: xBest, OptionalBest: optionalBest}
+	body := response{OK: ok, Cost: costStr, DelveBudget: delveBudget, LoyaltyBudget: loyaltyBudget, LifeOwed: lifeOwed, Taps: taps, XMax: xMax, XBest: xBest, OptionalBest: optionalBest}
 	if ok {
 		body.Plan = make([]string, len(plan))
 		body.Sources = make([]source, len(plan))

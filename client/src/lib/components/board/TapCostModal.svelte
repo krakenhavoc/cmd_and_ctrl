@@ -25,7 +25,10 @@
   // are the dock's action bar (Enter / Escape through its one key
   // handler).
 
+  import { fetchAutoTapPreview, type CastTapShape } from "../../api";
+  import type { AutoTapCastParams } from "../../castPreview";
   import type { CardView, TapCostView } from "../../protocol";
+  import { tapsAllPay } from "../../tapShape";
   import { cancelAction, confirmAction } from "../../dock";
   import { zoomKey } from "../../touchInspect";
   import DockSheet from "./DockSheet.svelte";
@@ -41,13 +44,30 @@
     // waterbend {0} — and the picker says so rather than offering
     // buttons that do nothing.
     limit: number;
+    // Set for a cast: the announcement so far, so the server's preview can
+    // say what its convoke or improvise taps may pay (#9407). Until it
+    // answers, and for a waterbend, `limit` is the cap.
+    gameID?: string;
+    xValue?: number;
+    castParams?: AutoTapCastParams;
     onConfirm: (instanceIDs: string[]) => void;
     onCancel: () => void;
   }
 
-  const { card, cost, options, limit, onConfirm, onCancel }: Props = $props();
+  const {
+    card,
+    cost,
+    options,
+    limit: snapshotLimit,
+    gameID = undefined,
+    xValue = undefined,
+    castParams = undefined,
+    onConfirm,
+    onCancel,
+  }: Props = $props();
 
   let chosen = $state<string[]>([]);
+  let shape = $state<CastTapShape | null>(null);
 
   // Reset when a different cast opens the prompt.
   let lastCardID: string | null = null;
@@ -56,8 +76,26 @@
     if (id !== lastCardID) {
       lastCardID = id;
       chosen = [];
+      shape = null;
     }
   });
+
+  // The latest request wins.
+  let fetchSeq = 0;
+  $effect(() => {
+    const reqID = ++fetchSeq;
+    const id = card?.instance_id;
+    if (!id || !gameID) return;
+    fetchAutoTapPreview(gameID, id, { xValue, cast: castParams })
+      .then((p) => {
+        if (reqID === fetchSeq) shape = p.taps ?? null;
+      })
+      .catch(() => {
+        if (reqID === fetchSeq) shape = null;
+      });
+  });
+
+  const limit = $derived(shape?.max ?? snapshotLimit);
 
   const label = $derived(cost?.label ?? "Tap permanents to help pay");
   const hint = $derived(
@@ -69,12 +107,24 @@
   );
   const full = $derived(chosen.length >= limit);
 
+  // blocked is true for a permanent that would pay for nothing beside the
+  // ones already chosen: the cap is reached, or no symbol left is its colour.
+  function blocked(id: string): boolean {
+    if (chosen.includes(id)) return false;
+    if (full || !shape) return full;
+    const picks = [...chosen, id];
+    return !tapsAllPay(
+      shape,
+      options.filter((c) => picks.includes(c.instance_id)),
+    );
+  }
+
   function toggle(id: string): void {
     if (chosen.includes(id)) {
       chosen = chosen.filter((c) => c !== id);
       return;
     }
-    if (full) return;
+    if (blocked(id)) return;
     chosen = [...chosen, id];
   }
 
@@ -110,7 +160,7 @@
               class="prompt-opt"
               use:zoomKey={c}
               class:on={chosen.includes(c.instance_id)}
-              disabled={full && !chosen.includes(c.instance_id)}
+              disabled={blocked(c.instance_id)}
               aria-pressed={chosen.includes(c.instance_id)}
               onclick={() => toggle(c.instance_id)}
             >
