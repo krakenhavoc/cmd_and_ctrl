@@ -334,13 +334,6 @@ type ChoiceConfig struct {
 	// baseline and `heuristic-without:BounceTriggerSparesOwn`) every own
 	// pick is the flat OwnPermanentTarget and the first listed goes.
 	BounceTriggerSparesOwn bool
-	// ForcedOwnHarmCosts charges a cast whose enters trigger must destroy,
-	// put -1/-1 counters on, or deal lethal damage to the bot's own or the
-	// teammate's permanent, with no opposing one legal, the cheapest of
-	// those losses (forced_own_harm.go, #9594). On in DefaultConfig; off
-	// (the baseline and `heuristic-without:ForcedOwnHarmCosts`) the cast is
-	// priced as the bare body.
-	ForcedOwnHarmCosts bool
 }
 
 // choiceDefaults sets the shipped values.
@@ -435,8 +428,6 @@ func choiceDefaults(c *ChoiceConfig) {
 	// #8313: Ripples of Potential phases out what is threatened.
 	c.PricePhaseOutPicks = true
 	c.BounceTriggerSparesOwn = true
-	// #9594: and a forced destroy, shrink or burn of our own.
-	c.ForcedOwnHarmCosts = true
 }
 
 // choiceBaseline turns off what BaselineConfig leaves out.
@@ -488,5 +479,4 @@ func choiceBaseline(c *ChoiceConfig) {
 	c.RiotPricesHaste = false
 	c.PricePhaseOutPicks = false
 	c.BounceTriggerSparesOwn = false
-	c.ForcedOwnHarmCosts = false
 }

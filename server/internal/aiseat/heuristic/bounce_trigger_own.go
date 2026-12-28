@@ -145,9 +145,30 @@ func (p *Policy) forcedOwnBounceCost(st *state, c *protocol.CardView) float64 {
 			continue
 		}
 		l := strings.ToLower(r.Label)
-		cost += p.forcedOwnPickCost(st, c, l, true,
-			func(b *protocol.CardView) bool { return exileLabelTakes(l, b) },
-			func(b *protocol.CardView) float64 { return st.ownBounceLoss(p.cfg, b) })
+		if strings.Contains(l, "up to") || strings.Contains(l, "opponent") || strings.Contains(l, "don't control") {
+			continue
+		}
+		least, found := 0.0, false
+		if !strings.Contains(l, "another") && exileLabelTakes(l, c) {
+			least, found = st.ownBounceLoss(p.cfg, c), true
+		}
+		opposing := false
+		for j := range st.view.Battlefield.Cards {
+			b := &st.view.Battlefield.Cards[j]
+			if b.InstanceID == c.InstanceID || !exileLabelTakes(l, b) {
+				continue
+			}
+			if p.opposingCard(st, b) {
+				opposing = true
+				break
+			}
+			if loss := st.ownBounceLoss(p.cfg, b); !found || loss < least {
+				least, found = loss, true
+			}
+		}
+		if !opposing && found && least > 0 {
+			cost += least
+		}
 	}
 	return cost
 }
