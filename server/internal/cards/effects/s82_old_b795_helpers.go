@@ -107,26 +107,37 @@ func OldB795AcidicDaggerResolve(g *game.Game, item *game.StackItem) error {
 }
 
 // oldB795DealtCombatDamageToNonWall: the targeted creature (the same object,
-// CR 400.7) dealt combat damage to a creature that is not a Wall.
-var oldB795DealtCombatDamageToNonWall = game.DelayedCondition("damage/acidic-dagger-non-wall",
-	func(ev game.Event, _ *game.DelayedTrigger, g *game.Game, p game.EffectParams) bool {
-		if ev.Kind != game.EventDealDamage || !ev.Combat || ev.Amount <= 0 || ev.Source != p.Object.ID ||
-			g.ObjectEpochForEffect(p.Object.ID) != p.Object.Epoch {
-			return false
+// CR 400.7) dealt combat damage to a creature that is not a Wall. The trigger
+// fires about that second creature, as the object it is then.
+var oldB795DealtCombatDamageToNonWall = game.DelayedEachCondition("damage/acidic-dagger-each-non-wall",
+	func(ev game.Event, _ *game.DelayedTrigger, g *game.Game, p game.EffectParams) []uuid.UUID {
+		if !oldB795HitANonWall(ev, g, p) {
+			return nil
 		}
-		victim, ok := g.LookupCardForEffect(ev.Target)
-		return ok && g.Battlefield.Contains(ev.Target) && victim.IsCreature() && !HasSubtype("Wall")(g, uuid.Nil, victim)
+		return []uuid.UUID{ev.Target}
 	})
+
+// The condition as it was before it named the creature. Kept for the games
+// saved with it: the key is on disk.
+var _ = game.DelayedCondition("damage/acidic-dagger-non-wall",
+	func(ev game.Event, _ *game.DelayedTrigger, g *game.Game, p game.EffectParams) bool {
+		return oldB795HitANonWall(ev, g, p)
+	})
+
+func oldB795HitANonWall(ev game.Event, g *game.Game, p game.EffectParams) bool {
+	if ev.Kind != game.EventDealDamage || !ev.Combat || ev.Amount <= 0 || ev.Source != p.Object.ID ||
+		g.ObjectEpochForEffect(p.Object.ID) != p.Object.Epoch {
+		return false
+	}
+	victim, ok := g.LookupCardForEffect(ev.Target)
+	return ok && g.Battlefield.Contains(ev.Target) && victim.IsCreature() && !HasSubtype("Wall")(g, uuid.Nil, victim)
+}
 
 // oldB795DestroyDamaged destroys the creature the event damaged.
 var oldB795DestroyDamaged = game.DelayedBody("old-b795/acidic-dagger-destroy",
 	func(g *game.Game, item *game.StackItem, _ game.EffectParams) error {
 		ctx := NewContext(g, item)
-		victim := ctx.Trigger().Event.Target
-		if victim == uuid.Nil || !OnBattlefield(g, victim) {
-			return nil
-		}
-		return DestroyTarget{Target: victim}.Apply(ctx)
+		return destroyTheOneItFiredFor(ctx, ctx.Trigger().Event.Target)
 	})
 
 // oldB795TargetedCreatureLeft: the targeted creature left the battlefield.

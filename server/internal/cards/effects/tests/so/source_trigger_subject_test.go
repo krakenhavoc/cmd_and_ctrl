@@ -17,20 +17,26 @@ import (
 // guardsSourceObject, ADR 0018 Decision 17 as amended). The scan finds the
 // acts that get round them: an engine call made directly, damage, an ID
 // carried to a later ability or read in a Match, and the event's Source or
-// Target, for which a trigger records no object.
+// Target, which a trigger records only when its row says so.
 //
 // To fix a hit, act through a guarded primitive on Trigger.Event.CardID, or
-// ask TriggeringPermanentHere or ctx.TriggerSubjectHere first.
+// ask TriggeringPermanentHere or ctx.TriggerSubjectHere first. For the
+// event's Source, wrap the row in AboutEventSource and ask
+// ctx.EventSourceHere; for its Target, AboutEventTarget and
+// ctx.EventTargetHere. An ability that resolves later is pinned with
+// ctx.PinnedToSubject and asks ctx.PinnedHere.
 
 // Why an act on the event's subject needs no question. An entry has been
 // read against the printed card.
 const (
 	thePlayer        = "the subject is a player"
 	theCardElsewhere = "the text follows the card into another zone (CR 400.7e, 603.6c), and the act reaches it only there"
+	atThePrevention  = "the body runs as the damage is prevented (CR 615.5), so nothing has moved"
 	theEventsCard    = "this event names the same permanent as its card, so the primitive asks"
 )
 
 var subjectChecked = map[string]string{
+	"shield_source_filters.go:preventedBackAtTheSource DealDamageToCreatureForEffect":                             atThePrevention,
 	"avacyn_angel_of_horror.go:avacynScheduleReturn ScheduleDelayedTrigger.Cards":                                 theCardElsewhere,
 	"beastmasters_magemark.go:init BoostUntilEOT of Event.Source/Target":                                          theEventsCard,
 	"bringer_of_green_zeniths_twilight.go:init ShuffleGraveyardCardsIn":                                           theCardElsewhere,
@@ -79,31 +85,6 @@ var subjectChecked = map[string]string{
 	"wagon_wrecker.go:init PerpetuallyModifyForEffect":                                                            `a random card in the damaged player's hand`,
 }
 
-// Why an act on the event's subject still reaches one that came back.
-const (
-	laterByID      = "hands the ID to a later ability, which cannot tell the object"
-	sourceOrTarget = "the event names it as its Source or Target, and the trigger records no object for that"
-)
-
-// subjectNotAskedYet is the known remainder. It may only shrink: take the
-// entry out as its card is fixed, and lower subjectNotAskedYetMax with it.
-// Never add to it; a new card asks.
-var subjectNotAskedYet = map[string]string{
-	"ancestral_katana.go:ancestralKatanaOffer ReflexiveTrigger.Cards":                                 laterByID,
-	"anointer_of_valor.go:init ReflexiveTrigger.Cards":                                                laterByID,
-	"burning_cinder_fury_of_crimson_chaos_fire.go:init ScheduleDelayedTrigger.Cards":                  laterByID,
-	"foe_razer_regent.go:init ScheduleDelayedTrigger.Cards":                                           laterByID,
-	"halana_kessig_ranger.go:init ReflexiveTrigger.Cards":                                             laterByID,
-	"jugan_defends_the_temple.go:remnantOfTheRisingStarEnters ReflexiveTrigger.Cards":                 laterByID,
-	"s82_old_b153_helpers.go:var DestroyTarget of Event.Source/Target":                                sourceOrTarget,
-	"s82_old_b778_helpers.go:S82OldB778PhaseOutTheAttackerAtEndOfCombat ScheduleDelayedTrigger.Cards": laterByID,
-	"s82_old_b795_helpers.go:var DestroyTarget of Event.Source/Target":                                sourceOrTarget,
-	"shield_source_filters.go:preventedBackAtTheSource DealDamageToCreatureForEffect":                 sourceOrTarget,
-	"shield_source_filters.go:preventedCommandersStrikeTrigger ReflexiveTrigger.Cards":                sourceOrTarget,
-}
-
-const subjectNotAskedYetMax = 11
-
 // The acts on one permanent an effect can make on the engine directly.
 var actsOnAPermanent = regexp.MustCompile(`^(AddCounter|TapTarget|UntapTarget|Sacrifice(Permanent|All)|Destroy|ExileCard|ExileLinked|ExileAndReturn|Bounce|Tuck|Unattach|Goad|GainControl|Transform|Convert|Flip(Permanent)|PhaseOut|Regenerate|BecomeCopy|RegisterScopedEffect|Suspect|Saddle|Connive|Explore|RemoveFromCombat|PerpetuallyModify|GainKeywordPerpetually|Monstrosity|BecomePrepared|Awaken|Fight|Pair|TurnFace|DealDamageToCreature|DealMarkedDamage|MustAttack|ReturnToBattlefield|MoveCounter|PutIntoGraveyard|Intensify|SetClassLevel|SolveCase|Harness|Specialize|SkipNextUntap|CreateTokensBlocking|PutChosen)[A-Za-z]*ForEffect$|^AttachForEffect$`)
 
@@ -124,22 +105,14 @@ func TestEveryActOnTheTriggersSubjectKnowsItsObject(t *testing.T) {
 		t.Fatalf("the scan found only %d acts; it no longer reads the catalog", len(found))
 	}
 	for key := range found {
-		if subjectChecked[key] == "" && subjectNotAskedYet[key] == "" {
+		if subjectChecked[key] == "" {
 			t.Errorf("%s: acts on the trigger's subject without asking whether it is still the same object (CR 400.7)", key)
 		}
-		if subjectChecked[key] != "" && subjectNotAskedYet[key] != "" {
-			t.Errorf("%s: in both tables", key)
-		}
 	}
-	for _, table := range []map[string]string{subjectChecked, subjectNotAskedYet} {
-		for key := range table {
-			if !found[key] {
-				t.Errorf("%s: no longer found; take its entry out", key)
-			}
+	for key := range subjectChecked {
+		if !found[key] {
+			t.Errorf("%s: no longer found; take its entry out", key)
 		}
-	}
-	if len(subjectNotAskedYet) != subjectNotAskedYetMax {
-		t.Errorf("subjectNotAskedYet has %d entries, want %d; it may only shrink, so lower the count", len(subjectNotAskedYet), subjectNotAskedYetMax)
 	}
 }
 
@@ -223,6 +196,7 @@ var asksAboutTheSubject = map[string]bool{
 	"TriggeringPermanentHere": true, "TriggerSubjectHere": true, "IsNewTriggerSubject": true,
 	"TriggeringPermanent": true, "TriggerSubjectInfo": true, "BlockFoeHere": true, "ConnivingSubject": true,
 	"EventSourceHere": true, "EventSourceInfo": true, "EventTargetHere": true, "CarriedEventTarget": true,
+	"PinnedToSubject": true, "PinnedHere": true, "destroyTheOneItFiredFor": true,
 	"PermanentForEffect": true, "ObjectEpochForEffect": true,
 }
 

@@ -5,6 +5,7 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -323,20 +324,6 @@ func walkerLoyalty(_ *testing.T, b objectTable, walker, _ uuid.UUID) int {
 // "That creature", dealt the damage, attached to or attacked, is the event's
 // Target, which the row records (AboutEventTarget).
 func TestATriggerAboutTheTargetOfItsEventLeavesANewObjectAlone(t *testing.T) {
-	// eriette has an Aura of mine become attached to a permanent of theirs.
-	eriette := func(aboutTheAura bool) func(t *testing.T, b objectTable) (uuid.UUID, uuid.UUID) {
-		return func(t *testing.T, b objectTable) (uuid.UUID, uuid.UUID) {
-			effectstest.B12Push(b.g, b.me.ID, "Eriette, the Beguiler", "Legendary Creature — Human Warlock", "710a3499-64f8-4d2c-8c9c-d58950e47ea7", 4, 4)
-			id := pushSubject(b.g, b.opp.ID, "Bear", "Creature — Bear")
-			aura := effectstest.B12Permanent(b.g, b.me.ID, "Test Aura", "Enchantment — Aura")
-			effectstest.AttachForTest(t, b.g, aura, id)
-			b.g.RunStateChecksForTest()
-			if aboutTheAura {
-				return aura, id
-			}
-			return id, aura
-		}
-	}
 	runObjectRows(t, []objectRow{
 		{name: "Rite of Passage",
 			setUp: func(t *testing.T, b objectTable) (uuid.UUID, uuid.UUID) {
@@ -387,33 +374,33 @@ func TestATriggerAboutTheTargetOfItsEventLeavesANewObjectAlone(t *testing.T) {
 				return walker, small
 			},
 			flickered: loyaltyAgain, measure: walkerLoyalty, here: 3, back: 4},
-		{name: "Eriette, the Beguiler, the permanent back", setUp: eriette(false),
-			flickered: func(t *testing.T, b objectTable, id, aura uuid.UUID) { effectstest.AttachForTest(t, b.g, aura, id) },
-			measure: func(_ *testing.T, b objectTable, id, _ uuid.UUID) int {
-				return oneIf(effectstest.FindBattlefieldCardForTest(b.g, id).Controller == b.me.ID)
-			}, here: 1, back: 1},
 	})
-	// Attached again, each new object is a new attachment with a trigger of
-	// its own, so the old one is told apart by resolving alone.
-	for _, aboutTheAura := range []bool{false, true} {
+}
+
+// Eriette's trigger is about the permanent the Aura became attached to, and
+// about that Aura: a new Aura on the same permanent is not the one it lasts
+// for, though the new one has a trigger of its own.
+func TestEriettesControlIsForTheAuraThatBecameAttached(t *testing.T) {
+	for _, cameBack := range []bool{false, true} {
 		g := effectstest.NewCatalogGame(t)
 		me, opp := effectstest.SeatsForCombat(g)
 		effectstest.AdvanceToMain(t, g)
-		b := objectTable{g, me, opp}
-		subject, other := eriette(aboutTheAura)(t, b)
-		waitingAbout(t, "Eriette", g, subject)
-		effectstest.FlickerInResponse(t, g, subject)
-		aura, id := subject, other
-		if !aboutTheAura {
-			aura, id = other, subject
+		effectstest.B12Push(g, me.ID, "Eriette, the Beguiler", "Legendary Creature — Human Warlock", "710a3499-64f8-4d2c-8c9c-d58950e47ea7", 4, 4)
+		id := pushSubject(g, opp.ID, "Bear", "Creature — Bear")
+		aura := effectstest.B12Permanent(g, me.ID, "Test Aura", "Enchantment — Aura")
+		effectstest.AttachForTest(t, g, aura, id)
+		g.RunStateChecksForTest()
+		waitingAbout(t, "Eriette", g, aura)
+		if cameBack {
+			effectstest.FlickerInResponse(t, g, aura)
+			// Attached without the event, so only the first trigger waits.
+			g.WithWriteLock(func() {
+				effectstest.FindBattlefieldCardForTest(g, aura).AttachedTo = game.TargetRef{Kind: game.TargetCard, ID: id}
+			})
 		}
-		g.WithWriteLock(func() {
-			host := effectstest.FindBattlefieldCardForTest(g, aura)
-			host.AttachedTo = game.TargetRef{Kind: game.TargetCard, ID: id}
-		})
 		effectstest.PassPriorityAroundTable(t, g)
-		if effectstest.FindBattlefieldCardForTest(g, id).Controller == me.ID {
-			t.Errorf("Eriette, about the Aura %v: gained control through a new object", aboutTheAura)
+		if got := effectstest.ControllerOf(t, g, id) == me.ID; got == cameBack {
+			t.Errorf("came back %v: gained control = %v", cameBack, got)
 		}
 	}
 }
@@ -449,6 +436,169 @@ func TestMyrBattlesphereHitsThePlaneswalkerItAttacked(t *testing.T) {
 	}
 }
 
+// laterRow is a trigger that hands "it" to an ability resolving later: ready
+// leaves that later ability waiting and returns its subject.
+type laterRow struct {
+	name       string
+	ready      func(t *testing.T, b objectTable) (subject, other uuid.UUID)
+	measure    func(t *testing.T, b objectTable, subject, other uuid.UUID) int
+	here, back int
+}
+
+// A payload is a card ID, so the ability is pinned to the object
+// (PinnedToSubject), or fires about it (DelayedEachCondition).
+func TestALaterAbilityAboutThatPermanentLeavesANewObjectAlone(t *testing.T) {
+	attackWith := func(b objectTable, t *testing.T, ids ...uuid.UUID) {
+		effectstest.DeclareAttack(t, b.g, b.opp.ID, ids...)
+		effectstest.LockInAttacks(t, b.g)
+	}
+	paid := func(b objectTable, t *testing.T, n int) {
+		effectstest.PassPriorityAroundTable(t, b.g)
+		effectstest.B09AddColorless(b.me, n)
+		effectstest.AnswerPayUnless(t, b.g, b.me.ID, true)
+	}
+	onTheBattlefield := func(_ *testing.T, b objectTable, id, _ uuid.UUID) int { return oneIf(b.g.Battlefield.Contains(id)) }
+	rows := []laterRow{
+		{name: "Anointer of Valor", // when you do
+			ready: func(t *testing.T, b objectTable) (uuid.UUID, uuid.UUID) {
+				effectstest.B12Push(b.g, b.me.ID, "Anointer of Valor", "Creature — Angel", "e4f880f5-0639-4acb-a099-e48f5707f0db", 5, 5)
+				id := effectstest.B12Creature(b.g, b.me.ID, "Bear", "Creature — Bear", 2, 2)
+				attackWith(b, t, id)
+				paid(b, t, 3)
+				return id, uuid.Nil
+			},
+			measure: func(_ *testing.T, b objectTable, id, _ uuid.UUID) int { return plusOnes(b.g, id) },
+			here:    1, back: 0},
+		{name: "Halana, Kessig Ranger", // the power it had, and still its damage
+			ready: func(t *testing.T, b objectTable) (uuid.UUID, uuid.UUID) {
+				effectstest.B12Push(b.g, b.me.ID, "Halana, Kessig Ranger", "Legendary Creature — Human Archer Ranger", "f5aa7385-12ea-4ecb-86eb-e8622ebb6908", 3, 4)
+				giant := effectstest.PushVanillaCreature(b.g, b.opp.ID, "Their Giant", 2, 9)
+				id := effectstest.PushTestPermanent(b.g, b.me.ID, bear(3))
+				effectstest.SetCountersOn(b.g, id, map[string]int{game.CounterPlusOne: 2})
+				effectstest.EmitETBForTest(b.g, b.me.ID, id)
+				b.g.RunStateChecksForTest()
+				paid(b, t, 2)
+				effectstest.PassPriorityAroundTable(t, b.g)
+				effectstest.AnswerPickTarget(t, b.g, giant)
+				return id, giant
+			},
+			measure: func(t *testing.T, b objectTable, _, giant uuid.UUID) int { return effectstest.DamageOn(t, b.g, giant) },
+			here:    5, back: 5},
+		{name: "Vraska the Unseen", // a delayed trigger, about the source
+			ready: func(t *testing.T, b objectTable) (uuid.UUID, uuid.UUID) {
+				vraska := effectstest.S82Walker(b.g, b.me.ID, "Vraska the Unseen", "0d2bbce0-8c27-4b82-ab62-51a0c3cfc9b0", 5)
+				id := effectstest.B12Creature(b.g, b.opp.ID, "Bear", "Creature — Bear", 2, 2)
+				effectstest.S82Activate(t, b.g, b.me.ID, vraska, 0, game.ActivateAbilityParams{})
+				effectstest.PassPriorityAroundTable(t, b.g)
+				effectstest.DealCombatDamageToPlayer(b.g, id, vraska, 2)
+				b.g.RunStateChecksForTest()
+				return id, vraska
+			},
+			measure: onTheBattlefield, here: 0, back: 1},
+		{name: "Acidic Dagger", // a delayed trigger, about the target
+			ready: func(t *testing.T, b objectTable) (uuid.UUID, uuid.UUID) {
+				dagger := effectstest.B12Push(b.g, b.me.ID, "Acidic Dagger", "Artifact", "bf034a20-e362-4f38-9bf9-857777c62598", 0, 0)
+				mine := effectstest.B12Creature(b.g, b.me.ID, "Mine", "Creature — Bear", 2, 5)
+				id := effectstest.B12Creature(b.g, b.opp.ID, "Bear", "Creature — Bear", 0, 9)
+				effectstest.B09AddColorless(b.me, 4)
+				effectstest.S82Activate(t, b.g, b.me.ID, dagger, 0, game.ActivateAbilityParams{Targets: effectstest.S82TargetCard(mine)})
+				effectstest.PassPriorityAroundTable(t, b.g)
+				effectstest.DealCombatDamageToPlayer(b.g, mine, id, 1)
+				b.g.RunStateChecksForTest()
+				return id, dagger
+			},
+			measure: onTheBattlefield, here: 0, back: 1},
+	}
+	for _, tc := range rows {
+		for _, cameBack := range []bool{false, true} {
+			g := effectstest.NewCatalogGame(t)
+			me, opp := effectstest.SeatsForCombat(g)
+			effectstest.AdvanceToMain(t, g)
+			b := objectTable{g, me, opp}
+			subject, other := tc.ready(t, b)
+			if len(g.StackMeta) == 0 {
+				t.Fatalf("%s: setup: nothing is waiting", tc.name)
+			}
+			want := tc.here
+			if cameBack {
+				effectstest.FlickerInResponse(t, g, subject)
+				want = tc.back
+			}
+			// The object is on the item, so it survives a restore.
+			b.g = effectstest.RestoreThroughJSON(t, g)
+			effectstest.PassPriorityAroundTable(t, b.g)
+			if got := tc.measure(t, b, subject, other); got != want {
+				t.Errorf("%s, came back %v: got %d, want %d", tc.name, cameBack, got, want)
+			}
+		}
+	}
+}
+
+// Teferi's Veil schedules its delayed trigger as the attack trigger resolves,
+// so the attacker can become a new object before it does or after.
+func TestTeferisVeilPhasesOutOnlyTheCreatureThatAttacked(t *testing.T) {
+	for _, when := range []string{"never", "before it resolves", "before end of combat"} {
+		g := effectstest.NewCatalogGame(t)
+		me, opp := effectstest.SeatsForCombat(g)
+		effectstest.B12Push(g, me.ID, "Teferi's Veil", "Enchantment", "c6db2ea4-954c-443b-9603-c41596555c31", 0, 0)
+		id := effectstest.B12Creature(g, me.ID, "Bear", "Creature — Bear", 2, 2)
+		effectstest.DeclareAttack(t, g, opp.ID, id)
+		effectstest.LockInAttacks(t, g)
+		if when == "before it resolves" {
+			effectstest.FlickerInResponse(t, g, id)
+		}
+		effectstest.PassPriorityAroundTable(t, g)
+		if when == "before end of combat" {
+			effectstest.FlickerInResponse(t, g, id)
+		}
+		effectstest.AdvanceTo(t, g, game.StepEndCombat)
+		effectstest.PassPriorityAroundTable(t, g)
+		if got := effectstest.PhasedOutInCatalogGame(g, id); got != (when == "never") {
+			t.Errorf("a new object %s: phased out = %v", when, got)
+		}
+	}
+}
+
+// Scriv's Contract: "its controller" of a creature that is gone is the player
+// who last controlled it, not who controls its card now, nor who attacked.
+func TestAContractCostsTheLastControllerOfTheCreature(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me, opp := effectstest.SeatsForCombat(g)
+	third := g.Seats[3]
+	id := effectstest.PushTestPermanent(g, opp.ID, game.Card{Name: "Bear", TypeLine: "Creature — Bear", Power: 2, Toughness: 2, Keywords: []string{"haste"}})
+	g.WithWriteLock(func() {
+		contract := effects.ContractToken()
+		if _, err := g.CreateTokensForEffect(opp.ID, contract, 1, game.TokenEntryOptions{
+			AttachedTo: game.TargetRef{Kind: game.TargetCard, ID: id},
+		}); err != nil {
+			t.Fatal(err)
+		}
+	})
+	control := func(p *game.Player) {
+		g.WithWriteLock(func() {
+			if !g.GainControlForEffect(uuid.New(), id, p.ID, game.IndefiniteDuration(), "test") {
+				t.Fatal("setup: control did not change")
+			}
+		})
+		g.RunStateChecksForTest()
+		if got := effectstest.ControllerOf(t, g, id); got != p.ID {
+			t.Fatalf("setup: %v controls it", got)
+		}
+	}
+	control(me)
+	effectstest.DeclareAttack(t, g, opp.ID, id)
+	effectstest.LockInAttacks(t, g)
+	waitingAbout(t, "Contract", g, id)
+	control(third)
+	mine, theirs, last := me.Life, opp.Life, third.Life
+	effectstest.FlickerInResponse(t, g, id) // back under its owner, opp
+	effectstest.PassPriorityAroundTable(t, g)
+	if me.Life != mine || opp.Life != theirs || third.Life != last-2 {
+		t.Errorf("life changed by %d (attacked), %d (owns it), %d (controlled it last), want 0, 0, -2",
+			me.Life-mine, opp.Life-theirs, third.Life-last)
+	}
+}
+
 const shieldedByFaithOracle = "79085dea-8daa-41c0-a975-61e3e6da2e26"
 
 // oneCardPool is a catalog of one card, for a random pick.
@@ -478,7 +628,7 @@ func TestATokenBlockingACreatureThatCameBackBlocksNothing(t *testing.T) {
 		waitingAbout(t, "Brimaz", g, raider)
 		if cameBack {
 			effectstest.FlickerInResponse(t, g, raider)
-			// Attacking, as Undying Evil could not leave it but ninjutsu could.
+			// The new creature is attacking too, as one put in with ninjutsu is.
 			effectstest.FindBattlefieldCardForTest(g, raider).AttackingTarget = opp.ID
 		}
 		effectstest.PassPriorityAroundTable(t, g)

@@ -55,9 +55,10 @@ const halanaKessigRangerLabel = "Halana, Kessig Ranger — pay {2}; when you do,
 var halanaKessigRangerPaid = effects.PayUnlessBranches("pay-unless/halana-kessig-ranger-damage",
 	func(ctx *effects.Context, r game.PayUnlessAnswer) error {
 		return effects.ReflexiveTrigger{
-			Label: "Halana, Kessig Ranger — that creature deals damage equal to its power to target creature",
-			Cards: r.Carry,
-			Body:  halanaKessigRangerDamageBody,
+			Label:  "Halana, Kessig Ranger — that creature deals damage equal to its power to target creature",
+			Cards:  r.Carry,
+			Body:   halanaKessigRangerDamageBody,
+			Params: ctx.PinnedToSubject(game.EffectParams{}),
 		}.Apply(ctx)
 	}, nil)
 
@@ -73,16 +74,17 @@ var halanaKessigRangerDamageBody = game.ReflexiveBody("halana-kessig-ranger/dama
 		if !ok {
 			return nil
 		}
-		power := effects.B13LastKnownPower(g, entered[0], game.Characteristic{})
-		if c, onField := g.LookupCardForEffect(entered[0]); onField {
-			if z := g.FindCardZoneForEffect(entered[0]); z != nil && z.Kind == game.ZoneBattlefield {
-				g.RecomputeLayersIfStaleLocked()
-				power = c.CurrentPower()
+		ref := item.Params.Object
+		if ref.ID != entered[0] {
+			// Created before it was pinned.
+			if ref, ok = g.PermanentRefForEffect(entered[0]); !ok {
+				return nil
 			}
 		}
-		if power <= 0 {
+		it, ok := g.PermanentForEffect(ref)
+		if !ok || it.Power <= 0 {
 			return nil
 		}
-		return effects.DealDamage{Source: entered[0], Target: target, Amount: power}.Apply(ctx)
+		return effects.DealDamage{Source: ref.ID, SourceObject: &ref, Target: target, Amount: it.Power}.Apply(ctx)
 	}),
 	effects.ConstTargets(func() *game.TargetSpec { return effects.TargetCreature("target creature") }))

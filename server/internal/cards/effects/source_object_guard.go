@@ -49,7 +49,8 @@ import (
 // not ask; those bodies ask TriggeringPermanentHere or TriggerSubjectHere.
 // "The creature that dealt the damage" is the event's Source: its row is
 // wrapped in AboutEventSource and its body asks EventSourceHere. "The creature
-// dealt damage" is its Target: AboutEventTarget and EventTargetHere.
+// dealt damage" is its Target: AboutEventTarget and EventTargetHere. A later
+// ability is handed the object with PinnedToSubject and asks PinnedHere.
 //
 // Keying on the ID alone cannot tell "this" from "each creature you
 // control" when the set happens to reach the source: the source's new
@@ -216,6 +217,25 @@ func (c *Context) CarriedEventTarget(carry []uuid.UUID) uuid.UUID {
 		return c.Trigger().Event.Target
 	}
 	return carry[0]
+}
+
+// PinnedToSubject is p naming the trigger's subject as the object it was, for
+// an ability that resolves later ("when you do", "at the beginning of the next
+// end step") and acts on it with PinnedHere. A card ID on its payload does not
+// say which object it meant.
+func (c *Context) PinnedToSubject(p game.EffectParams) game.EffectParams {
+	if o := c.Trigger().Object; o != nil {
+		p.Object = o.Ref()
+	}
+	return p
+}
+
+// PinnedHere is whether id, a card on this ability's payload, is still on the
+// battlefield as the object the ability was pinned to. One created before it
+// was pinned is judged by the battlefield alone.
+func (c *Context) PinnedHere(id uuid.UUID) bool {
+	ref := c.Item.Params.Object
+	return OnBattlefield(c.Game, id) && (ref.ID != id || ref.Epoch == c.Game.ObjectEpochForEffect(id))
 }
 
 // isNewSourceObjectAsThis is isNewSourceObject for a site that names
