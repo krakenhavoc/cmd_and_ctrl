@@ -1,6 +1,10 @@
 package game
 
-import "github.com/google/uuid"
+import (
+	"slices"
+
+	"github.com/google/uuid"
+)
 
 // enter_as_copy_static.go — #6262: a permanent's static "creatures you
 // control enter as a copy of <a permanent>" (Essence of the Wild's "of
@@ -57,10 +61,19 @@ func (ev *ReplacementEvent) EnterAsCopyOfValuesForEffect(g *Game, values Printed
 }
 
 // enterAsCopyLocked gives an entry the copy another object's effect says it
-// enters as (the statics above, and Mystic Reflection's one-shot).
+// enters as (the statics above, and Mystic Reflection's one-shot). When the
+// card's own choice already had it enter as a copy, this one is applied after it:
+// what that choice's exception did besides copying doesn't happen (CR 707.9e),
+// and neither does its "when you do" (CR 707.9g), which the entering card
+// declared on the event.
 //
 // Caller must hold g.mu (write).
 func (g *Game) enterAsCopyLocked(ev *ReplacementEvent, values PrintedValues, from uuid.UUID) {
+	ev.takeEntryCounters(ev.copyExceptCounters)
+	ev.copyExceptCounters = nil
+	ev.reflexiveAfterMove = slices.DeleteFunc(slices.Clone(ev.reflexiveAfterMove), func(r reflexiveMoveInstruction) bool {
+		return r.Source == ev.CardID
+	})
 	g.wearEntryCopyLocked(ev, values, true)
 	ev.copySourceID = from
 	ev.copyUntilEndOfTurn = false
@@ -79,16 +92,21 @@ func (g *Game) enterAsCopyLocked(ev *ReplacementEvent, values PrintedValues, fro
 //
 // Caller must hold g.mu (write).
 func (g *Game) wearEntryCopyLocked(ev *ReplacementEvent, values PrintedValues, readsX bool) {
-	for name, n := range g.ownCastCountersLocked(ev, true) {
+	ev.takeEntryCounters(g.ownCastCountersLocked(ev, true))
+	ev.EntersAsCopyOf = &values
+	for name, n := range g.ownCastCountersLocked(ev, readsX) {
+		ev.AddCounterAtETB(name, n)
+	}
+}
+
+// takeEntryCounters takes `counters` off what the permanent enters with.
+func (ev *ReplacementEvent) takeEntryCounters(counters map[string]int) {
+	for name, n := range counters {
 		if left := ev.EntersWithCounters[name] - n; left > 0 {
 			ev.EntersWithCounters[name] = left
 		} else {
 			delete(ev.EntersWithCounters, name)
 		}
-	}
-	ev.EntersAsCopyOf = &values
-	for name, n := range g.ownCastCountersLocked(ev, readsX) {
-		ev.AddCounterAtETB(name, n)
 	}
 }
 

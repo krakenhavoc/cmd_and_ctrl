@@ -534,6 +534,7 @@ var replacementEventFields = map[string]replacementEventField{
 	"EntersAsCopyOf":            repFieldCarried,
 	"copySourceID":              repFieldCarried,
 	"copySourcesChosen":         repFieldCarried,
+	"copyExceptCounters":        repFieldCarried,
 	"copyUntilEndOfTurn":        repFieldCarried,
 	"copyUntilTurnedFaceDown":   repFieldCarried,
 	"auraHost":                  repFieldCarried,
@@ -938,7 +939,8 @@ type replacementEventSnapshot struct {
 	SacrificeAfterEntry []moveTurnSnapshot `json:"sacrificeAfterEntry,omitempty"`
 	// S8-18: CopySelector.CopyOfX's picks so far (It Came from Planet
 	// Glurg).
-	CopySourcesChosen []uuid.UUID `json:"copySourcesChosen,omitempty"`
+	CopySourcesChosen  []uuid.UUID    `json:"copySourcesChosen,omitempty"`
+	CopyExceptCounters map[string]int `json:"copyExceptCounters,omitempty"`
 
 	// #4253 slice 2: a keyword action's tail (its data half), a counter
 	// placement and a life change.
@@ -1433,6 +1435,7 @@ func (g *Game) snapshotReplacementEvent(ev *ReplacementEvent, cen *ContinuationC
 		EntersAsCopyOf:            copyPrintedValues(ev.EntersAsCopyOf),
 		CopySource:                uuidPtrOrNil(ev.copySourceID),
 		CopySourcesChosen:         append([]uuid.UUID(nil), ev.copySourcesChosen...),
+		CopyExceptCounters:        copyStringIntMap(ev.copyExceptCounters),
 		CopyUntilEndOfTurn:        ev.copyUntilEndOfTurn,
 		CopyUntilTurnedFaceDown:   ev.copyUntilTurnedFaceDown,
 		AuraHostFixed:             ev.auraHostFixed,
@@ -1638,6 +1641,7 @@ func restoreReplacementEvent(s *replacementEventSnapshot) *ReplacementEvent {
 		EntersAsCopyOf:            copyPrintedValues(s.EntersAsCopyOf),
 		copySourceID:              uuidOrNil(s.CopySource),
 		copySourcesChosen:         append([]uuid.UUID(nil), s.CopySourcesChosen...),
+		copyExceptCounters:        copyStringIntMap(s.CopyExceptCounters),
 		copyUntilEndOfTurn:        s.CopyUntilEndOfTurn,
 		copyUntilTurnedFaceDown:   s.CopyUntilTurnedFaceDown,
 		auraHostFixed:             s.AuraHostFixed,
