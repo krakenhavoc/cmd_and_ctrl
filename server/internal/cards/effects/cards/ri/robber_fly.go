@@ -35,7 +35,7 @@ func init() {
 }
 
 func robberFlyWheel(g *game.Game, item *game.StackItem) error {
-	victim := g.DefendingPlayerForAttackerForEffect(item.SourceCardID)
+	victim := effects.DefendingPlayerOfThis(g, item)
 	if victim == uuid.Nil {
 		return nil
 	}
