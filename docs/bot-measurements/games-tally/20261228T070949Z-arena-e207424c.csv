@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-28T07:09:49Z,arena,work@8a659e1f4cdc,two-headed-giant,4,16,0,heuristic heuristic heuristic-without:StackReadsReflexiveDestroy+GoadRowsReadTeams heuristic-without:StackReadsReflexiveDestroy+GoadRowsReadTeams

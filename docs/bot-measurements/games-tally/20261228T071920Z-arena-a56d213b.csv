@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-28T07:19:20Z,arena,feat/bot-r11-judged120-1@7db939e475a6,two-headed-giant,4,16,0,heuristic-without:StackReadsReflexiveDestroy+GoadRowsReadTeams heuristic-without:StackReadsReflexiveDestroy+GoadRowsReadTeams heuristic heuristic

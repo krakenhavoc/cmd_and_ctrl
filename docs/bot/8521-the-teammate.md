@@ -202,3 +202,30 @@ from symmetric effects such as Supreme Verdict, Austere Command and Grave Pact,
 which `ScoreEval` already prices with the teammate. Head to head the switch
 moves no measurable number of games: 32 of 64, both seatings on the same deals.
 Free-for-all play is unchanged. The numbers are on #8521.
+
+## The teammate's pending destroy and goad rows (judged120, #9680, #9688)
+
+judged120 played 64 all-heuristic 2HG games and judged their target picks. It
+found two more places that read the table as free-for-all:
+
+- **A teammate's reflexive destroy (#9680).** `Config.StackReadsReflexiveDestroy`
+  (`stack_reflexive_destroy.go`). Grist, the Hunger Tide's −2 puts its "destroy
+  target creature or planeswalker" on the stack as a reflexive trigger (CR
+  603.12). Its stack item names no row: the row that declares it is the −2's
+  `sacrifice_payoff`. `stackHarmTo` didn't read it, so the bot cast Generous
+  Gift at the Ghalta its teammate's Grist was destroying. Now a triggered item
+  that says `destroy target`, from a source with a sacrifice-payoff destroy, takes its
+  pick, as #7831's enters and loyalty destroys already do. The same shape covers
+  Ruthless Lawbringer, Cavalier of Night, Undercity Eliminator and Terror
+  Ballista. It isn't team-only: any other seat's item counts.
+- **Goad-only rows (#9688).** `Config.GoadRowsReadTeams` (`goad_rows_team.go`).
+  #8731 kept goad and suspect *spell* picks off the teammate. #7627's row
+  pricing (`goadPickValue`) never got that check, so Laurine, the Diversion
+  sacrificed a Talisman to goad the teammate's Lamentation. With the switch on,
+  a row's pick at the teammate's creature is worth nothing. The attack a goad
+  turns away counts only when the creature's controller can attack someone off
+  the bot's team (`attackableBy`). At 2HG that's never: the controller can
+  attack only the bot's team, which has one life.
+
+Each switch is off in `BaselineConfig` and in `heuristic-without:<name>`. The
+numbers are in [the measurement](../bot-measurements/9680-9688-the-teammates-destroy-and-goad-rows.md).
