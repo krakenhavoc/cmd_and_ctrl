@@ -91,7 +91,7 @@ var fallOfTheImpostorExiled = effects.RegisterPermanentsPick("prompt-run/fall-of
 			if !effects.OnBattlefield(ctx.Game, id) {
 				continue
 			}
-			if err := (effects.ExileTarget{Target: id}).Apply(ctx); err != nil {
+			if err := (effects.ExileTarget{Target: id}).Apply(ctx.AsGroupMember()); err != nil {
 				return err
 			}
 		}

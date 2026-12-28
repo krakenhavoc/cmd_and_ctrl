@@ -44,7 +44,7 @@ var indoctrinationAttendantPicked = effects.RegisterPermanentsPick("prompt-run/i
 			if !effects.OnBattlefield(ctx.Game, id) {
 				continue
 			}
-			if err := (effects.BounceToHand{Target: id, ThenTail: ctx.ItemTail(indoctrinationAttendantMite)}).Apply(ctx); err != nil {
+			if err := (effects.BounceToHand{Target: id, ThenTail: ctx.ItemTail(indoctrinationAttendantMite)}).Apply(ctx.AsGroupMember()); err != nil {
 				return err
 			}
 		}

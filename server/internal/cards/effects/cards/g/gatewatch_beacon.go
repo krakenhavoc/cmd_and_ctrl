@@ -79,7 +79,7 @@ func gatewatchBeaconMove(g *game.Game, item *game.StackItem) error {
 	}
 	ctx := effects.NewContext(g, item)
 	walker := item.Trigger.Event.CardID
-	if !effects.OnBattlefield(g, walker) {
+	if !ctx.TriggerSubjectHere(walker) {
 		return nil
 	}
 	if !(gatewatchBeaconHasLoyalty{}).Holds(ctx) {

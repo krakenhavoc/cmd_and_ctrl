@@ -32,7 +32,7 @@ func init() {
 			}
 			for _, c := range effects.MatchingBattlefield(ctx, effects.And(effects.Creature(), effects.YouControl(),
 				func(_ *game.Game, _ uuid.UUID, c game.Card) bool { return c.Counters[game.CounterPlusOne] > 0 })) {
-				if err := (effects.UntapTarget{Target: c.InstanceID}).Apply(ctx); err != nil {
+				if err := (effects.UntapTarget{Target: c.InstanceID}).Apply(ctx.AsGroupMember()); err != nil {
 					return err
 				}
 			}

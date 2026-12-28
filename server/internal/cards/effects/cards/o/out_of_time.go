@@ -45,7 +45,7 @@ func outOfTimeEnters(g *game.Game, item *game.StackItem) error {
 	if err := effects.UntapEach(ctx, ids); err != nil {
 		return err
 	}
-	if err := (effects.PhaseOutUntilLeaves{Targets: ids, Until: item.SourceCardID}).Apply(ctx); err != nil {
+	if err := (effects.PhaseOutUntilLeaves{Targets: ids, Until: item.SourceCardID}).Apply(ctx.AsGroupMember()); err != nil {
 		return err
 	}
 	out := map[uuid.UUID]bool{}

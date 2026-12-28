@@ -63,7 +63,7 @@ var ambrosiaReturned = effects.RegisterPermanentsPick("prompt-run/ambrosia-white
 			if !effects.OnBattlefield(ctx.Game, id) {
 				continue
 			}
-			if err := (effects.BounceToHand{Target: id}).Apply(ctx); err != nil {
+			if err := (effects.BounceToHand{Target: id}).Apply(ctx.AsGroupMember()); err != nil {
 				return err
 			}
 		}

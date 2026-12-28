@@ -237,7 +237,7 @@ func cmdr2S34ApplyCounters(ctx *Context, chosen, choosers []uuid.UUID, rider int
 			continue
 		}
 		before := CounterCountOn(g, id, game.CounterPlusOne)
-		if err := (AddCounter{Target: id, Kind: game.CounterPlusOne, N: cmdr2S34CounterAmount}).Apply(ctx); err != nil {
+		if err := (AddCounter{Target: id, Kind: game.CounterPlusOne, N: cmdr2S34CounterAmount}).Apply(ctx.AsGroupMember()); err != nil {
 			return err
 		}
 		if CounterCountOn(g, id, game.CounterPlusOne) > before {

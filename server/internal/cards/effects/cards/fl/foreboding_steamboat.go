@@ -67,7 +67,7 @@ func forebodingSteamboatChoose(ctx *effects.Context, players []uuid.UUID, i int,
 				ThisLeaves: true,
 				Linked:     true,
 				Label:      "Foreboding Steamboat — returns when Foreboding Steamboat leaves the battlefield",
-			}).Apply(ctx); err != nil {
+			}).Apply(ctx.AsGroupMember()); err != nil {
 				return err
 			}
 		}

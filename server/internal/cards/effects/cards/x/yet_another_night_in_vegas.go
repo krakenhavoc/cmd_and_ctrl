@@ -122,7 +122,7 @@ var yetAnotherNightExile = effects.RunThen("prompt-run/yet-another-night-in-vega
 	picks := r.Picks()
 	for _, player := range r.Carry {
 		for _, id := range picks.By(player) {
-			if err := (effects.ExileUntil{Target: id, ThisLeaves: true, Label: "Yet Another Night in Vegas — the exiled creature returns when it leaves the battlefield"}).Apply(ctx); err != nil {
+			if err := (effects.ExileUntil{Target: id, ThisLeaves: true, Label: "Yet Another Night in Vegas — the exiled creature returns when it leaves the battlefield"}).Apply(ctx.AsGroupMember()); err != nil {
 				return err
 			}
 		}

@@ -88,7 +88,7 @@ func init() {
 						}
 					}
 					for _, id := range ids {
-						if err := (effects.GainControl{Target: id, Label: "Dihada, Binder of Wills — gain control of all nonland permanents"}).Apply(ctx); err != nil {
+						if err := (effects.GainControl{Target: id, Label: "Dihada, Binder of Wills — gain control of all nonland permanents"}).Apply(ctx.AsGroupMember()); err != nil {
 							return err
 						}
 					}
@@ -99,7 +99,7 @@ func init() {
 					}
 					for _, id := range ids {
 						if err := (effects.GrantKeywordUntilEOT{Target: id, Keywords: []string{"haste"},
-							Label: "Dihada, Binder of Wills — haste until end of turn"}).Apply(ctx); err != nil {
+							Label: "Dihada, Binder of Wills — haste until end of turn"}).Apply(ctx.AsGroupMember()); err != nil {
 							return err
 						}
 					}

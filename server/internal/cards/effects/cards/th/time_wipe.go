@@ -54,7 +54,7 @@ func init() {
 var timeWipeChosen = effects.RegisterPermanentsPick("prompt-run/time-wipe-return-and-destroy", effects.PermanentsDef{
 	Then: func(ctx *effects.Context, picked game.PromptedPicks) error {
 		for _, id := range picked.Cards() {
-			if err := (effects.BounceToHand{Target: id}).Apply(ctx); err != nil {
+			if err := (effects.BounceToHand{Target: id}).Apply(ctx.AsGroupMember()); err != nil {
 				return err
 			}
 		}

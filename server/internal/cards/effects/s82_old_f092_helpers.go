@@ -40,7 +40,7 @@ var OldF092TapChosenCreatures = AskedPick("choose-cards/saji-s-torrent-tap", fun
 		if !OnBattlefield(ctx.Game, id) {
 			continue
 		}
-		if err := (TapTarget{Target: id}).Apply(ctx); err != nil {
+		if err := (TapTarget{Target: id}).Apply(ctx.AsGroupMember()); err != nil {
 			return err
 		}
 	}

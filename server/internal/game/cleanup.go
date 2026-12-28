@@ -108,10 +108,10 @@ func (g *Game) exitCleanupStepLocked() {
 // inside it, and the upkeep queues its triggers on PendingTriggers: "at
 // the beginning of your upkeep", and the delayed ones that name it, such
 // as rebound's (#3490). The hook's own callers put them on the stack
-// straight after it (PassPriority's wrap drains, beginNextTurnLocked runs
-// the checks). An answer has no such caller, so before #3490 the new
-// active player got priority in the upkeep over an empty stack, the table
-// passed, and the triggers reached the stack in the draw step. CR 117.5:
+// straight after it (beginStepLocked). An answer has no such caller, so
+// before #3490 the new active player got priority in the upkeep over an
+// empty stack, the table passed, and the triggers reached the stack in the
+// draw step. CR 117.5:
 // each time a player would receive priority, state-based actions are
 // performed and then waiting triggers are put on the stack.
 //
@@ -123,8 +123,8 @@ func (g *Game) exitCleanupStepLocked() {
 func (g *Game) exitCleanupStepOnAnswerLocked() {
 	before := g.Turn
 	g.exitCleanupStepLocked()
-	if g.State == StateActive && g.cursorMovedSince(before) {
-		g.runStateChecksLocked()
+	if g.cursorMovedSince(before) {
+		g.stepEntryBoundaryLocked()
 	}
 }
 
@@ -198,5 +198,7 @@ func (g *Game) repeatCleanupStepLocked() {
 	// The new step grants nobody priority until its own CR 514.3a
 	// check says otherwise, exactly as the first one did.
 	g.grantPriorityLocked(NoPriority)
-	g.runStepEntryHooksLocked()
+	// With nothing left to do in it, the new cleanup step ends the turn,
+	// and the next turn's upkeep owes its boundary (CR 117.5, #9356).
+	g.beginStepLocked()
 }

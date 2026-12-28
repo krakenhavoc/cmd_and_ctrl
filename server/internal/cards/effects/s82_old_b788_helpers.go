@@ -158,7 +158,7 @@ func equipoisePass(ctx *Context, from int) error {
 			continue
 		}
 		if excess >= len(theirs) {
-			if err := (PhaseOut{Targets: theirs}).Apply(ctx); err != nil {
+			if err := (PhaseOut{Targets: theirs}).Apply(ctx.AsGroupMember()); err != nil {
 				return err
 			}
 			continue
@@ -194,7 +194,7 @@ func equipoiseWord(pass int) string {
 // moves on to the next. An on-disk key: never renamed, never reused.
 var s82OldB788EquipoisePick = AskedPick("choose-cards/s82-old-b788-equipoise-phase-out",
 	func(ctx *Context, r game.CardsChosen) error {
-		if err := (PhaseOut{Targets: r.Picked}).Apply(ctx); err != nil {
+		if err := (PhaseOut{Targets: r.Picked}).Apply(ctx.AsGroupMember()); err != nil {
 			return err
 		}
 		next := 1

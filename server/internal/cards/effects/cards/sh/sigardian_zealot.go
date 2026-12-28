@@ -65,7 +65,7 @@ var sigardianZealotPick = effects.AskedPickRule("choose-cards/sigardian-zealot-p
 				Mods:     []game.Mod{game.ModifyPTMod(x, x), game.AddKeywordsMod("vigilance")},
 				Duration: effects.DurationUntilEndOfTurn(ctx),
 				Label:    "Sigardian Zealot — +X/+X and vigilance until end of turn",
-			}).Apply(ctx); err != nil {
+			}).Apply(ctx.AsGroupMember()); err != nil {
 				return err
 			}
 		}

@@ -141,7 +141,7 @@ var s82BroB20SaheeliTapArtifact = AskedPick("choose-cards/saheeli-filigree-maste
 	if !ok || !OnBattlefield(ctx.Game, c.InstanceID) || c.Tapped || c.Controller != ctx.Controller() || !c.IsArtifact() {
 		return nil
 	}
-	if err := (TapTarget{Target: c.InstanceID}).Apply(ctx); err != nil {
+	if err := (TapTarget{Target: c.InstanceID}).Apply(ctx.AsGroupMember()); err != nil {
 		return err
 	}
 	return DrawCards{N: 1}.Apply(ctx)

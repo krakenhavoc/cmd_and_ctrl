@@ -39,7 +39,7 @@ func init() {
 				Duration: effects.CopyIndefinite,
 				Except:   func(v *game.PrintedValues) { v.SetName(name) },
 				Label:    "Sakashima the Impostor Avatar — becomes a copy of the target creature, except for its name",
-			}.Apply(ctx)
+			}.Apply(ctx.AsGroupMember())
 		},
 	})
 	effects.Register(effects.Spec{

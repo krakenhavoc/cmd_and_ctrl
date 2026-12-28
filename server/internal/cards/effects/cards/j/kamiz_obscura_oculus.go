@@ -137,7 +137,7 @@ var kamizDoubleStrike = effects.AskedPick("choose-cards/kamiz-obscura-oculus-dou
 				Target:   id,
 				Keywords: []string{"double strike"},
 				Label:    "Kamiz, Obscura Oculus — double strike",
-			}).Apply(ctx); err != nil {
+			}).Apply(ctx.AsGroupMember()); err != nil {
 				return err
 			}
 		}

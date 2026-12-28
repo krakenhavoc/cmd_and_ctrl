@@ -53,7 +53,7 @@ func init() {
 						Of:       t.ID,
 						Duration: effects.CopyUntilEndOfTurn,
 						Label:    "Masterful Replication — becomes a copy until end of turn",
-					}.Apply(ctx)
+					}.Apply(ctx.AsGroupMember())
 				}),
 		),
 	})

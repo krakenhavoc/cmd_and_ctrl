@@ -57,7 +57,7 @@ func whitePlumeUntap(g *game.Game, item *game.StackItem) error {
 var whitePlumeChosen = effects.RegisterPermanentsPick("prompt-run/white-plume-adventurer-untap", effects.PermanentsDef{
 	Then: func(ctx *effects.Context, picked game.PromptedPicks) error {
 		for _, id := range picked.Cards() {
-			if err := (effects.UntapTarget{Target: id}).Apply(ctx); err != nil {
+			if err := (effects.UntapTarget{Target: id}).Apply(ctx.AsGroupMember()); err != nil {
 				return err
 			}
 		}

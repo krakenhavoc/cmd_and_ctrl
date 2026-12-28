@@ -393,7 +393,7 @@ func TestMomB15MindstingerDrawsOnCombatDamageToAPlayerOrBattleOnly(t *testing.T)
 		t.Errorf("hand %d -> %d, want +1", hand, me.Hand.Size())
 	}
 	battle := effectstest.PushBattlefieldCardWithTimestamp(g, game.Card{InstanceID: uuid.New(), Name: "A Battle", TypeLine: "Battle — Siege",
-		Counters: map[string]int{"defense": 5}, Owner: opp.ID, Controller: opp.ID})
+		Counters: map[string]int{"defense": 5}, Owner: opp.ID, Controller: opp.ID, ProtectorPlayerID: g.Seats[2].ID})
 	emit(true, battle)
 	if me.Hand.Size() != hand+2 {
 		t.Errorf("hand = %d, want %d after damage to a battle", me.Hand.Size(), hand+2)

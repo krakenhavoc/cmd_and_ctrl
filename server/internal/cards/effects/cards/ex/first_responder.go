@@ -51,7 +51,7 @@ var firstResponderReturned = effects.RegisterPermanentsPick("prompt-run/first-re
 			}
 			tail := ctx.ItemTail(firstResponderCounters)
 			tail.N = max(c.CurrentPower(), 0)
-			return effects.BounceToHand{Target: id, ThenTail: tail}.Apply(ctx)
+			return effects.BounceToHand{Target: id, ThenTail: tail}.Apply(ctx.AsGroupMember())
 		}
 		return nil
 	},

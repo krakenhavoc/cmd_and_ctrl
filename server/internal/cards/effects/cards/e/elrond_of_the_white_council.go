@@ -138,7 +138,7 @@ func elrondTakeAndAid(ctx *effects.Context, chosen []uuid.UUID, aid int) error {
 		if !effects.OnBattlefield(ctx.Game, id) {
 			continue
 		}
-		if err := (effects.GainControl{Target: id, Duration: game.IndefiniteDuration(), Label: "Elrond of the White Council — gain control"}).Apply(ctx); err != nil {
+		if err := (effects.GainControl{Target: id, Duration: game.IndefiniteDuration(), Label: "Elrond of the White Council — gain control"}).Apply(ctx.AsGroupMember()); err != nil {
 			return err
 		}
 		if err := (effects.ScopedEffectFor{
@@ -146,7 +146,7 @@ func elrondTakeAndAid(ctx *effects.Context, chosen []uuid.UUID, aid int) error {
 			Mods:     []game.Mod{game.CantAttackOwnerMod()},
 			Duration: game.IndefiniteDuration(),
 			Label:    "Elrond of the White Council — this creature can't attack its owner",
-		}).Apply(ctx); err != nil {
+		}).Apply(ctx.AsGroupMember()); err != nil {
 			return err
 		}
 	}

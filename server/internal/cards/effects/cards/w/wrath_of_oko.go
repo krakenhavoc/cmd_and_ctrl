@@ -39,7 +39,7 @@ func init() {
 					Mods:     mods,
 					Duration: game.IndefiniteDuration(),
 					Label:    "Wrath of Oko — loses all abilities, becomes a green Elk 3/3",
-				}).Apply(ctx); err != nil {
+				}).Apply(ctx.AsGroupMember()); err != nil {
 					return err
 				}
 			}

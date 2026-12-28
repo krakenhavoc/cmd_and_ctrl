@@ -11619,12 +11619,10 @@ func (g *Game) passPriorityLocked() error {
 		g.repeatCleanupStepLocked()
 		return nil
 	}
+	// CR 117.5 / 704.3 (#9356): the state-based actions and then the
+	// waiting triggers go before anyone receives priority in the new step.
 	g.advanceCursorLocked()
-	g.runStepEntryHooksLocked()
-	// #9634: the step's turn-based actions are over (a Saga's lore
-	// counter), so what counts them goes on the stack in this drain.
-	g.settleBatchEndTriggersLocked()
-	g.drainPendingTriggersAPNAPLocked()
+	g.beginStepLocked()
 	return nil
 }
 
@@ -13144,10 +13142,9 @@ func (g *Game) PassTurn() error {
 	// the new active seat — same hook AdvanceStep / PassPriority's
 	// wrap branch run when stepping into untap. The hook also auto-
 	// untaps and advances past Untap (no priority) so the cursor
-	// lands at Upkeep.
-	g.runStepEntryHooksLocked()
-	// CR 117.5 / 704.3: new priority grant → run SBAs.
-	g.runStateChecksLocked()
+	// lands at Upkeep. Then CR 117.5 / 704.3: new priority grant → run
+	// SBAs.
+	g.beginStepLocked()
 	return nil
 }
 

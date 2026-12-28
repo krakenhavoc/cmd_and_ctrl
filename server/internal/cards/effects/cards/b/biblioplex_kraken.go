@@ -45,7 +45,7 @@ var biblioplexKrakenReturn = effects.RegisterPermanentsPick("prompt-run/bibliopl
 			if !effects.OnBattlefield(ctx.Game, id) {
 				continue
 			}
-			return effects.BounceToHand{Target: id, ThenTail: ctx.ItemTail(biblioplexKrakenUnblockable)}.Apply(ctx)
+			return effects.BounceToHand{Target: id, ThenTail: ctx.ItemTail(biblioplexKrakenUnblockable)}.Apply(ctx.AsGroupMember())
 		}
 		return nil
 	},

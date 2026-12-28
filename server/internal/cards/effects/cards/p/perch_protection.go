@@ -42,7 +42,7 @@ func init() {
 						mine = append(mine, c.InstanceID)
 					}
 				}
-				if err := (effects.PhaseOut{Targets: mine}).Apply(ctx); err != nil {
+				if err := (effects.PhaseOut{Targets: mine}).Apply(ctx.AsGroupMember()); err != nil {
 					return err
 				}
 				if err := (effects.LockLifeTotal{

@@ -155,7 +155,7 @@ var s82OldB743ManaBreachBounced = RegisterPermanentsPick("prompt-run/s82-old-b74
 			if !OnBattlefield(ctx.Game, id) {
 				continue
 			}
-			if err := (BounceToHand{Target: id}).Apply(ctx); err != nil {
+			if err := (BounceToHand{Target: id}).Apply(ctx.AsGroupMember()); err != nil {
 				return err
 			}
 		}
