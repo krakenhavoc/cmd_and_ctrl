@@ -91,6 +91,34 @@ describe("triggerRuns", () => {
     ];
     expect(triggerRuns(["r1", "r2"], rowed, sourceOf)).toHaveLength(2);
   });
+
+  // #9447: a Two-Headed Giant team's batch holds both teammates'
+  // triggers (CR 805.7). Your Zulaport and your teammate's are two rows.
+  it("two players' copies of one trigger are not merged, and the teammate's names its owner", () => {
+    const owners: Record<string, string> = { z2: "Ana", a3: "Ana", a4: "Ana" };
+    const ownerOf = (o: ReplacementOptionView): string => owners[o.id] ?? "";
+    expect(shouldGroup(batch, sourceOf, ownerOf)).toBe(true);
+    const runs = triggerRuns(allIDs, batch, sourceOf, ownerOf);
+    expect(runs.map((r) => [r.source, r.ids, r.owner])).toEqual([
+      ["Blood Artist", ["a1", "a2"], ""],
+      ["Blood Artist", ["a3", "a4"], "Ana"],
+      ["Grave Pact", ["gp"], ""],
+      ["Zulaport Cutthroat", ["z1"], ""],
+      ["Zulaport Cutthroat", ["z2"], "Ana"],
+    ]);
+    const waiting = triggerRuns([], batch, sourceOf, ownerOf);
+    expect(waiting.map((r) => [r.source, r.ids.length, r.owner])).toEqual([
+      ["Blood Artist", 2, ""],
+      ["Blood Artist", 2, "Ana"],
+      ["Grave Pact", 1, ""],
+      ["Zulaport Cutthroat", 1, ""],
+      ["Zulaport Cutthroat", 1, "Ana"],
+    ]);
+  });
+
+  it("without an owner reader every run is the viewer's", () => {
+    expect(triggerRuns(allIDs, batch, sourceOf).every((r) => r.owner === "")).toBe(true);
+  });
 });
 
 describe("move to front", () => {

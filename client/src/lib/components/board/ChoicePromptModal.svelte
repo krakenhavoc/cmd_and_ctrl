@@ -1366,11 +1366,26 @@
   // count, and each row has To front (the whole row) and, on a grouped
   // row, 1 to front. The answer still names every trigger once.
   const groupedTriggers = $derived(
-    isTriggerOrder && shouldGroup(replacementOptions, sourceCardName),
+    isTriggerOrder && shouldGroup(replacementOptions, sourceCardName, triggerOwner),
   );
   const triggerRunList = $derived<TriggerRun[]>(
-    groupedTriggers ? triggerRuns(ordered, replacementOptions, sourceCardName) : [],
+    groupedTriggers ? triggerRuns(ordered, replacementOptions, sourceCardName, triggerOwner) : [],
   );
+  // #9447: at a Two-Headed Giant table a team's batch holds both
+  // teammates' triggers, ordered together (CR 805.7). Each of the
+  // teammate's says so, and the hint says the abilities are the team's.
+  const teamTriggerBatch = $derived(
+    isTriggerOrder && replacementOptions.some((o) => triggerOwner(o) !== ""),
+  );
+  // Read against the chooser, not the viewer: a player controlling
+  // another (CR 723) answers that player's prompt.
+  function triggerOwner(opt: ReplacementOptionView): string {
+    const chooser = active?.chooser || viewerID;
+    if (!chooser) return "";
+    const t = snap.pending_triggers?.find((p) => p.id === opt.id);
+    if (!t?.controller || t.controller === chooser) return "";
+    return snap.seats.find((p) => p.id === t.controller)?.name || "your teammate";
+  }
   function runName(run: TriggerRun): string {
     const label = run.label || "triggered ability";
     return run.source ? `${run.source}: ${label}` : label;
@@ -4167,8 +4182,8 @@
       {/if}
       <p class="prompt-hint">
         {#if isTriggerOrder && active.trigger_order_suggested?.length}
-          Two or more of your abilities triggered at once. They are in a suggested order, the first
-          resolves first{active.trigger_order_suggested_why
+          Two or more of {teamTriggerBatch ? "your team's" : "your"} abilities triggered at once. They
+          are in a suggested order, the first resolves first{active.trigger_order_suggested_why
             ? ` (${active.trigger_order_suggested_why})`
             : ""}. Click a trigger to take it out, and again to put it last.
           {#if groupedTriggers}
@@ -4176,8 +4191,8 @@
             first.
           {/if}
         {:else if isTriggerOrder}
-          Two or more of your abilities triggered at once. Click them in the order they should
-          resolve — the first you pick resolves first.
+          Two or more of {teamTriggerBatch ? "your team's" : "your"} abilities triggered at once. Click
+          them in the order they should resolve — the first you pick resolves first.
           {#if groupedTriggers}
             The same triggers share a row; To front moves a row, or one of its triggers, to resolve
             first.
@@ -4210,7 +4225,7 @@
                   ordered = toggleRun(ordered, run);
                 }}
                 aria-pressed={run.placed}
-                aria-label={`${run.placed ? "deselect" : "select"} ${run.ids.length > 1 ? `all ${run.ids.length} ` : ""}${name}${doubled ? `, ${doubled}` : ""}`}
+                aria-label={`${run.placed ? "deselect" : "select"} ${run.ids.length > 1 ? `all ${run.ids.length} ` : ""}${name}${run.owner ? `, controlled by ${run.owner}` : ""}${doubled ? `, ${doubled}` : ""}`}
               >
                 <span class="prompt-num run-num">{runPosition(run)}</span>
                 <span class="order-label">
@@ -4220,6 +4235,8 @@
                       >{/if}</strong
                   >
                   {#if run.source}<span class="order-src">{run.source}</span>{/if}
+                  {#if run.owner}<span class="order-src order-owner">controlled by {run.owner}</span
+                    >{/if}
                   {#if doubled}<span class="order-doubled" class:several={run.ids.length > 1}
                       >{doubled}</span
                     >{/if}
@@ -4260,6 +4277,7 @@
             {@const pos = positionFor(opt.id)}
             {@const src = sourceCardName(opt)}
             {@const doubled = doubledRunLabel([opt])}
+            {@const owner = isTriggerOrder ? triggerOwner(opt) : ""}
             <li>
               <button
                 type="button"
@@ -4267,12 +4285,13 @@
                 class:on={pos > 0}
                 onclick={() => toggleReplacement(opt.id)}
                 aria-pressed={pos > 0}
-                aria-label={`${pos > 0 ? "deselect" : "select"} ${opt.label || "effect"}${doubled ? `, ${doubled}` : ""}`}
+                aria-label={`${pos > 0 ? "deselect" : "select"} ${opt.label || "effect"}${owner ? `, controlled by ${owner}` : ""}${doubled ? `, ${doubled}` : ""}`}
               >
                 <span class="prompt-num">{pos > 0 ? pos : "·"}</span>
                 <span class="order-label">
                   <strong>{opt.label || "Replacement effect"}</strong>
                   {#if src}<span class="order-src">{src}</span>{/if}
+                  {#if owner}<span class="order-src order-owner">controlled by {owner}</span>{/if}
                   {#if doubled}<span class="order-doubled">{doubled}</span>{/if}
                 </span>
               </button>
