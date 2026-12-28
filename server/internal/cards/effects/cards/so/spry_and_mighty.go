@@ -65,10 +65,10 @@ var spryAndMightyChosen = effects.AskedPick("choose-cards/spry-and-mighty-two", 
 		return err
 	}
 	for _, id := range r.Picked {
-		if err := (effects.BoostUntilEOT{Target: id, Power: x, Toughness: x, Label: "Spry and Mighty — +X/+X until end of turn"}).Apply(ctx); err != nil {
+		if err := (effects.BoostUntilEOT{Target: id, Power: x, Toughness: x, Label: "Spry and Mighty — +X/+X until end of turn"}).Apply(ctx.AsGroupMember()); err != nil {
 			return err
 		}
-		if err := (effects.GrantKeywordUntilEOT{Target: id, Keywords: []string{"trample"}, Label: "Spry and Mighty — trample until end of turn"}).Apply(ctx); err != nil {
+		if err := (effects.GrantKeywordUntilEOT{Target: id, Keywords: []string{"trample"}, Label: "Spry and Mighty — trample until end of turn"}).Apply(ctx.AsGroupMember()); err != nil {
 			return err
 		}
 	}

@@ -37,7 +37,7 @@ func init() {
 					ids = append(ids, c.InstanceID)
 				}
 			}
-			return effects.DoesntUntapNextUntapStep{Targets: ids, Label: "Spore Cloud — doesn't untap during its controller's next untap step"}.Apply(ctx)
+			return effects.DoesntUntapNextUntapStep{Targets: ids, Label: "Spore Cloud — doesn't untap during its controller's next untap step"}.Apply(ctx.AsGroupMember())
 		},
 	})
 }

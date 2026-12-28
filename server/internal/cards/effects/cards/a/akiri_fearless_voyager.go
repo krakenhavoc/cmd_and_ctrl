@@ -86,13 +86,13 @@ var akiriUnattach = effects.RegisterPermanentsPick("prompt-run/akiri-fearless-vo
 		if err := ctx.Game.UnattachForEffect(ids[0]); err != nil {
 			return err
 		}
-		if err := (effects.TapTarget{Target: host}).Apply(ctx); err != nil {
+		if err := (effects.TapTarget{Target: host}).Apply(ctx.AsGroupMember()); err != nil {
 			return err
 		}
 		return effects.GrantKeywordUntilEOT{
 			Target:   host,
 			Keywords: []string{"indestructible"},
 			Label:    "Akiri, Fearless Voyager — indestructible until end of turn",
-		}.Apply(ctx)
+		}.Apply(ctx.AsGroupMember())
 	},
 })

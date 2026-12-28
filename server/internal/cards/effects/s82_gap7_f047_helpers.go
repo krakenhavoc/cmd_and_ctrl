@@ -47,7 +47,7 @@ func RemoveACounterOrSacrificeThis(name, pickKey, kindKey string) Effect {
 		case 0:
 			return SacrificeThisIfStillThere(ctx)
 		case 1:
-			return AddCounter{Target: id, Kind: kinds[0], N: -1}.Apply(ctx)
+			return AddCounter{Target: id, Kind: kinds[0], N: -1}.Apply(ctx.AsGroupMember())
 		}
 		options := make([]game.ChoiceOption, 0, len(kinds))
 		for _, k := range kinds {

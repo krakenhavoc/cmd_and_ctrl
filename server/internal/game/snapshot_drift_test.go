@@ -414,6 +414,7 @@ var gameFields = plan(
 	"trialLogLent", dropped, "not game state: set while a throwaway trial clone borrows the event log's spare capacity, returned before the read or write that lent it ends (#7282)",
 	"simulating", dropped, "not game state: set only on the throwaway copy land_destruction.go resolves a spell on (#6225), never on a live game",
 	"simultaneousExit", dropped, "per-sweep scope, defer-cleared; a snapshot is never taken mid-wipe, so it is always empty between mutations",
+	"payingAttackCost", rebuilt, "false outside the synchronous payment of a cost to attack (#9439); no snapshot can be taken inside it",
 	"phasingOut", dropped, "written and cleared inside one phaseOutLocked call (#6201); always empty between mutations",
 	// ADR 0107 §1: the state-trigger check's hold count and re-entrancy
 	// guard. Both are defer-cleared inside one mutation.
@@ -1220,6 +1221,10 @@ var stackItemFields = plan(
 	"KeywordDivision", carried, "",
 	// #2055: which opponent chose each "of an opponent's choice" clause.
 	"TargetChoosers", carried, "",
+	// The object each card target was as it was chosen.
+	"TargetObjects", carried, "",
+	// The targets that were illegal as the ability began to resolve.
+	"IllegalTargets", carried, "",
 	// #5771: the opponent who chose an "An opponent chooses one" mode.
 	"ModeChooser", carried, "",
 	"HoldPriority", carried, "",

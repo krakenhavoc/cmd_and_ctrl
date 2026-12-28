@@ -46,7 +46,7 @@ func init() {
 				Of:       targets[0].ID,
 				Duration: effects.CopyIndefinite,
 				Label:    "Mirrorform — becomes a copy",
-			}.Apply(ctx)
+			}.Apply(ctx.AsGroupMember())
 		},
 	})
 }

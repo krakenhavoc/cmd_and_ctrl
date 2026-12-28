@@ -162,7 +162,6 @@ func turnSkipOfferAnswered(g *Game, r ConfirmAnswer) error {
 	if g.chooseNextTurnExceptLocked(declined) {
 		return nil
 	}
-	g.runStepEntryHooksLocked()
-	g.runStateChecksLocked()
+	g.beginStepLocked()
 	return nil
 }

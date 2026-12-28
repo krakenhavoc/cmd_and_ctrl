@@ -743,7 +743,7 @@ func BuildTokenDef(t TokenTemplate) *game.CardDef {
 		Triggered:     t.Triggered,
 		Static:        t.Static,
 		Targets:       t.Enchant,
-		Replacements:  t.Replacements,
+		Replacements:  game.WithPreventionReach(t.Replacements),
 		CostModifiers: t.CostModifiers,
 		BlockRules:    t.BlockRules,
 		AttackLimits:  t.AttackLimits,

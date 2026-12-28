@@ -490,6 +490,13 @@ type CardFlowConfig struct {
 	// (search_order.go, #8264). Off (the baseline) they are the first
 	// twelve in reveal order.
 	LookOrderByPick bool
+	// ScryKeepsByRank ranks the cards a scry or a surveil shows by the
+	// price of keeping each, so the enumerator also offers "keep the k
+	// best, best first, the rest away" for each k, and prices the kept
+	// order by the card drawn next (scry_rank.go, #9141). Off (the
+	// baseline) a scry keeps its cards in the order seen and sends at
+	// most one of three or more away.
+	ScryKeepsByRank bool
 	// LookPickDrawPunish charges a draw spell taken from a look into the
 	// bot's hand for the life its draws cost while an opponent's
 	// permanent punishes each draw (library_pick.go, #8264).
@@ -534,6 +541,14 @@ type CardFlowConfig struct {
 	// won. On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-lookattopflat`.
 	PriceLookAtTop bool
+	// TopReadsMiracle prices a card the bot leaves on top of its own
+	// library at its miracle cost when that is cheaper (miracle_top.go,
+	// #9590): the printed cost on its decklist, or one a permanent it
+	// controls grants (Aminatou, Veil Piercer's enchantments). Off, a
+	// miracle card is priced at its mana cost, so Aminatou's surveil kept
+	// a Plains on top of Athreos. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:TopReadsMiracle`.
+	TopReadsMiracle bool
 	// PutSeesZeroBody prices a creature card put from hand onto the
 	// battlefield whose body is all X counters (Walking Ballista) as the
 	// card lost, since it enters as a 0/0 and dies (puts.go, judged32:
@@ -595,6 +610,8 @@ func cardFlowDefaults(c *CardFlowConfig) {
 	c.SearchOrderByPick = true
 	// #8264: and a look that takes two, with its draws' life charged.
 	c.LookOrderByPick = true
+	// #9141: and a scry keeps its best card on top.
+	c.ScryKeepsByRank = true
 	c.LookPickDrawPunish = true
 	// #8393: Mystic Forge's top-of-library casts.
 	c.PriceTopOfLibraryPlay = true
@@ -734,6 +751,7 @@ func cardFlowDefaults(c *CardFlowConfig) {
 	c.KeepOrderedTop = true
 	// #3615 data52: a look_at_top order puts the best draw on top.
 	c.PriceLookAtTop = true
+	c.TopReadsMiracle = true
 	// judged32: a Ballista put from hand dies as a 0/0 (puts.go).
 	c.PutSeesZeroBody = true
 	// judged44: a row that exiles its own source pays for it.
@@ -758,6 +776,7 @@ func cardFlowBaseline(c *CardFlowConfig) {
 	c.PriceLibraryExileCost = false
 	c.SearchOrderByPick = false
 	c.LookOrderByPick = false
+	c.ScryKeepsByRank = false
 	c.LookPickDrawPunish = false
 	c.PriceTopOfLibraryPlay = false
 	// #2680 and #2678: puts from hand, own-permanent picks and extra
@@ -832,6 +851,7 @@ func cardFlowBaseline(c *CardFlowConfig) {
 	c.OpponentTopWorst = false
 	c.KeepOrderedTop = false
 	c.PriceLookAtTop = false
+	c.TopReadsMiracle = false
 	c.PutSeesZeroBody = false
 	c.ChargeExileSelf = false
 	c.SurveilGrowsBoard = false

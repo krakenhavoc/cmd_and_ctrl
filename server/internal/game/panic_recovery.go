@@ -33,6 +33,7 @@ func (g *Game) RestoreAfterPanic(src *Game) {
 	g.mixedEntry = uuid.Nil
 	g.loopReplaying = false
 	g.simultaneousExit = nil
+	g.payingAttackCost = false
 	g.phasingOut = nil
 	g.stateTriggerHold = 0
 	g.stateTriggerChecking = false

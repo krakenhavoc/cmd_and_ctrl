@@ -21,6 +21,9 @@ func init() {
 			effects.Targeting(effects.WheneverYouCrankThis("Genetic Recombinator", func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				for _, t := range ctx.ClauseTargets(0) {
+					if !ctx.IsTargetLegal(t) {
+						continue
+					}
 					if err := (effects.BoostUntilEOT{Target: t.ID, Power: 2, Toughness: 2, Label: "Genetic Recombinator — +2/+2"}).Apply(ctx); err != nil {
 						return err
 					}

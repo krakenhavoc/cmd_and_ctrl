@@ -2070,6 +2070,16 @@ type ReplacementEffect struct {
 	// or reduces the damage without declaring this or RedirectsDamage.
 	Prevention bool
 
+	// PreventionNames declares, for a Prevention static on a card, what
+	// its text names: the source of the damage, who is dealt it, both,
+	// neither, or either (CR 801.13b, #9147). At an Emperor table the
+	// catalog's rows are held to their controller's range of influence
+	// by it (WithPreventionReach). Every catalog row with Prevention set
+	// declares one (TestPreventionStaticsDeclareWhatTheyName,
+	// cards/effects); PreventionNamesGated marks a row whose AppliesTo
+	// asks PreventionReachesForEffect itself (effects.PreventionStatic).
+	PreventionNames PreventionNames
+
 	// RedirectsDamage declares a REDIRECTION: a replacement that has
 	// damage "dealt instead" to another permanent or player (CR
 	// 614.1a). It is not a prevention effect (CR 615.12 does not stop

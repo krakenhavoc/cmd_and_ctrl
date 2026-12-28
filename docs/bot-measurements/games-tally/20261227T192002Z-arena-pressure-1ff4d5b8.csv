@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-27T19:20:02Z,arena-pressure,feat/bot-r11-em8-1@4b683c276735,emperor,6,12,0,heuristic heuristic heuristic heuristic-without:EmperorAware heuristic-without:EmperorAware heuristic-without:EmperorAware

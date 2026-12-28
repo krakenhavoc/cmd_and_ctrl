@@ -29,10 +29,13 @@ func init() {
 		ManaAbilities: []effects.ManaAbility{{
 			Cost:  effects.ManaAbilityCost{Tap: true},
 			Label: "Add {C} for each Locus on the battlefield",
-			ProducedAmount: func(g *game.Game, _, source uuid.UUID) game.ManaAmount {
+			ProducedAmount: func(g *game.Game, controller, source uuid.UUID) game.ManaAmount {
 				locus := g.TextReaderOfForEffect(source).TextSubtype("Locus")
 				n := 0
 				for _, c := range g.BattlefieldCardsForEffect() {
+					if !g.SeesForEffect(controller, &c) {
+						continue
+					}
 					if c.HasSubtype(locus) {
 						n++
 					}

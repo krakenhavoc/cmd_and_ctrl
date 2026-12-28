@@ -317,8 +317,6 @@ func TestFinB9ZidaneStealsUntapsAndGrantsLifelinkAndHaste(t *testing.T) {
 		t.Error("missing lifelink or haste")
 	}
 	// An opponent taking something from you makes a Treasure.
-	zid := effectstest.B12Push(g, me.ID, "Zidane, Tantalus Thief", "Legendary Creature — Human Mutant Scout", finB9ZidaneOracle, 3, 3)
-	_ = zid
 	mine := effectstest.B12Creature(g, me.ID, "Bear", "Creature — Bear", 2, 2)
 	before := effectstest.OnBattlefieldNamed(g, "Treasure")
 	effectstest.StealForTest(t, g, mine, opp.ID)

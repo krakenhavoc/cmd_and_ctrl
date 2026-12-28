@@ -165,6 +165,9 @@ type Policy struct {
 	// turns a key spell waited on them (Config.WaryOfOpenCounters,
 	// counter_wary.go).
 	counterSeen *counterMemo
+	// trickSeen is the combat tricks each seat has shown this game
+	// (Config.AttackTrickSeen, attack_trick_seen.go, #9545).
+	trickSeen *trickMemo
 	// secondCasts is the casts of second-cast win cards each seat has
 	// made this game (Config.PriceAltWins, alt_win.go, #8277).
 	secondCasts *secondCastMemo
@@ -212,6 +215,7 @@ func (p *Policy) Reset() {
 	p.enterSeen, p.enterGame = nil, ""
 	p.doomWitness = nil
 	p.counterSeen = nil
+	p.trickSeen = nil
 	p.secondCasts = nil
 }
 
@@ -249,6 +253,9 @@ type state struct {
 	// pending choice, whose every answer is a pick: no hold is on offer
 	// (rock_removal_turns.go, #8103).
 	choiceWindow bool
+	// counterHosts is the +1/+1 counter gains decideChoice's answers share
+	// (counter_host_memo.go, #9703). Nil outside it.
+	counterHosts *counterHostMemo
 	// enterSeen is Policy.enterSeen as this decision began: the
 	// creature_enters damage a card name's rows declared when last seen
 	// this game (#6923, mass_return.go). Read only.
@@ -275,6 +282,13 @@ type state struct {
 	// ownLib is the bot's library as its own decklist reads it, or nil
 	// (Config.DrawsReadOwnLibrary, own_library.go, ADR 0247 §2).
 	ownLib *ownLibrary
+	// miracles is the printed miracle cost of each card of the bot's
+	// own decklist that has one, by name, and miracleBy what the deck's
+	// own granters would make each cost (aiseat.DeckCard.Miracle and
+	// MiracleBy, #9590); nil when the policy was not told this seat's
+	// deck.
+	miracles  map[string]string
+	miracleBy map[string]map[string]string
 	// drawsPerTurn is nextTurnCards, the cards the bot draws a turn
 	// (#7633, draw_punisher_lethal.go).
 	drawsPerTurn float64
@@ -451,6 +465,10 @@ type state struct {
 	// while cantBlockValue prices a "can't block this turn" (#4977,
 	// cant_block.go). Nil everywhere else.
 	noBlock map[string]bool
+	// noTrick, while an opened attack is priced (cantBlockGain), leaves
+	// Config.AttackTrickRisk's guessed pump out of the swing
+	// (attack_trick.go): taking a blocker away does not answer a trick.
+	noTrick bool
 	// crackMemory is answeredCrackKills' memory (#7962,
 	// crack_answered.go's crackMemoState).
 	crackMemory *crackMemoState
@@ -889,6 +907,9 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	st.pastTriggers = pastTriggers(v, st.myTurn, st.step, p.cfg.WaitPastGoadEnds)
 	p.noteLibrary(st)
 	st.ownLib = p.ownLibraryFor(st)
+	if p.ownNames != nil && p.ownDeckSeat == st.me {
+		st.miracles, st.miracleBy = p.ownNames.miracles, p.ownNames.miracleBy
+	}
 	st.drawsPerTurn = p.nextTurnCards(st)
 	p.noteEnterPayoffs(st)
 	p.noteSecondCasts(st)
@@ -1038,6 +1059,7 @@ func (p *Policy) decideAll(ctx context.Context, in aiseat.Input) (aiseat.Decisio
 	p.shareHasteRuns(st, in.Seat)
 	p.noteDoomWitness(st)
 	p.noteCounters(st)
+	p.noteTricks(st)
 
 	// Windows where the enumerator offers one family of moves and
 	// nothing else. Each is answered on its own terms.

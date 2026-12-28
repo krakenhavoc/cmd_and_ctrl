@@ -110,5 +110,5 @@ func titanOfIndustryShield(ctx *Context, picked game.PromptedPicks) error {
 	if len(cards) != 1 {
 		return nil
 	}
-	return AddCounter{Target: cards[0], Kind: game.CounterShield, N: 1}.Apply(ctx)
+	return AddCounter{Target: cards[0], Kind: game.CounterShield, N: 1}.Apply(ctx.AsGroupMember())
 }

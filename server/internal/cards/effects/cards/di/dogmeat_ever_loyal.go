@@ -36,7 +36,7 @@ func init() {
 					return false
 				}
 				c, ok := g.LookupCardForEffect(ev.CardID)
-				return ok && c.IsCreature() && (effects.B18AurasAttachedTo(g, c.InstanceID) > 0 || effects.IsEquippedCreature(g, c))
+				return ok && c.IsCreature() && (effects.B18AurasAttachedTo(g, source.Controller, c.InstanceID) > 0 || effects.IsEquippedCreature(g, c))
 			}, "Dogmeat — create a Junk token", effects.Do(effects.CreateToken{Template: effects.JunkToken(), N: 1})),
 		},
 	})

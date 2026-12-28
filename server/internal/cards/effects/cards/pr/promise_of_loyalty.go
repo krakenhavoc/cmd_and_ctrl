@@ -107,7 +107,7 @@ func promiseOfLoyaltyApply(ctx *effects.Context, chosen []uuid.UUID) error {
 		if !effects.OnBattlefield(g, id) {
 			continue
 		}
-		if err := effects.CounterThenWhileItHasIt(ctx, id, "vow",
+		if err := effects.CounterThenWhileItHasIt(ctx.AsGroupMember(), id, "vow",
 			"Promise of Loyalty — can't attack its caster or their planeswalkers while it has a vow counter",
 			game.CantAttackPlayerMod(caster)); err != nil {
 			return err

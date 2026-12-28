@@ -29,12 +29,12 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.InterveningIfYou("a player controls more Wizards than each other player",
-				func(g *game.Game, _ uuid.UUID) bool {
-					return effects.PlayerWithMostPermanentsOfType(g, "Wizard") != uuid.Nil
+				func(g *game.Game, controller uuid.UUID) bool {
+					return effects.PlayerWithMostPermanentsOfType(g, controller, "Wizard") != uuid.Nil
 				},
 				effects.AtYourUpkeep("Thoughtbound Primoc — the player who controls the most Wizards gains control of it",
 					func(g *game.Game, item *game.StackItem) error {
-						winner := effects.PlayerWithMostPermanentsOfType(g, "Wizard")
+						winner := effects.PlayerWithMostPermanentsOfType(g, item.Controller, "Wizard")
 						if winner == uuid.Nil || effects.SourceIsNewObject(g, item) || !effects.OnBattlefield(g, item.SourceCardID) {
 							return nil
 						}

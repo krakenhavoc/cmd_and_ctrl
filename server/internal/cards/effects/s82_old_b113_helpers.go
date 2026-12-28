@@ -75,7 +75,7 @@ func S82OldB113CounterOnEachWithKeyword(keyword string) Effect {
 	return func(g *game.Game, item *game.StackItem) error {
 		ctx := NewContext(g, item)
 		for _, c := range MatchingBattlefield(ctx, And(YouControl(), Creature(), HasKeyword(keyword))) {
-			if err := (AddCounter{Target: c.InstanceID, Kind: game.CounterPlusOne, N: 1}).Apply(ctx); err != nil {
+			if err := (AddCounter{Target: c.InstanceID, Kind: game.CounterPlusOne, N: 1}).Apply(ctx.AsGroupMember()); err != nil {
 				return err
 			}
 		}

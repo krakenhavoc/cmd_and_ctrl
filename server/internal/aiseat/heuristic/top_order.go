@@ -28,6 +28,11 @@ func (p *Policy) topStrandsLand(st *state, order []string, lookup func(string) *
 	if first == nil || isLand(first) || manaValue(first.ManaCost, 0) <= st.manaSources() {
 		return false
 	}
+	if p.cfg.TopReadsMiracle && st.miracleWithin(first, st.manaSources()) {
+		// #9590: drawn first, it is cast for its miracle cost
+		// (miracle_top.go).
+		return false
+	}
 	if !slices.ContainsFunc(order[1:], func(id string) bool {
 		c := lookup(id)
 		return c != nil && isLand(c)

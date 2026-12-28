@@ -22,8 +22,8 @@ func init() {
 		Name:         "Ignition Team",
 		Completeness: effects.CompletenessFull,
 		Replacements: []game.ReplacementEffect{
-			effects.B19EntersWithCountersCounted(game.CounterPlusOne, func(g *game.Game, _ *game.Card) int {
-				return effects.S82OldB365TappedLands(g)
+			effects.B19EntersWithCountersCounted(game.CounterPlusOne, func(g *game.Game, src *game.Card) int {
+				return effects.S82OldB365TappedLands(g, src.Controller)
 			}, "Ignition Team enters with X +1/+1 counters, X the number of tapped lands on the battlefield"),
 		},
 		Activated: []effects.ActivatedAbility{{

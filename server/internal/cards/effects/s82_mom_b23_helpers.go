@@ -34,7 +34,7 @@ func PutPlusOneCounterOnEach(ctx *Context, match CardPredicate) error {
 	var ids = make([]game.Card, 0)
 	ids = append(ids, MatchingBattlefield(ctx, match)...)
 	for _, c := range ids {
-		if err := (AddCounter{Target: c.InstanceID, Kind: "+1/+1", N: 1}).Apply(ctx); err != nil {
+		if err := (AddCounter{Target: c.InstanceID, Kind: "+1/+1", N: 1}).Apply(ctx.AsGroupMember()); err != nil {
 			return err
 		}
 	}

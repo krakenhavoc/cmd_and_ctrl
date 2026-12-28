@@ -145,7 +145,12 @@ func TestDamageRewardRowsStillAskWhereTheOrderShows8848(t *testing.T) {
 		// One trigger for every opponent hit (#9065), which no step says yet.
 		{name: "Breeches is not described", row: "Breeches, Brazen Plunderer", with: "Slith Strider"},
 		{name: "Crasher with an entry watcher", row: t8848Crasher, with: "Slith Strider", mine: []string{"Soul Warden"}},
-		{name: "Crasher's token can die on entry beside a death watcher", row: t8848Crasher, with: "Slith Strider", theirs: []string{"Night of Souls' Betrayal", "Blood Artist"}},
+		{name: "Crasher's token can die on entry beside a death watcher", row: t8848Crasher, with: "Slith Strider", theirs: []string{"Night of Souls' Betrayal", "Blood Artist"}, more: func(g *game.Game, _, _ *game.Player) {
+			// Big enough to live under the enchantment (CR 704.5f).
+			for i := range g.Battlefield.Cards {
+				g.Battlefield.Cards[i].Power, g.Battlefield.Cards[i].Toughness = 3, 3
+			}
+		}},
 		{name: "Teller's Rogue can die on entry beside a death watcher", row: t8848Teller, with: "Slith Strider", theirs: []string{"Night of Souls' Betrayal", "Blood Artist"}},
 		{name: "Ink-Eyes beside a draw", row: t8848InkEyes, with: "Soulknife Spy"},
 		{name: "Ink-Eyes with an entry watcher", row: t8848InkEyes, with: "Slith Strider", mine: []string{"Soul Warden"}},

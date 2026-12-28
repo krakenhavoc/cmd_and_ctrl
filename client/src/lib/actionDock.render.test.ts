@@ -132,6 +132,27 @@ function buttonsNamed(root: ParentNode, name: string): HTMLButtonElement[] {
 
 // ADR 0211 §6: a warned game's frame carries idle_close_at, and the dock
 // shows one line over its top edge until a move clears it.
+// #9633: over the board, this line covered an opponent.
+describe("the playing-as line", () => {
+  it("is a row of the dock with its toggle, for a seated player", () => {
+    let toggled = 0;
+    const line = {
+      kind: "playing",
+      text: "Choosing Bob's attackers",
+      source: "Master Warcraft",
+      toggle: { label: "View my board" },
+    };
+    const d = mountDock({ playingAs: { line, onToggle: () => toggled++ } });
+    const row = d.q('.action-dock [aria-label="player control"]')!;
+    expect(row.textContent).toContain("Choosing Bob's attackers");
+    expect(row.textContent).toContain("Master Warcraft");
+    click(row.querySelector("button")!);
+    expect(toggled).toBe(1);
+    d.setProps({ playingAs: null } as never);
+    expect(d.q('[aria-label="player control"]')).toBeNull();
+  });
+});
+
 describe("the idle-close notice", () => {
   const closes = new Date(Date.now() + 12 * 3_600_000).toISOString();
 

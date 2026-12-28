@@ -85,11 +85,13 @@
   import { PASSES_ELSEWHERE_TEXT, PASSES_ELSEWHERE_TITLE } from "../../seatUse";
   import { settings } from "../../settings";
   import { ariaKeyshortcuts, effectiveBindings, formatChord, isMacLike } from "../../shortcuts";
+  import type { PlayingAsBannerModel } from "../../playingAs";
   import { passHint, primaryKind, primaryTitle, type PrimaryKind } from "../../dockHint";
   import { tableHeld, tableWaitLine } from "../../tableWait";
   import { L } from "../../labels";
   import LoopControl from "./LoopControl.svelte";
   import HandoffChip from "./HandoffChip.svelte";
+  import PlayingAsBanner from "./PlayingAsBanner.svelte";
   import IdleCloseNotice from "./IdleCloseNotice.svelte";
   import type { LoopDockProps } from "../../loopShortcut";
   import type { OutsideDock } from "../../outsideRight";
@@ -161,6 +163,10 @@
     // viewer plays for another seat. Drawn as a small chip over the dock's
     // top edge; absent or null, none. Game.svelte builds it.
     handoff?: { whose: string; onJump: () => void } | null;
+    // ADR 0167 §9: "Playing as Bob" and its toggle, or who controls or
+    // chooses for whom. Here and not over the board, where it covered an
+    // opponent (#9633). Game.svelte builds it; absent or null, none.
+    playingAs?: { line: PlayingAsBannerModel; onToggle: () => void } | null;
     // ADR 0216 §10: the planar die at a Planechase table, CR 901.9's
     // special action with its cost. Game.svelte builds it from the
     // server's legal move (lib/planarDie.ts); absent or null at any
@@ -196,6 +202,7 @@
     outside,
     viewerID = null,
     handoff = null,
+    playingAs = null,
     planarDie = null,
   }: Props = $props();
 
@@ -681,6 +688,15 @@
       {trackOpen ? "▾" : "▴"}
     </button>
   </div>
+
+  {#if playingAs}
+    <PlayingAsBanner
+      line={playingAs.line}
+      seats={view.seats}
+      onToggle={playingAs.onToggle}
+      docked
+    />
+  {/if}
 
   <!-- One row, always present, so a hint coming and going does not
        resize the dock and reflow the self panel under the pointer. -->

@@ -277,7 +277,7 @@ func buildEmblemDef(e EmblemSpec) *game.CardDef {
 		// #2528: standing permissions an emblem grants its owner.
 		CastPermissions: standingCastPermissions(e.CastPermissions),
 		// #4192: read through CatalogReplacements by the gather's emblem walk.
-		Replacements:            e.Replacements,
+		Replacements:            game.WithPreventionReach(e.Replacements),
 		GameActionReplacements:  e.GameActionReplacements,
 		HandsRevealed:           e.HandsRevealed,
 		HandSize:                e.HandSize,

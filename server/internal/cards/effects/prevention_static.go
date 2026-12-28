@@ -184,10 +184,11 @@ func PreventAllDamageDealtTo(p PreventionStatic) game.ReplacementEffect {
 		panic("effects: PreventAllDamageDealtTo with a Then: use PreventDamageDealtTo")
 	}
 	return game.ReplacementEffect{
-		Watches:     []game.EventKind{game.EventDealDamage},
-		Prevention:  true, // CR 615.1a — "prevent"; CR 615.12 reads it
-		PreventsAll: true,
-		DamageLeft:  damageLeft(0),
+		Watches:         []game.EventKind{game.EventDealDamage},
+		Prevention:      true,                      // CR 615.1a — "prevent"; CR 615.12 reads it
+		PreventionNames: game.PreventionNamesGated, // CR 801.13b
+		PreventsAll:     true,
+		DamageLeft:      damageLeft(0),
 		AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
 			return src != nil && p.applies(ev, g, src)
 		},
@@ -215,10 +216,11 @@ func (p PreventionStatic) rowLabel() string {
 
 func (p PreventionStatic) replacement(per game.PreventionUnit) game.ReplacementEffect {
 	return game.ReplacementEffect{
-		Watches:     []game.EventKind{game.EventDealDamage},
-		Prevention:  true, // CR 615.1a — "prevent"; CR 615.12 reads it
-		PreventsAll: p.ThenIsFixed,
-		DamageLeft:  damageLeft(0),
+		Watches:         []game.EventKind{game.EventDealDamage},
+		Prevention:      true,                      // CR 615.1a — "prevent"; CR 615.12 reads it
+		PreventionNames: game.PreventionNamesGated, // CR 801.13b
+		PreventsAll:     p.ThenIsFixed,
+		DamageLeft:      damageLeft(0),
 		AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
 			return src != nil && p.applies(ev, g, src)
 		},

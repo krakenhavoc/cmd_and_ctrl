@@ -117,7 +117,7 @@ func sensationalPicked(ctx *effects.Context, r game.CardsChosen) error {
 		return sensationalDraw(ctx, removed)
 	}
 	if c, ok := ctx.Game.LookupCardForEffect(r.Picked[0]); ok && c.Counters[game.CounterStun] > 0 {
-		if err := (effects.AddCounter{Target: r.Picked[0], Kind: game.CounterStun, N: -1}).Apply(ctx); err != nil {
+		if err := (effects.AddCounter{Target: r.Picked[0], Kind: game.CounterStun, N: -1}).Apply(ctx.AsGroupMember()); err != nil {
 			return err
 		}
 		removed++

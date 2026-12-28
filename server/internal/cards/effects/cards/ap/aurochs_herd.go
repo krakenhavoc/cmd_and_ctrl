@@ -48,6 +48,9 @@ func init() {
 					sub := ctx.TextSubtype("Aurochs")
 					n := 0
 					for _, c := range g.BattlefieldCardsForEffect() {
+						if !g.SeesForEffect(item.Controller, &c) {
+							continue
+						}
 						if c.InstanceID != item.SourceCardID && c.AttackingTarget != uuid.Nil && c.HasSubtype(sub) {
 							n++
 						}

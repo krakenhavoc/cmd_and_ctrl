@@ -110,6 +110,9 @@ func TrekB46AttackingNonFaerieCreatures(g *game.Game, source *game.Card) int {
 	faerie := source.TextSubtype("Faerie")
 	n := 0
 	for _, c := range g.BattlefieldCardsForEffect() {
+		if !g.SeesForEffect(source.Controller, &c) {
+			continue
+		}
 		if c.IsCreature() && c.AttackingTarget != uuid.Nil && !c.HasSubtype(faerie) {
 			n++
 		}

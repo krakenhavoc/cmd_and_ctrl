@@ -30,9 +30,12 @@ func S82OldB523SpellTargetsYou() CardPredicate {
 // S82OldB523CreaturesOnTheBattlefield counts every creature on the battlefield,
 // whoever controls it (Altar Golem). It reads the cards' types directly so a
 // layer pass can call it.
-func S82OldB523CreaturesOnTheBattlefield(g *game.Game) int {
+func S82OldB523CreaturesOnTheBattlefield(g *game.Game, viewer uuid.UUID) int {
 	n := 0
 	for i := range g.Battlefield.Cards {
+		if !g.SeesForEffect(viewer, &g.Battlefield.Cards[i]) {
+			continue
+		}
 		if g.Battlefield.Cards[i].IsCreature() {
 			n++
 		}

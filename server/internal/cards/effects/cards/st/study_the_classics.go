@@ -30,7 +30,7 @@ func init() {
 		OracleID:     "bfff503e-3d16-436c-afe5-ec6a03794725",
 		Name:         "Study the Classics",
 		Completeness: effects.CompletenessFull,
-		Targets:      effects.TargetCreature("target creature"),
+		Targets:      effects.Beneficial(effects.TargetCreature("target creature")),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)
 			if !ok {

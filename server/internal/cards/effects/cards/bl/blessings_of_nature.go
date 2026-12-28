@@ -26,7 +26,7 @@ func init() {
 		Purpose:          game.Purpose{EmptyWhen: game.EmptyWithoutTargets},
 		Completeness:     effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{effects.Miracle("{G}")},
-		Targets:          effects.TargetCreature("any number of target creatures").WithCount(0, 0).Dividing(effects.Divide(4)),
+		Targets:          effects.Beneficial(effects.TargetCreature("any number of target creatures")).WithCount(0, 0).Dividing(effects.Divide(4)),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.PutDividedCounters(ctx, game.CounterPlusOne)
 		},

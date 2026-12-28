@@ -26,7 +26,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("Put a +1/+1 counter on target creature.",
-				effects.TargetCreature("target creature"),
+				effects.Beneficial(effects.TargetCreature("target creature")),
 				effects.PlusOneCountersOnTheModesTarget(1)),
 			effects.ModeWithPurpose(effects.ModeDoing("Target creature gains indestructible until end of turn.",
 				effects.TargetCreature("target creature"),

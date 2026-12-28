@@ -12,13 +12,16 @@ import (
 // "gets +1/+1 for each Aura attached to it" (Gatherer of Graces). It walks the
 // battlefield directly, as IsEnchantedByAura does, so a layer-7 static can ask
 // it for its own permanent on every pass.
-func OldB572AurasAttachedTo(g *game.Game, id uuid.UUID) int {
+func OldB572AurasAttachedTo(g *game.Game, viewer, id uuid.UUID) int {
 	if g == nil || g.Battlefield == nil {
 		return 0
 	}
 	n := 0
 	for i := range g.Battlefield.Cards {
 		a := &g.Battlefield.Cards[i]
+		if !g.SeesForEffect(viewer, a) {
+			continue
+		}
 		if a.IsAttachedTo(id) && a.IsAura() {
 			n++
 		}

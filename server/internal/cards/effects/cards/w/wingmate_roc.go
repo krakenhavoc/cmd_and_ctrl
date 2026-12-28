@@ -35,7 +35,7 @@ func init() {
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("3/4 white Bird with flying"), N: 1}))),
 			effects.WheneverThisAttacks("Wingmate Roc — you gain 1 life for each attacking creature",
 				effects.Do(effects.GainLifeForEach{Name: "attacking creature", Count: func(ctx *effects.Context) int {
-					return effects.AttackingCreatureCount(ctx.Game)
+					return effects.AttackingCreatureCount(ctx.Game, ctx.Controller())
 				}})),
 		},
 	})

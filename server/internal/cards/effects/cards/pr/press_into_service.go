@@ -24,7 +24,7 @@ func init() {
 		Name:         "Press into Service",
 		Completeness: effects.CompletenessFull,
 		Targets: effects.Clauses(
-			effects.SupportTargets(2, false),
+			effects.Beneficial(effects.SupportTargets(2, false)),
 			effects.TargetCreature("target creature"),
 		),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

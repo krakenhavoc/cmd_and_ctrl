@@ -664,6 +664,11 @@ func (p *Policy) shieldHoldValue(st *state) (float64, float64) {
 	}
 	wipe, lethal := 0.0, 0.0
 	for _, o := range st.opps {
+		if p.cfg.ShieldHoldReadsSeenWipe {
+			// #9262 (seen_wipe.go): a wipe seen in that hand.
+			wipe = max(wipe, st.seenWipeHoldChance(o))
+			continue
+		}
 		if o.Hand >= holdWipeHand {
 			wipe = holdWipeChance
 		}

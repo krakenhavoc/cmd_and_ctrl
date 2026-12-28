@@ -1,6 +1,8 @@
 package cardsw
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -64,9 +66,12 @@ func init() {
 // whipgrassTaxGrant is the gained ability for one creature type.
 func whipgrassTaxGrant(tribe string) effects.AbilityGrant {
 	text := "This creature can't attack or block unless its controller pays {1} for each " + tribe + " on the battlefield."
-	count := func(g *game.Game) string {
+	count := func(g *game.Game, viewer uuid.UUID) string {
 		n := 0
 		for _, c := range g.BattlefieldCardsForEffect() {
+			if !g.SeesForEffect(viewer, &c) {
+				continue
+			}
 			if c.HasSubtype(tribe) {
 				n++
 			}
@@ -79,12 +84,12 @@ func whipgrassTaxGrant(tribe string) effects.AbilityGrant {
 			Label:      text,
 			OnAttacker: true,
 			AppliesTo:  effects.SelfAttacker,
-			ManaCost:   func(q game.AttackTaxQuery) string { return count(q.Game) },
+			ManaCost:   func(q game.AttackTaxQuery) string { return count(q.Game, q.Source.Controller) },
 		}},
 		BlockTaxes: []game.BlockTax{{
 			Label:     text,
 			AppliesTo: game.BlockedBySelf,
-			ManaCost:  func(q game.BlockTaxQuery) string { return count(q.Game) },
+			ManaCost:  func(q game.BlockTaxQuery) string { return count(q.Game, q.Source.Controller) },
 		}},
 		Text: text,
 	}

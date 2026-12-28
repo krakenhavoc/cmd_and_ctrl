@@ -61,13 +61,13 @@ func init() {
 				if !effects.OnBattlefield(ctx.Game, id) {
 					continue
 				}
-				if err := (effects.ExileTarget{Target: id}).Apply(ctx); err != nil {
+				if err := (effects.ExileTarget{Target: id}).Apply(ctx.AsGroupMember()); err != nil {
 					return err
 				}
 				if z := ctx.Game.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneExile {
 					continue
 				}
-				if err := (effects.AddCounter{Target: id, Kind: GapB85TakeoverCounter, N: 1}).Apply(ctx); err != nil {
+				if err := (effects.AddCounter{Target: id, Kind: GapB85TakeoverCounter, N: 1}).Apply(ctx.AsGroupMember()); err != nil {
 					return err
 				}
 			}

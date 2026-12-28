@@ -49,12 +49,12 @@ func init() {
 					Target:   c.InstanceID,
 					Duration: effects.DurationUntilEndOfTurn(ctx),
 					Label:    name + " — gain control until end of turn",
-				}).Apply(ctx); err != nil {
+				}).Apply(ctx.AsGroupMember()); err != nil {
 					return err
 				}
 			}
 			for _, c := range taken {
-				if err := (effects.UntapTarget{Target: c.InstanceID}).Apply(ctx); err != nil {
+				if err := (effects.UntapTarget{Target: c.InstanceID}).Apply(ctx.AsGroupMember()); err != nil {
 					return err
 				}
 			}
@@ -63,14 +63,14 @@ func init() {
 					Target:   c.InstanceID,
 					Keywords: []string{"haste"},
 					Label:    name + " — haste until end of turn",
-				}).Apply(ctx); err != nil {
+				}).Apply(ctx.AsGroupMember()); err != nil {
 					return err
 				}
 			}
 			ctx.Game.GrantCantAttackPlayerThisTurnForEffect(item.Controller, victim, game.CantAttackScope{},
 				name+" — you can't attack that player this turn", item.SourceCardID)
 			for _, c := range taken {
-				if err := (effects.CantBeSacrificedThisTurn{Target: c.InstanceID, Label: name + " — can't be sacrificed this turn"}).Apply(ctx); err != nil {
+				if err := (effects.CantBeSacrificedThisTurn{Target: c.InstanceID, Label: name + " — can't be sacrificed this turn"}).Apply(ctx.AsGroupMember()); err != nil {
 					return err
 				}
 			}

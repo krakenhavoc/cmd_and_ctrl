@@ -94,14 +94,14 @@ func shuttleTakeAndAttack(ctx *effects.Context, id, defender uuid.UUID) error {
 		Controller: me,
 		Duration:   effects.DurationUntilEndOfTurn(ctx),
 		Label:      "Midnight Crusader Shuttle — gain control",
-	}).Apply(ctx); err != nil {
+	}).Apply(ctx.AsGroupMember()); err != nil {
 		return err
 	}
 	ctx.Game.RecomputeLayersIfStaleLocked()
 	if c, ok := ctx.Game.LookupCardForEffect(id); !ok || c.Controller != me {
 		return nil
 	}
-	if err := (effects.TapTarget{Target: id}).Apply(ctx); err != nil {
+	if err := (effects.TapTarget{Target: id}).Apply(ctx.AsGroupMember()); err != nil {
 		return err
 	}
 	ctx.Game.PutOnBattlefieldAttackingForEffect(id, defender)

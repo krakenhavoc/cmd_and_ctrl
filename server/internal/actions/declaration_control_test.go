@@ -145,3 +145,74 @@ func TestDeclarationControlRoutesTheBlockDeclaration(t *testing.T) {
 		t.Error("Carol is still decided for after her declaration")
 	}
 }
+
+// #9440: at a Two-Headed Giant table Carol chooses for Alice and then for
+// her teammate Bob, and neither of them can answer for the other or
+// themselves until their own half.
+func TestDeclarationControlRoutesATeamsAttack(t *testing.T) {
+	g := game.NewGame()
+	for i := range 4 {
+		deck := []game.Card{game.NewCommander(fmt.Sprintf("Cmdr %d", i+1), uuid.Nil)}
+		for j := range 20 {
+			deck = append(deck, game.NewCard(fmt.Sprintf("Filler %d", j+1), uuid.Nil))
+		}
+		if _, err := g.AddPlayer(fmt.Sprintf("P%d", i+1), deck); err != nil {
+			t.Fatal(err)
+		}
+	}
+	on := true
+	if err := g.UpdateSettings(uuid.Nil, game.SettingsPatch{TwoHeadedGiant: &on}); err != nil {
+		t.Fatal(err)
+	}
+	if err := g.Start(rand.New(rand.NewPCG(1, 2))); err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range g.Seats {
+		if err := g.KeepHand(p.ID); err != nil {
+			t.Fatal(err)
+		}
+	}
+	alice, bob, carol, dave := g.Seats[0].ID, g.Seats[1].ID, g.Seats[2].ID, g.Seats[3].ID
+	g.WithWriteLock(func() {
+		g.BeginDeclarationControlForEffect(game.DeclarationControl{Declarer: carol, SourceName: "Master Warcraft", Attackers: true})
+	})
+	hers, his := pushCreature(t, g, g.Seats[0]), pushCreature(t, g, g.Seats[1])
+	advanceTo(t, g, game.StepDeclareAttackers)
+
+	declare := func(caller, player uuid.UUID, attacker string) error {
+		return Dispatch(g, Action{Type: TypeDeclareAttackers, Player: player, Caller: caller,
+			Params: params(t, map[string]any{"attackers": []map[string]string{{"attacker": attacker, "target": dave.String()}}})})
+	}
+	pass := func(caller, player uuid.UUID) error {
+		return Dispatch(g, Action{Type: TypePassPriority, Player: player, Caller: caller})
+	}
+	for _, step := range []struct {
+		player uuid.UUID
+		card   string
+	}{{alice, hers}, {bob, his}} {
+		if err := declare(step.player, step.player, step.card); err == nil {
+			t.Fatalf("%v declared for themselves while Carol chooses", step.player)
+		}
+		if err := declare(carol, step.player, step.card); err != nil {
+			t.Fatalf("Carol choosing for %v: %v", step.player, err)
+		}
+		if err := pass(step.player, step.player); !errors.Is(err, game.ErrPlayerControlled) {
+			t.Fatalf("%v finishing Carol's choice: %v, want ErrPlayerControlled", step.player, err)
+		}
+		if err := pass(carol, step.player); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := declare(alice, alice, hers); err != nil {
+		t.Fatalf("Alice confirming hers: %v", err)
+	}
+	if err := pass(carol, bob); err == nil {
+		t.Fatal("Carol passed Bob's half")
+	}
+	if err := declare(bob, bob, his); err != nil {
+		t.Fatalf("Bob confirming his: %v", err)
+	}
+	if h := g.AttackHandoff; h == nil || h.Stage != game.AttackHandoffChosen {
+		t.Fatalf("handoff = %+v, want chosen", h)
+	}
+}

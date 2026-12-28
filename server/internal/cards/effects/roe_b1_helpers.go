@@ -75,9 +75,10 @@ func RoeB1CreaturesYouControl(g *game.Game, source *game.Card) int {
 // replacement.
 func RoeB1PreventCombatDamageToThis(name string) game.ReplacementEffect {
 	return game.ReplacementEffect{
-		Watches:     []game.EventKind{game.EventDealDamage},
-		Prevention:  true,
-		PreventsAll: true,
+		Watches:         []game.EventKind{game.EventDealDamage},
+		Prevention:      true,
+		PreventionNames: game.PreventionNamesRecipient, // CR 801.13b
+		PreventsAll:     true,
 		AppliesTo: func(ev *game.ReplacementEvent, _ *game.Game, src *game.Card) bool {
 			return ev.Kind == game.RepEventDamage && ev.IsCombatDamage && ev.DamageTarget == src.InstanceID
 		},

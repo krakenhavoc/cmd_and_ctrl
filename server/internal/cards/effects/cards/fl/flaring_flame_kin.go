@@ -23,7 +23,7 @@ const flaringFlameKinGrant = "flaring-flame-kin/firebreathing"
 func init() {
 	const text = "{R}: This creature gets +1/+0 until end of turn."
 	enchanted := func(target *game.Card, g *game.Game, source *game.Card) bool {
-		return effects.SelfOnly(target, g, source) && effects.Cmdr2B19AurasAttachedTo(g, source.InstanceID) > 0
+		return effects.SelfOnly(target, g, source) && effects.Cmdr2B19AurasAttachedTo(g, source.Controller, source.InstanceID) > 0
 	}
 	effects.Register(effects.Spec{
 		OracleID:     "40832734-fa83-4c02-9fbf-4614ce2919b7",

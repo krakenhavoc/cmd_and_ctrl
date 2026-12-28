@@ -32,6 +32,9 @@ func init() {
 				word := source.TextSubtype("Sliver")
 				n := 0
 				for _, o := range g.BattlefieldCardsForEffect() {
+					if !g.SeesForEffect(source.Controller, &o) {
+						continue
+					}
 					if o.InstanceID != target.InstanceID && o.HasSubtype(word) {
 						n++
 					}

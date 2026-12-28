@@ -54,6 +54,9 @@ func CreaturesAttackingPlayer(g *game.Game, player uuid.UUID) int {
 	}
 	n := 0
 	for _, c := range g.BattlefieldCardsForEffect() {
+		if !g.SeesForEffect(player, &c) {
+			continue
+		}
 		if c.IsCreature() && c.AttackingTarget == player {
 			n++
 		}

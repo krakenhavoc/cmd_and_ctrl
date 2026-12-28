@@ -43,7 +43,7 @@ func init() {
 					Of:      model,
 					Except:  func(v *game.PrintedValues) { v.RemoveSupertype("Legendary") },
 					Label:   "Hall of Mirrors — becomes a copy of the chosen creature until end of turn, except it isn't legendary",
-				}.Apply(ctx)
+				}.Apply(ctx.AsGroupMember())
 			}), effects.TargetCreature("target creature you control", effects.YouControl())),
 		},
 	})

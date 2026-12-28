@@ -22,7 +22,7 @@ func init() {
 		Name:             "Travel Preparations",
 		Purpose:          game.Purpose{EmptyWhen: game.EmptyWithoutTargets},
 		Completeness:     effects.CompletenessFull,
-		Targets:          effects.TargetCreature("up to two target creatures").WithCount(0, 2),
+		Targets:          effects.Beneficial(effects.TargetCreature("up to two target creatures")).WithCount(0, 2),
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{1}{W}")},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

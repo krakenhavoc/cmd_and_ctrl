@@ -23,7 +23,7 @@ import (
 // No simplification.
 var eyeOfDoomCounters = effects.RunThen("prompt-run/eye-of-doom-counters", func(ctx *effects.Context, r game.RunDone) error {
 	for _, id := range r.Picks().Cards() {
-		if err := (effects.AddCounter{Target: id, Kind: "doom", N: 1}).Apply(ctx); err != nil {
+		if err := (effects.AddCounter{Target: id, Kind: "doom", N: 1}).Apply(ctx.AsGroupMember()); err != nil {
 			return err
 		}
 	}

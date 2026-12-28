@@ -107,7 +107,7 @@ func blessingOfFrostShare(ctx *effects.Context, creatures []uuid.UUID, remaining
 		return blessingOfFrostDrawForPower4(ctx)
 	case len(creatures) == 1:
 		if z := ctx.Game.FindCardZoneForEffect(creatures[0]); z != nil && z.Kind == game.ZoneBattlefield {
-			if err := (effects.AddCounter{Target: creatures[0], Kind: game.CounterPlusOne, N: remaining}).Apply(ctx); err != nil {
+			if err := (effects.AddCounter{Target: creatures[0], Kind: game.CounterPlusOne, N: remaining}).Apply(ctx.AsGroupMember()); err != nil {
 				return err
 			}
 		}

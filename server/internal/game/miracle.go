@@ -310,6 +310,32 @@ func (g *Game) grantedMiracleQuestionLocked(source *Card, ev Event) string {
 	return "Reveal " + card.Name + " for its miracle cost " + cost + "?"
 }
 
+// GrantedMiraclePriceForEffect is grantedMiraclePriceLocked for a bot
+// seat's own decklist (aiseat.OwnDeckOf, #9590): what the miracle a card
+// of the deck grants would cost another card of it in its owner's hand.
+// Caller must hold g.mu (a read snapshot is enough).
+func (g *Game) GrantedMiraclePriceForEffect(source *Card, playerID uuid.UUID, card Card) string {
+	return g.grantedMiraclePriceLocked(source, playerID, card)
+}
+
+// CardGrantsMiracle reports whether c's catalog row grants miracle to the
+// cards in its controller's hand (Aminatou, Veil Piercer), #9590.
+func CardGrantsMiracle(c *Card) bool {
+	if CatalogGrantedAlternativeCosts == nil || c == nil {
+		return false
+	}
+	key := catalogAbilityKeyOf(c)
+	if key == "" {
+		key = CatalogKey(*c)
+	}
+	for _, gr := range CatalogGrantedAlternativeCosts(key) {
+		if gr.Offer.Key == AltCostKeyGrantedMiracle {
+			return true
+		}
+	}
+	return false
+}
+
 // grantedMiraclePriceLocked is what `source`'s granted miracle costs for
 // `card` in `playerID`'s hand: the price it names, or the card's own mana
 // cost less the grant's reduction. "" when no grant of source's reaches the

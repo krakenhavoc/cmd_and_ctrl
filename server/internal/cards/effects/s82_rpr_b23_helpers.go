@@ -40,7 +40,7 @@ var RprB23SabertoothReturn = RegisterPermanentsPick("prompt-run/temur-sabertooth
 			if !OnBattlefield(ctx.Game, id) {
 				continue
 			}
-			return BounceToHand{Target: id, ThenTail: ctx.ItemTail(rprB23SabertoothGrant)}.Apply(ctx)
+			return BounceToHand{Target: id, ThenTail: ctx.ItemTail(rprB23SabertoothGrant)}.Apply(ctx.AsGroupMember())
 		}
 		return nil
 	},

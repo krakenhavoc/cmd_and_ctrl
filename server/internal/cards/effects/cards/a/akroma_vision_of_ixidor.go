@@ -78,7 +78,7 @@ func akromaVisionBoost(ctx *effects.Context) error {
 			Power:     n,
 			Toughness: n,
 			Label:     "Akroma, Vision of Ixidor — +1/+1 for each listed ability",
-		}).Apply(ctx); err != nil {
+		}).Apply(ctx.AsGroupMember()); err != nil {
 			return err
 		}
 	}

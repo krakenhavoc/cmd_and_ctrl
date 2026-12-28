@@ -119,8 +119,13 @@ func TestPickTargetDropsACandidateThatLeftWhileACommanderReturnIsAsked(t *testin
 	if asked != 2 {
 		t.Fatalf("pick_target prompts = %d, want the Priest's two", asked)
 	}
-	// What the prompt offers is what the dispatcher takes.
+	// #9496: the prompts wait for CR 903.9a's answer. Then what the prompt
+	// offers is what the dispatcher takes.
+	answerReturn(t, g, commander, me.ID, true)
 	p := findPickTarget(g, me.ID)
+	if hasTargetID(p.PickTargetCards, aura) {
+		t.Errorf("the Aura is offered once the question is answered: %v", p.PickTargetCards)
+	}
 	if err := g.ResolvePickTarget(p.ID, me.ID, TargetRef{Kind: TargetCard, ID: p.PickTargetCards[0]}); err != nil {
 		t.Fatalf("offered target %s was refused: %v", p.PickTargetCards[0], err)
 	}

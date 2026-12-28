@@ -27,7 +27,7 @@ import (
 func init() {
 	tier := func(label string, match func(n int) bool, power, toughness int, keywords ...string) []game.StaticAbility {
 		applies := func(target *game.Card, g *game.Game, source *game.Card) bool {
-			return effects.SelfOnly(target, g, source) && match(effects.Cmdr2B19AurasAttachedTo(g, source.InstanceID))
+			return effects.SelfOnly(target, g, source) && match(effects.Cmdr2B19AurasAttachedTo(g, source.Controller, source.InstanceID))
 		}
 		out := []game.StaticAbility{{
 			Label:     label,

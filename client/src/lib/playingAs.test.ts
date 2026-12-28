@@ -490,5 +490,13 @@ describe("a declaration chosen for another seat", () => {
       note: "Choose what each attacks, then confirm",
     });
     expect(playingAsBanner(half, CAROL, CAROL)!.text).toBe("Alice chose Bob's attackers");
+    // #9440: on a team, the player pointing their attackers now.
+    const mates = {
+      ...half,
+      seats: half.seats.map((s) => ({ ...s, team: s.id === ALICE ? 1 : 2 })),
+      turn: { ...half.turn, active_team: 2, priority_holder: 2 },
+    } as GameView;
+    expect(playingAsBanner(mates, CAROL, CAROL)!.text).toBe("Alice chose your attackers");
+    expect(playingAsBanner(mates, BOB, BOB)!.text).toBe("Alice chose Carol's attackers");
   });
 });

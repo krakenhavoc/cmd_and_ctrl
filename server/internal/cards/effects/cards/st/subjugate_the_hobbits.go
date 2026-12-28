@@ -30,7 +30,7 @@ func init() {
 					Target:   c.InstanceID,
 					Duration: game.IndefiniteDuration(),
 					Label:    "Subjugate the Hobbits — gain control (no stated duration)",
-				}).Apply(ctx); err != nil {
+				}).Apply(ctx.AsGroupMember()); err != nil {
 					return err
 				}
 			}

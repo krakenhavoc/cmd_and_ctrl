@@ -59,5 +59,5 @@ func lokiLordOfMisruleEffect(g *game.Game, item *game.StackItem) error {
 		Of:      chosen,
 		Except:  func(v *game.PrintedValues) { v.RemoveSupertype("Legendary") },
 		Label:   "Loki, Lord of Misrule — each other creature becomes a copy of the chosen creature until end of turn",
-	}.Apply(ctx)
+	}.Apply(ctx.AsGroupMember())
 }

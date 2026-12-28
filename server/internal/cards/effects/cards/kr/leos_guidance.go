@@ -24,7 +24,7 @@ func init() {
 		Name:         "Leo's Guidance",
 		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets, Answers: game.AnswerPump | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
-		Targets:      effects.TargetCreature("up to three target creatures").WithCount(0, 3),
+		Targets:      effects.Beneficial(effects.TargetCreature("up to three target creatures")).WithCount(0, 3),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {
 				return effects.PutPlusOneCounterOnEachLegalTarget(ctx.Game, ctx.Item)
