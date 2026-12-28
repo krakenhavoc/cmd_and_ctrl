@@ -49,6 +49,10 @@ nothing without a teammate.
   attacker's chance of getting through.
 - **Poison.** A team loses at fifteen poison counters, not ten (CR 810.8d), and
   the teammates' counters are one count (CR 810.10).
+- **"Each opponent loses N".** It takes 2N from the other team's one life, and
+  that team is one kill (`Config.TeamEachLoss`, `team_each_loss.go`, #9573).
+  `Config.TeamEachLossAtUs` reads the opponents' drains at the bot's team the
+  same way. [What changed](../bot-measurements/9573-each-opponent-loss-at-a-team.md).
 - **Focus.** Damage at either opponent is worth the same, so the threat scaling
   stops weighting one opponent over the other. Commander damage still counts per
   player (CR 903.10a), so a commander attacks the opponent it has already hit
