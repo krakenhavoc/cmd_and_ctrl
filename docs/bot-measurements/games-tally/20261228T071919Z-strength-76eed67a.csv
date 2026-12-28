@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-28T07:19:19Z,strength,feat/bot-r11-data140-1@8a659e1f4cdc,"m3c-graveyard-overdrive,dsc-endless-punishment,otc-most-wanted,mkc-deadly-disguise;m3c-graveyard-overdrive,m3c-creative-energy,otc-quick-draw,jund-landfall",4,48,0,heuristic vs heuristic-without:PlayerHarmOwnLossDeclared
