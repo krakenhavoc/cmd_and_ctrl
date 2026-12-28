@@ -538,6 +538,14 @@ type GeneralConfig struct {
 	// together (concede.go). On in DefaultConfig; off in BaselineConfig and
 	// the arena's `heuristic-without:ConcedeSparesTeammate`.
 	ConcedeSparesTeammate bool
+	// ConcedeReadsTurnStart judges each turn hopeless or not once, at the
+	// bot's first decision in it (concede.go, #9302). Judged at every
+	// decision, the card the bot draws for its turn reset the count
+	// before it could play it, so heads-up, where every other turn is the
+	// bot's own, three hopeless turns in a row never came. On in
+	// DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:ConcedeReadsTurnStart`.
+	ConcedeReadsTurnStart bool
 	// PriceLastingMarks prices a pick whose clause declares a lasting
 	// change (TargetPurpose.Lasting) as one that removes nothing: a harm
 	// (Bounty Board's bounty counter) at an opponent's permanent is worth
@@ -767,6 +775,8 @@ func generalDefaults(c *GeneralConfig) {
 	c.ConcedeOtherClocks = true
 	// A Two-Headed Giant concession is the teammate's loss too.
 	c.ConcedeSparesTeammate = true
+	// #9302: one judgement a turn, at its first decision.
+	c.ConcedeReadsTurnStart = true
 	// #7270: a free cast of an opponent's card is priced as the card.
 	c.CastSeesOpponentCards = true
 	// #7711: a spent enters row does not make an engine.
@@ -894,4 +904,5 @@ func generalBaseline(c *GeneralConfig) {
 	// #9306
 	c.ConcedeOtherClocks = false
 	c.ConcedeSparesTeammate = false
+	c.ConcedeReadsTurnStart = false
 }
