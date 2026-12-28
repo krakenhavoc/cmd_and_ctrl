@@ -17,7 +17,7 @@ func TestPickHost(t *testing.T) {
 		}
 		return s
 	}
-	out := func(i int) func([]hostSeat) { return func(s []hostSeat) { s[i].eliminated = true } }
+	out := func(i int) func([]hostSeat) { return func(s []hostSeat) { s[i].out = true } }
 
 	cases := []struct {
 		name       string

@@ -33,6 +33,7 @@
   import {
     LONG_PRESS_MS,
     LONG_PRESS_SLOP_PX,
+    isZoomKey,
     isZoomPinned,
     pinZoom,
     togglePinnedZoom,
@@ -1064,7 +1065,7 @@
   function handleKeydown(ev: KeyboardEvent): void {
     // #3338: Z reads the focused card, the keyboard's way to the zoom a
     // mouse gets by resting on it. Z again, Escape, or a click closes it.
-    if ((ev.key === "z" || ev.key === "Z") && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+    if (isZoomKey(ev)) {
       if (ev.target !== ev.currentTarget || showBack) return;
       ev.preventDefault();
       ev.stopPropagation();

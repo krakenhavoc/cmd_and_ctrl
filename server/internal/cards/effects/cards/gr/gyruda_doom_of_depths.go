@@ -18,12 +18,12 @@ import (
 //	 battlefield under your control."
 //
 // Every live seat mills four in APNAP order (CR 101.4), each mill settling
-// before the next, and the keyed tail is told every card that reached a
-// graveyard. Of those still in a graveyard the creature cards with an even
-// mana value (a card with no mana cost is 0, which is even, CR 202.3a; {X}
-// is 0 outside the stack, CR 202.3e) are offered in one prompt and the
-// controller must pick one, from any owner's graveyard; it enters under
-// their control. It is not a target. With none eligible nothing enters.
+// before the next, and the keyed tail is told every card milled. Of those
+// the creature cards with an even mana value (a card with no mana cost is 0,
+// which is even, CR 202.3a; {X} is 0 outside the stack, CR 202.3e) are
+// offered in one prompt and the controller must pick one, whoever milled it,
+// from exile if it was put there instead (CR 701.17c); it enters under their
+// control. It is not a target. With none eligible nothing enters.
 //
 // Companion (ADR 0172) is not this file's business: the condition is the
 // deck check's (internal/deck, the companion registry), and the {3} special
@@ -46,14 +46,13 @@ func init() {
 	})
 }
 
-// gyrudaMilled is Gyruda's tail, told every card the mills put into a
-// graveyard: it asks the controller for one creature card with an even
-// mana value among them. An on-disk key.
+// gyrudaMilled is Gyruda's tail, told every card milled: it asks the
+// controller for one creature card with an even mana value among them. An
+// on-disk key.
 var gyrudaMilled = effects.CardTail("gyruda/even-creature-among-milled", func(ctx *effects.Context, o game.TailOutcome) error {
 	var candidates []uuid.UUID
 	for _, id := range o.IDs {
-		z := ctx.Game.FindCardZoneForEffect(id)
-		if z == nil || z.Kind != game.ZoneGraveyard {
+		if !effects.StillFindableMilled(ctx.Game, id) {
 			continue
 		}
 		if c, ok := ctx.Game.LookupCardForEffect(id); ok && c.IsCreature() && c.ManaValue()%2 == 0 {
@@ -83,5 +82,5 @@ var gyrudaPicked = effects.ItemChoice("choose-cards/gyruda-reanimate", func(ctx 
 	if len(r.Picked) == 0 {
 		return nil
 	}
-	return effects.ReturnFromGraveyard{Target: r.Picked[0], Dest: game.ZoneBattlefield, Controller: ctx.Controller()}.Apply(ctx)
+	return effects.PutMilled{Target: r.Picked[0], Dest: game.ZoneBattlefield, Controller: ctx.Controller()}.Apply(ctx)
 })

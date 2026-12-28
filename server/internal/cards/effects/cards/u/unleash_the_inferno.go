@@ -17,7 +17,7 @@ import (
 //	 to that amount of excess damage."
 //
 // The damage is Hell to Pay's, widened to a planeswalker
-// (s82MomB12DealDamageWithExcess): excess is what landed beyond the damage
+// (DealDamageWithExcess): excess is what landed beyond the damage
 // the creature still needed, or beyond the planeswalker's loyalty (CR 120.10),
 // read after the damage so a prevention shield lowers it. Any excess raises
 // the printed "when it deals excess damage this way" as a reflexive trigger
@@ -39,7 +39,7 @@ func init() {
 			if target == uuid.Nil {
 				return nil
 			}
-			excess, err := effects.S82MomB12DealDamageWithExcess(ctx, target, 7)
+			excess, err := effects.DealDamageWithExcess(ctx, target, 7)
 			if err != nil || excess <= 0 {
 				return err
 			}

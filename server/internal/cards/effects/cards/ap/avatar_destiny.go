@@ -22,12 +22,11 @@ import (
 // not "is an Avatar", so nothing else is lost).
 //
 // The dies trigger reads the creature's power as it last existed on the
-// battlefield (CR 608.2h), which includes this Aura's own bonus — it
-// was still attached when the creature died. A negative power mills 0
-// (CR 107.1b). "Milled this way" is MillToZone.ThenTail's list: only cards
-// that actually reached the graveyard. The creature card is picked as
-// the ability resolves (not targeted); "up to one" lets the controller
-// pick none.
+// battlefield (CR 608.2h), which includes this Aura's own bonus — it was
+// still attached when the creature died. A negative power mills 0 (CR
+// 107.1b). "Milled this way" is MillToZone.ThenTail's list. The creature
+// card is picked as the ability resolves (not targeted); "up to one" lets
+// the controller pick none.
 //
 // "This card" is the Aura in its owner's graveyard, where the state-based
 // action put it once its creature died (CR 704.5m). It returns only if
@@ -74,11 +73,11 @@ func avatarDestinyMillAndReturn(g *game.Game, item *game.StackItem) error {
 }
 
 // avatarDestinyChooseMilledCreature asks for up to one creature card
-// from the ones this mill put into the graveyard, then returns both.
+// from the ones this mill moved, then returns both.
 func avatarDestinyChooseMilledCreature(ctx *effects.Context, milled []uuid.UUID) error {
 	var creatures []uuid.UUID
 	for _, id := range milled {
-		if z := ctx.Game.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneGraveyard {
+		if !effects.StillFindableMilled(ctx.Game, id) {
 			continue
 		}
 		if c, ok := ctx.Game.LookupCardForEffect(id); ok && c.IsCreature() {
@@ -97,7 +96,7 @@ func avatarDestinyChooseMilledCreature(ctx *effects.Context, milled []uuid.UUID)
 		Min:      0,
 		Max:      1,
 		ThenKey:  avatarDestinyPick,
-		LiveZone: game.ZoneGraveyard,
+		LiveZone: effects.MilledPickZone(ctx.Game, creatures),
 		Asked:    game.NewAskedItem(item),
 	})
 	return nil
@@ -126,7 +125,7 @@ func avatarDestinyReturn(ctx *effects.Context, creature uuid.UUID) error {
 	if creature == uuid.Nil {
 		return nil
 	}
-	return effects.ReturnFromGraveyard{Target: creature, Dest: game.ZoneBattlefield, Controller: ctx.Controller()}.Apply(ctx)
+	return effects.PutMilled{Target: creature, Dest: game.ZoneBattlefield, Controller: ctx.Controller()}.Apply(ctx)
 }
 
 // avatarDestinyMilled is the clause after the mill (#4253 slice 9).

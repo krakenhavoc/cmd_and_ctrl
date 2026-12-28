@@ -35,7 +35,7 @@ func init() {
 			if !found {
 				return nil
 			}
-			return effects.ExileTarget{Target: t.ID, ThenTail: ctx.TailN(lobeliaTreasures, c.CurrentPower())}.Apply(ctx)
+			return effects.ExileTarget{Target: t.ID, ThenTail: ctx.TailN(lobeliaTreasures, max(g.PowerAnywhereForEffect(c), 0))}.Apply(ctx)
 		})
 	enters.Targets = effects.TargetCardInGraveyard("target creature card from an opponent's graveyard that was put there from the battlefield this turn",
 		effects.Creature(), effects.Not(effects.YouOwn()), effects.PutThereFromTheBattlefieldThisTurn)

@@ -82,3 +82,18 @@ export function keepListFocus(ev: MouseEvent): void {
     ].find(usable);
   });
 }
+
+/**
+ * keepStepFocus is keepFocus for a − or + that its own press may switch
+ * off (the last point, the floor): the focus goes to the other button of
+ * its row (#9285). On the page, the next Enter was the sheet's confirm.
+ */
+export function keepStepFocus(ev: Event): void {
+  const button = ev.currentTarget as HTMLElement;
+  const row = button.parentElement;
+  keepFocus(() =>
+    [...(row?.querySelectorAll<HTMLElement>("button") ?? [])].find(
+      (b) => b !== button && usable(b),
+    ),
+  );
+}

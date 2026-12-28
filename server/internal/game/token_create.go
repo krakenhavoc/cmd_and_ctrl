@@ -597,6 +597,7 @@ func (g *Game) mintTokenLocked(grp TokenGroup, controller uuid.UUID) Card {
 	// #1997: assigned, not inherited — a copy of a linked token is not
 	// linked, since the template is the copied token.
 	tok.CreatedWith = grp.CreatedWith
+	tok.settleRoomToken()
 	if grp.Entry.Tapped {
 		// Additive, not an assignment: a caller that pre-stamped
 		// Tapped on the template (the older idiom — Mary Read's

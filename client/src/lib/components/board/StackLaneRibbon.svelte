@@ -5,7 +5,12 @@
   // header, summary line and aria-live announcer; this component
   // draws only the items, off the shared model in lib/stackLane.ts.
 
-  import type { StackLaneItem, StackLaneStyle, StackLaneStyleProps } from "../../stackLane";
+  import {
+    counterTitle,
+    type StackLaneItem,
+    type StackLaneStyle,
+    type StackLaneStyleProps,
+  } from "../../stackLane";
   import StackAbilityButtons from "./StackAbilityButtons.svelte";
   import { cardImageURL } from "../../cardImage";
   import { cardArt } from "../../cardArt";
@@ -39,10 +44,6 @@
     if (item.kind === "triggered") return `${item.position} · trigger`;
     if (item.kind === "activated") return `${item.position} · ability`;
     return `${item.position}`;
-  }
-
-  function counterTitle(): string {
-    return model.priority.viewerHolds ? "counter this item" : "you don't hold priority";
   }
 </script>
 
@@ -121,7 +122,7 @@
               e.stopPropagation();
               controls.counter?.(item);
             }}
-            title={counterTitle()}
+            title={counterTitle(model.priority.viewerHolds)}
           >
             Counter
           </button>

@@ -107,11 +107,11 @@ func thatSpellYouJustCastGainsSunburst(g *game.Game, item *game.StackItem) error
 
 // YouCastFromYourHand is "whenever you cast a <spell> spell from your
 // hand": YouCast, narrowed to a cast whose EventCast left the caster's
-// hand. A cast from exile, a graveyard or the command zone is a cast,
-// but not from your hand.
+// hand. A cast from exile, a graveyard, the command zone or another
+// player's hand is a cast, but not from your hand.
 func YouCastFromYourHand(spell CardPredicate) When {
 	cast := YouCast(spell)
 	return func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-		return ev.OldZone == game.ZoneHand && cast(ev, source, lki, g)
+		return g.PlayedFromOwnHandForEffect(ev) && cast(ev, source, lki, g)
 	}
 }

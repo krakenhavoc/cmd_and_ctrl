@@ -14,9 +14,9 @@ import (
 // Two target clauses (slot 0 the card in your graveyard, slot 1 the
 // creature on the battlefield), so the spell can't be cast without both
 // (the rulings). The card returns first if it is still a legal target;
-// the damage is the power of that card, read once it is in your hand
-// (printed power, as a card in hand has no counters or effects), or from
-// where it last was if it left the graveyard in response (CR 608.2h). The
+// the damage is the power the card had in the graveyard (its ruling, and
+// CR 608.2h: a hand is a hidden zone), a * by its own ability (CR 208.2a),
+// or where it is now if it left the graveyard in response. The
 // damage is dealt only while the creature is still a legal target.
 //
 // No simplification.
@@ -32,14 +32,14 @@ func init() {
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			card, haveCard := ctx.ClauseTarget(0)
 			power := 0
+			if card.Kind == game.TargetCard {
+				if c, ok := ctx.Game.LookupCardForEffect(card.ID); ok {
+					power = max(ctx.Game.PowerAnywhereForEffect(c), 0)
+				}
+			}
 			if haveCard && card.Kind == game.TargetCard {
 				if err := (effects.ReturnFromGraveyard{Target: card.ID, Dest: game.ZoneHand}).Apply(ctx); err != nil {
 					return err
-				}
-			}
-			if card.Kind == game.TargetCard {
-				if c, ok := ctx.Game.LookupCardForEffect(card.ID); ok {
-					power = c.CurrentPower()
 				}
 			}
 			victim, ok := ctx.ClauseTarget(1)

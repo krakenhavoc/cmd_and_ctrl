@@ -286,26 +286,46 @@ func (g *Game) chooserReachesTargetsLocked(chooser uuid.UUID, lt LegalTargets) L
 //
 // Caller must hold g.mu.
 func (g *Game) shieldWithinInfluenceLocked(e ScopedEffect, m Mod, ev *ReplacementEvent) bool {
-	if !g.emperorInPlayLocked() || ev == nil || ev.Kind != RepEventDamage || e.Controller == uuid.Nil {
+	switch {
+	case preventsFromASource(m.Kind):
+		return g.PreventionReachesForEffect(e.Controller, e.Source.ID, ev, true, false)
+	case m.Kind == ModPreventCombatDamage && m.Player == uuid.Nil:
+		return g.PreventionReachesForEffect(e.Controller, e.Source.ID, ev, false, false)
+	case scopedKindPrevents(m.Kind):
+		return g.PreventionReachesForEffect(e.Controller, e.Source.ID, ev, false, true)
+	}
+	return true
+}
+
+// PreventionReachesForEffect is CR 801.13b for one damage event and one
+// prevention effect controlled by `controller`, made by `effectSource`'s
+// spell or ability (a scoped shield, or a static ability on a permanent:
+// the rule's first example is an enchantment's "prevent all damage that
+// would be dealt by creatures"). An effect that names the source of the
+// damage (namesSource) affects only a source within the controller's
+// range; one that names who is dealt it (namesRecipient) affects only a
+// recipient within range; one that names both needs both; and one that
+// names neither prevents damage only when both are within range. Always
+// true at a table without a limited range, for an effect with no
+// controller, and for one a plane or phenomenon made (CR 801.18).
+//
+// Caller must hold g.mu (the AppliesTo of a replacement effect does).
+func (g *Game) PreventionReachesForEffect(controller, effectSource uuid.UUID, ev *ReplacementEvent, namesSource, namesRecipient bool) bool {
+	if !g.emperorInPlayLocked() || ev == nil || ev.Kind != RepEventDamage || controller == uuid.Nil {
 		return true
 	}
-	if g.planarCardLocked(e.Source.ID) != nil {
+	if g.planarCardLocked(effectSource) != nil {
 		return true
 	}
 	source := func() bool {
 		if ev.SourceLKI != nil && ev.SourceLKI.Controller != uuid.Nil {
-			return g.WithinInfluenceLocked(e.Controller, ev.SourceLKI.Controller)
+			return g.WithinInfluenceLocked(controller, ev.SourceLKI.Controller)
 		}
-		return g.reachesLocked(e.Controller, ev.DamageSource)
+		return g.reachesLocked(controller, ev.DamageSource)
 	}
-	recipient := func() bool { return g.reachesLocked(e.Controller, ev.DamageTarget) }
-	switch {
-	case preventsFromASource(m.Kind):
-		return source()
-	case m.Kind == ModPreventCombatDamage && m.Player == uuid.Nil:
+	recipient := func() bool { return g.reachesLocked(controller, ev.DamageTarget) }
+	if !namesSource && !namesRecipient {
 		return source() && recipient()
-	case scopedKindPrevents(m.Kind):
-		return recipient()
 	}
-	return true
+	return (!namesSource || source()) && (!namesRecipient || recipient())
 }

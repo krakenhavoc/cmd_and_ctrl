@@ -73,8 +73,8 @@ func init() {
 }
 
 // sunbirdsCastFromHand is "whenever you cast a spell from your hand".
-func sunbirdsCastFromHand(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-	return ev.Kind == game.EventCast && ev.Actor == source.Controller && ev.OldZone == game.ZoneHand
+func sunbirdsCastFromHand(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+	return ev.Kind == game.EventCast && ev.Actor == source.Controller && g.PlayedFromOwnHandForEffect(ev)
 }
 
 // sunbirdsReveal reveals the top X and offers the free cast.

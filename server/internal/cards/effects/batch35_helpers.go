@@ -82,26 +82,12 @@ func b35CountersOnArtifactsAndCreaturesYouControl(g *game.Game, controller uuid.
 	return n
 }
 
-// b35TwoNonlandCardsShareAColor is Sphinx's Tutelage's repeat test:
-// exactly the two milled cards, both nonland, with at least one
-// colour in common. Colours are the printed ones — Scryfall's
-// stamped list, or the mana cost for a fixture — read wherever the
-// cards now are.
+// b35TwoNonlandCardsShareAColor is Sphinx's Tutelage's repeat test: two
+// nonland cards among the milled ones with at least one colour in common.
 func b35TwoNonlandCardsShareAColor(g *game.Game, milled []uuid.UUID) bool {
-	if len(milled) != 2 {
-		return false
-	}
-	a, okA := g.LookupCardForEffect(milled[0])
-	b, okB := g.LookupCardForEffect(milled[1])
-	if !okA || !okB || a.IsLand() || b.IsLand() {
-		return false
-	}
-	for _, col := range a.EffectiveColors() {
-		if b.HasColor(col) {
-			return true
-		}
-	}
-	return false
+	return AnyTwoMilled(g, milled, func(a, b game.Card) bool {
+		return !a.IsLand() && !b.IsLand() && milledShareAColor(a, b)
+	})
 }
 
 // --- trigger conditions ------------------------------------------
@@ -371,12 +357,12 @@ func B35EachPlayerMillsXThenZombiesPerCreature(_ *game.StackItem, ctx *Context) 
 	return MillEachPlayerInTurn(ctx, seats, ConstantMill(ctx.X()), ctx.ItemTail(dreadSummonsZombies))
 }
 
-// dreadSummonsZombies is Dread Summons's tail, told every card the mills
-// put into a graveyard: one tapped 2/2 black Zombie for each creature card
-// among them, for the spell's controller. An on-disk key.
+// dreadSummonsZombies is Dread Summons's tail, told every card milled: one
+// tapped 2/2 black Zombie for each creature card among them that was put into
+// a graveyard, for the spell's controller. An on-disk key.
 var dreadSummonsZombies = CardTail("dread-summons/zombie-per-creature-milled", func(ctx *Context, o game.TailOutcome) error {
 	creatures := 0
-	for _, cardID := range o.IDs {
+	for _, cardID := range MilledIntoGraveyard(ctx.Game, o.IDs) {
 		if c, ok := ctx.Game.LookupCardForEffect(cardID); ok && c.IsCreature() {
 			creatures++
 		}

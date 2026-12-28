@@ -30,7 +30,7 @@ import (
 func init() {
 	const label = "Gale, Waterdeep Prodigy — you may cast up to one target card of the other type from your graveyard"
 	trig := effects.On(game.EventCast, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-		return ev.OldZone == game.ZoneHand &&
+		return g.PlayedFromOwnHandForEffect(ev) &&
 			effects.YouCast(effects.Or(effects.Instant(), effects.Sorcery()))(ev, source, lki, g)
 	}, label, func(g *game.Game, item *game.StackItem) error {
 		ctx := effects.NewContext(g, item)

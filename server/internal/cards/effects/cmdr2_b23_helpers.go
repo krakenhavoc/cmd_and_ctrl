@@ -128,7 +128,9 @@ func cmdr2B23MarauderFinal(ctx *Context, from uuid.UUID, extra []uuid.UUID, pick
 		return nil
 	}
 	marauder, rest := extra[0], extra[1:]
-	if n := picked[game.CounterPlusOne]; n > 0 && OnBattlefield(ctx.Game, marauder) && OnBattlefield(ctx.Game, from) {
+	// CR 122.5: a counter that can't be put on isn't taken off either.
+	if n := picked[game.CounterPlusOne]; n > 0 && OnBattlefield(ctx.Game, marauder) && OnBattlefield(ctx.Game, from) &&
+		!ctx.Game.CantHaveCountersForEffect(marauder) {
 		if src, ok := ctx.Game.LookupCardForEffect(from); ok {
 			n = min(n, src.Counters[game.CounterPlusOne])
 			if n > 0 {
@@ -146,9 +148,10 @@ func cmdr2B23MarauderFinal(ctx *Context, from uuid.UUID, extra []uuid.UUID, pick
 
 // cmdr2B23MarauderAsk asks about the first of `sources` that still has +1/+1
 // counters and is still a permanent its controller controls, then carries the
-// rest on to the next question.
+// rest on to the next question. Nothing is asked for a Marauder that can't
+// have counters: none could move (CR 122.5).
 func cmdr2B23MarauderAsk(ctx *Context, marauder uuid.UUID, sources []uuid.UUID) error {
-	if !OnBattlefield(ctx.Game, marauder) {
+	if !OnBattlefield(ctx.Game, marauder) || ctx.Game.CantHaveCountersForEffect(marauder) {
 		return nil
 	}
 	for i, id := range sources {

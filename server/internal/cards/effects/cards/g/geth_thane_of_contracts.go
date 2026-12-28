@@ -42,14 +42,9 @@ func init() {
 					return nil
 				}
 				id := item.Targets[0].ID
-				if err := (effects.ReturnFromGraveyard{Target: id, Dest: game.ZoneBattlefield}).Apply(effects.NewContext(g, item)); err != nil {
-					return err
-				}
-				if effects.OnBattlefield(g, id) {
-					effects.ExileInsteadOfLeavingBattlefield(g, id, item.Controller,
-						"Geth, Thane of Contracts: if it would leave the battlefield, exile it instead")
-				}
-				return nil
+				ctx := effects.NewContext(g, item)
+				return effects.ReturnFromGraveyard{Target: id, Dest: game.ZoneBattlefield,
+					ThenTail: effects.ReturnedExileInstead(ctx, "Geth, Thane of Contracts")}.Apply(ctx)
 			},
 		}},
 	})

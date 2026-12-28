@@ -7,6 +7,7 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
@@ -210,5 +211,38 @@ func TestExtractBrainWithNothingToChoose(t *testing.T) {
 	}
 	if extractBrainKnows(t, g, hand[0], me.ID) {
 		t.Error("X=0 looked at a card")
+	}
+}
+
+// "Whenever an opponent casts a spell from anywhere other than their hand"
+// (Ghostly Pilferer): Extract Brain itself comes from its caster's hand and
+// draws nothing; the spell cast out of a third player's hand draws a card.
+func TestExtractBrainsCastIsNotFromTheCastersHand(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	effectstest.AdvanceToMain(t, g)
+	me, opp, other := g.Seats[0], g.Seats[1], g.Seats[2]
+	var pilferer string
+	for s := range effects.Each() {
+		if s.Name == "Ghostly Pilferer" {
+			pilferer = s.OracleID
+		}
+	}
+	effectstest.B12Push(g, other.ID, "Ghostly Pilferer", "Creature — Spirit Rogue", pilferer, 2, 1)
+	hand := extractBrainHand(opp, "Creature — Bear")
+	before := len(other.Hand.Cards)
+	extractBrainCast(t, g, opp.ID, 5)
+	if got := len(other.Hand.Cards) - before; got != 0 {
+		t.Errorf("Extract Brain cast from its caster's hand drew %d cards, want 0", got)
+	}
+	offer := effectstest.LatestChoiceOfKindFor(g, game.PendingChoiceResolutionCast, me.ID)
+	if offer == nil {
+		t.Fatalf("no resolution_cast offer for the caster: %+v", g.PendingChoices)
+	}
+	if err := g.CastForResolutionChoice(me.ID, offer.ID, hand[0], game.CastSpellParams{FromZone: "hand"}); err != nil {
+		t.Fatalf("cast out of the opponent's hand: %v", err)
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	if got := len(other.Hand.Cards) - before; got != 1 {
+		t.Errorf("a spell cast from an opponent's hand drew %d cards, want 1", got)
 	}
 }

@@ -15,9 +15,8 @@ import (
 //	 a spell from your hand by paying life equal to its mana value
 //	 rather than paying its mana cost."
 //
-// Cramped Vents reads the creature's damage before and after the hit, so
-// the excess (CR 120.10) is how far past lethal THIS damage pushed it
-// and prevention is already accounted for. Access Maze is a granted
+// Cramped Vents gains the engine's excess (CR 120.10,
+// DealDamageWithExcess). Access Maze is a granted
 // alternative cost behind its door (#3174, ADR 0118 §3): life equal to
 // the spell's mana value, from hand, once during each of your turns per
 // Access Maze. A spell with {X} is cast with X = 0 (CR 107.3b), and a
@@ -44,19 +43,9 @@ func crampedVentsDamage(g *game.Game, item *game.StackItem) error {
 	if !ok {
 		return nil
 	}
-	pastLethal := func() int {
-		c, ok := g.LookupCardForEffect(id)
-		if !ok {
-			return 0
-		}
-		return max(0, c.DamageMarked-c.CurrentToughness())
-	}
-	before := pastLethal()
-	if err := (effects.DealDamage{Source: ctx.Source(), Target: id, Amount: 6}).Apply(ctx); err != nil {
+	excess, err := effects.DealDamageWithExcess(ctx, id, 6)
+	if err != nil || excess <= 0 {
 		return err
 	}
-	if excess := pastLethal() - before; excess > 0 {
-		return effects.GainLife{Player: item.Controller, Amount: excess}.Apply(ctx)
-	}
-	return nil
+	return effects.GainLife{Player: item.Controller, Amount: excess}.Apply(ctx)
 }

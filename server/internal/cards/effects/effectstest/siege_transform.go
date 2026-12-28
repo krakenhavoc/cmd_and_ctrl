@@ -6,6 +6,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/deck"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -160,4 +161,37 @@ func PendingChooseCards(t *testing.T, g *game.Game, chooser uuid.UUID) *game.Pen
 	}
 	t.Fatal("no choose_cards prompt was queued")
 	return nil
+}
+
+// KarsusProtectedBy puts an imported Invasion of Karsus onto the battlefield
+// under `owner`'s control with `protector` protecting it, and resolves its
+// entry trigger.
+func KarsusProtectedBy(t *testing.T, g *game.Game, owner, protector *game.Player) uuid.UUID {
+	t.Helper()
+	id := EnterKarsus(t, g, owner)
+	AnswerProtectorPrompt(t, g, owner.ID, protector.ID)
+	PassPriorityAroundTable(t, g)
+	return id
+}
+
+// EnterKarsus puts an imported Invasion of Karsus onto the battlefield under
+// `owner`'s control, leaving its protector to be chosen.
+func EnterKarsus(t *testing.T, g *game.Game, owner *game.Player) uuid.UUID {
+	t.Helper()
+	id := ImportToHand(SiegeRow(effects.InvasionOfKarsusOracleID, "Invasion of Karsus",
+		"Refraction Elemental", "{2}{R}{R}", "4", "Creature — Elemental", "4", "4"), owner)
+	if err := g.MoveCardByID(game.ZoneRef{Kind: game.ZoneHand, Owner: owner.ID}, game.ZoneRef{Kind: game.ZoneBattlefield}, id); err != nil {
+		t.Fatalf("move the Siege to the battlefield: %v", err)
+	}
+	return id
+}
+
+// PlayersFromActive is the four players in turn order, the active player
+// first.
+func PlayersFromActive(g *game.Game) [4]*game.Player {
+	var out [4]*game.Player
+	for i := range out {
+		out[i] = g.Seats[(g.Turn.ActiveSeat+i)%len(g.Seats)]
+	}
+	return out
 }

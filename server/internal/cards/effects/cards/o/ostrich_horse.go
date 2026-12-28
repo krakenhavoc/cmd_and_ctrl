@@ -14,11 +14,11 @@ import (
 //	 counter on this creature."
 //
 // Six's "mill, then you may take one from among them" (mill_then_take.go):
-// the candidates are the cards this mill put into the graveyard that are
-// still there. "If you don't" covers both a decline and a mill that turned
-// up no land, so with no candidate the counter goes on at once, with no
-// prompt. The counter goes on this creature only while it is still on the
-// battlefield as the same object (CounterOnThis).
+// the candidates are the cards this mill moved. "If you don't" covers both a
+// decline and a mill that turned up no land, so with no candidate the
+// counter goes on at once, with no prompt. The counter goes on this creature
+// only while it is still on the battlefield as the same object
+// (CounterOnThis).
 //
 // No simplification. Avatar: The Last Airbender (#4459).
 func init() {
@@ -44,7 +44,7 @@ var ostrichHorseMilled = effects.CardTail("ostrich-horse/after-mill", func(ctx *
 		if !ok || !effects.Land()(ctx.Game, player, c) {
 			continue
 		}
-		if z := ctx.Game.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneGraveyard {
+		if !effects.StillFindableMilled(ctx.Game, id) {
 			continue
 		}
 		lands = append(lands, id)
@@ -59,7 +59,7 @@ var ostrichHorseMilled = effects.CardTail("ostrich-horse/after-mill", func(ctx *
 		Cards:    lands,
 		Min:      0,
 		Max:      1,
-		LiveZone: game.ZoneGraveyard,
+		LiveZone: effects.MilledPickZone(ctx.Game, lands),
 		ThenKey:  ostrichHorseLandOrCounter,
 		Asked:    game.NewAskedItem(ctx.Item),
 	})
@@ -72,5 +72,5 @@ var ostrichHorseLandOrCounter = effects.AskedPick("choose-cards/ostrich-horse-la
 	if len(r.Picked) == 0 {
 		return effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}.Apply(ctx)
 	}
-	return effects.ReturnFromGraveyard{Target: r.Picked[0], Dest: game.ZoneHand}.Apply(ctx)
+	return effects.PutMilled{Target: r.Picked[0], Dest: game.ZoneHand}.Apply(ctx)
 })

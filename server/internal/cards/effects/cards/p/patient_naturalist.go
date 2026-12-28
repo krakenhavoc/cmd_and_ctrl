@@ -15,10 +15,10 @@ import (
 //	 Treasure token. (To mill three cards, put the top three cards of
 //	 your library into your graveyard.)"
 //
-// Ainok Wayfarer's mill and pick, made mandatory: with a land card among
-// the cards that reached your graveyard you must take one of them (one
-// prompt, exactly one card), and with none, or with every milled land
-// gone from the graveyard by then, you create a Treasure instead.
+// Ainok Wayfarer's mill and pick, made mandatory: with a land card among the
+// milled cards you must take one of them (one prompt, exactly one card), and
+// with none, or with every milled land gone by then, you create a Treasure
+// instead.
 //
 // No simplification.
 func init() {
@@ -44,7 +44,7 @@ var patientNaturalistMilled = effects.CardTail("patient-naturalist/after-mill", 
 		if !ok || !effects.Land()(ctx.Game, player, c) {
 			continue
 		}
-		if z := ctx.Game.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneGraveyard {
+		if !effects.StillFindableMilled(ctx.Game, id) {
 			continue
 		}
 		lands = append(lands, id)
@@ -59,7 +59,7 @@ var patientNaturalistMilled = effects.CardTail("patient-naturalist/after-mill", 
 		Cards:    lands,
 		Min:      1,
 		Max:      1,
-		LiveZone: game.ZoneGraveyard,
+		LiveZone: effects.MilledPickZone(ctx.Game, lands),
 		ThenKey:  patientNaturalistPick,
 		Asked:    game.NewAskedItem(ctx.Item),
 	})
@@ -71,5 +71,5 @@ var patientNaturalistPick = effects.AskedPick("choose-cards/patient-naturalist-l
 		// The land left the graveyard while the prompt was open.
 		return effects.CreateToken{Template: effects.TreasureToken(), N: 1}.Apply(ctx)
 	}
-	return effects.ReturnFromGraveyard{Target: r.Picked[0], Dest: game.ZoneHand}.Apply(ctx)
+	return effects.PutMilled{Target: r.Picked[0], Dest: game.ZoneHand}.Apply(ctx)
 })

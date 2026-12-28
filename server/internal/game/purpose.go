@@ -842,6 +842,21 @@ type Purpose struct {
 	// separated and lowercase ("flying"), when the row declares its body
 	// (#7011: Migratory Route's Birds). Not an amount.
 	CreatureTokenKeywords string
+	// CreatureTokenSizeX makes the row's one creature token X/X, X the
+	// X its activation was announced with (#8705): Shark Typhoon's
+	// cycled "create an X/X blue Shark creature token with flying".
+	// Tokens, CreatureTokens and the token's size stay 0, since at X=0
+	// the 0/0 Shark is no token at all; CreatureTokenKeywords may give
+	// its keywords. Allowed only on a CycledPayoff row.
+	CreatureTokenSizeX bool
+	// CycledPayoff is set on a cycling row (effects.Cycling) whose card
+	// has a "when you cycle this card" trigger on itself (CR 702.29c,
+	// #8705): beside the cycling's own Draws, the row declares what that
+	// trigger does, which every activation of the row sets off. Shark
+	// Typhoon's X/X Shark, Decree of Pain's -2/-2 to every creature,
+	// Valor's Flagship's X Pilots. The trigger's own row is left as it
+	// is; the bot prices the payoff as the cycle's.
+	CycledPayoff bool
 	// FaceDown is how many face-down 2/2 creatures it puts onto the
 	// battlefield under its controller's control (#7916): Mastery of
 	// the Unseen's and Scroll of Fate's manifest 1. They are not
@@ -849,6 +864,11 @@ type Purpose struct {
 	// removal's face-down 2/2 for its target's controller is
 	// TargetReturn.FaceDown.
 	FaceDown int
+	// FaceDownFromHand says those FaceDown cards are cards its controller
+	// picks from their own hand (#7916): Scroll of Fate. Each costs the
+	// hand a card, and one with fewer cards puts down fewer. It is no
+	// discard, so Discards does not count them. Refused without FaceDown.
+	FaceDownFromHand bool
 	// TokensPerControlled makes the creature tokens an amount counted at
 	// resolution: the lowercase creature subtype whose count under its
 	// controller's control is how many it creates ("goblin" on Krenko,
@@ -1212,8 +1232,9 @@ type Purpose struct {
 	// creature type or Kor Spiritdancer's Aura, and a creature_attacks row
 	// to attacking creatures of it (#8385): Deeproot Waters' "whenever you
 	// cast a Merfolk spell" is "Merfolk", Sanctum Seeker's "whenever a
-	// Vampire you control attacks" is "Vampire". Refused unless Fires is
-	// one of those two.
+	// Vampire you control attacks" is "Vampire". On a DeathPayoff row it is
+	// the creatures whose death fires it (#9281): Rampage of the Valkyries
+	// "Angel". Refused on any other row but your_card_binned (#8698).
 	FiresSubtype string
 	// Manifests is the cards one firing manifests from the top of its
 	// controller's library (#7331, CR 701.40a): Ugin's Mastery 1. Each is
@@ -4124,7 +4145,10 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		CreatureTokenPower:          p.CreatureTokenPower,
 		CreatureTokenToughness:      p.CreatureTokenToughness,
 		CreatureTokenKeywords:       p.CreatureTokenKeywords,
+		CreatureTokenSizeX:          p.CreatureTokenSizeX || o.CreatureTokenSizeX,
+		CycledPayoff:                p.CycledPayoff || o.CycledPayoff,
 		FaceDown:                    p.FaceDown + o.FaceDown,
+		FaceDownFromHand:            p.FaceDownFromHand || o.FaceDownFromHand,
 		TokensPerControlled:         p.TokensPerControlled,
 		Energy:                      p.Energy + o.Energy,
 		Sweep:                       p.Sweep,

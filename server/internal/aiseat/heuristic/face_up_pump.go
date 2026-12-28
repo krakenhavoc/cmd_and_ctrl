@@ -60,6 +60,9 @@ func (p *Policy) pumpAttackGain(st *state, c *protocol.CardView, pump *protocol.
 		}
 	case c.Tapped || (c.SummoningSick && (!hasty || p.hasteTooLate(st))):
 		return 0, false
+	case !c.SummoningSick && p.grantTooLate(st):
+		// haste_window.go: c is not attacking, and can't now.
+		return 0, false
 	case st.step != "precombat_main" && st.step != "begin_combat" && !st.beforeAttackers():
 		return 0, false
 	}
@@ -87,8 +90,9 @@ func (p *Policy) pumpAttackGain(st *state, c *protocol.CardView, pump *protocol.
 			continue
 		}
 		declared, declaredPower := declaredAgainst(st, o.ID, p.cfg.FocusNeedsValue)
-		if c.AttackingTarget == o.ID {
-			// declaredAgainst counts c itself once it is attacking.
+		if c.AttackingTarget == o.ID && (!p.cfg.FocusNeedsValue || combatPower(c) > 0) {
+			// declaredAgainst counts c itself once it is attacking, but
+			// with FocusNeedsValue no attacker without power (#9421).
 			declared--
 			declaredPower -= combatPower(c)
 		}

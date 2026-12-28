@@ -22,9 +22,8 @@ import (
 // many cards", the amount the combat damage dealt (CR 120.3, read from the
 // event as the trigger resolves, so a damage amount a replacement changed
 // counts as dealt), mills them from the controller's own library (Ainok
-// Wayfarer's mill-then-pick), and offers any number of the land cards this
-// mill put into the graveyard: those picked enter the battlefield tapped
-// together. A card that left the graveyard in between is not offered.
+// Wayfarer's mill-then-pick), and offers any number of the land cards
+// milled: those picked enter the battlefield tapped together.
 func init() {
 	const name = "Rampant Frogantua"
 	effects.Register(effects.Spec{
@@ -74,8 +73,8 @@ var rampantFrogantuaMill = effects.MayYes("confirm/rampant-frogantua-mill", func
 	return effects.MillToZone{Player: ctx.Controller(), N: n, ThenTail: ctx.ItemTail(rampantFrogantuaMilled)}.Apply(ctx)
 })
 
-// rampantFrogantuaMilled offers any number of the land cards the mill put
-// into the graveyard. An on-disk key.
+// rampantFrogantuaMilled offers any number of the land cards milled. An
+// on-disk key.
 var rampantFrogantuaMilled = effects.CardTail("rampant-frogantua/after-mill", func(ctx *effects.Context, o game.TailOutcome) error {
 	var lands []uuid.UUID
 	for _, id := range o.IDs {
@@ -83,7 +82,7 @@ var rampantFrogantuaMilled = effects.CardTail("rampant-frogantua/after-mill", fu
 		if !ok || !c.IsLand() {
 			continue
 		}
-		if z := ctx.Game.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneGraveyard {
+		if !effects.StillFindableMilled(ctx.Game, id) {
 			continue
 		}
 		lands = append(lands, id)
@@ -99,7 +98,7 @@ var rampantFrogantuaMilled = effects.CardTail("rampant-frogantua/after-mill", fu
 		Cards:       lands,
 		Min:         0,
 		Max:         len(lands),
-		LiveZone:    game.ZoneGraveyard,
+		LiveZone:    effects.MilledPickZone(ctx.Game, lands),
 		ThenKey:     rampantFrogantuaPick,
 		Asked:       game.NewAskedItem(ctx.Item),
 	})
@@ -112,8 +111,8 @@ var rampantFrogantuaPick = effects.AskedPick("choose-cards/rampant-frogantua-lan
 	if len(r.Picked) == 0 {
 		return nil
 	}
-	return effects.PutCardsFromZoneTogetherWith(ctx, game.ZoneGraveyard, r.Picked, game.ZoneEntryOptions{
+	return effects.PutMilledTogether(ctx, r.Picked, game.ZoneEntryOptions{
 		Controller: ctx.Controller(),
 		Tapped:     true,
-	}, game.TailRef{}, 0)
+	}, game.TailRef{})
 })

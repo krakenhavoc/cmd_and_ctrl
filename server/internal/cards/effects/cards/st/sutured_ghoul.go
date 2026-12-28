@@ -21,8 +21,8 @@ import (
 // object (Card.ExiledWith, CR 607.2a), so a Ghoul that leaves and returns
 // is a new object with no claim on them (CR 400.7). Its size is a layer 7a
 // characteristic-defining ability (CR 604.3, 613.4a, #6269) summing the
-// power and toughness of the cards exiled with this object; naming none
-// makes it 0/0, and it dies to state-based actions.
+// power and toughness of the cards exiled with this object, a * by the
+// card's own ability (CR 208.2a); naming none makes it 0/0, and it dies to state-based actions.
 //
 // No simplification.
 func init() {
@@ -32,7 +32,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"trample"},
 		AsEnters:        suturedGhoulExileAsEnters,
-		Static: []game.StaticAbility{{
+		Static: []game.StaticAbility{effects.ReadsCardSizeOffBattlefield(game.StaticAbility{
 			Label:     "Sutured Ghoul's power is equal to the total power of the exiled cards and its toughness is equal to their total toughness.",
 			Layer:     game.Layer7PT,
 			SubLayer:  game.SubLayer7A_CDA,
@@ -40,12 +40,12 @@ func init() {
 			Apply: func(c *game.Characteristic, _ *game.Card, g *game.Game, source *game.Card) {
 				power, toughness := 0, 0
 				for _, ex := range g.ExiledWithForEffect(game.PermissionCardRef{ID: source.InstanceID, Epoch: source.ObjectEpoch}) {
-					power += ex.Power
-					toughness += ex.Toughness
+					power += g.PowerAnywhereForEffect(*ex)
+					toughness += g.ToughnessAnywhereForEffect(*ex)
 				}
 				c.Power, c.Toughness = power, toughness
 			},
-		}},
+		})},
 	})
 }
 

@@ -1,6 +1,8 @@
 package effects
 
 import (
+	"slices"
+
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
@@ -190,17 +192,28 @@ func PutCardsFromZoneTogether(ctx *Context, from game.ZoneKind, targets []uuid.U
 // set of entry options.
 func PutCardsFromZoneTogetherWith(ctx *Context, from game.ZoneKind, targets []uuid.UUID, opts game.ZoneEntryOptions,
 	tail game.TailRef, tailN int) error {
+	return putCardsFromZonesTogether(ctx, []game.ZoneKind{from}, targets, opts, tail, tailN)
+}
+
+// PutMilledTogether is PutCardsFromZoneTogetherWith for cards an effect milled,
+// each entering from the graveyard or from exile (CR 701.17c).
+func PutMilledTogether(ctx *Context, milled []uuid.UUID, opts game.ZoneEntryOptions, tail game.TailRef) error {
+	return putCardsFromZonesTogether(ctx, []game.ZoneKind{game.ZoneGraveyard, game.ZoneExile}, milled, opts, tail, 0)
+}
+
+func putCardsFromZonesTogether(ctx *Context, from []game.ZoneKind, targets []uuid.UUID, opts game.ZoneEntryOptions,
+	tail game.TailRef, tailN int) error {
 	entries := make([]game.BatchEntry, 0, len(targets))
 	for _, id := range targets {
 		z := ctx.Game.FindCardZoneForEffect(id)
-		if z == nil || z.Kind != from {
+		if z == nil || !slices.Contains(from, z.Kind) {
 			continue
 		}
 		c, ok := ctx.Game.LookupCardForEffect(id)
 		if !ok || c.IsToken() || !c.IsPermanent() {
 			continue
 		}
-		entries = append(entries, game.BatchEntry{CardID: id, From: from})
+		entries = append(entries, game.BatchEntry{CardID: id, From: z.Kind})
 	}
 	var then game.KeyedTail
 	if tail.Key() != "" {

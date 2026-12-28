@@ -17,8 +17,7 @@ import (
 //	 its flashback cost. Then exile it.)"
 //
 // Three steps, each the rest of the one before as a keyed tail: the shuffle
-// and a four-card mill (only the cards that really reached the graveyard
-// are "milled this way"); one simultaneous entry of the creature cards among
+// and a four-card mill; one simultaneous entry of the creature cards among
 // them (Rise of the Dread Marn's shape, so every entering creature sees the
 // others enter); then haste until end of turn on the creatures that entered
 // and a delayed trigger (CR 603.7) that returns them to their owner's hand
@@ -41,7 +40,7 @@ func init() {
 			if err := ctx.Game.ShuffleLibraryForEffect(player); err != nil {
 				return err
 			}
-			return ctx.Game.MillToZoneKeyedForEffect(player, 4, game.ZoneGraveyard, game.MillUntil{},
+			return ctx.Game.MillToZoneKeyedMovedForEffect(player, 4, game.ZoneGraveyard,
 				ctx.ItemTail(randomEncounterMilled))
 		},
 	})
@@ -59,10 +58,7 @@ var randomEncounterMilled = effects.CardTail("random-encounter/milled", func(ctx
 	if len(creatures) == 0 {
 		return nil
 	}
-	return effects.ReturnFromGraveyardTogether{
-		Targets:  creatures,
-		ThenTail: randomEncounterEntered,
-	}.Apply(ctx)
+	return effects.PutMilledTogether(ctx, creatures, game.ZoneEntryOptions{}, randomEncounterEntered)
 })
 
 // randomEncounterEntered is the entry settled: the creatures that entered

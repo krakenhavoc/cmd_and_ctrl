@@ -15,6 +15,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "b0b2ca8c-cb5a-45f8-ae7c-63ad9ebb4afd",
 		Name:         "Unsettling Twins",
+		Purpose:      game.Purpose{FaceDown: 1},
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventETB, effects.Self, "Unsettling Twins — manifest dread", effects.Do(effects.ManifestDread{})),

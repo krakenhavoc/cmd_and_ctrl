@@ -89,7 +89,9 @@ PurposeView.counter_unless_pays
 PurposeView.counters_mana_value
 PurposeView.creature_entry_counters
 PurposeView.creature_token_power
+PurposeView.creature_token_size_x
 PurposeView.creature_token_toughness
+PurposeView.cycled_payoff
 PurposeView.damage_bonus
 PurposeView.damage_defender
 PurposeView.damage_each_opponent_cast_mv

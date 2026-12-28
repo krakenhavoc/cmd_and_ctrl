@@ -33,12 +33,7 @@ func init() {
 			// makes, one per point of power.
 			effects.TriggerWithPurpose(effects.WheneverThisAttacks("Jacked Rabbit — create a number of 1/1 white Rabbit tokens equal to its power",
 				func(g *game.Game, item *game.StackItem) error {
-					n := effects.B17LastKnownPowerOffBattlefield(g, item.SourceCardID)
-					if effects.OnBattlefield(g, item.SourceCardID) {
-						if c, ok := g.LookupCardForEffect(item.SourceCardID); ok {
-							n = max(c.PowerForComparison(), 0)
-						}
-					}
+					n := effects.SourcePowerNow(effects.NewContext(g, item))
 					if n <= 0 {
 						return nil
 					}

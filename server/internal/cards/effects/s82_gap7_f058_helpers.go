@@ -14,7 +14,7 @@ import (
 // creature-or-planeswalker filter and a pick that is not optional when a card
 // is eligible (the text says "return", not "you may").
 func F058MillFourReturnCreatureOrPlaneswalker(ctx *Context) error {
-	return ctx.Game.MillToZoneKeyedForEffect(ctx.Controller(), 4, game.ZoneGraveyard, game.MillUntil{},
+	return ctx.Game.MillToZoneKeyedMovedForEffect(ctx.Controller(), 4, game.ZoneGraveyard,
 		WithWord(ctx.ItemTail(f058GarrukMilled), "Hey, Has Anyone Seen Garruk? — return a creature or planeswalker card milled this way to your hand"))
 }
 
@@ -22,19 +22,19 @@ func F058MillFourReturnCreatureOrPlaneswalker(ctx *Context) error {
 // key: never renamed, never reused.
 var f058GarrukPick = AskedPick("choose-cards/gap7-f058-hey-has-anyone-seen-garruk-pick", func(ctx *Context, r game.CardsChosen) error {
 	for _, id := range r.Picked {
-		if err := (ReturnFromGraveyard{Target: id, Dest: game.ZoneHand}).Apply(ctx); err != nil {
+		if err := (PutMilled{Target: id, Dest: game.ZoneHand}).Apply(ctx); err != nil {
 			return err
 		}
 	}
 	return nil
 })
 
-// f058GarrukMilled is the mill's tail: it offers the creature and planeswalker
-// cards that reached the graveyard. An on-disk key.
+// f058GarrukMilled is the mill's tail: it offers the milled creature and
+// planeswalker cards. An on-disk key.
 var f058GarrukMilled = CardTail("mill-then-take/gap7-f058-hey-has-anyone-seen-garruk", func(ctx *Context, o game.TailOutcome) error {
 	var eligible []uuid.UUID
 	for _, id := range o.IDs {
-		if z := ctx.Game.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneGraveyard {
+		if !StillFindableMilled(ctx.Game, id) {
 			continue
 		}
 		if c, ok := ctx.Game.LookupCardForEffect(id); ok && (c.IsCreature() || c.IsPlaneswalker()) {
@@ -52,7 +52,7 @@ var f058GarrukMilled = CardTail("mill-then-take/gap7-f058-hey-has-anyone-seen-ga
 		Cards:    eligible,
 		Min:      1,
 		Max:      1,
-		LiveZone: game.ZoneGraveyard,
+		LiveZone: MilledPickZone(ctx.Game, eligible),
 		ThenKey:  f058GarrukPick,
 		Asked:    game.NewAskedItem(item),
 	})

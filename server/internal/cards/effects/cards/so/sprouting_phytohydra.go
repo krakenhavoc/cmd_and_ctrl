@@ -13,11 +13,11 @@ import (
 //	 Whenever this creature is dealt damage, you may create a token that's a
 //	 copy of this creature."
 //
-// One trigger for each damage event the Phytohydra is dealt (the engine writes
-// one per source), asked as "you may" as it resolves (CR 603.5): Mist-Syndicate
-// Naga's token copy of the source, which has the trigger too, so the copies
-// multiply. The copy is of the creature as it last existed if the damage killed
-// it (CR 707.2, 608.2h).
+// One trigger each time the Phytohydra is dealt damage, however many sources
+// deal it at once (ThatMuchDamage, ADR 0108), asked as "you may" as it resolves
+// (CR 603.5): Mist-Syndicate Naga's token copy of the source, which has the
+// trigger too, so the copies multiply. The copy is of the creature as it last
+// existed if the damage killed it (CR 707.2, 608.2h).
 //
 // No simplification.
 func init() {
@@ -28,13 +28,13 @@ func init() {
 		PrintedKeywords: []string{"defender"},
 		Purpose:         game.Purpose{Tokens: 1, CreatureTokens: 1},
 		Triggered: []game.TriggeredAbility{
-			effects.PaysWhenDamaged(effects.Optional(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			effects.PaysWhenDamaged(effects.WithAtBatchEnd(effects.Optional(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return effects.B35SelfWasDealtDamage(ev, source)
 			}, "Sprouting Phytohydra — create a token that's a copy of this creature",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.CreateTokenCopy{Controller: item.Controller, Copy: item.SourceCardID, N: 1}.Apply(effects.NewContext(g, item))
 				}),
-				"Sprouting Phytohydra — create a token that's a copy of this creature?")),
+				"Sprouting Phytohydra — create a token that's a copy of this creature?"), effects.ThatMuchDamage())),
 		},
 	})
 }

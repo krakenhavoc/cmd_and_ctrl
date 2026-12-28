@@ -83,6 +83,21 @@ describe("the card zoom, read out", () => {
     expect(said(container)).toBe("");
   });
 
+  // #9271: the panel's commander-damage rows.
+  it("reads the damage a commander has dealt", async () => {
+    const seat = (id: string, name: string, dealt: number) => ({
+      id,
+      name,
+      seat: 0,
+      commander_damage: { bear: dealt },
+    });
+    const seats = [seat("me", "Me", 0), seat("b", "Mara", 11), seat("c", "Theo", 0)];
+    const { container } = render(HoverZoomOverlay as never, { view: { ...view, seats } } as never);
+    togglePinnedZoom({ ...bear, is_commander: true });
+    await settle();
+    expect(said(container)).toContain("Commander damage dealt: 11 to Mara. Trample.");
+  });
+
   it("says nothing for a card the mouse rests on", async () => {
     const { container } = render(HoverZoomOverlay as never, { view } as never);
     hoveredCard.set(bear);

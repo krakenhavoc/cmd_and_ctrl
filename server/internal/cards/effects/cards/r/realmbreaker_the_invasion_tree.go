@@ -108,13 +108,10 @@ func realmbreakerMillAndSteal(g *game.Game, item *game.StackItem) error {
 // realmbreakerSteal is the land chosen entering under the controller's
 // control, tapped, keyed (#4253): the asking item rides the prompt as data.
 var realmbreakerSteal = effects.AskedPick("choose-cards/realmbreaker-steal-land", func(ctx *effects.Context, r game.CardsChosen) error {
-	g, controller := ctx.Game, ctx.Controller()
 	for _, id := range r.Picked {
-		if err := (effects.ReturnFromGraveyard{Target: id, Dest: game.ZoneBattlefield, Controller: controller, Tapped: true}).Apply(ctx); err != nil {
+		if err := (effects.ReturnFromGraveyard{Target: id, Dest: game.ZoneBattlefield, Controller: ctx.Controller(), Tapped: true,
+			ThenTail: effects.ReturnedExileInstead(ctx, "Realmbreaker")}).Apply(ctx); err != nil {
 			return err
-		}
-		if z := g.FindCardZoneForEffect(id); z != nil && z.Kind == game.ZoneBattlefield {
-			effects.ExileInsteadOfLeavingBattlefield(g, id, controller, "Realmbreaker: if this land would leave the battlefield, exile it instead")
 		}
 	}
 	return nil

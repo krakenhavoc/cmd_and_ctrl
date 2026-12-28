@@ -16,8 +16,8 @@ import (
 //
 // The top card is exiled through the CR 614 window (Riverwheel Sweep's keyed
 // exile), and once it has landed in exile its power and toughness are read
-// as that card: a creature card whose power or toughness is a * counts as 0
-// in exile (CR 208.2b, 604.3). The exiled card stays in exile whatever it
+// as that card: a * power or toughness is what the card's own ability says
+// in exile too (CR 208.2a, and the card's ruling). The exiled card stays in exile whatever it
 // is. An empty library exiles nothing. If the Bioplasm has left the
 // battlefield by then, it gets nothing.
 //
@@ -57,5 +57,5 @@ var bioplasmExiled = effects.CardTail("bioplasm/exiled-creature-pump", func(ctx 
 	if !effects.OnBattlefield(ctx.Game, self) {
 		return nil
 	}
-	return effects.BoostUntilEOT{Target: self, Power: c.Power, Toughness: c.Toughness, Label: "Bioplasm — +X/+Y"}.Apply(ctx)
+	return effects.BoostUntilEOT{Target: self, Power: ctx.Game.PowerAnywhereForEffect(c), Toughness: ctx.Game.ToughnessAnywhereForEffect(c), Label: "Bioplasm — +X/+Y"}.Apply(ctx)
 })

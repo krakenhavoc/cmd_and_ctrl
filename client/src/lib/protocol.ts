@@ -459,6 +459,8 @@ export interface SideboardingView {
   // stands, which only the chooser's frame carries.
   chooser_seat: number;
   play_first?: boolean;
+  /** How many choices the server has taken in this window; the chooser's frame only. Absent at 0. */
+  play_first_choices?: number;
   deck_min: number;
   sideboard_max: number;
   /** The sideboard has no size limit and `sideboard_max` is not read (a limited table, CR 100.4b). */
@@ -1942,6 +1944,8 @@ export interface PendingChoiceView {
     // `accept_label` / `decline_label` the two answers. Under
     // play_or_free_or_hand (#4697) a land face of the top card may be
     // played instead: a cast_spell naming the prompt and that `face`.
+    // play_or_free (#9256) is the same over several cards, and stays
+    // open after each one.
     // Answered by one of
     // the legal moves naming it
     // (`resolution_cast`), a cast_spell sent with `resolution_cast` set to
@@ -2793,8 +2797,8 @@ export interface PendingChoiceView {
   // opens its cast at once), "cast_free_library" (the same over cards the
   // chooser looked at on top of their own library, #2110), "outside" (ADR 0191: the named cards
   // come in from the chooser's sideboard), "cast_free_outside" / "play_outside" (#3955: the named
-  // sideboard cards are cast free, or played this turn, from outside the game; the pick opens the
-  // sideboard tab), or "manifest" (ADR 0189: the named hand
+  // sideboard cards are cast free with the resolution_cast prompt that follows, or played this turn
+  // from the sideboard tab, from outside the game), or "manifest" (ADR 0189: the named hand
   // cards are put onto the battlefield face down as 2/2 creatures), or
   // "untap" (#3615: "untap up to N lands", the named permanents untap).
   // Absent on a plain discard or look.
@@ -2977,6 +2981,10 @@ export interface ReplacementOptionView {
   // order that keeps each row together can be remembered. The
   // chooser's alone.
   row?: number;
+  // #9103: on a trigger_order prompt, the public permanent that made this
+  // additional trigger (CR 603.2d), as on StackItemView.
+  doubled_by?: string;
+  doubled_by_name?: string;
 }
 
 // DamageAssignmentView mirrors protocol.DamageAssignmentView — the
@@ -5623,8 +5631,9 @@ export interface PurposeView {
   // #8385: an enters drain of each opponent counted by the permanents of
   // this subtype its controller controls (Malakir Bloodwitch "Vampire").
   subtype_drain?: string;
-  // #8385: a "you_cast" row's spells, or a "creature_attacks" row's
-  // attackers, narrowed to one creature subtype (Deeproot Waters "Merfolk").
+  // #8385: a "you_cast" row's spells, a "creature_attacks" row's
+  // attackers, or a death_payoff row's deaths (#9281), narrowed to one
+  // creature subtype (Deeproot Waters "Merfolk").
   fires_subtype?: string;
   // #7242: what a spell that only adds mana counts. Bot data.
   mana_counted?: string;
@@ -5689,6 +5698,9 @@ export interface PurposeView {
   // #7916: the face-down 2/2 creatures it puts onto the battlefield under
   // its controller's control (a manifest or a cloak). Not tokens.
   face_down?: number;
+  // #7916: those face-down cards are picked from its controller's own hand
+  // (Scroll of Fate). Never without `face_down`.
+  face_down_from_hand?: boolean;
   // ADR 0129 §7: energy counters it gives its controller.
   energy?: number;
   // #8104: the row makes its controller the monarch ("When this enters,

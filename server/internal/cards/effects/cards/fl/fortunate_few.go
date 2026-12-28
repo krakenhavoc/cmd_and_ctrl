@@ -31,7 +31,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepNonlandPermanents, How: game.SweepDestroy, Partial: true}},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
-			order := append([]uuid.UUID{ctx.Controller()}, effects.OpponentsInTurnOrder(ctx.Game, ctx.Controller())...)
+			order := append([]uuid.UUID{ctx.Controller()}, effects.OtherPlayersInTurnOrder(ctx.Game, ctx.Controller())...)
 			return fortunateFewAsk(ctx, order, nil)
 		},
 	})

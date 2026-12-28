@@ -77,7 +77,7 @@ func jenovaCounters(g *game.Game, item *game.StackItem) error {
 	if !ok {
 		return nil
 	}
-	if n := effects.B29PowerAsItLastStood(g, item.SourceCardID); n > 0 {
+	if n := effects.SourcePowerNow(ctx); n > 0 {
 		if err := (effects.AddCounter{Target: target, Kind: game.CounterPlusOne, N: n}).Apply(ctx); err != nil {
 			return err
 		}

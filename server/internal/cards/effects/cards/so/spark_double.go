@@ -13,24 +13,19 @@ import (
 // an additional loyalty counter on it if it's a planeswalker, and it
 // isn't legendary."
 //
-// Three exceptions, and each one lands somewhere different:
+// Three exceptions, and they land in two places:
 //
 //   - "isn't legendary" REMOVES a supertype, which is what makes
 //     copying your own commander legal (CR 704.5j would otherwise
 //     put one of them in the graveyard immediately). This is the
 //     card's whole reason for existing in the format.
-//   - the additional +1/+1 counter is not a copiable value at all —
-//     it changes how the permanent ENTERS, so it goes on the entry
-//     event via AddCounterAtETB and arrives before the ETB trigger,
-//     the way Hangarback Walker's do.
-//   - the additional LOYALTY counter goes through the copied
-//     starting loyalty rather than the same route, because the
-//     CR 306.5b stamp refuses to run on a walker that already has
-//     loyalty counters (effect_hooks.go) and would otherwise leave
-//     a copied Teferi on 1. Bumping the printed value it stamps
-//     from gets the same total, and keeps the CR 122.6 counter
-//     doubling (Doubling Season) applying to the whole of it,
-//     which is the ruling.
+//   - the additional +1/+1 counter and the additional LOYALTY counter
+//     are not copiable values at all — each changes how the permanent
+//     ENTERS, so it goes on the entry event via AddCounterAtETB, and a
+//     copy of this permanent does not get it (CR 707.2). The engine puts
+//     the loyalty counter on together with the copied starting loyalty
+//     (CR 306.5b), so Doubling Season doubles the whole of it, which is
+//     the ruling.
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "8dcb35e5-ae44-455f-86e3-4a77d496ff34",
@@ -53,7 +48,7 @@ func init() {
 						ev.AddCounterAtETB("+1/+1", 1)
 					}
 					if v.HasCardType("Planeswalker") {
-						v.StartingLoyalty++
+						ev.AddCounterAtETB(game.CounterLoyalty, 1)
 					}
 				},
 			),

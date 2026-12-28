@@ -49,36 +49,16 @@ func GrindstoneMillPass(ctx *Context, victim uuid.UUID, guard int) error {
 }
 
 // grindstoneAfterMill is the clause after one pass, an on-disk key: the
-// pass repeats when exactly two cards were milled and they share a color.
+// pass repeats when two cards that share a color were milled.
 var grindstoneAfterMill game.TailRef
 
 func init() {
 	grindstoneAfterMill = CardTail("s82-bns-b02/grindstone-after-mill", func(ctx *Context, o game.TailOutcome) error {
-		if !s82BNSb02TwoCardsShareAColor(ctx.Game, o.IDs) {
+		if !AnyTwoMilled(ctx.Game, o.IDs, milledShareAColor) {
 			return nil
 		}
 		return GrindstoneMillPass(ctx, TailCarry0(o), o.Tail.N+1)
 	})
-}
-
-// s82BNSb02TwoCardsShareAColor reports whether the two milled cards have
-// a color in common, read wherever they now are. A colorless card (a
-// land, an artifact) shares none (CR 105.2c).
-func s82BNSb02TwoCardsShareAColor(g *game.Game, milled []uuid.UUID) bool {
-	if len(milled) != 2 {
-		return false
-	}
-	a, okA := g.LookupCardForEffect(milled[0])
-	b, okB := g.LookupCardForEffect(milled[1])
-	if !okA || !okB {
-		return false
-	}
-	for _, col := range a.EffectiveColors() {
-		if b.HasColor(col) {
-			return true
-		}
-	}
-	return false
 }
 
 // printedBnsHumanRogueToken is Outlaws' Merriment's 1/2 red and white

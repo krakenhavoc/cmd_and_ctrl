@@ -53,6 +53,7 @@
   import { canFillEachOf, fillsEachOf } from "../../sacrificeCost";
   import { cardTypesAmong, exileCostManaValueTotal } from "../../exileCost";
   import { cancelAction, confirmAction } from "../../dock";
+  import { zoomKey } from "../../touchInspect";
   import DockSheet from "./DockSheet.svelte";
 
   interface Props {
@@ -200,6 +201,7 @@
             <button
               type="button"
               class="prompt-opt"
+              use:zoomKey={c}
               class:on={chosen.includes(c.instance_id)}
               aria-pressed={chosen.includes(c.instance_id)}
               onclick={() => toggle(c.instance_id)}

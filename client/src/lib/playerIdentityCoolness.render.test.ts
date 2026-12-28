@@ -54,7 +54,7 @@ describe("PlayerIdentity coolness", () => {
       expect(chip?.textContent).toContain("40%");
       expect(chip?.classList.contains("max")).toBe(false);
       expect(chip?.getAttribute("title")).toBe(coolnessTitle(40));
-      expect(chip?.getAttribute("aria-label")).toBe(L.coolness);
+      expect(chip?.getAttribute("aria-label")).toBe(L.coolness(40));
       cleanup();
     }
   });

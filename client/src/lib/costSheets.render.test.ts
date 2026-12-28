@@ -38,6 +38,7 @@ import DockHarness from "./test/DockHarness.svelte";
 import { _resetForTests as resetDock } from "./dock";
 import { _resetForTests as resetModals } from "./modalLayers";
 import { defaultSettings, settings } from "./settings";
+import { isZoomPinned } from "./touchInspect";
 import type { CardView } from "./protocol";
 import { render, click, cleanup, flushSync } from "./test/render.svelte";
 import {
@@ -518,6 +519,38 @@ describe.each(CASES)("$title is a dock sheet (ADR 0111 PR 6)", (k) => {
     pressKey("Enter");
     expect(calls.confirmed).toEqual([k.confirms]);
     pressKey("Escape");
+    expect(calls.cancelled).toBe(1);
+  });
+});
+
+// #9286: Z reads the card a pick stands for, as it reads a card on the
+// board; Escape then closes the zoom and not the cost.
+describe.each(
+  CASES.filter((k) =>
+    [
+      "the sacrifice picker",
+      "the crew picker",
+      "the saddle picker",
+      "the counter-cost picker",
+      "the alternative-cost payment picker",
+      "the alternative-cost discard picker",
+      "the discard-cost picker",
+      "the convoke / waterbend picker",
+    ].includes(k.title),
+  ),
+)("Z on a pick in $title (#9286)", (k) => {
+  it("opens the card's zoom, and Escape closes it without cancelling", async () => {
+    const calls = mount(k);
+    const pick = sheetPanel()!.querySelector<HTMLElement>("button.prompt-opt, li button")!;
+    pick.focus();
+    pressKey("z", pick);
+    expect(isZoomPinned()).toBe(true);
+    await new Promise((r) => setTimeout(r));
+    pressKey("Escape", pick);
+    expect(isZoomPinned()).toBe(false);
+    expect(calls.cancelled).toBe(0);
+    expect(document.activeElement).toBe(pick);
+    pressKey("Escape", pick);
     expect(calls.cancelled).toBe(1);
   });
 });

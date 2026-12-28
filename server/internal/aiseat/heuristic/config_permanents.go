@@ -463,6 +463,11 @@ type PermanentConfig struct {
 	// sacrifice outlet by the death payoffs it feeds (outlet_payoffs.go,
 	// #6699).
 	OutletFeedsPayoffs bool
+	// PriceOwnEdictEngines prices the bot's own permanent that makes the
+	// opponents sacrifice a creature for each of its deaths (Grave Pact)
+	// by the creatures those edicts take (own_edict_engine.go, #9281). On
+	// in DefaultConfig; off in BaselineConfig.
+	PriceOwnEdictEngines bool
 	// PriceLegendKeep prices the legend rule's "keep one" prompt
 	// (CR 704.5j) by what the permanents that go are worth at
 	// sacrificeLoss, so the card stays over its token and an untapped
@@ -642,6 +647,8 @@ func permanentDefaults(c *PermanentConfig) {
 	// judged42: a creature's own undeclared sacrifice row pays for it.
 	c.ChargeCreatureSelfSacrifice = true
 	c.OutletFeedsPayoffs = true
+	// #9281: its own Grave Pact by the creatures it takes.
+	c.PriceOwnEdictEngines = true
 	// #7594: the legend rule keeps the one worth the most.
 	c.PriceLegendKeep = true
 	// #7652: a walker's removal behind a sacrifice counts at its cast.
@@ -734,6 +741,7 @@ func permanentBaseline(c *PermanentConfig) {
 	c.PriceIdleCrew = false
 	c.ChargeCreatureSelfSacrifice = false
 	c.OutletFeedsPayoffs = false
+	c.PriceOwnEdictEngines = false
 	c.PriceLegendKeep = false
 	c.PriceLandingSacrifice = false
 	c.PriceTypedEnterTriggers = false

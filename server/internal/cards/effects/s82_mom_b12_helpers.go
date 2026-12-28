@@ -73,13 +73,3 @@ func S82MomB12DefenseEither(ctx *Context, battle uuid.UUID, n int) error {
 	}
 	return AddCounter{Target: battle, Kind: game.CounterDefense, N: n}.Apply(ctx)
 }
-
-// s82MomB12DealDamageWithExcess is `amount` damage from the resolving
-// spell's source to the creature, planeswalker or battle `target`,
-// returning the EXCESS damage (CR 120.10): what landed beyond lethal damage
-// for a creature, beyond loyalty for a planeswalker, beyond defense for a
-// battle, the greatest of those for a permanent of several types. Read
-// after the damage lands, so a prevention shield lowers it.
-func S82MomB12DealDamageWithExcess(ctx *Context, target uuid.UUID, amount int) (int, error) {
-	return DamageWithExcessFrom(ctx, ctx.Source(), target, amount)
-}

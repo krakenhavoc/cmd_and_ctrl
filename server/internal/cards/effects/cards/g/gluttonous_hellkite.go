@@ -63,13 +63,14 @@ func init() {
 const gluttonousHellkiteKey = "sacrificed"
 
 func gluttonousHellkiteCast(g *game.Game, item *game.StackItem) error {
-	spell := g.StackItemForEffect(item.SourceCardID)
-	if spell == nil || spell.XValue <= 0 {
+	// X as last known if the spell was countered in response (CR 113.7a).
+	x, _ := g.SpellXValueForEffect(item.SourceCardID)
+	if x <= 0 {
 		return nil
 	}
 	var asks []uuid.UUID
 	for _, seat := range effects.ApnapPlayers(g) {
-		for i := 0; i < spell.XValue; i++ {
+		for i := 0; i < x; i++ {
 			asks = append(asks, seat)
 		}
 	}

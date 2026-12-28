@@ -24,27 +24,31 @@ import (
 // diesTokensUndeclared is the card files with a WhenThisDies row that
 // makes tokens and declares none, and why a Purpose can't say it.
 var diesTokensUndeclared = map[string]string{
-	"dripping_tongue_zubera.go":   "counts the Zuberas that died this turn",
-	"edge_rover.go":               "each player gets a Lander, not its controller alone",
-	"eumidian_hatchery.go":        "counts hatchling counters only; TokensCounted source_counters counts every kind",
-	"grakmaw_skyclave_ravager.go": "one Hydra whose size is its counters",
-	"hallowed_spiritkeeper.go":    "counts creature cards in the graveyard",
-	"high_marshal_arguel.go":      "only with two named permanents",
-	"jotun_owl_keeper.go":         "counts age counters only; TokensCounted source_counters counts every kind",
-	"mister_gutsy.go":             "a counted number of Junk, and TokensCounted is for creature tokens",
-	"not_dead_after_all.go":       "a Role on the creature it brings back, when it comes back",
-	"penumbra_umbra.go":           "a copy of the enchanted creature, so its size varies",
-	"protective_parents.go":       "a Role on up to one target creature, when there is one",
-	"seed_guardian.go":            "one token whose size is the creature cards in the graveyard",
-	"specimen_collector.go":       "a copy of a target token, when there is one",
-	"tangled_colony.go":           "counts the damage dealt to it this turn",
-	"tobias_doomed_conqueror.go":  "counts nontoken creatures that died this turn",
-	"wanted_scoundrels.go":        "an opponent gets the Treasures",
+	"antique_collector.go":          "a Clue only if you shuffle it into its owner's library, and other creatures get the ability",
+	"assemble_the_rank_and_vile.go": "a Zombie only if {B} is paid, and other creatures have the ability",
+	"dripping_tongue_zubera.go":     "counts the Zuberas that died this turn",
+	"edge_rover.go":                 "each player gets a Lander, not its controller alone",
+	"eumidian_hatchery.go":          "counts hatchling counters only; TokensCounted source_counters counts every kind",
+	"grakmaw_skyclave_ravager.go":   "one Hydra whose size is its counters",
+	"hallowed_spiritkeeper.go":      "counts creature cards in the graveyard",
+	"high_marshal_arguel.go":        "only with two named permanents",
+	"impressive_rat.go":             "a Clue each time the target land becomes tapped, none when it dies",
+	"jotun_owl_keeper.go":           "counts age counters only; TokensCounted source_counters counts every kind",
+	"krovod_haunch.go":              "two Dogs only if {1}{W} is paid",
+	"mister_gutsy.go":               "a counted number of Junk, and TokensCounted is for creature tokens",
+	"not_dead_after_all.go":         "a Role on the creature it brings back, when it comes back",
+	"penumbra_umbra.go":             "a copy of the enchanted creature, so its size varies",
+	"protective_parents.go":         "a Role on up to one target creature, when there is one",
+	"seed_guardian.go":              "one token whose size is the creature cards in the graveyard",
+	"specimen_collector.go":         "a copy of a target token, when there is one",
+	"tangled_colony.go":             "counts the damage dealt to it this turn",
+	"tobias_doomed_conqueror.go":    "counts nontoken creatures that died this turn",
+	"wanted_scoundrels.go":          "an opponent gets the Treasures",
 }
 
-// makesToken reports whether n, or a function of the same file it
-// names, makes a token: a primitive or helper whose name says so.
-func makesToken(n ast.Node, funcs map[string]*ast.FuncDecl, seen map[string]bool) bool {
+// makesToken reports whether n, or a function or registered tail of the same
+// file it names, makes a token: a primitive or helper whose name says so.
+func makesToken(n ast.Node, funcs map[string]ast.Node, seen map[string]bool) bool {
 	found := false
 	ast.Inspect(n, func(n ast.Node) bool {
 		var name string
@@ -63,7 +67,7 @@ func makesToken(n ast.Node, funcs map[string]*ast.FuncDecl, seen map[string]bool
 		}
 		if f := funcs[name]; f != nil && !seen[name] {
 			seen[name] = true
-			found = found || makesToken(f.Body, funcs, seen)
+			found = found || makesToken(f, funcs, seen)
 		}
 		return !found
 	})
@@ -76,10 +80,22 @@ func TestDiesRowsDeclareTheirTokens(t *testing.T) {
 	used := map[string]bool{}
 	var findings []string
 	for name, file := range files {
-		funcs := map[string]*ast.FuncDecl{}
+		funcs := map[string]ast.Node{}
 		for _, d := range file.Decls {
-			if f, ok := d.(*ast.FuncDecl); ok && f.Recv == nil && f.Body != nil && f.Name.Name != "init" {
-				funcs[f.Name.Name] = f
+			switch d := d.(type) {
+			case *ast.FuncDecl:
+				if d.Recv == nil && d.Body != nil && d.Name.Name != "init" {
+					funcs[d.Name.Name] = d.Body
+				}
+			case *ast.GenDecl:
+				// The rest of an effect after an entry is a tail in a var.
+				for _, sp := range d.Specs {
+					if v, ok := sp.(*ast.ValueSpec); ok && len(v.Names) == 1 && len(v.Values) == 1 {
+						if call, ok := v.Values[0].(*ast.CallExpr); ok {
+							funcs[v.Names[0].Name] = call
+						}
+					}
+				}
 			}
 		}
 		// declared holds the calls inside a TriggerWithPurpose that says

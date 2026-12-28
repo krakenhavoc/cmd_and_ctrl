@@ -69,13 +69,6 @@ var spiritSistersCallReturn = effects.RegisterSacrificedOne("prompt-run/spirit-s
 	if !ok {
 		return nil
 	}
-	if err := (effects.ReturnFromGraveyard{Target: chosen, Dest: game.ZoneBattlefield, Controller: ctx.Controller()}).Apply(ctx); err != nil {
-		return err
-	}
-	if z := ctx.Game.FindCardZoneForEffect(chosen); z == nil || z.Kind != game.ZoneBattlefield {
-		return nil
-	}
-	effects.ExileInsteadOfLeavingBattlefield(ctx.Game, chosen, ctx.Controller(),
-		"Spirit-Sister's Call: if it would leave the battlefield, exile it instead")
-	return nil
+	return effects.ReturnFromGraveyard{Target: chosen, Dest: game.ZoneBattlefield, Controller: ctx.Controller(),
+		ThenTail: effects.ReturnedExileInstead(ctx, "Spirit-Sister's Call")}.Apply(ctx)
 })

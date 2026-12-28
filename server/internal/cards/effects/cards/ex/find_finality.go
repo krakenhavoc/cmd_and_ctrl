@@ -28,7 +28,7 @@ func init() {
 		OracleID:     "212af747-2ac1-4d33-9456-8b3cc8988f5d",
 		Name:         "Find",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      effects.WithEmptyWithoutTargets(game.Purpose{Answers: game.AnswerValue}),
 		Targets:      effects.TargetCardInGraveyard("up to two target creature cards from your graveyard", effects.YouOwn(), effects.Creature()).WithCount(0, 2),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.ReturnLegalGraveyardTargetsToHand(ctx)

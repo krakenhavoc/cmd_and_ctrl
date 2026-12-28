@@ -31,7 +31,8 @@ func init() {
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.B12EachOpponentMills(ctx.Game, item, 14)
 		},
-		Activated: []effects.ActivatedAbility{effects.Cycling("{1}{U}")},
+		// #8705: the cycling row declares its cycle trigger's mill of four too.
+		Activated: []effects.ActivatedAbility{effects.CycledPayoff(effects.Cycling("{1}{U}"), game.Purpose{EachOpponentMills: 4})},
 		Triggered: []game.TriggeredAbility{
 			effects.InGraveyard(effects.On(game.EventCycle, effects.Self,
 				"Fractured Sanity — cycled: each opponent mills four cards",

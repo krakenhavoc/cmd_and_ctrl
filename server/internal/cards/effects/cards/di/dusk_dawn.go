@@ -19,9 +19,9 @@ import (
 // 0103), so the card file is only the two instructions.
 //
 // Dusk reads each creature's effective power as it resolves, so a
-// creature pumped in response is swept. Dawn reads the printed power of
-// the cards in the graveyard, since a card there has no layer effects,
-// and takes a snapshot first so the set is fixed (CR 608.2c).
+// creature pumped in response is swept. Dawn reads the power of
+// the cards in the graveyard, printed or by a `*`'s own ability
+// (CR 208.2a), and takes a snapshot first so the set is fixed (CR 608.2c).
 //
 // No simplification.
 func init() {
@@ -46,7 +46,7 @@ func init() {
 			}
 			var ids []uuid.UUID
 			for _, c := range p.Graveyard.Cards {
-				if c.IsCreature() && c.Power <= 2 {
+				if c.IsCreature() && ctx.Game.PowerAnywhereForEffect(c) <= 2 {
 					ids = append(ids, c.InstanceID)
 				}
 			}

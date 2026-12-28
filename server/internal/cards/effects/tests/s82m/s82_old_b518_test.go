@@ -1,6 +1,7 @@
 package testss82m
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/google/uuid"
@@ -214,8 +215,8 @@ func b518Seed(p *game.Player, cards ...game.Card) []uuid.UUID {
 
 // b518Ultimatum runs Brilliant Ultimatum with the opponent splitting the land and
 // the Wurm from three sorceries, and the caster taking pile `index`. It reports
-// whether the land was offered and played and whether each card could then be
-// cast without paying.
+// whether the land was played and which spells were cast without paying, all
+// while the Ultimatum resolves (#9256).
 func b518Ultimatum(t *testing.T, index int) (landPlayed, wurmCast, fillerCast bool) {
 	t.Helper()
 	g := effectstest.NewCatalogGame(t)
@@ -244,25 +245,23 @@ func b518Ultimatum(t *testing.T, index int) (landPlayed, wurmCast, fillerCast bo
 		t.Fatalf("ResolveRevealPick: %v", err)
 	}
 	effectstest.AnswerOptionPick(t, g, me.ID, index)
-	if c := effectstest.LatestChoiceOfKindFor(g, game.PendingChoiceMayCast, me.ID); c != nil {
-		if err := g.ResolveMayCast(c.ID, me.ID, true); err != nil {
-			t.Fatalf("ResolveMayCast: %v", err)
+	take := func(id uuid.UUID) bool {
+		c := effectstest.LatestChoiceOfKindFor(g, game.PendingChoiceResolutionCast, me.ID)
+		if c == nil || !slices.Contains(c.DiscardOptions, id) {
+			return false
 		}
+		if err := effectstest.CastThroughResolutionCast(t, g, me.ID, id, game.CastSpellParams{Strict: true}); err != nil {
+			t.Fatalf("take: %v", err)
+		}
+		return true
+	}
+	landPlayed, wurmCast, fillerCast = take(forest), take(wurm), take(filler)
+	if fillerCast {
+		effectstest.DeclineResolutionCast(t, g, me.ID)
 	}
 	effectstest.PassPriorityAroundTable(t, g)
-	for _, c := range g.Battlefield.Cards {
-		landPlayed = landPlayed || c.Name == "Forest"
-	}
-	err := g.CastSpell(me.ID, wurm, game.CastSpellParams{FromZone: "exile", Strict: true})
-	if err == nil {
-		effectstest.PassPriorityAroundTable(t, g)
-		for _, c := range g.Battlefield.Cards {
-			wurmCast = wurmCast || c.Name == "Wurm"
-		}
-	}
-	err = g.CastSpell(me.ID, filler, game.CastSpellParams{FromZone: "exile", Strict: true})
-	if err == nil {
-		fillerCast = true
+	if landPlayed != g.Battlefield.Contains(forest) {
+		t.Errorf("the land taken = %v, on the battlefield = %v", landPlayed, !landPlayed)
 	}
 	return landPlayed, wurmCast, fillerCast
 }

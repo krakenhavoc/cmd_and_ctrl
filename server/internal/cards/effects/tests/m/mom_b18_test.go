@@ -623,7 +623,7 @@ func TestInvasionOfRegathaCanHitAnotherBattleButNotItselfOrYou(t *testing.T) {
 	var other uuid.UUID
 	tb := b18Cast(t, b18RegathaRow(), func(g *game.Game, me, them *game.Player) {
 		other = effectstest.PushBattlefieldCardWithTimestamp(g, game.Card{InstanceID: uuid.New(), Name: "Other Siege", TypeLine: "Battle — Siege",
-			Counters: map[string]int{game.CounterDefense: 6}, Owner: them.ID, Controller: them.ID})
+			Counters: map[string]int{game.CounterDefense: 6}, Owner: them.ID, Controller: them.ID, ProtectorPlayerID: me.ID})
 	})
 	b18WaitForPick(t, tb.g, tb.me.ID)
 	p := effectstest.LatestPickTarget(tb.g, tb.me.ID)

@@ -18,9 +18,8 @@ import (
 // once. Its body is Arbaaz Mir's "damage to each opponent, you gain life".
 //
 // The mill is a MillToZone whose keyed tail hands the milled card a play
-// permission out of the graveyard until end of turn (a land is played, a
-// spell cast). A card a replacement sent elsewhere (Rest in Peace) was not
-// milled, is not in the tail's list, and gets no permission.
+// permission until end of turn (a land is played, a spell cast), out of
+// exile if a replacement put it there instead (Rest in Peace, CR 701.17c).
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "2c654772-c786-4966-a46e-9556bbf31d7c",
@@ -49,22 +48,19 @@ func init() {
 }
 
 // arkOfHungerMilled is "you may play that card this turn" over the card
-// that landed in the graveyard. An on-disk key.
+// milled. An on-disk key.
 var arkOfHungerMilled = effects.CardTail("ark-of-hunger/play-the-milled-card", func(ctx *effects.Context, o game.TailOutcome) error {
 	for _, id := range o.IDs {
-		z := ctx.Game.FindCardZoneForEffect(id)
-		c, ok := ctx.Game.LookupCardForEffect(id)
-		if !ok || z == nil || z.Kind != game.ZoneGraveyard {
+		if !effects.StillFindableMilled(ctx.Game, id) {
 			continue
 		}
-		ctx.Game.GrantCastPermissionToCardsForEffect(game.CastPermission{
+		ctx.Game.GrantCastPermissionOverCardForEffect(id, game.CastPermission{
 			Player:     ctx.Controller(),
-			Zone:       game.ZoneGraveyard,
 			Duration:   ctx.Game.UntilEndOfTurnDuration(),
 			Source:     ctx.Source(),
 			SourceName: "Ark of Hunger",
 			Label:      "Ark of Hunger — play the milled card this turn",
-		}, []game.Card{c})
+		})
 	}
 	return nil
 })

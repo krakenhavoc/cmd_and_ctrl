@@ -710,7 +710,13 @@
       </div>
     </div>
   {:else if mode === "concede"}
-    <div class="pop confirm" role="dialog" aria-modal="true" aria-label="concede the game?">
+    <div
+      class="pop confirm"
+      class:match={!!props.onConcedeMatch}
+      role="dialog"
+      aria-modal="true"
+      aria-label="concede the game?"
+    >
       <div class="confirm-title">Concede the game?</div>
       {#if props.onConcedeMatch}
         <p class="confirm-body">
@@ -1023,6 +1029,10 @@
     padding: 14px 14px 12px;
     width: 300px;
   }
+  /* #9377: three buttons on one line; a phone's box wraps them. */
+  .confirm.match {
+    width: min(450px, calc(100vw - 40px));
+  }
   .confirm-title {
     font-family: var(--font-display);
     font-size: 15px;
@@ -1049,6 +1059,7 @@
   }
   .pop-actions {
     display: flex;
+    flex-wrap: wrap;
     justify-content: flex-end;
     gap: 6px;
     margin-top: 4px;

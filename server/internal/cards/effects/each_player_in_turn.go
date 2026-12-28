@@ -122,8 +122,9 @@ func eachPlayerStepFrom(g *game.Game, step game.KeyedTail, remaining []uuid.UUID
 
 // millEachPlayerInTurn is "each of these players mills N cards": each library
 // in APNAP order, one prompt at a time, then `done`, a registered tail, is
-// told every card that reached a graveyard, library by library. `n` is asked
-// once per player BEFORE any of them mills, so a count that reads the table
+// told every card milled, library by library, one exiled instead included
+// (CR 701.17c); a card that says "put into a graveyard this way" keeps only
+// MilledIntoGraveyard (Dread Summons). `n` is asked once per player BEFORE any of them mills, so a count that reads the table
 // ("cards equal to the number of cards in their hand", Folio of Fancies) is
 // read as the instruction begins, as the paper instruction does, and not
 // after an earlier player's mill. A player whose N is not positive mills
@@ -138,7 +139,7 @@ var millEachStep = RegisterEachPlayerStep("each-player/mill-step", millEachAct)
 // millEachAct mills `n` cards from one player's library, the keyed mill
 // (#4253 slice 9), so a leg's CR 616 prompt is a restore point.
 func millEachAct(ctx *Context, player uuid.UUID, n int, step game.KeyedTail) error {
-	return ctx.Game.MillToZoneKeyedForEffect(player, n, game.ZoneGraveyard, game.MillUntil{}, step)
+	return ctx.Game.MillToZoneKeyedMovedForEffect(player, n, game.ZoneGraveyard, step)
 }
 
 // exileTopEachPlayerInTurn is "exile the top card of each of these players'
@@ -172,11 +173,19 @@ func ExileTopEachPlayerInTurn(ctx *Context, players []uuid.UUID, template ExileT
 	return ExileTopEachFrom(ctx.Game, step, ApnapOrder(ctx.Game, players), nil)
 }
 
+// ExileTopEachPlayerThen is ExileTopEachPlayerInTurn with no permission: `done`
+// is told every card that reached exile, and offers what the card prints
+// (Etali, Primal Storm's casts during the resolution, #9256).
+func ExileTopEachPlayerThen(ctx *Context, players []uuid.UUID, n int, done game.KeyedTail) error {
+	step := game.KeyedTail{Ref: ExileTopEachStep, Player: ctx.Controller(), Source: ctx.Source(), N: n, Next: &done}
+	return ExileTopEachFrom(ctx.Game, step, ApnapOrder(ctx.Game, players), nil)
+}
+
 // exileTopEachStep is one step of exileTopEachPlayerInTurn's chain, told the
 // cards that reached exile from the library just done: its Carry is the
 // players still to go and the cards exiled before it (packIDLists), its
-// Permission, N and Player the grant, its count and its holder (uuid.Nil
-// for each library's owner), and its Next the caller's tail, told every
+// Permission, N and Player the grant (nil for none), its count and its
+// holder (uuid.Nil for each library's owner), and its Next the caller's tail, told every
 // card once the last library is done. An on-disk key.
 var ExileTopEachStep = game.RegisterTail("each-player/exile-top-step", func(g *game.Game, o game.TailOutcome) error {
 	lists := UnpackIDLists(o.Tail.Carry)
@@ -206,12 +215,11 @@ func ExileTopEachFrom(g *game.Game, step game.KeyedTail, remaining, landed []uui
 	if grantee == uuid.Nil {
 		grantee = head
 	}
-	var perm game.CastPermission
-	if step.Permission != nil {
-		perm = *step.Permission
-	}
 	step.Carry = PackIDLists(remaining[1:], landed)
-	return g.ExileTopWithPermissionKeyedForEffect(head, grantee, step.N, perm, step)
+	if step.Permission == nil {
+		return g.ExileTopKeyedForEffect(head, grantee, step.N, step)
+	}
+	return g.ExileTopWithPermissionKeyedForEffect(head, grantee, step.N, *step.Permission, step)
 }
 
 // constantMill is the N of a mill that names one number for every player.

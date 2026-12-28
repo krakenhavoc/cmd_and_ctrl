@@ -26,7 +26,7 @@ func init() {
 			if !ok {
 				return nil
 			}
-			return effects.GainControl{Target: id, Label: "Ritual of the Machine — gain control"}.Apply(ctx)
+			return effects.GainControl{Target: id, Duration: game.IndefiniteDuration(), Label: "Ritual of the Machine — gain control"}.Apply(ctx)
 		},
 	})
 }

@@ -5,6 +5,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"sort"
+	"strings"
 
 	"github.com/google/uuid"
 )
@@ -719,14 +720,57 @@ func (g *Game) declareLoopDrawLocked(ev Event) {
 	}
 	g.LoopNotice = nil
 	g.TurnTally.LoopAllowance = nil
-	// CR 801.16 (an Emperor table, ADR 0250 §11): under a limited range
-	// the loop's draw is for the player whose ability loops and everyone
-	// within their range; the rest play on.
+	// CR 801.16 (an Emperor table, ADR 0250 §3): under a limited range
+	// the loop's draw is for each player who controls an object in the
+	// loop, and everyone within the range of any of them; the rest play
+	// on.
 	if ctrl != uuid.Nil && g.emperorInPlayLocked() && g.planarCardLocked(ev.Source) == nil {
-		g.rangedDrawLocked(ctrl, ev.Source)
+		involved := g.loopControllersLocked(ctrl)
+		g.TurnTally.LoopRun = nil
+		g.rangedDrawForLocked(involved, ev.Source)
 		return
 	}
 	g.endGameLocked(GameOutcome{Kind: OutcomeDraw, Cause: OutcomeCauseMandatoryLoop, Source: ev.Source})
+}
+
+// loopControllersLocked is who controls an object in the loop being
+// declared a draw (CR 801.16): `ctrl`, who controls the ability the
+// notice names, and the controller of the source of every other ability
+// whose run since the last player decision has reached the threshold,
+// the loop's other halves (a loop between two permanents is two keys).
+// A source no longer on the battlefield or the stack is placed with its
+// owner, as drawControllerLocked places it. In seat order, without
+// repeats.
+//
+// Caller must hold g.mu.
+func (g *Game) loopControllersLocked(ctrl uuid.UUID) []uuid.UUID {
+	in := map[uuid.UUID]bool{ctrl: true}
+	for key, run := range g.TurnTally.LoopRun {
+		if run < g.loopThresholdLocked() {
+			continue
+		}
+		head, _, _ := strings.Cut(key, "|")
+		id, err := uuid.Parse(head)
+		if err != nil {
+			continue
+		}
+		c, zone := g.findCardAndZoneLocked(id)
+		if c == nil || g.planarCardLocked(id) != nil {
+			continue
+		}
+		who := c.Owner
+		if (zone == ZoneBattlefield || zone == ZoneStack) && c.Controller != uuid.Nil {
+			who = c.Controller
+		}
+		in[who] = true
+	}
+	var out []uuid.UUID
+	for _, p := range g.Seats {
+		if p != nil && in[p.ID] {
+			out = append(out, p.ID)
+		}
+	}
+	return out
 }
 
 // noteLoopAutoAnswerLocked is a prompt the server answered from a

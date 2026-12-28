@@ -154,9 +154,18 @@ func (g *Game) enterStagedTokensLocked(r *tokenEntryRun) error {
 	if len(rest) == 0 {
 		return tokenDone{keyed: restoreKeyedTail(r.Then), report: r.report}.run(g, r.Created)
 	}
+	card, _ := g.enteringTokenLocked(rest[0].ID)
+	return g.enterStagedTokenEventLocked(r, rest, createdTokenEntryEvent(card, rest[0].Entry.options(), r.Source))
+}
+
+// enterStagedTokenEventLocked enters rest[0] as `ev`, its entry event, with
+// the rest of the run on the entry's tail. Apart from the walk above, its
+// caller is a copy of a permanent spell that was cast, whose token's entry
+// says more than a created token's (putSpellCopyTokenLocked).
+//
+// Caller must hold g.mu.
+func (g *Game) enterStagedTokenEventLocked(r *tokenEntryRun, rest []tokenEntryStep, ev *ReplacementEvent) error {
 	next := rest[0]
-	card, _ := g.enteringTokenLocked(next.ID)
-	ev := createdTokenEntryEvent(card, next.Entry.options(), r.Source)
 	ev.entryTail = &entryTail{tokens: &tokenEntryRun{
 		Token: next.ID, Blocking: next.Blocking, Rest: rest[1:], Created: r.Created, Source: r.Source,
 		Then: r.Then, NotCreated: r.NotCreated, Conjured: r.Conjured, report: r.report,

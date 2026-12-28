@@ -19,9 +19,8 @@ import (
 // with Spark Double's "isn't legendary" (CR 707.9b). The counters are not
 // copiable values: they ride the entry event (AddCounterAtETB, CR 614.1c),
 // read off the copied permanent as the copy is chosen, so they are there
-// before any enters trigger looks. A loyalty count copied onto a
-// planeswalker goes through its starting loyalty instead, as Spark Double's
-// extra loyalty does, so the walker still gets its printed loyalty too.
+// before any enters trigger looks. A planeswalker gets a copied loyalty
+// count on top of its printed loyalty, as Spark Double's extra one.
 // Declining the copy is a plain 3/3 with no counters.
 //
 // No simplification.
@@ -53,13 +52,8 @@ func dominionSaboteurExcept(ev *game.ReplacementEvent, v *game.PrintedValues, g 
 		return
 	}
 	for kind, n := range c.Counters {
-		if n <= 0 {
-			continue
+		if n > 0 {
+			ev.AddCounterAtETB(kind, n)
 		}
-		if kind == game.CounterLoyalty && v.HasCardType("Planeswalker") {
-			v.StartingLoyalty += n
-			continue
-		}
-		ev.AddCounterAtETB(kind, n)
 	}
 }

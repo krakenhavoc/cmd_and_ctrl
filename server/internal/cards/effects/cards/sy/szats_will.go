@@ -20,7 +20,7 @@ import (
 // the greatest power they control, and everything chosen leaves together. With
 // both modes the second runs from the edict's continuation, so the sacrificed
 // creature cards are already in the graveyards it exiles and count toward X.
-// X reads the printed power of the creature cards that really reached exile.
+// X reads the power (a * by its own ability, CR 208.2a) of the creature cards that really reached exile.
 //
 // No simplification.
 func init() {
@@ -74,7 +74,7 @@ var szatsWillExiled = effects.CardTail("szats-will/exiled", func(ctx *effects.Co
 	x := 0
 	for _, id := range o.IDs {
 		if c, ok := ctx.Game.LookupCardForEffect(id); ok && c.IsCreature() {
-			x = max(x, c.PowerForComparison())
+			x = max(x, ctx.Game.PowerAnywhereForEffect(c))
 		}
 	}
 	if x <= 0 {

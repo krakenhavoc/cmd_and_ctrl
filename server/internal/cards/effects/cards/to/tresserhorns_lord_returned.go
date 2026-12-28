@@ -76,8 +76,7 @@ func tresserhornETB(g *game.Game, item *game.StackItem) error {
 }
 
 func tresserhornSacrificeSelf(ctx *effects.Context) error {
-	ctx.Game.SacrificeAllForEffect(ctx.Source(), []uuid.UUID{ctx.Source()})
-	return nil
+	return effects.SacrificePermanent{Target: ctx.Source()}.Apply(ctx)
 }
 
 // tresserhornChose is the keyed answer to the unless-cost choice. An

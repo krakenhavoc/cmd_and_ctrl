@@ -34,6 +34,7 @@
     type CombatCostParams,
     type CombatCostPrompt,
   } from "../../combatCost";
+  import { zoomKey } from "../../touchInspect";
   import DockSheet from "./DockSheet.svelte";
 
   interface Props {
@@ -128,6 +129,7 @@
               <button
                 type="button"
                 class="prompt-opt"
+                use:zoomKey={c}
                 class:on
                 aria-pressed={on}
                 onclick={() => pick(i, c.instance_id)}

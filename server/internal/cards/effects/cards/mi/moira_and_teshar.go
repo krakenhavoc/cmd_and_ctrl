@@ -1,8 +1,6 @@
 package cardsmi
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -16,10 +14,10 @@ import (
 //	 beginning of the next end step. If it would leave the battlefield, exile
 //	 it instead of putting it anywhere else."
 //
-// Teshar's historic cast trigger with Whip of Erebos's return: the card comes
-// back, gains haste until end of turn, is exiled at the next end step by a
-// delayed trigger, and the shared "exile it instead" replacement
-// (ExileInsteadOfLeavingBattlefield) covers it leaving any other way. A card
+// Teshar's historic cast trigger with Whip of Erebos's return
+// (ReturnForTheTurn): the card comes back, gains haste until end of turn, is
+// exiled at the next end step by a delayed trigger, and is exiled instead of
+// leaving any other way. A card
 // that did not reach the battlefield (a target that left the graveyard, an
 // Aura with nothing to enchant) gets none of the rider.
 //
@@ -47,32 +45,6 @@ func moiraAndTesharReturn(g *game.Game, item *game.StackItem) error {
 	if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {
 		return nil
 	}
-	ctx := effects.NewContext(g, item)
-	id := item.Targets[0].ID
-	if err := (effects.ReturnFromGraveyard{Target: id, Dest: game.ZoneBattlefield}).Apply(ctx); err != nil {
-		return err
-	}
-	if z := g.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneBattlefield {
-		return nil
-	}
-	return moiraAndTesharRider(ctx, id)
-}
-
-// moiraAndTesharRider is the returned card's haste, its exile at the next end
-// step and its exile-instead replacement.
-func moiraAndTesharRider(ctx *effects.Context, id uuid.UUID) error {
-	if err := (effects.GrantKeywordUntilEOT{Target: id, Keywords: []string{"haste"},
-		Label: "Moira and Teshar — the returned permanent has haste"}).Apply(ctx); err != nil {
-		return err
-	}
-	if err := (effects.ScheduleDelayedTrigger{
-		Label: "Moira and Teshar — exile the returned permanent",
-		Cards: []uuid.UUID{id},
-		Body:  effects.ExileListedCardsBody,
-	}).Apply(ctx); err != nil {
-		return err
-	}
-	effects.ExileInsteadOfLeavingBattlefield(ctx.Game, id, ctx.Controller(),
-		"Moira and Teshar: if it would leave the battlefield, exile it instead")
-	return nil
+	return effects.ReturnForTheTurn{Target: item.Targets[0].ID, Name: "Moira and Teshar", ExileInsteadOfLeaving: true}.
+		Apply(effects.NewContext(g, item))
 }

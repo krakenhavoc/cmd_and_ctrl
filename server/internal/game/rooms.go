@@ -113,6 +113,46 @@ func (c *Card) materialiseDoors() {
 	c.TypeLine = c.Faces[0].TypeLine
 }
 
+// withDoorsOf is v as the permanent c would show it: a Room's values with
+// the names, costs and colours of the halves c's own unlocked designations
+// open (CR 709.5), and any other values as they are. Designations are not
+// copied, so a permanent that becomes a copy of a Room starts locked
+// unless it has a designation of its own. A face-down c shows no halves;
+// finishTurnFaceUpLocked materialises them when it turns up.
+func (v PrintedValues) withDoorsOf(c *Card) PrintedValues {
+	if c.FaceDownIsPermanent() {
+		return v
+	}
+	var shown Card
+	shown.Layout, shown.Faces = v.Layout, v.Faces
+	if !hasSharedTypeLine(&shown) {
+		return v
+	}
+	shown.setPrintedValues(v)
+	shown.Unlocked = c.Unlocked
+	shown.materialiseDoors()
+	return printedValuesOf(shown)
+}
+
+// settleRoomToken makes a token minted from a copy of a Room (CR 709.5) a
+// Room of its own: neither door is unlocked, since designations are not
+// copied, and it shows the halves it has unlocked, which is none. The type
+// line is one line for both halves (CR 709.5a), so an exception written on
+// the template's ("a Zombie creature in addition to its other types") is
+// written on both. A no-op for every token that is not a Room.
+func (c *Card) settleRoomToken() {
+	if !HasSharedTypeLineOf(c) {
+		return
+	}
+	c.Unlocked = 0
+	// The template's slice is shared by every token minted from it.
+	c.Faces = copyFaceSlice(c.Faces)
+	for i := range c.Faces {
+		c.Faces[i].TypeLine = c.TypeLine
+	}
+	c.materialiseDoors()
+}
+
 // IsUnlockedForEffect reports whether the named battlefield Room has
 // that door unlocked. False for anything not on the battlefield
 // (CR 400.7) and for a card that is not a Room.
@@ -261,7 +301,7 @@ func (g *Game) applyEntersUnlockedLocked(cardID uuid.UUID, doors DoorMask) DoorM
 // so a copy of a Room spell enters with both doors locked (ADR 0103
 // owner decision 3) — and for anything that is not a Room.
 func castDoorsOf(spell Card, item *StackItem) DoorMask {
-	if item == nil || item.IsCopy || !HasSharedTypeLine(spell) {
+	if item == nil || (item.IsCopy && !item.WasCast()) || !HasSharedTypeLine(spell) {
 		return 0
 	}
 	return DoorBit(DoorOfFace(spell.ActiveFace))

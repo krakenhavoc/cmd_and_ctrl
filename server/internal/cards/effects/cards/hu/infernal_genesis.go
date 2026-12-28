@@ -16,11 +16,10 @@ import (
 //
 // An every-upkeep trigger (Tombstone Stairwell's) whose "that player" is the
 // upkeep's player, read off the event. The mill is the keyed one-card mill
-// (MillToZone), and "the milled card" is the card that really reached the
-// graveyard: a card a replacement sent elsewhere, or an empty library, mills
-// nothing and so makes nothing. X is its mana value as it sits in the
-// graveyard ({X} in its cost counts as 0 there, CR 202.3e). The tokens are
-// that player's, however many (a doubler applies).
+// (MillToZone), and "the milled card" is found wherever it went (CR
+// 701.17c): an empty library mills nothing and so makes nothing. X is its
+// mana value as it sits there ({X} in its cost counts as 0 there, CR
+// 202.3e). The tokens are that player's, however many (a doubler applies).
 //
 // No simplification.
 func init() {
@@ -51,11 +50,13 @@ var infernalGenesisMilled = effects.CardTail("then/s82-old-b675-infernal-genesis
 	if len(o.Tail.Carry) == 0 || len(o.IDs) == 0 {
 		return nil
 	}
-	c, ok := ctx.Game.LookupCardForEffect(o.IDs[0])
-	if !ok {
-		return nil
+	x := 0
+	for _, id := range o.IDs { // a doubled mill adds them up (CR 701.17d)
+		if c, ok := ctx.Game.LookupCardForEffect(id); ok {
+			mv, _ := ctx.Game.ManaValueForEffect(c)
+			x += mv
+		}
 	}
-	x, _ := ctx.Game.ManaValueForEffect(c)
 	if x <= 0 {
 		return nil
 	}

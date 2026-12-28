@@ -22,8 +22,8 @@ func Std53FaerieControlledBy(g *game.Game, controller uuid.UUID) int {
 
 // takeOneFromAmongThem is "put a <match> card from among them into your
 // hand" with no "may" (Free the Fae): mayTakeOneFromAmongThem's candidates
-// (cards the mill actually put in the graveyard that match) with the pick's
-// floor at one, so the player must take a card when one is eligible.
+// (the milled cards that match) with the pick's floor at one, so the player
+// must take a card when one is eligible.
 func TakeOneFromAmongThem(ctx *Context, milled []uuid.UUID, match CardPredicate, question string) error {
 	player := ctx.Controller()
 	var candidates []uuid.UUID
@@ -32,7 +32,7 @@ func TakeOneFromAmongThem(ctx *Context, milled []uuid.UUID, match CardPredicate,
 		if !ok || !match(ctx.Game, player, c) {
 			continue
 		}
-		if z := ctx.Game.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneGraveyard {
+		if !StillFindableMilled(ctx.Game, id) {
 			continue
 		}
 		candidates = append(candidates, id)

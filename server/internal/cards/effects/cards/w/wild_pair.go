@@ -18,7 +18,8 @@ import (
 // fact that cannot change before the trigger resolves, so CR 603.4's recheck
 // is the same answer). "Total power and toughness" is the entering creature's
 // as it is as the trigger resolves, or as it last existed if it has left (CR
-// 608.2h); the library cards are read at their printed values. Searching is
+// 608.2h); the library cards are read at their printed values, a `*` by
+// its own ability (CR 208.2a). Searching is
 // optional, and the library is shuffled when it is.
 //
 // No simplification.
@@ -31,7 +32,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := g.LookupCardForEffect(ev.CardID)
-				return ok && c.IsCreature() && c.Provenance.Caster == source.Controller && c.Provenance.FromZone == game.ZoneHand
+				return ok && c.IsCreature() && c.CastFromHandBy(source.Controller)
 			}, "Wild Pair — search for a creature card with the same total power and toughness and put it onto the battlefield",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
@@ -43,7 +44,7 @@ func init() {
 					return effects.SearchLibrary{
 						Player: item.Controller,
 						Predicate: func(c game.Card) bool {
-							return c.IsCreature() && c.Power+c.Toughness == total
+							return c.IsCreature() && g.PowerAnywhereForEffect(c)+g.ToughnessAnywhereForEffect(c) == total
 						},
 						Dest:    game.ZoneBattlefield,
 						Limit:   1,

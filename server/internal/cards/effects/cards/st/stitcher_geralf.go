@@ -14,14 +14,13 @@ import (
 //	 creature token, where X is the total power of the cards exiled this
 //	 way."
 //
-// Each library is milled in APNAP order (millEachPlayerInTurn); the
-// cards that actually reached a graveyard are carried forward by value
-// (Dread Summons' chain). The controller then picks up to two of the
-// creature cards among them that are still in a graveyard, those are
-// exiled together, and X is their total power as they stand in exile
-// (a characteristic-defining power counts, a card with no power counts
-// as 0). The token is made even when X is 0 (it dies as a 0/0), as the
-// text says.
+// Each library is milled in APNAP order (millEachPlayerInTurn); the milled
+// cards are carried forward by value (Dread Summons' chain). The controller
+// then picks up to two of the creature cards among them that are in a
+// graveyard, those are exiled together, and X is their total power as they
+// stand in exile (a characteristic-defining power counts, a card with no
+// power counts as 0). The token is made even when X is 0 (it dies as a 0/0),
+// as the text says.
 //
 // No simplification.
 func init() {
@@ -49,8 +48,8 @@ func stitcherGeralfMill(g *game.Game, item *game.StackItem) error {
 	return effects.MillEachPlayerInTurn(ctx, seats, effects.ConstantMill(3), ctx.ItemTail(stitcherGeralfAsk))
 }
 
-// stitcherGeralfAsk is told every card the mills put into a graveyard.
-// An on-disk key: never renamed, never reused.
+// stitcherGeralfAsk is told every card milled and offers those in a
+// graveyard. An on-disk key: never renamed, never reused.
 var stitcherGeralfAsk = effects.CardTail("stitcher-geralf/ask", func(ctx *effects.Context, o game.TailOutcome) error {
 	var candidates []uuid.UUID
 	for _, id := range o.IDs {
@@ -88,7 +87,7 @@ var stitcherGeralfExiled = effects.CardTail("stitcher-geralf/exiled", func(ctx *
 	x := 0
 	for _, id := range o.IDs {
 		if c, ok := ctx.Game.LookupCardForEffect(id); ok {
-			x += c.PowerForComparison()
+			x += ctx.Game.PowerAnywhereForEffect(c)
 		}
 	}
 	return stitcherGeralfZombie(ctx, x)

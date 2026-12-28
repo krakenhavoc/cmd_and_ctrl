@@ -110,7 +110,7 @@ func S82OldB522EntersWithMinusCountersUnlessCastAnotherSpellOfColor(letter strin
 				return false
 			}
 			cast := g.CastTallyFor(src.Controller).SpellsCastOfColor(src.TextColor(letter))
-			if GapB138WasCast(g, src.InstanceID) {
+			if g.EntryWasCastForEffect(ev) {
 				cast--
 			}
 			return cast <= 0

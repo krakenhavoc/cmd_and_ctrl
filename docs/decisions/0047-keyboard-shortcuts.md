@@ -187,3 +187,10 @@ works so hard to get right.
 
 **Leaving Space unbound.** Rejected: it is the action players press hundreds of times per
 game, and the focus-deferral rule buys the speed without costing keyboard navigation.
+
+## Amendment: Space and T press what the dock shows (#9266)
+
+2026-12-27. §4 asked only whether a pass is legal, and the dock's primary is not always a pass.
+
+- **While the player is part-way through a choice of their own, Space and T do nothing** and say "Finish or cancel the open choice first". That is a request they can back out of: targets, the mana prompt, a selected attacker or blocker, or a sheet that holds plays (`flowOpen` in `lib/dock.ts`). The dock has replaced next and End turn there, and the keys still pressed them, so a cast in progress lost the turn.
+- **With an attack to send, Space sends it**, though the server offers no pass while a creature must attack. With nothing chosen it sends the pass its button sends, and the server's refusal names the creature.

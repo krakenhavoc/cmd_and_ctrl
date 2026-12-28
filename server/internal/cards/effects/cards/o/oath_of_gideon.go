@@ -90,7 +90,7 @@ func oathOfGideonApplies(ev *game.ReplacementEvent, g *game.Game, src *game.Card
 		// that stamp above. Only a walker the stamp gives nothing takes
 		// the Oath's counter here, so no entry gets it twice.
 		entering, ok := g.LookupCardForEffect(ev.CardID)
-		return ok && entering.IsPlaneswalker() && game.StartingLoyaltyForEffect(entering) <= 0
+		return ok && entering.IsPlaneswalker() && game.EntryStartingLoyaltyForEffect(ev, entering) <= 0
 	}
 	return false
 }

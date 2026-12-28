@@ -350,6 +350,14 @@ type TimingConfig struct {
 	// `heuristic-without:CombatGrantWindows`) it is worth CombatGrant:
 	// Otepec Huntmaster tapped to give an attacker haste.
 	CombatGrantWindows bool
+	// LockedAttackGrants prices a change until end of turn on the bot's
+	// own creature that is not attacking at nothing in its own declare
+	// attackers step once another creature is attacking: the next action
+	// locks the declaration in, so the creature can't attack this combat
+	// (haste_window.go, #3615 data129). Off (the baseline and
+	// `heuristic-without:LockedAttackGrants`) it is priced as an attack
+	// still to make: Thassa made three non-attackers unblockable.
+	LockedAttackGrants bool
 	// LeftoverTreasureBuysMana lets LeftoverKeepsTreasures' leftover
 	// move crack a Treasure when the move is a cast that makes at least
 	// that much mana every turn after: a mana rock (Arcane Signet,
@@ -492,6 +500,8 @@ func timingDefaults(c *TimingConfig) {
 	// #7443: not by sacrificing an Eldrazi Scion.
 	c.LeftoverRampSparesCreatures = true
 	c.CombatGrantWindows = true
+	// data129: and no grant for an attack the declaration has closed.
+	c.LockedAttackGrants = true
 	// #8070: an end-step token maker's yield.
 	c.PriceEndStepTokens = true
 	// #8388: and an end-step discover's.
@@ -617,6 +627,7 @@ func timingBaseline(c *TimingConfig) {
 	c.LeftoverTreasureBuysMana = false
 	c.LeftoverRampSparesCreatures = false
 	c.CombatGrantWindows = false
+	c.LockedAttackGrants = false
 	c.PriceEndStepTokens = false
 	c.PriceEndStepDiscover = false
 	c.OnceOfferedCastsSkipHolds = false

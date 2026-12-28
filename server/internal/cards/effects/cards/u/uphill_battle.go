@@ -25,7 +25,7 @@ func init() {
 		Replacements: []game.ReplacementEffect{{
 			Watches: []game.EventKind{game.EventZoneMove},
 			AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
-				if ev.Kind != game.RepEventMove || ev.NewZone != game.ZoneBattlefield || ev.OldZone != game.ZoneStack {
+				if ev.Kind != game.RepEventMove || ev.NewZone != game.ZoneBattlefield || !g.EntryWasCastForEffect(ev) {
 					return false
 				}
 				entering, ok := g.LookupCardForEffect(ev.CardID)

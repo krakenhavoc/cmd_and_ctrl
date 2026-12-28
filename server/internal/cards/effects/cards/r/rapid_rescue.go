@@ -12,11 +12,10 @@ import (
 //	"Mill two cards. You may put a permanent card from among the milled
 //	 cards into your hand. You gain 2 life."
 //
-// Rickety Gazebo's shape: the mill hands back the cards that actually
-// reached the graveyard (a card a replacement sent elsewhere is not among
-// them), and the pick is limited to those, not to the whole graveyard. The
-// life gain does not depend on the pick, so it is the first line of the
-// after-mill continuation.
+// Rickety Gazebo's shape: the mill hands back the milled cards, and the pick
+// is limited to those, not to the whole graveyard. The life gain does not
+// depend on the pick, so it is the first line of the after-mill
+// continuation.
 //
 // No simplification.
 func init() {

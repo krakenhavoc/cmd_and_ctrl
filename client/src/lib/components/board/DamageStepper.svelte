@@ -17,6 +17,7 @@
     stepOnBoard,
     stepTrampleOnBoard,
   } from "../../damageAssignment";
+  import { keepStepFocus } from "../../keepFocus";
   import { L } from "../../labels";
 
   interface Props {
@@ -65,6 +66,7 @@
   function press(e: MouseEvent, delta: 1 | -1, trample = false): void {
     e.stopPropagation();
     e.preventDefault();
+    keepStepFocus(e);
     if (trample) stepTrampleOnBoard(delta);
     else if (grouped) stepGroupOnBoard(ids, delta);
     else stepOnBoard(cardID, delta);

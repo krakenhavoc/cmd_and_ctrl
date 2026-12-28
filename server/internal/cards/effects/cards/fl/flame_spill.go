@@ -26,7 +26,12 @@ func init() {
 		Purpose:      game.Purpose{Answers: game.AnswerRemove, DamagesUntargetedPlayer: true},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
-			return effects.S82OldB116DamageToTargetCreatureExcessToItsController(item, ctx, 4)
+			t, ok := ctx.ClauseTarget(0)
+			if !ok || t.Kind != game.TargetCard {
+				return nil
+			}
+			_, err := effects.DamageExcessToControllerInstead(ctx, item.SourceCardID, t.ID, 4)
+			return err
 		},
 	})
 }

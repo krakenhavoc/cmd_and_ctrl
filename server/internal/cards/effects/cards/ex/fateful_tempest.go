@@ -15,13 +15,12 @@ import (
 //	 for each present vote. Until the end of your next turn, you may
 //	 play the exiled cards."
 //
-// A council's dilemma (ADR 0146, CR 701.38): every ballot pays the
-// caster. The past votes are one mill of that many cards; the damage
-// is read off the cards that really reached the graveyard (a card a
-// replacement sent elsewhere adds nothing), and it is dealt as the mill
-// settles, before the present votes exile anything. The present votes
-// exile that many cards off the top, playable by the caster until the
-// end of their next turn — lands included, as "play" says.
+// A council's dilemma (ADR 0146, CR 701.38): every ballot pays the caster.
+// The past votes are one mill of that many cards; the damage is read off the
+// milled cards, and it is dealt as the mill settles, before the present
+// votes exile anything. The present votes exile that many cards off the top,
+// playable by the caster until the end of their next turn — lands included,
+// as "play" says.
 //
 // A bot casting it votes past (damage); an opponent's bot votes
 // present, the card advantage, since the mill is a damage roll.
@@ -50,7 +49,7 @@ var fatefulTempestVoted = effects.VoteResultThen("vote/fateful-tempest", func(ct
 		return fatefulTempestPresent(ctx, present)
 	}
 	// Keyed (#4253 slice 10a): "present"'s vote count rides the tail.
-	return ctx.Game.MillToZoneKeyedForEffect(ctx.Controller(), past, game.ZoneGraveyard, game.MillUntil{},
+	return ctx.Game.MillToZoneKeyedMovedForEffect(ctx.Controller(), past, game.ZoneGraveyard,
 		effects.WithN(ctx.ItemTail(fatefulTempestMilled), present))
 })
 

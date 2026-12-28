@@ -340,7 +340,7 @@ func B28AddCountersToDamageAtOpponents(label, kind string) game.ReplacementEffec
 			if src == nil || src.Counters[kind] <= 0 {
 				return false
 			}
-			if _, ok := b28DamageSourceControlledBy(ev, g, src.Controller); !ok {
+			if ev.Kind != game.RepEventDamage || ev.DamageAmount <= 0 || !DamageSourceControlledBy(ev, g, src.Controller) {
 				return false
 			}
 			return b28DamageTargetIsOpponentOrTheirPermanent(ev, g, src.Controller)

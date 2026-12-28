@@ -60,6 +60,9 @@
   }
 
   function onKeydown(ev: KeyboardEvent): void {
+    // #9285: the control that has the focus already took this key: Space on
+    // a player picks them as the target, and must not also pass priority.
+    if (ev.defaultPrevented) return;
     const result = dispatchShortcut({
       chord: chordFrom(ev),
       repeat: ev.repeat,
@@ -95,9 +98,10 @@
 
 <ShortcutsOverlay />
 
-{#if hint}
-  <div class="sc-toast" role="status" aria-live="polite">{hint}</div>
-{/if}
+<!-- Always mounted, so a screen reader is already listening to it (#9266). -->
+<div role="status" aria-live="polite">
+  {#if hint}<div class="sc-toast">{hint}</div>{/if}
+</div>
 
 <style>
   /* Bottom-centre, pointer-transparent, gone in under two seconds.

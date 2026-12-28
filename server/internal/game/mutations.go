@@ -3065,7 +3065,7 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	// #5235: "if you haven't cast a spell from your hand this turn".
 	// src is the zone the card was found in before CR 601.2a moved it to
 	// the stack, the zone CastFromZone records on the item.
-	if src.Kind != ZoneHand {
+	if !FromOwnHand(playerID, card.Owner, src.Kind) {
 		tally.NotFromHand++
 	}
 	if src.Kind == ZoneExile {
@@ -6205,6 +6205,8 @@ func clearKnownInZoneLocked(zone *Zone) {
 //     owner's graveyard
 //   - 704.5v/w: a battle with 0 defense counters is moved to its
 //     owner's graveyard
+//   - 704.5x/y: a battle with no player in the game protecting it, or
+//     one who can't be its protector, has a new protector chosen
 //   - 704.5q: +1/+1 and -1/-1 counters on the same creature
 //     cancel out — remove min(N, M) of each
 //   - 704.5s: a saga whose final-chapter lore counter is set is
@@ -6350,30 +6352,10 @@ func (g *Game) stateBasedActionsLocked() (fired, left bool) {
 			losers = append(losers, lossEntry{p: p, cause: cause})
 		}
 	}
-	var batch lossBatch
-	if len(losers) > 0 {
-		batch = make(lossBatch, len(losers))
-	}
-	for _, l := range losers {
-		batch[l.p.ID] = l.cause
-	}
-	for _, l := range losers {
-		if g.leaveGameAsLocked(l.p, departure{cause: l.cause, batch: batch}) {
-			left = true
-			fired = true
-		}
-	}
-	// ADR 0057 Decision 3: an active player who lost by an effect in
-	// the middle of a resolution has already left; the game-over
-	// check and the rotation were deferred to this pass.
-	if g.ActiveSeatLeftPending {
-		g.ActiveSeatLeftPending = false
-		left = true
-		fired = true
-	}
-	if left {
-		g.checkGameOverLocked()
-	}
+	// The losers leave below, once this pass's dying permanents have: CR
+	// 704.3 makes both one event, so a creature with lethal damage dies
+	// although its owner loses in the same check, and a survivor's "whenever
+	// a creature dies" sees it.
 
 	// CR 800.4c (#769) — a permanent whose controller has left the
 	// game is exiled. The departure itself already swept the board it
@@ -6383,6 +6365,13 @@ func (g *Game) stateBasedActionsLocked() (fired, left bool) {
 	if g.exileGhostControlledLocked() > 0 {
 		fired = true
 	}
+
+	// S27 / CR 310.12b: a battle that lost its last defense counter is
+	// DEFEATED. Announced before the doomed set is collected, so a
+	// Siege's defeated trigger is waiting by the time CR 704.5v is read,
+	// and that Siege stays on the battlefield until the trigger has left
+	// the stack (battle.go).
+	g.announceDefeatedBattlesLocked()
 
 	// Permanent + counter destruction SBAs. Collect doomed instance
 	// IDs in a pre-pass to avoid mutating the slice while iterating.
@@ -6490,8 +6479,9 @@ func (g *Game) stateBasedActionsLocked() (fired, left bool) {
 				doom, destruction = true, false
 			}
 		}
-		// 704.5v/w — battle with 0 defense counters.
-		if c.IsBattle() && (c.Counters == nil || c.Counters[CounterDefense] <= 0) {
+		// 704.5v/w — battle with 0 defense counters, except a Siege with
+		// a triggered ability of its own still to leave the stack.
+		if c.IsBattle() && c.Counters[CounterDefense] <= 0 && !g.battleAtZeroStaysLocked(&c) {
 			doom, destruction = true, false
 		}
 		if doom {
@@ -6517,16 +6507,16 @@ func (g *Game) stateBasedActionsLocked() (fired, left bool) {
 			doomed = append(doomed, doomedPermanent{id: id})
 		}
 	}
-	// S27 / CR 310.12b: a battle at zero defense is DEFEATED, and the
-	// defeated trigger has to see it on the battlefield. Announced
-	// here — after the doomed set is collected and before any of it
-	// moves — so the harvester finds a live source, and so a Siege's
-	// "exile it, then cast it transformed" reads a card that still
-	// exists. The battle is in `doomed` already via the 704.5v/w arm
-	// above; this only adds the announcement.
-	for _, c := range g.Battlefield.Cards {
-		if c.IsBattle() && c.Counters[CounterDefense] <= 0 {
-			g.emitBattleDefeatedLocked(c.InstanceID)
+	// CR 704.5x/y — a battle whose protector has left the game or can't
+	// protect it: its controller chooses another, and with nobody to
+	// choose the battle joins this pass's sweep (battle.go).
+	protectorQueued, unprotected := g.battleProtectorSBALocked()
+	if protectorQueued {
+		fired = true
+	}
+	for _, id := range unprotected {
+		if !slices.ContainsFunc(doomed, func(d doomedPermanent) bool { return d.id == id }) {
+			doomed = append(doomed, doomedPermanent{id: id})
 		}
 	}
 	// S23: one SBA pass is ONE event (CR 704.3 — all applicable
@@ -6537,7 +6527,43 @@ func (g *Game) stateBasedActionsLocked() (fired, left bool) {
 	// Artist that Pyroclasm or Toxic Deluge killed alongside the rest
 	// of the board still sees every one of those deaths. See
 	// simultaneous.go.
+	//
+	// With a player losing too, the exit stays open across the departures:
+	// a permanent that dies in the same check still sees a player lose.
+	closeExit := func() {}
+	if len(losers) > 0 {
+		ids := make([]uuid.UUID, 0, len(doomed))
+		for _, d := range doomed {
+			ids = append(ids, d.id)
+		}
+		closeExit = g.beginSimultaneousExitLocked(ids)
+	}
 	g.sweepDoomedPermanentsLocked(doomed)
+	var batch lossBatch
+	if len(losers) > 0 {
+		batch = make(lossBatch, len(losers))
+	}
+	for _, l := range losers {
+		batch[l.p.ID] = l.cause
+	}
+	for _, l := range losers {
+		if g.leaveGameAsLocked(l.p, departure{cause: l.cause, batch: batch}) {
+			left = true
+			fired = true
+		}
+	}
+	closeExit()
+	// ADR 0057 Decision 3: an active player who lost by an effect in
+	// the middle of a resolution has already left; the game-over
+	// check and the rotation were deferred to this pass.
+	if g.ActiveSeatLeftPending {
+		g.ActiveSeatLeftPending = false
+		left = true
+		fired = true
+	}
+	if left {
+		g.checkGameOverLocked()
+	}
 	// CR 704.5h counts deathtouch damage dealt "since the last time
 	// state-based actions were checked", so this pass has consumed the
 	// mark (#2319). DamageMarked stays: CR 704.5g counts it to cleanup.
@@ -8825,7 +8851,7 @@ func (g *Game) moveCardByRefLocked(src, dst ZoneRef, cardID uuid.UUID, asCommand
 		// the destination zone to pull its Scryfall ID.
 		for _, c := range dstZone.Cards {
 			if c.InstanceID == cardID {
-				g.fireETBHookLocked(cardID, CatalogKey(c), nil)
+				g.fireETBHookLocked(cardID, CatalogKey(c), out)
 				break
 			}
 		}

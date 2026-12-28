@@ -11,10 +11,14 @@
 // the Z key on a focused card. A pinned zoom stays until the next
 // pointer-down anywhere or Escape, and the gesture that dismisses it is
 // swallowed, so the tap that closes the zoom never acts on what is under
-// it. The long-press's own click is swallowed too.
+// it, and its Escape never cancels the prompt it was read from (#9286).
+// The long-press's own click is swallowed too.
 
+import type { Action } from "svelte/action";
 import { get, type Readable } from "svelte/store";
+import { showsCardBack } from "./cardBack";
 import { hoveredCard } from "./cardTypes";
+import { isTypingTarget } from "./dock";
 import { guardedWritable } from "./guardedStore";
 import type { CardView } from "./protocol";
 
@@ -81,7 +85,10 @@ export function pinZoom(card: CardView): void {
     swallowNextClick();
   };
   const onKey = (e: KeyboardEvent): void => {
-    if (e.key === "Escape") unpinZoom();
+    if (e.key !== "Escape") return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    unpinZoom();
   };
   // Armed after the gesture that pinned it, so that gesture's own
   // events (the long-press's pointerdown is already past; a keydown is
@@ -113,3 +120,38 @@ export function togglePinnedZoom(card: CardView): void {
   if (isZoomPinned(card.instance_id)) unpinZoom();
   else pinZoom(card);
 }
+
+/** A plain Z, the key that reads a card. */
+export function isZoomKey(e: KeyboardEvent): boolean {
+  return (e.key === "z" || e.key === "Z") && !e.ctrlKey && !e.metaKey && !e.altKey;
+}
+
+/**
+ * zoomKey reads a card from a picker (#9286): on a pick button, or on a
+ * row whose buttons move the card, Z opens the zoom Z opens on the board's
+ * own card. The focus stays on the button. A card drawn as its back is not
+ * read. The zoom closes with the button or row it was opened from.
+ */
+export const zoomKey: Action<HTMLElement, CardView | null | undefined> = (node, given) => {
+  let card = given;
+  const close = (): void => {
+    if (card && isZoomPinned(card.instance_id)) unpinZoom();
+  };
+  const onKey = (e: KeyboardEvent): void => {
+    if (!isZoomKey(e) || isTypingTarget(e.target) || !card || showsCardBack(card)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    togglePinnedZoom(card);
+  };
+  node.addEventListener("keydown", onKey);
+  return {
+    update(next) {
+      if (!next || next.instance_id !== card?.instance_id || showsCardBack(next)) close();
+      card = next;
+    },
+    destroy() {
+      node.removeEventListener("keydown", onKey);
+      close();
+    },
+  };
+};

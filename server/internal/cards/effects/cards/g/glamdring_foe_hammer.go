@@ -26,8 +26,8 @@ import (
 // reduces nothing, and the reduction spends against generic mana only.
 //
 // Gleam of Death is Cantankerous Keepers' mill: the clause after it runs on
-// the cards that really reached the graveyard, and takes every instant and
-// sorcery among them with no prompt.
+// the milled cards, and takes every instant and sorcery among them with no
+// prompt.
 //
 // No simplification.
 const glamdringFoeHammerOracleID = "2802069f-201e-43a7-b5d3-43a95951a2ec"
@@ -67,7 +67,7 @@ func glamdringFoeHammerDiscount(q game.CostQuery) int {
 }
 
 // gleamOfDeathMilled is the clause after the mill: every milled instant and
-// sorcery card still in the graveyard goes to its owner's hand.
+// sorcery card goes to its owner's hand.
 var gleamOfDeathMilled = effects.CardTail("glamdring-foe-hammer/gleam-of-death-after-mill", func(ctx *effects.Context, o game.TailOutcome) error {
 	return effects.HobA11AllMilledToHand(ctx, o, effects.Or(effects.Instant(), effects.Sorcery()))
 })

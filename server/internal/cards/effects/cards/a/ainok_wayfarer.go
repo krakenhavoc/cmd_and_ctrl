@@ -16,10 +16,9 @@ import (
 //
 // Six's mill-then-take shape (mill_then_take.go), filtered to lands, with
 // the "if you don't" branch written into the pick's continuation: no land
-// taken, whether because none was milled or because the player declined,
-// is the counter. Only the cards this mill put into the graveyard are
-// offered. A Wayfarer that left the battlefield in response gets no
-// counter.
+// taken, whether because none was milled or because the player declined, is
+// the counter. Only the cards this mill moved are offered. A Wayfarer that
+// left the battlefield in response gets no counter.
 //
 // No simplification.
 func init() {
@@ -47,7 +46,7 @@ var ainokWayfarerMilled = effects.CardTail("ainok-wayfarer/after-mill", func(ctx
 		if !ok || !effects.Land()(ctx.Game, player, c) {
 			continue
 		}
-		if z := ctx.Game.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneGraveyard {
+		if !effects.StillFindableMilled(ctx.Game, id) {
 			continue
 		}
 		lands = append(lands, id)
@@ -62,7 +61,7 @@ var ainokWayfarerMilled = effects.CardTail("ainok-wayfarer/after-mill", func(ctx
 		Cards:    lands,
 		Min:      0,
 		Max:      1,
-		LiveZone: game.ZoneGraveyard,
+		LiveZone: effects.MilledPickZone(ctx.Game, lands),
 		ThenKey:  ainokWayfarerPick,
 		Asked:    game.NewAskedItem(ctx.Item),
 	})
@@ -74,5 +73,5 @@ var ainokWayfarerPick = effects.AskedPick("choose-cards/ainok-wayfarer-land-or-c
 	if len(r.Picked) == 0 {
 		return effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}.Apply(ctx)
 	}
-	return effects.ReturnFromGraveyard{Target: r.Picked[0], Dest: game.ZoneHand}.Apply(ctx)
+	return effects.PutMilled{Target: r.Picked[0], Dest: game.ZoneHand}.Apply(ctx)
 })

@@ -35,6 +35,16 @@ type TriggerDoubler struct {
 	// (the permanent whose trigger is being doubled).
 	ActiveWhen Designation
 
+	// NotOnlyPermanents declares that the printed clause reaches abilities
+	// of something other than a permanent: The Masamune's "or an emblem
+	// you own", a dungeon's room abilities, "your commander" in the
+	// command zone. Every other doubler says "a permanent you control" or
+	// "a creature you control", which an emblem (CR 114.4) and a card
+	// working from another zone (CR 113.6) are not, so the engine skips
+	// it for them before Applies is asked. A spell's own trigger still
+	// goes to Applies, as FromSpell.
+	NotOnlyPermanents bool
+
 	// PerTappedSubtype, when set, makes this doubler ask instead of
 	// counting: "tap any number of <subtype> you control. That ability
 	// triggers an additional time for each <subtype> tapped this way"
@@ -277,6 +287,9 @@ func (g *Game) triggerDoublersLocked(p *harvestPass, source Card, lki Characteri
 		}
 		for _, doubler := range candidate.doublers {
 			if doubler.Applies == nil || doubler.PerTappedSubtype != "" {
+				continue
+			}
+			if origin == triggerOfNonPermanent && !doubler.NotOnlyPermanents {
 				continue
 			}
 			if doubler.ActiveWhen.IsGate() && !doubler.ActiveWhen.Active(candidate.card) {

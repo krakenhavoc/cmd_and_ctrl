@@ -13,6 +13,7 @@
 
   import { PhyrexianLifePerSymbol, phyrexianLifeCost } from "../../phyrexianLife";
   import { attackLifeCeiling, attackLifeSentence } from "../../attackLife";
+  import { keepStepFocus } from "../../keepFocus";
   import { L } from "../../labels";
 
   interface Props {
@@ -39,7 +40,10 @@
     type="button"
     class="ghost step"
     disabled={n <= 0}
-    onclick={() => onChange(n - 1)}
+    onclick={(e) => {
+      keepStepFocus(e);
+      onChange(n - 1);
+    }}
     aria-label="one fewer symbol">−</button
   >
   <output class="count" aria-live="polite">{n} of {symbols}</output>
@@ -47,7 +51,10 @@
     type="button"
     class="ghost step"
     disabled={n >= max}
-    onclick={() => onChange(n + 1)}
+    onclick={(e) => {
+      keepStepFocus(e);
+      onChange(n + 1);
+    }}
     aria-label="one more symbol">+</button
   >
   <span class="price" class:spending={lifeCost > 0}>

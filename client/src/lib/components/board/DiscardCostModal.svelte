@@ -20,6 +20,7 @@
   // handler).
   import type { CardView } from "../../protocol";
   import { cancelAction, confirmAction } from "../../dock";
+  import { zoomKey } from "../../touchInspect";
   import DockSheet from "./DockSheet.svelte";
   import {
     exileCostManaValueTotal,
@@ -221,6 +222,7 @@
             <button
               type="button"
               class="prompt-opt"
+              use:zoomKey={c}
               class:on={chosen.includes(c.instance_id)}
               aria-pressed={chosen.includes(c.instance_id)}
               disabled={(differentNames && discardNameRepeats(options, chosen, c.instance_id)) ||

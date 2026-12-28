@@ -13,7 +13,7 @@ import (
 // The target is a creature card in any graveyard, chosen as the spell is cast
 // and judged again as it resolves (CR 608.2b); a gone target does nothing, no
 // tokens included. X is the toughness the card had in the graveyard, read before
-// it is exiled (a card in a graveyard has its printed toughness). A card with
+// it is exiled (a * by its own ability, CR 208.2a). A card with
 // toughness 0 makes no tokens.
 //
 // No simplification.
@@ -30,7 +30,7 @@ func init() {
 			}
 			tail := ctx.ItemTail(morbidBloomSaprolings)
 			if c, found := ctx.Game.LookupCardForEffect(t.ID); found {
-				tail.N = max(c.CurrentToughness(), 0)
+				tail.N = max(ctx.Game.ToughnessAnywhereForEffect(c), 0)
 			}
 			return effects.ExileTarget{Target: t.ID, ThenTail: tail}.Apply(ctx)
 		},

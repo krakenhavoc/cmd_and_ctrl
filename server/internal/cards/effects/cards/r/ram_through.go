@@ -45,31 +45,11 @@ func init() {
 			if !ok {
 				return nil
 			}
-			victim, ok := ctx.Game.LookupCardForEffect(theirs.ID)
-			if !ok {
-				return nil
-			}
-			power := max(src.CurrentPower(), 0)
-			toCreature, toController := power, 0
 			if game.HasKeyword(&src, "trample") {
-				lethal := max(victim.CurrentToughness()-victim.DamageMarked, 0)
-				if game.HasKeyword(&src, "deathtouch") && lethal > 1 {
-					lethal = 1
-				}
-				toCreature = min(power, lethal)
-				toController = power - toCreature
+				_, err := effects.DamageExcessToControllerInstead(ctx, mine.ID, theirs.ID, src.CurrentPower())
+				return err
 			}
-			return ctx.Game.DamageInstanceForEffect(func() error {
-				if toCreature > 0 {
-					if err := (effects.DealDamage{Source: mine.ID, Target: theirs.ID, Amount: toCreature}).Apply(ctx); err != nil {
-						return err
-					}
-				}
-				if toController > 0 {
-					return effects.DealDamage{Source: mine.ID, Target: victim.Controller, Amount: toController}.Apply(ctx)
-				}
-				return nil
-			})
+			return effects.DealDamage{Source: mine.ID, Target: theirs.ID, Amount: max(src.CurrentPower(), 0)}.Apply(ctx)
 		},
 	})
 }

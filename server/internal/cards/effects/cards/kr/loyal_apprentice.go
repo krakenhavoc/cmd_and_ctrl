@@ -39,7 +39,8 @@ func init() {
 }
 
 // loyalApprenticeThopter re-checks the lieutenant condition, creates
-// the Thopter and gives that one token haste until end of turn.
+// the Thopter and gives it haste until end of turn. A doubler makes "that
+// token" each token created.
 func loyalApprenticeThopter(g *game.Game, item *game.StackItem) error {
 	if !effects.B18ControlsYourCommander(g, item.Controller) {
 		return nil
@@ -50,11 +51,13 @@ func loyalApprenticeThopter(g *game.Game, item *game.StackItem) error {
 		return err
 	}
 	for _, id := range effects.B27TokensCreatedByAfter(g, item.Controller, cursor) {
-		return effects.GrantKeywordUntilEOT{
+		if err := (effects.GrantKeywordUntilEOT{
 			Target:   id,
 			Keywords: []string{"haste"},
 			Label:    "Loyal Apprentice — the Thopter gains haste",
-		}.Apply(ctx)
+		}).Apply(ctx); err != nil {
+			return err
+		}
 	}
 	return nil
 }

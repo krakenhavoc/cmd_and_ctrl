@@ -257,6 +257,7 @@ var familyLabelExemptions = map[string]string{
 	// The row is worded by the constructor this one calls.
 	"Amplify":                                            "delegates to AmplifyAnyOf, whose row is worded with the amplify number and the creature types",
 	"KeywordReplacement":                                 "marks the replacement it is given, which keeps its own wording (S82 GAP12)",
+	"ReadsCardSizeOffBattlefield":                        "marks the static it is given, which keeps its own wording",
 	"TribalAbilityGrant":                                 "delegates to GrantAbilities, whose row reads the granted bundle's printed text",
 	"GrantAbilities":                                     "the row reads the granted bundle's own printed text (game.grantedTextOf)",
 	"GrantAbilitiesToAttached":                           "delegates to GrantAbilities",

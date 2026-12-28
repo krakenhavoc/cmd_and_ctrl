@@ -175,3 +175,21 @@ func TestDoublecastExpiresWithTheTurn(t *testing.T) {
 		t.Errorf("victim life = %d, want %d — an expired Doublecast copied a spell", got, before-3)
 	}
 }
+
+// TestVeyranDoesNotDoubleGalvanicIteration: "when you next cast" is a
+// delayed trigger the spell made, not a triggered ability of a permanent
+// (CR 603.2d, CR 603.7d), so a doubler leaves it alone.
+func TestVeyranDoesNotDoubleGalvanicIteration(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me, victim := g.Seats[0].ID, g.Seats[1].ID
+	effectstest.PushCatalogPermanent(g, me, "Veyran, Voice of Duality", "Legendary Creature — Efreet Wizard",
+		"d57a6b19-bd06-4b07-8ee1-0b45612ba9e4", false)
+	effectstest.CastCatalogSpell(t, g, "Galvanic Iteration", "Instant", effectstest.GalvanicIterationOracle, nil)
+	effectstest.PassPriorityAroundTable(t, g)
+
+	before := effectstest.LifeOf(g, victim)
+	effectstest.CastBoltAtAndKeepTheCopysTarget(t, g, me, victim, 1)
+	if got := effectstest.LifeOf(g, victim); got != before-6 {
+		t.Errorf("victim life = %d, want %d (one copy plus the Bolt)", got, before-6)
+	}
+}

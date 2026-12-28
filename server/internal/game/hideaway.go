@@ -230,14 +230,15 @@ func (g *Game) CanPlayLandFaceDuringResolutionForEffect(playerID, cardID uuid.UU
 	if g.LandPlayGateLocked(playerID, card, src.Kind) != nil {
 		return false
 	}
-	return g.IsActiveTeamPlayerLocked(playerID) && g.LandDropsRemainingLocked(playerID) > 0
+	paused, waiting := g.landPlaysAwaitingEntryLocked(playerID, cardID)
+	return !waiting && g.IsActiveTeamPlayerLocked(playerID) && g.LandDropsRemainingLocked(playerID) > paused
 }
 
 // PlayLandDuringResolutionForEffect is "you may PLAY [that land]" when
 // the instruction is carried out while a spell or ability is resolving
 // (CR 608.2g) — hideaway's free play of a hidden land (ADR 0091's
-// 2026-09-23 amendment), and the shape cascade and Malcolm would use
-// for a land.
+// 2026-09-23 amendment), and every other "you may play it" that is
+// offered as an effect resolves.
 //
 // It is a LAND PLAY, not a "put onto the battlefield" (CR 305.4): it
 // counts against the turn's allowance, and CR 305.2a counts a land

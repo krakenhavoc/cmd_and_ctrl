@@ -274,6 +274,7 @@ func TestD116RaggedVeinsMakesTheControllerLoseThatMuchLife(t *testing.T) {
 	effectstest.PassPriorityAroundTable(t, g)
 	before := effectstest.LifeOf(g, opp.ID)
 	effectstest.P2Ping(t, g, source, foe, 3)
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	if got := effectstest.LifeOf(g, opp.ID); got != before-3 {
 		t.Errorf("life %d, want %d", got, before-3)

@@ -165,59 +165,154 @@ func TestGixTargetsAnOpponentAndExilesAShortLibrary(t *testing.T) {
 	}
 }
 
-// "Without paying their mana costs": a spell and a land from among the
-// exiled cards are both playable, free (strict payment and an empty
-// pool), and the land is a land play.
-func TestGixFreePlayOfASpellAndALand(t *testing.T) {
+// gixResolve activates Gix with X = 2 in the main phase and resolves it up to
+// the offer.
+func gixResolve(t *testing.T, played int) (g *game.Game, me *game.Player, top []uuid.UUID) {
+	t.Helper()
 	g, me, opp, gix, hand, top := gixTable(t)
 	effectstest.AdvanceTo(t, g, game.StepPrecombatMain)
+	g.WithWriteLock(func() { g.LandsPlayedThisTurn = map[uuid.UUID]int{me.ID: played} })
 	if err := g.ActivateCatalogAbility(me.ID, gix, 0, game.ActivateAbilityParams{
 		XValue: 2, DiscardIDs: hand[:2], Targets: gixTarget(opp),
 	}); err != nil {
 		t.Fatalf("activate: %v", err)
 	}
 	effectstest.PassPriorityAroundTable(t, g)
-	bear, island := top[0], top[1]
-	if err := g.CastSpell(me.ID, bear, game.CastSpellParams{FromZone: "exile", Strict: true}); err != nil {
-		t.Fatalf("cast the exiled {6}{G} creature for free: %v", err)
+	return g, me, top
+}
+
+func gixOver(t *testing.T, g *game.Game, me *game.Player, ids ...uuid.UUID) {
+	t.Helper()
+	if g.ResolutionPaused() || len(g.PendingChoices) != 0 || len(me.CastPermissions) != 0 {
+		t.Fatalf("still open: %+v, permissions %+v", g.PendingChoices, me.CastPermissions)
 	}
-	effectstest.PassPriorityAroundTable(t, g)
-	if _, ok := effectstest.BattlefieldCard(g, bear); !ok {
-		t.Fatal("the free-cast creature did not enter")
-	}
-	drops := g.LandDropsRemainingFor(me.ID)
-	if err := g.CastSpell(me.ID, island, game.CastSpellParams{FromZone: "exile"}); err != nil {
-		t.Fatalf("play the exiled land: %v", err)
-	}
-	if _, ok := effectstest.BattlefieldCard(g, island); !ok {
-		t.Fatal("the exiled land did not enter")
-	}
-	if got := g.LandDropsRemainingFor(me.ID); got != drops-1 {
-		t.Errorf("land drops = %d, want %d — playing a land from exile is a land play", got, drops-1)
-	}
-	// The grant is the activator's: another seat cannot play the card.
-	if err := g.CastSpell(g.Seats[2].ID, top[2], game.CastSpellParams{FromZone: "exile"}); err == nil {
-		t.Error("a card nobody exiled this way is playable")
+	for _, id := range ids {
+		if err := g.CastSpell(me.ID, id, game.CastSpellParams{FromZone: "exile", Strict: true}); err == nil {
+			t.Error("a card not played as the ability resolved was played later")
+		}
+		if !gixInExile(g, id) {
+			t.Error("a card not played left exile")
+		}
 	}
 }
 
-// The printed text has no "this turn": the permission lasts as long as
-// the card stays exiled, so it is still free on a later turn.
-func TestGixPermissionOutlastsTheTurn(t *testing.T) {
-	g, me, opp, gix, hand, top := gixTable(t)
-	if err := g.ActivateCatalogAbility(me.ID, gix, 0, game.ActivateAbilityParams{
-		XValue: 1, DiscardIDs: hand[:1], Targets: gixTarget(opp),
-	}); err != nil {
-		t.Fatalf("activate: %v", err)
+// "You may play lands and cast spells from among cards exiled this way without
+// paying their mana costs", as the ability resolves (#9256, the 2022-10-14
+// ruling): both are taken, in any order, and the land is a land play.
+func TestGixFreePlayOfASpellAndALand(t *testing.T) {
+	for _, landFirst := range []bool{true, false} {
+		g, me, top := gixResolve(t, 0)
+		bear, island := top[0], top[1]
+		effectstest.MustResolutionCastOffer(t, g, me.ID, game.MayCastKeywordPlayOrFree, bear, island)
+		g = effectstest.RestoreRoundTrip(t, g, true)
+		me = g.PlayerByIDForEffect(me.ID)
+		order := []uuid.UUID{bear, island}
+		if landFirst {
+			order = []uuid.UUID{island, bear}
+		}
+		for _, id := range order {
+			if err := effectstest.CastThroughResolutionCast(t, g, me.ID, id, game.CastSpellParams{Strict: true}); err != nil {
+				t.Fatalf("land first %v: %v", landFirst, err)
+			}
+		}
+		gixOver(t, g, me)
+		effectstest.CastInsideTheResolution(t, g, bear)
+		if c, ok := effectstest.BattlefieldCard(g, island); !ok || c.Controller != me.ID {
+			t.Error("the land did not enter under Gix's controller")
+		}
+		if got := g.LandsPlayedThisTurnFor(me.ID); got != 1 {
+			t.Errorf("%d lands played, want 1", got)
+		}
+		effectstest.PassPriorityAroundTable(t, g)
+		if c, ok := effectstest.BattlefieldCard(g, bear); !ok || c.Controller != me.ID {
+			t.Error("the creature did not enter under Gix's controller")
+		}
+		// The offer is the activator's: another seat cannot play a card.
+		if err := g.CastSpell(g.Seats[2].ID, top[2], game.CastSpellParams{FromZone: "exile"}); err == nil {
+			t.Error("a card nobody exiled this way is playable")
+		}
 	}
-	effectstest.PassPriorityAroundTable(t, g)
+}
+
+func TestGixDeclinedCardsCannotBePlayedLater(t *testing.T) {
+	g, me, top := gixResolve(t, 0)
+	effectstest.DeclineResolutionCast(t, g, me.ID)
+	gixOver(t, g, me, top[:2]...)
+}
+
+// The cards can't be kept (the 2022-10-14 ruling): on a later turn there is no
+// permission left.
+func TestGixPermissionDoesNotOutlastTheResolution(t *testing.T) {
+	g, me, top := gixResolve(t, 0)
+	effectstest.DeclineResolutionCast(t, g, me.ID)
 	g.WithWriteLock(func() {
 		g.Turn.Seq++
 		me.TurnsBegun += 2
 	})
 	effectstest.AdvanceTo(t, g, game.StepPrecombatMain)
-	if err := g.CastSpell(me.ID, top[0], game.CastSpellParams{FromZone: "exile", Strict: true}); err != nil {
-		t.Fatalf("a later turn, the exiled card should still be free to cast: %v", err)
+	gixOver(t, g, me, top[:2]...)
+}
+
+// A land needs a land play left, and the activator's own turn.
+func TestGixOffersALandOnlyWithALandPlay(t *testing.T) {
+	g, me, top := gixResolve(t, 1)
+	if c := effectstest.MustResolutionCastOffer(t, g, me.ID, game.MayCastKeywordPlayOrFree, top[0]); len(c.DiscardOptions) != 1 {
+		t.Errorf("no land play left: offered %d cards, want the creature alone", len(c.DiscardOptions))
+	}
+
+	g, me, opp, gix, hand, top := gixTable(t)
+	effectstest.AdvanceToUpkeepOf(t, g, 1)
+	for i := 0; i < 7; i++ {
+		me.ManaPool.AddMana(game.ManaToken{Color: "B"})
+	}
+	effectstest.PassTo(t, g, me.ID)
+	if err := g.ActivateCatalogAbility(me.ID, gix, 0, game.ActivateAbilityParams{XValue: 2, DiscardIDs: hand[:2], Targets: gixTarget(opp)}); err != nil {
+		t.Fatalf("activate on another turn: %v", err)
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	if c := effectstest.MustResolutionCastOffer(t, g, me.ID, game.MayCastKeywordPlayOrFree, top[0]); len(c.DiscardOptions) != 1 {
+		t.Errorf("another player's turn: offered %d cards, want the creature alone", len(c.DiscardOptions))
+	}
+}
+
+// Each land face of an exiled card is a play (CR 712.12, #9151).
+func TestGixPlaysEitherLandFace(t *testing.T) {
+	for face := range 2 {
+		g, me, opp, gix, hand, _ := gixTable(t)
+		effectstest.AdvanceTo(t, g, game.StepPrecombatMain)
+		pathway := effectstest.MdfcCard(opp.ID, "", game.LayoutModalDFC,
+			game.Face{Name: "Test Branch", TypeLine: "Land"}, game.Face{Name: "Test Boulder", TypeLine: "Land"})
+		opp.Library.PushTop(pathway)
+		if err := g.ActivateCatalogAbility(me.ID, gix, 0, game.ActivateAbilityParams{XValue: 1, DiscardIDs: hand[:1], Targets: gixTarget(opp)}); err != nil {
+			t.Fatalf("activate: %v", err)
+		}
+		effectstest.PassPriorityAroundTable(t, g)
+		if err := effectstest.CastThroughResolutionCast(t, g, me.ID, pathway.InstanceID, game.CastSpellParams{Face: face}); err != nil {
+			t.Fatalf("play face %d: %v", face, err)
+		}
+		if c, ok := effectstest.BattlefieldCard(g, pathway.InstanceID); !ok || c.ActiveFace != face {
+			t.Errorf("on the battlefield %v, face %d, want %d", ok, c.ActiveFace, face)
+		}
+	}
+}
+
+// A game saved by the old code has a permission for as long as the card is
+// exiled: it still plays, on a later turn too.
+func TestGixOldPermissionStillPlays(t *testing.T) {
+	g, me, opp, _, _, _ := gixTable(t)
+	bear := uuid.New()
+	g.WithWriteLock(func() {
+		g.Exile.PushTop(game.Card{InstanceID: bear, Name: "Their Bear", TypeLine: "Creature — Bear", ManaCost: "{6}{G}", Toughness: 2, Owner: opp.ID, Controller: opp.ID})
+		g.GrantCastPermissionOverCardForEffect(bear, game.CastPermission{Player: me.ID, Zone: game.ZoneExile, Cost: "{0}", Duration: game.WhileInZoneDuration()})
+	})
+	g = effectstest.RestoreRoundTrip(t, g, true)
+	g.WithWriteLock(func() {
+		g.Turn.Seq++
+		g.PlayerByIDForEffect(me.ID).TurnsBegun += 2
+	})
+	effectstest.AdvanceTo(t, g, game.StepPrecombatMain)
+	if err := g.CastSpell(me.ID, bear, game.CastSpellParams{FromZone: "exile", Strict: true}); err != nil {
+		t.Errorf("the saved permission no longer casts: %v", err)
 	}
 }
 

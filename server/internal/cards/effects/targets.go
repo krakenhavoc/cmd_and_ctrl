@@ -207,9 +207,17 @@ func Colorless() CardPredicate {
 
 // --- stat predicates ---------------------------------------------
 
-// PowerLE passes when the creature's current power is ≤ n.
+// PowerLE passes when the creature's current power is ≤ n. A creature
+// CARD in a graveyard (Vesperlark) is read with its own characteristic-
+// defining ability applied (CR 208.2a), so a `*` power is what its text
+// says there and not 0.
 func PowerLE(n int) CardPredicate {
-	return func(_ *game.Game, _ uuid.UUID, c game.Card) bool { return c.CurrentPower() <= n }
+	return func(g *game.Game, _ uuid.UUID, c game.Card) bool {
+		if g == nil {
+			return c.CurrentPower() <= n
+		}
+		return g.PowerAnywhereForEffect(c) <= n
+	}
 }
 
 // PowerGE passes when the creature's current power is ≥ n.
@@ -391,10 +399,11 @@ func OtherThan(id uuid.UUID) CardPredicate {
 // from its owner's hand — the ordinary case, and the one Wash Away's
 // bracketed clause excludes with Not(CastFromOwnersHand()).
 //
-// "Its owner's" needs no separate check here: the engine only lets a
-// player cast out of their OWN hand (castSourceZoneLocked resolves
-// "hand" to the caster's), so a spell cast from a hand was cast from
-// its owner's hand. Casts from the command zone and from an impulse
+// "Its owner's" needs no separate check here: a hand holds only its
+// owner's cards (CR 400.3), so a spell cast from a hand was cast from
+// its owner's, whoever cast it. "You cast from your hand" also asks
+// who the caster is (game.FromOwnHand).
+// Casts from the command zone and from an impulse
 // exile grant are the ones this excludes, and a commander is exactly
 // the case the printed clause is aimed at.
 //
@@ -1246,7 +1255,12 @@ func Distinct(spec *game.TargetSpec) *game.TargetSpec {
 
 // ToughnessLE passes when the creature's current toughness is ≤ n —
 // Endangered Armodon's "a creature with toughness 2 or less" (ADR 0107
-// §1). The sibling of ToughnessGE, read the same way.
+// §1). The sibling of PowerLE, read the same way.
 func ToughnessLE(n int) CardPredicate {
-	return func(_ *game.Game, _ uuid.UUID, c game.Card) bool { return c.CurrentToughness() <= n }
+	return func(g *game.Game, _ uuid.UUID, c game.Card) bool {
+		if g == nil {
+			return c.CurrentToughness() <= n
+		}
+		return g.ToughnessAnywhereForEffect(c) <= n
+	}
 }
