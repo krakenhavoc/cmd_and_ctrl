@@ -53,7 +53,7 @@ func (p *Policy) clashKeepValue(st *state, ch *protocol.PendingChoiceView, index
 	case clashTopLabel:
 		return 0, "clash: keep " + c.Name + " on top", true
 	case clashBottomLabel:
-		return p.cfg.ScryKeep - st.drawValue(p.cfg, c), "clash: bottom " + c.Name + ", priced as a scry", true
+		return p.cfg.ScryKeep - st.drawValue(p.cfg, st.revealedX(p.cfg, c)), "clash: bottom " + c.Name + ", priced as a scry", true
 	}
 	return 0, "", false
 }
