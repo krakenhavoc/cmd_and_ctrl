@@ -3458,8 +3458,10 @@ func (a *triggerAccess) reveals() bool {
 // optional item's batch asking until it is classified here.
 func footprintReveals(steps []FootprintStep) bool {
 	for _, s := range steps {
-		if upkeepRowKind(s.Kind) {
-			continue // #9494
+		if upkeepRowKind(s.Kind) || s.Kind == FootprintWarpExile {
+			// #9494; and a face-up permanent's exile, which shows nothing
+			// hidden and leaves nothing to a player (#9122).
+			continue
 		}
 		switch s.Kind {
 		case FootprintDamageDrawer, FootprintDrawerLosesLife:
@@ -3527,8 +3529,10 @@ func footprintPaysEnergy(steps []FootprintStep) bool {
 // counts.
 func footprintDecides(steps []FootprintStep) bool {
 	for _, s := range steps {
-		if upkeepRowKind(s.Kind) {
-			continue // #9494
+		if upkeepRowKind(s.Kind) || s.Kind == FootprintWarpExile {
+			// #9494; and a face-up permanent's exile, which shows nothing
+			// hidden and leaves nothing to a player (#9122).
+			continue
 		}
 		switch s.Kind {
 		case FootprintDamageDrawer, FootprintDrawerLosesLife:
@@ -4477,6 +4481,8 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			a.writes[id] = true
 		}
 		a.emit(EventZoneMove, EventLTB, EventUnattach)
+	case FootprintWarpExile:
+		return g.addWarpExileLocked(a, targets)
 	case FootprintDestroyTargets:
 		// The destroy route skips a target that has left (#8487).
 		for _, id := range targets {

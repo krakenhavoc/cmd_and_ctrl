@@ -31,7 +31,7 @@ const dashHasteLabel = "Dash — haste"
 // dashReturnBody is the delayed trigger's body, a registered key (ADR
 // 0041 phase 3). Assigned in init: a var initialiser would be an
 // initialisation cycle through the exit primitives, the shape
-// warpExileBody's comment explains.
+// WarpExileBody's comment explains.
 var dashReturnBody BodyRef
 
 func init() {

@@ -2141,19 +2141,22 @@ func (g *Game) scheduleWarpExileLocked(card Card, item *StackItem, alt *Alternat
 		Label:        card.Name + " — " + alt.Label + ", exile it",
 		At:           StepEnd,
 		Cards:        []uuid.UUID{card.InstanceID},
-		Body:         warpExileBody,
+		Body:         WarpExileBody,
 		// The "later turn" floor, computed now (see above).
 		Params: EffectParams{Amount: notBefore},
 	})
 }
 
-// warpExileBody is the delayed trigger's body, a registered key (ADR
+// WarpExileBody is the delayed trigger's body, a registered key (ADR
 // 0041 phase 3, #1497): the floor it used to capture is Params.Amount.
-// warpExileBody is assigned in init: a var initialiser would be an
-// initialisation cycle through the exit primitives.
-var warpExileBody BodyRef
+// Assigned in init: a var initialiser would be an initialisation cycle
+// through the exit primitives. Exported for the conformance test.
+var WarpExileBody BodyRef
 
-func init() { warpExileBody = DelayedBody("warp/exile", warpExile).Removes(RemovedByExile) }
+func init() {
+	WarpExileBody = DelayedBody("warp/exile", warpExile).Removes(RemovedByExile).
+		FootprintWithTurnFloor(FootprintStep{Kind: FootprintWarpExile})
+}
 
 func warpExile(g *Game, it *StackItem, p EffectParams) error {
 	for _, t := range it.Targets {

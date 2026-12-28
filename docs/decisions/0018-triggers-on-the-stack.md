@@ -10162,3 +10162,40 @@ No snapshot, wire or closure-field change, and what each card does is the same.
 
 **Back-out.** Having `addUpkeepRowStepLocked` return false, and March's "if" declare `FootprintCondBoard`, brings the
 prompts back.
+
+## Amendment for #9122 — warp's end-step exile declares what it does · Accepted · S75
+
+Warp's "exile it at the beginning of the next end step" (`warp/exile`, CR 702.185a) had no footprint, so every end step
+with a warped permanent and another trigger asked. It now declares a step of its own, `FootprintWarpExile`. The code is
+`game/warp_exile_footprint_9122.go`.
+
+- **What the step says.** Each listed card on the battlefield is read and written, and the exile emits its move, its
+  departure and `EventWarpExiled`. The plain exile step doesn't declare that last event, which Frie, Displaced in Time
+  watches. The cast permission names only the exiled card, so nothing but the card carries it. It belongs to the card's
+  owner, and an item that could take that owner out of the game asks.
+- **The turn floor.** `Params.Amount` is the first turn on which the card can be cast. It is fixed as the trigger is
+  created, and the body only copies it onto the permission. `BodyRef.FootprintWithTurnFloor` lets a declaration carry
+  that one param. An item whose params hold anything else is still not described.
+- **A card that has left.** The body skips it, so the step writes and emits nothing, and even Frie doesn't make the
+  batch ask. The card is still read, so an item that could put it back first asks.
+
+### What still asks, on purpose
+
+- A watcher of the exile, of a zone move or of a permanent leaving; a count of permanents; a static the exile takes
+  away; a static that counts permanents, when another item could save the creature it shrinks.
+- A commander. Its owner chooses after the exile whether it goes to the command zone (CR 903.9a), and that choice can
+  follow what the earlier items showed.
+- A face-down permanent, a melded or merged one, and a card with an ability that triggers from outside the battlefield.
+- A card back in its owner's hand or library, beside an item that touches that player's cards.
+
+No snapshot, wire or closure-field change. The body's key is the same, and what warp does is the same.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_warp_exile_9122_test.go`: warp's trigger beside each neighbour at a four-seat
+  table. The quiet batches end in the same state in both orders, and the ones that must ask are pinned. One test casts a
+  creature for its warp cost beside God-Pharaoh's Statue and casts it again from exile on a later turn.
+- `effects/tests/ex/footprint_conformance_delayed_test.go` resolves the real body against its declaration, and
+  `footprint_conformance_warp_exile_9122_test.go` holds the boards the step refuses.
+
+**Back-out.** Removing `FootprintWithTurnFloor` from the `warp/exile` registration brings the prompts back.
