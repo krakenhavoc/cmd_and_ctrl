@@ -45,12 +45,12 @@ func loseLife(t *testing.T, g *Game, player uuid.UUID, n int) {
 func speedTriggersWaiting(g *Game) int {
 	n := 0
 	for _, it := range g.PendingTriggers {
-		if it != nil && it.Body == speedIncreaseBody.Key() {
+		if it != nil && it.Body == SpeedIncreaseBody.Key() {
 			n++
 		}
 	}
 	for _, m := range g.StackMeta {
-		if m != nil && m.Body == speedIncreaseBody.Key() {
+		if m != nil && m.Body == SpeedIncreaseBody.Key() {
 			n++
 		}
 	}
@@ -106,7 +106,7 @@ func TestSpeedRisesOnceOnYourTurnWhenAnOpponentLosesLife(t *testing.T) {
 		t.Errorf("speed rose to %d before the trigger resolved; it uses the stack", me.Speed)
 	}
 	for _, it := range g.PendingTriggers {
-		if it != nil && it.Body == speedIncreaseBody.Key() {
+		if it != nil && it.Body == SpeedIncreaseBody.Key() {
 			if it.SourceCardID != uuid.Nil || it.Controller != me.ID {
 				t.Errorf("speed trigger source=%v controller=%v, want no source and controller %v", it.SourceCardID, it.Controller, me.ID)
 			}

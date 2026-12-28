@@ -196,3 +196,31 @@ func TestFaceUpFollowsControlNotLooks(t *testing.T) {
 		t.Error("face_up carried in from the input survived the filter")
 	}
 }
+
+// #8989: face_up says when its toughness is the importer's stand-in for
+// a `*`, so a reader can tell a Tarmogoyf from a real 0/0, which dies as
+// it turns up (CR 704.5f).
+func TestFaceUpCarriesAVariableToughness(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		variable bool
+	}{{"Tarmogoyf", true}, {"Walking Ballista", false}} {
+		g := buildActiveGame(t)
+		me := g.Seats[0]
+		c := game.NewCard(tc.name, me.ID)
+		c.TypeLine = "Creature"
+		c.ScryfallID = "scryfall-" + tc.name
+		c.VariableToughness = tc.variable
+		id := c.InstanceID
+		g.WithWriteLock(func() {
+			me.Library.PushTop(c)
+			if _, err := g.ManifestForEffect(me.ID); err != nil {
+				t.Fatalf("manifest: %v", err)
+			}
+		})
+		up := faceUpViewCard(t, ViewOfGameFor(g, me.ID.String()), id).FaceUp
+		if up == nil || up.Toughness != 0 || up.VariableToughness != tc.variable {
+			t.Errorf("%s: face_up = %+v, want toughness 0 with variable_toughness %v", tc.name, up, tc.variable)
+		}
+	}
+}

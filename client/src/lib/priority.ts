@@ -13,7 +13,7 @@
 
 import { freeCastOffer } from "./freeCastRequest";
 import type { GameView } from "./protocol";
-import { isActivePlayer } from "./turnSeats";
+import { attackDeclaringSeatID, isActivePlayer } from "./turnSeats";
 
 // owesBlockDecision reports whether the viewer is facing a
 // declare-blockers decision they have not been given the chance to
@@ -115,9 +115,20 @@ export function hasDeclaredAttackers(
   if (!snap || !viewerID) return false;
   if (snap.turn?.step !== "declare_attackers") return false;
   if (!isActivePlayer(snap, viewerID)) return false;
+  if (attackSettled(snap, viewerID)) return false;
   return (snap.battlefield?.cards ?? []).some(
     (c) => c.controller === viewerID && !!c.attacking_target,
   );
+}
+
+// attackSettled reports whether the viewer's team attack is past reviewing
+// (#9438). Under shared team turns each teammate gets priority again once
+// both have declared. The attack can't change then, and once someone has
+// acted since, an undo can't take it back either, so there is nothing to
+// hold for. Never true at another table.
+export function attackSettled(snap: GameView | null | undefined, viewerID: string | null): boolean {
+  if (!snap?.turn?.team_attack_declared) return false;
+  return !!snap.seats?.find((s) => s.id === viewerID)?.undo_blocked;
 }
 
 // The combat window a "Remove from combat" was made in (#672).
@@ -184,9 +195,8 @@ export function owesChosenDeclaration(
     return true;
   }
   if (step !== "declare_attackers" || snap.attack_handoff?.stage !== "targets") return false;
-  // The active seat alone: the engine asks a team's targets half of it.
-  const active = snap.turn?.active_seat ?? -1;
-  return active >= 0 && snap.seats?.[active]?.id === seatID;
+  // One player at a time, on a team too.
+  return attackDeclaringSeatID(snap) === seatID;
 }
 
 // owesFreeCast reports whether the viewer holds a pass-closed free cast

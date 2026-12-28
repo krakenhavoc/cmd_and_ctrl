@@ -1,8 +1,6 @@
 package cardsco
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -23,7 +21,7 @@ import (
 // "You may draw a card" is decided as the ability resolves (MayChoice),
 // not when it goes on the stack. "Do this only once each turn" limits
 // the DOING, as G'raha Tia's and Pantlaza's do: the use is recorded
-// (Game.NoteDoneThisTurn) only when the card is actually drawn, and it
+// (B28NoteDoneThisTurn) only when the card is actually drawn, and it
 // is read when the ability triggers (so no trigger is put on the stack
 // once it is spent) and again as it resolves (so the second of two
 // triggers stacked before either resolved does nothing). A declined
@@ -41,7 +39,7 @@ func init() {
 			effects.WhenThisEnters("Corruption of Towashi — incubate 4", effects.Do(effects.Incubate{N: 4})),
 			effects.OnAny([]game.EventKind{game.EventTransform, game.EventETB},
 				func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-					if source == nil || !notYetDone(g, source.InstanceID) {
+					if source == nil || effects.B28DoneThisTurn(g, source, doneLabel) {
 						return false
 					}
 					if ev.Kind == game.EventTransform {
@@ -51,7 +49,7 @@ func init() {
 				},
 				"Corruption of Towashi — you may draw a card",
 				func(g *game.Game, item *game.StackItem) error {
-					if !notYetDone(g, item.SourceCardID) {
+					if effects.B28ItemDoneThisTurn(g, item, doneLabel) {
 						return nil
 					}
 					return effects.MayChoice{
@@ -66,15 +64,11 @@ func init() {
 
 const doneLabel = "Corruption of Towashi — draw (done)"
 
-func notYetDone(g *game.Game, source uuid.UUID) bool {
-	return g.ResolvedThisTurn(source, doneLabel) == 0
-}
-
 // corruptionOfTowashiDraw is the "yes": draw, once this turn. Keyed (#4291).
 var corruptionOfTowashiDraw = effects.MayYes("confirm/corruption-of-towashi-draw", func(ctx *effects.Context, _ game.ConfirmAnswer) error {
-	if !notYetDone(ctx.Game, ctx.Item.SourceCardID) {
+	if effects.B28ItemDoneThisTurn(ctx.Game, ctx.Item, doneLabel) {
 		return nil
 	}
-	ctx.Game.NoteDoneThisTurn(ctx.Item.SourceCardID, doneLabel)
+	effects.B28NoteDoneThisTurn(ctx.Game, ctx.Item, doneLabel)
 	return effects.DrawCards{N: 1}.Apply(ctx)
 })

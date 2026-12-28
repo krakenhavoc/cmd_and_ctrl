@@ -225,8 +225,8 @@ func TestConsumingAberrationMillsEachOpponentInApnapOrderOnePromptAtATime(t *tes
 	otherCard := promptingTop(g, other, true)
 
 	g.WithWriteLock(func() {
-		if err := effects.B14EachOpponentMillsUntilLand(g, &game.StackItem{Controller: controller.ID}); err != nil {
-			t.Fatalf("b14EachOpponentMillsUntilLand: %v", err)
+		if err := effects.B14EachOpponentRevealsUntilLand(g, &game.StackItem{Controller: controller.ID}); err != nil {
+			t.Fatalf("b14EachOpponentRevealsUntilLand: %v", err)
 		}
 	})
 	expectOnePrompt(t, g, "after the trigger")

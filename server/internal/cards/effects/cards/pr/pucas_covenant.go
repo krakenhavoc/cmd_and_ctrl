@@ -34,7 +34,7 @@ func init() {
 				Watches: []game.EventKind{game.EventLTB},
 				AppliesTo: func(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
 					return effects.ACreatureYouControlDied(ev, source, ch, g) && effects.Cmdr2B25CreatureDiedWithACounter(ev, g) &&
-						!effects.B28DoneThisTurn(g, source.InstanceID, cmdr2B25PucaDone)
+						!effects.B28DoneThisTurn(g, source, cmdr2B25PucaDone)
 				},
 				Key: label,
 				TargetsFrom: func(tc game.TriggerContext, _ *game.Card, _ *game.Game) *game.TargetSpec {
@@ -46,12 +46,12 @@ func init() {
 						effects.YouOwn(), effects.Permanent(), effects.ManaValueLE(n), effects.OtherThan(tc.Event.CardID))
 				},
 				Effect: func(g *game.Game, item *game.StackItem) error {
-					if effects.B28DoneThisTurn(g, item.SourceCardID, cmdr2B25PucaDone) {
+					if effects.B28ItemDoneThisTurn(g, item, cmdr2B25PucaDone) {
 						return nil
 					}
 					ctx := effects.NewContext(g, item)
 					for _, t := range ctx.LegalTargets() {
-						effects.B28NoteDoneThisTurn(g, item.SourceCardID, cmdr2B25PucaDone)
+						effects.B28NoteDoneThisTurn(g, item, cmdr2B25PucaDone)
 						return effects.ReturnFromGraveyard{Target: t.ID, Dest: game.ZoneHand}.Apply(ctx)
 					}
 					return nil

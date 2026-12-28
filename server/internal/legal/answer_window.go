@@ -1744,20 +1744,18 @@ func (w *answerWindow) combatOnlyPrevent(matched game.Answers, combatOnly bool) 
 	return matched
 }
 
-// activeCanAttack reports whether the active player controls a creature
+// activeCanAttack reports whether an active player controls a creature
 // that could be declared as an attacker (#7164): untapped, without
 // defender, and not summoning sick (CR 302.6, 508.1a). It reads no
 // attack restriction or tax beyond those, so it can stop the seat for a
 // creature that turns out unable to attack, never miss one that can.
 func activeCanAttack(g *game.Game) bool {
-	as := g.Turn.ActiveSeat
-	if g.Battlefield == nil || as < 0 || as >= len(g.Seats) || g.Seats[as] == nil {
+	if g.Battlefield == nil {
 		return false
 	}
-	ap := g.Seats[as].ID
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
-		if c.Controller == ap && c.IsCreature() && !c.Tapped && !game.HasKeyword(c, "defender") && !game.HasSummoningSickness(c) {
+		if isActiveSeat(g, c.Controller) && c.IsCreature() && !c.Tapped && !game.HasKeyword(c, "defender") && !game.HasSummoningSickness(c) {
 			return true
 		}
 	}

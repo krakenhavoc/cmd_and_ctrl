@@ -3895,6 +3895,19 @@ func (g *Game) materializePlanInLocked(p *Player, plan tapPlan, cost ParsedCost,
 				continue
 			}
 		}
+		// #8934: the exile-this component of a battlefield source
+		// (Abyssal Lotus, Mirrored Lotus, Ether: "{T}, Exile this
+		// artifact"), paid where the sacrifice is and through the one
+		// exit primitive the hand arm and ActivateManaAbility use, with
+		// MustSettleNow (CR 605.3a). The executor used to tap the
+		// source and mint its mana without exiling it, so a one-shot
+		// Lotus paid again every turn. A failed exile leaves it tapped
+		// and mints nothing, the sacrifice's answer above.
+		if ab.ExileSelf {
+			if err := g.payExileSelfCostLocked(p.ID, cardID, true, nil); err != nil {
+				continue
+			}
+		}
 		// #1184: the same two stamps the CR 602 announcement carries,
 		// so "whenever you activate an exhaust ability" sees Loot, the
 		// Pathfinder's exhaust MANA ability through the auto-tapper as
@@ -11046,7 +11059,7 @@ func commanderIdentityFor(g *Game, p *Player) commanderIdentity {
 			return
 		}
 		found = true
-		colors, known := printedIdentityOf(c)
+		colors, known := commanderIdentityOf(c)
 		if !known {
 			missing = true
 		}
@@ -11152,6 +11165,23 @@ func printedIdentityOf(c *Card) (colors []string, known bool) {
 		return colors, true
 	}
 	return nil, imported
+}
+
+// commanderIdentityOf is printedIdentityOf for a commander that may be
+// part of a merged permanent. That permanent is a commander because one
+// of its cards is (CR 903.3c), and that card's identity is the one to
+// read, over or under: Otrimi mutated onto a green creature is still
+// black, green and blue.
+func commanderIdentityOf(c *Card) (colors []string, known bool) {
+	passengers, own := mergedCommanderCards(c)
+	if own || len(passengers) == 0 {
+		colors, known = printedIdentityOf(c)
+	}
+	for _, part := range passengers {
+		partColors, partKnown := printedIdentityOf(part)
+		colors, known = unionColors(colors, partColors), known || partKnown
+	}
+	return colors, known
 }
 
 // fromScryfallPrinting reports whether this instance was stamped from
@@ -11408,10 +11438,12 @@ func (g *Game) passPriorityLocked() error {
 		// ahead of the attack it answered). If the lock-in put
 		// something on the stack, the active player receives priority
 		// with it (CR 508.2) and this pass is spent, exactly as at the
-		// wrap below.
+		// wrap below. A teammate's pass that ends a team's attack is spent
+		// either way: the active seat hasn't had priority over it (#9438).
 		if g.attackDeclarationPendingLocked() {
+			teams := g.teammateDeclaringAttackersLocked() != uuid.Nil
 			g.runStateChecksLocked()
-			if g.stackHasItemsLocked() || g.blockingChoiceLocked() != nil {
+			if teams || g.stackHasItemsLocked() || g.blockingChoiceLocked() != nil {
 				g.grantPriorityLocked(g.Turn.ActiveSeat)
 				return nil
 			}
@@ -11469,6 +11501,12 @@ func (g *Game) passPriorityLocked() error {
 		next := g.Turn.PriorityHolder
 		for i := 0; i < numSeats; i++ {
 			next = g.SeatInTurnOrderForEffect(next, 1)
+			// #9438: a team's attack is handed on by team, so with the
+			// order reversed the walk comes back to the active seat, which
+			// has passed. Nobody passes twice in one succession.
+			if g.sharedTeamLocked() && g.Turn.PassedInSuccession.Has(next) {
+				continue
+			}
 			if s := g.Seats[next]; s != nil && !s.Eliminated {
 				g.Turn.PriorityHolder = next
 				return nil
@@ -11694,7 +11732,7 @@ func (g *Game) DeclareAttackerDeclWith(one AttackDeclaration, params DeclareAtta
 			if err := g.attackHandoffRefusalLocked(card, one.Exert); err != nil {
 				return err
 			}
-			if one.Enlist != uuid.Nil && g.attackTaxDeferredLocked() {
+			if one.Enlist != uuid.Nil && g.attackTaxDeferredLocked() && !g.choosesOwnAttackersLocked(card.Controller) {
 				return ErrDeclarerCantEnlist
 			}
 			// ADR 0106 §2 (#1794): the creature's own CR 508.1c target
@@ -11775,6 +11813,12 @@ func (g *Game) DeclareAttackerDeclWith(one AttackDeclaration, params DeclareAtta
 				price := g.priceAttackDeclarationLocked(decl)
 				if err := g.payAttackTaxLocked(card.Controller, price, params); err != nil {
 					return err
+				}
+				// A sacrifice moves the battlefield up under `card`, and
+				// may take the attacker itself: then nothing attacks
+				// (CR 508.1k).
+				if card = findBattlefieldCard(g, attackerID); card == nil {
+					return nil
 				}
 			}
 			// Staged, paid at the lock-in. A re-point keeps a choice
@@ -11951,7 +11995,7 @@ func (g *Game) DeclareAttackersWith(decls []AttackDeclaration, params DeclareAtt
 		return nil, ErrAttackersChosen
 	}
 	deferTax := g.attackTaxDeferredLocked()
-	if deferTax {
+	if deferTax && !g.choosesOwnAttackersLocked(g.attackDeclaringPlayerLocked()) {
 		for _, d := range decls {
 			if d.Exert {
 				return nil, ErrDeclarerCantExert
@@ -11998,6 +12042,9 @@ func (g *Game) DeclareAttackersWith(decls []AttackDeclaration, params DeclareAtt
 		// teammate is done declaring.
 		if g.attackHalfDoneLocked(card.Controller) {
 			return nil, ErrAttackersAlreadyDeclared
+		}
+		if g.attackPartNotOpenLocked(card.Controller) {
+			return nil, ErrAttackersChosen
 		}
 		// #4154: a creature whose cost to attack was declined this
 		// combat can't be chosen again.
@@ -12124,10 +12171,10 @@ func (g *Game) DeclareAttackersWith(decls []AttackDeclaration, params DeclareAtt
 	// act is commitAttackDeclarationLocked, which announces every
 	// creature staged above in one event batch.
 	g.runStateChecksLocked()
-	// CR 508.2 (#9339): the active player gets priority over the triggers
-	// of a team's attack, whichever of its players finished declaring it.
-	if g.teammateDeclaringAttackersLocked() != uuid.Nil && g.attackDeclarationOverLocked() &&
-		(g.stackHasItemsLocked() || g.blockingChoiceLocked() != nil) {
+	// CR 508.2 (#9339, #9438): the active player gets priority once a team's
+	// attack is declared, whichever of its players finished declaring it,
+	// with or without triggers.
+	if g.teammateDeclaringAttackersLocked() != uuid.Nil && g.attackDeclarationOverLocked() {
 		g.grantPriorityLocked(g.Turn.ActiveSeat)
 	}
 	return declared, nil

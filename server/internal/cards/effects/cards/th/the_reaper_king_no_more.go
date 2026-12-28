@@ -36,7 +36,7 @@ func init() {
 				effects.WhenThisEnters("The Reaper — put a -1/-1 counter on each of up to two target creatures", effects.Cmdr2B25CountersOnEachTarget),
 				effects.Harmful(effects.TargetCreature("up to two target creatures").WithCount(0, 2))),
 			effects.Optional(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return effects.Cmdr2B25OpponentCreatureDiedWithACounter(ev, source, g, true) && !effects.B28DoneThisTurn(g, source.InstanceID, cmdr2B25ReaperDone)
+				return effects.Cmdr2B25OpponentCreatureDiedWithACounter(ev, source, g, true) && !effects.B28DoneThisTurn(g, source, cmdr2B25ReaperDone)
 			}, "The Reaper — you may put that card onto the battlefield under your control", cmdr2B25ReaperReturn),
 				"The Reaper — put that card onto the battlefield under your control?"),
 		},
@@ -46,7 +46,7 @@ func init() {
 const cmdr2B25ReaperDone = "The Reaper, King No More — a creature was put onto the battlefield this turn"
 
 func cmdr2B25ReaperReturn(g *game.Game, item *game.StackItem) error {
-	if item.Trigger == nil || effects.B28DoneThisTurn(g, item.SourceCardID, cmdr2B25ReaperDone) {
+	if item.Trigger == nil || effects.B28ItemDoneThisTurn(g, item, cmdr2B25ReaperDone) {
 		return nil
 	}
 	ctx := effects.NewContext(g, item)
@@ -54,6 +54,6 @@ func cmdr2B25ReaperReturn(g *game.Game, item *game.StackItem) error {
 	if !effects.DiedCardStillInGraveyard(ctx, dead) {
 		return nil
 	}
-	effects.B28NoteDoneThisTurn(g, item.SourceCardID, cmdr2B25ReaperDone)
+	effects.B28NoteDoneThisTurn(g, item, cmdr2B25ReaperDone)
 	return effects.ReturnFromGraveyard{Target: dead, Dest: game.ZoneBattlefield, Controller: ctx.Controller()}.Apply(ctx)
 }

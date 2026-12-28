@@ -4754,6 +4754,12 @@ type CardView struct {
 	// Not redacted: attachment is public battlefield state exactly
 	// like attacking_target. Added in S24 (ADR 0036 decision 13).
 	AttachedTo *TargetRefView `json:"attached_to,omitempty"`
+	// HostLostGrants is set on an attachment whose host lost all
+	// abilities after it became attached (CR 613.1f, 613.7): the host
+	// doesn't have the abilities this card grants it, a ward among them
+	// (#9608, Turn to Frog on a creature wearing Lavaspur Boots). Its
+	// power and toughness bonus still applies.
+	HostLostGrants bool `json:"host_lost_grants,omitempty"`
 	// Auto signals that this card is in the S14 effect catalog —
 	// when it resolves (or ETBs), a registered effect fires
 	// automatically rather than relying on manual sandbox clicks.
@@ -7514,6 +7520,11 @@ type TurnView struct {
 	// board is already visible — so it survives the per-viewer filter
 	// unredacted. Added in S27.
 	AttackTargets []AttackTargetView `json:"attack_targets,omitempty"`
+	// TeamAttackDeclared is set in declare_attackers at a table with shared
+	// team turns once the active team's combined attack is declared (CR
+	// 805.10b, #9438): neither teammate may change it, and the active seat
+	// has priority over it next. Absent at any other table. Public.
+	TeamAttackDeclared bool `json:"team_attack_declared,omitempty"`
 }
 
 // BlockTaxView is one pending defender's CR 509.1d block tax (ADR
@@ -7879,6 +7890,7 @@ func viewOfGameLocked(g *game.Game) GameView {
 		stampCombatTargets(g, &view)
 		stampNoUntap(g, &view.Battlefield)
 		stampDeathMarks(g, &view.Battlefield)
+		stampHostLostGrants(g, &view.Battlefield)
 		stampCombatDamageLimits(g, &view.Battlefield)
 		stampLandTypeEffects(g, &view.Battlefield)
 		stampAnthems(g, &view.Battlefield)
@@ -12324,6 +12336,7 @@ func stampCombatTargets(g *game.Game, view *GameView) {
 	if g.Turn.Step != game.StepDeclareAttackers {
 		return
 	}
+	view.Turn.TeamAttackDeclared = g.TeamAttackDeclaredForEffect()
 	// #1571: the creatures the active player owes an attack with.
 	if owed := g.MustAttackForEffect(); len(owed) > 0 {
 		for i := range view.Battlefield.Cards {
@@ -12541,6 +12554,35 @@ func stampDeathMarks(g *game.Game, view *ZoneView) {
 		view.Cards[i].DetainedBy = g.DetainedByForEffect(id)
 		view.Cards[i].AssignsNoCombatDamage = g.PermanentAssignsNoCombatDamageForEffect(id)
 		view.Cards[i].RiotHaste = g.RiotHasteForEffect(id)
+	}
+}
+
+// stampHostLostGrants is CardView.HostLostGrants on each attachment whose
+// host has lost what it grants (#9608).
+func stampHostLostGrants(g *game.Game, view *ZoneView) {
+	if g == nil || g.Battlefield == nil || view == nil {
+		return
+	}
+	cards := g.Battlefield.Cards
+	var lost map[uuid.UUID]*game.Card
+	for i := range cards {
+		if cards[i].HasLostAllAbilities() {
+			if lost == nil {
+				lost = map[uuid.UUID]*game.Card{}
+			}
+			lost[cards[i].InstanceID] = &cards[i]
+		}
+	}
+	if lost == nil {
+		return
+	}
+	for i := range view.Cards {
+		if i >= len(cards) {
+			break
+		}
+		if c := &cards[i]; c.AttachedTo.Kind == game.TargetCard {
+			view.Cards[i].HostLostGrants = g.GrantLostToAbilityRemovalForEffect(lost[c.AttachedTo.ID], c)
+		}
 	}
 }
 
@@ -15934,6 +15976,8 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	// S82 GAP12: and so does a loyalty-as-mana grant.
 	out.LoyaltyPay = nil
 	out.LandingAbilities = nil
+	// #9608: a face-down permanent grants nothing to lose (CR 708.2).
+	out.HostLostGrants = false
 	// ADR 0150: and so does "assist".
 	out.Assist = nil
 	// ADR 0202: an offer to splice onto it says it is an Arcane spell.
@@ -18543,9 +18587,15 @@ type PlanechaseView struct {
 	// DieRolls is how many times the planar die special action has been
 	// taken this turn (CR 901.9), and DieCost what the active player
 	// would pay to take it now, priced by the CR 601.2f pass: "{0}",
-	// "{1}" and so on.
+	// "{1}" and so on. Under shared team turns each teammate counts their
+	// own rolls (CR 901.12d), so an active player's own frame carries
+	// their own cost and any other the active seat's.
 	DieRolls int    `json:"die_rolls"`
 	DieCost  string `json:"die_cost"`
+	// dieCosts is each active player's DieCost by player ID, and under ""
+	// what everyone else is shown. Set under shared team turns alone, for
+	// filterPlanechaseFor, and never sent.
+	dieCosts map[string]string
 	// NoPlanarDie is set when the table is not playing Planechase and an
 	// effect put a plane face up anyway (S82 seam S10-05: Seek Bolas's
 	// Counsel's Pools of Becoming): there is no planar deck and no planar
@@ -18573,14 +18623,35 @@ func viewOfPlanechase(g *game.Game, ids *idStrings) *PlanechaseView {
 		NoPlanarDie:      g.PlanarDieAbsentForEffect(),
 	}
 	if seat := g.Turn.ActiveSeat; !out.NoPlanarDie && seat >= 0 && seat < len(g.Seats) && g.Seats[seat] != nil {
-		if cost, ok := g.PlanarDieCostForEffect(g.Seats[seat].ID); ok {
-			out.DieCost = cost.String()
-			if out.DieCost == "" {
-				out.DieCost = "{0}"
+		if cost, ok := planarDieCostFor(g, g.Seats[seat].ID); ok {
+			out.DieCost = cost
+		}
+		if g.SharesTeamTurns() {
+			out.dieCosts = map[string]string{"": out.DieCost}
+			for _, p := range g.Seats {
+				if p == nil || !g.IsActiveTeamPlayerLocked(p.ID) {
+					continue
+				}
+				if cost, ok := planarDieCostFor(g, p.ID); ok {
+					out.dieCosts[p.ID.String()] = cost
+				}
 			}
 		}
 	}
 	return out
+}
+
+// planarDieCostFor is what `player` would pay for the planar die now, as
+// die_cost writes it.
+func planarDieCostFor(g *game.Game, player uuid.UUID) (string, bool) {
+	cost, ok := g.PlanarDieCostForEffect(player)
+	if !ok {
+		return "", false
+	}
+	if s := cost.String(); s != "" {
+		return s, true
+	}
+	return "{0}", true
 }
 
 // stampPlanarAbilities files each face-up plane's CR 602 activation rows
@@ -18625,6 +18696,13 @@ func filterPlanechaseFor(v *PlanechaseView, isKnower func(CardView) bool, viewer
 		return nil
 	}
 	out := *v
+	if v.dieCosts != nil {
+		cost, ok := v.dieCosts[viewerID]
+		if !ok {
+			cost = v.dieCosts[""]
+		}
+		out.DieCost = cost
+	}
 	out.FaceUp = applyCastStampsFor(redactZone(ZoneView{Cards: v.FaceUp}, isKnower), viewerID, playingFor...).Cards
 	return &out
 }

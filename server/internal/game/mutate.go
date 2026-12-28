@@ -421,6 +421,23 @@ func mergedCommanderPassenger(c *Card) (uuid.UUID, bool) {
 	return found, found != uuid.Nil
 }
 
+// mergedCommanderCards is the commander cards of a merged permanent (CR
+// 903.3c): the passengers among them, and whether the permanent's own
+// card is one too. Nothing for any other object.
+func mergedCommanderCards(c *Card) (passengers []*Card, own bool) {
+	for i := range c.MergedFrom {
+		part := &c.MergedFrom[i]
+		switch {
+		case !part.IsCommander:
+		case part.InstanceID == c.InstanceID:
+			own = true
+		default:
+			passengers = append(passengers, part)
+		}
+	}
+	return passengers, own
+}
+
 // moveCommanderDamageLocked moves what each player has been dealt by the
 // commander `from` onto `to`. The CR 903.10a totals are the commander
 // CARD's (CR 903.3), but they are keyed by instance ID and a commander

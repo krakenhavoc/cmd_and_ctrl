@@ -545,6 +545,16 @@ type PermanentConfig struct {
 	// Off (the baseline and `heuristic-without:OwnFlickerRepeatsEnters`)
 	// such a pick keeps the flat own-permanent price.
 	OwnFlickerRepeatsEnters bool
+	// OwnDelayedFlickersPriced prices a declared delayed flicker of the
+	// bot's own permanent (TargetPurpose.FlickersLater: Venser, the
+	// Sojourner's +2, Roon of the Hidden Realm) as ownFlickerValue prices
+	// one at once: a token costs what it is worth, a pick with an enters
+	// trigger gains what that trigger does again, and one with nothing to
+	// repeat gains nothing (flicker_later.go, #8029, bot238). Off (the
+	// baseline and `heuristic-without:OwnDelayedFlickersPriced`) the
+	// bot's own pick kept the flat own-permanent price, so Venser's +2
+	// tied Peregrine Drake with its own Clue token.
+	OwnDelayedFlickersPriced bool
 	// PriceSpareUtilityTokens prices a utility token (Blood, Clue, Food,
 	// Map) sacrificed to pay a cost at spareUtilityTokenCost (0.30) when
 	// the bot keeps at least SpareUtilityTokenKeep others of its name
@@ -703,6 +713,8 @@ func permanentDefaults(c *PermanentConfig) {
 	c.PriceDelayedFlickers = true
 	// #8029: and repeats its enters trigger.
 	c.OwnFlickerRepeatsEnters = true
+	// #8029: a delayed flicker of its own permanent, by what it repeats.
+	c.OwnDelayedFlickersPriced = true
 	// #8354: the fourth Blood is paid before the last rock.
 	c.PriceSpareUtilityTokens = true
 	c.SpareUtilityTokenKeep = 3
@@ -789,6 +801,7 @@ func permanentBaseline(c *PermanentConfig) {
 	c.FlickerSparesEntersPicks = false
 	c.PriceDelayedFlickers = false
 	c.OwnFlickerRepeatsEnters = false
+	c.OwnDelayedFlickersPriced = false
 	c.PriceSpareUtilityTokens = false
 	c.SpareUtilityTokenKeep = 0
 	c.ExposedLoyaltyBestLine = false

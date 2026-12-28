@@ -249,6 +249,15 @@ type AttackConfig struct {
 	// a blocker is always answered. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-blockerpick`.
 	BestPickBlockers bool
+	// BestPickIdleBlocker drops InCombatPickRatio for a blocker whose
+	// removal saves nothing this combat (blockerSaved is 0: no attacker
+	// it blocks lives without it, no trampler's damage goes through):
+	// the card goes at its best held pick whenever that is worth
+	// HeldPickMargin more, as at a pick out of combat (held_pick.go,
+	// #8935). Off, the arena's `heuristic-without:BestPickIdleBlocker`,
+	// such a blocker keeps the ratio. On in DefaultConfig; off in
+	// BaselineConfig.
+	BestPickIdleBlocker bool
 	// BestPickAtWalkers extends BestPickInCombat to a pick released because
 	// it attacks the bot's planeswalker: the attacker is priced with what
 	// the planeswalker loses to it (held_pick.go, #6767). Off, such an
@@ -1230,6 +1239,8 @@ func attackDefaults(c *AttackConfig) {
 	c.HoldThroughChip = true
 	// #6767: so is a blocker's.
 	c.BestPickBlockers = true
+	// #8935: and a blocker whose removal saves nothing needs no ratio.
+	c.BestPickIdleBlocker = true
 	// #6767: and an attacker's at the bot's planeswalker.
 	c.BestPickAtWalkers = true
 	// #7213: the leader's boost grows with its lead.
@@ -1568,6 +1579,7 @@ func attackBaseline(c *AttackConfig) {
 	c.BestPickInCombat = false
 	c.HoldThroughChip = false
 	c.BestPickBlockers = false
+	c.BestPickIdleBlocker = false
 	c.BestPickAtWalkers = false
 	c.GradeLeaderBoost = false
 	c.PriceAttackDoubling = false

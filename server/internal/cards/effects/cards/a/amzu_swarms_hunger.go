@@ -41,17 +41,16 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(effects.OncePerBatch(effects.OnAny(effects.LeftGraveyardEvents,
 				func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-					return source != nil && !g.ReplacementAppliedThisTurnForEffect(source, done) &&
+					return source != nil && !effects.B28DoneThisTurn(g, source, done) &&
 						effects.WhenCardsLeaveYourGraveyard(ev, source, lki, g)
 				}, label,
 				func(g *game.Game, item *game.StackItem) error {
-					src, ok := g.LookupCardForEffect(item.SourceCardID)
-					if !ok || g.ReplacementAppliedThisTurnForEffect(&src, done) {
+					if effects.B28ItemDoneThisTurn(g, item, done) {
 						return nil
 					}
 					ctx := effects.NewContext(g, item)
 					greatest := effects.BnsB21GreatestManaValueLeft(g, item)
-					g.MarkReplacementAppliedThisTurnForEffect(&src, done)
+					effects.B28NoteDoneThisTurn(g, item, done)
 					return effects.CreateToken{
 						Template: effects.TokenCard("1/1 black and green Insect"), N: 1,
 						Then: effects.WithTheTokens{Card: "Amzu, Swarm's Hunger", Counters: greatest}.Then(ctx, item.Controller),

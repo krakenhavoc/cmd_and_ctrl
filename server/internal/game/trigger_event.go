@@ -359,7 +359,7 @@ func (tc TriggerContext) Amount() int { return tc.Event.Amount }
 // decides the ability applies, and carried from there through every
 // prompt frame to the built item. Not re-derived later, and that is
 // the point: `lastKnownBattlefield` is deleted as soon as the LTB
-// harvest for an event finishes (`harvestLTB`'s deferred delete), so
+// harvest for an event finishes (triggerHarvester.OnEvent), so
 // a second call a prompt later would produce a DIFFERENT and emptier
 // answer for exactly the triggers that need one.
 //

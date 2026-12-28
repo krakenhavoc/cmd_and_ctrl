@@ -231,7 +231,8 @@ type AutoTapPlanEntry struct {
 	// Taps: the payment taps it ({T}). Sacrifices: the payment
 	// sacrifices it. Exiles: the payment exiles it from Zone. A
 	// Treasure is Taps+Sacrifices, a Gold or an Eldrazi Spawn is
-	// Sacrifices alone, a Spirit Guide is Exiles, a land is Taps.
+	// Sacrifices alone, a Spirit Guide is Exiles, an Abyssal Lotus is
+	// Taps+Exiles (#8934), a land is Taps.
 	Taps       bool
 	Sacrifices bool
 	Exiles     bool
@@ -304,6 +305,8 @@ func (g *Game) describePlanLocked(controller uuid.UUID, plan tapPlan, spend Mana
 			if ab := g.plannedAbilityLocked(controller, c, planned, &spend); ab != nil {
 				_, last := depletesSource(&c, ab)
 				entry.Taps, entry.Sacrifices = ab.TapCost, ab.SacrificeCost || last
+				// #8934: a battlefield "{T}, Exile this artifact" row.
+				entry.Exiles = ab.ExileSelf
 				entry.OncePerTurn = autoTapFreeOncePerTurn(*ab)
 				entry.Life, entry.Damage = ab.LifeCost, ab.RiderSelfDamage
 				entry.Energy = ab.EnergyCost
@@ -1876,9 +1879,11 @@ func gatherSourcesRaw(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool
 				// #1242: Frozen is a claim about an UNTAP the source would
 				// miss, so it is asked only of a source this plan taps. A
 				// sacrifice-only source is gone, not tapped.
-				Frozen:             picked.TapCost && (sourceFrozenLocked(g, c, restrictions, controller) || tapTollLoss(tolls, c, controller, ownTurn)),
-				Wanted:             wanted,
-				Sacrifices:         picked.SacrificeCost || depletesLast,
+				Frozen: picked.TapCost && (sourceFrozenLocked(g, c, restrictions, controller) || tapTollLoss(tolls, c, controller, ownTurn)),
+				Wanted: wanted,
+				// #8934: an exile-this row (Abyssal Lotus) eats the source
+				// as a sacrifice does, so it shares the last-resort tier.
+				Sacrifices:         picked.SacrificeCost || picked.ExileSelf || depletesLast,
 				SacrificesCreature: picked.SacrificeCost && c.IsCreature(),
 				// tap51 (#8266): a land last among the noncreature
 				// sacrifices. #8134: a depletion land or Gemstone Mine

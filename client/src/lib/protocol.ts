@@ -516,6 +516,8 @@ export interface PlanechaseView {
   face_up: CardView[];
   // How many times the planar die special action was taken this turn,
   // and what the active player would pay to take it now ("{0}", "{1}").
+  // Two teammates each count their own rolls (CR 901.12d), so on a team's
+  // turn each one's frame carries their own cost.
   die_rolls: number;
   die_cost: string;
   // S82 seam S10-05: set when the table is not playing Planechase and an
@@ -6063,6 +6065,8 @@ export interface ReturnTermsView {
   max_mana_value?: number;
   /** A kicked cast gains the life an unkicked one loses. */
   kicked_gains_life?: boolean;
+  /** The return happens only if mana of this colour ("B") was spent to cast the spell. */
+  spent_color?: string;
 }
 
 // TargetPurposeView is what a spell or an ability does to the target
@@ -7218,6 +7222,9 @@ export interface CardView extends CastSurfaceView {
   // derived by partitioning the battlefield on this field, so the
   // two directions cannot disagree.
   attached_to?: TargetRefView;
+  // #9608: on an attachment, its host lost all abilities after it was
+  // attached (CR 613.7), so the host has none of the abilities it grants.
+  host_lost_grants?: boolean;
   // S14: card is in the server's effect catalog — when it resolves
   // (or ETBs), a registered effect fires automatically rather than
   // requiring manual sandbox clicks. Omitted when false so
@@ -8190,6 +8197,10 @@ export interface TurnView {
   // teammate who holds priority. Server-computed: the client must not
   // re-derive "who protects which battle".
   attack_targets?: AttackTargetView[];
+  // #9438: set in declare_attackers at a table with shared team turns once
+  // the team's combined attack is declared, so neither teammate can change
+  // it. Absent at any other table.
+  team_attack_declared?: boolean;
 }
 
 // BlockTaxView is one declaring defender's block tax (ADR 0221).
@@ -8505,4 +8516,6 @@ export interface FaceUpView {
   power?: number;
   toughness?: number;
   abilities?: string[];
+  /** #8989: the printed toughness is a `*`, and `toughness` is its 0 stand-in. */
+  variable_toughness?: boolean;
 }

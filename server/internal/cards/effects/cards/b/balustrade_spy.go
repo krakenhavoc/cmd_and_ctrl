@@ -14,7 +14,7 @@ import (
 //	 of their library until they reveal a land card, then puts those
 //	 cards into their graveyard."
 //
-// Shares the mill-until-land body with Undercity Informer.
+// Shares the reveal-until-land body with Undercity Informer.
 //
 // No simplification.
 func init() {
@@ -25,7 +25,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WhenThisEnters("Balustrade Spy — target player reveals cards from the top of their library until they reveal a land card, then puts those cards into their graveyard",
-				effects.TargetPlayerMillsUntilLand),
+				effects.TargetPlayerRevealsUntilLand),
 				effects.TargetPlayer("target player")),
 		},
 	})

@@ -324,6 +324,15 @@ type GraveyardConfig struct {
 	// one that declares no return. On in DefaultConfig; off in
 	// BaselineConfig.
 	PriceConditionalReturns bool
+	// ReturnReadsSpentColor reads a return's ReturnTerms.SpentColor
+	// (#8937, spent_color_returns.go): Torrent of Souls returns only if
+	// {B} was spent on its {B/R}. The return is counted only for a card
+	// whose controller has a source of that colour, and the cast credits
+	// its pick only when an untapped source (or floating mana) of the
+	// colour can pay it. Off (BaselineConfig and
+	// `heuristic-without:ReturnReadsSpentColor`) such a card reads as one
+	// that declares no return, as before #8937.
+	ReturnReadsSpentColor bool
 	// PriceGraveyardReturns prices a graveyard row that declares
 	// returns_source (encore, unearth, Skeleton Crew) by the creature it
 	// gets back, in place of the flat ActivateBase (#7009,
@@ -498,6 +507,14 @@ type GraveyardConfig struct {
 	// Off (the baseline and `heuristic-without:PriceFaceUpBody`) the flip
 	// keeps its flat price.
 	PriceFaceUpBody bool
+	// FaceUpDeathIsLoss prices a turn_face_up that leaves the creature
+	// with toughness 0 or less as the loss of the creature, not the
+	// flat +1.00 (face_up_dies.go, #8989, data131: seed 13110401's
+	// manifested Walking Ballista was turned up for X=0 and died to CR
+	// 704.5f). A `*` toughness (FaceUpView.VariableToughness) is not
+	// read as 0. Off (the baseline and
+	// `heuristic-without:FaceUpDeathIsLoss`) the flip keeps its price.
+	FaceUpDeathIsLoss bool
 	// SmallestSetPerCard asks the enumerator to offer an optional
 	// choose_cards prompt with a set rule the smallest accepted set
 	// holding each of its best-ranked candidates (#8408,
@@ -551,6 +568,8 @@ func graveyardDefaults(c *GraveyardConfig) {
 	// empty graveyard.
 	c.PriceTopCreatureReturns = true
 	c.PriceConditionalReturns = true
+	// #8937: and one that needs a colour spent, read.
+	c.ReturnReadsSpentColor = true
 	// #7009: encore, unearth and Skeleton Crew by what they return.
 	c.PriceGraveyardReturns = true
 	// #8024: the cap keeps a graveyard's biggest cards.
@@ -654,6 +673,8 @@ func graveyardDefaults(c *GraveyardConfig) {
 	c.PriceFaceUpReturns = true
 	// #8172: and by the creature it turns into.
 	c.PriceFaceUpBody = true
+	// #8989: and a flip that kills it is a loss.
+	c.FaceUpDeathIsLoss = true
 	// #8408: Winter is offered the smallest set holding each best card.
 	c.SmallestSetPerCard = true
 	// #8415: a graveyard card put on top of the library is the next draw.
@@ -689,6 +710,7 @@ func graveyardBaseline(c *GraveyardConfig) {
 	c.EnterReanimateAnyGraveyard = false
 	c.PriceTopCreatureReturns = false
 	c.PriceConditionalReturns = false
+	c.ReturnReadsSpentColor = false
 	c.PriceGraveyardReturns = false
 	c.GraveyardTargetOrder = false
 	c.GraveyardExileOrdersOwnLast = false
@@ -731,6 +753,7 @@ func graveyardBaseline(c *GraveyardConfig) {
 	c.KeepBoardReanimationTarget = false
 	c.PriceFaceUpReturns = false
 	c.PriceFaceUpBody = false
+	c.FaceUpDeathIsLoss = false
 	c.SmallestSetPerCard = false
 	c.PriceLibraryTopReturns = false
 	c.ReturnPricesSaver = false

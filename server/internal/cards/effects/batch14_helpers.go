@@ -267,108 +267,27 @@ var GainLifeEqualToDamageDealt = game.RegisterTail("then/gain-life-equal-to-dama
 	return g.ChangePlayerLifeForEffect(o.Tail.Source, o.Tail.Player, o.Amount)
 })
 
-// b14EachOpponentMillsUntilLand is Consuming Aberration's rider:
-// every opponent reveals cards from the top of their library until
-// they reveal a land card, then puts all of those cards into their
-// graveyard. The run is chosen up front against the pre-move copies
-// (b14MillUntilLand), so one opponent's paused leg neither shortens
-// their run nor re-mills the card it is waiting on; an opponent whose
-// library holds no land mills the whole thing, as printed (and takes
-// the empty-library loss only if they then have to draw).
-func B14EachOpponentMillsUntilLand(g *game.Game, item *game.StackItem) error {
+// B14EachOpponentRevealsUntilLand is Consuming Aberration's rider: each
+// opponent reveals cards from the top of their library until they reveal a
+// land card, then puts those cards into their graveyard. An opponent whose
+// library holds no land puts all of it there, as printed.
+//
+// One opponent at a time in APNAP order (CR 101.4, #4268): each run starts
+// from the previous one's continuation, so at most one prompt is open. The
+// chain is keyed (#4253).
+func B14EachOpponentRevealsUntilLand(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
-	// One opponent at a time in APNAP order (CR 101.4, #4268): each run starts
-	// from the previous one's continuation, so at most one prompt is open. The
-	// chain is keyed (#4253).
-	return EachPlayerInTurn(g, ctx.ItemTail(b14MillUntilLandStep), ctx.Opponents(), nil, game.KeyedTail{}, b14MillUntilLandAct)
+	return EachPlayerInTurn(g, ctx.ItemTail(b14MillUntilLandStep), ctx.Opponents(), nil, game.KeyedTail{}, b14RevealUntilLandAct)
 }
 
 // b14MillUntilLandStep is one opponent's step of Consuming Aberration's
-// chain. An on-disk key.
-var b14MillUntilLandStep = RegisterEachPlayerStep("each-player/mill-until-land-step", b14MillUntilLandAct)
+// chain. An on-disk key: it kept its name when the run stopped being a mill
+// (ADR 0013, amendment 2026-12-28).
+var b14MillUntilLandStep = RegisterEachPlayerStep("each-player/mill-until-land-step", b14RevealUntilLandAct)
 
-// b14MillUntilLandAct is one opponent's reveal-and-mill.
-func b14MillUntilLandAct(ctx *Context, opp uuid.UUID, _ int, step game.KeyedTail) error {
-	return b14MillUntilLandThen(ctx, opp, step)
-}
-
-// b14MillUntilLand reveals cards off the top of one player's library
-// until a land has been revealed, then puts all of them into the
-// graveyard.
-//
-// S22: the reveal is now a real reveal. This helper used to mill
-// straight to the graveyard and declare the reveal unmodelled on the
-// grounds that the graveyard is public, so the table sees the same
-// cards a moment later — true, and not the same thing. What the table
-// could not see was WHICH cards this trigger turned over as opposed
-// to which arrived from something else resolving in the same window,
-// and on an opponent's board a twenty-card run reads as a wall of
-// graveyard motion with no cause attached to it.
-//
-// The run is measured first, read-only, so the whole thing is one
-// announcement rather than one per card.
-//
-// #993: the mill underneath is the primitive's own `Until` run, not a
-// hand-rolled loop. The loop read the top of the library, milled one
-// card, and asked whether the card it had read was a land — which is
-// the #911 shape with a mill in the middle of it, and it did not merely
-// mispay a clause, it SPUN. Before ADR 0115 a milled commander's
-// CR 903.9 prompt left the card exactly where it was (`millPlanLocked`),
-// so the next pass read the same top card, milled it again, and went
-// round until the 1000-iteration fuse blew or the player answered. A
-// milled commander now lands in the graveyard and is offered the
-// command zone afterwards (CR 903.9a), so that exact spin cannot
-// happen. MillToZone still chooses the whole run up front against the
-// pre-move copies — the same cards the reveal above named — so no
-// pass re-reads anything, and the run ends where the card says it ends.
-func b14MillUntilLand(ctx *Context, player uuid.UUID) error {
-	return b14MillUntilLandThen(ctx, player, game.KeyedTail{})
-}
-
-// b14MillUntilLandThen is b14MillUntilLand for a caller that chains: `then`
-// runs once the run has settled, with the cards that reached the graveyard, at
-// once on a clean run and from the answer when a prompt paused it. It may be nil.
-func b14MillUntilLandThen(ctx *Context, player uuid.UUID, then game.KeyedTail) error {
-	if p := ctx.PlayerByID(player); p != nil && p.Library != nil {
-		run := make([]uuid.UUID, 0, 8)
-		for i := len(p.Library.Cards) - 1; i >= 0; i-- {
-			run = append(run, p.Library.Cards[i].InstanceID)
-			if p.Library.Cards[i].IsLand() {
-				break
-			}
-		}
-		if err := (RevealCards{
-			Player: player,
-			Cards:  run,
-			Reason: "reveal from the top until a land card",
-		}).Apply(ctx); err != nil {
-			return err
-		}
-	}
-	// N: 0 with an Until is "no limit but the library", which is the
-	// whole of "until they reveal a land card" — the card that ends the
-	// run is milled too.
-	//
-	// #1161: an Until run SEQUENCES, so the land that ends the run is
-	// the land that ARRIVED. (A milled commander used to hold the run on
-	// its owner's CR 903.9 prompt; since ADR 0115 it lands in the
-	// graveyard and the run goes on.) The other
-	// seats' runs are unaffected — each is its own instruction.
-	//
-	// #1176: and the run REPEATS a one-card mill, so a mill-amount
-	// replacement (Bruvac the Grandiloquent under an opponent's
-	// control) doubles each repetition and the land that ends it can
-	// arrive beside a second card.
-	mill := MillToZone{
-		Player: player,
-		Until:  UntilLand,
-	}
-	if !then.IsZero() {
-		// A chained caller (eachPlayerInTurn) hands a registered tail:
-		// the keyed run (#4253 slice 9).
-		return ctx.Game.MillToZoneKeyedForEffect(player, 0, game.ZoneGraveyard, mill.Until, then)
-	}
-	return mill.Apply(ctx)
+// b14RevealUntilLandAct is one opponent's reveal.
+func b14RevealUntilLandAct(ctx *Context, opp uuid.UUID, _ int, step game.KeyedTail) error {
+	return RevealUntilLandsIntoGraveyard(ctx, opp, 1, step)
 }
 
 // b14MoveChosenCounters is Resourceful Defense's activated ability:

@@ -20,6 +20,12 @@ import "github.com/google/uuid"
 // count of attackers read both players' creatures, and all the triggers
 // go on the stack together.
 //
+// The active seat then gets priority with the whole attack on the table
+// (CR 508.2, #9438), triggers or not. The pass that handed the declaration
+// over doesn't count: nothing was attacking yet. When neither player
+// attacks it does count, because the board is the one the active seat
+// passed on (CR 117.4), and asking again would offer the attack again.
+//
 // Until then the lock-in is held (attackDeclarationHeldLocked). Nothing is
 // stored for it: who is still to declare follows from the priority holder
 // and the board, so a restore point or an undo half-way resumes there. A
@@ -58,8 +64,8 @@ func (g *Game) attackDeclarationHandsToTeammateLocked() bool {
 // to an opponent first when the order is reversed (CR 805.5: the team has
 // priority, not the player).
 //
-// Not under a declaration another player chose (declaration_control.go),
-// which ends as it does at any table; and not once this combat's
+// Not under a declaration another player chose, whose parts are handed on
+// by team_chosen_attack.go; and not once this combat's
 // declaration has been judged, so a team that attacks with nothing passes
 // on to the other team.
 //
@@ -99,6 +105,15 @@ func (g *Game) teammateDeclaringAttackersLocked() uuid.UUID {
 		return uuid.Nil
 	}
 	return g.Seats[h].ID
+}
+
+// TeamAttackDeclaredForEffect reports whether, under shared team turns, the
+// active team's combined attack is declared and announced, so neither
+// player adds to it or takes from it any more (#9438). For the view.
+//
+// Caller must hold g.mu (read is enough).
+func (g *Game) TeamAttackDeclaredForEffect() bool {
+	return g.sharedTeamLocked() && g.Turn.Step == StepDeclareAttackers && g.attackDeclarationOverLocked()
 }
 
 // attackDeclaringPlayerLocked is the player whose attack declaration is
@@ -179,13 +194,14 @@ func (g *Game) attackDeclarationHeldLocked() bool {
 // hasAttackToDeclareLocked reports whether `player` controls a creature
 // that could be declared as an attacker beside the attacks there are now:
 // eligible, with a target it may attack that no count limit refuses. A
-// tax counts as payable, since the player may choose to pay it.
+// tax counts as payable, since the player may choose to pay it, unless
+// they have declined it this combat.
 //
 // Caller must hold g.mu, with layers fresh. Reads only.
 func (g *Game) hasAttackToDeclareLocked(player uuid.UUID) bool {
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
-		if !AttackerEligible(c, player) {
+		if !AttackerEligible(c, player) || g.attackDeclinedLocked(c.InstanceID) {
 			continue
 		}
 		for _, t := range g.AttackTargetsForAttackerForEffect(c) {

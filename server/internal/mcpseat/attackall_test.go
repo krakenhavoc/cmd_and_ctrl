@@ -92,6 +92,14 @@ func TestTheAttackWindowOffersAttackAllAndSaysWhatPassingDoes(t *testing.T) {
 	if !strings.Contains(text, "0: Done declaring attackers: pass priority, attacking with 1 creature") {
 		t.Errorf("the pass does not say it ends the declaration:\n%s", text)
 	}
+
+	// #9438: a team's attack that is already declared has nothing to finish.
+	v.Turn.TeamAttackDeclared = true
+	for _, m := range withAttackDeclaration(&v, f.playerID.String(), []legal.Move{f.pass()}, false) {
+		if strings.Contains(m.Label, "declaring attackers") {
+			t.Errorf("the pass over a declared team attack reads %q", m.Label)
+		}
+	}
 }
 
 func TestAttackAllHonoursTheTaxTheLimitAndTheStep(t *testing.T) {

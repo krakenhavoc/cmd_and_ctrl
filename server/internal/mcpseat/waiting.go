@@ -47,8 +47,16 @@ func waitingLine(v *protocol.GameView, me string) string {
 	case n > 1:
 		head += fmt.Sprintf(", %d items on the stack", n)
 	}
-	if i := v.Turn.ActiveSeat; i >= 0 && i < len(v.Seats) {
-		head += ". Active player: " + seatRef(&v.Seats[i], me)
+	if active := v.TurnTakers(v.Turn.ActiveSeat); len(active) > 0 {
+		names := make([]string, len(active))
+		for i, p := range active {
+			names[i] = seatRef(p, me)
+		}
+		word := "player"
+		if len(names) > 1 {
+			word = "players"
+		}
+		head += ". Active " + word + ": " + strings.Join(names, ", ")
 	}
 	return head + ". " + waiting
 }

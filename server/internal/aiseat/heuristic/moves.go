@@ -3230,7 +3230,13 @@ func (p *Policy) valueOfTurnFaceUp(st *state, m legal.Move, sp specialActionPara
 	for _, id := range sp.ReturnIDs {
 		v -= st.selfReturnCost(st.bf[id])
 	}
-	if sp.Route == "morph" && strings.Contains(m.Label, "megamorph") {
+	megamorph := sp.Route == "morph" && strings.Contains(m.Label, "megamorph")
+	// #8989 (Config.FaceUpDeathIsLoss): a flip that leaves a 0/0 loses
+	// the creature (face_up_dies.go).
+	if c := st.bf[sp.CardID]; p.faceUpDies(c, megamorph) {
+		return v - p.cfg.SpecialActionValue - st.w.CreatureValue(c), "special action: turn_face_up" + xNote + ", but " + c.FaceUp.Name + " dies as a 0/0 (CR 704.5f)"
+	}
+	if megamorph {
 		return v * 1.1, "turn face up (megamorph, +1/+1 counter)" + bodyNote
 	}
 	return v, "special action: turn_face_up" + xNote + bodyNote + pumpNote

@@ -36,6 +36,10 @@ attackHandoff	object
 attackHandoff.declarer	custom(uuid.UUID)
 attackHandoff.declined	array
 attackHandoff.declined[]	custom(uuid.UUID)
+attackHandoff.settled	array
+attackHandoff.settled[]	object
+attackHandoff.settled[].paid	bool
+attackHandoff.settled[].player	custom(uuid.UUID)
 attackHandoff.source	custom(uuid.UUID)
 attackHandoff.sourceName	string
 attackHandoff.stage	string
@@ -69856,6 +69860,7 @@ outcome.kind	string
 outcome.source	custom(uuid.UUID)
 outcome.winner	custom(uuid.UUID)
 outcome.winnerSeats	number:uint8
+outcome.winnerSeatsHigh	number:uint8
 parkedDraws	array
 parkedDraws[]	object
 parkedDraws[].actor	custom(uuid.UUID)
@@ -125716,6 +125721,10 @@ planechase.deck.cards[].warpText	number:uint8
 planechase.deck.kind	string
 planechase.deck.owner	custom(uuid.UUID)
 planechase.dieRolls	number:int
+planechase.dieRollsBy	array
+planechase.dieRollsBy[]	object
+planechase.dieRollsBy[].n	number:int
+planechase.dieRollsBy[].player	custom(uuid.UUID)
 planechase.dieTurnSeq	number:int
 planechase.faceUp	object
 planechase.faceUp.cards	array
@@ -146973,6 +146982,8 @@ turnTally.graveyardBecomes[].setPT	bool
 turnTally.graveyardBecomes[].source	custom(uuid.UUID)
 turnTally.graveyardBecomes[].timestamp	number:int64
 turnTally.graveyardBecomes[].toughness	number:int
+turnTally.harvested	map:string
+turnTally.harvested{}	number:int
 turnTally.lastSpellCast	object
 turnTally.lastSpellCast.colors	array
 turnTally.lastSpellCast.colors[]	string

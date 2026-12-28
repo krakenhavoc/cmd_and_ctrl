@@ -65,14 +65,14 @@ func init() {
 // planetariumNotYetDone keeps the trigger off the stack once the turn's
 // one cast has been made.
 func planetariumNotYetDone(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-	return source != nil && g.ResolvedThisTurn(source.InstanceID, planetariumDoneLabel) == 0
+	return source != nil && !effects.B28DoneThisTurn(g, source, planetariumDoneLabel)
 }
 
 // planetariumLookAndCast looks at the top card and offers its free cast.
 func planetariumLookAndCast(g *game.Game, item *game.StackItem) error {
 	controller, source := item.Controller, item.SourceCardID
 	looked := g.LookAtTopOfLibraryForEffect(controller, 1)
-	if len(looked) == 0 || g.ResolvedThisTurn(source, planetariumDoneLabel) > 0 {
+	if len(looked) == 0 || effects.B28ItemDoneThisTurn(g, item, planetariumDoneLabel) {
 		return nil
 	}
 	top := looked[0]
@@ -108,7 +108,7 @@ func planetariumLookAndCast(g *game.Game, item *game.StackItem) error {
 var planetariumAnswered = game.RegisterChooseCardsThen("choose-cards/planetarium-of-wan-shi-tong-cast",
 	func(g *game.Game, r game.CardsChosen) error {
 		if len(r.Picked) > 0 {
-			g.NoteDoneThisTurn(r.Source, planetariumDoneLabel)
+			effects.B28NoteDoneThisTurn(g, g.ResolvingAbilityOfForEffect(r.Source, r.Chooser), planetariumDoneLabel)
 		}
 		return nil
 	})

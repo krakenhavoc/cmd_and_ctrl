@@ -1,51 +1,14 @@
 package effects
 
-import (
-	"github.com/google/uuid"
+import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 
-	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
-)
-
-// untilFourLandsRef is "until they reveal four land cards" (Mirko Vosk, Mind
-// Drinker): asked with every card that has landed so far, it stops once four
-// of them are lands. An on-disk key.
-var untilFourLandsRef = game.RegisterMillUntil("until/four-land-cards", func(landed []game.Card, _ int) bool {
-	lands := 0
-	for _, c := range landed {
-		if c.IsLand() {
-			lands++
-		}
-	}
-	return lands >= 4
+// "until/four-land-cards" is the stop clause of the mill Mirko Vosk, Mind
+// Drinker and Mind Funeral used before ADR 0013's amendment of 2026-12-28. No
+// card starts one now; a table saved in the middle of one still names it. An
+// on-disk key.
+var _ = game.RegisterMillUntil("until/four-land-cards", func(landed []game.Card, _ int) bool {
+	return landsAmong(landed) >= 4
 })
-
-// S82OldB405MillUntilFourLands is "that player reveals cards from the top of
-// their library until they reveal four land cards, then puts those cards into
-// their graveyard": the run is measured read-only and announced as one reveal
-// (Consuming Aberration's shape), then milled, the fourth land included. A
-// library with fewer than four lands reveals and mills all of it.
-func S82OldB405MillUntilFourLands(ctx *Context, player uuid.UUID) error {
-	p := ctx.PlayerByID(player)
-	if p == nil || p.Library == nil {
-		return nil
-	}
-	run := make([]uuid.UUID, 0, 8)
-	lands := 0
-	for i := len(p.Library.Cards) - 1; i >= 0; i-- {
-		c := p.Library.Cards[i]
-		run = append(run, c.InstanceID)
-		if c.IsLand() {
-			lands++
-			if lands == 4 {
-				break
-			}
-		}
-	}
-	if err := (RevealCards{Player: player, Cards: run, Reason: "reveal from the top until four land cards"}).Apply(ctx); err != nil {
-		return err
-	}
-	return MillToZone{Player: player, Until: game.MillUntil{Ref: untilFourLandsRef}}.Apply(ctx)
-}
 
 // S82OldB405EnchantedAttacksOrBlocksLoseLife is "Whenever enchanted creature
 // attacks or blocks, its controller loses N life" (Sinister Possession; the

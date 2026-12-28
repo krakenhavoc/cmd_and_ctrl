@@ -27,6 +27,12 @@ type FaceUpView struct {
 	// Abilities are its printed keywords, in the shape of
 	// CardView.Abilities ("flying", "trample").
 	Abilities []string `json:"abilities,omitempty"`
+	// VariableToughness is Card.VariableToughness: the printed
+	// toughness is not a number ("*", "1+*"), and Toughness is the
+	// importer's 0 stand-in for it (#8989). Without it a reader can't
+	// tell a Tarmogoyf from a Walking Ballista, whose 0 is real and
+	// dies to CR 704.5f the moment it turns face up.
+	VariableToughness bool `json:"variable_toughness,omitempty"`
 }
 
 // viewOfFaceUp is c's FaceUpView, or nil when c is not a face-down
@@ -43,6 +49,8 @@ func viewOfFaceUp(c *game.Card) *FaceUpView {
 		Power:     ch.Power,
 		Toughness: ch.Toughness,
 		Abilities: slices.Clone(ch.Abilities),
+
+		VariableToughness: c.VariableToughness,
 	}
 }
 

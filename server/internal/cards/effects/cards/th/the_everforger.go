@@ -33,7 +33,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				if ev.Actor != source.Controller || g.ReplacementAppliedThisTurnForEffect(source, everforgerDone) {
+				if ev.Actor != source.Controller || effects.B28DoneThisTurn(g, source, everforgerDone) {
 					return false
 				}
 				c, ok := g.LookupCardForEffect(ev.CardID)
@@ -45,8 +45,7 @@ func init() {
 
 func everforgerAsk(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
-	src, ok := g.LookupCardForEffect(item.SourceCardID)
-	if !ok || item.Trigger == nil || g.ReplacementAppliedThisTurnForEffect(&src, everforgerDone) {
+	if item.Trigger == nil || effects.B28ItemDoneThisTurn(g, item, everforgerDone) {
 		return nil
 	}
 	spellID := item.Trigger.Event.CardID
@@ -67,10 +66,9 @@ var everforgerCopy = effects.MayAnswer("confirm/the-everforger-copy", func(ctx *
 	if !r.Accepted || len(r.Carry) == 0 {
 		return nil
 	}
-	src, ok := ctx.Game.LookupCardForEffect(ctx.Source())
-	if !ok || ctx.Game.ReplacementAppliedThisTurnForEffect(&src, everforgerDone) {
+	if effects.B28ItemDoneThisTurn(ctx.Game, ctx.Item, everforgerDone) {
 		return nil
 	}
-	ctx.Game.MarkReplacementAppliedThisTurnForEffect(&src, everforgerDone)
+	effects.B28NoteDoneThisTurn(ctx.Game, ctx.Item, everforgerDone)
 	return effects.CopySpell{StackID: r.Carry[0], Controller: ctx.Controller(), FromLastKnown: true}.Apply(ctx)
 })

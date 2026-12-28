@@ -59,7 +59,9 @@ type e2eStack struct {
 	hub   *ws.Hub
 }
 
-func newE2EStack(t *testing.T) *e2eStack {
+// newE2EStack stands the server up; its card index holds Test Commander,
+// Plains and extra.
+func newE2EStack(t *testing.T, extra ...cards.Card) *e2eStack {
 	t.Helper()
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
 	a := auth.NewMemoryAuthenticator()
@@ -77,6 +79,10 @@ func newE2EStack(t *testing.T) *e2eStack {
 		ColorIdentity: []string{"W"}, Legalities: map[string]string{"commander": "legal"}})
 	idx.Put(cards.Card{ID: uuid.New(), Name: "Plains", TypeLine: "Basic Land — Plains",
 		ColorIdentity: []string{"W"}, Legalities: map[string]string{"commander": "legal"}})
+
+	for _, c := range extra {
+		idx.Put(c)
+	}
 
 	mux := http.NewServeMux()
 	mux.Handle("/", lobby.Handler(lobby.Config{Lobby: l, Auth: a, AdminToken: e2eAdminToken, Cards: idx, Bots: bots}))
