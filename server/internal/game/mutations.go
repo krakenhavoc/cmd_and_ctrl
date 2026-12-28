@@ -3632,6 +3632,10 @@ func (g *Game) materializePlanInLocked(p *Player, plan tapPlan, cost ParsedCost,
 	// turn's first artifact activation (autotap_first_artifact.go).
 	artNotes := g.firstArtifactDeferralLocked(p, plan, spend)
 	defer artNotes.flush(g, p.ID)
+	// #9960: paying for an artifact's own ability, every artifact mana
+	// ability activated here comes after it, so none is priced as the
+	// turn's first.
+	artAhead := g.artifactActivationsAheadLocked(&spend)
 	for planIdx, planned := range plan {
 		cardID := planned.CardID
 		var card *Card
@@ -3807,7 +3811,7 @@ func (g *Game) materializePlanInLocked(p *Player, plan tapPlan, cost ParsedCost,
 		// made. A cost the pool can no longer pay drops the entry before
 		// anything of it is paid.
 		if planned.Costed {
-			spent, ok := g.payPlannedManaCostLocked(p, *card, ab, planned.FundedBy)
+			spent, ok := g.payPlannedManaCostLocked(p, *card, ab, planned.FundedBy, artAhead)
 			if !ok {
 				continue
 			}
@@ -4226,7 +4230,9 @@ func (g *Game) materializeExiledManaSourceLocked(
 	// Signet's {1}. A cost the pool can no longer pay drops the entry
 	// with the card still in its zone.
 	if planned.Costed {
-		spent, ok := g.payPlannedManaCostLocked(p, *card, ab, planned.FundedBy)
+		// #9960: a card in a hand or a graveyard is no artifact's
+		// activation, so nothing is ahead of it.
+		spent, ok := g.payPlannedManaCostLocked(p, *card, ab, planned.FundedBy, 0)
 		if !ok {
 			return
 		}

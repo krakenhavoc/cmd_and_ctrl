@@ -35,6 +35,15 @@ import "github.com/google/uuid"
 //     the discount counts as the turn's first. That is the order the
 //     player could have activated them in.
 //
+// A payment for an artifact's own ability (#9960) has that ability ahead
+// of every mana ability it activates: the ability is announced and priced
+// first (CR 602.2b, then CR 601.2f), and the mana abilities are activated
+// while its cost is paid (CR 601.2g). So none of them is the turn's first
+// artifact activation, whether the announced one was or not
+// (artifactActivationsAheadLocked). The gather then offers no source free
+// by the discount, the costed picker books each at its full price, and
+// the executor pays each one at that price.
+//
 // Weaker than printed, never stronger: a plan that wants the discount on
 // a cost it only reduces (a {3} filter at {1}), or on two filters at
 // once, prices them in full, and the player can still click the abilities
@@ -59,6 +68,26 @@ func (g *Game) firstArtifactFreeLocked(controller uuid.UUID, source Card, a Mana
 	return err != nil || !priced.Empty()
 }
 
+// artifactActivationsAheadLocked is how many artifact activations a
+// payment under `spend` has ahead of every mana ability it activates
+// (#9960): one when it pays for an activated ability of an artifact on
+// the battlefield, the one announced, zero for every other payment. The
+// source is read as the payment is made, before a cost that sacrifices
+// it, as noteArtifactActivationLocked's caller reads it. A card cycled
+// from a hand is not an artifact's ability on this reading, the same as
+// the turn's record.
+//
+// Caller must hold g.mu (read or write).
+func (g *Game) artifactActivationsAheadLocked(spend *ManaSpendContext) int {
+	if spend == nil || spend.Purpose != SpendPurposeActivate || spend.Object == uuid.Nil {
+		return 0
+	}
+	if g.isArtifactOnBattlefieldLocked(spend.Object) {
+		return 1
+	}
+	return 0
+}
+
 // firstArtifactGate is one ordinary gather's record of the one artifact
 // source the first-activation discount may make free (#9681).
 type firstArtifactGate struct {
@@ -67,12 +96,20 @@ type firstArtifactGate struct {
 	live bool
 	// holder is the source already offered free by the discount.
 	holder uuid.UUID
+	// ahead is set when the payment is for an artifact's own ability
+	// (#9960): the discount is not this payment's to spend, so the
+	// ordinary gather offers no source free only by it.
+	ahead bool
 }
 
 // newFirstArtifactGateLocked starts the record for a gather by
-// `controller`. Caller must hold g.mu.
-func (g *Game) newFirstArtifactGateLocked(controller uuid.UUID) firstArtifactGate {
-	return firstArtifactGate{live: g.ArtifactActivationsThisTurn(controller) == 0}
+// `controller` paying under `spend` (nil for none). Caller must hold g.mu.
+func (g *Game) newFirstArtifactGateLocked(controller uuid.UUID, spend *ManaSpendContext) firstArtifactGate {
+	live := g.ArtifactActivationsThisTurn(controller) == 0
+	if live && g.artifactActivationsAheadLocked(spend) > 0 {
+		return firstArtifactGate{ahead: true}
+	}
+	return firstArtifactGate{live: live}
 }
 
 // refuses reports whether a gather must leave out the candidate `a` of
@@ -93,6 +130,11 @@ func (g *Game) newFirstArtifactGateLocked(controller uuid.UUID) firstArtifactGat
 //
 // Caller must hold g.mu.
 func (f *firstArtifactGate) refuses(g *Game, controller uuid.UUID, source Card, a *ManaAbilityShape, gate *ImposedSacrificeGate, costed bool) bool {
+	if f.ahead {
+		// #9960: every such source goes to the costed pass, which prices
+		// it as not the first.
+		return !costed && source.IsArtifact() && g.firstArtifactFreeLocked(controller, source, *a, gate)
+	}
 	if !f.live || !source.IsArtifact() {
 		return false
 	}
@@ -135,7 +177,7 @@ type artifactNoteDeferral struct {
 // Caller must hold g.mu.
 func (g *Game) firstArtifactDeferralLocked(p *Player, plan tapPlan, spend ManaSpendContext) artifactNoteDeferral {
 	none := artifactNoteDeferral{first: -1}
-	if len(plan) < 2 || g.ArtifactActivationsThisTurn(p.ID) != 0 {
+	if len(plan) < 2 || g.ArtifactActivationsThisTurn(p.ID) != 0 || g.artifactActivationsAheadLocked(&spend) > 0 {
 		return none
 	}
 	for i, planned := range plan {

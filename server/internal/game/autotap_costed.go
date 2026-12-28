@@ -1030,8 +1030,10 @@ func plannedSlotColor(planned plannedTap, si, n int, options []string) (plannedS
 // pool. Returns the tokens spent, or false with the pool untouched.
 //
 // Caller must hold g.mu.
-func (g *Game) payPlannedManaCostLocked(p *Player, source Card, ab *ManaAbilityShape, funded []fundToken) ([]ManaToken, bool) {
-	priced, err := g.ManaAbilityManaCostForEffect(p.ID, source, *ab)
+func (g *Game) payPlannedManaCostLocked(p *Player, source Card, ab *ManaAbilityShape, funded []fundToken, ahead int) ([]ManaToken, bool) {
+	// #9960: `ahead` is the artifact activations the payment has made
+	// before this one and not yet recorded (artifactActivationsAheadLocked).
+	priced, err := g.manaAbilityManaCostAfterLocked(p.ID, source, *ab, ahead)
 	if err != nil {
 		return nil, false
 	}

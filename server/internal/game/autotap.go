@@ -1688,8 +1688,9 @@ func gatherSourcesRaw(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool
 	tolls := g.tapTollsLocked(controller)
 	ownTurn := g.IsActiveTeamPlayerLocked(controller)
 	// #9681: one artifact source at most is free by a first-activation
-	// discount in one ordinary gather (autotap_first_artifact.go).
-	firstArt := g.newFirstArtifactGateLocked(controller)
+	// discount in one ordinary gather (autotap_first_artifact.go), and
+	// none in a payment for an artifact's own ability (#9960).
+	firstArt := g.newFirstArtifactGateLocked(controller, wish.paymentSpend())
 	for _, c := range g.Battlefield.Cards {
 		foreign := c.Controller != controller
 		if foreign && (!piracy || !c.IsLand()) {

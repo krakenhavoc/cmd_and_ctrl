@@ -1894,9 +1894,17 @@ an order the player could have chosen.
   free one (`artifactNoteDeferral`).
 
 Weaker than printed, never stronger: a discount that only reduces a cost (a `{3}` filter to `{1}`), or a second filter,
-is priced in full, and the player can still click the abilities in the order they like. When the payment is for an
-artifact's own ability, which is the turn's first, the mana abilities that pay it are still priced as first (#9960).
+is priced in full, and the player can still click the abilities in the order they like.
+
+**A payment for an artifact's own ability (#9960).** The announced ability comes first: it is priced as it is activated
+(CR 602.2b, then CR 601.2f), and the mana abilities that pay it are activated during that payment (CR 601.2g). So none of
+them is the turn's first artifact activation, whether or not the announced one was. When the payment is for an activated
+ability of an artifact on the battlefield (`artifactActivationsAheadLocked`, read off the payment's spend context), the
+ordinary gather offers no source that is free only by the discount, and the executor prices each costed entry with one
+activation ahead. Under Tezzeret, Jayemdae Tome's `{4}` costs `{2}`, and a Dimir Signet that pays it costs its `{1}`. The
+probe and the payment read the same context, and the source memo keys the two gathers apart. A mana ability clicked by
+hand is unchanged.
 
 **Snapshot and wire impact.** None.
 
-Tests: `cards/effects/tests/a/autotap_tap103_first_artifact_test.go`.
+Tests: `cards/effects/tests/a/autotap_tap103_first_artifact_test.go`, `cards/effects/tests/a/autotap_tap104_artifact_ability_test.go`.
