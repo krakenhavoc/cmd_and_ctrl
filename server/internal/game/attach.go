@@ -807,6 +807,9 @@ func (g *Game) attachmentSBALocked() bool {
 		// bestowed is CR 702.103f's exception to 704.5m: a bestowed
 		// Aura becomes unattached and stays (ADR 0141).
 		bestowed bool
+		// creature is CR 303.4d's Aura that's also a creature, which
+		// becomes unattached before it is put into the graveyard.
+		creature bool
 	}
 	var doomed []doomedAttachment
 	// S9-04: a Commander enchantment's link follows its commander to the
@@ -821,7 +824,7 @@ func (g *Game) attachmentSBALocked() bool {
 		if g.attachmentLegalLocked(c) {
 			continue
 		}
-		doomed = append(doomed, doomedAttachment{id: c.InstanceID, aura: c.IsAura(), bestowed: c.Bestowed})
+		doomed = append(doomed, doomedAttachment{id: c.InstanceID, aura: c.IsAura(), bestowed: c.Bestowed, creature: c.IsCreature()})
 	}
 	// CR 704.5z: a permanent with two or more Roles controlled by the
 	// same player keeps only the newest of that player's Roles on it;
@@ -879,10 +882,17 @@ func (g *Game) attachmentSBALocked() bool {
 		if c.IsAttached() {
 			host := c.AttachedTo
 			controller := c.Controller
-			c.AttachedTo = TargetRef{}
-			c.AttachedAt = 0
-			c.AttachedEpoch = 0
-			c.AttachedPinned = false
+			// CR 704.8: an Aura this check puts into a graveyard is last
+			// known as it was before the check, still attached, so "when
+			// this Aura leaves the battlefield, enchanted permanent's
+			// controller sacrifices it" (Reality Acid) finds its host. The
+			// move clears the link, as it does for a destroyed Aura.
+			if !d.aura || d.bestowed || d.creature {
+				c.AttachedTo = TargetRef{}
+				c.AttachedAt = 0
+				c.AttachedEpoch = 0
+				c.AttachedPinned = false
+			}
 			g.EmitEvent(Event{
 				Kind:   EventUnattach,
 				Actor:  controller,
