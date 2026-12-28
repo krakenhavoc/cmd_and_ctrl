@@ -82,12 +82,9 @@ var peaceInOurTimeAnswer = effects.MayYes("confirm/peace-in-our-time-draw", func
 
 // peaceInOurTimeWin re-checks the counters as the trigger resolves.
 func peaceInOurTimeWin(g *game.Game, item *game.StackItem) error {
-	n := effects.CounterCountOn(g, item.SourceCardID, peaceCounter)
-	if !effects.OnBattlefield(g, item.SourceCardID) {
-		n = g.LastKnownCountersForEffect(item.SourceCardID)[peaceCounter]
-	}
-	if n < 12 {
+	ctx := effects.NewContext(g, item)
+	if effects.SourceCounters(ctx, peaceCounter) < 12 {
 		return nil
 	}
-	return effects.WinTheGame{Player: item.Controller}.Apply(effects.NewContext(g, item))
+	return effects.WinTheGame{Player: item.Controller}.Apply(ctx)
 }
