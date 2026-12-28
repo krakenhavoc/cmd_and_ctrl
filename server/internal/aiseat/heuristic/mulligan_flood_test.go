@@ -49,13 +49,15 @@ func TestMulliganFloodKeeps(t *testing.T) {
 	fourDrop := gnawboneHand(5)
 	fourDrop[6] = creature(cardID(9), 0, "Curious Altisaur", 3, 4, withCost("{3}{G}"))
 	slime := creature(cardID(10), 0, "Greenwarden of Murasa", 5, 4, withCost("{4}{G}{G}"))
-	for name, hand := range map[string][]protocol.CardView{
-		"five lands and a four-drop":          fourDrop,
-		"four lands and the same dear spells": gnawboneHand(4, slime),
-	} {
-		if got := decideMulligan(t, heuristic.New(), newSeat(0, withHand(hand...)), 7); got != "Keep hand" {
-			t.Errorf("%s: chose %q, want the keep", name, got)
-		}
+	if got := decideMulligan(t, heuristic.New(), newSeat(0, withHand(fourDrop...)), 7); got != "Keep hand" {
+		t.Errorf("five lands and a four-drop: chose %q, want the keep", got)
+	}
+	// Four lands are not the ceiling: KeepFloodNeedsCast leaves them to
+	// KeepMidNeedsCast (#9929), so with that off they are kept.
+	cfg := heuristic.DefaultConfig()
+	cfg.KeepMidNeedsCast = false
+	if got := decideMulligan(t, heuristic.NewWithConfig(cfg), newSeat(0, withHand(gnawboneHand(4, slime)...)), 7); got != "Keep hand" {
+		t.Errorf("four lands and the same dear spells, KeepMidNeedsCast off: chose %q, want the keep", got)
 	}
 	// A mulligan that costs a card keeps the land-count rule.
 	seat := newSeat(0, withHand(gnawboneHand(5)...))

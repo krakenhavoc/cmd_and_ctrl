@@ -2080,6 +2080,13 @@ func (p *Policy) decideMulligan(st *state, moves []legal.Move) aiseat.Decision {
 			Reason: fmt.Sprintf("mulligan: %d lands in %d and nothing castable by turn %d, free", lands, size, keepFloodTurn),
 		}
 	}
+	// #9929: and the land counts between them.
+	if p.cfg.KeepMidNeedsCast && manaLands > lo && lands-bottom < hi && next >= eff && !p.castableByFour(st.seat.Hand.Cards) {
+		return aiseat.Decision{
+			Index:  mull,
+			Reason: fmt.Sprintf("mulligan: %d lands in %d and nothing castable at %d mana, free", lands, size, keepFloodTurn),
+		}
+	}
 	if p.cfg.KeepTwoLandsNeedRamp && manaLands == lo && next >= eff && !hasRamp(st.seat.Hand.Cards, manaLands) {
 		return aiseat.Decision{
 			Index:  mull,
