@@ -4,7 +4,6 @@ import (
 	"testing"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
-	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Surgical Metamorph's except clause adds "artifact" in lower case, so the
