@@ -3500,6 +3500,19 @@ var triggerOrderRules = []triggerOrderRule{
 		maker := a.MakesTokens && !a.TokensForOthers && !a.SacrificesChosen && !a.CountsDeaths && !a.CountsGraveyard
 		return b2f(maker && b.SacrificesChosen)
 	}},
+	{"a sacrifice of your choice before your forced sacrifice", func(a, b TriggerTraits, _ int) float64 {
+		// trig135: Promise of Aclazotz's "you may sacrifice a non-Demon
+		// creature. If you do, populate" before Encore's "sacrifice the
+		// tokens" at the same end step (lcc-blood-rites, seeds 13513600–607).
+		// The forced sacrifice takes its creatures either way, so the
+		// choice first can spend one of them, and populate can still copy
+		// one; after it, the choice must spend a creature that would have
+		// lived. A choice that counts deaths or the graveyard the forced
+		// sacrifice feeds keeps its place, as does a batch where either
+		// trigger is both.
+		choice := a.SacrificesChosen && !a.SacrificesOwn && !a.CountsDeaths && !a.CountsGraveyard
+		return b2f(choice && b.SacrificesOwn && !b.SacrificesChosen)
+	}},
 	{"your exiled cards back before a sacrifice of your choice", func(a, b TriggerTraits, _ int) float64 {
 		// #7403: Ghostway's "return the exiled creatures" before Birthing
 		// Ritual's "you may sacrifice a creature" (seed 770307, turn 11),
