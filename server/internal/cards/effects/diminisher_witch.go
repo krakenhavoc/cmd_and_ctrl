@@ -37,5 +37,5 @@ func init() {
 // the bargain cost's index is among those the resolution path carried
 // onto it.
 func DiminisherWitchWasBargained(_ game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-	return game.OptionalCostTimesPaid(*source, source.Provenance.OptionalCosts, g2BargainKey) > 0
+	return game.OptionalCostTimesPaid(*source, source.PaidOptionalCosts(), g2BargainKey) > 0
 }

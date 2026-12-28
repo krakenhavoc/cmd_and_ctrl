@@ -54,7 +54,7 @@ func init() {
 			Key:       etbLabel,
 			Build: func(_ game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) *game.StackItem {
 				item := game.NewTriggeredItem(source, etbLabel)
-				if game.OptionalCostTimesPaid(*source, source.Provenance.OptionalCosts, game.WaterbendKey) > 0 {
+				if game.OptionalCostTimesPaid(*source, source.PaidOptionalCosts(), game.WaterbendKey) > 0 {
 					item.Params.Amount = 1
 				}
 				return item

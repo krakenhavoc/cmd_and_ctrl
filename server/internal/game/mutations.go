@@ -5333,20 +5333,15 @@ func (g *Game) finishSpellResolutionStageLocked(top Card, item *StackItem, ciphe
 			// ENTERS tapped and every other replacement sees it.
 			EntersTapped: item.EntersTapped,
 		}
-		// S29: "this creature escapes with a +1/+1 counter on it"
-		// (CR 702.138c). Seeded onto the event BEFORE the pipeline
-		// runs, so the counters are part of the entry every other
-		// replacement gets to see and modify — Doubling Season
-		// doubles them — rather than an afterthought stapled on once
-		// the permanent has landed.
-		g.applyAltCostEntryCountersLocked(ev, top, item)
 		// #4586, CR 702.190b: a sneak permanent enters tapped and
-		// attacking, seeded here for the same reason.
+		// attacking, seeded before the pipeline like the counters below.
 		g.applySneakEntryLocked(ev, top, item)
-		// #1002, CR 614.1c: the card's OWN "this permanent enters with
-		// X +1/+1 counters on it", read off the same still-reachable
-		// StackItem the line above reads. Two clauses, one entry
-		// event, one pipeline. See entry_counters.go.
+		// #1002, S29, CR 614.1c: the card's OWN "this permanent enters
+		// with X +1/+1 counters on it" and "escapes with a +1/+1 counter
+		// on it" (CR 702.138c), read off the still-reachable StackItem.
+		// Seeded BEFORE the pipeline runs, so every other replacement
+		// sees them and Doubling Season doubles them. See
+		// entry_counters.go.
 		g.applyCastEntryCountersLocked(ev, top, item)
 		out, err := g.applyReplacementsLocked(ev)
 		if errors.Is(err, errReplacementPending) {

@@ -824,6 +824,11 @@ type ReplacementEvent struct {
 	// only through CopySourceForEffect, from an except clause.
 	copySourceID uuid.UUID
 
+	// copyExceptCounters is the part of EntersWithCounters the copy's own
+	// except clause added, taken off again if another copy effect applies
+	// (CR 707.9e, applyCopyExceptLocked).
+	copyExceptCounters map[string]int
+
 	// copySourcesChosen is CopySelector.CopyOfX's picks so far, while
 	// its X questions are open (S8-18). Empty otherwise.
 	copySourcesChosen []uuid.UUID

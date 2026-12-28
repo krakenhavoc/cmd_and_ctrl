@@ -91,7 +91,7 @@ func TestXEntryCounterCardsEnterWithTheirCounters(t *testing.T) {
 
 // Etched Oracle was the fourteenth card in the slot until ADR 0109 §11
 // (#1552) made sunburst a keyword the engine reads off the resolving
-// spell (game/entry_counters.go, applySunburstLocked). Its proof is
+// spell (game/enter_as_copy_static.go, ownEntryCountersLocked). Its proof is
 // still TestEtchedOracleEntersWithSunburstCountersAndDrawsThree in
 // counter_costs_and_mana_spent_test.go, which needs a strict payment
 // to have colours to count.

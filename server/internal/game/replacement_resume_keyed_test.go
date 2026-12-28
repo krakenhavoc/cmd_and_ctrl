@@ -70,7 +70,7 @@ func keyedFrameSample() *ReplacementEvent {
 		TributeOpponent: id("tribute"), EntersTributePaid: true,
 		entryRefused: true, EntersUnlocked: DoorMask(3), EntersAttacking: id("defender"), EntersBlocking: id("blocked attacker"),
 		FaceDown: FaceDownKind("morph"), FaceDownListed: &FaceDownListing{Types: []string{"Creature"}, Subtypes: []string{"Elf"}, Power: 2, Toughness: 3},
-		EntersAsCopyOf: &PrintedValues{Name: "Copied"}, copySourceID: id("copy"), copySourcesChosen: []uuid.UUID{id("copy"), id("copy2")}, copyUntilEndOfTurn: true, copyUntilTurnedFaceDown: true,
+		EntersAsCopyOf: &PrintedValues{Name: "Copied"}, copySourceID: id("copy"), copySourcesChosen: []uuid.UUID{id("copy"), id("copy2")}, copyExceptCounters: map[string]int{CounterLoyalty: 1}, copyUntilEndOfTurn: true, copyUntilTurnedFaceDown: true,
 		auraHost: TargetRef{Kind: TargetCard, ID: id("host")}, auraHostFixed: true, auraHostSettled: true, auraHostCreaturesOnly: true, auraHostYouControlOnly: true,
 		entersAsAura: true, exchangeTextWith: id("xt"),
 		entersAs: &EntersAs{Types: []string{"Artifact"}, Subtypes: []string{"Food"}, Grants: []string{"test/food"}, Label: "test",
