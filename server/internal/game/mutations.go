@@ -6352,23 +6352,10 @@ func (g *Game) stateBasedActionsLocked() (fired, left bool) {
 			losers = append(losers, lossEntry{p: p, cause: cause})
 		}
 	}
-	for _, l := range losers {
-		if g.leaveGameLocked(l.p, l.cause, uuid.Nil) {
-			left = true
-			fired = true
-		}
-	}
-	// ADR 0057 Decision 3: an active player who lost by an effect in
-	// the middle of a resolution has already left; the game-over
-	// check and the rotation were deferred to this pass.
-	if g.ActiveSeatLeftPending {
-		g.ActiveSeatLeftPending = false
-		left = true
-		fired = true
-	}
-	if left {
-		g.checkGameOverLocked()
-	}
+	// The losers leave below, once this pass's dying permanents have: CR
+	// 704.3 makes both one event, so a creature with lethal damage dies
+	// although its owner loses in the same check, and a survivor's "whenever
+	// a creature dies" sees it.
 
 	// CR 800.4c (#769) — a permanent whose controller has left the
 	// game is exiled. The departure itself already swept the board it
@@ -6540,7 +6527,36 @@ func (g *Game) stateBasedActionsLocked() (fired, left bool) {
 	// Artist that Pyroclasm or Toxic Deluge killed alongside the rest
 	// of the board still sees every one of those deaths. See
 	// simultaneous.go.
+	//
+	// With a player losing too, the exit stays open across the departures:
+	// a permanent that dies in the same check still sees a player lose.
+	closeExit := func() {}
+	if len(losers) > 0 {
+		ids := make([]uuid.UUID, 0, len(doomed))
+		for _, d := range doomed {
+			ids = append(ids, d.id)
+		}
+		closeExit = g.beginSimultaneousExitLocked(ids)
+	}
 	g.sweepDoomedPermanentsLocked(doomed)
+	for _, l := range losers {
+		if g.leaveGameLocked(l.p, l.cause, uuid.Nil) {
+			left = true
+			fired = true
+		}
+	}
+	closeExit()
+	// ADR 0057 Decision 3: an active player who lost by an effect in
+	// the middle of a resolution has already left; the game-over
+	// check and the rotation were deferred to this pass.
+	if g.ActiveSeatLeftPending {
+		g.ActiveSeatLeftPending = false
+		left = true
+		fired = true
+	}
+	if left {
+		g.checkGameOverLocked()
+	}
 	// CR 704.5h counts deathtouch damage dealt "since the last time
 	// state-based actions were checked", so this pass has consumed the
 	// mark (#2319). DamageMarked stays: CR 704.5g counts it to cleanup.

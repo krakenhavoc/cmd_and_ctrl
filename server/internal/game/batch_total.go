@@ -66,6 +66,13 @@ import (
 // may exile one of them" (Goramou the Coral-Taken) reads them. Plain data on
 // the event the stack item already persists; additive.
 //
+// A BatchTotalDamage settle carries the group's ExcessDamage too, summed
+// over the same accepted events: each event records only the excess it added
+// (excess_damage_tally.go), so the sum is the excess of the whole damage (CR
+// 120.10). "Whenever a creature is dealt excess damage" (Aegar, Toralf) is one
+// trigger for several sources at once, and "damage equal to the excess" reads
+// `item.Trigger.Event.ExcessDamage`.
+//
 // The total never reports less than the first event's own amount, so a
 // log that lost events (or a restored game that dropped the transient
 // DamageInstance stamp and groups on the batch alone) errs weaker than
@@ -120,19 +127,18 @@ func (c *BatchEndCondition) group(ev Event) string {
 // batchTotalLocked is the settled total for one staged match: the
 // events the ability watches, in the staged event's batch (and, for
 // damage, on its object and instance), that the ability's AppliesTo
-// still accepts.
+// still accepts. `cards` are the counted events' cards (BatchTotalEvents) and
+// `excess` the excess damage among them (BatchTotalDamage).
 //
 // Caller must hold g.mu.
-func (g *Game) batchTotalLocked(src *Card, lki Characteristic, t TriggeredAbility, first Event) (int, []uuid.UUID) {
+func (g *Game) batchTotalLocked(src *Card, lki Characteristic, t TriggeredAbility, first Event) (total int, cards []uuid.UUID, excess int) {
 	if t.AtBatchEnd.Total == BatchTotalLifeLost {
 		// The running per-player total (life_batch.go) already counts
 		// what was LOST after every replacement, from every source. A
 		// persisted snapshot drops it, so never report less than the
 		// staged event's own loss: weaker than printed, never stronger.
-		return max(g.lifeLostInBatchLocked(first.Target), eventLifeLoss(first)), nil
+		return max(g.lifeLostInBatchLocked(first.Target), eventLifeLoss(first)), nil, 0
 	}
-	total := 0
-	var cards []uuid.UUID
 	// Events are appended in batch order, so walk back from the end and
 	// stop once the batch is behind us.
 	for i := len(g.Events) - 1; i >= 0; i-- {
@@ -169,6 +175,9 @@ func (g *Game) batchTotalLocked(src *Card, lki Characteristic, t TriggeredAbilit
 			continue
 		}
 		total += weight
+		if t.AtBatchEnd.Total == BatchTotalDamage {
+			excess += ev.ExcessDamage
+		}
 		if t.AtBatchEnd.Total == BatchTotalEvents && ev.CardID != uuid.Nil {
 			cards = append(cards, ev.CardID)
 		}
@@ -189,7 +198,7 @@ func (g *Game) batchTotalLocked(src *Card, lki Characteristic, t TriggeredAbilit
 	if t.AtBatchEnd.Total == BatchTotalCounters {
 		total = max(total, g.countersPutByEventLocked(first))
 	}
-	return total, cards
+	return total, cards, max(excess, first.ExcessDamage)
 }
 
 // countersPutByEventLocked is how many counters one EventCounterPlaced or

@@ -310,12 +310,14 @@ func TestOldB811BindingAgonyReflectsDamageToTheCreaturesController(t *testing.T)
 	}
 	life, mine := opp.Life, me.Life
 	g.WithWriteLock(func() { _ = g.DealDamageToCreatureForEffect(uuid.New(), bear, 3) })
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	if opp.Life != life-3 || me.Life != mine {
 		t.Errorf("life me %d→%d, opponent %d→%d, want only the creature's controller to lose 3", mine, me.Life, life, opp.Life)
 	}
 	// Lethal damage still costs the controller.
 	g.WithWriteLock(func() { _ = g.DealDamageToCreatureForEffect(uuid.New(), bear, 4) })
+	g.RunStateChecksForTest()
 	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	if opp.Life != life-7 {

@@ -57,7 +57,8 @@ func S82OldB811ReflectDamageToEnchantedCreaturesController(label string) game.Tr
 		AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 			return ev.Amount > 0 && source.AttachedTo.Kind == game.TargetCard && source.AttachedTo.ID == ev.Target
 		},
-		Key: label,
+		Key:        label,
+		AtBatchEnd: ThatMuchDamage(),
 		Build: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {
 			item := game.NewTriggeredItem(source, label)
 			item.Params.Amount = ev.Amount

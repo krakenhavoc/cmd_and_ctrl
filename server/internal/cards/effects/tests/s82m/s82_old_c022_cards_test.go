@@ -163,6 +163,7 @@ func TestOldC022FrozenSolidKeepsTheCreatureTappedAndDestroysItWhenDamaged(t *tes
 	}
 	src := effectstest.B12Creature(g, me.ID, "Pinger", "Creature — Bear", 1, 1)
 	effectstest.Damage(t, g, src, host, 1)
+	g.RunStateChecksForTest()
 	effectstest.PassPriorityAroundTable(t, g)
 	if g.Battlefield.Contains(host) {
 		t.Error("the damaged enchanted creature survived Frozen Solid")
