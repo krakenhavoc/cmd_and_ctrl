@@ -44,7 +44,7 @@ func SwapEachPlayersCreatures(ctx *Context, name string) error {
 	})
 	for _, set := range [][]game.Card{mine, theirs} {
 		for _, c := range set {
-			if err := (UntapTarget{Target: c.InstanceID}).Apply(ctx); err != nil {
+			if err := (UntapTarget{Target: c.InstanceID}).Apply(ctx.AsGroupMember()); err != nil {
 				return err
 			}
 		}
@@ -59,7 +59,7 @@ func SwapEachPlayersCreatures(ctx *Context, name string) error {
 				Controller: move.to,
 				Duration:   DurationUntilEndOfTurn(ctx),
 				Label:      name + " — gain control until end of turn",
-			}).Apply(ctx); err != nil {
+			}).Apply(ctx.AsGroupMember()); err != nil {
 				return err
 			}
 		}
@@ -68,7 +68,7 @@ func SwapEachPlayersCreatures(ctx *Context, name string) error {
 				Target:   c.InstanceID,
 				Keywords: []string{"haste"},
 				Label:    name + " — haste until end of turn",
-			}).Apply(ctx); err != nil {
+			}).Apply(ctx.AsGroupMember()); err != nil {
 				return err
 			}
 		}

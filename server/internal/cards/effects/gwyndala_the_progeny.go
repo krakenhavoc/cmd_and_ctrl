@@ -91,5 +91,5 @@ func gwyndalaEquipmentTokensBecomeCopies(g *game.Game, item *game.StackItem) err
 		Targets: tokens,
 		Of:      model,
 		Label:   "Gwyndala, the Progeny — becomes a copy until end of turn",
-	}.Apply(ctx)
+	}.Apply(ctx.AsGroupMember())
 }

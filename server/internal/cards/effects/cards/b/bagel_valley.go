@@ -42,7 +42,7 @@ func init() {
 				if id == uuid.Nil {
 					return nil
 				}
-				return effects.AddCounter{Target: id, Kind: kind, N: 1}.Apply(ctx)
+				return effects.AddCounter{Target: id, Kind: kind, N: 1}.Apply(ctx.AsGroupMember())
 			}),
 		effects.TargetPermanent("target creature or land you control", effects.Or(effects.Creature(), effects.Land()), effects.YouControl()))
 	attack := effects.OncePerBatch(effects.On(game.EventAttack,

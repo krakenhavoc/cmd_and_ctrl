@@ -186,7 +186,7 @@ func moveCounterAskingItsNewKind(ctx *Context, name string, becomes game.OptionP
 // `as` counter goes onto `to`, or nothing happens when either is impossible
 // (game.CanMoveCounterForEffect).
 func moveCounterAs(ctx *Context, from, to uuid.UUID, kind, as string) error {
-	_, err := moveCountersAs(ctx, from, to, kind, as, 1)
+	_, err := moveCountersAs(ctx.AsGroupMember(), from, to, kind, as, 1)
 	return err
 }
 

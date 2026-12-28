@@ -67,6 +67,6 @@ var myFollowersAscendPick = effects.AskedPick("choose-cards/my-followers-ascend-
 	if err := ctx.Game.AddCounterByForEffect(ctx.Controller(), id, game.CounterPlusOne, 5); err != nil {
 		return err
 	}
-	return effects.UntilEndOfTurn(ctx, id, nil, "My Followers Ascend — flying and vigilance until end of turn",
+	return effects.UntilEndOfTurn(ctx.AsGroupMember(), id, nil, "My Followers Ascend — flying and vigilance until end of turn",
 		game.AddKeywordsMod("flying", "vigilance"))
 })

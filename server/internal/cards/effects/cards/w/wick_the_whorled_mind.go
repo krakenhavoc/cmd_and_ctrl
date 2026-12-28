@@ -69,7 +69,7 @@ func wickSnail(g *game.Game, item *game.StackItem) error {
 	case 0:
 		return effects.CreateToken{Template: effects.TokenCard("1/1 black Snail"), N: 1}.Apply(ctx)
 	case 1:
-		return effects.AddCounter{Target: snails[0], Kind: game.CounterPlusOne, N: 1}.Apply(ctx)
+		return effects.AddCounter{Target: snails[0], Kind: game.CounterPlusOne, N: 1}.Apply(ctx.AsGroupMember())
 	}
 	g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
 		Chooser:    ctx.Controller(),
@@ -92,7 +92,7 @@ var wickCounterPicked = effects.AskedPick("choose-cards/wick-the-whorled-mind-sn
 		if z := ctx.Game.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneBattlefield {
 			continue
 		}
-		return effects.AddCounter{Target: id, Kind: game.CounterPlusOne, N: 1}.Apply(ctx)
+		return effects.AddCounter{Target: id, Kind: game.CounterPlusOne, N: 1}.Apply(ctx.AsGroupMember())
 	}
 	return nil
 })

@@ -81,5 +81,5 @@ var wormfangCrabPicked = effects.AskedPick("choose-cards/s82-old-b626-wormfang-c
 	if len(r.Picked) != 1 || !effects.OnBattlefield(ctx.Game, r.Picked[0]) {
 		return nil
 	}
-	return effects.ExileTarget{Target: r.Picked[0], Linked: true}.Apply(ctx)
+	return effects.ExileTarget{Target: r.Picked[0], Linked: true}.Apply(ctx.AsGroupMember())
 })

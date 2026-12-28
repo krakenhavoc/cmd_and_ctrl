@@ -90,7 +90,7 @@ func sotheraAsk(ctx *effects.Context, remaining []uuid.UUID) error {
 		case 0:
 			continue
 		case 1:
-			if err := (effects.ExileTarget{Target: cands[0], Linked: true}).Apply(ctx); err != nil {
+			if err := (effects.ExileTarget{Target: cands[0], Linked: true}).Apply(ctx.AsGroupMember()); err != nil {
 				return err
 			}
 			continue
@@ -125,7 +125,7 @@ func init() {
 func sotheraExilePicked(ctx *effects.Context, r game.CardsChosen) error {
 	if len(r.Picked) == 1 {
 		if c, ok := ctx.Game.LookupCardForEffect(r.Picked[0]); ok && c.Controller == r.Chooser && c.IsCreature() && effects.OnBattlefield(ctx.Game, r.Picked[0]) {
-			if err := (effects.ExileTarget{Target: r.Picked[0], Linked: true}).Apply(ctx); err != nil {
+			if err := (effects.ExileTarget{Target: r.Picked[0], Linked: true}).Apply(ctx.AsGroupMember()); err != nil {
 				return err
 			}
 		}

@@ -44,7 +44,7 @@ func init() {
 					ids = append(ids, c.InstanceID)
 				}
 			}
-			return effects.PhaseOut{Targets: ids}.Apply(ctx)
+			return effects.PhaseOut{Targets: ids}.Apply(ctx.AsGroupMember())
 		},
 	})
 }

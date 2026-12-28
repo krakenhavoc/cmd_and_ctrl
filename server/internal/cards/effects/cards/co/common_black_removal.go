@@ -90,6 +90,6 @@ var commonBlackRemovalMenace = effects.RegisterPermanentsPick("prompt-run/common
 		if len(cards) != 1 {
 			return nil
 		}
-		return effects.AddCounter{Target: cards[0], Kind: game.CounterMenace, N: 1}.Apply(ctx)
+		return effects.AddCounter{Target: cards[0], Kind: game.CounterMenace, N: 1}.Apply(ctx.AsGroupMember())
 	},
 })

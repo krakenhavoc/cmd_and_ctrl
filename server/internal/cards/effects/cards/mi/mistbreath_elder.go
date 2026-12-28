@@ -78,7 +78,7 @@ func mistbreathElderMayReturnSelf(ctx *effects.Context) error {
 var mistbreathElderPicked = effects.AskedPick("choose-cards/mistbreath-elder-return", func(ctx *effects.Context, r game.CardsChosen) error {
 	for _, id := range r.Picked {
 		if effects.OnBattlefield(ctx.Game, id) {
-			return effects.BounceToHand{Target: id, ThenTail: ctx.ItemTail(mistbreathElderBounced)}.Apply(ctx)
+			return effects.BounceToHand{Target: id, ThenTail: ctx.ItemTail(mistbreathElderBounced)}.Apply(ctx.AsGroupMember())
 		}
 	}
 	return mistbreathElderMayReturnSelf(ctx)

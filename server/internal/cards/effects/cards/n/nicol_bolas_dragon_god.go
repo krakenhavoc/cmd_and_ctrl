@@ -130,5 +130,5 @@ var nicolBolasDragonGodExiled = effects.AskedPick("choose-cards/nicol-bolas-drag
 	if len(r.Picked) != 1 {
 		return nil
 	}
-	return effects.ExileTarget{Target: r.Picked[0]}.Apply(ctx)
+	return effects.ExileTarget{Target: r.Picked[0]}.Apply(ctx.AsGroupMember())
 })

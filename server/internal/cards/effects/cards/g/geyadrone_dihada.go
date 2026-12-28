@@ -89,7 +89,7 @@ func init() {
 							Target:   c.InstanceID,
 							Duration: game.IndefiniteDuration(),
 							Label:    "Geyadrone Dihada — gain control (no stated duration)",
-						}).Apply(ctx); err != nil {
+						}).Apply(ctx.AsGroupMember()); err != nil {
 							return err
 						}
 					}

@@ -26,7 +26,7 @@ func init() {
 					ids = append(ids, c.InstanceID)
 				}
 			}
-			return (effects.DoesntUntapNextUntapStep{Targets: ids, Label: "Tangle: attacking creatures don't untap"}).Apply(ctx)
+			return (effects.DoesntUntapNextUntapStep{Targets: ids, Label: "Tangle: attacking creatures don't untap"}).Apply(ctx.AsGroupMember())
 		},
 	})
 }

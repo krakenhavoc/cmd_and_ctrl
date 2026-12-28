@@ -140,5 +140,5 @@ func matPutCounters(ctx *Context, id uuid.UUID, n int) error {
 	if z := ctx.Game.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneBattlefield {
 		return nil
 	}
-	return AddCounter{Target: id, Kind: game.CounterPlusOne, N: n}.Apply(ctx)
+	return AddCounter{Target: id, Kind: game.CounterPlusOne, N: n}.Apply(ctx.AsGroupMember())
 }

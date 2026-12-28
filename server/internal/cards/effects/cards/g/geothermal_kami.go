@@ -52,7 +52,7 @@ var geothermalKamiReturned = effects.RegisterPermanentsPick("prompt-run/geotherm
 			if !effects.OnBattlefield(ctx.Game, id) {
 				continue
 			}
-			if err := (effects.BounceToHand{Target: id}).Apply(ctx); err != nil {
+			if err := (effects.BounceToHand{Target: id}).Apply(ctx.AsGroupMember()); err != nil {
 				return err
 			}
 			if z := ctx.Game.FindCardZoneForEffect(id); z != nil && z.Kind == game.ZoneHand {

@@ -61,7 +61,7 @@ func init() {
 // damage, keyed (#4290).
 var temporalFirestormChosen = effects.RegisterPermanentsPick("prompt-run/temporal-firestorm-phase-out", effects.PermanentsDef{
 	Then: func(ctx *effects.Context, picked game.PromptedPicks) error {
-		if err := (effects.PhaseOut{Targets: picked.Cards()}).Apply(ctx); err != nil {
+		if err := (effects.PhaseOut{Targets: picked.Cards()}).Apply(ctx.AsGroupMember()); err != nil {
 			return err
 		}
 		return temporalFirestormDamage(ctx)

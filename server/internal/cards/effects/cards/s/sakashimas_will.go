@@ -88,7 +88,7 @@ func sakashimasWillGain(ctx *effects.Context, id uuid.UUID) error {
 		Controller: ctx.Controller(),
 		Duration:   game.IndefiniteDuration(),
 		Label:      "Sakashima's Will — you gain control of the chosen creature",
-	}.Apply(ctx)
+	}.Apply(ctx.AsGroupMember())
 }
 
 // sakashimasWillStealPick is the opponent's answer. An on-disk key: never
@@ -135,7 +135,7 @@ func sakashimasWillBecome(ctx *effects.Context, model uuid.UUID) error {
 		Targets: others,
 		Of:      model,
 		Label:   "Sakashima's Will — each other creature you control becomes a copy until end of turn",
-	}.Apply(ctx)
+	}.Apply(ctx.AsGroupMember())
 }
 
 // sakashimasWillCopyPick is your answer. An on-disk key: never renamed,
