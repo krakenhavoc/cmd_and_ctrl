@@ -2790,7 +2790,10 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	// counter or pump writes every creature, and this runs for each pair
 	// of the batch (trig119).
 	if id, tie := firstIDWhere(a.writes, func(id uuid.UUID) bool {
-		if (a.keyworded[id] || b.keyworded[id]) && keywordTieSteps(a.steps) && keywordTieSteps(b.steps) {
+		// A grant that also pumps the creature counts it as written, not
+		// keyworded (foldKeyworded), so the grant is asked of the item
+		// too (Salvation Colossus beside Aetherstorm Roc's counter, #9903).
+		if (a.keyworded[id] || b.keyworded[id] || a.givesKeywords() || b.givesKeywords()) && keywordTieSteps(a.steps) && keywordTieSteps(b.steps) {
 			return false
 		}
 		if !b.writes[id] && !b.reads[id] {

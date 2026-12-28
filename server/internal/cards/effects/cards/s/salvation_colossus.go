@@ -35,7 +35,10 @@ func init() {
 			// the pump while the trigger is still on the stack.
 			effects.TriggerWithPurpose(effects.OncePerBatch(effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return effects.AttackDeclaredByYou(ev, source.Controller)
-			}, "Salvation Colossus — other creatures get +2/+2 and indestructible", salvationColossusAttack)), game.Purpose{
+			}, "Salvation Colossus — other creatures get +2/+2 and indestructible", effects.Do(
+				effects.PumpEachCreatureYouControl{Power: 2, Toughness: 2, Label: "Salvation Colossus — +2/+2", Others: true},
+				effects.CreaturesYouControlGainUntilEOT{Keywords: []string{"indestructible"}, Label: "Salvation Colossus — indestructible", Others: true},
+			))), game.Purpose{
 				Fires:          game.FiresYouAttack,
 				TeamPump:       &game.Pump{Power: 2, Toughness: 2, Keywords: []string{"indestructible"}},
 				TeamPumpOthers: true,
@@ -43,13 +46,4 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{effects.UnearthPaying("Unearth—Pay eight {E}", effects.PayEnergy(8))},
 	})
-}
-
-func salvationColossusAttack(g *game.Game, item *game.StackItem) error {
-	ctx := effects.NewContext(g, item)
-	others := effects.And(effects.Creature(), effects.YouControl(), effects.OtherThan(item.SourceCardID))
-	if err := (effects.BoostUntilEOT{Match: others, Power: 2, Toughness: 2, Label: "Salvation Colossus — +2/+2"}).Apply(ctx); err != nil {
-		return err
-	}
-	return effects.GrantKeywordUntilEOT{Match: others, Keywords: []string{"indestructible"}, Label: "Salvation Colossus — indestructible"}.Apply(ctx)
 }
