@@ -44,7 +44,7 @@ func init() {
 			Triggered: []game.TriggeredAbility{
 				effects.WheneverThisDealsCombatDamageToAPlayer("The Pride of Hull Clade — draw cards equal to its toughness",
 					func(g *game.Game, item *game.StackItem) error {
-						n := effects.ToughnessNowOrLastKnown(g, item.SourceCardID)
+						n := effects.SourceToughnessOrLastKnown(effects.NewContext(g, item))
 						if n <= 0 {
 							return nil
 						}

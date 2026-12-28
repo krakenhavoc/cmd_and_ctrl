@@ -1,6 +1,8 @@
 package cardsd
 
 import (
+	"slices"
+
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -33,8 +35,13 @@ func init() {
 			Label: "Dack Fayden emblem",
 			Text:  "Whenever you cast a spell that targets one or more permanents, gain control of those permanents.",
 			Triggered: []game.TriggeredAbility{
-				effects.On(game.EventCast, dackFaydenEmblemCast,
-					"Dack Fayden emblem — gain control of the permanents the spell targets", dackFaydenEmblemSteal),
+				{
+					Watches:   []game.EventKind{game.EventCast},
+					AppliesTo: dackFaydenEmblemCast,
+					Key:       dackFaydenEmblemLabel,
+					Build:     dackFaydenEmblemRecord,
+					Effect:    dackFaydenEmblemSteal,
+				},
 			},
 		},
 		Activated: []effects.ActivatedAbility{
@@ -95,11 +102,30 @@ func dackFaydenEmblemCast(ev game.Event, source *game.Card, _ game.Characteristi
 	return source != nil && ev.Actor == source.Controller && len(dackFaydenSpellPermanentTargets(g, ev.CardID)) > 0
 }
 
+const dackFaydenEmblemLabel = "Dack Fayden emblem — gain control of the permanents the spell targets"
+
+// dackFaydenEmblemRecord fills the item's payload with those permanents, as
+// the objects they are when the spell is cast (CR 400.7).
+func dackFaydenEmblemRecord(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {
+	item := game.NewTriggeredItem(source, dackFaydenEmblemLabel)
+	for _, id := range dackFaydenSpellPermanentTargets(g, ev.CardID) {
+		if ref, ok := g.PermanentRefForEffect(id); ok {
+			item.Payload = append(item.Payload, game.PayloadObjectRef(ref))
+		}
+	}
+	return item
+}
+
 // dackFaydenEmblemSteal takes control of those permanents, through the
-// trigger's event (the spell).
+// trigger's event (the spell), leaving one that has since become a new object.
 func dackFaydenEmblemSteal(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
 	for _, id := range dackFaydenSpellPermanentTargets(g, item.Trigger.Event.CardID) {
+		if slices.ContainsFunc(item.Payload, func(t game.TargetRef) bool {
+			return t.ID == id && t.Epoch != g.ObjectEpochForEffect(id)
+		}) {
+			continue
+		}
 		if err := (effects.GainControl{Target: id, Controller: item.Controller, Duration: game.IndefiniteDuration(),
 			Label: "Dack Fayden emblem — gain control (no stated duration)"}).Apply(ctx); err != nil {
 			return err

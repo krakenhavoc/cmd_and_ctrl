@@ -50,7 +50,7 @@ func init() {
 				picks = append(picks, pick{perm: c.InstanceID, player: chosen[0]})
 			}
 			for _, p := range picks {
-				if c, ok := g.LookupCardForEffect(p.perm); ok && c.Controller != p.player {
+				if c, ok := g.LookupCardForEffect(p.perm); ok && !g.ControlIsSettledForEffect(c.InstanceID, p.player) {
 					if err := (effects.GainControl{
 						Target:     p.perm,
 						Controller: p.player,

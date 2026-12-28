@@ -225,6 +225,16 @@ func (r Regenerate) Apply(ctx *Context) error {
 type SacrificePermanent struct {
 	Target uuid.UUID
 
+	// ByItsController marks a "this permanent's controller sacrifices it"
+	// (Soul Ransom), which whoever controls the source now carries out.
+	// Without it, a source another player gained control of in response is
+	// not sacrificed: a player can't sacrifice a permanent they don't
+	// control (CR 701.21a). It only matters when Target is the resolving
+	// item's own source; a site that names another permanent checks for
+	// itself, because "that creature's controller sacrifices it" is as
+	// common there as "you sacrifice it".
+	ByItsController bool
+
 	// ThenTail is the "if you do" / "for each permanent sacrificed this
 	// way" clause for ONE permanent, and `sacrificed` is whether it
 	// really left the battlefield. Optional; leave it zero for a plain
@@ -264,6 +274,9 @@ func (s SacrificePermanent) Apply(ctx *Context) error {
 	// object; see source_object_guard.go.
 	// "If you do" is told no: nothing was sacrificed.
 	if ctx.IsNewSourceObject(s.Target) {
+		return s.ThenTail.Run(ctx.Game, nil)
+	}
+	if !s.ByItsController && ctx.SourceControlledByAnother(s.Target) {
 		return s.ThenTail.Run(ctx.Game, nil)
 	}
 	if !s.ThenTail.IsZero() {

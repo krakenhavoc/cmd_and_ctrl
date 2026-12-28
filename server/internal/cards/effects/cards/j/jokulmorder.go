@@ -62,8 +62,7 @@ func jokulmorderLands(g *game.Game, controller uuid.UUID) []uuid.UUID {
 }
 
 func jokulmorderSacrificeSelf(ctx *effects.Context) error {
-	ctx.Game.SacrificeAllForEffect(ctx.Source(), []uuid.UUID{ctx.Source()})
-	return nil
+	return effects.SacrificePermanent{Target: ctx.Source()}.Apply(ctx)
 }
 
 func jokulmorderETB(g *game.Game, item *game.StackItem) error {

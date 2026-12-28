@@ -261,7 +261,7 @@ func (g *Game) applyEntersUnlockedLocked(cardID uuid.UUID, doors DoorMask) DoorM
 // so a copy of a Room spell enters with both doors locked (ADR 0103
 // owner decision 3) — and for anything that is not a Room.
 func castDoorsOf(spell Card, item *StackItem) DoorMask {
-	if item == nil || item.IsCopy || !HasSharedTypeLine(spell) {
+	if item == nil || (item.IsCopy && !item.WasCast()) || !HasSharedTypeLine(spell) {
 		return 0
 	}
 	return DoorBit(DoorOfFace(spell.ActiveFace))

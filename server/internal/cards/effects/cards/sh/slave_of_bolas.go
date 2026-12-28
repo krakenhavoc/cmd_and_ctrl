@@ -54,7 +54,7 @@ func init() {
 // renamed, never reused.
 var slaveOfBolasSacrificeBody = game.DelayedBody("slave-of-bolas/sacrifice", func(g *game.Game, item *game.StackItem, p game.EffectParams) error {
 	c, ok := g.LookupCardForEffect(p.Object.ID)
-	if !ok || !effects.OnBattlefield(g, p.Object.ID) || c.ObjectEpoch != p.Object.Epoch {
+	if !ok || !effects.OnBattlefield(g, p.Object.ID) || c.ObjectEpoch != p.Object.Epoch || c.Controller != item.Controller {
 		return nil
 	}
 	return effects.SacrificePermanent{Target: p.Object.ID}.Apply(effects.NewContext(g, item))

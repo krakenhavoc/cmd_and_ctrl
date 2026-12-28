@@ -151,20 +151,19 @@ func B16DeathBaronApplies(target *game.Card, _ *game.Game, source *game.Card) bo
 // the stack under a player who did not cast it, so the permanent's
 // cast record is asked too: false when it names a caster who is not
 // the permanent's controller. A record with no caster (a permanent
-// restored from a file older than the field) keeps the log's answer.
+// restored from a file older than the field) keeps the log's answer. The
+// record also answers for the token a copy that was cast becomes (CR
+// 707.12), which arrives from no zone (CR 608.3f).
 func B16EnteredFromStack(g *game.Game, cardID uuid.UUID) bool {
+	if c, ok := g.LookupCardForEffect(cardID); ok {
+		if cast, known := c.CastByItsController(); known {
+			return cast
+		}
+	}
 	for i := len(g.Events) - 1; i >= 0; i-- {
 		ev := g.Events[i]
 		if ev.Kind == game.EventZoneMove && ev.CardID == cardID && ev.NewZone == game.ZoneBattlefield {
-			if ev.OldZone != game.ZoneStack {
-				return false
-			}
-			if c, ok := g.LookupCardForEffect(cardID); ok {
-				if cast, known := c.CastByItsController(); known {
-					return cast
-				}
-			}
-			return true
+			return ev.OldZone == game.ZoneStack
 		}
 	}
 	return false
