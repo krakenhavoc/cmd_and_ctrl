@@ -687,6 +687,9 @@ type gameEntry struct {
 	// rematchTimer drops the decks if none is made.
 	rematchDecks map[uuid.UUID][]game.Card
 	rematch      *rematchOffer
+	// rematchOf is the finished table this one is the rematch of, while
+	// this process remembers it (seat_place.go).
+	rematchOf    uuid.UUID
 	rematchTimer *time.Timer
 
 	// The idle clocks (idle.go, ADR 0211). lastTouched is the newest
@@ -1228,6 +1231,7 @@ func (l *Lobby) joinHolder(id uuid.UUID, invite, playerName string, identity Dis
 		game.NewCard("Placeholder Filler", uuid.Nil),
 	}
 	var p *game.Player
+	var place int
 	bindNamedHost := false
 	broadcast, err = l.applyLocked(id, entry, func() error {
 		added, addErr := entry.room.Game.AddPlayer(playerName, deck)
@@ -1235,6 +1239,9 @@ func (l *Lobby) joinHolder(id uuid.UUID, invite, playerName string, identity Dis
 			return addErr
 		}
 		p = added
+		if place, addErr = l.takePlaceLocked(entry, p, anyPlace); addErr != nil {
+			return addErr
+		}
 		if agent != nil {
 			// ADR 0122 §7: the badge goes on before the seat is
 			// visible to anyone, in the same commit that adds it.
@@ -1294,7 +1301,7 @@ func (l *Lobby) joinHolder(id uuid.UUID, invite, playerName string, identity Dis
 	seat := SeatInfo{
 		PlayerID:     p.ID,
 		Name:         p.Name,
-		Seat:         p.Seat,
+		Seat:         place,
 		DeckUploaded: false,
 	}
 	if identity.Populated() {
@@ -1309,7 +1316,7 @@ func (l *Lobby) joinHolder(id uuid.UUID, invite, playerName string, identity Dis
 		seat.IsAgent = true
 		seat.AgentClient = agent.Client
 	}
-	entry.meta.Players = append(entry.meta.Players, seat)
+	seatPlayerLocked(entry, seat)
 	// ADR 0215 §3: the hold is used up; the next advance marks the
 	// person seated on the plan's list.
 	takeHoldLocked(entry, hold)
@@ -1838,7 +1845,7 @@ func (l *Lobby) botStartLocked(entry *gameEntry) func() {
 // itself is started by Start, through the BotHost. Added in S31
 // sub-PR 4.
 func (l *Lobby) AddBot(id uuid.UUID, name, tier, deckID, deckName string, cards []game.Card) (GameMeta, uuid.UUID, error) {
-	return l.addBot(id, name, tier, deckID, deckName, cards, uuid.Nil, "")
+	return l.addBot(id, name, tier, deckID, deckName, cards, uuid.Nil, "", anyPlace)
 }
 
 // AddBotOnKey is AddBot for a seat that runs on keyOwner's own model
@@ -1849,10 +1856,12 @@ func (l *Lobby) AddBotOnKey(id uuid.UUID, name, tier, deckID, deckName string, c
 	if keyOwner == uuid.Nil {
 		return GameMeta{}, uuid.Nil, errors.New("lobby: an own-key bot needs its key owner")
 	}
-	return l.addBot(id, name, tier, deckID, deckName, cards, keyOwner, modelID)
+	return l.addBot(id, name, tier, deckID, deckName, cards, keyOwner, modelID, anyPlace)
 }
 
-func (l *Lobby) addBot(id uuid.UUID, name, tier, deckID, deckName string, cards []game.Card, keyOwner uuid.UUID, modelID string) (GameMeta, uuid.UUID, error) {
+// addBot is AddBot and AddBotOnKey; want is the place a rematch's bot had
+// at the old table, anyPlace for any other bot (seat_place.go).
+func (l *Lobby) addBot(id uuid.UUID, name, tier, deckID, deckName string, cards []game.Card, keyOwner uuid.UUID, modelID string, want int) (GameMeta, uuid.UUID, error) {
 	name = trimToLimit(name, 40)
 	if name == "" {
 		return GameMeta{}, uuid.Nil, ErrEmptyName
@@ -1890,6 +1899,7 @@ func (l *Lobby) addBot(id uuid.UUID, name, tier, deckID, deckName string, cards 
 	}
 	name = freeBotName(entry.meta.Players, name)
 	var p *game.Player
+	var place int
 	var err error
 	broadcast, err = l.applyLocked(id, entry, func() error {
 		added, addErr := entry.room.Game.AddPlayer(name, cards)
@@ -1897,6 +1907,9 @@ func (l *Lobby) addBot(id uuid.UUID, name, tier, deckID, deckName string, cards 
 			return addErr
 		}
 		p = added
+		if place, addErr = l.takePlaceLocked(entry, p, want); addErr != nil {
+			return addErr
+		}
 		if err := entry.room.Game.SetBot(p.ID, tier, deckID); err != nil {
 			return err
 		}
@@ -1914,10 +1927,10 @@ func (l *Lobby) addBot(id uuid.UUID, name, tier, deckID, deckName string, cards 
 		}
 		return GameMeta{}, uuid.Nil, err
 	}
-	entry.meta.Players = append(entry.meta.Players, SeatInfo{
+	seatPlayerLocked(entry, SeatInfo{
 		PlayerID:     p.ID,
 		Name:         p.Name,
-		Seat:         p.Seat,
+		Seat:         place,
 		DeckName:     deckName,
 		DeckUploaded: true,
 		IsBot:        true,
@@ -1979,10 +1992,7 @@ func (l *Lobby) RemoveBot(id, playerID uuid.UUID) (GameMeta, error) {
 		}
 		return GameMeta{}, err
 	}
-	entry.meta.Players = append(entry.meta.Players[:idx], entry.meta.Players[idx+1:]...)
-	for i := range entry.meta.Players {
-		entry.meta.Players[i].Seat = i
-	}
+	unseatPlayerLocked(entry, idx)
 	l.persistSeatsLocked(entry)
 	l.touchLocked(entry) // ADR 0211 §1
 	return copyMeta(entry.meta), nil

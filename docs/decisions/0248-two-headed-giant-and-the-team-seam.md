@@ -53,6 +53,8 @@ The variant works in any format. The CR 903 commander rules apply as usual, exce
 
 Bots can fill any seat, so a bot can be a teammate.
 
+*(Amendment, 2026-12-28, #9353.)* Before the start a seat keeps its number when another one is freed, here and at an Emperor table, so a removal no longer moves the players after it to the other team. The next to sit down takes the first open place. The gap is the lobby's alone (`SeatInfo.Seat` and the `seats` row, `seat_place.go`): the engine's seats stay a list without gaps in the same order, and Start needs a full table, where the two agree. Every other table closes up as before.
+
 ### 3. Shared life and poison: one number, written on both seats
 
 `Game.Teams` (`[]TeamTotals{ID, Life, Poison}`) holds each team's totals as of the last sync. Each teammate's `Player.Life` and poison always hold those same totals.

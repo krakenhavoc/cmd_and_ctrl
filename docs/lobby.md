@@ -2218,7 +2218,10 @@ purpose (the client mirrors the rule, `client/src/lib/rematch.ts`).
 for the host's account, in the `lobby` state, with the old table's settings, the
 host's seat with the deck the host played, and a bot seat for every bot of the
 old table with the same name, tier, curated deck and decklist (a bot that cannot
-be seated again is skipped). The new table is **private**: both of its invites
+be seated again is skipped). At a Two-Headed Giant or an Emperor table everyone
+takes the place they had, in whatever order they accept, so teams and roles come
+along (#9353). A place is kept for a person who may still accept: a bot the host
+adds takes another one while there is one. The new table is **private**: both of its invites
 are revoked as it is made, so no link to it exists. It is started, given a bot
 or left short with the routes every table has (`POST /games/{id}/start`,
 `POST /games/{id}/seats/bot`); starting opens the opening roll, so the turn order
@@ -2998,9 +3001,11 @@ Seat order matters most at a Two-Headed Giant table
 the seat: the first two seats are one team and the last two the other. At an
 Emperor table ([ADR 0250](decisions/0250-emperor-as-a-table-option.md)) seats 1–3 and
 4–6 are the teams, and the middle seat of each, 2 and 5, is its emperor.
-Seats close up when one is freed, so a swap is the move that always works.
-A bot joins a team by being added (it takes the next free seat) and then
-swapped.
+At both tables a seat keeps its number when another one is freed (#9353), so
+`players[].seat` can have a gap until the next to sit down takes the first
+open place; at every other table the numbers close up. A swap exchanges the
+two seats' numbers. A bot joins a team by being added (it takes the first open
+place) and then swapped.
 
 | Status | Reason |
 |---|---|
@@ -3019,9 +3024,10 @@ updated `GameMeta` (with the invites, for a caller who may see them).
 at this table again; see [Moderation](#moderation-2984). It adds nothing to
 who may call the route: a caller who may not remove may not block.
 
-- **Unstarted table** (#2785): the seat leaves the table, seat numbers
-  close up, the slot is free for the next join, and the stored seats row
-  is rewritten.
+- **Unstarted table** (#2785): the seat leaves the table, its place is
+  free for the next join, and the stored seats rows are rewritten. The
+  seat numbers close up, except at a Two-Headed Giant or an Emperor table,
+  where the others keep theirs, and so their teams (#9353).
 - **Started game** (#3093): the seat **concedes out of the game**, per CR
   800.4a, through the same path as a player's own concession. Everything
   the seat owns leaves the game, effects that gave it control end, its

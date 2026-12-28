@@ -40,9 +40,10 @@ package lobby
 //
 // WHAT A REMOVAL FROM AN UNSTARTED TABLE DOES:
 //
-//   - the seat leaves the engine, so seat numbers close up, the slot is
-//     free for the next join, and every connected client gets the new
-//     lobby state;
+//   - the seat leaves the engine and every connected client gets the new
+//     lobby state. Its place is free for the next join: at a team table
+//     the others keep their seat numbers, elsewhere the numbers close up
+//     (seat_place.go);
 //   - the seats row is rewritten;
 //   - the seat's session stops validating (auth.WithSeatCheck asks
 //     Lobby.SeatRemoved), so a reclaim, a reconnect or any other call
@@ -219,10 +220,7 @@ func (l *Lobby) removeLobbySeat(id, playerID uuid.UUID, block, self bool) (GameM
 	if block {
 		l.addBlocksLocked(entry, blockKeysOf(entry.meta.Players[idx]), blockLabelOf(entry.meta.Players[idx]))
 	}
-	entry.meta.Players = append(entry.meta.Players[:idx], entry.meta.Players[idx+1:]...)
-	for i := range entry.meta.Players {
-		entry.meta.Players[i].Seat = i
-	}
+	unseatPlayerLocked(entry, idx)
 	if keepForCreator {
 		entry.meta.HostDiscordID = leaving.DiscordID
 	}

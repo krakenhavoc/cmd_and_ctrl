@@ -106,6 +106,9 @@ func (l *Lobby) UpdateSettings(id, actor uuid.UUID, patch game.SettingsPatch) (g
 		return game.TableSettings{}, err
 	}
 	syncFormatLocked(entry)
+	if closeGapsLocked(entry) {
+		l.persistSeatsLocked(entry)
+	}
 	// ADR 0211 §1: the host's change keeps the table open; the
 	// server admin's (actor uuid.Nil) does not.
 	if actor != uuid.Nil {
