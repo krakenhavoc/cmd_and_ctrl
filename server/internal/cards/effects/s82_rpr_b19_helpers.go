@@ -17,38 +17,16 @@ func RprB19OpponentDrewNotFirstInDrawStep(ev game.Event, source *game.Card, ch g
 		!g.FirstCompletedDrawInOwnDrawStepForEffect(ev.Actor)
 }
 
-// rprB19XHydraKey is the step record Zaxara's trigger keeps between
-// creating the Hydra and putting the counters on it.
+// rprB19XHydraKey is the step record Zaxara's trigger kept before #9531.
 const rprB19XHydraKey = "zaxara-the-exemplary/hydra"
 
 // rprB19HydraWithXCountersSteps is "create a 0/0 green Hydra creature
 // token, then put X +1/+1 counters on it" for a cast trigger: X is the
 // announced value of the spell that triggered it, read from the spell on
-// the stack or its last-known information (CR 608.2h); the counters go on
-// the Hydra the creation step made (Fractal Anomaly's two steps).
+// the stack or its last-known information (CR 608.2h).
 func RprB19HydraWithXCountersSteps() []Applier {
-	return []Applier{
-		Instruction(func(ctx *Context) error {
-			x, _ := ctx.Game.SpellXValueForEffect(ctx.Trigger().Event.CardID)
-			ctx.RecordStep(rprB19XHydraKey, nil, int(B25LastEventSeq(ctx.Game)), x)
-			_, err := ctx.Game.CreateTokensForEffect(ctx.Controller(), ctx.TextToken(TokenCard("0/0 green Hydra")), 1, game.TokenEntryOptions{})
-			return err
-		}),
-		Instruction(func(ctx *Context) error {
-			rec := ctx.StepRecord(rprB19XHydraKey)
-			if len(rec.Ns) < 2 || rec.Ns[1] <= 0 {
-				return nil
-			}
-			for _, id := range B27TokensCreatedByAfter(ctx.Game, ctx.Controller(), uint64(rec.Ns[0])) {
-				c, ok := ctx.Game.LookupCardForEffect(id)
-				if !ok || !OnBattlefield(ctx.Game, id) || !c.IsToken() || c.Name != "Hydra" {
-					continue
-				}
-				if err := (AddCounter{Target: id, Kind: game.CounterPlusOne, N: rec.Ns[1]}).Apply(ctx.AsGroupMember()); err != nil {
-					return err
-				}
-			}
-			return nil
-		}),
-	}
+	return createThenCountersSteps(rprB19XHydraKey, "0/0 green Hydra", 1, func(ctx *Context) int {
+		x, _ := ctx.Game.SpellXValueForEffect(ctx.Trigger().Event.CardID)
+		return x
+	})
 }

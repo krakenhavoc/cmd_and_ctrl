@@ -7767,6 +7767,7 @@ tail then/pure-reflection-create-token
 tail then/push-your-luck-after-the-bear
 tail then/put-found-artifacts-with-mana-value-2-or-less-onto-battlefield
 tail then/put-found-lands-onto-battlefield-tapped
+tail then/put-the-deads-counters-on-the-tokens
 tail then/pygmy-hippo-schedule-lost-mana
 tail then/radiance-protection-from-chosen-color-until-eot
 tail then/radiant-lotus-color-chosen
