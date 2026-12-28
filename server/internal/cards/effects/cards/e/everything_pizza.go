@@ -52,9 +52,9 @@ func init() {
 			Label: "{2}{W}{U}{B}{R}{G}, {T}, Sacrifice this artifact: Target player gains 3 life and draws a card. Each of your opponents discards a card. This artifact deals 3 damage to any target. Put three +1/+1 counters on up to one target creature.",
 			Cost:  effects.Plus(effects.ManaCost("{2}{W}{U}{B}{R}{G}"), effects.TapCost(), effects.SacrificeThis()),
 			Targets: effects.Clauses(
-				effects.TargetPlayer("target player"),
+				effects.Beneficial(effects.TargetPlayer("target player")),
 				effects.TargetAny(),
-				effects.TargetCreature("up to one target creature").WithCount(0, 1),
+				effects.Beneficial(effects.TargetCreature("up to one target creature").WithCount(0, 1)),
 			),
 			Effect: effects.Do(
 				effects.Instruction(everythingPizzaLifeAndDraw),

@@ -41,7 +41,7 @@ func init() {
 			{
 				Label:   "+2: Up to one target legendary creature gains vigilance, lifelink, and indestructible until your next turn.",
 				Cost:    effects.LoyaltyCost(2),
-				Targets: effects.TargetCreature("up to one target legendary creature", effects.Legendary()).WithCount(0, 1),
+				Targets: effects.Beneficial(effects.TargetCreature("up to one target legendary creature", effects.Legendary()).WithCount(0, 1)),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					t, ok := effects.FirstLegalTarget(ctx)

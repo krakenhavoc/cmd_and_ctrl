@@ -31,7 +31,7 @@ func init() {
 			Cost:         effects.Plus(effects.ManaCost("{1}{U}"), effects.ExileThis()),
 			Zones:        []game.ZoneKind{game.ZoneGraveyard},
 			SorcerySpeed: true,
-			Targets:      effects.TargetCreature("target creature"),
+			Targets:      effects.Beneficial(effects.TargetCreature("target creature")),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				id, ok := effects.B16FirstLegalTargetCard(ctx)

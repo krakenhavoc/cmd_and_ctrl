@@ -29,7 +29,7 @@ func init() {
 			Label:   "{2}{G}, {T}: Target Elf creature gets +2/+2 and has trample for as long as this creature remains tapped.",
 			Purpose: game.Purpose{Answers: game.AnswerPump | game.AnswerCombatGrant},
 			Cost:    effects.Plus(effects.ManaCost("{2}{G}"), effects.TapCost()),
-			Targets: effects.TargetCreature("target Elf creature", effects.OfCreatureType("Elf")),
+			Targets: effects.Beneficial(effects.TargetCreature("target Elf creature", effects.OfCreatureType("Elf"))),
 			Effect:  effects.TargetGetsWhileThisRemainsTapped("Everglove Courier — +2/+2 and trample while tapped", game.ModifyPTMod(2, 2), game.AddKeywordsMod("trample")),
 		}},
 	})

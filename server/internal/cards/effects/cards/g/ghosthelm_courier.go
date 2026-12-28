@@ -29,7 +29,7 @@ func init() {
 			Label:   "{2}{U}, {T}: Target Wizard creature gets +2/+2 and has shroud for as long as this creature remains tapped. (It can't be the target of spells or abilities.)",
 			Purpose: game.Purpose{Answers: game.AnswerPump | game.AnswerProtect},
 			Cost:    effects.Plus(effects.ManaCost("{2}{U}"), effects.TapCost()),
-			Targets: effects.TargetCreature("target Wizard creature", effects.OfCreatureType("Wizard")),
+			Targets: effects.Beneficial(effects.TargetCreature("target Wizard creature", effects.OfCreatureType("Wizard"))),
 			Effect:  effects.TargetGetsWhileThisRemainsTapped("Ghosthelm Courier — +2/+2 and shroud while tapped", game.ModifyPTMod(2, 2), game.AddKeywordsMod("shroud")),
 		}},
 	})

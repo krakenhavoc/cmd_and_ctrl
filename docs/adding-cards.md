@@ -3595,6 +3595,13 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   counters (an untap beside them is left unsaid), with a printed number of
   them; one that also pumps until end of turn declares `BenefitUntilEOT`.
   `TestLastingPumpsMatchTheirWords` holds it to the oracle fixture.
+- **An activated row that helps any creature** ("target creature", not
+  "target creature you control") marks its clause `Beneficial`: Renew's and
+  Scavenge's counters, Explorer's Cache's moved counter, Tawnos's Weaponry's
+  pump. Without it the bot prices an opponent's creature as removed, and pays
+  to grow it ([#9522](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9522)).
+  `TestCounterRowsOffTheBattlefieldAreBeneficial` holds the graveyard and hand
+  rows to it.
 - **-1/-1 counters put on one target** are `LastingShrink(slot, n)`, a
   lasting harm whose Pump is −n/−n: Yawgmoth, Thran Physician's "put a
   -1/-1 counter on up to one target creature" is
