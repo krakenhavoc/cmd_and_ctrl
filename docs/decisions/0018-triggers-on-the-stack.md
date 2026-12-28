@@ -9711,3 +9711,53 @@ through the batch, and no step says so.
   each new step.
 
 **Back-out.** Restoring the closures, or dropping a primitive's `footprints()`, brings the prompts back.
+
+## Amendment 2026-12-27 (hundred and ninth) — a token's own attack trigger (#8657) · Accepted · S75
+
+The trig94 audit (#8657) found Gwaihir, Greatest of the Eagles' end step asking beside items that touch nothing it does
+(9400300 T14 beside Murmuration, 9400301 T5 beside Tenuous Truce's draws). The row already declares `CreateToken`, but
+its Bird has "Whenever this creature attacks, target attacking creature gains flying until end of turn", and
+`tokenTemplateInert` refused any token row but its own "when this token dies" (#8409).
+
+1. **`tokenRowOnlyAttacks`.** A token row that watches attack declarations (`EventAttack`) and nothing else, and is no
+   state trigger, is set aside by `tokenTemplateInert`. Attackers are declared only as a turn-based action, never while
+   an item resolves, and a creature put onto the battlefield attacking was never declared (CR 508.3a, 508.4), so the
+   row can't trigger while the batch resolves, and what it does later doesn't depend on the order. No described step
+   emits `EventAttack`. The one effect that triggers such rows without a declaration, The Vast Scrier's
+   (`TriggerOwnAttackTriggersForEffect`), is an undescribed item that makes its batch ask anyway, and it puts a card
+   from a hand onto the battlefield, not a token.
+2. **What still asks.** The token still enters, so an entry watcher (Soul Warden), an item that reads the creatures or
+   Birds its controller has, and anything else that conflicts with a token's entry still ask. A row that watches its own
+   entry beside attacks ("whenever this creature enters or attacks") is not set aside.
+
+### Tests
+
+- `game/trigger_independence_token_attack_row_8657_test.go`: only an attack-only, non-state row is set aside.
+- `effects/tests/to/trigger_independence_gwaihir_bird_8657_test.go`: Gwaihir's end step beside a draw gives no prompt,
+  makes one Bird and draws one card (it asked on develop); beside Soul Warden, or beside an "if" that reads the Birds
+  its controller has, it still asks.
+
+**Back-out.** Dropping the `tokenRowOnlyAttacks` check in `tokenTemplateInert` brings the prompts back.
+
+## Amendment 2026-12-27 (hundred and sixteenth) — a finished Saga's sacrifice, and a draw equal to the source's power (#9264, #9265) · Accepted · S75
+
+Two batches were not asked about although their order showed.
+
+1. **A finished Saga is sacrificed partway through the batch (CR 714.4, 704.5s).** Once no chapter of it is left on the
+   stack, it goes before the next item resolves. Maximum Carnage's chapter III beside a trigger that counts enchantments
+   gave a different count in each order. An item whose source is a Saga with its last lore counter on it now also
+   declares `FootprintSacrificeSource` (`addSagaSacrificeLocked`). So what counts the Saga, or watches it leave, asks,
+   and a life gain beside it doesn't. With two chapters of one Saga in the batch, the sacrifice is read after each,
+   which only asks more.
+2. **"Draw cards equal to its power" (Gregor, Shrewd Magistrate)** declared a draw of one. `AmountFromSourcePower` now
+   marks a `FootprintDraw` too, so the elimination rule counts the whole draw, and an item that changes the source's
+   power conflicts. `AmountFromItem` marks one whose amount is fixed on the item: Bladecoil Serpent's pairs of {U}. Its
+   draw asked in every batch, since the check refused the amount, and now asks only when it matters. `DrawForEach` with
+   no known limit declares nothing.
+
+The final chapters of Summon: Yojimbo and other Sagas written as closures still declare nothing.
+
+Tests: `effects/tests/to/trigger_independence_final_chapter_test.go`, and the `DrawForEach` conformance case.
+
+**Back-out.** Dropping `addSagaSacrificeLocked`'s call brings the first gap back; Gregor's row can go back to a closure,
+which asks.

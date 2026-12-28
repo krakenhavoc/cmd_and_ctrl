@@ -2651,6 +2651,10 @@ X separately:
 The flashback forms need `XMatters: true` and `CastableZones:
 []game.ZoneKind{game.ZoneGraveyard}`, and the spell reads `ctx.X()`. The
 exile form's effect reads the card with `ctx.Exiled()`.
+"The exiled card's power" is `ctx.ExiledCardPower()`, the power it last had in
+the graveyard, recorded as the cost was paid (Corpse Explosion, #9535); "this
+card's power" on a cost that exiles the card itself is `ctx.ExiledSourcePower()`
+(scavenge). Don't read it off the card in exile.
 
 ### A static whose effect outlives its source, and one set across layers (ADR 0067 amendment 2026-12-01, #5640)
 
@@ -3518,6 +3522,14 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   `Draws` or `Tokens`, set `Targets: game.ForTargets(...)` in the literal.
   `TestActivatedFixedDamageRowsDeclareIt` holds activated rows to it, and
   `TestUndeclaredFixedDamageTriggersOnlyFall` counts the triggers left.
+- **"It deals that much damage"** to a target, where the amount is the
+  triggering event's (Boros Reckoner, #9418), is
+  `effects.ForTargets(effects.ThatMuchDamageToTarget(slot))` on the triggered
+  row. The prompt for the target then carries the amount, and the bot prices
+  the pick by it.
+- **A steal until end of turn** is `effects.ForTargets(effects.ThreatensTarget(slot))`.
+  A row whose clauses are built as it triggers, one for each opponent
+  (Hideous Taskmaster, #9417), declares it once, for slot 0.
 - **A plain amount for a target player** is declared the same way (#8571):
   `effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 2})` for "target
   player discards two cards", and likewise `Draws`, `LifeLoss`, `LifeGain`,
@@ -3587,6 +3599,13 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   counters (an untap beside them is left unsaid), with a printed number of
   them; one that also pumps until end of turn declares `BenefitUntilEOT`.
   `TestLastingPumpsMatchTheirWords` holds it to the oracle fixture.
+- **An activated row that helps any creature** ("target creature", not
+  "target creature you control") marks its clause `Beneficial`: Renew's and
+  Scavenge's counters, Explorer's Cache's moved counter, Tawnos's Weaponry's
+  pump. Without it the bot prices an opponent's creature as removed, and pays
+  to grow it ([#9522](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9522)).
+  `TestCounterRowsOffTheBattlefieldAreBeneficial` holds the graveyard and hand
+  rows to it.
 - **-1/-1 counters put on one target** are `LastingShrink(slot, n)`, a
   lasting harm whose Pump is −n/−n: Yawgmoth, Thran Physician's "put a
   -1/-1 counter on up to one target creature" is
@@ -3649,6 +3668,12 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   controller ([#8206](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8206)),
   so its `AppliesTo` must match no draw of its controller's
   (`TestOpponentDrawRowsMatchOnlyTheirFilter`, `effects/tests/to`).
+  "Whenever a creature an opponent controls enters, [you may have] that
+  player lose 1 life" is `game.Purpose{Fires: game.FiresOpponentCreatureEnters,
+  EntererLosesLife: 1}` (Blood Seeker), and "whenever another creature
+  enters, its controller loses 1 life" adds `EntererAnyPlayer` (Poisonbelly
+  Ogre). Damage to that player is declared the same way
+  ([#9415](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9415)).
   Likewise a `FiresCountersOnSelf` row ("whenever one or more +1/+1
   counters are put on this creature", Exemplar of Light) is no reactor to
   a batch that puts counters only on other permanents
@@ -4515,6 +4540,11 @@ any `reveal_pick`.
   watching `EventCounterSpell` and `EventFizzle` with `ev.CardID ==
   source.InstanceID`; copy it with `g.CopyLastKnownSpellForEffect`. See
   `trial_and_error.go`.
+- **"Copy that ability"** (it isn't targeted) sets `CopyAbility.FromLastKnown`, so
+  an ability countered in response is still copied (CR 608.2h, #9429); "copy
+  target ability" leaves it off. `CopyTheTriggeringAbility` sets it. And only a
+  card that prints "You may choose new targets for the copy" sets
+  `ChooseNewTargets` (CR 707.10c). See `rings_of_brighthearth.go`.
 - **"That spell gains mobilize N"** (any triggered keyword) is the trigger in
   a `Spec.Grants` bundle given by `ThatPermanentSpellGainsBundle(key)`; it is
   carried to the permanent (CR 400.7a). See `waystones_guidance.go`.
@@ -6237,12 +6267,17 @@ bring counters, damage, status, or any other layer's effect. See
 **"Becomes a copy … until end of turn" is a different primitive.** A
 permanent that is ALREADY on the battlefield becoming a copy (Mirage
 Mirror, Cytoshape, Mirrorweave, Unstable Shapeshifter, Lazav) is
-`BecomeCopy{Targets, Of, Indefinite, Except}` in
+`BecomeCopy{Targets, Of, Duration, Except}` in
 [become_copy.go](../server/internal/cards/effects/become_copy.go) — a
 duration copy with a timestamp of its own that ENDS, putting the
 permanent back to its entry copy or to itself (#1593, ADR 0043's
 2026-09-28 amendment). The except clause takes the same
 `PrintedValues` edits, plus `AddKeyword` for "except it has haste".
+When the text copies a PERMANENT the ability already knows ("a copy of
+this creature", "a copy of that creature" in a trigger), set `OfObject` to
+that object (`ctx.SourceRef()`, `ctx.Trigger().Object.Ref()`): if it has
+left, it is copied as it last existed (CR 608.2h, #9424). `Of` alone reads
+the card where it is now, which is right for "a copy of that card".
 "As this enters … until end of turn" (Cursed Mirror) is
 `EntersAsCopyOfUntilEndOfTurn`. "Until the next end step" (Niko, Light of
 Hope's Shards) is `Duration: CopyUntilNextEndStep`, the game kind
@@ -13453,7 +13488,9 @@ by its copiable values (CR 707.2: a Clone copying a dragon is the
 dragon, a face-down permanent a nameless 2/2), and a permanent that has
 left the battlefield and not moved since by its last-known ones (CR
 608.2h, #4794); a card that has moved on is copied as the card it now
-is (`game.TokenCopySourceForEffect`). The copied card's
+is (`game.TokenCopySourceForEffect`). "A copy of that **card**" (Feldon of
+the Third Path on a creature card in a graveyard) sets `AsCard`: the card
+is copied, not the permanent it was before it died. The copied card's
 oracle ID rides onto the token, so its triggered / static / mana /
 activated abilities all come along for free — every one of those hooks
 does a catalog lookup rather than reading a field. Since #762 the token
@@ -13463,6 +13500,24 @@ as well as its `Triggered` `EventETB` abilities. One thing worth knowing:
 per-instance state (counters, `ExilePlay`, the cached characteristic) is
 deliberately not copied — CR 707.2. "Enters as a copy" for a real card
 (Clone) is a different thing: see "Adding a copy effect" above.
+
+What the card says next about the tokens ("It gains haste. Sacrifice it at
+the beginning of the next end step.") goes in `Then`, never on the line after
+the creation: a copy of a riot creature asks a question as it enters, and
+until it is answered there is no token to find, in the event log or in
+`CreateTokensForEffect`'s result (#9428). `CreateToken` has the same `Then`,
+because Esix, Fractal Bloom asks about any token.
+
+```go
+CreateTokenCopy{Controller: item.Controller, Copy: cardID, N: 1,
+    Then: WithTheTokens{Card: "Mishra, Eminent One", Gain: []string{"haste"}, UntilEOT: true, Sacrifice: true}.
+        Then(ctx, item.Controller)}.Apply(ctx)
+```
+
+`WithTheTokens` is told every token that entered, a doubler's extra ones
+included. For any other sentence register a `CardTail` and read `o.IDs`.
+"It gains haste" is `Gain`, not an exception and not a `TokenEntryOptions`
+keyword: a copy of that token has no haste (CR 707.2, #9431).
 
 An exception that provides a colour ("except it's a 4/4 black Zombie")
 must set it with `t.SetCopyExceptionColors("B")`, never `t.Colors = ...`
@@ -15298,6 +15353,10 @@ predicates. The only read surfaces that see one are
 `g.PhasedOutCardsForEffect()` and `g.IsPhasedOutForEffect(id)`, and a
 card should need neither. `FindCardZoneForEffect` deliberately answers
 `nil`.
+
+**An ability whose source phased out in response** reads it as it last
+existed (CR 608.2h), like one whose source left: `ctx.SourcePermanent()`
+answers with `Left` set.
 
 **The KEYWORD needs no `Spec` at all.** "Phasing" is in
 `canonicalKeywords`, so the deck importer stamps it from Scryfall and
@@ -19012,7 +19071,15 @@ EntryRestrictions: []game.EntryRestriction{CardsInZonesCantEnter(…)}          
   the chooser can produce, then paid through the ordinary "you may pay" prompt. Paying 0 is declining.
 - **A "then" that must see the NEW permanent** goes through `ReturnFromGraveyardToBattlefieldKeyedForEffect` (ADR 0154): the suspect of It Doesn't Add Up
   lands even when the returned creature first asks a question (a Clone's copy pick).
-- **A copy "except it's an artifact"** replaces the types (`SetCardTypes`); `AddCardType` is the "in addition" form. The
+- **"As this creature enters, it becomes your choice of a 3/3 creature, a 2/2 creature with flying, …"**
+  (Primal Clay, #9427) is `ChooseOptionAsEnters` with one `EntryForms` row per word (power and toughness,
+  keywords, subtypes, granted bundles). Never a gated 7b static: what the ability determines is copiable
+  (CR 208.2b, 613.2a). A coin, a roll or a random number calls `Game.BecomeEntryFormForEffect`, and
+  `EntersWithBasePT` and `EntryRoll.BasePT` go through it already. An anchor word that sets no size stays
+  `WhenChosen` / `StaticWhenChosen`.
+- **A copy "except it's an artifact"** replaces the types (`SetCardTypes`), keeping the subtypes of a type
+  it keeps (CR 205.1a: a Food Golem is still a Food); `AddCardType` is the "in addition" form, and
+  `SetTypesAndSubtypes` is for text that names the subtypes too ("it's a Vehicle artifact", Imposter Mech). The
   Effigy's extra "{T}: Add {U}" is a registered mana grant the copy takes with `GrantAbility`.
 - **A token's own power and toughness** is a layer 7a static on its template, not a static of the card that makes it, so it
   survives that card leaving.

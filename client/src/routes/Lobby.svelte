@@ -87,6 +87,10 @@
     HISTORY_FIRST,
     HISTORY_ID,
     HISTORY_STEP,
+    hasBotSeat,
+    START_FOR_ALL_MS,
+    trackReady,
+    type ReadySince,
     heldSlot,
     archivedMark,
     historyRows,
@@ -174,6 +178,10 @@
   let newName = $state("");
   let busy = $state(false);
   let loaded = $state(false);
+  // Why the last read of the tables failed, until one succeeds, and
+  // whether any has: with none, the page can't say there are no tables.
+  let listError = $state("");
+  let listed = $state(false);
 
   // --- creating a table, and the last setup (ADR 0110 §5) ---------
   //
@@ -190,10 +198,20 @@
   let newOpen = $state(false);
   let createError = $state("");
 
+  function loadLastSetup(): void {
+    if (!signedInUserID($session)) return;
+    void fetchMySetup()
+      .then((r) => (lastSetup = r.setup ?? null))
+      .catch(() => undefined);
+  }
+
   async function openNewTable(): Promise<void> {
     newOpen = !newOpen;
     createError = "";
     if (newOpen) {
+      // The server applies the setup it holds when the table is made, and
+      // a table started since this page opened has replaced it.
+      loadLastSetup();
       await tick();
       document.querySelector<HTMLInputElement>('input[aria-label="game name"]')?.focus();
     }
@@ -416,6 +434,9 @@
   let settingsBusy = $state(false);
   let settingsError = $state<string | null>(null);
   const cardSettings = new SvelteMap<string, TableSettingsView>();
+  // Counts this page's own changes, so a poll that was already out when
+  // one landed can't put the old settings back.
+  let settingsWrites = 0;
 
   function canManageTableFor(g: GameMeta): boolean {
     return isAdmin || mySeat(g)?.is_host === true;
@@ -439,12 +460,24 @@
     await Promise.all(
       want.map(async (g) => {
         try {
-          cardSettings.set(g.id, await fetchTableSettings(g.id));
+          const writes = settingsWrites;
+          const read = await fetchTableSettings(g.id);
+          if (writes !== settingsWrites) return;
+          cardSettings.set(g.id, read);
+          showSettings(g.id, read);
         } catch {
           // No line beats a wrong one; the panel says why when opened.
         }
       }),
     );
+  }
+
+  // showSettings puts a change made elsewhere in the open panel, which
+  // must not contradict the rules line above it. Settings that read the
+  // same leave the panel alone: a number half typed there is kept.
+  function showSettings(gameID: string, read: TableSettingsView): void {
+    if (settingsFor !== gameID || settingsBusy || !tableSettings) return;
+    if (JSON.stringify(read) !== JSON.stringify(tableSettings)) tableSettings = read;
   }
 
   async function openTableSettings(gameID: string): Promise<void> {
@@ -530,6 +563,7 @@
     settingsError = null;
     try {
       tableSettings = await patchTableSettings(gameID, patch);
+      settingsWrites += 1;
       cardSettings.set(gameID, tableSettings);
     } catch (e) {
       settingsError = e instanceof Error ? e.message : String(e);
@@ -662,21 +696,40 @@
   // Tables whose invites this page has already asked the server for.
   const askedInvites = new Set<string>();
 
+  // loadInvites reads the links again with every list, since the host may
+  // have made new ones from another tab or device: the old ones open
+  // nothing. Only a table's first read is waited for.
   async function loadInvites(list: GameMeta[]): Promise<void> {
+    const first: Promise<void>[] = [];
     for (const g of list) {
       // The creator (wherever they are) and a seated player at a table
       // still in the lobby: GET /games/{id} serves them the invites.
       const seated = $session?.gameID === g.id && g.state === "lobby";
       if (!g.is_creator && !seated) continue;
-      if (recentInvites.has(g.id) || askedInvites.has(g.id)) continue;
+      const asked = askedInvites.has(g.id);
+      if (asked && g.state === "ended") continue;
       askedInvites.add(g.id);
-      try {
-        const full = await getGame(g.id);
-        if (full.invite_token) recentInvites.set(g.id, full.invite_token);
-        if (full.spectator_invite) recentSpectatorInvites.set(g.id, full.spectator_invite);
-      } catch {
-        // No cached link; Copy invite mints one for those who may.
+      const read = readInvites(g.id);
+      if (!asked) first.push(read);
+    }
+    await Promise.all(first);
+  }
+
+  async function readInvites(id: string): Promise<void> {
+    const player = recentInvites.get(id);
+    const spectator = recentSpectatorInvites.get(id);
+    try {
+      const full = await getGame(id);
+      // Absent after a server restart, when a link held here still works.
+      // A link made on this page while the answer was on its way is newer.
+      if (full.invite_token && recentInvites.get(id) === player) {
+        recentInvites.set(id, full.invite_token);
       }
+      if (full.spectator_invite && recentSpectatorInvites.get(id) === spectator) {
+        recentSpectatorInvites.set(id, full.spectator_invite);
+      }
+    } catch {
+      // No cached link; Copy invite mints one for those who may.
     }
   }
 
@@ -686,10 +739,17 @@
       await loadInvites(list);
       void loadCardSettings(list);
       games = list;
+      listed = true;
+      noteReady(list);
+      // The last seat was taken with the bot picker open: there is nothing
+      // left to add to, and the card's primary is the table's again.
+      const picking = list.find((g) => g.id === botPickerFor);
+      if (picking && !hasBotSeat(picking)) botPickerFor = null;
       if (isAdmin) archived = await listGames({ archived: true });
       else archived = [];
+      listError = "";
     } catch (err) {
-      error = err instanceof LobbyApiError ? err.message : "list failed";
+      listError = err instanceof LobbyApiError ? err.message : "list failed";
     } finally {
       loaded = true;
     }
@@ -746,14 +806,47 @@
     return `${mins} min${clock}`;
   }
 
+  // A create whose answer never came, as when the connection drops: the
+  // server may have made the table all the same. It holds the tables this
+  // page knew before it and the name asked for, until a read says which.
+  let lostCreate: { known: Set<string>; name: string } | null = null;
+
+  // foundLostCreate looks for that table. When it is there the create did
+  // work, so the form closes on it, and pressing create again can't make
+  // a second one. A read that answers without it settles the question too.
+  async function foundLostCreate(): Promise<boolean> {
+    const lost = lostCreate;
+    if (!lost) return false;
+    let list: GameMeta[];
+    try {
+      list = await listGames();
+    } catch {
+      return false;
+    }
+    if (lostCreate !== lost) return false;
+    lostCreate = null;
+    const made = list.find(
+      (g) => g.is_creator && !lost.known.has(g.id) && (!lost.name || g.name === lost.name),
+    );
+    if (!made) return false;
+    justCreated = made.id;
+    createError = "";
+    newName = "";
+    newOpen = false;
+    await refresh();
+    return true;
+  }
+
   async function onCreate(e: SubmitEvent): Promise<void> {
     e.preventDefault();
     // A blank name is fine: the server picks one (#2630).
+    const name = newName.trim();
     busy = true;
     createError = "";
     try {
+      if (await foundLostCreate()) return;
       const withSetup = useLastSetup && setupFits;
-      const meta = await createGame(newName.trim(), {
+      const meta = await createGame(name, {
         ...(withSetup ? { setup: "last" as const } : {}),
         format: newFormat,
         bestOf: playsMatches(newFormat) ? newBestOf : 1,
@@ -768,6 +861,7 @@
         star: $starOffered && wantStar && !wantTwoHeadedGiant && !wantEmperor,
         casual: wantCasual,
       });
+      lostCreate = null;
       if (meta.invite_token) recentInvites.set(meta.id, meta.invite_token);
       if (meta.spectator_invite) recentSpectatorInvites.set(meta.id, meta.spectator_invite);
       justCreated = meta.id;
@@ -777,6 +871,10 @@
       newOpen = false;
       await refresh();
     } catch (err) {
+      if (!(err instanceof LobbyApiError)) {
+        lostCreate ??= { known: new Set(games.map((g) => g.id)), name };
+        if (await foundLostCreate()) return;
+      }
       createError = lobbyErrorMessage(err, "create failed");
     } finally {
       busy = false;
@@ -940,6 +1038,20 @@
     return mySeat(g)?.seat ?? mineByID.get(g.id)?.seat ?? null;
   }
 
+  // The tables any seated player may start by now (#9527).
+  let readySince: ReadonlyMap<string, ReadySince> = new Map();
+  let openStart = $state<ReadonlySet<string>>(new Set());
+
+  function noteReady(list: GameMeta[]): void {
+    const at = Date.now();
+    readySince = trackReady(readySince, list, at);
+    const open = [...readySince].filter(([, r]) => at - r.at >= START_FOR_ALL_MS).map(([id]) => id);
+    if (open.length === openStart.size && open.every((id) => openStart.has(id))) return;
+    const newly = list.find((g) => open.includes(g.id) && mySeat(g) !== null && !mayStart(g));
+    openStart = new Set(open);
+    if (newly) void say(readyAnnouncement(newly, { startable: true, named: false }));
+  }
+
   // startsFromSeat: a seated host or creator, who may start the table.
   function startsFromSeat(g: GameMeta): boolean {
     const me = mySeat(g);
@@ -961,7 +1073,8 @@
   }
 
   function mayStart(g: GameMeta): boolean {
-    return g.state === "lobby" && g.players.length >= 2 && (startsFromSeat(g) || isAdmin);
+    if (g.state !== "lobby" || g.players.length < 2) return false;
+    return startsFromSeat(g) || isAdmin || (mySeat(g) !== null && openStart.has(g.id));
   }
 
   // watchesHere: a spectator session of this table (owner decision 6).
@@ -1110,6 +1223,14 @@
     const seat = mySeat(g);
     if (seat && offersDeck(g) && primary.kind !== "choose" && primary.kind !== "sit") {
       items.push({ label: deckLabel(seat), onclick: () => void openPicker(g) });
+    }
+    if (seat && canRemove(g, seat)) {
+      items.push({
+        label: "Leave table…",
+        title: "leave your seat at this table",
+        disabled: removeBusy,
+        onclick: () => askRemove(g, seat),
+      });
     }
     if (canInvite(g)) {
       items.push({ label: L.inviteAFriend, onclick: () => showPanel(g, "invite") });
@@ -1553,16 +1674,13 @@
     return items;
   }
 
-  // Poll while a table in Now can change (the lobby has no WebSocket),
-  // and re-read on focus, so seats, decks, turns and life totals keep up.
+  // Poll while a table in Now can change (the lobby has no WebSocket) or
+  // the last read failed, and re-read on focus, so seats, decks, turns and
+  // life totals keep up.
   const POLL_MS = 5000;
   onMount(() => {
     void refresh();
-    if (signedInUserID($session)) {
-      void fetchMySetup()
-        .then((r) => (lastSetup = r.setup ?? null))
-        .catch(() => undefined);
-    }
+    loadLastSetup();
     void fetchBotOptions()
       .then((o) => (botOptions = o))
       .catch(() => undefined);
@@ -1570,7 +1688,8 @@
       .then((r) => (prebuiltDecks = r.decks ?? []))
       .catch(() => undefined);
     const t = setInterval(() => {
-      if (now.length > 0) void refresh();
+      if (now.length > 0 || listError) void refresh();
+      if (!busy) void foundLostCreate();
     }, POLL_MS);
     const onFocus = (): void => void refresh();
     const onVisible = (): void => {
@@ -1905,6 +2024,9 @@
     {#if error}
       <p class="error">{error}</p>
     {/if}
+    {#if listError}
+      <p class="error" role="alert">{listError}</p>
+    {/if}
 
     <!-- ADR 0215 §2: scheduled tables, above Now. Draws nothing when
          there is nothing to list. -->
@@ -1913,9 +2035,13 @@
     {/if}
 
     <section class="now" aria-labelledby="now-h">
-      <h2 class="sec-h" id="now-h">Now <span class="count">{now.length}</span></h2>
+      <h2 class="sec-h" id="now-h">
+        Now <span class="count">{listed || !listError ? now.length : ""}</span>
+      </h2>
 
-      {#if now.length === 0}
+      {#if listError && !listed}
+        <!-- Nothing has been read yet, so nothing is said about tables. -->
+      {:else if now.length === 0}
         {#if joinBox === "code"}
           <!-- ADR 0112 §1 item 7: a signed-in person with no tables. -->
           <div class="empty-card">

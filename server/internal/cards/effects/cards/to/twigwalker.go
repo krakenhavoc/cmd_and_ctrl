@@ -25,7 +25,7 @@ func init() {
 			Label:   "{1}{G}, Sacrifice this creature: Two target creatures each get +2/+2 until end of turn.",
 			Purpose: game.Purpose{Answers: game.AnswerPump | game.AnswerSacOutlet},
 			Cost:    effects.Plus(effects.ManaCost("{1}{G}"), effects.SacrificeThis()),
-			Targets: effects.TargetCreature("two target creatures").WithCount(2, 2),
+			Targets: effects.Beneficial(effects.TargetCreature("two target creatures").WithCount(2, 2)),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				for _, t := range ctx.LegalTargets() {

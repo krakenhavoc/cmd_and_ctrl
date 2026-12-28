@@ -17,7 +17,8 @@ import (
 // permanent's cast provenance (CR 400.7d): the alternative cost key the
 // spell that became it was paid with, here warp's (CR 702.185). A
 // creature recast from exile after its warp ended was cast for its mana
-// cost, and a token or reanimated creature was not cast at all, so
+// cost, and a reanimated creature or a token, a copied warp spell's
+// included (CR 707.10), was not cast at all, so
 // neither gains the keywords. A target no longer legal gets nothing
 // (CR 608.2b).
 //
@@ -38,7 +39,7 @@ func init() {
 				return err
 			}
 			c, ok := ctx.Game.LookupCardForEffect(target)
-			if !ok || c.Provenance.AltCost != effects.Warp("").Key {
+			if !ok || !c.Provenance.WasCast() || c.Provenance.AltCost != effects.Warp("").Key {
 				return nil
 			}
 			return effects.GrantKeywordUntilEOT{Target: target, Keywords: []string{"trample", "haste"}, Label: "Full Bore — trample and haste"}.Apply(ctx)

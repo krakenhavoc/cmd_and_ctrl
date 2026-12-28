@@ -37,7 +37,7 @@ func init() {
 				}),
 				effects.Instruction(func(ctx *effects.Context) error {
 					n := 1
-					if effects.TrekB1CountersNowOrLastKnown(ctx.Game, ctx.Item.SourceCardID, "quest") >= 6 {
+					if effects.SourceCounters(ctx, "quest") >= 6 {
 						n = 2
 					}
 					return effects.CreateToken{Template: effects.TokenCard("1/1 colorless Borg artifact"), N: n}.Apply(ctx)

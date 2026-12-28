@@ -819,6 +819,11 @@ func (g *Game) validateCastPathLocked(card Card, srcKind ZoneKind, alt *Alternat
 	if alt != nil && alt.FaceDown != nil && !card.FaceDown {
 		judged.SetFaceDown(alt.FaceDown.Kind)
 	}
+	// ADR 0141, CR 702.103d: and one cast bestowed is the Aura spell it is
+	// cast as, for a caller that lists the offer before stamping the card.
+	if alt != nil && alt.Bestow {
+		judged.Bestowed = true
+	}
 	if grant != nil && g.permissionForSpellLocked(grant, judged) == nil {
 		if alt != nil && alt.FromPermission {
 			return ErrCastZoneNotAllowed

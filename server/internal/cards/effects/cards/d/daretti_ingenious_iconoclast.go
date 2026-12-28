@@ -21,7 +21,8 @@ import (
 // sacrifice is asked as it resolves; the destroy happens only if an artifact
 // really went (CR 608.2c). Sacrificing the target itself leaves nothing to
 // destroy. −6's one target is an artifact card in any graveyard or an
-// artifact permanent; the copies are tokens (CR 707.2) whatever zone it is in.
+// artifact permanent; the copies are tokens (CR 707.2) whatever zone it is in,
+// and a card in a graveyard is copied as the card it is there (CR 400.7).
 //
 // No simplification.
 func init() {
@@ -53,7 +54,7 @@ func init() {
 				Effect: effects.Do(effects.Instruction(func(ctx *effects.Context) error {
 					for _, t := range ctx.LegalTargets() {
 						if t.Kind == game.TargetCard {
-							return effects.CreateTokenCopy{Controller: ctx.Controller(), Copy: t.ID, N: 3}.Apply(ctx)
+							return effects.CreateTokenCopy{Controller: ctx.Controller(), Copy: t.ID, N: 3, AsCard: true}.Apply(ctx)
 						}
 					}
 					return nil

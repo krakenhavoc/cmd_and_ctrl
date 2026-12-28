@@ -56,19 +56,7 @@ func init() {
 // has, not just this turn's).
 func windcragSiegeToken(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
-	cursor := effects.B25LastEventSeq(g)
-	if err := (effects.CreateToken{Template: effects.RedGoblinToken(), N: 1}).Apply(ctx); err != nil {
-		return err
-	}
-	for _, token := range effects.B27TokensCreatedByAfter(g, item.Controller, cursor) {
-		if err := (effects.ScopedEffectFor{
-			Target:   token,
-			Mods:     []game.Mod{game.AddKeywordsMod("lifelink", "haste")},
-			Duration: effects.DurationUntilEndOfTurn(ctx),
-			Label:    "Windcrag Siege — the token has lifelink and haste",
-		}).Apply(ctx); err != nil {
-			return err
-		}
-	}
-	return nil
+	return effects.CreateToken{Template: effects.RedGoblinToken(), N: 1,
+		Then: effects.WithTheTokens{Card: "Windcrag Siege", Gain: []string{"lifelink", "haste"}, UntilEOT: true}.Then(ctx, item.Controller),
+	}.Apply(ctx)
 }

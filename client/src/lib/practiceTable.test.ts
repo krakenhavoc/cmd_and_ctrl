@@ -483,3 +483,38 @@ describe("helpers", () => {
     expect(m.isStale(rec, 1_000 + m.STALE_MS)).toBe(true);
   });
 });
+
+describe("another tab's settings while a practice game is open", () => {
+  // What another tab's store does to this one: it is told of the new copy.
+  function otherTabStores(patch: (s: Record<string, Record<string, unknown>>) => void) {
+    const blob = JSON.parse(localStorage.getItem(SETTINGS_KEY)!);
+    patch(blob);
+    const newValue = JSON.stringify(blob);
+    localStorage.setItem(SETTINGS_KEY, newValue);
+    window.dispatchEvent(new StorageEvent("storage", { key: SETTINGS_KEY, newValue }));
+  }
+
+  it("leaves the practice tab its forced values, and brings the rest", async () => {
+    const m = await openPractice();
+    otherTabStores((s) => {
+      Object.assign(s.gameplay, { passMode: "careful", strictMana: false });
+      Object.assign(s.display, { tableLayout: "row", cardSize: "large" });
+      s.audio.masterVolume = 20;
+    });
+    expect(m.captureSettings(get(m.settings))).toEqual(m.FORCED_SETTINGS);
+    expect(get(m.settings).audio.masterVolume).toBe(20);
+  });
+
+  it("keeps the forced values out of a tab that is not practising", async () => {
+    const p = await openPractice();
+    const record = localStorage.getItem(p.RECORD_KEY)!;
+    const forced = localStorage.getItem(SETTINGS_KEY)!;
+    p.endPractice();
+    const m = await load();
+    localStorage.setItem(p.RECORD_KEY, record);
+    localStorage.setItem(SETTINGS_KEY, forced);
+    otherTabStores((s) => (s.audio.masterVolume = 20));
+    expect(m.captureSettings(get(m.settings))).toEqual(MY_SETTINGS);
+    expect(get(m.settings).audio.masterVolume).toBe(20);
+  });
+});

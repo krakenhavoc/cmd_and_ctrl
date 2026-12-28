@@ -347,6 +347,13 @@ func (g *Game) defaultDroppedChoiceLocked(c *PendingChoice) {
 		// #4361 S7b: a reveal pick no run waits on narrates that nobody
 		// chose, as its closure frame did.
 		err = g.settlePickLegLocked(c, nil)
+	case c.Kind == PendingChoiceRevealedHandPick:
+		// #9497: nobody chose a card, which "if you don't" already means.
+		err = g.settleRevealedPickLocked(revealedPickSettle{
+			chooser: c.Chooser, from: c.FromPlayer, source: c.Source,
+			destination: c.PickDestination, then: c.PickThen,
+			exiledWith: c.PickExiledWith,
+		}, nil, nil)
 	case isKeyedChooseCards(c):
 		// #2040: a keyed choose_cards pick, run with nobody's choice.
 		err = g.runKeyedChooseCardsLocked(c, nil, false)

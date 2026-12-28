@@ -1,6 +1,10 @@
 package game
 
-import "github.com/google/uuid"
+import (
+	"math"
+
+	"github.com/google/uuid"
+)
 
 // primeval_counters.go — the primeval counter (Mystery Booster 2's
 // Muraganda Eldrazi, S82 GAP8b, #6479): "A creature with a primeval
@@ -99,6 +103,8 @@ func (g *Game) stripPrimevalLocked() {
 		ch.BorrowedAbilities = nil
 		ch.ManaAbilitiesKept = false
 		ch.AbilitiesRemoved = true
+		// "Can't gain abilities": later than any grant (#9402).
+		ch.AbilitiesRemovedAt = math.MaxInt64
 		dropSelfAttackTargetRestrictions(ch, c)
 	}
 }

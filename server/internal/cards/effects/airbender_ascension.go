@@ -48,12 +48,12 @@ func init() {
 				TargetCreature("up to one target creature").WithCount(0, 1)),
 			On(game.EventETB, CreatureEnteredUnderYourControl,
 				"Airbender Ascension — put a quest counter on it", Do(CounterOnThis{Kind: "quest", N: 1})),
-			InterveningIf(fourQuest, Targeting(On(game.EventBeginEndStep,
+			InterveningIf(fourQuest, Targeting(FlickersItsTarget(On(game.EventBeginEndStep,
 				func(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
 					return ByYou(ev, source, ch, g) && AirbenderAscensionCharged(g, source.InstanceID)
 				},
 				"Airbender Ascension — exile up to one target creature you control, then return it to the battlefield under its owner's control",
-				FlickerFirstLegalTargetUnderOwner),
+				FlickerFirstLegalTargetUnderOwner)),
 				TargetCreature("up to one target creature you control", YouControl()).WithCount(0, 1))),
 		},
 	})

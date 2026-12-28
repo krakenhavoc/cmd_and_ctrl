@@ -28,7 +28,7 @@ func init() {
 		UntapStepRestrictions: []game.UntapStepRestriction{effects.DoesntUntapDuringYourUntapStep()},
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverYouCast(effects.RfCreatureFArtifactOrCreature(),
-				"Traxos, Scourge Eternal — untap Traxos", effects.B31UntapSelf),
+				"Traxos, Scourge Eternal — untap Traxos", effects.Do(effects.UntapThis{})),
 		},
 	})
 }

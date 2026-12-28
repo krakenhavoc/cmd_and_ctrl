@@ -85,8 +85,8 @@ func s82OldB854FlotillaOther(ev game.Event, _ *game.DelayedTrigger, g *game.Game
 
 func s82OldB854FlotillaGrant(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
-	it := FirstPayloadCard(ctx)
-	if it == uuid.Nil || !OnBattlefield(g, it) {
+	it, ok := payloadPermanentHere(ctx)
+	if !ok {
 		return nil
 	}
 	return GrantKeywordUntilEOT{Target: it, Keywords: []string{"first strike"}, Label: "Goblin Flotilla — first strike until end of turn"}.Apply(ctx)

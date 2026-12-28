@@ -14,7 +14,7 @@ import (
 // the beginning of the end of combat step (Sawtooth Ogre): the delayed trigger's
 // source deals the damage to each listed card still on the battlefield. A source
 // that has left deals it as it last existed (CR 608.2h).
-var S82OldB771DamageListedBody = game.SimpleDelayedBody("s82-old-b771/damage-listed-cards", s82OldB771DamageListed)
+var S82OldB771DamageListedBody = game.SimpleDelayedBody("s82-old-b771/damage-listed-cards", s82OldB771DamageListed).PinsCards(game.ZoneBattlefield)
 
 func s82OldB771DamageListed(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
@@ -37,14 +37,11 @@ func s82OldB771DamageListed(g *game.Game, item *game.StackItem) error {
 // 603.7 delayed trigger at the beginning of the end of combat step.
 func S82OldB771SawtoothTrigger() game.TriggeredAbility {
 	const label = "Sawtooth Ogre — it deals 1 damage to that creature at end of combat"
-	return On(game.EventBlock, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+	return PinBlockFoe(On(game.EventBlock, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 		return SkewerSlingerFoe(ev, source.InstanceID) != uuid.Nil
 	}, label, func(g *game.Game, item *game.StackItem) error {
-		if item.Trigger == nil {
-			return nil
-		}
-		foe := SkewerSlingerFoe(item.Trigger.Event, item.SourceCardID)
-		if foe == uuid.Nil {
+		foe, ok := BlockFoeHere(g, item)
+		if !ok {
 			return nil
 		}
 		return ScheduleDelayedTrigger{
@@ -53,7 +50,7 @@ func S82OldB771SawtoothTrigger() game.TriggeredAbility {
 			Cards: []uuid.UUID{foe},
 			Body:  S82OldB771DamageListedBody,
 		}.Apply(NewContext(g, item))
-	})
+	}))
 }
 
 // S82OldB771ExileTopThreeBlack is Spinning Darkness's "You may exile the top

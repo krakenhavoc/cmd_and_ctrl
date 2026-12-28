@@ -37,7 +37,9 @@ describe("notStartedText", () => {
   const v = view([seat("a", 0, { name: "Ann", is_host: true }), seat("b", 1)], { state: "lobby" });
 
   it("names the host everyone else is waiting for (#8797)", () => {
-    expect(notStartedText(v, "b")).toBe("Waiting for Ann to start.");
+    expect(notStartedText(v, "b")).toBe(
+      "Waiting for Ann to start. Once every deck has been in for a minute, you can start it from the lobby.",
+    );
     expect(notStartedText(v, null)).toBe("Waiting for Ann to start.");
   });
 

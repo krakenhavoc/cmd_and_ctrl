@@ -32,7 +32,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{
 			effects.Renew("{B}", "Put a +1/+1 counter on target creature.",
-				effects.TargetCreature("target creature"), effects.RenewCountersOnTarget(game.CounterPlusOne, 1)),
+				effects.Beneficial(effects.TargetCreature("target creature")), effects.RenewCountersOnTarget(game.CounterPlusOne, 1)),
 		},
 	})
 }

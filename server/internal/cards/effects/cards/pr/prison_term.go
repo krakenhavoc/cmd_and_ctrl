@@ -38,7 +38,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(effects.On(game.EventETB, effects.OpponentsCreatureEntered,
 				name+" — attach this Aura to that creature",
-				effects.AttachThisAuraToTheEnteredCreature),
+				effects.AttachThisToTheTriggeringCreature),
 				name+" — attach this Aura to the creature that entered?"),
 		},
 	})

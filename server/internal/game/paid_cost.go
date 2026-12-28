@@ -233,6 +233,18 @@ type PaidCost struct {
 	// a question nobody on this component asks.
 	Exiled []uuid.UUID `json:"exiled,omitempty"`
 
+	// ExiledPowers is the power each creature card the cost exiled from a
+	// graveyard had there as it was paid (#9535): those in Exiled, and the
+	// source of an exile-this cost (scavenge). Corpse Explosion's ruling:
+	// "Use the card's power as it last existed in the graveyard"
+	// (CR 608.2h). A `*` that counts graveyards is another number
+	// once the card is in exile, and again if a graveyard changes in
+	// response. Written by an activated ability's cost and a spell's
+	// additional cost; read through Context.ExiledCardPower and
+	// Context.ExiledSourcePower. A CR 707.10 copy keeps it. Additive: an older
+	// record has none, and its reader looks at the card where it is.
+	ExiledPowers []PaidExile `json:"exiledPowers,omitempty"`
+
 	// Processed is the cards a processing component (ExileCost.Processes:
 	// "Put a card … from exile into its owner's graveyard") moved, in the
 	// order paid, for an ability that reads "that card" (Jester's Scepter's
@@ -619,7 +631,7 @@ func (p PaidCost) IsZero() bool {
 		p.CountersRemoved == 0 && p.CountersAdded == 0 && p.LifePaid == 0 &&
 		p.Sacrificed == 0 && len(p.SacrificedObjects) == 0 && len(p.SacrificedMana) == 0 && len(p.AltCostObjects) == 0 &&
 		p.ReturnedAttacking == uuid.Nil && p.ReturnedBlocking == uuid.Nil && len(p.ReturnedObjects) == 0 && len(p.OptionalCosts) == 0 &&
-		len(p.TappedOthers) == 0 && len(p.UntappedOthers) == 0 && len(p.Chosen) == 0 && len(p.Exiled) == 0 && len(p.Milled) == 0 && len(p.ExiledObjects) == 0 && len(p.Delved) == 0 &&
+		len(p.TappedOthers) == 0 && len(p.UntappedOthers) == 0 && len(p.Chosen) == 0 && len(p.Exiled) == 0 && len(p.ExiledPowers) == 0 && len(p.Milled) == 0 && len(p.ExiledObjects) == 0 && len(p.Delved) == 0 &&
 		p.CostBranch == 0 && len(p.Discarded) == 0 && len(p.Beheld) == 0 && len(p.Convoked) == 0 &&
 		p.AssistedBy == uuid.Nil && p.AssistPaid == 0 && len(p.Rolled) == 0
 }
@@ -650,6 +662,9 @@ func clonePaidCost(p PaidCost) PaidCost {
 	}
 	if len(p.Exiled) > 0 {
 		out.Exiled = append([]uuid.UUID(nil), p.Exiled...)
+	}
+	if len(p.ExiledPowers) > 0 {
+		out.ExiledPowers = append([]PaidExile(nil), p.ExiledPowers...)
 	}
 	if len(p.Processed) > 0 {
 		out.Processed = append([]uuid.UUID(nil), p.Processed...)

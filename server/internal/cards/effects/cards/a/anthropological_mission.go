@@ -36,7 +36,7 @@ func anthropologicalMissionResolve(g *game.Game, item *game.StackItem) error {
 	if err := (effects.AddCounter{Target: item.SourceCardID, Kind: "quest", N: 1}).Apply(ctx); err != nil {
 		return err
 	}
-	if effects.TrekB5CountersOnThis(g, item.SourceCardID, "quest") >= 3 {
+	if effects.SourceCounters(ctx, "quest") >= 3 {
 		return effects.DrawCards{N: 1}.Apply(ctx)
 	}
 	return effects.LootOne(g, item, 1)

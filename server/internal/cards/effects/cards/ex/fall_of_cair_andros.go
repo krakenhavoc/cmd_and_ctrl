@@ -12,13 +12,10 @@ import (
 //	 noncombat damage, amass Orcs X, where X is that excess damage.
 //	 {7}{R}: This enchantment deals 7 damage to target creature."
 //
-// Magmatic Galleon's excess-damage reading (excess_damage.go) turned
-// into a number: the trigger is harvested as the damage lands, so the
-// excess is computed there and carried on the stack item's Params
-// (Kaervek's shape), and the effect amasses that many. One trigger per
-// creature dealt excess damage, not one per batch, because the text
-// names each creature ("a creature ... is dealt"). The activated
-// ability is a plain targeted 7 damage.
+// The trigger is one creature dealt damage by one source or several at once
+// (ThatMuchDamage, ADR 0108), so X is all the excess damage dealt to that
+// creature then, and two creatures dealt excess damage together are two
+// triggers. The activated ability is a plain targeted 7 damage.
 //
 // Deathtouch is read off the damaging source (excess_damage.go): one
 // point is lethal from it, so everything past the first is excess.
@@ -33,14 +30,13 @@ func init() {
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.ExcessNoncombatDamageToOpponentCreature(ev, source, g) > 0
 			},
-			Key: label,
-			Build: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {
-				item := game.NewTriggeredItem(source, label)
-				item.Params.Amount = effects.ExcessNoncombatDamageToOpponentCreature(ev, source, g)
-				return item
-			},
+			Key:        label,
+			AtBatchEnd: effects.ThatMuchDamage(),
 			Effect: func(g *game.Game, item *game.StackItem) error {
-				return effects.Amass{Subtype: "Orc", N: item.Params.Amount}.Apply(effects.NewContext(g, item))
+				if item.Trigger == nil {
+					return nil
+				}
+				return effects.Amass{Subtype: "Orc", N: item.Trigger.Event.ExcessDamage}.Apply(effects.NewContext(g, item))
 			},
 		}},
 		Activated: []effects.ActivatedAbility{{

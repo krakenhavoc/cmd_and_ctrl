@@ -80,9 +80,17 @@ describe("#1659 — the dock's targeting prompt shows the divided amount", () =>
     expect(lineOf(current())).toContain("divide 3 among up to 3 targets");
   });
 
+  // #9288: the card's text says what is divided, once it is there.
+  it("names what is divided, from the card's text", () => {
+    begin(card("Contagion", { legal_targets: { min: 1, max: 2, divide: { total: 2 } } }), "any");
+    const text = "Distribute two -2/-1 counters among one or two target creatures.";
+    const r = targetingRequest(get(targeting)!, null, { ...handlers(), divideText: text });
+    expect(lineOf(r)).toContain("divide 2 -2/-1 counters among up to 2 targets");
+  });
+
   // #8889: Verdurous Gearhulk divides +1/+1 counters, and was said to divide
   // damage. The clause carries only the number.
-  it("does not say what is divided", () => {
+  it("does not say what is divided without the card's text", () => {
     begin(
       card("Verdurous Gearhulk", { legal_targets: { min: 0, max: 0, divide: { total: 4 } } }),
       "creature",

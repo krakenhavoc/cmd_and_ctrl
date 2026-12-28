@@ -158,3 +158,38 @@ func TestAnotherHostLeavingPassesHostingOn(t *testing.T) {
 		t.Errorf("host = %s, want the next seat %s", meta.HostPlayerID, second.PlayerID)
 	}
 }
+
+// Any seat may leave before the start (#9528), and the seat opens again.
+func TestASeatThatDoesNotHostLeaves(t *testing.T) {
+	s := newTableStack(t)
+	table := s.mustCreate(t, s.admin(t), "the pod")
+	host := s.join(t, "", table.GameMeta, "Host")
+	bob := s.join(t, "", table.GameMeta, "Bob")
+	carolIdentity, carolID := s.signIn(t, "discord-7", "Carol")
+	carol := s.join(t, carolIdentity, table.GameMeta, "")
+
+	code, out := deleteSeat(t, s, bob.Token, table.ID, bob.PlayerID)
+	if code != http.StatusOK {
+		t.Fatalf("a guest leaving: %d", code)
+	}
+	if out.Session != nil {
+		t.Errorf("a guest was handed a session: %+v", out.Session)
+	}
+	code, out = deleteSeat(t, s, carol.Token, table.ID, carol.PlayerID)
+	if code != http.StatusOK || out.Session == nil {
+		t.Fatalf("a signed-in player leaving: %d, session %v", code, out.Session)
+	}
+	if p := mustValidate(t, s.auth, out.Session.Token); p.UserID != carolID || p.PlayerID != uuid.Nil {
+		t.Errorf("next session = %+v", p)
+	}
+	meta, _ := s.lobby.Get(table.ID)
+	if len(meta.Players) != 1 || meta.HostPlayerID != host.PlayerID {
+		t.Errorf("players = %+v, host %s, want the host alone", meta.Players, meta.HostPlayerID)
+	}
+	// Their old seat sessions are refused from now on (auth.WithSeatCheck).
+	for _, id := range []uuid.UUID{bob.PlayerID, carol.PlayerID} {
+		if !s.lobby.SeatRemoved(table.ID, id) {
+			t.Errorf("the old seat %s is not marked removed", id)
+		}
+	}
+}

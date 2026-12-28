@@ -52,18 +52,10 @@ func init() {
 					ctx := effects.NewContext(g, item)
 					greatest := effects.BnsB21GreatestManaValueLeft(g, item)
 					g.MarkReplacementAppliedThisTurnForEffect(&src, done)
-					cursor := effects.B25LastEventSeq(g)
-					if err := (effects.CreateToken{Template: effects.TokenCard("1/1 black and green Insect"), N: 1}).Apply(ctx); err != nil {
-						return err
-					}
-					for _, token := range effects.B27TokensCreatedByAfter(g, item.Controller, cursor) {
-						if greatest > 0 {
-							if err := (effects.AddCounter{Target: token, Kind: game.CounterPlusOne, N: greatest}).Apply(ctx); err != nil {
-								return err
-							}
-						}
-					}
-					return nil
+					return effects.CreateToken{
+						Template: effects.TokenCard("1/1 black and green Insect"), N: 1,
+						Then: effects.WithTheTokens{Card: "Amzu, Swarm's Hunger", Counters: greatest}.Then(ctx, item.Controller),
+					}.Apply(ctx)
 				})),
 				"Amzu, Swarm's Hunger — create a 1/1 black and green Insect token with +1/+1 counters?"),
 		},

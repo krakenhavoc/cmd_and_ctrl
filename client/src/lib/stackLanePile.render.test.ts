@@ -475,6 +475,17 @@ describe("the pile (ADR 0119 §1)", () => {
     expect(group?.querySelector(".counter-btn")).toBeNull();
   });
 
+  it("scrolls a long list of pending triggers, with every one still in it", () => {
+    const waiting = (n: number) =>
+      Array.from({ length: n }, (_, i) => ({ ...pendingTrigger, id: `pend-${i}` }));
+    const short = mountPile(gameView(three, { pending: waiting(8) }));
+    expect(short.q(".waiting ul")?.classList.contains("capped")).toBe(false);
+    cleanup();
+    const long = mountPile(gameView(three, { pending: waiting(150) }));
+    expect(long.q(".waiting ul")?.classList.contains("capped")).toBe(true);
+    expect(long.qa(".waiting-row")).toHaveLength(150);
+  });
+
   it("shrinks to its top card at 160px while the viewer chooses a target", () => {
     const p = mountPile(gameView(three, { pending: [pendingTrigger] }), {
       pile: { cardWidth: 270, shrunk: true },

@@ -48,7 +48,7 @@ func init() {
 			{
 				Label:   "+1: Until end of turn, up to one target creature gets +1/+1 and gains first strike, vigilance, and lifelink.",
 				Cost:    LoyaltyCost(1),
-				Targets: TargetCreature("up to one target creature").WithCount(0, 1),
+				Targets: Beneficial(TargetCreature("up to one target creature").WithCount(0, 1)),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					ctx := NewContext(g, item)
 					for _, t := range ctx.LegalTargets() {

@@ -12,9 +12,9 @@ import (
 //	 Whenever enchanted creature attacks, it deals 2 damage to any target."
 //
 // Songbirds' Blessing's attack watch on the enchanted creature with a target
-// chosen as the trigger goes on the stack. The damage is dealt by the enchanted
-// creature (the one the Aura is attached to as the ability resolves, CR 608.2h),
-// not by the Aura.
+// chosen as the trigger goes on the stack. The damage is dealt by the creature
+// that attacked, as it is or as it last was (CR 608.2h), not by the Aura or by a
+// creature the Aura has moved to since.
 //
 // No simplification.
 func init() {
@@ -29,13 +29,13 @@ func init() {
 				effects.WheneverEnchantedCreatureAttacks("Extra Arms — enchanted creature deals 2 damage to any target",
 					func(g *game.Game, item *game.StackItem) error {
 						ctx := effects.NewContext(g, item)
-						host, ok := effects.EnchantedCreatureAsItResolves(ctx)
-						if !ok {
+						if _, ok := ctx.TriggeringPermanent(); !ok {
 							return nil
 						}
+						attacker := ctx.Trigger().Object.Ref()
 						return g.DamageInstanceForEffect(func() error {
 							for _, t := range ctx.LegalTargets() {
-								if err := (effects.DealDamage{Source: host, Target: t.ID, Amount: 2}).Apply(ctx); err != nil {
+								if err := (effects.DealDamage{SourceObject: &attacker, Target: t.ID, Amount: 2}).Apply(ctx); err != nil {
 									return err
 								}
 							}

@@ -107,6 +107,9 @@ func miniaturizerSoospect(g *game.Game, item *game.StackItem) error {
 func MiniaturizerEquipmentCopy(t *game.Card) {
 	t.TypeLine = miniaturizerRetype(t.TypeLine)
 	for i := range t.Faces {
+		if t.Layout == game.LayoutPrepare && i > 0 {
+			break // a prepare spell takes no exception (CR 722.3c)
+		}
 		t.Faces[i].TypeLine = miniaturizerRetype(t.Faces[i].TypeLine)
 	}
 	key := game.GrantKey(miniaturizerGrant)

@@ -3079,7 +3079,8 @@ func autoTapPreview(c Config, w http.ResponseWriter, r *http.Request) error {
 		// the plan's pain budget, as ActivateCatalogAbility's auto-tap
 		// plans it (#7937), so the preview never lists a City of Brass
 		// the click then refuses.
-		spend = spend.WithLifeOwed(g.ActivationLifeOwed(p.PlayerID, cardID, price.Ability.Cost, xValue) + phyrexianLife)
+		lifeOwed := g.ActivationLifeOwed(p.PlayerID, cardID, price.Ability.Cost, xValue)
+		spend = spend.WithLifeOwed(lifeOwed + phyrexianLife)
 		// #1212: no source wish for an ability. "If mana from a
 		// Treasure was spent to activate this ability" (Forsworn
 		// Paladin, Jetmir's Fixer) is real printed text and is
@@ -3099,7 +3100,7 @@ func autoTapPreview(c Config, w http.ResponseWriter, r *http.Request) error {
 		// `cost` stays the printed string, as on the cast branch: the
 		// modifiers are generic, and plan / missing carry the total.
 		return writeAutoTapPreview(g, p.PlayerID, cost, xValue, excluded,
-			price.Ability.Cost.Mana, spend, 0, 0, 0, nil, xBest, nil, w)
+			price.Ability.Cost.Mana, spend, 0, 0, 0, lifeOwed, nil, xBest, nil, w)
 	}
 	// #696: the whole of the cast's price, from the engine's one
 	// pricer. The alternative cost claimed at announce, a granted
@@ -3147,7 +3148,8 @@ func autoTapPreview(c Config, w http.ResponseWriter, r *http.Request) error {
 	// paid in life, a target's life tax, the Phyrexian life claimed)
 	// comes off the plan's pain budget, as CastSpell's auto-tap plans it
 	// (tap71, #8664), read by the function castSpellLocked charges with.
-	spend = spend.WithLifeOwed(g.CastLifeOwed(p.PlayerID, card, params) + phyrexianLife)
+	lifeOwed := g.CastLifeOwed(p.PlayerID, card, params)
+	spend = spend.WithLifeOwed(lifeOwed + phyrexianLife)
 	// The cost string reported back is the one this cast PAYS, not
 	// the one in the card's corner — a flashed-back Think Twice reads
 	// "{2}{U}" and an airbent permanent reads "{2}". The commander tax
@@ -3196,7 +3198,7 @@ func autoTapPreview(c Config, w http.ResponseWriter, r *http.Request) error {
 		optionalBest = optionalBestViews(g.AutoTapLargestOptionalPayments(p.PlayerID, card, params, excluded, phyrexian))
 	}
 	return writeAutoTapPreview(g, p.PlayerID, cost, xValue, excluded,
-		price.Paid, spend, prefer, price.DelveBudget, price.LoyaltyBudget, xMax, xBest, optionalBest, w)
+		price.Paid, spend, prefer, price.DelveBudget, price.LoyaltyBudget, lifeOwed, xMax, xBest, optionalBest, w)
 }
 
 // optionalBestView is one optional cost's entry in the auto-tap
@@ -3515,6 +3517,7 @@ func writeAutoTapPreview(
 	prefer game.ManaSourceKinds,
 	delveBudget int,
 	loyaltyBudget int,
+	lifeOwed int,
 	xMax *int,
 	xBest *int,
 	optionalBest []optionalBestView,
@@ -3566,6 +3569,10 @@ func writeAutoTapPreview(
 		// for a cast whose permission grants none and on the ability
 		// branch.
 		LoyaltyBudget int `json:"loyalty_budget,omitempty"`
+		// LifeOwed is the life the announcement pays besides its mana and
+		// its Phyrexian symbols (#9403): what the Phyrexian picker leaves
+		// out of the life it may claim (CR 119.4).
+		LifeOwed int `json:"life_owed,omitempty"`
 		// XMax is the spell's printed "X can't be greater than
 		// <count>", read now for the caster (#2581) — the largest X
 		// the cast may announce. Absent for a card with no ceiling and
@@ -3586,7 +3593,7 @@ func writeAutoTapPreview(
 		// when the cast can't be funded even without it.
 		OptionalBest []optionalBestView `json:"optional_best,omitempty"`
 	}
-	body := response{OK: ok, Cost: costStr, DelveBudget: delveBudget, LoyaltyBudget: loyaltyBudget, XMax: xMax, XBest: xBest, OptionalBest: optionalBest}
+	body := response{OK: ok, Cost: costStr, DelveBudget: delveBudget, LoyaltyBudget: loyaltyBudget, LifeOwed: lifeOwed, XMax: xMax, XBest: xBest, OptionalBest: optionalBest}
 	if ok {
 		body.Plan = make([]string, len(plan))
 		body.Sources = make([]source, len(plan))
@@ -3805,12 +3812,13 @@ func startGame(c Config, w http.ResponseWriter, r *http.Request) error {
 	}
 	// Require that the caller be either an admin or a seated player
 	// in this game. Anyone else with a stray session cookie shouldn't
-	// be able to yank a game to "active".
+	// be able to yank a game to "active", and a spectator's session
+	// carries this game's ID too.
 	p, ok := auth.PrincipalFromContext(r.Context())
 	if !ok {
 		return httpError(http.StatusInternalServerError, "missing principal")
 	}
-	if !c.isAdmin(p) && p.GameID != id {
+	if !c.isAdmin(p) && (p.GameID != id || p.Role != auth.RolePlayer || p.PlayerID == uuid.Nil) {
 		return httpError(http.StatusForbidden, "not a seat in this game")
 	}
 	// ADR 0215 §3: {"without_held": true} is the host's confirm to start
@@ -5634,7 +5642,8 @@ func writeLobbyError(w http.ResponseWriter, err error) {
 		errors.Is(err, game.ErrArchenemyNotOffered), errors.Is(err, game.ErrBestOfFormat),
 		errors.Is(err, game.ErrTwoHeadedGiantNotOffered),
 		errors.Is(err, game.ErrEmperorNotOffered), errors.Is(err, game.ErrEmperorFormat),
-		errors.Is(err, game.ErrStarNotOffered), errors.Is(err, game.ErrStarFormat):
+		errors.Is(err, game.ErrStarNotOffered), errors.Is(err, game.ErrStarFormat),
+		errors.Is(err, game.ErrEmperorLayoutNotOffered), errors.Is(err, game.ErrEmperorLayout):
 		status = http.StatusBadRequest
 	case errors.Is(err, game.ErrStartingLifeLocked), errors.Is(err, game.ErrFreeMulliganLocked),
 		errors.Is(err, game.ErrPlanechaseLocked), errors.Is(err, game.ErrVanguardLocked), errors.Is(err, game.ErrRanksLocked), errors.Is(err, game.ErrArchenemyLocked),

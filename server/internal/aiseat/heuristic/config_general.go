@@ -91,6 +91,13 @@ type GeneralConfig struct {
 	// changes nothing. On in DefaultConfig; off in BaselineConfig and the
 	// arena's `heuristic-without:StarAware`.
 	StarAware bool
+	// EmperorSweepRange prices a wipe at a table with limited ranges of
+	// influence by what it can reach (emperor_range.go, #8523): CR 801.10
+	// spares every permanent whose controller is out of the caster's
+	// range, so it is no part of the wipe's price. Inert at every other
+	// table. On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:EmperorSweepRange`.
+	EmperorSweepRange bool
 	// TeamLosses, with TeamAware, prices what a move costs the bot's
 	// teammate as a cost to the bot (team_losses.go, data119): removal,
 	// damage, a "you may destroy", a harmful counter and a shrink until
@@ -267,7 +274,11 @@ type GeneralConfig struct {
 	// token a new source). It also declines a "you may pay" of the
 	// bot's own trigger once the stack holds optionalStackCap objects
 	// (#7049: Ulalek, Fused Atrocity's copies double the stack with
-	// each payment). On in DefaultConfig; off in BaselineConfig.
+	// each payment). And it accepts an opposing card's tap offer the bot
+	// has declined optionalLoopCap times this turn (#9254,
+	// tap_offer_loop.go): there the "no" is what goes round, with a
+	// Charismatic Conqueror on each side. On in DefaultConfig; off in
+	// BaselineConfig.
 	StopOptionalLoops bool
 	// StopTargetLoops prices a target pick of the bot's own below every
 	// other once the bot has picked that target for the same prompt
@@ -481,6 +492,16 @@ type GeneralConfig struct {
 	ConcedeLife int
 
 	ConcedeTurns int
+	// ConcedeOtherClocks lets the concede heuristic count a bot whose next
+	// hit loses to poison or commander damage, whatever its life
+	// (concede.go, #9306). On in DefaultConfig; off in BaselineConfig and
+	// the arena's `heuristic-without:ConcedeOtherClocks`.
+	ConcedeOtherClocks bool
+	// ConcedeSparesTeammate keeps a bot at a Two-Headed Giant table from
+	// conceding while its teammate is in the game, since the team leaves
+	// together (concede.go). On in DefaultConfig; off in BaselineConfig and
+	// the arena's `heuristic-without:ConcedeSparesTeammate`.
+	ConcedeSparesTeammate bool
 	// PriceLastingMarks prices a pick whose clause declares a lasting
 	// change (TargetPurpose.Lasting) as one that removes nothing: a harm
 	// (Bounty Board's bounty counter) at an opponent's permanent is worth
@@ -663,6 +684,8 @@ func generalDefaults(c *GeneralConfig) {
 	c.TeamRace = true
 	c.EmperorAware = true
 	c.StarAware = true
+	// #8523: and a wipe is priced by what its range reaches.
+	c.EmperorSweepRange = true
 	// data119: and the teammate's losses are the bot's.
 	c.TeamLosses = true
 	// #8643: and so are those its own triggers cause.
@@ -690,6 +713,10 @@ func generalDefaults(c *GeneralConfig) {
 	c.Concede = true
 	c.ConcedeLife = 3
 	c.ConcedeTurns = 3
+	// #9306: poison and commander damage lose the game too.
+	c.ConcedeOtherClocks = true
+	// A Two-Headed Giant concession is the teammate's loss too.
+	c.ConcedeSparesTeammate = true
 	// #7270: a free cast of an opponent's card is priced as the card.
 	c.CastSeesOpponentCards = true
 	// #7711: a spent enters row does not make an engine.
@@ -784,6 +811,7 @@ func generalBaseline(c *GeneralConfig) {
 	c.TeamRace = false
 	c.EmperorAware = false
 	c.StarAware = false
+	c.EmperorSweepRange = false
 	c.TeamLosses = false
 	c.TeamTriggerLosses = false
 	c.TeamMassGoad = false
@@ -805,4 +833,7 @@ func generalBaseline(c *GeneralConfig) {
 	c.StopCastLoops = false
 	c.StopActivationLoops = false
 	c.CountLastOpponentOnce = false
+	// #9306
+	c.ConcedeOtherClocks = false
+	c.ConcedeSparesTeammate = false
 }

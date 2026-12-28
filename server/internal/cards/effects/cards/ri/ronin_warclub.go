@@ -33,10 +33,8 @@ func init() {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && c.IsCreature()
 			},
-			Key: "Ronin Warclub — attach this Equipment to that creature",
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				return g.AttachSourceForEffect(item, game.TargetRef{Kind: game.TargetCard, ID: item.Trigger.Event.CardID})
-			},
+			Key:    "Ronin Warclub — attach this Equipment to that creature",
+			Effect: effects.AttachThisToTheTriggeringCreature,
 		}},
 		Activated: []effects.ActivatedAbility{effects.EquipAbility("{5}")},
 	})

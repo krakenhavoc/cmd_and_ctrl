@@ -35,7 +35,7 @@ func init() {
 			Label:        "{2}, {T}, Sacrifice this artifact: You gain 1 life for each counter on this artifact. Put its +1/+1 counters onto up to one target creature. Activate only as a sorcery.",
 			Cost:         effects.Plus(effects.ManaCost("{2}"), effects.TapCost(), effects.SacrificeThis()),
 			SorcerySpeed: true,
-			Targets:      effects.TargetCreature("up to one target creature").WithCount(0, 1),
+			Targets:      effects.Beneficial(effects.TargetCreature("up to one target creature").WithCount(0, 1)),
 			Purpose:      game.Purpose{LifeGain: 1},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				info, ok := g.LastKnownPermanentForEffect(item.SourceCardID)

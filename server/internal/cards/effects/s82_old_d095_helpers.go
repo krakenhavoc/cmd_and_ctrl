@@ -35,11 +35,8 @@ func OldD095DurkwoodTrackerFight(g *game.Game, item *game.StackItem) error {
 // pair with the source as the attacker (Evil Eye of Urborg): the blocker named
 // by the event, if it is still on the battlefield.
 func OldD095DestroyTheBlocker(g *game.Game, item *game.StackItem) error {
-	if item == nil || item.Trigger == nil {
-		return nil
-	}
-	foe := item.Trigger.Event.CardID
-	if !OnBattlefield(g, foe) {
+	foe, ok := TriggeringPermanentHere(g, item)
+	if !ok {
 		return nil
 	}
 	return NothingIfGone(DestroyTarget{Target: foe}.Apply(NewContext(g, item)))

@@ -20,8 +20,9 @@ import (
 // activated; only a CR 602 activation emits EventActivateAbility, so a mana
 // ability never reaches it) with Rings of Brighthearth's optional payment: the
 // {1} is a resolution-time MayPay, and on payment the activation named by the
-// triggering event, still on the stack beneath the trigger, is copied under
-// the Bracers' controller with the new-targets offer (CR 707.10c). The
+// triggering event is copied under the Bracers' controller with the
+// new-targets offer (CR 707.10c), from last-known information if it was
+// countered in response (CR 608.2h). The
 // equipped creature has haste through the attached-grant static.
 //
 // As with Illusionist's Bracers, an ability whose cost took the creature or the
@@ -66,5 +67,6 @@ var battlemagesBracersPaid = effects.PayUnlessBranches("pay-unless/battlemages-b
 			ItemID:           ctx.Trigger().Event.StackItemID,
 			Controller:       ctx.Controller(),
 			ChooseNewTargets: true,
+			FromLastKnown:    true,
 		}.Apply(ctx)
 	}, nil)

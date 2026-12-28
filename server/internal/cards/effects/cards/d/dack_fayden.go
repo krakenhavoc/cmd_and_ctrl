@@ -1,8 +1,6 @@
 package cardsd
 
 import (
-	"slices"
-
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -116,17 +114,26 @@ func dackFaydenEmblemRecord(ev game.Event, source *game.Card, _ game.Characteris
 	return item
 }
 
-// dackFaydenEmblemSteal takes control of those permanents, through the
-// trigger's event (the spell), leaving one that has since become a new object.
+// dackFaydenEmblemSteal takes control of those permanents: the ones the spell
+// targeted as it was cast, which is what triggered the emblem (CR 608.2k), even
+// if the spell has been given new targets since. One that has left the
+// battlefield is not taken, nor is the new object its card came back as.
 func dackFaydenEmblemSteal(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
-	for _, id := range dackFaydenSpellPermanentTargets(g, item.Trigger.Event.CardID) {
-		if slices.ContainsFunc(item.Payload, func(t game.TargetRef) bool {
-			return t.ID == id && t.Epoch != g.ObjectEpochForEffect(id)
-		}) {
+	taken := ctx.Payload()
+	if len(taken) == 0 {
+		// A restore point from before the record: the spell's targets now.
+		for _, id := range dackFaydenSpellPermanentTargets(g, item.Trigger.Event.CardID) {
+			if ref, ok := g.PermanentRefForEffect(id); ok {
+				taken = append(taken, game.PayloadObjectRef(ref))
+			}
+		}
+	}
+	for _, t := range taken {
+		if !effects.OnBattlefield(g, t.ID) || g.ObjectEpochForEffect(t.ID) != t.Epoch {
 			continue
 		}
-		if err := (effects.GainControl{Target: id, Controller: item.Controller, Duration: game.IndefiniteDuration(),
+		if err := (effects.GainControl{Target: t.ID, Controller: item.Controller, Duration: game.IndefiniteDuration(),
 			Label: "Dack Fayden emblem — gain control (no stated duration)"}).Apply(ctx); err != nil {
 			return err
 		}

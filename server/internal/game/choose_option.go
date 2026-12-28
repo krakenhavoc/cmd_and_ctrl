@@ -145,7 +145,16 @@ func chooseOptionAsEntersAnswered(g *Game, r OptionPicked) error {
 // Caller must hold g.mu.
 func (g *Game) setChosenOptionLocked(source, chooser uuid.UUID, option string) error {
 	if i := findCardOnBattlefield(g, source); i >= 0 {
-		g.Battlefield.Cards[i].ChosenOption = option
+		// #9427: a word that chooses a size is not a designation. The form is
+		// written onto the copiable values (entry_form.go), and no word is
+		// kept, so the gated rows a permanent saved before that answers to
+		// stay off.
+		if f, ok := g.entryFormChosenLocked(source, option); ok {
+			g.BecomeEntryFormForEffect(source, f)
+			g.Battlefield.Cards[i].ChosenOption = ""
+		} else {
+			g.Battlefield.Cards[i].ChosenOption = option
+		}
 	}
 	g.EmitEvent(Event{
 		Kind:   EventOptionChosen,

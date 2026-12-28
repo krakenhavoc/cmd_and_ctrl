@@ -8,9 +8,8 @@ func init() {
 		OracleID: "1b9df437-6988-4ddc-80c4-893e11076067", Name: "Charmbreaker Devils", Completeness: CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			AtYourUpkeep("Charmbreaker Devils — return a random instant or sorcery", ReturnRandomInstantOrSorceryFromYourGraveyard),
-			On(game.EventCast, YouCast(Or(Instant(), Sorcery())), "Charmbreaker Devils — +4/+0", func(g *game.Game, item *game.StackItem) error {
-				return BoostUntilEOT{Target: item.SourceCardID, Power: 4, Label: "Charmbreaker Devils — +4/+0"}.Apply(NewContext(g, item))
-			}),
+			On(game.EventCast, YouCast(Or(Instant(), Sorcery())), "Charmbreaker Devils — +4/+0",
+				Do(ThisGetsUntilEOT{Power: 4, Label: "Charmbreaker Devils — +4/+0"})),
 		},
 	})
 }

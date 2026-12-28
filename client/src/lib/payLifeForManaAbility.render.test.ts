@@ -64,6 +64,17 @@ describe("ManaAbilityMenu — Pay life for {B}… on a mana ability", () => {
     expect(onActivate).toHaveBeenCalledWith(1, undefined);
   });
 
+  // #9403: at 3 life an ability that already costs 2 leaves 1.
+  it("leaves out the life the ability itself costs", () => {
+    const { container } = render(ManaAbilityMenu, {
+      abilities: [filter({ life_cost: 2 })],
+      tapped: false,
+      onActivate: () => {},
+      payerLife: 3,
+    });
+    expect(lifeRows(container)).toHaveLength(0);
+  });
+
   it("offers a row per count, bounded by the life total (CR 119.4)", () => {
     const two = filter({ mana_cost: "{B}{B}", phyrexian_symbols: 2, phyrexian_granted: 2 });
     const rich = render(ManaAbilityMenu, {

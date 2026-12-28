@@ -194,3 +194,13 @@ game, and the focus-deferral rule buys the speed without costing keyboard naviga
 
 - **While the player is part-way through a choice of their own, Space and T do nothing** and say "Finish or cancel the open choice first". That is a request they can back out of: targets, the mana prompt, a selected attacker or blocker, or a sheet that holds plays (`flowOpen` in `lib/dock.ts`). The dock has replaced next and End turn there, and the keys still pressed them, so a cast in progress lost the turn.
 - **With an attack to send, Space sends it**, though the server offers no pass while a creature must attack. With nothing chosen it sends the pass its button sends, and the server's refusal names the creature.
+
+## Amendment: G goes from area to area (#9510)
+
+2026-12-28. From a card in hand an opponent was some fifty Tabs away, and the only heading at the table was the game ID.
+
+- **`G` moves the focus to the next area of the table and `Shift+G` to the previous one**, in the page's order: the opponents, your board, your hand, the actions, and round again (`lib/tableAreas.ts`). They are views, so a spectator has them too. Not `F6`, the usual key for this, because no default is a function key.
+- **The focus lands on the area itself**, whose name is read out, and Tab goes on to its first control. While a player can be picked, as a target or for an attack, it lands on that player, so Enter picks them.
+- **Only the key moves the focus.** A prompt that opens still never does it, except where ADR 0111 §1 says so.
+- Each area is a named region with a heading of the same name for a screen reader. Skip links were the alternative: they would add a stop for every area to a page that already has too many, and be reachable only from its top.
+- **`H` and `B` say what they did** ("Hold on", "Bluff off"), and so does a hold that ends by itself (#9509). `Shift+P` is as ADR 0143 left it.

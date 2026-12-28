@@ -16,7 +16,8 @@ import (
 //	 step."
 //
 // Saheeli, the Sun's Brilliance's shape aimed at a creature card in the
-// graveyard: the copy is made from the card's copiable values, with
+// graveyard: the copy is made from the card as it is there (a Clone that
+// died as a Dragon is copied as Clone, CR 400.7), with
 // Artifact added to its types as part of the copy (CR 707.9b); haste is an
 // indefinite grant on the token and the sacrifice is one delayed trigger
 // on the tokens made (CR 603.7). The target is checked again as the
@@ -43,6 +44,7 @@ func init() {
 				return effects.CreateTokenCopiesTogether{
 					Controller: item.Controller,
 					Copies:     []uuid.UUID{id},
+					AsCard:     true,
 					Except:     effects.TokenCopyIsAlsoAnArtifact,
 					Then:       ctx.ItemTail(feldonRest),
 				}.Apply(ctx)

@@ -40,10 +40,10 @@ func init() {
 				effects.WhenThisIsTurnedFaceUp("Concealed Weapon — attach it to target creature you control",
 					func(g *game.Game, item *game.StackItem) error {
 						host := effects.FirstLegalBattlefieldTarget(effects.NewContext(g, item))
-						if host == uuid.Nil || !effects.SourceIsStillThisPermanent(g, item) {
+						if host == uuid.Nil {
 							return nil
 						}
-						return g.AttachForEffect(item.SourceCardID, game.TargetRef{Kind: game.TargetCard, ID: host})
+						return effects.AttachSourceTo(g, item, host)
 					}),
 				effects.TargetCreature("target creature you control", effects.YouControl())),
 		},

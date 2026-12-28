@@ -33,11 +33,8 @@ func init() {
 			effects.On(game.EventBecomesBlocked, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return source.IsAttachedTo(ev.CardID)
 			}, name+" — enchanted creature gets +4/+0 and gains trample until end of turn", func(g *game.Game, item *game.StackItem) error {
-				if item.Trigger == nil {
-					return nil
-				}
-				id := item.Trigger.Event.CardID
-				if !effects.OnBattlefield(g, id) {
+				id, ok := effects.TriggeringPermanentHere(g, item)
+				if !ok {
 					return nil
 				}
 				ctx := effects.NewContext(g, item)

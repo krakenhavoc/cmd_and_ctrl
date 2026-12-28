@@ -1,8 +1,6 @@
 package effects
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
@@ -51,7 +49,7 @@ func init() {
 			Key:     "Hammer of Nazahn — attach that Equipment to target creature you control",
 			Targets: TargetCreature("target creature you control", YouControl()),
 			Effect: func(g *game.Game, item *game.StackItem) error {
-				return HammerOfNazahnAttachEnteringEquipment(g, item, item.Trigger.Event.CardID)
+				return HammerOfNazahnAttachEnteringEquipment(g, item)
 			},
 			OptionalPrompt: &game.TriggerOptionalPrompt{
 				Question: "Hammer of Nazahn — attach that Equipment to target creature you control?",
@@ -63,7 +61,11 @@ func init() {
 	})
 }
 
-func HammerOfNazahnAttachEnteringEquipment(g *game.Game, item *game.StackItem, entering uuid.UUID) error {
+func HammerOfNazahnAttachEnteringEquipment(g *game.Game, item *game.StackItem) error {
+	entering, ok := TriggeringObjectStillHere(g, item)
+	if !ok {
+		return nil
+	}
 	ctx := NewContext(g, item)
 	for _, t := range ctx.LegalTargets() {
 		if t.Kind != game.TargetCard {

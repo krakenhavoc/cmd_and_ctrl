@@ -589,7 +589,7 @@ func sameObservation(a, b observation) bool {
 // the PASS ("an effect defined this object's P/T"), not a
 // characteristic of the object, and applyRaw — the probe's whole
 // instruction — never writes it. Comparing it would answer CR 613.8a
-// with bookkeeping.
+// with bookkeeping. AbilitiesRemovedAt is absent for the same reason.
 func sameCharacteristic(a, b Characteristic) bool {
 	return a.Power == b.Power &&
 		a.Toughness == b.Toughness &&

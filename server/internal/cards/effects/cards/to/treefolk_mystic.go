@@ -20,21 +20,18 @@ func init() {
 		Name:         "Treefolk Mystic",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventBlock, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			effects.PinBlockFoe(effects.On(game.EventBlock, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return effects.SkewerSlingerFoe(ev, source.InstanceID) != uuid.Nil
 			}, "Treefolk Mystic — destroy all Auras attached to that creature",
 				func(g *game.Game, item *game.StackItem) error {
-					if item.Trigger == nil {
-						return nil
-					}
-					foe := effects.SkewerSlingerFoe(item.Trigger.Event, item.SourceCardID)
-					if foe == uuid.Nil {
+					foe, ok := effects.BlockFoeHere(g, item)
+					if !ok {
 						return nil
 					}
 					return effects.DestroyAllMatching{Match: func(_ *game.Game, _ uuid.UUID, c game.Card) bool {
 						return c.IsAura() && c.AttachedTo.Kind == game.TargetCard && c.AttachedTo.ID == foe
 					}}.Apply(effects.NewContext(g, item))
-				}),
+				})),
 		},
 	})
 }

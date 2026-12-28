@@ -345,6 +345,12 @@ type PermanentConfig struct {
 	// (flicker_loss.go, #8223). Off (the baseline), Cloudshift reset a
 	// creature's counters for nothing.
 	OwnFlickerChargesLoss bool
+	// OwnFlickerResetsLoyalty prices a declared flicker of the bot's own
+	// planeswalker by the loyalty it comes back with (CR 306.5b): a cost
+	// above its printed loyalty, a gain below it (flicker_loss.go,
+	// #8223). Off (the baseline and
+	// `heuristic-without:OwnFlickerResetsLoyalty`) loyalty is not counted.
+	OwnFlickerResetsLoyalty bool
 	// RememberEnterPayoffs reads a returning graveyard creature's
 	// declared creature_enters damage (Witty Roastmaster, #6923) from
 	// the rows the policy saw on a card of the same name earlier in the
@@ -446,6 +452,13 @@ type PermanentConfig struct {
 	// creature, over and above its stats: a card on the board is an
 	// ability the stat line does not show, where a token is just a body.
 	DevourPermanent float64
+	// DevourCountsCounterRows adds, to what a devoured creature's counters
+	// buy, the tokens the devourer's own upkeep row makes for each of them
+	// (Mycoloth's Saprolings), less the chance it dies first
+	// (devour_counter_rows.go, #9419). Off (the baseline and the arena's
+	// `heuristic-without:DevourCountsCounterRows`) a counter is a point of
+	// power and of toughness.
+	DevourCountsCounterRows bool
 	// SpendDoomedLoyalty gives a minus ability back the share of its
 	// loyalty cost that the opponents' next swing would take with the game
 	// (doomed_loyalty.go, #7620). On in DefaultConfig; off in
@@ -605,6 +618,7 @@ func permanentDefaults(c *PermanentConfig) {
 	c.FlickerChargesEquipment = true
 	// #8223: and its counters and Auras.
 	c.OwnFlickerChargesLoss = true
+	c.OwnFlickerResetsLoyalty = true
 	c.RememberEnterPayoffs = true
 	// #7081: Grist's −2 by what it destroys less what it sacrifices.
 	c.PriceRowSacrificePayoffs = true
@@ -637,6 +651,8 @@ func permanentDefaults(c *PermanentConfig) {
 	c.PriceIdleCrew = true
 	c.DevourCommander = 10.0
 	c.DevourPermanent = 0.25
+	// #9419: Mycoloth's counters make Saprolings.
+	c.DevourCountsCounterRows = true
 	c.SacrificeDyingAnyway = true
 	// #6850: and certainly when an exile is taking it.
 	c.SacrificeExiledAnyway = true
@@ -722,6 +738,7 @@ func permanentBaseline(c *PermanentConfig) {
 	c.OwnFlickersPriced = false
 	c.FlickerChargesEquipment = false
 	c.OwnFlickerChargesLoss = false
+	c.OwnFlickerResetsLoyalty = false
 	c.RememberEnterPayoffs = false
 	c.PriceRowSacrificePayoffs = false
 	c.SacrificePayoffReadsLeftSource = false

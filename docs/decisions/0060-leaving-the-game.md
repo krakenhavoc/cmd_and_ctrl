@@ -966,3 +966,23 @@ the later opponents' questions with them, and the caster's lands.
 - **The gate is unchanged.** The action runs only when the object behind the
   question is still in the game under another player, so the departed
   player's own spells and permanents still finish nothing (CR 800.4a).
+
+## Amendment — 2026-12-28: a pick closes when the hand it is made from leaves (#9497)
+
+**Status:** Accepted · 2026-12-28 · S70 — Public beta: a table strangers can find
+**Issue:** [#9497](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9497)
+
+A survivor's prompt can be about the departed player's cards. The prune in
+`leaveGameObjectsLocked` only knew the prompts that carry the choose-cards
+payload, so a Thoughtseize pick stayed open with nothing left to pick, and
+the table waited for an answer nobody could give.
+
+| Kind | When the cards it lists leave | What the rest of the card is told |
+|---|---|---|
+| `discard_from_hand` | trimmed; closed when none is left | Nothing: it has no continuation. |
+| `revealed_hand_pick` | trimmed; closed when none is left | Nothing was chosen (`dropDefault`). |
+| `legend_rule` | trimmed; closed when fewer than two are left | Nothing: the state check asks again if two still share a name. |
+
+A `revealed_hand_pick` whose chooser leaves, and which nobody inherits, now
+runs the same continuation, behind the same gate as every other
+`dropDefault`.

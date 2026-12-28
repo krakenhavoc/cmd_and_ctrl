@@ -45,19 +45,18 @@ func init() {
 			}),
 			effects.WheneverThisAttacks("Twenty-Toed Toad — you win the game with twenty counters or twenty cards in hand", func(g *game.Game, item *game.StackItem) error {
 				// CR 608.2h: a Toad that has left is read as it last
-				// existed on the battlefield.
-				held := g.LastKnownCountersForEffect(item.SourceCardID)
-				if c, ok := g.LookupCardForEffect(item.SourceCardID); ok && effects.OnBattlefield(g, item.SourceCardID) {
-					held = c.Counters
-				}
+				// existed on the battlefield, even when its card is back.
+				ctx := effects.NewContext(g, item)
 				counters := 0
-				for _, n := range held {
-					counters += n
+				if toad, ok := ctx.SourcePermanent(); ok {
+					for _, n := range toad.Counters {
+						counters += n
+					}
 				}
 				if counters < 20 && effects.B14HandSize(g, item.Controller) < 20 {
 					return nil
 				}
-				return effects.WinTheGame{Player: item.Controller}.Apply(effects.NewContext(g, item))
+				return effects.WinTheGame{Player: item.Controller}.Apply(ctx)
 			}),
 		},
 	})

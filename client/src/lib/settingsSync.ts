@@ -73,6 +73,7 @@ import { normalizeSeen, unionSeen, type SeenMap } from "./hints/seen";
 import {
   applySyncedCopy,
   canonicalJSON,
+  followingStored,
   settings,
   syncedPaths,
   syncedSubset,
@@ -421,7 +422,8 @@ export function installSettingsSync(): () => void {
   teardown.push(session.subscribe(onSession));
   teardown.push(
     settings.subscribe(() => {
-      if (!applying) schedule();
+      // A change followed from another tab is that tab's to upload.
+      if (!applying && !followingStored()) schedule();
     }),
   );
   if (typeof window !== "undefined") {

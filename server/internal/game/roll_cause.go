@@ -33,7 +33,9 @@ import (
 //     remembered here, in Game.lastKnownAbilities, as its on-disk mirror,
 //     so the record holds no func and a restore rebuilds it from its
 //     catalog row the way a live stack item is rebuilt. Visit abilities
-//     are remembered as they leave the stack (resolved or countered).
+//     are remembered as they leave the stack (resolved or countered), and
+//     every other ability as it is countered, for "copy that ability"
+//     (CopyLastKnownAbilityForEffect, #9429).
 //   - Event.RollSeq on EventRollToVisit and EventVisitAttraction: the Seq
 //     of the EventRollDie of that roll, so "each visit ability that
 //     triggered from that roll" is the visit items whose triggering event
@@ -107,8 +109,11 @@ func (g *Game) rememberAbilityLocked(item *StackItem) {
 }
 
 // rememberLeavingVisitLocked records a visit ability (CR 702.159a) as it
-// leaves the stack, resolved or countered: one triggered from a roll to
-// visit (Event.RollSeq set) by the Attraction it is printed on.
+// leaves the stack by resolving: one triggered from a roll to visit
+// (Event.RollSeq set) by the Attraction it is printed on. No other ability
+// needs a record there: an effect that copies "that ability" is above it on
+// the stack, and any question it asks holds the table until it is answered.
+// counterAbilityLocked records every ability.
 //
 // Caller must hold g.mu.
 func (g *Game) rememberLeavingVisitLocked(item *StackItem) {
@@ -201,16 +206,7 @@ func (g *Game) CopyRollCauseForEffect(roll Event, controller uuid.UUID) int {
 //
 // Caller must hold g.mu.
 func (g *Game) copyAbilityOrLastKnownLocked(itemID, controller uuid.UUID) bool {
-	if _, ok := g.stackAbilityLocked(itemID); ok {
-		return g.CopyAbilityForEffect(itemID, controller, true) == nil
-	}
-	item, ok := g.lastKnownAbilityLocked(itemID)
-	if !ok || item.Uncopyable {
-		return false
-	}
-	src := g.abilitySourceCardLocked(item)
-	g.offerCopyTargetsLocked(src, item, controller, item.targetSpec, true, nil)
-	return true
+	return g.CopyLastKnownAbilityForEffect(itemID, controller, true) == nil
 }
 
 // visitsFromRollLocked is the visit abilities that triggered from the roll

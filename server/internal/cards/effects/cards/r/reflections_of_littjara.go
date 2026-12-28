@@ -14,8 +14,9 @@ import (
 //
 // The type is a CR 614.12 as-enters choice stamped on the permanent
 // (Card.NamedTribe, Banner of Kinship's shape). The cast trigger is
-// Echoes of Eternity's: a CopySpell of the spell that triggered it, with
-// the new-targets choice offered (CR 707.10c). "A spell of the chosen
+// Echoes of Eternity's: a CopySpell of the spell that triggered it. The
+// card doesn't say new targets may be chosen, so the copy keeps the
+// spell's (CR 707.10, CR 707.10c). "A spell of the chosen
 // type" is the creature type on the spell as cast, so a changeling and
 // a kindred spell of the type count. The copy is not cast, so it does
 // not trigger the Reflections again.
@@ -40,7 +41,7 @@ func init() {
 				return ok && c.HasSubtype(source.NamedTribe)
 			}, "Reflections of Littjara — copy that spell", func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
-				return effects.CopySpell{StackID: ctx.Trigger().Event.CardID, ChooseNewTargets: true, FromLastKnown: true}.Apply(ctx)
+				return effects.CopySpell{StackID: ctx.Trigger().Event.CardID, FromLastKnown: true}.Apply(ctx)
 			}),
 		},
 	})

@@ -18,8 +18,7 @@ import (
 // zone: on the battlefield it counts the creature cards in its owner's
 // graveyard, and in the graveyard it leaves itself out ("other"). Scavenge is
 // the keyword (scavenge.go): its cost exiles the card, and "this card's
-// power" is read off the card in exile as the ability resolves, where the
-// same ability counts the creature cards still in the graveyard.
+// power" is the one it had in the graveyard as the cost was paid.
 //
 // No simplification.
 func init() {

@@ -822,7 +822,8 @@ type GameSnapshot struct {
 	// LastKnownAbilities is Game.lastKnownAbilities (S82 gap11 k016,
 	// roll_cause.go), sorted by item ID. Additive within the version: a
 	// file without it restores no record, so a restored Goblin
-	// Blastronauts copies only what is still on the stack.
+	// Blastronauts, or "copy that ability", copies only what is still on
+	// the stack.
 	LastKnownAbilities []lastKnownAbilitySnapshot `json:"lastKnownAbilities,omitempty"`
 
 	// Resolving is the stack item whose resolution is in flight, as

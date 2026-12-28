@@ -33,13 +33,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			WheneverYouCast(Noncreature(), "Black Bolt, Inhuman King — +2/+2 until end of turn",
-				func(g *game.Game, item *game.StackItem) error {
-					if !OnBattlefield(g, item.SourceCardID) {
-						return nil
-					}
-					return BoostUntilEOT{Target: item.SourceCardID, Power: 2, Toughness: 2,
-						Label: "Black Bolt, Inhuman King — +2/+2 until end of turn"}.Apply(NewContext(g, item))
-				}),
+				Do(ThisGetsUntilEOT{Power: 2, Toughness: 2, Label: "Black Bolt, Inhuman King — +2/+2 until end of turn"})),
 			Targeting(
 				On(game.EventBecomesTarget, BlackBoltTargetedByAnOpponent,
 					"Black Bolt, Inhuman King — Lethal Voice: destroy target nonland permanent that player controls",

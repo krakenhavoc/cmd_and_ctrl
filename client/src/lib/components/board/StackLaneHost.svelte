@@ -554,7 +554,12 @@
                hover. -->
           <p
             class="summary"
-            title={model.top && model.top.text !== model.top.name ? model.top.text : undefined}
+            class:batches={!model.top && model.waitingLine !== ""}
+            title={model.top
+              ? model.top.text !== model.top.name
+                ? model.top.text
+                : undefined
+              : model.waitingLine || undefined}
           >
             {model.summary}
           </p>
@@ -564,7 +569,7 @@
              prompts can see that there are forty. With nothing on the
              stack it is the summary itself. -->
         {#if model.top && model.waitingLine}
-          <p class="waiting" data-stack-waiting>{model.waitingLine}</p>
+          <p class="waiting" title={model.waitingLine} data-stack-waiting>{model.waitingLine}</p>
         {/if}
         <Body {model} {controls} styleName={style} pile={pileSizing} />
       </section>
@@ -643,6 +648,18 @@
   }
   .lane-host[data-stack-style="pile"] .summary {
     font-size: 12.5px;
+  }
+  /* The waiting line has a clause per batch, so a big board's could be
+     taller than the card. The pending rows list every trigger, and the
+     title has the whole line. */
+  .lane-host[data-stack-style="pile"] .summary.batches,
+  .lane-host[data-stack-style="pile"] .waiting {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 6;
+    line-clamp: 6;
+    overflow: hidden;
+    flex: 0 0 auto;
   }
   /* #3429: a placed lane leaves its anchor for the saved spot, which the
      script sets as left and top. The centred styles come in to a width

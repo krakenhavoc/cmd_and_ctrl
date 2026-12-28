@@ -18,15 +18,22 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // is worth is that chance times the value less what it gives up itself.
 // The Equipment it drops is own_flicker_equipment.go's (#8372) and is not
 // charged again here.
+//
+// A planeswalker enters with its printed loyalty (CR 306.5b), so a flicker
+// costs it the loyalty above that and gives back the loyalty below it
+// (Config.OwnFlickerResetsLoyalty).
 
 // flickerObjectLoss is what the bot's own permanent c loses for good in a
-// flicker; zero with the switch off. It is negative for a creature that
+// flicker; zero with both switches off. It is negative for a creature that
 // sheds more -1/-1 counters than it loses +1/+1 counters.
 func (p *Policy) flickerObjectLoss(st *state, c *protocol.CardView) float64 {
-	if !p.cfg.OwnFlickerChargesLoss || c == nil || c.Controller != st.me {
+	if c == nil || c.Controller != st.me {
 		return 0
 	}
-	var v float64
+	v := p.flickerLoyaltyLoss(st, c)
+	if !p.cfg.OwnFlickerChargesLoss {
+		return v
+	}
 	plus, minus := c.Counters["+1/+1"], c.Counters["-1/-1"]
 	// The toughness it comes back with: marked damage is gone too, and so
 	// is what an attachment that falls off was granting.
@@ -48,6 +55,16 @@ func (p *Policy) flickerObjectLoss(st *state, c *protocol.CardView) float64 {
 		return v + st.permanentValue(c)
 	}
 	return v + (st.w.Power+st.w.Toughness)*float64(plus-minus)
+}
+
+// flickerLoyaltyLoss is the loyalty the bot's planeswalker c loses in a
+// flicker, negative when it comes back with more; zero with the switch off
+// and for a card that enters with no printed loyalty.
+func (p *Policy) flickerLoyaltyLoss(st *state, c *protocol.CardView) float64 {
+	if !p.cfg.OwnFlickerResetsLoyalty || c.StartingLoyalty <= 0 || !isType(c, "planeswalker") {
+		return 0
+	}
+	return -st.w.loyaltyChange(c, c.StartingLoyalty-c.Counters["loyalty"])
 }
 
 // attachedTo is every permanent attached to c, in the battlefield's order,

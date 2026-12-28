@@ -19,9 +19,9 @@ import (
 // Absorbing Man's trigger (BecomeCopy with CopyUntilYourNextTurn, CR 611.2b)
 // aimed at Angel of Serenity's two zones, with Lazav's copy of a card in a
 // graveyard. The "except" clause is an overwrite, not an "in addition":
-// the copy's card types become exactly Creature (SetCardTypes drops the
-// subtypes that went with the old types), then he is a legendary Human
-// Mercenary Villain under his own name. Power and toughness are the copied
+// the copy's card types and subtypes become exactly those of a Human
+// Mercenary Villain creature (SetTypesAndSubtypes), legendary and under his
+// own name. Power and toughness are the copied
 // creature's. "Up to one", so no target changes nothing.
 //
 // No simplification.
@@ -66,9 +66,6 @@ func mshA8TaskmasterCopy(g *game.Game, item *game.StackItem) error {
 // Human Mercenary Villain creature.
 func mshA8TaskmasterExcept(v *game.PrintedValues) {
 	v.SetName("Taskmaster, Mercenary Mimic")
-	v.SetCardTypes("Creature")
+	v.SetTypesAndSubtypes([]string{"Creature"}, "Human", "Mercenary", "Villain")
 	v.AddSupertype("Legendary")
-	v.AddSubtype("Human")
-	v.AddSubtype("Mercenary")
-	v.AddSubtype("Villain")
 }

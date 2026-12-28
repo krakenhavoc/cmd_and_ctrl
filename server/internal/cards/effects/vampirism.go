@@ -20,7 +20,7 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 // state-based action has put it in the graveyard.
 //
 // The enters trigger schedules Foxfire's delayed draw (CR 603.7) at the
-// next upkeep, whoever's turn it is; it is scheduled even if the Aura has
+// next turn's upkeep, whoever's turn it is; it is scheduled even if the Aura has
 // gone by the time the trigger resolves.
 //
 // No simplification.
@@ -34,9 +34,10 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			WhenThisEnters("Vampirism — draw a card at the beginning of the next turn's upkeep", func(g *game.Game, item *game.StackItem) error {
 				return ScheduleDelayedTrigger{
-					At:    game.StepUpkeep,
-					Label: "Vampirism — draw a card",
-					Body:  DrawOneBody,
+					At:            game.StepUpkeep,
+					AfterThisTurn: true,
+					Label:         "Vampirism — draw a card",
+					Body:          DrawOneBody,
 				}.Apply(NewContext(g, item))
 			}),
 		},

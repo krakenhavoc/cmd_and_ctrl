@@ -93,8 +93,7 @@ func shelobCopyAsFood(g *game.Game, item *game.StackItem) error {
 		return nil
 	}
 	v := game.PrintedValues{TypeLine: tmpl.TypeLine, GrantedAbilities: tmpl.GrantedAbilities}
-	v.SetCardTypes("Artifact")
-	v.AddSubtype("Food")
+	v.SetTypesAndSubtypes([]string{"Artifact"}, "Food")
 	v.GrantAbility(shelobFoodGrant)
 	tmpl.TypeLine = v.TypeLine
 	tmpl.GrantedAbilities = v.GrantedAbilities

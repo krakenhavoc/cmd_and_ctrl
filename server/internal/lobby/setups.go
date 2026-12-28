@@ -99,6 +99,7 @@ func completeSettingsPatch(ts game.TableSettings) game.SettingsPatch {
 	away := ts.EffectiveAwayAfter()
 	format := ts.EffectiveFormat()
 	bestOf := ts.EffectiveBestOf()
+	teamSize, teams := ts.EffectiveEmperorTeamSize(), ts.EffectiveEmperorTeams()
 	return game.SettingsPatch{
 		UndoLimit:       &ts.UndoLimit,
 		UndoScope:       &ts.UndoScope,
@@ -134,6 +135,11 @@ func completeSettingsPatch(ts game.TableSettings) game.SettingsPatch {
 		Emperor:        &ts.Emperor,
 		// ADR 0252: and the Star variant (#8524).
 		Star: &ts.Star,
+		// ADR 0250 §12: and the Emperor layout, named as its effective
+		// value. Two teams of three is the default, which the lobby
+		// accepts whether or not larger teams are offered.
+		EmperorTeamSize: &teamSize,
+		EmperorTeams:    &teams,
 	}
 }
 
@@ -396,6 +402,17 @@ func applySetupSettings(c Config, actor, id uuid.UUID, settings json.RawMessage,
 	return true, nil
 }
 
+// setupFormat is the format a setup's saved settings are for. One saved
+// before formats existed (ADR 0222 §1), or that cannot be read, is
+// Commander.
+func setupFormat(settings json.RawMessage) game.Format {
+	var patch game.SettingsPatch
+	if err := json.Unmarshal(settings, &patch); err != nil || patch.Format == nil {
+		return game.FormatCommander
+	}
+	return patch.Format.Spec().Format
+}
+
 // dropOptionsOff takes the table options a setup has off out of its
 // patch. A table that has just been made has every option off except the
 // ones its creator ticked in the same form, and a setup's "off" must not
@@ -412,6 +429,14 @@ func dropOptionsOff(p *game.SettingsPatch) {
 	}
 	if p.BestOf != nil && *p.BestOf <= 1 {
 		p.BestOf = nil
+	}
+	// ADR 0250 §12: two teams of three is the Emperor layout a new
+	// table starts with, so a setup naming it changes nothing.
+	if p.EmperorTeamSize != nil && *p.EmperorTeamSize == game.EmperorTeamSize {
+		p.EmperorTeamSize = nil
+	}
+	if p.EmperorTeams != nil && *p.EmperorTeams == game.EmperorTeamCount {
+		p.EmperorTeams = nil
 	}
 }
 

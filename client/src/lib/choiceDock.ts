@@ -190,7 +190,7 @@ interface Copy {
 function payLifeMax(c: PendingChoiceView, ctx: ChoiceDockContext): number {
   if (c.kind !== "pay_unless" || ctx.life === undefined) return 0;
   if (c.life_cost_unpayable) return 0;
-  return maxPhyrexianLife(c.phyrexian_symbols ?? 0, Math.max(0, ctx.life - (c.life_cost ?? 0)));
+  return maxPhyrexianLife(c.phyrexian_symbols ?? 0, ctx.life, c.life_cost);
 }
 
 // payLifeWords names what the life pays for in the hint: a granted {B}

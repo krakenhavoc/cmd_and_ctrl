@@ -31,7 +31,7 @@ func init() {
 			Effect:  effects.Do(effects.DamageEachOpponent{N: 1}),
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverYouCast(effects.Colorless(), name+" — untap this creature", effects.B31UntapSelf),
+			effects.WheneverYouCast(effects.Colorless(), name+" — untap this creature", effects.Do(effects.UntapThis{})),
 		},
 	})
 }

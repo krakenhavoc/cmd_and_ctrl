@@ -355,14 +355,11 @@ func EventCardHasType(ev game.Event, g *game.Game, words ...string) bool {
 
 // damageEachOpponentThenGainLife is "~ deals N damage to each opponent
 // and you gain N life" as a whole effect (Y'shtola, Night's Blessed;
-// Quintorius Kand).
+// Quintorius Kand). A Do of its two declared steps, so a trigger built on
+// it is readable by the trigger-order check (#8813): it resolves exactly as
+// before.
 func DamageEachOpponentThenGainLife(n int) Effect {
-	return func(g *game.Game, item *game.StackItem) error {
-		if err := DamageToEachOpponent(g, item, n); err != nil {
-			return err
-		}
-		return GainLife{Player: item.Controller, Amount: n}.Apply(NewContext(g, item))
-	}
+	return Do(DamageEachOpponent{N: n}, GainLife{Amount: n})
 }
 
 // damageToEachOpponent deals n damage to every opponent of the

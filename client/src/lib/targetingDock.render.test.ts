@@ -388,6 +388,21 @@ describe("auto-pass beside a pick, an undo and a rematch", () => {
     expect(isHoldingPriority()).toBe(false);
   });
 
+  it("ends a running End turn at the next game of a match (#9316)", async () => {
+    // Both games are on the same turn number, and a match keeps its id.
+    const game = (n: number) =>
+      ({ ...mainPhase(), match: { best_of: 3, game: n, wins: [0, 0] } }) as unknown as GameView;
+    const c = await mountGame(game(1));
+    const end = () => dockOf(c).querySelector<HTMLButtonElement>("button.end-turn")!;
+    end().click();
+    flushSync();
+    expect(end().getAttribute("aria-pressed")).toBe("true");
+    snapshot(game(1));
+    expect(end().getAttribute("aria-pressed")).toBe("true");
+    snapshot(game(2));
+    expect(end().getAttribute("aria-pressed")).toBe("false");
+  });
+
   it("ends Skip to my turn at the next game of a match (#9319)", async () => {
     const game = (n: number) =>
       ({ ...theirSpell(), match: { best_of: 3, game: n, wins: [0, 0] } }) as unknown as GameView;

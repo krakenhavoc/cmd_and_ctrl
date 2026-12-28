@@ -3,23 +3,34 @@
 
 import { describe, it, expect, vi } from "vitest";
 
-import { autopassDecision, type AutopassGates } from "./autopassDecision";
+import {
+  autopassDecision,
+  autopassStop,
+  isBluff,
+  type AutopassGates,
+  type AutopassStop,
+} from "./autopassDecision";
 import {
   BLUFF_PASS_REASON,
   HOLD_PASS_REASON,
   OWN_TRIGGER_FIRST_PASS_REASON,
+  STOP_LINE_MAX,
   UNMATCHED_ANSWER_PASS_REASON,
   VALUE_INSTANT_PASS_REASON,
   autopassReason,
+  autopassStopLine,
   passNoticeRequest,
   passNoticeText,
   passNoticeUndoable,
+  responseCards,
   timedPassReason,
   type PassNotice,
   type PassNoticeFacts,
 } from "./passReason";
 import { L } from "./labels";
-import type { PlayerView } from "./protocol";
+import type { GameView, LegalMoveView, PlayerView } from "./protocol";
+import { ALL_RESPONSES, DEFAULT_RESPONSES } from "./responseWindow";
+import { STEP_LABELS, type StepID } from "./turn";
 
 // The autopassDecision.test.ts baseline: an unstopped window that passes.
 function gates(overrides: Partial<AutopassGates> = {}): AutopassGates {
@@ -57,6 +68,15 @@ function gates(overrides: Partial<AutopassGates> = {}): AutopassGates {
 describe("autopassReason — worded from the branch that passed", () => {
   it("names Skip to my turn", () => {
     expect(autopassReason(gates({ autopassToggle: true }))).toBe("skipping to your turn");
+  });
+
+  it("#9316: names End turn, and says Smart's reason for an opponent's item", () => {
+    const g = gates({ endingTurn: true, autopassToggle: true });
+    expect(autopassReason(g)).toBe("ending your turn");
+    expect(autopassReason({ ...g, stackEmpty: false, ownsEveryStackItem: true })).toBe(
+      "ending your turn",
+    );
+    expect(autopassReason({ ...g, stackEmpty: false })).toBe("nothing to respond with");
   });
 
   it("names an opponent's item with nothing to answer it", () => {
@@ -191,6 +211,197 @@ describe("autopassReason — worded from the branch that passed", () => {
                   expect(autopassReason(g).trim(), JSON.stringify(g)).not.toBe("");
                 }
     expect(passes).toBeGreaterThan(10);
+  });
+});
+
+describe("autopassStopLine — why auto-pass stopped the viewer (#9320)", () => {
+  const oppItem = { stackEmpty: false };
+  const hand = () => ["Counterspell"];
+
+  // One window for every gate that can stop the viewer, and the line it gets.
+  // "" is a deliberate silence. The type makes a new gate add a row here.
+  const cases: Record<AutopassStop, [Partial<AutopassGates>, string | null]> = {
+    "no-priority": [{ viewerHasPriority: false }, null],
+    "table-busy": [{ tableBusy: true }, ""],
+    prompt: [{ hasPendingChoice: true }, ""],
+    blocks: [{ owesBlockDecision: true }, "Stopped: you can block"],
+    attacks: [{ owesAttackRequirement: true }, "Stopped: an attack to decide"],
+    "free-cast": [{ owesFreeCast: true }, "Stopped: you have a free cast to use"],
+    loop: [{ loopSuspended: true }, ""],
+    "loop-demo": [{ loopDemo: true }, ""],
+    undone: [{ undoneHere: true }, "Stopped: you used Undo"],
+    picking: [{ picking: true }, ""],
+    "no-step": [{ step: null }, ""],
+    pin: [{ manualStop: true, step: "end" }, "Stopped: your End step pin"],
+    off: [{ passMode: "manual" }, ""],
+    miracle: [{ owesMiracleCast: true }, "Stopped: you can cast your miracle card"],
+    "hold-on": [{ ...oppItem, holdPriority: true }, "Stopped: hold is on"],
+    "own-stack": [
+      { ...oppItem, ownsEveryStackItem: true, autoPassOwnStack: false },
+      "Stopped: your own stack, by your setting",
+    ],
+    careful: [{ ...oppItem, passMode: "careful" }, "Stopped: Careful mode"],
+    response: [{ ...oppItem, hasResponse: true }, "Stopped: you can use Counterspell"],
+    matched: [{ matchedResponse: true }, "Stopped: you can use Counterspell"],
+    "step-stop": [
+      { stepStop: true, hasPlay: true, viewerIsActive: true },
+      "Stopped: your Upkeep stop",
+    ],
+    bluff: [{ ...oppItem, bluffCounter: true, bluffManual: true }, ""],
+  };
+
+  it.each(Object.entries(cases))("%s", (why, [over, line]) => {
+    const g = gates(over);
+    expect(autopassStop(g)).toBe(why);
+    expect(autopassStopLine(g, hand)).toBe(line);
+  });
+
+  it("answers exactly where the decision stops, over every pair of gates", () => {
+    const flips: Partial<AutopassGates>[] = [
+      ...Object.values(cases).map(([over]) => over),
+      { autopassToggle: true },
+      { endingTurn: true, viewerIsActive: true },
+      { viewerIsActive: true },
+      { hasPlay: true },
+      { topIsOwnTrigger: true },
+      { combatWindow: true },
+      { oppEndWindow: true },
+      { bluffInstant: true },
+      { stepStop: true, stepStopsOnlyWhenCanAct: false },
+      { step: "precombat_main", viewerIsActive: true },
+    ];
+    let stops = 0;
+    for (const a of flips)
+      for (const b of flips)
+        for (const c of flips) {
+          const g = gates({ ...a, ...b, ...c });
+          const v = autopassDecision(g);
+          const stopped = v === "hold" || (isBluff(v) && v.manual);
+          expect(autopassStop(g) !== null, JSON.stringify(g)).toBe(stopped);
+          expect(autopassStopLine(g) !== null, JSON.stringify(g)).toBe(
+            stopped && g.viewerHasPriority,
+          );
+          if (stopped) stops++;
+        }
+    expect(stops).toBeGreaterThan(1000);
+  });
+
+  it("names the gate that decided, not another that is also set", () => {
+    expect(autopassStopLine(gates({ ...oppItem, manualStop: true, hasResponse: true }), hand)).toBe(
+      "Stopped: your Upkeep pin",
+    );
+    expect(
+      autopassStopLine(gates({ ...oppItem, holdPriority: true, hasResponse: true }), hand),
+    ).toBe("Stopped: hold is on");
+  });
+
+  it("says End turn or Skip to my turn paused, and for what", () => {
+    const pin = { manualStop: true, step: "postcombat_main" };
+    expect(autopassStopLine(gates({ ...pin, autopassToggle: true }))).toBe(
+      "Skip paused: your Main 2 pin",
+    );
+    const ending = { viewerIsActive: true, endingTurn: true };
+    expect(autopassStopLine(gates({ ...pin, ...ending, autopassToggle: true }))).toBe(
+      "End turn paused: your Main 2 pin",
+    );
+    expect(autopassStopLine(gates({ ...oppItem, ...ending, hasResponse: true }), hand)).toBe(
+      "End turn paused: you can use Counterspell",
+    );
+  });
+
+  it("is quiet in the viewer's own main phase only while there is something to play", () => {
+    const main = { step: "precombat_main", viewerIsActive: true, stepStop: true };
+    expect(autopassStopLine(gates({ ...main, hasPlay: true }))).toBe("");
+    expect(autopassStopLine(gates({ ...main, hasPlay: true, undoneHere: true }))).toBe("");
+    const empty = { ...main, stepStopsOnlyWhenCanAct: false };
+    expect(autopassStopLine(gates(empty))).toBe("Stopped: your Main 1 stop");
+    expect(autopassStopLine(gates({ ...main, undoneHere: true }))).toBe("Stopped: you used Undo");
+  });
+
+  it("says a ticked stop on an opponent's turn is that one", () => {
+    const g = gates({ step: "draw", stepStop: true, stepStopsOnlyWhenCanAct: false });
+    expect(autopassStopLine(g)).toBe("Stopped: your stop on opponents' Draw step");
+  });
+
+  it("names one or two cards, and says less when they do not fit", () => {
+    const line = (...cards: string[]) =>
+      autopassStopLine(gates({ ...oppItem, hasResponse: true }), () => cards);
+    expect(line("Counterspell", "Negate")).toBe("Stopped: you can use Counterspell or Negate");
+    expect(line("Counterspell", "Negate", "Opt")).toBe("Stopped: you can respond");
+    expect(line("Asmoranomardicadaistinaculdacar")).toBe("Stopped: you can respond");
+    expect(line()).toBe("Stopped: you can respond");
+  });
+
+  it("fits one line at every step, whatever is paused", () => {
+    for (const step of Object.keys(STEP_LABELS) as StepID[])
+      for (const viewerIsActive of [true, false])
+        for (const autopassToggle of [true, false])
+          for (const over of [
+            { manualStop: true },
+            { stepStop: true, stepStopsOnlyWhenCanAct: false },
+          ]) {
+            const line = autopassStopLine(gates({ step, viewerIsActive, autopassToggle, ...over }));
+            expect((line ?? "").length, `${line}`).toBeLessThanOrEqual(STOP_LINE_MAX);
+          }
+  });
+
+  it("asks for the cards only when the line names them, matched ones for a matched stop", () => {
+    const cards = vi.fn(() => ["Stifle"]);
+    autopassStopLine(gates({ manualStop: true, hasResponse: true }), cards);
+    expect(cards).not.toHaveBeenCalled();
+    autopassStopLine(gates({ ...oppItem, hasResponse: true }), cards);
+    expect(cards).toHaveBeenLastCalledWith(false);
+    autopassStopLine(gates({ matchedResponse: true }), cards);
+    expect(cards).toHaveBeenLastCalledWith(true);
+  });
+});
+
+describe("responseCards", () => {
+  const card = (id: string, name: string) => ({ instance_id: id, name });
+  const move = (source: string, over: Partial<LegalMoveView> = {}): LegalMoveView =>
+    ({ type: "cast_spell", player: "me", kind: "cast", label: "x", source, ...over }) as never;
+  const view = (moves: LegalMoveView[]): GameView =>
+    ({
+      seats: [
+        {
+          id: "me",
+          seat: 0,
+          hand: {
+            cards: [card("c1", "Counterspell"), card("c2", "Counterspell"), card("o", "Opt")],
+          },
+        },
+        { id: "opp", seat: 1 },
+      ],
+      battlefield: { cards: [{ ...card("m", "Mind Stone"), controller: "me" }] },
+      stack: { count: 1, cards: [] },
+      stack_items: [{ id: "s", kind: "spell", controller: "opp" }],
+      turn: { active_seat: 1, priority_holder: 0, step: "precombat_main" },
+      legal_moves: moves,
+    }) as never;
+
+  it("names each card once, as the response settings count it", () => {
+    const v = view([
+      move("c1", { targets_stack: true }),
+      move("c2", { targets_stack: true }),
+      move("o", { value_only: true }),
+      move("m", { kind: "activate" }),
+    ]);
+    expect(responseCards(v, "me", DEFAULT_RESPONSES, false)).toEqual(["Counterspell"]);
+    expect(responseCards(v, "me", ALL_RESPONSES, false)).toEqual([
+      "Counterspell",
+      "Opt",
+      "Mind Stone",
+    ]);
+  });
+
+  it("names only the answers the server matched when asked to", () => {
+    const v = view([move("o"), move("c1", { targets_stack: true, answers_now: true })]);
+    expect(responseCards(v, "me", ALL_RESPONSES, true)).toEqual(["Counterspell"]);
+  });
+
+  it("names nothing when a response has no card in sight", () => {
+    expect(responseCards(view([move("c1"), move("gone")]), "me", ALL_RESPONSES, false)).toEqual([]);
+    expect(responseCards(null, "me", ALL_RESPONSES, false)).toEqual([]);
   });
 });
 

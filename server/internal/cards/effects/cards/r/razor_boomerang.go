@@ -15,8 +15,9 @@ import (
 //
 // Toralf's Hammer's shape: the equipped creature is granted an activated
 // ability whose cost taps it and unattaches the Equipment (UnattachTheGrantor),
-// and whose effect is one damage from the creature to any target, then the
-// Equipment returns to its owner's hand if it is still on the battlefield.
+// and whose effect is one damage from the Boomerang (its ruling: not from the
+// creature) to any target, then the Equipment returns to its owner's hand if it
+// is still on the battlefield.
 //
 // No simplification.
 func init() {

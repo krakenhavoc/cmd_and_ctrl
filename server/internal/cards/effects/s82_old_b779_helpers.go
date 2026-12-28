@@ -62,11 +62,8 @@ var s82OldB779GainControlOfBlockerBody = game.SimpleDelayedBody("s82-old-b779/ga
 // at the beginning of this combat's end of combat step (CR 511.2).
 func S82OldB779GainControlOfTheBlockerAtEndOfCombat(label string) Effect {
 	return func(g *game.Game, item *game.StackItem) error {
-		if item.Trigger == nil || item.Trigger.Event.CardID == uuid.Nil {
-			return nil
-		}
-		blocker := item.Trigger.Event.CardID
-		if !OnBattlefield(g, blocker) {
+		blocker, ok := TriggeringPermanentHere(g, item)
+		if !ok {
 			return nil
 		}
 		return ScheduleDelayedTrigger{
