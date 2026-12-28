@@ -134,10 +134,13 @@
   import AutoPassNotice from "../lib/components/board/AutoPassNotice.svelte";
   import {
     ATTACK_PASS_REASON,
+    END_TURN_PASS_REASON,
     NO_ATTACKS_PASS_REASON,
     MANUAL_PASS_REASON,
     NO_BLOCKS_PASS_REASON,
     autopassReason,
+    autopassStopLine,
+    responseCards,
     timedPassReason,
     type PassNotice,
   } from "../lib/passReason";
@@ -307,6 +310,7 @@
   import { consumeManualStop, manualStops, noteGameForStops } from "../lib/priorityStops";
   import { notePick, pickOpen, pickWaitMs, type PickMark } from "../lib/pickOpen";
   import { highestSeq } from "../lib/stackArrival";
+  import { inMarkedTurn, markTurn, type TurnMark } from "../lib/turnMark";
   import { blockTaxFor, blockTaxNote, finishBlocksParams } from "../lib/blockTax";
   import { attackDefaultStep, attackStepKey } from "../lib/attackDefault";
   import { isActivePlayer } from "../lib/turnSeats";
@@ -724,6 +728,15 @@
   // reads and owns the two side effects (send the pass, disarm the
   // toggle); the module decides.
   let autopassEnabled = $state(false);
+  // #9321: the first main phase Skip to my turn was pressed in, if it was.
+  // In the viewer's own, rule 2 must not switch it straight back off.
+  let skipPressedIn = $state<TurnMark | null>(null);
+  // #9316, ADR 0143 §2.5 rule 4: End turn, running for `player` for the
+  // rest of the turn it was pressed in. Like the toggle above it is the
+  // client's own passing, because only the client knows what stops it: the
+  // viewer's pins, their hold, and what they count as a response. Session
+  // state, as those are: a reload ends it, with the pins it would obey.
+  let endTurnRun = $state<{ turn: TurnMark; player: string } | null>(null);
   let lastAutoPassedSeq = $state(-1);
 
   // #1307 timed bluff, and ADR 0119 §2's stack hold: both are an
@@ -891,6 +904,22 @@
       attackStage.length > 0,
   );
 
+  // #1307: what counts as a response, per the "Stop for" settings.
+  const responseCats = $derived.by((): ResponseCategories => {
+    const gp = $settings.gameplay;
+    return {
+      counter: gp.respondCounterspells,
+      instant: gp.respondInstants,
+      // #2877: a value instant on an opponent's stack item.
+      valueInstant: gp.respondValueInstants,
+      ability: gp.respondAbilities,
+      untargeted: gp.respondUntargetedAbilities,
+      // #2861: turning a creature face up, and the other special actions.
+      faceUp: gp.respondTurnFaceUp,
+      special: gp.respondOtherSpecialActions,
+    };
+  });
+
   // The gates and the verdict are derived, not computed inside the
   // effect below, because ADR 0105 §3 reads the verdict too: a frame
   // smart autopass is about to pass shows no highlights.
@@ -907,18 +936,7 @@
     const realViewerID = sessionSeatID;
     const step = view?.turn?.step;
     const gp = $settings.gameplay;
-    // #1307: what counts as a response, per the "Stop for" settings.
-    const cats: ResponseCategories = {
-      counter: gp.respondCounterspells,
-      instant: gp.respondInstants,
-      // #2877: a value instant on an opponent's stack item.
-      valueInstant: gp.respondValueInstants,
-      ability: gp.respondAbilities,
-      untargeted: gp.respondUntargetedAbilities,
-      // #2861: turning a creature face up, and the other special actions.
-      faceUp: gp.respondTurnFaceUp,
-      special: gp.respondOtherSpecialActions,
-    };
+    const cats = responseCats;
     const kw = keyWindow(view, viewerID);
     const respond = hasResponse(view, viewerID, cats);
     return {
@@ -971,6 +989,8 @@
       picking: viewerPicking,
       step,
       autopassToggle: autopassEnabled,
+      skipPressedHere: inMarkedTurn(skipPressedIn, view),
+      endingTurn: endTurnLive && endTurnRun?.player === viewerID,
       viewerIsActive,
       // Read via the $manualStops subscription (not the non-reactive
       // hasManualStop helper) so unpinning while holding priority
@@ -1022,16 +1042,25 @@
   const willPassItself = $derived(
     autopassVerdict === "pass" || (isBluff(autopassVerdict) && !autopassVerdict.manual),
   );
+  // #9320: why it stopped, for the dock. Opening a pick is not a new stop,
+  // as for the cues below (#9315).
+  const stopLine = $derived(
+    autopassStopLine({ ...autopassGates, picking: false }, (matchedOnly) =>
+      responseCards(autopassView, autopassSeatID, responseCats, matchedOnly),
+    ),
+  );
 
   // #2853: the hold toggle holds one stack. Once the stack it was on
   // for has emptied, it turns itself off. The hold only matters on a
   // non-empty stack, so clearing it on the empty frame changes no
   // verdict on that frame.
-  // #9319: it, the pins and Skip to my turn end with the game they were
-  // set in. The next game of a match keeps this page open.
+  // #9319: it, the pins, Skip to my turn and End turn end with the game
+  // they were set in. The next game of a match keeps this page open, and
+  // its id, and counts its turns from the start.
   $effect(() => {
     if ($snapshot && noteGameForStops(`${gameID}/${$snapshot.match?.game ?? 1}`)) {
       autopassEnabled = false;
+      endTurnRun = null;
     }
     if (noteStackForHold(stackIsLive(view), highestSeq(view?.log))) sayToggle("Hold off");
   });
@@ -1060,7 +1089,7 @@
     };
     pickMark = gates.viewerHasPriority ? notePick(pickMark, pick) : null;
     const pickWait = pickWaitMs(pickMark, pick);
-    const wait = Math.max(gates.autopassToggle ? 0 : hold, pickWait);
+    const wait = Math.max(gates.autopassToggle && !gates.endingTurn ? 0 : hold, pickWait);
     if (pickWait === Infinity && (verdict === "pass" || (isBluff(verdict) && !verdict.manual))) {
       cancelPendingPass();
       return;
@@ -1086,6 +1115,7 @@
       // ADR 0119 §2: someone else's item has not been up for the hold
       // yet. Wait out the rest; `next` still passes at once. Skip to
       // my turn does not wait (#3316): it resolves everything it can.
+      // End turn does, as Smart: the wait is when hold can still be pressed.
       armTimedPass("hold", () => wait);
       return;
     }
@@ -1132,6 +1162,9 @@
     undoneAt = null;
     pickMark = null;
     autopassEnabled = !autopassEnabled;
+    skipPressedIn = view?.turn?.step === "precombat_main" ? markTurn(view) : null;
+    // The later press wins: Skip to my turn passes what End turn stops for.
+    if (autopassEnabled) endTurnRun = null;
   }
 
   // S13.6: consume manual one-time stops. When the snapshot step
@@ -1466,6 +1499,9 @@
   // #3999: End turn is closed while the board plays another seat's
   // combat phase: it would walk that seat's turn on past the control.
   const canEndTurn = $derived(actingIsActive && !endTurnClosed(view, viewerID, actingID));
+  // #9316: End turn is running, and for the seat this board acts for.
+  const endTurnLive = $derived(inMarkedTurn(endTurnRun?.turn, view));
+  const endingTurn = $derived(endTurnLive && endTurnRun?.player === actingID);
   // Autopass passes for whichever of the viewer's two seats holds
   // priority, with the viewer's stops (§9 "Auto-pass").
   const autopassSeatID = $derived(
@@ -1898,17 +1934,31 @@
     sendPass(actingPlayer, reason, false, automatic);
   }
 
-  // #2881, ADR 0143 §4.2: the dock's End turn walks the rest of the turn. The server
-  // passes for the player who pressed it in every step (each teammate
-  // ends a shared turn for themselves, #9322), so step triggers fire and
-  // the cleanup discard happens. `pass_turn` is the sandbox jump that
-  // skips them; it lives in the ⋯ menu as the sandbox fallback
-  // (sandboxPassTurn below).
+  // #2881, #9316, ADR 0143 §4.2: the dock's End turn passes for the player
+  // who pressed it (each teammate ends a shared turn for themselves, #9322)
+  // for the rest of the turn, one ordinary pass at a time
+  // (autopassDecision.ts rule 4), so every step begins, its triggers fire
+  // and the cleanup discard happens. Pressed again, it stops. The press is
+  // itself the pass for the window it was made in, whatever is pinned or on
+  // the stack there: the player has seen it. That pass is not `automatic`,
+  // so Undo takes End turn back and not the move before it (#8909).
+  // `pass_turn` is the sandbox jump that skips the steps; it lives in the ⋯
+  // menu as the sandbox fallback (sandboxPassTurn below).
   function passTurn(): void {
     // ADR 0167 §9: End turn works for the controlled seat as the active
     // player, except during a controlled combat phase (#3999).
-    if (endTurnClosed(view, viewerID, actingID)) return;
-    client.sendAction("end_turn", actingPlayer);
+    if (!canEndTurn || !actingID) return;
+    if (endingTurn) {
+      endTurnRun = null;
+      return;
+    }
+    const turn = markTurn(view);
+    if (!turn) return;
+    undoneAt = null;
+    endTurnRun = { turn, player: actingID };
+    if (!actingHasPriority || autopassGates.hasPendingChoice) return;
+    lastAutoPassedSeq = $lastSeq;
+    passPriority(END_TURN_PASS_REASON);
   }
 
   function draw(): void {
@@ -2897,6 +2947,10 @@
     );
     if (!frame) return;
     undoneAt = { frame, sent: client.actionsSent, seq: $lastSeq };
+    // The player is back in their turn: End turn goes with the passes it
+    // made, and so does a Skip to my turn pressed this turn (#9316, #9321).
+    endTurnRun = null;
+    if (inMarkedTurn(skipPressedIn, view)) autopassEnabled = false;
     // The dock must not go on saying "Passed for you" about that pass.
     if (takesBackPass) passNotice = null;
   }
@@ -4473,6 +4527,7 @@
           viewerHasPriority={actingHasPriority}
           viewerIsActive={canEndTurn}
           {autopassEnabled}
+          {endingTurn}
           {loopNotice}
           {toggleNews}
           {readyActions}
@@ -4677,6 +4732,7 @@
       />
       <AutoPassNotice
         notice={passNotice}
+        stop={stopLine}
         facts={{
           ack: $lastAck,
           lastSeq: $lastSeq,
