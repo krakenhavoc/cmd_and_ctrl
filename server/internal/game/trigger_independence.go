@@ -2253,12 +2253,26 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 	// row is set aside as a reactor, so its triggers have to commute with
 	// every item like any other.
 	batch := len(accs)
+	printed := len(items)
+	// A "When this dies" row of a permanent an item writes adds its item
+	// after that death (#9121: blitz's own draw). Read first, so that what
+	// it does feeds the draw and gain watchers below.
+	deathItems, deathAccs, deathRows := g.inducedOwnDeathItemsLocked(accs)
+	if len(deathItems) > 0 {
+		items = append(items[:len(items):len(items)], deathItems...)
+		accs = append(accs, deathAccs...)
+	}
 	var pre batchDraws
 	for i := range accs {
 		pre.add(&accs[i])
 	}
-	printed := len(items)
 	inducedItems, inducedAccs, induced := g.inducedDrawItemsLocked(accs, pre)
+	for r := range deathRows {
+		if induced == nil {
+			induced = map[inducedRow]bool{}
+		}
+		induced[r] = true
+	}
 	if len(inducedItems) > 0 {
 		items = append(items[:len(items):len(items)], inducedItems...)
 		accs = append(accs, inducedAccs...)
