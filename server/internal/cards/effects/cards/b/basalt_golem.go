@@ -40,11 +40,8 @@ const OldB813BasaltGolemLabel = "Basalt Golem — that creature's controller sac
 
 // OldB813SacrificeTheBlockerAtEndOfCombat schedules the sacrifice.
 func OldB813SacrificeTheBlockerAtEndOfCombat(g *game.Game, item *game.StackItem) error {
-	if item.Trigger == nil {
-		return nil
-	}
-	blocker := item.Trigger.Event.CardID
-	if blocker == uuid.Nil {
+	blocker, ok := effects.TriggeringPermanentHere(g, item)
+	if !ok {
 		return nil
 	}
 	return effects.ScheduleDelayedTrigger{
@@ -72,7 +69,7 @@ var oldB813SacrificeBody = game.SimpleDelayedBody("old-b813/basalt-golem-sacrifi
 		}
 	}
 	return nil
-})
+}).PinsCards(game.ZoneBattlefield)
 
 // oldB813BasaltGolemWall is "if the player does, they create a 0/2 Wall":
 // the sacrificer rides as Carry[0]; the tail is told the permanent only when

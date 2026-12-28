@@ -12,13 +12,10 @@ import (
 // the source as an object, so one that has left still deals it.
 func OldB287PokesFoe(n int) func(g *game.Game, item *game.StackItem) error {
 	return func(g *game.Game, item *game.StackItem) error {
-		if item.Trigger == nil {
-			return nil
-		}
 		ctx := NewContext(g, item)
 		ref, ok := ctx.SourceRef()
-		foe := SkewerSlingerFoe(item.Trigger.Event, item.SourceCardID)
-		if !ok || foe == uuid.Nil {
+		foe, here := BlockFoeHere(g, item)
+		if !ok || !here {
 			return nil
 		}
 		return DealDamage{SourceObject: &ref, Target: foe, Amount: n}.Apply(ctx)

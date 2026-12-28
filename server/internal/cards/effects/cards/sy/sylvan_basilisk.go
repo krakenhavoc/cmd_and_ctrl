@@ -24,14 +24,11 @@ func init() {
 			effects.On(game.EventBlock, effects.ViciousBattleragerBlocked,
 				"Sylvan Basilisk — destroy that creature",
 				func(g *game.Game, item *game.StackItem) error {
-					if item.Trigger == nil || item.Trigger.Object == nil {
+					id, ok := effects.TriggeringPermanentHere(g, item)
+					if !ok {
 						return nil
 					}
-					o := item.Trigger.Object
-					if _, ok := g.PermanentForEffect(game.ObjectRef{ID: o.ID, Epoch: o.Epoch}); !ok {
-						return nil
-					}
-					return effects.DestroyTarget{Target: o.ID}.Apply(effects.NewContext(g, item))
+					return effects.DestroyTarget{Target: id}.Apply(effects.NewContext(g, item))
 				}),
 		},
 	})
