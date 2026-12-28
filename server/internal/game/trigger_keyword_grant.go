@@ -46,6 +46,30 @@ func combatOnlyKeywords(keywords []string) bool {
 	return len(keywords) > 0
 }
 
+// grantKeywordsDescribed reports a non-empty list of keywords a declared
+// grant to a player's creatures may give and still be described: the
+// combatOnlyGrantKeywords, plus indestructible (Salvation Colossus,
+// #9903). Indestructible is read by destruction and by the state-based
+// actions for lethal and deathtouch damage (CR 702.12b), so a grant of it
+// is described only beside items whose steps destroy nothing, deal no
+// damage and lower no toughness: keywordBlindSteps lists only such steps,
+// and keywordGrantConflictLocked holds every other item to it. The
+// creatures already on the battlefield were checked by the state-based
+// actions before the batch was put on the stack (CR 117.5), so none has
+// lethal damage marked as the first item resolves.
+func grantKeywordsDescribed(keywords []string) (ok, indestructible bool) {
+	for _, k := range keywords {
+		switch {
+		case combatOnlyGrantKeywords[k]:
+		case k == "indestructible":
+			indestructible = true
+		default:
+			return false, false
+		}
+	}
+	return len(keywords) > 0, indestructible
+}
+
 // arrivingKeywordStatics reports statics a token copy may bring and still
 // be described: each a layer-6 grant of combatOnlyGrantKeywords that
 // declares it reads no keyword (StaticAbility.KeywordBlind) and nothing
@@ -90,7 +114,7 @@ func (a *triggerAccess) foldKeyworded() {
 
 // keywordTieSteps reports steps that commute with a keyword grant on the
 // very creature they change, and with each other: +1/+1 counters put,
-// pumps that lower nothing, and more keywords. None reads a keyword.
+// pumps that lower nothing (a team's too), and more keywords. None reads a keyword.
 func keywordTieSteps(steps []FootprintStep) bool {
 	for _, s := range steps {
 		switch s.Kind {
@@ -103,7 +127,24 @@ func keywordTieSteps(steps []FootprintStep) bool {
 			if s.N < 0 {
 				return false
 			}
+		case FootprintPumpEachCreature:
+			// A team pump declares a footprint only when it lowers
+			// nothing (PumpEachCreatureYouControl, Salvation Colossus
+			// beside Aetherstorm Roc's counter, #9903).
+			if s.N < 0 {
+				return false
+			}
 		case FootprintKeywordsOnYourCreatures:
+		case FootprintTapTargets, FootprintTapSource, FootprintEnergy:
+			// A tap reads no keyword, and vigilance is read only as
+			// attackers are declared; energy touches no creature.
+		case FootprintPayEnergy:
+			// "You may pay {E}{E}. When you do, ..." (Aetherstorm Roc,
+			// #9903): the payment touches no creature, so it ties as
+			// what it pays for does.
+			if !keywordTieSteps(s.Paid) {
+				return false
+			}
 		default:
 			return false
 		}
@@ -114,10 +155,23 @@ func keywordTieSteps(steps []FootprintStep) bool {
 // keywordBlindSteps reports steps that read no keyword and can't change
 // which creatures a player controls, beyond a token entering, which the
 // entry rule reads. A kind this does not list counts as one that could.
+// None it lists destroys a permanent, deals damage or lowers a toughness,
+// which a grant of indestructible relies on (grantKeywordsDescribed): a
+// kind that does must not be added here.
 func keywordBlindSteps(steps []FootprintStep) bool {
 	for i := range steps {
 		s := steps[i]
 		switch s.Kind {
+		case FootprintAddMana:
+			// Mana, whatever it is counted from (Tesak's attackers, #9903):
+			// a keyword changes no count it reads.
+		case FootprintTapTargets:
+			// Tapping reads no keyword; its targets are held to
+			// targetsKeywordBlind (Aetherstorm Roc, #9903).
+		case FootprintPayEnergy:
+			if !keywordBlindSteps(s.Paid) && len(s.Paid) > 0 {
+				return false
+			}
 		case FootprintGainLife:
 			if s.AmountFromSubject {
 				return false
@@ -182,7 +236,7 @@ func (g *Game) keywordGrantConflictLocked(items []*StackItem, accs []triggerAcce
 			if len(b.steps) == 0 {
 				known = b.touchesNothing()
 			}
-			if !known || !targetsKeywordBlind(items[j]) {
+			if !known || !(targetsKeywordBlind(items[j]) || targetsOutsideGrant(items[j], &accs[i])) {
 				return triggerOrderWhy{reason: TriggerOrderReasonUndescribed, card: g.whyCardNameLocked(items[j].SourceCardID)}
 			}
 		}
@@ -208,6 +262,27 @@ func targetsKeywordBlind(t *StackItem) bool {
 	}
 	row, _, outcome := resolveTriggeredAbilityRef(*t.Params.Ability)
 	return outcome == abilityRefMatched && row.Modes == nil && keywordBlindClause(row.Targets)
+}
+
+// targetsOutsideGrant reports an item whose card targets are none of the
+// creatures a locked-in grant (FootprintKeywordsOnYourCreatures) writes:
+// "tap target creature defending player controls" beside "other creatures
+// you control gain indestructible" (Aetherstorm Roc beside Salvation
+// Colossus, #9903). The grant's set is fixed as it resolves (CR 611.2c),
+// and the caller holds the other item to steps that change no control, so
+// no keyword it gives can reach a target. A grant a token copy's static
+// brings (keywordStatic) reaches creatures that come later, so it is left
+// to targetsKeywordBlind.
+func targetsOutsideGrant(t *StackItem, grant *triggerAccess) bool {
+	if !grant.keywordSet || grant.keywordStatic {
+		return false
+	}
+	for _, ref := range t.Targets {
+		if ref.Kind == TargetCard && (grant.writes[ref.ID] || grant.keyworded[ref.ID] || grant.reads[ref.ID]) {
+			return false
+		}
+	}
+	return true
 }
 
 // keywordBlindClause reports a single target clause that declares
@@ -329,7 +404,7 @@ func (g *Game) keywordReaderLocked(set bool) (card string, reads bool) {
 //
 // Caller must hold g.mu.
 func (g *Game) addKeywordsOnYourCreaturesLocked(a *triggerAccess, you uuid.UUID, s FootprintStep) bool {
-	if !combatOnlyKeywords(s.Keywords) {
+	if ok, _ := grantKeywordsDescribed(s.Keywords); !ok {
 		return false
 	}
 	if a.keyworded == nil {
