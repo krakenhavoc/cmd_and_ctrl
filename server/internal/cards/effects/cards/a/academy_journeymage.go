@@ -23,7 +23,7 @@ func init() {
 		Name:         "Academy Journeymage",
 		Completeness: effects.CompletenessFull,
 		SelfCostModifiers: []game.CostModifier{
-			effects.CostsLess(1, "This spell costs {1} less to cast if you control a Wizard.", effects.YouControlA(effects.And(effects.Creature(), effects.HasSubtype("Wizard")))),
+			effects.CostsLess(1, "This spell costs {1} less to cast if you control a Wizard.", effects.YouControlA(effects.HasSubtype("Wizard"))),
 		},
 		Triggered: []game.TriggeredAbility{
 			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Academy Journeymage — return target creature an opponent controls to its owner's hand",

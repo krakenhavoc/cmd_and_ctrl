@@ -46,7 +46,7 @@ func BroB05EntersTappedUnlessRevealOrControl(name, subtype string) game.Replacem
 		}
 		g.RecomputeLayersIfStaleLocked()
 		for _, c := range g.BattlefieldCardsForEffect() {
-			if c.Controller == controller && c.IsCreature() && c.HasSubtype(word) {
+			if c.Controller == controller && c.HasSubtype(word) {
 				return false
 			}
 		}

@@ -37,7 +37,7 @@ import (
 func b32ElvesControlled(g *game.Game, controller uuid.UUID, elf string) int {
 	n := 0
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.Controller == controller && c.IsCreature() && c.HasSubtype(elf) {
+		if c.Controller == controller && c.HasSubtype(elf) {
 			n++
 		}
 	}

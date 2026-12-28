@@ -12,7 +12,7 @@ import (
 // battlefield.
 
 // OldD037AnyCreatureOfTypeEntered is "Whenever a <subtype> enters": any
-// player's creature of that type, token or card, itself included. The type is
+// player's permanent of that type, token or card, itself included. The type is
 // a word of the source's text (CR 612.2).
 func OldD037AnyCreatureOfTypeEntered(subtype string) When {
 	return func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
@@ -20,7 +20,7 @@ func OldD037AnyCreatureOfTypeEntered(subtype string) When {
 			return false
 		}
 		c, ok := g.LookupCardForEffect(ev.CardID)
-		return ok && c.IsCreature() && OnBattlefield(g, ev.CardID) && c.HasSubtype(source.TextSubtype(subtype))
+		return ok && OnBattlefield(g, ev.CardID) && c.HasSubtype(source.TextSubtype(subtype))
 	}
 }
 
@@ -34,7 +34,7 @@ func OldD037AnotherCreatureEntered(ev game.Event, source *game.Card, _ game.Char
 	return ok && c.IsCreature() && OnBattlefield(g, ev.CardID)
 }
 
-// OldD037CreaturesOfTypeOnBattlefield counts every creature of `subtype` on
+// OldD037CreaturesOfTypeOnBattlefield counts every permanent of `subtype` on
 // the battlefield (any controller), reading the type through the source's text.
 func OldD037CreaturesOfTypeOnBattlefield(g *game.Game, source uuid.UUID, subtype string) int {
 	src, ok := g.LookupCardForEffect(source)
@@ -45,7 +45,7 @@ func OldD037CreaturesOfTypeOnBattlefield(g *game.Game, source uuid.UUID, subtype
 	// CR 801.11 (#9490): the source's controller sees only the creatures
 	// within its range of influence.
 	return CountSeenOnBattlefield(g, src.Controller, func(c game.Card) bool {
-		return c.IsCreature() && c.HasSubtype(word)
+		return c.HasSubtype(word)
 	})
 }
 

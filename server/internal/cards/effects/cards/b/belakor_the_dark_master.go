@@ -37,7 +37,7 @@ func init() {
 				Key:     "Be'lakor — the Demon deals damage equal to its power to any target",
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					c, ok := effects.EnteredUnderYourControl(ev, source, g, true)
-					return ok && c.IsCreature() && c.HasSubtypeWord("Demon")
+					return ok && c.HasSubtypeWord("Demon")
 				},
 				Targets: effects.TargetAny(),
 				Purpose: effects.ForTargets(game.TargetPurpose{Slot: 0, DamageIsEnteredPower: true}),
@@ -62,6 +62,6 @@ func init() {
 // resolves.
 func belakorDemons(ctx *effects.Context) int {
 	return effects.CountYouControl(ctx, func(_ *game.Game, _ uuid.UUID, c game.Card) bool {
-		return c.IsCreature() && c.HasSubtypeWord("Demon")
+		return c.HasSubtypeWord("Demon")
 	})
 }

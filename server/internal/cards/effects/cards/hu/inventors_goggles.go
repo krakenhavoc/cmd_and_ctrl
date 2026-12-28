@@ -28,7 +28,7 @@ func init() {
 			Watches: []game.EventKind{game.EventETB},
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
-				return ok && c.IsCreature() && c.HasSubtype(source.TextSubtype("Artificer"))
+				return ok && c.HasSubtype(source.TextSubtype("Artificer"))
 			},
 			Key:            "Inventor's Goggles — attach to the Artificer",
 			Effect:         effects.AttachThisToTheTriggeringCreature,

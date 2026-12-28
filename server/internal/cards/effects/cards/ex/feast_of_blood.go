@@ -27,7 +27,7 @@ func init() {
 		CastCondition: func(g *game.Game, controller uuid.UUID, spell game.Card) bool {
 			n := 0
 			for _, c := range g.BattlefieldCardsForEffect() {
-				if c.Controller == controller && c.IsCreature() && c.HasSubtype(spell.TextSubtype("Vampire")) {
+				if c.Controller == controller && c.HasSubtype(spell.TextSubtype("Vampire")) {
 					n++
 				}
 			}

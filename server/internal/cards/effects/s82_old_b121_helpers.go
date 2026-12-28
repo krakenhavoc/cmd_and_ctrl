@@ -14,7 +14,7 @@ func S82OldB121CounterOnEachOtherOfType(subtype string) Effect {
 	return func(g *game.Game, item *game.StackItem) error {
 		var ids []uuid.UUID
 		for _, c := range g.BattlefieldCardsForEffect() {
-			if c.Controller == item.Controller && c.InstanceID != item.SourceCardID && c.IsCreature() && c.HasSubtype(subtype) {
+			if c.Controller == item.Controller && c.InstanceID != item.SourceCardID && c.HasSubtype(subtype) {
 				ids = append(ids, c.InstanceID)
 			}
 		}

@@ -19,7 +19,7 @@ func S82OldB549MerfolkYouControlBecameTapped(ev game.Event, source *game.Card, _
 		return false
 	}
 	c, ok := g.LookupCardForEffect(ev.CardID)
-	if !ok || c.Controller != source.Controller || !c.IsCreature() || !c.HasSubtype(source.TextSubtype("Merfolk")) {
+	if !ok || c.Controller != source.Controller || !c.HasSubtype(source.TextSubtype("Merfolk")) {
 		return false
 	}
 	return ev.Kind != game.EventAttack || c.Tapped

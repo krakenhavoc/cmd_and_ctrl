@@ -150,7 +150,7 @@ func CmdrB13EntersTappedUnlessRevealOrControlDragon(name string) game.Replacemen
 		}
 		g.RecomputeLayersIfStaleLocked()
 		for _, c := range g.BattlefieldCardsForEffect() {
-			if c.Controller == controller && c.IsCreature() && c.HasSubtype(dragon) {
+			if c.Controller == controller && c.HasSubtype(dragon) {
 				return false
 			}
 		}

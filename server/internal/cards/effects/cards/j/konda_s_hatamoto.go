@@ -26,7 +26,7 @@ func init() {
 		samurai := source.TextSubtype("Samurai")
 		return effects.SelfCreature(target, g, source) &&
 			effects.CountPermanentsYouControl(g, source, func(o *game.Card) bool {
-				return o.IsCreature() && o.IsLegendary() && o.HasSubtypeWord(samurai)
+				return o.IsLegendary() && o.HasSubtypeWord(samurai)
 			}) > 0
 	}
 	const label = "As long as you control a legendary Samurai, this creature gets +1/+2 and has vigilance."

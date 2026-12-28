@@ -28,7 +28,7 @@ func init() {
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			x := 0
 			for _, c := range ctx.Game.BattlefieldCardsForEffect() {
-				if c.Controller == item.Controller && c.IsCreature() && c.HasSubtypeWord("Vampire") {
+				if c.Controller == item.Controller && c.HasSubtypeWord("Vampire") {
 					x++
 				}
 			}

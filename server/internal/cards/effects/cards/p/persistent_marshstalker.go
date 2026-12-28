@@ -61,7 +61,7 @@ func stdB27AttackedWithARat(ev game.Event, source *game.Card, _ game.Characteris
 		return false
 	}
 	c, ok := g.LookupCardForEffect(ev.CardID)
-	return ok && c.IsCreature() && c.HasSubtype(source.TextSubtype("Rat"))
+	return ok && c.HasSubtype(source.TextSubtype("Rat"))
 }
 
 // persistentMarshstalkerMayReturn is the offer, then the put.

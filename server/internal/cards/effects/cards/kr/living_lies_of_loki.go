@@ -31,7 +31,7 @@ func init() {
 				// "Illusion" is a word of the source's text (CR 612.2).
 				illusion := source.TextSubtype("Illusion")
 				c.Power += effects.CountPermanentsYouControl(g, source, func(other *game.Card) bool {
-					return other.InstanceID != source.InstanceID && other.IsCreature() && other.HasSubtype(illusion)
+					return other.InstanceID != source.InstanceID && other.HasSubtype(illusion)
 				})
 			},
 		}},

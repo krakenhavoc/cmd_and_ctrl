@@ -53,5 +53,5 @@ func init() {
 // so a creature that was turned into a Goblin counts (CR 205.3 —
 // type-changing effects apply).
 func isGoblin(c game.Card, goblin string) bool {
-	return c.IsCreature() && c.HasSubtype(goblin)
+	return c.HasSubtype(goblin)
 }

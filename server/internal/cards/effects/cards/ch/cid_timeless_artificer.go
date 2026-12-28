@@ -52,7 +52,7 @@ func init() {
 func artificersYouControlAndInYourGraveyard(g *game.Game, player uuid.UUID, artificer string) int {
 	n := 0
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.Controller == player && c.IsCreature() && c.HasSubtype(artificer) {
+		if c.Controller == player && c.HasSubtype(artificer) {
 			n++
 		}
 	}

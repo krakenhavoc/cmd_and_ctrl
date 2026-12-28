@@ -9,14 +9,14 @@ import (
 // s82_mid_b06_helpers.go — shared pieces of the Innistrad: Midnight Hunt
 // vampires (S82 batch 6, #5497).
 
-// s82MidB06VampiresYouControl lists the Vampire creatures a player controls,
+// s82MidB06VampiresYouControl lists the Vampires a player controls,
 // read through the layered view as the caller runs.
 //
 // vampire is the word "Vampire" as the source's text reads it (CR 612.2).
 func S82MidB06VampiresYouControl(g *game.Game, player uuid.UUID, vampire string) []uuid.UUID {
 	var ids []uuid.UUID
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.Controller == player && c.IsCreature() && c.HasSubtype(vampire) {
+		if c.Controller == player && c.HasSubtype(vampire) {
 			ids = append(ids, c.InstanceID)
 		}
 	}
@@ -39,7 +39,7 @@ func S82MidB06OtherVampiresYouControlEnterWithACounter(label string) game.Replac
 				return false
 			}
 			entering, ok := g.LookupCardForEffect(ev.CardID)
-			return ok && entering.IsCreature() && entering.HasSubtype(src.TextSubtype("Vampire")) && entering.Controller == src.Controller
+			return ok && entering.HasSubtype(src.TextSubtype("Vampire")) && entering.Controller == src.Controller
 		},
 		Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 			ev.AddCounterAtETB("+1/+1", 1)
