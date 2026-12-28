@@ -1,6 +1,8 @@
 package game
 
 import (
+	"slices"
+	"sort"
 	"strings"
 
 	"github.com/google/uuid"
@@ -82,8 +84,33 @@ func (g *Game) withHeldKeepLocked(ctx ManaSpendContext, controller uuid.UUID) Ma
 	}
 	w := *ctx.wish
 	w.keep = keep
+	w.remake = remakeColors(g, controller)
 	ctx.wish = &w
 	return ctx
+}
+
+// remakeColors is, for each colour (W U B R G), how many of `controller`'s
+// untapped mana sources can make it (spendWish.remake, tap86 #9323).
+//
+// Caller must hold g.mu.
+func remakeColors(g *Game, controller uuid.UUID) [5]int {
+	var out [5]int
+	for _, s := range gatherSources(g, controller, nil, nil, false) {
+		var makes [5]bool
+		for _, slot := range s.Slots {
+			for _, o := range slot.Options {
+				if k := strings.Index("WUBRG", o); len(o) == 1 && k >= 0 {
+					makes[k] = true
+				}
+			}
+		}
+		for k, m := range makes {
+			if m {
+				out[k]++
+			}
+		}
+	}
+	return out
 }
 
 // keepColors is the wish's held-card colours, zero with no wish.
@@ -92,6 +119,15 @@ func (ctx ManaSpendContext) keepColors() [5]int {
 		return [5]int{}
 	}
 	return ctx.wish.keep
+}
+
+// remakeColors is the wish's remake counts (spendWish.remake), zero with
+// no wish.
+func (ctx ManaSpendContext) remakeColors() [5]int {
+	if ctx.wish == nil {
+		return [5]int{}
+	}
+	return ctx.wish.remake
 }
 
 // poolOffersColourChoice reports whether the pool's generic pass has a
@@ -115,7 +151,13 @@ func poolOffersColourChoice(p ManaPool) bool {
 // last (#8987): up to keep[k] mana of colour k are held back while any
 // other mana in `order` can pay, then spent like the rest. Every run is
 // walked either way, so how much is paid does not change.
-func spendGenericKeeping(pool ManaPool, used []int, order []int, need int, keep [5]int) int {
+//
+// tap86 (#9323): the held-back mana is spent in the order of `remake`,
+// the colour more untapped sources can make again first, inside each
+// restriction tier. {U}{W} floating beside an Island and a held {W}{U}
+// pays a {1} with the {U}: the Island makes it again, and nothing makes
+// the {W}. Equal counts keep `order`.
+func spendGenericKeeping(pool ManaPool, used []int, order []int, need int, keep, remake [5]int) int {
 	if need <= 0 || keep == ([5]int{}) {
 		return spendGeneric(pool, used, order, need)
 	}
@@ -141,7 +183,50 @@ func spendGenericKeeping(pool ManaPool, used []int, order []int, need int, keep 
 	for i := range used {
 		used[i] -= held[i]
 	}
+	need = spendHeldByRemake(pool, used, order, need, held, remake)
 	return spendGeneric(pool, used, order, need)
+}
+
+// spendHeldByRemake spends the runs `held` held back, in `order`'s
+// restriction tiers and, inside each, the colour more untapped sources can
+// make again first (`remake`), ties in spendGeneric's colour order. What
+// it leaves of `need` is returned for spendGeneric to finish, so how much
+// is paid does not change.
+func spendHeldByRemake(pool ManaPool, used []int, order []int, need int, held []int, remake [5]int) int {
+	if need <= 0 || remake == ([5]int{}) {
+		return need
+	}
+	type run struct{ i, tier, count, colour int }
+	var runs []run
+	tier := 0
+	for j, i := range order {
+		if j > 0 && len(pool[i].Restrictions) != len(pool[order[j-1]].Restrictions) {
+			tier++
+		}
+		k := strings.Index("WUBRG", pool[i].Color)
+		if held[i] == 0 || len(pool[i].Color) != 1 || k < 0 {
+			continue
+		}
+		runs = append(runs, run{i: i, tier: tier, count: remake[k], colour: slices.Index(genericColorOrder[:], pool[i].Color)})
+	}
+	sort.SliceStable(runs, func(a, b int) bool {
+		if runs[a].tier != runs[b].tier {
+			return runs[a].tier < runs[b].tier
+		}
+		if runs[a].count != runs[b].count {
+			return runs[a].count > runs[b].count
+		}
+		return runs[a].colour < runs[b].colour
+	})
+	for _, r := range runs {
+		if need == 0 {
+			break
+		}
+		take := min(need, pool[r.i].N()-used[r.i])
+		used[r.i] += take
+		need -= take
+	}
+	return need
 }
 
 // keepPick is the colour the executor makes for mana that pays nothing

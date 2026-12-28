@@ -1476,6 +1476,18 @@ Left out: a land face (played, not cast), a fused cast (CR 702.102, both halves 
 
 **Back-out** is in `tests/a/autotap_tap84_hybrid_pool_test.go`. Reverting the alternative fails `TestFloatingBPaysAHybridBesideAHeldBlueCard` and `TestFloatingWPaysAjanisHybridPhyrexianBesideAHeldGreenCard`. `TestFloatingHybridSpendIsUnchangedWithNothingHeld` and `TestFloatingHybridStillPaysWhenEveryColourIsHeld` are guards and pass both ways.
 
+### Amendment 2026-12-28 (tap86): floating mana credited to the pips the lands can't spare, and the colour a land remakes spent first ([#9323](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9323))
+
+**Why.** tap84's probe left two causes on floating-mana boards. ADR 0118's top-up plans what the pool leaves unpaid, and a hybrid cost can be credited more than one way (`poolShortfalls`). The planner took the first way it could fund. Providence of Night `{W/U}{U/B}{B/R}{R/G}{G/W}` from `{R}{U}` floating, Plains, Mountains and one Swamp credited the `{U}` to the `{W/U}`, so the Swamp paid the `{U/B}` and a held `{1}{B}` was stranded. And when every floating colour is held, the pool's generic pass (`spendGenericKeeping`) and tap84's hybrid pass spent them in colour order. Dismember claiming one symbol from `{U}{W}` beside an Island spent the `{W}`, though the Island makes the `{U}` again and nothing makes `{W}`.
+
+**What changes.** For an auto-paid payment with held cards, the shortfalls that spend the whole pool are weighed by what their first plan, after the held-cards climb, leaves the held cards (`heldRankedShortfallsLocked`, `autotap_pool_credit_held.go`). The caller's first moves back only for one that leaves strictly more (`heldAboveKeep`). An auto-paid cast's wish also counts the untapped sources of each colour (`spendWish.remake`). The generic pass spends the held-back colours with the most such sources first (`spendHeldByRemake`). tap84's hybrid pass also tries the needed colours in that order (`keepLastOrderBy`), and takes it when it keeps as many of them and more of the ones no source makes (`keepScarce`).
+
+**Never weaker or stronger.** Ordering only. Each shortfall is one the caller would have tried in turn, and the plan must still fund the cost. Only shortfalls that spend all the floating mana are compared, so the same amount floats either way. The pool passes walk the same runs and take an alternative only when it pays the whole cost. Which mana pays which pip is the player's choice under CR 601.2h. Manual payment and a cast with nothing held are unchanged. The affordability probe skips the shortfall ranking.
+
+**Measured.** tap86's probe (uncommitted) is tap84's on basics with 1–2 mana floating. It auto-pays a hybrid or Phyrexian spell at a random life claim, then casts a held card. An exact joint matching that spends the pool first is the oracle. Over 8 seeds × 4,000 boards (11,130 jointly payable), `feat/bot-r11-tap84-2` stranded 67 held cards (51 of them Providence). This branch strands 0, and 0 are newly stranded. Nothing is refused on either.
+
+**Back-out** is in `tests/a/autotap_tap86_hybrid_pool_test.go`. Reverting fails `TestProvidenceFloatingManaKeepsTheSwampForAHeldB`, `TestDismemberGenericSpendsTheColourALandRemakes` and `TestFloatingHybridSpendsTheHeldColourALandRemakes`. `TestProvidenceFloatingManaPaysWithNothingHeld` and `TestDismemberGenericSpendIsUnchangedWithNothingHeld` are guards and pass both ways.
+
 ## Measurements
 
 PRs 4c and 5 add their rows under PR 2's baseline, and PR 6 records the exit run against P1–P7. PRs 4, 4b and 4d reported theirs in their pull requests (#2752, #2776, #2778).
