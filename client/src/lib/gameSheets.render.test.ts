@@ -610,6 +610,43 @@ describe("the discard to hand size, as a dock sheet", () => {
     expect(sent[0].payload?.params).toEqual({ card_ids: ["h8"] });
   });
 
+  // The hand can change while the discard is owed (a card moved or drawn
+  // by hand), and the number owed follows it. The picks do too.
+  it("keeps the picks in step with the hand and the number owed", async () => {
+    const owing = (ids: string[], owed: number) => {
+      const t = discardTable();
+      t.discard_pending = { [ME]: owed };
+      t.seats.find((s) => s.id === ME)!.hand = zone(
+        "hand",
+        ME,
+        ids.map((id) => card(id, `Card ${id}`)),
+      ) as never;
+      return t;
+    };
+    const ten = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"];
+    const c = await mountGame(owing(ten, 3));
+    const pick = (id: string) =>
+      dockOf(c).querySelector<HTMLButtonElement>(
+        `button.card-pick[aria-label="select Card ${id}"]`,
+      )!;
+    const count = () => dockOf(c).querySelector(".prompt-count")?.textContent?.trim();
+    const discard = () => dockOf(c).querySelector<HTMLButtonElement>(".dock-bar .request-primary")!;
+    for (const id of ["a", "b", "c"]) click(pick(id));
+    expect(count()).toBe("3 / 3 selected");
+
+    // One of the picks leaves the hand.
+    snapshot(owing(ten.slice(1), 2));
+    expect(count()).toBe("2 / 2 selected");
+    // Another card leaves, so there is one pick too many.
+    snapshot(owing(ten.slice(1, 9), 1));
+    expect(count()).toBe("1 / 1 selected");
+    expect(discard().disabled).toBe(false);
+    click(discard());
+    expect(FakeSocket.last!.actions("discard_selection")[0].payload?.params).toEqual({
+      card_ids: ["b"],
+    });
+  });
+
   it("presses Discard on Enter only once it is ready; Escape does nothing", async () => {
     const c = await mountGame(discardTable());
     const dlg = expectSheet(c, "Discard 1 card");

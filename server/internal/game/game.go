@@ -3392,26 +3392,13 @@ func (g *Game) populateDiscardPendingLocked() {
 	if p == nil || p.Eliminated {
 		return
 	}
-	// #338: the cap is DERIVED, not read straight off the player.
-	// A Thought Vessel on the battlefield lifts it without ever
-	// writing to Player.MaxHandSize, so nothing has to be restored
-	// when the permanent leaves.
-	max := g.EffectiveMaxHandSizeLocked(p)
-	over := 0
-	if max != NoMaxHandSize {
-		over = p.Hand.Size() - max
-	}
-	if over > 0 {
+	if over := g.cleanupDiscardOwedLocked(p); over > 0 {
 		g.DiscardPending = map[uuid.UUID]int{p.ID: over}
 	}
 	// CR 805.4 (ADR 0248 §7): each player on the active team is an
 	// active player, and discards to their own maximum (CR 514.1).
 	for _, q := range g.activeTeammatesLocked() {
-		qmax := g.EffectiveMaxHandSizeLocked(q)
-		if qmax == NoMaxHandSize {
-			continue
-		}
-		if qover := q.Hand.Size() - qmax; qover > 0 {
+		if qover := g.cleanupDiscardOwedLocked(q); qover > 0 {
 			if g.DiscardPending == nil {
 				g.DiscardPending = map[uuid.UUID]int{}
 			}

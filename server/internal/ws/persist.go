@@ -444,6 +444,11 @@ func (m *RoomManager) restoreFile(path string, file *restorePointFile) RestoreOu
 		return res
 	}
 
+	// A restore point can hold a hand-size discard whose number the hand
+	// no longer matches, which no answer could meet. It follows the hand
+	// from here, before anyone sees the table.
+	g.SettleHandSizeDiscard()
+
 	// #522: the rebuilt-parity check. A card whose catalog entry this
 	// binary no longer has in full comes back anyway — the owner's
 	// call on #515 is to restore the table and say so loudly, not to
