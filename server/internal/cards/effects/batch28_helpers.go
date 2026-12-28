@@ -62,22 +62,30 @@ func printedB28EldraziScionToken() TokenTemplate {
 
 // --- trigger conditions ------------------------------------------
 
-// b28DoneThisTurn reports whether `source` has already carried out the
-// instruction its "Do this only once each turn" limits, as recorded
-// under doneLabel by b28NoteDoneThisTurn. The limit is on the DOING,
-// not the trigger: an optional trigger still goes on the stack and asks
-// its "you may" as it resolves (CR 603.5, #2494), and declining does
+// B28DoneThisTurn reports whether `source`'s controller has already carried
+// out the instruction its "Do this only once each turn" limits (CR 603.2h),
+// as recorded under doneLabel by B28NoteDoneThisTurn: the trigger's
+// condition, asked of the card the harvest hands it. The limit is on the
+// DOING, not the trigger: an optional trigger still goes on the stack and
+// asks its "you may" as it resolves (CR 603.5, #2494), and declining does
 // not use up the turn. A label of its own, never the stack label: every
-// resolution is tallied under that, declined or not. Per object, like
-// the tally.
-func B28DoneThisTurn(g *game.Game, source uuid.UUID, doneLabel string) bool {
-	return g.ResolvedThisTurn(source, doneLabel) > 0
+// resolution is tallied under that, declined or not. The record is per
+// object and per player (game/instruction_once_each_turn.go).
+func B28DoneThisTurn(g *game.Game, source *game.Card, doneLabel string) bool {
+	return g.InstructionDoneThisTurnBySource(source, doneLabel)
 }
 
-// b28NoteDoneThisTurn records that `source` has carried out its
-// once-each-turn instruction (b28DoneThisTurn).
-func B28NoteDoneThisTurn(g *game.Game, source uuid.UUID, doneLabel string) {
-	g.NoteDoneThisTurn(source, doneLabel)
+// B28ItemDoneThisTurn is the same question asked as the ability resolves:
+// has another instance already done it? It reads the object `item` came
+// from, so a source that has left or come back since changes nothing.
+func B28ItemDoneThisTurn(g *game.Game, item *game.StackItem, doneLabel string) bool {
+	return g.InstructionDoneThisTurn(item, doneLabel)
+}
+
+// B28NoteDoneThisTurn records that `item`'s ability has carried out its
+// once-each-turn instruction (B28DoneThisTurn).
+func B28NoteDoneThisTurn(g *game.Game, item *game.StackItem, doneLabel string) {
+	g.NoteInstructionDoneThisTurn(item, doneLabel)
 }
 
 // b28CreatureWasDealtDamage is Repercussion's condition: a creature

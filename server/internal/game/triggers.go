@@ -1462,6 +1462,7 @@ func (g *Game) harvestMatchLocked(pass *harvestPass, source Card, lki Characteri
 		g.dispatchTriggerInstanceLocked(pass.ev, source, lki, t, doublerRef{})
 		return
 	}
+	g.noteHarvestedLocked(&source, t.Key)
 	extra := g.triggerDoublersLocked(pass, source, lki, t, origin)
 	asks := g.triggerTapAsksLocked(pass, source, lki, t, origin)
 	for n := 0; n < occurrences; n++ {

@@ -35,7 +35,7 @@ func init() {
 			Watches: []game.EventKind{game.EventSacrifice},
 			Key:     label,
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				if source == nil || ev.Actor != source.Controller || g.ReplacementAppliedThisTurnForEffect(source, label) {
+				if source == nil || ev.Actor != source.Controller || effects.B28DoneThisTurn(g, source, riveteersAscendancyDone) {
 					return false
 				}
 				c, ok := g.LookupCardForEffect(ev.CardID)
@@ -43,8 +43,7 @@ func init() {
 			},
 			TargetsFrom: riveteersAscendancyClause,
 			Effect: func(g *game.Game, item *game.StackItem) error {
-				src, ok := g.LookupCardForEffect(item.SourceCardID)
-				if !ok || g.ReplacementAppliedThisTurnForEffect(&src, label) {
+				if effects.B28ItemDoneThisTurn(g, item, riveteersAscendancyDone) {
 					return nil
 				}
 				ctx := effects.NewContext(g, item)
@@ -52,12 +51,15 @@ func init() {
 				if !ok {
 					return nil
 				}
-				g.MarkReplacementAppliedThisTurnForEffect(&src, label)
+				effects.B28NoteDoneThisTurn(g, item, riveteersAscendancyDone)
 				return effects.ReturnFromGraveyard{Target: id, Dest: game.ZoneBattlefield, Controller: ctx.Controller(), Tapped: true}.Apply(ctx)
 			},
 		}, "Riveteers Ascendancy — return a creature card with lesser mana value from your graveyard to the battlefield tapped?")},
 	})
 }
+
+// riveteersAscendancyDone is the once-each-turn record's label.
+const riveteersAscendancyDone = "Riveteers Ascendancy — returned a creature card this turn"
 
 // riveteersAscendancyClause is "target creature card with lesser mana value
 // from your graveyard", the value being the sacrificed creature's.

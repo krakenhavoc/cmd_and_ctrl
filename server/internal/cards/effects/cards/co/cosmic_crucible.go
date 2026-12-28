@@ -51,16 +51,16 @@ const msc18CrucibleDone = "Cosmic Crucible — copied a spell this turn"
 // msc18CrucibleNotYetCopied is "do this only once each turn": a copy was not
 // already made by this Crucible this turn.
 func msc18CrucibleNotYetCopied(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-	return source != nil && !effects.B28DoneThisTurn(g, source.InstanceID, msc18CrucibleDone)
+	return source != nil && !effects.B28DoneThisTurn(g, source, msc18CrucibleDone)
 }
 
 // msc18CrucibleCopy copies the spell that triggered the ability, if no copy
 // was made this turn.
 func msc18CrucibleCopy(g *game.Game, item *game.StackItem) error {
-	if effects.B28DoneThisTurn(g, item.SourceCardID, msc18CrucibleDone) {
+	if effects.B28ItemDoneThisTurn(g, item, msc18CrucibleDone) {
 		return nil
 	}
-	effects.B28NoteDoneThisTurn(g, item.SourceCardID, msc18CrucibleDone)
+	effects.B28NoteDoneThisTurn(g, item, msc18CrucibleDone)
 	return effects.CopySpell{
 		StackID:          item.Trigger.Event.CardID,
 		Controller:       item.Controller,

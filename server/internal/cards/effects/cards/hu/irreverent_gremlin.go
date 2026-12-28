@@ -37,9 +37,9 @@ func init() {
 			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, true)
 				return ok && c.IsCreature() && c.CurrentPower() <= 2 &&
-					!effects.B28DoneThisTurn(g, source.InstanceID, irreverentGremlinDone)
+					!effects.B28DoneThisTurn(g, source, irreverentGremlinDone)
 			}, irreverentGremlinLabel, func(g *game.Game, item *game.StackItem) error {
-				if effects.B28DoneThisTurn(g, item.SourceCardID, irreverentGremlinDone) {
+				if effects.B28ItemDoneThisTurn(g, item, irreverentGremlinDone) {
 					return nil
 				}
 				return g.PlayerDiscardsThenKeyedForEffect(game.DiscardPrompt{
@@ -47,6 +47,7 @@ func init() {
 					Source:   item.SourceCardID,
 					N:        1,
 					UpTo:     true,
+					Asked:    game.NewAskedItem(item),
 					Question: "Irreverent Gremlin — you may discard a card; if you do, draw a card",
 				}, irreverentGremlinRummage, nil)
 			}),
@@ -69,6 +70,10 @@ var irreverentGremlinRummage = game.RegisterDiscardThenRule("choose-cards/irreve
 		if r.Discarded.Count() == 0 {
 			return nil
 		}
-		effects.B28NoteDoneThisTurn(g, r.Source, irreverentGremlinDone)
+		item := r.Item
+		if item == nil { // a prompt saved before it carried its ability
+			item = g.ResolvingAbilityOfForEffect(r.Source, r.Player)
+		}
+		effects.B28NoteDoneThisTurn(g, item, irreverentGremlinDone)
 		return g.DrawNForEffect(r.Player, 1)
 	})

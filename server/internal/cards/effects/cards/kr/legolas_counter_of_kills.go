@@ -31,12 +31,12 @@ const (
 func init() {
 	untap := effects.InterveningIf(effects.AvatarB5CondThisIsTapped{}, effects.Optional(
 		effects.On(game.EventScry, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-			return ev.Actor == source.Controller && source.Tapped && !effects.B28DoneThisTurn(g, source.InstanceID, legolasUntapDone)
+			return ev.Actor == source.Controller && source.Tapped && !effects.B28DoneThisTurn(g, source, legolasUntapDone)
 		}, legolasUntapLabel, func(g *game.Game, item *game.StackItem) error {
-			if effects.B28DoneThisTurn(g, item.SourceCardID, legolasUntapDone) {
+			if effects.B28ItemDoneThisTurn(g, item, legolasUntapDone) {
 				return nil
 			}
-			effects.B28NoteDoneThisTurn(g, item.SourceCardID, legolasUntapDone)
+			effects.B28NoteDoneThisTurn(g, item, legolasUntapDone)
 			return effects.UntapTarget{Target: item.SourceCardID}.Apply(effects.NewContext(g, item))
 		}),
 		"Legolas, Counter of Kills — untap Legolas?"))

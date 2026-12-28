@@ -27,7 +27,7 @@ import (
 //
 // "Do this only once each turn" limits the action, not the trigger, as
 // Terrasymbiosis's does: the first "yes" uses up the turn and a "no" does
-// not. The record is per object (NoteDoneThisTurn), and it is also read as
+// not. The record is B28NoteDoneThisTurn's, and it is also read as
 // the ability triggers, so no trigger is made once the turn's copy is made.
 //
 // No simplification.
@@ -35,7 +35,7 @@ func init() {
 	t := effects.On(game.EventETB, lucyMacLeanATokenEntered, lucyMacLeanLabel, lucyMacLeanCopy)
 	when := t.AppliesTo
 	t.AppliesTo = func(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
-		return when(ev, source, ch, g) && !effects.B28DoneThisTurn(g, source.InstanceID, lucyMacLeanDone)
+		return when(ev, source, ch, g) && !effects.B28DoneThisTurn(g, source, lucyMacLeanDone)
 	}
 	t = effects.WithTargetsFrom(t, lucyMacLeanTarget)
 	effects.Register(effects.Spec{
@@ -81,7 +81,7 @@ func lucyMacLeanTarget(tc game.TriggerContext, _ *game.Card, g *game.Game) *game
 // the token that entered, then the draw is judged.
 func lucyMacLeanCopy(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
-	if effects.B28DoneThisTurn(g, item.SourceCardID, lucyMacLeanDone) {
+	if effects.B28ItemDoneThisTurn(g, item, lucyMacLeanDone) {
 		return nil
 	}
 	var target uuid.UUID
@@ -93,7 +93,7 @@ func lucyMacLeanCopy(g *game.Game, item *game.StackItem) error {
 	if target == uuid.Nil {
 		return nil
 	}
-	effects.B28NoteDoneThisTurn(g, item.SourceCardID, lucyMacLeanDone)
+	effects.B28NoteDoneThisTurn(g, item, lucyMacLeanDone)
 	ref, ok := g.PermanentRefForEffect(ctx.Trigger().Event.CardID)
 	if !ok {
 		return nil

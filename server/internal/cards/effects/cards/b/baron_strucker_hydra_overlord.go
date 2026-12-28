@@ -35,7 +35,7 @@ func init() {
 		},
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return effects.MshB2AnotherVillainEntered(ev, source, g) && !effects.B28DoneThisTurn(g, source.InstanceID, baronStruckerDone)
+				return effects.MshB2AnotherVillainEntered(ev, source, g) && !effects.B28DoneThisTurn(g, source, baronStruckerDone)
 			}, baronStruckerLabel, baronStruckerConnive),
 				"Baron Strucker — have that Villain connive?"),
 		},
@@ -48,9 +48,9 @@ const (
 )
 
 func baronStruckerConnive(g *game.Game, item *game.StackItem) error {
-	if effects.B28DoneThisTurn(g, item.SourceCardID, baronStruckerDone) {
+	if effects.B28ItemDoneThisTurn(g, item, baronStruckerDone) {
 		return nil
 	}
-	effects.B28NoteDoneThisTurn(g, item.SourceCardID, baronStruckerDone)
+	effects.B28NoteDoneThisTurn(g, item, baronStruckerDone)
 	return effects.ConniveEach{Controller: item.Controller, Creatures: []uuid.UUID{item.Trigger.Event.CardID}}.Apply(effects.NewContext(g, item))
 }

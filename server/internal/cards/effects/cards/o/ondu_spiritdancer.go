@@ -51,16 +51,16 @@ const onduSpiritdancerDone = "Ondu Spiritdancer — copied an enchantment this t
 // asked about one they could not make (the token's own entry, say).
 func anEnchantmentEnteredUnderYourControl(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 	c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
-	return ok && c.IsEnchantment() && !effects.B28DoneThisTurn(g, source.InstanceID, onduSpiritdancerDone)
+	return ok && c.IsEnchantment() && !effects.B28DoneThisTurn(g, source, onduSpiritdancerDone)
 }
 
 // ondusCopyTheEnchantment makes the copy, unless this Ondu has already
 // made one this turn.
 func ondusCopyTheEnchantment(g *game.Game, item *game.StackItem) error {
-	if effects.B28DoneThisTurn(g, item.SourceCardID, onduSpiritdancerDone) {
+	if effects.B28ItemDoneThisTurn(g, item, onduSpiritdancerDone) {
 		return nil
 	}
-	effects.B28NoteDoneThisTurn(g, item.SourceCardID, onduSpiritdancerDone)
+	effects.B28NoteDoneThisTurn(g, item, onduSpiritdancerDone)
 	return effects.CreateTokenCopy{
 		Controller: item.Controller,
 		Copy:       item.Trigger.Event.CardID,

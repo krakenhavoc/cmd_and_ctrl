@@ -29,14 +29,14 @@ import (
 // `dgtLandEnteredOpponentControlWithoutBeingPlayed` is the condition;
 // `OncePerBatch` (#587) collapses a simultaneous "one or more" land
 // entry (Scapeshift-style) into the one trigger the printed text
-// describes; and `b11TriggeredThisTurn` (Exemplar of Light's "only
-// once each turn" tally) gates the SECOND land-entry batch of the
-// turn out entirely, which OncePerBatch alone does not do since it
-// only dedupes within one batch. The search itself is Kor
-// Cartographer's: "a Plains card" is the printed subtype filter
-// (b39IsPlainsCard), not the literal name, "you may" forces the
-// prompt (SearchLibrary.Optional), and the fetched land enters tapped
-// (TappedOnEntry) and the library is reshuffled (Shuffle).
+// describes; and "do this only once each turn" is the search's own
+// record (B28NoteDoneThisTurn, CR 603.2h): it is made when the "you
+// may" is answered yes, so a "no" leaves a later land's trigger free
+// to search, and a search that finds nothing has still been done. The
+// search itself is Kor Cartographer's: "a Plains card" is the printed
+// subtype filter (b39IsPlainsCard), not the literal name, and the
+// fetched land enters tapped (TappedOnEntry) and the library is
+// reshuffled (Shuffle).
 //
 // No simplification.
 func init() {
@@ -47,30 +47,37 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.OnAny([]game.EventKind{game.EventZoneMove, game.EventTokenCreated},
+			effects.Optional(effects.OncePerBatch(effects.OnAny([]game.EventKind{game.EventZoneMove, game.EventTokenCreated},
 				func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					if !dgtLandEnteredOpponentControlWithoutBeingPlayed(ev, source, g) {
 						return false
 					}
-					return !effects.B11TriggeredThisTurn(g, source.InstanceID, dgtMoldEarthLabel)
+					return !effects.B28DoneThisTurn(g, source, dgtMoldEarthDone)
 				}, dgtMoldEarthLabel, func(g *game.Game, item *game.StackItem) error {
+					if effects.B28ItemDoneThisTurn(g, item, dgtMoldEarthDone) {
+						return nil
+					}
+					effects.B28NoteDoneThisTurn(g, item, dgtMoldEarthDone)
 					return effects.SearchLibrary{
 						Player:        item.Controller,
 						Predicate:     effects.B39IsPlainsCard,
 						Dest:          game.ZoneBattlefield,
 						Limit:         1,
 						TappedOnEntry: true,
-						Optional:      true,
 						Shuffle:       true,
 						Source:        item.SourceCardID,
 						Reason:        dgtMoldEarthLabel,
 					}.Apply(effects.NewContext(g, item))
-				})),
+				})), "Deep Gnome Terramancer — search your library for a Plains card?"),
 		},
 	})
 }
 
-const dgtMoldEarthLabel = "Deep Gnome Terramancer — search for a Plains card"
+const (
+	dgtMoldEarthLabel = "Deep Gnome Terramancer — search for a Plains card"
+	// dgtMoldEarthDone is the once-each-turn record's label.
+	dgtMoldEarthDone = "Deep Gnome Terramancer — searched this turn"
+)
 
 // dgtLandEnteredOpponentControlWithoutBeingPlayed is Mold Earth's
 // condition: a land landed under the control of someone other than

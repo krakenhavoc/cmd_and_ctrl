@@ -26,7 +26,7 @@ import (
 // the target is chosen. "Do this only once each turn" limits the DOING, as
 // G'raha Tia's and Pantlaza's do: a trigger whose "may" is declined, or
 // whose target left in response, does nothing and leaves the turn's one use
-// for a later spell. The use is recorded (Game.NoteDoneThisTurn) only when
+// for a later spell. The use is recorded (B28NoteDoneThisTurn) only when
 // the card is returned, read when the ability triggers (so no trigger goes
 // on the stack once the use is spent) and again as it resolves (so the
 // second of two triggers stacked before either resolved does nothing).
@@ -57,7 +57,7 @@ func krileTraceAether() game.TriggeredAbility {
 // krileNotYetDone keeps the trigger off the stack once the turn's one use
 // has been spent.
 func krileNotYetDone(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-	return source != nil && g.ResolvedThisTurn(source.InstanceID, krileDoneLabel) == 0
+	return source != nil && !effects.B28DoneThisTurn(g, source, krileDoneLabel)
 }
 
 // krileClause is "target creature card with mana value equal to that
@@ -79,7 +79,7 @@ func krileClause(tc game.TriggerContext, _ *game.Card, _ *game.Game) *game.Targe
 // krileReturn asks, as the ability resolves, whether to return the chosen
 // card, and records the use only when it is returned.
 func krileReturn(g *game.Game, item *game.StackItem) error {
-	if g.ResolvedThisTurn(item.SourceCardID, krileDoneLabel) > 0 {
+	if effects.B28ItemDoneThisTurn(g, item, krileDoneLabel) {
 		return nil
 	}
 	ctx := effects.NewContext(g, item)
@@ -99,7 +99,7 @@ func krileReturn(g *game.Game, item *game.StackItem) error {
 // and record the use. Keyed (#4291).
 var krileAnswer = effects.MayYes("confirm/krile-baldesion-return", func(ctx *effects.Context, r game.ConfirmAnswer) error {
 	g, item, id := ctx.Game, ctx.Item, effects.CarryAt(r, 0)
-	if g.ResolvedThisTurn(item.SourceCardID, krileDoneLabel) > 0 {
+	if effects.B28ItemDoneThisTurn(g, item, krileDoneLabel) {
 		return nil
 	}
 	if z := g.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneGraveyard {
@@ -108,6 +108,6 @@ var krileAnswer = effects.MayYes("confirm/krile-baldesion-return", func(ctx *eff
 	if err := (effects.ReturnFromGraveyard{Target: id, Dest: game.ZoneHand}).Apply(ctx); err != nil {
 		return err
 	}
-	g.NoteDoneThisTurn(item.SourceCardID, krileDoneLabel)
+	effects.B28NoteDoneThisTurn(g, item, krileDoneLabel)
 	return nil
 })

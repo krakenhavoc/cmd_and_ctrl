@@ -30,19 +30,19 @@ import (
 func init() {
 	gain := effects.WheneverYouPutCountersOfKindOnACreature(game.CounterPlusOne, nil, earthKingdomGeneralLabel,
 		func(g *game.Game, item *game.StackItem) error {
-			if effects.B28DoneThisTurn(g, item.SourceCardID, earthKingdomGeneralDone) {
+			if effects.B28ItemDoneThisTurn(g, item, earthKingdomGeneralDone) {
 				return nil
 			}
 			n := effects.PlusOneCountersPutInTheTriggeringBatch(g, item)
 			if n <= 0 {
 				return nil
 			}
-			effects.B28NoteDoneThisTurn(g, item.SourceCardID, earthKingdomGeneralDone)
+			effects.B28NoteDoneThisTurn(g, item, earthKingdomGeneralDone)
 			return effects.GainLife{Player: item.Controller, Amount: n}.Apply(effects.NewContext(g, item))
 		})
 	when := gain.AppliesTo
 	gain.AppliesTo = func(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
-		return when(ev, source, ch, g) && !effects.B28DoneThisTurn(g, source.InstanceID, earthKingdomGeneralDone)
+		return when(ev, source, ch, g) && !effects.B28DoneThisTurn(g, source, earthKingdomGeneralDone)
 	}
 	effects.Register(effects.Spec{
 		OracleID:     "e43c31ee-1bac-4f96-8b74-334b3238ab73",
