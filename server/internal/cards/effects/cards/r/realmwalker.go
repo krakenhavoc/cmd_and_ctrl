@@ -47,7 +47,7 @@ func init() {
 		AsEnters:          effects.ChooseCreatureTypeAsEnters("Realmwalker"),
 		LibraryTopVisible: game.LibraryTopOwner,
 		CastPermissions: []game.CastPermission{
-			effects.PlayFromTopOfYourLibrary(
+			effects.CastFromTopOfYourLibrary(
 				game.PermissionFilter{CreatureOnly: true, FromChosenType: true},
 				"Cast a creature spell of the chosen type from the top of your library (Realmwalker)"),
 		},

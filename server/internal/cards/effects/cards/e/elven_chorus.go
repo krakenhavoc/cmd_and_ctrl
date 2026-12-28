@@ -29,7 +29,7 @@ func init() {
 		Completeness:      effects.CompletenessFull,
 		LibraryTopVisible: game.LibraryTopOwner,
 		CastPermissions: []game.CastPermission{
-			effects.PlayFromTopOfYourLibrary(
+			effects.CastFromTopOfYourLibrary(
 				game.PermissionFilter{CreatureOnly: true},
 				"Cast creature spells from the top of your library (Elven Chorus)"),
 		},
