@@ -19,7 +19,8 @@ import (
 // Flash and haste are read through the layered view, Sonic himself included
 // (he has haste). The set of creatures is fixed as the ability resolves
 // (CR 611.2c). The damage trigger fires once per creature dealt damage, not
-// once per point of damage: one event, one token.
+// once per point of damage or per source: two creatures blocking Sonic are one
+// token (ThatMuchDamage, ADR 0108).
 func init() {
 	hasFlashOrHaste := func(c game.Card) bool { return game.HasKeyword(&c, "flash") || game.HasKeyword(&c, "haste") }
 	effects.Register(effects.Spec{
@@ -39,14 +40,14 @@ func init() {
 					}
 					return effects.B13PutCounterOnEach(effects.NewContext(g, item), ids)
 				}),
-			effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WithAtBatchEnd(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if ev.Kind != game.EventDealDamage || ev.Amount <= 0 || ev.Target == uuid.Nil {
 					return false
 				}
 				c, ok := g.LookupCardForEffect(ev.Target)
 				return ok && c.IsCreature() && c.Controller == source.Controller && hasFlashOrHaste(c)
 			}, "Sonic the Hedgehog — create a tapped Treasure token",
-				effects.Do(effects.CreateTokenAdvanced{Spec: effects.Token(effects.TreasureToken()).EntersTapped(), N: 1})),
+				effects.Do(effects.CreateTokenAdvanced{Spec: effects.Token(effects.TreasureToken()).EntersTapped(), N: 1})), effects.ThatMuchDamage()),
 		},
 	})
 }

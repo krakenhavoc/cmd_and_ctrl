@@ -77,7 +77,9 @@ decided the following on 2026-09-19:
   the admin. It is also the escape hatch if a host leaves (ADR 0060). When the
   host seat is eliminated or leaves, hosting passes automatically to the
   next human seat in turn order, so there is always someone who can change the
-  settings.
+  settings. In a best-of-three ([ADR 0222](0222-sideboards-and-match-play.md)
+  §3), losing or drawing a game is not leaving: the host stays until the match
+  is over, or until they concede it or are removed (#9375).
 - **"Host or admin"** is one predicate, `lobby.CanManageTable(principal, meta)`:
   `RoleAdmin`, or `RolePlayer` whose `PlayerID == meta.HostPlayerID` and whose
   `GameID` is this game. Every route and action in this ADR uses it. #614's bot

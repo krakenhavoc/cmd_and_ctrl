@@ -56,7 +56,7 @@ func (p *Policy) handDiscardRowValue(st *state, m legal.Move, cp activateParams)
 		return v, why, true
 	}
 	var ps purposeSet
-	ps.add(row.Purpose)
+	ps.add(p.cycledRowPurpose(row.Purpose))
 	if row.Purpose != nil && p.purposePriced(ps) {
 		v += p.purposeValue(st, ps, cp.XValue, nil, false)
 	}

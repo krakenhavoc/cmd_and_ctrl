@@ -22,9 +22,9 @@ import (
 // target that left leaves nothing to do (CR 608.2b).
 //
 // The damage trigger is Sleep Magic's condition (any damage dealt to the
-// creature this Aura enchants, combat or not) and destroys that creature if
-// it is still on the battlefield; a second damage event of the same moment
-// finds it gone and does nothing more.
+// creature this Aura enchants, combat or not) and destroys that creature if it
+// is still on the battlefield. Several sources at once are one trigger
+// (ThatMuchDamage, ADR 0108).
 //
 // No simplification.
 func init() {
@@ -38,9 +38,9 @@ func init() {
 			effects.Targeting(effects.WhenThisEnters("Sporogenic Infection — target player sacrifices a creature other than enchanted creature",
 				sporogenicInfectionEdict),
 				effects.TargetPlayer("target player")),
-			effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			effects.WithAtBatchEnd(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return ev.Amount > 0 && source.AttachedTo.Kind == game.TargetCard && source.AttachedTo.ID == ev.Target
-			}, "Sporogenic Infection — destroy enchanted creature", effects.CrackedSkullDestroy),
+			}, "Sporogenic Infection — destroy enchanted creature", effects.CrackedSkullDestroy), effects.ThatMuchDamage()),
 		},
 	})
 }

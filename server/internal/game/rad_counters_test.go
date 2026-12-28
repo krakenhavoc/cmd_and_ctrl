@@ -235,10 +235,10 @@ func TestRadInterveningIfOnResolution(t *testing.T) {
 	}
 }
 
-// TestRadReplacedCardWasNotMilled: a card a replacement sends to exile
-// instead never reached the graveyard, so it was not "milled this way"
-// and costs no life or counter.
-func TestRadReplacedCardWasNotMilled(t *testing.T) {
+// TestRadCountsAMilledCardExiledInstead: a card a replacement sends to exile
+// was still milled, and the ability finds it there (CR 701.17c), so it costs a
+// life and a counter.
+func TestRadCountsAMilledCardExiledInstead(t *testing.T) {
 	g := newActiveGame(t)
 	me := g.Seats[0]
 	ids := radLibrary(me, "Bear", "Ogre")
@@ -256,8 +256,33 @@ func TestRadReplacedCardWasNotMilled(t *testing.T) {
 	if !g.Exile.Contains(ids[0]) || !me.Graveyard.Contains(ids[1]) {
 		t.Fatalf("setup: exile has first %v, graveyard has second %v", g.Exile.Contains(ids[0]), me.Graveyard.Contains(ids[1]))
 	}
+	if me.Life != life-2 || me.Counters[CounterRad] != 0 {
+		t.Errorf("life %d rad %d, want %d and 0: both cards were milled", me.Life, me.Counters[CounterRad], life-2)
+	}
+}
+
+// TestRadCannotFindAMilledCardInAHiddenZone: a milled card put into a hand
+// instead is in no public zone, so the ability can't find it (CR 701.17c).
+func TestRadCannotFindAMilledCardInAHiddenZone(t *testing.T) {
+	g := newActiveGame(t)
+	me := g.Seats[0]
+	ids := radLibrary(me, "Bear", "Ogre", "Elf", "Imp")
+	giveRad(t, g, me.ID, 2)
+	life := me.Life
+	g.WithWriteLock(func() {
+		g.RegisterReplacementForTest(intoGraveyardReplacement(ids[0],
+			"if it would be put into a graveyard, put it into its owner's hand instead", func(ev *ReplacementEvent) {
+				ev.NewZone = ZoneHand
+				ev.NewZoneOwner = me.ID
+			}))
+	})
+	toPrecombatMain(t, g)
+	settleMonarchStack(t, g)
+	if !me.Hand.Contains(ids[0]) || !me.Graveyard.Contains(ids[1]) {
+		t.Fatalf("setup: hand has first %v, graveyard has second %v", me.Hand.Contains(ids[0]), me.Graveyard.Contains(ids[1]))
+	}
 	if me.Life != life-1 || me.Counters[CounterRad] != 1 {
-		t.Errorf("life %d rad %d, want %d and 1: only one card was milled", me.Life, me.Counters[CounterRad], life-1)
+		t.Errorf("life %d rad %d, want %d and 1: one milled card can't be found", me.Life, me.Counters[CounterRad], life-1)
 	}
 }
 

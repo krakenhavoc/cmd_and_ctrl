@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-27T23:47:48Z,strength,dd6474db5aad,curated,4,24,0,heuristic-without:PriceOwnEdictEngines vs heuristic-pinned

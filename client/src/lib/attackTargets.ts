@@ -1,4 +1,5 @@
 import type { CardView, GameView } from "./protocol";
+import { isActivePlayer } from "./turnSeats";
 
 // attackTargets.ts — S27: an attacker may be declared against a
 // player, a planeswalker or a battle (CR 506.2, 508.1d).
@@ -10,7 +11,8 @@ import type { CardView, GameView } from "./protocol";
 // one that matters is the server's.
 //
 // The set on the wire belongs to the ACTIVE player, because only the
-// active player declares attackers. A menu opened on a card some
+// active player declares attackers (a team's two players in turn, and
+// the set is then that of the one declaring, #9322). A menu opened on a card some
 // other seat controls — an admin driving the table — therefore gets
 // the permanent rows dropped rather than a set computed for the wrong
 // seat. Seats still list, exactly as they did before S27.
@@ -36,8 +38,7 @@ export function permanentAttackTargets(view: GameView, controllerID: string): At
   if (targets.length === 0) return [];
   // Only the active player declares attackers, so a set published for
   // seat N is only meaningful for a card seat N controls.
-  const active = view.seats[view.turn.active_seat];
-  if (!active || active.id !== controllerID) return [];
+  if (!isActivePlayer(view, controllerID)) return [];
 
   const byID = new Map<string, CardView>();
   for (const c of view.battlefield?.cards ?? []) byID.set(c.instance_id, c);
@@ -75,7 +76,8 @@ export function attackTargetHint(view: GameView, row: AttackTargetRow): string {
 }
 
 // defendingPlayerOf is the seat defending against `attacker`'s attack
-// — the only seat whose creatures may block it (CR 802.4a, #1339): the
+// — the seat whose creatures may block it (CR 802.4a, #1339), with its
+// teammate where teams share turns (defendsAgainst): the
 // player attacked, the controller of the planeswalker attacked, or the
 // PROTECTOR of the battle attacked. The server computes it and ships it
 // as `defending_player`, so the client never re-derives who defends a
@@ -97,12 +99,32 @@ export function defendingPlayerOf(attacker: CardView): string | undefined {
   return kind === undefined || kind === "player" ? attacker.attacking_target : undefined;
 }
 
+// defendsAgainst reports whether `seatID`'s creatures may block `attacker`,
+// as the server's DefendsWith decides it: it is the defending player or,
+// where teams share turns, that player's teammate, because the defending
+// team makes one combined block (CR 805.10d, #9340). The server sends
+// `turn.active_team` at those tables only, so at an Emperor table the
+// attacked player blocks alone (CR 802.4a), as in a free-for-all.
+export function defendsAgainst(
+  view: Pick<GameView, "turn" | "seats">,
+  attacker: CardView,
+  seatID: string,
+): boolean {
+  const defender = defendingPlayerOf(attacker);
+  if (!defender) return false;
+  if (defender === seatID) return true;
+  if (!view.turn?.active_team) return false;
+  const teamOf = (id: string) => view.seats?.find((s) => s.id === id)?.team;
+  const team = teamOf(seatID);
+  return !!team && team === teamOf(defender);
+}
+
 // attackersDefendedBy lists the attackers on the battlefield `seatID`
 // defends against: the ones its creatures may be declared as blockers
 // for. The block pickers read this, so none of them offers a block the
 // server refuses with `not_defending`.
 export function attackersDefendedBy(view: GameView, seatID: string): CardView[] {
-  return (view.battlefield?.cards ?? []).filter((c) => defendingPlayerOf(c) === seatID);
+  return (view.battlefield?.cards ?? []).filter((c) => defendsAgainst(view, c, seatID));
 }
 
 // blockedAttackersOf is every attacker `card` blocks (#1706): the

@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-27T12:10:07Z,strength,feat/bot-r11-bot225-1@11c49651e446,precon,4,144,0,heuristic vs heuristic-without:PriceCycledPayoffs

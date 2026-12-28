@@ -34,12 +34,11 @@ import "github.com/google/uuid"
 // Caller must hold g.mu in write mode.
 func (g *Game) recordHadToAttackLocked() {
 	g.RecomputeLayersIfStaleLocked()
-	ap := g.activePlayerIDLocked()
 	assign := g.currentAttackAssignmentLocked()
 	var rec map[uuid.UUID]bool
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
-		if c.Controller != ap || !c.IsCreature() {
+		if !g.IsActiveTeamPlayerLocked(c.Controller) || !c.IsCreature() {
 			continue
 		}
 		if len(g.attackRequirementsOfLocked(c, assign)) == 0 {

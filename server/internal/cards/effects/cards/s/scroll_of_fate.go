@@ -26,7 +26,8 @@ func init() {
 			Label: "{T}: Manifest a card from your hand.",
 			Cost:  effects.TapCost(),
 			// A manifest is a face-down 2/2 creature: a blocker at instant speed.
-			Purpose: game.Purpose{Answers: game.AnswerMakesBlocker},
+			// It takes a card of the hand, and discards none (#7916).
+			Purpose: game.Purpose{Answers: game.AnswerMakesBlocker, FaceDown: 1, FaceDownFromHand: true},
 			Effect:  effects.Do(effects.EachManifestsFromHand{N: 1}),
 		}},
 	})

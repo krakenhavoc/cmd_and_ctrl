@@ -86,13 +86,33 @@ func ApnapLivingSeats(g *game.Game) []uuid.UUID {
 	return out
 }
 
-// opponentsInTurnOrder lists the living opponents of `controller` in turn
+// OpponentsInTurnOrder lists the living opponents of `controller` in turn
 // order starting with the next player after them (the -9 ruling: "the next
 // opponent in turn order makes all of their choices, then each other
 // opponent in turn order does the same"). This is the controller's own
 // seat, not the active player's, so it stays right if the ability is ever
 // activated off-turn.
+//
+// CR 102.3: at a table with teams a teammate is not an opponent (ADR 0248
+// §6, ADR 0250 §2, #8747), so the controller's teammates are left out. At a
+// free-for-all table this is every other living player, as it always was.
+// Caller must hold g's lock, as every effect does.
 func OpponentsInTurnOrder(g *game.Game, controller uuid.UUID) []uuid.UUID {
+	var out []uuid.UUID
+	for _, id := range OtherPlayersInTurnOrder(g, controller) {
+		if g.IsOpponent(controller, id) {
+			out = append(out, id)
+		}
+	}
+	return out
+}
+
+// OtherPlayersInTurnOrder lists every other living player, teammates
+// included, in turn order starting with the next player after
+// `controller`. It is the walk an "each player" or "each other player"
+// effect makes after (or before) its controller: Veteran Explorer's
+// searches, Wheel of Misfortune's numbers, Fortunate Few's choices.
+func OtherPlayersInTurnOrder(g *game.Game, controller uuid.UUID) []uuid.UUID {
 	n := len(g.Seats)
 	start := -1
 	for i, p := range g.Seats {

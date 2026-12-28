@@ -227,3 +227,110 @@ func TestCommanderRoomIsUntouchedByMatches(t *testing.T) {
 		t.Errorf("undo depth %d after the game ended, want %d: a Commander table keeps its history", got, depth+1)
 	}
 }
+
+// #9375: losing a game of a match is not leaving the table, so the host
+// stays. Leaving the match still passes hosting on.
+func TestTheHostStaysWhileTheMatchGoesOn(t *testing.T) {
+	apply := func(t *testing.T, room *Room, fn func() error) {
+		t.Helper()
+		if _, _, err := room.ApplyExternal(fn); err != nil {
+			t.Fatal(err)
+		}
+	}
+	concede := func(t *testing.T, room *Room, id uuid.UUID) {
+		apply(t, room, func() error { return room.Game.Concede(id) })
+	}
+	concedeMatch := func(t *testing.T, room *Room, id uuid.UUID) {
+		apply(t, room, func() error { return room.Game.ConcedeMatch(id) })
+	}
+	bothLose := func(t *testing.T, room *Room) {
+		apply(t, room, func() error {
+			room.Game.WithWriteLock(func() {
+				for _, p := range room.Game.Seats {
+					p.Life = 0
+				}
+			})
+			room.Game.RunStateChecksForTest()
+			return nil
+		})
+	}
+	nextGame := func(t *testing.T, room *Room) {
+		for _, p := range []int{0, 1} {
+			id := room.Game.Seats[p].ID
+			apply(t, room, func() error { return room.Game.SetSideboardReady(id, true) })
+		}
+	}
+	cases := []struct {
+		name string
+		play func(t *testing.T, room *Room, host, other uuid.UUID)
+		// stays is whether the host still hosts.
+		stays bool
+	}{
+		{"loses a game", func(t *testing.T, r *Room, host, _ uuid.UUID) { concede(t, r, host) }, true},
+		{"loses a game, and the next begins", func(t *testing.T, r *Room, host, _ uuid.UUID) {
+			concede(t, r, host)
+			nextGame(t, r)
+		}, true},
+		{"draws a game", func(t *testing.T, r *Room, _, _ uuid.UUID) { bothLose(t, r) }, true},
+		{"loses a game, then the other concedes the match", func(t *testing.T, r *Room, host, other uuid.UUID) {
+			concede(t, r, host)
+			concedeMatch(t, r, other)
+		}, true},
+		{"loses the match", func(t *testing.T, r *Room, host, _ uuid.UUID) {
+			concede(t, r, host)
+			nextGame(t, r)
+			concede(t, r, host)
+		}, false},
+		{"concedes the match in a game", func(t *testing.T, r *Room, host, _ uuid.UUID) { concedeMatch(t, r, host) }, false},
+		{"concedes the match between games", func(t *testing.T, r *Room, host, _ uuid.UUID) {
+			concede(t, r, host)
+			concedeMatch(t, r, host)
+		}, false},
+		{"wins a game, then concedes the match", func(t *testing.T, r *Room, host, other uuid.UUID) {
+			concede(t, r, other)
+			concedeMatch(t, r, host)
+		}, false},
+		{"is removed between games", func(t *testing.T, r *Room, host, other uuid.UUID) {
+			concede(t, r, other)
+			apply(t, r, func() error { return r.Game.RemoveSeatFromGame(host) })
+		}, false},
+		{"is removed in a game", func(t *testing.T, r *Room, host, _ uuid.UUID) {
+			apply(t, r, func() error { return r.Game.RemoveSeatFromGame(host) })
+		}, false},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			room, host, other := newMatchRoom(t)
+			room.SetHost(host)
+			snap(t, room)
+			tc.play(t, room, host, other)
+			want := host
+			if !tc.stays {
+				want = other
+			}
+			for _, s := range snap(t, room).Seats {
+				if s.IsHost != (s.ID == want.String()) {
+					t.Errorf("seat %s: is_host %v in the view", s.Name, s.IsHost)
+				}
+			}
+			if got := room.HostPlayerID(); got != want {
+				t.Errorf("host = %v, want %v", got, want)
+			}
+		})
+	}
+}
+
+// Between games the table can be handed to the player who lost the last
+// one, but not to a bot or somebody who isn't seated.
+func TestWhoCanHostBetweenGames(t *testing.T) {
+	room, alice, bob := newMatchRoom(t)
+	if _, _, err := room.ApplyExternal(func() error { return room.Game.Concede(bob) }); err != nil {
+		t.Fatal(err)
+	}
+	if !room.CanHost(alice) || !room.CanHost(bob) {
+		t.Errorf("CanHost = %v and %v between games, want both", room.CanHost(alice), room.CanHost(bob))
+	}
+	if room.CanHost(uuid.New()) {
+		t.Error("someone who isn't seated can host")
+	}
+}

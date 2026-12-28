@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   bestOfSetting,
+  chooserReason,
   clockText,
   deckProblem,
   gameFinished,
@@ -55,6 +56,27 @@ const match: MatchView = {
 };
 
 describe("a table's match", () => {
+  // #9376: it said "You lost the last game" whatever the last game was.
+  it("says why the player chooses who plays first", () => {
+    const after = (last: { winner_seat?: number }): MatchView => ({
+      ...match,
+      games: [
+        { winner_seat: 0, starting_seat: 0, turns: 7 },
+        { ...last, starting_seat: 1, turns: 5 },
+      ],
+    });
+    expect(chooserReason(after({ winner_seat: 0 }), 1)).toBe(
+      "You lost the last game, so you choose.",
+    );
+    expect(chooserReason(after({}), 1)).toBe(
+      "The last game was a draw, so the choice stays with you.",
+    );
+    expect(chooserReason(after({ winner_seat: 1 }), 1)).toBe(
+      "You won the last game, and you choose.",
+    );
+    expect(chooserReason({ ...match, games: undefined }, 1)).toBe("You choose.");
+  });
+
   it("has nothing to show at a Commander table or a best-of-one", () => {
     expect(matchOf({})).toBeNull();
     expect(matchOf(null)).toBeNull();

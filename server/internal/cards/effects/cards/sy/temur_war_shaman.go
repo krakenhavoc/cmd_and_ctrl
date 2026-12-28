@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "fb683e18-50b8-4821-9a1a-86c6dea63ac9",
 		Name:         "Temur War Shaman",
+		Purpose:      game.Purpose{FaceDown: 1},
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Temur War Shaman — manifest the top card of your library", effects.Do(effects.Manifest{N: 1})),

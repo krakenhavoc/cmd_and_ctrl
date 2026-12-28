@@ -56,6 +56,18 @@ func Cycling(cost string) ActivatedAbility {
 	}
 }
 
+// CycledPayoff is cycling row c declaring, beside its own draw, what the
+// card's "when you cycle this card" trigger does (CR 702.29c, #8705):
+// payoff is that trigger's purpose, which every activation of the row sets
+// off. The trigger's own row is left as it is.
+func CycledPayoff(c ActivatedAbility, payoff game.Purpose) ActivatedAbility {
+	payoff.Answers = c.Purpose.Answers
+	payoff.Draws += c.Purpose.Draws
+	payoff.CycledPayoff = true
+	c.Purpose = payoff
+	return c
+}
+
 // Typecycling is "<Type>cycling <cost>" — CR 702.29e. `keyword` is
 // the printed word ("Basic landcycling", "Plainscycling",
 // "Slivercycling"), `what` is the clause as the card prints it ("a

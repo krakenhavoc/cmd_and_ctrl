@@ -14,8 +14,8 @@
 //
 // What survives, and why:
 //
-//   - The snapshot readers (hasPriority / isActivePlayer /
-//     isMainPhase / stackEmpty). These read four fields off the
+//   - The snapshot readers (hasPriority / isMainPhase /
+//     stackEmpty). These read four fields off the
 //     frame; they are not rules, and other modules consume them.
 //   - canCastFromHand's target / mode / additional-cost branches.
 //     Those never were a reimplementation — they read fields the
@@ -40,6 +40,7 @@ import { isLand } from "./cardTypes";
 import { castableFaces } from "./faces";
 import { castSacrificeFloor } from "./sacrificeCost";
 import { castIsForbidden, printedCostClaimable } from "./targeting";
+import { isActivePlayer } from "./turnSeats";
 
 // Legality is a predicate result: legal=true means "the action
 // would succeed if dispatched right now"; legal=false carries a
@@ -154,19 +155,6 @@ export function landDropsSpent(
 // LAND_DROPS_SPENT_REASON is the tooltip (and the red drag verdict) for
 // a land once the turn's land plays are used (#2203).
 export const LAND_DROPS_SPENT_REASON = "No land plays left this turn";
-
-// isActivePlayer reports whether the viewer is the active-turn
-// player. Different from hasPriority — the active player keeps
-// priority into their main phases but loses it during opponents'
-// instant-speed responses.
-export function isActivePlayer(
-  snap: GameView | null | undefined,
-  viewerID: string | null,
-): boolean {
-  if (!snap || !viewerID) return false;
-  const seat = snap.seats?.[snap.turn?.active_seat ?? -1];
-  return seat?.id === viewerID;
-}
 
 // stackEmpty reports whether the stack has no items.
 export function stackEmpty(snap: GameView | null | undefined): boolean {

@@ -36,6 +36,7 @@ func init() {
 		OracleID:     "5d1d76e0-049c-4a33-96ec-8e60deed16d5#1",
 		Name:         "Done",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets}, // #8713: wholly on its optional targets
 		Targets:      effects.TargetCreature("up to two target creatures").WithCount(0, 2),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.B751TapFreezeTargets(ctx, uuid.Nil, "Done")
