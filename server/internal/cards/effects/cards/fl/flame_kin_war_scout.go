@@ -46,7 +46,7 @@ var flameKinWarScoutSacrificed = effects.CardTail("then/s82-old-d071-flame-kin-w
 		return nil
 	}
 	entered := ctx.Trigger().Event.CardID
-	if entered == [16]byte{} || !effects.OnBattlefield(ctx.Game, entered) {
+	if !ctx.TriggerSubjectHere(entered) {
 		return nil
 	}
 	return effects.DealDamage{Source: ctx.Source(), Target: entered, Amount: 4}.Apply(ctx)

@@ -81,8 +81,6 @@ var subjectChecked = map[string]string{
 
 // Why an act on the event's subject still reaches one that came back.
 const (
-	damage         = "DealDamage does not ask (ADR 0018); the card has to"
-	byID           = "acts on the ID through a call that does not ask"
 	laterByID      = "hands the ID to a later ability, which cannot tell the object"
 	sourceOrTarget = "the event names it as its Source or Target, and the trigger records no object for that"
 )
@@ -100,7 +98,6 @@ var subjectNotAskedYet = map[string]string{
 	"blade_of_shared_souls.go:bladeOfSharedSoulsCopy BecomeCopy of Event.Source/Target":                 sourceOrTarget,
 	"breath_of_fury.go:init SacrificePermanent of Event.Source/Target":                                  sourceOrTarget,
 	"burning_cinder_fury_of_crimson_chaos_fire.go:init ScheduleDelayedTrigger.Cards":                    laterByID,
-	"circle_of_flame.go:init DealDamage":                                                                damage,
 	"cracked_skull.go:CrackedSkullDestroy DestroyTarget of Event.Source/Target":                         sourceOrTarget,
 	"cryoshatter.go:init DestroyTarget of Event.Source/Target":                                          sourceOrTarget,
 	"curse_of_stalked_prey.go:init AddCounter of Event.Source/Target":                                   sourceOrTarget,
@@ -108,7 +105,6 @@ var subjectNotAskedYet = map[string]string{
 	"enormous_energy_blade.go:init TapTarget of Event.Source/Target":                                    sourceOrTarget,
 	"eriette_the_beguiler.go:init GainControl of Event.Source/Target":                                   sourceOrTarget,
 	"experimental_lab_staff_room.go:staffRoomTurnUpOrCounter AddCounter of Event.Source/Target":         sourceOrTarget,
-	"flame_kin_war_scout.go:var DealDamage":                                                             damage,
 	"foe_razer_regent.go:init ScheduleDelayedTrigger.Cards":                                             laterByID,
 	"gorbag_of_minas_morgul.go:var SacrificePermanent of Event.Source/Target":                           sourceOrTarget,
 	"halana_kessig_ranger.go:init ReflexiveTrigger.Cards":                                               laterByID,
@@ -123,7 +119,6 @@ var subjectNotAskedYet = map[string]string{
 	"necropolis_regent.go:init AddCounter of Event.Source/Target":                                       sourceOrTarget,
 	"neko_te.go:init DoesntUntapWhile of Event.Source/Target":                                           sourceOrTarget,
 	"neko_te.go:init TapTargetForEffect":                                                                sourceOrTarget,
-	"powerstone_minefield.go:powerstoneMinefieldDamage DealDamage":                                      damage,
 	"rikku_resourceful_guardian.go:init CantBeBlockedThisTurnByPlayer of Event.Source/Target":           sourceOrTarget,
 	"rite_of_passage.go:init AddCounter of Event.Source/Target":                                         sourceOrTarget,
 	"s82_gap_b194_helpers.go:GapB194DealTwoToTheDamaged DealDamage":                                     sourceOrTarget,
@@ -134,7 +129,6 @@ var subjectNotAskedYet = map[string]string{
 	"s82_old_b153_helpers.go:var DestroyTarget of Event.Source/Target":                                  sourceOrTarget,
 	"s82_old_b175_helpers.go:OldB175HitTheAttackedPlayerOrPlaneswalker DealDamage":                      sourceOrTarget,
 	"s82_old_b725_helpers.go:S82OldB725DestroyTheOtherCreature DestroyTarget of Event.Source/Target":    sourceOrTarget,
-	"s82_old_b771_helpers.go:S82OldB771DamageTheEnteredCreature DealDamage":                             damage,
 	"s82_old_b778_helpers.go:S82OldB778PhaseOutTheAttackerAtEndOfCombat ScheduleDelayedTrigger.Cards":   laterByID,
 	"s82_old_b795_helpers.go:var DestroyTarget of Event.Source/Target":                                  sourceOrTarget,
 	"s82_old_d052_helpers.go:DamageBackToTheCreatureThatDealtIt DealDamage":                             sourceOrTarget,
@@ -144,14 +138,13 @@ var subjectNotAskedYet = map[string]string{
 	"shield_source_filters.go:preventedCommandersStrikeTrigger ReflexiveTrigger.Cards":                  sourceOrTarget,
 	"sphere_grid.go:init AddCounterByForEffect":                                                         sourceOrTarget,
 	"stalwart_successor.go:init AddCounter of Event.Source/Target":                                      sourceOrTarget,
-	"storm_queen_of_wakanda.go:stormDamageFlyer DealDamage":                                             damage,
 	"tamiyo_upriser_crowned.go:rfCreatureETapAndStunTheDamager AddCounter of Event.Source/Target":       sourceOrTarget,
 	"tamiyo_upriser_crowned.go:rfCreatureETapAndStunTheDamager TapTarget of Event.Source/Target":        sourceOrTarget,
 	"vraska_swarms_eminence.go:init AddCounter of Event.Source/Target":                                  sourceOrTarget,
 	"white_widow_yelena_belova.go:init AddCounter of Event.Source/Target":                               sourceOrTarget,
 }
 
-const subjectNotAskedYetMax = 58
+const subjectNotAskedYetMax = 53
 
 // The acts on one permanent an effect can make on the engine directly.
 var actsOnAPermanent = regexp.MustCompile(`^(AddCounter|TapTarget|UntapTarget|Sacrifice(Permanent|All)|Destroy|ExileCard|ExileLinked|ExileAndReturn|Bounce|Tuck|Unattach|Goad|GainControl|Transform|Convert|Flip(Permanent)|PhaseOut|Regenerate|BecomeCopy|RegisterScopedEffect|Suspect|Saddle|Connive|Explore|RemoveFromCombat|PerpetuallyModify|GainKeywordPerpetually|Monstrosity|BecomePrepared|Awaken|Fight|Pair|TurnFace|DealDamageToCreature|DealMarkedDamage|MustAttack|ReturnToBattlefield|MoveCounter|PutIntoGraveyard|Intensify|SetClassLevel|SolveCase|Harness|Specialize|SkipNextUntap|CreateTokensBlocking|PutChosen)[A-Za-z]*ForEffect$|^AttachForEffect$`)

@@ -210,6 +210,14 @@ func TestAnActThatGetsRoundTheGuardLeavesANewObjectAlone(t *testing.T) {
 			measure: func(_ *testing.T, b objectTable, id, _ uuid.UUID) int {
 				return 10*len(b.me.Graveyard.Cards) + plusOnes(b.g, id)
 			}, here: 11, back: 10},
+		{name: "Flame-Kin War Scout", // sacrificed, and deals no damage
+			setUp: func(_ *testing.T, b objectTable) (uuid.UUID, uuid.UUID) {
+				scout := effectstest.B12Push(b.g, b.me.ID, "Flame-Kin War Scout", "Creature — Elemental Scout", "b00171b4-d1be-47e9-9293-ea57092f196b", 2, 4)
+				return enters(b.g, b.opp.ID, bear(9)), scout
+			},
+			measure: func(t *testing.T, b objectTable, id, scout uuid.UUID) int {
+				return 10*oneIf(!b.g.Battlefield.Contains(scout)) + effectstest.DamageOn(t, b.g, id)
+			}, here: 14, back: 10},
 		{name: "Jiang Yanggu, Alone",
 			setUp: func(t *testing.T, b objectTable) (uuid.UUID, uuid.UUID) {
 				effectstest.B12Push(b.g, b.me.ID, "Jiang Yanggu, Alone", "Legendary Creature — Human Druid", "fa8b3557-b35a-4a68-ab85-cf09683f3bc5", 4, 4)
