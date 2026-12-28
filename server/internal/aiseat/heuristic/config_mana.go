@@ -594,6 +594,16 @@ type ManaConfig struct {
 	// that spent the mana, and Captivating Crew's steal waited behind an
 	// Arcane Signet (kill_sink.go, #7848, judged59).
 	KillSinkFirst bool
+	// HeldPriceNow (tap92, #9666, held_price.go) reads a held card's cost
+	// off the engine's `cast_prices` for its own hand or command zone,
+	// where a cost modifier has moved it, before falling back on the
+	// printed cost (and 2 per cast for a commander). It is read by
+	// holdUp's counterspell, attack-bounce and combat-fog holds, the
+	// mana keep's held reserve and the rock keep's ramp targets. Off
+	// (the baseline and `heuristic-without:HeldPriceNow`) a Counterspell
+	// under an opponent's Thalia, Guardian of Thraben was held for {U}{U}
+	// beside a creature that tapped its third land.
+	HeldPriceNow bool
 }
 
 // manaDefaults sets the shipped values.
@@ -738,6 +748,8 @@ func manaDefaults(c *ManaConfig) {
 	c.SinkBeforeXSpell = true
 	// #7848: a sink priced at a kill is not taken last.
 	c.KillSinkFirst = true
+	// #9666: a held card costs what the engine says it costs now.
+	c.HeldPriceNow = true
 }
 
 // manaBaseline turns off what BaselineConfig leaves out.
@@ -824,4 +836,5 @@ func manaBaseline(c *ManaConfig) {
 	c.TakeKeepsCrackMana = false
 	c.SinkBeforeXSpell = false
 	c.KillSinkFirst = false
+	c.HeldPriceNow = false
 }

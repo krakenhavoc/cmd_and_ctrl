@@ -366,6 +366,8 @@ type state struct {
 
 	seat   *protocol.PlayerView
 	myEval *SeatEval
+	// heldPriceNow is Config.HeldPriceNow (held_price.go, #9666).
+	heldPriceNow bool
 	// blockSweep is the sweeps of the sweeper the bot casts on its next
 	// turn, set while it declares blocks (block_own_sweep.go).
 	blockSweep   []protocol.SweepView
@@ -754,6 +756,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		// #7879 (split_half.go).
 		splitHalfCasts:  p.cfg.SplitHalfCasts,
 		faceCastPurpose: p.cfg.FaceCastReadsPurpose,
+		// #9666 (held_price.go).
+		heldPriceNow: p.cfg.HeldPriceNow,
 	}
 	st.cleanupKept = p.keptAtCleanup(st)
 	p.scaleLifeToStart(st)
