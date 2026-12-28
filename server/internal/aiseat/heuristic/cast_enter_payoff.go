@@ -57,6 +57,13 @@ func (p *Policy) castEnterPayoffs(st *state, m legal.Move, card *protocol.CardVi
 				pays.Draws = 0
 				v += st.landfallRowValue(p.cfg, &pays)
 			}
+			// #9597 (emerge_enter_payoff.go): Xeketh's loot of an emerged
+			// creature.
+			if p.emergeRowFires(&cards[i], &r, cp) {
+				draws += r.Purpose.Draws
+				v += p.emergeRowValue(st, &r, card)
+				continue
+			}
 			if !untyped || r.Purpose.Fires != "creature_enters" || r.Purpose.OncePerTurn {
 				continue
 			}

@@ -2162,6 +2162,12 @@ const (
 	// FiresCreatureEnters: once for each creature that enters under its
 	// controller's control (Tribute to the World Tree).
 	FiresCreatureEnters TriggerFrequency = "creature_enters"
+	// FiresCreatureEmerges: once for each creature that enters under its
+	// controller's control, if it emerged (#9597; Xeketh, Revenist
+	// Faithful's loot). A frequency of its own, not FiresIf beside
+	// creature_enters, so a reader that prices every creature entering
+	// doesn't price this as a loot on each of them.
+	FiresCreatureEmerges TriggerFrequency = "creature_emerges"
 	// FiresOpponentCreatureEnters: once for each creature that enters
 	// under the control of an opponent of its controller (#9415; Blood
 	// Seeker's "whenever a creature an opponent controls enters"). The
@@ -2358,7 +2364,7 @@ func (c TriggerCondition) Known() bool {
 func (f TriggerFrequency) Known() bool {
 	switch f {
 	case FiresYourUpkeep, FiresOpponentUpkeep, FiresEachUpkeep, FiresYourFirstMain, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouSurveil, FiresYouAttack, FiresYouAttackPlayer, FiresSelfDies, FiresSelfLeaves, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresYourEndStep, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies, FiresOpponentSearch, FiresCountersOnSelf, FiresOpponentLosesLife, FiresOpponentSecondDraw, FiresYourNontokenCreatureDies, FiresOpponentNontokenCreatureDies, FiresNontokenCreatureDies,
-		FiresOpponentCreatureEnters, FiresHostAttacks, FiresSelfDamaged, FiresSelfUntaps, FiresYourCreatureCardBinned, FiresYouSacrificeClue, FiresYourCardBinned:
+		FiresOpponentCreatureEnters, FiresHostAttacks, FiresSelfDamaged, FiresSelfUntaps, FiresYourCreatureCardBinned, FiresYouSacrificeClue, FiresYourCardBinned, FiresCreatureEmerges:
 		return true
 	}
 	return false
