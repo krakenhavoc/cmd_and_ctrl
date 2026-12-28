@@ -363,7 +363,7 @@ func TestASagaWhoseEntryCounterPausesStillReachesChapterOne(t *testing.T) {
 	saga := pushBattlefieldForTest(g, me.ID, "Test Saga", "Enchantment — Saga", "")
 	registerPausingCounterBoard(g, CounterLore)
 
-	g.WithWriteLock(func() { g.sagaEntersWithLoreCounterLocked(saga) })
+	g.WithWriteLock(func() { g.sagaEntersWithLoreCounterLocked(saga, nil) })
 	if n := countEventsOfKind(g, EventSagaChapter); n != 0 {
 		t.Fatalf("%d chapter event(s) with the lore counter still owed", n)
 	}

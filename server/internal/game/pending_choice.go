@@ -5945,6 +5945,22 @@ func setCardSetCandidates(c *PendingChoice, live []uuid.UUID) {
 func (g *Game) pruneDepartedSeatOptionsLocked() {
 	for i := len(g.PendingChoices) - 1; i >= 0; i-- {
 		c := g.PendingChoices[i]
+		if c != nil && c.Kind == PendingChoiceChooseProtector {
+			// A player who has left can't protect the battle. With no
+			// opponent left to name, the prompt goes, and the CR 704.5x
+			// check puts the battle away (battle.go).
+			var players []uuid.UUID
+			for _, id := range c.PickTargetPlayers {
+				if p := g.playerByIDLocked(id); p != nil && !p.Eliminated {
+					players = append(players, id)
+				}
+			}
+			c.PickTargetPlayers = players
+			if len(players) == 0 {
+				g.dropChoiceLocked(i)
+			}
+			continue
+		}
 		if c == nil || (c.Kind != PendingChoiceOptionPick && c.Kind != PendingChoiceEntryController) || len(c.PickOptions) == 0 {
 			continue
 		}

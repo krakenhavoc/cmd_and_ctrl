@@ -367,6 +367,17 @@ func TokenCopyTemplateFromCard(src game.Card) game.Card {
 			out.Faces[i].TypeLine = tokenTypeLine(out.Faces[i].TypeLine)
 		}
 		out.ActiveFace = src.ActiveFace
+	} else if game.HasSharedTypeLine(src) {
+		// CR 709.5, ADR 0103: which half a characteristic is in is part
+		// of a Room's copiable values, so the token has both halves, each
+		// with the Token supertype. It enters with both doors locked
+		// (CR 709.5d) and its controller can unlock them.
+		out.Layout = src.Layout
+		out.Faces = game.CopiableValuesOf(src).Faces
+		for i := range out.Faces {
+			out.Faces[i].TypeLine = tokenTypeLine(out.Faces[i].TypeLine)
+		}
+		out.ColorCDADropped = src.ColorCDADropped
 	} else if sv := game.SingleFacedCopiableValuesOf(src); sv.OracleID != src.OracleID || sv.TokenKey != src.TokenKey {
 		// A token copy of the back face of a modal double-faced
 		// permanent is single-faced (CR 707.8) but keeps that face's
