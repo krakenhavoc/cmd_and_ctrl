@@ -1874,3 +1874,29 @@ stops after 256 steps and keeps the best order it has found, which both readers 
 **Snapshot and wire impact.** None.
 
 Tests: `cards/effects/tests/m/mana_replacement_order_test.go`.
+
+## Amendment 2026-12-28 — a first-activation discount pays for one activation of a plan (#9681)
+
+Tezzeret, Betrayer of Flesh: "The first activated ability of an artifact you activate each turn costs {2} less to
+activate." The auto-tapper priced each source as the board stood, so before any artifact activation every artifact's mana
+ability read as the first. One plan could take H.E.R.B.I.E.'s `{1}, {T}` filter as free and tap Eye of Ojer Taq beside it.
+The executor tapped the Eye first, the filter cost `{1}` again, and the cast the move list had offered was refused.
+
+**The decision.** A plan spends the discount once, on a source it makes free, and that activation counts as the turn's
+first. While paying for a spell the player activates mana abilities in an order of their choosing (CR 601.2g), so this is
+an order the player could have chosen.
+
+- The ordinary gather offers at most one artifact source that the discount makes free: the first on the battlefield
+  (`firstArtifactGate`, `game/autotap_first_artifact.go`). Every other one is left to the costed pass.
+- The costed picker prices every mana ability as if another artifact's had gone first (`CostQuery.ArtifactActivationsBefore`).
+  The executor pays what the ability really owes, which can only be less.
+- The executor keeps the plan's order and its colour picks, and records the plan's other artifact activations after the
+  free one (`artifactNoteDeferral`).
+
+Weaker than printed, never stronger: a discount that only reduces a cost (a `{3}` filter to `{1}`), or a second filter,
+is priced in full, and the player can still click the abilities in the order they like. When the payment is for an
+artifact's own ability, which is the turn's first, the mana abilities that pay it are still priced as first (#9960).
+
+**Snapshot and wire impact.** None.
+
+Tests: `cards/effects/tests/a/autotap_tap103_first_artifact_test.go`.
