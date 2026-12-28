@@ -451,6 +451,10 @@ type state struct {
 	// while cantBlockValue prices a "can't block this turn" (#4977,
 	// cant_block.go). Nil everywhere else.
 	noBlock map[string]bool
+	// noTrick, while an opened attack is priced (cantBlockGain), leaves
+	// Config.AttackTrickRisk's guessed pump out of the swing
+	// (attack_trick.go): taking a blocker away does not answer a trick.
+	noTrick bool
 	// crackMemory is answeredCrackKills' memory (#7962,
 	// crack_answered.go's crackMemoState).
 	crackMemory *crackMemoState

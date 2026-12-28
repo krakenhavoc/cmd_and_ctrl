@@ -1198,6 +1198,23 @@ type AttackConfig struct {
 	// baseline and `heuristic-without:AttackChargesCommanderRecast`) a
 	// commander cast four times dies attacking for the price of one cast.
 	AttackChargesCommanderRecast bool
+	// AttackTrickRisk adds to what a defender gains by blocking an
+	// attacker the pump it could cast on the blocker (attack_trick.go,
+	// #8362 look-ahead): a blocker that falls AttackTrickPump points of
+	// damage or fewer short of killing the attacker, when its controller
+	// has a card in hand and open mana that makes a pump colour, is priced
+	// again pumped, and AttackTrickShare of what that adds is charged. It
+	// reads only public information: the hand count, the untapped mana
+	// sources and the commanders' colours. On in
+	// DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:AttackTrickRisk`, where blockers are read at
+	// their printed stats.
+	AttackTrickRisk bool
+	// AttackTrickShare is the chance AttackTrickRisk gives the pump,
+	// BlockTrickShare's attacking twin.
+	AttackTrickShare float64
+	// AttackTrickPump is the +N/+N AttackTrickRisk pumps a blocker by.
+	AttackTrickPump int
 }
 
 // attackDefaults sets the shipped values.
@@ -1498,6 +1515,10 @@ func attackDefaults(c *AttackConfig) {
 	c.AttackCopyEntry = true
 	// #8815: a commander that dies attacking costs each {2} its recast adds.
 	c.AttackChargesCommanderRecast = true
+	// #8362 look-ahead: a pump on the blocker a defender has mana for.
+	c.AttackTrickRisk = true
+	c.AttackTrickShare = 0.25
+	c.AttackTrickPump = 2
 }
 
 // attackBaseline turns off what BaselineConfig leaves out.
@@ -1660,4 +1681,5 @@ func attackBaseline(c *AttackConfig) {
 	c.PriceGoadRows = false
 	c.AttackCopyEntry = false
 	c.AttackChargesCommanderRecast = false
+	c.AttackTrickRisk = false
 }
