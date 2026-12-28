@@ -25,6 +25,8 @@ func init() {
 		Static: []game.StaticAbility{{
 			Layer:    game.Layer7PT,
 			SubLayer: game.SubLayer7A_CDA,
+			// A permanent entering only raises a "greatest" (#9494).
+			GrowsWithPermanents: true,
 			AppliesTo: func(target *game.Card, _ *game.Game, source *game.Card) bool {
 				return target.InstanceID == source.InstanceID
 			},
@@ -39,22 +41,11 @@ func init() {
 			},
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.AtYourUpkeep("Karn, Legacy Reforged — add {C} for each artifact you control", func(g *game.Game, item *game.StackItem) error {
-				n := 0
-				for _, p := range g.BattlefieldCardsForEffect() {
-					if p.Controller == item.Controller && p.IsArtifact() {
-						n++
-					}
-				}
-				if n == 0 {
-					return nil
-				}
-				return effects.AddMana{
-					Amount:       effects.ManaN(n, "C"),
+			effects.AtYourUpkeep("Karn, Legacy Reforged — add {C} for each artifact you control",
+				effects.Do(effects.ColorlessForEachArtifactYouControl{
 					Restrictions: []string{effects.ManaRestrictNotNonartifactSpell},
 					Riders:       []game.ManaSpendRider{effects.KeepManaUntilEndOfTurn()},
-				}.Apply(effects.NewContext(g, item))
-			}),
+				})),
 		},
 	})
 }
