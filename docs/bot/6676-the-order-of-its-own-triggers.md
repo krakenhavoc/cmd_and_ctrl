@@ -237,7 +237,12 @@ A pump that raises the toughness of its controller's own creatures
 (Steel-Plume Marshal's "other attacking creatures you control with flying
 get +2/+2") resolves before damage to each creature, as a +1/+1 counter
 on them does, and damage to "each attacking creature" (Lightmine Field)
-is read as such damage (#7267). A count of the controller's own
+is read as such damage (#7267). A +1/+1 counter that reaches the
+creature that entered (Cathars' Crusade's "on each creature you control",
+The Great Henge's "on it") resolves before damage dealt to that creature
+when only its controller's creature triggers it (Marauding Raptor's
+"deals 2 damage to it"): under Panharmonicon and Yarok every copy of the
+damage had resolved first and killed a 5/5 (#9100, trig116). A count of the controller's own
 graveyard (Graveblade Marauder's "creature cards in your graveyard")
 resolves before a trigger that takes a card out of it (Archpriest of
 Shadows' "return target creature card from your graveyard"), unless that
