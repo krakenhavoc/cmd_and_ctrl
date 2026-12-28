@@ -185,6 +185,7 @@ export function targetingDetail(
   text?: string,
 ): string {
   const parts: string[] = [];
+  if (state.dropped?.length) parts.push(L.picksGone(...state.dropped));
   // #3817: which of a batch of the same trigger this prompt answers.
   const batch = view ? batchPosition(view, state.choiceID) : null;
   if (batch) parts.push(`trigger ${batch.index} of ${batch.total}`);

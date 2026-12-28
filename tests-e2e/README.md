@@ -65,7 +65,7 @@ tests-e2e/
 ├── stack-divide-4114.spec.ts # #4114: a divided effect (Arc Lightning 2 and 1 at two players) names each target's share on the stack row and on a badge on each targeted player
     ├── stack-hold-2204.spec.ts # ADR 0119 §2: an opponent's item stays up for the stack hold
     ├── target-player-reach-4435.spec.ts # #4435: with Lightning Bolt's prompt open at four seats, in all three table layouts and three sizes, every legal player (a hand-covered avatar included) is a button in the prompt; pressing one casts the Bolt at them
-    ├── two-devices-8774.spec.ts # #8774, #8775: one seat on two devices, the second one slow and with another trigger-order setting: the turn still stops in main, and the setting is sent once
+    ├── two-devices-8774.spec.ts # #8774, #8775, #9317: one seat on two devices, the second one slow and with another trigger-order setting: the turn still stops in main, and the setting is sent once; #9317: only the device used last passes, so the other leaves its pin alone
     └── zone-browser.spec.ts   # graveyard / exile modal behind the pile chips
 ```
 

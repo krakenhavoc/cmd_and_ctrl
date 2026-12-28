@@ -986,3 +986,46 @@ the table waited for an answer nobody could give.
 A `revealed_hand_pick` whose chooser leaves, and which nobody inherits, now
 runs the same continuation, behind the same gate as every other
 `dropDefault`.
+
+## Amendment — 2026-12-28: a combat damage prompt follows what is left (#9502)
+
+**Status:** Accepted · 2026-12-28 · S70 — Public beta: a table strangers can find
+**Issue:** [#9502](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9502)
+
+An open `damage_assignment` prompt can name a blocker, an attacker or an
+attacked player who has just gone. After a departure, a prompt that does is
+withdrawn, and the creature assigns its damage again on the board as it is
+now, by the same rules the step used (CR 510.1), with the power and the step
+the prompt had. So:
+
+- nobody left to divide among: the prompt closes (a lone blocker takes the
+  damage, a blocked creature with no blocker assigns none);
+- two or more left: it asks again, listing only those;
+- the attacked player or permanent has gone but blockers remain: trample has
+  nowhere to go and is not offered;
+- the dividing creature itself has gone: it assigns nothing.
+
+A prompt that names nothing of the leaver's is untouched. The step's other
+damage stays held and is dealt once no prompt is open.
+
+## Amendment — 2026-12-28: every open prompt follows what is left (#9497)
+
+**Status:** Accepted · 2026-12-28 · S70 — Public beta: a table strangers can find
+**Issue:** [#9497](https://github.com/krakenhavoc/cmd_and_ctrl/issues/9497)
+
+Going through every prompt kind for the same lock found these too. Each is
+trimmed to what is left. When nothing is, it closes, and the rest goes on as
+that kind's own offer does with nothing to choose
+(`settleDepartedPromptsLocked`):
+
+| Kind | Nothing left to choose |
+|---|---|
+| `entry_choose_permanents`, `entry_sacrifice` and their siblings | "You didn't": the permanent enters on that branch. |
+| `aura_host` | The Aura stays where it is (CR 303.4g). |
+| `untap_choice` | The rest of the untap step happens. |
+| `retarget` | The target stays, and the next one is asked. Also closed when the spell or ability itself has gone. |
+| `choose_source`, `reveal_pick`, a `choose_cards` with no zone | The kind's drop action. |
+| `choose_protector` | Always a seat left; the ones that left are no longer offered. |
+
+`TestEveryChoiceKindSaysWhatADepartureLeaves` needs a row for every kind, so
+a new one cannot be forgotten.

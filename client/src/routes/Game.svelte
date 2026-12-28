@@ -66,6 +66,7 @@
     isStaged,
     keptBesidePick,
     pruneStage,
+    stillAttackable,
     soleTarget,
     stageAt,
     stageMany,
@@ -147,7 +148,7 @@
   import AutoTapPreviewModal from "../lib/components/board/AutoTapPreviewModal.svelte";
   import PaperPaymentModal from "../lib/components/board/PaperPaymentModal.svelte";
   import { withPaperPayment, type PaperPayment } from "../lib/paperPayment";
-  import type { PaperPaymentPrompt } from "../lib/protocol";
+  import { ErrorCode, type PaperPaymentPrompt } from "../lib/protocol";
   import AttackDeclarationModal from "../lib/components/board/AttackDeclarationModal.svelte";
   import AttackLifeModal from "../lib/components/board/AttackLifeModal.svelte";
   import CombatCostModal from "../lib/components/board/CombatCostModal.svelte";
@@ -310,6 +311,7 @@
   import { consumeManualStop, manualStops, noteGameForStops } from "../lib/priorityStops";
   import { notePick, pickOpen, pickWaitMs, type PickMark } from "../lib/pickOpen";
   import { highestSeq } from "../lib/stackArrival";
+  import { onUse } from "../lib/seatUse";
   import { inMarkedTurn, markTurn, type TurnMark } from "../lib/turnMark";
   import { blockTaxFor, blockTaxNote, finishBlocksParams } from "../lib/blockTax";
   import { attackDefaultStep, attackStepKey } from "../lib/attackDefault";
@@ -477,6 +479,7 @@
     chat,
     reconnectAttempt,
     rewindNotice,
+    usedElsewhere,
   } = client;
 
   // ADR 0162 §3: a DM's link opens the table by its address, often in a
@@ -800,21 +803,29 @@
   // nothing, so there is nothing to tell them: the prompt is on screen, and
   // the next snapshot decides again. Read only when an error arrives.
   const autoPassFrames = new Set<string>();
-  const autoPassRefused = $derived(!!$lastError?.replyTo && autoPassFrames.has($lastError.replyTo));
+  // Only a pass the client made by itself is refused with these two codes.
+  const autoPassRefused = $derived(
+    $lastError?.code === ErrorCode.UsedElsewhere ||
+      $lastError?.code === ErrorCode.StaleSeq ||
+      (!!$lastError?.replyTo && autoPassFrames.has($lastError.replyTo)),
+  );
   // The last pass sent, whoever decided it. Plain: read only on a press.
   let passFrame: string | null = null;
   // #8909: `automatic` marks a pass the player did not press for itself, so
   // their Undo takes it back with the move it followed (ADR 0009).
+  // `unasked` is true for a pass no click asked for, chip or not.
   function sendPass(
     player: string | undefined,
     reason: string,
     notice: boolean,
     automatic = notice,
-  ): void {
+    unasked = notice,
+  ): string | null {
     // #8774: a pass the client decided on names the snapshot it decided
     // on, so with the seat open on two devices the slower one's pass is
-    // refused instead of passing whatever window has opened since.
-    const ifSeq = notice ? $lastSeq : undefined;
+    // refused instead of passing whatever window has opened since. The
+    // server also refuses it if another device is in use (#9317).
+    const ifSeq = unasked ? $lastSeq : undefined;
     const frame = client.sendAction(
       "pass_priority",
       player,
@@ -827,6 +838,7 @@
       autoPassFrames.add(frame);
       passNotice = { frame, reason, actionsSent: client.actionsSent };
     }
+    return frame;
   }
 
   // After a reconnect, an automatic pass the old socket lost is decided
@@ -842,6 +854,30 @@
       if (passNotice && dropped.has(passNotice.frame)) passNotice = null;
     });
   });
+
+  // #9317: of a seat's several tabs or devices, only the one a person used
+  // last passes. When this one stops being it, Skip to my turn and End turn
+  // go off: they must not start up again under a later click. When it is
+  // the one again, the frame it left to the other is decided afresh.
+  $effect(() => {
+    if ($usedElsewhere) {
+      untrack(() => {
+        autopassEnabled = false;
+        endTurnRun = null;
+      });
+    } else {
+      lastAutoPassedSeq = -1;
+    }
+  });
+  // Taken over by a click or a key while the viewer has priority: the other
+  // device was holding it, or about to pass, and what it held for is not
+  // known here. So it is the player's until they act, as after an undo.
+  onMount(() =>
+    onUse(window, () => {
+      if (!client.noteUse() || !autopassHasPriority) return;
+      undoneAt = { frame: "", sent: client.actionsSent, seq: $lastSeq };
+    }),
+  );
 
   // armTimedPass starts the countdown for this frame, once per kind.
   function armTimedPass(kind: PassWait, delayFor: () => number): void {
@@ -985,6 +1021,7 @@
         undoneAt !== null &&
         $actionCount === undoneAt.sent &&
         $lastError?.replyTo !== undoneAt.frame,
+      tookOver: undoneAt?.frame === "",
       // #9315: nor under a pick for a move they have not sent.
       picking: viewerPicking,
       step,
@@ -1044,10 +1081,14 @@
   );
   // #9320: why it stopped, for the dock. Opening a pick is not a new stop,
   // as for the cues below (#9315).
+  // #9317: where another device auto-passes, nothing here was stopped; "" takes
+  // down the line about the last pass.
   const stopLine = $derived(
-    autopassStopLine({ ...autopassGates, picking: false }, (matchedOnly) =>
-      responseCards(autopassView, autopassSeatID, responseCats, matchedOnly),
-    ),
+    $usedElsewhere
+      ? ""
+      : autopassStopLine({ ...autopassGates, picking: false }, (matchedOnly) =>
+          responseCards(autopassView, autopassSeatID, responseCats, matchedOnly),
+        ),
   );
 
   // #2853: the hold toggle holds one stack. Once the stack it was on
@@ -1071,6 +1112,7 @@
     latestGates = gates;
     const verdict = autopassVerdict;
     void $droppedFrames; // a reconnect decides again
+    const elsewhere = $usedElsewhere;
 
     // ADR 0119 §2: note the frame's stack before anything decides, so
     // an item's hold is measured from the first frame that showed it,
@@ -1088,6 +1130,11 @@
       held: gates.holdPriority,
     };
     pickMark = gates.viewerHasPriority ? notePick(pickMark, pick) : null;
+    if (elsewhere) {
+      // #9317: the other device decides, a wait already running here too.
+      cancelPendingPass();
+      return;
+    }
     const pickWait = pickWaitMs(pickMark, pick);
     const wait = Math.max(gates.autopassToggle && !gates.endingTurn ? 0 : hold, pickWait);
     if (pickWait === Infinity && (verdict === "pass" || (isBluff(verdict) && !verdict.manual))) {
@@ -2654,14 +2701,19 @@
     if (live.length !== more.length) attackPickMore = live;
   });
   // The stage lives for one declaration: it empties when the step ends,
-  // and a creature that can no longer attack drops out of it.
+  // and a creature that can no longer attack, or whose target can no longer
+  // be attacked (#9499), drops out of it.
   $effect(() => {
     if (attackCommit) return;
     if (!canDeclareAttackers) {
       if (attackStage.length > 0) attackStage = [];
       return;
     }
-    const pruned = pruneStage(attackStage, (id) => legalActions.canAttack(id));
+    const pruned = pruneStage(
+      attackStage,
+      (id) => legalActions.canAttack(id),
+      (target) => stillAttackable(view, target),
+    );
     if (pruned !== attackStage) attackStage = pruned;
   });
   // pressPrimary is the dock's primary and its key: Attack with N with
@@ -2765,7 +2817,24 @@
   // and an empty declaration the server refuses is not sent again. It
   // resets when the step ends, so an extra combat gets its own.
   let attackDefaultKey: string | null = null;
+  // The empty declaration it sent: one the server never took is decided
+  // again on the next frame.
+  let attackDefaultFrame: string | null = null;
   $effect(() => {
+    // #9317: no click asked for it, so only the device in use sends it.
+    if ($usedElsewhere) {
+      attackDefaultKey = null;
+      return;
+    }
+    if (
+      attackDefaultFrame !== null &&
+      $lastSeq !== lastAutoPassedSeq &&
+      ($droppedFrames?.has(attackDefaultFrame) ||
+        ($lastError?.replyTo === attackDefaultFrame && $lastError.code === ErrorCode.StaleSeq))
+    ) {
+      attackDefaultFrame = null;
+      attackDefaultKey = null;
+    }
     const key = attackStepKey(view?.turn);
     if (key !== null && (attackDefaultKey === key || attackCommit)) return;
     const step = attackDefaultStep(attackDefaultKey, key, {
@@ -2777,7 +2846,7 @@
       stopped:
         stepStopFor($settings.gameplay, "declare_attackers", true) === true ||
         $manualStops.has("declare_attackers"),
-      holding: $holdPriority,
+      holding: $holdPriority || !!autopassGates.undoneHere,
       promptOpen:
         !!view?.pending_choices?.some((c) => c.chooser === viewerID) ||
         owesAttackRequirement(view, viewerID) ||
@@ -2796,7 +2865,8 @@
       const seq = $lastSeq;
       if (seq === lastAutoPassedSeq) return;
       lastAutoPassedSeq = seq;
-      passPriority(NO_ATTACKS_PASS_REASON);
+      cancelPendingPass();
+      attackDefaultFrame = sendPass(actingPlayer, NO_ATTACKS_PASS_REASON, false, false, true);
     }
   });
 
@@ -3179,7 +3249,7 @@
     client.sendAction("mulligan_reveal_look", viewerID, revealLookMove.params ?? {});
   }
 
-  // Concede is irreversible: the ⋯ menu asks first, in a confirm that
+  // Concede ends the player's game: the ⋯ menu asks first, in a confirm that
   // opens where the menu was (GameMenu.svelte). This runs once it is
   // accepted.
   function concede(): void {
@@ -4151,6 +4221,7 @@
           {isAdmin}
           {sendAction}
           disabled={actionsDisabled($status)}
+          onNotSent={() => client.notSent()}
           {combatMode}
           {selectedCombatCardID}
           stagedAttackers={stagedAttackerIDs}
@@ -4528,6 +4599,7 @@
           viewerIsActive={canEndTurn}
           {autopassEnabled}
           {endingTurn}
+          passesElsewhere={$usedElsewhere && $settings.gameplay.passMode !== "manual"}
           {loopNotice}
           {toggleNews}
           {readyActions}
@@ -4721,6 +4793,7 @@
         viewerID={actingID}
         {sendAction}
         lastError={$lastError}
+        live={!actionsDisabled($status)}
         docked={dockShown}
       />
       <AutoAnswerNotice
@@ -4747,7 +4820,7 @@
       <DamageAutoAssign
         view={$snapshot}
         {viewerID}
-        live={!replaying}
+        live={!replaying && !$usedElsewhere}
         {sendAction}
         canUndo={undoBlocked === null}
         onUndo={() => undo()}

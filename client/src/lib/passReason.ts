@@ -199,6 +199,10 @@ function stopWords(why: AutopassStop, g: AutopassGates, cards: readonly string[]
       return ["you can cast your miracle card"];
     case "undone":
       return ownPlays ? { silent: "their own main phase, with plays to make" } : ["you used Undo"];
+    case "took-over":
+      return ownPlays
+        ? { silent: "their own main phase, with plays to make" }
+        : ["you switched to this device"];
     case "pin":
       return [`your ${at} pin`];
     case "hold-on":

@@ -175,3 +175,43 @@ func TestAutoTapPreviewOptionalBestOwesTheCastsLife(t *testing.T) {
 		}
 	}
 }
+
+// #9403: `life_owed` is that life without the Phyrexian symbols, for the
+// client's Phyrexian picker.
+func TestAutoTapPreviewReportsTheLifeOwed(t *testing.T) {
+	f, _ := lifeOwedBoard(t, 20, 2)
+	deluge := f.spawn(f.alice, game.ZoneHand, game.Card{Name: "Toxic Deluge", TypeLine: "Sorcery", ManaCost: "{2}{B}", OracleID: lifeOwedToxicDelugeOracle}, 1)[0]
+	greed := f.spawn(f.alice, game.ZoneBattlefield, game.Card{Name: "Greed", TypeLine: "Enchantment", OracleID: lifeOwedGreedOracle}, 1)[0]
+	dismember := f.spawn(f.alice, game.ZoneHand, game.Card{Name: "Dismember", TypeLine: "Instant", ManaCost: "{1}{B/P}{B/P}", OracleID: lifeOwedDismemberOracle}, 1)[0]
+	for _, tc := range []struct {
+		name  string
+		card  uuid.UUID
+		query string
+		want  int
+	}{
+		{"Toxic Deluge at X=3", deluge, "&x=3", 3},
+		{"Greed", greed, "&ability=0", 2},
+		{"Dismember with both symbols claimed", dismember, "&phyrexian=2", 0},
+	} {
+		var body struct {
+			LifeOwed int `json:"life_owed"`
+		}
+		f.previewInto(t, tc.card, tc.query, &body)
+		if body.LifeOwed != tc.want {
+			t.Errorf("%s: life_owed = %d, want %d", tc.name, body.LifeOwed, tc.want)
+		}
+	}
+}
+
+// previewInto decodes the raw preview of `card` into `body`.
+func (f *previewFixture) previewInto(t *testing.T, card uuid.UUID, query string, body any) {
+	t.Helper()
+	resp := f.get("/games/" + f.gameID.String() + "/auto-tap-preview?card=" + card.String() + query)
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("status %d", resp.StatusCode)
+	}
+	if err := json.NewDecoder(resp.Body).Decode(body); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+}

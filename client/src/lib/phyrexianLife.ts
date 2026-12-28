@@ -89,9 +89,12 @@ export function phyrexianSymbolsForAbility(ability: ActivatedAbilityView): numbe
 //
 // `life` may arrive undefined from a snapshot mid-update; that is
 // read as "no life to spend" rather than as no limit.
-export function maxPhyrexianLife(symbols: number, life: number | undefined): number {
+//
+// `owed` is the life the rest of the cost takes (#9403): CR 119.4 is
+// about the whole payment.
+export function maxPhyrexianLife(symbols: number, life: number | undefined, owed = 0): number {
   if (symbols <= 0) return 0;
-  const affordable = Math.floor((life ?? 0) / PhyrexianLifePerSymbol);
+  const affordable = Math.floor(((life ?? 0) - owed) / PhyrexianLifePerSymbol);
   return Math.max(0, Math.min(symbols, affordable));
 }
 

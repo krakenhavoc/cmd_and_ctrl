@@ -12,12 +12,15 @@ import { render, cleanup } from "./test/render.svelte";
 
 afterEach(cleanup);
 
-function mount(promises: Record<string, number>) {
+function mount(promises: Record<string, number>, out: string[] = []) {
   const sent: unknown[][] = [];
   const c = render(
     PromisesRow as never,
     {
-      view: { promises } as unknown as GameView,
+      view: {
+        promises,
+        seats: ["me", "them", "third"].map((id) => ({ id, eliminated: out.includes(id) })),
+      } as unknown as GameView,
       viewerID: "me",
       opponentID: "them",
       sendAction: (...a: unknown[]) => sent.push(a),
@@ -42,6 +45,18 @@ describe("PromisesRow (#2483)", () => {
     expect(el.textContent).toContain("You owe");
     expect(el.querySelector(".seg.owed .count")?.textContent).toBe("2");
     expect(el.querySelector(".seg.owe .count")?.textContent).toBe("1");
+  });
+
+  it("has no controls once either player is out, and keeps the counts (#9501)", () => {
+    for (const out of ["me", "them"]) {
+      expect(mount({}, [out]).el.querySelector(".promises")).toBeNull();
+      const { el } = mount({ "me->them": 1, "them->me": 2 }, [out]);
+      expect(el.querySelectorAll("button")).toHaveLength(0);
+      expect(el.querySelector(".seg.owe .count")?.textContent).toBe("1");
+      expect(el.querySelector(".seg.owed .count")?.textContent).toBe("2");
+      expect(mount({ "them->me": 2 }, [out]).el.textContent).not.toContain("You owe");
+    }
+    expect(mount({}, ["third"]).el.querySelector("button")).not.toBeNull();
   });
 
   it("leaves out Owes you when only you owe", () => {

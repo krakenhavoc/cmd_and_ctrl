@@ -20,6 +20,9 @@ export type Kind =
   | "legal_moves_request"
   | "legal_moves"
   | "visibility"
+  // #9317: tells one of a seat's several tabs or devices whether it is the
+  // one used last, which alone passes by itself.
+  | "seat_use"
   // The draft socket's two frames (/draft/{id}/ws, ADR 0222 §5, #5438):
   // the per-seat view, and a seat's pick. Neither travels on a game
   // socket; lib/draftSocket.ts sends and reads them.
@@ -110,6 +113,9 @@ export const ErrorCode = {
   // back first (the Take it back banner).
   StandIn: "stand_in",
   StaleSeq: "stale_seq",
+  // #9317: a pass this client made by itself while another tab or device is
+  // the one the seat was used on last. Nothing was applied.
+  UsedElsewhere: "used_elsewhere",
 } as const;
 
 export type ErrorCodeValue = (typeof ErrorCode)[keyof typeof ErrorCode];
@@ -124,6 +130,15 @@ export interface Frame<P = unknown> {
 /** The payload of a "visibility" frame (ADR 0162 §2). */
 export interface VisibilityPayload {
   visible: boolean;
+  /** #9317: names this page, for as long as it stays open. */
+  tab?: string;
+  /** #9317: how long ago a person last used this page; absent if never. */
+  idle_ms?: number;
+}
+
+/** The payload of a "seat_use" frame (#9317). */
+export interface SeatUsePayload {
+  here: boolean;
 }
 
 export interface PingPayload {
