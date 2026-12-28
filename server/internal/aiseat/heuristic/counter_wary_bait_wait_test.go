@@ -17,6 +17,7 @@ import (
 func baitWaitPolicy(on bool) *heuristic.Policy {
 	c := heuristic.DefaultConfig()
 	c.CounterBaitCountsWait = on
+	c.CounterRiskSpent = false // the held chance is the risk here (#9957)
 	return heuristic.NewWithConfig(c)
 }
 
