@@ -28,3 +28,13 @@ At a Two-Headed Giant or Emperor table it is wrong twice:
 the same as another opponent of the caster: a vote there does nothing, which is
 better for an opponent of the caster than the caster's card. At a free-for-all
 table nobody is the caster's teammate, so no hint changed there.
+
+**Prisoner's Dilemma** (`cards/pr/prisoners_dilemma.go`). Its hints (#9183)
+told each opponent to snitch whenever two or more are asked, because at a
+free-for-all table snitch never takes the 12. When every opponent asked is on
+one team, they choose as one side. All silent costs each of them 4, the least of
+any outcome. At a Two-Headed Giant table, with one life total (CR 810.9), one
+snitch costs the team 12 and two cost it 16. So the hints swap there, as they do
+for a lone opponent (`oneTeam`, `game.AreTeammates`). In judged128's seed
+12810206, turn 10, a team at 16 life snitched twice and lost. On the branch the
+same window chooses silence. This is card data and needs no switch.

@@ -26,6 +26,12 @@ import (
 // snitch is what an opponent wants: it is never the 12. A lone opponent
 // can't disagree with anyone, so the choice is only 4 or 8, and the
 // hints swap: silence for them, snitch for the caster.
+//
+// Opponents who are all on one team choose as one side (#9966): all
+// silence costs the team 4 each, the least of any outcome, and at a
+// Two-Headed Giant table, where the team shares one life total (CR
+// 810.9), one snitch costs it 12 and two cost it 16. The hints swap
+// there too.
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "fecbbc79-2f74-46b3-a049-45736f904f58",
@@ -40,7 +46,7 @@ func init() {
 				return nil
 			}
 			forController, forOpponents := []int{1, 0}, []int{0, 1}
-			if len(opponents) == 1 {
+			if len(opponents) == 1 || oneTeam(ctx.Game, opponents) {
 				forController, forOpponents = forOpponents, forController
 			}
 			return effects.Vote{
@@ -77,3 +83,17 @@ var prisonersDilemmaChosen = effects.VoteResultThen("vote/prisoners-dilemma", fu
 	}
 	return nil
 })
+
+// oneTeam reports whether every player in ids is a teammate of the first
+// (CR 102.3): false at a table without teams, or for fewer than two.
+func oneTeam(g *game.Game, ids []uuid.UUID) bool {
+	if len(ids) < 2 {
+		return false
+	}
+	for _, id := range ids[1:] {
+		if !g.AreTeammates(ids[0], id) {
+			return false
+		}
+	}
+	return true
+}
