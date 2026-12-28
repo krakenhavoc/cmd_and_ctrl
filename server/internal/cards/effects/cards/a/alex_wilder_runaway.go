@@ -43,15 +43,15 @@ func init() {
 
 // msc18CreatureYouCastFromOutsideYourHand is the trigger and its intervening
 // if: a creature under the source's controller's control entered (the
-// source itself counts), and its controller cast it from a zone other than a
-// hand.
+// source itself counts), and its controller cast it from anywhere other than
+// their hand.
 func msc18CreatureYouCastFromOutsideYourHand(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 	c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 	if !ok || !c.IsCreature() {
 		return false
 	}
 	cast, known := c.CastByItsController()
-	return known && cast && c.Provenance.FromZone != "" && c.Provenance.FromZone != game.ZoneHand
+	return known && cast && c.Provenance.FromZone != "" && !c.CastFromHandBy(c.Controller)
 }
 
 // msc18PumpTheEnteredCreature is "it gets +2/+0 and gains haste until end of

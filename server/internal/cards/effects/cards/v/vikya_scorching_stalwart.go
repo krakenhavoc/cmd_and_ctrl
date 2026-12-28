@@ -13,7 +13,7 @@ import (
 //	 target. If excess damage was dealt to a creature this way, draw a card."
 //
 // {Q} is AbilityCost.UntapSelf (CR 107.6). Excess damage is CR 120.4a's, read
-// off the damage that landed (B27DealDamageWithExcess); a player or
+// off the damage that landed (DealDamageWithExcess); a player or
 // planeswalker target has none. Vikya's power is last-known when she has gone.
 func init() {
 	effects.Register(effects.Spec{
@@ -38,7 +38,7 @@ func init() {
 				t := ts[0]
 				if t.Kind == game.TargetCard {
 					if c, ok := g.LookupCardForEffect(t.ID); ok && c.IsCreature() {
-						excess, err := effects.B27DealDamageWithExcess(ctx, t.ID, amount)
+						excess, err := effects.DealDamageWithExcess(ctx, t.ID, amount)
 						if err != nil || excess <= 0 {
 							return err
 						}

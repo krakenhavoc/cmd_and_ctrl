@@ -14,13 +14,12 @@ import (
 //	 Tap an untapped legendary creature you control: Untap this
 //	 artifact."
 //
-// The mill is Sparring Dummy's: "milled this way" is MillToZone's list,
-// so only a card that really reached the graveyard is offered, and only
-// an instant or sorcery card (up to one, so declining is an answer).
-// The untap is Basalt Monolith's whole-effect untap with a cost of
-// tapping an untapped legendary creature. Tapping it is not the {T}
-// symbol (CR 302.6), so a creature that arrived this turn may pay it,
-// and it does not target.
+// The mill is Sparring Dummy's: "milled this way" is MillToZone's list, so
+// only a card this mill moved is offered, and only an instant or sorcery
+// card (up to one, so declining is an answer). The untap is Basalt
+// Monolith's whole-effect untap with a cost of tapping an untapped legendary
+// creature. Tapping it is not the {T} symbol (CR 302.6), so a creature that
+// arrived this turn may pay it, and it does not target.
 //
 // No simplification.
 func init() {
@@ -51,12 +50,11 @@ func init() {
 	})
 }
 
-// leylineDowserMilled offers the milled instant and sorcery cards still in
-// the graveyard.
+// leylineDowserMilled offers the milled instant and sorcery cards.
 var leylineDowserMilled = effects.CardTail("leyline-dowser/after-mill", func(ctx *effects.Context, o game.TailOutcome) error {
 	var eligible []uuid.UUID
 	for _, id := range o.IDs {
-		if z := ctx.Game.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneGraveyard {
+		if !effects.StillFindableMilled(ctx.Game, id) {
 			continue
 		}
 		if c, ok := ctx.Game.LookupCardForEffect(id); ok && (c.HasCardType("instant") || c.HasCardType("sorcery")) {
@@ -74,7 +72,7 @@ var leylineDowserMilled = effects.CardTail("leyline-dowser/after-mill", func(ctx
 		Min:      0,
 		Max:      1,
 		ThenKey:  leylineDowserPick,
-		LiveZone: game.ZoneGraveyard,
+		LiveZone: effects.MilledPickZone(ctx.Game, eligible),
 		Asked:    game.NewAskedItem(ctx.Item),
 	})
 	return nil
@@ -82,7 +80,7 @@ var leylineDowserMilled = effects.CardTail("leyline-dowser/after-mill", func(ctx
 
 var leylineDowserPick = effects.AskedPick("choose-cards/leyline-dowser-milled", func(ctx *effects.Context, r game.CardsChosen) error {
 	for _, id := range r.Picked {
-		if err := (effects.ReturnFromGraveyard{Target: id, Dest: game.ZoneHand}).Apply(ctx); err != nil {
+		if err := (effects.PutMilled{Target: id, Dest: game.ZoneHand}).Apply(ctx); err != nil {
 			return err
 		}
 	}

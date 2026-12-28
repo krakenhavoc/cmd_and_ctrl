@@ -15,9 +15,8 @@ import (
 //	 {2}{B/G}{B/G}{B/G}, {T}, Discard a land card: Create a 1/1 black and
 //	 green Worm creature token for each land card in your graveyard."
 //
-// The pick is over the milled cards still in the graveyard (CR 400.7). The
-// discarded land is a cost, so it is in the graveyard when the tokens are
-// counted and counts itself.
+// The pick is over the milled cards. The discarded land is a cost, so it is
+// in the graveyard when the tokens are counted and counts itself.
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "81ff5764-72ce-4b9a-a14f-07413700d935",
@@ -27,7 +26,7 @@ func init() {
 			effects.WhenThisEnters("Lluwen, Imperfect Naturalist — mill four cards, then you may put a creature or land card from among them on top of your library",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
-					return g.MillToZoneKeyedForEffect(item.Controller, 4, game.ZoneGraveyard, game.MillUntil{}, ctx.ItemTail(lluwenMilled))
+					return g.MillToZoneKeyedMovedForEffect(item.Controller, 4, game.ZoneGraveyard, ctx.ItemTail(lluwenMilled))
 				}),
 		},
 		Activated: []effects.ActivatedAbility{{
@@ -48,7 +47,7 @@ func init() {
 var lluwenMilled = effects.CardTail("mill-then/lluwen-imperfect-naturalist", func(ctx *effects.Context, o game.TailOutcome) error {
 	var eligible []uuid.UUID
 	for _, id := range o.IDs {
-		if z := ctx.Game.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneGraveyard {
+		if !effects.StillFindableMilled(ctx.Game, id) {
 			continue
 		}
 		if c, ok := ctx.Game.LookupCardForEffect(id); ok && (c.IsCreature() || c.IsLand()) {
@@ -65,7 +64,7 @@ var lluwenMilled = effects.CardTail("mill-then/lluwen-imperfect-naturalist", fun
 		Cards:    eligible,
 		Min:      0,
 		Max:      1,
-		LiveZone: game.ZoneGraveyard,
+		LiveZone: effects.MilledPickZone(ctx.Game, eligible),
 		ThenKey:  lluwenPick,
 		Asked:    game.NewAskedItem(ctx.Item),
 	})
@@ -76,5 +75,5 @@ var lluwenPick = effects.AskedPick("choose-cards/lluwen-imperfect-naturalist-top
 	if len(r.Picked) == 0 {
 		return nil
 	}
-	return effects.ReturnFromGraveyard{Target: r.Picked[0], Dest: game.ZoneLibrary}.Apply(ctx)
+	return effects.PutMilled{Target: r.Picked[0], Dest: game.ZoneLibrary}.Apply(ctx)
 })

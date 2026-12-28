@@ -34,7 +34,7 @@ func init() {
 		AlternativeCosts: []game.AlternativeCost{flashback},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			n := 2
-			if item.CastFromZone == game.ZoneHand {
+			if ctx.Game.SpellCastFromYourHandForEffect(item) {
 				n = 1
 			}
 			return effects.DrawCards{Player: ctx.Controller(), N: n}.Apply(ctx)

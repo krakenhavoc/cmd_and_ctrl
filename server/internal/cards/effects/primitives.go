@@ -1059,6 +1059,15 @@ type ReturnFromGraveyard struct {
 	// graveyard (CR 303.4g). Only meaningful for Dest == ZoneBattlefield;
 	// a card with no Aura form is left where it is.
 	AsAura bool
+
+	// ThenTail is the rest of the sentence about the card that returned
+	// ("it gains haste", "exile it at the beginning of the next end step"),
+	// a registered tail (EnteredTail) as ReturnFromExile's is, told the
+	// permanent, or uuid.Nil when nothing entered. A card that asks
+	// something as it enters (a Clone, a shockland, an Aura with two hosts)
+	// is still in the graveyard on the line after Apply, so never write the
+	// rest there. Only read for a plain return to the battlefield.
+	ThenTail game.KeyedTail
 }
 
 func (r ReturnFromGraveyard) Apply(ctx *Context) error {
@@ -1077,6 +1086,9 @@ func (r ReturnFromGraveyard) Apply(ctx *Context) error {
 	if r.Transformed {
 		_, err := ctx.Game.ReturnFromGraveyardTransformedForEffect(r.Target, r.Controller, r.Tapped, r.Counters)
 		return NothingIfGone(err)
+	}
+	if !r.ThenTail.IsZero() && r.Dest == game.ZoneBattlefield {
+		return NothingIfGone(ctx.Game.ReturnFromGraveyardToBattlefieldKeyedForEffect(r.Target, r.Controller, r.Tapped, r.ThenTail))
 	}
 	if r.Tapped {
 		return NothingIfGone(ctx.Game.ReturnFromGraveyardTappedForEffect(r.Target, r.Dest, r.Controller, true))
@@ -1850,7 +1862,7 @@ func (s ShuffleLibrary) Apply(ctx *Context) error {
 //   - "... until a creature card is put into their graveyard" — Until
 //     ends the run after the first card it accepts, and the card that
 //     ends it still moves.
-//   - "... then do something with the cards milled this way" — Then
+//   - "... then do something with the cards milled this way" — ThenTail
 //     receives them in the order they came off the library. Diffing
 //     the graveyard afterwards would be wrong the moment anything
 //     else put a card there during the same resolution.
@@ -1904,8 +1916,8 @@ type MillToZone struct {
 	// "if a card would be put into a graveyard from anywhere, exile
 	// it instead" — was never put into To (a milled commander was: its
 	// owner's CR 903.9a offer comes afterwards, ADR 0115), so it is not in the list and does not end the
-	// run. Same reading as Then's `milled`, because it is the same
-	// rule (CR 400.7).
+	// run. It counts arrivals (CR 400.7), unlike the list a plain mill
+	// tells ThenTail.
 	//
 	// Write it as a question about the WHOLE list, not as an
 	// accumulator over successive calls: the engine may ask it again
@@ -1921,20 +1933,23 @@ type MillToZone struct {
 	// catalog needs.
 	Until game.MillUntil
 
-	// Then is the "for each card milled this way" clause, and `milled`
-	// holds the instance IDs that actually reached To, in library
-	// order (top first). Optional; leave it nil for a mill with
-	// nothing hanging off it.
+	// ThenTail is the "for each card milled this way" clause, told the
+	// instance IDs of the milled cards in library order (top first).
+	// Optional; leave it zero for a mill with nothing hanging off it.
 	//
 	// #893: it runs from a CONTINUATION, for the reason
 	// ExileTarget.ThenTail and DestroyAllMatching.Then do — a mill opens
 	// the CR 614 window per card, so a replacement may stop to ask
-	// and what was milled is not knowable on the next line. `milled`
-	// is CR 400.7's reading: a card a replacement sent somewhere else
-	// (exile under "if a card would be put into a graveyard from
-	// anywhere, exile it instead") is not in it, however thoroughly it left the
-	// library. Write the clause as something that acts on what it is
-	// told, not as the next line of the card.
+	// and what was milled is not knowable on the next line. Write the
+	// clause as something that acts on what it is told, not as the next
+	// line of the card.
+	//
+	// A card a replacement exiled instead (Rest in Peace) is told too: it was
+	// milled, and the clause can find it in exile (CR 701.17c), so find it
+	// with StillFindableMilled and move it with PutMilled (mill_then_take.go).
+	// A card that prints "put into your graveyard this way" keeps only
+	// MilledIntoGraveyard. An Until run and To: ZoneExile are told only what
+	// reached To.
 	//
 	// #4253 slice 9: it is a registered tail (CardTail), told the cards
 	// milled this way as TailOutcome.IDs, so a table waiting on a milled
@@ -1957,6 +1972,9 @@ func (m MillToZone) Apply(ctx *Context) error {
 	player := m.Player
 	if player == uuid.Nil {
 		player = ctx.Controller()
+	}
+	if !m.ThenTail.IsZero() && m.Until.IsZero() && dest == game.ZoneGraveyard {
+		return ctx.Game.MillToZoneKeyedMovedForEffect(player, m.N, dest, m.ThenTail)
 	}
 	if m.ThenTail.IsZero() && m.Until.IsZero() {
 		// Nothing is waiting on the list and nothing is watching what

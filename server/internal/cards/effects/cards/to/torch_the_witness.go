@@ -13,7 +13,7 @@ import (
 //	 Clue token. It's an artifact with '{2}, Sacrifice this token: Draw a
 //	 card.')"
 //
-// Archaic's Agony's excess reading (socB20DealDamageWithExcess): the
+// Archaic's Agony's excess reading (DealDamageWithExcess): the
 // damage that actually landed beyond what was lethal, after the damage
 // marked earlier this turn (CR 120.4a), so a prevented or reduced hit
 // counts only what got through. Any excess at all makes one Clue
@@ -32,7 +32,7 @@ func init() {
 				if t.Kind != game.TargetCard {
 					continue
 				}
-				excess, err := effects.SocB20DealDamageWithExcess(ctx, t.ID, 2*ctx.X())
+				excess, err := effects.DealDamageWithExcess(ctx, t.ID, 2*ctx.X())
 				if err != nil || excess <= 0 {
 					return err
 				}

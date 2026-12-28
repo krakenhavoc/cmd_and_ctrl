@@ -12,9 +12,9 @@ import (
 //	 {1}{B}, Sacrifice this artifact: Mill four cards. You may put a
 //	 creature card from among them into your hand."
 //
-// The mill is MillToZone with a registered tail, so "from among them"
-// offers only the cards this mill put into the graveyard
-// (mayTakeOneFromAmongThem), and the choice is a "may".
+// The mill is MillToZone with a registered tail, so "from among them" offers
+// only the cards this mill moved (mayTakeOneFromAmongThem), and the choice
+// is a "may".
 //
 // No simplification.
 func init() {

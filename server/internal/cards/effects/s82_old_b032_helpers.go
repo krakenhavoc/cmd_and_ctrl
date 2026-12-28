@@ -48,7 +48,7 @@ func OldB032NontokenCreatureNotCastFromHand(ev game.Event, source *game.Card, _ 
 	if !ok || !c.IsCreature() || c.IsToken() {
 		return false
 	}
-	return !(c.Provenance.Caster == c.Controller && c.Provenance.FromZone == game.ZoneHand)
+	return !c.CastFromHandBy(c.Controller)
 }
 
 // OldB032EnteredCreatureGainsHaste gives the creature the trigger's event

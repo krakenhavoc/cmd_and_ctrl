@@ -74,7 +74,7 @@ var MomentOfTruthTake = RegisterTake("choose-cards/moment-of-truth-take", TakeDe
 // the milled cards into your hand"; the life is gained after the choice.
 var seedOfHopePick = AskedPick("choose-cards/seed-of-hope-permanent", func(ctx *Context, r game.CardsChosen) error {
 	if len(r.Picked) > 0 {
-		if err := (ReturnFromGraveyard{Target: r.Picked[0], Dest: game.ZoneHand}).Apply(ctx); err != nil {
+		if err := (PutMilled{Target: r.Picked[0], Dest: game.ZoneHand}).Apply(ctx); err != nil {
 			return err
 		}
 	}
@@ -89,7 +89,7 @@ var SeedOfHopeMilled = CardTail("seed-of-hope/after-mill", func(ctx *Context, o 
 		if !ok || c.IsToken() || !c.IsPermanent() {
 			continue
 		}
-		if z := ctx.Game.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneGraveyard {
+		if !StillFindableMilled(ctx.Game, id) {
 			continue
 		}
 		perms = append(perms, id)
@@ -104,7 +104,7 @@ var SeedOfHopeMilled = CardTail("seed-of-hope/after-mill", func(ctx *Context, o 
 		Cards:    perms,
 		Min:      0,
 		Max:      1,
-		LiveZone: game.ZoneGraveyard,
+		LiveZone: MilledPickZone(ctx.Game, perms),
 		ThenKey:  seedOfHopePick,
 		Asked:    game.NewAskedItem(ctx.Item),
 	})

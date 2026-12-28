@@ -14,13 +14,12 @@ import (
 //	 {T}: Mill two cards. You gain 1 life for each land card milled this
 //	 way."
 //
-// Urborg's layer-4 static for the lands you control, plus Maskwood
-// Nexus' zone-layer static for the land cards you own in a hand,
-// library, graveyard, exile or the command zone (so Hazezon's Desert
-// permission, a Desert search and Cataclysmic Prospecting's source
-// kinds all see them). The mana grant is Chromatic Lantern's layer-6
-// grant. The life is counted from the cards the mill put into the
-// graveyard, by their card types.
+// Urborg's layer-4 static for the lands you control, plus Maskwood Nexus'
+// zone-layer static for the land cards you own in a hand, library,
+// graveyard, exile or the command zone (so Hazezon's Desert permission, a
+// Desert search and Cataclysmic Prospecting's source kinds all see them).
+// The mana grant is Chromatic Lantern's layer-6 grant. The life is counted
+// from the milled cards, by their card types.
 //
 // No simplification.
 const duneChanterGrant = "dune-chanter/any-color"
@@ -73,8 +72,8 @@ func init() {
 	})
 }
 
-// duneChanterMilled is "You gain 1 life for each land card milled this
-// way": the cards the mill put into the graveyard, counted by type.
+// duneChanterMilled is "You gain 1 life for each land card milled this way":
+// the milled cards, wherever each one went (CR 701.17c), counted by type.
 var duneChanterMilled = effects.CardTail("dune-chanter/after-mill", func(ctx *effects.Context, o game.TailOutcome) error {
 	n := 0
 	for _, id := range o.IDs {

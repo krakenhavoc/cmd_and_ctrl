@@ -39,13 +39,13 @@ func init() {
 		CastRestrictions: []game.CastRestriction{{
 			Label: "You can't cast spells from your hand.",
 			Forbids: func(q game.CastQuery) bool {
-				return q.Source.Controller == q.Controller && q.FromZone == game.ZoneHand
+				return q.Source.Controller == q.Controller && q.FromOwnHand()
 			},
 		}},
 		LandPlayRestrictions: []game.LandPlayRestriction{{
 			Label: "You can't play lands from your hand.",
 			Forbids: func(q game.LandPlayQuery) bool {
-				return q.Source.Controller == q.Player && q.FromZone == game.ZoneHand
+				return q.Source.Controller == q.Player && q.FromOwnHand()
 			},
 		}},
 		Activated: []effects.ActivatedAbility{{

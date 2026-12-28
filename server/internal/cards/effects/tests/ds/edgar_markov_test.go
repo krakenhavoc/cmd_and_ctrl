@@ -137,3 +137,33 @@ func TestEdgarMarkovOnTheBattlefield(t *testing.T) {
 		}
 	}
 }
+
+// Roaming Throne doubles abilities of a creature you control. Edgar in the
+// command zone is a card, not a creature you control (CR 113.6), so his
+// eminence triggers once there and twice from the battlefield.
+func TestRoamingThroneDoublesEminenceOnlyFromTheBattlefield(t *testing.T) {
+	throne := ""
+	for s := range effects.Each() {
+		if s.Name == "Roaming Throne" {
+			throne = s.OracleID
+		}
+	}
+	for _, tc := range []struct {
+		onBattlefield bool
+		want          int
+	}{{false, 1}, {true, 2}} {
+		g := effectstest.NewCatalogGame(t)
+		me := g.Seats[g.Turn.ActiveSeat]
+		if tc.onBattlefield {
+			effectstest.PushBattlefieldCardWithTimestamp(g, edgarCard(me))
+		} else {
+			me.Command.PushTop(edgarCard(me))
+		}
+		effectstest.PushNamedTribePermanent(t, g, me.ID, "Roaming Throne", "Artifact Creature — Golem", throne, "Vampire")
+		effectstest.CastCatalogSpell(t, g, "Vampire Bat", "Creature — Vampire Bat", "", nil)
+		effectstest.PassPriorityAroundTable(t, g)
+		if n := vampireTokens(g); n != tc.want {
+			t.Errorf("Edgar on the battlefield %v: %d Vampire tokens, want %d", tc.onBattlefield, n, tc.want)
+		}
+	}
+}

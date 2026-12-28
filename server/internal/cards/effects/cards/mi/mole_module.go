@@ -19,9 +19,9 @@ import (
 // The trigger is Six's mill-then-pick (MillToZone with its tail), with
 // Colossal Grave-Reaver's keyed reanimation as the pick: the controller
 // mills four (not optional), then is offered the permanent cards among the
-// milled ones that are still in the graveyard (a permanent type, CR 110.4)
-// and may take at most one, which enters under their control. Nothing to
-// offer asks nothing. Crew 2 is the ordinary crew ability (CR 702.122).
+// milled ones (a permanent type, CR 110.4) and may take at most one, which
+// enters under their control. Nothing to offer asks nothing. Crew 2 is the
+// ordinary crew ability (CR 702.122).
 //
 // No simplification.
 func init() {
@@ -47,8 +47,8 @@ func init() {
 }
 
 // moleModuleMilled is the clause after the mill: the may-pick of one
-// permanent card from among the milled cards still in the graveyard. An
-// on-disk key: never renamed, never reused.
+// permanent card from among the milled cards. An on-disk key: never renamed,
+// never reused.
 var moleModuleMilled = effects.CardTail("mole-module/after-mill", func(ctx *effects.Context, o game.TailOutcome) error {
 	var candidates []uuid.UUID
 	for _, id := range o.IDs {
@@ -56,7 +56,7 @@ var moleModuleMilled = effects.CardTail("mole-module/after-mill", func(ctx *effe
 		if !ok || !effects.IsPermanentCard(c) {
 			continue
 		}
-		if z := ctx.Game.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneGraveyard {
+		if !effects.StillFindableMilled(ctx.Game, id) {
 			continue
 		}
 		candidates = append(candidates, id)
@@ -74,7 +74,7 @@ var moleModuleMilled = effects.CardTail("mole-module/after-mill", func(ctx *effe
 		Min:         0,
 		Max:         1,
 		ThenKey:     effects.B17ReanimatePicked,
-		LiveZone:    game.ZoneGraveyard,
+		LiveZone:    effects.MilledPickZone(ctx.Game, candidates),
 		Asked:       game.NewAskedItem(ctx.Item),
 	})
 	return nil

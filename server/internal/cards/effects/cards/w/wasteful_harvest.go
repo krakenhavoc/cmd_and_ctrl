@@ -12,9 +12,8 @@ import (
 //	"Mill five cards. You may put a permanent card from among the cards
 //	 milled this way into your hand."
 //
-// Cache Grab's mill and pick (rfSpellBTakeFromMilledTail) at five cards:
-// the pick is over the cards that actually reached the graveyard, up to
-// one, so declining is an answer.
+// Cache Grab's mill and pick (rfSpellBTakeFromMilledTail) at five cards: the
+// pick is over the milled cards, up to one, so declining is an answer.
 //
 // No simplification.
 func init() {
@@ -24,7 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
-			return ctx.Game.MillToZoneKeyedForEffect(ctx.Controller(), 5, game.ZoneGraveyard, game.MillUntil{},
+			return ctx.Game.MillToZoneKeyedMovedForEffect(ctx.Controller(), 5, game.ZoneGraveyard,
 				effects.WithWord(ctx.ItemTail(wastefulHarvestMilled), "Wasteful Harvest — put a permanent card milled this way into your hand"))
 		},
 	})

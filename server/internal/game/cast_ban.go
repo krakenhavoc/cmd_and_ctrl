@@ -128,8 +128,8 @@ type CastBanRule struct {
 
 	// ExceptFromZone is the one zone this ban does NOT reach — Avatar's
 	// Wrath's "from anywhere other than their hands" is
-	// ExceptFromZone: ZoneHand. Zero means the ban reaches every zone,
-	// which is Mandate of Peace and every card that says only "can't
+	// ExceptFromZone: ZoneHand, the banned player's own. Zero means the
+	// ban reaches every zone, which is Mandate of Peace and every card that says only "can't
 	// cast spells" with no zone clause at all.
 	ExceptFromZone ZoneKind `json:"exceptFromZone,omitempty"`
 
@@ -180,6 +180,9 @@ func (r CastBanRule) forbids(g *Game, playerID uuid.UUID, card Card, zone ZoneKi
 	case CastBanOutright:
 		if !r.Filter.Matches(card) {
 			return false
+		}
+		if r.ExceptFromZone == ZoneHand {
+			return !FromOwnHand(playerID, card.Owner, zone)
 		}
 		return r.ExceptFromZone == "" || zone != r.ExceptFromZone
 	case CastBanNamed:

@@ -15,10 +15,9 @@ import (
 //	        sorcery card was milled this way, transform this creature."
 //	Back:  "Flying"
 //
-// Ainok Wayfarer's mill with a tail: the tail reads the card that actually
-// reached the graveyard (CR 400.7; a card a replacement sent elsewhere was
-// not milled this way) and transforms the Researcher in place if it was an
-// instant or sorcery. The back face is a plain 5/4 flier.
+// Ainok Wayfarer's mill with a tail: the tail reads the milled card,
+// wherever it went (CR 701.17c), and transforms the Researcher in place if
+// it was an instant or sorcery. The back face is a plain 5/4 flier.
 //
 // No simplification.
 func init() {

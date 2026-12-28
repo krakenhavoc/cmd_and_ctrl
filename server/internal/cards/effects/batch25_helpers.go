@@ -52,13 +52,13 @@ func B25BlackIfLandPlayedElseBlue(g *game.Game, controller, _ uuid.UUID) string 
 // b25CastFromNotHand is Vega's condition: the source's controller
 // cast a spell, and the zone it left was not their hand. The cast
 // event carries the origin in OldZone — the command zone, a
-// graveyard, exile. A cast with no recorded origin is treated as a
+// graveyard, exile, another player's hand. A cast with no recorded origin is treated as a
 // hand cast, the answer that cannot over-fire.
-func B25CastFromNotHand(ev game.Event, controller uuid.UUID) bool {
+func B25CastFromNotHand(ev game.Event, controller uuid.UUID, g *game.Game) bool {
 	if ev.Kind != game.EventCast || ev.Actor != controller {
 		return false
 	}
-	return ev.OldZone != "" && ev.OldZone != game.ZoneHand
+	return g.PlayedFromElsewhereForEffect(ev)
 }
 
 // b25CastIsMulticolored reports whether the spell a cast event

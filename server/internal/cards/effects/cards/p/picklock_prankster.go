@@ -16,10 +16,10 @@ import (
 //
 // Both faces register under the Adventure keyspace (the bare oracle ID and
 // "#1"). Free the Fae is Eerie Gravestone's mill-then-take with the pick
-// mandatory ("put", not "you may put"): only the cards this mill put into
-// the graveyard are offered, and a milled card that matches is always
-// taken (a floor of one). Nothing matching milled is simply no pick. A
-// card's Faerie type is read as the card's text gives it (CR 612.2).
+// mandatory ("put", not "you may put"): only the cards this mill moved are
+// offered, and a milled card that matches is always taken (a floor of one).
+// Nothing matching milled is simply no pick. A card's Faerie type is read as
+// the card's text gives it (CR 612.2).
 //
 // No simplification.
 const PicklockPranksterOracleID = "22d82f4c-2896-477e-8d20-8fe43acd4ba2"

@@ -1,8 +1,6 @@
 package cardspr
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -43,25 +41,6 @@ func puppeteerCliqueReanimate(g *game.Game, item *game.StackItem) error {
 	if len(legal) == 0 {
 		return nil
 	}
-	id := legal[0].ID
-	if err := (effects.ReturnFromGraveyard{Target: id, Dest: game.ZoneBattlefield, Controller: item.Controller}).Apply(ctx); err != nil {
-		return err
-	}
-	if !effects.OnBattlefield(g, id) {
-		return nil
-	}
-	if err := (effects.ScopedEffectFor{
-		Target:   id,
-		Mods:     []game.Mod{game.AddKeywordsMod("haste")},
-		Duration: game.IndefiniteDuration(),
-		Label:    "Puppeteer Clique — it gains haste",
-	}).Apply(ctx); err != nil {
-		return err
-	}
-	return effects.ScheduleDelayedTrigger{
-		Label:              "Puppeteer Clique — exile it",
-		Cards:              []uuid.UUID{id},
-		Body:               effects.ExileListedCardsBody,
-		ControllerTurnOnly: true,
-	}.Apply(ctx)
+	return effects.ReturnFromGraveyard{Target: legal[0].ID, Dest: game.ZoneBattlefield, Controller: item.Controller,
+		ThenTail: effects.ReturnedHasteExileYourEndStep(ctx, "Puppeteer Clique")}.Apply(ctx)
 }

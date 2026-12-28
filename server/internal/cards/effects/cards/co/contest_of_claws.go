@@ -13,10 +13,7 @@ import (
 //	 discover X, where X is that excess damage."
 //
 // Bite Down's shape with Hell to Pay's arithmetic. Excess damage is
-// CR 120.4a's "more than lethal": what landed, less the damage the
-// victim still needed to die (toughness less damage already marked,
-// floored at zero), read after the damage so a prevention shield
-// reduces the excess with the damage. No excess, or a target gone,
+// the engine's (CR 120.10, DamageWithExcessFrom). No excess, or a target gone,
 // discovers nothing. Discover is ADR 0099's (game/discover.go).
 func init() {
 	effects.Register(effects.Spec{
@@ -43,21 +40,9 @@ func init() {
 			if !ok {
 				return nil
 			}
-			target, ok := ctx.Game.LookupCardForEffect(victim.ID)
-			if !ok {
-				return nil
-			}
-			lethal := target.CurrentToughness() - target.DamageMarked
-			if lethal < 0 {
-				lethal = 0
-			}
-			cursor := effects.B25LastEventSeq(ctx.Game)
-			if err := (effects.DealDamage{Source: biter.ID, Target: victim.ID, Amount: attacker.CurrentPower()}).Apply(ctx); err != nil {
+			excess, err := effects.DamageWithExcessFrom(ctx, biter.ID, victim.ID, attacker.CurrentPower())
+			if err != nil || excess <= 0 {
 				return err
-			}
-			excess := effects.B27DamageDealtToAfter(ctx.Game, biter.ID, victim.ID, cursor) - lethal
-			if excess <= 0 {
-				return nil
 			}
 			return effects.Discover{N: excess}.Apply(ctx)
 		},

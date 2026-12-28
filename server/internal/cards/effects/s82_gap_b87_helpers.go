@@ -9,9 +9,8 @@ import (
 // gapB87YouCastFromOutsideYourHand is the Paradox condition (Doctor Who): the
 // source's controller cast a spell from anywhere other than their hand, read off
 // the zone the spell left.
-func GapB87YouCastFromOutsideYourHand(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-	return ev.Kind == game.EventCast && ev.Actor == source.Controller &&
-		ev.OldZone != "" && ev.OldZone != game.ZoneHand
+func GapB87YouCastFromOutsideYourHand(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+	return B25CastFromNotHand(ev, source.Controller, g)
 }
 
 // gapB87UntapCreaturesWithACounter is "untap each creature you control with a

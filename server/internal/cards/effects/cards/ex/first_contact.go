@@ -12,13 +12,12 @@ import (
 //	 your hand. If this spell is the first spell you've cast this game,
 //	 you gain 2 life."
 //
-// Something Worth Saving's mill-then-take: the pick is over the cards
-// that actually reached the graveyard (CR 400.7). "The first spell
-// you've cast this game" is the very object stamped as its controller's
-// first cast (Player.FirstSpellCast, CR 601.2i), read as the spell begins
-// to resolve, so a spell cast in response does not change it; a copy is
-// not cast (CR 707.10) and gains nothing. The life is gained after the
-// pick, in printed order.
+// Something Worth Saving's mill-then-take: the pick is over the milled
+// cards. "The first spell you've cast this game" is the very object stamped
+// as its controller's first cast (Player.FirstSpellCast, CR 601.2i), read as
+// the spell begins to resolve, so a spell cast in response does not change
+// it; a copy is not cast (CR 707.10) and gains nothing. The life is gained
+// after the pick, in printed order.
 //
 // No simplification.
 func init() {

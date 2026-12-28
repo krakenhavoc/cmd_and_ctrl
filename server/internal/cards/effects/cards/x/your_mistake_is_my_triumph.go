@@ -15,11 +15,11 @@ import (
 //	 battlefield under your control."
 //
 // Gyruda's shape: every live seat mills three in APNAP order (CR 101.4), each
-// mill settling before the next, and the keyed tail is told every card that
-// reached a graveyard. Of those still in a graveyard the permanent cards are
-// offered in one prompt and the archenemy must pick one, from any owner's
-// graveyard; it enters under their control (CR 110.2). Nothing is targeted.
-// With no permanent card among them nothing enters.
+// mill settling before the next, and the keyed tail is told every card
+// milled. Of those the permanent cards are offered in one prompt and the
+// archenemy must pick one, whoever milled it, from exile if it was put there
+// instead (CR 701.17c); it enters under their control (CR 110.2). Nothing is
+// targeted. With no permanent card among them nothing enters.
 //
 // No simplification.
 func init() {
@@ -43,8 +43,7 @@ func init() {
 var yourMistakeIsMyTriumphMilled = effects.CardTail("tail/your-mistake-is-my-triumph-milled", func(ctx *effects.Context, o game.TailOutcome) error {
 	var candidates []uuid.UUID
 	for _, id := range o.IDs {
-		z := ctx.Game.FindCardZoneForEffect(id)
-		if z == nil || z.Kind != game.ZoneGraveyard {
+		if !effects.StillFindableMilled(ctx.Game, id) {
 			continue
 		}
 		if c, ok := ctx.Game.LookupCardForEffect(id); ok && c.IsPermanent() && !c.IsToken() {
@@ -74,5 +73,5 @@ var yourMistakeIsMyTriumphPicked = effects.ItemChoice("choose-cards/your-mistake
 	if len(r.Picked) == 0 {
 		return nil
 	}
-	return effects.ReturnFromGraveyard{Target: r.Picked[0], Dest: game.ZoneBattlefield, Controller: ctx.Controller()}.Apply(ctx)
+	return effects.PutMilled{Target: r.Picked[0], Dest: game.ZoneBattlefield, Controller: ctx.Controller()}.Apply(ctx)
 })

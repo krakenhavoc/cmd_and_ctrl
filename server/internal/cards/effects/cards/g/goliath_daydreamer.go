@@ -50,7 +50,7 @@ func init() {
 	// a flashback or exile cast never puts it on the stack.
 	inner := mark.AppliesTo
 	mark.AppliesTo = func(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
-		return ev.OldZone == game.ZoneHand && inner(ev, source, ch, g)
+		return g.PlayedFromOwnHandForEffect(ev) && inner(ev, source, ch, g)
 	}
 	effects.Register(effects.Spec{
 		OracleID:     "9207facd-fbf9-4faa-ac44-6c0bcac81551",
