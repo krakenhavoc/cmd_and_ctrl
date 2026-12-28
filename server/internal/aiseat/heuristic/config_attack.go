@@ -576,6 +576,15 @@ type AttackConfig struct {
 	// player as "counters dying anyway". On in DefaultConfig; off in
 	// BaselineConfig and `heuristic-without:GoadEndsNoThreat`.
 	GoadEndsNoThreat bool
+	// GoadItemsNoThreat stops an opponent's stack item whose whole effect
+	// on its target is to goad or suspect it (Nelly Borca's "suspect
+	// target creature, then goad all suspected creatures") from reading as
+	// removal aimed at that target (goad_ends.go, #9789). A goad or a
+	// suspicion takes nothing away, yet the dying-anyway read priced
+	// Sheoldred, Whispering One at a fifth of her value, and the bot fed
+	// her to Deadly Dispute in response. On in DefaultConfig; off in
+	// BaselineConfig and `heuristic-without:GoadItemsNoThreat`.
+	GoadItemsNoThreat bool
 	// AttackTaxKeepsRemoval charges a taxed attack that is not an all-in
 	// kill the held instant removal its tax leaves uncastable
 	// (attack_tax_held.go, #8101).
@@ -1357,6 +1366,8 @@ func attackDefaults(c *AttackConfig) {
 	c.GoadedReturnNeedsTwo = true
 	// #7535: "the goad ends" is no threat.
 	c.GoadEndsNoThreat = true
+	// #9789: nor is a goad or a suspicion.
+	c.GoadItemsNoThreat = true
 	// #8101: nor from an attack tax.
 	c.AttackTaxKeepsRemoval = true
 	// #6719: a chip attack does not spend held removal.
@@ -1670,6 +1681,7 @@ func attackBaseline(c *AttackConfig) {
 	c.GoadBufferSeat = false
 	c.GoadedReturnNeedsTwo = false
 	c.GoadEndsNoThreat = false
+	c.GoadItemsNoThreat = false
 	c.AttackTaxKeepsRemoval = false
 	c.HoldOpensAttackMin = 0
 	c.OpensAttackBarExact = false

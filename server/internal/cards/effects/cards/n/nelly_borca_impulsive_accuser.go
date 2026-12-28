@@ -40,10 +40,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"vigilance"},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
-				effects.WheneverThisAttacks("Nelly Borca — suspect target creature, then goad all suspected creatures", nellyBorcaAccuse),
-				effects.TargetCreature("target creature"),
-			),
+			nellyBorcaAccuseTrigger(),
 			{
 				Watches:     []game.EventKind{game.EventDealDamage},
 				DamageWatch: game.DamageWatch{CombatOnly: true},
@@ -60,6 +57,19 @@ func init() {
 			},
 		},
 	})
+}
+
+// nellyBorcaAccuseTrigger is the attack trigger. Its pick declares that it
+// is goaded and suspected, and nothing else (effects.GoadsTarget, #9789):
+// the creature stays where it is, so no reader counts the trigger as
+// removal at it.
+func nellyBorcaAccuseTrigger() game.TriggeredAbility {
+	t := effects.Targeting(
+		effects.WheneverThisAttacks("Nelly Borca — suspect target creature, then goad all suspected creatures", nellyBorcaAccuse),
+		effects.TargetCreature("target creature"),
+	)
+	t.Purpose = effects.ForTargets(effects.GoadsTarget(0))
+	return t
 }
 
 // nellyBorcaAccuse suspects the target, then goads every suspected
