@@ -250,7 +250,9 @@ const (
 	// battlefield under its owner's control with one counter of kind
 	// Counter (undying, persist and oildying, CR 702.93a, CR 702.79a,
 	// #8284). The intervening "if" reads the departed permanent's
-	// last-known counters, which nothing can change.
+	// last-known counters, which nothing can change. The card's own "When
+	// this enters" triggers are read as part of the return
+	// (dies_return_entry_footprint.go, #8297).
 	FootprintReturnSourceFromGraveyard FootprintKind = "return_source_from_graveyard"
 	// FootprintReturnFromGraveyard: each card the item lists that is
 	// still in a graveyard returns to the battlefield under its owner's
@@ -1286,6 +1288,14 @@ type triggerAccess struct {
 	// (#8616): with steps, what
 	// optionalOrderShows reads.
 	folded []FootprintStep
+	// returned is the card a dies-return puts back, when all it brings
+	// with it is its own "enters tapped" and its described entry triggers;
+	// entryGain is the most life one of those gains its controller, and
+	// entryPick is set when one of them picks a target
+	// (dies_return_entry_footprint.go, #8297).
+	returned  uuid.UUID
+	entryGain int
+	entryPick bool
 	// Players.
 	life     map[uuid.UUID]lifeDirection
 	lifeLoss map[uuid.UUID]int
@@ -1671,6 +1681,13 @@ type batchEntries struct {
 	// battlefield (triggerAccess.creatureMayLeave, #8617), or when the
 	// batch is not read step by step.
 	creatureLeaves bool
+	// written is every object an item of the batch writes, and
+	// sparesUntouched is batchSparesUntouched's answer. props is the board
+	// staysOnBattlefieldLocked reads, filled in the first time it asks
+	// (#8572).
+	written         map[uuid.UUID]bool
+	sparesUntouched bool
+	props           *boardProps
 }
 
 // mayLetALandEnter reports whether the batch could put a land onto the
@@ -2234,6 +2251,12 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 		entries.cardMoves = entries.cardMoves || a.nonTokenZoneMove
 		entries.creatureLeaves = entries.creatureLeaves || a.creatureMayLeave
 	}
+	// Who might leave the game while the batch resolves (CR 104.3b and
+	// 104.3c, state-based losses checked between the resolutions): a player
+	// the batch's life loss could bring to 0, or one it could make draw
+	// from an empty library.
+	eliminable := g.batchEliminableLocked(loss, draws)
+	entries.written, entries.sparesUntouched, entries.props = written, batchSparesUntouched(accs, eliminable), &boardProps{}
 	// The extra token a token adder makes beside each creation (#8382).
 	entries.entries = append(entries.entries, g.tokenAdderEntriesLocked(emits)...)
 	// The counters an entry-counter replacement read past as a reactor
@@ -2286,11 +2309,11 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 		}
 		return w
 	}
-	// Who might leave the game while the batch resolves (CR 104.3b and
-	// 104.3c, state-based losses checked between the resolutions): a player
-	// the batch's life loss could bring to 0, or one it could make draw
-	// from an empty library.
-	eliminable := g.batchEliminableLocked(loss, draws)
+	// A "can't gain life" or a player's hexproof the board check read past
+	// (#8440) still makes the batch ask when it could start or stop partway.
+	if card, may := g.ruleStaticConflictLocked(accs, eliminable); may {
+		return triggerOrderWhy{reason: TriggerOrderReasonBoardOpaque, card: card}
+	}
 	// A controller who can leave the game takes the rest of the batch
 	// with them (CR 800.4a), so where they leave in it shows.
 	for _, a := range accs {
@@ -2300,6 +2323,9 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 	}
 	if w := g.keywordGrantConflictLocked(items, accs, printed, eliminable); w.reason != "" {
 		return w
+	}
+	if p, low := g.entryGainNearLethalLocked(accs, loss); low {
+		return triggerOrderWhy{reason: TriggerOrderReasonElimination, player: p}
 	}
 	// The board's layer statics, read once and only for a batch with a
 	// characteristic read in it.
@@ -3372,7 +3398,7 @@ func optionalOrderShows(accs []triggerAccess) (int, bool) {
 			if i == j || sameOptionalDraw(&accs[i], &accs[j]) {
 				continue
 			}
-			if accs[j].reveals() || (accs[i].reveals() && (accs[j].optional || footprintDecides(accs[j].steps))) {
+			if picksAfterAnotherDecides(&accs[i], &accs[j]) || accs[j].reveals() || (accs[i].reveals() && (accs[j].optional || footprintDecides(accs[j].steps))) {
 				return i, true
 			}
 		}
@@ -3420,6 +3446,9 @@ func footprintReveals(steps []FootprintStep) bool {
 		switch s.Kind {
 		case FootprintDamageDrawer, FootprintDrawerLosesLife:
 			// A fixed loss to the player who drew (#8616).
+		case FootprintReturnSourceFromGraveyard:
+			// A card from a graveyard, which everyone sees (#8297). What
+			// its entry triggers do is in the steps as folded.
 		case FootprintCounterOnDamager, FootprintDamageOtherOpponents, FootprintDamagedPlayerLosesHalfLife,
 			FootprintGainControlOfDamagedPlayersArtifacts, FootprintRemoveCounterFromDamagedPlayersExile:
 			// Life totals, permanents and a face-up exiled card (#8742).
@@ -3483,6 +3512,9 @@ func footprintDecides(steps []FootprintStep) bool {
 		switch s.Kind {
 		case FootprintDamageDrawer, FootprintDrawerLosesLife:
 			// A fixed loss to the player who drew (#8616).
+		case FootprintReturnSourceFromGraveyard:
+			// Nothing is picked (#8297): an entry trigger's target is
+			// triggerAccess.entryPick's.
 		case FootprintCounterOnDamager, FootprintDamageOtherOpponents, FootprintDamagedPlayerLosesHalfLife,
 			FootprintGainControlOfDamagedPlayersArtifacts, FootprintRemoveCounterFromDamagedPlayersExile:
 			// The triggering damage says who and how much (#8742).
@@ -3806,7 +3838,7 @@ func stepsNameObject(steps []FootprintStep) bool {
 // then counts every pumped object as written.
 func (g *Game) markRulesLocked(a *triggerAccess) {
 	for id := range a.writes {
-		if !g.objectInertLocked(id) {
+		if id != a.returned && !g.objectInertLocked(id) {
 			a.rules = true
 		}
 	}
@@ -5415,8 +5447,9 @@ func allEntryOnly(rs []ReplacementEffect) bool {
 }
 
 // triggerOrderBoardOpaqueLocked reports a board the check cannot read
-// at all: a permanent or emblem with a rules-bearing slot (a "can't
-// gain life", a "damage can't be prevented", a player's hexproof), a
+// at all: a permanent or emblem with a rules-bearing slot (a "damage
+// can't be prevented", a player's shroud; "can't gain life" and a player's
+// hexproof are ruleStaticConflictLocked's, #8440), a
 // permanent whose text the engine leaves to the table, a state trigger
 // (CR 603.8: it reads the game state itself), a player static other
 // than a cast-timing, activation-timing or can't-attack statement
@@ -5453,7 +5486,7 @@ func (g *Game) triggerOrderBoardOpaqueLocked(watches *[]stateWatchRef) (card str
 				return whyCardName(*c), true
 			}
 			if d := catalogDef(catalogAbilityKeyOf(c)); d != nil {
-				if global, _ := defBearsRules(d); global {
+				if global, _ := defBearsRules(readsPastRuleStatics(d, c, z)); global {
 					return whyCardName(*c), true
 				}
 			}
@@ -6209,6 +6242,11 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 					if z == g.Battlefield && ownEntrySetAside(t, emits, entries) {
 						continue
 					}
+					// A "When this dies" row of a permanent that nothing
+					// in the batch can take off the battlefield (#8572).
+					if z == g.Battlefield && g.ownDeathSetAsideLocked(t, c, emits, entries) {
+						continue
+					}
 					if lifeWatchSetAside(t, c.Controller, emits, lives) {
 						continue
 					}
@@ -6308,8 +6346,9 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 		if r.Label == finalityCounterLabel {
 			// CR 122.1h's effect applies only to a permanent with a
 			// finality counter on it (#4575): set aside on a board
-			// with none.
-			if ok && g.anyFinalityCounterLocked() {
+			// with none, and for a batch that can move none of them
+			// (#8508).
+			if ok && g.anyFinalityCounterLocked() && !g.finalityCountersUntouchedLocked(entries) {
 				return "", k, true
 			}
 			continue

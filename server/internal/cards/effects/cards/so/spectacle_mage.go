@@ -26,9 +26,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		CostModifiers: []game.CostModifier{
-			effects.CostsLess(1, "Instant and sorcery spells you cast with mana value 5 or greater cost {1} less to cast.",
+			effects.ReadsSpellX(effects.CostsLess(1, "Instant and sorcery spells you cast with mana value 5 or greater cost {1} less to cast.",
 				effects.YourSpell(), effects.SpellManaValueAtLeast(5),
-				func(q game.CostQuery) bool { return q.Card.IsInstant() || q.Card.IsSorcery() }),
+				func(q game.CostQuery) bool { return q.Card.IsInstant() || q.Card.IsSorcery() })),
 		},
 	})
 }

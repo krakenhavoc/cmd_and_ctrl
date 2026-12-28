@@ -38,10 +38,7 @@ func init() {
 				if ctx.OptionalCostTimes(game.WaterbendKey) == 0 {
 					return effects.DrawCards{N: 2}.Apply(ctx)
 				}
-				if err := effects.FinaleShuffleGraveyardIntoLibrary(ctx, ctx.Controller()); err != nil {
-					return err
-				}
-				return effects.DrawCards{N: 7}.Apply(ctx)
+				return effects.ShuffleGraveyardInThenDraw(ctx, ctx.Controller(), 7)
 			}),
 			effects.Instruction(func(ctx *effects.Context) error {
 				if ctx.OptionalCostTimes(game.WaterbendKey) > 0 {

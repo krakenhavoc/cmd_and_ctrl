@@ -661,6 +661,9 @@ func (g *Game) BeginSearchLibrary(choiceID, chooserID uuid.UUID) error {
 		// is chosen (ChooseSearchZones).
 		return nil
 	}
+	if spec.libraryUntouched {
+		return nil // the library can't be searched: only another zone is
+	}
 	g.markSearchCandidatesKnownLocked(spec.Player, p, choice.SearchCards)
 	if spec.libraryOwnerID() == spec.Player {
 		g.beginSearchControlsLocked(spec.Player, choice.ID)

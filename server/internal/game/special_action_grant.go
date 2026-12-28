@@ -408,7 +408,8 @@ func (g *Game) handForetellGrantOffersLocked(actor uuid.UUID, card Card, zone Zo
 	if !ok {
 		return nil
 	}
-	parsed.XSlots = 0
+	// An {X} stays in the foretell cost: it is chosen as the spell is cast
+	// for that cost (CR 107.3a).
 	cast := reduceGeneric(parsed, reduced).String()
 	if cast == "" {
 		cast = "{0}"

@@ -1,6 +1,8 @@
 package cardsh
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -18,7 +20,7 @@ import (
 // Both faces register under the Adventure keyspace (the bare oracle ID and
 // "#1"). The discount is Chitin Gravestalker's: counted as the cost is
 // determined (CR 601.2f) over the caster's graveyard, reducing generic
-// mana only, each card once (std54InstantSorceryOrAdventureInGraveyard).
+// mana only, each card once (effects.Std54InstantSorceryOrAdventure) and never itself (CR 601.2a, #9405).
 // Stoke Genius discards the whole hand, which takes every card with no
 // choice (Change of Fortune), then draws two.
 //
@@ -31,12 +33,9 @@ func init() {
 		Name:         "Hearth Elemental",
 		Completeness: effects.CompletenessFull,
 		SelfCostModifiers: []game.CostModifier{
-			effects.CostsLessEach(func(q game.CostQuery) int {
-				if q.Game == nil {
-					return 0
-				}
-				return effects.Std54InstantSorceryOrAdventureInGraveyard(q.Game, q.Controller)
-			}, "This spell costs {X} less to cast, where X is the number of cards in your graveyard that are instant cards, sorcery cards, and/or have an Adventure."),
+			effects.CostsLessEach(effects.CountCardsInYourGraveyard(func(_ *game.Game, _ uuid.UUID, c game.Card) bool {
+				return effects.Std54InstantSorceryOrAdventure(c)
+			}), "This spell costs {X} less to cast, where X is the number of cards in your graveyard that are instant cards, sorcery cards, and/or have an Adventure."),
 		},
 	})
 	effects.Register(effects.Spec{

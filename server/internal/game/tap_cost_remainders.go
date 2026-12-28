@@ -1,6 +1,7 @@
 package game
 
 import (
+	"math/bits"
 	"slices"
 	"strings"
 
@@ -27,6 +28,14 @@ import (
 // Weaker never stronger: every set is one the rules allow, and the
 // payment is still made by the ordinary planner against that remainder.
 
+// The same choice covers a two-mana hybrid (#9404). CR 601.2b has the
+// player announce which half of a {2/B} they pay, so a payment that pays
+// generic mana only may pay {1} of its {2}: a colourless creature, an
+// improvising artifact (CR 702.126a), a delved card (CR 702.66a). The
+// generic mana in the cost is paid first, and no more hybrids are
+// announced as {2} than the payment needs, so the lands may still pay
+// the rest either way.
+
 // tapRemainderCap bounds the search over assignments: at most this many
 // distinct remainders, from at most tapRemainderSteps assignment steps.
 const (
@@ -34,35 +43,170 @@ const (
 	tapRemainderSteps = 4096
 )
 
-// tapPermanentsRemainders is every distinct cost the convoke creatures
-// `payers` can leave of `cost` while paying as many coloured symbols as
-// the matching does, the matching's own first. A cost with no colour
-// clause, a chain, or nothing for a creature to choose between yields
-// tapPermanentsAdjusted's one answer.
-func tapPermanentsRemainders(cost ParsedCost, c *TapPermanentsCost, payers []Card, xValue int) []ParsedCost {
-	first := tapPermanentsAdjusted(cost, c, payers, xValue)
-	if c.Empty() || c.Extra != "" || !c.ColorClause || len(payers) < 1 || len(cost.Required) < 2 {
-		return []ParsedCost{first}
+// genericPayable is how much of `cost` at the announced X a payment for
+// generic mana may pay: the generic mana, and the {2} of each {2/B}. An
+// X that only some colours may pay is not generic (#2556).
+func genericPayable(cost ParsedCost, x int) int {
+	n := cost.Generic
+	if cost.SpendOnly == nil || !cost.SpendOnly.XOnly {
+		n = cost.GenericWithX(x)
 	}
-	reqs := cost.Required
-	// The matching's count: how many coloured symbols the creatures pay.
-	best := 0
-	for _, a := range matchPayersToRequirements(reqs, payers) {
-		if a >= 0 {
-			best++
+	for _, r := range cost.Required {
+		if r.isTwobrid() {
+			n = satAddMana(n, r.NumericAlt)
 		}
 	}
-	if best == 0 {
-		return []ParsedCost{first}
+	return max(n, 0)
+}
+
+// settledForPayment is the cost with its X written out for a payment
+// that comes off it: "Spend only black mana on X" as the coloured
+// symbols it means, so the restriction survives (#2556, #9407), and any
+// other X as generic mana.
+func (c ParsedCost) settledForPayment(x int) ParsedCost {
+	if c.SpendOnly != nil && c.SpendOnly.XOnly {
+		// Written out one requirement at a time (#3909): the cost is read
+		// by every reader of a priced cast cost, not only by the payment.
+		c = c.foldSpendOnly(x).unfolded()
 	}
+	out := c.SettleX(x)
+	out.Required = append([]ColorRequirement(nil), c.Required...)
+	return out
+}
+
+// twobridSplits calls yield with `cost` under each announcement of its
+// two-mana hybrids, fewest announced as {2} first. When yield accepts
+// one, every announcement of more hybrids that includes it is skipped:
+// the extra {2} pays nothing the hybrid itself would not. yield's second
+// answer stops the walk.
+func twobridSplits(cost ParsedCost, yield func(ParsedCost) (accepted, stop bool)) {
+	var hybrids []int
+	for i, r := range cost.Required {
+		// No printed cost has more than five.
+		if r.isTwobrid() && len(hybrids) < 10 {
+			hybrids = append(hybrids, i)
+		}
+	}
+	var accepted []uint
+	seen := map[string]bool{}
+	for size := 0; size <= len(hybrids); size++ {
+	next:
+		for set := uint(0); set < 1<<len(hybrids); set++ {
+			if bits.OnesCount(set) != size {
+				continue
+			}
+			for _, a := range accepted {
+				if set&a == a {
+					continue next
+				}
+			}
+			split := cost
+			if size > 0 {
+				split.Required = make([]ColorRequirement, 0, len(cost.Required))
+				h := 0
+				for i, r := range cost.Required {
+					if h < len(hybrids) && hybrids[h] == i {
+						h++
+						if set&(1<<(h-1)) != 0 {
+							split.Generic += r.NumericAlt
+							continue
+						}
+					}
+					split.Required = append(split.Required, r)
+				}
+				key := requirementsKey(split.Required)
+				if seen[key] {
+					continue
+				}
+				seen[key] = true
+			}
+			ok, stop := yield(split)
+			if stop {
+				return
+			}
+			if ok {
+				accepted = append(accepted, set)
+			}
+		}
+	}
+}
+
+// tapPermanentsRemainders is every distinct cost the tapped permanents
+// `payers` can leave of `cost` while paying as many coloured symbols as
+// the matching does, the matching's own first. A waterbend, a chain, or
+// nothing to choose between yields tapPermanentsAdjusted's one answer.
+func tapPermanentsRemainders(cost ParsedCost, c *TapPermanentsCost, payers []Card, xValue int) []ParsedCost {
+	if c.Empty() || c.Extra != "" || len(payers) == 0 {
+		return []ParsedCost{tapPermanentsAdjusted(cost, c, payers, xValue)}
+	}
+	return tapRemainders(cost.settledForPayment(xValue), c.ColorClause, payers, tapRemainderCap)
+}
+
+// tapRemainders is up to `limit` of those costs, of a cost whose X is
+// settled. `colors` is convoke's colour clause; without it every payer
+// pays generic mana. When the payers are more than the cost can take the
+// extra ones pay nothing; CastSpell refuses that (tapsAllPay).
+func tapRemainders(cost ParsedCost, colors bool, payers []Card, limit int) []ParsedCost {
+	coloured := payers
+	if !colors {
+		coloured = nil
+	}
+	var out []ParsedCost
+	twobridSplits(cost, func(split ParsedCost) (bool, bool) {
+		if len(payers) > max(split.Generic, 0)+matchedCount(split.Required, coloured) {
+			return false, false
+		}
+		out = append(out, matchedRemainders(split, coloured, len(payers), limit-len(out))...)
+		return true, len(out) >= limit
+	})
+	if len(out) == 0 {
+		out = matchedRemainders(cost, coloured, len(payers), limit)
+	}
+	return out
+}
+
+// matchedCount is how many of `reqs` the payers can pay by colour.
+func matchedCount(reqs []ColorRequirement, payers []Card) int {
+	n := 0
+	if len(payers) == 0 {
+		return 0
+	}
+	for _, a := range matchPayersToRequirements(reqs, payers) {
+		if a >= 0 {
+			n++
+		}
+	}
+	return n
+}
+
+// matchedRemainders is up to `limit` distinct costs that `n` payers leave
+// of `cost` when as many as can pay a coloured symbol do, and the others
+// pay generic mana.
+func matchedRemainders(cost ParsedCost, payers []Card, n, limit int) []ParsedCost {
+	reqs := cost.Required
+	first := cost
+	first.Required = make([]ColorRequirement, 0, len(reqs))
+	// The matching's count: how many coloured symbols the creatures pay.
+	best := 0
+	for i, a := range matchPayersToRequirements(reqs, payers) {
+		if a >= 0 {
+			best++
+			continue
+		}
+		first.Required = append(first.Required, reqs[i])
+	}
+	first.Generic -= max(min(n-best, first.Generic), 0)
 	out := []ParsedCost{first}
+	if best == 0 || limit <= 1 || len(reqs) < 2 {
+		return out
+	}
 	seen := map[string]bool{requirementsKey(first.Required): true}
 	used := make([]bool, len(payers))
 	paid := make([]bool, len(reqs))
 	steps := 0
 	var walk func(r, n int)
 	walk = func(r, n int) {
-		if len(out) >= tapRemainderCap || steps >= tapRemainderSteps {
+		if len(out) >= limit || steps >= tapRemainderSteps {
 			return
 		}
 		steps++
@@ -102,6 +246,41 @@ func tapPermanentsRemainders(cost ParsedCost, c *TapPermanentsCost, payers []Car
 	return out
 }
 
+// tapsAllPay reports whether every one of `payers` pays for something in
+// `cost` under the one tap cost `c` (#9407). CR 702.51a: a creature
+// tapped for convoke pays "for one generic mana" or one mana of its own
+// colour, so a white creature has nothing to pay once only {R} is left.
+func tapsAllPay(c *TapPermanentsCost, cost ParsedCost, payers []Card, x int) bool {
+	if len(payers) == 0 {
+		return true
+	}
+	if c.Empty() {
+		return false
+	}
+	if c.Extra != "" {
+		extra, err := ParseCost(c.Extra)
+		if err != nil {
+			return false
+		}
+		owed := extra.Generic + extra.XSlots*x
+		if c.InCost {
+			owed = min(owed, cost.GenericWithX(x))
+		}
+		return len(payers) <= owed
+	}
+	n := genericPayable(cost, x)
+	if len(payers) <= n || !c.ColorClause {
+		return len(payers) <= n
+	}
+	var reqs []ColorRequirement
+	for _, r := range cost.settledForPayment(x).Required {
+		if !r.isTwobrid() {
+			reqs = append(reqs, r)
+		}
+	}
+	return len(payers) <= n+matchedCount(reqs, payers)
+}
+
 // requirementsKey is a multiset key of coloured symbols, so two
 // assignments that leave the same symbols owed are one remainder.
 func requirementsKey(reqs []ColorRequirement) string {
@@ -125,38 +304,42 @@ func requirementsKey(reqs []ColorRequirement) string {
 }
 
 // costAfterTapsChoosingLocked is costAfterTapsLocked with the choice
-// above: `rest` applies what follows the taps (delve, loyalty), and the
-// first remainder whose rest the caster's mana pays is the price.
+// above: `rest` applies what follows the taps (delve, loyalty) and gives
+// every cost that can leave, and the first one the caster's mana pays is
+// the price.
 //
 // Caller must hold g.mu.
-func (g *Game) costAfterTapsChoosingLocked(cost ParsedCost, p *Player, card Card, params CastSpellParams, rest func(ParsedCost) ParsedCost) ParsedCost {
-	if p == nil || len(params.TapIDs) == 0 {
-		return rest(g.costAfterTapsLocked(cost, p, card, params))
+func (g *Game) costAfterTapsChoosingLocked(cost ParsedCost, p *Player, card Card, params CastSpellParams, rest func(ParsedCost) []ParsedCost) ParsedCost {
+	var tapCost *TapPermanentsCost
+	if p != nil && len(params.TapIDs) > 0 {
+		tapCost = g.tapCostForCastParamsLocked(p.ID, card, params)
 	}
-	tapCost := g.tapCostForCastParamsLocked(p.ID, card, params)
+	var options []ParsedCost
 	if tapCost.Empty() || tapCost.HasChain() {
-		return rest(g.costAfterTapsLocked(cost, p, card, params))
-	}
-	options := tapPermanentsRemainders(cost, tapCost, g.tapPermanentsPayersLocked(params.TapIDs), params.XValue)
-	first := rest(options[0])
-	if len(options) == 1 {
-		return first
-	}
-	excluded := make(map[uuid.UUID]bool, len(params.TapIDs))
-	for _, id := range params.TapIDs {
-		excluded[id] = true
-	}
-	pays := func(c ParsedCost) bool {
-		_, _, ok := g.autoTapTopUpMemoLocked(p.ID, c, 0, ManaSpendContext{}, excluded, 0, true, nil, true)
-		return ok
-	}
-	if pays(first) {
-		return first
-	}
-	for _, o := range options[1:] {
-		if alt := rest(o); pays(alt) {
-			return alt
+		options = rest(g.costAfterTapsLocked(cost, p, card, params))
+	} else {
+		for _, c := range tapPermanentsRemainders(cost, tapCost, g.tapPermanentsPayersLocked(params.TapIDs), params.XValue) {
+			options = append(options, rest(c)...)
 		}
 	}
-	return first
+	return g.firstPayableLocked(p, options, params.TapIDs)
+}
+
+// firstPayableLocked is the first of `options` that `p`'s mana pays with
+// the permanents in `tapped` kept out of it, or the first of all when
+// none is payable. Caller must hold g.mu.
+func (g *Game) firstPayableLocked(p *Player, options []ParsedCost, tapped []uuid.UUID) ParsedCost {
+	if len(options) == 1 || p == nil {
+		return options[0]
+	}
+	excluded := make(map[uuid.UUID]bool, len(tapped))
+	for _, id := range tapped {
+		excluded[id] = true
+	}
+	for _, c := range options {
+		if _, _, ok := g.autoTapTopUpMemoLocked(p.ID, c, 0, ManaSpendContext{}, excluded, 0, true, nil, true); ok {
+			return c
+		}
+	}
+	return options[0]
 }

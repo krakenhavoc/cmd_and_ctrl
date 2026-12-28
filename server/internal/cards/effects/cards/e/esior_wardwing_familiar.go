@@ -16,8 +16,9 @@ import (
 // A cost increase (CR 601.2f) that reads the announced targets
 // (ReadsTargets), as Kopala's does: it applies once however many of the
 // targets are commanders Esior's controller controls. A commander is read
-// off the targeted object (Card.IsCommander), on the battlefield or on the
-// stack. Partner is a deck-construction rule (CR 702.124) the deck checker
+// off the targeted object (Card.IsCommander), and only on the battlefield:
+// "controlling a commander" means a permanent (CR 903.3d), so countering a
+// commander spell is not taxed (#9405). Partner is a deck-construction rule (CR 702.124) the deck checker
 // reads off the printed text; it does nothing in play.
 //
 // No simplification.
@@ -36,7 +37,7 @@ func init() {
 }
 
 // esiorTargetsACommanderYouControl passes when one of the spell's targets
-// is a commander controlled by the tax's source's controller.
+// is a commander permanent controlled by the tax's source's controller.
 func esiorTargetsACommanderYouControl(q game.CostQuery) bool {
 	if q.Game == nil {
 		return false
@@ -45,7 +46,7 @@ func esiorTargetsACommanderYouControl(q game.CostQuery) bool {
 		if t.Kind != game.TargetCard {
 			continue
 		}
-		if c, ok := q.Game.LookupCardForEffect(t.ID); ok && c.CommanderForEffect() && c.Controller == q.Source.Controller {
+		if c, ok := q.Game.LookupCardForEffect(t.ID); ok && c.CommanderForEffect() && c.Controller == q.Source.Controller && effects.OnBattlefield(q.Game, t.ID) {
 			return true
 		}
 	}

@@ -68,20 +68,21 @@ var townGreeterMilled = effects.CardTail("town-greeter/after-mill", func(ctx *ef
 	return nil
 })
 
-// townGreeterPick puts the chosen land into the hand, and gains 2 life
-// if it is a Town that got there. An on-disk key.
+// townGreeterPick puts the chosen land into the hand. An on-disk key.
 var townGreeterPick = effects.AskedPick("choose-cards/town-greeter-land", func(ctx *effects.Context, r game.CardsChosen) error {
 	if len(r.Picked) == 0 {
 		return nil
 	}
-	id := r.Picked[0]
-	if err := (effects.PutMilled{Target: id, Dest: game.ZoneHand}).Apply(ctx); err != nil {
-		return err
-	}
-	if z := ctx.Game.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneHand {
+	return effects.PutMilledIntoHandThen(ctx.Game, r.Picked, ctx.ItemTail(townGreeterTaken))
+})
+
+// townGreeterTaken is the life, for a Town that reached the hand. An on-disk
+// key.
+var townGreeterTaken = effects.CardTail("town-greeter/taken", func(ctx *effects.Context, o game.TailOutcome) error {
+	if len(o.IDs) == 0 {
 		return nil
 	}
-	if c, ok := ctx.Game.LookupCardForEffect(id); ok && c.HasSubtype("Town") {
+	if c, ok := ctx.Game.LookupCardForEffect(o.IDs[0]); ok && c.HasSubtype("Town") {
 		return effects.GainLife{Amount: 2}.Apply(ctx)
 	}
 	return nil

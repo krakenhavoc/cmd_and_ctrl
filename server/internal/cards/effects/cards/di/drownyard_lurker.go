@@ -30,7 +30,7 @@ func init() {
 		Name:            "Drownyard Lurker",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"vigilance"},
-		Activated:       []effects.ActivatedAbility{effects.Cycling("{2}{U}")},
+		Activated:       []effects.ActivatedAbility{effects.CycledPayoff(effects.Cycling("{2}{U}"), game.Purpose{Tokens: 1, CreatureTokens: 1, CreatureTokenToughness: 1})},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenYouCastThisSpell(label+" (cast)", body),
 			effects.InGraveyard(effects.On(game.EventCycle, effects.Self, label+" (cycled)", body)),

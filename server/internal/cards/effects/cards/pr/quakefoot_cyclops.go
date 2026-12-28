@@ -28,11 +28,11 @@ func init() {
 				effects.WhenThisEnters("Quakefoot Cyclops — up to two target creatures can't block this turn",
 					effects.GapB157TargetsCantBlockThisTurn("Quakefoot Cyclops — can't block")),
 				effects.TargetCreature("up to two target creatures").WithCount(0, 2)),
-			effects.Targeting(
+			effects.TriggerWithPurpose(effects.Targeting(
 				effects.InGraveyard(effects.On(game.EventCycle, effects.Self,
 					"Quakefoot Cyclops — cycled: target creature can't block this turn",
 					effects.GapB157TargetsCantBlockThisTurn("Quakefoot Cyclops — can't block"))),
-				effects.TargetCreature("target creature")),
+				effects.TargetCreature("target creature")), effects.ForTargets(effects.CantBlockUntilEOT(0, 0, 0))),
 		},
 	})
 }

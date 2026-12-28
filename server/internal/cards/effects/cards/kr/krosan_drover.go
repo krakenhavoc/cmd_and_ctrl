@@ -22,8 +22,8 @@ func init() {
 		Name:         "Krosan Drover",
 		Completeness: effects.CompletenessFull,
 		CostModifiers: []game.CostModifier{
-			effects.CostsLess(2, "Creature spells you cast with mana value 6 or greater cost {2} less to cast.",
-				effects.YourSpell(), effects.CreatureSpell(), effects.SpellManaValueAtLeast(6)),
+			effects.ReadsSpellX(effects.CostsLess(2, "Creature spells you cast with mana value 6 or greater cost {2} less to cast.",
+				effects.YourSpell(), effects.CreatureSpell(), effects.SpellManaValueAtLeast(6))),
 		},
 	})
 }

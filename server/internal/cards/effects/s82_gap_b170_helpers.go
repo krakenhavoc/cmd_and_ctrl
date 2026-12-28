@@ -29,11 +29,11 @@ func GapB170TapTwoSharingATypeCost() game.AbilityCost {
 // gone (CR 111.7) and a card that has already left the graveyard is a new
 // object (CR 400.7), so neither returns.
 func GapB170ReturnThisToBattlefield(g *game.Game, item *game.StackItem) error {
-	z := g.FindCardZoneForEffect(item.SourceCardID)
-	if z == nil || z.Kind != game.ZoneGraveyard || !SameGraveyardObject(z, item) {
+	id, ok := DiedCard(g, item)
+	if !ok {
 		return nil
 	}
-	if _, err := g.ReturnFromGraveyardWithCountersForEffect(item.SourceCardID, uuid.Nil, false, nil); err != nil && !errors.Is(err, game.ErrCardNotFound) {
+	if _, err := g.ReturnFromGraveyardWithCountersForEffect(id, uuid.Nil, false, nil); err != nil && !errors.Is(err, game.ErrCardNotFound) {
 		return err
 	}
 	return nil

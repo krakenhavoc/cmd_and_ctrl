@@ -206,6 +206,7 @@ func splitMergedForMove(m Card, dst ZoneKind) []Card {
 		part.CommanderReturnDue = commanderReturnDueOn(part, dst)
 		out = append(out, part)
 	}
+	linkSplitParts(out)
 	return out
 }
 

@@ -31,7 +31,7 @@ func init() {
 		Completeness:      effects.CompletenessFull,
 		LibraryTopVisible: game.LibraryTopOwner,
 		GatedCastPermissions: []game.CastPermissionGate{{
-			Permission: effects.PlayFromTopOfYourLibrary(game.PermissionFilter{CreatureOnly: true},
+			Permission: effects.CastFromTopOfYourLibrary(game.PermissionFilter{CreatureOnly: true},
 				"Cast creature spells from the top of your library (Summoning Materia)"),
 			Condition: summoningMateriaAttachedToACreature,
 		}},

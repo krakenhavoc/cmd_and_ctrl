@@ -1,6 +1,8 @@
 package cardsv
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -22,14 +24,13 @@ import (
 //
 // No simplification.
 func init() {
-	const key = "veko-deaths-doorkeeper/hybrid-cost"
 	effects.Register(effects.Spec{
 		OracleID:     "b3e1f70a-b760-4b26-8f49-5777008a8e12",
 		Name:         "Veko, Death's Doorkeeper",
 		Completeness: effects.CompletenessFull,
 		Triggered:    []game.TriggeredAbility{effects.Extort("Veko, Death's Doorkeeper")},
 		Grants: []effects.AbilityGrant{{
-			Key:                  key,
+			Key:                  vekoHybridCost,
 			SelfAlternativeCosts: []game.GrantedAlternativeCost{effects.Gap8PayRatherThan("perpetual-veko-hybrid", "{W/B}")},
 			Text:                 "You may pay {W/B} rather than pay this spell's mana cost.",
 		}},
@@ -44,15 +45,21 @@ func init() {
 				if !ok || t.Kind != game.TargetCard || !ctx.IsTargetLegal(t) {
 					return nil
 				}
-				if err := (effects.ReturnFromGraveyard{Target: t.ID, Dest: game.ZoneHand}).Apply(ctx); err != nil {
-					return err
-				}
-				if z := g.FindCardZoneForEffect(t.ID); z == nil || z.Kind != game.ZoneHand {
-					return nil
-				}
-				mods := append([]game.Mod{game.SetCreatureTypesMod(ctx.TextSubtype("Spirit"))}, game.SetBasePTMods(1, 1)...)
-				return effects.PerpetuallyModifyCard(ctx, t.ID, append(mods, game.GrantAbilitiesMod(key))...)
+				return effects.ReturnToHandThen(g, []uuid.UUID{t.ID}, ctx.ItemTail(vekoReturned))
 			},
 		}},
 	})
 }
+
+// vekoReturned is the perpetual change, to a card that reached a hand. An
+// on-disk key: never renamed, never reused.
+var vekoReturned = effects.CardTail("veko-deaths-doorkeeper/returned", func(ctx *effects.Context, o game.TailOutcome) error {
+	if len(o.IDs) == 0 {
+		return nil
+	}
+	mods := append([]game.Mod{game.SetCreatureTypesMod(ctx.TextSubtype("Spirit"))}, game.SetBasePTMods(1, 1)...)
+	return effects.PerpetuallyModifyCard(ctx, o.IDs[0], append(mods, game.GrantAbilitiesMod(vekoHybridCost))...)
+})
+
+// vekoHybridCost is the granted ability's key.
+const vekoHybridCost = "veko-deaths-doorkeeper/hybrid-cost"

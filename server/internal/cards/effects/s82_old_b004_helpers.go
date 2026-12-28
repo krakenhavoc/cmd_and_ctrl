@@ -12,7 +12,7 @@ import (
 // it enters comes in tapped (CR 614.12), judged card by card (Nezahal, Primal
 // Tide). An on-disk key: never renamed, never reused.
 var ReturnExiledCreaturesTappedBody = game.SimpleDelayedBody(
-	"flicker/return-exiled-creatures-tapped", returnExiledCardsCreaturesTapped)
+	"flicker/return-exiled-creatures-tapped", returnExiledCardsCreaturesTapped).PinsCards(game.ZoneExile)
 
 func returnExiledCardsCreaturesTapped(g *game.Game, item *game.StackItem) error {
 	var ids []uuid.UUID

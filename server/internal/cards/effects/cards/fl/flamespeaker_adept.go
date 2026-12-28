@@ -11,8 +11,8 @@ import (
 //	"Whenever you scry, this creature gets +2/+0 and gains first strike
 //	 until end of turn."
 //
-// One trigger on EventScry (emitted once a scry is complete, and not for a
-// scry of an empty library), pumping the Adept itself and granting first
+// One trigger on EventScry (emitted once a scry is complete, one of an empty
+// library included), pumping the Adept itself and granting first
 // strike, as Rot Farm Mortipede does for its own pump and keywords.
 //
 // No simplification.

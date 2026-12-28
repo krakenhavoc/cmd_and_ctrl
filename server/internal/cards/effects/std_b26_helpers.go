@@ -352,19 +352,16 @@ var stdB26NashiMilled = CardTail("std-b26/nashi-after-mill", func(ctx *Context, 
 	return nil
 })
 
-// stdB26NashiPicked moves the chosen cards to the hand and, when none of
-// them got there, puts the counter on. An on-disk key.
+// stdB26NashiPicked moves the chosen cards to the hand; the counter follows
+// (stdB26NashiTaken). An on-disk key.
 var stdB26NashiPicked = AskedPick("choose-cards/std-b26-nashi-to-hand", func(ctx *Context, r game.CardsChosen) error {
-	taken := 0
-	for _, id := range r.Picked {
-		if err := (PutMilled{Target: id, Dest: game.ZoneHand}).Apply(ctx); err != nil {
-			return err
-		}
-		if z := ctx.Game.FindCardZoneForEffect(id); z != nil && z.Kind == game.ZoneHand {
-			taken++
-		}
-	}
-	if taken > 0 {
+	return PutMilledIntoHandThen(ctx.Game, r.Picked, ctx.ItemTail(stdB26NashiTaken))
+})
+
+// stdB26NashiTaken is the counter, when no card reached the hand. An on-disk
+// key.
+var stdB26NashiTaken = CardTail("std-b26/nashi-taken", func(ctx *Context, o game.TailOutcome) error {
+	if len(o.IDs) > 0 {
 		return nil
 	}
 	return stdB26NashiCounter(ctx)

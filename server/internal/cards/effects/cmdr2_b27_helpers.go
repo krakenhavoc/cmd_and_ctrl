@@ -66,8 +66,8 @@ var DrawThenDiscardTwoUnlessEnchantment = DiscardTwoUnlessOne("discard-two-unles
 
 // cmdr2B27WheneverYouSurveil is "Whenever you surveil, <effect>": the
 // payoff trigger of the surveil cards. EventSurveil is emitted once a
-// surveil is complete (CR 701.25), so a surveil that looked at nothing
-// does not trigger it.
+// surveil is complete (CR 701.25), one of an empty library included
+// (CR 701.25d).
 func Cmdr2B27WheneverYouSurveil(label string, effect Effect) game.TriggeredAbility {
 	return On(game.EventSurveil, ByYou, label, effect)
 }

@@ -14,7 +14,9 @@ import (
 //	 Whenever a creature you control attacks or blocks, it gets +X/+X until
 //	 end of turn, where X is the difference between its power and toughness."
 //
-// The reduction takes off generic mana only (the ruling). X is counted once,
+// The reduction takes off generic mana only (the ruling). A
+// characteristic-defining ability works in every zone (CR 604.3), so
+// Tarmogoyf's own power and toughness are the ones compared (#9405). X is counted once,
 // as the trigger resolves, from the creature's power and toughness then
 // (CR 608.2h if it has left: nothing to pump). A creature blocking several
 // attackers triggers once (CR 509.3a).
@@ -41,10 +43,10 @@ func init() {
 	})
 }
 
-// toughnessGreaterThanPower is the spell's own power and toughness, as it
-// stands on the stack.
+// toughnessGreaterThanPower compares the spell's own power and toughness,
+// characteristic-defining abilities included.
 func toughnessGreaterThanPower(q game.CostQuery) bool {
-	return q.Card.CurrentToughness() > q.Card.CurrentPower()
+	return q.Game != nil && q.Game.ToughnessAnywhereForEffect(q.Card) > q.Game.PowerAnywhereForEffect(q.Card)
 }
 
 func doranPump(g *game.Game, item *game.StackItem) error {

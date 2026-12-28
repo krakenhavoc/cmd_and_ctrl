@@ -2374,12 +2374,16 @@ const (
 	// Canonized's enters "create X 1/1 white Vampire creature tokens with
 	// lifelink". Only on the card itself.
 	TokenCountX TokenCount = "x"
+	// TokenCountPaidX is the X its controller pays as it resolves, "you may
+	// pay {X}. If you do, create X tokens" (#8753): Decree of Justice's
+	// cycle trigger. Only on a CycledPayoff row.
+	TokenCountPaidX TokenCount = "paid_x"
 )
 
 // Known reports whether c is one of the declared token counts.
 func (c TokenCount) Known() bool {
 	switch c {
-	case TokenCountSourcePlusOneCounters, TokenCountSourceCounters, TokenCountSourcePower, TokenCountLandsYouControl, TokenCountX:
+	case TokenCountSourcePlusOneCounters, TokenCountSourceCounters, TokenCountSourcePower, TokenCountLandsYouControl, TokenCountX, TokenCountPaidX:
 		return true
 	}
 	return false

@@ -6383,6 +6383,9 @@
     cost={tapPromptCard ? (tapCostFor(tapPromptCard, tapPromptChoices) ?? null) : null}
     options={tapCostOptions}
     limit={tapCostCap}
+    gameID={view.id}
+    xValue={tapPromptChoices.xValue}
+    castParams={castPreviewParams(tapPromptChoices)}
     onConfirm={confirmTapCost}
     onCancel={() => {
       tapPromptCard = null;

@@ -29,7 +29,6 @@ func init() {
 			Limit:         1,
 			Shuffle:       true,
 			TappedOnEntry: true,
-			Optional:      true,
 			Reason:        "Soul of Mirrodin — an artifact card with mana value 5 or less, tapped",
 		}.Apply(effects.NewContext(g, item))
 	}

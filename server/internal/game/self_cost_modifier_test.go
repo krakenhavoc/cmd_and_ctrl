@@ -515,6 +515,39 @@ func TestColouredIncreaseIsPaidInColour(t *testing.T) {
 	}
 }
 
+// #9406: the X switch, and an undeclared modifier never sees the X.
+func TestCastPriceReadsX(t *testing.T) {
+	const plain, reads, sneaky = "test-plain", "test-reads-x", "test-sneaky"
+	perX := func(q CostQuery) int { return q.XValue }
+	withCatalogDefs(t, map[string]*CardDef{
+		plain:  {SelfCostModifiers: []CostModifier{selfReducer("{1} less", 1)}},
+		reads:  {SelfCostModifiers: []CostModifier{{Kind: CostIncrease, Label: "per X", ReadsX: true, Amount: perX}}},
+		sneaky: {SelfCostModifiers: []CostModifier{{Kind: CostIncrease, Label: "per X, undeclared", Amount: perX}}},
+	})
+	g := newActiveGame(t)
+	me := g.Seats[0]
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	base, err := ParseCost("{X}{U}")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		oracle string
+		reads  bool
+		want   string
+	}{{plain, false, "{X}{U}"}, {reads, true, "{X}{3}{U}"}, {sneaky, false, "{X}{U}"}} {
+		q := CostQuery{Card: Card{OracleID: tc.oracle}, Controller: me.ID, FromZone: ZoneHand, XValue: 3}
+		if got := g.CastPriceReadsXForEffect(base, q); got != tc.reads {
+			t.Errorf("%s: CastPriceReadsXForEffect = %v, want %v", tc.oracle, got, tc.reads)
+		}
+		got, err := g.ApplyCostModifiersForEffect(base, q)
+		if err != nil || got.Generic != map[bool]int{true: 3}[tc.reads] {
+			t.Errorf("%s: priced %s (%v), want %s", tc.oracle, got.String(), err, tc.want)
+		}
+	}
+}
+
 // The enumerator's switch: true only when the card or the board
 // declares a target-reading modifier.
 func TestCastPriceReadsTargets(t *testing.T) {

@@ -6908,6 +6908,9 @@ type ActivatedAbilityView struct {
 	// client's X picker offers these values only. Absent on every other
 	// row.
 	XValues []int `json:"x_values,omitempty"`
+	// CycleTrigger is the card's own "when you cycle this card" trigger,
+	// on the cycling row that sets it off (CR 702.29c, #8753). Bot data.
+	CycleTrigger *CycleTriggerView `json:"cycle_trigger,omitempty"`
 	// Equip marks a CR 702.6 equip ability (game.ActivatedAbility.Equip,
 	// set by effects.EquipAbility and nothing else, #1208). Absent on
 	// every other row. Bot data (#2449): an equip that moves an
@@ -17376,6 +17379,8 @@ func viewOfActivatedAbilityRows(g *game.Game, c game.Card, raw []game.ActivatedA
 		// ADR 0106 §1 decision 8 and ADR 0126 §6: what the row does,
 		// and the bot's reason to reach across.
 		v.Purpose = viewOfPurpose(a.Purpose)
+		// #8753: the card's own cycle trigger (cycle_trigger_view.go).
+		v.CycleTrigger = cycleTriggerView(g, caster, c, a)
 		// #7080: what a Class's level-up turns on (level_adds).
 		if a.ClassLevelTo > 1 {
 			for _, lp := range game.ClassLevelPurposesPtr(&c, a.ClassLevelTo) {

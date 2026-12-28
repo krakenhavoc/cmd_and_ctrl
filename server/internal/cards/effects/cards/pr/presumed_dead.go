@@ -58,8 +58,8 @@ func init() {
 // returnThisCreatureFromGraveyard's "still the object that died" check
 // and untapped return, then the suspect on whatever entered.
 func presumedDeadReturnsAndSuspects(g *game.Game, item *game.StackItem) error {
-	z := g.FindCardZoneForEffect(item.SourceCardID)
-	if z == nil || z.Kind != game.ZoneGraveyard || !effects.SameGraveyardObject(z, item) {
+	id, ok := effects.DiedCard(g, item)
+	if !ok {
 		return nil
 	}
 	// The suspect is the keyed tail thenSuspectEach, the game mutator and
@@ -68,6 +68,6 @@ func presumedDeadReturnsAndSuspects(g *game.Game, item *game.StackItem) error {
 	// guard would read that as "the old object's ability must not reach
 	// the new one" and do nothing. Here the new object is exactly what the
 	// instruction names.
-	return g.ReturnFromGraveyardToBattlefieldKeyedForEffect(item.SourceCardID, uuid.Nil, false,
+	return g.ReturnFromGraveyardToBattlefieldKeyedForEffect(id, uuid.Nil, false,
 		effects.NewContext(g, item).Tail(effects.ThenSuspectEach))
 }

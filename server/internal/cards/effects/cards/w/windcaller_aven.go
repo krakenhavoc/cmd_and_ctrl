@@ -26,7 +26,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Activated:       []effects.ActivatedAbility{effects.Cycling("{U}")},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			effects.TriggerWithPurpose(effects.Targeting(
 				effects.InGraveyard(effects.On(game.EventCycle, effects.Self,
 					"Windcaller Aven — cycled: target creature gains flying until end of turn",
 					func(g *game.Game, item *game.StackItem) error {
@@ -41,7 +41,7 @@ func init() {
 						return nil
 					})),
 				effects.TargetCreature("target creature"),
-			),
+			), effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "flying"))),
 		},
 	})
 }

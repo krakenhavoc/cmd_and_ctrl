@@ -77,17 +77,19 @@ func grimCaptainsCallAsk(ctx *effects.Context, step int) error {
 // type. An on-disk key.
 var grimCaptainsCallPicked game.ChooseCardsThen
 
+// grimCaptainsCallReturned asks for the type at index Tail.N, once the card
+// before it has left the graveyard. An on-disk key.
+var grimCaptainsCallReturned game.TailRef
+
 func init() {
 	grimCaptainsCallPicked = effects.AskedPick("choose-cards/grim-captains-call-type", func(ctx *effects.Context, r game.CardsChosen) error {
-		for _, id := range r.Picked {
-			if err := (effects.ReturnFromGraveyard{Target: id, Dest: game.ZoneHand}).Apply(ctx); err != nil {
-				return err
-			}
-		}
 		step := 0
 		if len(r.Nums) > 0 {
 			step = r.Nums[0]
 		}
-		return grimCaptainsCallAsk(ctx, step+1)
+		return effects.ReturnToHandThen(ctx.Game, r.Picked, effects.WithN(ctx.ItemTail(grimCaptainsCallReturned), step+1))
+	})
+	grimCaptainsCallReturned = effects.CardTail("grim-captains-call/returned", func(ctx *effects.Context, o game.TailOutcome) error {
+		return grimCaptainsCallAsk(ctx, o.Tail.N)
 	})
 }

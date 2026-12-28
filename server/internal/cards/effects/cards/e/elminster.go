@@ -16,9 +16,9 @@ import (
 //	     Dragon creature tokens with flying equal to that card's mana value.
 //	 Elminster can be your commander."
 //
-// The scry trigger fires after a completed scry (EventScry, nothing is looked at
-// from an empty library) and stores the size of that scry, the event's LookedAt
-// (not the cards that moved), in Kaza's one-use promise for the next instant or
+// The scry trigger fires after a completed scry (EventScry; an empty
+// library is a scry that looked at nothing, so X is 0) and stores the size of
+// that scry, the event's LookedAt (not the cards that moved), in Kaza's one-use promise for the next instant or
 // sorcery this turn (#1852); each scry is its own promise. The +2 draws, then
 // scries after the draw, so the draw is first and the scry is of the library as
 // it stands (and itself triggers Elminster, so a +2 makes the next instant or

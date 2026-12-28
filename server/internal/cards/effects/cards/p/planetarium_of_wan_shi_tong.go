@@ -17,8 +17,8 @@ import (
 //
 // The trigger watches EventScry and EventSurveil, both emitted once the
 // scry or surveil is complete, so the card looked at is the one left on
-// top afterwards (the reminder text). A scry or surveil of an empty
-// library looked at nothing and emits neither.
+// top afterwards (the reminder text). One of an empty library triggers it
+// too (CR 701.22d) and finds no card to look at.
 //
 // The cast is made during the resolution (CR 608.2g, the ruling: it can't
 // wait for later), through the resolution_cast prompt over that one card

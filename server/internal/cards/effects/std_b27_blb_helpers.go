@@ -13,9 +13,9 @@ import (
 // with one counter each (Parting Gust's +1/+1, Salvation Swan's flying).
 var (
 	ReturnExiledWithPlusOneCreatureBody = game.SimpleDelayedBody(
-		"flicker/return-exiled-with-plus-one-counter", returnExiledCardsWithPlusOneCounter)
+		"flicker/return-exiled-with-plus-one-counter", returnExiledCardsWithPlusOneCounter).PinsCards(game.ZoneExile)
 	ReturnExiledWithFlyingCounterBody = game.SimpleDelayedBody(
-		"flicker/return-exiled-with-flying-counter", returnExiledCardsWithFlyingCounter)
+		"flicker/return-exiled-with-flying-counter", returnExiledCardsWithFlyingCounter).PinsCards(game.ZoneExile)
 )
 
 func exiledCardTargets(item *game.StackItem) []uuid.UUID {

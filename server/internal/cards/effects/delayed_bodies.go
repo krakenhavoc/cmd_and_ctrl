@@ -38,20 +38,20 @@ var (
 	// Return the listed cards from exile to the battlefield under their
 	// owners' control (flicker's "at the beginning of the next end
 	// step" half; Cosmic Intervention).
-	ReturnExiledToOwnersBody = game.SimpleDelayedBody("flicker/return-exiled-to-owners", ReturnExiledCardsToOwners).
+	ReturnExiledToOwnersBody = game.SimpleDelayedBody("flicker/return-exiled-to-owners", ReturnExiledCardsToOwners).PinsCards(game.ZoneExile).
 					Footprint(game.FootprintStep{Kind: game.FootprintReturnExiled})
 
 	// The same return, with "each of them enters with an additional
 	// +1/+1 counter on it if it's a creature and an additional loyalty
 	// counter on it if it's a planeswalker" (Semester's End, #4193).
 	ReturnExiledWithAdditionalCountersBody = game.SimpleDelayedBody(
-		"flicker/return-exiled-with-additional-counters", returnExiledCardsWithAdditionalCounters).
+		"flicker/return-exiled-with-additional-counters", returnExiledCardsWithAdditionalCounters).PinsCards(game.ZoneExile).
 		Footprint(game.FootprintStep{Kind: game.FootprintReturnExiled, WithCounters: true})
 
 	// The same return, with "if a land enters this way, it enters
 	// tapped" (Silver Surfer, Cosmic Voyager).
 	ReturnExiledLandsTappedBody = game.SimpleDelayedBody(
-		"flicker/return-exiled-lands-tapped", returnExiledCardsLandsTapped).
+		"flicker/return-exiled-lands-tapped", returnExiledCardsLandsTapped).PinsCards(game.ZoneExile).
 		Footprint(game.FootprintStep{Kind: game.FootprintReturnExiled})
 
 	// Exile the listed cards (unearth, Whip of Erebos, Saheeli Rai and
@@ -106,8 +106,8 @@ var (
 	DrawOneBody     = game.SimpleDelayedBody("draw/one-card", B27DrawOne).Footprint(game.FootprintStep{Kind: game.FootprintDraw, N: 1})
 	PortentDrawBody = game.SimpleDelayedBody("portent/draw", portentDraw)
 
-	necropotenceDeliverBody = game.SimpleDelayedBody("necropotence/deliver-exiled", NecropotenceDeliverExiled)
-	pheliaReturnBody        = game.SimpleDelayedBody("phelia/return", pheliaReturn)
+	necropotenceDeliverBody = game.SimpleDelayedBody("necropotence/deliver-exiled", NecropotenceDeliverExiled).PinsCards(game.ZoneExile)
+	pheliaReturnBody        = game.SimpleDelayedBody("phelia/return", pheliaReturn).PinsCards(game.ZoneExile)
 	teferiUntapLandsBody    = game.SimpleDelayedBody("teferi-hero/untap-two-lands", teferiHeroUntapTwoLands)
 
 	// Zara, Renegade Recruiter: return the creature <Object> to its

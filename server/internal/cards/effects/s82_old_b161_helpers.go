@@ -13,20 +13,11 @@ import (
 // graveyard goes into its owner's library, and the library is shuffled if any
 // moved (CR 701.24a). An on-disk key.
 var s82OldB161Shuffled = game.RegisterChooseCardsThen("choose-cards/s82-old-b161-shuffle-graveyard-into-library", func(g *game.Game, r game.CardsChosen) error {
-	moved := 0
-	for _, id := range r.Picked {
-		if z := g.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneGraveyard {
-			continue
-		}
-		if err := g.ReturnFromGraveyardForEffect(id, game.ZoneLibrary); err != nil {
-			return err
-		}
-		moved++
-	}
-	if moved == 0 {
+	ids := StillInAGraveyard(g, r.Picked)
+	if len(ids) == 0 {
 		return nil
 	}
-	return g.ShuffleLibraryForEffect(r.Chooser)
+	return ShuffleGraveyardCardsIn(g, ids, r.Chooser)
 })
 
 // s82OldB161ShuffleUpToFour is the mill ended: "You shuffle up to four cards

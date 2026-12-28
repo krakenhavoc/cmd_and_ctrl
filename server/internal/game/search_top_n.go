@@ -70,11 +70,24 @@ func (g *Game) searchTopNLocked(searcher uuid.UUID) int {
 //
 // Caller must hold g.mu.
 func (g *Game) searchableLibraryCards(searcher uuid.UUID, lib []Card) []Card {
+	return g.searchableLibraryCardsAfter(searcher, lib, 0)
+}
+
+// searchableLibraryCardsAfter is searchableLibraryCards for a later find of
+// a search that already found foundBefore cards: the top N cards are the N
+// the search began with, less those.
+//
+// Caller must hold g.mu.
+func (g *Game) searchableLibraryCardsAfter(searcher uuid.UUID, lib []Card, foundBefore int) []Card {
 	if g.searchCantLocked(searcher) {
 		return nil // Stranglehold: the library half of an and/or search finds nothing
 	}
 	n := g.searchTopNLocked(searcher)
-	if n <= 0 || n >= len(lib) {
+	if n <= 0 {
+		return lib
+	}
+	n = max(n-foundBefore, 0)
+	if n >= len(lib) {
 		return lib
 	}
 	return lib[len(lib)-n:]

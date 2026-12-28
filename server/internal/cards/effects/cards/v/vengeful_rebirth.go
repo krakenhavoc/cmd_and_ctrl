@@ -1,6 +1,8 @@
 package cardsv
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -29,29 +31,38 @@ func init() {
 			effects.TargetCardInGraveyard("target card from your graveyard", effects.YouOwn()),
 			effects.TargetAny(),
 		),
-		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
-			g := ctx.Game
-			card, ok := ctx.ClauseTarget(0)
-			if ok && card.Kind == game.TargetCard {
-				if err := (effects.ReturnFromGraveyard{Target: card.ID, Dest: game.ZoneHand}).Apply(ctx); err != nil {
-					return err
+		OnResolve: effects.ResolveSteps(
+			effects.Instruction(func(ctx *effects.Context) error {
+				card, ok := ctx.ClauseTarget(0)
+				if !ok || card.Kind != game.TargetCard {
+					return nil
 				}
-				if z := g.FindCardZoneForEffect(card.ID); z != nil && z.Kind == game.ZoneHand {
-					if c, found := g.LookupCardForEffect(card.ID); found && !c.IsLand() {
-						if dmg, ok := ctx.ClauseTarget(1); ok {
-							if mv, known := g.ManaValueForEffect(c); known && mv > 0 {
-								if err := (effects.DealDamage{Source: item.SourceCardID, Target: dmg.ID, Amount: mv}).Apply(ctx); err != nil {
-									return err
-								}
-							}
-						}
-					}
+				return effects.ReturnToHandThen(ctx.Game, []uuid.UUID{card.ID}, ctx.ItemTail(vengefulRebirthDamage))
+			}),
+			effects.Instruction(func(ctx *effects.Context) error {
+				if effects.SourceIsNewObject(ctx.Game, ctx.Item) {
+					return nil
 				}
-			}
-			if effects.SourceIsNewObject(g, item) {
-				return nil
-			}
-			return g.ExileCardForEffect(ctx.Source())
-		},
+				return ctx.Game.ExileCardForEffect(ctx.Source())
+			}),
+		),
 	})
 }
+
+// vengefulRebirthDamage is the damage, for a nonland card that reached a hand.
+// An on-disk key: never renamed, never reused.
+var vengefulRebirthDamage = effects.CardTail("vengeful-rebirth/returned", func(ctx *effects.Context, o game.TailOutcome) error {
+	if len(o.IDs) == 0 {
+		return nil
+	}
+	c, found := ctx.Game.LookupCardForEffect(o.IDs[0])
+	dmg, ok := ctx.ClauseTarget(1)
+	if !found || c.IsLand() || !ok {
+		return nil
+	}
+	mv, known := ctx.Game.ManaValueForEffect(c)
+	if !known || mv <= 0 {
+		return nil
+	}
+	return effects.DealDamage{Source: ctx.Source(), Target: dmg.ID, Amount: mv}.Apply(ctx)
+})

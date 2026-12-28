@@ -31,12 +31,12 @@ func init() {
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			controller, source := ctx.Controller(), ctx.Source()
 			return effects.SearchLibrary{
-				Player:   controller,
-				Dest:     game.ZoneHand,
-				Limit:    1,
-				Shuffle:  false,
-				Reason:   "Final Parting — a card to put into your hand",
-				ThenTail: game.KeyedTail{Ref: finalPartingGraveyardSearch, Player: controller, Source: source},
+				Player:    controller,
+				Dest:      game.ZoneHand,
+				Limit:     1,
+				MoreFinds: true,
+				Reason:    "Final Parting — a card to put into your hand",
+				ThenTail:  game.KeyedTail{Ref: finalPartingGraveyardSearch, Player: controller, Source: source},
 			}.Apply(ctx)
 		},
 	})
@@ -45,12 +45,10 @@ func init() {
 // finalPartingGraveyardSearch is the second half of Final Parting's search,
 // run once the hand search has settled. An on-disk key.
 var finalPartingGraveyardSearch = game.RegisterTail("final-parting/graveyard-search", func(g *game.Game, o game.TailOutcome) error {
-	return g.SearchLibraryThenForEffect(game.SearchLibrarySpec{
-		Player:  o.Tail.Player,
-		Source:  o.Tail.Source,
+	return g.SearchLibraryThenForEffect(effects.NextFind(o, game.SearchLibrarySpec{
 		Dest:    game.ZoneGraveyard,
 		Limit:   1,
 		Shuffle: true,
 		Reason:  "Final Parting — a card to put into your graveyard",
-	})
+	}))
 })
