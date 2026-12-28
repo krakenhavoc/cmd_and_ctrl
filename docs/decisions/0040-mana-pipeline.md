@@ -1848,6 +1848,11 @@ Section 4 has the pool spend restricted mana first. Two orders were missing.
   spent before one marked "until end of combat", and that before one marked "until end of turn" (Birgi, God of
   Storytelling). `spendOrder` sorts by `ManaToken.lasting`. Only marks on the mana count: a static that keeps mana keeps a
   whole colour.
+- **A colour a static keeps (#9877).** Between colours, the generic pass spends mana the step's end takes before mana of a
+  colour the payer's statics or grants keep (Leyline Tyrant's red, Omnath's green, The Last Agni Kai's grant), within one
+  restriction tier and one wish group. With Leyline Tyrant out and {G} and {R} floating, {1} spends the {G}.
+  `withPoolKeepsLocked` stamps the kept colours on the spend context; `spendGenericLasting` walks them last. From the end
+  step, a grant that lasts until end of turn keeps nothing. Colourless still goes first among mana that empties alike.
 
 What a spell reads from its payment (#3853) still goes first. Which costs can be paid doesn't change. The auto-tapper's own
 guess at the mana a plan leaves floating (`floatAfter`) isn't changed: it orders plans and never decides whether a cost can
