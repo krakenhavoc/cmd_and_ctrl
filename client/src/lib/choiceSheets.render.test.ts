@@ -946,6 +946,12 @@ describe("the order kinds are sheets", () => {
     expect(inSheet(".prompt-why")).toHaveLength(0);
   });
 
+  it("trigger_order: Auto-order answers in the order a skipped batch stacks", () => {
+    const { sent } = mount(snap({ kind: "trigger_order", trigger_options: opts }));
+    click(barButton(L.autoOrder)!);
+    expect(sent[0].params).toEqual({ choice_id: "choice-1", order: ["t2", "t1"] });
+  });
+
   // #9798: an order row is the badge, then the name filling the rest, so
   // the badges make one column down the list (the global button rule
   // centres a button's content, and it used to centre these).
@@ -964,12 +970,6 @@ describe("the order kinds are sheets", () => {
       }
       cleanup();
     }
-  });
-
-  it("trigger_order: Auto-order answers in the order a skipped batch stacks", () => {
-    const { sent } = mount(snap({ kind: "trigger_order", trigger_options: opts }));
-    click(barButton(L.autoOrder)!);
-    expect(sent[0].params).toEqual({ choice_id: "choice-1", order: ["t2", "t1"] });
   });
 
   // #6689: the game's suggested order is placed when the prompt opens.
