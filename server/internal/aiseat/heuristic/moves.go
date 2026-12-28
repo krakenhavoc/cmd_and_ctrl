@@ -2533,6 +2533,12 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		// is the forward-looking half.
 		v -= st.w.CommanderTax * 0.5
 	}
+	// #9894 (ready_sweep_cast.go): a permanent cast into a wipe ready on
+	// an opponent's battlefield.
+	if lost := p.readySweepCastCost(st, card); lost > 0 {
+		v -= lost
+		reason += " (into a wipe ready on an opponent's battlefield)"
+	}
 	// #7643 (cast_lockout.go): Conduit of Worlds' cast is the bot's last
 	// this turn, so it costs the best one it bars.
 	if lost := p.castLockoutCost(st, m); lost > 0 {
