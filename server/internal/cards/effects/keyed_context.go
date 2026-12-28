@@ -8,19 +8,28 @@ import (
 
 // keyedContext is the Context a keyed continuation runs its steps
 // against (#4264) when the prompt carries no asking item: a stand-in,
-// carrying the two things a step reads, the controller and the source
-// card. The item itself has long resolved by the time the prompt is
-// answered, and a restore does not carry it, so a keyed continuation takes
-// what it needs as data (the prompt's chooser, source and carried IDs) and
-// builds this. A pay-unless, upkeep, counter-unless-pays or any-player
-// prompt carries the item as data (game.AskedItem) and runs against a copy
-// of it instead.
+// carrying what a step reads, the controller and the source. The item itself
+// is off the stack by the time the prompt is answered, so a keyed
+// continuation takes what it needs as data (the prompt's chooser, source and
+// carried IDs) and builds this. A pay-unless, upkeep, counter-unless-pays or
+// any-player prompt carries the item as data (game.AskedItem) and runs
+// against a copy of it instead.
+//
+// While an ability of `source` is still resolving, the stand-in is that
+// ability's own object: "sacrifice this" and "tap this" leave alone a card
+// that left and came back before the ability resolved (CR 400.7). The game
+// keeps the resolving item across a save, so nothing new is stored. A step
+// that acts on a permanent a player picked uses AsGroupMember.
 func KeyedContext(g *game.Game, controller, source uuid.UUID) *Context {
+	asking := g.ResolvingAbilityOfForEffect(source, controller)
 	return NewContext(g, &game.StackItem{
-		Kind:         game.StackItemTriggered,
-		Controller:   controller,
-		Owner:        controller,
-		SourceCardID: source,
+		ID:              asking.ID,
+		Kind:            game.StackItemTriggered,
+		Controller:      controller,
+		Owner:           controller,
+		SourceCardID:    source,
+		SourceObject:    asking.SourceObject,
+		SourceTurnOvers: asking.SourceTurnOvers,
 	})
 }
 

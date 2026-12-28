@@ -18,7 +18,7 @@ import (
 // One trigger per attack declaration (OncePerBatch over the batch's
 // EventAttack). X is read as the trigger resolves (CR 608.2h): each
 // Wraith declared in that batch counts its power then, or as it last
-// existed if it has left the battlefield. Flying and undying are
+// existed if it has left the battlefield, even if its card is back. Flying and undying are
 // PrintedKeywords (#2075).
 //
 // No simplification.
@@ -51,7 +51,7 @@ func witchKingImpulse(g *game.Game, item *game.StackItem) error {
 		if ev.Kind != game.EventAttack || ev.Batch != batch || ev.Actor != item.Controller {
 			continue
 		}
-		if c, ok := BattlefieldCardForEffect(g, ev.CardID); ok {
+		if c, ok := BattlefieldCardForEffect(g, ev.CardID); ok && !MovedSince(g, ev.CardID, ev.Seq) {
 			if c.HasSubtype(wraith) && c.PowerForComparison() > 0 {
 				total += c.PowerForComparison()
 			}

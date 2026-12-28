@@ -80,8 +80,11 @@ func malcolmChorusAndLoot(g *game.Game, item *game.StackItem) error {
 	// two independent prompts open with no guaranteed order, so
 	// malcolmOfferFreeCast's "four or more" check could read the
 	// pre-placement count.
-	return g.AddCounterByKeyedForEffect(uuid.Nil, source, MalcolmChorusCounter, 1,
-		game.KeyedTail{Ref: malcolmDrawAfterCounter, Player: controller, Source: source})
+	then := game.KeyedTail{Ref: malcolmDrawAfterCounter, Player: controller, Source: source}
+	if effects.SourceIsNewObject(g, item) {
+		return then.Run(g, nil) // no counter on the new object (CR 400.7)
+	}
+	return g.AddCounterByKeyedForEffect(uuid.Nil, source, MalcolmChorusCounter, 1, then)
 }
 
 // malcolmDrawAfterCounter is the draw and discard behind the chorus counter,

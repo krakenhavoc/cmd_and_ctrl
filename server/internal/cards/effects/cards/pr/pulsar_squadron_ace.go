@@ -20,8 +20,8 @@ import (
 // "if you didn't" rider is the take's continuation, run after the rest has
 // been placed and told what was taken: with no card taken (a declined
 // reveal, or no Spacecraft among the five) the Ace gets a +1/+1 counter,
-// while it is still on the battlefield. The prompt holds the stack, so the
-// Ace cannot have left and come back in between.
+// while it is still on the battlefield. An Ace that left and came back
+// before the ability resolved is a new object and gets none (CR 400.7).
 //
 // No simplification.
 func init() {
@@ -58,5 +58,5 @@ var pulsarSquadronAceTake = effects.RegisterTake("choose-cards/pulsar-squadron-a
 		if len(res.Taken) > 0 || !effects.OnBattlefield(g, res.Source) {
 			return nil
 		}
-		return g.AddCounterForEffect(res.Source, game.CounterPlusOne, 1)
+		return effects.AddCounter{Target: res.Source, Kind: game.CounterPlusOne, N: 1}.Apply(effects.KeyedContext(g, res.Player, res.Source))
 	}})

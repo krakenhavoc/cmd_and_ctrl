@@ -99,13 +99,16 @@ func battlebondBattles(g *game.Game, controller, self uuid.UUID) []uuid.UUID {
 }
 
 func battlebondPairThis(g *game.Game, item *game.StackItem) error {
+	if SourceIsNewObject(g, item) {
+		return nil
+	}
 	return battlebondAsk(g, item, "Battlebond — pair "+soulbondName(g, item.SourceCardID)+" with an unpaired battle you control?",
 		battlebondBattles(g, item.Controller, item.SourceCardID))
 }
 
 func battlebondPairEntered(g *game.Game, item *game.StackItem) error {
 	entered := item.Trigger.Event.CardID
-	if !NewContext(g, item).TriggerSubjectHere(entered) || !g.CanPairBattlebondForEffect(item.Controller, item.SourceCardID, entered) {
+	if !NewContext(g, item).TriggerSubjectHere(entered) || SourceIsNewObject(g, item) || !g.CanPairBattlebondForEffect(item.Controller, item.SourceCardID, entered) {
 		return nil
 	}
 	return battlebondAsk(g, item, "Battlebond — pair "+soulbondName(g, item.SourceCardID)+" with "+soulbondName(g, entered)+"?",
