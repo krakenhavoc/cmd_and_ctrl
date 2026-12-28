@@ -1209,6 +1209,13 @@ type AnswerConfig struct {
 	// prompt is taken as free value. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-freefights`.
 	PriceFightPrompts bool
+	// FightPromptKeepsKill declines such a fight for an attacker the fight
+	// kills when the attack at the player it attacks kills that player with
+	// it and not without it, against that player's untapped creatures. Off
+	// (the baseline and `heuristic-without:FightPromptKeepsKill`) Patron of
+	// the Vein, swinging with Cruel Celebrant for exactly a seat's 15,
+	// fought Grothama and the seat lived on 4 (fight_keeps_kill.go, #9124).
+	FightPromptKeepsKill bool
 	// PriceUpkeepEdicts charges a creature cast what an opponent's upkeep
 	// edict takes from the bot because of it (doomed_creatures.go, #7617).
 	PriceUpkeepEdicts bool
@@ -1523,6 +1530,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.PriceBiterCounters = true
 	// #6763: a fight prompt and Summoner's Sending's counter.
 	c.PriceFightPrompts = true
+	// #9124: an attacker in a lethal swing does not fight Grothama.
+	c.FightPromptKeepsKill = true
 	c.PriceUpkeepEdicts = true
 	// #6596: instant removal waits for an opponent's turn.
 	c.HoldInstantRemoval = true
@@ -1804,6 +1813,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.PriceBites = false
 	c.PriceBiterCounters = false
 	c.PriceFightPrompts = false
+	c.FightPromptKeepsKill = false
 	c.PriceUpkeepEdicts = false
 	c.HoldInstantRemoval = false
 	c.OwnRemovalKeepsNoProxy = false
