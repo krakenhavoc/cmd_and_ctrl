@@ -3176,6 +3176,12 @@ func (g *Game) resolveReplacementOrderLocked(choiceID, chooserID uuid.UUID, orde
 	// drawer is whose draw the order was given for.
 	drawer := ev.DrawPlayer
 	for _, id := range ordered {
+		// One of these effects made it a draw of two or more that a
+		// rewrite now applies to: the apply-loop below settles that before
+		// the draw is split, then gathers the rest of the order again.
+		if !ev.DrawInstruction && len(g.drawRewritesLocked(ev)) > 0 {
+			break
+		}
 		// Expanded draws are individual replacement descendants. Settle
 		// the first before another ordered effect examines its siblings.
 		g.splitExpandedDrawLocked(ev)

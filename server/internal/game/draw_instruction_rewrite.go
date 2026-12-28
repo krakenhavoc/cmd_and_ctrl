@@ -21,45 +21,128 @@ import "github.com/google/uuid"
 // the other behind it, and the instruction's "then" (DrawNThenForEffect)
 // runs after both.
 //
-// The drawing player is the affected player and would order the
-// instruction-level replacements (CR 616.1). Two are possible: this rewrite
-// and DrawInstructionExtra. Applying the rewrite first never leaves the
-// drawing player with fewer cards (a Riddler then adds its one to the one
-// left), and once the instruction is down to one draw no other rewrite
-// applies (CR 616.1e asks again, and "two or more" is false), so the engine
-// makes that order. Of several rewrites that apply to the same instruction,
-// the first gathered (oldest on the battlefield) is applied.
+// It is asked again when another effect turns one draw into two or more
+// ("if you would draw a card, draw two cards instead", Thought Reflection):
+// that is an instruction to draw multiple cards the rewrite has just become
+// applicable to (CR 121.2a, 616.2), so it is asked before the draws are
+// split (splitExpandedDrawLocked). A rewrite that has applied is in the
+// event's once-per-event history, which both draws inherit, so a draw it made
+// is not rewritten by it again when something enlarges that draw (CR 614.5).
+//
+// The drawing player is the affected player and orders the instruction-level
+// replacements (CR 616.1). Several rewrites of different players are asked
+// about through the ordinary prompt: which one applies decides who draws.
+// The rewrite and DrawInstructionExtra are not asked about: applying the
+// rewrite first never leaves the drawing player with fewer cards (a Riddler
+// then adds its one to the one left), so the engine makes that order.
 
-// drawInstructionRewriteLocked finds the first active
-// DrawInstructionEachDrawOne effect that applies to an instruction of n
-// draws by playerID and returns the player it gives the second draw to (its
-// controller), or uuid.Nil when none applies.
+// drawRewritesLocked is the DrawInstructionEachDrawOne effects that apply to
+// ev as an instruction to draw ev.DrawCount cards, in gathered order.
+//
+// Caller must hold g.mu, and must have allocated the once-per-event map
+// entry for ev.ID.
+func (g *Game) drawRewritesLocked(ev *ReplacementEvent) []activeReplacement {
+	// A draw from another player's library (DrawFrom) is never asked as an
+	// instruction either (draw_from_library.go).
+	if ev.Kind != RepEventDraw || ev.Canceled || ev.DrawCount < 2 || ev.DrawFrom != uuid.Nil {
+		return nil
+	}
+	marked := ev.DrawInstruction
+	ev.DrawInstruction = true
+	defer func() { ev.DrawInstruction = marked }()
+	var out []activeReplacement
+	for _, a := range g.gatherActiveReplacementsLocked(ev) {
+		if who := g.drawRewriterLocked(ev, a); a.effect.DrawInstructionEachDrawOne && who != uuid.Nil {
+			out = append(out, a)
+		}
+	}
+	return out
+}
+
+// drawRewriterLocked is the player a rewrite gives the second draw to: its
+// controller, or uuid.Nil when that is the drawing player or nobody in the
+// game.
 //
 // Caller must hold g.mu.
-func (g *Game) drawInstructionRewriteLocked(playerID uuid.UUID, n int) uuid.UUID {
-	if n < 2 {
+func (g *Game) drawRewriterLocked(ev *ReplacementEvent, a activeReplacement) uuid.UUID {
+	var who uuid.UUID
+	switch {
+	case a.source != nil:
+		who = a.source.Controller
+	case a.effect.Controller != nil:
+		who = a.effect.Controller(ev, g, nil)
+	}
+	if who == ev.DrawPlayer || !g.playerInGameLocked(who) {
 		return uuid.Nil
 	}
-	ev := &ReplacementEvent{
-		Kind: RepEventDraw, Actor: playerID, DrawPlayer: playerID,
-		DrawCount: n, DrawInstruction: true,
+	return who
+}
+
+// settleDrawInstructionLocked applies the rewrite of a draw of two or more
+// cards, if there is one, and reports whether it asked the drawing player
+// which. It runs before the draw is split into single ones.
+//
+// Caller must hold g.mu, and must have allocated the once-per-event map
+// entry for ev.ID.
+func (g *Game) settleDrawInstructionLocked(ev *ReplacementEvent) (asked bool) {
+	rewrites := g.drawRewritesLocked(ev)
+	if len(rewrites) == 0 {
+		if ev.DrawInstruction {
+			// The one the player was asked about has left. The
+			// instruction goes on at its own size.
+			ev.DrawInstruction = false
+			ev.DrawCount = g.drawInstructionSizeIfFreshLocked(ev, ev.DrawPlayer, ev.DrawCount, 0)
+		}
+		return false
 	}
-	for _, a := range g.gatherActiveReplacementsReadOnlyLocked(ev) {
-		if !a.effect.DrawInstructionEachDrawOne {
-			continue
-		}
-		var who uuid.UUID
-		switch {
-		case a.source != nil:
-			who = a.source.Controller
-		case a.effect.Controller != nil:
-			who = a.effect.Controller(ev, g, nil)
-		}
-		if who != uuid.Nil && who != playerID && g.playerInGameLocked(who) {
-			return who
+	if len(rewrites) > 1 && !sameModification(rewrites) && !ev.mustSettleNow && !g.chooserGoneLocked(ev.DrawPlayer) {
+		ev.DrawInstruction = true
+		g.queueReplacementOrderPromptLocked(ev, rewrites)
+		return true
+	}
+	g.applyFirstGatheredLocked(ev, rewrites)
+	return false
+}
+
+// applyDrawRewriteLocked makes the draw one for the drawing player and one
+// for the rewrite's controller, in APNAP order.
+//
+// Caller must hold g.mu, with the rewrite already marked as applied.
+func (g *Game) applyDrawRewriteLocked(ev *ReplacementEvent, a activeReplacement) {
+	drawer, other := ev.DrawPlayer, g.drawRewriterLocked(ev, a)
+	if other == uuid.Nil {
+		return
+	}
+	counts := map[uuid.UUID]int{
+		drawer: g.drawInstructionSizeIfFreshLocked(ev, drawer, 1, 1),
+		other:  g.drawInstructionSizeLocked(other, 1),
+	}
+	applied := g.appliedToEventLocked(ev.ID, a.id)
+	var draws []pendingDraw
+	for _, seat := range g.apnapSeatsExceptLocked(uuid.Nil) {
+		for i := 0; i < counts[seat]; i++ {
+			d := pendingDraw{player: seat, count: 1, applied: append([]ReplacementEffectID(nil), applied...)}
+			if seat == drawer {
+				d.after, ev.drawAfter = ev.drawAfter, nil
+			}
+			draws = append(draws, d)
 		}
 	}
-	return uuid.Nil
+	ev.DrawInstruction = false
+	ev.DrawPlayer, ev.DrawCount, ev.drawAfter = draws[0].player, 1, draws[0].after
+	ev.drawPending = append(draws[1:], ev.drawPending...)
+}
+
+// drawInstructionSizeIfFreshLocked is drawInstructionSizeLocked for an
+// instruction nothing but `rewrites` effects has applied to yet. A draw
+// another effect enlarged was sized as its instruction began, and keeps n.
+//
+// Caller must hold g.mu.
+func (g *Game) drawInstructionSizeIfFreshLocked(ev *ReplacementEvent, playerID uuid.UUID, n, rewrites int) int {
+	if len(g.replacementsAppliedThisEvent[ev.ID]) > rewrites {
+		return n
+	}
+	return g.drawInstructionSizeLocked(playerID, n)
 }
 
 // drawInstructionRunLocked performs a "draw n cards" instruction by
@@ -68,26 +151,20 @@ func (g *Game) drawInstructionRewriteLocked(playerID uuid.UUID, n int) uuid.UUID
 //
 // Caller must hold g.mu.
 func (g *Game) drawInstructionRunLocked(playerID uuid.UUID, n int, then DrawThen) error {
-	other := g.drawInstructionRewriteLocked(playerID, n)
-	if other == uuid.Nil {
+	ev := &ReplacementEvent{
+		ID:   ReplacementEventID(g.nextReplacementEventID.Add(1)),
+		Kind: RepEventDraw, Actor: playerID, DrawPlayer: playerID,
+		DrawCount: n, drawThen: then,
+	}
+	if len(g.drawRewritesLocked(ev)) == 0 {
 		return g.drawRunLocked(playerID, g.drawInstructionSizeLocked(playerID, n), then)
 	}
-	counts := map[uuid.UUID]int{
-		playerID: g.drawInstructionSizeLocked(playerID, 1),
-		other:    g.drawInstructionSizeLocked(other, 1),
+	if g.replacementsAppliedThisEvent == nil {
+		g.replacementsAppliedThisEvent = make(map[ReplacementEventID]map[ReplacementEffectID]bool)
 	}
-	var draws []pendingDraw
-	for _, seat := range g.apnapSeatsExceptLocked(uuid.Nil) {
-		for i := 0; i < counts[seat]; i++ {
-			draws = append(draws, pendingDraw{player: seat, count: 1})
-		}
-	}
-	if len(draws) == 0 {
-		return g.runDrawThenLocked(then)
-	}
-	ev := &ReplacementEvent{
-		Kind: RepEventDraw, Actor: playerID, DrawPlayer: draws[0].player,
-		DrawCount: 1, drawPending: draws[1:], drawThen: then,
+	g.replacementsAppliedThisEvent[ev.ID] = make(map[ReplacementEffectID]bool)
+	if g.settleDrawInstructionLocked(ev) {
+		return nil
 	}
 	_, err := g.drawEventLocked(ev)
 	return err
