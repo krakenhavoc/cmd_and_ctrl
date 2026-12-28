@@ -82,6 +82,15 @@ type GeneralConfig struct {
 	// turns. On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:SharedTurnNext`.
 	SharedTurnNext bool
+	// DrawPunishersCountTheStep reads an opposing draw punisher (Spiteful
+	// Visions, Scrawling Crawler) by every card the coming draw step
+	// brings, the extra ones shared-draw permanents give among them, to
+	// the bot and to a teammate on the same life total (#9577,
+	// draw_step_loss.go). It decides when an upkeep answer has to go at
+	// the punisher, and how near the punisher is to killing the bot. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:DrawPunishersCountTheStep`.
+	DrawPunishersCountTheStep bool
 	// EmperorAware plays an Emperor table (ADR 0250, #8523, emperor.go):
 	// an emperor's strength and threat count EmperorWeight times, since
 	// a team wins and loses with its emperor (CR 809.5a–b); and an
@@ -702,6 +711,7 @@ func generalDefaults(c *GeneralConfig) {
 	c.ArchenemyTeam = true
 	c.TeamRace = true
 	c.SharedTurnNext = true
+	c.DrawPunishersCountTheStep = true
 	c.EmperorAware = true
 	c.StarAware = true
 	// #8523: and a wipe is priced by what its range reaches.
@@ -833,6 +843,7 @@ func generalBaseline(c *GeneralConfig) {
 	c.ArchenemyTeam = false
 	c.TeamRace = false
 	c.SharedTurnNext = false
+	c.DrawPunishersCountTheStep = false
 	c.EmperorAware = false
 	c.StarAware = false
 	c.EmperorSweepRange = false
