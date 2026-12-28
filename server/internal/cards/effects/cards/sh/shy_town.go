@@ -48,7 +48,7 @@ func init() {
 					}
 					return nil
 				}),
-				effects.PerOpponentClauses(game.MaxPlayers-1, "creature", effects.Creature())),
+				effects.PerOpponentClauses(game.MaxOpponents, "creature", effects.Creature())),
 			effects.AtYourUpkeep("Shy Town — create a 2/2 red Warrior creature token with haste and \"Cowards can't block Warriors.\"",
 				effects.Do(effects.CreateToken{Template: effects.ShyTownWarriorToken(), N: 1})),
 		},

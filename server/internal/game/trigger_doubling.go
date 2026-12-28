@@ -127,6 +127,12 @@ type triggerIdentityLKI struct {
 	TokenKey   string    `json:"tokenKey,omitempty"`
 	ActiveFace int       `json:"activeFace,omitempty"`
 	AttachedTo TargetRef `json:"attachedTo,omitempty"`
+	// GrantedAbilities is Card.GrantedAbilities: the abilities a copy
+	// effect added (CR 707.9a) and those of the cards under a merged
+	// permanent (CR 702.140e). They are part of the catalog key, so
+	// without them a mutated creature loses every "when this creature
+	// dies" but its topmost card's (CR 603.10a).
+	GrantedAbilities []string `json:"grantedAbilities,omitempty"`
 	// TextBox is the exchanged text box the permanent had (ADR 0160,
 	// CR 603.10a): an exchanged creature that dies with "when this
 	// creature dies" in its GAINED text triggers, and one that gave
@@ -419,6 +425,7 @@ func (g *Game) withLastKnownTriggerIdentityLocked(c Card) Card {
 	}
 	c.OracleID = identity.OracleID
 	c.TokenKey = identity.TokenKey
+	c.GrantedAbilities = identity.GrantedAbilities
 	c.ActiveFace = identity.ActiveFace
 	c.AttachedTo = identity.AttachedTo
 	c.TextBox = identity.TextBox

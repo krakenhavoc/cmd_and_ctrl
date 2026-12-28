@@ -30,7 +30,7 @@ func init() {
 	enters := effects.Targeting(
 		effects.WhenThisEnters("Bronzebeak Foragers — for each opponent, exile up to one target nonland permanent that player controls until this creature leaves the battlefield",
 			bronzebeakForagersExile),
-		effects.PerOpponentClauses(game.MaxPlayers-1, "nonland permanent", effects.Nonland()))
+		effects.PerOpponentClauses(game.MaxOpponents, "nonland permanent", effects.Nonland()))
 	effects.Register(effects.Spec{
 		OracleID:     "0f5f6f3e-1b3c-43e2-b11d-bd454366845c",
 		Name:         "Bronzebeak Foragers",

@@ -49,9 +49,9 @@ func init() {
 				effects.WhenThisEnters(AssimilationAegisExileKey, assimilationAegisExile),
 				effects.UpToOneTargetCreature("up to one target creature"),
 			),
-			effects.On(game.EventAttach, effects.ThisBecameAttachedToACreature,
+			effects.AboutEventTarget(effects.On(game.EventAttach, effects.ThisBecameAttachedToACreature,
 				"Assimilation Aegis — the creature becomes a copy of a creature card exiled with it",
-				assimilationAegisCopy),
+				assimilationAegisCopy)),
 		},
 		Activated: []effects.ActivatedAbility{
 			effects.EquipAbility("{2}"),
@@ -79,12 +79,17 @@ func assimilationAegisExile(g *game.Game, item *game.StackItem) error {
 // assimilationAegisCopy is the attach trigger: "that creature" is the
 // host the trigger saw.
 func assimilationAegisCopy(g *game.Game, item *game.StackItem) error {
+	ctx := effects.NewContext(g, item)
+	creature, here := ctx.EventTargetHere()
+	if !here {
+		return nil
+	}
 	return effects.BecomeCopyOfExiledWith{
-		Target:   item.Trigger.Event.Target,
+		Target:   creature,
 		Row:      AssimilationAegisExileKey,
 		Match:    func(c game.Card) bool { return c.IsCreature() },
 		Duration: effects.CopyWhileSourceAttached,
 		Question: "Assimilation Aegis — choose a creature card exiled with it; the equipped creature becomes a copy of it",
 		Label:    "Assimilation Aegis",
-	}.Apply(effects.NewContext(g, item))
+	}.Apply(ctx)
 }

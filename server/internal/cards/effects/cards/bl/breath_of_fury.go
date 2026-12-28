@@ -35,8 +35,9 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(effects.YouControl()),
 		Triggered: []game.TriggeredAbility{{
-			Watches:     []game.EventKind{game.EventDealDamage},
-			DamageWatch: game.DamageWatch{CombatOnly: true},
+			Watches:              []game.EventKind{game.EventDealDamage},
+			DamageWatch:          game.DamageWatch{CombatOnly: true},
+			SubjectIsEventSource: true,
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if ev.Kind != game.EventDealDamage || !ev.Combat || ev.Amount <= 0 || !source.IsAttachedTo(ev.Source) {
 					return false
@@ -46,10 +47,11 @@ func init() {
 			Key: "Breath of Fury — sacrifice it and attach this Aura to a creature you control; if you do, untap all creatures you control and there is an additional combat phase",
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
-				if !ctx.YouStillControl(item.Trigger.Event.Source) {
+				creature, here := ctx.EventSourceHere()
+				if !here || !ctx.YouStillControl(creature) {
 					return nil
 				}
-				return effects.SacrificePermanent{Target: item.Trigger.Event.Source, ThenTail: ctx.ItemTail(breathOfFurySacrificed)}.Apply(ctx)
+				return effects.SacrificePermanent{Target: creature, ThenTail: ctx.ItemTail(breathOfFurySacrificed)}.Apply(ctx)
 			},
 		}},
 	})

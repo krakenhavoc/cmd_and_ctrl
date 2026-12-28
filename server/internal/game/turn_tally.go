@@ -220,6 +220,13 @@ type PlayerTurnTally struct {
 	// is not a card and never counts. Read through
 	// Game.CardsToGraveyardThisTurn. Additive within the schema version.
 	CardsToGraveyard int `json:"cardsToGraveyard,omitempty"`
+	// CreatureCardsToGraveyard counts the creature cards among
+	// CardsToGraveyard (Case of the Gorgon's Kiss, Cloakwood Hermit): each
+	// card is judged as it arrives, by its types in the graveyard, whatever
+	// it was before and whatever becomes of it afterwards. Read through
+	// Game.CreatureCardsToGraveyardThisTurn. Additive within the schema
+	// version.
+	CreatureCardsToGraveyard int `json:"creatureCardsToGraveyard,omitempty"`
 	// LifeLow / LifeLowSet are this player's lowest life total this
 	// turn, and PoisonHigh their highest poison count: the CR 732 loop
 	// breaker's progress marks (#2450, ADR 0055's 2026-10-07 amendment,
@@ -3410,6 +3417,13 @@ func (g *Game) CardsToGraveyardThisTurn(playerID uuid.UUID) int {
 	return g.TurnTallyFor(playerID).CardsToGraveyard
 }
 
+// CreatureCardsToGraveyardThisTurn is how many creature cards were put into
+// playerID's graveyard from anywhere this turn (Cloakwood Hermit). Caller
+// must hold g.mu.
+func (g *Game) CreatureCardsToGraveyardThisTurn(playerID uuid.UUID) int {
+	return g.TurnTallyFor(playerID).CreatureCardsToGraveyard
+}
+
 // noteAnyToGraveyardLocked counts one card put into its owner's graveyard
 // from any zone (CardsToGraveyard). A token is not a card (CR 111.1).
 // Caller must hold g.mu.
@@ -3418,7 +3432,13 @@ func (g *Game) noteAnyToGraveyardLocked(ev Event) {
 		return
 	}
 	if c := g.findCardByIDLocked(ev.CardID); c != nil && c.Owner != uuid.Nil && !c.IsToken() {
-		g.bumpPlayerTally(c.Owner, func(p *PlayerTurnTally) { p.CardsToGraveyard++ })
+		creature := c.IsCreature() && ev.OldZone != ZoneGraveyard
+		g.bumpPlayerTally(c.Owner, func(p *PlayerTurnTally) {
+			p.CardsToGraveyard++
+			if creature {
+				p.CreatureCardsToGraveyard++
+			}
+		})
 	}
 }
 

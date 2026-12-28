@@ -40,12 +40,14 @@ func init() {
 			},
 			Key:        label,
 			AtBatchEnd: effects.ThatMuchDamage(),
+			Build:      effects.BuildPinnedToEventTarget(label),
 			Effect: func(g *game.Game, item *game.StackItem) error {
-				id := item.Trigger.Event.Target
-				if !effects.OnBattlefield(g, id) {
+				ctx := effects.NewContext(g, item)
+				id, here := ctx.EventTargetHere()
+				if !here {
 					return nil
 				}
-				return effects.AddCounter{Target: id, Kind: game.CounterPlusOne, N: 1}.Apply(effects.NewContext(g, item))
+				return effects.AddCounter{Target: id, Kind: game.CounterPlusOne, N: 1}.Apply(ctx)
 			},
 		}},
 	})

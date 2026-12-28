@@ -28,12 +28,10 @@ func init() {
 		Name:         "Captain Storm, Cosmium Raider",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventETB},
-			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return effects.IsArtifactEnteredUnderYourControl(ev, source, g)
-			},
-			Targets: effects.TargetPermanent("target Pirate you control", effects.YouControl(), effects.IsPirateCard()),
-			Key:     "Captain Storm — +1/+1 counter on a Pirate",
+			Watches:   []game.EventKind{game.EventETB},
+			AppliesTo: effects.AnotherArtifactEnteredUnderYourControl,
+			Targets:   effects.TargetPermanent("target Pirate you control", effects.YouControl(), effects.IsPirateCard()),
+			Key:       "Captain Storm — +1/+1 counter on a Pirate",
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {

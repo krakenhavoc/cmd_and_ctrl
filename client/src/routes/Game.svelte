@@ -2526,6 +2526,7 @@
             view?.battlefield.cards.find((c) => c.instance_id === id),
             id,
             target,
+            view,
           ),
       );
       if (!r) return;

@@ -409,7 +409,11 @@ func (g *Game) DamageShieldLabels() []string {
 			}
 			line := scopedEffectDisplayName(e)
 			if len(m.Objects) == 1 {
-				if c, ok := g.LookupCardForEffect(m.Objects[0].ID); ok && c.Name != "" && !c.FaceDown {
+				c, ok := g.LookupCardForEffect(m.Objects[0].ID)
+				if !ok {
+					c, ok = g.DamageSourceObjectLocked(m.Objects[0].ID)
+				}
+				if ok && c.Name != "" && !c.FaceDown {
 					line += " (" + c.Name + ")"
 				}
 			}

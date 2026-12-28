@@ -201,6 +201,32 @@ func TestImmerwolfKeepsTovolarAtNightByDay(t *testing.T) {
 	}
 }
 
+// A board wipe by day takes Immerwolf and the werewolf it holds at once, so
+// the werewolf is never on the battlefield free to turn over (CR 702.145f):
+// it dies as Wedding Crasher and sees every Wolf that dies with it.
+func TestImmerwolfDyingWithItsWerewolfDoesNotTurnItOver(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	g.WithWriteLock(func() { g.BecomeNightForEffect() })
+	effectstest.B12Push(g, me.ID, "Immerwolf", "Creature — Wolf", effectstest.IwImmerwolfOracle, 2, 2)
+	effectstest.B12Creature(g, me.ID, "Test Wolf", "Creature — Wolf", 2, 2)
+	id := effectstest.ImportAndCast(t, g, effectstest.DnbWerewolf(effectstest.DnbOutcast).Row(), me)
+	effectstest.MonSettle(t, g)
+	g.WithWriteLock(func() { g.BecomeDayForEffect() })
+	if effectstest.IwFace(g, id) != 1 {
+		t.Fatalf("Wedding Crasher is on face %d by day under Immerwolf, want its back", effectstest.IwFace(g, id))
+	}
+	hand, turned := me.Hand.Size(), effectstest.CountKind(g, game.EventTransform)
+	effectstest.CastCatalogSpell(t, g, "Damnation", "Sorcery", effectstest.DamnationOracle, nil)
+	effectstest.MonSettle(t, g)
+	if n := effectstest.CountKind(g, game.EventTransform) - turned; n != 0 {
+		t.Errorf("%d transforms during the wipe, want 0: the werewolf left with Immerwolf", n)
+	}
+	if n := me.Hand.Size() - hand; n != 3 {
+		t.Errorf("Wedding Crasher drew %d, want 3: itself, Immerwolf and the other Wolf died together", n)
+	}
+}
+
 // --- the cards -----------------------------------------------------------
 
 // Huntmaster: a Wolf and 2 life as it enters, the Ravager's two

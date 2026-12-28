@@ -43,7 +43,7 @@ func init() {
 			}
 			return celebrateExileNext(ctx, picks)
 		})
-	exile.Targets = effects.PerOpponentClauses(game.MaxPlayers-1, "nonland permanent", effects.Nonland())
+	exile.Targets = effects.PerOpponentClauses(game.MaxOpponents, "nonland permanent", effects.Nonland())
 	effects.Register(effects.Spec{
 		OracleID:     "d51136fa-3c13-48a5-83fd-51fe00010a4b",
 		Name:         "Celebrate the Mountain-king",

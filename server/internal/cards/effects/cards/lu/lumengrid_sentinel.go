@@ -24,9 +24,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
 				effects.Optional(
-					effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-						return effects.IsArtifactEnteredUnderYourControl(ev, source, g)
-					}, "Lumengrid Sentinel — you may tap target permanent", effects.TapEachLegalTarget),
+					effects.On(game.EventETB, effects.AnotherArtifactEnteredUnderYourControl, "Lumengrid Sentinel — you may tap target permanent", effects.TapEachLegalTarget),
 					"Lumengrid Sentinel — tap that permanent?"),
 				effects.TargetPermanent("target permanent")),
 		},

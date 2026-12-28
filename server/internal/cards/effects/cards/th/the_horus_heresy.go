@@ -32,7 +32,7 @@ func init() {
 	const name = "The Horus Heresy"
 	steal := effects.ChapterTrigger(1, effects.SagaChapterLabel(name, 1, "for each opponent, gain control of up to one target nonlegendary creature that player controls for as long as this Saga remains on the battlefield"),
 		horusHeresySteal)
-	steal.Targets = effects.PerOpponentClauses(game.MaxPlayers-1, "nonlegendary creature", effects.And(effects.Creature(), effects.Not(effects.Legendary())))
+	steal.Targets = effects.PerOpponentClauses(game.MaxOpponents, "nonlegendary creature", effects.And(effects.Creature(), effects.Not(effects.Legendary())))
 	effects.Register(effects.Spec{
 		OracleID:     "fc315174-d063-41dd-9379-11d95c5fd4ed",
 		Name:         name,

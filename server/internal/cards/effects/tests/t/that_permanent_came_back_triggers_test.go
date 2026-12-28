@@ -23,10 +23,6 @@ type subjectCase struct {
 	// left, back when it died and came back and the trigger left it alone.
 	measure    func(t *testing.T, g *game.Game, subject uuid.UUID) int
 	here, back int
-	// bypass says how the card acts without a guarded primitive. Until that
-	// changes the came-back case pins the wrong answer, `here`: a case that
-	// starts to pass fails, and loses its mark.
-	bypass string
 }
 
 func subjectAttacks(t *testing.T, g *game.Game, me, opp *game.Player, id uuid.UUID) {
@@ -99,8 +95,7 @@ var subjectCases = []subjectCase{
 			subjectAttacks(t, g, me, opp, bear)
 			return bear, me
 		},
-		measure: effectstest.DamageOn, here: 1, back: 0,
-		bypass: "DealDamage does not ask (ADR 0018)"},
+		measure: effectstest.DamageOn, here: 1, back: 0},
 	{name: "Cryoshatter", // DestroyTarget
 		setUp: func(t *testing.T, g *game.Game, me, opp *game.Player) (uuid.UUID, *game.Player) {
 			bear := pushSubject(g, opp.ID, "Bear", "Creature — Bear")
@@ -136,8 +131,7 @@ var subjectCases = []subjectCase{
 		},
 		measure: func(_ *testing.T, g *game.Game, id uuid.UUID) int {
 			return oneIf(attachedNamed(g, "Blade", id))
-		}, here: 1, back: 0,
-		bypass: "AttachForEffect takes no item"},
+		}, here: 1, back: 0},
 	{name: "Wand of Orcus", // GrantKeywordUntilEOT.Match
 		setUp: func(t *testing.T, g *game.Game, me, opp *game.Player) (uuid.UUID, *game.Player) {
 			bear := pushSubject(g, me.ID, "Bear", "Creature — Bear")
@@ -148,8 +142,7 @@ var subjectCases = []subjectCase{
 		},
 		measure: func(t *testing.T, g *game.Game, id uuid.UUID) int {
 			return oneIf(effectstest.EffectiveAbilitiesContain(t, g, id, "deathtouch"))
-		}, here: 1, back: 0,
-		bypass: "a Match closure compares the ID"},
+		}, here: 1, back: 0},
 	{name: "Fighter Class", // an ObjectRef made at resolution
 		setUp: func(t *testing.T, g *game.Game, me, opp *game.Player) (uuid.UUID, *game.Player) {
 			class := effectstest.PushClass(g, me.ID, "Fighter Class", "Enchantment — Class", "8a280ba8-6b7b-46dd-9c2b-6d0027cfff30")
@@ -166,8 +159,7 @@ var subjectCases = []subjectCase{
 		},
 		measure: func(_ *testing.T, g *game.Game, _ uuid.UUID) int {
 			return len(effectstest.BlocksAttackerRecords(g))
-		}, here: 1, back: 0,
-		bypass: "the ObjectRef is made at resolution"},
+		}, here: 1, back: 0},
 }
 
 func TestATriggerLeavesAPermanentThatDiedAndCameBackAlone(t *testing.T) {
@@ -197,13 +189,12 @@ func TestATriggerLeavesAPermanentThatDiedAndCameBackAlone(t *testing.T) {
 					}
 				}
 				got := tc.measure(t, g, subject)
-				switch {
-				case mode == stillThere && got != tc.here:
-					t.Errorf("%s: got %d, want %d", tc.name, got, tc.here)
-				case mode != stillThere && tc.bypass != "" && got != tc.here:
-					t.Errorf("%s: got %d; it no longer acts on the new object, so drop its bypass mark (%s)", tc.name, got, tc.bypass)
-				case mode != stillThere && tc.bypass == "" && got != tc.back:
-					t.Errorf("%s: got %d, want %d", tc.name, got, tc.back)
+				want := tc.back
+				if mode == stillThere {
+					want = tc.here
+				}
+				if got != want {
+					t.Errorf("%s: got %d, want %d", tc.name, got, want)
 				}
 			})
 		}

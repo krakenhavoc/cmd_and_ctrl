@@ -30,7 +30,7 @@ import (
 // No simplification.
 func init() {
 	red := effects.Targeting(effects.WheneverChaosEnsues("Ood Sphere — for each opponent, goad up to one target creature that opponent controls; until your next turn, those creatures can't become tapped unless they're being declared as attackers",
-		oodSphereRedEye), effects.PerOpponentClauses(game.MaxPlayers-1, "creature", effects.Creature()))
+		oodSphereRedEye), effects.PerOpponentClauses(game.MaxOpponents, "creature", effects.Creature()))
 	song := effects.SpellsYouCastHaveConvoke("Song of the Ood — Noncreature spells have convoke.", effects.SpellIs(effects.Noncreature()))
 	song.EveryCaster = true
 	effects.Register(effects.Spec{

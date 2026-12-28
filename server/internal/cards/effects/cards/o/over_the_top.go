@@ -27,7 +27,7 @@ import (
 // No simplification.
 func init() {
 	steps := []effects.Applier{effects.Instruction(overTheTopReveal)}
-	for i := 0; i < game.MaxPlayers; i++ {
+	for i := 0; i < game.MaxTableSeats; i++ {
 		steps = append(steps, effects.Instruction(overTheTopPut(i)))
 	}
 	effects.Register(effects.Spec{

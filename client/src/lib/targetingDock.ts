@@ -36,6 +36,7 @@ import {
   isPicked,
   legalTargetCount,
   pickedTotal,
+  walkPosition,
   type ShareScope,
   type TargetingMode,
   type TargetingState,
@@ -189,9 +190,8 @@ export function targetingDetail(
   // #3817: which of a batch of the same trigger this prompt answers.
   const batch = view ? batchPosition(view, state.choiceID) : null;
   if (batch) parts.push(`trigger ${batch.index} of ${batch.total}`);
-  if (!state.choiceID && state.steps.length > 1) {
-    parts.push(`step ${state.step + 1} of ${state.steps.length}`);
-  }
+  const at = walkPosition(state);
+  if (!state.choiceID && at.total > 1) parts.push(`step ${at.index} of ${at.total}`);
   const count = legalTargetCount(state);
   if (count >= 0) parts.push(isCardSetPick(state) ? `${count} to choose from` : `${count} legal`);
   // #1559: the clause's rule over the chosen set. Candidates that would

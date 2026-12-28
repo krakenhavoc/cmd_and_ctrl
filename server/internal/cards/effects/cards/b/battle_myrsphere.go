@@ -41,7 +41,7 @@ func init() {
 						Reason: "Battle Myrsphere — reveal until a battle card",
 					}.Apply(effects.NewContext(g, item))
 				}),
-			effects.WheneverThisAttacks("Battle Myrsphere — you may tap X untapped battles you control", battleMyrsphereAttack),
+			effects.AboutEventTarget(effects.WheneverThisAttacks("Battle Myrsphere — you may tap X untapped battles you control", battleMyrsphereAttack)),
 		},
 	})
 }
@@ -67,6 +67,7 @@ func battleMyrsphereAttack(g *game.Game, item *game.StackItem) error {
 		LiveZone: game.ZoneBattlefield,
 		ThenKey:  battleMyrspherePick,
 		Asked:    game.NewAskedItem(item),
+		Carry:    effects.NewContext(g, item).CarryEventTarget(),
 	})
 	return nil
 }
@@ -93,7 +94,7 @@ var battleMyrspherePick = effects.AskedPick("choose-cards/battle-myrsphere-tap",
 	if err := (effects.BoostUntilEOT{Target: item.SourceCardID, Power: x, Label: "Battle Myrsphere — +X/+0"}).Apply(ctx); err != nil {
 		return err
 	}
-	attacked := item.Trigger.Event.Target
+	attacked := ctx.CarriedEventTarget(r.Carry)
 	if g.PlayerByIDForEffect(attacked) == nil && !effects.OnBattlefield(g, attacked) {
 		return nil
 	}

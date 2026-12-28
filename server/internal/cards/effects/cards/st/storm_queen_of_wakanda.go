@@ -73,7 +73,7 @@ func stormFlyerAttacksYou(ev game.Event, source *game.Card, _ game.Characteristi
 func stormDamageFlyer(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
 	attacker := item.Trigger.Event.CardID
-	if !effects.OnBattlefield(g, attacker) {
+	if !ctx.TriggerSubjectHere(attacker) {
 		return nil
 	}
 	return effects.DealDamage{Source: ctx.Source(), Target: attacker, Amount: effects.SourcePowerNow(ctx)}.Apply(ctx)

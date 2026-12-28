@@ -30,7 +30,7 @@ func init() {
 		Name:         "Gorbag of Minas Morgul",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.AboutEventSource(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if !effects.CombatDamageToPlayerBy(ev, source.Controller, g) {
 					return false
 				}
@@ -42,7 +42,7 @@ func init() {
 						Question: "Gorbag of Minas Morgul — sacrifice it?",
 						Then:     gorbagSacrificeAnswer,
 					}.Apply(effects.NewContext(g, item))
-				}),
+				})),
 		},
 	})
 }
@@ -51,8 +51,8 @@ var gorbagSacrificeAnswer = effects.MayYes("confirm/gorbag-sacrifice", func(ctx 
 	if ctx.Item == nil || ctx.Item.Trigger == nil {
 		return nil
 	}
-	target := ctx.Item.Trigger.Event.Source
-	if !ctx.YouStillControl(target) {
+	target, here := ctx.EventSourceHere()
+	if !here || !ctx.YouStillControl(target) {
 		return nil
 	}
 	return effects.SacrificePermanent{Target: target, ThenTail: ctx.Tail(gorbagSacrificed)}.Apply(ctx)

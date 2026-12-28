@@ -90,7 +90,7 @@ func soulbondPairThis(g *game.Game, item *game.StackItem) error {
 // pair the creature that entered with the soulbond creature.
 func soulbondPairEntered(g *game.Game, item *game.StackItem) error {
 	entered := item.Trigger.Event.CardID
-	if !g.CanPairForEffect(item.Controller, item.SourceCardID, entered) {
+	if !NewContext(g, item).TriggerSubjectHere(entered) || !g.CanPairForEffect(item.Controller, item.SourceCardID, entered) {
 		return nil
 	}
 	return soulbondAsk(g, item, "Soulbond — pair "+soulbondName(g, entered)+" with "+soulbondName(g, item.SourceCardID)+"?",

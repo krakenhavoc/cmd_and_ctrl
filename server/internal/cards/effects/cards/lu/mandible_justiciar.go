@@ -25,9 +25,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"lifelink"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return effects.IsArtifactEnteredUnderYourControl(ev, source, g)
-			}, "Mandible Justiciar — gets +1/+1 until end of turn",
+			effects.On(game.EventETB, effects.AnotherArtifactEnteredUnderYourControl, "Mandible Justiciar — gets +1/+1 until end of turn",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					if ctx.IsNewSourceObject(ctx.Source()) || !effects.OnBattlefield(g, ctx.Source()) {

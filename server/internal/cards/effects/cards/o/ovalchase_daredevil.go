@@ -20,9 +20,7 @@ import (
 //
 // No simplification.
 func init() {
-	t := effects.Optional(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-		return effects.IsArtifactEnteredUnderYourControl(ev, source, g)
-	}, "Ovalchase Daredevil — you may return this card from your graveyard to your hand", effects.ReturnThisCardFromYourGraveyardToYourHand),
+	t := effects.Optional(effects.On(game.EventETB, effects.AnotherArtifactEnteredUnderYourControl, "Ovalchase Daredevil — you may return this card from your graveyard to your hand", effects.ReturnThisCardFromYourGraveyardToYourHand),
 		"Ovalchase Daredevil — return this card from your graveyard to your hand?")
 	t.Zones = []game.ZoneKind{game.ZoneGraveyard}
 	effects.Register(effects.Spec{

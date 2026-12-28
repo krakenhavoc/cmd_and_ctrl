@@ -31,7 +31,7 @@ func init() {
 		ReadsManaSpent: game.ReadsOwnPayment,
 		// ADR 0126 §6: one permanent per opponent, not a sweep.
 		Purpose: game.Purpose{Answers: game.AnswerRemove},
-		Targets: effects.PerOpponentClauses(game.MaxPlayers-1, "permanent with an even mana value",
+		Targets: effects.PerOpponentClauses(game.MaxOpponents, "permanent with an even mana value",
 			func(_ *game.Game, _ uuid.UUID, c game.Card) bool { return c.ManaValue()%2 == 0 }),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(effects.ExileEachLegalCardTarget),

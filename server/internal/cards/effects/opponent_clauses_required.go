@@ -33,7 +33,7 @@ func ForNthPlayer(n int, spec *game.TargetSpec) *game.TargetSpec {
 // target makes the spell uncastable (CR 601.2c).
 func PerOpponentRequiredClauses(noun string, what ...CardPredicate) *game.TargetSpec {
 	var out []*game.TargetSpec
-	for n := 1; n <= game.MaxPlayers-1; n++ {
+	for n := 1; n <= game.MaxOpponents; n++ {
 		out = append(out, ForNthOpponent(n, TargetPermanent(
 			"target "+noun+" controlled by the "+NthOpponentWords[n]+" opponent after you in turn order", what...)))
 	}

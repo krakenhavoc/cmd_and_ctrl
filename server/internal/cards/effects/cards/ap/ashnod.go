@@ -26,8 +26,9 @@ func init() {
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B13CreatureDealtDamageToYou(ev, source, g)
 			},
-			Key:    "Ashnod — destroy the creature that damaged you",
-			Effect: effects.DestroyTheCreatureThatDealtTheDamage,
+			Key:                  "Ashnod — destroy the creature that damaged you",
+			Effect:               effects.DestroyTheCreatureThatDealtTheDamage,
+			SubjectIsEventSource: true,
 		}},
 	})
 }

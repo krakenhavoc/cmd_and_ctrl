@@ -39,7 +39,7 @@ func OwnedByNthOpponent(n int) CardPredicate {
 // re-check asks whether the card is still in THAT player's graveyard.
 func PerOpponentGraveyardClauses(noun string, what ...CardPredicate) *game.TargetSpec {
 	var out []*game.TargetSpec
-	for n := 1; n <= game.MaxPlayers-1; n++ {
+	for n := 1; n <= game.MaxOpponents; n++ {
 		out = append(out, TargetCardInGraveyard("up to one target "+noun+" from the graveyard of the "+NthOpponentWords[n]+" opponent after you in turn order",
 			append([]CardPredicate{OwnedByNthOpponent(n)}, what...)...).WithCount(0, 1))
 	}

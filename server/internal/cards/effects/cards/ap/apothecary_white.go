@@ -26,7 +26,7 @@ func init() {
 			effects.OncePerBatch(effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return effects.AttackDeclaredByYou(ev, source.Controller)
 			}, "Apothecary White — create a Food for each player being attacked", func(g *game.Game, item *game.StackItem) error {
-				return effects.CreateToken{Controller: item.Controller, Template: effects.FoodToken(), N: apothecaryWhitePlayersAttacked(g, item.Controller)}.Apply(effects.NewContext(g, item))
+				return effects.CreateToken{Controller: item.Controller, Template: effects.FoodToken(), N: len(effects.PlayersBeingAttacked(g, uuid.Nil))}.Apply(effects.NewContext(g, item))
 			})),
 		},
 		Activated: []effects.ActivatedAbility{{
@@ -39,18 +39,4 @@ func init() {
 			},
 		}},
 	})
-}
-
-func apothecaryWhitePlayersAttacked(g *game.Game, controller uuid.UUID) int {
-	seen := map[uuid.UUID]bool{}
-	for _, id := range effects.B13AttackingCreaturesYouControl(g, controller) {
-		c, ok := g.LookupCardForEffect(id)
-		if !ok {
-			continue
-		}
-		if defender := g.DefendingPlayerForAttackForEffect(c.AttackingTarget); defender != uuid.Nil {
-			seen[defender] = true
-		}
-	}
-	return len(seen)
 }

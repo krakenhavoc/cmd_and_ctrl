@@ -32,7 +32,7 @@ func init() {
 	enters := effects.Targeting(
 		effects.WhenThisEnters("Enigma Thief — for each opponent, return up to one target nonland permanent that player controls to its owner's hand",
 			enigmaThiefBounce),
-		effects.PerOpponentClauses(game.MaxPlayers-1, "nonland permanent", effects.Nonland()))
+		effects.PerOpponentClauses(game.MaxOpponents, "nonland permanent", effects.Nonland()))
 	effects.Register(effects.Spec{
 		OracleID:         "d39a1e12-bb6b-4e7a-96a4-5dab98084716",
 		Name:             "Enigma Thief",

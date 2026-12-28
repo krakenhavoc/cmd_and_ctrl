@@ -13,7 +13,8 @@ import (
 //
 // The list is one clause per possible opponent, each bound to the
 // opponent in a fixed place in turn order after the chooser: their 1st,
-// 2nd or 3rd opponent, a teammate not counted (CR 102.3). A clause for an
+// 2nd, up to MaxOpponents-th opponent, a teammate not counted (CR 102.3).
+// A clause for an
 // opponent this table does not have (a two-player game has only a 1st) offers
 // nothing, and every clause is "up to one", so the spell is always
 // castable and takes what it can. Binding the pick to its opponent is
@@ -43,19 +44,16 @@ func ControlledByNthPlayer(n int) CardPredicate {
 	}
 }
 
-var NthOpponentWords = [...]string{"", "first", "second", "third"}
+// NthOpponentWords is the ordinal of the n-th (1-based) opponent or other
+// player after the chooser, one for every other seat of the largest table.
+var NthOpponentWords = [game.MaxTableSeats]string{"", "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth"}
 
-// perOpponentClauses is `count` clauses (at most MaxPlayers-1), the
+// PerOpponentClauses is `count` clauses (at most MaxOpponents), the
 // n-th matching `what` among permanents the n-th opponent controls,
 // each "up to one". The required form, one exact pick per opponent, is
-// perOpponentRequiredClauses.
+// PerOpponentRequiredClauses.
 func PerOpponentClauses(count int, noun string, what ...CardPredicate) *game.TargetSpec {
-	if count < 1 {
-		count = 1
-	}
-	if count > game.MaxPlayers-1 {
-		count = game.MaxPlayers - 1
-	}
+	count = min(max(count, 1), game.MaxOpponents)
 	var out []*game.TargetSpec
 	for n := 1; n <= count; n++ {
 		spec := TargetPermanent("target "+noun+" controlled by the "+NthOpponentWords[n]+" opponent after you in turn order",
@@ -63,4 +61,14 @@ func PerOpponentClauses(count int, noun string, what ...CardPredicate) *game.Tar
 		out = append(out, spec)
 	}
 	return Clauses(out[0], out[1:]...)
+}
+
+// PerOpponentPurposes is `purpose` for each clause of a
+// PerOpponentClauses(game.MaxOpponents, …) statement.
+func PerOpponentPurposes(purpose func(slot int) game.TargetPurpose) []game.TargetPurpose {
+	out := make([]game.TargetPurpose, game.MaxOpponents)
+	for slot := range out {
+		out[slot] = purpose(slot)
+	}
+	return out
 }

@@ -28,8 +28,9 @@ func init() {
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B13CreatureDealtDamageToYou(ev, source, g)
 			},
-			Key:    "No Mercy — destroy the creature that damaged you",
-			Effect: effects.DestroyTheCreatureThatDealtTheDamage,
+			Key:                  "No Mercy — destroy the creature that damaged you",
+			Effect:               effects.DestroyTheCreatureThatDealtTheDamage,
+			SubjectIsEventSource: true,
 		}},
 	})
 }

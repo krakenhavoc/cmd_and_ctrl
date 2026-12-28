@@ -84,7 +84,7 @@ func kitesailLarcenistClauses() *game.TargetSpec {
 	yours := effects.Another(effects.TargetPermanent("up to one other target artifact or creature you control",
 		effects.YouControl(), artifactOrCreature)).WithCount(0, 1)
 	var rest []*game.TargetSpec
-	for n := 1; n < game.MaxPlayers; n++ {
+	for n := 1; n < game.MaxTableSeats; n++ {
 		rest = append(rest, effects.TargetPermanent(
 			"up to one target artifact or creature controlled by the "+effects.NthOpponentWords[n]+" player after you in turn order",
 			effects.ControlledByNthPlayer(n), artifactOrCreature).WithCount(0, 1))

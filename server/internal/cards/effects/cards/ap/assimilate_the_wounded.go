@@ -34,7 +34,7 @@ import (
 // No simplification.
 func init() {
 	var clauses []*game.TargetSpec
-	for n := 1; n <= game.MaxPlayers-1; n++ {
+	for n := 1; n <= game.MaxOpponents; n++ {
 		clauses = append(clauses, effects.TargetCardInGraveyard(
 			"up to one target creature card in the graveyard of the "+effects.NthOpponentWords[n]+" opponent after you in turn order that was put there from the battlefield this turn",
 			effects.OwnedByNthOpponent(n), effects.Creature(), effects.PutThereFromTheBattlefieldThisTurn).WithCount(0, 1))

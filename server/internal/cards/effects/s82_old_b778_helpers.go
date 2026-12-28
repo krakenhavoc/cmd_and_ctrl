@@ -33,13 +33,14 @@ func S82OldB778CreaturesCantBeTargetedBySpells(label string) game.StaticAbility 
 // of combat": the listed creatures that are still on the battlefield phase out
 // together. A registered key (ADR 0041 phase 3).
 var s82OldB778PhaseOutListedBody = game.SimpleDelayedBody("s82-old-b778/phase-out-listed", func(g *game.Game, item *game.StackItem) error {
+	ctx := NewContext(g, item)
 	var ids []uuid.UUID
 	for _, t := range item.Targets {
-		if t.Kind == game.TargetCard && OnBattlefield(g, t.ID) {
+		if t.Kind == game.TargetCard && ctx.PinnedHere(t.ID) {
 			ids = append(ids, t.ID)
 		}
 	}
-	return PhaseOut{Targets: ids}.Apply(NewContext(g, item))
+	return PhaseOut{Targets: ids}.Apply(ctx)
 })
 
 // S82OldB778PhaseOutTheAttackerAtEndOfCombat is Teferi's Veil's body: the
@@ -47,15 +48,18 @@ var s82OldB778PhaseOutListedBody = game.SimpleDelayedBody("s82-old-b778/phase-ou
 // combat's end of combat step (CR 511.2).
 func S82OldB778PhaseOutTheAttackerAtEndOfCombat(label string) Effect {
 	return func(g *game.Game, item *game.StackItem) error {
-		if item.Trigger == nil || item.Trigger.Event.CardID == uuid.Nil {
+		ctx := NewContext(g, item)
+		attacker := ctx.Trigger().Event.CardID
+		if !ctx.TriggerSubjectHere(attacker) {
 			return nil
 		}
 		return ScheduleDelayedTrigger{
-			At:    game.StepEndCombat,
-			Label: label,
-			Cards: []uuid.UUID{item.Trigger.Event.CardID},
-			Body:  s82OldB778PhaseOutListedBody,
-		}.Apply(NewContext(g, item))
+			At:     game.StepEndCombat,
+			Label:  label,
+			Cards:  []uuid.UUID{attacker},
+			Body:   s82OldB778PhaseOutListedBody,
+			Params: ctx.PinnedToSubject(game.EffectParams{}),
+		}.Apply(ctx)
 	}
 }
 
