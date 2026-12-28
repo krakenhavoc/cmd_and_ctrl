@@ -139,21 +139,9 @@ func (st *state) livingOpponentIDs() []string {
 // reanimation spell, an escape's or a return's pick), stackGraveyardPick
 // plus the card's mana value. Zero when none is.
 func (st *state) stackAimsAtGraveyard(s *protocol.PlayerView) float64 {
-	gy := map[string]*protocol.CardView{}
-	for j := range s.Graveyard.Cards {
-		gy[s.Graveyard.Cards[j].InstanceID] = &s.Graveyard.Cards[j]
-	}
 	var v float64
-	for i := range st.view.StackItems {
-		it := &st.view.StackItems[i]
-		if it.Controller == st.me {
-			continue
-		}
-		for _, t := range it.Targets {
-			if c := gy[t.ID]; c != nil {
-				v += stackGraveyardPick + float64(manaValue(c.ManaCost, 0))
-			}
-		}
+	for j := range s.Graveyard.Cards {
+		v += st.stackAimsAtCard(&s.Graveyard.Cards[j])
 	}
 	return v
 }
