@@ -645,7 +645,8 @@ type PurposeView struct {
 	// FiresSubtype narrows a "you_cast" row to spells of a subtype (a
 	// creature type, or an Aura) and a "creature_attacks" row to attacking
 	// creatures of it (#8385): Deeproot Waters "Merfolk", Sanctum Seeker
-	// "Vampire". Not an amount: Priced ignores it.
+	// "Vampire". On a death_payoff row, the creatures whose death fires it
+	// (#9281). Not an amount: Priced ignores it.
 	FiresSubtype string `json:"fires_subtype,omitempty"`
 	// Manifests is the cards one firing manifests from the top of the
 	// controller's library, each a face-down 2/2 (#7331, CR 701.40a).
