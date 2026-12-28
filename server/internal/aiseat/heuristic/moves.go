@@ -1074,6 +1074,8 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				// #9043 (activated_sweep_net.go): a partial wipe at half of
 				// the whole wipe's price.
 				v -= p.activatedSweepExcess(st, ps, cp.XValue)
+				// #8946 (energy_x_draw.go): an energy X draw past the hand's room.
+				v -= p.energyXDrawWaste(st, row, cp.XValue)
 				// #7632 (searched_land_drop.go): a landcycling's land is
 				// this turn's drop. Only a declared one: Knight of the
 				// Reliquary's row declares `lands` and `tutors` for one land.
