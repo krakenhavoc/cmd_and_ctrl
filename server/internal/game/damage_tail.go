@@ -415,7 +415,16 @@ func (g *Game) effectDamageTailLocked(kind damageTailKind, sourceID uuid.UUID, o
 		// keyword. A named OBJECT is a permanent the caller means, never
 		// a spell, so obj skips this.
 		if obj == nil {
-			if card, item, ok := g.stackSpellLocked(sourceID); ok && item != nil {
+			card, item, ok := g.stackSpellLocked(sourceID)
+			if !ok {
+				if card, item, ok = g.departedSpellSourceLocked(sourceID); ok {
+					if ch := SourceCharacteristicsX(&card, item.XValue); ch != nil {
+						ch.SourceIsSpell = true
+						t.sourceLKI = ch
+					}
+				}
+			}
+			if ok && item != nil {
 				tr := damageSourceTraitsOfCard(&card)
 				// CR 702.47a: a spliced card's abilities are the spell's, so a
 				// spliced lifelink is the spell's lifelink (CR 702.15d).
@@ -481,6 +490,29 @@ func (g *Game) departedDamageSourceLocked(sourceID uuid.UUID, obj *ObjectRef) (P
 		return PermanentInfo{}, false
 	}
 	return last, true
+}
+
+// departedSpellSourceLocked is the last-known record of the SPELL a damage
+// source names once that spell has left the stack without resolving (CR
+// 608.2h): Sorcerer Class's "that spell deals damage to each opponent" after
+// the spell was countered still gains its lifelink. Like
+// departedDamageSourceLocked it answers only while the card has not moved
+// since. An ability of that very card, wherever the card is now, is not the
+// spell's damage and reads nothing here.
+//
+// Caller must hold g.mu.
+func (g *Game) departedSpellSourceLocked(sourceID uuid.UUID) (Card, *StackItem, bool) {
+	if r := g.resolving; r != nil && r.item != nil && r.item.SourceCardID == sourceID {
+		return Card{}, nil, false
+	}
+	card, item, ok := g.lastKnownSpellLocked(sourceID)
+	if !ok {
+		return Card{}, nil, false
+	}
+	if now := g.cardObjectEpochLocked(sourceID); now != -1 && now != card.ObjectEpoch+1 {
+		return Card{}, nil, false
+	}
+	return card, item, true
 }
 
 // damageSourceLKILocked snapshots the damage source's
