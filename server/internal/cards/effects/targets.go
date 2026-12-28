@@ -207,9 +207,17 @@ func Colorless() CardPredicate {
 
 // --- stat predicates ---------------------------------------------
 
-// PowerLE passes when the creature's current power is ≤ n.
+// PowerLE passes when the creature's current power is ≤ n. A creature
+// CARD in a graveyard (Vesperlark) is read with its own characteristic-
+// defining ability applied (CR 208.2a), so a `*` power is what its text
+// says there and not 0.
 func PowerLE(n int) CardPredicate {
-	return func(_ *game.Game, _ uuid.UUID, c game.Card) bool { return c.CurrentPower() <= n }
+	return func(g *game.Game, _ uuid.UUID, c game.Card) bool {
+		if g == nil {
+			return c.CurrentPower() <= n
+		}
+		return g.PowerAnywhereForEffect(c) <= n
+	}
 }
 
 // PowerGE passes when the creature's current power is ≥ n.
@@ -1247,7 +1255,12 @@ func Distinct(spec *game.TargetSpec) *game.TargetSpec {
 
 // ToughnessLE passes when the creature's current toughness is ≤ n —
 // Endangered Armodon's "a creature with toughness 2 or less" (ADR 0107
-// §1). The sibling of ToughnessGE, read the same way.
+// §1). The sibling of PowerLE, read the same way.
 func ToughnessLE(n int) CardPredicate {
-	return func(_ *game.Game, _ uuid.UUID, c game.Card) bool { return c.CurrentToughness() <= n }
+	return func(g *game.Game, _ uuid.UUID, c game.Card) bool {
+		if g == nil {
+			return c.CurrentToughness() <= n
+		}
+		return g.ToughnessAnywhereForEffect(c) <= n
+	}
 }

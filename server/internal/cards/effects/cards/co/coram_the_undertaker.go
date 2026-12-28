@@ -14,8 +14,9 @@ import (
 //	 among cards in graveyards that were put there from libraries this
 //	 turn."
 //
-// The first line is a layer 7c pump read off every graveyard, as printed
-// characteristics (a card in a graveyard has no layers applied).
+// The first line is a layer 7c pump read off every graveyard. No layers
+// apply to a card there except its own * (CR 208.2a), which
+// ReadsCardSizeOffBattlefield keeps current.
 //
 // The third line is two STANDING graveyard permissions (ADR 0066), derived
 // off the battlefield on every query, so they end the moment Coram leaves:
@@ -42,7 +43,7 @@ func init() {
 		OracleID:     "51c511c0-783a-456d-a7e2-959f6e8ddfc8",
 		Name:         "Coram, the Undertaker",
 		Completeness: effects.CompletenessFull,
-		Static: []game.StaticAbility{{
+		Static: []game.StaticAbility{effects.ReadsCardSizeOffBattlefield(game.StaticAbility{
 			Layer:     game.Layer7PT,
 			SubLayer:  game.SubLayer7C_Modify,
 			Label:     "Coram gets +X/+0, where X is the greatest power among creature cards in all graveyards.",
@@ -59,7 +60,7 @@ func init() {
 				}
 				c.Power += best
 			},
-		}},
+		})},
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverThisAttacks("Coram, the Undertaker — each player mills a card",
 				func(g *game.Game, item *game.StackItem) error {

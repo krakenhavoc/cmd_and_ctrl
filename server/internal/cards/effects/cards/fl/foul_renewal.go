@@ -13,7 +13,7 @@ import (
 //	 creature gets -X/-X until end of turn, where X is the toughness of the card
 //	 returned this way."
 //
-// X is the toughness the card has in the graveyard (its printed value, CR 400.7)
+// X is the toughness the card has in the graveyard (a * by its own ability, CR 208.2a)
 // and only counts when the card really reached the hand: with the first target
 // gone nothing is returned and the second target gets -0/-0. The two targets are
 // separate clauses (CR 115.1); the creature may be any creature, the returned
@@ -38,7 +38,7 @@ func foulRenewalResolve(_ *game.StackItem, ctx *effects.Context) error {
 	x := 0
 	if t, ok := ctx.ClauseTarget(0); ok && t.Kind == game.TargetCard {
 		if card, found := ctx.Game.LookupCardForEffect(t.ID); found {
-			toughness := card.Toughness
+			toughness := ctx.Game.ToughnessAnywhereForEffect(card)
 			if err := (effects.ReturnFromGraveyard{Target: t.ID, Dest: game.ZoneHand}).Apply(ctx); err != nil {
 				return err
 			}

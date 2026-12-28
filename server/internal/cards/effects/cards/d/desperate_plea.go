@@ -50,7 +50,7 @@ func desperatePleaReturn(_ *game.StackItem, ctx *effects.Context, occ int) error
 		return nil
 	}
 	c, ok := ctx.Game.LookupCardForEffect(t.ID)
-	if !ok || c.PowerForComparison() > sacrificed.Power {
+	if !ok || ctx.Game.PowerAnywhereForEffect(c) > sacrificed.Power {
 		return nil
 	}
 	return effects.ReturnFromGraveyard{Target: t.ID, Dest: game.ZoneBattlefield}.Apply(ctx)

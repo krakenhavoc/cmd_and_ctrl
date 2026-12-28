@@ -1,7 +1,6 @@
 package game
 
 import (
-	"slices"
 	"sort"
 
 	"github.com/google/uuid"
@@ -588,6 +587,11 @@ func (g *Game) applyEntryCountersLocked(cardID uuid.UUID, counters map[string]in
 		if n > 0 && g.entryRefusesCounterLocked(ev, cardID, name) {
 			continue
 		}
+		// #4193, #9033: a planeswalker with a printed loyalty takes these
+		// with it, in one placement (extraEntryLoyaltyLocked).
+		if name == CounterLoyalty && ev != nil && g.stampsStartingLoyaltyLocked(cardID) {
+			continue
+		}
 		kinds = append(kinds, name)
 	}
 	if len(kinds) == 0 {
@@ -607,21 +611,30 @@ func (g *Game) applyEntryCountersLocked(cardID uuid.UUID, counters map[string]in
 	if c, ok := g.LookupCardForEffect(cardID); ok {
 		placer = c.Controller
 	}
-	// #4193, CR 306.5b: a planeswalker's printed loyalty is itself an
-	// "enters with" clause (CR 614.1c), so a walker given loyalty
-	// counters as it enters ("an additional loyalty counter",
-	// Semester's End) enters with those AND its printed loyalty. The
-	// stamp's already-has-loyalty guard would read the entry's counters
-	// as the starting loyalty and place nothing, so the stamp goes
-	// first here and the one fireETBHookLocked runs later finds it
-	// done. A walker with no printed loyalty (Jeska, Thrice Reborn,
-	// whose counters are all "enters with") stamps nothing, as before.
-	if slices.Contains(kinds, CounterLoyalty) && counters[CounterLoyalty] > 0 {
-		if c, ok := g.battlefieldCardLocked(cardID); ok {
-			g.stampStartingLoyaltyLocked(cardID, catalogKeyOf(c))
-		}
-	}
 	for _, name := range kinds {
 		_ = g.AddCounterByForEffect(placer, cardID, name, counters[name])
 	}
+}
+
+// extraEntryLoyaltyLocked is the loyalty counters a planeswalker with a
+// printed loyalty enters with besides it: "an additional loyalty counter"
+// (Semester's End, Spark Double). The printed loyalty is itself an "enters
+// with" clause (CR 306.5b, CR 614.1c), so the permanent enters with both at
+// once and the starting-loyalty stamp places them as one event: Doubling
+// Season doubles the sum and Pir, Imaginative Rascal adds one to it, not one
+// to each part. applyEntryCountersLocked leaves them for the stamp, which is
+// asked with the same `ev` right after the landing is announced. A walker
+// with no printed loyalty (Jeska, Thrice Reborn) is not stamped, and gets
+// them from applyEntryCountersLocked as any other counter.
+//
+// Caller must hold g.mu.
+func (g *Game) extraEntryLoyaltyLocked(ev *ReplacementEvent, cardID uuid.UUID) int {
+	if ev == nil {
+		return 0
+	}
+	n := ev.EntersWithCounters[CounterLoyalty]
+	if n <= 0 || g.entryRefusesCounterLocked(ev, cardID, CounterLoyalty) {
+		return 0
+	}
+	return n
 }

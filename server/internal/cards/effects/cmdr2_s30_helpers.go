@@ -18,9 +18,7 @@ func Cmdr2S30CreatureCardsIn(g *game.Game, player uuid.UUID) (count, greatestPow
 			continue
 		}
 		count++
-		if c.Power > greatestPower {
-			greatestPower = c.Power
-		}
+		greatestPower = max(greatestPower, g.PowerAnywhereForEffect(c)) // a `*` too (CR 208.2a)
 	}
 	return count, greatestPower
 }

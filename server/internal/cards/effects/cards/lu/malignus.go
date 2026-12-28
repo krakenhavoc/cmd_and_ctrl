@@ -13,7 +13,7 @@ import (
 //	 Damage that would be dealt by this creature can't be prevented."
 //
 // The first line is a layer 7a characteristic-defining ability (CR
-// 604.3), read on every layer pass, so it moves with the life totals;
+// 604.3) that moves with the life totals (DependsOnLifeTotal);
 // an opponent who has left the game has no life total to count. A
 // negative highest total makes it 0/0 — half of a negative number
 // rounded up is never above zero. The second line is Excruciator's
@@ -26,9 +26,10 @@ func init() {
 		Name:         "Malignus",
 		Completeness: effects.CompletenessFull,
 		Static: []game.StaticAbility{{
-			Label:    "Power and toughness are each equal to half the highest life total among your opponents, rounded up.",
-			Layer:    game.Layer7PT,
-			SubLayer: game.SubLayer7A_CDA,
+			Label:              "Power and toughness are each equal to half the highest life total among your opponents, rounded up.",
+			Layer:              game.Layer7PT,
+			SubLayer:           game.SubLayer7A_CDA,
+			DependsOnLifeTotal: true,
 			AppliesTo: func(target *game.Card, _ *game.Game, source *game.Card) bool {
 				return target.InstanceID == source.InstanceID
 			},

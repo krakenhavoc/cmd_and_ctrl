@@ -103,9 +103,10 @@ var midnightClockAfterTuck = effects.RegisterThenSteps("then-steps/midnight-cloc
 		return ctx.Game.DrawNForEffect(ctx.Controller(), 7)
 	}),
 	effects.Instruction(func(ctx *effects.Context) error {
-		if clock := ctx.Item.SourceCardID; ctx.Game.Battlefield.Contains(clock) {
-			return ctx.Game.ExileCardForEffect(clock)
+		// A Clock that left and came back is a new object (CR 400.7).
+		if !effects.SourceIsStillThisPermanent(ctx.Game, ctx.Item) {
+			return nil
 		}
-		return nil
+		return ctx.Game.ExileCardForEffect(ctx.Item.SourceCardID)
 	}),
 )

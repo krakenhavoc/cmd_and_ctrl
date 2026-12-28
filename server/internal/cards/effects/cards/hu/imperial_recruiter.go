@@ -14,9 +14,9 @@ import (
 //
 // A tutor with a power ceiling, which in this deck means it finds
 // Ragavan, Marauding Mako, Siren Stormtamer or the commander. The
-// power check reads the printed value: a card in the library has no
-// battlefield characteristics for the layer engine to modify, so
-// there's nothing else it could mean.
+// power check reads the card in the library: its printed power, or what
+// its own ability says for a `*` (CR 208.2a), so Serra Avatar at 40 life
+// is not found.
 //
 // The ETB is a triggered ability and uses the stack (#578). It used to
 // run from the direct AsEnters hook, which gave nobody a response
@@ -32,7 +32,7 @@ func init() {
 				return effects.SearchLibrary{
 					Player: item.Controller,
 					Predicate: func(c game.Card) bool {
-						return c.IsCreature() && c.Power <= 2
+						return c.IsCreature() && g.PowerAnywhereForEffect(c) <= 2
 					},
 					Dest:    game.ZoneHand,
 					Limit:   1,

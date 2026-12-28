@@ -32,8 +32,8 @@ func init() {
 					if len(ids) == 0 {
 						return nil
 					}
-					big := func(_ *game.Game, _ uuid.UUID, c game.Card) bool {
-						return c.IsCreature() && c.PowerForComparison() >= 5
+					big := func(g *game.Game, _ uuid.UUID, c game.Card) bool {
+						return c.IsCreature() && g.PowerAnywhereForEffect(c) >= 5
 					}
 					if c, ok := g.LookupCardForEffect(ids[0]); ok && big(g, player, c) {
 						return effects.TakeFromLibraryToHand{

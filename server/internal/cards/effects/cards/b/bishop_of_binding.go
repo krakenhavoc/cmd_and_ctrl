@@ -16,7 +16,7 @@ import (
 // The enters trigger is Banisher Priest's exile, linked to the Bishop (CR 607.2a:
 // the card lands in exile with Card.ExiledWith naming this object). The attack
 // trigger reads the power of the card exiled with this object as it resolves
-// (the card's own printed power in exile); with nothing exiled, or the Bishop
+// (its power in exile, a * by its own ability, CR 208.2a); with nothing exiled, or the Bishop
 // having left and returned as a new object (CR 400.7), X is 0. The Vampire
 // target may be the Bishop itself or any Vampire.
 //
@@ -61,7 +61,7 @@ func bishopOfBindingPump(g *game.Game, item *game.StackItem) error {
 	}
 	x := 0
 	for _, c := range g.ExiledWithForEffect(game.PermissionCardRef(ref)) {
-		x += c.Power
+		x += g.PowerAnywhereForEffect(*c)
 	}
 	if x <= 0 {
 		return nil
