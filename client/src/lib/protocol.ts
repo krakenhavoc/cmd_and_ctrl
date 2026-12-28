@@ -459,6 +459,8 @@ export interface SideboardingView {
   // stands, which only the chooser's frame carries.
   chooser_seat: number;
   play_first?: boolean;
+  /** How many choices the server has taken in this window; the chooser's frame only. Absent at 0. */
+  play_first_choices?: number;
   deck_min: number;
   sideboard_max: number;
   /** The sideboard has no size limit and `sideboard_max` is not read (a limited table, CR 100.4b). */

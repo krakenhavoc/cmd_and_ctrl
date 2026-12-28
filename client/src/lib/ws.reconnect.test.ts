@@ -812,8 +812,9 @@ describe("an action the socket died with", () => {
     const pass = client.sendAction("pass_priority", "p-1", undefined, "why", 7)!;
     const pref = client.sendAction("set_auto_answers", "p-1", { rules: [] })!;
     const deck = client.sendAction("set_match_deck", "p-1", { main: [] })!;
+    const first = client.sendAction("choose_play_first", "p-1", { play_first: false })!;
     reconnect(socket).emit("message", snap(7));
-    expect([...get(client.droppedFrames)!]).toEqual([pass, pref, deck]);
+    expect([...get(client.droppedFrames)!]).toEqual([pass, pref, deck, first]);
     expect(get(client.lastError)).toBeNull();
     client.disconnect();
   });

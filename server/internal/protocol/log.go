@@ -2061,6 +2061,8 @@ func projectEvent(ev game.Event, seatOf func(uuid.UUID) int, turn *int, step *st
 		base.CardID = uuidStringOrEmpty(ev.CardID)
 		// S8-16: the seats of a game several players won at once.
 		base.Seats = append([]int(nil), ev.Seats...)
+		// #9378: who conceded a match between its games.
+		base.setTarget(ev.Target, seatOf)
 		return base, true
 
 	case game.EventWinPrevented:
@@ -3646,6 +3648,13 @@ func renderLogTextOf(e *LogEvent, cardName, targetName string) string {
 				return fmt.Sprintf("%s won the game (%s)", actor, cardName)
 			}
 			return fmt.Sprintf("%s won the game", actor)
+		case game.OutcomeCauseMatchConceded:
+			// #9378: no game was in play. A log from before the entry
+			// named the conceder has no target.
+			if e.TargetSeat != nil {
+				return fmt.Sprintf("%s won the match: %s conceded it", actor, target)
+			}
+			return fmt.Sprintf("%s won the match: their opponent conceded it", actor)
 		}
 		if e.Cause == game.OutcomeCauseStarEnemiesOut {
 			// ADR 0252 §3: both of the winner's enemies have left.

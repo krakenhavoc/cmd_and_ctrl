@@ -77,6 +77,21 @@ export function lastGameText(match: MatchView, seats: readonly Seat[]): string {
 }
 
 /**
+ * Why the player in `viewerSeat` chooses who plays first (CR 103.1): they
+ * lost the last game, or it was a draw and the choice is still theirs.
+ */
+export function chooserReason(match: MatchView, viewerSeat: number): string {
+  const last = match.games?.at(-1);
+  if (!last) return "You choose.";
+  if (last.winner_seat === undefined) {
+    return "The last game was a draw, so the choice stays with you.";
+  }
+  return last.winner_seat === viewerSeat
+    ? "You won the last game, and you choose."
+    : "You lost the last game, so you choose.";
+}
+
+/**
  * The game-over banner's words for a finished match, after the winner's
  * name: "wins the match 2–1." With no winner, the whole sentence.
  */

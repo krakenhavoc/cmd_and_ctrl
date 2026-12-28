@@ -1378,6 +1378,12 @@ stays), or one whose replay does not hold the frame from before the seat
 left: that seat gets its commanders if its final board names them, and no
 deck hash.
 
+Version 4 (#9373; no migration) makes every older record stale, so **run
+it once more on each host after the release that brings it**. It gives a
+draw to both players of a drawn match, and to the players who went out
+together at the end of a drawn game, who until then had a loss. A game
+whose replay is gone keeps its old record.
+
 Migration 0022 (ADR 0162, Discord DM notifications) adds the
 `notification_prefs` table: each person's three notification switches
 and when Discord last refused a DM to them. An older binary refuses the
