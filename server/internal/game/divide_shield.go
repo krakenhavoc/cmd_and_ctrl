@@ -69,6 +69,15 @@ import (
 // shares are spent as the events land, copy on write, so an undo rewinds
 // them, and dropped as the instance ends.
 //
+// SEVERAL SHIELDS (#9708). They are divided one after another, and each is
+// offered what the divisions before it left: "each 1 damage that would be
+// dealt … is prevented" (CR 615.7) once, so a shield spent on damage
+// another shield already took would be wasted. An event with nothing left
+// is not offered, and a shield with nothing left to choose is divided
+// without asking (settledDivision). Two shields may still share one event.
+// An event fewer of the shields can meet is offered first, so the engine's
+// order spends a shield where no other could.
+//
 // THE AMOUNTS. The events are offered at the amounts they are opened
 // with, before any other replacement has applied to them: a doubler the
 // affected player applies first may make an event larger than its share,
@@ -489,6 +498,8 @@ func (g *Game) shieldDivisionNeedsLocked(evs []*ReplacementEvent) []divideNeed {
 		return nil
 	}
 	var needs []divideNeed
+	type hit struct{ source, target uuid.UUID }
+	met := map[hit]int{}
 	for i := range g.ScopedEffects {
 		e := g.ScopedEffects[i]
 		if e.Seq == 0 {
@@ -525,6 +536,7 @@ func (g *Game) shieldDivisionNeedsLocked(evs []*ReplacementEvent) []divideNeed {
 					continue
 				}
 				entries = append(entries, g.divideShieldEntryLocked(ev))
+				met[hit{ev.DamageSource, ev.DamageTarget}]++
 			}
 			if len(entries) < 2 || total <= charge {
 				continue
@@ -542,7 +554,58 @@ func (g *Game) shieldDivisionNeedsLocked(evs []*ReplacementEvent) []divideNeed {
 			})
 		}
 	}
-	return append(needs, g.budgetedStaticNeedsLocked(evs, inst)...)
+	needs = append(needs, g.budgetedStaticNeedsLocked(evs, inst)...)
+	for _, n := range needs {
+		slices.SortStableFunc(n.entries, func(a, b DivideShieldEntry) int {
+			return met[hit{a.Source, a.Target}] - met[hit{b.Source, b.Target}]
+		})
+	}
+	return needs
+}
+
+// divideNeedLeftLocked is the need's events less the shares the instance's
+// other divisions have taken, without the events nothing is left of.
+//
+// Caller must hold g.mu.
+func (g *Game) divideNeedLeftLocked(n divideNeed) []DivideShieldEntry {
+	var left []DivideShieldEntry
+	for _, en := range n.entries {
+		for _, d := range g.shieldDivisions {
+			if d.Instance == n.inst && d.Source == en.Source && d.Target == en.Target {
+				en.Amount -= d.Amount
+			}
+		}
+		if en.Amount > 0 {
+			left = append(left, en)
+		}
+	}
+	return left
+}
+
+// settledDivision is the division of a need whose player has nothing to
+// choose: one event is left, or the charge covers all that is. What the
+// events left don't use goes to the others, up to their opening amounts, so
+// it still serves if one of them turns out larger than its share (THE
+// AMOUNTS). ok is false when the player has to be asked.
+func settledDivision(n divideNeed, left []DivideShieldEntry) (dist map[uuid.UUID]int, ok bool) {
+	total := 0
+	for _, en := range left {
+		total += en.Amount
+	}
+	if len(left) > 1 && total > n.charge {
+		return nil, false
+	}
+	dist = DefaultShieldDivision(&DivideShieldPrompt{Charge: n.charge, Entries: left})
+	spare := n.charge
+	for _, give := range dist {
+		spare -= give
+	}
+	for _, en := range n.entries {
+		more := min(spare, en.Amount-dist[en.ID])
+		dist[en.ID] += more
+		spare -= more
+	}
+	return dist, true
 }
 
 // divideShieldEntryLocked describes one event for the prompt.
@@ -653,8 +716,9 @@ type DivideShieldPrompt struct {
 	// divide, the total the answer's shares must reach.
 	Label  string
 	Charge int
-	// Entries are the damage events the shield meets, in the order they
-	// were opened: one per source and recipient.
+	// Entries are the damage events the shield meets, one per source and
+	// recipient, at what the shields divided before it left of them. In the
+	// order they were opened, those that fewer shields meet first (#9708).
 	Entries []DivideShieldEntry
 
 	seq  int64
@@ -689,7 +753,8 @@ type DivideShieldEntry struct {
 }
 
 // askShieldDivisionsLocked asks the first need's protected player to
-// divide it, and so on down the list, then lands `land`. With no need
+// divide what the divisions before it left, and so on down the list, then
+// lands `land`. A need with nothing to choose is not asked. With no need
 // left, `land` lands at once. A chooser who cannot be asked (gone from the
 // game) gets the engine's order (DefaultShieldDivision), so the damage
 // still lands. The prompt carries the needs after it and `land` as data
@@ -708,6 +773,13 @@ func (g *Game) askShieldDivisionsLocked(needs []divideNeed, land divideShieldLan
 			static: n.static, staticEpoch: n.staticEpoch,
 			rest: rest, land: land,
 		}
+		left := g.divideNeedLeftLocked(n)
+		if dist, ok := settledDivision(n, left); ok {
+			g.writeShieldDivisionLocked(prompt, dist)
+			needs = rest
+			continue
+		}
+		prompt.Entries = left
 		if who := g.playerByIDLocked(n.chooser); who == nil || who.Eliminated {
 			g.writeShieldDivisionLocked(prompt, DefaultShieldDivision(prompt))
 			needs = rest
@@ -726,8 +798,8 @@ func (g *Game) askShieldDivisionsLocked(needs []divideNeed, land divideShieldLan
 	return g.landDivisionLocked(land)
 }
 
-// DefaultShieldDivision is the engine's order: each event in the order it
-// was opened takes all it can until the charge is gone. Always a legal
+// DefaultShieldDivision is the engine's order: each event in the order the
+// prompt lists it takes all it can until the charge is gone. Always a legal
 // answer.
 func DefaultShieldDivision(p *DivideShieldPrompt) map[uuid.UUID]int {
 	if p == nil {
