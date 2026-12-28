@@ -169,6 +169,13 @@ type GeneralConfig struct {
 	// permanents and found Stitcher's Supplier. On in DefaultConfig; off
 	// in BaselineConfig.
 	XSearchWaits bool
+	// XSpellWaits holds, in the bot's own turn, any mana X spell cast for
+	// an X that next turn's X is at least twice plus three, when that X
+	// is priced at twice this one (x_spell_wait.go, #9775). Off, Epic
+	// Experiment went for X=1 after X=6 was on offer the same turn. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:XSpellWaits`.
+	XSpellWaits bool
 	// PriceReplacedValue prices an offer against what it replaces: a free cast
 	// at X=0 against the card in hand, a dredge for lands against the draw
 	// with the hand full of them, a new imprint against the old one
@@ -700,6 +707,8 @@ func generalDefaults(c *GeneralConfig) {
 	c.UnsupportedCasts = true
 	// #8076: a Zenith waits for a much bigger X.
 	c.XSearchWaits = true
+	// #9775: and any X spell for a much more valuable X.
+	c.XSpellWaits = true
 	// #7119: an offer is weighed against what it replaces.
 	c.PriceReplacedValue = true
 	c.ImprintNeedsItsExile = true
@@ -840,6 +849,7 @@ func generalBaseline(c *GeneralConfig) {
 	c.BenefitsNoThreat = false
 	c.UnsupportedCasts = false
 	c.XSearchWaits = false
+	c.XSpellWaits = false
 	c.PriceReplacedValue = false
 	c.ImprintNeedsItsExile = false
 	c.PriceFreeActivations = false
