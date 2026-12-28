@@ -19,18 +19,19 @@ func starRemovalPolicy(on bool) *heuristic.Policy {
 }
 
 const (
-	killAlly  = "Cast Doom Blade targeting Knight of the White Orchid"
-	killEnemy = "Cast Doom Blade targeting Viscera Seer"
+	killAlly  = "Cast Wild Slash targeting Knight of the White Orchid"
+	killEnemy = "Cast Wild Slash targeting Viscera Seer"
 )
 
-// starRemovalInput is seed 12500402's turn-2 pick, with a Doom Blade in
-// place of Wild Slash: the bot on seat 0 (enemies 2 and 3) can kill its
-// ally's (seat 1) Knight of the White Orchid, a 2/2 first striker, or its
-// enemy's (seat 2) Viscera Seer, a 1/1.
+// starRemovalInput is seed 12500402's turn-2 pick: the bot on seat 0
+// (enemies 2 and 3) can aim Wild Slash's 2 damage at its ally's (seat 1)
+// Knight of the White Orchid, a 2/2 first striker, or at its enemy's
+// (seat 2) Viscera Seer, a 1/1.
 func starRemovalInput(t *testing.T, seats []protocol.PlayerView) aiseat.Input {
 	t.Helper()
-	kill := spell(cardID(30), 0, "Doom Blade", "{1}{B}")
-	kill.Purpose = &protocol.PurposeView{Answers: &[]string{"remove"}}
+	kill := spell(cardID(30), 0, "Wild Slash", "{R}")
+	kill.Colors = []string{"R"}
+	kill.Purpose = targetEntries(protocol.TargetPurposeView{Slot: 0, Damage: 2})
 	seats[0].Hand = protocol.ZoneView{Kind: "hand", Count: 1, Cards: []protocol.CardView{kill}}
 	knight := creature(cardID(1), 1, "Knight of the White Orchid", 2, 2, keywords("first strike"))
 	seer := creature(cardID(2), 2, "Viscera Seer", 1, 1)
