@@ -87,8 +87,9 @@ func (p *Policy) pumpAttackGain(st *state, c *protocol.CardView, pump *protocol.
 			continue
 		}
 		declared, declaredPower := declaredAgainst(st, o.ID, p.cfg.FocusNeedsValue)
-		if c.AttackingTarget == o.ID {
-			// declaredAgainst counts c itself once it is attacking.
+		if c.AttackingTarget == o.ID && (!p.cfg.FocusNeedsValue || combatPower(c) > 0) {
+			// declaredAgainst counts c itself once it is attacking, but
+			// with FocusNeedsValue no attacker without power (#9421).
 			declared--
 			declaredPower -= combatPower(c)
 		}
