@@ -739,3 +739,35 @@ func TestEmperorLeavesTheBattlefieldLooksBack(t *testing.T) {
 		}
 	})
 }
+
+// CR 801.7a (#8523) for a control change: "If a trigger event includes an
+// object moving out of or into a player's range of influence, use the game
+// state before or after the event as appropriate." A permanent's own
+// control-change trigger ("when you gain control of ~ from another
+// player", "when you lose control of ~") is placed with the player it is
+// about, so it triggers though the other player is out of that player's
+// range. A watcher that sees another permanent change hands still needs
+// both players in range (CR 801.7: the event happens entirely within it).
+func TestEmperorControlChangeLooksBeforeOrAfter(t *testing.T) {
+	g := newEmperorGame(t)
+	gainer, loser, near := g.Seats[0], g.Seats[3], g.Seats[5]
+	g.WithWriteLock(func() {
+		if g.WithinInfluenceLocked(gainer.ID, loser.ID) || g.WithinInfluenceLocked(loser.ID, gainer.ID) {
+			t.Fatal("seats 0 and 3 are in each other's range; the test needs them apart")
+		}
+		if !g.WithinInfluenceLocked(near.ID, gainer.ID) || g.WithinInfluenceLocked(near.ID, loser.ID) {
+			t.Fatal("seat 5 should reach seat 0 and not seat 3")
+		}
+	})
+	moved := Card{InstanceID: uuid.New(), Name: "Risky Move", TypeLine: "Enchantment", Owner: loser.ID, Controller: gainer.ID}
+	changed := Event{Kind: EventControlChanged, Actor: gainer.ID, Target: loser.ID, CardID: moved.InstanceID}
+	watcher := Card{InstanceID: uuid.New(), Owner: near.ID, Controller: near.ID}
+	g.WithWriteLock(func() {
+		if !g.triggerEventInInfluenceLocked(changed, moved) {
+			t.Error("the permanent's own control-change trigger doesn't trigger, though it came under its new controller")
+		}
+		if g.triggerEventInInfluenceLocked(changed, watcher) {
+			t.Error("a watcher triggers on a control change whose losing player is outside its range")
+		}
+	})
+}
