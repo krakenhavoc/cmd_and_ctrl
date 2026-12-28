@@ -81,6 +81,10 @@ func (p *Policy) holdsRemovalUnless(st *state, m legal.Move, fights func(id stri
 		// held for, and that turn's swing kills the bot.
 		return false
 	}
+	if p.undoesExile(st, m) {
+		// #9449 (undone_exiles.go): the exile it undoes is on the stack now.
+		return false
+	}
 	if p.answersGraveyardKill(st, m) {
 		// #6767 (stack_graveyard_kill.go): it kills the bot otherwise.
 		return false

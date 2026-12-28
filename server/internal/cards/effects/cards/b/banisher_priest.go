@@ -23,9 +23,9 @@ func init() {
 		Name:         "Banisher Priest",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Banisher Priest — exile target creature an opponent controls until this creature leaves the battlefield",
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Banisher Priest — exile target creature an opponent controls until this creature leaves the battlefield",
 				effects.ExileChosenTargetUntilThisLeaves("Banisher Priest — the exiled creature returns when Banisher Priest leaves the battlefield")),
-				effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())),
+				effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())), game.Purpose{ExilesUntilLeaves: true}),
 		},
 	})
 }

@@ -27,7 +27,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters(label, func(g *game.Game, item *game.StackItem) error {
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters(label, func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				for _, t := range ctx.LegalTargets() {
 					if t.Kind != game.TargetCard {
@@ -46,7 +46,7 @@ func init() {
 				}
 				return nil
 			}),
-				effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())),
+				effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())), game.Purpose{ExilesUntilLeaves: true}),
 		},
 	})
 }

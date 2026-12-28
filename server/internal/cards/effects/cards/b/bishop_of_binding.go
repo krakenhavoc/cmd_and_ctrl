@@ -29,7 +29,7 @@ func init() {
 		Name:         "Bishop of Binding",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters(exileLabel, func(g *game.Game, item *game.StackItem) error {
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters(exileLabel, func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				id, ok := effects.B16FirstLegalTargetCard(ctx)
 				if !ok {
@@ -41,7 +41,7 @@ func init() {
 					Linked:     true,
 					Label:      "Bishop of Binding — the exiled creature returns when Bishop of Binding leaves the battlefield",
 				}.Apply(ctx)
-			}), effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())),
+			}), effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())), game.Purpose{ExilesUntilLeaves: true}),
 			effects.Targeting(effects.On(game.EventAttack, effects.Self, pumpLabel, bishopOfBindingPump),
 				effects.TargetCreature("target Vampire", effects.HasSubtype("Vampire"))),
 		},

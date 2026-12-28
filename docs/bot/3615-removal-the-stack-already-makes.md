@@ -78,3 +78,24 @@ yielded for every permanent took Swan Song over Rapid Hybridization at
 its own Prosperous Thief and lost that deal in both seatings.
 `heuristic-salvageoveranswer` turns it off in the arena;
 `BaselineConfig` leaves it off.
+
+So is a pending exile that ends when its source leaves
+(`Config.CreditUndoneExiles`, `undone_exiles.go`, #9449). Bronzebeak
+Foragers' trigger exiles "until this creature leaves the battlefield" and
+exiles nothing once the Foragers has left, so removal at the Foragers saves
+what the trigger targets. A cast or an activation that takes the source off
+the battlefield adds the loss of each permanent it saves, the bot's and its
+teammate's, priced as a salvage prices one, and held removal goes for it.
+The bot's commander is not read as lost while such a move on offer clears
+`InstantThreshold`; an ordinary creature's salvage competes with it on
+price. The row declares `ExilesUntilLeaves`, which
+`TestUntilExilesDeclareIt` (`cards/coverage`) holds the catalog to. Oblivion
+Ring's two triggers don't declare it: its exile happens anyway, and for
+good. Nothing is credited when the source would survive (indestructible, a
+shield, a free save, too little damage), when the item is countered or its
+source already doomed, or for a permanent something else takes too. In seed
+13690302, round 4, the bot cast Pongify at its own Omo instead of at the
+Foragers exiling her
+([measurement](../bot-measurements/9449-removal-undoes-a-pending-exile.md)).
+`heuristic-without:CreditUndoneExiles` turns it off, and `BaselineConfig`
+leaves it off.

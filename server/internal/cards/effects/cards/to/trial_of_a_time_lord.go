@@ -42,9 +42,9 @@ func init() {
 	chapters := make([]game.TriggeredAbility, 0, 4)
 	for n := 1; n <= 3; n++ {
 		label := trialOfATimeLordExileLabel(n)
-		chapters = append(chapters, effects.ChapterTriggerTargeting(n, label,
+		chapters = append(chapters, effects.TriggerWithPurpose(effects.ChapterTriggerTargeting(n, label,
 			effects.TargetCreature("target nontoken creature an opponent controls", effects.Not(effects.IsTokenPredicate()), effects.OpponentControls()),
-			effects.ExileChosenTargetUntilThisLeaves(name+" — returns when the Saga leaves the battlefield")))
+			effects.ExileChosenTargetUntilThisLeaves(name+" — returns when the Saga leaves the battlefield")), game.Purpose{ExilesUntilLeaves: true}))
 	}
 	chapters = append(chapters, effects.ChapterTrigger(4, effects.SagaChapterLabel(name, 4, "each player votes for innocent or guilty"),
 		func(g *game.Game, item *game.StackItem) error {

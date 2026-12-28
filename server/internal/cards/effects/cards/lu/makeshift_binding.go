@@ -27,10 +27,10 @@ func init() {
 		Name:         "Makeshift Binding",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Makeshift Binding — exile target creature an opponent controls until this enchantment leaves the battlefield; you gain 2 life",
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Makeshift Binding — exile target creature an opponent controls until this enchantment leaves the battlefield; you gain 2 life",
 				effects.ExileChosenTargetUntilThisLeavesThenGainLife(
 					"Makeshift Binding — the exiled creature returns when Makeshift Binding leaves the battlefield", 2)),
-				effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())),
+				effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())), game.Purpose{ExilesUntilLeaves: true}),
 		},
 	})
 }

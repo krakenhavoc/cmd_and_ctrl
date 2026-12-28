@@ -24,9 +24,9 @@ func init() {
 		Name:         "Suspension Field",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.Targeting(effects.WhenThisEnters("Suspension Field — you may exile target creature with toughness 3 or greater until this enchantment leaves the battlefield",
+			effects.Optional(effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Suspension Field — you may exile target creature with toughness 3 or greater until this enchantment leaves the battlefield",
 				effects.ExileChosenTargetUntilThisLeaves("Suspension Field — the exiled card returns when Suspension Field leaves the battlefield")),
-				effects.TargetCreature("target creature with toughness 3 or greater", effects.ToughnessGE(3))),
+				effects.TargetCreature("target creature with toughness 3 or greater", effects.ToughnessGE(3))), game.Purpose{ExilesUntilLeaves: true}),
 				"Suspension Field — exile the target creature until this enchantment leaves the battlefield?"),
 		},
 	})

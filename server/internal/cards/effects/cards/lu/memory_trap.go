@@ -28,6 +28,7 @@ func init() {
 				AppliesTo: effects.Self,
 				Targets:   effects.TargetPermanent("target nonland permanent an opponent controls", effects.And(effects.Nonland(), effects.OpponentControls())),
 				Key:       memoryTrapExileLabel,
+				Purpose:   game.Purpose{ExilesUntilLeaves: true},
 				Effect:    effects.ExileChosenTargetUntilThisLeaves("Memory Trap — the exiled card returns when Memory Trap leaves the battlefield"),
 			},
 			effects.UntilThisLeavesLegacyReturn("Memory Trap — return the exiled card", memoryTrapExileLabel),

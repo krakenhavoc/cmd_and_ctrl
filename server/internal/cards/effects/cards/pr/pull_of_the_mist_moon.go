@@ -34,9 +34,9 @@ var pullOfTheMistMoonPick = effects.Gap7ChooseInHand("choose-cards/gap7-f120-pul
 	})
 
 func pullOfTheMistMoonExile(label string) game.TriggeredAbility {
-	return effects.Targeting(effects.WhenThisEnters(label,
+	return effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters(label,
 		effects.ExileChosenTargetUntilThisLeaves(label)),
-		effects.TargetPermanent("target nonland permanent an opponent controls", effects.Nonland(), effects.OpponentControls()))
+		effects.TargetPermanent("target nonland permanent an opponent controls", effects.Nonland(), effects.OpponentControls())), game.Purpose{ExilesUntilLeaves: true})
 }
 
 func init() {

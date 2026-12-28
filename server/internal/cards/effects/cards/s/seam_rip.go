@@ -26,9 +26,9 @@ func init() {
 		Name:         "Seam Rip",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Seam Rip — exile target nonland permanent an opponent controls with mana value 2 or less until this enchantment leaves the battlefield",
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Seam Rip — exile target nonland permanent an opponent controls with mana value 2 or less until this enchantment leaves the battlefield",
 				effects.ExileChosenTargetUntilThisLeaves("Seam Rip — the exiled card returns when Seam Rip leaves the battlefield")),
-				effects.TargetPermanent("target nonland permanent an opponent controls with mana value 2 or less", effects.Nonland(), effects.OpponentControls(), effects.ManaValueLE(2))),
+				effects.TargetPermanent("target nonland permanent an opponent controls with mana value 2 or less", effects.Nonland(), effects.OpponentControls(), effects.ManaValueLE(2))), game.Purpose{ExilesUntilLeaves: true}),
 		},
 	})
 }

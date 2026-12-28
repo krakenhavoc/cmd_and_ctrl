@@ -145,6 +145,11 @@ func (p *Policy) salvagesDoomed(st *state, c *protocol.CardView) bool {
 			// its commander.
 			return false
 		}
+		if c.IsCommander && c.Owner == st.me && p.undoOnOffer(st, it) {
+			// #9449 (undone_exiles.go): and so does removing the source of
+			// an exile that ends when it leaves.
+			return false
+		}
 	}
 	return true
 }
@@ -180,10 +185,7 @@ func (p *Policy) ownRemovalReturnValue(st *state, t targetRef, e *protocol.Targe
 		}
 		return v, true
 	}
-	loss := st.permanentValue(untappedLoss(p.cfg, c))
-	if c.IsCommander && c.Owner == st.me {
-		loss = min(loss, 2*st.w.CommanderTax+p.cfg.DamageToOpponent*float64(max(c.Power, 0)))
-	}
+	loss := p.ownLossValue(st, c)
 	r := *e.Returns
 	if !isCreature(c) || c.IsCommander {
 		r.CreatureTokens, r.FaceDown = 0, 0

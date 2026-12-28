@@ -25,6 +25,7 @@ func init() {
 	exile := effects.OnAny([]game.EventKind{game.EventETB, game.EventBeginPrecombatMain}, effects.ThisEntersOrYourFirstMain,
 		"Crack in Time — exile target creature an opponent controls until this enchantment leaves the battlefield",
 		effects.ExileChosenTargetUntilThisLeaves("Crack in Time — the exiled creature returns when Crack in Time leaves the battlefield"))
+	exile.Purpose.ExilesUntilLeaves = true
 	exile.Targets = effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())
 	effects.Register(effects.Spec{
 		OracleID:     "a3099143-0146-435f-8d29-cd364aefbc2b",

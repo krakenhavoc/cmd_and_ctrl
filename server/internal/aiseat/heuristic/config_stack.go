@@ -201,6 +201,14 @@ type StackConfig struct {
 	// to Exile went at the creature the Leonin was already exiling. Needs
 	// PriceStackRemoval and AbilitiesOnStack.
 	StackActivatedRemoval bool
+	// CreditUndoneExiles adds, to removal at the source of an opponent's
+	// pending "exile … until this leaves the battlefield", what that keeps
+	// of the bot's side, lets held removal go for it, and reads the bot's
+	// commander as not lost while such a move is on offer
+	// (undone_exiles.go, #9449): Pongify at Bronzebeak Foragers, not at the
+	// Omo its trigger exiles. On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-without:CreditUndoneExiles`.
+	CreditUndoneExiles bool
 	// MateCombatRemoval has PendingCombatRemoval read a teammate's pending
 	// Labyrinth of Skophos too (combat_removal_pending.go, #9574). Changes
 	// nothing without a teammate. On in DefaultConfig; off in
@@ -344,6 +352,7 @@ func stackDefaults(c *StackConfig) {
 	c.StackDoomReadsEachExile = true
 	// #9574: and an activated destroy or exile, and a teammate's Labyrinth.
 	c.StackActivatedRemoval = true
+	c.CreditUndoneExiles = true
 	c.MateCombatRemoval = true
 	// #7963: a permanent its own upkeep trigger sacrifices.
 	c.StackSelfSacrifice = true
@@ -411,6 +420,7 @@ func stackBaseline(c *StackConfig) {
 	c.StackDestroyRows = false
 	c.StackDoomReadsEachExile = false
 	c.StackActivatedRemoval = false
+	c.CreditUndoneExiles = false
 	c.MateCombatRemoval = false
 	c.StackSelfSacrifice = false
 	c.DoomSkipsCounteredSpells = false

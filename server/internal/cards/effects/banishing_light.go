@@ -34,6 +34,7 @@ func ExileUntilThisLeavesTriggers(name string) []game.TriggeredAbility {
 			AppliesTo: Self,
 			Targets:   TargetPermanent("target nonland permanent an opponent controls", And(Nonland(), OpponentControls())),
 			Key:       exileLabel,
+			Purpose:   game.Purpose{ExilesUntilLeaves: true},
 			Effect:    ExileChosenTargetUntilThisLeaves(name + " — the exiled card returns when " + name + " leaves the battlefield"),
 		},
 		UntilThisLeavesLegacyReturn(name+" — return the exiled card", exileLabel),

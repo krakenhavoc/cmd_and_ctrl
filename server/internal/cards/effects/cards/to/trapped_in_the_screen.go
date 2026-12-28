@@ -30,10 +30,10 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Ward(effects.WardMana("{2}"), "Trapped in the Screen — ward {2}"),
-			effects.Targeting(effects.WhenThisEnters("Trapped in the Screen — exile target artifact, creature, or enchantment an opponent controls until this enchantment leaves the battlefield",
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Trapped in the Screen — exile target artifact, creature, or enchantment an opponent controls until this enchantment leaves the battlefield",
 				effects.ExileChosenTargetUntilThisLeaves("Trapped in the Screen — the exiled card returns when Trapped in the Screen leaves the battlefield")),
 				effects.TargetPermanent("target artifact, creature, or enchantment an opponent controls",
-					effects.Or(effects.Artifact(), effects.Creature(), effects.Enchantment()), effects.OpponentControls())),
+					effects.Or(effects.Artifact(), effects.Creature(), effects.Enchantment()), effects.OpponentControls())), game.Purpose{ExilesUntilLeaves: true}),
 		},
 	})
 }

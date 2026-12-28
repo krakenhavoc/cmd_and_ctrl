@@ -38,7 +38,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters(exileLabel, func(g *game.Game, item *game.StackItem) error {
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters(exileLabel, func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				id, ok := effects.B16FirstLegalTargetCard(ctx)
 				if !ok {
@@ -47,7 +47,7 @@ func init() {
 				return effects.ExileUntil{Target: id, ThisLeaves: true, Linked: true,
 					Label: "Phantom Steed — the exiled card returns when Phantom Steed leaves the battlefield"}.Apply(ctx)
 			}),
-				effects.Another(effects.TargetCreature("another target creature you control", effects.YouControl()))),
+				effects.Another(effects.TargetCreature("another target creature you control", effects.YouControl()))), game.Purpose{ExilesUntilLeaves: true}),
 			effects.WheneverThisAttacks("Phantom Steed — create a tapped and attacking token that's a copy of the exiled card, except it's an Illusion in addition to its other types",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)

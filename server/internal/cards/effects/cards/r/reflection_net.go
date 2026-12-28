@@ -36,7 +36,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			effects.TriggerWithPurpose(effects.Targeting(
 				effects.WhenThisEnters(reflectionNetExileKey, func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					for _, t := range ctx.LegalTargets() {
@@ -51,7 +51,7 @@ func init() {
 					}
 					return nil
 				}),
-				effects.TargetCreature("target creature")),
+				effects.TargetCreature("target creature")), game.Purpose{ExilesUntilLeaves: true}),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:        "{2}: Target creature you control becomes a copy of a creature card exiled with Reflection Net. Activate only as a sorcery and only once.",

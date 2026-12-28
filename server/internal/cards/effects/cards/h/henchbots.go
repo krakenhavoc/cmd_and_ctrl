@@ -28,6 +28,7 @@ func init() {
 			AppliesTo: effects.Self,
 			Targets:   effects.TargetCreature("target tapped creature an opponent controls", effects.TappedPermanent(), effects.OpponentControls()),
 			Key:       "Henchbots — exile target tapped creature an opponent controls until this creature leaves the battlefield",
+			Purpose:   game.Purpose{ExilesUntilLeaves: true},
 			Effect: effects.ExileChosenTargetUntilThisLeaves(
 				"Henchbots — the exiled creature returns when Henchbots leaves the battlefield"),
 		}},
