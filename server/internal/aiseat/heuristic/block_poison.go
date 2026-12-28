@@ -135,6 +135,10 @@ func (p *Policy) spareKillValue(st *state, atk *protocol.CardView, have, gang []
 	if hand == 0 || st.openManaOf(atk.Controller) == 0 {
 		return 0
 	}
+	// block_spare_kill_commander.go: not by spending my commander.
+	if p.spareKillTakesCommander(st, atk, have, gang) {
+		return 0
+	}
 	return p.cfg.BlockTrickShare * p.tradeKillValue(st, atk)
 }
 
