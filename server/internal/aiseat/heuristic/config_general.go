@@ -91,6 +91,14 @@ type GeneralConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:DrawPunishersCountTheStep`.
 	DrawPunishersCountTheStep bool
+	// TeamLastChance reads an opposing Two-Headed Giant team as the one
+	// opponent left in DeadAnywayAttacks and DoomedKeepsNothing (#9575,
+	// team_last_chance.go): one attack at the team's shared life (CR
+	// 805.10a, 810.9), and one swing back that adds the teammate's
+	// declared attackers. It needs TeamCoordination and does nothing
+	// without a teammate. On in DefaultConfig; off in BaselineConfig and
+	// the arena's `heuristic-without:TeamLastChance`.
+	TeamLastChance bool
 	// EmperorAware plays an Emperor table (ADR 0250, #8523, emperor.go):
 	// an emperor's strength and threat count EmperorWeight times, since
 	// a team wins and loses with its emperor (CR 809.5a–b); and an
@@ -712,6 +720,7 @@ func generalDefaults(c *GeneralConfig) {
 	c.TeamRace = true
 	c.SharedTurnNext = true
 	c.DrawPunishersCountTheStep = true
+	c.TeamLastChance = true
 	c.EmperorAware = true
 	c.StarAware = true
 	// #8523: and a wipe is priced by what its range reaches.
@@ -844,6 +853,7 @@ func generalBaseline(c *GeneralConfig) {
 	c.TeamRace = false
 	c.SharedTurnNext = false
 	c.DrawPunishersCountTheStep = false
+	c.TeamLastChance = false
 	c.EmperorAware = false
 	c.StarAware = false
 	c.EmperorSweepRange = false
