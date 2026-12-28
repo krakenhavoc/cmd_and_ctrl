@@ -91,6 +91,10 @@ func (g *Game) DrawCard(playerID uuid.UUID) error {
 	if g.State != StateActive {
 		return ErrGameNotActive
 	}
+	// #9501: a player who has left the game only watches it.
+	if p := g.playerByIDLocked(playerID); p != nil && p.Eliminated {
+		return ErrPlayerEliminated
+	}
 	if g.Turn.Step == StepDraw && g.IsActiveTeamPlayerLocked(playerID) {
 		return nil
 	}
@@ -11149,8 +11153,12 @@ func (g *Game) UntapAll(playerID uuid.UUID) error {
 	if g.State != StateActive {
 		return ErrGameNotActive
 	}
-	if g.playerByIDLocked(playerID) == nil {
+	p := g.playerByIDLocked(playerID)
+	if p == nil {
 		return ErrPlayerNotFound
+	}
+	if p.Eliminated {
+		return ErrPlayerEliminated
 	}
 	if g.Turn.Step == StepUntap && g.IsActiveTeamPlayerLocked(playerID) {
 		return nil
@@ -13189,6 +13197,9 @@ func (g *Game) Mulligan(playerID uuid.UUID, newHandSize int) error {
 		// taking mulligans", its 2026-11-30 amendment).
 		return ErrDealPending
 	}
+	if p := g.playerByIDLocked(playerID); p != nil && p.Eliminated {
+		return ErrPlayerEliminated
+	}
 	if newHandSize < 0 {
 		return ErrInvalidParam
 	}
@@ -13307,6 +13318,9 @@ func (g *Game) ShuffleLibrary(playerID uuid.UUID) error {
 	p := g.playerByIDLocked(playerID)
 	if p == nil {
 		return ErrPlayerNotFound
+	}
+	if p.Eliminated {
+		return ErrPlayerEliminated
 	}
 	g.shuffleLibraryLocked(p, ShuffleByAction)
 	// #1335: a plain shuffle is always the player's own library.

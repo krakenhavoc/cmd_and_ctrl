@@ -23,7 +23,8 @@ export interface GameMenuOptions {
   // vote launcher and Concede. False for a spectator or an unseated
   // admin, whose menu is life history, the table and navigation only.
   seated: boolean;
-  // Concede is drawn disabled, not hidden, once it means nothing.
+  // Concede is drawn disabled, not hidden, once it means nothing. The
+  // sandbox tools and the vote launcher are hidden (#9501).
   eliminated?: boolean;
   // False where no seat has a commander (ADR 0222 slice 1): the Table
   // settings tooltip then leaves commander damage out. Absent is true.

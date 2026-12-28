@@ -112,6 +112,9 @@
   let optionsText = $state("yes, no");
   const voteProblem = $derived(voteOptionsProblem(optionsText));
 
+  // #9501: a player who is out of the game only watches it, so nothing here
+  // acts for their seat. The server refuses it too.
+  const mayAct = $derived(props.sandbox !== false && props.eliminated !== true);
   const cannotConcede = $derived(props.eliminated === true || props.gameEnded === true);
 
   function items(): HTMLElement[] {
@@ -303,7 +306,7 @@
       onkeydown={onMenuKey}
     >
       {#if props.seated}
-        {#if props.sandbox !== false}
+        {#if mayAct}
           <div class="menu-h">Sandbox</div>
           <button class="mi" role="menuitem" onclick={via(props.onDraw)} title={props.drawTitle}>
             <Icon name="draw" size={15} /> Draw a card
@@ -458,7 +461,7 @@
           <Icon name="spark" size={15} /> Spawn a card or token…
         </button>
       {/if}
-      {#if props.seated && !props.voteOpen && props.sandbox !== false}
+      {#if props.seated && !props.voteOpen && mayAct}
         <!-- The vote launcher, out of the board's top-left corner (ADR
              0111 inventory, "Vote launcher"). An open vote is the dock's
              own request, so this stands down while one is open. -->

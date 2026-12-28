@@ -73,18 +73,19 @@ const (
 // them).
 //
 // Both `from` and `to` must be seated; the call is rejected with
-// ErrPlayerNotFound otherwise.
+// ErrPlayerNotFound otherwise. Both must still be in the game
+// (ErrPlayerEliminated, #9501): nobody makes a deal with, or as, a player
+// who has left it. What was already promised stays as it was.
 func (g *Game) SetPromise(from, to uuid.UUID, count int) error {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	if g.State != StateActive {
 		return ErrGameNotActive
 	}
-	if g.playerByIDLocked(from) == nil {
-		return ErrPlayerNotFound
-	}
-	if g.playerByIDLocked(to) == nil {
-		return ErrPlayerNotFound
+	for _, id := range []uuid.UUID{from, to} {
+		if err := g.playerStillInGameLocked(id); err != nil {
+			return err
+		}
 	}
 	if count < 0 {
 		count = 0
@@ -93,6 +94,21 @@ func (g *Game) SetPromise(from, to uuid.UUID, count int) error {
 		g.Promises = make(map[PromiseKey]int)
 	}
 	g.Promises[PromiseKey{From: from, To: to}] = count
+	return nil
+}
+
+// playerStillInGameLocked is ErrPlayerNotFound for a player who is not
+// seated and ErrPlayerEliminated for one who has left the game.
+//
+// Caller must hold g.mu.
+func (g *Game) playerStillInGameLocked(id uuid.UUID) error {
+	p := g.playerByIDLocked(id)
+	if p == nil {
+		return ErrPlayerNotFound
+	}
+	if p.Eliminated {
+		return ErrPlayerEliminated
+	}
 	return nil
 }
 
@@ -109,8 +125,8 @@ func (g *Game) StartVote(initiator uuid.UUID, topic string, options []string) (u
 	if g.State != StateActive {
 		return uuid.Nil, ErrGameNotActive
 	}
-	if g.playerByIDLocked(initiator) == nil {
-		return uuid.Nil, ErrPlayerNotFound
+	if err := g.playerStillInGameLocked(initiator); err != nil {
+		return uuid.Nil, err
 	}
 	if len(options) < 2 {
 		return uuid.Nil, ErrInvalidParam
@@ -155,8 +171,8 @@ func (g *Game) CastVote(voter uuid.UUID, option int) error {
 	if option < 0 || option >= len(g.Vote.Options) {
 		return ErrInvalidOption
 	}
-	if g.playerByIDLocked(voter) == nil {
-		return ErrPlayerNotFound
+	if err := g.playerStillInGameLocked(voter); err != nil {
+		return err
 	}
 	g.Vote.Ballots[voter] = option
 	return nil

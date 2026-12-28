@@ -247,6 +247,32 @@ describe("GameMenu", () => {
     expect(item(m.container, "Concede…")!.title).toBe("the game has ended");
   });
 
+  it("offers nothing that acts for the seat once you are out, and all of it again after an undo (#9501)", async () => {
+    const acting = [
+      "Draw a card D",
+      "Untap all",
+      "Shuffle library",
+      "Skip to next turn (sandbox)",
+      "Call a vote…",
+    ];
+    const m = mountMenu({
+      eliminated: true,
+      sandboxPassTurn: true,
+      onSandboxPassTurn: () => {},
+    });
+    await open(m.trigger);
+    const out = itemNames(m.container);
+    for (const name of acting) expect(out).not.toContain(name);
+    expect(m.container.querySelector('input[aria-label="mulligan hand size"]')).toBeNull();
+    // Watching goes on.
+    for (const name of ["Life history", "Table settings… view", "Back to lobby"]) {
+      expect(out).toContain(name);
+    }
+    m.setProps({ eliminated: false } as never);
+    const back = itemNames(m.container);
+    for (const name of acting) expect(back).toContain(name);
+  });
+
   it("names the way out of a draft's match after its draft (#8768)", async () => {
     const m = mountMenu({ backLabel: "Back to the draft" });
     await open(m.trigger);

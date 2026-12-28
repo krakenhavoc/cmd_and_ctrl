@@ -293,6 +293,44 @@ var sideboardingActions = map[Type]struct{}{
 	TypeSetUndoLimit:              {},
 }
 
+// eliminatedSeatActions are the only action types Dispatch accepts from a
+// seat that has left the game while the others play on (#9501): the match's
+// own concession, a seat's own preferences and the table settings, which a
+// host keeps. An ALLOWLIST, so a new verb is refused until somebody decides
+// otherwise. Conceding again is refused by the game itself. Undoing one's
+// own concession (ADR 0060), chat and leaving are not actions, and
+// sideboarding is between two games, so none of them come through here.
+var eliminatedSeatActions = map[Type]struct{}{
+	TypeConcede:                   {},
+	TypeConcedeMatch:              {},
+	TypeSetTriggerOrderPreference: {},
+	TypeSetAutoAnswers:            {},
+	TypeForgetTriggerOrder:        {},
+	TypeSetTableSettings:          {},
+	TypeSetUndoLimit:              {},
+}
+
+// callerHasLeft reports whether caller's seat is out of a game that is
+// still being played. uuid.Nil is the admin, who may still repair the table
+// from a seat that is out (overrideCaller).
+func callerHasLeft(g *game.Game, caller uuid.UUID) bool {
+	if caller == uuid.Nil {
+		return false
+	}
+	left := false
+	g.ReadSnapshot(func() {
+		if g.State != game.StateActive {
+			return
+		}
+		for _, p := range g.Seats {
+			if p != nil && p.ID == caller {
+				left = p.Eliminated
+			}
+		}
+	})
+	return left
+}
+
 // MintsNoUndo reports whether an action of type t is applied without an
 // undo entry (ADR 0121 §3): the opening roll's verbs, a table roll
 // (§5), the two table settings verbs, and every action while the
@@ -759,6 +797,10 @@ func dispatch(g *game.Game, a Action) error {
 	a, err := routeControlledPlayer(g, a)
 	if err != nil {
 		return err
+	}
+	// #9501: a player who has left the game only watches it.
+	if _, ok := eliminatedSeatActions[a.Type]; !ok && callerHasLeft(g, overrideCaller(a)) {
+		return game.ErrPlayerEliminated
 	}
 	// Player-scoped guard: a seated player may not target a different
 	// seat. Admin / spectator (Caller == uuid.Nil) bypasses so a
