@@ -1877,6 +1877,14 @@ type ActivateAbilityParams struct {
 func (g *Game) ActivateCatalogAbility(playerID, cardID uuid.UUID, index int, params ActivateAbilityParams) error {
 	g.mu.Lock()
 	defer g.mu.Unlock()
+	// #9885, CR 117.5: refused while triggers wait behind an open
+	// prompt (choice_gate.go). Here rather than in the body, so a
+	// parked announcement's resume is not asked again.
+	if g.State == StateActive {
+		if err := g.refuseWhileTriggersWaitLocked(); err != nil {
+			return err
+		}
+	}
 	return g.activateCatalogAbilityLocked(playerID, cardID, index, params)
 }
 
