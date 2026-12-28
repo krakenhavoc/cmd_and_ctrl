@@ -25,36 +25,60 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // blocker stops was priced as if it were the bot's last. All three
 // stayed home, and the Drakes killed the bot the next round.
 //
-// With the switch on, the attackers of every opponent whose own swing
-// (crackSwing, each blocker at home stopping one attacker) reaches the
-// bot's life or poison budget, or carries a lethal commander, with the
-// whole home blocking, are left out of the expected damage on both sides
-// of the comparison. The death term is unchanged and still prices them.
+// With the switch on, the attackers of every opponent whose creatures
+// that nothing at home can block (fliers against a board with no flier
+// or reach) deal the bot its life on their own are left out of the
+// expected damage on both sides of the comparison, read once against
+// the whole home. The death term is unchanged and still prices them.
 // A team table's one swing (#8521) is left as it was.
 
 // crackSureKillers is the opposing creatures the expected damage leaves
-// out: those of every opponent whose swing alone kills the bot against
-// home. Nil with the switch off, at a team table, or with no such
-// opponent.
+// out: those of every opponent whose attackers that no creature in home
+// can block deal the bot its life on their own. Nil with the switch off,
+// at a team table, or with no such opponent.
+//
+// The kill is read from blocking alone, not from crackSwing: the swing's
+// read is pessimistic (pumps, growth, a blocker that may be tapped), and
+// where it calls a kill that the bot's blockers can still stop, their
+// worth at home stays priced in full (judged-f5291767-2757-s2: Loki at 2
+// life keeps two blockers home against the Wolves). An infect attacker's
+// damage is poison, and is not counted.
 func (p *Policy) crackSureKillers(st *state, home []*protocol.CardView) map[string]bool {
-	if !p.cfg.CrackSkipsSureKillers || st.view == nil || st.teamOpponents() || p.ownTurnNext(st) {
+	if !p.cfg.CrackSkipsSureKillers || st.view == nil || st.myEval == nil || st.myEval.CantLoseLife ||
+		st.myEval.Life <= 0 || st.teamOpponents() || p.ownTurnNext(st) {
 		return nil
 	}
-	r, _, _ := p.crackBackSwings(st, home, nil)
 	var skip map[string]bool
-	for i, s := range r.swings {
-		if i >= len(st.opps) || st.opps[i] == nil {
-			break
+	for _, o := range st.opps {
+		if o == nil {
+			continue
 		}
-		if !((r.life > 0 && s.lost >= r.life) || s.poison >= r.budget || s.commander) {
+		through := 0
+		for i := range st.view.Battlefield.Cards {
+			c := &st.view.Battlefield.Cards[i]
+			if c.Controller != o.ID || !st.canCrackBack(c) || hasKeyword(c, "infect") {
+				continue
+			}
+			blocked := false
+			for _, b := range home {
+				if couldBlock(st, st.me, c, b) {
+					blocked = true
+					break
+				}
+			}
+			if !blocked {
+				through += st.threatHit(c)
+			}
+		}
+		if through < st.myEval.Life {
 			continue
 		}
 		if skip == nil {
 			skip = map[string]bool{}
 		}
-		for j := range st.view.Battlefield.Cards {
-			c := &st.view.Battlefield.Cards[j]
-			if c.Controller == st.opps[i].ID && isCreature(c) {
+		for i := range st.view.Battlefield.Cards {
+			c := &st.view.Battlefield.Cards[i]
+			if c.Controller == o.ID && isCreature(c) {
 				skip[c.InstanceID] = true
 			}
 		}
