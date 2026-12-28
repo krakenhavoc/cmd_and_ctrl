@@ -15,11 +15,19 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 type PumpEachCreatureYouControl struct {
 	Power, Toughness int
 	Label            string
+	// Others leaves the item's source out: "other creatures you control"
+	// (Rumbleweed, #9903). The footprint is the same: it declares the
+	// source pumped too, which can only ask more.
+	Others bool
 }
 
 func (s PumpEachCreatureYouControl) Apply(ctx *Context) error {
+	match := And(Creature(), YouControl())
+	if s.Others {
+		match = And(match, OtherThan(ctx.Source()))
+	}
 	return BoostUntilEOT{
-		Match:     And(Creature(), YouControl()),
+		Match:     match,
 		Power:     s.Power,
 		Toughness: s.Toughness,
 		Label:     s.Label,
