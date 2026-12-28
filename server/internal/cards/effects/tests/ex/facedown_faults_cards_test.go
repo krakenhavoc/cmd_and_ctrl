@@ -117,3 +117,25 @@ func TestACloakedCreaturesWardIsOneAbilityAmongOthers(t *testing.T) {
 		}
 	}
 }
+
+// CR 701.40b: a manifested creature card with no mana cost can't be turned
+// face up for it. One that costs {0} can.
+func TestAManifestedCreatureWithNoManaCostStaysFaceDown(t *testing.T) {
+	for _, tc := range []struct {
+		card game.Card
+		up   bool
+	}{
+		{game.Card{Name: "Dryad Arbor", TypeLine: "Land Creature — Forest Dryad", Power: 1, Toughness: 1}, false},
+		{game.Card{Name: "Ornithopter", TypeLine: "Artifact Creature — Thopter", ManaCost: "{0}", Toughness: 2}, true},
+	} {
+		g := effectstest.NewCatalogGame(t)
+		effectstest.AdvanceToMain(t, g)
+		me := g.Seats[g.Turn.ActiveSeat]
+		id := effectstest.ManifestTop(t, g, me, tc.card)
+		err := g.PerformSpecialAction(me.ID, id, game.SpecialActionTurnFaceUp, game.SpecialActionParams{Strict: true})
+		c, ok := effectstest.BattlefieldCard(g, id)
+		if !ok || (err == nil) != tc.up || c.FaceDown == tc.up {
+			t.Errorf("turning up a manifested %s: err %v, still face down %v, want up %v", tc.card.Name, err, c.FaceDown, tc.up)
+		}
+	}
+}

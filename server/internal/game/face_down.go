@@ -844,8 +844,10 @@ func TurnFaceUpOffers(c Card) []SpecialAction {
 		// CR 701.40b / CR 701.58b: a manifested or cloaked CREATURE
 		// CARD may be turned face up for its mana cost. Anything else
 		// stays face down for as long as it is on the battlefield
-		// (unless the card also prints a way up, below).
-		if c.PrintedIsCreature() {
+		// (unless the card also prints a way up, below), and so does a
+		// creature card with no mana cost (Dryad Arbor), whose cost is
+		// unpayable and not free (CR 118.6). A printed {0} is a cost.
+		if c.PrintedIsCreature() && c.ManaCost != "" {
 			offers = append(offers, SpecialAction{
 				Kind:  SpecialActionTurnFaceUp,
 				Cost:  c.ManaCost,
