@@ -248,6 +248,66 @@ func TestOwnDeckOfMarksTheSeatsWipes(t *testing.T) {
 	}
 }
 
+// TestOwnDeckOfCarriesPrintedMiracleCosts (#9590): a card whose catalog
+// row prints miracle carries its cost, and a card without one carries "".
+func TestOwnDeckOfCarriesPrintedMiracleCosts(t *testing.T) {
+	const oracleTerminus = "3dd196b6-a85a-4e3e-bb57-ec34241f8117"
+	room := newSecretRoom(t)
+	g := room.Game
+	me := g.Seats[0]
+	g.WithWriteLock(func() {
+		term := game.NewCard("Terminus", me.ID)
+		term.OracleID, term.TypeLine, term.ManaCost = oracleTerminus, "Sorcery", "{4}{W}{W}"
+		me.Library.Cards = append(me.Library.Cards, term)
+	})
+	got := map[string]aiseat.DeckCard{}
+	for _, d := range aiseat.OwnDeckOf(g, me.ID) {
+		got[d.Name] = d
+	}
+	if got["Terminus"].Miracle != "{W}" {
+		t.Errorf("Terminus = %+v, want Miracle {W}", got["Terminus"])
+	}
+	if got["Bear"].Miracle != "" {
+		t.Errorf("a plain card carries a miracle: %+v", got["Bear"])
+	}
+}
+
+// TestOwnDeckOfCarriesGrantedMiracleCosts (#9590): Aminatou, Veil Piercer
+// in the seat's own deck gives each enchantment card of it miracle at its
+// mana cost less {4}; a creature gets none, and another seat's Aminatou
+// grants nothing to this seat's list.
+func TestOwnDeckOfCarriesGrantedMiracleCosts(t *testing.T) {
+	const oracleAminatou = "bf45f5ee-4d5f-4920-b612-b5492c2f035d"
+	room := newSecretRoom(t)
+	g := room.Game
+	me, them := g.Seats[0], g.Seats[1]
+	g.WithWriteLock(func() {
+		ami := game.NewCard("Aminatou, Veil Piercer", me.ID)
+		ami.OracleID, ami.TypeLine, ami.ManaCost = oracleAminatou, "Legendary Creature — Human Wizard", "{1}{W}{U}{B}"
+		arch := game.NewCard("Archetype of Imagination", me.ID)
+		arch.TypeLine, arch.ManaCost = "Enchantment Creature — Human Wizard", "{4}{U}{U}"
+		me.Library.Cards = append(me.Library.Cards, ami, arch)
+		theirs := game.NewCard("Aminatou, Veil Piercer", them.ID)
+		theirs.OracleID, theirs.TypeLine, theirs.ManaCost = oracleAminatou, "Legendary Creature — Human Wizard", "{1}{W}{U}{B}"
+		them.Library.Cards = append(them.Library.Cards, theirs)
+	})
+	got := map[string]aiseat.DeckCard{}
+	for _, d := range aiseat.OwnDeckOf(g, me.ID) {
+		got[d.Name] = d
+	}
+	if c := got["Archetype of Imagination"].MiracleBy["Aminatou, Veil Piercer"]; c != "{U}{U}" {
+		t.Errorf("Archetype of Imagination = %+v, want miracle {U}{U} by Aminatou", got["Archetype of Imagination"])
+	}
+	if got["Bear"].MiracleBy != nil {
+		t.Errorf("a creature carries a granted miracle: %+v", got["Bear"])
+	}
+	for _, d := range aiseat.OwnDeckOf(g, them.ID) {
+		if d.MiracleBy != nil {
+			t.Errorf("the other seat's %s is granted a miracle by a list that has no enchantment: %+v", d.Name, d)
+		}
+	}
+}
+
 // TestOwnDeckOfMarksTheSeatsAnyCardTutors (#8588): a card whose catalog
 // row declares a search for any card is TutorsAnyCard; a tutor whose
 // search names a card type (Mystical Tutor) is not, and another seat's

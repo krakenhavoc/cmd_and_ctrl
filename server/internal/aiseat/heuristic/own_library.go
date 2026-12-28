@@ -82,11 +82,22 @@ func (p *Policy) SetOwnDeck(seat uuid.UUID, deck []aiseat.DeckCard) {
 // any card (aiseat.DeckCard.Wipe and TutorsAnyCard, #8588).
 type ownDeckNames struct {
 	wipes, anyTutors map[string]bool
+	// miracles is each card's printed miracle cost by name
+	// (aiseat.DeckCard.Miracle, #9590), and miracleBy the costs the
+	// deck's own granters give it, by granter (DeckCard.MiracleBy).
+	miracles  map[string]string
+	miracleBy map[string]map[string]string
 }
 
 func namesOfDeck(deck []aiseat.DeckCard) *ownDeckNames {
-	n := &ownDeckNames{wipes: map[string]bool{}, anyTutors: map[string]bool{}}
+	n := &ownDeckNames{wipes: map[string]bool{}, anyTutors: map[string]bool{}, miracles: map[string]string{}, miracleBy: map[string]map[string]string{}}
 	for _, d := range deck {
+		if d.Miracle != "" {
+			n.miracles[d.Name] = d.Miracle
+		}
+		if len(d.MiracleBy) > 0 {
+			n.miracleBy[d.Name] = d.MiracleBy
+		}
 		if d.Wipe {
 			n.wipes[d.Name] = true
 		}
