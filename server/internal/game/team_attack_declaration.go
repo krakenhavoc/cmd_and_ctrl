@@ -64,8 +64,8 @@ func (g *Game) attackDeclarationHandsToTeammateLocked() bool {
 // to an opponent first when the order is reversed (CR 805.5: the team has
 // priority, not the player).
 //
-// Not under a declaration another player chose (declaration_control.go),
-// which ends as it does at any table; and not once this combat's
+// Not under a declaration another player chose, whose parts are handed on
+// by team_chosen_attack.go; and not once this combat's
 // declaration has been judged, so a team that attacks with nothing passes
 // on to the other team.
 //
@@ -194,13 +194,14 @@ func (g *Game) attackDeclarationHeldLocked() bool {
 // hasAttackToDeclareLocked reports whether `player` controls a creature
 // that could be declared as an attacker beside the attacks there are now:
 // eligible, with a target it may attack that no count limit refuses. A
-// tax counts as payable, since the player may choose to pay it.
+// tax counts as payable, since the player may choose to pay it, unless
+// they have declined it this combat.
 //
 // Caller must hold g.mu, with layers fresh. Reads only.
 func (g *Game) hasAttackToDeclareLocked(player uuid.UUID) bool {
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
-		if !AttackerEligible(c, player) {
+		if !AttackerEligible(c, player) || g.attackDeclinedLocked(c.InstanceID) {
 			continue
 		}
 		for _, t := range g.AttackTargetsForAttackerForEffect(c) {

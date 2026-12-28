@@ -87,6 +87,28 @@ describe("the active player's half", () => {
   });
 });
 
+// #9440: a team's players answer one at a time, and priority says whose
+// turn to answer it is.
+describe("a team's half", () => {
+  const team = (holder: number): GameView => {
+    const v = frame();
+    const seats = v.seats.map((s) => ({ ...s, team: s.id === CAROL ? 2 : 1 }));
+    return {
+      ...v,
+      seats,
+      turn: { ...v.turn, active_seat: 0, active_team: 1, priority_holder: holder },
+    };
+  };
+
+  it("is owed by the teammate with priority, and autopass holds for them alone", () => {
+    expect([ALICE, BOB].map((id) => attackTargetsOwed(team(1), id))).toEqual([false, true]);
+    expect([ALICE, BOB].map((id) => attackTargetsOwed(team(0), id))).toEqual([true, false]);
+    expect([ALICE, BOB].map((id) => owesChosenDeclaration(team(1), id))).toEqual([false, true]);
+    // An opponent with priority is never asked.
+    expect(attackTargetsOwed(team(2), CAROL)).toBe(false);
+  });
+});
+
 describe("owesChosenDeclaration", () => {
   it("holds autopass for a seat whose declaration is chosen, and in the active player's half", () => {
     const declarer = frame({

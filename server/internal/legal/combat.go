@@ -110,6 +110,9 @@ func (e *enumerator) combatMoves() {
 		// #4154: in the declarer's half nothing is paid (the costs are
 		// the active player's, at their half) and nothing is exerted.
 		deferTax := g.AttackDeclarerPhaseLiveForEffect()
+		// #9440: a declarer on the active team makes their own costs'
+		// choices as they choose; only the tax waits.
+		noExtras := deferTax && !g.ChoosesOwnAttackersForEffect(e.seat)
 		// #1571 / CR 508.1d: while the declaration owes a requirement,
 		// the attacks that would answer it. Nil at every table with no
 		// requirement to meet, which is nearly all of them.
@@ -248,7 +251,7 @@ func (e *enumerator) combatMoves() {
 				// Glorybringer ruling). Never AlwaysLegal: a
 				// requirement is met without paying an optional cost
 				// (CR 508.1d), so the plain move is the owed answer.
-				if !deferTax && g.CanExertAsItAttacksForEffect(c) {
+				if !noExtras && g.CanExertAsItAttacksForEffect(c) {
 					e.add(Move{
 						Type:   TypeDeclareAttacker,
 						Player: e.seat,
@@ -270,7 +273,7 @@ func (e *enumerator) combatMoves() {
 				// for each creature the attacker may enlist, through
 				// the function the verb checks. Never AlwaysLegal,
 				// for exert's reason.
-				if !deferTax {
+				if !noExtras {
 					for _, enlisted := range g.EnlistCandidatesForEffect(c) {
 						e.add(Move{
 							Type:   TypeDeclareAttacker,
