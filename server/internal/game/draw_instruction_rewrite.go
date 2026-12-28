@@ -42,6 +42,11 @@ import "github.com/google/uuid"
 // Caller must hold g.mu, and must have allocated the once-per-event map
 // entry for ev.ID.
 func (g *Game) drawRewritesLocked(ev *ReplacementEvent) []activeReplacement {
+	// Read-only first: a draw no rewrite applies to must leave no trace, and
+	// the ordinary gather gives new objects their serials.
+	if len(g.drawRewritesFromLocked(ev, g.gatherActiveReplacementsReadOnlyLocked)) == 0 {
+		return nil
+	}
 	return g.drawRewritesFromLocked(ev, g.gatherActiveReplacementsLocked)
 }
 
