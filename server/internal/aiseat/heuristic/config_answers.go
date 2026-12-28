@@ -533,6 +533,22 @@ type AnswerConfig struct {
 	// was −0.37 beside Necromancy. On in DefaultConfig; off in
 	// BaselineConfig.
 	WipeReserveUnderPressure bool
+	// ShieldHoldReadsSeenWipe reads the cards the bot's seat has been
+	// shown in an opponent's hand (KnownByYou) for the shield hold's wipe
+	// chance (seen_wipe.go, #9262): a wipe seen there that the seat's
+	// mana pays for on its turn makes the chance seenWipeShare, and a
+	// seen card that is no wipe no longer counts toward holdWipeHand. Off
+	// (the baseline and `heuristic-without:ShieldHoldReadsSeenWipe`) the
+	// hand count alone sets it.
+	ShieldHoldReadsSeenWipe bool
+	// CastReadsSeenWipe charges a permanent spell's cast what an
+	// opponent's wipe the bot's seat has seen in that hand, and that the
+	// seat's mana pays for on its turn, would take of it: seenWipeShare
+	// of its board value times the share the sweep removes
+	// (seen_wipe.go, #9262). Off (the baseline and
+	// `heuristic-without:CastReadsSeenWipe`) only the bot's own wipes
+	// (KeepWipeReserve) are read.
+	CastReadsSeenWipe bool
 	// VotePlayersByThreat breaks a tie between the options of a ballot
 	// over players (Mob Verdict) towards the opponent the threat model
 	// reads as closest to winning, below any difference the card's hints
@@ -1263,6 +1279,9 @@ func answerDefaults(c *AnswerConfig) {
 	c.KeepWipeReserve = keepWipeReserve
 	// #8130: the wipe reserve shrinks with the threat it takes.
 	c.WipeReserveUnderPressure = true
+	// #9262: the shield hold and a permanent's cast read a seen wipe.
+	c.ShieldHoldReadsSeenWipe = true
+	c.CastReadsSeenWipe = true
 	// #7774: a tied player ballot at the opponent closest to winning.
 	c.VotePlayersByThreat = true
 	// #6712: a wipe into Syr Konrad or Cruel Celebrant pays the drains.
@@ -1590,6 +1609,8 @@ func answerBaseline(c *AnswerConfig) {
 	c.HoldTakesCheapestCast = false
 	c.KeepWipeReserve = 0
 	c.WipeReserveUnderPressure = false
+	c.ShieldHoldReadsSeenWipe = false
+	c.CastReadsSeenWipe = false
 	c.VotePlayersByThreat = false
 	c.PriceSweepDrains = false
 	c.FullestTargetSets = false

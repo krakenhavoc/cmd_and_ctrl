@@ -964,6 +964,10 @@ func (p *Policy) lethalPushAs(st *state, def *SeatEval, as *protocol.CardView) b
 	if def.Life <= 0 || def.NoDamage {
 		return false
 	}
+	// #9262 (seen_fog.go): a fog the bot has seen in def's hand.
+	if p.cfg.AttackReadsSeenFog && st.seenFog(def.ID) {
+		return false
+	}
 	blockers := defenderBlockers(st, def.ID)
 	// The swing is what is already committed to this seat plus
 	// everything still able to join it. elsewhere is the team's attackers
