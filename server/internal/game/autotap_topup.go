@@ -586,7 +586,10 @@ func (g *Game) autoTapTopUpPlanFirstLocked(
 	probe bool,
 ) (tapPlan, ParsedCost, bool) {
 	controller := p.ID
-	for _, short := range poolShortfalls(p.ManaPool, cost, xValue, ctx) {
+	// tap86 (#9323): the shortfalls weighed for the held cards first
+	// (autotap_pool_credit_held.go).
+	shorts := g.heldRankedShortfallsLocked(p, poolShortfalls(p.ManaPool, cost, xValue, ctx), cost, xValue, excluded, wish, probe)
+	for _, short := range shorts {
 		if plan, ok, spends := g.autoTapWishedDearLocked(controller, short, 0, excluded, wish); ok {
 			firstTaps := plannedPermanents(plan)
 			// #6857, #6858: a plan of the same cost that leaves more of

@@ -35,7 +35,13 @@ func TestPainlessLandBeforeAShocklandThatBuysNoMore(t *testing.T) {
 	chooses(t, heuristic.NewWithConfig(off), moves, view("{2}{G}"), tomb.InstanceID)
 	chooses(t, heuristic.New(), moves, view("{1}{G}{B}"), tomb.InstanceID)
 
+	// The turn-1 one-drop: the Tomb's exception assumed it entered
+	// tapped, and the pay-life prompt paid 2 life for the frog's mana
+	// (#9462), so the Forest goes first (Config.ShockTappedOnlyIfPromptTaps).
 	frog := creature(cardID(13), 0, "Spore Frog", 1, 1, withCost("{G}"))
 	first := newView([]protocol.PlayerView{newSeat(0, withHand(woods, tomb, frog)), newSeat(1)}, withTurn(1, 0, "precombat_main"))
-	chooses(t, heuristic.New(), moves, first, tomb.InstanceID)
+	chooses(t, heuristic.New(), moves, first, woods.InstanceID)
+	paying := heuristic.DefaultConfig()
+	paying.ShockTappedOnlyIfPromptTaps = false
+	chooses(t, heuristic.NewWithConfig(paying), moves, first, tomb.InstanceID)
 }

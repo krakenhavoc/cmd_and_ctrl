@@ -654,6 +654,15 @@ type AnswerConfig struct {
 	// `heuristic-without:CastReadsSeenWipe`) only the bot's own wipes
 	// (KeepWipeReserve) are read.
 	CastReadsSeenWipe bool
+	// CastReadsReadySweep charges a permanent spell's cast what an
+	// opponent's sweep row on the battlefield, ready before the bot's next
+	// turn and suiting its controller, would take of it: seenWipeShare of
+	// its board value times the share the sweep removes (ready_sweep_cast.go,
+	// #9894: Butcher of Malakir was cast into Elspeth, Sun's Champion at 5
+	// loyalty). Off (the baseline and
+	// `heuristic-without:CastReadsReadySweep`) such a row is read only by
+	// removal at its source (RemovalStopsReadySweep).
+	CastReadsReadySweep bool
 	// VotePlayersByThreat breaks a tie between the options of a ballot
 	// over players (Mob Verdict) towards the opponent the threat model
 	// reads as closest to winning, below any difference the card's hints
@@ -1415,6 +1424,8 @@ func answerDefaults(c *AnswerConfig) {
 	// #9262: the shield hold and a permanent's cast read a seen wipe.
 	c.ShieldHoldReadsSeenWipe = true
 	c.CastReadsSeenWipe = true
+	// #9894: and a wipe ready on an opponent's battlefield.
+	c.CastReadsReadySweep = true
 	// #7774: a tied player ballot at the opponent closest to winning.
 	c.VotePlayersByThreat = true
 	// #6712: a wipe into Syr Konrad or Cruel Celebrant pays the drains.
@@ -1776,6 +1787,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.WipeReserveThinsOnBoards = false
 	c.ShieldHoldReadsSeenWipe = false
 	c.CastReadsSeenWipe = false
+	c.CastReadsReadySweep = false
 	c.VotePlayersByThreat = false
 	c.PriceSweepDrains = false
 	c.FullestTargetSets = false

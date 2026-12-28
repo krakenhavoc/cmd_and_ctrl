@@ -109,3 +109,142 @@ func TestStarBotChecksARacingAlly(t *testing.T) {
 		t.Errorf("StarAware chose %q, want the racing ally on seat 1 (its board outweighs the enemy's at 1.5 against 2)", on)
 	}
 }
+
+// starKingmakerInput: Star seed 26300000's round 6 (star_kingmaker.go). Seat
+// 2 is out, so seat 4 (enemies 1 and 2) wins the moment seat 1 leaves. The
+// bot on seat 0 (enemies 2 and 3) has three 6/6s and seat 1 is on 12 with
+// nothing to block: an all-in kill at an ally that hands seat 4 the game.
+// Seat 3, the bot's last enemy, is on 40 with one tapped creature.
+func starKingmakerInput(t *testing.T, on bool) string {
+	t.Helper()
+	seats := starSeats()
+	seats[2].Eliminated = true
+	seats[2].Life = 0
+	seats[1].Life = 12
+	board := []protocol.CardView{}
+	for k := range 3 {
+		board = append(board, creature(cardID(1+k), 0, "Beast", 6, 6))
+	}
+	e := creature(cardID(20), 3, "Enemy Cub", 2, 2)
+	e.Tapped = true
+	board = append(board, e)
+	moves := []legal.Move{passMove(0)}
+	for k := range 3 {
+		for _, s := range []int{1, 3, 4} {
+			moves = append(moves, attackMove(t, 0, cardID(1+k), s))
+		}
+	}
+	v := newView(seats, withBattlefield(board...), withTurn(11, 0, "declare_attackers"))
+	in := input(0, v, moves...)
+	c := heuristic.DefaultConfig()
+	c.HoldInstantRemoval = false
+	c.StarKingmakerSeat = on
+	// Seat 1 is also an ally of convenience: off is both switches off.
+	c.StarSparesAllies = on
+	d := decide(t, heuristic.NewWithConfig(c), in)
+	t.Logf("on=%v: %s", on, d.Reason)
+	return chose(t, in, d)
+}
+
+// star_kingmaker.go: the bot doesn't kill the ally whose departure wins
+// seat 4 the game. Without the switch it goes all in at it.
+func TestStarBotDoesNotKillTheSeatThatHandsAnotherTheWin(t *testing.T) {
+	on, off := starKingmakerInput(t, true), starKingmakerInput(t, false)
+	if strings.Contains(on, "Seat1") {
+		t.Errorf("StarKingmakerSeat chose %q, want no attack at seat 1 (its departure wins seat 4 the game)", on)
+	}
+	if !strings.Contains(off, "Seat1") {
+		t.Errorf("switch off chose %q, want the all-in at seat 1; the test no longer shows the difference", off)
+	}
+}
+
+// star_kingmaker.go: the bot's own last enemy is never kept alive, even
+// when its departure also wins an ally the game (a shared win).
+func TestStarKingmakerSharedWinIsTaken(t *testing.T) {
+	seats := starSeats()
+	// Seat 2 out: the bot's last enemy is seat 3, which is also seat 1's
+	// last enemy once seat 4 is out.
+	seats[2].Eliminated = true
+	seats[4].Eliminated = true
+	seats[3].Life = 12
+	board := []protocol.CardView{}
+	for k := range 3 {
+		board = append(board, creature(cardID(1+k), 0, "Beast", 6, 6))
+	}
+	moves := []legal.Move{passMove(0)}
+	for k := range 3 {
+		for _, s := range []int{1, 3} {
+			moves = append(moves, attackMove(t, 0, cardID(1+k), s))
+		}
+	}
+	v := newView(seats, withBattlefield(board...), withTurn(11, 0, "declare_attackers"))
+	in := input(0, v, moves...)
+	got := chose(t, in, decide(t, starPolicy(true), in))
+	if !strings.Contains(got, "Seat3") {
+		t.Errorf("chose %q, want the kill at seat 3 (the bot wins with seat 1)", got)
+	}
+}
+
+// star_kingmaker.go: the lethal-line search doesn't burn out the ally whose
+// departure wins seat 4 the game (seat 2 out, seat 4's enemies 1 and 2).
+// Kessig Flamebreather's ping and Lightning Strike make the 4 seat 1 has.
+func TestStarLethalLineSkipsTheSeatThatHandsAnotherTheWin(t *testing.T) {
+	flame := castPayer(cardID(1), "Kessig Flamebreather", "noncreature", 1)
+	strike := lightningStrike(cardID(3))
+	seats := starSeats()
+	seats[0].Hand = protocol.ZoneView{Kind: "hand", Owner: seatID(0).String(), Count: 2, Cards: []protocol.CardView{flame, strike}}
+	seats[2].Eliminated = true
+	seats[2].Life = 0
+	seats[1].Life = 4
+	v := newView(seats, withBattlefield(mountains(6, 40)...), withTurn(9, 0, "precombat_main"))
+	moves := []legal.Move{passMove(0),
+		castMove(t, 0, cardID(3), "Cast Lightning Strike targeting Seat1", playerTarget(1)),
+		castMove(t, 0, cardID(1), "Cast Kessig Flamebreather"),
+	}
+	off := heuristic.DefaultConfig()
+	off.StarKingmakerSeat = false
+	off.StarSparesAllies = false
+	if _, why := decideOn(t, heuristic.NewWithConfig(off), v, moves...); !strings.Contains(why, "lethal line") {
+		t.Fatalf("switch off found no line (%s); the test no longer shows the difference", why)
+	}
+	if i, why := decideOn(t, heuristic.New(), v, moves...); strings.Contains(why, "lethal line") || i == 1 {
+		t.Errorf("chose %q (%s), want no kill at seat 1", moves[i].Label, why)
+	}
+}
+
+// star_kingmaker.go's starSpared: no race at an ally of convenience. Star
+// seed 26300001 (round 5): the bot on seat 0 has 22 power against its ally
+// on seat 1, at 30, with nothing to block, while its enemies on seats 2 and
+// 3 each hold a 7/7 back. Killing seat 1 wins the bot nothing.
+func TestStarBotPlansNoKillAtAnAllyOfConvenience(t *testing.T) {
+	run := func(on bool) string {
+		seats := starSeats()
+		seats[1].Life = 30
+		var board []protocol.CardView
+		for k, pw := range []int{8, 7, 7} {
+			board = append(board, creature(cardID(1+k), 0, "Beast", pw, pw))
+		}
+		board = append(board, creature(cardID(20), 2, "Wall", 7, 7), creature(cardID(21), 3, "Wall", 7, 7))
+		moves := []legal.Move{passMove(0)}
+		for k := range 3 {
+			for _, s := range []int{1, 2, 3, 4} {
+				moves = append(moves, attackMove(t, 0, cardID(1+k), s))
+			}
+		}
+		v := newView(seats, withBattlefield(board...), withTurn(11, 0, "declare_attackers"))
+		in := input(0, v, moves...)
+		c := heuristic.DefaultConfig()
+		c.HoldInstantRemoval = false
+		c.StarSparesAllies = on
+		d := decide(t, heuristic.NewWithConfig(c), in)
+		t.Logf("on=%v: %s", on, d.Reason)
+		return chose(t, in, d) + " | " + d.Reason
+	}
+	on, off := run(true), run(false)
+	if strings.Contains(on, "Seat1") {
+		t.Errorf("StarSparesAllies chose %q, want no kill plan at the ally on seat 1", on)
+	}
+	if !strings.Contains(off, "Seat1") || !(strings.Contains(off, "race") || strings.Contains(off, "attrition")) {
+		t.Errorf("switch off chose %q, want the race at seat 1; the test no longer shows the difference", off)
+	}
+}

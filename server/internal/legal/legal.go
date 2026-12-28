@@ -879,6 +879,16 @@ type Options struct {
 	// choice's ID, or CleanupDiscardChoice. It lifts the caps the same
 	// way. When both are set, Choice wins.
 	Choice string
+
+	// foldTriggerOrdersOver is set only by EnumerateReportViewLocked,
+	// the view's enumeration (#9310). A trigger_order prompt that
+	// offers more orders than this keeps only its first, the collected
+	// order: the view's wire cap keeps one move per (source, kind, ...)
+	// and every order of one prompt shares that key, so the cap would
+	// drop the rest anyway, after building a label naming every trigger
+	// and a payload of every ID for each of them. Zero, which is every
+	// other caller's, offers every order.
+	foldTriggerOrdersOver int
 }
 
 // RingBearerOrder prices one candidate of a ring_bearer prompt for the
@@ -1203,6 +1213,9 @@ type enumerator struct {
 	admitted bool
 	// cuts is what the caps left out (ADR 0122 §6.2).
 	cuts []Cut
+	// folded is the players whose trigger_order prompt kept only its
+	// first order (Options.foldTriggerOrdersOver), one entry each.
+	folded []uuid.UUID
 	// added counts the moves kept, for ExpandCeiling.
 	added int
 	// report is set by EnumerateReport: only then is any work spent
