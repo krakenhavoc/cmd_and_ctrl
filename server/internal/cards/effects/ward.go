@@ -361,12 +361,14 @@ func (c WardCost) validate() {
 //     permanent>.Controller`. Your own Giant Growth on your own
 //     warded creature does not trigger it, which is the difference
 //     between ward and shroud.
-//   - The trigger fires per target INSTANCE, because
-//     EventBecomesTarget is emitted per target slot (CR 115.3). A
-//     spell that targets the same warded creature twice triggers
-//     ward twice, and the controller pays twice or the spell is
-//     countered. That is correct and it falls out of the event
-//     shape rather than needing anything here.
+//   - The trigger fires once per targeting spell or ability, because
+//     EventBecomesTarget is emitted once per object it targets, not
+//     per target slot (#9959). A permanent becomes the target of one
+//     spell once, however many of its instances of the word "target"
+//     name it, and that is one trigger event (CR 603.2c): an Eldrazi
+//     Confluence with three +3/-3 modes at one warded creature asks
+//     for one payment. It falls out of the event shape rather than
+//     needing anything here.
 //
 // The Effect reads the targeting spell off the event's StackItemID
 // rather than its Source, because for an activated or triggered
