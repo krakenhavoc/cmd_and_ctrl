@@ -516,6 +516,8 @@ export interface PlanechaseView {
   face_up: CardView[];
   // How many times the planar die special action was taken this turn,
   // and what the active player would pay to take it now ("{0}", "{1}").
+  // Two teammates each count their own rolls (CR 901.12d), so on a team's
+  // turn each one's frame carries their own cost.
   die_rolls: number;
   die_cost: string;
   // S82 seam S10-05: set when the table is not playing Planechase and an

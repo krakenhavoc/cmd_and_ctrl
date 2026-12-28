@@ -191,7 +191,7 @@ In combat:
 
 All of these are public, and absent at a table without teams. Each member's `PlayerView.life` and `poison` already carry the team's totals, so a client that ignores `teams` still shows the right numbers. `docs/protocol.md` and `client/src/lib/protocol.ts` carry the new fields.
 
-The snapshot adds `settings.twoHeadedGiant`, `seats[].team` and `teams`. All three are written only at a team table, so they are additive within v9 (#522), and a free-for-all table's file is byte-identical. All the team state is plain data, so the closure ratchet doesn't move.
+The snapshot adds `settings.twoHeadedGiant`, `seats[].team` and `teams`. All three are written only at a team table, so they are additive within v9 (#522), and a free-for-all table's file is byte-identical. All the team state is plain data, so the closure ratchet doesn't move. At a Planechase table it also adds `planechase.dieRollsBy`, the planar die actions by player, because each teammate's cost counts only their own rolls (CR 901.12d).
 
 ## Slices
 

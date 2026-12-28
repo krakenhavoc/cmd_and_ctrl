@@ -125519,6 +125519,10 @@ planechase.deck.cards[].warpText	number:uint8
 planechase.deck.kind	string
 planechase.deck.owner	custom(uuid.UUID)
 planechase.dieRolls	number:int
+planechase.dieRollsBy	array
+planechase.dieRollsBy[]	object
+planechase.dieRollsBy[].n	number:int
+planechase.dieRollsBy[].player	custom(uuid.UUID)
 planechase.dieTurnSeq	number:int
 planechase.faceUp	object
 planechase.faceUp.cards	array

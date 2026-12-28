@@ -18529,9 +18529,15 @@ type PlanechaseView struct {
 	// DieRolls is how many times the planar die special action has been
 	// taken this turn (CR 901.9), and DieCost what the active player
 	// would pay to take it now, priced by the CR 601.2f pass: "{0}",
-	// "{1}" and so on.
+	// "{1}" and so on. Under shared team turns each teammate counts their
+	// own rolls (CR 901.12d), so an active player's own frame carries
+	// their own cost and any other the active seat's.
 	DieRolls int    `json:"die_rolls"`
 	DieCost  string `json:"die_cost"`
+	// dieCosts is each active player's DieCost by player ID, and under ""
+	// what everyone else is shown. Set under shared team turns alone, for
+	// filterPlanechaseFor, and never sent.
+	dieCosts map[string]string
 	// NoPlanarDie is set when the table is not playing Planechase and an
 	// effect put a plane face up anyway (S82 seam S10-05: Seek Bolas's
 	// Counsel's Pools of Becoming): there is no planar deck and no planar
@@ -18559,14 +18565,35 @@ func viewOfPlanechase(g *game.Game, ids *idStrings) *PlanechaseView {
 		NoPlanarDie:      g.PlanarDieAbsentForEffect(),
 	}
 	if seat := g.Turn.ActiveSeat; !out.NoPlanarDie && seat >= 0 && seat < len(g.Seats) && g.Seats[seat] != nil {
-		if cost, ok := g.PlanarDieCostForEffect(g.Seats[seat].ID); ok {
-			out.DieCost = cost.String()
-			if out.DieCost == "" {
-				out.DieCost = "{0}"
+		if cost, ok := planarDieCostFor(g, g.Seats[seat].ID); ok {
+			out.DieCost = cost
+		}
+		if g.SharesTeamTurns() {
+			out.dieCosts = map[string]string{"": out.DieCost}
+			for _, p := range g.Seats {
+				if p == nil || !g.IsActiveTeamPlayerLocked(p.ID) {
+					continue
+				}
+				if cost, ok := planarDieCostFor(g, p.ID); ok {
+					out.dieCosts[p.ID.String()] = cost
+				}
 			}
 		}
 	}
 	return out
+}
+
+// planarDieCostFor is what `player` would pay for the planar die now, as
+// die_cost writes it.
+func planarDieCostFor(g *game.Game, player uuid.UUID) (string, bool) {
+	cost, ok := g.PlanarDieCostForEffect(player)
+	if !ok {
+		return "", false
+	}
+	if s := cost.String(); s != "" {
+		return s, true
+	}
+	return "{0}", true
 }
 
 // stampPlanarAbilities files each face-up plane's CR 602 activation rows
@@ -18611,6 +18638,13 @@ func filterPlanechaseFor(v *PlanechaseView, isKnower func(CardView) bool, viewer
 		return nil
 	}
 	out := *v
+	if v.dieCosts != nil {
+		cost, ok := v.dieCosts[viewerID]
+		if !ok {
+			cost = v.dieCosts[""]
+		}
+		out.DieCost = cost
+	}
 	out.FaceUp = applyCastStampsFor(redactZone(ZoneView{Cards: v.FaceUp}, isKnower), viewerID, playingFor...).Cards
 	return &out
 }
