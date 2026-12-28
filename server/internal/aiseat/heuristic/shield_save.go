@@ -279,6 +279,10 @@ func (p *Policy) shieldCastValue(st *state, card *protocol.CardView, cp castPara
 	if saved <= 0 {
 		return shieldIdle, "cast declined: a shield with nothing to save (#6596)", true
 	}
+	if p.keepsShield(st, saved) {
+		// #9908 (shield_keep.go).
+		return shieldIdle, "cast declined: shield kept for a bigger save (#9908)", true
+	}
 	if cp.FromZone == "" || cp.FromZone == "hand" || cp.FromZone == "command" {
 		saved -= st.w.Hand
 	}

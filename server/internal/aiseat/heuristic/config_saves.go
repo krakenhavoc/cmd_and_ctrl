@@ -9,6 +9,16 @@ type SaveConfig struct {
 	// value. On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-noholdup`.
 	PriceShieldSaves bool
+	// KeepShields keeps a team shield (Heroic Intervention, Teferi's
+	// Protection) whose save in this window is below KeepShieldThreat ×
+	// threatsToCome while an opponent holds a card, as KeepCounterThreat
+	// keeps a counter: Heroic Intervention was spent on seven 1/2 tokens
+	// against a 5-card hand (shield_keep.go, #9908). Never for a save of
+	// the bot's commander or a lethal one. On in DefaultConfig; off in
+	// BaselineConfig and `heuristic-without:KeepShields`.
+	KeepShields bool
+	// KeepShieldThreat is KeepShields' bar (shield_keep.go).
+	KeepShieldThreat float64
 	// ShieldSavesCombatDeaths prices a shield spell that declares
 	// `survive`, once blockers are declared, by the bot's creatures the
 	// combat damage would kill (shield_combat_deaths.go, #8204). On in
@@ -430,6 +440,9 @@ func saveDefaults(c *SaveConfig) {
 	// #6596: a shield is priced by its save, and the main phase keeps
 	// mana open for an instant worth more on the opponents' turns.
 	c.PriceShieldSaves = true
+	// #9908: a team shield is kept for a save worth it.
+	c.KeepShields = true
+	c.KeepShieldThreat = keepShieldThreat
 	// #8204: and by the creatures combat would kill.
 	c.ShieldSavesCombatDeaths = true
 	c.SaveRowsSaveCombatDeaths = true
@@ -509,6 +522,7 @@ func saveBaseline(c *SaveConfig) {
 	c.WardReadsLostGrant = false
 	c.ShieldsStand = false
 	c.PriceShieldSaves = false
+	c.KeepShields = false
 	c.ShieldSavesCombatDeaths = false
 	c.SaveRowsSaveCombatDeaths = false
 	c.ShieldsTakeTeamTricks = false
