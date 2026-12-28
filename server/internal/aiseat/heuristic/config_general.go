@@ -91,6 +91,19 @@ type GeneralConfig struct {
 	// changes nothing. On in DefaultConfig; off in BaselineConfig and the
 	// arena's `heuristic-without:StarAware`.
 	StarAware bool
+	// StarKingmakerSeat, with StarAware, keeps alive this turn a player
+	// whose departure from a Star table wins the game for somebody else
+	// and not the bot (star_kingmaker.go, bot263): no all-in, margin or
+	// lethal attack at them and no each-opponent bullet that kills them.
+	// At any other table it changes nothing. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:StarKingmakerSeat`.
+	StarKingmakerSeat bool
+	// StarSparesAllies, with StarAware, plans no kill at a Star ally of
+	// convenience (an ally whose own enemies are both still in,
+	// star_kingmaker.go's starSpared, bot263): no all-in, race, attrition
+	// line, lethal line or lethal attack at them. On in DefaultConfig; off
+	// in BaselineConfig and the arena's `heuristic-without:StarSparesAllies`.
+	StarSparesAllies bool
 	// TeamLosses, with TeamAware, prices what a move costs the bot's
 	// teammate as a cost to the bot (team_losses.go, data119): removal,
 	// damage, a "you may destroy", a harmful counter and a shrink until
@@ -649,6 +662,8 @@ func generalDefaults(c *GeneralConfig) {
 	c.TeamRace = true
 	c.EmperorAware = true
 	c.StarAware = true
+	c.StarKingmakerSeat = true
+	c.StarSparesAllies = true
 	// data119: and the teammate's losses are the bot's.
 	c.TeamLosses = true
 	// #8643: and so are those its own triggers cause.
@@ -766,6 +781,8 @@ func generalBaseline(c *GeneralConfig) {
 	c.TeamRace = false
 	c.EmperorAware = false
 	c.StarAware = false
+	c.StarKingmakerSeat = false
+	c.StarSparesAllies = false
 	c.TeamLosses = false
 	c.TeamTriggerLosses = false
 	c.BaitPassesWaitTest = false

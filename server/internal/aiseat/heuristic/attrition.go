@@ -123,8 +123,10 @@ func (p *Policy) planAttritionWith(st *state, moves []legal.Move, focus string, 
 	order = p.hitHardLast(st, order)
 	// #6985: no slow line at a trailing seat while one runs away.
 	leader := p.runawayLeader(st, moves)
+	// star_kingmaker.go: no line at a Star player the bot spares.
+	spared := p.starSpared(st)
 	for _, def := range order {
-		if def.Life <= 0 || def.CantLoseLife || (leader != "" && def.ID != leader) {
+		if def.Life <= 0 || def.CantLoseLife || (leader != "" && def.ID != leader) || spared[def.ID] {
 			continue
 		}
 		committed, joinable := raceSwing(st, moves, def)

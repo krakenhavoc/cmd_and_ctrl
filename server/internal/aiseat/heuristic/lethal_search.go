@@ -278,8 +278,10 @@ func (p *Policy) lethalBoardOf(st *state) lethalBoard {
 			}
 		}
 	}
+	// star_kingmaker.go: no line at a Star player the bot spares.
+	kings := p.starSpared(st)
 	for _, o := range st.opps {
-		if o.Eliminated || o.Life <= 0 || o.CantLoseLife {
+		if o.Eliminated || o.Life <= 0 || o.CantLoseLife || kings[o.ID] {
 			continue
 		}
 		b.opps = append(b.opps, o)
