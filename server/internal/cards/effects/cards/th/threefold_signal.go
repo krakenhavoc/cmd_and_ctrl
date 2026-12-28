@@ -15,10 +15,11 @@ import (
 //	 You may choose new targets for the copies. A copy of a permanent spell
 //	 becomes a token.)"
 //
-// Hugh, First of Many's grant and trigger for a different set of spells:
+// Hugh, First of Many's grant for a different set of spells:
 // the replicate cost is a granted optional cost (CR 702.56a) offered on
 // every spell of exactly three colours, read off the card as it is
-// announced, and the trigger copies the spell once per payment. A
+// announced, and the spell's own trigger copies it once per payment
+// (game/granted_replicate.go). A
 // colourless or mono-, two-, four- or five-colour spell is offered nothing.
 // The scry is the Scry primitive on the stack.
 //
@@ -33,8 +34,7 @@ func init() {
 			"Each spell you cast that's exactly three colors has replicate {3}.", effects.S82SncExactlyThreeColors, effects.ReplicateMana("{3}", 20))},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Threefold Signal — scry 3", effects.Do(effects.Scry{N: 3})),
-			effects.S82SncReplicateTrigger("Threefold Signal — replicate: copy the three-color spell",
-				effects.S82SncExactlyThreeColors),
+			effects.RetiredGrantedReplicateRow("Threefold Signal — replicate: copy the three-color spell"),
 		},
 	})
 }

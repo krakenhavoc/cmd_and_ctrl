@@ -26,9 +26,7 @@ func init() {
 		Purpose:      game.Purpose{Scry: 2},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Eye of Malcator — scry 2", effects.Do(effects.Scry{N: 2})),
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return effects.IsArtifactEnteredUnderYourControl(ev, source, g)
-			}, "Eye of Malcator — becomes a 4/4 Phyrexian Eye artifact creature until end of turn",
+			effects.On(game.EventETB, effects.AnotherArtifactEnteredUnderYourControl, "Eye of Malcator — becomes a 4/4 Phyrexian Eye artifact creature until end of turn",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					if ctx.IsNewSourceObject(ctx.Source()) || !effects.OnBattlefield(g, ctx.Source()) {

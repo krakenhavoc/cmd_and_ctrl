@@ -19,14 +19,21 @@ import "github.com/google/uuid"
 // An on-disk value, never renamed.
 const MayCastKeywordPlayOrFree = "play_or_free"
 
+// MayCastKeywordPlayOrPaid is the same offer with each spell at its own
+// cost: "Exile the top two cards of your library. You may play them."
+// (Runestone Caverns, #9348). An on-disk value, never renamed.
+const MayCastKeywordPlayOrPaid = "play_or_paid"
+
 // OfferPlayOrCastAmongForEffect asks o.Chooser to play the lands and cast
 // the spells among o.Cards during the resolution that is offering them.
 // o.Permission is stamped over each card on its own, so one cast doesn't
 // end the offer of the others; it should be CastOnly, since a land is
 // played through the prompt and not through the permission. A card that is
 // neither a spell the permission opens nor a land the player can play now
-// (CR 305.2b, 305.3) is left out, with no permission. o.Keyword and o.Must
-// are not read. With no card left to offer, o.Then runs at once.
+// (CR 305.2b, 305.3) is left out, with no permission. o.Keyword is
+// MayCastKeywordPlayOrPaid when the permission is not free, and else is
+// MayCastKeywordPlayOrFree whether or not it is set; o.Must is not read.
+// With no card left to offer, o.Then runs at once.
 //
 // It answers false, and changes nothing, when no resolution is open or the
 // chooser has left the game.
@@ -35,6 +42,10 @@ const MayCastKeywordPlayOrFree = "play_or_free"
 func (g *Game) OfferPlayOrCastAmongForEffect(o ResolutionCastOffer) bool {
 	if !g.resolutionOpen || !g.playerInGameLocked(o.Chooser) || o.Permission == nil {
 		return false
+	}
+	keyword := MayCastKeywordPlayOrFree
+	if o.Keyword == MayCastKeywordPlayOrPaid {
+		keyword = o.Keyword
 	}
 	var offered []uuid.UUID
 	for _, id := range o.Cards {
@@ -57,7 +68,7 @@ func (g *Game) OfferPlayOrCastAmongForEffect(o ResolutionCastOffer) bool {
 		Source:       o.Source,
 		Reason:       o.Reason,
 		Candidates:   offered,
-		Keyword:      MayCastKeywordPlayOrFree,
+		Keyword:      keyword,
 		AcceptLabel:  o.AcceptLabel,
 		DeclineLabel: o.DeclineLabel,
 		Then:         o.Then,

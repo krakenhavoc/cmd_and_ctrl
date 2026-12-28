@@ -40,7 +40,7 @@ func TestASubtypesOnlyStaticKeepsCardTypeFiltersButNotSubtypeOnes(t *testing.T) 
 		{"a Squirrel, Rat filter, Dryad", squirrel, rat, subtypes, true},
 		{"a Squirrel, creature filter, Dryad", squirrel, creature, subtypes, true},
 	} {
-		if got := c.b.mayMatch(me, c.w, c.tc, false); got != c.want {
+		if got := c.b.mayMatch(me, c.w, c.tc, false, false); got != c.want {
 			t.Errorf("%s: %v, want %v", c.name, got, c.want)
 		}
 	}

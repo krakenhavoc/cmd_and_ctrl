@@ -16,9 +16,9 @@ import (
 // is read at announce, before the spell being cast is counted, so "another
 // spell" comes free: the first spell of a turn can't be surged, the second
 // can. A countered spell was still cast and still counts; a copy was not
-// cast and does not. A C2 table is Free-for-All (CR 903.2), with no
-// teammates (CR 102.3), so "you or one of your teammates" is "you". Checked at announce and in the view, never
-// again once the spell is on the stack.
+// cast and does not. At a team table (Two-Headed Giant, Emperor) a
+// teammate's spell counts as the caster's own does. Checked at announce and
+// in the view, never again once the spell is on the stack.
 //
 // "If this spell's surge cost was paid" is SurgeCostWasPaid on a resolving
 // spell; "if its surge cost was paid" on a permanent's trigger is
@@ -40,10 +40,18 @@ func Surge(cost string) game.AlternativeCost {
 	}
 }
 
-// SurgeConditionMet is surge's gate: the caster has cast another spell
-// this turn.
+// SurgeConditionMet is surge's gate: the caster or one of their teammates
+// has cast another spell this turn.
 func SurgeConditionMet(g *game.Game, controller uuid.UUID) bool {
-	return g.CastTallyFor(controller).Total > 0
+	if g.CastTallyFor(controller).Total > 0 {
+		return true
+	}
+	for _, mate := range g.TeammatesLocked(g.PlayerByIDForEffect(controller)) {
+		if g.CastTallyFor(mate.ID).Total > 0 {
+			return true
+		}
+	}
+	return false
 }
 
 // SurgeCostWasPaid is "if this spell's surge cost was paid", read as the

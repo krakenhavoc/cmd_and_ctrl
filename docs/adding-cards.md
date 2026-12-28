@@ -9762,7 +9762,10 @@ template has none of them. `TestEntryWatchSubtypeRowsMatchOnlyTheirFilter`
 (Soul Warden, Impact Tremors) gets `EntryWatch.Creature` from the
 registry, so write the condition as one of those rather than a closure
 around it (#8340). The check then sets it aside beside a Treasure, Food
-or Clue.
+or Clue. `ArtifactEnteredUnderYourControl` and
+`AnotherArtifactEnteredUnderYourControl` (Reckless Fireweaver) get
+`EntryWatch.Artifact` the same way, and `MinManaValue` is "with mana
+value N or greater" (Simulacrum Synthesizer, #8531).
 
 A row that sees only creatures leave the battlefield ("whenever a creature
 with a coin counter on it dies or is put into exile", Athreos,
@@ -14612,6 +14615,9 @@ required** (Blatant Thievery) is `PerOpponentRequiredClauses` in
 `ForNthOpponent(n, spec)` sets `TargetSpec.OpponentSlot`, and the engine
 reads the table, so the clause is required only while that seat holds a
 live opponent (two-player tables and eliminated players need no pick).
+A live opponent with nothing legal stops the spell, or takes the trigger off
+the stack. Where a trigger's ruling says such an opponent is skipped instead
+(Sylvan Primordial), use `PerOpponentClausesWhereLegal` (#9738).
 Do not reuse the "up to one" form for a required target: it lets the caster
 skip an opponent (ADR 0019, 2026-10-19 amendment, #4128).
 

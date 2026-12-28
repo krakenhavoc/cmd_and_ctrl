@@ -11,11 +11,30 @@ import (
 // Gap7SourceWasBargained is "if <this creature> was bargained" read as the
 // resolving enters trigger's own rider (not an intervening "if"): the
 // bargain cost's index is among those the resolution path carried onto the
-// permanent (Diminisher Witch's reading), from the source as it last
-// existed.
+// permanent (Diminisher Witch's reading). CapturingBargained recorded the
+// answer as the trigger went on the stack, so it survives the creature leaving
+// in response (CR 400.7d); the live read is for a trigger saved before that.
 func Gap7SourceWasBargained(g *game.Game, item *game.StackItem) bool {
+	if item.Params.Amount > 0 {
+		return true
+	}
 	src, ok := g.LookupCardForEffect(item.SourceCardID)
 	return ok && DiminisherWitchWasBargained(game.Event{}, &src, game.Characteristic{}, g)
+}
+
+// CapturingBargained makes an enters trigger record in Params.Amount, as it is
+// put on the stack, whether its permanent was bargained (CR 702.166b). It is
+// S82OldB491WhenThisEntersCapturingKicked for bargain.
+func CapturingBargained(t game.TriggeredAbility) game.TriggeredAbility {
+	label := t.Key
+	t.Build = func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) *game.StackItem {
+		item := game.NewTriggeredItem(source, label)
+		if DiminisherWitchWasBargained(ev, source, lki, g) {
+			item.Params.Amount = 1
+		}
+		return item
+	}
+	return t
 }
 
 // Gap7ReturnSpellOrPermanentThenGrant is "Return up to one target spell or

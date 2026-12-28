@@ -19,6 +19,12 @@ type AttackConfig struct {
 	// removal whoever the attacker attacks. On in DefaultConfig; off in
 	// BaselineConfig.
 	CombatRemovalAimsAtMe bool
+	// CombatRemovalSparesTheirBlocker prices such a row's pick of an
+	// opponent's creature blocking another opponent's attacker by the
+	// trample damage it lets through (combat_removal_blocker.go, #9469). On
+	// in DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:CombatRemovalSparesTheirBlocker`.
+	CombatRemovalSparesTheirBlocker bool
 	// PendingCombatRemoval reads an attacker that the bot's own pending
 	// activation of a RemovesAttacker row (Labyrinth of Skophos) targets
 	// as out of combat (combat_removal_pending.go, #8380): its combat
@@ -1237,6 +1243,7 @@ func attackDefaults(c *AttackConfig) {
 	c.CantBlockNeedsBlocker = true
 	// #8302: Labyrinth of Skophos only at an attacker aimed at the bot.
 	c.CombatRemovalAimsAtMe = true
+	c.CombatRemovalSparesTheirBlocker = true
 	// #8380: an attacker the bot's own Labyrinth already takes.
 	c.PendingCombatRemoval = true
 	// #8370: a Sawhorn Nemesis's chosen seat takes double.
@@ -1544,6 +1551,7 @@ func attackDefaults(c *AttackConfig) {
 // attackBaseline turns off what BaselineConfig leaves out.
 func attackBaseline(c *AttackConfig) {
 	c.CombatRemovalAimsAtMe = false
+	c.CombatRemovalSparesTheirBlocker = false
 	c.PendingCombatRemoval = false
 	c.AttackReadsDamageDoublers = false
 	// #4977: "can't block" was removal.

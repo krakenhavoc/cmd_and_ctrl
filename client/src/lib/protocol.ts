@@ -1965,7 +1965,8 @@ export interface PendingChoiceView {
     // play_or_free_or_hand (#4697) a land face of the top card may be
     // played instead: a cast_spell naming the prompt and that `face`.
     // play_or_free (#9256) is the same over several cards, and stays
-    // open after each one.
+    // open after each one; play_or_paid (#9348) is that with each spell's
+    // own cost paid.
     // Answered by one of
     // the legal moves naming it
     // (`resolution_cast`), a cast_spell sent with `resolution_cast` set to
@@ -2842,6 +2843,9 @@ export interface PendingChoiceView {
   // server omits both fields for ordinary choices.
   doubled_by?: string;
   doubled_by_name?: string;
+  // CR 805.4d (#9448): the player this trigger is for, where the ability
+  // triggered once for each player of the active team. Absent otherwise.
+  about_player?: string;
   // #3817: on a trigger's pick_target, the trigger as card and ability.
   // Every copy of one card shares it, two abilities do not, so it groups
   // "same target for all of this card's triggers". Opaque, the
@@ -3009,6 +3013,9 @@ export interface ReplacementOptionView {
   // additional trigger (CR 603.2d), as on StackItemView.
   doubled_by?: string;
   doubled_by_name?: string;
+  // CR 805.4d (#9448): the player this trigger is for, where the ability
+  // triggered once for each player of the active team. Absent otherwise.
+  about_player?: string;
 }
 
 // DamageAssignmentView mirrors protocol.DamageAssignmentView — the
@@ -3225,6 +3232,9 @@ export interface StackItemView {
   // ability created by a trigger-doubling permanent.
   doubled_by?: string;
   doubled_by_name?: string;
+  // CR 805.4d (#9448): the player this trigger is for, where the ability
+  // triggered once for each player of the active team. Absent otherwise.
+  about_player?: string;
   // #761: what paid for this spell — how many mana, and the distinct
   // COLOURS among them in WUBRG order (colourless is not a colour, so
   // it never appears here even though it counts in mana_spent). Mana

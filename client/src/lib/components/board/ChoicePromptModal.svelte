@@ -112,6 +112,7 @@
     triggerRuns,
     type TriggerRun,
   } from "../../triggerOrderGroups";
+  import { withAboutPlayer } from "../../triggerAbout";
   import { doubledRunLabel } from "../../triggerDoubling";
   import {
     rejectionForPrompt,
@@ -1303,7 +1304,15 @@
   const isTriggerOrder = $derived(active?.kind === "trigger_order");
   const replacementOptions = $derived<ReplacementOptionView[]>(
     active?.kind === "trigger_order"
-      ? (active?.trigger_options ?? [])
+      ? // #9448: a team step's triggers share a label; say who each is for.
+        (active?.trigger_options ?? []).map((o) =>
+          o.about_player
+            ? {
+                ...o,
+                label: withAboutPlayer(o.label || "Triggered ability", o.about_player, snap.seats),
+              }
+            : o,
+        )
       : (active?.replacement_options ?? []),
   );
 

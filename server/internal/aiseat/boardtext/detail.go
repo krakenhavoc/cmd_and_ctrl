@@ -396,8 +396,11 @@ func seatByID(v *protocol.GameView, id string) *protocol.PlayerView {
 // stackDetail is what a responder needs of a stack item beyond its name
 // and targets: X, modes, how it was cast, whether it can be answered, and
 // an ability's printed text (a spell's is one `card` call away).
-func stackDetail(it *protocol.StackItemView) string {
+func stackDetail(v *protocol.GameView, it *protocol.StackItemView) string {
 	var notes []string
+	if p := seatByID(v, it.AboutPlayer); p != nil {
+		notes = append(notes, "for "+p.Name)
+	}
 	if it.XValue > 0 {
 		notes = append(notes, "X = "+strconv.Itoa(it.XValue))
 	}

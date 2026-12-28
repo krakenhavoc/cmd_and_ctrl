@@ -357,6 +357,9 @@ type state struct {
 	// moveDraws is the cards the cast or activation whose picks are being
 	// priced draws the bot (own_draw_triggers.go). Zero outside that pricing.
 	moveDraws int
+	// flickerTaps is set while the picks of a row that returns what it
+	// exiles tapped are being priced (tapped_flicker.go).
+	flickerTaps bool
 	// altPaid is the bot's permanents that the cast whose picks are being
 	// priced sacrifices for its alternative cost (alt_cost_sacrifice.go,
 	// #7976). Nil outside that pricing.

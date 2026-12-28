@@ -25,9 +25,7 @@ func init() {
 		Name:         "Ingenious Artillerist",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WithAtBatchEnd(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return effects.IsArtifactEnteredUnderYourControl(ev, source, g)
-			}, "Ingenious Artillerist — that much damage to each opponent", func(g *game.Game, item *game.StackItem) error {
+			effects.WithAtBatchEnd(effects.On(game.EventETB, effects.AnotherArtifactEnteredUnderYourControl, "Ingenious Artillerist — that much damage to each opponent", func(g *game.Game, item *game.StackItem) error {
 				return effects.DamageToEachOpponent(g, item, effects.SettledEventAmount(item))
 			}), effects.ThatManyEvents()),
 		},

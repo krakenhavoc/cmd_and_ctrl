@@ -138,7 +138,7 @@ In combat:
 
 **Slice 2c** *(amendment, 2026-12-27, lane var2hg8, #8521)*. It closes the gaps this section used to list:
 
-- **CR 805.4 and 805.4d: step triggers.** Under shared team turns, the upkeep, draw-step, precombat-main and end-step events are emitted once for each active player, the active seat first. Each names that player as its Actor (`team_step_events.go`).
+- **CR 805.4 and 805.4d: step triggers.** Under shared team turns, the upkeep, draw-step, precombat-main and end-step events are emitted once for each active player, the active seat first. Each names that player as its Actor (`team_step_events.go`). Where an ability triggers once for each player, `TriggerContext.AboutPlayer` keeps which player an instance is for, and the prompts, the stack and the log name them (#9448).
   - A teammate's "at the beginning of your upkeep" now triggers. So do suspend's tick, the initiative, the monarch's draw, rad counters and a delayed "your next upkeep", and every active player's `UpkeepsBegun` rises.
   - On a repeat event, an ability that already triggered on an earlier event of the same step does not trigger again. The exception is an ability whose "each player's" or "each opponent's" paragraph refers to "that player" or "that opponent", read from its rules text. So Howling Mine triggers once for each player of the active team, and Baleful Force triggers once.
   - `EventStepBegan` is still announced once. `StepBegan(step, true)` ("at the beginning of combat on your turn") matches any active-team player's source.
