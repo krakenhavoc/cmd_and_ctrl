@@ -245,17 +245,16 @@ func B38SlimedNonHorror(target *game.Card, _ *game.Game, source *game.Card) bool
 // Spell Stutter's scaling tax.
 //
 // Post-layer subtypes, so a changeling counts and a Faerie that
-// something turned into a Wall does not. Creatures only, which is
-// what "Faerie" means on a battlefield count: a Faerie ARTIFACT that
-// is not a creature would still carry the subtype, but no such card
-// exists and the printed clause means the bodies.
+// something turned into a Wall does not. Noncreature permanents
+// count: "a Faerie you control" is any permanent of that subtype
+// (CR 109.2), and Bitterblossom is one.
 //
 // `faerie` is the creature type as the counting object's text now reads
 // it (TextSubtype, CR 612.2, #3984).
 func B38FaeriesYouControl(g *game.Game, controller uuid.UUID, faerie string) int {
 	n := 0
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.Controller == controller && c.IsCreature() && c.HasSubtype(faerie) {
+		if c.Controller == controller && c.HasSubtype(faerie) {
 			n++
 		}
 	}

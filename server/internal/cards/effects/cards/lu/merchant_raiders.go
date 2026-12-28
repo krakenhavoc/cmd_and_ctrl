@@ -31,7 +31,7 @@ func init() {
 					return true
 				}
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, true)
-				return ok && effects.IsPirate(c)
+				return ok && c.HasSubtype(source.TextSubtype("Pirate"))
 			}, "Merchant Raiders — tap up to one target creature; it doesn't untap while you control Merchant Raiders",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)

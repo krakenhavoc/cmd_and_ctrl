@@ -55,14 +55,14 @@ func OldD025APermanentWasTurnedFaceUp(ev game.Event, _ *game.Card, _ game.Charac
 	return ok
 }
 
-// OldD025ADragonEnters is "when a Dragon enters": a Dragon creature that has
+// OldD025ADragonEnters is "when a Dragon enters": a Dragon that has
 // entered the battlefield under any player's control.
 func OldD025ADragonEnters(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 	if ev.Kind != game.EventETB {
 		return false
 	}
 	c, ok := g.LookupCardForEffect(ev.CardID)
-	return ok && c.IsCreature() && c.HasSubtype(source.TextSubtype("Dragon")) && OnBattlefield(g, ev.CardID)
+	return ok && c.HasSubtype(source.TextSubtype("Dragon")) && OnBattlefield(g, ev.CardID)
 }
 
 // OldD025ReturnThisFromGraveyardToBattlefield returns the trigger's source

@@ -40,7 +40,7 @@ func init() {
 			Purpose: game.Purpose{Draws: 2, Answers: game.AnswerPump}, // the Wizards get +1/+1 per card in hand
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
-				wizards := effects.And(effects.Creature(), effects.YouControl(), effects.HasSubtype("Wizard"))
+				wizards := effects.And(effects.YouControl(), effects.HasSubtype("Wizard"))
 				n := effects.CountYouControl(ctx, wizards)
 				if err := (effects.DrawCards{N: n}).Apply(ctx); err != nil {
 					return err

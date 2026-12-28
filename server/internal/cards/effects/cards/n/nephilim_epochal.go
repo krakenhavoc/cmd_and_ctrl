@@ -53,7 +53,7 @@ func init() {
 			Apply: func(c *game.Characteristic, target *game.Card, g *game.Game, source *game.Card) {
 				word := source.TextSubtype("Nephilim")
 				n := effects.CountPermanentsYouControl(g, source, func(other *game.Card) bool {
-					return other.InstanceID != target.InstanceID && other.IsCreature() && other.HasSubtype(word)
+					return other.InstanceID != target.InstanceID && other.HasSubtype(word)
 				})
 				c.Power += n
 				c.Toughness += n

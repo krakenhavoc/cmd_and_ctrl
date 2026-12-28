@@ -51,7 +51,7 @@ func antiquitiesCounters(ctx *effects.Context) error {
 	spirit := self.TextSubtype("Spirit")
 	var spirits []game.Card
 	for _, c := range ctx.Game.BattlefieldCardsForEffect() {
-		if c.Controller == ctx.Controller() && c.IsCreature() && c.HasSubtype(spirit) {
+		if c.Controller == ctx.Controller() && c.HasSubtype(spirit) {
 			spirits = append(spirits, c)
 		}
 	}

@@ -24,7 +24,7 @@ import (
 func init() {
 	trigger := effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 		c, ok := effects.EnteredUnderYourControl(ev, source, g, true)
-		return ok && c.IsCreature() && !c.IsToken() && c.HasSubtype(source.TextSubtype("Hero"))
+		return ok && !c.IsToken() && c.HasSubtype(source.TextSubtype("Hero"))
 	}, "Black Panther, Vanguard — choose one", func(*game.Game, *game.StackItem) error { return nil })
 	trigger.Modes = effects.ChooseOne(
 		effects.ModeDoing("Create a 1/1 white Soldier creature token.", nil,

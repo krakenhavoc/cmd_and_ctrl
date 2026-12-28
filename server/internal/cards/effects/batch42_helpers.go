@@ -40,7 +40,7 @@ func B42CreatureSpellWithFlying() CostPredicate {
 
 // --- board reads ---------------------------------------------------
 
-// b42CountCreaturesWithSubtype counts every creature on the
+// b42CountCreaturesWithSubtype counts every permanent on the
 // battlefield with the named subtype, whoever controls it —
 // Timberwatch Elf's "the number of Elves on the battlefield" counts
 // the whole table's, as printed.
@@ -48,10 +48,10 @@ func B42CreatureSpellWithFlying() CostPredicate {
 // Effective subtypes, so a changeling and anything a layer-4 effect
 // has retyped are Elves here too. `viewer` is the controller of the
 // spell or ability that counts: at an Emperor table it sees only the
-// creatures within its range of influence (CR 801.11, #9148).
+// permanents within its range of influence (CR 801.11, #9148).
 func B42CountCreaturesWithSubtype(g *game.Game, viewer uuid.UUID, subtype string) int {
 	return CountSeenOnBattlefield(g, viewer, func(c game.Card) bool {
-		return c.IsCreature() && c.HasSubtype(subtype)
+		return c.HasSubtype(subtype)
 	})
 }
 

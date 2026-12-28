@@ -116,7 +116,7 @@ func B36SelfOrAnotherNontokenCatYouControlEntered(ev game.Event, source *game.Ca
 		return true
 	}
 	c, ok := EnteredUnderYourControl(ev, source, g, true)
-	return ok && c.IsCreature() && !IsToken(c) && c.HasSubtype(source.TextSubtype("Cat"))
+	return ok && !IsToken(c) && c.HasSubtype(source.TextSubtype("Cat"))
 }
 
 // b36SelfOrAnotherHumanYouControlEntered is Lossarnach Captain's

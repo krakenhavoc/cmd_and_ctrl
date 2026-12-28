@@ -21,7 +21,7 @@ func OldD038ThisGainsFlyingAndShroudUntilEndOfTurn(label string) Effect {
 }
 
 // OldD038AnotherNontokenCreatureOfTypeEntered is "Whenever another nontoken
-// <subtype> enters": any player's creature card of that type other than the
+// <subtype> enters": any player's permanent card of that type other than the
 // source. The type is a word of the source's text (CR 612.2).
 func OldD038AnotherNontokenCreatureOfTypeEntered(subtype string) When {
 	return func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
@@ -29,7 +29,7 @@ func OldD038AnotherNontokenCreatureOfTypeEntered(subtype string) When {
 			return false
 		}
 		c, ok := g.LookupCardForEffect(ev.CardID)
-		return ok && c.IsCreature() && !c.IsToken() && OnBattlefield(g, ev.CardID) && c.HasSubtype(source.TextSubtype(subtype))
+		return ok && !c.IsToken() && OnBattlefield(g, ev.CardID) && c.HasSubtype(source.TextSubtype(subtype))
 	}
 }
 

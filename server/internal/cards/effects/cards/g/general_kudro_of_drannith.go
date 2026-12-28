@@ -27,7 +27,7 @@ import (
 func init() {
 	trigger := effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 		c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
-		return ok && c.IsCreature() && c.HasSubtype(source.TextSubtype("Human"))
+		return ok && c.HasSubtype(source.TextSubtype("Human"))
 	}, "General Kudro of Drannith — exile target card from an opponent's graveyard", effects.ExileTheFirstLegalTarget)
 	trigger.Targets = effects.TargetCardInGraveyard("target card from an opponent's graveyard", effects.Not(effects.YouOwn()))
 	effects.Register(effects.Spec{

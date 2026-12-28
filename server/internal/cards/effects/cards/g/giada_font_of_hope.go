@@ -52,10 +52,10 @@ func giadaAngelCounters() game.ReplacementEffect {
 				return false
 			}
 			c, ok := g.LookupCardForEffect(ev.CardID)
-			return ok && c.IsCreature() && c.Controller == src.Controller && c.HasSubtypeWord("Angel")
+			return ok && c.Controller == src.Controller && c.HasSubtypeWord("Angel")
 		},
 		Replace: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) error {
-			if n := len(effects.PermanentsControlledByMatching(g, src.Controller, effects.And(effects.Creature(), effects.Subtype("Angel")))); n > 0 {
+			if n := len(effects.PermanentsControlledByMatching(g, src.Controller, effects.Subtype("Angel"))); n > 0 {
 				ev.AddCounterAtETB(game.CounterPlusOne, n)
 			}
 			return nil

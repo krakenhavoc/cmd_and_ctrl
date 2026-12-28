@@ -59,7 +59,7 @@ func otherCatsControlled(g *game.Game, source *game.Card) int {
 	n := 0
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
-		if c.InstanceID != source.InstanceID && c.Controller == source.Controller && c.IsCreature() && c.HasSubtype(cat) {
+		if c.InstanceID != source.InstanceID && c.Controller == source.Controller && c.HasSubtype(cat) {
 			n++
 		}
 	}

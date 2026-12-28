@@ -31,7 +31,7 @@ func init() {
 			effects.TriggersOnlyOnceEachTurn(effects.OncePerBatch(effects.On(game.EventETB,
 				func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					c, ok := effects.EnteredUnderYourControl(ev, source, g, true)
-					return ok && c.IsCreature() && c.HasSubtype(source.TextSubtype("Elf"))
+					return ok && c.HasSubtype(source.TextSubtype("Elf"))
 				},
 				"Elvish Warmaster — create a 1/1 green Elf Warrior creature token",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 green Elf Warrior"), N: 1})))),

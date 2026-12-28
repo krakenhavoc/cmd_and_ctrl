@@ -71,7 +71,7 @@ func init() {
 				bird := ctx.TextSubtype("Bird")
 				ctx = ctx.AsGroupMember()
 				for _, c := range ctx.Game.BattlefieldCardsForEffect() {
-					if c.Controller == ctx.Controller() && c.IsCreature() && c.HasSubtype(bird) {
+					if c.Controller == ctx.Controller() && c.HasSubtype(bird) {
 						if err := (effects.AddCounter{Target: c.InstanceID, Kind: game.CounterPlusOne, N: 1}).Apply(ctx); err != nil {
 							return err
 						}

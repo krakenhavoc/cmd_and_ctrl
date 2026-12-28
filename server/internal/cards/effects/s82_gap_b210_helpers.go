@@ -82,14 +82,14 @@ func PartySizeInLayers(g *game.Game, player uuid.UUID) int {
 }
 
 // ControlsPartyType is "you control a <party type>" for a static ability in
-// the layers: a creature of that subtype controlled by `player`.
+// the layers: a permanent of that subtype (CR 109.2) controlled by `player`.
 func ControlsPartyType(g *game.Game, player uuid.UUID, subtype string) bool {
 	if g == nil || g.Battlefield == nil {
 		return false
 	}
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
-		if c.Controller == player && c.IsCreature() && c.HasSubtype(subtype) {
+		if c.Controller == player && c.HasSubtype(subtype) {
 			return true
 		}
 	}

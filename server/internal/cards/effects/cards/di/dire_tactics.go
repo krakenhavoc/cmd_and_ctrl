@@ -47,7 +47,7 @@ var direTacticsLoseLife = effects.CardTail("then/dire-tactics-lose-life", func(c
 		return nil
 	}
 	for _, c := range ctx.Game.BattlefieldCardsForEffect() {
-		if c.Controller == ctx.Controller() && c.IsCreature() && c.HasSubtype(ctx.TextSubtype("Human")) {
+		if c.Controller == ctx.Controller() && c.HasSubtype(ctx.TextSubtype("Human")) {
 			return nil
 		}
 	}

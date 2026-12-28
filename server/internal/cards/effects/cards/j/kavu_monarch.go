@@ -31,7 +31,7 @@ func init() {
 					return false
 				}
 				c, ok := g.LookupCardForEffect(ev.CardID)
-				return ok && c.IsCreature() && c.HasSubtypeWord("Kavu")
+				return ok && c.HasSubtypeWord("Kavu")
 			}, label, effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
 		},
 	})

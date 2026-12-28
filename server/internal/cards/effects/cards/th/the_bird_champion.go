@@ -21,7 +21,7 @@ import (
 //
 // No simplification.
 func init() {
-	isBird := func(c game.Card) bool { return c.IsCreature() && c.HasSubtypeWord("Bird") }
+	isBird := func(c game.Card) bool { return c.HasSubtypeWord("Bird") }
 	gates := effects.YouCantLoseOpponentsCantWin()
 	for i := range gates {
 		gates[i].While = func(g *game.Game, source game.Card) bool {

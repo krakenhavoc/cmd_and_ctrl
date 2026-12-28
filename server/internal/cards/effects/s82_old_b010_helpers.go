@@ -39,8 +39,8 @@ func printedOldB10VoiceElementalToken() TokenTemplate {
 	}
 }
 
-// OldB10CountSubtype counts the creatures `player` controls with the creature
+// OldB10CountSubtype counts the permanents `player` controls with the creature
 // type (through the layered view, so a changeling counts).
 func OldB10CountSubtype(g *game.Game, player uuid.UUID, subtype string) int {
-	return CountControlled(g, player, func(c game.Card) bool { return c.IsCreature() && c.HasSubtype(subtype) })
+	return CountControlled(g, player, func(c game.Card) bool { return c.HasSubtype(subtype) })
 }

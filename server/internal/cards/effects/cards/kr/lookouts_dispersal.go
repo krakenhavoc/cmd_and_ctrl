@@ -21,7 +21,7 @@ func init() {
 		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Completeness: effects.CompletenessFull,
 		SelfCostModifiers: []game.CostModifier{
-			effects.CostsLess(1, "This spell costs {1} less to cast if you control a Pirate.", effects.YouControlA(effects.And(effects.Creature(), effects.HasSubtype("Pirate")))),
+			effects.CostsLess(1, "This spell costs {1} less to cast if you control a Pirate.", effects.YouControlA(effects.HasSubtype("Pirate"))),
 		},
 		Targets: effects.TargetSpell("target spell"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
