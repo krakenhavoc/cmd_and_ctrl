@@ -76,7 +76,7 @@ func (st *state) damageSweepThreat(it *protocol.StackItemView) (float64, bool) {
 		for i := range st.view.Battlefield.Cards {
 			c := &st.view.Battlefield.Cards[i]
 			if c.Controller != st.me || !isCreature(c) || st.sweepRemoves(c, s, it.Controller, it.XValue) <= 0 ||
-				!damageKills(card, c, n) {
+				!damageKills(card, c, st.sweepDamageTo(c, n)) {
 				continue
 			}
 			best, ok = max(best, st.permanentValue(c)), true

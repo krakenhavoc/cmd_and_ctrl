@@ -36,6 +36,17 @@ type SaveConfig struct {
 	// payment's price). Off (the baseline and
 	// `heuristic-without:CountsDamageDoublers`) the damage is read undoubled.
 	CountsDamageDoublers bool
+	// SweepReadsDamageDoublers doubles a damage sweep's amount at each
+	// creature whose controller such a permanent chose (doubled_pick.go,
+	// #9175). Off (the baseline and
+	// `heuristic-without:SweepReadsDamageDoublers`), Kozilek's Return for 2
+	// was priced as leaving the bot's 3/4 commander, and killed it.
+	SweepReadsDamageDoublers bool
+	// PickReadsDamageDoublers does the same for declared damage aimed at a
+	// creature or a planeswalker, and for what the stack already deals one
+	// (doubled_pick.go, #9175). Off in the baseline and
+	// `heuristic-without:PickReadsDamageDoublers`.
+	PickReadsDamageDoublers bool
 	// ReadsStackAttackPumps adds an opponent's attack-trigger team pump
 	// still on the stack (a triggered item whose row declares Fires
 	// you_attack or self_attacks with a TeamPump: Salvation Colossus's
@@ -138,6 +149,14 @@ type SaveConfig struct {
 	// (attacker_save.go, #7087). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-nolifesave`.
 	DrawSavesFromLethal bool
+	// LifeRowsSaveFromLethal credits an activated ability that declares a
+	// life gain (a Food) with shieldLethalSave when it, with the others the
+	// bot can pay for, keeps the bot alive through the combat damage still
+	// coming at it or the stack's loss, one activation at a time
+	// (life_save_rows.go, #9177). On in DefaultConfig; off in
+	// BaselineConfig and as the arena's
+	// `heuristic-without:LifeRowsSaveFromLethal`.
+	LifeRowsSaveFromLethal bool
 	// PriceSaveOthers prices a declared `survive` or `protect` row that
 	// covers other permanents of the bot's (#2939 gap 3, answers.go):
 	// Selfless Spirit's "creatures you control gain indestructible" in
@@ -388,6 +407,9 @@ func saveDefaults(c *SaveConfig) {
 	c.ShieldsTakeTeamTricks = true
 	// #8217: and a Sawhorn Nemesis that chose the bot.
 	c.CountsDamageDoublers = true
+	// #9175: and in the damage dealt to that player's permanents.
+	c.SweepReadsDamageDoublers = true
+	c.PickReadsDamageDoublers = true
 	// #8217: and an attack-trigger pump still on the stack.
 	c.ReadsStackAttackPumps = true
 	// #7169: a fog that does something else too.
@@ -413,6 +435,8 @@ func saveDefaults(c *SaveConfig) {
 	c.FogBeforeRemoval = true
 	// #7087: a held draw's life gain is cast against lethal combat.
 	c.DrawSavesFromLethal = true
+	// #9177: and so does a Food.
+	c.LifeRowsSaveFromLethal = true
 	c.PriceSaveOthers = true
 	// #7448: a prevention shield helps what it picks.
 	c.PreventShieldsHelpPick = true
@@ -454,6 +478,8 @@ func saveBaseline(c *SaveConfig) {
 	c.SaveRowsSaveCombatDeaths = false
 	c.ShieldsTakeTeamTricks = false
 	c.CountsDamageDoublers = false
+	c.SweepReadsDamageDoublers = false
+	c.PickReadsDamageDoublers = false
 	c.ReadsStackAttackPumps = false
 	c.ShieldsWithExtras = false
 	c.ShieldSkipsExile = false
@@ -466,6 +492,7 @@ func saveBaseline(c *SaveConfig) {
 	c.ShieldCommanderAfterCombat = false
 	c.FogBeforeRemoval = false
 	c.DrawSavesFromLethal = false
+	c.LifeRowsSaveFromLethal = false
 	c.PreventShieldsHelpPick = false
 	c.CombatReadsPrevention = false
 	c.GiftPicksSaveNothing = false

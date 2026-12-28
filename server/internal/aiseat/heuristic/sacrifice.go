@@ -170,7 +170,7 @@ func (p *Policy) dyingAnyway(st *state, c *protocol.CardView) float64 {
 func (st *state) targetedByAnOpponent(id string) bool {
 	for i := range st.view.StackItems {
 		it := &st.view.StackItems[i]
-		if !st.opposingThreat(it) || st.counteredOnStack(i) {
+		if !st.opposingThreat(it) || st.doomWaits(i) {
 			continue
 		}
 		for _, t := range it.Targets {
@@ -200,7 +200,7 @@ func (st *state) stackSweepShare(c *protocol.CardView) float64 {
 			}
 			continue
 		}
-		if it.Kind != "spell" || st.counteredOnStack(i) {
+		if it.Kind != "spell" || st.doomWaits(i) {
 			continue
 		}
 		card := st.stack[it.SourceCardID]
@@ -284,6 +284,9 @@ func (st *state) sweepRemoves(c *protocol.CardView, s *protocol.SweepView, caste
 		n := s.Amount
 		if s.AmountIsX {
 			n = x
+		}
+		if s.How == "damage" {
+			n = st.sweepDamageTo(c, n) // #9175 (doubled_pick.go)
 		}
 		if !isCreature(c) || effectiveToughness(c) > n {
 			return 0

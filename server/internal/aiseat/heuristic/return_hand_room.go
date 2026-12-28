@@ -47,19 +47,24 @@ func (p *Policy) returnPastHandRoom(st *state, m legal.Move, src *protocol.CardV
 	case "untap", "upkeep":
 		held++ // the draw step's card
 	}
-	plays := 0
+	return st.seat.MaxHandSize-held+st.playLeftThisTurn(st.myMana-st.manaSpentBy(m)) <= 0
+}
+
+// playLeftThisTurn is 1 when the bot can still play a card this turn with
+// `mana` to spend, and 0 otherwise: a land drop with a land in hand, or a
+// card in hand or the command zone the mana pays for.
+func (st *state) playLeftThisTurn(mana int) int {
 	if st.landDropsLeft() > 0 {
 		for i := range st.seat.Hand.Cards {
 			if isLand(&st.seat.Hand.Cards[i]) {
-				plays = 1
-				break
+				return 1
 			}
 		}
 	}
-	if plays == 0 && st.biggestCastWithin(st.myMana-st.manaSpentBy(m)) > 0 {
-		plays = 1
+	if st.biggestCastWithin(mana) > 0 {
+		return 1
 	}
-	return st.seat.MaxHandSize-held+plays <= 0
+	return 0
 }
 
 // toHandOnlyRow reports whether row does nothing but return its picks to

@@ -3161,6 +3161,10 @@ export interface StackItemView {
   // triggered it ("counter that spell": Chalice of the Void), that
   // spell's stack id. Absent on every other item.
   counters_spell?: string;
+  // #9176: on a triggered item that counters the spell or ability that made
+  // a permanent its target (ward, Kira), that item's stack id. A ward's
+  // counter waits on a payment. Absent on every other item.
+  counters_item?: string;
   // ADR 0107 §5: the spell's own "the damage can't be prevented", under
   // its condition as it stands now (Combust; Banefire with X of 5 or
   // more). Absent when false.
@@ -5763,6 +5767,9 @@ export interface PurposeView {
   // #7442: the spell does nothing unless its controller controls a land
   // with one of these land types, space separated (Corrupt "Swamp").
   needs_land_types?: string;
+  // #9174: its controller's lands of a land type chosen as it resolves each
+  // become a copy of the spell's target (March from Velis Vel).
+  lands_become_copies?: boolean;
   // #7634: its controller always discards their whole hand as the spell
   // resolves (Windfall), so `discards` is absent.
   discards_hand?: boolean;

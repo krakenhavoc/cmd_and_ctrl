@@ -3,6 +3,7 @@ package testscm
 import (
 	"encoding/json"
 	"regexp"
+	"slices"
 	"testing"
 
 	"github.com/google/uuid"
@@ -481,6 +482,54 @@ func TestS49PrisonersDilemma(t *testing.T) {
 			}
 			if me.Life != meLife {
 				t.Error("the caster is not asked and takes no damage")
+			}
+		})
+	}
+}
+
+// #9183: the ballot's bot hints. With two or more opponents choosing,
+// snitch avoids the 12; a lone opponent takes 4 for silence and 8 for
+// snitch, so the hints swap.
+func TestS49PrisonersDilemmaHintsReadHowManyChoose(t *testing.T) {
+	for _, tc := range []struct {
+		name                        string
+		out                         int
+		forController, forOpponents []int
+		choice                      string
+		damage                      int
+	}{
+		{"three choose", 0, []int{1, 0}, []int{0, 1}, "", 0},
+		{"two choose", 1, []int{1, 0}, []int{0, 1}, "", 0},
+		{"one chooses silence", 2, []int{0, 1}, []int{1, 0}, "silence", 4},
+		{"one chooses snitch", 2, []int{0, 1}, []int{1, 0}, "snitch", 8},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			g := effectstest.NewCatalogGame(t)
+			for _, o := range g.Seats[1 : 1+tc.out] {
+				if err := g.Concede(o.ID); err != nil {
+					t.Fatal(err)
+				}
+			}
+			chooser := g.Seats[1+tc.out]
+			before := chooser.Life
+			effectstest.CastCatalogSpell(t, g, "Prisoner's Dilemma", "Sorcery", s49Dilemma, nil)
+			effectstest.PassPriorityAroundTable(t, g)
+			ballot := effectstest.BallotFor(g, chooser.ID)
+			if ballot == nil || ballot.CouncilVote == nil {
+				t.Fatal("the first opponent still in the game has no ballot")
+			}
+			v := ballot.CouncilVote
+			if !slices.Equal(v.ForController, tc.forController) || !slices.Equal(v.ForOpponents, tc.forOpponents) {
+				t.Errorf("hints for the caster %v and an opponent %v, want %v and %v",
+					v.ForController, v.ForOpponents, tc.forController, tc.forOpponents)
+			}
+			if tc.choice == "" {
+				return
+			}
+			effectstest.VoteFor(t, g, chooser.ID, tc.choice)
+			effectstest.PassPriorityAroundTable(t, g)
+			if chooser.Life != before-tc.damage {
+				t.Errorf("life %d to %d, want -%d", before, chooser.Life, tc.damage)
 			}
 		})
 	}
