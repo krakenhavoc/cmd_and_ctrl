@@ -116,7 +116,8 @@ func (p *Policy) rampFirstYields(st *state, m legal.Move) bool {
 	if c == nil || c.IsCommander || isLand(c) {
 		return false
 	}
-	if p.crewlessVehicle(st, c) {
+	if p.crewlessVehicle(st, c) || p.rampFirstYieldsDraw(c, cp) {
+		// #9040 (ramp_first_draws.go): and a draw spell that makes no body.
 		return true
 	}
 	if isCreature(c) {

@@ -503,6 +503,11 @@ type LandConfig struct {
 	// Ballista for X=1 was cast over Mind Stone. On in DefaultConfig;
 	// off in BaselineConfig.
 	RampFirstRoundOne bool
+	// RampFirstBeforeDraws widens RampFirstEarly to a card-draw instant or
+	// sorcery that makes no body (ramp_first_draws.go, #9040: Harmonize
+	// cast over Harrow and Simic Signet on turn 3). On in DefaultConfig;
+	// off in BaselineConfig.
+	RampFirstBeforeDraws bool
 	// LandfallPayoffFirst casts a permanent with a declared landfall row
 	// before the turn's land drop, when it is on offer above the bar and
 	// its mana does not crowd out the turn's biggest other cast, so the
@@ -869,6 +874,8 @@ func landDefaults(c *LandConfig) {
 	c.RampFirstMinor = true
 	// #8049: and on turn 1, beside a turn-1 Sol Ring.
 	c.RampFirstRoundOne = true
+	// #9040: and before a draw spell that makes no body.
+	c.RampFirstBeforeDraws = true
 	// #6765: a landfall payoff before the land drop.
 	c.LandfallPayoffFirst = true
 	c.LandfallPayoffBeforeRamp = true
@@ -1012,6 +1019,7 @@ func landBaseline(c *LandConfig) {
 	c.RampFirstEarly = false
 	c.RampFirstMinor = false
 	c.RampFirstRoundOne = false
+	c.RampFirstBeforeDraws = false
 	c.LandfallPayoffFirst = false
 	c.LandfallPayoffBeforeRamp = false
 	c.DrawForLandFirst = false
