@@ -46,6 +46,7 @@ func trickLand(name, produced string, tapped bool) protocol.CardView {
 // trickPrices is the attack's value with the switch on and off.
 func trickPrices(st *state, def *SeatEval, atk *protocol.CardView, defenders []*protocol.CardView) (on, off float64) {
 	cfg := DefaultConfig()
+	cfg.AttackTrickRisk = true
 	on, _ = NewWithConfig(cfg).attackValueOf(st, atk, def, defenders, 0, 0)
 	cfg.AttackTrickRisk = false
 	off, _ = NewWithConfig(cfg).attackValueOf(st, atk, def, defenders, 0, 0)

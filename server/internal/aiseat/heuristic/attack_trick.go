@@ -35,6 +35,10 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // (judged-72a61490-1086-s1: Chaos Warp at Jolrael 1/2 to open Scrawling
 // Crawler 3/2's attack, where the judge holds the removal).
 //
+// It ships off (#9451): 288 curated games against it, with a +2/+2 pump
+// and with +1/+1, found no difference, and both leaned a few Elo the
+// wrong way. `heuristic-with:AttackTrickRisk` seats it.
+//
 // Fair play (ADR 0247 §3): it reads the hand count, the battlefield and
 // the command zone, never a card in a hand, seen or not.
 
