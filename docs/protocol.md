@@ -453,7 +453,7 @@ produced.
 | `payload.type` | string | yes | One of the action types in the table below. |
 | `payload.player` | string (UUID) | conditional | See the per-action `player required` column in the catalog below. Required for most "a specific player does X" actions; omitted for actions that operate on a specific card by instance ID (`tap`, `untap`, `move_card`, `add_counter`, `set_commander_damage`) and for game-wide actions (`pass_priority`, `pass_turn`). |
 | `payload.params` | object | conditional | Action-specific parameters, shape depends on `type`. See the table. |
-| `payload.if_seq` | number | no | `pass_priority` only (#8774); every other action ignores it. The `seq` of the snapshot the pass was decided on. If the table has moved past it, the pass is refused with `stale_seq` and nothing is applied: decide again from the newer snapshot. The browser sends it on every pass it makes by itself, so a seat open on two devices is not passed twice; a pass the player clicks carries none. A pass that carries it is also refused, with `used_elsewhere`, from a tab or device that is not the one its seat was used on last ([`seat_use`](#seat_use-server--client-9317)). |
+| `payload.if_seq` | number | no | `pass_priority` only (#8774); every other action ignores it. The `seq` of the snapshot the pass was decided on. If the table has moved past it, the pass is refused with `stale_seq` and nothing is applied: decide again from the newer snapshot. The browser sends it on every pass it makes by itself, so a seat open on two devices is not passed twice; a pass the player clicks carries none. A pass that carries it is also refused, with `used_elsewhere`, from a tab or device that is not the one its seat was used on last ([`seat_use`](#seat_use-server--client--9317)). |
 
 **Pace:** a seat may send 240 actions at once and 5 a second after that,
 counted per seat and not per connection. Past it the server holds each action
@@ -1729,7 +1729,7 @@ Says whether the browser tab behind this connection is in front. The
 client sends it on every `visibilitychange` and once right after the
 connection opens. The server never answers it. A click or a key press on a
 page that was told it is not the one in use sends it too (#9317,
-[below](#seat_use-server--client-9317)).
+[below](#seat_use-server--client--9317)).
 
 ```json
 {
