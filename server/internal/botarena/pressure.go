@@ -339,8 +339,13 @@ func (pw *pressureWatch) report(g *game.Game) *PressureReport {
 			var ok1, ok2 bool
 			switch ev.Kind {
 			case game.EventAttack:
+				// The attacker's controller declared it (ev.Actor). A
+				// planeswalker or battle attacked counts for the player
+				// who controlled it then, not its owner (#9913: a Nissa
+				// Gonti's player cast from its owner's library was
+				// read as the owner's own team attacking it).
 				src, ok1 = seatOf(ev.Actor)
-				dst, ok2 = seatOf(ev.Target)
+				dst, ok2 = controllerOf(ev.Target)
 				if ok1 && ok2 {
 					pw.turn(seq).Attacks[src][dst]++
 				}
