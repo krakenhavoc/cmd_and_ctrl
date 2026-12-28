@@ -1,0 +1,2 @@
+date,tool,rev,table,seats,games,estimate,note
+2026-12-27T21:36:00Z,arena,develop@6c1a0b8d3ea3,commander,4,24,0,judged114 judged games: three aristocrats tables of 8 (run with --no-tally; added by hand)

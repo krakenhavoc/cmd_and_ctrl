@@ -29,6 +29,14 @@ import (
 // sacrificeCost scales it by the chance the bot keeps the outlet, so an
 // outlet that is dying anyway costs nothing more. Off (the baseline and
 // `heuristic-without:KeepLastOutlet`) the outlet is its body.
+//
+// Config.EdictKeepsLastOutlet (#9261, judged114) charges the same price
+// in an edict's pick, choices.go's choiceSacrifice, which prices the
+// creature given up by sacrificeLoss rather than sacrificeCost. Without
+// it Viscera Seer, the only outlet beside Syr Konrad, went to the bot's
+// own Accursed Marauder's edict over the spent Marauder (seed 11410106,
+// round 5, judged-09f6d6b1-778-s2), and beside Falkenrath Noble and
+// Konrad to another (seed 11410100, round 13, judged-e3f7eafe-2422-s0).
 
 // lastOutletKeep is what sacrificing c, among `ids`, adds for being the
 // bot's last free sacrifice outlet. Zero with the switch off, for any
@@ -51,4 +59,18 @@ func (p *Policy) lastOutletKeep(st *state, c *protocol.CardView, ids []string) f
 	}
 	payoffs := st.deathPayoffRows(ids)
 	return p.cfg.DeathPayoff * float64(payoffs*min(fodder, outletFodderCap))
+}
+
+// edictOutletKeep is lastOutletKeep summed over an edict's pick `ids`,
+// read off the battlefield, since a prompt's options carry no ability
+// rows. Zero with Config.EdictKeepsLastOutlet off (#9261).
+func (p *Policy) edictOutletKeep(st *state, ids []string) float64 {
+	if !p.cfg.EdictKeepsLastOutlet {
+		return 0
+	}
+	var v float64
+	for _, id := range ids {
+		v += p.lastOutletKeep(st, st.bf[id], ids)
+	}
+	return v
 }
