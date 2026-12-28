@@ -2532,6 +2532,16 @@ func (g *Game) applyReplacementsLocked(ev *ReplacementEvent) (*ReplacementEvent,
 		if ev.Canceled {
 			return nil, nil
 		}
+		// CR 614.17: a draw its player can't make is not replaced and not
+		// performed. drawEventLocked asked that for the player who was
+		// going to draw; an effect applied since may have given the draw
+		// to another player (Notion Thief), whose own limit (Narset,
+		// Spirit of the Labyrinth) is asked here, on every pass, before
+		// anything of theirs is gathered.
+		if g.drawForbiddenLocked(ev) {
+			ev.Cancel()
+			return nil, nil
+		}
 		// #1985: "can't enter the battlefield" (CR 101.2) is asked
 		// before anything is gathered, on every pass — so nothing asks
 		// a question about an entry that cannot happen, and an entry a
