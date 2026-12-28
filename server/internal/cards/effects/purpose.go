@@ -1124,8 +1124,8 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	default:
 		fail("sets CastSpells to an unknown kind of spell " + strconv.Quote(p.CastSpells) + " (#7080)")
 	}
-	if p.FiresSubtype != "" && p.Fires != game.FiresYouCast && p.Fires != game.FiresCreatureAttacks && p.Fires != game.FiresYourCardBinned {
-		fail("sets FiresSubtype on a row that fires neither on its controller casting a spell, nor on each creature its controller attacks with (#8385), nor on a card put into its controller's graveyard (#8698)")
+	if p.FiresSubtype != "" && p.Fires != game.FiresYouCast && p.Fires != game.FiresCreatureAttacks && p.Fires != game.FiresYourCardBinned && !p.DeathPayoff {
+		fail("sets FiresSubtype on a row that fires neither on its controller casting a spell, nor on each creature its controller attacks with (#8385), nor on a card put into its controller's graveyard (#8698), and is no death payoff (#9281)")
 	}
 	if p.Fires == game.FiresYourCardBinned && p.FiresSubtype == "" {
 		fail("fires on a card put into its controller's graveyard without the FiresSubtype it must have (#8698)")

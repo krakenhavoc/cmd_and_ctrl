@@ -1212,8 +1212,9 @@ type Purpose struct {
 	// creature type or Kor Spiritdancer's Aura, and a creature_attacks row
 	// to attacking creatures of it (#8385): Deeproot Waters' "whenever you
 	// cast a Merfolk spell" is "Merfolk", Sanctum Seeker's "whenever a
-	// Vampire you control attacks" is "Vampire". Refused unless Fires is
-	// one of those two.
+	// Vampire you control attacks" is "Vampire". On a DeathPayoff row it is
+	// the creatures whose death fires it (#9281): Rampage of the Valkyries
+	// "Angel". Refused on any other row but your_card_binned (#8698).
 	FiresSubtype string
 	// Manifests is the cards one firing manifests from the top of its
 	// controller's library (#7331, CR 701.40a): Ugin's Mastery 1. Each is

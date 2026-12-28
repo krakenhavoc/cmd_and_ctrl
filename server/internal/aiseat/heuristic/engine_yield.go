@@ -80,6 +80,9 @@ func (p *Policy) engineYieldValue(st *state, c *protocol.CardView) float64 {
 	v += st.topOfLibraryPlayYield(p.cfg, c)
 	// #6699: and an outlet's, by the payoffs it feeds (outlet_payoffs.go).
 	v += p.outletFeedsValue(st, c)
+	// #9281: and an edict engine's, by the creatures its deaths take
+	// (own_edict_engine.go).
+	v += p.ownEdictEngineValue(st, c)
 	if c.Purpose != nil {
 		casts := st.expectedCreatureCasts(c)
 		counter := st.w.Power + st.w.Toughness
