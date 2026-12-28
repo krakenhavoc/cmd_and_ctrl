@@ -20,6 +20,9 @@ import "github.com/google/uuid"
 // they are, and stops at the first count the plan cannot fund. It is a
 // hint for the picker and nothing else: the player may still announce
 // any count, and the cast is priced and paid as before.
+//
+// A count that announces a kicker {X} with a floor is priced at X no
+// lower than that floor (#9664), the least the announce gate accepts.
 
 // optionalBestScan bounds the count scanned for one cost. Every printed
 // multikicker that is unbounded is declared with a Repeat of 20.
@@ -54,6 +57,11 @@ func (g *Game) AutoTapLargestOptionalPayments(
 			for k := 0; k <= limit; k++ {
 				trial := params
 				trial.OptionalCosts = optionalCountsWith(costs, params.OptionalCosts, i, k)
+				// #9664: a kicker {X} with a floor ("X can't be 0", Thieving
+				// Skydiver) is priced at no less than that floor. The picker
+				// asks before the X picker opens, at X = 0, where the kick
+				// would cost nothing and the announce gate refuses it.
+				trial.XValue = max(trial.XValue, OptionalCostsXFloor(costs, trial.OptionalCosts))
 				if !g.castFundedByAutoTapLocked(controller, card, trial, excluded, phyrexian) {
 					break
 				}
