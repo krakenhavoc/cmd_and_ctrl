@@ -4257,7 +4257,7 @@
             <li class="trigger-run">
               <button
                 type="button"
-                class="prompt-opt"
+                class="prompt-opt order-opt"
                 class:on={run.placed}
                 onclick={(e) => {
                   keepListFocus(e);
@@ -4317,7 +4317,7 @@
             <li>
               <button
                 type="button"
-                class="prompt-opt"
+                class="prompt-opt order-opt"
                 class:on={pos > 0}
                 onclick={() => toggleReplacement(opt.id)}
                 aria-pressed={pos > 0}
@@ -5148,11 +5148,24 @@
   .collection-picked {
     margin: 6px 0 0;
   }
+  /* #9798: an order row reads left to right, badge then name, and the
+     badges make one column down the list. Without this the row took
+     the global button's centring, and each badge sat beside its own
+     name, wherever that put it. */
+  .order-opt {
+    justify-content: flex-start;
+  }
+  .order-opt .prompt-num {
+    flex: none;
+  }
   .order-label {
+    flex: 1 1 auto;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     gap: 2px;
     line-height: 1.3;
+    text-align: left;
   }
   .order-label strong {
     font-weight: 600;
@@ -5306,6 +5319,15 @@
     color: inherit;
     font: inherit;
     cursor: pointer;
+  }
+  /* #9797: a finger gets a 44px-tall target on the grouped rows' moves
+     and the reuse toggle, as #8767 gives the steppers. The rows are 56px
+     and more tall, so a move button never reaches its neighbour's. */
+  @media (pointer: coarse) {
+    .run-move,
+    .remember-toggle {
+      min-height: 44px;
+    }
   }
   .remember-toggle:disabled {
     opacity: 0.55;
