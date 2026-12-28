@@ -77,6 +77,7 @@ func TestOldB797ArmorerGuildmageBoostsPowerWithBlackAndToughnessWithGreen(t *tes
 		t.Errorf("after the green ability %d/%d, want 3/3", p, tough)
 	}
 	effectstest.AdvanceTo(t, g, game.StepCleanup)
+	effectstest.DiscardIfOwed(t, g)
 	if p, tough := oldB797Stats(t, g, bear); p != 2 || tough != 2 {
 		t.Errorf("after the turn %d/%d, want 2/2", p, tough)
 	}
@@ -106,6 +107,7 @@ func TestOldB797ShaperGuildmageGrantsFirstStrikeAndPower(t *testing.T) {
 		t.Errorf("power %d, want 3", p)
 	}
 	effectstest.AdvanceTo(t, g, game.StepCleanup)
+	effectstest.DiscardIfOwed(t, g)
 	if effectstest.HasEffectiveKeyword(t, g, bear, "first strike") {
 		t.Error("first strike outlasted the turn")
 	}
@@ -175,6 +177,7 @@ func TestOldB797GoblinEliteInfantryShrinksWhenItBlocksAndWhenBlocked(t *testing.
 		t.Errorf("blocking: %d/%d, want 1/1", p, tough)
 	}
 	effectstest.AdvanceTo(t, g, game.StepCleanup)
+	effectstest.DiscardIfOwed(t, g)
 	if p, tough := oldB797Stats(t, g, inf); p != 2 || tough != 2 {
 		t.Errorf("after the turn %d/%d, want 2/2", p, tough)
 	}
@@ -265,6 +268,7 @@ func TestOldB797LeeringGargoyleTradesPowerAndFlyingForToughness(t *testing.T) {
 		t.Error("still flying")
 	}
 	effectstest.AdvanceTo(t, g, game.StepCleanup)
+	effectstest.DiscardIfOwed(t, g)
 	if !effectstest.HasEffectiveKeyword(t, g, gar, "flying") {
 		t.Error("flying did not come back")
 	}

@@ -2359,6 +2359,11 @@ func (g *Game) advanceCursorLocked() {
 		}
 		return
 	}
+	// The sandbox's advance_step can walk past a hand-size discard nobody
+	// answered. The turn ends all the same, so its effects end (CR 514.2).
+	if len(g.DiscardPending) > 0 {
+		g.sweepTurnEndLocked()
+	}
 	g.beginNextTurnLocked()
 }
 
@@ -2950,8 +2955,8 @@ func (g *Game) combatHasAttackersLocked() bool {
 //     (CR 511.1), and the removal from combat happens as it ENDS
 //     (CR 511.3), from advanceCursorLocked — not here (#785).
 //   - StepCleanup (S13): the CR 514.1 hand-size discard pauses the
-//     cursor here (S13.4); the CR 514.2 sweep runs; then cleanup.go's
-//     one exit either ends the turn (CR 514.3) or gives the active
+//     cursor here (S13.4); then cleanup.go's one exit runs the
+//     CR 514.2 sweep and either ends the turn (CR 514.3) or gives the active
 //     player priority in this step and comes back for a second
 //     cleanup step (CR 514.3a, #661).
 //
@@ -3345,11 +3350,12 @@ func (g *Game) finishStepEntryLocked(canceled bool) {
 		// (S13.4 — the interactive discard pathway).
 		g.populateDiscardPendingLocked()
 		// CR 514.2: marked damage is removed and "until end of turn"
-		// and "this turn" effects end. The sweep is its own function
-		// (rotation.go) because a turn that ends early — its active
-		// player left the game, or the sandbox pass_turn verb — ends
-		// through the same code (ADR 0059 Decision 6, #766).
-		g.sweepTurnEndLocked()
+		// and "this turn" effects end, second: once nobody owes a
+		// discard, so the exit below runs the sweep. The sweep is its
+		// own function (rotation.go) because a turn that ends early —
+		// its active player left the game, or the sandbox pass_turn
+		// verb — ends through the same code (ADR 0059 Decision 6, #766).
+		//
 		// CR 514.3 / 514.3a: the turn ends here — unless a state-based
 		// action fired or a trigger is waiting, in which case the
 		// active player gets priority in this step and another cleanup
@@ -3399,26 +3405,13 @@ func (g *Game) populateDiscardPendingLocked() {
 	if p == nil || p.Eliminated {
 		return
 	}
-	// #338: the cap is DERIVED, not read straight off the player.
-	// A Thought Vessel on the battlefield lifts it without ever
-	// writing to Player.MaxHandSize, so nothing has to be restored
-	// when the permanent leaves.
-	max := g.EffectiveMaxHandSizeLocked(p)
-	over := 0
-	if max != NoMaxHandSize {
-		over = p.Hand.Size() - max
-	}
-	if over > 0 {
+	if over := g.cleanupDiscardOwedLocked(p); over > 0 {
 		g.DiscardPending = map[uuid.UUID]int{p.ID: over}
 	}
 	// CR 805.4 (ADR 0248 §7): each player on the active team is an
 	// active player, and discards to their own maximum (CR 514.1).
 	for _, q := range g.activeTeammatesLocked() {
-		qmax := g.EffectiveMaxHandSizeLocked(q)
-		if qmax == NoMaxHandSize {
-			continue
-		}
-		if qover := q.Hand.Size() - qmax; qover > 0 {
+		if qover := g.cleanupDiscardOwedLocked(q); qover > 0 {
 			if g.DiscardPending == nil {
 				g.DiscardPending = map[uuid.UUID]int{}
 			}

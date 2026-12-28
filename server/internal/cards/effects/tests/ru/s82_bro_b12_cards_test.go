@@ -270,6 +270,7 @@ func TestBroB12ArbalestEngineersCounterMode(t *testing.T) {
 	effectstest.AssertKeywords(t, g, bear, "trample", "haste")
 	// Until end of turn only.
 	effectstest.AdvanceTo(t, g, game.StepCleanup)
+	effectstest.DiscardIfOwed(t, g)
 	c, _ := g.LookupCardForEffect(bear)
 	if effectstest.HasKeywordForTest(c.Effective().Abilities, "trample") {
 		t.Error("the keywords should wear off at end of turn")

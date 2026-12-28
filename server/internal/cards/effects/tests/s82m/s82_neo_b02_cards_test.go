@@ -263,6 +263,7 @@ func TestS82NeoB02RegentsAuthorityPumpsOrCountersLegendsAndEnchantmentCreatures(
 	}
 	// Until end of turn: the +1/+1 wears off, the counter stays.
 	effectstest.AdvanceTo(t, g, game.StepCleanup)
+	effectstest.DiscardIfOwed(t, g)
 	if p, _ := effectstest.PtOf(t, g, legend); p != 3 {
 		t.Errorf("the legend is %d/x after cleanup, want 3 (counter stays)", p)
 	}

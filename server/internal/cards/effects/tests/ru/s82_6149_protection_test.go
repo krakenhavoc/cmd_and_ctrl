@@ -142,6 +142,7 @@ func TestGeyadroneMinusThreeThreatensAndCorrupts(t *testing.T) {
 		t.Error("the Bear does not have haste")
 	}
 	effectstest.RunCleanup(t, g)
+	effectstest.DiscardIfOwed(t, g)
 	if got := effectstest.ControllerOf(t, g, bear); got != opp.ID {
 		t.Error("control did not return at end of turn")
 	}

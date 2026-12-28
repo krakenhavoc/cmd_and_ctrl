@@ -8458,8 +8458,8 @@ func (g *Game) hasTriggerOrderPromptLocked(chooser uuid.UUID) bool {
 // DiscardSelection processes the active player's interactive
 // cleanup-step discard (S13.4). Validates that the caller is in the
 // pending map, that the supplied card IDs all live in the caller's
-// hand, and that the count exactly matches the over-max amount the
-// engine recorded at cleanup entry. On success, moves each card to
+// hand, each once, and that the count exactly matches what the player
+// owes with the hand as it is (hand_size_discard.go). On success, moves each card to
 // the caller's graveyard and clears their pending entry. When the
 // pending map drains, the cleanup step's turn-based actions are
 // finished, so it takes the one cleanup exit (exitCleanupStepLocked,
@@ -8481,10 +8481,21 @@ func (g *Game) DiscardSelection(playerID uuid.UUID, cardIDs []uuid.UUID) error {
 	if g.State != StateActive {
 		return ErrGameNotActive
 	}
-	want, owed := g.DiscardPending[playerID]
-	if !owed {
+	if _, owed := g.DiscardPending[playerID]; !owed {
 		// Not in the pending map — caller has nothing to do; treat
 		// as no-op so a stale dismiss doesn't error.
+		return nil
+	}
+	// A discard already under way can be waiting on a prompt of its own
+	// (a CR 616 order). Its cards are chosen, so it is finished first.
+	if c := g.blockingChoiceLocked(); c != nil {
+		return choicePendingErrorLocked(c)
+	}
+	// The hand or the maximum may have changed since the number was
+	// recorded; nothing owed any more finishes the step.
+	g.settleHandSizeDiscardLocked()
+	want, owed := g.DiscardPending[playerID]
+	if !owed {
 		return nil
 	}
 	if len(cardIDs) != want {
@@ -8494,10 +8505,14 @@ func (g *Game) DiscardSelection(playerID uuid.UUID, cardIDs []uuid.UUID) error {
 	if p == nil {
 		return ErrPlayerNotFound
 	}
-	// Pre-validate: every supplied card must be in the caller's hand.
-	for _, id := range cardIDs {
+	// Pre-validate: every supplied card must be in the caller's hand,
+	// and named once.
+	for i, id := range cardIDs {
 		if !p.Hand.Contains(id) {
 			return ErrCardNotFound
+		}
+		if slices.Contains(cardIDs[:i], id) {
+			return ErrInvalidParam
 		}
 	}
 	// The discard itself is the one discard path (discard.go); the
@@ -8516,6 +8531,17 @@ func (g *Game) DiscardSelection(playerID uuid.UUID, cardIDs []uuid.UUID) error {
 // never renamed, never reused.
 var cleanupDiscarded = RegisterTail("engine/cleanup-discarded", func(g *Game, o TailOutcome) error {
 	delete(g.DiscardPending, o.Tail.Player)
+	// Cards that reached the hand while the discard waited on a prompt
+	// can leave it over the maximum still. The rest is owed.
+	if p := g.playerByIDLocked(o.Tail.Player); p != nil && g.Turn.Step == StepCleanup {
+		g.RecomputeLayersIfStaleLocked()
+		if over := g.cleanupDiscardOwedLocked(p); over > 0 {
+			if g.DiscardPending == nil {
+				g.DiscardPending = map[uuid.UUID]int{}
+			}
+			g.DiscardPending[p.ID] = over
+		}
+	}
 	if len(g.DiscardPending) == 0 {
 		g.DiscardPending = nil
 	}

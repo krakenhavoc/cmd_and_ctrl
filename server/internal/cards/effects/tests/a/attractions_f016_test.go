@@ -145,6 +145,7 @@ func TestF016HallOfMirrorsMakesTheOtherCreaturesYouControlCopiesThatArentLegenda
 	// Until end of turn.
 	effectstest.AdvanceToEndStep(t, g)
 	effectstest.AdvanceTo(t, g, game.StepCleanup)
+	effectstest.DiscardIfOwed(t, g)
 	effectstest.PassPriorityAroundTable(t, g)
 	if c := effectstest.LayeredCard(t, g, bear); c.Name != "Bear" {
 		t.Errorf("after the turn the Bear is %q, want Bear", c.Name)

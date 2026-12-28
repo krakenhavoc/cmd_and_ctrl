@@ -144,6 +144,7 @@ func TestAfrB15MinscXSetsBasePTAndAddsGiantUntilEndOfTurn(t *testing.T) {
 	}
 	// It lasts until end of turn only.
 	effectstest.AdvanceTo(t, g, game.StepCleanup)
+	effectstest.DiscardIfOwed(t, g)
 	effectstest.PassPriorityAroundTable(t, g)
 	if p := effectstest.EffectivePowerWithCounters(t, g, bear); p != 3 {
 		t.Errorf("Bear's power %d after the turn ended, want 3", p)
