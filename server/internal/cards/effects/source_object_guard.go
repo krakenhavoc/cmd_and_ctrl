@@ -45,9 +45,10 @@ import (
 // "It" and "that creature" in a triggered ability are asked the same way
 // (IsNewTriggerSubject, ADR 0018 amendment 2026-12-28): the permanent the
 // triggering event's CardID names, compared with the object the trigger
-// recorded as it triggered. The event's Source and Target are not recorded,
-// and DealDamage and calls made on the game directly do not ask; those
-// bodies ask TriggeringPermanentHere or TriggerSubjectHere.
+// recorded as it triggered. DealDamage and calls made on the game directly do
+// not ask; those bodies ask TriggeringPermanentHere or TriggerSubjectHere.
+// "The creature that dealt the damage" is the event's Source: its row is
+// wrapped in AboutEventSource and its body asks EventSourceHere.
 //
 // Keying on the ID alone cannot tell "this" from "each creature you
 // control" when the set happens to reach the source: the source's new
@@ -130,6 +131,39 @@ func (c *Context) TriggerSubjectInfo() (game.PermanentInfo, bool) {
 		return c.TriggeringPermanent()
 	}
 	ref, ok := c.Game.PermanentRefForEffect(tc.Event.CardID)
+	if !ok {
+		return game.PermanentInfo{}, false
+	}
+	return c.Game.PermanentForEffect(ref)
+}
+
+// AboutEventSource makes a trigger's "it" the object its event's Source names:
+// the creature that dealt the damage (TriggeredAbility.SubjectIsEventSource).
+// The trigger then records that object as it triggers, and the body can ask
+// EventSourceHere and EventSourceInfo.
+func AboutEventSource(t game.TriggeredAbility) game.TriggeredAbility {
+	t.SubjectIsEventSource = true
+	return t
+}
+
+// EventSourceHere is the permanent the trigger's event names as its Source,
+// to act on: false once that object has left the battlefield, whether or not
+// its card is back (CR 400.7). The row is AboutEventSource. A trigger saved
+// before its row was has no object to compare, and is judged by the
+// battlefield alone.
+func (c *Context) EventSourceHere() (uuid.UUID, bool) {
+	id := c.Trigger().Event.Source
+	return id, c.TriggerSubjectHere(id)
+}
+
+// EventSourceInfo is that permanent to read: as it is now, or as it last
+// existed once it has gone (CR 608.2h).
+func (c *Context) EventSourceInfo() (game.PermanentInfo, bool) {
+	tc := c.Trigger()
+	if tc.Object != nil && tc.Object.ID == tc.Event.Source {
+		return c.TriggeringPermanent()
+	}
+	ref, ok := c.Game.PermanentRefForEffect(tc.Event.Source)
 	if !ok {
 		return game.PermanentInfo{}, false
 	}

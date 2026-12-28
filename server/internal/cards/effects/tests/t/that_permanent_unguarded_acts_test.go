@@ -232,6 +232,81 @@ func TestAnActThatGetsRoundTheGuardLeavesANewObjectAlone(t *testing.T) {
 	})
 }
 
+// dealsDamage has a permanent deal damage, combat damage to a player, and leaves what that
+// triggers waiting.
+func dealsDamage(t *testing.T, g *game.Game, source, target uuid.UUID, n int) {
+	t.Helper()
+	if g.Battlefield.Contains(target) {
+		g.WithWriteLock(func() {
+			if err := g.DealDamageToCreatureForEffect(source, target, n); err != nil {
+				t.Fatal(err)
+			}
+		})
+	} else {
+		effectstest.DealCombatDamageToPlayer(g, source, target, n)
+	}
+	g.RunStateChecksForTest()
+}
+
+// "The creature that dealt the damage" is the event's Source, which the row
+// records (AboutEventSource).
+func TestATriggerAboutTheSourceOfItsEventLeavesANewObjectAlone(t *testing.T) {
+	myBearHits := func(name, typeLine, oracle string, ready func(g *game.Game, bear uuid.UUID)) func(t *testing.T, b objectTable) (uuid.UUID, uuid.UUID) {
+		return func(t *testing.T, b objectTable) (uuid.UUID, uuid.UUID) {
+			card := effectstest.B12Push(b.g, b.me.ID, name, typeLine, oracle, 3, 3)
+			id := pushSubject(b.g, b.me.ID, "Bear", "Creature — Bear")
+			if ready != nil {
+				ready(b.g, id)
+			}
+			dealsDamage(t, b.g, id, b.opp.ID, 2)
+			return id, card
+		}
+	}
+	runObjectRows(t, []objectRow{
+		{name: "No Mercy",
+			setUp: func(t *testing.T, b objectTable) (uuid.UUID, uuid.UUID) {
+				effectstest.B12Push(b.g, b.opp.ID, "No Mercy", "Enchantment", "b9538d53-480b-481a-abbf-83ab17e1a45b", 0, 0)
+				id := pushSubject(b.g, b.me.ID, "Bear", "Creature — Bear")
+				dealsDamage(t, b.g, id, b.opp.ID, 2)
+				return id, uuid.Nil
+			},
+			measure: func(_ *testing.T, b objectTable, id, _ uuid.UUID) int { return oneIf(b.g.Battlefield.Contains(id)) },
+			here:    0, back: 1},
+		{name: "Necropolis Regent",
+			setUp:   myBearHits("Necropolis Regent", "Creature — Vampire", "33c3a6be-8cae-4de8-9d9b-43216d727e93", nil),
+			measure: func(_ *testing.T, b objectTable, id, _ uuid.UUID) int { return plusOnes(b.g, id) },
+			here:    2, back: 0},
+		{name: "Marcus, Mutant Mayor", // draws for the counter it had
+			setUp: myBearHits("Marcus, Mutant Mayor", "Legendary Creature — Mutant", "c9db8f36-2c72-403e-b2b7-7cdfba5feaa4", func(g *game.Game, id uuid.UUID) {
+				effectstest.SetCountersOn(g, id, map[string]int{game.CounterPlusOne: 1})
+			}),
+			measure: func(_ *testing.T, b objectTable, id, _ uuid.UUID) int {
+				return 10*len(b.me.Hand.Cards) + plusOnes(b.g, id)
+			}, here: 11, back: 10},
+		{name: "Tephraderm", // damage back at the creature
+			setUp: func(t *testing.T, b objectTable) (uuid.UUID, uuid.UUID) {
+				derm := effectstest.B12Push(b.g, b.me.ID, "Tephraderm", "Creature — Beast", "57d411c6-68d8-441d-885f-17412f6503c2", 4, 5)
+				id := pushSubject(b.g, b.opp.ID, "Bear", "Creature — Bear")
+				dealsDamage(t, b.g, id, derm, 3)
+				return id, derm
+			},
+			measure: func(t *testing.T, b objectTable, id, _ uuid.UUID) int { return effectstest.DamageOn(t, b.g, id) },
+			here:    3, back: 0},
+		{name: "Mask of the Schemer", // connives, for no counter (CR 701.50b)
+			setUp: func(t *testing.T, b objectTable) (uuid.UUID, uuid.UUID) {
+				mask := effectstest.B12Push(b.g, b.me.ID, "Mask of the Schemer", "Artifact — Equipment", "584f9c45-9737-47bb-8ba4-a7cd9b0b2c1f", 0, 0)
+				id := pushSubject(b.g, b.me.ID, "Bear", "Creature — Bear")
+				effectstest.AttachForTest(t, b.g, mask, id)
+				handOfOneSpell(b.me)
+				dealsDamage(t, b.g, id, b.opp.ID, 1)
+				return id, mask
+			},
+			measure: func(_ *testing.T, b objectTable, id, _ uuid.UUID) int {
+				return 10*len(b.me.Graveyard.Cards) + plusOnes(b.g, id)
+			}, here: 11, back: 10},
+	})
+}
+
 const shieldedByFaithOracle = "79085dea-8daa-41c0-a975-61e3e6da2e26"
 
 // oneCardPool is a catalog of one card, for a random pick.

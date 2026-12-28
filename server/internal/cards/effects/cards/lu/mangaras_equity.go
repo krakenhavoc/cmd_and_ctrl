@@ -26,15 +26,16 @@ func init() {
 		AsEnters:     effects.ChooseOneOfColorsAsEnters(game.ColorForProtection, "Mangara's Equity", "black or red", "B", "R"),
 		Triggered: []game.TriggeredAbility{
 			effects.UpkeepSacrificeUnlessYouPay("Mangara's Equity", "{1}{W}"),
-			effects.On(game.EventDealDamage, effects.OldB795ChosenColorCreatureHurtYouOrAWhiteCreature,
+			effects.AboutEventSource(effects.On(game.EventDealDamage, effects.OldB795ChosenColorCreatureHurtYouOrAWhiteCreature,
 				"Mangara's Equity — it deals that much damage to that creature",
 				func(g *game.Game, item *game.StackItem) error {
-					ev := item.Trigger.Event
-					if !effects.OnBattlefield(g, ev.Source) {
+					ctx := effects.NewContext(g, item)
+					creature, here := ctx.EventSourceHere()
+					if !here {
 						return nil
 					}
-					return effects.DealDamage{Source: item.SourceCardID, Target: ev.Source, Amount: ev.Amount}.Apply(effects.NewContext(g, item))
-				}),
+					return effects.DealDamage{Source: item.SourceCardID, Target: creature, Amount: item.Trigger.Event.Amount}.Apply(ctx)
+				})),
 		},
 	})
 }

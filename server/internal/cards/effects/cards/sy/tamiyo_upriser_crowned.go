@@ -1,8 +1,6 @@
 package cardssy
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -32,8 +30,8 @@ func init() {
 		PrintedKeywords: []string{"flying", "double strike", "haste"},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEntersYouBecomeTheMonarch("Tamiyo, Upriser Crowned"),
-			effects.OnCombatDamage(rfCreatureECombatDamageToYouWhileMonarch,
-				"Tamiyo, Upriser Crowned — tap the creature and put a stun counter on it", rfCreatureETapAndStunTheDamager),
+			effects.AboutEventSource(effects.OnCombatDamage(rfCreatureECombatDamageToYouWhileMonarch,
+				"Tamiyo, Upriser Crowned — tap the creature and put a stun counter on it", rfCreatureETapAndStunTheDamager)),
 		},
 	})
 }
@@ -56,14 +54,11 @@ func rfCreatureECombatDamageToYouWhileMonarch(ev game.Event, source *game.Card, 
 // damage and puts a stun counter on it, if it is still on the
 // battlefield.
 func rfCreatureETapAndStunTheDamager(g *game.Game, item *game.StackItem) error {
-	id := item.Trigger.Event.Source
-	if id == uuid.Nil {
-		return nil
-	}
-	if z := g.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneBattlefield {
-		return nil
-	}
 	ctx := effects.NewContext(g, item)
+	id, here := ctx.EventSourceHere()
+	if !here {
+		return nil
+	}
 	if err := (effects.TapTarget{Target: id}).Apply(ctx); err != nil {
 		return err
 	}

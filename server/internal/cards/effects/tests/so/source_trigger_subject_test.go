@@ -91,38 +91,25 @@ const (
 var subjectNotAskedYet = map[string]string{
 	"ancestral_katana.go:ancestralKatanaOffer ReflexiveTrigger.Cards":                                   laterByID,
 	"anointer_of_valor.go:init ReflexiveTrigger.Cards":                                                  laterByID,
-	"aragorn_hornburg_hero.go:aragornDouble AddCounter of Event.Source/Target":                          sourceOrTarget,
 	"assimilation_aegis.go:assimilationAegisCopy BecomeCopyOfExiledWith of Event.Source/Target":         sourceOrTarget,
-	"batch13_helpers.go:DestroyTheCreatureThatDealtTheDamage DestroyTarget of Event.Source/Target":      sourceOrTarget,
 	"battle_myrsphere.go:var DealDamage":                                                                sourceOrTarget,
 	"blade_of_shared_souls.go:bladeOfSharedSoulsCopy BecomeCopy of Event.Source/Target":                 sourceOrTarget,
-	"breath_of_fury.go:init SacrificePermanent of Event.Source/Target":                                  sourceOrTarget,
 	"burning_cinder_fury_of_crimson_chaos_fire.go:init ScheduleDelayedTrigger.Cards":                    laterByID,
 	"cracked_skull.go:CrackedSkullDestroy DestroyTarget of Event.Source/Target":                         sourceOrTarget,
 	"cryoshatter.go:init DestroyTarget of Event.Source/Target":                                          sourceOrTarget,
-	"curse_of_stalked_prey.go:init AddCounter of Event.Source/Target":                                   sourceOrTarget,
-	"dissipation_field.go:init BounceToHand of Event.Source/Target":                                     sourceOrTarget,
 	"enormous_energy_blade.go:init TapTarget of Event.Source/Target":                                    sourceOrTarget,
 	"eriette_the_beguiler.go:init GainControl of Event.Source/Target":                                   sourceOrTarget,
-	"experimental_lab_staff_room.go:staffRoomTurnUpOrCounter AddCounter of Event.Source/Target":         sourceOrTarget,
 	"foe_razer_regent.go:init ScheduleDelayedTrigger.Cards":                                             laterByID,
-	"gorbag_of_minas_morgul.go:var SacrificePermanent of Event.Source/Target":                           sourceOrTarget,
 	"halana_kessig_ranger.go:init ReflexiveTrigger.Cards":                                               laterByID,
-	"hixus_prison_warden.go:hixusExile ExileUntil of Event.Source/Target":                               sourceOrTarget,
-	"holy_avenger.go:init ZoneEntryOptions.AttachedTo":                                                  sourceOrTarget,
 	"hooded_blightfang.go:hoodedBlightfangDestroy DestroyTarget of Event.Source/Target":                 sourceOrTarget,
 	"jugan_defends_the_temple.go:remnantOfTheRisingStarEnters ReflexiveTrigger.Cards":                   laterByID,
-	"mangaras_equity.go:init DealDamage":                                                                sourceOrTarget,
-	"marcus_mutant_mayor.go:init AddCounter of Event.Source/Target":                                     sourceOrTarget,
 	"matsu_tribe_sniper.go:init TapAndFreeze of Event.Source/Target":                                    sourceOrTarget,
 	"myr_battlesphere.go:myrBattlesphereTapAndHit DealDamage":                                           sourceOrTarget,
-	"necropolis_regent.go:init AddCounter of Event.Source/Target":                                       sourceOrTarget,
 	"neko_te.go:init DoesntUntapWhile of Event.Source/Target":                                           sourceOrTarget,
 	"neko_te.go:init TapTargetForEffect":                                                                sourceOrTarget,
 	"rikku_resourceful_guardian.go:init CantBeBlockedThisTurnByPlayer of Event.Source/Target":           sourceOrTarget,
 	"rite_of_passage.go:init AddCounter of Event.Source/Target":                                         sourceOrTarget,
 	"s82_gap_b194_helpers.go:GapB194DealTwoToTheDamaged DealDamage":                                     sourceOrTarget,
-	"s82_mom_b09_helpers.go:S82Mom09CounterOnThatCreature AddCounter of Event.Source/Target":            sourceOrTarget,
 	"s82_old_b007_a_helpers.go:printedOldB007AAssassinToken DestroyTarget of Event.Source/Target":       sourceOrTarget,
 	"s82_old_b082_helpers.go:S82OldB082DamageAttackedPlayerPerArtifact DealDamage":                      sourceOrTarget,
 	"s82_old_b091_helpers.go:S82OldB091DestroyTheDamagedPermanent DestroyTarget of Event.Source/Target": sourceOrTarget,
@@ -131,20 +118,12 @@ var subjectNotAskedYet = map[string]string{
 	"s82_old_b725_helpers.go:S82OldB725DestroyTheOtherCreature DestroyTarget of Event.Source/Target":    sourceOrTarget,
 	"s82_old_b778_helpers.go:S82OldB778PhaseOutTheAttackerAtEndOfCombat ScheduleDelayedTrigger.Cards":   laterByID,
 	"s82_old_b795_helpers.go:var DestroyTarget of Event.Source/Target":                                  sourceOrTarget,
-	"s82_old_d052_helpers.go:DamageBackToTheCreatureThatDealtIt DealDamage":                             sourceOrTarget,
-	"s82_snc_b04_helpers.go:TheEquippedCreatureConnivesForDamage ConniveX":                              sourceOrTarget,
-	"shaman_of_the_great_hunt.go:init AddCounter of Event.Source/Target":                                sourceOrTarget,
 	"shield_source_filters.go:preventedBackAtTheSource DealDamageToCreatureForEffect":                   sourceOrTarget,
 	"shield_source_filters.go:preventedCommandersStrikeTrigger ReflexiveTrigger.Cards":                  sourceOrTarget,
-	"sphere_grid.go:init AddCounterByForEffect":                                                         sourceOrTarget,
 	"stalwart_successor.go:init AddCounter of Event.Source/Target":                                      sourceOrTarget,
-	"tamiyo_upriser_crowned.go:rfCreatureETapAndStunTheDamager AddCounter of Event.Source/Target":       sourceOrTarget,
-	"tamiyo_upriser_crowned.go:rfCreatureETapAndStunTheDamager TapTarget of Event.Source/Target":        sourceOrTarget,
-	"vraska_swarms_eminence.go:init AddCounter of Event.Source/Target":                                  sourceOrTarget,
-	"white_widow_yelena_belova.go:init AddCounter of Event.Source/Target":                               sourceOrTarget,
 }
 
-const subjectNotAskedYetMax = 53
+const subjectNotAskedYetMax = 32
 
 // The acts on one permanent an effect can make on the engine directly.
 var actsOnAPermanent = regexp.MustCompile(`^(AddCounter|TapTarget|UntapTarget|Sacrifice(Permanent|All)|Destroy|ExileCard|ExileLinked|ExileAndReturn|Bounce|Tuck|Unattach|Goad|GainControl|Transform|Convert|Flip(Permanent)|PhaseOut|Regenerate|BecomeCopy|RegisterScopedEffect|Suspect|Saddle|Connive|Explore|RemoveFromCombat|PerpetuallyModify|GainKeywordPerpetually|Monstrosity|BecomePrepared|Awaken|Fight|Pair|TurnFace|DealDamageToCreature|DealMarkedDamage|MustAttack|ReturnToBattlefield|MoveCounter|PutIntoGraveyard|Intensify|SetClassLevel|SolveCase|Harness|Specialize|SkipNextUntap|CreateTokensBlocking|PutChosen)[A-Za-z]*ForEffect$|^AttachForEffect$`)
@@ -185,11 +164,84 @@ func TestEveryActOnTheTriggersSubjectKnowsItsObject(t *testing.T) {
 	}
 }
 
+// recordsTheEventsObject pairs the questions about an event's Source or
+// Target with what makes the row record that object. Without the record the
+// question is answered by the card's zone alone, and a permanent that left and
+// came back passes.
+var recordsTheEventsObject = []struct{ asks, records map[string]bool }{
+	{map[string]bool{"EventSourceHere": true, "EventSourceInfo": true},
+		map[string]bool{"AboutEventSource": true, "SubjectIsEventSource": true}},
+}
+
+// TestATriggerThatAsksAboutItsEventsObjectRecordsIt follows each question up
+// through the bodies and variables that reach it, to the declaration that
+// writes the row.
+func TestATriggerThatAsksAboutItsEventsObjectRecordsIt(t *testing.T) {
+	sc := newGroupScan(t)
+	for _, q := range recordsTheEventsObject {
+		asks, rows := map[string]bool{}, 0
+		for name := range q.asks {
+			asks[name] = true
+		}
+		for more := true; more; {
+			more = false
+			for _, file := range sc.files {
+				for _, d := range file.Decls {
+					if !mentionsAny(d, asks) || mentionsAny(d, q.records) {
+						continue
+					}
+					for _, name := range declares(d) {
+						if name == "init" || q.asks[name] || asks[name] {
+							continue
+						}
+						asks[name], more = true, true
+					}
+				}
+			}
+		}
+		for _, file := range sc.files {
+			for _, d := range file.Decls {
+				if !mentionsAny(d, asks) {
+					continue
+				}
+				if mentionsAny(d, q.records) {
+					rows++
+				} else if fd, ok := d.(*ast.FuncDecl); ok && fd.Name.Name == "init" {
+					t.Errorf("%s: a trigger asks about its event's object, and its row does not record it (AboutEventSource)", sc.fset.Position(file.Pos()).Filename)
+				}
+			}
+		}
+		if rows == 0 {
+			t.Fatal("the scan found no row; it no longer reads the catalog")
+		}
+	}
+}
+
+// declares are the names a top-level declaration introduces. A method goes by
+// its own name.
+func declares(d ast.Decl) []string {
+	if fd, ok := d.(*ast.FuncDecl); ok {
+		return []string{fd.Name.Name}
+	}
+	var out []string
+	ast.Inspect(d, func(n ast.Node) bool {
+		if v, ok := n.(*ast.ValueSpec); ok {
+			for _, id := range v.Names {
+				out = append(out, id.Name)
+			}
+			return false
+		}
+		return true
+	})
+	return out
+}
+
 // asksAboutTheSubject are the calls that compare objects, or read the one the
 // trigger recorded.
 var asksAboutTheSubject = map[string]bool{
 	"TriggeringPermanentHere": true, "TriggerSubjectHere": true, "IsNewTriggerSubject": true,
 	"TriggeringPermanent": true, "TriggerSubjectInfo": true, "BlockFoeHere": true, "ConnivingSubject": true,
+	"EventSourceHere": true, "EventSourceInfo": true,
 	"PermanentForEffect": true, "ObjectEpochForEffect": true,
 }
 
