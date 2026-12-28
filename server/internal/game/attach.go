@@ -824,6 +824,14 @@ func (g *Game) attachmentSBALocked() bool {
 		if g.attachmentLegalLocked(c) {
 			continue
 		}
+		// An Aura whose move to the graveyard is waiting on an answer
+		// (its owner ordering Rest in Peace and Dauthi Voidwalker) is
+		// still here and still illegal. The move is already asked, as for
+		// a doomed creature (#605): asking again would put the same
+		// question once per pass of the loop.
+		if g.zoneChangePausedLocked(c.InstanceID) {
+			continue
+		}
 		doomed = append(doomed, doomedAttachment{id: c.InstanceID, aura: c.IsAura(), bestowed: c.Bestowed, creature: c.IsCreature()})
 	}
 	// CR 704.5z: a permanent with two or more Roles controlled by the
@@ -851,7 +859,7 @@ func (g *Game) attachmentSBALocked() bool {
 		if doomedSet[c.InstanceID] || !c.IsRole() || c.AttachedTo.Kind != TargetCard || g.hostTakesAnyNumberOfRolesLocked(c.AttachedTo.ID) {
 			continue
 		}
-		if newest[roleKey{c.AttachedTo.ID, c.Controller}] != i {
+		if newest[roleKey{c.AttachedTo.ID, c.Controller}] != i && !g.zoneChangePausedLocked(c.InstanceID) {
 			doomed = append(doomed, doomedAttachment{id: c.InstanceID, aura: true})
 		}
 	}
