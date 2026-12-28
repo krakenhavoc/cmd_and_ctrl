@@ -14,4 +14,4 @@ starts with a hand or a creature resets the count as before, and what the bot
 draws into during a turn shows at the next turn's start. Every other part of
 the rule is unchanged and still conservative. Off it is
 `heuristic-without:ConcedeReadsTurnStart`; `BaselineConfig()` turns it off.
-Tests: `concede_test.go`.
+Tests: `concede_test.go`. Measured in [9302-a-hopeless-bot-concedes-heads-up](../bot-measurements/9302-a-hopeless-bot-concedes-heads-up.md).
