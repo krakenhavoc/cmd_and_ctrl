@@ -103,12 +103,12 @@ func TestCounterHostsAreReadOnceAPrompt(t *testing.T) {
 		ch = key
 		break
 	}
-	first := p.counterHostGains(st, ch, 1)
-	if p.counterHostGains(st, ch, 1) != first {
+	first := p.counterHostGains(st, ch)
+	if p.counterHostGains(st, ch) != first {
 		t.Error("the prompt was read again")
 	}
 	other := *st
-	if p.counterHostGains(&other, ch, 1) == first {
+	if p.counterHostGains(&other, ch) == first {
 		t.Error("a copy of the state used the reads of the one it was copied from")
 	}
 	drop()

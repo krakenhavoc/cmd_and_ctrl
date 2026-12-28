@@ -34,10 +34,9 @@ func (st *state) keepCounterHosts() func() {
 	return func() { st.counterHosts = nil }
 }
 
-// counterHostGains is what n +1/+1 counters add to each of the bot's
-// creatures prompt ch offers, from st's memory when it holds them. Every
-// caller asks with the same n.
-func (p *Policy) counterHostGains(st *state, ch *protocol.PendingChoiceView, n int) *counterHostGains {
+// counterHostGains is what one +1/+1 counter adds to each of the bot's
+// creatures prompt ch offers, from st's memory when it holds them.
+func (p *Policy) counterHostGains(st *state, ch *protocol.PendingChoiceView) *counterHostGains {
 	m := st.counterHosts
 	if m != nil && m.st != st {
 		m = nil
@@ -50,7 +49,7 @@ func (p *Policy) counterHostGains(st *state, ch *protocol.PendingChoiceView, n i
 	g := &counterHostGains{gain: make(map[string]float64, len(ch.PickTarget.Cards))}
 	for _, id := range ch.PickTarget.Cards {
 		if c := st.bf[id]; c != nil && c.Controller == st.me {
-			v := p.counterHostGain(st, c, n)
+			v := p.counterHostGain(st, c, 1)
 			g.gain[id] = v
 			g.best = max(g.best, v)
 		}

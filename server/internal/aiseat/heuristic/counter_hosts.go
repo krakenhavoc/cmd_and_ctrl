@@ -156,8 +156,7 @@ func (p *Policy) counterHostPickValue(st *state, ch *protocol.PendingChoiceView,
 	}
 	// The prompt does not carry how many counters there are. One ranks the
 	// creatures: the growth and the tokens counted both go by the counter.
-	const n = 1
-	gains := p.counterHostGains(st, ch, n)
+	gains := p.counterHostGains(st, ch)
 	if gains.best <= 0 {
 		return 0, false
 	}
@@ -175,7 +174,7 @@ func (p *Policy) counterHostPickValue(st *state, ch *protocol.PendingChoiceView,
 		default:
 			gain, ok := gains.gain[t.ID]
 			if !ok {
-				gain = p.counterHostGain(st, c, n)
+				gain = p.counterHostGain(st, c, 1)
 			}
 			v += p.cfg.OwnPermanentTarget * (1 + gain/gains.best/2)
 		}
