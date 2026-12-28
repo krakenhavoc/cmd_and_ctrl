@@ -1990,7 +1990,6 @@ marked **(chosen)**, and the recommendation text is kept for the record.
    **Decision: (a).** One yes/no prompt per doubled optional instance.
    Grouping is considered only if play demands it.
 
-
 ### Implementation checkpoint (2026-09-17)
 
 The #752 implementation combines the engine, reference-card, and wire/client
@@ -10044,3 +10043,67 @@ Tests: `effects/tests/to/trigger_independence_final_chapter_test.go`, and the `D
 
 **Back-out.** Dropping `addSagaSacrificeLocked`'s call brings the first gap back; Gregor's row can go back to a closure,
 which asks.
+
+## Amendment 2026-12-28 (hundred and seventeenth) — the primitives ask about "it" and "that creature" too (CR 400.7) · Accepted · S70
+
+### What was missing
+
+The 2026-09-24 amendment (Decisions 17 to 20) taught the primitives to leave the ability's own source alone once it is a
+new object. They asked nothing about the permanent a trigger's event names. "Whenever a creature you control attacks,
+**it** gets +2/+2" passes `item.Trigger.Event.CardID` to `BoostUntilEOT`, and a creature that died and came back while
+the trigger waited has the same card ID, so it got the bonus. CR 400.7 makes it a new object the trigger knows nothing
+about. That is stronger than printed. On the code before this change, all eight cards tried did it.
+
+About 187 card bodies act on that ID without asking. 141 of them go through a primitive or helper that can ask.
+
+### The rule
+
+1. **`Context.IsNewSourceObject` also asks about the trigger's subject** (`IsNewTriggerSubject`,
+   `game.TriggerSubjectIsNewObjectForEffect`). The subject is the permanent `Event.CardID` names. It is compared with the
+   epoch in `TriggerContext.Object`, which every trigger already records as it triggers, so no snapshot field is new.
+   Fight and `AttachSourceForEffect` ask as well. No card file changes for a body that acts once, through a primitive.
+2. **Decision 18's exceptions apply unchanged.** A card that is off the battlefield is followed ("return it", "that
+   card"). So is one this resolution moved, which `beginResolvingLocked` now records for the subject as it does for the
+   source. Phasing, a new controller, becoming a copy and being attached change no epoch, so the trigger still finds
+   the permanent. A chosen target is left to CR 608.2b.
+3. **Decision 20's mark covers the subject.** "Each creature you control" may reach the trigger's own subject back as a
+   new object, and that is a member of the set like any other. The marks this needs were added, about 180, to loops, to
+   list primitives and to picks made as the ability resolves. Two scans now find a missing one, including picks and sets
+   built in a helper, which Decision 20 left uncovered.
+4. **A body in two parts asks once, for both.** Graft took its counter off and then placed none. The Ordeals counted
+   the counters of the new object. Such a body asks `ctx.TriggerSubjectHere(id)` before the first part, or reads
+   `ctx.TriggerSubjectInfo()`, which is the permanent as it last existed (CR 608.2h). Ten more cards needed one of
+   these.
+5. **`DealDamage` still doesn't ask.** The 2026-09-24 amendment exempts it by name, since a loop deals damage to a
+   permanent as often as "it" does. A card that deals damage to "it" asks for itself.
+6. **A delayed or reflexive trigger is not asked.** Neither records a subject. A delayed one pins its objects
+   (Decision 19).
+
+### What it costs
+
+An "each" loop or a pick that forgets `AsGroupMember` skips the subject's new object. That is weaker than printed, never
+stronger, and is the cost Decision 17 already took for "this". A trigger saved with no object to compare, or saved in
+the middle of its resolution, resolves as it did before.
+
+### Still not covered
+
+- **Bodies that act on the ID by another route.** `subjectNotAskedYet`, in `source_trigger_subject_test.go`, lists each
+  one with its reason: a call made on the game directly, `DealDamage`, an ID carried to a later ability, and a
+  permanent named by the event's `Source` or `Target`, for which a trigger records no object. A new one fails
+  `TestEveryActOnTheTriggersSubjectKnowsItsObject`. The list may only shrink.
+- **What that scan can't follow.** It takes a body that asks anywhere as one that asks everywhere, and it doesn't follow
+  an ID through a loop or a list built elsewhere.
+- **A card that left the graveyard and came back to it** is still found by text that follows the card, wherever that
+  text doesn't compare the epoch itself.
+
+### Tests
+
+- `effects/tests/t/that_permanent_came_back_triggers_test.go`: eight cards, with the creature still there, back as a
+  new object, and back with a save and restore in between.
+- `that_permanent_two_part_triggers_test.go`: graft, the Ordeals and the other two-part bodies.
+- `that_permanent_object_changes_test.go`: a phased, stolen, copied, token and equipped permanent; a trigger made by a
+  trigger; a copied trigger; a delayed sacrifice; a v7 fixture whose trigger has no object; and a pick of the new object.
+- `effects/tests/so/source_group_member_picks_test.go` and `source_trigger_subject_test.go`: the scans.
+
+**Back-out.** Dropping `IsNewTriggerSubject` from `IsNewSourceObject`, `B10Fight` and `AttachSourceForEffect` brings the
+old behaviour back. The marks and the two-part fixes can stay.
