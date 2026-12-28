@@ -6897,11 +6897,24 @@ func (g *Game) stateChecksLocked(drain bool) (sbaFired bool) {
 			}
 			continue
 		}
-		hasPending := len(g.PendingTriggers) > 0
-		if !fired && !hasPending {
+		// CR 704.3: "If any state-based actions are performed as a
+		// result of a check, the check is repeated; otherwise all
+		// triggered abilities that are waiting to be put on the stack
+		// are put on the stack." So a pass that performed something is
+		// followed by another pass, and the waiting triggers go on the
+		// stack only after a quiet one: everything the passes caused
+		// (an Aura falling off a creature that died, a commander's
+		// CR 903.9a question) is waiting by then, and one APNAP drain
+		// orders it all (#9495: Blasphemous Act's deaths went on the
+		// stack a pass before the Aura's trigger, so the active
+		// player's resolved first).
+		if fired {
+			continue
+		}
+		if len(g.PendingTriggers) == 0 {
 			return sbaFired
 		}
-		if hasPending && !g.drainPendingTriggersAPNAPLocked() && !fired {
+		if !g.drainPendingTriggersAPNAPLocked() {
 			// Held behind a CR 603.3b ordering prompt and SBAs are
 			// quiet — nothing more to do until the chooser answers.
 			return sbaFired
