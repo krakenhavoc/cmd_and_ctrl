@@ -525,6 +525,14 @@ type HandConfig struct {
 	// `heuristic-without:PlayerHarmKeepsProxy`, where it is worth the
 	// change in that player's strength, less than the card it spends.
 	PlayerHarmKeepsProxy bool
+	// PlayerHarmOwnLossDeclared keeps the declared price for such a cast
+	// when another of its picks removes a permanent of the bot's own
+	// (player_harm_own_loss.go, #9682: Kolaghan's Command's discard with
+	// its bare "Destroy target artifact." mode at the bot's own Treasure
+	// rode the proxy at +2.80, so the bot destroyed its Treasure). Off in
+	// BaselineConfig and the arena's
+	// `heuristic-without:PlayerHarmOwnLossDeclared`.
+	PlayerHarmOwnLossDeclared bool
 }
 
 // handDefaults sets the shipped values.
@@ -654,11 +662,14 @@ func handDefaults(c *HandConfig) {
 	c.DiscardLandBeforeDrop = true
 	// #8571: a declared discard or drain is still cast.
 	c.PlayerHarmKeepsProxy = true
+	// #9682: but not when it also destroys the bot's own permanent.
+	c.PlayerHarmOwnLossDeclared = true
 }
 
 // handBaseline turns off what BaselineConfig leaves out.
 func handBaseline(c *HandConfig) {
 	c.PlayerHarmKeepsProxy = false
+	c.PlayerHarmOwnLossDeclared = false
 	c.PriceHandRecastDiscard = false
 	c.DiscardWeight = 0
 	c.DiscardCostByCard = false

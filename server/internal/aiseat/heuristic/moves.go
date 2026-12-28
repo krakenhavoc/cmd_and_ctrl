@@ -1877,16 +1877,21 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	// #7976 (alt_cost_sacrifice.go): a counter saves nothing its own cost
 	// sacrifices.
 	st.altPaid = p.altSacrificed(st, card, cp)
-	targetV, targetsPriced := p.pricedTargetsHarm(st, targets, func(t targetRef) bool {
+	castHarms := func(t targetRef) bool {
 		// #6566: removal at its own permanent (own_removal.go).
 		return castHarmful(card, cp, t) || p.castRemovesOwn(st, card, cp, t)
-	}, castEntry, card, card)
+	}
+	targetV, targetsPriced := p.pricedTargetsHarm(st, targets, castHarms, castEntry, card, card)
 	st.moveDraws, st.altPaid = 0, nil
 	// #9479 (tap_spells.go): a spell that only taps, by what the tap stops.
 	targetV += p.tapSpellDelta(st, targets, castEntry)
 	// #8571 (player_harm_cast.go): a cast that only makes a player discard
 	// or lose life is still a spell aimed at a player.
 	harmV, harmShare, onlyHarm := p.playerHarmCast(st, card, targets, castEntry)
+	// #9682 (player_harm_own_loss.go): unless it also removes the bot's own.
+	if onlyHarm && p.playerHarmTakesOwn(st, targets, castHarms, castEntry) {
+		onlyHarm = false
+	}
 	if onlyHarm {
 		targetV, targetsPriced = harmV, false
 	}
