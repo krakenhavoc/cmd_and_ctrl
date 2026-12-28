@@ -21,9 +21,10 @@ import (
 // Slaughter Games reads one), and a target gone by resolution makes the spell do
 // nothing and no name is asked (CR 608.2b). The run is measured read-only and
 // announced as one reveal (Mind Funeral's shape). The named card is then the top
-// card of the library already, so only the cards above it move: that many are
-// put into the graveyard and it stays on top, and nothing is shuffled. With no
-// such card the whole library was revealed and the player shuffles it.
+// card of the library already, so only the cards above it move: they are put
+// into the graveyard (not milled) and it stays on top, and nothing is
+// shuffled. With no such card the whole library was revealed and the player
+// shuffles it.
 //
 // No simplification.
 func init() {
@@ -69,8 +70,5 @@ var tunnelVisionNamed = effects.CardTail("card-name/s82-old-b581-tunnel-vision",
 	if !found {
 		return effects.ShuffleLibrary{Player: victim}.Apply(ctx)
 	}
-	if len(run) > 1 {
-		return effects.MillToZone{Player: victim, N: len(run) - 1}.Apply(ctx)
-	}
-	return nil
+	return ctx.Game.PutCardsIntoGraveyardKeyedForEffect(run[:len(run)-1], game.KeyedTail{})
 })

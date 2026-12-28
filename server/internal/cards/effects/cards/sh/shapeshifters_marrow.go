@@ -15,10 +15,10 @@ import (
 //	 (If it does, it loses this ability.)"
 //
 // The upkeep's player reveals the top card of their own library (Putrid
-// Cyclops's reveal, read off the library). A creature card goes into that
-// player's graveyard, and if it got there the Marrow becomes a copy of it
-// with no end (a CR 707.2 copy effect, CR 611.2a; Unstable Shapeshifter's
-// duration): the copy's copiable values replace the Marrow's, so the trigger
+// Cyclops's reveal, read off the library). A creature card is put into
+// that player's graveyard (not milled), and if it got there the Marrow
+// becomes a copy of it with no end (a CR 707.2 copy effect, CR 611.2a;
+// Unstable Shapeshifter's duration): the copy's copiable values replace the Marrow's, so the trigger
 // is gone with them, as the reminder says. Anything else stays on top. A
 // Marrow that has left the battlefield by resolution copies nothing.
 //
@@ -45,7 +45,7 @@ func init() {
 					if !ok || !c.IsCreature() {
 						return nil
 					}
-					if err := (effects.MillCards{Player: who, N: 1}).Apply(ctx); err != nil {
+					if err := g.PutCardsIntoGraveyardKeyedForEffect(revealed, game.KeyedTail{}); err != nil {
 						return err
 					}
 					if z := g.FindCardZoneForEffect(card); z == nil || z.Kind != game.ZoneGraveyard || !effects.OnBattlefield(g, item.SourceCardID) {
