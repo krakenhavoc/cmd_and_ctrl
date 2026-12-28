@@ -27,7 +27,7 @@ import (
 func init() {
 	named := func(source, card game.Card) bool {
 		n := strings.TrimSpace(source.ChosenName)
-		return n != "" && !card.IsCreature() && game.CardNameMatches(card, n)
+		return n != "" && !card.IsCreature() && game.SpellOrLandHasName(card, n)
 	}
 	effects.Register(effects.Spec{
 		OracleID:     "464d5db8-5da1-4ced-aebf-33b3b6cb5bb2",

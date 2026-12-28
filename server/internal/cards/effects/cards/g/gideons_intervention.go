@@ -30,7 +30,7 @@ func init() {
 			Label: "Your opponents can't cast spells with the chosen name.",
 			Forbids: func(q game.CastQuery) bool {
 				named := strings.TrimSpace(q.Source.ChosenName)
-				return named != "" && q.Game.IsOpponent(q.Source.Controller, q.Controller) && game.CardNameMatches(q.Card, named)
+				return named != "" && q.Game.IsOpponent(q.Source.Controller, q.Controller) && game.SpellOrLandHasName(q.Card, named)
 			},
 		}},
 		Replacements: []game.ReplacementEffect{effects.OldB248PreventDamageBySourcesNamedChosen()},

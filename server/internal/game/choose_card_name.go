@@ -433,7 +433,8 @@ func ChosenNamesOn(c *Card) []string {
 // being cast or played already materialised, so Card.Name is the name it
 // has on the stack or will have on the battlefield. Only that face
 // counts: a split card on the stack has only the half being cast (CR
-// 709.3b), and a modal double-faced card only the face cast or played
+// 709.3b), an Adventure or Omen only its own (CR 715.3b, CR 720.3b), and a
+// modal double-faced card only the face cast or played
 // (CR 712.11c, CR 712.12). A fused split spell has both halves' names (CR 709.4d),
 // which the engine spells "Fire // Ice", so each half of a name with
 // " // " in it is asked too. Compared as every card name is
@@ -442,6 +443,10 @@ func SpellOrLandHasName(c Card, named string) bool {
 	want := strings.TrimSpace(named)
 	if want == "" || c.FaceDown {
 		return false
+	}
+	// A card perpetually renamed has only its new name (perpetual_name.go).
+	if n, ok := perpetualNameOf(&c); ok {
+		return strings.EqualFold(strings.TrimSpace(n), want) || hasNameBySet(c, want)
 	}
 	for _, part := range strings.Split(c.Name, " // ") {
 		if strings.EqualFold(strings.TrimSpace(part), want) {
@@ -455,7 +460,8 @@ func SpellOrLandHasName(c Card, named string) bool {
 
 // CardNameMatches reports whether `c` has the name `named` for the
 // purposes of a "cards named X" / "sources with the chosen name"
-// clause (CR 201.2).
+// clause (CR 201.2). It is not the test for a spell being cast or a land
+// being played, which has one face's name: SpellOrLandHasName is.
 //
 // Case-insensitive on trimmed strings, because the name arrives as
 // free text a human typed and "sol ring" is not a different card
