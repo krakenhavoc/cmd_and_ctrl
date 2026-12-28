@@ -26,24 +26,8 @@ func GapB220CopyIsAPermanentSpell(v *game.PrintedValues) bool {
 	return !strings.Contains(line, "instant") && !strings.Contains(line, "sorcery")
 }
 
-// GapB220OpponentsYouAreAttacking counts the distinct opponents of `you` being attacked
-// by `you` right now (CR 506.3d): each defending player of one of your attacking
-// creatures, a player whose planeswalker or battle is attacked included, once.
-func GapB220OpponentsYouAreAttacking(g *game.Game, you uuid.UUID) int {
-	seen := map[uuid.UUID]bool{}
-	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.Controller != you || c.AttackingTarget == uuid.Nil {
-			continue
-		}
-		if p := g.DefendingPlayerForAttackForEffect(c.AttackingTarget); p != uuid.Nil && g.IsOpponent(you, p) {
-			seen[p] = true
-		}
-	}
-	return len(seen)
-}
-
 // GapB220YoureAttackingTwoOrMoreOpponents is Nemesis Phoenix's "only if you're attacking
 // two or more opponents" as an activation condition.
 func GapB220YoureAttackingTwoOrMoreOpponents(g *game.Game, controller, _ uuid.UUID) bool {
-	return GapB220OpponentsYouAreAttacking(g, controller) >= 2
+	return OpponentsYoureAttacking(g, controller) >= 2
 }

@@ -1,6 +1,8 @@
 package cardsco
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -15,8 +17,8 @@ import (
 // "Whenever you attack" is one trigger per attack declaration however
 // many creatures attack (OncePerBatch over AttackDeclaredByYou). X is the
 // number of distinct players being attacked as the trigger resolves (a
-// player whose planeswalker or battle is attacked counts, once), counted
-// once and fixed (CR 608.2h).
+// player with only a planeswalker or battle attacked doesn't count, CR
+// 508.6 and the card's ruling), counted once and fixed (CR 608.2h).
 //
 // The reduction is the #6093 timed record
 // (game.ModExiledSpellsCostLessForPlayer): every spell you cast from exile
@@ -42,7 +44,7 @@ func init() {
 
 // commanderLiaraPortyrAttack is the trigger's body.
 func commanderLiaraPortyrAttack(g *game.Game, item *game.StackItem) error {
-	x := effects.GapB218PlayersBeingAttacked(g)
+	x := len(effects.PlayersBeingAttacked(g, uuid.Nil))
 	if x <= 0 {
 		return nil
 	}
