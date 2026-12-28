@@ -51,10 +51,6 @@ type DiscardBecomes struct {
 	// controls causes you to discard" (ADR 0153 §1): the replacement
 	// applies only when game.DiscardCausedByOpponent. The test is
 	// the stack item's controller, never the source card's (CR 113.8).
-	// With it, or with a battlefield Dst, AppliesTo also requires the
-	// event to still be headed for the graveyard (CR 614.5), the way
-	// MadnessReplacement does: once madness or Rest in Peace has moved
-	// the card, this no longer applies.
 	ByOpponent bool
 
 	// ThisCard narrows it to a discard of the card carrying the
@@ -84,7 +80,10 @@ func (d DiscardBecomes) Build() game.ReplacementEffect {
 		Optional:       d.Optional,
 		PromptQuestion: d.Question,
 		AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
-			if ev.Kind != game.RepEventDiscard || ev.NewZone == d.Dst {
+			// "Instead of into your graveyard": once another effect (madness,
+			// Rest in Peace) has sent the card elsewhere, there is nothing
+			// left to replace (CR 616.1f).
+			if ev.Kind != game.RepEventDiscard || ev.NewZone != game.ZoneGraveyard {
 				return false
 			}
 			if d.ThisCard {
@@ -92,9 +91,6 @@ func (d DiscardBecomes) Build() game.ReplacementEffect {
 					return false
 				}
 			} else if !d.AnyPlayer && ev.DiscardPlayer != src.Controller {
-				return false
-			}
-			if (d.ByOpponent || d.Dst == game.ZoneBattlefield) && ev.NewZone != game.ZoneGraveyard {
 				return false
 			}
 			if d.ByOpponent && !game.DiscardCausedByOpponent(g, ev) {
