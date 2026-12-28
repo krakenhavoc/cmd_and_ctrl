@@ -14,6 +14,7 @@ import (
 
 const (
 	turnStructManaSculptOracle = "35e2f82e-7ca3-4a92-9134-b7999eef5337"
+	turnStructHazeOracle       = "daff0e7b-08f2-435f-97b9-9b000e94ffa8"
 	turnStructEnervateOracle   = "f763d95e-87af-473f-9b1f-cf16221e5792"
 )
 
@@ -173,5 +174,32 @@ func TestNextTurnsUpkeepIsNotAnAddedUpkeepOfThisTurn(t *testing.T) {
 				t.Errorf("the draw did not come in the next turn's upkeep")
 			}
 		})
+	}
+}
+
+// Paradox Haze adds an upkeep step "after this step": the draw step follows
+// both upkeeps, and each of two Hazes adds one.
+func TestParadoxHazeAddsTheUpkeepBeforeTheDrawStep(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	for range 2 {
+		effectstest.PushBattlefieldCardWithTimestamp(g, game.Card{
+			InstanceID: uuid.New(), Name: "Paradox Haze", TypeLine: "Enchantment — Aura", OracleID: turnStructHazeOracle,
+			Owner: me.ID, Controller: me.ID,
+			AttachedTo: game.TargetRef{Kind: game.TargetPlayer, ID: opp.ID},
+		})
+	}
+	effectstest.AdvanceToUpkeepOf(t, g, 1)
+	effectstest.BlbGLSettleTriggerOrder(g, me.ID)
+	effectstest.PassPriorityAroundTable(t, g)
+	var got []game.Step
+	for len(got) < 4 {
+		got = append(got, effectstest.StepOnce(t, g).Step)
+	}
+	want := []game.Step{game.StepUpkeep, game.StepUpkeep, game.StepDraw, game.StepPrecombatMain}
+	for i := range want {
+		if got[i] != want[i] {
+			t.Fatalf("after the first upkeep: %v, want %v", got, want)
+		}
 	}
 }
