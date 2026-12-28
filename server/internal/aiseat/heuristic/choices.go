@@ -1287,6 +1287,11 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 				if v, why, ok := p.wardOwnRemovalValue(st, ch, *m.Cost); ok {
 					return v, why
 				}
+				// #9985 (life_keeps_shield.go): a kept card that is the
+				// shield against the next, lethal attack.
+				if v, why, ok := p.lifeKeepsShieldValue(st, ch, *m.Cost); ok {
+					return v, why
+				}
 				// Same pricing the priority window uses (#547), reached
 				// through a prompt instead of an activated ability:
 				// Sylvan Library's "pay 4 life to keep it" is the same
