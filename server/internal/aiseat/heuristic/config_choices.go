@@ -311,6 +311,13 @@ type ChoiceConfig struct {
 	// baseline and `heuristic-without:PricePhaseOutPicks`) "choose
 	// nothing" wins at the flat score.
 	PricePhaseOutPicks bool
+	// BounceTriggerSparesOwn prices a bounce trigger's pick of the bot's
+	// own or the teammate's permanent at what returning it to hand costs
+	// (bounce_trigger_own.go, #9585): a token's worth, else its recast, its
+	// counters and a turn of its attack. On in DefaultConfig; off (the
+	// baseline and `heuristic-without:BounceTriggerSparesOwn`) every own
+	// pick is the flat OwnPermanentTarget and the first listed goes.
+	BounceTriggerSparesOwn bool
 }
 
 // choiceDefaults sets the shipped values.
@@ -400,6 +407,7 @@ func choiceDefaults(c *ChoiceConfig) {
 	c.RiotPricesHaste = true
 	// #8313: Ripples of Potential phases out what is threatened.
 	c.PricePhaseOutPicks = true
+	c.BounceTriggerSparesOwn = true
 }
 
 // choiceBaseline turns off what BaselineConfig leaves out.
@@ -448,4 +456,5 @@ func choiceBaseline(c *ChoiceConfig) {
 	c.DeclineUpToPicks = false
 	c.RiotPricesHaste = false
 	c.PricePhaseOutPicks = false
+	c.BounceTriggerSparesOwn = false
 }
