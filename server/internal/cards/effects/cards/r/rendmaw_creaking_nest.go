@@ -36,14 +36,20 @@ func init() {
 		Name:            "Rendmaw, Creaking Nest",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"reach", "menace"},
-		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventETB, game.EventCast, game.EventZoneMove}, rendmawTriggers,
-				"Rendmaw, Creaking Nest — each player creates a tapped 2/2 Bird, goaded for the rest of the game",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.Cmdr2S34EachPlayerCreatesGoadedBird(effects.NewContext(g, item))
-				}),
-		},
+		Triggered:       []game.TriggeredAbility{rendmawRow()},
 	})
+}
+
+// rendmawRow is the one printed trigger. Its entry half is Rendmaw's own
+// entry alone, so it declares OwnEntry (#9970).
+func rendmawRow() game.TriggeredAbility {
+	t := effects.OnAny([]game.EventKind{game.EventETB, game.EventCast, game.EventZoneMove}, rendmawTriggers,
+		"Rendmaw, Creaking Nest — each player creates a tapped 2/2 Bird, goaded for the rest of the game",
+		func(g *game.Game, item *game.StackItem) error {
+			return effects.Cmdr2S34EachPlayerCreatesGoadedBird(effects.NewContext(g, item))
+		})
+	t.OwnEntry = true
+	return t
 }
 
 // rendmawTriggers is "When Rendmaw enters" or "whenever you play a card

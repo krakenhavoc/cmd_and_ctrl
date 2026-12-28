@@ -39,5 +39,6 @@ func supplierMill() game.TriggeredAbility {
 		return effects.CardDied(ev, source)
 	}, "Stitcher's Supplier — mill three cards", effects.Do(effects.MillCards{N: 3}))
 	t.Dies = true
+	t.OwnEntry = true // its entry half is its own alone (#9970)
 	return t
 }
