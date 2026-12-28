@@ -9891,7 +9891,7 @@ name is exported, for the conformance test.
 
 **Back-out.** Dropping the declarations brings the prompts back.
 
-## Amendment 2026-12-27 (hundredth) — Bloodforged Battle-Axe's token copy, and an Equipment that only pumps its host (#8498) · Accepted · S75
+## Amendment 2026-12-27 (hundred and fourteenth) — Bloodforged Battle-Axe's token copy, and an Equipment that only pumps its host (#8498) · Accepted · S75
 
 data108's 10810200 r8–r10 asked at first-strike damage for Drana, Liberator of Malakir's counters beside Bloodforged
 Battle-Axe's "create a token that's a copy of this Equipment" (#8461, then #8498). The Axe's row was a closure, and two

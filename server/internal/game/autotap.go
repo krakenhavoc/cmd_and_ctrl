@@ -1879,8 +1879,8 @@ func gatherSourcesRaw(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool
 				// #1242: Frozen is a claim about an UNTAP the source would
 				// miss, so it is asked only of a source this plan taps. A
 				// sacrifice-only source is gone, not tapped.
-				Frozen:             picked.TapCost && (sourceFrozenLocked(g, c, restrictions, controller) || tapTollLoss(tolls, c, controller, ownTurn)),
-				Wanted:             wanted,
+				Frozen: picked.TapCost && (sourceFrozenLocked(g, c, restrictions, controller) || tapTollLoss(tolls, c, controller, ownTurn)),
+				Wanted: wanted,
 				// #8934: an exile-this row (Abyssal Lotus) eats the source
 				// as a sacrifice does, so it shares the last-resort tier.
 				Sacrifices:         picked.SacrificeCost || picked.ExileSelf || depletesLast,
