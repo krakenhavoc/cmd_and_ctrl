@@ -1,6 +1,7 @@
 package testsex
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/google/uuid"
@@ -71,6 +72,48 @@ func TestAManifestedInstantOrSorceryDoesNotComeBack(t *testing.T) {
 		effectstest.PassPriorityAroundTable(t, g)
 		if got := fdFaultZone(g, hidden.Name); got != tc.revive {
 			t.Errorf("Supernatural Stamina on a manifested %s left it in %q, want %q", tc.typeLine, got, tc.revive)
+		}
+	}
+}
+
+// CR 701.58a, CR 613.1f: a cloaked creature's ward {2} is an ability like
+// any other. An effect that takes all its abilities takes the ward, and a
+// trigger an Aura gives it is there beside the ward.
+func TestACloakedCreaturesWardIsOneAbilityAmongOthers(t *testing.T) {
+	for _, tc := range []struct {
+		aura string
+		want []string
+	}{
+		{"", []string{"Ward {2}"}},
+		{"Darksteel Mutation", nil},
+		{"Kenrith's Transformation", nil},
+		{"Sixth Sense", []string{"Ward {2}", "Sixth Sense — you may draw a card"}},
+	} {
+		g := effectstest.NewCatalogGame(t)
+		effectstest.AdvanceToMain(t, g)
+		me := g.Seats[g.Turn.ActiveSeat]
+		var id uuid.UUID
+		g.WithWriteLock(func() {
+			me.Library.Cards[len(me.Library.Cards)-1].TypeLine = "Creature — Bear"
+			var err error
+			if id, err = g.CloakForEffect(me.ID); err != nil {
+				t.Fatal(err)
+			}
+		})
+		if tc.aura != "" {
+			effectstest.PushAuraOnLand(t, g, me.ID, tc.aura, entryFilterOracle(t, tc.aura), id)
+		}
+		g.WithWriteLock(func() { g.RecomputeLayersIfStaleLocked() })
+		c, ok := effectstest.BattlefieldCard(g, id)
+		if !ok {
+			t.Fatal("no cloaked creature")
+		}
+		var got []string
+		for _, trig := range game.TriggersForCard(c) {
+			got = append(got, trig.Key)
+		}
+		if !slices.Equal(got, tc.want) {
+			t.Errorf("with %q the cloaked creature's triggers are %q, want %q", tc.aura, got, tc.want)
 		}
 	}
 }

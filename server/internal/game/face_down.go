@@ -330,10 +330,10 @@ var CatalogFaceDownWard func() []TriggeredAbility
 // disguise and cloak rows of the kind table, and nothing for the other
 // four kinds or for any face-up card in the game.
 //
-// It is the FIRST thing TriggersForCard answers, before the catalog
-// read, because the catalog read is precisely what CR 708.2a silences:
-// this ability belongs to the face-down STATE and not to the card
-// underneath, so a disguised Sheoldred has ward {2} and nothing else.
+// It does not come from the catalog read, which is precisely what CR
+// 708.2a silences: this ability belongs to the face-down STATE and not
+// to the card underneath, so a disguised Sheoldred has ward {2} and none
+// of its own abilities.
 func faceDownWardLocked(c Card) []TriggeredAbility {
 	if !c.FaceDown || !c.FaceDownKind.HasWard() || CatalogFaceDownWard == nil {
 		return nil
