@@ -102,13 +102,15 @@ func (s *TargetSpec) opponentSlotAdmits(g *Game, src TargetSource, c Card) bool 
 
 // clauseMinLocked is the lower bound of a clause for `chooser` right
 // now: its Min, except that a slot-bound clause whose opponent is not at
-// the table is not required. Every reader that judges a clause's
+// the table is not required, nor is a SlotSkipsEmpty one: the pick_target
+// walk skips it only when nothing is legal, and its prompt asks for the
+// clause's Min otherwise. Every reader that judges a clause's
 // required-ness (the announce gate, the cast offer, the wire view and
 // the bot's enumerator) goes through this one answer.
 //
 // Caller must hold g.mu.
 func (g *Game) clauseMinLocked(chooser uuid.UUID, c *TargetClause) int {
-	if c.OpponentSlot > 0 && g.slotSeat(chooser, c.OpponentSlot, c.SlotEachPlayer) == nil {
+	if c.OpponentSlot > 0 && (c.SlotSkipsEmpty || g.slotSeat(chooser, c.OpponentSlot, c.SlotEachPlayer) == nil) {
 		return 0
 	}
 	return c.Min

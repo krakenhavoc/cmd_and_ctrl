@@ -14612,6 +14612,9 @@ required** (Blatant Thievery) is `PerOpponentRequiredClauses` in
 `ForNthOpponent(n, spec)` sets `TargetSpec.OpponentSlot`, and the engine
 reads the table, so the clause is required only while that seat holds a
 live opponent (two-player tables and eliminated players need no pick).
+A live opponent with nothing legal stops the spell, or takes the trigger off
+the stack. Where a trigger's ruling says such an opponent is skipped instead
+(Sylvan Primordial), use `PerOpponentClausesWhereLegal` (#9738).
 Do not reuse the "up to one" form for a required target: it lets the caster
 skip an opponent (ADR 0019, 2026-10-19 amendment, #4128).
 
