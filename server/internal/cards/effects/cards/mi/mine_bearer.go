@@ -23,7 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}, Sacrifice this creature: Destroy target attacking creature.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 			Cost:    effects.Plus(effects.TapCost(), effects.SacrificeThis()),
 			Targets: effects.TargetCreature("target attacking creature", effects.AttackingCreature()),
 			Effect:  effects.DestroyChosenPermanent,

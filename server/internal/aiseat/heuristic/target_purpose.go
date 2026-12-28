@@ -528,7 +528,8 @@ func (p *Policy) giftsValue(st *state, gifts map[string]*giftAmounts, self *prot
 		// CR 704.5a: a player at 0 or less life loses. Only a move that
 		// deals damage is read this way (DamageByLethality); a life loss
 		// alone keeps the low-life penalty lifeChange prices.
-		if g.damage > 0 && !e.CantLoseLife && g.damage+g.lifeLoss-g.lifeGain >= e.Life {
+		// #9573: off a team's one life, whichever of them it is dealt to.
+		if net, dmg, first := st.giftsTake(gifts, seat); dmg > 0 && first && !e.CantLoseLife && net >= e.Life {
 			if st.ally(seat) {
 				lethal -= p.cfg.LethalBonus
 			} else {

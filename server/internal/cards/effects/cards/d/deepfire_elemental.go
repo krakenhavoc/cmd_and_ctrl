@@ -23,7 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{X}{X}{1}: Destroy target artifact or creature with mana value X.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 			Cost:    effects.ManaCost("{X}{X}{1}"),
 			Targets: effects.TargetPermanent("target artifact or creature with mana value X", effects.Or(effects.Artifact(), effects.Creature())).WithManaValueEqualsX(),
 			Effect:  effects.DestroyFirstLegalCardTarget,

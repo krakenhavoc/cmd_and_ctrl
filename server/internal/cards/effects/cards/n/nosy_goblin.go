@@ -24,7 +24,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}, Sacrifice this creature: Destroy target face-down creature.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 			Cost:    effects.Plus(effects.TapCost(), effects.SacrificeThis()),
 			Targets: effects.TargetCreature("target face-down creature", effects.FaceDown()),
 			Effect: func(g *game.Game, item *game.StackItem) error {

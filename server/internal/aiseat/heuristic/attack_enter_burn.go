@@ -48,6 +48,7 @@ func (st *state) enterBurnOf(seat string, gone map[string]bool) int {
 	if per <= 0 {
 		return 0
 	}
+	per *= st.eachLossOn(st.me, true) // #9573
 	n := 0
 	for i := range cards {
 		c := &cards[i]

@@ -41,7 +41,7 @@ func init() {
 			},
 			{
 				Label:   "{B}, {T}: Exile target creature that has a fate counter on it. Its controller draws two cards.",
-				Purpose: game.Purpose{Answers: game.AnswerRemove},
+				Purpose: game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 				Cost:    effects.Plus(effects.ManaCost("{B}"), effects.TapCost()),
 				Targets: effects.TargetCreature("target creature that has a fate counter on it", effects.OldB396HasFateCounter()),
 				Effect:  effects.OldB396ExileTargetItsControllerDraws(2),

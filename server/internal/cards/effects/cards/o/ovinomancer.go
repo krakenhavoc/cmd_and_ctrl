@@ -37,7 +37,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}, Return this creature to its owner's hand: Destroy target creature. It can't be regenerated. That creature's controller creates a 0/1 green Sheep creature token.",
-			Purpose: game.Purpose{Targets: game.ForTargets(effects.RemovalReturning(0, game.TargetReturn{CreatureTokens: 1, TokenPower: 0, TokenToughness: 1})), Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Targets: game.ForTargets(effects.RemovalReturning(0, game.TargetReturn{CreatureTokens: 1, TokenPower: 0, TokenToughness: 1})), Answers: game.AnswerRemove, DestroysTarget: true},
 			Cost:    effects.Plus(effects.TapCost(), effects.ReturnThis()),
 			Targets: effects.TargetCreature("target creature"),
 			Effect:  ovinomancerDestroy,

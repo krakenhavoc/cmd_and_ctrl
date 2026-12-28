@@ -75,23 +75,14 @@ func (st *state) itemDestroys(it *protocol.StackItemView, c *protocol.CardView) 
 // the ability is on the stack (CR 704.5i, CR 113.7a), and its graveyard
 // view lists no activations (seed 600044, T10: Ugin's −3 at Valgavoth).
 func (st *state) activationDestroys(it *protocol.StackItemView) bool {
-	if _, row := st.stackItemRow(it); row != nil {
-		return row.Purpose != nil && row.Purpose.DestroysTarget
-	}
-	src := st.bf[it.SourceCardID]
-	if src == nil {
-		src = st.graveyard[it.SourceCardID]
-	}
-	if src == nil || it.Label == "" {
-		return false
-	}
-	for i := range src.AbilityRows {
-		r := &src.AbilityRows[i]
-		if r.Kind == "activated" && r.Label == it.Label {
-			return r.Purpose != nil && r.Purpose.DestroysTarget
-		}
-	}
-	return false
+	return loyaltyDestroy(st.stackItemPurpose(it))
+}
+
+// loyaltyDestroy reports whether pv declares destroys_target as a loyalty
+// row does, with no answers (ADR 0142). One that declares `remove` beside
+// it is activationRemoves' (activated_removal_doom.go, #9574).
+func loyaltyDestroy(pv *protocol.PurposeView) bool {
+	return pv != nil && pv.DestroysTarget && !purposeRemoves(pv)
 }
 
 // entersItem reports whether triggered stack item it is src's enters

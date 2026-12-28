@@ -30,7 +30,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "{1}{W}{B}, {T}: Destroy target creature or enchantment.",
-				Purpose: game.Purpose{Answers: game.AnswerRemove},
+				Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 				Cost:    effects.Plus(effects.ManaCost("{1}{W}{B}"), effects.TapCost()),
 				Targets: effects.TargetPermanent("target creature or enchantment", effects.Or(effects.Creature(), effects.Enchantment())),
 				Effect:  effects.DestroyChosenPermanent,

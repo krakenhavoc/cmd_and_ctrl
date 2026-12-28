@@ -23,7 +23,7 @@ func init() {
 			Label:   "{2}{B}, {T}, Sacrifice a Goblin: Destroy target land.",
 			Cost:    effects.Plus(effects.ManaCost("{2}{B}"), effects.TapCost(), effects.SacrificeN(1, "a Goblin", effects.HasSubtype("Goblin"))),
 			Targets: effects.TargetPermanent("target land", effects.Land()),
-			Purpose: game.Purpose{Answers: game.AnswerRemove | game.AnswerSacOutlet},
+			Purpose: game.Purpose{Answers: game.AnswerRemove | game.AnswerSacOutlet, DestroysTarget: true},
 			Effect:  effects.DestroyFirstLegalTarget,
 		}},
 	})

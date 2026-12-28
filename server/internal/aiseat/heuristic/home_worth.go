@@ -175,10 +175,12 @@ func (p *Policy) borrowedAttack(st *state, moves []legal.Move) (aiseat.Decision,
 //     tokens: 6 damage into 23 life bought nothing, and its four blockers
 //     stop a swing by half of them.
 func (p *Policy) doomedAtHome(st *state) bool {
-	if !p.cfg.DoomedKeepsNothing || len(st.opps) != 1 || st.myEval == nil || st.myEval.CantLoseLife || st.myEval.NoDamage {
+	if !p.cfg.DoomedKeepsNothing || st.myEval == nil || st.myEval.CantLoseLife || st.myEval.NoDamage {
 		return false
 	}
-	if 2*st.swingPower(st.opps[0].ID) < st.opps[0].Life {
+	// #9575 (team_last_chance.go): or both players of the last team.
+	defs := p.lastOpponents(st)
+	if len(defs) == 0 || 2*(st.swingPower(defs)+st.mateSwingPower(defs)) < defs[0].Life {
 		return false
 	}
 	var home []*protocol.CardView
@@ -197,10 +199,11 @@ func (p *Policy) doomedAtHome(st *state) bool {
 			}
 		}
 	}
+	home = append(home, st.mateStandsHome()...)
 	var theirs []*protocol.CardView
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
-		if c.Controller != st.opps[0].ID || !st.canCrackBack(c) || hasKeyword(c, "infect") {
+		if !isSeat(defs, c.Controller) || !st.canCrackBack(c) || hasKeyword(c, "infect") {
 			continue
 		}
 		if hasKeyword(c, "menace") {
@@ -235,9 +238,9 @@ func withoutWeakestQuarter(attackers []*protocol.CardView) []*protocol.CardView 
 	return out
 }
 
-// swingPower is the power of everything the bot can send at def this
-// combat, the creatures already attacking it included.
-func (st *state) swingPower(def string) int {
+// swingPower is the power of everything the bot can send at defs this
+// combat, the creatures already attacking them included.
+func (st *state) swingPower(defs []*SeatEval) int {
 	n := 0
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
@@ -245,7 +248,7 @@ func (st *state) swingPower(def string) int {
 			continue
 		}
 		joins := c.AttackingTarget == "" && !c.Tapped && !sickToAttack(c) && !hasKeyword(c, "defender") && !hasRestriction(c, "cant_attack")
-		if c.AttackingTarget == def || joins {
+		if isSeat(defs, c.AttackingTarget) || joins {
 			n += combatPower(c)
 		}
 	}

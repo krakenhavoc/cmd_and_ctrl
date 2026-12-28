@@ -25,7 +25,7 @@ func init() {
 			Label:   "{T}: Destroy target attacking or blocking Dragon. It can't be regenerated. You gain life equal to its power.",
 			Cost:    effects.TapCost(),
 			Targets: effects.TargetCreature("target attacking or blocking Dragon", effects.AttackingOrBlocking(), effects.Subtype("Dragon")),
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				t, ok := ctx.ClauseTarget(0)

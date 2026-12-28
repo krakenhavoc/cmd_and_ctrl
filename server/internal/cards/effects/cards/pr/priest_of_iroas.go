@@ -22,7 +22,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{3}{W}, Sacrifice this creature: Destroy target enchantment.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 			Cost:    effects.Plus(effects.ManaCost("{3}{W}"), effects.SacrificeThis()),
 			Targets: effects.TargetPermanent("target enchantment", effects.Enchantment()),
 			Effect:  effects.DestroyFirstLegalTarget,

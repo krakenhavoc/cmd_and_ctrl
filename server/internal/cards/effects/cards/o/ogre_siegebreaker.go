@@ -21,7 +21,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}{B}{R}: Destroy target creature that was dealt damage this turn.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 			Cost:    effects.ManaCost("{2}{B}{R}"),
 			Targets: effects.TargetCreature("target creature that was dealt damage this turn", effects.DealtDamageThisTurn()),
 			Effect:  effects.DestroyChosenPermanent,

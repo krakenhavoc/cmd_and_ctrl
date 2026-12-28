@@ -26,7 +26,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}, Tap two untapped Humans you control: Exile target artifact or enchantment.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 			Cost: game.AbilityCost{
 				Tap: true,
 				TapOthers: &game.TapOthersCost{

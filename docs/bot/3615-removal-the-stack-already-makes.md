@@ -27,6 +27,16 @@ Pongify at the picks of an Ugin −3 (seed 600044). It needs
 `heuristic-without:StackDestroyRows` turns it off, and `BaselineConfig`
 leaves it off.
 
+So is an activated ability that declares `remove` and how it removes
+(#9574, `Config.StackActivatedRemoval`, `activated_removal_doom.go`):
+`removes_by_exile` (Soul Snare, Stalking Leonin), or `destroys_target`,
+which an indestructible pick survives. `remove` alone dooms nothing, since a
+row declares it for a bounce, a tap or a removal from combat too. The row is
+found in the graveyard when its source was sacrificed as the cost. It needs
+`PriceStackRemoval` and `AbilitiesOnStack`;
+`heuristic-without:StackActivatedRemoval` turns it off, and `BaselineConfig`
+leaves it off.
+
 So is a permanent's own trigger that sacrifices it because its controller
 can't pay (#7963, `Config.StackSelfSacrifice`, `self_sacrifice_doom.go`).
 The trigger targets nothing and declares nothing, so only its text is

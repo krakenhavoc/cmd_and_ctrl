@@ -36,7 +36,7 @@ func init() {
 			},
 			{
 				Label:   "{5}, {T}: Destroy target creature with flying.",
-				Purpose: game.Purpose{Answers: game.AnswerRemove},
+				Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 				Cost:    effects.Plus(effects.ManaCost("{5}"), effects.TapCost()),
 				Targets: effects.TargetCreature("target creature with flying", effects.HasKeyword("flying")),
 				Effect:  effects.DestroyFirstLegalTarget,

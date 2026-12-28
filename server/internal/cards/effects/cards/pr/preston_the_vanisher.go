@@ -48,7 +48,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{W}, Sacrifice five Illusions: Exile target nonland permanent.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove | game.AnswerSacOutlet},
+			Purpose: game.Purpose{Answers: game.AnswerRemove | game.AnswerSacOutlet, RemovesByExile: true},
 			Cost:    effects.Plus(effects.ManaCost("{1}{W}"), effects.SacrificeN(5, "five Illusions", effects.Subtype("Illusion"))),
 			Targets: effects.TargetPermanent("target nonland permanent", effects.Nonland()),
 			Effect:  effects.ExileFirstTarget,

@@ -1089,7 +1089,9 @@ func (p *Policy) lineKills(st *state, b lethalBoard, line []*killPiece, tapped m
 	combatChanged := pump != nil || targetPump != nil || bodies != nil || tapped != nil || lineAmps != nil || noBlocks || removed != nil
 	var plan lethalPlan
 	newKill := false
-	hitOf := func(o *SeatEval) int { return eachOpp + face[o.ID] }
+	// #9573 (team_each_loss.go): a team's one life takes eachOpp for each
+	// player, and what is aimed at either.
+	hitOf := func(o *SeatEval) int { return eachOpp*st.eachLossOn(o.ID, true) + st.sumOnLife(face, o.ID) }
 	var dead map[string]bool
 	for _, o := range b.opps {
 		hit := hitOf(o)
@@ -1114,10 +1116,11 @@ func (p *Policy) lineKills(st *state, b lethalBoard, line []*killPiece, tapped m
 		if dead == nil {
 			dead = map[string]bool{}
 		}
+		if !st.anyOnLife(o.ID, func(id string) bool { return dead[id] }) {
+			plan.kills++
+		}
 		dead[o.ID] = true
-		plan.kills++
-		alone := b.precomb && b.baseHits[o.ID] >= o.Life
-		if alone {
+		if b.attackKills(st, o) {
 			continue
 		}
 		newKill = true
@@ -1150,7 +1153,7 @@ func (p *Policy) lineKills(st *state, b lethalBoard, line []*killPiece, tapped m
 			if n <= 0 || n > b.pings {
 				continue
 			}
-			if dead[o.ID] || (b.precomb && b.baseHits[o.ID] >= o.Life) {
+			if st.anyOnLife(o.ID, func(id string) bool { return dead[id] }) || b.attackKills(st, o) {
 				continue
 			}
 			if pick == nil || n < need {
@@ -1169,13 +1172,8 @@ func (p *Policy) lineKills(st *state, b lethalBoard, line []*killPiece, tapped m
 	// it is the other way the line can go (death_drain.go): it is a
 	// kill when it ends more seats than the attack alone does.
 	if each, target, bodies, ok := lineDrain(b, line); ok {
-		dp := drainKills(b.opps, drainHit(hitOf, b.sacGains, bodies), each, target)
-		alone := 0
-		for _, o := range b.opps {
-			if b.precomb && b.baseHits[o.ID] >= o.Life {
-				alone++
-			}
-		}
+		dp := st.drainKills(b.opps, st.drainHit(hitOf, b.sacGains, bodies), each, target)
+		alone := b.attackKillCount(st)
 		if dp.kills > alone && (!newKill || dp.kills > plan.kills || (dp.kills == plan.kills && dp.margin > plan.margin)) {
 			return dp, true
 		}
@@ -1313,7 +1311,7 @@ func lethalCombatWith(st *state, defender string, attackers, blockers []*protoco
 	// #6727: a lifelink blocker's gain (lifelink_blocks.go). #6724:
 	// Hellrider's pings land before any block (attack_pings.go).
 	// #8233: what a free outlet gains it (sacrifice_gain_blocks.go).
-	return netOfSacrificeGain(st, defender, netOfLifelink(st, defender, through, attackers, blockers)) + attackPings(st, attackers, extra) + selfAttackDamage(st, attackers, extra)
+	return netOfSacrificeGain(st, defender, netOfLifelink(st, defender, through, attackers, blockers)) + attackPingsAt(st, defender, attackers, extra) + selfAttackDamage(st, attackers, extra)*st.eachLossOn(defender, true)
 }
 
 // protectionColorWords maps a colour word of a "protection from <colour>"

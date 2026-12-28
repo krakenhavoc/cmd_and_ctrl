@@ -21,7 +21,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{W}, {T}: Exile target Skeleton, Vampire, or Zombie.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 			Cost:    effects.Plus(effects.ManaCost("{W}"), effects.TapCost()),
 			Targets: effects.TargetPermanent("target Skeleton, Vampire, or Zombie", effects.AnySubtype("Skeleton", "Vampire", "Zombie")),
 			Effect:  effects.ExileFirstLegalCardTarget,

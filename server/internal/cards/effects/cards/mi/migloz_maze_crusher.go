@@ -46,7 +46,7 @@ func init() {
 			},
 			{
 				Label:   "{3}, Remove three oil counters from Migloz: Destroy target artifact or enchantment.",
-				Purpose: game.Purpose{Answers: game.AnswerRemove},
+				Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 				Cost:    effects.Plus(effects.ManaCost("{3}"), effects.RemoveCountersFromThis(effects.S82OneB12Oil, 3)),
 				Targets: effects.TargetPermanent("target artifact or enchantment", effects.Or(effects.Artifact(), effects.Enchantment())),
 				Effect: func(g *game.Game, item *game.StackItem) error {

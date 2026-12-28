@@ -49,13 +49,13 @@ func (st *state) sacrificeGains() map[string]int {
 
 // drainHit is hit less what each opponent gains back from the deaths
 // sacrifices among bodies.
-func drainHit(hit func(*SeatEval) int, gains map[string]int, bodies []drainBody) func(*SeatEval) int {
+func (st *state) drainHit(hit func(*SeatEval) int, gains map[string]int, bodies []drainBody) func(*SeatEval) int {
 	if len(gains) == 0 {
 		return hit
 	}
 	_, _, deaths := drainRun(bodies, nil)
 	return func(o *SeatEval) int {
-		return hit(o) - deaths*gains[o.ID]
+		return hit(o) - deaths*st.sumOnLife(gains, o.ID)
 	}
 }
 

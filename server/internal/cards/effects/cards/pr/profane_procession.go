@@ -40,7 +40,7 @@ func init() {
 			Label:   "{3}{W}{B}: Exile target creature. Then if there are three or more cards exiled with Profane Procession, transform it.",
 			Cost:    effects.ManaCost("{3}{W}{B}"),
 			Targets: effects.TargetCreature("target creature"),
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 			Effect:  profaneProcessionExile,
 		}},
 	})

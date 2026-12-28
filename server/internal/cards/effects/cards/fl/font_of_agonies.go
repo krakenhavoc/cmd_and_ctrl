@@ -34,7 +34,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{B}, Remove four blood counters from this enchantment: Destroy target creature.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 			Cost:    effects.Plus(effects.ManaCost("{1}{B}"), effects.RemoveCountersFromThis("blood", 4)),
 			Targets: effects.TargetCreature("target creature"),
 			Effect:  effects.DestroyChosenPermanent,

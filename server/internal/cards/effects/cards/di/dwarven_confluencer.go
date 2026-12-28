@@ -27,7 +27,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}: Destroy target nontoken land. Its controller creates a Mana Confluence token.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, DestroysTarget: true},
 			Cost:    effects.TapCost(),
 			Targets: effects.TargetPermanent("target nontoken land", effects.Land(), effects.Not(effects.IsTokenPredicate())),
 			Effect: func(g *game.Game, item *game.StackItem) error {

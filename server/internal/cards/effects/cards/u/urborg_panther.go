@@ -30,7 +30,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "{B}, Sacrifice this creature: Destroy target creature blocking it.",
-				Purpose: game.Purpose{Answers: game.AnswerSacOutlet | game.AnswerRemove},
+				Purpose: game.Purpose{Answers: game.AnswerSacOutlet | game.AnswerRemove, DestroysTarget: true},
 				Cost:    effects.Plus(effects.ManaCost("{B}"), effects.SacrificeThis()),
 				Targets: effects.BlockingSource(effects.TargetCreature("target creature blocking it")),
 				Effect:  effects.DestroyChosenPermanent,

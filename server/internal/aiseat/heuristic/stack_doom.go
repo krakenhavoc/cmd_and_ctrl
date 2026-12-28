@@ -102,6 +102,11 @@ func (st *state) stackHarmToBesides(c *protocol.CardView, removals, abilities bo
 			// most of the stack points at something else (#8623).
 			continue
 		}
+		if removals && abilities && st.activationRemoves(it, c) {
+			// #9574 (activated_removal_doom.go): Soul Snare's exile.
+			h.removed, found = true, true
+			continue
+		}
 		var card *protocol.CardView
 		var row *protocol.ActivatedAbilityView
 		var trig *protocol.PurposeView

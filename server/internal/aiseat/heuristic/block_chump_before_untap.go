@@ -85,14 +85,14 @@ func (st *state) lowestAt(life int) bool {
 func (st *state) seatsBeforeUntap() []*SeatEval {
 	seats := st.view.Seats
 	n := len(seats)
-	next := nextTurnSeat(st.view)
+	next := st.turnAfter()
 	if next < 0 {
 		return nil
 	}
 	var out []*SeatEval
 	for k := range n {
 		s := seats[(next+k)%n]
-		if s.ID == st.me {
+		if st.oursIsTurnOf(s.ID) { // #9576 (shared_turn_next.go)
 			break
 		}
 		if s.Eliminated {
