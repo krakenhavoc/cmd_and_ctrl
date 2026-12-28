@@ -1434,8 +1434,16 @@ func checkSacrificePayoff(s *game.SacrificePayoff, slot PurposeSlot, fail func(s
 	if slot != PurposeOnTriggered && slot != PurposeOnActivated {
 		fail("sets SacrificePayoff off a triggered or activated row — it is what a resolving ability's optional sacrifice buys (#6984, #7081)")
 	}
-	if s.Tokens < 0 || s.Populate < 0 || s.Draws < 0 || s.SubtypeAnthemCounters < 0 || s.Damage < 0 || s.Counters < 0 {
+	if s.Tokens < 0 || s.Populate < 0 || s.Draws < 0 || s.SubtypeAnthemCounters < 0 || s.Damage < 0 || s.Counters < 0 || s.TokenPower < 0 || s.TokenToughness < 0 {
 		fail("has a negative amount")
+	}
+	// #9900: a token body describes the tokens it makes, so it needs them
+	// and a toughness.
+	if (s.TokenPower != 0 || s.TokenToughness != 0 || s.TokenKeywords != "") && (s.Tokens == 0 || s.TokenToughness == 0) {
+		fail("declares a token body with no tokens or no toughness (#9900)")
+	}
+	if k := s.TokenKeywords; k != strings.ToLower(k) || strings.ContainsAny(k, " \t") {
+		fail(fmt.Sprintf("names token keywords %q that are not lowercase and comma separated (#9900)", k))
 	}
 	if (s.SubtypeAnthemCounters != 0) != (s.AnthemSubtype != "") {
 		fail("sets SubtypeAnthemCounters without AnthemSubtype, or the other way round (#6984)")
@@ -1458,7 +1466,9 @@ func checkSacrificePayoff(s *game.SacrificePayoff, slot PurposeSlot, fail func(s
 	if s.Of != "" && !s.Of.Known() {
 		fail("gives up an unknown class " + strconv.Quote(string(s.Of)) + " (#8698)")
 	}
-	if *s == (game.SacrificePayoff{Of: s.Of}) {
+	pays := *s
+	pays.Each = false
+	if pays == (game.SacrificePayoff{Of: s.Of}) {
 		fail("is a sacrifice payoff that pays nothing (#6984)")
 	}
 }
