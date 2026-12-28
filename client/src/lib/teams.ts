@@ -7,6 +7,7 @@
 
 import type { GameMeta, SeatInfo } from "./api";
 import type { PlayerView, TableSettingsView, TeamView } from "./protocol";
+import { seatColor } from "./colors";
 import { formatOf } from "./formats";
 import { L } from "./labels";
 import type { SeatRemovalViewer } from "./seatRemoval";
@@ -236,4 +237,128 @@ export function starEnemyNames(seats: readonly PlayerView[], seat: PlayerView): 
 export function inRangeNames(seats: readonly PlayerView[], seat: PlayerView): string[] {
   const ids = new Set(seat.in_range ?? []);
   return seats.filter((s) => ids.has(s.id)).map((s) => s.name);
+}
+
+// The board's team plates (#9950): each team shown together, once, with a
+// marker in the team's colour, and at a Two-Headed Giant table its shared
+// life and poison (CR 810.4, 810.9, 810.10) said once for the team rather
+// than once per player.
+
+/**
+ * teamColor is a team's marker colour: the seat colour of the team's
+ * first seat at a Two-Headed Giant table (blue for team 1, orange for
+ * team 2), and the same two at an Emperor table, so a team reads the same
+ * whatever table it is at. Never a hand-picked hue (DESIGN.md, Seat colours).
+ */
+export function teamColor(team: number): string {
+  return seatColor(team === 1 ? 0 : 2);
+}
+
+/** One team's plate on the board. */
+export interface TeamPlate {
+  team: number;
+  // The viewer's own team: the plate reads "Your team" and sits in the
+  // bottom row, beside the viewer.
+  mine: boolean;
+  // The members' names in seat order, the primary player first (CR 805.2).
+  names: string[];
+  // The shared totals, only where the team shares them (CR 810.4, 810.10):
+  // undefined at an Emperor table, whose players keep their own (CR 809.4).
+  life?: number;
+  poison?: number;
+  lost: boolean;
+  // The team whose shared turn it is (CR 805.4a).
+  active: boolean;
+}
+
+/**
+ * teamPlates is the board's team plates, the viewer's team first; empty
+ * for a spectator and at a table without teams. A Two-Headed Giant
+ * table's totals come from GameView.teams; an Emperor table, which sends
+ * none, gets a plate per team from PlayerView.team, without totals.
+ */
+export function teamPlates(
+  seats: readonly PlayerView[],
+  teams: readonly TeamView[] | undefined,
+  viewerID: string | null,
+  activeTeam: number | undefined,
+): TeamPlate[] {
+  const me = viewerID ? seats.find((s) => s.id === viewerID) : undefined;
+  if (!me?.team) return [];
+  const shared = new Map((teams ?? []).map((t) => [t.team, t]));
+  const ids = [...new Set(seats.flatMap((s) => (s.team ? [s.team] : [])))];
+  return ids
+    .map((team): TeamPlate => {
+      const members = seats.filter((s) => s.team === team).sort((a, b) => a.seat - b.seat);
+      const t = shared.get(team);
+      return {
+        team,
+        mine: team === me.team,
+        names: members.map((s) => s.display_name ?? s.name),
+        ...(t ? { life: t.life, poison: t.poison ?? 0 } : {}),
+        lost: t ? t.lost === true : members.every((s) => s.eliminated),
+        active: activeTeam !== undefined && team === activeTeam,
+      };
+    })
+    .sort((a, b) => Number(b.mine) - Number(a.mine) || a.team - b.team);
+}
+
+/**
+ * sharesTeamLife reports whether `seat`'s life and poison are its team's
+ * (a Two-Headed Giant table, CR 810.9a, 810.10a), so the board says them
+ * once on the team's plate and not on the seat.
+ */
+export function sharesTeamLife(teams: readonly TeamView[] | undefined, seat: PlayerView): boolean {
+  return !!seat.team && !!teams?.some((t) => t.team === seat.team);
+}
+
+/**
+ * teamGroupLead is the lead before a team's first player in a picker row
+ * (an attack or a target), so the two read as one team: "Team 2 · 24
+ * life" where the team shares its life (CR 810.9: either one's loss comes
+ * off that total), "Team 2" at an Emperor table. Undefined for a player
+ * with no team.
+ */
+export function teamGroupLead(
+  teams: readonly TeamView[] | undefined,
+  seat: PlayerView,
+): string | undefined {
+  if (!seat.team) return undefined;
+  const t = teams?.find((x) => x.team === seat.team);
+  return t ? L.teamLifeLead(seat.team, t.life) : L.teamName(seat.team);
+}
+
+/**
+ * groupByTeam orders players so each team's members sit together, in
+ * team order and seat order within the team; players without a team come
+ * first, in seat order. At a table without teams the order is unchanged.
+ */
+export function groupByTeam<T extends PlayerView>(seats: readonly T[]): readonly T[] {
+  if (!seats.some((s) => s.team)) return seats;
+  return [...seats].sort((a, b) => (a.team ?? 0) - (b.team ?? 0) || a.seat - b.seat);
+}
+
+/** Whether `seat` is on the viewer's team: the viewer's own seat or a teammate's (#9950). */
+export function onViewersTeam(
+  seats: readonly PlayerView[],
+  viewerID: string | null,
+  seat: PlayerView,
+): boolean {
+  return seat.id === viewerID ? !!seat.team : isTeammate(seats, viewerID, seat);
+}
+
+/**
+ * lifeOnTeamPlate reports whether the board says `seat`'s life and poison
+ * on its team's plate instead of on the seat (#9950): a Two-Headed Giant
+ * table, seen by one of its players. A spectator's board draws no plates,
+ * so every seat keeps its own readout there.
+ */
+export function lifeOnTeamPlate(
+  seats: readonly PlayerView[],
+  teams: readonly TeamView[] | undefined,
+  viewerID: string | null,
+  seat: PlayerView,
+): boolean {
+  const viewerOnTeam = !!viewerID && seats.some((s) => s.id === viewerID && !!s.team);
+  return viewerOnTeam && sharesTeamLife(teams, seat);
 }

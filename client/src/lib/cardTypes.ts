@@ -146,7 +146,21 @@ export function seatPlacements(seats: PlayerView[], viewerID: string | null): Se
   const selfIdx = viewerID ? seats.findIndex((s) => s.id === viewerID) : -1;
   if (selfIdx >= 0) {
     out.self = seats[selfIdx];
-    const others = [...seats.slice(selfIdx + 1), ...seats.slice(0, selfIdx)];
+    const me = seats[selfIdx];
+    const rotation = [...seats.slice(selfIdx + 1), ...seats.slice(0, selfIdx)];
+    // #9950: a team sits together (CR 810.3, 809.1). At a team table the
+    // viewer's teammates take the bottom-row slots beside them (next,
+    // then across at six seats), the nearest first, and the opposing
+    // team the top row in turn order. Board.svelte seats a team table on
+    // the quadrant templates whatever the layout setting says.
+    const others = me.team
+      ? [
+          ...rotation
+            .filter((s) => s.team === me.team)
+            .sort((a, b) => seatDistance(seats, me, a) - seatDistance(seats, me, b)),
+          ...rotation.filter((s) => s.team !== me.team),
+        ]
+      : rotation;
     const spots: readonly SeatPosition[] =
       others.length === 1
         ? ["across"]
@@ -163,6 +177,23 @@ export function seatPlacements(seats: PlayerView[], viewerID: string | null): Se
     out[fallback[i]] = s;
   });
   return out;
+}
+
+// seatDistance is how many seats apart two players sit round the table,
+// the shorter way; a tie goes to the one after `me` in turn order.
+function seatDistance(seats: PlayerView[], me: PlayerView, other: PlayerView): number {
+  const n = seats.length;
+  const cw = (seats.indexOf(other) - seats.indexOf(me) + n) % n;
+  return Math.min(cw, n - cw) * 2 + (cw <= n - cw ? 0 : 1);
+}
+
+/**
+ * isTeamTable reports whether the viewer sits at a table of teams (a
+ * Two-Headed Giant or Emperor table: every seat has PlayerView.team), so
+ * the board seats each team together (#9950).
+ */
+export function isTeamTable(seats: readonly PlayerView[], viewerID: string | null): boolean {
+  return !!viewerID && seats.some((s) => s.id === viewerID && !!s.team);
 }
 
 /**
