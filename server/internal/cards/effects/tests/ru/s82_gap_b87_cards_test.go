@@ -331,8 +331,8 @@ func TestGapB87AmyPondRemovesTimeCountersFromASuspendedCard(t *testing.T) {
 	notMine := uuid.New()
 	g.WithWriteLock(func() {
 		g.Exile.Cards = append(g.Exile.Cards,
-			game.Card{InstanceID: suspended, Name: "Suspended", TypeLine: "Sorcery", Owner: me.ID, Controller: me.ID, Counters: map[string]int{game.CounterTime: 4}},
-			game.Card{InstanceID: notMine, Name: "Theirs", TypeLine: "Sorcery", Owner: opp.ID, Controller: opp.ID, Counters: map[string]int{game.CounterTime: 4}})
+			game.Card{InstanceID: suspended, Name: "Suspended", TypeLine: "Sorcery", Owner: me.ID, Controller: me.ID, SuspendGranted: true, Counters: map[string]int{game.CounterTime: 4}},
+			game.Card{InstanceID: notMine, Name: "Theirs", TypeLine: "Sorcery", Owner: opp.ID, Controller: opp.ID, SuspendGranted: true, Counters: map[string]int{game.CounterTime: 4}})
 	})
 	effectstest.DeclareAttack(t, g, opp.ID, amy)
 	effectstest.AdvanceTo(t, g, game.StepCombatDamage)
