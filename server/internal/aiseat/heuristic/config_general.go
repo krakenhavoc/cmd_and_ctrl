@@ -267,7 +267,11 @@ type GeneralConfig struct {
 	// token a new source). It also declines a "you may pay" of the
 	// bot's own trigger once the stack holds optionalStackCap objects
 	// (#7049: Ulalek, Fused Atrocity's copies double the stack with
-	// each payment). On in DefaultConfig; off in BaselineConfig.
+	// each payment). And it accepts an opposing card's tap offer the bot
+	// has declined optionalLoopCap times this turn (#9254,
+	// tap_offer_loop.go): there the "no" is what goes round, with a
+	// Charismatic Conqueror on each side. On in DefaultConfig; off in
+	// BaselineConfig.
 	StopOptionalLoops bool
 	// StopTargetLoops prices a target pick of the bot's own below every
 	// other once the bot has picked that target for the same prompt
