@@ -57,7 +57,7 @@ var clambassadorsChosen = effects.RegisterPermanentsPick("prompt-run/clambassado
 		}
 		for _, id := range picked.Cards() {
 			if err := (effects.GainControl{Target: id, Controller: r.Carry[0], Duration: game.IndefiniteDuration(),
-				Label: "Clambassadors — the damaged player gains control of it"}).Apply(ctx); err != nil {
+				Label: "Clambassadors — the damaged player gains control of it"}).Apply(ctx.AsGroupMember()); err != nil {
 				return err
 			}
 		}

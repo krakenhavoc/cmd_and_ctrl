@@ -21,7 +21,7 @@ func init() {
 		Name:         "Unexpected Fangs",
 		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
-		Targets:      effects.TargetCreature("target creature"),
+		Targets:      effects.Beneficial(effects.TargetCreature("target creature")),
 		OnResolve:    effects.ResolveSteps(effects.IkoCounterOnTheTarget(game.CounterPlusOne), effects.IkoCounterOnTheTarget(game.CounterLifelink)),
 	})
 }

@@ -236,7 +236,7 @@ func s82OldB779TariffPay(ctx *Context, player, creature uuid.UUID) error {
 	}
 	cost := strings.ReplaceAll(c.ManaCost, "{X}", "")
 	if strings.TrimSpace(cost) == "" {
-		return SacrificePermanent{Target: creature}.Apply(ctx)
+		return SacrificePermanent{Target: creature}.Apply(ctx.AsGroupMember())
 	}
 	return PayUnless{
 		Chooser:  player,

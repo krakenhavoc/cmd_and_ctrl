@@ -29,8 +29,8 @@ func init() {
 			Layer:     game.Layer7PT,
 			SubLayer:  game.SubLayer7A_CDA,
 			AppliesTo: effects.SelfOnly,
-			Apply: func(c *game.Characteristic, _ *game.Card, g *game.Game, _ *game.Card) {
-				c.Power = effects.S82OldB744DauthiWarlordPower(g)
+			Apply: func(c *game.Characteristic, _ *game.Card, g *game.Game, source *game.Card) {
+				c.Power = effects.S82OldB744DauthiWarlordPower(g, source.Controller)
 			},
 		}},
 	})

@@ -16,7 +16,7 @@ func init() {
 		Name:         "Soldier On",
 		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerCombatGrant}, // #4734 slice 6
 		Completeness: effects.CompletenessFull,
-		Targets:      effects.TargetCreature("target creature"),
+		Targets:      effects.Beneficial(effects.TargetCreature("target creature")),
 		OnResolve:    effects.OldB346TwoCountersAndUntapTheTarget,
 	})
 }

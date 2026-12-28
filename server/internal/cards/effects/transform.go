@@ -132,12 +132,13 @@ func TransformedPermanent(c game.Card) bool {
 
 // TransformPicked turns over every permanent a resolution-time pick
 // chose ("transform an Incubator token you control", Sunder the
-// Gateway). The choice is a chosen object, not a target, so the #1432
-// new-object guard stays on, and a permanent that cannot transform
-// (CR 701.27c) is skipped without error like any other Transform.
+// Gateway). A pick made as the effect resolves is of the permanent as it
+// is now, so it applies as a group member (ADR 0018 Decision 20). One
+// that cannot transform (CR 701.27c) is skipped without error like any
+// other Transform.
 func TransformPicked(ctx *Context, picked game.PromptedPicks) error {
 	for _, id := range picked.Cards() {
-		if err := (Transform{Target: id}).Apply(ctx); err != nil {
+		if err := (Transform{Target: id}).Apply(ctx.AsGroupMember()); err != nil {
 			return err
 		}
 	}

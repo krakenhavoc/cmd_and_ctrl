@@ -1,6 +1,10 @@
 package botarena
 
-import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+import (
+	"strings"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+)
 
 // teams.go — Two-Headed Giant tables in the arena (#8521, ADR 0248).
 //
@@ -206,11 +210,30 @@ func TeamWinner(r GameResult) int {
 	return team
 }
 
+// teamLabel is team's spec labels joined with " + ", in position order:
+// every member, not only the survivors. At an Emperor table a general who
+// loses leaves alone (CR 809.5b), so the winners alone named one team
+// under several labels (#9048).
+func teamLabel(r GameResult, team int) string {
+	var names []string
+	for p := range len(r.Seats) {
+		if teamOfResult(r, p) != team {
+			continue
+		}
+		for _, s := range r.Seats {
+			if s.Position == p {
+				names = append(names, s.Spec.Label())
+			}
+		}
+	}
+	return strings.Join(names, " + ")
+}
+
 // TeamSummary is a Two-Headed Giant run's team tally.
 type TeamSummary struct {
 	Games int `json:"games"`
 	// Wins is keyed by the winning team's spec labels joined with " + "
-	// (GameResult.WinnerLabel), which stay one pair under TeamOrder;
+	// (teamLabel, every member), which stay one team under TeamOrder;
 	// NoWinner counts the games no team won.
 	Wins     map[string]int `json:"wins"`
 	NoWinner int            `json:"no_winner"`
@@ -226,10 +249,10 @@ func (t *TeamSummary) add(r GameResult) *TeamSummary {
 		t = &TeamSummary{Wins: map[string]int{}}
 	}
 	t.Games++
-	if TeamWinner(r) == 0 {
+	if w := TeamWinner(r); w == 0 {
 		t.NoWinner++
 	} else {
-		t.Wins[r.WinnerLabel()]++
+		t.Wins[teamLabel(r, w)]++
 	}
 	f := TeamFireOf(r)
 	t.Fire.Attacks += f.Attacks

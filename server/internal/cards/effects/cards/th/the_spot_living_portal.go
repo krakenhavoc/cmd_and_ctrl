@@ -52,7 +52,7 @@ func theSpotExile(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
 	for slot := 0; slot < 2; slot++ {
 		for _, t := range ctx.ClauseTargets(slot) {
-			if t.Kind != game.TargetCard || t.ID == uuid.Nil {
+			if t.Kind != game.TargetCard || !ctx.IsTargetLegal(t) {
 				continue
 			}
 			if err := (effects.ExileTarget{Target: t.ID, Linked: true}).Apply(ctx); err != nil {

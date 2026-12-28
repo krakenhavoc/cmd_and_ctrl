@@ -87,7 +87,7 @@ var finalShowdownChosen = effects.RegisterPermanentsPick("prompt-run/final-showd
 				Target:   id,
 				Keywords: []string{"indestructible"},
 				Label:    "Final Showdown — indestructible until end of turn",
-			}).Apply(ctx); err != nil {
+			}).Apply(ctx.AsGroupMember()); err != nil {
 				return err
 			}
 		}

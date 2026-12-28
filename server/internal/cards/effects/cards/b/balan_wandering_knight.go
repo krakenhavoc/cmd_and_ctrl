@@ -24,7 +24,7 @@ import (
 // No simplification.
 func init() {
 	doubleStrike := effects.KeywordGrant(func(target *game.Card, g *game.Game, source *game.Card) bool {
-		return target.InstanceID == source.InstanceID && effects.S82SncEquipmentAttachedTo(g, source.InstanceID) >= 2
+		return target.InstanceID == source.InstanceID && effects.S82SncEquipmentAttachedTo(g, source.Controller, source.InstanceID) >= 2
 	}, "double strike")
 	doubleStrike.Label = "Balan has double strike as long as two or more Equipment are attached to it."
 	effects.Register(effects.Spec{

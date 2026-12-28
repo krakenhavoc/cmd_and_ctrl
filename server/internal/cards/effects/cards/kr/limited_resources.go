@@ -32,7 +32,7 @@ func init() {
 		LandPlayRestrictions: []game.LandPlayRestriction{{
 			Label: "Players can't play lands as long as ten or more lands are on the battlefield.",
 			Forbids: func(q game.LandPlayQuery) bool {
-				return effects.S82OldB744TenOrMoreLands(q.Game)
+				return effects.S82OldB744TenOrMoreLands(q.Game, q.Source.Controller)
 			},
 		}},
 	})

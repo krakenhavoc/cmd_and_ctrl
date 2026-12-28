@@ -79,7 +79,7 @@ var yannikChosen = effects.RegisterPermanentsPick("prompt-run/yannik-scavenging-
 			UntilLeaves: game.ObjectRef{ID: r.Carry[0], Epoch: r.Nums[0]},
 			Label:       "Yannik, Scavenging Sentinel — the exiled creature returns when Yannik leaves the battlefield",
 			ThenTail:    tail,
-		}.Apply(ctx)
+		}.Apply(ctx.AsGroupMember())
 	},
 })
 

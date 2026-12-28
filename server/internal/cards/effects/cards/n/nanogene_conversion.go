@@ -40,7 +40,7 @@ func init() {
 					Of:      t.ID,
 					Except:  func(v *game.PrintedValues) { v.RemoveSupertype("Legendary") },
 					Label:   "Nanogene Conversion — becomes a copy of the chosen creature, except it isn't legendary",
-				}.Apply(ctx)
+				}.Apply(ctx.AsGroupMember())
 			}
 			return nil
 		},

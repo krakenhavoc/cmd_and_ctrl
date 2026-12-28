@@ -32,7 +32,7 @@ func init() {
 				effects.SocB20DamageToTheModeTarget(6)),
 			// The trample waits for a prompt the counters ask (a CR 616 order; CR 608.2c, #4155).
 			effects.ModeSteps("Put two +1/+1 counters on target creature. It gains trample until end of turn.",
-				effects.TargetCreature("target creature"),
+				effects.Beneficial(effects.TargetCreature("target creature")),
 				effects.Instruction(effects.PutCountersOnTheModesTargetStep(game.CounterPlusOne, 2)),
 				effects.Instruction(func(ctx *effects.Context) error {
 					t, ok := effects.ModeTarget(ctx, ctx.Occurrence())

@@ -21,7 +21,7 @@ func init() {
 		Name:         "Scale the Heights",
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Draws: 1, LifeGain: 2},
-		Targets:      effects.TargetCreature("up to one target creature").WithCount(0, 1),
+		Targets:      effects.Beneficial(effects.TargetCreature("up to one target creature")).WithCount(0, 1),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {
 				t, ok := ctx.ClauseTarget(0)

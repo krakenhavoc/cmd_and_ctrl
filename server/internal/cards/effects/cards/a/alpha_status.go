@@ -28,8 +28,8 @@ func init() {
 			Layer:     game.Layer7PT,
 			SubLayer:  game.SubLayer7C_Modify,
 			AppliesTo: effects.AttachedToSource,
-			Apply: func(c *game.Characteristic, host *game.Card, g *game.Game, _ *game.Card) {
-				n := effects.OldD025SharedCreatureTypeCount(g, host)
+			Apply: func(c *game.Characteristic, host *game.Card, g *game.Game, source *game.Card) {
+				n := effects.OldD025SharedCreatureTypeCount(g, source.Controller, host)
 				c.Power += 2 * n
 				c.Toughness += 2 * n
 			},

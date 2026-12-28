@@ -195,7 +195,7 @@ var textWordHelperArgs = map[string][]int{
 	"b29SpiritsControlled":                                  {2},
 	"b34GoblinsEnteredUnderYourControlThisTurn":             {2},
 	"B38FaeriesYouControl":                                  {2},
-	"B42CountCreaturesWithSubtype":                          {1},
+	"B42CountCreaturesWithSubtype":                          {2},
 	"B43CreaturesOfSubtypeControlled":                       {2},
 	"RfCreatureCEnteredLandHasSubtype":                      {2},
 }

@@ -61,7 +61,7 @@ func discipleOfCaelusNinChoose(ctx *effects.Context, players []uuid.UUID, i int,
 			}
 			out = append(out, c.InstanceID)
 		}
-		return effects.PhaseOut{Targets: out}.Apply(ctx)
+		return effects.PhaseOut{Targets: out}.Apply(ctx.AsGroupMember())
 	}
 	return effects.ChoosePermanents{
 		Player:   players[i],

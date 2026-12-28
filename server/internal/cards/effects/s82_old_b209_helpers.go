@@ -178,5 +178,5 @@ func OldB209DestroyOneAimedAtRandom(g *game.Game, item *game.StackItem) error {
 	if len(pick) == 0 {
 		return nil
 	}
-	return DestroyTarget{Target: pick[0]}.Apply(NewContext(g, item))
+	return DestroyTarget{Target: pick[0]}.Apply(NewContext(g, item).AsGroupMember())
 }

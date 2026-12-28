@@ -66,7 +66,7 @@ var GapB225ReturnPicked = RegisterPermanentsPick("prompt-run/rescuer-chwinga-ret
 			if !OnBattlefield(ctx.Game, id) {
 				continue
 			}
-			return BounceToHand{Target: id}.Apply(ctx)
+			return BounceToHand{Target: id}.Apply(ctx.AsGroupMember())
 		}
 		return nil
 	},

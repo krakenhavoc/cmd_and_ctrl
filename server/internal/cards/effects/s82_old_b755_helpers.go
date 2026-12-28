@@ -61,6 +61,9 @@ func OldB755CreaturesOnTheBattlefieldOtherThan(g *game.Game, source *game.Card) 
 	n := 0
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
+		if !g.SeesForEffect(source.Controller, c) {
+			continue
+		}
 		if c.InstanceID != source.InstanceID && c.IsCreature() {
 			n++
 		}

@@ -21,7 +21,7 @@ func init() {
 		Name:         "Battlegrowth",
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Answers: game.AnswerPump},
-		Targets:      effects.TargetCreature("target creature"),
+		Targets:      effects.Beneficial(effects.TargetCreature("target creature")),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.PlusOneCounterOnTheTarget(ctx.Game, item)
 		},

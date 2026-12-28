@@ -2886,7 +2886,10 @@ func (g *Game) finishReplacementResumeLocked(ev, out *ReplacementEvent) error {
 		defer g.clearReplacementEventLocked(ev.ID)
 		return g.finishSettledReplacementLocked(ev, out)
 	}()
-	if err != nil {
+	// A draw from an empty library is an attempt, not an error of the
+	// answer: the prompt is gone, and this boundary is where the player
+	// loses for it (CR 704.5b, #9356).
+	if err != nil && (ev.Kind != RepEventDraw || !errors.Is(err, ErrZoneEmpty)) {
 		return err
 	}
 	if ev.oathbreakerDeclined {

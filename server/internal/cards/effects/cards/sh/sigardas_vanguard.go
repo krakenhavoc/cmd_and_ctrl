@@ -64,7 +64,7 @@ var sigardasVanguardPick = effects.AskedPickRule("choose-cards/sigardas-vanguard
 				Mods:     []game.Mod{game.AddKeywordsMod("double strike")},
 				Duration: effects.DurationUntilEndOfTurn(ctx),
 				Label:    "Sigarda's Vanguard — double strike until end of turn",
-			}).Apply(ctx); err != nil {
+			}).Apply(ctx.AsGroupMember()); err != nil {
 				return err
 			}
 		}

@@ -39,7 +39,7 @@ func init() {
 				ctx := effects.NewContext(g, item)
 				forest, green := ctx.TextSubtype("Forest"), ctx.TextColor("G")
 				for _, c := range effects.MatchingBattlefield(ctx, effects.Or(effects.And(effects.Land(), effects.Subtype(forest)), effects.And(effects.Creature(), effects.OfColor(green)))) {
-					if err := (effects.UntapTarget{Target: c.InstanceID}).Apply(ctx); err != nil {
+					if err := (effects.UntapTarget{Target: c.InstanceID}).Apply(ctx.AsGroupMember()); err != nil {
 						return err
 					}
 				}

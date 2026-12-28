@@ -47,7 +47,7 @@ func init() {
 				Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1},
 				Effect: effects.Do(effects.CreateToken{Template: effects.TokenCard("3/1 red Elemental"), N: 1}, effects.Instruction(func(ctx *effects.Context) error {
 					for _, c := range effects.SubtypePermanentsYouControl(ctx.Game, ctx.Controller(), ctx.TextSubtype("Elemental")) {
-						if err := (effects.GrantKeywordUntilEOT{Target: c.InstanceID, Keywords: []string{"haste"}, Label: "Chandra, Pride of Avishkar — haste"}).Apply(ctx); err != nil {
+						if err := (effects.GrantKeywordUntilEOT{Target: c.InstanceID, Keywords: []string{"haste"}, Label: "Chandra, Pride of Avishkar — haste"}).Apply(ctx.AsGroupMember()); err != nil {
 							return err
 						}
 					}

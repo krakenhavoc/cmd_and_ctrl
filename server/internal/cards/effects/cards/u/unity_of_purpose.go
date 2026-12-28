@@ -25,14 +25,14 @@ func init() {
 		Name:         "Unity of Purpose",
 		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
-		Targets:      effects.SupportTargets(2, false),
+		Targets:      effects.Beneficial(effects.SupportTargets(2, false)),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := effects.SupportEffect(ctx.Game, item); err != nil {
 				return err
 			}
 			for _, c := range effects.MatchingBattlefield(ctx, effects.And(effects.Creature(), effects.YouControl(),
 				func(_ *game.Game, _ uuid.UUID, c game.Card) bool { return c.Counters[game.CounterPlusOne] > 0 })) {
-				if err := (effects.UntapTarget{Target: c.InstanceID}).Apply(ctx); err != nil {
+				if err := (effects.UntapTarget{Target: c.InstanceID}).Apply(ctx.AsGroupMember()); err != nil {
 					return err
 				}
 			}

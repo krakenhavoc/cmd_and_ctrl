@@ -11,9 +11,12 @@ import (
 // S82OldB440CursesAttachedToPlayer counts the Curses on the battlefield
 // attached to a player, through the layered view (a permanent that is no
 // longer a Curse does not count).
-func S82OldB440CursesAttachedToPlayer(g *game.Game, player uuid.UUID) int {
+func S82OldB440CursesAttachedToPlayer(g *game.Game, viewer, player uuid.UUID) int {
 	n := 0
 	for _, c := range g.BattlefieldCardsForEffect() {
+		if !g.SeesForEffect(viewer, &c) {
+			continue
+		}
 		if c.AttachedTo.Kind == game.TargetPlayer && c.AttachedTo.ID == player && c.HasSubtype("Curse") {
 			n++
 		}

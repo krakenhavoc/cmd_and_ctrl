@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "181da74b-53fb-4e46-afc0-e7c990fda128",
 		Name:         "Efflorescence",
 		Completeness: effects.CompletenessFull,
-		Targets:      effects.TargetCreature("target creature"),
+		Targets:      effects.Beneficial(effects.TargetCreature("target creature")),
 		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "trample", "indestructible")), game.AnswerSurvive|game.AnswerPump|game.AnswerCombatGrant),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {

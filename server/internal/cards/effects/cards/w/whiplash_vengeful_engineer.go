@@ -42,6 +42,9 @@ func init() {
 func mshB11EquipmentAttachedToSource(ctx *effects.Context) int {
 	n := 0
 	for _, c := range ctx.Game.BattlefieldCardsForEffect() {
+		if !ctx.Game.SeesForEffect(ctx.Controller(), &c) {
+			continue
+		}
 		if c.HasSubtype("Equipment") && c.IsAttachedTo(ctx.Source()) {
 			n++
 		}

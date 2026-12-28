@@ -44,6 +44,9 @@ func init() {
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					n := 0
 					for _, c := range g.BattlefieldCardsForEffect() {
+						if !g.SeesForEffect(item.Controller, &c) {
+							continue
+						}
 						if c.IsCreature() && c.Tapped && g.IsOpponent(item.Controller, c.Controller) {
 							n++
 						}

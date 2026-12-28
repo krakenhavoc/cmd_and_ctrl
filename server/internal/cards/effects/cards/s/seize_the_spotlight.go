@@ -154,17 +154,17 @@ var seizeTheSpotlightChosen = effects.RegisterPermanentsPick("prompt-run/seize-t
 				Target:   id,
 				Duration: effects.DurationUntilEndOfTurn(ctx),
 				Label:    "Seize the Spotlight — gain control until end of turn",
-			}).Apply(ctx); err != nil {
+			}).Apply(ctx.AsGroupMember()); err != nil {
 				return err
 			}
-			if err := (effects.UntapTarget{Target: id}).Apply(ctx); err != nil {
+			if err := (effects.UntapTarget{Target: id}).Apply(ctx.AsGroupMember()); err != nil {
 				return err
 			}
 			if err := (effects.GrantKeywordUntilEOT{
 				Target:   id,
 				Keywords: []string{"haste"},
 				Label:    "Seize the Spotlight — haste until end of turn",
-			}).Apply(ctx); err != nil {
+			}).Apply(ctx.AsGroupMember()); err != nil {
 				return err
 			}
 		}

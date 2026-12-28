@@ -23,7 +23,7 @@ func init() {
 		Completeness: CompletenessFull,
 		Targets: Clauses(
 			TargetPlayer("target player"),
-			TargetCreature("up to one target creature").WithCount(0, 1),
+			Beneficial(TargetCreature("up to one target creature")).WithCount(0, 1),
 		),
 		Purpose: ForTargets(game.TargetPurpose{Slot: 0, Draws: 2, LifeLoss: 2}),
 		OnResolve: ResolveSteps(

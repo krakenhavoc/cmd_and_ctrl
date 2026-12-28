@@ -50,7 +50,7 @@ var strengthTestingHammerRolled = effects.CardTail("dice/strength-testing-hammer
 		return nil
 	}
 	attacker := o.Tail.Carry[0]
-	if !effects.OnBattlefield(ctx.Game, attacker) {
+	if !ctx.TriggerSubjectHere(attacker) {
 		return nil
 	}
 	if err := (effects.BoostUntilEOT{Target: attacker, Power: effects.DiceResult(o), Label: "Strength-Testing Hammer — +X/+0 until end of turn"}).Apply(ctx); err != nil {

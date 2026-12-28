@@ -14,7 +14,7 @@ var S82MidB01Return = RegisterPermanentsPick("prompt-run/loyal-gryff-return", Pe
 			if !OnBattlefield(ctx.Game, id) {
 				continue
 			}
-			return BounceToHand{Target: id}.Apply(ctx)
+			return BounceToHand{Target: id}.Apply(ctx.AsGroupMember())
 		}
 		return nil
 	},

@@ -56,7 +56,7 @@ func skySwallowerGive(g *game.Game, item *game.StackItem) error {
 			Controller: opponent,
 			Duration:   game.IndefiniteDuration(),
 			Label:      "Sky Swallower — control",
-		}).Apply(ctx); err != nil {
+		}).Apply(ctx.AsGroupMember()); err != nil {
 			return err
 		}
 	}

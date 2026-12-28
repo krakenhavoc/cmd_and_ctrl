@@ -86,6 +86,13 @@ type resolvingItem struct {
 	// effect find the object it moved. Read by
 	// resolvingSourceEpochLocked; recorded for ability items only.
 	sourceEpoch int
+
+	// subjectEpoch is sourceEpoch for the object the item's triggering
+	// event was about (TriggerContext.Object), and subjectKnown whether it
+	// was recorded: false for an item with no such object and for a slot a
+	// restore point brought back, which carries neither field.
+	subjectEpoch int
+	subjectKnown bool
 }
 
 // beginResolvingLocked parks an item in the resolving slot. Caller
@@ -99,6 +106,10 @@ func (g *Game) beginResolvingLocked(item *StackItem) {
 	g.resolving = &resolvingItem{item: item, sourceEpoch: -1}
 	if item.SourceCardID != uuid.Nil {
 		g.resolving.sourceEpoch = g.cardObjectEpochLocked(item.SourceCardID)
+	}
+	if tc := item.Trigger; tc != nil && tc.Object != nil {
+		g.resolving.subjectEpoch = g.cardObjectEpochLocked(tc.Object.ID)
+		g.resolving.subjectKnown = true
 	}
 }
 

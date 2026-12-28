@@ -53,7 +53,7 @@ func init() {
 				},
 				Duration: effects.DurationUntilEndOfTurn(ctx),
 				Label:    "Hustle — attacks or blocks this turn if able",
-			}.Apply(ctx)
+			}.Apply(ctx.AsGroupMember())
 		},
 	})
 	effects.Register(effects.Spec{
@@ -93,6 +93,6 @@ func init() {
 // bustleTurnedFaceUp turns the chosen creature face up, keyed (#4290).
 var bustleTurnedFaceUp = effects.RegisterPermanentsPick("prompt-run/hustle-bustle-turn-face-up", effects.PermanentsDef{
 	Then: func(ctx *effects.Context, picked game.PromptedPicks) error {
-		return effects.TurnFaceUp{Targets: picked.Cards()}.Apply(ctx)
+		return effects.TurnFaceUp{Targets: picked.Cards()}.Apply(ctx.AsGroupMember())
 	},
 })

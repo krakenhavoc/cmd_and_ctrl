@@ -16,9 +16,10 @@ import (
 // dealt. Noncombat damage is untouched.
 func PreventCombatDamageToAndByEnchanted(label string) game.ReplacementEffect {
 	return game.ReplacementEffect{
-		Watches:     []game.EventKind{game.EventDealDamage},
-		Prevention:  true, // CR 615.1a — "prevent"; CR 615.12 reads it
-		PreventsAll: true,
+		Watches:         []game.EventKind{game.EventDealDamage},
+		Prevention:      true,                                  // CR 615.1a — "prevent"; CR 615.12 reads it
+		PreventionNames: game.PreventionNamesSourceOrRecipient, // CR 801.13b
+		PreventsAll:     true,
 		AppliesTo: func(ev *game.ReplacementEvent, _ *game.Game, src *game.Card) bool {
 			if src == nil || ev.Kind != game.RepEventDamage || !ev.IsCombatDamage || ev.DamageAmount <= 0 || src.AttachedTo.ID == uuid.Nil {
 				return false
@@ -47,6 +48,9 @@ func PumpPerOtherAttackingOfType(subtype string, power int, label string) Effect
 		word := g.TextReaderForEffect(item).TextSubtype(subtype)
 		for i := range g.Battlefield.Cards {
 			c := &g.Battlefield.Cards[i]
+			if !g.SeesForEffect(item.Controller, c) {
+				continue
+			}
 			if c.InstanceID != item.SourceCardID && c.IsCreature() && c.HasSubtype(word) && c.AttackingTarget != uuid.Nil {
 				n++
 			}
@@ -66,6 +70,9 @@ func EachPlayerLosesLifePerPermanentOfType(subtype string) Effect {
 		n := 0
 		word := g.TextReaderForEffect(item).TextSubtype(subtype)
 		for _, c := range g.BattlefieldCardsForEffect() {
+			if !g.SeesForEffect(item.Controller, &c) {
+				continue
+			}
 			if c.HasSubtype(word) {
 				n++
 			}

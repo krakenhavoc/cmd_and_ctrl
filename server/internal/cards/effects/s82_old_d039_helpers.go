@@ -30,6 +30,9 @@ func OldD039LookAtTargetFaceDownCreature(g *game.Game, item *game.StackItem) err
 func OldD039EachPlayersLifeBecomesTheirCreatureCount(ctx *Context) error {
 	counts := map[uuid.UUID]int{}
 	for _, c := range ctx.Game.BattlefieldCardsForEffect() {
+		if !ctx.Game.SeesForEffect(ctx.Controller(), &c) {
+			continue
+		}
 		if c.IsCreature() {
 			counts[c.Controller]++
 		}

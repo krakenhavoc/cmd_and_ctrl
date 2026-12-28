@@ -823,6 +823,15 @@ type BlockConfig struct {
 	// baseline and `heuristic-without:BlockNextAttackTrampleWaits`) four
 	// Warrior 1/1s chump a 12/12 trampler for 1 life each at 26.
 	BlockNextAttackTrampleWaits bool
+	// BlockTrickReadsSeenHand has a block's trick risk read the cards of
+	// the attacker's controller's hand the bot has seen
+	// (block_seen_trick.go, #9257, #8362 look-ahead, ADR 0247 §3): a known
+	// instant pump its open mana pays for widens the risk to the pump's
+	// power at counterKnownShare, and a hand the bot knows whole with no
+	// instant-speed card castable carries no risk. Off (the baseline and
+	// `heuristic-without:BlockTrickReadsSeenHand`) the risk reads the
+	// board and the hand count only.
+	BlockTrickReadsSeenHand bool
 }
 
 // blockDefaults sets the shipped values.
@@ -1050,6 +1059,8 @@ func blockDefaults(c *BlockConfig) {
 	// #8840: a token keeps for later the trampler's chump it makes as well
 	// then.
 	c.BlockNextAttackTrampleWaits = true
+	// #9257: the trick risk reads a hand the bot has seen.
+	c.BlockTrickReadsSeenHand = true
 }
 
 // blockBaseline turns off what BaselineConfig leaves out.
@@ -1175,4 +1186,5 @@ func blockBaseline(c *BlockConfig) {
 	c.PumpKillsAfterBlocks = false
 	c.BlockChargesCommanderRecast = false
 	c.BlockNextAttackTrampleWaits = false
+	c.BlockTrickReadsSeenHand = false
 }

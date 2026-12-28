@@ -24,8 +24,9 @@ func init() {
 		Name:         "Urza's Armor",
 		Completeness: effects.CompletenessFull,
 		Replacements: []game.ReplacementEffect{{
-			Watches:    []game.EventKind{game.EventDealDamage},
-			Prevention: true, // CR 615.1a
+			Watches:         []game.EventKind{game.EventDealDamage},
+			Prevention:      true,                          // CR 615.1a
+			PreventionNames: game.PreventionNamesRecipient, // CR 801.13b
 			AppliesTo: func(ev *game.ReplacementEvent, _ *game.Game, src *game.Card) bool {
 				return src != nil && ev.Kind == game.RepEventDamage && ev.DamageAmount > 0 && ev.DamageTarget == src.Controller
 			},

@@ -119,7 +119,7 @@ var cmdr2S37TurnFaceUpPick = AskedPick("choose-cards/cmdr2-s37-ugins-mastery-tur
 	if len(r.Picked) == 0 {
 		return nil
 	}
-	return TurnFaceUp{Targets: r.Picked[:1]}.Apply(ctx)
+	return TurnFaceUp{Targets: r.Picked[:1]}.Apply(ctx.AsGroupMember())
 })
 
 // cmdr2S37ExileFaceDownPermanentYouControl is "Exile a face-down permanent

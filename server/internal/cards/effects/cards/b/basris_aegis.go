@@ -25,7 +25,7 @@ func init() {
 		Name:         "Basri's Aegis",
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Tutors: 1},
-		Targets:      effects.TargetCreature("up to two target creatures").WithCount(0, 2),
+		Targets:      effects.Beneficial(effects.TargetCreature("up to two target creatures")).WithCount(0, 2),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {
 				for _, id := range effects.LegalTargetCardIDs(ctx) {

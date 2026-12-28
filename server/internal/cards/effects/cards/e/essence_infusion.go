@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "60f412bb-27e9-4883-8862-96eae96dfee3",
 		Name:         "Essence Infusion",
 		Completeness: effects.CompletenessFull,
-		Targets:      effects.TargetCreature("target creature"),
+		Targets:      effects.Beneficial(effects.TargetCreature("target creature")),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)
 			if !ok {

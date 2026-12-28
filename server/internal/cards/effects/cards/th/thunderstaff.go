@@ -29,8 +29,9 @@ func init() {
 		Name:         "Thunderstaff",
 		Completeness: effects.CompletenessFull,
 		Replacements: []game.ReplacementEffect{{
-			Watches:    []game.EventKind{game.EventDealDamage},
-			Prevention: true, // CR 615.1a
+			Watches:         []game.EventKind{game.EventDealDamage},
+			Prevention:      true,                     // CR 615.1a
+			PreventionNames: game.PreventionNamesBoth, // CR 801.13b
 			AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
 				if src == nil || src.Tapped || ev.Kind != game.RepEventDamage || !ev.IsCombatDamage ||
 					ev.DamageAmount <= 0 || ev.DamageTarget != src.Controller {

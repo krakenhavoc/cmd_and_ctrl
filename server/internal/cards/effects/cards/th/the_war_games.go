@@ -114,7 +114,7 @@ var theWarGamesPicked = effects.RegisterPermanentsPick("prompt-run/the-war-games
 		if len(cards) != 1 {
 			return nil
 		}
-		return effects.ExileTarget{Target: cards[0], ThenTail: ctx.ItemTail(theWarGamesExiled)}.Apply(ctx)
+		return effects.ExileTarget{Target: cards[0], ThenTail: ctx.ItemTail(theWarGamesExiled)}.Apply(ctx.AsGroupMember())
 	},
 })
 

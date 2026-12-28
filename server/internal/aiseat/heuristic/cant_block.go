@@ -107,6 +107,10 @@ func (p *Policy) openedAttackNow(st *state, picks []*protocol.CardView, overElse
 // removal hands over (opened_attack_return.go). overElsewhere is
 // openedAttack's.
 func (p *Policy) cantBlockGain(st, then *state, o *SeatEval, picks []*protocol.CardView, overElsewhere bool) float64 {
+	// #8362 (attack_trick.go): the guessed pump is left out of both
+	// swings, so removing the blocker it would go on opens nothing.
+	defer func(a, b bool) { st.noTrick, then.noTrick = a, b }(st.noTrick, then.noTrick)
+	st.noTrick, then.noTrick = true, true
 	before := p.swingAtNow(st, o)
 	killsBefore := p.openedKills(st, o)
 	then.noBlock = map[string]bool{}

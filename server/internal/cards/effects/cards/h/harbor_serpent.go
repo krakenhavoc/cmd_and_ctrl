@@ -49,6 +49,9 @@ func m11IslandsOnTheBattlefield(g *game.Game, source *game.Card) int {
 	island := source.TextSubtype("Island")
 	n := 0
 	for i := range g.Battlefield.Cards {
+		if !g.SeesForEffect(source.Controller, &g.Battlefield.Cards[i]) {
+			continue
+		}
 		if g.Battlefield.Cards[i].HasSubtype(island) {
 			n++
 		}

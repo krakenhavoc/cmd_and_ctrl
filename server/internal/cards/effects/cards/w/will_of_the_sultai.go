@@ -48,7 +48,7 @@ func init() {
 			// benefit and not removal. X is counted at resolution: one
 			// counter for each land the caster controls.
 			effects.ModeWithPurpose(effects.Mode("Put X +1/+1 counters on target creature, where X is the number of lands you control. It gains trample until end of turn.",
-				effects.TargetCreature("target creature")),
+				effects.Beneficial(effects.TargetCreature("target creature"))),
 				game.Purpose{Targets: game.ForTargets(game.TargetPurpose{Slot: 0, UntilEndOfTurn: game.TargetBenefit, Lasting: game.TargetBenefit, CountersPerControlled: "land",
 					Pump: &game.Pump{Keywords: []string{"trample"}}})}),
 		).OrUpToIf(2, effects.YouControlACommander),

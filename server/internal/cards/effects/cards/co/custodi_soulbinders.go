@@ -29,6 +29,9 @@ func init() {
 			effects.B19EntersWithCountersCounted(game.CounterPlusOne, func(g *game.Game, src *game.Card) int {
 				n := 0
 				for _, c := range g.BattlefieldCardsForEffect() {
+					if !g.SeesForEffect(src.Controller, &c) {
+						continue
+					}
 					if c.InstanceID != src.InstanceID && c.IsCreature() {
 						n++
 					}

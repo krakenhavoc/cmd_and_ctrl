@@ -80,7 +80,7 @@ func ominousTravelerReturn(g *game.Game, item *game.StackItem) error {
 	case 0:
 		return nil
 	case 1:
-		return effects.BounceToHand{Target: ids[0]}.Apply(effects.NewContext(g, item))
+		return effects.BounceToHand{Target: ids[0]}.Apply(effects.NewContext(g, item).AsGroupMember())
 	}
 	g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
 		Chooser:    item.Controller,

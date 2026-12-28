@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "2a3e3f3b-1f74-4ac7-b5ac-7c3cb9cc38a6",
 		Name:         "Ajani's Influence",
 		Completeness: effects.CompletenessFull,
-		Targets:      effects.TargetCreature("target creature"),
+		Targets:      effects.Beneficial(effects.TargetCreature("target creature")),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)
 			if !ok {

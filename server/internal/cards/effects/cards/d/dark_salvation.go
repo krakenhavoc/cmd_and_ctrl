@@ -53,7 +53,7 @@ func darkSalvationShrinks(ctx *effects.Context) error {
 		return nil
 	}
 	for _, t := range ctx.ClauseTargets(1) {
-		if t.Kind != game.TargetCard {
+		if t.Kind != game.TargetCard || !ctx.IsTargetLegal(t) {
 			continue
 		}
 		if err := (effects.BoostUntilEOT{Target: t.ID, Power: -n, Toughness: -n, Label: "Dark Salvation — -1/-1 for each Zombie"}).Apply(ctx.AsGroupMember()); err != nil {

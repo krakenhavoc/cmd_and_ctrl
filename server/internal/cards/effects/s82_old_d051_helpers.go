@@ -37,6 +37,9 @@ func SparksmithDamage(g *game.Game, item *game.StackItem) error {
 	goblin := g.TextReaderForEffect(item).TextSubtype("Goblin")
 	x := 0
 	for _, c := range g.BattlefieldCardsForEffect() {
+		if !g.SeesForEffect(item.Controller, &c) {
+			continue
+		}
 		if c.HasSubtype(goblin) {
 			x++
 		}

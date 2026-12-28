@@ -103,6 +103,9 @@ func ultraMagnusFormidable(g *game.Game, item *game.StackItem) error {
 	g.RecomputeLayersIfStaleLocked()
 	total := 0
 	for _, c := range g.BattlefieldCardsForEffect() {
+		if !g.SeesForEffect(item.Controller, &c) {
+			continue
+		}
 		if attacking(g, item.Controller, c) {
 			total += c.CurrentPower()
 		}

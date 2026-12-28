@@ -57,6 +57,9 @@ func waspShrinks(g *game.Game, item *game.StackItem) error {
 	g.RecomputeLayersIfStaleLocked()
 	negative := 0
 	for _, c := range g.BattlefieldCardsForEffect() {
+		if !g.SeesForEffect(item.Controller, &c) {
+			continue
+		}
 		if c.IsCreature() && c.PowerForComparison() < 0 {
 			negative++
 		}

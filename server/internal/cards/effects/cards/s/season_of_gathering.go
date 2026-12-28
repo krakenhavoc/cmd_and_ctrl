@@ -97,11 +97,11 @@ func seasonOfGatheringBoost(ctx *effects.Context, id uuid.UUID) error {
 	if !effects.OnBattlefield(ctx.Game, id) {
 		return nil
 	}
-	if err := (effects.AddCounter{Target: id, Kind: game.CounterPlusOne, N: 1}).Apply(ctx); err != nil {
+	if err := (effects.AddCounter{Target: id, Kind: game.CounterPlusOne, N: 1}).Apply(ctx.AsGroupMember()); err != nil {
 		return err
 	}
 	return effects.GrantKeywordUntilEOT{Target: id, Keywords: []string{"vigilance", "trample"},
-		Label: "Season of Gathering — vigilance and trample until end of turn"}.Apply(ctx)
+		Label: "Season of Gathering — vigilance and trample until end of turn"}.Apply(ctx.AsGroupMember())
 }
 
 // seasonOfGatheringCreaturePicked is the chosen creature. An on-disk key.

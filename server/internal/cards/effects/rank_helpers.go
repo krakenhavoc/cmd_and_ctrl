@@ -25,12 +25,13 @@ var RankZone = []game.ZoneKind{game.ZoneCommand}
 // loop prevents within the budget and records what it spent.
 func PreventFirstDamageToYouEachTurn(n int, label, rowLabel string) game.ReplacementEffect {
 	eff := game.ReplacementEffect{
-		Watches:       []game.EventKind{game.EventDealDamage},
-		Prevention:    true, // CR 615.1a
-		BudgetPerTurn: n,
-		Controller:    func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID { return src.Controller },
-		Label:         label,
-		RowLabel:      rowLabel,
+		Watches:         []game.EventKind{game.EventDealDamage},
+		Prevention:      true,                          // CR 615.1a
+		PreventionNames: game.PreventionNamesRecipient, // CR 801.13b
+		BudgetPerTurn:   n,
+		Controller:      func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID { return src.Controller },
+		Label:           label,
+		RowLabel:        rowLabel,
 	}
 	shape := eff
 	eff.AppliesTo = func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {

@@ -46,8 +46,8 @@ func init() {
 				Layer:     game.Layer7PT,
 				SubLayer:  game.SubLayer7A_CDA,
 				AppliesTo: effects.SelfOnly,
-				Apply: func(c *game.Characteristic, _ *game.Card, g *game.Game, _ *game.Card) {
-					n := effects.S82OldB565SnowPermanentsOnTheBattlefield(g)
+				Apply: func(c *game.Characteristic, _ *game.Card, g *game.Game, source *game.Card) {
+					n := effects.S82OldB565SnowPermanentsOnTheBattlefield(g, source.Controller)
 					c.Power, c.Toughness = n, n
 				},
 			},

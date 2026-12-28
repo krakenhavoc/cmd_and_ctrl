@@ -38,6 +38,9 @@ func init() {
 func sianiScry(g *game.Game, item *game.StackItem) error {
 	x := 0
 	for _, c := range g.BattlefieldCardsForEffect() {
+		if !g.SeesForEffect(item.Controller, &c) {
+			continue
+		}
 		if c.IsCreature() && c.AttackingTarget != uuid.Nil && game.HasKeyword(&c, "flying") {
 			x++
 		}

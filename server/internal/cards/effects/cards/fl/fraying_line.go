@@ -74,7 +74,7 @@ var frayingLinePut = effects.RegisterPermanentsPick("prompt-run/fraying-line-rop
 	Then: func(ctx *effects.Context, picked game.PromptedPicks) error {
 		for _, id := range picked.Cards() {
 			if effects.OnBattlefield(ctx.Game, id) {
-				return effects.AddCounter{Target: id, Kind: frayingLineRope, N: 1}.Apply(ctx)
+				return effects.AddCounter{Target: id, Kind: frayingLineRope, N: 1}.Apply(ctx.AsGroupMember())
 			}
 		}
 		return nil

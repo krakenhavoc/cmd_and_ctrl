@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "41b929ad-0c44-4e50-84d3-13b318035543",
 		Name:         "Courage in Crisis",
 		Completeness: effects.CompletenessFull,
-		Targets:      effects.TargetCreature("target creature"),
+		Targets:      effects.Beneficial(effects.TargetCreature("target creature")),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := effects.PlusOneCounterOnTheTarget(ctx.Game, item); err != nil {
 				return err

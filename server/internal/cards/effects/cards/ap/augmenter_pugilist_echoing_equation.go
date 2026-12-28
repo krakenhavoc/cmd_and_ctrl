@@ -74,7 +74,7 @@ func init() {
 				Of:      model,
 				Except:  func(v *game.PrintedValues) { v.RemoveSupertype("Legendary") },
 				Label:   "Echoing Equation — becomes a copy until end of turn",
-			}.Apply(ctx)
+			}.Apply(ctx.AsGroupMember())
 		},
 	})
 }

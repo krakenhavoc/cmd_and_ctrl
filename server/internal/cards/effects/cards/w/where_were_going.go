@@ -24,8 +24,8 @@ func init() {
 		OracleID:     "bbb4643a-4bc6-4860-95e5-6f69cd1aebbe",
 		Name:         "Where We're Going...",
 		Completeness: effects.CompletenessFull,
-		Targets: effects.TargetPermanent("target creature or Vehicle", effects.Or(effects.Creature(),
-			func(_ *game.Game, _ uuid.UUID, c game.Card) bool { return c.HasSubtype("Vehicle") })),
+		Targets: effects.Beneficial(effects.TargetPermanent("target creature or Vehicle", effects.Or(effects.Creature(),
+			func(_ *game.Game, _ uuid.UUID, c game.Card) bool { return c.HasSubtype("Vehicle") }))),
 		Purpose: game.Purpose{Draws: 1, Answers: game.AnswerCombatGrant},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			for _, t := range item.Targets {
