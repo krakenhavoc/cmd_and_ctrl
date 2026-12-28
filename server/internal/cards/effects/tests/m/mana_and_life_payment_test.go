@@ -1,4 +1,4 @@
-package testsl
+package testsm
 
 import (
 	"encoding/json"
