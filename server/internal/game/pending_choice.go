@@ -3154,7 +3154,8 @@ func (g *Game) resolveReplacementOrderLocked(choiceID, chooserID uuid.UUID, orde
 	// loop to re-queue a prompt for the remaining effects — that
 	// mis-read 616.1 and forced the user to submit the same order
 	// N times for N replacements. The right behavior is "one prompt
-	// = one ordering decision, apply them all in sequence."
+	// = one ordering decision, apply them all in sequence." It holds
+	// while the event is still the same player's: see drawer below.
 	applicableByID := make(map[ReplacementEffectID]activeReplacement, len(frame.applicable))
 	for _, a := range frame.applicable {
 		applicableByID[a.id] = a
@@ -3167,6 +3168,8 @@ func (g *Game) resolveReplacementOrderLocked(choiceID, chooserID uuid.UUID, orde
 	if _, ok := g.replacementsAppliedThisEvent[ev.ID]; !ok {
 		g.replacementsAppliedThisEvent[ev.ID] = make(map[ReplacementEffectID]bool)
 	}
+	// drawer is whose draw the order was given for.
+	drawer := ev.DrawPlayer
 	for _, id := range ordered {
 		// Expanded draws are individual replacement descendants. Settle
 		// the first before another ordered effect examines its siblings.
@@ -3177,6 +3180,16 @@ func (g *Game) resolveReplacementOrderLocked(choiceID, chooserID uuid.UUID, orde
 		}
 		if ev.Canceled {
 			// A prior Cancel short-circuits the remaining chain.
+			break
+		}
+		if ev.Kind == RepEventDraw && ev.DrawPlayer != drawer {
+			// An effect in the order gave the draw to another player
+			// (Notion Thief), so what applies next is that player's to
+			// choose (CR 616.1, 616.1f), not the rest of this order. The
+			// apply-loop below gathers for them and asks them. The
+			// ruling on several Notion Thieves: "Then the player whose
+			// Notion Thief's effect was chosen repeats this process
+			// among the remaining Notion Thief effects".
 			break
 		}
 		// #3482: the source as it is now, found by the object it was
