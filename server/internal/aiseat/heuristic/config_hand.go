@@ -351,6 +351,16 @@ type HandConfig struct {
 	// bottoms a Mountain, not Swords to Plowshares. On in DefaultConfig;
 	// off in BaselineConfig and the arena's `heuristic-rampnocover`.
 	OpeningRampCoversLand bool
+	// OpeningLandsWithoutCommander makes the London mulligan's bottom pick
+	// want three lands, not four, in a keep of six or more when the seat
+	// has no commander (opening_bottom.go, #3615 bot267). The fourth land
+	// is the commander's; a 60-card Standard deck has none, and its
+	// curve tops out lower. Seed 268009 (standard-goblin-rush, one
+	// mulligan) kept four Mountains, Searslicer Goblin and Courageous
+	// Goblin and bottomed Boltwave; 269023 (standard-overgrowth) kept
+	// four Forests and bottomed Mossborn Hydra, its three-drop. On in
+	// DefaultConfig; off in BaselineConfig.
+	OpeningLandsWithoutCommander bool
 	// OpeningRampByMana prices kept ramp in the London mulligan's bottom
 	// pick by the mana it makes each turn (opening_ramp_mana.go, #3615
 	// bot28): Sol Ring keeps two land drops' price where a Talisman keeps
@@ -560,6 +570,8 @@ func handDefaults(c *HandConfig) {
 	c.OpeningBottomPlays = true
 	c.EveryOpeningBottom = true
 	c.OpeningRampCoversLand = true
+	// bot267: a keep with no commander wants three lands of six.
+	c.OpeningLandsWithoutCommander = true
 	// bot28: Sol Ring over a Talisman in the bottom pick.
 	c.OpeningRampByMana = true
 	// #3615: a dead extra land is discarded before a spell.
@@ -652,6 +664,7 @@ func handBaseline(c *HandConfig) {
 	c.OpeningBottomPlays = false
 	c.EveryOpeningBottom = false
 	c.OpeningRampCoversLand = false
+	c.OpeningLandsWithoutCommander = false
 	c.OpeningRampByMana = false
 	c.IncarnationDiscardKill = false
 	// #2693: the mulligan counted lands only.
