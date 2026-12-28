@@ -654,3 +654,30 @@ func TestStormOfSoulsDeclaresItsReturnAsOneOneFliers(t *testing.T) {
 		t.Errorf("Purpose %+v, want every creature card of its controller's graveyard back as a 1/1 flier", p)
 	}
 }
+
+// An Old Stickfingers in a graveyard counts itself and the other creature
+// cards there. Reading its power off the battlefield runs its CDA (CR
+// 604.3), which counted the creature cards and read each one's power,
+// its own among them, and overflowed the stack: every effect that reads a
+// graveyard creature card's power crashed the server.
+func TestCmdr2S30OldStickfingersInAGraveyardCountsWithoutRecursing(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	stick := game.Card{InstanceID: uuid.New(), Name: "Old Stickfingers", TypeLine: "Legendary Creature — Horror",
+		OracleID: s30OldStickfingersOracle, ManaCost: "{X}{B}{G}", Owner: me.ID, Controller: me.ID}
+	g.WithWriteLock(func() {
+		me.Graveyard.PushTop(game.Card{InstanceID: uuid.New(), Name: "Bear", TypeLine: "Creature — Bear", Power: 2, Toughness: 2, Owner: me.ID, Controller: me.ID})
+		me.Graveyard.PushTop(stick)
+	})
+	var power, greatest int
+	g.WithWriteLock(func() {
+		power = g.PowerAnywhereForEffect(stick)
+		_, greatest = effects.Cmdr2S30CreatureCardsIn(g, me.ID)
+	})
+	if power != 2 {
+		t.Errorf("Old Stickfingers in the graveyard has power %d, want 2", power)
+	}
+	if greatest != 2 {
+		t.Errorf("the greatest power among the creature cards is %d, want 2", greatest)
+	}
+}

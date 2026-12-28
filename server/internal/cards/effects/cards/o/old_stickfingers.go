@@ -43,7 +43,7 @@ func init() {
 			Label:     "Power and toughness are each equal to the number of creature cards in your graveyard.",
 			AppliesTo: effects.SelfOnly,
 			Apply: func(c *game.Characteristic, _ *game.Card, g *game.Game, source *game.Card) {
-				n, _ := effects.Cmdr2S30CreatureCardsIn(g, source.Controller)
+				n := effects.CreatureCardsInGraveyard(g, source.Controller)
 				c.Power, c.Toughness = n, n
 			},
 		}},

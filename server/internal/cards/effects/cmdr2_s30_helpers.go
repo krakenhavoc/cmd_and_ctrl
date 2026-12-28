@@ -8,6 +8,11 @@ import (
 
 // cmdr2S30CreatureCardsIn is the number of creature cards in `player`'s
 // graveyard and the greatest power among them (0 when there are none).
+// It reads each card's power, which runs that card's own CDA off the
+// battlefield (game.PowerAnywhereForEffect), so a caller that needs only
+// the count, and above all a CDA, uses CreatureCardsInGraveyard: Old
+// Stickfingers' CDA called this one, read its own power and recursed
+// until the stack overflowed (#9584).
 func Cmdr2S30CreatureCardsIn(g *game.Game, player uuid.UUID) (count, greatestPower int) {
 	p := g.PlayerByIDForEffect(player)
 	if p == nil || p.Graveyard == nil {

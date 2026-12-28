@@ -30,7 +30,7 @@ func init() {
 			Label:     "This creature gets +3/+2 as long as there are four or more creature cards in your graveyard.",
 			AppliesTo: effects.SelfOnly,
 			Apply: func(c *game.Characteristic, _ *game.Card, g *game.Game, source *game.Card) {
-				if n, _ := effects.Cmdr2S30CreatureCardsIn(g, source.Controller); n >= 4 {
+				if n := effects.CreatureCardsInGraveyard(g, source.Controller); n >= 4 {
 					c.Power += 3
 					c.Toughness += 2
 				}
